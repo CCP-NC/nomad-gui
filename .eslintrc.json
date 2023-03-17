@@ -1,0 +1,12 @@
+{
+  "extends": [
+    "plugin:@typescript-eslint/recommended",
+    "react-app",
+    "react-app/jest",
+    "prettier"
+  ],
+  "rules": {
+    "semi": ["error", "never"],
+    "no-unused-vars": ["error"]
+  }
+}
