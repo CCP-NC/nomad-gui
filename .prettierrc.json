@@ -5,5 +5,5 @@
   "bracketSpacing": false,
   "bracketSameLine": false,
   "arrowParens": "always",
-  "trailingComma": "none"
+  "trailingComma": "all"
 }

@@ -117,6 +117,7 @@ function Entry() {
 function App() {
   return (
     <>
+      <div>Welcome to NOMAD</div>
       <BreadCrumbs />
       <Routes>
         <Route path='/uploads/:upload_id/*' element={<Upload />} />

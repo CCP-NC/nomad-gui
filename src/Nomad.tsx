@@ -23,7 +23,10 @@ interface SubscribeFn<Query> {
   (query: Query): void
 }
 
-export function useNomad<Data = any, Query extends object = object>() {
+export function useNomad<Data = any, Query extends object = object>(): [
+  Data,
+  SubscribeFn<Query>
+] {
   const {data, setSubscriptions} = useContext(context)
 
   const subscribe = useCallback(
@@ -50,7 +53,7 @@ export function useNomad<Data = any, Query extends object = object>() {
     [setSubscriptions]
   )
 
-  return [data, subscribe] as [Data, SubscribeFn<Query>]
+  return [data, subscribe]
 }
 
 export default function Nomad({children}: {children?: React.ReactNode}) {
