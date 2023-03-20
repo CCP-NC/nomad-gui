@@ -19,7 +19,7 @@ function createUpload(id: string, entries: number) {
   }
 }
 
-export const data = {
+const data = {
   uploads: Array.from(Array(10).keys()).reduce((current, index) => {
     const id = `p${index}`
     return {
@@ -27,4 +27,8 @@ export const data = {
       [id]: createUpload(id, 10)
     }
   }, {})
+}
+
+export function useData(): object {
+  return data
 }

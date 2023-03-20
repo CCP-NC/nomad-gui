@@ -1,6 +1,7 @@
 import {useMemo} from 'react'
 import {Routes, Route, Link, useLocation, useParams} from 'react-router-dom'
-import {data} from './data'
+import {useConfig} from './config'
+import {useData} from './data'
 
 // URL:          https://host.com/prefix/gui/uploads/:id/entries/:id/archive/run/systems/:index/atoms/atom_positions
 // Bread crumbs: uploads / upload / entry / archive / run / systems / atoms / atom_positions
@@ -14,10 +15,6 @@ import {data} from './data'
 type JSONValue = string | number | boolean | JSONObject | Array<JSONValue>
 
 type JSONObject = {[x: string]: JSONValue}
-
-function useData(): JSONObject {
-  return data
-}
 
 function usePath(): string[] {
   const {pathname} = useLocation()
@@ -33,7 +30,7 @@ function Json({data}: {data: JSONValue}) {
 
 function useLocalData(): JSONValue {
   const path = usePath()
-  const data = useData()
+  const data = useData() as JSONObject
   return path.reduce((data, segment) => data[segment] as JSONObject, data)
 }
 
@@ -46,6 +43,7 @@ function join(a: string, b: string): string {
 }
 
 function Main() {
+  const {debug} = useConfig()
   const {pathname} = useLocation()
   const path = usePath()
   const data = useLocalData()
@@ -63,10 +61,12 @@ function Main() {
           ))}
       </div>
 
-      <div>
-        <div>Debug:</div>
-        <Json data={data} />
-      </div>
+      {debug && (
+        <div>
+          <div>Debug:</div>
+          <Json data={data} />
+        </div>
+      )}
     </>
   )
 }
