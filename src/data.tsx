@@ -1,3 +1,12 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
+
 function createEntry(id: string) {
   return {
     entry_id: id,
@@ -29,7 +38,7 @@ const data = {
   }, {}),
 }
 
-export function useData(): object {
+export function useExampleData(): object {
   return data
 }
 
@@ -40,12 +49,18 @@ export type JSONValue =
   | JSONObject
   | Array<JSONValue>
 export type JSONObject = {[key: string]: JSONValue}
+export type Filter = JSONObject
+export type Data = JSONObject
 
 /**
  * Merges source into target, returns the modified source object. Creates new objects,
  * if an object needs to change.
  */
-export function merge(target: JSONValue, source: JSONValue): JSONValue {
+export function mergeFilter(target: Filter, source: Filter): Filter {
+  return mergeFilterValues(target, source) as Filter
+}
+
+function mergeFilterValues(target: JSONValue, source: JSONValue): JSONValue {
   // TODO create clones if inner values are different
   // TODO merge arrays that have objects with ids
   if (Array.isArray(source)) {
@@ -60,7 +75,7 @@ export function merge(target: JSONValue, source: JSONValue): JSONValue {
     }
     const targetArray = target as JSONValue[]
     source.forEach((item, index) => {
-      targetArray[index] = merge(targetArray[index], source[index])
+      targetArray[index] = mergeFilterValues(targetArray[index], source[index])
     })
     return target
   } else if (typeof source === 'object') {
@@ -72,7 +87,7 @@ export function merge(target: JSONValue, source: JSONValue): JSONValue {
     }
     const targetObject = target as JSONObject
     Object.keys(source).forEach((key) => {
-      targetObject[key] = merge(targetObject[key], source[key])
+      targetObject[key] = mergeFilterValues(targetObject[key], source[key])
     })
     return target
   } else {
@@ -80,8 +95,135 @@ export function merge(target: JSONValue, source: JSONValue): JSONValue {
   }
 }
 
-export async function simulateApi(request: object): Promise<object> {
-  return new Promise<object>((resolve) => {
-    resolve({})
+export async function simulateApi(request: Filter): Promise<Data> {
+  return new Promise<Data>((resolve) => {
+    resolve(updateFiltered(data, {}, request))
   })
+}
+
+function updateFilteredValue(
+  source: JSONValue,
+  target: JSONValue,
+  filter: JSONValue,
+): JSONValue | null {
+  // TODO create clones if inner values are different
+  // TODO deal with array filters
+  if (typeof filter === 'object' && !Array.isArray(filter)) {
+    if (!source) {
+      return null
+    }
+    if (!(typeof source === 'object' && !Array.isArray(source))) {
+      throw Error('Source is incompatible with filter')
+    }
+    target = target || {}
+    if (!(typeof target === 'object' && !Array.isArray(target))) {
+      throw Error('Target is incompatible with filter')
+    }
+
+    const sourceObject = source as JSONObject
+    const targetObject = target as JSONObject
+    Object.keys(filter).forEach((key) => {
+      const updatedValue = updateFilteredValue(
+        sourceObject[key],
+        targetObject[key],
+        filter[key],
+      )
+      if (updatedValue) {
+        targetObject[key] = updatedValue
+      }
+    })
+
+    return target
+  }
+
+  return source
+}
+
+/**
+ * Updates target with source based on the given filter. Returns the updated
+ * target.
+ */
+export function updateFiltered(
+  source: Data,
+  target: Data,
+  filter: Filter,
+): Data {
+  return updateFilteredValue(source, target, filter) as Data
+}
+
+interface ContextValue {
+  data: Data
+  setSubscriptions: React.Dispatch<React.SetStateAction<Filter[]>>
+}
+
+const context = createContext<ContextValue>({
+  data: {},
+  setSubscriptions: () => {
+    throw Error('NotImplemented')
+  },
+})
+
+interface SubscribeFn {
+  (filter: Filter): void
+}
+
+export function useData(): [Data, SubscribeFn] {
+  const {data, setSubscriptions} = useContext(context)
+  const subscribe = useCallback(
+    (filter: Filter) => {
+      setSubscriptions((subscriptions) => {
+        const oldIndex = subscriptions.indexOf(filter)
+
+        if (oldIndex === -1) {
+          return [...subscriptions, filter]
+        }
+
+        if (subscriptions[oldIndex] === filter) {
+          return subscriptions
+        }
+
+        return [
+          ...subscriptions.slice(0, oldIndex),
+          filter,
+          ...subscriptions.slice(oldIndex + 1),
+        ]
+      })
+    },
+    [setSubscriptions],
+  )
+
+  return [data, subscribe]
+}
+
+export default function DataProvider({children}: {children?: React.ReactNode}) {
+  const [subscriptions, setSubscriptions] = useState<Filter[]>([])
+  const [data, setData] = useState<Data>({})
+
+  const value = useMemo(() => {
+    return {
+      data,
+      setSubscriptions,
+    }
+  }, [data, setSubscriptions])
+
+  const request = useMemo(() => {
+    const request = subscriptions.reduce(
+      (current, item) => mergeFilter(current, item),
+      {},
+    )
+    return request
+  }, [subscriptions])
+
+  useEffect(() => {
+    async function callApi() {
+      if (Object.is(request, {})) {
+        return
+      }
+      const response = await simulateApi(request)
+      setData(response)
+    }
+    callApi()
+  }, [request, setData])
+
+  return <context.Provider value={value}>{children}</context.Provider>
 }

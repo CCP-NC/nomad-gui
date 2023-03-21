@@ -1,22 +1,26 @@
 import React from 'react'
-import {fireEvent, render, screen} from '@testing-library/react'
+import {act, fireEvent, render, screen} from '@testing-library/react'
 import App from './App'
 import {MemoryRouter, Route, Routes, useLocation} from 'react-router-dom'
 
-test('renders hello world', () => {
+test('renders hello world', async () => {
   function TestLocation() {
     const location = useLocation()
     return <div data-testid='location'>{location.pathname}</div>
   }
 
-  render(
-    <MemoryRouter initialEntries={['/']}>
-      <Routes>
-        <Route path='/*' element={<App />} />
-      </Routes>
-      <TestLocation />
-    </MemoryRouter>
+  // eslint-disable-next-line testing-library/no-unnecessary-act
+  await act(async () =>
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <Routes>
+          <Route path='/*' element={<App />} />
+        </Routes>
+        <TestLocation />
+      </MemoryRouter>,
+    ),
   )
+
   const welcomeText = screen.getByText(/Welcome to NOMAD/i)
   expect(welcomeText).toBeInTheDocument()
   const uploadsLink = screen.getByText(/uploads/i)

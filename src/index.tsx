@@ -7,9 +7,8 @@ import {
   createBrowserRouter,
   RouterProvider,
   useRouteError,
-  isRouteErrorResponse
+  isRouteErrorResponse,
 } from 'react-router-dom'
-import {NomadTest} from './Nomad'
 import {ConfigProvider} from './config'
 
 function ErrorPage() {
@@ -40,13 +39,8 @@ const router = createBrowserRouter([
   {
     path: '/*',
     element: <App />,
-    errorElement: <ErrorPage />
+    errorElement: <ErrorPage />,
   },
-  {
-    path: '/tests/nomad',
-    element: <NomadTest />,
-    errorElement: <ErrorPage />
-  }
 ])
 
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement)
@@ -55,7 +49,7 @@ root.render(
     <ConfigProvider>
       <RouterProvider router={router} />
     </ConfigProvider>
-  </React.StrictMode>
+  </React.StrictMode>,
 )
 
 // If you want to start measuring performance in your app, pass a function

@@ -1,7 +1,7 @@
 import {useMemo} from 'react'
 import {Routes, Route, Link, useLocation, useParams} from 'react-router-dom'
 import {useConfig} from './config'
-import {useData} from './data'
+import DataProvider, {useExampleData} from './data'
 
 // URL:          https://host.com/prefix/gui/uploads/:id/entries/:id/archive/run/systems/:index/atoms/atom_positions
 // Bread crumbs: uploads / upload / entry / archive / run / systems / atoms / atom_positions
@@ -20,7 +20,7 @@ function usePath(): string[] {
   const {pathname} = useLocation()
   return useMemo(
     () => pathname.split('/').filter((segment) => segment !== ''),
-    [pathname]
+    [pathname],
   )
 }
 
@@ -30,7 +30,7 @@ function Json({data}: {data: JSONValue}) {
 
 function useLocalData(): JSONValue {
   const path = usePath()
-  const data = useData() as JSONObject
+  const data = useExampleData() as JSONObject
   return path.reduce((data, segment) => data[segment] as JSONObject, data)
 }
 
@@ -116,7 +116,7 @@ function Entry() {
 
 function App() {
   return (
-    <>
+    <DataProvider>
       <div>Welcome to NOMAD</div>
       <BreadCrumbs />
       <Routes>
@@ -129,7 +129,7 @@ function App() {
         />
       </Routes>
       <Main />
-    </>
+    </DataProvider>
   )
 }
 
