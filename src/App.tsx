@@ -1,7 +1,8 @@
 import {useMemo} from 'react'
-import {Routes, Route, Link, useLocation, useParams} from 'react-router-dom'
+import {Link, useLocation} from 'react-router-dom'
 import {useConfig} from './config'
 import DataProvider, {useExampleData} from './data'
+import {useRoute} from './routing'
 
 // URL:          https://host.com/prefix/gui/uploads/:id/entries/:id/archive/run/systems/:index/atoms/atom_positions
 // Bread crumbs: uploads / upload / entry / archive / run / systems / atoms / atom_positions
@@ -16,7 +17,7 @@ type JSONValue = string | number | boolean | JSONObject | Array<JSONValue>
 
 type JSONObject = {[x: string]: JSONValue}
 
-function usePath(): string[] {
+function useRouterPath(): string[] {
   const {pathname} = useLocation()
   return useMemo(
     () => pathname.split('/').filter((segment) => segment !== ''),
@@ -29,7 +30,7 @@ function Json({data}: {data: JSONValue}) {
 }
 
 function useLocalData(): JSONValue {
-  const path = usePath()
+  const path = useRouterPath()
   const data = useExampleData() as JSONObject
   return path.reduce((data, segment) => data[segment] as JSONObject, data)
 }
@@ -44,15 +45,14 @@ function join(a: string, b: string): string {
 
 function Main() {
   const {debug} = useConfig()
-  const {pathname} = useLocation()
-  const path = usePath()
+  const {previousPathname, pathname} = useRoute()
   const data = useLocalData()
 
   return (
     <>
       <div>
         <div>Main:</div>
-        {path.length > 0 && <Link to={join(pathname, '..')}>..</Link>}
+        {previousPathname && <Link to={previousPathname}>..</Link>}
         {typeof data === 'object' &&
           Object.keys(data).map((key) => (
             <div key={key}>
@@ -71,22 +71,16 @@ function Main() {
   )
 }
 
-function BreadCrumbs() {
-  const path = usePath()
+export function BreadCrumbs() {
+  const {path} = useRoute()
 
   return (
     <div>
       Bread crumbs:&nbsp;
       <Link to={'/'}>HOME</Link>&nbsp;
-      {path.map((segment, index) => (
+      {path.map(({pathname, value}, index) => (
         <span key={index}>
-          <Link
-            to={path
-              .slice(0, index + 1)
-              .reduce((pathname, segment) => join(pathname, segment), '/')}
-          >
-            {segment}
-          </Link>
+          <Link to={pathname}>{value}</Link>
           &nbsp;
         </span>
       ))}
@@ -95,39 +89,33 @@ function BreadCrumbs() {
 }
 
 function Upload() {
-  const params = useParams()
+  const {uploadId} = useRoute()
 
   return (
     <div>
-      <b>Upload: {params.upload_id}</b>
+      <b>Upload: {uploadId}</b>
     </div>
   )
 }
 
 function Entry() {
-  const params = useParams()
+  const {entryId} = useRoute()
 
   return (
     <div>
-      <b>Entry: {params.entry_id}</b>
+      <b>Entry: {entryId}</b>
     </div>
   )
 }
 
 function App() {
+  const {upload, entry} = useRoute()
   return (
     <DataProvider>
       <div>Welcome to NOMAD</div>
       <BreadCrumbs />
-      <Routes>
-        <Route path='/uploads/:upload_id/*' element={<Upload />} />
-      </Routes>
-      <Routes>
-        <Route
-          path='/uploads/:upload_id/entries/:entry_id/*'
-          element={<Entry />}
-        />
-      </Routes>
+      {upload && <Upload />}
+      {entry && <Entry />}
       <Main />
     </DataProvider>
   )

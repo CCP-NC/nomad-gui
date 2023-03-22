@@ -1,5 +1,5 @@
 import {act, render, screen} from '@testing-library/react'
-import React, {useCallback, useEffect} from 'react'
+import {useEffect} from 'react'
 import DataProvider, {
   JSONObject,
   mergeFilter,
@@ -42,50 +42,46 @@ test.each([
 test.each([
   {
     filter: {uploads: '*'},
-    render: 'uploads.p0.upload_name',
+    path: 'uploads.p0.upload_name',
     value: 'Upload for p0',
     id: 'plain',
   },
   {
     filter: {uploads: {p1: '*'}},
-    render: 'uploads.p1.upload_name',
+    path: 'uploads.p1.upload_name',
     value: 'Upload for p1',
     id: 'requested',
   },
   {
     filter: {uploads: {p1: '*'}},
-    render: 'uploads.p0.upload_name',
+    path: 'uploads.p0.upload_name',
     value: 'undefined',
     id: 'not-requested',
   },
-])(
-  'data context subscriptions work for $id',
-  async ({filter, value, ...other}) => {
-    const renderPath = other.render
+])('data context subscriptions work for $id', async ({filter, value, path}) => {
+  function SubScriber({filter}: {filter: Filter}) {
+    const [data, subscribe] = useData()
 
-    function SubScriber({filter}: {filter: Filter}) {
-      const [data, subscribe] = useData()
+    useEffect(() => {
+      subscribe(filter)
+    }, [subscribe, filter])
 
-      useEffect(() => {
-        subscribe(filter)
-      }, [subscribe, filter])
+    const renderValue = path
+      .split('.')
+      .reduce((current, item) => current?.[item] as JSONObject, data)
 
-      const renderValue = renderPath
-        .split('.')
-        .reduce((current, item) => current?.[item] as JSONObject, data)
+    return <div data-testid='value'>{String(renderValue)}</div>
+  }
 
-      return <div data-testid='value'>{String(renderValue)}</div>
-    }
+  // eslint-disable-next-line testing-library/no-unnecessary-act
+  await act(async () =>
+    render(
+      <DataProvider>
+        <SubScriber filter={filter} />
+      </DataProvider>,
+    ),
+  )
 
-    await act(async () =>
-      render(
-        <DataProvider>
-          <SubScriber filter={filter} />
-        </DataProvider>,
-      ),
-    )
-
-    const location = screen.getByTestId('value')
-    expect(location.textContent).toBe(value)
-  },
-)
+  const location = screen.getByTestId('value')
+  expect(location.textContent).toBe(value)
+})

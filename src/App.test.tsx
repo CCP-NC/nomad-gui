@@ -1,6 +1,5 @@
-import React from 'react'
 import {act, fireEvent, render, screen} from '@testing-library/react'
-import App from './App'
+import App, {BreadCrumbs} from './App'
 import {MemoryRouter, Route, Routes, useLocation} from 'react-router-dom'
 
 test('renders hello world', async () => {
@@ -29,6 +28,21 @@ test('renders hello world', async () => {
   fireEvent.click(uploadsLink)
   const uploadLink = screen.getByText(/p0/i)
   expect(uploadLink).toBeInTheDocument()
-  const location = screen.getByTestId('location')
-  expect(location.textContent).toBe('/uploads')
+  expect(screen.getByTestId('location').textContent).toBe('/uploads')
+
+  fireEvent.click(uploadLink)
+  expect(screen.getByText('Upload: p0')).toBeInTheDocument()
+})
+
+test('breadcrumbs renders', () => {
+  render(
+    <MemoryRouter initialEntries={['/uploads/p1/entries/e1']}>
+      <BreadCrumbs />
+    </MemoryRouter>,
+  )
+
+  expect(screen.getByText('uploads')).toBeInTheDocument()
+  expect(screen.getByText('p1')).toBeInTheDocument()
+  expect(screen.getByText('entries')).toBeInTheDocument()
+  expect(screen.getByText('e1')).toBeInTheDocument()
 })
