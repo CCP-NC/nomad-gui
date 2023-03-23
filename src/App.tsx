@@ -1,7 +1,7 @@
 import {useMemo} from 'react'
 import {Link, useLocation} from 'react-router-dom'
 import {useConfig} from './config'
-import DataProvider, {useExampleData} from './data'
+import DataProvider, {useEntry, useExampleData, useUpload} from './data'
 import {useRoute} from './routing'
 
 // URL:          https://host.com/prefix/gui/uploads/:id/entries/:id/archive/run/systems/:index/atoms/atom_positions
@@ -89,21 +89,32 @@ export function BreadCrumbs() {
 }
 
 function Upload() {
-  const {uploadId} = useRoute()
+  const upload = useUpload()
+  if (!upload) {
+    return null
+  }
 
   return (
     <div>
-      <b>Upload: {uploadId}</b>
+      <b>
+        Upload(<span>{upload.upload_id}</span>):{' '}
+        <span>{upload.upload_name}</span>
+      </b>
     </div>
   )
 }
 
 function Entry() {
-  const {entryId} = useRoute()
+  const entry = useEntry()
+  if (!entry) {
+    return null
+  }
 
   return (
     <div>
-      <b>Entry: {entryId}</b>
+      <b>
+        Entry(<span>{entry.entry_id}</span>): <span>{entry.entry_name}</span>
+      </b>
     </div>
   )
 }

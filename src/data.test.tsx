@@ -1,5 +1,4 @@
 import {act, render, screen} from '@testing-library/react'
-import {useEffect} from 'react'
 import DataProvider, {
   JSONObject,
   mergeFilter,
@@ -60,11 +59,7 @@ test.each([
   },
 ])('data context subscriptions work for $id', async ({filter, value, path}) => {
   function SubScriber({filter}: {filter: Filter}) {
-    const [data, subscribe] = useData()
-
-    useEffect(() => {
-      subscribe(filter)
-    }, [subscribe, filter])
+    const [data] = useData(filter)
 
     const renderValue = path
       .split('.')

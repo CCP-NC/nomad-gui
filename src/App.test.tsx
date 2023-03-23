@@ -30,8 +30,9 @@ test('renders hello world', async () => {
   expect(uploadLink).toBeInTheDocument()
   expect(screen.getByTestId('location').textContent).toBe('/uploads')
 
-  fireEvent.click(uploadLink)
-  expect(screen.getByText('Upload: p0')).toBeInTheDocument()
+  // eslint-disable-next-line testing-library/no-unnecessary-act
+  await act(async () => fireEvent.click(uploadLink))
+  expect(screen.getByText('Upload for p0')).toBeInTheDocument()
 })
 
 test('breadcrumbs renders', () => {
