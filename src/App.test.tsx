@@ -35,6 +35,21 @@ test('renders hello world', async () => {
   expect(screen.getByText('Upload for p0')).toBeInTheDocument()
 })
 
+test('renders all components', async () => {
+  // eslint-disable-next-line testing-library/no-unnecessary-act
+  await act(async () =>
+    render(
+      <MemoryRouter initialEntries={['/uploads/p1/entries/e1']}>
+        <Routes>
+          <Route path='/*' element={<App />} />
+        </Routes>
+      </MemoryRouter>,
+    ),
+  )
+  expect(screen.getByText('Upload for p1')).toBeInTheDocument()
+  expect(screen.getByText('Entry for e1')).toBeInTheDocument()
+})
+
 test('breadcrumbs renders', () => {
   render(
     <MemoryRouter initialEntries={['/uploads/p1/entries/e1']}>

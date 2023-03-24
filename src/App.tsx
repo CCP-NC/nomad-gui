@@ -1,7 +1,8 @@
 import {useMemo} from 'react'
-import {Link, useLocation} from 'react-router-dom'
+import {Link} from 'react-router-dom'
 import {useConfig} from './config'
-import DataProvider, {useEntry, useExampleData, useUpload} from './data'
+import DataProvider, {useData} from './data/data'
+import {useEntry, useUpload} from './data/entities'
 import {useRoute} from './routing'
 
 // URL:          https://host.com/prefix/gui/uploads/:id/entries/:id/archive/run/systems/:index/atoms/atom_positions
@@ -17,22 +18,8 @@ type JSONValue = string | number | boolean | JSONObject | Array<JSONValue>
 
 type JSONObject = {[x: string]: JSONValue}
 
-function useRouterPath(): string[] {
-  const {pathname} = useLocation()
-  return useMemo(
-    () => pathname.split('/').filter((segment) => segment !== ''),
-    [pathname],
-  )
-}
-
 function Json({data}: {data: JSONValue}) {
   return <pre>{JSON.stringify(data, null, 4)}</pre>
-}
-
-function useLocalData(): JSONValue {
-  const path = useRouterPath()
-  const data = useExampleData() as JSONObject
-  return path.reduce((data, segment) => data[segment] as JSONObject, data)
 }
 
 function join(a: string, b: string): string {
@@ -45,8 +32,17 @@ function join(a: string, b: string): string {
 
 function Main() {
   const {debug} = useConfig()
-  const {previousPathname, pathname} = useRoute()
-  const data = useLocalData()
+  const {previousPathname, pathname, path} = useRoute()
+  const filter = useMemo(() => ({'*': '*'}), [])
+  let [data] = useData(filter)
+
+  if (!data) {
+    return null
+  }
+
+  data = path
+    .map((segment) => segment.value)
+    .reduce((data, segment) => data[segment] as JSONObject, data)
 
   return (
     <>
