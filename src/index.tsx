@@ -1,54 +1,44 @@
-import React, {useMemo} from 'react'
+import React from 'react'
 import ReactDOM from 'react-dom/client'
 import './index.css'
-import App from './App'
 import reportWebVitals from './reportWebVitals'
-import {
-  createBrowserRouter,
-  RouterProvider,
-  useRouteError,
-  isRouteErrorResponse,
-} from 'react-router-dom'
-import {ConfigProvider} from './config'
+import {Router} from './hooks/useRoute'
+import {indexRoute} from './pages/index'
+import '@fontsource/titillium-web/400.css'
+import '@fontsource/titillium-web/700.css'
+import {ThemeProvider, createTheme} from '@mui/material'
+import App from './components/App'
+import {DataProvider} from './hooks/useData'
 
-function ErrorPage() {
-  const error = useRouteError()
-
-  const message = useMemo(() => {
-    if (isRouteErrorResponse(error)) {
-      return error.statusText
-    } else if (error instanceof Error) {
-      return error.message
-    } else {
-      return 'unexpected error'
-    }
-  }, [error])
-
-  return (
-    <div id='error-page'>
-      <h1>Oops!</h1>
-      <p>Sorry, an unexpected error has occurred.</p>
-      <p>
-        <i>{message}</i>
-      </p>
-    </div>
-  )
-}
-
-const router = createBrowserRouter([
-  {
-    path: '/*',
-    element: <App />,
-    errorElement: <ErrorPage />,
+const theme = createTheme({
+  typography: {
+    fontFamily: ['"Titilium Web"', 'sans-serif'].join(','),
+    button: {
+      fontWeight: 700,
+    },
   },
-])
+  palette: {
+    primary: {
+      main: '#2A4CDF',
+      dark: '#192E86',
+      light: '#B3D8E6',
+    },
+    secondary: {
+      main: '#008A67',
+      light: '#80C583',
+      dark: '#00533e',
+    },
+  },
+})
 
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement)
 root.render(
   <React.StrictMode>
-    <ConfigProvider>
-      <RouterProvider router={router} />
-    </ConfigProvider>
+    <ThemeProvider theme={theme}>
+      <DataProvider>
+        <Router component={App} base='/prefix' root={indexRoute} />
+      </DataProvider>
+    </ThemeProvider>
   </React.StrictMode>,
 )
 
