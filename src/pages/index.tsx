@@ -1,17 +1,11 @@
 import {Link} from 'wouter'
-import {RouteNode} from '../hooks/useRoute'
-import {aboutRoute} from './about'
 import {Button} from '@mui/material'
 import Page from '../components/Page'
-import {uploadsRoute} from './uploads'
+import {Route} from '../hooks/useRoute'
 
-export const indexRoute: RouteNode = {
-  children: {
-    uploads: uploadsRoute,
-    about: aboutRoute,
-  },
+export const indexRoute: Route = {
+  path: '',
   component: Index,
-  label: 'home',
 }
 
 function Index() {
@@ -22,6 +16,9 @@ function Index() {
       </Button>
       <Button color='secondary' component={Link} to='/about'>
         About
+      </Button>
+      <Button color='secondary' component={Link} to='/does/not/exist'>
+        No route
       </Button>
     </Page>
   )

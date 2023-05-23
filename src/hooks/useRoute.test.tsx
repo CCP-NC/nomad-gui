@@ -1,118 +1,273 @@
-import {render, screen, waitFor} from '@testing-library/react'
-import useRoute, {RouteNode, Router, useRouteData} from './useRoute'
-import {ReactNode} from 'react'
-import {DataProvider} from './useData'
-import api from '../utils/api'
+import {render, screen} from '@testing-library/react'
+import {
+  Outlet,
+  Route,
+  RouteMatch,
+  Router,
+  matchRoute,
+  useRoute,
+} from './useRoute'
+import {JSONObject} from '../utils/utils'
 
-function TestComponent() {
-  const {route} = useRoute()
-  return (
-    <>
-      <div>{route[route.length - 1].key}</div>
-      <div>{route[route.length - 1].path}</div>
-    </>
-  )
-}
+const countRender = jest.fn()
 
-const recursion: RouteNode = {
-  component: TestComponent,
-}
-recursion['children'] = {
-  ':name': recursion,
-}
-
-const root: RouteNode = {
-  component: TestComponent,
-  key: '_root',
-  children: {
-    index: {
-      component: TestComponent,
-      children: {
-        ':id': {
-          component: TestComponent,
-          children: {
-            ':name': recursion,
-          },
-        },
-      },
-    },
-    about: {
-      key: '_about',
-      component: TestComponent,
-    },
-  },
-}
-
-it('renders with component', () => {
-  function RouterComponent({children}: {children: ReactNode}) {
-    return (
-      <>
-        <div>router_component</div>
-        <div>{children}</div>
-      </>
-    )
-  }
-
-  const root = {
-    key: 'test_key',
-    component: TestComponent,
-  }
-
-  render(<Router component={RouterComponent} root={root} />)
-  expect(screen.getByText(/router_component/)).toBeInTheDocument()
-  expect(screen.getByText(/test_key/)).toBeInTheDocument()
-})
-
-describe('renders route for path', () => {
+describe('match', () => {
   it.each([
-    ['/', '_root'],
-    ['/index', 'index'],
-    ['/about', '_about'],
-    ['/index/testId', 'testId'],
-    ['/index/testId/one/two/three', 'three'],
-  ])('%s', (path, text) => {
-    window.history.replaceState(null, '', `/prefix${path}`)
+    ['/', true, {}],
+    ['/list/testId', true, {id: 'testId'}],
+    ['/rec', true, {}],
+    ['/rec/1', true, {id: '1'}],
+    ['/rec/1/2', true, {id: '2'}],
+    ['/rec/1/2/end', true, {id: '2'}],
+    ['/more/t/a/i/l', true, {}],
+  ])('matches %s', (path, matches, params) => {
+    const recRoute: Route = {
+      path: ':id',
+    }
+    // Here the testing-library eslint plugin confuses our objects with DOM nodes.
+    // eslint-disable-next-line testing-library/no-node-access
+    recRoute.children = [
+      recRoute,
+      {
+        path: 'end',
+      },
+    ]
+    const rootRoute = {
+      path: '',
+      children: [
+        {
+          path: '',
+        },
+        {
+          path: '*',
+        },
+        {
+          path: 'list',
+          children: [
+            {
+              path: ':id',
+            },
+          ],
+        },
+        {
+          path: 'rec',
+          children: [recRoute],
+        },
+      ],
+    }
 
-    render(<Router base='/prefix' root={root} />)
-    expect(screen.getByText(text)).toBeInTheDocument()
-    expect(screen.getByText(path)).toBeInTheDocument()
+    const match = matchRoute(path, rootRoute)
+    expect(!!match).toBe(matches)
+    const matchParams =
+      match?.reduce((params, current) => {
+        return {...params, ...current.params}
+      }, {}) || {}
+    expect(matchParams).toStrictEqual(params)
+    match?.forEach((match, index) => {
+      expect(match.path).toBe(
+        match.route.path === '*'
+          ? path.split('/').slice(index).join('/')
+          : path.split('/')[index],
+      )
+    })
   })
 })
 
-jest.mock('../utils/api')
-const mockedApi = api as jest.MockedFunction<typeof api>
-
-it('renders with useRouteData', async () => {
-  const root = {
-    children: {
-      parent: {
-        children: {
-          ':id': {
-            component: function TestComponent() {
-              const data = useRouteData()
-              if (!data) {
-                return null
-              }
-              return <div>{data.id as string}</div>
-            },
-          },
-        },
+describe('Router', () => {
+  function App() {
+    const route: Route = {
+      path: '',
+      component: () => {
+        countRender()
+        return <Outlet />
       },
-    },
+      children: [
+        {
+          path: '',
+          component: () => <div>Index</div>,
+        },
+        {
+          path: 'withError',
+          children: [
+            {
+              path: '*',
+              component: () => <div>No route</div>,
+            },
+          ],
+        },
+        {
+          path: 'about',
+          component: () => <div>About</div>,
+        },
+        {
+          path: 'noComponent',
+        },
+        {
+          path: 'parent',
+          component: () => (
+            <div>
+              <div>Parent</div>
+              <Outlet />
+            </div>
+          ),
+          children: [
+            {
+              path: 'child',
+              component: () => <div>Child</div>,
+            },
+          ],
+        },
+      ],
+    }
+    return <Router route={route} />
   }
 
-  window.history.replaceState(null, '', '/parent/child')
-  mockedApi.mockResolvedValue({parent: {child: {id: 'test_value'}}})
-
-  render(
-    <DataProvider>
-      <Router root={root} />
-    </DataProvider>,
-  )
-
-  await waitFor(() => {
-    expect(screen.getByText(/test_value/)).toBeInTheDocument()
+  it.each([
+    ['/', 'Index', 0],
+    ['/about', 'About', 0],
+    ['/doesNotExist', /no matching route/, 1],
+    ['/withError/does/not/exist', 'No route', 0],
+    ['/noComponent', /not provide a component to render/, 1],
+    ['/parent', 'Parent', 0],
+    ['/parent/child', 'Child', 0],
+    ['/parent/child', 'Parent', 0],
+  ])('renders %s', (path, text, consoleErrors) => {
+    global.console.error = jest.fn()
+    window.history.replaceState(null, '', path)
+    render(<App />)
+    expect(screen.getByText(text)).toBeInTheDocument()
+    expect(global.console.error).toBeCalledTimes(consoleErrors)
+    expect(countRender).toBeCalledTimes(consoleErrors === 0 ? 1 : 0)
   })
+})
 
-  expect(mockedApi).toBeCalledWith({parent: {child: '*'}})
+describe('useRoute.params', () => {
+  function App() {
+    const route: Route = {
+      path: '',
+      component: () => {
+        countRender()
+        return <Outlet />
+      },
+      children: [
+        {
+          path: 'list',
+          children: [
+            {
+              path: ':id',
+              component: function Component() {
+                const {params} = useRoute()
+                return <div>{params.id}</div>
+              },
+            },
+          ],
+        },
+        {
+          path: 'nestedIndex',
+          children: [
+            {
+              path: ':id',
+              component: function Component() {
+                const {params} = useRoute()
+                return (
+                  <div>
+                    <div>{params.id}</div>
+                    <Outlet />
+                  </div>
+                )
+              },
+              children: [
+                {
+                  path: ':id',
+                  component: function Component() {
+                    const {params} = useRoute()
+                    return <div>{params.id}</div>
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    }
+    return <Router route={route} />
+  }
+  it.each([
+    ['/list/testId', 'testId'],
+    ['/nestedIndex/parent/child', 'parent'],
+  ])('renders %s', (path, text) => {
+    window.history.replaceState(null, '', path)
+    render(<App />)
+    expect(screen.getByText(text)).toBeInTheDocument()
+    expect(countRender).toBeCalledTimes(1)
+  })
+})
+
+describe('useRoute.data', () => {
+  function App() {
+    async function loader(match: RouteMatch[]) {
+      return match.map(
+        (match) => ({...match.route.query, id: match.params.id} as JSONObject),
+      )
+    }
+    const route: Route = {
+      path: '',
+      component: () => {
+        countRender()
+        return (
+          <div>
+            <div>root</div>
+            <Outlet />
+          </div>
+        )
+      },
+      children: [
+        {
+          path: 'list',
+          query: {
+            value: 'parent',
+          },
+          component: function Component() {
+            const {data} = useRoute()
+            return (
+              <div>
+                <div>{data?.value as string}</div>
+                <Outlet />
+              </div>
+            )
+          },
+          children: [
+            {
+              path: ':id',
+              query: {
+                value: 'child',
+              },
+              component: function Component() {
+                const {data} = useRoute()
+                return (
+                  <div>
+                    <div>{data?.value as string}</div>
+                    <div>{data?.id as string}</div>
+                  </div>
+                )
+              },
+            },
+          ],
+        },
+      ],
+    }
+    return <Router route={route} loader={loader} />
+  }
+  it.each([['/list/testId', ['parent', 'child', 'testId']]])(
+    'initially renders %s',
+    async (path, texts) => {
+      window.history.replaceState(null, '', path)
+      render(<App />)
+      expect(await screen.findByText('root')).toBeInTheDocument()
+      texts.forEach((text) => {
+        expect(screen.getByText(text)).toBeInTheDocument()
+      })
+      expect(countRender).toBeCalledTimes(1)
+    },
+  )
 })

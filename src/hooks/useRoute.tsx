@@ -1,176 +1,224 @@
 import React, {
-  DependencyList,
   FunctionComponent,
-  ReactNode,
-  createContext,
+  ReactElement,
   useContext,
+  useEffect,
+  useMemo,
+  useState,
 } from 'react'
-import {RouterOptions, useLocation, useRouter, Router as Wouter} from 'wouter'
-import {MatcherFn} from 'wouter/matcher'
+import {Params} from 'wouter'
 import {JSONObject} from '../utils/utils'
-import useData from './useData'
-import {Query} from '../utils/api'
+import {
+  RouterOptions as WouterRouterOptions,
+  Router as WouterRouter,
+  useLocation,
+} from 'wouter'
 
-export interface RouteNode {
-  key?: string
-  label?: string
-  noBreadcrumb?: boolean
-  component?: FunctionComponent
-  children?: {
-    [key: string]: RouteNode
-  }
-}
-
-type Params = {[paramName: string]: string | undefined}
-type RouteItem = {
-  routeNode: RouteNode
-  params: Params
+export interface Route {
   path: string
-  key: string
+  query?: JSONObject
+  component?: FunctionComponent
+  children?: Route[]
 }
-type Route = RouteItem[]
 
-function parse(
-  segments: string[],
-  matcher: MatcherFn,
-  routeNode: RouteNode,
-  index?: number,
-  currentParams?: Params,
-): Route | undefined {
-  index = index || 0
-  currentParams = currentParams || {}
+export interface RouteMatch {
+  route: Route
+  path: string
+  params: Params
+}
 
-  const result = {
-    routeNode: routeNode,
-    params: currentParams,
-    path: index === 0 ? '/' : segments.slice(0, index + 1).join('/'),
-    key: routeNode.key || segments[index],
-  }
+export function matchRoute(
+  path: string,
+  route: Route,
+): RouteMatch[] | undefined {
+  const pattern = route.path
+  const matchesAll = pattern === '*'
 
-  const segment = segments[index + 1]
-  if (!segment) {
-    return [result]
-  }
+  const [head, tail] = (function split() {
+    if (matchesAll) {
+      return [path]
+    }
+    return path.split(/\/(.*)/, 2)
+  })()
 
-  if (!routeNode.children) {
-    // there are no possibilities that could match
+  const [matches, params] = (function match() {
+    if (matchesAll) {
+      return [true, {}]
+    }
+    if (pattern[0] === ':') {
+      return [true, {[pattern.substring(1)]: head}]
+    }
+    return [pattern === head, {}]
+  })()
+
+  if (!matches) {
     return undefined
   }
 
-  for (const pattern of Object.keys(routeNode.children)) {
-    const [matches, params] = matcher(pattern, segment)
-    if (matches) {
-      const mergedParams = {...currentParams, ...params}
-      const nextResults = parse(
-        segments,
-        matcher,
-        routeNode.children[pattern],
-        index + 1,
-        mergedParams,
+  const routeMatch = {
+    route,
+    path: head,
+    params,
+  }
+
+  if (tail === undefined) {
+    return [routeMatch]
+  }
+
+  if (tail !== undefined && route.children) {
+    const childMatches = route.children
+      .map((route) => matchRoute(tail, route) as RouteMatch[])
+      .filter((match) => !!match)
+      .sort((a, b) => b.length - a.length)
+      .filter(
+        (match, index, childMatches) => match.length === childMatches[0].length,
       )
-      if (nextResults) {
-        return [result, ...nextResults]
-      }
-      // the children do not match the remainder of the path
+
+    const nonMatchAllChildMatches = childMatches.filter(
+      (match) => match[match.length - 1].route.path !== '*',
+    )
+
+    const nonVariableMatchingChildMatches = nonMatchAllChildMatches.filter(
+      (match) => match[match.length - 1].route.path[0] !== ':',
+    )
+
+    if (nonVariableMatchingChildMatches.length > 0) {
+      return [routeMatch, ...nonVariableMatchingChildMatches[0]]
+    }
+    if (nonMatchAllChildMatches.length > 0) {
+      return [routeMatch, ...nonMatchAllChildMatches[0]]
+    }
+    if (childMatches.length > 0) {
+      return [routeMatch, ...childMatches[0]]
     }
   }
 
-  // the current segment does not match any possibility
   return undefined
 }
 
-interface RouteNodeContextValue {
-  routeNode: RouteNode
-  params: Params
+interface ContextValue {
+  index: number
+  match: RouteMatch[]
+  data?: (JSONObject | undefined)[]
+  element: ReactElement | null
+  location: string
+}
+
+export type loaderFunction = (
+  route: RouteMatch[],
+) => Promise<(JSONObject | undefined)[]>
+
+interface RoutesProps {
   route: Route
-  path: string
+  loader?: loaderFunction
 }
 
-const routeContext = createContext({} as RouteNodeContextValue)
+const context = React.createContext<ContextValue>({} as ContextValue)
 
-export default function useRoute() {
-  return useContext(routeContext)
-}
-
-export function useRouteData(
-  createQuery?: () => Query,
-  dependencies?: DependencyList[],
-): JSONObject | undefined {
-  const {route} = useRoute()
-  const data = useData(() => {
-    const nextQuery = createQuery ? createQuery() : '*'
-    const query = {}
-    route.reduce((current: JSONObject, item, index) => {
-      if (item.key === '') {
-        return current
-      }
-      const isLast = route.length === index + 1
-      const next = {} as JSONObject
-      current[item.key] = isLast ? nextQuery : next
-      return next
-    }, query)
-    return query
-  }, [route, ...(dependencies || [])])
-
-  if (!data) {
-    return undefined
-  }
-  const result = route.reduce((current: JSONObject, item) => {
-    if (item.key === '') {
-      return current
-    }
-    return current[item.key] as JSONObject
-  }, data as JSONObject)
-  return result
-}
-
-function Routes({root}: {root: RouteNode}) {
-  const {matcher} = useRouter()
+function Routes({route, loader}: RoutesProps) {
   const [location] = useLocation()
-  const segments = location.split('/')
-  const match = parse(segments, matcher, root)
-
-  if (!match) {
-    return <div>Route does not exist</div>
-  }
-
-  const route = match
-  const current = route[route.length - 1]
-  const {routeNode, params, path} = current
-  if (!routeNode.component) {
-    return <div>Route does not have a component</div>
-  }
-
-  const contextValue = {
-    routeNode,
-    params,
-    route,
-    path,
-  }
-
-  return (
-    <routeContext.Provider value={contextValue}>
-      {React.createElement(routeNode.component, {})}
-    </routeContext.Provider>
+  const match = useMemo(() => matchRoute(location, route), [location, route])
+  const [data, setData] = useState<(JSONObject | undefined)[] | undefined>(
+    loader ? undefined : [],
   )
-}
 
-interface RouterComponentProps {
-  children: ReactNode
+  useEffect(() => {
+    if (loader) {
+      if (match) {
+        loader(match).then((data) => {
+          setData(data)
+        })
+      } else {
+        setData(undefined)
+      }
+    }
+  }, [match, setData, loader])
+
+  console.log('render routes')
+  return useMemo(
+    () => {
+      console.log('create elements in routes')
+      if (!data) {
+        return <></>
+      }
+
+      if (!match) {
+        console.error(
+          'Cannot render because the path does not match any route.',
+        )
+        return <div>There is no matching route for {location}</div>
+      }
+
+      if (!match[match.length - 1].route.component) {
+        console.error(
+          'Cannot render because the route does not have a component.',
+        )
+        return (
+          <div>
+            The matching route for {location} does not provide a component to
+            render.
+          </div>
+        )
+      }
+
+      let element = null
+      for (let index = match.length - 1; index >= 0; index--) {
+        const route = match[index].route
+        const contextValue: ContextValue = {
+          index,
+          match,
+          data,
+          element,
+          location,
+        }
+        if (route.component) {
+          element = React.createElement(context.Provider, {
+            value: contextValue,
+            children: React.createElement(route.component, {}),
+          })
+        }
+      }
+
+      return element
+    },
+    // If there is a loader, we are not updating, unless there is new data.
+    // If there is no loader, data is irrelevant and we update on each location
+    // change directly.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    loader ? [data] : [match, location],
+  )
 }
 
 export function Router({
-  root,
-  component,
+  route,
+  loader,
   ...otherProps
-}: RouterOptions & {
-  root: RouteNode
-  component?: FunctionComponent<RouterComponentProps>
-}) {
-  const routes = <Routes root={root} />
+}: WouterRouterOptions & RoutesProps) {
   return (
-    <Wouter {...otherProps}>
-      {component ? React.createElement(component, {children: routes}) : routes}
-    </Wouter>
+    <WouterRouter {...otherProps}>
+      <Routes route={route} loader={loader} />
+    </WouterRouter>
   )
+}
+
+export function Outlet() {
+  const {element} = useContext(context)
+  return element
+}
+
+export function useRoute() {
+  const {match, index, data, location} = useContext(context)
+
+  const params = match.slice(0, index + 1).reduce((params, match) => {
+    return {...params, ...match.params}
+  }, {} as Params)
+
+  return {
+    isLast: match.length === index + 1,
+    match: match.slice(index),
+    path: match[index].path,
+    params,
+    data: data?.[index],
+    location,
+  }
 }

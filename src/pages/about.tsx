@@ -1,8 +1,9 @@
 import {Box, Paper, Typography} from '@mui/material'
-import {RouteNode} from '../hooks/useRoute'
 import Page from '../components/Page'
+import {Route} from '../hooks/useRoute'
 
-export const aboutRoute: RouteNode = {
+export const aboutRoute: Route = {
+  path: 'about',
   component: About,
 }
 

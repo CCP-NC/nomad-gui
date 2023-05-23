@@ -1,17 +1,34 @@
-import useRoute, {RouteNode, useRouteData} from '../hooks/useRoute'
 import Page from '../components/Page'
-import {Entry} from '../utils/api'
+import {Route, useRoute} from '../hooks/useRoute'
 
-export const entryRoute: RouteNode = {
-  component: EntryPage,
+export const entryRoute: Route = {
+  path: 'uploads',
+  children: [
+    {
+      path: ':uploadId',
+      children: [
+        {
+          path: 'entries',
+          children: [
+            {
+              path: ':entryId',
+              query: {
+                entry_name: '*',
+              },
+              component: EntryPage,
+            },
+          ],
+        },
+      ],
+    },
+  ],
 }
 
 function EntryPage() {
-  console.log('render entry')
   const {
+    data,
     params: {entryId},
   } = useRoute()
-  const data = useRouteData() as Entry | undefined
 
-  return <Page title={data?.entry_name || (entryId as string)}></Page>
+  return <Page title={(data?.entry_name || entryId) as string}></Page>
 }

@@ -5,39 +5,40 @@ import {
   ListItemText,
   Paper,
 } from '@mui/material'
-import useRoute, {RouteNode, useRouteData} from '../hooks/useRoute'
 import Page from '../components/Page'
 import {Link} from 'wouter'
-import {uploadRoute} from './upload'
 import {Upload} from '../utils/api'
+import {Route, useRoute} from '../hooks/useRoute'
 
-export const uploadsRoute: RouteNode = {
+export const uploadsRoute: Route = {
+  path: 'uploads',
   component: UploadsPage,
-  children: {
-    ':uploadId': uploadRoute,
+  query: {
+    '*': {
+      upload_name: '*',
+    },
   },
 }
 
 function UploadsPage() {
   console.log('render uploads')
-
-  const {path} = useRoute()
-  const data = useRouteData(() => ({'*': {upload_name: '*'}}), []) || {}
+  const {path, data} = useRoute()
 
   return (
     <Page title='Your uploads'>
       <Paper>
         <List>
-          {Object.keys(data).map((key) => {
-            const upload = data[key] as Upload
-            return (
-              <ListItem key={key} disablePadding>
-                <ListItemButton component={Link} to={`${path}/${key}`}>
-                  <ListItemText>{upload.upload_name || key}</ListItemText>
-                </ListItemButton>
-              </ListItem>
-            )
-          })}
+          {data &&
+            Object.keys(data).map((key) => {
+              const upload = data[key] as Upload
+              return (
+                <ListItem key={key} disablePadding>
+                  <ListItemButton component={Link} to={`${path}/${key}/raw`}>
+                    <ListItemText>{upload.upload_name || key}</ListItemText>
+                  </ListItemButton>
+                </ListItem>
+              )
+            })}
         </List>
       </Paper>
     </Page>

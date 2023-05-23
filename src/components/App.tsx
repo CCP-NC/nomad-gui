@@ -5,6 +5,8 @@ import Typography from '@mui/material/Typography'
 import CssBaseline from '@mui/material/CssBaseline'
 import useScrollTrigger from '@mui/material/useScrollTrigger'
 import Container from '@mui/material/Container'
+import {Outlet} from '../hooks/useRoute'
+import Breadcrumbs from './Breadcrumbs'
 
 function ElevationScroll({children}: {children: React.ReactElement}) {
   const trigger = useScrollTrigger({
@@ -17,7 +19,8 @@ function ElevationScroll({children}: {children: React.ReactElement}) {
   })
 }
 
-export default function App({children}: {children: React.ReactNode}) {
+export default function App() {
+  console.log('render app')
   return (
     <React.Fragment>
       <CssBaseline />
@@ -36,7 +39,10 @@ export default function App({children}: {children: React.ReactNode}) {
         </AppBar>
       </ElevationScroll>
       <Toolbar />
-      <Container>{children}</Container>
+      <Container>
+        <Breadcrumbs />
+        <Outlet />
+      </Container>
     </React.Fragment>
   )
 }

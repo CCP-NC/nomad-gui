@@ -7,56 +7,65 @@ import {
   Tab,
   Tabs,
 } from '@mui/material'
-import useRoute, {RouteNode, useRouteData} from '../hooks/useRoute'
 import Page from '../components/Page'
 import {Link, Redirect} from 'wouter'
-import {Entry} from '../utils/api'
-import {entryRoute} from './entry'
-import useData from '../hooks/useData'
+import {Outlet, Route, useRoute} from '../hooks/useRoute'
+import {JSONObject} from '../utils/utils'
+import {ReactNode} from 'react'
 
-enum UploadContentTab {
-  raw = 'raw',
-  data = 'data',
-}
-
-const pathRoute: RouteNode = {
-  component: () => <UploadPage tab={UploadContentTab.raw} />,
-}
-pathRoute.children = {
-  ':name': pathRoute,
-}
-export const uploadRoute: RouteNode = {
-  component: function RedirectToRaw() {
-    const {path} = useRoute()
-    return <Redirect to={`${path}/raw`} />
+const rawRoute: Route = {
+  path: ':name',
+  query: {
+    '*': {},
   },
-  children: {
-    raw: {
-      ...pathRoute,
-      noBreadcrumb: true,
-    },
-    data: {
-      key: 'entries',
-      component: () => <UploadPage tab={UploadContentTab.data} />,
-      children: {
-        ':entryId': entryRoute,
+  component: Raw,
+}
+rawRoute.children = [rawRoute]
+
+export const uploadRoute: Route = {
+  path: 'uploads',
+  children: [
+    {
+      path: ':uploadId',
+      query: {
+        upload_id: '*',
+        upload_name: '*',
       },
+      component: UploadPage,
+      children: [
+        {
+          ...rawRoute,
+          path: 'raw',
+        },
+        {
+          path: 'entries',
+          query: {
+            '*': {
+              entry_id: '*',
+              entry_name: '*',
+            },
+          },
+          component: Entries,
+        },
+      ],
     },
-  },
+  ],
 }
+
+type UploadContentTab = 'raw' | 'data'
 
 function Raw() {
-  const {path} = useRoute()
-  const data = useRouteData(() => ({'*': {}}), [])
+  console.log('render raw')
+  const {path, data, isLast} = useRoute()
 
-  if (!data) {
-    return null
+  if (!isLast) {
+    return <Outlet />
   }
 
   return (
-    <Paper>
+    <UploadTabs tab='raw'>
       <List>
-        {Object.keys(data).map((key) => {
+        {Object.keys(data as JSONObject).map((key) => {
           return (
             <ListItem key={key} disablePadding>
               <ListItemButton component={Link} to={`${path}/${key}`}>
@@ -66,24 +75,18 @@ function Raw() {
           )
         })}
       </List>
-    </Paper>
+    </UploadTabs>
   )
 }
 
 function Entries() {
-  const {path} = useRoute()
-  const data = useRouteData(() => ({'*': {}}), []) as
-    | {[id: string]: Entry}
-    | undefined
-
-  if (!data) {
-    return null
-  }
+  console.log('render entries')
+  const {path, data} = useRoute()
 
   return (
-    <Paper>
+    <UploadTabs tab='data'>
       <List>
-        {Object.keys(data).map((key) => {
+        {Object.keys(data as JSONObject).map((key) => {
           return (
             <ListItem key={key} disablePadding>
               <ListItemButton component={Link} to={`${path}/${key}`}>
@@ -93,48 +96,57 @@ function Entries() {
           )
         })}
       </List>
-    </Paper>
+    </UploadTabs>
   )
 }
 
-function UploadPage({tab}: {tab: UploadContentTab}) {
-  console.log('render upload')
-
+function UploadTabs({
+  children,
+  tab,
+}: {
+  children: ReactNode
+  tab: UploadContentTab
+}) {
   const {
     params: {uploadId},
   } = useRoute()
-  const data = useData(
-    () => ({
-      uploads: {
-        [uploadId as string]: {
-          upload_name: '*',
-          upload_id: '*',
-        },
-      },
-    }),
-    [uploadId],
-  )
-
-  const upload = data?.uploads?.[uploadId as string]
-
   return (
-    <Page title={upload?.upload_name || (uploadId as string)}>
+    <Paper>
       <Tabs value={tab}>
         <Tab
           label='Files'
-          value={UploadContentTab.raw}
+          value='raw'
           component={Link}
           to={`/uploads/${uploadId}/raw`}
         />
         <Tab
           label='Entries'
-          value={UploadContentTab.data}
+          value='data'
           component={Link}
-          to={`/uploads/${uploadId}/data`}
+          to={`/uploads/${uploadId}/entries`}
         />
       </Tabs>
-      {tab === UploadContentTab.raw && <Raw />}
-      {tab === UploadContentTab.data && <Entries />}
+      {children}
+    </Paper>
+  )
+}
+
+function UploadPage() {
+  console.log('render upload')
+  const {
+    data,
+    isLast,
+    params: {uploadId},
+  } = useRoute()
+  const {upload_name} = data as JSONObject
+
+  if (isLast) {
+    return <Redirect to={`/uploads/${uploadId}/raw`} />
+  }
+
+  return (
+    <Page title={(upload_name || uploadId) as string}>
+      <Outlet />
     </Page>
   )
 }
