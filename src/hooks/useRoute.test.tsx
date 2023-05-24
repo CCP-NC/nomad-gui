@@ -207,11 +207,17 @@ describe('useRoute.params', () => {
 
 describe('useRoute.data', () => {
   function App() {
-    async function loader(match: RouteMatch[]) {
-      return match.map(
-        (match) =>
-          ({path: match.route.path, id: match.params.id} as JSONObject),
-      )
+    function loader(match: RouteMatch[]) {
+      if (match[1].path === 'noLoad') {
+        return undefined
+      }
+      async function load() {
+        return match.map(
+          (match) =>
+            ({path: match.route.path, id: match.params.id} as JSONObject),
+        )
+      }
+      return load
     }
     const route: Route = {
       path: '',
@@ -251,20 +257,24 @@ describe('useRoute.data', () => {
             },
           ],
         },
+        {
+          path: 'noLoad',
+          component: () => <div>No Load</div>,
+        },
       ],
     }
     return <Router route={route} loader={loader} />
   }
-  it.each([['/list/testId', ['list', ':id', 'testId']]])(
-    'initially renders %s',
-    async (path, texts) => {
-      window.history.replaceState(null, '', path)
-      render(<App />)
-      expect(await screen.findByText('root')).toBeInTheDocument()
-      texts.forEach((text) => {
-        expect(screen.getByText(text)).toBeInTheDocument()
-      })
-      expect(countRender).toBeCalledTimes(1)
-    },
-  )
+  it.each([
+    ['/list/testId', ['list', ':id', 'testId']],
+    ['/noLoad', ['No Load']],
+  ])('initially renders %s', async (path, texts) => {
+    window.history.replaceState(null, '', path)
+    render(<App />)
+    expect(await screen.findByText('root')).toBeInTheDocument()
+    texts.forEach((text) => {
+      expect(screen.getByText(text)).toBeInTheDocument()
+    })
+    expect(countRender).toBeCalledTimes(1)
+  })
 })

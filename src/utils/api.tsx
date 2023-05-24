@@ -44,9 +44,11 @@ declare module '../hooks/useRoute' {
   }
 }
 
-export async function routerLoader(match: RouteMatch[]) {
+export function routerLoader(match: RouteMatch[]) {
   const query = {} as JSONObject
+  let isEmptyQuery = true
   match.reduce((query, match) => {
+    isEmptyQuery &&= !match.route.query
     const [key, next] = match.route.query
       ? match.route.query(match.params)
       : [match.path, {}]
@@ -57,30 +59,29 @@ export async function routerLoader(match: RouteMatch[]) {
     return next
   }, query)
 
-  if (Object.keys(query).length === 0) {
-    // TODO this is not good enough. Somehow the router should be informed
-    // that we do not need to use loader and update immediately without
-    // render. With this there will be no API call, but still two renders
-    // because it will still go through useEffects.
-    return match.map((match) => ({}))
+  if (isEmptyQuery) {
+    return undefined
   }
-  const data = await api(query)
 
-  let current = data
-  const result = match.map((match) => {
-    const [key] = match.route.query
-      ? match.route.query(match.params)
-      : [match.path]
-    if (match.route.query) {
-    }
-    if (key !== '') {
-      current = current[key] as JSONObject
-    }
-    return current
-  })
+  return async () => {
+    const data = await api(query)
 
-  console.log('api', query)
-  return result
+    let current = data as JSONObject
+    const result = match.map((match) => {
+      const [key] = match.route.query
+        ? match.route.query(match.params)
+        : [match.path]
+      if (match.route.query) {
+      }
+      if (key !== '') {
+        current = current[key] as JSONObject
+      }
+      return current
+    })
+
+    console.log('api', query)
+    return result
+  }
 }
 
 function createEntry(id: string): Entry {
