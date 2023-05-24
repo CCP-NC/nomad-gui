@@ -13,9 +13,12 @@ export const entryRoute: Route = {
           children: [
             {
               path: ':entryId',
-              query: {
-                entry_name: '*',
-              },
+              query: ({entryId}) => [
+                entryId as string,
+                {
+                  entry_name: '*',
+                },
+              ],
               component: EntryPage,
             },
           ],

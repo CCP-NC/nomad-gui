@@ -1,3 +1,4 @@
+import {Params} from 'wouter'
 import {BaseRoute, RouteMatch} from '../hooks/useRoute'
 import {JSONObject} from './utils'
 
@@ -34,7 +35,7 @@ export type File = Path & {
 }
 
 export interface Route extends BaseRoute<Route> {
-  query?: JSONObject
+  query?: (params: Params) => [string, JSONObject]
 }
 
 declare module '../hooks/useRoute' {
@@ -46,11 +47,13 @@ declare module '../hooks/useRoute' {
 export async function routerLoader(match: RouteMatch[]) {
   const query = {} as JSONObject
   match.reduce((query, match) => {
-    if (match.path === '') {
+    const [key, next] = match.route.query
+      ? match.route.query(match.params)
+      : [match.path, {}]
+    if (key === '') {
       return query
     }
-    const next = match.route.query ? {...match.route.query} : {}
-    query[match.path] = next
+    query[key] = next
     return next
   }, query)
 
@@ -65,8 +68,13 @@ export async function routerLoader(match: RouteMatch[]) {
 
   let current = data
   const result = match.map((match) => {
-    if (match.path !== '') {
-      current = current[match.path] as JSONObject
+    const [key] = match.route.query
+      ? match.route.query(match.params)
+      : [match.path]
+    if (match.route.query) {
+    }
+    if (key !== '') {
+      current = current[key] as JSONObject
     }
     return current
   })

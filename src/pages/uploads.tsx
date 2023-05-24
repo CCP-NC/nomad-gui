@@ -13,11 +13,14 @@ import {useRoute} from '../hooks/useRoute'
 export const uploadsRoute: Route = {
   path: 'uploads',
   component: UploadsPage,
-  query: {
-    '*': {
-      upload_name: '*',
+  query: () => [
+    'uploads',
+    {
+      '*': {
+        upload_name: '*',
+      },
     },
-  },
+  ],
 }
 
 function UploadsPage() {
