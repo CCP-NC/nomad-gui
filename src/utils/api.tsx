@@ -171,6 +171,6 @@ export default function api(query: Query) {
   return new Promise<Data>((resolve) => {
     setTimeout(() => {
       resolve(filterData(query, data))
-    }, 500)
+    }, 2000)
   })
 }

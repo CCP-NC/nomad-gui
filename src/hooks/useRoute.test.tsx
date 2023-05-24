@@ -206,6 +206,9 @@ describe('useRoute.params', () => {
 })
 
 describe('useRoute.data', () => {
+  const countRootRender = jest.fn()
+  const countLeafRender = jest.fn()
+  const assertIsLoading = jest.fn()
   function App() {
     function loader(match: RouteMatch[]) {
       if (match[1].path === 'noLoad') {
@@ -221,8 +224,10 @@ describe('useRoute.data', () => {
     }
     const route: Route = {
       path: '',
-      component: () => {
-        countRender()
+      component: function Root() {
+        const {isLoading} = useRoute()
+        assertIsLoading(isLoading)
+        countRootRender()
         return (
           <div>
             <div>root</div>
@@ -246,6 +251,7 @@ describe('useRoute.data', () => {
             {
               path: ':id',
               component: function Component() {
+                countLeafRender()
                 const {data} = useRoute()
                 return (
                   <div>
@@ -259,22 +265,31 @@ describe('useRoute.data', () => {
         },
         {
           path: 'noLoad',
-          component: () => <div>No Load</div>,
+          component: () => {
+            countLeafRender()
+            return <div>No Load</div>
+          },
         },
       ],
     }
     return <Router route={route} loader={loader} />
   }
   it.each([
-    ['/list/testId', ['list', ':id', 'testId']],
-    ['/noLoad', ['No Load']],
-  ])('initially renders %s', async (path, texts) => {
-    window.history.replaceState(null, '', path)
-    render(<App />)
-    expect(await screen.findByText('root')).toBeInTheDocument()
-    texts.forEach((text) => {
-      expect(screen.getByText(text)).toBeInTheDocument()
-    })
-    expect(countRender).toBeCalledTimes(1)
-  })
+    ['/list/testId', ['list', ':id', 'testId'], 2, 1, true],
+    ['/noLoad', ['No Load'], 1, 1, false],
+  ])(
+    'initially renders %s',
+    async (path, texts, rootRenderCount, leafRenderCount, isLoading) => {
+      window.history.replaceState(null, '', path)
+      render(<App />)
+      expect(screen.getByText('root')).toBeInTheDocument()
+      expect(assertIsLoading).toBeCalledWith(isLoading)
+      for (const text of texts) {
+        expect(await screen.findByText(text)).toBeInTheDocument()
+      }
+      expect(countRootRender).toBeCalledTimes(rootRenderCount)
+      expect(countLeafRender).toBeCalledTimes(leafRenderCount)
+      expect(assertIsLoading).toBeCalledWith(false)
+    },
+  )
 })

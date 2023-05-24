@@ -1,6 +1,7 @@
 import React, {
   FunctionComponent,
   ReactElement,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -14,6 +15,7 @@ import {
   Router as WouterRouter,
   useLocation,
 } from 'wouter'
+import useTrackChanges from './useTrackChanges'
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface Register {
@@ -114,6 +116,7 @@ interface ContextValue {
   data?: (JSONObject | undefined)[]
   element: ReactElement | null
   location: string
+  isLoading: boolean
 }
 
 export type Loader = (
@@ -128,93 +131,96 @@ interface RoutesProps {
 const context = React.createContext<ContextValue>({} as ContextValue)
 
 function Routes({route, loader}: RoutesProps) {
+  const lastRenderResult = useRef(<></>)
   const [location] = useLocation()
+  const [data, setData] = useState<(JSONObject | undefined)[] | undefined>()
   const match = useMemo(() => matchRoute(location, route), [location, route])
+  const [matchHasChanged, dataHasChanged] = useTrackChanges([match, data])
+
   const load = useMemo(() => {
     if (loader && match) {
       return loader(match)
     }
     return undefined
   }, [loader, match])
-  const [data, setData] = useState<(JSONObject | undefined)[] | undefined>(
-    loader ? undefined : [],
-  )
-  const firstRender = useRef(true)
 
   useEffect(() => {
     if (load) {
       load().then((data) => {
         setData(data)
       })
-    } else {
-      setData(undefined)
     }
   }, [setData, load])
 
-  console.log('render routes')
-  // We control if to (re-)render with memo dependencies. If we want to render
-  // depends on if there is a load function and if this load function has completed
-  // already.
-  const renderDependencies = (() => {
-    if (load) {
-      // If there is a load function, we are not rendering, unless the new data
-      // as arrived or it is the very first render.
-      if (data || firstRender.current) {
-        return [data]
-      }
-      return []
-    }
-    // Without a load function, we render directly after the location/match changes.
-    return [match, location]
-  })()
+  const render = useCallback(
+    (component: FunctionComponent, contextValue: ContextValue) => {
+      return React.createElement(context.Provider, {
+        value: contextValue,
+        children: React.createElement(component, {}),
+      })
+    },
+    [],
+  )
 
-  firstRender.current = false
+  if (!match) {
+    console.error('Cannot render because the path does not match any route.')
+    return <div>There is no matching route for {location}</div>
+  }
 
-  return useMemo(() => {
-    console.log('create elements in routes')
-    if (load && !data) {
-      // TODO this renders nothing, not even stuff that has no query!!!
-      return <></>
-    }
+  if (!match[match.length - 1].route.component) {
+    console.error('Cannot render because the route does not have a component.')
+    return (
+      <div>
+        The matching route for {location} does not provide a component to
+        render.
+      </div>
+    )
+  }
 
-    if (!match) {
-      console.error('Cannot render because the path does not match any route.')
-      return <div>There is no matching route for {location}</div>
-    }
-
-    if (!match[match.length - 1].route.component) {
-      console.error(
-        'Cannot render because the route does not have a component.',
-      )
-      return (
-        <div>
-          The matching route for {location} does not provide a component to
-          render.
-        </div>
-      )
-    }
-
-    let element = null
-    for (let index = match.length - 1; index >= 0; index--) {
-      const route = match[index].route
-      const contextValue: ContextValue = {
-        index,
-        match,
-        data,
-        element,
-        location,
-      }
-      if (route.component) {
-        element = React.createElement(context.Provider, {
-          value: contextValue,
-          children: React.createElement(route.component, {}),
+  const rootComponent = route.component || Outlet
+  const partialContextValue = {
+    match,
+    location,
+    data,
+  }
+  if (load && matchHasChanged) {
+    // Return old render, while waiting for data
+    return render(rootComponent, {
+      index: 0,
+      element: lastRenderResult.current,
+      isLoading: true,
+      ...partialContextValue,
+    })
+  } else if ((load && dataHasChanged) || (!load && matchHasChanged)) {
+    // Rerender
+    let element = <></>
+    for (let index = match.length - 1; index > 0; index--) {
+      const component = match[index].route.component
+      if (component) {
+        element = render(component, {
+          index,
+          element,
+          isLoading: false,
+          ...partialContextValue,
         })
       }
     }
-
-    return element
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, renderDependencies)
+    lastRenderResult.current = element
+    return render(rootComponent, {
+      index: 0,
+      element,
+      isLoading: false,
+      ...partialContextValue,
+    })
+  } else {
+    console.error('Reach a state that is considered impossible.')
+    return render(rootComponent, {
+      index: 0,
+      element: lastRenderResult.current,
+      isLoading: true,
+      ...partialContextValue,
+    })
+  }
 }
 
 export function Router({
@@ -235,7 +241,7 @@ export function Outlet() {
 }
 
 export function useRoute() {
-  const {match, index, data, location} = useContext(context)
+  const {match, index, data, location, isLoading} = useContext(context)
 
   const params = match.slice(0, index + 1).reduce((params, match) => {
     return {...params, ...match.params}
@@ -248,5 +254,6 @@ export function useRoute() {
     params,
     data: data?.[index],
     location,
+    isLoading,
   }
 }

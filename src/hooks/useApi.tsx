@@ -22,7 +22,6 @@ export default function useApi(queries: Query[]): ApiResponse {
     queries.forEach((item) => _.merge(query, item))
 
     async function fetchData() {
-      console.log('query api', query)
       const value = await api(query)
       setApiResponse({data: value, queries})
     }

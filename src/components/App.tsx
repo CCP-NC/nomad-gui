@@ -5,8 +5,9 @@ import Typography from '@mui/material/Typography'
 import CssBaseline from '@mui/material/CssBaseline'
 import useScrollTrigger from '@mui/material/useScrollTrigger'
 import Container from '@mui/material/Container'
-import {Outlet} from '../hooks/useRoute'
+import {Outlet, useRoute} from '../hooks/useRoute'
 import Breadcrumbs from './Breadcrumbs'
+import {Box, LinearProgress} from '@mui/material'
 
 function ElevationScroll({children}: {children: React.ReactElement}) {
   const trigger = useScrollTrigger({
@@ -20,7 +21,8 @@ function ElevationScroll({children}: {children: React.ReactElement}) {
 }
 
 export default function App() {
-  console.log('render app')
+  const {isLoading} = useRoute()
+  console.log('render app', isLoading)
   return (
     <React.Fragment>
       <CssBaseline />
@@ -31,6 +33,11 @@ export default function App() {
             color: 'primary.main',
           }}
         >
+          {isLoading && (
+            <Box sx={{width: '100%', position: 'absolute', top: 0}}>
+              <LinearProgress />
+            </Box>
+          )}
           <Toolbar>
             <Typography variant='h6' component='div'>
               NOMAD
