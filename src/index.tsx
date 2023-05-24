@@ -9,11 +9,10 @@ import {ThemeProvider, createTheme} from '@mui/material'
 import App from './components/App'
 import {DataProvider} from './hooks/useData'
 import {aboutRoute} from './pages/about'
-import {RouteMatch, Router, useRoute} from './hooks/useRoute'
+import {Router, useRoute} from './hooks/useRoute'
 import {Redirect} from 'wouter'
 import {uploadsRoute} from './pages/uploads'
-import {JSONObject} from './utils/utils'
-import api from './utils/api'
+import {routerLoader} from './utils/api'
 import {uploadRoute} from './pages/upload'
 import {entryRoute} from './pages/entry'
 
@@ -58,44 +57,12 @@ const rootRoute = {
   ],
 }
 
-async function loader(match: RouteMatch[]) {
-  const query = {} as JSONObject
-  match.reduce((query, match) => {
-    if (match.path === '') {
-      return query
-    }
-    const next = match.route.query ? {...match.route.query} : {}
-    query[match.path] = next
-    return next
-  }, query)
-
-  if (Object.keys(query).length === 0) {
-    // TODO this is not good enough. Somehow the router should be informed
-    // that we do not need to use loader and update immediately without
-    // render. With this there will be no API call, but still two renders
-    // because it will still go through useEffects.
-    return match.map((match) => ({}))
-  }
-  const data = await api(query)
-
-  let current = data
-  const result = match.map((match) => {
-    if (match.path !== '') {
-      current = current[match.path] as JSONObject
-    }
-    return current
-  })
-
-  console.log('api', query)
-  return result
-}
-
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement)
 root.render(
   <React.StrictMode>
     <ThemeProvider theme={theme}>
       <DataProvider>
-        <Router route={rootRoute} loader={loader} />
+        <Router route={rootRoute} loader={routerLoader} />
       </DataProvider>
     </ThemeProvider>
   </React.StrictMode>,

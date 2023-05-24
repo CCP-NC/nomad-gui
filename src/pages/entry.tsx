@@ -1,5 +1,6 @@
 import Page from '../components/Page'
-import {Route, useRoute} from '../hooks/useRoute'
+import {useRoute} from '../hooks/useRoute'
+import {Route} from '../utils/api'
 
 export const entryRoute: Route = {
   path: 'uploads',

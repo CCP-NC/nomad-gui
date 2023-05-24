@@ -9,9 +9,10 @@ import {
 } from '@mui/material'
 import Page from '../components/Page'
 import {Link, Redirect} from 'wouter'
-import {Outlet, Route, useRoute} from '../hooks/useRoute'
+import {Outlet, useRoute} from '../hooks/useRoute'
 import {JSONObject} from '../utils/utils'
 import {ReactNode} from 'react'
+import {Route} from '../utils/api'
 
 const rawRoute: Route = {
   path: ':name',

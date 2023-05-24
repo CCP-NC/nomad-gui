@@ -14,11 +14,22 @@ import {
   useLocation,
 } from 'wouter'
 
-export interface Route {
+// eslint-disable-next-line @typescript-eslint/no-empty-interface
+export interface Register {
+  // route: Route<RouteWithQuery>
+}
+
+type Route = Register extends {
+  route: BaseRoute<infer T>
+}
+  ? T
+  : BaseRoute
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type BaseRoute<T extends BaseRoute = BaseRoute<any>> = {
   path: string
-  query?: JSONObject
   component?: FunctionComponent
-  children?: Route[]
+  children?: T[]
 }
 
 export interface RouteMatch {

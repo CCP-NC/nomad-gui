@@ -7,8 +7,8 @@ import {
 } from '@mui/material'
 import Page from '../components/Page'
 import {Link} from 'wouter'
-import {Upload} from '../utils/api'
-import {Route, useRoute} from '../hooks/useRoute'
+import {Route, Upload} from '../utils/api'
+import {useRoute} from '../hooks/useRoute'
 
 export const uploadsRoute: Route = {
   path: 'uploads',

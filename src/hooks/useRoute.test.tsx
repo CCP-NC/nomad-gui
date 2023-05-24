@@ -1,13 +1,15 @@
 import {render, screen} from '@testing-library/react'
 import {
   Outlet,
-  Route,
+  BaseRoute,
   RouteMatch,
   Router,
   matchRoute,
   useRoute,
 } from './useRoute'
 import {JSONObject} from '../utils/utils'
+
+type Route = BaseRoute
 
 const countRender = jest.fn()
 
@@ -207,7 +209,8 @@ describe('useRoute.data', () => {
   function App() {
     async function loader(match: RouteMatch[]) {
       return match.map(
-        (match) => ({...match.route.query, id: match.params.id} as JSONObject),
+        (match) =>
+          ({path: match.route.path, id: match.params.id} as JSONObject),
       )
     }
     const route: Route = {
@@ -224,14 +227,11 @@ describe('useRoute.data', () => {
       children: [
         {
           path: 'list',
-          query: {
-            value: 'parent',
-          },
           component: function Component() {
             const {data} = useRoute()
             return (
               <div>
-                <div>{data?.value as string}</div>
+                <div>{data?.path as string}</div>
                 <Outlet />
               </div>
             )
@@ -239,14 +239,11 @@ describe('useRoute.data', () => {
           children: [
             {
               path: ':id',
-              query: {
-                value: 'child',
-              },
               component: function Component() {
                 const {data} = useRoute()
                 return (
                   <div>
-                    <div>{data?.value as string}</div>
+                    <div>{data?.path as string}</div>
                     <div>{data?.id as string}</div>
                   </div>
                 )
@@ -258,7 +255,7 @@ describe('useRoute.data', () => {
     }
     return <Router route={route} loader={loader} />
   }
-  it.each([['/list/testId', ['parent', 'child', 'testId']]])(
+  it.each([['/list/testId', ['list', ':id', 'testId']]])(
     'initially renders %s',
     async (path, texts) => {
       window.history.replaceState(null, '', path)
