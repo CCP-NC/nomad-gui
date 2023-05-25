@@ -1,4 +1,4 @@
-import {render, screen} from '@testing-library/react'
+import {act, render, screen, waitFor} from '@testing-library/react'
 import {
   Outlet,
   BaseRoute,
@@ -8,12 +8,11 @@ import {
   useRoute,
 } from './useRoute'
 import {JSONObject} from '../utils/utils'
+import {Link} from 'wouter'
 
 type Route = BaseRoute
 
-const countRender = jest.fn()
-
-describe('match', () => {
+describe('matchRoute', () => {
   it.each([
     ['/', true, {}],
     ['/list/testId', true, {id: 'testId'}],
@@ -22,7 +21,7 @@ describe('match', () => {
     ['/rec/1/2', true, {id: '2'}],
     ['/rec/1/2/end', true, {id: '2'}],
     ['/more/t/a/i/l', true, {}],
-  ])('matches %s', (path, matches, params) => {
+  ])('should match %s correctly', (path, matches, params) => {
     const recRoute: Route = {
       path: ':id',
     }
@@ -60,6 +59,9 @@ describe('match', () => {
 
     const match = matchRoute(path, rootRoute)
     expect(!!match).toBe(matches)
+    expect(match?.length).toBe(
+      path === '/more/t/a/i/l' ? 2 : path.split('/').length,
+    )
     const matchParams =
       match?.reduce((params, current) => {
         return {...params, ...current.params}
@@ -75,7 +77,9 @@ describe('match', () => {
   })
 })
 
-describe('Router', () => {
+describe('Routers', () => {
+  const countRender = jest.fn()
+
   function App() {
     const route: Route = {
       path: '',
@@ -133,7 +137,7 @@ describe('Router', () => {
     ['/parent', 'Parent', 0],
     ['/parent/child', 'Child', 0],
     ['/parent/child', 'Parent', 0],
-  ])('renders %s', (path, text, consoleErrors) => {
+  ])('should render %s', (path, text, consoleErrors) => {
     global.console.error = jest.fn()
     window.history.replaceState(null, '', path)
     render(<App />)
@@ -143,153 +147,219 @@ describe('Router', () => {
   })
 })
 
-describe('useRoute.params', () => {
-  function App() {
-    const route: Route = {
-      path: '',
-      component: () => {
-        countRender()
-        return <Outlet />
-      },
-      children: [
-        {
-          path: 'list',
-          children: [
-            {
-              path: ':id',
-              component: function Component() {
-                const {params} = useRoute()
-                return <div>{params.id}</div>
-              },
-            },
-          ],
+describe('useRoute', () => {
+  describe('params', () => {
+    const countRender = jest.fn()
+    function App() {
+      const route: Route = {
+        path: '',
+        component: () => {
+          countRender()
+          return <Outlet />
         },
-        {
-          path: 'nestedIndex',
-          children: [
-            {
-              path: ':id',
-              component: function Component() {
-                const {params} = useRoute()
-                return (
-                  <div>
-                    <div>{params.id}</div>
-                    <Outlet />
-                  </div>
-                )
-              },
-              children: [
-                {
-                  path: ':id',
-                  component: function Component() {
-                    const {params} = useRoute()
-                    return <div>{params.id}</div>
-                  },
+        children: [
+          {
+            path: 'list',
+            children: [
+              {
+                path: ':id',
+                component: function Component() {
+                  const {params} = useRoute()
+                  return <div>{params.id}</div>
                 },
-              ],
-            },
-          ],
-        },
-      ],
-    }
-    return <Router route={route} />
-  }
-  it.each([
-    ['/list/testId', 'testId'],
-    ['/nestedIndex/parent/child', 'parent'],
-  ])('renders %s', (path, text) => {
-    window.history.replaceState(null, '', path)
-    render(<App />)
-    expect(screen.getByText(text)).toBeInTheDocument()
-    expect(countRender).toBeCalledTimes(1)
-  })
-})
-
-describe('useRoute.data', () => {
-  const countRootRender = jest.fn()
-  const countLeafRender = jest.fn()
-  const assertIsLoading = jest.fn()
-  function App() {
-    function loader(match: RouteMatch[]) {
-      if (match[1].path === 'noLoad') {
-        return undefined
-      }
-      async function load() {
-        return match.map(
-          (match) =>
-            ({path: match.route.path, id: match.params.id} as JSONObject),
-        )
-      }
-      return load
-    }
-    const route: Route = {
-      path: '',
-      component: function Root() {
-        const {isLoading} = useRoute()
-        assertIsLoading(isLoading)
-        countRootRender()
-        return (
-          <div>
-            <div>root</div>
-            <Outlet />
-          </div>
-        )
-      },
-      children: [
-        {
-          path: 'list',
-          component: function Component() {
-            const {data} = useRoute()
-            return (
-              <div>
-                <div>{data?.path as string}</div>
-                <Outlet />
-              </div>
-            )
-          },
-          children: [
-            {
-              path: ':id',
-              component: function Component() {
-                countLeafRender()
-                const {data} = useRoute()
-                return (
-                  <div>
-                    <div>{data?.path as string}</div>
-                    <div>{data?.id as string}</div>
-                  </div>
-                )
               },
-            },
-          ],
-        },
-        {
-          path: 'noLoad',
-          component: () => {
-            countLeafRender()
-            return <div>No Load</div>
+            ],
           },
-        },
-      ],
+          {
+            path: 'nestedIndex',
+            children: [
+              {
+                path: ':id',
+                component: function Component() {
+                  const {params} = useRoute()
+                  return (
+                    <div>
+                      <div>{params.id}</div>
+                      <Outlet />
+                    </div>
+                  )
+                },
+                children: [
+                  {
+                    path: ':id',
+                    component: function Component() {
+                      const {params} = useRoute()
+                      return <div>{params.id}</div>
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      }
+      return <Router route={route} />
     }
-    return <Router route={route} loader={loader} />
-  }
-  it.each([
-    ['/list/testId', ['list', ':id', 'testId'], 2, 1, true],
-    ['/noLoad', ['No Load'], 1, 1, false],
-  ])(
-    'initially renders %s',
-    async (path, texts, rootRenderCount, leafRenderCount, isLoading) => {
+    it.each([
+      ['/list/testId', 'testId'],
+      ['/nestedIndex/parent/child', 'parent'],
+    ])('should provide params for %s', (path, text) => {
       window.history.replaceState(null, '', path)
       render(<App />)
-      expect(screen.getByText('root')).toBeInTheDocument()
-      expect(assertIsLoading).toBeCalledWith(isLoading)
-      for (const text of texts) {
-        expect(await screen.findByText(text)).toBeInTheDocument()
+      expect(screen.getByText(text)).toBeInTheDocument()
+      expect(countRender).toBeCalledTimes(1)
+    })
+  })
+
+  describe('data, isLoading', () => {
+    beforeEach(() => window.history.replaceState(null, '', '/'))
+
+    const countRootRender = jest.fn()
+    const countLeafRender = jest.fn()
+    const assertIsLoading = jest.fn()
+    function App() {
+      function loader(match: RouteMatch[]) {
+        if (match[1].path !== 'list') {
+          return undefined
+        }
+        async function load() {
+          return match.map(
+            (match) =>
+              ({path: match.route.path, id: match.params.id} as JSONObject),
+          )
+        }
+        return load
       }
-      expect(countRootRender).toBeCalledTimes(rootRenderCount)
-      expect(countLeafRender).toBeCalledTimes(leafRenderCount)
-      expect(assertIsLoading).toBeCalledWith(false)
-    },
-  )
+      const route: Route = {
+        path: '',
+        component: function Root() {
+          const {isLoading} = useRoute()
+          assertIsLoading(isLoading)
+          countRootRender()
+          return (
+            <div>
+              <div>Root</div>
+              {isLoading && <div>loading</div>}
+              <Outlet />
+            </div>
+          )
+        },
+        children: [
+          {
+            path: '',
+            component: () => {
+              countLeafRender()
+              return (
+                <div>
+                  <div>Index</div>
+                </div>
+              )
+            },
+          },
+          {
+            path: 'list',
+            component: function Component() {
+              const {data} = useRoute()
+              return (
+                <div>
+                  <div>List</div>
+                  <div>{data?.path as string}</div>
+                  <Outlet />
+                </div>
+              )
+            },
+            children: [
+              {
+                path: ':id',
+                component: function Component() {
+                  countLeafRender()
+                  const {data} = useRoute()
+                  return (
+                    <div>
+                      <div>Item</div>
+                      <div>{data?.path as string}</div>
+                      <div>{data?.id as string}</div>
+                    </div>
+                  )
+                },
+              },
+            ],
+          },
+          {
+            path: 'noLoad',
+            component: () => {
+              countLeafRender()
+              return <div>No load</div>
+            },
+          },
+        ],
+      }
+      return <Router route={route} loader={loader} />
+    }
+
+    it.each([
+      ['/list/testId', ['list', ':id', 'testId'], 2, 1, true],
+      ['/noLoad', ['No load'], 1, 1, false],
+    ])(
+      'should load and provide data for %s',
+      async (path, texts, rootRenderCount, leafRenderCount, isLoading) => {
+        window.history.replaceState(null, '', path)
+        render(<App />)
+        expect(screen.getByText('Root')).toBeInTheDocument()
+        expect(assertIsLoading).toBeCalledWith(isLoading)
+        for (const text of texts) {
+          expect(await screen.findByText(text)).toBeInTheDocument()
+        }
+        expect(countRootRender).toBeCalledTimes(rootRenderCount)
+        expect(countLeafRender).toBeCalledTimes(leafRenderCount)
+        expect(assertIsLoading).toBeCalledWith(false)
+      },
+    )
+
+    it('should update when navigated', async () => {
+      global.console.error = jest.fn()
+      render(<App />)
+      expect(screen.getByText('Index')).toBeInTheDocument()
+      expect(countRootRender).toBeCalledTimes(1)
+      expect(countLeafRender).toBeCalledTimes(1)
+
+      act(() => window.history.pushState(null, '', '/noLoad'))
+      expect(await screen.findByText('No load')).toBeInTheDocument()
+      expect(screen.queryByText('loading')).not.toBeInTheDocument()
+      expect(countRootRender).toBeCalledTimes(2)
+      expect(countLeafRender).toBeCalledTimes(2)
+
+      act(() => window.history.pushState(null, '', '/list/testId1'))
+      expect(await screen.findByText('loading')).toBeInTheDocument()
+      expect(screen.getByText('No load')).toBeInTheDocument()
+      await waitFor(() =>
+        expect(screen.queryByText('loading')).not.toBeInTheDocument(),
+      )
+      expect(screen.getByText('List')).toBeInTheDocument()
+      expect(screen.getByText('Item')).toBeInTheDocument()
+      expect(screen.getByText('testId1')).toBeInTheDocument()
+      expect(countRootRender).toBeCalledTimes(4)
+      expect(countLeafRender).toBeCalledTimes(3)
+
+      act(() => window.history.pushState(null, '', '/list/testId2'))
+      expect(await screen.findByText('loading')).toBeInTheDocument()
+      expect(screen.getByText('testId1')).toBeInTheDocument()
+      await waitFor(() =>
+        expect(screen.queryByText('loading')).not.toBeInTheDocument(),
+      )
+      expect(screen.getByText('List')).toBeInTheDocument()
+      expect(screen.getByText('Item')).toBeInTheDocument()
+      expect(screen.getByText('testId2')).toBeInTheDocument()
+      expect(countRootRender).toBeCalledTimes(6)
+      expect(countLeafRender).toBeCalledTimes(4)
+
+      act(() => window.history.pushState(null, '', '/noLoad'))
+      expect(await screen.findByText('No load')).toBeInTheDocument()
+      expect(screen.queryByText('loading')).not.toBeInTheDocument()
+      expect(countRootRender).toBeCalledTimes(7)
+      expect(countLeafRender).toBeCalledTimes(5)
+
+      expect(global.console.error).toBeCalledTimes(0)
+    })
+  })
 })
