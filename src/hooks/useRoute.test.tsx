@@ -6,6 +6,7 @@ import {
   Router,
   matchRoute,
   useRoute,
+  useRouteError,
 } from './useRoute'
 import {JSONObject} from '../utils/utils'
 
@@ -77,6 +78,7 @@ describe('matchRoute', () => {
 })
 
 describe('Routers', () => {
+  beforeEach(() => window.history.replaceState(null, '', '/'))
   const countRender = jest.fn()
 
   function App() {
@@ -143,6 +145,34 @@ describe('Routers', () => {
     expect(screen.getByText(text)).toBeInTheDocument()
     expect(global.console.error).toBeCalledTimes(consoleErrors)
     expect(countRender).toBeCalledTimes(consoleErrors === 0 ? 1 : 0)
+  })
+
+  it('should render error boundary on render errors', () => {
+    global.console.error = jest.fn()
+    const route = {
+      path: '',
+      children: [
+        {
+          path: '*',
+          component: () => {
+            throw new Error('test error')
+          },
+        },
+      ],
+      errorComponent: function Component() {
+        const {error} = useRouteError()
+        return (
+          <div>
+            <div>{error.message}</div>
+            <div>Error</div>
+          </div>
+        )
+      },
+    }
+    render(<Router route={route} />)
+    expect(screen.getByText('Error')).toBeInTheDocument()
+    expect(screen.getByText('test error')).toBeInTheDocument()
+    expect(global.console.error).toBeCalled()
   })
 })
 

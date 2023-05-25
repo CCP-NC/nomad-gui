@@ -15,6 +15,7 @@ import {uploadsRoute} from './pages/uploads'
 import {routerLoader} from './utils/api'
 import {uploadRoute} from './pages/upload'
 import {entryRoute} from './pages/entry'
+import ErrorMessage from './components/ErrorMessage'
 
 const theme = createTheme({
   typography: {
@@ -40,6 +41,7 @@ const theme = createTheme({
 const rootRoute = {
   path: '',
   component: App,
+  errorComponent: ErrorMessage,
   children: [
     indexRoute,
     uploadsRoute,

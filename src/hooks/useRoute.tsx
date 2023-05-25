@@ -1,7 +1,6 @@
 import React, {
   FunctionComponent,
   ReactElement,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -16,6 +15,7 @@ import {
   useLocation,
 } from 'wouter'
 import useTrackChanges from './useTrackChanges'
+import {ErrorBoundary} from 'react-error-boundary'
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface Register {
@@ -32,6 +32,7 @@ type Route = Register extends {
 export type BaseRoute<T extends BaseRoute = BaseRoute<any>> = {
   path: string
   component?: FunctionComponent
+  errorComponent?: FunctionComponent
   children?: T[]
 }
 
@@ -117,6 +118,7 @@ interface ContextValue {
   element: ReactElement | null
   location: string
   isLoading: boolean
+  error?: Error
 }
 
 export type Loader = (
@@ -135,7 +137,7 @@ function Routes({route, loader}: RoutesProps) {
   const [location] = useLocation()
   const [data, setData] = useState<(JSONObject | undefined)[] | undefined>()
   const match = useMemo(() => matchRoute(location, route), [location, route])
-  const [matchHasChanged, dataHasChanged] = useTrackChanges([match, data])
+  const [matchHasChanged] = useTrackChanges([match])
 
   const load = useMemo(() => {
     if (loader && match) {
@@ -157,15 +159,7 @@ function Routes({route, loader}: RoutesProps) {
     }
   }, [setData, load])
 
-  const render = useCallback(
-    (component: FunctionComponent, contextValue: ContextValue) => {
-      return React.createElement(context.Provider, {
-        value: contextValue,
-        children: React.createElement(component, {}),
-      })
-    },
-    [],
-  )
+  const isLoading = !!load && matchHasChanged
 
   if (!match) {
     console.error('Cannot render because the path does not match any route.')
@@ -182,50 +176,53 @@ function Routes({route, loader}: RoutesProps) {
     )
   }
 
-  const rootComponent = route.component || Outlet
-  const partialContextValue = {
-    match,
-    location,
-    data,
-  }
-  if (load && matchHasChanged) {
-    // Return old render, while waiting for data
-    return render(rootComponent, {
-      index: 0,
-      element: lastRenderResult.current,
-      isLoading: true,
-      ...partialContextValue,
-    })
-  } else if ((load && dataHasChanged) || (!load && matchHasChanged)) {
-    // Rerender
-    let element = <></>
-    for (let index = match.length - 1; index > 0; index--) {
-      const component = match[index].route.component
-      if (component) {
-        element = render(component, {
-          index,
-          element,
-          isLoading: false,
-          ...partialContextValue,
+  const render = (index: number, element: ReactElement) => {
+    const partialContextValue = {
+      match,
+      location,
+      data,
+      isLoading,
+      index,
+    }
+    const {component, errorComponent} = match[index].route
+    if (component) {
+      element = React.createElement(context.Provider, {
+        value: {...partialContextValue, element},
+        children: React.createElement(component, {}),
+      })
+    }
+    if (errorComponent) {
+      const fallbackRenderer = ({error}: {error: Error}) => {
+        return React.createElement(context.Provider, {
+          value: {
+            ...partialContextValue,
+            element: <></>,
+            error,
+          },
+          children: React.createElement(errorComponent, {}),
         })
       }
+      element = (
+        <ErrorBoundary fallbackRender={fallbackRenderer}>
+          {element}
+        </ErrorBoundary>
+      )
     }
-    lastRenderResult.current = element
-    return render(rootComponent, {
-      index: 0,
-      element,
-      isLoading: false,
-      ...partialContextValue,
-    })
-  } else {
-    console.error('Reach a state that is considered impossible.')
-    return render(rootComponent, {
-      index: 0,
-      element: lastRenderResult.current,
-      isLoading: true,
-      ...partialContextValue,
-    })
+    return element
   }
+
+  if (isLoading) {
+    // Return old render, while waiting for data
+    return render(0, lastRenderResult.current)
+  }
+
+  // Rerender
+  let element = <></>
+  for (let index = match.length - 1; index > 0; index--) {
+    element = render(index, element)
+  }
+  lastRenderResult.current = element
+  return render(0, element)
 }
 
 export function Router({
@@ -246,7 +243,7 @@ export function Outlet() {
 }
 
 export function useRoute() {
-  const {match, index, data, location, isLoading} = useContext(context)
+  const {match, index, data, location, isLoading, error} = useContext(context)
 
   const params = match.slice(0, index + 1).reduce((params, match) => {
     return {...params, ...match.params}
@@ -260,5 +257,16 @@ export function useRoute() {
     data: data?.[index],
     location,
     isLoading,
+    error,
   }
+}
+
+export function useRouteData() {
+  const {data} = useRoute()
+  return {data: data as JSONObject}
+}
+
+export function useRouteError() {
+  const {error} = useRoute()
+  return {error: error as Error}
 }

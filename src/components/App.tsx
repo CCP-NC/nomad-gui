@@ -6,8 +6,8 @@ import CssBaseline from '@mui/material/CssBaseline'
 import useScrollTrigger from '@mui/material/useScrollTrigger'
 import Container from '@mui/material/Container'
 import {Outlet, useRoute} from '../hooks/useRoute'
-import Breadcrumbs from './Breadcrumbs'
 import {Box, LinearProgress} from '@mui/material'
+import Breadcrumbs from './Breadcrumbs'
 
 function ElevationScroll({children}: {children: React.ReactElement}) {
   const trigger = useScrollTrigger({

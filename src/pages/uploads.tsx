@@ -8,7 +8,7 @@ import {
 import Page from '../components/Page'
 import {Link} from 'wouter'
 import {Route, Upload} from '../utils/api'
-import {useRoute} from '../hooks/useRoute'
+import {useRoute, useRouteData} from '../hooks/useRoute'
 
 export const uploadsRoute: Route = {
   path: 'uploads',
@@ -22,23 +22,23 @@ export const uploadsRoute: Route = {
 
 function UploadsPage() {
   console.log('render uploads')
-  const {path, data} = useRoute()
+  const {path} = useRoute()
+  const {data} = useRouteData()
 
   return (
     <Page title='Your uploads'>
       <Paper>
         <List>
-          {data &&
-            Object.keys(data).map((key) => {
-              const upload = data[key] as Upload
-              return (
-                <ListItem key={key} disablePadding>
-                  <ListItemButton component={Link} to={`${path}/${key}/raw`}>
-                    <ListItemText>{upload.upload_name || key}</ListItemText>
-                  </ListItemButton>
-                </ListItem>
-              )
-            })}
+          {Object.keys(data).map((key) => {
+            const upload = data[key] as Upload
+            return (
+              <ListItem key={key} disablePadding>
+                <ListItemButton component={Link} to={`${path}/${key}/raw`}>
+                  <ListItemText>{upload.upload_name || key}</ListItemText>
+                </ListItemButton>
+              </ListItem>
+            )
+          })}
         </List>
       </Paper>
     </Page>

@@ -9,7 +9,7 @@ import {
 } from '@mui/material'
 import Page from '../components/Page'
 import {Link, Redirect} from 'wouter'
-import {Outlet, useRoute} from '../hooks/useRoute'
+import {Outlet, useRoute, useRouteData} from '../hooks/useRoute'
 import {JSONObject} from '../utils/utils'
 import {ReactNode} from 'react'
 import {Route} from '../utils/api'
@@ -56,7 +56,8 @@ type UploadContentTab = 'raw' | 'data'
 
 function Raw() {
   console.log('render raw')
-  const {path, data, isLast} = useRoute()
+  const {path, isLast} = useRoute()
+  const {data} = useRouteData()
 
   if (!isLast) {
     return <Outlet />
@@ -65,7 +66,7 @@ function Raw() {
   return (
     <UploadTabs tab='raw'>
       <List>
-        {Object.keys(data as JSONObject).map((key) => {
+        {Object.keys(data).map((key) => {
           return (
             <ListItem key={key} disablePadding>
               <ListItemButton component={Link} to={`${path}/${key}`}>
