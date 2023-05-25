@@ -146,9 +146,14 @@ function Routes({route, loader}: RoutesProps) {
 
   useEffect(() => {
     if (load) {
-      load().then((data) => {
-        setData(data)
-      })
+      load()
+        .then((data) => {
+          setData(data)
+        })
+        .catch(() => {
+          // TODO proper error handling
+          setData([{} as JSONObject])
+        })
     }
   }, [setData, load])
 

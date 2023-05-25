@@ -16,7 +16,7 @@ import {Route} from '../utils/api'
 
 const rawRoute: Route = {
   path: ':name',
-  query: ({name}) => [name as string, {'*': {}}],
+  query: {'*': {}},
   component: Raw,
 }
 rawRoute.children = [rawRoute]
@@ -26,31 +26,25 @@ export const uploadRoute: Route = {
   children: [
     {
       path: ':uploadId',
-      query: ({uploadId}) => [
-        uploadId as string,
-        {
-          upload_id: '*',
-          upload_name: '*',
-        },
-      ],
+      query: {
+        upload_id: '*',
+        upload_name: '*',
+      },
       component: UploadPage,
       children: [
         {
           ...rawRoute,
-          query: () => ['raw', {'*': {}}],
+          query: {'*': {}},
           path: 'raw',
         },
         {
           path: 'entries',
-          query: () => [
-            'entries',
-            {
-              '*': {
-                entry_id: '*',
-                entry_name: '*',
-              },
+          query: {
+            '*': {
+              entry_id: '*',
+              entry_name: '*',
             },
-          ],
+          },
           component: Entries,
         },
       ],

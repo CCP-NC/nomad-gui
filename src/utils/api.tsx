@@ -35,7 +35,8 @@ export type File = Path & {
 }
 
 export interface Route extends BaseRoute<Route> {
-  query?: (params: Params) => [string, JSONObject]
+  queryKey?: string | ((params: Params) => string)
+  query?: JSONObject | ((params: Params) => JSONObject)
 }
 
 declare module '../hooks/useRoute' {
@@ -45,13 +46,32 @@ declare module '../hooks/useRoute' {
 }
 
 export function routerLoader(match: RouteMatch[]) {
+  function getKey(match: RouteMatch) {
+    if (!match.route.queryKey) {
+      return match.path
+    }
+    if (typeof match.route.queryKey === 'string') {
+      return match.route.queryKey
+    }
+    return match.route.queryKey(match.params)
+  }
+
+  function getQuery(match: RouteMatch) {
+    if (!match.route.query) {
+      return {}
+    }
+    if (typeof match.route.query === 'object') {
+      return {...match.route.query}
+    }
+    return match.route.query(match.params)
+  }
+
   const query = {} as JSONObject
   let isEmptyQuery = true
   match.reduce((query, match) => {
-    isEmptyQuery &&= !match.route.query
-    const [key, next] = match.route.query
-      ? match.route.query(match.params)
-      : [match.path, {}]
+    const next = getQuery(match)
+    isEmptyQuery &&= Object.keys(next).length === 0
+    const key = getKey(match)
     if (key === '') {
       return query
     }
@@ -68,11 +88,7 @@ export function routerLoader(match: RouteMatch[]) {
 
     let current = data as JSONObject
     const result = match.map((match) => {
-      const [key] = match.route.query
-        ? match.route.query(match.params)
-        : [match.path]
-      if (match.route.query) {
-      }
+      const key = getKey(match)
       if (key !== '') {
         current = current[key] as JSONObject
       }
@@ -168,9 +184,13 @@ function filterData(
 }
 
 export default function api(query: Query) {
-  return new Promise<Data>((resolve) => {
+  return new Promise<Data>((resolve, reject) => {
     setTimeout(() => {
-      resolve(filterData(query, data))
+      try {
+        resolve(filterData(query, data))
+      } catch (error) {
+        reject()
+      }
     }, 2000)
   })
 }

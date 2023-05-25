@@ -8,7 +8,6 @@ import {
   useRoute,
 } from './useRoute'
 import {JSONObject} from '../utils/utils'
-import {Link} from 'wouter'
 
 type Route = BaseRoute
 
