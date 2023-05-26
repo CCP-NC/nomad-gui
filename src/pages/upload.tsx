@@ -21,32 +21,27 @@ const rawRoute: Route = {
 rawRoute.children = [rawRoute]
 
 export const uploadRoute: Route = {
-  path: 'uploads',
+  path: 'uploads/:uploadId',
+  query: {
+    upload_id: '*',
+    upload_name: '*',
+  },
+  component: UploadPage,
   children: [
     {
-      path: ':uploadId',
+      ...rawRoute,
+      query: {'*': {}},
+      path: 'raw',
+    },
+    {
+      path: 'entries',
       query: {
-        upload_id: '*',
-        upload_name: '*',
+        '*': {
+          entry_id: '*',
+          entry_name: '*',
+        },
       },
-      component: UploadPage,
-      children: [
-        {
-          ...rawRoute,
-          query: {'*': {}},
-          path: 'raw',
-        },
-        {
-          path: 'entries',
-          query: {
-            '*': {
-              entry_id: '*',
-              entry_name: '*',
-            },
-          },
-          component: Entries,
-        },
-      ],
+      component: Entries,
     },
   ],
 }

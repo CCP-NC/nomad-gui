@@ -111,6 +111,39 @@ export function matchRoute(
   return undefined
 }
 
+const normalizedRoutes = new Map<Route, Route>()
+
+export function normalizeRoute(route: Route): Route {
+  if (route.children) {
+    route = {
+      ...route,
+      children: route.children.map((route) => {
+        let normalizedRoute = normalizedRoutes.get(route)
+        if (normalizedRoute) {
+          return normalizedRoute
+        }
+        normalizedRoute = {path: ''}
+        normalizedRoutes.set(route, normalizedRoute)
+        Object.assign(normalizedRoute, normalizeRoute(route))
+
+        return normalizedRoute
+      }),
+    }
+  }
+  const path = route.path.split('/')
+  route = {
+    ...route,
+    path: path[path.length - 1],
+  }
+  for (let index = path.length - 2; index >= 0; index--) {
+    route = {
+      path: path[index],
+      children: [route],
+    }
+  }
+  return route
+}
+
 interface ContextValue {
   index: number
   match: RouteMatch[]
@@ -133,10 +166,14 @@ interface RoutesProps {
 const context = React.createContext<ContextValue>({} as ContextValue)
 
 function Routes({route, loader}: RoutesProps) {
+  const normalizedRoute = useMemo(() => normalizeRoute(route), [route])
   const lastRenderResult = useRef(<></>)
   const [location] = useLocation()
   const [data, setData] = useState<(JSONObject | undefined)[] | undefined>()
-  const match = useMemo(() => matchRoute(location, route), [location, route])
+  const match = useMemo(
+    () => matchRoute(location, normalizedRoute),
+    [location, normalizedRoute],
+  )
   const [matchHasChanged] = useTrackChanges([match])
 
   const load = useMemo(() => {

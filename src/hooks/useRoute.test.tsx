@@ -7,10 +7,88 @@ import {
   matchRoute,
   useRoute,
   useRouteError,
+  normalizeRoute,
 } from './useRoute'
 import {JSONObject} from '../utils/utils'
 
 type Route = BaseRoute
+
+describe('normalizeRoute', () => {
+  it('normalizes normalized route', () => {
+    const component = () => <div>Hello</div>
+    const route = normalizeRoute({
+      path: 'one',
+      component,
+    })
+    expect(route).toStrictEqual({
+      path: 'one',
+      component,
+    })
+  })
+  it('normalizes single route', () => {
+    const component = () => <div>Hello</div>
+    const route = normalizeRoute({
+      path: 'one/two/three',
+      component,
+    })
+    expect(route).toStrictEqual({
+      path: 'one',
+      children: [
+        {
+          path: 'two',
+          children: [
+            {
+              path: 'three',
+              component,
+            },
+          ],
+        },
+      ],
+    })
+  })
+  it('normalizes with child routes', () => {
+    const component = () => <div>Hello</div>
+    const route = normalizeRoute({
+      path: 'one/two',
+      children: [
+        {
+          path: 'three/four',
+          component,
+        },
+      ],
+    })
+    expect(route).toStrictEqual({
+      path: 'one',
+      children: [
+        {
+          path: 'two',
+          children: [
+            {
+              path: 'three',
+              children: [
+                {
+                  path: 'four',
+                  component,
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    })
+  })
+  it('normalizes recursive route', () => {
+    const route: Route = {
+      path: ':name',
+    }
+    // Here the testing-library eslint plugin confuses our objects with DOM nodes.
+    // eslint-disable-next-line testing-library/no-node-access
+    route.children = [route]
+    const result = normalizeRoute(route)
+    // eslint-disable-next-line testing-library/no-node-access
+    expect(result.children?.[0]).toEqual(result)
+  })
+})
 
 describe('matchRoute', () => {
   it.each([
@@ -188,16 +266,11 @@ describe('useRoute', () => {
         },
         children: [
           {
-            path: 'list',
-            children: [
-              {
-                path: ':id',
-                component: function Component() {
-                  const {params} = useRoute()
-                  return <div>{params.id}</div>
-                },
-              },
-            ],
+            path: 'list/:id',
+            component: function Component() {
+              const {params} = useRoute()
+              return <div>{params.id}</div>
+            },
           },
           {
             path: 'nestedIndex',
