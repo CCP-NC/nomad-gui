@@ -249,10 +249,21 @@ export function useRoute() {
     return {...params, ...match.params}
   }, {} as Params)
 
+  const path = match
+    .slice(0, index + 1)
+    .map((match) => match.path)
+    .join('/')
+
+  const relativePath = (...items: string[]) => {
+    return [path, ...items].join('/')
+  }
+
   return {
-    isLast: match.length === index + 1,
-    match: match.slice(index),
-    path: match[index].path,
+    isLeaf: match.length === index + 1,
+    index,
+    match,
+    path,
+    relativePath,
     params,
     data: data?.[index],
     location,
@@ -263,10 +274,10 @@ export function useRoute() {
 
 export function useRouteData() {
   const {data} = useRoute()
-  return {data: data as JSONObject}
+  return data as JSONObject
 }
 
 export function useRouteError() {
   const {error} = useRoute()
-  return {error: error as Error}
+  return error as Error
 }

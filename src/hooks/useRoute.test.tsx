@@ -160,7 +160,7 @@ describe('Routers', () => {
         },
       ],
       errorComponent: function Component() {
-        const {error} = useRouteError()
+        const error = useRouteError()
         return (
           <div>
             <div>{error.message}</div>

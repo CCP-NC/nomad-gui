@@ -6,9 +6,9 @@ import {
   Paper,
 } from '@mui/material'
 import Page from '../components/Page'
-import {Link} from 'wouter'
 import {Route, Upload} from '../utils/api'
 import {useRoute, useRouteData} from '../hooks/useRoute'
+import {Link} from 'wouter'
 
 export const uploadsRoute: Route = {
   path: 'uploads',
@@ -22,8 +22,8 @@ export const uploadsRoute: Route = {
 
 function UploadsPage() {
   console.log('render uploads')
-  const {path} = useRoute()
-  const {data} = useRouteData()
+  const {relativePath} = useRoute()
+  const data = useRouteData()
 
   return (
     <Page title='Your uploads'>
@@ -33,7 +33,7 @@ function UploadsPage() {
             const upload = data[key] as Upload
             return (
               <ListItem key={key} disablePadding>
-                <ListItemButton component={Link} to={`${path}/${key}/raw`}>
+                <ListItemButton component={Link} to={relativePath(key, 'raw')}>
                   <ListItemText>{upload.upload_name || key}</ListItemText>
                 </ListItemButton>
               </ListItem>
