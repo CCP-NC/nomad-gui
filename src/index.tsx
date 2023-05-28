@@ -9,8 +9,7 @@ import {ThemeProvider, createTheme} from '@mui/material'
 import App from './components/App'
 import {DataProvider} from './hooks/useData'
 import {aboutRoute} from './pages/about'
-import {Router, useRoute} from './hooks/useRoute'
-import {Redirect} from 'wouter'
+import {Router} from './hooks/useRoute'
 import {uploadsRoute} from './pages/uploads'
 import {routerLoader} from './utils/api'
 import {uploadRoute} from './pages/upload'
@@ -41,33 +40,23 @@ const theme = createTheme({
 const rootRoute = {
   path: '',
   component: App,
-  errorComponent: ErrorMessage,
-  children: [
-    indexRoute,
-    uploadsRoute,
-    uploadRoute,
-    entryRoute,
-    aboutRoute,
-    {
-      path: '*',
-      component: function RouteError() {
-        const {location} = useRoute()
-        console.error(`The path "${location}" does not match any route.`)
-        return <Redirect to='/' />
-      },
-    },
-  ],
+  errorComponent: () => (
+    <App>
+      <ErrorMessage />
+    </App>
+  ),
+  children: [indexRoute, uploadsRoute, uploadRoute, entryRoute, aboutRoute],
 }
 
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement)
 root.render(
-  // <React.StrictMode>
-  <ThemeProvider theme={theme}>
-    <DataProvider>
-      <Router route={rootRoute} loader={routerLoader} />
-    </DataProvider>
-  </ThemeProvider>,
-  // </React.StrictMode>,
+  <React.StrictMode>
+    <ThemeProvider theme={theme}>
+      <DataProvider>
+        <Router route={rootRoute} loader={routerLoader} />
+      </DataProvider>
+    </ThemeProvider>
+  </React.StrictMode>,
 )
 
 // If you want to start measuring performance in your app, pass a function

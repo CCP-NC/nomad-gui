@@ -166,17 +166,26 @@ describe('Routers', () => {
         countRender()
         return <Outlet />
       },
+      errorComponent: function Error() {
+        const {message} = useRouteError()
+        return (
+          <div>
+            <div>Error</div>
+            <div>{message}</div>
+          </div>
+        )
+      },
       children: [
         {
           path: '',
           component: () => <div>Index</div>,
         },
         {
-          path: 'withError',
+          path: 'wildcard',
           children: [
             {
               path: '*',
-              component: () => <div>No route</div>,
+              component: () => <div>Wildcard</div>,
             },
           ],
         },
@@ -210,20 +219,28 @@ describe('Routers', () => {
   it.each([
     ['/', 'Index', 0],
     ['/about', 'About', 0],
-    ['/doesNotExist', /no matching route/, 1],
-    ['/withError/does/not/exist', 'No route', 0],
-    ['/noComponent', /not provide a component to render/, 1],
+    ['/wildcard/some/thing', 'Wildcard', 0],
     ['/parent', 'Parent', 0],
     ['/parent/child', 'Child', 0],
     ['/parent/child', 'Parent', 0],
-  ])('should render %s', (path, text, consoleErrors) => {
-    global.console.error = jest.fn()
-    window.history.replaceState(null, '', path)
-    render(<App />)
-    expect(screen.getByText(text)).toBeInTheDocument()
-    expect(global.console.error).toBeCalledTimes(consoleErrors)
-    expect(countRender).toBeCalledTimes(consoleErrors === 0 ? 1 : 0)
-  })
+    ['/doesNotExist', [/no matching route/, 'Error'], 1],
+    ['/noComponent', [/does not provide a component to render/, 'Error'], 1],
+  ])(
+    'should render %s',
+    (path, texts: (string | RegExp) | (string | RegExp)[], consoleErrors) => {
+      if (!Array.isArray(texts)) {
+        texts = [texts]
+      }
+      global.console.error = jest.fn()
+      window.history.replaceState(null, '', path)
+      render(<App />)
+      texts.forEach((text) => {
+        expect(screen.getByText(text)).toBeInTheDocument()
+      })
+      expect(global.console.error).toBeCalledTimes(consoleErrors)
+      expect(countRender).toBeCalledTimes(consoleErrors === 0 ? 1 : 0)
+    },
+  )
 
   it('should render error boundary on render errors', () => {
     global.console.error = jest.fn()

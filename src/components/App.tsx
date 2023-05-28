@@ -7,7 +7,6 @@ import useScrollTrigger from '@mui/material/useScrollTrigger'
 import Container from '@mui/material/Container'
 import {Outlet, useRoute} from '../hooks/useRoute'
 import {Box, LinearProgress} from '@mui/material'
-import Breadcrumbs from './Breadcrumbs'
 
 function ElevationScroll({children}: {children: React.ReactElement}) {
   const trigger = useScrollTrigger({
@@ -20,7 +19,7 @@ function ElevationScroll({children}: {children: React.ReactElement}) {
   })
 }
 
-export default function App() {
+export default function App({children}: React.PropsWithChildren) {
   const {isLoading} = useRoute()
   console.log('render app', isLoading)
   return (
@@ -46,10 +45,7 @@ export default function App() {
         </AppBar>
       </ElevationScroll>
       <Toolbar />
-      <Container>
-        <Breadcrumbs />
-        <Outlet />
-      </Container>
+      <Container>{children || <Outlet />}</Container>
     </React.Fragment>
   )
 }

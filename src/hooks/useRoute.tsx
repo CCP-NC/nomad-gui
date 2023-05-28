@@ -17,6 +17,13 @@ import {
 import useTrackChanges from './useTrackChanges'
 import {ErrorBoundary} from 'react-error-boundary'
 
+class RouteError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'RouteError'
+  }
+}
+
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface Register {
   // route: Route<RouteWithQuery>
@@ -145,11 +152,11 @@ export function normalizeRoute(route: Route): Route {
 }
 
 interface ContextValue {
+  location: string
   index: number
   match: RouteMatch[]
+  element?: ReactElement
   data?: (JSONObject | undefined)[]
-  element: ReactElement | null
-  location: string
   isLoading: boolean
   error?: Error
 }
@@ -164,6 +171,13 @@ interface RoutesProps {
 }
 
 const context = React.createContext<ContextValue>({} as ContextValue)
+
+function renderWithContext(value: ContextValue, component: FunctionComponent) {
+  return React.createElement(context.Provider, {
+    value,
+    children: React.createElement(component),
+  })
+}
 
 function Routes({route, loader}: RoutesProps) {
   const normalizedRoute = useMemo(() => normalizeRoute(route), [route])
@@ -198,18 +212,34 @@ function Routes({route, loader}: RoutesProps) {
 
   const isLoading = !!load && matchHasChanged
 
+  const renderRouteError = (message: string) => {
+    console.error(message)
+    if (route.errorComponent) {
+      const contextValue = {
+        match: [
+          {
+            route,
+            path: location,
+            params: {},
+          },
+        ],
+        isLoading: false,
+        location,
+        index: 0,
+        error: new RouteError(message),
+      }
+      return renderWithContext(contextValue, route.errorComponent)
+    }
+    return <div>{message}</div>
+  }
+
   if (!match) {
-    console.error('Cannot render because the path does not match any route.')
-    return <div>There is no matching route for {location}</div>
+    return renderRouteError(`There is no matching route for ${location}`)
   }
 
   if (!match[match.length - 1].route.component) {
-    console.error('Cannot render because the route does not have a component.')
-    return (
-      <div>
-        The matching route for {location} does not provide a component to
-        render.
-      </div>
+    return renderRouteError(
+      `The matching route for ${location} does not provide a component to render.`,
     )
   }
 
@@ -223,21 +253,16 @@ function Routes({route, loader}: RoutesProps) {
     }
     const {component, errorComponent} = match[index].route
     if (component) {
-      element = React.createElement(context.Provider, {
-        value: {...partialContextValue, element},
-        children: React.createElement(component, {}),
-      })
+      element = renderWithContext({...partialContextValue, element}, component)
     }
     if (errorComponent) {
       const fallbackRenderer = ({error}: {error: Error}) => {
-        return React.createElement(context.Provider, {
-          value: {
-            ...partialContextValue,
-            element: <></>,
-            error,
-          },
-          children: React.createElement(errorComponent, {}),
-        })
+        const contextValue = {
+          ...partialContextValue,
+          element: <></>,
+          error,
+        }
+        return renderWithContext(contextValue, errorComponent)
       }
       element = (
         <ErrorBoundary fallbackRender={fallbackRenderer}>
@@ -253,7 +278,7 @@ function Routes({route, loader}: RoutesProps) {
     return render(0, lastRenderResult.current)
   }
 
-  // Rerender
+  // Rerender whole route
   let element = <></>
   for (let index = match.length - 1; index > 0; index--) {
     element = render(index, element)
@@ -276,7 +301,7 @@ export function Router({
 
 export function Outlet() {
   const {element} = useContext(context)
-  return element
+  return element || null
 }
 
 export function useRoute() {
