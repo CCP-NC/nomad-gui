@@ -5,8 +5,30 @@ export default function ErrorMessage() {
   const error = useRouteError()
   switch (error.name) {
     case 'RouteError':
-      return <Typography color='error'>Ops, this does not exist!</Typography>
+      return (
+        <Typography variant='h1' color='error'>
+          Ops, this does not exist!
+        </Typography>
+      )
+    case 'DoesNotExist':
+      return (
+        <Typography variant='h1' color='error'>
+          {error.message}
+        </Typography>
+      )
     default:
-      return <Typography color='error'>{error.message}</Typography>
+      return (
+        <>
+          <Typography variant='h1' color='error'>
+            Unexpected error
+          </Typography>
+          <Typography color='error'>{error.message}</Typography>
+          {error.stack && (
+            <Typography>
+              <pre>{error.stack}</pre>
+            </Typography>
+          )}
+        </>
+      )
   }
 }

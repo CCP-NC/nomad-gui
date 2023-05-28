@@ -211,7 +211,7 @@ function Routes({route, loader}: RoutesProps) {
           } else if (typeof error === 'string') {
             setData(new Error(error))
           } else {
-            new Error('Unexpected loading error.')
+            setData(new Error('Unexpected loading error.'))
           }
         })
     }
@@ -220,7 +220,7 @@ function Routes({route, loader}: RoutesProps) {
   const isLoading = !!load && matchHasChanged
 
   const renderError = (error: Error) => {
-    console.error(error.message)
+    console.error(error)
     if (route.errorComponent) {
       const contextValue = {
         match: [

@@ -2,6 +2,13 @@ import {Params} from 'wouter'
 import {BaseRoute, RouteMatch} from '../hooks/useRoute'
 import {JSONObject} from './utils'
 
+class DoesNotExistError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'DoesNotExist'
+  }
+}
+
 export type Query = JSONObject
 
 export type Upload = JSONObject & {
@@ -92,6 +99,9 @@ export function routerLoader(match: RouteMatch[]) {
       if (key !== '') {
         current = current[key] as JSONObject
       }
+      if (current === undefined) {
+        throw new DoesNotExistError(`The entity with id ${key} does not exist.`)
+      }
       return current
     })
 
@@ -158,6 +168,9 @@ function filterData(
     }
     const nextQuery = query[key]
     const nextData = data[key]
+    if (nextData === undefined) {
+      continue
+    }
     if (nextQuery === '*') {
       // everything recursive
       result[key] = nextData
@@ -189,7 +202,7 @@ export default function api(query: Query) {
       try {
         resolve(filterData(query, data))
       } catch (error) {
-        reject()
+        reject(error)
       }
     }, 2000)
   })
