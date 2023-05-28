@@ -20,6 +20,9 @@ function Index() {
       <Button color='secondary' component={Link} to='/does/not/exist'>
         No route
       </Button>
+      <Button color='secondary' component={Link} to='/uploads/missing/raw'>
+        Missing upload
+      </Button>
     </Page>
   )
 }

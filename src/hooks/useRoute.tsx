@@ -199,6 +199,8 @@ function Routes({route, loader}: RoutesProps) {
     return undefined
   }, [loader, match])
 
+  const currentData = !load || matchHasChanged ? undefined : data
+
   useEffect(() => {
     if (load) {
       load()
@@ -219,7 +221,7 @@ function Routes({route, loader}: RoutesProps) {
 
   const isLoading = !!load && matchHasChanged
 
-  const renderError = (error: Error) => {
+  const renderRootError = (error: Error) => {
     console.error(error)
     if (route.errorComponent) {
       const contextValue = {
@@ -241,28 +243,28 @@ function Routes({route, loader}: RoutesProps) {
   }
 
   if (!match) {
-    return renderError(
+    return renderRootError(
       new RouteError(`There is no matching route for ${location}`),
     )
   }
 
   if (!match[match.length - 1].route.component) {
-    return renderError(
+    return renderRootError(
       new RouteError(
         `The matching route for ${location} does not provide a component to render.`,
       ),
     )
   }
 
-  if (data instanceof Error) {
-    return renderError(data)
+  if (currentData instanceof Error) {
+    return renderRootError(currentData)
   }
 
-  const render = (index: number, element: ReactElement) => {
+  const renderRouteSegment = (index: number, element: ReactElement) => {
     const partialContextValue = {
       match,
       location,
-      data,
+      data: currentData as (JSONObject | undefined)[] | undefined,
       isLoading,
       index,
     }
@@ -289,17 +291,17 @@ function Routes({route, loader}: RoutesProps) {
   }
 
   if (isLoading) {
-    // Return old render, while waiting for data
-    return render(0, lastRenderResult.current)
+    // Return old renderRouteSegment, while waiting for data
+    return renderRouteSegment(0, lastRenderResult.current)
   }
 
   // Rerender whole route
   let element = <></>
   for (let index = match.length - 1; index > 0; index--) {
-    element = render(index, element)
+    element = renderRouteSegment(index, element)
   }
   lastRenderResult.current = element
-  return render(0, element)
+  return renderRouteSegment(0, element)
 }
 
 export function Router({
@@ -335,10 +337,15 @@ export function useRoute() {
     return [path, ...items].join('/')
   }
 
+  const localMatch = useMemo(() => {
+    return match.slice(0, index + 1)
+  }, [match, index])
+
   return {
     isLeaf: match.length === index + 1,
     index,
-    match,
+    match: localMatch,
+    fullMatch: match,
     path,
     relativePath,
     params,

@@ -3,10 +3,10 @@ import {Link as WouterLink} from 'wouter'
 import {useRoute} from '../hooks/useRoute'
 
 export default function Breadcrumbs() {
-  const {match} = useRoute()
+  const {fullMatch} = useRoute()
   return (
     <MUIBreadcrumbs aria-label='breadcrumb'>
-      {match.map((item, index) => {
+      {fullMatch.map((item, index) => {
         if (index === 0) {
           return (
             <Link key={index} component={WouterLink} to='/'>
@@ -18,7 +18,7 @@ export default function Breadcrumbs() {
           <Link
             key={index}
             component={WouterLink}
-            to={match
+            to={fullMatch
               .slice(0, index + 1)
               .map((match) => match.path)
               .join('/')}

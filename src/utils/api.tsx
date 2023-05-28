@@ -52,33 +52,24 @@ declare module '../hooks/useRoute' {
   }
 }
 
-export function routerLoader(match: RouteMatch[]) {
-  function getKey(match: RouteMatch) {
-    if (!match.route.queryKey) {
-      return match.path
-    }
-    if (typeof match.route.queryKey === 'string') {
-      return match.route.queryKey
-    }
-    return match.route.queryKey(match.params)
+function getQueryKey(match: RouteMatch) {
+  if (!match.route.queryKey) {
+    return match.path
   }
-
-  function getQuery(match: RouteMatch) {
-    if (!match.route.query) {
-      return {}
-    }
-    if (typeof match.route.query === 'object') {
-      return {...match.route.query}
-    }
-    return match.route.query(match.params)
+  if (typeof match.route.queryKey === 'string') {
+    return match.route.queryKey
   }
+  return match.route.queryKey(match.params)
+}
 
+export function createQueryForRoute(
+  match: RouteMatch[],
+  getQuery?: (match: RouteMatch) => JSONObject | undefined,
+): JSONObject {
   const query = {} as JSONObject
-  let isEmptyQuery = true
   match.reduce((query, match) => {
-    const next = getQuery(match)
-    isEmptyQuery &&= Object.keys(next).length === 0
-    const key = getKey(match)
+    const next = (getQuery && getQuery(match)) || {}
+    const key = getQueryKey(match)
     if (key === '') {
       return query
     }
@@ -86,27 +77,49 @@ export function routerLoader(match: RouteMatch[]) {
     return next
   }, query)
 
-  if (isEmptyQuery) {
+  return query
+}
+
+export function getQueryDataForRoute(
+  match: RouteMatch[],
+  data: JSONObject,
+): (JSONObject | undefined)[] {
+  let current = data as JSONObject
+  const result = match.map((match) => {
+    const key = getQueryKey(match)
+    if (key !== '') {
+      current = current[key] as JSONObject
+    }
+    if (current === undefined) {
+      throw new DoesNotExistError(`The entity with id ${key} does not exist.`)
+    }
+    return current
+  })
+  return result
+}
+
+export function routerLoader(match: RouteMatch[]) {
+  let isEmpty = true
+  function getQuery(match: RouteMatch) {
+    if (!match.route.query) {
+      return {}
+    }
+    isEmpty = false
+    if (typeof match.route.query === 'object') {
+      return {...match.route.query}
+    }
+    return match.route.query(match.params)
+  }
+
+  const query = createQueryForRoute(match, getQuery)
+
+  if (isEmpty) {
     return undefined
   }
 
   return async () => {
     const data = await api(query)
-
-    let current = data as JSONObject
-    const result = match.map((match) => {
-      const key = getKey(match)
-      if (key !== '') {
-        current = current[key] as JSONObject
-      }
-      if (current === undefined) {
-        throw new DoesNotExistError(`The entity with id ${key} does not exist.`)
-      }
-      return current
-    })
-
-    console.log('api', query)
-    return result
+    return getQueryDataForRoute(match, data)
   }
 }
 
@@ -114,6 +127,9 @@ function createEntry(id: string): Entry {
   return {
     entry_id: id,
     entry_name: `Entry for ${id}`,
+    archive: {
+      material: 'Material data ...',
+    },
   }
 }
 
@@ -204,6 +220,6 @@ export default function api(query: Query) {
       } catch (error) {
         reject(error)
       }
-    }, 2000)
+    }, 500)
   })
 }

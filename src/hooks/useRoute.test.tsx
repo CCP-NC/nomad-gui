@@ -451,7 +451,25 @@ describe('useRoute', () => {
       expect(countLeafRender).toBeCalledTimes(0)
     })
 
-    it('should update when navigated', async () => {
+    it('should render on route change after load throws', async () => {
+      window.history.replaceState(null, '', '/throws')
+      render(<App />)
+      expect(await screen.findByText('Error')).toBeInTheDocument()
+      act(() => window.history.pushState(null, '', '/noLoad'))
+      expect(await screen.findByText('No load')).toBeInTheDocument()
+    })
+
+    it('should render on route change with data after load throws', async () => {
+      window.history.replaceState(null, '', '/throws')
+      render(<App />)
+      expect(await screen.findByText('Error')).toBeInTheDocument()
+
+      act(() => window.history.pushState(null, '', '/list/testId2'))
+      expect(screen.getByText('loading')).toBeInTheDocument()
+      expect(await screen.findByText('testId2')).toBeInTheDocument()
+    })
+
+    it('should rerender when location changes', async () => {
       global.console.error = jest.fn()
       render(<App />)
       expect(screen.getByText('Index')).toBeInTheDocument()
@@ -467,24 +485,22 @@ describe('useRoute', () => {
       act(() => window.history.pushState(null, '', '/list/testId1'))
       expect(await screen.findByText('loading')).toBeInTheDocument()
       expect(screen.getByText('No load')).toBeInTheDocument()
-      await waitFor(() =>
-        expect(screen.queryByText('loading')).not.toBeInTheDocument(),
-      )
-      expect(screen.getByText('List')).toBeInTheDocument()
+
+      expect(await screen.findByText('testId1')).toBeInTheDocument()
       expect(screen.getByText('Item')).toBeInTheDocument()
-      expect(screen.getByText('testId1')).toBeInTheDocument()
+      expect(screen.getByText('List')).toBeInTheDocument()
+      expect(screen.queryByText('loading')).not.toBeInTheDocument()
       expect(countRootRender).toBeCalledTimes(4)
       expect(countLeafRender).toBeCalledTimes(3)
 
       act(() => window.history.pushState(null, '', '/list/testId2'))
       expect(await screen.findByText('loading')).toBeInTheDocument()
       expect(screen.getByText('testId1')).toBeInTheDocument()
-      await waitFor(() =>
-        expect(screen.queryByText('loading')).not.toBeInTheDocument(),
-      )
-      expect(screen.getByText('List')).toBeInTheDocument()
+
+      expect(await screen.findByText('testId2')).toBeInTheDocument()
       expect(screen.getByText('Item')).toBeInTheDocument()
-      expect(screen.getByText('testId2')).toBeInTheDocument()
+      expect(screen.getByText('List')).toBeInTheDocument()
+      expect(screen.queryByText('loading')).not.toBeInTheDocument()
       expect(countRootRender).toBeCalledTimes(6)
       expect(countLeafRender).toBeCalledTimes(4)
 

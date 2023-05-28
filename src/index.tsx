@@ -7,7 +7,6 @@ import '@fontsource/titillium-web/400.css'
 import '@fontsource/titillium-web/700.css'
 import {ThemeProvider, createTheme} from '@mui/material'
 import App from './components/App'
-import {DataProvider} from './hooks/useData'
 import {aboutRoute} from './pages/about'
 import {Router} from './hooks/useRoute'
 import {uploadsRoute} from './pages/uploads'
@@ -50,13 +49,11 @@ const rootRoute = {
 
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement)
 root.render(
-  <React.StrictMode>
-    <ThemeProvider theme={theme}>
-      <DataProvider>
-        <Router route={rootRoute} loader={routerLoader} />
-      </DataProvider>
-    </ThemeProvider>
-  </React.StrictMode>,
+  // <React.StrictMode>
+  <ThemeProvider theme={theme}>
+    <Router route={rootRoute} loader={routerLoader} />
+  </ThemeProvider>,
+  // </React.StrictMode>,
 )
 
 // If you want to start measuring performance in your app, pass a function

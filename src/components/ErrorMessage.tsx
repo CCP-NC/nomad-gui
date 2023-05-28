@@ -12,9 +12,14 @@ export default function ErrorMessage() {
       )
     case 'DoesNotExist':
       return (
-        <Typography variant='h1' color='error'>
-          {error.message}
-        </Typography>
+        <>
+          <Typography variant='h1' color='error'>
+            Data not available
+          </Typography>
+          <Typography color='error'>
+            The requested object does not exist or is not visible to you.
+          </Typography>
+        </>
       )
     default:
       return (

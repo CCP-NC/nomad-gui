@@ -7,6 +7,7 @@ import useScrollTrigger from '@mui/material/useScrollTrigger'
 import Container from '@mui/material/Container'
 import {Outlet, useRoute} from '../hooks/useRoute'
 import {Box, LinearProgress} from '@mui/material'
+import {Link} from 'wouter'
 
 function ElevationScroll({children}: {children: React.ReactElement}) {
   const trigger = useScrollTrigger({
@@ -39,7 +40,7 @@ export default function App({children}: React.PropsWithChildren) {
           )}
           <Toolbar>
             <Typography variant='h6' component='div'>
-              NOMAD
+              <Link to='/'>NOMAD</Link>
             </Typography>
           </Toolbar>
         </AppBar>
