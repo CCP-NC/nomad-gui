@@ -13,6 +13,16 @@ import {JSONObject} from '../utils/utils'
 
 type Route = BaseRoute
 
+function ErrorComponent() {
+  const error = useRouteError()
+  return (
+    <div>
+      <div>{error.message}</div>
+      <div>Error</div>
+    </div>
+  )
+}
+
 describe('normalizeRoute', () => {
   it('normalizes normalized route', () => {
     const component = () => <div>Hello</div>
@@ -166,15 +176,7 @@ describe('Routers', () => {
         countRender()
         return <Outlet />
       },
-      errorComponent: function Error() {
-        const {message} = useRouteError()
-        return (
-          <div>
-            <div>Error</div>
-            <div>{message}</div>
-          </div>
-        )
-      },
+      errorComponent: ErrorComponent,
       children: [
         {
           path: '',
@@ -254,15 +256,7 @@ describe('Routers', () => {
           },
         },
       ],
-      errorComponent: function Component() {
-        const error = useRouteError()
-        return (
-          <div>
-            <div>{error.message}</div>
-            <div>Error</div>
-          </div>
-        )
-      },
+      errorComponent: ErrorComponent,
     }
     render(<Router route={route} />)
     expect(screen.getByText('Error')).toBeInTheDocument()
@@ -338,16 +332,20 @@ describe('useRoute', () => {
     const assertIsLoading = jest.fn()
     function App() {
       function loader(match: RouteMatch[]) {
+        if (match[1].path === 'throws') {
+          return async () => {
+            throw new Error('api error')
+          }
+        }
         if (match[1].path !== 'list') {
           return undefined
         }
-        async function load() {
+        return async () => {
           return match.map(
             (match) =>
               ({path: match.route.path, id: match.params.id} as JSONObject),
           )
         }
-        return load
       }
       const route: Route = {
         path: '',
@@ -363,6 +361,7 @@ describe('useRoute', () => {
             </div>
           )
         },
+        errorComponent: ErrorComponent,
         children: [
           {
             path: '',
@@ -411,6 +410,13 @@ describe('useRoute', () => {
               return <div>No load</div>
             },
           },
+          {
+            path: 'throws',
+            component: () => {
+              countLeafRender()
+              return <div>Never renders</div>
+            },
+          },
         ],
       }
       return <Router route={route} loader={loader} />
@@ -434,6 +440,16 @@ describe('useRoute', () => {
         expect(assertIsLoading).toBeCalledWith(false)
       },
     )
+
+    it('should render error when load throws', async () => {
+      window.history.replaceState(null, '', '/throws')
+      render(<App />)
+      expect(countRootRender).toBeCalledTimes(1)
+      expect(await screen.findByText('Error')).toBeInTheDocument()
+      expect(screen.getByText('api error')).toBeInTheDocument()
+      expect(countRootRender).toBeCalledTimes(1)
+      expect(countLeafRender).toBeCalledTimes(0)
+    })
 
     it('should update when navigated', async () => {
       global.console.error = jest.fn()

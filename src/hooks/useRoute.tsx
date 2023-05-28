@@ -183,7 +183,9 @@ function Routes({route, loader}: RoutesProps) {
   const normalizedRoute = useMemo(() => normalizeRoute(route), [route])
   const lastRenderResult = useRef(<></>)
   const [location] = useLocation()
-  const [data, setData] = useState<(JSONObject | undefined)[] | undefined>()
+  const [data, setData] = useState<
+    (JSONObject | undefined)[] | Error | undefined
+  >()
   const match = useMemo(
     () => matchRoute(location, normalizedRoute),
     [location, normalizedRoute],
@@ -203,17 +205,22 @@ function Routes({route, loader}: RoutesProps) {
         .then((data) => {
           setData(data)
         })
-        .catch(() => {
-          // TODO proper error handling
-          setData([{} as JSONObject])
+        .catch((error) => {
+          if (error instanceof Error) {
+            setData(error)
+          } else if (typeof error === 'string') {
+            setData(new Error(error))
+          } else {
+            new Error('Unexpected loading error.')
+          }
         })
     }
   }, [setData, load])
 
   const isLoading = !!load && matchHasChanged
 
-  const renderRouteError = (message: string) => {
-    console.error(message)
+  const renderError = (error: Error) => {
+    console.error(error.message)
     if (route.errorComponent) {
       const contextValue = {
         match: [
@@ -226,21 +233,29 @@ function Routes({route, loader}: RoutesProps) {
         isLoading: false,
         location,
         index: 0,
-        error: new RouteError(message),
+        error,
       }
       return renderWithContext(contextValue, route.errorComponent)
     }
-    return <div>{message}</div>
+    return <div>{error.message}</div>
   }
 
   if (!match) {
-    return renderRouteError(`There is no matching route for ${location}`)
+    return renderError(
+      new RouteError(`There is no matching route for ${location}`),
+    )
   }
 
   if (!match[match.length - 1].route.component) {
-    return renderRouteError(
-      `The matching route for ${location} does not provide a component to render.`,
+    return renderError(
+      new RouteError(
+        `The matching route for ${location} does not provide a component to render.`,
+      ),
     )
+  }
+
+  if (data instanceof Error) {
+    return renderError(data)
   }
 
   const render = (index: number, element: ReactElement) => {
