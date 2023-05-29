@@ -9,47 +9,52 @@ import {
 } from '@mui/material'
 import Page from '../components/Page'
 import {Link, Redirect} from 'wouter'
-import {Outlet, useRoute, useRouteData} from '../hooks/useRoute'
-import {JSONObject} from '../utils/utils'
-import {Route} from '../utils/api'
+import {Outlet, useRoute} from '../hooks/useRoute'
+import {EntriesQuery, PathQuery, UploadQuery} from '../models/queryModels'
+import {
+  EntriesResponse,
+  PathResponse,
+  UploadResponse,
+} from '../models/responseModels'
+import {Route, useRouteData} from '../hooks/useData'
 
-const rawRoute: Route = {
+const pathRoute: Route<PathQuery, PathResponse> = {
   path: ':name',
   query: {'*': {}},
   component: Raw,
 }
-rawRoute.children = [rawRoute]
+pathRoute.children = [pathRoute]
 
-export const uploadRoute: Route = {
+const rawRoute: Route<PathQuery, PathResponse> = {
+  ...pathRoute,
+  path: 'raw',
+}
+
+const entriesRoute: Route<EntriesQuery, EntriesResponse> = {
+  path: 'entries',
+  query: {
+    '*': {
+      entry_id: '*',
+      entry_name: '*',
+    },
+  },
+  component: Entries,
+}
+
+export const uploadRoute: Route<UploadQuery, UploadResponse> = {
   path: 'uploads/:uploadId',
   query: {
     upload_id: '*',
     upload_name: '*',
   },
   component: UploadPage,
-  children: [
-    {
-      ...rawRoute,
-      query: {'*': {}},
-      path: 'raw',
-    },
-    {
-      path: 'entries',
-      query: {
-        '*': {
-          entry_id: '*',
-          entry_name: '*',
-        },
-      },
-      component: Entries,
-    },
-  ],
+  children: [rawRoute, entriesRoute],
 }
 
 function Raw() {
   console.log('render raw')
   const {relativePath, isLeaf} = useRoute()
-  const data = useRouteData()
+  const data = useRouteData(pathRoute)
 
   if (!isLeaf) {
     return <Outlet />
@@ -73,7 +78,7 @@ function Raw() {
 function Entries() {
   console.log('render entries')
   const {relativePath} = useRoute()
-  const data = useRouteData()
+  const data = useRouteData(entriesRoute)
 
   return (
     <List>
@@ -95,12 +100,11 @@ function UploadPage() {
   const {
     match,
     index,
-    data,
     isLeaf,
     params: {uploadId},
     relativePath,
   } = useRoute()
-  const {upload_name} = data as JSONObject
+  const {upload_name} = useRouteData(uploadRoute)
   const tab = match[index + 1]?.path || 'raw'
 
   if (isLeaf) {

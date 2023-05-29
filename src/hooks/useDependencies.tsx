@@ -1,10 +1,9 @@
-import {useRef} from 'react'
+import {DependencyList, useRef} from 'react'
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export default function useTrackChanges(values: any[]): boolean[] {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const lastValues = useRef<any[]>([])
-  const result = (() => {
+export default function useDependencies(values: DependencyList): boolean[] {
+  const lastValues = useRef<DependencyList>([])
+
+  const changedValues = (() => {
     if (lastValues.current.length === 0) {
       return values.map(() => true)
     }
@@ -17,5 +16,5 @@ export default function useTrackChanges(values: any[]): boolean[] {
 
   lastValues.current = values
 
-  return result
+  return changedValues
 }

@@ -14,7 +14,7 @@ import {
   Router as WouterRouter,
   useLocation,
 } from 'wouter'
-import useTrackChanges from './useTrackChanges'
+import useDependencies from './useDependencies'
 import {ErrorBoundary} from 'react-error-boundary'
 
 class RouteError extends Error {
@@ -190,7 +190,7 @@ function Routes({route, loader}: RoutesProps) {
     () => matchRoute(location, normalizedRoute),
     [location, normalizedRoute],
   )
-  const [matchHasChanged] = useTrackChanges([match])
+  const [matchHasChanged] = useDependencies([match])
 
   const load = useMemo(() => {
     if (loader && match) {
@@ -354,11 +354,6 @@ export function useRoute() {
     isLoading,
     error,
   }
-}
-
-export function useRouteData() {
-  const {data} = useRoute()
-  return data as JSONObject
 }
 
 export function useRouteError() {

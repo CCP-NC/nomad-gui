@@ -1,7 +1,7 @@
 import {Link} from 'wouter'
 import {Button} from '@mui/material'
 import Page from '../components/Page'
-import {Route} from '../utils/api'
+import {Route} from '../hooks/useData'
 
 export const indexRoute: Route = {
   path: '',

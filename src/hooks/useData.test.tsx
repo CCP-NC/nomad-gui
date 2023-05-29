@@ -1,8 +1,8 @@
 import {render, screen} from '@testing-library/react'
-import useData, {useDataForRoute} from './useData'
-import api, {Route} from '../utils/api'
+import useData, {Route, useDataForRoute} from './useData'
 import {useMemo} from 'react'
 import {Router} from './useRoute'
+import api from '../utils/api'
 
 jest.mock('../utils/api', () => ({
   __esModule: true,
@@ -38,16 +38,6 @@ it('should render data with useData', async () => {
 })
 
 it('should render data with useRouteData', async () => {
-  function Component() {
-    renderCount()
-    const query = useMemo(() => ({q: '*'}), [])
-    const data = useDataForRoute(query)
-    return (
-      <>
-        <div>{data?.q as string}</div>
-      </>
-    )
-  }
   const route: Route = {
     path: '',
     children: [
@@ -61,6 +51,17 @@ it('should render data with useRouteData', async () => {
         ],
       },
     ],
+  }
+
+  function Component() {
+    renderCount()
+    const query = useMemo(() => ({q: '*'}), [])
+    const data = useDataForRoute(query, route)
+    return (
+      <>
+        <div>{data?.q as string}</div>
+      </>
+    )
   }
 
   window.history.replaceState(null, '', '/parent/child')

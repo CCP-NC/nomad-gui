@@ -1,0 +1,77 @@
+{
+  "title": "RootQuery",
+  "type": "object",
+  "properties": {
+    "uploads": {
+      "title": "Uploads",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/UploadQuery"
+      }
+    }
+  },
+  "definitions": {
+    "EntryQuery": {
+      "title": "EntryQuery",
+      "type": "object",
+      "properties": {
+        "entry_id": {
+          "title": "Entry Id",
+          "enum": [
+            "*"
+          ],
+          "type": "string"
+        },
+        "entry_name": {
+          "title": "Entry Name",
+          "enum": [
+            "*"
+          ],
+          "type": "string"
+        }
+      }
+    },
+    "PathQuery": {
+      "title": "PathQuery",
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "$ref": "#/definitions/PathQuery"
+      }
+    },
+    "UploadQuery": {
+      "title": "UploadQuery",
+      "type": "object",
+      "properties": {
+        "upload_id": {
+          "title": "Upload Id",
+          "enum": [
+            "*"
+          ],
+          "type": "string"
+        },
+        "upload_name": {
+          "title": "Upload Name",
+          "enum": [
+            "*"
+          ],
+          "type": "string"
+        },
+        "entries": {
+          "title": "Entries",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/EntryQuery"
+          }
+        },
+        "raw": {
+          "title": "Raw",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/PathQuery"
+          }
+        }
+      }
+    }
+  }
+}

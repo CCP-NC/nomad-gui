@@ -10,10 +10,10 @@ import App from './components/App'
 import {aboutRoute} from './pages/about'
 import {Router} from './hooks/useRoute'
 import {uploadsRoute} from './pages/uploads'
-import {routerLoader} from './utils/api'
 import {uploadRoute} from './pages/upload'
 import {entryRoute} from './pages/entry'
 import ErrorMessage from './components/ErrorMessage'
+import {routerLoader} from './hooks/useData'
 
 const theme = createTheme({
   typography: {
