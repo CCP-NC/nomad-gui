@@ -22,6 +22,7 @@
 *.egg-info
 .pyenv
 **/*.pyc
+.pytest_cache
 
 # nom/yarn
 npm-debug.log*

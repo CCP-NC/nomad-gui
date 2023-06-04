@@ -375,6 +375,11 @@ describe('useRoute', () => {
             },
           },
           {
+            path: 'redirect/:id',
+            redirect: ({params, relativePath}) =>
+              relativePath('..', '..', 'list', params.id as string),
+          },
+          {
             path: 'list',
             component: function Component() {
               const {data} = useRoute()
@@ -467,6 +472,14 @@ describe('useRoute', () => {
       act(() => window.history.pushState(null, '', '/list/testId2'))
       expect(screen.getByText('loading')).toBeInTheDocument()
       expect(await screen.findByText('testId2')).toBeInTheDocument()
+    })
+
+    it('should redirect and render and load correctly', async () => {
+      window.history.replaceState(null, '', '/redirect/testId1')
+      render(<App />)
+      expect(await screen.findByText('testId1')).toBeInTheDocument()
+      expect(countRootRender).toBeCalledTimes(2)
+      expect(countLeafRender).toBeCalledTimes(1)
     })
 
     it('should rerender when location changes', async () => {

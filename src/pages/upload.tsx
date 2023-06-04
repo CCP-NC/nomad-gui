@@ -43,6 +43,7 @@ const entriesRoute: Route<EntriesQuery, EntriesResponse> = {
 
 export const uploadRoute: Route<UploadQuery, UploadResponse> = {
   path: 'uploads/:uploadId',
+  redirect: ({relativePath}) => relativePath('raw'),
   query: {
     upload_id: '*',
     upload_name: '*',
@@ -98,14 +99,14 @@ function Entries() {
 function UploadPage() {
   console.log('render upload')
   const {
-    match,
+    fullMatch,
     index,
     isLeaf,
     params: {uploadId},
     relativePath,
   } = useRoute()
   const {upload_name} = useRouteData(uploadRoute)
-  const tab = match[index + 1]?.path || 'raw'
+  const tab = fullMatch[index + 1]?.path || 'raw'
 
   if (isLeaf) {
     return <Redirect to={relativePath('raw')} />

@@ -89,6 +89,7 @@ function filterData(
 }
 
 export default function api(query: JSONObject) {
+  console.log('api', query)
   return new Promise<JSONObject>((resolve, reject) => {
     setTimeout(() => {
       try {

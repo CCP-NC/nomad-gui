@@ -3,6 +3,7 @@ import React, {
   ReactElement,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -16,6 +17,7 @@ import {
 } from 'wouter'
 import useDependencies from './useDependencies'
 import {ErrorBoundary} from 'react-error-boundary'
+import {red} from '@mui/material/colors'
 
 class RouteError extends Error {
   constructor(message: string) {
@@ -35,11 +37,20 @@ type Route = Register extends {
   ? T
   : BaseRoute
 
+type Redirect = ({
+  params,
+  relativePath,
+}: {
+  params: Params
+  relativePath: (...path: string[]) => string
+}) => string
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type BaseRoute<T extends BaseRoute = BaseRoute<any>> = {
   path: string
   component?: FunctionComponent
   errorComponent?: FunctionComponent
+  redirect?: Redirect
   children?: T[]
 }
 
@@ -47,6 +58,21 @@ export interface RouteMatch {
   route: Route
   path: string
   params: Params
+}
+
+function getPath(match: RouteMatch[], index?: number) {
+  index = index || match.length - 1
+  return match
+    .slice(0, index + 1)
+    .map((match) => match.path)
+    .join('/')
+}
+
+function getParams(match: RouteMatch[], index?: number) {
+  index = index || match.length - 1
+  return match.slice(0, index + 1).reduce((params, match) => {
+    return {...params, ...match.params}
+  }, {} as Params)
 }
 
 export function matchRoute(
@@ -182,7 +208,8 @@ function renderWithContext(value: ContextValue, component: FunctionComponent) {
 function Routes({route, loader}: RoutesProps) {
   const normalizedRoute = useMemo(() => normalizeRoute(route), [route])
   const lastRenderResult = useRef(<></>)
-  const [location] = useLocation()
+  const currentLoad = useRef<unknown>()
+  const [location, setLocation] = useLocation()
   const [data, setData] = useState<
     (JSONObject | undefined)[] | Error | undefined
   >()
@@ -191,33 +218,54 @@ function Routes({route, loader}: RoutesProps) {
     [location, normalizedRoute],
   )
   const [matchHasChanged] = useDependencies([match])
+  const redirect = match && match[match.length - 1].route.redirect
+
+  useEffect(() => {
+    if (redirect) {
+      const path = getPath(match)
+      setLocation(
+        redirect({
+          params: getParams(match),
+          relativePath: (...items: string[]) => [path, ...items].join('/'),
+        }),
+      )
+    }
+  }, [match, setLocation, redirect])
 
   const load = useMemo(() => {
-    if (loader && match) {
+    if (loader && match && !redirect) {
       return loader(match)
     }
     return undefined
-  }, [loader, match])
+  }, [loader, match, redirect])
 
   const currentData = !load || matchHasChanged ? undefined : data
 
   useEffect(() => {
     if (load) {
+      currentLoad.current = load
       load()
         .then((data) => {
-          setData(data)
-        })
-        .catch((error) => {
-          if (error instanceof Error) {
-            setData(error)
-          } else if (typeof error === 'string') {
-            setData(new Error(error))
-          } else {
-            setData(new Error('Unexpected loading error.'))
+          if (currentLoad.current === load) {
+            setData(data)
           }
         })
+        .catch((error) => {
+          if (currentLoad.current === load) {
+            if (error instanceof Error) {
+              setData(error)
+            } else if (typeof error === 'string') {
+              setData(new Error(error))
+            } else {
+              setData(new Error('Unexpected loading error.'))
+            }
+          }
+        })
+      return () => {
+        currentLoad.current = undefined
+      }
     }
-  }, [setData, load])
+  }, [setData, load, currentLoad])
 
   const isLoading = !!load && matchHasChanged
 
@@ -290,7 +338,7 @@ function Routes({route, loader}: RoutesProps) {
     return element
   }
 
-  if (isLoading) {
+  if (isLoading || redirect) {
     // Return old renderRouteSegment, while waiting for data
     return renderRouteSegment(0, lastRenderResult.current)
   }
@@ -324,15 +372,8 @@ export function Outlet() {
 export function useRoute() {
   const {match, index, data, location, isLoading, error} = useContext(context)
 
-  const params = match.slice(0, index + 1).reduce((params, match) => {
-    return {...params, ...match.params}
-  }, {} as Params)
-
-  const path = match
-    .slice(0, index + 1)
-    .map((match) => match.path)
-    .join('/')
-
+  const params = getParams(match, index)
+  const path = getPath(match, index)
   const relativePath = (...items: string[]) => {
     return [path, ...items].join('/')
   }
