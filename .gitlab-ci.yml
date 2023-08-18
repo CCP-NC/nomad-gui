@@ -1,0 +1,46 @@
+# default installed image for docker executor is: python:3.6
+# using an image that can do git, docker, docker-compose
+image: gitlab-registry.mpcdf.mpg.de/nomad-lab/nomad-fair/ci-runner:latest
+
+stages:
+  - build
+  - test
+
+build:
+  stage: build
+  image: node
+  script:
+    - npm i
+  cache:
+    paths:
+      - node_modules/
+  artifacts:
+    expire_in: 1 days
+    when: on_success
+    paths:
+      - node_modules/
+
+linting:
+  stage: test
+  image: node
+  dependencies:
+    - build
+  script:
+    - npm run check-style
+    - npm run lint
+
+tests:
+  stage: test
+  image: node
+  coverage: /All files[^|]*\|[^|]*\s+([\d\.]+)/
+  dependencies:
+    - build
+  script:
+    - npx react-scripts test --collectCoverage --coverageDirectory=\"./coverage\" --coverageReporters=cobertura --coverageReporters=text --ci --watchAll=false
+    - cp coverage/cobertura-coverage.xml $CI_PROJECT_DIR
+  artifacts:
+    when: always
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: cobertura-coverage.xml

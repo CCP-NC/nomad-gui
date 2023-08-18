@@ -31,6 +31,8 @@
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
+    "lint": "eslint src",
+    "check-style": "prettier -c src",
     "generate-models": "python python/nomad/models.py Query | json2ts --additionalProperties false --output src/models/queryModels.d.ts & python python/nomad/models.py Response | json2ts --output src/models/responseModels.d.ts"
   },
   "browserslist": {

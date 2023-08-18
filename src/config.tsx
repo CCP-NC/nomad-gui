@@ -5,7 +5,7 @@ interface Config {
 }
 
 const config: Config = {
-  debug: false
+  debug: false,
 }
 
 const configContext = React.createContext(config)
