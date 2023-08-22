@@ -67,15 +67,17 @@ function Files() {
 
   return (
     <List>
-      {Object.keys(data).map((name) => {
-        return (
-          <ListItem key={name} disablePadding>
-            <ListItemButton component={Link} to={relativePath(name)}>
-              <ListItemText>{name}</ListItemText>
-            </ListItemButton>
-          </ListItem>
-        )
-      })}
+      {Object.keys(data)
+        .filter((key) => key !== 'm_response')
+        .map((name) => {
+          return (
+            <ListItem key={name} disablePadding>
+              <ListItemButton component={Link} to={relativePath(name)}>
+                <ListItemText>{name}</ListItemText>
+              </ListItemButton>
+            </ListItem>
+          )
+        })}
     </List>
   )
 }
@@ -87,15 +89,17 @@ function Entries() {
 
   return (
     <List>
-      {Object.keys(data).map((entryId) => {
-        return (
-          <ListItem key={entryId} disablePadding>
-            <ListItemButton component={Link} to={relativePath(entryId)}>
-              <ListItemText>{entryId}</ListItemText>
-            </ListItemButton>
-          </ListItem>
-        )
-      })}
+      {Object.keys(data)
+        .filter((key) => key !== 'm_response')
+        .map((entryId) => {
+          return (
+            <ListItem key={entryId} disablePadding>
+              <ListItemButton component={Link} to={relativePath(entryId)}>
+                <ListItemText>{entryId}</ListItemText>
+              </ListItemButton>
+            </ListItem>
+          )
+        })}
     </List>
   )
 }

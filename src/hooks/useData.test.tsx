@@ -1,8 +1,9 @@
 import {render, screen} from '@testing-library/react'
-import useData, {Route, useDataForRoute} from './useData'
 import {useMemo} from 'react'
-import {Router} from './useRoute'
+import {GraphResponse} from '../models/responseModels'
 import api from '../utils/api'
+import useData, {Route, useDataForRoute} from './useData'
+import {Router} from './useRoute'
 
 jest.mock('../utils/api', () => ({
   __esModule: true,
@@ -24,7 +25,7 @@ it('should render data with useData', async () => {
     )
   }
 
-  mockedApi.mockResolvedValue({q: 'test_value'})
+  mockedApi.mockResolvedValue({q: 'test_value'} as GraphResponse)
 
   render(<Component />)
 
@@ -65,7 +66,9 @@ it('should render data with useRouteData', async () => {
   }
 
   window.history.replaceState(null, '', '/parent/child')
-  mockedApi.mockResolvedValue({parent: {child: {q: 'test_value'}}})
+  mockedApi.mockResolvedValue({
+    parent: {child: {q: 'test_value'}},
+  } as GraphResponse)
 
   render(<Router route={route} />)
 

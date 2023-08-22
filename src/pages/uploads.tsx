@@ -31,19 +31,21 @@ function UploadsPage() {
     <Page title='Your uploads'>
       <Paper>
         <List>
-          {Object.keys(data).map((key) => {
-            const upload = data[key] as UploadResponse
-            return (
-              <ListItem key={key} disablePadding>
-                <ListItemButton
-                  component={Link}
-                  to={relativePath(key, 'files')}
-                >
-                  <ListItemText>{upload.upload_name || key}</ListItemText>
-                </ListItemButton>
-              </ListItem>
-            )
-          })}
+          {Object.keys(data)
+            .filter((key) => key !== 'm_response')
+            .map((key) => {
+              const upload = data[key] as UploadResponse
+              return (
+                <ListItem key={key} disablePadding>
+                  <ListItemButton
+                    component={Link}
+                    to={relativePath(key, 'files')}
+                  >
+                    <ListItemText>{upload.upload_name || key}</ListItemText>
+                  </ListItemButton>
+                </ListItem>
+              )
+            })}
         </List>
       </Paper>
     </Page>

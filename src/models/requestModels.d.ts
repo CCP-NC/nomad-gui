@@ -17,7 +17,6 @@ export type Created = "*";
 export type RepoUserId = "*";
 export type IsAdmin = "*";
 export type IsOasisAdmin = "*";
-export type MRequest = UploadRequestOptions | string;
 /**
  * The page size, e.g. the maximum number of items contained in one response.
  * A `page_size` of 0 will return no results.
@@ -117,7 +116,6 @@ export type NEntries = "*";
 export type UploadFilesServerPath = "*";
 export type ProcessingSuccessful = "*";
 export type ProcessingFailed = "*";
-export type MRequest1 = EntriesRequestOptions | string;
 /**
  * The page size, e.g. the maximum number of items contained in one response.
  * A `page_size` of 0 will return no results.
@@ -1091,7 +1089,6 @@ export type MIs3 = "MValue";
 export type Value1 = "*";
 export type RefValue = MSectionRequest | MValueRequest;
 export type PathValue = DirectoryRequest | FileRequest;
-export type MRequest2 = DatasetRequestOptions | string;
 export type DatasetId1 = "*";
 export type DatasetName1 = "*";
 export type UserId2 = "*";
@@ -1126,8 +1123,8 @@ export interface UserRequest {
   datasets?: DatasetsRequest;
 }
 export interface UploadsRequest {
-  m_request?: MRequest;
-  [k: string]: UploadRequest | "*";
+  m_request?: UploadRequestOptions;
+  [k: string]: UploadRequest | "*" | UploadRequestOptions;
 }
 export interface UploadRequestOptions {
   pagination?: UploadProcDataPagination;
@@ -1184,8 +1181,8 @@ export interface UploadRequest {
   files?: DirectoryRequest;
 }
 export interface EntriesRequest {
-  m_request?: MRequest1;
-  [k: string]: EntryRequest | "*";
+  m_request?: EntriesRequestOptions;
+  [k: string]: EntryRequest | "*" | EntriesRequestOptions;
 }
 export interface EntriesRequestOptions {
   pagination?: EntryProcDataPagination;
@@ -1496,8 +1493,8 @@ export interface EntryMetadataRequest {
   entry?: EntryRequest;
 }
 export interface DatasetsRequest {
-  m_request?: MRequest2;
-  [k: string]: DatasetRequest | "*";
+  m_request?: DatasetRequestOptions;
+  [k: string]: DatasetRequest | "*" | DatasetRequestOptions;
 }
 export interface DatasetRequestOptions {
   pagination?: DatasetPagination;

@@ -1,3 +1,5 @@
+import {GraphRequest, Pagination} from '../models/requestModels'
+import {GraphResponse} from '../models/responseModels'
 import {JSONObject} from './utils'
 
 function createEntry(id: string): JSONObject {
@@ -77,7 +79,26 @@ function filterData(
   }
   const globQuery = query['*'] as JSONObject
   if (globQuery) {
-    for (const key of Object.keys(data)) {
+    const pagination = (query?.m_request as JSONObject)
+      ?.pagination as Pagination
+    const effectivePagination = {
+      page: pagination?.page || 0,
+      page_size: pagination?.page_size || 10,
+    }
+    const paginationFilter = (key: string, index: number) => {
+      return (
+        effectivePagination.page_size * effectivePagination.page <= index &&
+        index < effectivePagination.page_size * (effectivePagination.page + 1)
+      )
+    }
+    result.m_response = {
+      pagination: {
+        ...effectivePagination,
+        total: Object.keys(data).length,
+      },
+      query: {},
+    }
+    for (const key of Object.keys(data).filter(paginationFilter)) {
       result[key] = filterData(
         globQuery,
         data[key] as JSONObject,
@@ -88,12 +109,12 @@ function filterData(
   return result
 }
 
-export default function api(query: JSONObject) {
-  console.log('api', query)
-  return new Promise<JSONObject>((resolve, reject) => {
+export default function api(request: GraphRequest) {
+  console.log('api', request)
+  return new Promise<GraphResponse>((resolve, reject) => {
     setTimeout(() => {
       try {
-        resolve(filterData(query, data))
+        resolve(filterData(request as JSONObject, data))
       } catch (error) {
         reject(error)
       }

@@ -95,7 +95,7 @@ export function routerLoader(match: RouteMatch[]) {
 
   return async () => {
     const data = await api(query)
-    return getQueryDataForRoute(match, data)
+    return getQueryDataForRoute(match, data as JSONObject)
   }
 }
 
@@ -111,7 +111,7 @@ export default function useData<
       queryRef.current = query
       const result = await api(query as JSONObject)
       if (queryRef.current === query) {
-        setData(result)
+        setData(result as JSONObject)
       }
     }
     fetch()

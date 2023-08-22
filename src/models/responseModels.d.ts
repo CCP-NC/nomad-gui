@@ -669,7 +669,7 @@ export interface UserResponse {
   datasets?: DatasetsResponse;
 }
 export interface UploadsResponse {
-  m_response: UploadResponseOptions;
+  m_response?: UploadResponseOptions;
   m_errors?: MErrors;
   [k: string]: UploadResponse | "*" | UploadResponseOptions;
 }
@@ -738,7 +738,7 @@ export interface UploadResponse {
   files?: DirectoryResponse;
 }
 export interface EntriesResponse {
-  m_response: EntriesResponseOptions;
+  m_response?: EntriesResponseOptions;
   [k: string]: EntryResponse | "*" | EntriesResponseOptions;
 }
 export interface EntriesResponseOptions {
@@ -776,7 +776,7 @@ export interface FileResponse {
 export interface DirectoryResponse {
   m_errors?: MErrors3;
   m_is?: MIs1;
-  m_response: DirectoryResponseOptions;
+  m_response?: DirectoryResponseOptions;
   [k: string]: DirectoryResponse | FileResponse | "*" | DirectoryResponseOptions;
 }
 export interface DirectoryResponseOptions {
@@ -805,7 +805,7 @@ export interface EntryMetadataResponse {
   entry?: EntryResponse;
 }
 export interface DatasetsResponse {
-  m_response: DatasetResponseOptions;
+  m_response?: DatasetResponseOptions;
   m_errors?: MErrors6;
   [k: string]: DatasetResponse | "*" | DatasetResponseOptions;
 }
@@ -832,7 +832,7 @@ export interface DatasetResponse {
   dataset_type?: DatasetType1;
 }
 export interface SearchResponse {
-  m_response: MetadataResponse;
+  m_response?: MetadataResponse;
   m_errors?: MErrors7;
   [k: string]: EntryMetadataResponse | "*" | MetadataResponse;
 }
