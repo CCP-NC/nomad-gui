@@ -3,21 +3,19 @@ import React, {
   ReactElement,
   useContext,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from 'react'
-import {Params} from 'wouter'
-import {JSONObject} from '../utils/utils'
+import {ErrorBoundary} from 'react-error-boundary'
 import {
-  RouterOptions as WouterRouterOptions,
+  Params,
   Router as WouterRouter,
+  RouterOptions as WouterRouterOptions,
   useLocation,
 } from 'wouter'
+import {JSONObject} from '../utils/utils'
 import useDependencies from './useDependencies'
-import {ErrorBoundary} from 'react-error-boundary'
-import {red} from '@mui/material/colors'
 
 class RouteError extends Error {
   constructor(message: string) {

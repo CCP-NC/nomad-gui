@@ -9,10 +9,10 @@ import Page from '../components/Page'
 import {useRoute} from '../hooks/useRoute'
 import {Link} from 'wouter'
 import {UploadResponse, UploadsResponse} from '../models/responseModels'
-import {UploadsQuery} from '../models/queryModels'
 import {Route, useRouteData} from '../hooks/useData'
+import {UploadsRequest} from '../models/requestModels'
 
-export const uploadsRoute: Route<UploadsQuery, UploadsResponse> = {
+export const uploadsRoute: Route<UploadsRequest, UploadsResponse> = {
   path: 'uploads',
   component: UploadsPage,
   query: {
@@ -35,7 +35,10 @@ function UploadsPage() {
             const upload = data[key] as UploadResponse
             return (
               <ListItem key={key} disablePadding>
-                <ListItemButton component={Link} to={relativePath(key, 'raw')}>
+                <ListItemButton
+                  component={Link}
+                  to={relativePath(key, 'files')}
+                >
                   <ListItemText>{upload.upload_name || key}</ListItemText>
                 </ListItemButton>
               </ListItem>

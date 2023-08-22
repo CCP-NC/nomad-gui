@@ -7,53 +7,57 @@ import {
   Tab,
   Tabs,
 } from '@mui/material'
-import Page from '../components/Page'
 import {Link, Redirect} from 'wouter'
+import Page from '../components/Page'
+import {Route, useRouteData} from '../hooks/useData'
 import {Outlet, useRoute} from '../hooks/useRoute'
-import {EntriesQuery, PathQuery, UploadQuery} from '../models/queryModels'
 import {
+  DirectoryRequest,
+  EntriesRequest,
+  UploadRequest,
+} from '../models/requestModels'
+import {
+  DirectoryResponse,
   EntriesResponse,
-  PathResponse,
   UploadResponse,
 } from '../models/responseModels'
-import {Route, useRouteData} from '../hooks/useData'
 
-const pathRoute: Route<PathQuery, PathResponse> = {
+const pathRoute: Route<DirectoryRequest, DirectoryResponse> = {
   path: ':name',
   query: {'*': {}},
-  component: Raw,
+  component: Files,
 }
 pathRoute.children = [pathRoute]
 
-const rawRoute: Route<PathQuery, PathResponse> = {
+const filesRoute: Route<DirectoryRequest, DirectoryResponse> = {
   ...pathRoute,
-  path: 'raw',
+  path: 'files',
 }
 
-const entriesRoute: Route<EntriesQuery, EntriesResponse> = {
+const entriesRoute: Route<EntriesRequest, EntriesResponse> = {
   path: 'entries',
   query: {
     '*': {
       entry_id: '*',
-      entry_name: '*',
+      mainfile_path: '*',
     },
   },
   component: Entries,
 }
 
-export const uploadRoute: Route<UploadQuery, UploadResponse> = {
+export const uploadRoute: Route<UploadRequest, UploadResponse> = {
   path: 'uploads/:uploadId',
-  redirect: ({relativePath}) => relativePath('raw'),
+  redirect: ({relativePath}) => relativePath('files'),
   query: {
     upload_id: '*',
     upload_name: '*',
   },
   component: UploadPage,
-  children: [rawRoute, entriesRoute],
+  children: [filesRoute, entriesRoute],
 }
 
-function Raw() {
-  console.log('render raw')
+function Files() {
+  console.log('render files')
   const {relativePath, isLeaf} = useRoute()
   const data = useRouteData(pathRoute)
 
@@ -106,10 +110,10 @@ function UploadPage() {
     relativePath,
   } = useRoute()
   const {upload_name} = useRouteData(uploadRoute)
-  const tab = fullMatch[index + 1]?.path || 'raw'
+  const tab = fullMatch[index + 1]?.path || 'files'
 
   if (isLeaf) {
-    return <Redirect to={relativePath('raw')} />
+    return <Redirect to={relativePath('files')} />
   }
 
   return (
@@ -118,9 +122,9 @@ function UploadPage() {
         <Tabs value={tab}>
           <Tab
             label='Files'
-            value='raw'
+            value='files'
             component={Link}
-            to={relativePath('raw')}
+            to={relativePath('files')}
           />
           <Tab
             label='Entries'

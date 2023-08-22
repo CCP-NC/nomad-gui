@@ -3,16 +3,13 @@ import Page from '../components/Page'
 import {Box, Paper} from '@mui/material'
 import {Route, useDataForRoute, useRouteData} from '../hooks/useData'
 import {useRoute} from '../hooks/useRoute'
-import {EntryQuery} from '../models/queryModels'
 import {EntryResponse} from '../models/responseModels'
+import {EntryRequest} from '../models/requestModels'
 
-export const entryRoute: Route<EntryQuery, EntryResponse> = {
+export const entryRoute: Route<EntryRequest, EntryResponse> = {
   path: 'uploads/:uploadsId/entries/:entryId',
   query: {
-    entry_name: '*',
-    archive: {
-      material: '*',
-    },
+    mainfile_path: '*',
   },
   component: EntryPage,
 }
@@ -32,7 +29,7 @@ function MaterialCard() {
         archive: {
           material: '*',
         },
-      } as EntryQuery), // TODO is the as EntryQuery really necessary
+      } as EntryRequest), // TODO is the as EntryQuery really necessary
     [],
   )
   const data = useDataForRoute(query, entryRoute)
@@ -48,10 +45,10 @@ function EntryPage() {
   const {
     params: {entryId},
   } = useRoute()
-  const {entry_name} = useRouteData(entryRoute)
+  const {mainfile_path} = useRouteData(entryRoute)
 
   return (
-    <Page title={(entry_name || entryId) as string}>
+    <Page title={(mainfile_path || entryId) as string}>
       <MaterialCard />
     </Page>
   )

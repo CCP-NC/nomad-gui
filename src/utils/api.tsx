@@ -3,7 +3,7 @@ import {JSONObject} from './utils'
 function createEntry(id: string): JSONObject {
   return {
     entry_id: id,
-    entry_name: `Entry for ${id}`,
+    mainfile_path: `mainfile-for-${id}`,
     archive: {
       material: 'Material data ...',
     },
@@ -21,7 +21,7 @@ function createUpload(id: string, entries: number): JSONObject {
         [id]: createEntry(id),
       }
     }, {}),
-    raw: {
+    files: {
       d0: {
         d0_1: {
           f1: {

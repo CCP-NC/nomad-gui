@@ -33,7 +33,7 @@
     "eject": "react-scripts eject",
     "lint": "eslint src",
     "check-style": "prettier -c src",
-    "generate-models": "python python/nomad/models.py Query | json2ts --additionalProperties false --output src/models/queryModels.d.ts & python python/nomad/models.py Response | json2ts --output src/models/responseModels.d.ts"
+    "generate-models": "python -m nomad.app.v1_2.models GraphRequest | json2ts --additionalProperties false --output src/models/requestModels.d.ts & python -m nomad.app.v1_2.models GraphResponse | json2ts --additionalProperties false --output src/models/responseModels.d.ts"
   },
   "browserslist": {
     "production": [
