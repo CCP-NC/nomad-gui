@@ -187,6 +187,7 @@ interface ContextValue {
 
 export type Loader = (
   match: RouteMatch[],
+  query: QueryParams,
 ) => (() => Promise<(JSONObject | undefined)[]>) | undefined
 
 interface RoutesProps {
@@ -203,6 +204,19 @@ function renderWithContext(value: ContextValue, component: FunctionComponent) {
   })
 }
 
+export type QueryParams = {[key: string]: string}
+
+export function useQuery() {
+  const queryString = window.location.search
+  return useMemo(() => {
+    if (queryString[0] !== '?') {
+      return {}
+    }
+    const urlSearchParams = new URLSearchParams(queryString.substring(1))
+    return Object.fromEntries(urlSearchParams.entries()) as QueryParams
+  }, [queryString])
+}
+
 function Routes({route, loader}: RoutesProps) {
   const normalizedRoute = useMemo(() => normalizeRoute(route), [route])
   const lastRenderResult = useRef(<></>)
@@ -217,6 +231,7 @@ function Routes({route, loader}: RoutesProps) {
   )
   const [matchHasChanged] = useDependencies([match])
   const redirect = match && match[match.length - 1].route.redirect
+  const query = useQuery()
 
   useEffect(() => {
     if (redirect) {
@@ -232,10 +247,10 @@ function Routes({route, loader}: RoutesProps) {
 
   const load = useMemo(() => {
     if (loader && match && !redirect) {
-      return loader(match)
+      return loader(match, query)
     }
     return undefined
-  }, [loader, match, redirect])
+  }, [loader, match, redirect, query])
 
   const currentData = !load || matchHasChanged ? undefined : data
 

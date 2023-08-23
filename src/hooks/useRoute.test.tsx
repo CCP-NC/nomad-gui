@@ -1,15 +1,16 @@
-import {act, render, screen, waitFor} from '@testing-library/react'
+import {act, render, screen} from '@testing-library/react'
+import {JSONObject} from '../utils/utils'
 import {
-  Outlet,
   BaseRoute,
+  Outlet,
   RouteMatch,
   Router,
   matchRoute,
+  normalizeRoute,
+  useQuery,
   useRoute,
   useRouteError,
-  normalizeRoute,
 } from './useRoute'
-import {JSONObject} from '../utils/utils'
 
 type Route = BaseRoute
 
@@ -109,6 +110,7 @@ describe('matchRoute', () => {
     ['/rec/1/2', true, {id: '2'}],
     ['/rec/1/2/end', true, {id: '2'}],
     ['/more/t/a/i/l', true, {}],
+    ['/?query=true', true, {}],
   ])('should match %s correctly', (path, matches, params) => {
     const recRoute: Route = {
       path: ':id',
@@ -526,4 +528,36 @@ describe('useRoute', () => {
       expect(global.console.error).toBeCalledTimes(0)
     })
   })
+})
+
+describe('useQuery', () => {
+  it.each([[''], ['p=1'], ['p=1&q=2']])(
+    'returns query params for %s',
+    async (queryStr) => {
+      function Component() {
+        const query = useQuery()
+        const queryStr = Object.keys(query)
+          .map((key) => `${key}=${query[key]}`)
+          .join('&')
+        return <div>{`query: ${queryStr}`.trim()}</div>
+      }
+      function App() {
+        const route: Route = {
+          path: '',
+          children: [
+            {
+              path: '',
+              component: Component,
+            },
+          ],
+        }
+        return <Router route={route} />
+      }
+      window.history.replaceState(null, '', `/?${queryStr}`)
+      render(<App />)
+      expect(
+        await screen.findByText(`query: ${queryStr}`.trim()),
+      ).toBeInTheDocument()
+    },
+  )
 })

@@ -47,6 +47,28 @@ can alternatively specify the response type as a type argument.
 const data = useRouteData(entryRoute)
 ```
 
+Route queries can be simple queries, or functions creating a query. The functions
+can take two arguments `params` and `query`. Where `params` is a dictionary with
+the path parameters and `query` is a dictionary with the query parameters.
+The query parameters do not support duplicate keys in the query. Here is an example:
+
+```typescript
+const uploadsRoute: Route<UploadsRequest, UploadsResponse> = {
+  path: 'uploads',
+  component: UploadsPage,
+  query: (params, query) => ({
+    m_request: {
+      pagination: {
+        page: parseInt(query.page) || 0,
+      },
+    },
+    '*': {
+      upload_name: '*',
+    },
+  }),
+}
+```
+
 ## useRouteError
 
 Should only be used in a routes `errorComponent` and returns the current error.

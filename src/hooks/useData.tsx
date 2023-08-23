@@ -1,10 +1,9 @@
-import {useMemo, useRef, useState} from 'react'
-import {useEffect} from 'react'
-import {JSONObject} from '../utils/utils'
-import {useRoute} from './useRoute'
+import {useEffect, useMemo, useRef, useState} from 'react'
 import {Params} from 'wouter'
 import {BaseRoute, RouteMatch} from '../hooks/useRoute'
 import api from '../utils/api'
+import {JSONObject} from '../utils/utils'
+import {QueryParams, useRoute} from './useRoute'
 
 class DoesNotExistError extends Error {
   constructor(message: string) {
@@ -19,7 +18,7 @@ export interface Route<
   R extends object = JSONObject,
 > extends BaseRoute<Route<object, object>> {
   queryKey?: string | ((params: Params) => string)
-  query?: Q | ((params: Params) => Q)
+  query?: Q | ((params: Params, query: QueryParams) => Q)
 }
 
 declare module '../hooks/useRoute' {
@@ -74,7 +73,7 @@ export function getQueryDataForRoute(
   return result
 }
 
-export function routerLoader(match: RouteMatch[]) {
+export function routerLoader(match: RouteMatch[], queryParams: QueryParams) {
   let isEmpty = true
   function getQuery(match: RouteMatch) {
     if (!match.route.query) {
@@ -84,7 +83,7 @@ export function routerLoader(match: RouteMatch[]) {
     if (typeof match.route.query === 'object') {
       return {...match.route.query}
     }
-    return match.route.query(match.params) as JSONObject
+    return match.route.query(match.params, queryParams) as JSONObject
   }
 
   const query = createQueryForRoute(match, getQuery)
