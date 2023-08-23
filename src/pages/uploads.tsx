@@ -39,7 +39,7 @@ function UploadsPage() {
                 <ListItem key={key} disablePadding>
                   <ListItemButton
                     component={Link}
-                    to={relativePath(key, 'files')}
+                    to={relativePath([key, 'files'])}
                   >
                     <ListItemText>{upload.upload_name || key}</ListItemText>
                   </ListItemButton>

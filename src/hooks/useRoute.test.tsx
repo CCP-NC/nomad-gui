@@ -379,7 +379,7 @@ describe('useRoute', () => {
           {
             path: 'redirect/:id',
             redirect: ({params, relativePath}) =>
-              relativePath('..', '..', 'list', params.id as string),
+              relativePath(['..', '..', 'list', params.id as string]),
           },
           {
             path: 'list',
@@ -560,4 +560,25 @@ describe('useQuery', () => {
       ).toBeInTheDocument()
     },
   )
+
+  it('adds query params to relative path', async () => {
+    function Component() {
+      const {relativePath} = useRoute()
+      return <div>path: {relativePath('', {p: '1'})}</div>
+    }
+    function App() {
+      const route: Route = {
+        path: '',
+        children: [
+          {
+            path: '',
+            component: Component,
+          },
+        ],
+      }
+      return <Router route={route} />
+    }
+    render(<App />)
+    expect(screen.getByText('path: /?p=1')).toBeInTheDocument()
+  })
 })

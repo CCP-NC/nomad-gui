@@ -16,6 +16,7 @@ import {
 } from 'wouter'
 import {JSONObject} from '../utils/utils'
 import useDependencies from './useDependencies'
+import {useSearch} from 'wouter/use-location'
 
 class RouteError extends Error {
   constructor(message: string) {
@@ -40,7 +41,7 @@ type Redirect = ({
   relativePath,
 }: {
   params: Params
-  relativePath: (...path: string[]) => string
+  relativePath: (path: string | string[], query?: QueryParams) => string
 }) => string
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -207,7 +208,7 @@ function renderWithContext(value: ContextValue, component: FunctionComponent) {
 export type QueryParams = {[key: string]: string}
 
 export function useQuery() {
-  const queryString = window.location.search
+  const queryString = useSearch()
   return useMemo(() => {
     if (queryString[0] !== '?') {
       return {}
@@ -217,11 +218,34 @@ export function useQuery() {
   }, [queryString])
 }
 
+function createRelativePath(matchPath: string) {
+  return (relativePath: string | string[], query?: QueryParams) => {
+    const pathSegments =
+      typeof relativePath === 'string'
+        ? [matchPath, relativePath]
+        : [matchPath, ...relativePath]
+    const pathString = pathSegments
+      .filter((pathSegments) => pathSegments !== '')
+      .join('/')
+    if (query) {
+      const queryString = Object.keys(query)
+        .map(
+          (key) =>
+            `${encodeURIComponent(key)}=${encodeURIComponent(query[key])}`,
+        )
+        .join('&')
+      return `${pathString}?${queryString}`
+    }
+    return pathString
+  }
+}
+
 function Routes({route, loader}: RoutesProps) {
   const normalizedRoute = useMemo(() => normalizeRoute(route), [route])
   const lastRenderResult = useRef(<></>)
   const currentLoad = useRef<unknown>()
   const [location, setLocation] = useLocation()
+  const query = useQuery()
   const [data, setData] = useState<
     (JSONObject | undefined)[] | Error | undefined
   >()
@@ -229,9 +253,8 @@ function Routes({route, loader}: RoutesProps) {
     () => matchRoute(location, normalizedRoute),
     [location, normalizedRoute],
   )
-  const [matchHasChanged] = useDependencies([match])
+  const [matchHasChanged, queryHasChanged] = useDependencies([match, query])
   const redirect = match && match[match.length - 1].route.redirect
-  const query = useQuery()
 
   useEffect(() => {
     if (redirect) {
@@ -239,7 +262,7 @@ function Routes({route, loader}: RoutesProps) {
       setLocation(
         redirect({
           params: getParams(match),
-          relativePath: (...items: string[]) => [path, ...items].join('/'),
+          relativePath: createRelativePath(path),
         }),
       )
     }
@@ -252,7 +275,8 @@ function Routes({route, loader}: RoutesProps) {
     return undefined
   }, [loader, match, redirect, query])
 
-  const currentData = !load || matchHasChanged ? undefined : data
+  const currentData =
+    !load || matchHasChanged || queryHasChanged ? undefined : data
 
   useEffect(() => {
     if (load) {
@@ -280,7 +304,7 @@ function Routes({route, loader}: RoutesProps) {
     }
   }, [setData, load, currentLoad])
 
-  const isLoading = !!load && matchHasChanged
+  const isLoading = !!load && (matchHasChanged || queryHasChanged)
 
   const renderRootError = (error: Error) => {
     console.error(error)
@@ -387,9 +411,7 @@ export function useRoute() {
 
   const params = getParams(match, index)
   const path = getPath(match, index)
-  const relativePath = (...items: string[]) => {
-    return [path, ...items].join('/')
-  }
+  const relativePath = createRelativePath(path)
 
   const localMatch = useMemo(() => {
     return match.slice(0, index + 1)
