@@ -110,7 +110,6 @@ function filterData(
 }
 
 export default function api(request: GraphRequest) {
-  console.log('api', request)
   return new Promise<GraphResponse>((resolve, reject) => {
     setTimeout(() => {
       try {

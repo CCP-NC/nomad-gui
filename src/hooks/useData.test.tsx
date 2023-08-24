@@ -1,22 +1,16 @@
 import {act, render, screen} from '@testing-library/react'
 import {useMemo} from 'react'
 import {GraphResponse} from '../models/responseModels'
-import api from '../utils/api'
+import {mockedApi, renderCount} from '../utils/testUtils'
 import useData, {
   Route,
   routerLoader,
   useDataForRoute,
   useRouteData,
 } from './useData'
-import {Router, useQuery} from './useRoute'
+import {Router} from './useRoute'
 
-jest.mock('../utils/api', () => ({
-  __esModule: true,
-  ...jest.requireActual('../utils/api'),
-  default: jest.fn(),
-}))
-const mockedApi = api as jest.MockedFunction<typeof api>
-const renderCount = jest.fn()
+jest.mock('../utils/api')
 
 it('should render data with useData', async () => {
   function Component() {

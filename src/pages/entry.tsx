@@ -38,10 +38,10 @@ function MaterialCard() {
     return <Card>loading..</Card>
   }
 
-  return <Card>{JSON.stringify(data)}</Card>
+  return <Card>{JSON.stringify(data?.archive?.material)}</Card>
 }
 
-function EntryPage() {
+export function EntryPage() {
   const {
     params: {entryId},
   } = useRoute()

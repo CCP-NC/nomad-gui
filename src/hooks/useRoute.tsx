@@ -196,7 +196,7 @@ interface RoutesProps {
   loader?: Loader
 }
 
-const context = React.createContext<ContextValue>({} as ContextValue)
+const context = React.createContext<ContextValue | null>(null)
 
 function renderWithContext(value: ContextValue, component: FunctionComponent) {
   return React.createElement(context.Provider, {
@@ -401,13 +401,23 @@ export function Router({
   )
 }
 
+function useRouteContext() {
+  const contextValue = useContext(context)
+  if (!contextValue) {
+    throw new Error(
+      'No route context. Did you forget to wrap your components in <Route>.',
+    )
+  }
+  return contextValue
+}
+
 export function Outlet() {
-  const {element} = useContext(context)
+  const {element} = useRouteContext()
   return element || null
 }
 
 export function useRoute() {
-  const {match, index, data, location, isLoading, error} = useContext(context)
+  const {match, index, data, location, isLoading, error} = useRouteContext()
 
   const params = getParams(match, index)
   const path = getPath(match, index)
