@@ -1,29 +1,13 @@
 import {useEffect, useMemo, useRef, useState} from 'react'
-import {Params} from 'wouter'
-import {BaseRoute, RouteMatch} from '../hooks/useRoute'
+import {Route, RouteMatch} from '../hooks/useRoute'
 import api from '../utils/api'
-import {JSONObject} from '../utils/utils'
-import {QueryParams, useRoute} from './useRoute'
+import {DefaultToObject, JSONObject} from '../utils/utils'
+import {useRoute} from './useRoute'
 
 class DoesNotExistError extends Error {
   constructor(message: string) {
     super(message)
     this.name = 'DoesNotExist'
-  }
-}
-
-export interface Route<
-  Q extends object = JSONObject,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  R extends object = JSONObject,
-> extends BaseRoute<Route<object, object>> {
-  queryKey?: string | ((params: Params) => string)
-  query?: Q | ((params: Params, query: QueryParams) => Q)
-}
-
-declare module '../hooks/useRoute' {
-  interface Register {
-    route: Route
   }
 }
 
@@ -41,18 +25,18 @@ export function createQueryForRoute(
   match: RouteMatch[],
   getQuery?: (match: RouteMatch) => JSONObject | undefined,
 ): JSONObject {
-  const query = {} as JSONObject
-  match.reduce((query, match) => {
+  const request = {} as JSONObject
+  match.reduce((request, match) => {
     const next = (getQuery && getQuery(match)) || {}
     const key = getQueryKey(match)
     if (key === '') {
-      return query
+      return request
     }
-    query[key] = next
+    request[key] = next
     return next
-  }, query)
+  }, request)
 
-  return query
+  return request
 }
 
 export function getQueryDataForRoute(
@@ -73,27 +57,28 @@ export function getQueryDataForRoute(
   return result
 }
 
-export function routerLoader(match: RouteMatch[], queryParams: QueryParams) {
+export function routerLoader(match: RouteMatch[], search: unknown) {
   let isEmpty = true
   function getQuery(match: RouteMatch) {
-    if (!match.route.query) {
+    if (!match.route.request) {
       return {}
     }
+    const request = match.route.request
     isEmpty = false
-    if (typeof match.route.query === 'object') {
-      return {...match.route.query}
+    if (typeof request === 'object') {
+      return {...request}
     }
-    return match.route.query(match.params, queryParams) as JSONObject
+    return request(match.params, search) as JSONObject
   }
 
-  const query = createQueryForRoute(match, getQuery)
+  const request = createQueryForRoute(match, getQuery)
 
   if (isEmpty) {
     return undefined
   }
 
   return async () => {
-    const data = await api(query)
+    const data = await api(request)
     return getQueryDataForRoute(match, data as JSONObject)
   }
 }
@@ -101,52 +86,59 @@ export function routerLoader(match: RouteMatch[], queryParams: QueryParams) {
 export default function useData<
   Q extends object = JSONObject,
   R extends object = JSONObject,
->(query: Q) {
-  const queryRef = useRef<Q | undefined>(query)
-  queryRef.current = query
+>(request: Q) {
+  const requestRef = useRef<Q | undefined>(request)
+  requestRef.current = request
   const [data, setData] = useState<JSONObject | undefined>()
   useEffect(() => {
     const fetch = async () => {
-      queryRef.current = query
-      const result = await api(query as JSONObject)
-      if (queryRef.current === query) {
+      requestRef.current = request
+      const result = await api(request as JSONObject)
+      if (requestRef.current === request) {
         setData(result as JSONObject)
       }
     }
     fetch()
     return () => {
-      queryRef.current = undefined
+      requestRef.current = undefined
     }
-  }, [queryRef, setData, query])
+  }, [requestRef, setData, request])
 
   return data as R | undefined
 }
 
-export function useDataForRoute<
-  Q extends object = JSONObject,
-  R extends object = JSONObject,
->(query: Q, route?: Route<Q, R>) {
+export function useDataForRoute<Request = JSONObject, Response = JSONObject>(
+  request: Request,
+  route?: Route<Request, Response>,
+): DefaultToObject<Response> | undefined {
   const {match} = useRoute()
   const fullQuery = useMemo(() => {
     return createQueryForRoute(match, (current) => {
       if (current === match[match.length - 1]) {
-        return query as JSONObject
+        return request as JSONObject
       }
     })
-  }, [match, query])
+  }, [match, request])
   const data = useData(fullQuery)
 
   if (data) {
-    return getQueryDataForRoute(match, data)[match.length - 1] as R
+    return getQueryDataForRoute(match, data)[
+      match.length - 1
+    ] as DefaultToObject<Response>
   }
 
   return data
 }
 
+export type RouteResponse<T> = T extends Route<unknown, infer Response, unknown>
+  ? DefaultToObject<Response>
+  : JSONObject
+
 export function useRouteData<
-  R extends object = JSONObject,
-  Q extends object = JSONObject,
->(route?: Route<Q, R>): R {
-  const {data} = useRoute()
-  return data as R
+  Request = unknown,
+  Response = unknown,
+  Search = unknown,
+>(route?: Route<Request, Response, Search>) {
+  const {data} = useRoute(route)
+  return data
 }

@@ -1,32 +1,53 @@
 import {
+  Box,
+  Button,
   List,
   ListItem,
   ListItemButton,
   ListItemText,
   Paper,
 } from '@mui/material'
-import Page from '../components/Page'
-import {useRoute} from '../hooks/useRoute'
 import {Link} from 'wouter'
-import {UploadResponse, UploadsResponse} from '../models/responseModels'
-import {Route, useRouteData} from '../hooks/useData'
+import Page from '../components/Page'
+import {useRouteData} from '../hooks/useData'
+import {Route, useRoute} from '../hooks/useRoute'
 import {UploadsRequest} from '../models/requestModels'
+import {
+  PaginationResponse,
+  UploadResponse,
+  UploadsResponse,
+} from '../models/responseModels'
+import useSearch from '../hooks/useSearch'
 
-export const uploadsRoute: Route<UploadsRequest, UploadsResponse> = {
+interface Search {
+  page: number
+}
+
+export const uploadsRoute: Route<UploadsRequest, UploadsResponse, Search> = {
   path: 'uploads',
   component: UploadsPage,
-  query: {
+  validateSearch: (search) => ({
+    page: parseInt(search.page) || 0,
+  }),
+  request: (params, search) => ({
+    m_request: {
+      pagination: {
+        page: search.page,
+        page_size: 5,
+      },
+    },
     '*': {
       upload_name: '*',
     },
-  },
+  }),
 }
 
 function UploadsPage() {
   console.log('render uploads')
-  const {relativePath} = useRoute()
+  const {relativePath} = useRoute(uploadsRoute)
+  const search = useSearch(uploadsRoute)
   const data = useRouteData(uploadsRoute)
-
+  const pagination = data.m_response?.pagination as Required<PaginationResponse>
   return (
     <Page title='Your uploads'>
       <Paper>
@@ -47,6 +68,24 @@ function UploadsPage() {
               )
             })}
         </List>
+        <Box margin={2}>
+          <Button
+            disabled={search.page === 0}
+            component={Link}
+            to={relativePath('', {page: String(search.page - 1)})}
+          >
+            prev
+          </Button>
+          <Button
+            disabled={
+              (search.page + 1) * pagination.page_size >= pagination.total
+            }
+            component={Link}
+            to={relativePath('', {page: String(search.page + 1)})}
+          >
+            next
+          </Button>
+        </Box>
       </Paper>
     </Page>
   )

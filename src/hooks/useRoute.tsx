@@ -14,9 +14,9 @@ import {
   RouterOptions as WouterRouterOptions,
   useLocation,
 } from 'wouter'
-import {JSONObject} from '../utils/utils'
+import {DefaultToObject, JSONObject} from '../utils/utils'
 import useDependencies from './useDependencies'
-import {useSearch} from 'wouter/use-location'
+import {RawSearchParams, useRawSearch} from './useSearch'
 
 class RouteError extends Error {
   constructor(message: string) {
@@ -25,38 +25,45 @@ class RouteError extends Error {
   }
 }
 
-// eslint-disable-next-line @typescript-eslint/no-empty-interface
-export interface Register {
-  // route: Route<RouteWithQuery>
-}
-
-type Route = Register extends {
-  route: BaseRoute<infer T>
-}
-  ? T
-  : BaseRoute
+export type PathParams = Params
 
 type Redirect = ({
   params,
   relativePath,
 }: {
-  params: Params
-  relativePath: (path: string | string[], query?: QueryParams) => string
+  params: PathParams
+  relativePath: (path: string | string[]) => string
 }) => string
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type BaseRoute<T extends BaseRoute = BaseRoute<any>> = {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export type Route<Request = unknown, Response = unknown, Search = unknown> = {
   path: string
+  validateSearch?: (search: RawSearchParams) => Search
   component?: FunctionComponent
   errorComponent?: FunctionComponent
   redirect?: Redirect
-  children?: T[]
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  children?: Route<any, any, any>[]
+  queryKey?: string | ((params: PathParams) => string)
+  request?:
+    | DefaultToObject<Request>
+    | ((params: PathParams, search: Search) => DefaultToObject<Request>)
 }
 
-export interface RouteMatch {
-  route: Route
+export function makeRoute<Request, Response, Search>(
+  x: Route<Request, Response, Search>,
+) {
+  return x
+}
+
+export interface RouteMatch<
+  Request = unknown,
+  Response = unknown,
+  Search = unknown,
+> {
+  route: Route<Request, Response, Search>
   path: string
-  params: Params
+  params: PathParams
 }
 
 function getPath(match: RouteMatch[], index?: number) {
@@ -71,7 +78,7 @@ function getParams(match: RouteMatch[], index?: number) {
   index = index || match.length - 1
   return match.slice(0, index + 1).reduce((params, match) => {
     return {...params, ...match.params}
-  }, {} as Params)
+  }, {} as PathParams)
 }
 
 export function matchRoute(
@@ -184,11 +191,12 @@ interface ContextValue {
   data?: (JSONObject | undefined)[]
   isLoading: boolean
   error?: Error
+  rawSearch: RawSearchParams
 }
 
 export type Loader = (
   match: RouteMatch[],
-  query: QueryParams,
+  search: unknown,
 ) => (() => Promise<(JSONObject | undefined)[]>) | undefined
 
 interface RoutesProps {
@@ -205,21 +213,8 @@ function renderWithContext(value: ContextValue, component: FunctionComponent) {
   })
 }
 
-export type QueryParams = {[key: string]: string}
-
-export function useQuery() {
-  const queryString = useSearch()
-  return useMemo(() => {
-    if (queryString[0] !== '?') {
-      return {}
-    }
-    const urlSearchParams = new URLSearchParams(queryString.substring(1))
-    return Object.fromEntries(urlSearchParams.entries()) as QueryParams
-  }, [queryString])
-}
-
 function createRelativePath(matchPath: string) {
-  return (relativePath: string | string[], query?: QueryParams) => {
+  return (relativePath: string | string[], search?: Record<string, string>) => {
     const pathSegments =
       typeof relativePath === 'string'
         ? [matchPath, relativePath]
@@ -227,11 +222,11 @@ function createRelativePath(matchPath: string) {
     const pathString = pathSegments
       .filter((pathSegments) => pathSegments !== '')
       .join('/')
-    if (query) {
-      const queryString = Object.keys(query)
+    if (search) {
+      const queryString = Object.keys(search)
         .map(
           (key) =>
-            `${encodeURIComponent(key)}=${encodeURIComponent(query[key])}`,
+            `${encodeURIComponent(key)}=${encodeURIComponent(search[key])}`,
         )
         .join('&')
       return `${pathString}?${queryString}`
@@ -245,7 +240,7 @@ function Routes({route, loader}: RoutesProps) {
   const lastRenderResult = useRef(<></>)
   const currentLoad = useRef<unknown>()
   const [location, setLocation] = useLocation()
-  const query = useQuery()
+  const rawSearch = useRawSearch()
   const [data, setData] = useState<
     (JSONObject | undefined)[] | Error | undefined
   >()
@@ -253,7 +248,7 @@ function Routes({route, loader}: RoutesProps) {
     () => matchRoute(location, normalizedRoute),
     [location, normalizedRoute],
   )
-  const [matchHasChanged, queryHasChanged] = useDependencies([match, query])
+  const [matchHasChanged, queryHasChanged] = useDependencies([match, rawSearch])
   const redirect = match && match[match.length - 1].route.redirect
 
   useEffect(() => {
@@ -270,10 +265,10 @@ function Routes({route, loader}: RoutesProps) {
 
   const load = useMemo(() => {
     if (loader && match && !redirect) {
-      return loader(match, query)
+      return loader(match, rawSearch)
     }
     return undefined
-  }, [loader, match, redirect, query])
+  }, [loader, match, redirect, rawSearch])
 
   const currentData =
     !load || matchHasChanged || queryHasChanged ? undefined : data
@@ -321,6 +316,7 @@ function Routes({route, loader}: RoutesProps) {
         location,
         index: 0,
         error,
+        rawSearch,
       }
       return renderWithContext(contextValue, route.errorComponent)
     }
@@ -352,6 +348,7 @@ function Routes({route, loader}: RoutesProps) {
       data: currentData as (JSONObject | undefined)[] | undefined,
       isLoading,
       index,
+      rawSearch,
     }
     const {component, errorComponent} = match[index].route
     if (component) {
@@ -416,8 +413,13 @@ export function Outlet() {
   return element || null
 }
 
-export function useRoute() {
-  const {match, index, data, location, isLoading, error} = useRouteContext()
+export function useRoute<
+  Request = unknown,
+  Response = unknown,
+  Search = unknown,
+>(route?: Route<Request, Response, Search>) {
+  const {match, index, data, location, isLoading, error, rawSearch} =
+    useRouteContext()
 
   const params = getParams(match, index)
   const path = getPath(match, index)
@@ -435,10 +437,11 @@ export function useRoute() {
     path,
     relativePath,
     params,
-    data: data?.[index],
+    data: data?.[index] as DefaultToObject<Response>,
     location,
     isLoading,
     error,
+    rawSearch,
   }
 }
 

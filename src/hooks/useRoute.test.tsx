@@ -1,18 +1,15 @@
 import {act, render, screen} from '@testing-library/react'
 import {JSONObject} from '../utils/utils'
 import {
-  BaseRoute,
   Outlet,
+  Route,
   RouteMatch,
   Router,
   matchRoute,
   normalizeRoute,
-  useQuery,
   useRoute,
   useRouteError,
 } from './useRoute'
-
-type Route = BaseRoute
 
 function ErrorComponent() {
   const error = useRouteError()
@@ -527,58 +524,5 @@ describe('useRoute', () => {
 
       expect(global.console.error).toBeCalledTimes(0)
     })
-  })
-})
-
-describe('useQuery', () => {
-  it.each([[''], ['p=1'], ['p=1&q=2']])(
-    'returns query params for %s',
-    async (queryStr) => {
-      function Component() {
-        const query = useQuery()
-        const queryStr = Object.keys(query)
-          .map((key) => `${key}=${query[key]}`)
-          .join('&')
-        return <div>{`query: ${queryStr}`.trim()}</div>
-      }
-      function App() {
-        const route: Route = {
-          path: '',
-          children: [
-            {
-              path: '',
-              component: Component,
-            },
-          ],
-        }
-        return <Router route={route} />
-      }
-      window.history.replaceState(null, '', `/?${queryStr}`)
-      render(<App />)
-      expect(
-        await screen.findByText(`query: ${queryStr}`.trim()),
-      ).toBeInTheDocument()
-    },
-  )
-
-  it('adds query params to relative path', async () => {
-    function Component() {
-      const {relativePath} = useRoute()
-      return <div>path: {relativePath('', {p: '1'})}</div>
-    }
-    function App() {
-      const route: Route = {
-        path: '',
-        children: [
-          {
-            path: '',
-            component: Component,
-          },
-        ],
-      }
-      return <Router route={route} />
-    }
-    render(<App />)
-    expect(screen.getByText('path: /?p=1')).toBeInTheDocument()
   })
 })

@@ -2,21 +2,17 @@ import {act, render, screen} from '@testing-library/react'
 import {useMemo} from 'react'
 import {GraphResponse} from '../models/responseModels'
 import {mockedApi, renderCount} from '../utils/testUtils'
-import useData, {
-  Route,
-  routerLoader,
-  useDataForRoute,
-  useRouteData,
-} from './useData'
-import {Router} from './useRoute'
+import useData, {routerLoader, useDataForRoute, useRouteData} from './useData'
+import {Route, Router, makeRoute} from './useRoute'
+import {RawSearchParams} from './useSearch'
 
 jest.mock('../utils/api')
 
 it('should render data with useData', async () => {
   function Component() {
     renderCount()
-    const query = useMemo(() => ({q: '*'}), [])
-    const data = useData(query)
+    const request = useMemo(() => ({q: '*'}), [])
+    const data = useData(request)
     return (
       <>
         <div>{data?.q as string}</div>
@@ -55,8 +51,8 @@ it('should render data with useDataForRoute', async () => {
 
   function Component() {
     renderCount()
-    const query = useMemo(() => ({q: '*'}), [])
-    const data = useDataForRoute(query, route)
+    const request = useMemo(() => ({q: '*'}), [])
+    const data = useDataForRoute(request, route)
     return (
       <>
         <div>{data?.q as string}</div>
@@ -87,13 +83,18 @@ it('should render data with useRouteData', async () => {
       {
         path: 'parent',
         children: [
-          {
+          makeRoute({
             path: 'child',
-            query: (params, query) => ({
-              [query.key || 'q']: '*',
+            validateSearch: (search: RawSearchParams) => {
+              return {
+                key: search.key || 'p',
+              }
+            },
+            request: (params, search) => ({
+              [search.key || 'q']: '*',
             }),
             component: Component,
-          },
+          }),
         ],
       },
     ],

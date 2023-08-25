@@ -51,35 +51,35 @@ const data = {
 }
 
 function filterData(
-  query: JSONObject,
+  request: JSONObject,
   data: JSONObject,
-  result?: JSONObject,
+  response?: JSONObject,
 ): JSONObject {
-  result = result || ({} as JSONObject)
-  for (const key of Object.keys(query)) {
+  response = response || ({} as JSONObject)
+  for (const key of Object.keys(request)) {
     if (key === '*') {
       // we add this later
       continue
     }
-    const nextQuery = query[key]
+    const nextRequest = request[key]
     const nextData = data[key]
     if (nextData === undefined) {
       continue
     }
-    if (nextQuery === '*') {
+    if (nextRequest === '*') {
       // everything recursive
-      result[key] = nextData
+      response[key] = nextData
     } else {
-      result[key] = filterData(
-        nextQuery as JSONObject,
+      response[key] = filterData(
+        nextRequest as JSONObject,
         nextData as JSONObject,
-        result[key] as JSONObject,
+        response[key] as JSONObject,
       )
     }
   }
-  const globQuery = query['*'] as JSONObject
-  if (globQuery) {
-    const pagination = (query?.m_request as JSONObject)
+  const globRequest = request['*'] as JSONObject
+  if (globRequest) {
+    const pagination = (request?.m_request as JSONObject)
       ?.pagination as Pagination
     const effectivePagination = {
       page: pagination?.page || 0,
@@ -91,7 +91,7 @@ function filterData(
         index < effectivePagination.page_size * (effectivePagination.page + 1)
       )
     }
-    result.m_response = {
+    response.m_response = {
       pagination: {
         ...effectivePagination,
         total: Object.keys(data).length,
@@ -99,14 +99,14 @@ function filterData(
       query: {},
     }
     for (const key of Object.keys(data).filter(paginationFilter)) {
-      result[key] = filterData(
-        globQuery,
+      response[key] = filterData(
+        globRequest,
         data[key] as JSONObject,
-        result[key] as JSONObject,
+        response[key] as JSONObject,
       )
     }
   }
-  return result
+  return response
 }
 
 export default function api(request: GraphRequest) {

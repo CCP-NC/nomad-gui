@@ -9,8 +9,8 @@ import {
 } from '@mui/material'
 import {Link, Redirect} from 'wouter'
 import Page from '../components/Page'
-import {Route, useRouteData} from '../hooks/useData'
-import {Outlet, useRoute} from '../hooks/useRoute'
+import {useRouteData} from '../hooks/useData'
+import {Outlet, Route, useRoute} from '../hooks/useRoute'
 import {
   DirectoryRequest,
   EntriesRequest,
@@ -24,7 +24,7 @@ import {
 
 const pathRoute: Route<DirectoryRequest, DirectoryResponse> = {
   path: ':name',
-  query: {'*': {}},
+  request: {'*': {}},
   component: Files,
 }
 pathRoute.children = [pathRoute]
@@ -36,7 +36,7 @@ const filesRoute: Route<DirectoryRequest, DirectoryResponse> = {
 
 const entriesRoute: Route<EntriesRequest, EntriesResponse> = {
   path: 'entries',
-  query: {
+  request: {
     '*': {
       entry_id: '*',
       mainfile_path: '*',
@@ -48,7 +48,7 @@ const entriesRoute: Route<EntriesRequest, EntriesResponse> = {
 export const uploadRoute: Route<UploadRequest, UploadResponse> = {
   path: 'uploads/:uploadId',
   redirect: ({relativePath}) => relativePath('files'),
-  query: {
+  request: {
     upload_id: '*',
     upload_name: '*',
   },

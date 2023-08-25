@@ -1,6 +1,6 @@
 import {render} from '@testing-library/react'
-import {Route, routerLoader} from '../hooks/useData'
-import {Router} from '../hooks/useRoute'
+import {routerLoader} from '../hooks/useData'
+import {Route, Router} from '../hooks/useRoute'
 import api from './api'
 jest.mock('api')
 export const mockedApi = api as jest.MockedFunction<typeof api>

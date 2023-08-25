@@ -1,7 +1,7 @@
 import {Box, Paper, Typography} from '@mui/material'
 import Page from '../components/Page'
 import React, {Suspense} from 'react'
-import {Route} from '../hooks/useData'
+import {Route} from '../hooks/useRoute'
 
 const BigComponent = React.lazy(() => import('../components/BigComponent'))
 
