@@ -1,0 +1,73 @@
+import {PaginationState, SortingState} from '@tanstack/react-table'
+import {useCallback, useMemo} from 'react'
+import {useRoute} from './useRoute'
+import useSearch from './useSearch'
+
+interface PaginationSortingResult {
+  getPaginationChangeURL: (pagination: PaginationState) => string
+  getSortingChangeURL: (sorting: SortingState) => string
+}
+
+/**
+ * This hook provides utility functions for managing pagination and sorting state
+ * in a URL query string. It is designed to be used with a table component to
+ * synchronize its pagination and sorting with the URL.
+ *
+ * @returns An object containing functions to generate URLs for pagination and sorting changes.
+ */
+export function useTableNavigation(): PaginationSortingResult {
+  const {location} = useRoute()
+  // Retrieves search parameters from the current URL
+  const search = useSearch() as Record<string, string>
+
+  /**
+   * Generates a URL with updated pagination parameters.
+   *
+   * @param newPagination - The new pagination state to be reflected in the URL.
+   * @returns A URL string with updated pagination query parameters.
+   */
+  const getPaginationChangeURL = useCallback(
+    (newPagination: PaginationState) => {
+      const searchParams = new URLSearchParams(search)
+      // Updates the search parameters with new pagination values
+      searchParams.set('page', newPagination.pageIndex.toString())
+      searchParams.set('page_size', newPagination.pageSize.toString())
+      return `${location}?${searchParams.toString()}`
+    },
+    [location, search],
+  )
+
+  /**
+   * Generates a URL with updated sorting parameters.
+   *
+   * @param newSorting - The new sorting state to be reflected in the URL.
+   * @returns A URL string with updated sorting query parameters.
+   */
+  const getSortingChangeURL = useCallback(
+    (newSorting: SortingState) => {
+      const searchParams = new URLSearchParams(search)
+      if (newSorting.length === 0) {
+        // If there's no sorting, removes sorting-related query parameters
+        searchParams.delete('order_by')
+        searchParams.delete('order')
+      } else {
+        // If there's sorting, updates sorting-related query parameters
+        const sortingDir = newSorting[0].desc === true ? 'desc' : 'asc'
+        searchParams.set('order', sortingDir)
+        if (newSorting[0].id) {
+          searchParams.set('order_by', newSorting[0].id)
+        }
+      }
+      return `${location}?${searchParams.toString()}`
+    },
+    [location, search],
+  )
+
+  return useMemo(
+    () => ({
+      getPaginationChangeURL,
+      getSortingChangeURL,
+    }),
+    [getPaginationChangeURL, getSortingChangeURL],
+  )
+}

@@ -1,0 +1,91 @@
+import {render, screen, fireEvent} from '@testing-library/react'
+import UploadsTable from './UploadsTable'
+
+// Mock the useRoute and useTable custom hooks
+const mockRelativePath = jest.fn()
+mockRelativePath.mockReturnValue('/mocked-path')
+jest.mock('../../hooks/useRoute', () => ({
+  useRoute: () => ({location: '/', relativePath: mockRelativePath}),
+  useQuery: () => ({}),
+}))
+
+const mockGetPaginationChangeURL = jest.fn()
+const mockGetSortingChangeURL = jest.fn()
+jest.mock('../../hooks/useTableNavigation', () => ({
+  useTableNavigation: () => ({
+    getPaginationChangeURL: mockGetPaginationChangeURL,
+    getSortingChangeURL: mockGetSortingChangeURL,
+  }),
+}))
+
+const mockedNavigate = jest.fn()
+
+jest.mock('wouter', () => ({
+  ...jest.requireActual('wouter'),
+  useLocation: () => [null, mockedNavigate],
+  Link: 'a',
+}))
+
+// Define mock data
+const mockData = Array.from({length: 12}, (_, index) => ({
+  upload_id: `${index + 1}`,
+  upload_name: `Upload ${index + 1}`,
+}))
+
+describe('UploadsTable Component', () => {
+  it('should render the table with data', () => {
+    render(
+      <UploadsTable
+        data={mockData.slice(0, 5)}
+        rowCount={mockData.length}
+        pageIndex={0}
+        pageSize={5}
+      />,
+    )
+
+    // Test whether the table renders correctly with data
+    const table = screen.getByRole('table')
+    expect(table).toBeInTheDocument()
+  })
+  it('go to next page should trigger navigation', () => {
+    render(
+      <UploadsTable
+        data={mockData.slice(0, 5)}
+        rowCount={mockData.length}
+        pageIndex={0}
+        pageSize={5}
+      />,
+    )
+
+    // Test whether the table renders correctly with data
+    const table = screen.getByRole('table')
+    expect(table).toBeInTheDocument()
+
+    // we test all of the buttons more extensively in the TablePaginationActions component
+    const nextPageButton = screen.getByTitle('Go to next page')
+
+    fireEvent.click(nextPageButton)
+    expect(mockGetPaginationChangeURL).toHaveBeenCalled()
+  })
+  it('sorting change should trigger navigation', () => {
+    render(
+      <UploadsTable
+        data={mockData.slice(0, 5)}
+        rowCount={mockData.length}
+        pageIndex={0}
+        pageSize={5}
+      />,
+    )
+
+    // Test whether the table renders correctly with data
+    const table = screen.getByRole('table')
+    expect(table).toBeInTheDocument()
+
+    const elements = screen.getAllByRole('button', {
+      name: 'Unsorted',
+    })
+
+    fireEvent.click(elements[0])
+    expect(mockGetSortingChangeURL).toHaveBeenCalled()
+  })
+})

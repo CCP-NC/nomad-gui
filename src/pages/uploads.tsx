@@ -1,91 +1,71 @@
-import {
-  Box,
-  Button,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemText,
-  Paper,
-} from '@mui/material'
-import {Link} from 'wouter'
+import {Paper} from '@mui/material'
 import Page from '../components/Page'
+import {Route} from '../hooks/useRoute'
+import {UploadResponse, UploadsResponse} from '../models/responseModels'
 import {useRouteData} from '../hooks/useData'
-import {Route, useRoute} from '../hooks/useRoute'
 import {UploadsRequest} from '../models/requestModels'
-import {
-  PaginationResponse,
-  UploadResponse,
-  UploadsResponse,
-} from '../models/responseModels'
-import useSearch from '../hooks/useSearch'
+import UploadsTable from '../components/uploads/UploadsTable'
+import {useMemo} from 'react'
 
 interface Search {
   page: number
+  page_size: number
+  order: 'asc' | 'desc'
+  order_by: string
 }
 
 export const uploadsRoute: Route<UploadsRequest, UploadsResponse, Search> = {
   path: 'uploads',
   component: UploadsPage,
+
   validateSearch: (search) => ({
     page: parseInt(search.page) || 0,
+    page_size: parseInt(search.page_size) || 5,
+    order: search.order as 'asc' | 'desc',
+    order_by: search.order_by,
   }),
   request: (params, search) => ({
     m_request: {
       pagination: {
         page: search.page,
-        page_size: 5,
+        page_size: search.page_size,
+        order: search.order,
+        order_by: search.order_by,
       },
     },
     '*': {
       upload_name: '*',
+      upload_id: '*',
     },
   }),
 }
 
 function UploadsPage() {
-  console.log('render uploads')
-  const {relativePath} = useRoute(uploadsRoute)
-  const search = useSearch(uploadsRoute)
   const data = useRouteData(uploadsRoute)
-  const pagination = data.m_response?.pagination as Required<PaginationResponse>
+  const pagination = data.m_response?.pagination
+
+  const tableData = useMemo<UploadResponse[]>(
+    () =>
+      // we want to filter out the m_response object and turn the
+      // object from {upload_1: UploadResponse, upload_2: UploadResponse, ...}
+      // to an array of UploadResponse
+      Object.entries(data)
+        .filter(([key]) => key !== 'm_response')
+        .map(([, value]) => value) as UploadResponse[],
+    [data],
+  )
+
   return (
     <Page title='Your uploads'>
       <Paper>
-        <List>
-          {Object.keys(data)
-            .filter((key) => key !== 'm_response')
-            .map((key) => {
-              const upload = data[key] as UploadResponse
-              return (
-                <ListItem key={key} disablePadding>
-                  <ListItemButton
-                    component={Link}
-                    to={relativePath([key, 'files'])}
-                  >
-                    <ListItemText>{upload.upload_name || key}</ListItemText>
-                  </ListItemButton>
-                </ListItem>
-              )
-            })}
-        </List>
-        <Box margin={2}>
-          <Button
-            disabled={search.page === 0}
-            component={Link}
-            to={relativePath('', {page: String(search.page - 1)})}
-          >
-            prev
-          </Button>
-          <Button
-            disabled={
-              (search.page + 1) * pagination.page_size >= pagination.total
-            }
-            component={Link}
-            to={relativePath('', {page: String(search.page + 1)})}
-          >
-            next
-          </Button>
-        </Box>
+        <UploadsTable
+          data={tableData}
+          rowCount={pagination?.total ?? 0}
+          pageSize={pagination?.page_size ?? 10}
+          pageIndex={pagination?.page ?? 0}
+          order={pagination?.order}
+          orderBy={pagination?.order_by}
+        />
       </Paper>
     </Page>
   )
