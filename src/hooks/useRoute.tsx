@@ -417,6 +417,7 @@ export function useRoute<
   Request = unknown,
   Response = unknown,
   Search = unknown,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
 >(route?: Route<Request, Response, Search>) {
   const {match, index, data, location, isLoading, error, rawSearch} =
     useRouteContext()

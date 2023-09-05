@@ -1,3 +1,4 @@
+import {expect, it, vi} from 'vitest'
 import {act, render, screen} from '@testing-library/react'
 import {JSONObject} from '../utils/utils'
 import {
@@ -22,6 +23,9 @@ function ErrorComponent() {
 }
 
 describe('normalizeRoute', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
   it('normalizes normalized route', () => {
     const component = () => <div>Hello</div>
     const route = normalizeRoute({
@@ -89,16 +93,16 @@ describe('normalizeRoute', () => {
     const route: Route = {
       path: ':name',
     }
-    // Here the testing-library eslint plugin confuses our objects with DOM nodes.
-    // eslint-disable-next-line testing-library/no-node-access
     route.children = [route]
     const result = normalizeRoute(route)
-    // eslint-disable-next-line testing-library/no-node-access
     expect(result.children?.[0]).toEqual(result)
   })
 })
 
 describe('matchRoute', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
   it.each([
     ['/', true, {}],
     ['/list/testId', true, {id: 'testId'}],
@@ -112,8 +116,6 @@ describe('matchRoute', () => {
     const recRoute: Route = {
       path: ':id',
     }
-    // Here the testing-library eslint plugin confuses our objects with DOM nodes.
-    // eslint-disable-next-line testing-library/no-node-access
     recRoute.children = [
       recRoute,
       {
@@ -166,7 +168,10 @@ describe('matchRoute', () => {
 
 describe('Routers', () => {
   beforeEach(() => window.history.replaceState(null, '', '/'))
-  const countRender = jest.fn()
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+  const countRender = vi.fn()
 
   function App() {
     const route: Route = {
@@ -232,7 +237,7 @@ describe('Routers', () => {
       if (!Array.isArray(texts)) {
         texts = [texts]
       }
-      global.console.error = jest.fn()
+      global.console.error = vi.fn()
       window.history.replaceState(null, '', path)
       render(<App />)
       texts.forEach((text) => {
@@ -244,7 +249,7 @@ describe('Routers', () => {
   )
 
   it('should render error boundary on render errors', () => {
-    global.console.error = jest.fn()
+    global.console.error = vi.fn()
     const route = {
       path: '',
       children: [
@@ -265,8 +270,11 @@ describe('Routers', () => {
 })
 
 describe('useRoute', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
   describe('params', () => {
-    const countRender = jest.fn()
+    const countRender = vi.fn()
     function App() {
       const route: Route = {
         path: '',
@@ -326,9 +334,9 @@ describe('useRoute', () => {
   describe('data, isLoading', () => {
     beforeEach(() => window.history.replaceState(null, '', '/'))
 
-    const countRootRender = jest.fn()
-    const countLeafRender = jest.fn()
-    const assertIsLoading = jest.fn()
+    const countRootRender = vi.fn()
+    const countLeafRender = vi.fn()
+    const assertIsLoading = vi.fn()
     function App() {
       function loader(match: RouteMatch[]) {
         if (match[1].path === 'throws') {
@@ -482,7 +490,7 @@ describe('useRoute', () => {
     })
 
     it('should rerender when location changes', async () => {
-      global.console.error = jest.fn()
+      global.console.error = vi.fn()
       render(<App />)
       expect(screen.getByText('Index')).toBeInTheDocument()
       expect(countRootRender).toBeCalledTimes(1)

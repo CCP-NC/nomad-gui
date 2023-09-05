@@ -25,7 +25,7 @@ it.each<ApiTestParameters>([
       uploads: {
         m_response: {
           pagination: {
-            page: 0,
+            page: 1,
             page_size: 10,
             total: 10,
           },
@@ -41,7 +41,7 @@ it.each<ApiTestParameters>([
     },
   ],
   [
-    'uploads-page-0',
+    'uploads-page-1',
     {
       uploads: {
         m_request: {
@@ -56,7 +56,7 @@ it.each<ApiTestParameters>([
       uploads: {
         m_response: {
           pagination: {
-            page: 0,
+            page: 1,
             page_size: 1,
             total: 10,
           },
@@ -72,7 +72,7 @@ it.each<ApiTestParameters>([
       uploads: {
         m_request: {
           pagination: {
-            page: 3,
+            page: 4,
             page_size: 1,
           },
         },
@@ -83,7 +83,7 @@ it.each<ApiTestParameters>([
       uploads: {
         m_response: {
           pagination: {
-            page: 3,
+            page: 4,
             page_size: 1,
             total: 10,
           },

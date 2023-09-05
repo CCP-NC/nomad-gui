@@ -36,7 +36,7 @@ tests:
   dependencies:
     - build
   script:
-    - npx react-scripts test --collectCoverage --coverageDirectory=\"./coverage\" --coverageReporters=cobertura --coverageReporters=text --ci --watchAll=false
+    - npm run coverage
     - cp coverage/cobertura-coverage.xml $CI_PROJECT_DIR
   artifacts:
     when: always

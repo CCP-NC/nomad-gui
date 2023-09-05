@@ -86,7 +86,7 @@ function _get_page_and_page_size(pagination: Pagination): {
   } else if (typeof page === 'number') {
     effectivePage = page
   } else {
-    effectivePage = 0
+    effectivePage = 1
   }
   let effectivePageSize
   if (typeof page_size === 'string') {
@@ -145,8 +145,9 @@ function filterData(
     }
     const paginationFilter = (key: string, index: number) => {
       return (
-        effectivePagination.page_size * effectivePagination.page <= index &&
-        index < effectivePagination.page_size * (effectivePagination.page + 1)
+        effectivePagination.page_size * (effectivePagination.page - 1) <=
+          index &&
+        index < effectivePagination.page_size * effectivePagination.page
       )
     }
     response.m_response = {

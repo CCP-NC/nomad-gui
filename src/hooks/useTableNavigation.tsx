@@ -30,7 +30,10 @@ export function useTableNavigation(): PaginationSortingResult {
     (newPagination: PaginationState) => {
       const searchParams = new URLSearchParams(search)
       // Updates the search parameters with new pagination values
-      searchParams.set('page', newPagination.pageIndex.toString())
+      // adjusting the 1-based page index from API to 0-based index for the table
+      // more motivation on this can be found the URL below:
+      // https://github.com/TanStack/table/issues/1778#issuecomment-566272222
+      searchParams.set('page', (newPagination.pageIndex + 1).toString())
       searchParams.set('page_size', newPagination.pageSize.toString())
       return `${location}?${searchParams.toString()}`
     },

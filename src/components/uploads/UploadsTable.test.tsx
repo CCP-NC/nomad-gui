@@ -1,27 +1,28 @@
 import {render, screen, fireEvent} from '@testing-library/react'
+import {describe, expect, it, vi} from 'vitest'
+
 import UploadsTable from './UploadsTable'
 
 // Mock the useRoute and useTable custom hooks
-const mockRelativePath = jest.fn()
+const mockRelativePath = vi.fn()
 mockRelativePath.mockReturnValue('/mocked-path')
-jest.mock('../../hooks/useRoute', () => ({
+vi.mock('../../hooks/useRoute', () => ({
   useRoute: () => ({location: '/', relativePath: mockRelativePath}),
   useQuery: () => ({}),
 }))
 
-const mockGetPaginationChangeURL = jest.fn()
-const mockGetSortingChangeURL = jest.fn()
-jest.mock('../../hooks/useTableNavigation', () => ({
+const mockGetPaginationChangeURL = vi.fn()
+const mockGetSortingChangeURL = vi.fn()
+vi.mock('../../hooks/useTableNavigation', () => ({
   useTableNavigation: () => ({
     getPaginationChangeURL: mockGetPaginationChangeURL,
     getSortingChangeURL: mockGetSortingChangeURL,
   }),
 }))
 
-const mockedNavigate = jest.fn()
+const mockedNavigate = vi.fn()
 
-jest.mock('wouter', () => ({
-  ...jest.requireActual('wouter'),
+vi.mock('wouter', () => ({
   useLocation: () => [null, mockedNavigate],
   Link: 'a',
 }))

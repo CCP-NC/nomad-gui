@@ -1,16 +1,16 @@
+import {expect, vi} from 'vitest'
 import {renderHook} from '@testing-library/react'
 import {useTableNavigation} from './useTableNavigation'
 import * as moduleWithUseSearch from './useSearch'
 import {JSONObject} from '../utils/utils'
 
-jest.mock('./useRoute', () => ({
+vi.mock('./useRoute', () => ({
   useRoute: () => ({location: '/'}),
   useQuery: () => ({}),
 }))
-const mockedNavigate = jest.fn()
+const mockedNavigate = vi.fn()
 
-jest.mock('wouter', () => ({
-  ...jest.requireActual('wouter'),
+vi.mock('wouter', () => ({
   useLocation: () => [null, mockedNavigate],
 }))
 
@@ -24,7 +24,7 @@ describe('useTableNavigation Hook', () => {
           pageIndex: 2,
           pageSize: 20,
         },
-        expectedURL: '/?page=2&page_size=20',
+        expectedURL: '/?page=3&page_size=20',
       },
       mockUseSearch: {},
     },
@@ -79,7 +79,7 @@ describe('useTableNavigation Hook', () => {
           pageIndex: 2,
           pageSize: 20,
         },
-        expectedURL: '/?page=2&page_size=20',
+        expectedURL: '/?page=3&page_size=20',
       },
       mockUseSearch: {
         page: 4,
@@ -94,7 +94,7 @@ describe('useTableNavigation Hook', () => {
           pageIndex: 2,
           pageSize: 20,
         },
-        expectedURL: '/?order_by=col1&order=desc&page=2&page_size=20',
+        expectedURL: '/?order_by=col1&order=desc&page=3&page_size=20',
       },
       mockUseSearch: {
         order_by: 'col1',
@@ -127,14 +127,15 @@ describe('useTableNavigation Hook', () => {
   test.each(scenarios)(
     'should generate URL correctly',
     ({
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       name,
       method,
       input: {newPagination, newSorting, expectedURL},
       mockUseSearch,
     }) => {
-      jest
-        .spyOn(moduleWithUseSearch, 'default')
-        .mockImplementation(() => mockUseSearch as JSONObject)
+      vi.spyOn(moduleWithUseSearch, 'default').mockImplementation(
+        () => mockUseSearch as JSONObject,
+      )
 
       const {result} = renderHook(() => useTableNavigation())
       const newState = newPagination || newSorting

@@ -109,6 +109,7 @@ export default function useData<
 
 export function useDataForRoute<Request = JSONObject, Response = JSONObject>(
   request: Request,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   route?: Route<Request, Response>,
 ): DefaultToObject<Response> | undefined {
   const {match} = useRoute()

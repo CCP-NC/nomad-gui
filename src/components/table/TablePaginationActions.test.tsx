@@ -1,16 +1,17 @@
 import {render, screen, fireEvent} from '@testing-library/react'
+import {describe, expect, it, vi} from 'vitest'
+
 import TablePaginationActions from './TablePaginationActions'
 
-const mockGetPaginationChangeURL = jest.fn()
+const mockGetPaginationChangeURL = vi.fn()
 
-jest.mock('../../hooks/useTableNavigation', () => ({
+vi.mock('../../hooks/useTableNavigation', () => ({
   useTableNavigation: () => ({
     getPaginationChangeURL: mockGetPaginationChangeURL,
   }),
 }))
 
-jest.mock('wouter', () => ({
-  ...jest.requireActual('wouter'),
+vi.mock('wouter', () => ({
   Link: 'a',
 }))
 
@@ -20,7 +21,7 @@ describe('TablePaginationActions', () => {
       count: 100,
       page: 2,
       rowsPerPage: 10,
-      onPageChange: jest.fn(),
+      onPageChange: vi.fn(),
     }
 
     render(<TablePaginationActions {...props} />)
@@ -51,7 +52,7 @@ describe('TablePaginationActions', () => {
       count: 100,
       page: 0,
       rowsPerPage: 10,
-      onPageChange: jest.fn(),
+      onPageChange: vi.fn(),
     }
 
     render(<TablePaginationActions {...props} />)
@@ -70,7 +71,7 @@ describe('TablePaginationActions', () => {
       count: 10,
       page: 1,
       rowsPerPage: 5,
-      onPageChange: jest.fn(),
+      onPageChange: vi.fn(),
     }
 
     render(<TablePaginationActions {...props} />)
