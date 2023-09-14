@@ -5,6 +5,7 @@ image: gitlab-registry.mpcdf.mpg.de/nomad-lab/nomad-fair/ci-runner:latest
 stages:
   - build
   - test
+  - e2e_tests
 
 build:
   stage: build
@@ -36,7 +37,7 @@ tests:
   dependencies:
     - build
   script:
-    - npm run coverage
+    - npx vitest run --coverage
     - cp coverage/cobertura-coverage.xml $CI_PROJECT_DIR
   artifacts:
     when: always
@@ -44,3 +45,11 @@ tests:
       coverage_report:
         coverage_format: cobertura
         path: cobertura-coverage.xml
+
+e2e_tests:
+  stage: test
+  image: mcr.microsoft.com/playwright:v1.37.0-jammy
+  parallel: 7
+  script:
+    - npm ci
+    - npx playwright test --shard=$CI_NODE_INDEX/$CI_NODE_TOTAL

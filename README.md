@@ -1,49 +1,206 @@
 [![pipeline status](https://gitlab.mpcdf.mpg.de/nomad-lab/nomad-FAIR/badges/develop/pipeline.svg)](https://gitlab.mpcdf.mpg.de/nomad-lab/nomad-gui/commits/develop)
 [![coverage report](https://gitlab.mpcdf.mpg.de/nomad-lab/nomad-gui/badges/develop/coverage.svg?job=tests&key_text=coverage&key_width=130)](https://gitlab.mpcdf.mpg.de/nomad-lab/nomad-gui/commits/develop)
 
-# Getting Started with Create React App
+# NOMAD GUI V2
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## Getting Started
 
-## Available Scripts
+Follow these steps to set up and work on the NOMAD website project:
 
-In the project directory, you can run:
+### Prerequisites
 
-### `npm start`
+Before you begin, ensure you have the following software and access:
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+- **Node.js**: Ensure you have Node.js installed. We recommend using the LTS version.
+- **npm**: You'll need a package manager for installing project dependencies.
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+### Installation
 
-### `npm test`
+1. Clone this repository to your local machine:
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+   ```shell
+   git clone https://gitlab.mpcdf.mpg.de/nomad-lab/nomad-gui.git
+   ```
 
-### `npm run build`
+2. Navigate to the project directory:
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+   ```shell
+   cd nomad-gui
+   ```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+3. Install project dependencies:
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+   Using npm:
 
-### `npm run eject`
+   ```shell
+   npm install
+   ```
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+### Development
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+To start the development server and work on the website, follow these steps:
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+1. Launch the development server:
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+   ```shell
+   npm start
+   ```
 
-## Learn More
+2. Open your web browser and access the development environment at `http://localhost:3000`. You can start making changes to the website code, and the server will automatically reload for you to see your updates.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+#### API Server Mock (Default)
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+During development, by default, you won't be required to start the API server. Instead, a mock server is run so that you can continue with your development without relying on the actual API server.
+
+#### Connecting to the API Server Locally
+
+If you need to connect to the API server locally during development, follow these steps:
+
+1. Create an `.env.local` file in the project directory.
+
+2. Add the following line to the `.env.local` file to enable local API server connectivity:
+
+   ```shell
+   VITE_USE_GRAPH_API=true
+   ```
+
+3. Source the `.env.local` file to make the environment variables available:
+
+   ```shell
+   source .env.local
+   ```
+
+4. Restart the development server:
+
+   ```shell
+   npm start
+   ```
+
+Now, all of the requests made by your website will be directed to the API server running locally.
+
+Please note that the `VITE_API_URL` variable, defined in the `.env` file, is used to configure the API server's URL. If your local API server address is different, you can add an entry in the `.env.local` file for the `VITE_API_URL` variable. By default, the `.env.local` file doesn't get committed to Git, so you can change the settings in that file without affecting the `.env` file, which should not contain sensitive or local-specific configuration.
+
+### Production Build
+
+1. When you're ready to build the website for a production environment, use the following command:
+
+```shell
+npm run build
+```
+
+This will create an optimized production build in the `build` directory, ready for deployment.
+
+2. To run the production version of the website locally, use the following command:
+
+```shell
+npm run serve
+```
+
+3. Open your web browser and access the production environment at `http://localhost:4173`. Note: any further changes you make to the code would not be updated in the website, to update the website you'll need re-run the `npm run build` as earlier.
+
+## Project Structure
+
+Here's an overview of the project structure:
+
+- `src/`: This directory contains the source code for the website.
+- `public/`: Publicly accessible assets like images, fonts, and icons.
+- `build/`: Production build output.
+- `vite.config.js`: Vite configuration file.
+
+## Testing
+
+We use `vitest` for unit tests and `Playwright` for end-to-end tests. This section provides guidelines and instructions for running and writing tests.
+
+### Unit Tests with Vitest
+
+#### Running Unit Tests
+
+To run unit tests using `vitest`, follow these steps:
+
+1. Ensure that you have installed project dependencies:
+
+   ```shell
+   npm install
+   ```
+
+2. Run the unit tests:
+
+   ```shell
+   npm run test:unit
+   ```
+
+#### Writing Unit Tests
+
+When writing unit tests with `vitest`, consider the following best practices:
+
+- Name your test files with a `.test.ts` extension.
+- Use `describe` and `it` to structure your test suites and test cases.
+- Use TypeScript's type checking for better type safety.
+- Assert expected outcomes using `expect`.
+
+Example unit test file (`example.test.ts`):
+
+```typescript
+import {expect, test} from 'vitest'
+import {sum} from './sum'
+
+test('adds 1 + 2 to equal 3', () => {
+  expect(sum(1, 2)).toBe(3)
+})
+```
+
+### End-to-End Tests with Playwright
+
+#### Running End-to-End Tests
+
+To run end-to-end tests using `Playwright`, follow these steps:
+
+1. Ensure that you have installed project dependencies (if not already done):
+
+   ```shell
+   npm install
+   npx playwright install
+   ```
+
+2. Run the end-to-end tests. To run them in headless mode, use:
+
+   ```shell
+   npm run test:e2e
+   ```
+
+   To run the tests in an interactive UI mode, use:
+
+   ```shell
+   npm run test:e2e -- --ui
+   ```
+
+#### Writing End-to-End Tests
+
+When writing end-to-end tests with `Playwright`, follow these best practices:
+
+- Write the tests in the `tests/e2e` directory.
+- Use descriptive test file and test case names.
+- Write clear and concise test steps using Playwright's API for interactions and assertions.
+- Consider different scenarios and edge cases in your tests.
+
+Example end-to-end test file (`basi.spec.ts`):
+
+```typescript
+import {test, expect} from '@playwright/test'
+
+test.beforeEach(async ({page, baseURL}) => {
+  if (baseURL) await page.goto(baseURL)
+})
+
+test('has title', async ({page}) => {
+  // Expect a title "to contain" a substring.
+  await expect(page).toHaveTitle(/NOMAD/)
+})
+```
+
+### Additional Resources
+
+For more information on testing frameworks and practices, refer to the documentation of `vitest` and `Playwright`:
+
+- `vitest`: [https://vitest.dev/](https://vitest.dev/)
+- `Playwright`: [https://playwright.dev/](https://playwright.dev/)

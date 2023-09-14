@@ -30,3 +30,6 @@ yarn-debug.log*
 yarn-error.log*
 
 # generated
+/test-results/
+/playwright-report/
+/playwright/.cache/

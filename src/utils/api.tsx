@@ -1,184 +1,30 @@
-import {GraphRequest, Pagination} from '../models/requestModels'
+import {GraphRequest} from '../models/requestModels'
 import {GraphResponse} from '../models/responseModels'
-import {JSONObject} from './utils'
 
-function createEntry(id: string): JSONObject {
-  return {
-    entry_id: id,
-    mainfile_path: `mainfile-for-${id}`,
-    archive: {
-      material: 'Material data ...',
-    },
+async function api(request: GraphRequest): Promise<GraphResponse> {
+  // Define headers for the request
+  const headers = {
+    'Content-Type': 'application/json',
   }
-}
 
-function createUpload(id: string, entries: number): JSONObject {
-  return {
-    upload_id: id,
-    upload_name: `Upload for ${id}`,
-    entries: Array.from(Array(entries).keys()).reduce((current, index) => {
-      const id = `e${index}`
-      return {
-        ...current,
-        [id]: createEntry(id),
-      }
-    }, {}),
-    files: {
-      d0: {
-        d0_1: {
-          f1: {
-            size: 10,
-          },
-        },
-      },
-      d1: {
-        f1: {
-          size: 10,
-        },
-      },
-    },
-  }
-}
-
-const data = {
-  uploads: Array.from(Array(10).keys()).reduce((current, index) => {
-    const id = `p${index}`
-    return {
-      ...current,
-      [id]: createUpload(id, 10),
-    }
-  }, {}),
-}
-
-function sortData(
-  data: JSONObject,
-  order_by: string,
-  order: string,
-): JSONObject {
-  const dataArray = Object.entries(data)
-
-  dataArray.sort((a_object, b_object) => {
-    const order_num = order === 'asc' ? 1 : -1
-    const a = (a_object[1] as JSONObject)[order_by]
-    const b = (b_object[1] as JSONObject)[order_by]
-    if (a && b) {
-      if (typeof a === 'number' && typeof b === 'number') {
-        return (a - b) * order_num
-      } else if (typeof a === 'string' && typeof b === 'string') {
-        return a.localeCompare(b) * order_num
-      } else return 1
-    } else return 1
+  // Make an HTTP POST request to the API with the JSON payload
+  const response = await fetch(import.meta.env.VITE_API_URL, {
+    method: 'POST',
+    headers: headers,
+    body: JSON.stringify(request),
   })
 
-  const sortedData = Object.fromEntries(dataArray)
-  return sortedData
-}
-
-function _get_page_and_page_size(pagination: Pagination): {
-  page: number
-  page_size: number
-} {
-  const page = pagination?.page
-  const page_size = pagination?.page_size
-  let effectivePage
-  if (typeof page === 'string') {
-    effectivePage = parseInt(page)
-  } else if (typeof page === 'number') {
-    effectivePage = page
+  if (response.ok) {
+    try {
+      const responseData = await response.json()
+      return responseData
+    } catch (error) {
+      console.error('Error parsing JSON:', error)
+      throw error
+    }
   } else {
-    effectivePage = 1
-  }
-  let effectivePageSize
-  if (typeof page_size === 'string') {
-    effectivePageSize = parseInt(page_size)
-  } else if (typeof page_size === 'number') {
-    effectivePageSize = page_size
-  } else {
-    effectivePageSize = 10
-  }
-  return {
-    page: effectivePage,
-    page_size: effectivePageSize,
+    throw new Error(`API request failed with status: ${response.status}`)
   }
 }
 
-function filterData(
-  request: JSONObject,
-  data: JSONObject,
-  response?: JSONObject,
-): JSONObject {
-  response = response || ({} as JSONObject)
-  for (const key of Object.keys(request)) {
-    if (key === '*') {
-      // we add this later
-      continue
-    }
-    const nextRequest = request[key]
-    const nextData = data[key]
-    if (nextData === undefined) {
-      continue
-    }
-    if (nextRequest === '*') {
-      // everything recursive
-      response[key] = nextData
-    } else {
-      response[key] = filterData(
-        nextRequest as JSONObject,
-        nextData as JSONObject,
-        response[key] as JSONObject,
-      )
-    }
-  }
-  const globRequest = request['*'] as JSONObject
-  if (globRequest) {
-    const pagination = (request?.m_request as JSONObject)
-      ?.pagination as Pagination
-    const order = pagination?.order
-    const order_by = pagination?.order_by
-    const effectivePagination = _get_page_and_page_size(pagination)
-    if (
-      typeof order_by === 'string' &&
-      typeof order === 'string' &&
-      ['asc', 'desc'].includes(order)
-    ) {
-      data = sortData(data, order_by, order)
-    }
-    const paginationFilter = (key: string, index: number) => {
-      return (
-        effectivePagination.page_size * (effectivePagination.page - 1) <=
-          index &&
-        index < effectivePagination.page_size * effectivePagination.page
-      )
-    }
-    response.m_response = {
-      pagination: {
-        ...effectivePagination,
-        total: Object.keys(data).length,
-        ...(typeof order === 'string' ? {order} : {}),
-        ...(typeof order_by === 'string' ? {order_by} : {}),
-      },
-      query: {},
-    }
-
-    for (const key of Object.keys(data).filter(paginationFilter)) {
-      response[key] = filterData(
-        globRequest,
-        data[key] as JSONObject,
-        response[key] as JSONObject,
-      )
-    }
-  }
-  return response
-}
-
-export default function api(request: GraphRequest) {
-  return new Promise<GraphResponse>((resolve, reject) => {
-    setTimeout(() => {
-      try {
-        resolve(filterData(request as JSONObject, data))
-      } catch (error) {
-        reject(error)
-      }
-    }, 500)
-  })
-}
+export default api

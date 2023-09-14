@@ -1,4 +1,3 @@
-import React from 'react'
 import ReactDOM from 'react-dom/client'
 import './index.css'
 import reportWebVitals from './reportWebVitals'
@@ -14,6 +13,14 @@ import {uploadRoute} from './pages/upload'
 import {entryRoute} from './pages/entry'
 import ErrorMessage from './components/ErrorMessage'
 import {routerLoader} from './hooks/useData'
+
+if (
+  import.meta.env.DEV === true &&
+  import.meta.env.VITE_USE_GRAPH_API === 'false'
+) {
+  const {worker} = await import('./mocks/browser')
+  worker.start()
+}
 
 const theme = createTheme({
   typography: {

@@ -1,4 +1,5 @@
 import {defineConfig} from 'vite'
+import {configDefaults} from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import viteTsconfigPaths from 'vite-tsconfig-paths'
 import svgrPlugin from 'vite-plugin-svgr'
@@ -28,9 +29,12 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: './scripts/setup-tests.ts',
+    exclude: [...configDefaults.exclude, './tests/e2e'],
     coverage: {
+      extension: ['tsx', 'ts'],
+      all: true,
       provider: 'istanbul',
-      reporter: ['cobertura'],
+      reporter: ['cobertura', 'text'],
     },
   },
 })
