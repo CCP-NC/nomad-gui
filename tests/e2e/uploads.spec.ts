@@ -10,10 +10,7 @@ test('Uploads page interactions', async ({page}) => {
   await page.getByRole('columnheader', {name: 'ID'}).click()
   await page.getByRole('columnheader', {name: 'Toggle select all'}).click()
   await page.getByRole('columnheader', {name: 'Name Unsorted'}).click()
-  await page.getByRole('columnheader', { name: 'Actions' }).click();
-  await page
-    .getByRole('columnheader', {name: 'Process Status Unsorted'})
-    .click()
+  await page.getByRole('columnheader', {name: 'Actions'}).click()
   await page.getByRole('checkbox', {name: 'Toggle select all'}).check()
   await page.getByText('9 of 9 row(s) selected').click()
   await page.getByRole('checkbox', {name: 'Toggle select all'}).uncheck()

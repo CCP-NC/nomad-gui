@@ -1,8 +1,8 @@
-import {Route} from '../hooks/useRoute'
-import {UploadsResponse} from '../models/responseModels'
-import {UploadsRequest} from '../models/requestModels'
 import {Suspense, lazy} from 'react'
 import SuspenseLoading from '../components/ui/SuspenseLoading'
+import {Route} from '../hooks/useRoute'
+import {UploadsRequest} from '../models/requestModels'
+import {UploadsResponse} from '../models/responseModels'
 
 const LazyUploadsPage = lazy(() => import('../components/uploads/UploadsPage'))
 

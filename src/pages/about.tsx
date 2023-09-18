@@ -1,5 +1,5 @@
 import {Box, Paper, Typography} from '@mui/material'
-import Page from '../components/Page'
+import Page from '../components/page/Page'
 import React, {Suspense} from 'react'
 import {Route} from '../hooks/useRoute'
 

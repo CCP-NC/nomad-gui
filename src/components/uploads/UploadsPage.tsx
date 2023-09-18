@@ -1,9 +1,8 @@
-import {Paper} from '@mui/material'
 import {useMemo} from 'react'
 import {useRouteData} from '../../hooks/useData'
 import {UploadsRequest} from '../../models/requestModels'
-import {UploadsResponse, UploadResponse} from '../../models/responseModels'
-import Page from '../Page'
+import {UploadResponse, UploadsResponse} from '../../models/responseModels'
+import Page from '../page/Page'
 import UploadsTable from './UploadsTable'
 
 export default function UploadsPage() {
@@ -26,16 +25,14 @@ export default function UploadsPage() {
 
   return (
     <Page title='Your uploads'>
-      <Paper>
-        <UploadsTable
-          data={tableData}
-          rowCount={pagination?.total ?? 0}
-          pageSize={pagination?.page_size ?? 10}
-          pageIndex={pageIndex}
-          order={pagination?.order}
-          orderBy={pagination?.order_by}
-        />
-      </Paper>
+      <UploadsTable
+        data={tableData}
+        rowCount={pagination?.total ?? 0}
+        pageSize={pagination?.page_size ?? 10}
+        pageIndex={pageIndex}
+        order={pagination?.order}
+        orderBy={pagination?.order_by}
+      />
     </Page>
   )
 }

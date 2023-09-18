@@ -1,19 +1,20 @@
-import ReactDOM from 'react-dom/client'
-import './index.css'
-import reportWebVitals from './reportWebVitals'
-import {indexRoute} from './pages/index'
 import '@fontsource/titillium-web/400.css'
 import '@fontsource/titillium-web/700.css'
-import {ThemeProvider, createTheme} from '@mui/material'
-import App from './components/App'
-import {aboutRoute} from './pages/about'
-import {Router} from './hooks/useRoute'
-import {uploadsRoute} from './pages/uploads'
-import {uploadRoute} from './pages/upload'
-import {entryRoute} from './pages/entry'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import ErrorMessage from './components/ErrorMessage'
+import Theme from './components/Theme'
+import App from './components/app/App'
 import {routerLoader} from './hooks/useData'
-import {themeOptions} from './theme'
+import {Router} from './hooks/useRoute'
+import './index.css'
+import {aboutRoute} from './pages/about'
+import devRoute from './pages/dev/devRoute'
+import {entryRoute} from './pages/entry'
+import {indexRoute} from './pages/index'
+import {uploadRoute} from './pages/upload'
+import {uploadsRoute} from './pages/uploads'
+import reportWebVitals from './reportWebVitals'
 
 if (
   import.meta.env.DEV === true &&
@@ -29,8 +30,6 @@ if (
   })
 }
 
-const theme = createTheme(themeOptions)
-
 const rootRoute = {
   path: '',
   component: App,
@@ -39,16 +38,23 @@ const rootRoute = {
       <ErrorMessage />
     </App>
   ),
-  children: [indexRoute, uploadsRoute, uploadRoute, entryRoute, aboutRoute],
+  children: [
+    indexRoute,
+    uploadsRoute,
+    uploadRoute,
+    entryRoute,
+    aboutRoute,
+    devRoute,
+  ],
 }
 
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement)
 root.render(
-  // <React.StrictMode>
-  <ThemeProvider theme={theme}>
-    <Router route={rootRoute} loader={routerLoader} />
-  </ThemeProvider>,
-  // </React.StrictMode>,
+  <React.StrictMode>
+    <Theme>
+      <Router route={rootRoute} loader={routerLoader} />
+    </Theme>
+  </React.StrictMode>,
 )
 
 // If you want to start measuring performance in your app, pass a function

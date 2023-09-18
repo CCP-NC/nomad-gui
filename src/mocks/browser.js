@@ -21,15 +21,15 @@ async function fetchMockedResponse(text) {
 // local development without the actual API). By default, a response is
 // auto-generated on the fly.
 const handlers = [
-  
   rest.post(import.meta.env.VITE_API_URL, async (req, res, ctx) => {
+    // await new Promise(resolve => setTimeout(resolve, 500))
     const text = await req.text()
-    
+     
 		let response = import.meta.env.VITE_MOCKED_RESPONSES == "JSON_DATA" 
 			? await fetchMockedResponse(text) : filterData(req.body, data)
 
 		if (!response) {
-		  console.log("Mocked response was undefined, falling back on using on-the-fly generated data")
+		  console.log("Mocked response was undefined, falling back on using on-the-fly generated data", text)
 		  response = filterData(req.body, data)
 		}
 		

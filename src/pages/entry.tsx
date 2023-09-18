@@ -1,6 +1,6 @@
 import {Box, Paper} from '@mui/material'
 import {PropsWithChildren, useMemo} from 'react'
-import Page from '../components/Page'
+import Page from '../components/page/Page'
 import {useDataForRoute, useRouteData} from '../hooks/useData'
 import {Route, useRoute} from '../hooks/useRoute'
 import {EntryRequest} from '../models/requestModels'

@@ -1,6 +1,8 @@
-import {Paper, Tab, Tabs} from '@mui/material'
+import {Paper, Tab, Tabs, Typography} from '@mui/material'
+import {Suspense, lazy} from 'react'
 import {Link, Redirect} from 'wouter'
-import Page from '../components/Page'
+import Page from '../components/page/Page'
+import SuspenseLoading from '../components/ui/SuspenseLoading'
 import {useRouteData} from '../hooks/useData'
 import {Outlet, Route, useRoute} from '../hooks/useRoute'
 import {
@@ -13,8 +15,6 @@ import {
   EntriesResponse,
   UploadResponse,
 } from '../models/responseModels'
-import {lazy, Suspense} from 'react'
-import SuspenseLoading from '../components/ui/SuspenseLoading'
 
 const LazyFiles = lazy(() => import('../components/upload/Files'))
 const LazyEntries = lazy(() => import('../components/upload/Entries'))
@@ -85,8 +85,21 @@ function UploadPage() {
     return <Redirect to={relativePath('files')} />
   }
 
+  const navigation = (
+    <Typography>
+      Lorem ipsum dolor sit, amet consectetur adipisicing elit. Nesciunt ipsum
+      debitis, architecto consequatur a mollitia culpa nobis unde velit nemo
+      veniam delectus deserunt temporibus labore facilis sed exercitationem
+      nostrum at!
+    </Typography>
+  )
+
   return (
-    <Page title={(upload_name || uploadId) as string}>
+    <Page
+      navigation={navigation}
+      title={upload_name || uploadId}
+      subtitle='This is one of your projects'
+    >
       <Paper>
         <Tabs value={tab}>
           <Tab

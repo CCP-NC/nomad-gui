@@ -2,7 +2,7 @@ import {Link, Breadcrumbs as MUIBreadcrumbs} from '@mui/material'
 import {Link as WouterLink} from 'wouter'
 import {useRoute} from '../hooks/useRoute'
 
-export default function Breadcrumbs() {
+function Breadcrumbs() {
   const {fullMatch} = useRoute()
   return (
     <MUIBreadcrumbs aria-label='breadcrumb'>
@@ -30,3 +30,5 @@ export default function Breadcrumbs() {
     </MUIBreadcrumbs>
   )
 }
+
+export default Breadcrumbs
