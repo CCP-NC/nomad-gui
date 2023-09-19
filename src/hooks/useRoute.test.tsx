@@ -275,10 +275,28 @@ describe('useRoute', () => {
   })
   describe('params', () => {
     const countRender = vi.fn()
+    const collectIndex = vi.fn()
+    function useCollectIndex() {
+      const {index} = useRoute()
+      collectIndex(index)
+    }
+    const recursiveRoute: Route = {
+      path: ':name',
+      component: () => {
+        useCollectIndex()
+        const {params, isLeaf} = useRoute()
+        if (!isLeaf) {
+          return <Outlet />
+        }
+        return <div>{JSON.stringify(params.name)}</div>
+      },
+    }
+    recursiveRoute.children = [recursiveRoute]
     function App() {
       const route: Route = {
         path: '',
         component: () => {
+          useCollectIndex()
           countRender()
           return <Outlet />
         },
@@ -286,6 +304,7 @@ describe('useRoute', () => {
           {
             path: 'list/:id',
             component: function Component() {
+              useCollectIndex()
               const {params} = useRoute()
               return <div>{params.id}</div>
             },
@@ -296,6 +315,7 @@ describe('useRoute', () => {
               {
                 path: ':id',
                 component: function Component() {
+                  useCollectIndex()
                   const {params} = useRoute()
                   return (
                     <div>
@@ -308,6 +328,7 @@ describe('useRoute', () => {
                   {
                     path: ':id',
                     component: function Component() {
+                      useCollectIndex()
                       const {params} = useRoute()
                       return <div>{params.id}</div>
                     },
@@ -316,18 +337,24 @@ describe('useRoute', () => {
               },
             ],
           },
+          {
+            path: 'recursive',
+            children: [recursiveRoute],
+          },
         ],
       }
       return <Router route={route} />
     }
     it.each([
-      ['/list/testId', 'testId'],
-      ['/nestedIndex/parent/child', 'parent'],
-    ])('should provide params for %s', (path, text) => {
+      ['/list/testId', 'testId', 2],
+      ['/nestedIndex/parent/child', 'parent', 3],
+      ['/recursive/n1/n2/n3', '["n1","n2","n3"]', 4],
+    ])('should provide params for %s', (path, text, index) => {
       window.history.replaceState(null, '', path)
       render(<App />)
       expect(screen.getByText(text)).toBeInTheDocument()
       expect(countRender).toBeCalledTimes(1)
+      expect(collectIndex).toBeCalledWith(index)
     })
   })
 

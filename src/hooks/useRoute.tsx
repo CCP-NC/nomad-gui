@@ -9,7 +9,6 @@ import React, {
 } from 'react'
 import {ErrorBoundary} from 'react-error-boundary'
 import {
-  Params,
   Router as WouterRouter,
   RouterOptions as WouterRouterOptions,
   useLocation,
@@ -25,7 +24,9 @@ class RouteError extends Error {
   }
 }
 
-export type PathParams = Params
+export type PathParams = {
+  [name: string]: string | string[] | undefined
+}
 
 type Redirect = ({
   params,
@@ -77,7 +78,20 @@ function getPath(match: RouteMatch[], index?: number) {
 function getParams(match: RouteMatch[], index?: number) {
   index = index || match.length - 1
   return match.slice(0, index + 1).reduce((params, match) => {
-    return {...params, ...match.params}
+    Object.keys(match.params).map((key) => {
+      const current = params[key]
+      const newValue = match.params[key] as string
+      if (current !== undefined) {
+        if (typeof current === 'string') {
+          params[key] = [current, newValue]
+        } else {
+          params[key] = [...current, newValue]
+        }
+      } else {
+        params[key] = newValue
+      }
+    })
+    return params
   }, {} as PathParams)
 }
 
