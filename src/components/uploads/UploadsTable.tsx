@@ -10,6 +10,8 @@ import {useRoute} from '../../hooks/useRoute'
 import {useTableNavigation} from '../../hooks/useTableNavigation'
 import {UploadResponse} from '../../models/responseModels'
 import TablePaginationActions from '../table/TablePaginationActions'
+import ProcessStatus from '../ui/ProcessStatus'
+import {ContentCopy} from '@mui/icons-material'
 
 type UploadsTableProps = {
   data: UploadResponse[]
@@ -55,6 +57,15 @@ const UploadsTable = memo(function UploadsTable({
         accessorKey: 'upload_id',
         header: 'ID',
         size: 150,
+        enableSorting: false,
+        enableClickToCopy: true,
+        muiTableBodyCellCopyButtonProps: {
+          fullWidth: true,
+          startIcon: <ContentCopy />,
+          sx: {
+            justifyContent: 'flex-start',
+          },
+        },
       },
       {
         accessorKey: 'upload_name',
@@ -68,6 +79,12 @@ const UploadsTable = memo(function UploadsTable({
             {renderedCellValue || row.original.upload_id}
           </MuiLink>
         ),
+      },
+      {
+        accessorKey: 'process_status',
+        header: 'Process Status',
+        size: 150,
+        Cell: ({cell}) => <ProcessStatus status={cell.getValue<string>()} />,
       },
     ],
 
@@ -83,10 +100,20 @@ const UploadsTable = memo(function UploadsTable({
       enableRowSelection
       positionToolbarAlertBanner='bottom'
       enableColumnFilters={false}
+      enableGlobalFilter={false}
+      enableColumnActions={false}
       manualPagination
       manualSorting
       muiTablePaginationProps={{
         ActionsComponent: TablePaginationActions,
+      }}
+      muiTableBodyProps={{
+        sx: {
+          //stripe the rows, make odd rows a darker color
+          '& tr:nth-of-type(odd)': {
+            backgroundColor: '#f5f5f5',
+          },
+        },
       }}
       onPaginationChange={handlePaginationChange}
       onSortingChange={handleSortingChange}

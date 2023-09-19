@@ -13,35 +13,23 @@ import {uploadRoute} from './pages/upload'
 import {entryRoute} from './pages/entry'
 import ErrorMessage from './components/ErrorMessage'
 import {routerLoader} from './hooks/useData'
+import {themeOptions} from './theme'
 
 if (
   import.meta.env.DEV === true &&
   import.meta.env.VITE_USE_GRAPH_API === 'false'
 ) {
   const {worker} = await import('./mocks/browser')
-  worker.start()
+  worker.start({
+    onUnhandledRequest: (request, print) => {
+      if (request.url.toString().startsWith(import.meta.env.VITE_API_URL)) {
+        print.error()
+      }
+    },
+  })
 }
 
-const theme = createTheme({
-  typography: {
-    fontFamily: ['"Titilium Web"', 'sans-serif'].join(','),
-    button: {
-      fontWeight: 700,
-    },
-  },
-  palette: {
-    primary: {
-      main: '#2A4CDF',
-      dark: '#192E86',
-      light: '#B3D8E6',
-    },
-    secondary: {
-      main: '#008A67',
-      light: '#80C583',
-      dark: '#00533e',
-    },
-  },
-})
+const theme = createTheme(themeOptions)
 
 const rootRoute = {
   path: '',

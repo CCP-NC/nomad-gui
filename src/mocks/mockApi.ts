@@ -15,6 +15,9 @@ function createUpload(id: string, entries: number): JSONObject {
   return {
     upload_id: id,
     upload_name: `Upload for ${id}`,
+    process_status: ['PROCESS', 'READY', 'FAILED', 'SUCCESS'][
+      Math.floor(Math.random() * 4)
+    ],
     entries: Array.from(Array(entries).keys()).reduce((current, index) => {
       const id = `e${index}`
       return {
@@ -108,7 +111,6 @@ export function filterData(
 ): JSONObject {
   response = response || ({} as JSONObject)
   for (const key of Object.keys(request)) {
-    console.log(key)
     if (key === '*') {
       // we add this later
       continue

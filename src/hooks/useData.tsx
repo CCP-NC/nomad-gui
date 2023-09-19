@@ -139,7 +139,7 @@ export function useRouteData<
   Request = unknown,
   Response = unknown,
   Search = unknown,
->(route?: Route<Request, Response, Search>) {
-  const {data} = useRoute(route)
+>() {
+  const {data} = useRoute<Request, Response, Search>()
   return data
 }

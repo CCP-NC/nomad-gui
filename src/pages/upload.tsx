@@ -1,12 +1,4 @@
-import {
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemText,
-  Paper,
-  Tab,
-  Tabs,
-} from '@mui/material'
+import {Paper, Tab, Tabs} from '@mui/material'
 import {Link, Redirect} from 'wouter'
 import Page from '../components/Page'
 import {useRouteData} from '../hooks/useData'
@@ -21,6 +13,27 @@ import {
   EntriesResponse,
   UploadResponse,
 } from '../models/responseModels'
+import {lazy, Suspense} from 'react'
+import SuspenseLoading from '../components/ui/SuspenseLoading'
+
+const LazyFiles = lazy(() => import('../components/upload/Files'))
+const LazyEntries = lazy(() => import('../components/upload/Entries'))
+
+function Entries() {
+  return (
+    <Suspense fallback={<SuspenseLoading />}>
+      <LazyEntries />
+    </Suspense>
+  )
+}
+
+function Files() {
+  return (
+    <Suspense fallback={<SuspenseLoading />}>
+      <LazyFiles />
+    </Suspense>
+  )
+}
 
 const pathRoute: Route<DirectoryRequest, DirectoryResponse> = {
   path: ':name',
@@ -56,54 +69,6 @@ export const uploadRoute: Route<UploadRequest, UploadResponse> = {
   children: [filesRoute, entriesRoute],
 }
 
-function Files() {
-  console.log('render files')
-  const {relativePath, isLeaf} = useRoute()
-  const data = useRouteData(pathRoute)
-
-  if (!isLeaf) {
-    return <Outlet />
-  }
-
-  return (
-    <List>
-      {Object.keys(data)
-        .filter((key) => key !== 'm_response')
-        .map((name) => {
-          return (
-            <ListItem key={name} disablePadding>
-              <ListItemButton component={Link} to={relativePath(name)}>
-                <ListItemText>{name}</ListItemText>
-              </ListItemButton>
-            </ListItem>
-          )
-        })}
-    </List>
-  )
-}
-
-function Entries() {
-  console.log('render entries')
-  const {relativePath} = useRoute()
-  const data = useRouteData(entriesRoute)
-
-  return (
-    <List>
-      {Object.keys(data)
-        .filter((key) => key !== 'm_response')
-        .map((entryId) => {
-          return (
-            <ListItem key={entryId} disablePadding>
-              <ListItemButton component={Link} to={relativePath(entryId)}>
-                <ListItemText>{entryId}</ListItemText>
-              </ListItemButton>
-            </ListItem>
-          )
-        })}
-    </List>
-  )
-}
-
 function UploadPage() {
   console.log('render upload')
   const {
@@ -113,7 +78,7 @@ function UploadPage() {
     params: {uploadId},
     relativePath,
   } = useRoute()
-  const {upload_name} = useRouteData(uploadRoute)
+  const {upload_name} = useRouteData<UploadRequest, UploadResponse>()
   const tab = fullMatch[index + 1]?.path || 'files'
 
   if (isLeaf) {

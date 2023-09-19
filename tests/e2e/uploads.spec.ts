@@ -2,20 +2,16 @@ import {test, expect} from '@playwright/test'
 
 test.beforeEach(async ({page, baseURL}) => {
   if (baseURL) await page.goto(`${baseURL}/uploads`)
-  await page.evaluate(() => {
-    window.MOCKFILE = 'mockResponses.json'
-  })
 })
 
 test('Uploads page interactions', async ({page}) => {
   await expect(page.getByText('Your uploads')).toBeVisible()
+  await expect(page.getByText('ID')).toBeVisible()
+  await page.getByRole('columnheader', {name: 'ID Move'}).click()
+  await page.getByRole('columnheader', {name: 'Toggle select all'}).click()
+  await page.getByRole('columnheader', {name: 'Name Unsorted Move'}).click()
   await page
-    .getByRole('columnheader', {name: 'ID Unsorted Move Column Actions'})
-    .click()
-  await page
-    .getByRole('columnheader', {name: 'Name Unsorted Move Column Actions'})
-    .locator('div')
-    .first()
+    .getByRole('columnheader', {name: 'Process Status Unsorted Move'})
     .click()
   await page.getByRole('checkbox', {name: 'Toggle select all'}).check()
   await page.getByText('9 of 9 row(s) selected').click()
@@ -26,12 +22,12 @@ test('Uploads page interactions', async ({page}) => {
     .nth(1)
     .click()
   await page
-    .getByRole('row', {name: 'Toggle select row 2zaqXzxTRvKtNqklYBb_Yg s'})
+    .getByRole('row', {name: 'Toggle select row Click to copy s SUCCESS'})
     .getByRole('checkbox')
     .check()
   await page.getByText('1 of 9 row(s) selected').click()
   await page
-    .getByRole('row', {name: 'Toggle select row 2zaqXzxTRvKtNqklYBb_Yg s'})
+    .getByRole('row', {name: 'Toggle select row Click to copy s SUCCESS'})
     .getByRole('checkbox')
     .uncheck()
   await page.getByText('Rows per page').click()

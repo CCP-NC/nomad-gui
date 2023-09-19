@@ -45,7 +45,7 @@ export function EntryPage() {
   const {
     params: {entryId},
   } = useRoute()
-  const {mainfile_path} = useRouteData(entryRoute)
+  const {mainfile_path} = useRouteData<EntryRequest, EntryResponse>()
 
   return (
     <Page title={(mainfile_path || entryId) as string}>

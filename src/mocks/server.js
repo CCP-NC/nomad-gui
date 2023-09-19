@@ -1,6 +1,6 @@
 import { rest } from 'msw'
 import { setupServer } from 'msw/node'
-import mockedResponses from './mockResponses.json'
+import {responses} from './mockResponses.js'
 
 // This configures a request mocking server in NodeJS (=for unit tests). The
 // response values are set up by the unit test during test initialization.
@@ -9,7 +9,7 @@ export const handlers = [
     const text = await req.text()
     return res(
       ctx.status(200),
-      ctx.json(mockedResponses[text]),
+      ctx.json(responses[text]),
     )
   }),
 ]

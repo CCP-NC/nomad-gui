@@ -3,12 +3,13 @@
 image: gitlab-registry.mpcdf.mpg.de/nomad-lab/nomad-fair/ci-runner:latest
 
 stages:
+  - install
   - build
   - test
   - e2e_tests
 
-build:
-  stage: build
+install:
+  stage: install
   image: node
   script:
     - npm i
@@ -21,11 +22,22 @@ build:
     paths:
       - node_modules/
 
+build:
+  stage: build
+  image: node
+  script:
+    - npm run build > build.log 2>&1 || true # Redirect build output to a log file
+    - |
+      if grep -q "Some chunks are larger than" build.log; then
+        echo "Build failed due to some chunks being too large. Consider dynamic imports"
+        exit 1
+      fi
+
 linting:
   stage: test
   image: node
   dependencies:
-    - build
+    - install
   script:
     - npm run check-style
     - npm run lint
@@ -35,7 +47,7 @@ tests:
   image: node
   coverage: /All files[^|]*\|[^|]*\s+([\d\.]+)/
   dependencies:
-    - build
+    - install
   script:
     - npx vitest run --coverage
     - cp coverage/cobertura-coverage.xml $CI_PROJECT_DIR
