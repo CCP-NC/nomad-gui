@@ -37,7 +37,7 @@ function Files() {
 
 const pathRoute: Route<DirectoryRequest, DirectoryResponse> = {
   path: ':name',
-  request: {'*': {}},
+  request: {'*': {size: '*'}},
   component: Files,
 }
 pathRoute.children = [pathRoute]

@@ -1,15 +1,21 @@
-import {Link as MuiLink} from '@mui/material'
-import {Link} from 'wouter'
 import {useRouteData} from '../../hooks/useData'
 import {EntriesRequest} from '../../models/requestModels'
 import {EntriesResponse, EntryResponse} from '../../models/responseModels'
 import {useRoute} from '../../hooks/useRoute'
 import {useMemo} from 'react'
-import MaterialReactTable, {MRT_ColumnDef} from 'material-react-table'
+import {MRT_ColumnDef} from 'material-react-table'
+import NomadTable from '../table/NomadTable'
+import {useLocation} from 'wouter'
 
 export default function Entries() {
   const {relativePath} = useRoute()
+  const [, navigate] = useLocation()
   const data = useRouteData<EntriesRequest, EntriesResponse>()
+  const pagination = data.m_response?.pagination
+  // adjusting the 1-based page index from API to 0-based index for the table
+  const page = pagination?.page
+  const pageIndex = page !== undefined ? page - 1 : 0
+
   const tableData = useMemo<EntryResponse[]>(
     () =>
       Object.entries(data)
@@ -17,20 +23,13 @@ export default function Entries() {
         .map(([, value]) => value) as EntryResponse[],
     [data],
   )
+
   const columns = useMemo<MRT_ColumnDef<EntryResponse>[]>(
     () => [
       {
         accessorKey: 'entry_id',
         header: 'ID',
         size: 150,
-        Cell: ({row, renderedCellValue}) => (
-          <MuiLink
-            component={Link}
-            to={relativePath(row.original.entry_id || '')}
-          >
-            {renderedCellValue || row.original.entry_id}
-          </MuiLink>
-        ),
       },
       {
         accessorKey: 'mainfile_path',
@@ -41,23 +40,24 @@ export default function Entries() {
 
     [relativePath],
   )
+
   return (
-    <MaterialReactTable
-      columns={columns}
-      data={tableData}
-      positionToolbarAlertBanner='bottom'
-      enableColumnFilters={false}
-      enableGlobalFilter={false}
-      enableColumnActions={false}
-      enablePagination={false}
-      muiTableBodyProps={{
-        sx: {
-          //stripe the rows, make odd rows a darker color
-          '& tr:nth-of-type(odd)': {
-            backgroundColor: '#f5f5f5',
-          },
+    <NomadTable
+      paginationType='page'
+      rowProps={{
+        onClick: (original) => {
+          if (typeof original.entry_id === 'string')
+            navigate(relativePath(original.entry_id))
         },
       }}
+      enableRowSelection={false}
+      columns={columns}
+      data={tableData}
+      rowCount={pagination?.total ?? 0}
+      pageSize={pagination?.page_size ?? 10}
+      pageIndex={pageIndex}
+      order={pagination?.order}
+      orderBy={pagination?.order_by}
     />
   )
 }

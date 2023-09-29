@@ -7,11 +7,12 @@ test.beforeEach(async ({page, baseURL}) => {
 test('Uploads page interactions', async ({page}) => {
   await expect(page.getByText('Your uploads')).toBeVisible()
   await expect(page.getByText('ID')).toBeVisible()
-  await page.getByRole('columnheader', {name: 'ID Move'}).click()
+  await page.getByRole('columnheader', {name: 'ID'}).click()
   await page.getByRole('columnheader', {name: 'Toggle select all'}).click()
-  await page.getByRole('columnheader', {name: 'Name Unsorted Move'}).click()
+  await page.getByRole('columnheader', {name: 'Name Unsorted'}).click()
+  await page.getByRole('columnheader', { name: 'Actions' }).click();
   await page
-    .getByRole('columnheader', {name: 'Process Status Unsorted Move'})
+    .getByRole('columnheader', {name: 'Process Status Unsorted'})
     .click()
   await page.getByRole('checkbox', {name: 'Toggle select all'}).check()
   await page.getByText('9 of 9 row(s) selected').click()

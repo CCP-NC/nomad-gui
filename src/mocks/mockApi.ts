@@ -27,13 +27,16 @@ function createUpload(id: string, entries: number): JSONObject {
     }, {}),
     files: {
       d0: {
+        size: 10,
         d0_1: {
+          size: 10,
           f1: {
             size: 10,
           },
         },
       },
       d1: {
+        size: 10,
         f1: {
           size: 10,
         },
