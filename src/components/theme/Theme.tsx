@@ -13,7 +13,6 @@ import {
   createTheme,
   useTheme,
 } from '@mui/material'
-import {lightGreen as green, grey, indigo} from '@mui/material/colors'
 import React, {ReactNode, useMemo, useState} from 'react'
 
 const ThemeSettingsContext = React.createContext(
@@ -82,11 +81,70 @@ export default function Theme({children}: {children?: ReactNode}) {
       variant: elevation === 0 ? 'outlined' : 'elevation',
       elevation: elevation === 0 ? undefined : elevation,
     }
+
+    const lightPalette = {
+      primary: {
+        main: '#2A4CDF',
+        dark: '#192E86',
+        light: '#B3D8E6',
+      },
+      secondary: {
+        main: '#008A67',
+        light: '#80C583',
+        dark: '#00533e',
+      },
+      background: {
+        default: '#fdfeff',
+        paper: '#FDFEFF',
+        // paper: '#FFF',
+      },
+      text: {
+        primary: '#1d1d1d',
+        secondary: '#666666',
+        disabled: 'rgba(102,102,102,0.75)',
+      },
+    }
+
+    const darkPalette = {
+      primary: {
+        main: '#8b8cec',
+        contrastText: 'rgba(255,255,255,0.85)',
+        dark: '#6162a5',
+        light: '#a2a3ef',
+      },
+      secondary: {
+        main: '#379777',
+        contrastText: 'rgba(255,255,255,0.85)',
+        light: '#5fab92',
+        dark: '#266953',
+      },
+      background: {
+        paper: '#181b1f',
+        default: '#121212',
+      },
+      text: {
+        primary: 'rgba(255,255,255,0.85)',
+        secondary: 'rgba(255,255,255,0.7)',
+        disabled: 'rgba(255,255,255,0.65)',
+      },
+    }
+
     return createTheme({
       typography: {
-        fontFamily: ['"Titilium Web"', 'sans-serif'].join(','),
+        fontFamily: ['"Titillium Web"', 'sans-serif'].join(','),
         h1: {
           fontSize: 32,
+          lineHeight: '1.5 em',
+          fontWeight: 'bold',
+        },
+        h2: {
+          fontSize: 24,
+          lineHeight: '1.5 em',
+          fontWeight: 'bold',
+        },
+        h3: {
+          fontSize: 18,
+          lineHeight: '1.5 em',
           fontWeight: 'bold',
         },
         subtitle1: {},
@@ -135,61 +193,8 @@ export default function Theme({children}: {children?: ReactNode}) {
         // },
       },
       palette: {
-        primary: {
-          main: '#2A4CDF',
-          dark: '#192E86',
-          light: '#B3D8E6',
-          ...(mode === 'dark' && {
-            main: indigo[200],
-            light: indigo[100],
-            dark: indigo[400],
-          }),
-        },
-        secondary: {
-          main: '#008A67',
-          light: '#80C583',
-          dark: '#00533e',
-          ...(mode === 'dark' && {
-            main: green[200],
-            light: green[100],
-            dark: green[400],
-          }),
-        },
-        ...(mode === 'dark'
-          ? {
-              background: {
-                default: grey[900],
-                paper: grey[900],
-              },
-            }
-          : {
-              // background: {
-              //   default: '#fdfeff',
-              //   paper: '#FDFEFF',
-              // },
-              // text: {
-              //   primary: '#1d1d1d',
-              //   disabled: 'rgba(102,102,102,0.75)',
-              //   secondary: '#666666',
-              // },
-              // warning: {
-              //   main: '#ffc107',
-              //   contrastText: '#1d1d1d',
-              // },
-              // divider: '#666666',
-              // success: {
-              //   main: '#43a047',
-              //   contrastText: '#1d1d1d',
-              // },
-              // error: {
-              //   main: '#c74747',
-              //   contrastText: '#1d1d1d',
-              // },
-              // info: {
-              //   main: '#9ca9af',
-              // },
-            }),
-        mode: mode,
+        mode,
+        ...(mode === 'dark' ? darkPalette : lightPalette),
       },
       components: {
         MuiAppBar: {
@@ -207,6 +212,14 @@ export default function Theme({children}: {children?: ReactNode}) {
           styleOverrides: {
             root: {
               backgroundColor: 'transparent !important',
+            },
+          },
+        },
+        MuiTableCell: {
+          styleOverrides: {
+            head: {
+              // Titillium Web does not have the default weight 500
+              fontWeight: 700,
             },
           },
         },

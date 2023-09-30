@@ -3,18 +3,19 @@ import '@fontsource/titillium-web/700.css'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import ErrorMessage from './components/ErrorMessage'
-import Theme from './components/Theme'
+import Theme from './components/theme/Theme'
 import App from './components/app/App'
 import {routerLoader} from './hooks/useData'
 import {Router} from './hooks/useRoute'
 import './index.css'
 import {aboutRoute} from './pages/about'
-import devRoute from './pages/dev/devRoute'
+import {devRoute} from './pages/dev'
 import {entryRoute} from './pages/entry'
 import {indexRoute} from './pages/index'
 import {uploadRoute} from './pages/upload'
 import {uploadsRoute} from './pages/uploads'
 import reportWebVitals from './reportWebVitals'
+import {pageExampleRoute} from './components/page/ExamplePage'
 
 if (
   import.meta.env.DEV === true &&
@@ -45,6 +46,7 @@ const rootRoute = {
     entryRoute,
     aboutRoute,
     devRoute,
+    pageExampleRoute,
   ],
 }
 

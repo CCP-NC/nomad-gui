@@ -6,7 +6,7 @@ import {Route} from '../hooks/useRoute'
 const BigComponent = React.lazy(() => import('../components/BigComponent'))
 
 export const aboutRoute: Route = {
-  path: 'about',
+  path: 'about/*',
   component: About,
 }
 

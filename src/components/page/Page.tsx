@@ -132,9 +132,12 @@ export function PageTitle({
   )
 }
 
+/**
+ * The page props.
+ */
 interface PageProps extends PropsWithChildren, PageTitleProps {
   /**
-   * Additional responsive content that is displayed to the left. The navigation
+   * Additional *responsive* content that is displayed to the left. The navigation
    * scrolls independently and is visible all the time or hidden in a drawer,
    * depending on screen width.
    */
@@ -245,7 +248,7 @@ export default function Page({
                   xs: 'column',
                   xl: 'row',
                 },
-                gap: 2,
+                gap: 4,
                 width: '100%',
               }}
             >

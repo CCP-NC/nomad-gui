@@ -6,7 +6,7 @@ import Toolbar from '@mui/material/Toolbar'
 import * as React from 'react'
 import {Link} from 'wouter'
 import {Outlet, useRoute} from '../../hooks/useRoute'
-import {ColorModeToggle} from '../Theme'
+import {ColorModeToggle} from '../theme/Theme'
 import logo from './nomad.png'
 import {SxProps} from '../../utils/types'
 

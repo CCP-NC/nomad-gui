@@ -1,15 +1,21 @@
 {
   "extends": [
+    "plugin:react/recommended",
     "plugin:@typescript-eslint/recommended",
+    "plugin:mdx/recommended",
     "prettier"
   ],
+  "settings": {
+    "mdx/code-blocks": false,
+    "mdx/language-mapper": {},
+    "react": {
+      "version": "detect"
+    }
+  },
   "rules": {
-    "semi": [
-      "error",
-      "never"
-    ],
-    "@typescript-eslint/no-unused-vars": [
-      "warn"
-    ]
+    "semi": ["error", "never"],
+    "@typescript-eslint/no-unused-vars": ["warn"],
+    "react/react-in-jsx-scope": "off",
+    "react/jsx-uses-react": "off"
   }
 }

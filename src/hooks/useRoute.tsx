@@ -221,10 +221,13 @@ interface RoutesProps {
 const context = React.createContext<ContextValue | null>(null)
 
 function renderWithContext(value: ContextValue, component: FunctionComponent) {
-  return React.createElement(context.Provider, {
-    value,
-    children: React.createElement(component),
-  })
+  return React.createElement(
+    context.Provider,
+    {
+      value,
+    },
+    React.createElement(component),
+  )
 }
 
 function createRelativePath(matchPath: string) {

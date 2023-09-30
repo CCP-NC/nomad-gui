@@ -1,20 +1,23 @@
 import {MenuItem, MenuList} from '@mui/material'
+import sitemap from 'virtual:sitemap'
 import {Link} from 'wouter'
-import Page, {PageTitle} from '../../components/page/Page'
-import {Outlet, useRoute} from '../../hooks/useRoute'
-import devRoute from './devRoute'
+import Page, {PageTitle} from '../components/page/Page'
+import {Outlet, Route, useRoute} from '../hooks/useRoute'
 
-const menuLabels = {
-  page: 'Page components',
-  value: 'Value components',
-  theme: 'Theme settings',
+export const devRoute: Route = {
+  path: 'dev',
+  component: DevPage,
+  children: [
+    ...sitemap.map((entry) => ({
+      path: entry.path,
+      component: entry.component,
+    })),
+  ],
 }
 
-export default function () {
-  const {isLeaf, relativePath, fullMatch} = useRoute()
-  if (fullMatch[fullMatch.length - 1].path === 'page') {
-    return <Outlet />
-  }
+function DevPage() {
+  const {isLeaf, relativePath} = useRoute()
+
   const navigation = (
     <MenuList>
       {devRoute.children?.map((route) => (
@@ -23,7 +26,8 @@ export default function () {
           component={Link}
           to={relativePath(route.path)}
         >
-          {menuLabels[route.path as keyof typeof menuLabels]}
+          {sitemap.find((entry) => entry.path === route.path)?.menu ||
+            route.path}
         </MenuItem>
       ))}
     </MenuList>

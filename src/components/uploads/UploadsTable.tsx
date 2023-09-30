@@ -1,4 +1,4 @@
-import {MRT_ColumnDef} from 'material-react-table'
+import {MRT_Cell, MRT_ColumnDef} from 'material-react-table'
 import {memo, useMemo} from 'react'
 import {useRoute} from '../../hooks/useRoute'
 import {UploadResponse} from '../../models/responseModels'
@@ -53,7 +53,9 @@ const UploadsTable = memo(function UploadsTable({
         accessorKey: 'process_status',
         header: 'Process Status',
         size: 150,
-        Cell: ({cell}) => <ProcessStatus status={cell.getValue<string>()} />,
+        Cell: ({cell}: {cell: MRT_Cell}) => (
+          <ProcessStatus status={cell.getValue<string>()} />
+        ),
       },
     ],
 
