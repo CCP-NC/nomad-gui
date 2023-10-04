@@ -61,7 +61,7 @@ tests:
 e2e_tests:
   stage: test
   image: mcr.microsoft.com/playwright:v1.37.0-jammy
-  parallel: 7
+  parallel: 3
   script:
     - npm ci
     - npx playwright test --shard=$CI_NODE_INDEX/$CI_NODE_TOTAL
