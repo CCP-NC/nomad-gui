@@ -1,0 +1,56 @@
+# MDX Example
+
+## React
+
+MDX allows a mix of markdown and `.tsx` syntax. You can render, e.g. show case,
+your components directly in the documentation:
+
+```md
+import MyComponent from './MyComponent'
+
+## Component example
+
+<MyComponent />
+```
+
+## Directives to include artifacts from code files
+
+You can add any file as a code block. The syntax highlighting is derived from
+the file ending. The MDX compilation will fail, if the file does not exist:
+
+```md
+## Example code
+
+[[code(src/components/mycomponent/MyComponent.example.tsx)]]
+```
+
+## Markdown
+
+You cann use all _CommonMark_ and _Git-Hub Flavoured_ markdown syntax.
+
+### Contents
+
+### Autolink literals
+
+www.example.com, https://example.com, and contact@example.com.
+
+### Footnote
+
+A note[^1]
+
+[^1]: Big note.
+
+### Strikethrough
+
+~one~ or ~~two~~ tildes.
+
+### Table
+
+| a   | b   |   c |  d  |
+| --- | :-- | --: | :-: |
+| 1   | 2   |   3 |  4  |
+
+### Tasklist
+
+- [ ] to do
+- [x] done

@@ -10,17 +10,11 @@ import checker from 'vite-plugin-checker'
 import svgrPlugin from 'vite-plugin-svgr'
 import viteTsconfigPaths from 'vite-tsconfig-paths'
 import {configDefaults} from 'vitest/config'
-import {
-  rehypePost,
-  remarkLoadContent,
-  remarkLoadDoc,
-  sitemap,
-} from './src/utils/mdx/plugins'
+import {rehypePost, remarkLoadContent} from './src/utils/mdx/plugins'
 
 // https://vitejs.dev/config/
 export default defineConfig((env) => ({
   plugins: [
-    {enforce: 'pre', ...sitemap()},
     {
       enforce: 'pre',
       ...mdx({
@@ -30,12 +24,7 @@ export default defineConfig((env) => ({
           [rehypeToc, {headings: ['h2', 'h3', 'h4']}],
           rehypePost,
         ],
-        remarkPlugins: [
-          remarkFrontmatter,
-          remarkLoadDoc,
-          remarkGfm,
-          remarkLoadContent,
-        ],
+        remarkPlugins: [remarkFrontmatter, remarkGfm, remarkLoadContent],
       }),
     },
     react(),

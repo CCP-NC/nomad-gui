@@ -15,7 +15,6 @@ import {indexRoute} from './pages/index'
 import {uploadRoute} from './pages/upload'
 import {uploadsRoute} from './pages/uploads'
 import reportWebVitals from './reportWebVitals'
-import {pageExampleRoute} from './components/page/ExamplePage'
 
 if (
   import.meta.env.DEV === true &&
@@ -46,7 +45,6 @@ const rootRoute = {
     entryRoute,
     aboutRoute,
     devRoute,
-    pageExampleRoute,
   ],
 }
 

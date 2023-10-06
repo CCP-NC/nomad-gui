@@ -1,8 +1,40 @@
 import {MenuItem, MenuList} from '@mui/material'
-import sitemap from 'virtual:sitemap'
 import {Link} from 'wouter'
 import Page, {PageTitle} from '../components/page/Page'
 import {Outlet, Route, useRoute} from '../hooks/useRoute'
+import ExampleMDX from '../utils/mdx/example.mdx'
+import Development from '../../docs/development.mdx'
+import {components} from '../utils/mdx/components'
+import {ThemeSettings} from '../components/theme/Theme'
+
+type SitemapEntry = {
+  path: string
+  menu?: string
+  component: React.FC<object>
+}
+
+const sitemap: SitemapEntry[] = [
+  {
+    path: 'docs',
+    menu: 'Development',
+    component: () => <Development components={components} />,
+  },
+  {
+    path: 'mdx',
+    menu: 'MDX example',
+    component: () => <ExampleMDX components={components} />,
+  },
+  {
+    path: 'theme',
+    menu: 'Theme settings',
+    component: () => (
+      <>
+        <PageTitle>Theme settings</PageTitle>
+        <ThemeSettings />
+      </>
+    ),
+  },
+]
 
 export const devRoute: Route = {
   path: 'dev',
