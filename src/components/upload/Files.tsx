@@ -2,10 +2,8 @@ import {useRouteData} from '../../hooks/useData'
 import {Outlet, useRoute} from '../../hooks/useRoute'
 import {DirectoryRequest} from '../../models/requestModels'
 import {
-  Access1,
   DirectoryResponse,
   FileResponse,
-  IsFile,
   MIs1,
   PaginationResponse,
   Size1,
@@ -22,8 +20,6 @@ interface FileResponseWithName extends FileResponse {
 interface DirectoryResponseWithName {
   name: string
   pagination: PaginationResponse
-  is_file: IsFile
-  access: Access1
   size: Size1
   m_is?: MIs1
 }

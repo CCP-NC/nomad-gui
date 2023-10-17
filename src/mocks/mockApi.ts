@@ -1,4 +1,4 @@
-import {Pagination} from '../models/requestModels'
+import {UploadProcDataPagination} from '../models/requestModels'
 import {JSONObject} from '../utils/utils'
 
 function createEntry(id: string): JSONObject {
@@ -79,7 +79,7 @@ function sortData(
   return sortedData
 }
 
-function _get_page_and_page_size(pagination: Pagination): {
+function _get_page_and_page_size(pagination: UploadProcDataPagination): {
   page: number
   page_size: number
 } {
@@ -137,7 +137,7 @@ export function filterData(
   const globRequest = request['*'] as JSONObject
   if (globRequest) {
     const pagination = (request?.m_request as JSONObject)
-      ?.pagination as Pagination
+      ?.pagination as UploadProcDataPagination
     const order = pagination?.order
     const order_by = pagination?.order_by
     const effectivePagination = _get_page_and_page_size(pagination)

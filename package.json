@@ -28,7 +28,7 @@
     "coverage": "vitest run --coverage",
     "lint": "eslint src",
     "check-style": "prettier -c src",
-    "generate-models": "python -m nomad.app.v1_2.models GraphRequest | json2ts --additionalProperties false --output src/models/requestModels.d.ts & python -m nomad.app.v1_2.models GraphResponse | json2ts --additionalProperties false --output src/models/responseModels.d.ts",
+    "generate-models": "python -m nomad.app.v1.models.graph GraphRequest | json2ts --additionalProperties false --output src/models/requestModels.d.ts & python -m nomad.app.v1.models.graph GraphResponse | json2ts --additionalProperties false --output src/models/responseModels.d.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },

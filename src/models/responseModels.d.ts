@@ -5,6 +5,9 @@
  * and run json-schema-to-typescript to regenerate this file.
  */
 
+export type ErrorType = string;
+export type Message = string;
+export type MErrors = Error[];
 export type Name = string;
 export type FirstName = string;
 export type LastName = string;
@@ -120,9 +123,7 @@ export type IsProcessing = boolean;
  * If unset: include everything.
  */
 export type IsPublished = boolean;
-export type ErrorType = string;
-export type Message = string;
-export type MErrors = Error[];
+export type MErrors1 = Error[];
 export type ProcessRunning = boolean;
 export type CurrentProcess = string;
 export type ProcessStatus = string;
@@ -160,20 +161,16 @@ export type MainfilePath = string;
 export type MainfileKey = string;
 export type UploadId2 = string;
 export type ParserName = string;
-export type MErrors1 = Error[];
 export type MErrors2 = Error[];
+export type MErrors3 = Error[];
 export type MIs = "File";
-export type Access = string;
 export type Path = string;
 export type Size = number;
-export type MErrors3 = Error[];
-export type MIs1 = "Directory";
-export type IsFile = boolean;
-export type Access1 = string;
-export type Size1 = number;
 export type MErrors4 = Error[];
-export type MIs2 = "MSection";
+export type MIs1 = "Directory";
 export type MErrors5 = Error[];
+export type MIs2 = "MSection";
+export type MErrors6 = Error[];
 export type MIs3 = "MValue";
 export type RefValue = MSectionResponse | MValueResponse;
 export type PathValue = DirectoryResponse | FileResponse;
@@ -183,7 +180,7 @@ export type UserId1 = string[];
 export type DatasetType = string;
 export type Doi = string;
 export type Prefix = string;
-export type MErrors6 = Error[];
+export type MErrors7 = Error[];
 export type DatasetId1 = string;
 export type DatasetName1 = string;
 export type UserId2 = string;
@@ -440,7 +437,7 @@ export type Metrics = string[];
  * maximum number of aggregated values to return. If you need to exaust all
  * possible value, use `pagination`.
  */
-export type Size2 = number;
+export type Size1 = number;
 /**
  * An optional filter for aggregation values. You can either specify a
  * single string which must be contained in the aggregation value or then
@@ -458,7 +455,7 @@ export type Entries = AggregatedEntities;
  * The number of entries that should be returned for each value in the
  * aggregation.
  */
-export type Size3 = number;
+export type Size2 = number;
 /**
  * This allows to determined what fields should be returned for each entry.
  */
@@ -642,15 +639,22 @@ export type Data6 = {}[];
 export type Curl = string;
 export type Requests = string;
 export type NomadLab = string;
-export type MErrors7 = Error[];
+export type MErrors8 = Error[];
 
 export interface GraphResponse {
-  me?: UserResponse;
+  users?: UsersResponse;
   entries?: EntriesResponse;
   uploads?: UploadsResponse;
   datasets?: DatasetsResponse;
   search?: SearchResponse;
-  metainfo?: MSectionResponse;
+}
+export interface UsersResponse {
+  m_errors?: MErrors;
+  [k: string]: UserResponse | "*";
+}
+export interface Error {
+  error_type: ErrorType;
+  message: Message;
 }
 export interface UserResponse {
   name?: Name;
@@ -670,12 +674,12 @@ export interface UserResponse {
 }
 export interface UploadsResponse {
   m_response?: UploadResponseOptions;
-  m_errors?: MErrors;
+  m_errors?: MErrors1;
   [k: string]: UploadResponse | "*" | UploadResponseOptions;
 }
 export interface UploadResponseOptions {
-  pagination: PaginationResponse;
-  query: UploadProcDataQuery;
+  pagination?: PaginationResponse;
+  query?: UploadProcDataQuery;
 }
 /**
  * Defines the order, size, and page of results.
@@ -703,10 +707,6 @@ export interface UploadProcDataQuery {
   upload_name?: UploadName;
   is_processing?: IsProcessing;
   is_published?: IsPublished;
-}
-export interface Error {
-  error_type: ErrorType;
-  message: Message;
 }
 export interface UploadResponse {
   process_running?: ProcessRunning;
@@ -742,7 +742,7 @@ export interface EntriesResponse {
   [k: string]: EntryResponse | "*" | EntriesResponseOptions;
 }
 export interface EntriesResponseOptions {
-  pagination: PaginationResponse;
+  pagination?: PaginationResponse;
 }
 export interface EntryResponse {
   process_running?: ProcessRunning1;
@@ -758,41 +758,37 @@ export interface EntryResponse {
   mainfile_key?: MainfileKey;
   upload_id?: UploadId2;
   parser_name?: ParserName;
-  m_errors?: MErrors1;
+  m_errors?: MErrors2;
   mainfile?: FileResponse;
   upload?: UploadResponse;
   archive?: MSectionResponse;
   metadata?: EntryMetadataResponse;
 }
 export interface FileResponse {
-  m_errors?: MErrors2;
+  m_errors?: MErrors3;
   m_is?: MIs;
-  access?: Access;
   path?: Path;
   size?: Size;
   entry?: EntryResponse;
   parent?: DirectoryResponse;
 }
 export interface DirectoryResponse {
-  m_errors?: MErrors3;
+  m_errors?: MErrors4;
   m_is?: MIs1;
   m_response?: DirectoryResponseOptions;
   [k: string]: DirectoryResponse | FileResponse | "*" | DirectoryResponseOptions;
 }
 export interface DirectoryResponseOptions {
   pagination: PaginationResponse;
-  is_file: IsFile;
-  access: Access1;
-  size: Size1;
 }
 export interface MSectionResponse {
-  m_errors?: MErrors4;
+  m_errors?: MErrors5;
   m_is?: MIs2;
   m_def?: MSectionResponse;
   [k: string]: MSectionResponse | MValueResponse | "*" | MSectionResponse;
 }
 export interface MValueResponse {
-  m_errors?: MErrors5;
+  m_errors?: MErrors6;
   m_is?: MIs3;
   value?: Value;
   ref_value?: RefValue;
@@ -806,12 +802,12 @@ export interface EntryMetadataResponse {
 }
 export interface DatasetsResponse {
   m_response?: DatasetResponseOptions;
-  m_errors?: MErrors6;
+  m_errors?: MErrors7;
   [k: string]: DatasetResponse | "*" | DatasetResponseOptions;
 }
 export interface DatasetResponseOptions {
-  pagination: PaginationResponse;
-  query: DatasetQuery;
+  pagination?: PaginationResponse;
+  query?: DatasetQuery;
 }
 export interface DatasetQuery {
   dataset_id?: DatasetId;
@@ -832,9 +828,12 @@ export interface DatasetResponse {
   dataset_type?: DatasetType1;
 }
 export interface SearchResponse {
-  m_response?: MetadataResponse;
-  m_errors?: MErrors7;
-  [k: string]: EntryMetadataResponse | "*" | MetadataResponse;
+  m_response?: SearchResponseOptions;
+  m_errors?: MErrors8;
+  [k: string]: EntryMetadataResponse | "*" | SearchResponseOptions;
+}
+export interface SearchResponseOptions {
+  query?: MetadataResponse;
 }
 export interface MetadataResponse {
   owner?: Owner & string;
@@ -906,13 +905,13 @@ export interface TermsAggregationResponse {
   exclude_from_search?: ExcludeFromSearch;
   metrics?: Metrics;
   pagination?: PaginationResponse;
-  size?: Size2;
+  size?: Size1;
   include?: Include1;
   entries?: Entries;
   data?: Data;
 }
 export interface AggregatedEntities {
-  size?: Size3;
+  size?: Size2;
   required?: Required;
 }
 export interface Bucket {
@@ -936,8 +935,8 @@ export interface HistogramAggregationResponse {
   data?: Data1;
 }
 export interface Bounds {
-  min: Min;
-  max: Max;
+  min?: Min;
+  max?: Max;
 }
 export interface DateHistogramAggregationResponse {
   quantity: Quantity2;
