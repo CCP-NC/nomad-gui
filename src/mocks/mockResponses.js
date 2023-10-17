@@ -25,7 +25,7 @@ export const responses = {
       },
     },
   },
-  '{"uploads":{"m_request":{"pagination":{}},"*":{"upload_name":"*","upload_id":"*","process_status":"*","published":"*"}}}':
+  '{"uploads":{"m_request":{"pagination":{},"query":{}},"*":{"upload_name":"*","upload_id":"*","process_status":"*","published":"*"}}}':
     {
       uploads: {
         m_response: {
@@ -76,7 +76,7 @@ export const responses = {
         },
       },
     },
-  '{"uploads":{"m_request":{"pagination":{"page":"1","page_size":"5"}},"*":{"upload_name":"*","upload_id":"*","process_status":"*","published":"*"}}}':
+  '{"uploads":{"m_request":{"pagination":{"page":"1","page_size":"5"},"query":{}},"*":{"upload_name":"*","upload_id":"*","process_status":"*","published":"*"}}}':
     {
       uploads: {
         m_response: {
@@ -108,7 +108,7 @@ export const responses = {
         },
       },
     },
-  '{"uploads":{"m_request":{"pagination":{"page":"2","page_size":"5"}},"*":{"upload_name":"*","upload_id":"*","process_status":"*","published":"*"}}}':
+  '{"uploads":{"m_request":{"pagination":{"page":"2","page_size":"5"},"query":{}},"*":{"upload_name":"*","upload_id":"*","process_status":"*","published":"*"}}}':
     {
       uploads: {
         m_response: {

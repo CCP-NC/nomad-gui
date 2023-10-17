@@ -4,6 +4,7 @@ import {UploadsRequest} from '../../models/requestModels'
 import {UploadResponse, UploadsResponse} from '../../models/responseModels'
 import Page from '../page/Page'
 import UploadsTable from './UploadsTable'
+import CreateProjectRow from './CreateProjectRow'
 
 export default function UploadsPage() {
   const data = useRouteData<UploadsRequest, UploadsResponse>()
@@ -12,6 +13,7 @@ export default function UploadsPage() {
   const page = pagination?.page
   const pageIndex = page !== undefined ? page - 1 : 0
 
+  // TODO: create two separate arrays, one for owned projects and one for projects shared with user
   const tableData = useMemo<UploadResponse[]>(
     () =>
       // we want to filter out the m_response object and turn the
@@ -24,9 +26,22 @@ export default function UploadsPage() {
   )
 
   return (
-    <Page title='Your uploads'>
+    <Page>
+      <CreateProjectRow />
       <UploadsTable
+        title='Owned projects'
+        subtitle="Here are the projects you've created. Effortlessly share, delete, and check their statuses to optimize your workflow."
         data={tableData}
+        rowCount={pagination?.total ?? 0}
+        pageSize={pagination?.page_size ?? 10}
+        pageIndex={pageIndex}
+        order={pagination?.order}
+        orderBy={pagination?.order_by}
+      />
+      <UploadsTable
+        title='Projects shared with you'
+        subtitle='Here you can view the project, which you can edit or review.'
+        data={Array.from(tableData).reverse()}
         rowCount={pagination?.total ?? 0}
         pageSize={pagination?.page_size ?? 10}
         pageIndex={pageIndex}

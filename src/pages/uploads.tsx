@@ -19,6 +19,7 @@ interface Search {
   page_size: number
   order: 'asc' | 'desc'
   order_by: string
+  is_published?: boolean
 }
 
 export const uploadsRoute: Route<UploadsRequest, UploadsResponse, Search> = {
@@ -30,6 +31,10 @@ export const uploadsRoute: Route<UploadsRequest, UploadsResponse, Search> = {
     page_size: parseInt(search.page_size) || 5,
     order: search.order as 'asc' | 'desc',
     order_by: search.order_by,
+    is_published:
+      search.is_published != undefined
+        ? search.is_published === 'true'
+        : undefined,
   }),
   request: (params, search) => ({
     m_request: {
@@ -38,6 +43,9 @@ export const uploadsRoute: Route<UploadsRequest, UploadsResponse, Search> = {
         page_size: search.page_size,
         order: search.order,
         order_by: search.order_by,
+      },
+      query: {
+        is_published: search.is_published,
       },
     },
     '*': {

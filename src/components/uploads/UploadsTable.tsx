@@ -2,13 +2,20 @@ import {MRT_ColumnDef} from 'material-react-table'
 import {memo, useMemo} from 'react'
 import {useRoute} from '../../hooks/useRoute'
 import {UploadResponse} from '../../models/responseModels'
-import ProcessStatus from '../ui/ProcessStatus'
+import ProcessStatus, {type ProcessStatusType} from '../ui/ProcessStatus'
 import {ContentCopy} from '@mui/icons-material'
 import NomadTable from '../table/NomadTable'
 import {useLocation} from 'wouter'
 import {MenuItem} from '@mui/material'
+import DeleteIcon from '@mui/icons-material/Delete'
+import EditIcon from '@mui/icons-material/Edit'
+import UploadsTableFilterMenu from './UploadsTableFilterMenu'
+import UploadsTableToolbarActions from './UploadsTableToolbarActions'
+import PublishedStatus from '../ui/PublishedStatus'
 
 type UploadsTableProps = {
+  title: string
+  subtitle: string
   data: UploadResponse[]
   rowCount: number
   pageIndex: number
@@ -18,6 +25,8 @@ type UploadsTableProps = {
 }
 
 const UploadsTable = memo(function UploadsTable({
+  title,
+  subtitle,
   data,
   rowCount,
   pageIndex,
@@ -31,6 +40,11 @@ const UploadsTable = memo(function UploadsTable({
   const columns = useMemo<MRT_ColumnDef<UploadResponse>[]>(
     () => [
       {
+        accessorKey: 'upload_name',
+        header: 'Name',
+        size: 150,
+      },
+      {
         accessorKey: 'upload_id',
         header: 'ID',
         size: 150,
@@ -38,22 +52,31 @@ const UploadsTable = memo(function UploadsTable({
         enableClickToCopy: true,
         muiTableBodyCellCopyButtonProps: {
           fullWidth: true,
-          startIcon: <ContentCopy />,
+          endIcon: <ContentCopy />,
           sx: {
             justifyContent: 'flex-start',
+            fontWeight: 1,
           },
         },
-      },
-      {
-        accessorKey: 'upload_name',
-        header: 'Name',
-        size: 150,
       },
       {
         accessorKey: 'process_status',
         header: 'Process Status',
         size: 150,
-        Cell: ({cell}) => <ProcessStatus status={cell.getValue<string>()} />,
+        Cell: ({cell}) => (
+          <ProcessStatus status={cell.getValue<ProcessStatusType>()} />
+        ),
+      },
+      {
+        accessorKey: 'published',
+        header: 'Visbililty',
+        size: 150,
+        Cell: ({row}) => (
+          <PublishedStatus
+            published={row.original.published}
+            with_embargo={row.original.with_embargo}
+          />
+        ),
       },
     ],
 
@@ -62,6 +85,8 @@ const UploadsTable = memo(function UploadsTable({
 
   return (
     <NomadTable
+      title={title}
+      subtitle={subtitle}
       paginationType='page'
       rowProps={{
         onClick: (original) => {
@@ -79,12 +104,20 @@ const UploadsTable = memo(function UploadsTable({
       enableRowActions={true}
       renderRowActionMenuItems={({row}) => [
         <MenuItem key='edit' onClick={() => console.info('Edit', row)}>
+          <EditIcon sx={{mr: 1}} />
           Edit
         </MenuItem>,
         <MenuItem key='delete' onClick={() => console.info('Delete', row)}>
+          <DeleteIcon sx={{mr: 1}} />
           Delete
         </MenuItem>,
       ]}
+      renderTopToolbarCustomActions={({table}) => {
+        return <UploadsTableFilterMenu table={table} />
+      }}
+      toolbarActions={(table) => {
+        return <UploadsTableToolbarActions table={table} />
+      }}
     />
   )
 })

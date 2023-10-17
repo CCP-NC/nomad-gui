@@ -50,6 +50,7 @@ describe('NomadTable Component', () => {
   it('should render the table with data', () => {
     render(
       <NomadTable
+        title='test table'
         columns={columns}
         paginationType='page'
         data={mockData.slice(0, 5)}
@@ -66,6 +67,7 @@ describe('NomadTable Component', () => {
   it('go to next page should trigger navigation', () => {
     render(
       <NomadTable
+        title='test table'
         columns={columns}
         paginationType='page'
         data={mockData.slice(0, 5)}
@@ -88,6 +90,7 @@ describe('NomadTable Component', () => {
   it('sorting change should trigger navigation', () => {
     render(
       <NomadTable
+        title='test table'
         columns={columns}
         paginationType='page'
         data={mockData.slice(0, 5)}
@@ -111,6 +114,7 @@ describe('NomadTable Component', () => {
   it('pagination should be disabled', () => {
     render(
       <NomadTable
+        title='test table'
         columns={columns}
         paginationType='none'
         data={mockData.slice(0, 5)}

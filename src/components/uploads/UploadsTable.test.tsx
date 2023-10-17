@@ -11,6 +11,10 @@ vi.mock('../../hooks/useRoute', () => ({
   useQuery: () => ({}),
 }))
 
+vi.mock('../../hooks/useSearch.tsx', () => ({
+  default: vi.fn().mockReturnValue({}),
+}))
+
 const mockGetPaginationChangeURL = vi.fn()
 const mockGetSortingChangeURL = vi.fn()
 vi.mock('../../hooks/useTableNavigation', () => ({
@@ -37,6 +41,8 @@ describe('UploadsTable Component', () => {
   it('should render the table with data', () => {
     render(
       <UploadsTable
+        title='test title'
+        subtitle='test subtitle'
         data={mockData.slice(0, 5)}
         rowCount={mockData.length}
         pageIndex={0}
@@ -51,6 +57,8 @@ describe('UploadsTable Component', () => {
   it('go to next page should trigger navigation', () => {
     render(
       <UploadsTable
+        title='test title'
+        subtitle='test subtitle'
         data={mockData.slice(0, 5)}
         rowCount={mockData.length}
         pageIndex={0}
@@ -71,6 +79,8 @@ describe('UploadsTable Component', () => {
   it('sorting change should trigger navigation', () => {
     render(
       <UploadsTable
+        title='test title'
+        subtitle='test subtitle'
         data={mockData.slice(0, 5)}
         rowCount={mockData.length}
         pageIndex={0}

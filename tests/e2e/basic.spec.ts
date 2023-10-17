@@ -16,6 +16,8 @@ test('uploads link', async ({page}) => {
   // Click the uploads link.
   await page.getByRole('link', {name: 'Uploads'}).click()
 
-  // Expects page to have a heading with the name of Uploads.
-  await expect(page.getByRole('heading', {name: 'Uploads'})).toBeVisible()
+  // Expects page to have a heading with the name of Owned projects.
+  await expect(
+    page.getByRole('heading', {name: 'Owned projects'}),
+  ).toBeVisible()
 })

@@ -43,6 +43,7 @@ export default function Entries() {
 
   return (
     <NomadTable
+      title='Entries'
       paginationType='page'
       rowProps={{
         onClick: (original) => {

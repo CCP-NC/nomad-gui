@@ -70,6 +70,7 @@ export default function Files() {
 
   return (
     <NomadTable
+      title='Files'
       paginationType='page'
       rowProps={{
         onClick: (original) => {

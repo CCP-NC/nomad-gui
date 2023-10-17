@@ -26,24 +26,14 @@ describe('TablePaginationActions', () => {
 
     render(<TablePaginationActions {...props} />)
 
-    fireEvent.click(screen.getByLabelText('first page'))
-    expect(mockGetPaginationChangeURL).toHaveBeenNthCalledWith(1, {
-      pageIndex: 0,
-      pageSize: 10,
-    })
     fireEvent.click(screen.getByLabelText('previous page'))
-    expect(mockGetPaginationChangeURL).toHaveBeenNthCalledWith(2, {
+    expect(mockGetPaginationChangeURL).toHaveBeenNthCalledWith(1, {
       pageIndex: 1,
       pageSize: 10,
     })
     fireEvent.click(screen.getByLabelText('next page'))
-    expect(mockGetPaginationChangeURL).toHaveBeenNthCalledWith(3, {
+    expect(mockGetPaginationChangeURL).toHaveBeenNthCalledWith(2, {
       pageIndex: 3,
-      pageSize: 10,
-    })
-    fireEvent.click(screen.getByLabelText('last page'))
-    expect(mockGetPaginationChangeURL).toHaveBeenNthCalledWith(4, {
-      pageIndex: 9,
       pageSize: 10,
     })
   })
@@ -57,14 +47,10 @@ describe('TablePaginationActions', () => {
 
     render(<TablePaginationActions {...props} />)
 
-    const firstPageButton = screen.getByLabelText('first page')
     const previousPageButton = screen.getByLabelText('previous page')
     const nextPageButton = screen.getByLabelText('next page')
-    const lastPageButton = screen.getByLabelText('last page')
-    expect(firstPageButton.getAttribute('aria-disabled')).toEqual('true')
     expect(previousPageButton.getAttribute('aria-disabled')).toEqual('true')
     expect(nextPageButton.getAttribute('aria-disabled')).toEqual(null)
-    expect(lastPageButton.getAttribute('aria-disabled')).toEqual(null)
   })
   it('next buttons are disabled and prev buttons are enabled on last page', () => {
     const props = {
@@ -76,13 +62,9 @@ describe('TablePaginationActions', () => {
 
     render(<TablePaginationActions {...props} />)
 
-    const firstPageButton = screen.getByLabelText('first page')
     const previousPageButton = screen.getByLabelText('previous page')
     const nextPageButton = screen.getByLabelText('next page')
-    const lastPageButton = screen.getByLabelText('last page')
-    expect(firstPageButton.getAttribute('aria-disabled')).toEqual(null)
     expect(previousPageButton.getAttribute('aria-disabled')).toEqual(null)
     expect(nextPageButton.getAttribute('aria-disabled')).toEqual('true')
-    expect(lastPageButton.getAttribute('aria-disabled')).toEqual('true')
   })
 })

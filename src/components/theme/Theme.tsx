@@ -63,7 +63,7 @@ export function ThemeSettings() {
 
 export default function Theme({children}: {children?: ReactNode}) {
   const [mode, setMode] = useState<PaletteMode>('light')
-  const [elevation, setElevation] = useState<number>(0)
+  const [elevation, setElevation] = useState<number>(1)
   const themeSettings = useMemo(
     () => ({
       toggleColorMode: () => {
@@ -197,6 +197,13 @@ export default function Theme({children}: {children?: ReactNode}) {
         ...(mode === 'dark' ? darkPalette : lightPalette),
       },
       components: {
+        MuiButton: {
+          defaultProps: {
+            disableElevation: true,
+            disableRipple: true,
+          },
+        },
+
         MuiAppBar: {
           defaultProps: paperProps as Partial<AppBarProps>,
         },
@@ -211,7 +218,7 @@ export default function Theme({children}: {children?: ReactNode}) {
         MuiToolbar: {
           styleOverrides: {
             root: {
-              backgroundColor: 'transparent !important',
+              backgroundColor: 'transparent',
             },
           },
         },

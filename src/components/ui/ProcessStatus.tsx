@@ -1,61 +1,41 @@
 import Box from '@mui/material/Box'
-import Typography from '@mui/material/Typography'
-import {memo} from 'react'
-import {useTheme} from '@mui/material/styles'
+import CheckCircleIcon from '@mui/icons-material/CheckCircle'
+import CancelIcon from '@mui/icons-material/Cancel'
+import WarningIcon from '@mui/icons-material/Warning'
+import UploadIcon from '@mui/icons-material/Upload'
+
+export type ProcessStatusType = 'SUCCESS' | 'FAILED' | 'PROCESS' | 'READY'
 
 type ProcessStatusProps = {
-  status: string
+  /** A status component for the process status of an upload. */
+  status: ProcessStatusType
 }
 
-const ProcessStatus = memo(function ProcessStatus({
-  status,
-}: ProcessStatusProps) {
-  const theme = useTheme()
+/** A status component for the process status of an upload. */
+export default function ProcessStatus({status}: ProcessStatusProps) {
+  let icon
 
-  const getBackgroundColor = () => {
-    switch (status) {
-      case 'SUCCESS':
-        return theme.palette.success.main
-      case 'FAILED':
-        return theme.palette.error.main
-      case 'PROCESS':
-        return theme.palette.warning.main
-      default:
-        return theme.palette.info.main
-    }
-  }
-  const getTextColor = () => {
-    switch (status) {
-      case 'SUCCESS':
-        return theme.palette.success.contrastText
-      case 'FAILED':
-        return theme.palette.error.contrastText
-      case 'PROCESS':
-        return theme.palette.warning.contrastText
-      default:
-        return theme.palette.info.contrastText
-    }
-  }
-
-  if (!status) {
-    return <></>
+  switch (status) {
+    case 'SUCCESS':
+      icon = <CheckCircleIcon sx={{color: 'success.dark', marginRight: 1}} />
+      break
+    case 'FAILED':
+      icon = <CancelIcon sx={{color: 'error.dark', marginRight: 1}} />
+      break
+    case 'PROCESS':
+      icon = <WarningIcon sx={{color: 'warning.dark', marginRight: 1}} />
+      break
+    case 'READY':
+      icon = <UploadIcon sx={{color: 'info.dark', marginRight: 1}} />
+      break
+    default:
+      icon = null
   }
 
   return (
-    <Box
-      sx={{
-        bgcolor: getBackgroundColor(),
-        p: theme.spacing(0),
-        borderRadius: theme.shape.borderRadius,
-        textAlign: 'center',
-        width: 88,
-      }}
-    >
-      <Typography variant='body2' color={getTextColor()}>
-        {status}
-      </Typography>
+    <Box sx={{display: 'flex', alignItems: 'center', flexWrap: 'wrap'}}>
+      {icon}
+      {status}
     </Box>
   )
-})
-
-export default ProcessStatus
+}
