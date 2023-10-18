@@ -92,9 +92,13 @@ export type IsProcessing = boolean;
  * If unset: include everything.
  */
 export type IsPublished = boolean;
+/**
+ * Search by the process status.
+ */
+export type ProcessStatus = string;
 export type ProcessRunning = "*";
 export type CurrentProcess = "*";
-export type ProcessStatus = "*";
+export type ProcessStatus1 = "*";
 export type LastStatusMessage = "*";
 export type Errors = "*";
 export type Warnings = "*";
@@ -169,7 +173,7 @@ export type Page1 = number;
 export type PageOffset1 = number;
 export type ProcessRunning1 = "*";
 export type CurrentProcess1 = "*";
-export type ProcessStatus1 = "*";
+export type ProcessStatus2 = "*";
 export type LastStatusMessage1 = "*";
 export type Errors1 = "*";
 export type Warnings1 = "*";
@@ -1152,11 +1156,12 @@ export interface UploadProcDataQuery {
   upload_name?: UploadName;
   is_processing?: IsProcessing;
   is_published?: IsPublished;
+  process_status?: ProcessStatus;
 }
 export interface UploadRequest {
   process_running?: ProcessRunning;
   current_process?: CurrentProcess;
-  process_status?: ProcessStatus;
+  process_status?: ProcessStatus1;
   last_status_message?: LastStatusMessage;
   errors?: Errors;
   warnings?: Warnings;
@@ -1207,7 +1212,7 @@ export interface EntryProcDataPagination {
 export interface EntryRequest {
   process_running?: ProcessRunning1;
   current_process?: CurrentProcess1;
-  process_status?: ProcessStatus1;
+  process_status?: ProcessStatus2;
   last_status_message?: LastStatusMessage1;
   errors?: Errors1;
   warnings?: Warnings1;

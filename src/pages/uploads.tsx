@@ -20,6 +20,7 @@ interface Search {
   order: 'asc' | 'desc'
   order_by: string
   is_published?: boolean
+  process_status?: string
 }
 
 export const uploadsRoute: Route<UploadsRequest, UploadsResponse, Search> = {
@@ -35,6 +36,7 @@ export const uploadsRoute: Route<UploadsRequest, UploadsResponse, Search> = {
       search.is_published != undefined
         ? search.is_published === 'true'
         : undefined,
+    process_status: search.process_status,
   }),
   request: (params, search) => ({
     m_request: {
@@ -46,6 +48,7 @@ export const uploadsRoute: Route<UploadsRequest, UploadsResponse, Search> = {
       },
       query: {
         is_published: search.is_published,
+        process_status: search.process_status,
       },
     },
     '*': {

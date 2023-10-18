@@ -14,13 +14,41 @@ function UploadsTableFilterMenu({table}: FilterMenuProps) {
   const search = useSearch() as Record<string, string>
   const updateURL = useURLNavigation()
 
-  // TODO: fix url generation
-  const processStatusOptions: FilterMenuOption[] = [
-    {label: 'SUCCESS', to: '/uploads?process_status=SUCCESS'},
-    {label: 'FAILED', to: '/uploads?process_status=FAILED'},
-    {label: 'PROCESS', to: '/uploads?process_status=PROCESS'},
-    {label: 'READY', to: '/uploads?process_status=READY'},
-  ]
+  const processStatusOptions: FilterMenuOption[] = useMemo(
+    () => [
+      {
+        label: 'SUCCESS',
+        to: updateURL({
+          process_status:
+            search.process_status === 'SUCCESS' ? null : 'SUCCESS',
+        }),
+        selected: search.process_status === 'SUCCESS',
+      },
+      {
+        label: 'FAILED',
+        to: updateURL({
+          process_status: search.process_status === 'FAILED' ? null : 'FAILED',
+        }),
+        selected: search.process_status === 'FAILED',
+      },
+      {
+        label: 'PROCESS',
+        to: updateURL({
+          process_status:
+            search.process_status === 'PROCESS' ? null : 'PROCESS',
+        }),
+        selected: search.process_status === 'PROCESS',
+      },
+      {
+        label: 'READY',
+        to: updateURL({
+          process_status: search.process_status === 'READY' ? null : 'READY',
+        }),
+        selected: search.process_status === 'READY',
+      },
+    ],
+    [search, updateURL],
+  )
 
   const publishStatusOptions: FilterMenuOption[] = useMemo(
     () => [

@@ -123,10 +123,14 @@ export type IsProcessing = boolean;
  * If unset: include everything.
  */
 export type IsPublished = boolean;
+/**
+ * Search by the process status.
+ */
+export type ProcessStatus = string;
 export type MErrors1 = Error[];
 export type ProcessRunning = boolean;
 export type CurrentProcess = string;
-export type ProcessStatus = string;
+export type ProcessStatus1 = string;
 export type LastStatusMessage = string;
 export type Errors = string;
 export type Warnings = string;
@@ -150,7 +154,7 @@ export type ProcessingSuccessful = number;
 export type ProcessingFailed = number;
 export type ProcessRunning1 = boolean;
 export type CurrentProcess1 = string;
-export type ProcessStatus1 = string;
+export type ProcessStatus2 = string;
 export type LastStatusMessage1 = string;
 export type Errors1 = string;
 export type Warnings1 = string;
@@ -707,11 +711,12 @@ export interface UploadProcDataQuery {
   upload_name?: UploadName;
   is_processing?: IsProcessing;
   is_published?: IsPublished;
+  process_status?: ProcessStatus;
 }
 export interface UploadResponse {
   process_running?: ProcessRunning;
   current_process?: CurrentProcess;
-  process_status?: ProcessStatus;
+  process_status?: ProcessStatus1;
   last_status_message?: LastStatusMessage;
   errors?: Errors;
   warnings?: Warnings;
@@ -747,7 +752,7 @@ export interface EntriesResponseOptions {
 export interface EntryResponse {
   process_running?: ProcessRunning1;
   current_process?: CurrentProcess1;
-  process_status?: ProcessStatus1;
+  process_status?: ProcessStatus2;
   last_status_message?: LastStatusMessage1;
   errors?: Errors1;
   warnings?: Warnings1;
