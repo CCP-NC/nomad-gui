@@ -69,11 +69,18 @@ export default defineConfig({
   ],
 
   /* Run your local dev server before starting the tests */
-  webServer: {
-    command: 'npm run start',
-    url: 'http://localhost:3000',
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: [
+    {
+      command: 'npm run start',
+      url: 'http://localhost:3000',
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: 'npm run storybook',
+      url: 'http://localhost:6006',
+      reuseExistingServer: !process.env.CI,
+    },
+  ],
   expect: {
     toHaveScreenshot: {maxDiffPixels: 100},
   },

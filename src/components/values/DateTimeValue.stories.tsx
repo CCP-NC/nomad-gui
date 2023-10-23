@@ -1,0 +1,53 @@
+import type {Meta, StoryObj} from '@storybook/react'
+import {Router} from '../../hooks/useRoute'
+import {Box} from '@mui/material'
+import React from 'react'
+import ValueControl from '../../components/values/ValueControl'
+import DateTimeValue from '../../components/values/DateTimeValue'
+
+const meta = {
+  title: 'Components/Values/DateTimeValue',
+  component: DateTimeValue,
+  decorators: [
+    (Story) => (
+      <Box
+        sx={{
+          maxWidth: 170,
+          border: 1,
+          borderRadius: '3px',
+          padding: '1px',
+          margin: '1px',
+        }}
+      >
+        <ValueControl value={'2019-09-06T16:06:36+00:00'}>
+          <Router route={{path: '/*', component: () => <Story />}} />
+        </ValueControl>
+      </Box>
+    ),
+  ],
+  parameters: {
+    layout: 'fullscreen',
+  },
+  tags: ['autodocs'],
+} satisfies Meta<typeof DateTimeValue>
+
+export default meta
+
+type Story = StoryObj<typeof meta>
+export const DateTime: Story = {
+  args: {
+    variant: 'datetime',
+  },
+}
+
+export const Date: StoryObj = {
+  args: {
+    variant: 'date',
+  },
+}
+
+export const Time: StoryObj = {
+  args: {
+    variant: 'time',
+  },
+}

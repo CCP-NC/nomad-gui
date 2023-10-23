@@ -1,0 +1,43 @@
+import React from 'react'
+import {useValueControlContext} from './ValueControl'
+import {SxProps} from '../../utils/types'
+import Ellipsis from './Ellipsis'
+
+interface TextValueProps {
+  /**
+   * To enable text truncation on left or right
+   */
+  ellipsis?: 'left' | 'right'
+  /**
+   * The component responsible for navigation
+   */
+  component?: React.ElementType
+  /**
+   * The path passed to the navigation component
+   */
+  to?: string
+}
+
+/**
+ * A component to display text which optionally could be used as link
+ */
+const TextValue: React.FC<TextValueProps & SxProps> = ({ellipsis, sx}) => {
+  const {value} = useValueControlContext()
+
+  const defaultSx: React.CSSProperties = {
+    alignItems: 'center',
+    width: '100%',
+  }
+
+  return (
+    <Ellipsis ellipsis={ellipsis} sx={sx ? {...defaultSx, ...sx} : defaultSx}>
+      {value}
+    </Ellipsis>
+  )
+}
+
+TextValue.defaultProps = {
+  ellipsis: 'right',
+}
+
+export default TextValue
