@@ -15,7 +15,7 @@ import {
   EntriesResponse,
   UploadResponse,
 } from '../models/responseModels'
-
+import {FilesTree} from '../components/navigation/FilesNavigation'
 const LazyFiles = lazy(() => import('../components/upload/Files'))
 const LazyEntries = lazy(() => import('../components/upload/Entries'))
 
@@ -37,12 +37,12 @@ function Files() {
 
 const pathRoute: Route<DirectoryRequest, DirectoryResponse> = {
   path: ':name',
-  request: {'*': {size: '*'}},
+  request: {m_request: {directive: 'plain', depth: 2}},
   component: Files,
 }
 pathRoute.children = [pathRoute]
 
-const filesRoute: Route<DirectoryRequest, DirectoryResponse> = {
+export const filesRoute: Route<DirectoryRequest, DirectoryResponse> = {
   ...pathRoute,
   path: 'files',
 }
@@ -96,7 +96,9 @@ function UploadPage() {
 
   return (
     <Page
-      navigation={navigation}
+      navigation={
+        tab === 'files' ? <FilesTree sx={{width: '200px'}} /> : navigation
+      }
       title={upload_name || uploadId}
       subtitle='This is one of your projects'
     >

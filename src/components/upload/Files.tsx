@@ -13,11 +13,11 @@ import {MRT_ColumnDef} from 'material-react-table'
 import {useMemo} from 'react'
 import {useLocation} from 'wouter'
 
-interface FileResponseWithName extends FileResponse {
+export interface FileResponseWithName extends FileResponse {
   name: string
 }
 
-interface DirectoryResponseWithName {
+export interface DirectoryResponseWithName {
   name: string
   pagination: PaginationResponse
   size: Size1

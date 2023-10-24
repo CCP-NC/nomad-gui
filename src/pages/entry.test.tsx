@@ -1,5 +1,5 @@
 import {expect, it} from 'vitest'
-import {screen} from '@testing-library/react'
+import {fireEvent, screen} from '@testing-library/react'
 import {renderWithRouteData} from '../utils/testUtils'
 import {entryRoute} from './entry'
 
@@ -21,7 +21,20 @@ it('loads and initially renders', async () => {
   //     },
   //   },
   // } as GraphResponse)
-  renderWithRouteData(entryRoute)
+  await renderWithRouteData(entryRoute)
   expect(await screen.findByText('entry.archive.json')).toBeInTheDocument()
   expect(await screen.findByText('{"name":"gold"}')).toBeInTheDocument()
+  expect(await screen.findByText('Archive')).toBeInTheDocument()
+
+  const archiveAccordion = screen.getByText('Archive')
+  fireEvent.click(archiveAccordion)
+  expect(await screen.findByText('data')).toBeInTheDocument()
+
+  const dataElement = screen.getByText('data')
+  fireEvent.click(dataElement)
+  expect(await screen.findByText('definitions')).toBeInTheDocument()
+
+  const definitionElement = screen.getByText('definitions')
+  fireEvent.click(definitionElement)
+  expect(await screen.findByText('test_name')).toBeInTheDocument()
 })

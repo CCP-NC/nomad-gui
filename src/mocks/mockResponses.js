@@ -10,6 +10,30 @@ export const responses = {
       },
     },
   },
+  '{"uploads":{"1":{"entries":{"1":{"archive":{"m_request":{"directive":"plain","depth":2}}}}}}}':
+    {
+      uploads: {
+        1: {
+          entries: {
+            1: {
+              archive: {
+                material: {
+                  name: 'gold',
+                },
+                data: {
+                  definitions: {
+                    test_name: 'test',
+                  },
+                  metadata: {
+                    files: [{name: 'file_name'}],
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
   '{"uploads":{"1":{"entries":{"1":{"archive":{"material":"*"}}}}}}': {
     uploads: {
       1: {

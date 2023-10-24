@@ -1,0 +1,37 @@
+import {NomadTreeNavigation, TreeData} from './TreeNavigation'
+import {useMemo} from 'react'
+import {entryRoute} from '../../pages/entry'
+import RenderTreeItems from './RenderTreeItems'
+import {SxProps} from '../../utils/types'
+import {useTreeNavigation} from '../../hooks/useTreeNavigation'
+import {EntryRequest} from '../../models/requestModels'
+import {EntryResponse} from '../../models/responseModels'
+
+export const ArchiveTree = (props: SxProps) => {
+  const {sx = []} = props
+
+  const initialRequest = useMemo<EntryRequest>(() => {
+    return {
+      archive: {
+        m_request: {
+          directive: 'plain',
+          depth: 2,
+        },
+      },
+    }
+  }, [])
+
+  const {data, handleNavigate} = useTreeNavigation(initialRequest, entryRoute)
+
+  return (
+    <NomadTreeNavigation
+      onNavigate={handleNavigate}
+      title='Archive'
+      sx={[...(Array.isArray(sx) ? sx : [sx])]}
+    >
+      <RenderTreeItems
+        item={(data as EntryResponse)?.archive as TreeData<string | number>}
+      />
+    </NomadTreeNavigation>
+  )
+}

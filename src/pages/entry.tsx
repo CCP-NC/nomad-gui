@@ -1,10 +1,27 @@
-import {Box, Paper} from '@mui/material'
 import {PropsWithChildren, useMemo} from 'react'
 import Page from '../components/page/Page'
 import {useDataForRoute, useRouteData} from '../hooks/useData'
-import {Route, useRoute} from '../hooks/useRoute'
-import {EntryRequest} from '../models/requestModels'
-import {EntryResponse} from '../models/responseModels'
+import {Outlet, Route, useRoute} from '../hooks/useRoute'
+import {EntryRequest, MSectionRequest} from '../models/requestModels'
+import {EntryResponse, MSectionResponse} from '../models/responseModels'
+
+import * as React from 'react'
+import {DetailView} from '../components/entry/DetailView'
+import {ArchiveTree} from '../components/navigation/ArchiveNavigation'
+import {Box, Paper} from '@mui/material'
+
+export const archiveRoute: Route<MSectionRequest, MSectionResponse> = {
+  path: ':name',
+  request: {m_request: {directive: 'plain', depth: 1}},
+  component: () => {
+    const {isLeaf} = useRoute()
+    if (!isLeaf) {
+      return <Outlet />
+    }
+    return <DetailView />
+  },
+}
+archiveRoute.children = [archiveRoute]
 
 export const entryRoute: Route<EntryRequest, EntryResponse> = {
   path: 'uploads/:uploadsId/entries/:entryId',
@@ -12,6 +29,24 @@ export const entryRoute: Route<EntryRequest, EntryResponse> = {
     mainfile_path: '*',
   },
   component: EntryPage,
+  children: [archiveRoute],
+}
+
+export function EntryPage() {
+  const {
+    params: {entryId},
+  } = useRoute()
+  const {mainfile_path} = useRouteData<EntryRequest, EntryResponse>()
+
+  return (
+    <Page
+      title={(mainfile_path || entryId) as string}
+      navigation={<ArchiveTree sx={{width: '220px'}} />}
+    >
+      <MaterialCard />
+      <Outlet />
+    </Page>
+  )
 }
 
 function Card({children}: PropsWithChildren) {
@@ -39,17 +74,4 @@ function MaterialCard() {
   }
 
   return <Card>{JSON.stringify(data?.archive?.material)}</Card>
-}
-
-export function EntryPage() {
-  const {
-    params: {entryId},
-  } = useRoute()
-  const {mainfile_path} = useRouteData<EntryRequest, EntryResponse>()
-
-  return (
-    <Page title={(mainfile_path || entryId) as string}>
-      <MaterialCard />
-    </Page>
-  )
 }
