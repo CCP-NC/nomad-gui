@@ -3,7 +3,6 @@ import {memo, useMemo} from 'react'
 import {useRoute} from '../../hooks/useRoute'
 import {UploadResponse} from '../../models/responseModels'
 import ProcessStatus, {type ProcessStatusType} from '../ui/ProcessStatus'
-import {ContentCopy} from '@mui/icons-material'
 import NomadTable from '../table/NomadTable'
 import {useLocation} from 'wouter'
 import {MenuItem} from '@mui/material'
@@ -12,6 +11,9 @@ import EditIcon from '@mui/icons-material/Edit'
 import UploadsTableFilterMenu from './UploadsTableFilterMenu'
 import UploadsTableToolbarActions from './UploadsTableToolbarActions'
 import PublishedStatus from '../ui/PublishedStatus'
+import ValueControl from '../values/ValueControl'
+import IdValue from '../values/IdValue'
+import CopyToClipboard from '../values/CopyToClipboard'
 
 type UploadsTableProps = {
   title: string
@@ -43,21 +45,23 @@ const UploadsTable = memo(function UploadsTable({
         accessorKey: 'upload_name',
         header: 'Name',
         size: 150,
+        minSize: 150,
+        maxSize: 150,
+        Cell: ({cell}) => (
+          <ValueControl value={cell.getValue<ProcessStatusType>()} fullWidth />
+        ),
       },
       {
         accessorKey: 'upload_id',
         header: 'ID',
-        size: 150,
+        maxsize: 150,
         enableSorting: false,
-        enableClickToCopy: true,
-        muiTableBodyCellCopyButtonProps: {
-          fullWidth: true,
-          endIcon: <ContentCopy />,
-          sx: {
-            justifyContent: 'flex-start',
-            fontWeight: 1,
-          },
-        },
+        Cell: ({cell}) => (
+          <ValueControl value={cell.getValue<ProcessStatusType>()}>
+            <IdValue />
+            <CopyToClipboard sx={{color: 'inherit'}} />
+          </ValueControl>
+        ),
       },
       {
         accessorKey: 'process_status',

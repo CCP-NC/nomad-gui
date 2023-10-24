@@ -1,4 +1,4 @@
-import {Box, Link} from '@mui/material'
+import {Box} from '@mui/material'
 import type {Meta, StoryObj} from '@storybook/react'
 import {Router} from '../../hooks/useRoute'
 import React from 'react'

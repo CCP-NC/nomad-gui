@@ -1,5 +1,5 @@
 import React, {useLayoutEffect, useRef, useState} from 'react'
-import {Box, Tooltip, Typography} from '@mui/material'
+import {Tooltip, Typography} from '@mui/material'
 import {SxProps} from '../../utils/types'
 
 interface EllipsisProps {

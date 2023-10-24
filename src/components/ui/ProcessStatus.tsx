@@ -1,8 +1,9 @@
-import Box from '@mui/material/Box'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import CancelIcon from '@mui/icons-material/Cancel'
 import WarningIcon from '@mui/icons-material/Warning'
 import UploadIcon from '@mui/icons-material/Upload'
+import TextValue from '../values/TextValue'
+import ValueControl from '../values/ValueControl'
 
 export type ProcessStatusType = 'SUCCESS' | 'FAILED' | 'PROCESS' | 'READY'
 
@@ -33,9 +34,9 @@ export default function ProcessStatus({status}: ProcessStatusProps) {
   }
 
   return (
-    <Box sx={{display: 'flex', alignItems: 'center', flexWrap: 'wrap'}}>
+    <ValueControl value={status}>
       {icon}
-      {status}
-    </Box>
+      <TextValue />
+    </ValueControl>
   )
 }

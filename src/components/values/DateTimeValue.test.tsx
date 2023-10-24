@@ -1,10 +1,7 @@
-import {render, screen, waitFor} from '@testing-library/react'
-import {describe, expect, it, vi} from 'vitest'
+import {render, screen} from '@testing-library/react'
+import {describe, expect, it} from 'vitest'
 import ValueControl from './ValueControl'
 import DateTimeValue from './DateTimeValue'
-import CopyToClipboard from './CopyToClipboard'
-import userEvent from '@testing-library/user-event'
-import NumberValue from './NumberValue'
 
 describe('DateTimeValue Components', () => {
   it('date', () => {

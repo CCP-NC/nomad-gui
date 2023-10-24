@@ -1,3 +1,6 @@
+import TextValue from '../values/TextValue'
+import ValueControl from '../values/ValueControl'
+
 /**
  * Props for the PublishedStatus component.
  */
@@ -14,5 +17,9 @@ export default function PublishedStatus({
   with_embargo,
 }: PublishedStatusProps) {
   const title = published ? 'PUBLISHED' : 'UNPUBLISHED'
-  return <p>{with_embargo ? 'EMBARGO' : title}</p>
+  return (
+    <ValueControl value={with_embargo ? 'EMBARGO' : title}>
+      <TextValue />
+    </ValueControl>
+  )
 }

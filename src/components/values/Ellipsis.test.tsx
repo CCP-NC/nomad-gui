@@ -2,7 +2,6 @@ import {render, screen} from '@testing-library/react'
 import {describe, expect, it} from 'vitest'
 import {Box} from '@mui/material'
 import Ellipsis from './Ellipsis'
-import userEvent from '@testing-library/user-event'
 import React from 'react'
 
 describe('Ellipsis Components', () => {
