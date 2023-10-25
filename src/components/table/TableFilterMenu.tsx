@@ -42,8 +42,10 @@ export default function TableFilterMenu(props: FilterMenuProps) {
         onClick={handleClick}
         endIcon={open ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
         variant={rowsSelected ? 'contained' : 'outlined'}
+        size='small'
         sx={{
-          m: 0.5,
+          marginX: 1,
+          marginY: 0.5, // This is a crutch, MTR doesn't expose align items of toolbar flexbox
           color: color,
           bgcolor: bgcolor,
 

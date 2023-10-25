@@ -123,11 +123,17 @@ export function PageTitle({
   return (
     <Box sx={{marginY: 2}}>
       {title ? (
-        <Typography variant='h1'>{title}</Typography>
+        <Typography variant='h1' color='primary'>
+          {title}
+        </Typography>
       ) : (
-        children && <Typography variant='h1'>{children}</Typography>
+        children && (
+          <Typography variant='h1' color='primary'>
+            {children}
+          </Typography>
+        )
       )}
-      {subtitle && <Typography variant='subtitle1'>{subtitle}</Typography>}
+      {subtitle && <Typography color='text.secondary'>{subtitle}</Typography>}
     </Box>
   )
 }

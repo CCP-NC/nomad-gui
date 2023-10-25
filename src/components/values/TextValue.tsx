@@ -9,6 +9,10 @@ interface TextValueProps {
    */
   ellipsis?: 'left' | 'right'
   /**
+   * monospace font
+   */
+  monospace?: boolean
+  /**
    * The component responsible for navigation
    */
   component?: React.ElementType
@@ -21,7 +25,11 @@ interface TextValueProps {
 /**
  * A component to display text which optionally could be used as link
  */
-const TextValue: React.FC<TextValueProps & SxProps> = ({ellipsis, sx}) => {
+const TextValue: React.FC<TextValueProps & SxProps> = ({
+  ellipsis,
+  monospace,
+  sx,
+}) => {
   const {value} = useValueControlContext()
 
   const defaultSx: React.CSSProperties = {
@@ -30,7 +38,11 @@ const TextValue: React.FC<TextValueProps & SxProps> = ({ellipsis, sx}) => {
   }
 
   return (
-    <Ellipsis ellipsis={ellipsis} sx={sx ? {...defaultSx, ...sx} : defaultSx}>
+    <Ellipsis
+      monospace={monospace}
+      ellipsis={ellipsis}
+      sx={sx ? {...defaultSx, ...sx} : defaultSx}
+    >
       {value}
     </Ellipsis>
   )

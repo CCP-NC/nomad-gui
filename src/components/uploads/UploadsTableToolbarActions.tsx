@@ -31,12 +31,12 @@ export default function UploadsTableToolbarActions({
       {table.getSelectedRowModel().flatRows.length === 0 ? (
         <>
           <Tooltip arrow title='API'>
-            <IconButton onClick={handleApiModal} color='inherit'>
+            <IconButton onClick={handleApiModal}>
               <CodeIcon />
             </IconButton>
           </Tooltip>
           <Tooltip arrow title='Reload the projects'>
-            <IconButton onClick={handleReload} color='inherit'>
+            <IconButton onClick={handleReload}>
               <ReplayIcon />
             </IconButton>
           </Tooltip>
@@ -59,12 +59,6 @@ export default function UploadsTableToolbarActions({
               color='inherit'
             >
               <ShareIcon />
-            </IconButton>
-          </Tooltip>
-
-          <Tooltip arrow title='Reload the projects'>
-            <IconButton onClick={handleReload} color='inherit'>
-              <ReplayIcon />
             </IconButton>
           </Tooltip>
         </>

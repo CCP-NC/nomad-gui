@@ -15,7 +15,7 @@ import {Link, useLocation} from 'wouter'
 import {PaginationState, SortingState} from '@tanstack/react-table'
 import {Box} from '@mui/material'
 import MoreVertIcon from '@mui/icons-material/MoreVert'
-import NomadTableTitle from './NomadTableTitle'
+import {PageTitle} from '../page/Page'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 interface NomadTableProps<TData extends Record<string, any>>
@@ -113,9 +113,7 @@ function NomadTable<TData extends Record<string, any>>(
 
   return (
     <Box sx={{paddingTop: (theme) => theme.spacing(5)}}>
-      {(title || subtitle) && (
-        <NomadTableTitle title={title} subtitle={subtitle} />
-      )}
+      {(title || subtitle) && <PageTitle title={title} subtitle={subtitle} />}
       <MaterialReactTable
         enableColumnOrdering={false}
         enablePinning={false}
@@ -147,8 +145,16 @@ function NomadTable<TData extends Record<string, any>>(
               table.getSelectedRowModel().flatRows.length !== 0
                 ? 'primary.main'
                 : 'default',
+            borderTopRightRadius: 8,
+            borderTopLeftRadius: 8,
           },
         })}
+        muiBottomToolbarProps={{
+          sx: {
+            borderBottomLeftRadius: 8,
+            borderBottomRightRadius: 8,
+          },
+        }}
         renderToolbarInternalActions={({table}) => {
           const color =
             table.getSelectedRowModel().flatRows.length !== 0
@@ -182,22 +188,25 @@ function NomadTable<TData extends Record<string, any>>(
             cursor: rowProps ? 'pointer' : 'default',
           },
         })}
-        muiTablePaperProps={{
+        muiTableHeadRowProps={{
           sx: {
-            borderRadius: '0',
-            border: '1px #e0e0e0',
+            boxShadow: 'inherit',
           },
         }}
         muiToolbarAlertBannerProps={{
           sx: {
             bgcolor: 'inherit',
             color: 'inherit',
+            border: 'none',
           },
         }}
         manualSorting={manualSorting}
         muiTablePaginationProps={muiTablePaginationProps}
         onPaginationChange={handlePaginationChange}
         onSortingChange={handleSortingChange}
+        initialState={{
+          density: 'comfortable',
+        }}
         state={{
           pagination,
           sorting,

@@ -15,6 +15,26 @@ import {
 } from '@mui/material'
 import React, {ReactNode, useMemo, useState} from 'react'
 
+declare module '@mui/material/styles' {
+  interface TypographyVariants {
+    monospace: React.CSSProperties
+  }
+
+  interface TypographyVariantsOptions {
+    monospace?: React.CSSProperties
+  }
+}
+
+declare module '@mui/material/Typography' {
+  interface TypographyPropsVariantOverrides {
+    monospace: true
+    overline: false
+    caption: false
+    body2: false
+    subtitle1: false
+  }
+}
+
 const ThemeSettingsContext = React.createContext(
   {} as {
     toggleColorMode: () => void
@@ -63,7 +83,7 @@ export function ThemeSettings() {
 
 export default function Theme({children}: {children?: ReactNode}) {
   const [mode, setMode] = useState<PaletteMode>('light')
-  const [elevation, setElevation] = useState<number>(1)
+  const [elevation, setElevation] = useState<number>(0)
   const themeSettings = useMemo(
     () => ({
       toggleColorMode: () => {
@@ -147,50 +167,31 @@ export default function Theme({children}: {children?: ReactNode}) {
           lineHeight: '1.5 em',
           fontWeight: 'bold',
         },
-        subtitle1: {},
+        h4: {
+          fontSize: 16,
+          lineHeight: '1.5 em',
+          fontWeight: 'bold',
+        },
+        h5: {
+          fontSize: 14,
+          lineHeight: '1.5 em',
+          fontWeight: 'bold',
+        },
+        h6: {
+          fontSize: 12,
+          lineHeight: '1.5 em',
+          fontWeight: 'bold',
+        },
         button: {
           fontWeight: 700,
         },
-        // button: {
-        //   fontSize: '1rem',
-        //   lineHeight: 1.4,
-        // },
-        // overline: {
-        //   lineHeight: 1.4,
-        // },
-        // caption: {
-        //   lineHeight: 1.4,
-        // },
-        // body2: {
-        //   lineHeight: 1.4,
-        // },
-        // h1: {
-        //   fontSize: '5rem',
-        //   lineHeight: 1.2,
-        // },
-        // h2: {
-        //   fontSize: '4rem',
-        // },
-        // h3: {
-        //   lineHeight: 1.2,
-        // },
-        // h4: {
-        //   fontSize: '2.5rem',
-        //   lineHeight: 1.4,
-        //   fontWeight: 500,
-        // },
-        // h5: {
-        //   fontSize: '2rem',
-        //   lineHeight: 1.4,
-        //   fontWeight: 500,
-        // },
-        // h6: {
-        //   fontSize: '1.5rem',
-        //   lineHeight: 1.4,
-        // },
-        // subtitle1: {
-        //   lineHeight: 1.4,
-        // },
+        overline: undefined,
+        caption: undefined,
+        body2: undefined,
+        subtitle1: undefined,
+        monospace: {
+          fontFamily: ['"Roboto Mono"', 'monospace'].join(','),
+        },
       },
       palette: {
         mode,

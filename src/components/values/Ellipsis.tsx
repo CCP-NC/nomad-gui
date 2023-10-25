@@ -11,6 +11,10 @@ interface EllipsisProps {
    * Determine the position of ellipsis
    */
   ellipsis?: 'left' | 'right'
+  /**
+   * monospace font
+   */
+  monospace?: boolean
 }
 
 const ellipsisStyles = {
@@ -33,6 +37,7 @@ const ellipsisStyles = {
  */
 const Ellipsis: React.FC<EllipsisProps & SxProps> = ({
   ellipsis,
+  monospace,
   children,
   sx,
 }) => {
@@ -45,7 +50,6 @@ const Ellipsis: React.FC<EllipsisProps & SxProps> = ({
   } as React.CSSProperties
 
   useLayoutEffect(() => {
-    console.debug(ref?.current?.offsetWidth)
     setOverflow(
       !!ref?.current && ref?.current?.offsetWidth < ref?.current?.scrollWidth,
     )
@@ -54,8 +58,10 @@ const Ellipsis: React.FC<EllipsisProps & SxProps> = ({
   return (
     <Tooltip title={overflow ? children : undefined}>
       <Typography
+        variant={monospace ? 'monospace' : undefined}
         noWrap={!!ellipsis}
         sx={sx ? {...defaultSx, ...sx} : defaultSx}
+        ref={ref}
       >
         {children}
       </Typography>

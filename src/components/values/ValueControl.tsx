@@ -2,6 +2,7 @@ import React, {createContext, PropsWithChildren, useContext} from 'react'
 import {Box} from '@mui/material'
 import TextValue from './TextValue'
 import {SxProps} from '../../utils/types'
+import {useTheme} from '@mui/material/styles'
 
 interface ValueControlContextType {
   value?: string | number
@@ -34,10 +35,12 @@ interface ValueControlProps {
 const ValueControl: React.FC<
   PropsWithChildren<ValueControlProps> & SxProps
 > = ({value, fullWidth, children, action, sx}) => {
+  const theme = useTheme()
+
   const defaultSx: React.CSSProperties = {
     width: fullWidth ? '100%' : undefined,
-    maxHeight: 25,
-    height: 25,
+    maxHeight: theme.typography.h4.lineHeight,
+    height: theme.typography.h4.lineHeight,
     overflow: 'hidden',
     display: 'flex',
     flexDirection: 'row',

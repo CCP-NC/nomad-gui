@@ -34,16 +34,13 @@ const NumberValue: React.FC<NumberValueProps & SxProps> = ({
     return formatNumber(number, DType.Float, variant, decimals)
   }, [value])
 
-  const defaultSx: React.CSSProperties = {
-    fontFamily: 'monospace',
-  }
-
   return (
     <Typography
       noWrap
+      variant={'monospace'}
       display={'flex'}
       alignItems={'center'}
-      sx={sx ? {...defaultSx, ...sx} : defaultSx}
+      sx={sx}
     >
       {formattedValue}
     </Typography>
