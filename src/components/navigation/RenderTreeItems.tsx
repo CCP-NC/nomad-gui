@@ -1,4 +1,4 @@
-import {NomadTreeItem, NomadTreeItemChild, TreeData} from './TreeNavigation'
+import {NomadTreeItem, TreeData} from './TreeNavigation'
 import {memo} from 'react'
 
 interface RenderArchiveItemsProps {
@@ -16,11 +16,7 @@ const RenderTreeItems = ({
   if (typeof item === 'object') {
     if (Array.isArray(item)) {
       return (
-        <NomadTreeItem
-          key={nodeId}
-          nodeId={nodeId}
-          component={<NomadTreeItemChild labelText={String(index)} />}
-        >
+        <NomadTreeItem key={nodeId} nodeId={nodeId} label={String(index)}>
           {item.map((subItem, subIndex) => (
             <RenderTreeItems
               key={subIndex}
@@ -33,11 +29,7 @@ const RenderTreeItems = ({
       )
     } else {
       return !!nodeId ? (
-        <NomadTreeItem
-          key={nodeId}
-          nodeId={nodeId}
-          component={<NomadTreeItemChild labelText={String(index)} />}
-        >
+        <NomadTreeItem key={nodeId} nodeId={nodeId} label={String(index)}>
           {Object.entries(item).map(([subKey, subValue]) => (
             <RenderTreeItems
               key={subKey}
@@ -61,13 +53,7 @@ const RenderTreeItems = ({
       )
     }
   } else {
-    return (
-      <NomadTreeItem
-        key={nodeId}
-        nodeId={nodeId}
-        component={<NomadTreeItemChild labelText={String(index)} />}
-      />
-    )
+    return <NomadTreeItem key={nodeId} nodeId={nodeId} label={String(index)} />
   }
 }
 

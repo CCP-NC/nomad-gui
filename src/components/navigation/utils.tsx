@@ -1,24 +1,11 @@
 import {TreeData} from './TreeNavigation'
 
-export function sortObjectKeys<T>(obj: TreeData<T>): TreeData<T> {
-  if (typeof obj !== 'object' || obj === null) {
-    return obj
-  }
-
-  if (Array.isArray(obj)) {
-    return obj.map((item) => sortObjectKeys(item)) as unknown as TreeData<T>
-  }
-
-  const sortedKeys = Object.keys(obj).sort()
-  const sortedObject: TreeData<T> = {}
-
-  sortedKeys.forEach((key) => {
-    sortedObject[key] = sortObjectKeys(obj[key] as TreeData<T>)
-  })
-
-  return sortedObject
-}
-
+/**
+ * Recursively removing irrelevant keys from the response object for tree navigation data
+ * @param {Object} obj response object containing unwanted keys
+ * @param {Array} keysToRemove List of unwanted keys to be removed from the obj
+ * @returns {Object} New object without the unwanted keys
+ */
 export const cleanData = (
   obj: TreeData<string | number>,
   keysToRemove: string[],
@@ -43,4 +30,20 @@ export const cleanData = (
   }
 
   return result
+}
+
+/**
+ * Removing paths which are already included and visited in longer/nested paths
+ * @param {Array} arr Array of paths in the form of [`a`, `a1`, `a/b`, `a1/b1`, `a1/b1/c1`]
+ * @returns {Array} The filtered paths in which the visited ones in deeper paths are already removed
+ */
+export function removeSubPaths(arr: string[]): string[] {
+  return arr.filter(
+    (currentItem, currentIndex) =>
+      !arr.some(
+        (nextItem, nextIndex) =>
+          currentIndex !== nextIndex &&
+          nextItem.match(new RegExp(`^${currentItem}($|\\/)`)),
+      ),
+  )
 }

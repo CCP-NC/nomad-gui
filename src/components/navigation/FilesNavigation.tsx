@@ -21,7 +21,10 @@ export const FilesTree = (props: SxProps) => {
     }
   }, [])
 
-  const {data, handleNavigate} = useTreeNavigation(initialRequest, uploadRoute)
+  const {data, handleNavigate, handleToggle} = useTreeNavigation(
+    initialRequest,
+    uploadRoute,
+  )
 
   const treeData = cleanData(
     (data as UploadResponse)?.files as TreeData<string | number>,
@@ -31,6 +34,7 @@ export const FilesTree = (props: SxProps) => {
   return (
     <NomadTreeNavigation
       onNavigate={handleNavigate}
+      onToggle={handleToggle}
       title='Files'
       sx={[...(Array.isArray(sx) ? sx : [sx])]}
     >

@@ -21,11 +21,15 @@ export const ArchiveTree = (props: SxProps) => {
     }
   }, [])
 
-  const {data, handleNavigate} = useTreeNavigation(initialRequest, entryRoute)
+  const {data, handleNavigate, handleToggle} = useTreeNavigation(
+    initialRequest,
+    entryRoute,
+  )
 
   return (
     <NomadTreeNavigation
       onNavigate={handleNavigate}
+      onToggle={handleToggle}
       title='Archive'
       sx={[...(Array.isArray(sx) ? sx : [sx])]}
     >

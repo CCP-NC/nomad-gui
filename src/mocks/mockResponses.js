@@ -63,12 +63,11 @@ export const responses = {
         },
         '2zaqXzxTRvKtNqklYBb_Yg': {
           upload_id: '2zaqXzxTRvKtNqklYBb_Yg',
-          upload_name: 'My first project',
+          upload_name: 's',
           process_status: 'SUCCESS',
         },
         _4SC77lpSiqddcO8RMrDKw: {
           upload_id: '_4SC77lpSiqddcO8RMrDKw',
-          upload_name: 'The Theory of Everything',
           process_status: 'FAILED',
         },
         TlDw2U0GQdy_BHz5rmikyQ: {

@@ -1,11 +1,15 @@
-import {Box, SvgIconProps, Typography} from '@mui/material'
+import {Box, Typography} from '@mui/material'
 import {TreeView} from '@mui/x-tree-view/TreeView'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
-import {TreeItem} from '@mui/x-tree-view/TreeItem'
+import {
+  TreeItem,
+  TreeItemContentProps,
+  useTreeItem,
+} from '@mui/x-tree-view/TreeItem'
 import * as React from 'react'
 import {useLocation} from 'wouter'
-import {ReactElement, ReactNode, useCallback} from 'react'
+import {ReactElement, ReactNode, useCallback, useState} from 'react'
 import {useRoute} from '../../hooks/useRoute'
 import {TreeItemProps} from '@mui/x-tree-view/TreeItem'
 import {SxProps} from '../../utils/types'
@@ -19,6 +23,7 @@ import MuiAccordionDetails, {
 } from '@mui/material/AccordionDetails'
 import FolderCopyOutlinedIcon from '@mui/icons-material/FolderCopyOutlined'
 import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined'
+import clsx from 'clsx'
 
 export type TreeData<T> = {
   [key: string]: T | TreeData<T>
@@ -26,19 +31,91 @@ export type TreeData<T> = {
 
 export interface NavigationTreeProps extends SxProps {
   onNavigate?: (path: string, type: string) => void
+  onToggle?: (paths: string[], type: string) => void
   children: ReactNode
   title: string
 }
 
-interface NomadTreeItemProps extends TreeItemProps, SxProps {
-  component: ReactElement
-}
+const CustomContent = React.forwardRef(function CustomContent(
+  props: TreeItemContentProps,
+  ref,
+) {
+  const {
+    classes,
+    className,
+    label,
+    nodeId,
+    icon: iconProp,
+    expansionIcon,
+    displayIcon,
+  } = props
 
-interface NomadTreeItemChildProps extends SxProps {
-  labelIcon?: React.ElementType<SvgIconProps>
-  labelInfo?: string
-  labelText: string | (() => string)
-}
+  const {
+    disabled,
+    expanded,
+    selected,
+    focused,
+    handleExpansion,
+    handleSelection,
+    preventSelection,
+  } = useTreeItem(nodeId)
+
+  const icon = iconProp || expansionIcon || displayIcon
+
+  const handleMouseDown = (
+    event: React.MouseEvent<HTMLDivElement, MouseEvent>,
+  ) => {
+    preventSelection(event)
+  }
+
+  const handleExpansionClick = (
+    event: React.MouseEvent<HTMLDivElement, MouseEvent>,
+  ) => {
+    handleExpansion(event)
+  }
+
+  const handleSelectionClick = (
+    event: React.MouseEvent<HTMLDivElement, MouseEvent>,
+  ) => {
+    handleSelection(event)
+  }
+
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        padding: 2,
+      }}
+      className={clsx(className, classes.root, {
+        [classes.expanded]: expanded,
+        [classes.selected]: selected,
+        [classes.focused]: focused,
+        [classes.disabled]: disabled,
+      })}
+      onMouseDown={handleMouseDown}
+      ref={ref as React.Ref<HTMLDivElement>}
+    >
+      <div onClick={handleExpansionClick} className={classes.iconContainer}>
+        {icon}
+      </div>
+      <Typography
+        onClick={handleSelectionClick}
+        component='div'
+        className={classes.label}
+      >
+        {label}
+      </Typography>
+    </Box>
+  )
+})
+
+export const NomadTreeItem = React.forwardRef(function NomadTreeItem(
+  props: TreeItemProps,
+  ref: React.Ref<HTMLLIElement>,
+) {
+  return <TreeItem ContentComponent={CustomContent} {...props} ref={ref} />
+})
 
 const Accordion = (props: AccordionProps) => {
   return (
@@ -85,59 +162,11 @@ function AccordionDetails(props: AccordionDetailsProps) {
   )
 }
 
-export const NomadTreeItemChild = ({
-  labelIcon,
-  labelInfo,
-  labelText,
-  sx = [],
-}: NomadTreeItemChildProps) => {
-  return (
-    <Box
-      sx={[
-        {
-          display: 'flex',
-          alignItems: 'center',
-          p: 0.5,
-        },
-        ...(Array.isArray(sx) ? sx : [sx]),
-      ]}
-    >
-      <Typography
-        sx={{
-          fontWeight: 'inherit',
-          flexGrow: 1,
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-        }}
-      >
-        {typeof labelText === 'string' ? labelText : labelText()}
-      </Typography>
-      <Typography color='inherit'>{labelInfo}</Typography>
-      <Box component={labelIcon} color='inherit' sx={{mr: 1}} />
-    </Box>
-  )
-}
-
-export const NomadTreeItem = React.forwardRef(function NomadTreeItem(
-  props: NomadTreeItemProps,
-  ref: React.Ref<HTMLLIElement>,
-) {
-  const {component, sx = [], ...other} = props
-
-  return (
-    <TreeItem
-      label={React.cloneElement(component)}
-      {...other}
-      ref={ref}
-      sx={[...(Array.isArray(sx) ? sx : [sx])]}
-    />
-  )
-})
-
 export const NomadTreeNavigation = (props: NavigationTreeProps) => {
-  const {onNavigate, title, children, sx = []} = props
+  const {onToggle, onNavigate, title, children, sx = []} = props
   const {relativePath} = useRoute()
   const [, navigate] = useLocation()
+  const [expandedNodes, setExpandedNodes] = useState<string[]>([])
   const [accordionExpanded, setAccordionExpanded] = React.useState<
     string | false
   >(false)
@@ -157,9 +186,15 @@ export const NomadTreeNavigation = (props: NavigationTreeProps) => {
     [relativePath],
   )
 
+  const handleToggle = (e: React.SyntheticEvent, nodeIds: string[]) => {
+    onToggle && onToggle(nodeIds, title.toLowerCase())
+    setExpandedNodes(nodeIds)
+  }
+
   const handleSelect = (event: React.SyntheticEvent, nodeId: string) => {
-    changeRoute(nodeId, title.toLowerCase())
+    setExpandedNodes((nodes) => [...nodes, nodeId])
     onNavigate && onNavigate(nodeId, title.toLowerCase())
+    changeRoute(nodeId, title.toLowerCase())
   }
 
   return (
@@ -181,10 +216,11 @@ export const NomadTreeNavigation = (props: NavigationTreeProps) => {
       <AccordionDetails>
         <TreeView
           aria-label='tree'
+          expanded={expandedNodes}
           defaultCollapseIcon={<ExpandMoreIcon />}
           defaultExpandIcon={<ChevronRightIcon />}
-          defaultExpanded={[]}
           onNodeSelect={handleSelect}
+          onNodeToggle={handleToggle}
           sx={[...(Array.isArray(sx) ? sx : [sx])]}
         >
           {children}
