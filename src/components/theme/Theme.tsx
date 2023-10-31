@@ -3,6 +3,7 @@ import Brightness4Icon from '@mui/icons-material/Brightness4'
 import Brightness7Icon from '@mui/icons-material/Brightness7'
 import {
   AppBarProps,
+  Box,
   FormGroup,
   IconButton,
   MenuItem,
@@ -14,6 +15,9 @@ import {
   useTheme,
 } from '@mui/material'
 import React, {ReactNode, useMemo, useState} from 'react'
+import {Link} from 'wouter'
+import lightLogo from './nomad.png'
+import darkLogo from './nomad_dark.png'
 
 declare module '@mui/material/styles' {
   interface TypographyVariants {
@@ -37,11 +41,27 @@ declare module '@mui/material/Typography' {
 
 const ThemeSettingsContext = React.createContext(
   {} as {
+    colorMode: PaletteMode
     toggleColorMode: () => void
     elevation: number
     setElevation: (elevation: number) => void
   },
 )
+
+export function Logo() {
+  const {colorMode} = React.useContext(ThemeSettingsContext)
+  return (
+    <Box sx={{height: '35px', cursor: 'pointer'}}>
+      <Link to='/'>
+        {colorMode === 'light' ? (
+          <img width={35} alt='nomad homepage' src={lightLogo}></img>
+        ) : (
+          <img width={35} alt='nomad homepage' src={darkLogo}></img>
+        )}
+      </Link>
+    </Box>
+  )
+}
 
 export function ColorModeToggle() {
   const theme = useTheme()
@@ -86,6 +106,7 @@ export default function Theme({children}: {children?: ReactNode}) {
   const [elevation, setElevation] = useState<number>(0)
   const themeSettings = useMemo(
     () => ({
+      colorMode: mode,
       toggleColorMode: () => {
         setMode((prevMode) => (prevMode === 'light' ? 'dark' : 'light'))
       },
@@ -94,7 +115,7 @@ export default function Theme({children}: {children?: ReactNode}) {
       },
       elevation,
     }),
-    [setMode, setElevation, elevation],
+    [mode, setMode, setElevation, elevation],
   )
   const theme = useMemo(() => {
     const paperProps = {

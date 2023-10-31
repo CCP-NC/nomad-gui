@@ -6,9 +6,8 @@ import Toolbar from '@mui/material/Toolbar'
 import * as React from 'react'
 import {Link} from 'wouter'
 import {Outlet, useRoute} from '../../hooks/useRoute'
-import {ColorModeToggle} from '../theme/Theme'
-import logo from './nomad.png'
 import {SxProps} from '../../utils/types'
+import {ColorModeToggle, Logo} from '../theme/Theme'
 
 function LoadingIndicator({sx}: SxProps) {
   const {isLoading} = useRoute()
@@ -27,11 +26,7 @@ export default function App({children}: React.PropsWithChildren) {
           sx={{position: 'absolute', top: -1, left: -1, right: -1}}
         />
         <Toolbar sx={{gap: 2}}>
-          <Box sx={{height: '35px', cursor: 'pointer'}}>
-            <Link to='/'>
-              <img width={35} alt='nomad homepage' src={logo}></img>
-            </Link>
-          </Box>
+          <Logo />
           <Box sx={{display: 'flex', gap: 1}}>
             <Button>Manage</Button>
             <Button>Explore</Button>

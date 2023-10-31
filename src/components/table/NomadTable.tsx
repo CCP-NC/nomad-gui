@@ -143,6 +143,12 @@ function NomadTable<TData extends Record<string, any>>(
           // override the horiz icon to a vert icon
           MoreHorizIcon: () => <MoreVertIcon />,
         }}
+        muiTopToolbarProps={{
+          sx: {
+            borderTopRightRadius: 8,
+            borderTopLeftRadius: 8,
+          },
+        }}
         muiBottomToolbarProps={{
           sx: {
             borderBottomLeftRadius: 8,

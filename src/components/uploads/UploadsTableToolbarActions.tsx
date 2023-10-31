@@ -22,12 +22,12 @@ export default function UploadsTableToolbarActions({
   return (
     <>
       <Tooltip arrow title='API'>
-        <IconButton onClick={handleApiModal} color='inherit'>
+        <IconButton onClick={handleApiModal}>
           <CodeIcon />
         </IconButton>
       </Tooltip>
       <Tooltip arrow title='Reload the projects'>
-        <IconButton onClick={handleReload} color='inherit'>
+        <IconButton onClick={handleReload}>
           <ReplayIcon />
         </IconButton>
       </Tooltip>

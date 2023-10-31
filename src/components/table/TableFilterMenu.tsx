@@ -66,10 +66,6 @@ export default function TableFilterMenu(props: FilterMenuProps) {
             to={option.to}
             disableRipple
             value={option.label}
-            sx={{
-              display: 'flex',
-              justifyContent: 'space-between',
-            }}
           >
             <Checkbox checked={option.selected} />
             {option.label}
