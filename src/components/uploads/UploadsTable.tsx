@@ -14,6 +14,8 @@ import PublishedStatus from '../ui/PublishedStatus'
 import ValueControl from '../values/ValueControl'
 import IdValue from '../values/IdValue'
 import CopyToClipboard from '../values/CopyToClipboard'
+import UploadsTableToolbarSelectActions from './UploadsTableSelectToolbarActions'
+import DateTimeValue from '../values/DateTimeValue'
 
 type UploadsTableProps = {
   title: string
@@ -64,13 +66,17 @@ const UploadsTable = memo(function UploadsTable({
         ),
       },
       {
-        accessorKey: 'process_status',
-        header: 'Process Status',
-        size: 150,
+        accessorKey: 'upload_create_time',
+        header: 'Create Time',
+        maxsize: 150,
+        enableSorting: false,
         Cell: ({cell}) => (
-          <ProcessStatus status={cell.getValue<ProcessStatusType>()} />
+          <ValueControl value={cell.getValue<string>()}>
+            <DateTimeValue variant='datetime' />
+          </ValueControl>
         ),
       },
+
       {
         accessorKey: 'published',
         header: 'Visbililty',
@@ -80,6 +86,14 @@ const UploadsTable = memo(function UploadsTable({
             published={row.original.published}
             with_embargo={row.original.with_embargo}
           />
+        ),
+      },
+
+      {
+        accessorKey: 'process_status',
+        header: 'Status',
+        Cell: ({cell}) => (
+          <ProcessStatus status={cell.getValue<ProcessStatusType>()} />
         ),
       },
     ],
@@ -116,11 +130,14 @@ const UploadsTable = memo(function UploadsTable({
           Delete
         </MenuItem>,
       ]}
-      renderTopToolbarCustomActions={({table}) => {
-        return <UploadsTableFilterMenu table={table} />
+      columnFilters={() => {
+        return <UploadsTableFilterMenu />
       }}
       toolbarActions={(table) => {
         return <UploadsTableToolbarActions table={table} />
+      }}
+      toolbarSelectActions={(table) => {
+        return <UploadsTableToolbarSelectActions table={table} />
       }}
     />
   )

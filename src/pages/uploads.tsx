@@ -56,6 +56,7 @@ export const uploadsRoute: Route<UploadsRequest, UploadsResponse, Search> = {
       upload_id: '*',
       process_status: '*',
       published: '*',
+      upload_create_time: '*',
     },
   }),
 }

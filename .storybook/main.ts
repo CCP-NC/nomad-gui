@@ -1,7 +1,7 @@
 import type {StorybookConfig} from '@storybook/react-vite'
 
 const vitePluginsToRemove = ['@mdx-js/rollup']
-
+const excludedLibraries = ['material-react-table']
 const config: StorybookConfig = {
   stories: [
     '../docs/**/*.mdx',
@@ -34,6 +34,20 @@ const config: StorybookConfig = {
       return true
     })
     return config
+  },
+  typescript: {
+    reactDocgen: 'react-docgen-typescript',
+    reactDocgenTypescriptOptions: {
+      propFilter: (prop) => {
+        const exclude_prop =
+          prop.declarations?.some((declaration) =>
+            excludedLibraries.some((excludedLib) =>
+              declaration.fileName.includes(excludedLib),
+            ),
+          ) ?? false
+        return !exclude_prop
+      },
+    },
   },
 }
 export default config

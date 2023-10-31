@@ -2,9 +2,8 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import CancelIcon from '@mui/icons-material/Cancel'
 import WarningIcon from '@mui/icons-material/Warning'
 import UploadIcon from '@mui/icons-material/Upload'
-import TextValue from '../values/TextValue'
 import ValueControl from '../values/ValueControl'
-
+import {Tooltip} from '@mui/material'
 export type ProcessStatusType = 'SUCCESS' | 'FAILED' | 'PROCESS' | 'READY'
 
 type ProcessStatusProps = {
@@ -26,17 +25,13 @@ export default function ProcessStatus({status}: ProcessStatusProps) {
     case 'PROCESS':
       icon = <WarningIcon sx={{color: 'warning.dark', marginRight: 1}} />
       break
-    case 'READY':
-      icon = <UploadIcon sx={{color: 'info.dark', marginRight: 1}} />
-      break
     default:
-      icon = null
+      icon = <UploadIcon sx={{color: 'info.dark', marginRight: 1}} />
   }
 
   return (
     <ValueControl value={status}>
-      {icon}
-      <TextValue />
+      <Tooltip title={status}>{icon}</Tooltip>
     </ValueControl>
   )
 }

@@ -9,7 +9,7 @@ import {
 } from '@mui/x-tree-view/TreeItem'
 import * as React from 'react'
 import {useLocation} from 'wouter'
-import {ReactElement, ReactNode, useCallback, useState} from 'react'
+import {ReactNode, useCallback, useState} from 'react'
 import {useRoute} from '../../hooks/useRoute'
 import {TreeItemProps} from '@mui/x-tree-view/TreeItem'
 import {SxProps} from '../../utils/types'

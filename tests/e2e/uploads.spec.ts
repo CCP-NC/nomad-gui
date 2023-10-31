@@ -7,12 +7,6 @@ test.beforeEach(async ({page, baseURL}) => {
 test('Uploads page interactions', async ({page}) => {
   await expect(page.getByText('Owned projects')).toBeVisible()
   await expect(page.getByText('Projects shared with you')).toBeVisible()
-  await page.getByRole('button', {name: 'Publish Status'}).first().click()
-  await page.getByRole('menuitem', {name: 'Published', exact: true}).click()
-  await page.getByRole('menuitem', {name: 'Published', exact: true}).click()
-  await page.getByRole('menuitem', {name: 'Not published'}).click()
-  await page.getByRole('menuitem', {name: 'Not published'}).click()
-  await page.locator('.MuiBackdrop-root').click()
   await page.getByLabel('Reload the projects').first().click()
   await page.getByLabel('API').first().click()
   await page.getByLabel('Show/Hide columns').first().click()

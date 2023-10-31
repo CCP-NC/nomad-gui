@@ -49,6 +49,8 @@ interface NomadTableProps<TData extends Record<string, any>>
     table: MRT_TableInstance<TData>
   }) => ReactNode
   toolbarActions?: (table: MRT_TableInstance<TData>) => ReactNode
+  toolbarSelectActions?: (table: MRT_TableInstance<TData>) => ReactNode
+  columnFilters?: () => ReactNode
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -63,11 +65,12 @@ function NomadTable<TData extends Record<string, any>>(
     pageSize,
     orderBy,
     order,
+    columnFilters,
     ...tableProps
   } = props
 
   const {
-    positionToolbarAlertBanner = 'bottom',
+    positionToolbarAlertBanner = 'top',
     enableColumnFilters = false,
     enableGlobalFilter = false,
     enableColumnActions = false,
@@ -114,6 +117,7 @@ function NomadTable<TData extends Record<string, any>>(
   return (
     <Box sx={{paddingTop: (theme) => theme.spacing(5)}}>
       {(title || subtitle) && <PageTitle title={title} subtitle={subtitle} />}
+      {columnFilters !== undefined && columnFilters()}
       <MaterialReactTable
         enableColumnOrdering={false}
         enablePinning={false}
@@ -139,16 +143,6 @@ function NomadTable<TData extends Record<string, any>>(
           // override the horiz icon to a vert icon
           MoreHorizIcon: () => <MoreVertIcon />,
         }}
-        muiTopToolbarProps={({table}) => ({
-          sx: {
-            bgcolor:
-              table.getSelectedRowModel().flatRows.length !== 0
-                ? 'primary.main'
-                : 'default',
-            borderTopRightRadius: 8,
-            borderTopLeftRadius: 8,
-          },
-        })}
         muiBottomToolbarProps={{
           sx: {
             borderBottomLeftRadius: 8,
@@ -156,21 +150,32 @@ function NomadTable<TData extends Record<string, any>>(
           },
         }}
         renderToolbarInternalActions={({table}) => {
-          const color =
+          const isRowSelected =
             table.getSelectedRowModel().flatRows.length !== 0
-              ? 'background.paper'
-              : 'default'
+          const color = isRowSelected ? 'background.paper' : 'default'
 
           return (
             <Box
               sx={{
-                color: color,
                 display: 'flex',
+                color: color,
               }}
             >
-              {props.toolbarActions && props.toolbarActions(table)}
-              <MRT_ShowHideColumnsButton sx={{color: color}} table={table} />
-              <MRT_FullScreenToggleButton sx={{color: color}} table={table} />
+              {isRowSelected ? (
+                props.toolbarSelectActions && props.toolbarSelectActions(table)
+              ) : (
+                <>
+                  {props.toolbarActions && props.toolbarActions(table)}
+                  <MRT_ShowHideColumnsButton
+                    sx={{color: color}}
+                    table={table}
+                  />
+                  <MRT_FullScreenToggleButton
+                    sx={{color: color}}
+                    table={table}
+                  />
+                </>
+              )}
             </Box>
           )
         }}
@@ -195,8 +200,8 @@ function NomadTable<TData extends Record<string, any>>(
         }}
         muiToolbarAlertBannerProps={{
           sx: {
-            bgcolor: 'inherit',
-            color: 'inherit',
+            color: 'background.paper',
+            bgcolor: 'primary.main',
             border: 'none',
           },
         }}
