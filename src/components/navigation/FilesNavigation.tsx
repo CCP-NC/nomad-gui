@@ -6,9 +6,25 @@ import {uploadRoute} from '../../pages/upload'
 import {useTreeNavigation} from '../../hooks/useTreeNavigation'
 import RenderTreeItems from './RenderTreeItems'
 import {UploadResponse} from '../../models/responseModels'
+import {RouteMatch} from '../../hooks/useRoute'
 
-export const FilesTree = (props: SxProps) => {
-  const {sx = []} = props
+interface FilesTreeProps extends SxProps {
+  routeData: {
+    fullMatch: RouteMatch<unknown, unknown, unknown>[]
+    index: number
+  }
+}
+export const FilesTree = (props: FilesTreeProps) => {
+  const {routeData, sx = []} = props
+
+  const pathToUnfold = useMemo(
+    () =>
+      routeData.fullMatch
+        .slice(routeData.index + 2)
+        .map((item) => item.path)
+        .join('/'),
+    [routeData.fullMatch, routeData.index],
+  )
 
   const initialRequest = useMemo<TreeData<string | number>>(() => {
     return {
@@ -21,7 +37,7 @@ export const FilesTree = (props: SxProps) => {
     }
   }, [])
 
-  const {data, handleNavigate, handleToggle} = useTreeNavigation(
+  const {data, setRequestOnNavigate, setRequestOnToggle} = useTreeNavigation(
     initialRequest,
     uploadRoute,
   )
@@ -33,12 +49,16 @@ export const FilesTree = (props: SxProps) => {
 
   return (
     <NomadTreeNavigation
-      onNavigate={handleNavigate}
-      onToggle={handleToggle}
+      onNavigate={setRequestOnNavigate}
+      onToggle={setRequestOnToggle}
       title='Files'
+      externalPath={pathToUnfold}
       sx={[...(Array.isArray(sx) ? sx : [sx])]}
     >
-      <RenderTreeItems item={treeData} />
+      <RenderTreeItems
+        item={treeData}
+        // index={'files'}
+      />
     </NomadTreeNavigation>
   )
 }

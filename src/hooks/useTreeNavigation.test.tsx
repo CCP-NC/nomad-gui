@@ -96,7 +96,7 @@ describe('useTreeNavigation', () => {
       )
       expect(deepEqual(result.current.request, initialRequest))
 
-      result.current.handleNavigate(relativePath, type)
+      result.current.setRequestOnNavigate(relativePath, type)
       expect(deepEqual(result.current.request, finalRequest))
     },
   )

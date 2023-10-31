@@ -9,8 +9,8 @@ import merge from 'lodash/merge'
 
 interface TreeNavigationHooks {
   request: TreeData<string | number>
-  handleNavigate: (filePath: string, type: string) => void
-  handleToggle: (filePaths: string[], type: string) => void
+  setRequestOnNavigate: (filePath: string, type: string) => void
+  setRequestOnToggle: (filePaths: string[], type: string) => void
   data: UploadResponse | EntryResponse | undefined
 }
 
@@ -28,8 +28,8 @@ export function useTreeNavigation(
    * routes is appended to the initial request.
    * @param navigationRoute - the base route.
    * @returns data - data corresponding to the request and the base route.
-   * @returns handleNavigate - function to handle request change when route changes.
-   * @returns handleToggle - function to handle request change when toggling tree elements.
+   * @returns setRequestOnNavigate - function to handle request change when route changes.
+   * @returns setRequestOnToggle - function to handle request change when toggling tree elements.
    * @returns request - updated request corresponding to the current route.
    */
   const [request, setRequest] = useState(initialRequest)
@@ -68,50 +68,56 @@ export function useTreeNavigation(
 
   const data = useDataForRoute(request, navigationRoute)
 
-  const handleNavigate = useCallback((relativePath: string, type: string) => {
-    const pathSegments = relativePath.split('/')
-    pathSegments.unshift(type)
-    const valueToAppend = {
-      m_request: {
-        directive: 'plain',
-        depth: 2,
-      },
-    }
-    if (pathSegments.length > 1) {
-      setRequest((req) => {
-        return updateRequest(
-          req as TreeData<string | number>,
-          pathSegments,
-          valueToAppend,
-        )
-      })
-    }
-  }, [])
+  const setRequestOnNavigate = useCallback(
+    (relativePath: string, type: string) => {
+      const pathSegments = relativePath.split('/')
+      pathSegments.unshift(type)
+      const valueToAppend = {
+        m_request: {
+          directive: 'plain',
+          depth: 2,
+        },
+      }
+      if (pathSegments.length > 1) {
+        setRequest((req) => {
+          return updateRequest(
+            req as TreeData<string | number>,
+            pathSegments,
+            valueToAppend,
+          )
+        })
+      }
+    },
+    [],
+  )
 
-  const handleToggle = useCallback((relativePaths: string[], type: string) => {
-    const updatedRelativePaths = removeSubPaths(relativePaths)
-    const initReq = {}
-    const valueToAppend = {
-      m_request: {
-        directive: 'plain',
-        depth: 2,
-      },
-    }
-    updatedRelativePaths.forEach((path) => {
-      const tempPath = path.split('/')
-      tempPath.unshift(type)
-      updateRequest(initReq, tempPath, valueToAppend)
-    })
-    setRequest((req) => merge({}, req, initReq))
-  }, [])
+  const setRequestOnToggle = useCallback(
+    (relativePaths: string[], type: string) => {
+      const updatedRelativePaths = removeSubPaths(relativePaths)
+      const initReq = {}
+      const valueToAppend = {
+        m_request: {
+          directive: 'plain',
+          depth: 2,
+        },
+      }
+      updatedRelativePaths.forEach((path) => {
+        const tempPath = path.split('/')
+        tempPath.unshift(type)
+        updateRequest(initReq, tempPath, valueToAppend)
+      })
+      setRequest((req) => merge({}, req, initReq))
+    },
+    [],
+  )
 
   return useMemo(
     () => ({
       request: request as TreeData<string | number>,
       data,
-      handleNavigate,
-      handleToggle,
+      setRequestOnNavigate,
+      setRequestOnToggle,
     }),
-    [request, data, handleNavigate],
+    [request, data],
   )
 }

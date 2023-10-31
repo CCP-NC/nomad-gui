@@ -97,7 +97,11 @@ function UploadPage() {
   return (
     <Page
       navigation={
-        tab === 'files' ? <FilesTree sx={{width: '200px'}} /> : navigation
+        tab === 'files' ? (
+          <FilesTree sx={{width: '200px'}} routeData={{fullMatch, index}} />
+        ) : (
+          navigation
+        )
       }
       title={upload_name || uploadId}
       subtitle='This is one of your projects'

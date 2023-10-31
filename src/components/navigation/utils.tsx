@@ -47,3 +47,18 @@ export function removeSubPaths(arr: string[]): string[] {
       ),
   )
 }
+
+export function unwrapPath(path: string): string[] {
+  if (!path) return []
+  const segments = path.split('/')
+  const result = []
+  let currentSegment = ''
+
+  if (segments.length === 1) return segments
+  for (let i = 0; i < segments.length; i++) {
+    currentSegment += (i > 0 ? '/' : '') + segments[i]
+    result.push(currentSegment)
+  }
+
+  return result
+}

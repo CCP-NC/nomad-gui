@@ -1,4 +1,4 @@
-import {Box, Typography} from '@mui/material'
+import {Box, Tooltip, Typography} from '@mui/material'
 import {TreeView} from '@mui/x-tree-view/TreeView'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
@@ -9,7 +9,7 @@ import {
 } from '@mui/x-tree-view/TreeItem'
 import * as React from 'react'
 import {useLocation} from 'wouter'
-import {ReactNode, useCallback, useState} from 'react'
+import {ReactNode, useCallback, useMemo, useState} from 'react'
 import {useRoute} from '../../hooks/useRoute'
 import {TreeItemProps} from '@mui/x-tree-view/TreeItem'
 import {SxProps} from '../../utils/types'
@@ -24,6 +24,7 @@ import MuiAccordionDetails, {
 import FolderCopyOutlinedIcon from '@mui/icons-material/FolderCopyOutlined'
 import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined'
 import clsx from 'clsx'
+import {unwrapPath} from './utils'
 
 export type TreeData<T> = {
   [key: string]: T | TreeData<T>
@@ -34,6 +35,7 @@ export interface NavigationTreeProps extends SxProps {
   onToggle?: (paths: string[], type: string) => void
   children: ReactNode
   title: string
+  externalPath?: string
 }
 
 const CustomContent = React.forwardRef(function CustomContent(
@@ -86,6 +88,7 @@ const CustomContent = React.forwardRef(function CustomContent(
         display: 'flex',
         alignItems: 'center',
         padding: 2,
+        m: '0.15rem',
       }}
       className={clsx(className, classes.root, {
         [classes.expanded]: expanded,
@@ -99,13 +102,20 @@ const CustomContent = React.forwardRef(function CustomContent(
       <div onClick={handleExpansionClick} className={classes.iconContainer}>
         {icon}
       </div>
-      <Typography
-        onClick={handleSelectionClick}
-        component='div'
-        className={classes.label}
-      >
-        {label}
-      </Typography>
+      <Tooltip title={label} placement='right-end'>
+        <Typography
+          onClick={handleSelectionClick}
+          component='div'
+          className={classes.label}
+          sx={{
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+          }}
+        >
+          {label}
+        </Typography>
+      </Tooltip>
     </Box>
   )
 })
@@ -163,18 +173,20 @@ function AccordionDetails(props: AccordionDetailsProps) {
 }
 
 export const NomadTreeNavigation = (props: NavigationTreeProps) => {
-  const {onToggle, onNavigate, title, children, sx = []} = props
-  const {relativePath} = useRoute()
+  const {externalPath, onToggle, onNavigate, title, children, sx = []} = props
+  const {relativePath, fullMatch, index} = useRoute()
+
   const [, navigate] = useLocation()
-  const [expandedNodes, setExpandedNodes] = useState<string[]>([])
-  const [accordionExpanded, setAccordionExpanded] = React.useState<
-    string | false
-  >(false)
+  const [expandedNodes, setExpandedNodes] = useState<string[]>([
+    ...unwrapPath(externalPath as string),
+  ])
+  const [accordionExpanded, setAccordionExpanded] = useState<string | false>(
+    title,
+  )
 
   const handleExpand =
     (title: string) => (event: React.SyntheticEvent, newExpanded: boolean) => {
       setAccordionExpanded(newExpanded ? title : false)
-      changeRoute('', title.toLowerCase())
     }
 
   const changeRoute = useCallback(
@@ -216,9 +228,10 @@ export const NomadTreeNavigation = (props: NavigationTreeProps) => {
       <AccordionDetails>
         <TreeView
           aria-label='tree'
-          expanded={expandedNodes}
+          expanded={[...unwrapPath(externalPath as string), ...expandedNodes]}
           defaultCollapseIcon={<ExpandMoreIcon />}
           defaultExpandIcon={<ChevronRightIcon />}
+          defaultSelected={externalPath}
           onNodeSelect={handleSelect}
           onNodeToggle={handleToggle}
           sx={[...(Array.isArray(sx) ? sx : [sx])]}
