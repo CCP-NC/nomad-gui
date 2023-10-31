@@ -1,23 +1,23 @@
 import {Paper, Tab, Tabs, Typography} from '@mui/material'
 import {Suspense, lazy} from 'react'
 import {Link, Redirect} from 'wouter'
-import Page from '../components/page/Page'
-import SuspenseLoading from '../components/ui/SuspenseLoading'
-import {useRouteData} from '../hooks/useData'
-import {Outlet, Route, useRoute} from '../hooks/useRoute'
+import Page from '../../components/page/Page'
+import SuspenseLoading from '../../components/SuspenseLoading'
+import {useRouteData} from '../../hooks/useData'
+import {Outlet, Route, useRoute} from '../../hooks/useRoute'
 import {
   DirectoryRequest,
   EntriesRequest,
   UploadRequest,
-} from '../models/requestModels'
+} from '../../models/requestModels'
 import {
   DirectoryResponse,
   EntriesResponse,
   UploadResponse,
-} from '../models/responseModels'
-import {FilesTree} from '../components/navigation/FilesNavigation'
-const LazyFiles = lazy(() => import('../components/upload/Files'))
-const LazyEntries = lazy(() => import('../components/upload/Entries'))
+} from '../../models/responseModels'
+import {FilesTree} from './FilesNavigation'
+const LazyFiles = lazy(() => import('./Files'))
+const LazyEntries = lazy(() => import('./Entries'))
 
 function Entries() {
   return (

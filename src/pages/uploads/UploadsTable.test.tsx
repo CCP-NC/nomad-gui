@@ -1,4 +1,4 @@
-import {render, screen, fireEvent} from '@testing-library/react'
+import {fireEvent, render, screen} from '@testing-library/react'
 import {describe, expect, it, vi} from 'vitest'
 
 import UploadsTable from './UploadsTable'
@@ -17,7 +17,7 @@ vi.mock('../../hooks/useSearch.tsx', () => ({
 
 const mockGetPaginationChangeURL = vi.fn()
 const mockGetSortingChangeURL = vi.fn()
-vi.mock('../../hooks/useTableNavigation', () => ({
+vi.mock('../../components/table/useTableNavigation', () => ({
   useTableNavigation: () => ({
     getPaginationChangeURL: mockGetPaginationChangeURL,
     getSortingChangeURL: mockGetSortingChangeURL,

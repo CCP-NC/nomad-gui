@@ -1,10 +1,10 @@
-import {Route} from './useRoute'
+import {Route} from '../../hooks/useRoute'
 import {useMemo, useCallback, useState} from 'react'
-import {TreeData} from '../components/navigation/TreeNavigation'
-import {useDataForRoute} from './useData'
-import {EntryResponse, UploadResponse} from '../models/responseModels'
-import {EntryRequest, UploadRequest} from '../models/requestModels'
-import {removeSubPaths} from '../components/navigation/utils'
+import {TreeData} from '../tree/TreeNavigation'
+import {useDataForRoute} from '../../hooks/useData'
+import {EntryResponse, UploadResponse} from '../../models/responseModels'
+import {EntryRequest, UploadRequest} from '../../models/requestModels'
+import {removeSubPaths} from '../tree/utils'
 import merge from 'lodash/merge'
 
 interface TreeNavigationHooks {

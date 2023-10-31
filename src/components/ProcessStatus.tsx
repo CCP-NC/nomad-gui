@@ -2,7 +2,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import CancelIcon from '@mui/icons-material/Cancel'
 import WarningIcon from '@mui/icons-material/Warning'
 import UploadIcon from '@mui/icons-material/Upload'
-import ValueControl from '../values/ValueControl'
+import ValueControl from './values/ValueControl'
 import {Tooltip} from '@mui/material'
 export type ProcessStatusType = 'SUCCESS' | 'FAILED' | 'PROCESS' | 'READY'
 

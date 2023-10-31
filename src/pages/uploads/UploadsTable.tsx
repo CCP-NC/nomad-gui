@@ -1,21 +1,24 @@
-import {MRT_ColumnDef} from 'material-react-table'
-import {memo, useMemo} from 'react'
-import {useRoute} from '../../hooks/useRoute'
-import {UploadResponse} from '../../models/responseModels'
-import ProcessStatus, {type ProcessStatusType} from '../ui/ProcessStatus'
-import NomadTable from '../table/NomadTable'
-import {useLocation} from 'wouter'
-import {MenuItem} from '@mui/material'
 import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
+import {MenuItem} from '@mui/material'
+import {MRT_ColumnDef} from 'material-react-table'
+import {memo, useMemo} from 'react'
+import ProcessStatus, {
+  type ProcessStatusType,
+} from '../../components/ProcessStatus'
+import PublishedStatus from '../../components/PublishedStatus'
+import {PageTitle} from '../../components/page/Page'
+import NomadTable from '../../components/table/NomadTable'
+import CopyToClipboard from '../../components/values/CopyToClipboard'
+import DateTimeValue from '../../components/values/DateTimeValue'
+import IdValue from '../../components/values/IdValue'
+import ValueControl from '../../components/values/ValueControl'
+import {useRoute} from '../../hooks/useRoute'
+import {UploadResponse} from '../../models/responseModels'
 import UploadsTableFilterMenu from './UploadsTableFilterMenu'
-import UploadsTableToolbarActions from './UploadsTableToolbarActions'
-import PublishedStatus from '../ui/PublishedStatus'
-import ValueControl from '../values/ValueControl'
-import IdValue from '../values/IdValue'
-import CopyToClipboard from '../values/CopyToClipboard'
 import UploadsTableToolbarSelectActions from './UploadsTableSelectToolbarActions'
-import DateTimeValue from '../values/DateTimeValue'
+import UploadsTableToolbarActions from './UploadsTableToolbarActions'
+import {useLocation} from 'wouter'
 
 type UploadsTableProps = {
   title: string
@@ -102,44 +105,40 @@ const UploadsTable = memo(function UploadsTable({
   )
 
   return (
-    <NomadTable
-      title={title}
-      subtitle={subtitle}
-      paginationType='page'
-      rowProps={{
-        onClick: (original) => {
-          if (typeof original.upload_id === 'string')
-            navigate(relativePath(original.upload_id))
-        },
-      }}
-      columns={columns}
-      data={data}
-      rowCount={rowCount}
-      pageSize={pageSize}
-      pageIndex={pageIndex}
-      order={order}
-      orderBy={orderBy}
-      enableRowActions={true}
-      renderRowActionMenuItems={({row}) => [
-        <MenuItem key='edit' onClick={() => console.info('Edit', row)}>
-          <EditIcon sx={{mr: 1}} />
-          Edit
-        </MenuItem>,
-        <MenuItem key='delete' onClick={() => console.info('Delete', row)}>
-          <DeleteIcon sx={{mr: 1}} />
-          Delete
-        </MenuItem>,
-      ]}
-      columnFilters={() => {
-        return <UploadsTableFilterMenu />
-      }}
-      toolbarActions={(table) => {
-        return <UploadsTableToolbarActions table={table} />
-      }}
-      toolbarSelectActions={(table) => {
-        return <UploadsTableToolbarSelectActions table={table} />
-      }}
-    />
+    <>
+      <PageTitle title={title} subtitle={subtitle} />
+      <UploadsTableFilterMenu />
+      <NomadTable
+        paginationType='page'
+        onRowClick={(data) => {
+          if (typeof data.upload_id === 'string')
+            navigate(relativePath(data.upload_id))
+        }}
+        columns={columns}
+        data={data}
+        rowCount={rowCount}
+        pageSize={pageSize}
+        pageIndex={pageIndex}
+        order={order}
+        orderBy={orderBy}
+        rowContextMenuItems={(row) => [
+          <MenuItem key='edit' onClick={() => console.info('Edit', row)}>
+            <EditIcon sx={{mr: 1}} />
+            Edit
+          </MenuItem>,
+          <MenuItem key='delete' onClick={() => console.info('Delete', row)}>
+            <DeleteIcon sx={{mr: 1}} />
+            Delete
+          </MenuItem>,
+        ]}
+        toolbarActions={(table) => {
+          return <UploadsTableToolbarActions table={table} />
+        }}
+        toolbarSelectActions={(table) => {
+          return <UploadsTableToolbarSelectActions table={table} />
+        }}
+      />
+    </>
   )
 })
 

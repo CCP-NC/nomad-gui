@@ -3,7 +3,7 @@ import type {Meta, StoryObj} from '@storybook/react'
 import PublishedStatus from './PublishedStatus'
 
 const meta = {
-  title: 'Components/ui/PublishedStatus',
+  title: 'components/PublishedStatus',
   component: PublishedStatus,
   tags: ['autodocs'],
 } satisfies Meta<typeof PublishedStatus>

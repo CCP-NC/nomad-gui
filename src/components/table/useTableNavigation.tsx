@@ -1,7 +1,7 @@
 import {PaginationState, SortingState} from '@tanstack/react-table'
 import {useCallback, useMemo} from 'react'
-import {useRoute} from './useRoute'
-import useSearch from './useSearch'
+import {useRoute} from '../../hooks/useRoute'
+import useSearch from '../../hooks/useSearch'
 
 interface PaginationSortingResult {
   getPaginationChangeURL: (pagination: PaginationState) => string

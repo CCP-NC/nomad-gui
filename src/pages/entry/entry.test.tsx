@@ -1,6 +1,6 @@
-import {expect, it} from 'vitest'
 import {fireEvent, screen} from '@testing-library/react'
-import {renderWithRouteData} from '../utils/testUtils'
+import {expect, it} from 'vitest'
+import {renderWithRouteData} from '../../utils/testUtils'
 import {entryRoute} from './entry'
 
 it('loads and initially renders', async () => {

@@ -1,11 +1,11 @@
-import {useTreeNavigation} from './useTreeNavigation'
-import {expect, vi} from 'vitest'
-import {EntryRequest} from '../models/requestModels'
-import {Route} from './useRoute'
-import {EntryResponse} from '../models/responseModels'
 import {renderHook} from '@testing-library/react'
+import {expect, vi} from 'vitest'
+import {Route} from '../../hooks/useRoute'
+import {EntryRequest} from '../../models/requestModels'
+import {EntryResponse} from '../../models/responseModels'
+import {useTreeNavigation} from './useTreeNavigation'
 
-vi.mock('./useData', () => ({
+vi.mock('../../hooks/useData', () => ({
   useDataForRoute: vi.fn(() => ({files: {child1: {child2: 'file'}}})),
 }))
 

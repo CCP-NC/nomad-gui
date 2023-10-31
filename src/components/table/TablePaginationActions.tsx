@@ -2,7 +2,7 @@ import IconButton from '@mui/material/IconButton'
 import KeyboardArrowLeft from '@mui/icons-material/KeyboardArrowLeft'
 import KeyboardArrowRight from '@mui/icons-material/KeyboardArrowRight'
 import {Link} from 'wouter'
-import {useTableNavigation} from '../../hooks/useTableNavigation'
+import {useTableNavigation} from './useTableNavigation'
 import {Box} from '@mui/material'
 
 interface TablePaginationActionsProps {

@@ -1,6 +1,6 @@
 import {Box, Button, Typography} from '@mui/material'
 
-export default function CreateProjectRow() {
+export default function CreateProjectActions() {
   return (
     <Box
       display='flex'

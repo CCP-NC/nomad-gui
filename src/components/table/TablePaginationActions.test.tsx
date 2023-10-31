@@ -5,7 +5,7 @@ import TablePaginationActions from './TablePaginationActions'
 
 const mockGetPaginationChangeURL = vi.fn()
 
-vi.mock('../../hooks/useTableNavigation', () => ({
+vi.mock('./useTableNavigation', () => ({
   useTableNavigation: () => ({
     getPaginationChangeURL: mockGetPaginationChangeURL,
   }),

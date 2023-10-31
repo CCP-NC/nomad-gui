@@ -8,7 +8,7 @@ import {
   PaginationResponse,
   Size1,
 } from '../../models/responseModels'
-import NomadTable from '../table/NomadTable'
+import NomadTable from '../../components/table/NomadTable'
 import {MRT_ColumnDef} from 'material-react-table'
 import {useMemo} from 'react'
 import {useLocation} from 'wouter'
@@ -66,13 +66,9 @@ export default function Files() {
 
   return (
     <NomadTable
-      title='Files'
       paginationType='page'
-      rowProps={{
-        onClick: (original) => {
-          if (typeof original.name === 'string')
-            navigate(relativePath(original.name))
-        },
+      onRowClick={(data) => {
+        if (typeof data.name === 'string') navigate(relativePath(data.name))
       }}
       enableRowSelection={false}
       columns={columns}

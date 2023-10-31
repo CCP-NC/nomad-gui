@@ -1,5 +1,5 @@
-import TextValue from '../values/TextValue'
-import ValueControl from '../values/ValueControl'
+import TextValue from './values/TextValue'
+import ValueControl from './values/ValueControl'
 
 /**
  * Props for the PublishedStatus component.

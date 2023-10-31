@@ -1,10 +1,10 @@
 import {useMemo} from 'react'
+import Page from '../../components/page/Page'
 import {useRouteData} from '../../hooks/useData'
 import {UploadsRequest} from '../../models/requestModels'
 import {UploadResponse, UploadsResponse} from '../../models/responseModels'
-import Page from '../page/Page'
+import CreateProjectActions from './CreateProjectActions'
 import UploadsTable from './UploadsTable'
-import CreateProjectRow from './CreateProjectRow'
 
 export default function UploadsPage() {
   const data = useRouteData<UploadsRequest, UploadsResponse>()
@@ -27,7 +27,7 @@ export default function UploadsPage() {
 
   return (
     <Page>
-      <CreateProjectRow />
+      <CreateProjectActions />
       <UploadsTable
         title='Owned projects'
         subtitle="Here are the projects you've created. Effortlessly share, delete, and check their statuses to optimize your workflow."

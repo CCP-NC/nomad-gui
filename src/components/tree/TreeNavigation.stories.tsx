@@ -6,7 +6,7 @@ import {NomadTreeNavigation, TreeData} from './TreeNavigation'
 import RenderTreeItems from './RenderTreeItems'
 
 const meta = {
-  title: 'Components/Navigation/TreeNavigation',
+  title: 'components/tree/TreeNavigation',
   component: NomadTreeNavigation,
   decorators: [
     (Story) => (

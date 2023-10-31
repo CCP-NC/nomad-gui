@@ -1,10 +1,10 @@
 import {Suspense, lazy} from 'react'
-import SuspenseLoading from '../components/ui/SuspenseLoading'
-import {Route} from '../hooks/useRoute'
-import {UploadsRequest} from '../models/requestModels'
-import {UploadsResponse} from '../models/responseModels'
+import SuspenseLoading from '../../components/SuspenseLoading'
+import {Route} from '../../hooks/useRoute'
+import {UploadsRequest} from '../../models/requestModels'
+import {UploadsResponse} from '../../models/responseModels'
 
-const LazyUploadsPage = lazy(() => import('../components/uploads/UploadsPage'))
+const LazyUploadsPage = lazy(() => import('./UploadsPage'))
 
 function UploadsPage() {
   return (
@@ -23,7 +23,7 @@ interface Search {
   process_status?: string
 }
 
-export const uploadsRoute: Route<UploadsRequest, UploadsResponse, Search> = {
+const uploadsRoute: Route<UploadsRequest, UploadsResponse, Search> = {
   path: 'uploads',
   component: UploadsPage,
 
@@ -60,3 +60,5 @@ export const uploadsRoute: Route<UploadsRequest, UploadsResponse, Search> = {
     },
   }),
 }
+
+export default uploadsRoute

@@ -1,10 +1,13 @@
-import {NomadTreeNavigation, TreeData} from './TreeNavigation'
+import {
+  NomadTreeNavigation,
+  TreeData,
+} from '../../components/tree/TreeNavigation'
 import {useMemo} from 'react'
-import {cleanData} from './utils'
+import {cleanData} from '../../components/tree/utils'
 import {SxProps} from '../../utils/types'
-import {uploadRoute} from '../../pages/upload'
-import {useTreeNavigation} from '../../hooks/useTreeNavigation'
-import RenderTreeItems from './RenderTreeItems'
+import {uploadRoute} from './upload'
+import {useTreeNavigation} from '../../components/tree/useTreeNavigation'
+import RenderTreeItems from '../../components/tree/RenderTreeItems'
 import {UploadResponse} from '../../models/responseModels'
 import {RouteMatch} from '../../hooks/useRoute'
 

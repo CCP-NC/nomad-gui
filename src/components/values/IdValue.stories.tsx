@@ -6,7 +6,7 @@ import ValueControl from '../../components/values/ValueControl'
 import IdValue from '../../components/values/IdValue'
 
 const meta = {
-  title: 'Components/Values/IdValue',
+  title: 'components/values/IdValue',
   component: IdValue,
   decorators: [
     (Story) => (

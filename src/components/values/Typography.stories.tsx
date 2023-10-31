@@ -4,7 +4,7 @@ import React from 'react'
 import Typography from './TypographyStoryTemplate'
 
 const meta = {
-  title: 'Components/Values/Typography',
+  title: 'components/values/Typography',
   component: Typography,
   decorators: [
     (Story) => <Router route={{path: '/*', component: () => <Story />}} />,

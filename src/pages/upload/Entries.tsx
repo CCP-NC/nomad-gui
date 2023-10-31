@@ -4,7 +4,7 @@ import {EntriesResponse, EntryResponse} from '../../models/responseModels'
 import {useRoute} from '../../hooks/useRoute'
 import {useMemo} from 'react'
 import {MRT_ColumnDef} from 'material-react-table'
-import NomadTable from '../table/NomadTable'
+import NomadTable from '../../components/table/NomadTable'
 import {useLocation} from 'wouter'
 
 export default function Entries() {
@@ -43,13 +43,10 @@ export default function Entries() {
 
   return (
     <NomadTable
-      title='Entries'
       paginationType='page'
-      rowProps={{
-        onClick: (original) => {
-          if (typeof original.entry_id === 'string')
-            navigate(relativePath(original.entry_id))
-        },
+      onRowClick={(data) => {
+        if (typeof data.entry_id === 'string')
+          navigate(relativePath(data.entry_id))
       }}
       enableRowSelection={false}
       columns={columns}

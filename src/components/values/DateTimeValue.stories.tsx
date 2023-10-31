@@ -6,7 +6,7 @@ import ValueControl from '../../components/values/ValueControl'
 import DateTimeValue from '../../components/values/DateTimeValue'
 
 const meta = {
-  title: 'Components/Values/DateTimeValue',
+  title: 'components/values/DateTimeValue',
   component: DateTimeValue,
   decorators: [
     (Story) => (

@@ -1,14 +1,14 @@
 import type {Meta, StoryObj} from '@storybook/react'
 
-import {Router} from '../../hooks/useRoute'
-import NomadTable from './NomadTable'
 import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
+import {Router} from '../../hooks/useRoute'
+import NomadTable from './NomadTable'
 
 import {MenuItem} from '@mui/material'
 
 const meta = {
-  title: 'Components/table/NomadTable',
+  title: 'components/table/NomadTable',
   component: NomadTable,
   tags: ['autodocs'],
   decorators: [
@@ -56,7 +56,6 @@ const data = [
 
 export const BasicTable: Story = {
   args: {
-    title: 'BasicTable',
     paginationType: 'page',
     columns: columns,
     data: data,
@@ -68,14 +67,13 @@ export const BasicTable: Story = {
 
 export const TableWithRowActions: Story = {
   args: {
-    title: 'TableWithRowActions',
     paginationType: 'page',
     columns: columns,
     data: data,
     rowCount: 3,
     pageSize: 10,
     pageIndex: 0,
-    renderRowActionMenuItems: ({row}) => [
+    rowContextMenuItems: (row) => [
       <MenuItem key='edit' onClick={() => console.info('Edit', row)}>
         <EditIcon sx={{mr: 1}} />
         Edit

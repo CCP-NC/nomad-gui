@@ -5,7 +5,7 @@ import {Router} from '../../hooks/useRoute'
 import Page from './Page'
 
 const meta = {
-  title: 'Components/Page',
+  title: 'components/page/Page',
   component: Page,
   decorators: [
     (Story) => (

@@ -1,14 +1,13 @@
 import {PropsWithChildren, useMemo} from 'react'
-import Page from '../components/page/Page'
-import {useDataForRoute, useRouteData} from '../hooks/useData'
-import {Outlet, Route, useRoute} from '../hooks/useRoute'
-import {EntryRequest, MSectionRequest} from '../models/requestModels'
-import {EntryResponse, MSectionResponse} from '../models/responseModels'
+import Page from '../../components/page/Page'
+import {useDataForRoute, useRouteData} from '../../hooks/useData'
+import {Outlet, Route, useRoute} from '../../hooks/useRoute'
+import {EntryRequest, MSectionRequest} from '../../models/requestModels'
+import {EntryResponse, MSectionResponse} from '../../models/responseModels'
 
-import * as React from 'react'
-import {DetailView} from '../components/entry/DetailView'
-import {ArchiveTree} from '../components/navigation/ArchiveNavigation'
 import {Box, Paper} from '@mui/material'
+import {ArchiveTree} from './ArchiveNavigation'
+import {DetailView} from './DetailView'
 
 export const archiveRoute: Route<MSectionRequest, MSectionResponse> = {
   path: ':name',

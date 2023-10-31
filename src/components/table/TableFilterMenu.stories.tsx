@@ -4,7 +4,7 @@ import TableFilterMenu from './TableFilterMenu'
 import {Router} from '../../hooks/useRoute'
 
 const meta = {
-  title: 'Components/table/TableFilterMenu',
+  title: 'components/table/TableFilterMenu',
   component: TableFilterMenu,
   tags: ['autodocs'],
   decorators: [

@@ -1,5 +1,5 @@
 import {Box} from '@mui/material'
-import TableFilterMenu from '../table/TableFilterMenu'
+import TableFilterMenu from '../../components/table/TableFilterMenu'
 
 export default function UploadsTableFilterMenu() {
   return (

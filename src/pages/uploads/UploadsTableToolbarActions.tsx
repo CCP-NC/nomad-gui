@@ -1,8 +1,8 @@
-import {MRT_TableInstance} from 'material-react-table'
-import {UploadResponse} from '../../models/responseModels'
-import {IconButton, Tooltip} from '@mui/material'
 import CodeIcon from '@mui/icons-material/Code'
 import ReplayIcon from '@mui/icons-material/Replay'
+import {IconButton, Tooltip} from '@mui/material'
+import {MRT_TableInstance} from 'material-react-table'
+import {UploadResponse} from '../../models/responseModels'
 
 interface UploadsTableToolbarActionsProps {
   table: MRT_TableInstance<UploadResponse>

@@ -6,7 +6,7 @@ import ValueControl from '../../components/values/ValueControl'
 import TextValue from '../../components/values/TextValue'
 
 const meta = {
-  title: 'Components/Values/TextValue',
+  title: 'components/values/TextValue',
   component: TextValue,
   decorators: [
     (Story) => (

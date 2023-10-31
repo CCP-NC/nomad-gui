@@ -1,9 +1,12 @@
-import {NomadTreeNavigation, TreeData} from './TreeNavigation'
+import {
+  NomadTreeNavigation,
+  TreeData,
+} from '../../components/tree/TreeNavigation'
 import {useMemo} from 'react'
-import {entryRoute} from '../../pages/entry'
-import RenderTreeItems from './RenderTreeItems'
+import {entryRoute} from './entry'
+import RenderTreeItems from '../../components/tree/RenderTreeItems'
 import {SxProps} from '../../utils/types'
-import {useTreeNavigation} from '../../hooks/useTreeNavigation'
+import {useTreeNavigation} from '../../components/tree/useTreeNavigation'
 import {EntryRequest} from '../../models/requestModels'
 import {EntryResponse} from '../../models/responseModels'
 

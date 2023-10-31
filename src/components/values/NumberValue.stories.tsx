@@ -6,7 +6,7 @@ import NumberValue from '../../components/values/NumberValue'
 import {Box} from '@mui/material'
 
 const meta = {
-  title: 'Components/Values/NumberValue',
+  title: 'components/values/NumberValue',
   component: NumberValue,
   decorators: [
     (Story) => (

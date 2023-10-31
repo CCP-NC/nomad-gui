@@ -6,7 +6,7 @@ import ValueControl from '../../components/values/ValueControl'
 import CopyToClipboard from '../../components/values/CopyToClipboard'
 
 const meta = {
-  title: 'Components/Values/CopyToClipboard',
+  title: 'components/values/CopyToClipboard',
   component: CopyToClipboard,
   decorators: [
     (Story) => (

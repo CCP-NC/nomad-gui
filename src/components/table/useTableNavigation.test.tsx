@@ -1,10 +1,10 @@
-import {expect, vi} from 'vitest'
 import {renderHook} from '@testing-library/react'
+import {expect, vi} from 'vitest'
+import * as moduleWithUseSearch from '../../hooks/useSearch'
+import {JSONObject} from '../../utils/utils'
 import {useTableNavigation} from './useTableNavigation'
-import * as moduleWithUseSearch from './useSearch'
-import {JSONObject} from '../utils/utils'
 
-vi.mock('./useRoute', () => ({
+vi.mock('../../hooks/useRoute', () => ({
   useRoute: () => ({location: '/'}),
   useQuery: () => ({}),
 }))
