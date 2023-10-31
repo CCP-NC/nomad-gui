@@ -3,6 +3,7 @@ import {describe, expect, it, vi} from 'vitest'
 import ValueControl from './ValueControl'
 import CopyToClipboard from './CopyToClipboard'
 import userEvent from '@testing-library/user-event'
+import {act} from 'react-dom/test-utils'
 
 describe('CopyToClipboard Components', () => {
   it('plain', async () => {
@@ -20,11 +21,11 @@ describe('CopyToClipboard Components', () => {
     )
     const clipBoardButton = screen.getByRole('button')
     await expect(clipBoardButton).toBeInTheDocument()
-    await userEvent.hover(clipBoardButton)
+    await act(() => userEvent.hover(clipBoardButton))
     await waitFor(() =>
       expect(screen.getByText('Copy to clipboard')).toBeInTheDocument(),
     )
-    await userEvent.click(clipBoardButton)
+    await act(() => userEvent.click(clipBoardButton))
     await waitFor(() => expect(handleCopied).toBeCalled())
     await waitFor(() => expect(screen.getByText('Copied!')).toBeInTheDocument())
   })
@@ -51,7 +52,7 @@ describe('CopyToClipboard Components', () => {
     expect(value).toBeInTheDocument()
     const clipBoardButton = screen.getByRole('button')
     await expect(clipBoardButton).toBeInTheDocument()
-    await userEvent.click(clipBoardButton)
+    await act(() => userEvent.click(clipBoardButton))
     await waitFor(() => expect(handleCopied).toBeCalled())
     await waitFor(() => expect(handleCopied).toHaveBeenCalledWith('data: test'))
   })

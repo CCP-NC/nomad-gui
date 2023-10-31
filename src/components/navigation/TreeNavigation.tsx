@@ -9,7 +9,7 @@ import {
 } from '@mui/x-tree-view/TreeItem'
 import * as React from 'react'
 import {useLocation} from 'wouter'
-import {ReactNode, useCallback, useMemo, useState} from 'react'
+import {ReactNode, useCallback, useState} from 'react'
 import {useRoute} from '../../hooks/useRoute'
 import {TreeItemProps} from '@mui/x-tree-view/TreeItem'
 import {SxProps} from '../../utils/types'
@@ -174,7 +174,7 @@ function AccordionDetails(props: AccordionDetailsProps) {
 
 export const NomadTreeNavigation = (props: NavigationTreeProps) => {
   const {externalPath, onToggle, onNavigate, title, children, sx = []} = props
-  const {relativePath, fullMatch, index} = useRoute()
+  const {relativePath} = useRoute()
 
   const [, navigate] = useLocation()
   const [expandedNodes, setExpandedNodes] = useState<string[]>([

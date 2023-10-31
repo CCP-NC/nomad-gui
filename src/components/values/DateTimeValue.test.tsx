@@ -6,7 +6,7 @@ import DateTimeValue from './DateTimeValue'
 describe('DateTimeValue Components', () => {
   it('date', () => {
     render(
-      <ValueControl value={'2019-09-06T16:06:36+00:00'}>
+      <ValueControl value={'2019-09-06T16:06:36'}>
         <DateTimeValue variant={'date'} />
       </ValueControl>,
     )
@@ -16,7 +16,7 @@ describe('DateTimeValue Components', () => {
 
   it('time', () => {
     render(
-      <ValueControl value={'2019-09-06T16:06:36+00:00'}>
+      <ValueControl value={'2019-09-06T16:06:36'}>
         <DateTimeValue variant={'time'} />
       </ValueControl>,
     )
@@ -26,7 +26,7 @@ describe('DateTimeValue Components', () => {
 
   it('datetime', () => {
     render(
-      <ValueControl value={'2019-09-06T16:06:36+00:00'}>
+      <ValueControl value={'2019-09-06T16:06:36'}>
         <DateTimeValue variant={'datetime'} />
       </ValueControl>,
     )
