@@ -1,0 +1,46 @@
+import {TreeNavigation} from '../../components/tree/TreeNavigation'
+import {useRouteData} from '../../hooks/useData'
+import {UploadRequest} from '../../models/requestModels'
+import {
+  DirectoryResponse,
+  FileResponse,
+  UploadResponse,
+} from '../../models/responseModels'
+import FileIcon from '@mui/icons-material/InsertDriveFileOutlined'
+import DirectoryIcon from '@mui/icons-material/FolderOutlined'
+
+function cmpFiles(data: DirectoryResponse, a: string, b: string) {
+  const dataA = data[a] as DirectoryResponse | FileResponse
+  const dataB = data[b] as DirectoryResponse | FileResponse
+  if (dataA.m_is === 'Directory' && dataB.m_is === 'File') {
+    return -1
+  }
+  if (dataA.m_is === 'File' && dataB.m_is === 'Directory') {
+    return 1
+  }
+  return a.localeCompare(b)
+}
+
+export default function UploadFilesNavigation() {
+  const uploadData = useRouteData<UploadRequest, UploadResponse>()
+  return (
+    <TreeNavigation
+      initialData={uploadData.files || {}}
+      request={{'*': '*'}}
+      expandable={(item) => item.m_is === 'Directory'}
+      navMenuItemProps={(item) => {
+        if (item.m_is === 'Directory') {
+          return {
+            icon: <DirectoryIcon />,
+          }
+        } else {
+          return {
+            icon: <FileIcon />,
+          }
+        }
+      }}
+      cmpItems={cmpFiles}
+      path='files'
+    />
+  )
+}

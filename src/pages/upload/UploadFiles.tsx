@@ -1,6 +1,6 @@
 import {useRouteData} from '../../hooks/useData'
 import {Outlet, useRoute} from '../../hooks/useRoute'
-import {DirectoryRequest} from '../../models/requestModels'
+import {DirectoryRequest, FileRequest} from '../../models/requestModels'
 import {
   DirectoryResponse,
   FileResponse,
@@ -12,6 +12,7 @@ import NomadTable from '../../components/table/NomadTable'
 import {MRT_ColumnDef} from 'material-react-table'
 import {useMemo} from 'react'
 import {useLocation} from 'wouter'
+import {Typography} from '@mui/material'
 
 export interface FileResponseWithName extends FileResponse {
   name: string
@@ -24,12 +25,15 @@ export interface DirectoryResponseWithName {
   m_is?: MIs1
 }
 
-export default function Files() {
+export default function UploadFiles() {
   const {relativePath, isLeaf} = useRoute()
   const [, navigate] = useLocation()
-  const data = useRouteData<DirectoryRequest, DirectoryResponse>()
-  const pagination = data.m_response?.pagination
-  // adjusting the 1-based page index from API to 0-based index for the table
+  const data = useRouteData<
+    DirectoryRequest | FileRequest,
+    DirectoryResponse | FileResponse
+  >()
+
+  const pagination = (data as DirectoryResponse).m_response?.pagination
   const page = pagination?.page
   const pageIndex = page !== undefined ? page - 1 : 0
 
@@ -62,6 +66,10 @@ export default function Files() {
 
   if (!isLeaf) {
     return <Outlet />
+  }
+
+  if (data.m_is === 'File') {
+    return <Typography>A file</Typography>
   }
 
   return (

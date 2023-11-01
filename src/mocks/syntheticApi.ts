@@ -1,13 +1,66 @@
-import {UploadProcDataPagination} from '../models/requestModels'
-import {JSONObject} from '../utils/utils'
+import {GraphRequest, UploadProcDataPagination} from '../models/requestModels'
+import {GraphResponse} from '../models/responseModels'
+import {JSONObject} from './../utils/utils'
 
 function createEntry(id: string): JSONObject {
   return {
     entry_id: id,
     mainfile_path: `mainfile-for-${id}`,
     archive: {
-      material: 'Material data ...',
+      m_is: 'MSection',
+      subSection: {
+        m_is: 'MSection',
+        quantity: {
+          m_is: 'MValue',
+          value: 'value',
+        },
+      },
+      material: {
+        m_is: 'MSection',
+        name: {
+          m_is: 'MValue',
+          value: 'Material data ...',
+        },
+      },
     },
+  }
+}
+
+function createEntities(
+  count: number,
+  factory: (index: number) => [string, JSONObject],
+): JSONObject {
+  return Array.from(Array(count).keys()).reduce((current, index) => {
+    const [key, value] = factory(index)
+    return {
+      ...current,
+      [key]: value,
+    }
+  }, {})
+}
+
+function createDirectory(
+  depth: number = 0,
+  prototype?: JSONObject,
+  directories?: number,
+  files?: number,
+): JSONObject {
+  return {
+    m_is: 'Directory',
+    ...(directories && depth > 0
+      ? createEntities(directories, (index) => {
+          return [
+            `subDirectory${index}`,
+            createDirectory(depth - 1, prototype, directories, files),
+          ]
+        })
+      : {}),
+    ...(files
+      ? createEntities(files, (index) => {
+          return [`file${index}`, {m_is: 'File', size: 1024}]
+        })
+      : {}),
+    ...(prototype || {}),
   }
 }
 
@@ -18,30 +71,12 @@ function createUpload(id: string, entries: number): JSONObject {
     process_status: ['PROCESS', 'READY', 'FAILED', 'SUCCESS'][
       Math.floor(Math.random() * 4)
     ],
-    entries: Array.from(Array(entries).keys()).reduce((current, index) => {
-      const id = `e${index}`
-      return {
-        ...current,
-        [id]: createEntry(id),
-      }
-    }, {}),
-    files: {
-      d0: {
-        size: 10,
-        d0_1: {
-          size: 10,
-          f1: {
-            size: 10,
-          },
-        },
-      },
-      d1: {
-        size: 10,
-        f1: {
-          size: 10,
-        },
-      },
-    },
+    upload_create_time: '2020-05-13T07:46:51.000Z',
+    entries: createEntities(entries, (index) => {
+      const entryId = `e${index}`
+      return [entryId, createEntry(entryId)]
+    }),
+    files: createDirectory(3, {}, 3, 10),
   }
 }
 
@@ -79,7 +114,7 @@ function sortData(
   return sortedData
 }
 
-function _get_page_and_page_size(pagination: UploadProcDataPagination): {
+function getEffectivePagination(pagination: UploadProcDataPagination): {
   page: number
   page_size: number
 } {
@@ -107,12 +142,21 @@ function _get_page_and_page_size(pagination: UploadProcDataPagination): {
   }
 }
 
-export function filterData(
-  request: JSONObject,
+function filterData(
+  request: JSONObject | '*',
   data: JSONObject,
   response?: JSONObject,
 ): JSONObject {
   response = response || ({} as JSONObject)
+  if (request === '*') {
+    for (const key of Object.keys(data)) {
+      if (typeof data[key] === 'object') {
+        continue
+      }
+      response[key] = data[key]
+    }
+    return response
+  }
   for (const key of Object.keys(request)) {
     if (key === '*') {
       // we add this later
@@ -140,7 +184,7 @@ export function filterData(
       ?.pagination as UploadProcDataPagination
     const order = pagination?.order
     const order_by = pagination?.order_by
-    const effectivePagination = _get_page_and_page_size(pagination)
+    const effectivePagination = getEffectivePagination(pagination)
     if (
       typeof order_by === 'string' &&
       typeof order === 'string' &&
@@ -166,12 +210,23 @@ export function filterData(
     }
 
     for (const key of Object.keys(data).filter(paginationFilter)) {
-      response[key] = filterData(
-        globRequest,
-        data[key] as JSONObject,
-        response[key] as JSONObject,
-      )
+      if (key.startsWith('m_')) {
+        response[key] = data[key]
+      } else {
+        response[key] = filterData(
+          globRequest,
+          data[key] as JSONObject,
+          response[key] as JSONObject,
+        )
+      }
     }
   }
+  return response
+}
+
+export function callSyntheticApi(request: GraphRequest): GraphResponse {
+  console.log('### api request', JSON.stringify(request, null, 2))
+  const response = filterData(request as JSONObject, data)
+  console.log('### api response', response)
   return response
 }

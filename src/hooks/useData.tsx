@@ -1,7 +1,7 @@
 import {useEffect, useMemo, useRef, useState} from 'react'
 import {Route, RouteMatch} from '../hooks/useRoute'
 import api from '../utils/api'
-import {DefaultToObject, JSONObject} from '../utils/utils'
+import {DefaultToObject, JSONObject, JSONValue} from '../utils/utils'
 import {useRoute} from './useRoute'
 
 class DoesNotExistError extends Error {
@@ -9,6 +9,35 @@ class DoesNotExistError extends Error {
     super(message)
     this.name = 'DoesNotExist'
   }
+}
+
+/**
+ * Returns a new request object that reduces all keys with path separators
+ * in the given request. E.g. `{uploads/id:{'*':'*'}}` will become `{uploads:{id:{'*':'*'}}}`.
+ */
+export function normalizeGraph(request: JSONObject): JSONObject {
+  function expandPaths(path: string, obj: JSONValue): JSONObject {
+    const pathSegments = path.split('/')
+    const result = {} as JSONObject
+    pathSegments.reduce(
+      (currentRequest: JSONObject, pathSegment: string, index) => {
+        const isLast = index === pathSegments.length - 1
+        const next = isLast ? (obj as JSONObject) : {}
+        currentRequest[pathSegment] = next
+        return next
+      },
+      result,
+    )
+    return result
+  }
+  const result = {} as JSONObject
+  Object.keys(request).forEach((key) => {
+    const value = request[key]
+    const normalizedValue =
+      typeof value === 'object' ? normalizeGraph(value as JSONObject) : value
+    Object.assign(result, expandPaths(key, normalizedValue))
+  })
+  return result
 }
 
 function getQueryKey(match: RouteMatch) {
@@ -83,17 +112,26 @@ export function routerLoader(match: RouteMatch[], search: unknown) {
   }
 }
 
+export type UseDataArgs<Request, Response> = {
+  request?: Request
+  initialData?: DefaultToObject<Response>
+  update?: boolean
+}
+
 export default function useData<
   Q extends object = JSONObject,
   R extends object = JSONObject,
->(request: Q) {
+>({request, update = true, initialData}: UseDataArgs<Q, R>) {
   const requestRef = useRef<Q | undefined>(request)
   requestRef.current = request
   const [data, setData] = useState<JSONObject | undefined>()
   useEffect(() => {
+    if (!request || !update) {
+      return
+    }
     const fetch = async () => {
       requestRef.current = request
-      const result = await api(request as JSONObject)
+      const result = await api(normalizeGraph(request as JSONObject))
       if (requestRef.current === request) {
         setData(result as JSONObject)
       }
@@ -104,23 +142,47 @@ export default function useData<
     }
   }, [requestRef, setData, request])
 
-  return data as R | undefined
+  return data || initialData
 }
 
-export function useDataForRoute<Request = JSONObject, Response = JSONObject>(
-  request: Request,
+export type UseDataForRouteArgs<Request, Response> = UseDataArgs<
+  Request,
+  Response
+> & {
+  route?: Route<Request, Response>
+}
+
+export function useDataForRoute<Request = JSONObject, Response = JSONObject>({
+  request,
+  initialData,
+  update = true,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  route?: Route<Request, Response>,
-): DefaultToObject<Response> | undefined {
+  route,
+}: UseDataForRouteArgs<Request, Response>):
+  | DefaultToObject<Response>
+  | undefined {
   const {match} = useRoute()
-  const fullQuery = useMemo(() => {
-    return createQueryForRoute(match, (current) => {
+
+  // We stringify the request. To only cause useData when the request
+  // is different. Otherwise, changes on the route that do not affect the
+  // request, will still cause new API calls.
+  const fullRequestString = useMemo(() => {
+    if (!request) {
+      return undefined
+    }
+    const fullRequest = createQueryForRoute(match, (current) => {
       if (current === match[match.length - 1]) {
         return request as JSONObject
       }
     })
+    return JSON.stringify(fullRequest)
   }, [match, request])
-  const data = useData(fullQuery)
+
+  const fullRequest = useMemo(() => {
+    return fullRequestString ? JSON.parse(fullRequestString) : undefined
+  }, [fullRequestString, update])
+
+  const data = useData({request: fullRequest, update})
 
   if (data) {
     return getQueryDataForRoute(match, data)[
@@ -128,7 +190,7 @@ export function useDataForRoute<Request = JSONObject, Response = JSONObject>(
     ] as DefaultToObject<Response>
   }
 
-  return data
+  return data || initialData
 }
 
 export type RouteResponse<T> = T extends Route<unknown, infer Response, unknown>

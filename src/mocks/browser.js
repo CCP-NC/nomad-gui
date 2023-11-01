@@ -1,18 +1,18 @@
 import { setupWorker, rest } from 'msw'
-import { filterData, data } from './mockApi'
-import {responses as defaultResponses} from './mockResponses'
+import { callSyntheticApi } from './syntheticApi'
+import { responses as defaultResponses } from './mockResponses'
 
 
 // This function dynamically loads a js file and gets the matching object based on query text.
 // The js file is either defined in the global window object as the MOCKFILE
-// or it defaults to the mockResponses.js file. 
+// or it defaults to the mockResponses.js file.
 async function fetchMockedResponse(text) {
   if (!window.MOCKFILE) {
     return defaultResponses[text]
   }
   // vite cannot analyze dyanmic import formats, and only supports loading js files dynamically
-  const {responses} = await import(window.MOCKFILE
-  /* @vite-ignore */
+  const { responses } = await import(window.MOCKFILE
+    /* @vite-ignore */
   )
   return responses[text]
 }
@@ -24,15 +24,15 @@ const handlers = [
   rest.post(import.meta.env.VITE_API_URL, async (req, res, ctx) => {
     // await new Promise(resolve => setTimeout(resolve, 500))
     const text = await req.text()
-     
-		let response = import.meta.env.VITE_MOCKED_RESPONSES == "JSON_DATA" 
-			? await fetchMockedResponse(text) : filterData(req.body, data)
 
-		if (!response) {
-		  console.log("Mocked response was undefined, falling back on using on-the-fly generated data", text)
-		  response = filterData(req.body, data)
-		}
-		
+    let response = import.meta.env.VITE_MOCKED_RESPONSES == "JSON_DATA"
+      ? await fetchMockedResponse(text) : callSyntheticApi(req.body)
+
+    if (!response) {
+      console.log("Mocked response was undefined, falling back on using on-the-fly generated data", text)
+      response = callSyntheticApi(req.body)
+    }
+
     return res(
       ctx.status(200),
       ctx.json(response),

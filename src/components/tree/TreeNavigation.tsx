@@ -1,244 +1,155 @@
-import {Box, Tooltip, Typography} from '@mui/material'
-import {TreeView} from '@mui/x-tree-view/TreeView'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import ChevronRightIcon from '@mui/icons-material/ChevronRight'
-import {
-  TreeItem,
-  TreeItemContentProps,
-  useTreeItem,
-} from '@mui/x-tree-view/TreeItem'
-import * as React from 'react'
+import {useCallback, useEffect, useMemo, useState} from 'react'
 import {useLocation} from 'wouter'
-import {ReactNode, useCallback, useState} from 'react'
+import {useDataForRoute} from '../../hooks/useData'
 import {useRoute} from '../../hooks/useRoute'
-import {TreeItemProps} from '@mui/x-tree-view/TreeItem'
-import {SxProps} from '../../utils/types'
-import ArrowForwardIosSharpIcon from '@mui/icons-material/ArrowForwardIosSharp'
-import MuiAccordion, {AccordionProps} from '@mui/material/Accordion'
-import MuiAccordionSummary, {
-  AccordionSummaryProps,
-} from '@mui/material/AccordionSummary'
-import MuiAccordionDetails, {
-  AccordionDetailsProps,
-} from '@mui/material/AccordionDetails'
-import FolderCopyOutlinedIcon from '@mui/icons-material/FolderCopyOutlined'
-import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined'
-import clsx from 'clsx'
-import {unwrapPath} from './utils'
+import {JSONObject} from '../../utils/utils'
+import NavMenuItem, {NavMenuItemProps} from '../page/NavMenuItem'
 
-export type TreeData<T> = {
-  [key: string]: T | TreeData<T>
-}
-
-export interface NavigationTreeProps extends SxProps {
-  onNavigate?: (path: string, type: string) => void
-  onToggle?: (paths: string[], type: string) => void
-  children: ReactNode
-  title: string
-  externalPath?: string
-}
-
-const CustomContent = React.forwardRef(function CustomContent(
-  props: TreeItemContentProps,
-  ref,
+function TreeNavMenuItem<Response extends object = JSONObject>(
+  props: TreeNavigationProps<Response>,
 ) {
   const {
-    classes,
-    className,
-    label,
-    nodeId,
-    icon: iconProp,
-    expansionIcon,
-    displayIcon,
+    path = '',
+    initialData,
+    expandable,
+    request,
+    navMenuItemProps,
+    depth = 0,
   } = props
-
-  const {
-    disabled,
-    expanded,
-    selected,
-    focused,
-    handleExpansion,
-    handleSelection,
-    preventSelection,
-  } = useTreeItem(nodeId)
-
-  const icon = iconProp || expansionIcon || displayIcon
-
-  const handleMouseDown = (
-    event: React.MouseEvent<HTMLDivElement, MouseEvent>,
-  ) => {
-    preventSelection(event)
-  }
-
-  const handleExpansionClick = (
-    event: React.MouseEvent<HTMLDivElement, MouseEvent>,
-  ) => {
-    handleExpansion(event)
-  }
-
-  const handleSelectionClick = (
-    event: React.MouseEvent<HTMLDivElement, MouseEvent>,
-  ) => {
-    handleSelection(event)
-  }
-
-  return (
-    <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        padding: 2,
-        m: '0.15rem',
-      }}
-      className={clsx(className, classes.root, {
-        [classes.expanded]: expanded,
-        [classes.selected]: selected,
-        [classes.focused]: focused,
-        [classes.disabled]: disabled,
-      })}
-      onMouseDown={handleMouseDown}
-      ref={ref as React.Ref<HTMLDivElement>}
-    >
-      <div onClick={handleExpansionClick} className={classes.iconContainer}>
-        {icon}
-      </div>
-      <Tooltip title={label} placement='right-end'>
-        <Typography
-          onClick={handleSelectionClick}
-          component='div'
-          className={classes.label}
-          sx={{
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-          }}
-        >
-          {label}
-        </Typography>
-      </Tooltip>
-    </Box>
-  )
-})
-
-export const NomadTreeItem = React.forwardRef(function NomadTreeItem(
-  props: TreeItemProps,
-  ref: React.Ref<HTMLLIElement>,
-) {
-  return <TreeItem ContentComponent={CustomContent} {...props} ref={ref} />
-})
-
-const Accordion = (props: AccordionProps) => {
-  return (
-    <MuiAccordion
-      disableGutters
-      square
-      sx={{borderRadius: '10px', display: 'row'}}
-      {...props}
-    />
-  )
-}
-
-const AccordionSummary = (props: AccordionSummaryProps) => {
-  return (
-    <MuiAccordionSummary
-      expandIcon={<ArrowForwardIosSharpIcon sx={{fontSize: '0.9rem'}} />}
-      sx={(theme) => ({
-        backgroundColor:
-          theme.palette.mode === 'dark'
-            ? 'rgba(255, 255, 255, .05)'
-            : 'rgba(220,220,220)',
-        borderRadius: '10px',
-        flexDirection: 'row-reverse',
-        '& .MuiAccordionSummary-expandIconWrapper.Mui-expanded': {
-          transform: 'rotate(90deg)',
-        },
-        '& .MuiAccordionSummary-content': {
-          marginLeft: theme.spacing(1),
-        },
-      })}
-      {...props}
-    />
-  )
-}
-
-function AccordionDetails(props: AccordionDetailsProps) {
-  return (
-    <MuiAccordionDetails
-      sx={(theme) => ({
-        padding: theme.spacing(2),
-      })}
-      {...props}
-    />
-  )
-}
-
-export const NomadTreeNavigation = (props: NavigationTreeProps) => {
-  const {externalPath, onToggle, onNavigate, title, children, sx = []} = props
-  const {relativePath} = useRoute()
-
+  const isExpandable = expandable(initialData)
   const [, navigate] = useLocation()
-  const [expandedNodes, setExpandedNodes] = useState<string[]>([
-    ...unwrapPath(externalPath as string),
-  ])
-  const [accordionExpanded, setAccordionExpanded] = useState<string | false>(
-    title,
+  const {fullMatch, index, relativePath} = useRoute()
+  const selectedPath = useMemo(
+    () =>
+      fullMatch
+        .slice(index + 1)
+        .map((match) => match.path)
+        .join('/'),
+    [fullMatch, index],
   )
+  const expandedBySelection = selectedPath.substring(0, path.length) === path
+  const [expanded, setExpanded] = useState<boolean>()
 
-  const handleExpand =
-    (title: string) => (event: React.SyntheticEvent, newExpanded: boolean) => {
-      setAccordionExpanded(newExpanded ? title : false)
+  useEffect(() => {
+    if (expandedBySelection && isExpandable) {
+      setExpanded(true)
     }
+  }, [expandedBySelection, setExpanded])
 
-  const changeRoute = useCallback(
-    (nodeId: string, type: string) => {
-      nodeId
-        ? navigate(relativePath([type, nodeId].join('/')))
-        : navigate(relativePath(type))
-    },
-    [relativePath],
+  const fullRequest = useMemo(
+    () => (path === '' ? request : {[path]: request}),
+    [path],
   )
+  const routeData = useDataForRoute({
+    request: fullRequest,
+    update: !!expanded,
+  })
+  const data = routeData
+    ? (path.split('/').reduce((current: JSONObject, key: string) => {
+        return current[key] as JSONObject
+      }, routeData as JSONObject) as Response)
+    : initialData
 
-  const handleToggle = (e: React.SyntheticEvent, nodeIds: string[]) => {
-    onToggle && onToggle(nodeIds, title.toLowerCase())
-    setExpandedNodes(nodeIds)
-  }
+  const handleSelect = useCallback(() => {
+    navigate(relativePath(path))
+  }, [navigate, relativePath])
 
-  const handleSelect = (event: React.SyntheticEvent, nodeId: string) => {
-    setExpandedNodes((nodes) => [...nodes, nodeId])
-    onNavigate && onNavigate(nodeId, title.toLowerCase())
-    changeRoute(nodeId, title.toLowerCase())
-  }
+  const handleToggle = useCallback(() => {
+    setExpanded((value) => !value)
+  }, [setExpanded])
+
+  const pathSegments = path.split('/')
 
   return (
-    <Accordion
-      expanded={accordionExpanded === title}
-      onChange={handleExpand(title)}
+    <NavMenuItem
+      {...(navMenuItemProps?.(data) || {})}
+      depth={depth}
+      label={pathSegments[pathSegments.length - 1]}
+      expandable={isExpandable}
+      alignWithExpandIcons
+      selected={path === selectedPath}
+      onSelect={handleSelect}
+      onToggle={handleToggle}
+      expanded={expanded}
     >
-      <AccordionSummary
-        aria-controls='tree-panel-content'
-        id='ptree-panel-header'
-      >
-        {title === 'Files' ? (
-          <FolderCopyOutlinedIcon fontSize='small' />
-        ) : (
-          <AssessmentOutlinedIcon fontSize='small' />
-        )}
-        <Typography sx={{paddingLeft: '5px'}}>{title}</Typography>
-      </AccordionSummary>
-      <AccordionDetails>
-        <TreeView
-          aria-label='tree'
-          expanded={[...unwrapPath(externalPath as string), ...expandedNodes]}
-          defaultCollapseIcon={<ExpandMoreIcon />}
-          defaultExpandIcon={<ChevronRightIcon />}
-          defaultSelected={externalPath}
-          onNodeSelect={handleSelect}
-          onNodeToggle={handleToggle}
-          sx={[...(Array.isArray(sx) ? sx : [sx])]}
-        >
-          {children}
-        </TreeView>
-      </AccordionDetails>
-    </Accordion>
+      {data && expandable(data) && (
+        <TreeNavigation
+          {...props}
+          initialData={data}
+          path={path}
+          depth={depth + 1}
+        />
+      )}
+    </NavMenuItem>
+  )
+}
+
+export type TreeNavigationProps<Response> = {
+  /**
+   * The root node data, e.g. from useRouteData. The data will be updated
+   * when the node is expanded and collapsed
+   */
+  initialData: Response
+  /**
+   * The path relative the route of the rendering component. The path
+   * has to work for both the routing and API.
+   */
+  path?: string
+  /**
+   * How to deep to render the TreeNavigation. Default is 0.
+   */
+  depth?: number
+  /**
+   * The request object that is used to fetch children.
+   */
+  request: Response
+  /**
+   * Determines if a tree item is supposed to be expandable
+   */
+  expandable: (item: Response) => boolean
+  /**
+   * Provides additional NavMenuItemProps like label or icons that
+   * are used to render the tree items.
+   */
+  navMenuItemProps?: (item: Response) => Partial<NavMenuItemProps>
+  /**
+   * Comparison function that is used to determine the order of children.
+   * @param data - The data of the node with all the children
+   * @param a - The key of the first child
+   * @param b - The key of the second child
+   */
+  cmpItems?: (data: Response, a: string, b: string) => number
+}
+
+/**
+ * Renders nested NavMenuItems to create a tree navigation based on the
+ * given props.
+ */
+export function TreeNavigation<Response extends object = JSONObject>(
+  props: TreeNavigationProps<Response>,
+) {
+  const {path, initialData, cmpItems} = props
+
+  return (
+    <>
+      {Object.keys(initialData)
+        .filter((key) => !key.startsWith('m_'))
+        .toSorted((a, b) =>
+          cmpItems ? cmpItems(initialData, a, b) : a.localeCompare(b),
+        )
+        .map((key) => {
+          const childData = (initialData as JSONObject)[key] as Response
+          const childPath = path ? `${path}/${key}` : key
+
+          return (
+            <TreeNavMenuItem
+              key={childPath}
+              {...props}
+              path={childPath}
+              initialData={childData}
+            />
+          )
+        })}
+    </>
   )
 }

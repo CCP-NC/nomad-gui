@@ -560,4 +560,43 @@ describe('useRoute', () => {
       expect(global.console.error).toBeCalledTimes(0)
     })
   })
+
+  // This would be a nice optional property to have in some cases.
+  // Maybe during a refactor of useRoute
+  // it('should not re-render parent component on child route change', async () => {
+  //   const countParentRender = vi.fn()
+  //   const countChildRender = vi.fn()
+
+  //   const route = {
+  //     path: '',
+  //     component: Parent,
+  //     children: [
+  //       {
+  //         path: ':id',
+  //         component: Child,
+  //       },
+  //     ],
+  //   }
+
+  //   function Parent() {
+  //     countParentRender()
+  //     return <Outlet />
+  //   }
+
+  //   function Child() {
+  //     countChildRender()
+  //     return <div>child</div>
+  //   }
+
+  //   window.history.replaceState(null, '', '/child1')
+  //   render(<Router route={route} />)
+
+  //   expect(countParentRender).toBeCalledTimes(1)
+  //   expect(countChildRender).toBeCalledTimes(1)
+
+  //   await act(() => window.history.pushState(null, '', '/child2'))
+
+  //   expect(countChildRender).toBeCalledTimes(2)
+  //   expect(countParentRender).toBeCalledTimes(1)
+  // })
 })

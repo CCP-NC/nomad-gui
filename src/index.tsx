@@ -12,7 +12,7 @@ import {aboutRoute} from './pages/about'
 import {devRoute} from './pages/dev'
 import {entryRoute} from './pages/entry/entry'
 import {indexRoute} from './pages/index'
-import {uploadRoute} from './pages/upload/upload'
+import uploadRoute from './pages/upload/uploadRoute'
 import uploadsRoute from './pages/uploads/uploadsRoute'
 import reportWebVitals from './reportWebVitals'
 
@@ -50,11 +50,11 @@ const rootRoute = {
 
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement)
 root.render(
-  <React.StrictMode>
-    <Theme>
-      <Router route={rootRoute} loader={routerLoader} />
-    </Theme>
-  </React.StrictMode>,
+  // <React.StrictMode>
+  <Theme>
+    <Router route={rootRoute} loader={routerLoader} />
+  </Theme>,
+  // </React.StrictMode>,
 )
 
 // If you want to start measuring performance in your app, pass a function
