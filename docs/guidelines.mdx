@@ -1,0 +1,173 @@
+# Guidelines
+
+These are guidelines, not rules. Otherwise, obey them.
+
+**TODO** Add example code for all patterns
+
+## Files and directories
+
+Generic components and hooks that are used everywhere are placed in the respective
+top level directories for `hooks` and `components`.
+All page routes and components go into the `pages` directory.
+
+Modules that match thematically can be put into sub-derectories. Therefore,
+all components and hooks that are are only used in a single parent page or component
+go into the respective sub-directory of that parent. Further nesting
+is allowed.
+
+Module names should be specific, even if their are in sub-directories that
+would otherwise already make them specific.
+
+Good:
+
+- `/pages/uploads/uploadsRoute.tsx`
+- `/pages/uploads/UploadsTable.tsx`
+- `/pages/uploads/files/FileTable.tsx`
+- `/components/table/NomadTable.tsx`
+- `/components/table/useTableNavigation.tsx`
+- `/hooks/useRoute.tsx`
+
+Bad:
+
+- `/components/uploads/UploadsTable`
+- `/pages/uploads/Table`
+
+## Component
+
+### Modules
+
+Exported components should get their own module of the same name and be exported
+as default. Other exports, e.g. for interfaces for props, are possible.
+
+Stories and test modules go into the same directory and module are named
+consistently:
+
+- `Page.tsx`
+- `Page.stories.tsx`
+- `Page.test.tsx` (unit tests)
+- `Page.spec.tsx` (e2e tests)
+
+### Functions or closures
+
+? TODO ?
+
+### Component names
+
+- be specific
+- use re-occuring terminology: `...Table`, `...Actions`, `...Page`
+- use existing terminology when using components from other libraries: `UploadButton`, `UserAutocomplete`
+- avoid denominating a layout quality: `CreateActions` (good), `CreateActionsRow` (bad)
+- prefix components that logically belong together: `UploadsPage`, `UploadsTable`, `UploadsTableActions`
+
+### Prop names
+
+- consistent names: `to`, `value`, `data`, `on<"Event">`
+- pair props, especially for controlled components, e.g. `value` and `onChange`
+
+### Variables
+
+- use mostly `const`, but prefer `let` over complex nested `?`-operator expressions
+- use naming conventions: `handle<Event>`, `has<Condition>`, `props`, `<component>Props`
+- pair names for useState: `<someState>`, `setSomeState`
+- certain names require a certain type: `onClick: () => void`, `component: React.ElementType`
+- avoid: `otherProps`, `restProps`
+
+### Prop types
+
+- ? intefaces or types or both ?
+- always define prop types in an extra interface or type
+- make use of typescript and extend interfaces and type
+- be familier with typescript's [utility types](https://www.typescriptlang.org/docs/handbook/utility-types.html)
+- document all props
+
+### Controlled vs uncontrolled components
+
+- make a concience decision if your component is controlled or not
+- if in doubt, make it a controlled component
+- only have state in a controlled component, if it is really independed of the props
+- use consisted names for controlled props: `value`, `onChange`, `<prop>`, `on<Prop>Change`.
+
+### useState
+
+- Use an update function whereever sensible, avoid using the variable for the
+  current state value: `setValue(value => value + 1)` and not `setValue(value + 1)`.
+- _Do never_ use `useState` for derived state. Don't store states derived from
+  other states, don't store states derived from props. Try to be sensitive for
+  these and always question if state is atomic and if you really need to use
+  `useState`.
+
+### React.memo
+
+- Do not memo as a reflex.
+- Do not memo if the component is always composed in a state-less component. Memo this containing component instead.
+
+### React.forwardRef
+
+- be familier with [React.forwardRef](https://react.dev/reference/react/forwardRef) and know when to use them:
+
+### useMemo, useCallback
+
+- There are tree reasons to memo:
+  - keep object identity
+  - derive a new value from a dependency
+  - performance
+- Know your reasoning and weight the costs
+- As a rule of thumb: memo object, arrays, and function not primitive values.
+
+### useEffect
+
+- Always return a function to unregister the effect.
+- Avoid `useEffect` and encapsulate effects in hooks and think about existing
+  hooks that might already give you an effect.
+
+### other hooks
+
+- Get familier with [`react-use`](https://github.com/streamich/react-use) first.
+- Prefer custom hooks over direct use of `useEffect`, `useContext`.
+
+### using contexts
+
+- consistent naming:
+
+```tsx
+interface MyContextValue {...}
+const MyContext = React.createContext<MyContextValue | null>(null)
+const myContextValue = {...}
+<MyContext.Provider value={myContextValue}>...</MyContext.Provider>
+function useMy() {...}
+```
+
+- Usually you have a component that contains the provider. The module of this
+  component should export a hook `useMy` instead of the context itself.
+
+### Themes, `styled`, `SX`, etc.
+
+- Consider `styled` for low-level components, follow the MUI guideless and use `generateUtilityClasses` to produce fixed class names
+- For all other components stick to `SX`
+
+### Test
+
+- always mock the API
+- don't produce console.log or warnings
+- consistent use of describe and it
+- parameterize `it.each` when appropriate, otherwise keep tests clean and
+  straightforward. _Spagethi_ tests are fine.
+
+### Stories
+
+TODO
+
+## Hooks
+
+TODO
+
+## Using the API
+
+For now the UI app should be developed against a synthetic API first. We still
+need to figure out what the UI should be. Using a synthetic API makes it
+easier to run and debug the UI quickly. This fake API is build on top of
+API models to provide some safety.
+
+## Utilities
+
+TODO
