@@ -81,12 +81,12 @@ export default function NavMenuItem({
   return (
     <Box sx={{marginY: 0}}>
       <ButtonBase
-        // disabled={selected}
         sx={{
           display: 'flex',
           flexDirection: 'row',
           paddingX: 1,
           paddingY: 1,
+          paddingLeft: (theme) => theme.spacing(depth * 2 + 1),
           width: '100%',
           justifyContent: 'start',
           ...(selected && {
@@ -99,7 +99,6 @@ export default function NavMenuItem({
         onClick={handleItemClick}
         {...buttonBaseProps}
       >
-        <Box sx={{width: (theme) => theme.spacing(depth * 2)}} />
         {expandIconPosition === 'start' && collapseButton}
         {icon && (
           <Box

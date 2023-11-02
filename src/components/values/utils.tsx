@@ -1,5 +1,3 @@
-import {isNil} from 'lodash'
-
 /**
  * Determines the data type of the given metainfo.
  *
@@ -85,7 +83,7 @@ export function formatNumber(
   decimals = 3,
 ) {
   // Nill values
-  if (isNil(value)) {
+  if (value == null) {
     return value
   }
   // Zero

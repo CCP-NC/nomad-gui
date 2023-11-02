@@ -1,94 +1,9 @@
 import {GraphRequest, UploadProcDataPagination} from '../models/requestModels'
 import {GraphResponse} from '../models/responseModels'
 import {JSONObject} from './../utils/utils'
+import * as syntheticApiData from './syntheticApi.data.json'
 
-function createEntry(id: string): JSONObject {
-  return {
-    entry_id: id,
-    mainfile_path: `mainfile-for-${id}`,
-    archive: {
-      m_is: 'MSection',
-      subSection: {
-        m_is: 'MSection',
-        quantity: {
-          m_is: 'MValue',
-          value: 'value',
-        },
-      },
-      material: {
-        m_is: 'MSection',
-        name: {
-          m_is: 'MValue',
-          value: 'Material data ...',
-        },
-      },
-    },
-  }
-}
-
-function createEntities(
-  count: number,
-  factory: (index: number) => [string, JSONObject],
-): JSONObject {
-  return Array.from(Array(count).keys()).reduce((current, index) => {
-    const [key, value] = factory(index)
-    return {
-      ...current,
-      [key]: value,
-    }
-  }, {})
-}
-
-function createDirectory(
-  depth: number = 0,
-  prototype?: JSONObject,
-  directories?: number,
-  files?: number,
-): JSONObject {
-  return {
-    m_is: 'Directory',
-    ...(directories && depth > 0
-      ? createEntities(directories, (index) => {
-          return [
-            `subDirectory${index}`,
-            createDirectory(depth - 1, prototype, directories, files),
-          ]
-        })
-      : {}),
-    ...(files
-      ? createEntities(files, (index) => {
-          return [`file${index}`, {m_is: 'File', size: 1024}]
-        })
-      : {}),
-    ...(prototype || {}),
-  }
-}
-
-function createUpload(id: string, entries: number): JSONObject {
-  return {
-    upload_id: id,
-    upload_name: `Upload for ${id}`,
-    process_status: ['PROCESS', 'READY', 'FAILED', 'SUCCESS'][
-      Math.floor(Math.random() * 4)
-    ],
-    upload_create_time: '2020-05-13T07:46:51.000Z',
-    entries: createEntities(entries, (index) => {
-      const entryId = `e${index}`
-      return [entryId, createEntry(entryId)]
-    }),
-    files: createDirectory(3, {}, 3, 10),
-  }
-}
-
-export const data = {
-  uploads: Array.from(Array(10).keys()).reduce((current, index) => {
-    const id = `p${index}`
-    return {
-      ...current,
-      [id]: createUpload(id, 10),
-    }
-  }, {}),
-}
+export const data = syntheticApiData
 
 function sortData(
   data: JSONObject,
