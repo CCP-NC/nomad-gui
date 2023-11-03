@@ -1,5 +1,2 @@
 src/reportWebVitals.ts
 src/models/*
-src/mocks/browser.js
-src/mocks/handlers.js
-src/mocks/server.js

@@ -1,81 +1,105 @@
-import {
-  DirectoryResponse,
-  FileResponse,
-  UploadResponse,
-} from '../models/responseModels'
-import {callSyntheticApi, data} from './syntheticApi'
+import {vi} from 'vitest'
+import {callSyntheticApi} from './syntheticApi'
+import {EntriesResponse, UploadResponse} from '../models/responseModels'
 
-describe('api data', () => {
-  it('exits', () => {
-    expect(Object.keys(data.uploads)).toHaveLength(10)
-  })
-})
-
-describe('uploads', () => {
-  it('queries', () => {
-    const response = callSyntheticApi({uploads: {'*': '*'}})
-    expect(response.uploads).toBeTruthy
-    expect(response.uploads).toHaveProperty('m_response')
-    expect(response.uploads).toHaveProperty('p1')
-  })
-  it('paginates', () => {
-    const response = callSyntheticApi({
-      uploads: {
-        m_request: {
-          pagination: {
-            page: 2,
-            page_size: 2,
-          },
+vi.mock('./syntheticApi.data.json', () => {
+  return {
+    uploads: {
+      p0: {
+        upload_name: 'value',
+        entries: {
+          e0: {},
         },
-        '*': '*',
       },
-    })
-    expect(response.uploads).toBeTruthy
-    expect(response.uploads).toHaveProperty('m_response')
-    expect(response.uploads?.m_response?.pagination).toMatchObject({
-      page: 2,
-      page_size: 2,
-      total: 10,
-    })
-    expect(response.uploads).not.toHaveProperty('p1')
-    expect(response.uploads).toHaveProperty('p2')
-    expect(response.uploads).toHaveProperty('p3')
-    expect(response.uploads).not.toHaveProperty('p4')
-  })
-  it('gets', () => {
-    const response = callSyntheticApi({
-      uploads: {p1: '*'},
-    })
-    expect(response.uploads?.p1).toBeTypeOf('object')
-  })
+      p1: {},
+      p2: {},
+      p3: {},
+      p4: {},
+      p5: {},
+      p6: {},
+      p7: {},
+      p8: {},
+      p9: {},
+    },
+  }
 })
 
-describe('files', () => {
-  it('directory', () => {
-    const response = callSyntheticApi({
-      uploads: {p0: {files: {'*': '*'}}},
-    })
-    const directory = (response.uploads?.p0 as UploadResponse).files as
-      | DirectoryResponse
-      | undefined
-    expect(directory).toBeTypeOf('object')
-    expect(directory).toHaveProperty('m_response')
-    expect(directory).toHaveProperty('subDirectory0')
-    expect(directory).toHaveProperty('file0')
-    expect(directory?.m_is).toBe('Directory')
+it('queries', () => {
+  const response = callSyntheticApi({uploads: {'*': '*'}})
+  expect(response.uploads).toBeTruthy
+  expect(response.uploads).toHaveProperty('m_response')
+  expect(response.uploads).toHaveProperty('p1')
+})
 
-    expect(directory?.file0).toHaveProperty('size')
+it('queries with conditions', () => {
+  const response = callSyntheticApi({
+    uploads: {
+      m_request: {
+        query: {
+          upload_name: ['value'],
+        },
+      },
+      '*': '*',
+    },
   })
-  it('file', () => {
-    const response = callSyntheticApi({
-      uploads: {p0: {files: {file0: {'*': '*'}}}},
-    })
-    const file = (response.uploads?.p0 as UploadResponse).files?.file0 as
-      | FileResponse
-      | undefined
-    expect(file).toBeTypeOf('object')
-    expect(file).toHaveProperty('m_response')
-    expect(file?.m_is).toBe('File')
-    expect(file).toHaveProperty('size')
+  expect(response.uploads?.m_response?.pagination).toMatchObject({
+    total: 1,
   })
+  expect(response.uploads).toHaveProperty('p0')
+  expect(response.uploads).not.toHaveProperty('p1')
+})
+
+it('paginates', () => {
+  const response = callSyntheticApi({
+    uploads: {
+      m_request: {
+        pagination: {
+          page: 2,
+          page_size: 2,
+        },
+      },
+      '*': '*',
+    },
+  })
+  expect(response.uploads).toBeTruthy
+  expect(response.uploads).toHaveProperty('m_response')
+  expect(response.uploads?.m_response?.pagination).toMatchObject({
+    page: 2,
+    page_size: 2,
+    total: 10,
+  })
+  expect(response.uploads).not.toHaveProperty('p1')
+  expect(response.uploads).toHaveProperty('p2')
+  expect(response.uploads).toHaveProperty('p3')
+  expect(response.uploads).not.toHaveProperty('p4')
+})
+
+it('gets', () => {
+  const response = callSyntheticApi({
+    uploads: {p0: '*'},
+  })
+  expect(response.uploads).not.toHaveProperty('p1')
+  expect(response.uploads?.p0).toHaveProperty('upload_name')
+  expect(response.uploads?.p0).toHaveProperty('entries')
+})
+
+it('does not get children', () => {
+  const response = callSyntheticApi({
+    uploads: {p0: '*'},
+  })
+  expect(response.uploads?.p0).toHaveProperty('entries')
+  expect(
+    Object.keys(
+      (response.uploads?.p0 as UploadResponse).entries as EntriesResponse,
+    ),
+  ).toHaveLength(0)
+})
+
+it('does not get parent properties', () => {
+  const response = callSyntheticApi({
+    uploads: {p0: {entries: {'*': '*'}}},
+  })
+  expect(response.uploads).not.toHaveProperty('p1')
+  expect(response.uploads?.p0).not.toHaveProperty('upload_name')
+  expect(response.uploads?.p0).toHaveProperty('entries')
 })

@@ -48,7 +48,8 @@ export default defineConfig((env) => ({
   test: {
     globals: true,
     environment: 'jsdom',
-    setupFiles: './scripts/setup-tests.ts',
+    setupFiles: './setup-tests.ts',
+    include: ['**/*.test.?(c|m)[jt]s?(x)'],
     exclude: [...configDefaults.exclude, './tests/e2e'],
     coverage: {
       extension: ['tsx', 'ts'],

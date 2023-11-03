@@ -24,6 +24,7 @@
     "test": "vitest",
     "test:unit": "vitest",
     "test:e2e": "playwright test",
+    "generate-api-data": "tsx src/mocks/syntheticApi.data.mts",
     "coverage": "vitest run --coverage",
     "lint": "eslint src",
     "check-style": "prettier -c src",
@@ -104,8 +105,7 @@
     "vite-plugin-checker": "^0.6.2",
     "vite-plugin-svgr": "^3.2.0",
     "vite-tsconfig-paths": "^4.2.0",
-    "vitest": "^0.34.3",
-    "whatwg-fetch": "^3.6.18"
+    "vitest": "^0.34.3"
   },
   "msw": {
     "workerDirectory": "public"

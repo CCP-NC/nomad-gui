@@ -2,9 +2,6 @@ import {test, expect} from '@playwright/test'
 
 test.beforeEach(async ({page, baseURL}) => {
   if (baseURL) await page.goto(baseURL)
-  await page.evaluate(() => {
-    window.MOCKFILE = './mockResponses.js'
-  })
 })
 
 test('has title', async ({page}) => {

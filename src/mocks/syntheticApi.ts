@@ -1,9 +1,9 @@
 import {GraphRequest, UploadProcDataPagination} from '../models/requestModels'
 import {GraphResponse} from '../models/responseModels'
-import {JSONObject} from './../utils/utils'
+import {JSONObject, JSONValue} from './../utils/utils'
 import * as syntheticApiData from './syntheticApi.data.json'
 
-export const data = syntheticApiData
+export const getData = () => syntheticApiData as JSONObject
 
 function sortData(
   data: JSONObject,
@@ -83,8 +83,19 @@ function filterData(
       continue
     }
     if (nextRequest === '*') {
-      // everything recursive
-      response[key] = nextData
+      // TODO evaluate potential depth parameters from m_response
+      // to get recursive results to a certain depth
+      if (typeof nextData === 'object') {
+        const result = {...nextData} as JSONObject
+        Object.keys(result).forEach((key) => {
+          if (typeof result[key] === 'object') {
+            result[key] = {}
+          }
+        })
+        response[key] = result
+      } else {
+        response[key] = nextData
+      }
     } else {
       response[key] = filterData(
         nextRequest as JSONObject,
@@ -95,6 +106,17 @@ function filterData(
   }
   const globRequest = request['*'] as JSONObject
   if (globRequest) {
+    const query =
+      ((request?.m_request as JSONObject)?.query as JSONObject) || {}
+    const queryFilteredDataKeys = Object.keys(data).filter((key: string) => {
+      return Object.keys(query).every((queryKey) => {
+        return (
+          (query[queryKey] as JSONValue[]).indexOf(
+            (data[key] as JSONObject)[queryKey],
+          ) >= 0
+        )
+      })
+    })
     const pagination = (request?.m_request as JSONObject)
       ?.pagination as UploadProcDataPagination
     const order = pagination?.order
@@ -117,14 +139,14 @@ function filterData(
     response.m_response = {
       pagination: {
         ...effectivePagination,
-        total: Object.keys(data).length,
+        total: queryFilteredDataKeys.length,
         ...(typeof order === 'string' ? {order} : {}),
         ...(typeof order_by === 'string' ? {order_by} : {}),
       },
       query: {},
     }
 
-    for (const key of Object.keys(data).filter(paginationFilter)) {
+    for (const key of queryFilteredDataKeys.filter(paginationFilter)) {
       if (key.startsWith('m_')) {
         response[key] = data[key]
       } else {
@@ -140,8 +162,7 @@ function filterData(
 }
 
 export function callSyntheticApi(request: GraphRequest): GraphResponse {
-  console.log('### api request', JSON.stringify(request, null, 2))
-  const response = filterData(request as JSONObject, data)
-  console.log('### api response', response)
+  const response = filterData(request as JSONObject, getData())
+  // console.log('###', JSON.stringify(response, null, 2))
   return response
 }

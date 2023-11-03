@@ -8,6 +8,7 @@ import mediaQuery from 'css-mediaquery'
 vi.mock('api')
 export const mockedApi = api as MockedFunction<typeof api>
 export const renderCount = vi.fn()
+export const renderWithData = vi.fn()
 
 export async function renderWithRouteData(route: Route<object, object>) {
   const rootRoute: Route = {

@@ -19,7 +19,7 @@ function TreeNavMenuItem<Response extends object = JSONObject>(
   const isExpandable = expandable(initialData)
   const [, navigate] = useLocation()
   const {fullMatch, index, relativePath} = useRoute()
-  const selectedPath = useMemo(
+  const routePath = useMemo(
     () =>
       fullMatch
         .slice(index + 1)
@@ -27,14 +27,17 @@ function TreeNavMenuItem<Response extends object = JSONObject>(
         .join('/'),
     [fullMatch, index],
   )
-  const expandedBySelection = selectedPath.substring(0, path.length) === path
-  const [expanded, setExpanded] = useState<boolean>()
+  const inRoute = routePath.substring(0, path.length) === path
+  const matchesRoute = path === routePath
+  const [expanded, setExpanded] = useState<'toggle' | 'route' | 'none'>(
+    inRoute ? 'route' : 'none',
+  )
 
   useEffect(() => {
-    if (expandedBySelection && isExpandable) {
-      setExpanded(true)
+    if (inRoute) {
+      setExpanded('route')
     }
-  }, [expandedBySelection, setExpanded])
+  }, [setExpanded, inRoute])
 
   const fullRequest = useMemo(
     () => (path === '' ? request : {[path]: request}),
@@ -42,7 +45,7 @@ function TreeNavMenuItem<Response extends object = JSONObject>(
   )
   const routeData = useDataForRoute({
     request: fullRequest,
-    update: !!expanded,
+    update: expanded === 'toggle',
   })
   const data = routeData
     ? (path.split('/').reduce((current: JSONObject, key: string) => {
@@ -52,10 +55,10 @@ function TreeNavMenuItem<Response extends object = JSONObject>(
 
   const handleSelect = useCallback(() => {
     navigate(relativePath(path))
-  }, [navigate, relativePath])
+  }, [navigate, relativePath, setExpanded])
 
   const handleToggle = useCallback(() => {
-    setExpanded((value) => !value)
+    setExpanded((expanded) => (expanded === 'none' ? 'toggle' : 'none'))
   }, [setExpanded])
 
   const pathSegments = path.split('/')
@@ -67,10 +70,10 @@ function TreeNavMenuItem<Response extends object = JSONObject>(
       label={pathSegments[pathSegments.length - 1]}
       expandable={isExpandable}
       alignWithExpandIcons
-      selected={path === selectedPath}
+      selected={matchesRoute}
       onSelect={handleSelect}
       onToggle={handleToggle}
-      expanded={expanded}
+      expanded={expanded !== 'none'}
     >
       {data && expandable(data) && (
         <TreeNavigation

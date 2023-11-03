@@ -12,7 +12,7 @@ test('Uploads page interactions', async ({page}) => {
   await page.getByLabel('Show/Hide columns').first().click()
   await page.locator('.MuiBackdrop-root').click()
   await page.getByLabel('Toggle select all').nth(1).check()
-  await page.getByText('9 of 9 row(s) selected').click()
+  await page.getByText('10 of 10 row(s) selected').click()
   await page.getByLabel('Toggle select all').nth(1).uncheck()
   await page.getByLabel('10').first().click()
   await page.getByRole('option', {name: '5', exact: true}).click()

@@ -38,6 +38,7 @@ const config: StorybookConfig = {
   typescript: {
     reactDocgen: 'react-docgen-typescript',
     reactDocgenTypescriptOptions: {
+      shouldRemoveUndefinedFromOptional: true,
       propFilter: (prop) => {
         const exclude_prop =
           prop.declarations?.some((declaration) =>

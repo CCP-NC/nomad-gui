@@ -1,6 +1,5 @@
 import '@fontsource/titillium-web/400.css'
 import '@fontsource/titillium-web/700.css'
-import React from 'react'
 import ReactDOM from 'react-dom/client'
 import ErrorMessage from './components/ErrorMessage'
 import App from './components/app/App'
@@ -18,10 +17,10 @@ import reportWebVitals from './reportWebVitals'
 
 if (
   import.meta.env.DEV === true &&
-  import.meta.env.VITE_USE_GRAPH_API === 'false'
+  import.meta.env.VITE_USE_MOCKED_API === 'true'
 ) {
-  const {worker} = await import('./mocks/browser')
-  worker.start({
+  const {httpWorker} = await import('./mocks/httpWorker')
+  httpWorker.start({
     onUnhandledRequest: (request, print) => {
       if (request.url.toString().startsWith(import.meta.env.VITE_API_URL)) {
         print.error()

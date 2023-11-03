@@ -45,11 +45,12 @@ export default function NavMenuItem({
       event.nativeEvent.stopImmediatePropagation()
       onToggle?.()
     },
-    [],
+    [onToggle],
   )
 
   const collapseButton = (expandable || alignWithExpandIcons) && (
     <IconButton
+      data-testid='toggle'
       component='span'
       size='small'
       disabled={!hasToggle || !expandable}
