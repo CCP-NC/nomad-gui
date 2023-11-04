@@ -1,5 +1,5 @@
-import { setupWorker, rest } from 'msw'
-import { callSyntheticApi } from './syntheticApi'
+import {setupWorker, rest} from 'msw'
+import {callSyntheticApi} from './syntheticApi'
 
 // This configures a request mocking in the browser (=for e2e tests and for
 // local development without the actual API). By default, a response is
@@ -11,8 +11,7 @@ const handlers = [
 
     const response = callSyntheticApi(req.body)
 
-    return res(ctx.status(200), ctx.json(response),
-    )
+    return res(ctx.status(200), ctx.json(response))
   }),
 ]
 export const httpWorker = setupWorker(...handlers)

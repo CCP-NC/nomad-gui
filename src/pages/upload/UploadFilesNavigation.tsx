@@ -1,4 +1,4 @@
-import {TreeNavigation} from '../../components/tree/TreeNavigation'
+import {TreeNavigation} from '../../components/navigation/TreeNavigation'
 import {useRouteData} from '../../hooks/useData'
 import {UploadRequest} from '../../models/requestModels'
 import {

@@ -7,8 +7,8 @@ import {EntryResponse, MSectionResponse} from '../../models/responseModels'
 
 import {Box, Paper} from '@mui/material'
 import {DetailView} from './DetailView'
-import {TreeNavigation} from '../../components/tree/TreeNavigation'
-import NavMenuItem from '../../components/page/NavMenuItem'
+import {TreeNavigation} from '../../components/navigation/TreeNavigation'
+import NavItem from '../../components/navigation/NavItem'
 
 function ArchiveTreeNavigation() {
   const entryData = useRouteData<EntryRequest, EntryResponse>()
@@ -58,15 +58,9 @@ export function EntryPage() {
       sx={{'& .NomadPage-navigation': {padding: 0, width: '300px'}}}
       title={(mainfile_path || entryId) as string}
       navigation={
-        <NavMenuItem
-          label='data'
-          selected
-          expanded
-          expandable
-          expandIconPosition='end'
-        >
+        <NavItem label='data' selected expanded expandable>
           <ArchiveTreeNavigation />
-        </NavMenuItem>
+        </NavItem>
       }
     >
       <MaterialCard />

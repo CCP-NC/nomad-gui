@@ -1,12 +1,12 @@
 import {Box} from '@mui/material'
 import type {Meta, StoryObj} from '@storybook/react'
-import NavMenuItem from './NavMenuItem'
+import NavItem from './NavItem'
 import FileIcon from '@mui/icons-material/InsertDriveFileOutlined'
 import DirectoryIcon from '@mui/icons-material/FolderOutlined'
 
 const meta = {
-  title: 'components/page/NavMenuItem',
-  component: NavMenuItem,
+  title: 'components/navigation/NavItem',
+  component: NavItem,
   decorators: [
     (Story) => (
       <Box sx={{width: '10vw', border: 'solid 1px black'}}>
@@ -15,7 +15,7 @@ const meta = {
     ),
   ],
   tags: ['autodocs'],
-} satisfies Meta<typeof NavMenuItem>
+} satisfies Meta<typeof NavItem>
 
 export default meta
 
@@ -26,21 +26,22 @@ export const Root: Story = {
     expanded: true,
     label: 'Files',
     expandable: true,
-    expandIconPosition: 'end',
     children: (
       <>
-        <NavMenuItem
+        <NavItem
           label='child 2'
           alignWithExpandIcons
           expandable
+          variant='treeNode'
           icon={<DirectoryIcon />}
         >
           HelloWorld
-        </NavMenuItem>
-        <NavMenuItem
+        </NavItem>
+        <NavItem
           label='child 1'
           alignWithExpandIcons
           selected
+          variant='treeNode'
           icon={<FileIcon />}
         />
       </>
@@ -75,6 +76,6 @@ export const Expanded: Story = {
 
 export const LongLabel: Story = {
   args: {
-    label: 'This is a very long click me label',
+    label: 'This is a very long label that does not fit into the menu',
   },
 }

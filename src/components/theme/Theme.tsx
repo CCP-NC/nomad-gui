@@ -18,6 +18,14 @@ import React, {ReactNode, useMemo, useState} from 'react'
 import {Link} from 'wouter'
 import lightLogo from './nomad.png'
 import darkLogo from './nomad_dark.png'
+import {NavItemProps} from '../navigation/NavItem'
+import {
+  ComponentsOverrides,
+  ComponentsVariants,
+  Theme as MuiTheme,
+} from '@mui/material/styles'
+
+type Theme = Omit<MuiTheme, 'components'>
 
 declare module '@mui/material/styles' {
   interface TypographyVariants {
@@ -26,6 +34,22 @@ declare module '@mui/material/styles' {
 
   interface TypographyVariantsOptions {
     monospace?: React.CSSProperties
+  }
+
+  interface ComponentNameToClassKey {
+    NavItem: 'root' | 'value' | 'unit'
+  }
+
+  interface ComponentsPropsList {
+    NavItem: Partial<NavItemProps>
+  }
+
+  interface Components {
+    NavItem?: {
+      defaultProps?: ComponentsPropsList['NavItem']
+      styleOverrides?: ComponentsOverrides<Theme>['NavItem']
+      variants?: ComponentsVariants['NavItem']
+    }
   }
 }
 
@@ -225,7 +249,6 @@ export default function Theme({children}: {children?: ReactNode}) {
             disableRipple: true,
           },
         },
-
         MuiAppBar: {
           defaultProps: paperProps as Partial<AppBarProps>,
         },

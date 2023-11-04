@@ -3,7 +3,7 @@ import {useLocation} from 'wouter'
 import {useDataForRoute} from '../../hooks/useData'
 import {useRoute} from '../../hooks/useRoute'
 import {JSONObject} from '../../utils/utils'
-import NavMenuItem, {NavMenuItemProps} from '../page/NavMenuItem'
+import NavItem, {NavItemProps} from './NavItem'
 
 function TreeNavMenuItem<Response extends object = JSONObject>(
   props: TreeNavigationProps<Response>,
@@ -64,10 +64,11 @@ function TreeNavMenuItem<Response extends object = JSONObject>(
   const pathSegments = path.split('/')
 
   return (
-    <NavMenuItem
+    <NavItem
       {...(navMenuItemProps?.(data) || {})}
       depth={depth}
       label={pathSegments[pathSegments.length - 1]}
+      variant='treeNode'
       expandable={isExpandable}
       alignWithExpandIcons
       selected={matchesRoute}
@@ -83,7 +84,7 @@ function TreeNavMenuItem<Response extends object = JSONObject>(
           depth={depth + 1}
         />
       )}
-    </NavMenuItem>
+    </NavItem>
   )
 }
 
@@ -114,7 +115,7 @@ export type TreeNavigationProps<Response> = {
    * Provides additional NavMenuItemProps like label or icons that
    * are used to render the tree items.
    */
-  navMenuItemProps?: (item: Response) => Partial<NavMenuItemProps>
+  navMenuItemProps?: (item: Response) => Partial<NavItemProps>
   /**
    * Comparison function that is used to determine the order of children.
    * @param data - The data of the node with all the children

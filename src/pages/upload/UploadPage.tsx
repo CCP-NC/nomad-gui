@@ -1,6 +1,6 @@
 import {Box, Divider, Typography} from '@mui/material'
 import {Link, Redirect} from 'wouter'
-import NavMenuItem from '../../components/page/NavMenuItem'
+import NavItem from '../../components/navigation/NavItem'
 import Page from '../../components/page/Page'
 import {useRouteData} from '../../hooks/useData'
 import {Outlet, useRoute} from '../../hooks/useRoute'
@@ -28,30 +28,29 @@ export default function UploadPage() {
             </Typography>
           </Box>
           <Divider />
-          <NavMenuItem
+          <NavItem
             label='overview'
             selected={tab === 'overview'}
             component={Link}
             to={relativePath('overview')}
           />
-          <NavMenuItem
+          <NavItem
             label='files'
             selected={tab === 'files'}
             expanded={tab === 'files'}
             expandable
-            expandIconPosition='end'
             component={Link}
             to={relativePath('files')}
           >
-            {tab === 'files' && <UploadFilesNavigation />}
-          </NavMenuItem>
-          <NavMenuItem
+            {'files' && <UploadFilesNavigation />}
+          </NavItem>
+          <NavItem
             label='entries'
             selected={tab === 'entries'}
             component={Link}
             to={relativePath('entries')}
           />
-          <NavMenuItem
+          <NavItem
             label='settings'
             selected={tab === 'settings'}
             component={Link}

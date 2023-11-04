@@ -1,10 +1,10 @@
 import {fireEvent, render, screen} from '@testing-library/react'
 import {act} from 'react-dom/test-utils'
 import {vi} from 'vitest'
-import NavMenuItem from './NavMenuItem'
+import NavItem from './NavItem'
 
 it('renders', () => {
-  render(<NavMenuItem label='hello'>content</NavMenuItem>)
+  render(<NavItem label='hello'>content</NavItem>)
   expect(screen.getByRole('button')).toBeInTheDocument()
   expect(screen.getByText('hello')).toBeInTheDocument()
   expect(screen.queryByTestId('toggle')).not.toBeInTheDocument()
@@ -13,9 +13,9 @@ it('renders', () => {
 
 it('renders with expandable', () => {
   render(
-    <NavMenuItem label='hello' expandable>
+    <NavItem label='hello' expandable>
       content
-    </NavMenuItem>,
+    </NavItem>,
   )
   expect(screen.getByTestId('toggle')).toBeInTheDocument()
   expect(screen.getByText('content')).not.toBeVisible()
@@ -23,15 +23,15 @@ it('renders with expandable', () => {
 
 it('renders expanded', () => {
   render(
-    <NavMenuItem label='hello' expandable expanded>
+    <NavItem label='hello' expandable expanded>
       content
-    </NavMenuItem>,
+    </NavItem>,
   )
   expect(screen.getByText('content')).toBeVisible()
 })
 
 it('renders select', () => {
-  render(<NavMenuItem label='hello' selected />)
+  render(<NavItem label='hello' selected />)
   const button = screen.getByRole('button')
   expect(window.getComputedStyle(button).backgroundColor).not.toBe(
     'transparent',
@@ -40,7 +40,7 @@ it('renders select', () => {
 
 it('calls onSelected', async () => {
   const handleSelect = vi.fn()
-  render(<NavMenuItem label='hello' onSelect={handleSelect} />)
+  render(<NavItem label='hello' onSelect={handleSelect} />)
   const button = screen.getByRole('button')
   await act(() => fireEvent.click(button))
   expect(handleSelect).toBeCalled()
@@ -48,7 +48,7 @@ it('calls onSelected', async () => {
 
 it('calls onToggle', async () => {
   const handleToggle = vi.fn()
-  render(<NavMenuItem label='hello' expandable onToggle={handleToggle} />)
+  render(<NavItem label='hello' expandable onToggle={handleToggle} />)
   const button = screen.getByTestId('toggle')
   await act(() => fireEvent.click(button))
   expect(handleToggle).toBeCalled()
