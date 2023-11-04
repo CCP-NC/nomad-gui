@@ -1,4 +1,5 @@
 import React, {
+  ElementType,
   FunctionComponent,
   ReactElement,
   useContext,
@@ -40,7 +41,7 @@ type Redirect = ({
 export type Route<Request = unknown, Response = unknown, Search = unknown> = {
   path: string
   validateSearch?: (search: RawSearchParams) => Search
-  component?: FunctionComponent
+  component?: ElementType
   errorComponent?: FunctionComponent
   redirect?: Redirect
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -220,7 +221,7 @@ interface RoutesProps {
 
 const context = React.createContext<ContextValue | null>(null)
 
-function renderWithContext(value: ContextValue, component: FunctionComponent) {
+function renderWithContext(value: ContextValue, component: ElementType) {
   return React.createElement(
     context.Provider,
     {

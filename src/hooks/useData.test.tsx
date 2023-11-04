@@ -9,10 +9,14 @@ import useData, {
   useDataForRoute,
   useRouteData,
 } from './useData'
-import {Route, Router, makeRoute} from './useRoute'
+import {Outlet, Route, Router, makeRoute} from './useRoute'
 import {RawSearchParams} from './useSearch'
 
 vi.mock('../utils/api')
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
 
 describe('testing request normalization', () => {
   it('does nothing, if not necessary', () => {
@@ -27,9 +31,6 @@ describe('testing request normalization', () => {
 })
 
 describe('useData', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
   it('useData has no effect without request', () => {
     function Component() {
       renderCount()
@@ -66,53 +67,7 @@ describe('useData', () => {
   })
 })
 
-describe('useDataForRoute', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-  it('should render data with useDataForRoute', async () => {
-    const route: Route = {
-      path: '',
-      children: [
-        {
-          path: 'parent',
-          children: [
-            {
-              path: 'child',
-              component: Component,
-            },
-          ],
-        },
-      ],
-    }
-
-    function Component() {
-      renderCount()
-      const request = useMemo(() => ({q: '*'}), [])
-      const data = useDataForRoute({request, route})
-      return (
-        <>
-          <div>{data?.q as string}</div>
-        </>
-      )
-    }
-
-    window.history.replaceState(null, '', '/parent/child')
-    mockedApi.mockResolvedValue({
-      parent: {child: {q: 'test_value'}},
-    } as GraphResponse)
-
-    render(<Router route={route} />)
-
-    expect(renderCount).toBeCalledTimes(1)
-    expect(mockedApi).toBeCalledTimes(1)
-    expect(mockedApi).toHaveBeenCalledWith({parent: {child: {q: '*'}}})
-    expect(screen.queryByText(/test_value/)).not.toBeInTheDocument()
-
-    expect(await screen.findByText(/test_value/)).toBeInTheDocument()
-    expect(renderCount).toBeCalledTimes(2)
-  })
-
+describe('useRouteData', () => {
   it('should render data with useRouteData', async () => {
     const route: Route = {
       path: '',
@@ -162,6 +117,79 @@ describe('useDataForRoute', () => {
     expect(renderCount).toBeCalledTimes(2)
     expect(mockedApi).toBeCalledTimes(2)
     expect(mockedApi).toHaveBeenCalledWith({parent: {child: {o: '*'}}})
+  })
+
+  it.each([
+    ['whole route', '/data', {data: {'*': '*'}}],
+    ['sub route', '/data/more', {data: {'*': '*'}}],
+  ])('uses the right request for %s', async (description, path, request) => {
+    const route: Route = {
+      path: '',
+      component: Outlet,
+      children: [
+        {
+          path: 'data',
+          request: {'*': '*'},
+          component: Outlet,
+          children: [
+            {
+              path: 'more',
+              component: 'div',
+            },
+          ],
+        },
+      ],
+    }
+    mockedApi.mockResolvedValue({data: {}} as GraphResponse)
+    window.history.replaceState(null, '', path)
+    await act(() => render(<Router route={route} loader={routerLoader} />))
+    expect(mockedApi).toBeCalledTimes(1)
+    expect(mockedApi).toBeCalledWith(request)
+  })
+})
+
+describe('useDataForRoute', () => {
+  it('should render data with useDataForRoute', async () => {
+    const route: Route = {
+      path: '',
+      children: [
+        {
+          path: 'parent',
+          children: [
+            {
+              path: 'child',
+              component: Component,
+            },
+          ],
+        },
+      ],
+    }
+
+    function Component() {
+      renderCount()
+      const request = useMemo(() => ({q: '*'}), [])
+      const data = useDataForRoute({request, route})
+      return (
+        <>
+          <div>{data?.q as string}</div>
+        </>
+      )
+    }
+
+    window.history.replaceState(null, '', '/parent/child')
+    mockedApi.mockResolvedValue({
+      parent: {child: {q: 'test_value'}},
+    } as GraphResponse)
+
+    render(<Router route={route} />)
+
+    expect(renderCount).toBeCalledTimes(1)
+    expect(mockedApi).toBeCalledTimes(1)
+    expect(mockedApi).toHaveBeenCalledWith({parent: {child: {q: '*'}}})
+    expect(screen.queryByText(/test_value/)).not.toBeInTheDocument()
+
+    expect(await screen.findByText(/test_value/)).toBeInTheDocument()
+    expect(renderCount).toBeCalledTimes(2)
   })
 
   it('should return initialData', () => {

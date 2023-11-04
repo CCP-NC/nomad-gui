@@ -12,6 +12,9 @@ import {
   UploadResponse,
 } from '../../models/responseModels'
 import UploadPage from './UploadPage'
+import {components} from '../../utils/mdx/components'
+import UploadOverview from './UploadOverview.mdx'
+import UploadSettings from './UploadSettings.mdx'
 
 const LazyUploadFiles = lazy(() => import('./UploadFiles'))
 const LazyEntries = lazy(() => import('./Entries'))
@@ -63,7 +66,18 @@ const uploadRoute: Route<UploadRequest, UploadResponse> = {
     upload_name: '*',
   },
   component: UploadPage,
-  children: [filesRoute, entriesRoute],
+  children: [
+    {
+      path: 'overview',
+      component: () => <UploadOverview components={components} />,
+    },
+    filesRoute,
+    entriesRoute,
+    {
+      path: 'settings',
+      component: () => <UploadSettings components={components} />,
+    },
+  ],
 }
 
 export default uploadRoute

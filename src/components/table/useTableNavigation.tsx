@@ -4,7 +4,20 @@ import {useRoute} from '../../hooks/useRoute'
 import useSearch from '../../hooks/useSearch'
 
 interface PaginationSortingResult {
+  /**
+   * Generates a URL with updated pagination parameters.
+   *
+   * @param newPagination - The new pagination state to be reflected in the URL.
+   * @returns A URL string with updated pagination query parameters.
+   */
   getPaginationChangeURL: (pagination: PaginationState) => string
+
+  /**
+   * Generates a URL with updated sorting parameters.
+   *
+   * @param newSorting - The new sorting state to be reflected in the URL.
+   * @returns A URL string with updated sorting query parameters.
+   */
   getSortingChangeURL: (sorting: SortingState) => string
 }
 
@@ -20,12 +33,6 @@ export function useTableNavigation(): PaginationSortingResult {
   // Retrieves search parameters from the current URL
   const search = useSearch() as Record<string, string>
 
-  /**
-   * Generates a URL with updated pagination parameters.
-   *
-   * @param newPagination - The new pagination state to be reflected in the URL.
-   * @returns A URL string with updated pagination query parameters.
-   */
   const getPaginationChangeURL = useCallback(
     (newPagination: PaginationState) => {
       const searchParams = new URLSearchParams(search)
@@ -40,12 +47,6 @@ export function useTableNavigation(): PaginationSortingResult {
     [location, search],
   )
 
-  /**
-   * Generates a URL with updated sorting parameters.
-   *
-   * @param newSorting - The new sorting state to be reflected in the URL.
-   * @returns A URL string with updated sorting query parameters.
-   */
   const getSortingChangeURL = useCallback(
     (newSorting: SortingState) => {
       const searchParams = new URLSearchParams(search)

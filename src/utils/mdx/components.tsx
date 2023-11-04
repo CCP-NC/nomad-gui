@@ -52,7 +52,12 @@ export const components: Components = {
     />
   ),
   h1: (props) => (
-    <Typography {...props} variant='h1' sx={{marginTop: 2, marginBottom: 1}} />
+    <Typography
+      {...props}
+      variant='h1'
+      color='primary'
+      sx={{marginTop: 2, marginBottom: 1}}
+    />
   ),
   h2: (props) => (
     <Typography
@@ -73,7 +78,7 @@ export const components: Components = {
   h4: (props) => <Typography {...props} component='h4' variant='h4' />,
   h5: (props) => <Typography {...props} component='h5' variant='h5' />,
   h6: (props) => <Typography {...props} component='h6' variant='h6' />,
-  p: (props) => <Typography {...props} component='p' sx={{marginY: 1}} />,
+  p: (props) => <Typography {...props} component='p' sx={{marginY: 2}} />,
   strong: (props) => (
     <Typography
       {...props}

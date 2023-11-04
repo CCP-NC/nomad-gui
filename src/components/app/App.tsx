@@ -28,9 +28,15 @@ export default function App({children}: React.PropsWithChildren) {
         <Toolbar sx={{gap: 2}}>
           <Logo />
           <Box sx={{display: 'flex', gap: 1}}>
-            <Button>Manage</Button>
-            <Button>Explore</Button>
-            <Button>Analyze</Button>
+            <Button LinkComponent={Link} href='/uploads'>
+              Manage
+            </Button>
+            <Button LinkComponent={Link} href='/explore'>
+              Explore
+            </Button>
+            <Button LinkComponent={Link} href='/analyze'>
+              Analyze
+            </Button>
           </Box>
           <Box sx={{flexGrow: 1}} />
           <Box sx={{display: 'flex', gap: 1}}>

@@ -3,10 +3,13 @@ import '@fontsource/titillium-web/700.css'
 import ReactDOM from 'react-dom/client'
 import ErrorMessage from './components/ErrorMessage'
 import App from './components/app/App'
+import {mdxPageRoute} from './components/page/MdxPage'
 import Theme from './components/theme/Theme'
 import {routerLoader} from './hooks/useData'
 import {Router} from './hooks/useRoute'
 import './index.css'
+import Analyze from './pages/Analyze.mdx'
+import Explore from './pages/Explore.mdx'
 import {aboutRoute} from './pages/about'
 import {devRoute} from './pages/dev'
 import {entryRoute} from './pages/entry/entry'
@@ -42,6 +45,8 @@ const rootRoute = {
     uploadsRoute,
     uploadRoute,
     entryRoute,
+    mdxPageRoute('explore', Explore),
+    mdxPageRoute('analyze', Analyze),
     aboutRoute,
     devRoute,
   ],

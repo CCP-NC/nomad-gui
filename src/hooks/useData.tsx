@@ -40,7 +40,7 @@ export function normalizeGraph(request: JSONObject): JSONObject {
   return result
 }
 
-function getQueryKey(match: RouteMatch) {
+function getRequestKey(match: RouteMatch) {
   if (!match.route.queryKey) {
     return match.path
   }
@@ -50,14 +50,15 @@ function getQueryKey(match: RouteMatch) {
   return match.route.queryKey(match.params)
 }
 
-export function createQueryForRoute(
+function createRequestForRoute(
   match: RouteMatch[],
-  getQuery?: (match: RouteMatch) => JSONObject | undefined,
+  getRequest: (match: RouteMatch) => JSONObject | undefined,
 ): JSONObject {
   const request = {} as JSONObject
-  match.reduce((request, match) => {
-    const next = (getQuery && getQuery(match)) || {}
-    const key = getQueryKey(match)
+  const lastIndexWithRequest = match.findLastIndex(getRequest)
+  match.slice(0, lastIndexWithRequest + 1).reduce((request, match) => {
+    const next = getRequest(match) || {}
+    const key = getRequestKey(match)
     if (key === '') {
       return request
     }
@@ -68,29 +69,32 @@ export function createQueryForRoute(
   return request
 }
 
-export function getQueryDataForRoute(
+function getResponseForRoute(
   match: RouteMatch[],
-  data: JSONObject,
+  request: JSONObject,
+  response: JSONObject,
 ): (JSONObject | undefined)[] {
-  let current = data as JSONObject
+  let currentData = response
+  let currentRequest = request
   const result = match.map((match) => {
-    const key = getQueryKey(match)
+    const key = getRequestKey(match)
     if (key !== '') {
-      current = current[key] as JSONObject
+      currentData = currentData[key] as JSONObject
+      currentRequest = currentRequest[key] as JSONObject
     }
-    if (current === undefined) {
+    if (currentData === undefined && currentRequest) {
       throw new DoesNotExistError(`The entity with id ${key} does not exist.`)
     }
-    return current
+    return currentData
   })
   return result
 }
 
 export function routerLoader(match: RouteMatch[], search: unknown) {
   let isEmpty = true
-  function getQuery(match: RouteMatch) {
+  function getRequest(match: RouteMatch) {
     if (!match.route.request) {
-      return {}
+      return
     }
     const request = match.route.request
     isEmpty = false
@@ -100,7 +104,7 @@ export function routerLoader(match: RouteMatch[], search: unknown) {
     return request(match.params, search) as JSONObject
   }
 
-  const request = createQueryForRoute(match, getQuery)
+  const request = createRequestForRoute(match, getRequest)
 
   if (isEmpty) {
     return undefined
@@ -108,7 +112,7 @@ export function routerLoader(match: RouteMatch[], search: unknown) {
 
   return async () => {
     const data = await api(request)
-    return getQueryDataForRoute(match, data as JSONObject)
+    return getResponseForRoute(match, request, data as JSONObject)
   }
 }
 
@@ -170,7 +174,7 @@ export function useDataForRoute<Request = JSONObject, Response = JSONObject>({
     if (!request) {
       return undefined
     }
-    const fullRequest = createQueryForRoute(match, (current) => {
+    const fullRequest = createRequestForRoute(match, (current) => {
       if (current === match[match.length - 1]) {
         return request as JSONObject
       }
@@ -182,15 +186,15 @@ export function useDataForRoute<Request = JSONObject, Response = JSONObject>({
     return fullRequestString ? JSON.parse(fullRequestString) : undefined
   }, [fullRequestString, update])
 
-  const data = useData({request: fullRequest, update})
+  const response = useData({request: fullRequest, update})
 
-  if (data) {
-    return getQueryDataForRoute(match, data)[
+  if (response) {
+    return getResponseForRoute(match, fullRequest, response)[
       match.length - 1
     ] as DefaultToObject<Response>
   }
 
-  return data || initialData
+  return response || initialData
 }
 
 export type RouteResponse<T> = T extends Route<unknown, infer Response, unknown>

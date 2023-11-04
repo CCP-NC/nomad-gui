@@ -1,3 +1,4 @@
+import {Box, Divider, Typography} from '@mui/material'
 import {Link, Redirect} from 'wouter'
 import NavMenuItem from '../../components/page/NavMenuItem'
 import Page from '../../components/page/Page'
@@ -8,13 +9,7 @@ import {UploadResponse} from '../../models/responseModels'
 import UploadFilesNavigation from './UploadFilesNavigation'
 
 export default function UploadPage() {
-  const {
-    fullMatch,
-    index,
-    isLeaf,
-    params: {uploadId},
-    relativePath,
-  } = useRoute()
+  const {fullMatch, index, isLeaf, relativePath} = useRoute()
   const {upload_name} = useRouteData<UploadRequest, UploadResponse>()
   const tab = fullMatch[index + 1]?.path || 'files'
 
@@ -27,6 +22,18 @@ export default function UploadPage() {
       sx={{'& .NomadPage-navigation': {padding: 0, width: '300px'}}}
       navigation={
         <>
+          <Box sx={{marginY: 2, paddingX: 2}}>
+            <Typography variant='h2' color='primary'>
+              {upload_name}
+            </Typography>
+          </Box>
+          <Divider />
+          <NavMenuItem
+            label='overview'
+            selected={tab === 'overview'}
+            component={Link}
+            to={relativePath('overview')}
+          />
           <NavMenuItem
             label='files'
             selected={tab === 'files'}
@@ -44,12 +51,18 @@ export default function UploadPage() {
             component={Link}
             to={relativePath('entries')}
           />
+          <NavMenuItem
+            label='settings'
+            selected={tab === 'settings'}
+            component={Link}
+            to={relativePath('settings')}
+          />
         </>
       }
-      title={upload_name || uploadId}
-      subtitle='This is one of your projects'
     >
-      <Outlet />
+      <Box sx={{marginTop: 4}}>
+        <Outlet />
+      </Box>
     </Page>
   )
 }
