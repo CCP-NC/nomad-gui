@@ -29,7 +29,7 @@ export default function ErrorMessage() {
           </Typography>
           <Typography color='error'>{error.message}</Typography>
           {error.stack && (
-            <Typography>
+            <Typography component='div'>
               <pre>{error.stack}</pre>
             </Typography>
           )}

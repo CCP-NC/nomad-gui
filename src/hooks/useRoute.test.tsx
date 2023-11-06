@@ -1,6 +1,6 @@
 import {expect, it, vi} from 'vitest'
 import {act, render, screen} from '@testing-library/react'
-import {JSONObject} from '../utils/utils'
+import {JSONObject} from '../utils/types'
 import {
   Outlet,
   Route,

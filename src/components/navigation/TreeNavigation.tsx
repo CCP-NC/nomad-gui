@@ -2,7 +2,7 @@ import {useCallback, useEffect, useMemo, useState} from 'react'
 import {useLocation} from 'wouter'
 import {useDataForRoute} from '../../hooks/useData'
 import {useRoute} from '../../hooks/useRoute'
-import {JSONObject} from '../../utils/utils'
+import {JSONObject} from '../../utils/types'
 import NavItem, {NavItemProps} from './NavItem'
 
 function TreeNavMenuItem<Response extends object = JSONObject>(

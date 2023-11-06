@@ -1,6 +1,6 @@
 import {useMemo} from 'react'
 import {useSearch as useWouterSearch} from 'wouter/use-location'
-import {DefaultToObject} from '../utils/utils'
+import {DefaultToObject} from '../utils/types'
 import {Route, useRoute} from './useRoute'
 
 export type RawSearchParams = Record<string, string>

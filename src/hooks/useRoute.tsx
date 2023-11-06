@@ -14,7 +14,7 @@ import {
   RouterOptions as WouterRouterOptions,
   useLocation,
 } from 'wouter'
-import {DefaultToObject, JSONObject} from '../utils/utils'
+import {DefaultToObject, JSONObject} from '../utils/types'
 import useDependencies from './useDependencies'
 import {RawSearchParams, useRawSearch} from './useSearch'
 

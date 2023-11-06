@@ -1,6 +1,7 @@
 import {GraphRequest, UploadProcDataPagination} from '../models/requestModels'
 import {GraphResponse} from '../models/responseModels'
-import {JSONObject, JSONValue} from './../utils/utils'
+import {isObject} from '../utils/utils'
+import {JSONObject, JSONValue} from './../utils/types'
 import * as syntheticApiData from './syntheticApi.data.json'
 
 export const getData = () => syntheticApiData as JSONObject
@@ -65,7 +66,7 @@ function filterData(
   response = response || ({} as JSONObject)
   if (request === '*') {
     for (const key of Object.keys(data)) {
-      if (typeof data[key] === 'object') {
+      if (isObject(data[key])) {
         continue
       }
       response[key] = data[key]
@@ -85,10 +86,10 @@ function filterData(
     if (nextRequest === '*') {
       // TODO evaluate potential depth parameters from m_response
       // to get recursive results to a certain depth
-      if (typeof nextData === 'object') {
-        const result = {...nextData} as JSONObject
+      if (isObject(nextData)) {
+        const result = {...(nextData as JSONObject)}
         Object.keys(result).forEach((key) => {
-          if (typeof result[key] === 'object') {
+          if (isObject(result[key])) {
             result[key] = {}
           }
         })
@@ -163,6 +164,5 @@ function filterData(
 
 export function callSyntheticApi(request: GraphRequest): GraphResponse {
   const response = filterData(request as JSONObject, getData())
-  // console.log('###', JSON.stringify(response, null, 2))
   return response
 }

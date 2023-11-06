@@ -7,6 +7,7 @@ import remarkFrontmatter from 'remark-frontmatter'
 import remarkGfm from 'remark-gfm'
 import {defineConfig} from 'vite'
 import checker from 'vite-plugin-checker'
+import pluginRewriteAll from 'vite-plugin-rewrite-all'
 import svgrPlugin from 'vite-plugin-svgr'
 import viteTsconfigPaths from 'vite-tsconfig-paths'
 import {configDefaults} from 'vitest/config'
@@ -38,6 +39,7 @@ export default defineConfig((env) => ({
       }),
     viteTsconfigPaths(),
     svgrPlugin(),
+    pluginRewriteAll(),
   ],
   server: {
     port: 3000,

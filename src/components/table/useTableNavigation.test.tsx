@@ -1,7 +1,7 @@
 import {renderHook} from '@testing-library/react'
 import {expect, vi} from 'vitest'
 import * as moduleWithUseSearch from '../../hooks/useSearch'
-import {JSONObject} from '../../utils/utils'
+import {JSONObject} from '../../utils/types'
 import {useTableNavigation} from './useTableNavigation'
 
 vi.mock('../../hooks/useRoute', () => ({

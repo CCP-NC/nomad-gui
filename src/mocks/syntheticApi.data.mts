@@ -1,5 +1,5 @@
 import {faker} from '@faker-js/faker'
-import {JSONObject} from '../utils/utils'
+import {JSONObject} from '../utils/types'
 import fs from 'fs'
 import path from 'path'
 import {fileURLToPath} from 'url'

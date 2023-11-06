@@ -1,8 +1,9 @@
 import {useEffect, useMemo, useRef, useState} from 'react'
 import {Route, RouteMatch} from '../hooks/useRoute'
 import api from '../utils/api'
-import {DefaultToObject, JSONObject, JSONValue} from '../utils/utils'
+import {DefaultToObject, JSONObject, JSONValue} from '../utils/types'
 import {useRoute} from './useRoute'
+import {isObject} from '../utils/utils'
 
 class DoesNotExistError extends Error {
   constructor(message: string) {
@@ -33,8 +34,9 @@ export function normalizeGraph(request: JSONObject): JSONObject {
   const result = {} as JSONObject
   Object.keys(request).forEach((key) => {
     const value = request[key]
-    const normalizedValue =
-      typeof value === 'object' ? normalizeGraph(value as JSONObject) : value
+    const normalizedValue = isObject(value)
+      ? normalizeGraph(value as JSONObject)
+      : value
     Object.assign(result, expandPaths(key, normalizedValue))
   })
   return result
@@ -98,10 +100,10 @@ export function routerLoader(match: RouteMatch[], search: unknown) {
     }
     const request = match.route.request
     isEmpty = false
-    if (typeof request === 'object') {
-      return {...request}
+    if (typeof request === 'function') {
+      return request(match.params, search) as JSONObject
     }
-    return request(match.params, search) as JSONObject
+    return {...request}
   }
 
   const request = createRequestForRoute(match, getRequest)

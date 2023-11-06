@@ -17,6 +17,7 @@ import {indexRoute} from './pages/index'
 import uploadRoute from './pages/upload/uploadRoute'
 import uploadsRoute from './pages/uploads/uploadsRoute'
 import reportWebVitals from './reportWebVitals'
+import {Box} from '@mui/material'
 
 if (
   import.meta.env.DEV === true &&
@@ -37,7 +38,9 @@ const rootRoute = {
   component: App,
   errorComponent: () => (
     <App>
-      <ErrorMessage />
+      <Box sx={{margin: 2}}>
+        <ErrorMessage />
+      </Box>
     </App>
   ),
   children: [
