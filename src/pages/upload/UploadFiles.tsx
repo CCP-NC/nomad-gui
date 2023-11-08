@@ -1,3 +1,9 @@
+import {Typography} from '@mui/material'
+import {MRT_ColumnDef} from 'material-react-table'
+import {useMemo} from 'react'
+import {useLocation} from 'wouter'
+
+import NomadTable from '../../components/table/NomadTable'
 import {useRouteData} from '../../hooks/useData'
 import {Outlet, useRoute} from '../../hooks/useRoute'
 import {DirectoryRequest, FileRequest} from '../../models/requestModels'
@@ -8,11 +14,6 @@ import {
   PaginationResponse,
   Size1,
 } from '../../models/responseModels'
-import NomadTable from '../../components/table/NomadTable'
-import {MRT_ColumnDef} from 'material-react-table'
-import {useMemo} from 'react'
-import {useLocation} from 'wouter'
-import {Typography} from '@mui/material'
 
 export interface FileResponseWithName extends FileResponse {
   name: string
@@ -61,7 +62,7 @@ export default function UploadFiles() {
       },
     ],
 
-    [relativePath],
+    [],
   )
 
   if (!isLeaf) {

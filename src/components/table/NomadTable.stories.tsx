@@ -1,11 +1,10 @@
-import type {Meta, StoryObj} from '@storybook/react'
-
 import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
+import {MenuItem} from '@mui/material'
+import type {Meta, StoryObj} from '@storybook/react'
+
 import {Router} from '../../hooks/useRoute'
 import NomadTable from './NomadTable'
-
-import {MenuItem} from '@mui/material'
 
 const meta = {
   title: 'components/table/NomadTable',
@@ -74,11 +73,11 @@ export const TableWithRowActions: Story = {
     pageSize: 10,
     pageIndex: 0,
     rowContextMenuItems: (row) => [
-      <MenuItem key='edit' onClick={() => console.info('Edit', row)}>
+      <MenuItem key='edit' onClick={() => confirm(`${row.id} Edit`)}>
         <EditIcon sx={{mr: 1}} />
         Edit
       </MenuItem>,
-      <MenuItem key='delete' onClick={() => console.info('Delete', row)}>
+      <MenuItem key='delete' onClick={() => confirm('Delete')}>
         <DeleteIcon sx={{mr: 1}} />
         Delete
       </MenuItem>,

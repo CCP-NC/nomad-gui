@@ -1,9 +1,10 @@
-import React, {useState} from 'react'
-import {Tooltip} from '@mui/material'
-import {useValueControlContext} from './ValueControl'
-import IconButton from '@mui/material/IconButton'
 import {ContentPaste} from '@mui/icons-material'
+import {Tooltip} from '@mui/material'
+import IconButton from '@mui/material/IconButton'
+import React, {useState} from 'react'
+
 import {SxProps} from '../../utils/types'
+import {useValueControlContext} from './ValueControl'
 
 interface CopyToClipboardProps {
   /**

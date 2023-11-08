@@ -14,16 +14,17 @@ import {
   createTheme,
   useTheme,
 } from '@mui/material'
-import React, {ReactNode, useMemo, useState} from 'react'
-import {Link} from 'wouter'
-import lightLogo from './nomad.png'
-import darkLogo from './nomad_dark.png'
-import {NavItemProps} from '../navigation/NavItem'
 import {
   ComponentsOverrides,
   ComponentsVariants,
   Theme as MuiTheme,
 } from '@mui/material/styles'
+import React, {ReactNode, useMemo, useState} from 'react'
+import {Link} from 'wouter'
+
+import {NavItemProps} from '../navigation/NavItem'
+import lightLogo from './nomad.png'
+import darkLogo from './nomad_dark.png'
 
 type Theme = Omit<MuiTheme, 'components'>
 

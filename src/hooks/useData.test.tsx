@@ -1,6 +1,7 @@
 import {act, fireEvent, render, screen} from '@testing-library/react'
-import {expect, it, vi} from 'vitest'
 import {useMemo, useState} from 'react'
+import {expect, it, vi} from 'vitest'
+
 import {GraphResponse} from '../models/responseModels'
 import {mockedApi, renderCount} from '../utils/testUtils'
 import useData, {

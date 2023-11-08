@@ -1,4 +1,4 @@
-import {Theme, SxProps as MuiSxProps} from '@mui/material'
+import {SxProps as MuiSxProps, Theme} from '@mui/material'
 
 export interface SxProps {
   sx?: MuiSxProps<Theme>

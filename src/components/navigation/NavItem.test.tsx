@@ -1,6 +1,7 @@
 import {fireEvent, render, screen} from '@testing-library/react'
 import {act} from 'react-dom/test-utils'
 import {vi} from 'vitest'
+
 import NavItem from './NavItem'
 
 it('renders', () => {

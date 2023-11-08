@@ -8,6 +8,7 @@ export default function useDependencies(values: DependencyList): boolean[] {
       return values.map(() => true)
     }
     if (lastValues.current.length !== values.length) {
+      // eslint-disable-next-line no-console
       console.error('The length of values must not change.')
       return values.map(() => true)
     }

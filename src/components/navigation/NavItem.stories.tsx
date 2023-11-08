@@ -1,8 +1,9 @@
+import DirectoryIcon from '@mui/icons-material/FolderOutlined'
+import FileIcon from '@mui/icons-material/InsertDriveFileOutlined'
 import {Box} from '@mui/material'
 import type {Meta, StoryObj} from '@storybook/react'
+
 import NavItem from './NavItem'
-import FileIcon from '@mui/icons-material/InsertDriveFileOutlined'
-import DirectoryIcon from '@mui/icons-material/FolderOutlined'
 
 const meta = {
   title: 'components/navigation/NavItem',

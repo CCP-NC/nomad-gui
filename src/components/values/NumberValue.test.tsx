@@ -1,7 +1,8 @@
 import {render, screen} from '@testing-library/react'
 import {describe, expect, it} from 'vitest'
-import ValueControl from './ValueControl'
+
 import NumberValue from './NumberValue'
+import ValueControl from './ValueControl'
 
 describe('NumberValue Components', () => {
   it('default', () => {

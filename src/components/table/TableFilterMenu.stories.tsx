@@ -1,7 +1,7 @@
 import type {Meta, StoryObj} from '@storybook/react'
 
-import TableFilterMenu from './TableFilterMenu'
 import {Router} from '../../hooks/useRoute'
+import TableFilterMenu from './TableFilterMenu'
 
 const meta = {
   title: 'components/table/TableFilterMenu',

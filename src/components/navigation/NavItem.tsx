@@ -141,7 +141,7 @@ export default function NavItem(props: NavItemProps) {
     children,
     ...buttonBaseProps
   } = props
-  const handleItemClick = useCallback(() => onSelect?.(), [])
+  const handleItemClick = useCallback(() => onSelect?.(), [onSelect])
   const handleExpandClick = useCallback(
     (event: React.MouseEvent<HTMLElement>) => {
       event.stopPropagation()

@@ -5,6 +5,7 @@ import CssBaseline from '@mui/material/CssBaseline'
 import Toolbar from '@mui/material/Toolbar'
 import * as React from 'react'
 import {Link} from 'wouter'
+
 import {Outlet, useRoute} from '../../hooks/useRoute'
 import {SxProps} from '../../utils/types'
 import {ColorModeToggle, Logo} from '../theme/Theme'

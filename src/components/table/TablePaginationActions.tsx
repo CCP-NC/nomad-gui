@@ -1,9 +1,10 @@
-import IconButton from '@mui/material/IconButton'
 import KeyboardArrowLeft from '@mui/icons-material/KeyboardArrowLeft'
 import KeyboardArrowRight from '@mui/icons-material/KeyboardArrowRight'
-import {Link} from 'wouter'
-import {useTableNavigation} from './useTableNavigation'
 import {Box} from '@mui/material'
+import IconButton from '@mui/material/IconButton'
+import {Link} from 'wouter'
+
+import {useTableNavigation} from './useTableNavigation'
 
 interface TablePaginationActionsProps {
   count: number

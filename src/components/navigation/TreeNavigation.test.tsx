@@ -1,10 +1,11 @@
-import {it, vi} from 'vitest'
-import {Outlet, Route, Router, useRoute} from '../../hooks/useRoute'
-import {TreeNavigation} from './TreeNavigation'
-import {mockedApi, renderCount, renderWithData} from '../../utils/testUtils'
 import {fireEvent, render, screen, waitFor} from '@testing-library/react'
 import {act} from 'react-dom/test-utils'
+import {it, vi} from 'vitest'
+
+import {Outlet, Route, Router, useRoute} from '../../hooks/useRoute'
 import {GraphResponse} from '../../models/responseModels'
+import {mockedApi, renderCount, renderWithData} from '../../utils/testUtils'
+import {TreeNavigation} from './TreeNavigation'
 
 vi.mock('../../utils/api')
 const createInitialData = vi.fn()
@@ -12,6 +13,7 @@ const createInitialData = vi.fn()
 const recursiveSubRoute: Route = {
   path: ':data',
   component: () => {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
     const {location} = useRoute()
     renderWithData(location)
     return <div>data</div>

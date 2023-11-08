@@ -1,7 +1,8 @@
 import React from 'react'
-import {useValueControlContext} from './ValueControl'
+
 import {SxProps} from '../../utils/types'
 import Ellipsis from './Ellipsis'
+import {useValueControlContext} from './ValueControl'
 
 interface TextValueProps {
   /**

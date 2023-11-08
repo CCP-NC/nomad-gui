@@ -11,6 +11,7 @@ import MaterialReactTable, {
 } from 'material-react-table'
 import {ReactNode, memo} from 'react'
 import {useLocation} from 'wouter'
+
 import TablePaginationActions from './TablePaginationActions'
 import {useTableNavigation} from './useTableNavigation'
 

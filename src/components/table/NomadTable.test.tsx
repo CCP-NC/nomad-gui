@@ -1,7 +1,8 @@
-import {render, screen, fireEvent} from '@testing-library/react'
-import {describe, expect, it, vi} from 'vitest'
-import NomadTable from './NomadTable'
+import {fireEvent, render, screen} from '@testing-library/react'
 import {MRT_ColumnDef} from 'material-react-table'
+import {describe, expect, it, vi} from 'vitest'
+
+import NomadTable from './NomadTable'
 
 // Mock the useRoute and useTable custom hooks
 const mockRelativePath = vi.fn()

@@ -1,5 +1,5 @@
-import React from 'react'
 import {Typography as MUITypography, TypographyProps} from '@mui/material'
+import React from 'react'
 
 /**
  * The typography with TypographyPropsVariantOverrides. The following variants are disabled

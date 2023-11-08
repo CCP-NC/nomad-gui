@@ -1,6 +1,7 @@
 import {vi} from 'vitest'
-import {callSyntheticApi} from './syntheticApi'
+
 import {EntriesResponse, UploadResponse} from '../models/responseModels'
+import {callSyntheticApi} from './syntheticApi'
 
 vi.mock('./syntheticApi.data.json', () => {
   return {

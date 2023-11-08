@@ -150,6 +150,7 @@ Example unit test file (`example.test.ts`):
 
 ```typescript
 import {expect, test} from 'vitest'
+
 import {sum} from './sum'
 
 test('adds 1 + 2 to equal 3', () => {
@@ -194,7 +195,7 @@ When writing end-to-end tests with `Playwright`, follow these best practices:
 Example end-to-end test file (`basi.spec.ts`):
 
 ```typescript
-import {test, expect} from '@playwright/test'
+import {expect, test} from '@playwright/test'
 
 test.beforeEach(async ({page, baseURL}) => {
   if (baseURL) await page.goto(baseURL)

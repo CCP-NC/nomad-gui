@@ -1,4 +1,5 @@
-import {setupWorker, rest} from 'msw'
+import {rest, setupWorker} from 'msw'
+
 import {callSyntheticApi} from './syntheticApi'
 
 // This configures a request mocking in the browser (=for e2e tests and for

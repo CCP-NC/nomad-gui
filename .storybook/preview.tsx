@@ -1,6 +1,7 @@
 import type {Preview} from '@storybook/react'
-import Theme from '../src/components/theme/Theme'
 import React from 'react'
+
+import Theme from '../src/components/theme/Theme'
 
 const withTheme = (Story, context) => {
   return (

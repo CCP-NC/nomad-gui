@@ -1,9 +1,10 @@
-import type {Meta, StoryObj} from '@storybook/react'
-import {Router} from '../../hooks/useRoute'
 import {Box} from '@mui/material'
+import type {Meta, StoryObj} from '@storybook/react'
 import React from 'react'
-import ValueControl from '../../components/values/ValueControl'
+
 import IdValue from '../../components/values/IdValue'
+import ValueControl from '../../components/values/ValueControl'
+import {Router} from '../../hooks/useRoute'
 
 const meta = {
   title: 'components/values/IdValue',

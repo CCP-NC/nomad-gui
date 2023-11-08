@@ -1,12 +1,13 @@
-import {render, screen, waitFor} from '@testing-library/react'
-import {describe, expect, it} from 'vitest'
-import userEvent from '@testing-library/user-event'
-import LinkValue from './LinkValue'
-import ValueControl from './ValueControl'
-import React from 'react'
 import {Box, Link} from '@mui/material'
-import TextValue from './TextValue'
+import {render, screen, waitFor} from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import React from 'react'
+import {describe, expect, it} from 'vitest'
+
 import IdValue from './IdValue'
+import LinkValue from './LinkValue'
+import TextValue from './TextValue'
+import ValueControl from './ValueControl'
 
 describe('LinkValue Components', () => {
   it('plain', () => {

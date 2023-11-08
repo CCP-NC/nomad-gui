@@ -1,5 +1,6 @@
 import {Box, Divider, Typography} from '@mui/material'
 import {Link, Redirect} from 'wouter'
+
 import NavItem from '../../components/navigation/NavItem'
 import Page from '../../components/page/Page'
 import {useRouteData} from '../../hooks/useData'

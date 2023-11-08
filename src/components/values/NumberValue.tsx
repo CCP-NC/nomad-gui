@@ -1,8 +1,9 @@
-import React, {useMemo} from 'react'
 import {Typography} from '@mui/material'
+import React, {useMemo} from 'react'
+
+import {SxProps} from '../../utils/types'
 import {useValueControlContext} from './ValueControl'
 import {DType, formatNumber} from './utils'
-import {SxProps} from '../../utils/types'
 
 interface NumberValueProps {
   /**
@@ -32,7 +33,7 @@ const NumberValue: React.FC<NumberValueProps & SxProps> = ({
       return 'Invalid number'
     }
     return formatNumber(number, DType.Float, variant, decimals)
-  }, [value])
+  }, [value, variant, decimals])
 
   return (
     <Typography

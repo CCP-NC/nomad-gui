@@ -1,5 +1,6 @@
 import {useMemo} from 'react'
 import {useSearch as useWouterSearch} from 'wouter/use-location'
+
 import {DefaultToObject} from '../utils/types'
 import {Route, useRoute} from './useRoute'
 

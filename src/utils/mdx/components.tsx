@@ -13,6 +13,7 @@ import {
 } from '@mui/material'
 import {HTMLAttributes, HTMLProps, ReactNode} from 'react'
 import {Link as WouterLink} from 'wouter'
+
 import './prism.css'
 
 // mdx-js does not seem to have a proper ts type for this

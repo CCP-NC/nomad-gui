@@ -1,9 +1,10 @@
 import {render, screen, waitFor} from '@testing-library/react'
-import {describe, expect, it, vi} from 'vitest'
-import ValueControl from './ValueControl'
-import CopyToClipboard from './CopyToClipboard'
 import userEvent from '@testing-library/user-event'
 import {act} from 'react-dom/test-utils'
+import {describe, expect, it, vi} from 'vitest'
+
+import CopyToClipboard from './CopyToClipboard'
+import ValueControl from './ValueControl'
 
 describe('CopyToClipboard Components', () => {
   it('plain', async () => {

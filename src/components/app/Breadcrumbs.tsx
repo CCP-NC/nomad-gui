@@ -1,5 +1,6 @@
 import {Link, Breadcrumbs as MUIBreadcrumbs} from '@mui/material'
 import {Link as WouterLink} from 'wouter'
+
 import {useRoute} from '../../hooks/useRoute'
 
 function Breadcrumbs() {

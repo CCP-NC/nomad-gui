@@ -1,11 +1,12 @@
+import {MRT_ColumnDef} from 'material-react-table'
+import {useMemo} from 'react'
+import {useLocation} from 'wouter'
+
+import NomadTable from '../../components/table/NomadTable'
 import {useRouteData} from '../../hooks/useData'
+import {useRoute} from '../../hooks/useRoute'
 import {EntriesRequest} from '../../models/requestModels'
 import {EntriesResponse, EntryResponse} from '../../models/responseModels'
-import {useRoute} from '../../hooks/useRoute'
-import {useMemo} from 'react'
-import {MRT_ColumnDef} from 'material-react-table'
-import NomadTable from '../../components/table/NomadTable'
-import {useLocation} from 'wouter'
 
 export default function Entries() {
   const {relativePath} = useRoute()
@@ -38,7 +39,7 @@ export default function Entries() {
       },
     ],
 
-    [relativePath],
+    [],
   )
 
   return (

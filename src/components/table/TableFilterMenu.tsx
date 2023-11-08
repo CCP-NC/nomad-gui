@@ -1,4 +1,3 @@
-import React, {useMemo} from 'react'
 import {
   Checkbox,
   FormControl,
@@ -7,10 +6,11 @@ import {
   OutlinedInput,
   Select,
 } from '@mui/material'
-
+import React, {useMemo} from 'react'
 import {Link} from 'wouter'
-import {useURLNavigation} from '../../hooks/useURLNavigation'
+
 import useSearch from '../../hooks/useSearch'
+import {useURLNavigation} from '../../hooks/useURLNavigation'
 
 export interface FilterMenuOption {
   label: string

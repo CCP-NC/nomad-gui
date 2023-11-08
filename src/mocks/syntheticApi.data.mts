@@ -1,8 +1,9 @@
 import {faker} from '@faker-js/faker'
-import {JSONObject} from '../utils/types'
 import fs from 'fs'
 import path from 'path'
 import {fileURLToPath} from 'url'
+
+import {JSONObject} from '../utils/types'
 
 function createEntry(id: string): JSONObject {
   return {

@@ -1,9 +1,10 @@
-import type {Meta, StoryObj} from '@storybook/react'
-import {Router} from '../../hooks/useRoute'
-import React from 'react'
-import ValueControl from '../../components/values/ValueControl'
-import NumberValue from '../../components/values/NumberValue'
 import {Box} from '@mui/material'
+import type {Meta, StoryObj} from '@storybook/react'
+import React from 'react'
+
+import NumberValue from '../../components/values/NumberValue'
+import ValueControl from '../../components/values/ValueControl'
+import {Router} from '../../hooks/useRoute'
 
 const meta = {
   title: 'components/values/NumberValue',

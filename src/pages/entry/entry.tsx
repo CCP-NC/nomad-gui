@@ -1,14 +1,14 @@
+import {Box, Paper} from '@mui/material'
 import {PropsWithChildren, useMemo} from 'react'
+
+import NavItem from '../../components/navigation/NavItem'
+import {TreeNavigation} from '../../components/navigation/TreeNavigation'
 import Page from '../../components/page/Page'
 import {useDataForRoute, useRouteData} from '../../hooks/useData'
 import {Outlet, Route, useRoute} from '../../hooks/useRoute'
 import {EntryRequest, MSectionRequest} from '../../models/requestModels'
 import {EntryResponse, MSectionResponse} from '../../models/responseModels'
-
-import {Box, Paper} from '@mui/material'
 import {DetailView} from './DetailView'
-import {TreeNavigation} from '../../components/navigation/TreeNavigation'
-import NavItem from '../../components/navigation/NavItem'
 
 function ArchiveTreeNavigation() {
   const entryData = useRouteData<EntryRequest, EntryResponse>()
@@ -26,6 +26,7 @@ export const archiveRoute: Route<MSectionRequest, MSectionResponse> = {
   path: ':name',
   request: {m_request: {directive: 'plain', depth: 1}},
   component: () => {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
     const {isLeaf} = useRoute()
     if (!isLeaf) {
       return <Outlet />

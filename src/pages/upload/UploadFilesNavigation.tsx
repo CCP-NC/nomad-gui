@@ -1,3 +1,6 @@
+import DirectoryIcon from '@mui/icons-material/FolderOutlined'
+import FileIcon from '@mui/icons-material/InsertDriveFileOutlined'
+
 import {TreeNavigation} from '../../components/navigation/TreeNavigation'
 import {useRouteData} from '../../hooks/useData'
 import {UploadRequest} from '../../models/requestModels'
@@ -6,8 +9,6 @@ import {
   FileResponse,
   UploadResponse,
 } from '../../models/responseModels'
-import FileIcon from '@mui/icons-material/InsertDriveFileOutlined'
-import DirectoryIcon from '@mui/icons-material/FolderOutlined'
 
 function cmpFiles(data: DirectoryResponse, a: string, b: string) {
   const dataA = data[a] as DirectoryResponse | FileResponse

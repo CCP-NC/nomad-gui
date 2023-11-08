@@ -1,6 +1,7 @@
 import React from 'react'
-import TextValue from './TextValue'
+
 import {SxProps} from '../../utils/types'
+import TextValue from './TextValue'
 
 interface IdValueProps {}
 

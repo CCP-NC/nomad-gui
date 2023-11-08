@@ -7,10 +7,12 @@ import remarkFrontmatter from 'remark-frontmatter'
 import remarkGfm from 'remark-gfm'
 import {defineConfig} from 'vite'
 import checker from 'vite-plugin-checker'
+import eslintPlugin from 'vite-plugin-eslint'
 import pluginRewriteAll from 'vite-plugin-rewrite-all'
 import svgrPlugin from 'vite-plugin-svgr'
 import viteTsconfigPaths from 'vite-tsconfig-paths'
 import {configDefaults} from 'vitest/config'
+
 import {rehypePost, remarkLoadContent} from './src/utils/mdx/plugins'
 
 // https://vitejs.dev/config/
@@ -29,6 +31,7 @@ export default defineConfig((env) => ({
       }),
     },
     react(),
+    eslintPlugin(),
     env.mode !== 'test' &&
       checker({
         overlay: {initialIsOpen: false},

@@ -2,6 +2,7 @@ import DeleteIcon from '@mui/icons-material/Delete'
 import ShareIcon from '@mui/icons-material/Share'
 import {IconButton, Tooltip} from '@mui/material'
 import {MRT_TableInstance} from 'material-react-table'
+
 import {UploadResponse} from '../../models/responseModels'
 
 interface UploadsTableToolbarSelectActionsProps {
@@ -12,8 +13,8 @@ export default function UploadsTableToolbarSelectActions({
   table,
 }: UploadsTableToolbarSelectActionsProps) {
   const handleDeleteProjects = () => {
-    console.log(table.getSelectedRowModel())
-    confirm('Are you sure you want to delete the selected projects?')
+    const numSelected = table.getSelectedRowModel.length
+    confirm(`Are you sure you want to delete ${numSelected} projects?`)
   }
   const handleShareProjects = () => {
     confirm('Are you sure you want to share the selected projects?')

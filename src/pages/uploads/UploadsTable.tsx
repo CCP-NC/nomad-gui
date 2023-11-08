@@ -3,6 +3,8 @@ import EditIcon from '@mui/icons-material/Edit'
 import {MenuItem} from '@mui/material'
 import {MRT_ColumnDef} from 'material-react-table'
 import {memo, useMemo} from 'react'
+import {useLocation} from 'wouter'
+
 import ProcessStatus, {
   type ProcessStatusType,
 } from '../../components/ProcessStatus'
@@ -18,7 +20,6 @@ import {UploadResponse} from '../../models/responseModels'
 import UploadsTableFilterMenu from './UploadsTableFilterMenu'
 import UploadsTableToolbarSelectActions from './UploadsTableSelectToolbarActions'
 import UploadsTableToolbarActions from './UploadsTableToolbarActions'
-import {useLocation} from 'wouter'
 
 type UploadsTableProps = {
   title: string
@@ -101,7 +102,7 @@ const UploadsTable = memo(function UploadsTable({
       },
     ],
 
-    [relativePath],
+    [],
   )
 
   return (
@@ -122,11 +123,11 @@ const UploadsTable = memo(function UploadsTable({
         order={order}
         orderBy={orderBy}
         rowContextMenuItems={(row) => [
-          <MenuItem key='edit' onClick={() => console.info('Edit', row)}>
+          <MenuItem key='edit' onClick={() => confirm(`${row.upload_id} Edit`)}>
             <EditIcon sx={{mr: 1}} />
             Edit
           </MenuItem>,
-          <MenuItem key='delete' onClick={() => console.info('Delete', row)}>
+          <MenuItem key='delete' onClick={() => confirm('Delete')}>
             <DeleteIcon sx={{mr: 1}} />
             Delete
           </MenuItem>,

@@ -19,6 +19,7 @@ async function api(request: GraphRequest): Promise<GraphResponse> {
       const responseData = await response.json()
       return responseData
     } catch (error) {
+      // eslint-disable-next-line no-console
       console.error('Error parsing JSON:', error)
       throw error
     }

@@ -1,5 +1,6 @@
 import {useCallback, useEffect, useMemo, useState} from 'react'
 import {useLocation} from 'wouter'
+
 import {useDataForRoute} from '../../hooks/useData'
 import {useRoute} from '../../hooks/useRoute'
 import {JSONObject} from '../../utils/types'
@@ -41,7 +42,7 @@ function TreeNavMenuItem<Response extends object = JSONObject>(
 
   const fullRequest = useMemo(
     () => (path === '' ? request : {[path]: request}),
-    [path],
+    [path, request],
   )
   const routeData = useDataForRoute({
     request: fullRequest,
@@ -55,7 +56,7 @@ function TreeNavMenuItem<Response extends object = JSONObject>(
 
   const handleSelect = useCallback(() => {
     navigate(relativePath(path))
-  }, [navigate, relativePath, setExpanded])
+  }, [navigate, relativePath, path])
 
   const handleToggle = useCallback(() => {
     setExpanded((expanded) => (expanded === 'none' ? 'toggle' : 'none'))

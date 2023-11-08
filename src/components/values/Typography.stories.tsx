@@ -1,6 +1,7 @@
 import type {Meta, StoryObj} from '@storybook/react'
-import {Router} from '../../hooks/useRoute'
 import React from 'react'
+
+import {Router} from '../../hooks/useRoute'
 import Typography from './TypographyStoryTemplate'
 
 const meta = {

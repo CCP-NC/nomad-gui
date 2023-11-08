@@ -1,5 +1,6 @@
-import {Link} from 'wouter'
 import {Button} from '@mui/material'
+import {Link} from 'wouter'
+
 import Page from '../components/page/Page'
 import {Route} from '../hooks/useRoute'
 

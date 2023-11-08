@@ -1,5 +1,6 @@
-import {expect, it, vi} from 'vitest'
 import {act, render, screen} from '@testing-library/react'
+import {expect, it, vi} from 'vitest'
+
 import {JSONObject} from '../utils/types'
 import {
   Outlet,
@@ -283,7 +284,9 @@ describe('useRoute', () => {
     const recursiveRoute: Route = {
       path: ':name',
       component: () => {
+        // eslint-disable-next-line react-hooks/rules-of-hooks
         useCollectIndex()
+        // eslint-disable-next-line react-hooks/rules-of-hooks
         const {params, isLeaf} = useRoute()
         if (!isLeaf) {
           return <Outlet />
@@ -296,6 +299,7 @@ describe('useRoute', () => {
       const route: Route = {
         path: '',
         component: () => {
+          // eslint-disable-next-line react-hooks/rules-of-hooks
           useCollectIndex()
           countRender()
           return <Outlet />

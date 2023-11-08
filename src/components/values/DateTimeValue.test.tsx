@@ -1,7 +1,8 @@
 import {render, screen} from '@testing-library/react'
 import {describe, expect, it} from 'vitest'
-import ValueControl from './ValueControl'
+
 import DateTimeValue from './DateTimeValue'
+import ValueControl from './ValueControl'
 
 describe('DateTimeValue Components', () => {
   it('date', () => {

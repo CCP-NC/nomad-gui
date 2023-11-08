@@ -1,4 +1,5 @@
 import {Suspense, lazy} from 'react'
+
 import SuspenseLoading from '../../components/SuspenseLoading'
 import {Route} from '../../hooks/useRoute'
 import {
@@ -11,9 +12,9 @@ import {
   EntriesResponse,
   UploadResponse,
 } from '../../models/responseModels'
-import UploadPage from './UploadPage'
 import {components} from '../../utils/mdx/components'
 import UploadOverview from './UploadOverview.mdx'
+import UploadPage from './UploadPage'
 import UploadSettings from './UploadSettings.mdx'
 
 const LazyUploadFiles = lazy(() => import('./UploadFiles'))

@@ -1,5 +1,6 @@
-import {expect, it} from 'vitest'
 import {render, screen} from '@testing-library/react'
+import {expect, it} from 'vitest'
+
 import {Route, Router, makeRoute, useRoute} from './useRoute'
 import useSearch, {RawSearchParams} from './useSearch'
 

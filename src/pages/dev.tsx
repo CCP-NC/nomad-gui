@@ -1,11 +1,12 @@
 import {MenuItem, MenuList} from '@mui/material'
 import {Link} from 'wouter'
-import Page, {PageTitle} from '../components/page/Page'
-import {Outlet, Route, useRoute} from '../hooks/useRoute'
-import ExampleMDX from '../utils/mdx/example.mdx'
+
 import Development from '../../docs/development.mdx'
-import {components} from '../utils/mdx/components'
+import Page, {PageTitle} from '../components/page/Page'
 import {ThemeSettings} from '../components/theme/Theme'
+import {Outlet, Route, useRoute} from '../hooks/useRoute'
+import {components} from '../utils/mdx/components'
+import ExampleMDX from '../utils/mdx/example.mdx'
 
 type SitemapEntry = {
   path: string

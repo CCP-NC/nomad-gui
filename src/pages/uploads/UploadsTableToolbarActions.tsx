@@ -2,6 +2,7 @@ import CodeIcon from '@mui/icons-material/Code'
 import ReplayIcon from '@mui/icons-material/Replay'
 import {IconButton, Tooltip} from '@mui/material'
 import {MRT_TableInstance} from 'material-react-table'
+
 import {UploadResponse} from '../../models/responseModels'
 
 interface UploadsTableToolbarActionsProps {
@@ -12,8 +13,8 @@ export default function UploadsTableToolbarActions({
   table,
 }: UploadsTableToolbarActionsProps) {
   const handleApiModal = () => {
-    console.log(table.getSelectedRowModel())
-    confirm('API Modal')
+    const numRows = table.getSelectedRowModel().rows.length
+    confirm(`Num rows: ${numRows}: API model`)
   }
   const handleReload = () => {
     confirm('Reload')

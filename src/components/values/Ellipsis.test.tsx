@@ -1,8 +1,9 @@
-import {render, screen} from '@testing-library/react'
-import {describe, expect, it} from 'vitest'
 import {Box} from '@mui/material'
-import Ellipsis from './Ellipsis'
+import {render, screen} from '@testing-library/react'
 import React from 'react'
+import {describe, expect, it} from 'vitest'
+
+import Ellipsis from './Ellipsis'
 
 describe('Ellipsis Components', () => {
   it('ellipsis', async () => {

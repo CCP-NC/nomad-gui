@@ -14,6 +14,7 @@ import {
   RouterOptions as WouterRouterOptions,
   useLocation,
 } from 'wouter'
+
 import {DefaultToObject, JSONObject} from '../utils/types'
 import useDependencies from './useDependencies'
 import {RawSearchParams, useRawSearch} from './useSearch'
@@ -320,6 +321,7 @@ function Routes({route, loader}: RoutesProps) {
   const isLoading = !!load && (matchHasChanged || queryHasChanged)
 
   const renderRootError = (error: Error) => {
+    // eslint-disable-next-line no-console
     console.error(error)
     if (route.errorComponent) {
       const contextValue = {

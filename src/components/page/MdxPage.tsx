@@ -1,7 +1,8 @@
 import React from 'react'
+
+import {Route} from '../../hooks/useRoute'
 import {components} from '../../utils/mdx/components'
 import Page from './Page'
-import {Route} from '../../hooks/useRoute'
 
 export function mdxPageRoute(path: string, mdx: React.ElementType) {
   return {

@@ -1,3 +1,4 @@
+import {Edit, Share} from '@mui/icons-material'
 import {
   Button,
   CardActions,
@@ -8,8 +9,8 @@ import {
 } from '@mui/material'
 import Card from '@mui/material/Card'
 import * as React from 'react'
+
 import {useRoute} from '../../hooks/useRoute'
-import {Edit, Share} from '@mui/icons-material'
 
 export const DetailView = () => {
   const {fullMatch} = useRoute()

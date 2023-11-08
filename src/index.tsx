@@ -1,6 +1,8 @@
 import '@fontsource/titillium-web/400.css'
 import '@fontsource/titillium-web/700.css'
+import {Box} from '@mui/material'
 import ReactDOM from 'react-dom/client'
+
 import ErrorMessage from './components/ErrorMessage'
 import App from './components/app/App'
 import {mdxPageRoute} from './components/page/MdxPage'
@@ -17,7 +19,6 @@ import {indexRoute} from './pages/index'
 import uploadRoute from './pages/upload/uploadRoute'
 import uploadsRoute from './pages/uploads/uploadsRoute'
 import reportWebVitals from './reportWebVitals'
-import {Box} from '@mui/material'
 
 if (
   import.meta.env.DEV === true &&

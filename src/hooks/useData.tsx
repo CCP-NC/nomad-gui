@@ -1,9 +1,10 @@
 import {useEffect, useMemo, useRef, useState} from 'react'
+
 import {Route, RouteMatch} from '../hooks/useRoute'
 import api from '../utils/api'
 import {DefaultToObject, JSONObject, JSONValue} from '../utils/types'
-import {useRoute} from './useRoute'
 import {isObject} from '../utils/utils'
+import {useRoute} from './useRoute'
 
 class DoesNotExistError extends Error {
   constructor(message: string) {
@@ -146,7 +147,7 @@ export default function useData<
     return () => {
       requestRef.current = undefined
     }
-  }, [requestRef, setData, request])
+  }, [requestRef, setData, request, update])
 
   return data || initialData
 }
@@ -186,7 +187,7 @@ export function useDataForRoute<Request = JSONObject, Response = JSONObject>({
 
   const fullRequest = useMemo(() => {
     return fullRequestString ? JSON.parse(fullRequestString) : undefined
-  }, [fullRequestString, update])
+  }, [fullRequestString])
 
   const response = useData({request: fullRequest, update})
 

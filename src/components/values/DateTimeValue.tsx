@@ -1,7 +1,8 @@
-import React, {useMemo} from 'react'
 import {Typography} from '@mui/material'
-import {useValueControlContext} from './ValueControl'
+import React, {useMemo} from 'react'
+
 import {SxProps} from '../../utils/types'
+import {useValueControlContext} from './ValueControl'
 
 export type TimeStamp = string
 
@@ -35,7 +36,7 @@ const DateTimeValue: React.FC<DateTimeValueProps & SxProps> = ({
     } else if (variant == 'time') {
       return dateTime.toLocaleTimeString()
     }
-  }, [value])
+  }, [value, variant])
 
   return (
     <Typography noWrap display={'flex'} alignItems={'center'} sx={sx}>
