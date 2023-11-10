@@ -31,7 +31,9 @@ export default defineConfig((env) => ({
       }),
     },
     react(),
-    eslintPlugin(),
+    eslintPlugin({
+      exclude: ['/virtual:/**', 'node_modules/**'],
+    }),
     env.mode !== 'test' &&
       checker({
         overlay: {initialIsOpen: false},

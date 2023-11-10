@@ -1,0 +1,138 @@
+import {AppBarProps, PaperProps, createTheme} from '@mui/material'
+
+const paperProps = {
+  variant: 'outlined',
+  elevation: undefined,
+}
+
+export const lightTheme = createTheme({
+  typography: {
+    fontFamily: ['"Titillium Web"', 'sans-serif'].join(','),
+    h1: {
+      fontSize: 32,
+      lineHeight: '1.5 em',
+      fontWeight: 'bold',
+    },
+    h2: {
+      fontSize: 24,
+      lineHeight: '1.5 em',
+      fontWeight: 'bold',
+    },
+    h3: {
+      fontSize: 18,
+      lineHeight: '1.5 em',
+      fontWeight: 'bold',
+    },
+    h4: {
+      fontSize: 16,
+      lineHeight: '1.5 em',
+      fontWeight: 'bold',
+    },
+    h5: {
+      fontSize: 14,
+      lineHeight: '1.5 em',
+      fontWeight: 'bold',
+    },
+    h6: {
+      fontSize: 12,
+      lineHeight: '1.5 em',
+      fontWeight: 'bold',
+    },
+    button: {
+      fontWeight: 700,
+    },
+    overline: undefined,
+    caption: undefined,
+    body2: undefined,
+    subtitle1: undefined,
+    monospace: {
+      fontFamily: ['"Roboto Mono"', 'monospace'].join(','),
+    },
+  },
+  palette: {
+    mode: 'light',
+    primary: {
+      main: '#2A4CDF',
+      dark: '#192E86',
+      light: '#B3D8E6',
+    },
+    secondary: {
+      main: '#008A67',
+      light: '#80C583',
+      dark: '#00533e',
+    },
+    background: {
+      default: '#fdfeff',
+      paper: '#FDFEFF',
+      // paper: '#FFF',
+    },
+    text: {
+      primary: '#1d1d1d',
+      secondary: '#666666',
+      disabled: 'rgba(102,102,102,0.75)',
+    },
+  },
+  components: {
+    MuiButton: {
+      defaultProps: {
+        disableElevation: true,
+        disableRipple: true,
+      },
+    },
+
+    MuiAppBar: {
+      defaultProps: paperProps as Partial<AppBarProps>,
+    },
+    MuiPaper: {
+      defaultProps: paperProps as Partial<PaperProps>,
+      styleOverrides: {
+        rounded: {
+          borderRadius: 8,
+        },
+      },
+    },
+    MuiToolbar: {
+      styleOverrides: {
+        root: {
+          backgroundColor: 'transparent',
+        },
+      },
+    },
+    MuiTableCell: {
+      styleOverrides: {
+        head: {
+          // Titillium Web does not have the default weight 500
+          fontWeight: 700,
+        },
+      },
+    },
+  },
+})
+
+export const darkTheme = createTheme({
+  ...lightTheme,
+  palette: {
+    mode: 'dark',
+    primary: {
+      main: '#8b8cec',
+      contrastText: 'rgba(255,255,255,0.85)',
+      dark: '#6162a5',
+      light: '#a2a3ef',
+    },
+    secondary: {
+      main: '#379777',
+      contrastText: 'rgba(255,255,255,0.85)',
+      light: '#5fab92',
+      dark: '#266953',
+    },
+    background: {
+      paper: '#181b1f',
+      default: '#121212',
+    },
+    text: {
+      primary: 'rgba(255,255,255,0.85)',
+      secondary: 'rgba(255,255,255,0.7)',
+      disabled: 'rgba(255,255,255,0.65)',
+    },
+  },
+})

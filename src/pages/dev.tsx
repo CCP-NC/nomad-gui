@@ -3,7 +3,6 @@ import {Link} from 'wouter'
 
 import Development from '../../docs/development.mdx'
 import Page, {PageTitle} from '../components/page/Page'
-import {ThemeSettings} from '../components/theme/Theme'
 import {Outlet, Route, useRoute} from '../hooks/useRoute'
 import {components} from '../utils/mdx/components'
 import ExampleMDX from '../utils/mdx/example.mdx'
@@ -24,16 +23,6 @@ const sitemap: SitemapEntry[] = [
     path: 'mdx',
     menu: 'MDX example',
     component: () => <ExampleMDX components={components} />,
-  },
-  {
-    path: 'theme',
-    menu: 'Theme settings',
-    component: () => (
-      <>
-        <PageTitle>Theme settings</PageTitle>
-        <ThemeSettings />
-      </>
-    ),
   },
 ]
 

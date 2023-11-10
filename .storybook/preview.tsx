@@ -1,15 +1,9 @@
+import {CssBaseline, ThemeProvider} from '@mui/material'
+import {withThemeFromJSXProvider} from '@storybook/addon-themes'
 import type {Preview} from '@storybook/react'
-import React from 'react'
 
 import Theme from '../src/components/theme/Theme'
-
-const withTheme = (Story, context) => {
-  return (
-    <Theme>
-      <Story {...context} />
-    </Theme>
-  )
-}
+import {darkTheme, lightTheme} from '../src/components/theme/themeOptions'
 
 const preview: Preview = {
   parameters: {
@@ -21,7 +15,18 @@ const preview: Preview = {
       },
     },
   },
-  decorators: [withTheme],
+
+  decorators: [
+    withThemeFromJSXProvider({
+      themes: {
+        light: lightTheme,
+        dark: darkTheme,
+      },
+      defaultTheme: 'light',
+      Provider: ThemeProvider,
+      GlobalStyles: CssBaseline,
+    }),
+  ],
 }
 
 export default preview
