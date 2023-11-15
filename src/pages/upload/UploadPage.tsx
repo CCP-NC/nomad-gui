@@ -20,7 +20,6 @@ export default function UploadPage() {
 
   return (
     <Page
-      sx={{'& .NomadPage-navigation': {padding: 0, width: '300px'}}}
       navigation={
         <>
           <Box sx={{marginY: 2, paddingX: 2}}>
@@ -60,9 +59,7 @@ export default function UploadPage() {
         </>
       }
     >
-      <Box sx={{marginTop: 4}}>
-        <Outlet />
-      </Box>
+      <Outlet />
     </Page>
   )
 }

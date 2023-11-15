@@ -28,7 +28,7 @@ export const Plain: Story = {
   args: {
     title: 'Title',
     subtitle: 'sub title',
-    navigation: 'navigation content',
+    navigation: <Box sx={{padding: 2}}>navigation content</Box>,
     sidebar: 'sidebar content',
     children: 'main content',
   },
@@ -36,11 +36,11 @@ export const Plain: Story = {
 
 function TallContent({children}: PropsWithChildren) {
   return (
-    <>
+    <Box sx={{padding: 2}}>
       <Box>{children}</Box>
       <Box sx={{height: '110vh', marginTop: 2}}>Scroll down!</Box>
       <Box>The bottom.</Box>
-    </>
+    </Box>
   )
 }
 

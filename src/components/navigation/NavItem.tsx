@@ -11,6 +11,8 @@ import {
 import {OverridableComponent} from '@mui/material/OverridableComponent'
 import React, {ReactNode, useCallback} from 'react'
 
+import {SxProps} from '../../utils/types'
+
 export interface NavItemProps {
   expanded?: boolean
   expandable?: boolean
@@ -129,7 +131,7 @@ const NavItemRoot = styled('div', {name: 'NavItem', slot: 'root'})(() => ({
  * component (`selected`, `onChange`). With children the menu item becomes an
  * accordion that expands when `selected`.
  */
-export default function NavItem(props: NavItemProps) {
+export default function NavItem(props: NavItemProps & SxProps) {
   const {
     expanded = false,
     expandable = false,
@@ -139,6 +141,7 @@ export default function NavItem(props: NavItemProps) {
     label,
     alignWithExpandIcons = false,
     children,
+    sx = [],
     ...buttonBaseProps
   } = props
   const handleItemClick = useCallback(() => onSelect?.(), [onSelect])
@@ -152,7 +155,7 @@ export default function NavItem(props: NavItemProps) {
   )
 
   return (
-    <NavItemRoot className={containerClasses.root}>
+    <NavItemRoot className={containerClasses.root} sx={sx}>
       <NavItemButton
         className={containerClasses.button}
         ownerState={props}

@@ -55,14 +55,7 @@ function DevPage() {
     </MenuList>
   )
   return (
-    <Page
-      navigation={navigation}
-      sx={{
-        '& .NomadPage-navigation': {
-          padding: 0,
-        },
-      }}
-    >
+    <Page navigation={navigation}>
       {isLeaf ? (
         <PageTitle
           title='A development sandbox'

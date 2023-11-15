@@ -56,7 +56,6 @@ export function EntryPage() {
 
   return (
     <Page
-      sx={{'& .NomadPage-navigation': {padding: 0, width: '300px'}}}
       title={(mainfile_path || entryId) as string}
       navigation={
         <NavItem label='data' selected expanded expandable>

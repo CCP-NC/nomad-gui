@@ -6,9 +6,7 @@ export default function CreateProjectActions() {
       display='flex'
       justifyContent='flex-start'
       alignItems='center'
-      sx={{
-        paddingTop: (theme) => theme.spacing(5),
-      }}
+      sx={{marginY: 2}}
     >
       <Button
         variant='contained'

@@ -9,20 +9,32 @@ import {
   IconButton,
   Paper,
   Typography,
+  generateUtilityClasses,
   useMediaQuery,
 } from '@mui/material'
-import {useTheme} from '@mui/material/styles'
+import {styled, useTheme} from '@mui/material/styles'
 import React, {PropsWithChildren, ReactNode, useRef, useState} from 'react'
 import {useScroll} from 'react-use'
 
 import {SxProps} from '../../utils/types'
 import Breadcrumbs from '../app/Breadcrumbs'
 
-interface ScrollTopProps {
-  targetRef: React.RefObject<HTMLElement>
-}
+export const containerClasses = generateUtilityClasses('Page', [
+  'root',
+  'navigationColumn',
+  'navigationDrawer',
+  'sidebar',
+  'content',
+])
 
-function ScrollTop({targetRef}: ScrollTopProps) {
+const PageContainer = styled(Container, {
+  name: 'Page',
+  slot: 'container',
+})(({theme}) => ({
+  padding: theme.spacing(2),
+}))
+
+function ScrollTop({targetRef}: {targetRef: React.RefObject<HTMLElement>}) {
   const {y} = useScroll(targetRef)
   const trigger = y !== 0
 
@@ -38,7 +50,7 @@ function ScrollTop({targetRef}: ScrollTopProps) {
       <Box
         onClick={handleClick}
         role='presentation'
-        sx={{position: 'fixed', bottom: 16, right: 16}}
+        sx={{position: 'fixed', bottom: 16, right: 16, zIndex: 1000}}
       >
         <Fab size='small'>
           <KeyboardArrowUpIcon />
@@ -48,62 +60,115 @@ function ScrollTop({targetRef}: ScrollTopProps) {
   )
 }
 
-interface NavigationContainerProps {
-  open?: boolean
-  onClose?: () => void
-}
-
-function NavigationContainer({
-  open,
-  onClose,
+function PageScrollableContent({
+  fullwidth,
   children,
-}: NavigationContainerProps & PropsWithChildren) {
-  const theme = useTheme()
-  const showAsDrawer = useMediaQuery(theme.breakpoints.down('lg'))
-  const maxWidth = theme.breakpoints.values.lg - theme.breakpoints.values.md
-
-  if (showAsDrawer) {
-    return (
-      <Drawer anchor='left' open={open} onClose={onClose}>
-        <Box
-          sx={{
-            maxWidth: maxWidth,
-            padding: 2,
-          }}
-        >
-          {children}
-        </Box>
-      </Drawer>
-    )
-  }
+}: {fullwidth?: boolean} & PropsWithChildren) {
+  const scrollRef = useRef<HTMLElement>(null)
   return (
     <Box
       sx={{
+        display: 'flex',
         flexDirection: 'column',
-        display: {
-          xs: 'none',
-          lg: 'flex',
-        },
         height: '100%',
+        width: '100%',
+        flexGrow: 1,
       }}
     >
-      <Paper
-        className='NomadPage-navigation'
+      <Box
+        data-testid='scroll-container'
+        ref={scrollRef}
         sx={{
-          padding: 2,
-          order: -1,
-          maxWidth: maxWidth,
-          width: 'inherit',
           flexGrow: 1,
           overflowY: 'auto',
-          borderRadius: 0,
+          width: '100%',
         }}
       >
-        {children}
-      </Paper>
+        <PageContainer disableGutters maxWidth={fullwidth ? false : 'lg'}>
+          {children}
+        </PageContainer>
+      </Box>
+      <ScrollTop targetRef={scrollRef} />
     </Box>
   )
 }
+
+const PageNavigationDrawer = styled(Drawer, {
+  name: 'Page',
+  slot: 'navigationDrawer',
+})(() => ({
+  '& .MuiDrawer-paper': {
+    padding: 0,
+  },
+}))
+
+const PageNavigationColumn = styled(Paper, {
+  name: 'Page',
+  slot: 'navigationColumn',
+})(({theme}) => ({
+  flexDirection: 'column',
+  display: 'flex',
+  height: '100%',
+  flexGrow: 1,
+  overflowY: 'auto',
+  borderRadius: 0,
+  minWidth: theme.breakpoints.values.lg - theme.breakpoints.values.md,
+}))
+
+const PageSidebar = styled('div', {
+  name: 'Page',
+  slot: 'sidebar',
+})(({theme}) => ({
+  [theme.breakpoints.up('xl')]: {
+    maxWidth: theme.breakpoints.values.xl - theme.breakpoints.values.lg,
+  },
+}))
+
+const PageBreadcrumbsWithNavigation = styled('div')(({theme}) => ({
+  display: 'flex',
+  flexDirection: 'row',
+  gap: theme.spacing(2),
+  alignItems: 'center',
+  '&>.MuiIconButton-root:first-child': {
+    marginLeft: '-6px',
+  },
+}))
+
+const PageContentWithSidebar = styled('div')(({theme}) => ({
+  display: 'flex',
+  flexDirection: 'row',
+  [theme.breakpoints.down('md')]: {
+    flexDirection: 'column',
+  },
+  gap: theme.spacing(4),
+  width: '100%',
+  marginTop: theme.spacing(2),
+  marginBottom: theme.spacing(2),
+}))
+
+const PageContent = styled('div', {
+  name: 'Page',
+  slot: 'content',
+})(() => ({
+  flexGrow: 1,
+}))
+
+const PageTitleRoot = styled('div', {
+  name: 'Page',
+  slot: 'titleRoot',
+})(({theme}) => ({
+  marginTop: theme.spacing(4),
+  marginBottom: theme.spacing(2),
+}))
+
+const PageRoot = styled('div', {
+  name: 'Page',
+  slot: 'root',
+})(() => ({
+  display: 'flex',
+  flexDirection: 'row',
+  height: '100%',
+}))
 
 interface PageTitleProps {
   /** The subtitle of the page or part of the page, shown below the title. */
@@ -120,9 +185,10 @@ export function PageTitle({
   children,
   subtitle,
   title,
-}: PropsWithChildren & PageTitleProps) {
+  sx = [],
+}: PropsWithChildren & PageTitleProps & SxProps) {
   return (
-    <Box sx={{marginY: 2}}>
+    <PageTitleRoot sx={sx}>
       {title ? (
         <Typography variant='h1' color='primary'>
           {title}
@@ -135,7 +201,7 @@ export function PageTitle({
         )
       )}
       {subtitle && <Typography color='text.secondary'>{subtitle}</Typography>}
-    </Box>
+    </PageTitleRoot>
   )
 }
 
@@ -166,7 +232,7 @@ interface PageProps extends PropsWithChildren, PageTitleProps {
  * Creates consistent layout for all pages in the app.
  *
  * Exposed classes that can be used for styling the component:
- *   NomadPage-navigation: the direct container for the passed `navigation` elements.
+ *   Page-navigation: the direct container for the passed `navigation` elements.
  */
 export default function Page({
   navigation,
@@ -178,109 +244,50 @@ export default function Page({
   sx = [],
 }: PageProps & SxProps) {
   const theme = useTheme()
-  const scrollRef = useRef<HTMLElement>(null)
   const showNavigationAsDrawer = useMediaQuery(theme.breakpoints.down('lg'))
   const [navigationOpen, setNavigationOpen] = useState(false)
   const handleOpenNavigation = () => setNavigationOpen(true)
   const handleCloseNavigation = () => setNavigationOpen(false)
 
   return (
-    <Box
-      sx={[
-        {
-          display: 'flex',
-          flexDirection: 'row',
-          height: '100%',
-        },
-        ...(Array.isArray(sx) ? sx : [sx]),
-      ]}
-    >
-      {navigation && (
-        <NavigationContainer
+    <PageRoot className={containerClasses.root} sx={sx}>
+      {navigation && showNavigationAsDrawer && (
+        <PageNavigationDrawer
+          className={containerClasses.navigationDrawer}
+          anchor='left'
           open={navigationOpen}
           onClose={handleCloseNavigation}
         >
           {navigation}
-        </NavigationContainer>
+        </PageNavigationDrawer>
       )}
-
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          height: '100%',
-          width: '100%',
-          flexGrow: 1,
-        }}
-      >
-        <Box
-          data-testid='scroll-container'
-          ref={scrollRef}
-          sx={{
-            flexGrow: 1,
-            overflowY: 'auto',
-            width: '100%',
-          }}
-        >
-          <Container
-            disableGutters
-            sx={{padding: 2}}
-            maxWidth={fullwidth ? false : 'lg'}
-          >
-            <Box
-              sx={{
-                display: 'flex',
-                flexDirection: 'row',
-                gap: 2,
-                alignItems: 'center',
-              }}
+      {navigation && !showNavigationAsDrawer && (
+        <PageNavigationColumn className={containerClasses.navigationColumn}>
+          {navigation}
+        </PageNavigationColumn>
+      )}
+      <PageScrollableContent fullwidth={fullwidth}>
+        <PageBreadcrumbsWithNavigation>
+          {navigation && showNavigationAsDrawer && (
+            <IconButton
+              data-testid='navigation-button'
+              color='primary'
+              size='small'
+              onClick={handleOpenNavigation}
             >
-              {navigation && showNavigationAsDrawer && (
-                <IconButton
-                  data-testid='navigation-button'
-                  sx={{marginLeft: '-6px'}}
-                  color='primary'
-                  size='small'
-                  onClick={handleOpenNavigation}
-                >
-                  <MenuIcon />
-                </IconButton>
-              )}
-              <Breadcrumbs />
-            </Box>
-            <Box
-              sx={{
-                display: 'flex',
-                flexDirection: {
-                  xs: 'column',
-                  xl: 'row',
-                },
-                gap: 4,
-                width: '100%',
-              }}
-            >
-              <Box sx={{flexGrow: 1}}>
-                {title && <PageTitle title={title} subtitle={subtitle} />}
-                {children}
-              </Box>
-              {sidebar && (
-                <Box
-                  sx={(theme) => ({
-                    maxWidth: {
-                      xl:
-                        theme.breakpoints.values.xl -
-                        theme.breakpoints.values.lg,
-                    },
-                  })}
-                >
-                  {sidebar}
-                </Box>
-              )}
-            </Box>
-          </Container>
-        </Box>
-        <ScrollTop targetRef={scrollRef} />
-      </Box>
-    </Box>
+              <MenuIcon />
+            </IconButton>
+          )}
+          <Breadcrumbs />
+        </PageBreadcrumbsWithNavigation>
+        <PageContentWithSidebar>
+          <PageContent className={containerClasses.content}>
+            {title && <PageTitle title={title} subtitle={subtitle} />}
+            {children}
+          </PageContent>
+          {sidebar && <PageSidebar>{sidebar}</PageSidebar>}
+        </PageContentWithSidebar>
+      </PageScrollableContent>
+    </PageRoot>
   )
 }
