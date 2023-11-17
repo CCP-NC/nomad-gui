@@ -7,10 +7,7 @@
     "prettier",
     "plugin:storybook/recommended"
   ],
-  "plugins": [
-    "react",
-    "react-hooks"
-  ],
+  "plugins": ["react", "react-hooks", "react-refresh"],
   "settings": {
     "mdx/code-blocks": false,
     "mdx/language-mapper": {},
@@ -19,18 +16,14 @@
     }
   },
   "rules": {
-    "semi": [
-      "error",
-      "never"
-    ],
-    "@typescript-eslint/no-unused-vars": [
-      "warn"
-    ],
+    "semi": ["error", "never"],
+    "@typescript-eslint/no-unused-vars": ["warn"],
     "react/react-in-jsx-scope": "off",
     "react/jsx-uses-react": "off",
     "react/prop-types": 0,
     "react-hooks/rules-of-hooks": "error",
     "react-hooks/exhaustive-deps": "warn",
+    "react-refresh/only-export-components": "warn",
     "no-console": 1
   }
 }

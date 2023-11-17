@@ -31,7 +31,7 @@ export interface NavItemProps {
 
 interface NavItemOwnerState extends NavItemProps {}
 
-export const containerClasses = generateUtilityClasses('NavItem', [
+const classes = generateUtilityClasses('NavItem', [
   'root',
   'button',
   'icon',
@@ -155,9 +155,9 @@ export default function NavItem(props: NavItemProps & SxProps) {
   )
 
   return (
-    <NavItemRoot className={containerClasses.root} sx={sx}>
+    <NavItemRoot className={classes.root} sx={sx}>
       <NavItemButton
-        className={containerClasses.button}
+        className={classes.button}
         ownerState={props}
         onClick={handleItemClick}
         {...buttonBaseProps}
@@ -165,7 +165,7 @@ export default function NavItem(props: NavItemProps & SxProps) {
         {(expandable || alignWithExpandIcons) && (
           <NavItemToggleButton
             data-testid='toggle'
-            className={containerClasses.toggleButton}
+            className={classes.toggleButton}
             ownerState={props}
             size='small'
             component='span'
@@ -175,16 +175,14 @@ export default function NavItem(props: NavItemProps & SxProps) {
             <ExpandMoreIcon />
           </NavItemToggleButton>
         )}
-        {icon && (
-          <NavItemIcon className={containerClasses.icon}>{icon}</NavItemIcon>
-        )}
-        <NavItemLabel className={containerClasses.label} ownerState={props}>
+        {icon && <NavItemIcon className={classes.icon}>{icon}</NavItemIcon>}
+        <NavItemLabel className={classes.label} ownerState={props}>
           {label}
         </NavItemLabel>
       </NavItemButton>
       {expandable && children && (
         <NavItemContent
-          className={containerClasses.content}
+          className={classes.content}
           orientation='vertical'
           in={expanded}
           timeout={0}

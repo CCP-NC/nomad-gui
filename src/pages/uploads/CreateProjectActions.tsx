@@ -1,32 +1,21 @@
-import {Box, Button, Typography} from '@mui/material'
+import {Box, Button} from '@mui/material'
 
-export default function CreateProjectActions() {
+import {SxProps} from '../../utils/types'
+
+export default function CreateProjectActions({sx}: SxProps) {
   return (
     <Box
-      display='flex'
-      justifyContent='flex-start'
-      alignItems='center'
-      sx={{marginY: 2}}
+      sx={{
+        display: 'flex',
+        justifyContent: 'flex-start',
+        gap: 2,
+        ...sx,
+      }}
     >
-      <Button
-        variant='contained'
-        color='primary'
-        sx={{fontWeight: 'regular', mr: 2}}
-      >
+      <Button variant='contained' color='primary'>
         Create New Project
       </Button>
-      <Typography variant='body1' color='text.secondary' sx={{mr: 2}}>
-        OR
-      </Typography>
-      <Button variant='outlined' sx={{fontWeight: 'regular', mr: 2}}>
-        Create via shell command
-      </Button>
-      <Typography variant='body1' color='text.secondary' sx={{mr: 2}}>
-        OR
-      </Typography>
-      <Button variant='outlined' sx={{fontWeight: 'regular', mr: 2}}>
-        Add Example Project
-      </Button>
+      <Button variant='outlined'>Add Example Project</Button>
     </Box>
   )
 }

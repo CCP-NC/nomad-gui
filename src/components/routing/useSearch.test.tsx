@@ -1,14 +1,16 @@
 import {render, screen} from '@testing-library/react'
 import {expect, it} from 'vitest'
 
-import {Route, Router, makeRoute, useRoute} from './useRoute'
-import useSearch, {RawSearchParams} from './useSearch'
+import Router from './Router'
+import {Route} from './types'
+import useRoute from './useRoute'
+import useSearch from './useSearch'
 
 it.each([[''], ['p=1'], ['p=1&q=2']])(
   'returns request params for %s',
   async (queryStr) => {
     function Component() {
-      const search = useSearch()
+      const search = useSearch<{[key: string]: string}>()
       const searchStr = Object.keys(search)
         .map((key) => `${key}=${search[key]}`)
         .join('&')
@@ -35,17 +37,13 @@ it.each([[''], ['p=1'], ['p=1&q=2']])(
 )
 
 it('validates search params', async () => {
-  const validateSearch = (search: RawSearchParams) => {
-    const result = {
-      p: parseInt(search.p as string) || 0,
-    }
-    return result
-  }
-  const route = makeRoute({
+  const route: Route<unknown, unknown, {p: number}> = {
     path: '',
-    validateSearch,
+    validateSearch: ({rawSearch}) => ({
+      p: parseInt(rawSearch.p as string),
+    }),
     component: Component,
-  })
+  }
   function Component() {
     const {p} = useSearch(route)
     return <div>p: {p}</div>
@@ -57,8 +55,8 @@ it('validates search params', async () => {
 
 it('adds search params to relative path', async () => {
   function Component() {
-    const {relativePath} = useRoute()
-    return <div>path: {relativePath('', {p: '1'})}</div>
+    const {url} = useRoute()
+    return <div>path: {url({search: {p: '1'}})}</div>
   }
   function App() {
     const route: Route = {

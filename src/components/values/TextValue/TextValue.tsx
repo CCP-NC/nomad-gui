@@ -2,7 +2,7 @@ import React from 'react'
 
 import {SxProps} from '../../../utils/types'
 import Ellipsis from '../Ellipsis/Ellipsis'
-import {useValueContext} from '../Value/Value'
+import useValue from '../Value/useValue'
 
 interface TextValueProps {
   /**
@@ -20,7 +20,7 @@ interface TextValueProps {
  */
 const TextValue = function TextValue(props: TextValueProps & SxProps) {
   const {ellipsis, monospace, sx} = props
-  const {value} = useValueContext()
+  const {value} = useValue()
 
   const defaultSx: React.CSSProperties = {
     alignItems: 'center',

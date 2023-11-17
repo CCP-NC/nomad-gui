@@ -7,7 +7,10 @@ import {callSyntheticApi} from './syntheticApi'
 // auto-generated on the fly.
 const handlers = [
   rest.post(import.meta.env.VITE_API_URL, async (req, res, ctx) => {
-    // await new Promise(resolve => setTimeout(resolve, 500))
+    await new Promise((resolve) =>
+      // eslint-disable-next-line no-undef
+      setTimeout(resolve, import.meta.env.VITE_USE_MOCKED_API_LATENCY_MS || 0),
+    )
     await req.text()
 
     const response = callSyntheticApi(req.body)

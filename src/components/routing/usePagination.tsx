@@ -1,0 +1,49 @@
+import {useCallback} from 'react'
+
+import {Pagination1} from '../../models/requestModels'
+import {PaginationResponse} from '../../models/responseModels'
+import {PageBasedPagination} from '../../utils/types'
+import {ValidateSearchParams} from './types'
+import useRoute from './useRoute'
+import useRouteData from './useRouteData'
+
+type Pagination = Required<PaginationResponse>
+type PaginationUpdate = Pick<
+  Pagination1,
+  'page' | 'page_size' | 'order' | 'order_by'
+>
+
+export function validatePaginationSearch<
+  Response,
+  Request,
+  Search extends Required<PaginationUpdate>,
+>({rawSearch}: ValidateSearchParams<Response, Request, Search>) {
+  return {
+    page: parseInt(rawSearch.page) || 1,
+    page_size: parseInt(rawSearch.page_size) || 10,
+    order: rawSearch.order as 'asc' | 'desc',
+    order_by: rawSearch.order_by,
+  }
+}
+
+export default function usePagination(): [
+  Pagination,
+  (update: PaginationUpdate) => void,
+] {
+  const response = useRouteData<
+    unknown,
+    {m_response: {pagination: PaginationResponse}}
+  >()
+  const {navigate} = useRoute()
+  const pagination = response.m_response
+    .pagination as unknown as Required<PaginationResponse>
+
+  const setPagination = useCallback(
+    (update: Partial<PageBasedPagination>) => {
+      navigate({searchUpdates: update})
+    },
+    [navigate],
+  )
+
+  return [pagination, setPagination]
+}

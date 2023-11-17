@@ -1,0 +1,123 @@
+import DownloadIcon from '@mui/icons-material/CloudDownload'
+import DeleteIcon from '@mui/icons-material/Delete'
+import EditIcon from '@mui/icons-material/Edit'
+import {
+  Divider,
+  IconButton,
+  ListItemIcon,
+  ListItemText,
+  MenuItem,
+} from '@mui/material'
+import {useCallback, useMemo} from 'react'
+
+import NomadTable, {ColumnDef} from '../../components/table/NomadTable'
+import {DirectoryResponse, FileResponse} from '../../models/responseModels'
+import {DirectoryResponseWithName, FileResponseWithName} from './UploadFiles'
+
+type UploadFilesTableProps = {
+  data: DirectoryResponse | FileResponse
+  navigate: (path: string) => void
+}
+
+export default function UploadFilesTable({
+  data,
+  navigate,
+}: UploadFilesTableProps) {
+  const tableData = useMemo(() => {
+    const tableData = []
+    for (const [key, value] of Object.entries(data)) {
+      if (typeof value === 'object' && key !== 'm_response') {
+        const updatedValue = {...value, ['name']: key} as
+          | FileResponseWithName & DirectoryResponseWithName
+        tableData.push(updatedValue)
+      }
+    }
+    return tableData
+  }, [data])
+
+  const columns = useMemo<
+    ColumnDef<FileResponseWithName & DirectoryResponseWithName>[]
+  >(
+    () => [
+      {
+        accessorKey: 'name',
+        header: 'Name',
+        grow: 1,
+      },
+      {
+        accessorKey: 'size',
+        header: 'Size',
+        size: 100,
+      },
+    ],
+    [],
+  )
+
+  const rowContextMenuItems = useCallback(
+    (row: DirectoryResponseWithName | FileResponseWithName) => [
+      <MenuItem key='open'>
+        <ListItemIcon />
+        <ListItemText>Open</ListItemText>
+      </MenuItem>,
+      <Divider key='devider-1' />,
+      <MenuItem key='rename'>
+        <ListItemIcon>
+          <EditIcon fontSize='small' />
+        </ListItemIcon>
+        <ListItemText>Rename</ListItemText>
+      </MenuItem>,
+      <MenuItem key='move'>
+        <ListItemIcon></ListItemIcon>
+        <ListItemText>Move</ListItemText>
+      </MenuItem>,
+      <MenuItem key='delete' onClick={() => confirm('Delete')}>
+        <ListItemIcon>
+          <DeleteIcon fontSize='small' />
+        </ListItemIcon>
+        <ListItemText>Delete</ListItemText>
+      </MenuItem>,
+      <Divider key='divider-2' />,
+      <MenuItem key='download' onClick={() => confirm('Publish')}>
+        <ListItemIcon>
+          <DownloadIcon fontSize='small' />
+        </ListItemIcon>
+        <ListItemText>Download</ListItemText>
+      </MenuItem>,
+      ...(row.m_is === 'File'
+        ? [
+            <MenuItem key='raw' onClick={() => confirm('Transfer')}>
+              <ListItemIcon></ListItemIcon>
+              <ListItemText>View raw</ListItemText>
+            </MenuItem>,
+          ]
+        : []),
+    ],
+    [],
+  )
+
+  const toolbarSelectActions = useCallback(() => {
+    return (
+      <>
+        <IconButton onClick={() => confirm('Delete')} color='inherit'>
+          <DownloadIcon />
+        </IconButton>
+        <IconButton onClick={() => confirm('Delete')} color='inherit'>
+          <DeleteIcon />
+        </IconButton>
+      </>
+    )
+  }, [])
+
+  return (
+    <NomadTable
+      paginationType='page'
+      onRowClick={(data) => {
+        if (typeof data.name === 'string') navigate(data.name)
+      }}
+      rowContextMenuItems={rowContextMenuItems}
+      toolbarSelectActions={toolbarSelectActions}
+      columns={columns}
+      data={tableData}
+    />
+  )
+}

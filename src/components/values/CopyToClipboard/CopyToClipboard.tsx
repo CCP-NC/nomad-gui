@@ -4,7 +4,7 @@ import IconButton from '@mui/material/IconButton'
 import React, {useState} from 'react'
 
 import {SxProps} from '../../../utils/types'
-import {useValueContext} from '../Value/Value'
+import useValue from '../Value/useValue'
 
 interface CopyToClipboardProps {
   /**
@@ -25,7 +25,7 @@ const CopyToClipboard = function CopyToClipboard(
   props: CopyToClipboardProps & SxProps,
 ) {
   const {getCopyToClipboard, onCopied, sx} = props
-  const {value} = useValueContext()
+  const {value} = useValue()
   const [isCopied, setIsCopied] = useState(false)
 
   const handleCopyToClipboard = (e: React.MouseEvent) => {
@@ -44,12 +44,7 @@ const CopyToClipboard = function CopyToClipboard(
 
   return (
     <Tooltip title={isCopied ? 'Copied!' : 'Copy to clipboard'}>
-      <IconButton
-        onClick={handleCopyToClipboard}
-        color='primary'
-        size='small'
-        sx={sx}
-      >
+      <IconButton onClick={handleCopyToClipboard} size='small' sx={sx}>
         <ContentPaste fontSize='small' />
       </IconButton>
     </Tooltip>

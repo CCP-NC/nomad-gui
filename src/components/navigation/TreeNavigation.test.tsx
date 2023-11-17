@@ -2,9 +2,12 @@ import {fireEvent, render, screen, waitFor} from '@testing-library/react'
 import {act} from 'react-dom/test-utils'
 import {it, vi} from 'vitest'
 
-import {Outlet, Route, Router, useRoute} from '../../hooks/useRoute'
 import {GraphResponse} from '../../models/responseModels'
 import {mockedApi, renderCount, renderWithData} from '../../utils/testUtils'
+import Outlet from '../routing/Outlet'
+import Router from '../routing/Router'
+import {Route} from '../routing/types'
+import useRoute from '../routing/useRoute'
 import {TreeNavigation} from './TreeNavigation'
 
 vi.mock('../../utils/api')

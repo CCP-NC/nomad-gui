@@ -4,10 +4,11 @@ import AppBar from '@mui/material/AppBar'
 import CssBaseline from '@mui/material/CssBaseline'
 import Toolbar from '@mui/material/Toolbar'
 import * as React from 'react'
-import {Link} from 'wouter'
 
-import {Outlet, useRoute} from '../../hooks/useRoute'
 import {SxProps} from '../../utils/types'
+import Link from '../routing/Link'
+import Outlet from '../routing/Outlet'
+import useRoute from '../routing/useRoute'
 import {ColorModeToggle, Logo} from '../theme/Theme'
 
 function LoadingIndicator({sx}: SxProps) {
@@ -29,13 +30,13 @@ export default function App({children}: React.PropsWithChildren) {
         <Toolbar sx={{gap: 2}}>
           <Logo />
           <Box sx={{display: 'flex', gap: 1}}>
-            <Button LinkComponent={Link} href='/uploads'>
+            <Button component={Link} to='/uploads'>
               Manage
             </Button>
-            <Button LinkComponent={Link} href='/explore'>
+            <Button component={Link} to='/explore'>
               Explore
             </Button>
-            <Button LinkComponent={Link} href='/analyze'>
+            <Button component={Link} to='/analyze'>
               Analyze
             </Button>
           </Box>

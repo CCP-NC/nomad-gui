@@ -1,18 +1,20 @@
 import {Box, FormHelperText, InputLabel} from '@mui/material'
-import React, {PropsWithChildren, createContext, useContext} from 'react'
+import React, {PropsWithChildren} from 'react'
 
 import {SxProps} from '../../../utils/types'
 import {Tensor} from '../MatrixControl/MatrixControl'
 import Value from '../Value/Value'
 
-interface FieldContextProps {
+interface FieldContextValue {
   value?: string | number | Tensor
   editable?: boolean
   fullWidth?: boolean
   onChange?: (value?: string, index?: number | number[]) => void
 }
 
-const FieldContext = createContext<FieldContextProps | undefined>(undefined)
+export const FieldContext = React.createContext<FieldContextValue | undefined>(
+  undefined,
+)
 
 interface ValueProps {
   /**
@@ -104,9 +106,4 @@ const Field = function Field(props: PropsWithChildren<ValueProps> & SxProps) {
   )
 }
 
-const useFieldContext = () => {
-  return useContext(FieldContext) || {}
-}
-
-export {useFieldContext}
 export default Field

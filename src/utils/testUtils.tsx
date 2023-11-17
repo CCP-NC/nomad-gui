@@ -2,8 +2,9 @@ import {render} from '@testing-library/react'
 import mediaQuery from 'css-mediaquery'
 import {MockedFunction, vi} from 'vitest'
 
-import {routerLoader} from '../hooks/useData'
-import {Route, Router} from '../hooks/useRoute'
+import Router from '../components/routing/Router'
+import loader from '../components/routing/loader'
+import {Route} from '../components/routing/types'
 import api from './api'
 
 vi.mock('api')
@@ -16,7 +17,7 @@ export async function renderWithRouteData(route: Route<object, object>) {
     path: '',
     children: [route],
   }
-  render(<Router route={rootRoute} loader={routerLoader} />)
+  render(<Router route={rootRoute} loader={loader} />)
 }
 
 export function createMatchMedia(width: number) {

@@ -20,5 +20,6 @@
   "python.testing.pytestEnabled": true,
   "[css]": {
     "editor.defaultFormatter": "vscode.css-language-features"
-  }
+  },
+  "cSpell.enabled": false
 }

@@ -1,34 +1,21 @@
-import {fireEvent, render, screen} from '@testing-library/react'
+import {act, fireEvent, render, screen} from '@testing-library/react'
 import {MRT_ColumnDef} from 'material-react-table'
 import {describe, expect, it, vi} from 'vitest'
 
 import NomadTable from './NomadTable'
 
-// Mock the useRoute and useTable custom hooks
-const mockRelativePath = vi.fn()
-mockRelativePath.mockReturnValue('/mocked-path')
-vi.mock('../../hooks/useRoute', () => ({
-  useRoute: () => ({location: '/', relativePath: mockRelativePath}),
-  useQuery: () => ({}),
+const setPaginate = vi.fn()
+vi.mock('../routing/usePagination', () => ({
+  default: () => [
+    {
+      page: 1,
+      per_page: 5,
+      total: 12,
+    },
+    setPaginate,
+  ],
 }))
 
-const mockGetPaginationChangeURL = vi.fn()
-const mockGetSortingChangeURL = vi.fn()
-vi.mock('./useTableNavigation', () => ({
-  useTableNavigation: () => ({
-    getPaginationChangeURL: mockGetPaginationChangeURL,
-    getSortingChangeURL: mockGetSortingChangeURL,
-  }),
-}))
-
-const mockedNavigate = vi.fn()
-
-vi.mock('wouter', () => ({
-  useLocation: () => [null, mockedNavigate],
-  Link: 'a',
-}))
-
-// Define mock data
 const mockData = Array.from({length: 12}, (_, index) => ({
   upload_id: `${index + 1}`,
   upload_name: `Upload ${index + 1}`,
@@ -47,6 +34,10 @@ const columns: MRT_ColumnDef[] = [
   },
 ]
 
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
 describe('NomadTable Component', () => {
   it('should render the table with data', () => {
     render(
@@ -54,37 +45,28 @@ describe('NomadTable Component', () => {
         columns={columns}
         paginationType='page'
         data={mockData.slice(0, 5)}
-        rowCount={mockData.length}
-        pageIndex={0}
-        pageSize={5}
       />,
     )
 
-    // Test whether the table renders correctly with data
     const table = screen.getByRole('table')
     expect(table).toBeInTheDocument()
   })
-  it('go to next page should trigger navigation', () => {
+  it('next page should trigger url change ', async () => {
     render(
       <NomadTable
         columns={columns}
         paginationType='page'
         data={mockData.slice(0, 5)}
-        rowCount={mockData.length}
-        pageIndex={0}
-        pageSize={5}
       />,
     )
 
-    // Test whether the table renders correctly with data
     const table = screen.getByRole('table')
     expect(table).toBeInTheDocument()
 
-    // we test all of the buttons more extensively in the TablePaginationActions component
     const nextPageButton = screen.getByTitle('Go to next page')
-
-    fireEvent.click(nextPageButton)
-    expect(mockGetPaginationChangeURL).toHaveBeenCalled()
+    expect(nextPageButton).toBeInTheDocument()
+    act(() => fireEvent.click(nextPageButton))
+    expect(setPaginate).toBeCalledWith({page: 2})
   })
   it('sorting change should trigger navigation', () => {
     render(
@@ -92,13 +74,9 @@ describe('NomadTable Component', () => {
         columns={columns}
         paginationType='page'
         data={mockData.slice(0, 5)}
-        rowCount={mockData.length}
-        pageIndex={0}
-        pageSize={5}
       />,
     )
 
-    // Test whether the table renders correctly with data
     const table = screen.getByRole('table')
     expect(table).toBeInTheDocument()
 
@@ -106,8 +84,11 @@ describe('NomadTable Component', () => {
       name: 'Unsorted',
     })
 
-    fireEvent.click(elements[0])
-    expect(mockGetSortingChangeURL).toHaveBeenCalled()
+    act(() => fireEvent.click(elements[0]))
+    expect(setPaginate).toHaveBeenCalledWith({
+      order_by: 'upload_id',
+      order: 'asc',
+    })
   })
   it('pagination should be disabled', () => {
     render(
@@ -115,13 +96,9 @@ describe('NomadTable Component', () => {
         columns={columns}
         paginationType='none'
         data={mockData.slice(0, 5)}
-        rowCount={mockData.length}
-        pageIndex={0}
-        pageSize={5}
       />,
     )
 
-    // Test whether the table renders correctly with data
     const table = screen.getByRole('table')
     expect(table).toBeInTheDocument()
     const nextPageElement = screen.queryByTitle('Go to next page')

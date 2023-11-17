@@ -4,7 +4,7 @@ import React, {useMemo} from 'react'
 
 import {SxProps} from '../../../utils/types'
 import Ellipsis from '../Ellipsis/Ellipsis'
-import {useValueContext} from '../Value/Value'
+import useValue from '../Value/useValue'
 
 TimeAgo.addDefaultLocale(en)
 
@@ -30,7 +30,7 @@ const DateTimeValue = function DateTimeValue(
   props: DateTimeValueProps & SxProps,
 ) {
   const {variant, relativeStyle, sx} = props
-  const {value} = useValueContext()
+  const {value} = useValue()
 
   const formattedValue = useMemo(() => {
     const dateTime = new Date(value as TimeStamp)

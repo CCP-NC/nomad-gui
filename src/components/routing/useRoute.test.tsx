@@ -1,274 +1,12 @@
 import {act, render, screen} from '@testing-library/react'
 import {expect, it, vi} from 'vitest'
 
-import {JSONObject} from '../utils/types'
-import {
-  Outlet,
-  Route,
-  RouteMatch,
-  Router,
-  matchRoute,
-  normalizeRoute,
-  useRoute,
-  useRouteError,
-} from './useRoute'
-
-function ErrorComponent() {
-  const error = useRouteError()
-  return (
-    <div>
-      <div>{error.message}</div>
-      <div>Error</div>
-    </div>
-  )
-}
-
-describe('normalizeRoute', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-  it('normalizes normalized route', () => {
-    const component = () => <div>Hello</div>
-    const route = normalizeRoute({
-      path: 'one',
-      component,
-    })
-    expect(route).toStrictEqual({
-      path: 'one',
-      component,
-    })
-  })
-  it('normalizes single route', () => {
-    const component = () => <div>Hello</div>
-    const route = normalizeRoute({
-      path: 'one/two/three',
-      component,
-    })
-    expect(route).toStrictEqual({
-      path: 'one',
-      children: [
-        {
-          path: 'two',
-          children: [
-            {
-              path: 'three',
-              component,
-            },
-          ],
-        },
-      ],
-    })
-  })
-  it('normalizes with child routes', () => {
-    const component = () => <div>Hello</div>
-    const route = normalizeRoute({
-      path: 'one/two',
-      children: [
-        {
-          path: 'three/four',
-          component,
-        },
-      ],
-    })
-    expect(route).toStrictEqual({
-      path: 'one',
-      children: [
-        {
-          path: 'two',
-          children: [
-            {
-              path: 'three',
-              children: [
-                {
-                  path: 'four',
-                  component,
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    })
-  })
-  it('normalizes recursive route', () => {
-    const route: Route = {
-      path: ':name',
-    }
-    route.children = [route]
-    const result = normalizeRoute(route)
-    expect(result.children?.[0]).toEqual(result)
-  })
-})
-
-describe('matchRoute', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-  it.each([
-    ['/', true, {}],
-    ['/list/testId', true, {id: 'testId'}],
-    ['/rec', true, {}],
-    ['/rec/1', true, {id: '1'}],
-    ['/rec/1/2', true, {id: '2'}],
-    ['/rec/1/2/end', true, {id: '2'}],
-    ['/more/t/a/i/l', true, {}],
-    ['/?query=true', true, {}],
-  ])('should match %s correctly', (path, matches, params) => {
-    const recRoute: Route = {
-      path: ':id',
-    }
-    recRoute.children = [
-      recRoute,
-      {
-        path: 'end',
-      },
-    ]
-    const rootRoute = {
-      path: '',
-      children: [
-        {
-          path: '',
-        },
-        {
-          path: '*',
-        },
-        {
-          path: 'list',
-          children: [
-            {
-              path: ':id',
-            },
-          ],
-        },
-        {
-          path: 'rec',
-          children: [recRoute],
-        },
-      ],
-    }
-
-    const match = matchRoute(path, rootRoute)
-    expect(!!match).toBe(matches)
-    expect(match?.length).toBe(
-      path === '/more/t/a/i/l' ? 2 : path.split('/').length,
-    )
-    const matchParams =
-      match?.reduce((params, current) => {
-        return {...params, ...current.params}
-      }, {}) || {}
-    expect(matchParams).toStrictEqual(params)
-    match?.forEach((match, index) => {
-      expect(match.path).toBe(
-        match.route.path === '*'
-          ? path.split('/').slice(index).join('/')
-          : path.split('/')[index],
-      )
-    })
-  })
-})
-
-describe('Routers', () => {
-  beforeEach(() => window.history.replaceState(null, '', '/'))
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-  const countRender = vi.fn()
-
-  function App() {
-    const route: Route = {
-      path: '',
-      component: () => {
-        countRender()
-        return <Outlet />
-      },
-      errorComponent: ErrorComponent,
-      children: [
-        {
-          path: '',
-          component: () => <div>Index</div>,
-        },
-        {
-          path: 'wildcard',
-          children: [
-            {
-              path: '*',
-              component: () => <div>Wildcard</div>,
-            },
-          ],
-        },
-        {
-          path: 'about',
-          component: () => <div>About</div>,
-        },
-        {
-          path: 'noComponent',
-        },
-        {
-          path: 'parent',
-          component: () => (
-            <div>
-              <div>Parent</div>
-              <Outlet />
-            </div>
-          ),
-          children: [
-            {
-              path: 'child',
-              component: () => <div>Child</div>,
-            },
-          ],
-        },
-      ],
-    }
-    return <Router route={route} />
-  }
-
-  it.each([
-    ['/', 'Index', 0],
-    ['/about', 'About', 0],
-    ['/wildcard/some/thing', 'Wildcard', 0],
-    ['/parent', 'Parent', 0],
-    ['/parent/child', 'Child', 0],
-    ['/parent/child', 'Parent', 0],
-    ['/doesNotExist', [/no matching route/, 'Error'], 1],
-    ['/noComponent', [/does not provide a component to render/, 'Error'], 1],
-  ])(
-    'should render %s',
-    (path, texts: (string | RegExp) | (string | RegExp)[], consoleErrors) => {
-      if (!Array.isArray(texts)) {
-        texts = [texts]
-      }
-      global.console.error = vi.fn()
-      window.history.replaceState(null, '', path)
-      render(<App />)
-      texts.forEach((text) => {
-        expect(screen.getByText(text)).toBeInTheDocument()
-      })
-      expect(global.console.error).toBeCalledTimes(consoleErrors)
-      expect(countRender).toBeCalledTimes(consoleErrors === 0 ? 1 : 0)
-    },
-  )
-
-  it('should render error boundary on render errors', () => {
-    global.console.error = vi.fn()
-    const route = {
-      path: '',
-      children: [
-        {
-          path: '*',
-          component: () => {
-            throw new Error('test error')
-          },
-        },
-      ],
-      errorComponent: ErrorComponent,
-    }
-    render(<Router route={route} />)
-    expect(screen.getByText('Error')).toBeInTheDocument()
-    expect(screen.getByText('test error')).toBeInTheDocument()
-    expect(global.console.error).toBeCalled()
-  })
-})
+import {JSONObject} from '../../utils/types'
+import Outlet from './Outlet'
+import Router from './Router'
+import {ErrorComponent} from './Router.test'
+import {Route, RouteMatch} from './types'
+import useRoute from './useRoute'
 
 describe('useRoute', () => {
   afterEach(() => {
@@ -414,17 +152,17 @@ describe('useRoute', () => {
           },
           {
             path: 'redirect/:id',
-            redirect: ({params, relativePath}) =>
-              relativePath(['..', '..', 'list', params.id as string]),
+            redirect: ({params, url}) =>
+              url({path: ['..', '..', 'list', params.id as string]}),
           },
           {
             path: 'list',
             component: function Component() {
-              const {data} = useRoute()
+              const {response} = useRoute()
               return (
                 <div>
                   <div>List</div>
-                  <div>{data?.path as string}</div>
+                  <div>{response?.path as string}</div>
                   <Outlet />
                 </div>
               )
@@ -434,12 +172,12 @@ describe('useRoute', () => {
                 path: ':id',
                 component: function Component() {
                   countLeafRender()
-                  const {data} = useRoute()
+                  const {response} = useRoute()
                   return (
                     <div>
                       <div>Item</div>
-                      <div>{data?.path as string}</div>
-                      <div>{data?.id as string}</div>
+                      <div>{response?.path as string}</div>
+                      <div>{response?.id as string}</div>
                     </div>
                   )
                 },
@@ -562,6 +300,40 @@ describe('useRoute', () => {
       expect(countLeafRender).toBeCalledTimes(5)
 
       expect(global.console.error).toBeCalledTimes(0)
+    })
+  })
+
+  describe('url', () => {
+    const Component = () => {
+      const {url} = useRoute()
+      return <div>{url({path: 'test'})}</div>
+    }
+    const route: Route = {
+      path: '',
+      children: [
+        {
+          path: 'parent',
+          component: () => (
+            <>
+              <Component />
+              <Outlet />
+            </>
+          ),
+          children: [
+            {
+              path: 'child',
+              component: Component,
+            },
+          ],
+        },
+      ],
+    }
+
+    it("should provide path that is relative to component's route", () => {
+      window.history.replaceState(null, '', '/parent/child')
+      render(<Router route={route} />)
+      expect(screen.getByText('/parent/child/test')).toBeInTheDocument()
+      expect(screen.getByText('/parent/test')).toBeInTheDocument()
     })
   })
 

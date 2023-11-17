@@ -8,9 +8,9 @@ import {
   Theme as MuiTheme,
 } from '@mui/material/styles'
 import React, {ReactNode, useMemo, useState} from 'react'
-import {Link} from 'wouter'
 
 import {NavItemProps} from '../navigation/NavItem'
+import Link from '../routing/Link'
 import lightLogo from './nomad.png'
 import darkLogo from './nomad_dark.png'
 import {darkTheme, lightTheme} from './themeOptions'

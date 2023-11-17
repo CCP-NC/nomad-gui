@@ -1,23 +1,10 @@
 import '@fontsource/titillium-web/400.css'
 import '@fontsource/titillium-web/700.css'
-import {Box} from '@mui/material'
 import ReactDOM from 'react-dom/client'
 
-import ErrorMessage from './components/ErrorMessage'
-import App from './components/app/App'
-import {mdxPageRoute} from './components/page/MdxPage'
+import Routes from './Routes'
 import Theme from './components/theme/Theme'
-import {routerLoader} from './hooks/useData'
-import {Router} from './hooks/useRoute'
 import './index.css'
-import Analyze from './pages/Analyze.mdx'
-import Explore from './pages/Explore.mdx'
-import {aboutRoute} from './pages/about'
-import {devRoute} from './pages/dev'
-import {entryRoute} from './pages/entry/entry'
-import {indexRoute} from './pages/index'
-import uploadRoute from './pages/upload/uploadRoute'
-import uploadsRoute from './pages/uploads/uploadsRoute'
 import reportWebVitals from './reportWebVitals'
 
 if (
@@ -34,33 +21,11 @@ if (
   })
 }
 
-const rootRoute = {
-  path: '',
-  component: App,
-  errorComponent: () => (
-    <App>
-      <Box sx={{margin: 2}}>
-        <ErrorMessage />
-      </Box>
-    </App>
-  ),
-  children: [
-    indexRoute,
-    uploadsRoute,
-    uploadRoute,
-    entryRoute,
-    mdxPageRoute('explore', Explore),
-    mdxPageRoute('analyze', Analyze),
-    aboutRoute,
-    devRoute,
-  ],
-}
-
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement)
 root.render(
   // <React.StrictMode>
   <Theme>
-    <Router route={rootRoute} loader={routerLoader} />
+    <Routes />
   </Theme>,
   // </React.StrictMode>,
 )

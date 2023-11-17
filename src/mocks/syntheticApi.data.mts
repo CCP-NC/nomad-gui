@@ -8,7 +8,23 @@ import {JSONObject} from '../utils/types'
 function createEntry(id: string): JSONObject {
   return {
     entry_id: id,
-    mainfile_path: `mainfile-for-${id}`,
+    mainfile_path: faker.system.fileName(),
+    metadata: {
+      entry_name: faker.lorem.sentence({min: 3, max: 15}),
+      entry_type: faker.helpers.arrayElement([
+        'VASP calculation',
+        'ELN',
+        'Other',
+      ]),
+    },
+    complete_time: faker.date.anytime().toISOString(),
+    entry_create_time: faker.date.anytime().toISOString(),
+    process_status: faker.helpers.arrayElement([
+      'PROCESS',
+      'READY',
+      'FAILED',
+      'SUCCESS',
+    ]),
     archive: {
       m_is: 'MSection',
       subSection: {
@@ -73,10 +89,14 @@ function createDirectory(
   }
 }
 
-function createUpload(id: string, entries: number): JSONObject {
+function createUpload(
+  id: string,
+  entries: number,
+  overwrites: JSONObject = {},
+): JSONObject {
   return {
     upload_id: id,
-    upload_name: `Upload for ${id}`,
+    upload_name: faker.lorem.sentence({min: 3, max: 15}),
     published: faker.datatype.boolean(),
     process_status: faker.helpers.arrayElement([
       'PROCESS',
@@ -84,25 +104,28 @@ function createUpload(id: string, entries: number): JSONObject {
       'FAILED',
       'SUCCESS',
     ]),
-    upload_create_time: '2020-05-13T07:46:51.000Z',
-    entries: createEntities(entries, (index) => {
-      const entryId = `e${index}`
-      return [entryId, createEntry(entryId)]
+    upload_create_time: faker.date.anytime().toISOString(),
+    entries: createEntities(entries, () => {
+      const id = faker.git.commitSha({length: 29})
+      return [id, createEntry(id)]
     }),
     files: createDirectory(3, {}, 3, 10),
+    ...overwrites,
   }
 }
 
 faker.seed(0)
 
 const data = {
-  uploads: Array.from(Array(10).keys()).reduce((current, index) => {
-    const id = `p${index}`
-    return {
-      ...current,
-      [id]: createUpload(id, 10),
-    }
-  }, {}),
+  uploads: {
+    ...Array.from(Array(10).keys()).reduce((current) => {
+      const id = faker.git.commitSha({length: 29})
+      return {
+        ...current,
+        [id]: createUpload(id, 10),
+      }
+    }, {}),
+  },
 }
 
 fs.writeFileSync(

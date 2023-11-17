@@ -2,7 +2,7 @@ import React, {useMemo} from 'react'
 
 import {SxProps} from '../../../utils/types'
 import Ellipsis from '../Ellipsis/Ellipsis'
-import {useValueContext} from '../Value/Value'
+import useValue from '../Value/useValue'
 
 interface IdValueProps {
   abbreviated?: number
@@ -13,7 +13,7 @@ interface IdValueProps {
  */
 const IdValue = function IdValue(props: IdValueProps & SxProps) {
   const {abbreviated, sx} = props
-  const {value} = useValueContext()
+  const {value} = useValue()
 
   const formattedValue = useMemo(() => {
     const id = value

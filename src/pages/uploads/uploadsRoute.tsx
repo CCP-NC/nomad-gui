@@ -1,45 +1,34 @@
-import {Suspense, lazy} from 'react'
-
-import SuspenseLoading from '../../components/SuspenseLoading'
-import {Route} from '../../hooks/useRoute'
+import {Route} from '../../components/routing/types'
+import {validatePaginationSearch} from '../../components/routing/usePagination'
 import {UploadsRequest} from '../../models/requestModels'
 import {UploadsResponse} from '../../models/responseModels'
-
-const LazyUploadsPage = lazy(() => import('./UploadsPage'))
-
-function UploadsPage() {
-  return (
-    <Suspense fallback={<SuspenseLoading />}>
-      <LazyUploadsPage />
-    </Suspense>
-  )
-}
+import {PageBasedPagination} from '../../utils/types'
+import uploadRoute from '../upload/uploadRoute'
 
 interface Search {
-  page: number
-  page_size: number
-  order: 'asc' | 'desc'
-  order_by: string
-  is_published?: boolean
-  process_status?: string
+  owned: boolean
+  shared: boolean
+  editable_only: boolean
+  processing: boolean
 }
 
-const uploadsRoute: Route<UploadsRequest, UploadsResponse, Search> = {
+const uploadsRoute: Route<
+  UploadsRequest,
+  UploadsResponse,
+  Search & Required<PageBasedPagination>
+> = {
   path: 'uploads',
-  component: UploadsPage,
-
-  validateSearch: (search) => ({
-    page: parseInt(search.page) || 0,
-    page_size: parseInt(search.page_size) || 5,
-    order: search.order as 'asc' | 'desc',
-    order_by: search.order_by,
-    is_published:
-      search.is_published != undefined
-        ? search.is_published === 'true'
-        : undefined,
-    process_status: search.process_status,
+  lazyComponent: async () => import('./UploadsPage'),
+  onlyRender: '',
+  breadcrumb: 'projects',
+  validateSearch: ({rawSearch, ...params}) => ({
+    ...validatePaginationSearch({rawSearch, ...params}),
+    owned: rawSearch.owned === undefined ? true : rawSearch.owned === 'true',
+    shared: rawSearch.shared === undefined ? true : rawSearch.owned === 'true',
+    editable_only: rawSearch.editable_only === 'true',
+    processing: rawSearch.processing === 'true',
   }),
-  request: (params, search) => ({
+  request: ({search}) => ({
     m_request: {
       pagination: {
         page: search.page,
@@ -48,8 +37,8 @@ const uploadsRoute: Route<UploadsRequest, UploadsResponse, Search> = {
         order_by: search.order_by,
       },
       query: {
-        is_published: search.is_published,
-        process_status: search.process_status,
+        ...(search.editable_only && {published: false}),
+        ...(search.processing && {process_status: 'FAILED'}),
       },
     },
     '*': {
@@ -60,6 +49,7 @@ const uploadsRoute: Route<UploadsRequest, UploadsResponse, Search> = {
       upload_create_time: '*',
     },
   }),
+  children: [uploadRoute],
 }
 
 export default uploadsRoute

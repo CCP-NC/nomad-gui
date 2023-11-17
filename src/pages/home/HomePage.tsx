@@ -1,19 +1,13 @@
 import {Button} from '@mui/material'
-import {Link} from 'wouter'
 
-import Page from '../components/page/Page'
-import {Route} from '../hooks/useRoute'
+import Page from '../../components/page/Page'
+import Link from '../../components/routing/Link'
 
-export const indexRoute: Route = {
-  path: '',
-  component: Index,
-}
-
-function Index() {
+export default function Index() {
   return (
     <Page title='NOMAD'>
       <Button component={Link} to='/uploads'>
-        Uploads
+        Projects
       </Button>
       <Button color='secondary' component={Link} to='/about'>
         About

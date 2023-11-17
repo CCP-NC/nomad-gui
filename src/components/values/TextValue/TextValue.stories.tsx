@@ -1,6 +1,5 @@
 import {Box} from '@mui/material'
 import type {Meta, StoryObj} from '@storybook/react'
-import React from 'react'
 
 import Value from '../Value/Value'
 import TextValue from './TextValue'

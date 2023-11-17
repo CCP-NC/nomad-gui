@@ -2,7 +2,7 @@ import {Box} from '@mui/material'
 import type {Meta, StoryObj} from '@storybook/react'
 import {PropsWithChildren} from 'react'
 
-import {Router} from '../../hooks/useRoute'
+import Router from '../routing/Router'
 import Page from './Page'
 
 const meta = {

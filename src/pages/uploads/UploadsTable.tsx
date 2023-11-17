@@ -1,58 +1,44 @@
 import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
-import {MenuItem} from '@mui/material'
-import {MRT_ColumnDef} from 'material-react-table'
-import {memo, useMemo} from 'react'
-import {useLocation} from 'wouter'
+import {Divider, ListItemIcon, ListItemText, MenuItem} from '@mui/material'
+import {useCallback, useMemo} from 'react'
 
 import ProcessStatus, {
   type ProcessStatusType,
 } from '../../components/ProcessStatus'
-import PublishedStatus from '../../components/PublishedStatus'
-import {PageTitle} from '../../components/page/Page'
-import NomadTable from '../../components/table/NomadTable'
+import Visibility from '../../components/Visibility'
+import Link from '../../components/routing/Link'
+import useRoute from '../../components/routing/useRoute'
+import useRouteData from '../../components/routing/useRouteData'
+import NomadTable, {ColumnDef} from '../../components/table/NomadTable'
 import CopyToClipboard from '../../components/values/CopyToClipboard/CopyToClipboard'
 import DateTimeValue from '../../components/values/DateTimeValue/DateTimeValue'
+import Field from '../../components/values/Field/Field'
 import IdValue from '../../components/values/IdValue/IdValue'
 import Value from '../../components/values/Value/Value'
-import {useRoute} from '../../hooks/useRoute'
 import {UploadResponse} from '../../models/responseModels'
-import UploadsTableFilterMenu from './UploadsTableFilterMenu'
 import UploadsTableToolbarSelectActions from './UploadsTableSelectToolbarActions'
 import UploadsTableToolbarActions from './UploadsTableToolbarActions'
+import uploadsRoute from './uploadsRoute'
 
-type UploadsTableProps = {
-  title: string
-  subtitle: string
-  data: UploadResponse[]
-  rowCount: number
-  pageIndex: number
-  pageSize: number
-  order?: string
-  orderBy?: string
-}
+export default function UploadsTable() {
+  const {navigate, url} = useRoute()
+  const data = useRouteData(uploadsRoute)
 
-const UploadsTable = memo(function UploadsTable({
-  title,
-  subtitle,
-  data,
-  rowCount,
-  pageIndex,
-  pageSize,
-  order,
-  orderBy,
-}: UploadsTableProps) {
-  const {relativePath} = useRoute()
-  const [, navigate] = useLocation()
+  const tableData = useMemo(
+    () =>
+      Object.keys(data)
+        .filter((key) => key !== 'm_response')
+        .map((key) => data[key] as UploadResponse),
+    [data],
+  )
 
-  const columns = useMemo<MRT_ColumnDef<UploadResponse>[]>(
+  const columns = useMemo<ColumnDef<UploadResponse>[]>(
     () => [
       {
         accessorKey: 'upload_name',
         header: 'Name',
-        size: 150,
-        minSize: 150,
-        maxSize: 150,
+        grow: true,
         Cell: ({cell}) => (
           <Value value={cell.getValue<ProcessStatusType>()} fullWidth />
         ),
@@ -60,20 +46,20 @@ const UploadsTable = memo(function UploadsTable({
       {
         accessorKey: 'upload_id',
         header: 'ID',
-        maxsize: 150,
         enableSorting: false,
+        size: 150,
         Cell: ({cell}) => (
-          <Value value={cell.getValue<ProcessStatusType>()}>
+          <Field editable value={cell.getValue<ProcessStatusType>()} fullWidth>
             <IdValue />
-            <CopyToClipboard sx={{color: 'inherit'}} />
-          </Value>
+            <CopyToClipboard />
+          </Field>
         ),
       },
       {
         accessorKey: 'upload_create_time',
         header: 'Create Time',
-        maxsize: 150,
-        enableSorting: false,
+        enableSorting: true,
+        size: 200,
         Cell: ({cell}) => (
           <Value value={cell.getValue<string>()}>
             <DateTimeValue variant='datetime' />
@@ -83,64 +69,88 @@ const UploadsTable = memo(function UploadsTable({
 
       {
         accessorKey: 'published',
-        header: 'Visbililty',
-        size: 150,
+        header: 'Visibility',
+        enableSorting: false,
+        size: 100,
+        center: true,
         Cell: ({row}) => (
-          <PublishedStatus
-            published={row.original.published}
-            with_embargo={row.original.with_embargo}
+          <Visibility
+            status={
+              row.original.published || row.original.with_embargo
+                ? 'everyone'
+                : 'only you'
+            }
           />
         ),
       },
-
       {
         accessorKey: 'process_status',
         header: 'Status',
+        size: 120,
+        center: true,
         Cell: ({cell}) => (
           <ProcessStatus status={cell.getValue<ProcessStatusType>()} />
         ),
       },
     ],
-
     [],
   )
 
-  return (
-    <>
-      <PageTitle title={title} subtitle={subtitle} />
-      <UploadsTableFilterMenu />
-      <NomadTable
-        paginationType='page'
-        onRowClick={(data) => {
-          if (typeof data.upload_id === 'string')
-            navigate(relativePath(data.upload_id))
-        }}
-        columns={columns}
-        data={data}
-        rowCount={rowCount}
-        pageSize={pageSize}
-        pageIndex={pageIndex}
-        order={order}
-        orderBy={orderBy}
-        rowContextMenuItems={(row) => [
-          <MenuItem key='edit' onClick={() => confirm(`${row.upload_id} Edit`)}>
-            <EditIcon sx={{mr: 1}} />
-            Edit
-          </MenuItem>,
-          <MenuItem key='delete' onClick={() => confirm('Delete')}>
-            <DeleteIcon sx={{mr: 1}} />
-            Delete
-          </MenuItem>,
-        ]}
-        toolbarActions={(table) => {
-          return <UploadsTableToolbarActions table={table} />
-        }}
-        toolbarSelectActions={(table) => {
-          return <UploadsTableToolbarSelectActions table={table} />
-        }}
-      />
-    </>
+  const rowContextMenuItems = useCallback(
+    (row: UploadResponse) => [
+      <MenuItem key='open' component={Link} to={url({path: row.upload_id})}>
+        <ListItemIcon />
+        <ListItemText>Open</ListItemText>
+      </MenuItem>,
+      <Divider key='devider-1' />,
+      <MenuItem key='edit' onClick={() => confirm(`${row.upload_id} Edit`)}>
+        <ListItemIcon>
+          <EditIcon fontSize='small' />
+        </ListItemIcon>
+        <ListItemText>Rename</ListItemText>
+      </MenuItem>,
+      <MenuItem key='delete' onClick={() => confirm('Delete')}>
+        <ListItemIcon>
+          <DeleteIcon fontSize='small' />
+        </ListItemIcon>
+        <ListItemText>Delete</ListItemText>
+      </MenuItem>,
+      <Divider key='divider-2' />,
+      <MenuItem key='share' onClick={() => confirm('Share')}>
+        <ListItemIcon></ListItemIcon>
+        <ListItemText>Share</ListItemText>
+      </MenuItem>,
+      <MenuItem key='archive' onClick={() => confirm('Archive')}>
+        <ListItemIcon></ListItemIcon>
+        <ListItemText>Archive</ListItemText>
+      </MenuItem>,
+      <MenuItem key='publish' onClick={() => confirm('Publish')}>
+        <ListItemIcon></ListItemIcon>
+        <ListItemText>Publish</ListItemText>
+      </MenuItem>,
+      <MenuItem key='transfer' onClick={() => confirm('Transfer')}>
+        <ListItemIcon></ListItemIcon>
+        <ListItemText>Transfer</ListItemText>
+      </MenuItem>,
+    ],
+    [url],
   )
-})
 
-export default UploadsTable
+  return (
+    <NomadTable
+      paginationType='page'
+      onRowClick={(data) => {
+        if (typeof data.upload_id === 'string') navigate({path: data.upload_id})
+      }}
+      columns={columns}
+      data={tableData}
+      rowContextMenuItems={rowContextMenuItems}
+      toolbarActions={(table) => {
+        return <UploadsTableToolbarActions table={table} />
+      }}
+      toolbarSelectActions={(table) => {
+        return <UploadsTableToolbarSelectActions table={table} />
+      }}
+    />
+  )
+}

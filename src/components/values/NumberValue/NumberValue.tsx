@@ -2,7 +2,7 @@ import React, {useMemo} from 'react'
 
 import {SxProps} from '../../../utils/types'
 import Ellipsis from '../Ellipsis/Ellipsis'
-import {useValueContext} from '../Value/Value'
+import useValue from '../Value/useValue'
 import {DType, formatNumber} from '../utils'
 
 interface NumberValueProps {
@@ -22,7 +22,7 @@ interface NumberValueProps {
  */
 const NumberValue = function NumberValue(props: NumberValueProps & SxProps) {
   const {variant, decimals, sx} = props
-  const {value} = useValueContext()
+  const {value} = useValue()
 
   const formattedValue = useMemo(() => {
     const number = Number(value)

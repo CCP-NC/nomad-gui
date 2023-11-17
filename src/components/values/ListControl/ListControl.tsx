@@ -3,7 +3,7 @@ import {range} from 'lodash'
 import React, {PropsWithChildren, useState} from 'react'
 
 import {SxProps} from '../../../utils/types'
-import {useFieldContext} from '../Field/Field'
+import useField from '../Field/useField'
 import Value from '../Value/Value'
 import Pagination from './Pagination'
 
@@ -39,7 +39,7 @@ const ListControl = function ListControl(
   props: PropsWithChildren<ListControlProps> & SxProps,
 ) {
   const {data, children, nTop, pageSize, fullWidth, sx} = props
-  const {onChange} = useFieldContext()
+  const {onChange} = useField()
   const [nShownTop, setNShownTop] = useState(0)
   const nBottom = 0
 

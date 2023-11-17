@@ -1,0 +1,35 @@
+import Outlet from '../../components/routing/Outlet'
+import {Route} from '../../components/routing/types'
+import useRoute from '../../components/routing/useRoute'
+import {EntryRequest, MSectionRequest} from '../../models/requestModels'
+import {EntryResponse, MSectionResponse} from '../../models/responseModels'
+import {DetailView} from './DetailView'
+
+export const archiveRoute: Route<MSectionRequest, MSectionResponse> = {
+  path: ':name',
+  request: {m_request: {directive: 'plain', depth: 1}},
+  component: () => {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    const {isLeaf} = useRoute()
+    if (!isLeaf) {
+      return <Outlet />
+    }
+    return <DetailView />
+  },
+}
+archiveRoute.children = [archiveRoute]
+
+const entryRoute: Route<EntryRequest, EntryResponse> = {
+  path: ':entryId',
+  request: {
+    mainfile_path: '*',
+    archive: {
+      '*': '*',
+    },
+  },
+  lazyComponent: async () => import('./EntryPage'),
+  breadcrumb: ({response}) => response?.mainfile_path,
+  children: [archiveRoute],
+}
+
+export default entryRoute

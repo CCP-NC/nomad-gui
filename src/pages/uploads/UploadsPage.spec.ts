@@ -5,8 +5,7 @@ test.beforeEach(async ({page, baseURL}) => {
 })
 
 test('Uploads page interactions', async ({page}) => {
-  await expect(page.getByText('Owned projects')).toBeVisible()
-  await expect(page.getByText('Projects shared with you')).toBeVisible()
+  await expect(page.getByText('Projects', {exact: true})).toBeVisible()
   await page.getByLabel('Reload the projects').first().click()
   await page.getByLabel('API').first().click()
   await page.getByLabel('Show/Hide columns').first().click()
@@ -19,5 +18,4 @@ test('Uploads page interactions', async ({page}) => {
   await page.getByLabel('next page').first().click()
   await page.getByLabel('previous page').first().click()
   await page.getByLabel('5').first().click()
-  await page.locator('#menu- div').first().click()
 })

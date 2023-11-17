@@ -1,25 +1,24 @@
 import {Box, Divider, Typography} from '@mui/material'
-import {Link, Redirect} from 'wouter'
 
 import NavItem from '../../components/navigation/NavItem'
 import Page from '../../components/page/Page'
-import {useRouteData} from '../../hooks/useData'
-import {Outlet, useRoute} from '../../hooks/useRoute'
+import Link from '../../components/routing/Link'
+import Outlet from '../../components/routing/Outlet'
+import useRoute from '../../components/routing/useRoute'
+import useRouteData from '../../components/routing/useRouteData'
 import {UploadRequest} from '../../models/requestModels'
 import {UploadResponse} from '../../models/responseModels'
 import UploadFilesNavigation from './UploadFilesNavigation'
 
 export default function UploadPage() {
-  const {fullMatch, index, isLeaf, relativePath} = useRoute()
+  const {fullMatch, index, url} = useRoute()
   const {upload_name} = useRouteData<UploadRequest, UploadResponse>()
-  const tab = fullMatch[index + 1]?.path || 'files'
-
-  if (isLeaf) {
-    return <Redirect to={relativePath('files')} />
-  }
+  const leafPath = fullMatch[index + 1]?.path
+  const tab = leafPath === '' ? 'overview' : leafPath
 
   return (
     <Page
+      fullwidth={tab !== 'overview'}
       navigation={
         <>
           <Box sx={{marginY: 2, paddingX: 2}}>
@@ -32,7 +31,7 @@ export default function UploadPage() {
             label='overview'
             selected={tab === 'overview'}
             component={Link}
-            to={relativePath('overview')}
+            to={url({path: ''})}
           />
           <NavItem
             label='files'
@@ -40,7 +39,7 @@ export default function UploadPage() {
             expanded={tab === 'files'}
             expandable
             component={Link}
-            to={relativePath('files')}
+            to={url({path: 'files'})}
           >
             {'files' && <UploadFilesNavigation />}
           </NavItem>
@@ -48,13 +47,13 @@ export default function UploadPage() {
             label='entries'
             selected={tab === 'entries'}
             component={Link}
-            to={relativePath('entries')}
+            to={url({path: 'entries'})}
           />
           <NavItem
             label='settings'
             selected={tab === 'settings'}
             component={Link}
-            to={relativePath('settings')}
+            to={url({path: 'settings'})}
           />
         </>
       }

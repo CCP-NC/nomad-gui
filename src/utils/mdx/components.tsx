@@ -12,8 +12,8 @@ import {
   Typography,
 } from '@mui/material'
 import {HTMLAttributes, HTMLProps, ReactNode} from 'react'
-import {Link as WouterLink} from 'wouter'
 
+import RouterLink from '../../components/routing/Link'
 import './prism.css'
 
 // mdx-js does not seem to have a proper ts type for this
@@ -103,7 +103,7 @@ export const components: Components = {
     if ((props as HTMLProps<HTMLLinkElement>).href?.startsWith('#')) {
       return <Link {...props} />
     }
-    return <Link {...props} component={WouterLink} />
+    return <Link {...props} component={RouterLink} />
   },
   hr: (props) => <Divider {...props} component='hr' />,
   blockquote: (props) => (

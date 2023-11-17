@@ -4,11 +4,13 @@ import {PropsWithChildren, useMemo} from 'react'
 import NavItem from '../../components/navigation/NavItem'
 import {TreeNavigation} from '../../components/navigation/TreeNavigation'
 import Page from '../../components/page/Page'
-import {useDataForRoute, useRouteData} from '../../hooks/useData'
-import {Outlet, Route, useRoute} from '../../hooks/useRoute'
-import {EntryRequest, MSectionRequest} from '../../models/requestModels'
-import {EntryResponse, MSectionResponse} from '../../models/responseModels'
-import {DetailView} from './DetailView'
+import Outlet from '../../components/routing/Outlet'
+import useDataForRoute from '../../components/routing/useDataForRoute'
+import useRoute from '../../components/routing/useRoute'
+import useRouteData from '../../components/routing/useRouteData'
+import {EntryRequest} from '../../models/requestModels'
+import {EntryResponse} from '../../models/responseModels'
+import entryRoute from './entryRoute'
 
 function ArchiveTreeNavigation() {
   const entryData = useRouteData<EntryRequest, EntryResponse>()
@@ -22,33 +24,7 @@ function ArchiveTreeNavigation() {
   )
 }
 
-export const archiveRoute: Route<MSectionRequest, MSectionResponse> = {
-  path: ':name',
-  request: {m_request: {directive: 'plain', depth: 1}},
-  component: () => {
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    const {isLeaf} = useRoute()
-    if (!isLeaf) {
-      return <Outlet />
-    }
-    return <DetailView />
-  },
-}
-archiveRoute.children = [archiveRoute]
-
-export const entryRoute: Route<EntryRequest, EntryResponse> = {
-  path: 'uploads/:uploadsId/entries/:entryId',
-  request: {
-    mainfile_path: '*',
-    archive: {
-      '*': '*',
-    },
-  },
-  component: EntryPage,
-  children: [archiveRoute],
-}
-
-export function EntryPage() {
+export default function EntryPage() {
   const {
     params: {entryId},
   } = useRoute()
@@ -56,6 +32,7 @@ export function EntryPage() {
 
   return (
     <Page
+      fullwidth
       title={(mainfile_path || entryId) as string}
       navigation={
         <NavItem label='data' selected expanded expandable>

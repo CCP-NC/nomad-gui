@@ -1,9 +1,8 @@
 import {useCallback, useEffect, useMemo, useState} from 'react'
-import {useLocation} from 'wouter'
 
-import {useDataForRoute} from '../../hooks/useData'
-import {useRoute} from '../../hooks/useRoute'
 import {JSONObject} from '../../utils/types'
+import useDataForRoute from '../routing/useDataForRoute'
+import useRoute from '../routing/useRoute'
 import NavItem, {NavItemProps} from './NavItem'
 
 function TreeNavMenuItem<Response extends object = JSONObject>(
@@ -18,8 +17,7 @@ function TreeNavMenuItem<Response extends object = JSONObject>(
     depth = 0,
   } = props
   const isExpandable = expandable(initialData)
-  const [, navigate] = useLocation()
-  const {fullMatch, index, relativePath} = useRoute()
+  const {fullMatch, index, navigate} = useRoute()
   const routePath = useMemo(
     () =>
       fullMatch
@@ -55,8 +53,8 @@ function TreeNavMenuItem<Response extends object = JSONObject>(
     : initialData
 
   const handleSelect = useCallback(() => {
-    navigate(relativePath(path))
-  }, [navigate, relativePath, path])
+    navigate({path})
+  }, [navigate, path])
 
   const handleToggle = useCallback(() => {
     setExpanded((expanded) => (expanded === 'none' ? 'toggle' : 'none'))

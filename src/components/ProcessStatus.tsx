@@ -1,39 +1,41 @@
+import ProcessingIcon from '@mui/icons-material/Autorenew'
 import CancelIcon from '@mui/icons-material/Cancel'
-import CheckCircleIcon from '@mui/icons-material/CheckCircle'
-import UploadIcon from '@mui/icons-material/Upload'
-import WarningIcon from '@mui/icons-material/Warning'
+import CheckIcon from '@mui/icons-material/Check'
 import {Tooltip} from '@mui/material'
 
 import Value from './values/Value/Value'
 
 export type ProcessStatusType = 'SUCCESS' | 'FAILED' | 'PROCESS' | 'READY'
 
+const tooltips = {
+  SUCCESS: 'Success',
+  FAILED: 'Failed',
+  PROCESS: 'Processing',
+  READY: 'Processing',
+}
+
 type ProcessStatusProps = {
-  /** A status component for the process status of an upload. */
   status: ProcessStatusType
 }
 
-/** A status component for the process status of an upload. */
 export default function ProcessStatus({status}: ProcessStatusProps) {
   let icon
 
   switch (status) {
-    case 'SUCCESS':
-      icon = <CheckCircleIcon sx={{color: 'success.dark', marginRight: 1}} />
-      break
     case 'FAILED':
-      icon = <CancelIcon sx={{color: 'error.dark', marginRight: 1}} />
+      icon = <CancelIcon color='error' />
       break
+    case 'READY':
     case 'PROCESS':
-      icon = <WarningIcon sx={{color: 'warning.dark', marginRight: 1}} />
+      icon = <ProcessingIcon color='warning' />
       break
     default:
-      icon = <UploadIcon sx={{color: 'info.dark', marginRight: 1}} />
+      icon = <CheckIcon color='action' />
   }
 
   return (
     <Value value={status}>
-      <Tooltip title={status}>{icon}</Tooltip>
+      <Tooltip title={tooltips[status]}>{icon}</Tooltip>
     </Value>
   )
 }

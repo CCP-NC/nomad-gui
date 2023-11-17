@@ -1,31 +1,24 @@
 import type {Meta, StoryObj} from '@storybook/react'
 
-import PublishedStatus from './PublishedStatus'
+import Visibility from './Visibility'
 
 const meta = {
   title: 'components/PublishedStatus',
-  component: PublishedStatus,
+  component: Visibility,
   tags: ['autodocs'],
-} satisfies Meta<typeof PublishedStatus>
+} satisfies Meta<typeof Visibility>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
 export const Published: Story = {
   args: {
-    published: true,
+    status: 'everyone',
   },
 }
 
 export const Unpublished: Story = {
   args: {
-    published: false,
-  },
-}
-
-export const Embargo: Story = {
-  args: {
-    published: true,
-    with_embargo: true,
+    status: 'only you',
   },
 }

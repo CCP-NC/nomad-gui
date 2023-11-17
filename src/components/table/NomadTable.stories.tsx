@@ -3,7 +3,7 @@ import EditIcon from '@mui/icons-material/Edit'
 import {MenuItem} from '@mui/material'
 import type {Meta, StoryObj} from '@storybook/react'
 
-import {Router} from '../../hooks/useRoute'
+import Router from '../routing/Router'
 import NomadTable from './NomadTable'
 
 const meta = {
@@ -59,8 +59,6 @@ export const BasicTable: Story = {
     columns: columns,
     data: data,
     rowCount: 3,
-    pageSize: 10,
-    pageIndex: 0,
   },
 }
 
@@ -70,8 +68,6 @@ export const TableWithRowActions: Story = {
     columns: columns,
     data: data,
     rowCount: 3,
-    pageSize: 10,
-    pageIndex: 0,
     rowContextMenuItems: (row) => [
       <MenuItem key='edit' onClick={() => confirm(`${row.id} Edit`)}>
         <EditIcon sx={{mr: 1}} />

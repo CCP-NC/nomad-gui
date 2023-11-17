@@ -1,0 +1,386 @@
+import React, {
+  ElementType,
+  ReactElement,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+} from 'react'
+import {ErrorBoundary} from 'react-error-boundary'
+import {AsyncState} from 'react-use/lib/useAsyncFn'
+
+import useAsyncConditional from '../../hooks/useAsyncConditional'
+import {JSONObject} from '../../utils/types'
+import matchRoute from './matchRoute'
+import normalizeRoute from './normalizeRoute'
+import {
+  Loader,
+  LocationParams,
+  RawSearchParams,
+  Route,
+  RouteData,
+  RouteMatch,
+} from './types'
+import {RouteContextValue, context} from './useRouteContext'
+
+class RouteError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'RouteError'
+  }
+}
+
+/**
+ * A hook that ensures that all lazy components for the given route match are loaded.
+ * If there are still unloaded lazy components left, it will return true and
+ * rerender the component once all lazy components are loaded.
+ *
+ * @param fullMatch The full route match.
+ * @returns A boolean that indicates whether lazy components are still loading.
+ */
+function useLoadLazyComponents(fullMatch: RouteMatch[]): AsyncState<void> {
+  const loadLazyComponents = useMemo(() => {
+    const routesWithLazyComponent = fullMatch
+      .map((routeMatch) => routeMatch.route)
+      .filter((route) => route.lazyComponent && !route.component)
+
+    if (routesWithLazyComponent.length === 0) {
+      return undefined
+    }
+
+    return async () => {
+      for (const route of routesWithLazyComponent) {
+        if (!route.lazyComponent || route.component) {
+          continue
+        }
+        const lazyComponent = await route.lazyComponent()
+        route.component = lazyComponent.default
+      }
+    }
+  }, [fullMatch])
+
+  return useAsyncConditional(loadLazyComponents, [loadLazyComponents])
+}
+
+/**
+ * A hook that fetches the data for the given route match if necessary and
+ * adds it to the route matches. It returns an `AsyncState`. The
+ * state will be `isLoading: true` if new data needs to be fetched and has
+ * not yet been fetched.
+ *
+ * @param fullMatch The full route match.
+ * @param loader The loader to use for fetching the data.
+ * @returns The data fetching state.
+ */
+function useLoadRouteData(
+  fullMatch: RouteMatch[],
+  loader: Loader,
+): AsyncState<(JSONObject | undefined)[] | undefined> {
+  const fetch = useMemo(() => loader(fullMatch), [fullMatch, loader])
+  const state = useAsyncConditional(fetch, [fetch])
+  if (state.value) {
+    state.value.forEach((response, index) => {
+      fullMatch[index].response = response
+    })
+  }
+  return state
+}
+
+function useRouteMatch(route: Route, {path, rawSearch}: Location) {
+  const normalizedRoute = useMemo(() => normalizeRoute(route), [route])
+  // const rawSearch = useMemo(() => {
+  //   const searchString = location
+  //   const urlSearchParams = new URLSearchParams(
+  //     searchString === '' ? '' : searchString.substring(1),
+  //   )
+  //   return Object.fromEntries(urlSearchParams.entries()) as RawSearchParams
+  // }, [location])
+  // useRawSearch()
+  const fullMatch = useMemo(() => {
+    const fullMatch = matchRoute(path, normalizedRoute)
+    if (!fullMatch) {
+      return
+    }
+    const result: RouteMatch[] = []
+    for (const routeMatch of fullMatch) {
+      const route = routeMatch.route
+      const props = {
+        ...routeMatch,
+        location: path,
+        rawSearch,
+      }
+      const search = route.validateSearch?.(props) || {}
+      result.push({
+        ...routeMatch,
+        search: {
+          ...(routeMatch === fullMatch[0] ? rawSearch : {}),
+          ...(result[result.length - 1]?.search || {}),
+          ...search,
+        },
+      })
+    }
+    return result
+  }, [path, normalizedRoute, rawSearch])
+
+  return useMemo(
+    () =>
+      ({
+        fullMatch,
+        location: path,
+        rawSearch,
+      } as Pick<RouteData, 'location' | 'rawSearch' | 'fullMatch'>),
+    [fullMatch, path, rawSearch],
+  )
+}
+
+export type Location = {
+  path: string
+  rawSearch: RawSearchParams
+}
+
+export type RoutesProps = {
+  route: Route
+  loader?: Loader
+  location: Location
+  navigate: (url: string) => void
+}
+
+export default function Routes({
+  route,
+  loader = () => undefined,
+  location,
+  navigate,
+}: RoutesProps) {
+  const matchData = useRouteMatch(route, location)
+  const {fullMatch} = matchData
+  const lastRenderResult = useRef(<></>)
+
+  const isLoadingLazyComponents = useLoadLazyComponents(fullMatch || []).loading
+  const routeData = useLoadRouteData(fullMatch || [], loader)
+  const isLoadingRouteData = routeData.loading
+  const isLoading = isLoadingRouteData || isLoadingLazyComponents
+
+  const redirect = fullMatch && fullMatch[fullMatch.length - 1].route.redirect
+
+  const renderWithContext = (
+    value: RouteContextValue,
+    component: ElementType,
+  ) => {
+    return React.createElement(
+      context.Provider,
+      {value},
+      React.createElement(component),
+    )
+  }
+
+  const createContextValue = useCallback(
+    (
+      data: Pick<
+        RouteData,
+        'location' | 'rawSearch' | 'fullMatch' | 'error' | 'isLoading'
+      >,
+      index: number,
+      element?: ReactElement,
+    ): RouteContextValue => {
+      const {fullMatch} = data
+      const routeMatch = fullMatch[index]
+
+      const currentPath = fullMatch
+        .slice(0, index + 1)
+        .filter((routeMatch) => routeMatch.path !== '')
+        .map((routeMatch) => routeMatch.path)
+        .join('/')
+
+      const url = ({path = '', ...other}: LocationParams) => {
+        const pathSegments =
+          typeof path === 'string'
+            ? [currentPath, path]
+            : [currentPath, ...path]
+        const pathString = pathSegments
+          .filter((pathSegments) => pathSegments !== '')
+          .join('/')
+
+        // we reject all existing search parameters if the path changes
+        const currentRawSearch = path === '' ? data.rawSearch || {} : {}
+        // we only consider those search parameters that are present in the raw
+        // search parameters, i.e. ignore all default validated values
+        const filteredSearch = Object.fromEntries(
+          Object.entries(routeMatch.search || {}).filter(
+            ([key]) => currentRawSearch[key],
+          ),
+        )
+
+        const rawSearch = {...(other.rawSearch || currentRawSearch)}
+        const search = other.search || filteredSearch || {}
+        const searchUpdates = other.searchUpdates || {}
+
+        Object.keys(searchUpdates).forEach((key) => {
+          if (searchUpdates[key] === undefined) {
+            delete search[key]
+            delete rawSearch[key]
+          } else {
+            search[key] = searchUpdates[key] as string | boolean | number
+          }
+        })
+
+        Object.keys(search).forEach((key) => {
+          if (search[key] !== undefined) {
+            rawSearch[key] = encodeURIComponent(
+              search[key] as string | boolean | number,
+            )
+          }
+        })
+
+        const queryString = Object.keys(rawSearch)
+          .filter((key) => rawSearch[key] !== undefined)
+          .map(
+            (key) =>
+              `${encodeURIComponent(key)}=${encodeURIComponent(
+                rawSearch[key],
+              )}`,
+          )
+          .join('&')
+
+        if (queryString === '') {
+          return `/${pathString}`
+        }
+
+        return `/${pathString}?${queryString}`
+      }
+
+      return {
+        ...data,
+        index,
+        match: fullMatch.slice(0, index + 1),
+        ...routeMatch,
+        url,
+        navigate: (params: LocationParams) => {
+          navigate(url(params))
+        },
+        element: element,
+      }
+    },
+    [navigate],
+  )
+
+  const renderRootError = useCallback(
+    (error: Error) => {
+      // eslint-disable-next-line no-console
+      console.error(error)
+      if (route.errorComponent) {
+        const fullMatch = [
+          {
+            route,
+            path: matchData.location,
+            params: {},
+            isLeaf: true,
+            search: {},
+          },
+        ]
+        const contextValue = createContextValue(
+          {
+            ...matchData,
+            fullMatch,
+            error,
+            isLoading,
+          },
+          0,
+        )
+
+        return renderWithContext(contextValue, route.errorComponent)
+      }
+      return <div>{error.message}</div>
+    },
+    [isLoading, matchData, route, createContextValue],
+  )
+
+  const renderRouteSegment = useCallback(
+    (index: number, element: ReactElement) => {
+      const contextData = {
+        ...matchData,
+        isLoading,
+      }
+      const route = matchData.fullMatch[index].route
+      const {component, errorComponent} = route
+      if (route.onlyRender) {
+        const onlyRender = route.onlyRender as Route[]
+        const remainingPath = matchData.fullMatch
+          .slice(index + 1)
+          .map((match) => match.path)
+          .join('/')
+        const matchesOnlyRender = onlyRender.some((route) =>
+          matchRoute(remainingPath, route),
+        )
+        if (!matchesOnlyRender) {
+          return element
+        }
+      }
+      if (component) {
+        element = renderWithContext(
+          createContextValue(contextData, index, element),
+          component,
+        )
+      }
+      if (errorComponent) {
+        const fallbackRenderer = ({error}: {error: Error}) => {
+          return renderWithContext(
+            createContextValue({...contextData, error}, index, <></>),
+            errorComponent,
+          )
+        }
+        element = (
+          <ErrorBoundary fallbackRender={fallbackRenderer}>
+            {element}
+          </ErrorBoundary>
+        )
+      }
+      return element
+    },
+    [createContextValue, isLoading, matchData],
+  )
+
+  useEffect(() => {
+    if (redirect) {
+      navigate(
+        redirect(
+          createContextValue(
+            {...matchData, isLoading},
+            matchData.fullMatch.length - 1,
+          ),
+        ),
+      )
+    }
+  }, [matchData, navigate, redirect, isLoading, createContextValue])
+
+  if (!fullMatch) {
+    return renderRootError(
+      new RouteError(`There is no matching route for ${location}`),
+    )
+  }
+
+  if (!fullMatch[fullMatch.length - 1].route.component && !isLoading) {
+    return renderRootError(
+      new RouteError(
+        `The matching route for ${location} does not provide a component to render.`,
+      ),
+    )
+  }
+
+  if (isLoading || redirect) {
+    // Only render the root route segment using the old render results
+    // for children
+    return renderRouteSegment(0, lastRenderResult.current)
+  }
+
+  if (routeData.error) {
+    return renderRootError(routeData.error)
+  }
+
+  // Rerender whole route
+  let element = <></>
+  for (let index = fullMatch.length - 1; index > 0; index--) {
+    element = renderRouteSegment(index, element)
+  }
+  lastRenderResult.current = element
+  return renderRouteSegment(0, element)
+}

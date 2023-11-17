@@ -1,6 +1,6 @@
 import type {Meta, StoryObj} from '@storybook/react'
 
-import {Router} from '../../hooks/useRoute'
+import Router from '../routing/Router'
 import TableFilterMenu from './TableFilterMenu'
 
 const meta = {
@@ -15,7 +15,7 @@ const meta = {
 export default meta
 
 type Story = StoryObj<typeof meta>
-const labels = {Option1: 'option1', Option2: 'option2'}
+const labels = {option1: 'Option1', option2: 'Option2'}
 
 export const ExampleFilterMenu: Story = {
   args: {

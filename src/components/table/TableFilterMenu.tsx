@@ -1,21 +1,18 @@
 import {
-  Checkbox,
   FormControl,
   InputLabel,
   MenuItem,
   OutlinedInput,
   Select,
+  SelectChangeEvent,
 } from '@mui/material'
-import React, {useMemo} from 'react'
-import {Link} from 'wouter'
+import {useCallback, useMemo} from 'react'
 
-import useSearch from '../../hooks/useSearch'
-import {useURLNavigation} from '../../hooks/useURLNavigation'
+import useRoute from '../routing/useRoute'
 
 export interface FilterMenuOption {
   label: string
-  to: string
-  selected?: boolean
+  value: string
 }
 
 interface FilterMenuProps {
@@ -26,48 +23,49 @@ interface FilterMenuProps {
 
 export default function TableFilterMenu(props: FilterMenuProps) {
   const {title, labels, searchKey} = props
-
-  const search = useSearch() as Record<string, string>
-  const updateURL = useURLNavigation()
+  const {navigate, search} = useRoute()
+  const value = search[searchKey] as string
 
   const filterOptions = useMemo(() => {
     const options: FilterMenuOption[] = []
 
-    for (const [label, value] of Object.entries(labels)) {
+    for (const [value, label] of Object.entries(labels)) {
       options.push({
         label,
-        to: updateURL({
-          // Update the URL based on the selected value
-          [searchKey]: search[searchKey] === value ? null : value,
-        }),
-        // Check if this option is currently selected
-        selected: search[searchKey] === value,
+        value,
       })
     }
 
     return options
-  }, [search, updateURL, labels, searchKey])
+  }, [labels])
+
+  const handleChange = useCallback(
+    (event: SelectChangeEvent) => {
+      const newValue = event.target.value as string
+      navigate({
+        searchUpdates: {
+          [searchKey]: value === newValue ? undefined : newValue,
+        },
+      })
+    },
+    [navigate, searchKey, value],
+  )
 
   return (
     <FormControl sx={{mr: 1, mb: 1, width: '200px'}} size='small'>
       <InputLabel>{title}</InputLabel>
       <Select
-        value={
-          filterOptions.filter((option) => option.selected)[0]?.label || ''
-        }
+        value={value || ''}
+        renderValue={(value) => labels[value]}
+        onChange={handleChange}
         input={<OutlinedInput label={title} />}
-        renderValue={(selected) => selected}
         variant='outlined'
       >
+        <MenuItem value=''>
+          <em>None</em>
+        </MenuItem>
         {filterOptions.map((option, index) => (
-          <MenuItem
-            key={index}
-            component={Link}
-            to={option.to}
-            disableRipple
-            value={option.label}
-          >
-            <Checkbox checked={option.selected} />
+          <MenuItem key={index} value={option.value}>
             {option.label}
           </MenuItem>
         ))}

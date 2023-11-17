@@ -4,19 +4,20 @@ import React, {
   ChangeEvent,
   PropsWithChildren,
   createContext,
-  useContext,
   useState,
 } from 'react'
 
 import {SxProps} from '../../../utils/types'
-import {useFieldContext} from '../Field/Field'
+import useField from '../Field/useField'
 import TextValue from '../TextValue/TextValue'
 
 interface ValueContextProps {
   value?: string | number
 }
 
-const ValueContext = createContext<ValueContextProps | undefined>(undefined)
+export const ValueContext = createContext<ValueContextProps | undefined>(
+  undefined,
+)
 
 interface ValueProps {
   /**
@@ -49,11 +50,12 @@ interface ValueProps {
 const Value = function Value(props: PropsWithChildren<ValueProps> & SxProps) {
   const {value, error, children, action, sx} = props
   const [editMode, setEditMode] = useState(false)
-  const {editable, onChange, fullWidth} = useFieldContext() || props
+  const {editable, onChange, fullWidth} = {...props, ...useField()}
   const theme = useTheme()
 
   const defaultSx: React.CSSProperties = {
-    width: '100%',
+    // width: '100%',
+    width: fullWidth ? '100%' : undefined,
     maxHeight: theme.typography.h4.lineHeight,
     height: theme.typography.h4.lineHeight,
     overflow: 'hidden',
@@ -65,80 +67,69 @@ const Value = function Value(props: PropsWithChildren<ValueProps> & SxProps) {
 
   return (
     <ValueContext.Provider value={{value}}>
-      <Box height={'initial'} width={'inherit'}>
-        <Box sx={sx ? {...defaultSx, ...sx} : defaultSx}>
-          <Box
-            tabIndex={editable ? 0 : undefined}
-            onFocus={
-              editable
-                ? () => {
-                    setEditMode(true)
-                  }
-                : undefined
-            }
-            onBlur={
-              editable
-                ? () => {
-                    setEditMode(false)
-                  }
-                : undefined
-            }
-            sx={{
-              padding: 0,
-              flex: fullWidth ? '1 1 auto' : undefined,
-              minWidth: 0,
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              display: 'flex',
-            }}
-          >
-            {!editMode ? (
-              children ? (
-                childrenElements[0]
-              ) : (
-                <TextValue ellipsis={'right'} />
-              )
-            ) : (
-              <Input
-                value={value}
-                onBlur={() => {
-                  setEditMode(false)
-                }}
-                autoFocus
-                onChange={
-                  onChange
-                    ? (event: ChangeEvent<HTMLInputElement>) =>
-                        onChange(event.target.value)
-                    : undefined
+      <Box sx={sx ? {...defaultSx, ...sx} : defaultSx}>
+        <Box
+          tabIndex={editable ? 0 : undefined}
+          onFocus={
+            editable
+              ? () => {
+                  setEditMode(true)
                 }
-                inputProps={{style: {padding: 0}}}
-                error={error}
-                fullWidth
-                disableUnderline
-              />
-            )}
-          </Box>
-          {childrenElements?.[1] && childrenElements.slice(1)}
-          {!!action && action}
+              : undefined
+          }
+          onBlur={
+            editable
+              ? () => {
+                  setEditMode(false)
+                }
+              : undefined
+          }
+          sx={{
+            padding: 0,
+            flexGrow: fullWidth ? 1 : undefined,
+            minWidth: 0,
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            display: 'flex',
+          }}
+        >
+          {!editMode ? (
+            children ? (
+              childrenElements[0]
+            ) : (
+              <TextValue ellipsis={'right'} />
+            )
+          ) : (
+            <Input
+              value={value}
+              onBlur={() => {
+                setEditMode(false)
+              }}
+              autoFocus
+              onChange={
+                onChange
+                  ? (event: ChangeEvent<HTMLInputElement>) =>
+                      onChange(event.target.value)
+                  : undefined
+              }
+              inputProps={{style: {padding: 0}}}
+              error={error}
+              fullWidth
+              disableUnderline
+            />
+          )}
         </Box>
-        {editable && (
-          <Divider
-            color={error ? 'red' : editMode ? 'secondary' : undefined}
-            sx={{borderBottomWidth: editMode ? 2 : undefined}}
-          />
-        )}
+        {childrenElements?.[1] && childrenElements.slice(1)}
+        {!!action && action}
       </Box>
+      {editable && (
+        <Divider
+          color={error ? 'red' : editMode ? 'secondary' : undefined}
+          sx={{borderBottomWidth: editMode ? 2 : undefined}}
+        />
+      )}
     </ValueContext.Provider>
   )
 }
 
-const useValueContext = () => {
-  const context = useContext(ValueContext)
-  if (context === undefined) {
-    throw new Error('useValueContext should be used within a Value component.')
-  }
-  return context
-}
-
-export {useValueContext}
 export default Value

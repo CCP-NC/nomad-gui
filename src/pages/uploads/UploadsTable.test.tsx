@@ -1,94 +1,59 @@
-import {fireEvent, render, screen} from '@testing-library/react'
+import {act, fireEvent, render, screen} from '@testing-library/react'
 import {describe, expect, it, vi} from 'vitest'
 
 import UploadsTable from './UploadsTable'
 
-// Mock the useRoute and useTable custom hooks
-const mockRelativePath = vi.fn()
-mockRelativePath.mockReturnValue('/mocked-path')
-vi.mock('../../hooks/useRoute', () => ({
-  useRoute: () => ({location: '/', relativePath: mockRelativePath}),
-  useQuery: () => ({}),
+const setPaginate = vi.fn()
+const navigate = vi.fn()
+
+vi.mock('../../components/routing/usePagination', () => ({
+  validatePaginationSearch: () => {},
+  default: () => [
+    {
+      page: 1,
+      per_page: 5,
+      total: 12,
+    },
+    setPaginate,
+  ],
 }))
 
-vi.mock('../../hooks/useSearch.tsx', () => ({
-  default: vi.fn().mockReturnValue({}),
-}))
-
-const mockGetPaginationChangeURL = vi.fn()
-const mockGetSortingChangeURL = vi.fn()
-vi.mock('../../components/table/useTableNavigation', () => ({
-  useTableNavigation: () => ({
-    getPaginationChangeURL: mockGetPaginationChangeURL,
-    getSortingChangeURL: mockGetSortingChangeURL,
+vi.mock('../../components/routing/useRoute', () => ({
+  default: () => ({
+    navigate,
+    search: {},
+    url: () => '/',
+    response: Array.from({length: 12}, (_, index) => ({
+      upload_id: `${index + 1}`,
+      upload_name: `Upload ${index + 1}`,
+    })),
   }),
 }))
 
-const mockedNavigate = vi.fn()
-
-vi.mock('wouter', () => ({
-  useLocation: () => [null, mockedNavigate],
-  Link: 'a',
-}))
-
-// Define mock data
-const mockData = Array.from({length: 12}, (_, index) => ({
-  upload_id: `${index + 1}`,
-  upload_name: `Upload ${index + 1}`,
-}))
+afterEach(() => {
+  vi.restoreAllMocks()
+})
 
 describe('UploadsTable Component', () => {
   it('should render the table with data', () => {
-    render(
-      <UploadsTable
-        title='test title'
-        subtitle='test subtitle'
-        data={mockData.slice(0, 5)}
-        rowCount={mockData.length}
-        pageIndex={0}
-        pageSize={5}
-      />,
-    )
+    render(<UploadsTable />)
 
-    // Test whether the table renders correctly with data
     const table = screen.getByRole('table')
     expect(table).toBeInTheDocument()
   })
   it('go to next page should trigger navigation', () => {
-    render(
-      <UploadsTable
-        title='test title'
-        subtitle='test subtitle'
-        data={mockData.slice(0, 5)}
-        rowCount={mockData.length}
-        pageIndex={0}
-        pageSize={5}
-      />,
-    )
+    render(<UploadsTable />)
 
-    // Test whether the table renders correctly with data
     const table = screen.getByRole('table')
     expect(table).toBeInTheDocument()
 
-    // we test all of the buttons more extensively in the TablePaginationActions component
     const nextPageButton = screen.getByTitle('Go to next page')
-
-    fireEvent.click(nextPageButton)
-    expect(mockGetPaginationChangeURL).toHaveBeenCalled()
+    act(() => fireEvent.click(nextPageButton))
+    expect(setPaginate).toHaveBeenCalledWith({page: 2})
   })
   it('sorting change should trigger navigation', () => {
-    render(
-      <UploadsTable
-        title='test title'
-        subtitle='test subtitle'
-        data={mockData.slice(0, 5)}
-        rowCount={mockData.length}
-        pageIndex={0}
-        pageSize={5}
-      />,
-    )
+    render(<UploadsTable />)
 
-    // Test whether the table renders correctly with data
     const table = screen.getByRole('table')
     expect(table).toBeInTheDocument()
 
@@ -97,6 +62,9 @@ describe('UploadsTable Component', () => {
     })
 
     fireEvent.click(elements[0])
-    expect(mockGetSortingChangeURL).toHaveBeenCalled()
+    expect(setPaginate).toHaveBeenCalledWith({
+      order: 'asc',
+      order_by: 'upload_name',
+    })
   })
 })

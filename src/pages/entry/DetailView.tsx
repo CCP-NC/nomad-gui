@@ -8,9 +8,8 @@ import {
   Typography,
 } from '@mui/material'
 import Card from '@mui/material/Card'
-import * as React from 'react'
 
-import {useRoute} from '../../hooks/useRoute'
+import useRoute from '../../components/routing/useRoute'
 
 export const DetailView = () => {
   const {fullMatch} = useRoute()

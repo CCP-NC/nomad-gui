@@ -64,4 +64,4 @@ e2e_tests:
   parallel: 3
   script:
     - npm ci
-    - npx playwright test --shard=$CI_NODE_INDEX/$CI_NODE_TOTAL
+    - npm run test:e2e --shard=$CI_NODE_INDEX/$CI_NODE_TOTAL

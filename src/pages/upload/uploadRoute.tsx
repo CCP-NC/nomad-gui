@@ -1,7 +1,7 @@
-import {Suspense, lazy} from 'react'
+import {Typography} from '@mui/material'
 
-import SuspenseLoading from '../../components/SuspenseLoading'
-import {Route} from '../../hooks/useRoute'
+import {Route} from '../../components/routing/types'
+import {validatePaginationSearch} from '../../components/routing/usePagination'
 import {
   DirectoryRequest,
   EntriesRequest,
@@ -13,37 +13,37 @@ import {
   UploadResponse,
 } from '../../models/responseModels'
 import {components} from '../../utils/mdx/components'
-import UploadOverview from './UploadOverview.mdx'
-import UploadPage from './UploadPage'
+import {PageBasedPagination} from '../../utils/types'
+import entryRoute from '../entry/entryRoute'
 import UploadSettings from './UploadSettings.mdx'
 
-const LazyUploadFiles = lazy(() => import('./UploadFiles'))
-const LazyEntries = lazy(() => import('./Entries'))
-
-function Entries() {
-  return (
-    <Suspense fallback={<SuspenseLoading />}>
-      <LazyEntries />
-    </Suspense>
-  )
-}
-
-function UploadFiles() {
-  return (
-    <Suspense fallback={<SuspenseLoading />}>
-      <LazyUploadFiles />
-    </Suspense>
-  )
-}
-
-const pathRoute: Route<DirectoryRequest, DirectoryResponse> = {
+const pathRoute: Route<
+  DirectoryRequest,
+  DirectoryResponse,
+  Required<PageBasedPagination>
+> = {
   path: ':name',
-  request: {m_request: {directive: 'plain'}, '*': '*'},
-  component: UploadFiles,
+  request: ({search}) => ({
+    m_request: {
+      pagination: {
+        page: search.page,
+        page_size: search.page_size,
+        order: search.order,
+        order_by: search.order_by,
+      },
+    },
+    '*': '*',
+  }),
+  lazyComponent: async () => import('./UploadFiles'),
+  validateSearch: validatePaginationSearch,
 }
 pathRoute.children = [pathRoute]
 
-export const filesRoute: Route<DirectoryRequest, DirectoryResponse> = {
+export const filesRoute: Route<
+  DirectoryRequest,
+  DirectoryResponse,
+  Required<PageBasedPagination>
+> = {
   ...pathRoute,
   path: 'files',
 }
@@ -54,23 +54,39 @@ const entriesRoute: Route<EntriesRequest, EntriesResponse> = {
     '*': {
       entry_id: '*',
       mainfile_path: '*',
+      // metadata: {
+      //   entry_type: '*',
+      //   entry_name: '*',
+      // },
+      entry_create_time: '*',
+      complete_time: '*',
+      process_status: '*',
     },
   },
-  component: Entries,
+  lazyComponent: async () => import('./Entries'),
+  onlyRender: '',
+  children: [entryRoute],
 }
 
 const uploadRoute: Route<UploadRequest, UploadResponse> = {
-  path: 'uploads/:uploadId',
-  redirect: ({relativePath}) => relativePath('files'),
+  path: ':uploadId',
   request: {
     upload_id: '*',
     upload_name: '*',
   },
-  component: UploadPage,
+  lazyComponent: async () => import('./UploadPage'),
+  breadcrumb: ({response}) =>
+    response?.upload_name || (
+      <Typography component='i'>unnamed project</Typography>
+    ),
+  onlyRender: ['', 'files/*', 'entries', 'settings'],
   children: [
     {
-      path: 'overview',
-      component: () => <UploadOverview components={components} />,
+      ...pathRoute,
+      path: '',
+      breadcrumb: 'overview',
+      lazyComponent: async () => import('./UploadOverview'),
+      requestKey: 'files',
     },
     filesRoute,
     entriesRoute,

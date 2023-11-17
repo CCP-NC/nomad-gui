@@ -1,0 +1,124 @@
+import {act, render, screen} from '@testing-library/react'
+import {expect, it, vi} from 'vitest'
+
+import {GraphResponse} from '../../models/responseModels'
+import {mockedApi, renderCount} from '../../utils/testUtils'
+import {JSONObject} from '../../utils/types'
+import Outlet from './Outlet'
+import Router from './Router'
+import loader from './loader'
+import {Route} from './types'
+import useRouteData from './useRouteData'
+
+vi.mock('../../utils/api')
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+describe('useRouteData', () => {
+  it('should render data with useRouteData', async () => {
+    const dataRoute: Route<JSONObject, JSONObject, {key: string}> = {
+      path: 'child',
+      validateSearch: ({rawSearch}) => {
+        return {
+          key: rawSearch.key || 'q',
+        }
+      },
+      request: ({search}) => ({
+        [search.key]: '*',
+      }),
+      component: Component,
+    }
+    const route: Route = {
+      path: '',
+      children: [
+        {
+          path: 'parent',
+          children: [dataRoute],
+        },
+      ],
+    }
+
+    function Component() {
+      renderCount()
+      const data = useRouteData(dataRoute)
+      return <div>key: {Object.keys(data).join('')}</div>
+    }
+
+    window.history.replaceState(null, '', '/parent/child')
+    mockedApi.mockResolvedValue({
+      parent: {child: {q: 'test_value'}},
+    } as GraphResponse)
+
+    render(<Router route={route} loader={loader} />)
+    expect(await screen.findByText('key: q')).toBeInTheDocument()
+    expect(renderCount).toBeCalledTimes(1)
+    expect(mockedApi).toBeCalledTimes(1)
+    expect(mockedApi).toHaveBeenCalledWith({parent: {child: {q: '*'}}})
+
+    mockedApi.mockResolvedValue({
+      parent: {child: {o: 'test_value'}},
+    } as GraphResponse)
+    await act(() => window.history.pushState(null, '', '/parent/child?key=o'))
+    expect(screen.getByText('key: o')).toBeInTheDocument()
+    expect(renderCount).toBeCalledTimes(2)
+    expect(mockedApi).toBeCalledTimes(2)
+    expect(mockedApi).toHaveBeenCalledWith({parent: {child: {o: '*'}}})
+  })
+
+  it.each([
+    ['whole route', '/data', {data: {'*': '*'}}],
+    ['sub route', '/data/more', {data: {'*': '*'}}],
+  ])('uses the right request for %s', async (description, path, request) => {
+    const route: Route = {
+      path: '',
+      component: Outlet,
+      children: [
+        {
+          path: 'data',
+          request: {'*': '*'},
+          component: Outlet,
+          children: [
+            {
+              path: 'more',
+              component: 'div',
+            },
+          ],
+        },
+      ],
+    }
+    mockedApi.mockResolvedValue({data: {}} as GraphResponse)
+    window.history.replaceState(null, '', path)
+    await act(() => render(<Router route={route} loader={loader} />))
+    expect(mockedApi).toBeCalledTimes(1)
+    expect(mockedApi).toBeCalledWith(request)
+  })
+
+  it('builds the right request for empty nested routes', async () => {
+    function Component() {
+      useRouteData()
+      return <div>hello</div>
+    }
+    const route: Route = {
+      path: '',
+      children: [
+        {
+          path: 'parent',
+          children: [
+            {
+              path: '',
+              request: {'*': '*'},
+              component: Component,
+            },
+          ],
+        },
+      ],
+    }
+    mockedApi.mockResolvedValue({parent: {}} as GraphResponse)
+    window.history.replaceState(null, '', '/parent')
+    await act(() => render(<Router route={route} loader={loader} />))
+    expect(await screen.findByText('hello')).toBeInTheDocument()
+    expect(mockedApi).toHaveBeenCalledWith({parent: {'*': '*'}})
+  })
+})

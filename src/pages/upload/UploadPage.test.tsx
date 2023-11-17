@@ -8,15 +8,22 @@ import uploadRoute from './uploadRoute'
 vi.mock('../../utils/api')
 
 it('loads and initially renders the overview', async () => {
-  window.history.replaceState(null, '', '/uploads/project1/overview')
+  window.history.replaceState(null, '', '/project1')
   mockedApi.mockResolvedValue({
-    uploads: {
-      project1: {
-        upload_name: 'Project 1',
-        upload_id: 'project1',
+    project1: {
+      upload_name: 'Project 1',
+      upload_id: 'project1',
+      files: {
+        m_response: {
+          pagination: {
+            page_size: 10,
+            page: 0,
+            total: 0,
+          },
+        },
       },
     },
   } as GraphResponse)
   await renderWithRouteData(uploadRoute)
-  expect(await screen.findByText('Project 1')).toBeInTheDocument()
+  expect(await screen.findAllByText('Project 1')).toHaveLength(2)
 })

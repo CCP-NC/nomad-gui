@@ -10,7 +10,7 @@ import AutoSizer, {Size} from 'react-virtualized-auto-sizer'
 import {FixedSizeGrid, GridChildComponentProps} from 'react-window'
 
 import {SxProps} from '../../../utils/types'
-import {useFieldContext} from '../Field/Field'
+import useField from '../Field/useField'
 import Value from '../Value/Value'
 
 export type Tensor = (string | number)[] | Tensor[]
@@ -45,7 +45,7 @@ const MatrixControl = function MatrixControl(
   props: PropsWithChildren<MatrixControlProps> & SxProps,
 ) {
   const {data, children, transpose, grid, maxHeight} = props
-  const {onChange} = useFieldContext()
+  const {onChange} = useField()
   const rootRef = useRef<HTMLDivElement>(null)
   const matrixRef = useRef<HTMLDivElement>(null)
   const originalShape = dimension(data)

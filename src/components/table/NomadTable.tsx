@@ -1,5 +1,5 @@
 import MoreVertIcon from '@mui/icons-material/MoreVert'
-import {Box} from '@mui/material'
+import {Box, TableCellProps} from '@mui/material'
 import {PaginationState, SortingState} from '@tanstack/react-table'
 import MaterialReactTable, {
   MRT_ColumnDef,
@@ -9,23 +9,25 @@ import MaterialReactTable, {
   MRT_Updater,
   MaterialReactTableProps,
 } from 'material-react-table'
-import {ReactNode, memo} from 'react'
-import {useLocation} from 'wouter'
+import {ReactNode, useCallback, useMemo} from 'react'
 
-import TablePaginationActions from './TablePaginationActions'
-import {useTableNavigation} from './useTableNavigation'
+import usePagination from '../routing/usePagination'
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type ColumnDef<TData extends Record<string, any>> =
+  MRT_ColumnDef<TData> & {
+    grow?: boolean | number
+    center?: boolean
+    size?: number
+  }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 interface NomadTableProps<TData extends Record<string, any>>
   extends Omit<MaterialReactTableProps<TData>, 'data' | 'columns'> {
-  columns: MRT_ColumnDef<TData>[]
+  columns: ColumnDef<TData>[]
   data: TData[]
   // TODO: implement load-more and inifinite pagination
   paginationType: 'none' | 'page'
-  pageIndex: number
-  pageSize: number
-  order?: string
-  orderBy?: string
   /** Called when a row is clicked. */
   onRowClick?: (data: TData) => void
   /** The items for the row's context menu. */
@@ -39,23 +41,52 @@ interface NomadTableProps<TData extends Record<string, any>>
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function NomadTable<TData extends Record<string, any>>(
+function format<TData extends Record<string, any>>({
+  grow = false,
+  size = undefined,
+  center = false,
+  ...column
+}: ColumnDef<TData>): MRT_ColumnDef<TData> {
+  const css: React.CSSProperties = {
+    minWidth: 'initial',
+    flex: `${typeof grow === 'boolean' ? (grow ? 1 : 0) : grow} 1 auto`,
+  }
+
+  if (size) {
+    css[grow ? 'minWidth' : 'width'] = size
+  }
+
+  const cellProps: TableCellProps = {
+    sx: css,
+    align: center ? 'center' : 'left',
+  }
+
+  return {
+    muiTableHeadCellProps: cellProps,
+    muiTableBodyCellProps: cellProps,
+    ...column,
+  }
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export default function NomadTable<TData extends Record<string, any>>(
   props: NomadTableProps<TData>,
 ) {
   const {
     paginationType,
-    pageIndex,
-    pageSize,
-    orderBy,
-    order,
     rowContextMenuItems,
     rowActions,
     onRowClick,
+    columns,
     ...tableProps
   } = props
 
+  const mrtColumns = useMemo(() => columns.map(format), [columns])
+
   const {
     positionToolbarAlertBanner = 'top',
+    layoutMode = 'grid',
+    enableRowActions = true,
     enableColumnFilters = false,
     enableGlobalFilter = false,
     enableColumnActions = false,
@@ -64,41 +95,60 @@ function NomadTable<TData extends Record<string, any>>(
     positionActionsColumn = 'last',
     enableStickyHeader = true,
     selectAllMode = 'page',
-    muiTablePaginationProps = {
-      ActionsComponent: TablePaginationActions,
-    },
     ...restTableProps
   } = tableProps
 
-  const sorting = orderBy ? [{id: orderBy, desc: order === 'desc'}] : []
-  const pagination = {
-    pageIndex,
-    pageSize,
+  const [pagination, setPagination] = usePagination()
+
+  const state = {
+    sorting: pagination.order_by
+      ? [{id: pagination.order_by, desc: pagination.order === 'desc'}]
+      : [],
+    pagination: {
+      pageIndex: pagination.page - 1,
+      pageSize: pagination.page_size,
+    },
   }
+
   const enablePagination = paginationType !== 'none'
 
-  const [, navigate] = useLocation()
+  const handlePaginationChange = useCallback(
+    (updater: MRT_Updater<PaginationState>) => {
+      const pagination =
+        updater instanceof Function ? updater(state.pagination) : updater
+      setPagination({
+        page: pagination.pageIndex + 1,
+        page_size: pagination.pageSize,
+      })
+    },
+    [setPagination, state.pagination],
+  )
 
-  const {getPaginationChangeURL, getSortingChangeURL} = useTableNavigation()
-
-  const handlePaginationChange = (updater: MRT_Updater<PaginationState>) => {
-    const newPagination =
-      updater instanceof Function ? updater(pagination) : updater
-    const newURL = getPaginationChangeURL(newPagination)
-    navigate(newURL)
-  }
-
-  const handleSortingChange = (updater: MRT_Updater<SortingState>) => {
-    const newSorting = updater instanceof Function ? updater(sorting) : updater
-    const newURL = getSortingChangeURL(newSorting)
-    navigate(newURL)
-  }
+  const handleSortingChange = useCallback(
+    (updater: MRT_Updater<SortingState>) => {
+      const newSorting =
+        updater instanceof Function ? updater(state.sorting) : updater
+      setPagination({
+        order_by: newSorting[0]?.id,
+        order:
+          newSorting[0]?.desc === undefined
+            ? undefined
+            : newSorting[0].desc
+            ? 'desc'
+            : 'asc',
+      })
+    },
+    [setPagination, state.sorting],
+  )
 
   return (
     <MaterialReactTable
+      columns={mrtColumns}
+      layoutMode={layoutMode}
       enableColumnOrdering={false}
       enablePinning={false}
       enableRowSelection={true}
+      enableRowActions={enableRowActions}
       selectAllMode={selectAllMode}
       enableStickyHeader={enableStickyHeader}
       positionActionsColumn={positionActionsColumn}
@@ -112,6 +162,9 @@ function NomadTable<TData extends Record<string, any>>(
         // don't display actions column header
         'mrt-row-actions': {
           header: '',
+          size: 0,
+        },
+        'mrt-row-select': {
           size: 0,
         },
       }}
@@ -164,7 +217,23 @@ function NomadTable<TData extends Record<string, any>>(
       muiTableBodyCellProps={{
         sx: (theme) => ({
           color: theme.palette.text.secondary,
+          flex: '0 1 auto',
+          width: 64,
+          minWidth: 'initial',
+          maxWidth: 'initial',
+          '&>.MuiIconButton-root': {
+            opacity: 1,
+            transition: 'initial',
+          },
         }),
+      }}
+      muiTableHeadCellProps={{
+        sx: {
+          flex: '0 1 auto',
+          width: 64,
+          minWidth: 'initial',
+          maxWidth: 'initial',
+        },
       }}
       muiTableBodyRowProps={({row}) => ({
         onClick: onRowClick ? () => onRowClick(row.original) : undefined,
@@ -185,19 +254,14 @@ function NomadTable<TData extends Record<string, any>>(
         },
       }}
       manualSorting={manualSorting}
-      muiTablePaginationProps={muiTablePaginationProps}
       onPaginationChange={handlePaginationChange}
       onSortingChange={handleSortingChange}
+      rowCount={pagination.total}
       initialState={{
         density: 'comfortable',
       }}
-      state={{
-        pagination,
-        sorting,
-      }}
+      state={state}
       {...restTableProps}
     />
   )
 }
-
-export default memo(NomadTable) as typeof NomadTable

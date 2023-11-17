@@ -19,7 +19,7 @@ import {useScroll} from 'react-use'
 import {SxProps} from '../../utils/types'
 import Breadcrumbs from '../app/Breadcrumbs'
 
-export const containerClasses = generateUtilityClasses('Page', [
+const classes = generateUtilityClasses('Page', [
   'root',
   'navigationColumn',
   'navigationDrawer',
@@ -72,7 +72,7 @@ function PageScrollableContent({
         flexDirection: 'column',
         height: '100%',
         width: '100%',
-        flexGrow: 1,
+        flexGrow: 2,
       }}
     >
       <Box
@@ -112,7 +112,7 @@ const PageNavigationColumn = styled(Paper, {
   flexGrow: 1,
   overflowY: 'auto',
   borderRadius: 0,
-  minWidth: theme.breakpoints.values.lg - theme.breakpoints.values.md,
+  width: (theme.breakpoints.values.lg - theme.breakpoints.values.md) * 1.3,
 }))
 
 const PageSidebar = styled('div', {
@@ -129,7 +129,7 @@ const PageBreadcrumbsWithNavigation = styled('div')(({theme}) => ({
   flexDirection: 'row',
   gap: theme.spacing(2),
   alignItems: 'center',
-  '&>.MuiIconButton-root:first-child': {
+  '&>.MuiIconButton-root:first-of-type': {
     marginLeft: '-6px',
   },
 }))
@@ -157,7 +157,7 @@ const PageTitleRoot = styled('div', {
   name: 'Page',
   slot: 'titleRoot',
 })(({theme}) => ({
-  marginTop: theme.spacing(4),
+  marginTop: theme.spacing(2),
   marginBottom: theme.spacing(2),
 }))
 
@@ -250,10 +250,10 @@ export default function Page({
   const handleCloseNavigation = () => setNavigationOpen(false)
 
   return (
-    <PageRoot className={containerClasses.root} sx={sx}>
+    <PageRoot className={classes.root} sx={sx}>
       {navigation && showNavigationAsDrawer && (
         <PageNavigationDrawer
-          className={containerClasses.navigationDrawer}
+          className={classes.navigationDrawer}
           anchor='left'
           open={navigationOpen}
           onClose={handleCloseNavigation}
@@ -262,7 +262,7 @@ export default function Page({
         </PageNavigationDrawer>
       )}
       {navigation && !showNavigationAsDrawer && (
-        <PageNavigationColumn className={containerClasses.navigationColumn}>
+        <PageNavigationColumn className={classes.navigationColumn}>
           {navigation}
         </PageNavigationColumn>
       )}
@@ -281,7 +281,7 @@ export default function Page({
           <Breadcrumbs />
         </PageBreadcrumbsWithNavigation>
         <PageContentWithSidebar>
-          <PageContent className={containerClasses.content}>
+          <PageContent className={classes.content}>
             {title && <PageTitle title={title} subtitle={subtitle} />}
             {children}
           </PageContent>
