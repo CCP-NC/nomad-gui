@@ -2,27 +2,23 @@ import {Box} from '@mui/material'
 import type {Meta, StoryObj} from '@storybook/react'
 import React from 'react'
 
-import IdValue from '../../components/values/IdValue'
-import ValueControl from '../../components/values/ValueControl'
-import {Router} from '../../hooks/useRoute'
+import Ellipsis from './Ellipsis'
 
 const meta = {
-  title: 'components/values/IdValue',
-  component: IdValue,
+  title: 'Components/Values/Ellipsis',
+  component: Ellipsis,
   decorators: [
     (Story) => (
       <Box
         sx={{
-          maxWidth: 170,
+          maxWidth: 150,
           border: 1,
           borderRadius: '3px',
           padding: '1px',
           margin: '1px',
         }}
       >
-        <ValueControl value={'Aii9iGX1Z42VS3SF3'}>
-          <Router route={{path: '/*', component: () => <Story />}} />
-        </ValueControl>
+        <Story />
       </Box>
     ),
   ],
@@ -30,11 +26,13 @@ const meta = {
     layout: 'fullscreen',
   },
   tags: ['autodocs'],
-} satisfies Meta<typeof IdValue>
+} satisfies Meta<typeof Ellipsis>
 
 export default meta
 
 type Story = StoryObj<typeof meta>
 export const Plain: Story = {
-  args: {},
+  args: {
+    children: 'pathToFolder/filename.txt',
+  },
 }

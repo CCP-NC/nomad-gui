@@ -2,9 +2,8 @@ import {Box} from '@mui/material'
 import type {Meta, StoryObj} from '@storybook/react'
 import React from 'react'
 
-import TextValue from '../../components/values/TextValue'
-import ValueControl from '../../components/values/ValueControl'
-import {Router} from '../../hooks/useRoute'
+import Value from '../Value/Value'
+import TextValue from './TextValue'
 
 const meta = {
   title: 'components/values/TextValue',
@@ -20,9 +19,9 @@ const meta = {
           margin: '1px',
         }}
       >
-        <ValueControl value={'pathToFolder/filename.txt'} fullWidth>
-          <Router route={{path: '/*', component: () => <Story />}} />
-        </ValueControl>
+        <Value value={'pathToFolder/filename.txt'}>
+          <Story />
+        </Value>
       </Box>
     ),
   ],
@@ -41,9 +40,9 @@ export const Text: Story = {
   },
   render: (args) => {
     return (
-      <ValueControl value={'pathToFolder/filename.txt'} fullWidth>
+      <Value value={'pathToFolder/filename.txt'} fullWidth>
         <TextValue {...args} />
-      </ValueControl>
+      </Value>
     )
   },
 }

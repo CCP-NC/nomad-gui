@@ -1,11 +1,11 @@
 import {render, screen} from '@testing-library/react'
 import {describe, expect, it} from 'vitest'
 
-import ValueControl from './ValueControl'
+import Value from './Value'
 
-describe('ValueControl Components', () => {
+describe('Value Components', () => {
   it('Default', () => {
-    render(<ValueControl value={'test value'} />)
+    render(<Value value={'test value'} />)
     const value = screen.getByText('test value')
     expect(value).toBeInTheDocument()
   })

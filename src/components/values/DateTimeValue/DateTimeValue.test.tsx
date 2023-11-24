@@ -1,15 +1,15 @@
 import {render, screen} from '@testing-library/react'
 import {describe, expect, it} from 'vitest'
 
-import DateTimeValue from './DateTimeValue'
-import ValueControl from './ValueControl'
+import DateTimeValue from '../DateTimeValue/DateTimeValue'
+import Value from '../Value/Value'
 
 describe('DateTimeValue Components', () => {
   it('date', () => {
     render(
-      <ValueControl value={'2019-09-06T16:06:36'}>
+      <Value value={'2019-09-06T16:06:36'}>
         <DateTimeValue variant={'date'} />
-      </ValueControl>,
+      </Value>,
     )
     const value = screen.getByText('9/6/2019')
     expect(value).toBeInTheDocument()
@@ -17,9 +17,9 @@ describe('DateTimeValue Components', () => {
 
   it('time', () => {
     render(
-      <ValueControl value={'2019-09-06T16:06:36'}>
+      <Value value={'2019-09-06T16:06:36'}>
         <DateTimeValue variant={'time'} />
-      </ValueControl>,
+      </Value>,
     )
     const value = screen.getByText('4:06:36 PM')
     expect(value).toBeInTheDocument()
@@ -27,9 +27,9 @@ describe('DateTimeValue Components', () => {
 
   it('datetime', () => {
     render(
-      <ValueControl value={'2019-09-06T16:06:36'}>
+      <Value value={'2019-09-06T16:06:36'}>
         <DateTimeValue variant={'datetime'} />
-      </ValueControl>,
+      </Value>,
     )
     const value = screen.getByText('9/6/2019, 4:06:36 PM')
     expect(value).toBeInTheDocument()

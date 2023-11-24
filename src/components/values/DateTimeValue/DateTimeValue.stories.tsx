@@ -2,9 +2,8 @@ import {Box} from '@mui/material'
 import type {Meta, StoryObj} from '@storybook/react'
 import React from 'react'
 
-import DateTimeValue from '../../components/values/DateTimeValue'
-import ValueControl from '../../components/values/ValueControl'
-import {Router} from '../../hooks/useRoute'
+import Value from '../Value/Value'
+import DateTimeValue from './DateTimeValue'
 
 const meta = {
   title: 'components/values/DateTimeValue',
@@ -20,9 +19,9 @@ const meta = {
           margin: '1px',
         }}
       >
-        <ValueControl value={'2019-09-06T16:06:36+00:00'}>
-          <Router route={{path: '/*', component: () => <Story />}} />
-        </ValueControl>
+        <Value value={'2023-09-06T16:06:36+00:00'}>
+          <Story />
+        </Value>
       </Box>
     ),
   ],

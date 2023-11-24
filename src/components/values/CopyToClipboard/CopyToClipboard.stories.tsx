@@ -2,9 +2,8 @@ import {Box} from '@mui/material'
 import type {Meta, StoryObj} from '@storybook/react'
 import React from 'react'
 
-import CopyToClipboard from '../../components/values/CopyToClipboard'
-import ValueControl from '../../components/values/ValueControl'
-import {Router} from '../../hooks/useRoute'
+import Value from '../Value/Value'
+import CopyToClipboard from './CopyToClipboard'
 
 const meta = {
   title: 'components/values/CopyToClipboard',
@@ -12,9 +11,9 @@ const meta = {
   decorators: [
     (Story) => (
       <Box sx={{maxWidth: 170}}>
-        <ValueControl value={'example content'}>
-          <Router route={{path: '/*', component: () => <Story />}} />
-        </ValueControl>
+        <Value value={'example content'}>
+          <Story />
+        </Value>
       </Box>
     ),
   ],

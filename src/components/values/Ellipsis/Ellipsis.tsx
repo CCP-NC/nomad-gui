@@ -1,13 +1,9 @@
 import {Tooltip, Typography} from '@mui/material'
-import React, {useLayoutEffect, useRef, useState} from 'react'
+import React, {PropsWithChildren, useEffect, useRef, useState} from 'react'
 
-import {SxProps} from '../../utils/types'
+import {SxProps} from '../../../utils/types'
 
 interface EllipsisProps {
-  /**
-   * The value that may include text overflow.
-   */
-  children: React.ReactNode
   /**
    * Determine the position of ellipsis
    */
@@ -16,6 +12,10 @@ interface EllipsisProps {
    * monospace font
    */
   monospace?: boolean
+  /**
+   * custom tooltip
+   */
+  tooltip?: string
 }
 
 const ellipsisStyles = {
@@ -36,31 +36,43 @@ const ellipsisStyles = {
  * Component for displaying text that should be truncated with an Ellipsis
  * either in front of the text or after the text.
  */
-const Ellipsis: React.FC<EllipsisProps & SxProps> = ({
-  ellipsis,
-  monospace,
-  children,
-  sx,
-}) => {
+const Ellipsis = function Ellipsis(
+  props: PropsWithChildren<EllipsisProps> & SxProps,
+) {
+  const {ellipsis, monospace, tooltip, children, sx} = props
   const ref = useRef<HTMLInputElement>(null)
   const [overflow, setOverflow] = useState(false)
 
   const defaultSx = {
-    ...(ellipsis && ellipsisStyles.ellipsis),
+    width: 'fit-content',
+    maxWidth: 'inherit',
+    ...ellipsisStyles.ellipsis,
     ...(ellipsis === 'left' && ellipsisStyles.ellipsisFront),
   } as React.CSSProperties
 
-  useLayoutEffect(() => {
-    setOverflow(
-      !!ref?.current && ref?.current?.offsetWidth < ref?.current?.scrollWidth,
-    )
-  }, [ref])
+  useEffect(() => {
+    const typographyRef = ref?.current
+    const observer = new ResizeObserver((entries) => {
+      if (entries) {
+        setOverflow(
+          !!typographyRef &&
+            typographyRef?.offsetWidth < typographyRef?.scrollWidth,
+        )
+      }
+    })
+    if (typographyRef) {
+      observer.observe(typographyRef)
+    }
+    return () => {
+      typographyRef && observer.unobserve(typographyRef)
+    }
+  }, [])
 
   return (
-    <Tooltip title={overflow ? children : undefined}>
+    <Tooltip title={tooltip || (overflow ? children : undefined)}>
       <Typography
         variant={monospace ? 'monospace' : undefined}
-        noWrap={!!ellipsis}
+        noWrap
         sx={sx ? {...defaultSx, ...sx} : defaultSx}
         ref={ref}
       >
@@ -68,10 +80,6 @@ const Ellipsis: React.FC<EllipsisProps & SxProps> = ({
       </Typography>
     </Tooltip>
   )
-}
-
-Ellipsis.defaultProps = {
-  ellipsis: 'right',
 }
 
 export default Ellipsis

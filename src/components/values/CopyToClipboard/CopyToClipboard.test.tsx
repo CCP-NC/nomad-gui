@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event'
 import {act} from 'react-dom/test-utils'
 import {describe, expect, it, vi} from 'vitest'
 
-import CopyToClipboard from './CopyToClipboard'
-import ValueControl from './ValueControl'
+import CopyToClipboard from '../CopyToClipboard/CopyToClipboard'
+import Value from '../Value/Value'
 
 describe('CopyToClipboard Components', () => {
   it('plain', async () => {
@@ -15,7 +15,7 @@ describe('CopyToClipboard Components', () => {
     })
     const handleCopied = vi.fn((value?: string) => value)
     render(
-      <ValueControl
+      <Value
         value={'Test text'}
         action={<CopyToClipboard onCopied={handleCopied} />}
       />,
@@ -39,7 +39,7 @@ describe('CopyToClipboard Components', () => {
     })
     const handleCopied = vi.fn((value?: string) => value)
     render(
-      <ValueControl
+      <Value
         value={'test'}
         action={
           <CopyToClipboard

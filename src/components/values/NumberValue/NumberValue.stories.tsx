@@ -2,9 +2,8 @@ import {Box} from '@mui/material'
 import type {Meta, StoryObj} from '@storybook/react'
 import React from 'react'
 
-import NumberValue from '../../components/values/NumberValue'
-import ValueControl from '../../components/values/ValueControl'
-import {Router} from '../../hooks/useRoute'
+import Value from '../Value/Value'
+import NumberValue from './NumberValue'
 
 const meta = {
   title: 'components/values/NumberValue',
@@ -20,9 +19,9 @@ const meta = {
           margin: '1px',
         }}
       >
-        <ValueControl value={3.14159265358e5}>
-          <Router route={{path: '/*', component: () => <Story />}} />
-        </ValueControl>
+        <Value value={3.14159265358e5}>
+          <Story />
+        </Value>
       </Box>
     ),
   ],
@@ -41,12 +40,18 @@ export const Plain: Story = {
 
 export const Scientific: StoryObj = {
   args: {
-    scientific: true,
+    variant: 'scientific',
   },
 }
 
 export const Decimals: StoryObj = {
   args: {
-    decimals: 5,
+    decimals: 2,
+  },
+}
+
+export const Separators: StoryObj = {
+  args: {
+    variant: 'separators',
   },
 }

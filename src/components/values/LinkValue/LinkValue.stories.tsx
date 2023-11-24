@@ -2,11 +2,10 @@ import {Box, Link} from '@mui/material'
 import type {Meta, StoryObj} from '@storybook/react'
 import React from 'react'
 
-import {Router} from '../../hooks/useRoute'
-import IdValue from './IdValue'
+import IdValue from '../IdValue/IdValue'
+import TextValue from '../TextValue/TextValue'
+import Value from '../Value/Value'
 import LinkValue from './LinkValue'
-import TextValue from './TextValue'
-import ValueControl from './ValueControl'
 
 const meta = {
   title: 'components/values/LinkValue',
@@ -22,9 +21,9 @@ const meta = {
           margin: '1px',
         }}
       >
-        <ValueControl value={'nomad-lab.eu'} fullWidth>
-          <Router route={{path: '/*', component: () => <Story />}} />
-        </ValueControl>
+        <Value value={'nomad-lab.eu'}>
+          <Story />
+        </Value>
       </Box>
     ),
   ],

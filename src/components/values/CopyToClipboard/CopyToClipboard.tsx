@@ -3,12 +3,12 @@ import {Tooltip} from '@mui/material'
 import IconButton from '@mui/material/IconButton'
 import React, {useState} from 'react'
 
-import {SxProps} from '../../utils/types'
-import {useValueControlContext} from './ValueControl'
+import {SxProps} from '../../../utils/types'
+import {useValueContext} from '../Value/Value'
 
 interface CopyToClipboardProps {
   /**
-   * A function to customize and modify the raw value gotten from ValueControl
+   * A function to customize and modify the raw value gotten from Value Component
    */
   getCopyToClipboard?: (value?: string) => string
   /**
@@ -19,14 +19,13 @@ interface CopyToClipboardProps {
 
 /**
  * An action to copy the content to clipboard.
- * This component can only be used within the ValueControl context.
+ * This component can only be used within the Value context.
  */
-const CopyToClipboard: React.FC<CopyToClipboardProps & SxProps> = ({
-  getCopyToClipboard,
-  onCopied,
-  sx,
-}) => {
-  const {value} = useValueControlContext()
+const CopyToClipboard = function CopyToClipboard(
+  props: CopyToClipboardProps & SxProps,
+) {
+  const {getCopyToClipboard, onCopied, sx} = props
+  const {value} = useValueContext()
   const [isCopied, setIsCopied] = useState(false)
 
   const handleCopyToClipboard = (e: React.MouseEvent) => {

@@ -4,7 +4,7 @@ import UploadIcon from '@mui/icons-material/Upload'
 import WarningIcon from '@mui/icons-material/Warning'
 import {Tooltip} from '@mui/material'
 
-import ValueControl from './values/ValueControl'
+import Value from './values/Value/Value'
 
 export type ProcessStatusType = 'SUCCESS' | 'FAILED' | 'PROCESS' | 'READY'
 
@@ -32,8 +32,8 @@ export default function ProcessStatus({status}: ProcessStatusProps) {
   }
 
   return (
-    <ValueControl value={status}>
+    <Value value={status}>
       <Tooltip title={status}>{icon}</Tooltip>
-    </ValueControl>
+    </Value>
   )
 }

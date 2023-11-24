@@ -4,10 +4,10 @@ import userEvent from '@testing-library/user-event'
 import React from 'react'
 import {describe, expect, it} from 'vitest'
 
-import IdValue from './IdValue'
+import IdValue from '../IdValue/IdValue'
+import TextValue from '../TextValue/TextValue'
+import Value from '../Value/Value'
 import LinkValue from './LinkValue'
-import TextValue from './TextValue'
-import ValueControl from './ValueControl'
 
 describe('LinkValue Components', () => {
   it('plain', () => {
@@ -23,11 +23,11 @@ describe('LinkValue Components', () => {
   it('TextValue', async () => {
     render(
       <Box sx={{maxWidth: 150}}>
-        <ValueControl value={'nomad website'} fullWidth>
+        <Value value={'nomad website'} fullWidth>
           <LinkValue component={Link} href={'https://nomad-lab.eu/'}>
             <TextValue />
           </LinkValue>
-        </ValueControl>
+        </Value>
       </Box>,
     )
     const link = screen.getByRole('link', {name: 'nomad website'})
@@ -40,11 +40,11 @@ describe('LinkValue Components', () => {
 
   it('IdValue', async () => {
     render(
-      <ValueControl value={'ASF234ASEFS'} fullWidth>
+      <Value value={'ASF234ASEFS'} fullWidth>
         <LinkValue component={Link} href={'EntryID'}>
           <IdValue />
         </LinkValue>
-      </ValueControl>,
+      </Value>,
     )
     const link = screen.getByRole('link', {name: 'ASF234ASEFS'})
     expect(link.closest('a')).toHaveAttribute('href', 'EntryID')

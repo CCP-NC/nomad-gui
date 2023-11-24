@@ -1,5 +1,5 @@
-import TextValue from './values/TextValue'
-import ValueControl from './values/ValueControl'
+import TextValue from './values/TextValue/TextValue'
+import Value from './values/Value/Value'
 
 /**
  * Props for the PublishedStatus component.
@@ -18,8 +18,8 @@ export default function PublishedStatus({
 }: PublishedStatusProps) {
   const title = published ? 'PUBLISHED' : 'UNPUBLISHED'
   return (
-    <ValueControl value={with_embargo ? 'EMBARGO' : title}>
+    <Value value={with_embargo ? 'EMBARGO' : title}>
       <TextValue />
-    </ValueControl>
+    </Value>
   )
 }

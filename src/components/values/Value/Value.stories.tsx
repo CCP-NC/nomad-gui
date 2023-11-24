@@ -2,28 +2,27 @@ import {Box} from '@mui/material'
 import type {Meta, StoryObj} from '@storybook/react'
 import React from 'react'
 
-import CopyToClipboard from '../../components/values/CopyToClipboard'
-import DateTimeValue from '../../components/values/DateTimeValue'
-import IdValue from '../../components/values/IdValue'
-import NumberValue from '../../components/values/NumberValue'
-import ValueControl from '../../components/values/ValueControl'
-import {Router} from '../../hooks/useRoute'
+import CopyToClipboard from '../CopyToClipboard/CopyToClipboard'
+import DateTimeValue from '../DateTimeValue/DateTimeValue'
+import IdValue from '../IdValue/IdValue'
+import NumberValue from '../NumberValue/NumberValue'
+import Value from './Value'
 
 const meta = {
-  title: 'components/values/ValueControl',
-  component: ValueControl,
+  title: 'components/values/Value',
+  component: Value,
   decorators: [
     (Story) => (
       <Box
         sx={{
-          maxWidth: 170,
+          width: 190,
           border: 1,
           borderRadius: '3px',
           padding: '1px',
           margin: '1px',
         }}
       >
-        <Router route={{path: '/*', component: () => <Story />}} />
+        <Story />
       </Box>
     ),
   ],
@@ -31,7 +30,7 @@ const meta = {
     layout: 'fullscreen',
   },
   tags: ['autodocs'],
-} satisfies Meta<typeof ValueControl>
+} satisfies Meta<typeof Value>
 
 export default meta
 
@@ -45,22 +44,24 @@ export const Text: Story = {
 export const Action: StoryObj = {
   args: {
     value: 'content',
+    fullWidth: true,
   },
   render: (args) => {
-    return <ValueControl {...args} action={<CopyToClipboard />} />
+    return <Value {...args} action={<CopyToClipboard />} />
   },
 }
 
 export const Children: StoryObj = {
   args: {
     value: '2019-09-06T16:06:36+00:00',
+    fullWidth: true,
   },
   render: (args) => {
     return (
-      <ValueControl {...args}>
+      <Value {...args}>
         <DateTimeValue variant={'time'} />
         <CopyToClipboard />
-      </ValueControl>
+      </Value>
     )
   },
 }
@@ -71,9 +72,9 @@ export const DateTime: StoryObj = {
   },
   render: (args) => {
     return (
-      <ValueControl {...args}>
+      <Value {...args}>
         <DateTimeValue variant={'datetime'} />
-      </ValueControl>
+      </Value>
     )
   },
 }
@@ -84,9 +85,9 @@ export const Number: StoryObj = {
   },
   render: (args) => {
     return (
-      <ValueControl {...args}>
+      <Value {...args}>
         <NumberValue />
-      </ValueControl>
+      </Value>
     )
   },
 }
@@ -97,9 +98,9 @@ export const Id: StoryObj = {
   },
   render: (args) => {
     return (
-      <ValueControl {...args}>
+      <Value {...args}>
         <IdValue />
-      </ValueControl>
+      </Value>
     )
   },
 }

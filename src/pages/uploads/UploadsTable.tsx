@@ -11,10 +11,10 @@ import ProcessStatus, {
 import PublishedStatus from '../../components/PublishedStatus'
 import {PageTitle} from '../../components/page/Page'
 import NomadTable from '../../components/table/NomadTable'
-import CopyToClipboard from '../../components/values/CopyToClipboard'
-import DateTimeValue from '../../components/values/DateTimeValue'
-import IdValue from '../../components/values/IdValue'
-import ValueControl from '../../components/values/ValueControl'
+import CopyToClipboard from '../../components/values/CopyToClipboard/CopyToClipboard'
+import DateTimeValue from '../../components/values/DateTimeValue/DateTimeValue'
+import IdValue from '../../components/values/IdValue/IdValue'
+import Value from '../../components/values/Value/Value'
 import {useRoute} from '../../hooks/useRoute'
 import {UploadResponse} from '../../models/responseModels'
 import UploadsTableFilterMenu from './UploadsTableFilterMenu'
@@ -54,7 +54,7 @@ const UploadsTable = memo(function UploadsTable({
         minSize: 150,
         maxSize: 150,
         Cell: ({cell}) => (
-          <ValueControl value={cell.getValue<ProcessStatusType>()} fullWidth />
+          <Value value={cell.getValue<ProcessStatusType>()} fullWidth />
         ),
       },
       {
@@ -63,10 +63,10 @@ const UploadsTable = memo(function UploadsTable({
         maxsize: 150,
         enableSorting: false,
         Cell: ({cell}) => (
-          <ValueControl value={cell.getValue<ProcessStatusType>()}>
+          <Value value={cell.getValue<ProcessStatusType>()}>
             <IdValue />
             <CopyToClipboard sx={{color: 'inherit'}} />
-          </ValueControl>
+          </Value>
         ),
       },
       {
@@ -75,9 +75,9 @@ const UploadsTable = memo(function UploadsTable({
         maxsize: 150,
         enableSorting: false,
         Cell: ({cell}) => (
-          <ValueControl value={cell.getValue<string>()}>
+          <Value value={cell.getValue<string>()}>
             <DateTimeValue variant='datetime' />
-          </ValueControl>
+          </Value>
         ),
       },
 
