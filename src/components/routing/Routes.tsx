@@ -50,11 +50,10 @@ function useLoadLazyComponents(fullMatch: RouteMatch[]): AsyncState<void> {
 
     return async () => {
       for (const route of routesWithLazyComponent) {
-        if (!route.lazyComponent || route.component) {
-          continue
-        }
-        const lazyComponent = await route.lazyComponent()
-        route.component = lazyComponent.default
+        const lazyComponent = route.lazyComponent as () => Promise<{
+          default: ElementType
+        }>
+        route.component = (await lazyComponent()).default
       }
     }
   }, [fullMatch])
@@ -88,14 +87,6 @@ function useLoadRouteData(
 
 function useRouteMatch(route: Route, {path, rawSearch}: Location) {
   const normalizedRoute = useMemo(() => normalizeRoute(route), [route])
-  // const rawSearch = useMemo(() => {
-  //   const searchString = location
-  //   const urlSearchParams = new URLSearchParams(
-  //     searchString === '' ? '' : searchString.substring(1),
-  //   )
-  //   return Object.fromEntries(urlSearchParams.entries()) as RawSearchParams
-  // }, [location])
-  // useRawSearch()
   const fullMatch = useMemo(() => {
     const fullMatch = matchRoute(path, normalizedRoute)
     if (!fullMatch) {

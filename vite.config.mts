@@ -15,7 +15,6 @@ import {configDefaults} from 'vitest/config'
 
 import {rehypePost, remarkLoadContent} from './src/utils/mdx/plugins'
 
-// https://vitejs.dev/config/
 export default defineConfig((env) => ({
   plugins: [
     {
@@ -61,9 +60,10 @@ export default defineConfig((env) => ({
     exclude: [...configDefaults.exclude, './tests/e2e'],
     coverage: {
       extension: ['tsx', 'ts'],
+      exclude: ['**/*.stories.?(c|m)[jt]s?(x)', '.storybook/**/*', 'src/*.*'],
       all: true,
       provider: 'istanbul',
-      reporter: ['cobertura', 'text'],
+      reporter: ['cobertura', 'lcov', 'text'],
     },
   },
 }))

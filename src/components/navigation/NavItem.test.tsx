@@ -5,7 +5,11 @@ import {vi} from 'vitest'
 import NavItem from './NavItem'
 
 it('renders', () => {
-  render(<NavItem label='hello'>content</NavItem>)
+  render(
+    <NavItem label='hello' icon='icon'>
+      content
+    </NavItem>,
+  )
   expect(screen.getByRole('button')).toBeInTheDocument()
   expect(screen.getByText('hello')).toBeInTheDocument()
   expect(screen.queryByTestId('toggle')).not.toBeInTheDocument()

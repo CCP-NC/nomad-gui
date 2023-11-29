@@ -1,8 +1,10 @@
-import {act, render, screen} from '@testing-library/react'
+import {render, screen} from '@testing-library/react'
+import {useMemo} from 'react'
 import {expect, it, vi} from 'vitest'
 
 import Outlet from './Outlet'
 import Router from './Router'
+import Routes from './Routes'
 import {Route} from './types'
 import useRouteError from './useRouteError'
 
@@ -17,14 +19,14 @@ export function ErrorComponent() {
 }
 
 describe('Routers', () => {
-  beforeEach(() => window.history.replaceState(null, '', '/'))
   afterEach(() => {
     vi.restoreAllMocks()
   })
+
   const countRender = vi.fn()
 
-  function App() {
-    const route: Route = {
+  const createRoute = () =>
+    ({
       path: '',
       component: () => {
         countRender()
@@ -84,8 +86,17 @@ describe('Routers', () => {
           ],
         },
       ],
-    }
-    return <Router route={route} />
+    } as Route)
+
+  const App = ({path}: {path: string}) => {
+    const route = useMemo(() => createRoute(), [])
+    return (
+      <Routes
+        route={route}
+        location={{path, rawSearch: {}}}
+        navigate={() => {}}
+      />
+    )
   }
 
   it.each([
@@ -107,8 +118,7 @@ describe('Routers', () => {
         texts = [texts]
       }
       global.console.error = vi.fn()
-      window.history.replaceState(null, '', path)
-      render(<App />)
+      render(<App path={path} />)
       texts.forEach((text) => {
         expect(screen.getByText(text)).toBeInTheDocument()
       })
@@ -116,6 +126,23 @@ describe('Routers', () => {
       expect(countRender).toBeCalledTimes(consoleErrors === 0 ? 1 : 0)
     },
   )
+
+  it('should show errors even without errorComponent', () => {
+    global.console.error = vi.fn()
+    const route = {
+      path: '',
+      component: Outlet,
+    }
+    render(
+      <Routes
+        route={route}
+        location={{path: '/doesNotExist', rawSearch: {}}}
+        navigate={() => {}}
+      />,
+    )
+    expect(screen.getByText(/no matching route/)).toBeInTheDocument()
+    expect(global.console.error).toBeCalled()
+  })
 
   it('should render error boundary on render errors', () => {
     global.console.error = vi.fn()
@@ -138,35 +165,31 @@ describe('Routers', () => {
   })
 
   it('should load lazy components', async () => {
-    window.history.replaceState(null, '', '/about')
-    render(<App />)
+    const {rerender} = render(<App path='/about' />)
     expect(await screen.findByText('About')).toBeInTheDocument()
     expect(countRender).toBeCalledTimes(1)
 
-    act(() => window.history.pushState(null, '', '/lazy'))
+    rerender(<App path='/lazy' />)
     expect(await screen.findByText('Lazy')).toBeInTheDocument()
     expect(countRender).toBeCalledTimes(3)
   })
 
   it('should load lazy components initially', async () => {
-    window.history.replaceState(null, '', '/lazy')
-
-    render(<App />)
+    render(<App path='/lazy' />)
     expect(await screen.findByText('Lazy')).toBeInTheDocument()
     expect(countRender).toBeCalledTimes(2)
   })
 
   it('should load lazy components only once', async () => {
-    window.history.replaceState(null, '', '/lazy')
-    render(<App />)
+    const {rerender} = render(<App path='/lazy' />)
     expect(await screen.findByText('Lazy')).toBeInTheDocument()
     expect(countRender).toBeCalledTimes(2)
 
-    act(() => window.history.pushState(null, '', '/about'))
+    rerender(<App path='/about' />)
     expect(await screen.findByText('About')).toBeInTheDocument()
     expect(countRender).toBeCalledTimes(3)
 
-    act(() => window.history.pushState(null, '', '/lazy'))
+    rerender(<App path='/lazy' />)
     expect(await screen.findByText('Lazy')).toBeInTheDocument()
     expect(countRender).toBeCalledTimes(4)
   })

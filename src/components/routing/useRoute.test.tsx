@@ -1,11 +1,12 @@
-import {act, render, screen} from '@testing-library/react'
+import {act, fireEvent, render, screen} from '@testing-library/react'
 import {expect, it, vi} from 'vitest'
 
 import {JSONObject} from '../../utils/types'
 import Outlet from './Outlet'
 import Router from './Router'
-import {ErrorComponent} from './Router.test'
-import {Route, RouteMatch} from './types'
+import Routes from './Routes'
+import {ErrorComponent} from './Routes.test'
+import {LocationParams, RawSearchParams, Route, RouteMatch} from './types'
 import useRoute from './useRoute'
 
 describe('useRoute', () => {
@@ -304,36 +305,121 @@ describe('useRoute', () => {
   })
 
   describe('url', () => {
-    const Component = () => {
-      const {url} = useRoute()
-      return <div>{url({path: 'test'})}</div>
-    }
-    const route: Route = {
-      path: '',
-      children: [
-        {
-          path: 'parent',
-          component: () => (
-            <>
-              <Component />
-              <Outlet />
-            </>
-          ),
-          children: [
-            {
-              path: 'child',
-              component: Component,
-            },
-          ],
-        },
-      ],
+    const App = ({
+      path = '/parent/child',
+      rawSearch = {},
+      urlParams = {},
+    }: {
+      path?: string
+      rawSearch?: RawSearchParams
+      urlParams?: LocationParams
+    }) => {
+      function Component() {
+        const {url} = useRoute()
+        return <div>{url(urlParams)}</div>
+      }
+
+      return (
+        <Routes
+          route={{
+            path: '',
+            children: [
+              {
+                path: 'parent',
+                component: () => (
+                  <>
+                    <Component />
+                    <Outlet />
+                  </>
+                ),
+                children: [
+                  {
+                    path: 'child',
+                    component: Component,
+                    validateSearch: ({rawSearch}) => ({
+                      p: parseInt(rawSearch.p) || 0,
+                    }),
+                  },
+                ],
+              },
+            ],
+          }}
+          location={{path, rawSearch}}
+          navigate={() => {}}
+        />
+      )
     }
 
     it("should provide path that is relative to component's route", () => {
-      window.history.replaceState(null, '', '/parent/child')
-      render(<Router route={route} />)
+      render(<App urlParams={{path: 'test'}} />)
       expect(screen.getByText('/parent/child/test')).toBeInTheDocument()
       expect(screen.getByText('/parent/test')).toBeInTheDocument()
+    })
+
+    it('should use rawSearch', () => {
+      render(<App urlParams={{rawSearch: {p: '2'}}} />)
+      expect(screen.getByText('/parent/child?p=2')).toBeInTheDocument()
+    })
+
+    it('should use search', () => {
+      render(<App urlParams={{search: {p: 2}}} />)
+      expect(screen.getByText('/parent/child?p=2')).toBeInTheDocument()
+    })
+
+    it('should use search updates', () => {
+      render(<App urlParams={{searchUpdates: {p: 2}}} />)
+      expect(screen.getByText('/parent/child?p=2')).toBeInTheDocument()
+    })
+
+    it('should remove search parameters', () => {
+      render(
+        <App
+          rawSearch={{p: '1'}}
+          urlParams={{searchUpdates: {p: undefined}}}
+        />,
+      )
+      expect(screen.getByText('/parent/child')).toBeInTheDocument()
+    })
+  })
+
+  describe('navigate', () => {
+    const navigate = vi.fn()
+    const App = ({
+      path = '/parent',
+      rawSearch = {},
+      navigateParams = {},
+    }: {
+      path?: string
+      rawSearch?: RawSearchParams
+      navigateParams?: LocationParams
+    }) => {
+      function Component() {
+        const {navigate} = useRoute()
+        return <button onClick={() => navigate(navigateParams)}>press</button>
+      }
+
+      return (
+        <Routes
+          route={{
+            path: '',
+            children: [
+              {
+                path: 'parent',
+                component: Component,
+              },
+            ],
+          }}
+          location={{path, rawSearch}}
+          navigate={navigate}
+        />
+      )
+    }
+
+    it('should navigate', () => {
+      render(<App navigateParams={{path: 'test'}} />)
+      const button = screen.getByRole('button')
+      act(() => fireEvent.click(button))
+      expect(navigate).toBeCalledWith('/parent/test')
     })
   })
 

@@ -32,12 +32,30 @@ Bad:
 - `/components/uploads/UploadsTable`
 - `/pages/uploads/Table`
 
-## Component
+## ts and tsx
+
+- don't use interfaces, use the more flexible type aliases
+- use [utility types](https://www.typescriptlang.org/docs/handbook/utility-types.html)
+  `Partial`, `Omit`, `Pick`, etc. to imply relationships between types if they exist
+- use `const`, not `let`, but not if it forces nested `?`-operator expressions
+- **TODO**: `for` vs `forEach`, `map`, `filter`, etc. What about `reduce`?
+
+### Comments
+
+- don't comment code, write code that is self-explanatory
+- if you comment code, describe why, not what
+- document components, hooks, and functions, including their props and paramters;
+  you do not need to document internal components and functions
 
 ### Modules
 
 Exported components should get their own module of the same name and be exported
-as default. Other exports, e.g. for interfaces for props, are possible.
+as default. Other exports, e.g. for interfaces for props, are allowed. Only
+the main exported component must be stateful.
+
+You cannot mix exports for components with exports for hooks, variables, other functions
+in the same module. This will break "safe refresh" while development. There
+is a lint rule to enforce this.
 
 Stories and test modules go into the same directory and module are named
 consistently:
@@ -47,9 +65,34 @@ consistently:
 - `Page.test.tsx` (unit tests)
 - `Page.spec.tsx` (e2e tests)
 
+### Variables
+
+- use mostly `const`, but prefer `let` over complex nested `?`-operator expressions
+- use naming conventions: `handle<Event>`, `has<Condition>`, `props`, `<component>Props`
+- paired names: `<someState>` and `setSomeState`; `onClick` and `handleClick`
+- certain names require a certain type: `onClick: () => void`, `component: React.ElementType`
+- avoid: `other`, `rest` and use more specific names instead
+- never use capital letters in variable names, no `MAX_WIDTH`
+- treat abbreviations as words in camel case: use `baseUrl` not `baseURL`
+- use specific descriptions when name overlap cannot be avoided: don't `maximalWidth = maxWidth || 0`, do `maxWithOrDefault = maxWidth || 0`
+
+Conventional names or name parts:
+
+- `props` for the props of the component
+- `params` for complex function parameters, e.g. `(params: {one: string, two: string}) => void`
+- `component` for props that pass component types, e.g. `component: React.ElementType`
+- `render` for functions that return a React element, e.g. `render: () => React.ReactNode`
+- `is` and `has` for boolean variables, e.g. `isDisabled`, `hasError`
+- `handle` for event handlers, e.g. `handleClick`, `handleKeyDown`
+- `on` for event callback props, e.g. `onChange`
+
 ### Functions or closures
 
-? TODO ?
+- use named functions on the top level and for components, there should be no need to
+  use closures here
+- use closures in nested contexts, especially if you need to close variables or use them as arguments
+
+## Component
 
 ### Component names
 
@@ -59,25 +102,11 @@ consistently:
 - avoid denominating a layout quality: `CreateActions` (good), `CreateActionsRow` (bad)
 - prefix components that logically belong together: `UploadsPage`, `UploadsTable`, `UploadsTableActions`
 
-### Prop names
+### Prop names and types
 
 - consistent names: `to`, `value`, `data`, `on<"Event">`
-- pair props, especially for controlled components, e.g. `value` and `onChange`
-
-### Variables
-
-- use mostly `const`, but prefer `let` over complex nested `?`-operator expressions
-- use naming conventions: `handle<Event>`, `has<Condition>`, `props`, `<component>Props`
-- pair names for useState: `<someState>`, `setSomeState`
-- certain names require a certain type: `onClick: () => void`, `component: React.ElementType`
-- avoid: `otherProps`, `restProps`
-
-### Prop types
-
-- ? intefaces or types or both ?
-- always define prop types in an extra interface or type
-- make use of typescript and extend interfaces and type
-- be familier with typescript's [utility types](https://www.typescriptlang.org/docs/handbook/utility-types.html)
+- used paired prop names, especially for controlled components, e.g. `value` and `onChange`
+- always define prop types in an extra type alias right before the component
 - document all props
 
 ### Controlled vs uncontrolled components
@@ -107,18 +136,18 @@ consistently:
 
 ### useMemo, useCallback
 
-- There are tree reasons to memo:
+- There are three reasons to memo:
   - keep object identity
   - derive a new value from a dependency
   - performance
 - Know your reasoning and weight the costs
-- As a rule of thumb: memo object, arrays, and function not primitive values.
+- As a rule of thumb: memo object, arrays, functions, but not primitive values.
 
 ### useEffect
 
 - Always return a function to unregister the effect.
 - Avoid `useEffect` and encapsulate effects in hooks and think about existing
-  hooks that might already give you an effect.
+  hooks that might already give you the desired effect.
 
 ### other hooks
 
@@ -127,39 +156,63 @@ consistently:
 
 ### using contexts
 
-- consistent naming:
+Do you really need a context and should not use props instead?
+
+Use consistent naming:
 
 ```tsx
-interface MyContextValue {...}
-const MyContext = React.createContext<MyContextValue | null>(null)
+type MyContextValue = {...}
+const myContext = React.createContext<MyContextValue | null>(null)
 const myContextValue = {...}
-<MyContext.Provider value={myContextValue}>...</MyContext.Provider>
+<myContext.Provider value={myContextValue}>...</myContext.Provider>
 function useMy() {...}
 ```
 
-- Usually you have a component that contains the provider. The module of this
-  component should export a hook `useMy` instead of the context itself.
+You will need to put `myContext` and `useMy` in a module that is separate from
+the component that has the context provider. Otherwise, you will break "safe
+refresh" constraints.
 
 ### Themes, `styled`, `SX`, etc.
 
 - Consider `styled` for low-level components, follow the MUI guideless and use `generateUtilityClasses` to produce fixed class names
-- For all other components stick to `SX`
+- For all other components stick to `sx`
+- If you want to expose the root styling of a component based on `sx`, do
+
+```tsx
+import {SxProps} from '.../utils/types'
+
+function MyComponent(props: MyComponentProps & {sx?: SxProps}) {
+  const {sx, ...other} = props
+  return <div sx={{myCss: 'value', ...sx}} />
+}
+```
 
 ### Test
 
-- always mock the API
-- don't produce console.log or warnings
-- consistent use of describe and it
+- don't produce console.log or warnings in tests
 - parameterize `it.each` when appropriate, otherwise keep tests clean and
-  straightforward. _Spagethi_ tests are fine.
+  straightforward, _spagethi_ tests are fine.
+- considere tests that produce warnings or errors failed tests
+- use `act` and `await act` over `waitFor`
+- aims for 100% line coverage, don't alter your code to fake branch coverage
+- Consistent use of `describe` and `it`. Use `describe` for components, hooks, functions,
+  and `it` with sentences
+
+```tsx
+describe('MyComponent', () => {
+  it('should render', () => {
+    // ...
+  })
+})
+```
 
 ### Stories
 
-TODO
+** TODO **
 
 ## Hooks
 
-TODO
+** TODO **
 
 ## Using the API
 
@@ -170,4 +223,4 @@ API models to provide some safety.
 
 ## Utilities
 
-TODO
+** TODO **
