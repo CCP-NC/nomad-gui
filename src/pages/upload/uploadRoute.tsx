@@ -17,7 +17,7 @@ import {PageBasedPagination} from '../../utils/types'
 import entryRoute from '../entry/entryRoute'
 import UploadSettings from './UploadSettings.mdx'
 
-const pathRoute: Route<
+export const pathRoute: Route<
   DirectoryRequest,
   DirectoryResponse,
   Required<PageBasedPagination>
@@ -34,6 +34,7 @@ const pathRoute: Route<
     },
     '*': '*',
   }),
+  onlyRender: '',
   lazyComponent: async () => import('./UploadFiles'),
   validateSearch: validatePaginationSearch,
 }

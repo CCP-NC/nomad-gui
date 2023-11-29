@@ -17,7 +17,7 @@ export type Loader = (
 export type RouteMatch<
   Request = unknown,
   Response = unknown,
-  Search = DefaultSearch,
+  Search extends DefaultSearch = DefaultSearch,
 > = {
   /**
    * The route definition for the current route segment.
@@ -50,7 +50,7 @@ export type RouteMatch<
 export type ValidateSearchParams<
   Request = unknown,
   Response = unknown,
-  Search = DefaultSearch,
+  Search extends DefaultSearch = DefaultSearch,
 > = Omit<RouteMatch<Request, Response, Search>, 'search'> & {
   location: string
   rawSearch: RawSearchParams
@@ -83,7 +83,7 @@ export type LocationParams<Search = DefaultSearch> = {
 export type RouteData<
   Request = unknown,
   Response = unknown,
-  Search = DefaultSearch,
+  Search extends DefaultSearch = DefaultSearch,
 > = RouteMatch<Request, Response, Search> & {
   /**
    * The array of matches for each route segment matching the current location.
@@ -118,7 +118,7 @@ export type RouteData<
    * Returns a URL for the given path (relative to the current route segment) and
    * search parameters.
    */
-  url: (params: LocationParams<Search>) => string
+  url: (params?: LocationParams<Search>) => string
   /**
    * Updates the location in the browser history. Same as `url`, but navigates to the
    * new location.
@@ -130,7 +130,7 @@ export type RouteData<
 export type Route<
   Request = unknown,
   Response = unknown,
-  Search = DefaultSearch,
+  Search extends DefaultSearch = DefaultSearch,
 > = {
   /**
    * The path for this route. Can be a single path segment or a path with multiple

@@ -11,7 +11,7 @@ import Outlet from '../routing/Outlet'
 import useRoute from '../routing/useRoute'
 import {ColorModeToggle, Logo} from '../theme/Theme'
 
-function LoadingIndicator({sx}: SxProps) {
+export function LoadingIndicator({sx}: SxProps) {
   const {isLoading} = useRoute()
   if (!isLoading) {
     return null

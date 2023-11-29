@@ -13,7 +13,6 @@ import useRouteData from '../../components/routing/useRouteData'
 import NomadTable, {ColumnDef} from '../../components/table/NomadTable'
 import CopyToClipboard from '../../components/values/CopyToClipboard/CopyToClipboard'
 import DateTimeValue from '../../components/values/DateTimeValue/DateTimeValue'
-import Field from '../../components/values/Field/Field'
 import IdValue from '../../components/values/IdValue/IdValue'
 import Value from '../../components/values/Value/Value'
 import {UploadResponse} from '../../models/responseModels'
@@ -49,10 +48,10 @@ export default function UploadsTable() {
         enableSorting: false,
         size: 150,
         Cell: ({cell}) => (
-          <Field editable value={cell.getValue<ProcessStatusType>()} fullWidth>
+          <Value value={cell.getValue<ProcessStatusType>()} fullWidth>
             <IdValue />
             <CopyToClipboard />
-          </Field>
+          </Value>
         ),
       },
       {

@@ -1,3 +1,5 @@
+import {Snackbar} from '@mui/material'
+import {Link as MuiLink} from '@mui/material'
 import React, {Ref, useCallback, useMemo, useState} from 'react'
 import {LinkProps} from 'wouter'
 
@@ -16,9 +18,9 @@ const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(function Link(
   }, [navigate, props.to])
 
   return (
-    <a href='#' onClick={handleClick} ref={ref}>
+    <MuiLink href='#' onClick={handleClick} ref={ref}>
       {props.children}
-    </a>
+    </MuiLink>
   )
 })
 
@@ -66,6 +68,7 @@ export default function MemoryRouter({
         location={location}
         navigate={navigate}
       />
+      <Snackbar open message={location.path} />
     </routerContext.Provider>
   )
 }

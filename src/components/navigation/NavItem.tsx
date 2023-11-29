@@ -27,6 +27,7 @@ export interface NavItemProps {
   alignWithExpandIcons?: boolean
   children?: ReactNode
   variant?: 'menuItem' | 'treeNode'
+  disabled?: boolean
 }
 
 interface NavItemOwnerState extends NavItemProps {}
@@ -72,7 +73,7 @@ const NavItemButton = styled(ButtonBase, {
   name: 'NavItem',
   slot: 'button',
 })<{ownerState: NavItemOwnerState}>(
-  ({theme, ownerState: {depth = 0, selected = false}}) => ({
+  ({theme, ownerState: {depth = 0, selected = false, disabled = false}}) => ({
     borderRadius: theme.spacing(1),
     display: 'flex',
     flexDirection: 'row',
@@ -87,6 +88,7 @@ const NavItemButton = styled(ButtonBase, {
     ...(selected && {
       backgroundColor: theme.palette.action.selected,
     }),
+    color: disabled ? theme.palette.action.disabled : undefined,
     '&:hover': {
       backgroundColor: theme.palette.action.selected,
     },

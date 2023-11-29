@@ -5,7 +5,7 @@ import {UploadsResponse} from '../../models/responseModels'
 import {PageBasedPagination} from '../../utils/types'
 import uploadRoute from '../upload/uploadRoute'
 
-interface Search {
+type Search = {
   owned: boolean
   shared: boolean
   editable_only: boolean

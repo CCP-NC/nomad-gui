@@ -182,7 +182,8 @@ export default function Routes({
         .map((routeMatch) => routeMatch.path)
         .join('/')
 
-      const url = ({path = '', ...other}: LocationParams) => {
+      const url = (params: LocationParams = {}) => {
+        const {path = '', ...other} = params
         const pathSegments =
           typeof path === 'string'
             ? [currentPath, path]
@@ -245,7 +246,7 @@ export default function Routes({
         match: fullMatch.slice(0, index + 1),
         ...routeMatch,
         url,
-        navigate: (params: LocationParams) => {
+        navigate: (params: LocationParams = {}) => {
           navigate(url(params))
         },
         element: element,

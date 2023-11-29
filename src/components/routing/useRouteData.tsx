@@ -1,10 +1,10 @@
-import {Route} from './types'
+import {DefaultSearch, Route} from './types'
 import useRoute from './useRoute'
 
 export default function useRouteData<
   Request = unknown,
   Response = unknown,
-  Search = unknown,
+  Search extends DefaultSearch = DefaultSearch,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
 >(route?: Route<Request, Response, Search>) {
   const {response} = useRoute<Request, Response, Search>()

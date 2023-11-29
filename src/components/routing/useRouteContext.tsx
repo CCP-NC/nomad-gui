@@ -5,7 +5,7 @@ import {DefaultSearch, RouteData} from './types'
 export type RouteContextValue<
   Request = unknown,
   Response = unknown,
-  Search = DefaultSearch,
+  Search extends DefaultSearch = DefaultSearch,
 > = RouteData<Request, Response, Search> & {
   element?: ReactElement
 }

@@ -2,7 +2,10 @@ import DirectoryIcon from '@mui/icons-material/FolderOutlined'
 import FileIcon from '@mui/icons-material/InsertDriveFileOutlined'
 import {TextField} from '@mui/material'
 
-import {TreeNavigation} from '../../components/navigation/TreeNavigation'
+import {
+  TreeNavigation,
+  TreeNavigationProps,
+} from '../../components/navigation/TreeNavigation'
 import useRouteData from '../../components/routing/useRouteData'
 import {UploadRequest} from '../../models/requestModels'
 import {
@@ -23,7 +26,12 @@ function cmpFiles(data: DirectoryResponse, a: string, b: string) {
   return a.localeCompare(b)
 }
 
-export default function UploadFilesNavigation() {
+export default function UploadFilesNavigation(
+  treeNavigationProps: Pick<
+    TreeNavigationProps<DirectoryResponse | FileResponse>,
+    'navMenuItemProps'
+  >,
+) {
   const uploadData = useRouteData<UploadRequest, UploadResponse>()
   return (
     <>
@@ -51,6 +59,7 @@ export default function UploadFilesNavigation() {
         }}
         cmpItems={cmpFiles}
         path='files'
+        {...treeNavigationProps}
       />
     </>
   )

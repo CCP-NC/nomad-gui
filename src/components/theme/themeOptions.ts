@@ -115,6 +115,14 @@ export const lightTheme = createTheme({
         },
       },
     },
+    MuiDialogTitle: {
+      styleOverrides: {
+        root: {
+          fontSize: 24,
+          color: 'primary',
+        },
+      },
+    },
   },
 })
 

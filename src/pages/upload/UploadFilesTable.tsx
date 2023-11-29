@@ -10,18 +10,25 @@ import {
 } from '@mui/material'
 import {useCallback, useMemo} from 'react'
 
-import NomadTable, {ColumnDef} from '../../components/table/NomadTable'
+import NomadTable, {
+  ColumnDef,
+  NomadTableProps,
+} from '../../components/table/NomadTable'
 import {DirectoryResponse, FileResponse} from '../../models/responseModels'
 import {DirectoryResponseWithName, FileResponseWithName} from './UploadFiles'
+import UploadFilesSelectDialog from './UploadFilesSelectDialog'
 
 type UploadFilesTableProps = {
   data: DirectoryResponse | FileResponse
   navigate: (path: string) => void
-}
+  variant?: 'page' | 'dialog'
+} & Pick<NomadTableProps<DirectoryResponse | FileResponse>, 'isDisabledRow'>
 
 export default function UploadFilesTable({
   data,
   navigate,
+  variant = 'page',
+  ...nomadTableProps
 }: UploadFilesTableProps) {
   const tableData = useMemo(() => {
     const tableData = []
@@ -66,10 +73,10 @@ export default function UploadFilesTable({
         </ListItemIcon>
         <ListItemText>Rename</ListItemText>
       </MenuItem>,
-      <MenuItem key='move'>
+      <UploadFilesSelectDialog component={MenuItem} key='move'>
         <ListItemIcon></ListItemIcon>
         <ListItemText>Move</ListItemText>
-      </MenuItem>,
+      </UploadFilesSelectDialog>,
       <MenuItem key='delete' onClick={() => confirm('Delete')}>
         <ListItemIcon>
           <DeleteIcon fontSize='small' />
@@ -114,8 +121,11 @@ export default function UploadFilesTable({
       onRowClick={(data) => {
         if (typeof data.name === 'string') navigate(data.name)
       }}
-      rowContextMenuItems={rowContextMenuItems}
-      toolbarSelectActions={toolbarSelectActions}
+      rowContextMenuItems={variant === 'page' ? rowContextMenuItems : undefined}
+      toolbarSelectActions={
+        variant === 'page' ? toolbarSelectActions : undefined
+      }
+      {...nomadTableProps}
       columns={columns}
       data={tableData}
     />

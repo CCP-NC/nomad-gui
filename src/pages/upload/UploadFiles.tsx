@@ -1,6 +1,5 @@
 import {Typography} from '@mui/material'
 
-import Outlet from '../../components/routing/Outlet'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import {
@@ -22,12 +21,8 @@ export interface DirectoryResponseWithName {
 }
 
 export default function UploadFiles() {
-  const {navigate, isLeaf} = useRoute()
+  const {navigate} = useRoute()
   const data = useRouteData<unknown, DirectoryResponse | FileResponse>()
-
-  if (!isLeaf) {
-    return <Outlet />
-  }
 
   if (data.m_is === 'File') {
     return <Typography>A file</Typography>

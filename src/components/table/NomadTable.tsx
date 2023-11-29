@@ -22,14 +22,21 @@ export type ColumnDef<TData extends Record<string, any>> =
   }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-interface NomadTableProps<TData extends Record<string, any>>
-  extends Omit<MaterialReactTableProps<TData>, 'data' | 'columns'> {
+export type NomadTableProps<TData extends Record<string, any>> = Omit<
+  MaterialReactTableProps<TData>,
+  'data' | 'columns'
+> & {
   columns: ColumnDef<TData>[]
   data: TData[]
   // TODO: implement load-more and inifinite pagination
   paginationType: 'none' | 'page'
   /** Called when a row is clicked. */
   onRowClick?: (data: TData) => void
+  /**
+   * If defined, rows are disabled if the function returns true. Disabled
+   * rows cannot be clicked and their context menu is disabled.
+   */
+  isDisabledRow?: (data: TData) => boolean
   /** The items for the row's context menu. */
   rowContextMenuItems?: (data: TData) => ReactNode[]
   /** Additional row actions, rendered in front of the rows context menu button. */
@@ -47,17 +54,17 @@ function format<TData extends Record<string, any>>({
   center = false,
   ...column
 }: ColumnDef<TData>): MRT_ColumnDef<TData> {
-  const css: React.CSSProperties = {
+  const sx: React.CSSProperties = {
     minWidth: 'initial',
     flex: `${typeof grow === 'boolean' ? (grow ? 1 : 0) : grow} 1 auto`,
   }
 
   if (size) {
-    css[grow ? 'minWidth' : 'width'] = size
+    sx[grow ? 'minWidth' : 'width'] = size
   }
 
   const cellProps: TableCellProps = {
-    sx: css,
+    sx,
     align: center ? 'center' : 'left',
   }
 
@@ -77,6 +84,7 @@ export default function NomadTable<TData extends Record<string, any>>(
     rowContextMenuItems,
     rowActions,
     onRowClick,
+    isDisabledRow = () => false,
     columns,
     ...tableProps
   } = props
@@ -86,7 +94,6 @@ export default function NomadTable<TData extends Record<string, any>>(
   const {
     positionToolbarAlertBanner = 'top',
     layoutMode = 'grid',
-    enableRowActions = true,
     enableColumnFilters = false,
     enableGlobalFilter = false,
     enableColumnActions = false,
@@ -147,8 +154,8 @@ export default function NomadTable<TData extends Record<string, any>>(
       layoutMode={layoutMode}
       enableColumnOrdering={false}
       enablePinning={false}
-      enableRowSelection={true}
-      enableRowActions={enableRowActions}
+      enableRowSelection={!!restTableProps.toolbarSelectActions}
+      enableRowActions={!!rowContextMenuItems}
       selectAllMode={selectAllMode}
       enableStickyHeader={enableStickyHeader}
       positionActionsColumn={positionActionsColumn}
@@ -215,8 +222,7 @@ export default function NomadTable<TData extends Record<string, any>>(
         )
       }}
       muiTableBodyCellProps={{
-        sx: (theme) => ({
-          color: theme.palette.text.secondary,
+        sx: {
           flex: '0 1 auto',
           width: 64,
           minWidth: 'initial',
@@ -225,7 +231,7 @@ export default function NomadTable<TData extends Record<string, any>>(
             opacity: 1,
             transition: 'initial',
           },
-        }),
+        },
       }}
       muiTableHeadCellProps={{
         sx: {
@@ -236,9 +242,19 @@ export default function NomadTable<TData extends Record<string, any>>(
         },
       }}
       muiTableBodyRowProps={({row}) => ({
-        onClick: onRowClick ? () => onRowClick(row.original) : undefined,
+        onClick:
+          onRowClick && !isDisabledRow(row.original)
+            ? () => onRowClick(row.original)
+            : undefined,
         sx: {
-          cursor: onRowClick ? 'pointer' : 'default',
+          '&>.MuiTableCell-root': {
+            color: (theme) =>
+              isDisabledRow(row.original)
+                ? theme.palette.action.disabled
+                : 'inherit',
+          },
+          cursor:
+            onRowClick && !isDisabledRow(row.original) ? 'pointer' : 'default',
         },
       })}
       muiTableHeadRowProps={{
@@ -248,7 +264,7 @@ export default function NomadTable<TData extends Record<string, any>>(
       }}
       muiToolbarAlertBannerProps={{
         sx: {
-          color: 'background.paper',
+          color: 'primary.contrastText',
           bgcolor: 'primary.main',
           border: 'none',
         },
