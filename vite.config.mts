@@ -1,6 +1,8 @@
 import rehypePrism from '@mapbox/rehype-prism'
 import mdx from '@mdx-js/rollup'
 import react from '@vitejs/plugin-react'
+import {createRequire} from 'node:module'
+import path from 'node:path'
 import rehypeSlug from 'rehype-slug'
 import rehypeToc from 'rehype-toc'
 import remarkFrontmatter from 'remark-frontmatter'
@@ -9,12 +11,24 @@ import {defineConfig} from 'vite'
 import checker from 'vite-plugin-checker'
 import eslintPlugin from 'vite-plugin-eslint'
 import pluginRewriteAll from 'vite-plugin-rewrite-all'
+import {viteStaticCopy} from 'vite-plugin-static-copy'
 import svgrPlugin from 'vite-plugin-svgr'
 import viteTsconfigPaths from 'vite-tsconfig-paths'
 import {configDefaults} from 'vitest/config'
 
 import {rehypePost, remarkLoadContent} from './src/utils/mdx/plugins'
 
+const require = createRequire(import.meta.url)
+const cMapsDir = path.join(
+  path.dirname(require.resolve('pdfjs-dist/package.json')),
+  'cmaps',
+)
+const standardFontsDir = path.join(
+  path.dirname(require.resolve('pdfjs-dist/package.json')),
+  'standard_fonts',
+)
+
+// https://vitejs.dev/config/
 export default defineConfig((env) => ({
   plugins: [
     {
@@ -42,6 +56,12 @@ export default defineConfig((env) => ({
           lintCommand: 'eslint "./src/**/*.{ts,tsx}"',
         },
       }),
+    viteStaticCopy({
+      targets: [
+        {src: cMapsDir, dest: ''},
+        {src: standardFontsDir, dest: ''},
+      ],
+    }),
     viteTsconfigPaths(),
     svgrPlugin(),
     pluginRewriteAll(),
@@ -49,8 +69,17 @@ export default defineConfig((env) => ({
   server: {
     port: 3000,
   },
+  esbuild: {
+    target: 'es2022',
+  },
   build: {
+    target: 'es2022',
     outDir: 'build',
+  },
+  optimizeDeps: {
+    esbuildOptions: {
+      target: 'esnext',
+    },
   },
   test: {
     globals: true,
