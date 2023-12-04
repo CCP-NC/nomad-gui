@@ -1,8 +1,10 @@
-import {useEffect, useRef, useState} from 'react'
+import {useCallback, useEffect, useRef, useState} from 'react'
+import {usePrevious} from 'react-use'
 
 import api from '../utils/api'
 import {DefaultToObject, JSONObject, JSONValue} from '../utils/types'
 import {isObject} from '../utils/utils'
+import useRender from './useRender'
 
 /**
  * Returns a new request object that reduces all keys with path separators
@@ -34,27 +36,59 @@ export function normalizeGraph(request: JSONObject): JSONObject {
   return result
 }
 
-export type UseDataArgs<Request, Response> = {
+export type UseDataParams<Request> = {
+  /**
+   * The request object that is used to fetch data. A different request will
+   * tigger a new fetch.
+   */
   request?: Request
-  initialData?: DefaultToObject<Response>
-  update?: boolean
+  /**
+   * If false (default), the data will be fetched immediately and if the
+   * request changes. If true, the data will only be fetched when
+   * fetch is called.
+   */
+  noImplicitFetch?: boolean
 }
 
+export type UseDataResult<Response> = {
+  data?: DefaultToObject<Response>
+  loading: boolean
+  /**
+   * A callback that triggers a new fetch when called. This will
+   * cause two renders, one with loading=true and one with the new data.
+   */
+  fetch: () => void
+}
+
+/**
+ * A hook that fetches data from the API based on a request.
+ * @returns The response containing the fetched data or undefined if the data
+ *  is not available yet.
+ */
 export default function useData<
-  Q extends object = JSONObject,
-  R extends object = JSONObject,
->({request, update = true, initialData}: UseDataArgs<Q, R>) {
-  const requestRef = useRef<Q | undefined>(request)
-  requestRef.current = request
+  Request extends object = JSONObject,
+  Response extends object = JSONObject,
+>({
+  request,
+  noImplicitFetch = false,
+}: UseDataParams<Request>): UseDataResult<Response> {
+  const requestRef = useRef<Request | undefined>()
   const [data, setData] = useState<JSONObject | undefined>()
-  useEffect(() => {
-    if (!request || !update) {
+  const render = useRender()
+
+  if (request !== usePrevious(request) && request && !noImplicitFetch) {
+    requestRef.current = request
+  }
+
+  const fetch = useCallback(() => {
+    if (!request) {
       return
     }
+    requestRef.current = request
     const fetch = async () => {
-      requestRef.current = request
       const result = await api(normalizeGraph(request as JSONObject))
       if (requestRef.current === request) {
+        requestRef.current = undefined
         setData(result as JSONObject)
       }
     }
@@ -62,7 +96,22 @@ export default function useData<
     return () => {
       requestRef.current = undefined
     }
-  }, [requestRef, setData, request, update])
+  }, [requestRef, setData, request])
 
-  return data || initialData
+  useEffect(() => {
+    if (!noImplicitFetch) {
+      return fetch()
+    }
+  }, [fetch, noImplicitFetch])
+
+  const fetchAndRender = useCallback(() => {
+    fetch()
+    render()
+  }, [fetch, render])
+
+  return {
+    data: data as DefaultToObject<Response> | undefined,
+    loading: requestRef.current !== undefined,
+    fetch: fetchAndRender,
+  }
 }

@@ -1,58 +1,61 @@
 import {useMemo} from 'react'
 
-import useData, {UseDataArgs} from '../../hooks/useData'
+import useData, {UseDataParams, UseDataResult} from '../../hooks/useData'
 import {DefaultToObject, JSONObject} from '../../utils/types'
 import {createRequestForRoute, getResponseForRoute} from './loader'
 import {Route} from './types'
 import useRoute from './useRoute'
 
-export type UseDataForRouteArgs<Request, Response> = UseDataArgs<
-  Request,
-  Response
-> & {
+export type UseDataForRouteParams<
+  Request = unknown,
+  Response = unknown,
+> = UseDataParams<Request> & {
   route?: Route<Request, Response>
 }
 
+/**
+ * A hook that fetches data from the API based on a request that is relative
+ * to the currently rendered route.
+ *
+ * @returns The response containing the fetched data or undefined if the data
+ *   is not available yet.
+ */
 export default function useDataForRoute<
   Request = JSONObject,
   Response = JSONObject,
 >({
   request,
-  initialData,
-  update = true,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   route,
-}: UseDataForRouteArgs<Request, Response>):
-  | DefaultToObject<Response>
-  | undefined {
+  ...useDataParams
+}: UseDataForRouteParams<Request, Response>): UseDataResult<Response> {
   const {match} = useRoute()
 
-  // We stringify the request. To only cause useData when the request
-  // is different. Otherwise, changes on the route that do not affect the
-  // request, will still cause new API calls.
-  const fullRequestString = useMemo(() => {
+  const fullRequest = useMemo(() => {
     if (!request) {
       return undefined
     }
-    const fullRequest = createRequestForRoute(match, (current) => {
+    return createRequestForRoute(match, (current) => {
       if (current === match[match.length - 1]) {
         return request as JSONObject
       }
     })
-    return JSON.stringify(fullRequest)
-  }, [match, request])
+    // The match is not part of the dependency array because it will change
+    // but the change should not have an effect on the request.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [request])
 
-  const fullRequest = useMemo(() => {
-    return fullRequestString ? JSON.parse(fullRequestString) : undefined
-  }, [fullRequestString])
+  const {data, ...otherUseDataResults} = useData({
+    request: fullRequest,
+    ...useDataParams,
+  })
+  const response =
+    data && fullRequest
+      ? getResponseForRoute(match, fullRequest, data)[match.length - 1]
+      : undefined
 
-  const response = useData({request: fullRequest, update})
-
-  if (response) {
-    return getResponseForRoute(match, fullRequest, response)[
-      match.length - 1
-    ] as DefaultToObject<Response>
+  return {
+    ...otherUseDataResults,
+    data: response as DefaultToObject<Response> | undefined,
   }
-
-  return response || initialData
 }

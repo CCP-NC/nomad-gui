@@ -34,7 +34,11 @@ export default function MemoryRouter({
   route,
   loader,
   initialUrl,
-}: Omit<RoutesProps, 'location' | 'navigate'> & {initialUrl?: string}) {
+  debugSnackbar,
+}: Omit<RoutesProps, 'location' | 'navigate'> & {
+  initialUrl?: string
+  debugSnackbar?: boolean
+}) {
   const [url, setUrl] = useState(initialUrl || '/')
 
   const location = useMemo(() => {
@@ -68,7 +72,7 @@ export default function MemoryRouter({
         location={location}
         navigate={navigate}
       />
-      <Snackbar open message={location.path} />
+      {debugSnackbar && <Snackbar open message={location.path} />}
     </routerContext.Provider>
   )
 }

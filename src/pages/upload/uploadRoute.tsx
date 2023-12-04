@@ -1,7 +1,10 @@
 import {Typography} from '@mui/material'
 
 import {Route} from '../../components/routing/types'
-import {validatePaginationSearch} from '../../components/routing/usePagination'
+import {
+  defaultPagination,
+  validatePaginationSearch,
+} from '../../components/routing/usePagination'
 import {
   DirectoryRequest,
   EntriesRequest,
@@ -23,14 +26,16 @@ export const pathRoute: Route<
   Required<PageBasedPagination>
 > = {
   path: ':name',
-  request: ({search}) => ({
+  request: ({search, isLeaf}) => ({
     m_request: {
-      pagination: {
-        page: search.page,
-        page_size: search.page_size,
-        order: search.order,
-        order_by: search.order_by,
-      },
+      pagination: isLeaf
+        ? {
+            page: search.page,
+            page_size: search.page_size,
+            order: search.order,
+            order_by: search.order_by,
+          }
+        : defaultPagination,
     },
     '*': '*',
   }),

@@ -47,11 +47,13 @@ export default function UploadFilesTable({
   >(
     () => [
       {
+        enableSorting: false,
         accessorKey: 'name',
         header: 'Name',
         grow: 1,
       },
       {
+        enableSorting: false,
         accessorKey: 'size',
         header: 'Size',
         size: 100,

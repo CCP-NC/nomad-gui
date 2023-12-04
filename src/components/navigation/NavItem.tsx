@@ -13,24 +13,7 @@ import React, {ReactNode, useCallback} from 'react'
 
 import {SxProps} from '../../utils/types'
 
-export interface NavItemProps {
-  expanded?: boolean
-  expandable?: boolean
-  selected?: boolean
-  onSelect?: () => void
-  onToggle?: () => void
-  component?: React.ElementType
-  to?: string
-  icon?: ReactNode
-  label: string
-  depth?: number
-  alignWithExpandIcons?: boolean
-  children?: ReactNode
-  variant?: 'menuItem' | 'treeNode'
-  disabled?: boolean
-}
-
-interface NavItemOwnerState extends NavItemProps {}
+type NavItemOwnerState = NavItemProps
 
 const classes = generateUtilityClasses('NavItem', [
   'root',
@@ -73,7 +56,7 @@ const NavItemButton = styled(ButtonBase, {
   name: 'NavItem',
   slot: 'button',
 })<{ownerState: NavItemOwnerState}>(
-  ({theme, ownerState: {depth = 0, selected = false, disabled = false}}) => ({
+  ({theme, ownerState: {selected = false, disabled = false}}) => ({
     borderRadius: theme.spacing(1),
     display: 'flex',
     flexDirection: 'row',
@@ -83,7 +66,7 @@ const NavItemButton = styled(ButtonBase, {
     width: 'calc(100% - 8px)',
     height: 42,
     paddingRight: theme.spacing(2),
-    paddingLeft: theme.spacing(depth * 2 + 2),
+    paddingLeft: theme.spacing(2),
     justifyContent: 'start',
     ...(selected && {
       backgroundColor: theme.palette.action.selected,
@@ -122,6 +105,67 @@ const NavItemContent = styled(Collapse, {name: 'NavItem', slot: 'content'})(
   () => ({}),
 )
 
+export type NavItemProps = {
+  /**
+   * Determines if the nav item is expandable and might have children.
+   */
+  expandable?: boolean
+  /**
+   * Determines if the nav item is expanded and shows its children.
+   */
+  expanded?: boolean
+  /**
+   * Called when the users clicks the collapse/expand button.
+   */
+  onToggle?: () => void
+  /**
+   * Determines if the nav item is selected.
+   */
+  selected?: boolean
+  /**
+   * When the user clicks on the nav item.
+   */
+  onSelect?: () => void
+  /**
+   * The component to render the nav item as. Default is button.
+   */
+  component?: React.ElementType
+  /**
+   * This prop is passed to the underlying component.
+   */
+  to?: string
+  /**
+   * An optional icon to display before the label.
+   */
+  icon?: ReactNode
+  /**
+   * A label for the nav item.
+   */
+  label: string
+  /**
+   * Will layout the nav item to align with the expand icons of siblings, even
+   * if the nav item is not expandable.
+   */
+  alignWithExpandIcons?: boolean
+  /**
+   * The children of the nav item. They are only shown if the nav item is
+   * `expandable` and `expanded`.
+   */
+  children?: ReactNode
+  /**
+   * The variant of the nav item. Default is `menuItem` and is used to produce
+   * a top-level nav item menu. The `treeNode` variant is used to create trees.
+   * The `treeNode` variant has the expand icon button on the left, the `menuItem`
+   * on the right.
+   */
+  variant?: 'menuItem' | 'treeNode'
+  /**
+   * The item is disabled. The appreance is different and all actions are
+   * disabled.
+   */
+  disabled?: boolean
+}
+
 const NavItemRoot = styled('div', {name: 'NavItem', slot: 'root'})(() => ({
   '&:last-child': {
     marginBottom: 4,
@@ -129,9 +173,11 @@ const NavItemRoot = styled('div', {name: 'NavItem', slot: 'root'})(() => ({
 }))
 
 /**
- * Menu item component to populate the nav bar of a page. Its a controlled
- * component (`selected`, `onChange`). With children the menu item becomes an
- * accordion that expands when `selected`.
+ * Nav item component to populate the left-hand navigation of a page. It has two
+ * controlled states `selected` and `expanded` (`onSelec`, `onToggl`).
+ * Select determines if the nav item is highlighted. Expanded determines if the
+ * children are shown or not. The `expandable` prop determines if the nav item
+ * is expandable in principle; even nav items without children can be expandable.
  */
 export default function NavItem(props: NavItemProps & SxProps) {
   const {

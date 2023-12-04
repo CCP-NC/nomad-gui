@@ -8,7 +8,7 @@ import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import {UploadRequest} from '../../models/requestModels'
 import {UploadResponse} from '../../models/responseModels'
-import UploadFilesNavigation from './UploadFilesNavigation'
+import UploadFilesNavigation from './UploadFilesNavItem'
 
 export default function UploadPage() {
   const {fullMatch, index, url} = useRoute()
@@ -33,16 +33,10 @@ export default function UploadPage() {
             component={Link}
             to={url({path: ''})}
           />
-          <NavItem
-            label='files'
+          <UploadFilesNavigation
+            expanded={tab !== 'files' ? false : undefined}
             selected={tab === 'files'}
-            expanded={tab === 'files'}
-            expandable
-            component={Link}
-            to={url({path: 'files'})}
-          >
-            {'files' && <UploadFilesNavigation />}
-          </NavItem>
+          />
           <NavItem
             label='entries'
             selected={tab === 'entries'}

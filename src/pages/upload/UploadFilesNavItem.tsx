@@ -1,0 +1,76 @@
+import DirectoryIcon from '@mui/icons-material/FolderOutlined'
+import FileIcon from '@mui/icons-material/InsertDriveFileOutlined'
+import {TextField} from '@mui/material'
+import {useCallback, useMemo} from 'react'
+
+import TreeNav, {TreeNavProps} from '../../components/navigation/TreeNav'
+import {defaultPagination} from '../../components/routing/usePagination'
+import {PaginationResponse} from '../../models/responseModels'
+import {JSONObject} from '../../utils/types'
+
+function filesOrderCompareFn(data: JSONObject, a: string, b: string) {
+  const dataA = data[a] as JSONObject
+  const dataB = data[b] as JSONObject
+  if (dataA.m_is === 'Directory' && dataB.m_is === 'File') {
+    return -1
+  }
+  if (dataA.m_is === 'File' && dataB.m_is === 'Directory') {
+    return 1
+  }
+  return a.localeCompare(b)
+}
+
+export type UploadFilesNavItemProps = Pick<
+  TreeNavProps,
+  'getChildProps' | 'label' | 'expanded' | 'selected'
+>
+
+export default function UploadFilesNavItem({
+  getChildProps,
+  ...treeNavProps
+}: UploadFilesNavItemProps) {
+  const request = useMemo(
+    () => ({m_request: {pagination: defaultPagination}, '*': '*'}),
+    [],
+  )
+  const dataIsSufficient = useCallback((data: JSONObject) => {
+    const m_response = data.m_response as JSONObject | undefined
+    if (!m_response) {
+      return false
+    }
+    const pagination =
+      m_response?.pagination as unknown as Required<PaginationResponse>
+    return (
+      pagination.page === defaultPagination.page &&
+      (pagination.total <= pagination.page_size ||
+        pagination.page_size >= defaultPagination.page_size)
+    )
+  }, [])
+  return (
+    <TreeNav
+      path='files'
+      variant='menuItem'
+      icon={undefined}
+      request={request}
+      dataIsSufficient={dataIsSufficient}
+      expandable
+      getChildProps={(data, path) => ({
+        variant: 'treeNode',
+        icon: data.m_is === 'Directory' ? <DirectoryIcon /> : <FileIcon />,
+        alignWithExpandIcons: true,
+        ...(getChildProps?.(data, path) || {}),
+        expandable: data.m_is === 'Directory',
+      })}
+      orderCompareFn={filesOrderCompareFn}
+      {...treeNavProps}
+    >
+      <TextField
+        sx={{px: 0.5, mt: 0.5}}
+        fullWidth
+        size='small'
+        label='Go to file'
+        variant='outlined'
+      />
+    </TreeNav>
+  )
+}

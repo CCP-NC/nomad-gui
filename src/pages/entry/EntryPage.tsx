@@ -1,8 +1,7 @@
 import {Box, Paper} from '@mui/material'
 import {PropsWithChildren, useMemo} from 'react'
 
-import NavItem from '../../components/navigation/NavItem'
-import {TreeNavigation} from '../../components/navigation/TreeNavigation'
+import TreeNav, {TreeNavProps} from '../../components/navigation/TreeNav'
 import Page from '../../components/page/Page'
 import Outlet from '../../components/routing/Outlet'
 import useDataForRoute from '../../components/routing/useDataForRoute'
@@ -10,16 +9,25 @@ import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import {EntryRequest} from '../../models/requestModels'
 import {EntryResponse} from '../../models/responseModels'
+import {JSONObject} from '../../utils/types'
 import entryRoute from './entryRoute'
 
-function ArchiveTreeNavigation() {
-  const entryData = useRouteData<EntryRequest, EntryResponse>()
+export type ArchiveNavItemProps = Pick<TreeNavProps, 'expanded' | 'label'>
+
+function ArchiveTreeNavigation({...treeNavProps}: ArchiveNavItemProps) {
+  const request = useMemo(() => ({'*': '*'} as JSONObject), [])
   return (
-    <TreeNavigation
-      initialData={entryData.archive || {}}
-      request={{'*': '*'}}
-      expandable={(item) => item.m_is === 'MSection'}
+    <TreeNav
       path='archive'
+      variant='menuItem'
+      icon={undefined}
+      request={request}
+      expandable
+      getChildProps={(data) => ({
+        expandable: data.m_is === 'MSection',
+        variant: 'treeNode',
+      })}
+      {...treeNavProps}
     />
   )
 }
@@ -34,11 +42,7 @@ export default function EntryPage() {
     <Page
       fullwidth
       title={(mainfile_path || entryId) as string}
-      navigation={
-        <NavItem label='data' selected expanded expandable>
-          <ArchiveTreeNavigation />
-        </NavItem>
-      }
+      navigation={<ArchiveTreeNavigation label='data' expanded />}
     >
       <MaterialCard />
       <Outlet />
@@ -64,7 +68,7 @@ function MaterialCard() {
       } as EntryRequest), // TODO is the as EntryQuery really necessary
     [],
   )
-  const data = useDataForRoute({request, route: entryRoute})
+  const {data} = useDataForRoute({request, route: entryRoute})
 
   if (!data) {
     return <Card>loading..</Card>

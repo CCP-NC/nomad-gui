@@ -13,14 +13,19 @@ type PaginationUpdate = Pick<
   'page' | 'page_size' | 'order' | 'order_by'
 >
 
+export const defaultPagination = {
+  page: 1,
+  page_size: 10,
+}
+
 export function validatePaginationSearch<
   Response,
   Request,
   Search extends Required<PaginationUpdate>,
 >({rawSearch}: ValidateSearchParams<Response, Request, Search>) {
   return {
-    page: parseInt(rawSearch.page) || 1,
-    page_size: parseInt(rawSearch.page_size) || 10,
+    page: parseInt(rawSearch.page) || defaultPagination.page,
+    page_size: parseInt(rawSearch.page_size) || defaultPagination.page_size,
     order: rawSearch.order as 'asc' | 'desc',
     order_by: rawSearch.order_by,
   }

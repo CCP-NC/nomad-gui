@@ -53,7 +53,7 @@ function filterData(request: JSONObject | '*', data: JSONObject): JSONObject {
       continue
     }
 
-    let queriedKeys: string[] = [key]
+    let keys: string[] = [key]
     if (key === '*') {
       const m_request = (request?.m_request || {}) as JSONObject
       const query = (m_request.query || {}) as JSONObject
@@ -63,23 +63,29 @@ function filterData(request: JSONObject | '*', data: JSONObject): JSONObject {
       const effectivePagination = getEffectivePagination(pagination)
 
       // apply the query
-      queriedKeys = Object.keys(data).filter((key) =>
-        Object.keys(query).every((requestKey) => {
-          let queryValue = query[requestKey]
-          if (queryValue === undefined) {
-            return true
-          }
-          if (!Array.isArray(queryValue)) {
-            queryValue = [queryValue]
-          }
-          return (
-            (queryValue as JSONValue[]).indexOf(
-              (data[key] as JSONObject)[requestKey],
-            ) >= 0
-          )
-        }),
+      let queriedKeys = Object.keys(data).filter(
+        (key) =>
+          !key.startsWith('m_') &&
+          Object.keys(query).every((requestKey) => {
+            let queryValue = query[requestKey]
+            if (queryValue === undefined) {
+              return true
+            }
+            if (!Array.isArray(queryValue)) {
+              queryValue = [queryValue]
+            }
+            return (
+              (queryValue as JSONValue[]).indexOf(
+                (data[key] as JSONObject)[requestKey],
+              ) >= 0
+            )
+          }),
       )
       const total = queriedKeys.length
+
+      const specialKeys = Object.keys(data).filter((key) =>
+        key.startsWith('m_'),
+      )
 
       // sort
       if (
@@ -104,13 +110,10 @@ function filterData(request: JSONObject | '*', data: JSONObject): JSONObject {
       }
 
       // paginate
-      queriedKeys = queriedKeys.filter((key: string, index: number) => {
-        return (
-          effectivePagination.page_size * (effectivePagination.page - 1) <=
-            index &&
-          index < effectivePagination.page_size * effectivePagination.page
-        )
-      })
+      queriedKeys = queriedKeys.slice(
+        effectivePagination.page_size * (effectivePagination.page - 1),
+        effectivePagination.page_size * effectivePagination.page,
+      )
 
       // add the result to the response
       response.m_response = {
@@ -122,8 +125,12 @@ function filterData(request: JSONObject | '*', data: JSONObject): JSONObject {
         },
         query: {},
       }
+      for (const key of specialKeys) {
+        response[key] = data[key]
+      }
+      keys = [...specialKeys, ...queriedKeys]
     }
-    for (const key of queriedKeys) {
+    for (const key of keys) {
       const nextData = data[key]
       if (nextData === undefined) {
         continue

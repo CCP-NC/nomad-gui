@@ -6,12 +6,10 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
-  Link,
 } from '@mui/material'
 import React, {PropsWithChildren, useCallback, useState} from 'react'
 
 import {LoadingIndicator} from '../../components/app/App'
-import NavItem from '../../components/navigation/NavItem'
 import Page from '../../components/page/Page'
 import MemoryRouter from '../../components/routing/MemoryRouter'
 import Outlet from '../../components/routing/Outlet'
@@ -19,7 +17,7 @@ import loader from '../../components/routing/loader'
 import {Route} from '../../components/routing/types'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
-import UploadFilesNavigation from './UploadFilesNavigation'
+import UploadFilesNavItem from './UploadFilesNavItem'
 import UploadFilesTable from './UploadFilesTable'
 import {pathRoute} from './uploadRoute'
 
@@ -61,26 +59,16 @@ const route: Route = {
         {
           path: ':id',
           component: function Component() {
-            const {url} = useRoute()
             return (
               <Page
                 navigation={
-                  <NavItem
-                    label='files'
-                    selected={true}
-                    expanded={true}
-                    expandable
-                    component={Link}
-                    to={url({path: 'files'})}
-                  >
-                    {
-                      <UploadFilesNavigation
-                        navMenuItemProps={(item) => ({
-                          disabled: item.m_is === 'File',
-                        })}
-                      />
-                    }
-                  </NavItem>
+                  <UploadFilesNavItem
+                    selected
+                    expanded
+                    getChildProps={(data) => ({
+                      disabled: data.m_is === 'File',
+                    })}
+                  />
                 }
                 sx={{
                   marginLeft: '-4px',

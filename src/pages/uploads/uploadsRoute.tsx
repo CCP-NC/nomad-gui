@@ -28,27 +28,30 @@ const uploadsRoute: Route<
     editable_only: rawSearch.editable_only === 'true',
     processing: rawSearch.processing === 'true',
   }),
-  request: ({search}) => ({
-    m_request: {
-      pagination: {
-        page: search.page,
-        page_size: search.page_size,
-        order: search.order,
-        order_by: search.order_by,
-      },
-      query: {
-        ...(search.editable_only && {published: false}),
-        ...(search.processing && {process_status: 'FAILED'}),
-      },
-    },
-    '*': {
-      upload_name: '*',
-      upload_id: '*',
-      process_status: '*',
-      published: '*',
-      upload_create_time: '*',
-    },
-  }),
+  request: ({search, isLeaf}) =>
+    isLeaf
+      ? {
+          m_request: {
+            pagination: {
+              page: search.page,
+              page_size: search.page_size,
+              order: search.order,
+              order_by: search.order_by,
+            },
+            query: {
+              ...(search.editable_only && {published: false}),
+              ...(search.processing && {process_status: 'FAILED'}),
+            },
+          },
+          '*': {
+            upload_name: '*',
+            upload_id: '*',
+            process_status: '*',
+            published: '*',
+            upload_create_time: '*',
+          },
+        }
+      : ({} as UploadsRequest),
   children: [uploadRoute],
 }
 

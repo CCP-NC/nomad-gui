@@ -1,7 +1,7 @@
 import {useCallback, useState} from 'react'
 
 /**
- * A hooks provides a trigger for a rerender. This is useful for hooks
+ * A hooks that provides a trigger for a rerender. This is useful for hooks
  * and components that keeps state in a ref and want to control when
  * to re-render.
  *
