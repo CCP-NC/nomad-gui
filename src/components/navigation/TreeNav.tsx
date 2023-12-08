@@ -223,6 +223,7 @@ export default function TreeNav({
     <NavItem
       expanded={renderExpanded}
       selected={renderSelected}
+      highlighted={selected}
       onToggle={handleToggle}
       onSelect={handleSelect}
       expandable={expandable}
@@ -231,6 +232,21 @@ export default function TreeNav({
         '&>.NavItem-button': {
           paddingLeft: depth === 0 ? undefined : (depth - 1) * 2,
         },
+        '&.NavItem-root': {
+          position: 'relative',
+        },
+        ...(depth > 0 && {
+          '&>.NavItem-content::before': {
+            content: '""',
+            position: 'absolute',
+            top: 42,
+            bottom: -4,
+            left: 16 + depth * 16,
+            borderLeftWidth: 1,
+            borderLeftStyle: 'solid',
+            borderLeftColor: 'divider',
+          },
+        }),
       }}
       {...navItemProps}
     >

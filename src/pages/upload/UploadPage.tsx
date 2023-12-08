@@ -30,6 +30,7 @@ export default function UploadPage() {
           <NavItem
             label='overview'
             selected={tab === 'overview'}
+            highlighted={tab === 'overview'}
             component={Link}
             to={url({path: ''})}
           />
@@ -40,12 +41,14 @@ export default function UploadPage() {
           <NavItem
             label='entries'
             selected={tab === 'entries'}
+            highlighted={tab === 'entries'}
             component={Link}
             to={url({path: 'entries'})}
           />
           <NavItem
             label='settings'
             selected={tab === 'settings'}
+            highlighted={tab === 'settings'}
             component={Link}
             to={url({path: 'settings'})}
           />

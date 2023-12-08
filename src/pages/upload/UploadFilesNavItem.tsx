@@ -5,6 +5,7 @@ import {useCallback, useMemo} from 'react'
 
 import TreeNav, {TreeNavProps} from '../../components/navigation/TreeNav'
 import {defaultPagination} from '../../components/routing/usePagination'
+import useRoute from '../../components/routing/useRoute'
 import {PaginationResponse} from '../../models/responseModels'
 import {JSONObject} from '../../utils/types'
 
@@ -29,6 +30,9 @@ export default function UploadFilesNavItem({
   getChildProps,
   ...treeNavProps
 }: UploadFilesNavItemProps) {
+  const {fullMatch, index} = useRoute()
+  const highlighted =
+    fullMatch.length === index + 2 && fullMatch[index + 1]?.path === 'files'
   const request = useMemo(
     () => ({m_request: {pagination: defaultPagination}, '*': '*'}),
     [],
@@ -48,6 +52,7 @@ export default function UploadFilesNavItem({
   }, [])
   return (
     <TreeNav
+      highlighted={treeNavProps.selected && highlighted}
       path='files'
       variant='menuItem'
       icon={undefined}

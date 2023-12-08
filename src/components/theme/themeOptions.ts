@@ -78,6 +78,14 @@ export const lightTheme = createTheme({
         disableElevation: true,
         disableRipple: true,
       },
+      styleOverrides: {
+        contained: {
+          borderRadius: 8,
+        },
+        outlined: {
+          borderRadius: 8,
+        },
+      },
     },
 
     MuiAppBar: {

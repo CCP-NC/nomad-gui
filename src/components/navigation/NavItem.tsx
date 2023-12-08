@@ -31,7 +31,7 @@ const NavItemToggleButton = styled(IconButton, {
   const {expandable, expanded, variant = 'menuItem'} = ownerState
   return {
     marginY: -theme.spacing(1),
-    marginLeft: theme.spacing(variant === 'menuItem' ? 2 : 1),
+    marginLeft: theme.spacing(2),
     marginRight: theme.spacing(variant === 'treeNode' ? 1 : 0),
     order: variant === 'menuItem' ? 1 : 0,
     padding: 0,
@@ -56,7 +56,10 @@ const NavItemButton = styled(ButtonBase, {
   name: 'NavItem',
   slot: 'button',
 })<{ownerState: NavItemOwnerState}>(
-  ({theme, ownerState: {selected = false, disabled = false}}) => ({
+  ({
+    theme,
+    ownerState: {selected = false, disabled = false, highlighted = false},
+  }) => ({
     borderRadius: theme.spacing(1),
     display: 'flex',
     flexDirection: 'row',
@@ -66,7 +69,7 @@ const NavItemButton = styled(ButtonBase, {
     width: 'calc(100% - 8px)',
     height: 42,
     paddingRight: theme.spacing(2),
-    paddingLeft: theme.spacing(2),
+    paddingLeft: theme.spacing(3),
     justifyContent: 'start',
     ...(selected && {
       backgroundColor: theme.palette.action.selected,
@@ -75,6 +78,19 @@ const NavItemButton = styled(ButtonBase, {
     '&:hover': {
       backgroundColor: theme.palette.action.selected,
     },
+    ...(highlighted && {
+      '&::before': {
+        display: 'block',
+        content: '""',
+        position: 'absolute',
+        left: 4,
+        top: 6,
+        bottom: 6,
+        borderRadius: 3,
+        backgroundColor: theme.palette.primary.main,
+        width: 6,
+      },
+    }),
   }),
 )
 
@@ -126,6 +142,10 @@ export type NavItemProps = {
    * When the user clicks on the nav item.
    */
   onSelect?: () => void
+  /**
+   * Determines if the nav item is highlighted with the primary color.
+   */
+  highlighted?: boolean
   /**
    * The component to render the nav item as. Default is button.
    */

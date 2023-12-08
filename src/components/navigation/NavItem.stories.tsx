@@ -25,6 +25,7 @@ export const Root: Story = {
   args: {
     selected: true,
     expanded: true,
+    highlighted: true,
     label: 'Files',
     expandable: true,
     children: (
