@@ -26,20 +26,48 @@ function createEntry(id: string): JSONObject {
       'SUCCESS',
     ]),
     archive: {
+      m_def: '...some reference...',
       m_is: 'MSection',
       subSection: {
         m_is: 'MSection',
-        quantity: {
-          m_is: 'MValue',
-          value: 'value',
-        },
+        m_def: '...some reference...',
+        quantity: 'value',
       },
       material: {
-        m_is: 'MSection',
-        name: {
-          m_is: 'MValue',
-          value: 'Material data ...',
+        m_def: {
+          m_is: 'MSection',
+          m_def: 'Section',
+          quantities: [
+            {
+              m_is: 'MSection',
+              m_def: 'Quantitiy',
+              name: 'formula',
+              type: 'str',
+            },
+          ],
+          sub_sections: [
+            {
+              m_is: 'MSection',
+              m_def: 'SubSection',
+              name: 'systems',
+              section: '...some reference...',
+              repeats: true,
+            },
+          ],
         },
+        m_is: 'MSection',
+        formula: 'GaAs',
+        systems: [
+          {
+            m_is: 'MSection',
+            m_def: 'System',
+            atom_label: ['Ga', 'As'],
+            atom_positions: [
+              [0, 0, 0],
+              [1, 1, 1],
+            ],
+          },
+        ],
       },
     },
   }

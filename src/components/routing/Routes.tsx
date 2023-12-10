@@ -21,7 +21,7 @@ import {
   RouteData,
   RouteMatch,
 } from './types'
-import {RouteContextValue, context} from './useRouteContext'
+import {GlobalRouteData, RouteContextValue, context} from './useRouteContext'
 
 class RouteError extends Error {
   constructor(message: string) {
@@ -164,15 +164,8 @@ export default function Routes({
     )
   }
 
-  const createContextValue = useCallback(
-    (
-      data: Pick<
-        RouteData,
-        'location' | 'rawSearch' | 'fullMatch' | 'error' | 'isLoading'
-      >,
-      index: number,
-      element?: ReactElement,
-    ): RouteContextValue => {
+  const createRouteData = useCallback(
+    (data: GlobalRouteData, index: number): RouteData => {
       const {fullMatch} = data
       const routeMatch = fullMatch[index]
 
@@ -249,10 +242,21 @@ export default function Routes({
         navigate: (params: LocationParams = {}) => {
           navigate(url(params))
         },
-        element: element,
       }
     },
     [navigate],
+  )
+
+  const createRouteContextValue = useCallback(
+    (data: GlobalRouteData, index: number, element?: ReactElement) => {
+      return {
+        ...data,
+        index,
+        createRouteData,
+        element,
+      } as RouteContextValue
+    },
+    [createRouteData],
   )
 
   const renderRootError = useCallback(
@@ -269,7 +273,7 @@ export default function Routes({
             search: {},
           },
         ]
-        const contextValue = createContextValue(
+        const contextValue = createRouteContextValue(
           {
             ...matchData,
             fullMatch,
@@ -283,7 +287,7 @@ export default function Routes({
       }
       return <div>{error.message}</div>
     },
-    [isLoading, matchData, route, createContextValue],
+    [isLoading, matchData, route, createRouteContextValue],
   )
 
   const renderRouteSegment = useCallback(
@@ -309,14 +313,14 @@ export default function Routes({
       }
       if (component) {
         element = renderWithContext(
-          createContextValue(contextData, index, element),
+          createRouteContextValue(contextData, index, element),
           component,
         )
       }
       if (errorComponent) {
         const fallbackRenderer = ({error}: {error: Error}) => {
           return renderWithContext(
-            createContextValue({...contextData, error}, index, <></>),
+            createRouteContextValue({...contextData, error}, index, <></>),
             errorComponent,
           )
         }
@@ -328,21 +332,16 @@ export default function Routes({
       }
       return element
     },
-    [createContextValue, isLoading, matchData],
+    [createRouteContextValue, isLoading, matchData],
   )
 
   useEffect(() => {
     if (redirect) {
-      navigate(
-        redirect(
-          createContextValue(
-            {...matchData, isLoading},
-            matchData.fullMatch.length - 1,
-          ),
-        ),
-      )
+      const globalRouteData = {...matchData, isLoading}
+      const index = matchData.fullMatch.length - 1
+      navigate(redirect(createRouteData(globalRouteData, index)))
     }
-  }, [matchData, navigate, redirect, isLoading, createContextValue])
+  }, [matchData, navigate, redirect, isLoading, createRouteData])
 
   if (!fullMatch) {
     return renderRootError(

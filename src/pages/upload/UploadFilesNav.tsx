@@ -26,7 +26,7 @@ export type UploadFilesNavItemProps = Pick<
   'getChildProps' | 'label' | 'expanded' | 'selected'
 >
 
-export default function UploadFilesNavItem({
+export default function UploadFilesNav({
   getChildProps,
   ...treeNavProps
 }: UploadFilesNavItemProps) {

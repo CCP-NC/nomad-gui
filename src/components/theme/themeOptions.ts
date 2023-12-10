@@ -123,6 +123,13 @@ export const lightTheme = createTheme({
         },
       },
     },
+    MuiCardHeader: {
+      styleOverrides: {
+        title: {
+          fontSize: 24,
+        },
+      },
+    },
     MuiDialogTitle: {
       styleOverrides: {
         root: {

@@ -25,5 +25,6 @@ it('loads and initially renders the overview', async () => {
     },
   } as GraphResponse)
   await renderWithRouteData(uploadRoute)
-  expect(await screen.findAllByText('Project 1')).toHaveLength(2)
+  // The name appears in page title, breadcrumb, navigation = x3f
+  expect(await screen.findAllByText(/Project/)).toHaveLength(3)
 })

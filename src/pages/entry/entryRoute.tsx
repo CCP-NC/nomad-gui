@@ -7,7 +7,7 @@ import {DetailView} from './DetailView'
 
 export const archiveRoute: Route<MSectionRequest, MSectionResponse> = {
   path: ':name',
-  request: {m_request: {directive: 'plain', depth: 1}},
+  request: {m_request: {directive: 'plain', depth: 1}, '*': '*'},
   component: () => {
     // eslint-disable-next-line react-hooks/rules-of-hooks
     const {isLeaf} = useRoute()
@@ -23,13 +23,25 @@ const entryRoute: Route<EntryRequest, EntryResponse> = {
   path: ':entryId',
   request: {
     mainfile_path: '*',
+    entry_id: '*',
+    process_status: '*',
     archive: {
       '*': '*',
     },
   },
   lazyComponent: async () => import('./EntryPage'),
   breadcrumb: ({response}) => response?.mainfile_path,
-  children: [archiveRoute],
+  children: [
+    {
+      path: '',
+      breadcrumb: 'overview',
+      lazyComponent: async () => import('./EntryOverview'),
+    },
+    {
+      ...archiveRoute,
+      path: 'archive',
+    },
+  ],
 }
 
 export default entryRoute

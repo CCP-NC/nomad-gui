@@ -1,8 +1,12 @@
 import {Route} from './types'
 
 const normalizedRoutes = new Map<Route, Route>()
+const routeIds = {currentId: 1}
 
 export default function normalizeRoute(route: Route): Route {
+  if (route.routeId === undefined) {
+    route.routeId = routeIds.currentId++
+  }
   if (route.children) {
     route = {
       ...route,

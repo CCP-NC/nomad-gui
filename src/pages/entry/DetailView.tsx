@@ -1,40 +1,28 @@
-import {Edit, Share} from '@mui/icons-material'
-import {
-  Button,
-  CardActions,
-  CardContent,
-  CardHeader,
-  IconButton,
-  Typography,
-} from '@mui/material'
+import {Edit} from '@mui/icons-material'
+import {CardActions, CardContent, CardHeader, IconButton} from '@mui/material'
 import Card from '@mui/material/Card'
 
 import useRoute from '../../components/routing/useRoute'
+import useRouteData from '../../components/routing/useRouteData'
 
 export const DetailView = () => {
   const {fullMatch} = useRoute()
+  const data = useRouteData()
 
   return (
     <Card>
       <CardHeader
         title={fullMatch[fullMatch.length - 1].path}
-        subheader='Last Modified: September 17, 2023'
         action={
           <IconButton aria-label='edit'>
             <Edit />
           </IconButton>
         }
       />
-      <CardContent>
-        <Typography variant='body1'>
-          Description or details about the Entry
-        </Typography>
+      <CardContent sx={{'& > pre': {marginY: 0}, paddingY: 0}}>
+        <pre>{JSON.stringify(data, null, 2)}</pre>
       </CardContent>
-      <CardActions>
-        <Button variant='outlined' startIcon={<Share />}>
-          Share
-        </Button>
-      </CardActions>
+      <CardActions></CardActions>
     </Card>
   )
 }

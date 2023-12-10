@@ -1,18 +1,15 @@
-import {Box, Divider, Typography} from '@mui/material'
+import {Divider} from '@mui/material'
 
 import NavItem from '../../components/navigation/NavItem'
 import Page from '../../components/page/Page'
 import Link from '../../components/routing/Link'
 import Outlet from '../../components/routing/Outlet'
 import useRoute from '../../components/routing/useRoute'
-import useRouteData from '../../components/routing/useRouteData'
-import {UploadRequest} from '../../models/requestModels'
-import {UploadResponse} from '../../models/responseModels'
-import UploadFilesNavigation from './UploadFilesNavItem'
+import UploadFilesNav from './UploadFilesNav'
+import UploadNavItem from './UploadNavItem'
 
 export default function UploadPage() {
   const {fullMatch, index, url} = useRoute()
-  const {upload_name} = useRouteData<UploadRequest, UploadResponse>()
   const leafPath = fullMatch[index + 1]?.path
   const tab = leafPath === '' ? 'overview' : leafPath
 
@@ -21,12 +18,14 @@ export default function UploadPage() {
       fullwidth={tab !== 'overview'}
       navigation={
         <>
-          <Box sx={{marginY: 2, paddingX: 2}}>
-            <Typography variant='h2' color='primary'>
-              {upload_name}
-            </Typography>
-          </Box>
+          <NavItem
+            label='projects'
+            component={Link}
+            to={url({path: '../../uploads'})}
+            sx={{marginBottom: 0.5}}
+          />
           <Divider />
+          <UploadNavItem />
           <NavItem
             label='overview'
             selected={tab === 'overview'}
@@ -34,7 +33,7 @@ export default function UploadPage() {
             component={Link}
             to={url({path: ''})}
           />
-          <UploadFilesNavigation
+          <UploadFilesNav
             expanded={tab !== 'files' ? false : undefined}
             selected={tab === 'files'}
           />

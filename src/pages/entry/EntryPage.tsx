@@ -1,78 +1,52 @@
-import {Box, Paper} from '@mui/material'
-import {PropsWithChildren, useMemo} from 'react'
+import {Divider} from '@mui/material'
 
-import TreeNav, {TreeNavProps} from '../../components/navigation/TreeNav'
+import NavItem from '../../components/navigation/NavItem'
 import Page from '../../components/page/Page'
+import Link from '../../components/routing/Link'
 import Outlet from '../../components/routing/Outlet'
-import useDataForRoute from '../../components/routing/useDataForRoute'
 import useRoute from '../../components/routing/useRoute'
-import useRouteData from '../../components/routing/useRouteData'
-import {EntryRequest} from '../../models/requestModels'
-import {EntryResponse} from '../../models/responseModels'
-import {JSONObject} from '../../utils/types'
-import entryRoute from './entryRoute'
-
-export type ArchiveNavItemProps = Pick<TreeNavProps, 'expanded' | 'label'>
-
-function ArchiveTreeNavigation({...treeNavProps}: ArchiveNavItemProps) {
-  const request = useMemo(() => ({'*': '*'} as JSONObject), [])
-  return (
-    <TreeNav
-      path='archive'
-      variant='menuItem'
-      icon={undefined}
-      request={request}
-      expandable
-      getChildProps={(data) => ({
-        expandable: data.m_is === 'MSection',
-        variant: 'treeNode',
-      })}
-      {...treeNavProps}
-    />
-  )
-}
+import UploadNavItem from '../upload/UploadNavItem'
+import EntryArchiveNav from './EntryArchiveNav'
+import EntryNavItem from './EntryNavItem'
 
 export default function EntryPage() {
-  const {
-    params: {entryId},
-  } = useRoute()
-  const {mainfile_path} = useRouteData<EntryRequest, EntryResponse>()
+  const {url, fullMatch, index} = useRoute()
+  const nextPath = fullMatch[index + 1]?.path
+  const tab = nextPath === '' ? 'overview' : nextPath
 
   return (
     <Page
       fullwidth
-      title={(mainfile_path || entryId) as string}
-      navigation={<ArchiveTreeNavigation label='data' expanded />}
+      navigation={
+        <>
+          <NavItem
+            label='projects'
+            component={Link}
+            to={url({path: '../../../../uploads'})}
+            sx={{marginBottom: 0.5}}
+          />
+          <Divider />
+          <UploadNavItem />
+          <Divider />
+          <EntryNavItem />
+          <NavItem
+            label='overview'
+            selected={tab === 'overview'}
+            highlighted={tab === 'overview'}
+            component={Link}
+            to={url({path: ''})}
+          />
+          <EntryArchiveNav
+            label='data'
+            expanded={tab !== 'archive' ? false : undefined}
+            selected={tab === 'archive'}
+          />
+          <NavItem label='metadata' />
+          <NavItem label='processing logs' />
+        </>
+      }
     >
-      <MaterialCard />
       <Outlet />
     </Page>
   )
-}
-
-function Card({children}: PropsWithChildren) {
-  return (
-    <Paper>
-      <Box padding={2}>{children}</Box>
-    </Paper>
-  )
-}
-
-function MaterialCard() {
-  const request = useMemo(
-    () =>
-      ({
-        archive: {
-          material: '*',
-        },
-      } as EntryRequest), // TODO is the as EntryQuery really necessary
-    [],
-  )
-  const {data} = useDataForRoute({request, route: entryRoute})
-
-  if (!data) {
-    return <Card>loading..</Card>
-  }
-
-  return <Card>{JSON.stringify(data?.archive?.material)}</Card>
 }

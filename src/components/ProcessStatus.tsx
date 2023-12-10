@@ -3,8 +3,6 @@ import CancelIcon from '@mui/icons-material/Cancel'
 import CheckIcon from '@mui/icons-material/Check'
 import {Tooltip} from '@mui/material'
 
-import Value from './values/Value/Value'
-
 export type ProcessStatusType = 'SUCCESS' | 'FAILED' | 'PROCESS' | 'READY'
 
 const tooltips = {
@@ -32,10 +30,5 @@ export default function ProcessStatus({status}: ProcessStatusProps) {
     default:
       icon = <CheckIcon color='action' />
   }
-
-  return (
-    <Value value={status}>
-      <Tooltip title={tooltips[status]}>{icon}</Tooltip>
-    </Value>
-  )
+  return <Tooltip title={tooltips[status]}>{icon}</Tooltip>
 }

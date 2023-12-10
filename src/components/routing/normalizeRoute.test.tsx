@@ -13,7 +13,7 @@ describe('normalizeRoute', () => {
       path: 'one',
       component,
     })
-    expect(route).toStrictEqual({
+    expect(route).toMatchObject({
       path: 'one',
       component,
     })
@@ -24,7 +24,7 @@ describe('normalizeRoute', () => {
       path: 'one/two/three',
       component,
     })
-    expect(route).toStrictEqual({
+    expect(route).toMatchObject({
       path: 'one',
       children: [
         {
@@ -50,7 +50,7 @@ describe('normalizeRoute', () => {
         },
       ],
     })
-    expect(route).toStrictEqual({
+    expect(route).toMatchObject({
       path: 'one',
       children: [
         {
@@ -77,7 +77,7 @@ describe('normalizeRoute', () => {
     }
     route.children = [route]
     const result = normalizeRoute(route)
-    expect(result.children?.[0]).toEqual(result)
+    expect(result.children?.[0]).toMatchObject(result)
   })
 
   it.each([
@@ -96,7 +96,7 @@ describe('normalizeRoute', () => {
       onlyRender,
     }
     const result = normalizeRoute(route)
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       path: 'path',
       onlyRender: ref,
     })

@@ -17,7 +17,7 @@ import loader from '../../components/routing/loader'
 import {Route} from '../../components/routing/types'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
-import UploadFilesNavItem from './UploadFilesNavItem'
+import UploadFilesNav from './UploadFilesNav'
 import UploadFilesTable from './UploadFilesTable'
 import {pathRoute} from './uploadRoute'
 
@@ -62,7 +62,7 @@ const route: Route = {
             return (
               <Page
                 navigation={
-                  <UploadFilesNavItem
+                  <UploadFilesNav
                     selected
                     expanded
                     getChildProps={(data) => ({

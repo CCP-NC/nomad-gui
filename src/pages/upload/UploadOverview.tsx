@@ -3,16 +3,17 @@ import {TextField, Typography} from '@mui/material'
 import {PageTitle} from '../../components/page/Page'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
-import {DirectoryResponse} from '../../models/responseModels'
 import UploadFilesTable from './UploadFilesTable'
+import uploadRoute, {filesRoute} from './uploadRoute'
 
 export default function UploadOverview() {
   const {navigate} = useRoute()
-  const data = useRouteData<unknown, DirectoryResponse>()
+  const data = useRouteData(filesRoute)
+  const {upload_name} = useRouteData(uploadRoute)
 
   return (
     <>
-      <PageTitle title='The upload overview' />
+      <PageTitle title={upload_name as string} />
       <Typography sx={{mb: 4}}>
         Here we can have basic information about the upload: name, id,
         processing status, user, etc. But mostly it should be about root

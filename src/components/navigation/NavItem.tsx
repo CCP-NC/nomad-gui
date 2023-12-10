@@ -68,8 +68,8 @@ const NavItemButton = styled(ButtonBase, {
     marginBottom: 0,
     width: 'calc(100% - 8px)',
     height: 42,
-    paddingRight: theme.spacing(2),
-    paddingLeft: theme.spacing(3),
+    paddingRight: theme.spacing(1),
+    paddingLeft: theme.spacing(2),
     justifyContent: 'start',
     ...(selected && {
       backgroundColor: theme.palette.action.selected,
@@ -203,6 +203,8 @@ export default function NavItem(props: NavItemProps & SxProps) {
   const {
     expanded = false,
     expandable = false,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    highlighted = false,
     onSelect,
     onToggle,
     icon,

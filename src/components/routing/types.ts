@@ -219,4 +219,9 @@ export type Route<
     | ((
         locationData: RouteMatch<Request, Response, Search>,
       ) => DefaultToObject<Request>)
+  /**
+   * Will be added when used in Routes/Router. Can be used to compare
+   * stored route objects with the normalized route objects used in matches.
+   */
+  routeId?: number
 }
