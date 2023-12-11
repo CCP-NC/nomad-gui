@@ -179,11 +179,22 @@ export default function Routes({
         const {path = '', ...other} = params
         const pathSegments =
           typeof path === 'string'
-            ? [currentPath, path]
-            : [currentPath, ...path]
-        const pathString = pathSegments
-          .filter((pathSegments) => pathSegments !== '')
-          .join('/')
+            ? [...currentPath.split('/'), path]
+            : [...currentPath.split('/'), ...path]
+        const newPath: string[] = []
+        for (const pathSegment of pathSegments) {
+          if (pathSegment === '' || pathSegment === '.') {
+            continue
+          }
+          if (pathSegment === '..') {
+            if (newPath.length > 0) {
+              newPath.pop()
+              continue
+            }
+          }
+          newPath.push(pathSegment)
+        }
+        const pathString = newPath.join('/')
 
         // we reject all existing search parameters if the path changes
         const currentRawSearch = path === '' ? data.rawSearch || {} : {}

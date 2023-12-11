@@ -2,13 +2,14 @@ import {Box, Button} from '@mui/material'
 
 import {SxProps} from '../../utils/types'
 
-export default function CreateProjectActions({sx}: SxProps) {
+export default function UploadsActions({sx}: SxProps) {
   return (
     <Box
       sx={{
         display: 'flex',
         justifyContent: 'flex-start',
-        gap: 2,
+        flexWrap: 'wrap',
+        gap: 1,
         ...sx,
       }}
     >

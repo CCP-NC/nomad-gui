@@ -3,11 +3,18 @@ import {Box, TableCellProps} from '@mui/material'
 import {PaginationState, SortingState} from '@tanstack/react-table'
 import {
   type MRT_ColumnDef,
+  MRT_GlobalFilterTextField,
+  MRT_LinearProgressBar,
   MRT_ShowHideColumnsButton,
   MRT_TableInstance,
+  MRT_TablePagination,
   MRT_ToggleFullScreenButton,
+  MRT_ToolbarAlertBanner,
+  MRT_ToolbarDropZone,
+  MRT_ToolbarInternalButtons,
   MRT_Updater,
   MaterialReactTable,
+  parseFromValuesOrFunc,
   useMaterialReactTable,
 } from 'material-react-table'
 import {ReactNode, useCallback, useMemo} from 'react'
@@ -39,7 +46,9 @@ export interface NomadTableProps<TData extends Record<string, any>> {
   rowContextMenuItems?: (data: TData) => ReactNode[]
   /** Additional row actions, rendered in front of the rows context menu button. */
   rowActions?: (data: TData) => ReactNode
-  /** General actions for the whole table rendered in the top toolbar. */
+  /** General actions for the whole table rendered on the left of the top toolbar. */
+  toolbarCustomActions?: (table: MRT_TableInstance<TData>) => ReactNode
+  /** General actions for the whole table rendered on the right of the top toolbar. */
   toolbarActions?: (table: MRT_TableInstance<TData>) => ReactNode
   /** Actions rendered in the top toolbar if one or many rows of the table are selected. */
   toolbarSelectActions?: (table: MRT_TableInstance<TData>) => ReactNode
@@ -184,8 +193,116 @@ export default function NomadTable<TData extends Record<string, any>>(
       // override the horiz icon to a vert icon
       MoreHorizIcon: () => <MoreVertIcon />,
     },
+    renderTopToolbar: ({table}) => {
+      // We needed to get arround the "isStacked" limitation and this is more or
+      // less a copy&page from
+      // https://github.com/KevinVandy/material-react-table/blob/v2/packages/material-react-table/src/toolbar/MRT_TopToolbar.tsx
+      const {
+        getState,
+        options: {
+          enableGlobalFilter,
+          enablePagination,
+          enableToolbarInternalActions,
+          muiTopToolbarProps,
+          positionGlobalFilter,
+          positionPagination,
+          positionToolbarAlertBanner,
+          positionToolbarDropZone,
+          renderTopToolbarCustomActions,
+        },
+        refs: {topToolbarRef},
+      } = table
+
+      const {isFullScreen} = getState()
+      const toolbarProps = parseFromValuesOrFunc(muiTopToolbarProps, {table})
+
+      return (
+        <Box
+          {...toolbarProps}
+          ref={(ref: HTMLDivElement) => {
+            topToolbarRef.current = ref
+            if (toolbarProps?.ref) {
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              ;(toolbarProps.ref as any).current = ref
+            }
+          }}
+          sx={(theme) => ({
+            alignItems: 'flex-start',
+            // backgroundColor: getMRTTheme(table, theme).baseBackgroundColor,
+            display: 'grid',
+            flexWrap: 'wrap-reverse',
+            minHeight: '3.5rem',
+            overflow: 'hidden',
+            transition: 'all 150ms ease-in-out',
+            zIndex: 1,
+            position: isFullScreen ? 'sticky' : 'relative',
+            top: isFullScreen ? '0' : undefined,
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            ...(parseFromValuesOrFunc(toolbarProps?.sx, theme) as any),
+          })}
+        >
+          {positionToolbarAlertBanner === 'top' && (
+            <MRT_ToolbarAlertBanner table={table} />
+          )}
+          {['both', 'top'].includes(positionToolbarDropZone ?? '') && (
+            <MRT_ToolbarDropZone table={table} />
+          )}
+          <Box
+            sx={{
+              alignItems: 'flex-start',
+              boxSizing: 'border-box',
+              display: 'flex',
+              justifyContent: 'space-between',
+              p: '0.5rem',
+              position: 'absolute',
+              right: 0,
+              top: 0,
+              width: '100%',
+            }}
+          >
+            {enableGlobalFilter && positionGlobalFilter === 'left' && (
+              <MRT_GlobalFilterTextField table={table} />
+            )}
+            {renderTopToolbarCustomActions?.({table})}
+            {<span />}
+            {enableToolbarInternalActions ? (
+              <Box
+                sx={{
+                  alignItems: 'center',
+                  display: 'flex',
+                  flexWrap: 'wrap-reverse',
+                  justifyContent: 'flex-end',
+                }}
+              >
+                {enableGlobalFilter && positionGlobalFilter === 'right' && (
+                  <MRT_GlobalFilterTextField table={table} />
+                )}
+                <MRT_ToolbarInternalButtons
+                  table={table}
+                  sx={{width: '100%'}}
+                />
+              </Box>
+            ) : (
+              enableGlobalFilter &&
+              positionGlobalFilter === 'right' && (
+                <MRT_GlobalFilterTextField table={table} />
+              )
+            )}
+          </Box>
+          {enablePagination &&
+            ['both', 'top'].includes(positionPagination ?? '') && (
+              <MRT_TablePagination position='top' table={table} />
+            )}
+          <MRT_LinearProgressBar isTopToolbar table={table} />
+        </Box>
+      )
+    },
+    renderTopToolbarCustomActions: ({table}) => {
+      return props.toolbarCustomActions && props.toolbarCustomActions(table)
+    },
     renderToolbarInternalActions: ({table}) => {
-      const isRowSelected = table.getIsSomeRowsSelected()
+      const isRowSelected =
+        table.getIsAllRowsSelected() || table.getIsSomeRowsSelected()
       const color = isRowSelected ? 'background.paper' : 'default'
 
       return (

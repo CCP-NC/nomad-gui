@@ -3,6 +3,7 @@ import {TextField, Typography} from '@mui/material'
 import {PageTitle} from '../../components/page/Page'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
+import UploadActions from './UploadActions'
 import UploadFilesTable from './UploadFilesTable'
 import uploadRoute, {filesRoute} from './uploadRoute'
 
@@ -21,13 +22,14 @@ export default function UploadOverview() {
         Similar to the github project landing page is slightly different from
         pages for files and sub-directories.
       </Typography>
-      <TextField
-        sx={{my: 2}}
-        fullWidth
-        size='small'
-        label='Search or filter results'
-        variant='outlined'
-      />
+      <UploadActions sx={{my: 2}}>
+        <TextField
+          sx={{width: 400}}
+          size='small'
+          label='Go to file'
+          variant='outlined'
+        />
+      </UploadActions>
       <UploadFilesTable
         data={data}
         navigate={(path) => {

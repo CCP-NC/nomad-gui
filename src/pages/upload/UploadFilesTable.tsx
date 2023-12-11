@@ -1,3 +1,4 @@
+import ParentDirectoryIcon from '@mui/icons-material/ArrowUpwardOutlined'
 import DownloadIcon from '@mui/icons-material/CloudDownload'
 import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
@@ -7,9 +8,11 @@ import {
   ListItemIcon,
   ListItemText,
   MenuItem,
+  Tooltip,
 } from '@mui/material'
 import {useCallback, useMemo} from 'react'
 
+import useRoute from '../../components/routing/useRoute'
 import NomadTable, {
   ColumnDef,
   NomadTableProps,
@@ -17,6 +20,7 @@ import NomadTable, {
 import {DirectoryResponse, FileResponse} from '../../models/responseModels'
 import {DirectoryResponseWithName, FileResponseWithName} from './UploadFiles'
 import UploadFilesSelectDialog from './UploadFilesSelectDialog'
+import uploadRoute from './uploadRoute'
 
 type UploadFilesTableProps = {
   data: DirectoryResponse | FileResponse
@@ -30,6 +34,9 @@ export default function UploadFilesTable({
   variant = 'page',
   ...nomadTableProps
 }: UploadFilesTableProps) {
+  const {index, fullMatch} = useRoute()
+  const hasParent = fullMatch[index - 1].route.routeId !== uploadRoute.routeId
+
   const tableData = useMemo(() => {
     const tableData = []
     for (const [key, value] of Object.entries(data)) {
@@ -124,6 +131,15 @@ export default function UploadFilesTable({
         if (typeof data.name === 'string') navigate(data.name)
       }}
       rowContextMenuItems={variant === 'page' ? rowContextMenuItems : undefined}
+      toolbarCustomActions={() =>
+        hasParent && (
+          <Tooltip title='Go to parent directory'>
+            <IconButton onClick={() => navigate('..')}>
+              <ParentDirectoryIcon />
+            </IconButton>
+          </Tooltip>
+        )
+      }
       toolbarSelectActions={
         variant === 'page' ? toolbarSelectActions : undefined
       }

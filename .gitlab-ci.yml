@@ -12,7 +12,7 @@ install:
   stage: install
   image: node
   script:
-    - npm i --omit=optional
+    - npm i
   cache:
     paths:
       - node_modules/

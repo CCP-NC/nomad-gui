@@ -79,6 +79,10 @@ export const lightTheme = createTheme({
         disableRipple: true,
       },
       styleOverrides: {
+        root: {
+          whiteSpace: 'nowrap',
+          minWidth: 'max-content',
+        },
         contained: {
           borderRadius: 8,
         },
@@ -87,9 +91,31 @@ export const lightTheme = createTheme({
         },
       },
     },
-
+    MuiButtonGroup: {
+      defaultProps: {
+        disableElevation: true,
+        disableRipple: true,
+      },
+      styleOverrides: {
+        root: {
+          whiteSpace: 'nowrap',
+          minWidth: 'max-content',
+        },
+        contained: {
+          borderRadius: 8,
+        },
+        outlined: {
+          borderRadius: 8,
+        },
+      },
+    },
     MuiAppBar: {
       defaultProps: paperProps as Partial<AppBarProps>,
+      styleOverrides: {
+        root: {
+          zIndex: 998,
+        },
+      },
     },
     MuiPaper: {
       defaultProps: paperProps as Partial<PaperProps>,

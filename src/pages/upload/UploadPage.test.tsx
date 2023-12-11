@@ -1,4 +1,4 @@
-import {screen} from '@testing-library/react'
+import {screen, waitFor} from '@testing-library/react'
 import {expect, it, vi} from 'vitest'
 
 import {GraphResponse} from '../../models/responseModels'
@@ -8,11 +8,11 @@ import uploadRoute from './uploadRoute'
 vi.mock('../../utils/api')
 
 it('loads and initially renders the overview', async () => {
-  window.history.replaceState(null, '', '/project1')
+  window.history.replaceState(null, '', '/project')
   mockedApi.mockResolvedValue({
-    project1: {
-      upload_name: 'Project 1',
-      upload_id: 'project1',
+    project: {
+      upload_name: 'Project',
+      upload_id: 'project',
       files: {
         m_response: {
           pagination: {
@@ -26,5 +26,9 @@ it('loads and initially renders the overview', async () => {
   } as GraphResponse)
   await renderWithRouteData(uploadRoute)
   // The name appears in page title, breadcrumb, navigation = x3f
-  expect(await screen.findAllByText(/Project/)).toHaveLength(3)
+  // The regular timeout is not enough on the CI/CD. Here the lazyLoading
+  // of the uploadRoute components takes too long.
+  await waitFor(() => expect(screen.getAllByText(/Project/)).toHaveLength(3), {
+    timeout: 5000,
+  })
 })

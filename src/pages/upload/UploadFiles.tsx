@@ -8,6 +8,7 @@ import {
   MIs1,
   Size1,
 } from '../../models/responseModels'
+import UploadActions from './UploadActions'
 import UploadFilesTable from './UploadFilesTable'
 
 export interface FileResponseWithName extends FileResponse {
@@ -27,6 +28,10 @@ export default function UploadFiles() {
   if (data.m_is === 'File') {
     return <Typography>A file</Typography>
   }
-
-  return <UploadFilesTable data={data} navigate={(path) => navigate({path})} />
+  return (
+    <>
+      <UploadActions sx={{my: 2}} />
+      <UploadFilesTable data={data} navigate={(path) => navigate({path})} />
+    </>
+  )
 }

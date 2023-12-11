@@ -2,7 +2,7 @@ import {TextField} from '@mui/material'
 
 import NavItem from '../../components/navigation/NavItem'
 import Page from '../../components/page/Page'
-import CreateProjectActions from './CreateProjectActions'
+import UploadsActions from './UploadsActions'
 import UploadsTable from './UploadsTable'
 import UploadsTableFilterMenu from './UploadsTableFilterMenu'
 
@@ -13,7 +13,7 @@ export default function UploadsPage() {
       subtitle='You can manage your projects here. A project is a container for your files and data. Projects can be shared with other users.'
       navigation={<NavItem label='projects' selected />}
     >
-      <CreateProjectActions sx={{mt: 4, mb: 2}} />
+      <UploadsActions sx={{mt: 4, mb: 2}} />
       <TextField
         sx={{mt: 2}}
         fullWidth
