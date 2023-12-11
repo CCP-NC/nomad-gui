@@ -13,23 +13,6 @@ const meta = {
   decorators: [
     (Story) => <Router route={{path: '/*', component: () => <Story />}} />,
   ],
-  argTypes: {
-    enableFacetedValues: {
-      table: {
-        disable: true,
-      },
-    },
-    defaultColumn: {
-      table: {
-        disable: true,
-      },
-    },
-    enableClickToCopy: {
-      table: {
-        disable: true,
-      },
-    },
-  },
 } satisfies Meta<typeof NomadTable>
 
 export default meta
@@ -58,7 +41,6 @@ export const BasicTable: Story = {
     paginationType: 'page',
     columns: columns,
     data: data,
-    rowCount: 3,
   },
 }
 
@@ -67,7 +49,6 @@ export const TableWithRowActions: Story = {
     paginationType: 'page',
     columns: columns,
     data: data,
-    rowCount: 3,
     rowContextMenuItems: (row) => [
       <MenuItem key='edit' onClick={() => confirm(`${row.id} Edit`)}>
         <EditIcon sx={{mr: 1}} />

@@ -1,8 +1,7 @@
 import {act, fireEvent, render, screen} from '@testing-library/react'
-import {MRT_ColumnDef} from 'material-react-table'
 import {describe, expect, it, vi} from 'vitest'
 
-import NomadTable from './NomadTable'
+import NomadTable, {ColumnDef} from './NomadTable'
 
 const setPaginate = vi.fn()
 vi.mock('../routing/usePagination', () => ({
@@ -16,12 +15,17 @@ vi.mock('../routing/usePagination', () => ({
   ],
 }))
 
-const mockData = Array.from({length: 12}, (_, index) => ({
+type Data = {
+  upload_id: string
+  upload_name: string
+}
+
+const mockData: Data[] = Array.from({length: 12}, (_, index) => ({
   upload_id: `${index + 1}`,
   upload_name: `Upload ${index + 1}`,
 }))
 
-const columns: MRT_ColumnDef[] = [
+const columns: ColumnDef<Data>[] = [
   {
     accessorKey: 'upload_id',
     header: 'ID',
@@ -63,7 +67,7 @@ describe('NomadTable Component', () => {
     const table = screen.getByRole('table')
     expect(table).toBeInTheDocument()
 
-    const nextPageButton = screen.getByTitle('Go to next page')
+    const nextPageButton = screen.getByLabelText('Go to next page')
     expect(nextPageButton).toBeInTheDocument()
     act(() => fireEvent.click(nextPageButton))
     expect(setPaginate).toBeCalledWith({page: 2})
@@ -81,7 +85,7 @@ describe('NomadTable Component', () => {
     expect(table).toBeInTheDocument()
 
     const elements = screen.getAllByRole('button', {
-      name: 'Unsorted',
+      name: 'Sort by ID ascending',
     })
 
     act(() => fireEvent.click(elements[0]))

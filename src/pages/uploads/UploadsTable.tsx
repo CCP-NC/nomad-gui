@@ -138,6 +138,8 @@ export default function UploadsTable() {
   return (
     <NomadTable
       paginationType='page'
+      entityLabel='project'
+      getRowId={(data) => data.upload_id as string}
       onRowClick={(data) => {
         if (typeof data.upload_id === 'string') navigate({path: data.upload_id})
       }}

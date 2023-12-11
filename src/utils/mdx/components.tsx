@@ -103,7 +103,7 @@ export const components: Components = {
     if ((props as HTMLProps<HTMLLinkElement>).href?.startsWith('#')) {
       return <Link {...props} />
     }
-    return <Link {...props} component={RouterLink} />
+    return <Link {...props} {...{component: RouterLink}} />
   },
   hr: (props) => <Divider {...props} component='hr' />,
   blockquote: (props) => (

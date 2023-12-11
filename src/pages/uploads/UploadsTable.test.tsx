@@ -47,7 +47,7 @@ describe('UploadsTable Component', () => {
     const table = screen.getByRole('table')
     expect(table).toBeInTheDocument()
 
-    const nextPageButton = screen.getByTitle('Go to next page')
+    const nextPageButton = screen.getByLabelText('Go to next page')
     act(() => fireEvent.click(nextPageButton))
     expect(setPaginate).toHaveBeenCalledWith({page: 2})
   })
@@ -58,7 +58,7 @@ describe('UploadsTable Component', () => {
     expect(table).toBeInTheDocument()
 
     const elements = screen.getAllByRole('button', {
-      name: 'Unsorted',
+      name: 'Sort by Name ascending',
     })
 
     fireEvent.click(elements[0])

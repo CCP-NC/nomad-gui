@@ -1,13 +1,14 @@
 import MoreVertIcon from '@mui/icons-material/MoreVert'
 import {Box, TableCellProps} from '@mui/material'
 import {PaginationState, SortingState} from '@tanstack/react-table'
-import MaterialReactTable, {
-  MRT_ColumnDef,
-  MRT_FullScreenToggleButton,
+import {
+  type MRT_ColumnDef,
   MRT_ShowHideColumnsButton,
   MRT_TableInstance,
+  MRT_ToggleFullScreenButton,
   MRT_Updater,
-  MaterialReactTableProps,
+  MaterialReactTable,
+  useMaterialReactTable,
 } from 'material-react-table'
 import {ReactNode, useCallback, useMemo} from 'react'
 
@@ -22,10 +23,7 @@ export type ColumnDef<TData extends Record<string, any>> =
   }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type NomadTableProps<TData extends Record<string, any>> = Omit<
-  MaterialReactTableProps<TData>,
-  'data' | 'columns'
-> & {
+export interface NomadTableProps<TData extends Record<string, any>> {
   columns: ColumnDef<TData>[]
   data: TData[]
   // TODO: implement load-more and inifinite pagination
@@ -45,6 +43,10 @@ export type NomadTableProps<TData extends Record<string, any>> = Omit<
   toolbarActions?: (table: MRT_TableInstance<TData>) => ReactNode
   /** Actions rendered in the top toolbar if one or many rows of the table are selected. */
   toolbarSelectActions?: (table: MRT_TableInstance<TData>) => ReactNode
+  /** The label for the table's data. */
+  entityLabel?: string
+  /** Row id getter, if unset the index is used. */
+  getRowId?: (data: TData) => string
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -80,32 +82,18 @@ export default function NomadTable<TData extends Record<string, any>>(
   props: NomadTableProps<TData>,
 ) {
   const {
+    columns,
+    data,
     paginationType,
     rowContextMenuItems,
-    rowActions,
     onRowClick,
+    entityLabel,
+    getRowId,
     isDisabledRow = () => false,
-    columns,
-    ...tableProps
   } = props
+  const [pagination, setPagination] = usePagination()
 
   const mrtColumns = useMemo(() => columns.map(format), [columns])
-
-  const {
-    positionToolbarAlertBanner = 'top',
-    layoutMode = 'grid',
-    enableColumnFilters = false,
-    enableGlobalFilter = false,
-    enableColumnActions = false,
-    manualPagination = true,
-    manualSorting = true,
-    positionActionsColumn = 'last',
-    enableStickyHeader = true,
-    selectAllMode = 'page',
-    ...restTableProps
-  } = tableProps
-
-  const [pagination, setPagination] = usePagination()
 
   const state = {
     sorting: pagination.order_by
@@ -147,137 +135,136 @@ export default function NomadTable<TData extends Record<string, any>>(
     },
     [setPagination, state.sorting],
   )
+  const table = useMaterialReactTable({
+    columns: mrtColumns,
+    data,
+    positionToolbarAlertBanner: 'top',
+    layoutMode: 'grid',
+    enableColumnFilters: false,
+    enableRowSelection: !!props.toolbarSelectActions,
+    enableRowActions: !!props.rowContextMenuItems,
+    enableGlobalFilter: false,
+    enableColumnActions: false,
+    manualPagination: true,
+    enablePagination: enablePagination,
+    manualSorting: true,
+    positionActionsColumn: 'last',
+    enableStickyHeader: true,
+    selectAllMode: 'page',
+    paginationDisplayMode: 'pages',
+    onPaginationChange: handlePaginationChange,
+    onSortingChange: handleSortingChange,
+    rowCount: pagination.total,
+    state: state,
+    initialState: {density: 'comfortable'},
+    muiToolbarAlertBannerProps: {
+      sx: {
+        color: 'background.paper',
+        bgcolor: 'primary.main',
+        border: 'none',
+      },
+    },
+    getRowId: getRowId,
+    localization: {
+      selectedCountOfRowCountRowsSelected: `{selectedCount} of {rowCount} ${
+        entityLabel ?? 'row'
+      }(s) selected`,
+    },
+    displayColumnDefOptions: {
+      // don't display actions column header
+      'mrt-row-actions': {
+        header: '',
+        size: 0,
+      },
+      'mrt-row-select': {
+        size: 0,
+      },
+    },
+    icons: {
+      // override the horiz icon to a vert icon
+      MoreHorizIcon: () => <MoreVertIcon />,
+    },
+    renderToolbarInternalActions: ({table}) => {
+      const isRowSelected = table.getIsSomeRowsSelected()
+      const color = isRowSelected ? 'background.paper' : 'default'
 
-  return (
-    <MaterialReactTable
-      columns={mrtColumns}
-      layoutMode={layoutMode}
-      enableColumnOrdering={false}
-      enablePinning={false}
-      enableRowSelection={!!restTableProps.toolbarSelectActions}
-      enableRowActions={!!rowContextMenuItems}
-      selectAllMode={selectAllMode}
-      enableStickyHeader={enableStickyHeader}
-      positionActionsColumn={positionActionsColumn}
-      positionToolbarAlertBanner={positionToolbarAlertBanner}
-      enableColumnFilters={enableColumnFilters}
-      enablePagination={enablePagination}
-      enableGlobalFilter={enableGlobalFilter}
-      enableColumnActions={enableColumnActions}
-      manualPagination={manualPagination}
-      displayColumnDefOptions={{
-        // don't display actions column header
-        'mrt-row-actions': {
-          header: '',
-          size: 0,
+      return (
+        <Box
+          sx={{
+            display: 'flex',
+            color: color,
+          }}
+        >
+          {isRowSelected ? (
+            props.toolbarSelectActions && props.toolbarSelectActions(table)
+          ) : (
+            <>
+              {props.toolbarActions && props.toolbarActions(table)}
+              <MRT_ShowHideColumnsButton sx={{color: color}} table={table} />
+              <MRT_ToggleFullScreenButton sx={{color: color}} table={table} />
+            </>
+          )}
+        </Box>
+      )
+    },
+    muiTopToolbarProps: {
+      sx: {
+        borderTopRightRadius: 8,
+        borderTopLeftRadius: 8,
+      },
+    },
+    muiBottomToolbarProps: {
+      sx: {
+        borderBottomLeftRadius: 8,
+        borderBottomRightRadius: 8,
+        boxShadow: 0,
+      },
+    },
+    renderRowActionMenuItems:
+      rowContextMenuItems &&
+      ((props) => rowContextMenuItems(props.row.original)),
+    muiTableBodyCellProps: {
+      sx: {
+        flex: '0 1 auto',
+        width: 64,
+        minWidth: 'initial',
+        maxWidth: 'initial',
+        '&>.MuiIconButton-root': {
+          opacity: 1,
+          transition: 'initial',
         },
-        'mrt-row-select': {
-          size: 0,
+      },
+    },
+    muiTableHeadCellProps: {
+      sx: {
+        flex: '0 1 auto',
+        width: 64,
+        minWidth: 'initial',
+        maxWidth: 'initial',
+      },
+    },
+    muiTableBodyRowProps: ({row}) => ({
+      onClick:
+        onRowClick && !isDisabledRow(row.original)
+          ? () => onRowClick(row.original)
+          : undefined,
+      sx: {
+        '&>.MuiTableCell-root': {
+          color: (theme) =>
+            isDisabledRow(row.original)
+              ? theme.palette.action.disabled
+              : 'inherit',
         },
-      }}
-      icons={{
-        // override the horiz icon to a vert icon
-        MoreHorizIcon: () => <MoreVertIcon />,
-      }}
-      muiTopToolbarProps={{
-        sx: {
-          borderTopRightRadius: 8,
-          borderTopLeftRadius: 8,
-        },
-      }}
-      muiBottomToolbarProps={{
-        sx: {
-          borderBottomLeftRadius: 8,
-          borderBottomRightRadius: 8,
-        },
-      }}
-      renderRowActionMenuItems={
-        rowContextMenuItems &&
-        ((props) => rowContextMenuItems(props.row.original))
-      }
-      renderRowActions={
-        rowActions && ((props) => rowActions(props.row.original))
-      }
-      renderToolbarInternalActions={({table}) => {
-        const isRowSelected = table.getSelectedRowModel().flatRows.length !== 0
-        const color = isRowSelected ? 'background.paper' : 'default'
+        cursor:
+          onRowClick && !isDisabledRow(row.original) ? 'pointer' : 'default',
+      },
+    }),
+    muiTableHeadRowProps: {
+      sx: {
+        boxShadow: 'inherit',
+      },
+    },
+  })
 
-        return (
-          <Box
-            sx={{
-              display: 'flex',
-              color: color,
-            }}
-          >
-            {isRowSelected ? (
-              props.toolbarSelectActions && props.toolbarSelectActions(table)
-            ) : (
-              <>
-                {props.toolbarActions && props.toolbarActions(table)}
-                <MRT_ShowHideColumnsButton sx={{color: color}} table={table} />
-                <MRT_FullScreenToggleButton sx={{color: color}} table={table} />
-              </>
-            )}
-          </Box>
-        )
-      }}
-      muiTableBodyCellProps={{
-        sx: {
-          flex: '0 1 auto',
-          width: 64,
-          minWidth: 'initial',
-          maxWidth: 'initial',
-          '&>.MuiIconButton-root': {
-            opacity: 1,
-            transition: 'initial',
-          },
-        },
-      }}
-      muiTableHeadCellProps={{
-        sx: {
-          flex: '0 1 auto',
-          width: 64,
-          minWidth: 'initial',
-          maxWidth: 'initial',
-        },
-      }}
-      muiTableBodyRowProps={({row}) => ({
-        onClick:
-          onRowClick && !isDisabledRow(row.original)
-            ? () => onRowClick(row.original)
-            : undefined,
-        sx: {
-          '&>.MuiTableCell-root': {
-            color: (theme) =>
-              isDisabledRow(row.original)
-                ? theme.palette.action.disabled
-                : 'inherit',
-          },
-          cursor:
-            onRowClick && !isDisabledRow(row.original) ? 'pointer' : 'default',
-        },
-      })}
-      muiTableHeadRowProps={{
-        sx: {
-          boxShadow: 'inherit',
-        },
-      }}
-      muiToolbarAlertBannerProps={{
-        sx: {
-          color: 'primary.contrastText',
-          bgcolor: 'primary.main',
-          border: 'none',
-        },
-      }}
-      manualSorting={manualSorting}
-      onPaginationChange={handlePaginationChange}
-      onSortingChange={handleSortingChange}
-      rowCount={pagination.total}
-      initialState={{
-        density: 'comfortable',
-      }}
-      state={state}
-      {...restTableProps}
-    />
-  )
+  return <MaterialReactTable table={table} />
 }

@@ -76,11 +76,6 @@ export default defineConfig({
       url: 'http://localhost:3000',
       reuseExistingServer: !process.env.CI,
     },
-    {
-      command: 'npm run storybook',
-      url: 'http://localhost:6006',
-      reuseExistingServer: !process.env.CI,
-    },
   ],
   expect: {
     toHaveScreenshot: {maxDiffPixels: 100},
