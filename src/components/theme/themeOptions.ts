@@ -41,7 +41,11 @@ export const lightTheme = createTheme({
     button: {
       fontWeight: 700,
     },
-    overline: undefined,
+    // overline: {
+    //   fontSize: 14,
+    //   textTransform: 'none',
+    //   lineHeight: '1em',
+    // },
     caption: undefined,
     body2: undefined,
     subtitle1: undefined,
@@ -62,9 +66,10 @@ export const lightTheme = createTheme({
       dark: '#00533e',
     },
     background: {
-      default: '#fdfeff',
-      paper: '#FDFEFF',
-      // paper: '#FFF',
+      default: '#fbfbfb',
+      // default: '#fdfeff',
+      // paper: '#FDFEFF',
+      paper: '#ffffff',
     },
     text: {
       primary: '#1d1d1d',

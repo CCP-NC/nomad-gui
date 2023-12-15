@@ -1,5 +1,4 @@
-import {Divider} from '@mui/material'
-
+import Nav, {NavCurrent} from '../../components/navigation/Nav'
 import NavItem from '../../components/navigation/NavItem'
 import {RecentPage} from '../../components/navigation/RecentNav'
 import Page from '../../components/page/Page'
@@ -8,10 +7,10 @@ import Outlet from '../../components/routing/Outlet'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import useRecent from '../../hooks/useRecent'
-import UploadNavItem from '../upload/UploadNavItem'
+import UploadNavAbout from '../upload/UploadNavAbout'
 import uploadRoute from '../upload/uploadRoute'
 import EntryArchiveNav from './EntryArchiveNav'
-import EntryNavItem from './EntryNavItem'
+import EntryNavItem from './EntryNavAbout'
 import entryRoute from './entryRoute'
 
 export default function EntryPage() {
@@ -32,32 +31,33 @@ export default function EntryPage() {
     <Page
       fullwidth
       navigation={
-        <>
-          <NavItem
-            label='projects'
-            component={Link}
-            to={url({path: '../../../../uploads'})}
-            sx={{marginBottom: 0.5}}
-          />
-          <Divider />
-          <UploadNavItem />
-          <Divider />
-          <EntryNavItem />
-          <NavItem
-            label='overview'
-            selected={tab === 'overview'}
-            highlighted={tab === 'overview'}
-            component={Link}
-            to={url({path: ''})}
-          />
-          <EntryArchiveNav
-            label='data'
-            expanded={tab !== 'archive' ? false : undefined}
-            selected={tab === 'archive'}
-          />
-          <NavItem label='metadata' />
-          <NavItem label='processing logs' />
-        </>
+        <Nav>
+          <div>
+            <NavItem
+              label='projects'
+              component={Link}
+              to={url({path: '../../../../uploads'})}
+            />
+          </div>
+          <UploadNavAbout />
+          <NavCurrent>
+            <EntryNavItem />
+            <NavItem
+              label='entry overview'
+              selected={tab === 'overview'}
+              highlighted={tab === 'overview'}
+              component={Link}
+              to={url({path: ''})}
+            />
+            <EntryArchiveNav
+              label='data'
+              expanded={tab !== 'archive' ? false : undefined}
+              selected={tab === 'archive'}
+            />
+            <NavItem label='metadata' />
+            <NavItem label='processing logs' />
+          </NavCurrent>
+        </Nav>
       }
     >
       <Outlet />

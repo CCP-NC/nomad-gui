@@ -52,6 +52,13 @@ const NavItemToggleButton = styled(IconButton, {
   }
 }) as OverridableComponent<IconButtonTypeMap<{ownerState: NavItemOwnerState}>>
 
+const NavItemRoot = styled('div', {name: 'NavItem', slot: 'root'})(() => ({
+  paddingTop: 4,
+  '&:last-child': {
+    paddingBottom: 4,
+  },
+}))
+
 const NavItemButton = styled(ButtonBase, {
   name: 'NavItem',
   slot: 'button',
@@ -64,10 +71,10 @@ const NavItemButton = styled(ButtonBase, {
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
-    margin: 4,
-    marginBottom: 0,
     width: 'calc(100% - 8px)',
     height: 42,
+    marginLeft: 4,
+    marginRight: 4,
     paddingRight: theme.spacing(1),
     paddingLeft: theme.spacing(2),
     justifyContent: 'start',
@@ -185,12 +192,6 @@ export type NavItemProps = {
    */
   disabled?: boolean
 }
-
-const NavItemRoot = styled('div', {name: 'NavItem', slot: 'root'})(() => ({
-  '&:last-child': {
-    marginBottom: 4,
-  },
-}))
 
 /**
  * Nav item component to populate the left-hand navigation of a page. It has two

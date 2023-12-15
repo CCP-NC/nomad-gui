@@ -46,7 +46,6 @@ declare module '@mui/material/styles' {
 declare module '@mui/material/Typography' {
   interface TypographyPropsVariantOverrides {
     monospace: true
-    overline: false
     caption: false
     body2: false
     subtitle1: false
