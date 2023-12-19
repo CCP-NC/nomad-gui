@@ -14,7 +14,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-const files = ['./static/sample.pdf', './static/sample.json']
+const files = ['./public/sample.pdf', './public/sample.json']
 export const JSON: Story = {
   args: {
     file: files[1],

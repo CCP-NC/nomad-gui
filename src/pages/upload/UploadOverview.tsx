@@ -1,4 +1,5 @@
-import {TextField, Typography} from '@mui/material'
+import {Download as DownloadIcon} from '@mui/icons-material'
+import {IconButton, TextField, Typography} from '@mui/material'
 
 import {PageTitle} from '../../components/page/Page'
 import useRoute from '../../components/routing/useRoute'
@@ -14,7 +15,14 @@ export default function UploadOverview() {
 
   return (
     <>
-      <PageTitle title={upload_name as string} />
+      <PageTitle
+        title={upload_name as string}
+        actions={
+          <IconButton>
+            <DownloadIcon />
+          </IconButton>
+        }
+      />
       <Typography sx={{mb: 4}}>
         Here we can have basic information about the upload: name, id,
         processing status, user, etc. But mostly it should be about root

@@ -44,51 +44,6 @@ function createEntry(id: string): JSONObject {
         my_quantity: 'value',
       },
     },
-    // archive: {
-    //   m_def: '...some reference...',
-    //   m_is: 'MSection',
-    //   subSection: {
-    //     m_is: 'MSection',
-    //     m_def: '...some reference...',
-    //     quantity: 'value',
-    //   },
-    //   material: {
-    //     m_def: {
-    //       m_is: 'MSection',
-    //       m_def: 'Section',
-    //       quantities: [
-    //         {
-    //           m_is: 'MSection',
-    //           m_def: 'Quantitiy',
-    //           name: 'formula',
-    //           type: 'str',
-    //         },
-    //       ],
-    //       sub_sections: [
-    //         {
-    //           m_is: 'MSection',
-    //           m_def: 'SubSection',
-    //           name: 'systems',
-    //           section: '...some reference...',
-    //           repeats: true,
-    //         },
-    //       ],
-    //     },
-    //     m_is: 'MSection',
-    //     formula: 'GaAs',
-    //     systems: [
-    //       {
-    //         m_is: 'MSection',
-    //         m_def: 'System',
-    //         atom_label: ['Ga', 'As'],
-    //         atom_positions: [
-    //           [0, 0, 0],
-    //           [1, 1, 1],
-    //         ],
-    //       },
-    //     ],
-    //   },
-    // },
   }
 }
 
@@ -125,9 +80,11 @@ function createDirectory(
         })
       : {}),
     ...(files
-      ? createEntities(files, () => {
+      ? createEntities(files, (index) => {
           return [
-            faker.system.fileName(),
+            index <= 1
+              ? faker.system.commonFileName(['json', 'pdf'][index])
+              : faker.system.fileName(),
             {m_is: 'File', size: faker.number.int({min: 24, max: 1024 * 1024})},
           ]
         })

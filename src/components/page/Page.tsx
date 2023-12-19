@@ -161,6 +161,26 @@ const PageTitleRoot = styled('div', {
   marginBottom: theme.spacing(2),
 }))
 
+const PageTitleHeader = styled('div', {
+  name: 'Page',
+  slot: 'titleHeader',
+})(({theme}) => ({
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: theme.spacing(2),
+}))
+
+const PageTitleTitle = styled('div', {
+  name: 'Page',
+  slot: 'titleTitle',
+})({flexGrow: 1})
+
+const PageTitleActions = styled('div', {
+  name: 'Page',
+  slot: 'titleActions',
+})({})
+
 const PageRoot = styled('div', {
   name: 'Page',
   slot: 'root',
@@ -175,6 +195,8 @@ interface PageTitleProps {
   subtitle?: string | ReactNode
   /** The title of the page or part of the page. */
   title?: string | ReactNode
+  /** Additional actions for the page */
+  actions?: ReactNode | ReactNode[]
 }
 
 /**
@@ -185,21 +207,27 @@ export function PageTitle({
   children,
   subtitle,
   title,
+  actions,
   sx = [],
 }: PropsWithChildren & PageTitleProps & SxProps) {
   return (
     <PageTitleRoot sx={sx}>
-      {title ? (
-        <Typography variant='h1' color='primary'>
-          {title}
-        </Typography>
-      ) : (
-        children && (
-          <Typography variant='h1' color='primary'>
-            {children}
-          </Typography>
-        )
-      )}
+      <PageTitleHeader>
+        <PageTitleTitle>
+          {title ? (
+            <Typography variant='h1' color='primary'>
+              {title}
+            </Typography>
+          ) : (
+            children && (
+              <Typography variant='h1' color='primary'>
+                {children}
+              </Typography>
+            )
+          )}
+        </PageTitleTitle>
+        {actions && <PageTitleActions>{actions}</PageTitleActions>}
+      </PageTitleHeader>
       {subtitle && <Typography color='text.secondary'>{subtitle}</Typography>}
     </PageTitleRoot>
   )

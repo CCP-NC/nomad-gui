@@ -8,5 +8,6 @@ type JsonFileViewerProps = Omit<JsonViewerProps, 'value'> & {
 }
 export default function JsonFileViewer({file, ...props}: JsonFileViewerProps) {
   const data = useFileContents(file)
-  return <JsonViewer {...props} value={data} />
+  const json = data && JSON.parse(data)
+  return <JsonViewer {...props} value={json} />
 }

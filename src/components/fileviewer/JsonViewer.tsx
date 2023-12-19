@@ -35,6 +35,7 @@ export default function JsonViewer(props: JsonViewerProps) {
       rootName={false}
       {...otherProps}
       theme={theme.palette.mode}
+      sx={{background: 'none'}}
       valueTypes={[urlType, ...(valueTypes ?? [])]}
     />
   )

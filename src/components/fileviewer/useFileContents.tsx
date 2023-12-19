@@ -10,7 +10,7 @@ export default function useFileContents(file: string) {
     const getData = async () => {
       try {
         const response = await fetch(file, {signal})
-        const responseData = await response.json()
+        const responseData = await response.text()
         setData(responseData)
       } catch (err) {
         // eslint-disable-next-line no-console

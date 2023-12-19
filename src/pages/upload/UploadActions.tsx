@@ -1,5 +1,4 @@
-import {Download as DownloadIcon} from '@mui/icons-material'
-import {Box, IconButton} from '@mui/material'
+import {Box} from '@mui/material'
 import {PropsWithChildren} from 'react'
 
 import SplitButton from '../../components/SplitButton'
@@ -48,9 +47,6 @@ export default function UploadActions({
       />
       <Box sx={{flexGrow: 1}} />
       {children}
-      <IconButton>
-        <DownloadIcon />
-      </IconButton>
     </Box>
   )
 }
