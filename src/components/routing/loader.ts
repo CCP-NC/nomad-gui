@@ -1,4 +1,5 @@
 import api from '../../utils/api'
+import {Metainfo} from '../../utils/metainfo'
 import {JSONObject} from '../../utils/types'
 import {DefaultSearch, RouteMatch} from './types'
 
@@ -63,6 +64,32 @@ export function createRequestForRoute(
   return request
 }
 
+export function resolveAllMDefs(data: JSONObject, metainfo?: Metainfo) {
+  if (!metainfo) {
+    metainfo = new Metainfo(data)
+  }
+  const m_def = (data.m_def as JSONObject)?.m_def
+  if (typeof m_def === 'string') {
+    data.m_def = metainfo.resolveSectionDef(m_def) as JSONObject
+  }
+
+  for (const key in data) {
+    if (key.startsWith('m_')) {
+      continue
+    }
+    const value = data[key]
+    if (Array.isArray(value)) {
+      for (const item in value) {
+        if (typeof item === 'object') {
+          resolveAllMDefs(item as JSONObject, metainfo)
+        }
+      }
+    } else if (typeof value === 'object') {
+      resolveAllMDefs(value as JSONObject, metainfo)
+    }
+  }
+}
+
 export default function loader(match: RouteMatch[]) {
   let isEmpty = true
   function getRequest(routeMatch: RouteMatch) {
@@ -88,6 +115,7 @@ export default function loader(match: RouteMatch[]) {
 
   return async () => {
     const data = await api(request)
+    resolveAllMDefs(data as JSONObject)
     return getResponseForRoute(match, request, data as JSONObject)
   }
 }

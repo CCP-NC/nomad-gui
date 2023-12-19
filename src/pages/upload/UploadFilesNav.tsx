@@ -6,7 +6,11 @@ import {useCallback, useMemo} from 'react'
 import TreeNav, {TreeNavProps} from '../../components/navigation/TreeNav'
 import {defaultPagination} from '../../components/routing/usePagination'
 import useRoute from '../../components/routing/useRoute'
-import {PaginationResponse} from '../../models/responseModels'
+import {
+  DirectoryResponse,
+  FileResponse,
+  PaginationResponse,
+} from '../../models/responseModels'
 import {JSONObject} from '../../utils/types'
 
 function filesOrderCompareFn(data: JSONObject, a: string, b: string) {
@@ -59,13 +63,16 @@ export default function UploadFilesNav({
       request={request}
       dataIsSufficient={dataIsSufficient}
       expandable
-      getChildProps={(data, path) => ({
-        variant: 'treeNode',
-        icon: data.m_is === 'Directory' ? <DirectoryIcon /> : <FileIcon />,
-        alignWithExpandIcons: true,
-        ...(getChildProps?.(data, path) || {}),
-        expandable: data.m_is === 'Directory',
-      })}
+      getChildProps={(data, key) => {
+        const child = data[key] as DirectoryResponse | FileResponse
+        return {
+          variant: 'treeNode',
+          icon: child.m_is === 'Directory' ? <DirectoryIcon /> : <FileIcon />,
+          alignWithExpandIcons: true,
+          ...(getChildProps?.(data, key) || {}),
+          expandable: child.m_is === 'Directory',
+        }
+      }}
       orderCompareFn={filesOrderCompareFn}
       {...treeNavProps}
     >

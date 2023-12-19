@@ -5,6 +5,7 @@ import {useMemo} from 'react'
 
 import TreeNav, {TreeNavProps} from '../../components/navigation/TreeNav'
 import useRoute from '../../components/routing/useRoute'
+import {Section} from '../../utils/metainfo'
 import {JSONObject} from '../../utils/types'
 
 export type EntryArchiveNavProps = Pick<
@@ -28,12 +29,21 @@ export default function EntryArchiveNav({
       icon={undefined}
       request={request}
       expandable
-      getChildProps={(data) => ({
-        variant: 'treeNode',
-        icon: data.m_def !== undefined ? <SectionIcon /> : <QuantityIcon />,
-        alignWithExpandIcons: true,
-        expandable: data.m_def !== undefined,
-      })}
+      getChildProps={(data, key) => {
+        const sectionDef = data.m_def as Section
+        const property = sectionDef.all_properties[key]
+        return {
+          variant: 'treeNode',
+          icon:
+            property.m_def === 'SubSection' ? (
+              <SectionIcon />
+            ) : (
+              <QuantityIcon />
+            ),
+          alignWithExpandIcons: true,
+          expandable: property.m_def === 'SubSection',
+        }
+      }}
       {...treeNavProps}
     />
   )

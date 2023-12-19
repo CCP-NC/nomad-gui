@@ -1,3 +1,5 @@
+import lodash from 'lodash'
+
 import {GraphRequest} from '../models/requestModels'
 import {GraphResponse} from '../models/responseModels'
 import {isObject} from '../utils/utils'
@@ -34,11 +36,21 @@ function getEffectivePagination(pagination: PageBasedPagination): {
   }
 }
 
-function filterData(request: JSONObject | '*', data: JSONObject): JSONObject {
+type ApiParams = {
+  references: string[]
+  recursive?: boolean
+}
+
+function filterData(
+  request: JSONObject | '*',
+  data: JSONObject,
+  apiParams: ApiParams,
+): JSONObject {
+  const {recursive} = apiParams
   const response = {} as JSONObject
   if (request === '*') {
     for (const key of Object.keys(data)) {
-      if (isObject(data[key])) {
+      if (isObject(data[key]) && !key.startsWith('m_') && !recursive) {
         response[key] = {}
       } else {
         response[key] = data[key]
@@ -136,7 +148,11 @@ function filterData(request: JSONObject | '*', data: JSONObject): JSONObject {
         continue
       }
       if (isObject(nextData) && !Array.isArray(nextData)) {
-        response[key] = filterData(nextRequest, nextData as JSONObject)
+        response[key] = getResponse(
+          nextRequest,
+          nextData as JSONObject,
+          apiParams,
+        )
       } else {
         response[key] = nextData
       }
@@ -146,7 +162,44 @@ function filterData(request: JSONObject | '*', data: JSONObject): JSONObject {
   return response
 }
 
-export function callSyntheticApi(request: GraphRequest): GraphResponse {
-  const response = filterData(request as JSONObject, getData())
+function getResponse(
+  request: JSONObject | '*',
+  data: JSONObject,
+  apiParams: ApiParams,
+): JSONObject {
+  const {references} = apiParams
+  const response = filterData(request, data, apiParams)
+
+  const m_def = (response.m_def as JSONObject)?.m_def
+  if (typeof m_def === 'string' && references.indexOf(m_def) === -1) {
+    references.push(m_def)
+  }
+
+  return response
+}
+
+export function callSyntheticApi(
+  request: GraphRequest,
+  data?: JSONObject,
+): GraphResponse {
+  const usedData = data || getData()
+  const references: string[] = []
+  const response = getResponse(request as JSONObject, usedData, {references})
+
+  for (const reference of references) {
+    const referenceRequest = reference
+      .split('/')
+      .filter((segment) => segment !== '')
+      .reverse()
+      .reduce((current: JSONObject | undefined, next) => {
+        return {
+          [next]: current || '*',
+        }
+      }, undefined) as JSONObject
+    lodash.merge(
+      response,
+      filterData(referenceRequest, usedData, {references, recursive: true}),
+    )
+  }
   return response
 }

@@ -36,7 +36,7 @@ export type TreeNavProps = {
    * Provides additional NavMenuItemProps like label or icons that
    * are used to render the child tree items.
    *
-   * @param data - The child data.
+   * @param data - The data of the node with all the children.
    * @param key - The key of the child within its parent.
    */
   getChildProps?: (data: JSONObject, key: string) => Partial<TreeNavProps>
@@ -272,7 +272,7 @@ export default function TreeNav({
                     dataIsSufficient={dataIsSufficient}
                     getChildProps={getChildProps}
                     orderCompareFn={orderCompareFn}
-                    {...getChildProps(renderData[key] as JSONObject, key)}
+                    {...getChildProps(renderData as JSONObject, key)}
                     depth={depth + 1}
                   />
                 )
@@ -295,7 +295,7 @@ export default function TreeNav({
                     getChildProps={getChildProps}
                     orderCompareFn={orderCompareFn}
                     {...getChildProps(
-                      currentAvailableRouteData?.[leastChildKey] as JSONObject,
+                      currentAvailableRouteData as JSONObject,
                       leastChildKey,
                     )}
                     depth={depth + 1}

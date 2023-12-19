@@ -17,6 +17,7 @@ import loader from '../../components/routing/loader'
 import {Route} from '../../components/routing/types'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
+import {JSONObject} from '../../utils/types'
 import UploadFilesNav from './UploadFilesNav'
 import UploadFilesTable from './UploadFilesTable'
 import {pathRoute} from './uploadRoute'
@@ -65,8 +66,8 @@ const route: Route = {
                   <UploadFilesNav
                     selected
                     expanded
-                    getChildProps={(data) => ({
-                      disabled: data.m_is === 'File',
+                    getChildProps={(data, key) => ({
+                      disabled: (data[key] as JSONObject).m_is === 'File',
                     })}
                   />
                 }

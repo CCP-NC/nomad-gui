@@ -3,7 +3,7 @@ import {Route} from '../../components/routing/types'
 import useRoute from '../../components/routing/useRoute'
 import {EntryRequest, MSectionRequest} from '../../models/requestModels'
 import {EntryResponse, MSectionResponse} from '../../models/responseModels'
-import {DetailView} from './DetailView'
+import {EntrySection} from './EntrySection'
 
 export const archiveRoute: Route<MSectionRequest, MSectionResponse> = {
   path: ':name',
@@ -14,7 +14,7 @@ export const archiveRoute: Route<MSectionRequest, MSectionResponse> = {
     if (!isLeaf) {
       return <Outlet />
     }
-    return <DetailView />
+    return <EntrySection />
   },
 }
 archiveRoute.children = [archiveRoute]

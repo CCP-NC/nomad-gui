@@ -96,6 +96,12 @@ export type IsPublished = boolean;
  * Search by the process status.
  */
 export type ProcessStatus = string;
+/**
+ * If True: only include owned uploads.
+ * If False: only include shared uploads.
+ * If unset: include everything.
+ */
+export type IsOwned = boolean;
 export type ProcessRunning = "*";
 export type CurrentProcess = "*";
 export type ProcessStatus1 = "*";
@@ -1088,11 +1094,8 @@ export type References = string[];
 export type Path = "*";
 export type Size2 = "*";
 export type MIs1 = "Directory";
-export type MIs2 = "MSection";
-export type MIs3 = "MValue";
-export type Value1 = "*";
-export type RefValue = MSectionRequest | MValueRequest;
-export type PathValue = DirectoryRequest | FileRequest;
+export type MDef = "*";
+export type MDefId = "*";
 export type DatasetId1 = "*";
 export type DatasetName1 = "*";
 export type UserId2 = "*";
@@ -1108,6 +1111,7 @@ export interface GraphRequest {
   uploads?: UploadsRequest;
   datasets?: DatasetsRequest;
   search?: SearchRequest;
+  metainfo?: MetainfoRequest;
 }
 export interface UsersRequest {
   [k: string]: UserRequest | "*";
@@ -1157,6 +1161,7 @@ export interface UploadProcDataQuery {
   is_processing?: IsProcessing;
   is_published?: IsPublished;
   process_status?: ProcessStatus;
+  is_owned?: IsOwned;
 }
 export interface UploadRequest {
   process_running?: ProcessRunning;
@@ -1476,16 +1481,13 @@ export interface DirectoryRequest {
   [k: string]: DirectoryRequest | FileRequest | "*" | RequestConfig;
 }
 export interface MSectionRequest {
-  m_is?: MIs2;
   m_request?: RequestConfig;
-  m_def?: MSectionRequest;
-  [k: string]: MSectionRequest | MValueRequest | "*" | RequestConfig | MSectionRequest;
+  m_def?: MDefRequest;
+  [k: string]: unknown;
 }
-export interface MValueRequest {
-  m_is?: MIs3;
-  value?: Value1;
-  ref_value?: RefValue;
-  path_value?: PathValue;
+export interface MDefRequest {
+  m_def?: MDef;
+  m_def_id?: MDefId;
 }
 export interface EntryMetadataRequest {
   entry?: EntryRequest;
@@ -1514,4 +1516,7 @@ export interface SearchRequest {
 }
 export interface SearchRequestOptions {
   query?: Metadata;
+}
+export interface MetainfoRequest {
+  [k: string]: MSectionRequest | "*";
 }

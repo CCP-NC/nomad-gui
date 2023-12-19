@@ -1,0 +1,188 @@
+import {GraphResponse, MSectionResponse} from '../models/responseModels'
+import {JSONObject} from './types'
+
+export type Package = {
+  section_definitions: {
+    [namd: string]: Section
+  }
+}
+
+export type Section = {
+  m_raw: MSectionResponse
+  m_resolved: boolean
+  m_ref: string
+
+  name: string
+  base_sections: Section[]
+  quantities: Quantity[]
+  sub_sections: SubSection[]
+  all_base_sections: Section[]
+  all_quantities: {
+    [name: string]: Quantity
+  }
+  all_sub_sections: {
+    [name: string]: SubSection
+  }
+  all_properties: {
+    [name: string]: Property
+  }
+}
+
+export type Quantity = {
+  m_def: 'Quantity'
+  name: string
+  type: Type
+}
+
+export type SubSection = {
+  m_def: 'SubSection'
+  name: string
+  repeats: boolean
+  sub_section: Section | string
+}
+
+export type Property = Quantity | SubSection
+
+export type PythonType = 'str' | 'int' | 'float' | 'bool' | 'date'
+export type Type = {
+  type_kind: 'reference' | 'python'
+  type_data: Section | PythonType
+}
+
+/**
+ * Provides functionality to interpret metainfo and archive data retrieved
+ * from the API.
+ */
+export class Metainfo {
+  data: GraphResponse
+  resolvedSections: {
+    [ref: string]: Section
+  }
+
+  constructor(data: GraphResponse) {
+    this.data = data
+    this.resolvedSections = {}
+  }
+
+  /**
+   * A helper function to resolve a section reference and get the section from
+   * an API response.
+   *
+   * @param ref A reference to a section, e.g. '/metainfo/nomad.metainfo/section_definitions/Section'
+   * @param data A GraphResponse from the API
+   * @returns The resolved section
+   */
+  resolveSectionDef(ref: string): Section {
+    if (!ref || typeof ref !== 'string') {
+      // eslint-disable-next-line no-console
+      console.error('Invalid section reference', ref)
+      return {} as Section
+    }
+
+    if (this.resolvedSections[ref]) {
+      return this.resolvedSections[ref]
+    }
+
+    const refSegments = ref.split('/').filter((segment) => segment !== '')
+    if (refSegments[0] !== 'metainfo') {
+      throw new Error('Only metainfo sections are supported at the moment')
+    }
+
+    const sectionResponse = refSegments.reduce((current: JSONObject, key) => {
+      return current?.[key] as JSONObject
+    }, this.data as JSONObject) as MSectionResponse
+
+    if (!sectionResponse) {
+      // This happens frequently. Not all metainfo is retrieved recrusively
+      // and the API response might miss some sections. We return an empty
+      // placeholder. The client must be able to handle this.
+      return {
+        m_def: 'Section',
+      } as unknown as Section
+    }
+
+    const toSection = (section: string): Section =>
+      this.resolveSectionDef(section)
+
+    const toQuantity = (quantity: JSONObject): Quantity => {
+      const result = {
+        m_def: 'Quantity',
+        name: quantity.name as string,
+        type: {
+          ...(quantity.type as Type),
+        },
+      } as Quantity
+
+      if (result.type.type_kind === 'reference') {
+        result.type.type_data = this.resolveSectionDef(
+          result.type.type_data as string,
+        )
+      }
+
+      return result
+    }
+
+    const toSubSection = (subSection: JSONObject): SubSection => ({
+      m_def: 'SubSection',
+      name: subSection.name as string,
+      repeats: subSection.repeats as boolean,
+      sub_section: this.resolveSectionDef(subSection.sub_section as string),
+    })
+
+    const section = {} as Section
+    this.resolvedSections[ref] = section
+
+    Object.assign(section, {
+      m_raw: sectionResponse,
+      m_resolved: false,
+      m_ref: ref,
+
+      name: sectionResponse.name,
+
+      base_sections:
+        (sectionResponse.base_sections as string[])?.map(toSection) || [],
+      quantities:
+        (sectionResponse.quantities as JSONObject[])?.map(toQuantity) || [],
+      sub_sections:
+        (sectionResponse.sub_sections as JSONObject[])?.map(toSubSection) || [],
+      all_base_sections:
+        (sectionResponse.all_base_sections as string[])?.map(toSection) || [],
+      all_quantities: sectionResponse.all_quantities
+        ? Object.fromEntries(
+            Object.entries(sectionResponse.all_quantities as JSONObject).map(
+              ([name, quantity]) => [name, toQuantity(quantity as JSONObject)],
+            ),
+          )
+        : {},
+      all_sub_sections: sectionResponse.all_sub_sections
+        ? Object.fromEntries(
+            Object.entries(sectionResponse.all_sub_sections as JSONObject).map(
+              ([name, subSection]) => [
+                name,
+                toSubSection(subSection as JSONObject),
+              ],
+            ),
+          )
+        : {},
+      all_properties: sectionResponse.all_properties
+        ? Object.fromEntries(
+            Object.entries(sectionResponse.all_properties as JSONObject).map(
+              ([name, property]) => {
+                if (
+                  (property as MSectionResponse)?.m_def?.m_def?.endsWith(
+                    'Quantity',
+                  )
+                ) {
+                  return [name, toQuantity(property as JSONObject)]
+                } else {
+                  return [name, toSubSection(property as JSONObject)]
+                }
+              },
+            ),
+          )
+        : {},
+    } as Section)
+
+    return section
+  }
+}

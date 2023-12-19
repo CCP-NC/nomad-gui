@@ -1,5 +1,6 @@
 import {faker} from '@faker-js/faker'
 import fs from 'fs'
+import lodash from 'lodash'
 import path from 'path'
 import {fileURLToPath} from 'url'
 
@@ -26,50 +27,68 @@ function createEntry(id: string): JSONObject {
       'SUCCESS',
     ]),
     archive: {
-      m_def: '...some reference...',
-      m_is: 'MSection',
-      subSection: {
-        m_is: 'MSection',
-        m_def: '...some reference...',
-        quantity: 'value',
+      m_def: {
+        m_def: '/metainfo/nomad.datamodel/section_definitions/EntryArchive',
       },
       material: {
         m_def: {
-          m_is: 'MSection',
-          m_def: 'Section',
-          quantities: [
-            {
-              m_is: 'MSection',
-              m_def: 'Quantitiy',
-              name: 'formula',
-              type: 'str',
-            },
-          ],
-          sub_sections: [
-            {
-              m_is: 'MSection',
-              m_def: 'SubSection',
-              name: 'systems',
-              section: '...some reference...',
-              repeats: true,
-            },
-          ],
+          m_def:
+            '/metainfo/nomad.datamodel.material_properties/section_definitions/Material',
         },
-        m_is: 'MSection',
         formula: 'GaAs',
-        systems: [
-          {
-            m_is: 'MSection',
-            m_def: 'System',
-            atom_label: ['Ga', 'As'],
-            atom_positions: [
-              [0, 0, 0],
-              [1, 1, 1],
-            ],
-          },
-        ],
+      },
+      data: {
+        m_def: {
+          m_def: '/metainfo/my.plugin/section_definitions/MySection',
+        },
+        my_quantity: 'value',
       },
     },
+    // archive: {
+    //   m_def: '...some reference...',
+    //   m_is: 'MSection',
+    //   subSection: {
+    //     m_is: 'MSection',
+    //     m_def: '...some reference...',
+    //     quantity: 'value',
+    //   },
+    //   material: {
+    //     m_def: {
+    //       m_is: 'MSection',
+    //       m_def: 'Section',
+    //       quantities: [
+    //         {
+    //           m_is: 'MSection',
+    //           m_def: 'Quantitiy',
+    //           name: 'formula',
+    //           type: 'str',
+    //         },
+    //       ],
+    //       sub_sections: [
+    //         {
+    //           m_is: 'MSection',
+    //           m_def: 'SubSection',
+    //           name: 'systems',
+    //           section: '...some reference...',
+    //           repeats: true,
+    //         },
+    //       ],
+    //     },
+    //     m_is: 'MSection',
+    //     formula: 'GaAs',
+    //     systems: [
+    //       {
+    //         m_is: 'MSection',
+    //         m_def: 'System',
+    //         atom_label: ['Ga', 'As'],
+    //         atom_positions: [
+    //           [0, 0, 0],
+    //           [1, 1, 1],
+    //         ],
+    //       },
+    //     ],
+    //   },
+    // },
   }
 }
 
@@ -142,6 +161,74 @@ function createUpload(
   }
 }
 
+function createQuantity(name: string, type: string, props: object = {}) {
+  return {
+    m_def: {
+      m_def: '/metainfo/nomad.metainfo/section_definitions/Quantity',
+    },
+    name,
+    type: {
+      type_kind: type === 'str' ? 'python' : 'reference',
+      type_data: type,
+    },
+    ...props,
+  }
+}
+
+function createSubSection(name: string, type: string, props: object = {}) {
+  return {
+    m_def: {
+      m_def: '/metainfo/nomad.metainfo/section_definitions/SubSection',
+    },
+    name,
+    sub_section: type,
+    ...props,
+  }
+}
+
+function createSection(
+  name: string,
+  baseSections: string[] = [],
+  quantities: {[name: string]: string} = {},
+  subSections: {[name: string]: string} = {},
+) {
+  const section = {
+    m_def: {
+      m_def: '/metainfo/nomad.metainfo/section_definitions/Section',
+    },
+    name,
+    quantities: Object.entries(quantities).map(([name, type]) =>
+      createQuantity(name, type),
+    ),
+    sub_sections: Object.entries(subSections).map(([name, type]) =>
+      createSubSection(name, type),
+    ),
+    base_sections: baseSections,
+    all_base_sections: baseSections,
+    all_quantities: {},
+    all_sub_sections: {},
+    all_properties: {},
+  }
+  section.all_quantities = Object.fromEntries(
+    Object.entries(quantities).map(([name, type]) => [
+      name,
+      createQuantity(name, type),
+    ]),
+  )
+  section.all_sub_sections = Object.fromEntries(
+    Object.entries(subSections).map(([name, type]) => [
+      name,
+      createSubSection(name, type),
+    ]),
+  )
+  section.all_properties = lodash.merge(
+    {},
+    section.all_quantities,
+    section.all_sub_sections,
+  )
+  return section
+}
+
 faker.seed(0)
 
 const data = {
@@ -153,6 +240,37 @@ const data = {
         [id]: createUpload(id, 10),
       }
     }, {}),
+  },
+  metainfo: {
+    'nomad.datamodel': {
+      section_definitions: {
+        EntryArchive: createSection(
+          'EntryArchive',
+          [],
+          {entry_name: 'str', entry_id: 'str'},
+          {
+            data: '/metainfo/nomad.datamodel/section_definitions/EntryData',
+            material:
+              '/metainfo/nomad.datamodel.material_properties/section_definitions/Material',
+          },
+        ),
+        EntryData: createSection('EntryData'),
+      },
+    },
+    'nomad.datamodel.material_properties': {
+      section_definitions: {
+        Material: createSection('Material', [], {formula: 'str'}),
+      },
+    },
+    'my.plugin': {
+      section_definitions: {
+        MySection: createSection(
+          'MySection',
+          ['/metainfo/nomad.datamodel/section_definitions/EntryData'],
+          {my_quantity: 'str'},
+        ),
+      },
+    },
   },
 }
 

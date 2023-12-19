@@ -1,6 +1,7 @@
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {usePrevious} from 'react-use'
 
+import {resolveAllMDefs} from '../components/routing/loader'
 import api from '../utils/api'
 import {DefaultToObject, JSONObject, JSONValue} from '../utils/types'
 import {isObject} from '../utils/utils'
@@ -87,6 +88,7 @@ export default function useData<
     requestRef.current = request
     const fetch = async () => {
       const result = await api(normalizeGraph(request as JSONObject))
+      resolveAllMDefs(result as JSONObject)
       if (requestRef.current === request) {
         requestRef.current = undefined
         setData(result as JSONObject)

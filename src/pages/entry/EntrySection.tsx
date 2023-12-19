@@ -2,10 +2,11 @@ import {Edit} from '@mui/icons-material'
 import {CardActions, CardContent, CardHeader, IconButton} from '@mui/material'
 import Card from '@mui/material/Card'
 
+import JsonViewer from '../../components/fileviewer/JsonViewer'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 
-export const DetailView = () => {
+export const EntrySection = () => {
   const {fullMatch} = useRoute()
   const data = useRouteData()
 
@@ -20,7 +21,7 @@ export const DetailView = () => {
         }
       />
       <CardContent sx={{'& > pre': {marginY: 0}, paddingY: 0}}>
-        <pre>{JSON.stringify(data, null, 2)}</pre>
+        <JsonViewer value={data} />
       </CardContent>
       <CardActions></CardActions>
     </Card>

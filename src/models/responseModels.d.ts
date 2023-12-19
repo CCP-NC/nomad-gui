@@ -127,6 +127,12 @@ export type IsPublished = boolean;
  * Search by the process status.
  */
 export type ProcessStatus = string;
+/**
+ * If True: only include owned uploads.
+ * If False: only include shared uploads.
+ * If unset: include everything.
+ */
+export type IsOwned = boolean;
 export type MErrors1 = Error[];
 export type ProcessRunning = boolean;
 export type CurrentProcess = string;
@@ -173,18 +179,15 @@ export type Size = number;
 export type MErrors4 = Error[];
 export type MIs1 = "Directory";
 export type MErrors5 = Error[];
-export type MIs2 = "MSection";
-export type MErrors6 = Error[];
-export type MIs3 = "MValue";
-export type RefValue = MSectionResponse | MValueResponse;
-export type PathValue = DirectoryResponse | FileResponse;
+export type MDef = string;
+export type MDefId = string;
 export type DatasetId = string;
 export type DatasetName = string;
 export type UserId1 = string[];
 export type DatasetType = string;
 export type Doi = string;
 export type Prefix = string;
-export type MErrors7 = Error[];
+export type MErrors6 = Error[];
 export type DatasetId1 = string;
 export type DatasetName1 = string;
 export type UserId2 = string;
@@ -338,7 +341,7 @@ export type Query1 =
         | {};
     };
 export type Name1 = string;
-export type Value1 =
+export type Value =
   | number
   | boolean
   | string
@@ -477,7 +480,7 @@ export type Count = number;
  * aggregations on non nested quantities.
  */
 export type NestedCount = number;
-export type Value2 = boolean | number | string;
+export type Value1 = boolean | number | string;
 /**
  * The aggregation data as a list.
  */
@@ -643,7 +646,7 @@ export type Data6 = {}[];
 export type Curl = string;
 export type Requests = string;
 export type NomadLab = string;
-export type MErrors8 = Error[];
+export type MErrors7 = Error[];
 
 export interface GraphResponse {
   users?: UsersResponse;
@@ -651,6 +654,7 @@ export interface GraphResponse {
   uploads?: UploadsResponse;
   datasets?: DatasetsResponse;
   search?: SearchResponse;
+  metainfo?: MetainfoResponse;
 }
 export interface UsersResponse {
   m_errors?: MErrors;
@@ -712,6 +716,7 @@ export interface UploadProcDataQuery {
   is_processing?: IsProcessing;
   is_published?: IsPublished;
   process_status?: ProcessStatus;
+  is_owned?: IsOwned;
 }
 export interface UploadResponse {
   process_running?: ProcessRunning;
@@ -788,26 +793,19 @@ export interface DirectoryResponseOptions {
 }
 export interface MSectionResponse {
   m_errors?: MErrors5;
-  m_is?: MIs2;
-  m_def?: MSectionResponse;
-  [k: string]: MSectionResponse | MValueResponse | "*" | MSectionResponse;
-}
-export interface MValueResponse {
-  m_errors?: MErrors6;
-  m_is?: MIs3;
-  value?: Value;
-  ref_value?: RefValue;
-  path_value?: PathValue;
-}
-export interface Value {
+  m_def?: MDefResponse;
   [k: string]: unknown;
+}
+export interface MDefResponse {
+  m_def?: MDef;
+  m_def_id?: MDefId;
 }
 export interface EntryMetadataResponse {
   entry?: EntryResponse;
 }
 export interface DatasetsResponse {
   m_response?: DatasetResponseOptions;
-  m_errors?: MErrors7;
+  m_errors?: MErrors6;
   [k: string]: DatasetResponse | "*" | DatasetResponseOptions;
 }
 export interface DatasetResponseOptions {
@@ -834,7 +832,7 @@ export interface DatasetResponse {
 }
 export interface SearchResponse {
   m_response?: SearchResponseOptions;
-  m_errors?: MErrors8;
+  m_errors?: MErrors7;
   [k: string]: EntryMetadataResponse | "*" | SearchResponseOptions;
 }
 export interface SearchResponseOptions {
@@ -865,7 +863,7 @@ export interface Nested {
 }
 export interface Criteria {
   name: Name1;
-  value: Value1;
+  value: Value;
 }
 /**
  * Represents a finite range which can have open or closed ends. Supports
@@ -924,7 +922,7 @@ export interface Bucket {
   count?: Count;
   nested_count?: NestedCount;
   metrics?: Metrics1;
-  value: Value2;
+  value: Value1;
 }
 export interface Metrics1 {
   [k: string]: number;
@@ -980,4 +978,7 @@ export interface CodeResponse {
  */
 export interface EsQuery {
   [k: string]: unknown;
+}
+export interface MetainfoResponse {
+  [k: string]: MSectionResponse | "*";
 }
