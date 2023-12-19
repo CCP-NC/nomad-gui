@@ -1,7 +1,13 @@
 import {ThemeProvider} from '@emotion/react'
 import Brightness4Icon from '@mui/icons-material/Brightness4'
 import Brightness7Icon from '@mui/icons-material/Brightness7'
-import {Box, IconButton, PaletteMode, useTheme} from '@mui/material'
+import {
+  Box,
+  IconButton,
+  PaletteMode,
+  useMediaQuery,
+  useTheme,
+} from '@mui/material'
 import {
   ComponentsOverrides,
   ComponentsVariants,
@@ -52,7 +58,7 @@ declare module '@mui/material/Typography' {
   }
 }
 
-const ThemeSettingsContext = React.createContext(
+const themeSettingsContext = React.createContext(
   {} as {
     colorMode: PaletteMode
     toggleColorMode: () => void
@@ -60,7 +66,7 @@ const ThemeSettingsContext = React.createContext(
 )
 
 export function Logo() {
-  const {colorMode} = React.useContext(ThemeSettingsContext)
+  const {colorMode} = React.useContext(themeSettingsContext)
   return (
     <Box sx={{height: '35px', cursor: 'pointer'}}>
       <Link to='/'>
@@ -76,7 +82,7 @@ export function Logo() {
 
 export function ColorModeToggle() {
   const theme = useTheme()
-  const {toggleColorMode} = React.useContext(ThemeSettingsContext)
+  const {toggleColorMode} = React.useContext(themeSettingsContext)
   return (
     <IconButton onClick={toggleColorMode} color='inherit'>
       {theme.palette.mode === 'dark' ? (
@@ -89,7 +95,10 @@ export function ColorModeToggle() {
 }
 
 export default function Theme({children}: {children?: ReactNode}) {
-  const [mode, setMode] = useState<PaletteMode>('light')
+  const systemSettingsColorMode = useMediaQuery('(prefers-color-scheme: light)')
+    ? 'light'
+    : 'dark'
+  const [mode, setMode] = useState<PaletteMode>(systemSettingsColorMode)
   const themeSettings = useMemo(
     () => ({
       colorMode: mode,
@@ -103,8 +112,8 @@ export default function Theme({children}: {children?: ReactNode}) {
     return mode === 'dark' ? darkTheme : lightTheme
   }, [mode])
   return (
-    <ThemeSettingsContext.Provider value={themeSettings}>
+    <themeSettingsContext.Provider value={themeSettings}>
       <ThemeProvider theme={theme}>{children}</ThemeProvider>
-    </ThemeSettingsContext.Provider>
+    </themeSettingsContext.Provider>
   )
 }
