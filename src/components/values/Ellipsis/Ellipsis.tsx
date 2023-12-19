@@ -3,7 +3,7 @@ import React, {PropsWithChildren, useEffect, useRef, useState} from 'react'
 
 import {SxProps} from '../../../utils/types'
 
-interface EllipsisProps {
+type EllipsisProps = {
   /**
    * Determine the position of ellipsis
    */
@@ -22,14 +22,14 @@ const ellipsisStyles = {
   ellipsis: {
     overflow: 'hidden',
     textOverflow: 'ellipsis',
-  },
+  } as React.CSSProperties,
   ellipsisFront: {
     direction: 'rtl',
     textAlign: 'left',
     '&::before': {
       content: '"‎"',
     },
-  },
+  } as React.CSSProperties,
 }
 
 /**
@@ -42,13 +42,6 @@ const Ellipsis = function Ellipsis(
   const {ellipsis, monospace, tooltip, children, sx} = props
   const ref = useRef<HTMLInputElement>(null)
   const [overflow, setOverflow] = useState(false)
-
-  const defaultSx = {
-    width: 'fit-content',
-    maxWidth: 'inherit',
-    ...ellipsisStyles.ellipsis,
-    ...(ellipsis === 'left' && ellipsisStyles.ellipsisFront),
-  } as React.CSSProperties
 
   useEffect(() => {
     const typographyRef = ref?.current
@@ -73,7 +66,13 @@ const Ellipsis = function Ellipsis(
       <Typography
         variant={monospace ? 'monospace' : undefined}
         noWrap
-        sx={sx ? {...defaultSx, ...sx} : defaultSx}
+        sx={{
+          width: 'fit-content',
+          maxWidth: 'inherit',
+          ...ellipsisStyles.ellipsis,
+          ...(ellipsis === 'left' && ellipsisStyles.ellipsisFront),
+          ...sx,
+        }}
         ref={ref}
       >
         {children}

@@ -2,11 +2,11 @@ import {Box} from '@mui/material'
 import type {Meta, StoryObj} from '@storybook/react'
 import React from 'react'
 
-import CopyToClipboard from '../CopyToClipboard/CopyToClipboard'
-import DateTimeValue from '../DateTimeValue/DateTimeValue'
-import ListControl from '../ListControl/ListControl'
-import MatrixControl, {Tensor} from '../MatrixControl/MatrixControl'
-import NumberValue from '../NumberValue/NumberValue'
+import CopyToClipboard from '../Actions/CopyToClipboard/CopyToClipboard'
+import DateTime from '../Formats/DateTime/DateTime'
+import Numeral from '../Formats/Numeral/Numeral'
+import List from '../List/List'
+import Matrix from '../Matrix/Matrix'
 import Field from './Field'
 
 const meta = {
@@ -16,7 +16,7 @@ const meta = {
     (Story) => (
       <Box
         sx={{
-          width: 190,
+          width: 220,
           border: 1,
           borderRadius: '3px',
           padding: '1px',
@@ -49,16 +49,17 @@ export const Render: StoryObj = {
       [1, 2],
       [3, '123232525123.2100041'],
     ],
-    render: (value: Tensor) => (
-      <MatrixControl data={value}>
-        <NumberValue variant='scientific' />
-      </MatrixControl>
+    children: (
+      <Matrix>
+        <Numeral variant='scientific' />
+      </Matrix>
     ),
   },
 }
 
-export const List: StoryObj = {
+export const _List: StoryObj = {
   args: {
+    label: 'Time',
     value: [
       '2019-09-06T16:06:36+00:00',
       '2019-09-06T17:06:36+00:00',
@@ -67,11 +68,12 @@ export const List: StoryObj = {
       '2019-09-06T20:06:36+00:00',
       '2019-09-06T21:06:36+00:00',
     ],
-    render: (value: Tensor) => (
-      <ListControl data={value as (string | number)[]}>
-        <DateTimeValue variant={'time'} />
+    fullWidth: true,
+    children: (
+      <List>
+        <DateTime variant={'time'} />
         <CopyToClipboard />
-      </ListControl>
+      </List>
     ),
   },
 }

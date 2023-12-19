@@ -2,9 +2,9 @@ import {Box} from '@mui/material'
 
 import ProcessStatus, {ProcessStatusType} from '../../components/ProcessStatus'
 import useRouteData from '../../components/routing/useRouteData'
-import CopyToClipboard from '../../components/values/CopyToClipboard/CopyToClipboard'
-import IdValue from '../../components/values/IdValue/IdValue'
-import TextValue from '../../components/values/TextValue/TextValue'
+import CopyToClipboard from '../../components/values/Actions/CopyToClipboard/CopyToClipboard'
+import Id from '../../components/values/Formats/Id/Id'
+import Text from '../../components/values/Formats/Text/Text'
 import Value from '../../components/values/Value/Value'
 import {EntryRequest} from '../../models/requestModels'
 import {EntryResponse} from '../../models/responseModels'
@@ -17,7 +17,7 @@ export default function EntryNavItem() {
   return (
     <Box sx={{paddingY: 1, paddingX: 2}}>
       <Value value={mainfile_path as string} fullWidth>
-        <TextValue
+        <Text
           sx={{
             color: (theme) => theme.palette.primary.main,
             fontWeight: 'bold',
@@ -35,7 +35,7 @@ export default function EntryNavItem() {
         }}
       >
         <Value value={entry_id} fullWidth>
-          <IdValue />
+          <Id />
           <CopyToClipboard />
         </Value>
         <ProcessStatus status={process_status as ProcessStatusType} />

@@ -82,7 +82,7 @@ export const Example: StoryObj<typeof examplePageMeta> = {
     title: 'Hello',
     subtitle: 'The subtitle',
   },
-  render: (args) => {
-    return <ExamplePage {...args} />
+  render: (props) => {
+    return <ExamplePage {...props} />
   },
 }

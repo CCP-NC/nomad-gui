@@ -1,10 +1,10 @@
 import {Box} from '@mui/material'
 import type {Meta, StoryObj} from '@storybook/react'
 
-import CopyToClipboard from '../CopyToClipboard/CopyToClipboard'
-import DateTimeValue from '../DateTimeValue/DateTimeValue'
-import IdValue from '../IdValue/IdValue'
-import NumberValue from '../NumberValue/NumberValue'
+import CopyToClipboard from '../Actions/CopyToClipboard/CopyToClipboard'
+import DateTime from '../Formats/DateTime/DateTime'
+import Id from '../Formats/Id/Id'
+import Numeral from '../Formats/Numeral/Numeral'
 import Value from './Value'
 
 const meta = {
@@ -45,8 +45,8 @@ export const Action: StoryObj = {
     value: 'content',
     fullWidth: true,
   },
-  render: (args) => {
-    return <Value {...args} action={<CopyToClipboard />} />
+  render: (props) => {
+    return <Value {...props} action={<CopyToClipboard />} />
   },
 }
 
@@ -55,24 +55,24 @@ export const Children: StoryObj = {
     value: '2019-09-06T16:06:36+00:00',
     fullWidth: true,
   },
-  render: (args) => {
+  render: (props) => {
     return (
-      <Value {...args}>
-        <DateTimeValue variant={'time'} />
+      <Value {...props}>
+        <DateTime variant={'time'} />
         <CopyToClipboard />
       </Value>
     )
   },
 }
 
-export const DateTime: StoryObj = {
+export const _DateTime: StoryObj = {
   args: {
     value: '2019-09-06T16:06:36+00:00',
   },
-  render: (args) => {
+  render: (props) => {
     return (
-      <Value {...args}>
-        <DateTimeValue variant={'datetime'} />
+      <Value {...props}>
+        <DateTime variant={'datetime'} />
       </Value>
     )
   },
@@ -82,23 +82,23 @@ export const Number: StoryObj = {
   args: {
     value: '31415.9265358979323',
   },
-  render: (args) => {
+  render: (props) => {
     return (
-      <Value {...args}>
-        <NumberValue />
+      <Value {...props}>
+        <Numeral />
       </Value>
     )
   },
 }
 
-export const Id: StoryObj = {
+export const _Id: StoryObj = {
   args: {
     value: 'Aii9iGX1Z42VS3SF3',
   },
-  render: (args) => {
+  render: (props) => {
     return (
-      <Value {...args}>
-        <IdValue />
+      <Value {...props}>
+        <Id />
       </Value>
     )
   },

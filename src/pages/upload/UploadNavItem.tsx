@@ -6,9 +6,9 @@ import NavItem from '../../components/navigation/NavItem'
 import Link from '../../components/routing/Link'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
-import CopyToClipboard from '../../components/values/CopyToClipboard/CopyToClipboard'
-import IdValue from '../../components/values/IdValue/IdValue'
-import TextValue from '../../components/values/TextValue/TextValue'
+import CopyToClipboard from '../../components/values/Actions/CopyToClipboard/CopyToClipboard'
+import Id from '../../components/values/Formats/Id/Id'
+import Text from '../../components/values/Formats/Text/Text'
 import Value from '../../components/values/Value/Value'
 import entryRoute from '../entry/entryRoute'
 import uploadRoute from './uploadRoute'
@@ -23,7 +23,7 @@ export default function UploadNavItem() {
     <>
       <Box sx={{paddingY: 1, paddingX: 2}}>
         <Value value={upload_name} fullWidth>
-          <TextValue
+          <Text
             sx={{
               color: (theme) => theme.palette.primary.main,
               fontWeight: 'bold',
@@ -41,7 +41,7 @@ export default function UploadNavItem() {
           }}
         >
           <Value value={upload_id} fullWidth>
-            <IdValue />
+            <Id />
             <CopyToClipboard />
           </Value>
           <Visibility

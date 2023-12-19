@@ -16,9 +16,9 @@ import Link from '../../components/routing/Link'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import NomadTable, {ColumnDef} from '../../components/table/NomadTable'
-import CopyToClipboard from '../../components/values/CopyToClipboard/CopyToClipboard'
-import DateTimeValue from '../../components/values/DateTimeValue/DateTimeValue'
-import IdValue from '../../components/values/IdValue/IdValue'
+import CopyToClipboard from '../../components/values/Actions/CopyToClipboard/CopyToClipboard'
+import DateTime from '../../components/values/Formats/DateTime/DateTime'
+import Id from '../../components/values/Formats/Id/Id'
 import Value from '../../components/values/Value/Value'
 import {EntryResponse, UploadResponse} from '../../models/responseModels'
 
@@ -59,7 +59,7 @@ export default function EntriesTable() {
         size: 150,
         Cell: ({cell}) => (
           <Value value={cell.getValue<ProcessStatusType>()} fullWidth>
-            <IdValue />
+            <Id />
             <CopyToClipboard sx={{color: 'inherit'}} />
           </Value>
         ),
@@ -71,7 +71,7 @@ export default function EntriesTable() {
         size: 200,
         Cell: ({cell}) => (
           <Value value={cell.getValue<string>()}>
-            <DateTimeValue variant='datetime' />
+            <DateTime variant='datetime' />
           </Value>
         ),
       },

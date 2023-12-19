@@ -3,8 +3,8 @@ import {describe, expect, it} from 'vitest'
 
 import Value from './Value'
 
-describe('Value Components', () => {
-  it('Default', () => {
+describe('Value', () => {
+  it('Plain', () => {
     render(<Value value={'test value'} />)
     const value = screen.getByText('test value')
     expect(value).toBeInTheDocument()

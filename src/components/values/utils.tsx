@@ -1,4 +1,12 @@
 /**
+ * Basic value types.
+ */
+
+export type SimpleValueType = string | number | boolean
+export type Tensor = SimpleValueType | Tensor[]
+export type ValueType = SimpleValueType | Tensor
+
+/**
  * Determines the data type of the given metainfo.
  *
  * @param {string} quantity The metainfo name (full path). Must exist in
@@ -28,7 +36,7 @@ export enum DType {
  * guaranteed to be no longer than five characters, including the possible SI
  * suffix.
  *
- * @param {number} number Number to approximate
+ * @param {number} number Numeral to approximate
  *
  * @return {string} The number in approximated format.
  */
@@ -66,9 +74,9 @@ export function approxInteger(number: number) {
 /**
  * Formats the given number.
  *
- * @param {number} value Number to format
- * @param {string} type Number data type.
- * @param {number} decimals Number of decimals to use. Note
+ * @param {number} value Numeral to format
+ * @param {string} type Numeral data type.
+ * @param {number} decimals Numeral of decimals to use. Note
  * @param {string} mode The formatting mode to use. One of:
  *  - 'scientific'
  *  - 'separators'

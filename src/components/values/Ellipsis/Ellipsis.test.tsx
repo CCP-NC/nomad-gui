@@ -5,8 +5,8 @@ import {describe, expect, it} from 'vitest'
 
 import Ellipsis from './Ellipsis'
 
-describe('Ellipsis Components', () => {
-  it('ellipsis', async () => {
+describe('Ellipsis', () => {
+  it('renders', async () => {
     render(
       <Box sx={{maxWidth: 150}}>
         <Ellipsis>pathToFolder/filename.txt</Ellipsis>
