@@ -50,7 +50,7 @@ const EditableContainer = function EditableContainer(
         padding: 0,
         width: '100%',
         minWidth: 0,
-        height: 25,
+        lineHeight: '1.4375em',
         whiteSpace: 'nowrap',
         overflow: 'hidden',
         display: 'flex',

@@ -22,16 +22,17 @@ export default function NavAbout({
     <div>
       <Box sx={{paddingY: 1, paddingX: 2}}>
         <Typography variant='overline'>{label}</Typography>
-        <Value value={title} fullWidth>
-          <Text
-            sx={{
-              color: (theme) => theme.palette.primary.main,
-              fontWeight: 'bold',
-              fontSize: '1.2rem',
-              marginBottom: 1,
-            }}
-          />
-        </Value>
+        <Box sx={{marginBottom: 1, marginTop: 0.5}}>
+          <Value value={title} fullWidth>
+            <Text
+              sx={{
+                color: (theme) => theme.palette.primary.main,
+                fontWeight: 'bold',
+                fontSize: '1.2rem',
+              }}
+            />
+          </Value>
+        </Box>
         <Box
           sx={{
             display: 'flex',

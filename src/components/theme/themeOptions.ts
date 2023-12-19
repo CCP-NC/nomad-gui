@@ -10,32 +10,32 @@ export const lightTheme = createTheme({
     fontFamily: ['"Titillium Web"', 'sans-serif'].join(','),
     h1: {
       fontSize: 32,
-      lineHeight: '1.5 em',
+      lineHeight: '1.5em',
       fontWeight: 'bold',
     },
     h2: {
       fontSize: 24,
-      lineHeight: '1.5 em',
+      lineHeight: '1.5em',
       fontWeight: 'bold',
     },
     h3: {
       fontSize: 18,
-      lineHeight: '1.5 em',
+      lineHeight: '1.5em',
       fontWeight: 'bold',
     },
     h4: {
       fontSize: 16,
-      lineHeight: '1.5 em',
+      lineHeight: '1.5em',
       fontWeight: 'bold',
     },
     h5: {
       fontSize: 14,
-      lineHeight: '1.5 em',
+      lineHeight: '1.5em',
       fontWeight: 'bold',
     },
     h6: {
       fontSize: 12,
-      lineHeight: '1.5 em',
+      lineHeight: '1.5em',
       fontWeight: 'bold',
     },
     button: {
