@@ -1,4 +1,5 @@
 import {Paper, Typography} from '@mui/material'
+import path from 'path-browserify'
 import {PropsWithChildren, useMemo} from 'react'
 
 import {PageTitle} from '../../components/page/Page'
@@ -38,7 +39,7 @@ export default function EntryOverview() {
   const {mainfile_path} = useRouteData(entryRoute)
   return (
     <>
-      <PageTitle title={mainfile_path as string} />
+      <PageTitle title={path.basename(mainfile_path as string)} />
       <Typography sx={{mb: 4}}>
         Here we can have basic information about the entry: name, id, processing
         status. But mostly it should be about basic entry (meta)data (esp. for

@@ -169,19 +169,24 @@ export default function Routes({
       const {fullMatch} = data
       const routeMatch = fullMatch[index]
 
-      const currentPath = fullMatch
-        .slice(0, index + 1)
-        .filter((routeMatch) => routeMatch.path !== '')
-        .map((routeMatch) => routeMatch.path)
-        .join('/')
-
       const url = (params: LocationParams = {}) => {
         const {path = '', ...other} = params
-        const pathSegments =
-          typeof path === 'string'
-            ? [...currentPath.split('/'), path]
-            : [...currentPath.split('/'), ...path]
-        const newPath: string[] = []
+        const paths = typeof path === 'string' ? [path] : path
+        const isAbsolute = paths[0].startsWith('/')
+        const pathSegments: string[] = []
+        for (const path of paths) {
+          pathSegments.push(
+            ...path.split('/').filter((segment) => segment !== ''),
+          )
+        }
+
+        const newPath: string[] = isAbsolute
+          ? []
+          : fullMatch
+              .slice(0, index + 1)
+              .filter((routeMatch) => routeMatch.path !== '')
+              .map((routeMatch) => routeMatch.path)
+
         for (const pathSegment of pathSegments) {
           if (pathSegment === '' || pathSegment === '.') {
             continue

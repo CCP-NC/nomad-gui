@@ -3,6 +3,7 @@ import DownloadIcon from '@mui/icons-material/CloudDownload'
 import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
 import {
+  Button,
   Divider,
   IconButton,
   ListItemIcon,
@@ -12,12 +13,18 @@ import {
 } from '@mui/material'
 import {useCallback, useMemo} from 'react'
 
+import Link from '../../components/routing/Link'
 import useRoute from '../../components/routing/useRoute'
+import useRouteData from '../../components/routing/useRouteData'
 import NomadTable, {
   ColumnDef,
   NomadTableProps,
 } from '../../components/table/NomadTable'
-import {DirectoryResponse, FileResponse} from '../../models/responseModels'
+import {
+  DirectoryResponse,
+  EntryResponse,
+  FileResponse,
+} from '../../models/responseModels'
 import {DirectoryResponseWithName, FileResponseWithName} from './UploadFiles'
 import UploadFilesSelectDialog from './UploadFilesSelectDialog'
 import uploadRoute from './uploadRoute'
@@ -28,13 +35,16 @@ type UploadFilesTableProps = {
   variant?: 'page' | 'dialog'
 } & Pick<NomadTableProps<DirectoryResponse | FileResponse>, 'isDisabledRow'>
 
+const stopPropagation = (e: React.MouseEvent) => e.stopPropagation()
+
 export default function UploadFilesTable({
   data,
   navigate,
   variant = 'page',
   ...nomadTableProps
 }: UploadFilesTableProps) {
-  const {index, fullMatch} = useRoute()
+  const {index, fullMatch, url} = useRoute()
+  const {upload_id} = useRouteData(uploadRoute)
   const hasParent = fullMatch[index - 1].route.routeId !== uploadRoute.routeId
 
   const tableData = useMemo(() => {
@@ -61,12 +71,38 @@ export default function UploadFilesTable({
       },
       {
         enableSorting: false,
+        accessorKey: 'entry',
+        header: 'Entry',
+        size: 130,
+        // muiTableBodyCellProps: (props) => ({...props}),
+        Cell: ({cell}) => {
+          const value = cell.getValue<EntryResponse | undefined>()
+          return value ? (
+            <Button
+              variant='contained'
+              size='small'
+              component={Link}
+              onClick={stopPropagation}
+              sx={{marginY: -1}}
+              to={url({
+                path: `/uploads/${upload_id}/entries/${value.entry_id}`,
+              })}
+            >
+              Open entry
+            </Button>
+          ) : (
+            ''
+          )
+        },
+      },
+      {
+        enableSorting: false,
         accessorKey: 'size',
         header: 'Size',
         size: 100,
       },
     ],
-    [],
+    [upload_id, url],
   )
 
   const rowContextMenuItems = useCallback(

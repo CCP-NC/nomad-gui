@@ -56,10 +56,10 @@ export type ValidateSearchParams<
   rawSearch: RawSearchParams
 }
 
-export type LocationParams<Search = DefaultSearch> = {
+export type LocationParams<Search extends DefaultSearch = DefaultSearch> = {
   /**
-   * The relative path. Either a single path segment or a list with multiple
-   * path segments.
+   * A relative or absolute path. Either a single path segment or a list with multiple
+   * path segments. If the first segment starts with `/` the path is absolute.
    */
   path?: string | string[]
   /**

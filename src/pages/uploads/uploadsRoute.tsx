@@ -1,5 +1,8 @@
 import {Route} from '../../components/routing/types'
-import {validatePaginationSearch} from '../../components/routing/usePagination'
+import {
+  createPaginationRequest,
+  validatePaginationSearch,
+} from '../../components/routing/usePagination'
 import {UploadsRequest} from '../../models/requestModels'
 import {UploadsResponse} from '../../models/responseModels'
 import {PageBasedPagination} from '../../utils/types'
@@ -32,12 +35,7 @@ const uploadsRoute: Route<
     isLeaf
       ? {
           m_request: {
-            pagination: {
-              page: search.page,
-              page_size: search.page_size,
-              order: search.order,
-              order_by: search.order_by,
-            },
+            pagination: createPaginationRequest(search),
             query: {
               ...(search.editable_only && {published: false}),
               ...(search.processing && {process_status: 'FAILED'}),

@@ -1,10 +1,10 @@
+import lodash from 'lodash'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {usePrevious} from 'react-use'
 
 import {resolveAllMDefs} from '../components/routing/loader'
 import api from '../utils/api'
 import {DefaultToObject, JSONObject, JSONValue} from '../utils/types'
-import {isObject} from '../utils/utils'
 import useRender from './useRender'
 
 /**
@@ -29,7 +29,7 @@ export function normalizeGraph(request: JSONObject): JSONObject {
   const result = {} as JSONObject
   Object.keys(request).forEach((key) => {
     const value = request[key]
-    const normalizedValue = isObject(value)
+    const normalizedValue = lodash.isObject(value)
       ? normalizeGraph(value as JSONObject)
       : value
     Object.assign(result, expandPaths(key, normalizedValue))

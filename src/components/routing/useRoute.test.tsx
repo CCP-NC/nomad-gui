@@ -380,6 +380,11 @@ describe('useRoute', () => {
       )
       expect(screen.getByText('/parent/child')).toBeInTheDocument()
     })
+
+    it('supports absolute paths', () => {
+      render(<App urlParams={{path: '/parent/test'}} />)
+      expect(screen.getAllByText('/parent/test')).toHaveLength(2)
+    })
   })
 
   describe('navigate', () => {

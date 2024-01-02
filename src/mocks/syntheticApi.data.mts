@@ -4,12 +4,13 @@ import lodash from 'lodash'
 import path from 'path'
 import {fileURLToPath} from 'url'
 
+import {DirectoryResponse, FileResponse} from '../models/responseModels'
 import {JSONObject} from '../utils/types'
 
-function createEntry(id: string): JSONObject {
+function createEntry(mainfile_path: string): JSONObject {
   return {
-    entry_id: id,
-    mainfile_path: faker.system.fileName(),
+    entry_id: faker.git.commitSha({length: 29}),
+    mainfile_path: mainfile_path,
     metadata: {
       entry_name: faker.lorem.sentence({min: 3, max: 15}),
       entry_type: faker.helpers.arrayElement([
@@ -98,6 +99,38 @@ function createUpload(
   entries: number,
   overwrites: JSONObject = {},
 ): JSONObject {
+  const uploadFiles = createDirectory(3, {}, 3, 10)
+  const uploadEntries: {[key: string]: JSONObject} = {}
+  function walkFiles(
+    fileOrDirectory: DirectoryResponse | FileResponse,
+    path: string = '',
+  ) {
+    if (fileOrDirectory.m_is !== 'Directory') {
+      return
+    }
+    const directory = fileOrDirectory as DirectoryResponse
+
+    Object.entries(directory).forEach(([name, fileOrDirectory], index) => {
+      if (
+        (fileOrDirectory as FileResponse | DirectoryResponse).m_is === 'File' &&
+        path.split('/').length <= 2 &&
+        index !== 4 &&
+        index !== 5 &&
+        index !== 7
+      ) {
+        const file = fileOrDirectory as FileResponse
+        const entry = createEntry(`${path}/${name}`)
+        file.entry = entry
+        uploadEntries[entry.entry_id as string] = entry
+      }
+      walkFiles(
+        fileOrDirectory as FileResponse | DirectoryResponse,
+        `${path}/${name}`,
+      )
+    })
+  }
+  walkFiles(uploadFiles)
+
   return {
     upload_id: id,
     upload_name: faker.lorem.sentence({min: 3, max: 15}),
@@ -109,11 +142,8 @@ function createUpload(
       'SUCCESS',
     ]),
     upload_create_time: faker.date.anytime().toISOString(),
-    entries: createEntities(entries, () => {
-      const id = faker.git.commitSha({length: 29})
-      return [id, createEntry(id)]
-    }),
-    files: createDirectory(3, {}, 3, 10),
+    entries: uploadEntries,
+    files: uploadFiles,
     ...overwrites,
   }
 }

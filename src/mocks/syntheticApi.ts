@@ -2,7 +2,6 @@ import lodash from 'lodash'
 
 import {GraphRequest} from '../models/requestModels'
 import {GraphResponse} from '../models/responseModels'
-import {isObject} from '../utils/utils'
 import {JSONObject, JSONValue, PageBasedPagination} from './../utils/types'
 import * as syntheticApiData from './syntheticApi.data.json'
 
@@ -50,8 +49,12 @@ function filterData(
   const response = {} as JSONObject
   if (request === '*') {
     for (const key of Object.keys(data)) {
-      if (isObject(data[key]) && !key.startsWith('m_') && !recursive) {
-        response[key] = {}
+      if (lodash.isObject(data[key]) && !key.startsWith('m_') && !recursive) {
+        response[key] = Object.fromEntries(
+          Object.entries(data[key]).map(([key, value]) =>
+            lodash.isObject(value) ? [key, {}] : [key, value],
+          ),
+        )
       } else {
         response[key] = data[key]
       }
@@ -147,7 +150,7 @@ function filterData(
       if (nextData === undefined) {
         continue
       }
-      if (isObject(nextData) && !Array.isArray(nextData)) {
+      if (lodash.isObject(nextData) && !Array.isArray(nextData)) {
         response[key] = getResponse(
           nextRequest,
           nextData as JSONObject,

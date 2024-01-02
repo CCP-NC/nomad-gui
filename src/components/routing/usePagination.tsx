@@ -18,6 +18,15 @@ export const defaultPagination = {
   page_size: 10,
 }
 
+export function createPaginationRequest(search: Required<PageBasedPagination>) {
+  return {
+    page: search.page,
+    page_size: search.page_size,
+    order: search.order,
+    order_by: search.order_by,
+  }
+}
+
 export function validatePaginationSearch<
   Response,
   Request,

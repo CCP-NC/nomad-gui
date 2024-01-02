@@ -2,6 +2,7 @@ import {Typography} from '@mui/material'
 
 import {Route} from '../../components/routing/types'
 import {
+  createPaginationRequest,
   defaultPagination,
   validatePaginationSearch,
 } from '../../components/routing/usePagination'
@@ -28,14 +29,7 @@ export const pathRoute: Route<
   path: ':name',
   request: ({search, isLeaf}) => ({
     m_request: {
-      pagination: isLeaf
-        ? {
-            page: search.page,
-            page_size: search.page_size,
-            order: search.order,
-            order_by: search.order_by,
-          }
-        : defaultPagination,
+      pagination: isLeaf ? createPaginationRequest(search) : defaultPagination,
     },
     '*': '*',
   }),
@@ -54,22 +48,26 @@ export const filesRoute: Route<
   path: 'files',
 }
 
-const entriesRoute: Route<EntriesRequest, EntriesResponse> = {
+const entriesRoute: Route<
+  EntriesRequest,
+  EntriesResponse,
+  Required<PageBasedPagination>
+> = {
   path: 'entries',
-  request: {
+  request: ({search}) => ({
+    m_request: {
+      pagination: createPaginationRequest(search),
+    },
     '*': {
       entry_id: '*',
       mainfile_path: '*',
-      // metadata: {
-      //   entry_type: '*',
-      //   entry_name: '*',
-      // },
       entry_create_time: '*',
       complete_time: '*',
       process_status: '*',
     },
-  },
+  }),
   lazyComponent: async () => import('./Entries'),
+  validateSearch: validatePaginationSearch,
   onlyRender: '',
   children: [entryRoute],
 }

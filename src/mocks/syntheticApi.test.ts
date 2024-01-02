@@ -1,3 +1,4 @@
+import lodash from 'lodash'
 import {vi} from 'vitest'
 
 import {
@@ -151,14 +152,19 @@ describe('mongo entities', () => {
     expect(response.uploads?.p0).toHaveProperty('entries')
   })
 
-  it('does not get children', () => {
+  it('does not get object contents of children properties', () => {
     const response = callSyntheticApi({
       uploads: {p0: '*'},
     })
     expect(response.uploads?.p0).toHaveProperty('entries')
     expect(
-      Object.keys(
+      Object.entries(
         (response.uploads?.p0 as UploadResponse).entries as EntriesResponse,
+      ).filter(
+        ([key, value]) =>
+          !key.startsWith('m_') &&
+          lodash.isObject(value) &&
+          Object.keys(value).length > 0,
       ),
     ).toHaveLength(0)
   })

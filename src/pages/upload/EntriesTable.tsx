@@ -7,6 +7,7 @@ import {
   ListItemText,
   MenuItem,
 } from '@mui/material'
+import path from 'path-browserify'
 import {useCallback, useMemo} from 'react'
 
 import ProcessStatus, {
@@ -41,16 +42,14 @@ export default function EntriesTable() {
         header: 'Mainfile',
         grow: true,
         Cell: ({cell}) => (
-          <Value value={cell.getValue<ProcessStatusType>()} fullWidth />
+          <Value value={path.basename(cell.getValue<string>())} fullWidth />
         ),
       },
       {
         accessorKey: 'entry_type',
         header: 'Type',
         size: 150,
-        Cell: ({cell}) => (
-          <Value value={cell.getValue<ProcessStatusType>()} fullWidth />
-        ),
+        Cell: ({cell}) => <Value value={cell.getValue<string>()} fullWidth />,
       },
       {
         accessorKey: 'entry_id',
