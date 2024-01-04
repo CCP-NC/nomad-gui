@@ -26,7 +26,6 @@ export interface DirectoryResponseWithName {
 }
 
 export default function UploadFiles() {
-  const {navigate} = useRoute()
   const data = useRouteData<unknown, DirectoryResponse | FileResponse>()
   const {path} = useRoute()
   const {upload_id} = useRouteData(uploadRoute)
@@ -60,7 +59,7 @@ export default function UploadFiles() {
   return (
     <>
       <UploadActions sx={{my: 2}}>{actions}</UploadActions>
-      <UploadFilesTable data={data} navigate={(path) => navigate({path})} />
+      <UploadFilesTable data={data} />
     </>
   )
 }

@@ -11,7 +11,7 @@ import {
   MenuItem,
   Tooltip,
 } from '@mui/material'
-import {useCallback, useMemo} from 'react'
+import {useCallback, useMemo, useState} from 'react'
 
 import Link from '../../components/routing/Link'
 import useRoute from '../../components/routing/useRoute'
@@ -25,25 +25,60 @@ import {
   EntryResponse,
   FileResponse,
 } from '../../models/responseModels'
+import PlaceholderAction, {
+  PlaceholderDialog,
+} from '../../utils/PlaceholderAction'
 import {DirectoryResponseWithName, FileResponseWithName} from './UploadFiles'
 import UploadFilesSelectDialog from './UploadFilesSelectDialog'
 import uploadRoute from './uploadRoute'
 
 type UploadFilesTableProps = {
   data: DirectoryResponse | FileResponse
-  navigate: (path: string) => void
+  navigatePath?: (path: string) => string | string[]
   variant?: 'page' | 'dialog'
 } & Pick<NomadTableProps<DirectoryResponse | FileResponse>, 'isDisabledRow'>
 
 const stopPropagation = (e: React.MouseEvent) => e.stopPropagation()
 
+function MoveAction() {
+  const [open, setOpen] = useState(false)
+  const handleConfirm = useCallback(() => setOpen(true), [setOpen])
+  const handleClose = useCallback(() => setOpen(false), [setOpen])
+  return (
+    <>
+      <PlaceholderDialog
+        open={open}
+        onClose={handleClose}
+        description={
+          <div>
+            This will move the file or directory to the selected destination.
+            The action will only be performed after confirmation and checking if
+            the files can be safely renamed without breaking references.
+          </div>
+        }
+      />
+      <UploadFilesSelectDialog
+        component={MenuItem}
+        title='Move'
+        description='Select the directory where you want to move the file(s).'
+        confirmButtonLabel='Move'
+        onConfirm={handleConfirm}
+        key='move'
+      >
+        <ListItemIcon></ListItemIcon>
+        <ListItemText>Move</ListItemText>
+      </UploadFilesSelectDialog>
+    </>
+  )
+}
+
 export default function UploadFilesTable({
   data,
-  navigate,
+  navigatePath = (path) => path,
   variant = 'page',
   ...nomadTableProps
 }: UploadFilesTableProps) {
-  const {index, fullMatch, url} = useRoute()
+  const {index, fullMatch, url, navigate} = useRoute()
   const {upload_id} = useRouteData(uploadRoute)
   const hasParent = fullMatch[index - 1].route.routeId !== uploadRoute.routeId
 
@@ -74,7 +109,6 @@ export default function UploadFilesTable({
         accessorKey: 'entry',
         header: 'Entry',
         size: 130,
-        // muiTableBodyCellProps: (props) => ({...props}),
         Cell: ({cell}) => {
           const value = cell.getValue<EntryResponse | undefined>()
           return value ? (
@@ -107,44 +141,78 @@ export default function UploadFilesTable({
 
   const rowContextMenuItems = useCallback(
     (row: DirectoryResponseWithName | FileResponseWithName) => [
-      <MenuItem key='open'>
+      <MenuItem
+        key='open'
+        component={Link}
+        to={url({path: navigatePath(row.name)})}
+      >
         <ListItemIcon />
         <ListItemText>Open</ListItemText>
       </MenuItem>,
       <Divider key='devider-1' />,
-      <MenuItem key='rename'>
+      <PlaceholderAction
+        component={MenuItem}
+        key='rename'
+        description={
+          <div>
+            This will open a dialog to rename the file or directory. The action
+            will only be performed after confirmation and checking if the files
+            can be safely renamed without breaking references.
+          </div>
+        }
+      >
         <ListItemIcon>
           <EditIcon fontSize='small' />
         </ListItemIcon>
         <ListItemText>Rename</ListItemText>
-      </MenuItem>,
-      <UploadFilesSelectDialog component={MenuItem} key='move'>
-        <ListItemIcon></ListItemIcon>
-        <ListItemText>Move</ListItemText>
-      </UploadFilesSelectDialog>,
-      <MenuItem key='delete' onClick={() => confirm('Delete')}>
+      </PlaceholderAction>,
+      <MoveAction key='move' />,
+      <PlaceholderAction
+        component={MenuItem}
+        key='delete'
+        description={
+          <div>
+            This will delete the file or directory and all its contents, after
+            confirmation and checking if the files can be safely deleted without
+            breaking references.
+          </div>
+        }
+      >
         <ListItemIcon>
           <DeleteIcon fontSize='small' />
         </ListItemIcon>
         <ListItemText>Delete</ListItemText>
-      </MenuItem>,
+      </PlaceholderAction>,
       <Divider key='divider-2' />,
-      <MenuItem key='download' onClick={() => confirm('Publish')}>
+      <PlaceholderAction
+        key='download'
+        component={MenuItem}
+        description={
+          <div>
+            This will open a browser download dialog to let you download the
+            file (or directory as a zip).
+          </div>
+        }
+      >
         <ListItemIcon>
           <DownloadIcon fontSize='small' />
         </ListItemIcon>
         <ListItemText>Download</ListItemText>
-      </MenuItem>,
+      </PlaceholderAction>,
       ...(row.m_is === 'File'
         ? [
-            <MenuItem key='raw' onClick={() => confirm('Transfer')}>
+            <PlaceholderAction
+              key='raw'
+              component={MenuItem}
+              description='This will open the raw file contents in a new tab.'
+            >
               <ListItemIcon></ListItemIcon>
               <ListItemText>View raw</ListItemText>
-            </MenuItem>,
+            </PlaceholderAction>,
           ]
         : []),
     ],
-    [],
+    [url, navigatePath],
   )
 
   const toolbarSelectActions = useCallback(() => {
@@ -164,13 +232,14 @@ export default function UploadFilesTable({
     <NomadTable
       paginationType='page'
       onRowClick={(data) => {
-        if (typeof data.name === 'string') navigate(data.name)
+        if (typeof data.name === 'string')
+          navigate({path: navigatePath(data.name)})
       }}
       rowContextMenuItems={variant === 'page' ? rowContextMenuItems : undefined}
       toolbarCustomActions={() =>
         hasParent && (
           <Tooltip title='Go to parent directory'>
-            <IconButton onClick={() => navigate('..')}>
+            <IconButton onClick={() => navigate({path: navigatePath('..')})}>
               <ParentDirectoryIcon />
             </IconButton>
           </Tooltip>

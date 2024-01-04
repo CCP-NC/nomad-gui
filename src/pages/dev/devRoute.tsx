@@ -1,4 +1,7 @@
+import {Box, Button} from '@mui/material'
+
 import Development from '../../../docs/development.mdx'
+import Link from '../../components/routing/Link'
 import {Route} from '../../components/routing/types'
 import {components} from '../../utils/mdx/components'
 import ExampleMDX from '../../utils/mdx/example.mdx'
@@ -19,6 +22,24 @@ export const sitemap: SitemapEntry[] = [
     path: 'mdx',
     menu: 'MDX example',
     component: () => <ExampleMDX components={components} />,
+  },
+  {
+    path: 'routing',
+    menu: 'Routing',
+    component: () => (
+      <Box sx={{display: 'flex', flexDirection: 'row', gap: 2}}>
+        <Button component={Link} to='/does/not/exist' variant='contained'>
+          No route
+        </Button>
+        <Button
+          component={Link}
+          to='/uploads/missing/files'
+          variant='contained'
+        >
+          Missing upload
+        </Button>
+      </Box>
+    ),
   },
 ]
 

@@ -26,10 +26,6 @@ const rootRoute = {
     uploadsRoute,
     mdxPageRoute('explore', Explore),
     mdxPageRoute('analyze', Analyze),
-    {
-      path: 'about',
-      lazyComponent: async () => import('./pages/about'),
-    },
     devRoute,
   ],
 }

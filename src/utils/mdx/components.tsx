@@ -85,7 +85,7 @@ export const components: Components = {
       {...props}
       component='strong'
       variant='inherit'
-      sx={{fontWeight: 'bold'}}
+      sx={{fontWeight: 'bold', color: 'primary.main'}}
     />
   ),
   em: (props) => (

@@ -5,6 +5,7 @@ import {
   DialogActions,
   DialogContent,
   DialogContentText,
+  DialogProps,
   DialogTitle,
 } from '@mui/material'
 import React, {PropsWithChildren, useCallback, useState} from 'react'
@@ -25,13 +26,11 @@ import {pathRoute} from './uploadRoute'
 const dialogPathRoute: typeof pathRoute = {
   ...pathRoute,
   component: function Component() {
-    const {navigate} = useRoute()
     const data = useRouteData(pathRoute)
     return (
       <UploadFilesTable
         variant='dialog'
         data={data}
-        navigate={(path) => navigate({path})}
         isDisabledRow={(data) => data.m_is === 'File'}
       />
     )
@@ -102,34 +101,54 @@ const route: Route = {
 
 export type UploadFilesSelectDialogProps<T extends React.ComponentType> =
   PropsWithChildren<{
+    dialogChildren?: DialogProps['children']
+    title?: string
+    description?: string
+    confirmButtonLabel?: string
+    onConfirm?: (selectedPath: string) => void
     component: T
   }>
 
 export default function UploadFilesSelectDialog<T extends React.ComponentType>({
   children,
   component,
+  dialogChildren,
+  title,
+  description,
+  confirmButtonLabel = 'Select',
+  onConfirm,
   ...props
 }: UploadFilesSelectDialogProps<T>) {
   const Component = component as React.ComponentType<
     PropsWithChildren<typeof props> & {onClick: () => void}
   >
-  const {url} = useRoute()
-  const initialUrl = url()
+  const {url, match, index, path} = useRoute()
+  // The overview route needs to be changed to the files route
+  const initialUrl = match[index].path === '' ? url({path: 'files'}) : url()
   const [open, setOpen] = useState(false)
   const handleClick = useCallback(() => setOpen(true), [setOpen])
   const handleClose = useCallback(() => setOpen(false), [setOpen])
+  const handleConfirm = useCallback(() => {
+    setOpen(false)
+    if (onConfirm) {
+      onConfirm(path)
+    }
+  }, [setOpen, onConfirm, path])
   return (
     <>
       <Component {...props} onClick={handleClick}>
         {children}
       </Component>
       <Dialog open={open} onClose={handleClose} fullWidth maxWidth='xl'>
-        <DialogTitle>Move</DialogTitle>
-        <DialogContent>
-          <DialogContentText>
-            Select the directory where you want to move the file(s).
-          </DialogContentText>
-        </DialogContent>
+        {title && <DialogTitle>Move</DialogTitle>}
+        {dialogChildren}
+        {description && (
+          <DialogContent>
+            <DialogContentText>
+              Select the directory where you want to move the file(s).
+            </DialogContentText>
+          </DialogContent>
+        )}
         <DialogContent
           sx={(theme) => ({
             padding: 0,
@@ -144,7 +163,7 @@ export default function UploadFilesSelectDialog<T extends React.ComponentType>({
         </DialogContent>
         <DialogActions>
           <Button onClick={handleClose}>Cancel</Button>
-          <Button onClick={handleClose}>Move</Button>
+          <Button onClick={handleConfirm}>{confirmButtonLabel}</Button>
         </DialogActions>
       </Dialog>
     </>

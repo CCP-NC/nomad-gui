@@ -2,14 +2,12 @@ import {Download as DownloadIcon} from '@mui/icons-material'
 import {IconButton, TextField, Typography} from '@mui/material'
 
 import {PageTitle} from '../../components/page/Page'
-import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import UploadActions from './UploadActions'
 import UploadFilesTable from './UploadFilesTable'
 import uploadRoute, {filesRoute} from './uploadRoute'
 
 export default function UploadOverview() {
-  const {navigate} = useRoute()
   const data = useRouteData(filesRoute)
   const {upload_name} = useRouteData(uploadRoute)
 
@@ -38,12 +36,7 @@ export default function UploadOverview() {
           variant='outlined'
         />
       </UploadActions>
-      <UploadFilesTable
-        data={data}
-        navigate={(path) => {
-          navigate({path: ['files', path]})
-        }}
-      />
+      <UploadFilesTable data={data} navigatePath={(path) => ['files', path]} />
     </>
   )
 }

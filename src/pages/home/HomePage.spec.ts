@@ -9,7 +9,7 @@ test('has title', async ({page}) => {
 })
 
 test('uploads link', async ({page}) => {
-  await page.getByRole('link', {name: 'Projects'}).click()
+  await page.getByRole('link', {name: 'Manage data'}).click()
 
   await expect(page.getByRole('heading', {name: 'Projects'})).toBeVisible()
 })
