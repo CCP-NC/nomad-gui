@@ -1,5 +1,5 @@
-import DirectoryIcon from '@mui/icons-material/FolderOutlined'
-import FileIcon from '@mui/icons-material/InsertDriveFileOutlined'
+import DirectoryIcon from '@mui/icons-material/Folder'
+import FileIcon from '@mui/icons-material/InsertDriveFile'
 import {TextField} from '@mui/material'
 import {useCallback, useMemo} from 'react'
 
@@ -29,6 +29,10 @@ export type UploadFilesNavItemProps = Pick<
   TreeNavProps,
   'getChildProps' | 'label' | 'expanded' | 'selected'
 >
+
+export function DirectoryOrFileIcon({type}: {type: 'Directory' | 'File'}) {
+  return type === 'Directory' ? <DirectoryIcon /> : <FileIcon />
+}
 
 export default function UploadFilesNav({
   getChildProps,
@@ -67,7 +71,7 @@ export default function UploadFilesNav({
         const child = data[key] as DirectoryResponse | FileResponse
         return {
           variant: 'treeNode',
-          icon: child.m_is === 'Directory' ? <DirectoryIcon /> : <FileIcon />,
+          icon: child.m_is && <DirectoryOrFileIcon type={child.m_is} />,
           alignWithExpandIcons: true,
           ...(getChildProps?.(data, key) || {}),
           expandable: child.m_is === 'Directory',

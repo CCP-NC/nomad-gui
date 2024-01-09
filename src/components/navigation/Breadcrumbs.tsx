@@ -1,0 +1,51 @@
+import HomeIcon from '@mui/icons-material/Home'
+import {IconButton, Link, Breadcrumbs as MUIBreadcrumbs} from '@mui/material'
+
+import RouterLink from '../routing/Link'
+import useRoute from '../routing/useRoute'
+
+export default function Breadcrumbs() {
+  const {fullMatch} = useRoute()
+  return (
+    <MUIBreadcrumbs aria-label='breadcrumb'>
+      {fullMatch.map((item, index) => {
+        if (index === 0) {
+          return (
+            <IconButton
+              component={RouterLink}
+              key={index}
+              to='/'
+              size='small'
+              color='primary'
+            >
+              <HomeIcon sx={{fontSize: '1em'}} />
+            </IconButton>
+          )
+        }
+        const isLast = fullMatch
+          .slice(index + 1)
+          .every((match) => match.path === '')
+        const content =
+          item.route.breadcrumb === undefined
+            ? item.path
+            : typeof item.route.breadcrumb === 'function'
+            ? item.route.breadcrumb(item)
+            : item.route.breadcrumb
+
+        return isLast ? (
+          <span key={index}>{content}</span>
+        ) : (
+          <RouterLink
+            key={index}
+            to={fullMatch
+              .slice(0, index + 1)
+              .map((match) => match.path)
+              .join('/')}
+          >
+            <Link>{content}</Link>
+          </RouterLink>
+        )
+      })}
+    </MUIBreadcrumbs>
+  )
+}

@@ -4,7 +4,7 @@ import {describe, expect, it, vi} from 'vitest'
 import {createMatchMedia} from '../../utils/testUtils'
 import Page from './Page'
 
-vi.mock('../app/Breadcrumbs', () => ({
+vi.mock('../navigation/Breadcrumbs', () => ({
   default: () => <span>breadcrumbs</span>,
 }))
 

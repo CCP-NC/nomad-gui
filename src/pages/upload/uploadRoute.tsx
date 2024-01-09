@@ -46,6 +46,7 @@ export const filesRoute: Route<
 > = {
   ...pathRoute,
   path: 'files',
+  breadcrumb: <b>files</b>,
 }
 
 const entriesRoute: Route<
@@ -54,6 +55,7 @@ const entriesRoute: Route<
   Required<PageBasedPagination>
 > = {
   path: 'entries',
+  breadcrumb: <b>entries</b>,
   request: ({search}) => ({
     m_request: {
       pagination: createPaginationRequest(search),
@@ -80,7 +82,11 @@ const uploadRoute: Route<UploadRequest, UploadResponse> = {
   },
   lazyComponent: async () => import('./UploadPage'),
   breadcrumb: ({response}) =>
-    response?.upload_name || (
+    response?.upload_name ? (
+      <Typography sx={{maxWidth: 180, textOverflow: 'ellipsis'}} noWrap>
+        {response?.upload_name}
+      </Typography>
+    ) : (
       <Typography component='i'>unnamed project</Typography>
     ),
   onlyRender: ['', 'files/*', 'entries', 'settings'],
@@ -88,7 +94,7 @@ const uploadRoute: Route<UploadRequest, UploadResponse> = {
     {
       ...pathRoute,
       path: '',
-      breadcrumb: 'overview',
+      breadcrumb: <b>overview</b>,
       lazyComponent: async () => import('./UploadOverview'),
       requestKey: 'files',
     },
@@ -96,6 +102,7 @@ const uploadRoute: Route<UploadRequest, UploadResponse> = {
     entriesRoute,
     {
       path: 'settings',
+      breadcrumb: <b>settings</b>,
       component: () => <UploadSettings components={components} />,
     },
   ],

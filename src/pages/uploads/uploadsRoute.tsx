@@ -23,7 +23,7 @@ const uploadsRoute: Route<
   path: 'uploads',
   lazyComponent: async () => import('./UploadsPage'),
   onlyRender: '',
-  breadcrumb: 'projects',
+  breadcrumb: <b>projects</b>,
   validateSearch: ({rawSearch, ...params}) => ({
     ...validatePaginationSearch({rawSearch, ...params}),
     owned: rawSearch.owned === undefined ? true : rawSearch.owned === 'true',

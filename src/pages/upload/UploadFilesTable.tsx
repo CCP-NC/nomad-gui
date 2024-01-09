@@ -3,6 +3,7 @@ import DownloadIcon from '@mui/icons-material/CloudDownload'
 import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
 import {
+  Box,
   Button,
   Divider,
   IconButton,
@@ -29,6 +30,7 @@ import PlaceholderAction, {
   PlaceholderDialog,
 } from '../../utils/PlaceholderAction'
 import {DirectoryResponseWithName, FileResponseWithName} from './UploadFiles'
+import {DirectoryOrFileIcon} from './UploadFilesNav'
 import UploadFilesSelectDialog from './UploadFilesSelectDialog'
 import uploadRoute from './uploadRoute'
 
@@ -103,6 +105,21 @@ export default function UploadFilesTable({
         accessorKey: 'name',
         header: 'Name',
         grow: 1,
+        Cell: ({cell}) => (
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'row',
+              gap: 1,
+              flexWrap: 'nowrap',
+            }}
+          >
+            <DirectoryOrFileIcon
+              type={cell.row.original.m_is as unknown as 'Directory' | 'File'}
+            />
+            {cell.row.original.name}
+          </Box>
+        ),
       },
       {
         enableSorting: false,

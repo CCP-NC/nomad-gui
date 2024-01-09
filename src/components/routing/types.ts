@@ -166,11 +166,12 @@ export type Route<
   onlyRender?: string | (string | Route)[] | Route
   /**
    * Defines how the route segment is shown in the breadcrumbs navigation.
-   * Either a string label, or a render function that takes the route match
+   * Either a string label, some ReactNode, or a render function that takes the route match
    * as argument. By default the breadcrumbs show the path segment.
    */
   breadcrumb?:
     | string
+    | ReactNode
     | ((routeMatch: RouteMatch<Request, Response, Search>) => ReactNode)
   /**
    * An alternative to `component` that is used, if there was an error

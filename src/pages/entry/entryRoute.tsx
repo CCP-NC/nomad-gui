@@ -1,3 +1,5 @@
+import path from 'path-browserify'
+
 import Outlet from '../../components/routing/Outlet'
 import {Route} from '../../components/routing/types'
 import useRoute from '../../components/routing/useRoute'
@@ -30,16 +32,17 @@ const entryRoute: Route<EntryRequest, EntryResponse> = {
     },
   },
   lazyComponent: async () => import('./EntryPage'),
-  breadcrumb: ({response}) => response?.mainfile_path,
+  breadcrumb: ({response}) => path.basename(response?.mainfile_path as string),
   children: [
     {
       path: '',
-      breadcrumb: 'overview',
+      breadcrumb: <b>overview</b>,
       lazyComponent: async () => import('./EntryOverview'),
     },
     {
       ...archiveRoute,
       path: 'archive',
+      breadcrumb: <b>archive</b>,
     },
   ],
 }
