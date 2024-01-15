@@ -4,11 +4,15 @@ import Nav, {NavCurrent} from '../../components/navigation/Nav'
 import NavItem from '../../components/navigation/NavItem'
 import RecentNav from '../../components/navigation/RecentNav'
 import Page from '../../components/page/Page'
+import Link from '../../components/routing/Link'
+import useRoute from '../../components/routing/useRoute'
 import UploadsActions from './UploadsActions'
 import UploadsTable from './UploadsTable'
 import UploadsTableFilterMenu from './UploadsTableFilterMenu'
 
 export default function UploadsPage() {
+  const {url} = useRoute()
+
   return (
     <Page
       title='Projects'
@@ -17,6 +21,11 @@ export default function UploadsPage() {
         <Nav>
           <NavCurrent>
             <NavItem label='projects' selected />
+            <NavItem
+              label='groups'
+              component={Link}
+              to={url({path: '../groups'})}
+            />
           </NavCurrent>
           <Divider />
           <RecentNav

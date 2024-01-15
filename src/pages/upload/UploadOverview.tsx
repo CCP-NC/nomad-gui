@@ -1,9 +1,9 @@
-import {Download as DownloadIcon} from '@mui/icons-material'
-import {IconButton, TextField, Typography} from '@mui/material'
+import {TextField, Typography} from '@mui/material'
 
 import {PageTitle} from '../../components/page/Page'
 import useRouteData from '../../components/routing/useRouteData'
 import UploadActions from './UploadActions'
+import UploadFilesDownload from './UploadFilesDownload'
 import UploadFilesTable from './UploadFilesTable'
 import uploadRoute, {filesRoute} from './uploadRoute'
 
@@ -15,11 +15,7 @@ export default function UploadOverview() {
     <>
       <PageTitle
         title={upload_name as string}
-        actions={
-          <IconButton>
-            <DownloadIcon />
-          </IconButton>
-        }
+        actions={<UploadFilesDownload />}
       />
       <Typography sx={{mb: 4}}>
         Here we can have basic information about the upload: name, id,

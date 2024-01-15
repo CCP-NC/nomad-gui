@@ -1,5 +1,4 @@
-import {Download as DownloadIcon} from '@mui/icons-material'
-import {IconButton, Paper} from '@mui/material'
+import {Paper} from '@mui/material'
 
 import FilePreview from '../../components/fileviewer/FilePreview'
 import {PageTitle} from '../../components/page/Page'
@@ -12,6 +11,7 @@ import {
   Size1,
 } from '../../models/responseModels'
 import UploadActions from './UploadActions'
+import UploadFilesDownload from './UploadFilesDownload'
 import UploadFilesTable from './UploadFilesTable'
 import uploadRoute, {filesRoute} from './uploadRoute'
 
@@ -35,11 +35,7 @@ export default function UploadFiles() {
     .map((match) => match.path)
     .join('/')
 
-  const actions = (
-    <IconButton>
-      <DownloadIcon />
-    </IconButton>
-  )
+  const actions = <UploadFilesDownload />
 
   if (data.m_is === 'File') {
     return (

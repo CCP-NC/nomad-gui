@@ -1,5 +1,6 @@
 import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
+import CopyIcon from '@mui/icons-material/FileCopy'
 import {Divider, ListItemIcon, ListItemText, MenuItem} from '@mui/material'
 import {useCallback, useMemo} from 'react'
 
@@ -16,6 +17,7 @@ import DateTime from '../../components/values/Formats/DateTime/DateTime'
 import Id from '../../components/values/Formats/Id/Id'
 import Value from '../../components/values/Value/Value'
 import {UploadResponse} from '../../models/responseModels'
+import PlaceholderAction from '../../utils/PlaceholderAction'
 import UploadsTableToolbarSelectActions from './UploadsTableSelectToolbarActions'
 import UploadsTableToolbarActions from './UploadsTableToolbarActions'
 import uploadsRoute from './uploadsRoute'
@@ -102,35 +104,53 @@ export default function UploadsTable() {
         <ListItemText>Open</ListItemText>
       </MenuItem>,
       <Divider key='devider-1' />,
-      <MenuItem key='edit' onClick={() => confirm(`${row.upload_id} Edit`)}>
+      <PlaceholderAction
+        component={MenuItem}
+        description={
+          <div>
+            This will open a dialog and allow to rename a project. It will also
+            check if the project can be safely renamed without breaking any
+            references.
+          </div>
+        }
+        key='edit'
+      >
         <ListItemIcon>
           <EditIcon fontSize='small' />
         </ListItemIcon>
         <ListItemText>Rename</ListItemText>
-      </MenuItem>,
-      <MenuItem key='delete' onClick={() => confirm('Delete')}>
+      </PlaceholderAction>,
+      <PlaceholderAction
+        component={MenuItem}
+        description={
+          <div>
+            This will open a dialog and allow to copy the project under a new
+            title.
+          </div>
+        }
+        key='edit'
+      >
+        <ListItemIcon>
+          <CopyIcon fontSize='small' />
+        </ListItemIcon>
+        <ListItemText>Copy</ListItemText>
+      </PlaceholderAction>,
+      <PlaceholderAction
+        component={MenuItem}
+        description={
+          <div>
+            This will open a confirm dialog and allow to delete a project. It
+            will also check if the project can be safely renamed without
+            breaking any references.
+          </div>
+        }
+        key='delete'
+      >
         <ListItemIcon>
           <DeleteIcon fontSize='small' />
         </ListItemIcon>
         <ListItemText>Delete</ListItemText>
-      </MenuItem>,
-      <Divider key='divider-2' />,
-      <MenuItem key='share' onClick={() => confirm('Share')}>
-        <ListItemIcon></ListItemIcon>
-        <ListItemText>Share</ListItemText>
-      </MenuItem>,
-      <MenuItem key='archive' onClick={() => confirm('Archive')}>
-        <ListItemIcon></ListItemIcon>
-        <ListItemText>Archive</ListItemText>
-      </MenuItem>,
-      <MenuItem key='publish' onClick={() => confirm('Publish')}>
-        <ListItemIcon></ListItemIcon>
-        <ListItemText>Publish</ListItemText>
-      </MenuItem>,
-      <MenuItem key='transfer' onClick={() => confirm('Transfer')}>
-        <ListItemIcon></ListItemIcon>
-        <ListItemText>Transfer</ListItemText>
-      </MenuItem>,
+      </PlaceholderAction>,
     ],
     [url],
   )

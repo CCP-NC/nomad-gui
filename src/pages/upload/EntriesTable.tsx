@@ -1,12 +1,5 @@
 import DeleteIcon from '@mui/icons-material/Delete'
-import EditIcon from '@mui/icons-material/Edit'
-import {
-  Divider,
-  IconButton,
-  ListItemIcon,
-  ListItemText,
-  MenuItem,
-} from '@mui/material'
+import {IconButton, ListItemText, MenuItem} from '@mui/material'
 import path from 'path-browserify'
 import {useCallback, useMemo} from 'react'
 
@@ -90,21 +83,14 @@ export default function EntriesTable() {
   const rowContextMenuItems = useCallback(
     (row: EntryResponse) => [
       <MenuItem key='open' component={Link} to={url({path: row.entry_id})}>
-        <ListItemIcon />
-        <ListItemText>Open</ListItemText>
+        <ListItemText>Open entry</ListItemText>
       </MenuItem>,
-      <Divider key='devider-1' />,
-      <MenuItem key='edit' onClick={() => confirm('Edit')}>
-        <ListItemIcon>
-          <EditIcon fontSize='small' />
-        </ListItemIcon>
-        <ListItemText>Rename</ListItemText>
-      </MenuItem>,
-      <MenuItem key='delete' onClick={() => confirm('Delete')}>
-        <ListItemIcon>
-          <DeleteIcon fontSize='small' />
-        </ListItemIcon>
-        <ListItemText>Delete</ListItemText>
+      <MenuItem
+        key='open'
+        component={Link}
+        to={url({path: ['../files', row.mainfile_path as string]})}
+      >
+        <ListItemText>Open file</ListItemText>
       </MenuItem>,
     ],
     [url],

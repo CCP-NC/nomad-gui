@@ -1,5 +1,5 @@
 import DirectoryIcon from '@mui/icons-material/Folder'
-import FileIcon from '@mui/icons-material/InsertDriveFile'
+import FileIcon from '@mui/icons-material/InsertDriveFileOutlined'
 import {TextField} from '@mui/material'
 import {useCallback, useMemo} from 'react'
 

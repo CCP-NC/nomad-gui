@@ -3,3 +3,38 @@
 Not sure if _settings_ is the right word and it could be split to multiple
 sub-pages. This might be the place to do user management, publishing, data
 transfer, immutability, etc.
+
+## Metadata
+
+- **title** (editable)
+- **description** or abstract (editable)
+- the generated **DOI** (read only, depends on the state of the project)
+- references and **links**, e.g. to zenodo, publications, etc. (editable)
+- more optional metadata: **funding**, **grant ids**, **license**, **keywords**, etc. (edtable)
+- **authors** (read only aggregated list of all authors) + edidable list of additional authors
+
+Authors are different from users. Each NOMAD user might be an author, but
+we also support authors that are not NOMAD users.
+
+## Sharing
+
+Assign **editors** and **viewers**, this is always project wide and determines who has access.
+This will all be based on groups. In addition to the managed groups, there
+will be a special group `public` that can be used to grant access to everyone.
+There will also be groups that represent individual users.
+
+This section is about sharing with NOMAD users, not about authors. However,
+the editors of a project will be the default authors for new entries.
+
+## Publishing (on the public NOMAD service) or Archiving (on an Oasis)
+
+An action that makes the upload immutable. Archived/published projects can still
+be copied to create a non archived clone.
+
+This might behave different depending on the configuration. On an Oasis you
+might reopen or delete archived projects, on the central service publishing
+is permanent. This will also generate the DOI for the project.
+
+## Transfer
+
+See and manage copies of this project on other NOMAD installations.
