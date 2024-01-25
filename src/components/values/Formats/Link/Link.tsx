@@ -16,9 +16,7 @@ type LinkValueProps = {
 /**
  * A component to create a link based on its children.
  */
-const Link = function NomadLink(
-  props: PropsWithChildren<LinkValueProps> & SxProps,
-) {
+const Link = function Link(props: PropsWithChildren<LinkValueProps> & SxProps) {
   const {component, href, children, sx} = props
 
   return React.createElement(
