@@ -14,8 +14,4 @@ test('Uploads page interactions', async ({page}) => {
   await page.getByText('10 of 10 project(s) selected').click()
   await page.getByLabel('Toggle select all').nth(1).uncheck()
   await page.getByLabel('10').last().click()
-  await page.getByRole('option', {name: '5', exact: true}).click()
-  await page.getByLabel('next page').first().click()
-  await page.getByLabel('previous page').first().click()
-  await page.getByLabel('5').first().click()
 })

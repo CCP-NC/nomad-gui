@@ -1,6 +1,6 @@
 import {render, screen, waitFor} from '@testing-library/react'
+import {act} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import {act} from 'react-dom/test-utils'
 import {describe, expect, it, vi} from 'vitest'
 
 import Value from '../../Value/Value'

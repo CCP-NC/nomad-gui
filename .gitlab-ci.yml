@@ -12,7 +12,7 @@ install:
   stage: install
   image: node
   script:
-    - npm i --omit=optional
+    - npm i
   cache:
     paths:
       - node_modules/
@@ -60,7 +60,7 @@ tests:
 
 e2e_tests:
   stage: test
-  image: mcr.microsoft.com/playwright:v1.37.0-jammy
+  image: mcr.microsoft.com/playwright:v1.41.2-jammy
   parallel: 3
   script:
     - npm ci

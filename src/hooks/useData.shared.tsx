@@ -10,7 +10,7 @@ import useData from './useData'
 export function runUseDataTests(
   hookUnderTest: typeof useData,
   mockedApiValue: (request: JSONObject) => GraphResponse,
-  wrapper?: React.JSXElementConstructor<{children: React.ReactElement}>,
+  wrapper?: React.JSXElementConstructor<{children: React.ReactNode}>,
 ) {
   const request = {q: '*'}
 

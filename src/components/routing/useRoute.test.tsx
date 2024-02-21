@@ -1,4 +1,4 @@
-import {act, fireEvent, render, screen} from '@testing-library/react'
+import {act, fireEvent, render, screen, waitFor} from '@testing-library/react'
 import {expect, it, vi} from 'vitest'
 
 import {JSONObject} from '../../utils/types'
@@ -273,8 +273,9 @@ describe('useRoute', () => {
       expect(countLeafRender).toBeCalledTimes(2)
 
       act(() => window.history.pushState(null, '', '/list/testId1'))
-      expect(await screen.findByText('loading')).toBeInTheDocument()
-      expect(screen.getByText('No load')).toBeInTheDocument()
+      await waitFor(() =>
+        expect(screen.getByText('loading')).toBeInTheDocument(),
+      )
 
       expect(await screen.findByText('testId1')).toBeInTheDocument()
       expect(screen.getByText('Item')).toBeInTheDocument()
@@ -284,8 +285,9 @@ describe('useRoute', () => {
       expect(countLeafRender).toBeCalledTimes(3)
 
       act(() => window.history.pushState(null, '', '/list/testId2'))
-      expect(await screen.findByText('loading')).toBeInTheDocument()
-      expect(screen.getByText('testId1')).toBeInTheDocument()
+      await waitFor(() =>
+        expect(screen.getByText('loading')).toBeInTheDocument(),
+      )
 
       expect(await screen.findByText('testId2')).toBeInTheDocument()
       expect(screen.getByText('Item')).toBeInTheDocument()

@@ -10,7 +10,6 @@ import remarkGfm from 'remark-gfm'
 import {defineConfig} from 'vite'
 import checker from 'vite-plugin-checker'
 import eslintPlugin from 'vite-plugin-eslint'
-import pluginRewriteAll from 'vite-plugin-rewrite-all'
 import {viteStaticCopy} from 'vite-plugin-static-copy'
 import svgrPlugin from 'vite-plugin-svgr'
 import viteTsconfigPaths from 'vite-tsconfig-paths'
@@ -64,7 +63,6 @@ export default defineConfig((env) => ({
     }),
     viteTsconfigPaths(),
     svgrPlugin(),
-    pluginRewriteAll(),
   ],
   server: {
     port: 3000,

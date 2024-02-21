@@ -4,8 +4,6 @@ import {Code, Paragraph, Root} from 'mdast'
 import {Plugin} from 'unified'
 import {visit} from 'unist-util-visit'
 
-import './prism.css'
-
 /**
  * Rehype plugin for post processing the html from .mdx files. It splits the
  * nav/toc element created with rehype-toc and the content into a flex box.

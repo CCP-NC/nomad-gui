@@ -14,11 +14,11 @@ import {
   MRT_ToolbarInternalButtons,
   MRT_Updater,
   MaterialReactTable,
-  parseFromValuesOrFunc,
   useMaterialReactTable,
 } from 'material-react-table'
 import {ReactNode, useCallback, useMemo} from 'react'
 
+import {parseFromValuesOrFunc} from '../../utils/utils'
 import usePagination from '../routing/usePagination'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
