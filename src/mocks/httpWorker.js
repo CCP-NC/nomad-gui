@@ -42,12 +42,14 @@ const handlers = [
       }
 
       const remainingPath = matches[2]
+      const prefix =
+        import.meta.env.MODE === 'production' ? import.meta.env.BASE_URL : ''
       if (remainingPath.endsWith('.json')) {
-        return sampleRes(`/sample.json`)
+        return sampleRes(`${prefix}/sample.json`)
       } else if (remainingPath.endsWith('.pdf')) {
-        return sampleRes(`/sample.pdf`)
+        return sampleRes(`${prefix}/sample.pdf`)
       }
-      return sampleRes(`/sample.txt`)
+      return sampleRes(`${prefix}/sample.txt`)
     },
   ),
 ]

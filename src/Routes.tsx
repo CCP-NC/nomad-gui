@@ -1,4 +1,5 @@
 import {Box} from '@mui/material'
+import {RouterOptions} from 'wouter'
 
 import ErrorMessage from './components/ErrorMessage'
 import App from './components/app/App'
@@ -33,5 +34,9 @@ const rootRoute = {
 }
 
 export default function Routes() {
-  return <Router route={rootRoute} loader={loader} />
+  const props = {} as RouterOptions
+  if (import.meta.env.MODE === 'production') {
+    props.base = import.meta.env.BASE_URL
+  }
+  return <Router route={rootRoute} loader={loader} {...props} />
 }
