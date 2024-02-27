@@ -1,5 +1,6 @@
 import {GraphRequest} from '../models/requestModels'
 import {GraphResponse} from '../models/responseModels'
+import {ENV} from './env'
 
 async function api(request: GraphRequest): Promise<GraphResponse> {
   // Define headers for the request
@@ -8,7 +9,7 @@ async function api(request: GraphRequest): Promise<GraphResponse> {
   }
 
   // Make an HTTP POST request to the API with the JSON payload
-  const response = await fetch(`${import.meta.env.VITE_API_URL}/graph/query`, {
+  const response = await fetch(`${ENV.API_URL}/graph/query`, {
     method: 'POST',
     headers: headers,
     body: JSON.stringify(request),

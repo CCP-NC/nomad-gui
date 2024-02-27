@@ -5,21 +5,22 @@ import ReactDOM from 'react-dom/client'
 import Routes from './Routes'
 import Theme from './components/theme/Theme'
 import './index.css'
+import {ENV} from './utils/env'
 
 // import reportWebVitals from './reportWebVitals'
 
 async function enableMocking() {
-  if (import.meta.env.VITE_USE_MOCKED_API !== 'true') {
+  if (!ENV.USE_MOCKED_API) {
     return
   }
   const {httpWorker} = await import('./mocks/httpWorker')
-  const serviceWorker = import.meta.env.MODE === 'production' && {
-    url: `${import.meta.env.BASE_URL}/mockServiceWorker.js`,
+  const serviceWorker = ENV.MODE === 'production' && {
+    url: `${ENV.BASE_URL}/mockServiceWorker.js`,
   }
   await httpWorker.start({
     ...(serviceWorker ? {serviceWorker} : {}),
     onUnhandledRequest: (request, print) => {
-      if (request.url.toString().startsWith(import.meta.env.VITE_API_URL)) {
+      if (request.url.toString().startsWith(ENV.API_URL)) {
         print.error()
       }
     },

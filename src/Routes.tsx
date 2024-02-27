@@ -12,6 +12,7 @@ import devRoute from './pages/dev/devRoute'
 import groupsRoute from './pages/groups/groupsRoute'
 import homeRoute from './pages/home/homeRoute'
 import uploadsRoute from './pages/uploads/uploadsRoute'
+import {ENV} from './utils/env'
 
 const rootRoute = {
   path: '',
@@ -35,8 +36,8 @@ const rootRoute = {
 
 export default function Routes() {
   const props = {} as RouterOptions
-  if (import.meta.env.MODE === 'production') {
-    props.base = import.meta.env.BASE_URL
+  if (ENV.MODE === 'production') {
+    props.base = ENV.BASE_URL
   }
   return <Router route={rootRoute} loader={loader} {...props} />
 }

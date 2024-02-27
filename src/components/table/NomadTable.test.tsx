@@ -9,7 +9,8 @@ vi.mock('../routing/usePagination', () => ({
     {
       page: 1,
       per_page: 5,
-      total: 12,
+      page_size: 50,
+      total: 100,
     },
     setPaginate,
   ],
@@ -67,10 +68,10 @@ describe('NomadTable Component', () => {
     const table = screen.getByRole('table')
     expect(table).toBeInTheDocument()
 
-    const nextPageButton = screen.getByLabelText('Go to next page')
+    const nextPageButton = screen.getByText('Load More')
     expect(nextPageButton).toBeInTheDocument()
     act(() => fireEvent.click(nextPageButton))
-    expect(setPaginate).toBeCalledWith({page: 2})
+    expect(setPaginate).toBeCalledWith({page_size: 100})
   })
   it('sorting change should trigger navigation', () => {
     render(

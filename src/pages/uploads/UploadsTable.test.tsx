@@ -11,8 +11,9 @@ vi.mock('../../components/routing/usePagination', () => ({
   default: () => [
     {
       page: 1,
-      per_page: 5,
-      total: 12,
+      per_page: 10,
+      page_size: 50,
+      total: 100,
     },
     setPaginate,
   ],
@@ -47,9 +48,9 @@ describe('UploadsTable Component', () => {
     const table = screen.getByRole('table')
     expect(table).toBeInTheDocument()
 
-    const nextPageButton = screen.getByLabelText('Go to next page')
+    const nextPageButton = screen.getByText('Load More')
     act(() => fireEvent.click(nextPageButton))
-    expect(setPaginate).toHaveBeenCalledWith({page: 2})
+    expect(setPaginate).toHaveBeenCalledWith({page_size: 100})
   })
   it('sorting change should trigger navigation', () => {
     render(<UploadsTable />)

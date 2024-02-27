@@ -2,6 +2,7 @@ import {useCallback} from 'react'
 
 import {Pagination1} from '../../models/requestModels'
 import {PaginationResponse} from '../../models/responseModels'
+import {ENV} from '../../utils/env'
 import {PageBasedPagination} from '../../utils/types'
 import {ValidateSearchParams} from './types'
 import useRoute from './useRoute'
@@ -15,7 +16,7 @@ type PaginationUpdate = Pick<
 
 export const defaultPagination = {
   page: 1,
-  page_size: 10,
+  page_size: ENV.LOAD_MORE_PAGE_SIZE,
 }
 
 export function createPaginationRequest(search: Required<PageBasedPagination>) {

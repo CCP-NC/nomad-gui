@@ -10,6 +10,7 @@ import {
   MIs1,
   Size1,
 } from '../../models/responseModels'
+import {ENV} from '../../utils/env'
 import UploadActions from './UploadActions'
 import UploadFilesDownload from './UploadFilesDownload'
 import UploadFilesTable from './UploadFilesTable'
@@ -43,9 +44,7 @@ export default function UploadFiles() {
         <PageTitle title={path} actions={actions} />
         <Paper sx={{padding: 2}}>
           <FilePreview
-            file={`${
-              import.meta.env.VITE_API_URL
-            }/uploads/${upload_id}/raw/${filePath}`}
+            file={`${ENV.API_URL}/uploads/${upload_id}/raw/${filePath}`}
             size={-1}
           />
         </Paper>

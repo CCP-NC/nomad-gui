@@ -1,6 +1,6 @@
 import MoreVertIcon from '@mui/icons-material/MoreVert'
-import {Box, TableCellProps} from '@mui/material'
-import {PaginationState, SortingState} from '@tanstack/react-table'
+import {Box, Button, TableCellProps, Typography, useTheme} from '@mui/material'
+import {SortingState} from '@tanstack/react-table'
 import {
   type MRT_ColumnDef,
   MRT_GlobalFilterTextField,
@@ -18,6 +18,7 @@ import {
 } from 'material-react-table'
 import {ReactNode, useCallback, useMemo} from 'react'
 
+import {ENV} from '../../utils/env'
 import {parseFromValuesOrFunc} from '../../utils/utils'
 import usePagination from '../routing/usePagination'
 
@@ -93,7 +94,6 @@ export default function NomadTable<TData extends Record<string, any>>(
   const {
     columns,
     data,
-    paginationType,
     rowContextMenuItems,
     onRowClick,
     entityLabel,
@@ -101,32 +101,20 @@ export default function NomadTable<TData extends Record<string, any>>(
     isDisabledRow = () => false,
   } = props
   const [pagination, setPagination] = usePagination()
+  const theme = useTheme()
 
   const mrtColumns = useMemo(() => columns.map(format), [columns])
-
   const state = {
     sorting: pagination.order_by
       ? [{id: pagination.order_by, desc: pagination.order === 'desc'}]
       : [],
-    pagination: {
-      pageIndex: pagination.page - 1,
-      pageSize: pagination.page_size,
-    },
   }
 
-  const enablePagination = paginationType !== 'none'
-
-  const handlePaginationChange = useCallback(
-    (updater: MRT_Updater<PaginationState>) => {
-      const pagination =
-        updater instanceof Function ? updater(state.pagination) : updater
-      setPagination({
-        page: pagination.pageIndex + 1,
-        page_size: pagination.pageSize,
-      })
-    },
-    [setPagination, state.pagination],
-  )
+  const handlePaginationChange = useCallback(() => {
+    setPagination({
+      page_size: pagination.page_size + ENV.LOAD_MORE_PAGE_SIZE,
+    })
+  }, [pagination, setPagination])
 
   const handleSortingChange = useCallback(
     (updater: MRT_Updater<SortingState>) => {
@@ -155,13 +143,12 @@ export default function NomadTable<TData extends Record<string, any>>(
     enableGlobalFilter: false,
     enableColumnActions: false,
     manualPagination: true,
-    enablePagination: enablePagination,
+    enablePagination: false,
     manualSorting: true,
     positionActionsColumn: 'last',
     enableStickyHeader: true,
     selectAllMode: 'page',
     paginationDisplayMode: 'pages',
-    onPaginationChange: handlePaginationChange,
     onSortingChange: handleSortingChange,
     rowCount: pagination.total,
     state: state,
@@ -300,6 +287,30 @@ export default function NomadTable<TData extends Record<string, any>>(
     renderTopToolbarCustomActions: ({table}) => {
       return props.toolbarCustomActions && props.toolbarCustomActions(table)
     },
+    renderBottomToolbar: () => (
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'row',
+          width: '100%',
+          justifyContent: 'space-between',
+          padding: theme.spacing(1),
+        }}
+      >
+        <Box sx={{display: 'flex', alignItems: 'center'}}>
+          <Typography>
+            {Math.min(pagination.page_size, pagination.total)} of{' '}
+            {pagination.total}
+          </Typography>
+        </Box>
+        <Button
+          onClick={handlePaginationChange}
+          disabled={pagination.total <= pagination.page_size}
+        >
+          Load More
+        </Button>
+      </Box>
+    ),
     renderToolbarInternalActions: ({table}) => {
       const isRowSelected =
         table.getIsAllRowsSelected() || table.getIsSomeRowsSelected()
