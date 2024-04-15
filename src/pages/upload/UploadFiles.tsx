@@ -1,7 +1,9 @@
-import {Paper} from '@mui/material'
+import GoToIcon from '@mui/icons-material/ChevronRight'
+import {Box, Button, Paper} from '@mui/material'
 
 import FilePreview from '../../components/fileviewer/FilePreview'
 import {PageTitle} from '../../components/page/Page'
+import Link from '../../components/routing/Link'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import {
@@ -28,7 +30,7 @@ export interface DirectoryResponseWithName {
 
 export default function UploadFiles() {
   const data = useRouteData<unknown, DirectoryResponse | FileResponse>()
-  const {path} = useRoute()
+  const {path, url} = useRoute()
   const {upload_id} = useRouteData(uploadRoute)
   const {fullMatch, index} = useRoute(filesRoute)
   const filePath = fullMatch
@@ -36,7 +38,25 @@ export default function UploadFiles() {
     .map((match) => match.path)
     .join('/')
 
-  const actions = <UploadFilesDownload />
+  const actions = (
+    <Box sx={{display: 'flex', flexDirection: 'row', gap: 1}}>
+      {data.entry && (
+        <Button
+          variant='contained'
+          component={Link}
+          to={url({
+            path: `/uploads/${upload_id}/entries/${
+              (data as FileResponse).entry?.entry_id
+            }`,
+          })}
+          endIcon={<GoToIcon />}
+        >
+          Go to Entry
+        </Button>
+      )}
+      <UploadFilesDownload />
+    </Box>
+  )
 
   if (data.m_is === 'File') {
     return (

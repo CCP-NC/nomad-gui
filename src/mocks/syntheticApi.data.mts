@@ -121,6 +121,7 @@ function createUpload(
       ) {
         const file = fileOrDirectory as FileResponse
         const entry = createEntry(`${path}/${name}`)
+        entry.upload_id = id
         file.entry = entry
         uploadEntries[entry.entry_id as string] = entry
       }
@@ -153,6 +154,7 @@ function createUploadReal(id: string): JSONObject {
   const entryId1 = faker.git.commitSha({length: 29})
   const entry1: JSONValue = {
     entry_id: entryId1,
+    upload_id: id,
     mainfile_path: '/simulation/cp2k/co2_probe_tip.out',
     metadata: {
       entry_name: 'CP2K calculation',
@@ -204,6 +206,7 @@ function createUploadReal(id: string): JSONObject {
   const entryId2 = faker.git.commitSha({length: 29})
   const entry2: JSONValue = {
     entry_id: entryId2,
+    upload_id: id,
     mainfile_path: '/experiment/afm/co2_cu110_100nm.spm',
     metadata: {
       entry_name: 'AFM scan',

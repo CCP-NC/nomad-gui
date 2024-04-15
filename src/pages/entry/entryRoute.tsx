@@ -26,6 +26,7 @@ const entryRoute: Route<EntryRequest, EntryResponse> = {
   request: {
     mainfile_path: '*',
     entry_id: '*',
+    upload_id: '*',
     process_status: '*',
     archive: {
       '*': '*',

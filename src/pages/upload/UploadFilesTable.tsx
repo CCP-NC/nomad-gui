@@ -4,7 +4,7 @@ import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
 import {
   Box,
-  Button,
+  Chip,
   Divider,
   IconButton,
   ListItemIcon,
@@ -21,11 +21,7 @@ import NomadTable, {
   ColumnDef,
   NomadTableProps,
 } from '../../components/table/NomadTable'
-import {
-  DirectoryResponse,
-  EntryResponse,
-  FileResponse,
-} from '../../models/responseModels'
+import {DirectoryResponse, FileResponse} from '../../models/responseModels'
 import PlaceholderAction, {
   PlaceholderDialog,
 } from '../../utils/PlaceholderAction'
@@ -39,8 +35,6 @@ type UploadFilesTableProps = {
   navigatePath?: (path: string) => string | string[]
   variant?: 'page' | 'dialog'
 } & Pick<NomadTableProps<DirectoryResponse | FileResponse>, 'isDisabledRow'>
-
-const stopPropagation = (e: React.MouseEvent) => e.stopPropagation()
 
 function MoveAction() {
   const [open, setOpen] = useState(false)
@@ -118,33 +112,11 @@ export default function UploadFilesTable({
               type={cell.row.original.m_is as unknown as 'Directory' | 'File'}
             />
             {cell.row.original.name}
+            {cell.row.original.entry && (
+              <Chip color='primary' label='entry' size='small' />
+            )}
           </Box>
         ),
-      },
-      {
-        enableSorting: false,
-        accessorKey: 'entry',
-        header: 'Entry',
-        size: 130,
-        Cell: ({cell}) => {
-          const value = cell.getValue<EntryResponse | undefined>()
-          return value ? (
-            <Button
-              variant='contained'
-              size='small'
-              component={Link}
-              onClick={stopPropagation}
-              sx={{marginY: -1}}
-              to={url({
-                path: `/uploads/${upload_id}/entries/${value.entry_id}`,
-              })}
-            >
-              Open entry
-            </Button>
-          ) : (
-            ''
-          )
-        },
       },
       {
         enableSorting: false,
@@ -153,18 +125,33 @@ export default function UploadFilesTable({
         size: 100,
       },
     ],
-    [upload_id, url],
+    [],
   )
 
   const rowContextMenuItems = useCallback(
-    (row: DirectoryResponseWithName | FileResponseWithName) => [
+    (row: DirectoryResponseWithName & FileResponseWithName) => [
       <MenuItem
-        key='open'
+        key='open entry'
+        component={Link}
+        disabled={!row.entry}
+        to={
+          row.entry
+            ? url({
+                path: `/uploads/${upload_id}/entries/${row.entry.entry_id}`,
+              })
+            : '#'
+        }
+      >
+        <ListItemIcon />
+        <ListItemText>Open entry</ListItemText>
+      </MenuItem>,
+      <MenuItem
+        key='open file'
         component={Link}
         to={url({path: navigatePath(row.name)})}
       >
         <ListItemIcon />
-        <ListItemText>Open</ListItemText>
+        <ListItemText>Open file</ListItemText>
       </MenuItem>,
       <Divider key='devider-1' />,
       <PlaceholderAction
@@ -229,7 +216,7 @@ export default function UploadFilesTable({
           ]
         : []),
     ],
-    [url, navigatePath],
+    [url, navigatePath, upload_id],
   )
 
   const toolbarSelectActions = useCallback(() => {
@@ -249,8 +236,13 @@ export default function UploadFilesTable({
     <NomadTable
       paginationType='page'
       onRowClick={(data) => {
-        if (typeof data.name === 'string')
+        if (data.entry) {
+          navigate({
+            path: `/uploads/${upload_id}/entries/${data.entry.entry_id}`,
+          })
+        } else if (typeof data.name === 'string') {
           navigate({path: navigatePath(data.name)})
+        }
       }}
       rowContextMenuItems={variant === 'page' ? rowContextMenuItems : undefined}
       toolbarCustomActions={() =>
