@@ -306,6 +306,7 @@ export default function NomadTable<TData extends Record<string, any>>(
         <Button
           onClick={handlePaginationChange}
           disabled={pagination.total <= pagination.page_size}
+          variant='contained'
         >
           Load More
         </Button>

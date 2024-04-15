@@ -58,7 +58,7 @@ export default function NavAbout({
           component={Link}
           to={overviewUrl}
           variant='contained'
-        >{`back to ${label} overview`}</Button>
+        >{`go to ${label} overview`}</Button>
       )}
     </Box>
   )
