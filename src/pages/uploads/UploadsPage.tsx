@@ -1,6 +1,6 @@
-import {Divider, TextField} from '@mui/material'
+import {TextField} from '@mui/material'
 
-import Nav, {NavCurrent} from '../../components/navigation/Nav'
+import Nav, {NavCurrent, NavDivider} from '../../components/navigation/Nav'
 import NavItem from '../../components/navigation/NavItem'
 import RecentNav from '../../components/navigation/RecentNav'
 import Page from '../../components/page/Page'
@@ -27,7 +27,7 @@ export default function UploadsPage() {
               to={url({path: '../groups'})}
             />
           </NavCurrent>
-          <Divider />
+          <NavDivider />
           <RecentNav
             label='Recently Viewed Uploads'
             scope={'global'}

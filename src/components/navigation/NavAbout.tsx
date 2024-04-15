@@ -1,7 +1,7 @@
-import {Box, Typography} from '@mui/material'
+import ArrowBackIcon from '@mui/icons-material/ChevronLeft'
+import {Box, Button, Typography} from '@mui/material'
 import {PropsWithChildren} from 'react'
 
-import NavItem from '../../components/navigation/NavItem'
 import Link from '../../components/routing/Link'
 import Value from '../../components/values/Value/Value'
 import Text from '../values/Formats/Text/Text'
@@ -19,41 +19,47 @@ export default function NavAbout({
   children,
 }: NavAboutProps) {
   return (
-    <div>
-      <Box sx={{paddingY: 1, paddingX: 2}}>
-        <Typography variant='overline'>{label}</Typography>
-        <Box sx={{marginBottom: 1, marginTop: 0.5}}>
-          <Value value={title} fullWidth>
-            <Text
-              sx={{
-                color: (theme) => theme.palette.primary.main,
-                fontWeight: 'bold',
-                fontSize: '1.2rem',
-              }}
-            />
-          </Value>
-        </Box>
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            flexDirection: 'row',
-            gap: 2,
-          }}
-        >
-          {children}
-        </Box>
+    <Box
+      sx={{
+        paddingY: 1,
+        paddingX: 2,
+        margin: 0.5,
+        marginBottom: 0,
+        backgroundColor: (theme) => theme.palette.action.focus,
+        borderRadius: 2,
+      }}
+    >
+      <Typography variant='overline'>{label}</Typography>
+      <Box sx={{marginBottom: 1, marginTop: 0.5}}>
+        <Value value={title} fullWidth>
+          <Text
+            sx={{
+              color: (theme) => theme.palette.primary.main,
+              fontWeight: 'bold',
+              fontSize: '1.2rem',
+            }}
+          />
+        </Value>
+      </Box>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          flexDirection: 'row',
+          gap: 2,
+        }}
+      >
+        {children}
       </Box>
       {overviewUrl && (
-        <NavItem
-          label={`${label} overview`}
+        <Button
+          sx={{marginTop: 2}}
+          startIcon={<ArrowBackIcon />}
           component={Link}
           to={overviewUrl}
-          sx={{
-            paddingTop: 0,
-          }}
-        />
+          variant='contained'
+        >{`back to ${label} overview`}</Button>
       )}
-    </div>
+    </Box>
   )
 }

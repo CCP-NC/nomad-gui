@@ -1,4 +1,4 @@
-import Nav, {NavCurrent} from '../../components/navigation/Nav'
+import Nav, {NavCurrent, NavDivider} from '../../components/navigation/Nav'
 import NavItem from '../../components/navigation/NavItem'
 import {RecentPage} from '../../components/navigation/RecentNav'
 import Page from '../../components/page/Page'
@@ -32,13 +32,12 @@ export default function EntryPage() {
       fullwidth
       navigation={
         <Nav>
-          <div>
-            <NavItem
-              label='projects'
-              component={Link}
-              to={url({path: '../../../../uploads'})}
-            />
-          </div>
+          <NavItem
+            label='projects'
+            component={Link}
+            to={url({path: '../../../../uploads'})}
+          />
+          <NavDivider />
           <UploadNavAbout />
           <NavCurrent>
             <EntryNavItem />

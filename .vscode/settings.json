@@ -21,5 +21,6 @@
   "[css]": {
     "editor.defaultFormatter": "vscode.css-language-features"
   },
-  "cSpell.enabled": false
+  "cSpell.enabled": false,
+  "workbench.colorTheme": "Default Dark+"
 }

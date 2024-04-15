@@ -1,6 +1,4 @@
-import {Divider} from '@mui/material'
-
-import Nav, {NavCurrent} from '../../components/navigation/Nav'
+import Nav, {NavCurrent, NavDivider} from '../../components/navigation/Nav'
 import NavItem from '../../components/navigation/NavItem'
 import RecentNav, {RecentPage} from '../../components/navigation/RecentNav'
 import Page from '../../components/page/Page'
@@ -31,13 +29,12 @@ export default function UploadPage() {
       fullwidth={tab !== 'overview'}
       navigation={
         <Nav>
-          <div>
-            <NavItem
-              label='projects'
-              component={Link}
-              to={url({path: '../../uploads'})}
-            />
-          </div>
+          <NavItem
+            label='projects'
+            component={Link}
+            to={url({path: '../../uploads'})}
+          />
+          <NavDivider />
           <NavCurrent>
             <UploadNavAbout />
             <NavItem
@@ -65,7 +62,7 @@ export default function UploadPage() {
               component={Link}
               to={url({path: 'settings'})}
             />
-            <Divider />
+            <NavDivider />
             <RecentNav
               label='Recently Viewed Entries'
               scope={'upload'}
