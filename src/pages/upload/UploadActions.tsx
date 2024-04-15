@@ -1,7 +1,8 @@
-import {Box} from '@mui/material'
+import {Box, TextField} from '@mui/material'
 import {PropsWithChildren, useCallback, useState} from 'react'
 
 import SplitButton from '../../components/SplitButton'
+import {PageActions} from '../../components/page/Page'
 import {PlaceholderDialog} from '../../utils/PlaceholderAction'
 import {SxProps} from '../../utils/types'
 
@@ -40,57 +41,67 @@ export default function UploadActions({
   }, [setPlaceholderDescription])
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        justifyContent: 'flex-start',
-        flexWrap: 'wrap',
-        gap: 1,
-        ...sx,
-      }}
-    >
-      <SplitButton
-        variant='contained'
-        color='primary'
-        buttons={[
-          {children: 'Create entry', onClick: handleClickCreateEntry},
-          {
-            children: 'Create entry from template',
-            onClick: handleClickCreateEntry,
-          },
-          {
-            children: 'Create entry from schema',
-            onClick: handleClickCreateEntry,
-          },
-        ]}
-      />
-      <SplitButton
-        variant={'contained' as unknown as 'contained'}
-        color={'primary' as unknown as 'primary'}
-        buttons={[
-          {children: 'Upload files', onClick: handleClickUploadFiles},
-          {children: 'Upload via API', onClick: handleClickUploadFiles},
-          {children: 'Create empty text file', onClick: handleClickUploadFiles},
-        ]}
-      />
-      <SplitButton
-        variant={'outlined' as unknown as 'outlined'}
-        color={'primary' as unknown as 'primary'}
-        buttons={[
-          {children: 'Open in Jupyterlab', onClick: handleClickLaunch},
-          {children: 'Open in VS Code', onClick: handleClickLaunch},
-          {children: 'Open in another tool', disabled: true},
-        ]}
-      />
-      <Box sx={{flexGrow: 1}} />
-      {children}
-      {placeholderDescription && (
-        <PlaceholderDialog
-          description={placeholderDescription}
-          open
-          onClose={handleClosePlaceholderDialog}
-        />
-      )}
-    </Box>
+    <PageActions
+      sx={sx}
+      leftActions={
+        <>
+          <SplitButton
+            variant='contained'
+            color='primary'
+            buttons={[
+              {children: 'Create entry', onClick: handleClickCreateEntry},
+              {
+                children: 'Create entry from template',
+                onClick: handleClickCreateEntry,
+              },
+              {
+                children: 'Create entry from schema',
+                onClick: handleClickCreateEntry,
+              },
+            ]}
+          />
+          <SplitButton
+            variant={'contained' as unknown as 'contained'}
+            color={'primary' as unknown as 'primary'}
+            buttons={[
+              {children: 'Upload files', onClick: handleClickUploadFiles},
+              {children: 'Upload via API', onClick: handleClickUploadFiles},
+              {
+                children: 'Create empty text file',
+                onClick: handleClickUploadFiles,
+              },
+            ]}
+          />
+          <SplitButton
+            variant={'outlined' as unknown as 'outlined'}
+            color={'primary' as unknown as 'primary'}
+            buttons={[
+              {children: 'Open in Jupyterlab', onClick: handleClickLaunch},
+              {children: 'Open in VS Code', onClick: handleClickLaunch},
+              {children: 'Open in another tool', disabled: true},
+            ]}
+          />
+        </>
+      }
+      rightActions={
+        <>
+          <Box sx={{flexGrow: 1}} />
+          <TextField
+            sx={{width: 400}}
+            size='small'
+            label='Go to file'
+            variant='outlined'
+          />
+          {children}
+          {placeholderDescription && (
+            <PlaceholderDialog
+              description={placeholderDescription}
+              open
+              onClose={handleClosePlaceholderDialog}
+            />
+          )}
+        </>
+      }
+    />
   )
 }

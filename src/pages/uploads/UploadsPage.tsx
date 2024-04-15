@@ -3,7 +3,7 @@ import {TextField} from '@mui/material'
 import Nav, {NavCurrent, NavDivider} from '../../components/navigation/Nav'
 import NavItem from '../../components/navigation/NavItem'
 import RecentNav from '../../components/navigation/RecentNav'
-import Page from '../../components/page/Page'
+import Page, {PageActions} from '../../components/page/Page'
 import Link from '../../components/routing/Link'
 import useRoute from '../../components/routing/useRoute'
 import UploadsActions from './UploadsActions'
@@ -36,13 +36,16 @@ export default function UploadsPage() {
         </Nav>
       }
     >
-      <UploadsActions sx={{mt: 4, mb: 2}} />
-      <TextField
-        sx={{mt: 2}}
-        fullWidth
-        size='small'
-        label='Search or filter results'
-        variant='outlined'
+      <PageActions
+        leftActions={<UploadsActions />}
+        rightActions={
+          <TextField
+            sx={{width: 400}}
+            size='small'
+            label='Search or filter projects'
+            variant='outlined'
+          />
+        }
       />
       <UploadsTableFilterMenu />
       <UploadsTable />

@@ -28,7 +28,7 @@ export default function ProcessStatus({status}: ProcessStatusProps) {
       icon = <ProcessingIcon color='warning' />
       break
     default:
-      icon = <CheckIcon color='action' />
+      icon = <CheckIcon color='success' />
   }
   return <Tooltip title={tooltips[status]}>{icon}</Tooltip>
 }

@@ -1,4 +1,4 @@
-import {TextField, Typography} from '@mui/material'
+import {Typography} from '@mui/material'
 
 import {PageTitle} from '../../components/page/Page'
 import useRouteData from '../../components/routing/useRouteData'
@@ -13,10 +13,7 @@ export default function UploadOverview() {
 
   return (
     <>
-      <PageTitle
-        title={upload_name as string}
-        actions={<UploadFilesDownload />}
-      />
+      <PageTitle title={upload_name as string} />
       <Typography sx={{mb: 4}}>
         Here we can have basic information about the upload: name, id,
         processing status, user, etc. But mostly it should be about root
@@ -24,13 +21,8 @@ export default function UploadOverview() {
         Similar to the github project landing page is slightly different from
         pages for files and sub-directories.
       </Typography>
-      <UploadActions sx={{my: 2}}>
-        <TextField
-          sx={{width: 400}}
-          size='small'
-          label='Go to file'
-          variant='outlined'
-        />
+      <UploadActions>
+        <UploadFilesDownload />
       </UploadActions>
       <UploadFilesTable data={data} navigatePath={(path) => ['files', path]} />
     </>

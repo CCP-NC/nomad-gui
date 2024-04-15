@@ -81,10 +81,11 @@ export default function UploadFilesNav({
       {...treeNavProps}
     >
       <TextField
-        sx={{px: 0.5, mt: 0.5}}
+        sx={{px: 0.5, mt: 0.5, '& label.Mui-focused': {display: 'none'}}}
         fullWidth
         size='small'
         label='Go to file'
+        InputLabelProps={{shrink: false}}
         variant='outlined'
       />
     </TreeNav>

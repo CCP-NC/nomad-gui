@@ -1,5 +1,5 @@
 import {Edit} from '@mui/icons-material'
-import {IconButton, Paper} from '@mui/material'
+import {Button, Paper} from '@mui/material'
 
 import JsonViewer from '../../components/fileviewer/JsonViewer'
 import {PageTitle} from '../../components/page/Page'
@@ -16,9 +16,9 @@ export const EntrySection = () => {
       <PageTitle
         title={fullMatch[fullMatch.length - 1].path}
         actions={
-          <IconButton aria-label='edit'>
-            <Edit />
-          </IconButton>
+          <Button startIcon={<Edit />} variant='contained'>
+            edit
+          </Button>
         }
       />
       <Paper sx={{padding: 2}}>
