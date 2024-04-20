@@ -1,5 +1,4 @@
 import {Box} from '@mui/material'
-import {useTheme} from '@mui/material/styles'
 import React, {PropsWithChildren} from 'react'
 
 import {SxProps} from '../../../utils/types'
@@ -35,7 +34,7 @@ export type ValueProps = {
 const Value = function Value(props: PropsWithChildren<ValueProps> & SxProps) {
   const {children, action, sx} = props
   const {value, fullWidth} = {...useField(), ...props}
-  const theme = useTheme()
+  // const theme = useTheme()
 
   const childrenElements = React.Children.toArray(children)
 
@@ -44,8 +43,9 @@ const Value = function Value(props: PropsWithChildren<ValueProps> & SxProps) {
       <Box
         sx={{
           width: fullWidth ? '100%' : undefined,
-          maxHeight: theme.typography.h4.lineHeight,
-          height: theme.typography.h4.lineHeight,
+          // TODO: what is this?
+          // maxHeight: theme.typography.h4.lineHeight,
+          // height: theme.typography.h4.lineHeight,
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'row',

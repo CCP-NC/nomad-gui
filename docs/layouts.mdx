@@ -1,0 +1,51 @@
+# Layouts
+
+## Applications
+
+- "overview" for entries (and sections)
+- "overview" for datasets (i.e. (?) uploads)
+- galery preview (or other entry previews)
+- dashboards (?) (at least we should unify at some point)
+
+## Features
+
+- multiple layouts per entity, e.g. for users with different roles
+
+## Elements
+
+```
+LayoutElement
+  # position and utility
+    - AbstractContainer
+        - Container
+        - Card
+    - Divider
+    - Text
+  # data
+    - AbstractProperty
+        - SubSection
+        - Quantity
+        - Reference
+    - JSON (i.e. for a section or the whole entry)
+    - Table (i.e. plus some kind of mapping)
+  # visuals
+    - FilePreview
+    - ImagePreview
+    - Plots
+  # specical elements
+    - H5View
+    - Workflow
+    - References
+    - special plots
+```
+
+## Implementation
+
+- **get the layout** from the entry's schema on the route API `useRouteData` call
+- compute a **request** for everything the layout displays and make another API call `useDataForRoute`
+- render **placeholders** for the layout while the data is loading
+- **render** the layout with the data
+- collect **changes** to properties while the user interacts with the layout
+- **send the changes** to the API on save (or on some other event, e.g. timer)
+- **update the layout** with new data from the backeck after save (or on some other event, e.g. timer)
+

@@ -68,20 +68,18 @@ function PageScrollableContent({
   return (
     <Box
       sx={{
-        display: 'flex',
         flexDirection: 'column',
         height: '100%',
-        width: '100%',
-        flexGrow: 2,
+        flexGrow: 1,
+        overflowX: 'auto',
       }}
     >
       <Box
         data-testid='scroll-container'
         ref={scrollRef}
         sx={{
-          flexGrow: 1,
           overflowY: 'auto',
-          width: '100%',
+          height: '100%',
         }}
       >
         <PageContainer disableGutters maxWidth={fullwidth ? false : 'lg'}>
@@ -109,10 +107,13 @@ const PageNavigationColumn = styled(Paper, {
   flexDirection: 'column',
   display: 'flex',
   height: '100%',
-  flexGrow: 1,
   overflowY: 'auto',
   borderRadius: 0,
   width: (theme.breakpoints.values.lg - theme.breakpoints.values.md) * 1.3,
+  flexShrink: 0,
+  borderBottom: 'none',
+  borderTop: 'none',
+  borderLeft: 'none',
 }))
 
 const PageSidebar = styled('div', {
@@ -141,7 +142,6 @@ const PageContentWithSidebar = styled('div')(({theme}) => ({
     flexDirection: 'column',
   },
   gap: theme.spacing(4),
-  width: '100%',
   marginTop: theme.spacing(2),
   marginBottom: theme.spacing(2),
 }))
@@ -151,6 +151,7 @@ const PageContent = styled('div', {
   slot: 'content',
 })(() => ({
   flexGrow: 1,
+  width: '100%',
 }))
 
 const PageTitleRoot = styled('div', {

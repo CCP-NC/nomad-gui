@@ -1,41 +1,51 @@
 import GoToIcon from '@mui/icons-material/ChevronRight'
-import {Button, Paper, Typography} from '@mui/material'
+import {Button, FormControl, Input, InputLabel, Typography} from '@mui/material'
 import path from 'path-browserify'
-import {PropsWithChildren, useMemo} from 'react'
+import {useMemo} from 'react'
 
+import {LayoutItem} from '../../components/layout/Item'
+import {Layout} from '../../components/layout/Layout'
+import {calculateRequestFromLayout} from '../../components/layout/useLayoutData'
 import {PageTitle} from '../../components/page/Page'
 import Link from '../../components/routing/Link'
 import useDataForRoute from '../../components/routing/useDataForRoute'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import {EntryRequest} from '../../models/requestModels'
+import {MSectionResponse} from '../../models/responseModels'
+import {Section} from '../../utils/metainfo'
 import entryRoute from './entryRoute'
 
-function Card({children}: PropsWithChildren) {
-  return <Paper sx={{padding: 2}}>{children}</Paper>
-}
+function EntryOverviewLayout() {
+  const {archive} = useRouteData(entryRoute)
+  const schema = (archive?.data as MSectionResponse)?.m_def as Section
+  const layout = schema?.m_annotations?.layout as unknown as
+    | LayoutItem
+    | undefined
+  const request = useMemo(() => {
+    const request = {
+      archive: {
+        data: {},
+      },
+    }
+    if (layout) {
+      calculateRequestFromLayout(layout, request.archive.data)
+    }
+    return request as EntryRequest
+  }, [layout])
+  const data = useDataForRoute({request, route: entryRoute})
 
-function MaterialCard() {
-  const request = useMemo(
-    () =>
-      ({
-        archive: {
-          material: '*',
-        },
-      } as EntryRequest), // TODO is the as EntryQuery really necessary
-    [],
-  )
-  const {data} = useDataForRoute({request, route: entryRoute})
-
-  if (!data) {
-    return <Card>loading..</Card>
+  if (!layout) {
+    return <Typography color={'error'}>No layout defined</Typography>
+  } else {
+    return (
+      <Layout
+        element={layout}
+        data={(data.data?.archive?.data as MSectionResponse) || {}}
+        loading={data.loading}
+      />
+    )
   }
-
-  return (
-    <Card>
-      <pre>{JSON.stringify(data?.archive?.material, null, 2)}</pre>
-    </Card>
-  )
 }
 
 export default function EntryOverview() {
@@ -67,7 +77,13 @@ export default function EntryOverview() {
         ELNs) like title, authors, description, tags, links, references. Here
         also all the schema specific cards will be.
       </Typography>
-      <MaterialCard />
+      <EntryOverviewLayout />
+      <FormControl variant='standard' fullWidth>
+        <InputLabel shrink disableAnimation>
+          The label
+        </InputLabel>
+        <Input value='test value' sx={{borderBottom: 'none'}} />
+      </FormControl>
     </>
   )
 }

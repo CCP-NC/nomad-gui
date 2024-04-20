@@ -29,7 +29,11 @@ const entryRoute: Route<EntryRequest, EntryResponse> = {
     upload_id: '*',
     process_status: '*',
     archive: {
-      '*': '*',
+      data: {
+        m_def: {
+          m_def: '*',
+        },
+      },
     },
   },
   lazyComponent: async () => import('./EntryPage'),

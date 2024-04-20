@@ -5,7 +5,7 @@ import {GraphResponse} from '../models/responseModels'
 import {JSONObject, JSONValue, PageBasedPagination} from './../utils/types'
 import * as syntheticApiData from './syntheticApi.data.json'
 
-export const getData = () => syntheticApiData as JSONObject
+export const getData = () => syntheticApiData as unknown as JSONObject
 
 function getEffectivePagination(pagination: PageBasedPagination): {
   page: number
@@ -64,7 +64,7 @@ function filterData(
 
   for (const [key, value] of Object.entries(request)) {
     const nextRequest = value as JSONObject | '*'
-    if (key.startsWith('m_')) {
+    if (key.startsWith('m_') && key !== 'm_def' && key !== 'm_annotations') {
       continue
     }
 

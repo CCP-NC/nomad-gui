@@ -1,5 +1,5 @@
 import {GraphResponse, MSectionResponse} from '../models/responseModels'
-import {JSONObject} from './types'
+import {JSONObject, JSONValue} from './types'
 
 export type Package = {
   section_definitions: {
@@ -11,6 +11,9 @@ export type Section = {
   m_raw: MSectionResponse
   m_resolved: boolean
   m_ref: string
+  m_annotations: {
+    [name: string]: JSONValue
+  }
 
   name: string
   base_sections: Section[]
@@ -136,6 +139,7 @@ export class Metainfo {
       m_raw: sectionResponse,
       m_resolved: false,
       m_ref: ref,
+      m_annotations: sectionResponse.m_annotations || {},
 
       name: sectionResponse.name,
 

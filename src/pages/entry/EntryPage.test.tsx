@@ -22,5 +22,5 @@ it('loads and initially renders', async () => {
   } as GraphResponse)
   await renderWithRouteData(entryRoute)
   expect(await screen.findAllByText('entry.archive.json')).toHaveLength(3)
-  expect(await screen.findByText(/gold/)).toBeInTheDocument()
+  expect(await screen.findByText(/Go to File/)).toBeInTheDocument()
 })

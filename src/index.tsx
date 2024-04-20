@@ -1,5 +1,6 @@
 import '@fontsource/titillium-web/400.css'
 import '@fontsource/titillium-web/700.css'
+import React from 'react'
 import ReactDOM from 'react-dom/client'
 
 import Routes from './Routes'
@@ -35,11 +36,11 @@ enableMocking().then(() => {
     document.getElementById('root') as HTMLElement,
   )
   root.render(
-    // <React.StrictMode>
-    <Theme>
-      <Routes />
-    </Theme>,
-    // </React.StrictMode>
+    <React.StrictMode>
+      <Theme>
+        <Routes />
+      </Theme>
+    </React.StrictMode>,
   )
 })
 

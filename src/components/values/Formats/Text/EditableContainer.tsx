@@ -1,5 +1,4 @@
-import {Box} from '@mui/material'
-import React, {useState} from 'react'
+import React from 'react'
 
 import {SxProps} from '../../../../utils/types'
 import useField from '../../Field/useField'
@@ -25,43 +24,13 @@ type TextValueProps = {
 const EditableContainer = function EditableContainer(
   props: TextValueProps & SxProps,
 ) {
-  const {children, input, error, sx} = props
+  const {children, input} = props
   const {editable} = useField()
-  const [editMode, setEditMode] = useState(false)
 
-  return (
-    <Box
-      tabIndex={editable ? 0 : undefined}
-      onFocus={
-        editable
-          ? () => {
-              setEditMode(true)
-            }
-          : undefined
-      }
-      onBlur={
-        editable
-          ? () => {
-              setEditMode(false)
-            }
-          : undefined
-      }
-      sx={{
-        padding: 0,
-        width: '100%',
-        minWidth: 0,
-        lineHeight: '1.4375em',
-        whiteSpace: 'nowrap',
-        overflow: 'hidden',
-        display: 'flex',
-        borderBottom: editable ? '1px solid' : undefined,
-        borderBottomColor: editable ? (error ? 'red' : 'gray') : undefined,
-        ...sx,
-      }}
-    >
-      {editMode ? input : children}
-    </Box>
-  )
+  if (editable) {
+    return input
+  }
+  return children
 }
 
 export default EditableContainer

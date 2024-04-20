@@ -10,7 +10,7 @@ import UnitProvider, {UnitProps} from '../units/UnitProvider'
 import {ValueType} from '../utils'
 import {fieldContext} from './useField'
 
-type FieldProps = {
+export type FieldProps = {
   /**
    * The raw value of the component
    */
@@ -43,16 +43,14 @@ type FieldProps = {
    * Show error
    */
   error?: boolean
-}
+} & UnitProps
 
 /**
  * A control designed to display values in various ways, such as plain text, numbers, date-time, or monospace IDs.
  * It allows you to customize the display of a value based on your specific requirements and add additional actions
  * to it. It can be configured to display its content differently based on its children.
  */
-const Field = function Field(
-  props: PropsWithChildren<FieldProps> & UnitProps & SxProps,
-) {
+const Field = function Field(props: PropsWithChildren<FieldProps> & SxProps) {
   const {
     label,
     value,
@@ -88,9 +86,9 @@ const Field = function Field(
       onUnitChanged={onUnitChanged}
     >
       <fieldContext.Provider value={{value, fullWidth, editable, onChange}}>
-        <Box width={'100%'}>
+        <Box width={fullWidth ? '100%' : undefined}>
           {label && (
-            <InputLabel error={error}>
+            <InputLabel error={error} shrink variant='standard' sx={{marginBottom: '-4px'}}>
               <Value
                 value={value}
                 fullWidth={fullWidth}

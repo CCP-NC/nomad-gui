@@ -1,16 +1,17 @@
 import {faker} from '@faker-js/faker'
 import fs from 'fs'
 import lodash from 'lodash'
+import {r} from 'msw/lib/glossary-de6278a9'
 import path from 'path'
+import {title} from 'process'
 import {fileURLToPath} from 'url'
 
 import {DirectoryResponse, FileResponse} from '../models/responseModels'
 import {JSONObject, JSONValue} from '../utils/types'
 
-function createEntry(mainfile_path: string): JSONObject {
+function createEntry(template: JSONObject): JSONObject {
   return {
     entry_id: faker.git.commitSha({length: 29}),
-    mainfile_path: mainfile_path,
     metadata: {
       entry_name: faker.lorem.sentence({min: 3, max: 15}),
       entry_type: faker.helpers.arrayElement([
@@ -41,11 +42,12 @@ function createEntry(mainfile_path: string): JSONObject {
       data: {
         m_def: {
           m_def:
-            '/metainfo/nomad.plugin.simulation/section_definitions/MySection',
+            '/metainfo/nomad.plugin.simulation/section_definitions/Simulation',
         },
         my_quantity: 'value',
       },
     },
+    ...template,
   }
 }
 
@@ -95,11 +97,11 @@ function createDirectory(
   }
 }
 
-function createUpload(
-  id: string,
-  entries: number,
-  overwrites: JSONObject = {},
-): JSONObject {
+function createUpload(entries: number, template: JSONObject = {}): JSONObject {
+  const upload = {
+    upload_id: faker.git.commitSha({length: 29}),
+    ...template,
+  }
   const uploadFiles = createDirectory(3, {}, 3, 10)
   const uploadEntries: {[key: string]: JSONObject} = {}
   function walkFiles(
@@ -120,8 +122,8 @@ function createUpload(
         index !== 7
       ) {
         const file = fileOrDirectory as FileResponse
-        const entry = createEntry(`${path}/${name}`)
-        entry.upload_id = id
+        const entry = createEntry({mainfile_path: `${path}/${name}`})
+        entry.upload_id = upload.upload_id
         file.entry = entry
         uploadEntries[entry.entry_id as string] = entry
       }
@@ -134,7 +136,6 @@ function createUpload(
   walkFiles(uploadFiles)
 
   return {
-    upload_id: id,
     upload_name: faker.lorem.sentence({min: 3, max: 15}),
     published: faker.datatype.boolean(),
     process_status: faker.helpers.arrayElement([
@@ -146,15 +147,14 @@ function createUpload(
     upload_create_time: faker.date.anytime().toISOString(),
     entries: uploadEntries,
     files: uploadFiles,
-    ...overwrites,
+    ...upload,
   }
 }
 
-function createUploadReal(id: string): JSONObject {
-  const entryId1 = faker.git.commitSha({length: 29})
-  const entry1: JSONValue = {
-    entry_id: entryId1,
-    upload_id: id,
+function createExampleUpload(): JSONObject {
+  const upload_id = faker.git.commitSha({length: 29})
+  const entry1 = createEntry({
+    upload_id,
     mainfile_path: '/simulation/cp2k/co2_probe_tip.out',
     metadata: {
       entry_name: 'CP2K calculation',
@@ -177,14 +177,17 @@ function createUploadReal(id: string): JSONObject {
       data: {
         m_def: {
           m_def:
-            '/metainfo/nomad.plugin.simulation/section_definitions/MySection',
+            '/metainfo/nomad.plugin.simulation/section_definitions/Simulation',
         },
+        description: 'This is a CP2K calculation of CO2 on Cu(110)',
         method: {
           m_def: {
             m_def:
               '/metainfo/nomad.plugin.simulation/section_definitions/Method',
           },
           program_name: 'CP2K',
+          method: 'DFT Simulation',
+          workflow: 'optimization',
         },
         system: {
           m_def: {
@@ -193,20 +196,27 @@ function createUploadReal(id: string): JSONObject {
           },
           formula_hill: 'CO2Cu255',
         },
-        calculation: {
-          m_def: {
-            m_def:
-              '/metainfo/nomad.plugin.simulation/section_definitions/Calculation',
+        calculation: [
+          {
+            m_def: {
+              m_def:
+                '/metainfo/nomad.plugin.simulation/section_definitions/Calculation',
+            },
+            energy_total: 1.13423e-23,
           },
-          energy_total: 1.13423e-23,
-        },
+          {
+            m_def: {
+              m_def:
+                '/metainfo/nomad.plugin.simulation/section_definitions/Calculation',
+            },
+            energy_total: 1.13219e-23,
+          },
+        ],
       },
     },
-  }
-  const entryId2 = faker.git.commitSha({length: 29})
-  const entry2: JSONValue = {
-    entry_id: entryId2,
-    upload_id: id,
+  })
+  const entry2 = createEntry({
+    upload_id,
     mainfile_path: '/experiment/afm/co2_cu110_100nm.spm',
     metadata: {
       entry_name: 'AFM scan',
@@ -252,69 +262,67 @@ function createUploadReal(id: string): JSONObject {
         },
       },
     },
-  }
-
-  const uploadFiles: JSONValue = {
-    m_is: 'Directory',
-    simulation: {
-      m_is: 'Directory',
-      cp2k: {
-        m_is: 'Directory',
-        'co2_probe_tip.out': {
-          m_is: 'File',
-          size: 591952,
-          entry: entry1,
-        },
-        'co2_probe_tip.in': {
-          m_is: 'File',
-          size: 4991,
-        },
-        'reftraj.xyz': {
-          m_is: 'File',
-          size: 474015,
-        },
-        BASIS_SET: {
-          m_is: 'File',
-          size: 126074,
-        },
-        POTENTIAL: {
-          m_is: 'File',
-          size: 128376,
-        },
-      },
-    },
-    experiment: {
-      m_is: 'Directory',
-      afm: {
-        m_is: 'Directory',
-        'co2_cu110_100nm.spm': {
-          m_is: 'File',
-          size: 2492184,
-          entry: entry2,
-        },
-        'co2_cu110_100nm.tif': {
-          m_is: 'File',
-          size: 993416,
-        },
-      },
-    },
-    'README.md': {
-      m_is: 'File',
-      size: 256317,
-    },
-  }
+  })
 
   return {
-    upload_id: id,
+    upload_id: upload_id,
     upload_name: 'Atomic Force Microscopy Experiment and Simulation on Cu110',
     published: false,
     process_status: 'SUCCESS',
     upload_create_time: faker.date.anytime().toISOString(),
     entries: {
-      [entryId1]: entry1,
-      [entryId2]: entry2,
+      [entry1.entry_id as string]: entry1,
+      [entry2.entry_id as string]: entry2,
     },
-    files: uploadFiles,
+    files: {
+      m_is: 'Directory',
+      simulation: {
+        m_is: 'Directory',
+        cp2k: {
+          m_is: 'Directory',
+          'co2_probe_tip.out': {
+            m_is: 'File',
+            size: 591952,
+            entry: entry1,
+          },
+          'co2_probe_tip.in': {
+            m_is: 'File',
+            size: 4991,
+          },
+          'reftraj.xyz': {
+            m_is: 'File',
+            size: 474015,
+          },
+          BASIS_SET: {
+            m_is: 'File',
+            size: 126074,
+          },
+          POTENTIAL: {
+            m_is: 'File',
+            size: 128376,
+          },
+        },
+      },
+      experiment: {
+        m_is: 'Directory',
+        afm: {
+          m_is: 'Directory',
+          'co2_cu110_100nm.spm': {
+            m_is: 'File',
+            size: 2492184,
+            entry: entry2,
+          },
+          'co2_cu110_100nm.tif': {
+            m_is: 'File',
+            size: 993416,
+          },
+        },
+      },
+      'README.md': {
+        m_is: 'File',
+        size: 256317,
+      },
+    },
   }
 }
 
@@ -354,16 +362,26 @@ function createSubSection(name: string, type: string, props: object = {}) {
   }
 }
 
-function createSection(
-  name: string,
-  baseSections: string[] = [],
-  quantities: {[name: string]: string} = {},
-  subSections: {[name: string]: string} = {},
-) {
+function createSection({
+  name,
+  baseSections = [],
+  quantities = {},
+  subSections = {},
+  annotations = {},
+  repeats = false,
+}: {
+  name: string
+  baseSections?: string[]
+  quantities?: {[name: string]: string}
+  subSections?: {[name: string]: string}
+  annotations?: {[name: string]: JSONValue}
+  repeats?: boolean
+}) {
   const section = {
     m_def: {
       m_def: '/metainfo/nomad.metainfo/section_definitions/Section',
     },
+    m_annotations: annotations,
     name,
     quantities: Object.entries(quantities).map(([name, type]) =>
       createQuantity(name, type),
@@ -400,81 +418,86 @@ function createSection(
 faker.seed(0)
 
 const data = {
-  uploads: {
-    ...(() => {
-      const id = faker.git.commitSha({length: 29})
-      return {[id]: createUploadReal(id)}
-    })(),
-    ...Array.from(Array(9).keys()).reduce((current) => {
-      const id = faker.git.commitSha({length: 29})
-      return {
-        ...current,
-        [id]: createUpload(id, 10),
-      }
-    }, {}),
-  },
+  uploads: [
+    createExampleUpload(),
+    ...Array.from(Array(9).keys()).map(() => createUpload(10)),
+  ].reduce(
+    (current, upload) => ({...current, [upload.upload_id as string]: upload}),
+    {},
+  ),
   metainfo: {
     'nomad.datamodel': {
       section_definitions: {
-        EntryArchive: createSection(
-          'EntryArchive',
-          [],
-          {entry_name: 'str', entry_id: 'str'},
-          {
+        EntryArchive: createSection({
+          name: 'EntryArchive',
+          quantities: {entry_name: 'str', entry_id: 'str'},
+          subSections: {
             data: '/metainfo/nomad.datamodel/section_definitions/EntryData',
             material:
               '/metainfo/nomad.datamodel.material_properties/section_definitions/Material',
           },
-        ),
-        EntryData: createSection('EntryData'),
+        }),
+        EntryData: createSection({name: 'EntryData'}),
       },
     },
     'nomad.datamodel.material_properties': {
       section_definitions: {
-        Material: createSection('Material', [], {formula: 'str'}),
+        Material: createSection({
+          name: 'Material',
+          quantities: {formula: 'str'},
+        }),
       },
     },
     'nomad.plugin.afm': {
       section_definitions: {
-        AFM: createSection(
-          'AFM',
-          ['/metainfo/nomad.datamodel/section_definitions/EntryData'],
-          {},
-          {
+        AFM: createSection({
+          name: 'AFM',
+          baseSections: [
+            '/metainfo/nomad.datamodel/section_definitions/EntryData',
+          ],
+          subSections: {
             device: '/metainfo/nomad.plugin.afm/section_definitions/Device',
             system:
               '/metainfo/nomad.plugin.simulation/section_definitions/System',
             experiment:
               '/metainfo/nomad.plugin.afm/section_definitions/Experiment',
           },
-        ),
-        Device: createSection(
-          'Device',
-          ['/metainfo/nomad.datamodel/section_definitions/MSection'],
-          {
+        }),
+        Device: createSection({
+          name: 'Device',
+          baseSections: [
+            '/metainfo/nomad.datamodel/section_definitions/MSection',
+          ],
+          quantities: {
             manufacturer: 'str',
             model: 'str',
           },
-        ),
-        System: createSection(
-          'System',
-          ['/metainfo/nomad.plugin.simulation/section_definitions/System'],
-          {formula_hill: 'str'},
-        ),
-        Experiment: createSection(
-          'Experiment',
-          ['/metainfo/nomad.datamodel/section_definitions/MSection'],
-          {scan_mode: 'float'},
-        ),
+        }),
+        System: createSection({
+          name: 'System',
+          baseSections: [
+            '/metainfo/nomad.plugin.simulation/section_definitions/System',
+          ],
+          quantities: {formula_hill: 'str'},
+        }),
+        Experiment: createSection({
+          name: 'Experiment',
+          baseSections: [
+            '/metainfo/nomad.datamodel/section_definitions/MSection',
+          ],
+          quantities: {scan_mode: 'float'},
+        }),
       },
     },
     'nomad.plugin.simulation': {
       section_definitions: {
-        MySection: createSection(
-          'MySection',
-          ['/metainfo/nomad.datamodel/section_definitions/EntryData'],
-          {my_quantity: 'str'},
-          {
+        Simulation: createSection({
+          name: 'Simulation',
+          baseSections: [
+            '/metainfo/nomad.datamodel/section_definitions/EntryData',
+          ],
+          quantities: {description: 'str'},
+          subSections: {
             method:
               '/metainfo/nomad.plugin.simulation/section_definitions/Method',
             system:
@@ -482,22 +505,140 @@ const data = {
             calculation:
               '/metainfo/nomad.plugin.simulation/section_definitions/Calculation',
           },
-        ),
-        Method: createSection(
-          'Method',
-          ['/metainfo/nomad.datamodel/section_definitions/MSection'],
-          {program_name: 'str'},
-        ),
-        System: createSection(
-          'System',
-          ['/metainfo/nomad.datamodel/section_definitions/MSection'],
-          {formula_hill: 'str'},
-        ),
-        Calculation: createSection(
-          'Calculation',
-          ['/metainfo/nomad.datamodel/section_definitions/MSection'],
-          {energy_total: 'float'},
-        ),
+          annotations: {
+            layout: {
+              type: 'container',
+              children: [
+                {
+                  type: 'richText',
+                  xs: 12,
+                  quantity: 'description',
+                },
+                {
+                  type: 'text',
+                  xs: 12,
+                  content: 'Simulation input',
+                  props: {
+                    variant: 'h1',
+                  },
+                },
+                {
+                  type: 'card',
+                  xs: 12,
+                  md: 4,
+                  title: 'Method',
+                  children: [
+                    {
+                      type: 'quantity',
+                      xs: 12,
+                      props: {
+                        label: 'summary',
+                      },
+                      quantity: 'method.method',
+                    },
+                    {
+                      xs: 12,
+                      type: 'quantity',
+                      props: {
+                        label: 'used code',
+                        editable: true,
+                      },
+                      quantity: 'method.program_name',
+                    },
+                    {
+                      xs: 12,
+                      type: 'quantity',
+                      props: {
+                        editable: true,
+                      },
+                      quantity: 'method.workflow',
+                    },
+                  ],
+                },
+                {
+                  type: 'card',
+                  xs: 12,
+                  md: 8,
+                  title: 'System',
+                  children: [
+                    {
+                      type: 'quantity',
+                      xs: 12,
+                      md: 6,
+                      props: {
+                        label: 'formula hill',
+                        editable: true,
+                      },
+                      quantity: 'system.formula_hill',
+                    },
+                    {
+                      type: 'text',
+                      xs: 12,
+                      md: 6,
+                      content:
+                        'Here we could add the system viewer ' +
+                        'X '.repeat(500),
+                    },
+                  ],
+                },
+                {
+                  type: 'text',
+                  xs: 12,
+                  md: 12,
+                  content: 'Simulation output',
+                  props: {
+                    variant: 'h1',
+                  },
+                },
+                {
+                  type: 'subSection',
+                  subSection: 'calculation',
+                  title: 'Calculation',
+                  repeats: true,
+                  xs: 12,
+                  layout: {
+                    type: 'card',
+                    title: 'Calculation',
+                    xs: 12,
+                    md: 6,
+                    children: [
+                      {
+                        type: 'quantity',
+                        xs: 12,
+                        props: {
+                          label: 'total energy',
+                        },
+                        quantity: 'energy_total',
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        }),
+        Method: createSection({
+          name: 'Method',
+          baseSections: [
+            '/metainfo/nomad.datamodel/section_definitions/MSection',
+          ],
+          quantities: {program_name: 'str', workflow: 'str', method: 'str'},
+        }),
+        System: createSection({
+          name: 'System',
+          baseSections: [
+            '/metainfo/nomad.datamodel/section_definitions/MSection',
+          ],
+          quantities: {formula_hill: 'str'},
+        }),
+        Calculation: createSection({
+          name: 'Calculation',
+          repeats: true,
+          baseSections: [
+            '/metainfo/nomad.datamodel/section_definitions/MSection',
+          ],
+          quantities: {energy_total: 'float'},
+        }),
       },
     },
   },

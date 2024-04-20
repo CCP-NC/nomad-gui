@@ -229,4 +229,27 @@ describe('archive', () => {
       },
     })
   })
+
+  it('allows to query the definition', () => {
+    const response = callSyntheticApi({
+      uploads: {p0: {entries: {e0: {archive: {m_def: '*'}}}}},
+    })
+    const upload = response.uploads?.p0 as UploadResponse
+    const entry = upload.entries?.e0 as EntryResponse
+    const archive = entry.archive
+    expect(archive).toHaveProperty('m_def')
+    expect(archive?.m_def?.m_def).toBe(
+      'metainfo/package/section_definitions/Section',
+    )
+    expect(response).toHaveProperty('metainfo')
+    expect(response.metainfo).toEqual({
+      package: {
+        section_definitions: {
+          Section: {
+            name: 'Section',
+          },
+        },
+      },
+    })
+  })
 })
