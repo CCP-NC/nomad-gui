@@ -11,6 +11,7 @@ variables:
   DOCKER_TAG: ${CI_COMMIT_REF_SLUG}
   DOCKER_HOST: tcp://docker-dind:2375
   DOCKER_TLS_CERTDIR: ''
+  CI_DEBUG_SERVICES: 'false' # set to true to enable service container logs
 
 workflow:
   rules:
@@ -45,7 +46,8 @@ build:
   stage: build
   image: node
   script:
-    - npm run build -- --base /prod/v2/gui > build.log 2>&1 || true # Redirect build output to a log file
+    # TODO: add -- --base /prod/v2/gui back later
+    - npm run build > build.log 2>&1 || true # Redirect build output to a log file
     - |
       if grep -q "Some chunks are larger than" build.log; then
         echo "Build failed due to some chunks being too large. Consider dynamic imports"
@@ -56,6 +58,31 @@ build:
     when: on_success
     paths:
       - build/
+
+.api_build:
+  stage: build
+  tags:
+    - docker-builder
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: ['']
+  variables:
+    GIT_SUBMODULE_STRATEGY: recursive
+    GIT_SUBMODULE_DEPTH: 1
+    GIT_SUBMODULE_UPDATE_FLAGS: --jobs 4
+  before_script:
+    - echo "{\"auths\":{\"${CI_REGISTRY}\":{\"auth\":\"$(printf "%s:%s" "${CI_REGISTRY_USER}" "${CI_REGISTRY_PASSWORD}" | base64 | tr -d '\n')\"},\"$CI_DEPENDENCY_PROXY_SERVER\":{\"auth\":\"$(printf "%s:%s" ${CI_DEPENDENCY_PROXY_USER} "${CI_DEPENDENCY_PROXY_PASSWORD}" | base64 | tr -d '\n')\"}}}" > /kaniko/.docker/config.json
+
+build distribution:
+  extends: .api_build
+  script:
+    - echo ${IMAGE_TAG}
+    - /kaniko/executor
+      --context "${CI_PROJECT_DIR}/infra"
+      --dockerfile "${CI_PROJECT_DIR}/infra/Dockerfile"
+      --destination "${CI_REGISTRY_IMAGE}:${DOCKER_TAG}-api-e2e"
+  rules:
+    - when: on_success
 
 linting:
   stage: test
@@ -81,6 +108,41 @@ tests:
       coverage_report:
         coverage_format: cobertura
         path: cobertura-coverage.xml
+
+e2e_tests:
+  stage: test
+  image: mcr.microsoft.com/playwright:v1.41.2-jammy
+  services:
+    - name: ${CI_REGISTRY_IMAGE}:${DOCKER_TAG}-api-e2e
+      alias: backend
+    - name: rabbitmq:3.11.5
+      alias: rabbitmq
+    - name: docker.elastic.co/elasticsearch/elasticsearch:7.17.1
+      alias: elastic
+      command:
+        - bash
+        - '-c'
+        - ES_JAVA_OPTS="-Xms512m -Xmx512m" docker-entrypoint.sh elasticsearch -Ediscovery.type=single-node -Expack.security.enabled=false
+    - name: mongo:5.0.6
+      alias: mongo
+  variables:
+    RABBITMQ_ERLANG_COOKIE: SWQOKODSQALRPCLNMEQG
+    RABBITMQ_DEFAULT_USER: rabbitmq
+    RABBITMQ_DEFAULT_PASS: rabbitmq
+    RABBITMQ_DEFAULT_VHOST: /
+    NOMAD_RABBITMQ_HOST: rabbitmq
+    NOMAD_ELASTIC_HOST: elastic
+    NOMAD_MONGO_HOST: mongo
+    NOMAD_NORMALIZE_SPRINGER_DB_PATH: /nomad/fairdi/db/data/springer.msg
+  script:
+    - sh infra/health_check.sh
+    - npm ci
+    - npm run test:e2e
+  artifacts:
+    expire_in: 1 days
+    when: always
+    paths:
+      - test-results/
 
 deploy:
   stage: deploy
@@ -111,10 +173,3 @@ deploy:
     - if: $CI_COMMIT_BRANCH != "develop"
       when: manual
       allow_failure: true
-# e2e_tests:
-#   stage: test
-#   image: mcr.microsoft.com/playwright:v1.41.2-jammy
-#   parallel: 3
-#   script:
-#     - npm ci
-#     - npm run test:e2e --shard=$CI_NODE_INDEX/$CI_NODE_TOTAL

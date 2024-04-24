@@ -15,7 +15,10 @@ async function enableMocking() {
   }
   const {httpWorker} = await import('./mocks/httpWorker')
   const serviceWorker = ENV.MODE === 'production' && {
-    url: `${ENV.BASE_URL}/mockServiceWorker.js`,
+    url:
+      ENV.BASE_URL == '/'
+        ? `${ENV.BASE_URL}mockServiceWorker.js`
+        : `${ENV.BASE_URL}/mockServiceWorker.js`,
   }
   await httpWorker.start({
     ...(serviceWorker ? {serviceWorker} : {}),
