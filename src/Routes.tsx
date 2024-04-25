@@ -36,7 +36,7 @@ const rootRoute = {
 
 export default function Routes() {
   const props = {} as RouterOptions
-  if (ENV.MODE === 'production' && ENV.BASE_URL != '/') {
+  if (ENV.MODE === 'production' && ENV.BASE_URL !== '/') {
     props.base = ENV.BASE_URL
   }
   return <Router route={rootRoute} loader={loader} {...props} />
