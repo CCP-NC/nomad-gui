@@ -1,20 +1,26 @@
 import {Skeleton} from '@mui/material'
+import {useRef} from 'react'
 
 import {LayoutItem} from '../layout/Item'
 import Editor from '../richText/RichTextEditor'
-import {ValueType} from '../values/utils'
 import {AbstractQuantity} from './QuantityEditor'
-import useSection from './useSection'
+import {useProperty} from './useSection'
 
 export type RichText = AbstractQuantity & {
   type: 'richText'
 }
 
 export default function RichTextEditor({layout}: {layout: LayoutItem}) {
-  const {value, loading} = useSection<ValueType>()
   const richText = layout as RichText
+  const {value, loading, onChange} = useProperty<string>(richText.quantity)
+  const initialValueRef = useRef<string | undefined>(undefined)
+
+  if (!initialValueRef.current && value) {
+    initialValueRef.current = value
+  }
+
   const richtTextElement = (
-    <Editor initialValue={value(richText.quantity) as string} />
+    <Editor initialValue={initialValueRef.current} onChange={onChange} />
   )
   if (loading) {
     return <Skeleton width={'100%'}>{richtTextElement}</Skeleton>

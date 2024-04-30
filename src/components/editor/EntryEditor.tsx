@@ -1,4 +1,4 @@
-import {useMemo} from 'react'
+import {useEffect, useMemo, useState} from 'react'
 
 import {EntryRequest, MSectionRequest} from '../../models/requestModels'
 import {EntryResponse, MSectionResponse} from '../../models/responseModels'
@@ -6,6 +6,7 @@ import {LayoutItem} from '../layout/Item'
 import useDataForRoute from '../routing/useDataForRoute'
 import {AbstractQuantity} from './QuantityEditor'
 import SectionEditor from './SectionEditor'
+import {Change, editorContext} from './useEditor'
 
 /**
  * Traverses the given layout spec element populates the given request object with
@@ -69,6 +70,8 @@ export type EntryEditorProps = {
  * controlled saves or periodic updates through the API.
  */
 export default function EntryEditor({layout}: EntryEditorProps) {
+  const [changes, setChanges] = useState<Change<unknown>[]>([])
+
   const request = useMemo(() => {
     const request = {
       archive: {
@@ -80,13 +83,43 @@ export default function EntryEditor({layout}: EntryEditorProps) {
     }
     return request as EntryRequest
   }, [layout])
+
   const data = useDataForRoute<EntryRequest, EntryResponse>({request})
 
+  const contextValue = useMemo(
+    () => ({
+      submitChange: (change: Change<unknown>) => {
+        setChanges((changes) => {
+          if (changes.length === 0) {
+            return [change]
+          }
+
+          if (
+            changes[changes.length - 1].qualifiedProperty ===
+            change.qualifiedProperty
+          ) {
+            return [...changes.slice(0, -1), change]
+          }
+
+          return [...changes, change]
+        })
+      },
+    }),
+    [setChanges],
+  )
+
+  useEffect(() => {
+    // eslint-disable-next-line no-console
+    console.log('Changes:', changes)
+  }, [changes])
+
   return (
-    <SectionEditor
-      layout={layout}
-      data={(data.data?.archive?.data as MSectionResponse) || {}}
-      loading={data.loading}
-    />
+    <editorContext.Provider value={contextValue}>
+      <SectionEditor
+        layout={layout}
+        data={(data.data?.archive?.data as MSectionResponse) || {}}
+        loading={data.loading}
+      />
+    </editorContext.Provider>
   )
 }

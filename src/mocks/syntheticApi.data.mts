@@ -1,9 +1,7 @@
 import {faker} from '@faker-js/faker'
 import fs from 'fs'
 import lodash from 'lodash'
-import {r} from 'msw/lib/glossary-de6278a9'
 import path from 'path'
-import {title} from 'process'
 import {fileURLToPath} from 'url'
 
 import {DirectoryResponse, FileResponse} from '../models/responseModels'
@@ -368,7 +366,6 @@ function createSection({
   quantities = {},
   subSections = {},
   annotations = {},
-  repeats = false,
 }: {
   name: string
   baseSections?: string[]

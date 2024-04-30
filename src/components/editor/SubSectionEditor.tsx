@@ -3,11 +3,12 @@ import Grid from '@mui/material/Unstable_Grid2'
 import {useCallback} from 'react'
 
 import {MSectionResponse} from '../../models/responseModels'
+import {splice} from '../../utils/utils'
 import {Card} from '../layout/CardItem'
 import {Container} from '../layout/ContainerItem'
 import Item, {AbstractContainer, LayoutItem} from '../layout/Item'
 import SectionEditor from './SectionEditor'
-import useSection from './useSection'
+import {useProperty} from './useSection'
 import {subSectionContext} from './useSubSection'
 
 export type SubSection = AbstractContainer & {
@@ -20,21 +21,49 @@ export type SubSection = AbstractContainer & {
   layout: Container | Card
 }
 
+type SubSectionData = MSectionResponse | MSectionResponse[] | undefined
+
 /**
  * Renders all sections in a sub section including actions to modify
  * the sub section. Uses SectionEditor to render each sub section.
  */
 export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
-  const {value, loading} = useSection<MSectionResponse | MSectionResponse[]>()
   const subSection = layout as SubSection
-  const subSectionData = value(subSection.subSection)
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const remove = useCallback((index?: number) => {}, [])
+  const {value, loading, onChange, qualifiedProperty} =
+    useProperty<SubSectionData>(subSection.subSection)
+
+  const handleRemove = useCallback(
+    (index?: number) => {
+      if (subSection.repeats) {
+        if (index === undefined) {
+          throw new Error(
+            'Update operation on repeating sub section without index',
+          )
+        }
+        onChange(splice(value as MSectionResponse[], index, 1))
+      } else {
+        onChange(undefined)
+      }
+    },
+    [onChange, value, subSection],
+  )
+
+  const handleAdd = useCallback(() => {
+    if (subSection.repeats) {
+      onChange([...(value as MSectionResponse[]), {}])
+    } else {
+      onChange({})
+    }
+  }, [onChange, value, subSection])
 
   if (loading) {
     return (
       <Skeleton width='100%'>
-        <SectionEditor layout={subSection.layout} loading={true} />
+        <SectionEditor
+          layout={subSection.layout}
+          loading={true}
+          containingQualifiedSubSection={qualifiedProperty}
+        />
       </Skeleton>
     )
   }
@@ -43,41 +72,41 @@ export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
     return (
       <>
         <Grid container spacing={2}>
-          {(subSectionData as MSectionResponse[]).map(
-            (subSectionData, index) => (
-              <Item key={index} layout={subSection.layout}>
-                <subSectionContext.Provider
-                  key={index}
-                  value={{remove: () => remove(index)}}
-                >
-                  <SectionEditor
-                    layout={subSection.layout}
-                    data={subSectionData}
-                    loading={loading}
-                  />
-                </subSectionContext.Provider>
-              </Item>
-            ),
-          )}
+          {(value as MSectionResponse[]).map((value, index) => (
+            <Item key={index} layout={subSection.layout}>
+              <subSectionContext.Provider
+                key={index}
+                value={{remove: () => handleRemove(index)}}
+              >
+                <SectionEditor
+                  layout={subSection.layout}
+                  data={value}
+                  loading={loading}
+                  containingQualifiedSubSection={qualifiedProperty}
+                />
+              </subSectionContext.Provider>
+            </Item>
+          ))}
         </Grid>
-        <Button variant='contained' sx={{marginTop: 2}}>
+        <Button variant='contained' sx={{marginTop: 2}} onClick={handleAdd}>
           Add {subSection.title || subSection.subSection}
         </Button>
       </>
     )
   }
 
-  if (subSectionData === undefined) {
+  if (value === undefined) {
     return <Button>Add {subSection.title || subSection.subSection}</Button>
-  } else {
-    return (
-      <subSectionContext.Provider value={{remove}}>
-        <SectionEditor
-          layout={subSection.layout}
-          loading={loading}
-          data={subSectionData as MSectionResponse}
-        />
-      </subSectionContext.Provider>
-    )
   }
+
+  return (
+    <subSectionContext.Provider value={{remove: handleRemove}}>
+      <SectionEditor
+        layout={subSection.layout}
+        loading={loading}
+        data={value as MSectionResponse}
+        containingQualifiedSubSection={qualifiedProperty}
+      />
+    </subSectionContext.Provider>
+  )
 }

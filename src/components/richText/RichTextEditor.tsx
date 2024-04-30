@@ -26,7 +26,8 @@ import {
   FOCUS_COMMAND,
   LexicalEditor,
 } from 'lexical'
-import {useCallback, useEffect, useState} from 'react'
+import {useCallback, useEffect, useRef, useState} from 'react'
+import {useCounter, useDebounce} from 'react-use'
 
 import ToolbarPlugin from './ToolbarPlugin'
 import TreeViewPlugin from './TreeViewPlugin'
@@ -117,17 +118,43 @@ function Editor({onChange, initialValue}: RichTextEditorProps) {
     setShowDev((prev) => !prev)
   }, [setShowDev])
 
+  const readHTMLRef = useRef<ReadHTMLFn | null>(null)
+  const currentHTMLRef = useRef<string | null>(null)
+  const [counter, {inc}] = useCounter(0)
+
   const handleChange = useCallback(
-    (state: EditorState, editor: LexicalEditor) => {
-      const readHTML = (setHTML: (html: string) => void) => {
+    (state: EditorState, editor: LexicalEditor, tags: Set<string>) => {
+      if (!initialValue) {
+        return
+      }
+      if (tags.has('selection') || tags.has('focus')) {
+        return
+      }
+      readHTMLRef.current = (setHTML: (html: string) => void) => {
         state.read(() => {
           const html = $generateHtmlFromNodes(editor)
           setHTML(html)
         })
       }
-      onChange?.(readHTML)
+      inc()
     },
-    [onChange],
+    [readHTMLRef, initialValue, inc],
+  )
+
+  useDebounce(
+    () => {
+      if (readHTMLRef.current) {
+        readHTMLRef.current((html) => {
+          if (currentHTMLRef.current === html) {
+            return
+          }
+          currentHTMLRef.current = html
+          onChange?.(html)
+        })
+      }
+    },
+    500,
+    [readHTMLRef, onChange, counter],
   )
 
   return (
@@ -164,7 +191,7 @@ function Editor({onChange, initialValue}: RichTextEditorProps) {
       </CardContent>
       <HistoryPlugin />
       <AutoFocusPlugin />
-      <OnChangePlugin onChange={handleChange} />
+      <OnChangePlugin onChange={handleChange} ignoreSelectionChange />
       {showDev && (
         <CardActions
           sx={{
@@ -182,8 +209,10 @@ function Editor({onChange, initialValue}: RichTextEditorProps) {
   )
 }
 
+type ReadHTMLFn = (setHTML: (html: string) => void) => void
+
 export type RichTextEditorProps = {
-  onChange?: (readHTML: (setHTML: (html: string) => void) => void) => void
+  onChange?: (html: string) => void
   initialValue?: string
 }
 

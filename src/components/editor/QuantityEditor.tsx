@@ -3,7 +3,7 @@ import {Skeleton} from '@mui/material'
 import {AbstractItem, LayoutItem} from '../layout/Item'
 import Field, {FieldProps} from '../values/Field/Field'
 import {ValueType} from '../values/utils'
-import useSection from './useSection'
+import {useProperty} from './useSection'
 
 export type AbstractQuantity = AbstractItem & {
   quantity: string
@@ -20,14 +20,15 @@ export type Quantity = AbstractQuantity & {
  * context of an SectionEditor.
  */
 export default function QuantityEditor({layout}: {layout: LayoutItem}) {
-  const {value, loading} = useSection<ValueType>()
   const quantity = layout as Quantity
+  const {value, loading, onChange} = useProperty<ValueType>(quantity.quantity)
   const fieldElement = (
     <Field
       fullWidth
       label={quantity.quantity}
       {...quantity.props}
-      value={value(quantity.quantity)}
+      value={value || ''} // TODO Field have no way to handle undefined, default values, etc.
+      onChange={(value) => onChange(value)}
     />
   )
   if (loading) {

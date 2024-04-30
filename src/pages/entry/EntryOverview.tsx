@@ -1,5 +1,5 @@
 import GoToIcon from '@mui/icons-material/ChevronRight'
-import {Button, FormControl, Input, InputLabel, Typography} from '@mui/material'
+import {Button, Typography} from '@mui/material'
 import path from 'path-browserify'
 
 import EntryEditor from '../../components/editor/EntryEditor'
@@ -56,12 +56,6 @@ export default function EntryOverview() {
         also all the schema specific cards will be.
       </Typography>
       <EntryOverviewEditor />
-      <FormControl variant='standard' fullWidth>
-        <InputLabel shrink disableAnimation>
-          The label
-        </InputLabel>
-        <Input value='test value' sx={{borderBottom: 'none'}} />
-      </FormControl>
     </>
   )
 }

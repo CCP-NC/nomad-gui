@@ -88,7 +88,12 @@ const Field = function Field(props: PropsWithChildren<FieldProps> & SxProps) {
       <fieldContext.Provider value={{value, fullWidth, editable, onChange}}>
         <Box width={fullWidth ? '100%' : undefined}>
           {label && (
-            <InputLabel error={error} shrink variant='standard' sx={{marginBottom: '-4px'}}>
+            <InputLabel
+              error={error}
+              shrink
+              variant='standard'
+              sx={{marginBottom: '-4px'}}
+            >
               <Value
                 value={value}
                 fullWidth={fullWidth}
