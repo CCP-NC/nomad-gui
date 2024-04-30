@@ -7,7 +7,7 @@ export type Divider = AbstractItem & {
   props?: DividerProps
 }
 
-export default function DividerItem({element}: {element: LayoutItem}) {
-  const divider = element as Divider
+export default function DividerItem({layout}: {layout: LayoutItem}) {
+  const divider = layout as Divider
   return <MUIDivider {...divider.props} />
 }

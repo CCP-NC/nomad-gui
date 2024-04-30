@@ -7,13 +7,13 @@ export type Container = AbstractContainer & {
   type: 'container'
 }
 
-export default function ContainerItem({element}: {element: LayoutItem}) {
-  const container = element as Container
+export default function ContainerItem({layout}: {layout: LayoutItem}) {
+  const container = layout as Container
   return (
     <Grid container spacing={2}>
       {container.children.map((child, index) => (
-        <Item element={child} key={index}>
-          <Layout element={child} />
+        <Item layout={child} key={index}>
+          <Layout layout={child} />
         </Item>
       ))}
     </Grid>

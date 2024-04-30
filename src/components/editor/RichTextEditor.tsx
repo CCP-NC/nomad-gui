@@ -1,18 +1,18 @@
 import {Skeleton} from '@mui/material'
 
+import {LayoutItem} from '../layout/Item'
 import Editor from '../richText/RichTextEditor'
 import {ValueType} from '../values/utils'
-import {LayoutItem} from './Item'
-import {AbstractQuantity} from './QuantityItem'
-import {useLayoutData} from './useLayoutData'
+import {AbstractQuantity} from './QuantityEditor'
+import useSection from './useSection'
 
 export type RichText = AbstractQuantity & {
   type: 'richText'
 }
 
-export default function RichTextItem({element}: {element: LayoutItem}) {
-  const {value, loading} = useLayoutData<ValueType>()
-  const richText = element as RichText
+export default function RichTextEditor({layout}: {layout: LayoutItem}) {
+  const {value, loading} = useSection<ValueType>()
+  const richText = layout as RichText
   const richtTextElement = (
     <Editor initialValue={value(richText.quantity) as string} />
   )

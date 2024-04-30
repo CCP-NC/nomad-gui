@@ -9,7 +9,7 @@ export type Field = AbstractItem & {
   props?: FieldProps
 }
 
-export default function FieldItem({element}: {element: LayoutItem}) {
-  const card = element as Field
+export default function FieldItem({layout}: {layout: LayoutItem}) {
+  const card = layout as Field
   return <ValuesField fullWidth {...card.props} value={card.value} />
 }

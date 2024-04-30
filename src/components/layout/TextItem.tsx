@@ -8,7 +8,7 @@ export type Text = AbstractItem & {
   props?: TypographyProps
 }
 
-export default function TextItem({element}: {element: LayoutItem}) {
-  const text = element as Text
+export default function TextItem({layout}: {layout: LayoutItem}) {
+  const text = layout as Text
   return <Typography {...text.props}>{text.content}</Typography>
 }

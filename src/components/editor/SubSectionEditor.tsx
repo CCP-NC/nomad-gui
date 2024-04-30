@@ -3,12 +3,12 @@ import Grid from '@mui/material/Unstable_Grid2'
 import {useCallback} from 'react'
 
 import {MSectionResponse} from '../../models/responseModels'
-import {Card} from './CardItem'
-import {Container} from './ContainerItem'
-import Item, {AbstractContainer, LayoutItem} from './Item'
-import {Layout} from './Layout'
-import {useLayoutData} from './useLayoutData'
-import {subSectionItemContext} from './useSubSectionItem'
+import {Card} from '../layout/CardItem'
+import {Container} from '../layout/ContainerItem'
+import Item, {AbstractContainer, LayoutItem} from '../layout/Item'
+import SectionEditor from './SectionEditor'
+import useSection from './useSection'
+import {subSectionContext} from './useSubSection'
 
 export type SubSection = AbstractContainer & {
   type: 'subSection'
@@ -20,11 +20,13 @@ export type SubSection = AbstractContainer & {
   layout: Container | Card
 }
 
-export default function SubSectionItem({element}: {element: LayoutItem}) {
-  const {value, loading} = useLayoutData<
-    MSectionResponse | MSectionResponse[]
-  >()
-  const subSection = element as SubSection
+/**
+ * Renders all sections in a sub section including actions to modify
+ * the sub section. Uses SectionEditor to render each sub section.
+ */
+export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
+  const {value, loading} = useSection<MSectionResponse | MSectionResponse[]>()
+  const subSection = layout as SubSection
   const subSectionData = value(subSection.subSection)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const remove = useCallback((index?: number) => {}, [])
@@ -32,7 +34,7 @@ export default function SubSectionItem({element}: {element: LayoutItem}) {
   if (loading) {
     return (
       <Skeleton width='100%'>
-        <Layout element={subSection.layout} />
+        <SectionEditor layout={subSection.layout} loading={true} />
       </Skeleton>
     )
   }
@@ -43,13 +45,17 @@ export default function SubSectionItem({element}: {element: LayoutItem}) {
         <Grid container spacing={2}>
           {(subSectionData as MSectionResponse[]).map(
             (subSectionData, index) => (
-              <Item key={index} element={subSection.layout}>
-                <subSectionItemContext.Provider
+              <Item key={index} layout={subSection.layout}>
+                <subSectionContext.Provider
                   key={index}
                   value={{remove: () => remove(index)}}
                 >
-                  <Layout element={subSection.layout} data={subSectionData} />
-                </subSectionItemContext.Provider>
+                  <SectionEditor
+                    layout={subSection.layout}
+                    data={subSectionData}
+                    loading={loading}
+                  />
+                </subSectionContext.Provider>
               </Item>
             ),
           )}
@@ -65,12 +71,13 @@ export default function SubSectionItem({element}: {element: LayoutItem}) {
     return <Button>Add {subSection.title || subSection.subSection}</Button>
   } else {
     return (
-      <subSectionItemContext.Provider value={{remove}}>
-        <Layout
-          element={subSection.layout}
+      <subSectionContext.Provider value={{remove}}>
+        <SectionEditor
+          layout={subSection.layout}
+          loading={loading}
           data={subSectionData as MSectionResponse}
         />
-      </subSectionItemContext.Provider>
+      </subSectionContext.Provider>
     )
   }
 }

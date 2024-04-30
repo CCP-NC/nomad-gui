@@ -13,19 +13,19 @@ export default meta
 type Story = StoryObj<typeof meta>
 export const Root: Story = {
   args: {
-    element: {
+    layout: {
       type: 'container',
       children: [
         {
           type: 'container',
           xs: 12,
-          md: 4,
+          md: 5,
           children: [
             {
               type: 'text',
               xs: 12,
               content:
-                'This demonstrates a text element, e.g. for documentation.',
+                'This demonstrates a text layout, e.g. for documentation.',
             },
             {
               type: 'divider',
@@ -42,7 +42,7 @@ export const Root: Story = {
           type: 'card',
           title: 'Example card',
           xs: 12,
-          md: 6,
+          md: 7,
           children: [
             {
               type: 'field',

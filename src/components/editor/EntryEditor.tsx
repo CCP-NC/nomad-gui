@@ -1,9 +1,11 @@
-import React from 'react'
+import {useMemo} from 'react'
 
-import {MSectionRequest} from '../../models/requestModels'
-import {MSectionResponse} from '../../models/responseModels'
-import {LayoutItem} from './Item'
-import {AbstractQuantity} from './QuantityItem'
+import {EntryRequest, MSectionRequest} from '../../models/requestModels'
+import {EntryResponse, MSectionResponse} from '../../models/responseModels'
+import {LayoutItem} from '../layout/Item'
+import useDataForRoute from '../routing/useDataForRoute'
+import {AbstractQuantity} from './QuantityEditor'
+import SectionEditor from './SectionEditor'
 
 /**
  * Traverses the given layout spec element populates the given request object with
@@ -11,7 +13,7 @@ import {AbstractQuantity} from './QuantityItem'
  * @param element The layout spec element
  * @param request The (empty) request object to populate
  */
-export function calculateRequestFromLayout(
+function calculateRequestFromLayout(
   element: LayoutItem,
   request: MSectionRequest,
 ) {
@@ -56,22 +58,35 @@ export function calculateRequestFromLayout(
   }
 }
 
-type LayoutContextValue<T> = {
-  data: MSectionResponse
-  loading: boolean
-  value: (property: string) => T | undefined
+export type EntryEditorProps = {
+  layout: LayoutItem
 }
 
-export const layoutContext = React.createContext<LayoutContextValue<unknown>>({
-  data: {},
-  loading: true,
-  value: () => undefined,
-})
-
 /**
- * A hook that provides access to the layout data and a function to get a value
- * for quantities and sub sections.
+ * Renders initially load data with the given layout. It provides the
+ * right context to nested editors created by the layout. It
+ * maintains the overall stack of changes. It executes delayed or
+ * controlled saves or periodic updates through the API.
  */
-export function useLayoutData<T>(): LayoutContextValue<T> {
-  return React.useContext(layoutContext) as LayoutContextValue<T>
+export default function EntryEditor({layout}: EntryEditorProps) {
+  const request = useMemo(() => {
+    const request = {
+      archive: {
+        data: {},
+      },
+    }
+    if (layout) {
+      calculateRequestFromLayout(layout, request.archive.data)
+    }
+    return request as EntryRequest
+  }, [layout])
+  const data = useDataForRoute<EntryRequest, EntryResponse>({request})
+
+  return (
+    <SectionEditor
+      layout={layout}
+      data={(data.data?.archive?.data as MSectionResponse) || {}}
+      loading={data.loading}
+    />
+  )
 }

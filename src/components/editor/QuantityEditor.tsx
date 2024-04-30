@@ -1,9 +1,9 @@
 import {Skeleton} from '@mui/material'
 
+import {AbstractItem, LayoutItem} from '../layout/Item'
 import Field, {FieldProps} from '../values/Field/Field'
 import {ValueType} from '../values/utils'
-import {AbstractItem, LayoutItem} from './Item'
-import {useLayoutData} from './useLayoutData'
+import useSection from './useSection'
 
 export type AbstractQuantity = AbstractItem & {
   quantity: string
@@ -14,9 +14,14 @@ export type Quantity = AbstractQuantity & {
   type: 'quantity'
 }
 
-export default function QuantityItem({element}: {element: LayoutItem}) {
-  const {value, loading} = useLayoutData<ValueType>()
-  const quantity = element as Quantity
+/**
+ * Renders a field with respect to the given quantity layout item.
+ * It provides the value and handles the on change events in the
+ * context of an SectionEditor.
+ */
+export default function QuantityEditor({layout}: {layout: LayoutItem}) {
+  const {value, loading} = useSection<ValueType>()
+  const quantity = layout as Quantity
   const fieldElement = (
     <Field
       fullWidth

@@ -7,9 +7,9 @@ import {
   Card as MUICard,
 } from '@mui/material'
 
+import useSubSectionItem from '../editor/useSubSection'
 import ContainerItem from './ContainerItem'
 import {AbstractContainer, LayoutItem} from './Item'
-import useSubSectionItem from './useSubSectionItem'
 
 export type Card = AbstractContainer & {
   type: 'card'
@@ -17,8 +17,8 @@ export type Card = AbstractContainer & {
   props?: CardProps
 }
 
-export default function CardItem({element}: {element: LayoutItem}) {
-  const card = element as Card
+export default function CardItem({layout}: {layout: LayoutItem}) {
+  const card = layout as Card
   const {title} = card
   const {remove} = useSubSectionItem()
   return (
@@ -36,7 +36,7 @@ export default function CardItem({element}: {element: LayoutItem}) {
         />
       )}
       <CardContent>
-        <ContainerItem element={card} />
+        <ContainerItem layout={card} />
       </CardContent>
     </MUICard>
   )

@@ -47,5 +47,40 @@ LayoutElement
 - **render** the layout with the data
 - collect **changes** to properties while the user interacts with the layout
 - **send the changes** to the API on save (or on some other event, e.g. timer)
-- **update the layout** with new data from the backeck after save (or on some other event, e.g. timer)
+- **update the layout** with new data from the backend after save (or on some other event, e.g. timer)
 
+### Component hierarchy
+
+```
+<EntryPage>
+  <EntryEditor>                 // get initial data from API, maintain changes, facilitate save and reload
+    <SectionEditor>             // provide data of one section
+      <LayoutItem*>
+        <SubSectionEditor>      // keep local changes, react to sub section changes, re-render
+          <SectionEditor>       // provide data of the sub section
+            <LayoutItem*>
+              <QuantityEditor>  // keep local changes, react to field changes, re-render
+                <Field>
+                  <ValueLayout*>
+                    <Value*/>
+                  </ValueLayout>
+                </Field>
+              </QuantityEditor>
+            </LayoutItem*>
+          </SectionEditor>
+        </SubSectionEditor>
+      </LayoutItem*>
+    </SectionEditor>
+  </EntryEditor>
+</EntryPage>
+```
+
+### Dependency hierarchy
+
+```
+value
+  field
+    layout, routing/API
+      editor
+        page
+```

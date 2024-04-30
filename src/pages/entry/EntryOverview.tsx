@@ -1,51 +1,29 @@
 import GoToIcon from '@mui/icons-material/ChevronRight'
 import {Button, FormControl, Input, InputLabel, Typography} from '@mui/material'
 import path from 'path-browserify'
-import {useMemo} from 'react'
 
+import EntryEditor from '../../components/editor/EntryEditor'
 import {LayoutItem} from '../../components/layout/Item'
-import {Layout} from '../../components/layout/Layout'
-import {calculateRequestFromLayout} from '../../components/layout/useLayoutData'
 import {PageTitle} from '../../components/page/Page'
 import Link from '../../components/routing/Link'
-import useDataForRoute from '../../components/routing/useDataForRoute'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
-import {EntryRequest} from '../../models/requestModels'
 import {MSectionResponse} from '../../models/responseModels'
 import {Section} from '../../utils/metainfo'
 import entryRoute from './entryRoute'
 
-function EntryOverviewLayout() {
+function EntryOverviewEditor() {
   const {archive} = useRouteData(entryRoute)
   const schema = (archive?.data as MSectionResponse)?.m_def as Section
   const layout = schema?.m_annotations?.layout as unknown as
     | LayoutItem
     | undefined
-  const request = useMemo(() => {
-    const request = {
-      archive: {
-        data: {},
-      },
-    }
-    if (layout) {
-      calculateRequestFromLayout(layout, request.archive.data)
-    }
-    return request as EntryRequest
-  }, [layout])
-  const data = useDataForRoute({request, route: entryRoute})
 
   if (!layout) {
     return <Typography color={'error'}>No layout defined</Typography>
-  } else {
-    return (
-      <Layout
-        element={layout}
-        data={(data.data?.archive?.data as MSectionResponse) || {}}
-        loading={data.loading}
-      />
-    )
   }
+
+  return <EntryEditor layout={layout} />
 }
 
 export default function EntryOverview() {
@@ -77,7 +55,7 @@ export default function EntryOverview() {
         ELNs) like title, authors, description, tags, links, references. Here
         also all the schema specific cards will be.
       </Typography>
-      <EntryOverviewLayout />
+      <EntryOverviewEditor />
       <FormControl variant='standard' fullWidth>
         <InputLabel shrink disableAnimation>
           The label
