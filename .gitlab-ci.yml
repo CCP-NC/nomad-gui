@@ -7,10 +7,7 @@ default:
     - cloud
 
 variables:
-  DOCKER_BUILDKIT: 1
   DOCKER_TAG: ${CI_COMMIT_REF_SLUG}
-  DOCKER_HOST: tcp://docker-dind:2375
-  DOCKER_TLS_CERTDIR: ''
   CI_DEBUG_SERVICES: 'false' # set to true to enable service container logs
 
 workflow:
@@ -26,6 +23,7 @@ stages:
   - install
   - build
   - test
+  - release
   - deploy
 
 install:
@@ -33,6 +31,12 @@ install:
   image: node
   script:
     - npm i
+    - npm run build -- --base /prod/v2/gui > build.log 2>&1 || true # Redirect build output to a log file
+    - |
+      if grep -q "Some chunks are larger than" build.log; then
+        echo "Build failed due to some chunks being too large. Consider dynamic imports"
+        exit 1
+      fi
   cache:
     paths:
       - node_modules/
@@ -41,28 +45,10 @@ install:
     when: on_success
     paths:
       - node_modules/
-
-build:
-  stage: build
-  image: node
-  script:
-    # TODO: add -- --base /prod/v2/gui back later
-    - npm run build > build.log 2>&1 || true # Redirect build output to a log file
-    - |
-      if grep -q "Some chunks are larger than" build.log; then
-        echo "Build failed due to some chunks being too large. Consider dynamic imports"
-        exit 1
-      fi
-  artifacts:
-    expire_in: 1 days
-    when: on_success
-    paths:
       - build/
 
-.api_build:
+build images:
   stage: build
-  tags:
-    - docker-builder
   image:
     name: gcr.io/kaniko-project/executor:debug
     entrypoint: ['']
@@ -72,15 +58,16 @@ build:
     GIT_SUBMODULE_UPDATE_FLAGS: --jobs 4
   before_script:
     - echo "{\"auths\":{\"${CI_REGISTRY}\":{\"auth\":\"$(printf "%s:%s" "${CI_REGISTRY_USER}" "${CI_REGISTRY_PASSWORD}" | base64 | tr -d '\n')\"},\"$CI_DEPENDENCY_PROXY_SERVER\":{\"auth\":\"$(printf "%s:%s" ${CI_DEPENDENCY_PROXY_USER} "${CI_DEPENDENCY_PROXY_PASSWORD}" | base64 | tr -d '\n')\"}}}" > /kaniko/.docker/config.json
-
-build distribution:
-  extends: .api_build
   script:
     - echo ${IMAGE_TAG}
     - /kaniko/executor
       --context "${CI_PROJECT_DIR}/infra"
       --dockerfile "${CI_PROJECT_DIR}/infra/Dockerfile"
       --destination "${CI_REGISTRY_IMAGE}:${DOCKER_TAG}-api-e2e"
+    - /kaniko/executor
+      --context "${CI_PROJECT_DIR}"
+      --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
+      --destination "${CI_REGISTRY_IMAGE}:${IMAGE_TAG}"
   rules:
     - when: on_success
 
@@ -136,6 +123,7 @@ e2e_tests:
     NOMAD_NORMALIZE_SPRINGER_DB_PATH: /nomad/fairdi/db/data/springer.msg
   script:
     - sh infra/health_check.sh
+    - npm run build
     - npm ci
     - npm run test:e2e
   artifacts:
@@ -144,26 +132,50 @@ e2e_tests:
     paths:
       - test-results/
 
+release latest image:
+  stage: release
+  image:
+    name: gcr.io/go-containerregistry/crane:debug
+    entrypoint: ['']
+  variables:
+    GIT_STRATEGY: none
+  script:
+    - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - crane cp ${CI_REGISTRY_IMAGE}:${IMAGE_TAG} ${CI_REGISTRY_IMAGE}:latest
+  rules:
+    - when: on_success
+
+release stable image:
+  stage: release
+  image:
+    name: gcr.io/go-containerregistry/crane:debug
+    entrypoint: ['']
+  variables:
+    GIT_STRATEGY: none
+  script:
+    - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - crane cp ${CI_REGISTRY_IMAGE}:${IMAGE_TAG} ${CI_REGISTRY_IMAGE}:stable
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - when: manual
+      allow_failure: true
+
 deploy:
   stage: deploy
   dependencies:
-    - build
+    - release latest image
   environment:
     name: production
     url: https://nomad-lab.eu/prod/v2/gui
   before_script:
-    - echo "${CI_REGISTRY_PASSWORD}" | docker login ${CI_REGISTRY} --username ${CI_REGISTRY_USER} --password-stdin
     - mkdir ~/.kube/
     - echo ${CI_K8S_CLOUD_CONFIG} | base64 -d > ~/.kube/config
     - chmod g-r ~/.kube/config
   script:
-    - docker build -t ${CI_REGISTRY_IMAGE}:${DOCKER_TAG} .
-    - docker push ${CI_REGISTRY_IMAGE}:${DOCKER_TAG}
     - helm upgrade nomad-gui chart/nomad-gui
       --install
       --namespace nomad-gui
       --values chart/values.yaml
-      --set image.tag=${DOCKER_TAG}
       --set roll=true
       --timeout=15m
       --wait
