@@ -20,6 +20,7 @@ import Link from '../routing/Link'
 import lightLogo from './nomad.png'
 import darkLogo from './nomad_dark.png'
 import {darkTheme, lightTheme} from './themeOptions'
+import {themeSettingsContext} from './useThemeSettings'
 
 type Theme = Omit<MuiTheme, 'components'>
 
@@ -57,13 +58,6 @@ declare module '@mui/material/Typography' {
     subtitle1: false
   }
 }
-
-const themeSettingsContext = React.createContext(
-  {} as {
-    colorMode: PaletteMode
-    toggleColorMode: () => void
-  },
-)
 
 export function Logo() {
   const {colorMode} = React.useContext(themeSettingsContext)

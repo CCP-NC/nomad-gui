@@ -11,6 +11,8 @@ import {AsyncState} from 'react-use/lib/useAsyncFn'
 
 import useAsyncConditional from '../../hooks/useAsyncConditional'
 import {JSONObject} from '../../utils/types'
+import DevToolsJsonViewer from '../devTools/DevToolsJsonViewer'
+import useDevTools from '../devTools/useDevTools'
 import matchRoute from './matchRoute'
 import normalizeRoute from './normalizeRoute'
 import {
@@ -21,7 +23,11 @@ import {
   RouteData,
   RouteMatch,
 } from './types'
-import {GlobalRouteData, RouteContextValue, context} from './useRouteContext'
+import {
+  GlobalRouteData,
+  RouteContextValue,
+  routeContext,
+} from './useRouteContext'
 
 class RouteError extends Error {
   constructor(message: string) {
@@ -151,6 +157,23 @@ export default function Routes({
   const isLoadingRouteData = routeData.loading
   const isLoading = isLoadingRouteData || isLoadingLazyComponents
 
+  const devTools = useDevTools()
+  useEffect(() => {
+    devTools.registerTab(
+      'routes-data',
+      <DevToolsJsonViewer value={routeData} />,
+    )
+    return () => devTools.unregisterTab('routes-data')
+  }, [routeData, devTools])
+
+  useEffect(() => {
+    devTools.registerTab(
+      'routes-match',
+      <DevToolsJsonViewer value={fullMatch} />,
+    )
+    return () => devTools.unregisterTab('routes-match')
+  }, [fullMatch, devTools])
+
   const redirect = fullMatch && fullMatch[fullMatch.length - 1].route.redirect
 
   const renderWithContext = (
@@ -158,7 +181,7 @@ export default function Routes({
     component: ElementType,
   ) => {
     return React.createElement(
-      context.Provider,
+      routeContext.Provider,
       {value},
       React.createElement(component),
     )

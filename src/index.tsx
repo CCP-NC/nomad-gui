@@ -4,6 +4,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 
 import Routes from './Routes'
+import DevTools from './components/devTools/DevTools'
 import Theme from './components/theme/Theme'
 import './index.css'
 import {ENV} from './utils/env'
@@ -38,7 +39,9 @@ enableMocking().then(() => {
   root.render(
     <React.StrictMode>
       <Theme>
-        <Routes />
+        <DevTools enabled>
+          <Routes />
+        </DevTools>
       </Theme>
     </React.StrictMode>,
   )

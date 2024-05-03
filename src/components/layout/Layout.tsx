@@ -1,4 +1,6 @@
+import {Card} from '@mui/material'
 import React from 'react'
+import {ErrorBoundary} from 'react-error-boundary'
 
 import {MSectionResponse} from '../../models/responseModels'
 import QuantityEditor from '../editor/QuantityEditor'
@@ -25,6 +27,9 @@ const components = {
 function createLayoutItem(layout: LayoutItem) {
   const type = layout.type
   const component = components[type]
+  if (!component) {
+    throw new Error(`Unknown layout type: ${type}`)
+  }
   return React.createElement(component, {layout})
 }
 
@@ -44,5 +49,18 @@ export type LayoutProps = {
  * Renders the given data with the layout given by its root layout.
  */
 export function Layout({layout}: {layout: LayoutItem}) {
-  return createLayoutItem(layout)
+  return (
+    <ErrorBoundary
+      fallbackRender={({error, resetErrorBoundary}) => (
+        <Card
+          onClick={() => resetErrorBoundary()}
+          sx={{borderColor: (theme) => theme.palette.error.main, padding: 1}}
+        >
+          {error.message}
+        </Card>
+      )}
+    >
+      {createLayoutItem(layout)}
+    </ErrorBoundary>
+  )
 }

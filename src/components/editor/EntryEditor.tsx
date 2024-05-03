@@ -1,9 +1,10 @@
-import {useEffect, useMemo, useState} from 'react'
+import {useCallback, useMemo, useState} from 'react'
 
 import {EntryRequest, MSectionRequest} from '../../models/requestModels'
 import {EntryResponse, MSectionResponse} from '../../models/responseModels'
 import {LayoutItem} from '../layout/Item'
 import useDataForRoute from '../routing/useDataForRoute'
+import EditorDevTools from './EditorDevTools'
 import {AbstractQuantity} from './QuantityEditor'
 import SectionEditor from './SectionEditor'
 import {Change, editorContext} from './useEditor'
@@ -71,6 +72,9 @@ export type EntryEditorProps = {
  */
 export default function EntryEditor({layout}: EntryEditorProps) {
   const [changes, setChanges] = useState<Change<unknown>[]>([])
+  const [editedLayout, setEditedLayout] = useState<LayoutItem | undefined>(
+    undefined,
+  )
 
   const request = useMemo(() => {
     const request = {
@@ -104,19 +108,24 @@ export default function EntryEditor({layout}: EntryEditorProps) {
           return [...changes, change]
         })
       },
+      layout: editedLayout || layout,
+      changes,
     }),
-    [setChanges],
+    [setChanges, layout, changes, editedLayout],
   )
 
-  useEffect(() => {
-    // eslint-disable-next-line no-console
-    console.log('Changes:', changes)
-  }, [changes])
+  const handleLayoutChange = useCallback(
+    (layout: LayoutItem) => {
+      setEditedLayout(layout)
+    },
+    [setEditedLayout],
+  )
 
   return (
     <editorContext.Provider value={contextValue}>
+      <EditorDevTools onLayoutChange={handleLayoutChange} />
       <SectionEditor
-        layout={layout}
+        layout={editedLayout || layout}
         data={(data.data?.archive?.data as MSectionResponse) || {}}
         loading={data.loading}
       />

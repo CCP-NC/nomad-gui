@@ -20,10 +20,10 @@ export type RouteContextValue<
   element?: ReactElement
 }
 
-export const context = React.createContext<RouteContextValue | null>(null)
+export const routeContext = React.createContext<RouteContextValue | null>(null)
 
 export default function useRouteContext() {
-  const contextValue = useContext(context)
+  const contextValue = useContext(routeContext)
   if (!contextValue) {
     throw new Error(
       'No route context. Did you forget to wrap your components in <Route>.',
