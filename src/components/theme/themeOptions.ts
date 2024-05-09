@@ -5,7 +5,7 @@ const paperProps = {
   elevation: undefined,
 }
 
-export const lightTheme = createTheme({
+const sharedThemeOptions = {
   typography: {
     fontFamily: ['"Titillium Web"', 'sans-serif'].join(','),
     h1: {
@@ -51,30 +51,6 @@ export const lightTheme = createTheme({
     subtitle1: undefined,
     monospace: {
       fontFamily: ['"Roboto Mono"', 'monospace'].join(','),
-    },
-  },
-  palette: {
-    mode: 'light',
-    primary: {
-      main: '#2A4CDF',
-      dark: '#192E86',
-      light: '#B3D8E6',
-    },
-    secondary: {
-      main: '#008A67',
-      light: '#80C583',
-      dark: '#00533e',
-    },
-    background: {
-      default: '#fbfbfb',
-      // default: '#fdfeff',
-      // paper: '#FDFEFF',
-      paper: '#ffffff',
-    },
-    text: {
-      primary: '#1d1d1d',
-      secondary: '#666666',
-      disabled: 'rgba(102,102,102,0.75)',
     },
   },
   components: {
@@ -170,10 +146,38 @@ export const lightTheme = createTheme({
       },
     },
   },
+}
+
+export const lightTheme = createTheme({
+  ...sharedThemeOptions,
+  palette: {
+    mode: 'light',
+    primary: {
+      main: '#2A4CDF',
+      dark: '#192E86',
+      light: '#B3D8E6',
+    },
+    secondary: {
+      main: '#008A67',
+      light: '#80C583',
+      dark: '#00533e',
+    },
+    background: {
+      default: '#fbfbfb',
+      // default: '#fdfeff',
+      // paper: '#FDFEFF',
+      paper: '#ffffff',
+    },
+    text: {
+      primary: '#1d1d1d',
+      secondary: '#666666',
+      disabled: 'rgba(102,102,102,0.75)',
+    },
+  },
 })
 
 export const darkTheme = createTheme({
-  ...lightTheme,
+  ...sharedThemeOptions,
   palette: {
     mode: 'dark',
     primary: {

@@ -1,20 +1,13 @@
-import {ThemeProvider} from '@emotion/react'
-import Brightness4Icon from '@mui/icons-material/Brightness4'
-import Brightness7Icon from '@mui/icons-material/Brightness7'
-import {
-  Box,
-  IconButton,
-  PaletteMode,
-  useMediaQuery,
-  useTheme,
-} from '@mui/material'
+import {Box, IconButton, PaletteMode, useMediaQuery} from '@mui/material'
 import {
   ComponentsOverrides,
   ComponentsVariants,
   Theme as MuiTheme,
+  ThemeProvider,
 } from '@mui/material/styles'
 import React, {ReactNode, useMemo, useState} from 'react'
 
+import {ToggleColorMode} from '../icons'
 import {NavItemProps} from '../navigation/NavItem'
 import Link from '../routing/Link'
 import lightLogo from './nomad.png'
@@ -75,15 +68,10 @@ export function Logo() {
 }
 
 export function ColorModeToggle() {
-  const theme = useTheme()
   const {toggleColorMode} = React.useContext(themeSettingsContext)
   return (
     <IconButton onClick={toggleColorMode} color='inherit'>
-      {theme.palette.mode === 'dark' ? (
-        <Brightness7Icon />
-      ) : (
-        <Brightness4Icon />
-      )}
+      <ToggleColorMode />
     </IconButton>
   )
 }

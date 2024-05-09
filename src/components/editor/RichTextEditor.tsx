@@ -20,7 +20,11 @@ export default function RichTextEditor({layout}: {layout: LayoutItem}) {
   }
 
   const richtTextElement = (
-    <Editor initialValue={initialValueRef.current} onChange={onChange} />
+    <Editor
+      initialValue={initialValueRef.current}
+      placeholder={`Enter a ${richText.quantity} ...`}
+      onChange={onChange}
+    />
   )
   if (loading) {
     return <Skeleton width={'100%'}>{richtTextElement}</Skeleton>

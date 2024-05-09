@@ -33,7 +33,7 @@ import ToolbarPlugin from './ToolbarPlugin'
 import TreeViewPlugin from './TreeViewPlugin'
 import ExampleTheme, {contentEditableSx} from './theme'
 
-function Placeholder() {
+function Placeholder({value}: {value?: string}) {
   return (
     <Typography
       sx={{
@@ -47,7 +47,7 @@ function Placeholder() {
         pointerEvents: 'none',
       }}
     >
-      description ....
+      {value || 'Type something here...'}
     </Typography>
   )
 }
@@ -73,7 +73,12 @@ const editorConfig = {
   theme: ExampleTheme,
 }
 
-function Editor({onChange, initialValue}: RichTextEditorProps) {
+function Editor({
+  onChange,
+  onChangeDebounce = 500,
+  placeholder,
+  initialValue,
+}: RichTextEditorProps) {
   const [editor] = useLexicalComposerContext()
 
   const [showDev, setShowDev] = useState(false)
@@ -101,17 +106,19 @@ function Editor({onChange, initialValue}: RichTextEditorProps) {
   }, [editor])
 
   useEffect(() => {
-    if (initialValue) {
-      editor.update(() => {
-        const parser = new DOMParser()
-        const dom = parser.parseFromString(initialValue, 'text/html')
-        const nodes = $generateNodesFromDOM(editor, dom)
-        const root = $getRoot()
-        root.clear()
-        const selection = root.select()
-        selection.insertNodes(nodes)
-      })
+    if (!initialValue) {
+      return
     }
+
+    editor.update(() => {
+      const parser = new DOMParser()
+      const dom = parser.parseFromString(initialValue, 'text/html')
+      const nodes = $generateNodesFromDOM(editor, dom)
+      const root = $getRoot()
+      root.clear()
+      const selection = root.select()
+      selection.insertNodes(nodes)
+    })
   }, [editor, initialValue])
 
   const handleClickDev = useCallback(() => {
@@ -124,10 +131,7 @@ function Editor({onChange, initialValue}: RichTextEditorProps) {
 
   const handleChange = useCallback(
     (state: EditorState, editor: LexicalEditor, tags: Set<string>) => {
-      if (!initialValue) {
-        return
-      }
-      if (tags.has('selection') || tags.has('focus')) {
+      if (tags.has('focus')) {
         return
       }
       readHTMLRef.current = (setHTML: (html: string) => void) => {
@@ -138,7 +142,7 @@ function Editor({onChange, initialValue}: RichTextEditorProps) {
       }
       inc()
     },
-    [readHTMLRef, initialValue, inc],
+    [readHTMLRef, inc],
   )
 
   useDebounce(
@@ -153,7 +157,7 @@ function Editor({onChange, initialValue}: RichTextEditorProps) {
         })
       }
     },
-    500,
+    onChangeDebounce,
     [readHTMLRef, onChange, counter],
   )
 
@@ -185,7 +189,7 @@ function Editor({onChange, initialValue}: RichTextEditorProps) {
       >
         <RichTextPlugin
           contentEditable={<ContentEditable />}
-          placeholder={focus ? null : <Placeholder />}
+          placeholder={focus ? null : <Placeholder value={placeholder} />}
           ErrorBoundary={LexicalErrorBoundary}
         />
       </CardContent>
@@ -213,6 +217,8 @@ type ReadHTMLFn = (setHTML: (html: string) => void) => void
 
 export type RichTextEditorProps = {
   onChange?: (html: string) => void
+  onChangeDebounce?: number
+  placeholder?: string
   initialValue?: string
 }
 
