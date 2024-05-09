@@ -1,15 +1,16 @@
-import {Button, Skeleton} from '@mui/material'
+import {Button, IconButton, Skeleton} from '@mui/material'
 import Grid from '@mui/material/Unstable_Grid2'
 import {useCallback} from 'react'
 
 import {MSectionResponse} from '../../models/responseModels'
 import {splice} from '../../utils/utils'
+import {Remove} from '../icons'
 import {Card} from '../layout/CardItem'
 import {Container} from '../layout/ContainerItem'
 import Item, {AbstractContainer, LayoutItem} from '../layout/Item'
+import {layoutPropsContext} from '../layout/useLayoutProps'
 import SectionEditor from './SectionEditor'
 import {useProperty} from './useSection'
-import {subSectionContext} from './useSubSection'
 
 export type SubSection = AbstractContainer & {
   type: 'subSection'
@@ -74,9 +75,15 @@ export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
         <Grid container spacing={2}>
           {(value as MSectionResponse[]).map((value, index) => (
             <Item key={index} layout={subSection.layout}>
-              <subSectionContext.Provider
+              <layoutPropsContext.Provider
                 key={index}
-                value={{remove: () => handleRemove(index)}}
+                value={{
+                  action: (
+                    <IconButton onClick={() => handleRemove(index)}>
+                      <Remove />
+                    </IconButton>
+                  ),
+                }}
               >
                 <SectionEditor
                   layout={subSection.layout}
@@ -84,7 +91,7 @@ export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
                   loading={loading}
                   containingQualifiedSubSection={qualifiedProperty}
                 />
-              </subSectionContext.Provider>
+              </layoutPropsContext.Provider>
             </Item>
           ))}
         </Grid>
@@ -100,13 +107,21 @@ export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
   }
 
   return (
-    <subSectionContext.Provider value={{remove: handleRemove}}>
+    <layoutPropsContext.Provider
+      value={{
+        action: (
+          <IconButton onClick={() => handleRemove()}>
+            <Remove />
+          </IconButton>
+        ),
+      }}
+    >
       <SectionEditor
         layout={subSection.layout}
         loading={loading}
         data={value as MSectionResponse}
         containingQualifiedSubSection={qualifiedProperty}
       />
-    </subSectionContext.Provider>
+    </layoutPropsContext.Provider>
   )
 }

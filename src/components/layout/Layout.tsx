@@ -2,7 +2,6 @@ import {Card} from '@mui/material'
 import React from 'react'
 import {ErrorBoundary} from 'react-error-boundary'
 
-import {MSectionResponse} from '../../models/responseModels'
 import QuantityEditor from '../editor/QuantityEditor'
 import RichTextEditor from '../editor/RichTextEditor'
 import SubSectionEditor from '../editor/SubSectionEditor'
@@ -24,7 +23,7 @@ const components = {
   subSection: SubSectionEditor,
 }
 
-function createLayoutItem(layout: LayoutItem) {
+function RenderedLayout({layout}: LayoutProps) {
   const type = layout.type
   const component = components[type]
   if (!component) {
@@ -38,17 +37,12 @@ export type LayoutProps = {
    * The root layout of the layout to render.
    */
   layout: LayoutItem
-
-  /**
-   * The optional data that might be used by some elements of the layout.
-   */
-  data?: MSectionResponse
 }
 
 /**
  * Renders the given data with the layout given by its root layout.
  */
-export function Layout({layout}: {layout: LayoutItem}) {
+export function Layout({layout}: LayoutProps) {
   return (
     <ErrorBoundary
       fallbackRender={({error, resetErrorBoundary}) => (
@@ -60,7 +54,7 @@ export function Layout({layout}: {layout: LayoutItem}) {
         </Card>
       )}
     >
-      {createLayoutItem(layout)}
+      <RenderedLayout layout={layout} />
     </ErrorBoundary>
   )
 }

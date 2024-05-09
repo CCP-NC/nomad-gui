@@ -1,15 +1,13 @@
-import RemoveIcon from '@mui/icons-material/Clear'
 import {
   CardContent,
   CardHeader,
   CardProps,
-  IconButton,
   Card as MUICard,
 } from '@mui/material'
 
-import useSubSectionItem from '../editor/useSubSection'
 import ContainerItem from './ContainerItem'
 import {AbstractContainer, LayoutItem} from './Item'
+import useCard from './useLayoutProps'
 
 export type Card = AbstractContainer & {
   type: 'card'
@@ -20,21 +18,10 @@ export type Card = AbstractContainer & {
 export default function CardItem({layout}: {layout: LayoutItem}) {
   const card = layout as Card
   const {title} = card
-  const {remove} = useSubSectionItem()
+  const {action} = useCard()
   return (
     <MUICard sx={{width: '100%', height: '100%'}}>
-      {(title || remove) && (
-        <CardHeader
-          title={title}
-          action={
-            remove && (
-              <IconButton onClick={remove}>
-                <RemoveIcon />
-              </IconButton>
-            )
-          }
-        />
-      )}
+      {(title || action) && <CardHeader title={title} action={action} />}
       <CardContent>
         <ContainerItem layout={card} />
       </CardContent>
