@@ -1,16 +1,24 @@
-import {Card} from '@mui/material'
-import React from 'react'
+import {Card as MUICard, RegularBreakpoints} from '@mui/material'
+import Grid, {Grid2Props as GridProps} from '@mui/material/Unstable_Grid2'
+import React, {PropsWithChildren} from 'react'
 import {ErrorBoundary} from 'react-error-boundary'
 
 import QuantityEditor from '../editor/QuantityEditor'
+import {Quantity} from '../editor/QuantityEditor'
 import RichTextEditor from '../editor/RichTextEditor'
+import {RichText} from '../editor/RichTextEditor'
 import SubSectionEditor from '../editor/SubSectionEditor'
+import {SubSection} from '../editor/SubSectionEditor'
 import CardItem from './CardItem'
+import {Card} from './CardItem'
 import ContainerItem from './ContainerItem'
+import {Container} from './ContainerItem'
 import DividerItem from './DividerItem'
+import {Divider} from './DividerItem'
 import FieldItem from './FieldItem'
-import {LayoutItem} from './Item'
+import {Field} from './FieldItem'
 import TextItem from './TextItem'
+import {Text} from './TextItem'
 
 const components = {
   text: TextItem,
@@ -21,6 +29,44 @@ const components = {
   quantity: QuantityEditor,
   richText: RichTextEditor,
   subSection: SubSectionEditor,
+}
+
+export type LayoutItem =
+  | Text
+  | Container
+  | Card
+  | Field
+  | Divider
+  | Quantity
+  | RichText
+  | SubSection
+
+export type AbstractItem = {
+  type: string
+  grow?: boolean
+} & RegularBreakpoints
+
+export type AbstractContainer = AbstractItem & {
+  children: LayoutItem[]
+}
+
+export function Item({
+  layout,
+  children,
+  ...gridProps
+}: {layout: LayoutItem} & GridProps & PropsWithChildren) {
+  const breakpointProps = {
+    xs: layout.xs,
+    sm: layout.sm,
+    md: layout.md,
+    lg: layout.lg,
+    xl: layout.xl,
+  }
+  return (
+    <Grid sx={{flexGrow: 1}} {...breakpointProps} {...gridProps}>
+      {children}
+    </Grid>
+  )
 }
 
 function RenderedLayout({layout}: LayoutProps) {
@@ -46,12 +92,12 @@ export function Layout({layout}: LayoutProps) {
   return (
     <ErrorBoundary
       fallbackRender={({error, resetErrorBoundary}) => (
-        <Card
+        <MUICard
           onClick={() => resetErrorBoundary()}
           sx={{borderColor: (theme) => theme.palette.error.main, padding: 1}}
         >
           {error.message}
-        </Card>
+        </MUICard>
       )}
     >
       <RenderedLayout layout={layout} />

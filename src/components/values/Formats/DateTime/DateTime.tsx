@@ -17,7 +17,7 @@ type DateTimeValueProps = {
   /**
    * Determines the format of displaying the TimeStamp
    */
-  variant: 'date' | 'time' | 'datetime' | 'relative'
+  variant?: 'date' | 'time' | 'datetime' | 'relative'
   /**
    * The format style of the relative variant.
    * See https://www.npmjs.com/package/javascript-time-ago for the supported names
@@ -30,7 +30,7 @@ type DateTimeValueProps = {
  * The parsing and validation is done on the text value provided by the Value context.
  */
 const DateTime = function DateTime(props: DateTimeValueProps & SxProps) {
-  const {variant, relativeStyle, sx} = props
+  const {variant = 'datetime', relativeStyle, sx} = props
   const {onChange} = useField()
   const {value} = useValue()
   const [error] = useState('')

@@ -2,10 +2,11 @@ import {render, screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {vi} from 'vitest'
 
-import {LayoutItem} from '../layout/Item'
+import {LayoutItem} from '../layout/Layout'
 import {RichTextEditorProps} from '../richText/RichTextEditor'
 import useDataForRoute from '../routing/useDataForRoute'
-import EntryEditor from './EntryEditor'
+import EntryDataEditor from './EntryDataEditor'
+import EntryEditor, {EntryEditorProps} from './EntryEditor'
 
 describe('RichTextEditor', async () => {
   const createLayout = (props?: RichTextEditorProps) =>
@@ -14,6 +15,17 @@ describe('RichTextEditor', async () => {
       quantity: 'test_quantity',
       props,
     } as LayoutItem)
+
+  function Editor({
+    layout,
+    ...entryEditorProps
+  }: {layout: LayoutItem} & EntryEditorProps) {
+    return (
+      <EntryEditor {...entryEditorProps}>
+        <EntryDataEditor layout={layout} />
+      </EntryEditor>
+    )
+  }
 
   vi.mock('../routing/useDataForRoute', () => ({
     default: vi.fn(),
@@ -45,10 +57,10 @@ describe('RichTextEditor', async () => {
     const layout = createLayout()
     mockData({withLoading: true})
     const {rerender} = render(
-      <EntryEditor layout={layout} onChange={handleChange} />,
+      <Editor layout={layout} onChange={handleChange} />,
     )
     expect(screen.queryByText('test_value')).not.toBeInTheDocument()
-    rerender(<EntryEditor layout={layout} onChange={handleChange} />)
+    rerender(<Editor layout={layout} onChange={handleChange} />)
     await waitFor(() =>
       expect(screen.getByText('test_value')).toBeInTheDocument(),
     )
@@ -58,7 +70,7 @@ describe('RichTextEditor', async () => {
     const handleChange = vi.fn()
     const layout = createLayout({onChangeDebounce: 0})
     mockData()
-    render(<EntryEditor layout={layout} onChange={handleChange} />)
+    render(<Editor layout={layout} onChange={handleChange} />)
     await waitFor(() =>
       expect(screen.getByText('test_value')).toBeInTheDocument(),
     )

@@ -1,7 +1,7 @@
 import {Skeleton} from '@mui/material'
 import {useRef} from 'react'
 
-import {LayoutItem} from '../layout/Item'
+import {LayoutItem} from '../layout/Layout'
 import Editor, {RichTextEditorProps} from '../richText/RichTextEditor'
 import {AbstractQuantity} from './QuantityEditor'
 import {useProperty} from './useSection'

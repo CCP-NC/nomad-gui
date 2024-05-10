@@ -2,8 +2,10 @@ import {render, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {vi} from 'vitest'
 
+import {LayoutItem} from '../layout/Layout'
 import useDataForRoute from '../routing/useDataForRoute'
-import EntryEditor from './EntryEditor'
+import EntryDataEditor from './EntryDataEditor'
+import EntryEditor, {EntryEditorProps} from './EntryEditor'
 import {SubSection} from './SubSectionEditor'
 
 describe('SubSectionEditor', async () => {
@@ -23,6 +25,17 @@ describe('SubSectionEditor', async () => {
         ],
       },
     } as SubSection
+  }
+
+  function Editor({
+    layout,
+    ...entryEditorProps
+  }: {layout: LayoutItem} & EntryEditorProps) {
+    return (
+      <EntryEditor {...entryEditorProps}>
+        <EntryDataEditor layout={layout} />
+      </EntryEditor>
+    )
   }
 
   vi.mock('../routing/useDataForRoute', () => ({
@@ -83,10 +96,10 @@ describe('SubSectionEditor', async () => {
     const layout = createLayout()
     const handleChange = vi.fn()
     const {rerender} = render(
-      <EntryEditor layout={layout} onChange={handleChange} />,
+      <Editor layout={layout} onChange={handleChange} />,
     )
     expect(screen.queryByText('test_value')).not.toBeInTheDocument()
-    rerender(<EntryEditor layout={layout} onChange={handleChange} />)
+    rerender(<Editor layout={layout} onChange={handleChange} />)
     expect(screen.getByText('test_value')).toBeInTheDocument()
   })
 
@@ -94,7 +107,7 @@ describe('SubSectionEditor', async () => {
     mockData()
     const layout = createLayout()
     const handleChange = vi.fn()
-    render(<EntryEditor layout={layout} onChange={handleChange} />)
+    render(<Editor layout={layout} onChange={handleChange} />)
     expect(screen.getByText('test_value')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button'))
     expect(handleChange).toHaveBeenCalledTimes(1)
@@ -110,7 +123,7 @@ describe('SubSectionEditor', async () => {
     mockData({empty: true})
     const layout = createLayout()
     const handleChange = vi.fn()
-    render(<EntryEditor layout={layout} onChange={handleChange} />)
+    render(<Editor layout={layout} onChange={handleChange} />)
     const addButton = screen.getByRole('button')
     expect(addButton).toBeInTheDocument()
     await userEvent.click(addButton)
@@ -127,7 +140,7 @@ describe('SubSectionEditor', async () => {
     mockData({repeats: true})
     const layout = createLayout({repeats: true})
     const handleChange = vi.fn()
-    render(<EntryEditor layout={layout} onChange={handleChange} />)
+    render(<Editor layout={layout} onChange={handleChange} />)
     expect(screen.getByText('test_value')).toBeInTheDocument()
     await userEvent.click(screen.getByTestId('ClearIcon'))
     expect(handleChange).toHaveBeenCalledTimes(1)
@@ -143,7 +156,7 @@ describe('SubSectionEditor', async () => {
     mockData({empty: true, repeats: true})
     const layout = createLayout({repeats: true})
     const handleChange = vi.fn()
-    render(<EntryEditor layout={layout} onChange={handleChange} />)
+    render(<Editor layout={layout} onChange={handleChange} />)
     const addButton = screen.getByRole('button')
     expect(addButton).toBeInTheDocument()
     await userEvent.click(addButton)

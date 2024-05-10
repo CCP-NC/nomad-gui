@@ -10,47 +10,50 @@ import UnitProvider, {UnitProps} from '../units/UnitProvider'
 import {ValueType} from '../utils'
 import {fieldContext} from './useField'
 
-export type FieldProps = {
-  /**
-   * The raw value of the component
-   */
-  label?: string
-  /**
-   * The raw value of the component
-   */
-  value?: ValueType
-  /**
-   * Set field as editable
-   */
-  editable?: boolean
-  /**
-   * Set helper text
-   */
-  helperText?: string
-  /**
-   * Fires when the value is changed
-   */
-  onChange?: (value?: ValueType) => void
-  /**
-   * The value content will fill all available horizontal space.
-   */
-  fullWidth?: boolean
-  /**
-   * A control could be customized with an additional Icon Button.
-   */
-  action?: React.ReactNode
-  /**
-   * Show error
-   */
-  error?: boolean
-} & UnitProps
+export type FieldProps = PropsWithChildren<
+  {
+    /**
+     * The raw value of the component
+     */
+    label?: string
+    /**
+     * The raw value of the component
+     */
+    value?: ValueType
+    /**
+     * Set field as editable
+     */
+    editable?: boolean
+    /**
+     * Set helper text
+     */
+    helperText?: string
+    /**
+     * Fires when the value is changed
+     */
+    onChange?: (value?: ValueType) => void
+    /**
+     * The value content will fill all available horizontal space.
+     */
+    fullWidth?: boolean
+    /**
+     * A control could be customized with an additional Icon Button.
+     */
+    action?: React.ReactNode
+    /**
+     * Show error
+     */
+    error?: boolean
+  } & UnitProps &
+    SxProps
+>
 
 /**
  * A control designed to display values in various ways, such as plain text, numbers, date-time, or monospace IDs.
  * It allows you to customize the display of a value based on your specific requirements and add additional actions
  * to it. It can be configured to display its content differently based on its children.
  */
-const Field = function Field(props: PropsWithChildren<FieldProps> & SxProps) {
+const Field = function Field(props: FieldProps) {
   const {
     label,
     value,

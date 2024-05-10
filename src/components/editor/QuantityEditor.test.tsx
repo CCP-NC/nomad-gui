@@ -2,9 +2,10 @@ import {render, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {vi} from 'vitest'
 
-import {LayoutItem} from '../layout/Item'
+import {LayoutItem} from '../layout/Layout'
 import useDataForRoute from '../routing/useDataForRoute'
-import EntryEditor from './EntryEditor'
+import EntryDataEditor from './EntryDataEditor'
+import EntryEditor, {EntryEditorProps} from './EntryEditor'
 
 describe('QuantityEditor', async () => {
   const layout: LayoutItem = {
@@ -16,6 +17,14 @@ describe('QuantityEditor', async () => {
   vi.mock('../routing/useDataForRoute', () => ({
     default: vi.fn(),
   }))
+
+  function Editor(props: EntryEditorProps) {
+    return (
+      <EntryEditor {...props}>
+        <EntryDataEditor layout={layout} />
+      </EntryEditor>
+    )
+  }
 
   function mockData(args?: {withLoading?: boolean}) {
     const {withLoading = false} = args || {}
@@ -40,16 +49,16 @@ describe('QuantityEditor', async () => {
 
   it('initially renders with loading indicator', async () => {
     mockData({withLoading: true})
-    const {rerender} = render(<EntryEditor layout={layout} />)
+    const {rerender} = render(<Editor />)
     expect(screen.queryByDisplayValue('test_value')).not.toBeInTheDocument()
-    rerender(<EntryEditor layout={layout} />)
+    rerender(<Editor />)
     expect(screen.getByDisplayValue('test_value')).toBeInTheDocument()
   })
 
   it('allows to change the value', async () => {
     mockData()
     const handleChange = vi.fn()
-    render(<EntryEditor layout={layout} onChange={handleChange} />)
+    render(<Editor onChange={handleChange} />)
     const value = screen.getByDisplayValue('test_value')
     expect(value).toBeInTheDocument()
     await userEvent.type(value, 'typed')
@@ -65,7 +74,7 @@ describe('QuantityEditor', async () => {
   it('allows to remove the value', async () => {
     mockData()
     const handleChange = vi.fn()
-    render(<EntryEditor layout={layout} onChange={handleChange} />)
+    render(<Editor onChange={handleChange} />)
     const value = screen.getByDisplayValue('test_value')
     expect(value).toBeInTheDocument()
     await userEvent.clear(value)

@@ -7,7 +7,7 @@ import {assert, splice} from '../../utils/utils'
 import {Remove} from '../icons'
 import {Card} from '../layout/CardItem'
 import {Container} from '../layout/ContainerItem'
-import Item, {AbstractItem, LayoutItem} from '../layout/Item'
+import {AbstractItem, Item, LayoutItem} from '../layout/Layout'
 import {layoutPropsContext} from '../layout/useLayoutProps'
 import SectionEditor from './SectionEditor'
 import {useProperty} from './useSection'
@@ -78,7 +78,10 @@ export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
                 key={index}
                 value={{
                   action: (
-                    <IconButton onClick={() => handleRemove(index)}>
+                    <IconButton
+                      size='small'
+                      onClick={() => handleRemove(index)}
+                    >
                       <Remove />
                     </IconButton>
                   ),
@@ -113,7 +116,7 @@ export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
     <layoutPropsContext.Provider
       value={{
         action: (
-          <IconButton onClick={() => handleRemove()}>
+          <IconButton size='small' onClick={() => handleRemove()}>
             <Remove />
           </IconButton>
         ),

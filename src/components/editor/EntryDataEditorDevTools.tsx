@@ -3,14 +3,14 @@ import React, {RefObject, useCallback, useRef, useState} from 'react'
 
 import DevToolsJsonViewer from '../devTools/DevToolsJsonViewer'
 import DevToolsTab from '../devTools/DevToolsTab'
-import {LayoutItem} from '../layout/Item'
+import {LayoutItem} from '../layout/Layout'
 import useEditor from './useEditor'
 
 function LayoutEditor({
   layoutRef,
   onLayoutChange,
 }: {layoutRef: RefObject<LayoutItem | undefined>} & Pick<
-  EditorDevToolsProps,
+  EntryDataEditorDevToolsProps,
   'onLayoutChange'
 >) {
   const [editedLayout, setEditedLayout] = useState<string | undefined>(
@@ -41,12 +41,16 @@ function LayoutEditor({
   )
 }
 
-export type EditorDevToolsProps = {
+export type EntryDataEditorDevToolsProps = {
+  layout: LayoutItem
   onLayoutChange?: (layout: LayoutItem) => void
 }
 
-export default function EditorDevTools({onLayoutChange}: EditorDevToolsProps) {
-  const {layout, changes} = useEditor()
+export default function EntryDataEditorDevTools({
+  onLayoutChange,
+  layout,
+}: EntryDataEditorDevToolsProps) {
+  const {changes} = useEditor()
   const layoutRef = useRef(layout)
   return (
     <>

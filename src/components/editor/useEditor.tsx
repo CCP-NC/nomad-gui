@@ -1,7 +1,7 @@
 import React from 'react'
 
 import {MSectionRequest} from '../../models/requestModels'
-import {LayoutItem} from '../layout/Item'
+import {LayoutItem} from '../layout/Layout'
 import {AbstractQuantity} from './QuantityEditor'
 
 /**
@@ -65,7 +65,6 @@ export type Change<T> = {
 export type EditorContextValue = {
   submitChange: <T>(change: Change<T>) => void
   changes: Change<unknown>[]
-  layout?: LayoutItem
 }
 
 export const editorContext = React.createContext<EditorContextValue>({

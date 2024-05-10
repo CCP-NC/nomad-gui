@@ -92,6 +92,42 @@ export const Root: Story = {
             },
           ],
         },
+        {
+          type: 'card',
+          xs: 12,
+          children: [
+            {
+              type: 'text',
+              content: 'This is only visible when expanded.',
+            },
+          ],
+          collapsedChildren: [
+            {
+              type: 'text',
+              content:
+                'This is a collapsed card. If collapsed, only this text is shown.',
+            },
+          ],
+        },
+        {
+          type: 'card',
+          xs: 12,
+          title: 'Another card',
+          expandedByDefault: true,
+          children: [
+            {
+              type: 'text',
+              content: 'This is only visible when expanded.',
+            },
+          ],
+          collapsedChildren: [
+            {
+              type: 'text',
+              content:
+                'This is a collapsed card. If collapsed, only this text is shown.',
+            },
+          ],
+        },
       ],
     },
   },

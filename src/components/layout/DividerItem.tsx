@@ -1,6 +1,6 @@
 import {DividerProps, Divider as MUIDivider} from '@mui/material'
 
-import {AbstractItem, LayoutItem} from './Item'
+import {AbstractItem, LayoutItem} from './Layout'
 
 export type Divider = AbstractItem & {
   type: 'divider'

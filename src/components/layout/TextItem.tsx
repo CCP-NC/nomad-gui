@@ -1,6 +1,6 @@
 import {Typography, TypographyProps} from '@mui/material'
 
-import {AbstractItem, LayoutItem} from './Item'
+import {AbstractItem, LayoutItem} from './Layout'
 
 export type Text = AbstractItem & {
   type: 'text'

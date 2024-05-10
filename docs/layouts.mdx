@@ -53,24 +53,26 @@ LayoutElement
 
 ```
 <EntryPage>
-  <EntryEditor>                 // get initial data from API, maintain changes, facilitate save and reload
-    <SectionEditor>             // provide data of one section
-      <LayoutItem*>
-        <SubSectionEditor>      // keep local changes, react to sub section changes, re-render
-          <SectionEditor>       // provide data of the sub section
-            <LayoutItem*>
-              <QuantityEditor>  // keep local changes, react to field changes, re-render
-                <Field>
-                  <ValueLayout*>
-                    <Value*/>
-                  </ValueLayout>
-                </Field>
-              </QuantityEditor>
-            </LayoutItem*>
-          </SectionEditor>
-        </SubSectionEditor>
-      </LayoutItem*>
-    </SectionEditor>
+  <EntryEditor>                   // maintain changes, facilitate save and reload
+    <EntryDataEditor>             // fetches initial data, re-fetches on reload
+      <SectionEditor>             // provide data of one section
+        <LayoutItem*>
+          <SubSectionEditor>      // keep local changes, react to sub section changes, re-render
+            <SectionEditor>       // provide data of the sub section
+              <LayoutItem*>
+                <QuantityEditor>  // keep local changes, react to field changes, re-render
+                  <Field>
+                    <ValueLayout*>
+                      <Value*/>
+                    </ValueLayout>
+                  </Field>
+                </QuantityEditor>
+              </LayoutItem*>
+            </SectionEditor>
+          </SubSectionEditor>
+        </LayoutItem*>
+      </SectionEditor>
+    </EntryDataEditor>
   </EntryEditor>
 </EntryPage>
 ```

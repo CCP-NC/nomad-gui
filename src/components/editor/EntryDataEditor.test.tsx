@@ -2,11 +2,12 @@ import {render, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {vi} from 'vitest'
 
-import {LayoutItem} from '../layout/Item'
+import {LayoutItem} from '../layout/Layout'
 import useDataForRoute from '../routing/useDataForRoute'
-import EntryEditor from './EntryEditor'
+import EntryDataEditor from './EntryDataEditor'
+import EntryEditor, {EntryEditorProps} from './EntryEditor'
 
-describe('EntryEditor', async () => {
+describe('EntryDataEditor', async () => {
   const layout: LayoutItem = {
     type: 'container',
     children: [
@@ -21,6 +22,14 @@ describe('EntryEditor', async () => {
         props: {editable: true},
       },
     ],
+  }
+
+  function Editor(props: EntryEditorProps) {
+    return (
+      <EntryEditor {...props}>
+        <EntryDataEditor layout={layout} />
+      </EntryEditor>
+    )
   }
 
   vi.mock('../routing/useDataForRoute', () => ({
@@ -49,12 +58,12 @@ describe('EntryEditor', async () => {
       fetch: vi.fn(),
     })
 
-    const {rerender} = render(<EntryEditor layout={layout} />)
+    const {rerender} = render(<Editor />)
     expect(screen.queryByDisplayValue('test_value1')).not.toBeInTheDocument()
     expect(screen.queryByDisplayValue('test_value2')).not.toBeInTheDocument()
     expect(useDataForRoute).toHaveBeenCalledTimes(1)
 
-    rerender(<EntryEditor layout={layout} />)
+    rerender(<Editor />)
     expect(screen.getByDisplayValue('test_value1')).toBeInTheDocument()
     expect(screen.getByDisplayValue('test_value2')).toBeInTheDocument()
     expect(useDataForRoute).toHaveBeenCalledTimes(2)
@@ -62,7 +71,7 @@ describe('EntryEditor', async () => {
 
   it('accepts changes to one quantity', async () => {
     const handleChange = vi.fn()
-    render(<EntryEditor layout={layout} onChange={handleChange} />)
+    render(<Editor onChange={handleChange} />)
     const value = screen.getByDisplayValue('test_value1')
     expect(value).toBeInTheDocument()
     await userEvent.type(value, 'typed')
@@ -78,7 +87,7 @@ describe('EntryEditor', async () => {
   })
   it('accepts changes to multiple quantities', async () => {
     const handleChange = vi.fn()
-    render(<EntryEditor layout={layout} onChange={handleChange} />)
+    render(<Editor onChange={handleChange} />)
     const value1 = screen.getByDisplayValue('test_value1')
     const value2 = screen.getByDisplayValue('test_value2')
     expect(value1).toBeInTheDocument()

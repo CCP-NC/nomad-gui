@@ -1,9 +1,11 @@
 import GoToIcon from '@mui/icons-material/ChevronRight'
-import {Button, Typography} from '@mui/material'
+import {Box, Button, Typography} from '@mui/material'
 import path from 'path-browserify'
 
+import EntryDataEditor from '../../components/editor/EntryDataEditor'
 import EntryEditor from '../../components/editor/EntryEditor'
-import {LayoutItem} from '../../components/layout/Item'
+import EntryMetadataEditor from '../../components/editor/EntryMetadataEditor'
+import {LayoutItem} from '../../components/layout/Layout'
 import {PageTitle} from '../../components/page/Page'
 import Link from '../../components/routing/Link'
 import useRoute from '../../components/routing/useRoute'
@@ -23,7 +25,14 @@ function EntryOverviewEditor() {
     return <Typography color={'error'}>No layout defined</Typography>
   }
 
-  return <EntryEditor layout={layout} />
+  return (
+    <EntryEditor>
+      <Box sx={{marginBottom: 2}}>
+        <EntryMetadataEditor />
+      </Box>
+      <EntryDataEditor layout={layout} />
+    </EntryEditor>
+  )
 }
 
 export default function EntryOverview() {
