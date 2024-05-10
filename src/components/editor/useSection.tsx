@@ -82,13 +82,12 @@ export function useProperty<T>(property: string) {
 
   const handleChangedValue = useCallback(
     (value: T | undefined | null) => {
-      const newValue = value || undefined
-      setEditedValue(newValue)
+      setEditedValue(value || null)
       submitChange({
         qualifiedProperty,
         originalValue,
         lastValue: editedValue,
-        newValue,
+        newValue: value || undefined,
       })
     },
     [

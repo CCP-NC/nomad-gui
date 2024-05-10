@@ -6,8 +6,8 @@ import {
   useRef,
   useState,
 } from 'react'
-import {useCounter} from 'react-use'
 
+import useRender from '../../hooks/useRender'
 import DevToolsContainer from './DevToolsContainer'
 import {DevToolsContextValue, devToolsContext} from './useDevTools'
 
@@ -20,7 +20,7 @@ function DevToolsTabs({
 }: {
   valueRef: MutableRefObject<DevToolsContextValue | undefined>
 }) {
-  const {inc} = useCounter()[1]
+  const render = useRender()
   const tabsRef = useRef(new Map<string, React.ReactNode>())
   const [tabValue, setTabValue] = useState<string | undefined>(undefined)
 
@@ -28,14 +28,14 @@ function DevToolsTabs({
     return {
       registerTab: (value, content) => {
         tabsRef.current.set(value, content)
-        inc()
+        render()
       },
       unregisterTab: (value) => {
         tabsRef.current.delete(value)
-        inc()
+        render()
       },
     }
-  }, [tabsRef, inc])
+  }, [tabsRef, render])
 
   let currentTabValue: string | undefined
   if (tabValue && tabsRef.current.has(tabValue)) {

@@ -1,0 +1,158 @@
+import {render, screen} from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import {vi} from 'vitest'
+
+import useDataForRoute from '../routing/useDataForRoute'
+import EntryEditor from './EntryEditor'
+import {SubSection} from './SubSectionEditor'
+
+describe('SubSectionEditor', async () => {
+  const createLayout = (args?: {repeats?: boolean}) => {
+    const {repeats = false} = args || {}
+    return {
+      type: 'subSection',
+      subSection: 'test_subsection',
+      repeats,
+      layout: {
+        type: 'card',
+        children: [
+          {
+            type: 'quantity',
+            quantity: 'test_quantity',
+          },
+        ],
+      },
+    } as SubSection
+  }
+
+  vi.mock('../routing/useDataForRoute', () => ({
+    default: vi.fn(),
+  }))
+
+  function mockData(args?: {
+    repeats?: boolean
+    withLoading?: boolean
+    empty?: boolean
+  }) {
+    const {repeats = false, withLoading = false, empty = false} = args || {}
+    let subSectionData
+    if (repeats) {
+      if (empty) {
+        subSectionData = []
+      } else {
+        subSectionData = [
+          {
+            test_quantity: 'test_value',
+          },
+        ]
+      }
+    } else {
+      if (empty) {
+        subSectionData = undefined
+      } else {
+        subSectionData = {
+          test_quantity: 'test_value',
+        }
+      }
+    }
+    vi.mocked(useDataForRoute).mockReturnValue({
+      loading: false,
+      data: {
+        archive: {
+          data: {
+            ...(subSectionData
+              ? {
+                  test_subsection: subSectionData,
+                }
+              : {}),
+          },
+        },
+      },
+      fetch: vi.fn(),
+    })
+
+    if (withLoading)
+      vi.mocked(useDataForRoute).mockReturnValueOnce({
+        loading: true,
+        fetch: vi.fn(),
+      })
+  }
+
+  it('initially renders with loading indicator', async () => {
+    mockData({withLoading: true})
+    const layout = createLayout()
+    const handleChange = vi.fn()
+    const {rerender} = render(
+      <EntryEditor layout={layout} onChange={handleChange} />,
+    )
+    expect(screen.queryByText('test_value')).not.toBeInTheDocument()
+    rerender(<EntryEditor layout={layout} onChange={handleChange} />)
+    expect(screen.getByText('test_value')).toBeInTheDocument()
+  })
+
+  it('allows to remove non repeating sub section', async () => {
+    mockData()
+    const layout = createLayout()
+    const handleChange = vi.fn()
+    render(<EntryEditor layout={layout} onChange={handleChange} />)
+    expect(screen.getByText('test_value')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button'))
+    expect(handleChange).toHaveBeenCalledTimes(1)
+    expect(handleChange).toHaveBeenCalledWith([
+      expect.objectContaining({
+        newValue: undefined,
+        qualifiedProperty: 'test_subsection',
+      }),
+    ])
+  })
+
+  it('allows to add non repeating sub section', async () => {
+    mockData({empty: true})
+    const layout = createLayout()
+    const handleChange = vi.fn()
+    render(<EntryEditor layout={layout} onChange={handleChange} />)
+    const addButton = screen.getByRole('button')
+    expect(addButton).toBeInTheDocument()
+    await userEvent.click(addButton)
+    expect(handleChange).toHaveBeenCalledTimes(1)
+    expect(handleChange).toHaveBeenCalledWith([
+      expect.objectContaining({
+        newValue: expect.objectContaining({}),
+        qualifiedProperty: 'test_subsection',
+      }),
+    ])
+  })
+
+  it('allows to remove repeating sub section', async () => {
+    mockData({repeats: true})
+    const layout = createLayout({repeats: true})
+    const handleChange = vi.fn()
+    render(<EntryEditor layout={layout} onChange={handleChange} />)
+    expect(screen.getByText('test_value')).toBeInTheDocument()
+    await userEvent.click(screen.getByTestId('ClearIcon'))
+    expect(handleChange).toHaveBeenCalledTimes(1)
+    expect(handleChange).toHaveBeenCalledWith([
+      expect.objectContaining({
+        newValue: [],
+        qualifiedProperty: 'test_subsection',
+      }),
+    ])
+  })
+
+  it('allows to add repeating sub section', async () => {
+    mockData({empty: true, repeats: true})
+    const layout = createLayout({repeats: true})
+    const handleChange = vi.fn()
+    render(<EntryEditor layout={layout} onChange={handleChange} />)
+    const addButton = screen.getByRole('button')
+    expect(addButton).toBeInTheDocument()
+    await userEvent.click(addButton)
+    expect(handleChange).toHaveBeenCalledTimes(1)
+    expect(handleChange).toHaveBeenCalledWith([
+      expect.objectContaining({
+        newValue: [expect.objectContaining({})],
+        qualifiedProperty: 'test_subsection',
+      }),
+    ])
+  })
+})

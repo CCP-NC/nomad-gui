@@ -3,22 +3,22 @@ import Grid from '@mui/material/Unstable_Grid2'
 import {useCallback} from 'react'
 
 import {MSectionResponse} from '../../models/responseModels'
-import {splice} from '../../utils/utils'
+import {assert, splice} from '../../utils/utils'
 import {Remove} from '../icons'
 import {Card} from '../layout/CardItem'
 import {Container} from '../layout/ContainerItem'
-import Item, {AbstractContainer, LayoutItem} from '../layout/Item'
+import Item, {AbstractItem, LayoutItem} from '../layout/Item'
 import {layoutPropsContext} from '../layout/useLayoutProps'
 import SectionEditor from './SectionEditor'
 import {useProperty} from './useSection'
 
-export type SubSection = AbstractContainer & {
+export type SubSection = AbstractItem & {
   type: 'subSection'
   subSection: string
   title?: string
   // Its much easier if this is available here, however in principle it could be
   // calculated from the associated schema.
-  repeats: boolean
+  repeats?: boolean
   layout: Container | Card
 }
 
@@ -36,11 +36,10 @@ export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
   const handleRemove = useCallback(
     (index?: number) => {
       if (subSection.repeats) {
-        if (index === undefined) {
-          throw new Error(
-            'Update operation on repeating sub section without index',
-          )
-        }
+        assert(
+          index !== undefined,
+          'Update operation on repeating sub section without index',
+        )
         onChange(splice(value as MSectionResponse[], index, 1))
       } else {
         onChange(undefined)
@@ -103,7 +102,11 @@ export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
   }
 
   if (value === undefined) {
-    return <Button>Add {subSection.title || subSection.subSection}</Button>
+    return (
+      <Button onClick={handleAdd}>
+        Add {subSection.title || subSection.subSection}
+      </Button>
+    )
   }
 
   return (
