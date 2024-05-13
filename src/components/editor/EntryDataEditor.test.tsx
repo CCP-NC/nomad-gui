@@ -13,12 +13,12 @@ describe('EntryDataEditor', async () => {
     children: [
       {
         type: 'quantity',
-        quantity: 'test_quantity1',
+        property: 'test_quantity1',
         props: {editable: true},
       },
       {
         type: 'quantity',
-        quantity: 'nested.test_quantity2',
+        property: 'nested.test_quantity2',
         props: {editable: true},
       },
     ],

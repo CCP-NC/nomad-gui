@@ -1,0 +1,211 @@
+### Goals
+
+Implementing the editor/layout mechanism for data showed some ways to
+improve the field and value implementation.
+
+- easy to understand components with clear responsibilities and fewer props
+- only one way and explicit way to use with no shortcuts
+- only strictly controlled components
+- no attachments to metainfo, unit providers, etc.
+- 100% branch test coverage
+
+### Component hierarchy
+
+We follow a strict hierarchy of components. If used layout and format
+components are always rendered, even if it is a `Plain` layout and `Text` format.
+The same is for utilitys like `CopyToClipboard` or `tooltip`. They are either
+given as prop or rendered as component; there is only one option.
+
+```
+<Field value={...} onChange={...} unit={...} label={...}>
+  <Plain | List | Matrix>
+    <Value>
+      <Text|Number|DateTime|Id|Url|File|Section>
+      {valueActions}
+    </Value>
+  </Plain | List | Matrix>
+  {fieldActions}
+</Field>
+```
+
+Examples:
+```tsx
+<Value value="100" unit="degree C">
+  <Number />
+</Value>
+
+<Field value={entryId} label="Id">
+  <Plain>
+    <Value>
+      <Id ellipses='right' />
+      <CopyToClipboard />
+    </Value>
+  </Plain>
+</Field>
+
+<Field value={references} label="Links" edtiable onChange={handleReferencesChange}>
+  <List pageSize={5}>
+    <Value>
+      <Url />
+    </Value>
+  </List>
+</Field>
+```
+
+### Props hierarchy
+
+Some props are passed down via context and can therefore
+always be given at the outermost used component depending on the use case.
+If you use a `Field` you give the value on the `Field` component and ommit
+it on the `Value` component. If you use a `Value` component directly you
+set the value on the `Value` component. Etc.
+
+Specific *layout* and *format* components can have additional props,
+but those can only be given directly and are not passed down via context.
+For example `ellipses` on format components like `Id` or `Text`.
+
+```tsx
+type FormatProps = {
+  value?: Value
+  onChange?: (value: Value) => void
+  editable?: boolean
+  disabled?: boolean
+  defaultValue?: Value
+  description?: string  // e.g. as a replacement for the value, if empty
+  error?: string  // e.g. validation error message below a text field
+  fullWidth?: boolean
+}
+
+type ValueProps = FormatProps & {
+  unit?: Unit
+}
+
+type LayoutProps = ValueProps
+
+type FieldProps = LayoutProps & {
+  label: string
+  tooltip?: string  // more information on the label
+}
+
+```
+
+### Passing props
+
+We use a consistent mechanism to either pass props as props or
+via context. This allows us to easily switch between composing
+or using components directly.
+
+Consuming component:
+```tsx
+export type MyComponentProps = {...}
+
+export default function MyComponent(props: MyComponentProps) {
+  const {...} = useProps(props)
+  ...
+}
+```
+
+Providing component:
+```tsx
+const myComponentPropsContext = propsContext as React.Context<MyComponentProps>
+
+<myComponentPropsContext.Provider value={...}>
+  {children}
+</myComponentPropsContext.Provider>
+```tsx
+
+Hook implementation:
+```tsx
+export const propsContext = React.createContext<unknown | undefined>()
+
+export default function useProps<T>(props: T): T {
+  const context = React.useContext(propsContext)
+  if (context === undefined) {
+    return props
+  }
+  return context as T
+}
+```
+
+### Formats need to be editable
+
+All formats need to implement an editable and none editable version. Ideally
+both version have the same width and height. What the implementation is like
+depends on the format and might differ significantly from format to format.
+Thus, the editable is not necessery (just) a text field. For example
+some editables might be the none editable version plus a button with dialog,
+e.g. for files and section references.
+
+The editable variant has to offer:
+- errors
+- default values that are visible as such
+- a description to place instructions when there is no value
+
+### Utility render function
+
+Sometime layout and format are choosen dynimically and we cannot write
+the JSX directly. In this case we can use a utility function like this
+would be helpful:
+
+```tsx
+
+type RenderFieldArgs<L, F> = FieldProps & L & F & {
+  layoutComponent: React.ComponentType<L>,
+  formatComponent: React.ComponentType<F>
+}
+
+function renderField<L, F>(args: RenderFieldArgs) {
+ ...
+}
+```
+
+### Source code organisation
+
+Mind the capitalization.
+
+```
+values
+  Value.tsx
+  Value.test.tsx
+  Field.tsx
+  Field.test.tsx
+  formats
+    Text.tsx
+    Text.test.tsx
+    Number.tsx
+    Number.test.tsx
+    ...
+  layouts
+    Plain.tsx
+    Plain.test.tsx
+    List.tsx
+    List.test.tsx
+    ...
+  util
+    CopyToClipboard.tsx
+    CopyToClipboard.test.tsx
+    Unit.tsx
+    Unit.test.tsx
+    Ellipses.tsx,
+    Tooltip.tsx
+    ...
+```
+
+### Story or not to story
+
+These components are very visual and therefore stories act like test cases
+that are run by the human eye. I.e. they are important. The mindset should be
+less focused on documentation and more on debugging/testing.
+
+Each `*.stories.tsx` defines a "meta" and a "stories" part (not sure what the
+storybook terms are here).
+
+With the ability pass props as props or via context, the "meta" part can
+focus on the component and its props without worrying about the parent context
+too much. It should be easy to provide `*.stories.tsx` for each component on
+all levels (field, layout, value, format).
+
+The "stories" part should try to cover as much props as possible. It should be treated
+like parametrized test cases. The goal is to cover all branches and edges.
+This will allow us to gauge if "all test pass" with one look at the storybook.
+

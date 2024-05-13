@@ -10,7 +10,7 @@ import EntryEditor, {EntryEditorProps} from './EntryEditor'
 describe('QuantityEditor', async () => {
   const layout: LayoutItem = {
     type: 'quantity',
-    quantity: 'test_quantity',
+    property: 'test_quantity',
     props: {editable: true},
   }
 

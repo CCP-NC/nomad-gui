@@ -12,7 +12,7 @@ describe('RichTextEditor', async () => {
   const createLayout = (props?: RichTextEditorProps) =>
     ({
       type: 'richText',
-      quantity: 'test_quantity',
+      property: 'test_quantity',
       props,
     } as LayoutItem)
 

@@ -3,7 +3,11 @@ import path from 'path-browserify'
 import Outlet from '../../components/routing/Outlet'
 import {Route} from '../../components/routing/types'
 import useRoute from '../../components/routing/useRoute'
-import {EntryRequest, MSectionRequest} from '../../models/requestModels'
+import {
+  EntryMetadataRequest,
+  EntryRequest,
+  MSectionRequest,
+} from '../../models/requestModels'
 import {EntryResponse, MSectionResponse} from '../../models/responseModels'
 import {EntrySection} from './EntrySection'
 
@@ -28,6 +32,12 @@ const entryRoute: Route<EntryRequest, EntryResponse> = {
     entry_id: '*',
     upload_id: '*',
     process_status: '*',
+    entry_create_time: '*',
+    complete_time: '*',
+    metadata: {
+      entry_name: '*',
+      references: '*',
+    } as EntryMetadataRequest,
     archive: {
       data: {
         m_def: {

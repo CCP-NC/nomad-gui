@@ -15,7 +15,7 @@ export type ListControlProps = {
   /**
    * The size of pagination
    */
-  pageSize: number
+  pageSize?: number
   /**
    * A control could be customized with an additional Icon Button.
    */
@@ -29,7 +29,7 @@ export type ListControlProps = {
  */
 const List = function List({
   children,
-  pageSize,
+  pageSize = 10,
   sx,
 }: PropsWithChildren<ListControlProps> & SxProps) {
   const {onChange, ...fieldProps} = useField()

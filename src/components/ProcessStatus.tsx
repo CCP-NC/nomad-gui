@@ -1,6 +1,7 @@
 import ProcessingIcon from '@mui/icons-material/Autorenew'
 import CancelIcon from '@mui/icons-material/Cancel'
 import CheckIcon from '@mui/icons-material/Check'
+import QuestionMarkIcon from '@mui/icons-material/QuestionMark'
 import {Tooltip} from '@mui/material'
 
 export type ProcessStatusType = 'SUCCESS' | 'FAILED' | 'PROCESS' | 'READY'
@@ -27,8 +28,11 @@ export default function ProcessStatus({status}: ProcessStatusProps) {
     case 'PROCESS':
       icon = <ProcessingIcon color='warning' />
       break
-    default:
+    case 'SUCCESS':
       icon = <CheckIcon color='success' />
+      break
+    default:
+      icon = <QuestionMarkIcon color='warning' />
   }
   return <Tooltip title={tooltips[status]}>{icon}</Tooltip>
 }

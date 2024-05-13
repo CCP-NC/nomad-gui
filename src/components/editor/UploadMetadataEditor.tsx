@@ -1,0 +1,77 @@
+import {useMemo} from 'react'
+
+import {MSectionResponse} from '../../models/responseModels'
+import uploadRoute from '../../pages/upload/uploadRoute'
+import {LayoutItem} from '../layout/Layout'
+import useRouteData from '../routing/useRouteData'
+import SectionEditor from './SectionEditor'
+
+export default function UploadMetadataEditor() {
+  const data = useRouteData(uploadRoute) as MSectionResponse
+  const layout = useMemo(
+    () =>
+      ({
+        type: 'card',
+        expandedByDefault: false,
+        collapsedChildren: [
+          {
+            type: 'container',
+            variant: 'flex',
+            props: {
+              sx: {
+                flexWrap: 'wrap',
+                alignItems: 'center',
+              },
+            },
+            children: [
+              {
+                grow: true,
+                type: 'quantity',
+                label: 'project name',
+                property: 'upload_name',
+              },
+              {
+                type: 'custom',
+                component: 'Visibility',
+              },
+              {
+                type: 'custom',
+                component: 'ProcessStatus',
+              },
+              {
+                xs: 5,
+                type: 'quantity',
+                formatComponent: 'Id',
+                label: 'project id',
+                copyToClipboard: true,
+                property: 'upload_id',
+              },
+            ],
+          },
+        ],
+        children: [
+          {
+            type: 'container',
+            variant: 'flex',
+            children: [
+              {
+                type: 'quantity',
+                label: 'created at',
+                property: 'upload_create_time',
+                formatComponent: 'DateTime',
+              },
+              {
+                type: 'quantity',
+                label: 'last change',
+                property: 'complete_time',
+                formatComponent: 'DateTime',
+              },
+            ],
+          },
+        ],
+      } as LayoutItem),
+    [],
+  )
+
+  return <SectionEditor data={data} layout={layout} loading={false} />
+}

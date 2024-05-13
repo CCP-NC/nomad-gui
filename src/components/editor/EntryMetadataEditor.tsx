@@ -17,29 +17,70 @@ export default function EntryMetadataEditor() {
           {
             type: 'container',
             variant: 'flex',
+            props: {
+              sx: {
+                flexWrap: 'wrap',
+                alignItems: 'center',
+              },
+            },
             children: [
               {
                 type: 'quantity',
-                grow: true,
                 props: {
                   editable: true,
                 },
-                quantity: 'entry_name',
+                grow: true,
+                property: 'entry_name',
+              },
+              {
+                type: 'custom',
+                component: 'ProcessStatus',
               },
               {
                 xs: 5,
                 type: 'quantity',
-                format: 'id',
+                formatComponent: 'Id',
                 copyToClipboard: true,
-                quantity: 'entry_id',
+                property: 'entry_id',
               },
             ],
           },
         ],
         children: [
           {
-            type: 'text',
-            content: 'more entry metadata ...',
+            type: 'container',
+            variant: 'flex',
+            xs: 12,
+            children: [
+              {
+                type: 'quantity',
+                grow: true,
+                property: 'mainfile_path',
+              },
+              {
+                type: 'quantity',
+                label: 'created at',
+                property: 'entry_create_time',
+                formatComponent: 'DateTime',
+              },
+              {
+                type: 'quantity',
+                label: 'last change',
+                property: 'complete_time',
+                formatComponent: 'DateTime',
+              },
+            ],
+          },
+          {
+            xs: 12,
+            type: 'quantity',
+            label: 'references',
+            property: 'metadata.references',
+            props: {
+              editable: true,
+            },
+            formatComponent: 'Text',
+            layoutComponent: 'List',
           },
         ],
       } as LayoutItem),

@@ -7,15 +7,14 @@ import {assert, splice} from '../../utils/utils'
 import {Remove} from '../icons'
 import {Card} from '../layout/CardItem'
 import {Container} from '../layout/ContainerItem'
-import {AbstractItem, Item, LayoutItem} from '../layout/Layout'
+import {Item, LayoutItem} from '../layout/Layout'
 import {layoutPropsContext} from '../layout/useLayoutProps'
+import {AbstractProperty, getLabel} from './PropertyEditor'
 import SectionEditor from './SectionEditor'
 import {useProperty} from './useSection'
 
-export type SubSection = AbstractItem & {
+export type SubSection = AbstractProperty & {
   type: 'subSection'
-  subSection: string
-  title?: string
   // Its much easier if this is available here, however in principle it could be
   // calculated from the associated schema.
   repeats?: boolean
@@ -30,12 +29,14 @@ type SubSectionData = MSectionResponse | MSectionResponse[] | undefined
  */
 export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
   const subSection = layout as SubSection
+  const {property, layout: subSectionLayout, repeats = false} = subSection
+  const label = getLabel(subSection)
   const {value, loading, onChange, qualifiedProperty} =
-    useProperty<SubSectionData>(subSection.subSection)
+    useProperty<SubSectionData>(property)
 
   const handleRemove = useCallback(
     (index?: number) => {
-      if (subSection.repeats) {
+      if (repeats) {
         assert(
           index !== undefined,
           'Update operation on repeating sub section without index',
@@ -45,16 +46,16 @@ export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
         onChange(undefined)
       }
     },
-    [onChange, value, subSection],
+    [repeats, onChange, value],
   )
 
   const handleAdd = useCallback(() => {
-    if (subSection.repeats) {
+    if (repeats) {
       onChange([...(value as MSectionResponse[]), {}])
     } else {
       onChange({})
     }
-  }, [onChange, value, subSection])
+  }, [repeats, onChange, value])
 
   if (loading) {
     return (
@@ -68,12 +69,12 @@ export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
     )
   }
 
-  if (subSection.repeats) {
+  if (repeats) {
     return (
       <>
         <Grid container spacing={2}>
           {(value as MSectionResponse[]).map((value, index) => (
-            <Item key={index} layout={subSection.layout}>
+            <Item key={index} layout={subSectionLayout}>
               <layoutPropsContext.Provider
                 key={index}
                 value={{
@@ -88,7 +89,7 @@ export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
                 }}
               >
                 <SectionEditor
-                  layout={subSection.layout}
+                  layout={subSectionLayout}
                   data={value}
                   loading={loading}
                   containingQualifiedSubSection={qualifiedProperty}
@@ -98,18 +99,14 @@ export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
           ))}
         </Grid>
         <Button variant='contained' sx={{marginTop: 2}} onClick={handleAdd}>
-          Add {subSection.title || subSection.subSection}
+          Add {label}
         </Button>
       </>
     )
   }
 
   if (value === undefined) {
-    return (
-      <Button onClick={handleAdd}>
-        Add {subSection.title || subSection.subSection}
-      </Button>
-    )
+    return <Button onClick={handleAdd}>Add {label}</Button>
   }
 
   return (
@@ -123,7 +120,7 @@ export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
       }}
     >
       <SectionEditor
-        layout={subSection.layout}
+        layout={subSectionLayout}
         loading={loading}
         data={value as MSectionResponse}
         containingQualifiedSubSection={qualifiedProperty}

@@ -5,6 +5,7 @@ import path from 'path-browserify'
 import EntryDataEditor from '../../components/editor/EntryDataEditor'
 import EntryEditor from '../../components/editor/EntryEditor'
 import EntryMetadataEditor from '../../components/editor/EntryMetadataEditor'
+import UploadMetadataEditor from '../../components/editor/UploadMetadataEditor'
 import {LayoutItem} from '../../components/layout/Layout'
 import {PageTitle} from '../../components/page/Page'
 import Link from '../../components/routing/Link'
@@ -27,6 +28,9 @@ function EntryOverviewEditor() {
 
   return (
     <EntryEditor>
+      <Box sx={{marginBottom: 2}}>
+        <UploadMetadataEditor />
+      </Box>
       <Box sx={{marginBottom: 2}}>
         <EntryMetadataEditor />
       </Box>

@@ -9,7 +9,7 @@ describe('calculateRequestFromLayout', async () => {
     calculateRequestFromLayout(
       {
         type: 'quantity',
-        quantity: 'test_quantity',
+        property: 'test_quantity',
       },
       request,
     )
@@ -23,11 +23,11 @@ describe('calculateRequestFromLayout', async () => {
         children: [
           {
             type: 'quantity',
-            quantity: 'nested.test_quantity1',
+            property: 'nested.test_quantity1',
           },
           {
             type: 'quantity',
-            quantity: 'nested.test_quantity2',
+            property: 'nested.test_quantity2',
           },
         ],
       },
@@ -42,14 +42,14 @@ describe('calculateRequestFromLayout', async () => {
     calculateRequestFromLayout(
       {
         type: 'subSection',
-        subSection: 'nested',
+        property: 'nested',
         repeats: false,
         layout: {
           type: 'container',
           children: [
             {
               type: 'quantity',
-              quantity: 'test_quantity',
+              property: 'test_quantity',
             },
           ],
         },
@@ -63,14 +63,14 @@ describe('calculateRequestFromLayout', async () => {
     calculateRequestFromLayout(
       {
         type: 'subSection',
-        subSection: 'nested',
+        property: 'nested',
         repeats: true,
         layout: {
           type: 'container',
           children: [
             {
               type: 'quantity',
-              quantity: 'test_quantity',
+              property: 'test_quantity',
             },
           ],
         },

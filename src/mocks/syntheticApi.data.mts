@@ -7,10 +7,19 @@ import {fileURLToPath} from 'url'
 import {DirectoryResponse, FileResponse} from '../models/responseModels'
 import {JSONObject, JSONValue} from '../utils/types'
 
+function entryMetadata() {
+  return {
+    references: faker.helpers.multiple(() => faker.internet.url(), {
+      count: {min: 1, max: 5},
+    }),
+  }
+}
+
 function createEntry(template: JSONObject): JSONObject {
   return {
     entry_id: faker.git.commitSha({length: 29}),
     metadata: {
+      ...entryMetadata(),
       entry_name: faker.lorem.sentence({min: 3, max: 15}),
       entry_type: faker.helpers.arrayElement([
         'VASP calculation',
@@ -142,6 +151,7 @@ function createUpload(entries: number, template: JSONObject = {}): JSONObject {
       'FAILED',
       'SUCCESS',
     ]),
+    complete_time: faker.date.anytime().toISOString(),
     upload_create_time: faker.date.anytime().toISOString(),
     entries: uploadEntries,
     files: uploadFiles,
@@ -155,6 +165,7 @@ function createExampleUpload(): JSONObject {
     upload_id,
     mainfile_path: '/simulation/cp2k/co2_probe_tip.out',
     metadata: {
+      ...entryMetadata(),
       entry_name: 'CP2K calculation',
       entry_type: 'CP2K calculation',
     },
@@ -217,6 +228,7 @@ function createExampleUpload(): JSONObject {
     upload_id,
     mainfile_path: '/experiment/afm/co2_cu110_100nm.spm',
     metadata: {
+      ...entryMetadata(),
       entry_name: 'AFM scan',
       entry_type: 'AFM scan',
     },
@@ -267,6 +279,7 @@ function createExampleUpload(): JSONObject {
     upload_name: 'Atomic Force Microscopy Experiment and Simulation on Cu110',
     published: false,
     process_status: 'SUCCESS',
+    complete_time: faker.date.anytime().toISOString(),
     upload_create_time: faker.date.anytime().toISOString(),
     entries: {
       [entry1.entry_id as string]: entry1,
@@ -509,7 +522,7 @@ const data = {
                 {
                   type: 'richText',
                   xs: 12,
-                  quantity: 'description',
+                  property: 'description',
                 },
                 {
                   type: 'text',
@@ -531,7 +544,7 @@ const data = {
                       props: {
                         label: 'summary',
                       },
-                      quantity: 'method.method',
+                      property: 'method.method',
                     },
                     {
                       xs: 12,
@@ -540,7 +553,7 @@ const data = {
                         label: 'used code',
                         editable: true,
                       },
-                      quantity: 'method.program_name',
+                      property: 'method.program_name',
                     },
                     {
                       xs: 12,
@@ -548,7 +561,7 @@ const data = {
                       props: {
                         editable: true,
                       },
-                      quantity: 'method.workflow',
+                      property: 'method.workflow',
                     },
                   ],
                 },
@@ -566,7 +579,7 @@ const data = {
                         label: 'formula hill',
                         editable: true,
                       },
-                      quantity: 'system.formula_hill',
+                      property: 'system.formula_hill',
                     },
                     {
                       type: 'text',
@@ -589,7 +602,7 @@ const data = {
                 },
                 {
                   type: 'subSection',
-                  subSection: 'calculation',
+                  property: 'calculation',
                   title: 'Calculation',
                   repeats: true,
                   xs: 12,
@@ -605,7 +618,7 @@ const data = {
                         props: {
                           label: 'total energy',
                         },
-                        quantity: 'energy_total',
+                        property: 'energy_total',
                       },
                     ],
                   },

@@ -5,7 +5,7 @@ import EntryEditor from './EntryEditor'
 import EntryMetadataEditor from './EntryMetadataEditor'
 
 describe('EntryMetadataEditor', () => {
-  it('renders name and id', () => {
+  it('renders with name and id', () => {
     vi.mock('../routing/useRouteData', () => ({
       default: vi.fn().mockReturnValue({
         entry_name: 'test_name',

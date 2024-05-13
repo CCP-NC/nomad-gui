@@ -1,8 +1,8 @@
 import React from 'react'
 
 import {MSectionRequest} from '../../models/requestModels'
+import {assert} from '../../utils/utils'
 import {LayoutItem} from '../layout/Layout'
-import {AbstractQuantity} from './QuantityEditor'
 
 /**
  * Traverses the given layout spec element populates the given request object with
@@ -40,17 +40,18 @@ export function calculateRequestFromLayout(
       calculateRequestFromLayout(child, request)
     }
   }
-  if ((element as AbstractQuantity).quantity !== undefined) {
-    addRequest('*', (element as AbstractQuantity).quantity, request)
+  if (element.type === 'quantity' || element.type === 'richText') {
+    assert(!!element.property, 'Property layout items must define a property')
+    addRequest('*', element.property, request)
   }
   if (element.type === 'subSection') {
     const subSectionRequest = {} as MSectionRequest
     calculateRequestFromLayout(element.layout, subSectionRequest)
     if (element.repeats) {
       // TODO pagination?
-      addRequest({'*': subSectionRequest}, element.subSection, request)
+      addRequest({'*': subSectionRequest}, element.property, request)
     } else {
-      addRequest(subSectionRequest, element.subSection, request)
+      addRequest(subSectionRequest, element.property, request)
     }
   }
 }

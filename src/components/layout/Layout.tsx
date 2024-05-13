@@ -3,6 +3,9 @@ import Grid, {Grid2Props as GridProps} from '@mui/material/Unstable_Grid2'
 import React, {PropsWithChildren} from 'react'
 import {ErrorBoundary} from 'react-error-boundary'
 
+import CustomComponentItem, {
+  CustomComponent,
+} from '../editor/CustomComponentItem'
 import QuantityEditor from '../editor/QuantityEditor'
 import {Quantity} from '../editor/QuantityEditor'
 import RichTextEditor from '../editor/RichTextEditor'
@@ -27,6 +30,7 @@ const components = {
   field: FieldItem,
   divider: DividerItem,
   quantity: QuantityEditor,
+  custom: CustomComponentItem,
   richText: RichTextEditor,
   subSection: SubSectionEditor,
 }
@@ -38,6 +42,7 @@ export type LayoutItem =
   | Field
   | Divider
   | Quantity
+  | CustomComponent
   | RichText
   | SubSection
 

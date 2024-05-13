@@ -1,9 +1,11 @@
 import {Chip} from '@mui/material'
 
-interface VisbililtyProps {
-  status: 'only you' | 'shared' | 'everyone'
+export type VisibilityStatusType = 'only you' | 'shared' | 'everyone'
+
+export type VisibilityProps = {
+  status: VisibilityStatusType
 }
 
-export default function Visibility({status}: VisbililtyProps) {
+export default function Visibility({status}: VisibilityProps) {
   return <Chip size='small' label={status} />
 }

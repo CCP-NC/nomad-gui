@@ -13,14 +13,14 @@ describe('SubSectionEditor', async () => {
     const {repeats = false} = args || {}
     return {
       type: 'subSection',
-      subSection: 'test_subsection',
+      property: 'test_subsection',
       repeats,
       layout: {
         type: 'card',
         children: [
           {
             type: 'quantity',
-            quantity: 'test_quantity',
+            property: 'test_quantity',
           },
         ],
       },

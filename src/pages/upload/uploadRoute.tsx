@@ -79,6 +79,11 @@ const uploadRoute: Route<UploadRequest, UploadResponse> = {
   request: {
     upload_id: '*',
     upload_name: '*',
+    process_status: '*',
+    published: '*',
+    with_embargo: '*',
+    upload_create_time: '*',
+    complete_time: '*',
   },
   lazyComponent: async () => import('./UploadPage'),
   breadcrumb: ({response}) =>
