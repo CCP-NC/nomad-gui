@@ -25,7 +25,7 @@ export default function NavAbout({
         paddingX: 2,
         margin: 0.5,
         marginBottom: 0,
-        backgroundColor: (theme) => theme.palette.action.focus,
+        backgroundColor: (theme) => theme.palette.background.focus,
         borderRadius: 2,
       }}
     >

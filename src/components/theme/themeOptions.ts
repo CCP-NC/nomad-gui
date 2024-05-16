@@ -163,10 +163,9 @@ export const lightTheme = createTheme({
       dark: '#00533e',
     },
     background: {
-      default: '#fbfbfb',
-      // default: '#fdfeff',
-      // paper: '#FDFEFF',
-      paper: '#ffffff',
+      paper: '#f1f1f4',
+      default: '#FDFDFD',
+      focus: '#d1d1e0',
     },
     text: {
       primary: '#1d1d1d',
@@ -193,8 +192,9 @@ export const darkTheme = createTheme({
       dark: '#266953',
     },
     background: {
-      paper: '#181b1f',
+      paper: '#181B1F',
       default: '#121212',
+      focus: '#393a46',
     },
     text: {
       primary: 'rgba(255,255,255,0.85)',

@@ -7,6 +7,7 @@ import {
 } from '@mui/material/styles'
 import React, {ReactNode, useMemo, useState} from 'react'
 
+import {SxProps} from '../../utils/types'
 import {ToggleColorMode} from '../icons'
 import {NavItemProps} from '../navigation/NavItem'
 import Link from '../routing/Link'
@@ -41,6 +42,10 @@ declare module '@mui/material/styles' {
       variants?: ComponentsVariants['NavItem']
     }
   }
+
+  interface TypeBackground {
+    focus: string
+  }
 }
 
 declare module '@mui/material/Typography' {
@@ -52,10 +57,20 @@ declare module '@mui/material/Typography' {
   }
 }
 
-export function Logo() {
+export function Logo({sx = {}}: SxProps) {
   const {colorMode} = React.useContext(themeSettingsContext)
   return (
-    <Box sx={{height: '35px', cursor: 'pointer'}}>
+    <Box
+      sx={{
+        width: '40px',
+        height: '39px',
+        cursor: 'pointer',
+        padding: '2px',
+        borderRadius: '8px',
+        bgcolor: 'primary.contrastText',
+        ...sx,
+      }}
+    >
       <Link to='/'>
         {colorMode === 'light' ? (
           <img width={35} alt='nomad homepage' src={lightLogo}></img>

@@ -6,7 +6,7 @@ export function NavCurrent({children}: PropsWithChildren) {
     <Box
       sx={{
         borderBottom: 'none',
-        backgroundColor: (theme) => theme.palette.background.default,
+        backgroundColor: (theme) => theme.palette.background.paper,
       }}
     >
       {children}
