@@ -180,6 +180,14 @@ export default function NomadTable<TData extends Record<string, any>>(
       // override the horiz icon to a vert icon
       MoreHorizIcon: () => <MoreVertIcon />,
     },
+    muiTablePaperProps: {
+      sx: {
+        backgroundColor: theme.palette.background.paper,
+        '& .MuiTableRow-root': {
+          backgroundColor: `${theme.palette.background.paper} !important`,
+        },
+      },
+    },
     renderTopToolbar: ({table}) => {
       // We needed to get arround the "isStacked" limitation and this is more or
       // less a copy&page from

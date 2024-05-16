@@ -58,7 +58,7 @@ describe('Theme', async () => {
         <Typography variant='h1' color='primary'>
           Content
         </Typography>
-        <Logo />
+        <Logo respectColorMode />
       </Theme>,
     )
     const button = screen.getByRole('button')

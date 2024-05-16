@@ -106,6 +106,9 @@ export default function UploadFilesTable({
               flexDirection: 'row',
               gap: 1,
               flexWrap: 'nowrap',
+              '& .MuiSvgIcon-root': {
+                color: (theme) => theme.palette.action.active,
+              },
             }}
           >
             <DirectoryOrFileIcon

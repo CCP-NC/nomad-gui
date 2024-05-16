@@ -2,10 +2,19 @@ import Brightness4Icon from '@mui/icons-material/Brightness4'
 import Brightness7Icon from '@mui/icons-material/Brightness7'
 import ClearIcon from '@mui/icons-material/Clear'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import MenuIcon from '@mui/icons-material/Menu'
+import PieChartIcon from '@mui/icons-material/PieChart'
+import SearchIcon from '@mui/icons-material/Search'
+import UploadIcon from '@mui/icons-material/Upload'
 import {useTheme} from '@mui/material'
 
 export const Remove = ClearIcon
 export const ExpandMore = ExpandMoreIcon
+export const Menu = MenuIcon
+export const Manage = UploadIcon
+export const Search = SearchIcon
+export const Explore = SearchIcon
+export const Analyze = PieChartIcon
 
 export function ToggleColorMode() {
   const theme = useTheme()

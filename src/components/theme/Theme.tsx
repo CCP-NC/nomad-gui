@@ -1,4 +1,10 @@
-import {Box, IconButton, PaletteMode, useMediaQuery} from '@mui/material'
+import {
+  Box,
+  IconButton,
+  IconButtonProps,
+  PaletteMode,
+  useMediaQuery,
+} from '@mui/material'
 import {
   ComponentsOverrides,
   ComponentsVariants,
@@ -57,7 +63,10 @@ declare module '@mui/material/Typography' {
   }
 }
 
-export function Logo({sx = {}}: SxProps) {
+export function Logo({
+  sx = {},
+  respectColorMode,
+}: {respectColorMode?: boolean} & SxProps) {
   const {colorMode} = React.useContext(themeSettingsContext)
   return (
     <Box
@@ -72,7 +81,7 @@ export function Logo({sx = {}}: SxProps) {
       }}
     >
       <Link to='/'>
-        {colorMode === 'light' ? (
+        {!respectColorMode || colorMode === 'light' ? (
           <img width={35} alt='nomad homepage' src={lightLogo}></img>
         ) : (
           <img width={35} alt='nomad homepage' src={darkLogo}></img>
@@ -82,10 +91,10 @@ export function Logo({sx = {}}: SxProps) {
   )
 }
 
-export function ColorModeToggle() {
+export function ColorModeToggle(props: IconButtonProps & SxProps) {
   const {toggleColorMode} = React.useContext(themeSettingsContext)
   return (
-    <IconButton onClick={toggleColorMode} color='inherit'>
+    <IconButton onClick={toggleColorMode} color='inherit' {...props}>
       <ToggleColorMode />
     </IconButton>
   )

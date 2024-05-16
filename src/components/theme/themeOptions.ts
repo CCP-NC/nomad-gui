@@ -163,12 +163,12 @@ export const lightTheme = createTheme({
       dark: '#00533e',
     },
     background: {
-      paper: '#f1f1f4',
+      paper: '#F1F1F4',
       default: '#FDFDFD',
-      focus: '#d1d1e0',
+      focus: '#D1D1E0',
     },
     text: {
-      primary: '#1d1d1d',
+      primary: '#1D1D1D',
       secondary: '#666666',
       disabled: 'rgba(102,102,102,0.75)',
     },
@@ -180,21 +180,21 @@ export const darkTheme = createTheme({
   palette: {
     mode: 'dark',
     primary: {
-      main: '#8b8cec',
+      main: '#8B8CEC',
       contrastText: 'rgba(255,255,255,0.85)',
-      dark: '#6162a5',
-      light: '#a2a3ef',
+      dark: '#6162A5',
+      light: '#A2A3Ef',
     },
     secondary: {
       main: '#379777',
       contrastText: 'rgba(255,255,255,0.85)',
-      light: '#5fab92',
+      light: '#5FAB92',
       dark: '#266953',
     },
     background: {
       paper: '#181B1F',
       default: '#121212',
-      focus: '#393a46',
+      focus: '#393A46',
     },
     text: {
       primary: 'rgba(255,255,255,0.85)',
