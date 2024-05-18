@@ -1,6 +1,6 @@
-import {TextField} from '@mui/material'
+import {Divider, TextField} from '@mui/material'
 
-import Nav, {NavCurrent, NavDivider} from '../../components/navigation/Nav'
+import Nav from '../../components/navigation/Nav'
 import NavItem from '../../components/navigation/NavItem'
 import RecentNav from '../../components/navigation/RecentNav'
 import Page, {PageActions} from '../../components/page/Page'
@@ -19,17 +19,15 @@ export default function UploadsPage() {
       subtitle='You can manage your projects here. A project is a container for your files and data. Projects can be shared with other users.'
       navigation={
         <Nav>
-          <NavCurrent>
-            <NavItem label='projects' selected />
-            <NavItem
-              label='groups'
-              component={Link}
-              to={url({path: '../groups'})}
-            />
-          </NavCurrent>
-          <NavDivider />
+          <NavItem label='projects' selected />
+          <NavItem
+            label='groups'
+            component={Link}
+            to={url({path: '../groups'})}
+          />
+          <Divider />
           <RecentNav
-            label='Recently Viewed Uploads'
+            label='Recently viewed projects'
             scope={'global'}
             storageKey={'uploads'}
           />

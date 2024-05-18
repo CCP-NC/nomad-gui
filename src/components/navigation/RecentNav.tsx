@@ -1,12 +1,9 @@
-import {Link as MuiLink} from '@mui/material'
-import React, {useMemo} from 'react'
+import {useMemo} from 'react'
 
 import useRecent from '../../hooks/useRecent'
 import {Scope} from '../../hooks/useStorage'
 import {SxProps} from '../../utils/types'
-import Link from '../values/Formats/Link/Link'
-import Text from '../values/Formats/Text/Text'
-import Value from '../values/Value/Value'
+import Link from '../routing/Link'
 import NavItem from './NavItem'
 
 export type RecentPage = {
@@ -36,16 +33,22 @@ type RecentNavProps = {
 export default function RecentNav(props: RecentNavProps & SxProps) {
   const {label, scope, storageKey, sx} = props
   const {recent} = useRecent<RecentPage>(scope, storageKey)
-  const recentUploads = useMemo(() => recent(5), [recent])
+  const recentPages = useMemo(() => recent(5), [recent])
+
+  if (recentPages.length === 0) {
+    return ''
+  }
 
   return (
     <NavItem expandable expanded label={label} sx={sx}>
-      {recentUploads.map((recent) => (
-        <Value key={recent.id} value={recent.name || recent.id} sx={{ml: 4}}>
-          <Link component={MuiLink} href={recent.url}>
-            <Text />
-          </Link>
-        </Value>
+      {recentPages.map((recent) => (
+        <NavItem
+          key={recent.id}
+          variant='treeNode'
+          label={recent.name || recent.id}
+          component={Link}
+          to={recent.url}
+        />
       ))}
     </NavItem>
   )

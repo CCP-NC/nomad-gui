@@ -1,4 +1,6 @@
-import Nav, {NavCurrent, NavDivider} from '../../components/navigation/Nav'
+import {Divider} from '@mui/material'
+
+import Nav from '../../components/navigation/Nav'
 import NavItem from '../../components/navigation/NavItem'
 import RecentNav, {RecentPage} from '../../components/navigation/RecentNav'
 import Page from '../../components/page/Page'
@@ -18,7 +20,7 @@ export default function UploadPage() {
   const {upload_id, upload_name} = useRouteData(uploadRoute)
   useRecent<RecentPage>('global', 'uploads', {
     [upload_id as string]: {
-      url: `/uploads/${upload_id}`,
+      url: url(),
       id: upload_id as string,
       name: upload_name as string,
     },
@@ -34,41 +36,39 @@ export default function UploadPage() {
             component={Link}
             to={url({path: '../../uploads'})}
           />
-          <NavDivider />
-          <NavCurrent>
-            <UploadNavAbout />
-            <NavItem
-              label='project overview'
-              selected={tab === 'overview'}
-              highlighted={tab === 'overview'}
-              component={Link}
-              to={url({path: ''})}
-            />
-            <UploadFilesNav
-              expanded={tab !== 'files' ? false : undefined}
-              selected={tab === 'files'}
-            />
-            <NavItem
-              label='entries'
-              selected={tab === 'entries'}
-              highlighted={tab === 'entries'}
-              component={Link}
-              to={url({path: 'entries'})}
-            />
-            <NavItem
-              label='settings'
-              selected={tab === 'settings'}
-              highlighted={tab === 'settings'}
-              component={Link}
-              to={url({path: 'settings'})}
-            />
-            <NavDivider />
-            <RecentNav
-              label='Recently Viewed Entries'
-              scope={'upload'}
-              storageKey={upload_id as string}
-            />
-          </NavCurrent>
+          <Divider />
+          <UploadNavAbout />
+          <NavItem
+            label='project overview'
+            selected={tab === 'overview'}
+            highlighted={tab === 'overview'}
+            component={Link}
+            to={url({path: ''})}
+          />
+          <UploadFilesNav
+            expanded={tab !== 'files' ? false : undefined}
+            selected={tab === 'files'}
+          />
+          <NavItem
+            label='entries'
+            selected={tab === 'entries'}
+            highlighted={tab === 'entries'}
+            component={Link}
+            to={url({path: 'entries'})}
+          />
+          <NavItem
+            label='settings'
+            selected={tab === 'settings'}
+            highlighted={tab === 'settings'}
+            component={Link}
+            to={url({path: 'settings'})}
+          />
+          <Divider />
+          <RecentNav
+            label='Recently viewed entries'
+            scope={'upload'}
+            storageKey={upload_id as string}
+          />
         </Nav>
       }
     >

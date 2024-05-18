@@ -52,12 +52,7 @@ const NavItemToggleButton = styled(IconButton, {
   }
 }) as OverridableComponent<IconButtonTypeMap<{ownerState: NavItemOwnerState}>>
 
-const NavItemRoot = styled('div', {name: 'NavItem', slot: 'root'})(() => ({
-  paddingTop: 4,
-  '&:last-child': {
-    paddingBottom: 4,
-  },
-}))
+const NavItemRoot = styled('div', {name: 'NavItem', slot: 'root'})(() => ({}))
 
 const NavItemButton = styled(ButtonBase, {
   name: 'NavItem',
@@ -71,10 +66,10 @@ const NavItemButton = styled(ButtonBase, {
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
-    width: 'calc(100% - 8px)',
+    width: `calc(100% - ${theme.spacing(2)})`,
     height: 42,
-    marginLeft: 4,
-    marginRight: 4,
+    marginLeft: theme.spacing(1),
+    marginRight: theme.spacing(1),
     paddingRight: theme.spacing(1),
     paddingLeft: theme.spacing(2),
     justifyContent: 'start',
@@ -125,7 +120,14 @@ const NavItemLabel = styled(Typography, {name: 'NavItem', slot: 'label'})<{
 }))
 
 const NavItemContent = styled(Collapse, {name: 'NavItem', slot: 'content'})(
-  () => ({}),
+  ({theme}) => ({
+    '& .MuiCollapse-wrapperInner': {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: theme.spacing(1),
+      marginTop: theme.spacing(1),
+    },
+  }),
 )
 
 export type NavItemProps = {
@@ -231,16 +233,17 @@ export default function NavItem(props: NavItemProps & SxProps) {
         className={classes.button}
         ownerState={props}
         onClick={handleItemClick}
+        disabled={!onSelect && !buttonBaseProps.to}
         {...buttonBaseProps}
       >
-        {(expandable || alignWithExpandIcons) && (
+        {((expandable && onToggle) || alignWithExpandIcons) && (
           <NavItemToggleButton
             data-testid='toggle'
             className={classes.toggleButton}
             ownerState={props}
             size='small'
             component='span'
-            disabled={!onToggle || !expandable}
+            disabled={!expandable}
             onClick={handleExpandClick}
           >
             <ExpandMoreIcon />

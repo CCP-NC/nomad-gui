@@ -23,8 +23,7 @@ export default function NavAbout({
       sx={{
         paddingY: 1,
         paddingX: 2,
-        margin: 0.5,
-        marginBottom: 0,
+        marginX: 1,
         backgroundColor: (theme) => theme.palette.background.focus,
         borderRadius: 2,
       }}

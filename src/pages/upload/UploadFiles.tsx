@@ -73,7 +73,7 @@ export default function UploadFiles() {
   }
   return (
     <>
-      <UploadActions sx={{my: 2}}>{actions}</UploadActions>
+      <UploadActions sx={{my: 1}}>{actions}</UploadActions>
       <UploadFilesTable data={data} />
     </>
   )

@@ -1,33 +1,12 @@
-import {Box, Divider, styled} from '@mui/material'
-import {PropsWithChildren} from 'react'
+import {styled} from '@mui/material'
 
-export function NavCurrent({children}: PropsWithChildren) {
-  return (
-    <Box
-      sx={{
-        borderBottom: 'none',
-        backgroundColor: (theme) => theme.palette.background.paper,
-      }}
-    >
-      {children}
-    </Box>
-  )
-}
-
-export const NavDivider = styled(Divider, {
-  name: 'NavDivider',
-})(() => ({
-  marginTop: 4,
+const Nav = styled('div', {name: 'Nav', slot: 'root'})(({theme}) => ({
+  height: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: theme.spacing(1),
+  marginTop: theme.spacing(1),
+  marginBottom: theme.spacing(1),
 }))
 
-export default function Nav({children}: PropsWithChildren) {
-  return (
-    <Box
-      sx={{
-        height: '100%',
-      }}
-    >
-      {children}
-    </Box>
-  )
-}
+export default Nav
