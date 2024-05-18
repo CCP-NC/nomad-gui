@@ -67,16 +67,6 @@ function Section() {
         <CardHeader title='Quantities' />
         <CardContent>...</CardContent>
       </Card>
-      <Card>
-        <CardHeader title='Raw data' />
-        <CardContent>
-          <JsonViewer
-            value={data as JSONObject}
-            defaultInspectDepth={1}
-            objectSortKeys={sortRawDataKeys}
-          />
-        </CardContent>
-      </Card>
     </>
   )
 }

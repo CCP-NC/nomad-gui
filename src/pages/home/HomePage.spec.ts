@@ -5,7 +5,7 @@ import {afterFn, beforeFn} from '../../utils/e2e_utils'
 let apiContext: APIRequestContext
 
 const uploadId: string = '0s1ftX6SS8mreFp_2BfBfw'
-const localPath = 'examples/example_bundle.zip'
+const localPath = 'data/example_bundle.zip'
 
 test.beforeEach(async ({playwright, page, baseURL}) => {
   // eslint-disable-next-line

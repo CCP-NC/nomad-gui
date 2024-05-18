@@ -9,12 +9,13 @@ describe('resolveSectionDef', () => {
       'my.package': {
         section_definitions: {
           [section.name]: section,
+          0: section,
         },
       },
     },
   })
 
-  it('gets a section from the API response', () => {
+  it('gets a section from the API response with name as key', () => {
     const metainfo = new Metainfo(
       apiResponse({
         m_def: {
@@ -25,6 +26,21 @@ describe('resolveSectionDef', () => {
     )
     const section = metainfo.resolveSectionDef(
       'metainfo/my.package/section_definitions/MySection',
+    )
+    expect(section).toHaveProperty('name', 'MySection')
+  })
+
+  it('gets a section from the API response with index as key', () => {
+    const metainfo = new Metainfo(
+      apiResponse({
+        m_def: {
+          m_def: 'metainfo/metainfo/section_definitions/0',
+        },
+        name: 'MySection',
+      }),
+    )
+    const section = metainfo.resolveSectionDef(
+      'metainfo/my.package/section_definitions/0',
     )
     expect(section).toHaveProperty('name', 'MySection')
   })
@@ -112,6 +128,48 @@ describe('resolveSectionDef', () => {
       'mySubSection',
       section.sub_sections[0],
     )
+  })
+
+  it('adds basic derived properties if they are not present in the API', () => {
+    const m_def = 'metainfo/my.package/section_definitions/MySection'
+    const quantity = {
+      m_def: {
+        m_def: 'metainfo/metainfo/section_definitions/Quantity',
+      },
+      name: 'myQuantity',
+      type: {
+        type_kind: 'Python',
+        type_data: 'str',
+      },
+    }
+    const subSection = {
+      m_def: {
+        m_def: 'metainfo/metainfo/section_definitions/SubSection',
+      },
+      name: 'mySubSection',
+      sub_section: 'metainfo/my.package/section_definitions/MySection',
+    }
+    const metainfo = new Metainfo(
+      apiResponse({
+        m_def: {
+          m_def: 'metainfo/metainfo/section_definitions/Section',
+        },
+        base_sections: ['metainfo/my.package/section_definitions/MySection'],
+        name: 'MySection',
+        quantities: [quantity],
+        sub_sections: [subSection],
+      }),
+    )
+    const section = metainfo.resolveSectionDef(m_def)
+    expect(section).toHaveProperty('all_quantities')
+    expect(section.all_quantities).toHaveProperty('myQuantity')
+    expect(section).toHaveProperty('all_sub_sections')
+    expect(section.all_sub_sections).toHaveProperty('mySubSection')
+    expect(section).toHaveProperty('all_properties')
+    expect(section.all_properties).toHaveProperty('myQuantity')
+    expect(section.all_properties).toHaveProperty('mySubSection')
+    expect(section).toHaveProperty('all_base_sections')
+    expect(section.all_base_sections).toHaveLength(1)
   })
 })
 

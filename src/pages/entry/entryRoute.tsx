@@ -8,9 +8,41 @@ import {
 } from '../../models/requestModels'
 import {EntryResponse, MSectionResponse} from '../../models/responseModels'
 
+export const archiveRequest = {
+  m_request: {
+    depth: 2,
+    include_definition: 'both',
+  },
+  m_def: {
+    m_request: {
+      directive: 'plain',
+    },
+    // all_base_sections: {
+    //   m_request: {
+    //     directive: 'plain',
+    //   },
+    // },
+    all_quantities: {
+      m_request: {
+        directive: 'resolved',
+      },
+    },
+    all_properties: {
+      m_request: {
+        directive: 'resolved',
+      },
+    },
+    all_sub_sections: {
+      m_request: {
+        directive: 'resolved',
+      },
+    },
+  },
+} as MSectionRequest
+
 export const archiveRoute: Route<MSectionRequest, MSectionResponse> = {
   path: ':name',
-  request: {m_request: {depth: 1}, m_def: {m_def: '*'}, '*': '*'},
+  request: {...archiveRequest},
   lazyComponent: async () => import('./EntrySection'),
 }
 archiveRoute.children = [archiveRoute]
@@ -30,13 +62,7 @@ const entryRoute: Route<EntryRequest, EntryResponse> = {
       authors: '*',
       datasets: '*',
     } as EntryMetadataRequest,
-    archive: {
-      data: {
-        m_def: {
-          m_def: '*',
-        },
-      },
-    },
+    archive: {...archiveRequest},
   },
   lazyComponent: async () => import('./EntryPage'),
   breadcrumb: ({response}) => path.basename(response?.mainfile_path as string),

@@ -69,6 +69,21 @@ export class Metainfo {
     this.resolvedSections = {}
   }
 
+  resolveRef(ref: string | JSONObject): JSONObject {
+    if (typeof ref === 'object') {
+      return ref
+    }
+
+    const refSegments = ref.split('/').filter((segment) => segment !== '')
+    if (refSegments[0] !== 'metainfo') {
+      throw new Error('Only metainfo sections are supported at the moment')
+    }
+
+    return refSegments.reduce((current: JSONObject, key) => {
+      return current?.[key] as JSONObject
+    }, this.data as JSONObject)
+  }
+
   /**
    * A helper function to resolve a section reference and get the section from
    * an API response.
@@ -88,14 +103,7 @@ export class Metainfo {
       return this.resolvedSections[ref]
     }
 
-    const refSegments = ref.split('/').filter((segment) => segment !== '')
-    if (refSegments[0] !== 'metainfo') {
-      throw new Error('Only metainfo sections are supported at the moment')
-    }
-
-    const sectionResponse = refSegments.reduce((current: JSONObject, key) => {
-      return current?.[key] as JSONObject
-    }, this.data as JSONObject) as MSectionResponse
+    const sectionResponse = this.resolveRef(ref)
 
     if (!sectionResponse) {
       // This happens frequently. Not all metainfo is retrieved recrusively
@@ -127,12 +135,14 @@ export class Metainfo {
       return result
     }
 
-    const toSubSection = (subSection: JSONObject): SubSection => ({
-      m_def: 'SubSection',
-      name: subSection.name as string,
-      repeats: subSection.repeats as boolean,
-      sub_section: this.resolveSectionDef(subSection.sub_section as string),
-    })
+    const toSubSection = (subSection: JSONObject): SubSection => {
+      return {
+        m_def: 'SubSection',
+        name: subSection.name as string,
+        repeats: subSection.repeats as boolean,
+        sub_section: this.resolveSectionDef(subSection.sub_section as string),
+      }
+    }
 
     const section = {} as Section
     this.resolvedSections[ref] = section
@@ -151,33 +161,43 @@ export class Metainfo {
         (sectionResponse.quantities as JSONObject[])?.map(toQuantity) || [],
       sub_sections:
         (sectionResponse.sub_sections as JSONObject[])?.map(toSubSection) || [],
-      all_base_sections:
-        (sectionResponse.all_base_sections as string[])?.map(toSection) || [],
+      all_base_sections: (
+        (sectionResponse.all_base_sections ||
+          sectionResponse.base_sections ||
+          []) as string[]
+      ).map(toSection),
       all_quantities: sectionResponse.all_quantities
         ? Object.fromEntries(
             Object.entries(sectionResponse.all_quantities as JSONObject).map(
-              ([name, quantity]) => [name, toQuantity(quantity as JSONObject)],
+              ([name, quantity]) => [name, toQuantity(this.resolveRef(quantity as string))],
             ),
           )
-        : {},
+        : Object.fromEntries(
+            ((sectionResponse.quantities as JSONObject[]) || []).map(
+              (quantity) => [quantity.name, toQuantity(quantity)],
+            ),
+          ),
       all_sub_sections: sectionResponse.all_sub_sections
         ? Object.fromEntries(
             Object.entries(sectionResponse.all_sub_sections as JSONObject).map(
               ([name, subSection]) => [
                 name,
-                toSubSection(subSection as JSONObject),
+                toSubSection(this.resolveRef(subSection as string)),
               ],
             ),
           )
-        : {},
+        : Object.fromEntries(
+            ((sectionResponse.sub_sections as JSONObject[]) || []).map(
+              (subSection) => [subSection.name, toSubSection(subSection)],
+            ),
+          ),
       all_properties: sectionResponse.all_properties
         ? Object.fromEntries(
             Object.entries(sectionResponse.all_properties as JSONObject).map(
               ([name, property]) => {
+                property = this.resolveRef(property as string)
                 if (
-                  (property as MSectionResponse)?.m_def?.m_def?.endsWith(
-                    'Quantity',
-                  )
+                  (property.type !== undefined)
                 ) {
                   return [name, toQuantity(property as JSONObject)]
                 } else {
@@ -186,7 +206,14 @@ export class Metainfo {
               },
             ),
           )
-        : {},
+        : Object.fromEntries([
+            ...((sectionResponse.quantities as JSONObject[]) || []).map(
+              (quantity) => [quantity.name, toQuantity(quantity)],
+            ),
+            ...((sectionResponse.sub_sections as JSONObject[]) || []).map(
+              (subSection) => [subSection.name, toSubSection(subSection)],
+            ),
+          ]),
     } as Section)
 
     return section

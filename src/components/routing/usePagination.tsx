@@ -50,8 +50,12 @@ export default function usePagination(): [
     {m_response: {pagination: PaginationResponse}}
   >()
   const {navigate} = useRoute()
-  const pagination = response.m_response
-    .pagination as unknown as Required<PaginationResponse>
+  // TODO if the API works correctly there should always be an `m_response.pagination`.
+  // We are still checking for it and use a default response in case it is not there.
+  const pagination =
+    (response?.m_response
+      ?.pagination as unknown as Required<PaginationResponse>) ||
+    defaultPagination
 
   const setPagination = useCallback(
     (update: Partial<PageBasedPagination>) => {

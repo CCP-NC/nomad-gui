@@ -29,7 +29,9 @@ export const pathRoute: Route<
   path: ':name',
   request: ({search, isLeaf}) => ({
     m_request: {
+      directive: isLeaf ? 'resolved' : 'plain',
       pagination: isLeaf ? createPaginationRequest(search) : defaultPagination,
+      depth: 1,
     },
     '*': '*',
   }),
