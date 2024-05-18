@@ -1,10 +1,4 @@
-import {
-  Box,
-  IconButton,
-  IconButtonProps,
-  PaletteMode,
-  useMediaQuery,
-} from '@mui/material'
+import {Box, PaletteMode, useMediaQuery} from '@mui/material'
 import {
   ComponentsOverrides,
   ComponentsVariants,
@@ -14,7 +8,6 @@ import {
 import React, {ReactNode, useMemo, useState} from 'react'
 
 import {SxProps} from '../../utils/types'
-import {ToggleColorMode} from '../icons'
 import {NavItemProps} from '../navigation/NavItem'
 import Link from '../routing/Link'
 import lightLogo from './nomad.png'
@@ -72,7 +65,7 @@ export function Logo({
     <Box
       sx={{
         width: '40px',
-        height: '39px',
+        height: '40px',
         cursor: 'pointer',
         padding: '2px',
         borderRadius: '8px',
@@ -82,21 +75,12 @@ export function Logo({
     >
       <Link to='/'>
         {!respectColorMode || colorMode === 'light' ? (
-          <img width={35} alt='nomad homepage' src={lightLogo}></img>
+          <img width={36} alt='nomad homepage' src={lightLogo}></img>
         ) : (
-          <img width={35} alt='nomad homepage' src={darkLogo}></img>
+          <img width={36} alt='nomad homepage' src={darkLogo}></img>
         )}
       </Link>
     </Box>
-  )
-}
-
-export function ColorModeToggle(props: IconButtonProps & SxProps) {
-  const {toggleColorMode} = React.useContext(themeSettingsContext)
-  return (
-    <IconButton onClick={toggleColorMode} color='inherit' {...props}>
-      <ToggleColorMode />
-    </IconButton>
   )
 }
 
@@ -108,7 +92,7 @@ export default function Theme({children}: {children?: ReactNode}) {
   const themeSettings = useMemo(
     () => ({
       colorMode: mode,
-      toggleColorMode: () => {
+      handleToggleColorMode: () => {
         setMode((prevMode) => (prevMode === 'light' ? 'dark' : 'light'))
       },
     }),

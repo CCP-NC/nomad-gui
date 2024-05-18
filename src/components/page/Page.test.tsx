@@ -1,11 +1,29 @@
 import {fireEvent, render, screen} from '@testing-library/react'
+import React from 'react'
 import {describe, expect, it, vi} from 'vitest'
+import {LinkProps} from 'wouter'
 
 import {createMatchMedia} from '../../utils/testUtils'
 import Page from './Page'
 
 vi.mock('../navigation/Breadcrumbs', () => ({
   default: () => <span>breadcrumbs</span>,
+}))
+
+vi.mock('../routing/useRoute', () => ({
+  default: () => ({
+    matches: () => false,
+  }),
+}))
+
+vi.mock('../routing/Link', () => ({
+  default: React.forwardRef<HTMLAnchorElement, LinkProps>(function Link(
+    {children},
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    ref,
+  ) {
+    return children
+  }),
 }))
 
 describe('Page component', () => {
@@ -58,7 +76,7 @@ describe('Page component', () => {
     }))
 
     render(<Page>content</Page>)
-    const button = screen.getByRole('button')
+    const button = screen.getByRole('button', {name: 'Scroll to top'})
     expect(button).toBeInTheDocument()
     const scrollContainer = screen.getByTestId('scroll-container')
     scrollContainer.scrollTop = 1

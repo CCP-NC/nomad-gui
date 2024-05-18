@@ -1,8 +1,8 @@
-import {Typography, useMediaQuery} from '@mui/material'
+import {Button, Typography, useMediaQuery} from '@mui/material'
 import {fireEvent, render, renderHook, screen} from '@testing-library/react'
 import {vi} from 'vitest'
 
-import Theme, {ColorModeToggle, Logo} from './Theme'
+import Theme, {Logo} from './Theme'
 import lightLogo from './nomad.png'
 import darkLogo from './nomad_dark.png'
 import {darkTheme, lightTheme} from './themeOptions'
@@ -52,6 +52,12 @@ describe('Theme', async () => {
   })
   it('toggles color mode', () => {
     vi.mocked(useMediaQuery).mockReturnValueOnce(true)
+
+    function ColorModeToggle() {
+      const {handleToggleColorMode} = useThemeSettings()
+      return <Button onClick={handleToggleColorMode}>Toggle</Button>
+    }
+
     render(
       <Theme>
         <ColorModeToggle />

@@ -17,8 +17,9 @@ it('renders', () => {
 })
 
 it('renders with expandable', () => {
+  const handleToggle = vi.fn()
   render(
-    <NavItem label='hello' expandable>
+    <NavItem label='hello' expandable onToggle={handleToggle}>
       content
     </NavItem>,
   )

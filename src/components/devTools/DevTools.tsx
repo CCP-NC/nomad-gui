@@ -1,47 +1,94 @@
-import {Divider, Tab, Tabs} from '@mui/material'
 import {
-  MutableRefObject,
-  PropsWithChildren,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+  Box,
+  Divider,
+  Paper,
+  Tab,
+  Tabs,
+  ThemeProvider,
+  createTheme,
+  useMediaQuery,
+  useTheme,
+} from '@mui/material'
+import {Resizable} from 're-resizable'
+import {PropsWithChildren, useCallback, useMemo, useRef, useState} from 'react'
 
 import useRender from '../../hooks/useRender'
-import DevToolsContainer from './DevToolsContainer'
-import {DevToolsContextValue, devToolsContext} from './useDevTools'
+import {JSONObject} from '../../utils/types'
+import {
+  DevToolsContextValue,
+  DevToolsDataContextValue,
+  devToolsContext,
+  devToolsDataContext,
+  useDevToolsData,
+} from './useDevTools'
+
+const devToolsTheme = createTheme({
+  typography: {
+    fontFamily: 'sans-serif',
+    fontSize: 10,
+  },
+  spacing: 6,
+  palette: {
+    mode: 'light',
+    primary: {
+      main: '#E00',
+    },
+    secondary: {
+      main: '#EEE',
+    },
+  },
+})
+
+function DevToolsContainer({children}: PropsWithChildren) {
+  const theme = useTheme()
+  const tooSmall = useMediaQuery(theme.breakpoints.down('md'))
+
+  if (tooSmall) {
+    return ''
+  }
+
+  return (
+    <ThemeProvider theme={devToolsTheme}>
+      <Paper
+        elevation={3}
+        sx={{
+          position: 'fixed',
+          bottom: 16,
+          left: 81,
+          zIndex: 10000,
+        }}
+      >
+        <Resizable
+          defaultSize={{
+            width: 320,
+            height: 500,
+          }}
+          style={{
+            position: 'initial',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          {children}
+        </Resizable>
+      </Paper>
+    </ThemeProvider>
+  )
+}
 
 export type DevToolsProps = PropsWithChildren & {
   enabled?: boolean
 }
 
-function DevToolsTabs({
-  valueRef,
-}: {
-  valueRef: MutableRefObject<DevToolsContextValue | undefined>
-}) {
-  const render = useRender()
-  const tabsRef = useRef(new Map<string, React.ReactNode>())
+function DevToolsTabs() {
   const [tabValue, setTabValue] = useState<string | undefined>(undefined)
-
-  valueRef.current = useMemo<DevToolsContextValue>(() => {
-    return {
-      registerTab: (value, content) => {
-        tabsRef.current.set(value, content)
-        render()
-      },
-      unregisterTab: (value) => {
-        tabsRef.current.delete(value)
-        render()
-      },
-    }
-  }, [tabsRef, render])
+  const {tabs} = useDevToolsData()
 
   let currentTabValue: string | undefined
-  if (tabValue && tabsRef.current.has(tabValue)) {
+  if (tabValue && tabs.has(tabValue)) {
     currentTabValue = tabValue
   } else {
-    currentTabValue = tabsRef.current.keys().next()?.value as string | undefined
+    currentTabValue = tabs.keys().next()?.value as string | undefined
   }
 
   if (!currentTabValue) {
@@ -54,28 +101,60 @@ function DevToolsTabs({
         value={currentTabValue}
         onChange={(_, newValue) => setTabValue(newValue)}
       >
-        {Array.from(tabsRef.current.keys()).map((value, index) => (
-          <Tab key={index} label={value} value={value} />
-        ))}
+        {Array.from(tabs.keys())
+          .toSorted()
+          .map((value, index) => (
+            <Tab key={index} label={value} value={value} />
+          ))}
       </Tabs>
       <Divider />
-      <div>{tabsRef.current.get(currentTabValue)}</div>
+      <Box sx={{overflow: 'auto', flexGrow: 1}}>
+        {tabs.get(currentTabValue)}
+      </Box>
     </DevToolsContainer>
   )
 }
 
 export default function DevTools({children, enabled}: DevToolsProps) {
-  const valueRef = useRef<DevToolsContextValue | undefined>(undefined)
-  const value = useMemo<DevToolsContextValue>(() => {
+  const [open, setOpen] = useState(false)
+  const [apiCalls, setApiCalls] = useState<JSONObject[]>([])
+  const tabsRef = useRef(new Map<string, React.ReactNode>())
+  const render = useRender()
+  const handleOpenClose = useCallback(() => {
+    setOpen((open) => !open)
+  }, [setOpen])
+  const devToolsContextValue = useMemo<DevToolsContextValue>(() => {
     return {
-      registerTab: (value, children) => {
-        valueRef.current?.registerTab(value, children)
+      registerTab: (value, content) => {
+        tabsRef.current.set(value, content)
+        if (open) {
+          render()
+        }
+      },
+      handleApiCall: (label, request, response) => {
+        setApiCalls((apiCalls) => [
+          {
+            label,
+            request,
+            response,
+          },
+          ...apiCalls.slice(0, 9),
+        ])
       },
       unregisterTab: (value) => {
-        valueRef.current?.unregisterTab(value)
+        tabsRef.current.delete(value)
       },
+      open,
+      handleOpenClose,
     }
-  }, [])
+  }, [open, handleOpenClose, render])
+
+  const devToolsDataContextValue = useMemo<DevToolsDataContextValue>(() => {
+    return {
+      tabs: tabsRef.current,
+      apiCalls,
+    }
+  }, [tabsRef, apiCalls])
 
   if (!enabled) {
     return children
@@ -83,8 +162,14 @@ export default function DevTools({children, enabled}: DevToolsProps) {
 
   return (
     <>
-      <DevToolsTabs valueRef={valueRef} />
-      <devToolsContext.Provider value={value}>
+      <devToolsDataContext.Provider value={devToolsDataContextValue}>
+        {open && (
+          <DevToolsContainer>
+            <DevToolsTabs />
+          </DevToolsContainer>
+        )}
+      </devToolsDataContext.Provider>
+      <devToolsContext.Provider value={devToolsContextValue}>
         {children}
       </devToolsContext.Provider>
     </>

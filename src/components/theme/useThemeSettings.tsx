@@ -4,7 +4,7 @@ import React, {useContext} from 'react'
 export const themeSettingsContext = React.createContext(
   {} as {
     colorMode: PaletteMode
-    toggleColorMode: () => void
+    handleToggleColorMode: () => void
   },
 )
 

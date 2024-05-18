@@ -17,6 +17,7 @@ import React, {PropsWithChildren, ReactNode, useRef, useState} from 'react'
 import {useScroll} from 'react-use'
 
 import {SxProps} from '../../utils/types'
+import MainMenu from '../app/MainMenu'
 import Breadcrumbs from '../navigation/Breadcrumbs'
 
 const classes = generateUtilityClasses('Page', [
@@ -52,7 +53,7 @@ function ScrollTop({targetRef}: {targetRef: React.RefObject<HTMLElement>}) {
         role='presentation'
         sx={{position: 'fixed', bottom: 16, right: 16, zIndex: 1000}}
       >
-        <Fab size='small'>
+        <Fab size='small' title='Scroll to top'>
           <KeyboardArrowUpIcon />
         </Fab>
       </Box>
@@ -95,8 +96,14 @@ const PageNavigationDrawer = styled(Drawer, {
   name: 'Page',
   slot: 'navigationDrawer',
 })(() => ({
-  '& .MuiDrawer-paper': {
+  '& > .MuiDrawer-paper': {
     padding: 0,
+    height: '100%',
+    display: 'flex',
+    flexDirection: 'row',
+    borderTop: 'none',
+    borderBottom: 'none',
+    maxWidth: '90vw',
   },
 }))
 
@@ -192,6 +199,7 @@ const PageActionsRoot = styled('div', {
   flexDirection: 'row',
   justifyContent: 'left',
   gap: 8,
+  flexWrap: 'wrap',
 })
 
 const PageRoot = styled('div', {
@@ -326,13 +334,25 @@ export default function Page({
           open={navigationOpen}
           onClose={handleCloseNavigation}
         >
-          {navigation}
+          <MainMenu />
+          <Box
+            sx={{
+              maxWidth: 'calc(100% - 64px)', // this compensates for the collapsed main menu
+            }}
+          >
+            {navigation}
+          </Box>
         </PageNavigationDrawer>
       )}
-      {navigation && !showNavigationAsDrawer && (
-        <PageNavigationColumn className={classes.navigationColumn}>
-          {navigation}
-        </PageNavigationColumn>
+      {!showNavigationAsDrawer && (
+        <>
+          <MainMenu />
+          {navigation && (
+            <PageNavigationColumn className={classes.navigationColumn}>
+              {navigation}
+            </PageNavigationColumn>
+          )}
+        </>
       )}
       <PageScrollableContent fullwidth={fullwidth}>
         <PageBreadcrumbsWithNavigation>

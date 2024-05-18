@@ -1,14 +1,4 @@
 /**
- * Checks if the provided value is an object and not an array or null.
- *
- * @param obj - The value to check.
- * @returns A boolean indicating whether the value is an object or not.
- */
-export function isObject(obj: unknown): boolean {
-  return typeof obj === 'object' && !Array.isArray(obj) && obj !== null
-}
-
-/**
  * Parses a value or a function that returns a value, based on the provided argument.
  * If the input is a function, it's invoked with the provided argument; otherwise, the input value is returned.
  *
