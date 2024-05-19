@@ -1,4 +1,11 @@
-import {act, fireEvent, render, screen, waitFor} from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 import {expect, it, vi} from 'vitest'
 
 import {JSONObject} from '../../utils/types'
@@ -427,6 +434,51 @@ describe('useRoute', () => {
       const button = screen.getByRole('button')
       act(() => fireEvent.click(button))
       expect(navigate).toBeCalledWith('/parent/test')
+    })
+  })
+
+  describe('matches', () => {
+    it.each([
+      ['match parent', '/parent', true],
+      ['match full route', '/parent/child', true],
+      ['not match alternative route', '/alternative', false],
+      ['not match none existing route', '/doesnotexist', false],
+    ])('should %s', async (description, path, result) => {
+      const {result: renderResult} = renderHook(() => useRoute(), {
+        wrapper: (props) => {
+          const {children} = props
+          const route = {
+            path: '',
+            children: [
+              {
+                path: 'parent',
+                component: Outlet,
+                children: [
+                  {
+                    path: 'child',
+                    component: () => <div>{children}</div>,
+                  },
+                ],
+              },
+              {
+                path: 'alternative',
+                component: () => <div>{children}</div>,
+              },
+            ],
+          } as Route
+
+          return (
+            <Routes
+              location={{path: '/parent/child', rawSearch: {}}}
+              route={route}
+              navigate={vi.fn()}
+              {...props}
+            />
+          )
+        },
+      })
+      expect(renderResult.current).not.toBe(null)
+      expect(renderResult.current.matches(path)).toBe(result)
     })
   })
 

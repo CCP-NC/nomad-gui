@@ -1,6 +1,7 @@
 import ProcessStatus, {ProcessStatusType} from '../../components/ProcessStatus'
 import Visibility from '../../components/Visibility'
 import NavAbout from '../../components/navigation/NavAbout'
+import {routesEqual} from '../../components/routing/normalizeRoute'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import CopyToClipboard from '../../components/values/Actions/CopyToClipboard/CopyToClipboard'
@@ -13,8 +14,10 @@ export default function UploadNavAbout() {
   const {upload_name, published, with_embargo, process_status, upload_id} =
     useRouteData(uploadRoute)
   const {fullMatch, index, url} = useRoute(uploadRoute)
-  const isEntryRoute =
-    fullMatch[index + 2]?.route?.routeId === entryRoute.routeId
+  const isEntryRoute = routesEqual(
+    entryRoute,
+    fullMatch[index + 2]?.route as typeof entryRoute,
+  )
   return (
     <NavAbout
       label='project'

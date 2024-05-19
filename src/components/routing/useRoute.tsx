@@ -1,3 +1,4 @@
+import {routesEqual} from './normalizeRoute'
 import {DefaultSearch, Route, RouteData} from './types'
 import useRouteContext from './useRouteContext'
 
@@ -14,7 +15,12 @@ export default function useRoute<
   if (route) {
     const {fullMatch} = globalRouteData
     for (let i = index; i >= 0; i--) {
-      if (fullMatch[i].route.routeId === route.routeId) {
+      if (
+        routesEqual(
+          route,
+          fullMatch[i].route as unknown as Route<Request, Response, Search>,
+        )
+      ) {
         return createRouteData(globalRouteData, i) as unknown as RouteData<
           Request,
           Response,

@@ -272,6 +272,20 @@ export default function Routes({
         return `/${pathString}?${queryString}`
       }
 
+      const matches = (path: string) => {
+        const pathMatch = matchRoute(path, fullMatch[0].route)
+        if (!pathMatch) {
+          return false
+        }
+        for (let i = 1; i < pathMatch.length; i++) {
+          if (pathMatch[i].route !== fullMatch[i]?.route) {
+            return false
+          }
+        }
+
+        return true
+      }
+
       return {
         ...data,
         index,
@@ -281,6 +295,7 @@ export default function Routes({
         navigate: (params: LocationParams = {}) => {
           navigate(url(params))
         },
+        matches,
       }
     },
     [navigate],

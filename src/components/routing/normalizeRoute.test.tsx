@@ -1,6 +1,6 @@
 import {expect, it, vi} from 'vitest'
 
-import normalizeRoute from './normalizeRoute'
+import normalizeRoute, {routesEqual} from './normalizeRoute'
 import {Route} from './types'
 
 describe('normalizeRoute', () => {
@@ -9,22 +9,22 @@ describe('normalizeRoute', () => {
   })
   it('normalizes normalized route', () => {
     const component = () => <div>Hello</div>
-    const route = normalizeRoute({
+    const route = {
       path: 'one',
       component,
-    })
-    expect(route).toMatchObject({
-      path: 'one',
-      component,
-    })
+    }
+    const normalizedRoute = normalizeRoute(route)
+    expect(normalizedRoute).toMatchObject(route)
+    expect(routesEqual(normalizedRoute, {...route} as Route)).toBe(true)
   })
   it('normalizes single route', () => {
     const component = () => <div>Hello</div>
-    const route = normalizeRoute({
+    const route = {
       path: 'one/two/three',
       component,
-    })
-    expect(route).toMatchObject({
+    }
+    const normalizedRoute = normalizeRoute(route)
+    expect(normalizedRoute).toMatchObject({
       path: 'one',
       children: [
         {
@@ -38,10 +38,11 @@ describe('normalizeRoute', () => {
         },
       ],
     })
+    expect(routesEqual(normalizedRoute, {...route} as Route)).toBe(true)
   })
   it('normalizes with child routes', () => {
     const component = () => <div>Hello</div>
-    const route = normalizeRoute({
+    const route = {
       path: 'one/two',
       children: [
         {
@@ -49,8 +50,9 @@ describe('normalizeRoute', () => {
           component,
         },
       ],
-    })
-    expect(route).toMatchObject({
+    }
+    const normalizedRoute = normalizeRoute(route)
+    expect(normalizedRoute).toMatchObject({
       path: 'one',
       children: [
         {
@@ -69,15 +71,26 @@ describe('normalizeRoute', () => {
         },
       ],
     })
+    expect(routesEqual(normalizedRoute, {...route} as Route)).toBe(true)
   })
 
   it('normalizes recursive route', () => {
-    const route: Route = {
-      path: ':name',
-    }
-    route.children = [route]
-    const result = normalizeRoute(route)
-    expect(result.children?.[0]).toMatchObject(result)
+    const route = {
+      path: 'even',
+      children: [
+        {
+          path: 'odd',
+        },
+      ],
+    } as Route
+
+    const childRoute = route?.children?.[0] as Route
+    childRoute.children = [route]
+    const normalizedRoute = normalizeRoute(route)
+    expect(normalizedRoute.children?.[0].children?.[0]).toMatchObject(
+      normalizedRoute,
+    )
+    expect(routesEqual(normalizedRoute, {...route} as Route)).toBe(true)
   })
 
   it.each([
@@ -95,10 +108,11 @@ describe('normalizeRoute', () => {
       path: 'path',
       onlyRender,
     }
-    const result = normalizeRoute(route)
-    expect(result).toMatchObject({
+    const normalizedRoute = normalizeRoute(route)
+    expect(normalizedRoute).toMatchObject({
       path: 'path',
       onlyRender: ref,
     })
+    expect(routesEqual(normalizedRoute, {...route} as Route)).toBe(true)
   })
 })

@@ -15,6 +15,7 @@ import {
 import {useCallback, useMemo, useState} from 'react'
 
 import Link from '../../components/routing/Link'
+import {routesEqual} from '../../components/routing/normalizeRoute'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import NomadTable, {
@@ -76,7 +77,10 @@ export default function UploadFilesTable({
 }: UploadFilesTableProps) {
   const {index, fullMatch, url, navigate} = useRoute()
   const {upload_id} = useRouteData(uploadRoute)
-  const hasParent = fullMatch[index - 1].route.routeId !== uploadRoute.routeId
+  const hasParent = !routesEqual(
+    uploadRoute,
+    fullMatch[index - 1].route as typeof uploadRoute,
+  )
 
   const tableData = useMemo(() => {
     const tableData = []

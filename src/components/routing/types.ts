@@ -124,6 +124,10 @@ export type RouteData<
    * new location.
    */
   navigate: (params: LocationParams<Search>) => void
+  /**
+   * Checks if the current route is the same or sub route of the given path.
+   */
+  matches: (path: string) => boolean
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
