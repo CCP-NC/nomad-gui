@@ -10,12 +10,12 @@ export type DevToolsTabProps = PropsWithChildren<{
   SxProps
 
 export default function DevToolsTab({children, toolKey, sx}: DevToolsTabProps) {
-  const {registerTab, unregisterTab} = useDevTools()
+  const {registerTool, unregisterTool} = useDevTools()
 
   useEffect(() => {
-    registerTab(toolKey, <Box sx={sx}>{children}</Box>)
-    return () => unregisterTab(toolKey)
-  }, [registerTab, unregisterTab, toolKey, children, sx])
+    registerTool(toolKey, <Box sx={sx}>{children}</Box>)
+    return () => unregisterTool(toolKey)
+  }, [registerTool, unregisterTool, toolKey, children, sx])
 
   return ''
 }

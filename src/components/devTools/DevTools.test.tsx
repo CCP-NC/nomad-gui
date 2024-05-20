@@ -6,7 +6,7 @@ import {createMatchMedia} from '../../utils/testUtils'
 import DevTools from './DevTools'
 import DevToolsJsonViewer from './DevToolsJsonViewer'
 import DevToolsTab from './DevToolsTab'
-import useDevTools, {useDevToolsData} from './useDevTools'
+import useDevTools from './useDevTools'
 
 export async function renderDevTools({
   open = true,
@@ -21,6 +21,7 @@ export async function renderDevTools({
   activeToolKey?: string
   enabled?: boolean
 }) {
+  vi.spyOn(window, 'matchMedia').mockImplementation(createMatchMedia())
   const {result, ...rest} = renderHook(() => useDevTools(), {
     wrapper: ({children, ...props}) => (
       <DevTools enabled={enabled} {...props}>
@@ -33,7 +34,7 @@ export async function renderDevTools({
     act(() => result.current.handleOpenClose())
   }
   for (const {toolKey, content} of tabs) {
-    act(() => result.current.registerTab(toolKey, content))
+    act(() => result.current.registerTool(toolKey, content))
   }
   if (activeToolKey) {
     await userEvent.click(screen.getByText(activeToolKey))
@@ -62,23 +63,21 @@ describe('DevTools', () => {
     const {result} = await renderDevTools({})
 
     expect(result.current.open).toBe(true)
-    act(() => result.current.registerTab('tool-key', 'tool-content'))
+    act(() => result.current.registerTool('tool-key', 'tool-content'))
 
     expect(screen.getByText('tool-key')).toBeInTheDocument()
     expect(screen.getByText('tool-content')).toBeInTheDocument()
   })
 
-  it('unregistered tools disappear on next render', async () => {
-    const {result, rerender} = await renderDevTools({
+  it('unregistered tools disappear immediately', async () => {
+    const {result} = await renderDevTools({
       tabs: [{toolKey: 'tool-key', content: 'tool-content'}],
     })
 
     expect(screen.getByText('tool-key')).toBeInTheDocument()
     expect(screen.getByText('tool-content')).toBeInTheDocument()
 
-    act(() => result.current.unregisterTab('tool-key'))
-    expect(screen.getByText('tool-key')).toBeInTheDocument()
-    await rerender()
+    act(() => result.current.unregisterTool('tool-key'))
     expect(screen.queryByText('tool-key')).not.toBeInTheDocument()
   })
 
@@ -115,7 +114,6 @@ describe('DevTools', () => {
   })
 
   it('shows DevToolsTab tools with DevToolsJsonViewer', async () => {
-    vi.spyOn(window, 'matchMedia').mockImplementation(createMatchMedia())
     await renderDevTools({
       tools: (
         <DevToolsTab toolKey='tool-label'>
@@ -127,28 +125,5 @@ describe('DevTools', () => {
     expect(screen.getByText('tool-label')).toBeInTheDocument()
     expect(screen.getByText(/testKey/)).toBeInTheDocument()
     expect(screen.getByText(/test-value/)).toBeInTheDocument()
-  })
-
-  it('records api calls', async () => {
-    function ApiCalls() {
-      const {apiCalls} = useDevToolsData()
-      return <pre>{JSON.stringify(apiCalls)}</pre>
-    }
-
-    const {result} = await renderDevTools({
-      tools: (
-        <DevToolsTab toolKey='api-calls'>
-          <ApiCalls />
-        </DevToolsTab>
-      ),
-    })
-
-    act(() => result.current.handleApiCall('label', 'request', 'response'))
-    expect(screen.getByText('api-calls')).toBeInTheDocument()
-    expect(
-      screen.getByText(
-        '[{"label":"label","request":"request","response":"response"}]',
-      ),
-    ).toBeInTheDocument()
   })
 })

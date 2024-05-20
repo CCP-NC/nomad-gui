@@ -2,6 +2,8 @@ import lodash from 'lodash'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {usePrevious} from 'react-use'
 
+import DevToolsJsonViewer from '../components/devTools/DevToolsJsonViewer'
+import useDevTools from '../components/devTools/useDevTools'
 import {resolveAllMDefs} from '../components/routing/loader'
 import api from '../utils/api'
 import {DefaultToObject, JSONObject, JSONValue} from '../utils/types'
@@ -40,7 +42,7 @@ export function normalizeGraph(request: JSONObject): JSONObject {
 export type UseDataParams<Request> = {
   /**
    * The request object that is used to fetch data. A different request will
-   * tigger a new fetch.
+   * trigger a new fetch.
    */
   request?: Request
   /**
@@ -74,6 +76,7 @@ export default function useData<
   noImplicitFetch = false,
 }: UseDataParams<Request>): UseDataResult<Response> {
   const requestRef = useRef<Request | undefined>()
+  const normalizedRequestRef = useRef<JSONObject | undefined>()
   const [data, setData] = useState<JSONObject | undefined>()
   const render = useRender()
 
@@ -87,7 +90,8 @@ export default function useData<
     }
     requestRef.current = request
     const fetch = async () => {
-      const result = await api(normalizeGraph(request as JSONObject))
+      normalizedRequestRef.current = normalizeGraph(request as JSONObject)
+      const result = await api(normalizedRequestRef.current)
       resolveAllMDefs(result as JSONObject)
       if (requestRef.current === request) {
         requestRef.current = undefined
@@ -98,7 +102,7 @@ export default function useData<
     return () => {
       requestRef.current = undefined
     }
-  }, [requestRef, setData, request])
+  }, [requestRef, setData, normalizedRequestRef, request])
 
   useEffect(() => {
     if (!noImplicitFetch) {
@@ -110,6 +114,20 @@ export default function useData<
     fetch()
     render()
   }, [fetch, render])
+
+  const devTools = useDevTools()
+  useEffect(() => {
+    devTools.registerTool(
+      'data',
+      <DevToolsJsonViewer
+        value={{
+          request: normalizedRequestRef.current,
+          response: data,
+        }}
+      />,
+    )
+    return () => devTools.unregisterTool('routes-data')
+  }, [data, requestRef, devTools, normalizedRequestRef])
 
   return {
     data: data as DefaultToObject<Response> | undefined,

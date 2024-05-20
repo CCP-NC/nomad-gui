@@ -8,17 +8,9 @@ import {
   createTheme,
 } from '@mui/material'
 import {Resizable} from 're-resizable'
-import {PropsWithChildren, useCallback, useMemo, useRef, useState} from 'react'
+import React, {PropsWithChildren, useCallback, useMemo, useState} from 'react'
 
-import useRender from '../../hooks/useRender'
-import {JSONObject} from '../../utils/types'
-import {
-  DevToolsContextValue,
-  DevToolsDataContextValue,
-  devToolsContext,
-  devToolsDataContext,
-  useDevToolsData,
-} from './useDevTools'
+import {DevToolsContextValue, devToolsContext} from './useDevTools'
 
 const devToolsTheme = createTheme({
   typography: {
@@ -67,15 +59,14 @@ function DevToolsContainer({children}: PropsWithChildren) {
   )
 }
 
-function DevToolsTabs() {
+function DevToolsTabs({tools}: {tools: {[key: string]: React.ReactNode}}) {
   const [tabValue, setTabValue] = useState<string | undefined>(undefined)
-  const {tabs} = useDevToolsData()
 
   let currentTabValue: string | undefined
-  if (tabValue && tabs.has(tabValue)) {
+  if (tabValue && tools[tabValue]) {
     currentTabValue = tabValue
   } else {
-    currentTabValue = tabs.keys().next()?.value as string | undefined
+    currentTabValue = Object.keys(tools)[0] as string | undefined
   }
 
   if (!currentTabValue) {
@@ -88,16 +79,14 @@ function DevToolsTabs() {
         value={currentTabValue}
         onChange={(_, newValue) => setTabValue(newValue)}
       >
-        {Array.from(tabs.keys())
+        {Object.keys(tools)
           .toSorted()
           .map((value, index) => (
             <Tab key={index} label={value} value={value} />
           ))}
       </Tabs>
       <Divider />
-      <Box sx={{overflow: 'auto', flexGrow: 1}}>
-        {tabs.get(currentTabValue)}
-      </Box>
+      <Box sx={{overflow: 'auto', flexGrow: 1}}>{tools[currentTabValue]}</Box>
     </DevToolsContainer>
   )
 }
@@ -108,45 +97,37 @@ export type DevToolsProps = PropsWithChildren & {
 
 export default function DevTools({children, enabled}: DevToolsProps) {
   const [open, setOpen] = useState(false)
-  const [apiCalls, setApiCalls] = useState<JSONObject[]>([])
-  const tabsRef = useRef(new Map<string, React.ReactNode>())
-  const render = useRender()
+  const [tools, setTools] = useState<{[key: string]: React.ReactNode}>({})
   const handleOpenClose = useCallback(() => {
     setOpen((open) => !open)
   }, [setOpen])
 
+  const registerTool = useCallback(
+    (toolKey: string, content: React.ReactNode) => {
+      setTools((tools) => ({...tools, [toolKey]: content}))
+    },
+    [setTools],
+  )
+
+  const unregisterTool = useCallback(
+    (toolKey: string) => {
+      setTools((tools) => {
+        const newTabs = {...tools}
+        delete newTabs[toolKey]
+        return newTabs
+      })
+    },
+    [setTools],
+  )
+
   const devToolsContextValue = useMemo<DevToolsContextValue>(() => {
     return {
-      registerTab: (toolKey, content) => {
-        tabsRef.current.set(toolKey, content)
-        if (open) {
-          render()
-        }
-      },
-      handleApiCall: (label, request, response) => {
-        setApiCalls((apiCalls) => [
-          {
-            label,
-            request,
-            response,
-          },
-          ...apiCalls.slice(0, 9),
-        ])
-      },
-      unregisterTab: (toolKey) => {
-        tabsRef.current.delete(toolKey)
-      },
+      registerTool,
+      unregisterTool,
       open,
       handleOpenClose,
     }
-  }, [open, handleOpenClose, render])
-
-  const devToolsDataContextValue = useMemo<DevToolsDataContextValue>(() => {
-    return {
-      tabs: tabsRef.current,
-      apiCalls,
-    }
-  }, [tabsRef, apiCalls])
+  }, [open, handleOpenClose, registerTool, unregisterTool])
 
   if (!enabled) {
     return children
@@ -154,13 +135,11 @@ export default function DevTools({children, enabled}: DevToolsProps) {
 
   return (
     <>
-      <devToolsDataContext.Provider value={devToolsDataContextValue}>
-        {open && (
-          <DevToolsContainer>
-            <DevToolsTabs />
-          </DevToolsContainer>
-        )}
-      </devToolsDataContext.Provider>
+      {open && (
+        <DevToolsContainer>
+          <DevToolsTabs tools={tools} />
+        </DevToolsContainer>
+      )}
       <devToolsContext.Provider value={devToolsContextValue}>
         {children}
       </devToolsContext.Provider>

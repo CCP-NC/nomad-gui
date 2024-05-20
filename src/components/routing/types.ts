@@ -10,9 +10,15 @@ export type PathParams = {
   [name: string]: string | string[] | undefined
 }
 
+export type LoaderResult = {
+  routeData: (JSONObject | undefined)[]
+  request: JSONObject
+  response: JSONObject
+}
+
 export type Loader = (
   fullMatch: RouteMatch[],
-) => (() => Promise<(JSONObject | undefined)[]>) | undefined
+) => (() => Promise<LoaderResult>) | undefined
 
 export type RouteMatch<
   Request = unknown,

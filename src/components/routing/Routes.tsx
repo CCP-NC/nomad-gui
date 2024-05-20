@@ -10,13 +10,13 @@ import {ErrorBoundary} from 'react-error-boundary'
 import {AsyncState} from 'react-use/lib/useAsyncFn'
 
 import useAsyncConditional from '../../hooks/useAsyncConditional'
-import {JSONObject} from '../../utils/types'
 import DevToolsJsonViewer from '../devTools/DevToolsJsonViewer'
 import useDevTools from '../devTools/useDevTools'
 import matchRoute from './matchRoute'
 import normalizeRoute from './normalizeRoute'
 import {
   Loader,
+  LoaderResult,
   LocationParams,
   RawSearchParams,
   Route,
@@ -80,11 +80,11 @@ function useLoadLazyComponents(fullMatch: RouteMatch[]): AsyncState<void> {
 function useLoadRouteData(
   fullMatch: RouteMatch[],
   loader: Loader,
-): AsyncState<(JSONObject | undefined)[] | undefined> {
+): AsyncState<LoaderResult | undefined> {
   const fetch = useMemo(() => loader(fullMatch), [fullMatch, loader])
   const state = useAsyncConditional(fetch, [fetch])
   if (state.value) {
-    state.value.forEach((response, index) => {
+    state.value.routeData.forEach((response, index) => {
       fullMatch[index].response = response
     })
   }
@@ -159,20 +159,19 @@ export default function Routes({
 
   const devTools = useDevTools()
   useEffect(() => {
-    devTools.registerTab(
-      'routes-data',
-      <DevToolsJsonViewer value={routeData} />,
+    devTools.registerTool(
+      'routing',
+      <DevToolsJsonViewer
+        value={{
+          match: fullMatch,
+          data: routeData.value?.routeData,
+          request: routeData.value?.request,
+          response: routeData.value?.response,
+        }}
+      />,
     )
-    return () => devTools.unregisterTab('routes-data')
-  }, [routeData, devTools])
-
-  useEffect(() => {
-    devTools.registerTab(
-      'routes-match',
-      <DevToolsJsonViewer value={fullMatch} />,
-    )
-    return () => devTools.unregisterTab('routes-match')
-  }, [fullMatch, devTools])
+    return () => devTools.unregisterTool('routes-data')
+  }, [routeData, fullMatch, devTools])
 
   const redirect = fullMatch && fullMatch[fullMatch.length - 1].route.redirect
 
