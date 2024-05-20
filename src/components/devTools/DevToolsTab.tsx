@@ -1,21 +1,21 @@
-import {SxProps} from '@mui/material'
-import {Box} from '@mui/system'
+import {Box} from '@mui/material'
 import {PropsWithChildren, useEffect} from 'react'
 
+import {SxProps} from '../../utils/types'
 import useDevTools from './useDevTools'
 
-export type DevToolsTabProps = PropsWithChildren & {
-  value: string
-  sx?: SxProps
-}
+export type DevToolsTabProps = PropsWithChildren<{
+  toolKey: string
+}> &
+  SxProps
 
-export default function DevToolsTab({children, value, sx}: DevToolsTabProps) {
+export default function DevToolsTab({children, toolKey, sx}: DevToolsTabProps) {
   const {registerTab, unregisterTab} = useDevTools()
 
   useEffect(() => {
-    registerTab(value, <Box sx={sx}>{children}</Box>)
-    return () => unregisterTab(value)
-  }, [registerTab, unregisterTab, value, children, sx])
+    registerTab(toolKey, <Box sx={sx}>{children}</Box>)
+    return () => unregisterTab(toolKey)
+  }, [registerTab, unregisterTab, toolKey, children, sx])
 
   return ''
 }

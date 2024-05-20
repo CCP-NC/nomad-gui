@@ -89,7 +89,13 @@ export default defineConfig((env) => ({
     exclude: [...configDefaults.exclude, './tests/e2e'],
     coverage: {
       extension: ['tsx', 'ts'],
-      exclude: ['**/*.stories.?(c|m)[jt]s?(x)', '.storybook/**/*', 'src/*.*'],
+      exclude: [
+        '**/*.stories.?(c|m)[jt]s?(x)',
+        '.storybook/**/*',
+        'src/*.*',
+        'src/pages/**/*',
+        'src/mocks/**/*',
+      ],
       all: true,
       provider: 'istanbul',
       reporter: ['cobertura', 'lcov', 'text'],

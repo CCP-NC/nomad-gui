@@ -1,5 +1,5 @@
 import {Box} from '@mui/material'
-import {JsonViewer, defineDataType} from '@textea/json-viewer'
+import {JsonViewer, JsonViewerProps, defineDataType} from '@textea/json-viewer'
 
 const otherDataType = defineDataType({
   is: (value) => {
@@ -8,14 +8,20 @@ const otherDataType = defineDataType({
   Component: ({value}) => typeof value,
 })
 
-export default function DevToolsJsonViewer({value}: {value: unknown}) {
+export default function DevToolsJsonViewer({
+  value,
+  defaultInspectDepth = 1,
+  valueTypes,
+  ...props
+}: JsonViewerProps) {
   return (
     <Box sx={{padding: 1}}>
       <JsonViewer
         value={value}
-        defaultInspectDepth={1}
         style={{fontSize: 10}}
-        valueTypes={[otherDataType]}
+        defaultInspectDepth={defaultInspectDepth}
+        valueTypes={[...(valueTypes || []), otherDataType]}
+        {...props}
       />
     </Box>
   )

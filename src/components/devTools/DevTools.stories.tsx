@@ -19,10 +19,10 @@ export const Root: Story = {
     children: (
       <Paper sx={{padding: 1, width: '100%', height: 200}}>
         <Typography>Some other component</Typography>
-        <DevToolsTab value='Tab 1' sx={{padding: 1}}>
+        <DevToolsTab toolKey='Tab 1' sx={{padding: 1}}>
           Tab 1 content
         </DevToolsTab>
-        <DevToolsTab value='Tab 2' sx={{padding: 1}}>
+        <DevToolsTab toolKey='Tab 2' sx={{padding: 1}}>
           Tab 2 content
         </DevToolsTab>
       </Paper>

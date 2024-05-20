@@ -6,8 +6,6 @@ import {
   Tabs,
   ThemeProvider,
   createTheme,
-  useMediaQuery,
-  useTheme,
 } from '@mui/material'
 import {Resizable} from 're-resizable'
 import {PropsWithChildren, useCallback, useMemo, useRef, useState} from 'react'
@@ -40,13 +38,6 @@ const devToolsTheme = createTheme({
 })
 
 function DevToolsContainer({children}: PropsWithChildren) {
-  const theme = useTheme()
-  const tooSmall = useMediaQuery(theme.breakpoints.down('md'))
-
-  if (tooSmall) {
-    return ''
-  }
-
   return (
     <ThemeProvider theme={devToolsTheme}>
       <Paper
@@ -74,10 +65,6 @@ function DevToolsContainer({children}: PropsWithChildren) {
       </Paper>
     </ThemeProvider>
   )
-}
-
-export type DevToolsProps = PropsWithChildren & {
-  enabled?: boolean
 }
 
 function DevToolsTabs() {
@@ -115,6 +102,10 @@ function DevToolsTabs() {
   )
 }
 
+export type DevToolsProps = PropsWithChildren & {
+  enabled?: boolean
+}
+
 export default function DevTools({children, enabled}: DevToolsProps) {
   const [open, setOpen] = useState(false)
   const [apiCalls, setApiCalls] = useState<JSONObject[]>([])
@@ -123,10 +114,11 @@ export default function DevTools({children, enabled}: DevToolsProps) {
   const handleOpenClose = useCallback(() => {
     setOpen((open) => !open)
   }, [setOpen])
+
   const devToolsContextValue = useMemo<DevToolsContextValue>(() => {
     return {
-      registerTab: (value, content) => {
-        tabsRef.current.set(value, content)
+      registerTab: (toolKey, content) => {
+        tabsRef.current.set(toolKey, content)
         if (open) {
           render()
         }
@@ -141,8 +133,8 @@ export default function DevTools({children, enabled}: DevToolsProps) {
           ...apiCalls.slice(0, 9),
         ])
       },
-      unregisterTab: (value) => {
-        tabsRef.current.delete(value)
+      unregisterTab: (toolKey) => {
+        tabsRef.current.delete(toolKey)
       },
       open,
       handleOpenClose,

@@ -54,13 +54,13 @@ export default function EntryDataEditorDevTools({
   const layoutRef = useRef(layout)
   return (
     <>
-      <DevToolsTab value='layout'>
+      <DevToolsTab toolKey='layout'>
         <DevToolsJsonViewer value={layout} />
       </DevToolsTab>
-      <DevToolsTab value='layout-editor'>
+      <DevToolsTab toolKey='layout-editor'>
         <LayoutEditor layoutRef={layoutRef} onLayoutChange={onLayoutChange} />
       </DevToolsTab>
-      <DevToolsTab value='changes'>
+      <DevToolsTab toolKey='changes'>
         <DevToolsJsonViewer value={changes} />
       </DevToolsTab>
     </>

@@ -20,7 +20,7 @@ export async function renderWithRouteData(route: Route<object, object>) {
   render(<Router route={rootRoute} loader={loader} />)
 }
 
-export function createMatchMedia(width: number) {
+export function createMatchMedia(width?: number) {
   return (query: string) => ({
     matches: mediaQuery.match(query, {
       width,

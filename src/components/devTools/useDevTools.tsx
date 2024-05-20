@@ -1,6 +1,6 @@
 import React, {ReactNode} from 'react'
 
-import {JSONObject} from '../../utils/types'
+import {JSONObject, JSONValue} from '../../utils/types'
 
 export type DevToolsDataContextValue = {
   tabs: Map<string, ReactNode>
@@ -14,12 +14,12 @@ export const devToolsDataContext =
   })
 
 export type DevToolsContextValue = {
-  registerTab: (value: string, content: ReactNode) => void
-  unregisterTab: (value: string) => void
+  registerTab: (toolKey: string, content: ReactNode) => void
+  unregisterTab: (toolKey: string) => void
   handleApiCall: (
     label: string,
-    request: JSONObject,
-    response: JSONObject,
+    request: JSONValue,
+    response: JSONValue,
   ) => void
   handleOpenClose: () => void
   open: boolean
