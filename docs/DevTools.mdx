@@ -1,0 +1,88 @@
+# DevTools
+
+DevTools allow us to add stable debug information into the UI without
+needed to resort to `console.log`. DevTools are shown as a tabbed
+modal that can be open via the `<>` button in the main navigation.
+Each tab represents a different tool. Tools can be easily added
+from everywhere in the application.
+
+## Adding a DevTool
+
+You can either add a tool via the `DevTool` component or by registering
+a `ReactNode` via the `useDevTools` hook. In both cases, tools are
+uniquely identified via a `toolKey`. Make sure that the used `toolKey`
+is unique across the application.
+
+This is an example for using `DevTool`
+```tsx
+function MyComponent() {
+  const myImportantData = useMemo(() => ..., [])
+
+  return (
+    <>
+      {...}
+      <DevTool toolKey="myImportantData">
+        <DevToolsJsonViewer value={myImportantData} />
+      </DevTool>
+    </>
+  )
+}
+```
+
+This is an example using the `useDevTools` hook:
+
+```tsx
+function MyComponent() {
+  const devTools = useDevTools()
+  const myImportantData = useMeme(() => ..., [])
+
+  useEffect(() => {
+    devTools.registerTool('myImportantData', <DevToolsJsonViewer value={myImportantData} />)
+    return () => devTools.unregisterTool('myImportantData')
+  }, [devTools, myImportantData])
+
+  ...
+}
+```
+
+## Mind the context
+
+DevTools need to be mounted outside of the main component tree. This means
+all `DevTools` are mounted not where you define them but somewhere at the root of
+the application. This further means, they cannot access any local context.
+
+This will work:
+```tsx
+function MyComponent() {
+  const {data} = useMyLocalContext()
+  return (
+    <>
+      {...}
+      <DevTool toolKey="myImportantData">
+        <DevToolsJsonViewer value={data} />
+      </DevTool>
+    </>
+  )
+}
+```
+
+This will not work:
+```tsx
+function MyDevTool() {
+  const {data} = useMyLocalContext()
+  return (
+    <DevTool toolKey="myImportantData">
+      <DevToolsJsonViewer value={data} />
+    </DevTool>
+  )
+}
+
+function MyComponent() {
+  return (
+    <>
+      {...}
+      <MyDevTool />
+    </>
+  )
+}
+```

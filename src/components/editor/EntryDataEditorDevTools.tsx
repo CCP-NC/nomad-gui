@@ -1,8 +1,8 @@
 import {TextField} from '@mui/material'
 import React, {RefObject, useCallback, useRef, useState} from 'react'
 
+import DevTool from '../devTools/DevTool'
 import DevToolsJsonViewer from '../devTools/DevToolsJsonViewer'
-import DevToolsTab from '../devTools/DevToolsTab'
 import {LayoutItem} from '../layout/Layout'
 import useEditor from './useEditor'
 
@@ -54,15 +54,15 @@ export default function EntryDataEditorDevTools({
   const layoutRef = useRef(layout)
   return (
     <>
-      <DevToolsTab toolKey='layout'>
+      <DevTool toolKey='layout'>
         <DevToolsJsonViewer value={layout} />
-      </DevToolsTab>
-      <DevToolsTab toolKey='layout-editor'>
+      </DevTool>
+      <DevTool toolKey='layout-editor'>
         <LayoutEditor layoutRef={layoutRef} onLayoutChange={onLayoutChange} />
-      </DevToolsTab>
-      <DevToolsTab toolKey='changes'>
+      </DevTool>
+      <DevTool toolKey='changes'>
         <DevToolsJsonViewer value={changes} />
-      </DevToolsTab>
+      </DevTool>
     </>
   )
 }

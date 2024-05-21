@@ -3,19 +3,21 @@ import userEvent from '@testing-library/user-event'
 import {vi} from 'vitest'
 
 import {createMatchMedia} from '../../utils/testUtils'
+import DevTool from './DevTool'
 import DevTools from './DevTools'
 import DevToolsJsonViewer from './DevToolsJsonViewer'
-import DevToolsTab from './DevToolsTab'
 import useDevTools from './useDevTools'
 
 export async function renderDevTools({
   open = true,
+  controlled = false,
   tools,
   tabs = [],
   activeToolKey,
   enabled = true,
 }: {
   open?: boolean
+  controlled?: boolean
   tools?: React.ReactNode
   tabs?: {toolKey: string; content: React.ReactNode}[]
   activeToolKey?: string
@@ -24,13 +26,17 @@ export async function renderDevTools({
   vi.spyOn(window, 'matchMedia').mockImplementation(createMatchMedia())
   const {result, ...rest} = renderHook(() => useDevTools(), {
     wrapper: ({children, ...props}) => (
-      <DevTools enabled={enabled} {...props}>
+      <DevTools
+        enabled={enabled}
+        open={controlled ? open : undefined}
+        {...props}
+      >
         {tools}
         {children}
       </DevTools>
     ),
   })
-  if (open) {
+  if (open && !controlled) {
     act(() => result.current.handleOpenClose())
   }
   for (const {toolKey, content} of tabs) {
@@ -43,6 +49,23 @@ export async function renderDevTools({
 }
 
 describe('DevTools', () => {
+  it('shows registered tools when controlled open', async () => {
+    const {result} = await renderDevTools({
+      open: true,
+      controlled: true,
+      tabs: [{toolKey: 'tool-key', content: 'tool-content'}],
+    })
+
+    expect(result.current.open).toBe(true)
+    expect(screen.getByText('tool-key')).toBeInTheDocument()
+    expect(screen.getByText('tool-content')).toBeInTheDocument()
+
+    act(() => result.current.handleOpenClose()) // should have no effect
+    expect(result.current.open).toBe(true)
+    expect(screen.getByText('tool-key')).toBeInTheDocument()
+    expect(screen.getByText('tool-content')).toBeInTheDocument()
+  })
+
   it('shows registered tools when opened', async () => {
     const {result} = await renderDevTools({
       open: false,
@@ -107,7 +130,7 @@ describe('DevTools', () => {
 
   it('shows DevToolsTab tools', async () => {
     await renderDevTools({
-      tools: <DevToolsTab toolKey='tool-label'>tool-content</DevToolsTab>,
+      tools: <DevTool toolKey='tool-label'>tool-content</DevTool>,
     })
     expect(screen.getByText('tool-label')).toBeInTheDocument()
     expect(screen.getByText('tool-content')).toBeInTheDocument()
@@ -116,9 +139,9 @@ describe('DevTools', () => {
   it('shows DevToolsTab tools with DevToolsJsonViewer', async () => {
     await renderDevTools({
       tools: (
-        <DevToolsTab toolKey='tool-label'>
+        <DevTool toolKey='tool-label'>
           <DevToolsJsonViewer value={{testKey: 'test-value'}} />
-        </DevToolsTab>
+        </DevTool>
       ),
     })
 

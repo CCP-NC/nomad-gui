@@ -10,6 +10,7 @@ import {
 import {Resizable} from 're-resizable'
 import React, {PropsWithChildren, useCallback, useMemo, useState} from 'react'
 
+import {SxProps} from '../../utils/types'
 import {DevToolsContextValue, devToolsContext} from './useDevTools'
 
 const devToolsTheme = createTheme({
@@ -29,7 +30,15 @@ const devToolsTheme = createTheme({
   },
 })
 
-function DevToolsContainer({children}: PropsWithChildren) {
+type DevToolsContainerProps = PropsWithChildren & {
+  defaultSize?: {width: number; height: number}
+} & SxProps
+
+function DevToolsContainer({
+  children,
+  defaultSize,
+  ...paperProps
+}: DevToolsContainerProps) {
   return (
     <ThemeProvider theme={devToolsTheme}>
       <Paper
@@ -39,13 +48,17 @@ function DevToolsContainer({children}: PropsWithChildren) {
           bottom: 16,
           left: 81,
           zIndex: 10000,
+          ...(paperProps.sx || {}),
         }}
+        {...paperProps}
       >
         <Resizable
-          defaultSize={{
-            width: 320,
-            height: 500,
-          }}
+          defaultSize={
+            defaultSize || {
+              width: 320,
+              height: 500,
+            }
+          }
           style={{
             position: 'initial',
             display: 'flex',
@@ -74,7 +87,7 @@ function DevToolsTabs({tools}: {tools: {[key: string]: React.ReactNode}}) {
   }
 
   return (
-    <DevToolsContainer>
+    <>
       <Tabs
         value={currentTabValue}
         onChange={(_, newValue) => setTabValue(newValue)}
@@ -87,20 +100,40 @@ function DevToolsTabs({tools}: {tools: {[key: string]: React.ReactNode}}) {
       </Tabs>
       <Divider />
       <Box sx={{overflow: 'auto', flexGrow: 1}}>{tools[currentTabValue]}</Box>
-    </DevToolsContainer>
+    </>
   )
 }
 
-export type DevToolsProps = PropsWithChildren & {
+export type DevToolsProps = {
+  /**
+   * If not enabled, the children will be rendered without the dev tools.
+   * The useDevTools hook will return a usable context, but using it will
+   * have no effect.
+   */
   enabled?: boolean
-}
+  /**
+   * Optional open to control the open state. This will disable the open/close
+   * functionality via useDevTools().handleOpenClose.
+   */
+  open?: boolean
+} & DevToolsContainerProps
 
-export default function DevTools({children, enabled}: DevToolsProps) {
-  const [open, setOpen] = useState(false)
+export default function DevTools({
+  children,
+  enabled,
+  open: controlledOpen,
+  ...devToolsContainerProps
+}: DevToolsProps) {
+  const isControlled = controlledOpen !== undefined
+  const [uncontrolledOpen, setUnControlledOpen] = useState(false)
+  const open = isControlled ? controlledOpen : uncontrolledOpen
   const [tools, setTools] = useState<{[key: string]: React.ReactNode}>({})
   const handleOpenClose = useCallback(() => {
-    setOpen((open) => !open)
-  }, [setOpen])
+    if (isControlled) {
+      return
+    }
+    setUnControlledOpen((open) => !open)
+  }, [setUnControlledOpen, isControlled])
 
   const registerTool = useCallback(
     (toolKey: string, content: React.ReactNode) => {
@@ -136,7 +169,7 @@ export default function DevTools({children, enabled}: DevToolsProps) {
   return (
     <>
       {open && (
-        <DevToolsContainer>
+        <DevToolsContainer {...devToolsContainerProps}>
           <DevToolsTabs tools={tools} />
         </DevToolsContainer>
       )}

@@ -1,17 +1,15 @@
-# Development
-
-## Getting Started
+# Getting Started
 
 Follow these steps to set up and work on the NOMAD website project:
 
-### Prerequisites
+## Prerequisites
 
 Before you begin, ensure you have the following software and access:
 
 - **Node.js**: Ensure you have Node.js installed. We recommend using the LTS version.
 - **npm**: You'll need a package manager for installing project dependencies.
 
-### Installation
+## Installation
 
 1. Clone this repository to your local machine:
 
@@ -31,7 +29,7 @@ Before you begin, ensure you have the following software and access:
    npm install
    ```
 
-### Dev server
+## Run the dev server
 
 To start the development server and work on the website, follow these steps:
 
@@ -43,7 +41,7 @@ To start the development server and work on the website, follow these steps:
 
 2. Open your web browser and access the development environment at http://localhost:3000. You can start making changes to the website code, and the server will automatically reload for you to see your updates.
 
-### Storybook
+## Run storybook
 
 We use storybook to document and demo individual components. To use
 [storybook](https://storybook.js.org/docs/react/get-started/install/) follow those steps:
@@ -56,11 +54,11 @@ We use storybook to document and demo individual components. To use
 
 2. Open your web browser and access the development environment at http://localhost:6006. You can start making changes to the website code, and the server will automatically reload for you to see your updates.
 
-### API Server Mock (Default)
+## Using NOMAD API mock (Default)
 
 During development, by default, you won't be required to start the API server. Instead, a mock server is run so that you can continue with your development without relying on the actual API server.
 
-### Connecting to the API Server Locally
+## Use real NOMAD API locally
 
 If you need to connect to the API server locally during development, follow these steps:
 
@@ -88,7 +86,7 @@ Now, all of the requests made by your website will be directed to the API server
 
 Please note that the `VITE_API_URL` variable, defined in the `.env` file, is used to configure the API server's URL. If your local API server address is different, you can add an entry in the `.env.local` file for the `VITE_API_URL` variable. By default, the `.env.local` file doesn't get committed to Git, so you can change the settings in that file without affecting the `.env` file, which should not contain sensitive or local-specific configuration.
 
-## Production Build
+## Create production build
 
 1. When you're ready to build the website for a production environment, use the following command:
 
@@ -106,22 +104,21 @@ npm run serve
 
 3. Open your web browser and access the production environment at `http://localhost:4173`. Note: any further changes you make to the code would not be updated in the website, to update the website you'll need re-run the `npm run build` as earlier.
 
-## Project Structure
+## Project structure
 
 Here's an overview of the project structure:
 
 - `src/`: This directory contains the source code for the website.
 - `public/`: Publicly accessible assets like images, fonts, and icons.
 - `build/`: Production build output.
+- `docs/`: Markdown documentation shown in storybook.
 - `vite.config.js`: Vite configuration file.
 
-## Testing
+## Run tests
 
 We use `vitest` for unit tests and `Playwright` for end-to-end tests. This section provides guidelines and instructions for running and writing tests.
 
-## Unit Tests with Vitest
-
-### Running Unit Tests
+### Unit Tests with Vitest
 
 To run unit tests using `vitest`, follow these steps:
 
@@ -137,30 +134,7 @@ To run unit tests using `vitest`, follow these steps:
    npm run test:unit
    ```
 
-### Writing Unit Tests
-
-When writing unit tests with `vitest`, consider the following best practices:
-
-- Name your test files with a `.test.ts` extension.
-- Use `describe` and `it` to structure your test suites and test cases.
-- Use TypeScript's type checking for better type safety.
-- Assert expected outcomes using `expect`.
-
-Example unit test file (`example.test.ts`):
-
-```typescript
-import {expect, test} from 'vitest'
-
-import {sum} from './sum'
-
-test('adds 1 + 2 to equal 3', () => {
-  expect(sum(1, 2)).toBe(3)
-})
-```
-
-## End-to-End Tests with Playwright
-
-### Running End-to-End Tests
+### End-to-End Tests with Playwright
 
 To run end-to-end tests using `Playwright`, follow these steps:
 
@@ -183,29 +157,12 @@ To run end-to-end tests using `Playwright`, follow these steps:
    npm run test:e2e -- --ui
    ```
 
-### Writing End-to-End Tests
+Read [E2ETesting](/docs/E2ETesting--docs) for more information on setting up and
+running end-to-end tests.
 
-When writing end-to-end tests with `Playwright`, follow these best practices:
+## Guidelines
 
-- Write the tests in the `tests/e2e` directory.
-- Use descriptive test file and test case names.
-- Write clear and concise test steps using Playwright's API for interactions and assertions.
-- Consider different scenarios and edge cases in your tests.
-
-Example end-to-end test file (`basi.spec.ts`):
-
-```typescript
-import {expect, test} from '@playwright/test'
-
-test.beforeEach(async ({page, baseURL}) => {
-  if (baseURL) await page.goto(baseURL)
-})
-
-test('has title', async ({page}) => {
-  // Expect a title "to contain" a substring.
-  await expect(page).toHaveTitle(/NOMAD/)
-})
-```
+Continnue now to read the [coding guidelines](/docs/Guidelines--docs).
 
 ## Additional Resources
 

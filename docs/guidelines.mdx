@@ -189,22 +189,41 @@ function MyComponent(props: MyComponentProps & {sx?: SxProps}) {
 
 ### Test
 
-- don't produce console.log or warnings in tests
+We use a combination of unit and e2e tests. Generally we test all
+components and hooks with unit tests and all pages with e2e tests.
+The pages are currently exemted from unit tests coverage report,
+but you can still write unit tests when you find them appropriate.
+
+- Name your test files with a `.test.ts` or `.test.tsx` extension.
+- Use `describe` and `it` to structure your test suites and test cases.
+  Use `describe('MyComponent', ...)` or `describe('useMyHook', ...)` to mentioned
+  the component under test, and use `it` to describe the expected behavior in
+  sentences, e.g. `it('should render', ...)`.
+- Use [`userEvent`](https://testing-library.com/docs/user-event/intro) to
+  emulate user interactions over low level functions like `fireEvent`.
+- Make sure your test are not producing any warning output.
+- Aim for 100% statement, ideally 100% branch coverage. `npx vitest --coverage`
+  will create and show you the coverage report.
+- Use TypeScript's type checking for better type safety.
 - parameterize `it.each` when appropriate, otherwise keep tests clean and
   straightforward, _spagethi_ tests are fine.
-- considere tests that produce warnings or errors failed tests
-- use `act` and `await act` over `waitFor`
-- aims for 100% line coverage, don't alter your code to fake branch coverage
-- Consistent use of `describe` and `it`. Use `describe` for components, hooks, functions,
-  and `it` with sentences
+- considere tests that produce warnings or errors as failed tests
 
+Example unit test file (`Counter.test.ts`):
+
+```typescript
 ```tsx
-describe('MyComponent', () => {
-  it('should render', () => {
-    // ...
+describe('Counter', () => {
+  it('should increase on click', async () => {
+    render(<Counter />)
+    await userEvent.click(screen.getByRole('button'))
+    expect(screen.getByText('1')).toBeInTheDocument()
   })
 })
 ```
+
+Read [E2ETesting](/docs/E2ETesting--docs) for more information on setting up and
+running end-to-end tests.
 
 ### Stories
 

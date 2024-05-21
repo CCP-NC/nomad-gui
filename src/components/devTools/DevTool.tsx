@@ -4,12 +4,12 @@ import {PropsWithChildren, useEffect} from 'react'
 import {SxProps} from '../../utils/types'
 import useDevTools from './useDevTools'
 
-export type DevToolsTabProps = PropsWithChildren<{
+export type DevToolProps = PropsWithChildren<{
   toolKey: string
 }> &
   SxProps
 
-export default function DevToolsTab({children, toolKey, sx}: DevToolsTabProps) {
+export default function DevTool({children, toolKey, sx}: DevToolProps) {
   const {registerTool, unregisterTool} = useDevTools()
 
   useEffect(() => {
