@@ -40,6 +40,7 @@ export default function Breadcrumbs() {
             to={fullMatch
               .slice(0, index + 1)
               .map((match) => match.path)
+              .map(encodeURIComponent)
               .join('/')}
           >
             <Link>{content}</Link>

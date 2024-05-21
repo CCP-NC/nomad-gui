@@ -83,6 +83,7 @@ describe('usePropertyConditional', () => {
     },
   )
   it('does not allow to change undefined properties', () => {
+    vi.spyOn(console, 'assert').mockImplementation(() => {})
     const {result} = renderUsePropertyConditional({undefinedProperty: true})
     expect(() => act(() => result.current.onChange('newValue'))).toThrow()
   })

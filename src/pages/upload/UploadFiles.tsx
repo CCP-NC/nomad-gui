@@ -33,9 +33,10 @@ export default function UploadFiles() {
   const {path, url} = useRoute()
   const {upload_id} = useRouteData(uploadRoute)
   const {fullMatch, index} = useRoute(filesRoute)
-  const filePath = fullMatch
+  const encodedFilePath = fullMatch
     .slice(index + 1)
     .map((match) => match.path)
+    .map(encodeURIComponent)
     .join('/')
 
   const actions = (
@@ -64,7 +65,7 @@ export default function UploadFiles() {
         <PageTitle title={path} actions={actions} />
         <Paper sx={{padding: 2}}>
           <FilePreview
-            file={`${ENV.API_URL}/uploads/${upload_id}/raw/${filePath}`}
+            file={`${ENV.API_URL}/uploads/${upload_id}/raw/${encodedFilePath}`}
             size={-1}
           />
         </Paper>

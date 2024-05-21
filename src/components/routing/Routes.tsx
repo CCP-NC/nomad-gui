@@ -94,7 +94,10 @@ function useLoadRouteData(
 function useRouteMatch(route: Route, {path, rawSearch}: Location) {
   const normalizedRoute = useMemo(() => normalizeRoute(route), [route])
   const fullMatch = useMemo(() => {
-    const fullMatch = matchRoute(path, normalizedRoute)
+    const fullMatch = matchRoute(
+      path.split('/').map(decodeURIComponent).join('/'),
+      normalizedRoute,
+    )
     if (!fullMatch) {
       return
     }
@@ -221,7 +224,8 @@ export default function Routes({
           }
           newPath.push(pathSegment)
         }
-        const pathString = newPath.join('/')
+        const encodedPath = newPath.map(encodeURIComponent)
+        const pathString = encodedPath.join('/')
 
         // we reject all existing search parameters if the path changes
         const currentRawSearch = path === '' ? data.rawSearch || {} : {}
