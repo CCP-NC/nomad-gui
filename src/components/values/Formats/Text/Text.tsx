@@ -41,7 +41,6 @@ const Text = function Text(props: TextValueProps & SxProps) {
       input={
         <Input
           value={value}
-          autoFocus
           onChange={handleChange}
           inputProps={{style: {padding: 0}}}
           error={!!error}

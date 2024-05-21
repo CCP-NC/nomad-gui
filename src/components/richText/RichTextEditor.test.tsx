@@ -11,16 +11,31 @@ describe('RichTextEditor', async () => {
     )
     expect(screen.getByText('Initial Value')).toBeInTheDocument()
   })
-  it('blurs and shows placeholder', async () => {
+  it('shows placeholder when not focused', async () => {
     await waitFor(() =>
       render(<RichTextEditor placeholder='test_placeholder' />),
     )
     const editor = screen.getByRole('textbox')
     expect(editor).toBeInTheDocument()
-    expect(screen.queryByText(/test_placeholder/)).not.toBeInTheDocument()
-
-    fireEvent.blur(editor)
     expect(screen.queryByText(/test_placeholder/)).toBeInTheDocument()
+
+    fireEvent.focus(editor)
+    expect(screen.queryByText(/test_placeholder/)).not.toBeInTheDocument()
+  })
+  it('does not call onChange when not edited', async () => {
+    const handleChange = vi.fn()
+    const initialValue = 'initial value'
+    await waitFor(() =>
+      render(
+        <RichTextEditor
+          initialValue={initialValue}
+          onChange={handleChange}
+          onChangeDebounce={1}
+        />,
+      ),
+    )
+    expect(screen.getByText(initialValue)).toBeInTheDocument()
+    expect(handleChange).not.toHaveBeenCalled()
   })
   it.each([
     ['initial value', 'initial value'],
@@ -38,7 +53,7 @@ describe('RichTextEditor', async () => {
           <RichTextEditor
             initialValue={initialValue}
             onChange={handleChange}
-            onChangeDebounce={0}
+            onChangeDebounce={1}
           />,
         ),
       )

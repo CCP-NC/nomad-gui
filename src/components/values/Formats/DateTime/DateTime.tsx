@@ -67,7 +67,6 @@ const DateTime = function DateTime(props: DateTimeValueProps & SxProps) {
       input={
         <Input
           value={value}
-          autoFocus
           onChange={handleChange}
           inputProps={{style: {padding: 0}}}
           error={!!error}

@@ -1,5 +1,4 @@
 import {$generateHtmlFromNodes, $generateNodesFromDOM} from '@lexical/html'
-import {AutoFocusPlugin} from '@lexical/react/LexicalAutoFocusPlugin'
 import {LexicalComposer} from '@lexical/react/LexicalComposer'
 import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext'
 import {ContentEditable as LexicalContentEditable} from '@lexical/react/LexicalContentEditable'
@@ -20,6 +19,7 @@ import {
 } from '@mui/material'
 import {
   $getRoot,
+  $setSelection,
   BLUR_COMMAND,
   COMMAND_PRIORITY_LOW,
   EditorState,
@@ -110,15 +110,19 @@ function Editor({
       return
     }
 
-    editor.update(() => {
-      const parser = new DOMParser()
-      const dom = parser.parseFromString(initialValue, 'text/html')
-      const nodes = $generateNodesFromDOM(editor, dom)
-      const root = $getRoot()
-      root.clear()
-      const selection = root.select()
-      selection.insertNodes(nodes)
-    })
+    editor.update(
+      () => {
+        const parser = new DOMParser()
+        const dom = parser.parseFromString(initialValue, 'text/html')
+        const nodes = $generateNodesFromDOM(editor, dom)
+        const root = $getRoot()
+        root.clear()
+        const selection = root.select()
+        selection.insertNodes(nodes)
+        $setSelection(null)
+      },
+      {tag: 'initializeValue'},
+    )
   }, [editor, initialValue])
 
   const handleClickDev = useCallback(() => {
@@ -131,7 +135,7 @@ function Editor({
 
   const handleChange = useCallback(
     (state: EditorState, editor: LexicalEditor, tags: Set<string>) => {
-      if (tags.has('focus')) {
+      if (tags.has('focus') || tags.has('initializeValue')) {
         return
       }
       readHTMLRef.current = (setHTML: (html: string) => void) => {
@@ -194,7 +198,6 @@ function Editor({
         />
       </CardContent>
       <HistoryPlugin />
-      <AutoFocusPlugin />
       <OnChangePlugin onChange={handleChange} ignoreSelectionChange />
       {showDev && (
         <CardActions
