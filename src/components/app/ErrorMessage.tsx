@@ -1,6 +1,6 @@
 import {Typography} from '@mui/material'
 
-import useRouteError from '../components/routing/useRouteError'
+import useRouteError from '../routing/useRouteError'
 
 export default function ErrorMessage() {
   const error = useRouteError()

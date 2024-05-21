@@ -1,8 +1,8 @@
-import {Box} from '@mui/material'
 import {RouterOptions} from 'wouter'
 
-import ErrorMessage from './components/ErrorMessage'
 import App from './components/app/App'
+import ErrorMessage from './components/app/ErrorMessage'
+import Page from './components/page/Page'
 import mdxPageRoute from './components/page/mdxPageRoute'
 import Router from './components/routing/Router'
 import loader from './components/routing/loader'
@@ -18,9 +18,9 @@ const rootRoute = {
   component: App,
   errorComponent: () => (
     <App>
-      <Box sx={{margin: 2}}>
+      <Page fullwidth>
         <ErrorMessage />
-      </Box>
+      </Page>
     </App>
   ),
   children: [
