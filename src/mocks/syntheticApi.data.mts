@@ -1,4 +1,4 @@
-import {faker} from '@faker-js/faker'
+import {fa, faker} from '@faker-js/faker'
 import fs from 'fs'
 import lodash from 'lodash'
 import path from 'path'
@@ -12,6 +12,18 @@ function entryMetadata() {
     references: faker.helpers.multiple(() => faker.internet.url(), {
       count: {min: 1, max: 5},
     }),
+    authors: faker.helpers.multiple(
+      () => ({
+        name: faker.person.fullName(),
+      }),
+      {count: {min: 1, max: 5}},
+    ),
+    datasets: faker.helpers.multiple(
+      () => ({
+        dataset_name: faker.lorem.sentence({min: 3, max: 15}),
+      }),
+      {count: {min: 1, max: 5}},
+    ),
   }
 }
 
@@ -104,6 +116,20 @@ function createDirectory(
   }
 }
 
+function uploadMetadata() {
+  return {
+    main_author: {
+      name: faker.person.fullName(),
+    },
+    coauthors: faker.helpers.multiple(
+      () => ({
+        name: faker.person.fullName(),
+      }),
+      {count: {min: 0, max: 5}},
+    ),
+  }
+}
+
 function createUpload(entries: number, template: JSONObject = {}): JSONObject {
   const upload = {
     upload_id: faker.git.commitSha({length: 29}),
@@ -155,6 +181,7 @@ function createUpload(entries: number, template: JSONObject = {}): JSONObject {
     upload_create_time: faker.date.anytime().toISOString(),
     entries: uploadEntries,
     files: uploadFiles,
+    ...uploadMetadata(),
     ...upload,
   }
 }
@@ -334,6 +361,7 @@ function createExampleUpload(): JSONObject {
         size: 256317,
       },
     },
+    ...uploadMetadata(),
   }
 }
 

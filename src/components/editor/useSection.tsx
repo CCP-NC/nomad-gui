@@ -1,6 +1,7 @@
 import React, {ReactNode, useCallback, useMemo, useState} from 'react'
 
 import {MSectionResponse} from '../../models/responseModels'
+import {assert} from '../../utils/utils'
 import {ValueType} from '../values/utils'
 import useEditor from './useEditor'
 
@@ -21,7 +22,7 @@ function getPropertyValue(
   const path = property.split('.')
   for (const [index, item] of path.entries()) {
     if (current === undefined) {
-      return undefined
+      throw new Error(`the property ${property} does not exist`)
     }
     if (index === path.length - 1) {
       result = current[item] as ValueType
@@ -62,19 +63,24 @@ export function createSectionContext(
   )
 }
 
-export function useProperty<T>(property: string) {
+export function usePropertyConditional<T>(property: string | undefined) {
   const {submitChange} = useEditor()
   const {data, loading, containingQualifiedSubSection} = useSection()
   const [editedValue, setEditedValue] = useState<T | undefined | null>(
     undefined,
   )
-  const originalValue = useMemo(
-    () => getPropertyValue(property, data) as T,
-    [data, property],
-  )
+  const originalValue = useMemo(() => {
+    if (loading) {
+      return undefined
+    }
+    if (property === undefined) {
+      return undefined
+    }
+    return getPropertyValue(property, data) as T
+  }, [data, property, loading])
   const qualifiedProperty = useMemo(
     () =>
-      containingQualifiedSubSection
+      property && containingQualifiedSubSection
         ? `${containingQualifiedSubSection}.${property}`
         : property,
     [containingQualifiedSubSection, property],
@@ -82,6 +88,10 @@ export function useProperty<T>(property: string) {
 
   const handleChangedValue = useCallback(
     (value: T | undefined | null) => {
+      assert(
+        qualifiedProperty !== undefined,
+        'Cannot use editable value without a property.',
+      )
       setEditedValue(value || null)
       submitChange({
         qualifiedProperty,
@@ -118,6 +128,10 @@ export function useProperty<T>(property: string) {
     },
     qualifiedProperty,
   }
+}
+
+export function useProperty<T>(property: string) {
+  return usePropertyConditional<T>(property)
 }
 
 /**

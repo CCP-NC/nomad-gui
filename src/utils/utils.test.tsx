@@ -33,8 +33,8 @@ describe('splice', () => {
 
 describe('assert', () => {
   const consoleAssert = vi.spyOn(console, 'assert').mockImplementation(() => {})
-  it('delegates to console assert', () => {
-    assert(false, 'This is an error')
+  it('delegates to console assert and throws', () => {
+    expect(() => assert(false, 'This is an error')).toThrow('This is an error')
     expect(consoleAssert).toHaveBeenCalledWith(false, 'This is an error')
   })
 })

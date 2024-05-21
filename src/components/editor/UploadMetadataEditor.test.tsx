@@ -1,16 +1,20 @@
 import {render, screen} from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import {vi} from 'vitest'
 
+import {UploadResponse} from '../../models/responseModels'
 import EntryEditor from './EntryEditor'
 import UploadMetadataEditor from './UploadMetadataEditor'
 
 describe('UploadMetadataEditor', () => {
-  it('renders with name and id', () => {
+  it('renders with name and id', async () => {
     vi.mock('../routing/useRouteData', () => ({
       default: vi.fn().mockReturnValue({
-        upload_id: 'test_name',
-        upload_name: 'test_id',
-      }),
+        upload_id: 'test-name',
+        upload_name: 'test-id',
+        main_author: {name: 'test-main-author'},
+        coauthors: [{name: 'test-coauthor'}],
+      } as UploadResponse),
     }))
 
     render(
@@ -19,7 +23,10 @@ describe('UploadMetadataEditor', () => {
       </EntryEditor>,
     )
 
-    expect(screen.getByText('test_name')).toBeInTheDocument()
-    expect(screen.getByText('test_id')).toBeInTheDocument()
+    expect(screen.getByText('test-name')).toBeInTheDocument()
+    expect(screen.getByText('test-id')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', {name: 'expand'}))
+    expect(screen.getByText(/test-main-author/)).toBeInTheDocument()
+    expect(screen.getByText(/test-coauthor/)).toBeInTheDocument()
   })
 })

@@ -37,6 +37,8 @@ const entryRoute: Route<EntryRequest, EntryResponse> = {
     metadata: {
       entry_name: '*',
       references: '*',
+      authors: '*',
+      datasets: '*',
     } as EntryMetadataRequest,
     archive: {
       data: {

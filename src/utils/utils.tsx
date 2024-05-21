@@ -39,4 +39,7 @@ export function assert(
 ): asserts condition {
   // eslint-disable-next-line no-console
   console.assert(condition, message)
+  if (!condition) {
+    throw new Error(message)
+  }
 }

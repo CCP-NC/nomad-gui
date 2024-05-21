@@ -51,9 +51,15 @@ export default function UploadMetadataEditor() {
         ],
         children: [
           {
+            xs: 12,
             type: 'container',
             variant: 'flex',
             children: [
+              {
+                grow: true,
+                type: 'custom',
+                component: 'UploadAuthors',
+              },
               {
                 type: 'quantity',
                 label: 'created at',

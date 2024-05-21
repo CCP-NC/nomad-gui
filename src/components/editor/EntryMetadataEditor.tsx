@@ -72,7 +72,7 @@ export default function EntryMetadataEditor() {
             ],
           },
           {
-            xs: 12,
+            xs: 6,
             type: 'quantity',
             label: 'references',
             property: 'metadata.references',
@@ -81,6 +81,12 @@ export default function EntryMetadataEditor() {
             },
             formatComponent: 'Text',
             layoutComponent: 'List',
+          },
+          {
+            xs: 6,
+            type: 'custom',
+            property: 'metadata.datasets',
+            component: 'EntryDatasets',
           },
         ],
       } as LayoutItem),

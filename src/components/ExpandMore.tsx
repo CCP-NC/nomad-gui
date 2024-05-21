@@ -11,7 +11,7 @@ const ExpandMore = styled((props: ExpandMoreProps) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const {expanded, ...iconButtonProps} = props
   return (
-    <IconButton {...iconButtonProps}>
+    <IconButton {...iconButtonProps} aria-label='expand'>
       <ExpandMoreIcon />
     </IconButton>
   )
