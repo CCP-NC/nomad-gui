@@ -1,4 +1,4 @@
-import {render, screen, waitFor} from '@testing-library/react'
+import {render, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {describe, expect, it, vi} from 'vitest'
 
@@ -21,13 +21,11 @@ describe('CopyToClipboard', () => {
     )
     const clipBoardButton = screen.getByRole('button')
     await expect(clipBoardButton).toBeInTheDocument()
-    await waitFor(() => userEvent.hover(clipBoardButton))
-    await waitFor(() =>
-      expect(screen.getByText('Copy to clipboard')).toBeInTheDocument(),
-    )
-    await waitFor(() => userEvent.click(clipBoardButton))
-    await waitFor(() => expect(handleCopied).toBeCalled())
-    await waitFor(() => expect(screen.getByText('Copied!')).toBeInTheDocument())
+    await userEvent.hover(clipBoardButton)
+    expect(screen.getByText('Copy to clipboard')).toBeInTheDocument(),
+      await userEvent.click(clipBoardButton)
+    expect(handleCopied).toBeCalled()
+    expect(screen.getByText('Copied!')).toBeInTheDocument()
   })
 
   it('customized by getCopyToClipboard', async () => {
@@ -51,9 +49,8 @@ describe('CopyToClipboard', () => {
     const value = screen.getByText('test')
     expect(value).toBeInTheDocument()
     const clipBoardButton = screen.getByRole('button')
-    await expect(clipBoardButton).toBeInTheDocument()
-    await waitFor(() => userEvent.click(clipBoardButton))
-    await waitFor(() => expect(handleCopied).toBeCalled())
-    await waitFor(() => expect(handleCopied).toHaveBeenCalledWith('data: test'))
+    expect(clipBoardButton).toBeInTheDocument()
+    await userEvent.click(clipBoardButton)
+    expect(handleCopied).toHaveBeenCalledWith('data: test')
   })
 })
