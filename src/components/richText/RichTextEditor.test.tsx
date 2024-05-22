@@ -47,7 +47,6 @@ describe('RichTextEditor', async () => {
     'calls onChange when edited with %s',
     async (description, initialValue) => {
       const handleChange = vi.fn()
-      const user = userEvent.setup()
       await waitFor(() =>
         render(
           <RichTextEditor
@@ -61,8 +60,8 @@ describe('RichTextEditor', async () => {
         expect(screen.getByText(initialValue)).toBeInTheDocument()
       }
       const editor = screen.getByRole('textbox')
-      await waitFor(() => user.click(editor))
-      await waitFor(() => user.keyboard('typed'))
+      await userEvent.click(editor)
+      await userEvent.keyboard('typed')
       await waitFor(() =>
         expect(handleChange).toHaveBeenCalledWith(
           `<p class="editor-paragraph" dir="ltr"><span style="white-space: pre-wrap;">${
