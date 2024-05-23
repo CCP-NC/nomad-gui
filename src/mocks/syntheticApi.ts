@@ -156,6 +156,14 @@ function filterData(
           nextData as JSONObject,
           apiParams,
         )
+      } else if (Array.isArray(nextData)) {
+        response[key] = nextData.map((item) => {
+          if (lodash.isObject(item)) {
+            return getResponse(nextRequest, item as JSONObject, apiParams)
+          } else {
+            return item
+          }
+        })
       } else {
         response[key] = nextData
       }

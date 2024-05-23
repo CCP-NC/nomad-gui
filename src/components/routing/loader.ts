@@ -1,5 +1,5 @@
 import api from '../../utils/api'
-import {Metainfo} from '../../utils/metainfo'
+import {resolveAllMDefs} from '../../utils/metainfo'
 import {JSONObject} from '../../utils/types'
 import {DefaultSearch, LoaderResult, RouteMatch} from './types'
 
@@ -64,32 +64,6 @@ export function createRequestForRoute(
   return request
 }
 
-export function resolveAllMDefs(data: JSONObject, metainfo?: Metainfo) {
-  if (!metainfo) {
-    metainfo = new Metainfo(data)
-  }
-  const m_def = (data.m_def as JSONObject)?.m_def
-  if (typeof m_def === 'string') {
-    data.m_def = metainfo.resolveSectionDef(m_def) as JSONObject
-  }
-
-  for (const key in data) {
-    if (key.startsWith('m_')) {
-      continue
-    }
-    const value = data[key]
-    if (Array.isArray(value)) {
-      for (const item in value) {
-        if (typeof item === 'object') {
-          resolveAllMDefs(item as JSONObject, metainfo)
-        }
-      }
-    } else if (typeof value === 'object') {
-      resolveAllMDefs(value as JSONObject, metainfo)
-    }
-  }
-}
-
 export default function loader(
   match: RouteMatch[],
 ): (() => Promise<LoaderResult>) | undefined {
@@ -117,6 +91,9 @@ export default function loader(
 
   return async () => {
     const data = await api(request)
+    // TODO We should only resolve m_defs in archive data and not in uploads,
+    // entries, files, etc. Currently we apply this to all and the complete
+    // responses no matter what they are.
     resolveAllMDefs(data as JSONObject)
     return {
       routeData: getResponseForRoute(match, request, data as JSONObject),

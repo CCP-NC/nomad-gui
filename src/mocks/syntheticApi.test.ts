@@ -180,6 +180,10 @@ describe('mongo entities', () => {
 })
 
 describe('archive', () => {
+  const m_def = {
+    m_def: 'metainfo/package/section_definitions/Section',
+  }
+
   beforeEach(() =>
     getApiData.mockReturnValue({
       uploads: {
@@ -187,9 +191,15 @@ describe('archive', () => {
           entries: {
             e0: {
               archive: {
-                m_def: {
-                  m_def: 'metainfo/package/section_definitions/Section',
+                m_def,
+                sub_section: {
+                  m_def,
                 },
+                repeated_sub_section: [
+                  {
+                    m_def,
+                  },
+                ],
               },
             },
           },

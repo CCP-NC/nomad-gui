@@ -190,3 +190,33 @@ export class Metainfo {
     return section
   }
 }
+
+/**
+ * Recursively traverses through the given data object and
+ * resolves all m_def references it can find.
+ */
+export function resolveAllMDefs(data: JSONObject, metainfo?: Metainfo) {
+  if (!metainfo) {
+    metainfo = new Metainfo(data)
+  }
+  const m_def = (data.m_def as JSONObject)?.m_def
+  if (typeof m_def === 'string') {
+    data.m_def = metainfo.resolveSectionDef(m_def) as JSONObject
+  }
+
+  for (const key in data) {
+    if (key.startsWith('m_')) {
+      continue
+    }
+    const value = data[key]
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        if (typeof item === 'object') {
+          resolveAllMDefs(item as JSONObject, metainfo)
+        }
+      }
+    } else if (typeof value === 'object') {
+      resolveAllMDefs(value as JSONObject, metainfo)
+    }
+  }
+}

@@ -27,7 +27,7 @@ export type TreeNavProps = {
   request: JSONObject
   /**
    * Determines if available route data is sufficient to render the tree item
-   * or if the data has to be fetched. By defaul route data will allways be
+   * or if the data has to be fetched. By default route data will always be
    * sufficient. This might be necessary, if route data is influenced by
    * pagination.
    */
@@ -68,10 +68,10 @@ export type TreeNavProps = {
  * An extension of the NavItem component that produces a tree of child nav items.
  * The children are fetched from the API or available route data. How the
  * children are acquired and presented is determined by the `request`, `getChildProps`, and
- * `orderCompareFn`, `dataIsSufficient` props. The component will controll the
+ * `orderCompareFn`, `dataIsSufficient` props. The component will control the
  * `expanded` and `selected` if now `expanded` or `selected` values are provided.
- * Typically, clients will controll these state on the top level of the tree and
- * the component will control this for all children throught the tree.
+ * Typically, clients will control these state on the top level of the tree and
+ * the component will control this for all children through out the tree.
  */
 export default function TreeNav({
   path,

@@ -1,4 +1,6 @@
-import {Metainfo} from './metainfo'
+import {vi} from 'vitest'
+
+import {Metainfo, resolveAllMDefs} from './metainfo'
 import {JSONObject} from './types'
 
 describe('resolveSectionDef', () => {
@@ -110,5 +112,55 @@ describe('resolveSectionDef', () => {
       'mySubSection',
       section.sub_sections[0],
     )
+  })
+})
+
+describe('resolveAllMDefs', () => {
+  it('resolves m_defs in a JSON object', () => {
+    function createMDef(m_def: string) {
+      return {m_def}
+    }
+
+    const data: JSONObject = {
+      m_def: createMDef('root'),
+      child_with_m_def: {
+        m_def: createMDef('child_with_m_def'),
+        child: {
+          m_def: createMDef('child_with_mdef/child'),
+        },
+      },
+      child_without_m_def: {
+        child_child: {
+          m_def: createMDef('child_without_m_def/child'),
+        },
+      },
+      array: [
+        {
+          m_def: createMDef('array/0'),
+        },
+        {
+          m_def: createMDef('array/1'),
+          child: {
+            m_def: createMDef('array/1/child'),
+          },
+        },
+        {
+          child: {
+            m_def: createMDef('array/2/child'),
+          },
+        },
+      ],
+    }
+    const resolve = vi.fn().mockImplementation((m_def: string) => m_def)
+    resolveAllMDefs(data, {resolveSectionDef: resolve} as unknown as Metainfo)
+
+    expect(resolve).toHaveBeenNthCalledWith(1, 'root')
+    expect(resolve).toHaveBeenNthCalledWith(2, 'child_with_m_def')
+    expect(resolve).toHaveBeenNthCalledWith(3, 'child_with_mdef/child')
+    expect(resolve).toHaveBeenNthCalledWith(4, 'child_without_m_def/child')
+    expect(resolve).toHaveBeenNthCalledWith(5, 'array/0')
+    expect(resolve).toHaveBeenNthCalledWith(6, 'array/1')
+    expect(resolve).toHaveBeenNthCalledWith(7, 'array/1/child')
+    expect(resolve).toHaveBeenNthCalledWith(8, 'array/2/child')
   })
 })

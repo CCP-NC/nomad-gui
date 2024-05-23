@@ -1,7 +1,7 @@
 import SectionIcon from '@mui/icons-material/DataObjectOutlined'
 // import RepeatedSubSectionItcon from '@mui/icons-material/DataObjectOutlined'
 import QuantityIcon from '@mui/icons-material/LooksOneOutlined'
-import {useMemo} from 'react'
+import {useCallback, useMemo} from 'react'
 
 import TreeNav, {TreeNavProps} from '../../components/navigation/TreeNav'
 import useRoute from '../../components/routing/useRoute'
@@ -21,6 +21,28 @@ export default function EntryArchiveNav({
   const highlighted =
     fullMatch.length === index + 2 && fullMatch[index + 1]?.path === 'archive'
 
+  const getChildProps = useCallback((data: JSONObject, key: string) => {
+    if (Array.isArray(data)) {
+      // This has to be a repeated sub-section
+      return {
+        variant: 'treeNode',
+        icon: <SectionIcon />,
+        alignWithExpandIcons: true,
+        expandable: true,
+      } as TreeNavProps
+    }
+
+    const sectionDef = data.m_def as Section
+    const property = sectionDef.all_properties[key]
+    return {
+      variant: 'treeNode',
+      icon:
+        property.m_def === 'SubSection' ? <SectionIcon /> : <QuantityIcon />,
+      alignWithExpandIcons: true,
+      expandable: property.m_def === 'SubSection',
+    } as TreeNavProps
+  }, [])
+
   return (
     <TreeNav
       highlighted={treeNavProps.selected && highlighted}
@@ -29,21 +51,7 @@ export default function EntryArchiveNav({
       icon={undefined}
       request={request}
       expandable
-      getChildProps={(data, key) => {
-        const sectionDef = data.m_def as Section
-        const property = sectionDef.all_properties[key]
-        return {
-          variant: 'treeNode',
-          icon:
-            property.m_def === 'SubSection' ? (
-              <SectionIcon />
-            ) : (
-              <QuantityIcon />
-            ),
-          alignWithExpandIcons: true,
-          expandable: property.m_def === 'SubSection',
-        }
-      }}
+      getChildProps={getChildProps}
       {...treeNavProps}
     />
   )

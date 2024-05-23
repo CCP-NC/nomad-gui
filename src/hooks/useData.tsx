@@ -4,8 +4,8 @@ import {usePrevious} from 'react-use'
 
 import DevToolsJsonViewer from '../components/devTools/DevToolsJsonViewer'
 import useDevTools from '../components/devTools/useDevTools'
-import {resolveAllMDefs} from '../components/routing/loader'
 import api from '../utils/api'
+import {resolveAllMDefs} from '../utils/metainfo'
 import {DefaultToObject, JSONObject, JSONValue} from '../utils/types'
 import useRender from './useRender'
 
@@ -92,6 +92,9 @@ export default function useData<
     const fetch = async () => {
       normalizedRequestRef.current = normalizeGraph(request as JSONObject)
       const result = await api(normalizedRequestRef.current)
+      // TODO We should only resolve m_defs in archive data and not in uploads,
+      // entries, files, etc. Currently we apply this to all and the complete
+      // responses no matter what they are.
       resolveAllMDefs(result as JSONObject)
       if (requestRef.current === request) {
         requestRef.current = undefined
