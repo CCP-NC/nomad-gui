@@ -98,7 +98,7 @@ export default defineConfig((env) => ({
       ],
       all: true,
       provider: 'istanbul',
-      reporter: ['cobertura', 'lcov', 'text'],
+      reporter: ['cobertura', 'lcov', 'text', 'html'],
     },
   },
 }))
