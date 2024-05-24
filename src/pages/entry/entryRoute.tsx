@@ -13,7 +13,7 @@ import {EntrySection} from './EntrySection'
 
 export const archiveRoute: Route<MSectionRequest, MSectionResponse> = {
   path: ':name',
-  request: {m_request: {directive: 'plain', depth: 1}, '*': '*'},
+  request: {m_request: {depth: 1}, m_def: {m_def: '*'}, '*': '*'},
   component: () => {
     // eslint-disable-next-line react-hooks/rules-of-hooks
     const {isLeaf} = useRoute()

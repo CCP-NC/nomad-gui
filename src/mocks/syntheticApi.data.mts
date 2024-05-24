@@ -390,14 +390,15 @@ function createQuantity(name: string, type: string, props: object = {}) {
   }
 }
 
-function createSubSection(name: string, type: string, props: object = {}) {
+function createSubSection(name: string, typeOrProps: string | object) {
   return {
     m_def: {
       m_def: '/metainfo/nomad.metainfo/section_definitions/SubSection',
     },
     name,
-    sub_section: type,
-    ...props,
+    ...(typeof typeOrProps === 'string'
+      ? {sub_section: typeOrProps}
+      : typeOrProps),
   }
 }
 
@@ -411,7 +412,7 @@ function createSection({
   name: string
   baseSections?: string[]
   quantities?: {[name: string]: string}
-  subSections?: {[name: string]: string}
+  subSections?: {[name: string]: string | JSONObject}
   annotations?: {[name: string]: JSONValue}
   repeats?: boolean
 }) {
@@ -424,9 +425,9 @@ function createSection({
     quantities: Object.entries(quantities).map(([name, type]) =>
       createQuantity(name, type),
     ),
-    sub_sections: Object.entries(subSections).map(([name, type]) =>
-      createSubSection(name, type),
-    ),
+    sub_sections: Object.entries(subSections).map(([name, type]) => {
+      return createSubSection(name, type)
+    }),
     base_sections: baseSections,
     all_base_sections: baseSections,
     all_quantities: {},
@@ -540,8 +541,11 @@ const data = {
               '/metainfo/nomad.plugin.simulation/section_definitions/Method',
             system:
               '/metainfo/nomad.plugin.simulation/section_definitions/System',
-            calculation:
-              '/metainfo/nomad.plugin.simulation/section_definitions/Calculation',
+            calculation: {
+              sub_section:
+                '/metainfo/nomad.plugin.simulation/section_definitions/Calculation',
+              repeats: true,
+            },
           },
           annotations: {
             layout: {

@@ -12,6 +12,7 @@ export type JSONValue =
   | boolean
   | JSONObject
   | Array<JSONValue>
+  | null
 export type JSONObject = {[key: string]: JSONValue}
 export type Filter = JSONObject
 export type Data = JSONObject

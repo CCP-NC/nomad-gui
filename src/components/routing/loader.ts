@@ -1,3 +1,5 @@
+import lodash from 'lodash'
+
 import api from '../../utils/api'
 import {resolveAllMDefs} from '../../utils/metainfo'
 import {JSONObject} from '../../utils/types'
@@ -10,25 +12,44 @@ export class DoesNotExistError extends Error {
   }
 }
 
-export function getResponseForRoute(
-  match: RouteMatch[],
-  request: JSONObject,
+export function getIndexedKey(key: string): [string, number | undefined] {
+  const indexKeyMatch = key.match(/(?<key>\w+)\[(?<index>\d+)\]/)
+  if (indexKeyMatch) {
+    const arrayKey = indexKeyMatch.groups?.key as string
+    const arrayIndex = parseInt(indexKeyMatch.groups?.index as string)
+    return [arrayKey, arrayIndex]
+  } else {
+    return [key, undefined]
+  }
+}
+
+export function getResponseForPath(
+  path: string[],
   response: JSONObject,
+  raiseDoesNotExistError: boolean = true,
 ): (JSONObject | undefined)[] {
-  let currentData = response
-  let currentRequest = request
-  const result = match.map((match) => {
-    const key = getRequestKey(match)
-    if (key !== '') {
-      currentData = currentData[key] as JSONObject
-      currentRequest = currentRequest[key] as JSONObject
+  let currentData: JSONObject | undefined = response
+  const result = path.map((pathSegment) => {
+    const [key, index] = getIndexedKey(pathSegment)
+    if (index !== undefined) {
+      currentData = (currentData?.[key] as JSONObject[] | undefined)?.[index]
+    } else if (key !== '') {
+      currentData = currentData?.[key] as JSONObject | undefined
     }
-    if (currentData === undefined && currentRequest) {
+    if (currentData === undefined && raiseDoesNotExistError) {
       throw new DoesNotExistError(`The entity with id ${key} does not exist.`)
     }
     return currentData
   })
   return result
+}
+
+export function getResponseForRoute(
+  match: RouteMatch[],
+  response: JSONObject,
+): (JSONObject | undefined)[] {
+  const path = match.map((match) => getRequestKey(match))
+  return getResponseForPath(path, response)
 }
 
 export function getRequestKey(match: RouteMatch) {
@@ -54,11 +75,15 @@ export function createRequestForRoute(
     const next = getRequest(match, index) || {}
     const key = getRequestKey(match)
     if (key === '') {
-      Object.assign(request, next)
+      lodash.merge(request, next)
       return request
     }
-    request[key] = next
-    return next
+    if (request[key] !== undefined) {
+      lodash.merge(request[key], next)
+    } else {
+      request[key] = next
+    }
+    return request[key] as JSONObject
   }, request)
 
   return request
@@ -96,7 +121,7 @@ export default function loader(
     // responses no matter what they are.
     resolveAllMDefs(data as JSONObject)
     return {
-      routeData: getResponseForRoute(match, request, data as JSONObject),
+      routeData: getResponseForRoute(match, data as JSONObject),
       request: request,
       response: data as JSONObject,
     }

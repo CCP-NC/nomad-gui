@@ -22,7 +22,7 @@ export const EntrySection = () => {
         }
       />
       <Paper sx={{padding: 2}}>
-        <JsonViewer value={data as JSONObject} />
+        <JsonViewer value={data as JSONObject} defaultInspectDepth={1} />
       </Paper>
     </>
   )

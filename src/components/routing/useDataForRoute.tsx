@@ -51,7 +51,7 @@ export default function useDataForRoute<
   })
   const response =
     data && fullRequest
-      ? getResponseForRoute(match, fullRequest, data)[match.length - 1]
+      ? getResponseForRoute(match, data)[match.length - 1]
       : undefined
 
   return {

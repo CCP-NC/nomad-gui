@@ -92,6 +92,10 @@ export default function useData<
     const fetch = async () => {
       normalizedRequestRef.current = normalizeGraph(request as JSONObject)
       const result = await api(normalizedRequestRef.current)
+
+      // TODO Similar to the loader, we need to deal with indexKeys that
+      // have been answered with arrays.
+
       // TODO We should only resolve m_defs in archive data and not in uploads,
       // entries, files, etc. Currently we apply this to all and the complete
       // responses no matter what they are.

@@ -67,13 +67,13 @@ export default function UploadFilesNav({
       request={request}
       dataIsSufficient={dataIsSufficient}
       expandable
-      getChildProps={(data, key) => {
+      getChildProps={(data, key, path) => {
         const child = data[key] as DirectoryResponse | FileResponse
         return {
           variant: 'treeNode',
           icon: child.m_is && <DirectoryOrFileIcon type={child.m_is} />,
           alignWithExpandIcons: true,
-          ...(getChildProps?.(data, key) || {}),
+          ...(getChildProps?.(data, key, path) || {}),
           expandable: child.m_is === 'Directory',
         }
       }}

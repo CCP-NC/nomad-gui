@@ -68,32 +68,94 @@ describe('useRouteData', () => {
   })
 
   it.each([
-    ['whole route', '/data', {data: {'*': '*'}}],
-    ['sub route', '/data/more', {data: {'*': '*'}}],
-  ])('uses the right request for %s', async (description, path, request) => {
-    const route: Route = {
-      path: '',
-      component: Outlet,
-      children: [
-        {
-          path: 'data',
-          request: {'*': '*'},
-          component: Outlet,
-          children: [
-            {
-              path: 'more',
-              component: 'div',
-            },
-          ],
+    ['whole route', '/data', {data: {dataKey: '*'}}, {dataKey: '*'}],
+    [
+      'sub route without parent request',
+      '/data/more',
+      {data: {more: {moreKey: '*'}}},
+    ],
+    [
+      'sub route with parent request',
+      '/data/more',
+      {data: {dataKey: '*', more: {moreKey: '*'}}},
+      {dataKey: '*'},
+    ],
+    [
+      'sub route with parent overlapping request',
+      '/data/more',
+      {data: {more: {otherMoreKey: '*', moreKey: '*'}}},
+      {more: {otherMoreKey: '*'}},
+    ],
+    [
+      'sub route with parent overlapping query request',
+      '/data/more',
+      {data: {more: {otherMoreKey: {more: '*'}, '*': '*'}}},
+      {more: {otherMoreKey: {more: '*'}}},
+      {'*': '*'},
+    ],
+    [
+      'sub route with two overlapping query requests',
+      '/data/more',
+      {
+        data: {
+          m_request: {optKey: 'value'},
+          dataKey: '*',
+          more: {
+            m_request: {optKey: 'value'},
+            moreKey: '*',
+            otherMoreKey: '*',
+            '*': '*',
+          },
+          '*': '*',
         },
-      ],
-    }
-    mockedApi.mockResolvedValue({data: {}} as GraphResponse)
-    window.history.replaceState(null, '', path)
-    await act(() => render(<Router route={route} loader={loader} />))
-    expect(mockedApi).toBeCalledTimes(1)
-    expect(mockedApi).toBeCalledWith(request)
-  })
+      },
+      {
+        m_request: {optKey: 'value'},
+        dataKey: '*',
+        more: {otherMoreKey: '*'},
+        '*': '*',
+      },
+      {m_request: {optKey: 'value'}, moreKey: '*', '*': '*'},
+    ],
+  ])(
+    'uses the right request for %s',
+    async (
+      description,
+      path,
+      resultRequest,
+      dataRequest?: JSONObject,
+      moreRequest?: JSONObject,
+    ) => {
+      const route: Route = {
+        path: '',
+        component: Outlet,
+        children: [
+          {
+            path: 'data',
+            request: dataRequest,
+            component: Outlet,
+            children: [
+              {
+                path: ':more',
+                request: moreRequest || {moreKey: '*'},
+                component: 'div',
+              },
+            ],
+          },
+        ],
+      }
+      mockedApi.mockResolvedValue({
+        data: {
+          dataKey: 'value',
+          more: {moreKey: 'value', otherMoreKey: 'value'},
+        },
+      } as GraphResponse)
+      window.history.replaceState(null, '', path)
+      await act(() => render(<Router route={route} loader={loader} />))
+      expect(mockedApi).toBeCalledTimes(1)
+      expect(mockedApi).toBeCalledWith(resultRequest)
+    },
+  )
 
   it('builds the right request for empty nested routes', async () => {
     function Component() {

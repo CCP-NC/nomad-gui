@@ -3,22 +3,11 @@ import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {useFirstMountState, usePrevious} from 'react-use'
 
 import {JSONObject} from '../../utils/types'
+import {getResponseForPath} from '../routing/loader'
 import useDataForRoute from '../routing/useDataForRoute'
 import useRoute from '../routing/useRoute'
 import {useAvailableRouteData} from '../routing/useRouteData'
 import NavItem, {NavItemProps} from './NavItem'
-
-function getDataForPath(
-  data: JSONObject | undefined,
-  path: string,
-): JSONObject | undefined {
-  return (
-    data &&
-    path.split('/').reduce((current: JSONObject, key: string) => {
-      return current?.[key] as JSONObject
-    }, data as JSONObject)
-  )
-}
 
 export type TreeNavProps = {
   /**
@@ -39,7 +28,11 @@ export type TreeNavProps = {
    * @param data - The data of the node with all the children.
    * @param key - The key of the child within its parent.
    */
-  getChildProps?: (data: JSONObject, key: string) => Partial<TreeNavProps>
+  getChildProps?: (
+    data: JSONObject,
+    key: string,
+    path: string,
+  ) => Partial<TreeNavProps>
   /**
    * Comparison function that is used to determine the order of children.
    * @param data - The data of the node with all the children
@@ -97,7 +90,8 @@ export default function TreeNav({
         'did you forget to memoize it?',
     )
   }
-  const key = useMemo(() => path.split('/').pop() || 'no path', [path])
+  const splitPath = useMemo(() => path.split('/'), [path])
+  const key = useMemo(() => splitPath.at(-1) || 'no path', [splitPath])
 
   const useDataForRouteParams = useMemo(
     () => ({request: {[path]: request}, noImplicitFetch: true}),
@@ -105,7 +99,9 @@ export default function TreeNav({
   )
   const dataForRouteResult = useDataForRoute(useDataForRouteParams)
   const {fetch, loading} = dataForRouteResult
-  const fetchedData = getDataForPath(dataForRouteResult.data, path)
+  const fetchedData =
+    dataForRouteResult.data &&
+    getResponseForPath(splitPath, dataForRouteResult.data).at(-1)
   const hasFetchedData = !!fetchedData
 
   const {index, fullMatch, navigate} = useRoute()
@@ -118,8 +114,8 @@ export default function TreeNav({
     [fullMatch, index],
   )
   const leastChildKey = useMemo(() => {
-    return fullMatch[index + path.split('/').length + 1]?.path
-  }, [fullMatch, index, path])
+    return fullMatch[index + splitPath.length + 1]?.path
+  }, [fullMatch, index, splitPath])
   const inRoute = routePath.substring(0, path.length) === path
   const selected = path === routePath
   const justGotInRoute = usePrevious(inRoute) !== inRoute && inRoute
@@ -127,8 +123,10 @@ export default function TreeNav({
 
   const availableRouteData = useAvailableRouteData<JSONObject, JSONObject>()
   const currentAvailableRouteData = useMemo(
-    () => getDataForPath(availableRouteData, path),
-    [availableRouteData, path],
+    () =>
+      availableRouteData &&
+      getResponseForPath(splitPath, availableRouteData, false).at(-1),
+    [availableRouteData, splitPath],
   )
   const availableRouteDataIsSufficient =
     currentAvailableRouteData &&
@@ -272,7 +270,7 @@ export default function TreeNav({
                     dataIsSufficient={dataIsSufficient}
                     getChildProps={getChildProps}
                     orderCompareFn={orderCompareFn}
-                    {...getChildProps(renderData as JSONObject, key)}
+                    {...getChildProps(renderData as JSONObject, key, path)}
                     depth={depth + 1}
                   />
                 )
@@ -297,6 +295,7 @@ export default function TreeNav({
                     {...getChildProps(
                       currentAvailableRouteData as JSONObject,
                       leastChildKey,
+                      path,
                     )}
                     depth={depth + 1}
                   />
