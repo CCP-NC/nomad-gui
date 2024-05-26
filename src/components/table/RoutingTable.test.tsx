@@ -1,7 +1,8 @@
 import {act, fireEvent, render, screen} from '@testing-library/react'
 import {describe, expect, it, vi} from 'vitest'
 
-import NomadTable, {ColumnDef} from './NomadTable'
+import {ColumnDef} from './ControlledDataTable'
+import RoutingTable from './RoutingTable'
 
 const setPaginate = vi.fn()
 vi.mock('../routing/usePagination', () => ({
@@ -43,10 +44,10 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('NomadTable Component', () => {
+describe('RoutingTable Component', () => {
   it('should render the table with data', () => {
     render(
-      <NomadTable
+      <RoutingTable
         columns={columns}
         paginationType='page'
         data={mockData.slice(0, 5)}
@@ -58,7 +59,7 @@ describe('NomadTable Component', () => {
   })
   it('next page should trigger url change ', async () => {
     render(
-      <NomadTable
+      <RoutingTable
         columns={columns}
         paginationType='page'
         data={mockData.slice(0, 5)}
@@ -75,7 +76,7 @@ describe('NomadTable Component', () => {
   })
   it('sorting change should trigger navigation', () => {
     render(
-      <NomadTable
+      <RoutingTable
         columns={columns}
         paginationType='page'
         data={mockData.slice(0, 5)}
@@ -97,7 +98,7 @@ describe('NomadTable Component', () => {
   })
   it('pagination should be disabled', () => {
     render(
-      <NomadTable
+      <RoutingTable
         columns={columns}
         paginationType='none'
         data={mockData.slice(0, 5)}

@@ -1,27 +1,17 @@
 import path from 'path-browserify'
 
-import Outlet from '../../components/routing/Outlet'
 import {Route} from '../../components/routing/types'
-import useRoute from '../../components/routing/useRoute'
 import {
   EntryMetadataRequest,
   EntryRequest,
   MSectionRequest,
 } from '../../models/requestModels'
 import {EntryResponse, MSectionResponse} from '../../models/responseModels'
-import {EntrySection} from './EntrySection'
 
 export const archiveRoute: Route<MSectionRequest, MSectionResponse> = {
   path: ':name',
   request: {m_request: {depth: 1}, m_def: {m_def: '*'}, '*': '*'},
-  component: () => {
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    const {isLeaf} = useRoute()
-    if (!isLeaf) {
-      return <Outlet />
-    }
-    return <EntrySection />
-  },
+  lazyComponent: async () => import('./EntrySection'),
 }
 archiveRoute.children = [archiveRoute]
 

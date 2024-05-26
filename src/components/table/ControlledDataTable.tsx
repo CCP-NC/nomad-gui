@@ -20,44 +20,6 @@ import {ReactNode, useCallback, useMemo} from 'react'
 
 import {ENV} from '../../utils/env'
 import {parseFromValuesOrFunc} from '../../utils/utils'
-import usePagination from '../routing/usePagination'
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type ColumnDef<TData extends Record<string, any>> =
-  MRT_ColumnDef<TData> & {
-    grow?: boolean | number
-    center?: boolean
-    size?: number
-  }
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export interface NomadTableProps<TData extends Record<string, any>> {
-  columns: ColumnDef<TData>[]
-  data: TData[]
-  // TODO: implement load-more and inifinite pagination
-  paginationType: 'none' | 'page'
-  /** Called when a row is clicked. */
-  onRowClick?: (data: TData) => void
-  /**
-   * If defined, rows are disabled if the function returns true. Disabled
-   * rows cannot be clicked and their context menu is disabled.
-   */
-  isDisabledRow?: (data: TData) => boolean
-  /** The items for the row's context menu. */
-  rowContextMenuItems?: (data: TData) => ReactNode[]
-  /** Additional row actions, rendered in front of the rows context menu button. */
-  rowActions?: (data: TData) => ReactNode
-  /** General actions for the whole table rendered on the left of the top toolbar. */
-  toolbarCustomActions?: (table: MRT_TableInstance<TData>) => ReactNode
-  /** General actions for the whole table rendered on the right of the top toolbar. */
-  toolbarActions?: (table: MRT_TableInstance<TData>) => ReactNode
-  /** Actions rendered in the top toolbar if one or many rows of the table are selected. */
-  toolbarSelectActions?: (table: MRT_TableInstance<TData>) => ReactNode
-  /** The label for the table's data. */
-  entityLabel?: string
-  /** Row id getter, if unset the index is used. */
-  getRowId?: (data: TData) => string
-}
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function format<TData extends Record<string, any>>({
@@ -88,21 +50,72 @@ function format<TData extends Record<string, any>>({
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export default function NomadTable<TData extends Record<string, any>>(
-  props: NomadTableProps<TData>,
-) {
-  const {
-    columns,
-    data,
-    rowContextMenuItems,
-    onRowClick,
-    entityLabel,
-    getRowId,
-    isDisabledRow = () => false,
-  } = props
-  const [pagination, setPagination] = usePagination()
-  const theme = useTheme()
+export type BaseTableData = Record<string, any>
 
+export type ColumnDef<TData extends BaseTableData> = MRT_ColumnDef<TData> & {
+  grow?: boolean | number
+  center?: boolean
+  size?: number
+}
+
+export type TableProps<TData extends BaseTableData> = {
+  columns: ColumnDef<TData>[]
+  data: TData[]
+  // TODO: implement load-more and inifinite pagination
+  paginationType: 'none' | 'page'
+  /** Called when a row is clicked. */
+  onRowClick?: (data: TData) => void
+  /**
+   * If defined, rows are disabled if the function returns true. Disabled
+   * rows cannot be clicked and their context menu is disabled.
+   */
+  isDisabledRow?: (data: TData) => boolean
+  /** The items for the row's context menu. */
+  rowContextMenuItems?: (data: TData) => ReactNode[]
+  /** Additional row actions, rendered in front of the rows context menu button. */
+  rowActions?: (data: TData) => ReactNode
+  /** General actions for the whole table rendered on the left of the top toolbar. */
+  toolbarCustomActions?: (table: MRT_TableInstance<TData>) => ReactNode
+  /** General actions for the whole table rendered on the right of the top toolbar. */
+  toolbarActions?: (table: MRT_TableInstance<TData>) => ReactNode
+  /** Actions rendered in the top toolbar if one or many rows of the table are selected. */
+  toolbarSelectActions?: (table: MRT_TableInstance<TData>) => ReactNode
+  /** The label for the table's data. */
+  entityLabel?: string
+  /** Row id getter, if unset the index is used. */
+  getRowId?: (data: TData) => string
+}
+
+export type Pagination = {
+  order_by?: string
+  order?: 'asc' | 'desc'
+  page_size: number
+  page: number
+  total: number
+}
+
+export type DataTableProps<TData extends BaseTableData> = TableProps<TData> & {
+  pagination: Pagination
+  onPaginationChange?: (update: Partial<Pagination>) => void
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export default function ControlledDataTable<TData extends Record<string, any>>({
+  columns,
+  data,
+  rowContextMenuItems,
+  onRowClick,
+  entityLabel,
+  getRowId,
+  isDisabledRow = () => false,
+  onPaginationChange,
+  pagination,
+  toolbarCustomActions,
+  toolbarSelectActions,
+  toolbarActions,
+  paginationType,
+}: DataTableProps<TData>) {
+  const theme = useTheme()
   const mrtColumns = useMemo(() => columns.map(format), [columns])
   const state = {
     sorting: pagination.order_by
@@ -111,16 +124,16 @@ export default function NomadTable<TData extends Record<string, any>>(
   }
 
   const handlePaginationChange = useCallback(() => {
-    setPagination({
+    onPaginationChange?.({
       page_size: pagination.page_size + ENV.LOAD_MORE_PAGE_SIZE,
     })
-  }, [pagination, setPagination])
+  }, [pagination, onPaginationChange])
 
   const handleSortingChange = useCallback(
     (updater: MRT_Updater<SortingState>) => {
       const newSorting =
         updater instanceof Function ? updater(state.sorting) : updater
-      setPagination({
+      onPaginationChange?.({
         order_by: newSorting[0]?.id,
         order:
           newSorting[0]?.desc === undefined
@@ -130,16 +143,45 @@ export default function NomadTable<TData extends Record<string, any>>(
             : 'asc',
       })
     },
-    [setPagination, state.sorting],
+    [onPaginationChange, state.sorting],
   )
+
+  const renderBottomToolbar = useCallback(() => {
+    return (
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'row',
+          width: '100%',
+          justifyContent: 'space-between',
+          padding: theme.spacing(1),
+        }}
+      >
+        <Box sx={{display: 'flex', alignItems: 'center'}}>
+          <Typography>
+            {Math.min(pagination.page_size, pagination.total)} of{' '}
+            {pagination.total}
+          </Typography>
+        </Box>
+        <Button
+          onClick={handlePaginationChange}
+          disabled={pagination.total <= pagination.page_size}
+          variant='contained'
+        >
+          Load More
+        </Button>
+      </Box>
+    )
+  }, [pagination, handlePaginationChange, theme])
+
   const table = useMaterialReactTable({
     columns: mrtColumns,
     data,
     positionToolbarAlertBanner: 'top',
     layoutMode: 'grid',
     enableColumnFilters: false,
-    enableRowSelection: !!props.toolbarSelectActions,
-    enableRowActions: !!props.rowContextMenuItems,
+    enableRowSelection: !!toolbarSelectActions,
+    enableRowActions: !!rowContextMenuItems,
     enableGlobalFilter: false,
     enableColumnActions: false,
     manualPagination: true,
@@ -293,33 +335,9 @@ export default function NomadTable<TData extends Record<string, any>>(
       )
     },
     renderTopToolbarCustomActions: ({table}) => {
-      return props.toolbarCustomActions && props.toolbarCustomActions(table)
+      return toolbarCustomActions?.(table)
     },
-    renderBottomToolbar: () => (
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: 'row',
-          width: '100%',
-          justifyContent: 'space-between',
-          padding: theme.spacing(1),
-        }}
-      >
-        <Box sx={{display: 'flex', alignItems: 'center'}}>
-          <Typography>
-            {Math.min(pagination.page_size, pagination.total)} of{' '}
-            {pagination.total}
-          </Typography>
-        </Box>
-        <Button
-          onClick={handlePaginationChange}
-          disabled={pagination.total <= pagination.page_size}
-          variant='contained'
-        >
-          Load More
-        </Button>
-      </Box>
-    ),
+    renderBottomToolbar: paginationType === 'page' && renderBottomToolbar,
     renderToolbarInternalActions: ({table}) => {
       const isRowSelected =
         table.getIsAllRowsSelected() || table.getIsSomeRowsSelected()
@@ -333,10 +351,10 @@ export default function NomadTable<TData extends Record<string, any>>(
           }}
         >
           {isRowSelected ? (
-            props.toolbarSelectActions && props.toolbarSelectActions(table)
+            toolbarSelectActions?.(table)
           ) : (
             <>
-              {props.toolbarActions && props.toolbarActions(table)}
+              {toolbarActions?.(table)}
               <MRT_ShowHideColumnsButton sx={{color: color}} table={table} />
               <MRT_ToggleFullScreenButton sx={{color: color}} table={table} />
             </>

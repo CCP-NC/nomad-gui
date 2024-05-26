@@ -9,7 +9,8 @@ import ProcessStatus, {
 import Link from '../../components/routing/Link'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
-import NomadTable, {ColumnDef} from '../../components/table/NomadTable'
+import {ColumnDef} from '../../components/table/ControlledDataTable'
+import RoutingTable from '../../components/table/RoutingTable'
 import CopyToClipboard from '../../components/values/Actions/CopyToClipboard/CopyToClipboard'
 import DateTime from '../../components/values/Formats/DateTime/DateTime'
 import Id from '../../components/values/Formats/Id/Id'
@@ -107,7 +108,7 @@ export default function EntriesTable() {
   }, [])
 
   return (
-    <NomadTable
+    <RoutingTable
       paginationType='page'
       onRowClick={(data) => {
         if (typeof data.entry_id === 'string') navigate({path: data.entry_id})

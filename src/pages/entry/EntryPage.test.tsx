@@ -1,4 +1,4 @@
-import {screen} from '@testing-library/react'
+import {screen, waitFor} from '@testing-library/react'
 import {expect, it, vi} from 'vitest'
 
 import {GraphResponse} from '../../models/responseModels'
@@ -8,10 +8,10 @@ import entryRoute from './entryRoute'
 vi.mock('../../utils/api')
 
 it('loads and initially renders', async () => {
-  window.history.replaceState(null, '', '/1')
+  window.history.replaceState(null, '', '/entryId')
 
   mockedApi.mockResolvedValue({
-    '1': {
+    entryId: {
       mainfile_path: 'entry.archive.json',
       archive: {
         material: {
@@ -21,6 +21,14 @@ it('loads and initially renders', async () => {
     },
   } as GraphResponse)
   await renderWithRouteData(entryRoute)
-  expect(await screen.findAllByText('entry.archive.json')).toHaveLength(3)
-  expect(await screen.findByText(/Go to File/)).toBeInTheDocument()
+  // The name appears in page title, breadcrumb, navigation = x3f
+  // The regular timeout is not enough on the CI/CD. Here the lazyLoading
+  // of the entryRoute components takes too long.
+  await waitFor(
+    () => expect(screen.getAllByText(/entry.archive.json/)).toHaveLength(3),
+    {
+      timeout: 5000,
+    },
+  )
+  expect(screen.getByText(/Go to File/)).toBeInTheDocument()
 })

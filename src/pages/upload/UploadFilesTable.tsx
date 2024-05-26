@@ -18,10 +18,10 @@ import Link from '../../components/routing/Link'
 import {routesEqual} from '../../components/routing/normalizeRoute'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
-import NomadTable, {
-  ColumnDef,
-  NomadTableProps,
-} from '../../components/table/NomadTable'
+import {ColumnDef} from '../../components/table/ControlledDataTable'
+import RoutingTable, {
+  RoutingTableProps,
+} from '../../components/table/RoutingTable'
 import {DirectoryResponse, FileResponse} from '../../models/responseModels'
 import PlaceholderAction, {
   PlaceholderDialog,
@@ -35,7 +35,7 @@ type UploadFilesTableProps = {
   data: DirectoryResponse | FileResponse
   navigatePath?: (path: string) => string | string[]
   variant?: 'page' | 'dialog'
-} & Pick<NomadTableProps<DirectoryResponse | FileResponse>, 'isDisabledRow'>
+} & Pick<RoutingTableProps<DirectoryResponse | FileResponse>, 'isDisabledRow'>
 
 function MoveAction() {
   const [open, setOpen] = useState(false)
@@ -240,7 +240,7 @@ export default function UploadFilesTable({
   }, [])
 
   return (
-    <NomadTable
+    <RoutingTable
       paginationType='page'
       onRowClick={(data) => {
         if (data.entry) {

@@ -3,17 +3,13 @@ import EditIcon from '@mui/icons-material/Edit'
 import {MenuItem} from '@mui/material'
 import type {Meta, StoryObj} from '@storybook/react'
 
-import Router from '../routing/Router'
-import NomadTable from './NomadTable'
+import PlainDataTable from './PlainDataTable'
 
 const meta = {
-  title: 'components/table/NomadTable',
-  component: NomadTable,
+  title: 'components/table/PlainDataTable',
+  component: PlainDataTable,
   tags: ['autodocs'],
-  decorators: [
-    (Story) => <Router route={{path: '/*', component: () => <Story />}} />,
-  ],
-} satisfies Meta<typeof NomadTable>
+} satisfies Meta<typeof PlainDataTable>
 
 export default meta
 
@@ -23,6 +19,7 @@ const columns = [
   {
     header: 'Column 1',
     accessorKey: 'column1',
+    grow: 1,
   },
   {
     header: 'Column 2',
@@ -38,7 +35,6 @@ const data = [
 
 export const BasicTable: Story = {
   args: {
-    paginationType: 'page',
     columns: columns,
     data: data,
   },
@@ -46,7 +42,6 @@ export const BasicTable: Story = {
 
 export const TableWithRowActions: Story = {
   args: {
-    paginationType: 'page',
     columns: columns,
     data: data,
     rowContextMenuItems: (row) => [
