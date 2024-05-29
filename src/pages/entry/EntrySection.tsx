@@ -1,6 +1,7 @@
 import {Box, Card, CardContent, CardHeader} from '@mui/material'
 import {useMemo} from 'react'
 
+import QuantityField from '../../components/archive/QuantityField'
 import JsonViewer from '../../components/fileviewer/JsonViewer'
 import {PageTitle} from '../../components/page/Page'
 import Outlet from '../../components/routing/Outlet'
@@ -13,7 +14,7 @@ import {
   Section as SectionDefinition,
   SubSection as SubSectionDefinition,
 } from '../../utils/metainfo'
-import {JSONObject} from '../../utils/types'
+import {JSONObject, JSONValue} from '../../utils/types'
 
 const sortRawDataKeys = (a: string, b: string) => {
   if (a.startsWith('m_') === b.startsWith('m_')) {
@@ -46,12 +47,15 @@ function Section() {
       .toSorted((a, b) => a.name.localeCompare(b.name))
   }, [data, definition])
 
+  const quantities = useMemo(() => {
+    return Object.keys(definition.all_quantities)
+      .filter((key) => data[key] !== undefined)
+      .map((key) => definition.all_quantities[key])
+      .toSorted((a, b) => a.name.localeCompare(b.name))
+  }, [data, definition])
+
   return (
     <>
-      <Card>
-        <CardHeader title='Definition' color='primary' />
-        <CardContent>...</CardContent>
-      </Card>
       {subSections.length > 0 && (
         <PlainDataTable
           onRowClick={(data: SubSectionDefinition) => {
@@ -65,7 +69,15 @@ function Section() {
       )}
       <Card>
         <CardHeader title='Quantities' />
-        <CardContent>...</CardContent>
+        <CardContent sx={{display: 'flex', flexDirection: 'column', gap: 2}}>
+          {quantities.map((quantity) => (
+            <QuantityField
+              key={quantity.name}
+              quantityDef={quantity}
+              value={data[quantity.name] as JSONValue | undefined}
+            />
+          ))}
+        </CardContent>
       </Card>
     </>
   )

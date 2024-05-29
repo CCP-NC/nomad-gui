@@ -17,11 +17,11 @@ export const archiveRequest = {
     m_request: {
       directive: 'plain',
     },
-    // all_base_sections: {
-    //   m_request: {
-    //     directive: 'plain',
-    //   },
-    // },
+    all_base_sections: {
+      m_request: {
+        directive: 'resolved',
+      },
+    },
     all_quantities: {
       m_request: {
         directive: 'resolved',

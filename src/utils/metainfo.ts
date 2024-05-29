@@ -48,9 +48,14 @@ export type SubSection = {
 
 export type Property = Quantity | SubSection
 
-export type PythonType = 'str' | 'int' | 'float' | 'bool' | 'date'
+export type PythonType =
+  | 'str'
+  | 'int'
+  | 'float'
+  | 'bool'
+  | 'nomad.metainfo.metainfo._Datetime'
 export type Type = {
-  type_kind: 'reference' | 'python'
+  type_kind: 'reference' | 'python' | 'custom'
   type_data: Section | PythonType
 }
 
@@ -169,7 +174,10 @@ export class Metainfo {
       all_quantities: sectionResponse.all_quantities
         ? Object.fromEntries(
             Object.entries(sectionResponse.all_quantities as JSONObject).map(
-              ([name, quantity]) => [name, toQuantity(this.resolveRef(quantity as string))],
+              ([name, quantity]) => [
+                name,
+                toQuantity(this.resolveRef(quantity as string)),
+              ],
             ),
           )
         : Object.fromEntries(
@@ -196,9 +204,7 @@ export class Metainfo {
             Object.entries(sectionResponse.all_properties as JSONObject).map(
               ([name, property]) => {
                 property = this.resolveRef(property as string)
-                if (
-                  (property.type !== undefined)
-                ) {
+                if (property.type !== undefined) {
                   return [name, toQuantity(property as JSONObject)]
                 } else {
                   return [name, toSubSection(property as JSONObject)]

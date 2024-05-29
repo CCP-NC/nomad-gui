@@ -22,6 +22,11 @@ export type TreeNavProps = {
    */
   dataIsSufficient?: (data: JSONObject, key: string) => boolean
   /**
+   * Filters the children keys of the node. By default children for all keys are
+   * shown.
+   */
+  filterChildKeys?: (data: JSONObject, key: string) => boolean
+  /**
    * Provides additional NavMenuItemProps like label or icons that
    * are used to render the child tree items.
    *
@@ -55,7 +60,9 @@ export type TreeNavProps = {
    * recursive application of the component.
    */
   depth?: number
-} & Partial<NavItemProps>
+
+  expandable?: boolean | ((data: JSONObject) => boolean)
+} & Partial<Omit<NavItemProps, 'expandable'>>
 
 /**
  * An extension of the NavItem component that produces a tree of child nav items.
@@ -70,6 +77,7 @@ export default function TreeNav({
   path,
   request,
   dataIsSufficient = () => true,
+  filterChildKeys = () => true,
   getChildProps = () => ({}),
   orderCompareFn,
   depth = 0,
@@ -77,7 +85,7 @@ export default function TreeNav({
   expanded: controlledExpanded,
   onToggle,
   defaultExpanded,
-  expandable,
+  expandable: isExpandable = false,
   ...navItemProps
 }: TreeNavProps) {
   const expandedIsControlled = controlledExpanded !== undefined
@@ -138,6 +146,11 @@ export default function TreeNav({
   } else if (currentAvailableRouteData && availableRouteDataIsSufficient) {
     currentData.current = currentAvailableRouteData
   }
+
+  const expandable =
+    typeof isExpandable === 'function'
+      ? isExpandable(currentData.current as JSONObject)
+      : isExpandable
 
   const [expandedByToggle, setExpandedByToggle] = useState(false)
   const [internalExpanded, setInternalExpanded] = useState(
@@ -255,6 +268,7 @@ export default function TreeNav({
             renderData &&
             Object.keys(renderData)
               .filter((key) => !key.startsWith('m_'))
+              .filter((key) => filterChildKeys(renderData, key))
               .toSorted((a, b) =>
                 orderCompareFn
                   ? orderCompareFn(renderData, a, b)

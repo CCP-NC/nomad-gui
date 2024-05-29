@@ -12,9 +12,12 @@ export default function useFileContents(file: string) {
         const response = await fetch(file, {signal})
         const responseData = await response.text()
         setData(responseData)
-      } catch (err) {
-        // eslint-disable-next-line no-console
-        console.error(err)
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      } catch (error: any) {
+        if (error.name !== 'AbortError') {
+          // eslint-disable-next-line no-console
+          console.error(error)
+        }
       }
     }
 

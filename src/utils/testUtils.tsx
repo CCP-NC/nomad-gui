@@ -4,7 +4,7 @@ import {MockedFunction, vi} from 'vitest'
 
 import Router from '../components/routing/Router'
 import loader from '../components/routing/loader'
-import {Route} from '../components/routing/types'
+import {DefaultSearch, Route} from '../components/routing/types'
 import api from './api'
 
 vi.mock('api')
@@ -33,4 +33,33 @@ export function createMatchMedia(width?: number) {
     removeEventListener: vi.fn(),
     dispatchEvent: vi.fn(),
   })
+}
+
+export async function importLazyComponents<
+  Request,
+  Response,
+  Search extends DefaultSearch,
+>(route: Route<Request, Response, Search>) {
+  function getAllLazyComponents(route: Route, visited: Set<Route> = new Set()) {
+    if (visited.has(route)) {
+      return []
+    }
+    visited.add(route)
+    const components: (() => Promise<{default: React.ElementType}>)[] = []
+    if (route.lazyComponent) {
+      components.push(route.lazyComponent)
+    }
+    if (route.children) {
+      for (const child of route.children) {
+        components.push(...getAllLazyComponents(child, visited))
+      }
+    }
+    return components
+  }
+
+  for (const importComponent of getAllLazyComponents(
+    route as unknown as Route,
+  )) {
+    await importComponent()
+  }
 }

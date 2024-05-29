@@ -26,10 +26,8 @@ describe('useFileContents', () => {
 
     const {result} = renderHook(() => useFileContents(filename))
 
-    await waitFor(() =>
-      expect(mockFetch).toHaveBeenCalledWith(filename, expect.any(Object)),
-    )
-    expect(result.current).toBe(fileContent)
+    await waitFor(() => expect(result.current).toBe(fileContent))
+    expect(mockFetch).toHaveBeenCalledWith(filename, expect.any(Object))
   })
 
   it('should handle fetch errors', async () => {

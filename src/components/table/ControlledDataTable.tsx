@@ -225,6 +225,9 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
     muiTablePaperProps: {
       sx: {
         backgroundColor: theme.palette.background.paper,
+        '& .MuiTableContainer-root': {
+          maxHeight: 'initial',
+        },
         '& .MuiTableRow-root': {
           backgroundColor: `${theme.palette.background.paper} !important`,
         },

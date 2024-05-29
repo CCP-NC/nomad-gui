@@ -22,10 +22,6 @@ function EntryOverviewEditor() {
     | LayoutItem
     | undefined
 
-  if (!layout) {
-    return <Typography color={'error'}>No layout defined</Typography>
-  }
-
   return (
     <EntryEditor>
       <Box sx={{marginBottom: 2}}>
@@ -34,7 +30,11 @@ function EntryOverviewEditor() {
       <Box sx={{marginBottom: 2}}>
         <EntryMetadataEditor />
       </Box>
-      <EntryDataEditor layout={layout} />
+      {layout ? (
+        <EntryDataEditor layout={layout} />
+      ) : (
+        <Typography color={'error'}>No layout defined</Typography>
+      )}
     </EntryEditor>
   )
 }

@@ -2,6 +2,7 @@ import RepeatedSubSectionIcon from '@mui/icons-material/DataArray'
 import SectionIcon from '@mui/icons-material/DataObjectOutlined'
 import QuantityIcon from '@mui/icons-material/LooksOneOutlined'
 import UnknownIcon from '@mui/icons-material/QuestionMark'
+import {useMemo} from 'react'
 
 import TreeNav, {TreeNavProps} from '../../components/navigation/TreeNav'
 import useRoute from '../../components/routing/useRoute'
@@ -15,18 +16,28 @@ export type EntryArchiveNavProps = Pick<
   'getChildProps' | 'label' | 'expanded' | 'selected'
 >
 
-function getSubSectionChildProps(data: JSONObject, key: string, path: string) {
-  assert(Array.isArray(data), 'Repeating sub section data must be an array.')
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function filterChildKeys(data: JSONObject, key: string) {
+  const sectionDef = data.m_def as Section
+  assert(
+    sectionDef !== undefined,
+    'The section definition is missing in the API data.',
+  )
+  return sectionDef.all_sub_sections[key] !== undefined
+}
 
-  return {
-    variant: 'treeNode',
-    icon: <SectionIcon />,
-    alignWithExpandIcons: true,
-    expandable: true,
-    label: key,
-    path: `${path}[${key}]`,
-    getChildProps,
-  } as TreeNavProps
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function expandable(data: JSONObject) {
+  const sectionDef = data?.m_def as Section
+  if (sectionDef === undefined) {
+    return false
+  }
+  return (
+    Object.keys(data).filter(
+      (key) =>
+        !key.startsWith('m_') && sectionDef.all_sub_sections[key] !== undefined,
+    ).length > 0
+  )
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -53,23 +64,43 @@ function getChildProps(data: JSONObject, key: string, path: string) {
     throw new Error('Impossible state.')
   }
 
-  if (isQuantity || isSubSection || isUnknown) {
+  const sharedProps = {
+    variant: 'treeNode',
+    icon,
+    alignWithExpandIcons: true,
+  }
+
+  if (isQuantity || isUnknown) {
     return {
-      variant: 'treeNode',
-      icon,
-      alignWithExpandIcons: true,
-      expandable: isSubSection,
+      ...sharedProps,
+      expandable: false,
       disabled: isUnknown,
+    } as TreeNavProps
+  }
+
+  if (isSubSection) {
+    return {
+      ...sharedProps,
+      getChildProps,
+      filterChildKeys,
+      expandable,
     } as TreeNavProps
   }
 
   if (isRepeatingSubSection) {
     return {
-      variant: 'treeNode',
-      icon,
-      alignWithExpandIcons: true,
+      ...sharedProps,
       expandable: true,
-      getChildProps: getSubSectionChildProps,
+      getChildProps: (data: JSONObject, key: string, path: string) =>
+        ({
+          ...sharedProps,
+          getChildProps,
+          filterChildKeys,
+          expandable,
+          icon: <SectionIcon />,
+          label: key,
+          path: `${path}[${key}]`,
+        } as TreeNavProps),
     } as TreeNavProps
   }
 
@@ -83,15 +114,24 @@ export default function EntryArchiveNav({
   const highlighted =
     fullMatch.length === index + 2 && fullMatch[index + 1]?.path === 'archive'
 
+  const request = useMemo(
+    () =>
+      ({
+        ...archiveRequest,
+      } as JSONObject),
+    [],
+  )
+
   return (
     <TreeNav
       highlighted={treeNavProps.selected && highlighted}
       path='archive'
       variant='menuItem'
       icon={undefined}
-      request={{...archiveRequest} as JSONObject}
-      expandable
+      request={request}
+      expandable={expandable}
       getChildProps={getChildProps}
+      filterChildKeys={filterChildKeys}
       {...treeNavProps}
     />
   )
