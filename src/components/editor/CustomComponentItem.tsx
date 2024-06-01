@@ -4,7 +4,7 @@ import {JSX} from 'react/jsx-runtime'
 
 import {EntryResponse, UploadResponse} from '../../models/responseModels'
 import {assert} from '../../utils/utils'
-import ProcessStatus, {ProcessStatusType} from '../ProcessStatus'
+import ProcessStatus from '../ProcessStatus'
 import Visibility from '../Visibility'
 import {AbstractItem, LayoutItem} from '../layout/Layout'
 import Field from '../values/Field/Field'
@@ -28,19 +28,13 @@ const customComponents: {[key: string]: CustomComponentComponent} = {
     data,
     ...props
   }: {data: UploadResponse | EntryResponse} & JSX.IntrinsicAttributes) => (
-    <ProcessStatus
-      status={data.process_status as ProcessStatusType}
-      {...props}
-    />
+    <ProcessStatus entity={data} {...props} />
   ),
   Visibility: ({
     data,
     ...props
   }: {data: UploadResponse} & JSX.IntrinsicAttributes) => (
-    <Visibility
-      status={data.published || data.with_embargo ? 'everyone' : 'only you'}
-      {...props}
-    />
+    <Visibility upload={data} {...props} />
   ),
   UploadAuthors: ({
     data,

@@ -41,7 +41,7 @@ export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
           index !== undefined,
           'Update operation on repeating sub section without index',
         )
-        onChange(splice(value as MSectionResponse[], index, 1))
+        onChange(splice((value || []) as MSectionResponse[], index, 1))
       } else {
         onChange(undefined)
       }
@@ -51,7 +51,7 @@ export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
 
   const handleAdd = useCallback(() => {
     if (repeats) {
-      onChange([...(value as MSectionResponse[]), {}])
+      onChange([...((value || []) as MSectionResponse[]), {}])
     } else {
       onChange({})
     }
@@ -73,7 +73,7 @@ export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
     return (
       <>
         <Grid container spacing={2}>
-          {(value as MSectionResponse[]).map((value, index) => (
+          {((value || []) as MSectionResponse[]).map((value, index) => (
             <Item key={index} layout={subSectionLayout}>
               <layoutPropsContext.Provider
                 key={index}

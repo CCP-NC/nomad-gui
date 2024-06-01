@@ -12,6 +12,12 @@ export default function UploadMetadataEditor() {
     () =>
       ({
         type: 'card',
+        props: {
+          sx: {
+            backgroundColor: 'background.focus',
+            border: 'none',
+          },
+        },
         expandedByDefault: false,
         collapsedChildren: [
           {
@@ -40,6 +46,11 @@ export default function UploadMetadataEditor() {
               },
               {
                 xs: 5,
+                props: {
+                  sx: {
+                    maxWidth: 230,
+                  },
+                },
                 type: 'quantity',
                 formatComponent: 'Id',
                 label: 'project id',

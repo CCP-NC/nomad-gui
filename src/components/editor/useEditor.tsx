@@ -40,19 +40,18 @@ export function calculateRequestFromLayout(
       calculateRequestFromLayout(child, request)
     }
   }
-  if (element.type === 'quantity' || element.type === 'richText') {
+  if (
+    element.type === 'quantity' ||
+    element.type === 'richText' ||
+    element.type === 'imagePreview'
+  ) {
     assert(!!element.property, 'Property layout items must define a property')
     addRequest('*', element.property, request)
   }
   if (element.type === 'subSection') {
     const subSectionRequest = {} as MSectionRequest
     calculateRequestFromLayout(element.layout, subSectionRequest)
-    if (element.repeats) {
-      // TODO pagination?
-      addRequest({'*': subSectionRequest}, element.property, request)
-    } else {
-      addRequest(subSectionRequest, element.property, request)
-    }
+    addRequest(subSectionRequest, element.property, request)
   }
 }
 

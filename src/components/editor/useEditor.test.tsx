@@ -37,13 +37,13 @@ describe('calculateRequestFromLayout', async () => {
       nested: {test_quantity1: '*', test_quantity2: '*'},
     })
   })
-  it('adds subsections', () => {
+  it.each([[false], [true]])('adds subsections with repeats=%s', (repeats) => {
     const request = {}
     calculateRequestFromLayout(
       {
         type: 'subSection',
         property: 'nested',
-        repeats: false,
+        repeats,
         layout: {
           type: 'container',
           children: [
@@ -57,27 +57,6 @@ describe('calculateRequestFromLayout', async () => {
       request,
     )
     expect(request).toEqual({nested: {test_quantity: '*'}})
-  })
-  it('adds repeating subsections', () => {
-    const request = {}
-    calculateRequestFromLayout(
-      {
-        type: 'subSection',
-        property: 'nested',
-        repeats: true,
-        layout: {
-          type: 'container',
-          children: [
-            {
-              type: 'quantity',
-              property: 'test_quantity',
-            },
-          ],
-        },
-      } as SubSection,
-      request,
-    )
-    expect(request).toEqual({nested: {'*': {test_quantity: '*'}}})
   })
 })
 

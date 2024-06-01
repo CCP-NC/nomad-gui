@@ -13,8 +13,12 @@ describe('useFileContents', () => {
   })
 
   it('should return null initially', () => {
+    mockFetch.mockResolvedValueOnce({
+      text: async () => 'some content',
+    })
     const {result} = renderHook(() => useFileContents('test.txt'))
     expect(result.current).toBeNull()
+    waitFor(() => expect(result.current).toBe('some content'))
   })
 
   it('should fetch and return file contents', async () => {

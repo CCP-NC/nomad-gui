@@ -3,7 +3,7 @@ import type {Meta, StoryObj} from '@storybook/react'
 import Visibility from './Visibility'
 
 const meta = {
-  title: 'components/PublishedStatus',
+  title: 'components/Visibility',
   component: Visibility,
   tags: ['autodocs'],
 } satisfies Meta<typeof Visibility>
@@ -13,12 +13,25 @@ type Story = StoryObj<typeof meta>
 
 export const Published: Story = {
   args: {
-    status: 'everyone',
+    upload: {
+      published: true,
+    },
   },
 }
 
-export const Unpublished: Story = {
+export const Shared: Story = {
   args: {
-    status: 'only you',
+    upload: {
+      published: false,
+      writers: [{}, {}], // me and someone else
+    },
+  },
+}
+
+export const Private: Story = {
+  args: {
+    upload: {
+      published: false,
+    },
   },
 }

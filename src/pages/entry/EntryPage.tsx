@@ -54,8 +54,6 @@ export default function EntryPage() {
             expanded={tab !== 'archive' ? false : undefined}
             selected={tab === 'archive'}
           />
-          <NavItem label='metadata' />
-          <NavItem label='processing logs' />
         </Nav>
       }
     >

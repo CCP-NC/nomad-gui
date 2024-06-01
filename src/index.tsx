@@ -43,7 +43,6 @@ enableMocking().then(() => {
           <Routes />
         </DevTools>
       </Theme>
-      ,
     </React.StrictMode>,
   )
 })

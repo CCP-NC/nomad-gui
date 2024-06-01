@@ -43,16 +43,13 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
   const quantity = layout as Quantity
   const {
     property,
-    props,
+    props: {sx: fieldSx = {}, ...fieldProps} = {},
     formatComponent = 'Text',
     layoutComponent,
     copyToClipboard = false,
   } = quantity
   const {value, loading, onChange} = useProperty<ValueType>(property)
   const label = getLabel(quantity)
-  const fieldProps: FieldProps = {
-    ...props,
-  }
 
   let element: React.ReactNode = React.createElement(
     formatComponents[formatComponent],
@@ -67,7 +64,7 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
   }
 
   fieldProps.children = (
-    <Value>
+    <Value sx={fieldSx}>
       {element}
       {copyToClipboard && <CopyToClipboard />}
     </Value>
@@ -83,7 +80,11 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
     />
   )
   if (loading) {
-    return <Skeleton width={'100%'}>{fieldElement}</Skeleton>
+    return (
+      <Skeleton component='div' width={'100%'}>
+        {fieldElement}
+      </Skeleton>
+    )
   }
   return fieldElement
 }

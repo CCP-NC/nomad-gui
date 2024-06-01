@@ -45,7 +45,7 @@ export default function NavAbout({
           display: 'flex',
           alignItems: 'center',
           flexDirection: 'row',
-          gap: 2,
+          gap: 1,
         }}
       >
         {children}

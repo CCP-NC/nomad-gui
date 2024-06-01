@@ -1,16 +1,25 @@
+import AutorenewIcon from '@mui/icons-material/Autorenew'
 import Brightness4Icon from '@mui/icons-material/Brightness4'
 import Brightness7Icon from '@mui/icons-material/Brightness7'
+import CancelIcon from '@mui/icons-material/Cancel'
+import CheckIcon from '@mui/icons-material/Check'
 import ClearIcon from '@mui/icons-material/Clear'
 import CodeIcon from '@mui/icons-material/Code'
+import DeleteIcon from '@mui/icons-material/Delete'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import LogoutIcon from '@mui/icons-material/Logout'
 import MenuIcon from '@mui/icons-material/Menu'
 import PieChartIcon from '@mui/icons-material/PieChart'
+import PublicIcon from '@mui/icons-material/Public'
+import QuestionMarkIcon from '@mui/icons-material/QuestionMark'
 import SearchIcon from '@mui/icons-material/Search'
 import UploadIcon from '@mui/icons-material/Upload'
+import VisibilityIcon from '@mui/icons-material/Visibility'
+import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 import {useTheme} from '@mui/material'
 
-export const Remove = ClearIcon
+export const Close = ClearIcon
+export const Remove = DeleteIcon
 export const ExpandMore = ExpandMoreIcon
 export const Menu = MenuIcon
 export const Manage = UploadIcon
@@ -19,6 +28,13 @@ export const Explore = SearchIcon
 export const Analyze = PieChartIcon
 export const Logout = LogoutIcon
 export const Dev = CodeIcon
+export const Public = PublicIcon
+export const Shared = VisibilityIcon
+export const Private = VisibilityOffIcon
+export const Success = CheckIcon
+export const Processing = AutorenewIcon
+export const Failed = CancelIcon
+export const Unknown = QuestionMarkIcon
 
 export function ToggleColorMode() {
   const theme = useTheme()

@@ -6,6 +6,7 @@ import {ErrorBoundary} from 'react-error-boundary'
 import CustomComponentItem, {
   CustomComponent,
 } from '../editor/CustomComponentItem'
+import ImagePreviewItem, {ImagePreview} from '../editor/ImagePreviewItem'
 import QuantityEditor from '../editor/QuantityEditor'
 import {Quantity} from '../editor/QuantityEditor'
 import RichTextEditor from '../editor/RichTextEditor'
@@ -33,6 +34,7 @@ const components = {
   custom: CustomComponentItem,
   richText: RichTextEditor,
   subSection: SubSectionEditor,
+  imagePreview: ImagePreviewItem,
 }
 
 export type LayoutItem =
@@ -45,6 +47,7 @@ export type LayoutItem =
   | CustomComponent
   | RichText
   | SubSection
+  | ImagePreview
 
 export type AbstractItem = {
   type: string
@@ -61,7 +64,7 @@ export function Item({
   ...gridProps
 }: {layout: LayoutItem} & GridProps & PropsWithChildren) {
   const breakpointProps = {
-    xs: layout.xs,
+    xs: layout.xs || 12,
     sm: layout.sm,
     md: layout.md,
     lg: layout.lg,

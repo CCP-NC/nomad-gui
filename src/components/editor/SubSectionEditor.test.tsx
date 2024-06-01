@@ -142,7 +142,7 @@ describe('SubSectionEditor', async () => {
     const handleChange = vi.fn()
     render(<Editor layout={layout} onChange={handleChange} />)
     expect(screen.getByText('test_value')).toBeInTheDocument()
-    await userEvent.click(screen.getByTestId('ClearIcon'))
+    await userEvent.click(screen.getByTestId('DeleteIcon'))
     expect(handleChange).toHaveBeenCalledTimes(1)
     expect(handleChange).toHaveBeenCalledWith([
       expect.objectContaining({

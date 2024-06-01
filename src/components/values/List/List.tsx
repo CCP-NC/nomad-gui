@@ -1,4 +1,4 @@
-import {Box} from '@mui/material'
+import {Box, Typography} from '@mui/material'
 import {range} from 'lodash'
 import React, {PropsWithChildren, useState} from 'react'
 import {DndProvider} from 'react-dnd'
@@ -40,7 +40,7 @@ const List = function List({
   const [data, setData] = useState(originalData)
 
   if (!data || data?.length === 0) {
-    return null
+    return <Typography sx={{fontStyle: 'italic'}}>No values</Typography>
   }
 
   const topEnd = Math.min(data.length, pageSize + nShownTop)

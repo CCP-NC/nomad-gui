@@ -8,6 +8,7 @@ import {
 } from '@mui/material'
 import React, {useCallback, useMemo, useState} from 'react'
 
+import {SxProps} from '../../utils/types'
 import ExpandMore from '../ExpandMore'
 import ContainerItem, {Container} from './ContainerItem'
 import {AbstractContainer, LayoutItem} from './Layout'
@@ -22,7 +23,7 @@ export type Card = AbstractContainer & {
   /**
    * Additional props that are passed to the MUI Card component
    */
-  props?: CardProps
+  props?: CardProps & SxProps
   /**
    * If this property is given, the card is expandable.
    * An optional array of children that are displayed even when the
@@ -39,8 +40,13 @@ export type Card = AbstractContainer & {
 
 export default function CardItem({layout}: {layout: LayoutItem}) {
   const card = layout as Card
-  const {title, collapsedChildren, expandedByDefault, expandTransitionTimeout} =
-    card
+  const {
+    title,
+    collapsedChildren,
+    expandedByDefault,
+    expandTransitionTimeout,
+    props: {sx: cardSx = {}, ...cardProps} = {},
+  } = card
   const [expanded, setExpanded] = useState(
     !collapsedChildren || expandedByDefault || false,
   )
@@ -72,7 +78,7 @@ export default function CardItem({layout}: {layout: LayoutItem}) {
     return actions
   }, [collapsedChildren, action, handleExpand, expanded])
   return (
-    <MUICard sx={{width: '100%', height: '100%'}}>
+    <MUICard sx={{width: '100%', height: '100%', ...cardSx}} {...cardProps}>
       {title && (
         <CardHeader
           title={title}
@@ -85,7 +91,9 @@ export default function CardItem({layout}: {layout: LayoutItem}) {
             <ContainerItem layout={collapsedLayout} />
           </Box>
           {!title && actions.length > 0 && (
-            <Box sx={{marginRight: -1}}>{actions}</Box>
+            <Box sx={{marginLeft: 1, marginRight: -1, marginTop: -1}}>
+              {actions}
+            </Box>
           )}
         </CardContent>
       )}
@@ -95,7 +103,9 @@ export default function CardItem({layout}: {layout: LayoutItem}) {
             <ContainerItem layout={card} />
           </Box>
           {!title && actions.length > 0 && !collapsedLayout && (
-            <Box sx={{marginRight: -1}}>{actions}</Box>
+            <Box sx={{marginRight: -1, marginTop: -1, marginLeft: 1}}>
+              {actions}
+            </Box>
           )}
         </CardContent>
       </Collapse>

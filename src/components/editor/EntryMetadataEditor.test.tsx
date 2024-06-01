@@ -9,10 +9,10 @@ describe('EntryMetadataEditor', () => {
   it('renders with name and id', () => {
     vi.mock('../routing/useRouteData', () => ({
       default: vi.fn().mockReturnValue({
-        entry_name: 'test-name',
         entry_id: 'test-id',
         mainfile_path: 'test-path',
         metadata: {
+          entry_name: 'test-name',
           references: ['test-reference'],
           datasets: [
             {
@@ -25,7 +25,7 @@ describe('EntryMetadataEditor', () => {
 
     render(
       <EntryEditor>
-        <EntryMetadataEditor />
+        <EntryMetadataEditor editable />
       </EntryEditor>,
     )
 

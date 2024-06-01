@@ -6,12 +6,24 @@ import {LayoutItem} from '../layout/Layout'
 import useRouteData from '../routing/useRouteData'
 import SectionEditor from './SectionEditor'
 
-export default function EntryMetadataEditor() {
+export type EntryMetadataEditorProps = {
+  editable?: boolean
+}
+
+export default function EntryMetadataEditor({
+  editable = false,
+}: EntryMetadataEditorProps) {
   const data = useRouteData(entryRoute) as MSectionResponse
   const layout = useMemo(
     () =>
       ({
         type: 'card',
+        props: {
+          sx: {
+            backgroundColor: 'background.focus',
+            border: 'none',
+          },
+        },
         expandedByDefault: true,
         collapsedChildren: [
           {
@@ -27,10 +39,11 @@ export default function EntryMetadataEditor() {
               {
                 type: 'quantity',
                 props: {
-                  editable: true,
+                  editable,
                 },
                 grow: true,
-                property: 'entry_name',
+                label: 'entry name',
+                property: 'metadata.entry_name',
               },
               {
                 type: 'custom',
@@ -38,6 +51,11 @@ export default function EntryMetadataEditor() {
               },
               {
                 xs: 5,
+                props: {
+                  sx: {
+                    maxWidth: 230,
+                  },
+                },
                 type: 'quantity',
                 formatComponent: 'Id',
                 copyToClipboard: true,
@@ -77,7 +95,7 @@ export default function EntryMetadataEditor() {
             label: 'references',
             property: 'metadata.references',
             props: {
-              editable: true,
+              editable,
             },
             formatComponent: 'Text',
             layoutComponent: 'List',
@@ -90,7 +108,7 @@ export default function EntryMetadataEditor() {
           },
         ],
       } as LayoutItem),
-    [],
+    [editable],
   )
 
   return <SectionEditor data={data} layout={layout} loading={false} />

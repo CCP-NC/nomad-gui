@@ -1,6 +1,7 @@
 import GoToIcon from '@mui/icons-material/ChevronRight'
 import {Box, Button, Typography} from '@mui/material'
 import path from 'path-browserify'
+import {useMemo} from 'react'
 
 import EntryDataEditor from '../../components/editor/EntryDataEditor'
 import EntryEditor from '../../components/editor/EntryEditor'
@@ -18,16 +19,23 @@ import entryRoute from './entryRoute'
 function EntryOverviewEditor() {
   const {archive} = useRouteData(entryRoute)
   const schema = (archive?.data as MSectionResponse)?.m_def as Section
-  const layout = schema?.m_annotations?.layout as unknown as
-    | LayoutItem
-    | undefined
+  const layout = useMemo(() => {
+    const layouts = schema?.m_annotations?.layout as unknown as
+      | LayoutItem
+      | LayoutItem[]
+      | undefined
+    if (Array.isArray(layouts)) {
+      return layouts[0]
+    }
+    return layouts
+  }, [schema])
 
   return (
     <EntryEditor>
       <Box sx={{marginBottom: 2}}>
         <UploadMetadataEditor />
       </Box>
-      <Box sx={{marginBottom: 2}}>
+      <Box sx={{marginBottom: 4}}>
         <EntryMetadataEditor />
       </Box>
       {layout ? (
@@ -62,12 +70,6 @@ export default function EntryOverview() {
         title={path.basename(mainfile_path as string)}
         actions={actions}
       />
-      <Typography sx={{mb: 4}}>
-        Here we can have basic information about the entry: name, id, processing
-        status. But mostly it should be about basic entry (meta)data (esp. for
-        ELNs) like title, authors, description, tags, links, references. Here
-        also all the schema specific cards will be.
-      </Typography>
       <EntryOverviewEditor />
     </>
   )

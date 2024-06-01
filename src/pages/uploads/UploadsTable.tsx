@@ -4,9 +4,7 @@ import CopyIcon from '@mui/icons-material/FileCopy'
 import {Divider, ListItemIcon, ListItemText, MenuItem} from '@mui/material'
 import {useCallback, useMemo} from 'react'
 
-import ProcessStatus, {
-  type ProcessStatusType,
-} from '../../components/ProcessStatus'
+import ProcessStatus from '../../components/ProcessStatus'
 import Visibility from '../../components/Visibility'
 import Link from '../../components/routing/Link'
 import useRoute from '../../components/routing/useRoute'
@@ -41,9 +39,7 @@ export default function UploadsTable() {
         accessorKey: 'upload_name',
         header: 'Name',
         grow: true,
-        Cell: ({cell}) => (
-          <Value value={cell.getValue<ProcessStatusType>()} fullWidth />
-        ),
+        Cell: ({cell}) => <Value value={cell.getValue<string>()} fullWidth />,
       },
       {
         accessorKey: 'upload_id',
@@ -51,7 +47,7 @@ export default function UploadsTable() {
         enableSorting: false,
         size: 150,
         Cell: ({cell}) => (
-          <Value value={cell.getValue<ProcessStatusType>()} fullWidth>
+          <Value value={cell.getValue<string>()} fullWidth>
             <Id />
             <CopyToClipboard />
           </Value>
@@ -75,24 +71,14 @@ export default function UploadsTable() {
         enableSorting: false,
         size: 100,
         center: true,
-        Cell: ({row}) => (
-          <Visibility
-            status={
-              row.original.published || row.original.with_embargo
-                ? 'everyone'
-                : 'only you'
-            }
-          />
-        ),
+        Cell: ({row}) => <Visibility upload={row.original} variant='icon' />,
       },
       {
         accessorKey: 'process_status',
         header: 'Status',
-        size: 120,
+        size: 150,
         center: true,
-        Cell: ({cell}) => (
-          <ProcessStatus status={cell.getValue<ProcessStatusType>()} />
-        ),
+        Cell: ({row}) => <ProcessStatus entity={row.original} variant='icon' />,
       },
     ],
     [],

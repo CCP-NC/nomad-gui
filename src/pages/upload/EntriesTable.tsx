@@ -3,9 +3,7 @@ import {IconButton, ListItemText, MenuItem} from '@mui/material'
 import path from 'path-browserify'
 import {useCallback, useMemo} from 'react'
 
-import ProcessStatus, {
-  type ProcessStatusType,
-} from '../../components/ProcessStatus'
+import ProcessStatus from '../../components/ProcessStatus'
 import Link from '../../components/routing/Link'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
@@ -51,7 +49,7 @@ export default function EntriesTable() {
         enableSorting: false,
         size: 150,
         Cell: ({cell}) => (
-          <Value value={cell.getValue<ProcessStatusType>()} fullWidth>
+          <Value value={cell.getValue<string>()} fullWidth>
             <Id />
             <CopyToClipboard sx={{color: 'inherit'}} />
           </Value>
@@ -73,9 +71,7 @@ export default function EntriesTable() {
         header: 'Status',
         size: 120,
         center: true,
-        Cell: ({cell}) => (
-          <ProcessStatus status={cell.getValue<ProcessStatusType>()} />
-        ),
+        Cell: ({row}) => <ProcessStatus entity={row.original} variant='icon' />,
       },
     ],
     [],
