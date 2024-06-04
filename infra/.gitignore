@@ -1,3 +1,4 @@
 .volumes
 celerybeat-schedule
 data/upload-navigation/
+data/demo-plugin/

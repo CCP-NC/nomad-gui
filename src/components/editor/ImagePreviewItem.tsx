@@ -1,0 +1,20 @@
+import {Skeleton} from '@mui/material'
+
+import {LayoutItem} from '../layout/Layout'
+import {AbstractProperty} from './PropertyEditor'
+import {useProperty} from './useSection'
+
+export type ImagePreview = AbstractProperty & {
+  type: 'imagePreview'
+}
+
+export default function ImagePreviewItem({layout}: {layout: LayoutItem}) {
+  const richText = layout as ImagePreview
+  const {property} = richText
+  const {value, loading} = useProperty<string>(property)
+  const imageElement = <img src={value} alt={property} width={'100%'} />
+  if (loading) {
+    return <Skeleton width={'100%'}>{imageElement}</Skeleton>
+  }
+  return imageElement
+}

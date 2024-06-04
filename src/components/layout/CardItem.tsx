@@ -12,7 +12,7 @@ import {SxProps} from '../../utils/types'
 import ExpandMore from '../ExpandMore'
 import ContainerItem, {Container} from './ContainerItem'
 import {AbstractContainer, LayoutItem} from './Layout'
-import useCard from './useLayoutProps'
+import useLayoutProps from './useLayoutProps'
 
 export type Card = AbstractContainer & {
   type: 'card'
@@ -56,7 +56,7 @@ export default function CardItem({layout}: {layout: LayoutItem}) {
       type: 'container',
       children: collapsedChildren,
     } as Container)
-  const {action} = useCard()
+  const {action} = useLayoutProps()
   const handleExpand = useCallback(() => {
     setExpanded((prev) => !prev)
   }, [setExpanded])

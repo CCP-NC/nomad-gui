@@ -57,6 +57,8 @@ export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
     }
   }, [repeats, onChange, value])
 
+  const addButtonLabel = `Add ${label}`
+
   if (loading) {
     return (
       <Skeleton width='100%'>
@@ -99,14 +101,18 @@ export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
           ))}
         </Grid>
         <Button variant='contained' sx={{marginTop: 2}} onClick={handleAdd}>
-          Add {label}
+          {addButtonLabel}
         </Button>
       </>
     )
   }
 
   if (value === undefined) {
-    return <Button onClick={handleAdd}>Add {label}</Button>
+    return (
+      <Button variant='contained' onClick={handleAdd}>
+        {addButtonLabel}
+      </Button>
+    )
   }
 
   return (

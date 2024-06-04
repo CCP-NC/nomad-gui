@@ -1,6 +1,5 @@
 import DeleteIcon from '@mui/icons-material/Delete'
 import {IconButton, ListItemText, MenuItem} from '@mui/material'
-import path from 'path-browserify'
 import {useCallback, useMemo} from 'react'
 
 import ProcessStatus from '../../components/ProcessStatus'
@@ -33,9 +32,7 @@ export default function EntriesTable() {
         accessorKey: 'mainfile_path',
         header: 'Mainfile',
         grow: true,
-        Cell: ({cell}) => (
-          <Value value={path.basename(cell.getValue<string>())} fullWidth />
-        ),
+        Cell: ({cell}) => <Value value={cell.getValue<string>()} fullWidth />,
       },
       {
         accessorKey: 'entry_type',

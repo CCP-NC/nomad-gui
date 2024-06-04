@@ -1,0 +1,14 @@
+import os.path
+from nomad.client import parse, normalize_all
+
+
+def test_demo_plugin():
+    path = os.path.join(
+        os.path.dirname(__file__), '../../data/demo-plugin/authors/markus.archive.yaml'
+    )
+    archive = parse(path)[0]
+    normalize_all(archive)
+
+    assert archive.data.first_name == 'Markus'
+    assert archive.metadata.entry_name == 'Markus Scheidgen'
+    assert len(archive.metadata.references) == 1
