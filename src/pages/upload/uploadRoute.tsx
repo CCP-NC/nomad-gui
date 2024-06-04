@@ -1,5 +1,6 @@
 import {Typography} from '@mui/material'
 
+import {components} from '../../components/markdown/components'
 import {Route} from '../../components/routing/types'
 import {
   createPaginationRequest,
@@ -16,7 +17,6 @@ import {
   EntriesResponse,
   UploadResponse,
 } from '../../models/responseModels'
-import {components} from '../../utils/mdx/components'
 import {PageBasedPagination} from '../../utils/types'
 import entryRoute from '../entry/entryRoute'
 import UploadSettings from './UploadSettings.mdx'

@@ -11,4 +11,5 @@ def test_demo_plugin():
 
     assert archive.data.first_name == 'Markus'
     assert archive.metadata.entry_name == 'Markus Scheidgen'
+    assert archive.metadata.entry_type == 'Author'
     assert len(archive.metadata.references) == 1

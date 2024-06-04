@@ -13,6 +13,7 @@ import {
   Size1,
 } from '../../models/responseModels'
 import {ENV} from '../../utils/env'
+import {SxProps} from '../../utils/types'
 import UploadActions from './UploadActions'
 import UploadFilesDownload from './UploadFilesDownload'
 import UploadFilesTable from './UploadFilesTable'
@@ -28,16 +29,33 @@ export interface DirectoryResponseWithName {
   m_is?: MIs1
 }
 
-export default function UploadFiles() {
-  const data = useRouteData<unknown, DirectoryResponse | FileResponse>()
-  const {path, url} = useRoute()
-  const {upload_id} = useRouteData(uploadRoute)
+export type UploadFilePreviewProps = {
+  file?: string
+} & SxProps
+
+export function UploadFilePreview({file, sx = {}}: UploadFilePreviewProps) {
   const {fullMatch, index} = useRoute(filesRoute)
-  const encodedFilePath = fullMatch
+  const {upload_id} = useRouteData(uploadRoute)
+  const encodedFilePath = [...fullMatch, ...(file ? [{path: file}] : [])]
     .slice(index + 1)
     .map((match) => match.path)
     .map(encodeURIComponent)
     .join('/')
+
+  return (
+    <Paper sx={{padding: 2, ...sx}}>
+      <FilePreview
+        file={`${ENV.API_URL}/uploads/${upload_id}/raw/${encodedFilePath}`}
+        size={-1}
+      />
+    </Paper>
+  )
+}
+
+export default function UploadFiles() {
+  const data = useRouteData<unknown, DirectoryResponse | FileResponse>()
+  const {path, url} = useRoute()
+  const {upload_id} = useRouteData(uploadRoute)
 
   const actions = (
     <Box sx={{display: 'flex', flexDirection: 'row', gap: 1}}>
@@ -63,18 +81,13 @@ export default function UploadFiles() {
     return (
       <>
         <PageTitle title={path} actions={actions} />
-        <Paper sx={{padding: 2}}>
-          <FilePreview
-            file={`${ENV.API_URL}/uploads/${upload_id}/raw/${encodedFilePath}`}
-            size={-1}
-          />
-        </Paper>
+        <UploadFilePreview />
       </>
     )
   }
   return (
     <>
-      <UploadActions sx={{my: 1}}>{actions}</UploadActions>
+      <UploadActions>{actions}</UploadActions>
       <UploadFilesTable data={data} />
     </>
   )

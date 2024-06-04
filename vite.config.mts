@@ -7,6 +7,7 @@ import rehypeSlug from 'rehype-slug'
 import rehypeToc from 'rehype-toc'
 import remarkFrontmatter from 'remark-frontmatter'
 import remarkGfm from 'remark-gfm'
+import {Plugin} from 'unified'
 import {defineConfig} from 'vite'
 import checker from 'vite-plugin-checker'
 import eslintPlugin from 'vite-plugin-eslint'
@@ -34,7 +35,7 @@ export default defineConfig((env) => ({
       enforce: 'pre',
       ...mdx({
         rehypePlugins: [
-          rehypePrism,
+          rehypePrism as unknown as Plugin,
           rehypeSlug,
           [rehypeToc, {headings: ['h2', 'h3', 'h4']}],
           rehypePost,
@@ -75,6 +76,16 @@ export default defineConfig((env) => ({
     outDir: 'build',
     // This should be lowered once we do not have the msw service worker in the build
     chunkSizeWarningLimit: 1024,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          '@mapbox/rehype-prism': ['@mapbox/rehype-prism'],
+          'material-react-table': ['material-react-table'],
+          'react-pdf': ['react-pdf'],
+          msw: ['msw'],
+        },
+      },
+    },
   },
   optimizeDeps: {
     esbuildOptions: {

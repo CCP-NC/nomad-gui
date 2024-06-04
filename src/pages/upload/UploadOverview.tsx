@@ -3,6 +3,7 @@ import {Typography} from '@mui/material'
 import {PageTitle} from '../../components/page/Page'
 import useRouteData from '../../components/routing/useRouteData'
 import UploadActions from './UploadActions'
+import {UploadFilePreview} from './UploadFiles'
 import UploadFilesDownload from './UploadFilesDownload'
 import UploadFilesTable from './UploadFilesTable'
 import uploadRoute, {filesRoute} from './uploadRoute'
@@ -10,6 +11,7 @@ import uploadRoute, {filesRoute} from './uploadRoute'
 export default function UploadOverview() {
   const data = useRouteData(filesRoute)
   const {upload_name} = useRouteData(uploadRoute)
+  const hasReadme = Object.keys(data).includes('README.md')
 
   return (
     <>
@@ -25,6 +27,7 @@ export default function UploadOverview() {
         <UploadFilesDownload />
       </UploadActions>
       <UploadFilesTable data={data} navigatePath={(path) => ['files', path]} />
+      {hasReadme && <UploadFilePreview file='README.md' sx={{mt: 4}} />}
     </>
   )
 }

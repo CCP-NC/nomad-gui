@@ -1,4 +1,5 @@
 import JsonFileViewer from './JsonFileViewer'
+import MarkdownFileViewer from './MarkdownFileViewer'
 import PdfFileViewer from './PdfFileViewer'
 import TextFileViewer from './TextFileViewer'
 
@@ -16,6 +17,8 @@ export default function FilePreview({file, size}: FilePreviewProps) {
     size < jsonViewerConfig.maxSizeAutoPreview
   ) {
     return <JsonFileViewer file={file} {...jsonViewerConfig} />
+  } else if (fileType === 'md') {
+    return <MarkdownFileViewer file={file} />
   } else {
     return <TextFileViewer file={file} />
   }

@@ -25,38 +25,51 @@ vi.mock('./JsonFileViewer', () => ({
   },
 }))
 
-describe('File Preview', () => {
-  it('FilePreview renders PdfFileViewer for a small Pdf', async () => {
+vi.mock('./MarkdownFileViewer', () => ({
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars
+  default: (_props: any) => {
+    return <div>Markdown viewer</div>
+  },
+}))
+
+describe('FilePreview', () => {
+  it('renders PdfFileViewer for a small Pdf', async () => {
     vi.spyOn(window, 'matchMedia').mockImplementation(createMatchMedia(500))
     render(<FilePreview file={'./sample.pdf'} size={100} />)
     const element = await screen.findByText('PDF viewer')
     expect(element).toBeInTheDocument()
   })
-  it('FilePreview renders TextFileViewer for a large Pdf', async () => {
+  it('renders TextFileViewer for a large Pdf', async () => {
     vi.spyOn(window, 'matchMedia').mockImplementation(createMatchMedia(500))
     render(<FilePreview file={'./sample.pdf'} size={10e8} />)
     const element = await screen.findByText('Text viewer')
     expect(element).toBeInTheDocument()
   })
-  it('FilePreview renders JsonFileViewer for a small Json file', async () => {
+  it('renders JsonFileViewer for a small Json file', async () => {
     vi.spyOn(window, 'matchMedia').mockImplementation(createMatchMedia(500))
     render(<FilePreview file={'./sample.json'} size={100} />)
     const element = await screen.findByText('Json viewer')
     expect(element).toBeInTheDocument()
   })
-  it('FilePreview renders TextFileViewer for a large Json', async () => {
+  it('renders TextFileViewer for a large Json', async () => {
     vi.spyOn(window, 'matchMedia').mockImplementation(createMatchMedia(500))
     render(<FilePreview file={'./sample.json'} size={10e8} />)
     const element = await screen.findByText('Text viewer')
     expect(element).toBeInTheDocument()
   })
-  it('FilePreview renders TextFileViewer for text files', async () => {
+  it('renders MarkdownViewer for a markdown file', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(createMatchMedia(500))
+    render(<FilePreview file={'./sample.md'} size={100} />)
+    const element = await screen.findByText('Markdown viewer')
+    expect(element).toBeInTheDocument()
+  })
+  it('renders TextFileViewer for text files', async () => {
     vi.spyOn(window, 'matchMedia').mockImplementation(createMatchMedia(500))
     render(<FilePreview file={'./sample.text'} size={100} />)
     const element = await screen.findByText('Text viewer')
     expect(element).toBeInTheDocument()
   })
-  it('FilePreview renders TextFileViewer for unknown files', async () => {
+  it('renders TextFileViewer for unknown files', async () => {
     vi.spyOn(window, 'matchMedia').mockImplementation(createMatchMedia(500))
     render(<FilePreview file={'./sample.zip'} size={100} />)
     const element = await screen.findByText('Text viewer')

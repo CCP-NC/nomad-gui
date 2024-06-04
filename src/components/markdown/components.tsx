@@ -13,7 +13,7 @@ import {
 } from '@mui/material'
 import {HTMLAttributes, HTMLProps, ReactNode} from 'react'
 
-import RouterLink from '../../components/routing/Link'
+import RouterLink from '../routing/Link'
 import './prism.css'
 
 // mdx-js does not seem to have a proper ts type for this
@@ -100,10 +100,20 @@ export const components: Components = {
   ol: (props) => <Typography {...props} component='ol' variant='inherit' />,
   li: (props) => <Typography {...props} component='li' variant='inherit' />,
   a: (props) => {
-    if ((props as HTMLProps<HTMLLinkElement>).href?.startsWith('#')) {
-      return <Link {...props} />
+    try {
+      const url = new URL((props as HTMLProps<HTMLLinkElement>)?.href || '')
+      if (
+        url.origin === window.location.origin ||
+        (url.origin === 'null' &&
+          url.protocol === null &&
+          url.pathname !== null)
+      ) {
+        return <Link {...props} {...{component: RouterLink}} />
+      }
+    } catch {
+      // ignore
     }
-    return <Link {...props} {...{component: RouterLink}} />
+    return <Link {...props} />
   },
   hr: (props) => <Divider {...props} component='hr' />,
   blockquote: (props) => (

@@ -193,8 +193,8 @@ const PageActionsRoot = styled('div', {
   name: 'PageActions',
   slot: 'root',
 })({
-  marginTop: 8,
-  marginBottom: 8,
+  marginTop: 16,
+  marginBottom: 16,
   display: 'flex',
   flexDirection: 'row',
   justifyContent: 'left',
