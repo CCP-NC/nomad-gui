@@ -9,10 +9,11 @@ import {
 } from '../../utils/testUtils'
 import entryRoute from './entryRoute'
 
+await importLazyComponents(entryRoute)
+
 vi.mock('../../utils/api')
 
 describe('EntryPage', () => {
-  beforeAll(async () => importLazyComponents(entryRoute))
   it('loads and initially renders', async () => {
     window.history.replaceState(null, '', '/entryId')
 

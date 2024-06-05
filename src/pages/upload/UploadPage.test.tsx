@@ -9,10 +9,11 @@ import {
 } from '../../utils/testUtils'
 import uploadRoute from './uploadRoute'
 
+await importLazyComponents(uploadRoute)
+
 vi.mock('../../utils/api')
 
 describe('UploadPage', () => {
-  beforeAll(async () => importLazyComponents(uploadRoute))
   it('loads and initially renders the overview', async () => {
     window.history.replaceState(null, '', '/project')
     mockedApi.mockResolvedValue({

@@ -28,7 +28,7 @@ stages:
 
 install:
   stage: install
-  image: node
+  image: node:20
   script:
     - npm i
     - npm run build -- --base /prod/v2/gui > build.log 2>&1 || true # Redirect build output to a log file
@@ -73,7 +73,7 @@ build images:
 
 linting:
   stage: test
-  image: node
+  image: node:20
   dependencies:
     - install
   script:
@@ -82,7 +82,7 @@ linting:
 
 tests:
   stage: test
-  image: node
+  image: node:20
   coverage: /All files[^|]*\|[^|]*\s+([\d\.]+)/
   dependencies:
     - install
