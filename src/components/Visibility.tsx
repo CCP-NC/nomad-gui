@@ -1,6 +1,5 @@
-import {Chip, ChipProps, Tooltip} from '@mui/material'
-
 import {UploadResponse} from '../models/responseModels'
+import Status, {StatusProps} from './Status'
 import {Private, Public, Shared} from './icons'
 
 export type VisibilityProps = {
@@ -19,38 +18,20 @@ export default function Visibility({
   const isShared =
     upload?.writers?.length || 0 > 0 || upload?.viewers?.length || 0 > 0
 
-  const chipProps = {} as ChipProps
+  const statusProps = {variant} as StatusProps
   if (isPublic) {
-    chipProps.label = 'published'
-    chipProps.icon = <Public />
-    chipProps.color = 'primary'
+    statusProps.label = 'published'
+    statusProps.icon = <Public />
+    statusProps.color = 'primary'
   } else if (isShared) {
-    chipProps.label = 'shared'
-    chipProps.icon = <Shared />
-    chipProps.color = 'warning'
+    statusProps.label = 'shared'
+    statusProps.icon = <Shared />
+    statusProps.color = 'warning'
   } else {
-    chipProps.label = 'private'
-    chipProps.icon = <Private />
-    chipProps.color = 'error'
+    statusProps.label = 'private'
+    statusProps.icon = <Private />
+    statusProps.color = 'error'
   }
 
-  if (variant === 'icon') {
-    return (
-      <Tooltip title={chipProps.label}>
-        <Chip
-          size='small'
-          {...chipProps}
-          label={undefined}
-          sx={{
-            '& .MuiChip-label': {
-              padding: 0,
-              width: 8,
-            },
-          }}
-        />
-      </Tooltip>
-    )
-  } else {
-    return <Chip size='small' {...chipProps} />
-  }
+  return <Status {...statusProps} />
 }

@@ -11,6 +11,7 @@ import {EntryResponse, MSectionResponse} from '../../models/responseModels'
 export const archiveRequest = {
   m_request: {
     depth: 2,
+    directive: 'plain',
     include_definition: 'both',
   },
   m_def: {

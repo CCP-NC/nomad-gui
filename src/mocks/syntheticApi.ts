@@ -213,7 +213,11 @@ function getObjectResponse(
     request = {'*': '*'}
   }
   const requestKeys = dataKeys(request)
-  const isQuery = request['*'] || requestKeys.length === 0
+  const isQuery =
+    request['*'] ||
+    requestKeys.length === 0 ||
+    context.directive !== undefined ||
+    (requestKeys.length === 1 && requestKeys[0] === 'm_def')
   const keys = [
     ...new Set([
       ...requestKeys.filter((key) => key !== '*'),
@@ -255,6 +259,9 @@ function getObjectResponse(
     const nextContext = {
       ...context,
       depth: (m_request.depth as number) || context.depth - 1,
+    }
+    if (m_request.directive) {
+      nextContext.directive = m_request.directive as DirectiveType
     }
 
     if (index === undefined && Array.isArray(fullValue)) {

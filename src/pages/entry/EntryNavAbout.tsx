@@ -1,5 +1,3 @@
-import {Box} from '@mui/material'
-
 import ProcessStatus from '../../components/ProcessStatus'
 import NavAbout from '../../components/navigation/NavAbout'
 import useRouteData from '../../components/routing/useRouteData'
@@ -14,12 +12,10 @@ export default function EntryNavAbout() {
   const {mainfile_path, entry_id} = entry
   return (
     <NavAbout label='entry' title={mainfile_path as string}>
-      <Box sx={{flexGrow: 1}}>
-        <Value value={entry_id}>
-          <Id />
-          <CopyToClipboard />
-        </Value>
-      </Box>
+      <Value value={entry_id} sx={{flexGrow: 1}}>
+        <Id />
+        <CopyToClipboard />
+      </Value>
       <ProcessStatus entity={entry} variant='icon' />
     </NavAbout>
   )

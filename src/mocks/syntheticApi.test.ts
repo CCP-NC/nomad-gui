@@ -15,6 +15,7 @@ import {
   UploadResponse,
   UploadsResponse,
 } from '../models/responseModels'
+import {archiveRequest} from '../pages/entry/entryRoute'
 import {JSONObject} from '../utils/types'
 import {callSyntheticApi as actualCallSyntheticApi} from './syntheticApi'
 
@@ -448,7 +449,7 @@ describe('archive', () => {
   })
 
   it('resolves and includes m_def referneces', () => {
-    const [archive, response] = api('*')
+    const [archive, response] = api(archiveRequest)
     expect(archive).toHaveProperty('m_def')
     expect(archive.m_def?.m_def).toBe(
       'metainfo/package/section_definitions/Section',

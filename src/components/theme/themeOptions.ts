@@ -106,6 +106,13 @@ const sharedThemeOptions = {
         },
       },
     },
+    MuiChip: {
+      styleOverrides: {
+        root: {
+          borderRadius: 8,
+        },
+      },
+    },
     MuiToolbar: {
       styleOverrides: {
         root: {

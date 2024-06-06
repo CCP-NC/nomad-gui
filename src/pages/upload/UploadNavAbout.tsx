@@ -1,5 +1,3 @@
-import {Box} from '@mui/material'
-
 import ProcessStatus from '../../components/ProcessStatus'
 import Visibility from '../../components/Visibility'
 import NavAbout from '../../components/navigation/NavAbout'
@@ -26,12 +24,10 @@ export default function UploadNavAbout() {
       title={upload_name as string}
       overviewUrl={isEntryRoute ? url({}) : undefined}
     >
-      <Box sx={{flexGrow: 1}}>
-        <Value value={upload_id}>
-          <Id />
-          <CopyToClipboard />
-        </Value>
-      </Box>
+      <Value value={upload_id} sx={{flexGrow: 1}}>
+        <Id />
+        <CopyToClipboard />
+      </Value>
       <Visibility upload={upload} variant='icon' />
       <ProcessStatus entity={upload} variant='icon' />
     </NavAbout>
