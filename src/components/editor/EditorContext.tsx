@@ -6,7 +6,7 @@ export type EntryEditorProps = {
   onChange?: (changes: Change<unknown>[]) => void
 } & PropsWithChildren
 
-export default function EntryEditor({onChange, children}: EntryEditorProps) {
+export default function EditorContext({onChange, children}: EntryEditorProps) {
   const [changes, setChanges] = useState<Change<unknown>[]>([])
 
   const updateChanges = useCallback(

@@ -153,7 +153,7 @@ class Author(Schema):
                                                     'type': 'quantity',
                                                     'property': 'city',
                                                     'props': {'editable': True},
-                                                }
+                                                },
                                             ],
                                         },
                                     },
@@ -179,6 +179,7 @@ class Author(Schema):
     cv = SubSection(sub_section=Position, repeats=True, description='CV of the author.')
 
     def normalize(self, archive, logger):
+        super().normalize(archive, logger)
         archive.metadata.entry_name = f'{self.first_name} {self.last_name}'
         archive.metadata.references = [f'https://orcid.org/{self.orcid}']
 

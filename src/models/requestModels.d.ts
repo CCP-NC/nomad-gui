@@ -1491,6 +1491,7 @@ export interface MDefRequest {
 }
 export interface EntryMetadataRequest {
   entry?: EntryRequest;
+  [k: string]: unknown;
 }
 export interface DatasetsRequest {
   m_request?: DatasetRequestOptions;

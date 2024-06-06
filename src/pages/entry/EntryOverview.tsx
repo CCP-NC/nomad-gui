@@ -3,8 +3,8 @@ import {Box, Button, Typography} from '@mui/material'
 import path from 'path-browserify'
 import {useMemo} from 'react'
 
+import EditorContext from '../../components/editor/EditorContext'
 import EntryDataEditor from '../../components/editor/EntryDataEditor'
-import EntryEditor from '../../components/editor/EntryEditor'
 import EntryMetadataEditor from '../../components/editor/EntryMetadataEditor'
 import UploadMetadataEditor from '../../components/editor/UploadMetadataEditor'
 import {LayoutItem} from '../../components/layout/Layout'
@@ -31,19 +31,19 @@ function EntryOverviewEditor() {
   }, [schema])
 
   return (
-    <EntryEditor>
+    <EditorContext>
       <Box sx={{marginBottom: 2}}>
         <UploadMetadataEditor />
       </Box>
       <Box sx={{marginBottom: 4}}>
-        <EntryMetadataEditor />
+        <EntryMetadataEditor editable expandedByDefault />
       </Box>
       {layout ? (
         <EntryDataEditor layout={layout} />
       ) : (
         <Typography color={'error'}>No layout defined</Typography>
       )}
-    </EntryEditor>
+    </EditorContext>
   )
 }
 

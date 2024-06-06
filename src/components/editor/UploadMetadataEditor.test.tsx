@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import {vi} from 'vitest'
 
 import {UploadResponse} from '../../models/responseModels'
-import EntryEditor from './EntryEditor'
+import EditorContext from './EditorContext'
 import UploadMetadataEditor from './UploadMetadataEditor'
 
 describe('UploadMetadataEditor', () => {
@@ -18,9 +18,9 @@ describe('UploadMetadataEditor', () => {
     }))
 
     render(
-      <EntryEditor>
+      <EditorContext>
         <UploadMetadataEditor />
-      </EntryEditor>,
+      </EditorContext>,
     )
 
     expect(screen.getByText('test-name')).toBeInTheDocument()

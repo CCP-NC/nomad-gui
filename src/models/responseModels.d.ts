@@ -802,6 +802,7 @@ export interface MDefResponse {
 }
 export interface EntryMetadataResponse {
   entry?: EntryResponse;
+  [k: string]: unknown;
 }
 export interface DatasetsResponse {
   m_response?: DatasetResponseOptions;

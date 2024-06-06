@@ -6,7 +6,15 @@ import {LayoutItem} from '../layout/Layout'
 import useRouteData from '../routing/useRouteData'
 import SectionEditor from './SectionEditor'
 
-export default function UploadMetadataEditor() {
+export type UploadMetadataEditorProps = {
+  expandedByDefault?: boolean
+  editable?: boolean
+}
+
+export default function UploadMetadataEditor({
+  expandedByDefault = false,
+  editable = false,
+}: UploadMetadataEditorProps) {
   const data = useRouteData(uploadRoute) as MSectionResponse
   const layout = useMemo(
     () =>
@@ -16,9 +24,10 @@ export default function UploadMetadataEditor() {
           sx: {
             backgroundColor: 'background.focus',
             border: 'none',
+            height: 'initial',
           },
         },
-        expandedByDefault: false,
+        expandedByDefault: expandedByDefault,
         collapsedChildren: [
           {
             type: 'container',
@@ -35,6 +44,9 @@ export default function UploadMetadataEditor() {
                 type: 'quantity',
                 label: 'project name',
                 property: 'upload_name',
+                props: {
+                  editable: editable,
+                },
               },
               {
                 type: 'custom',
@@ -87,7 +99,7 @@ export default function UploadMetadataEditor() {
           },
         ],
       } as LayoutItem),
-    [],
+    [editable, expandedByDefault],
   )
 
   return <SectionEditor data={data} layout={layout} loading={false} />

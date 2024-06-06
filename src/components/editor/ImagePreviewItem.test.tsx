@@ -3,8 +3,8 @@ import {vi} from 'vitest'
 
 import {LayoutItem} from '../layout/Layout'
 import useDataForRoute from '../routing/useDataForRoute'
+import EditorContext, {EntryEditorProps} from './EditorContext'
 import EntryDataEditor from './EntryDataEditor'
-import EntryEditor, {EntryEditorProps} from './EntryEditor'
 
 describe('ImagePreview', async () => {
   const layout: LayoutItem = {
@@ -18,9 +18,9 @@ describe('ImagePreview', async () => {
 
   function Editor(props: EntryEditorProps) {
     return (
-      <EntryEditor {...props}>
+      <EditorContext {...props}>
         <EntryDataEditor layout={layout} />
-      </EntryEditor>
+      </EditorContext>
     )
   }
 

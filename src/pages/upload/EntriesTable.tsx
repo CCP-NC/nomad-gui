@@ -12,7 +12,7 @@ import CopyToClipboard from '../../components/values/Actions/CopyToClipboard/Cop
 import DateTime from '../../components/values/Formats/DateTime/DateTime'
 import Id from '../../components/values/Formats/Id/Id'
 import Value from '../../components/values/Value/Value'
-import {EntryResponse, UploadResponse} from '../../models/responseModels'
+import {EntryResponse} from '../../models/responseModels'
 
 export default function EntriesTable() {
   const {navigate, url} = useRoute()
@@ -26,7 +26,7 @@ export default function EntriesTable() {
     [data],
   )
 
-  const columns = useMemo<ColumnDef<UploadResponse>[]>(
+  const columns = useMemo<ColumnDef<EntryResponse>[]>(
     () => [
       {
         accessorKey: 'mainfile_path',
@@ -37,8 +37,14 @@ export default function EntriesTable() {
       {
         accessorKey: 'entry_type',
         header: 'Type',
+        enableSorting: false,
         size: 150,
-        Cell: ({cell}) => <Value value={cell.getValue<string>()} fullWidth />,
+        Cell: ({row}) => (
+          <Value
+            value={row.original?.metadata?.entry_type as string}
+            fullWidth
+          />
+        ),
       },
       {
         accessorKey: 'entry_id',

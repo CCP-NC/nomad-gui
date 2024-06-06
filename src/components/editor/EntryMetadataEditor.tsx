@@ -7,11 +7,13 @@ import useRouteData from '../routing/useRouteData'
 import SectionEditor from './SectionEditor'
 
 export type EntryMetadataEditorProps = {
+  expandedByDefault?: boolean
   editable?: boolean
 }
 
 export default function EntryMetadataEditor({
   editable = false,
+  expandedByDefault = false,
 }: EntryMetadataEditorProps) {
   const data = useRouteData(entryRoute) as MSectionResponse
   const layout = useMemo(
@@ -24,7 +26,7 @@ export default function EntryMetadataEditor({
             border: 'none',
           },
         },
-        expandedByDefault: true,
+        expandedByDefault: expandedByDefault,
         collapsedChildren: [
           {
             type: 'container',
@@ -94,9 +96,6 @@ export default function EntryMetadataEditor({
             type: 'quantity',
             label: 'references',
             property: 'metadata.references',
-            props: {
-              editable,
-            },
             formatComponent: 'Text',
             layoutComponent: 'List',
           },
@@ -108,7 +107,7 @@ export default function EntryMetadataEditor({
           },
         ],
       } as LayoutItem),
-    [editable],
+    [editable, expandedByDefault],
   )
 
   return <SectionEditor data={data} layout={layout} loading={false} />

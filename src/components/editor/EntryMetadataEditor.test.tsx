@@ -2,7 +2,7 @@ import {render, screen} from '@testing-library/react'
 import {vi} from 'vitest'
 
 import {EntryResponse} from '../../models/responseModels'
-import EntryEditor from './EntryEditor'
+import EditorContext from './EditorContext'
 import EntryMetadataEditor from './EntryMetadataEditor'
 
 describe('EntryMetadataEditor', () => {
@@ -24,15 +24,15 @@ describe('EntryMetadataEditor', () => {
     }))
 
     render(
-      <EntryEditor>
-        <EntryMetadataEditor editable />
-      </EntryEditor>,
+      <EditorContext>
+        <EntryMetadataEditor editable expandedByDefault />
+      </EditorContext>,
     )
 
     expect(screen.getByDisplayValue('test-name')).toBeInTheDocument()
     expect(screen.getByText('test-id')).toBeInTheDocument()
     expect(screen.getByText('test-path')).toBeInTheDocument()
-    expect(screen.getByDisplayValue('test-reference')).toBeInTheDocument()
+    expect(screen.getByText('test-reference')).toBeInTheDocument()
     expect(screen.getByText('test-dataset')).toBeInTheDocument()
   })
 })

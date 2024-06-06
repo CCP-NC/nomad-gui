@@ -4,8 +4,8 @@ import {vi} from 'vitest'
 
 import {LayoutItem} from '../layout/Layout'
 import useDataForRoute from '../routing/useDataForRoute'
+import EditorContext, {EntryEditorProps} from './EditorContext'
 import EntryDataEditor from './EntryDataEditor'
-import EntryEditor, {EntryEditorProps} from './EntryEditor'
 import {SubSection} from './SubSectionEditor'
 
 describe('SubSectionEditor', async () => {
@@ -32,9 +32,9 @@ describe('SubSectionEditor', async () => {
     ...entryEditorProps
   }: {layout: LayoutItem} & EntryEditorProps) {
     return (
-      <EntryEditor {...entryEditorProps}>
+      <EditorContext {...entryEditorProps}>
         <EntryDataEditor layout={layout} />
-      </EntryEditor>
+      </EditorContext>
     )
   }
 

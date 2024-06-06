@@ -1,5 +1,7 @@
-import {Typography} from '@mui/material'
+import {Box} from '@mui/material'
 
+import EditorContext from '../../components/editor/EditorContext'
+import UploadMetadataEditor from '../../components/editor/UploadMetadataEditor'
 import {PageTitle} from '../../components/page/Page'
 import useRouteData from '../../components/routing/useRouteData'
 import UploadActions from './UploadActions'
@@ -16,13 +18,11 @@ export default function UploadOverview() {
   return (
     <>
       <PageTitle title={upload_name as string} />
-      <Typography sx={{mb: 4}}>
-        Here we can have basic information about the upload: name, id,
-        processing status, user, etc. But mostly it should be about root
-        directory and README. It would be slightly different from the file view.
-        Similar to the github project landing page is slightly different from
-        pages for files and sub-directories.
-      </Typography>
+      <Box sx={{mb: 4}}>
+        <EditorContext>
+          <UploadMetadataEditor editable expandedByDefault />
+        </EditorContext>
+      </Box>
       <UploadActions>
         <UploadFilesDownload />
       </UploadActions>

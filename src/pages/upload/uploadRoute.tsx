@@ -68,6 +68,9 @@ const entriesRoute: Route<
       entry_create_time: '*',
       complete_time: '*',
       process_status: '*',
+      metadata: {
+        entry_type: '*',
+      },
     },
   }),
   lazyComponent: async () => import('./Entries'),
