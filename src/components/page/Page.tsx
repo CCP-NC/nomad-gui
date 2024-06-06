@@ -300,6 +300,11 @@ interface PageProps extends PropsWithChildren, PageTitleProps {
    * The page content will fill all available horizontal space instead of a
    * centered layout with a max width. */
   fullwidth?: boolean
+  /**
+   * The variant of the page layout. Can be 'page' or 'dialog'. Dialog pages
+   * are used for selection dialogs and will not show the main menu.
+   */
+  variant?: 'page' | 'dialog'
 }
 
 /**
@@ -317,6 +322,7 @@ export default function Page({
   children,
   title,
   subtitle,
+  variant = 'page',
   sx = [],
 }: PageProps & SxProps) {
   const theme = useTheme()
@@ -327,7 +333,7 @@ export default function Page({
 
   return (
     <PageRoot className={classes.root} sx={sx}>
-      {navigation && showNavigationAsDrawer && (
+      {navigation && showNavigationAsDrawer && variant === 'page' && (
         <PageNavigationDrawer
           className={classes.navigationDrawer}
           anchor='left'
@@ -346,7 +352,7 @@ export default function Page({
       )}
       {!showNavigationAsDrawer && (
         <>
-          <MainMenu />
+          {variant === 'page' && <MainMenu />}
           {navigation && (
             <PageNavigationColumn className={classes.navigationColumn}>
               {navigation}
@@ -356,7 +362,7 @@ export default function Page({
       )}
       <PageScrollableContent fullwidth={fullwidth}>
         <PageBreadcrumbsWithNavigation>
-          {navigation && showNavigationAsDrawer && (
+          {navigation && showNavigationAsDrawer && variant === 'page' && (
             <IconButton
               data-testid='navigation-button'
               color='primary'

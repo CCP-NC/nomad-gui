@@ -15,7 +15,6 @@ import {
 import {useCallback, useMemo, useState} from 'react'
 
 import Link from '../../components/routing/Link'
-import {routesEqual} from '../../components/routing/normalizeRoute'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import {ColumnDef} from '../../components/table/ControlledDataTable'
@@ -29,7 +28,7 @@ import PlaceholderAction, {
 import {DirectoryResponseWithName, FileResponseWithName} from './UploadFiles'
 import {DirectoryOrFileIcon} from './UploadFilesNav'
 import UploadFilesSelectDialog from './UploadFilesSelectDialog'
-import uploadRoute from './uploadRoute'
+import uploadRoute, {pathRoute} from './uploadRoute'
 
 type UploadFilesTableProps = {
   data: DirectoryResponse | FileResponse
@@ -77,10 +76,7 @@ export default function UploadFilesTable({
 }: UploadFilesTableProps) {
   const {index, fullMatch, url, navigate} = useRoute()
   const {upload_id} = useRouteData(uploadRoute)
-  const hasParent = !routesEqual(
-    uploadRoute,
-    fullMatch[index - 1].route as typeof uploadRoute,
-  )
+  const hasParent = fullMatch[index].route.path === pathRoute.path
 
   const tableData = useMemo(() => {
     const tableData = []

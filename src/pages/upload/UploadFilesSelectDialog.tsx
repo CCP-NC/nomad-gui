@@ -11,6 +11,7 @@ import {
 import React, {PropsWithChildren, useCallback, useState} from 'react'
 
 import {LoadingIndicator} from '../../components/app/App'
+import Nav from '../../components/navigation/Nav'
 import Page from '../../components/page/Page'
 import MemoryRouter from '../../components/routing/MemoryRouter'
 import Outlet from '../../components/routing/Outlet'
@@ -45,9 +46,7 @@ const route: Route = {
   component: function Component() {
     return (
       <Box sx={{height: '70vh', position: 'relative'}}>
-        <LoadingIndicator
-          sx={{position: 'absolute', top: -1, left: -1, right: -1}}
-        />
+        <LoadingIndicator />
         <Outlet />
       </Box>
     )
@@ -61,27 +60,18 @@ const route: Route = {
           component: function Component() {
             return (
               <Page
+                variant='dialog'
                 navigation={
-                  <UploadFilesNav
-                    selected
-                    expanded
-                    getChildProps={(data, key) => ({
-                      disabled: (data[key] as JSONObject).m_is === 'File',
-                    })}
-                  />
+                  <Nav>
+                    <UploadFilesNav
+                      selected
+                      expanded
+                      getChildProps={(data, key) => ({
+                        disabled: (data[key] as JSONObject).m_is === 'File',
+                      })}
+                    />
+                  </Nav>
                 }
-                sx={{
-                  marginLeft: '-4px',
-                  marginRight: 1,
-                  '& > .Page-navigationColumn': {
-                    paddingY: 2,
-                    paddingLeft: 3,
-                    paddingRight: 1.5,
-                    borderTop: 'initial',
-                    borderLeft: 'initial',
-                    borderBottom: 'initial',
-                  },
-                }}
               >
                 <Outlet />
               </Page>
@@ -157,6 +147,7 @@ export default function UploadFilesSelectDialog<T extends React.ComponentType>({
             borderColor: theme.palette.divider,
             borderLeft: 'none',
             borderRight: 'none',
+            backgroundColor: theme.palette.background.default,
           })}
         >
           <MemoryRouter route={route} loader={loader} initialUrl={initialUrl} />
