@@ -8,4 +8,4 @@ client:
   user: 'test'
   password: 'password'
 tests:
-  assume_auth_for_username: admin
+  assume_auth_for_username: test

@@ -10,7 +10,15 @@ const meta = {
   component: NavItem,
   decorators: [
     (Story) => (
-      <Box sx={{width: '10vw', border: 'solid 1px black'}}>
+      <Box
+        sx={{
+          width: '390px',
+          border: 1,
+          borderColor: 'grey.300',
+          margin: 1,
+          paddingY: 1,
+        }}
+      >
         <Story />
       </Box>
     ),

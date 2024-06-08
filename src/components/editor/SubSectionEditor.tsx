@@ -74,7 +74,7 @@ export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
   if (repeats) {
     return (
       <>
-        <Grid container spacing={2}>
+        <Grid container rowSpacing={3} columnSpacing={2}>
           {((value || []) as MSectionResponse[]).map((value, index) => (
             <Item key={index} layout={subSectionLayout}>
               <layoutPropsContext.Provider

@@ -113,6 +113,17 @@ const sharedThemeOptions = {
         },
       },
     },
+    MuiIconButton: {
+      styleOverrides: {
+        sizeSmall: {
+          width: 32,
+          height: 32,
+          '& .MuiSvgIcon-root': {
+            fontSize: '1.25rem',
+          },
+        },
+      },
+    },
     MuiToolbar: {
       styleOverrides: {
         root: {
@@ -148,6 +159,13 @@ const sharedThemeOptions = {
       styleOverrides: {
         root: {
           fontSize: 24,
+          color: 'primary',
+        },
+      },
+    },
+    MuiLink: {
+      styleOverrides: {
+        root: {
           color: 'primary',
         },
       },

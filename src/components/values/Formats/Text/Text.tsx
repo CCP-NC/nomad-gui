@@ -42,7 +42,6 @@ const Text = function Text(props: TextValueProps & SxProps) {
         <Input
           value={value}
           onChange={handleChange}
-          inputProps={{style: {padding: 0}}}
           error={!!error}
           fullWidth
         />

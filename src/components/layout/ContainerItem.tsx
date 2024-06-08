@@ -33,7 +33,7 @@ export default function ContainerItem({layout}: {layout: LayoutItem}) {
     )
   } else {
     return (
-      <Grid container spacing={2}>
+      <Grid container rowSpacing={3} columnSpacing={2}>
         {children.map((child, index) => (
           <Item layout={child} key={index}>
             <Layout layout={child} />

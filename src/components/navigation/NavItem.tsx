@@ -197,7 +197,7 @@ export type NavItemProps = {
 
 /**
  * Nav item component to populate the left-hand navigation of a page. It has two
- * controlled states `selected` and `expanded` (`onSelec`, `onToggl`).
+ * controlled states `selected` and `expanded` (`onSelect`, `onToggle`).
  * Select determines if the nav item is highlighted. Expanded determines if the
  * children are shown or not. The `expandable` prop determines if the nav item
  * is expandable in principle; even nav items without children can be expandable.

@@ -102,6 +102,13 @@ e2e_tests:
   services:
     - name: ${CI_REGISTRY_IMAGE}:${DOCKER_TAG}-api-e2e
       alias: backend
+      command:
+        - python
+        - -m
+        - nomad.cli
+        - admin
+        - run
+        - appworker
     - name: rabbitmq:3.11.5
       alias: rabbitmq
     - name: docker.elastic.co/elasticsearch/elasticsearch:7.17.1

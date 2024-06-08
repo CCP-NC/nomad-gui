@@ -1,0 +1,102 @@
+import type {Meta, StoryObj} from '@storybook/react'
+
+import List, {ListProps} from '../layouts/List'
+import Value, {ValueProps} from '../layouts/Value'
+import CopyToClipboard from '../utils/CopyToClipboard'
+import {baseDecorator, editorDecorator} from '../utils/decorators'
+import Id from './Id'
+
+const meta = {
+  title: 'components/field/formats/Id',
+  component: Id,
+  decorators: [editorDecorator, baseDecorator],
+  tags: ['autodocs'],
+} satisfies Meta<typeof Id>
+
+export default meta
+
+const defaultArgsWithoutValue = {
+  editable: false,
+  error: false,
+  placeholder: 'placeholder',
+  fullWidth: true,
+}
+
+const defaultArgs = {
+  value: 'mamubknsr2kb7XpHrBsLa_iU58k5r2kb7',
+  ...defaultArgsWithoutValue,
+}
+
+type Story = StoryObj<typeof meta>
+
+export const NotEditable: Story = {
+  args: {
+    ...defaultArgs,
+  },
+}
+
+export const Editable: Story = {
+  args: {
+    ...defaultArgs,
+    editable: true,
+  },
+}
+
+export const Error: Story = {
+  args: {
+    ...defaultArgs,
+    error: true,
+  },
+}
+
+export const Placeholder: Story = {
+  args: {
+    ...defaultArgs,
+    value: '',
+  },
+}
+
+export const InitialWidth: Story = {
+  args: {
+    ...defaultArgs,
+    fullWidth: false,
+  },
+}
+
+export const InValue: Story = {
+  parameters: {
+    render: (props: ValueProps, story: React.ReactNode) => (
+      <Value
+        helperText='Helper text'
+        label='label'
+        {...props}
+        {...defaultArgsWithoutValue}
+      >
+        {story}
+        <CopyToClipboard />
+      </Value>
+    ),
+    value: defaultArgs.value,
+  },
+}
+
+export const InList: Story = {
+  parameters: {
+    render: (props: ListProps, story: React.ReactNode) => (
+      <List
+        helperText='Helper text'
+        label='label'
+        {...props}
+        renderValue={() => (
+          <>
+            {story}
+            <CopyToClipboard />
+          </>
+        )}
+        createEmptyValue={() => ''}
+        {...defaultArgsWithoutValue}
+      />
+    ),
+    value: [defaultArgs.value, defaultArgs.value, defaultArgs.value],
+  },
+}

@@ -1,3 +1,4 @@
+import AddIcon from '@mui/icons-material/Add'
 import AutorenewIcon from '@mui/icons-material/Autorenew'
 import Brightness4Icon from '@mui/icons-material/Brightness4'
 import Brightness7Icon from '@mui/icons-material/Brightness7'
@@ -5,6 +6,7 @@ import CancelIcon from '@mui/icons-material/Cancel'
 import CheckIcon from '@mui/icons-material/Check'
 import ClearIcon from '@mui/icons-material/Clear'
 import CodeIcon from '@mui/icons-material/Code'
+import ContentPaste from '@mui/icons-material/ContentPaste'
 import DeleteIcon from '@mui/icons-material/Delete'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import LogoutIcon from '@mui/icons-material/Logout'
@@ -35,6 +37,8 @@ export const Success = CheckIcon
 export const Processing = AutorenewIcon
 export const Failed = CancelIcon
 export const Unknown = QuestionMarkIcon
+export const Add = AddIcon
+export const Clipboard = ContentPaste
 
 export function ToggleColorMode() {
   const theme = useTheme()

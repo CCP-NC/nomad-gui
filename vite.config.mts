@@ -1,6 +1,7 @@
 import rehypePrism from '@mapbox/rehype-prism'
 import mdx from '@mdx-js/rollup'
 import react from '@vitejs/plugin-react'
+import fixReactVirtualized from 'esbuild-plugin-react-virtualized'
 import {createRequire} from 'node:module'
 import path from 'node:path'
 import rehypeSlug from 'rehype-slug'
@@ -90,6 +91,7 @@ export default defineConfig((env) => ({
   optimizeDeps: {
     esbuildOptions: {
       target: 'esnext',
+      plugins: [fixReactVirtualized],
     },
   },
   test: {
