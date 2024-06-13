@@ -1,0 +1,67 @@
+import {LocalizationProvider} from '@mui/x-date-pickers'
+import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs'
+import {render, screen} from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import {PropsWithChildren} from 'react'
+import {describe, expect, it, vi} from 'vitest'
+
+import Datetime, {DatetimeVariant} from './Datetime'
+
+describe('Datetime', () => {
+  const renderOptions = {
+    wrapper: ({children}: PropsWithChildren) => (
+      <LocalizationProvider dateAdapter={AdapterDayjs}>
+        {children}
+      </LocalizationProvider>
+    ),
+  }
+  it.each([
+    ['date', '09/06/2019'],
+    ['time', '04:06 PM'],
+    ['datetime', '09/06/2019 04:06 PM'],
+  ])('renders %s', (variant, expectedValue) => {
+    render(
+      <Datetime
+        variant={variant as DatetimeVariant}
+        value='2019-09-06T16:06:36'
+      />,
+      renderOptions,
+    )
+    expect(screen.getByText(expectedValue)).toBeInTheDocument()
+  })
+  it('renders invalid value', () => {
+    render(<Datetime value='this is not a datetime' />, renderOptions)
+    expect(screen.getByText('Invalid Date')).toBeInTheDocument()
+  })
+  it('allows to edit invalid and undefined values', async () => {
+    const handleChange = vi.fn()
+    const handleError = vi.fn()
+    const testValue = '09/06/2024'
+    render(
+      <Datetime
+        variant='date'
+        editable
+        value={testValue}
+        onChange={handleChange}
+        onError={handleError}
+      />,
+      renderOptions,
+    )
+    const input = screen.getByDisplayValue(testValue) as HTMLInputElement
+    await userEvent.type(input, '{backspace}')
+    expect(handleError).toHaveBeenCalled()
+    expect(handleChange).not.toHaveBeenCalled()
+
+    await userEvent.type(input, '4')
+    expect(handleChange).toHaveBeenCalled()
+    expect(handleError).toHaveBeenCalledWith(undefined)
+  })
+
+  it('allows undefined as value', () => {
+    render(
+      <Datetime variant='date' editable value={undefined} />,
+      renderOptions,
+    )
+    expect(screen.getByDisplayValue('')).toBeInTheDocument()
+  })
+})

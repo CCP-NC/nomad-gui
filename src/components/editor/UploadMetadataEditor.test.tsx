@@ -10,8 +10,8 @@ describe('UploadMetadataEditor', () => {
   it('renders with name and id', async () => {
     vi.mock('../routing/useRouteData', () => ({
       default: vi.fn().mockReturnValue({
-        upload_id: 'test-name',
-        upload_name: 'test-id',
+        upload_id: 'test-id',
+        upload_name: 'test-name',
         main_author: {name: 'test-main-author'},
         coauthors: [{name: 'test-coauthor'}],
       } as UploadResponse),

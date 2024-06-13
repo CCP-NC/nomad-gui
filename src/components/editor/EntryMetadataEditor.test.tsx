@@ -32,7 +32,7 @@ describe('EntryMetadataEditor', () => {
     expect(screen.getByDisplayValue('test-name')).toBeInTheDocument()
     expect(screen.getByText('test-id')).toBeInTheDocument()
     expect(screen.getByText('test-path')).toBeInTheDocument()
-    expect(screen.getByText('test-reference')).toBeInTheDocument()
+    expect(screen.getByDisplayValue('test-reference')).toBeInTheDocument()
     expect(screen.getByText('test-dataset')).toBeInTheDocument()
   })
 })

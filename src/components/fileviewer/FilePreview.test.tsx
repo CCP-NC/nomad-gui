@@ -1,33 +1,29 @@
 import {render, screen} from '@testing-library/react'
 import {describe, expect, it, vi} from 'vitest'
 
-import {createMatchMedia} from '../../utils/testUtils'
+import {createMatchMedia} from '../../utils/test.helper'
 import FilePreview from './FilePreview'
 
 vi.mock('./PdfFileViewer', () => ({
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars
-  default: (_props: any) => {
+  default: () => {
     return <div>PDF viewer</div>
   },
 }))
 
 vi.mock('./TextFileViewer', () => ({
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars
-  default: (_props: any) => {
+  default: () => {
     return <div>Text viewer</div>
   },
 }))
 
 vi.mock('./JsonFileViewer', () => ({
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars
-  default: (_props: any) => {
+  default: () => {
     return <div>Json viewer</div>
   },
 }))
 
 vi.mock('./MarkdownFileViewer', () => ({
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars
-  default: (_props: any) => {
+  default: () => {
     return <div>Markdown viewer</div>
   },
 }))

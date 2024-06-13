@@ -1,7 +1,6 @@
 import rehypePrism from '@mapbox/rehype-prism'
 import mdx from '@mdx-js/rollup'
 import react from '@vitejs/plugin-react'
-import fixReactVirtualized from 'esbuild-plugin-react-virtualized'
 import {createRequire} from 'node:module'
 import path from 'node:path'
 import rehypeSlug from 'rehype-slug'
@@ -17,7 +16,7 @@ import svgrPlugin from 'vite-plugin-svgr'
 import viteTsconfigPaths from 'vite-tsconfig-paths'
 import {configDefaults} from 'vitest/config'
 
-import {rehypePost, remarkLoadContent} from './src/utils/mdx/plugins'
+import {rehypePost, remarkLoadContent} from './src/dev/mdx/plugins'
 
 const require = createRequire(import.meta.url)
 const cMapsDir = path.join(
@@ -91,7 +90,6 @@ export default defineConfig((env) => ({
   optimizeDeps: {
     esbuildOptions: {
       target: 'esnext',
-      plugins: [fixReactVirtualized],
     },
   },
   test: {
@@ -105,11 +103,13 @@ export default defineConfig((env) => ({
       extension: ['tsx', 'ts'],
       exclude: [
         '**/*.stories.?(c|m)[jt]s?(x)',
+        '**/*.helper.?(c|m)[jt]s?(x)',
         '.storybook/**/*',
         'src/*.*',
         'src/pages/**/*',
         'src/mocks/**/*.mts',
         'src/mocks/**/*.js',
+        'src/dev/**/*',
       ],
       all: true,
       provider: 'istanbul',

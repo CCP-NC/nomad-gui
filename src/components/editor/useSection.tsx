@@ -2,7 +2,6 @@ import React, {ReactNode, useCallback, useMemo, useState} from 'react'
 
 import {MSectionResponse} from '../../models/responseModels'
 import {assert} from '../../utils/utils'
-import {ValueType} from '../values/utils'
 import useEditor from './useEditor'
 
 /**
@@ -16,7 +15,7 @@ import useEditor from './useEditor'
 function getPropertyValue(
   property: string,
   data?: MSectionResponse,
-): ValueType | undefined {
+): unknown | undefined {
   let current = data
   let result
   const path = property.split('.')
@@ -25,7 +24,7 @@ function getPropertyValue(
       throw new Error(`the property ${property} does not exist`)
     }
     if (index === path.length - 1) {
-      result = current[item] as ValueType
+      result = current[item]
     } else {
       current = current[item] as MSectionResponse
     }

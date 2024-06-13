@@ -16,7 +16,6 @@ export type EntryArchiveNavProps = Pick<
   'getChildProps' | 'label' | 'expanded' | 'selected'
 >
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function filterChildKeys(data: JSONObject, key: string) {
   const sectionDef = data.m_def as Section
   assert(
@@ -26,7 +25,6 @@ function filterChildKeys(data: JSONObject, key: string) {
   return sectionDef.all_sub_sections[key] !== undefined
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function expandable(data: JSONObject) {
   const sectionDef = data?.m_def as Section
   if (sectionDef === undefined) {

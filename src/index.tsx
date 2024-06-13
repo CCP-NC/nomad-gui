@@ -1,5 +1,7 @@
 import '@fontsource/titillium-web/400.css'
 import '@fontsource/titillium-web/700.css'
+import {LocalizationProvider} from '@mui/x-date-pickers'
+import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 
@@ -38,11 +40,13 @@ enableMocking().then(() => {
   )
   root.render(
     <React.StrictMode>
-      <Theme>
-        <DevTools enabled>
-          <Routes />
-        </DevTools>
-      </Theme>
+      <LocalizationProvider dateAdapter={AdapterDayjs}>
+        <Theme>
+          <DevTools enabled>
+            <Routes />
+          </DevTools>
+        </Theme>
+      </LocalizationProvider>
     </React.StrictMode>,
   )
 })

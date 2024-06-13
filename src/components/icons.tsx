@@ -11,6 +11,7 @@ import DeleteIcon from '@mui/icons-material/Delete'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import LogoutIcon from '@mui/icons-material/Logout'
 import MenuIcon from '@mui/icons-material/Menu'
+import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import PieChartIcon from '@mui/icons-material/PieChart'
 import PublicIcon from '@mui/icons-material/Public'
 import QuestionMarkIcon from '@mui/icons-material/QuestionMark'
@@ -39,6 +40,7 @@ export const Failed = CancelIcon
 export const Unknown = QuestionMarkIcon
 export const Add = AddIcon
 export const Clipboard = ContentPaste
+export const OpenLink = OpenInNewIcon
 
 export function ToggleColorMode() {
   const theme = useTheme()

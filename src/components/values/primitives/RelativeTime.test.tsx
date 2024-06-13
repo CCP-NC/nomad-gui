@@ -1,0 +1,27 @@
+import {LocalizationProvider} from '@mui/x-date-pickers'
+import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs'
+import {render, screen} from '@testing-library/react'
+import {PropsWithChildren} from 'react'
+import {describe, expect, it} from 'vitest'
+
+import RelativeTime from './RelativeTime'
+
+describe('RelativeTime', () => {
+  const renderOptions = {
+    wrapper: ({children}: PropsWithChildren) => (
+      <LocalizationProvider dateAdapter={AdapterDayjs}>
+        {children}
+      </LocalizationProvider>
+    ),
+  }
+  it('renders valid date', () => {
+    render(
+      <RelativeTime
+        value='2019-09-06T16:06:36'
+        referenceTimeValue='2019-09-14'
+      />,
+      renderOptions,
+    )
+    expect(screen.getByText('7 days ago')).toBeInTheDocument()
+  })
+})

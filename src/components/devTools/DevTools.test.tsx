@@ -2,7 +2,7 @@ import {act, renderHook, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {vi} from 'vitest'
 
-import {createMatchMedia} from '../../utils/testUtils'
+import {createMatchMedia} from '../../utils/test.helper'
 import DevTool from './DevTool'
 import DevTools from './DevTools'
 import DevToolsJsonViewer from './DevToolsJsonViewer'

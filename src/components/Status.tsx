@@ -4,7 +4,7 @@ import React from 'react'
 export type StatusProps = {
   label: string
   icon: React.ReactElement
-  color:
+  color?:
     | 'default'
     | 'primary'
     | 'secondary'
@@ -12,13 +12,13 @@ export type StatusProps = {
     | 'info'
     | 'success'
     | 'warning'
-  variant: 'default' | 'icon'
+  variant?: 'default' | 'icon'
 }
 
 export default function Status({
   label,
   icon,
-  color,
+  color = 'default',
   variant = 'default',
 }: StatusProps) {
   if (variant === 'icon') {

@@ -6,7 +6,7 @@ import {
   importLazyComponents,
   mockedApi,
   renderWithRouteData,
-} from '../../utils/testUtils'
+} from '../../utils/test.helper'
 import entryRoute from './entryRoute'
 
 await importLazyComponents(entryRoute)

@@ -8,7 +8,6 @@ import {
 } from '@mui/material'
 import React, {useCallback, useMemo, useState} from 'react'
 
-import {SxProps} from '../../utils/types'
 import ExpandMore from '../ExpandMore'
 import ContainerItem, {Container} from './ContainerItem'
 import {AbstractContainer, LayoutItem} from './Layout'
@@ -21,10 +20,6 @@ export type Card = AbstractContainer & {
    */
   title?: string
   /**
-   * Additional props that are passed to the MUI Card component
-   */
-  props?: CardProps & SxProps
-  /**
    * If this property is given, the card is expandable.
    * An optional array of children that are displayed even when the
    * card is collapsed.
@@ -36,16 +31,18 @@ export type Card = AbstractContainer & {
    */
   expandedByDefault?: boolean
   expandTransitionTimeout?: number
-}
+} & Pick<Partial<CardProps>, 'raised' | 'sx'>
 
 export default function CardItem({layout}: {layout: LayoutItem}) {
   const card = layout as Card
   const {
+    type,
     title,
     collapsedChildren,
     expandedByDefault,
     expandTransitionTimeout,
-    props: {sx: cardSx = {}, ...cardProps} = {},
+    sx: cardSx = {},
+    ...cardProps
   } = card
   const [expanded, setExpanded] = useState(
     !collapsedChildren || expandedByDefault || false,

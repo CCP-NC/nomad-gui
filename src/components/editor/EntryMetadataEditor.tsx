@@ -20,29 +20,23 @@ export default function EntryMetadataEditor({
     () =>
       ({
         type: 'card',
-        props: {
-          sx: {
-            backgroundColor: 'background.focus',
-            border: 'none',
-          },
+        sx: {
+          backgroundColor: 'background.focus',
+          border: 'none',
         },
         expandedByDefault: expandedByDefault,
         collapsedChildren: [
           {
             type: 'container',
             variant: 'flex',
-            props: {
-              sx: {
-                flexWrap: 'wrap',
-                alignItems: 'center',
-              },
+            sx: {
+              flexWrap: 'wrap',
+              alignItems: 'center',
             },
             children: [
               {
                 type: 'quantity',
-                props: {
-                  editable,
-                },
+                editable,
                 grow: true,
                 label: 'entry name',
                 property: 'metadata.entry_name',
@@ -53,14 +47,16 @@ export default function EntryMetadataEditor({
               },
               {
                 xs: 5,
-                props: {
-                  sx: {
-                    maxWidth: 230,
-                  },
+                sx: {
+                  maxWidth: 230,
                 },
                 type: 'quantity',
-                formatComponent: 'Id',
-                copyToClipboard: true,
+                component: {
+                  Id: {
+                    abbreviated: true,
+                  },
+                  CopyToClipboard: {},
+                },
                 property: 'entry_id',
               },
             ],
@@ -81,23 +77,36 @@ export default function EntryMetadataEditor({
                 type: 'quantity',
                 label: 'created at',
                 property: 'entry_create_time',
-                formatComponent: 'DateTime',
+                component: {
+                  Datetime: {
+                    variant: 'datetime',
+                  },
+                },
               },
               {
                 type: 'quantity',
                 label: 'last change',
                 property: 'complete_time',
-                formatComponent: 'DateTime',
+                component: {
+                  Datetime: {
+                    variant: 'datetime',
+                  },
+                },
               },
             ],
           },
           {
             xs: 6,
+            editable: true,
             type: 'quantity',
             label: 'references',
             property: 'metadata.references',
-            formatComponent: 'Text',
-            layoutComponent: 'List',
+            component: {
+              List: {
+                value: 'Link',
+                emptyValue: '',
+              },
+            },
           },
           {
             xs: 6,

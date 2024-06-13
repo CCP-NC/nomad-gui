@@ -1,7 +1,7 @@
 import {render, screen, waitFor} from '@testing-library/react'
 import {describe, expect, it, vi} from 'vitest'
 
-import {createMatchMedia} from '../../utils/testUtils'
+import {createMatchMedia} from '../../utils/test.helper'
 import MarkdownFileViewer from './MarkdownFileViewer'
 
 vi.mock('./useFileContents', () => ({

@@ -20,23 +20,19 @@ export default function UploadMetadataEditor({
     () =>
       ({
         type: 'card',
-        props: {
-          sx: {
-            backgroundColor: 'background.focus',
-            border: 'none',
-            height: 'initial',
-          },
+        sx: {
+          backgroundColor: 'background.focus',
+          border: 'none',
+          height: 'initial',
         },
         expandedByDefault: expandedByDefault,
         collapsedChildren: [
           {
             type: 'container',
             variant: 'flex',
-            props: {
-              sx: {
-                flexWrap: 'wrap',
-                alignItems: 'center',
-              },
+            sx: {
+              flexWrap: 'wrap',
+              alignItems: 'center',
             },
             children: [
               {
@@ -44,9 +40,7 @@ export default function UploadMetadataEditor({
                 type: 'quantity',
                 label: 'project name',
                 property: 'upload_name',
-                props: {
-                  editable: editable,
-                },
+                editable: editable,
               },
               {
                 type: 'custom',
@@ -58,15 +52,15 @@ export default function UploadMetadataEditor({
               },
               {
                 xs: 5,
-                props: {
-                  sx: {
-                    maxWidth: 230,
-                  },
+                sx: {
+                  maxWidth: 230,
                 },
                 type: 'quantity',
-                formatComponent: 'Id',
+                component: {
+                  Id: {abbreviated: true},
+                  CopyToClipboard: {},
+                },
                 label: 'project id',
-                copyToClipboard: true,
                 property: 'upload_id',
               },
             ],
@@ -87,13 +81,21 @@ export default function UploadMetadataEditor({
                 type: 'quantity',
                 label: 'created at',
                 property: 'upload_create_time',
-                formatComponent: 'DateTime',
+                component: {
+                  Datetime: {
+                    variant: 'datetime',
+                  },
+                },
               },
               {
                 type: 'quantity',
                 label: 'last change',
                 property: 'complete_time',
-                formatComponent: 'DateTime',
+                component: {
+                  Datetime: {
+                    variant: 'datetime',
+                  },
+                },
               },
             ],
           },

@@ -19,16 +19,15 @@ import ContainerItem from './ContainerItem'
 import {Container} from './ContainerItem'
 import DividerItem from './DividerItem'
 import {Divider} from './DividerItem'
-import FieldItem from './FieldItem'
-import {Field} from './FieldItem'
 import TextItem from './TextItem'
 import {Text} from './TextItem'
+import ValueItem, {Value} from './ValueItem'
 
 const components = {
   text: TextItem,
   container: ContainerItem,
   card: CardItem,
-  field: FieldItem,
+  value: ValueItem,
   divider: DividerItem,
   quantity: QuantityEditor,
   custom: CustomComponentItem,
@@ -41,7 +40,7 @@ export type LayoutItem =
   | Text
   | Container
   | Card
-  | Field
+  | Value
   | Divider
   | Quantity
   | CustomComponent

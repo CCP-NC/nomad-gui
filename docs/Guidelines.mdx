@@ -58,12 +58,14 @@ in the same module. This will break "safe refresh" while development. There
 is a lint rule to enforce this.
 
 Stories and test modules go into the same directory and module are named
-consistently:
+consistently. For test and story utilities that should not go into the build
+or covarage use the `helper` suffix:
 
 - `Page.tsx`
 - `Page.stories.tsx`
 - `Page.test.tsx` (unit tests)
 - `Page.spec.tsx` (e2e tests)
+- `utils.helper.tsx` (helper functions for tests or stories)
 
 ### Variables
 
@@ -101,6 +103,30 @@ Conventional names or name parts:
 - use existing terminology when using components from other libraries: `UploadButton`, `UserAutocomplete`
 - avoid denominating a layout quality: `CreateActions` (good), `CreateActionsRow` (bad)
 - prefix components that logically belong together: `UploadsPage`, `UploadsTable`, `UploadsTableActions`
+
+### Basic component pattern
+
+Follow a consisten pattern for component implementations:
+
+- define the props type alias with `<ComponentName>Props` as a name
+- reuse `SxProps` and `PropsWithChildren` when necessary
+- reuse existing prop types, when you drill down props, make use of
+typescript's `Omit`, `Pick`, `Partial`, etc.
+- use `<componentName>Props` as var names for drill down props
+
+```tsx
+export type MyComponentProps = {...}
+  & Omit<Partial<PaperProps>, 'raised'>
+  & PropsWithChildren & SxProps
+
+export default function MyComponent({sx, children, ...paperProps}: MyComponentProps) {
+  return (
+    <Paper sx={{myCss: 'value', ...sx}} {...paperProps}>
+      {children}
+    </Paper>
+  )
+}
+```
 
 ### Prop names and types
 

@@ -7,7 +7,6 @@ export default function useRoute<
   Response = unknown,
   Search extends DefaultSearch = DefaultSearch,
 >(
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   route?: Route<Request, Response, Search>,
 ): RouteData<Request, Response, Search> {
   const {createRouteData, index, ...globalRouteData} = useRouteContext()

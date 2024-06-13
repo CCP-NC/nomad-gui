@@ -3,8 +3,7 @@ import {Box, Button, Typography} from '@mui/material'
 import {PropsWithChildren} from 'react'
 
 import Link from '../../components/routing/Link'
-import Value from '../../components/values/Value/Value'
-import Text from '../values/Formats/Text/Text'
+import Text from '../values/primitives/Text'
 
 export type NavAboutProps = {
   label: string
@@ -30,15 +29,15 @@ export default function NavAbout({
     >
       <Typography variant='overline'>{label}</Typography>
       <Box sx={{marginBottom: 1, marginTop: 0.5}}>
-        <Value value={title} fullWidth>
-          <Text
-            sx={{
-              color: (theme) => theme.palette.primary.main,
-              fontWeight: 'bold',
-              fontSize: '1.2rem',
-            }}
-          />
-        </Value>
+        <Text
+          value={title}
+          fullWidth
+          sx={{
+            color: (theme) => theme.palette.primary.main,
+            fontWeight: 'bold',
+            fontSize: '1.2rem',
+          }}
+        />
       </Box>
       <Box
         sx={{

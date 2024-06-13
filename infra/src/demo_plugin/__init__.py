@@ -51,27 +51,28 @@ class Author(Schema):
                         {
                             'type': 'quantity',
                             'property': 'first_name',
-                            'props': {'editable': True},
+                            'editable': True,
                         },
                         {
                             'type': 'quantity',
                             'property': 'last_name',
-                            'props': {'editable': True},
+                            'editable': True,
                         },
                         {
                             'type': 'quantity',
                             'property': 'email',
-                            'props': {'editable': True},
+                            'editable': True,
                         },
                         {
                             'type': 'quantity',
                             'property': 'affiliation',
-                            'props': {'editable': True},
+                            'editable': True,
                         },
                         {
                             'type': 'quantity',
                             'property': 'orcid',
-                            'props': {'editable': True},
+                            'component': 'Id',
+                            'editable': True,
                         },
                     ],
                 },
@@ -83,17 +84,17 @@ class Author(Schema):
                         {
                             'type': 'quantity',
                             'property': 'image',
-                            'props': {'editable': True, 'hidden': True},
+                            'editable': True,
                         },
                     ],
                 },
                 {
                     'type': 'text',
                     'content': 'Short biography',
-                    'props': {'variant': 'h1'},
+                    'variant': 'h1',
                 },
                 {'type': 'richText', 'property': 'biography'},
-                {'type': 'text', 'content': 'Circum vitae', 'props': {'variant': 'h1'}},
+                {'type': 'text', 'content': 'Circum vitae', 'variant': 'h1'},
                 {
                     'type': 'subSection',
                     'property': 'cv',
@@ -109,12 +110,22 @@ class Author(Schema):
                                     {
                                         'type': 'quantity',
                                         'property': 'from_date',
-                                        'props': {'editable': True},
+                                        'component': {
+                                            'Datetime': {
+                                                'variant': 'date',
+                                            }
+                                        },
+                                        'editable': True,
                                     },
                                     {
                                         'type': 'quantity',
                                         'property': 'to_date',
-                                        'props': {'editable': True},
+                                        'component': {
+                                            'Datetime': {
+                                                'variant': 'date',
+                                            }
+                                        },
+                                        'editable': True,
                                     },
                                 ],
                             },
@@ -125,12 +136,12 @@ class Author(Schema):
                                     {
                                         'type': 'quantity',
                                         'property': 'employer',
-                                        'props': {'editable': True},
+                                        'editable': True,
                                     },
                                     {
                                         'type': 'quantity',
                                         'property': 'occupation',
-                                        'props': {'editable': True},
+                                        'editable': True,
                                     },
                                     {
                                         'type': 'subSection',
@@ -142,17 +153,17 @@ class Author(Schema):
                                                 {
                                                     'type': 'quantity',
                                                     'property': 'department',
-                                                    'props': {'editable': True},
+                                                    'editable': True,
                                                 },
                                                 {
                                                     'type': 'quantity',
                                                     'property': 'address',
-                                                    'props': {'editable': True},
+                                                    'editable': True,
                                                 },
                                                 {
                                                     'type': 'quantity',
                                                     'property': 'city',
-                                                    'props': {'editable': True},
+                                                    'editable': True,
                                                 },
                                             ],
                                         },

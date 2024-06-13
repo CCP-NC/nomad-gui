@@ -6,7 +6,7 @@ import {
   importLazyComponents,
   mockedApi,
   renderWithRouteData,
-} from '../../utils/testUtils'
+} from '../../utils/test.helper'
 import uploadRoute from './uploadRoute'
 
 await importLazyComponents(uploadRoute)
@@ -20,6 +20,10 @@ describe('UploadPage', () => {
       project: {
         upload_name: 'Project',
         upload_id: 'project',
+        main_author: {
+          name: 'Main Author',
+        },
+        coauthors: [],
         files: {
           m_response: {
             pagination: {

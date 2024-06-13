@@ -25,7 +25,6 @@ export default function useDataForRoute<
   Response = JSONObject,
 >({
   request,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   route,
   ...useDataParams
 }: UseDataForRouteParams<Request, Response>): UseDataResult<Response> {

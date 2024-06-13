@@ -1,9 +1,7 @@
 import {Quantity} from '../../utils/metainfo'
 import {JSONValue} from '../../utils/types'
-import Field from '../values/Field/Field'
-import Text from '../values/Formats/Text/Text'
-import Value from '../values/Value/Value'
-import {ValueType} from '../values/utils'
+import Value from '../values/containers/Value'
+import Text from '../values/primitives/Text'
 
 type QuantityProps = {
   value: JSONValue | undefined
@@ -16,17 +14,16 @@ type QuantityProps = {
 export default function QuantityField(props: QuantityProps) {
   const {value} = props
 
-  const stringValue = value?.toString() || 'no value'
+  const stringValue = value?.toString()
 
   return (
-    <Field
+    <Value
       fullWidth
       label={props.label || props.quantityDef.name}
-      value={stringValue as ValueType}
+      placeholder='no value'
+      value={stringValue}
     >
-      <Value>
-        <Text />
-      </Value>
-    </Field>
+      <Text />
+    </Value>
   )
 }

@@ -1,30 +1,42 @@
-Component library for displaying and editing values of various types
-and shapes.
+# Values
 
-There are two levels of components: *layout* and *format*. You always
-need to use a *format* component in a *layout* component.
+This is a component library for displaying and editing values of various types
+and shapes. There are two levels of components: *containers* and *primitives*.
 
-The *layout* component is responsible for showing additional information
-like labels, errors, helper texts, etc. The *layout* component also
-provides a container for additional components like actions. The *layout*
-components are independent of the value's base type.
+## Primitives
 
-The *format* component is responsible for displaying and editing the value itself.
-It depends on the value's base type.
+*Primimitives* are components that are responsible for displaying and editing
+values of a specific primitive type. Their responsible is to display the values
+as a formated string or to provide the right form field to edit a value.
 
-Props are passed down from the *layout* component to the *format* component.
-Usually you will give most props like `value`, `onChange` to the *layout*.
+All *primitives* components has shared props: `value`, `editable`,
+`error`, `placeholder`, `fullWidth` and the callbacks `onChange`, `onError`,
+`onBlur`, `onFocus`.
 
-Values are always controlled. There are standard `LayoutProps` and `FormatProps`.
-The former is a superset of the latter to allow passing props from layout to format.
-However, specific *layout* and *format* components may specify additional props.
+They are usually used within a *container* component.
 
-Here are two examples. The first is a simple text editable, the second
-allows to enter a list of URLs.
+## Containers
+
+*Containers* are components that are responsible for displaying and editing
+multiple primitive items of a collection or a complex value, like an
+array or primitive values. Furthermore, *containers* are responsible to
+optionally show lables, helper texts, error tests, additional actions, etc.
+Containers also provide a context for primitive values, receive blure, focus,
+change, and error events. Event for primitive values, you often use the
+simple container component `Value` to wrap a primitive component.
+
+All *containers* components inherit shared primitive props and provide
+additional props: `label`, `adornments`, `helperText`, and `focused`.
+
+Depending on the specific container, they receive a `renderValue` prop or
+children to render the primitives within.
+
+## Examples
 
 ```tsx
-<Value value={'Hello world'} onChange={...} editable>
-  <Text />
+<Value value='550e8400-e29b-41d4-a716-446655440000' label='uuid'>
+  <Id />
+  <CopyToClipboard />
 </Value>
 ```
 
@@ -33,12 +45,46 @@ allows to enter a list of URLs.
   value={['https://example.com', 'https://example.org']}
   onChange={...}
   editable
-  renderValue={() => (
-    <URL/>
-    <CopyToClipboard/>
-  )}
-  label='References'
-  placeholder='Enter a url ...'
+  renderValue={() => (<Link/>)}
+  label='Links'
+  placeholder='Enter a valid url ...'
   helperText='Add references to your work'
 />
+```
+
+```tsx
+<Matrix
+  value={[[1, 0 , 0], [0, 1, 0], [0, 0, 1]]}
+  renderValue={() => (<Numeral />)}
+/>
+```
+
+## Dynamic instantiation
+
+We want to use the value library in custom layouts that are defined
+in schema annotation (or other JSON data). Therefore, we need to be able to
+instantiate value components dynamically based on JSON data. The
+`createValue` function allows to do that. Only the JSON compatable props
+are exposed, especially function props are not supported:
+
+```tsx
+function TestComponent() {
+  return createValue({
+    component: List: {
+      valueComponent: {
+        Numeral: {
+          options: {
+            notation: 'scientific'
+          }
+        },
+        CopyToClipboard: {}
+      },
+      'emtpyValue': 0,
+      'label': 'My numbers',
+    },
+    props: {
+      value: [1, 1.23]
+    }
+  })
+}
 ```

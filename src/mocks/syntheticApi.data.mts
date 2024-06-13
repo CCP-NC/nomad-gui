@@ -560,9 +560,7 @@ const data = {
                   type: 'text',
                   xs: 12,
                   content: 'Simulation input',
-                  props: {
-                    variant: 'h1',
-                  },
+                  variant: 'h1',
                 },
                 {
                   type: 'card',
@@ -573,26 +571,20 @@ const data = {
                     {
                       type: 'quantity',
                       xs: 12,
-                      props: {
-                        label: 'summary',
-                      },
+                      label: 'summary',
                       property: 'method.method',
                     },
                     {
                       xs: 12,
                       type: 'quantity',
-                      props: {
-                        label: 'used code',
-                        editable: true,
-                      },
+                      label: 'used code',
+                      editable: true,
                       property: 'method.program_name',
                     },
                     {
                       xs: 12,
                       type: 'quantity',
-                      props: {
-                        editable: true,
-                      },
+                      editable: true,
                       property: 'method.workflow',
                     },
                   ],
@@ -607,10 +599,8 @@ const data = {
                       type: 'quantity',
                       xs: 12,
                       md: 6,
-                      props: {
-                        label: 'formula hill',
-                        editable: true,
-                      },
+                      label: 'formula hill',
+                      editable: true,
                       property: 'system.formula_hill',
                     },
                     {
@@ -628,9 +618,7 @@ const data = {
                   xs: 12,
                   md: 12,
                   content: 'Simulation output',
-                  props: {
-                    variant: 'h1',
-                  },
+                  variant: 'h1',
                 },
                 {
                   type: 'subSection',
@@ -647,10 +635,15 @@ const data = {
                       {
                         type: 'quantity',
                         xs: 12,
-                        props: {
-                          label: 'total energy',
-                        },
+                        label: 'total energy',
                         property: 'energy_total',
+                        component: {
+                          Numeral: {
+                            options: {
+                              notation: 'scientific',
+                            },
+                          },
+                        },
                       },
                     ],
                   },

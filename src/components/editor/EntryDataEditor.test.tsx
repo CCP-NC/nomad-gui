@@ -14,12 +14,12 @@ describe('EntryDataEditor', async () => {
       {
         type: 'quantity',
         property: 'test_quantity1',
-        props: {editable: true},
+        editable: true,
       },
       {
         type: 'quantity',
         property: 'nested.test_quantity2',
-        props: {editable: true},
+        editable: true,
       },
     ],
   }

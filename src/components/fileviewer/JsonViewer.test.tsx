@@ -1,7 +1,7 @@
 import {render, screen} from '@testing-library/react'
 import {describe, expect, it, vi} from 'vitest'
 
-import {createMatchMedia} from '../../utils/testUtils'
+import {createMatchMedia} from '../../utils/test.helper'
 import JsonViewer from './JsonViewer'
 
 describe('JsonValue', () => {

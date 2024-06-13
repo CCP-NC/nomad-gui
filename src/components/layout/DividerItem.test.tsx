@@ -1,6 +1,6 @@
-import {DividerProps} from '@mui/material'
 import {render, screen} from '@testing-library/react'
 
+import {Divider} from './DividerItem'
 import {Layout} from './Layout'
 
 describe('DividerItem', () => {
@@ -13,8 +13,8 @@ describe('DividerItem', () => {
             {type: 'text', content: 'text_content_above'},
             {
               type: 'divider',
-              props: {'data-testid': 'divider'} as DividerProps,
-            },
+              'data-testid': 'divider',
+            } as unknown as Divider,
             {type: 'text', content: 'text_content_below'},
           ],
         }}

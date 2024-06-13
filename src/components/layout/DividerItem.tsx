@@ -4,10 +4,13 @@ import {AbstractItem, LayoutItem} from './Layout'
 
 export type Divider = AbstractItem & {
   type: 'divider'
-  props?: DividerProps
-}
+  content?: string
+} & Pick<
+    Partial<DividerProps>,
+    'absolute' | 'orientation' | 'variant' | 'textAlign' | 'sx'
+  >
 
 export default function DividerItem({layout}: {layout: LayoutItem}) {
-  const divider = layout as Divider
-  return <MUIDivider {...divider.props} />
+  const {type, content, ...dividerProps} = layout as Divider
+  return <MUIDivider {...dividerProps}>{content}</MUIDivider>
 }

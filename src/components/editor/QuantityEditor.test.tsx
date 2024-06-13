@@ -11,7 +11,7 @@ describe('QuantityEditor', async () => {
   const layout: LayoutItem = {
     type: 'quantity',
     property: 'test_quantity',
-    props: {editable: true},
+    editable: true,
   }
 
   vi.mock('../routing/useDataForRoute', () => ({

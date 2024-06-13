@@ -23,5 +23,5 @@
       "@testing-library/jest-dom"
     ]
   },
-  "include": ["src"]
+  "include": ["src", "docs/Values.mdx"]
 }

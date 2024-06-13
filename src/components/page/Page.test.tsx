@@ -3,7 +3,7 @@ import React from 'react'
 import {describe, expect, it, vi} from 'vitest'
 import {LinkProps} from 'wouter'
 
-import {createMatchMedia} from '../../utils/testUtils'
+import {createMatchMedia} from '../../utils/test.helper'
 import Page from './Page'
 
 vi.mock('../navigation/Breadcrumbs', () => ({

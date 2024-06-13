@@ -167,7 +167,6 @@ export const components: Components = {
   tr: (props) => <TableRow {...props} sx={{'&:last-child td': {border: 0}}} />,
   td: (props) => <TableCell {...props} />,
   th: (props) => <TableCell {...props} />,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   wrapper: ({components, ...rest}) => (
     <Box
       {...rest}

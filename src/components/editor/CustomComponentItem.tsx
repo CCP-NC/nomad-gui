@@ -7,8 +7,8 @@ import {assert} from '../../utils/utils'
 import ProcessStatus from '../ProcessStatus'
 import Visibility from '../Visibility'
 import {AbstractItem, LayoutItem} from '../layout/Layout'
-import Field from '../values/Field/Field'
-import List from '../values/List/List'
+import List from '../values/containers/List'
+import Text from '../values/primitives/Text'
 import {AbstractProperty} from './PropertyEditor'
 import useSection, {usePropertyConditional} from './useSection'
 
@@ -47,10 +47,12 @@ const customComponents: {[key: string]: CustomComponentComponent} = {
     // instead of a custom component. Especially, if this should be editable
     // as some point.
     return (
-      <Field
+      <List
+        variant='inline'
         label='authors'
         {...props}
-        value={authors.map((author) => author.name).join(', ')}
+        value={authors.map((author) => author.name)}
+        renderValue={() => <Text />}
       />
     )
   },
@@ -64,9 +66,13 @@ const customComponents: {[key: string]: CustomComponentComponent} = {
     // editable at some point.
     const datasetNames = value.map((dataset) => dataset.dataset_name)
     return (
-      <Field label='datasets' {...props} value={datasetNames}>
-        <List />
-      </Field>
+      <List
+        fullWidth
+        label='datasets'
+        {...props}
+        value={datasetNames}
+        renderValue={() => <Text />}
+      />
     )
   },
 }

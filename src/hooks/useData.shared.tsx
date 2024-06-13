@@ -3,7 +3,7 @@ import {act} from 'react-dom/test-utils'
 import {expect, it} from 'vitest'
 
 import {GraphResponse} from '../models/responseModels'
-import {mockedApi, renderCount} from '../utils/testUtils'
+import {mockedApi, renderCount} from '../utils/test.helper'
 import {JSONObject} from '../utils/types'
 import useData from './useData'
 

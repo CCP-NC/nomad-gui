@@ -206,8 +206,7 @@ export default function NavItem(props: NavItemProps & SxProps) {
   const {
     expanded = false,
     expandable = false,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    highlighted = false,
+    highlighted,
     onSelect,
     onToggle,
     icon,

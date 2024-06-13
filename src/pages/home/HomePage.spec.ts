@@ -1,6 +1,6 @@
 import {APIRequestContext, expect, test} from '@playwright/test'
 
-import {afterFn, beforeFn} from '../../utils/e2e_utils'
+import {afterFn, beforeFn} from '../../utils/e2e.helper'
 
 let apiContext: APIRequestContext
 

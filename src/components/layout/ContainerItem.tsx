@@ -7,21 +7,20 @@ import {Layout} from './Layout'
 export type Container = AbstractContainer & {
   type: 'container'
   variant?: 'grid' | 'flex'
-  props?: BoxProps
-}
+} & Pick<Partial<BoxProps>, 'sx'>
 
 export default function ContainerItem({layout}: {layout: LayoutItem}) {
   const container = layout as Container
-  const {children, variant = 'grid', props} = container
+  const {type, children, variant = 'grid', ...boxProps} = container
   if (variant === 'flex') {
     return (
       <Box
-        {...props}
+        {...boxProps}
         sx={{
           display: 'flex',
           flexDirection: 'row',
           gap: 2,
-          ...props?.sx,
+          ...boxProps?.sx,
         }}
       >
         {children.map((child, index) => (
@@ -33,7 +32,7 @@ export default function ContainerItem({layout}: {layout: LayoutItem}) {
     )
   } else {
     return (
-      <Grid container rowSpacing={3} columnSpacing={2}>
+      <Grid container rowSpacing={2} columnSpacing={2}>
         {children.map((child, index) => (
           <Item layout={child} key={index}>
             <Layout layout={child} />

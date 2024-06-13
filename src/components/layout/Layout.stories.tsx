@@ -45,49 +45,33 @@ export const Root: Story = {
           md: 7,
           children: [
             {
-              type: 'field',
+              type: 'value',
               xs: 6,
-              props: {
-                label: 'test quantity',
-                editable: true,
-              },
+              label: 'test quantity',
               value: 'Hello World', // this should be replaced with a selector on the archive
             },
             {
-              type: 'field',
+              type: 'value',
               xs: 6,
-              props: {
-                label: 'test quantity',
-                editable: true,
-                unit: 'm',
-              },
+              label: 'test quantity',
               value: 1.23, // this should be replaced with a selector on the archive
             },
             {
               type: 'divider',
               xs: 12,
-              props: {
-                children: 'more quantities',
-                textAlign: 'left',
-              },
+              content: 'more quantities',
+              textAlign: 'left',
             },
             {
-              type: 'field',
+              type: 'value',
               xs: 6,
-              props: {
-                label: 'test quantity',
-                editable: true,
-              },
+              label: 'test quantity',
               value: 'Hello World', // this should be replaced with a selector on the archive
             },
             {
-              type: 'field',
+              type: 'value',
               xs: 6,
-              props: {
-                label: 'test quantity',
-                editable: true,
-                unit: 'm',
-              },
+              label: 'test quantity',
               value: 1.23, // this should be replaced with a selector on the archive
             },
           ],

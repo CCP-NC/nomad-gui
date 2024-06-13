@@ -8,10 +8,11 @@ import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import {ColumnDef} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
-import CopyToClipboard from '../../components/values/Actions/CopyToClipboard/CopyToClipboard'
-import DateTime from '../../components/values/Formats/DateTime/DateTime'
-import Id from '../../components/values/Formats/Id/Id'
-import Value from '../../components/values/Value/Value'
+import Value from '../../components/values/containers/Value'
+import Datetime from '../../components/values/primitives/Datetime'
+import Id from '../../components/values/primitives/Id'
+import Text from '../../components/values/primitives/Text'
+import CopyToClipboard from '../../components/values/utils/CopyToClipboard'
 import {EntryResponse} from '../../models/responseModels'
 
 export default function EntriesTable() {
@@ -32,7 +33,7 @@ export default function EntriesTable() {
         accessorKey: 'mainfile_path',
         header: 'Mainfile',
         grow: true,
-        Cell: ({cell}) => <Value value={cell.getValue<string>()} fullWidth />,
+        Cell: ({cell}) => <Text value={cell.getValue<string>()} fullWidth />,
       },
       {
         accessorKey: 'entry_type',
@@ -40,7 +41,7 @@ export default function EntriesTable() {
         enableSorting: false,
         size: 150,
         Cell: ({row}) => (
-          <Value
+          <Text
             value={row.original?.metadata?.entry_type as string}
             fullWidth
           />
@@ -54,7 +55,7 @@ export default function EntriesTable() {
         Cell: ({cell}) => (
           <Value value={cell.getValue<string>()} fullWidth>
             <Id />
-            <CopyToClipboard sx={{color: 'inherit'}} />
+            <CopyToClipboard />
           </Value>
         ),
       },
@@ -64,9 +65,7 @@ export default function EntriesTable() {
         enableSorting: true,
         size: 200,
         Cell: ({cell}) => (
-          <Value value={cell.getValue<string>()}>
-            <DateTime variant='datetime' />
-          </Value>
+          <Datetime value={cell.getValue<string>()} variant='datetime' />
         ),
       },
       {

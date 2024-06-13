@@ -8,7 +8,6 @@ export type ExpandMoreProps = {
 } & IconButtonProps
 
 const ExpandMore = styled((props: ExpandMoreProps) => {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const {expanded, ...iconButtonProps} = props
   return (
     <IconButton {...iconButtonProps} aria-label='expand'>

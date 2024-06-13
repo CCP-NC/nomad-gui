@@ -11,10 +11,11 @@ import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import {ColumnDef} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
-import CopyToClipboard from '../../components/values/Actions/CopyToClipboard/CopyToClipboard'
-import DateTime from '../../components/values/Formats/DateTime/DateTime'
-import Id from '../../components/values/Formats/Id/Id'
-import Value from '../../components/values/Value/Value'
+import Value from '../../components/values/containers/Value'
+import Datetime from '../../components/values/primitives/Datetime'
+import Id from '../../components/values/primitives/Id'
+import Text from '../../components/values/primitives/Text'
+import CopyToClipboard from '../../components/values/utils/CopyToClipboard'
 import {UploadResponse} from '../../models/responseModels'
 import PlaceholderAction from '../../utils/PlaceholderAction'
 import UploadsTableToolbarSelectActions from './UploadsTableSelectToolbarActions'
@@ -39,7 +40,7 @@ export default function UploadsTable() {
         accessorKey: 'upload_name',
         header: 'Name',
         grow: true,
-        Cell: ({cell}) => <Value value={cell.getValue<string>()} fullWidth />,
+        Cell: ({cell}) => <Text value={cell.getValue<string>()} fullWidth />,
       },
       {
         accessorKey: 'upload_id',
@@ -48,7 +49,7 @@ export default function UploadsTable() {
         size: 150,
         Cell: ({cell}) => (
           <Value value={cell.getValue<string>()} fullWidth>
-            <Id />
+            <Id abbreviated />
             <CopyToClipboard />
           </Value>
         ),
@@ -57,11 +58,9 @@ export default function UploadsTable() {
         accessorKey: 'upload_create_time',
         header: 'Create Time',
         enableSorting: true,
-        size: 200,
+        size: 190,
         Cell: ({cell}) => (
-          <Value value={cell.getValue<string>()}>
-            <DateTime variant='datetime' />
-          </Value>
+          <Datetime value={cell.getValue<string>()} variant='datetime' />
         ),
       },
 
@@ -90,7 +89,7 @@ export default function UploadsTable() {
         <ListItemIcon />
         <ListItemText>Open</ListItemText>
       </MenuItem>,
-      <Divider key='devider-1' />,
+      <Divider key='divider' />,
       <PlaceholderAction
         component={MenuItem}
         description={

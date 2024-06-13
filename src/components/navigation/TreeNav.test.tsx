@@ -2,7 +2,7 @@ import {act, render, screen} from '@testing-library/react'
 import React, {useMemo} from 'react'
 import {MockedFunction, it, vi} from 'vitest'
 
-import {mockedApi as mockedGraphApi} from '../../utils/testUtils'
+import {mockedApi as mockedGraphApi} from '../../utils/test.helper'
 import {JSONObject} from '../../utils/types'
 import Outlet from '../routing/Outlet'
 import Router from '../routing/Router'

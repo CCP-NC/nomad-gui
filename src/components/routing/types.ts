@@ -136,7 +136,6 @@ export type RouteData<
   matches: (path: string) => boolean
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export type Route<
   Request = unknown,
   Response = unknown,

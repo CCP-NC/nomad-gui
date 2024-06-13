@@ -5,10 +5,9 @@ import {AbstractItem, LayoutItem} from './Layout'
 export type Text = AbstractItem & {
   type: 'text'
   content: string
-  props?: TypographyProps
-}
+} & Pick<Partial<TypographyProps>, 'variant' | 'align' | 'color' | 'sx'>
 
 export default function TextItem({layout}: {layout: LayoutItem}) {
-  const text = layout as Text
-  return <Typography {...text.props}>{text.content}</Typography>
+  const {content, type, ...typographyProps} = layout as Text
+  return <Typography {...typographyProps}>{content}</Typography>
 }
