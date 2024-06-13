@@ -4,7 +4,7 @@ import type {Meta, StoryObj} from '@storybook/react'
 import Ellipsis from './Ellipsis'
 
 const meta = {
-  title: 'Components/Values/Ellipsis',
+  title: 'Components/Values/DisplayString',
   component: Ellipsis,
   decorators: [
     (Story) => (

@@ -33,7 +33,7 @@ const ellipsisStyles = {
 }
 
 /**
- * Component for displaying text that should be truncated with an Ellipsis
+ * Component for displaying text that should be truncated with an DisplayString
  * either in front of the text or after the text.
  */
 const Ellipsis = function Ellipsis(

@@ -99,7 +99,13 @@ export const SortableContainer = function SortableContainer(
     return (
       <Box
         ref={dropRef}
-        sx={{display: 'flex', opacity: opacity, ...sx}}
+        sx={{
+          display: 'flex',
+          opacity: opacity,
+          alignItems: 'top',
+          gap: 1,
+          ...sx,
+        }}
         data-handler-id={handlerId}
       >
         <Box ref={dragRef} sx={defaultSx}>
