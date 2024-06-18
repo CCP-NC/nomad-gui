@@ -3,7 +3,7 @@ import type {Meta, StoryObj} from '@storybook/react'
 
 import Text from '../primitives/Text'
 import CopyToClipboard from '../utils/CopyToClipboard'
-import {baseDecorator, editorDecorator} from '../utils/decorators.helper'
+import {baseDecorator, editorDecorator} from '../utils/storyDecorators.helper'
 import Value from './Value'
 
 const meta = {

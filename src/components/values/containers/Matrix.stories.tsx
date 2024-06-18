@@ -1,13 +1,14 @@
 import type {Meta, StoryObj} from '@storybook/react'
 
 import Numeral from '../primitives/Numeral'
-import {baseDecorator, editorDecorator} from '../utils/decorators.helper'
+import Unit from '../utils/Unit'
+import {baseDecorator} from '../utils/storyDecorators.helper'
 import Matrix from './Matrix'
 
 const meta = {
   title: 'components/values/containers/Matrix',
   component: Matrix,
-  decorators: [editorDecorator, baseDecorator],
+  decorators: [baseDecorator],
   tags: ['autodocs'],
   argTypes: {
     value: {
@@ -32,10 +33,15 @@ function generateValue(n: number, m?: number, v?: number) {
   return value
 }
 
-const defaultArgs = {
-  value: generateValue(50),
+const defaultArgsWithoutValue = {
   fullWidth: true,
   renderValue: () => <Numeral />,
+  placeholder: 'placeholder',
+}
+
+const defaultArgs = {
+  value: generateValue(50),
+  ...defaultArgsWithoutValue,
 }
 
 defaultArgs.value[1][1] = 203112.3457
@@ -84,6 +90,16 @@ export const _4DTensor: Story = {
           .fill(0)
           .map((_, j) => generateValue(10, 3, i + j)),
       ),
+  },
+}
+
+export const WithUnit: Story = {
+  args: {
+    ...defaultArgs,
+    unit: 'm',
+    label: 'label',
+    children: <Unit />,
+    columnWidth: 100,
   },
 }
 

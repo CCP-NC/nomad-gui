@@ -1,6 +1,8 @@
-import {Input, InputProps} from '@mui/material'
+import {FormControl, Input, InputProps} from '@mui/material'
 import {useCallback} from 'react'
+import {useLatest} from 'react-use'
 
+import useLocalState from '../../../hooks/useLocalState'
 import {SxProps} from '../../../utils/types'
 import DisplayString, {DisplayStringProps} from '../utils/DisplayString'
 import useProps from '../utils/useProps'
@@ -22,6 +24,16 @@ export type TextProps = PrimitiveProps<string | undefined> & {
    * Optional props to pass to the TextField component when editable.
    */
   inputProps?: Partial<InputProps>
+  /**
+   * Text is only calling `onChange` when the user submits the input via blur
+   * or pressing enter. This callback is called on every input change.
+   */
+  onInputChange?: (value: string) => void
+  /**
+   * Text is only calling `onChange` when the user submits the input via blur
+   * or pressing enter. This callback is called when the user submits the input.
+   */
+  onSubmit?: (value: string) => void
 } & SxProps
 
 export type DynamicTextProps = Pick<
@@ -52,26 +64,59 @@ export default function Text({
     fullWidth,
     onBlur,
     onFocus,
-  } = useProps<PrimitiveProps<string | undefined>>(props)
-  const handleChange = useCallback(
+    onInputChange,
+    onSubmit,
+  } = useProps<TextProps>(props)
+  const latestValue = useLatest(value)
+  const [inputValue, setInputValue, inputValueRef] = useLocalState(value, {
+    onChange: onInputChange,
+  })
+  const handleInputChange = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
-      onChange?.(event.target.value || undefined)
+      setInputValue(event.target.value)
     },
-    [onChange],
+    [setInputValue],
   )
+
+  const handleSubmit = useCallback(() => {
+    const value = inputValueRef.current
+    if (inputValueRef.current !== latestValue.current) {
+      onChange?.(value === '' ? undefined : value)
+    }
+    onSubmit?.(value || '')
+  }, [inputValueRef, latestValue, onChange, onSubmit])
+
+  const handleBlur = useCallback(() => {
+    handleSubmit()
+    onBlur?.()
+  }, [onBlur, handleSubmit])
+
+  const handleKeyDown = useCallback(
+    (event: React.KeyboardEvent<HTMLInputElement>) => {
+      if (event.key === 'Enter') {
+        handleSubmit()
+      }
+    },
+    [handleSubmit],
+  )
+
   if (editable) {
     return (
-      <Input
-        value={value || ''}
-        onChange={handleChange}
-        placeholder={placeholder}
-        fullWidth={fullWidth}
-        error={error}
-        onBlur={onBlur}
-        onFocus={onFocus}
-        sx={sx}
-        {...inputProps}
-      />
+      // This FormControl "shields" the input from the FormControl
+      // of the parent container. This is necessary to prevent that the
+      // input reacts to the MUI internal FormControl context.
+      <FormControl fullWidth={fullWidth} error={error}>
+        <Input
+          value={inputValue || ''}
+          onChange={handleInputChange}
+          placeholder={placeholder}
+          onBlur={handleBlur}
+          onFocus={onFocus}
+          onKeyDown={handleKeyDown}
+          sx={sx}
+          {...inputProps}
+        />
+      </FormControl>
     )
   } else {
     return (

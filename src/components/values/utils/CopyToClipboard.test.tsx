@@ -6,27 +6,29 @@ import Value from '../containers/Value'
 import CopyToClipboard from './CopyToClipboard'
 
 describe('CopyToClipboard', () => {
-  it('renders and allows to copy to clipboard', async () => {
-    const writeText = vi.fn().mockImplementation(() => Promise.resolve())
-    Object.assign(window.navigator, {
-      clipboard: {
-        writeText,
-      },
-    })
-    render(
-      <Value value='test'>
-        <CopyToClipboard tooltipProps={{enterDelay: 0, leaveDelay: 0}} />
-      </Value>,
-    )
-    const clipBoardButton = screen.getByRole('button')
-    expect(clipBoardButton).toBeInTheDocument()
-    await userEvent.hover(clipBoardButton)
-    expect(screen.getByText('Copy to clipboard')).toBeInTheDocument()
-    await userEvent.click(clipBoardButton)
-    expect(writeText).toBeCalledWith('test')
-    expect(screen.getByText('Copied!')).toBeInTheDocument()
-  })
-
+  it.each([['value'], [undefined]])(
+    'renders and allows to copy %s to clipboard',
+    async (value) => {
+      const writeText = vi.fn().mockImplementation(() => Promise.resolve())
+      Object.assign(window.navigator, {
+        clipboard: {
+          writeText,
+        },
+      })
+      render(
+        <Value value={value}>
+          <CopyToClipboard tooltipProps={{enterDelay: 0, leaveDelay: 0}} />
+        </Value>,
+      )
+      const clipBoardButton = screen.getByRole('button')
+      expect(clipBoardButton).toBeInTheDocument()
+      await userEvent.hover(clipBoardButton)
+      expect(screen.getByText('Copy to clipboard')).toBeInTheDocument()
+      await userEvent.click(clipBoardButton)
+      expect(writeText).toBeCalledWith(value === undefined ? '' : value)
+      expect(screen.getByText('Copied!')).toBeInTheDocument()
+    },
+  )
   it('copies custom text', async () => {
     const writeText = vi.fn().mockImplementation(() => Promise.resolve())
     Object.assign(window.navigator, {

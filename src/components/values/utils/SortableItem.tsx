@@ -42,7 +42,6 @@ export default function SortableItem({
   const [{isOver}, drop] = useDrop(
     () => ({
       accept: 'sortable',
-      item: () => ({index}),
       hover: ({index: draggedIndex}: {index: number}) => {
         onHover(draggedIndex, index)
       },
@@ -62,6 +61,7 @@ export default function SortableItem({
       sx={{
         display: 'flex',
         alignItems: 'center',
+        width: '100%',
         opacity: isOver ? 0 : 1,
       }}
     >

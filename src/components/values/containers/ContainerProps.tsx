@@ -44,7 +44,7 @@ export type NonEditableContainerProps<
   ItemValue = unknown,
 > = Omit<
   ContainerProps<Value, ItemValue>,
-  'onBlur' | 'onFocus' | 'onChange' | 'onError'
+  'onBlur' | 'onFocus' | 'onError' | 'onChange'
 > & {
   editable?: false
 }

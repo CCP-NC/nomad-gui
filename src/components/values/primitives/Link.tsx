@@ -1,6 +1,7 @@
 import {IconButton, Link as MuiLink} from '@mui/material'
-import React, {useCallback, useState} from 'react'
+import React, {useCallback} from 'react'
 
+import useLocalState from '../../../hooks/useLocalState'
 import {OpenLink} from '../../icons'
 import useProps from '../utils/useProps'
 import PrimitiveProps from './PrimitiveProps'
@@ -32,23 +33,30 @@ function isValidUrl(stringValue: string) {
 export default function Link({linkComponent = MuiLink, ...props}: LinkProps) {
   const {value, onChange, onError, ...textProps} = useProps(props)
   const {editable, error} = textProps
-  const [stringValue, setStringValue] = useState(value)
+  const [textValue, setTextValue] = useLocalState(value)
 
-  const handleChange = useCallback(
-    (stringValue: string | undefined) => {
-      if (!stringValue) {
+  const validate = useCallback(
+    (textValue: string | undefined) => {
+      if (!textValue) {
         onChange?.(undefined)
       } else {
-        if (stringValue && !isValidUrl(stringValue)) {
+        if (textValue && !isValidUrl(textValue)) {
           onError?.('Invalid URL')
         } else {
           onError?.(undefined)
-          onChange?.(stringValue)
+          onChange?.(textValue)
         }
       }
-      setStringValue(stringValue || '')
     },
     [onChange, onError],
+  )
+
+  const handleChange = useCallback(
+    (textValue: string | undefined) => {
+      setTextValue(textValue || '')
+      validate(textValue)
+    },
+    [validate, setTextValue],
   )
 
   const handleOpen = useCallback(() => {
@@ -57,7 +65,7 @@ export default function Link({linkComponent = MuiLink, ...props}: LinkProps) {
 
   const textElement = (
     <Text
-      value={stringValue}
+      value={textValue}
       onChange={handleChange}
       {...textProps}
       inputProps={{

@@ -4,10 +4,11 @@ import {
   DateTimePicker,
   DateTimeValidationError,
 } from '@mui/x-date-pickers'
-import dayjs, {Dayjs} from 'dayjs'
+import dayjs from 'dayjs'
 import 'dayjs/locale/en'
-import {useEffect, useState} from 'react'
+import {useCallback} from 'react'
 
+import useLocalState from '../../../hooks/useLocalState'
 import useProps from '../utils/useProps'
 import Text, {TextProps} from './Text'
 
@@ -42,20 +43,21 @@ export type DynamicDatetimeProps = Pick<
 export default function Datetime({variant = 'date', ...props}: DatetimeProps) {
   const {editable, value, error, onChange, fullWidth, onError, placeholder} =
     useProps(props)
-  // We use an internal state with the currently edited value, because
-  // dayjs supports some states that cannot be represented in the string
-  // value.
-  const [editedValue, setEditedValue] = useState<Dayjs | undefined>()
-  useEffect(() => {
-    setEditedValue(value === undefined ? undefined : dayjs(value))
-  }, [value])
+  const toPickerValue = useCallback(
+    (value: string | undefined) =>
+      value === undefined ? undefined : dayjs(value),
+    [],
+  )
+  const [pickerValue, setPickerValue] = useLocalState(value, {
+    transform: toPickerValue,
+  })
 
   const handleError = (error: DateTimeValidationError | null) => {
     onError?.(error === null ? undefined : 'Invalid value')
   }
 
   const handleChange = (date: dayjs.Dayjs | null) => {
-    setEditedValue(date || undefined)
+    setPickerValue(date || undefined)
     try {
       onChange?.(date?.toDate()?.toISOString())
     } catch {
@@ -73,7 +75,7 @@ export default function Datetime({variant = 'date', ...props}: DatetimeProps) {
   if (editable) {
     return (
       <Component
-        value={editedValue || null}
+        value={pickerValue || null}
         onError={handleError}
         onChange={handleChange}
         slotProps={{

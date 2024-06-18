@@ -2,6 +2,8 @@ import {Tooltip, Typography, TypographyProps} from '@mui/material'
 import {CSSProperties, useLayoutEffect, useRef, useState} from 'react'
 import {useWindowSize} from 'react-use'
 
+import {assert} from '../../../utils/utils'
+
 export type DisplayStringProps = {
   /**
    * Determines where the ellipsis should be placed.
@@ -48,7 +50,7 @@ export default function DisplayString({
 
   useLayoutEffect(() => {
     const el = typographyRef.current
-    if (!el) return
+    assert(el !== null, 'Typography ref has to be set')
 
     setIsOverflowing(
       el.clientWidth < el.scrollWidth || el.clientHeight < el.scrollHeight,

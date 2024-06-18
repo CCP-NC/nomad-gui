@@ -1,13 +1,23 @@
 import {Box, Button, IconButton} from '@mui/material'
-import React, {useCallback, useMemo, useRef, useState} from 'react'
+import React, {
+  PropsWithChildren,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import {DndProvider} from 'react-dnd'
 import {HTML5Backend} from 'react-dnd-html5-backend'
 
+import {assert} from '../../../utils/utils'
 import {Remove} from '../../icons'
+import * as units from '../../units/units'
 import PrimitiveProps from '../primitives/PrimitiveProps'
+import PropsProvider from '../utils/PropsProvider'
 import SortableItem, {SortableItemProps} from '../utils/SortableItem'
-import useProps from '../utils/useProps'
-import FieldFormControl from './ContainerControl'
+import useControlledProps from '../utils/useControlledProps'
+import {propsContext} from '../utils/useProps'
+import ContainerControl from './ContainerControl'
 import ContainerProps, {DynamicContainerProps} from './ContainerProps'
 import Value from './Value'
 
@@ -27,32 +37,36 @@ function ListItem<Value>({
   onHover,
   onDropped,
   onCanceled,
-  ...PrimitiveProps
+  ...primitiveProps
 }: ListItemProps<Value>) {
-  const {editable} = PrimitiveProps
-  PrimitiveProps.onChange = (value) => onValueChange(value, index)
-  const valueElement = (
-    <Value {...PrimitiveProps}>{renderValue(PrimitiveProps)}</Value>
-  )
+  const {editable} = primitiveProps
+  primitiveProps.onChange = (value) => onValueChange(value, index)
   if (editable) {
     return (
-      <SortableItem
-        index={index}
-        onHover={onHover}
-        onDropped={onDropped}
-        onCanceled={onCanceled}
-      >
-        {valueElement}
-        {editable && onRemove && (
-          <IconButton size='small' onClick={() => onRemove(index)}>
-            <Remove />
-          </IconButton>
-        )}
-      </SortableItem>
+      <propsContext.Provider value={primitiveProps}>
+        <Value>
+          <SortableItem
+            index={index}
+            onHover={onHover}
+            onDropped={onDropped}
+            onCanceled={onCanceled}
+          >
+            {renderValue(primitiveProps)}
+            {editable && onRemove && (
+              <IconButton size='small' onClick={() => onRemove(index)}>
+                <Remove />
+              </IconButton>
+            )}
+          </SortableItem>
+        </Value>
+      </propsContext.Provider>
     )
-  } else {
-    return valueElement
   }
+  return (
+    <propsContext.Provider value={primitiveProps}>
+      <Value>{renderValue(primitiveProps)}</Value>
+    </propsContext.Provider>
+  )
 }
 
 const MemoizedListItem = React.memo(ListItem) as typeof ListItem
@@ -73,7 +87,7 @@ export type ListProps<Value = unknown> = ContainerProps<Value[], Value> & {
    * in a column, the inline variant will show items in a wrapping row.
    */
   variant?: 'block' | 'inline'
-}
+} & PropsWithChildren
 
 export type DynamicListProps = Pick<
   ListProps,
@@ -86,22 +100,28 @@ export type DynamicListProps = Pick<
  * added and removed.
  */
 export default function List<Value = unknown>({
-  renderValue,
   createEmptyValue,
+  renderValue,
   variant = 'block',
-  ...ContainerProps
+  children,
+  ...containerProps
 }: ListProps<Value>) {
   const {
     value,
     onChange,
     helperText,
     label,
+    adornments,
     error,
+    onError,
     onBlur,
     onFocus,
-    ...PrimitiveProps
-  } = useProps(ContainerProps)
-  const {editable, fullWidth} = PrimitiveProps
+    onDisplayUnitChange,
+    displayUnitLocked = true,
+    onDisplayUnitLockedChange,
+    ...primitiveProps
+  } = useControlledProps(containerProps)
+  const {editable, fullWidth, unit, displayUnit} = primitiveProps
   const [hover, setHover] = useState({dragged: 0, dropped: 0})
   const [focused, setFocused] = useState<boolean>(false)
   const valueRef = useRef<Value[]>(value || [])
@@ -113,7 +133,7 @@ export default function List<Value = unknown>({
       newValue[index] = changedItemValue
       onChange?.(newValue)
     },
-    [valueRef, onChange],
+    [onChange, valueRef],
   )
 
   const handleRemoveItem = useCallback(
@@ -184,13 +204,52 @@ export default function List<Value = unknown>({
     setFocused(true)
   }, [setFocused])
 
+  const handleDisplayUnitChange = useCallback(
+    (changedDisplayUnit: string) => {
+      assert(value !== undefined, 'value must be defined')
+      assert(unit !== undefined, 'unit must be defined')
+      assert(displayUnit !== undefined, 'displayUnit must be defined')
+
+      onDisplayUnitChange?.(changedDisplayUnit)
+      if (!displayUnitLocked) {
+        onChange?.(
+          value.map(
+            (value) =>
+              units
+                .unit(
+                  units
+                    .unit(value as number, unit)
+                    .to(displayUnit)
+                    .toNumber(),
+                  changedDisplayUnit,
+                )
+                .to(unit)
+                .toNumber() as Value,
+          ),
+        )
+      }
+    },
+    [
+      unit,
+      displayUnitLocked,
+      value,
+      onChange,
+      displayUnit,
+      onDisplayUnitChange,
+    ],
+  )
+
   return (
-    <FieldFormControl
+    <ContainerControl
       helperText={helperText}
       error={error}
       label={label}
+      adornments={adornments}
       fullWidth={fullWidth}
       focused={focused}
+      unit={unit}
+      displayUnit={displayUnit}
+      displayUnitLocked={displayUnitLocked}
       sx={{
         display: 'flex',
         ...(variant === 'block'
@@ -216,15 +275,20 @@ export default function List<Value = unknown>({
               value={value as Value}
               onValueChange={handleChangeItemValue}
               index={index}
-              onRemove={createEmptyValue && handleRemoveItem}
+              onRemove={handleRemoveItem}
               onHover={handleHover}
               onDropped={handleDropped}
               onCanceled={handleCanceled}
               onBlur={handleBlur}
               onFocus={handleFocus}
+              displayUnitLocked={true}
               renderValue={renderValue}
-              {...PrimitiveProps}
+              {...primitiveProps}
             />
+          )
+          assert(
+            variant === 'block' || variant === 'inline',
+            'variant must be "block" or "inline"',
           )
           if (variant === 'block') {
             return item
@@ -245,23 +309,38 @@ export default function List<Value = unknown>({
           }
         })}
       </DndProvider>
-      {editable && createEmptyValue && (
-        <Box
-          sx={{
-            alignSelf: 'flex-start',
-            ...(variant === 'block' && {marginTop: 1}),
-          }}
-        >
-          <Button
-            color='inherit'
-            variant='contained'
-            size='small'
-            onClick={handleAddItem}
+      <PropsProvider
+        propagate
+        onBlur={handleBlur}
+        onFocus={handleFocus}
+        onDisplayUnitLockedChange={onDisplayUnitLockedChange}
+        onDisplayUnitChange={handleDisplayUnitChange}
+        onError={onError}
+      >
+        {editable && (
+          <Box
+            sx={{
+              alignSelf: 'flex-start',
+              ...(variant === 'block' && {marginTop: 1}),
+              display: 'flex',
+              flexDirection: 'row',
+              width: '100%',
+            }}
           >
-            add
-          </Button>
-        </Box>
-      )}
-    </FieldFormControl>
+            <Button
+              color='inherit'
+              variant='contained'
+              size='small'
+              onClick={handleAddItem}
+            >
+              add
+            </Button>
+            <Box sx={{flexGrow: 10}} />
+
+            {children}
+          </Box>
+        )}
+      </PropsProvider>
+    </ContainerControl>
   )
 }

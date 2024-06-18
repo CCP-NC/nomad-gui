@@ -1,7 +1,9 @@
-import {PropsWithChildren, useCallback, useState} from 'react'
+import {PropsWithChildren, useCallback} from 'react'
 
 import {SxProps} from '../../../utils/types'
-import useProps from '../utils/useProps'
+import {assert} from '../../../utils/utils'
+import * as units from '../../units/units'
+import useControlledProps from '../utils/useControlledProps'
 import ContainerControl from './ContainerControl'
 import ContainerProps, {DynamicContainerProps} from './ContainerProps'
 
@@ -17,34 +19,64 @@ export type DynamicValueProps = Pick<
 /**
  * A container that can edit or display a single primitive value.
  */
-export default function Value<Value = unknown>(props: ValueProps<Value>) {
+export default function Value<Value = unknown>({
+  children,
+  sx = {},
+  ...props
+}: ValueProps<Value>) {
   const {
+    renderValue,
     helperText,
     label,
-    onError,
-    error,
-    renderValue,
-    children,
-    sx = {},
-    ...PrimitiveProps
-  } = useProps(props)
-  const [childError, setChildError] = useState<string | undefined>()
-  const handleError = useCallback(
-    (error: string | undefined) => {
-      setChildError(error)
+    adornments,
+    focused,
+    onDisplayUnitChange,
+    ...primitiveProps
+  } = useControlledProps(props)
+
+  const {value, onChange, unit, displayUnit, displayUnitLocked} = primitiveProps
+
+  const handleDisplayUnitChange = useCallback(
+    (changedDisplayUnit: string) => {
+      assert(unit !== undefined, 'unit must be a unit')
+      assert(displayUnit !== undefined, 'displayUnit must be defined')
+      if (!displayUnitLocked) {
+        onChange?.(
+          units
+            .unit(
+              units
+                .unit(value as number, unit)
+                .to(displayUnit)
+                .toNumber(),
+              changedDisplayUnit,
+            )
+            .to(unit)
+            .toNumber() as Value,
+        )
+      }
+      onDisplayUnitChange?.(changedDisplayUnit)
     },
-    [setChildError],
+    [
+      displayUnitLocked,
+      value,
+      onChange,
+      unit,
+      displayUnit,
+      onDisplayUnitChange,
+    ],
   )
+
   return (
     <ContainerControl
-      error={error || !!childError}
-      helperText={childError || helperText}
-      label={label}
-      onError={handleError}
       sx={sx}
-      {...PrimitiveProps}
+      helperText={helperText}
+      label={label}
+      adornments={adornments}
+      focused={focused}
+      onDisplayUnitChange={handleDisplayUnitChange}
+      {...primitiveProps}
     >
-      {renderValue?.(PrimitiveProps)}
+      {renderValue?.(primitiveProps)}
       {children}
     </ContainerControl>
   )

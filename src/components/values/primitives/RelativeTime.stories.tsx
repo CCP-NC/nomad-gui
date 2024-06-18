@@ -2,7 +2,7 @@ import {LocalizationProvider} from '@mui/x-date-pickers'
 import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs'
 import type {Meta, StoryObj} from '@storybook/react'
 
-import {baseDecorator} from '../utils/decorators.helper'
+import {baseDecorator} from '../utils/storyDecorators.helper'
 import RelativeTime from './RelativeTime'
 
 const meta = {

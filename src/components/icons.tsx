@@ -9,6 +9,8 @@ import CodeIcon from '@mui/icons-material/Code'
 import ContentPaste from '@mui/icons-material/ContentPaste'
 import DeleteIcon from '@mui/icons-material/Delete'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import LockIcon from '@mui/icons-material/Lock'
+import LockOpenIcon from '@mui/icons-material/LockOpen'
 import LogoutIcon from '@mui/icons-material/Logout'
 import MenuIcon from '@mui/icons-material/Menu'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
@@ -41,6 +43,8 @@ export const Unknown = QuestionMarkIcon
 export const Add = AddIcon
 export const Clipboard = ContentPaste
 export const OpenLink = OpenInNewIcon
+export const Locked = LockIcon
+export const Unlocked = LockOpenIcon
 
 export function ToggleColorMode() {
   const theme = useTheme()

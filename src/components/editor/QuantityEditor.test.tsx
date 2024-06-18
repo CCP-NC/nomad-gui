@@ -61,8 +61,8 @@ describe('QuantityEditor', async () => {
     render(<Editor onChange={handleChange} />)
     const value = screen.getByDisplayValue('test_value')
     expect(value).toBeInTheDocument()
-    await userEvent.type(value, 'typed')
-    expect(handleChange).toHaveBeenCalledTimes('typed'.length)
+    await userEvent.type(value, 'typed{enter}')
+    expect(handleChange).toHaveBeenCalledTimes(1)
     expect(handleChange).toHaveBeenCalledWith([
       expect.objectContaining({
         newValue: 'test_valuetyped',
@@ -78,6 +78,7 @@ describe('QuantityEditor', async () => {
     const value = screen.getByDisplayValue('test_value')
     expect(value).toBeInTheDocument()
     await userEvent.clear(value)
+    await userEvent.type(value, '{enter}')
     expect(handleChange).toHaveBeenCalledTimes(1)
     expect(handleChange).toHaveBeenCalledWith([
       expect.objectContaining({

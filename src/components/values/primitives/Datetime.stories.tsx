@@ -1,11 +1,12 @@
 import {LocalizationProvider} from '@mui/x-date-pickers'
 import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs'
 import type {Meta, StoryObj} from '@storybook/react'
+import {useCallback} from 'react'
 
 import List, {ListProps} from '../containers/List'
 import Value, {ValueProps} from '../containers/Value'
 import CopyToClipboard from '../utils/CopyToClipboard'
-import {baseDecorator, editorDecorator} from '../utils/decorators.helper'
+import {baseDecorator, editorDecorator} from '../utils/storyDecorators.helper'
 import Datetime from './Datetime'
 
 const meta = {
@@ -113,21 +114,26 @@ export const InValue: Story = {
 
 export const InList: Story = {
   parameters: {
-    render: (props: ListProps, story: React.ReactNode) => (
-      <List
-        helperText='Helper text'
-        label='label'
-        {...props}
-        renderValue={() => (
+    render: function Render(props: ListProps, story: React.ReactNode) {
+      const renderValue = useCallback(
+        () => (
           <>
             {story}
             <CopyToClipboard />
           </>
-        )}
-        createEmptyValue={() => undefined}
-        {...defaultArgsWithoutValue}
-      />
-    ),
+        ),
+        [story],
+      )
+      return (
+        <List
+          helperText='Helper text'
+          label='label'
+          {...props}
+          renderValue={renderValue}
+          {...defaultArgsWithoutValue}
+        />
+      )
+    },
     value: [new Date().toISOString(), new Date().toISOString()],
   },
 }

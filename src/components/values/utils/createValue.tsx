@@ -13,6 +13,7 @@ import Link, {DynamicLinkProps} from '../primitives/Link'
 import Numeral, {DynamicNumeralProps} from '../primitives/Numeral'
 import Text, {DynamicTextProps} from '../primitives/Text'
 import CopyToClipboard, {DynamicCopyToClipboardProps} from './CopyToClipboard'
+import Unit from './Unit'
 
 type DynamicComponent<Name extends string, Props> = {
   [key in Name]?: Props
@@ -30,6 +31,7 @@ type PrimitiveKey = keyof typeof primitiveComponents
 
 const actionComponents = {
   CopyToClipboard,
+  Unit,
 }
 
 type ActionKey = keyof typeof actionComponents

@@ -74,13 +74,13 @@ describe('EntryDataEditor', async () => {
     render(<Editor onChange={handleChange} />)
     const value = screen.getByDisplayValue('test_value1')
     expect(value).toBeInTheDocument()
-    await userEvent.type(value, 'typed')
-    expect(handleChange).toHaveBeenCalledTimes('typed'.length)
+    await userEvent.type(value, 'typed{enter}')
+    expect(handleChange).toHaveBeenCalledTimes(1)
     expect(handleChange).toHaveBeenCalledWith([
       {
         qualifiedProperty: 'test_quantity1',
         originalValue: 'test_value1',
-        lastValue: 'test_value1type',
+        lastValue: undefined,
         newValue: 'test_value1typed',
       },
     ])
@@ -95,8 +95,8 @@ describe('EntryDataEditor', async () => {
 
     await userEvent.type(value1, 'a')
     await userEvent.type(value2, 'b')
-    await userEvent.type(value1, 'cd')
-    expect(handleChange).toHaveBeenCalledTimes('abcd'.length)
+    await userEvent.type(value1, 'cd{enter}')
+    expect(handleChange).toHaveBeenCalledTimes(3)
     expect(handleChange).toHaveBeenCalledWith([
       expect.objectContaining({newValue: 'test_value1a'}),
       expect.objectContaining({newValue: 'test_value2b'}),

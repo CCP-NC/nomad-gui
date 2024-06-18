@@ -1,4 +1,4 @@
-import {render, screen} from '@testing-library/react'
+import {act, fireEvent, render, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {vi} from 'vitest'
 
@@ -13,11 +13,27 @@ describe('Text', () => {
     render(<Text value='value' error />)
     expect(screen.getByText('value')).toHaveStyle('color: rgb(211, 47, 47)')
   })
-  it('allows to change the value', async () => {
+  it('allows to change the value pressing enter', async () => {
+    const handleChange = vi.fn()
+    render(<Text editable value='value' onChange={handleChange} />)
+    const input = screen.getByDisplayValue('value')
+    await userEvent.type(input, '+{enter}')
+    expect(handleChange).toHaveBeenCalledWith('value+')
+  })
+  it('allows to change the value via blur', async () => {
     const handleChange = vi.fn()
     render(<Text editable value='value' onChange={handleChange} />)
     const input = screen.getByDisplayValue('value')
     await userEvent.type(input, '+')
+    act(() => fireEvent.blur(input))
     expect(handleChange).toHaveBeenCalledWith('value+')
+  })
+  it('does not fire onChange if value did not change', async () => {
+    const handleChange = vi.fn()
+    render(<Text editable value='value' onChange={handleChange} />)
+    const input = screen.getByDisplayValue('value')
+    act(() => fireEvent.blur(input))
+    await userEvent.type(input, '{enter}')
+    expect(handleChange).not.toHaveBeenCalled()
   })
 })

@@ -1,12 +1,13 @@
 import {Box, Pagination} from '@mui/material'
 import {get} from 'lodash'
-import React, {useMemo, useState} from 'react'
+import React, {PropsWithChildren, useMemo, useState} from 'react'
 import AutoSizer from 'react-virtualized-auto-sizer'
 import {FixedSizeGrid as Grid, GridChildComponentProps} from 'react-window'
 
 import {assert} from '../../../utils/utils'
 import PrimitiveProps from '../primitives/PrimitiveProps'
-import useProps from '../utils/useProps'
+import Text from '../primitives/Text'
+import useControlledProps from '../utils/useControlledProps'
 import ContainerControl from './ContainerControl'
 import {
   DynamicContainerProps,
@@ -14,11 +15,16 @@ import {
 } from './ContainerProps'
 import Value from './Value'
 
-export type Tensor<Value = unknown> = Value[] | Tensor<Value>[]
+export type Tensor<Value = unknown> = Value | Tensor<Value>[]
 
-function getShape(data: Tensor): number[] {
-  if (!Array.isArray(data)) return []
-  const subDimensionSizes = Array.isArray(data[0]) ? getShape(data[0]) : []
+function getShape<Value>(data: Tensor<Value> | undefined): number[] {
+  if (data === undefined) {
+    return []
+  }
+  if (!Array.isArray(data)) {
+    return []
+  }
+  const subDimensionSizes = getShape(data[0])
   return [data.length, ...subDimensionSizes]
 }
 
@@ -66,7 +72,7 @@ export type MatrixProps<Value = unknown> = NonEditableContainerProps<
    * will show at most this many columns. Default is 5.
    */
   displayColumns?: number
-}
+} & PropsWithChildren
 
 export type DynamicMatrixProps = Pick<
   MatrixProps,
@@ -101,30 +107,41 @@ export default function Matrix<Value = unknown>({
   columnWidth = 60,
   displayColumns = 5,
   displayRows = 5,
-  ...ContainerProps
+  children,
+  ...containerProps
 }: MatrixProps<Value>) {
-  const {value, fullWidth, helperText, label, ...PrimitiveProps} =
-    useProps(ContainerProps)
-  const {editable, error} = PrimitiveProps
-
+  const {
+    value,
+    helperText,
+    label,
+    adornments,
+    focused,
+    unit,
+    onDisplayUnitChange,
+    displayUnit,
+    ...primitiveProps
+  } = useControlledProps(containerProps)
+  const {editable, fullWidth} = primitiveProps
   const valueShape = useMemo(() => getShape(value), [value])
   const [pages, setPages] = useState<number[]>(
     new Array(Math.max(0, valueShape.length - 2)).fill(0),
   )
-
   const matrixValue = useMemo(() => {
-    let result: Value[][]
-    if (valueShape.length === 1) {
+    let result: Value[][] | undefined = undefined
+    if (valueShape.length === 0) {
+      return undefined
+    } else if (valueShape.length === 1) {
       result = [value as Value[]]
     } else if (valueShape.length === 2) {
       result = value as Value[][]
-    } else if (valueShape.length > 2) {
-      result = get(value, pages)
     } else {
-      assert(false, 'Unsupported value shape')
+      result = get(value, pages)
     }
+    assert(result !== undefined, `Unsupported value shape ${valueShape}`)
     if (transpose) {
-      result = result[0].map((_, i) => result.map((row) => row[i]))
+      result = result[0].map((_, i) =>
+        (result as Value[][]).map((row) => row[i]),
+      )
     }
     return result
   }, [value, pages, valueShape, transpose])
@@ -143,11 +160,11 @@ export default function Matrix<Value = unknown>({
         style={{...style, paddingLeft: 4, paddingRight: 4, textAlign: 'center'}}
       >
         <Value
-          {...PrimitiveProps}
-          value={matrixValue[rowIndex][columnIndex]}
+          {...primitiveProps}
+          value={matrixValue?.[rowIndex][columnIndex]}
           fullWidth
         >
-          {renderValue(PrimitiveProps)}
+          {renderValue?.(primitiveProps)}
         </Value>
       </div>
     )
@@ -155,13 +172,25 @@ export default function Matrix<Value = unknown>({
 
   assert(!editable, 'Matrix does not support editing')
 
+  if (matrixValue === undefined) {
+    return (
+      <ContainerControl {...primitiveProps}>
+        <Text value={undefined} />
+      </ContainerControl>
+    )
+  }
+
   return (
     <ContainerControl
-      fullWidth={fullWidth}
-      helperText={helperText}
-      error={error}
       label={label}
+      helperText={helperText}
+      adornments={adornments}
+      focused={focused}
+      unit={unit}
+      displayUnit={displayUnit}
+      onDisplayUnitChange={onDisplayUnitChange}
       sx={{flexDirection: 'column'}}
+      {...primitiveProps}
     >
       <Box
         sx={{
@@ -220,6 +249,7 @@ export default function Matrix<Value = unknown>({
             }}
           />
         ))}
+        {children}
       </Box>
     </ContainerControl>
   )

@@ -57,7 +57,6 @@ const sharedThemeOptions = {
     MuiButton: {
       defaultProps: {
         disableElevation: true,
-        disableRipple: true,
       },
       styleOverrides: {
         root: {
@@ -114,6 +113,9 @@ const sharedThemeOptions = {
       },
     },
     MuiIconButton: {
+      defaultProps: {
+        tabIndex: -1,
+      },
       styleOverrides: {
         sizeSmall: {
           width: 32,

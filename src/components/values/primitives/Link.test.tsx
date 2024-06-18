@@ -23,17 +23,30 @@ describe('Link', () => {
       />,
     )
     const input = screen.getByDisplayValue(testValue) as HTMLInputElement
-    await userEvent.type(input, '%')
+    await userEvent.type(input, '%{enter}')
     expect(handleError).toHaveBeenCalled()
     expect(handleChange).not.toHaveBeenCalled()
 
-    await userEvent.type(input, '{backspace}')
+    handleChange.mockClear()
+    handleError.mockClear()
+    await userEvent.type(input, '{backspace}{enter}')
     expect(handleChange).toHaveBeenCalledWith(testValue)
     expect(handleError).toHaveBeenCalledWith(undefined)
 
-    await userEvent.type(input, '{backspace}'.repeat(testValue.length))
+    handleChange.mockClear()
+    handleError.mockClear()
+    await userEvent.type(
+      input,
+      '{backspace}'.repeat(testValue.length) + '{enter}',
+    )
     expect(handleChange).toHaveBeenCalledWith(undefined)
-    expect(handleError).toHaveBeenCalledWith(undefined)
+    expect(handleError).not.toHaveBeenCalled()
+
+    handleChange.mockClear()
+    handleError.mockClear()
+    await userEvent.type(input, 'wrongProtocol://nomad-lab.eu{enter}')
+    expect(handleChange).not.toHaveBeenCalled()
+    expect(handleError).toHaveBeenCalled()
   })
   it('allows to open the URL', async () => {
     const open = vi.spyOn(window, 'open')

@@ -27,9 +27,9 @@ export default function CopyToClipboard<Value = unknown>({
   createClipboardValue,
   tooltipProps,
   copiedDelay = 200,
-  ...PrimitiveProps
+  ...primitiveProps
 }: CopyToClipboardProps<Value>) {
-  const {value} = useProps<PrimitiveProps<Value>>(PrimitiveProps)
+  const {value} = useProps<PrimitiveProps<Value>>(primitiveProps)
   const [isCopied, setIsCopied] = useState(false)
   const isMounted = useMountedState()
   const clipboardValue = useMemo(() => {

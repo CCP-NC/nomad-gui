@@ -8,7 +8,7 @@ import {
 import {PropsWithChildren} from 'react'
 
 import {SxProps} from '../../../utils/types'
-import {propsContext} from '../utils/useProps'
+import PropsProvider from '../utils/PropsProvider'
 import ContainerProps from './ContainerProps'
 
 const InputLabelWithAdornments = styled(InputLabel)(({theme}) => ({
@@ -32,26 +32,16 @@ export default function ContainerControl<Value = unknown>({
   sx = {},
   ...props
 }: ContainerControlProps<Value>) {
-  const {
-    children,
-    label,
-    helperText,
-    focused,
-    adornments,
-    onBlur,
-    onFocus,
-    ...PrimitiveProps
-  } = props
-  const {fullWidth, error} = PrimitiveProps
+  const {children, label, helperText, focused, adornments, ...primitiveProps} =
+    props
+  const {fullWidth, error} = primitiveProps
   return (
-    <propsContext.Provider value={PrimitiveProps}>
+    <PropsProvider {...primitiveProps}>
       <FormControl
         fullWidth={fullWidth}
         variant='standard'
         error={error}
         focused={focused}
-        onBlur={onBlur}
-        onFocus={onFocus}
       >
         {label && (
           <InputLabelWithAdornments shrink htmlFor='input'>
@@ -71,6 +61,6 @@ export default function ContainerControl<Value = unknown>({
         </Box>
         {helperText && <FormHelperText>{helperText}</FormHelperText>}
       </FormControl>
-    </propsContext.Provider>
+    </PropsProvider>
   )
 }
