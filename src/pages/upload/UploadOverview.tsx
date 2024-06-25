@@ -20,7 +20,7 @@ export default function UploadOverview() {
       <PageTitle title={upload_name as string} />
       <Box sx={{mb: 4}}>
         <EditorContext>
-          <UploadMetadataEditor editable expandedByDefault />
+          <UploadMetadataEditor main editable />
         </EditorContext>
       </Box>
       <UploadActions>

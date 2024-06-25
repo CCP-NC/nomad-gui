@@ -5,7 +5,7 @@ const paperProps = {
   elevation: undefined,
 }
 
-const sharedThemeOptions = {
+export const sharedThemeOptions = {
   typography: {
     fontFamily: ['"Titillium Web"', 'sans-serif'].join(','),
     h1: {

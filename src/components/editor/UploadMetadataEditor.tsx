@@ -9,12 +9,20 @@ import SectionEditor from './SectionEditor'
 export type UploadMetadataEditorProps = {
   expandedByDefault?: boolean
   editable?: boolean
+  /**
+   * If true, the editor will be displayed as the main metadata editor
+   * for the page and it will be differently styled and not collapsed
+   * by default.
+   */
+  main?: boolean
 }
 
 export default function UploadMetadataEditor({
   expandedByDefault = false,
   editable = false,
+  main = false,
 }: UploadMetadataEditorProps) {
+  expandedByDefault = main ? true : expandedByDefault
   const data = useRouteData(uploadRoute) as MSectionResponse
   const layout = useMemo(
     () =>
@@ -41,6 +49,11 @@ export default function UploadMetadataEditor({
                 label: 'project name',
                 property: 'upload_name',
                 editable: editable,
+                component: {
+                  Text: {
+                    variant: main ? 'h1' : 'standard',
+                  },
+                },
               },
               {
                 type: 'custom',
@@ -101,7 +114,7 @@ export default function UploadMetadataEditor({
           },
         ],
       } as LayoutItem),
-    [editable, expandedByDefault],
+    [editable, expandedByDefault, main],
   )
 
   return <SectionEditor data={data} layout={layout} loading={false} />

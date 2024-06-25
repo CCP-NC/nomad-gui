@@ -40,6 +40,11 @@ export default function EntryMetadataEditor({
                 grow: true,
                 label: 'entry name',
                 property: 'metadata.entry_name',
+                component: {
+                  Text: {
+                    variant: 'h1',
+                  },
+                },
               },
               {
                 type: 'custom',

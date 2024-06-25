@@ -28,12 +28,9 @@ const formats: {[key in DatetimeVariant]: string} = {
 
 export type DatetimeProps = {
   variant?: DatetimeVariant
-} & TextProps
+} & Omit<TextProps, 'variant'>
 
-export type DynamicDatetimeProps = Pick<
-  DatetimeProps,
-  keyof TextProps | 'variant'
->
+export type DynamicDatetimeProps = Pick<DatetimeProps, keyof TextProps>
 
 /**
  * A primitive to display and edit for dates, times, and date times.

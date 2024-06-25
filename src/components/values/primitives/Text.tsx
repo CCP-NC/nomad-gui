@@ -1,9 +1,10 @@
-import {FormControl, Input, InputProps} from '@mui/material'
+import {Input, InputProps, styled} from '@mui/material'
 import {useCallback} from 'react'
 import {useLatest} from 'react-use'
 
 import useLocalState from '../../../hooks/useLocalState'
 import {SxProps} from '../../../utils/types'
+import {sharedThemeOptions} from '../../theme/themeOptions'
 import DisplayString, {DisplayStringProps} from '../utils/DisplayString'
 import useProps from '../utils/useProps'
 import PrimitiveProps, {DynamicPrimitiveProps} from './PrimitiveProps'
@@ -34,7 +35,21 @@ export type TextProps = PrimitiveProps<string | undefined> & {
    * or pressing enter. This callback is called when the user submits the input.
    */
   onSubmit?: (value: string) => void
+
+  variant?: 'h1' | 'h2' | 'standard'
 } & SxProps
+
+const variants = {
+  standard: Input,
+  h1: styled(Input)(({theme}) => ({
+    color: theme.palette.primary.main,
+    ...sharedThemeOptions.typography.h1,
+  })),
+  h2: styled(Input)(({theme}) => ({
+    color: theme.palette.primary.main,
+    ...sharedThemeOptions.typography.h2,
+  })),
+}
 
 export type DynamicTextProps = Pick<
   TextProps,
@@ -49,6 +64,7 @@ export type DynamicTextProps = Pick<
  * strings and allows editing in an input field.
  */
 export default function Text({
+  variant = 'standard',
   displayValue,
   displayStringProps,
   inputProps,
@@ -100,27 +116,27 @@ export default function Text({
     [handleSubmit],
   )
 
+  const InputComponent = variants[variant]
+
   if (editable) {
     return (
-      // This FormControl "shields" the input from the FormControl
-      // of the parent container. This is necessary to prevent that the
-      // input reacts to the MUI internal FormControl context.
-      <FormControl fullWidth={fullWidth} error={error}>
-        <Input
-          value={inputValue || ''}
-          onChange={handleInputChange}
-          placeholder={placeholder}
-          onBlur={handleBlur}
-          onFocus={onFocus}
-          onKeyDown={handleKeyDown}
-          sx={sx}
-          {...inputProps}
-        />
-      </FormControl>
+      <InputComponent
+        fullWidth={fullWidth}
+        error={error}
+        value={inputValue || ''}
+        onChange={handleInputChange}
+        placeholder={placeholder}
+        onBlur={handleBlur}
+        onFocus={onFocus}
+        onKeyDown={handleKeyDown}
+        sx={sx}
+        {...inputProps}
+      />
     )
   } else {
     return (
       <DisplayString
+        variant={variant === 'standard' ? 'body1' : variant}
         placeholder={placeholder}
         tooltip={displayValue && value}
         {...displayStringProps}
