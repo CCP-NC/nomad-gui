@@ -2,6 +2,7 @@ import {PropsWithChildren, useCallback} from 'react'
 
 import {SxProps} from '../../../utils/types'
 import {assert} from '../../../utils/utils'
+import VisibleOnHover from '../../VisibleOnHover'
 import * as units from '../../units/units'
 import useControlledProps from '../utils/useControlledProps'
 import ContainerControl from './ContainerControl'
@@ -67,17 +68,19 @@ export default function Value<Value = unknown>({
   )
 
   return (
-    <ContainerControl
-      sx={sx}
-      helperText={helperText}
-      label={label}
-      adornments={adornments}
-      focused={focused}
-      onDisplayUnitChange={handleDisplayUnitChange}
-      {...primitiveProps}
-    >
-      {renderValue?.(primitiveProps)}
-      {children}
-    </ContainerControl>
+    <VisibleOnHover container>
+      <ContainerControl
+        sx={sx}
+        helperText={helperText}
+        label={label}
+        adornments={adornments}
+        focused={focused}
+        onDisplayUnitChange={handleDisplayUnitChange}
+        {...primitiveProps}
+      >
+        {renderValue?.(primitiveProps)}
+        {children}
+      </ContainerControl>
+    </VisibleOnHover>
   )
 }

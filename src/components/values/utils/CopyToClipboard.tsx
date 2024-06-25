@@ -3,6 +3,7 @@ import IconButton from '@mui/material/IconButton'
 import {useCallback, useMemo, useState} from 'react'
 import {useMountedState} from 'react-use'
 
+import VisibleOnHover from '../../VisibleOnHover'
 import {Clipboard} from '../../icons'
 import PrimitiveProps, {
   DynamicPrimitiveProps,
@@ -61,14 +62,16 @@ export default function CopyToClipboard<Value = unknown>({
   }, [copiedDelay, isMounted])
 
   return (
-    <Tooltip
-      title={isCopied ? 'Copied!' : 'Copy to clipboard'}
-      onClose={handleMouseLeave}
-      {...tooltipProps}
-    >
-      <IconButton onClick={handleClick} size='small'>
-        <Clipboard />
-      </IconButton>
-    </Tooltip>
+    <VisibleOnHover>
+      <Tooltip
+        title={isCopied ? 'Copied!' : 'Copy to clipboard'}
+        onClose={handleMouseLeave}
+        {...tooltipProps}
+      >
+        <IconButton onClick={handleClick} size='small'>
+          <Clipboard />
+        </IconButton>
+      </Tooltip>
+    </VisibleOnHover>
   )
 }

@@ -1,0 +1,50 @@
+import {Box, useMediaQuery} from '@mui/material'
+import React, {PropsWithChildren, useContext, useRef} from 'react'
+import {useHoverDirty} from 'react-use'
+
+export type VisibleOnHoverProps = {
+  /**
+   * If true, the children are treated as the container that is used to
+   * capture the hover state. If false, the children are treated as the
+   * visible or not visible content depending on the nearest container.
+   * Instances without a container will always be visible.
+   */
+  container?: boolean
+} & PropsWithChildren
+
+const context = React.createContext<boolean | undefined>(undefined)
+
+/**
+ * A utility component that allows to hide and show content based on
+ * the hover state of a parent container.
+ */
+export default function VisibleOnHover({
+  container = false,
+  children,
+}: VisibleOnHoverProps) {
+  const isHovering = useContext(context)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const containerIsHovering = useHoverDirty(containerRef)
+  const canHover = useMediaQuery('(hover: hover)')
+
+  if (container) {
+    return (
+      <context.Provider value={containerIsHovering}>
+        <Box sx={{width: '100%'}} ref={containerRef}>
+          {children}
+        </Box>
+      </context.Provider>
+    )
+  } else {
+    return (
+      <Box
+        sx={{
+          width: '100%',
+          ...(isHovering === false && canHover && {display: 'none'}),
+        }}
+      >
+        {children}
+      </Box>
+    )
+  }
+}

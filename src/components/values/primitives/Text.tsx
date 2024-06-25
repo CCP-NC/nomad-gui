@@ -142,7 +142,6 @@ export default function Text({
         {...displayStringProps}
         sx={{
           padding: '4px 0 4px',
-          flexGrow: fullWidth ? 1 : 0,
           ...(error && {color: 'error.main'}),
           ...sx,
         }}

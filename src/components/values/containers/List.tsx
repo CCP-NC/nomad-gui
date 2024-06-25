@@ -10,6 +10,7 @@ import {DndProvider} from 'react-dnd'
 import {HTML5Backend} from 'react-dnd-html5-backend'
 
 import {assert} from '../../../utils/utils'
+import VisibleOnHover from '../../VisibleOnHover'
 import {Remove} from '../../icons'
 import * as units from '../../units/units'
 import PrimitiveProps from '../primitives/PrimitiveProps'
@@ -53,9 +54,11 @@ function ListItem<Value>({
           >
             {renderValue(primitiveProps)}
             {editable && onRemove && (
-              <IconButton size='small' onClick={() => onRemove(index)}>
-                <Remove />
-              </IconButton>
+              <VisibleOnHover>
+                <IconButton size='small' onClick={() => onRemove(index)}>
+                  <Remove />
+                </IconButton>
+              </VisibleOnHover>
             )}
           </SortableItem>
         </Value>

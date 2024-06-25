@@ -77,6 +77,10 @@ export default function EntryMetadataEditor({
                 type: 'quantity',
                 grow: true,
                 property: 'mainfile_path',
+                component: {
+                  Text: {},
+                  CopyToClipboard: {},
+                },
               },
               {
                 type: 'quantity',
@@ -108,7 +112,10 @@ export default function EntryMetadataEditor({
             property: 'metadata.references',
             component: {
               List: {
-                value: 'Link',
+                value: {
+                  Link: {},
+                  CopyToClipboard: {},
+                },
                 emptyValue: '',
               },
             },
