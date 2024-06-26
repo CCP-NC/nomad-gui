@@ -5,6 +5,7 @@ import {
   CardProps,
   Collapse,
   Card as MUICard,
+  styled,
 } from '@mui/material'
 import React, {useCallback, useMemo, useState} from 'react'
 
@@ -31,9 +32,35 @@ export type Card = AbstractContainer & {
    */
   expandedByDefault?: boolean
   expandTransitionTimeout?: number
+  variant?: 'standard' | 'highlighted'
 } & Pick<Partial<CardProps>, 'raised' | 'sx'>
 
-export default function CardItem({layout}: {layout: LayoutItem}) {
+const CardItemRoot = styled(MUICard, {
+  name: 'CardItem',
+  slot: 'root',
+  overridesResolver: ({ownerState}, styles) => {
+    return [
+      styles.root,
+      ownerState.variant === 'standard' && styles.standard,
+      ownerState.variant === 'highlighted' && styles.highlighted,
+    ]
+  },
+})<{
+  ownerState: CardItemOwnerState
+}>(() => ({
+  width: '100%',
+  height: '100%',
+}))
+
+export type CardItemProps = {
+  layout: LayoutItem
+}
+
+export type CardItemOwnerState = {
+  variant: Card['variant']
+}
+
+export default function CardItem({layout}: CardItemProps) {
   const card = layout as Card
   const {
     type,
@@ -41,7 +68,7 @@ export default function CardItem({layout}: {layout: LayoutItem}) {
     collapsedChildren,
     expandedByDefault,
     expandTransitionTimeout,
-    sx: cardSx = {},
+    variant = 'standard',
     ...cardProps
   } = card
   const [expanded, setExpanded] = useState(
@@ -75,7 +102,7 @@ export default function CardItem({layout}: {layout: LayoutItem}) {
     return actions
   }, [collapsedChildren, action, handleExpand, expanded])
   return (
-    <MUICard sx={{width: '100%', height: '100%', ...cardSx}} {...cardProps}>
+    <CardItemRoot ownerState={{variant: variant}} {...cardProps}>
       {title && (
         <CardHeader
           title={title}
@@ -106,6 +133,6 @@ export default function CardItem({layout}: {layout: LayoutItem}) {
           )}
         </CardContent>
       </Collapse>
-    </MUICard>
+    </CardItemRoot>
   )
 }

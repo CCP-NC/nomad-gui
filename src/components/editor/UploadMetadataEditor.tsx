@@ -28,11 +28,7 @@ export default function UploadMetadataEditor({
     () =>
       ({
         type: 'card',
-        sx: {
-          backgroundColor: 'background.focus',
-          border: 'none',
-          height: 'initial',
-        },
+        variant: 'highlighted',
         expandedByDefault: expandedByDefault,
         collapsedChildren: [
           {

@@ -111,6 +111,7 @@ const NavItemLabel = styled(Typography, {name: 'NavItem', slot: 'label'})<{
   textAlign: 'left',
   overflow: 'clip',
   textOverflow: 'ellipsis',
+  width: '100%',
   whiteSpace: 'nowrap',
   ...(variant === 'menuItem' && {
     textTransform: 'uppercase',

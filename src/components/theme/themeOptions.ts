@@ -1,11 +1,11 @@
-import {AppBarProps, PaperProps, createTheme} from '@mui/material'
+import {AppBarProps, PaperProps, ThemeOptions, createTheme} from '@mui/material'
 
 const paperProps = {
   variant: 'outlined',
   elevation: undefined,
 }
 
-export const sharedThemeOptions = {
+export const sharedThemeOptions: ThemeOptions = {
   typography: {
     fontFamily: ['"Titillium Web"', 'sans-serif'].join(','),
     h1: {
@@ -172,6 +172,41 @@ export const sharedThemeOptions = {
         },
       },
     },
+    MuiInput: {
+      styleOverrides: {
+        root: ({theme}) => ({
+          // backgroundColor:
+          //   theme.palette.mode === 'light'
+          //     ? 'rgba(0,0,0,0.07)'
+          //     : 'rgba(255,255,255,0.05)',
+          // paddingLeft: 8,
+          // paddingRight: 8,
+          // marginTop: 4,
+          // borderTopLeftRadius: '4px',
+          // borderTopRightRadius: '4px',
+          '&:before': {
+            borderBottomColor: theme.palette.action.focus,
+          },
+        }),
+      },
+    },
+    NavAbout: {
+      styleOverrides: {
+        root: ({theme}) => ({
+          backgroundColor: theme.palette.background.highlight,
+          border: `1px solid ${theme.palette.action.focus}`,
+        }),
+      },
+    },
+    CardItem: {
+      styleOverrides: {
+        standard: {},
+        highlighted: ({theme}) => ({
+          backgroundColor: theme.palette.background.highlight,
+          // border: 'none',
+        }),
+      },
+    },
   },
 }
 
@@ -190,9 +225,9 @@ export const lightTheme = createTheme({
       dark: '#00533e',
     },
     background: {
-      paper: '#F1F1F4',
+      paper: '#F7F7F9',
       default: '#FDFDFD',
-      focus: '#D1D1E0',
+      highlight: '#EFEFF7',
     },
     text: {
       primary: '#1D1D1D',
@@ -221,7 +256,7 @@ export const darkTheme = createTheme({
     background: {
       paper: '#181B1F',
       default: '#121212',
-      focus: '#393A46',
+      highlight: '#25262d',
     },
     text: {
       primary: 'rgba(255,255,255,0.85)',

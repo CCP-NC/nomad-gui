@@ -1,5 +1,5 @@
 import ArrowBackIcon from '@mui/icons-material/ChevronLeft'
-import {Box, Button, Typography} from '@mui/material'
+import {Box, Button, Typography, styled} from '@mui/material'
 import {PropsWithChildren} from 'react'
 
 import Link from '../../components/routing/Link'
@@ -11,6 +11,19 @@ export type NavAboutProps = {
   overviewUrl?: string
 } & PropsWithChildren
 
+const NavAboutRoot = styled(Box, {
+  name: 'NavAbout',
+  slot: 'root',
+})(({theme}) => ({
+  padding: theme.spacing(1),
+  paddingLeft: theme.spacing(2),
+  paddingRight: theme.spacing(2),
+  marginLeft: theme.spacing(1),
+  marginRight: theme.spacing(1),
+  borderRadius: theme.spacing(1),
+  backgroundColor: theme.palette.background.highlight,
+}))
+
 export default function NavAbout({
   label,
   title,
@@ -18,15 +31,7 @@ export default function NavAbout({
   children,
 }: NavAboutProps) {
   return (
-    <Box
-      sx={{
-        paddingY: 1,
-        paddingX: 2,
-        marginX: 1,
-        backgroundColor: (theme) => theme.palette.background.focus,
-        borderRadius: 2,
-      }}
-    >
+    <NavAboutRoot>
       <Typography variant='overline'>{label}</Typography>
       <Box sx={{marginBottom: 1, marginTop: 0.5}}>
         <Text
@@ -58,6 +63,6 @@ export default function NavAbout({
           variant='contained'
         >{`go to ${label} overview`}</Button>
       )}
-    </Box>
+    </NavAboutRoot>
   )
 }

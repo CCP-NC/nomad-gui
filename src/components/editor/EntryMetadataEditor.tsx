@@ -20,11 +20,8 @@ export default function EntryMetadataEditor({
     () =>
       ({
         type: 'card',
-        sx: {
-          backgroundColor: 'background.focus',
-          border: 'none',
-        },
-        expandedByDefault: expandedByDefault,
+        variant: 'highlighted',
+        expandedByDefault,
         collapsedChildren: [
           {
             type: 'container',

@@ -637,12 +637,16 @@ const data = {
                         xs: 12,
                         label: 'total energy',
                         property: 'energy_total',
+                        unit: 'J',
+                        displayUnit: 'eV',
+                        editable: true,
                         component: {
                           Numeral: {
                             options: {
                               notation: 'scientific',
                             },
                           },
+                          Unit: {},
                         },
                       },
                     ],

@@ -43,11 +43,15 @@ const variants = {
   standard: Input,
   h1: styled(Input)(({theme}) => ({
     color: theme.palette.primary.main,
-    ...sharedThemeOptions.typography.h1,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ...(sharedThemeOptions as any).typography.h1,
+    lineHeight: '1em',
   })),
   h2: styled(Input)(({theme}) => ({
     color: theme.palette.primary.main,
-    ...sharedThemeOptions.typography.h2,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ...(sharedThemeOptions as any).typography.h2,
+    lineHeight: '1em',
   })),
 }
 

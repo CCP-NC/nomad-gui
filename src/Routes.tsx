@@ -8,6 +8,7 @@ import Router from './components/routing/Router'
 import loader from './components/routing/loader'
 import Analyze from './pages/Analyze.mdx'
 import Explore from './pages/Explore.mdx'
+import documentationRoute from './pages/documentation/documentationRoute'
 import groupsRoute from './pages/groups/groupsRoute'
 import homeRoute from './pages/home/homeRoute'
 import uploadsRoute from './pages/uploads/uploadsRoute'
@@ -29,6 +30,7 @@ const rootRoute = {
     groupsRoute,
     mdxPageRoute('explore', Explore),
     mdxPageRoute('analyze', Analyze),
+    documentationRoute,
   ],
 }
 

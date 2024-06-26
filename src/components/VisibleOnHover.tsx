@@ -39,7 +39,6 @@ export default function VisibleOnHover({
     return (
       <Box
         sx={{
-          width: '100%',
           ...(isHovering === false && canHover && {display: 'none'}),
         }}
       >
