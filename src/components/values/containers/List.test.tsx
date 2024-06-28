@@ -3,12 +3,11 @@ import userEvent from '@testing-library/user-event'
 import {act} from 'react-dom/test-utils'
 import {vi} from 'vitest'
 
-import Numeral from '../primitives/Numeral'
 import PrimitiveProps from '../primitives/PrimitiveProps'
 import Text from '../primitives/Text'
-import Unit from '../utils/Unit'
+import useProps from '../utils/useProps'
 import List, {ListProps} from './List'
-import {TestContainer, TestError} from './testComponents.helper'
+import {TestError} from './testComponents.helper'
 
 describe('List', () => {
   describe.each([['block'], ['inline']])('%s', (variant) => {
@@ -26,20 +25,42 @@ describe('List', () => {
     it('renders without value', () => {
       render(<List value={undefined} renderValue={() => <Text />} />)
     })
-    it('renders all control elements', () => {
+    it.each([['with error'], ['without error']])(
+      'renders all control elements %s',
+      (description) => {
+        render(
+          <List
+            variant={variant as ListProps['variant']}
+            label='Label'
+            helperText='Helper text'
+            error={description === 'with error'}
+            value={[]}
+            renderValue={() => <Text />}
+            editable
+          />,
+        )
+
+        if (description === 'with error') {
+          expect(screen.getByText('Label')).toHaveClass('Mui-error')
+          expect(screen.getByText('Helper text')).toHaveClass('Mui-error')
+        } else {
+          expect(screen.getByText('Label')).not.toHaveClass('Mui-error')
+          expect(screen.getByText('Helper text')).not.toHaveClass('Mui-error')
+        }
+      },
+    )
+    it('shows label, but not helper text on non editable', () => {
       render(
         <List
           variant={variant as ListProps['variant']}
           label='Label'
           helperText='Helper text'
-          error
           value={[]}
           renderValue={() => <Text />}
         />,
       )
-
-      expect(screen.getByText('Label')).toHaveClass('Mui-error')
-      expect(screen.getByText('Helper text')).toHaveClass('Mui-error')
+      expect(screen.getByText('Label')).toBeInTheDocument()
+      expect(screen.queryByText('Helper text')).not.toBeInTheDocument()
     })
     it('allows to change values', async () => {
       const handleChange = vi.fn()
@@ -70,7 +91,7 @@ describe('List', () => {
           placeholder='placeholder'
         />,
       )
-      const addButton = screen.getByRole('button', {name: 'add'})
+      const addButton = screen.getByRole('button', {name: 'add item'})
       await userEvent.click(addButton)
       expect(handleChange).toHaveBeenCalledWith(['one', 'two', ''])
     })
@@ -123,11 +144,12 @@ describe('List', () => {
   })
   it('re-renders only the changed item', async () => {
     const hasRendered = vi.fn()
-    const renderValue = ({value}: PrimitiveProps<number>) => {
+    function Value() {
+      const {value} = useProps<PrimitiveProps<string>>()
       hasRendered(value)
       return ''
     }
-
+    const renderValue = () => <Value />
     const {rerender} = render(<List value={[1, 2]} renderValue={renderValue} />)
     expect(hasRendered).toHaveBeenCalledTimes(2)
     hasRendered.mockClear()
@@ -135,149 +157,6 @@ describe('List', () => {
     rerender(<List value={[1, 3]} renderValue={renderValue} />)
     expect(hasRendered).toHaveBeenCalledTimes(1)
     expect(hasRendered).toHaveBeenCalledWith(3)
-  })
-  it.each([
-    ['unit locked', true, '0.01', [0.01]],
-    ['unit unlocked', false, '0.01', [0.01]], // lists should locked unit
-    ['unit no locked state', undefined, '0.01', [0.01]],
-  ])(
-    'manages display unit with %s',
-    async (description, displayUnitLocked, output, result) => {
-      const handleChange = vi.fn()
-      const handleError = vi.fn()
-      const handleDisplayUnitChange = vi.fn()
-      render(
-        <TestContainer value={[1]} onChange={handleChange}>
-          <List
-            editable
-            onDisplayUnitChange={handleDisplayUnitChange}
-            displayUnitLocked={displayUnitLocked}
-            onError={handleError}
-            unit='m'
-            renderValue={() => <Numeral />}
-          />
-        </TestContainer>,
-      )
-      const inputElement = screen.getByDisplayValue(1) as HTMLInputElement
-      await userEvent.type(inputElement, `cm{enter}`)
-      expect(screen.getByDisplayValue(output)).toBeInTheDocument()
-      expect(handleError).not.toHaveBeenCalled()
-      expect(handleChange).toHaveBeenCalledWith(result)
-      // lists should force display unit locked behaviour from Numerals
-      expect(handleDisplayUnitChange).not.toHaveBeenCalled()
-    },
-  )
-  it.each([
-    ['unit locked', true],
-    ['unit unlocked', false],
-    ['unit locked state', undefined],
-  ])(
-    'manages display unit from Unit for each value with %s',
-    async (description, displayUnitLocked) => {
-      const handleChange = vi.fn()
-      const handleError = vi.fn()
-      const handleDisplayUnitChange = vi.fn()
-
-      render(
-        <TestContainer value={[1]} onChange={handleChange}>
-          <List
-            editable
-            onDisplayUnitChange={handleDisplayUnitChange}
-            displayUnitLocked={displayUnitLocked}
-            onError={handleError}
-            unit='m'
-            renderValue={() => <Unit />}
-          />
-        </TestContainer>,
-      )
-
-      const inputElement = screen.getByDisplayValue('m') as HTMLInputElement
-      await userEvent.type(inputElement, `{backspace}cm{enter}`)
-      expect(handleError).not.toHaveBeenCalled()
-      // lists should always pass displayUnitLocked and therefore we always
-      // expect the locked behaviour
-      expect(handleChange).not.toHaveBeenCalled()
-      // lists should not forward changes to display unit changes from
-      // individual list item
-      expect(handleDisplayUnitChange).not.toHaveBeenCalled()
-    },
-  )
-  it('manages displayUnitLocked from Unit for each value', async () => {
-    const handleDisplayUnitLockedChange = vi.fn()
-
-    render(
-      <List
-        editable
-        onDisplayUnitLockedChange={handleDisplayUnitLockedChange}
-        displayUnitLocked={false}
-        value={[1]}
-        unit='m'
-        renderValue={() => <Unit />}
-      />,
-    )
-
-    const button = screen.getByRole('button', {name: 'lock'})
-    await userEvent.click(button)
-    // list should not pass the displayUnitLocked change of individual
-    // list items to the parent
-    expect(handleDisplayUnitLockedChange).not.toHaveBeenCalled()
-  })
-  it.each([
-    ['unit locked', true, [0.01]],
-    ['unit unlocked', false, [0.01]],
-    ['unit no locked state', undefined, [0.01]],
-  ])(
-    'manages display unit from Unit for the whole List with %s',
-    async (description, displayUnitLocked, result) => {
-      const handleChange = vi.fn()
-      const handleError = vi.fn()
-      const handleDisplayUnitChange = vi.fn()
-
-      render(
-        <TestContainer value={[1]} onChange={handleChange}>
-          <List
-            editable
-            onDisplayUnitChange={handleDisplayUnitChange}
-            displayUnitLocked={displayUnitLocked}
-            onError={handleError}
-            unit='m'
-            renderValue={() => 'nothing'}
-          >
-            <Unit />
-          </List>
-        </TestContainer>,
-      )
-
-      const inputElement = screen.getByDisplayValue('m') as HTMLInputElement
-      await userEvent.type(inputElement, `{backspace}cm{enter}`)
-      expect(handleError).not.toHaveBeenCalled()
-      if (displayUnitLocked === false) {
-        expect(handleChange).toHaveBeenCalledWith(result)
-      } else {
-        expect(handleChange).not.toHaveBeenCalled()
-      }
-      expect(handleDisplayUnitChange).toHaveBeenCalledWith('cm')
-    },
-  )
-  it('manages displayUnitLocked from Unit for each value', async () => {
-    const handleDisplayUnitLockedChange = vi.fn()
-
-    render(
-      <List
-        editable
-        onDisplayUnitLockedChange={handleDisplayUnitLockedChange}
-        displayUnitLocked={false}
-        value={[1]}
-        unit='m'
-        renderValue={() => 'nothing'}
-      >
-        <Unit />
-      </List>,
-    )
-
-    const button = screen.getByRole('button', {name: 'lock'})
-    await userEvent.click(button)
-    expect(handleDisplayUnitLockedChange).toHaveBeenCalledWith(true)
   })
   it('shows errors', async () => {
     render(
@@ -300,34 +179,17 @@ describe('List', () => {
     render(
       <List
         editable
-        value={[1]}
-        unit={'m'}
-        renderValue={() => (
-          <>
-            <Numeral />
-            <Unit />
-          </>
-        )}
+        value={['one']}
+        renderValue={() => <Text />}
         label='Label'
-      >
-        <Unit />
-      </List>,
+      />,
     )
     const label = screen.getByText('Label')
-    const numeral = screen.getByDisplayValue(1)
-    const units = screen.getAllByDisplayValue('m')
+    const text = screen.getByDisplayValue('one')
     expect(label).not.toHaveClass('Mui-focused')
-    act(() => fireEvent.focus(numeral))
+    act(() => fireEvent.focus(text))
     expect(label).toHaveClass('Mui-focused')
-    act(() => fireEvent.blur(numeral))
-    expect(label).not.toHaveClass('Mui-focused')
-    act(() => fireEvent.focus(units[0]))
-    expect(label).toHaveClass('Mui-focused')
-    act(() => fireEvent.blur(units[0]))
-    expect(label).not.toHaveClass('Mui-focused')
-    act(() => fireEvent.focus(units[1]))
-    expect(label).toHaveClass('Mui-focused')
-    act(() => fireEvent.blur(units[1]))
+    act(() => fireEvent.blur(text))
     expect(label).not.toHaveClass('Mui-focused')
   })
 })

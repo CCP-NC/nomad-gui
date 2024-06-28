@@ -1,15 +1,14 @@
 import {
   Autocomplete,
   AutocompleteProps,
-  IconButton,
   TextField,
+  TextFieldProps,
 } from '@mui/material'
 import {Unit} from 'mathjs'
 import {useCallback, useMemo} from 'react'
 
 import useLocalState from '../../hooks/useLocalState'
 import {SxProps} from '../../utils/types'
-import {Locked, Unlocked} from '../icons'
 import {getUnits, unit as mathjsUnit, parseUnitString} from './units'
 
 export type UnitSelectProps = {
@@ -34,34 +33,27 @@ export type UnitSelectProps = {
    */
   onError?: (error: string | undefined) => void
   /**
-   * If a value is provided, the component will show the locked
-   * state accordingly. If the value is undefined, the locked state
-   * is not shown and cannot be changed.
-   */
-  locked?: boolean
-  /**
-   * A callback to control the locked state.
-   */
-  onLockedChange?: (locked: boolean) => void
-  /**
    * Additional units to provide as choices in the unit selection.
    */
   additionalUnitOptions?: string[]
-  /**
-   *
-   */
+
   autocompleteProps?: Partial<AutocompleteProps<string, false, true, true>>
+
+  textFieldProps?: Partial<TextFieldProps>
 } & SxProps
 
+/**
+ * A controlled auto complete component to select compatible units based on a given
+ * base unit.
+ */
 export default function UnitSelect({
   unit,
   onChange,
   error,
   onError,
-  locked,
-  onLockedChange,
   additionalUnitOptions = [],
   autocompleteProps,
+  textFieldProps,
   sx = {},
 }: UnitSelectProps) {
   const formatUnit = useCallback((unit: Unit) => unit.formatUnits(), [])
@@ -109,20 +101,6 @@ export default function UnitSelect({
     ]
   }, [unit, compatibleUnits, additionalUnitOptions])
 
-  const handleLockedClicked = useCallback(
-    (event: React.MouseEvent<HTMLButtonElement>) => {
-      event.stopPropagation()
-      onLockedChange?.(!locked)
-    },
-    [locked, onLockedChange],
-  )
-
-  const lockedAdornment = locked !== undefined && (
-    <IconButton size='small' onClick={handleLockedClicked} aria-label='lock'>
-      {locked ? <Locked /> : <Unlocked />}
-    </IconButton>
-  )
-
   return (
     <Autocomplete
       sx={sx}
@@ -130,7 +108,6 @@ export default function UnitSelect({
       freeSolo
       disableClearable
       includeInputInList
-      autoSelect
       openOnFocus
       options={options}
       value={inputValue}
@@ -140,15 +117,7 @@ export default function UnitSelect({
       }}
       popupIcon={null}
       renderInput={(props) => (
-        <TextField
-          {...props}
-          error={!!error}
-          InputProps={{
-            ...props.InputProps,
-            endAdornment: lockedAdornment,
-          }}
-          variant='standard'
-        />
+        <TextField {...props} {...textFieldProps} error={!!error} />
       )}
     />
   )

@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event'
 import {vi} from 'vitest'
 
 import Numeral from '../primitives/Numeral'
-import Unit from '../utils/Unit'
 import Matrix, {MatrixProps} from './Matrix'
 
 describe('Matrix', () => {
@@ -77,14 +76,13 @@ describe('Matrix', () => {
         unit='m'
         renderValue={() => <Numeral />}
         onDisplayUnitChange={handleDisplayUnitChange}
-      >
-        <Unit />
-      </Matrix>,
+      />,
     )
     const inputElement = screen.getByDisplayValue('m') as HTMLInputElement
     await userEvent.type(inputElement, `{backspace}cm{enter}`)
     expect(handleDisplayUnitChange).toHaveBeenCalledWith('cm')
     expect(screen.getByText('100')).toBeInTheDocument()
+    expect(screen.queryByRole('button', {name: 'lock'})).not.toBeInTheDocument()
   })
   it('shows focus with label color', async () => {
     render(
@@ -93,9 +91,7 @@ describe('Matrix', () => {
         unit={'m'}
         renderValue={() => <Numeral />}
         label='Label'
-      >
-        <Unit />
-      </Matrix>,
+      />,
     )
     const label = screen.getByText('Label')
     const unit = screen.getByDisplayValue('m')

@@ -8,7 +8,7 @@ export const propsContext = createContext<unknown>({})
  * from the `PropsProvider`. The argument props are prioritized.
  */
 export default function useProps<PropsType = unknown>(
-  props: Partial<PropsType>,
+  props?: Partial<PropsType>,
 ): PropsType {
   const contextProps = useContext(propsContext) as PropsType
   return {

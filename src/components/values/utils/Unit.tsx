@@ -1,14 +1,24 @@
+import {Box, IconButton} from '@mui/material'
 import {Unit as MathjsUnit} from 'mathjs'
 import {useCallback, useMemo} from 'react'
 
 import {assert} from '../../../utils/utils'
+import {Linked, Unlinked} from '../../icons'
 import UnitSelect from '../../units/UnitSelect'
 import * as units from '../../units/units'
 import ContainerProps from '../containers/ContainerProps'
 import useProps from './useProps'
 
-export default function Unit({...props}: ContainerProps<unknown>) {
+export type UnitProps = {
+  variant?: 'editable' | 'standard'
+} & ContainerProps<unknown>
+
+/**
+ * A unit select action for numeral values.
+ */
+export default function Unit({variant = 'editable', ...props}: UnitProps) {
   const {
+    label,
     error,
     onError,
     displayUnitLocked,
@@ -29,8 +39,7 @@ export default function Unit({...props}: ContainerProps<unknown>) {
       onBlur,
       onFocus,
       sx: {
-        marginLeft: 1,
-        width: 120,
+        width: 80,
       },
     }),
     [onBlur, onFocus],
@@ -43,15 +52,50 @@ export default function Unit({...props}: ContainerProps<unknown>) {
     [onDisplayUnitChange],
   )
 
+  const handleLockedClicked = useCallback(
+    (event: React.MouseEvent<HTMLButtonElement>) => {
+      event.stopPropagation()
+      onDisplayUnitLockedChange?.(!displayUnitLocked)
+    },
+    [displayUnitLocked, onDisplayUnitLockedChange],
+  )
+
+  const lockedButton = displayUnitLocked !== undefined && (
+    <IconButton size='small' onClick={handleLockedClicked} aria-label='lock'>
+      {displayUnitLocked ? <Linked /> : <Unlinked />}
+    </IconButton>
+  )
+
   return (
-    <UnitSelect
-      unit={unitValue}
-      onChange={handleChange}
-      error={error}
-      onError={onError}
-      locked={displayUnitLocked}
-      onLockedChange={onDisplayUnitLockedChange}
-      autocompleteProps={autocompleteProps}
-    />
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        flexDirection: 'row',
+        flexWrap: 'nowrap',
+      }}
+    >
+      {lockedButton}
+      <UnitSelect
+        unit={unitValue}
+        onChange={handleChange}
+        error={error}
+        onError={onError}
+        autocompleteProps={autocompleteProps}
+        textFieldProps={{
+          size: 'small',
+          margin: 'none',
+          ...(variant === 'editable'
+            ? {
+                variant: 'filled',
+                label: label && 'unit',
+                hiddenLabel: !label,
+              }
+            : {
+                variant: 'standard',
+              }),
+        }}
+      />
+    </Box>
   )
 }

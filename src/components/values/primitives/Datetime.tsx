@@ -1,4 +1,3 @@
-import {useFormControl} from '@mui/material'
 import {
   DatePicker,
   DateTimePicker,
@@ -9,6 +8,7 @@ import 'dayjs/locale/en'
 import {useCallback} from 'react'
 
 import useLocalState from '../../../hooks/useLocalState'
+import ContainerProps from '../containers/ContainerProps'
 import useProps from '../utils/useProps'
 import Text, {TextProps} from './Text'
 
@@ -38,8 +38,18 @@ export type DynamicDatetimeProps = Pick<DatetimeProps, keyof TextProps>
  * You can only use this primitive within a LocalizationProvider.
  */
 export default function Datetime({variant = 'date', ...props}: DatetimeProps) {
-  const {editable, value, error, onChange, fullWidth, onError, placeholder} =
-    useProps(props)
+  const {
+    editable,
+    value,
+    error,
+    onChange,
+    fullWidth,
+    onError,
+    placeholder,
+    onFocus,
+    onBlur,
+  } = useProps(props)
+  const {label} = useProps<ContainerProps>()
   const toPickerValue = useCallback(
     (value: string | undefined) =>
       value === undefined ? undefined : dayjs(value),
@@ -62,11 +72,6 @@ export default function Datetime({variant = 'date', ...props}: DatetimeProps) {
     }
   }
 
-  // Cast to any because MUI is not exposing all functions including
-  // onBlur and onFocus. This is a workaround to avoid TypeScript errors.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const formControlState = useFormControl() as any
-
   const Component = components[variant]
 
   if (editable) {
@@ -77,11 +82,14 @@ export default function Datetime({variant = 'date', ...props}: DatetimeProps) {
         onChange={handleChange}
         slotProps={{
           textField: {
+            label: label,
+            hiddenLabel: !label,
             fullWidth: fullWidth,
-            variant: 'standard',
+            variant: 'filled',
+            size: 'small',
             error: error,
-            onBlur: formControlState?.onBlur,
-            onFocus: formControlState?.onFocus,
+            onBlur,
+            onFocus,
             ...(placeholder && {placeholder: placeholder}),
           },
           openPickerButton: {size: 'small'},

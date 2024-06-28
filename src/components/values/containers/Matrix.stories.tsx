@@ -1,7 +1,6 @@
 import type {Meta, StoryObj} from '@storybook/react'
 
 import Numeral from '../primitives/Numeral'
-import Unit from '../utils/Unit'
 import {baseDecorator} from '../utils/storyDecorators.helper'
 import Matrix from './Matrix'
 
@@ -53,6 +52,14 @@ export const FullWidth: Story = {
   },
 }
 
+export const NoValue: Story = {
+  args: {
+    ...defaultArgs,
+    value: undefined,
+    placeholder: 'No value',
+  },
+}
+
 export const CustomWidth: Story = {
   args: {
     ...defaultArgs,
@@ -98,7 +105,6 @@ export const WithUnit: Story = {
     ...defaultArgs,
     unit: 'm',
     label: 'label',
-    children: <Unit />,
     columnWidth: 100,
   },
 }

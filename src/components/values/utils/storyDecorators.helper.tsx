@@ -27,13 +27,13 @@ export function baseDecorator(Story: StoryFn) {
  * Provides state and controls value container props like value, display unit,
  * and error.
  */
-export function editorDecorator<Value, ItemValue>(
+export function editorDecorator<Value>(
   Story: StoryFn,
   {
     args,
     parameters,
   }: {
-    args: ContainerProps<Value, ItemValue>
+    args: ContainerProps<Value>
     parameters: Parameters
   },
 ) {

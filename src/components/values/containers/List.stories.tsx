@@ -55,7 +55,7 @@ export const InlineEditable: Story = {
     variant: 'inline',
     fullWidth: false,
     editable: true,
-    renderValue: () => <Text sx={{width: 50}} />,
+    renderValue: () => <Text sx={{width: 100}} />,
   },
 }
 
@@ -89,6 +89,15 @@ export const InitialWidth: Story = {
 }
 
 export const FormControl: Story = {
+  args: {
+    ...defaultArgs,
+    helperText: 'Helper text',
+    label: 'label',
+    editable: false,
+  },
+}
+
+export const EditableFormControl: Story = {
   args: {
     ...defaultArgs,
     helperText: 'Helper text',

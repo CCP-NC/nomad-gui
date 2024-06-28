@@ -41,11 +41,11 @@ export default function useLocalState<O, I = O>(
 
   const render = useRender()
   const stateRef = useRef<I>()
-  const transformedValue = useMemo(
-    () =>
-      transform ? transform(value, stateRef.current) : (value as unknown as I),
-    [stateRef, value, transform],
-  )
+  const transformedValue = useMemo(() => {
+    return transform
+      ? transform(value, stateRef.current)
+      : (value as unknown as I)
+  }, [stateRef, value, transform])
   const previousValue = usePrevious(transformedValue)
 
   if (previousValue !== transformedValue) {

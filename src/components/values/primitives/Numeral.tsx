@@ -1,8 +1,12 @@
+import {Stack} from '@mui/material'
 import {useCallback, useMemo} from 'react'
+import {useLatest} from 'react-use'
 
 import useLocalState from '../../../hooks/useLocalState'
+import {assert} from '../../../utils/utils'
 import * as units from '../../units/units'
 import {parseUnitString} from '../../units/units'
+import Unit from '../utils/Unit'
 import useProps from '../utils/useProps'
 import PrimitiveProps, {DynamicPrimitiveProps} from './PrimitiveProps'
 import Text, {DynamicTextProps, TextProps} from './Text'
@@ -36,21 +40,62 @@ const standardEditableFormat = Intl.NumberFormat(undefined, {
 }).format
 
 /**
- * A primitive to display and edit numbers.
+ * A primitive to display and edit numbers (with units).
  */
 export default function Numeral({options, ...props}: NumeralProps) {
   const {
     value,
     onChange,
-    onError,
+    fullWidth,
     unit,
-    displayUnit: displayUnitOrUndefined,
+    hiddenUnit,
+    displayUnit: controlledDisplayUnit,
     onDisplayUnitChange,
-    displayUnitLocked,
+    displayUnitLocked: controlledDisplayUnitLocked,
+    onDisplayUnitLockedChange,
     ...textProps
   } = useProps(props)
-  const {editable} = textProps
-  const displayUnit = displayUnitOrUndefined || unit
+  const {onError, editable, error} = textProps
+  const errorLatest = useLatest(error)
+  const [displayUnit, setDisplayUnit] = useLocalState(
+    controlledDisplayUnit || unit,
+    {
+      onChange: onDisplayUnitChange,
+    },
+  )
+  const [displayUnitLocked, setDisplayUnitLocked] = useLocalState(
+    controlledDisplayUnitLocked === undefined
+      ? true
+      : controlledDisplayUnitLocked,
+    {
+      onChange: onDisplayUnitLockedChange,
+    },
+  )
+
+  const handleDisplayUnitChange = useCallback(
+    (changedDisplayUnit: string) => {
+      assert(unit !== undefined, 'unit must be a unit')
+      assert(displayUnit !== undefined, 'displayUnit must be defined')
+
+      if (!displayUnitLocked) {
+        onChange?.(
+          units
+            .unit(
+              units
+                .unit(value as number, unit)
+                .to(displayUnit)
+                .toNumber(),
+              changedDisplayUnit,
+            )
+            .to(unit)
+            .toNumber(),
+        )
+      }
+      setDisplayUnit?.(changedDisplayUnit)
+    },
+    [displayUnitLocked, value, onChange, unit, displayUnit, setDisplayUnit],
+  )
+
   const displayFormat = useMemo(
     () =>
       Intl.NumberFormat(undefined, options || {maximumSignificantDigits: 12})
@@ -63,6 +108,7 @@ export default function Numeral({options, ...props}: NumeralProps) {
         return ''
       }
       if (displayUnit) {
+        assert(unit !== undefined, 'unit must be defined to use displayUnit')
         value = units.unit(value, unit).to(displayUnit).toNumber()
       }
       if (editable) {
@@ -84,6 +130,15 @@ export default function Numeral({options, ...props}: NumeralProps) {
     [format, displayUnit],
   )
 
+  const handleError = useCallback(
+    (changedError: string | undefined) => {
+      if (errorLatest.current || changedError !== undefined) {
+        onError?.(changedError)
+      }
+    },
+    [onError, errorLatest],
+  )
+
   const [textValue, setTextValue] = useLocalState(value, {
     transform: transformToTextValue,
   })
@@ -91,6 +146,7 @@ export default function Numeral({options, ...props}: NumeralProps) {
     (textValue: string | undefined) => {
       if (!textValue) {
         onChange?.(undefined)
+        handleError(undefined)
         return
       }
       if (unit) {
@@ -100,37 +156,37 @@ export default function Numeral({options, ...props}: NumeralProps) {
           containsUnit,
         } = parseUnitString(textValue, displayUnit)
         if (error || unitValue === undefined) {
-          onError?.(error)
+          handleError(error)
           return
         }
         let changedUnit
         if (containsUnit) {
           changedUnit = unitValue.formatUnits()
           if (!displayUnitLocked) {
-            onDisplayUnitChange?.(changedUnit)
+            handleDisplayUnitChange(changedUnit)
           }
         }
-        onError?.(undefined)
+        handleError(undefined)
         const changedValue = unitValue.to(unit).toNumber()
         onChange?.(changedValue)
-        setTextValue(format(changedValue, changedUnit))
+        setTextValue(format(changedValue, changedUnit || displayUnit))
       } else {
         const numberValue = Number(textValue)
         if (Number.isNaN(numberValue)) {
-          onError?.('Invalid number')
+          handleError('Invalid number')
         } else {
-          onError?.(undefined)
+          handleError(undefined)
           onChange?.(numberValue)
         }
       }
     },
     [
-      onError,
+      handleError,
       onChange,
       unit,
       displayUnit,
       displayUnitLocked,
-      onDisplayUnitChange,
+      handleDisplayUnitChange,
       format,
       setTextValue,
     ],
@@ -150,12 +206,33 @@ export default function Numeral({options, ...props}: NumeralProps) {
     [validate],
   )
 
+  const showUnit = (unit || displayUnit) && !hiddenUnit
+
   return (
-    <Text
-      value={textValue}
-      onInputChange={handleTextInputChange}
-      onSubmit={handleTextSubmit}
-      {...textProps}
-    />
+    <Stack
+      direction='row'
+      width={fullWidth ? '100%' : undefined}
+      alignItems='center'
+      spacing={editable ? 0 : 1}
+    >
+      <Text
+        fullWidth={editable}
+        value={textValue}
+        onInputChange={handleTextInputChange}
+        onSubmit={handleTextSubmit}
+        {...textProps}
+      />
+      {showUnit && (
+        <Unit
+          unit={unit}
+          displayUnit={displayUnit}
+          displayUnitLocked={editable ? displayUnitLocked : undefined}
+          onDisplayUnitChange={handleDisplayUnitChange}
+          onDisplayUnitLockedChange={setDisplayUnitLocked}
+          onError={handleError}
+          variant={editable ? 'editable' : 'standard'}
+        />
+      )}
+    </Stack>
   )
 }

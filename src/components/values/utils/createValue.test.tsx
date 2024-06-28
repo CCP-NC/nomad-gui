@@ -77,6 +77,6 @@ describe('createValue', () => {
     render(element)
     expect(screen.getByDisplayValue('1')).toBeInTheDocument()
     expect(screen.getByDisplayValue('2')).toBeInTheDocument()
-    expect(screen.getByRole('button', {name: 'add'})).toBeInTheDocument()
+    expect(screen.getByRole('button', {name: 'add item'})).toBeInTheDocument()
   })
 })

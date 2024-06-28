@@ -5,13 +5,17 @@ import {vi} from 'vitest'
 import VisibleOnHover from './VisibleOnHover'
 
 describe('VisibleOnHover', () => {
-  it.each([['can hover'], ['cannot hover']])(
+  it.each([
+    ['can hover', true, false],
+    ['cannot hover', false, false],
+    ['can hover, but disabled', true, true],
+  ])(
     'renders visible on hover with devices that %s',
-    async (canHover) => {
+    async (description, canHover, disabled) => {
       vi.spyOn(window, 'matchMedia').mockImplementation(
         () =>
           ({
-            matches: canHover === 'can hover',
+            matches: canHover,
             addListener: () => {},
             removeListener: () => {},
           } as unknown as MediaQueryList),
@@ -19,13 +23,13 @@ describe('VisibleOnHover', () => {
 
       render(
         <VisibleOnHover container>
-          <VisibleOnHover>visible-on-hover</VisibleOnHover>
+          <VisibleOnHover disabled={disabled}>visible-on-hover</VisibleOnHover>
           container
         </VisibleOnHover>,
       )
 
       const container = screen.getByText('container')
-      if (canHover === 'can hover') {
+      if (canHover && !disabled) {
         expect(screen.getByText('visible-on-hover')).not.toBeVisible()
       } else {
         expect(screen.getByText('visible-on-hover')).toBeVisible()
@@ -33,7 +37,7 @@ describe('VisibleOnHover', () => {
       act(() => fireEvent.mouseEnter(container))
       expect(screen.getByText('visible-on-hover')).toBeVisible()
       act(() => fireEvent.mouseLeave(container))
-      if (canHover === 'can hover') {
+      if (canHover && !disabled) {
         expect(screen.getByText('visible-on-hover')).not.toBeVisible()
       } else {
         expect(screen.getByText('visible-on-hover')).toBeVisible()

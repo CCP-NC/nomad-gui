@@ -646,7 +646,6 @@ const data = {
                               notation: 'scientific',
                             },
                           },
-                          Unit: {},
                         },
                       },
                     ],

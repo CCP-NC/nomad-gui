@@ -1,10 +1,12 @@
-import {Input, InputProps, styled} from '@mui/material'
+import {FilledInput, InputProps, styled} from '@mui/material'
 import {useCallback} from 'react'
 import {useLatest} from 'react-use'
 
 import useLocalState from '../../../hooks/useLocalState'
 import {SxProps} from '../../../utils/types'
 import {sharedThemeOptions} from '../../theme/themeOptions'
+import {ValueFormControl} from '../containers/ContainerControl'
+import {ControlProps} from '../containers/ContainerProps'
 import DisplayString, {DisplayStringProps} from '../utils/DisplayString'
 import useProps from '../utils/useProps'
 import PrimitiveProps, {DynamicPrimitiveProps} from './PrimitiveProps'
@@ -40,14 +42,14 @@ export type TextProps = PrimitiveProps<string | undefined> & {
 } & SxProps
 
 const variants = {
-  standard: Input,
-  h1: styled(Input)(({theme}) => ({
+  standard: FilledInput,
+  h1: styled(FilledInput)(({theme}) => ({
     color: theme.palette.primary.main,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     ...(sharedThemeOptions as any).typography.h1,
     lineHeight: '1em',
   })),
-  h2: styled(Input)(({theme}) => ({
+  h2: styled(FilledInput)(({theme}) => ({
     color: theme.palette.primary.main,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     ...(sharedThemeOptions as any).typography.h2,
@@ -86,7 +88,9 @@ export default function Text({
     onFocus,
     onInputChange,
     onSubmit,
-  } = useProps<TextProps>(props)
+    label,
+    labelAdornments,
+  } = useProps<TextProps & ControlProps>(props)
   const latestValue = useLatest(value)
   const [inputValue, setInputValue, inputValueRef] = useLocalState(value, {
     onChange: onInputChange,
@@ -122,36 +126,48 @@ export default function Text({
 
   const InputComponent = variants[variant]
 
-  if (editable) {
-    return (
-      <InputComponent
-        fullWidth={fullWidth}
-        error={error}
-        value={inputValue || ''}
-        onChange={handleInputChange}
-        placeholder={placeholder}
-        onBlur={handleBlur}
-        onFocus={onFocus}
-        onKeyDown={handleKeyDown}
-        sx={sx}
-        {...inputProps}
-      />
-    )
-  } else {
-    return (
-      <DisplayString
-        variant={variant === 'standard' ? 'body1' : variant}
-        placeholder={placeholder}
-        tooltip={displayValue && value}
-        {...displayStringProps}
-        sx={{
-          padding: '4px 0 4px',
-          ...(error && {color: 'error.main'}),
-          ...sx,
-        }}
-      >
-        {displayValue || value || ''}
-      </DisplayString>
-    )
-  }
+  const primitiveElement = editable ? (
+    <InputComponent
+      value={inputValue || ''}
+      onChange={handleInputChange}
+      placeholder={placeholder}
+      onKeyDown={handleKeyDown}
+      fullWidth={fullWidth}
+      sx={sx}
+      size='small'
+      {...inputProps}
+    />
+  ) : (
+    <DisplayString
+      variant={variant === 'standard' ? 'body1' : variant}
+      placeholder={placeholder}
+      tooltip={displayValue && value}
+      {...displayStringProps}
+      sx={{
+        marginTop: label ? 2 : 0,
+        padding: '4px 0 4px',
+        ...(error && {color: 'error.main'}),
+        ...sx,
+      }}
+    >
+      {displayValue || value || ''}
+    </DisplayString>
+  )
+
+  return (
+    <ValueFormControl
+      variant={editable ? 'filled' : 'standard'}
+      hiddenLabel={label === undefined}
+      fullWidth={editable ? fullWidth : false}
+      error={error}
+      onBlur={handleBlur}
+      onFocus={onFocus}
+      size='small'
+      margin='none'
+      label={label}
+      labelAdornments={labelAdornments}
+    >
+      {primitiveElement}
+    </ValueFormControl>
+  )
 }

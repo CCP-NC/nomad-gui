@@ -4,10 +4,7 @@ import PrimitiveProps, {
   DynamicPrimitiveProps,
 } from '../primitives/PrimitiveProps'
 
-type ContainerProps<
-  Value = unknown,
-  ItemValue = unknown,
-> = PrimitiveProps<Value> & {
+export type ControlProps = {
   /**
    * Optional helper text to display below the value(s).
    */
@@ -19,31 +16,31 @@ type ContainerProps<
   /**
    * Optional adornments shown right to the label
    */
-  adornments?: React.ReactNode
+  labelAdornments?: React.ReactNode
   /**
-   * Whether the value is focused and the label should
-   * be highlighted.
+   * Whether the value is focused.
    */
   focused?: boolean
-  /**
-   * Function that renders a value e.g.
-   * with primitive components. Depending on the specific
-   * layout, this might be optional and you can also
-   * provide respective children.
-   */
-  renderValue?: (props: PrimitiveProps<ItemValue>) => React.ReactNode
+
+  error?: boolean
+  fullWidth?: boolean
 }
+
+type ContainerProps<Value = unknown> = PrimitiveProps<Value> &
+  ControlProps & {
+    /**
+     * Function that renders a single value(s) in the container.
+     */
+    renderValue?: () => React.ReactNode
+  }
 
 export type DynamicContainerProps = Pick<
   ContainerProps,
-  'helperText' | 'label' | 'focused' | keyof DynamicPrimitiveProps
+  'helperText' | 'label' | keyof DynamicPrimitiveProps
 >
 
-export type NonEditableContainerProps<
-  Value = unknown,
-  ItemValue = unknown,
-> = Omit<
-  ContainerProps<Value, ItemValue>,
+export type NonEditableContainerProps<Value = unknown> = Omit<
+  ContainerProps<Value>,
   'onBlur' | 'onFocus' | 'onError' | 'onChange'
 > & {
   editable?: false

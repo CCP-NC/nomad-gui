@@ -4,7 +4,6 @@ import {useCallback} from 'react'
 import List, {ListProps} from '../containers/List'
 import Value, {ValueProps} from '../containers/Value'
 import CopyToClipboard from '../utils/CopyToClipboard'
-import Unit from '../utils/Unit'
 import {baseDecorator, editorDecorator} from '../utils/storyDecorators.helper'
 import Numeral from './Numeral'
 
@@ -66,7 +65,16 @@ export const Compact: Story = {
   },
 }
 
-export const Units: Story = {
+export const Unit: Story = {
+  args: {
+    ...defaultArgs,
+    value: 1.87,
+    unit: 'm',
+    editable: false,
+  },
+}
+
+export const UnitEditable: Story = {
   args: {
     ...defaultArgs,
     value: 1.87,
@@ -116,7 +124,6 @@ export const InValueWithUnit: Story = {
         {...defaultArgsWithoutValue}
       >
         {story}
-        <Unit />
         <CopyToClipboard />
       </Value>
     ),
@@ -157,36 +164,6 @@ export const InListWithUnit: Story = {
         () => (
           <>
             {story}
-            <CopyToClipboard />
-          </>
-        ),
-        [story],
-      )
-      return (
-        <List
-          helperText='Helper text'
-          label='label'
-          unit='m'
-          {...props}
-          renderValue={renderValue}
-          {...defaultArgsWithoutValue}
-        >
-          <Unit />
-        </List>
-      )
-    },
-    value: [1.2, 1.3, 1.4],
-  },
-}
-
-export const InListWithIndividualUnit: Story = {
-  parameters: {
-    render: function Render(props: ListProps, story: React.ReactNode) {
-      const renderValue = useCallback(
-        () => (
-          <>
-            {story}
-            <Unit />
             <CopyToClipboard />
           </>
         ),

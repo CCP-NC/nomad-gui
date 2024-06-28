@@ -1,4 +1,4 @@
-import {act, renderHook} from '@testing-library/react'
+import {act, render, renderHook, screen} from '@testing-library/react'
 import {vi} from 'vitest'
 
 import useLocalStateWithoutRenderCounter from './useLocalState'
@@ -104,5 +104,57 @@ describe('useLocalState', () => {
     // only called once during the change from 42 to 43
     // but not on changing it back from 43 to the original 42
     expect(handleChange).toHaveBeenCalledTimes(1)
+  })
+  it('supports undefined as value in local state change', () => {
+    const {result} = renderHook(() =>
+      useLocalState<number | undefined>(undefined),
+    )
+    const [, setState] = result.current
+    act(() => setState(42))
+    expect(result.current[0]).toBe(42)
+    expect(renderCount).toHaveBeenCalledTimes(2)
+    act(() => setState(undefined))
+    expect(result.current[0]).toBe(undefined)
+    expect(renderCount).toHaveBeenCalledTimes(3)
+  })
+  it('supports nested use', () => {
+    function Inner({
+      state: controlledState,
+      onStateChange,
+    }: {
+      state: number | undefined
+      onStateChange: (value: number | undefined) => void
+    }) {
+      const [state, setState] = useLocalState(controlledState, {
+        onChange: onStateChange,
+      })
+      return (
+        <button onClick={() => setState((state) => (state ? undefined : 42))}>
+          {state}
+        </button>
+      )
+    }
+    function Outer() {
+      const [state, setState] = useLocalState<number | undefined>(undefined)
+      return (
+        <>
+          <Inner state={state} onStateChange={setState} />
+          {state ? 'defined' : 'undefined'}
+        </>
+      )
+    }
+    render(<Outer />)
+    expect(screen.queryByText('42')).not.toBeInTheDocument()
+    expect(screen.getByText('undefined')).toBeInTheDocument()
+    act(() => {
+      screen.getByRole('button').click()
+    })
+    expect(screen.queryByText('42')).toBeInTheDocument()
+    expect(screen.getByText('defined')).toBeInTheDocument()
+    act(() => {
+      screen.getByRole('button').click()
+    })
+    expect(screen.queryByText('42')).not.toBeInTheDocument()
+    expect(screen.getByText('undefined')).toBeInTheDocument()
   })
 })

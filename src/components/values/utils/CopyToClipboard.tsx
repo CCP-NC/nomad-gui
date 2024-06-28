@@ -62,7 +62,7 @@ export default function CopyToClipboard<Value = unknown>({
   }, [copiedDelay, isMounted])
 
   return (
-    <VisibleOnHover>
+    <VisibleOnHover disabled>
       <Tooltip
         title={isCopied ? 'Copied!' : 'Copy to clipboard'}
         onClose={handleMouseLeave}

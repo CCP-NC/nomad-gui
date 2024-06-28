@@ -1,13 +1,15 @@
-import {Box, Pagination} from '@mui/material'
+import {Box, Pagination, Stack} from '@mui/material'
 import {get} from 'lodash'
 import React, {PropsWithChildren, useMemo, useState} from 'react'
 import AutoSizer from 'react-virtualized-auto-sizer'
 import {FixedSizeGrid as Grid, GridChildComponentProps} from 'react-window'
 
+import useLocalState from '../../../hooks/useLocalState'
 import {assert} from '../../../utils/utils'
 import PrimitiveProps from '../primitives/PrimitiveProps'
 import Text from '../primitives/Text'
-import useControlledProps from '../utils/useControlledProps'
+import Unit from '../utils/Unit'
+import useProps from '../utils/useProps'
 import ContainerControl from './ContainerControl'
 import {
   DynamicContainerProps,
@@ -29,8 +31,7 @@ function getShape<Value>(data: Tensor<Value> | undefined): number[] {
 }
 
 export type MatrixProps<Value = unknown> = NonEditableContainerProps<
-  Tensor<Value>,
-  Value
+  Tensor<Value>
 > & {
   /**
    * Determines how to render each item value.
@@ -108,24 +109,34 @@ export default function Matrix<Value = unknown>({
   displayColumns = 5,
   displayRows = 5,
   children,
-  ...containerProps
+  ...props
 }: MatrixProps<Value>) {
+  props = useProps(props)
+
   const {
     value,
-    helperText,
     label,
-    adornments,
-    focused,
+    editable,
+    fullWidth,
+    displayUnit: controlledDisplayUnit,
     unit,
     onDisplayUnitChange,
-    displayUnit,
-    ...primitiveProps
-  } = useControlledProps(containerProps)
-  const {editable, fullWidth} = primitiveProps
+  } = props
   const valueShape = useMemo(() => getShape(value), [value])
   const [pages, setPages] = useState<number[]>(
     new Array(Math.max(0, valueShape.length - 2)).fill(0),
   )
+  const [displayUnit, setDisplayUnit] = useLocalState(
+    controlledDisplayUnit || unit,
+    {onChange: onDisplayUnitChange},
+  )
+  const containerProps = {
+    ...props,
+    displayUnit,
+    onDisplayUnitChange: setDisplayUnit,
+    displayUnitLocked: undefined, // never show the unit locked on a matrix
+  }
+
   const matrixValue = useMemo(() => {
     let result: Value[][] | undefined = undefined
     if (valueShape.length === 0) {
@@ -159,12 +170,8 @@ export default function Matrix<Value = unknown>({
       <div
         style={{...style, paddingLeft: 4, paddingRight: 4, textAlign: 'center'}}
       >
-        <Value
-          {...primitiveProps}
-          value={matrixValue?.[rowIndex][columnIndex]}
-          fullWidth
-        >
-          {renderValue?.(primitiveProps)}
+        <Value value={matrixValue?.[rowIndex][columnIndex]} hiddenUnit>
+          {renderValue?.({})}
         </Value>
       </div>
     )
@@ -172,85 +179,79 @@ export default function Matrix<Value = unknown>({
 
   assert(!editable, 'Matrix does not support editing')
 
-  if (matrixValue === undefined) {
-    return (
-      <ContainerControl {...primitiveProps}>
-        <Text value={undefined} />
-      </ContainerControl>
+  const matrixElement =
+    matrixValue === undefined ? (
+      <Text value={undefined} />
+    ) : (
+      <>
+        <Box
+          sx={{
+            borderLeft: 2,
+            borderRight: 2,
+            paddingX: 0.5,
+            ...(fullWidth
+              ? {width: '100%'}
+              : {
+                  width:
+                    width ||
+                    Math.min(
+                      displayColumns * columnWidth + 12,
+                      matrixValue[0]?.length * columnWidth + 12,
+                    ),
+                }),
+            height:
+              height ||
+              Math.min(displayRows * rowHeight, matrixValue.length * rowHeight),
+          }}
+        >
+          <AutoSizer key={gridKey}>
+            {({height, width}) => (
+              <Grid
+                columnCount={matrixValue[0].length}
+                columnWidth={columnWidth}
+                height={height}
+                rowCount={matrixValue.length}
+                rowHeight={rowHeight}
+                width={width}
+              >
+                {cellRenderer}
+              </Grid>
+            )}
+          </AutoSizer>
+        </Box>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'flex-end',
+            marginTop: 0.5,
+          }}
+        >
+          {pages.map((page, index) => (
+            <Pagination
+              key={index}
+              count={valueShape[index]}
+              page={page + 1}
+              size='small'
+              showFirstButton
+              showLastButton
+              onChange={(_, page) => {
+                const changedPages = [...pages]
+                changedPages[index] = page - 1
+                setPages(changedPages)
+              }}
+            />
+          ))}
+          {(unit || displayUnit) && <Unit variant='standard' />}
+        </Box>
+      </>
     )
-  }
 
   return (
-    <ContainerControl
-      label={label}
-      helperText={helperText}
-      adornments={adornments}
-      focused={focused}
-      unit={unit}
-      displayUnit={displayUnit}
-      onDisplayUnitChange={onDisplayUnitChange}
-      sx={{flexDirection: 'column'}}
-      {...primitiveProps}
-    >
-      <Box
-        sx={{
-          borderLeft: 2,
-          borderRight: 2,
-          paddingX: 0.5,
-          ...(fullWidth
-            ? {width: '100%'}
-            : {
-                width:
-                  width ||
-                  Math.min(
-                    displayColumns * columnWidth + 12,
-                    matrixValue[0]?.length * columnWidth + 12,
-                  ),
-              }),
-          height:
-            height ||
-            Math.min(displayRows * rowHeight, matrixValue.length * rowHeight),
-        }}
-      >
-        <AutoSizer key={gridKey}>
-          {({height, width}) => (
-            <Grid
-              columnCount={matrixValue[0].length}
-              columnWidth={columnWidth}
-              height={height}
-              rowCount={matrixValue.length}
-              rowHeight={rowHeight}
-              width={width}
-            >
-              {cellRenderer}
-            </Grid>
-          )}
-        </AutoSizer>
-      </Box>
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-        }}
-      >
-        {pages.map((page, index) => (
-          <Pagination
-            key={index}
-            count={valueShape[index]}
-            page={page + 1}
-            size='small'
-            showFirstButton
-            showLastButton
-            onChange={(_, page) => {
-              const changedPages = [...pages]
-              changedPages[index] = page - 1
-              setPages(changedPages)
-            }}
-          />
-        ))}
-        {children}
-      </Box>
+    <ContainerControl controls={['label', 'helperText']} {...containerProps}>
+      <Stack width='100%' marginTop={label ? 3 : undefined}>
+        {matrixElement}
+      </Stack>
     </ContainerControl>
   )
 }

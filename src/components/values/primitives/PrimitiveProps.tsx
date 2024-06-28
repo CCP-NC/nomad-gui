@@ -52,6 +52,11 @@ type PrimitiveProps<Value> = {
    */
   displayUnit?: string
   /**
+   * To hide the unit, only use unit and displayUnit to show the right
+   * value.
+   */
+  hiddenUnit?: boolean
+  /**
    * The change callback to control the display unit.
    */
   onDisplayUnitChange?: (unit: string) => void

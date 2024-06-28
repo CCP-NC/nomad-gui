@@ -10,6 +10,11 @@ export type VisibleOnHoverProps = {
    * Instances without a container will always be visible.
    */
   container?: boolean
+  /**
+   * Allows to disable the functionality. If true, the children are always
+   * shown
+   */
+  disabled?: boolean
 } & PropsWithChildren
 
 const context = React.createContext<boolean | undefined>(undefined)
@@ -19,6 +24,7 @@ const context = React.createContext<boolean | undefined>(undefined)
  * the hover state of a parent container.
  */
 export default function VisibleOnHover({
+  disabled = false,
   container = false,
   children,
 }: VisibleOnHoverProps) {
@@ -39,7 +45,9 @@ export default function VisibleOnHover({
     return (
       <Box
         sx={{
-          ...(isHovering === false && canHover && {display: 'none'}),
+          ...(!disabled &&
+            isHovering === false &&
+            canHover && {display: 'none'}),
         }}
       >
         {children}

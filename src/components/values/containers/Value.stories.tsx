@@ -56,7 +56,21 @@ export const FormControl: Story = {
   args: {
     helperText: 'Helper text',
     label: 'label',
-    adornments: (
+    labelAdornments: (
+      <>
+        <Chip label='important' size='small' />
+        <CopyToClipboard value='label' />
+      </>
+    ),
+    editable: false,
+  },
+}
+
+export const EditableFormControl: Story = {
+  args: {
+    helperText: 'Helper text',
+    label: 'label',
+    labelAdornments: (
       <>
         <Chip label='important' size='small' />
         <CopyToClipboard value='label' />

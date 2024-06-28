@@ -27,7 +27,6 @@ export default function LayoutDocumentation() {
         unit: 'V',
         component: {
           Numeral: {},
-          Unit: {},
           CopyToClipboard: {},
         },
       } as LayoutItem),
