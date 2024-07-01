@@ -12,7 +12,7 @@ export type LinkProps = {
 } & PrimitiveProps<string | undefined> &
   Omit<TextProps, 'value' | 'onChange'>
 
-export type DynamicLinkProps = Pick<LinkProps, keyof DynamicTextProps>
+export type DynamicLinkProps = DynamicTextProps
 
 function isValidUrl(stringValue: string) {
   let urlValue
@@ -31,8 +31,9 @@ function isValidUrl(stringValue: string) {
  * A primitive for displaying and editing URLs that are displayed as links.
  */
 export default function Link({linkComponent = MuiLink, ...props}: LinkProps) {
-  const {value, onChange, onError, ...textProps} = useProps(props)
-  const {editable, error} = textProps
+  const {value, onChange, onError, actions, ...textProps} = useProps(props)
+  const {editable, edit, error} = textProps
+  const showEdit = edit === undefined ? editable : edit
   const [textValue, setTextValue] = useLocalState(value)
 
   const validate = useCallback(
@@ -70,15 +71,18 @@ export default function Link({linkComponent = MuiLink, ...props}: LinkProps) {
       {...textProps}
       inputProps={{
         endAdornment: (
-          <IconButton size='small' onClick={handleOpen} disabled={error}>
-            <OpenLink />
-          </IconButton>
+          <>
+            {actions}
+            <IconButton size='small' onClick={handleOpen} disabled={error}>
+              <OpenLink />
+            </IconButton>
+          </>
         ),
       }}
     />
   )
 
-  if (editable || !isValidUrl(value)) {
+  if (showEdit || !isValidUrl(value)) {
     return textElement
   } else {
     return React.createElement(linkComponent, {href: value}, textElement)

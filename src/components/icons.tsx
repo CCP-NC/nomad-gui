@@ -8,7 +8,9 @@ import ClearIcon from '@mui/icons-material/Clear'
 import CodeIcon from '@mui/icons-material/Code'
 import ContentPaste from '@mui/icons-material/ContentPaste'
 import DeleteIcon from '@mui/icons-material/Delete'
+import EditIcon from '@mui/icons-material/Edit'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import HelpIcon from '@mui/icons-material/Help'
 import LinkIcon from '@mui/icons-material/Link'
 import LinkOffIcon from '@mui/icons-material/LinkOff'
 import LockIcon from '@mui/icons-material/Lock'
@@ -49,6 +51,9 @@ export const Locked = LockIcon
 export const Unlocked = LockOpenIcon
 export const Linked = LinkIcon
 export const Unlinked = LinkOffIcon
+export const Edit = EditIcon
+export const View = VisibilityIcon
+export const Help = HelpIcon
 
 export function ToggleColorMode() {
   const theme = useTheme()

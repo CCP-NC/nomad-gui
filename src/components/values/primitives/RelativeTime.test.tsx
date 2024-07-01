@@ -24,4 +24,8 @@ describe('RelativeTime', () => {
     )
     expect(screen.getByText('7 days ago')).toBeInTheDocument()
   })
+  it('renders from now', () => {
+    render(<RelativeTime value='2019-09-06T16:06:36' />, renderOptions)
+    expect(screen.getByText(/ago/)).toBeInTheDocument()
+  })
 })

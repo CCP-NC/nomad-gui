@@ -52,7 +52,7 @@ describe('Datetime', () => {
     expect(handleError).toHaveBeenCalled()
     expect(handleChange).not.toHaveBeenCalled()
 
-    await userEvent.type(input, '4')
+    await userEvent.type(input, '04/06/2024')
     expect(handleChange).toHaveBeenCalled()
     expect(handleError).toHaveBeenCalledWith(undefined)
   })

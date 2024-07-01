@@ -1,40 +1,45 @@
 import React from 'react'
 
 import {assert} from '../../../utils/utils'
-import ContainerProps, {
-  DynamicContainerProps,
-} from '../containers/ContainerProps'
+import {DynamicActionProps} from '../actions/Action'
+import CopyToClipboard, {
+  DynamicCopyToClipboardProps,
+} from '../actions/CopyToClipboard'
+import EditToggle from '../actions/EditToggle'
+import Help, {DynamicHelpProps} from '../actions/Help'
+import {DynamicContainerProps} from '../containers/ContainerProps'
 import List, {DynamicListProps} from '../containers/List'
 import Matrix, {DynamicMatrixProps} from '../containers/Matrix'
 import Value, {DynamicValueProps, ValueProps} from '../containers/Value'
 import Datetime, {DynamicDatetimeProps} from '../primitives/Datetime'
 import Id, {DynamicIdProps} from '../primitives/Id'
+import JsonData, {DynamicJSONDataProps} from '../primitives/JsonData'
 import Link, {DynamicLinkProps} from '../primitives/Link'
 import Numeral, {DynamicNumeralProps} from '../primitives/Numeral'
+import RelativeTime, {
+  DynamicRelativeTimeProps,
+} from '../primitives/RelativeTime'
 import Text, {DynamicTextProps} from '../primitives/Text'
-import CopyToClipboard, {DynamicCopyToClipboardProps} from './CopyToClipboard'
-import Unit from './Unit'
-
-type DynamicComponent<Name extends string, Props> = {
-  [key in Name]?: Props
-}
 
 const primitiveComponents = {
   Text,
   Link,
   Numeral,
   Datetime,
+  RelativeTime,
   Id,
+  JsonData,
 }
 
-type PrimitiveKey = keyof typeof primitiveComponents
+export type PrimitiveKey = keyof typeof primitiveComponents
 
 const actionComponents = {
   CopyToClipboard,
-  Unit,
+  EditToggle,
+  Help,
 }
 
-type ActionKey = keyof typeof actionComponents
+export type ActionKey = keyof typeof actionComponents
 
 const containerComponents = {
   Value,
@@ -42,78 +47,84 @@ const containerComponents = {
   Matrix,
 }
 
-type ContainerKey = keyof typeof containerComponents
+export type ContainerKey = keyof typeof containerComponents
 
-type DynamicPrimitiveComponent<
-  Name extends PrimitiveKey,
-  Props,
-> = DynamicComponent<Name, Props>
-type PrimitiveComponent = DynamicPrimitiveComponent<'Text', DynamicTextProps> &
-  DynamicPrimitiveComponent<'Link', DynamicLinkProps> &
-  DynamicPrimitiveComponent<'Numeral', DynamicNumeralProps> &
-  DynamicPrimitiveComponent<'Datetime', DynamicDatetimeProps> &
-  DynamicPrimitiveComponent<'Id', DynamicIdProps>
+export type Actions = Partial<{
+  CopyToClipboard: DynamicCopyToClipboardProps
+  EditToggle: DynamicActionProps
+  Help: DynamicHelpProps
+}>
 
-type DynamicActionComponent<Name extends ActionKey, Props> = DynamicComponent<
-  Name,
-  Props
->
-type ActionComponent = DynamicActionComponent<
-  'CopyToClipboard',
-  DynamicCopyToClipboardProps
->
+export type Primitives = Partial<{
+  Text: DynamicTextProps
+  Numeral: DynamicNumeralProps
+  Id: DynamicIdProps
+  Datetime: DynamicDatetimeProps
+  RelativeTime: DynamicRelativeTimeProps
+  Link: DynamicLinkProps
+  JsonData: DynamicJSONDataProps
+}>
 
-type WithValue<Props> = Props & {
-  valueComponent?: (PrimitiveComponent & ActionComponent) | PrimitiveKey
-}
-type DynamicContainerComponent<
-  Name extends ContainerKey,
-  Props,
-> = DynamicComponent<Name, Props>
-type ContainerComponent = DynamicContainerComponent<
-  'Value',
-  WithValue<DynamicValueProps>
-> &
-  DynamicContainerComponent<
-    'List',
-    WithValue<DynamicListProps> & {emptyValue?: unknown}
-  > &
-  DynamicContainerComponent<'Matrix', WithValue<DynamicMatrixProps>>
+export type Containers = Partial<{
+  Value: DynamicValueProps
+  List: DynamicListProps
+  Matrix: DynamicMatrixProps
+}>
+
+export type ValueSpec = {
+  component?: Containers | Primitives | PrimitiveKey | ContainerKey
+} & DynamicContainerProps
+
+export type CreateValueArgs<Value = unknown> = ValueSpec & {value?: Value}
 
 function createElement<Value = unknown>(
   component:
-    | (PrimitiveComponent & ActionComponent)
-    | ContainerComponent
+    | Primitives
     | PrimitiveKey
-    | ContainerKey,
-  containerProps?: ContainerProps<Value>,
+    | Containers
+    | ContainerKey
+    | Actions
+    | ActionKey,
+  props?: DynamicContainerProps & {
+    value?: Value
+  },
 ): [React.ReactNode[], boolean] {
   // TODO: Is there a way to dynamically validate the props?
   let hasContainer = false
   if (typeof component === 'string') {
-    component = {[component]: {}}
+    component = {[component]: {}} as Primitives | Containers | Actions
   }
   const elements = Object.entries(component).map(
-    ([name, componentProps], index) => {
+    ([name, {...componentProps}], index) => {
       const component =
         primitiveComponents[name as PrimitiveKey] ||
         actionComponents[name as ActionKey] ||
         containerComponents[name as ContainerKey]
+      const {actions} = componentProps
+      if (actions !== undefined) {
+        componentProps.actions = Array.isArray(actions)
+          ? actions.map((action) => createElement(action))
+          : createElement(actions)
+      }
+      const {labelActions} = componentProps
+      if (labelActions !== undefined) {
+        componentProps.labelActions = Array.isArray(labelActions)
+          ? labelActions.map((action) => createElement(action))
+          : createElement(labelActions)
+      }
       assert(component !== undefined, `Unknown component: ${name}`)
       const isContainer = !!containerComponents[name as ContainerKey]
-      let props
+      let finalProps
       if (isContainer) {
         const {
           emptyValue,
           valueComponent = 'Text',
           ...currentProps
-        } = componentProps as WithValue<DynamicContainerProps> & {
-          emptyValue?: unknown
-        }
-        props = {
+        } = componentProps
+        finalProps = {
           key: index,
           ...currentProps,
-          ...containerProps,
+          ...props,
           ...(emptyValue !== undefined
             ? {createEmptyValue: () => emptyValue}
             : {}),
@@ -121,28 +132,19 @@ function createElement<Value = unknown>(
         }
         hasContainer = true
       } else {
-        props = {
+        finalProps = {
           key: index,
           ...componentProps,
         }
       }
       return React.createElement(
-        component as React.ComponentType<typeof props>,
-        props,
+        component as React.ComponentType<typeof finalProps>,
+        finalProps,
       )
     },
   )
 
   return [elements, hasContainer]
-}
-
-export type CreateValueArgs<Value = unknown> = {
-  component?:
-    | ContainerComponent
-    | (PrimitiveComponent & ActionComponent)
-    | ContainerKey
-    | PrimitiveKey
-  props: ContainerProps<Value>
 }
 
 /**
@@ -152,10 +154,10 @@ export type CreateValueArgs<Value = unknown> = {
  */
 export default function createValue<Value = unknown>({
   component = 'Text',
-  props,
+  ...props
 }: CreateValueArgs<Value>): React.ReactNode[] | React.ReactNode {
   if (typeof component === 'string') {
-    component = {[component]: {}}
+    component = {[component]: {}} as Primitives | Containers
   }
 
   const [element, hasContainer] = createElement(component, props)

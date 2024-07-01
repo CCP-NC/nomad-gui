@@ -1,12 +1,13 @@
-import {render, screen} from '@testing-library/react'
+import {act, fireEvent, render, screen} from '@testing-library/react'
 
-import createValue from './createValue'
+import {TestContainer} from '../containers/testComponents.helper'
+import createValue, {ActionKey, Actions} from './createValue'
 
 describe('createValue', () => {
   it('renders from primitive key', () => {
     const element = createValue({
       component: 'Text',
-      props: {value: 'Text'},
+      value: 'Text',
     })
     render(element)
     expect(screen.getByText('Text')).toBeInTheDocument()
@@ -14,10 +15,12 @@ describe('createValue', () => {
   it('renders from primitive dynamic component', () => {
     const element = createValue({
       component: {
-        Text: {editable: true},
-        CopyToClipboard: {},
+        Text: {
+          actions: 'CopyToClipboard',
+        },
       },
-      props: {value: 'Text'},
+      value: 'Text',
+      editable: true,
     })
     render(element)
     expect(screen.getByDisplayValue('Text')).toBeInTheDocument()
@@ -26,7 +29,7 @@ describe('createValue', () => {
   it('renders from container key', () => {
     const element = createValue({
       component: 'List',
-      props: {value: ['a', 'b']},
+      value: ['a', 'b'],
     })
     render(element)
     expect(screen.getByText('a')).toBeInTheDocument()
@@ -39,7 +42,7 @@ describe('createValue', () => {
           valueComponent: 'Numeral',
         },
       },
-      props: {value: [1, 101102]},
+      value: [1, 101102],
     })
     render(element)
     expect(screen.getByText('1')).toBeInTheDocument()
@@ -58,25 +61,71 @@ describe('createValue', () => {
           },
         },
       },
-      props: {value: [1, 101102]},
+      value: [1, 101102],
     })
     render(element)
     expect(screen.getByText('1E0')).toBeInTheDocument()
     expect(screen.getByText('1.011E5')).toBeInTheDocument()
   })
-  it('renders list with emptyValue', () => {
+  it.each([
+    ['with empty value', true],
+    ['without empty value', false],
+  ])('renders list %s', (description, provideEmptyValue) => {
     const element = createValue({
       component: {
         List: {
           valueComponent: 'Numeral',
-          emptyValue: 0,
+          emptyValue: provideEmptyValue ? 0 : undefined,
         },
       },
-      props: {value: [1, 2], editable: true},
+      editable: true,
     })
-    render(element)
+    render(<TestContainer value={[1, 2]}>{element}</TestContainer>)
     expect(screen.getByDisplayValue('1')).toBeInTheDocument()
     expect(screen.getByDisplayValue('2')).toBeInTheDocument()
-    expect(screen.getByRole('button', {name: 'add item'})).toBeInTheDocument()
+    const addButton = screen.getByRole('button', {name: 'add item'})
+    expect(addButton).toBeInTheDocument()
+    act(() => fireEvent.click(addButton))
+    if (provideEmptyValue) {
+      expect(screen.getByDisplayValue('0')).toBeInTheDocument()
+    }
+  })
+  it.each([
+    ['from string', 'CopyToClipboard'],
+    ['from list', ['CopyToClipboard']],
+    ['from object', {CopyToClipboard: {}}],
+  ])('renders actions %s', (description, actions) => {
+    const element = createValue({
+      component: {
+        Text: {
+          actions: actions as Actions | ActionKey | ActionKey[],
+        },
+      },
+      value: 'value',
+      editable: true,
+    })
+    render(element)
+    expect(screen.getByDisplayValue('value')).toBeInTheDocument()
+    expect(screen.getByRole('button')).toBeInTheDocument()
+  })
+  it.each([
+    ['from string', 'CopyToClipboard'],
+    ['from list', ['CopyToClipboard']],
+    ['from object', {CopyToClipboard: {}}],
+  ])('renders label adornments %s', (description, actions) => {
+    const element = createValue({
+      component: {
+        Value: {
+          label: 'label',
+          labelActions: actions as Actions | ActionKey | ActionKey[],
+          valueComponent: 'Text',
+        },
+      },
+      value: 'value',
+      editable: true,
+    })
+    render(element)
+    expect(screen.getByDisplayValue('value')).toBeInTheDocument()
+    expect(screen.getByRole('button')).toBeInTheDocument()
   })
 })

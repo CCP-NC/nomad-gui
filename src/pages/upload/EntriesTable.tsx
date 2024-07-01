@@ -8,11 +8,11 @@ import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import {ColumnDef} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
+import CopyToClipboard from '../../components/values/actions/CopyToClipboard'
 import Value from '../../components/values/containers/Value'
 import Datetime from '../../components/values/primitives/Datetime'
 import Id from '../../components/values/primitives/Id'
 import Text from '../../components/values/primitives/Text'
-import CopyToClipboard from '../../components/values/utils/CopyToClipboard'
 import {EntryResponse} from '../../models/responseModels'
 
 export default function EntriesTable() {

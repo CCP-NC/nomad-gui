@@ -1,18 +1,21 @@
-import {Box, IconButton, TextField} from '@mui/material'
+import {Box, TextField} from '@mui/material'
 import {useCallback} from 'react'
 
 import useLocalState from '../../../hooks/useLocalState'
 import {JSONValue} from '../../../utils/types'
+import {assert} from '../../../utils/utils'
 import JsonViewer from '../../fileviewer/JsonViewer'
-import {Dev} from '../../icons'
 import useProps from '../utils/useProps'
-import PrimitiveProps from './PrimitiveProps'
+import PrimitiveProps, {DynamicPrimitiveProps} from './PrimitiveProps'
 
 export type JSONDataProps = PrimitiveProps<JSONValue | undefined>
 
-export default function JSONData({...props}: JSONDataProps) {
+export type DynamicJSONDataProps = DynamicPrimitiveProps
+
+export default function JsonData({...props}: JSONDataProps) {
   const {
-    editable: controlledEditable,
+    edit,
+    editable,
     error,
     onError,
     onChange,
@@ -21,7 +24,9 @@ export default function JSONData({...props}: JSONDataProps) {
     fullWidth,
     onBlur,
     onFocus,
+    actions,
   } = useProps<JSONDataProps>(props)
+  const showEdit = edit === undefined ? editable : edit
   const toInputString = useCallback((data: JSONValue | undefined) => {
     if (data === undefined) {
       return ''
@@ -37,21 +42,20 @@ export default function JSONData({...props}: JSONDataProps) {
     },
     [setInputValue],
   )
-  const [editable, setEditable] = useLocalState(controlledEditable)
-
   const validate = useCallback(
     (inputValue: string) => {
+      if (inputValue === '') {
+        onChange?.(undefined)
+        onError?.(undefined)
+      }
       try {
         const changedValue = JSON.parse(inputValue)
         onChange?.(changedValue)
         onError?.(undefined)
         setInputValue(toInputString(changedValue))
       } catch (error) {
-        if (error instanceof Error) {
-          onError?.(error.message)
-        } else {
-          onError?.(error?.toString() || 'Invalid JSON')
-        }
+        assert(error instanceof Error, 'Invalid JSON')
+        onError?.(error.message)
       }
     },
     [onError, onChange, setInputValue, toInputString],
@@ -73,16 +77,8 @@ export default function JSONData({...props}: JSONDataProps) {
     [validate, inputValueRef],
   )
 
-  const handleClickEditable = useCallback(
-    (event: React.MouseEvent<HTMLButtonElement>) => {
-      event.stopPropagation()
-      setEditable((value) => !value)
-    },
-    [setEditable],
-  )
-
   let element
-  if (editable) {
+  if (showEdit) {
     element = (
       <TextField
         sx={{
@@ -93,7 +89,7 @@ export default function JSONData({...props}: JSONDataProps) {
             flexGrow: 1,
           },
         }}
-        margin='dense'
+        margin='none'
         hiddenLabel
         multiline
         variant='filled'
@@ -132,13 +128,7 @@ export default function JSONData({...props}: JSONDataProps) {
   return (
     <Box sx={{position: 'relative', width: '100%'}}>
       {element}
-      <IconButton
-        sx={{position: 'absolute', top: 16, right: 8}}
-        size='small'
-        onClick={handleClickEditable}
-      >
-        <Dev />
-      </IconButton>
+      <Box sx={{position: 'absolute', top: 16, right: 8}}>{actions}</Box>
     </Box>
   )
 }

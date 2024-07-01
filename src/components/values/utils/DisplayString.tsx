@@ -1,5 +1,5 @@
-import {Tooltip, Typography, TypographyProps} from '@mui/material'
-import {CSSProperties, useLayoutEffect, useRef, useState} from 'react'
+import {Box, Tooltip, Typography, TypographyProps} from '@mui/material'
+import {useLayoutEffect, useRef, useState} from 'react'
 import {useWindowSize} from 'react-use'
 
 import {assert} from '../../../utils/utils'
@@ -18,6 +18,10 @@ export type DisplayStringProps = {
    * the component is overflowing.
    */
   tooltip?: string
+  /**
+   * The optional end adornment renders at the end of the string.
+   */
+  endAdornment?: React.ReactNode
 } & Pick<TypographyProps, 'variant' | 'sx' | 'children' | 'color'>
 
 /**
@@ -28,22 +32,11 @@ export default function DisplayString({
   placeholder = '',
   tooltip,
   sx = {},
+  endAdornment,
   children,
   ...typographyProps
 }: DisplayStringProps) {
   const typographyRef = useRef<HTMLElement>(null)
-  const typographySX = {
-    ...sx,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    ...(ellipsis === 'left' && {
-      direction: 'rtl',
-      textAlign: 'left',
-      '&::before': {
-        content: '"‎"',
-      },
-    }),
-  } as CSSProperties
 
   const [isOverflowing, setIsOverflowing] = useState(false)
   const windowSize = useWindowSize()
@@ -60,17 +53,40 @@ export default function DisplayString({
   const showPlaceholder = children === '' || children === undefined
 
   const typographyElement = (
-    <Typography
-      ref={typographyRef}
-      noWrap
-      {...typographyProps}
+    <Box
       sx={{
-        ...(showPlaceholder && {color: 'text.disabled'}),
-        ...typographySX,
+        display: 'flex',
+        flexDirection: 'row',
+        flexWrap: 'nowrap',
+        gap: 1,
+        alignItems: 'center',
+        width: '100%',
+        ...sx,
       }}
     >
-      {showPlaceholder ? placeholder : children}
-    </Typography>
+      <Typography
+        ref={typographyRef}
+        noWrap
+        {...typographyProps}
+        sx={{
+          ...(showPlaceholder && {color: 'text.disabled'}),
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          ...(ellipsis === 'left' && {
+            direction: 'rtl',
+            textAlign: 'left',
+            '&::before': {
+              content: '"‎"',
+            },
+          }),
+        }}
+      >
+        {showPlaceholder ? placeholder : children}
+      </Typography>
+      <Box sx={{display: 'flex', flexDirection: 'row', flexWrap: 'nowrap'}}>
+        {endAdornment}
+      </Box>
+    </Box>
   )
 
   if (tooltip || isOverflowing) {

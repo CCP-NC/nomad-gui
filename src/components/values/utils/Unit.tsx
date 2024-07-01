@@ -10,13 +10,13 @@ import ContainerProps from '../containers/ContainerProps'
 import useProps from './useProps'
 
 export type UnitProps = {
-  variant?: 'editable' | 'standard'
+  variant?: 'edit' | 'standard'
 } & ContainerProps<unknown>
 
 /**
  * A unit select action for numeral values.
  */
-export default function Unit({variant = 'editable', ...props}: UnitProps) {
+export default function Unit({variant = 'edit', ...props}: UnitProps) {
   const {
     label,
     error,
@@ -85,15 +85,9 @@ export default function Unit({variant = 'editable', ...props}: UnitProps) {
         textFieldProps={{
           size: 'small',
           margin: 'none',
-          ...(variant === 'editable'
-            ? {
-                variant: 'filled',
-                label: label && 'unit',
-                hiddenLabel: !label,
-              }
-            : {
-                variant: 'standard',
-              }),
+          label: label && 'unit',
+          hiddenLabel: !label,
+          variant: variant === 'edit' ? 'filled' : 'standard',
         }}
       />
     </Box>

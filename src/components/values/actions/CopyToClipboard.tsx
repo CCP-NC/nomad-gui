@@ -3,23 +3,20 @@ import IconButton from '@mui/material/IconButton'
 import {useCallback, useMemo, useState} from 'react'
 import {useMountedState} from 'react-use'
 
-import VisibleOnHover from '../../VisibleOnHover'
 import {Clipboard} from '../../icons'
-import PrimitiveProps, {
-  DynamicPrimitiveProps,
-} from '../primitives/PrimitiveProps'
-import useProps from './useProps'
+import PrimitiveProps from '../primitives/PrimitiveProps'
+import useProps from '../utils/useProps'
+import Action, {ActionProps, DynamicActionProps} from './Action'
 
 export type CopyToClipboardProps<Value = unknown> = {
   createClipboardValue?: (value?: Value) => string
   tooltipProps?: Partial<TooltipProps>
   copiedDelay?: number
-} & PrimitiveProps<Value>
+} & PrimitiveProps<Value> &
+  ActionProps
 
-export type DynamicCopyToClipboardProps = Pick<
-  CopyToClipboardProps,
-  keyof DynamicPrimitiveProps<unknown> | 'copiedDelay' | 'tooltipProps'
->
+export type DynamicCopyToClipboardProps = DynamicActionProps &
+  Pick<CopyToClipboardProps, 'copiedDelay'>
 
 /**
  * An layout action that allows users to copy a value to the clipboard.
@@ -28,6 +25,7 @@ export default function CopyToClipboard<Value = unknown>({
   createClipboardValue,
   tooltipProps,
   copiedDelay = 200,
+  visibleOnHover,
   ...primitiveProps
 }: CopyToClipboardProps<Value>) {
   const {value} = useProps<PrimitiveProps<Value>>(primitiveProps)
@@ -62,7 +60,7 @@ export default function CopyToClipboard<Value = unknown>({
   }, [copiedDelay, isMounted])
 
   return (
-    <VisibleOnHover disabled>
+    <Action visibleOnHover={visibleOnHover}>
       <Tooltip
         title={isCopied ? 'Copied!' : 'Copy to clipboard'}
         onClose={handleMouseLeave}
@@ -72,6 +70,6 @@ export default function CopyToClipboard<Value = unknown>({
           <Clipboard />
         </IconButton>
       </Tooltip>
-    </VisibleOnHover>
+    </Action>
   )
 }

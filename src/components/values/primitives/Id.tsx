@@ -8,10 +8,7 @@ export type IdProps = {
   abbreviated?: boolean
 } & TextProps
 
-export type DynamicIdProps = Pick<
-  IdProps,
-  keyof DynamicTextProps | 'abbreviated'
->
+export type DynamicIdProps = DynamicTextProps & Pick<IdProps, 'abbreviated'>
 
 /**
  * A primitive to display and edit for ids.

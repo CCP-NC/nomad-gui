@@ -2,12 +2,18 @@ import {act, fireEvent, render, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {vi} from 'vitest'
 
-import Text from './Text'
+import Text, {TextProps} from './Text'
 
 describe('Text', () => {
   it('renders', () => {
     render(<Text value='value' />)
     expect(screen.getByText('value')).toBeInTheDocument()
+  })
+  it.each([['standard'], ['h1'], ['h2']])('renders editable %s', (variant) => {
+    render(
+      <Text value='value' editable variant={variant as TextProps['variant']} />,
+    )
+    expect(screen.getByDisplayValue('value')).toBeInTheDocument()
   })
   it('renders with error', async () => {
     render(<Text value='value' error />)

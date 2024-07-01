@@ -3,6 +3,12 @@ import React from 'react'
 import PrimitiveProps, {
   DynamicPrimitiveProps,
 } from '../primitives/PrimitiveProps'
+import {
+  ActionKey,
+  Actions,
+  PrimitiveKey,
+  Primitives,
+} from '../utils/createValue'
 
 export type ControlProps = {
   /**
@@ -16,7 +22,7 @@ export type ControlProps = {
   /**
    * Optional adornments shown right to the label
    */
-  labelAdornments?: React.ReactNode
+  labelActions?: React.ReactNode
   /**
    * Whether the value is focused.
    */
@@ -34,10 +40,16 @@ type ContainerProps<Value = unknown> = PrimitiveProps<Value> &
     renderValue?: () => React.ReactNode
   }
 
-export type DynamicContainerProps = Pick<
-  ContainerProps,
-  'helperText' | 'label' | keyof DynamicPrimitiveProps
->
+export type DynamicContainerProps = DynamicPrimitiveProps &
+  Pick<
+    PrimitiveProps,
+    'unit' | 'displayUnit' | 'displayUnitLocked' | 'hiddenUnit'
+  > &
+  Pick<ContainerProps, 'helperText' | 'label'> & {
+    labelActions?: Actions | ActionKey | ActionKey[]
+  } & {
+    valueComponent?: Primitives | PrimitiveKey
+  }
 
 export type NonEditableContainerProps<Value = unknown> = Omit<
   ContainerProps<Value>,

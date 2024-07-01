@@ -57,13 +57,8 @@ const variants = {
   })),
 }
 
-export type DynamicTextProps = Pick<
-  TextProps,
-  | keyof DynamicPrimitiveProps<string>
-  | 'displayValue'
-  | 'displayStringProps'
-  | 'inputProps'
->
+export type DynamicTextProps = DynamicPrimitiveProps &
+  Pick<TextProps, 'displayValue'>
 
 /**
  * A primitive to display and edit simple string values. Displays unwrapped
@@ -78,6 +73,7 @@ export default function Text({
   ...props
 }: TextProps) {
   const {
+    edit,
     editable,
     error,
     onChange,
@@ -89,8 +85,10 @@ export default function Text({
     onInputChange,
     onSubmit,
     label,
-    labelAdornments,
+    labelActions,
+    actions,
   } = useProps<TextProps & ControlProps>(props)
+  const showEdit = edit === undefined ? editable : edit
   const latestValue = useLatest(value)
   const [inputValue, setInputValue, inputValueRef] = useLocalState(value, {
     onChange: onInputChange,
@@ -126,7 +124,7 @@ export default function Text({
 
   const InputComponent = variants[variant]
 
-  const primitiveElement = editable ? (
+  const primitiveElement = showEdit ? (
     <InputComponent
       value={inputValue || ''}
       onChange={handleInputChange}
@@ -135,6 +133,7 @@ export default function Text({
       fullWidth={fullWidth}
       sx={sx}
       size='small'
+      endAdornment={actions}
       {...inputProps}
     />
   ) : (
@@ -146,9 +145,10 @@ export default function Text({
       sx={{
         marginTop: label ? 2 : 0,
         padding: '4px 0 4px',
-        ...(error && {color: 'error.main'}),
         ...sx,
       }}
+      color={error ? 'error' : 'text.primary'}
+      endAdornment={actions}
     >
       {displayValue || value || ''}
     </DisplayString>
@@ -156,16 +156,16 @@ export default function Text({
 
   return (
     <ValueFormControl
-      variant={editable ? 'filled' : 'standard'}
+      variant={showEdit ? 'filled' : 'standard'}
+      fullWidth={fullWidth}
       hiddenLabel={label === undefined}
-      fullWidth={editable ? fullWidth : false}
       error={error}
       onBlur={handleBlur}
       onFocus={onFocus}
       size='small'
       margin='none'
       label={label}
-      labelAdornments={labelAdornments}
+      labelActions={labelActions}
     >
       {primitiveElement}
     </ValueFormControl>

@@ -1,3 +1,4 @@
+import {InputAdornment, TextField, TextFieldProps} from '@mui/material'
 import {
   DatePicker,
   DateTimePicker,
@@ -10,7 +11,7 @@ import {useCallback} from 'react'
 import useLocalState from '../../../hooks/useLocalState'
 import ContainerProps from '../containers/ContainerProps'
 import useProps from '../utils/useProps'
-import Text, {TextProps} from './Text'
+import Text, {DynamicTextProps, TextProps} from './Text'
 
 const components = {
   date: DatePicker,
@@ -30,7 +31,8 @@ export type DatetimeProps = {
   variant?: DatetimeVariant
 } & Omit<TextProps, 'variant'>
 
-export type DynamicDatetimeProps = Pick<DatetimeProps, keyof TextProps>
+export type DynamicDatetimeProps = DynamicTextProps &
+  Pick<DatetimeProps, 'variant'>
 
 /**
  * A primitive to display and edit for dates, times, and date times.
@@ -39,6 +41,7 @@ export type DynamicDatetimeProps = Pick<DatetimeProps, keyof TextProps>
  */
 export default function Datetime({variant = 'date', ...props}: DatetimeProps) {
   const {
+    edit,
     editable,
     value,
     error,
@@ -48,7 +51,9 @@ export default function Datetime({variant = 'date', ...props}: DatetimeProps) {
     placeholder,
     onFocus,
     onBlur,
+    actions,
   } = useProps(props)
+  const showEdit = edit === undefined ? editable : edit
   const {label} = useProps<ContainerProps>()
   const toPickerValue = useCallback(
     (value: string | undefined) =>
@@ -72,14 +77,37 @@ export default function Datetime({variant = 'date', ...props}: DatetimeProps) {
     }
   }
 
+  const DatetimeTextField = useCallback(
+    ({InputProps, ...props}: TextFieldProps) => (
+      <TextField
+        {...props}
+        InputProps={{
+          ...InputProps,
+          endAdornment: (
+            <>
+              <InputAdornment position='end' sx={{marginRight: -1}}>
+                {actions}
+              </InputAdornment>
+              {InputProps?.endAdornment}
+            </>
+          ),
+        }}
+      />
+    ),
+    [actions],
+  )
+
   const Component = components[variant]
 
-  if (editable) {
+  if (showEdit) {
     return (
       <Component
         value={pickerValue || null}
         onError={handleError}
         onChange={handleChange}
+        slots={{
+          textField: DatetimeTextField,
+        }}
         slotProps={{
           textField: {
             label: label,

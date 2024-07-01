@@ -1,7 +1,7 @@
 import type {Meta, StoryObj} from '@storybook/react'
 
+import CopyToClipboard from '../actions/CopyToClipboard'
 import Text from '../primitives/Text'
-import CopyToClipboard from '../utils/CopyToClipboard'
 import {baseDecorator, editorDecorator} from '../utils/storyDecorators.helper'
 import List from './List'
 

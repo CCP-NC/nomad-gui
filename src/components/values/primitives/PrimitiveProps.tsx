@@ -1,4 +1,8 @@
-type PrimitiveProps<Value> = {
+import React from 'react'
+
+import {ActionKey, Actions} from '../utils/createValue'
+
+type PrimitiveProps<Value = unknown> = {
   /**
    * The value to display. Editable values need to be controlled.
    */
@@ -21,9 +25,19 @@ type PrimitiveProps<Value> = {
   onError?: (helperText: string | undefined) => void
   /**
    * Whether the value is editable and shown as a primitive specific
-   * input or displayed as a read-only value.
+   * input or displayed as a read-only value by default.
    */
   editable?: boolean
+  /**
+   * The current edit state. If `editable` the default is true. For
+   * Non `editable` values this can never be true.
+   * For primitives this has to be controlled, for containers this can be controlled.
+   */
+  edit?: boolean
+  /**
+   * The change callback to control the edit state.
+   */
+  onEditChange?: (edit: boolean) => void
   /**
    * A placeholder that is shown when the value is empty.
    */
@@ -40,6 +54,10 @@ type PrimitiveProps<Value> = {
    * A callback that is called when the editable value gains focus.
    */
   onFocus?: () => void
+  /**
+   * Optional actions like <CopyToClipboard />.
+   */
+  actions?: React.ReactNode | React.ReactNode[]
   /**
    * The unit that the value comes in.
    */
@@ -73,17 +91,10 @@ type PrimitiveProps<Value> = {
   onDisplayUnitLockedChange?: (locked: boolean) => void
 }
 
-export type DynamicPrimitiveProps<Value = unknown> = Pick<
-  PrimitiveProps<Value>,
-  | 'value'
-  | 'error'
-  | 'editable'
-  | 'placeholder'
-  | 'fullWidth'
-  | 'unit'
-  | 'displayUnit'
-  | 'displayUnitLocked'
->
+export type DynamicPrimitiveProps = Pick<
+  PrimitiveProps<never>,
+  'error' | 'edit' | 'editable' | 'placeholder' | 'fullWidth'
+> & {actions?: Actions | ActionKey | ActionKey[]}
 
 export type NonEditablePrimitiveProps<Value = unknown> = Omit<
   PrimitiveProps<Value>,

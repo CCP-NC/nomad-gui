@@ -6,8 +6,13 @@ import Link from './Link'
 
 describe('Link', () => {
   const testValue = 'https://nomad-lab.eu'
-  it('renders', async () => {
+  it('displays value', async () => {
     render(<Link value={testValue} />)
+    const text = screen.getByText(testValue)
+    expect(text.closest('a')).toHaveAttribute('href', testValue)
+  })
+  it('displays value editable and edit false', () => {
+    render(<Link value={testValue} editable edit={false} />)
     const text = screen.getByText(testValue)
     expect(text.closest('a')).toHaveAttribute('href', testValue)
   })

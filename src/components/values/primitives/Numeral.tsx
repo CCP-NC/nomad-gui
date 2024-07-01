@@ -9,11 +9,11 @@ import {parseUnitString} from '../../units/units'
 import Unit from '../utils/Unit'
 import useProps from '../utils/useProps'
 import PrimitiveProps, {DynamicPrimitiveProps} from './PrimitiveProps'
-import Text, {DynamicTextProps, TextProps} from './Text'
+import Text, {TextProps} from './Text'
 
 export type NumeralProps = {
   /**
-   * The options to format the number for display. If editable is true,
+   * The options to format the number for display. If edit/editable is true,
    * the number with be formatted with a predefined format
    * that uses scientific format for numbers smaller than 1e-12 and larger
    * than 1e12. The editable number will be formatted with a maximum of
@@ -23,11 +23,12 @@ export type NumeralProps = {
 } & PrimitiveProps<number | undefined> &
   Omit<TextProps, 'value' | 'onChange' | 'onSubmit' | 'onInputChange'>
 
-export type DynamicNumeralProps = Omit<
-  Pick<NumeralProps, keyof DynamicTextProps | 'options'>,
-  'value'
-> &
-  Pick<DynamicPrimitiveProps<number | undefined>, 'value'>
+export type DynamicNumeralProps = DynamicPrimitiveProps &
+  Pick<
+    PrimitiveProps,
+    'unit' | 'displayUnit' | 'displayUnitLocked' | 'hiddenUnit'
+  > &
+  Pick<NumeralProps, 'options'>
 
 const scientificEditableFormat = Intl.NumberFormat(undefined, {
   notation: 'scientific',
@@ -55,7 +56,8 @@ export default function Numeral({options, ...props}: NumeralProps) {
     onDisplayUnitLockedChange,
     ...textProps
   } = useProps(props)
-  const {onError, editable, error} = textProps
+  const {onError, editable, edit, error} = textProps
+  const showEdit = edit === undefined ? editable : edit
   const errorLatest = useLatest(error)
   const [displayUnit, setDisplayUnit] = useLocalState(
     controlledDisplayUnit || unit,
@@ -111,7 +113,7 @@ export default function Numeral({options, ...props}: NumeralProps) {
         assert(unit !== undefined, 'unit must be defined to use displayUnit')
         value = units.unit(value, unit).to(displayUnit).toNumber()
       }
-      if (editable) {
+      if (showEdit) {
         const absValue = Math.abs(value)
         if (absValue !== 0 && (absValue < 1e-12 || absValue > 1e12)) {
           return scientificEditableFormat(value)
@@ -121,7 +123,7 @@ export default function Numeral({options, ...props}: NumeralProps) {
       }
       return displayFormat(value)
     },
-    [displayFormat, editable, unit],
+    [displayFormat, showEdit, unit],
   )
   const transformToTextValue = useCallback(
     (value: number | undefined) => {
@@ -213,10 +215,10 @@ export default function Numeral({options, ...props}: NumeralProps) {
       direction='row'
       width={fullWidth ? '100%' : undefined}
       alignItems='center'
-      spacing={editable ? 0 : 1}
+      spacing={showEdit ? 0 : 1}
     >
       <Text
-        fullWidth={editable}
+        fullWidth={showEdit}
         value={textValue}
         onInputChange={handleTextInputChange}
         onSubmit={handleTextSubmit}
@@ -226,11 +228,11 @@ export default function Numeral({options, ...props}: NumeralProps) {
         <Unit
           unit={unit}
           displayUnit={displayUnit}
-          displayUnitLocked={editable ? displayUnitLocked : undefined}
+          displayUnitLocked={showEdit ? displayUnitLocked : undefined}
           onDisplayUnitChange={handleDisplayUnitChange}
           onDisplayUnitLockedChange={setDisplayUnitLocked}
           onError={handleError}
-          variant={editable ? 'editable' : 'standard'}
+          variant={showEdit ? 'edit' : 'standard'}
         />
       )}
     </Stack>

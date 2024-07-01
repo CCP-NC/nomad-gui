@@ -126,6 +126,7 @@
     "storybook": "^7.6.15",
     "tsx": "^3.14.0",
     "typescript": "^5.2.2",
+    "typescript-json-schema": "^0.64.0",
     "vite": "^5.2.11",
     "vite-plugin-checker": "^0.6.2",
     "vite-plugin-eslint": "^1.8.1",

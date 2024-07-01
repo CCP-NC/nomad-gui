@@ -8,7 +8,7 @@ import ContainerProps, {DynamicContainerProps} from './ContainerProps'
 export type ValueProps<Value = unknown> = ContainerProps<Value> &
   PropsWithChildren
 
-export type DynamicValueProps = Pick<ValueProps, keyof DynamicContainerProps>
+export type DynamicValueProps = DynamicContainerProps
 
 /**
  * A container that can edit or display a single primitive value.
@@ -20,7 +20,7 @@ export default function Value<Value = unknown>({
 }: ValueProps<Value>) {
   return (
     <VisibleOnHover container>
-      <ContainerControl controls='helperText' {...props}>
+      <ContainerControl {...props}>
         <Stack
           direction='row'
           spacing={1}

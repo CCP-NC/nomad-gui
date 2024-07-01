@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import {vi} from 'vitest'
 
 import Numeral from '../primitives/Numeral'
-import Matrix, {MatrixProps} from './Matrix'
+import Matrix from './Matrix'
 
 describe('Matrix', () => {
   vi.mock('react-virtualized-auto-sizer', () => ({
@@ -13,19 +13,6 @@ describe('Matrix', () => {
       children: ({height, width}: {height: number; width: number}) => void
     }) => children({height: 100, width: 100}),
   }))
-  it('does not support editing', () => {
-    vi.spyOn(console, 'assert').mockImplementation(() => null)
-    vi.spyOn(console, 'error').mockImplementation(() => null)
-    expect(() =>
-      render(
-        <Matrix
-          {...({editable: true} as MatrixProps)}
-          value={[0]}
-          renderValue={() => <Numeral />}
-        />,
-      ),
-    ).toThrow('Matrix does not support editing')
-  })
   it('renders a placeholder', () => {
     render(
       <Matrix

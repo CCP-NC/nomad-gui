@@ -56,8 +56,8 @@ export default function EntryMetadataEditor({
                 component: {
                   Id: {
                     abbreviated: true,
+                    actions: 'CopyToClipboard',
                   },
-                  CopyToClipboard: {},
                 },
                 property: 'entry_id',
               },
@@ -75,8 +75,9 @@ export default function EntryMetadataEditor({
                 grow: true,
                 property: 'mainfile_path',
                 component: {
-                  Text: {},
-                  CopyToClipboard: {},
+                  Text: {
+                    actions: 'CopyToClipboard',
+                  },
                 },
               },
               {
@@ -110,8 +111,9 @@ export default function EntryMetadataEditor({
             component: {
               List: {
                 value: {
-                  Link: {},
-                  CopyToClipboard: {},
+                  Link: {
+                    actions: 'CopyToClipboard',
+                  },
                 },
                 emptyValue: '',
               },

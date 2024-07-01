@@ -66,8 +66,10 @@ export default function UploadMetadataEditor({
                 },
                 type: 'quantity',
                 component: {
-                  Id: {abbreviated: true},
-                  CopyToClipboard: {},
+                  Id: {
+                    abbreviated: true,
+                    actions: 'CopyToClipboard',
+                  },
                 },
                 label: 'project id',
                 property: 'upload_id',

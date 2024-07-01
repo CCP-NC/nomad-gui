@@ -4,12 +4,15 @@ import relativeTime from 'dayjs/plugin/relativeTime'
 
 import {assert} from '../../../utils/utils'
 import useProps from '../utils/useProps'
-import {NonEditablePrimitiveProps} from './PrimitiveProps'
+import {
+  DynamicPrimitiveProps,
+  NonEditablePrimitiveProps,
+} from './PrimitiveProps'
 import Text from './Text'
 
 dayjs.extend(relativeTime)
 
-type RelativeTimeProps = {
+export type RelativeTimeProps = {
   /**
    * An optional reference time value that is used instead of now.
    */
@@ -19,6 +22,12 @@ type RelativeTimeProps = {
    */
   withoutSuffix?: boolean
 } & NonEditablePrimitiveProps<string | undefined>
+
+export type DynamicRelativeTimeProps = Omit<
+  DynamicPrimitiveProps,
+  'edit' | 'editable'
+> &
+  Pick<RelativeTimeProps, 'referenceTimeValue' | 'withoutSuffix'>
 
 /**
  * A primitive that displays the time spend from the given

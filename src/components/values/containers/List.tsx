@@ -9,6 +9,7 @@ import React, {
 import {DndProvider} from 'react-dnd'
 import {HTML5Backend} from 'react-dnd-html5-backend'
 
+import {SxProps} from '../../../utils/types'
 import {assert} from '../../../utils/utils'
 import VisibleOnHover from '../../VisibleOnHover'
 import {Remove} from '../../icons'
@@ -37,11 +38,11 @@ function UnMemoizedListItem<Value>({
   onCanceled,
   ...primitiveProps
 }: ListItemProps<Value>) {
-  const {editable} = primitiveProps
+  const {edit} = primitiveProps
   primitiveProps.onChange = (value) => onValueChange(value, index)
   return (
     <propsContext.Provider value={primitiveProps}>
-      {editable ? (
+      {edit ? (
         <Value>
           <SortableItem
             index={index}
@@ -50,7 +51,7 @@ function UnMemoizedListItem<Value>({
             onCanceled={onCanceled}
           >
             {renderValue()}
-            {editable && onRemove && (
+            {edit && onRemove && (
               <VisibleOnHover disabled>
                 <IconButton size='small' onClick={() => onRemove(index)}>
                   <Remove />
@@ -75,6 +76,73 @@ function ListItem<Value>(props: ListItemProps<Value>) {
   return <MemoizedListItem {...props} />
 }
 
+function ListContainer({
+  variant,
+  sx,
+  children,
+}: PropsWithChildren & SxProps & {variant: ListProps['variant']}) {
+  const {edit, fullWidth} = useProps<ListProps>()
+  return (
+    <Box
+      sx={{
+        ...sx,
+        width: fullWidth ? '100%' : undefined,
+        display: 'flex',
+        rowGap: edit ? 1 : 0,
+        ...(variant === 'block'
+          ? {flexDirection: 'column'}
+          : {
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              columnGap: 1,
+              '& > div:after': {
+                alignSelf: 'flex-end',
+                paddingY: 0.5,
+                content: '", "',
+              },
+              '& > div:last-child:after': {
+                content: '""',
+              },
+            }),
+      }}
+    >
+      {children}
+    </Box>
+  )
+}
+
+function ListActions({
+  variant,
+  children,
+  onAddItem,
+}: PropsWithChildren & {onAddItem: () => void; variant: ListProps['variant']}) {
+  const {edit} = useProps<ListProps>()
+  return (
+    edit && (
+      <Box
+        sx={{
+          alignSelf: 'flex-start',
+          ...(variant === 'block' && {marginTop: 1}),
+          display: 'flex',
+          flexDirection: 'row',
+          width: '100%',
+        }}
+      >
+        {children}
+        <Box sx={{flexGrow: 10}} />
+        <Button
+          color='inherit'
+          variant='contained'
+          size='small'
+          onClick={onAddItem}
+        >
+          add item
+        </Button>
+      </Box>
+    )
+  )
+}
+
 export type ListProps<Value = unknown> = ContainerProps<Value[]> & {
   /**
    * Determines how to render each item value.
@@ -83,7 +151,7 @@ export type ListProps<Value = unknown> = ContainerProps<Value[]> & {
   /**
    * Determines how to create an empty value for added list items.
    * Without this, the list will not have an add or remove item
-   * functionality even when editable is true.
+   * functionality even when edit is true.
    */
   createEmptyValue?: () => Value
   /**
@@ -93,10 +161,10 @@ export type ListProps<Value = unknown> = ContainerProps<Value[]> & {
   variant?: 'block' | 'inline'
 } & PropsWithChildren
 
-export type DynamicListProps = Pick<
-  ListProps,
-  keyof DynamicContainerProps | 'variant'
->
+export type DynamicListProps = DynamicContainerProps &
+  Pick<ListProps, 'variant'> & {
+    emptyValue?: unknown
+  }
 
 /**
  * A value container that allows to display and edit
@@ -112,7 +180,7 @@ export default function List<Value = unknown>({
 }: ListProps<Value>) {
   props = useProps(props)
   const [hover, setHover] = useState({dragged: 0, dropped: 0})
-  const {value, onChange, label, fullWidth, editable} = props
+  const {value, onChange, label} = props
 
   const valueRef = useRef<Value[]>(value || [])
   valueRef.current = value || []
@@ -187,30 +255,8 @@ export default function List<Value = unknown>({
   }, [])
 
   return (
-    <ContainerControl controls={['label', 'helperText']} {...props}>
-      <Box
-        sx={{
-          width: fullWidth ? '100%' : undefined,
-          marginTop: label ? 3 : 0,
-          display: 'flex',
-          rowGap: editable ? 1 : 0,
-          ...(variant === 'block'
-            ? {flexDirection: 'column'}
-            : {
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                columnGap: 1,
-                '& > div:after': {
-                  alignSelf: 'flex-end',
-                  paddingY: 0.5,
-                  content: '", "',
-                },
-                '& > div:last-child:after': {
-                  content: '""',
-                },
-              }),
-        }}
-      >
+    <ContainerControl showLabel {...props}>
+      <ListContainer variant={variant} sx={{marginTop: label ? 3 : 0}}>
         <DndProvider backend={HTML5Backend}>
           {shuffledValue?.map((value, index) => {
             const item = (
@@ -250,29 +296,10 @@ export default function List<Value = unknown>({
             }
           })}
         </DndProvider>
-        {editable && (
-          <Box
-            sx={{
-              alignSelf: 'flex-start',
-              ...(variant === 'block' && {marginTop: 1}),
-              display: 'flex',
-              flexDirection: 'row',
-              width: '100%',
-            }}
-          >
-            {children}
-            <Box sx={{flexGrow: 10}} />
-            <Button
-              color='inherit'
-              variant='contained'
-              size='small'
-              onClick={handleAddItem}
-            >
-              add item
-            </Button>
-          </Box>
-        )}
-      </Box>
+        <ListActions variant={variant} onAddItem={handleAddItem}>
+          {children}
+        </ListActions>
+      </ListContainer>
     </ContainerControl>
   )
 }

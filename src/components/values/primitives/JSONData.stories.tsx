@@ -2,14 +2,14 @@ import type {Meta, StoryObj} from '@storybook/react'
 
 import Value, {ValueProps} from '../containers/Value'
 import {baseDecorator, editorDecorator} from '../utils/storyDecorators.helper'
-import JSONData from './JSONData'
+import JsonData from './JsonData'
 
 const meta = {
-  title: 'components/values/primitives/JSONData',
-  component: JSONData,
+  title: 'components/values/primitives/JsonData',
+  component: JsonData,
   decorators: [editorDecorator, baseDecorator],
   tags: ['autodocs'],
-} satisfies Meta<typeof JSONData>
+} satisfies Meta<typeof JsonData>
 
 export default meta
 

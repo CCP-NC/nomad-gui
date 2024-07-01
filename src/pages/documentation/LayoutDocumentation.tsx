@@ -5,8 +5,9 @@ import {useMemo, useState} from 'react'
 import SectionEditor from '../../components/editor/SectionEditor'
 import {LayoutItem} from '../../components/layout/Layout'
 import Page, {PageTitle} from '../../components/page/Page'
+import EditToggle from '../../components/values/actions/EditToggle'
 import Value from '../../components/values/containers/Value'
-import JSONData from '../../components/values/primitives/JSONData'
+import JSONData from '../../components/values/primitives/JsonData'
 
 export default function LayoutDocumentation() {
   const defaultData = useMemo(
@@ -26,8 +27,15 @@ export default function LayoutDocumentation() {
         editable: true,
         unit: 'V',
         component: {
-          Numeral: {},
-          CopyToClipboard: {},
+          Numeral: {
+            actions: {
+              Help: {
+                content:
+                  '**[Voltage](https://en.wikipedia.org/wiki/Voltage)**, also known as **(electrical) potential difference**, **electric pressure**, or **electric tension** is the difference in electric potential between two points.',
+              },
+              CopyToClipboard: {},
+            },
+          },
         },
       } as LayoutItem),
     [],
@@ -53,10 +61,12 @@ export default function LayoutDocumentation() {
         <Grid xs={4}>
           <Value
             editable
+            edit={false}
             fullWidth
             helperText='press shift+enter'
             value={layout}
             onChange={setLayout}
+            actions={<EditToggle />}
           >
             <JSONData />
           </Value>
@@ -64,10 +74,12 @@ export default function LayoutDocumentation() {
         <Grid xs={4}>
           <Value
             editable
+            edit={false}
             fullWidth
             helperText='press shift+enter'
             value={data}
             onChange={setData}
+            actions={<EditToggle />}
           >
             <JSONData />
           </Value>

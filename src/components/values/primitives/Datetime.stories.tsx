@@ -3,9 +3,9 @@ import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs'
 import type {Meta, StoryObj} from '@storybook/react'
 import {useCallback} from 'react'
 
+import CopyToClipboard from '../actions/CopyToClipboard'
 import List, {ListProps} from '../containers/List'
 import Value, {ValueProps} from '../containers/Value'
-import CopyToClipboard from '../utils/CopyToClipboard'
 import {baseDecorator, editorDecorator} from '../utils/storyDecorators.helper'
 import Datetime from './Datetime'
 
@@ -105,25 +105,19 @@ export const InValue: Story = {
         {...defaultArgsWithoutValue}
       >
         {story}
-        <CopyToClipboard />
       </Value>
     ),
     value: defaultArgs.value,
+  },
+  args: {
+    actions: <CopyToClipboard />,
   },
 }
 
 export const InList: Story = {
   parameters: {
     render: function Render(props: ListProps, story: React.ReactNode) {
-      const renderValue = useCallback(
-        () => (
-          <>
-            {story}
-            <CopyToClipboard />
-          </>
-        ),
-        [story],
-      )
+      const renderValue = useCallback(() => story, [story])
       return (
         <List
           helperText='Helper text'
@@ -135,5 +129,8 @@ export const InList: Story = {
       )
     },
     value: [new Date().toISOString(), new Date().toISOString()],
+  },
+  args: {
+    actions: <CopyToClipboard />,
   },
 }

@@ -1,8 +1,8 @@
 import {Chip} from '@mui/material'
 import type {Meta, StoryObj} from '@storybook/react'
 
+import CopyToClipboard from '../actions/CopyToClipboard'
 import Text from '../primitives/Text'
-import CopyToClipboard from '../utils/CopyToClipboard'
 import {baseDecorator, editorDecorator} from '../utils/storyDecorators.helper'
 import Value from './Value'
 
@@ -19,19 +19,11 @@ const meta = {
     helperText: undefined,
     error: undefined,
     label: undefined,
-    children: (
-      <>
-        <Text />
-        <CopyToClipboard />
-      </>
-    ),
+    actions: <CopyToClipboard />,
+    children: <Text />,
   },
-  argTypes: {
-    children: {
-      table: {
-        disable: true,
-      },
-    },
+  parameters: {
+    controls: {exclude: ['actions', 'children']},
   },
 } satisfies Meta<typeof Value<string>>
 
@@ -56,7 +48,7 @@ export const FormControl: Story = {
   args: {
     helperText: 'Helper text',
     label: 'label',
-    labelAdornments: (
+    labelActions: (
       <>
         <Chip label='important' size='small' />
         <CopyToClipboard value='label' />
@@ -70,7 +62,7 @@ export const EditableFormControl: Story = {
   args: {
     helperText: 'Helper text',
     label: 'label',
-    labelAdornments: (
+    labelActions: (
       <>
         <Chip label='important' size='small' />
         <CopyToClipboard value='label' />

@@ -29,7 +29,7 @@ const InputLabelWithAdornments = styled(InputLabel)(({theme}) => ({
 export type ValueFormControlProps = ControlProps &
   FormControlProps &
   PropsWithChildren & {
-    editable?: boolean
+    edit?: boolean
   }
 
 export function ValueFormControl({...props}: ValueFormControlProps) {
@@ -38,10 +38,10 @@ export function ValueFormControl({...props}: ValueFormControlProps) {
     label,
     helperText,
     focused,
-    labelAdornments,
+    labelActions,
     fullWidth,
     error,
-    editable,
+    edit,
     ...formControlProps
   } = props
   return (
@@ -56,13 +56,13 @@ export function ValueFormControl({...props}: ValueFormControlProps) {
       {label && (
         <InputLabelWithAdornments shrink htmlFor='input'>
           {label}
-          {labelAdornments}
+          {labelActions}
         </InputLabelWithAdornments>
       )}
       <Stack direction='row' width='100%'>
         {children}
       </Stack>
-      {(editable || error) && helperText && (
+      {(edit || error) && helperText && (
         <FormHelperText>{helperText}</FormHelperText>
       )}
     </FormControl>
@@ -73,6 +73,9 @@ function useControlledProps<Value>(
   props: Partial<ContainerProps<Value>>,
 ): ContainerProps<Value> {
   const {
+    editable,
+    edit: controlledEdit,
+    onEditChange,
     error: controlledError,
     helperText,
     onError,
@@ -81,6 +84,13 @@ function useControlledProps<Value>(
     onBlur,
     ...containerProps
   } = useProps(props)
+  const [edit, setEdit] = useLocalState(
+    editable ? (controlledEdit === undefined ? true : controlledEdit) : false,
+    {
+      onChange: onEditChange,
+    },
+  )
+
   const [error, setError] = useLocalState(
     controlledError ? helperText : undefined,
     {
@@ -101,6 +111,9 @@ function useControlledProps<Value>(
 
   return {
     ...containerProps,
+    editable,
+    edit,
+    onEditChange: setEdit,
     error: !!error,
     helperText: error || helperText,
     onError: setError as (error: string | undefined) => void,
@@ -110,14 +123,15 @@ function useControlledProps<Value>(
   }
 }
 
-export type Controllable = 'label' | 'helperText'
+export type Controllable = 'label'
 
 export type ContainerControlProps<Value = unknown> = ContainerProps<Value> &
   PropsWithChildren & {
     /**
-     * Determines which container props are controlled by the ContainerControl.
+     * Determines if the label is shown in the control or passed to the
+     * children to show.
      */
-    controls?: Controllable | Controllable[]
+    showLabel?: boolean
   }
 
 /**
@@ -127,32 +141,27 @@ export type ContainerControlProps<Value = unknown> = ContainerProps<Value> &
  */
 export default function ContainerControl<Value = unknown>({
   children,
-  controls = [],
+  showLabel = false,
   ...props
 }: ContainerControlProps<Value>) {
-  const {label, labelAdornments, helperText, focused, ...commonProps} =
+  const {label, labelActions, focused, ...commonProps} =
     useControlledProps(props)
 
   const controlProps: ValueFormControlProps = {
     fullWidth: commonProps.fullWidth,
-    editable: commonProps.editable,
+    edit: commonProps.edit,
     error: commonProps.error,
+    helperText: commonProps.helperText,
     focused,
   }
   const containerProps: ContainerProps<Value> = {...commonProps}
 
-  if (controls.includes('label')) {
+  if (showLabel) {
     controlProps.label = label
-    controlProps.labelAdornments = labelAdornments
+    controlProps.labelActions = labelActions
   } else {
     containerProps.label = label
-    containerProps.labelAdornments = labelAdornments
-  }
-
-  if (controls.includes('helperText')) {
-    controlProps.helperText = helperText
-  } else {
-    containerProps.helperText = helperText
+    containerProps.labelActions = labelActions
   }
 
   return (

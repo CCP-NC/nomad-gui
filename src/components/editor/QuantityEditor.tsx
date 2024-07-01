@@ -28,7 +28,7 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
     value,
     onChange,
   }
-  const valueElement = createValue({component, props})
+  const valueElement = createValue({component, ...props})
 
   if (loading) {
     return (

@@ -30,8 +30,9 @@ function getShape<Value>(data: Tensor<Value> | undefined): number[] {
   return [data.length, ...subDimensionSizes]
 }
 
-export type MatrixProps<Value = unknown> = NonEditableContainerProps<
-  Tensor<Value>
+export type MatrixProps<Value = unknown> = Omit<
+  NonEditableContainerProps<Tensor<Value>>,
+  'edit' | 'editable'
 > & {
   /**
    * Determines how to render each item value.
@@ -75,17 +76,20 @@ export type MatrixProps<Value = unknown> = NonEditableContainerProps<
   displayColumns?: number
 } & PropsWithChildren
 
-export type DynamicMatrixProps = Pick<
-  MatrixProps,
-  | keyof DynamicContainerProps
-  | 'transpose'
-  | 'displayRows'
-  | 'displayColumns'
-  | 'rowHeight'
-  | 'columnWidth'
-  | 'height'
-  | 'width'
->
+export type DynamicMatrixProps = Omit<
+  DynamicContainerProps,
+  'edit' | 'editable'
+> &
+  Pick<
+    MatrixProps,
+    | 'transpose'
+    | 'displayRows'
+    | 'displayColumns'
+    | 'rowHeight'
+    | 'columnWidth'
+    | 'height'
+    | 'width'
+  >
 
 /**
  * A container that allows to display a matrix of values. Can be
@@ -116,7 +120,6 @@ export default function Matrix<Value = unknown>({
   const {
     value,
     label,
-    editable,
     fullWidth,
     displayUnit: controlledDisplayUnit,
     unit,
@@ -176,8 +179,6 @@ export default function Matrix<Value = unknown>({
       </div>
     )
   }
-
-  assert(!editable, 'Matrix does not support editing')
 
   const matrixElement =
     matrixValue === undefined ? (
@@ -248,7 +249,7 @@ export default function Matrix<Value = unknown>({
     )
 
   return (
-    <ContainerControl controls={['label', 'helperText']} {...containerProps}>
+    <ContainerControl showLabel {...containerProps}>
       <Stack width='100%' marginTop={label ? 3 : undefined}>
         {matrixElement}
       </Stack>

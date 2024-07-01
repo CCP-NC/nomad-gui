@@ -1,9 +1,9 @@
 import ProcessStatus from '../../components/ProcessStatus'
 import NavAbout from '../../components/navigation/NavAbout'
 import useRouteData from '../../components/routing/useRouteData'
+import CopyToClipboard from '../../components/values/actions/CopyToClipboard'
 import Value from '../../components/values/containers/Value'
 import Id from '../../components/values/primitives/Id'
-import CopyToClipboard from '../../components/values/utils/CopyToClipboard'
 import {EntryRequest} from '../../models/requestModels'
 import {EntryResponse} from '../../models/responseModels'
 

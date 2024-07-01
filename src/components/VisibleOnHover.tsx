@@ -2,6 +2,8 @@ import {Box, useMediaQuery} from '@mui/material'
 import React, {PropsWithChildren, useContext, useRef} from 'react'
 import {useHoverDirty} from 'react-use'
 
+import {SxProps} from '../utils/types'
+
 export type VisibleOnHoverProps = {
   /**
    * If true, the children are treated as the container that is used to
@@ -15,7 +17,8 @@ export type VisibleOnHoverProps = {
    * shown
    */
   disabled?: boolean
-} & PropsWithChildren
+} & PropsWithChildren &
+  SxProps
 
 const context = React.createContext<boolean | undefined>(undefined)
 
@@ -27,6 +30,7 @@ export default function VisibleOnHover({
   disabled = false,
   container = false,
   children,
+  sx,
 }: VisibleOnHoverProps) {
   const isHovering = useContext(context)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -36,7 +40,7 @@ export default function VisibleOnHover({
   if (container) {
     return (
       <context.Provider value={containerIsHovering}>
-        <Box sx={{width: '100%'}} ref={containerRef}>
+        <Box sx={{width: '100%', ...sx}} ref={containerRef}>
           {children}
         </Box>
       </context.Provider>
@@ -47,7 +51,9 @@ export default function VisibleOnHover({
         sx={{
           ...(!disabled &&
             isHovering === false &&
-            canHover && {display: 'none'}),
+            canHover && {visibility: 'hidden'}),
+          ...sx,
+          marginTop: -1,
         }}
       >
         {children}
