@@ -1,10 +1,32 @@
 import {useMemo} from 'react'
 
-import {MSectionResponse} from '../../models/responseModels'
+import {MSectionResponse, UploadResponse} from '../../models/responseModels'
 import uploadRoute from '../../pages/upload/uploadRoute'
+import {assert} from '../../utils/utils'
+import ProcessStatus from '../ProcessStatus'
+import Visibility from '../Visibility'
 import {LayoutItem} from '../layout/Layout'
 import useRouteData from '../routing/useRouteData'
+import List from '../values/containers/List'
+import Text from '../values/primitives/Text'
 import SectionEditor from './SectionEditor'
+
+function AuthorList({data}: {data: UploadResponse}) {
+  assert(data.main_author !== undefined, 'upload main_author is required')
+  assert(data.coauthors !== undefined, 'upload coauthors are required')
+  const authors = [data.main_author, ...data.coauthors]
+  // TODO: It might be better to use a special comma separated list layout
+  // instead of a custom component. Especially, if this should be editable
+  // as some point.
+  return (
+    <List
+      variant='inline'
+      label='authors'
+      value={authors.map((author) => author.name)}
+      renderValue={() => <Text />}
+    />
+  )
+}
 
 export type UploadMetadataEditorProps = {
   expandedByDefault?: boolean
@@ -23,7 +45,7 @@ export default function UploadMetadataEditor({
   main = false,
 }: UploadMetadataEditorProps) {
   expandedByDefault = main ? true : expandedByDefault
-  const data = useRouteData(uploadRoute) as MSectionResponse
+  const data = useRouteData(uploadRoute) as UploadResponse
   const layout = useMemo(
     () =>
       ({
@@ -48,27 +70,20 @@ export default function UploadMetadataEditor({
                 component: {
                   Text: {
                     variant: main ? 'h1' : 'standard',
+                    labelActions: [
+                      <ProcessStatus key='status' entity={data} />,
+                      <Visibility key='visibility' upload={data} />,
+                    ],
                   },
                 },
               },
               {
-                type: 'custom',
-                component: 'Visibility',
-              },
-              {
-                type: 'custom',
-                component: 'ProcessStatus',
-              },
-              {
                 xs: 5,
-                sx: {
-                  maxWidth: 230,
-                },
                 type: 'quantity',
                 component: {
                   Id: {
                     abbreviated: true,
-                    actions: 'CopyToClipboard',
+                    labelActions: 'CopyToClipboard',
                   },
                 },
                 label: 'project id',
@@ -85,8 +100,8 @@ export default function UploadMetadataEditor({
             children: [
               {
                 grow: true,
-                type: 'custom',
-                component: 'UploadAuthors',
+                type: 'element',
+                element: <AuthorList data={data} />,
               },
               {
                 type: 'quantity',
@@ -112,8 +127,14 @@ export default function UploadMetadataEditor({
           },
         ],
       } as LayoutItem),
-    [editable, expandedByDefault, main],
+    [editable, expandedByDefault, main, data],
   )
 
-  return <SectionEditor data={data} layout={layout} loading={false} />
+  return (
+    <SectionEditor
+      data={data as MSectionResponse}
+      layout={layout}
+      loading={false}
+    />
+  )
 }

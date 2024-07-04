@@ -1,4 +1,4 @@
-import {Box, Button, IconButton} from '@mui/material'
+import {Box, Button, IconButton, Stack} from '@mui/material'
 import React, {
   PropsWithChildren,
   useCallback,
@@ -11,7 +11,6 @@ import {HTML5Backend} from 'react-dnd-html5-backend'
 
 import {SxProps} from '../../../utils/types'
 import {assert} from '../../../utils/utils'
-import VisibleOnHover from '../../VisibleOnHover'
 import {Remove} from '../../icons'
 import PrimitiveProps from '../primitives/PrimitiveProps'
 import SortableItem, {SortableItemProps} from '../utils/SortableItem'
@@ -43,23 +42,21 @@ function UnMemoizedListItem<Value>({
   return (
     <propsContext.Provider value={primitiveProps}>
       {edit ? (
-        <Value>
+        <Stack direction='row' alignItems='center'>
           <SortableItem
             index={index}
             onHover={onHover}
             onDropped={onDropped}
             onCanceled={onCanceled}
           >
-            {renderValue()}
+            <Value>{renderValue()}</Value>
             {edit && onRemove && (
-              <VisibleOnHover disabled>
-                <IconButton size='small' onClick={() => onRemove(index)}>
-                  <Remove />
-                </IconButton>
-              </VisibleOnHover>
+              <IconButton size='small' onClick={() => onRemove(index)}>
+                <Remove />
+              </IconButton>
             )}
           </SortableItem>
-        </Value>
+        </Stack>
       ) : (
         <Value>{renderValue()}</Value>
       )}
@@ -256,7 +253,10 @@ export default function List<Value = unknown>({
 
   return (
     <ContainerControl showLabel {...props}>
-      <ListContainer variant={variant} sx={{marginTop: label ? 3 : 0}}>
+      <ListContainer
+        variant={variant}
+        sx={{marginTop: label ? (variant === 'block' ? 3 : 2) : 0}}
+      >
         <DndProvider backend={HTML5Backend}>
           {shuffledValue?.map((value, index) => {
             const item = (

@@ -21,7 +21,6 @@ const NavAboutRoot = styled(Box, {
   marginLeft: theme.spacing(1),
   marginRight: theme.spacing(1),
   borderRadius: theme.spacing(1),
-  backgroundColor: theme.palette.background.highlight,
 }))
 
 export default function NavAbout({

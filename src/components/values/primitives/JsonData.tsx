@@ -8,11 +8,11 @@ import JsonViewer from '../../fileviewer/JsonViewer'
 import useProps from '../utils/useProps'
 import PrimitiveProps, {DynamicPrimitiveProps} from './PrimitiveProps'
 
-export type JSONDataProps = PrimitiveProps<JSONValue | undefined>
+export type JsonDataProps = PrimitiveProps<JSONValue | undefined>
 
-export type DynamicJSONDataProps = DynamicPrimitiveProps
+export type DynamicJsonDataProps = DynamicPrimitiveProps
 
-export default function JsonData({...props}: JSONDataProps) {
+export default function JsonData({...props}: JsonDataProps) {
   const {
     edit,
     editable,
@@ -25,7 +25,7 @@ export default function JsonData({...props}: JSONDataProps) {
     onBlur,
     onFocus,
     actions,
-  } = useProps<JSONDataProps>(props)
+  } = useProps<JsonDataProps>(props)
   const showEdit = edit === undefined ? editable : edit
   const toInputString = useCallback((data: JSONValue | undefined) => {
     if (data === undefined) {

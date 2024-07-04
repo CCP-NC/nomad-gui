@@ -83,9 +83,11 @@ export default function DisplayString({
       >
         {showPlaceholder ? placeholder : children}
       </Typography>
-      <Box sx={{display: 'flex', flexDirection: 'row', flexWrap: 'nowrap'}}>
-        {endAdornment}
-      </Box>
+      {endAdornment && (
+        <Box sx={{display: 'flex', flexDirection: 'row', flexWrap: 'nowrap'}}>
+          {endAdornment}
+        </Box>
+      )}
     </Box>
   )
 

@@ -1,6 +1,5 @@
 import GoToIcon from '@mui/icons-material/ChevronRight'
 import {Box, Button, Typography} from '@mui/material'
-import path from 'path-browserify'
 import {useMemo} from 'react'
 
 import EditorContext from '../../components/editor/EditorContext'
@@ -66,10 +65,7 @@ export default function EntryOverview() {
 
   return (
     <>
-      <PageTitle
-        title={path.basename(mainfile_path as string)}
-        actions={actions}
-      />
+      <PageTitle actions={actions} />
       <EntryOverviewEditor />
     </>
   )

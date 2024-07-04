@@ -7,7 +7,6 @@ import {
   Fab,
   Fade,
   IconButton,
-  Paper,
   Typography,
   generateUtilityClasses,
   useMediaQuery,
@@ -107,7 +106,7 @@ const PageNavigationDrawer = styled(Drawer, {
   },
 }))
 
-const PageNavigationColumn = styled(Paper, {
+const PageNavigationColumn = styled('div', {
   name: 'Page',
   slot: 'navigationColumn',
 })(({theme}) => ({
@@ -115,7 +114,7 @@ const PageNavigationColumn = styled(Paper, {
   display: 'flex',
   height: '100%',
   overflowY: 'auto',
-  borderRadius: 0,
+  borderRight: `1px solid ${theme.palette.divider}`,
   width: (theme.breakpoints.values.lg - theme.breakpoints.values.md) * 1.3,
   flexShrink: 0,
   borderBottom: 'none',

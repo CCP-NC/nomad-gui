@@ -3,24 +3,15 @@ import Grid, {Grid2Props as GridProps} from '@mui/material/Unstable_Grid2'
 import React, {PropsWithChildren} from 'react'
 import {ErrorBoundary} from 'react-error-boundary'
 
-import CustomComponentItem, {
-  CustomComponent,
-} from '../editor/CustomComponentItem'
+import ElementItem, {Element} from '../editor/ElementItem'
 import ImagePreviewItem, {ImagePreview} from '../editor/ImagePreviewItem'
-import QuantityEditor from '../editor/QuantityEditor'
-import {Quantity} from '../editor/QuantityEditor'
-import RichTextEditor from '../editor/RichTextEditor'
-import {RichText} from '../editor/RichTextEditor'
-import SubSectionEditor from '../editor/SubSectionEditor'
-import {SubSection} from '../editor/SubSectionEditor'
-import CardItem from './CardItem'
-import {Card} from './CardItem'
-import ContainerItem from './ContainerItem'
-import {Container} from './ContainerItem'
-import DividerItem from './DividerItem'
-import {Divider} from './DividerItem'
-import TextItem from './TextItem'
-import {Text} from './TextItem'
+import QuantityEditor, {Quantity} from '../editor/QuantityEditor'
+import RichTextEditor, {RichText} from '../editor/RichTextEditor'
+import SubSectionEditor, {SubSection} from '../editor/SubSectionEditor'
+import CardItem, {Card} from './CardItem'
+import ContainerItem, {Container} from './ContainerItem'
+import DividerItem, {Divider} from './DividerItem'
+import TextItem, {Text} from './TextItem'
 import ValueItem, {Value} from './ValueItem'
 
 const components = {
@@ -30,7 +21,7 @@ const components = {
   value: ValueItem,
   divider: DividerItem,
   quantity: QuantityEditor,
-  custom: CustomComponentItem,
+  element: ElementItem,
   richText: RichTextEditor,
   subSection: SubSectionEditor,
   imagePreview: ImagePreviewItem,
@@ -43,7 +34,7 @@ export type LayoutItem =
   | Value
   | Divider
   | Quantity
-  | CustomComponent
+  | Element
   | RichText
   | SubSection
   | ImagePreview

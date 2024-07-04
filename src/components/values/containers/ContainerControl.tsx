@@ -17,13 +17,17 @@ const InputLabelWithAdornments = styled(InputLabel)(({theme}) => ({
   display: 'flex',
   flexDirection: 'row',
   alignItems: 'center',
+  flexWrap: 'nowrap',
+  textOverflow: 'ellipsis',
+  overflow: 'visible',
+  '& div:first-of-type': {
+    marginLeft: theme.spacing(1),
+  },
   '& .MuiChip-root': {
-    marginBottom: 2,
+    marginTop: 2,
     marginLeft: theme.spacing(0.5),
   },
-  '& .MuiIconButton-root': {
-    marginBottom: 2,
-  },
+  '& .MuiIconButton-root': {},
 }))
 
 export type ValueFormControlProps = ControlProps &
@@ -144,14 +148,14 @@ export default function ContainerControl<Value = unknown>({
   showLabel = false,
   ...props
 }: ContainerControlProps<Value>) {
-  const {label, labelActions, focused, ...commonProps} =
+  const {label, labelActions, focused, helperText, ...commonProps} =
     useControlledProps(props)
 
   const controlProps: ValueFormControlProps = {
     fullWidth: commonProps.fullWidth,
     edit: commonProps.edit,
     error: commonProps.error,
-    helperText: commonProps.helperText,
+    helperText,
     focused,
   }
   const containerProps: ContainerProps<Value> = {...commonProps}

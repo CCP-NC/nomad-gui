@@ -62,6 +62,20 @@ describe('List', () => {
       expect(screen.getByText('Label')).toBeInTheDocument()
       expect(screen.queryByText('Helper text')).not.toBeInTheDocument()
     })
+    it('shows helper text, but does not pass it to items', () => {
+      render(
+        <List
+          variant={variant as ListProps['variant']}
+          label='Label'
+          helperText='Helper text'
+          editable
+          value={['test']}
+          renderValue={() => <Text />}
+        />,
+      )
+      expect(screen.getByText('Label')).toBeInTheDocument()
+      expect(screen.getByText('Helper text')).toBeInTheDocument()
+    })
     it('allows to change values', async () => {
       const handleChange = vi.fn()
       render(

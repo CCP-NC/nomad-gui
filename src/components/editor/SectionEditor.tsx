@@ -1,6 +1,5 @@
 import {MSectionResponse} from '../../models/responseModels'
-import {LayoutItem} from '../layout/Layout'
-import {Layout} from '../layout/Layout'
+import {Layout, LayoutItem} from '../layout/Layout'
 import {createSectionContext} from './useSection'
 
 export type SectionEditorProps = {

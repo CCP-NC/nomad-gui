@@ -1,10 +1,31 @@
 import {useMemo} from 'react'
 
-import {MSectionResponse} from '../../models/responseModels'
+import {EntryResponse, MSectionResponse} from '../../models/responseModels'
 import entryRoute from '../../pages/entry/entryRoute'
+import {assert} from '../../utils/utils'
+import ProcessStatus from '../ProcessStatus'
 import {LayoutItem} from '../layout/Layout'
 import useRouteData from '../routing/useRouteData'
+import List from '../values/containers/List'
+import Text from '../values/primitives/Text'
 import SectionEditor from './SectionEditor'
+
+function DatasetList({data}: {data: EntryResponse}) {
+  const value = data.metadata?.datasets as {dataset_name: string}[]
+  assert(value !== undefined, 'datasets are required')
+  // TODO: It might be better to implement this with a special primitive value
+  // component instead of a custom component. Especially, if this should
+  // editable at some point.
+  const datasetNames = value.map((dataset) => dataset.dataset_name)
+  return (
+    <List
+      fullWidth
+      label='datasets'
+      value={datasetNames}
+      renderValue={() => <Text />}
+    />
+  )
+}
 
 export type EntryMetadataEditorProps = {
   expandedByDefault?: boolean
@@ -15,7 +36,7 @@ export default function EntryMetadataEditor({
   editable = false,
   expandedByDefault = false,
 }: EntryMetadataEditorProps) {
-  const data = useRouteData(entryRoute) as MSectionResponse
+  const data = useRouteData(entryRoute) as EntryResponse
   const layout = useMemo(
     () =>
       ({
@@ -40,23 +61,20 @@ export default function EntryMetadataEditor({
                 component: {
                   Text: {
                     variant: 'h1',
+                    labelActions: [
+                      <ProcessStatus key='status' entity={data} />,
+                    ],
                   },
                 },
               },
               {
-                type: 'custom',
-                component: 'ProcessStatus',
-              },
-              {
-                xs: 5,
-                sx: {
-                  maxWidth: 230,
-                },
                 type: 'quantity',
                 component: {
                   Id: {
                     abbreviated: true,
-                    actions: 'CopyToClipboard',
+                    labelActions: {
+                      CopyToClipboard: {},
+                    },
                   },
                 },
                 property: 'entry_id',
@@ -68,7 +86,10 @@ export default function EntryMetadataEditor({
           {
             type: 'container',
             variant: 'flex',
-            xs: 12,
+            sx: {
+              flexWrap: 'wrap',
+              alignItems: 'center',
+            },
             children: [
               {
                 type: 'quantity',
@@ -103,14 +124,14 @@ export default function EntryMetadataEditor({
             ],
           },
           {
-            xs: 6,
+            md: 6,
             editable: true,
             type: 'quantity',
             label: 'references',
             property: 'metadata.references',
             component: {
               List: {
-                value: {
+                valueComponent: {
                   Link: {
                     actions: 'CopyToClipboard',
                   },
@@ -120,15 +141,20 @@ export default function EntryMetadataEditor({
             },
           },
           {
-            xs: 6,
-            type: 'custom',
-            property: 'metadata.datasets',
-            component: 'EntryDatasets',
+            md: 6,
+            type: 'element',
+            element: <DatasetList data={data} />,
           },
         ],
       } as LayoutItem),
-    [editable, expandedByDefault],
+    [editable, expandedByDefault, data],
   )
 
-  return <SectionEditor data={data} layout={layout} loading={false} />
+  return (
+    <SectionEditor
+      data={data as MSectionResponse}
+      layout={layout}
+      loading={false}
+    />
+  )
 }

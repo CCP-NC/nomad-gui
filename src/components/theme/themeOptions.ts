@@ -190,10 +190,15 @@ export const sharedThemeOptions: ThemeOptions = {
         }),
       },
     },
+    MuiGrid2: {
+      defaultProps: {
+        minWidth: 0,
+      },
+    },
     NavAbout: {
       styleOverrides: {
         root: ({theme}) => ({
-          backgroundColor: theme.palette.background.highlight,
+          backgroundColor: theme.palette.background.paper,
           border: `1px solid ${theme.palette.action.focus}`,
         }),
       },
@@ -202,8 +207,7 @@ export const sharedThemeOptions: ThemeOptions = {
       styleOverrides: {
         standard: {},
         highlighted: ({theme}) => ({
-          backgroundColor: theme.palette.background.highlight,
-          // border: 'none',
+          backgroundColor: theme.palette.background.paper,
         }),
       },
     },
@@ -226,7 +230,7 @@ export const lightTheme = createTheme({
     },
     background: {
       paper: '#F7F7F9',
-      default: '#FDFDFD',
+      default: '#FEFEFE',
       highlight: '#EFEFF7',
     },
     text: {
@@ -254,7 +258,7 @@ export const darkTheme = createTheme({
       dark: '#266953',
     },
     background: {
-      paper: '#181B1F',
+      paper: '#1c2026',
       default: '#121212',
       highlight: '#25262d',
     },

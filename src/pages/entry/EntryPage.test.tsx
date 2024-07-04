@@ -33,7 +33,7 @@ describe('EntryPage', () => {
     } as GraphResponse)
     await renderWithRouteData(entryRoute)
     await waitFor(() =>
-      expect(screen.getAllByText(/entry.archive.json/)).toHaveLength(4),
+      expect(screen.getAllByText(/entry.archive.json/)).toHaveLength(3),
     )
     expect(screen.getByText(/Go to File/)).toBeInTheDocument()
   })

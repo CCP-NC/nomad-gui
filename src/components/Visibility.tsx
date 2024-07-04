@@ -26,11 +26,11 @@ export default function Visibility({
   } else if (isShared) {
     statusProps.label = 'shared'
     statusProps.icon = <Shared />
-    statusProps.color = 'warning'
+    statusProps.color = 'default'
   } else {
     statusProps.label = 'private'
     statusProps.icon = <Private />
-    statusProps.color = 'error'
+    statusProps.color = 'default'
   }
 
   return <Status {...statusProps} />

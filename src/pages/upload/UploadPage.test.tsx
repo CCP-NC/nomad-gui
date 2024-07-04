@@ -36,6 +36,6 @@ describe('UploadPage', () => {
       },
     } as GraphResponse)
     await renderWithRouteData(uploadRoute)
-    await waitFor(() => expect(screen.getAllByText(/Project/)).toHaveLength(3))
+    await waitFor(() => expect(screen.getAllByText(/Project/)).toHaveLength(2))
   })
 })

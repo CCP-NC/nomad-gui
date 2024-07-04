@@ -13,7 +13,7 @@ import Matrix, {DynamicMatrixProps} from '../containers/Matrix'
 import Value, {DynamicValueProps, ValueProps} from '../containers/Value'
 import Datetime, {DynamicDatetimeProps} from '../primitives/Datetime'
 import Id, {DynamicIdProps} from '../primitives/Id'
-import JsonData, {DynamicJSONDataProps} from '../primitives/JsonData'
+import JsonData, {DynamicJsonDataProps} from '../primitives/JsonData'
 import Link, {DynamicLinkProps} from '../primitives/Link'
 import Numeral, {DynamicNumeralProps} from '../primitives/Numeral'
 import RelativeTime, {
@@ -56,13 +56,13 @@ export type Actions = Partial<{
 }>
 
 export type Primitives = Partial<{
-  Text: DynamicTextProps
-  Numeral: DynamicNumeralProps
-  Id: DynamicIdProps
-  Datetime: DynamicDatetimeProps
-  RelativeTime: DynamicRelativeTimeProps
-  Link: DynamicLinkProps
-  JsonData: DynamicJSONDataProps
+  Text: DynamicTextProps & DynamicValueProps
+  Numeral: DynamicNumeralProps & DynamicValueProps
+  Id: DynamicIdProps & DynamicValueProps
+  Datetime: DynamicDatetimeProps & DynamicValueProps
+  RelativeTime: DynamicRelativeTimeProps & DynamicValueProps
+  Link: DynamicLinkProps & DynamicValueProps
+  JsonData: DynamicJsonDataProps & DynamicValueProps
 }>
 
 export type Containers = Partial<{
@@ -84,16 +84,22 @@ function createElement<Value = unknown>(
     | Containers
     | ContainerKey
     | Actions
-    | ActionKey,
+    | ActionKey
+    | React.ReactNode,
   props?: DynamicContainerProps & {
     value?: Value
   },
 ): [React.ReactNode[], boolean] {
   // TODO: Is there a way to dynamically validate the props?
   let hasContainer = false
+  if (React.isValidElement(component)) {
+    return [[component], hasContainer]
+  }
   if (typeof component === 'string') {
     component = {[component]: {}} as Primitives | Containers | Actions
   }
+  component = component as Primitives | Containers | Actions
+
   const elements = Object.entries(component).map(
     ([name, {...componentProps}], index) => {
       const component =
