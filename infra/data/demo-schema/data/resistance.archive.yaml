@@ -1,0 +1,5 @@
+data:
+  m_def: gui_test_plugin.schema_packages.demo_schema.ResistanceExperiment
+  measurements:
+    - voltage: 1
+      current: 1

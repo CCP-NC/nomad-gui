@@ -1,4 +1,3 @@
-from nomad.config.models.plugins import SchemaPackageEntryPoint
 from nomad.datamodel.data import Schema
 from nomad.metainfo import (
     SchemaPackage,
@@ -8,16 +7,6 @@ from nomad.metainfo import (
     SubSection,
 )
 
-
-class DemoSchemaPackageEntryPoint(SchemaPackageEntryPoint):
-    def load(self):
-        return m_package
-
-
-demo_schema = DemoSchemaPackageEntryPoint(
-    name='Demo Schema',
-    description='Just a small demo schema for the new GUI.',
-)
 
 m_package = SchemaPackage()
 

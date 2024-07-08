@@ -4,7 +4,7 @@ from nomad.client import parse, normalize_all
 
 def test_authors():
     path = os.path.join(
-        os.path.dirname(__file__), '../../data/demo-plugin/authors/markus.archive.yaml'
+        os.path.dirname(__file__), '../data/demo-schema/authors/markus.archive.yaml'
     )
     archive = parse(path)[0]
     normalize_all(archive)
@@ -17,7 +17,7 @@ def test_authors():
 
 def test_resistance_experiment():
     path = os.path.join(
-        os.path.dirname(__file__), '../../data/demo-plugin/data/resistance.archive.yaml'
+        os.path.dirname(__file__), '../data/demo-schema/data/resistance.archive.yaml'
     )
     archive = parse(path)[0]
     normalize_all(archive)

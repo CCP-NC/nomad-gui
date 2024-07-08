@@ -3,8 +3,8 @@ requires = ["setuptools>=61.0.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "demo-plugin"
-description = "A demo plugin for the NOMAD GUI."
+name = "gui-test-plugin"
+description = "Test and demo plugin for the NOMAD GUI."
 version = "v1.0.0"
 requires-python = ">=3.9"
 dependencies = ["nomad-lab"]
@@ -59,4 +59,5 @@ line-ending = "auto"
 where = ["src"]
 
 [project.entry-points.'nomad.plugin']
-demo_schema = "demo_plugin:demo_schema"
+demo_schema = "gui_test_plugin.schema_packages:demo_schema"
+values_test_schema = "gui_test_plugin.schema_packages:values_test_schema"
