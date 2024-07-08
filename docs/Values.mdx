@@ -75,16 +75,55 @@ function TestComponent() {
         Numeral: {
           options: {
             notation: 'scientific'
-          }
+          },
+          actions: 'CopyToClipboard'
         },
-        CopyToClipboard: {}
       },
-      'emtpyValue': 0,
-      'label': 'My numbers',
+      emtpyValue: 0,
+      label: 'My numbers',
     },
-    props: {
-      value: [1, 1.23]
-    }
+    value: [1, 1.23],
+    unit: 'm',
+    displayUnit: 'cm',
   })
+}
+```
+
+This allows us to generate elements from layouts like this:
+
+```tsx
+{
+  // Quantity layout props
+  type: 'quantity',
+  property: 'voltages',
+
+  // Props that are passed to the container. They could also be defined
+  // in `component` with the same effect, but we do not want to force
+  // to write a custom `component` just to alter a simple prop like the label.
+  editable: true,
+  label: 'voltage readings',
+  displayUnit: 'mV',
+
+  // An optional custom value compnent specification. There would also be
+  // good defaults generated from the `quantity` type and shape.
+  component: {
+    List: {
+      valueComponent: Numeral: {
+        options: {
+          notation: 'scientific',
+        },
+        actions: 'CopyToClipboard',
+      },
+      labelActions: {
+        Help: {
+          content: `
+            **[Voltage](https://en.wikipedia.org/wiki/Voltage)**, also known as
+            **(electrical) potential difference**, **electric pressure**, or
+            **electric tension** is the difference in electric potential between
+            two points.`,
+        },
+      },
+    },
+  },
 }
 ```

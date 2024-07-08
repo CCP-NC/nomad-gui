@@ -1,0 +1,85 @@
+## Some of the project files/directories and what they do
+
+|File/Directory|Explanation|
+|-|-|
+|.storybook|Storybook configuration files.|
+|chart|Helm chart for deploying the application.|
+|docs|These md documentation files.|
+|infra|Python and docker artifacts run a NOMAD dev server and for e2e testing.|
+|public|Public application assets like `index.html` and logos.|
+|src|Source code for the application.|
+|src/components|React components (that are smaller or more abstract than application pages or views).|
+|src/components/app|The application root component and main menue.|
+|src/components/devTools|Development tools mounted into the application.|
+|src/components/editor|Components that facilitate editing, track changes, etc. Includes editable `layout` components.|
+|src/components/editor/**Foo**Item|A dynamic data dependend (and editabel) layout item component called Foo.|
+|src/components/fileviewer|File preview related components.|
+|src/components/layout|Layout components allow to compose complex data views from JSON descriptions.|
+|src/components/layout/**Foo**Item|A static layout item component called Foo.|
+|src/components/markdown|Markdown rendering components.|
+|src/components/navigation|Navigation components for breadcrumbs and left-side navbar.|
+|src/components/page|Components for building pages with navigation, titles, content.|
+|src/components/richText|Everything about the rich text editor.|
+|src/components/routing|The routing library and components.|
+|src/components/theme|The MUI theme and related components.|
+|src/components/units|All about units and unit conversion.|
+|src/components/values|Components for displaying and editing values.|
+|src/components/values/primitives|Primitive value components like numbers, strings, etc.|
+|src/components/values/containers|Container components for complex values like lists and matrices.|
+|src/components/values/actions|Action components like CopyToClipboard, Help.|
+|src/components/*|Other atomic components.|
+|src/dev|Build time development tools.|
+|src/hooks|React hooks (that are not tied to components).|
+|src/mocks|Mocks for testing.|
+|src/models|Generated typescript types for NOMAD API models.|
+|src/pages|Application pages or views (that are composed from `src/components`)|
+|src/pages/**foo**/**Foo**Page|The main page component.|
+|src/pages/**foo**/**foo**Route|The route definition that renders this page.|
+|src/pages/**foo**/**Foo**...|Other components necessary to compose `FooPage`.|
+|src/utils|Low level utilities like api, metainfo, placeholders, env.|
+|src/Routes|The main routes and root component of the router.|
+|*|Other generic project files like `package.json`, `tsconfig.json`, etc.|
+
+## Example component composition hierarchy
+
+```tsx
+<index.tsx>                 // Provides app-wide contexts, like the theme
+  <Routes>                  // The router composes the page based on hierarchal routes definitions
+                            // and the current location.
+                            // It also, provides a context with API data/API access for the
+                            // current location.
+
+    <App>                   // The main app layout
+      <MainMenu/>
+      <Page>                // Specific routes render specific pages, like Uploads, Upload, Entry, etc.
+                            // Each pages comes with specific navigation and contents.
+
+        <Nav>
+          <NavItem>         // Navigation is made from NavItems
+            <TreeNav/>      // Hierarchy of NavItems to form a expandable tree
+          </NavItem>
+          <NavAbout/>       // Special NavItems that highlight important entities in the current route
+        </Nav>
+        <Breadcrumbs/>
+        <Editor>            // Context to hold data and track changes to this data
+
+          <Layout>          // Generates a hiearchical element tree from a JSON description composed of
+                            // generic layout primitive components like  Card, Text, Values, etc.
+                            // or specialized layout components for tables, file previews, plots, etc.
+                            // Certain layout primitives (Section, Quantity, SubSections) render (dependend)
+                            // on the current Editor data and use Container and Primtive
+                            // display/editing components to render the data.
+
+            <Container>     // Value components to display/edit value context and complex values
+                            // like list and matrices
+
+              <Primitive/>  // Value components to display/edit primitive values like numbers, strings, etc.
+            </Container>
+          </Layout>
+        </Editor>
+      </Page>
+    </App>
+  </Routes>
+</index.tsx>
+
+```
