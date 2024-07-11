@@ -7,5 +7,9 @@ export type AbstractProperty = AbstractItem & {
 
 export function getLabel<T extends AbstractProperty>(layout: T) {
   const {property, label} = layout
-  return label || property.replaceAll('_', ' ')
+  return label || getPropertyLabel(property)
+}
+
+export function getPropertyLabel(name: string) {
+  return name.replaceAll('_', ' ')
 }

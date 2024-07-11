@@ -1,7 +1,8 @@
 import {Box, Card, CardContent, CardHeader} from '@mui/material'
 import {useMemo} from 'react'
 
-import QuantityField from '../../components/archive/QuantityField'
+import ErrorBoundary from '../../components/ErrorBoundary'
+import QuantityValue from '../../components/archive/QuantityValue'
 import JsonViewer from '../../components/fileviewer/JsonViewer'
 import {PageTitle} from '../../components/page/Page'
 import Outlet from '../../components/routing/Outlet'
@@ -51,7 +52,7 @@ function Section() {
     return Object.keys(definition.all_quantities)
       .filter((key) => data[key] !== undefined)
       .map((key) => definition.all_quantities[key])
-      .toSorted((a, b) => a.name.localeCompare(b.name))
+    //.toSorted((a, b) => a.name.localeCompare(b.name))
   }, [data, definition])
 
   return (
@@ -71,11 +72,12 @@ function Section() {
         <CardHeader title='Quantities' />
         <CardContent sx={{display: 'flex', flexDirection: 'column', gap: 2}}>
           {quantities.map((quantity) => (
-            <QuantityField
-              key={quantity.name}
-              quantityDef={quantity}
-              value={data[quantity.name] as JSONValue | undefined}
-            />
+            <ErrorBoundary key={quantity.name}>
+              <QuantityValue
+                quantityDef={quantity}
+                value={data[quantity.name] as JSONValue | undefined}
+              />
+            </ErrorBoundary>
           ))}
         </CardContent>
       </Card>

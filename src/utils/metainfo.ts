@@ -3,6 +3,8 @@ import lodash from 'lodash'
 import {GraphResponse, MSectionResponse} from '../models/responseModels'
 import {JSONObject, JSONValue} from './types'
 
+export const metainfoDataTypePackage = 'nomad.metainfo.data_type'
+
 export type Package = {
   section_definitions: {
     [namd: string]: Section
@@ -37,6 +39,7 @@ export type Quantity = {
   m_def: 'Quantity'
   name: string
   type: Type
+  shape: (string | number | '*')[]
 }
 
 export type SubSection = {
@@ -48,16 +51,32 @@ export type SubSection = {
 
 export type Property = Quantity | SubSection
 
-export type PythonType =
-  | 'str'
-  | 'int'
-  | 'float'
-  | 'bool'
-  | 'nomad.metainfo.metainfo._Datetime'
-export type Type = {
-  type_kind: 'reference' | 'python' | 'custom'
-  type_data: Section | PythonType
+export type PythonType = {
+  type_kind: 'python'
+  type_data: 'str' | 'int' | 'float' | 'bool'
 }
+export type NumpyType = {
+  type_kind: 'numpy'
+  type_data: string
+}
+export type CustomType<TypeData = unknown> = {
+  type_kind: 'custom'
+  type_data: TypeData
+}
+export type ReferenceType = {
+  type_kind: 'reference'
+  type_data: Section
+}
+export type EnumType = {
+  type_kind: 'enum'
+  type_data: string[]
+}
+export type Type =
+  | PythonType
+  | NumpyType
+  | CustomType
+  | ReferenceType
+  | EnumType
 
 /**
  * Provides functionality to interpret metainfo and archive data retrieved
@@ -129,11 +148,12 @@ export class Metainfo {
         type: {
           ...(quantity.type as Type),
         },
+        shape: quantity.shape as (string | number | '*')[],
       } as Quantity
 
       if (result.type.type_kind === 'reference') {
         result.type.type_data = this.resolveSectionDef(
-          result.type.type_data as string,
+          result.type.type_data as unknown as string,
         )
       }
 

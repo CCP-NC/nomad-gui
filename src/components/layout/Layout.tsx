@@ -1,8 +1,8 @@
-import {Card as MUICard, RegularBreakpoints} from '@mui/material'
+import {RegularBreakpoints} from '@mui/material'
 import Grid, {Grid2Props as GridProps} from '@mui/material/Unstable_Grid2'
 import React, {PropsWithChildren} from 'react'
-import {ErrorBoundary} from 'react-error-boundary'
 
+import ErrorBoundary from '../ErrorBoundary'
 import ElementItem, {Element} from '../editor/ElementItem'
 import ImagePreviewItem, {ImagePreview} from '../editor/ImagePreviewItem'
 import QuantityEditor, {Quantity} from '../editor/QuantityEditor'
@@ -88,16 +88,7 @@ export type LayoutProps = {
  */
 export function Layout({layout}: LayoutProps) {
   return (
-    <ErrorBoundary
-      fallbackRender={({error, resetErrorBoundary}) => (
-        <MUICard
-          onClick={() => resetErrorBoundary()}
-          sx={{borderColor: (theme) => theme.palette.error.main, padding: 1}}
-        >
-          {error.message}
-        </MUICard>
-      )}
-    >
+    <ErrorBoundary>
       <RenderedLayout layout={layout} />
     </ErrorBoundary>
   )
