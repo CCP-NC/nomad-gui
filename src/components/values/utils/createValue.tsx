@@ -11,6 +11,7 @@ import {DynamicContainerProps} from '../containers/ContainerProps'
 import List, {DynamicListProps} from '../containers/List'
 import Matrix, {DynamicMatrixProps} from '../containers/Matrix'
 import Value, {DynamicValueProps, ValueProps} from '../containers/Value'
+import Boolean, {DynamicBooleanProps} from '../primitives/Boolean'
 import Datetime, {DynamicDatetimeProps} from '../primitives/Datetime'
 import Id, {DynamicIdProps} from '../primitives/Id'
 import JsonData, {DynamicJsonDataProps} from '../primitives/JsonData'
@@ -25,6 +26,7 @@ const primitiveComponents = {
   Text,
   Link,
   Numeral,
+  Boolean,
   Datetime,
   RelativeTime,
   Id,
@@ -58,6 +60,7 @@ export type Actions = Partial<{
 export type Primitives = Partial<{
   Text: DynamicTextProps & DynamicValueProps
   Numeral: DynamicNumeralProps & DynamicValueProps
+  Boolean: DynamicBooleanProps & DynamicValueProps
   Id: DynamicIdProps & DynamicValueProps
   Datetime: DynamicDatetimeProps & DynamicValueProps
   RelativeTime: DynamicRelativeTimeProps & DynamicValueProps
