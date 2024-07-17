@@ -1,6 +1,7 @@
 import {LocalizationProvider} from '@mui/x-date-pickers'
 import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs'
 import {render, screen} from '@testing-library/react'
+import dayjs from 'dayjs'
 import {PropsWithChildren} from 'react'
 
 import {CustomType, PythonType, Quantity} from '../../utils/metainfo'
@@ -53,15 +54,15 @@ describe('QuantityValue', () => {
       42,
       '42',
     ],
-    //[
-    //  'type bool',
-    //  {
-    //    ...defaultQuantity,
-    //    type: pythonType('bool'),
-    //  },
-    //  true,
-    //  'true',
-    //],
+    [
+      'type bool',
+      {
+        ...defaultQuantity,
+        type: pythonType('bool'),
+      },
+      true,
+      'true',
+    ],
     [
       'type datetime',
       {
@@ -71,8 +72,8 @@ describe('QuantityValue', () => {
           type_data: 'nomad.metainfo.data_type.Datetime',
         } as CustomType,
       },
-      '2021-01-01T00:00:00Z',
-      '01/01/2021 01:00 AM',
+      '2021-01-01T10:00:00Z',
+      dayjs('2021-01-01T10:00:00Z').format('DD/MM/YYYY hh:mm A'),
     ],
   ])(
     'renders quantity with %s',
