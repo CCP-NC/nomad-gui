@@ -64,8 +64,18 @@ function getPrimitive(type: Quantity['type']): Primitives | PrimitiveKey {
     throw new Error(`Unknown quantity custom type ${type.type_data}`)
   }
   if (type.type_kind === 'enum') {
-    // TODO
-    return 'Text'
+    return type.type_data.length <= 8
+      ? {
+          EnumRadio: {
+            row: type.type_data.length <= 3,
+            values: type.type_data,
+          },
+        }
+      : {
+          EnumSelect: {
+            values: type.type_data,
+          },
+        }
   }
   if (type.type_kind === 'reference') {
     // TODO

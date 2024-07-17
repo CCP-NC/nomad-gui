@@ -13,6 +13,8 @@ import Matrix, {DynamicMatrixProps} from '../containers/Matrix'
 import Value, {DynamicValueProps, ValueProps} from '../containers/Value'
 import Boolean, {DynamicBooleanProps} from '../primitives/Boolean'
 import Datetime, {DynamicDatetimeProps} from '../primitives/Datetime'
+import EnumRadio, {DynamicEnumProps} from '../primitives/EnumRadio'
+import EnumSelect, {DynamicEnumSelectProps} from '../primitives/EnumSelect'
 import Id, {DynamicIdProps} from '../primitives/Id'
 import JsonData, {DynamicJsonDataProps} from '../primitives/JsonData'
 import Link, {DynamicLinkProps} from '../primitives/Link'
@@ -27,6 +29,8 @@ const primitiveComponents = {
   Link,
   Numeral,
   Boolean,
+  EnumRadio,
+  EnumSelect,
   Datetime,
   RelativeTime,
   Id,
@@ -61,6 +65,8 @@ export type Primitives = Partial<{
   Text: DynamicTextProps & DynamicValueProps
   Numeral: DynamicNumeralProps & DynamicValueProps
   Boolean: DynamicBooleanProps & DynamicValueProps
+  EnumRadio: DynamicEnumProps & DynamicValueProps
+  EnumSelect: DynamicEnumSelectProps & DynamicValueProps
   Id: DynamicIdProps & DynamicValueProps
   Datetime: DynamicDatetimeProps & DynamicValueProps
   RelativeTime: DynamicRelativeTimeProps & DynamicValueProps
