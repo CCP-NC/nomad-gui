@@ -6,6 +6,7 @@ import {useCallback, useMemo} from 'react'
 
 import ProcessStatus from '../../components/ProcessStatus'
 import Visibility from '../../components/Visibility'
+import useSelect from '../../components/navigation/useSelect'
 import Link from '../../components/routing/Link'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
@@ -25,6 +26,7 @@ import uploadsRoute from './uploadsRoute'
 export default function UploadsTable() {
   const {navigate, url} = useRoute()
   const data = useRouteData(uploadsRoute)
+  const {isPage} = useSelect()
 
   const tableData = useMemo(
     () =>
@@ -151,13 +153,17 @@ export default function UploadsTable() {
       }}
       columns={columns}
       data={tableData}
-      rowContextMenuItems={rowContextMenuItems}
+      rowContextMenuItems={isPage ? rowContextMenuItems : undefined}
       toolbarActions={(table) => {
         return <UploadsTableToolbarActions table={table} />
       }}
-      toolbarSelectActions={(table) => {
-        return <UploadsTableToolbarSelectActions table={table} />
-      }}
+      toolbarSelectActions={
+        isPage
+          ? (table) => {
+              return <UploadsTableToolbarSelectActions table={table} />
+            }
+          : undefined
+      }
     />
   )
 }

@@ -2,6 +2,7 @@ import GoToIcon from '@mui/icons-material/ChevronRight'
 import {Box, Button, Paper} from '@mui/material'
 
 import FilePreview from '../../components/fileviewer/FilePreview'
+import useSelect from '../../components/navigation/useSelect'
 import {PageTitle} from '../../components/page/Page'
 import Link from '../../components/routing/Link'
 import useRoute from '../../components/routing/useRoute'
@@ -56,6 +57,7 @@ export default function UploadFiles() {
   const data = useRouteData<unknown, DirectoryResponse | FileResponse>()
   const {path, url} = useRoute()
   const {upload_id} = useRouteData(uploadRoute)
+  const {isPage} = useSelect()
 
   const actions = (
     <Box sx={{display: 'flex', flexDirection: 'row', gap: 1}}>
@@ -80,14 +82,14 @@ export default function UploadFiles() {
   if (data.m_is === 'File') {
     return (
       <>
-        <PageTitle title={path} actions={actions} />
+        <PageTitle title={path} actions={isPage && actions} />
         <UploadFilePreview />
       </>
     )
   }
   return (
     <>
-      <UploadActions>{actions}</UploadActions>
+      {isPage && <UploadActions>{actions}</UploadActions>}
       <UploadFilesTable data={data} />
     </>
   )

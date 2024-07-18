@@ -3,12 +3,14 @@ import {Divider} from '@mui/material'
 import Nav from '../../components/navigation/Nav'
 import NavItem from '../../components/navigation/NavItem'
 import RecentNav, {RecentPage} from '../../components/navigation/RecentNav'
+import useSelect from '../../components/navigation/useSelect'
 import Page from '../../components/page/Page'
 import Link from '../../components/routing/Link'
 import Outlet from '../../components/routing/Outlet'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import useRecent from '../../hooks/useRecent'
+import {JSONObject} from '../../utils/types'
 import UploadFilesNav from './UploadFilesNav'
 import UploadNavAbout from './UploadNavAbout'
 import uploadRoute from './uploadRoute'
@@ -18,6 +20,8 @@ export default function UploadPage() {
   const leafPath = fullMatch[index + 1]?.path
   const tab = leafPath === '' ? 'overview' : leafPath
   const {upload_id, upload_name} = useRouteData(uploadRoute)
+  const {isPage, pageVariant, entity} = useSelect()
+
   useRecent<RecentPage>('global', 'uploads', {
     [upload_id as string]: {
       url: url(),
@@ -28,6 +32,7 @@ export default function UploadPage() {
 
   return (
     <Page
+      variant={pageVariant}
       fullwidth={tab !== 'overview'}
       navigation={
         <Nav>
@@ -48,27 +53,37 @@ export default function UploadPage() {
           <UploadFilesNav
             expanded={tab !== 'files' ? false : undefined}
             selected={tab === 'files'}
+            getChildProps={(data, key) => {
+              if (entity === 'directory') {
+                return {disabled: (data[key] as JSONObject).m_is === 'File'}
+              }
+              return {}
+            }}
           />
-          <NavItem
-            label='entries'
-            selected={tab === 'entries'}
-            highlighted={tab === 'entries'}
-            component={Link}
-            to={url({path: 'entries'})}
-          />
-          <NavItem
-            label='settings'
-            selected={tab === 'settings'}
-            highlighted={tab === 'settings'}
-            component={Link}
-            to={url({path: 'settings'})}
-          />
-          <Divider />
-          <RecentNav
-            label='Recently viewed entries'
-            scope={'upload'}
-            storageKey={upload_id as string}
-          />
+          {isPage && (
+            <>
+              <NavItem
+                label='entries'
+                selected={tab === 'entries'}
+                highlighted={tab === 'entries'}
+                component={Link}
+                to={url({path: 'entries'})}
+              />
+              <NavItem
+                label='settings'
+                selected={tab === 'settings'}
+                highlighted={tab === 'settings'}
+                component={Link}
+                to={url({path: 'settings'})}
+              />
+              <Divider />
+              <RecentNav
+                label='Recently viewed entries'
+                scope={'upload'}
+                storageKey={upload_id as string}
+              />
+            </>
+          )}
         </Nav>
       }
     >

@@ -10,6 +10,7 @@ import {ErrorBoundary} from 'react-error-boundary'
 import {AsyncState} from 'react-use/lib/useAsyncFn'
 
 import useAsyncConditional from '../../hooks/useAsyncConditional'
+import {assert} from '../../utils/utils'
 import DevToolsJsonViewer from '../devTools/DevToolsJsonViewer'
 import useDevTools from '../devTools/useDevTools'
 import matchRoute from './matchRoute'
@@ -34,6 +35,51 @@ class RouteError extends Error {
     super(message)
     this.name = 'RouteError'
   }
+}
+
+/**
+ * Computes the relative path from one path to another path.
+ */
+function relativePath(
+  path: string,
+  referencePath: string,
+  route: Route,
+): string {
+  const pathMatch = matchRoute(path, route)
+  const referencePathMatch = matchRoute(referencePath, route)
+  assert(pathMatch !== undefined, 'Path does not match any route.')
+  assert(
+    referencePathMatch !== undefined,
+    'Reference path does not match any route.',
+  )
+
+  // Compute the first index at which path and current route diverge
+  // and do not use the same route spec.
+  let divergingIndex = referencePathMatch.findIndex((match, index) => {
+    return pathMatch[index]?.path !== match.path
+  })
+  if (divergingIndex === -1) {
+    divergingIndex = referencePathMatch.length
+  }
+
+  const resultSegments = []
+  for (let i = divergingIndex; i < referencePathMatch.length; i++) {
+    // We do not allow .. relative paths beyond static segments
+    if (!referencePathMatch[i].route.path.startsWith(':')) {
+      return path
+    }
+    resultSegments.push('..')
+  }
+  if (resultSegments.length === 0) {
+    // Path and current route only diverge at the end of the current route
+    resultSegments.push('.')
+  }
+
+  for (let i = divergingIndex; i < pathMatch.length; i++) {
+    resultSegments.push(pathMatch[i].path)
+  }
+
+  return resultSegments.join('/')
 }
 
 /**
@@ -143,6 +189,9 @@ export type RoutesProps = {
   loader?: Loader
   location: Location
   navigate: (url: string) => void
+  onNavigate?: (
+    data: Pick<RouteData, 'location' | 'rawSearch' | 'fullMatch'>,
+  ) => void
 }
 
 export default function Routes({
@@ -150,6 +199,7 @@ export default function Routes({
   loader = () => undefined,
   location,
   navigate,
+  onNavigate,
 }: RoutesProps) {
   const matchData = useRouteMatch(route, location)
   const {fullMatch} = matchData
@@ -298,6 +348,13 @@ export default function Routes({
         navigate: (params: LocationParams = {}) => {
           navigate(url(params))
         },
+        relativePath: (path: string, referencePath?: string) => {
+          return relativePath(
+            path,
+            referencePath || data.location,
+            fullMatch[0].route,
+          )
+        },
         matches,
       }
     },
@@ -397,12 +454,14 @@ export default function Routes({
       const globalRouteData = {...matchData, isLoading}
       const index = matchData.fullMatch.length - 1
       navigate(redirect(createRouteData(globalRouteData, index)))
+    } else if (!isLoading && onNavigate) {
+      onNavigate({...matchData})
     }
-  }, [matchData, navigate, redirect, isLoading, createRouteData])
+  }, [matchData, navigate, redirect, isLoading, createRouteData, onNavigate])
 
   if (!fullMatch) {
     return renderRootError(
-      new RouteError(`There is no matching route for ${location}`),
+      new RouteError(`There is no matching route for ${location.path}`),
     )
   }
 

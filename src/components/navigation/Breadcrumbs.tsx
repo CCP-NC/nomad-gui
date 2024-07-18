@@ -3,13 +3,18 @@ import {IconButton, Link, Breadcrumbs as MUIBreadcrumbs} from '@mui/material'
 
 import RouterLink from '../routing/Link'
 import useRoute from '../routing/useRoute'
+import useSelect from './useSelect'
 
 export default function Breadcrumbs() {
   const {fullMatch} = useRoute()
+  const {isSelect} = useSelect()
   return (
     <MUIBreadcrumbs aria-label='breadcrumb'>
       {fullMatch.map((item, index) => {
         if (index === 0) {
+          if (isSelect) {
+            return ''
+          }
           return (
             <IconButton
               component={RouterLink}

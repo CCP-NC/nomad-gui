@@ -14,13 +14,12 @@ import {
 } from '@mui/material'
 import {useCallback, useMemo, useState} from 'react'
 
+import useSelect from '../../components/navigation/useSelect'
 import Link from '../../components/routing/Link'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import {ColumnDef} from '../../components/table/ControlledDataTable'
-import RoutingTable, {
-  RoutingTableProps,
-} from '../../components/table/RoutingTable'
+import RoutingTable from '../../components/table/RoutingTable'
 import {DirectoryResponse, FileResponse} from '../../models/responseModels'
 import PlaceholderAction, {
   PlaceholderDialog,
@@ -33,12 +32,11 @@ import uploadRoute, {pathRoute} from './uploadRoute'
 type UploadFilesTableProps = {
   data: DirectoryResponse | FileResponse
   navigatePath?: (path: string) => string | string[]
-  variant?: 'page' | 'dialog'
-} & Pick<RoutingTableProps<DirectoryResponse | FileResponse>, 'isDisabledRow'>
+}
 
 function MoveAction() {
   const [open, setOpen] = useState(false)
-  const handleConfirm = useCallback(() => setOpen(true), [setOpen])
+  const handleSelect = useCallback(() => setOpen(true), [setOpen])
   const handleClose = useCallback(() => setOpen(false), [setOpen])
   return (
     <>
@@ -57,8 +55,8 @@ function MoveAction() {
         component={MenuItem}
         title='Move'
         description='Select the directory where you want to move the file(s).'
-        confirmButtonLabel='Move'
-        onConfirm={handleConfirm}
+        selectButtonLabel='Move'
+        onSelect={handleSelect}
         key='move'
       >
         <ListItemIcon></ListItemIcon>
@@ -71,12 +69,13 @@ function MoveAction() {
 export default function UploadFilesTable({
   data,
   navigatePath = (path) => path,
-  variant = 'page',
   ...nomadTableProps
 }: UploadFilesTableProps) {
   const {index, fullMatch, url, navigate} = useRoute()
   const {upload_id} = useRouteData(uploadRoute)
   const hasParent = fullMatch[index].route.path === pathRoute.path
+  const {isPage, entity} = useSelect()
+  const navigateToEntry = isPage || entity !== 'file'
 
   const tableData = useMemo(() => {
     const tableData = []
@@ -235,11 +234,21 @@ export default function UploadFilesTable({
     )
   }, [])
 
+  const isDisabledRow = useCallback(
+    (data: FileResponseWithName & DirectoryResponseWithName) => {
+      if (entity === 'directory') {
+        return data.m_is === 'File'
+      }
+      return false
+    },
+    [entity],
+  )
+
   return (
     <RoutingTable
       paginationType='page'
       onRowClick={(data) => {
-        if (data.entry) {
+        if (data.entry && navigateToEntry) {
           navigate({
             path: `/uploads/${upload_id}/entries/${data.entry.entry_id}`,
           })
@@ -247,7 +256,7 @@ export default function UploadFilesTable({
           navigate({path: navigatePath(data.name)})
         }
       }}
-      rowContextMenuItems={variant === 'page' ? rowContextMenuItems : undefined}
+      rowContextMenuItems={isPage ? rowContextMenuItems : undefined}
       toolbarCustomActions={() =>
         hasParent && (
           <Tooltip title='Go to parent directory'>
@@ -257,9 +266,8 @@ export default function UploadFilesTable({
           </Tooltip>
         )
       }
-      toolbarSelectActions={
-        variant === 'page' ? toolbarSelectActions : undefined
-      }
+      toolbarSelectActions={isPage ? toolbarSelectActions : undefined}
+      isDisabledRow={isDisabledRow}
       {...nomadTableProps}
       columns={columns}
       data={tableData}

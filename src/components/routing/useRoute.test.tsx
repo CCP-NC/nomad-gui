@@ -6,9 +6,11 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react'
+import {PropsWithChildren} from 'react'
 import {expect, it, vi} from 'vitest'
 
 import {JSONObject} from '../../utils/types'
+import MemoryRouter from './MemoryRouter'
 import Outlet from './Outlet'
 import Router from './Router'
 import Routes from './Routes'
@@ -439,6 +441,50 @@ describe('useRoute', () => {
       act(() => fireEvent.click(button))
       expect(navigate).toBeCalledWith('/parent/test')
     })
+  })
+
+  describe('relativePath', () => {
+    const renderOptions = {
+      wrapper: ({children}: PropsWithChildren) => {
+        const recursiveRoute: Route = {
+          path: ':id',
+          component: () => children,
+        }
+        recursiveRoute.children = [recursiveRoute]
+
+        const route = {
+          path: '',
+          children: [
+            {
+              path: '1',
+              children: [recursiveRoute],
+            },
+            {
+              path: 'a',
+              children: [recursiveRoute],
+            },
+          ],
+        }
+
+        return <MemoryRouter route={route} url={'/1/2'} />
+      },
+    }
+    it.each([
+      ['/1/a', '../a', undefined],
+      ['/1', '..', undefined],
+      ['/1/2', '.', undefined],
+      ['/1/2/a', './a', undefined],
+      ['/a', '/a', undefined],
+      ['/a/b', '../b', '/a/c'],
+    ])(
+      'should return relative path for %s',
+      (path, expectedRelativePath, referencePath) => {
+        const {result} = renderHook(() => useRoute(), renderOptions)
+        expect(result.current.relativePath(path, referencePath)).toBe(
+          expectedRelativePath,
+        )
+      },
+    )
   })
 
   describe('matches', () => {

@@ -4,7 +4,7 @@ import {expect, it, vi} from 'vitest'
 
 import Outlet from './Outlet'
 import Router from './Router'
-import Routes from './Routes'
+import Routes, {RoutesProps} from './Routes'
 import {Route} from './types'
 import useRouteError from './useRouteError'
 
@@ -18,7 +18,7 @@ export function ErrorComponent() {
   )
 }
 
-describe('Routers', () => {
+describe('Routes', () => {
   afterEach(() => {
     vi.restoreAllMocks()
   })
@@ -88,10 +88,14 @@ describe('Routers', () => {
       ],
     } as Route)
 
-  const App = ({path}: {path: string}) => {
+  const App = ({
+    path,
+    ...routesProps
+  }: {path: string} & Partial<RoutesProps>) => {
     const route = useMemo(() => createRoute(), [])
     return (
       <Routes
+        {...routesProps}
         route={route}
         location={{path, rawSearch: {}}}
         navigate={() => {}}
@@ -118,12 +122,14 @@ describe('Routers', () => {
         texts = [texts]
       }
       global.console.error = vi.fn()
-      render(<App path={path} />)
+      const onNavigate = vi.fn()
+      render(<App path={path} onNavigate={onNavigate} />)
       texts.forEach((text) => {
         expect(screen.getByText(text)).toBeInTheDocument()
       })
       expect(global.console.error).toBeCalledTimes(consoleErrors)
       expect(countRender).toBeCalledTimes(consoleErrors === 0 ? 1 : 0)
+      expect(onNavigate).toBeCalledTimes(1)
     },
   )
 

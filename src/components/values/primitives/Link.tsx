@@ -2,7 +2,7 @@ import {IconButton, Link as MuiLink} from '@mui/material'
 import React, {useCallback} from 'react'
 
 import useLocalState from '../../../hooks/useLocalState'
-import {OpenLink} from '../../icons'
+import {OpenInNew} from '../../icons'
 import useProps from '../utils/useProps'
 import PrimitiveProps from './PrimitiveProps'
 import Text, {DynamicTextProps, TextProps} from './Text'
@@ -32,8 +32,7 @@ function isValidUrl(stringValue: string) {
  */
 export default function Link({linkComponent = MuiLink, ...props}: LinkProps) {
   const {value, onChange, onError, actions, ...textProps} = useProps(props)
-  const {editable, edit, error} = textProps
-  const showEdit = edit === undefined ? editable : edit
+  const {error} = textProps
   const [textValue, setTextValue] = useLocalState(value)
 
   const validate = useCallback(
@@ -64,7 +63,7 @@ export default function Link({linkComponent = MuiLink, ...props}: LinkProps) {
     window.open(value, '_blank')?.focus()
   }, [value])
 
-  const textElement = (
+  return (
     <Text
       value={textValue}
       onChange={handleChange}
@@ -74,17 +73,19 @@ export default function Link({linkComponent = MuiLink, ...props}: LinkProps) {
           <>
             {actions}
             <IconButton size='small' onClick={handleOpen} disabled={error}>
-              <OpenLink />
+              <OpenInNew />
             </IconButton>
           </>
         ),
       }}
+      displayStringProps={
+        isValidUrl(value)
+          ? {
+              component: linkComponent,
+              href: value,
+            }
+          : undefined
+      }
     />
   )
-
-  if (showEdit || !isValidUrl(value)) {
-    return textElement
-  } else {
-    return React.createElement(linkComponent, {href: value}, textElement)
-  }
 }

@@ -1,7 +1,14 @@
 import {Box, Typography} from '@mui/material'
 import {Parameters, StoryFn} from '@storybook/react'
+import _ from 'lodash'
 import React, {useMemo, useState} from 'react'
+import {useAsync} from 'react-use'
 
+import uploadsRoute from '../../../pages/uploads/uploadsRoute'
+import {assert} from '../../../utils/utils'
+import MemoryRouter from '../../routing/MemoryRouter'
+import loader from '../../routing/loader'
+import useRoute from '../../routing/useRoute'
 import ContainerProps from '../containers/ContainerProps'
 import PropsProvider from './PropsProvider'
 
@@ -72,6 +79,59 @@ export function editorDecorator<Value>(
     )
   }
   return <Component />
+}
+
+/**
+ * Creates a decorator that renders the story as the component of a route
+ * with the given uploadId and entryId. Uses a `MemoryRouter` to run
+ * the whole app based on the synthetic API. The given ids have to exist
+ * in the synthetic API data.
+ *
+ * This is useful for stories that require the routing to be setup.
+ */
+export function createRouteDecorator(uploadId: string, entryId: string) {
+  return function Story(Story: StoryFn) {
+    import.meta.env.VITE_USE_MOCKED_API_LATENCY_MS = 0
+
+    const state = useAsync(async () => {
+      const {httpWorker} = await import('../../../mocks/httpWorker')
+      await httpWorker.start({
+        onUnhandledRequest: () => {},
+      })
+    }, [])
+
+    function Component() {
+      const {isLoading} = useRoute()
+      if (isLoading) {
+        return <Typography>loading...</Typography>
+      }
+      return <Story />
+    }
+
+    const rootRoute = {
+      path: '',
+      children: [_.cloneDeep(uploadsRoute)],
+    }
+    const entryRoute = rootRoute?.children
+      ?.find((child) => child.path === 'uploads')
+      ?.children?.find((child) => child.path === ':uploadId')
+      ?.children?.find((child) => child.path === 'entries')
+      ?.children?.find((child) => child.path === ':entryId')
+    assert(entryRoute !== undefined, 'entryRoute not found')
+    entryRoute.component = Component
+
+    if (state.loading) {
+      return <Typography>loading...</Typography>
+    }
+
+    return (
+      <MemoryRouter
+        route={rootRoute}
+        loader={loader}
+        url={`/uploads/${uploadId}/entries/${entryId}`}
+      />
+    )
+  }
 }
 
 export default {}

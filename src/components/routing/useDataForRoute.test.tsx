@@ -25,7 +25,7 @@ describe('useDataForRoute', () => {
         } as Route),
       [childredRef],
     )
-    return <MemoryRouter route={route} initialUrl='/path' />
+    return <MemoryRouter route={route} url='/path' />
   }
 
   runUseDataTests(

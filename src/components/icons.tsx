@@ -1,4 +1,5 @@
 import AddIcon from '@mui/icons-material/Add'
+import OpenIcon from '@mui/icons-material/ArrowForward'
 import AutorenewIcon from '@mui/icons-material/Autorenew'
 import Brightness4Icon from '@mui/icons-material/Brightness4'
 import Brightness7Icon from '@mui/icons-material/Brightness7'
@@ -46,7 +47,8 @@ export const Failed = CancelIcon
 export const Unknown = QuestionMarkIcon
 export const Add = AddIcon
 export const Clipboard = ContentPaste
-export const OpenLink = OpenInNewIcon
+export const OpenInNew = OpenInNewIcon
+export const Open = OpenIcon
 export const Locked = LockIcon
 export const Unlocked = LockOpenIcon
 export const Linked = LinkIcon

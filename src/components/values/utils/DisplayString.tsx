@@ -9,20 +9,33 @@ export type DisplayStringProps = {
    * Determines where the ellipsis should be placed.
    */
   ellipsis?: 'left' | 'right'
+
   /**
    * A placeholder to show when there is only an empty string.
    */
   placeholder?: string
+
   /**
    * The optional tooltip. By default, it shows the full string if
    * the component is overflowing.
    */
   tooltip?: string
+
   /**
    * The optional end adornment renders at the end of the string.
    */
   endAdornment?: React.ReactNode
-} & Pick<TypographyProps, 'variant' | 'sx' | 'children' | 'color'>
+
+  /**
+   * The optional href if component is a respective Link component
+   */
+  href?: string
+
+  /**
+   * The optional to if component is a respective Link component
+   */
+  to?: string
+} & Pick<TypographyProps, 'variant' | 'sx' | 'children' | 'color' | 'component'>
 
 /**
  * A allows to display a simple unwrapped string with ellipsis and tooltip.

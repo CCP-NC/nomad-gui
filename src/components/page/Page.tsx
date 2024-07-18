@@ -283,7 +283,7 @@ export function PageActions({
 /**
  * The page props.
  */
-interface PageProps extends PropsWithChildren, PageTitleProps {
+export interface PageProps extends PropsWithChildren, PageTitleProps {
   /**
    * Additional *responsive* content that is displayed to the left. The navigation
    * scrolls independently and is visible all the time or hidden in a drawer,
