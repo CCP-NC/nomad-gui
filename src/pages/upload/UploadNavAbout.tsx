@@ -23,6 +23,7 @@ export default function UploadNavAbout() {
       label='project'
       title={upload_name as string}
       overviewUrl={isEntryRoute ? url({}) : undefined}
+      selectUrl={isEntryRoute ? url({path: 'files'}) : undefined}
     >
       <Value value={upload_id}>
         <Id abbreviated />

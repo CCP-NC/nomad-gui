@@ -4,12 +4,11 @@ import {
   SelectDialogButton,
   SelectDialogButtonProps,
 } from '../../components/navigation/Select'
-import {SelectOptions} from '../../components/navigation/useSelect'
 import useRoute from '../../components/routing/useRoute'
 
 export type UploadFilesSelectDialogProps<T extends React.ComponentType> = Omit<
   SelectDialogButtonProps<T>,
-  'initialPath' | keyof SelectOptions
+  'initialPath' | 'selectOptions'
 >
 
 export default function UploadFilesSelectDialog<T extends React.ComponentType>(
@@ -30,7 +29,7 @@ export default function UploadFilesSelectDialog<T extends React.ComponentType>(
       {...(selectDialogButtonProps as SelectDialogButtonProps<T>)}
       title={title}
       description={description}
-      entity='directory'
+      selectOptions={{entity: 'directory'}}
       initialPath={initialPath}
     />
   )

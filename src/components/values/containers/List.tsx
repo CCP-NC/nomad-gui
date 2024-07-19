@@ -257,7 +257,7 @@ export default function List<Value = unknown>({
         variant={variant}
         sx={{marginTop: label ? (variant === 'block' ? 3 : 2) : 0}}
       >
-        <DndProvider backend={HTML5Backend}>
+        <DndProvider backend={HTML5Backend} context={window}>
           {shuffledValue?.map((value, index) => {
             const item = (
               <ListItem

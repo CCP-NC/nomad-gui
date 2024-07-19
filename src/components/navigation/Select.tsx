@@ -10,8 +10,10 @@ import {
 } from '@mui/material'
 import {PropsWithChildren, useCallback, useState} from 'react'
 
+import {archiveRoute} from '../../pages/entry/entryRoute'
 import {filesRoute} from '../../pages/upload/uploadRoute'
 import uploadsRoute from '../../pages/uploads/uploadsRoute'
+import {Section} from '../../utils/metainfo'
 import {assert} from '../../utils/utils'
 import {LoadingIndicator} from '../app/App'
 import ErrorMessage from '../app/ErrorMessage'
@@ -21,6 +23,8 @@ import Outlet from '../routing/Outlet'
 import loader from '../routing/loader'
 import {RouteData} from '../routing/types'
 import {
+  FileSelectOptions,
+  SectionSelectOptions,
   SelectOptions,
   createSelectContextValue,
   selectContext,
@@ -36,6 +40,7 @@ const rootRoute = {
       </Box>
     )
   },
+
   errorCcomponent: function Component() {
     return (
       <Box sx={{height: '70vh', position: 'relative'}}>
@@ -45,29 +50,36 @@ const rootRoute = {
       </Box>
     )
   },
+
   children: [uploadsRoute],
 }
 
-export type SelectDialogButtonProps<T extends React.ComponentType> = {
+export type SelectDialogButtonProps<
+  T extends React.ComponentType,
+  S extends SelectOptions = SelectOptions,
+> = {
   component: T
 } & Omit<React.ComponentProps<T>, 'onSelect'> &
   PropsWithChildren &
-  Omit<SelectDialogProps, 'onCancel' | 'open'>
+  Omit<SelectDialogProps<S>, 'onCancel' | 'open'>
 
 /**
  * A button that opens a `SelectDialog` when clicked.
  */
-export function SelectDialogButton<T extends React.ComponentType>({
+export function SelectDialogButton<
+  T extends React.ComponentType,
+  S extends SelectOptions = SelectOptions,
+>({
   children,
   component,
-  entity,
   initialPath,
   title,
   description,
   selectButtonLabel,
   onSelect,
+  selectOptions,
   ...buttonProps
-}: SelectDialogButtonProps<T>) {
+}: SelectDialogButtonProps<T, S>) {
   const Component = component as React.ComponentType<
     PropsWithChildren<typeof buttonProps> & {onClick: () => void}
   >
@@ -90,7 +102,7 @@ export function SelectDialogButton<T extends React.ComponentType>({
         open={open}
         onCancel={handleClose}
         onSelect={handleSelect}
-        entity={entity}
+        selectOptions={selectOptions}
         initialPath={initialPath}
         title={title}
         description={description}
@@ -100,16 +112,15 @@ export function SelectDialogButton<T extends React.ComponentType>({
   )
 }
 
-export type SelectDialogProps = {
+export type SelectDialogProps<S extends SelectOptions = SelectOptions> = {
+  selectOptions?: S
   initialPath: string
-
   title?: string
   description?: string
   selectButtonLabel?: string
   onSelect?: (selectedPath: string) => void
   onCancel?: () => void
-} & SelectOptions &
-  Omit<DialogProps, 'onSelect' | 'onClose'>
+} & Omit<DialogProps, 'onSelect' | 'onClose'>
 
 /**
  * A MUI dialog that allows to browse NOMAD entities and select a path to
@@ -119,8 +130,8 @@ export type SelectDialogProps = {
  * This component is ment to be composed in specialized components for
  * selecting specific entities.
  */
-export function SelectDialog({
-  entity,
+export function SelectDialog<S extends SelectOptions = SelectOptions>({
+  selectOptions,
   initialPath,
   title,
   description,
@@ -129,7 +140,7 @@ export function SelectDialog({
   onCancel,
   open,
   ...dialogProps
-}: SelectDialogProps) {
+}: SelectDialogProps<S>) {
   const [selectedPath, setSelectedPath] = useState<string | undefined>(
     undefined,
   )
@@ -178,7 +189,7 @@ export function SelectDialog({
         })}
       >
         <Select
-          entity={entity}
+          selectOptions={selectOptions}
           initialPath={initialPath}
           onChange={setSelectedPath}
         />
@@ -187,7 +198,11 @@ export function SelectDialog({
         <Button onClick={handleClose} title='Cancel'>
           Cancel
         </Button>
-        <Button onClick={handleSelect} disabled={!selectedPath} title='Select'>
+        <Button
+          onClick={handleSelect}
+          disabled={selectedPath === undefined}
+          title='Select'
+        >
           {selectButtonLabel}
         </Button>
       </DialogActions>
@@ -195,18 +210,24 @@ export function SelectDialog({
   )
 }
 
-export type SelectProps = {
+export type SelectProps<S extends SelectOptions = SelectOptions> = {
   initialPath: string
   onChange?: (selectedPath: string | undefined) => void
-} & SelectOptions
+  selectOptions?: S
+}
 
 /**
  * A component that allows to browse NOMAD entities and select a path to
  * a specific entity like a file, directory, entry, section, etc.
  */
-export default function Select({entity, initialPath, onChange}: SelectProps) {
+export default function Select<S extends SelectOptions = SelectOptions>({
+  selectOptions = {} as S,
+  initialPath,
+  onChange,
+}: SelectProps<S>) {
   const [path, setPath] = useState(initialPath)
-  const selectContextValue = createSelectContextValue({entity})
+  const selectContextValue = createSelectContextValue(selectOptions)
+  const {entity} = selectOptions
 
   const handleNavigate = useCallback(
     ({location, fullMatch}: Pick<RouteData, 'location' | 'fullMatch'>) => {
@@ -216,14 +237,30 @@ export default function Select({entity, initialPath, onChange}: SelectProps) {
       if (entity === 'file') {
         matchesEntity = leafMatch.route.routeId === filesRoute.routeId
         matchesEntity &&= leafMatch.response?.m_is === 'File'
+        const {filePattern} = selectOptions as unknown as FileSelectOptions
+        if (filePattern) {
+          const fileName = leafMatch.path
+          matchesEntity &&= fileName.match(filePattern) !== null
+        }
       } else if (entity === 'directory') {
         matchesEntity = leafMatch.route.routeId === filesRoute.routeId
         matchesEntity &&= leafMatch.response?.m_is === 'Directory'
+      } else if (entity === 'section') {
+        matchesEntity = leafMatch.route.routeId === archiveRoute.routeId
+        matchesEntity &&= leafMatch.response?.m_def !== undefined
+        const {sectionDefinition} =
+          selectOptions as unknown as SectionSelectOptions
+        if (sectionDefinition) {
+          const m_def = leafMatch.response?.m_def as Section
+          matchesEntity &&=
+            m_def.m_ref === sectionDefinition ||
+            m_def.all_base_sections.some((s) => s.m_ref === sectionDefinition)
+        }
       }
 
       onChange?.(matchesEntity ? location : undefined)
     },
-    [setPath, onChange, entity],
+    [setPath, onChange, entity, selectOptions],
   )
 
   return (

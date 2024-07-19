@@ -4,11 +4,13 @@ import {PropsWithChildren} from 'react'
 
 import Link from '../../components/routing/Link'
 import Text from '../values/primitives/Text'
+import useSelect from './useSelect'
 
 export type NavAboutProps = {
   label: string
   title: string
   overviewUrl?: string
+  selectUrl?: string
 } & PropsWithChildren
 
 const NavAboutRoot = styled(Box, {
@@ -27,8 +29,11 @@ export default function NavAbout({
   label,
   title,
   overviewUrl,
+  selectUrl,
   children,
 }: NavAboutProps) {
+  const {isPage} = useSelect()
+
   return (
     <NavAboutRoot>
       <Typography variant='overline'>{label}</Typography>
@@ -53,14 +58,14 @@ export default function NavAbout({
       >
         {children}
       </Box>
-      {overviewUrl && (
+      {overviewUrl && selectUrl && (
         <Button
           sx={{marginTop: 2}}
           startIcon={<ArrowBackIcon />}
           component={Link}
-          to={overviewUrl}
+          to={isPage ? overviewUrl : selectUrl}
           variant='contained'
-        >{`go to ${label} overview`}</Button>
+        >{`go to ${label}${isPage ? ' overview' : ''}`}</Button>
       )}
     </NavAboutRoot>
   )

@@ -2,6 +2,7 @@ import {Box, TextField} from '@mui/material'
 import {PropsWithChildren, useCallback, useState} from 'react'
 
 import SplitButton from '../../components/SplitButton'
+import useSelect from '../../components/navigation/useSelect'
 import {PageActions} from '../../components/page/Page'
 import {PlaceholderDialog} from '../../utils/PlaceholderAction'
 import {SxProps} from '../../utils/types'
@@ -10,6 +11,7 @@ export default function UploadActions({
   sx,
   children,
 }: SxProps & PropsWithChildren) {
+  const {isPage} = useSelect()
   const [placeholderDescription, setPlaceholderDescription] = useState<
     string | null
   >()
@@ -44,44 +46,46 @@ export default function UploadActions({
     <PageActions
       sx={sx}
       leftActions={
-        <>
-          <SplitButton
-            variant='contained'
-            color='primary'
-            buttons={[
-              {children: 'Create entry', onClick: handleClickCreateEntry},
-              {
-                children: 'Create entry from template',
-                onClick: handleClickCreateEntry,
-              },
-              {
-                children: 'Create entry from schema',
-                onClick: handleClickCreateEntry,
-              },
-            ]}
-          />
-          <SplitButton
-            variant={'contained' as unknown as 'contained'}
-            color={'primary' as unknown as 'primary'}
-            buttons={[
-              {children: 'Upload files', onClick: handleClickUploadFiles},
-              {children: 'Upload via API', onClick: handleClickUploadFiles},
-              {
-                children: 'Create empty text file',
-                onClick: handleClickUploadFiles,
-              },
-            ]}
-          />
-          <SplitButton
-            variant={'outlined' as unknown as 'outlined'}
-            color={'primary' as unknown as 'primary'}
-            buttons={[
-              {children: 'Open in Jupyterlab', onClick: handleClickLaunch},
-              {children: 'Open in VS Code', onClick: handleClickLaunch},
-              {children: 'Open in another tool', disabled: true},
-            ]}
-          />
-        </>
+        isPage && (
+          <>
+            <SplitButton
+              variant='contained'
+              color='primary'
+              buttons={[
+                {children: 'Create entry', onClick: handleClickCreateEntry},
+                {
+                  children: 'Create entry from template',
+                  onClick: handleClickCreateEntry,
+                },
+                {
+                  children: 'Create entry from schema',
+                  onClick: handleClickCreateEntry,
+                },
+              ]}
+            />
+            <SplitButton
+              variant={'contained' as unknown as 'contained'}
+              color={'primary' as unknown as 'primary'}
+              buttons={[
+                {children: 'Upload files', onClick: handleClickUploadFiles},
+                {children: 'Upload via API', onClick: handleClickUploadFiles},
+                {
+                  children: 'Create empty text file',
+                  onClick: handleClickUploadFiles,
+                },
+              ]}
+            />
+            <SplitButton
+              variant={'outlined' as unknown as 'outlined'}
+              color={'primary' as unknown as 'primary'}
+              buttons={[
+                {children: 'Open in Jupyterlab', onClick: handleClickLaunch},
+                {children: 'Open in VS Code', onClick: handleClickLaunch},
+                {children: 'Open in another tool', disabled: true},
+              ]}
+            />
+          </>
+        )
       }
       rightActions={
         <>
@@ -92,13 +96,17 @@ export default function UploadActions({
             label='Go to file'
             variant='outlined'
           />
-          {children}
-          {placeholderDescription && (
-            <PlaceholderDialog
-              description={placeholderDescription}
-              open
-              onClose={handleClosePlaceholderDialog}
-            />
+          {isPage && (
+            <>
+              {children}
+              {placeholderDescription && (
+                <PlaceholderDialog
+                  description={placeholderDescription}
+                  open
+                  onClose={handleClosePlaceholderDialog}
+                />
+              )}
+            </>
           )}
         </>
       }

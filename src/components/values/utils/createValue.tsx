@@ -15,6 +15,9 @@ import Boolean, {DynamicBooleanProps} from '../primitives/Boolean'
 import Datetime, {DynamicDatetimeProps} from '../primitives/Datetime'
 import EnumRadio, {DynamicEnumProps} from '../primitives/EnumRadio'
 import EnumSelect, {DynamicEnumSelectProps} from '../primitives/EnumSelect'
+import FileReference, {
+  DynamicFileReferenceProps,
+} from '../primitives/FileReference'
 import Id, {DynamicIdProps} from '../primitives/Id'
 import JsonData, {DynamicJsonDataProps} from '../primitives/JsonData'
 import Link, {DynamicLinkProps} from '../primitives/Link'
@@ -22,6 +25,9 @@ import Numeral, {DynamicNumeralProps} from '../primitives/Numeral'
 import RelativeTime, {
   DynamicRelativeTimeProps,
 } from '../primitives/RelativeTime'
+import SectionReference, {
+  DynamicSectionReferenceProps,
+} from '../primitives/SectionReference'
 import Text, {DynamicTextProps} from '../primitives/Text'
 
 const primitiveComponents = {
@@ -35,6 +41,8 @@ const primitiveComponents = {
   RelativeTime,
   Id,
   JsonData,
+  FileReference,
+  SectionReference,
 }
 
 export type PrimitiveKey = keyof typeof primitiveComponents
@@ -72,6 +80,8 @@ export type Primitives = Partial<{
   RelativeTime: DynamicRelativeTimeProps & DynamicValueProps
   Link: DynamicLinkProps & DynamicValueProps
   JsonData: DynamicJsonDataProps & DynamicValueProps
+  FileReference: DynamicFileReferenceProps & DynamicValueProps
+  SectionReference: DynamicSectionReferenceProps & DynamicValueProps
 }>
 
 export type Containers = Partial<{

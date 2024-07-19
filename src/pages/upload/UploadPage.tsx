@@ -20,11 +20,12 @@ export default function UploadPage() {
   const leafPath = fullMatch[index + 1]?.path
   const tab = leafPath === '' ? 'overview' : leafPath
   const {upload_id, upload_name} = useRouteData(uploadRoute)
-  const {isPage, pageVariant, entity} = useSelect()
+  const {isPage, pageVariant, entity, navigateToEntry} = useSelect()
 
   useRecent<RecentPage>('global', 'uploads', {
     [upload_id as string]: {
       url: url(),
+      selectUrl: url({path: 'files'}),
       id: upload_id as string,
       name: upload_name as string,
     },
@@ -43,13 +44,15 @@ export default function UploadPage() {
           />
           <Divider />
           <UploadNavAbout />
-          <NavItem
-            label='project overview'
-            selected={tab === 'overview'}
-            highlighted={tab === 'overview'}
-            component={Link}
-            to={url({path: ''})}
-          />
+          {isPage && (
+            <NavItem
+              label='project overview'
+              selected={tab === 'overview'}
+              highlighted={tab === 'overview'}
+              component={Link}
+              to={url({path: ''})}
+            />
+          )}
           <UploadFilesNav
             expanded={tab !== 'files' ? false : undefined}
             selected={tab === 'files'}
@@ -60,22 +63,26 @@ export default function UploadPage() {
               return {}
             }}
           />
+          {(isPage || navigateToEntry) && (
+            <NavItem
+              label='entries'
+              selected={tab === 'entries'}
+              highlighted={tab === 'entries'}
+              component={Link}
+              to={url({path: 'entries'})}
+            />
+          )}
           {isPage && (
+            <NavItem
+              label='settings'
+              selected={tab === 'settings'}
+              highlighted={tab === 'settings'}
+              component={Link}
+              to={url({path: 'settings'})}
+            />
+          )}
+          {(isPage || navigateToEntry) && (
             <>
-              <NavItem
-                label='entries'
-                selected={tab === 'entries'}
-                highlighted={tab === 'entries'}
-                component={Link}
-                to={url({path: 'entries'})}
-              />
-              <NavItem
-                label='settings'
-                selected={tab === 'settings'}
-                highlighted={tab === 'settings'}
-                component={Link}
-                to={url({path: 'settings'})}
-              />
               <Divider />
               <RecentNav
                 label='Recently viewed entries'

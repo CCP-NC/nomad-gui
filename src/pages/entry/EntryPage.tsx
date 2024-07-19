@@ -3,6 +3,7 @@ import {Divider} from '@mui/material'
 import Nav from '../../components/navigation/Nav'
 import NavItem from '../../components/navigation/NavItem'
 import {RecentPage} from '../../components/navigation/RecentNav'
+import useSelect from '../../components/navigation/useSelect'
 import Page from '../../components/page/Page'
 import Link from '../../components/routing/Link'
 import Outlet from '../../components/routing/Outlet'
@@ -21,9 +22,12 @@ export default function EntryPage() {
   const tab = nextPath === '' ? 'overview' : nextPath
   const {entry_id, mainfile_path} = useRouteData(entryRoute)
   const {upload_id} = useRouteData(uploadRoute)
+  const {isPage, pageVariant} = useSelect()
+
   useRecent<RecentPage>('upload', upload_id as string, {
     [entry_id as string]: {
       url: url(),
+      selectUrl: url({path: 'archive'}),
       id: entry_id as string,
       name: mainfile_path as string,
     },
@@ -31,6 +35,7 @@ export default function EntryPage() {
 
   return (
     <Page
+      variant={pageVariant}
       fullwidth
       navigation={
         <Nav>
@@ -42,13 +47,15 @@ export default function EntryPage() {
           <Divider />
           <UploadNavAbout />
           <EntryNavItem />
-          <NavItem
-            label='entry overview'
-            selected={tab === 'overview'}
-            highlighted={tab === 'overview'}
-            component={Link}
-            to={url({path: ''})}
-          />
+          {isPage && (
+            <NavItem
+              label='entry overview'
+              selected={tab === 'overview'}
+              highlighted={tab === 'overview'}
+              component={Link}
+              to={url({path: ''})}
+            />
+          )}
           <EntryArchiveNav
             label='data'
             expanded={tab !== 'archive' ? false : undefined}

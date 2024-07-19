@@ -74,8 +74,7 @@ export default function UploadFilesTable({
   const {index, fullMatch, url, navigate} = useRoute()
   const {upload_id} = useRouteData(uploadRoute)
   const hasParent = fullMatch[index].route.path === pathRoute.path
-  const {isPage, entity} = useSelect()
-  const navigateToEntry = isPage || entity !== 'file'
+  const {isPage, entity, navigateToEntry} = useSelect()
 
   const tableData = useMemo(() => {
     const tableData = []
@@ -249,9 +248,11 @@ export default function UploadFilesTable({
       paginationType='page'
       onRowClick={(data) => {
         if (data.entry && navigateToEntry) {
-          navigate({
-            path: `/uploads/${upload_id}/entries/${data.entry.entry_id}`,
-          })
+          const path = isPage
+            ? `/uploads/${upload_id}/entries/${data.entry.entry_id}`
+            : `/uploads/${upload_id}/entries/${data.entry.entry_id}/archive`
+
+          navigate({path})
         } else if (typeof data.name === 'string') {
           navigate({path: navigatePath(data.name)})
         }

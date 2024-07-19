@@ -216,6 +216,7 @@ function createExampleUpload(): JSONObject {
             '/metainfo/nomad.plugin.simulation/section_definitions/Simulation',
         },
         description: 'This is a CP2K calculation of CO2 on Cu(110)',
+        aux_files: ['./co2_probe_tip.out'],
         method: {
           m_def: {
             m_def:
@@ -374,6 +375,11 @@ function createQuantity(name: string, type: string, props: object = {}) {
     }
     case 'float': {
       typeKind = 'python'
+      break
+    }
+    case 'File': {
+      typeKind = 'custom'
+      type = 'nomad.metainfo.data_type.File'
       break
     }
     default: {
@@ -535,7 +541,7 @@ const data = {
           baseSections: [
             '/metainfo/nomad.datamodel/section_definitions/EntryData',
           ],
-          quantities: {description: 'str'},
+          quantities: {description: 'str', aux_files: 'File'},
           subSections: {
             method:
               '/metainfo/nomad.plugin.simulation/section_definitions/Method',
@@ -614,6 +620,31 @@ const data = {
                   ],
                 },
                 {
+                  type: 'card',
+                  xs: 12,
+                  title: 'Files',
+                  children: [
+                    {
+                      type: 'quantity',
+                      xs: 12,
+                      label: 'auxiliary files',
+                      property: 'aux_files',
+                      editable: true,
+                      component: {
+                        List: {
+                          valueComponent: {
+                            FileReference: {
+                              actions: 'CopyToClipboard',
+                              filePattern: '.*\\.xyz',
+                            },
+                          },
+                          emptyValue: '',
+                        },
+                      },
+                    },
+                  ],
+                },
+                {
                   type: 'text',
                   xs: 12,
                   md: 12,
@@ -632,6 +663,19 @@ const data = {
                     xs: 12,
                     md: 6,
                     children: [
+                      {
+                        type: 'quantity',
+                        xs: 12,
+                        label: 'method reference',
+                        property: 'method',
+                        editable: true,
+                        component: {
+                          SectionReference: {
+                            sectionDefinition:
+                              '/metainfo/nomad.plugin.simulation/section_definitions/Method',
+                          },
+                        },
+                      },
                       {
                         type: 'quantity',
                         xs: 12,
@@ -675,7 +719,11 @@ const data = {
           baseSections: [
             '/metainfo/nomad.datamodel/section_definitions/MSection',
           ],
-          quantities: {energy_total: 'float'},
+          quantities: {
+            energy_total: 'float',
+            method:
+              '/metainfo/nomad.plugin.simulation/section_definitions/Method',
+          },
         }),
       },
     },

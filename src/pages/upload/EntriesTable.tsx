@@ -3,6 +3,7 @@ import {IconButton, ListItemText, MenuItem} from '@mui/material'
 import {useCallback, useMemo} from 'react'
 
 import ProcessStatus from '../../components/ProcessStatus'
+import useSelect from '../../components/navigation/useSelect'
 import Link from '../../components/routing/Link'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
@@ -14,10 +15,12 @@ import Datetime from '../../components/values/primitives/Datetime'
 import Id from '../../components/values/primitives/Id'
 import Text from '../../components/values/primitives/Text'
 import {EntryResponse} from '../../models/responseModels'
+import {assert} from '../../utils/utils'
 
 export default function EntriesTable() {
   const {navigate, url} = useRoute()
   const data = useRouteData<unknown, EntryResponse>()
+  const {isPage} = useSelect()
 
   const tableData = useMemo<EntryResponse[]>(
     () =>
@@ -109,7 +112,12 @@ export default function EntriesTable() {
     <RoutingTable
       paginationType='page'
       onRowClick={(data) => {
-        if (typeof data.entry_id === 'string') navigate({path: data.entry_id})
+        assert(
+          data.entry_id !== undefined,
+          'entry_id for table row must be defined',
+        )
+        const path = isPage ? data.entry_id : `${data.entry_id}/archive`
+        navigate({path})
       }}
       columns={columns}
       data={tableData}

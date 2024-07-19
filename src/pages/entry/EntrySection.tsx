@@ -8,14 +8,11 @@ import {PageTitle} from '../../components/page/Page'
 import Outlet from '../../components/routing/Outlet'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
-import PlainDataTable from '../../components/table/PlainDataTable'
 import {MSectionRequest} from '../../models/requestModels'
 import {MSectionResponse} from '../../models/responseModels'
-import {
-  Section as SectionDefinition,
-  SubSection as SubSectionDefinition,
-} from '../../utils/metainfo'
+import {Section as SectionDefinition} from '../../utils/metainfo'
 import {JSONObject, JSONValue} from '../../utils/types'
+import EntrySubSectionTable from './EntrySubSectionTable'
 
 const sortRawDataKeys = (a: string, b: string) => {
   if (a.startsWith('m_') === b.startsWith('m_')) {
@@ -27,27 +24,10 @@ const sortRawDataKeys = (a: string, b: string) => {
   return 1
 }
 
-const subSectionColumns = [
-  {
-    enableSorting: true,
-    accessorKey: 'name',
-    header: 'Name',
-    grow: 1,
-  },
-]
-
 function Section() {
-  const {navigate} = useRoute()
   const data = useRouteData<MSectionRequest, MSectionResponse>()
 
   const definition = data.m_def as SectionDefinition
-  const subSections = useMemo(() => {
-    return Object.keys(definition.all_sub_sections)
-      .filter((key) => data[key] !== undefined)
-      .map((key) => definition.all_sub_sections[key])
-      .toSorted((a, b) => a.name.localeCompare(b.name))
-  }, [data, definition])
-
   const quantities = useMemo(() => {
     return Object.keys(definition.all_quantities)
       .filter((key) => data[key] !== undefined)
@@ -57,17 +37,7 @@ function Section() {
 
   return (
     <>
-      {subSections.length > 0 && (
-        <PlainDataTable
-          onRowClick={(data: SubSectionDefinition) => {
-            navigate({
-              path: data.name,
-            })
-          }}
-          columns={subSectionColumns}
-          data={subSections}
-        />
-      )}
+      <EntrySubSectionTable data={data} />
       <Card>
         <CardHeader title='Quantities' />
         <CardContent sx={{display: 'flex', flexDirection: 'column', gap: 2}}>

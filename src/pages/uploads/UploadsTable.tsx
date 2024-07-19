@@ -149,7 +149,13 @@ export default function UploadsTable() {
       entityLabel='project'
       getRowId={(data) => data.upload_id as string}
       onRowClick={(data) => {
-        if (typeof data.upload_id === 'string') navigate({path: data.upload_id})
+        if (typeof data.upload_id === 'string') {
+          if (isPage) {
+            navigate({path: data.upload_id})
+          } else {
+            navigate({path: `${data.upload_id}/files`})
+          }
+        }
       }}
       columns={columns}
       data={tableData}

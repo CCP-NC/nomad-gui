@@ -22,20 +22,18 @@ export default function UploadsPage() {
         <Nav>
           <NavItem label='projects' selected />
           {isPage && (
-            <>
-              <NavItem
-                label='groups'
-                component={Link}
-                to={url({path: '../groups'})}
-              />
-              <Divider />
-              <RecentNav
-                label='Recently viewed projects'
-                scope={'global'}
-                storageKey={'uploads'}
-              />
-            </>
+            <NavItem
+              label='groups'
+              component={Link}
+              to={url({path: '../groups'})}
+            />
           )}
+          <Divider />
+          <RecentNav
+            label='Recently viewed projects'
+            scope={'global'}
+            storageKey={'uploads'}
+          />
         </Nav>
       }
     >

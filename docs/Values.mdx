@@ -108,12 +108,14 @@ This allows us to generate elements from layouts like this:
   // good defaults generated from the `quantity` type and shape.
   component: {
     List: {
-      valueComponent: Numeral: {
-        options: {
-          notation: 'scientific',
+      valueComponent: {
+        Numeral: {
+          options: {
+            notation: 'scientific',
+          },
+          actions: 'CopyToClipboard',
         },
-        actions: 'CopyToClipboard',
-      },
+      }
       labelActions: {
         Help: {
           content: `

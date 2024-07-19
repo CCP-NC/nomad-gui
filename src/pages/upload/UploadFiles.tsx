@@ -89,7 +89,7 @@ export default function UploadFiles() {
   }
   return (
     <>
-      {isPage && <UploadActions>{actions}</UploadActions>}
+      <UploadActions>{actions}</UploadActions>
       <UploadFilesTable data={data} />
     </>
   )

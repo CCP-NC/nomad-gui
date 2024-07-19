@@ -2,9 +2,10 @@ import {Button} from '@mui/material'
 import {act, render, screen} from '@testing-library/react'
 import {vi} from 'vitest'
 
+import {archiveRoute} from '../../pages/entry/entryRoute'
 import {filesRoute} from '../../pages/upload/uploadRoute'
 import Select, {SelectDialog, SelectDialogButton} from './Select'
-import {Entity} from './useSelect'
+import {Entity, SelectOptions} from './useSelect'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const navigateData: any = {}
@@ -55,7 +56,7 @@ describe('Select', () => {
     render(
       <Select
         initialPath='/'
-        entity={entity as Entity}
+        selectOptions={{entity: entity as Entity}}
         onChange={handleChange}
       />,
     )
@@ -98,7 +99,7 @@ describe('SelectDialog', () => {
     render(
       <SelectDialog
         initialPath='/'
-        entity='file'
+        selectOptions={{entity: 'file'}}
         open
         onSelect={handleSelect}
       />,
@@ -115,10 +116,95 @@ describe('SelectDialog', () => {
     expect(handleSelect).toHaveBeenCalledWith('/foo')
   })
 
-  it('disables select button', () => {
-    render(<SelectDialog initialPath='/' entity='file' open />)
-    expect(screen.getByRole('button', {name: 'Select'})).toBeDisabled()
-  })
+  it.each([
+    [
+      'just file',
+      {entity: 'file'} as SelectOptions,
+      {path: 'file', route: filesRoute, response: {m_is: 'File'}},
+      true,
+    ],
+    [
+      'file with pattern',
+      {entity: 'file', filePattern: '.xyz'} as SelectOptions,
+      {path: 'file.xyz', route: filesRoute, response: {m_is: 'File'}},
+      true,
+    ],
+    [
+      'file with pattern negative',
+      {entity: 'file', filePattern: '.xyz'} as SelectOptions,
+      {path: 'file.yz', route: filesRoute, response: {m_is: 'File'}},
+      false,
+    ],
+    [
+      'just section',
+      {entity: 'section'} as SelectOptions,
+      {route: archiveRoute, response: {m_def: {m_def: 'TestSection'}}},
+      true,
+    ],
+    [
+      'section with definition',
+      {entity: 'section', sectionDefinition: 'TestSection'} as SelectOptions,
+      {
+        route: archiveRoute,
+        response: {
+          m_def: {
+            m_ref: 'TestSection',
+            all_base_sections: [],
+          },
+        },
+      },
+      true,
+    ],
+    [
+      'section with definition matching base section',
+      {entity: 'section', sectionDefinition: 'TestSection'} as SelectOptions,
+      {
+        route: archiveRoute,
+        response: {
+          m_def: {
+            m_ref: 'OtherSection',
+            all_base_sections: [
+              {
+                m_ref: 'TestSection',
+              },
+            ],
+          },
+        },
+      },
+      true,
+    ],
+    [
+      'section with definition negative',
+      {entity: 'section', sectionDefinition: 'TestSection'} as SelectOptions,
+      {
+        route: archiveRoute,
+        response: {
+          m_def: {
+            m_ref: 'OtherSection',
+            all_base_sections: [],
+          },
+        },
+      },
+      false,
+    ],
+  ])(
+    'disables select button %s',
+    (description, selectOptions, testNavigateData, expectedEnabled) => {
+      render(
+        <SelectDialog initialPath='/' selectOptions={selectOptions} open />,
+      )
+
+      Object.assign(navigateData.fullMatch[0], testNavigateData)
+      act(() => screen.getByRole('button', {name: 'Navigate'}).click())
+
+      const buttonElement = screen.getByRole('button', {name: 'Select'})
+      if (expectedEnabled) {
+        expect(buttonElement).not.toBeDisabled()
+      } else {
+        expect(buttonElement).toBeDisabled()
+      }
+    },
+  )
 
   it('can be cancled', () => {
     const handleCancel = vi.fn()
@@ -183,7 +269,7 @@ describe('SelectDialogButton', () => {
         initialPath='/'
         component={Button}
         onSelect={handleSelect}
-        entity='file'
+        selectOptions={{entity: 'file'}}
       >
         testButton
       </SelectDialogButton>,

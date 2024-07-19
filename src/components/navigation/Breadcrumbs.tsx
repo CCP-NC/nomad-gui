@@ -27,9 +27,17 @@ export default function Breadcrumbs() {
             </IconButton>
           )
         }
+
         const isLast = fullMatch
           .slice(index + 1)
           .every((match) => match.path === '')
+
+        // TODO this is very hack and should be specified in the
+        // route configuration
+        const linkOnlyInPage = [':entryId', ':uploadId'].includes(
+          item.route.path,
+        )
+
         const content =
           item.route.breadcrumb === undefined
             ? item.path
@@ -37,7 +45,7 @@ export default function Breadcrumbs() {
             ? item.route.breadcrumb(item)
             : item.route.breadcrumb
 
-        return isLast ? (
+        return isLast || (isSelect && linkOnlyInPage) ? (
           <span key={index}>{content}</span>
         ) : (
           <RouterLink

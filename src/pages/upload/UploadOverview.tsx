@@ -2,7 +2,6 @@ import {Box} from '@mui/material'
 
 import EditorContext from '../../components/editor/EditorContext'
 import UploadMetadataEditor from '../../components/editor/UploadMetadataEditor'
-import useSelect from '../../components/navigation/useSelect'
 import {PageTitle} from '../../components/page/Page'
 import useRouteData from '../../components/routing/useRouteData'
 import UploadActions from './UploadActions'
@@ -12,23 +11,20 @@ import UploadFilesTable from './UploadFilesTable'
 import {filesRoute} from './uploadRoute'
 
 export default function UploadOverview() {
-  const {isPage} = useSelect()
   const data = useRouteData(filesRoute)
   const hasReadme = Object.keys(data).includes('README.md')
 
   return (
     <>
-      <PageTitle actions={isPage && <UploadFilesDownload />} />
+      <PageTitle actions={<UploadFilesDownload />} />
       <Box sx={{mb: 4}}>
         <EditorContext>
-          <UploadMetadataEditor main editable={isPage} />
+          <UploadMetadataEditor main editable />
         </EditorContext>
       </Box>
-      {isPage && <UploadActions />}
+      <UploadActions />
       <UploadFilesTable data={data} navigatePath={(path) => ['files', path]} />
-      {isPage && hasReadme && (
-        <UploadFilePreview file='README.md' sx={{mt: 4}} />
-      )}
+      {hasReadme && <UploadFilePreview file='README.md' sx={{mt: 4}} />}
     </>
   )
 }
