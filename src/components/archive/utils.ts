@@ -1,12 +1,9 @@
 import {Quantity, Type, metainfoDataTypePackage} from '../../utils/metainfo'
-import {getPropertyLabel} from '../editor/PropertyEditor'
 import {
-  ContainerKey,
   Containers,
   PrimitiveKey,
   Primitives,
-  ValueSpec,
-} from '../values/utils/createValue'
+} from '../values/utils/DynamicValue'
 
 function getPrimitive(type: Quantity['type']): Primitives | PrimitiveKey {
   if (type.type_kind === 'python') {
@@ -85,7 +82,7 @@ function getPrimitive(type: Quantity['type']): Primitives | PrimitiveKey {
   throw new Error(`Unknown quantity type kind ${(type as Type).type_kind}`)
 }
 
-function getContainer(quantity: Quantity): Containers | ContainerKey {
+function getContainer(quantity: Quantity): Containers {
   const {type, shape = []} = quantity
   const primitive = getPrimitive(type)
 
@@ -113,16 +110,6 @@ function getContainer(quantity: Quantity): Containers | ContainerKey {
   }
 }
 
-function createComponent(quantity: Quantity): ValueSpec['component'] {
+export function createDynamicComponentSpec(quantity: Quantity): Containers {
   return getContainer(quantity)
-}
-
-export function createValueSpec(quantity: Quantity): ValueSpec {
-  const props = {
-    label: getPropertyLabel(quantity.name),
-    placeholder: 'no value',
-    fullWidth: true,
-    component: createComponent(quantity),
-  }
-  return props
 }

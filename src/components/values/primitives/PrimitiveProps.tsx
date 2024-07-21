@@ -1,6 +1,6 @@
 import React from 'react'
 
-import {ActionKey, Actions} from '../utils/createValue'
+import {ActionKey, Actions} from '../utils/DynamicValue'
 
 type PrimitiveProps<Value = unknown> = {
   /**

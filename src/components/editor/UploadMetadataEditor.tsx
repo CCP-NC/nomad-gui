@@ -70,10 +70,12 @@ export default function UploadMetadataEditor({
                 component: {
                   Text: {
                     variant: main ? 'h1' : 'standard',
-                    labelActions: [
-                      <ProcessStatus key='status' entity={data} />,
-                      <Visibility key='visibility' upload={data} />,
-                    ],
+                    labelActions: (
+                      <>
+                        <ProcessStatus key='status' entity={data} />
+                        <Visibility key='visibility' upload={data} />
+                      </>
+                    ),
                   },
                 },
               },

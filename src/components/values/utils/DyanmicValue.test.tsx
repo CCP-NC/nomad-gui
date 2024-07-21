@@ -1,69 +1,64 @@
 import {act, fireEvent, render, screen} from '@testing-library/react'
 
 import {TestContainer} from '../containers/testComponents.helper'
-import createValue, {ActionKey, Actions} from './createValue'
+import DynamicValue, {ActionKey, Actions} from './DynamicValue'
 
-describe('createValue', () => {
+describe('DynamicValue', () => {
   it('renders from primitive key', () => {
-    const element = createValue({
-      component: 'Text',
-      value: 'Text',
-    })
-    render(element)
-    expect(screen.getByText('Text')).toBeInTheDocument()
+    render(<DynamicValue component='Text' value='text' />)
+    expect(screen.getByText('text')).toBeInTheDocument()
   })
   it('renders from primitive dynamic component', () => {
-    const element = createValue({
-      component: {
-        Text: {
-          actions: 'CopyToClipboard',
-        },
-      },
-      value: 'Text',
-      editable: true,
-    })
-    render(element)
+    render(
+      <DynamicValue
+        component={{
+          Text: {
+            actions: 'CopyToClipboard',
+          },
+        }}
+        value='Text'
+        editable
+      />,
+    )
     expect(screen.getByDisplayValue('Text')).toBeInTheDocument()
     expect(screen.getByRole('button')).toBeInTheDocument()
   })
   it('renders from container key', () => {
-    const element = createValue({
-      component: 'List',
-      value: ['a', 'b'],
-    })
-    render(element)
+    render(<DynamicValue component='List' value={['a', 'b']} />)
     expect(screen.getByText('a')).toBeInTheDocument()
     expect(screen.getByText('b')).toBeInTheDocument()
   })
   it('renders from container dynamic component with value key', () => {
-    const element = createValue({
-      component: {
-        List: {
-          valueComponent: 'Numeral',
-        },
-      },
-      value: [1, 101102],
-    })
-    render(element)
+    render(
+      <DynamicValue
+        component={{
+          List: {
+            valueComponent: 'Numeral',
+          },
+        }}
+        value={[1, 101102]}
+      />,
+    )
     expect(screen.getByText('1')).toBeInTheDocument()
     expect(screen.getByText('101,102')).toBeInTheDocument()
   })
   it('renders from container dynamic component with dynamic component value', () => {
-    const element = createValue({
-      component: {
-        List: {
-          valueComponent: {
-            Numeral: {
-              options: {
-                notation: 'scientific',
+    render(
+      <DynamicValue
+        component={{
+          List: {
+            valueComponent: {
+              Numeral: {
+                options: {
+                  notation: 'scientific',
+                },
               },
             },
           },
-        },
-      },
-      value: [1, 101102],
-    })
-    render(element)
+        }}
+        value={[1, 101102]}
+      />,
+    )
     expect(screen.getByText('1E0')).toBeInTheDocument()
     expect(screen.getByText('1.011E5')).toBeInTheDocument()
   })
@@ -71,15 +66,17 @@ describe('createValue', () => {
     ['with empty value', true],
     ['without empty value', false],
   ])('renders list %s', (description, provideEmptyValue) => {
-    const element = createValue({
-      component: {
-        List: {
-          valueComponent: 'Numeral',
-          emptyValue: provideEmptyValue ? 0 : undefined,
-        },
-      },
-      editable: true,
-    })
+    const element = (
+      <DynamicValue
+        component={{
+          List: {
+            valueComponent: 'Numeral',
+            emptyValue: provideEmptyValue ? 0 : undefined,
+          },
+        }}
+        editable
+      />
+    )
     render(<TestContainer value={[1, 2]}>{element}</TestContainer>)
     expect(screen.getByDisplayValue('1')).toBeInTheDocument()
     expect(screen.getByDisplayValue('2')).toBeInTheDocument()
@@ -95,16 +92,17 @@ describe('createValue', () => {
     ['from list', ['CopyToClipboard']],
     ['from object', {CopyToClipboard: {}}],
   ])('renders actions %s', (description, actions) => {
-    const element = createValue({
-      component: {
-        Text: {
-          actions: actions as Actions | ActionKey | ActionKey[],
-        },
-      },
-      value: 'value',
-      editable: true,
-    })
-    render(element)
+    render(
+      <DynamicValue
+        component={{
+          Text: {
+            actions: actions as Actions | ActionKey | ActionKey[],
+          },
+        }}
+        value='value'
+        editable
+      />,
+    )
     expect(screen.getByDisplayValue('value')).toBeInTheDocument()
     expect(screen.getByRole('button')).toBeInTheDocument()
   })
@@ -113,18 +111,19 @@ describe('createValue', () => {
     ['from list', ['CopyToClipboard']],
     ['from object', {CopyToClipboard: {}}],
   ])('renders label adornments %s', (description, actions) => {
-    const element = createValue({
-      component: {
-        Value: {
-          label: 'label',
-          labelActions: actions as Actions | ActionKey | ActionKey[],
-          valueComponent: 'Text',
-        },
-      },
-      value: 'value',
-      editable: true,
-    })
-    render(element)
+    render(
+      <DynamicValue
+        component={{
+          Value: {
+            label: 'label',
+            labelActions: actions as Actions | ActionKey | ActionKey[],
+            valueComponent: 'Text',
+          },
+        }}
+        value='value'
+        editable
+      />,
+    )
     expect(screen.getByDisplayValue('value')).toBeInTheDocument()
     expect(screen.getByRole('button')).toBeInTheDocument()
   })

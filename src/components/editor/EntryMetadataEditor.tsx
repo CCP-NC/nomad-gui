@@ -61,9 +61,7 @@ export default function EntryMetadataEditor({
                 component: {
                   Text: {
                     variant: 'h1',
-                    labelActions: [
-                      <ProcessStatus key='status' entity={data} />,
-                    ],
+                    labelActions: <ProcessStatus key='status' entity={data} />,
                   },
                 },
               },
@@ -72,9 +70,7 @@ export default function EntryMetadataEditor({
                 component: {
                   Id: {
                     abbreviated: true,
-                    labelActions: {
-                      CopyToClipboard: {},
-                    },
+                    labelActions: 'CopyToClipboard',
                   },
                 },
                 property: 'entry_id',

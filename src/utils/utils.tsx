@@ -34,7 +34,7 @@ export function splice<T>(
 }
 
 export function assert(
-  condition: boolean,
+  condition: unknown,
   message?: string,
 ): asserts condition {
   // eslint-disable-next-line no-console

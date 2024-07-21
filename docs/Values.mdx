@@ -64,28 +64,31 @@ children to render the primitives within.
 We want to use the value library in custom layouts that are defined
 in schema annotation (or other JSON data). Therefore, we need to be able to
 instantiate value components dynamically based on JSON data. The
-`createValue` function allows to do that. Only the JSON compatable props
-are exposed, especially function props are not supported:
+`DynamicValue` component allows to do that. Only the JSON compatable props
+are exposed, especially function props are not supported. These special
+JSON prop types are called `Dynamic<SomeValueComponent>Props`.
 
 ```tsx
 function TestComponent() {
-  return createValue({
-    component: List: {
-      valueComponent: {
-        Numeral: {
-          options: {
-            notation: 'scientific'
+  return <DynamicValue 
+    component={{
+      List: {
+        valueComponent: {
+          Numeral: {
+            options: {
+              notation: 'scientific'
+            },
+            actions: 'CopyToClipboard'
           },
-          actions: 'CopyToClipboard'
         },
-      },
-      emtpyValue: 0,
-      label: 'My numbers',
-    },
-    value: [1, 1.23],
-    unit: 'm',
-    displayUnit: 'cm',
-  })
+        emtpyValue: 0,
+        label: 'My numbers',
+      }
+    }}
+    value={[1, 1.23]}
+    unit='m'
+    displayUnit='cm'
+  />
 }
 ```
 

@@ -1,7 +1,8 @@
 import {Quantity} from '../../utils/metainfo'
 import {JSONValue} from '../../utils/types'
-import createValue from '../values/utils/createValue'
-import {createValueSpec} from './utils'
+import {getPropertyLabel} from '../editor/PropertyEditor'
+import DynamicValue from '../values/utils/DynamicValue'
+import {createDynamicComponentSpec} from './utils'
 
 type QuantityProps = {
   value: JSONValue | undefined
@@ -11,13 +12,19 @@ type QuantityProps = {
   label?: string
 }
 
-export default function QuantityValue(props: QuantityProps) {
-  const {value} = props
+export default function QuantityValue({
+  quantityDef,
+  ...valueProps
+}: QuantityProps) {
+  const component = createDynamicComponentSpec(quantityDef)
 
-  const valueSpec = {
-    ...createValueSpec(props.quantityDef),
-    value,
-  }
-
-  return createValue(valueSpec)
+  return (
+    <DynamicValue
+      component={component}
+      label={getPropertyLabel(quantityDef.name)}
+      placeholder='no value'
+      fullWidth
+      {...valueProps}
+    />
+  )
 }
