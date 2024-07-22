@@ -1,3 +1,4 @@
+import _ from 'lodash'
 import React from 'react'
 
 import {MSectionRequest} from '../../models/requestModels'
@@ -33,7 +34,10 @@ export function calculateRequestFromLayout(
     let current = parent
     property.split('.').forEach((item, index, array) => {
       if (index === array.length - 1) {
-        assert(current[item] === undefined, 'Property already exists')
+        assert(
+          current[item] === undefined || _.isEqual(current[item], request),
+          'Two conflicting layout data requests for the same property.',
+        )
         current[item] = request
       } else {
         if (current[item] === undefined) {

@@ -108,7 +108,9 @@ This allows us to generate elements from layouts like this:
   displayUnit: 'mV',
 
   // An optional custom value compnent specification. There would also be
-  // good defaults generated from the `quantity` type and shape.
+  // good defaults generated from the `quantity` type and shape. This
+  // is merged with the default and default elements do not need to be
+  // repeated.
   component: {
     List: {
       valueComponent: {

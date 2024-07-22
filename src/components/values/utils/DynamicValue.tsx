@@ -172,10 +172,6 @@ function normalizeComponentSpec(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     componentSpec: any,
   ): Actions | undefined {
-    if (componentSpec === undefined) {
-      return undefined
-    }
-
     if (typeof componentSpec === 'string') {
       assert(
         actionComponents[componentSpec as keyof Actions] !== undefined,
@@ -260,10 +256,14 @@ function normalizeComponentSpec(
 
     const component = {...componentValue} as Primitives[keyof Primitives]
     assert(component, 'Typescript assertion')
-    component.actions = normalizeActionsComponentSpec(componentValue.actions)
-    component.labelActions = normalizeActionsComponentSpec(
-      componentValue.labelActions,
-    )
+    if (componentValue.actions) {
+      component.actions = normalizeActionsComponentSpec(componentValue.actions)
+    }
+    if (componentValue.labelActions) {
+      component.labelActions = normalizeActionsComponentSpec(
+        componentValue.labelActions,
+      )
+    }
 
     return {
       [componentKey]: component,
@@ -332,10 +332,14 @@ function normalizeComponentSpec(
     component.valueComponent = normalizePrimitiveComponentSpec(
       componentValue.valueComponent,
     )
-    component.labelActions = normalizeActionsComponentSpec(
-      componentValue.labelActions,
-    )
-    component.actions = normalizeActionsComponentSpec(componentValue.actions)
+    if (componentValue.labelActions) {
+      component.labelActions = normalizeActionsComponentSpec(
+        componentValue.labelActions,
+      )
+    }
+    if (componentValue.actions) {
+      component.actions = normalizeActionsComponentSpec(componentValue.actions)
+    }
 
     return {
       [componentKey]: component,
@@ -343,6 +347,85 @@ function normalizeComponentSpec(
   }
 
   return normalizeContainerComponentSpec(componentSpec)
+}
+
+/**
+ * Merges the given `defaultComponent` spec with the `component` spec.
+ * This will be used to take a user provided component spec fill it with
+ * information from default generated component specs to reduce the need
+ * for versbose component specs.
+ */
+function mergeComponentSpecs(
+  component: Containers,
+  defaultComponent: Containers | undefined,
+): Containers {
+  if (!defaultComponent) {
+    return component
+  }
+
+  /**
+   * Overwrites the first key of the target with the first key of the source.
+   * If they match the props are merged giving the source priority.
+   */
+  function mergeFirstKey(
+    target: JSONObject,
+    source: JSONObject,
+    additional?: (target: JSONObject, source: JSONObject) => JSONObject,
+  ) {
+    const sourceKey = Object.keys(source)[0]
+    const targetKey = Object.keys(target)[0]
+    const sourceComponent = source[sourceKey] as JSONObject
+    const targetComponent = target[targetKey] as JSONObject
+
+    if (targetKey !== sourceKey) {
+      return {
+        [sourceKey]: {
+          ...sourceComponent,
+          ...(targetComponent.actions &&
+            !Object.keys(sourceComponent).includes('actions') && {
+              actions: targetComponent.actions,
+            }),
+          ...(additional?.(targetComponent, sourceComponent) ?? {}),
+        },
+      }
+    } else {
+      return {
+        [targetKey]: {
+          ...targetComponent,
+          ...sourceComponent,
+          ...(additional?.(targetComponent, sourceComponent) ?? {}),
+        },
+      }
+    }
+  }
+
+  function mergeValueComponents(
+    component: Primitives,
+    defaultComponent: Primitives,
+  ) {
+    // We prioritize the component to allow users to overwrite the default
+    // primitive.
+    return mergeFirstKey(
+      defaultComponent as JSONObject,
+      component as JSONObject,
+    )
+  }
+
+  // If they do not match, we assume that the user did not specify a container
+  // and use the additional container.
+  // TODO what if the user wants to override a List with a Matix?! Ideally we
+  // would know what happened during normalization.
+  return mergeFirstKey(
+    component as JSONObject,
+    defaultComponent as JSONObject,
+    (target, source) =>
+      ({
+        valueComponent: mergeValueComponents(
+          target.valueComponent as Primitives,
+          source.valueComponent as Primitives,
+        ),
+      } as unknown as JSONObject),
+  )
 }
 
 /**
@@ -398,10 +481,14 @@ export default function DynamicValue<Value = unknown>({
   ...containerProps
 }: {
   component: DynamicComponentSpec
-  defaultComponent?: DynamicComponentSpec
+  defaultComponent?: Containers
 } & ContainerProps<Value>) {
   const normalizedComponent = useMemo(() => {
     return normalizeComponentSpec(component)
   }, [component])
-  return createElement(normalizedComponent, containerProps)
+
+  return createElement(
+    mergeComponentSpecs(normalizedComponent, defaultComponent),
+    containerProps,
+  )
 }

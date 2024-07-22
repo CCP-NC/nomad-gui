@@ -42,9 +42,10 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
     property,
     label,
     placeholder,
-    component = 'Text',
+    component: componentOrUndefined,
     ...containerProps
   } = quantity
+
   const {value, loading, onChange, propertyDefinition} =
     useProperty<unknown>(property)
 
@@ -60,6 +61,8 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
   const defaultComponent = propertyDefinition
     ? createDynamicComponentSpec(propertyDefinition as QuantityDefinition)
     : undefined
+
+  const component = componentOrUndefined || defaultComponent || 'Text'
 
   const props = {
     label: label || getLabel(quantity),

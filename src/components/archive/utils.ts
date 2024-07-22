@@ -36,8 +36,7 @@ function getPrimitive(type: Quantity['type']): Primitives | PrimitiveKey {
       return 'Link'
     }
     if (type.type_data === `${metainfoDataTypePackage}.File`) {
-      // TODO
-      return 'Text'
+      return 'FileReference'
     }
     if (type.type_data === `${metainfoDataTypePackage}.Capitalized`) {
       // TODO
@@ -75,8 +74,11 @@ function getPrimitive(type: Quantity['type']): Primitives | PrimitiveKey {
         }
   }
   if (type.type_kind === 'reference') {
-    // TODO
-    return 'Text'
+    return {
+      SectionReference: {
+        sectionDefinition: type.type_data.m_ref,
+      },
+    }
   }
 
   throw new Error(`Unknown quantity type kind ${(type as Type).type_kind}`)
@@ -84,15 +86,31 @@ function getPrimitive(type: Quantity['type']): Primitives | PrimitiveKey {
 
 function getContainer(quantity: Quantity): Containers {
   const {type, shape = []} = quantity
-  const primitive = getPrimitive(type)
+  let primitive = getPrimitive(type)
+  if (typeof primitive === 'string') {
+    primitive = {
+      [primitive]: {},
+    }
+  }
+
+  Object.assign(
+    primitive[Object.keys(primitive)[0] as PrimitiveKey] as object,
+    {
+      actions: {
+        CopyToClipboard: {},
+      },
+    },
+  )
 
   const isNumpy = type.type_kind === 'numpy'
-  const forceMatrix = isNumpy && shape.length >= 2
+  const forceMatrix = (isNumpy && shape.length >= 1) || shape.length >= 2
+  const unitProps = {...(quantity.unit && {unit: quantity.unit})}
 
   if (forceMatrix) {
     return {
       Matrix: {
         valueComponent: primitive,
+        ...unitProps,
       },
     }
   }
@@ -100,12 +118,14 @@ function getContainer(quantity: Quantity): Containers {
     return {
       List: {
         valueComponent: primitive,
+        ...unitProps,
       },
     }
   }
   return {
     Value: {
       valueComponent: primitive,
+      ...unitProps,
     },
   }
 }

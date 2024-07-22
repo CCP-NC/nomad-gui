@@ -1,7 +1,13 @@
 import {act, fireEvent, render, screen} from '@testing-library/react'
 
 import {TestContainer} from '../containers/testComponents.helper'
-import DynamicValue, {ActionKey, Actions} from './DynamicValue'
+import DynamicValue, {
+  ActionKey,
+  Actions,
+  Containers,
+  PrimitiveKey,
+  Primitives,
+} from './DynamicValue'
 
 describe('DynamicValue', () => {
   it('renders from primitive key', () => {
@@ -106,6 +112,22 @@ describe('DynamicValue', () => {
     expect(screen.getByDisplayValue('value')).toBeInTheDocument()
     expect(screen.getByRole('button')).toBeInTheDocument()
   })
+  it('renders actions on container', () => {
+    render(
+      <DynamicValue
+        component={{
+          Value: {
+            actions: 'CopyToClipboard',
+            valueComponent: 'Text',
+          },
+        }}
+        value='value'
+        editable
+      />,
+    )
+    expect(screen.getByDisplayValue('value')).toBeInTheDocument()
+    expect(screen.getByRole('button')).toBeInTheDocument()
+  })
   it.each([
     ['from string', 'CopyToClipboard'],
     ['from list', ['CopyToClipboard']],
@@ -126,5 +148,34 @@ describe('DynamicValue', () => {
     )
     expect(screen.getByDisplayValue('value')).toBeInTheDocument()
     expect(screen.getByRole('button')).toBeInTheDocument()
+  })
+  it.each([
+    ['plain primitive', 'Text' as PrimitiveKey],
+    ['primitive', {Text: {}} as Primitives],
+    ['different primitive', {Link: {}} as Primitives],
+    ['primitive with props', {Text: {displayValue: 'text'}} as Primitives],
+    ['container', {Value: {valueComponent: {Text: {}}}} as Containers],
+    ['different container', {List: {valueComponent: {Text: {}}}} as Containers],
+  ])('merges with default component spec and %s', (description, component) => {
+    render(
+      <DynamicValue
+        defaultComponent={{
+          Value: {
+            valueComponent: {
+              Text: {
+                actions: {
+                  CopyToClipboard: {},
+                },
+              },
+            },
+          },
+        }}
+        component={component}
+        value='value'
+        editable
+      />,
+    )
+    expect(screen.getByDisplayValue('value')).toBeInTheDocument()
+    expect(screen.getByRole('button', {name: /clipboard/})).toBeInTheDocument()
   })
 })

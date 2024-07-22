@@ -9,23 +9,19 @@ import EntryDataEditor from './EntryDataEditor'
 import {SubSection} from './SubSectionEditor'
 
 describe('SubSectionEditor', async () => {
-  const createLayout = (args?: {repeats?: boolean}) => {
-    const {repeats = false} = args || {}
-    return {
-      type: 'subSection',
-      property: 'test_subsection',
-      repeats,
-      layout: {
-        type: 'card',
-        children: [
-          {
-            type: 'quantity',
-            property: 'test_quantity',
-          },
-        ],
-      },
-    } as SubSection
-  }
+  const layout = {
+    type: 'subSection',
+    property: 'test_subsection',
+    layout: {
+      type: 'card',
+      children: [
+        {
+          type: 'quantity',
+          property: 'test_quantity',
+        },
+      ],
+    },
+  } as SubSection
 
   function Editor({
     layout,
@@ -48,24 +44,21 @@ describe('SubSectionEditor', async () => {
     empty?: boolean
   }) {
     const {repeats = false, withLoading = false, empty = false} = args || {}
+    const defaultSubSectionData = {
+      test_quantity: 'test_value',
+    }
     let subSectionData
     if (repeats) {
       if (empty) {
         subSectionData = []
       } else {
-        subSectionData = [
-          {
-            test_quantity: 'test_value',
-          },
-        ]
+        subSectionData = [defaultSubSectionData]
       }
     } else {
       if (empty) {
         subSectionData = undefined
       } else {
-        subSectionData = {
-          test_quantity: 'test_value',
-        }
+        subSectionData = defaultSubSectionData
       }
     }
     vi.mocked(useDataForRoute).mockReturnValue({
@@ -73,6 +66,13 @@ describe('SubSectionEditor', async () => {
       data: {
         archive: {
           data: {
+            m_def: {
+              all_properties: {
+                test_subsection: {
+                  repeats,
+                },
+              },
+            },
             ...(subSectionData
               ? {
                   test_subsection: subSectionData,
@@ -93,7 +93,6 @@ describe('SubSectionEditor', async () => {
 
   it('initially renders with loading indicator', async () => {
     mockData({withLoading: true})
-    const layout = createLayout()
     const handleChange = vi.fn()
     const {rerender} = render(
       <Editor layout={layout} onChange={handleChange} />,
@@ -105,7 +104,6 @@ describe('SubSectionEditor', async () => {
 
   it('allows to remove non repeating sub section', async () => {
     mockData()
-    const layout = createLayout()
     const handleChange = vi.fn()
     render(<Editor layout={layout} onChange={handleChange} />)
     expect(screen.getByText('test_value')).toBeInTheDocument()
@@ -121,7 +119,6 @@ describe('SubSectionEditor', async () => {
 
   it('allows to add non repeating sub section', async () => {
     mockData({empty: true})
-    const layout = createLayout()
     const handleChange = vi.fn()
     render(<Editor layout={layout} onChange={handleChange} />)
     const addButton = screen.getByRole('button')
@@ -138,7 +135,6 @@ describe('SubSectionEditor', async () => {
 
   it('allows to remove repeating sub section', async () => {
     mockData({repeats: true})
-    const layout = createLayout({repeats: true})
     const handleChange = vi.fn()
     render(<Editor layout={layout} onChange={handleChange} />)
     expect(screen.getByText('test_value')).toBeInTheDocument()
@@ -154,7 +150,6 @@ describe('SubSectionEditor', async () => {
 
   it('allows to add repeating sub section', async () => {
     mockData({empty: true, repeats: true})
-    const layout = createLayout({repeats: true})
     const handleChange = vi.fn()
     render(<Editor layout={layout} onChange={handleChange} />)
     const addButton = screen.getByRole('button')

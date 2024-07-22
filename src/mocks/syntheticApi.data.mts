@@ -366,7 +366,19 @@ function createExampleUpload(): JSONObject {
   }
 }
 
-function createQuantity(name: string, type: string, props: object = {}) {
+function createQuantity(
+  name: string,
+  typeOrQuantity: string | JSONObject,
+  props: object = {},
+) {
+  let type
+  if (typeof typeOrQuantity === 'string') {
+    type = typeOrQuantity
+  } else {
+    type = typeOrQuantity.type as string
+    const {type: _, ...rest} = typeOrQuantity
+    Object.assign(props, rest as JSONObject)
+  }
   let typeKind
   switch (type) {
     case 'str': {
@@ -417,7 +429,7 @@ function createSection({
 }: {
   name: string
   baseSections?: string[]
-  quantities?: {[name: string]: string}
+  quantities?: {[name: string]: string | JSONObject}
   subSections?: {[name: string]: string | JSONObject}
   annotations?: {[name: string]: JSONValue}
   repeats?: boolean
@@ -428,9 +440,9 @@ function createSection({
     },
     m_annotations: annotations,
     name,
-    quantities: Object.entries(quantities).map(([name, type]) =>
-      createQuantity(name, type),
-    ),
+    quantities: Object.entries(quantities).map(([name, quantity]) => {
+      return createQuantity(name, quantity)
+    }),
     sub_sections: Object.entries(subSections).map(([name, type]) => {
       return createSubSection(name, type)
     }),
@@ -541,7 +553,10 @@ const data = {
           baseSections: [
             '/metainfo/nomad.datamodel/section_definitions/EntryData',
           ],
-          quantities: {description: 'str', aux_files: 'File'},
+          quantities: {
+            description: 'str',
+            aux_files: {type: 'File', shape: ['*']},
+          },
           subSections: {
             method:
               '/metainfo/nomad.plugin.simulation/section_definitions/Method',
@@ -631,14 +646,8 @@ const data = {
                       property: 'aux_files',
                       editable: true,
                       component: {
-                        List: {
-                          valueComponent: {
-                            FileReference: {
-                              actions: 'CopyToClipboard',
-                              filePattern: '.*\\.xyz',
-                            },
-                          },
-                          emptyValue: '',
+                        FileReference: {
+                          filePattern: '.*\\.xyz',
                         },
                       },
                     },
@@ -654,8 +663,6 @@ const data = {
                 {
                   type: 'subSection',
                   property: 'calculation',
-                  title: 'Calculation',
-                  repeats: true,
                   xs: 12,
                   layout: {
                     type: 'card',
@@ -669,19 +676,12 @@ const data = {
                         label: 'method reference',
                         property: 'method',
                         editable: true,
-                        component: {
-                          SectionReference: {
-                            sectionDefinition:
-                              '/metainfo/nomad.plugin.simulation/section_definitions/Method',
-                          },
-                        },
                       },
                       {
                         type: 'quantity',
                         xs: 12,
                         label: 'total energy',
                         property: 'energy_total',
-                        unit: 'J',
                         displayUnit: 'eV',
                         editable: true,
                         component: {
@@ -720,7 +720,7 @@ const data = {
             '/metainfo/nomad.datamodel/section_definitions/MSection',
           ],
           quantities: {
-            energy_total: 'float',
+            energy_total: {type: 'float', unit: 'J'},
             method:
               '/metainfo/nomad.plugin.simulation/section_definitions/Method',
           },

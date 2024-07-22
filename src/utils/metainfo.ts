@@ -2,6 +2,7 @@ import lodash from 'lodash'
 
 import {GraphResponse, MSectionResponse} from '../models/responseModels'
 import {JSONObject, JSONValue} from './types'
+import {assert} from './utils'
 
 export const metainfoDataTypePackage = 'nomad.metainfo.data_type'
 
@@ -40,6 +41,7 @@ export type Quantity = {
   name: string
   type: Type
   shape: (string | number | '*')[]
+  unit?: string
 }
 
 export type SubSection = {
@@ -99,9 +101,10 @@ export class Metainfo {
     }
 
     const refSegments = ref.split('/').filter((segment) => segment !== '')
-    if (refSegments[0] !== 'metainfo') {
-      throw new Error('Only metainfo sections are supported at the moment')
-    }
+    assert(
+      refSegments[0] === 'metainfo',
+      'Only metainfo sections are supported at the moment.',
+    )
 
     return refSegments.reduce((current: JSONObject, key) => {
       return current?.[key] as JSONObject
@@ -117,11 +120,7 @@ export class Metainfo {
    * @returns The resolved section
    */
   resolveSectionDef(ref: string): Section {
-    if (!ref || typeof ref !== 'string') {
-      // eslint-disable-next-line no-console
-      console.error('Invalid section reference', ref)
-      return {} as Section
-    }
+    assert(ref && typeof ref === 'string', 'Invalid section reference.')
 
     if (this.resolvedSections[ref]) {
       return this.resolvedSections[ref]
@@ -149,6 +148,7 @@ export class Metainfo {
           ...(quantity.type as Type),
         },
         shape: quantity.shape as (string | number | '*')[],
+        ...(quantity.unit && {unit: quantity.unit as string}),
       } as Quantity
 
       if (result.type.type_kind === 'reference') {
