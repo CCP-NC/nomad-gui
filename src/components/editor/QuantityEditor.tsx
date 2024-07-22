@@ -1,5 +1,7 @@
 import {Skeleton} from '@mui/material'
 
+import {Quantity as QuantityDefinition} from '../../utils/metainfo'
+import {createDynamicComponentSpec} from '../archive/utils'
 import {LayoutItem} from '../layout/Layout'
 import ContainerProps, {
   DynamicContainerProps,
@@ -10,6 +12,13 @@ import {useProperty} from './useSection'
 
 export type Quantity = AbstractProperty & {
   type: 'quantity'
+
+  /**
+   * A dynamic value component specification that defines how the value should be
+   * displayed and edited. If not provided, a default value specification will be
+   * generated from the quantity. The given specification can also be partial and it
+   * wil be merged with the default one.
+   */
   component?: DynamicComponentSpec
 } & Pick<
     DynamicContainerProps,
@@ -36,7 +45,21 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
     component = 'Text',
     ...containerProps
   } = quantity
-  const {value, loading, onChange} = useProperty<unknown>(property)
+  const {value, loading, onChange, propertyDefinition} =
+    useProperty<unknown>(property)
+
+  // The quantity definition is not available until the data (which holds the
+  // m_def) is loaded. This means we cannot create a default component spec here
+  // to compute the right skeleton height and have to render with a standard size.
+  if (loading) {
+    return (
+      <Skeleton variant='rounded' component='div' width={'100%'} height={48} />
+    )
+  }
+
+  const defaultComponent = propertyDefinition
+    ? createDynamicComponentSpec(propertyDefinition as QuantityDefinition)
+    : undefined
 
   const props = {
     label: label || getLabel(quantity),
@@ -47,14 +70,11 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
     onChange,
   } satisfies ContainerProps
 
-  const valueElement = <DynamicValue component={component} {...props} />
-
-  if (loading) {
-    return (
-      <Skeleton component='div' width={'100%'}>
-        {valueElement}
-      </Skeleton>
-    )
-  }
-  return valueElement
+  return (
+    <DynamicValue
+      defaultComponent={defaultComponent}
+      component={component}
+      {...props}
+    />
+  )
 }

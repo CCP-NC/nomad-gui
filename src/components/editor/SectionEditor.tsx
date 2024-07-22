@@ -1,6 +1,6 @@
 import {MSectionResponse} from '../../models/responseModels'
 import {Layout, LayoutItem} from '../layout/Layout'
-import {createSectionContext} from './useSection'
+import SectionProvider from './SectionProvider'
 
 export type SectionEditorProps = {
   data?: MSectionResponse
@@ -12,13 +12,11 @@ export type SectionEditorProps = {
 export default function SectionEditor({
   data,
   layout,
-  loading,
-  containingQualifiedSubSection,
+  ...sectionProviderProps
 }: SectionEditorProps) {
-  return createSectionContext(
-    data || {},
-    loading,
-    <Layout layout={layout} />,
-    containingQualifiedSubSection,
+  return (
+    <SectionProvider data={data || {}} {...sectionProviderProps}>
+      <Layout layout={layout} />
+    </SectionProvider>
   )
 }

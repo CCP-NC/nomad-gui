@@ -1,85 +1,68 @@
-import React, {ReactNode, useCallback, useMemo, useState} from 'react'
+import React, {useCallback, useMemo, useState} from 'react'
 
 import {MSectionResponse} from '../../models/responseModels'
+import {Section} from '../../utils/metainfo'
 import {assert} from '../../utils/utils'
 import useEditor from './useEditor'
 
 /**
- * Gets a property value from the given section data. The properties
- * can be nested with dots.
+ * Gets a property value from the given section data and a qualified
+ * property name.
  *
  * @param property The name of the property, can be nested with dots.
  * @param data The section
- * @returns The value or undefined
+ * @returns An object with `value`, `section`, `propertyDefinition`.
  */
-function getPropertyValue(
-  property: string,
-  data?: MSectionResponse,
-): unknown | undefined {
+function getPropertyValue(property: string, data: MSectionResponse) {
   let current = data
-  let result
   const path = property.split('.')
   for (const [index, item] of path.entries()) {
     if (current === undefined) {
-      throw new Error(`the property ${property} does not exist`)
+      break
     }
     if (index === path.length - 1) {
-      result = current[item]
+      return {
+        value: current[item],
+        section: current,
+        propertyDefinition: (current.m_def as Section)?.all_properties[item],
+      }
     } else {
       current = current[item] as MSectionResponse
     }
   }
-  return result
+  throw new Error(`the property ${property} does not exist`)
 }
 
 type SectionContextValue = {
   data: MSectionResponse
   loading: boolean
   containingQualifiedSubSection?: string
+  sectionDefinition: Section
 }
 
-const sectionContext = React.createContext<SectionContextValue>({
+export const sectionContext = React.createContext<SectionContextValue>({
   data: {},
   loading: true,
+  sectionDefinition: {} as Section,
 })
 
-export function createSectionContext(
-  data: MSectionResponse,
-  loading: boolean,
-  children: ReactNode,
-  containingQualifiedSubSection?: string,
-) {
-  return React.createElement(
-    sectionContext.Provider,
-    {
-      value: {
-        data,
-        loading: loading ?? false,
-        containingQualifiedSubSection,
-      },
-    },
-    children,
-  )
-}
-
-export function usePropertyConditional<T>(property: string | undefined) {
+export function useProperty<T>(property: string) {
   const {submitChange} = useEditor()
   const {data, loading, containingQualifiedSubSection} = useSection()
   const [editedValue, setEditedValue] = useState<T | undefined | null>(
     undefined,
   )
-  const originalValue = useMemo(() => {
+
+  const {value: originalValue, propertyDefinition} = useMemo(() => {
     if (loading) {
-      return undefined
+      return {} as ReturnType<typeof getPropertyValue>
     }
-    if (property === undefined) {
-      return undefined
-    }
-    return getPropertyValue(property, data) as T
+    return getPropertyValue(property, data)
   }, [data, property, loading])
+
   const qualifiedProperty = useMemo(
     () =>
-      property && containingQualifiedSubSection
+      containingQualifiedSubSection
         ? `${containingQualifiedSubSection}.${property}`
         : property,
     [containingQualifiedSubSection, property],
@@ -110,7 +93,7 @@ export function usePropertyConditional<T>(property: string | undefined) {
 
   let value: T | undefined
   if (editedValue === undefined) {
-    value = originalValue
+    value = originalValue as T | undefined
   } else {
     value = editedValue || undefined
   }
@@ -126,11 +109,8 @@ export function usePropertyConditional<T>(property: string | undefined) {
       }
     },
     qualifiedProperty,
+    propertyDefinition,
   }
-}
-
-export function useProperty<T>(property: string) {
-  return usePropertyConditional<T>(property)
 }
 
 /**

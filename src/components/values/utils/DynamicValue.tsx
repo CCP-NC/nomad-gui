@@ -101,10 +101,9 @@ export type DynamicComponentSpec =
 function createElement<Value = unknown>(
   component: Primitives | Containers | Actions | React.ReactNode,
   props: ContainerProps<Value> = {},
-): React.ReactNode[] {
-  // TODO: Is there a way to dynamically validate the props?
+): React.ReactNode {
   if (React.isValidElement(component)) {
-    return [component]
+    return component
   }
   component = component as Primitives | Containers | Actions
 
@@ -115,12 +114,15 @@ function createElement<Value = unknown>(
         actionComponents[name as ActionKey] ||
         containerComponents[name as ContainerKey]
       const {actions, labelActions} = componentProps
+
       if (actions !== undefined) {
         componentProps.actions = createElement(actions)
       }
+
       if (labelActions !== undefined) {
         componentProps.labelActions = createElement(labelActions)
       }
+
       const isContainer = !!containerComponents[name as ContainerKey]
       let finalProps
       if (isContainer) {
@@ -146,6 +148,7 @@ function createElement<Value = unknown>(
           ...componentProps,
         }
       }
+
       return React.createElement(
         component as React.ComponentType<typeof finalProps>,
         finalProps,
@@ -172,9 +175,7 @@ function normalizeComponentSpec(
     if (componentSpec === undefined) {
       return undefined
     }
-    // Usually we only support dynamic components here. This is an exception
-    // for some build-in components using react elements as actions so that
-    // we do not have to wrap exotic components into dynamic components.
+
     if (typeof componentSpec === 'string') {
       assert(
         actionComponents[componentSpec as keyof Actions] !== undefined,
@@ -184,6 +185,7 @@ function normalizeComponentSpec(
         [componentSpec]: {},
       }
     }
+
     if (Array.isArray(componentSpec)) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return componentSpec.reduce<any>((actions, actionKey) => {
@@ -196,9 +198,14 @@ function normalizeComponentSpec(
         return actions
       }, {})
     }
+
+    // Usually we only support dynamic components here. This is an exception
+    // for some build-in components using react elements as actions so that
+    // we do not have to wrap exotic components into dynamic components.
     if (React.isValidElement(componentSpec)) {
       return componentSpec as Actions
     }
+
     assert(
       _.isPlainObject(componentSpec),
       'JSON component must be string or an object.',
@@ -230,6 +237,7 @@ function normalizeComponentSpec(
         [componentSpec]: {},
       }
     }
+
     assert(
       _.isPlainObject(componentSpec),
       'JSON component must be string or an object.',
@@ -386,9 +394,11 @@ function normalizeComponentSpec(
  */
 export default function DynamicValue<Value = unknown>({
   component,
+  defaultComponent,
   ...containerProps
 }: {
   component: DynamicComponentSpec
+  defaultComponent?: DynamicComponentSpec
 } & ContainerProps<Value>) {
   const normalizedComponent = useMemo(() => {
     return normalizeComponentSpec(component)

@@ -8,37 +8,39 @@ import {
 } from '../../models/requestModels'
 import {EntryResponse, MSectionResponse} from '../../models/responseModels'
 
+export const mDefRquest = {
+  m_request: {
+    directive: 'plain',
+  },
+  all_base_sections: {
+    m_request: {
+      directive: 'resolved',
+    },
+  },
+  all_quantities: {
+    m_request: {
+      directive: 'resolved',
+    },
+  },
+  all_properties: {
+    m_request: {
+      directive: 'resolved',
+    },
+  },
+  all_sub_sections: {
+    m_request: {
+      directive: 'resolved',
+    },
+  },
+}
+
 export const archiveRequest = {
   m_request: {
     depth: 2,
     directive: 'plain',
     include_definition: 'both',
   },
-  m_def: {
-    m_request: {
-      directive: 'plain',
-    },
-    all_base_sections: {
-      m_request: {
-        directive: 'resolved',
-      },
-    },
-    all_quantities: {
-      m_request: {
-        directive: 'resolved',
-      },
-    },
-    all_properties: {
-      m_request: {
-        directive: 'resolved',
-      },
-    },
-    all_sub_sections: {
-      m_request: {
-        directive: 'resolved',
-      },
-    },
-  },
+  m_def: mDefRquest,
 } as MSectionRequest
 
 export const archiveRoute: Route<MSectionRequest, MSectionResponse> = {

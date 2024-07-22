@@ -1,7 +1,10 @@
 import {renderHook} from '@testing-library/react'
 
 import {SubSection} from './SubSectionEditor'
-import useEditor, {calculateRequestFromLayout} from './useEditor'
+import useEditor, {
+  calculateRequestFromLayout,
+  defaultSubSectionRequest,
+} from './useEditor'
 
 describe('calculateRequestFromLayout', async () => {
   it('adds quantities', () => {
@@ -13,7 +16,7 @@ describe('calculateRequestFromLayout', async () => {
       },
       request,
     )
-    expect(request).toEqual({test_quantity: '*'})
+    expect(request).toEqual({...defaultSubSectionRequest, test_quantity: '*'})
   })
   it('adds nested quantities', () => {
     const request = {}
@@ -34,7 +37,12 @@ describe('calculateRequestFromLayout', async () => {
       request,
     )
     expect(request).toEqual({
-      nested: {test_quantity1: '*', test_quantity2: '*'},
+      ...defaultSubSectionRequest,
+      nested: {
+        ...defaultSubSectionRequest,
+        test_quantity1: '*',
+        test_quantity2: '*',
+      },
     })
   })
   it.each([[false], [true]])('adds subsections with repeats=%s', (repeats) => {
@@ -56,7 +64,10 @@ describe('calculateRequestFromLayout', async () => {
       } as SubSection,
       request,
     )
-    expect(request).toEqual({nested: {test_quantity: '*'}})
+    expect(request).toEqual({
+      ...defaultSubSectionRequest,
+      nested: {...defaultSubSectionRequest, test_quantity: '*'},
+    })
   })
 })
 

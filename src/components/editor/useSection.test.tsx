@@ -2,35 +2,35 @@ import {act, renderHook} from '@testing-library/react'
 import {vi} from 'vitest'
 
 import {MSectionResponse} from '../../models/responseModels'
+import SectionProvider from './SectionProvider'
 import * as useEditor from './useEditor'
-import {createSectionContext, usePropertyConditional} from './useSection'
+import {useProperty} from './useSection'
 
-describe('usePropertyConditional', () => {
-  function renderUsePropertyConditional({
+describe('useProperty', () => {
+  function renderUseProperty({
     property = 'subSection.testProperty',
-    undefinedProperty = false,
     loading = false,
   }: {
     property?: string
-    undefinedProperty?: boolean
     loading?: boolean
   }) {
-    return renderHook(
-      () => usePropertyConditional(undefinedProperty ? undefined : property),
-      {
-        wrapper: ({children}) =>
-          createSectionContext(
+    return renderHook(() => useProperty(property), {
+      wrapper: ({children}) => (
+        <SectionProvider
+          data={
             {
               subSection: {
                 testProperty: 'testValue',
               },
-            } as MSectionResponse,
-            loading,
-            children,
-            'parentSubSection',
-          ),
-      },
-    )
+            } as MSectionResponse
+          }
+          loading={loading}
+          containingQualifiedSubSection='parentSubSection'
+        >
+          {children}
+        </SectionProvider>
+      ),
+    })
   }
 
   const submitChange = vi.fn()
@@ -46,21 +46,17 @@ describe('usePropertyConditional', () => {
   })
 
   it('returns the property value', () => {
-    const {result} = renderUsePropertyConditional({})
+    const {result} = renderUseProperty({})
     expect(result.current.value).toBe('testValue')
   })
-  it('returns undefined for undefined properties', () => {
-    const {result} = renderUsePropertyConditional({undefinedProperty: true})
-    expect(result.current.value).toBe(undefined)
-  })
   it('returns undefined while loading', () => {
-    const {result} = renderUsePropertyConditional({loading: true})
+    const {result} = renderUseProperty({loading: true})
     expect(result.current.value).toBe(undefined)
   })
   it('throws an error if the sub section does not exist', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     expect(() =>
-      renderUsePropertyConditional({
+      renderUseProperty({
         property: 'nonExistingSubSection.nonExistentProperty',
       }),
     ).toThrow()
@@ -71,7 +67,7 @@ describe('usePropertyConditional', () => {
   ])(
     'submits changes %s',
     (description: string, newValue: string | undefined) => {
-      const {result} = renderUsePropertyConditional({})
+      const {result} = renderUseProperty({})
       act(() => result.current.onChange(newValue))
       expect(submitChange).toHaveBeenCalledWith({
         lastValue: undefined,
@@ -82,9 +78,4 @@ describe('usePropertyConditional', () => {
       expect(result.current.value).toBe(newValue)
     },
   )
-  it('does not allow to change undefined properties', () => {
-    vi.spyOn(console, 'assert').mockImplementation(() => {})
-    const {result} = renderUsePropertyConditional({undefinedProperty: true})
-    expect(() => act(() => result.current.onChange('newValue'))).toThrow()
-  })
 })
