@@ -232,6 +232,18 @@ function createExampleUpload(): JSONObject {
               '/metainfo/nomad.plugin.simulation/section_definitions/System',
           },
           formula_hill: 'CO2Cu255',
+          atoms: {
+            m_def: {
+              m_def:
+                '/metainfo/nomad.plugin.simulation/section_definitions/Atoms',
+            },
+            atom_labels: ['C', 'O', 'Cu'],
+            atom_positions: [
+              [0, 0, 0],
+              [0, 0, 1.2],
+              [0, 0, 2.4],
+            ],
+          },
         },
         calculation: [
           {
@@ -617,12 +629,29 @@ const data = {
                   title: 'System',
                   children: [
                     {
-                      type: 'quantity',
+                      type: 'container',
                       xs: 12,
                       md: 6,
-                      label: 'formula hill',
-                      editable: true,
-                      property: 'system.formula_hill',
+                      children: [
+                        {
+                          type: 'quantity',
+                          label: 'formula hill',
+                          editable: true,
+                          property: 'system.formula_hill',
+                        },
+                        {
+                          type: 'quantity',
+                          label: 'atom_labels',
+                          editable: true,
+                          property: 'system.atoms.atom_labels',
+                        },
+                        {
+                          type: 'quantity',
+                          label: 'atom_positions',
+                          displayUnit: 'angstrom',
+                          property: 'system.atoms.atom_positions',
+                        },
+                      ],
                     },
                     {
                       type: 'text',
@@ -712,6 +741,23 @@ const data = {
             '/metainfo/nomad.datamodel/section_definitions/MSection',
           ],
           quantities: {formula_hill: 'str'},
+          subSections: {
+            atoms: {
+              sub_section:
+                '/metainfo/nomad.plugin.simulation/section_definitions/Atoms',
+            },
+          },
+        }),
+        Atoms: createSection({
+          name: 'Atoms',
+          baseSections: [
+            '/metainfo/nomad.datamodel/section_definitions/MSection',
+          ],
+          quantities: {
+            atom_labels: {type: 'str', shape: ['*']},
+            atom_positions: {type: 'float', shape: ['*', 3], unit: 'm'},
+            lattice_vectors: {type: 'float', shape: [3, 3], unit: 'm'},
+          },
         }),
         Calculation: createSection({
           name: 'Calculation',

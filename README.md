@@ -42,3 +42,8 @@ Before you begin, ensure you have the following software and access:
 
 Read more documentation from the [storybook server](http://localhost:6006/?path=/docs/development--docs)
 or the [dev server](http://localhost:3000/dev/docs)
+
+## Run agains an actual NOMAD
+
+By default we use a synthetic "fake" api with some made up data. Read `infra/README.md`
+for setting up an actual NOMAD and run the GUI against it.

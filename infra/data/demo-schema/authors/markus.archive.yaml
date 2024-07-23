@@ -18,6 +18,10 @@ data:
     - from_date: '2021-09-01'
       employer: Humboldt-Universität zu Berlin
       occupation: FAIRmat infrastructure coordinator
+      employer_details:
+        department: Institut für Physik
+        address: Newtonstraße 15, 12489 Berlin
+        city: Berlin
     - from_date: '2017-08-01'
       to_date: '2021-08-31'
       employer: Fritz Haber institute of the Max Planck Society

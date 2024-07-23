@@ -93,15 +93,6 @@ function getContainer(quantity: Quantity): Containers {
     }
   }
 
-  Object.assign(
-    primitive[Object.keys(primitive)[0] as PrimitiveKey] as object,
-    {
-      actions: {
-        CopyToClipboard: {},
-      },
-    },
-  )
-
   const isNumpy = type.type_kind === 'numpy'
   const forceMatrix = (isNumpy && shape.length >= 1) || shape.length >= 2
   const unitProps = {...(quantity.unit && {unit: quantity.unit})}
@@ -114,6 +105,16 @@ function getContainer(quantity: Quantity): Containers {
       },
     }
   }
+
+  Object.assign(
+    primitive[Object.keys(primitive)[0] as PrimitiveKey] as object,
+    {
+      actions: {
+        CopyToClipboard: {},
+      },
+    },
+  )
+
   if (shape.length >= 1) {
     return {
       List: {

@@ -209,6 +209,9 @@ function getObjectResponse(
   ) => JSONValue | undefined,
 ): JSONObject {
   const response: JSONObject = {}
+  if (request === '*' && Array.isArray(data)) {
+    return data
+  }
   if (request === '*') {
     request = {'*': '*'}
   }

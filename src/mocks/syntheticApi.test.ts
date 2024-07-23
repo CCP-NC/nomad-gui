@@ -311,6 +311,10 @@ describe('archive', () => {
               archive: {
                 m_def,
                 quantity: 'value',
+                matrix: [
+                  [1, 2],
+                  [3, 4],
+                ],
                 sub_section,
                 repeated_sub_section: [sub_section, sub_section],
               },
@@ -354,6 +358,16 @@ describe('archive', () => {
   it('gets quantity', () => {
     const [response] = api({quantity: '*'})
     expect(response).toMatchObject({quantity: 'value'})
+  })
+
+  it('gets matrix', () => {
+    const [response] = api({matrix: '*'})
+    expect(response).toMatchObject({
+      matrix: [
+        [1, 2],
+        [3, 4],
+      ],
+    })
   })
 
   it('gets sub section', () => {

@@ -1,0 +1,12 @@
+POST http://localhost:8000/fairdi/nomad/latest/api/v1/graph/query
+Content-Type: application/json
+
+{
+    "metainfo": {
+        "nomad.datamodel.data": {
+            "section_definitions": "*"
+        }
+    }
+}
+
+
