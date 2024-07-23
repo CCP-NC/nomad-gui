@@ -252,6 +252,7 @@ function createExampleUpload(): JSONObject {
                 '/metainfo/nomad.plugin.simulation/section_definitions/Calculation',
             },
             energy_total: 1.13423e-23,
+            log: {},
           },
           {
             m_def: {
@@ -602,66 +603,88 @@ const data = {
                   title: 'Method',
                   children: [
                     {
-                      type: 'quantity',
-                      xs: 12,
-                      label: 'summary',
-                      property: 'method.method',
-                    },
-                    {
-                      xs: 12,
-                      type: 'quantity',
-                      label: 'used code',
-                      editable: true,
-                      property: 'method.program_name',
-                    },
-                    {
-                      xs: 12,
-                      type: 'quantity',
-                      editable: true,
-                      property: 'method.workflow',
+                      type: 'subSection',
+                      property: 'method',
+                      layout: {
+                        type: 'container',
+                        children: [
+                          {
+                            type: 'quantity',
+                            xs: 12,
+                            label: 'summary',
+                            property: 'method',
+                          },
+                          {
+                            xs: 12,
+                            type: 'quantity',
+                            label: 'used code',
+                            editable: true,
+                            property: 'program_name',
+                          },
+                          {
+                            xs: 12,
+                            type: 'quantity',
+                            editable: true,
+                            property: 'workflow',
+                          },
+                        ],
+                      },
                     },
                   ],
                 },
                 {
-                  type: 'card',
                   xs: 12,
                   md: 8,
-                  title: 'System',
-                  children: [
-                    {
-                      type: 'container',
-                      xs: 12,
-                      md: 6,
-                      children: [
-                        {
-                          type: 'quantity',
-                          label: 'formula hill',
-                          editable: true,
-                          property: 'system.formula_hill',
-                        },
-                        {
-                          type: 'quantity',
-                          label: 'atom_labels',
-                          editable: true,
-                          property: 'system.atoms.atom_labels',
-                        },
-                        {
-                          type: 'quantity',
-                          label: 'atom_positions',
-                          displayUnit: 'angstrom',
-                          property: 'system.atoms.atom_positions',
-                        },
-                      ],
-                    },
-                    {
-                      type: 'text',
-                      xs: 12,
-                      md: 6,
-                      content:
-                        'Here we could add the system viewer ' +
-                        'X '.repeat(500),
-                    },
-                  ],
+                  type: 'subSection',
+                  property: 'system',
+                  layout: {
+                    type: 'card',
+                    title: 'System',
+                    children: [
+                      {
+                        type: 'container',
+                        xs: 12,
+                        md: 6,
+                        children: [
+                          {
+                            type: 'quantity',
+                            label: 'formula hill',
+                            editable: true,
+                            property: 'formula_hill',
+                          },
+                          {
+                            type: 'subSection',
+                            property: 'atoms',
+                            layout: {
+                              type: 'container',
+                              children: [
+                                {
+                                  type: 'quantity',
+                                  label: 'atom_labels',
+                                  editable: true,
+                                  property: 'atom_labels',
+                                },
+                                {
+                                  type: 'quantity',
+                                  label: 'atom_positions',
+                                  displayUnit: 'angstrom',
+                                  property: 'atom_positions',
+                                },
+                              ],
+                            },
+                          },
+                        ],
+                      },
+                      {
+                        type: 'text',
+                        xs: 12,
+                        md: 6,
+                        content:
+                          'Here we could add the system viewer ' +
+                          'X '.repeat(500),
+                      },
+                    ],
+                  },
                 },
                 {
                   type: 'card',
@@ -721,6 +744,23 @@ const data = {
                           },
                         },
                       },
+                      {
+                        type: 'subSection',
+                        property: 'log',
+                        layout: {
+                          type: 'container',
+                          children: [
+                            {
+                              type: 'quantity',
+                              property: 'entry',
+                            },
+                            {
+                              type: 'quantity',
+                              property: 'datetime',
+                            },
+                          ],
+                        },
+                      },
                     ],
                   },
                 },
@@ -769,6 +809,16 @@ const data = {
             energy_total: {type: 'float', unit: 'J'},
             method:
               '/metainfo/nomad.plugin.simulation/section_definitions/Method',
+          },
+          subSections: {
+            log: '/metainfo/nomad.plugin.simulation/section_definitions/Log',
+          },
+        }),
+        Log: createSection({
+          name: 'Result',
+          quantities: {
+            entry: 'str',
+            datetime: 'nomad.datmodel.daty_types.Datetime',
           },
         }),
       },

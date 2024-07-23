@@ -32,6 +32,7 @@ export function calculateRequestFromLayout(
     parent: MSectionRequest,
   ) {
     let current = parent
+    assert(property !== undefined, 'Property layout without "property" key.')
     property.split('.').forEach((item, index, array) => {
       if (index === array.length - 1) {
         assert(

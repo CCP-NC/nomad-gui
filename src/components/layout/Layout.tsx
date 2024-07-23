@@ -1,6 +1,6 @@
 import {RegularBreakpoints} from '@mui/material'
 import Grid, {Grid2Props as GridProps} from '@mui/material/Unstable_Grid2'
-import React, {PropsWithChildren} from 'react'
+import React, {PropsWithChildren, useCallback} from 'react'
 
 import ErrorBoundary from '../ErrorBoundary'
 import ElementItem, {Element} from '../editor/ElementItem'
@@ -87,8 +87,21 @@ export type LayoutProps = {
  * Renders the given data with the layout given by its root layout.
  */
 export function Layout({layout}: LayoutProps) {
+  const renderError = useCallback(
+    (error: Error) => {
+      return (
+        <div>
+          Error rendering layout:
+          <pre>{JSON.stringify(layout, null, 2)}</pre>
+          <br />
+          {error.message}
+        </div>
+      )
+    },
+    [layout],
+  )
   return (
-    <ErrorBoundary>
+    <ErrorBoundary renderError={renderError}>
       <RenderedLayout layout={layout} />
     </ErrorBoundary>
   )

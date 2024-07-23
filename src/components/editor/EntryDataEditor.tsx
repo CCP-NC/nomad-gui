@@ -4,6 +4,7 @@ import {EntryRequest} from '../../models/requestModels'
 import {EntryResponse, MSectionResponse} from '../../models/responseModels'
 import {LayoutItem} from '../layout/Layout'
 import useDataForRoute from '../routing/useDataForRoute'
+import withErrorBoundary from '../withErrorBoundary'
 import EditorDevTools from './EntryDataEditorDevTools'
 import SectionEditor from './SectionEditor'
 import {calculateRequestFromLayout} from './useEditor'
@@ -12,7 +13,7 @@ export type EntryDataEditorProps = {
   layout: LayoutItem
 }
 
-export default function EntryDataEditor({layout}: EntryDataEditorProps) {
+function Editor({layout}: EntryDataEditorProps) {
   const [editedLayout, setEditedLayout] = useState<LayoutItem | undefined>(
     undefined,
   )
@@ -47,3 +48,9 @@ export default function EntryDataEditor({layout}: EntryDataEditorProps) {
     </>
   )
 }
+
+const EntryDataEditor = withErrorBoundary(Editor, {
+  message: 'Error in EntryDataEditor',
+})
+
+export default EntryDataEditor

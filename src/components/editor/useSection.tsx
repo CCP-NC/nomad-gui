@@ -15,6 +15,7 @@ import useEditor from './useEditor'
  */
 function getPropertyValue(property: string, data: MSectionResponse) {
   let current = data
+  assert(property !== undefined, 'Property layout without "property" key.')
   const path = property.split('.')
   for (const [index, item] of path.entries()) {
     if (current === undefined) {
