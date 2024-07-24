@@ -39,18 +39,26 @@ export function normalizeGraph(request: JSONObject): JSONObject {
   return result
 }
 
-export type UseDataParams<Request> = {
+export type UseDataParams<Request, Response> = {
   /**
    * The request object that is used to fetch data. A different request will
    * trigger a new fetch.
    */
   request?: Request
+
   /**
    * If false (default), the data will be fetched immediately and if the
    * request changes. If true, the data will only be fetched when
    * fetch is called.
    */
   noImplicitFetch?: boolean
+
+  /**
+   * An optional callback that is called when the data was successfully
+   * received. This allows to trigger state changes now, instead of needing
+   * to wait for the re-render and using an `useEffect` to cause yet another render.
+   */
+  onFetch?: (data: DefaultToObject<Response>) => void
 }
 
 export type UseDataResult<Response> = {
@@ -74,7 +82,8 @@ export default function useData<
 >({
   request,
   noImplicitFetch = false,
-}: UseDataParams<Request>): UseDataResult<Response> {
+  onFetch,
+}: UseDataParams<Request, Response>): UseDataResult<Response> {
   const requestRef = useRef<Request | undefined>()
   const normalizedRequestRef = useRef<JSONObject | undefined>()
   const [data, setData] = useState<JSONObject | undefined>()
@@ -103,13 +112,14 @@ export default function useData<
       if (requestRef.current === request) {
         requestRef.current = undefined
         setData(result as JSONObject)
+        onFetch?.(result as DefaultToObject<Response>)
       }
     }
     fetch()
     return () => {
       requestRef.current = undefined
     }
-  }, [requestRef, setData, normalizedRequestRef, request])
+  }, [requestRef, setData, normalizedRequestRef, request, onFetch])
 
   useEffect(() => {
     if (!noImplicitFetch) {

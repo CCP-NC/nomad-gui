@@ -3,12 +3,11 @@ import userEvent from '@testing-library/user-event'
 import {vi} from 'vitest'
 
 import {UploadResponse} from '../../models/responseModels'
-import EditorContext from './EditorContext'
 import UploadMetadataEditor from './UploadMetadataEditor'
 
 describe('UploadMetadataEditor', () => {
   it('renders with name and id', async () => {
-    vi.mock('../routing/useRouteData', () => ({
+    vi.mock('../../components/routing/useRouteData', () => ({
       default: vi.fn().mockReturnValue({
         upload_id: 'test-id',
         upload_name: 'test-name',
@@ -17,11 +16,7 @@ describe('UploadMetadataEditor', () => {
       } as UploadResponse),
     }))
 
-    render(
-      <EditorContext>
-        <UploadMetadataEditor />
-      </EditorContext>,
-    )
+    render(<UploadMetadataEditor />)
 
     expect(screen.getByText('test-name')).toBeInTheDocument()
     expect(screen.getByText('test-id')).toBeInTheDocument()

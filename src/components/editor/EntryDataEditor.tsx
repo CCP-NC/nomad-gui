@@ -1,56 +1,71 @@
 import {useCallback, useMemo, useState} from 'react'
 
-import {EntryRequest} from '../../models/requestModels'
+import {EntryRequest, MSectionRequest} from '../../models/requestModels'
 import {EntryResponse, MSectionResponse} from '../../models/responseModels'
-import {LayoutItem} from '../layout/Layout'
+import {archiveRequest} from '../../pages/entry/entryRoute'
+import useArchive from '../archive/useArchive'
+import {Layout, LayoutItem} from '../layout/Layout'
 import useDataForRoute from '../routing/useDataForRoute'
 import withErrorBoundary from '../withErrorBoundary'
 import EditorDevTools from './EntryDataEditorDevTools'
-import SectionEditor from './SectionEditor'
-import {calculateRequestFromLayout} from './useEditor'
+import {calculateRequestFromLayout} from './utils'
 
 export type EntryDataEditorProps = {
   layout: LayoutItem
 }
 
-function Editor({layout}: EntryDataEditorProps) {
-  const [editedLayout, setEditedLayout] = useState<LayoutItem | undefined>(
-    undefined,
-  )
+/**
+ * Provides an editor (this can also be a read only "editor") for the data
+ * of the current entry (depends on route) based on a given `layout`.
+ */
+const EntryDataEditor = withErrorBoundary(
+  function Editor({layout}: EntryDataEditorProps) {
+    const archive = useArchive()
 
-  const handleLayoutChange = useCallback(
-    (layout: LayoutItem) => {
-      setEditedLayout(layout)
-    },
-    [setEditedLayout],
-  )
+    const [editedLayout, setEditedLayout] = useState<LayoutItem | undefined>(
+      undefined,
+    )
 
-  const request = useMemo(() => {
-    const request = {
-      archive: {
-        data: {},
+    const handleLayoutChange = useCallback(
+      (layout: LayoutItem) => {
+        setEditedLayout(layout)
       },
-    }
-    calculateRequestFromLayout(layout, request.archive.data)
-    return request as EntryRequest
-  }, [layout])
+      [setEditedLayout],
+    )
 
-  const data = useDataForRoute<EntryRequest, EntryResponse>({request})
+    const request = useMemo(() => {
+      const request = {
+        archive: {
+          ...archiveRequest,
+        },
+      }
+      calculateRequestFromLayout(layout, request.archive)
+      return request as EntryRequest
+    }, [layout])
 
-  return (
-    <>
-      <EditorDevTools onLayoutChange={handleLayoutChange} layout={layout} />
-      <SectionEditor
-        layout={editedLayout || layout}
-        data={(data.data?.archive?.data as MSectionResponse) || {}}
-        loading={data.loading}
-      />
-    </>
-  )
-}
+    const onFetch = useCallback(
+      (data: EntryResponse) => {
+        archive.updateArchive(
+          request.archive as MSectionRequest,
+          data?.archive as MSectionResponse,
+        )
+      },
+      [archive, request],
+    )
 
-const EntryDataEditor = withErrorBoundary(Editor, {
-  message: 'Error in EntryDataEditor',
-})
+    useDataForRoute<EntryRequest, EntryResponse>({
+      request,
+      onFetch,
+    })
+
+    return (
+      <>
+        <EditorDevTools onLayoutChange={handleLayoutChange} layout={layout} />
+        <Layout layout={editedLayout || layout} />
+      </>
+    )
+  },
+  {message: 'Error in EntryDataEditor'},
+)
 
 export default EntryDataEditor

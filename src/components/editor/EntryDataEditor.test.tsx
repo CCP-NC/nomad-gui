@@ -1,10 +1,13 @@
 import {render, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import {vi} from 'vitest'
 
+import {
+  addDefinitions,
+  mockArchive,
+  mockDataForRoute,
+} from '../archive/archive.helper'
 import {LayoutItem} from '../layout/Layout'
 import useDataForRoute from '../routing/useDataForRoute'
-import EditorContext, {EntryEditorProps} from './EditorContext'
 import EntryDataEditor from './EntryDataEditor'
 
 describe('EntryDataEditor', async () => {
@@ -17,77 +20,61 @@ describe('EntryDataEditor', async () => {
         editable: true,
       },
       {
-        type: 'quantity',
-        property: 'nested.test_quantity2',
-        editable: true,
+        type: 'subSection',
+        property: 'nested',
+        layout: {
+          type: 'container',
+          children: [
+            {
+              type: 'quantity',
+              property: 'test_quantity2',
+              editable: true,
+            },
+          ],
+        },
       },
     ],
   }
 
-  function Editor(props: EntryEditorProps) {
-    return (
-      <EditorContext {...props}>
-        <EntryDataEditor layout={layout} />
-      </EditorContext>
-    )
+  function mockData(withLoading: boolean = false) {
+    const data = {
+      archive: addDefinitions({
+        test_quantity1: 'test_value1',
+        nested: {
+          test_quantity2: 'test_value2',
+        },
+      }),
+    }
+    mockDataForRoute(data, withLoading)
+    return mockArchive()
   }
 
-  vi.mock('../routing/useDataForRoute', () => ({
-    default: vi.fn().mockReturnValue({
-      loading: false,
-      data: {
-        archive: {
-          data: {
-            test_quantity1: 'test_value1',
-            nested: {
-              test_quantity2: 'test_value2',
-            },
-          },
-        },
-      },
-    }),
-  }))
-
-  beforeEach(() => {
-    vi.mocked(useDataForRoute).mockClear()
-  })
-
   it('initially renders the editor with loading indicator', async () => {
-    vi.mocked(useDataForRoute).mockReturnValueOnce({
-      loading: true,
-      fetch: vi.fn(),
-    })
-
-    const {rerender} = render(<Editor />)
+    mockData(true)
+    render(<EntryDataEditor layout={layout} />)
     expect(screen.queryByDisplayValue('test_value1')).not.toBeInTheDocument()
     expect(screen.queryByDisplayValue('test_value2')).not.toBeInTheDocument()
     expect(useDataForRoute).toHaveBeenCalledTimes(1)
-
-    rerender(<Editor />)
-    expect(screen.getByDisplayValue('test_value1')).toBeInTheDocument()
-    expect(screen.getByDisplayValue('test_value2')).toBeInTheDocument()
-    expect(useDataForRoute).toHaveBeenCalledTimes(2)
   })
 
   it('accepts changes to one quantity', async () => {
-    const handleChange = vi.fn()
-    render(<Editor onChange={handleChange} />)
+    const archive = mockData()
+    render(<EntryDataEditor layout={layout} />)
     const value = screen.getByDisplayValue('test_value1')
     expect(value).toBeInTheDocument()
     await userEvent.type(value, 'typed{enter}')
-    expect(handleChange).toHaveBeenCalledTimes(1)
-    expect(handleChange).toHaveBeenCalledWith([
-      {
-        qualifiedProperty: 'test_quantity1',
-        originalValue: 'test_value1',
-        lastValue: undefined,
-        newValue: 'test_value1typed',
-      },
-    ])
+    expect(archive.changeStack.length).toBe(1)
+    expect(archive.changeStack[0]).toMatchObject({
+      path: 'test_quantity1',
+      originalValue: 'test_value1',
+      lastValue: 'test_value1',
+      newValue: 'test_value1typed',
+    })
   })
+
   it('accepts changes to multiple quantities', async () => {
-    const handleChange = vi.fn()
-    render(<Editor onChange={handleChange} />)
+    const archive = mockData()
+    render(<EntryDataEditor layout={layout} />)
     const value1 = screen.getByDisplayValue('test_value1')
     const value2 = screen.getByDisplayValue('test_value2')
     expect(value1).toBeInTheDocument()
@@ -96,11 +83,15 @@ describe('EntryDataEditor', async () => {
     await userEvent.type(value1, 'a')
     await userEvent.type(value2, 'b')
     await userEvent.type(value1, 'cd{enter}')
-    expect(handleChange).toHaveBeenCalledTimes(3)
-    expect(handleChange).toHaveBeenCalledWith([
-      expect.objectContaining({newValue: 'test_value1a'}),
-      expect.objectContaining({newValue: 'test_value2b'}),
-      expect.objectContaining({newValue: 'test_value1acd'}),
-    ])
+    expect(archive.changeStack.length).toBe(3)
+    expect(archive.changeStack[0]).toMatchObject({
+      newValue: 'test_value1a',
+    })
+    expect(archive.changeStack[1]).toMatchObject({
+      newValue: 'test_value2b',
+    })
+    expect(archive.changeStack[2]).toMatchObject({
+      newValue: 'test_value1acd',
+    })
   })
 })

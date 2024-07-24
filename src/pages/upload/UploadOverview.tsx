@@ -1,13 +1,12 @@
 import {Box} from '@mui/material'
 
-import EditorContext from '../../components/editor/EditorContext'
-import UploadMetadataEditor from '../../components/editor/UploadMetadataEditor'
 import {PageTitle} from '../../components/page/Page'
 import useRouteData from '../../components/routing/useRouteData'
 import UploadActions from './UploadActions'
 import {UploadFilePreview} from './UploadFiles'
 import UploadFilesDownload from './UploadFilesDownload'
 import UploadFilesTable from './UploadFilesTable'
+import UploadMetadataEditor from './UploadMetadataEditor'
 import {filesRoute} from './uploadRoute'
 
 export default function UploadOverview() {
@@ -18,9 +17,7 @@ export default function UploadOverview() {
     <>
       <PageTitle actions={<UploadFilesDownload />} />
       <Box sx={{mb: 4}}>
-        <EditorContext>
-          <UploadMetadataEditor main editable />
-        </EditorContext>
+        <UploadMetadataEditor main editable />
       </Box>
       <UploadActions />
       <UploadFilesTable data={data} navigatePath={(path) => ['files', path]} />

@@ -2,7 +2,7 @@ import {Typography} from '@mui/material'
 import Grid from '@mui/material/Unstable_Grid2/Grid2'
 import {useMemo, useState} from 'react'
 
-import SectionEditor from '../../components/editor/SectionEditor'
+import EntryDataEditor from '../../components/editor/EntryDataEditor'
 import {LayoutItem} from '../../components/layout/Layout'
 import Page, {PageTitle} from '../../components/page/Page'
 import EditToggle from '../../components/values/actions/EditToggle'
@@ -56,7 +56,7 @@ export default function LayoutDocumentation() {
           <Typography variant='h3'>Data</Typography>
         </Grid>
         <Grid xs={4}>
-          <SectionEditor data={data} layout={layout} loading={false} />
+          <EntryDataEditor layout={layout} />
         </Grid>
         <Grid xs={4}>
           <Value

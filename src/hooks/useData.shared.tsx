@@ -1,6 +1,6 @@
 import {renderHook, waitFor} from '@testing-library/react'
 import {act} from 'react-dom/test-utils'
-import {expect, it} from 'vitest'
+import {expect, it, vi} from 'vitest'
 
 import {GraphResponse} from '../models/responseModels'
 import {mockedApi, renderCount} from '../utils/test.helper'
@@ -93,5 +93,25 @@ export function runUseDataTests(
     await waitFor(() => expect(result.current.loading).toBe(true))
     await waitFor(() => expect(result.current.loading).toBe(false))
     expect(result.current.data).toEqual({q: 'new_value'})
+  })
+
+  it('calls onFetch', async () => {
+    const onFetch = vi.fn()
+    mockedApi.mockResolvedValue(mockedApiValue({q: 'test_value'}))
+    const {result} = renderHook(
+      () => {
+        renderCount()
+        return hookUnderTest({request, onFetch})
+      },
+      {wrapper},
+    )
+    expect(result.current.loading).toBe(true)
+    expect(result.current.data).toBeUndefined()
+    await waitFor(() => expect(result.current.loading).toBe(false))
+    expect(result.current.data).toEqual({q: 'test_value'})
+    expect(onFetch).toHaveBeenCalledWith({
+      q: 'test_value',
+    })
+    expect(renderCount).toBeCalledTimes(2)
   })
 }

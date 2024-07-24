@@ -1,4 +1,5 @@
 import {useMemo} from 'react'
+import {useLatest} from 'react-use'
 
 import useData, {UseDataParams, UseDataResult} from '../../hooks/useData'
 import {DefaultToObject, JSONObject} from '../../utils/types'
@@ -9,7 +10,7 @@ import useRoute from './useRoute'
 export type UseDataForRouteParams<
   Request = unknown,
   Response = unknown,
-> = UseDataParams<Request> & {
+> = UseDataParams<Request, Response> & {
   route?: Route<Request, Response>
 }
 
@@ -26,9 +27,11 @@ export default function useDataForRoute<
 >({
   request,
   route,
+  onFetch: onFetchForRoute,
   ...useDataParams
 }: UseDataForRouteParams<Request, Response>): UseDataResult<Response> {
   const {match} = useRoute()
+  const latestMatch = useLatest(match)
 
   const fullRequest = useMemo(() => {
     if (!request) {
@@ -44,8 +47,20 @@ export default function useDataForRoute<
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [request])
 
+  const onFetch = useMemo(() => {
+    if (!onFetchForRoute) {
+      return undefined
+    }
+    return (data: JSONObject) => {
+      const match = latestMatch.current
+      const dataForRoute = getResponseForRoute(match, data)[match.length - 1]
+      onFetchForRoute(dataForRoute as DefaultToObject<Response>)
+    }
+  }, [onFetchForRoute, latestMatch])
+
   const {data, ...otherUseDataResults} = useData({
     request: fullRequest,
+    onFetch,
     ...useDataParams,
   })
   const response =

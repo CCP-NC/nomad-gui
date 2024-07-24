@@ -1,5 +1,4 @@
 import _ from 'lodash'
-import React from 'react'
 
 import {MSectionRequest} from '../../models/requestModels'
 import {mDefRquest} from '../../pages/entry/entryRoute'
@@ -71,26 +70,4 @@ export function calculateRequestFromLayout(
     calculateRequestFromLayout(element.layout, subSectionRequest)
     addRequest(subSectionRequest, element.property, request)
   }
-}
-
-export type Change<T> = {
-  qualifiedProperty: string
-  originalValue: T | undefined
-  lastValue: T | undefined
-  newValue: T | undefined
-}
-
-export type EditorContextValue = {
-  submitChange: <T>(change: Change<T>) => void
-  changes: Change<unknown>[]
-}
-
-export const editorContext = React.createContext<EditorContextValue>({
-  submitChange: () => {},
-  changes: [],
-})
-
-export default function useEditor() {
-  const context = React.useContext(editorContext)
-  return context
 }

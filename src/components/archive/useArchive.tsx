@@ -1,0 +1,458 @@
+import {useCallback, useEffect, useState} from 'react'
+import {usePrevious} from 'react-use'
+
+import {MSectionRequest} from '../../models/requestModels'
+import {MDefResponse, MSectionResponse} from '../../models/responseModels'
+import entryRoute from '../../pages/entry/entryRoute'
+import {Property, Section} from '../../utils/metainfo'
+import {assert} from '../../utils/utils'
+import {getIndexedKey} from '../routing/loader'
+import useRouteData from '../routing/useRouteData'
+
+class MultiMap<K, V> {
+  map = new Map<K, V[]>()
+
+  add(key: K, value: V) {
+    if (!this.map.has(key)) {
+      this.map.set(key, [])
+    }
+    this.map.get(key)?.push(value)
+  }
+
+  get(key: K) {
+    return this.map.get(key) || []
+  }
+
+  delete(key: K, value: V) {
+    const values = this.map.get(key)
+    assert(values, 'Cannot unregister an unregistered element')
+    const index = values.indexOf(value)
+    values.splice(index, 1)
+  }
+}
+
+export type ArchiveChange<T> = {
+  /**
+   * The path to the changed property.
+   */
+  path: string
+
+  /**
+   * The original value loaded from the backend.
+   */
+  originalValue: T | undefined
+
+  /**
+   * The last value before the change.
+   */
+  lastValue: T | undefined
+
+  /**
+   * The new value after the change.
+   */
+  newValue: T | undefined
+}
+
+type ArchivePropertyState<T> = {
+  value: T | undefined
+  loading: boolean
+}
+
+type ArchivePropertyDispatch = React.Dispatch<ArchivePropertyState<unknown>>
+
+/**
+ * A class to manage the client-side state of an entry's archive. See
+ * `useArchive` for the hook that provides access it.
+ */
+export class Archive {
+  elements: MultiMap<string, ArchivePropertyDispatch>
+  archive: MSectionResponse
+  changeStack: ArchiveChange<unknown>[]
+  changes: MultiMap<string, ArchiveChange<unknown>>
+  definitions: Map<string, [Section, Property]>
+  loading: boolean
+
+  constructor() {
+    this.elements = new MultiMap<string, ArchivePropertyDispatch>()
+    this.archive = {}
+    this.changeStack = []
+    this.changes = new MultiMap<string, ArchiveChange<unknown>>()
+
+    this.definitions = new Map<string, [Section, Property]>()
+
+    // TODO loading needs to be integrated with routing and the use of
+    // useDataForRoute
+    this.loading = true
+  }
+
+  registerElement(path: string, dispatch: ArchivePropertyDispatch) {
+    this.elements.add(path, dispatch)
+    return () => {
+      this.elements.delete(path, dispatch)
+    }
+  }
+
+  /**
+   * Submits a change to the archive. This will update the archive,
+   * dispatch the change to all registered elements, and keep track
+   * of the change in the change stack.
+   */
+  submitElementChange(path: string, value: unknown) {
+    // apply the value to the archive
+    let current = this.archive
+    const parts = path.split('/')
+    const subSections = parts.slice(0, -1)
+    for (const key of subSections) {
+      current = current[key] as MSectionResponse
+    }
+    const valueIndex = parts[parts.length - 1]
+    const currentValue = current[valueIndex]
+    current[valueIndex] = value
+
+    // dispatch change
+    for (const dispatch of this.elements.get(path)) {
+      dispatch({value, loading: false})
+    }
+
+    // keep changes
+    const existingChanges = this.changes.get(path)
+    const lastChange = existingChanges[existingChanges.length - 1]
+    const change = {
+      path,
+      originalValue:
+        lastChange === undefined ? currentValue : lastChange.originalValue,
+      lastValue: currentValue,
+      newValue: value,
+    } satisfies ArchiveChange<unknown>
+    if (
+      lastChange &&
+      this.changeStack[this.changeStack.length - 1] === lastChange
+    ) {
+      Object.assign(lastChange, change)
+    } else {
+      this.changes.add(path, change)
+      this.changeStack.push(change)
+    }
+  }
+
+  /**
+   * Returns the value of the property at the given path if it exists in
+   * the current archive.
+   */
+  getValue<T = unknown>(path: string) {
+    let current = this.archive
+    for (const key of path.split('/')) {
+      if (current[key] === undefined) {
+        return undefined
+      }
+      current = current[key] as MSectionResponse
+    }
+    return current as T | undefined
+  }
+
+  getState<T = unknown>(path: string) {
+    if (this.loading) {
+      return {loading: true} as ArchivePropertyState<T>
+    } else {
+      return {
+        loading: false,
+        value: this.getValue<T>(path),
+      } as ArchivePropertyState<T>
+    }
+  }
+
+  /**
+   * Merges new archive data represented as a request/response pair into the
+   * archive. It detects a collection of changes and dispatches them to the
+   * registered elements.
+   */
+  updateArchive(request: MSectionRequest, response: MSectionResponse) {
+    const changes: [string, unknown][] = []
+
+    // traverse
+    const visit = (
+      path: string,
+      archive: MSectionResponse,
+      request: MSectionRequest,
+      response: MSectionResponse,
+    ) => {
+      const m_def = response.m_def as Section
+      assert(m_def, `MSectionResponse for ${path} must come with a definition`)
+      // TODO Is this good? Do we need to merge something here? What if
+      // the definition changes?
+      archive.m_def = m_def as MDefResponse
+
+      for (const [requestKey, requestValue] of Object.entries(request)) {
+        if (['m_request', 'm_def'].includes(requestKey)) {
+          continue
+        }
+
+        const [key, index] = getIndexedKey(requestKey)
+        const pathForCurrentKey = path ? `${path}/${key}` : key
+        const propertyDefinition = m_def.all_properties[key]
+        const childIsSubSection = propertyDefinition?.m_def === 'SubSection'
+        const childIsRepeatingSubSection =
+          childIsSubSection && propertyDefinition?.repeats
+        const indexed = index !== undefined && childIsSubSection
+
+        if (isNaN(Number(key))) {
+          // key might be the index within a repeating sub-section
+          assert(
+            propertyDefinition,
+            `MSectionResponse property ${key} in "${path}" without definition.`,
+          )
+          this.definitions.set(pathForCurrentKey, [m_def, propertyDefinition])
+        }
+
+        if (response[key] === undefined) {
+          // delete
+          if (!archive[key]) {
+            continue
+          }
+
+          if (indexed) {
+            const list = archive[key] as unknown[]
+            if (list[index] === undefined) {
+              continue
+            }
+            list[index] = undefined
+
+            const firstEmptyIndex = list.findLastIndex(Boolean) + 1
+            list.splice(firstEmptyIndex, list.length - firstEmptyIndex)
+          } else {
+            delete archive[key]
+          }
+
+          changes.push([pathForCurrentKey, response[key]])
+        } else if (archive[key] === undefined) {
+          // add
+          if (indexed) {
+            const archiveList = (archive[key] as MSectionResponse[]) || []
+            archive[key] = archiveList
+            const responseList = response[key] as MSectionResponse[]
+            archiveList[index] = responseList[index]
+          } else {
+            archive[key] = response[key]
+          }
+
+          changes.push([pathForCurrentKey, response[key]])
+        } else {
+          // update
+          if (!childIsSubSection) {
+            archive[key] = response[key]
+            changes.push([pathForCurrentKey, response[key]])
+          } else if (childIsRepeatingSubSection) {
+            // The semantics is that the sections with the same index are
+            // the same. Even if a section is removed from the middle of the
+            // list.
+            // The recursion will update the sections themsleves.
+            // Here, we only remove/add at the end of the list.
+            const archiveList = archive[key] as MSectionResponse[]
+            archive[key] = archiveList
+            const responseList = response[key] as MSectionResponse[]
+            if (responseList.length !== archiveList.length) {
+              if (responseList.length > archiveList.length) {
+                for (
+                  let index = archiveList.length;
+                  index < responseList.length;
+                  index++
+                ) {
+                  archiveList.push(responseList[index])
+                }
+              }
+              if (responseList.length < archiveList.length) {
+                archiveList.splice(
+                  responseList.length,
+                  archiveList.length - responseList.length,
+                )
+              }
+              changes.push([pathForCurrentKey, response[key]])
+            }
+          } // else { nothing to do, the recursion will update the section }
+        }
+
+        // recurse
+        if (typeof response[key] === 'object' && childIsSubSection) {
+          if (indexed) {
+            const archiveList = archive[key] as MSectionResponse[]
+            const responseList = response[key] as MSectionResponse[]
+            visit(
+              `${pathForCurrentKey}/${index}`,
+              archiveList[index],
+              requestValue as MSectionRequest,
+              responseList[index],
+            )
+          } else if (childIsRepeatingSubSection) {
+            const archiveList = archive[key] as MSectionResponse[]
+            const responseList = response[key] as MSectionResponse[]
+            for (let index = 0; index < responseList.length; index++) {
+              visit(
+                `${pathForCurrentKey}/${index}`,
+                archiveList[index],
+                requestValue as MSectionRequest,
+                responseList[index],
+              )
+            }
+          } else {
+            visit(
+              pathForCurrentKey,
+              archive[key] as MSectionResponse,
+              requestValue as MSectionRequest,
+              response[key] as MSectionResponse,
+            )
+          }
+        }
+      }
+    }
+
+    visit('', this.archive, request, response)
+
+    // TODO the loading state needs to be properly handled.
+    // Neither of those does fulfil all tests.
+    if (this.loading) {
+      this.loading = false
+      for (const [path, elements] of this.elements.map.entries()) {
+        for (const dispatch of elements) {
+          dispatch?.({
+            value: this.getValue(path),
+            loading: false,
+          })
+        }
+      }
+    } else {
+      for (const [path, value] of changes) {
+        for (const dispatch of this.elements.get(path)) {
+          dispatch?.({
+            value,
+            loading: false,
+          })
+        }
+      }
+    }
+
+    return changes
+  }
+
+  /**
+   * Provides the definition of the property at the given path.
+   * Returns a tuple with the containing section definition, and the
+   * property definition.
+   */
+  getDefinition(path: string): [Section, Property] | undefined {
+    const pathWithoutIndex = path.match(/^(.*)(\/\d+)?$/)?.[1]
+    assert(pathWithoutIndex, `Invalid property path ${path}`)
+    const definition = this.definitions.get(pathWithoutIndex)
+    return definition
+  }
+}
+
+export const allArchives = new Map<string, Archive>()
+
+/**
+ * A hook that returns the _archive_ for the current entry. Here _archive_
+ * is an `Archive` instance. A local copy of the archive and manager
+ * the client-side state of the archive. This includes the archive data
+ * updated from the latest API requests and user changes, the stack of
+ * unsaved changes, and a registry for components listening to properties
+ * of the archive via `useArhiveProperty`.
+ */
+export default function useArchive() {
+  const {entry_id} = useRouteData(entryRoute)
+  assert(entry_id, 'UseArchive only works within an entry route.')
+  if (!allArchives.has(entry_id)) {
+    allArchives.set(entry_id, new Archive())
+  }
+  return allArchives.get(entry_id) as Archive
+}
+
+export type ArchiveProperty<Type, DefinitionType extends Property> = {
+  /**
+   * Archive path that identifies the property within an archive.
+   */
+  path: string
+
+  /**
+   * The current value of the property.
+   */
+  value?: Type
+
+  /**
+   * Will submit a value change to the archive. This might cause
+   * a re-render, similar to a setState call.
+   */
+  setValue: (value: Type) => void
+
+  /**
+   * True if the value is still loading or there is a running request
+   * that might update the value.
+   */
+  loading: boolean
+
+  /**
+   * Gets the definition of the property. The definition will
+   * only be available, if the property has a value. The function
+   * will throw, if the definition is not available.
+   */
+  getDefinition: () => DefinitionType | undefined
+}
+
+/**
+ * A hook that interacts with the archive of the current entry. It allows
+ * to get, set, and react to changes of individual properties in the archive.
+ *
+ * An property can be a quantity, a sub-section, or a
+ * repeating sub-section. Propertiesare identified with a path from archive
+ * root to the property. The paths use `/` as separator and align with the syntax
+ * of the graph API or archive references.
+ *
+ * What it means that an propery changes depends on the
+ * kind of property. A quantity value changes if the value changes, a (repeating)
+ * sub-section changes if a/the section is added, removed, or replaced.
+ *
+ * The components using `useArchiveProperty` will be re-rendered
+ * if the property changes. Changes can be triggered by using the returned
+ * setter, another client of `useArchiveProperty` using the setter on the same element,
+ * a route change causing an archive update, another component causing an archive
+ * update via `useArchive`.
+ */
+export function useArchiveProperty<T = unknown, D extends Property = Property>(
+  path: string,
+): ArchiveProperty<T, D> {
+  const archive = useArchive()
+
+  const previousPath = usePrevious(path)
+  assert(
+    previousPath === path || previousPath === undefined,
+    'Archive path must not change',
+  )
+
+  // TODO get existing value
+  const initialState = archive.getState(path) as ArchivePropertyState<T>
+  const [localState, setLocalState] =
+    useState<ArchivePropertyState<T>>(initialState)
+
+  useEffect(() => {
+    return archive.registerElement(
+      path,
+      setLocalState as ArchivePropertyDispatch,
+    )
+  }, [path, setLocalState, archive])
+
+  const setValue = useCallback(
+    (value: T) => {
+      archive.submitElementChange(path, value)
+    },
+    [path, archive],
+  )
+
+  const getDefinition = useCallback(() => {
+    return archive.getDefinition(path)?.[1] as D | undefined
+  }, [path, archive])
+
+  return {
+    ...localState,
+    setValue,
+    path,
+    getDefinition,
+  }
+}

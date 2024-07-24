@@ -1,6 +1,7 @@
 import {Skeleton} from '@mui/material'
 
 import {Quantity as QuantityDefinition} from '../../utils/metainfo'
+import {useArchiveProperty} from '../archive/useArchive'
 import {createDynamicComponentSpec} from '../archive/utils'
 import {LayoutItem} from '../layout/Layout'
 import ContainerProps, {
@@ -8,7 +9,7 @@ import ContainerProps, {
 } from '../values/containers/ContainerProps'
 import DynamicValue, {DynamicComponentSpec} from '../values/utils/DynamicValue'
 import {AbstractProperty, getLabel} from './PropertyEditor'
-import {useProperty} from './useSection'
+import useSubSectionPath from './useSubSectionPath'
 
 export type Quantity = AbstractProperty & {
   type: 'quantity'
@@ -46,8 +47,22 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
     ...containerProps
   } = quantity
 
-  const {value, loading, onChange, propertyDefinition} =
-    useProperty<unknown>(property)
+  const path = useSubSectionPath(property)
+
+  const {value, loading, setValue, getDefinition} = useArchiveProperty<
+    unknown,
+    QuantityDefinition
+  >(path)
+
+  // TODO remove after testing/debugging
+  // console.log(
+  //  '### render QuantityEditor for',
+  //  path,
+  //  'with value',
+  //  value,
+  //  'and',
+  //  loading,
+  //)
 
   // The quantity definition is not available until the data (which holds the
   // m_def) is loaded. This means we cannot create a default component spec here
@@ -58,8 +73,9 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
     )
   }
 
-  const defaultComponent = propertyDefinition
-    ? createDynamicComponentSpec(propertyDefinition as QuantityDefinition)
+  const definition = getDefinition()
+  const defaultComponent = definition
+    ? createDynamicComponentSpec(definition)
     : undefined
 
   const component = componentOrUndefined || defaultComponent || 'Text'
@@ -70,7 +86,7 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
     fullWidth: true,
     ...containerProps,
     value,
-    onChange,
+    onChange: setValue,
   } satisfies ContainerProps
 
   return (

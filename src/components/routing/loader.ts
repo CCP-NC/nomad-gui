@@ -12,6 +12,11 @@ export class DoesNotExistError extends Error {
   }
 }
 
+/**
+ * Parses the given key and returns the base key and the index if the key is
+ * if the key is indexed (e.g. 'key[0]'). Otherwise, returns the key itself ans
+ * `undefined`.
+ */
 export function getIndexedKey(key: string): [string, number | undefined] {
   const indexKeyMatch = key.match(/(?<key>\w+)\[(?<index>\d+)\]/)
   if (indexKeyMatch) {

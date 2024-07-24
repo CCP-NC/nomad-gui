@@ -1,35 +1,39 @@
-import {Button, IconButton, Skeleton} from '@mui/material'
+import {Button, IconButton} from '@mui/material'
 import Grid from '@mui/material/Unstable_Grid2'
-import {useCallback} from 'react'
+import {PropsWithChildren, useCallback} from 'react'
 
 import {MSectionResponse} from '../../models/responseModels'
 import {SubSection as SubSectionDefinition} from '../../utils/metainfo'
 import {assert, splice} from '../../utils/utils'
+import {ArchiveProperty, useArchiveProperty} from '../archive/useArchive'
 import {Remove} from '../icons'
-import {Card} from '../layout/CardItem'
-import {Container} from '../layout/ContainerItem'
-import {Item, LayoutItem} from '../layout/Layout'
+import {Item, Layout, LayoutItem} from '../layout/Layout'
 import {layoutPropsContext} from '../layout/useLayoutProps'
 import {AbstractProperty, getLabel} from './PropertyEditor'
-import SectionEditor from './SectionEditor'
-import {useProperty} from './useSection'
+import useSubSectionPath, {subSectionContext} from './useSubSectionPath'
+
+function SectionProvider({
+  path: path,
+  children,
+}: {path: string} & PropsWithChildren) {
+  return (
+    <subSectionContext.Provider value={{path}}>
+      {children}
+    </subSectionContext.Provider>
+  )
+}
 
 function SubSectionComponent({
   label,
-  value: subSectionData,
-  layout: subSectionLayout,
-  qualifiedProperty,
-  definition: subSectionDefinition,
-  onChange,
+  layout,
+  property,
 }: {
   label: string
-  value: SubSectionData
   layout: LayoutItem
-  qualifiedProperty: string
-  definition: SubSectionDefinition
-  onChange: (value: SubSectionData) => void
+  property: ArchiveProperty<SubSectionData, SubSectionDefinition>
 }) {
-  const {repeats} = subSectionDefinition
+  const {value, getDefinition, setValue, path} = property
+  const repeats = Array.isArray(value)
 
   const handleRemove = useCallback(
     (index?: number) => {
@@ -38,27 +42,28 @@ function SubSectionComponent({
           index !== undefined,
           'Update operation on repeating sub section without index',
         )
-        onChange(splice((subSectionData || []) as MSectionResponse[], index, 1))
+        setValue(splice((value || []) as MSectionResponse[], index, 1))
       } else {
-        onChange(undefined)
+        setValue(undefined)
       }
     },
-    [repeats, onChange, subSectionData],
+    [repeats, setValue, value],
   )
 
   const handleAdd = useCallback(() => {
+    // TODO the defintion might not be available. With an improved
+    // useArchive implementation, it might still be just a references and
+    // we might still need to explicitly fetch to actual definition.
+    // I.e., getDefinition() might need to be async.
     const newSubSectionData = {
-      m_def: subSectionDefinition.sub_section,
+      m_def: getDefinition()?.sub_section,
     } as MSectionResponse
     if (repeats) {
-      onChange([
-        ...((subSectionData || []) as MSectionResponse[]),
-        newSubSectionData,
-      ])
+      setValue([...((value || []) as MSectionResponse[]), newSubSectionData])
     } else {
-      onChange(newSubSectionData)
+      setValue(newSubSectionData)
     }
-  }, [repeats, onChange, subSectionData, subSectionDefinition])
+  }, [repeats, setValue, value, getDefinition])
 
   const addButtonLabel = `Add ${label}`
 
@@ -66,43 +71,45 @@ function SubSectionComponent({
     return (
       <>
         <Grid container rowSpacing={2} columnSpacing={2}>
-          {((subSectionData || []) as MSectionResponse[]).map(
-            (value, index) => (
-              <Item key={index} layout={subSectionLayout}>
-                <layoutPropsContext.Provider
-                  key={index}
-                  value={{
-                    action: (
-                      <IconButton
-                        size='small'
-                        onClick={() => handleRemove(index)}
-                      >
-                        <Remove />
-                      </IconButton>
-                    ),
-                  }}
-                >
-                  <SectionEditor
-                    layout={subSectionLayout}
-                    data={value}
-                    loading={false}
-                    containingQualifiedSubSection={qualifiedProperty}
-                  />
-                </layoutPropsContext.Provider>
-              </Item>
-            ),
-          )}
+          {((value || []) as MSectionResponse[]).map((value, index) => (
+            <Item key={index} layout={layout}>
+              <layoutPropsContext.Provider
+                key={index}
+                value={{
+                  action: (
+                    <IconButton
+                      size='small'
+                      onClick={() => handleRemove(index)}
+                      aria-label='delete'
+                    >
+                      <Remove />
+                    </IconButton>
+                  ),
+                }}
+              >
+                <SectionProvider path={`${path}/${index}`}>
+                  <Layout layout={layout} />
+                </SectionProvider>
+              </layoutPropsContext.Provider>
+            </Item>
+          ))}
         </Grid>
-        <Button variant='contained' sx={{marginTop: 2}} onClick={handleAdd}>
+        <Button
+          variant='contained'
+          sx={{marginTop: 2}}
+          onClick={handleAdd}
+          aria-label='add'
+          title='add'
+        >
           {addButtonLabel}
         </Button>
       </>
     )
   }
 
-  if (subSectionData === undefined) {
+  if (value === undefined) {
     return (
-      <Button variant='contained' onClick={handleAdd}>
+      <Button variant='contained' onClick={handleAdd} aria-label='add'>
         {addButtonLabel}
       </Button>
     )
@@ -112,24 +119,25 @@ function SubSectionComponent({
     <layoutPropsContext.Provider
       value={{
         action: (
-          <IconButton size='small' onClick={() => handleRemove()}>
+          <IconButton
+            size='small'
+            onClick={() => handleRemove()}
+            aria-label='delete'
+          >
             <Remove />
           </IconButton>
         ),
       }}
     >
-      <SectionEditor
-        layout={subSectionLayout}
-        loading={false}
-        data={subSectionData as MSectionResponse}
-        containingQualifiedSubSection={qualifiedProperty}
-      />
+      <SectionProvider path={path}>
+        <Layout layout={layout} />
+      </SectionProvider>
     </layoutPropsContext.Provider>
   )
 }
 export type SubSection = AbstractProperty & {
   type: 'subSection'
-  layout: Container | Card
+  layout: LayoutItem
 }
 
 type SubSectionData = MSectionResponse | MSectionResponse[] | undefined
@@ -140,31 +148,28 @@ type SubSectionData = MSectionResponse | MSectionResponse[] | undefined
  */
 export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
   const subSection = layout as SubSection
-  const {property, layout: subSectionLayout} = subSection
+  const {property: propertyName, layout: subSectionLayout} = subSection
   const label = getLabel(subSection)
-  const {value, loading, onChange, qualifiedProperty, propertyDefinition} =
-    useProperty<SubSectionData>(property)
+  const path = useSubSectionPath(propertyName)
+
+  const property = useArchiveProperty<SubSectionData, SubSectionDefinition>(
+    path,
+  )
+  const {loading} = property
 
   if (loading) {
     return (
-      <Skeleton width='100%'>
-        <SectionEditor
-          layout={subSection.layout}
-          loading
-          containingQualifiedSubSection={qualifiedProperty}
-        />
-      </Skeleton>
+      <SectionProvider path={path}>
+        <Layout layout={subSection.layout} />
+      </SectionProvider>
     )
   }
 
   return (
     <SubSectionComponent
       label={label}
-      value={value}
       layout={subSectionLayout}
-      qualifiedProperty={qualifiedProperty}
-      definition={propertyDefinition as SubSectionDefinition}
-      onChange={onChange}
+      property={property}
     />
   )
 }

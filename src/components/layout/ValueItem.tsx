@@ -1,17 +1,37 @@
-import Value, {ValueProps} from '../values/containers/Value'
-import Text from '../values/primitives/Text'
+import {DynamicContainerProps} from '../values/containers/ContainerProps'
+import DynamicValue, {DynamicComponentSpec} from '../values/utils/DynamicValue'
 import {AbstractItem, LayoutItem} from './Layout'
 
 export type Value<Value = unknown> = AbstractItem & {
   type: 'value'
+  component?: DynamicComponentSpec
   value: Value
-} & Pick<Partial<ValueProps<Value>>, 'label' | 'error' | 'helperText'>
+} & Pick<
+    DynamicContainerProps,
+    | 'label'
+    | 'helperText'
+    | 'placeholder'
+    | 'editable'
+    | 'displayUnit'
+    | 'displayUnitLocked'
+  >
 
 export default function ValueItem({layout}: {layout: LayoutItem}) {
-  const {value, type, ...valueProps} = layout as Value
+  const {
+    value,
+    type,
+    component: componentOrUndefined,
+    ...valueProps
+  } = layout as Value
+
+  const component = componentOrUndefined || 'Text'
+
   return (
-    <Value fullWidth {...valueProps} value={value}>
-      <Text />
-    </Value>
+    <DynamicValue
+      fullWidth
+      component={component}
+      value={value}
+      {...valueProps}
+    />
   )
 }

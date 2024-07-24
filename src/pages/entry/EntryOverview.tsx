@@ -2,10 +2,7 @@ import GoToIcon from '@mui/icons-material/ChevronRight'
 import {Box, Button, Typography} from '@mui/material'
 import {useMemo} from 'react'
 
-import EditorContext from '../../components/editor/EditorContext'
 import EntryDataEditor from '../../components/editor/EntryDataEditor'
-import EntryMetadataEditor from '../../components/editor/EntryMetadataEditor'
-import UploadMetadataEditor from '../../components/editor/UploadMetadataEditor'
 import {LayoutItem} from '../../components/layout/Layout'
 import useSelect from '../../components/navigation/useSelect'
 import {PageTitle} from '../../components/page/Page'
@@ -14,6 +11,8 @@ import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import {MSectionResponse} from '../../models/responseModels'
 import {Section} from '../../utils/metainfo'
+import UploadMetadataEditor from '../upload/UploadMetadataEditor'
+import EntryMetadataEditor from './EntryMetadataEditor'
 import EntrySubSectionTable from './EntrySubSectionTable'
 import entryRoute, {archiveRoute} from './entryRoute'
 
@@ -23,18 +22,28 @@ function EntryOverviewEditor() {
   const {isPage} = useSelect()
 
   const layout = useMemo(() => {
+    let layout: LayoutItem
     const layouts = schema?.m_annotations?.layout as unknown as
       | LayoutItem
       | LayoutItem[]
       | undefined
     if (Array.isArray(layouts)) {
-      return layouts[0]
+      layout = layouts[0]
+    } else if (layouts !== undefined) {
+      layout = layouts
+    } else {
+      return undefined
     }
-    return layouts
+
+    return {
+      type: 'subSection',
+      property: 'data',
+      layout,
+    } satisfies LayoutItem
   }, [schema])
 
   return (
-    <EditorContext>
+    <>
       <Box sx={{marginBottom: 2}}>
         <UploadMetadataEditor />
       </Box>
@@ -47,7 +56,7 @@ function EntryOverviewEditor() {
         ) : (
           <Typography color={'error'}>No layout defined</Typography>
         ))}
-    </EditorContext>
+    </>
   )
 }
 

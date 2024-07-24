@@ -1,15 +1,14 @@
 import {useMemo} from 'react'
 
-import {MSectionResponse, UploadResponse} from '../../models/responseModels'
-import uploadRoute from '../../pages/upload/uploadRoute'
+import ProcessStatus from '../../components/ProcessStatus'
+import Visibility from '../../components/Visibility'
+import {Layout, LayoutItem} from '../../components/layout/Layout'
+import useRouteData from '../../components/routing/useRouteData'
+import List from '../../components/values/containers/List'
+import Text from '../../components/values/primitives/Text'
+import {UploadResponse} from '../../models/responseModels'
 import {assert} from '../../utils/utils'
-import ProcessStatus from '../ProcessStatus'
-import Visibility from '../Visibility'
-import {LayoutItem} from '../layout/Layout'
-import useRouteData from '../routing/useRouteData'
-import List from '../values/containers/List'
-import Text from '../values/primitives/Text'
-import SectionEditor from './SectionEditor'
+import uploadRoute from './uploadRoute'
 
 function AuthorList({data}: {data: UploadResponse}) {
   assert(data.main_author !== undefined, 'upload main_author is required')
@@ -46,6 +45,7 @@ export default function UploadMetadataEditor({
 }: UploadMetadataEditorProps) {
   expandedByDefault = main ? true : expandedByDefault
   const data = useRouteData(uploadRoute) as UploadResponse
+
   const layout = useMemo(
     () =>
       ({
@@ -63,10 +63,10 @@ export default function UploadMetadataEditor({
             children: [
               {
                 grow: true,
-                type: 'quantity',
+                type: 'value',
                 label: 'project name',
-                property: 'upload_name',
                 editable: editable,
+                value: data.upload_name,
                 component: {
                   Text: {
                     variant: main ? 'h1' : 'standard',
@@ -81,7 +81,7 @@ export default function UploadMetadataEditor({
               },
               {
                 xs: 5,
-                type: 'quantity',
+                type: 'value',
                 component: {
                   Id: {
                     abbreviated: true,
@@ -89,7 +89,7 @@ export default function UploadMetadataEditor({
                   },
                 },
                 label: 'project id',
-                property: 'upload_id',
+                value: data.upload_id,
               },
             ],
           },
@@ -106,24 +106,24 @@ export default function UploadMetadataEditor({
                 element: <AuthorList data={data} />,
               },
               {
-                type: 'quantity',
+                type: 'value',
                 label: 'created at',
-                property: 'upload_create_time',
                 component: {
                   Datetime: {
                     variant: 'datetime',
                   },
                 },
+                value: data.upload_create_time,
               },
               {
-                type: 'quantity',
+                type: 'value',
                 label: 'last change',
-                property: 'complete_time',
                 component: {
                   Datetime: {
                     variant: 'datetime',
                   },
                 },
+                value: data.complete_time,
               },
             ],
           },
@@ -132,11 +132,5 @@ export default function UploadMetadataEditor({
     [editable, expandedByDefault, main, data],
   )
 
-  return (
-    <SectionEditor
-      data={data as MSectionResponse}
-      layout={layout}
-      loading={false}
-    />
-  )
+  return <Layout layout={layout} />
 }

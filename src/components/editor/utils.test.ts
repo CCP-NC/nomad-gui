@@ -1,10 +1,5 @@
-import {renderHook} from '@testing-library/react'
-
 import {SubSection} from './SubSectionEditor'
-import useEditor, {
-  calculateRequestFromLayout,
-  defaultSubSectionRequest,
-} from './useEditor'
+import {calculateRequestFromLayout, defaultSubSectionRequest} from './utils'
 
 describe('calculateRequestFromLayout', async () => {
   it('adds quantities', () => {
@@ -68,12 +63,5 @@ describe('calculateRequestFromLayout', async () => {
       ...defaultSubSectionRequest,
       nested: {...defaultSubSectionRequest, test_quantity: '*'},
     })
-  })
-})
-
-describe('useEditor', async () => {
-  it('renders the hook with default value', () => {
-    const {result} = renderHook(() => useEditor())
-    expect(result.current.changes).toEqual([])
   })
 })

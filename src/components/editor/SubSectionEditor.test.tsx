@@ -1,10 +1,12 @@
 import {render, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import {vi} from 'vitest'
 
-import {LayoutItem} from '../layout/Layout'
-import useDataForRoute from '../routing/useDataForRoute'
-import EditorContext, {EntryEditorProps} from './EditorContext'
+import {JSONValue} from '../../utils/types'
+import {
+  addDefinitions,
+  mockArchive,
+  mockDataForRoute,
+} from '../archive/archive.helper'
 import EntryDataEditor from './EntryDataEditor'
 import {SubSection} from './SubSectionEditor'
 
@@ -23,27 +25,18 @@ describe('SubSectionEditor', async () => {
     },
   } as SubSection
 
-  function Editor({
-    layout,
-    ...entryEditorProps
-  }: {layout: LayoutItem} & EntryEditorProps) {
-    return (
-      <EditorContext {...entryEditorProps}>
-        <EntryDataEditor layout={layout} />
-      </EditorContext>
-    )
-  }
-
-  vi.mock('../routing/useDataForRoute', () => ({
-    default: vi.fn(),
-  }))
-
   function mockData(args?: {
     repeats?: boolean
     withLoading?: boolean
     empty?: boolean
+    definitionsExtra?: Record<string, unknown>
   }) {
-    const {repeats = false, withLoading = false, empty = false} = args || {}
+    const {
+      repeats = false,
+      withLoading = false,
+      empty = false,
+      definitionsExtra,
+    } = args || {}
     const defaultSubSectionData = {
       test_quantity: 'test_value',
     }
@@ -61,106 +54,82 @@ describe('SubSectionEditor', async () => {
         subSectionData = defaultSubSectionData
       }
     }
-    vi.mocked(useDataForRoute).mockReturnValue({
-      loading: false,
-      data: {
-        archive: {
-          data: {
-            m_def: {
-              all_properties: {
-                test_subsection: {
-                  repeats,
-                },
-              },
-            },
-            ...(subSectionData
-              ? {
-                  test_subsection: subSectionData,
-                }
-              : {}),
-          },
+    const data = {
+      archive: addDefinitions(
+        {
+          ...(subSectionData
+            ? {
+                test_subsection: subSectionData,
+              }
+            : {}),
         },
-      },
-      fetch: vi.fn(),
-    })
-
-    if (withLoading)
-      vi.mocked(useDataForRoute).mockReturnValueOnce({
-        loading: true,
-        fetch: vi.fn(),
-      })
+        definitionsExtra,
+      ) as JSONValue,
+    }
+    mockDataForRoute(data, withLoading)
+    return mockArchive()
   }
 
   it('initially renders with loading indicator', async () => {
     mockData({withLoading: true})
-    const handleChange = vi.fn()
-    const {rerender} = render(
-      <Editor layout={layout} onChange={handleChange} />,
-    )
+    render(<EntryDataEditor layout={layout} />)
     expect(screen.queryByText('test_value')).not.toBeInTheDocument()
-    rerender(<Editor layout={layout} onChange={handleChange} />)
-    expect(screen.getByText('test_value')).toBeInTheDocument()
   })
 
   it('allows to remove non repeating sub section', async () => {
-    mockData()
-    const handleChange = vi.fn()
-    render(<Editor layout={layout} onChange={handleChange} />)
+    const archive = mockData()
+    render(<EntryDataEditor layout={layout} />)
     expect(screen.getByText('test_value')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button'))
-    expect(handleChange).toHaveBeenCalledTimes(1)
-    expect(handleChange).toHaveBeenCalledWith([
-      expect.objectContaining({
-        newValue: undefined,
-        qualifiedProperty: 'test_subsection',
-      }),
-    ])
+    await userEvent.click(screen.getByRole('button', {name: 'delete'}))
+
+    expect(archive.changeStack.length).toBe(1)
+    expect(archive.changeStack[0]).toMatchObject({
+      newValue: undefined,
+      path: 'test_subsection',
+    })
   })
 
   it('allows to add non repeating sub section', async () => {
-    mockData({empty: true})
-    const handleChange = vi.fn()
-    render(<Editor layout={layout} onChange={handleChange} />)
-    const addButton = screen.getByRole('button')
+    const archive = mockData({
+      empty: true,
+      definitionsExtra: {test_subsection: {test_quantity: 'test_value'}},
+    })
+    render(<EntryDataEditor layout={layout} />)
+    const addButton = screen.getByRole('button', {name: 'add'})
     expect(addButton).toBeInTheDocument()
     await userEvent.click(addButton)
-    expect(handleChange).toHaveBeenCalledTimes(1)
-    expect(handleChange).toHaveBeenCalledWith([
-      expect.objectContaining({
-        newValue: expect.objectContaining({}),
-        qualifiedProperty: 'test_subsection',
-      }),
-    ])
+
+    expect(archive.changeStack.length).toBe(1)
+    expect(archive.changeStack[0]).toMatchObject({
+      newValue: expect.objectContaining({m_def: expect.objectContaining({})}),
+      path: 'test_subsection',
+    })
   })
 
   it('allows to remove repeating sub section', async () => {
-    mockData({repeats: true})
-    const handleChange = vi.fn()
-    render(<Editor layout={layout} onChange={handleChange} />)
+    const archive = mockData({repeats: true})
+    render(<EntryDataEditor layout={layout} />)
     expect(screen.getByText('test_value')).toBeInTheDocument()
-    await userEvent.click(screen.getByTestId('DeleteIcon'))
-    expect(handleChange).toHaveBeenCalledTimes(1)
-    expect(handleChange).toHaveBeenCalledWith([
-      expect.objectContaining({
-        newValue: [],
-        qualifiedProperty: 'test_subsection',
-      }),
-    ])
+    await userEvent.click(screen.getByRole('button', {name: 'delete'}))
+
+    expect(archive.changeStack.length).toBe(1)
+    expect(archive.changeStack[0]).toMatchObject({
+      newValue: [],
+      path: 'test_subsection',
+    })
   })
 
   it('allows to add repeating sub section', async () => {
-    mockData({empty: true, repeats: true})
-    const handleChange = vi.fn()
-    render(<Editor layout={layout} onChange={handleChange} />)
-    const addButton = screen.getByRole('button')
+    const archive = mockData({empty: true, repeats: true})
+    render(<EntryDataEditor layout={layout} />)
+    const addButton = screen.getByRole('button', {name: 'add'})
     expect(addButton).toBeInTheDocument()
     await userEvent.click(addButton)
-    expect(handleChange).toHaveBeenCalledTimes(1)
-    expect(handleChange).toHaveBeenCalledWith([
-      expect.objectContaining({
-        newValue: [expect.objectContaining({})],
-        qualifiedProperty: 'test_subsection',
-      }),
-    ])
+
+    expect(archive.changeStack.length).toBe(1)
+    expect(archive.changeStack[0]).toMatchObject({
+      newValue: [expect.objectContaining({})],
+      path: 'test_subsection',
+    })
   })
 })

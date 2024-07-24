@@ -252,7 +252,12 @@ function createExampleUpload(): JSONObject {
                 '/metainfo/nomad.plugin.simulation/section_definitions/Calculation',
             },
             energy_total: 1.13423e-23,
-            log: {},
+            log: {
+              m_def: {
+                m_def:
+                  '/metainfo/nomad.plugin.simulation/section_definitions/Log',
+              },
+            },
           },
           {
             m_def: {
@@ -405,6 +410,11 @@ function createQuantity(
     case 'File': {
       typeKind = 'custom'
       type = 'nomad.metainfo.data_type.File'
+      break
+    }
+    case 'Datetime': {
+      typeKind = 'custom'
+      type = 'nomad.metainfo.data_type.Datetime'
       break
     }
     default: {
@@ -801,7 +811,6 @@ const data = {
         }),
         Calculation: createSection({
           name: 'Calculation',
-          repeats: true,
           baseSections: [
             '/metainfo/nomad.datamodel/section_definitions/MSection',
           ],
@@ -818,7 +827,7 @@ const data = {
           name: 'Result',
           quantities: {
             entry: 'str',
-            datetime: 'nomad.datmodel.daty_types.Datetime',
+            datetime: 'Datetime',
           },
         }),
       },

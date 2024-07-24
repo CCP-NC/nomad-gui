@@ -2,10 +2,10 @@ import {screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {vi} from 'vitest'
 
+import {mockArchive} from '../archive/archive.helper'
 import {renderDevTools} from '../devTools/DevTools.test'
 import {LayoutItem} from '../layout/Layout'
 import EntryDataEditorDevTools from './EntryDataEditorDevTools'
-import * as useEditor from './useEditor'
 
 async function renderEditorDevTools({
   activeToolKey = 'changes',
@@ -14,16 +14,15 @@ async function renderEditorDevTools({
   activeToolKey?: string
   onLayoutChange?: (layout: LayoutItem) => void
 }) {
-  vi.spyOn(useEditor, 'default').mockReturnValue({
+  mockArchive({
     changes: [
       {
-        qualifiedProperty: 'test-qualified-property',
+        path: 'test-qualified-property',
         originalValue: 'test-original-value',
         lastValue: 'test-last-value',
         newValue: 'test-new-value',
       },
     ],
-    submitChange: () => {},
   })
   return await renderDevTools({
     tools: (

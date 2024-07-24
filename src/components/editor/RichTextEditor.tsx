@@ -1,10 +1,10 @@
 import {Skeleton} from '@mui/material'
 import {useRef} from 'react'
 
+import {useArchiveProperty} from '../archive/useArchive'
 import {LayoutItem} from '../layout/Layout'
 import Editor, {RichTextEditorProps} from '../richText/RichTextEditor'
 import {AbstractProperty, getLabel} from './PropertyEditor'
-import {useProperty} from './useSection'
 
 export type RichText = AbstractProperty & {
   type: 'richText'
@@ -14,7 +14,7 @@ export type RichText = AbstractProperty & {
 export default function RichTextEditor({layout}: {layout: LayoutItem}) {
   const richText = layout as RichText
   const {property, props = {}} = richText
-  const {value, loading, onChange} = useProperty<string>(property)
+  const {value, loading, setValue} = useArchiveProperty<string>(property)
   const initialValueRef = useRef<string | undefined>(undefined)
 
   if (!initialValueRef.current && value) {
@@ -25,7 +25,7 @@ export default function RichTextEditor({layout}: {layout: LayoutItem}) {
     <Editor
       initialValue={initialValueRef.current}
       placeholder={`Enter a ${getLabel(richText)} ...`}
-      onChange={onChange}
+      onChange={setValue}
       {...props}
     />
   )

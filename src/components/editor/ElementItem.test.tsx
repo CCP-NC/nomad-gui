@@ -1,8 +1,7 @@
 import {Typography} from '@mui/material'
 import {render, screen} from '@testing-library/react'
 
-import {LayoutItem} from '../layout/Layout'
-import SectionEditor from './SectionEditor'
+import {Layout, LayoutItem} from '../layout/Layout'
 
 describe('ElementItem', () => {
   it('renders', () => {
@@ -10,7 +9,7 @@ describe('ElementItem', () => {
       type: 'element',
       element: <Typography>test</Typography>,
     } as LayoutItem
-    render(<SectionEditor layout={layout} loading={false} data={{}} />)
+    render(<Layout layout={layout} />)
     expect(screen.getByText('test')).toBeInTheDocument()
   })
 })

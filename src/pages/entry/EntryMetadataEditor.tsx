@@ -1,14 +1,13 @@
 import {useMemo} from 'react'
 
-import {EntryResponse, MSectionResponse} from '../../models/responseModels'
-import entryRoute from '../../pages/entry/entryRoute'
+import ProcessStatus from '../../components/ProcessStatus'
+import {Layout, LayoutItem} from '../../components/layout/Layout'
+import useRouteData from '../../components/routing/useRouteData'
+import List from '../../components/values/containers/List'
+import Text from '../../components/values/primitives/Text'
+import {EntryResponse} from '../../models/responseModels'
 import {assert} from '../../utils/utils'
-import ProcessStatus from '../ProcessStatus'
-import {LayoutItem} from '../layout/Layout'
-import useRouteData from '../routing/useRouteData'
-import List from '../values/containers/List'
-import Text from '../values/primitives/Text'
-import SectionEditor from './SectionEditor'
+import entryRoute from './entryRoute'
 
 function DatasetList({data}: {data: EntryResponse}) {
   const value = data.metadata?.datasets as {dataset_name: string}[]
@@ -53,11 +52,11 @@ export default function EntryMetadataEditor({
             },
             children: [
               {
-                type: 'quantity',
+                type: 'value',
                 editable,
                 grow: true,
                 label: 'entry name',
-                property: 'metadata.entry_name',
+                value: data.metadata?.entry_name,
                 component: {
                   Text: {
                     variant: 'h1',
@@ -66,14 +65,14 @@ export default function EntryMetadataEditor({
                 },
               },
               {
-                type: 'quantity',
+                type: 'value',
                 component: {
                   Id: {
                     abbreviated: true,
                     labelActions: 'CopyToClipboard',
                   },
                 },
-                property: 'entry_id',
+                value: data.entry_id,
               },
             ],
           },
@@ -88,9 +87,9 @@ export default function EntryMetadataEditor({
             },
             children: [
               {
-                type: 'quantity',
+                type: 'value',
                 grow: true,
-                property: 'mainfile_path',
+                value: data.mainfile_path,
                 component: {
                   Text: {
                     actions: 'CopyToClipboard',
@@ -98,9 +97,9 @@ export default function EntryMetadataEditor({
                 },
               },
               {
-                type: 'quantity',
+                type: 'value',
                 label: 'created at',
-                property: 'entry_create_time',
+                value: data.entry_create_time,
                 component: {
                   Datetime: {
                     variant: 'datetime',
@@ -108,9 +107,9 @@ export default function EntryMetadataEditor({
                 },
               },
               {
-                type: 'quantity',
+                type: 'value',
                 label: 'last change',
-                property: 'complete_time',
+                value: data.complete_time,
                 component: {
                   Datetime: {
                     variant: 'datetime',
@@ -122,9 +121,9 @@ export default function EntryMetadataEditor({
           {
             md: 6,
             editable: true,
-            type: 'quantity',
+            type: 'value',
             label: 'references',
-            property: 'metadata.references',
+            value: data.metadata?.references,
             component: {
               List: {
                 valueComponent: {
@@ -146,11 +145,5 @@ export default function EntryMetadataEditor({
     [editable, expandedByDefault, data],
   )
 
-  return (
-    <SectionEditor
-      data={data as MSectionResponse}
-      layout={layout}
-      loading={false}
-    />
-  )
+  return <Layout layout={layout} />
 }

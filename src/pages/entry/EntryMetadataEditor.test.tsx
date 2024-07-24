@@ -2,12 +2,11 @@ import {render, screen} from '@testing-library/react'
 import {vi} from 'vitest'
 
 import {EntryResponse} from '../../models/responseModels'
-import EditorContext from './EditorContext'
 import EntryMetadataEditor from './EntryMetadataEditor'
 
 describe('EntryMetadataEditor', () => {
   it('renders with name and id', () => {
-    vi.mock('../routing/useRouteData', () => ({
+    vi.mock('../../components/routing/useRouteData', () => ({
       default: vi.fn().mockReturnValue({
         entry_id: 'test-id',
         mainfile_path: 'test-path',
@@ -23,16 +22,12 @@ describe('EntryMetadataEditor', () => {
       } as EntryResponse),
     }))
 
-    render(
-      <EditorContext>
-        <EntryMetadataEditor editable expandedByDefault />
-      </EditorContext>,
-    )
+    render(<EntryMetadataEditor editable expandedByDefault />)
 
     expect(screen.getByDisplayValue('test-name')).toBeInTheDocument()
     expect(screen.getByText('test-id')).toBeInTheDocument()
     expect(screen.getByText('test-path')).toBeInTheDocument()
-    expect(screen.getByDisplayValue('test-reference')).toBeInTheDocument()
     expect(screen.getByText('test-dataset')).toBeInTheDocument()
+    expect(screen.getByDisplayValue('test-reference')).toBeInTheDocument()
   })
 })
