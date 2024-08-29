@@ -11,6 +11,7 @@ import {Archive, ArchiveChange, allArchives} from './useArchive'
 
 export type MockArchiveArgs = {
   entryId?: string
+  data?: MSectionResponse
   changes?: ArchiveChange<unknown>[]
 }
 
@@ -21,11 +22,16 @@ export type MockArchiveArgs = {
  */
 export function mockArchive({
   entryId = 'entryId',
+  data,
   changes = [],
 }: MockArchiveArgs = {}) {
   allArchives.clear()
   const archive = new Archive()
-  allArchives.set('entryId', archive)
+  if (data) {
+    archive.archive = data
+    archive.loading = false
+  }
+  allArchives.set(entryId, archive)
   archive.changeStack.push(...changes)
   for (const change of changes) {
     archive.changes.add(change.path, change)
@@ -110,16 +116,29 @@ export function addDefinitions(
       const childPath = path ? `${path}/${key}` : key
 
       if (Array.isArray(value)) {
-        // repeating sub section
-        const sectionDefs = value.map((item, index) =>
-          visit(item, `${childPath}/${index}`),
-        )
-        all_sub_sections[key] = {
-          m_def: 'SubSection',
-          name: key,
-          repeats: true,
-          sub_section: sectionDefs[0] || 'some-ref',
-        } satisfies SubSection
+        if (value.length === 0 || typeof value[0] === 'object') {
+          // repeating sub section
+          const sectionDefs = value.map((item, index) =>
+            visit(item, `${childPath}/${index}`),
+          )
+          all_sub_sections[key] = {
+            m_def: 'SubSection',
+            name: key,
+            repeats: true,
+            sub_section: sectionDefs[0] || 'some-ref',
+          } satisfies SubSection
+        } else {
+          // list quantity
+          all_quantities[key] = {
+            m_def: 'Quantity',
+            name: key,
+            type: {
+              type_kind: 'python',
+              type_data: typeof value[0] === 'string' ? 'str' : 'float',
+            },
+            shape: ['*'],
+          } satisfies Quantity
+        }
       } else if (typeof value === 'object') {
         // non repeating sub section
         const sectionDef = visit(value as MSectionResponse, childPath)

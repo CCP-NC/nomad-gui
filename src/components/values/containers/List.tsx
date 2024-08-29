@@ -13,6 +13,7 @@ import {SxProps} from '../../../utils/types'
 import {assert} from '../../../utils/utils'
 import {Remove} from '../../icons'
 import PrimitiveProps from '../primitives/PrimitiveProps'
+import DisplayString from '../utils/DisplayString'
 import SortableItem, {SortableItemProps} from '../utils/SortableItem'
 import useProps, {propsContext} from '../utils/useProps'
 import ContainerControl from './ContainerControl'
@@ -252,54 +253,65 @@ export default function List<Value = unknown>({
   }, [])
 
   return (
-    <ContainerControl showLabel {...props}>
-      <ListContainer
-        variant={variant}
-        sx={{marginTop: label ? (variant === 'block' ? 3 : 2) : 0}}
-      >
-        <DndProvider backend={HTML5Backend} context={window}>
-          {shuffledValue?.map((value, index) => {
-            const item = (
-              <ListItem
-                key={index}
-                value={value as Value}
-                onValueChange={handleChangeItemValue}
-                index={index}
-                onRemove={handleRemoveItem}
-                onHover={handleHover}
-                onDropped={handleDropped}
-                onCanceled={handleCanceled}
-                renderValue={renderValue}
-                onError={undefined} // do not receive errors from individual items
-              />
-            )
-            assert(
-              variant === 'block' || variant === 'inline',
-              'variant must be "block" or "inline"',
-            )
-            if (variant === 'block') {
-              return item
-            } else {
-              return (
-                <Box
+    <>
+      <ContainerControl showLabel {...props}>
+        <ListContainer
+          variant={variant}
+          sx={{marginTop: label ? (variant === 'block' ? 3 : 2) : 0}}
+        >
+          {value?.length === 0 && (
+            <DisplayString
+              placeholder={
+                props.placeholder ||
+                (props.label && `no ${props.label}`) ||
+                'no items'
+              }
+            />
+          )}
+          <DndProvider backend={HTML5Backend} context={window}>
+            {shuffledValue?.map((value, index) => {
+              const item = (
+                <ListItem
                   key={index}
-                  sx={{
-                    display: 'flex',
-                    flexDirection: 'row',
-                    flexWrap: 'nowrap',
-                    alignItems: 'baseline',
-                  }}
-                >
-                  {item}
-                </Box>
+                  value={value as Value}
+                  onValueChange={handleChangeItemValue}
+                  index={index}
+                  onRemove={handleRemoveItem}
+                  onHover={handleHover}
+                  onDropped={handleDropped}
+                  onCanceled={handleCanceled}
+                  renderValue={renderValue}
+                  onError={undefined} // do not receive errors from individual items
+                />
               )
-            }
-          })}
-        </DndProvider>
-        <ListActions variant={variant} onAddItem={handleAddItem}>
-          {children}
-        </ListActions>
-      </ListContainer>
-    </ContainerControl>
+              assert(
+                variant === 'block' || variant === 'inline',
+                'variant must be "block" or "inline"',
+              )
+              if (variant === 'block') {
+                return item
+              } else {
+                return (
+                  <Box
+                    key={index}
+                    sx={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      flexWrap: 'nowrap',
+                      alignItems: 'baseline',
+                    }}
+                  >
+                    {item}
+                  </Box>
+                )
+              }
+            })}
+          </DndProvider>
+          <ListActions variant={variant} onAddItem={handleAddItem}>
+            {children}
+          </ListActions>
+        </ListContainer>
+      </ContainerControl>
+    </>
   )
 }

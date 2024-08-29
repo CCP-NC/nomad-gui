@@ -110,7 +110,13 @@ export default function CardItem({layout}: CardItemProps) {
         />
       )}
       {collapsedLayout && (
-        <CardContent sx={{display: 'flex'}}>
+        <CardContent
+          sx={{
+            display: 'flex',
+            padding: 2,
+            '&:last-child': {paddingBottom: 2},
+          }}
+        >
           <Box sx={{flexGrow: 1, width: '100%'}}>
             <ContainerItem layout={collapsedLayout} />
           </Box>
@@ -122,7 +128,14 @@ export default function CardItem({layout}: CardItemProps) {
         </CardContent>
       )}
       <Collapse in={expanded} unmountOnExit timeout={expandTransitionTimeout}>
-        <CardContent sx={{display: 'flex'}}>
+        <CardContent
+          sx={{
+            display: 'flex',
+            marginTop: collapsedLayout ? -2 : 0,
+            padding: 2,
+            '&:last-child': {paddingBottom: 2},
+          }}
+        >
           <Box sx={{flexGrow: 1, width: '100%'}}>
             <ContainerItem layout={card} />
           </Box>

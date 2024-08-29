@@ -1,33 +1,40 @@
-import {render, screen} from '@testing-library/react'
+import {render, renderHook, screen} from '@testing-library/react'
 import {vi} from 'vitest'
 
-import {EntryResponse} from '../../models/responseModels'
+import {mockArchive} from '../../components/archive/archive.helper'
+import {useArchiveProperty} from '../../components/archive/useArchive'
+import * as useRouteData from '../../components/routing/useRouteData'
 import EntryMetadataEditor from './EntryMetadataEditor'
 
 describe('EntryMetadataEditor', () => {
   it('renders with name and id', () => {
-    vi.mock('../../components/routing/useRouteData', () => ({
-      default: vi.fn().mockReturnValue({
-        entry_id: 'test-id',
-        mainfile_path: 'test-path',
-        metadata: {
-          entry_name: 'test-name',
-          references: ['test-reference'],
-          datasets: [
-            {
-              dataset_name: 'test-dataset',
-            },
-          ],
+    const metadata = {
+      entry_name: 'test-name',
+      references: ['test-reference'],
+      datasets: [
+        {
+          dataset_name: 'test-dataset',
         },
-      } as EntryResponse),
-    }))
+      ],
+    }
+
+    mockArchive({entryId: 'test-id', data: {metadata}})
+
+    vi.spyOn(useRouteData, 'default').mockReturnValue({
+      entry_id: 'test-id',
+      mainfile_path: 'test-path',
+      metadata,
+    })
 
     render(<EntryMetadataEditor editable expandedByDefault />)
 
-    expect(screen.getByDisplayValue('test-name')).toBeInTheDocument()
+    const {result} = renderHook(() => useArchiveProperty('metadata/entry_name'))
+    expect(result.current.value).toBe('test-name')
+
     expect(screen.getByText('test-id')).toBeInTheDocument()
     expect(screen.getByText('test-path')).toBeInTheDocument()
     expect(screen.getByText('test-dataset')).toBeInTheDocument()
+    expect(screen.getByDisplayValue('test-name')).toBeInTheDocument()
     expect(screen.getByDisplayValue('test-reference')).toBeInTheDocument()
   })
 })

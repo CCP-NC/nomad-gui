@@ -9,3 +9,10 @@ client:
   password: 'password'
 tests:
   assume_auth_for_username: test
+plugins:
+  entry_points:
+    exclude:
+      - '*'
+    include:
+      - 'gui_test_plugin.schema_packages:demo_schema'
+      - 'gui_test_plugin.schema_packages:values_test_schema'

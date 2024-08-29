@@ -1,6 +1,7 @@
 import {screen, waitFor} from '@testing-library/react'
 import {expect, it, vi} from 'vitest'
 
+import {addDefinitions} from '../../components/archive/archive.helper'
 import {GraphResponse} from '../../models/responseModels'
 import {
   importLazyComponents,
@@ -17,18 +18,25 @@ describe('EntryPage', () => {
   it('loads and initially renders', async () => {
     window.history.replaceState(null, '', '/entryId')
 
+    const metadata = {
+      entry_name: 'entry-name',
+      references: ['http://example.com'],
+    }
+
     mockedApi.mockResolvedValue({
       entryId: {
+        entry_id: 'entryId',
         mainfile_path: 'entry.archive.json',
         metadata: {
-          references: [],
+          ...metadata,
           datasets: [],
         },
-        archive: {
+        archive: addDefinitions({
+          metadata,
           material: {
             name: 'gold',
           },
-        },
+        }),
       },
     } as GraphResponse)
     await renderWithRouteData(entryRoute)

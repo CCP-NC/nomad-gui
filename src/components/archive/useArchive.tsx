@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useState} from 'react'
+import {useCallback, useEffect, useMemo, useState} from 'react'
 import {usePrevious} from 'react-use'
 
 import {MSectionRequest} from '../../models/requestModels'
@@ -66,6 +66,7 @@ type ArchivePropertyDispatch = React.Dispatch<ArchivePropertyState<unknown>>
  */
 export class Archive {
   elements: MultiMap<string, ArchivePropertyDispatch>
+  changeListener: (() => void)[]
   archive: MSectionResponse
   changeStack: ArchiveChange<unknown>[]
   changes: MultiMap<string, ArchiveChange<unknown>>
@@ -74,6 +75,7 @@ export class Archive {
 
   constructor() {
     this.elements = new MultiMap<string, ArchivePropertyDispatch>()
+    this.changeListener = []
     this.archive = {}
     this.changeStack = []
     this.changes = new MultiMap<string, ArchiveChange<unknown>>()
@@ -89,6 +91,13 @@ export class Archive {
     this.elements.add(path, dispatch)
     return () => {
       this.elements.delete(path, dispatch)
+    }
+  }
+
+  registerChangeListener(listener: () => void) {
+    this.changeListener.push(listener)
+    return () => {
+      this.changeListener = this.changeListener.filter((l) => l !== listener)
     }
   }
 
@@ -133,6 +142,7 @@ export class Archive {
       this.changes.add(path, change)
       this.changeStack.push(change)
     }
+    this.changeListener.forEach((listener) => listener())
   }
 
   /**
@@ -363,6 +373,27 @@ export default function useArchive() {
     allArchives.set(entry_id, new Archive())
   }
   return allArchives.get(entry_id) as Archive
+}
+
+/**
+ * A hook that returns the lasted change stack of the current entry's archive.
+ * The hook causes a re-render, if there are new changes.
+ */
+export function useArchiveChanges() {
+  const archive = useArchive()
+  const [changes, setChanges] = useState<ArchiveChange<unknown>[]>([
+    ...archive.changeStack,
+  ])
+
+  const handleChange = useCallback(() => {
+    setChanges([...archive.changeStack])
+  }, [archive])
+
+  useMemo(() => {
+    return archive.registerChangeListener(handleChange)
+  }, [archive, handleChange])
+
+  return changes
 }
 
 export type ArchiveProperty<Type, DefinitionType extends Property> = {

@@ -20,6 +20,7 @@ function DatasetList({data}: {data: EntryResponse}) {
     <List
       fullWidth
       label='datasets'
+      placeholder='no datasets'
       value={datasetNames}
       renderValue={() => <Text />}
     />
@@ -53,14 +54,12 @@ export default function EntryMetadataEditor({
             children: [
               {
                 type: 'value',
-                editable,
+                label: 'mainfile',
                 grow: true,
-                label: 'entry name',
-                value: data.metadata?.entry_name,
+                value: data.mainfile_path,
                 component: {
                   Text: {
-                    variant: 'h1',
-                    labelActions: <ProcessStatus key='status' entity={data} />,
+                    actions: 'CopyToClipboard',
                   },
                 },
               },
@@ -72,6 +71,7 @@ export default function EntryMetadataEditor({
                     labelActions: 'CopyToClipboard',
                   },
                 },
+                label: 'entry id',
                 value: data.entry_id,
               },
             ],
@@ -87,12 +87,15 @@ export default function EntryMetadataEditor({
             },
             children: [
               {
-                type: 'value',
+                type: 'quantity',
+                editable,
                 grow: true,
-                value: data.mainfile_path,
+                label: 'entry name',
+                property: 'metadata/entry_name',
                 component: {
                   Text: {
-                    actions: 'CopyToClipboard',
+                    variant: 'h1',
+                    labelActions: <ProcessStatus key='status' entity={data} />,
                   },
                 },
               },
@@ -121,9 +124,10 @@ export default function EntryMetadataEditor({
           {
             md: 6,
             editable: true,
-            type: 'value',
+            type: 'quantity',
             label: 'references',
-            value: data.metadata?.references,
+            placeholder: 'no references',
+            property: 'metadata/references',
             component: {
               List: {
                 valueComponent: {

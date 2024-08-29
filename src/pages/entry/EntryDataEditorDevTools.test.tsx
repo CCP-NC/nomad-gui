@@ -2,9 +2,9 @@ import {screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {vi} from 'vitest'
 
-import {mockArchive} from '../archive/archive.helper'
-import {renderDevTools} from '../devTools/DevTools.test'
-import {LayoutItem} from '../layout/Layout'
+import {mockArchive} from '../../components/archive/archive.helper'
+import {renderDevTools} from '../../components/devTools/DevTools.test'
+import {LayoutItem} from '../../components/layout/Layout'
 import EntryDataEditorDevTools from './EntryDataEditorDevTools'
 
 async function renderEditorDevTools({

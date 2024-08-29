@@ -1,13 +1,8 @@
 import {render, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import {JSONValue} from '../../utils/types'
-import {
-  addDefinitions,
-  mockArchive,
-  mockDataForRoute,
-} from '../archive/archive.helper'
-import EntryDataEditor from './EntryDataEditor'
+import {addDefinitions, mockArchive} from '../archive/archive.helper'
+import {Layout} from '../layout/Layout'
 import {SubSection} from './SubSectionEditor'
 
 describe('SubSectionEditor', async () => {
@@ -54,31 +49,30 @@ describe('SubSectionEditor', async () => {
         subSectionData = defaultSubSectionData
       }
     }
-    const data = {
-      archive: addDefinitions(
-        {
-          ...(subSectionData
-            ? {
-                test_subsection: subSectionData,
-              }
-            : {}),
-        },
-        definitionsExtra,
-      ) as JSONValue,
-    }
-    mockDataForRoute(data, withLoading)
-    return mockArchive()
+    const data = addDefinitions(
+      {
+        ...(subSectionData
+          ? {
+              test_subsection: subSectionData,
+            }
+          : {}),
+      },
+      definitionsExtra,
+    )
+    return mockArchive({
+      data: withLoading ? undefined : data,
+    })
   }
 
   it('initially renders with loading indicator', async () => {
     mockData({withLoading: true})
-    render(<EntryDataEditor layout={layout} />)
+    render(<Layout layout={layout} />)
     expect(screen.queryByText('test_value')).not.toBeInTheDocument()
   })
 
   it('allows to remove non repeating sub section', async () => {
     const archive = mockData()
-    render(<EntryDataEditor layout={layout} />)
+    render(<Layout layout={layout} />)
     expect(screen.getByText('test_value')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', {name: 'delete'}))
 
@@ -94,7 +88,7 @@ describe('SubSectionEditor', async () => {
       empty: true,
       definitionsExtra: {test_subsection: {test_quantity: 'test_value'}},
     })
-    render(<EntryDataEditor layout={layout} />)
+    render(<Layout layout={layout} />)
     const addButton = screen.getByRole('button', {name: 'add'})
     expect(addButton).toBeInTheDocument()
     await userEvent.click(addButton)
@@ -108,7 +102,7 @@ describe('SubSectionEditor', async () => {
 
   it('allows to remove repeating sub section', async () => {
     const archive = mockData({repeats: true})
-    render(<EntryDataEditor layout={layout} />)
+    render(<Layout layout={layout} />)
     expect(screen.getByText('test_value')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', {name: 'delete'}))
 
@@ -121,7 +115,7 @@ describe('SubSectionEditor', async () => {
 
   it('allows to add repeating sub section', async () => {
     const archive = mockData({empty: true, repeats: true})
-    render(<EntryDataEditor layout={layout} />)
+    render(<Layout layout={layout} />)
     const addButton = screen.getByRole('button', {name: 'add'})
     expect(addButton).toBeInTheDocument()
     await userEvent.click(addButton)

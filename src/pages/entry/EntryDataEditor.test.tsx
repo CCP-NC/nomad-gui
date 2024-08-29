@@ -4,10 +4,8 @@ import userEvent from '@testing-library/user-event'
 import {
   addDefinitions,
   mockArchive,
-  mockDataForRoute,
-} from '../archive/archive.helper'
-import {LayoutItem} from '../layout/Layout'
-import useDataForRoute from '../routing/useDataForRoute'
+} from '../../components/archive/archive.helper'
+import {LayoutItem} from '../../components/layout/Layout'
 import EntryDataEditor from './EntryDataEditor'
 
 describe('EntryDataEditor', async () => {
@@ -37,16 +35,15 @@ describe('EntryDataEditor', async () => {
   }
 
   function mockData(withLoading: boolean = false) {
-    const data = {
-      archive: addDefinitions({
-        test_quantity1: 'test_value1',
-        nested: {
-          test_quantity2: 'test_value2',
-        },
-      }),
-    }
-    mockDataForRoute(data, withLoading)
-    return mockArchive()
+    const data = addDefinitions({
+      test_quantity1: 'test_value1',
+      nested: {
+        test_quantity2: 'test_value2',
+      },
+    })
+    return mockArchive({
+      data: withLoading ? undefined : data,
+    })
   }
 
   it('initially renders the editor with loading indicator', async () => {
@@ -54,7 +51,6 @@ describe('EntryDataEditor', async () => {
     render(<EntryDataEditor layout={layout} />)
     expect(screen.queryByDisplayValue('test_value1')).not.toBeInTheDocument()
     expect(screen.queryByDisplayValue('test_value2')).not.toBeInTheDocument()
-    expect(useDataForRoute).toHaveBeenCalledTimes(1)
   })
 
   it('accepts changes to one quantity', async () => {

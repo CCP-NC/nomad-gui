@@ -2,12 +2,12 @@ import {Typography} from '@mui/material'
 import Grid from '@mui/material/Unstable_Grid2/Grid2'
 import {useMemo, useState} from 'react'
 
-import EntryDataEditor from '../../components/editor/EntryDataEditor'
 import {LayoutItem} from '../../components/layout/Layout'
 import Page, {PageTitle} from '../../components/page/Page'
 import EditToggle from '../../components/values/actions/EditToggle'
 import Value from '../../components/values/containers/Value'
 import JSONData from '../../components/values/primitives/JsonData'
+import EntryDataEditor from '../entry/EntryDataEditor'
 
 export default function LayoutDocumentation() {
   const defaultData = useMemo(

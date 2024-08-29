@@ -1,10 +1,10 @@
 import {TextField} from '@mui/material'
 import React, {RefObject, useCallback, useRef, useState} from 'react'
 
-import useArchive from '../archive/useArchive'
-import DevTool from '../devTools/DevTool'
-import DevToolsJsonViewer from '../devTools/DevToolsJsonViewer'
-import {LayoutItem} from '../layout/Layout'
+import {useArchiveChanges} from '../../components/archive/useArchive'
+import DevTool from '../../components/devTools/DevTool'
+import DevToolsJsonViewer from '../../components/devTools/DevToolsJsonViewer'
+import {LayoutItem} from '../../components/layout/Layout'
 
 function LayoutEditor({
   layoutRef,
@@ -42,7 +42,7 @@ function LayoutEditor({
 }
 
 export type EntryDataEditorDevToolsProps = {
-  layout: LayoutItem
+  layout?: LayoutItem
   onLayoutChange?: (layout: LayoutItem) => void
 }
 
@@ -50,18 +50,22 @@ export default function EntryDataEditorDevTools({
   onLayoutChange,
   layout,
 }: EntryDataEditorDevToolsProps) {
-  const archive = useArchive()
+  const archiveChanges = useArchiveChanges()
   const layoutRef = useRef(layout)
   return (
     <>
-      <DevTool toolKey='layout'>
-        <DevToolsJsonViewer value={layout} />
-      </DevTool>
-      <DevTool toolKey='layout-editor'>
-        <LayoutEditor layoutRef={layoutRef} onLayoutChange={onLayoutChange} />
-      </DevTool>
+      {layout && (
+        <DevTool toolKey='layout'>
+          <DevToolsJsonViewer value={layout} />
+        </DevTool>
+      )}
+      {layout && (
+        <DevTool toolKey='layout-editor'>
+          <LayoutEditor layoutRef={layoutRef} onLayoutChange={onLayoutChange} />
+        </DevTool>
+      )}
       <DevTool toolKey='changes'>
-        <DevToolsJsonViewer value={archive.changeStack} />
+        <DevToolsJsonViewer value={archiveChanges} />
       </DevTool>
     </>
   )

@@ -1,24 +1,29 @@
 import GoToIcon from '@mui/icons-material/ChevronRight'
 import {Box, Button, Typography} from '@mui/material'
-import {useMemo} from 'react'
+import {useCallback, useMemo} from 'react'
 
-import EntryDataEditor from '../../components/editor/EntryDataEditor'
+import useArchive from '../../components/archive/useArchive'
+import {calculateRequestFromLayout} from '../../components/editor/utils'
 import {LayoutItem} from '../../components/layout/Layout'
 import useSelect from '../../components/navigation/useSelect'
 import {PageTitle} from '../../components/page/Page'
 import Link from '../../components/routing/Link'
+import useDataForRoute from '../../components/routing/useDataForRoute'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
-import {MSectionResponse} from '../../models/responseModels'
+import {EntryRequest, MSectionRequest} from '../../models/requestModels'
+import {EntryResponse, MSectionResponse} from '../../models/responseModels'
+import {archiveRequest} from '../../pages/entry/entryRoute'
 import {Section} from '../../utils/metainfo'
 import UploadMetadataEditor from '../upload/UploadMetadataEditor'
+import EntryDataEditor from './EntryDataEditor'
 import EntryMetadataEditor from './EntryMetadataEditor'
 import EntrySubSectionTable from './EntrySubSectionTable'
 import entryRoute, {archiveRoute} from './entryRoute'
 
 function EntryOverviewEditor() {
-  const {archive} = useRouteData(entryRoute)
-  const schema = (archive?.data as MSectionResponse)?.m_def as Section
+  const {archive: archiveData} = useRouteData(entryRoute)
+  const schema = (archiveData?.data as MSectionResponse)?.m_def as Section
   const {isPage} = useSelect()
 
   const layout = useMemo(() => {
@@ -41,6 +46,39 @@ function EntryOverviewEditor() {
       layout,
     } satisfies LayoutItem
   }, [schema])
+
+  const request = useMemo(() => {
+    const request = {
+      archive: {
+        ...archiveRequest,
+        metadata: {
+          entry_name: '*',
+          references: '*',
+        },
+      },
+    }
+    if (layout) {
+      calculateRequestFromLayout(layout, request.archive)
+    }
+    return request as EntryRequest
+  }, [layout])
+
+  const archive = useArchive()
+
+  const onFetch = useCallback(
+    (data: EntryResponse) => {
+      archive.updateArchive(
+        request.archive as MSectionRequest,
+        data?.archive as MSectionResponse,
+      )
+    },
+    [archive, request],
+  )
+
+  useDataForRoute<EntryRequest, EntryResponse>({
+    request,
+    onFetch,
+  })
 
   return (
     <>
