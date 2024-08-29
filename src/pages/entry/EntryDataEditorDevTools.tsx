@@ -50,7 +50,7 @@ export default function EntryDataEditorDevTools({
   onLayoutChange,
   layout,
 }: EntryDataEditorDevToolsProps) {
-  const archiveChanges = useArchiveChanges()
+  const {changeStack: archiveChanges} = useArchiveChanges()
   const layoutRef = useRef(layout)
   return (
     <>

@@ -1,6 +1,6 @@
 import lodash from 'lodash'
 
-import api from '../../utils/api'
+import {graphApi} from '../../utils/api'
 import {resolveAllMDefs} from '../../utils/metainfo'
 import {JSONObject} from '../../utils/types'
 import {DefaultSearch, LoaderResult, RouteMatch} from './types'
@@ -120,7 +120,7 @@ export default function loader(
   }
 
   return async () => {
-    const data = await api(request)
+    const data = await graphApi(request)
     // TODO We should only resolve m_defs in archive data and not in uploads,
     // entries, files, etc. Currently we apply this to all and the complete
     // responses no matter what they are.

@@ -1,0 +1,49 @@
+import { Button } from '@mui/material'
+import { useAsyncFn } from 'react-use'
+
+import { MSectionResponse } from '../../models/graphResponseModels'
+import entryRoute from '../../pages/entry/entryRoute'
+import { archiveEditApi } from '../../utils/api'
+import useRouteData from '../routing/useRouteData'
+import { useArchiveChanges } from './useArchive'
+
+export default function EditStatus() {
+  const {entry_id} = useRouteData(entryRoute)
+  const {changeStack, clearChangeStack} = useArchiveChanges()
+
+  const [saving, save] = useAsyncFn(async () => {
+    const apiChanges = changeStack.map((change) => {
+      const apiChange = {
+        ...change,
+      }
+      const newValue = change.new_value as MSectionResponse
+
+      if (newValue?.m_def) {
+        apiChange.new_value = {
+          ...newValue,
+        }
+        delete (apiChange.new_value as MSectionResponse)['m_def']
+      }
+
+      return apiChange
+    })
+
+    await archiveEditApi(entry_id as string, apiChanges)
+
+    clearChangeStack()
+  }, [changeStack, clearChangeStack])
+
+  return (
+    <Button
+      onClick={save}
+      variant='contained'
+      disabled={changeStack.length === 0 || saving.loading}
+    >
+      {saving.loading
+        ? 'saving ...'
+        : changeStack.length === 0
+        ? 'no changes to save'
+        : `save changes`}
+    </Button>
+  )
+}

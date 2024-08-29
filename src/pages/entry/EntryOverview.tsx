@@ -2,6 +2,7 @@ import GoToIcon from '@mui/icons-material/ChevronRight'
 import {Box, Button, Typography} from '@mui/material'
 import {useCallback, useMemo} from 'react'
 
+import EditStatus from '../../components/archive/EditStatus'
 import useArchive from '../../components/archive/useArchive'
 import {calculateRequestFromLayout} from '../../components/editor/utils'
 import {LayoutItem} from '../../components/layout/Layout'
@@ -105,16 +106,19 @@ export default function EntryOverview() {
   const rootSectionData = useRouteData(archiveRoute)
 
   const actions = (
-    <Button
-      variant='contained'
-      component={Link}
-      to={url({
-        path: `/uploads/${upload_id}/files/${mainfile_path}`,
-      })}
-      endIcon={<GoToIcon />}
-    >
-      Go to File
-    </Button>
+    <Box display='flex' alignItems='center' flexDirection='row' gap={1}>
+      <EditStatus />
+      <Button
+        variant='contained'
+        component={Link}
+        to={url({
+          path: `/uploads/${upload_id}/files/${mainfile_path}`,
+        })}
+        endIcon={<GoToIcon />}
+      >
+        Go to File
+      </Button>
+    </Box>
   )
 
   return (

@@ -1,14 +1,11 @@
 import {render} from '@testing-library/react'
 import mediaQuery from 'css-mediaquery'
-import {MockedFunction, vi} from 'vitest'
+import {vi} from 'vitest'
 
 import Router from '../components/routing/Router'
 import loader from '../components/routing/loader'
 import {DefaultSearch, Route} from '../components/routing/types'
-import api from './api'
 
-vi.mock('api')
-export const mockedApi = api as MockedFunction<typeof api>
 export const renderCount = vi.fn()
 export const renderWithData = vi.fn()
 

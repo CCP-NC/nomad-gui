@@ -17,9 +17,8 @@ async function renderEditorDevTools({
   mockArchive({
     changes: [
       {
+        action: 'upsert',
         path: 'test-qualified-property',
-        originalValue: 'test-original-value',
-        lastValue: 'test-last-value',
         new_value: 'test-new-value',
       },
     ],

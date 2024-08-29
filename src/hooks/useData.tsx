@@ -4,7 +4,7 @@ import {usePrevious} from 'react-use'
 
 import DevToolsJsonViewer from '../components/devTools/DevToolsJsonViewer'
 import useDevTools from '../components/devTools/useDevTools'
-import api from '../utils/api'
+import {graphApi} from '../utils/api'
 import {resolveAllMDefs} from '../utils/metainfo'
 import {DefaultToObject, JSONObject, JSONValue} from '../utils/types'
 import useRender from './useRender'
@@ -100,7 +100,7 @@ export default function useData<
     requestRef.current = request
     const fetch = async () => {
       normalizedRequestRef.current = normalizeGraph(request as JSONObject)
-      const result = await api(normalizedRequestRef.current)
+      const result = await graphApi(normalizedRequestRef.current)
 
       // TODO Similar to the loader, we need to deal with indexKeys that
       // have been answered with arrays.

@@ -7,8 +7,6 @@ import MemoryRouter from './MemoryRouter'
 import {Route} from './types'
 import useDataForRoute from './useDataForRoute'
 
-vi.mock('../../utils/api')
-
 afterEach(() => {
   vi.restoreAllMocks()
 })

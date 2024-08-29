@@ -1,6 +1,6 @@
 import {vi} from 'vitest'
 
-import api from '../utils/api'
+import {graphApi} from '../utils/api'
 
 describe('api', () => {
   it('should return a successful response', async () => {
@@ -9,7 +9,7 @@ describe('api', () => {
       json: vi.fn().mockResolvedValueOnce({}),
     } as unknown as Response)
 
-    const response = await api({})
+    const response = await graphApi({})
     expect(response).toEqual({})
   })
 
@@ -19,7 +19,7 @@ describe('api', () => {
       status: 400,
     } as unknown as Response)
 
-    await expect(async () => await api({})).rejects.toThrow(
+    await expect(async () => await graphApi({})).rejects.toThrow(
       'API request failed with status: 400',
     )
   })
@@ -34,7 +34,7 @@ describe('api', () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
     const consoleLog = vi.spyOn(console, 'log').mockImplementation(() => {})
 
-    await expect(async () => await api({})).rejects.toThrow(
+    await expect(async () => await graphApi({})).rejects.toThrow(
       'Could not parse API response',
     )
     expect(consoleError).toHaveBeenCalledWith(

@@ -3,19 +3,18 @@ import {expect, it, vi} from 'vitest'
 
 import {addDefinitions} from '../../components/archive/archive.helper'
 import {GraphResponse} from '../../models/graphResponseModels'
+import * as api from '../../utils/api'
 import {
   importLazyComponents,
-  mockedApi,
   renderWithRouteData,
 } from '../../utils/test.helper'
 import entryRoute from './entryRoute'
 
 await importLazyComponents(entryRoute)
 
-vi.mock('../../utils/api')
-
 describe('EntryPage', () => {
   it('loads and initially renders', async () => {
+    const mockedApi = vi.spyOn(api, 'graphApi')
     window.history.replaceState(null, '', '/entryId')
 
     const metadata = {

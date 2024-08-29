@@ -2,19 +2,18 @@ import {screen, waitFor} from '@testing-library/react'
 import {expect, it, vi} from 'vitest'
 
 import {GraphResponse} from '../../models/graphResponseModels'
+import * as api from '../../utils/api'
 import {
   importLazyComponents,
-  mockedApi,
   renderWithRouteData,
 } from '../../utils/test.helper'
 import uploadRoute from './uploadRoute'
 
 await importLazyComponents(uploadRoute)
 
-vi.mock('../../utils/api')
-
 describe('UploadPage', () => {
   it('loads and initially renders the overview', async () => {
+    const mockedApi = vi.spyOn(api, 'graphApi')
     window.history.replaceState(null, '', '/project')
     mockedApi.mockResolvedValue({
       project: {

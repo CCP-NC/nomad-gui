@@ -1,13 +1,13 @@
-import {useCallback, useEffect, useMemo, useState} from 'react'
-import {usePrevious} from 'react-use'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { usePrevious } from 'react-use'
 
-import {ArchiveChange} from '../../models/entryEditRequestModels'
-import {MSectionRequest} from '../../models/graphRequestModels'
-import {MDefResponse, MSectionResponse} from '../../models/graphResponseModels'
+import { ArchiveChange } from '../../models/entryEditRequestModels'
+import { MSectionRequest } from '../../models/graphRequestModels'
+import { MDefResponse, MSectionResponse } from '../../models/graphResponseModels'
 import entryRoute from '../../pages/entry/entryRoute'
-import {Property, Section} from '../../utils/metainfo'
-import {assert} from '../../utils/utils'
-import {getIndexedKey} from '../routing/loader'
+import { Property, Section } from '../../utils/metainfo'
+import { assert } from '../../utils/utils'
+import { getIndexedKey } from '../routing/loader'
 import useRouteData from '../routing/useRouteData'
 
 class MultiMap<K, V> {
@@ -76,6 +76,13 @@ export class Archive {
     return () => {
       this.changeListener = this.changeListener.filter((l) => l !== listener)
     }
+  }
+
+  clearChangeStack() {
+    while (this.changeStack.length > 0) {
+      this.changeStack.pop()
+    }
+    this.changeListener.forEach((listener) => listener())
   }
 
   /**
@@ -374,25 +381,39 @@ export default function useArchive() {
   return allArchives.get(entry_id) as Archive
 }
 
+export type ArchiveChanges = {
+  changeStack: ArchiveChange[]
+  clearChangeStack: () => void
+  // undo: () => void,
+  // redo: () => void,
+}
+
 /**
  * A hook that returns the lasted change stack of the current entry's archive.
  * The hook causes a re-render, if there are new changes.
  */
 export function useArchiveChanges() {
   const archive = useArchive()
-  const [changes, setChanges] = useState<ArchiveChange[]>([
+  const [changeStack, setChangeStack] = useState<ArchiveChange[]>([
     ...archive.changeStack,
   ])
 
   const handleChange = useCallback(() => {
-    setChanges([...archive.changeStack])
+    setChangeStack([...archive.changeStack])
   }, [archive])
 
   useMemo(() => {
     return archive.registerChangeListener(handleChange)
   }, [archive, handleChange])
 
-  return changes
+  const clearChangeStack = useCallback(() => {
+    archive.clearChangeStack()
+  }, [archive])
+
+  return {
+    changeStack,
+    clearChangeStack
+  } satisfies ArchiveChanges
 }
 
 export type ArchiveProperty<Type, DefinitionType extends Property> = {

@@ -1,11 +1,18 @@
 import {renderHook, waitFor} from '@testing-library/react'
 import {act} from 'react-dom/test-utils'
-import {expect, it, vi} from 'vitest'
+import {MockedFunction, expect, it, vi} from 'vitest'
 
 import {GraphResponse} from '../models/graphResponseModels'
-import {mockedApi, renderCount} from '../utils/test.helper'
+import * as api from '../utils/api'
+import {renderCount} from '../utils/test.helper'
 import {JSONObject} from '../utils/types'
 import useData from './useData'
+
+let mockedApi: MockedFunction<typeof api.graphApi>
+
+beforeEach(() => {
+  mockedApi = vi.spyOn(api, 'graphApi') as MockedFunction<typeof api.graphApi>
+})
 
 export function runUseDataTests(
   hookUnderTest: typeof useData,

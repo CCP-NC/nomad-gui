@@ -1,8 +1,9 @@
 import {act, render, screen} from '@testing-library/react'
-import {expect, it, vi} from 'vitest'
+import {MockedFunction, expect, it, vi} from 'vitest'
 
 import {GraphResponse} from '../../models/graphResponseModels'
-import {mockedApi, renderCount} from '../../utils/test.helper'
+import * as api from '../../utils/api'
+import {renderCount} from '../../utils/test.helper'
 import {JSONObject} from '../../utils/types'
 import Outlet from './Outlet'
 import Router from './Router'
@@ -10,7 +11,11 @@ import loader from './loader'
 import {Route} from './types'
 import useRouteData from './useRouteData'
 
-vi.mock('../../utils/api')
+let mockedApi: MockedFunction<typeof api.graphApi>
+
+beforeEach(() => {
+  mockedApi = vi.spyOn(api, 'graphApi') as MockedFunction<typeof api.graphApi>
+})
 
 afterEach(() => {
   vi.restoreAllMocks()
