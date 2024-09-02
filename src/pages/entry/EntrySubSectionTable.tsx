@@ -2,7 +2,7 @@ import {useMemo} from 'react'
 
 import useRoute from '../../components/routing/useRoute'
 import PlainDataTable from '../../components/table/PlainDataTable'
-import {MSectionResponse} from '../../models/responseModels'
+import {MSectionResponse} from '../../models/graphResponseModels'
 import {
   Section as SectionDefinition,
   SubSection as SubSectionDefinition,

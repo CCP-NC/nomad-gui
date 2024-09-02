@@ -1,6 +1,6 @@
 import lodash from 'lodash'
 
-import {GraphResponse, MSectionResponse} from '../models/responseModels'
+import {GraphResponse, MSectionResponse} from '../models/graphResponseModels'
 import {JSONObject, JSONValue} from './types'
 import {assert} from './utils'
 

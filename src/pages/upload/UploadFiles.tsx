@@ -12,7 +12,7 @@ import {
   FileResponse,
   MIs1,
   Size1,
-} from '../../models/responseModels'
+} from '../../models/graphResponseModels'
 import {ENV} from '../../utils/env'
 import {SxProps} from '../../utils/types'
 import UploadActions from './UploadActions'

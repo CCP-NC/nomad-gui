@@ -10,16 +10,28 @@ This is how you run NOMAD, upload some data, and start using the GUI with it:
    `nomad-fair` setup close by, you can do:
 
 ```sh
-source ../../nomad-fair/.pyenv/bin/activate
+python3.11 -m venv .pyenv
+pip install uv
+source .pyenv/bin/activate
+uv pip install --upgrade pip
+uv pip install nomad-lab[parsing,infrastructure,dev] \
+    --extra-index-url https://gitlab.mpcdf.mpg.de/api/v4/projects/2187/packages/pypi/simple \
+    --pre
 ```
 
-2. Run NOMAD. Run from this directory it has the necessarey `nomad.yaml` file:
+2. Install the demo plugins:
+
+```sh
+uv pip install -e .
+```
+
+3. Run NOMAD. Run from this directory it has the necessarey `nomad.yaml` file:
 
 ```sh
 nomad admin run appworker
 ```
 
-3. Upload some data. Again, mind the directory. Run from `infra`.
+4. Upload some data. Again, mind the directory. Run from `infra`.
 
 ```sh
 nomad client upload --upload-name demo-schema --ignore-path-prefix data/demo-schema
@@ -27,7 +39,7 @@ nomad client upload --upload-name entry-data --ignore-path-prefix  data/entry-da
 nomad client upload --upload-name upload-navigation data/upload-navigation.zip
 ```
 
-4. Run the gui with the right `.env.local`. This one is not part of git. By
+5. Run the gui with the right `.env.local`. This one is not part of git. By
    default `.env` is set to use the synthetic "fake" api. Overwrite with your
    `.env.local` to use the real api. This one has to be at the root of
    the project. Therefore, from the `infra` dir you could do:

@@ -1,4 +1,5 @@
 import {Skeleton} from '@mui/material'
+import {useCallback} from 'react'
 
 import {Quantity as QuantityDefinition} from '../../utils/metainfo'
 import {useArchiveProperty} from '../archive/useArchive'
@@ -49,10 +50,17 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
 
   const path = useSubSectionPath(property)
 
-  const {value, loading, setValue, getDefinition} = useArchiveProperty<
+  const {value, loading, change, getDefinition} = useArchiveProperty<
     unknown,
     QuantityDefinition
   >(path)
+
+  const handleChange = useCallback(
+    (newValue: unknown) => {
+      change('upsert', newValue)
+    },
+    [change],
+  )
 
   // TODO remove after testing/debugging
   // console.log(
@@ -86,7 +94,7 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
     fullWidth: true,
     ...containerProps,
     value,
-    onChange: setValue,
+    onChange: handleChange,
   } satisfies ContainerProps
 
   return (

@@ -10,7 +10,7 @@ import {
   DirectoryResponse,
   FileResponse,
   PaginationResponse,
-} from '../../models/responseModels'
+} from '../../models/graphResponseModels'
 import {JSONObject} from '../../utils/types'
 
 function filesOrderCompareFn(data: JSONObject, a: string, b: string) {

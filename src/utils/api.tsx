@@ -1,5 +1,5 @@
-import {GraphRequest} from '../models/requestModels'
-import {GraphResponse} from '../models/responseModels'
+import {GraphRequest} from '../models/graphRequestModels'
+import {GraphResponse} from '../models/graphResponseModels'
 import {ENV} from './env'
 
 async function api(request: GraphRequest): Promise<GraphResponse> {

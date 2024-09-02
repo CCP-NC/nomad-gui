@@ -20,7 +20,7 @@ import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import {ColumnDef} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
-import {DirectoryResponse, FileResponse} from '../../models/responseModels'
+import {DirectoryResponse, FileResponse} from '../../models/graphResponseModels'
 import PlaceholderAction, {
   PlaceholderDialog,
 } from '../../utils/PlaceholderAction'

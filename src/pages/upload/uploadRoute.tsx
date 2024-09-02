@@ -11,12 +11,12 @@ import {
   DirectoryRequest,
   EntriesRequest,
   UploadRequest,
-} from '../../models/requestModels'
+} from '../../models/graphRequestModels'
 import {
   DirectoryResponse,
   EntriesResponse,
   UploadResponse,
-} from '../../models/responseModels'
+} from '../../models/graphResponseModels'
 import {PageBasedPagination} from '../../utils/types'
 import entryRoute from '../entry/entryRoute'
 import UploadSettings from './UploadSettings.mdx'

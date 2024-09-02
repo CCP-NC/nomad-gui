@@ -1,6 +1,6 @@
 import {expect, it, vi} from 'vitest'
 
-import {GraphResponse} from '../models/responseModels'
+import {GraphResponse} from '../models/graphResponseModels'
 import useData, {normalizeGraph} from './useData'
 import {runUseDataTests} from './useData.shared'
 

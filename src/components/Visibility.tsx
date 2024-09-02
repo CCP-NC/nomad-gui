@@ -1,4 +1,4 @@
-import {UploadResponse} from '../models/responseModels'
+import {UploadResponse} from '../models/graphResponseModels'
 import Status, {StatusProps} from './Status'
 import {Private, Public, Shared} from './icons'
 

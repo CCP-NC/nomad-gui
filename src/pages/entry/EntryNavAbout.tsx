@@ -4,8 +4,8 @@ import useRouteData from '../../components/routing/useRouteData'
 import CopyToClipboard from '../../components/values/actions/CopyToClipboard'
 import Value from '../../components/values/containers/Value'
 import Id from '../../components/values/primitives/Id'
-import {EntryRequest} from '../../models/requestModels'
-import {EntryResponse} from '../../models/responseModels'
+import {EntryRequest} from '../../models/graphRequestModels'
+import {EntryResponse} from '../../models/graphResponseModels'
 
 export default function EntryNavAbout() {
   const entry = useRouteData<EntryRequest, EntryResponse>()

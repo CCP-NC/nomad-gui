@@ -61,10 +61,9 @@ describe('EntryDataEditor', async () => {
     await userEvent.type(value, 'typed{enter}')
     expect(archive.changeStack.length).toBe(1)
     expect(archive.changeStack[0]).toMatchObject({
+      action: 'upsert',
       path: 'test_quantity1',
-      originalValue: 'test_value1',
-      lastValue: 'test_value1',
-      newValue: 'test_value1typed',
+      new_value: 'test_value1typed',
     })
   })
 
@@ -81,13 +80,13 @@ describe('EntryDataEditor', async () => {
     await userEvent.type(value1, 'cd{enter}')
     expect(archive.changeStack.length).toBe(3)
     expect(archive.changeStack[0]).toMatchObject({
-      newValue: 'test_value1a',
+      new_value: 'test_value1a',
     })
     expect(archive.changeStack[1]).toMatchObject({
-      newValue: 'test_value2b',
+      new_value: 'test_value2b',
     })
     expect(archive.changeStack[2]).toMatchObject({
-      newValue: 'test_value1acd',
+      new_value: 'test_value1acd',
     })
   })
 })

@@ -78,7 +78,8 @@ describe('SubSectionEditor', async () => {
 
     expect(archive.changeStack.length).toBe(1)
     expect(archive.changeStack[0]).toMatchObject({
-      newValue: undefined,
+      action: 'remove',
+      new_value: undefined,
       path: 'test_subsection',
     })
   })
@@ -95,7 +96,8 @@ describe('SubSectionEditor', async () => {
 
     expect(archive.changeStack.length).toBe(1)
     expect(archive.changeStack[0]).toMatchObject({
-      newValue: expect.objectContaining({m_def: expect.objectContaining({})}),
+      action: 'upsert',
+      new_value: expect.objectContaining({m_def: expect.objectContaining({})}),
       path: 'test_subsection',
     })
   })
@@ -108,8 +110,9 @@ describe('SubSectionEditor', async () => {
 
     expect(archive.changeStack.length).toBe(1)
     expect(archive.changeStack[0]).toMatchObject({
-      newValue: [],
-      path: 'test_subsection',
+      action: 'remove',
+      new_value: [],
+      path: 'test_subsection/0',
     })
   })
 
@@ -122,8 +125,9 @@ describe('SubSectionEditor', async () => {
 
     expect(archive.changeStack.length).toBe(1)
     expect(archive.changeStack[0]).toMatchObject({
-      newValue: [expect.objectContaining({})],
-      path: 'test_subsection',
+      action: 'upsert',
+      new_value: [expect.objectContaining({})],
+      path: 'test_subsection/0',
     })
   })
 })

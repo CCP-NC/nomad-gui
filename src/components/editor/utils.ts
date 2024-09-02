@@ -1,6 +1,6 @@
 import _ from 'lodash'
 
-import {MSectionRequest} from '../../models/requestModels'
+import {MSectionRequest} from '../../models/graphRequestModels'
 import {mDefRquest} from '../../pages/entry/entryRoute'
 import {assert} from '../../utils/utils'
 import {LayoutItem} from '../layout/Layout'

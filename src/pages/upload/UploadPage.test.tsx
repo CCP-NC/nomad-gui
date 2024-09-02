@@ -1,7 +1,7 @@
 import {screen, waitFor} from '@testing-library/react'
 import {expect, it, vi} from 'vitest'
 
-import {GraphResponse} from '../../models/responseModels'
+import {GraphResponse} from '../../models/graphResponseModels'
 import {
   importLazyComponents,
   mockedApi,

@@ -1,6 +1,6 @@
 import {SxProps as MuiSxProps, Theme} from '@mui/material'
 
-import {Pagination1} from '../models/requestModels'
+import {Pagination1} from '../models/graphRequestModels'
 
 export interface SxProps {
   sx?: MuiSxProps<Theme>

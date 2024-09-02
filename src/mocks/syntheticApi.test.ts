@@ -5,7 +5,7 @@ import {
   GraphRequest,
   MSectionRequest,
   UploadsRequest,
-} from '../models/requestModels'
+} from '../models/graphRequestModels'
 import {
   DirectoryResponse,
   EntryResponse,
@@ -14,7 +14,7 @@ import {
   MSectionResponse,
   UploadResponse,
   UploadsResponse,
-} from '../models/responseModels'
+} from '../models/graphResponseModels'
 import {archiveRequest} from '../pages/entry/entryRoute'
 import {JSONObject} from '../utils/types'
 import {callSyntheticApi as actualCallSyntheticApi} from './syntheticApi'

@@ -1,8 +1,8 @@
 import {act, renderHook} from '@testing-library/react'
 import {vi} from 'vitest'
 
-import {MSectionRequest} from '../../models/requestModels'
-import {MSectionResponse} from '../../models/responseModels'
+import {MSectionRequest} from '../../models/graphRequestModels'
+import {MSectionResponse} from '../../models/graphResponseModels'
 import {archiveRequest} from '../../pages/entry/entryRoute'
 import * as useRouteData from '../routing/useRouteData'
 import {addDefinitions, mockArchive, removeDefinitions} from './archive.helper'
@@ -224,7 +224,7 @@ describe('useArchive', () => {
       archive.archive = initialArchive
       const {result} = renderHook(() => useArchiveWithRenderCounter(path))
       expect(result.current.value).toEqual(undefined)
-      act(() => result.current.setValue(value))
+      act(() => result.current.change('upsert', value))
       expect(result.current.value).toEqual(value)
       expect(archive).toBeDefined()
       expect(archive.archive).toEqual(expectedArchive)
@@ -236,7 +236,7 @@ describe('useArchive', () => {
     const {result: result1} = renderHook(() => useArchiveWithRenderCounter('q'))
     const {result: result2} = renderHook(() => useArchiveWithRenderCounter('q'))
 
-    act(() => result1.current.setValue(1))
+    act(() => result1.current.change('upsert', 1))
     expect(result1.current.value).toEqual(1)
     expect(result2.current.value).toEqual(1)
     expect(renderCounter).toHaveBeenCalledTimes(4)

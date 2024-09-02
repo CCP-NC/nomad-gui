@@ -1,6 +1,6 @@
 import {Route} from '../../components/routing/types'
-import {UploadRequest} from '../../models/requestModels'
-import {UploadResponse} from '../../models/responseModels'
+import {UploadRequest} from '../../models/graphRequestModels'
+import {UploadResponse} from '../../models/graphResponseModels'
 
 const documentationRoute: Route<UploadRequest, UploadResponse> = {
   path: 'docs',

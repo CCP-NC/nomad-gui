@@ -2,7 +2,7 @@ import {render, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {vi} from 'vitest'
 
-import {UploadResponse} from '../../models/responseModels'
+import {UploadResponse} from '../../models/graphResponseModels'
 import UploadMetadataEditor from './UploadMetadataEditor'
 
 describe('UploadMetadataEditor', () => {

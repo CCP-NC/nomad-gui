@@ -1,8 +1,9 @@
 import {useCallback, useEffect, useMemo, useState} from 'react'
 import {usePrevious} from 'react-use'
 
-import {MSectionRequest} from '../../models/requestModels'
-import {MDefResponse, MSectionResponse} from '../../models/responseModels'
+import {ArchiveChange} from '../../models/entryEditRequestModels'
+import {MSectionRequest} from '../../models/graphRequestModels'
+import {MDefResponse, MSectionResponse} from '../../models/graphResponseModels'
 import entryRoute from '../../pages/entry/entryRoute'
 import {Property, Section} from '../../utils/metainfo'
 import {assert} from '../../utils/utils'
@@ -31,28 +32,6 @@ class MultiMap<K, V> {
   }
 }
 
-export type ArchiveChange<T> = {
-  /**
-   * The path to the changed property.
-   */
-  path: string
-
-  /**
-   * The original value loaded from the backend.
-   */
-  originalValue: T | undefined
-
-  /**
-   * The last value before the change.
-   */
-  lastValue: T | undefined
-
-  /**
-   * The new value after the change.
-   */
-  newValue: T | undefined
-}
-
 type ArchivePropertyState<T> = {
   value: T | undefined
   loading: boolean
@@ -68,8 +47,7 @@ export class Archive {
   elements: MultiMap<string, ArchivePropertyDispatch>
   changeListener: (() => void)[]
   archive: MSectionResponse
-  changeStack: ArchiveChange<unknown>[]
-  changes: MultiMap<string, ArchiveChange<unknown>>
+  changeStack: ArchiveChange[]
   definitions: Map<string, [Section, Property]>
   loading: boolean
 
@@ -78,7 +56,6 @@ export class Archive {
     this.changeListener = []
     this.archive = {}
     this.changeStack = []
-    this.changes = new MultiMap<string, ArchiveChange<unknown>>()
 
     this.definitions = new Map<string, [Section, Property]>()
 
@@ -105,8 +82,19 @@ export class Archive {
    * Submits a change to the archive. This will update the archive,
    * dispatch the change to all registered elements, and keep track
    * of the change in the change stack.
+   *
+   * @param path The path to the property that should be changed.
+   * @param action The action to perform on the property. Either 'upsert'
+   * or 'remove'.
+   * @param value The new value of the property.
+   * @param index If the property is a repeating sub-section and index must be provided.
    */
-  submitElementChange(path: string, value: unknown) {
+  submitElementChange(
+    path: string,
+    action: 'upsert' | 'remove',
+    value: unknown,
+    index?: number,
+  ) {
     // apply the value to the archive
     let current = this.archive
     const parts = path.split('/')
@@ -115,7 +103,6 @@ export class Archive {
       current = current[key] as MSectionResponse
     }
     const valueIndex = parts[parts.length - 1]
-    const currentValue = current[valueIndex]
     current[valueIndex] = value
 
     // dispatch change
@@ -123,26 +110,38 @@ export class Archive {
       dispatch({value, loading: false})
     }
 
-    // keep changes
-    const existingChanges = this.changes.get(path)
-    const lastChange = existingChanges[existingChanges.length - 1]
-    const change = {
-      path,
-      originalValue:
-        lastChange === undefined ? currentValue : lastChange.originalValue,
-      lastValue: currentValue,
-      newValue: value,
-    } satisfies ArchiveChange<unknown>
-    if (
-      lastChange &&
-      this.changeStack[this.changeStack.length - 1] === lastChange
-    ) {
-      Object.assign(lastChange, change)
-    } else {
-      this.changes.add(path, change)
+    // translate the change into an ArchiveChange and keep the change in
+    // this.changes and this.changeStack
+    if (index !== undefined) {
+      assert(
+        index !== undefined,
+        `Index must be provided for repeating sub-section changes`,
+      )
+      const change = {
+        path: `${path}/${index}`,
+        new_value: value,
+        action,
+      } satisfies ArchiveChange
       this.changeStack.push(change)
+    } else {
+      const change = {
+        path,
+        new_value: value,
+        action,
+      } satisfies ArchiveChange
+      if (this.changeStack.length > 0) {
+        const lastChange = this.changeStack[this.changeStack.length - 1]
+        if (
+          lastChange.path === change.path &&
+          lastChange.action === change.action
+        ) {
+          lastChange.new_value = change.new_value
+          return
+        }
+      }
+      this.changeStack.push(change)
+      this.changeListener.forEach((listener) => listener())
     }
-    this.changeListener.forEach((listener) => listener())
   }
 
   /**
@@ -381,7 +380,7 @@ export default function useArchive() {
  */
 export function useArchiveChanges() {
   const archive = useArchive()
-  const [changes, setChanges] = useState<ArchiveChange<unknown>[]>([
+  const [changes, setChanges] = useState<ArchiveChange[]>([
     ...archive.changeStack,
   ])
 
@@ -408,10 +407,9 @@ export type ArchiveProperty<Type, DefinitionType extends Property> = {
   value?: Type
 
   /**
-   * Will submit a value change to the archive. This might cause
-   * a re-render, similar to a setState call.
+   * Will submit a value change to the archive. This will cause a re-render.
    */
-  setValue: (value: Type) => void
+  change: (action: 'upsert' | 'remove', value: Type, index?: number) => void
 
   /**
    * True if the value is still loading or there is a running request
@@ -469,9 +467,9 @@ export function useArchiveProperty<T = unknown, D extends Property = Property>(
     )
   }, [path, setLocalState, archive])
 
-  const setValue = useCallback(
-    (value: T) => {
-      archive.submitElementChange(path, value)
+  const change = useCallback(
+    (action: 'upsert' | 'remove', value: T, index?: number) => {
+      archive.submitElementChange(path, action, value, index)
     },
     [path, archive],
   )
@@ -482,7 +480,7 @@ export function useArchiveProperty<T = unknown, D extends Property = Property>(
 
   return {
     ...localState,
-    setValue,
+    change,
     path,
     getDefinition,
   }

@@ -2,7 +2,7 @@ import {Button, IconButton} from '@mui/material'
 import Grid from '@mui/material/Unstable_Grid2'
 import {PropsWithChildren, useCallback} from 'react'
 
-import {MSectionResponse} from '../../models/responseModels'
+import {MSectionResponse} from '../../models/graphResponseModels'
 import {SubSection as SubSectionDefinition} from '../../utils/metainfo'
 import {assert, splice} from '../../utils/utils'
 import {ArchiveProperty, useArchiveProperty} from '../archive/useArchive'
@@ -32,7 +32,7 @@ function SubSectionComponent({
   layout: LayoutItem
   property: ArchiveProperty<SubSectionData, SubSectionDefinition>
 }) {
-  const {value, getDefinition, setValue, path} = property
+  const {value, getDefinition, change, path} = property
   const repeats = Array.isArray(value)
 
   const handleRemove = useCallback(
@@ -42,12 +42,16 @@ function SubSectionComponent({
           index !== undefined,
           'Update operation on repeating sub section without index',
         )
-        setValue(splice((value || []) as MSectionResponse[], index, 1))
+        change(
+          'remove',
+          splice((value || []) as MSectionResponse[], index, 1),
+          index,
+        )
       } else {
-        setValue(undefined)
+        change('remove', undefined)
       }
     },
-    [repeats, setValue, value],
+    [repeats, change, value],
   )
 
   const handleAdd = useCallback(() => {
@@ -59,11 +63,15 @@ function SubSectionComponent({
       m_def: getDefinition()?.sub_section,
     } as MSectionResponse
     if (repeats) {
-      setValue([...((value || []) as MSectionResponse[]), newSubSectionData])
+      change(
+        'upsert',
+        [...((value || []) as MSectionResponse[]), newSubSectionData],
+        (value || []).length,
+      )
     } else {
-      setValue(newSubSectionData)
+      change('upsert', newSubSectionData)
     }
-  }, [repeats, setValue, value, getDefinition])
+  }, [repeats, change, value, getDefinition])
 
   const addButtonLabel = `Add ${label}`
 

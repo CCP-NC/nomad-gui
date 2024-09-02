@@ -20,7 +20,7 @@ async function renderEditorDevTools({
         path: 'test-qualified-property',
         originalValue: 'test-original-value',
         lastValue: 'test-last-value',
-        newValue: 'test-new-value',
+        new_value: 'test-new-value',
       },
     ],
   })

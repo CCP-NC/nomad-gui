@@ -1,5 +1,5 @@
 import {Skeleton} from '@mui/material'
-import {useRef} from 'react'
+import {useCallback, useRef} from 'react'
 
 import {useArchiveProperty} from '../archive/useArchive'
 import {LayoutItem} from '../layout/Layout'
@@ -14,8 +14,15 @@ export type RichText = AbstractProperty & {
 export default function RichTextEditor({layout}: {layout: LayoutItem}) {
   const richText = layout as RichText
   const {property, props = {}} = richText
-  const {value, loading, setValue} = useArchiveProperty<string>(property)
+  const {value, loading, change} = useArchiveProperty<string>(property)
   const initialValueRef = useRef<string | undefined>(undefined)
+
+  const handleChange = useCallback(
+    (newValue: string) => {
+      change('upsert', newValue)
+    },
+    [change],
+  )
 
   if (!initialValueRef.current && value) {
     initialValueRef.current = value
@@ -25,7 +32,7 @@ export default function RichTextEditor({layout}: {layout: LayoutItem}) {
     <Editor
       initialValue={initialValueRef.current}
       placeholder={`Enter a ${getLabel(richText)} ...`}
-      onChange={setValue}
+      onChange={handleChange}
       {...props}
     />
   )

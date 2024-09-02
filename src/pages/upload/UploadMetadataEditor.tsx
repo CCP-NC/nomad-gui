@@ -6,7 +6,7 @@ import {Layout, LayoutItem} from '../../components/layout/Layout'
 import useRouteData from '../../components/routing/useRouteData'
 import List from '../../components/values/containers/List'
 import Text from '../../components/values/primitives/Text'
-import {UploadResponse} from '../../models/responseModels'
+import {UploadResponse} from '../../models/graphResponseModels'
 import {assert} from '../../utils/utils'
 import uploadRoute from './uploadRoute'
 

@@ -5,8 +5,8 @@ import {
   DefinitionType,
   DirectiveType,
   GraphRequest,
-} from '../models/requestModels'
-import {GraphResponse, Error as MError} from '../models/responseModels'
+} from '../models/graphRequestModels'
+import {GraphResponse, Error as MError} from '../models/graphResponseModels'
 import {JSONObject, JSONValue, PageBasedPagination} from './../utils/types'
 import * as syntheticApiData from './syntheticApi.data.json'
 

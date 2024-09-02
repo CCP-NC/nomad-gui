@@ -38,7 +38,8 @@ describe('QuantityEditor', async () => {
     await userEvent.type(value, 'typed{enter}')
     expect(archive.changeStack.length).toBe(1)
     expect(archive.changeStack[0]).toMatchObject({
-      newValue: 'test_valuetyped',
+      action: 'upsert',
+      new_value: 'test_valuetyped',
       path: 'test_quantity',
     })
   })
@@ -52,7 +53,8 @@ describe('QuantityEditor', async () => {
     await userEvent.type(value, '{enter}')
     expect(archive.changeStack.length).toBe(1)
     expect(archive.changeStack[0]).toMatchObject({
-      newValue: undefined,
+      action: 'upsert',
+      new_value: undefined,
       path: 'test_quantity',
     })
   })

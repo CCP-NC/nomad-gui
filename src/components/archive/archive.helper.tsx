@@ -2,17 +2,18 @@ import {useEffect, useState} from 'react'
 import {vi} from 'vitest'
 
 import {UseDataResult} from '../../hooks/useData'
-import {MDefResponse, MSectionResponse} from '../../models/responseModels'
+import {ArchiveChange} from '../../models/entryEditRequestModels'
+import {MDefResponse, MSectionResponse} from '../../models/graphResponseModels'
 import {Quantity, Section, SubSection} from '../../utils/metainfo'
 import {DefaultToObject} from '../../utils/types'
 import * as useDataForRoute from '../routing/useDataForRoute'
 import * as useRouteData from '../routing/useRouteData'
-import {Archive, ArchiveChange, allArchives} from './useArchive'
+import {Archive, allArchives} from './useArchive'
 
 export type MockArchiveArgs = {
   entryId?: string
   data?: MSectionResponse
-  changes?: ArchiveChange<unknown>[]
+  changes?: ArchiveChange[]
 }
 
 /**
@@ -33,9 +34,6 @@ export function mockArchive({
   }
   allArchives.set(entryId, archive)
   archive.changeStack.push(...changes)
-  for (const change of changes) {
-    archive.changes.add(change.path, change)
-  }
   vi.spyOn(useRouteData, 'default').mockReturnValue({
     entry_id: entryId,
   })

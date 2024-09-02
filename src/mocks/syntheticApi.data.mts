@@ -4,7 +4,7 @@ import lodash from 'lodash'
 import path from 'path'
 import {fileURLToPath} from 'url'
 
-import {DirectoryResponse, FileResponse} from '../models/responseModels'
+import {DirectoryResponse, FileResponse} from '../models/graphResponseModels'
 import {JSONObject, JSONValue} from '../utils/types'
 
 function entryMetadata() {

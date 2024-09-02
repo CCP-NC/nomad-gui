@@ -3,8 +3,8 @@ import {
   createPaginationRequest,
   validatePaginationSearch,
 } from '../../components/routing/usePagination'
-import {UploadsRequest} from '../../models/requestModels'
-import {UploadsResponse} from '../../models/responseModels'
+import {UploadsRequest} from '../../models/graphRequestModels'
+import {UploadsResponse} from '../../models/graphResponseModels'
 import {PageBasedPagination} from '../../utils/types'
 import uploadRoute from '../upload/uploadRoute'
 

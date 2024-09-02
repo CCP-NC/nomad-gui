@@ -1,7 +1,7 @@
 import {act, render, screen} from '@testing-library/react'
 import {expect, it, vi} from 'vitest'
 
-import {GraphResponse} from '../../models/responseModels'
+import {GraphResponse} from '../../models/graphResponseModels'
 import {mockedApi, renderCount} from '../../utils/test.helper'
 import {JSONObject} from '../../utils/types'
 import Outlet from './Outlet'

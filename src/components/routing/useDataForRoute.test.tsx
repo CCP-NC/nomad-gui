@@ -2,7 +2,7 @@ import React, {useMemo} from 'react'
 import {vi} from 'vitest'
 
 import {runUseDataTests} from '../../hooks/useData.shared'
-import {GraphResponse} from '../../models/responseModels'
+import {GraphResponse} from '../../models/graphResponseModels'
 import MemoryRouter from './MemoryRouter'
 import {Route} from './types'
 import useDataForRoute from './useDataForRoute'

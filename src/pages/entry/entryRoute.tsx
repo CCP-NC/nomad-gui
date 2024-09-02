@@ -5,8 +5,8 @@ import {
   EntryMetadataRequest,
   EntryRequest,
   MSectionRequest,
-} from '../../models/requestModels'
-import {EntryResponse, MSectionResponse} from '../../models/responseModels'
+} from '../../models/graphRequestModels'
+import {EntryResponse, MSectionResponse} from '../../models/graphResponseModels'
 
 export const mDefRquest = {
   m_request: {

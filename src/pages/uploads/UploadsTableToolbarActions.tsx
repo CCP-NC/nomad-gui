@@ -3,7 +3,7 @@ import ReplayIcon from '@mui/icons-material/Replay'
 import {IconButton, Tooltip} from '@mui/material'
 import {MRT_TableInstance} from 'material-react-table'
 
-import {UploadResponse} from '../../models/responseModels'
+import {UploadResponse} from '../../models/graphResponseModels'
 
 interface UploadsTableToolbarActionsProps {
   table: MRT_TableInstance<UploadResponse>

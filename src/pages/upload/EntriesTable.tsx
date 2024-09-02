@@ -14,7 +14,7 @@ import Value from '../../components/values/containers/Value'
 import Datetime from '../../components/values/primitives/Datetime'
 import Id from '../../components/values/primitives/Id'
 import Text from '../../components/values/primitives/Text'
-import {EntryResponse} from '../../models/responseModels'
+import {EntryResponse} from '../../models/graphResponseModels'
 import {assert} from '../../utils/utils'
 
 export default function EntriesTable() {
