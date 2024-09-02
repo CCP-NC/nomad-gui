@@ -145,9 +145,13 @@ export type UploadId1 = string;
 export type UploadName1 = string;
 export type UploadCreateTime = string;
 export type Coauthors = UserResponse[];
+export type CoauthorGroups = string;
 export type Reviewers = UserResponse[];
-export type Viewers = UserResponse[];
+export type ReviewerGroups = string;
 export type Writers = UserResponse[];
+export type WriterGroups = string;
+export type Viewers = UserResponse[];
+export type ViewerGroups = string;
 export type Published = boolean;
 export type PublishedTo = string;
 export type PublishTime = string;
@@ -179,6 +183,7 @@ export type Size = number;
 export type MErrors4 = Error[];
 export type MIs1 = "Directory";
 export type MErrors5 = Error[];
+export type MErrors6 = Error[];
 export type MDef = string;
 export type MDefId = string;
 export type DatasetId = string;
@@ -187,7 +192,7 @@ export type UserId1 = string[];
 export type DatasetType = string;
 export type Doi = string;
 export type Prefix = string;
-export type MErrors6 = Error[];
+export type MErrors7 = Error[];
 export type DatasetId1 = string;
 export type DatasetName1 = string;
 export type UserId2 = string;
@@ -197,7 +202,21 @@ export type DatasetCreateTime = string;
 export type DatasetModifiedTime = string;
 export type DatasetType1 = string;
 /**
- * An enumeration.
+ * The `owner` allows to limit the scope of the search based on entry ownership.
+ * This is useful if you only want to search among all publicly downloadable
+ * entries or only among your own entries, etc.
+ *
+ * These are the possible owner values and their meaning:
+ *
+ * * `admin`: No restriction. Only usable by an admin user.
+ * * `all`: Published entries (with or without embargo), or entries that belong to you
+ *     or are shared with you.
+ * * `public`: Published entries without embargo.
+ * * `shared`: Entries that belong to you or are shared with you.
+ * * `staging`: Unpublished entries that belong to you or are shared with you.
+ * * `user`: Entries that belong to you.
+ * * `visible`: Published entries without embargo, or unpublished entries that belong to
+ *     you or are shared with you.
  */
 export type Owner = "public" | "all" | "visible" | "shared" | "user" | "staging" | "admin";
 /**
@@ -646,7 +665,7 @@ export type Data6 = {}[];
 export type Curl = string;
 export type Requests = string;
 export type NomadLab = string;
-export type MErrors7 = Error[];
+export type MErrors8 = Error[];
 
 export interface GraphResponse {
   users?: UsersResponse;
@@ -731,9 +750,13 @@ export interface UploadResponse {
   upload_create_time?: UploadCreateTime;
   main_author?: UserResponse;
   coauthors?: Coauthors;
+  coauthor_groups?: CoauthorGroups;
   reviewers?: Reviewers;
-  viewers?: Viewers;
+  reviewer_groups?: ReviewerGroups;
   writers?: Writers;
+  writer_groups?: WriterGroups;
+  viewers?: Viewers;
+  viewer_groups?: ViewerGroups;
   published?: Published;
   published_to?: PublishedTo;
   publish_time?: PublishTime;
@@ -797,8 +820,10 @@ export interface MSectionResponse {
   [k: string]: unknown;
 }
 export interface MDefResponse {
+  m_errors?: MErrors6;
   m_def?: MDef;
   m_def_id?: MDefId;
+  [k: string]: unknown;
 }
 export interface EntryMetadataResponse {
   entry?: EntryResponse;
@@ -806,7 +831,7 @@ export interface EntryMetadataResponse {
 }
 export interface DatasetsResponse {
   m_response?: DatasetResponseOptions;
-  m_errors?: MErrors6;
+  m_errors?: MErrors7;
   [k: string]: DatasetResponse | "*" | DatasetResponseOptions;
 }
 export interface DatasetResponseOptions {
@@ -833,7 +858,7 @@ export interface DatasetResponse {
 }
 export interface SearchResponse {
   m_response?: SearchResponseOptions;
-  m_errors?: MErrors7;
+  m_errors?: MErrors8;
   [k: string]: EntryMetadataResponse | "*" | SearchResponseOptions;
 }
 export interface SearchResponseOptions {

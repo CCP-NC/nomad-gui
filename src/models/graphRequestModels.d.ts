@@ -113,9 +113,13 @@ export type UploadId1 = "*";
 export type UploadName1 = "*";
 export type UploadCreateTime = "*";
 export type Coauthors = "*";
+export type CoauthorGroups = "*";
 export type Reviewers = "*";
-export type Viewers = "*";
+export type ReviewerGroups = "*";
 export type Writers = "*";
+export type WriterGroups = "*";
+export type Viewers = "*";
+export type ViewerGroups = "*";
 export type Published = "*";
 export type PublishedTo = "*";
 export type PublishTime = "*";
@@ -290,7 +294,7 @@ export type InheritFromParent = boolean;
  */
 export type Pagination =
   | {}
-  | Pagination1
+  | RawDirPagination
   | DatasetPagination
   | UploadProcDataPagination
   | MetadataPagination
@@ -403,8 +407,13 @@ export type PageOffset3 = number;
  */
 export type PageSize4 = number;
 /**
- * The results are ordered by the values of this field. If omitted, default
- * ordering is applied.
+ * The results are ordered by the values of this field. You can order
+ * by any indexed scalar value, or one following two special fields:
+ *
+ *  - `_score`: Sorts by relevance score.
+ *  - `_doc`: Use when sorting does not matter, gives the best performance.
+ *
+ * If omitted, default ordering is applied.
  */
 export type OrderBy4 = string;
 /**
@@ -459,7 +468,21 @@ export type DatasetType = string;
 export type Doi = string;
 export type Prefix = string;
 /**
- * An enumeration.
+ * The `owner` allows to limit the scope of the search based on entry ownership.
+ * This is useful if you only want to search among all publicly downloadable
+ * entries or only among your own entries, etc.
+ *
+ * These are the possible owner values and their meaning:
+ *
+ * * `admin`: No restriction. Only usable by an admin user.
+ * * `all`: Published entries (with or without embargo), or entries that belong to you
+ *     or are shared with you.
+ * * `public`: Published entries without embargo.
+ * * `shared`: Entries that belong to you or are shared with you.
+ * * `staging`: Unpublished entries that belong to you or are shared with you.
+ * * `user`: Entries that belong to you.
+ * * `visible`: Published entries without embargo, or unpublished entries that belong to
+ *     you or are shared with you.
  */
 export type Owner = "public" | "all" | "visible" | "shared" | "user" | "staging" | "admin";
 /**
@@ -746,7 +769,7 @@ export type Metrics = string[];
  * You can only use pagination (to page through all available values) or size (to
  * get the size number of values with the most available data).
  */
-export type Pagination2 = AggregationPagination;
+export type Pagination1 = AggregationPagination;
 /**
  * The page size, e.g. the maximum number of items contained in one response.
  * A `page_size` of 0 will return no results.
@@ -1176,9 +1199,13 @@ export interface UploadRequest {
   upload_create_time?: UploadCreateTime;
   main_author?: UserRequest;
   coauthors?: Coauthors;
+  coauthor_groups?: CoauthorGroups;
   reviewers?: Reviewers;
-  viewers?: Viewers;
+  reviewer_groups?: ReviewerGroups;
   writers?: Writers;
+  writer_groups?: WriterGroups;
+  viewers?: Viewers;
+  viewer_groups?: ViewerGroups;
   published?: Published;
   published_to?: PublishedTo;
   publish_time?: PublishTime;
@@ -1294,7 +1321,7 @@ export interface RequestConfig {
 /**
  * Defines the order, size, and page of results.
  */
-export interface Pagination1 {
+export interface RawDirPagination {
   page_size?: PageSize2;
   order_by?: OrderBy2;
   /**
@@ -1414,7 +1441,7 @@ export interface TermsAggregation {
   quantity: Quantity;
   exclude_from_search?: ExcludeFromSearch;
   metrics?: Metrics;
-  pagination?: Pagination2;
+  pagination?: Pagination1;
   size?: Size;
   include?: Include2;
   entries?: Entries;
@@ -1486,8 +1513,10 @@ export interface MSectionRequest {
   [k: string]: unknown;
 }
 export interface MDefRequest {
+  m_request?: RequestConfig;
   m_def?: MDef;
   m_def_id?: MDefId;
+  [k: string]: unknown;
 }
 export interface EntryMetadataRequest {
   entry?: EntryRequest;
