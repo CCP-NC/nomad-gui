@@ -117,22 +117,20 @@ export class Archive {
     // translate the change into an ArchiveChange and keep the change in
     // this.changes and this.changeStack
     if (index !== undefined) {
-      assert(
-        index !== undefined,
-        `Index must be provided for repeating sub-section changes`,
-      )
+      assert(Array.isArray(value), 'Value must be an array for indexed changes')
       const change = {
         path: `${path}/${index}`,
-        new_value: value,
+        new_value: action === 'remove' ? undefined : {...value[index]},
         action,
       } satisfies ArchiveChange
       this.changeStack.push(change)
     } else {
       const change = {
         path,
-        new_value: value,
+        new_value: action === 'remove' ? undefined : value,
         action,
       } satisfies ArchiveChange
+
       if (this.changeStack.length > 0) {
         const lastChange = this.changeStack[this.changeStack.length - 1]
         if (
@@ -143,6 +141,7 @@ export class Archive {
           return
         }
       }
+
       this.changeStack.push(change)
       this.changeListener.forEach((listener) => listener())
     }
@@ -320,7 +319,6 @@ export class Archive {
     visit('', this.archive, request, response)
 
     // TODO the loading state needs to be properly handled.
-    // Neither of those does fulfil all tests.
     if (this.loading) {
       this.loading = false
       for (const [path, elements] of this.elements.map.entries()) {

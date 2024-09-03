@@ -478,7 +478,7 @@ export function callSyntheticEditApi(
     return isNaN(parseInt(key)) ? key : parseInt(key)
   }
 
-  for (const change of request.changes.toReversed()) {
+  for (const change of request.changes) {
     const pathSegments = change.path.split('/')
     let sectionData = archive
     let nextKey: string | number = ''

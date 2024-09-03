@@ -184,47 +184,4 @@ class Author(Schema):
         archive.metadata.references = [f'https://orcid.org/{self.orcid}']
 
 
-class Measurement(MSection):
-    voltage = Quantity(type=float, unit='V', description='Voltage of the measurement.')
-    current = Quantity(type=float, unit='A', description='Current of the measurement.')
-
-
-class ResistanceExperiment(Schema):
-    m_def = Section(
-        a_layout={
-            'type': 'subSection',
-            'property': 'measurements',
-            'label': 'Measurements',
-            'repeats': True,
-            'layout': {
-                'type': 'card',
-                'children': [
-                    {
-                        'type': 'quantity',
-                        'property': 'voltage',
-                        'editable': True,
-                        'component': 'Numeral',
-                        'unit': 'V',
-                        'editable': True,
-                    },
-                    {
-                        'type': 'quantity',
-                        'property': 'current',
-                        'component': 'Numeral',
-                        'unit': 'A',
-                        'editable': True,
-                    },
-                ],
-            },
-        }
-    )
-
-    author = Quantity(type=Author, description='Author of the experiment.')
-    measurements = SubSection(
-        sub_section=Measurement.m_def,
-        repeats=True,
-        description='Measurements of the experiment.',
-    )
-
-
 m_package.__init_metainfo__()

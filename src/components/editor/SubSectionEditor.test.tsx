@@ -111,7 +111,7 @@ describe('SubSectionEditor', async () => {
     expect(archive.changeStack.length).toBe(1)
     expect(archive.changeStack[0]).toMatchObject({
       action: 'remove',
-      new_value: [],
+      new_value: {},
       path: 'test_subsection/0',
     })
   })
@@ -130,7 +130,7 @@ describe('SubSectionEditor', async () => {
     expect(archive.changeStack.length).toBe(1)
     expect(archive.changeStack[0]).toMatchObject({
       action: 'upsert',
-      new_value: [expect.objectContaining({})],
+      new_value: expect.objectContaining({}),
       path: 'test_subsection/0',
     })
   })

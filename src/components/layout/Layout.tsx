@@ -11,11 +11,13 @@ import SubSectionEditor, {SubSection} from '../editor/SubSectionEditor'
 import CardItem, {Card} from './CardItem'
 import ContainerItem, {Container} from './ContainerItem'
 import DividerItem, {Divider} from './DividerItem'
+import MarkdownItem, {Markdown} from './MarkdownItem'
 import TextItem, {Text} from './TextItem'
 import ValueItem, {Value} from './ValueItem'
 
 const components = {
   text: TextItem,
+  markdown: MarkdownItem,
   container: ContainerItem,
   card: CardItem,
   value: ValueItem,
@@ -29,6 +31,7 @@ const components = {
 
 export type LayoutItem =
   | Text
+  | Markdown
   | Container
   | Card
   | Value

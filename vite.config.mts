@@ -105,6 +105,7 @@ export default defineConfig((env) => ({
         '**/*.stories.?(c|m)[jt]s?(x)',
         '**/*.helper.?(c|m)[jt]s?(x)',
         '.storybook/**/*',
+        'infra/**/*',
         'src/*.*',
         'src/pages/**/*',
         'src/mocks/**/*.mts',

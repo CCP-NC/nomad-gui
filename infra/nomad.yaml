@@ -16,3 +16,4 @@ plugins:
     include:
       - 'gui_test_plugin.schema_packages:demo_schema'
       - 'gui_test_plugin.schema_packages:values_test_schema'
+      - 'gui_test_plugin.schema_packages:exercise_schema'

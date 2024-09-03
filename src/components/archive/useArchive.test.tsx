@@ -1,12 +1,18 @@
 import {act, renderHook} from '@testing-library/react'
 import {vi} from 'vitest'
 
+import {ArchiveChangeAction} from '../../models/entryEditRequestModels'
 import {MSectionRequest} from '../../models/graphRequestModels'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {archiveRequest} from '../../pages/entry/entryRoute'
 import * as useRouteData from '../routing/useRouteData'
 import {addDefinitions, mockArchive, removeDefinitions} from './archive.helper'
-import {Archive, allArchives, useArchiveProperty} from './useArchive'
+import useArchive, {
+  Archive,
+  allArchives,
+  useArchiveChanges,
+  useArchiveProperty,
+} from './useArchive'
 
 describe('useArchive', () => {
   describe('Archive', () => {
@@ -240,5 +246,125 @@ describe('useArchive', () => {
     expect(result1.current.value).toEqual(1)
     expect(result2.current.value).toEqual(1)
     expect(renderCounter).toHaveBeenCalledTimes(4)
+  })
+})
+
+describe('useArchiveProperty', () => {
+  beforeEach(() => {
+    mockArchive({
+      data: addDefinitions({
+        quantity: 'test_value',
+        sub_section: {
+          quantity: 'test_value',
+          nested_sub_section: {quantity: 'test_value'},
+        },
+        repeating_sub_section: [{quantity: 'test_value'}],
+      }),
+    })
+  })
+
+  it.each([
+    'quantity',
+    'sub_section/quantity',
+    'repeating_sub_section/0/quantity',
+    'sub_section/nested_sub_section/quantity',
+    'sub_section',
+    'sub_section/nested_sub_section',
+  ])('returns the value of %s', (path) => {
+    const {result} = renderHook(() => useArchiveProperty(path))
+    if (path.endsWith('quantity')) {
+      expect(result.current.value).toEqual('test_value')
+    } else {
+      expect(result.current.value).toHaveProperty('quantity')
+      expect(result.current.value).toMatchObject({quantity: 'test_value'})
+    }
+  })
+
+  it.each([
+    'quantity',
+    'sub_section/quantity',
+    'repeating_sub_section/0/quantity',
+    'sub_section/nested_sub_section/quantity',
+    'sub_section',
+    'repeating_sub_section',
+    'sub_section/nested_sub_section',
+  ])('returns the definition of %s', (path) => {
+    const {result} = renderHook(() => useArchiveProperty(path))
+    const propertyDefinition = result.current.getDefinition()
+    expect(propertyDefinition).not.toBeUndefined()
+    expect(propertyDefinition?.name).toEqual(path.split('/').pop())
+  })
+
+  it.each([
+    'quantity',
+    'sub_section/quantity',
+    'repeating_sub_section/0/quantity',
+    'sub_section/nested_sub_section/quantity',
+  ])('allows to change quantity %s', (path) => {
+    const {result, rerender} = renderHook(() => useArchiveProperty(path))
+    result.current.change('upsert', 'new_value')
+    rerender()
+    expect(result.current.value).toEqual('new_value')
+  })
+
+  it.each([
+    ['add sub section', 'sub_section', 'upsert', {}, undefined],
+    ['remove sub section', 'sub_section', 'remove', undefined, undefined],
+    ['add repeated sub section', 'repeated_sub_section', 'upsert', [{}], 0],
+    ['remove repeated sub section', 'repeated_sub_section', 'remove', [], 0],
+  ])('allows to %s', (description, path, action, newValue, index) => {
+    const {result, rerender} = renderHook(() => useArchiveProperty(path))
+    result.current.change(action as ArchiveChangeAction, newValue, index)
+    rerender()
+    expect(result.current.value).toEqual(newValue)
+  })
+
+  it('accumulates the latest change', () => {
+    const {result, rerender} = renderHook(() => useArchiveProperty('quantity'))
+    result.current.change('upsert', 'newValue')
+    rerender()
+    result.current.change('upsert', 'nextValue')
+    rerender()
+    expect(result.current.value).toEqual('nextValue')
+
+    const {result: useArchiveResult} = renderHook(() => useArchive())
+    expect(useArchiveResult.current.changeStack.length).toEqual(1)
+  })
+
+  it('does not accumulate unrelated changes', () => {
+    const {result, rerender} = renderHook(() => useArchiveProperty('quantity'))
+    result.current.change('upsert', 'newValue')
+    rerender()
+    result.current.change('remove', undefined)
+    rerender()
+    expect(result.current.value).toEqual(undefined)
+
+    const {result: useArchiveResult} = renderHook(() => useArchive())
+    expect(useArchiveResult.current.changeStack.length).toEqual(2)
+  })
+})
+
+describe('useArchiveChanges', () => {
+  let archive: Archive
+  beforeEach(() => {
+    archive = mockArchive({
+      data: addDefinitions({
+        quantity: 'test_value',
+      }),
+    })
+  })
+
+  it('has submitted changes', () => {
+    const {result} = renderHook(() => useArchiveChanges())
+    act(() => archive.submitElementChange('quantity', 'upsert', 'new_value'))
+    expect(result.current.changeStack.length).toBe(1)
+  })
+
+  it('clears changes', () => {
+    const {result} = renderHook(() => useArchiveChanges())
+    act(() => archive.submitElementChange('quantity', 'upsert', 'new_value'))
+    expect(result.current.changeStack.length).toBe(1)
+    act(() => result.current.clearChangeStack())
+    expect(result.current.changeStack.length).toBe(0)
   })
 })
