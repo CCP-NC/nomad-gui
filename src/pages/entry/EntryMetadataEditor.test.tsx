@@ -1,7 +1,10 @@
 import {render, renderHook, screen} from '@testing-library/react'
 import {vi} from 'vitest'
 
-import {mockArchive} from '../../components/archive/archive.helper'
+import {
+  addDefinitions,
+  mockArchive,
+} from '../../components/archive/archive.helper'
 import {useArchiveProperty} from '../../components/archive/useArchive'
 import * as useRouteData from '../../components/routing/useRouteData'
 import EntryMetadataEditor from './EntryMetadataEditor'
@@ -18,7 +21,7 @@ describe('EntryMetadataEditor', () => {
       ],
     }
 
-    mockArchive({entryId: 'test-id', data: {metadata}})
+    mockArchive({entryId: 'test-id', data: addDefinitions({metadata})})
 
     vi.spyOn(useRouteData, 'default').mockReturnValue({
       entry_id: 'test-id',

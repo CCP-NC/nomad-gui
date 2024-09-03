@@ -1,12 +1,20 @@
 import lodash from 'lodash'
 
 import {getIndexedKey} from '../components/routing/loader'
+import {EntryEdit} from '../models/entryEditRequestModels'
+import {EntryEditResponse} from '../models/entryEditResponseModels'
 import {
   DefinitionType,
   DirectiveType,
   GraphRequest,
 } from '../models/graphRequestModels'
-import {GraphResponse, Error as MError} from '../models/graphResponseModels'
+import {
+  EntryResponse,
+  GraphResponse,
+  Error as MError,
+  MSectionResponse,
+} from '../models/graphResponseModels'
+import {assert} from '../utils/utils'
 import {JSONObject, JSONValue, PageBasedPagination} from './../utils/types'
 import * as syntheticApiData from './syntheticApi.data.json'
 
@@ -435,4 +443,80 @@ export function callSyntheticApi(
     )
   }
   return response
+}
+
+export function callSyntheticEditApi(
+  entryId: string,
+  request: EntryEdit,
+  data?: JSONObject,
+) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const usedData: any = data || getData()
+
+  function getEntry() {
+    for (const upload of Object.keys(usedData.uploads)) {
+      if (upload.startsWith('m_')) {
+        continue
+      }
+      for (const entry of Object.keys(usedData.uploads[upload].entries)) {
+        if (entry === entryId) {
+          return usedData.uploads[upload].entries[entry] as EntryResponse
+        }
+      }
+    }
+  }
+
+  const entry = getEntry()
+
+  if (!entry) {
+    throw new Error('Entry not found')
+  }
+
+  const archive = entry.archive as MSectionResponse
+
+  function toKey(key: string) {
+    return isNaN(parseInt(key)) ? key : parseInt(key)
+  }
+
+  for (const change of request.changes.toReversed()) {
+    const pathSegments = change.path.split('/')
+    let sectionData = archive
+    let nextKey: string | number = ''
+
+    for (let pathIndex = 0; pathIndex < pathSegments.length - 1; pathIndex++) {
+      const pathSegment = pathSegments[pathIndex]
+      nextKey = toKey(pathSegments[pathIndex + 1])
+      const key = toKey(pathSegment)
+      const isRepeatedSubSection = typeof nextKey === 'number'
+
+      const nextValue = isRepeatedSubSection ? [] : {}
+
+      if (Array.isArray(sectionData)) {
+        assert(typeof key === 'number')
+        if (sectionData[key] === null) {
+          sectionData[key] = nextValue
+        }
+        sectionData = sectionData[key]
+      } else {
+        sectionData = (sectionData[key] || {}) as MSectionResponse
+      }
+
+      if (Array.isArray(sectionData)) {
+        assert(typeof nextKey === 'number')
+        if (sectionData.length <= nextKey) {
+          sectionData.push(null)
+        }
+      }
+    }
+
+    if (change.action === 'remove') {
+      assert(Array.isArray(sectionData))
+      assert(typeof nextKey === 'number')
+      sectionData.splice(nextKey, 1)
+    } else {
+      sectionData[nextKey] = change.new_value
+    }
+  }
+
+  return {} as EntryEditResponse
 }

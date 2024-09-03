@@ -1,6 +1,6 @@
 import {rest, setupWorker} from 'msw'
 
-import {callSyntheticApi} from './syntheticApi'
+import {callSyntheticApi, callSyntheticEditApi} from './syntheticApi'
 
 // This configures a request mocking in the browser (=for e2e tests and for
 // local development without the actual API). By default, a response is
@@ -21,6 +21,35 @@ const handlers = [
       const response = callSyntheticApi(req.body)
 
       return res(ctx.status(200), ctx.json(response))
+    },
+  ),
+  rest.post(
+    `${import.meta.env.VITE_API_URL}/entries/:entryId/edit`,
+    async (req, res, ctx) => {
+      const regex = /\/entries\/([^/]+)\/edit$/
+      const matches = req.url.pathname.match(regex)
+
+      if (!matches) {
+        return res(ctx.status(404))
+      }
+
+      const entryId = matches[1]
+
+      await new Promise((resolve) =>
+        // eslint-disable-next-line no-undef
+        setTimeout(
+          resolve,
+          import.meta.env.VITE_USE_MOCKED_API_LATENCY_MS || 0,
+        ),
+      )
+      await req.text()
+
+      try {
+        const response = callSyntheticEditApi(entryId, req.body)
+        return res(ctx.status(200), ctx.json(response))
+      } catch (e) {
+        return res(ctx.status(400), ctx.json({error: e.message}))
+      }
     },
   ),
   rest.get(

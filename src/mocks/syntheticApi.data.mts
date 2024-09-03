@@ -28,17 +28,18 @@ function entryMetadata() {
 }
 
 function createEntry(template: JSONObject): JSONObject {
+  const metadata = {
+    ...entryMetadata(),
+    entry_name: faker.lorem.sentence({min: 3, max: 15}),
+    entry_type: faker.helpers.arrayElement([
+      'VASP calculation',
+      'ELN',
+      'Other',
+    ]),
+  }
   return {
     entry_id: faker.git.commitSha({length: 29}),
-    metadata: {
-      ...entryMetadata(),
-      entry_name: faker.lorem.sentence({min: 3, max: 15}),
-      entry_type: faker.helpers.arrayElement([
-        'VASP calculation',
-        'ELN',
-        'Other',
-      ]),
-    },
+    metadata,
     complete_time: faker.date.anytime().toISOString(),
     entry_create_time: faker.date.anytime().toISOString(),
     process_status: faker.helpers.arrayElement([
@@ -50,6 +51,12 @@ function createEntry(template: JSONObject): JSONObject {
     archive: {
       m_def: {
         m_def: '/metainfo/nomad.datamodel/section_definitions/EntryArchive',
+      },
+      metadata: {
+        m_def: {
+          m_def: '/metainfo/nomad.datamodel/section_definitions/EntryMetadata',
+        },
+        ...metadata,
       },
       material: {
         m_def: {
@@ -188,20 +195,27 @@ function createUpload(entries: number, template: JSONObject = {}): JSONObject {
 
 function createExampleUpload(): JSONObject {
   const upload_id = faker.git.commitSha({length: 29})
+  const metadata = {
+    ...entryMetadata(),
+    entry_name: 'CP2K calculation',
+    entry_type: 'CP2K calculation',
+  }
   const entry1 = createEntry({
     upload_id,
     mainfile_path: '/simulation/cp2k/co2_probe_tip.out',
-    metadata: {
-      ...entryMetadata(),
-      entry_name: 'CP2K calculation',
-      entry_type: 'CP2K calculation',
-    },
     complete_time: faker.date.anytime().toISOString(),
     entry_create_time: faker.date.anytime().toISOString(),
     process_status: 'SUCCESS',
+    metadata,
     archive: {
       m_def: {
         m_def: '/metainfo/nomad.datamodel/section_definitions/EntryArchive',
+      },
+      metadata: {
+        m_def: {
+          m_def: '/metainfo/nomad.datamodel/section_definitions/EntryMetadata',
+        },
+        ...metadata,
       },
       material: {
         m_def: {
@@ -512,9 +526,20 @@ const data = {
           name: 'EntryArchive',
           quantities: {entry_name: 'str', entry_id: 'str'},
           subSections: {
+            metadata:
+              '/metainfo/nomad.datamodel/section_definitions/EntryMetadata',
             data: '/metainfo/nomad.datamodel/section_definitions/EntryData',
             material:
               '/metainfo/nomad.datamodel.material_properties/section_definitions/Material',
+          },
+        }),
+        EntryMetadata: createSection({
+          name: 'EntryMetadata',
+          quantities: {
+            entry_name: 'str',
+            entry_id: 'str',
+            entry_type: 'str',
+            references: {type: 'str', shape: '*'},
           },
         }),
         EntryData: createSection({name: 'EntryData'}),

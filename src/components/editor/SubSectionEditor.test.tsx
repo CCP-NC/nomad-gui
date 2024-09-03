@@ -117,7 +117,11 @@ describe('SubSectionEditor', async () => {
   })
 
   it('allows to add repeating sub section', async () => {
-    const archive = mockData({empty: true, repeats: true})
+    const archive = mockData({
+      empty: true,
+      repeats: true,
+      definitionsExtra: {test_subsection: {test_quantity: 'test_value'}},
+    })
     render(<Layout layout={layout} />)
     const addButton = screen.getByRole('button', {name: 'add'})
     expect(addButton).toBeInTheDocument()

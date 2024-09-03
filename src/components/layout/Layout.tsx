@@ -89,10 +89,16 @@ export type LayoutProps = {
 export function Layout({layout}: LayoutProps) {
   const renderError = useCallback(
     (error: Error) => {
+      let layoutString
+      try {
+        layoutString = JSON.stringify(layout, null, 2)
+      } catch {
+        layoutString = 'Could not stringify layout'
+      }
       return (
         <div>
           Error rendering layout:
-          <pre>{JSON.stringify(layout, null, 2)}</pre>
+          <pre>{layoutString}</pre>
           <br />
           {error.message}
         </div>

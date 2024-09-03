@@ -1,11 +1,11 @@
-import { Button } from '@mui/material'
-import { useAsyncFn } from 'react-use'
+import {Button} from '@mui/material'
+import {useAsyncFn} from 'react-use'
 
-import { MSectionResponse } from '../../models/graphResponseModels'
+import {MSectionResponse} from '../../models/graphResponseModels'
 import entryRoute from '../../pages/entry/entryRoute'
-import { archiveEditApi } from '../../utils/api'
+import {archiveEditApi} from '../../utils/api'
 import useRouteData from '../routing/useRouteData'
-import { useArchiveChanges } from './useArchive'
+import {useArchiveChanges} from './useArchive'
 
 export default function EditStatus() {
   const {entry_id} = useRouteData(entryRoute)

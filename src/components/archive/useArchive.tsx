@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { usePrevious } from 'react-use'
+import {useCallback, useEffect, useMemo, useState} from 'react'
+import {usePrevious} from 'react-use'
 
-import { ArchiveChange } from '../../models/entryEditRequestModels'
-import { MSectionRequest } from '../../models/graphRequestModels'
-import { MDefResponse, MSectionResponse } from '../../models/graphResponseModels'
+import {ArchiveChange} from '../../models/entryEditRequestModels'
+import {MSectionRequest} from '../../models/graphRequestModels'
+import {MDefResponse, MSectionResponse} from '../../models/graphResponseModels'
 import entryRoute from '../../pages/entry/entryRoute'
-import { Property, Section } from '../../utils/metainfo'
-import { assert } from '../../utils/utils'
-import { getIndexedKey } from '../routing/loader'
+import {Property, Section} from '../../utils/metainfo'
+import {assert} from '../../utils/utils'
+import {getIndexedKey} from '../routing/loader'
 import useRouteData from '../routing/useRouteData'
 
 class MultiMap<K, V> {
@@ -48,7 +48,6 @@ export class Archive {
   changeListener: (() => void)[]
   archive: MSectionResponse
   changeStack: ArchiveChange[]
-  definitions: Map<string, [Section, Property]>
   loading: boolean
 
   constructor() {
@@ -56,8 +55,6 @@ export class Archive {
     this.changeListener = []
     this.archive = {}
     this.changeStack = []
-
-    this.definitions = new Map<string, [Section, Property]>()
 
     // TODO loading needs to be integrated with routing and the use of
     // useDataForRoute
@@ -217,7 +214,6 @@ export class Archive {
             propertyDefinition,
             `MSectionResponse property ${key} in "${path}" without definition.`,
           )
-          this.definitions.set(pathForCurrentKey, [m_def, propertyDefinition])
         }
 
         if (response[key] === undefined) {
@@ -355,10 +351,25 @@ export class Archive {
    * property definition.
    */
   getDefinition(path: string): [Section, Property] | undefined {
-    const pathWithoutIndex = path.match(/^(.*)(\/\d+)?$/)?.[1]
+    const pathMatch = path.match(/^(.*)(\/\d+)?$/)
+    const pathWithoutIndex = pathMatch?.[1]
     assert(pathWithoutIndex, `Invalid property path ${path}`)
-    const definition = this.definitions.get(pathWithoutIndex)
-    return definition
+
+    let section = this.archive
+    const parts = path.split('/')
+    const subSections = parts.slice(0, -1)
+    const property = parts[parts.length - 1]
+    for (const key of subSections) {
+      section = section[key] as MSectionResponse
+    }
+    const sectionDef = section.m_def as Section
+    const propertyDef = sectionDef?.all_properties?.[property]
+
+    assert(
+      sectionDef && propertyDef,
+      `No definition for property ${path}: ${sectionDef}`,
+    )
+    return [sectionDef, propertyDef]
   }
 }
 
@@ -412,7 +423,7 @@ export function useArchiveChanges() {
 
   return {
     changeStack,
-    clearChangeStack
+    clearChangeStack,
   } satisfies ArchiveChanges
 }
 
