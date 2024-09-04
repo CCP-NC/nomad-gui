@@ -1,0 +1,16 @@
+.table-cell-action-button-container {
+  position: absolute;
+  top: 0;
+  left: 20px;
+}
+
+.table-cell-action-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 0;
+  position: relative;
+  border-radius: 15px;
+  color: #222;
+  cursor: pointer;
+}

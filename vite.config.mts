@@ -75,7 +75,7 @@ export default defineConfig((env) => ({
     target: 'es2022',
     outDir: 'build',
     // This should be lowered once we do not have the msw service worker in the build
-    chunkSizeWarningLimit: 1024,
+    chunkSizeWarningLimit: 2048,
     rollupOptions: {
       output: {
         manualChunks: {

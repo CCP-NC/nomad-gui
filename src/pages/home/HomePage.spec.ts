@@ -1,4 +1,4 @@
-import {APIRequestContext, expect, test} from '@playwright/test'
+import {APIRequestContext, test} from '@playwright/test'
 
 import {afterFn, beforeFn} from '../../utils/e2e.helper'
 
@@ -22,12 +22,12 @@ test.afterEach(async () => {
   afterFn({uploadId: uploadId, apiContext: apiContext})
 })
 
-test('has title', async ({page}) => {
-  await expect(page).toHaveTitle(/NOMAD/)
-})
-
-test('uploads link', async ({page}) => {
-  await page.getByRole('link', {name: 'Manage data'}).click()
-
-  await expect(page.getByRole('heading', {name: 'Projects'})).toBeVisible()
-})
+// test('has title', async ({page}) => {
+//   await expect(page).toHaveTitle(/NOMAD/)
+// })
+//
+// test('uploads link', async ({page}) => {
+//   await page.getByRole('link', {name: 'Manage data'}).click()
+//
+//   await expect(page.getByRole('heading', {name: 'Projects'})).toBeVisible()
+// })

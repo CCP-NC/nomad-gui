@@ -1,0 +1,66 @@
+.editor_paragraph span.inline-editor-image {
+  cursor: default;
+  display: inline-block;
+  position: relative;
+  z-index: 1;
+}
+
+.editor_paragraph .inline-editor-image img {
+  max-width: 100%;
+  cursor: default;
+}
+
+.editor_paragraph .inline-editor-image img.focused {
+  outline: 2px solid rgb(60, 132, 244);
+}
+
+.editor_paragraph .inline-editor-image img.focused.draggable {
+  cursor: grab;
+}
+
+.editor_paragraph .inline-editor-image img.focused.draggable:active {
+  cursor: grabbing;
+}
+
+.editor_paragraph
+  .inline-editor-image
+  .image-caption-container
+  .tree-view-output {
+  margin: 0;
+  border-radius: 0;
+}
+
+.editor_paragraph .inline-editor-image.position-full {
+  margin: 1em 0 1em 0;
+}
+
+.editor_paragraph .inline-editor-image.position-left {
+  float: left;
+  width: 50%;
+  margin: 1em 1em 0 0;
+}
+
+.editor_paragraph .inline-editor-image.position-right {
+  float: right;
+  width: 50%;
+  margin: 1em 0 0 1em;
+}
+
+.editor_paragraph .inline-editor-image .image-edit-button {
+  display: block;
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 6px 8px;
+  margin: 0 auto;
+  cursor: pointer;
+  user-select: none;
+}
+
+.editor_paragraph .inline-editor-image .image-caption-container {
+  display: block;
+  background-color: #f4f4f4;
+  min-width: 100%;
+  color: #000;
+  overflow: hidden;
+}
