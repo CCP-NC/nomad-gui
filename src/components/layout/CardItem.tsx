@@ -10,6 +10,7 @@ import {
 import React, {useCallback, useMemo, useState} from 'react'
 
 import ExpandMore from '../ExpandMore'
+import {layoutPropsContext} from '../layout/useLayoutProps'
 import ContainerItem, {Container} from './ContainerItem'
 import {AbstractContainer, LayoutItem} from './Layout'
 import useLayoutProps from './useLayoutProps'
@@ -102,50 +103,52 @@ export default function CardItem({layout}: CardItemProps) {
     return actions
   }, [collapsedChildren, action, handleExpand, expanded])
   return (
-    <CardItemRoot ownerState={{variant: variant}} {...cardProps}>
-      {title && (
-        <CardHeader
-          title={title}
-          action={actions.length > 0 ? actions : undefined}
-        />
-      )}
-      {collapsedLayout && (
-        <CardContent
-          sx={{
-            display: 'flex',
-            padding: 2,
-            '&:last-child': {paddingBottom: 2},
-          }}
-        >
-          <Box sx={{flexGrow: 1, width: '100%'}}>
-            <ContainerItem layout={collapsedLayout} />
-          </Box>
-          {!title && actions.length > 0 && (
-            <Box sx={{marginLeft: 1, marginRight: -1, marginTop: -1}}>
-              {actions}
+    <layoutPropsContext.Provider value={{}}>
+      <CardItemRoot ownerState={{variant: variant}} {...cardProps}>
+        {title && (
+          <CardHeader
+            title={title}
+            action={actions.length > 0 ? actions : undefined}
+          />
+        )}
+        {collapsedLayout && (
+          <CardContent
+            sx={{
+              display: 'flex',
+              padding: 2,
+              '&:last-child': {paddingBottom: 2},
+            }}
+          >
+            <Box sx={{flexGrow: 1, width: '100%'}}>
+              <ContainerItem layout={collapsedLayout} />
             </Box>
-          )}
-        </CardContent>
-      )}
-      <Collapse in={expanded} unmountOnExit timeout={expandTransitionTimeout}>
-        <CardContent
-          sx={{
-            display: 'flex',
-            marginTop: collapsedLayout ? -2 : 0,
-            padding: 2,
-            '&:last-child': {paddingBottom: 2},
-          }}
-        >
-          <Box sx={{flexGrow: 1, width: '100%'}}>
-            <ContainerItem layout={card} />
-          </Box>
-          {!title && actions.length > 0 && !collapsedLayout && (
-            <Box sx={{marginRight: -1, marginTop: -1, marginLeft: 1}}>
-              {actions}
+            {!title && actions.length > 0 && (
+              <Box sx={{marginLeft: 1, marginRight: -1, marginTop: -1}}>
+                {actions}
+              </Box>
+            )}
+          </CardContent>
+        )}
+        <Collapse in={expanded} unmountOnExit timeout={expandTransitionTimeout}>
+          <CardContent
+            sx={{
+              display: 'flex',
+              marginTop: collapsedLayout ? -2 : 0,
+              padding: 2,
+              '&:last-child': {paddingBottom: 2},
+            }}
+          >
+            <Box sx={{flexGrow: 1, width: '100%'}}>
+              <ContainerItem layout={card} />
             </Box>
-          )}
-        </CardContent>
-      </Collapse>
-    </CardItemRoot>
+            {!title && actions.length > 0 && !collapsedLayout && (
+              <Box sx={{marginRight: -1, marginTop: -1, marginLeft: 1}}>
+                {actions}
+              </Box>
+            )}
+          </CardContent>
+        </Collapse>
+      </CardItemRoot>
+    </layoutPropsContext.Provider>
   )
 }

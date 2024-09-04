@@ -7,6 +7,7 @@ import React, {
   useRef,
 } from 'react'
 import {ErrorBoundary} from 'react-error-boundary'
+import {useCounter} from 'react-use'
 import {AsyncState} from 'react-use/lib/useAsyncFn'
 
 import useAsyncConditional from '../../hooks/useAsyncConditional'
@@ -126,9 +127,10 @@ function useLoadLazyComponents(fullMatch: RouteMatch[]): AsyncState<void> {
 function useLoadRouteData(
   fullMatch: RouteMatch[],
   loader: Loader,
+  reloadCount?: number,
 ): AsyncState<LoaderResult | undefined> {
   const fetch = useMemo(() => loader(fullMatch), [fullMatch, loader])
-  const state = useAsyncConditional(fetch, [fetch])
+  const state = useAsyncConditional(fetch, [fetch, reloadCount])
   if (state.value) {
     state.value.routeData.forEach((response, index) => {
       fullMatch[index].response = response
@@ -201,12 +203,13 @@ export default function Routes({
   navigate,
   onNavigate,
 }: RoutesProps) {
+  const [reloadCount, {inc: reload}] = useCounter()
   const matchData = useRouteMatch(route, location)
   const {fullMatch} = matchData
   const lastRenderResult = useRef(<></>)
 
   const isLoadingLazyComponents = useLoadLazyComponents(fullMatch || []).loading
-  const routeData = useLoadRouteData(fullMatch || [], loader)
+  const routeData = useLoadRouteData(fullMatch || [], loader, reloadCount)
   const isLoadingRouteData = routeData.loading
   const isLoading = isLoadingRouteData || isLoadingLazyComponents
 
@@ -348,6 +351,8 @@ export default function Routes({
         navigate: (params: LocationParams = {}) => {
           navigate(url(params))
         },
+        reload,
+        reloadCount,
         relativePath: (path: string, referencePath?: string) => {
           return relativePath(
             path,
@@ -358,7 +363,7 @@ export default function Routes({
         matches,
       }
     },
-    [navigate],
+    [navigate, reload, reloadCount],
   )
 
   const createRouteContextValue = useCallback(

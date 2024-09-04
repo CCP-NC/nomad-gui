@@ -25,7 +25,7 @@ describe('RichTextEditor', async () => {
   it('initially renders with loading indicator', async () => {
     const layout = createLayout()
     mockData(true)
-    render(<Layout layout={layout} />)
+    await waitFor(() => render(<Layout layout={layout} />))
     expect(screen.queryByText('test_value')).not.toBeInTheDocument()
   })
 

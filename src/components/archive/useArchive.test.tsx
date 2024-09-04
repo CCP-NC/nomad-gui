@@ -300,9 +300,9 @@ describe('useArchiveProperty', () => {
     'sub_section/quantity',
     'repeating_sub_section/0/quantity',
     'sub_section/nested_sub_section/quantity',
-  ])('allows to change quantity %s', (path) => {
+  ])('allows to change %s', (path) => {
     const {result, rerender} = renderHook(() => useArchiveProperty(path))
-    result.current.change('upsert', 'new_value')
+    act(() => result.current.change('upsert', 'new_value'))
     rerender()
     expect(result.current.value).toEqual('new_value')
   })
@@ -314,16 +314,18 @@ describe('useArchiveProperty', () => {
     ['remove repeated sub section', 'repeated_sub_section', 'remove', [], 0],
   ])('allows to %s', (description, path, action, newValue, index) => {
     const {result, rerender} = renderHook(() => useArchiveProperty(path))
-    result.current.change(action as ArchiveChangeAction, newValue, index)
+    act(() =>
+      result.current.change(action as ArchiveChangeAction, newValue, index),
+    )
     rerender()
     expect(result.current.value).toEqual(newValue)
   })
 
   it('accumulates the latest change', () => {
     const {result, rerender} = renderHook(() => useArchiveProperty('quantity'))
-    result.current.change('upsert', 'newValue')
+    act(() => result.current.change('upsert', 'newValue'))
     rerender()
-    result.current.change('upsert', 'nextValue')
+    act(() => result.current.change('upsert', 'nextValue'))
     rerender()
     expect(result.current.value).toEqual('nextValue')
 
@@ -333,9 +335,9 @@ describe('useArchiveProperty', () => {
 
   it('does not accumulate unrelated changes', () => {
     const {result, rerender} = renderHook(() => useArchiveProperty('quantity'))
-    result.current.change('upsert', 'newValue')
+    act(() => result.current.change('upsert', 'newValue'))
     rerender()
-    result.current.change('remove', undefined)
+    act(() => result.current.change('remove', undefined))
     rerender()
     expect(result.current.value).toEqual(undefined)
 

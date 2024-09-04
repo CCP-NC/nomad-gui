@@ -12,6 +12,7 @@ export type UseDataForRouteParams<
   Response = unknown,
 > = UseDataParams<Request, Response> & {
   route?: Route<Request, Response>
+  reloadCount?: number
 }
 
 /**
@@ -28,6 +29,7 @@ export default function useDataForRoute<
   request,
   route,
   onFetch: onFetchForRoute,
+  reloadCount,
   ...useDataParams
 }: UseDataForRouteParams<Request, Response>): UseDataResult<Response> {
   const {match} = useRoute()
@@ -56,7 +58,8 @@ export default function useDataForRoute<
       const dataForRoute = getResponseForRoute(match, data)[match.length - 1]
       onFetchForRoute(dataForRoute as DefaultToObject<Response>)
     }
-  }, [onFetchForRoute, latestMatch])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onFetchForRoute, latestMatch, reloadCount])
 
   const {data, ...otherUseDataResults} = useData({
     request: fullRequest,

@@ -143,6 +143,16 @@ export type RouteData<
   navigate: (params: LocationParams<Search>) => void
 
   /**
+   * Reloads the data for the current routs and rerenders.
+   */
+  reload: () => void
+
+  /**
+   * A running counter for reloads. Can be used to update effects.
+   */
+  reloadCount: number
+
+  /**
    * Potentially turns the given absolute `path` string into a path string
    * that is relative to the current route location or a given `referencePath`.
    */

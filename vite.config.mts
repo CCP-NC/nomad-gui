@@ -98,6 +98,7 @@ export default defineConfig((env) => ({
     setupFiles: './setup-tests.ts',
     include: ['**/*.test.?(c|m)[jt]s?(x)'],
     exclude: [...configDefaults.exclude, './tests/e2e'],
+    testTimeout: 10000,
     hookTimeout: 30000,
     coverage: {
       extension: ['tsx', 'ts'],

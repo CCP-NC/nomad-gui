@@ -62,16 +62,6 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
     [change],
   )
 
-  // TODO remove after testing/debugging
-  // console.log(
-  //  '### render QuantityEditor for',
-  //  path,
-  //  'with value',
-  //  value,
-  //  'and',
-  //  loading,
-  //)
-
   // The quantity definition is not available until the data (which holds the
   // m_def) is loaded. This means we cannot create a default component spec here
   // to compute the right skeleton height and have to render with a standard size.

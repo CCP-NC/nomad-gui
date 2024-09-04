@@ -7,7 +7,7 @@ import useRender from './useRender'
 
 /**
  * This hook is similar to `useAsync` from `react-use` but it allows the function
- * to be undefined.The function is only (re-)called
+ * to be undefined. The function is only (re-)called
  * if it is defined and the dependencies have changed (i.e. the function has changed).
  *
  * @param fn The async function to call.
@@ -20,7 +20,9 @@ export default function useAsyncConditional<T extends FunctionReturningPromise>(
 ): AsyncState<PromiseType<ReturnType<T>>> {
   const render = useRender()
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const memoizedFn = useMemo(() => fn, [!!fn, ...deps])
+  const memoizedFn = useMemo(() => fn && (() => fn()), [!!fn, ...deps]) as
+    | T
+    | undefined
   const isMounted = useMountedState()
   const lastCallId = useRef(0)
   const lastCalledFn = useRef<T | undefined>()

@@ -1,4 +1,4 @@
-import {Button, IconButton} from '@mui/material'
+import {Box, Button, IconButton} from '@mui/material'
 import Grid from '@mui/material/Unstable_Grid2'
 import {PropsWithChildren, useCallback} from 'react'
 
@@ -102,15 +102,18 @@ function SubSectionComponent({
             </Item>
           ))}
         </Grid>
-        <Button
-          variant='contained'
-          sx={{marginTop: 2}}
-          onClick={handleAdd}
-          aria-label='add'
-          title='add'
-        >
-          {addButtonLabel}
-        </Button>
+        <Box sx={{display: 'flex', flexDirection: 'row'}}>
+          <Box sx={{flexGrow: 1}} />
+          <Button
+            variant='contained'
+            sx={{marginTop: 2}}
+            onClick={handleAdd}
+            aria-label='add'
+            title='add'
+          >
+            {addButtonLabel}
+          </Button>
+        </Box>
       </>
     )
   }
@@ -125,17 +128,21 @@ function SubSectionComponent({
 
   return (
     <layoutPropsContext.Provider
-      value={{
-        action: (
-          <IconButton
-            size='small'
-            onClick={() => handleRemove()}
-            aria-label='delete'
-          >
-            <Remove />
-          </IconButton>
-        ),
-      }}
+      value={
+        path === 'data' // TODO this is a hack to avoid the remove button in the root section
+          ? {}
+          : {
+              action: (
+                <IconButton
+                  size='small'
+                  onClick={() => handleRemove()}
+                  aria-label='delete'
+                >
+                  <Remove />
+                </IconButton>
+              ),
+            }
+      }
     >
       <SectionProvider path={path}>
         <Layout layout={layout} />

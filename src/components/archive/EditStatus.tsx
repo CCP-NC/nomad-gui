@@ -4,10 +4,12 @@ import {useAsyncFn} from 'react-use'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import entryRoute from '../../pages/entry/entryRoute'
 import {archiveEditApi} from '../../utils/api'
+import useRoute from '../routing/useRoute'
 import useRouteData from '../routing/useRouteData'
 import {useArchiveChanges} from './useArchive'
 
 export default function EditStatus() {
+  const {reload} = useRoute()
   const {entry_id} = useRouteData(entryRoute)
   const {changeStack, clearChangeStack} = useArchiveChanges()
 
@@ -29,9 +31,9 @@ export default function EditStatus() {
     })
 
     await archiveEditApi(entry_id as string, apiChanges)
-
     clearChangeStack()
-  }, [changeStack, clearChangeStack])
+    reload()
+  }, [changeStack, clearChangeStack, reload])
 
   return (
     <Button

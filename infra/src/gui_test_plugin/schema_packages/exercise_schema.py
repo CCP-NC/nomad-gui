@@ -35,9 +35,22 @@ class Exercise(Schema, PlotSection):
 
     def normalize(self, archive, logger):
         super().normalize(archive, logger)
+
+        if len(self.measurements) == 0:
+            self.measurements.append(Measurement())
+
+        measurements = [
+            (m.voltage.magnitude, m.current.magnitude)
+            for m in self.measurements
+            if m.voltage is not None and m.current is not None
+        ]
+
+        if len(measurements) == 0:
+            return
+
         plot = px.line(
-            x=[m.voltage.magnitude for m in self.measurements],
-            y=[m.current.magnitude for m in self.measurements],
+            x=[m[0] for m in measurements],
+            y=[m[1] for m in measurements],
             labels={'x': 'Voltage (V)', 'y': 'Current (A)'},
             title='Voltage over Current',
         )

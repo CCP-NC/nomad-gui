@@ -1,8 +1,8 @@
 import {Box, BoxProps} from '@mui/material'
 import Grid from '@mui/material/Unstable_Grid2'
 
-import {AbstractContainer, Item, LayoutItem} from './Layout'
-import {Layout} from './Layout'
+import {AbstractContainer, Item, Layout, LayoutItem} from './Layout'
+import useLayoutProps from './useLayoutProps'
 
 export type Container = AbstractContainer & {
   type: 'container'
@@ -12,14 +12,18 @@ export type Container = AbstractContainer & {
 export default function ContainerItem({layout}: {layout: LayoutItem}) {
   const container = layout as Container
   const {type, children, variant = 'grid', ...boxProps} = container
+  const {action} = useLayoutProps()
+
+  let contents
   if (variant === 'flex') {
-    return (
+    contents = (
       <Box
         {...boxProps}
         sx={{
           display: 'flex',
           flexDirection: 'row',
           gap: 2,
+          flexGrow: 1,
           ...boxProps?.sx,
         }}
       >
@@ -31,8 +35,8 @@ export default function ContainerItem({layout}: {layout: LayoutItem}) {
       </Box>
     )
   } else {
-    return (
-      <Grid container rowSpacing={2} columnSpacing={2}>
+    contents = (
+      <Grid container rowSpacing={2} columnSpacing={2} sx={{flexGrow: 1}}>
         {children.map((child, index) => (
           <Item layout={child} key={index}>
             <Layout layout={child} />
@@ -40,5 +44,23 @@ export default function ContainerItem({layout}: {layout: LayoutItem}) {
         ))}
       </Grid>
     )
+  }
+
+  if (action) {
+    return (
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'flexStart',
+          gap: 1,
+        }}
+      >
+        {contents}
+        {action}
+      </Box>
+    )
+  } else {
+    return contents
   }
 }

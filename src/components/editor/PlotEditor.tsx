@@ -19,20 +19,21 @@ export default function PlotEditor({layout}: {layout: LayoutItem}) {
     useArchiveProperty<
       {figure: {data: Plotly.Data[]; layout: Plotly.Layout}}[]
     >(path)
-  const plotElementRef = useRef<HTMLDivElement | null>(null)
+  const figureElementRef = useRef<HTMLDivElement | null>(null)
 
   const Plotly = useAsync(async () => {
     return await import('plotly.js-basic-dist-min')
   }, [])
 
+  const figure = value?.[0].figure
+
   useLayoutEffect(() => {
-    if (plotElementRef.current && value && Plotly.value) {
-      const plot = value[0].figure
+    if (figureElementRef.current && figure && Plotly.value) {
       Plotly.value.react(
-        plotElementRef.current,
-        plot.data,
+        figureElementRef.current,
+        figure.data,
         {
-          ...plot.layout,
+          ...figure.layout,
           title: undefined,
           margin: {l: 32, r: 16, t: 16, b: 32},
         },
@@ -41,12 +42,12 @@ export default function PlotEditor({layout}: {layout: LayoutItem}) {
         },
       )
     }
-  }, [plotElementRef, value, Plotly.value])
+  }, [figureElementRef, figure, Plotly.value])
 
-  const plotElement = <div ref={plotElementRef} />
+  const figureElement = <div ref={figureElementRef} />
 
   if (loading) {
-    return <Skeleton width={'100%'}>{plotElement}</Skeleton>
+    return <Skeleton width={'100%'}>{figureElement}</Skeleton>
   }
-  return plotElement
+  return figureElement
 }

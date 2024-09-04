@@ -129,7 +129,7 @@ function ListActions({
         {children}
         <Box sx={{flexGrow: 10}} />
         <Button
-          color='inherit'
+          color='primary'
           variant='contained'
           size='small'
           onClick={onAddItem}

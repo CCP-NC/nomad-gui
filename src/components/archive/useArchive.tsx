@@ -116,16 +116,16 @@ export class Archive {
 
     // translate the change into an ArchiveChange and keep the change in
     // this.changes and this.changeStack
+    let change
     if (index !== undefined) {
       assert(Array.isArray(value), 'Value must be an array for indexed changes')
-      const change = {
+      change = {
         path: `${path}/${index}`,
         new_value: action === 'remove' ? undefined : {...value[index]},
         action,
       } satisfies ArchiveChange
-      this.changeStack.push(change)
     } else {
-      const change = {
+      change = {
         path,
         new_value: action === 'remove' ? undefined : value,
         action,
@@ -141,10 +141,10 @@ export class Archive {
           return
         }
       }
-
-      this.changeStack.push(change)
-      this.changeListener.forEach((listener) => listener())
     }
+
+    this.changeStack.push(change)
+    this.changeListener.forEach((listener) => listener())
   }
 
   /**
@@ -209,10 +209,13 @@ export class Archive {
 
         if (isNaN(Number(key))) {
           // key might be the index within a repeating sub-section
-          assert(
-            propertyDefinition,
-            `MSectionResponse property ${key} in "${path}" without definition.`,
-          )
+          // TODO I removed the assertion for now. The graph API
+          // currently does not seem to include inherited properties in
+          // all_properties. This causes issues, e.g. with figure from FigureSection.
+          // assert(
+          //   propertyDefinition,
+          //   `MSectionResponse property ${key} in "${path}" without definition.`,
+          // )
         }
 
         if (response[key] === undefined) {
