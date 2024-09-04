@@ -1,3 +1,6 @@
+import plotly.express as px
+
+from nomad.datamodel.metainfo.plot import PlotSection, PlotlyFigure
 from nomad.datamodel.data import Schema
 from nomad.metainfo import (
     SchemaPackage,
@@ -17,7 +20,7 @@ class Measurement(MSection):
     current = Quantity(type=float, unit='A', description='Current of the measurement.')
 
 
-class Exercise(Schema):
+class Exercise(Schema, PlotSection):
     student_name = Quantity(type=str, description='Name of the student.')
     student_id = Quantity(type=str, description='ID of the student.')
     exercise_date = Quantity(type=Datetime, description='Date of the exercise.')
@@ -30,6 +33,18 @@ class Exercise(Schema):
 
     notes = Quantity(type=str, description='Notes of the experiment.')
 
+    def normalize(self, archive, logger):
+        super().normalize(archive, logger)
+        plot = px.line(
+            x=[m.voltage.magnitude for m in self.measurements],
+            y=[m.current.magnitude for m in self.measurements],
+            labels={'x': 'Voltage (V)', 'y': 'Current (A)'},
+            title='Voltage over Current',
+        )
+        self.figures.append(
+            PlotlyFigure(label='Voltage over Current', figure=plot.to_plotly_json())
+        )
+
     m_def = Section(
         a_layout={
             'type': 'container',
@@ -37,13 +52,13 @@ class Exercise(Schema):
                 {
                     'type': 'markdown',
                     'content': (
-                        '# Excersise 1: Pendumlum\n\n'
+                        '## Introduction\n\n'
                         'In this basic experiment, you are going to ...\n\n'
                     ),
                 },
                 {
                     'type': 'card',
-                    'xs': 4,
+                    'md': 4,
                     'title': 'About',
                     'children': [
                         {
@@ -65,7 +80,7 @@ class Exercise(Schema):
                 },
                 {
                     'type': 'card',
-                    'xs': 8,
+                    'md': 8,
                     'title': 'Measurements',
                     'children': [
                         {
@@ -76,13 +91,13 @@ class Exercise(Schema):
                                 'type': 'container',
                                 'children': [
                                     {
-                                        'xs': 6,
+                                        'sm': 6,
                                         'type': 'quantity',
                                         'property': 'voltage',
                                         'editable': True,
                                     },
                                     {
-                                        'xs': 6,
+                                        'sm': 6,
                                         'type': 'quantity',
                                         'property': 'current',
                                         'editable': True,
@@ -91,6 +106,18 @@ class Exercise(Schema):
                             },
                         }
                     ],
+                },
+                {
+                    'type': 'markdown',
+                    'content': ('## Analysis\n\n'),
+                },
+                {
+                    'type': 'richText',
+                    'property': 'notes',
+                },
+                {
+                    'type': 'plot',
+                    'property': 'figures',
                 },
             ],
         }

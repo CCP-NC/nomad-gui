@@ -1,19 +1,20 @@
-import {RegularBreakpoints} from '@mui/material'
-import Grid, {Grid2Props as GridProps} from '@mui/material/Unstable_Grid2'
-import React, {PropsWithChildren, useCallback} from 'react'
+import { RegularBreakpoints } from '@mui/material'
+import Grid, { Grid2Props as GridProps } from '@mui/material/Unstable_Grid2'
+import React, { PropsWithChildren, useCallback } from 'react'
 
 import ErrorBoundary from '../ErrorBoundary'
-import ElementItem, {Element} from '../editor/ElementItem'
-import ImagePreviewItem, {ImagePreview} from '../editor/ImagePreviewItem'
-import QuantityEditor, {Quantity} from '../editor/QuantityEditor'
-import RichTextEditor, {RichText} from '../editor/RichTextEditor'
-import SubSectionEditor, {SubSection} from '../editor/SubSectionEditor'
-import CardItem, {Card} from './CardItem'
-import ContainerItem, {Container} from './ContainerItem'
-import DividerItem, {Divider} from './DividerItem'
-import MarkdownItem, {Markdown} from './MarkdownItem'
-import TextItem, {Text} from './TextItem'
-import ValueItem, {Value} from './ValueItem'
+import ElementItem, { Element } from '../editor/ElementItem'
+import ImagePreviewItem, { ImagePreview } from '../editor/ImagePreviewItem'
+import PlotEditor, { Plot } from '../editor/PlotEditor'
+import QuantityEditor, { Quantity } from '../editor/QuantityEditor'
+import RichTextEditor, { RichText } from '../editor/RichTextEditor'
+import SubSectionEditor, { SubSection } from '../editor/SubSectionEditor'
+import CardItem, { Card } from './CardItem'
+import ContainerItem, { Container } from './ContainerItem'
+import DividerItem, { Divider } from './DividerItem'
+import MarkdownItem, { Markdown } from './MarkdownItem'
+import TextItem, { Text } from './TextItem'
+import ValueItem, { Value } from './ValueItem'
 
 const components = {
   text: TextItem,
@@ -27,6 +28,7 @@ const components = {
   richText: RichTextEditor,
   subSection: SubSectionEditor,
   imagePreview: ImagePreviewItem,
+  plot: PlotEditor,
 }
 
 export type LayoutItem =
@@ -41,6 +43,7 @@ export type LayoutItem =
   | RichText
   | SubSection
   | ImagePreview
+  | Plot
 
 export type AbstractItem = {
   type: string

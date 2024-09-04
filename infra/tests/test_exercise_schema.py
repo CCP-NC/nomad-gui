@@ -10,3 +10,4 @@ def test_exercise():
     archive = parse(path)[0]
     normalize_all(archive)
     assert archive.data is not None
+    assert len(archive.data.figures) == 1

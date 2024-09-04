@@ -5,6 +5,7 @@ import {useArchiveProperty} from '../archive/useArchive'
 import {LayoutItem} from '../layout/Layout'
 import Editor, {RichTextEditorProps} from '../richText/RichTextEditor'
 import {AbstractProperty, getLabel} from './PropertyEditor'
+import useSubSectionPath from './useSubSectionPath'
 
 export type RichText = AbstractProperty & {
   type: 'richText'
@@ -14,7 +15,8 @@ export type RichText = AbstractProperty & {
 export default function RichTextEditor({layout}: {layout: LayoutItem}) {
   const richText = layout as RichText
   const {property, props = {}} = richText
-  const {value, loading, change} = useArchiveProperty<string>(property)
+  const path = useSubSectionPath(property)
+  const {value, loading, change} = useArchiveProperty<string>(path)
   const initialValueRef = useRef<string | undefined>(undefined)
 
   const handleChange = useCallback(

@@ -468,7 +468,7 @@ export default function Routes({
   if (!fullMatch[fullMatch.length - 1].route.component && !isLoading) {
     return renderRootError(
       new RouteError(
-        `The matching route for ${location} does not provide a component to render.`,
+        `The matching route for ${location.path} does not provide a component to render.`,
       ),
     )
   }
