@@ -16,9 +16,42 @@ import {
 } from '../models/graphResponseModels'
 import {assert} from '../utils/utils'
 import {JSONObject, JSONValue, PageBasedPagination} from './../utils/types'
-import * as syntheticApiData from './syntheticApi.data.json'
+import * as syntheticApiDataNomad from './syntheticApi.nomad.data.json'
+import * as syntheticApiDataRandom from './syntheticApi.random.data.json'
 
-export const getData = () => syntheticApiData as unknown as JSONObject
+let data: JSONObject | undefined
+
+export const getData = () => {
+  if (data === undefined) {
+    const mockedApiData = import.meta.env.VITE_USE_MOCKED_API_DATA as
+      | 'nomad'
+      | 'random'
+    const pkgData = (mockedApiData === 'nomad'
+      ? syntheticApiDataNomad
+      : syntheticApiDataRandom) as unknown as {
+      metainfo: {[k: string]: JSONObject}
+    }
+    for (const pkgName of Object.keys(pkgData.metainfo)) {
+      if (pkgName.startsWith('m_')) {
+        continue
+      }
+      const pkg = pkgData.metainfo[pkgName]
+      if (Array.isArray(pkg.section_definitions)) {
+        const sectionDefs = {} as {[k: string]: JSONObject}
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        pkg.section_definitions.forEach((section: any, index: number) => {
+          if (section === null) {
+            return
+          }
+          sectionDefs[`${index}`] = section
+        })
+        pkg.section_definitions = sectionDefs
+      }
+    }
+    data = pkgData as JSONObject
+  }
+  return data
+}
 
 function getEffectivePagination(pagination: PageBasedPagination): {
   page: number

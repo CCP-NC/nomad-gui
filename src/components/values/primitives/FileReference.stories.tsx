@@ -1,7 +1,7 @@
 import type {Meta, StoryObj} from '@storybook/react'
 import {useCallback} from 'react'
 
-import apiData from '../../../mocks/syntheticApi.data.json'
+import apiData from '../../../mocks/syntheticApi.random.data.json'
 import CopyToClipboard from '../actions/CopyToClipboard'
 import List, {ListProps} from '../containers/List'
 import Value, {ValueProps} from '../containers/Value'

@@ -3,26 +3,36 @@ Content-Type: application/json
 
 {
     "uploads": {
-      "36gfPXfgTPG0DB_8BcVJyg": {
+      "*": {
+        "*": "*",
         "files": {
           "m_request": {
             "depth": 4,
+            "directive": "resolved",
             "pagination": {
               "page_size": 100
             }
-          }
+          },
+          "*" : "*"
         },
         "entries": {
+          "m_request": {
+            "pagination": {
+              "page_size": 100
+            }
+          },
           "*": {
-            "*": "*",
+            "*": "*", 
             "archive": {
+              "m_request": {
+                "directive": "plain",
+                "include_definition": "both"
+              },
               "m_def": {
-                  "m_request": {
-                  "directive": "resolved",
-                    "depth": 4
-                  },
-                  "all_properties": "*"
-               }
+                "m_request": {
+                  "directive": "plain"
+                }
+              }
             }
           }
         }

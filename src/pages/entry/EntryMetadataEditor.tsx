@@ -10,7 +10,10 @@ import {assert} from '../../utils/utils'
 import entryRoute from './entryRoute'
 
 function DatasetList({data}: {data: EntryResponse}) {
-  const value = data.metadata?.datasets as {dataset_name: string}[]
+  // TODO We should remove the "|| []" at some point. This is only there,
+  // to support the nomad generted synthetic API data which does not have
+  // the datasets.
+  const value = (data.metadata?.datasets as {dataset_name: string}[]) || []
   assert(value !== undefined, 'datasets are required')
   // TODO: It might be better to implement this with a special primitive value
   // component instead of a custom component. Especially, if this should
