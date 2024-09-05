@@ -1,12 +1,31 @@
-POST http://localhost:8000/fairdi/nomad/latest/api/v1/graph/query
+POST http://localhost:8000/fairdi/nomad/latest/api/v1/graph/raw_query
 Content-Type: application/json
 
 {
-    "metainfo": {
-        "nomad.datamodel.data": {
-            "section_definitions": "*"
+    "uploads": {
+      "36gfPXfgTPG0DB_8BcVJyg": {
+        "files": {
+          "m_request": {
+            "depth": 4,
+            "pagination": {
+              "page_size": 100
+            }
+          }
+        },
+        "entries": {
+          "*": {
+            "*": "*",
+            "archive": {
+              "m_def": {
+                  "m_request": {
+                  "directive": "resolved",
+                    "depth": 4
+                  },
+                  "all_properties": "*"
+               }
+            }
+          }
         }
+      }
     }
 }
-
-

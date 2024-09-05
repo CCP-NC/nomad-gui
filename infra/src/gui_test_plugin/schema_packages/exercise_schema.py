@@ -10,6 +10,7 @@ from nomad.metainfo import (
     SubSection,
     Datetime,
 )
+from nomad.utils import strip
 
 
 m_package = SchemaPackage()
@@ -63,11 +64,33 @@ class Exercise(Schema, PlotSection):
             'type': 'container',
             'children': [
                 {
-                    'type': 'markdown',
-                    'content': (
-                        '## Introduction\n\n'
-                        'In this basic experiment, you are going to ...\n\n'
-                    ),
+                    'md': 8,
+                    'type': 'container',
+                    'children': [
+                        {
+                            'type': 'markdown',
+                            'content': strip("""
+                        ## Introduction
+
+                        Ohm's Law is a fundamental relationship in electrical
+                        circuits, stating that the current flowing through a
+                        conductor is directly proportional to the voltage applied
+                        across it. In other words, the resistance of a conductor
+                        remains constant as long as its temperature and other
+                        physical conditions remain unchanged.
+
+                        In this experiment, you will verify Ohm's Law by measuring
+                        the current flowing through a resistor at different applied
+                        voltages. By plotting the current against the voltage,
+                        you should obtain a linear relationship, the slope of
+                        which represents the resistance of the resistor.
+                    """),
+                        },
+                        {
+                            'type': 'image',
+                            'src': 'https://www.tehencom.com/Companies/Keithley/DMM6500/Keithley_DMM6500_XL.jpg',
+                        },
+                    ],
                 },
                 {
                     'type': 'card',
@@ -121,8 +144,38 @@ class Exercise(Schema, PlotSection):
                     ],
                 },
                 {
+                    'md': 4,
                     'type': 'markdown',
-                    'content': ('## Analysis\n\n'),
+                    'content': strip("""
+                        ## Materials
+                        - Power supply
+                        - Resistor
+                        - Ammeter
+                        - Voltmeter
+                        - Switch
+                        - Connecting wires
+
+                        ## Procedure
+
+                        1. Connect the resistor to the power supply.
+                        2. Set the power supply to the desired voltage.
+                        3. Measure the current flowing through the resistor.
+                        4. Record the voltage and current values.
+                        5. Repeat steps 2-4 for different voltages.
+                    """),
+                },
+                {
+                    'type': 'markdown',
+                    'content': strip("""
+                        ## Analysis and Discussion
+
+                        - Is the relationship between voltage and current linear?
+                        - What is the value of the resistance obtained from the slope of the graph?
+                        - How does your calculated resistance compare to the known value of the resistor (if available)?
+                        - What are the possible sources of error in the experiment? How could these errors be minimized?
+
+                        Write down your notes and observations in the field below.
+                    """),
                 },
                 {
                     'type': 'richText',

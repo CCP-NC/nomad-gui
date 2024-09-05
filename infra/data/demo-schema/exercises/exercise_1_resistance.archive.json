@@ -1,19 +1,12 @@
 {
   "data": {
     "m_def": "gui_test_plugin.schema_packages.exercise_schema.Exercise",
-    "measurements": [
-      {
-        "voltage": 1,
-        "current": 2
-      },
-      {
-        "voltage": 2,
-        "current": 4
-      },
-      {
-        "voltage": 3,
-        "current": 6
-      }
+    "measurements": [{}]
+  },
+  "metadata": {
+    "entry_name": "Exercise 1: Resistance",
+    "references": [
+      "https://moodle.hu-berlin.de/course/search.php?areaids=core_course-course&q=Praktikum+Physik"
     ]
   }
 }
