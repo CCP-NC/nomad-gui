@@ -9,8 +9,8 @@
         "page_after_value": null,
         "page": 1,
         "page_offset": null,
-        "total": 1,
-        "next_page_after_value": "vkN3h-IpSgyfqTuNjJgPkg",
+        "total": 3,
+        "next_page_after_value": "WZSYIQpRQeGD6q8QJSAALQ",
         "page_url": null,
         "next_page_url": null,
         "prev_page_url": null,
@@ -81,358 +81,6 @@
           "is_oasis_admin": false
         }
       ],
-      "files": {
-        "m_is": "Directory",
-        "m_response": {
-          "directive": "resolved",
-          "include": ["*"],
-          "depth": 4,
-          "pagination": {
-            "page_size": 100,
-            "order": "asc",
-            "total": 21
-          }
-        },
-        "authors": {
-          "m_is": "Directory",
-          "lauri.archive.yaml": {
-            "path": "authors/lauri.archive.yaml",
-            "size": 306,
-            "m_is": "File",
-            "entry": {
-              "process_running": false,
-              "current_process": "process_entry",
-              "process_status": "SUCCESS",
-              "last_status_message": "Process process_entry completed successfully",
-              "errors": [],
-              "warnings": [],
-              "complete_time": "2024-09-05T15:46:07.497000",
-              "entry_id": "64zHL7Gva-sUhaoxxMUnZyX2SSmI",
-              "entry_create_time": "2024-09-05T15:46:06.662000",
-              "mainfile_key": null,
-              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
-              "parser_name": "parsers/archive",
-              "mainfile_path": "authors/lauri.archive.yaml"
-            }
-          },
-          "markus.archive.yaml": {
-            "path": "authors/markus.archive.yaml",
-            "size": 2628,
-            "m_is": "File",
-            "entry": {
-              "process_running": false,
-              "current_process": "process_entry",
-              "process_status": "SUCCESS",
-              "last_status_message": "Process process_entry completed successfully",
-              "errors": [],
-              "warnings": [],
-              "complete_time": "2024-09-05T15:46:07.502000",
-              "entry_id": "kloEmOq3obOrblFZlYQOLU_tzCTo",
-              "entry_create_time": "2024-09-05T15:46:06.667000",
-              "mainfile_key": null,
-              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
-              "parser_name": "parsers/archive",
-              "mainfile_path": "authors/markus.archive.yaml"
-            }
-          },
-          "pepe.archive.yaml": {
-            "path": "authors/pepe.archive.yaml",
-            "size": 306,
-            "m_is": "File",
-            "entry": {
-              "process_running": false,
-              "current_process": "process_entry",
-              "process_status": "SUCCESS",
-              "last_status_message": "Process process_entry completed successfully",
-              "errors": [],
-              "warnings": [],
-              "complete_time": "2024-09-05T15:46:07.500000",
-              "entry_id": "IqJlieKAh3QFEBSieexziTxyaxop",
-              "entry_create_time": "2024-09-05T15:46:06.670000",
-              "mainfile_key": null,
-              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
-              "parser_name": "parsers/archive",
-              "mainfile_path": "authors/pepe.archive.yaml"
-            }
-          }
-        },
-        "data": {
-          "m_is": "Directory",
-          "(Cs,MA)_3Sb_2I_9.archive.json": {
-            "path": "data/(Cs,MA)_3Sb_2I_9.archive.json",
-            "size": 62,
-            "m_is": "File",
-            "entry": {
-              "process_running": false,
-              "current_process": "process_entry",
-              "process_status": "SUCCESS",
-              "last_status_message": "Process process_entry completed successfully",
-              "errors": [],
-              "warnings": [],
-              "complete_time": "2024-09-05T15:46:07.497000",
-              "entry_id": "W5uep8RGb-QmxGpWB1vytGGiPJK4",
-              "entry_create_time": "2024-09-05T15:46:06.671000",
-              "mainfile_key": null,
-              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
-              "parser_name": "parsers/archive",
-              "mainfile_path": "data/(Cs,MA)_3Sb_2I_9.archive.json"
-            }
-          },
-          "(FAPbI_3)(1-x)(MAPbBr_3)(x).archive.json": {
-            "path": "data/(FAPbI_3)(1-x)(MAPbBr_3)(x).archive.json",
-            "size": 62,
-            "m_is": "File",
-            "entry": {
-              "process_running": false,
-              "current_process": "process_entry",
-              "process_status": "SUCCESS",
-              "last_status_message": "Process process_entry completed successfully",
-              "errors": [],
-              "warnings": [],
-              "complete_time": "2024-09-05T15:46:07.493000",
-              "entry_id": "FR4a45IC7XIUmxvfUoia9ZaPQUiW",
-              "entry_create_time": "2024-09-05T15:46:06.673000",
-              "mainfile_key": null,
-              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
-              "parser_name": "parsers/archive",
-              "mainfile_path": "data/(FAPbI_3)(1-x)(MAPbBr_3)(x).archive.json"
-            }
-          },
-          "BA_2SnS_4.archive.json": {
-            "path": "data/BA_2SnS_4.archive.json",
-            "size": 62,
-            "m_is": "File",
-            "entry": {
-              "process_running": false,
-              "current_process": "process_entry",
-              "process_status": "SUCCESS",
-              "last_status_message": "Process process_entry completed successfully",
-              "errors": [],
-              "warnings": [],
-              "complete_time": "2024-09-05T15:46:07.495000",
-              "entry_id": "OySt4kjyXDmh0ZlH808oPEHpaWx9",
-              "entry_create_time": "2024-09-05T15:46:06.674000",
-              "mainfile_key": null,
-              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
-              "parser_name": "parsers/archive",
-              "mainfile_path": "data/BA_2SnS_4.archive.json"
-            }
-          },
-          "CH_3NH_3Pb(Cl_(1-x)I_x)_3.archive.json": {
-            "path": "data/CH_3NH_3Pb(Cl_(1-x)I_x)_3.archive.json",
-            "size": 62,
-            "m_is": "File",
-            "entry": {
-              "process_running": false,
-              "current_process": "process_entry",
-              "process_status": "SUCCESS",
-              "last_status_message": "Process process_entry completed successfully",
-              "errors": [],
-              "warnings": [],
-              "complete_time": "2024-09-05T15:46:07.496000",
-              "entry_id": "SM6qwN25IU0Sv2vbihKkej5aMzzC",
-              "entry_create_time": "2024-09-05T15:46:06.676000",
-              "mainfile_key": null,
-              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
-              "parser_name": "parsers/archive",
-              "mainfile_path": "data/CH_3NH_3Pb(Cl_(1-x)I_x)_3.archive.json"
-            }
-          },
-          "CH_3NH_3PbI_3.archive.json": {
-            "path": "data/CH_3NH_3PbI_3.archive.json",
-            "size": 62,
-            "m_is": "File",
-            "entry": {
-              "process_running": false,
-              "current_process": "process_entry",
-              "process_status": "SUCCESS",
-              "last_status_message": "Process process_entry completed successfully",
-              "errors": [],
-              "warnings": [],
-              "complete_time": "2024-09-05T15:46:07.536000",
-              "entry_id": "PWB6HPxebWY5LPzYZ1KmLgl_tCiw",
-              "entry_create_time": "2024-09-05T15:46:06.677000",
-              "mainfile_key": null,
-              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
-              "parser_name": "parsers/archive",
-              "mainfile_path": "data/CH_3NH_3PbI_3.archive.json"
-            }
-          },
-          "CH_3NH_3Sn(Se_(1-x)S_x)_3.archive.json": {
-            "path": "data/CH_3NH_3Sn(Se_(1-x)S_x)_3.archive.json",
-            "size": 62,
-            "m_is": "File",
-            "entry": {
-              "process_running": false,
-              "current_process": "process_entry",
-              "process_status": "SUCCESS",
-              "last_status_message": "Process process_entry completed successfully",
-              "errors": [],
-              "warnings": [],
-              "complete_time": "2024-09-05T15:46:07.660000",
-              "entry_id": "AFbBVZe4ueM01qxoQo-L-9W8UBd3",
-              "entry_create_time": "2024-09-05T15:46:06.678000",
-              "mainfile_key": null,
-              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
-              "parser_name": "parsers/archive",
-              "mainfile_path": "data/CH_3NH_3Sn(Se_(1-x)S_x)_3.archive.json"
-            }
-          },
-          "CsSnI_3.archive.json": {
-            "path": "data/CsSnI_3.archive.json",
-            "size": 62,
-            "m_is": "File",
-            "entry": {
-              "process_running": false,
-              "current_process": "process_entry",
-              "process_status": "SUCCESS",
-              "last_status_message": "Process process_entry completed successfully",
-              "errors": [],
-              "warnings": [],
-              "complete_time": "2024-09-05T15:46:07.776000",
-              "entry_id": "kOLdrX6zv5fWGFbK5qh1K2wPt_dj",
-              "entry_create_time": "2024-09-05T15:46:06.679000",
-              "mainfile_key": null,
-              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
-              "parser_name": "parsers/archive",
-              "mainfile_path": "data/CsSnI_3.archive.json"
-            }
-          },
-          "Cs_2AgBiBr_6.archive.json": {
-            "path": "data/Cs_2AgBiBr_6.archive.json",
-            "size": 62,
-            "m_is": "File",
-            "entry": {
-              "process_running": false,
-              "current_process": "process_entry",
-              "process_status": "SUCCESS",
-              "last_status_message": "Process process_entry completed successfully",
-              "errors": [],
-              "warnings": [],
-              "complete_time": "2024-09-05T15:46:07.889000",
-              "entry_id": "y878mQoCR7fMW0fU8_KxdjibMBBW",
-              "entry_create_time": "2024-09-05T15:46:06.681000",
-              "mainfile_key": null,
-              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
-              "parser_name": "parsers/archive",
-              "mainfile_path": "data/Cs_2AgBiBr_6.archive.json"
-            }
-          },
-          "FAPb(I_(1-x)Br_x)_3.archive.json": {
-            "path": "data/FAPb(I_(1-x)Br_x)_3.archive.json",
-            "size": 62,
-            "m_is": "File",
-            "entry": {
-              "process_running": false,
-              "current_process": "process_entry",
-              "process_status": "SUCCESS",
-              "last_status_message": "Process process_entry completed successfully",
-              "errors": [],
-              "warnings": [],
-              "complete_time": "2024-09-05T15:46:07.890000",
-              "entry_id": "NG3MRc7_UbpaYOJ6FUN_ht6Oznqg",
-              "entry_create_time": "2024-09-05T15:46:06.682000",
-              "mainfile_key": null,
-              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
-              "parser_name": "parsers/archive",
-              "mainfile_path": "data/FAPb(I_(1-x)Br_x)_3.archive.json"
-            }
-          },
-          "MAPbBr_3Cl.archive.json": {
-            "path": "data/MAPbBr_3Cl.archive.json",
-            "size": 62,
-            "m_is": "File",
-            "entry": {
-              "process_running": false,
-              "current_process": "process_entry",
-              "process_status": "SUCCESS",
-              "last_status_message": "Process process_entry completed successfully",
-              "errors": [],
-              "warnings": [],
-              "complete_time": "2024-09-05T15:46:07.924000",
-              "entry_id": "3-U64PyoCJYFZZx4CHaylw8aWV6K",
-              "entry_create_time": "2024-09-05T15:46:06.683000",
-              "mainfile_key": null,
-              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
-              "parser_name": "parsers/archive",
-              "mainfile_path": "data/MAPbBr_3Cl.archive.json"
-            }
-          },
-          "generate.sh": {
-            "path": "data/generate.sh",
-            "size": 583,
-            "m_is": "File"
-          },
-          "template.archive.json": {
-            "path": "data/template.archive.json",
-            "size": 62,
-            "m_is": "File",
-            "entry": {
-              "process_running": false,
-              "current_process": "process_entry",
-              "process_status": "SUCCESS",
-              "last_status_message": "Process process_entry completed successfully",
-              "errors": [],
-              "warnings": [],
-              "complete_time": "2024-09-05T15:46:07.926000",
-              "entry_id": "W9sj_foYXN87ZxOISLLcrgOwNsA8",
-              "entry_create_time": "2024-09-05T15:46:06.685000",
-              "mainfile_key": null,
-              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
-              "parser_name": "parsers/archive",
-              "mainfile_path": "data/template.archive.json"
-            }
-          }
-        },
-        "exercises": {
-          "m_is": "Directory",
-          "exercise_1_resistance.archive.json": {
-            "path": "exercises/exercise_1_resistance.archive.json",
-            "size": 309,
-            "m_is": "File",
-            "entry": {
-              "process_running": false,
-              "current_process": "process_entry",
-              "process_status": "SUCCESS",
-              "last_status_message": "Process process_entry completed successfully",
-              "errors": [],
-              "warnings": [],
-              "complete_time": "2024-09-05T15:46:07.934000",
-              "entry_id": "A3uzjPiyJQSVhTrgaC8rAUgh066T",
-              "entry_create_time": "2024-09-05T15:46:06.687000",
-              "mainfile_key": null,
-              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
-              "parser_name": "parsers/archive",
-              "mainfile_path": "exercises/exercise_1_resistance.archive.json"
-            }
-          },
-          "exercise_1_resistance_completed.archive.json": {
-            "path": "exercises/exercise_1_resistance_completed.archive.json",
-            "size": 5139,
-            "m_is": "File",
-            "entry": {
-              "process_running": false,
-              "current_process": "process_entry",
-              "process_status": "SUCCESS",
-              "last_status_message": "Process process_entry completed successfully",
-              "errors": [],
-              "warnings": [],
-              "complete_time": "2024-09-05T15:46:08.672000",
-              "entry_id": "j802KSBBvW32lrk-6q-Iz9dy7xRl",
-              "entry_create_time": "2024-09-05T15:46:06.688000",
-              "mainfile_key": null,
-              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
-              "parser_name": "parsers/archive",
-              "mainfile_path": "exercises/exercise_1_resistance_completed.archive.json"
-            }
-          }
-        },
-        "README.md": {
-          "path": "README.md",
-          "size": 978,
-          "m_is": "File"
-        }
-      },
       "entries": {
         "m_response": {
           "include": ["*"],
@@ -472,7 +120,7 @@
             "processing_logs": [
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "event": "Executing celery task",
                 "proc": "Entry",
@@ -485,7 +133,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.013019084930419922",
                 "input_size": "306",
@@ -501,7 +149,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "MetainfoNormalizer",
                 "step": "MetainfoNormalizer",
@@ -516,7 +164,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.002149820327758789",
                 "input_size": "306",
@@ -533,7 +181,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "ResultsNormalizer",
                 "step": "ResultsNormalizer",
@@ -548,7 +196,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.003368854522705078",
                 "input_size": "306",
@@ -565,7 +213,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0038220882415771484",
                 "event": "entry metadata saved",
@@ -579,7 +227,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.32042694091796875",
                 "event": "entry metadata indexed",
@@ -873,7 +521,7 @@
             "processing_logs": [
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "event": "Executing celery task",
                 "proc": "Entry",
@@ -886,7 +534,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.015439987182617188",
                 "input_size": "2628",
@@ -902,7 +550,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "MetainfoNormalizer",
                 "step": "MetainfoNormalizer",
@@ -917,7 +565,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0019450187683105469",
                 "input_size": "2628",
@@ -934,7 +582,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "ResultsNormalizer",
                 "step": "ResultsNormalizer",
@@ -949,7 +597,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.002501964569091797",
                 "input_size": "2628",
@@ -966,7 +614,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.002370119094848633",
                 "event": "entry metadata saved",
@@ -980,7 +628,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.3512098789215088",
                 "event": "entry metadata indexed",
@@ -1439,7 +1087,7 @@
             "processing_logs": [
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "event": "Executing celery task",
                 "proc": "Entry",
@@ -1452,7 +1100,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.014660120010375977",
                 "input_size": "306",
@@ -1468,7 +1116,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "MetainfoNormalizer",
                 "step": "MetainfoNormalizer",
@@ -1483,7 +1131,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.002866983413696289",
                 "input_size": "306",
@@ -1500,7 +1148,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "ResultsNormalizer",
                 "step": "ResultsNormalizer",
@@ -1515,7 +1163,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.004136323928833008",
                 "input_size": "306",
@@ -1532,7 +1180,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0040209293365478516",
                 "event": "entry metadata saved",
@@ -1546,7 +1194,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.3212251663208008",
                 "event": "entry metadata indexed",
@@ -1840,7 +1488,7 @@
             "processing_logs": [
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "event": "Executing celery task",
                 "proc": "Entry",
@@ -1853,7 +1501,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0005042552947998047",
                 "input_size": "62",
@@ -1869,7 +1517,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "MetainfoNormalizer",
                 "step": "MetainfoNormalizer",
@@ -1884,7 +1532,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0021708011627197266",
                 "input_size": "62",
@@ -1901,7 +1549,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "ResultsNormalizer",
                 "step": "ResultsNormalizer",
@@ -1916,7 +1564,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0013391971588134766",
                 "input_size": "62",
@@ -1933,7 +1581,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0009889602661132812",
                 "event": "entry metadata saved",
@@ -1947,7 +1595,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.3530271053314209",
                 "event": "entry metadata indexed",
@@ -2167,7 +1815,7 @@
             "processing_logs": [
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "event": "Executing celery task",
                 "proc": "Entry",
@@ -2180,7 +1828,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0004570484161376953",
                 "input_size": "62",
@@ -2196,7 +1844,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "MetainfoNormalizer",
                 "step": "MetainfoNormalizer",
@@ -2211,7 +1859,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0015947818756103516",
                 "input_size": "62",
@@ -2228,7 +1876,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "ResultsNormalizer",
                 "step": "ResultsNormalizer",
@@ -2243,7 +1891,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0017137527465820312",
                 "input_size": "62",
@@ -2260,7 +1908,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0009710788726806641",
                 "event": "entry metadata saved",
@@ -2274,7 +1922,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.3374342918395996",
                 "event": "entry metadata indexed",
@@ -2494,7 +2142,7 @@
             "processing_logs": [
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "event": "Executing celery task",
                 "proc": "Entry",
@@ -2507,7 +2155,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0007197856903076172",
                 "input_size": "62",
@@ -2523,7 +2171,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "MetainfoNormalizer",
                 "step": "MetainfoNormalizer",
@@ -2538,7 +2186,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.001605987548828125",
                 "input_size": "62",
@@ -2555,7 +2203,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "ResultsNormalizer",
                 "step": "ResultsNormalizer",
@@ -2570,7 +2218,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.001024007797241211",
                 "input_size": "62",
@@ -2587,7 +2235,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.001669168472290039",
                 "event": "entry metadata saved",
@@ -2601,7 +2249,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.3544948101043701",
                 "event": "entry metadata indexed",
@@ -2821,7 +2469,7 @@
             "processing_logs": [
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "event": "Executing celery task",
                 "proc": "Entry",
@@ -2834,7 +2482,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0013740062713623047",
                 "input_size": "62",
@@ -2850,7 +2498,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "MetainfoNormalizer",
                 "step": "MetainfoNormalizer",
@@ -2865,7 +2513,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0036668777465820312",
                 "input_size": "62",
@@ -2882,7 +2530,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "ResultsNormalizer",
                 "step": "ResultsNormalizer",
@@ -2897,7 +2545,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0006220340728759766",
                 "input_size": "62",
@@ -2914,7 +2562,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0009739398956298828",
                 "event": "entry metadata saved",
@@ -2928,7 +2576,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.3344099521636963",
                 "event": "entry metadata indexed",
@@ -3148,7 +2796,7 @@
             "processing_logs": [
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "event": "Executing celery task",
                 "proc": "Entry",
@@ -3161,7 +2809,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.00042891502380371094",
                 "input_size": "62",
@@ -3177,7 +2825,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "MetainfoNormalizer",
                 "step": "MetainfoNormalizer",
@@ -3192,7 +2840,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0013937950134277344",
                 "input_size": "62",
@@ -3209,7 +2857,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "ResultsNormalizer",
                 "step": "ResultsNormalizer",
@@ -3224,7 +2872,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0009648799896240234",
                 "input_size": "62",
@@ -3241,7 +2889,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0009598731994628906",
                 "event": "entry metadata saved",
@@ -3255,7 +2903,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.3446848392486572",
                 "event": "entry metadata indexed",
@@ -3475,7 +3123,7 @@
             "processing_logs": [
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "event": "Executing celery task",
                 "proc": "Entry",
@@ -3488,7 +3136,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0002028942108154297",
                 "input_size": "62",
@@ -3504,7 +3152,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "MetainfoNormalizer",
                 "step": "MetainfoNormalizer",
@@ -3519,7 +3167,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0008227825164794922",
                 "input_size": "62",
@@ -3536,7 +3184,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "ResultsNormalizer",
                 "step": "ResultsNormalizer",
@@ -3551,7 +3199,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0005669593811035156",
                 "input_size": "62",
@@ -3568,7 +3216,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0010256767272949219",
                 "event": "entry metadata saved",
@@ -3582,7 +3230,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0054547786712646484",
                 "event": "entry metadata indexed",
@@ -3802,7 +3450,7 @@
             "processing_logs": [
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "event": "Executing celery task",
                 "proc": "Entry",
@@ -3815,7 +3463,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.00020694732666015625",
                 "input_size": "62",
@@ -3831,7 +3479,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "MetainfoNormalizer",
                 "step": "MetainfoNormalizer",
@@ -3846,7 +3494,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0008971691131591797",
                 "input_size": "62",
@@ -3863,7 +3511,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "ResultsNormalizer",
                 "step": "ResultsNormalizer",
@@ -3878,7 +3526,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0006248950958251953",
                 "input_size": "62",
@@ -3895,7 +3543,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0010821819305419922",
                 "event": "entry metadata saved",
@@ -3909,7 +3557,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.006507158279418945",
                 "event": "entry metadata indexed",
@@ -4129,7 +3777,7 @@
             "processing_logs": [
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "event": "Executing celery task",
                 "proc": "Entry",
@@ -4142,7 +3790,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.00024080276489257812",
                 "input_size": "62",
@@ -4158,7 +3806,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "MetainfoNormalizer",
                 "step": "MetainfoNormalizer",
@@ -4173,7 +3821,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0010433197021484375",
                 "input_size": "62",
@@ -4190,7 +3838,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "ResultsNormalizer",
                 "step": "ResultsNormalizer",
@@ -4205,7 +3853,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0006952285766601562",
                 "input_size": "62",
@@ -4222,7 +3870,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0011680126190185547",
                 "event": "entry metadata saved",
@@ -4236,7 +3884,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.006453990936279297",
                 "event": "entry metadata indexed",
@@ -4456,7 +4104,7 @@
             "processing_logs": [
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "event": "Executing celery task",
                 "proc": "Entry",
@@ -4469,7 +4117,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.00023484230041503906",
                 "input_size": "62",
@@ -4485,7 +4133,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "MetainfoNormalizer",
                 "step": "MetainfoNormalizer",
@@ -4500,7 +4148,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0010569095611572266",
                 "input_size": "62",
@@ -4517,7 +4165,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "ResultsNormalizer",
                 "step": "ResultsNormalizer",
@@ -4532,7 +4180,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0006511211395263672",
                 "input_size": "62",
@@ -4549,7 +4197,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0011548995971679688",
                 "event": "entry metadata saved",
@@ -4563,7 +4211,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.006084918975830078",
                 "event": "entry metadata indexed",
@@ -4783,7 +4431,7 @@
             "processing_logs": [
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "event": "Executing celery task",
                 "proc": "Entry",
@@ -4796,7 +4444,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.00023293495178222656",
                 "input_size": "62",
@@ -4812,7 +4460,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "MetainfoNormalizer",
                 "step": "MetainfoNormalizer",
@@ -4827,7 +4475,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.000865936279296875",
                 "input_size": "62",
@@ -4844,7 +4492,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "ResultsNormalizer",
                 "step": "ResultsNormalizer",
@@ -4859,7 +4507,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0006239414215087891",
                 "input_size": "62",
@@ -4876,7 +4524,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0010428428649902344",
                 "event": "entry metadata saved",
@@ -4890,7 +4538,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.005738258361816406",
                 "event": "entry metadata indexed",
@@ -5110,7 +4758,7 @@
             "processing_logs": [
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "event": "Executing celery task",
                 "proc": "Entry",
@@ -5123,7 +4771,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0002129077911376953",
                 "input_size": "62",
@@ -5139,7 +4787,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "MetainfoNormalizer",
                 "step": "MetainfoNormalizer",
@@ -5154,7 +4802,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0009589195251464844",
                 "input_size": "62",
@@ -5171,7 +4819,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "ResultsNormalizer",
                 "step": "ResultsNormalizer",
@@ -5186,7 +4834,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0005753040313720703",
                 "input_size": "62",
@@ -5203,7 +4851,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0009920597076416016",
                 "event": "entry metadata saved",
@@ -5217,7 +4865,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0050432682037353516",
                 "event": "entry metadata indexed",
@@ -5437,7 +5085,7 @@
             "processing_logs": [
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "event": "Executing celery task",
                 "proc": "Entry",
@@ -5450,7 +5098,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.004179954528808594",
                 "input_size": "309",
@@ -5466,7 +5114,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "MetainfoNormalizer",
                 "step": "MetainfoNormalizer",
@@ -5481,7 +5129,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0007958412170410156",
                 "input_size": "309",
@@ -5498,7 +5146,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "ResultsNormalizer",
                 "step": "ResultsNormalizer",
@@ -5513,7 +5161,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0005948543548583984",
                 "input_size": "309",
@@ -5530,7 +5178,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0011451244354248047",
                 "event": "entry metadata saved",
@@ -5544,7 +5192,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.005689859390258789",
                 "event": "entry metadata indexed",
@@ -5789,7 +5437,7 @@
             "processing_logs": [
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "event": "Executing celery task",
                 "proc": "Entry",
@@ -5802,7 +5450,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.007105112075805664",
                 "input_size": "5139",
@@ -5818,7 +5466,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "MetainfoNormalizer",
                 "step": "MetainfoNormalizer",
@@ -5833,7 +5481,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.7104840278625488",
                 "input_size": "5139",
@@ -5850,7 +5498,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "normalizer": "ResultsNormalizer",
                 "step": "ResultsNormalizer",
@@ -5865,7 +5513,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0004489421844482422",
                 "input_size": "5139",
@@ -5882,7 +5530,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.0018398761749267578",
                 "event": "entry metadata saved",
@@ -5896,7 +5544,7 @@
               },
               {
                 "m_def": {
-                  "m_def": {}
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
                 },
                 "exec_time": "0.026537179946899414",
                 "event": "entry metadata indexed",
@@ -5924,7 +5572,7 @@
                   "label": "Voltage over Current",
                   "figure": {
                     "m_def": {
-                      "m_def": {}
+                      "m_def": "metainfo/nomad.datamodel.metainfo.plot/section_definitions/2/quantities/0"
                     },
                     "data": [
                       {
@@ -6910,6 +6558,1943 @@
               }
             }
           }
+        }
+      },
+      "files": {
+        "m_is": "Directory",
+        "m_response": {
+          "directive": "resolved",
+          "include": ["*"],
+          "depth": 4,
+          "pagination": {
+            "page_size": 100,
+            "order": "asc",
+            "total": 21
+          }
+        },
+        "authors": {
+          "m_is": "Directory",
+          "lauri.archive.yaml": {
+            "path": "authors/lauri.archive.yaml",
+            "size": 306,
+            "m_is": "File",
+            "entry": {
+              "process_running": false,
+              "current_process": "process_entry",
+              "process_status": "SUCCESS",
+              "last_status_message": "Process process_entry completed successfully",
+              "errors": [],
+              "warnings": [],
+              "complete_time": "2024-09-05T15:46:07.497000",
+              "entry_id": "64zHL7Gva-sUhaoxxMUnZyX2SSmI",
+              "entry_create_time": "2024-09-05T15:46:06.662000",
+              "mainfile_key": null,
+              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
+              "parser_name": "parsers/archive",
+              "mainfile_path": "authors/lauri.archive.yaml"
+            }
+          },
+          "markus.archive.yaml": {
+            "path": "authors/markus.archive.yaml",
+            "size": 2628,
+            "m_is": "File",
+            "entry": {
+              "process_running": false,
+              "current_process": "process_entry",
+              "process_status": "SUCCESS",
+              "last_status_message": "Process process_entry completed successfully",
+              "errors": [],
+              "warnings": [],
+              "complete_time": "2024-09-05T15:46:07.502000",
+              "entry_id": "kloEmOq3obOrblFZlYQOLU_tzCTo",
+              "entry_create_time": "2024-09-05T15:46:06.667000",
+              "mainfile_key": null,
+              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
+              "parser_name": "parsers/archive",
+              "mainfile_path": "authors/markus.archive.yaml"
+            }
+          },
+          "pepe.archive.yaml": {
+            "path": "authors/pepe.archive.yaml",
+            "size": 306,
+            "m_is": "File",
+            "entry": {
+              "process_running": false,
+              "current_process": "process_entry",
+              "process_status": "SUCCESS",
+              "last_status_message": "Process process_entry completed successfully",
+              "errors": [],
+              "warnings": [],
+              "complete_time": "2024-09-05T15:46:07.500000",
+              "entry_id": "IqJlieKAh3QFEBSieexziTxyaxop",
+              "entry_create_time": "2024-09-05T15:46:06.670000",
+              "mainfile_key": null,
+              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
+              "parser_name": "parsers/archive",
+              "mainfile_path": "authors/pepe.archive.yaml"
+            }
+          }
+        },
+        "data": {
+          "m_is": "Directory",
+          "(Cs,MA)_3Sb_2I_9.archive.json": {
+            "path": "data/(Cs,MA)_3Sb_2I_9.archive.json",
+            "size": 62,
+            "m_is": "File",
+            "entry": {
+              "process_running": false,
+              "current_process": "process_entry",
+              "process_status": "SUCCESS",
+              "last_status_message": "Process process_entry completed successfully",
+              "errors": [],
+              "warnings": [],
+              "complete_time": "2024-09-05T15:46:07.497000",
+              "entry_id": "W5uep8RGb-QmxGpWB1vytGGiPJK4",
+              "entry_create_time": "2024-09-05T15:46:06.671000",
+              "mainfile_key": null,
+              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
+              "parser_name": "parsers/archive",
+              "mainfile_path": "data/(Cs,MA)_3Sb_2I_9.archive.json"
+            }
+          },
+          "(FAPbI_3)(1-x)(MAPbBr_3)(x).archive.json": {
+            "path": "data/(FAPbI_3)(1-x)(MAPbBr_3)(x).archive.json",
+            "size": 62,
+            "m_is": "File",
+            "entry": {
+              "process_running": false,
+              "current_process": "process_entry",
+              "process_status": "SUCCESS",
+              "last_status_message": "Process process_entry completed successfully",
+              "errors": [],
+              "warnings": [],
+              "complete_time": "2024-09-05T15:46:07.493000",
+              "entry_id": "FR4a45IC7XIUmxvfUoia9ZaPQUiW",
+              "entry_create_time": "2024-09-05T15:46:06.673000",
+              "mainfile_key": null,
+              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
+              "parser_name": "parsers/archive",
+              "mainfile_path": "data/(FAPbI_3)(1-x)(MAPbBr_3)(x).archive.json"
+            }
+          },
+          "BA_2SnS_4.archive.json": {
+            "path": "data/BA_2SnS_4.archive.json",
+            "size": 62,
+            "m_is": "File",
+            "entry": {
+              "process_running": false,
+              "current_process": "process_entry",
+              "process_status": "SUCCESS",
+              "last_status_message": "Process process_entry completed successfully",
+              "errors": [],
+              "warnings": [],
+              "complete_time": "2024-09-05T15:46:07.495000",
+              "entry_id": "OySt4kjyXDmh0ZlH808oPEHpaWx9",
+              "entry_create_time": "2024-09-05T15:46:06.674000",
+              "mainfile_key": null,
+              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
+              "parser_name": "parsers/archive",
+              "mainfile_path": "data/BA_2SnS_4.archive.json"
+            }
+          },
+          "CH_3NH_3Pb(Cl_(1-x)I_x)_3.archive.json": {
+            "path": "data/CH_3NH_3Pb(Cl_(1-x)I_x)_3.archive.json",
+            "size": 62,
+            "m_is": "File",
+            "entry": {
+              "process_running": false,
+              "current_process": "process_entry",
+              "process_status": "SUCCESS",
+              "last_status_message": "Process process_entry completed successfully",
+              "errors": [],
+              "warnings": [],
+              "complete_time": "2024-09-05T15:46:07.496000",
+              "entry_id": "SM6qwN25IU0Sv2vbihKkej5aMzzC",
+              "entry_create_time": "2024-09-05T15:46:06.676000",
+              "mainfile_key": null,
+              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
+              "parser_name": "parsers/archive",
+              "mainfile_path": "data/CH_3NH_3Pb(Cl_(1-x)I_x)_3.archive.json"
+            }
+          },
+          "CH_3NH_3PbI_3.archive.json": {
+            "path": "data/CH_3NH_3PbI_3.archive.json",
+            "size": 62,
+            "m_is": "File",
+            "entry": {
+              "process_running": false,
+              "current_process": "process_entry",
+              "process_status": "SUCCESS",
+              "last_status_message": "Process process_entry completed successfully",
+              "errors": [],
+              "warnings": [],
+              "complete_time": "2024-09-05T15:46:07.536000",
+              "entry_id": "PWB6HPxebWY5LPzYZ1KmLgl_tCiw",
+              "entry_create_time": "2024-09-05T15:46:06.677000",
+              "mainfile_key": null,
+              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
+              "parser_name": "parsers/archive",
+              "mainfile_path": "data/CH_3NH_3PbI_3.archive.json"
+            }
+          },
+          "CH_3NH_3Sn(Se_(1-x)S_x)_3.archive.json": {
+            "path": "data/CH_3NH_3Sn(Se_(1-x)S_x)_3.archive.json",
+            "size": 62,
+            "m_is": "File",
+            "entry": {
+              "process_running": false,
+              "current_process": "process_entry",
+              "process_status": "SUCCESS",
+              "last_status_message": "Process process_entry completed successfully",
+              "errors": [],
+              "warnings": [],
+              "complete_time": "2024-09-05T15:46:07.660000",
+              "entry_id": "AFbBVZe4ueM01qxoQo-L-9W8UBd3",
+              "entry_create_time": "2024-09-05T15:46:06.678000",
+              "mainfile_key": null,
+              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
+              "parser_name": "parsers/archive",
+              "mainfile_path": "data/CH_3NH_3Sn(Se_(1-x)S_x)_3.archive.json"
+            }
+          },
+          "CsSnI_3.archive.json": {
+            "path": "data/CsSnI_3.archive.json",
+            "size": 62,
+            "m_is": "File",
+            "entry": {
+              "process_running": false,
+              "current_process": "process_entry",
+              "process_status": "SUCCESS",
+              "last_status_message": "Process process_entry completed successfully",
+              "errors": [],
+              "warnings": [],
+              "complete_time": "2024-09-05T15:46:07.776000",
+              "entry_id": "kOLdrX6zv5fWGFbK5qh1K2wPt_dj",
+              "entry_create_time": "2024-09-05T15:46:06.679000",
+              "mainfile_key": null,
+              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
+              "parser_name": "parsers/archive",
+              "mainfile_path": "data/CsSnI_3.archive.json"
+            }
+          },
+          "Cs_2AgBiBr_6.archive.json": {
+            "path": "data/Cs_2AgBiBr_6.archive.json",
+            "size": 62,
+            "m_is": "File",
+            "entry": {
+              "process_running": false,
+              "current_process": "process_entry",
+              "process_status": "SUCCESS",
+              "last_status_message": "Process process_entry completed successfully",
+              "errors": [],
+              "warnings": [],
+              "complete_time": "2024-09-05T15:46:07.889000",
+              "entry_id": "y878mQoCR7fMW0fU8_KxdjibMBBW",
+              "entry_create_time": "2024-09-05T15:46:06.681000",
+              "mainfile_key": null,
+              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
+              "parser_name": "parsers/archive",
+              "mainfile_path": "data/Cs_2AgBiBr_6.archive.json"
+            }
+          },
+          "FAPb(I_(1-x)Br_x)_3.archive.json": {
+            "path": "data/FAPb(I_(1-x)Br_x)_3.archive.json",
+            "size": 62,
+            "m_is": "File",
+            "entry": {
+              "process_running": false,
+              "current_process": "process_entry",
+              "process_status": "SUCCESS",
+              "last_status_message": "Process process_entry completed successfully",
+              "errors": [],
+              "warnings": [],
+              "complete_time": "2024-09-05T15:46:07.890000",
+              "entry_id": "NG3MRc7_UbpaYOJ6FUN_ht6Oznqg",
+              "entry_create_time": "2024-09-05T15:46:06.682000",
+              "mainfile_key": null,
+              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
+              "parser_name": "parsers/archive",
+              "mainfile_path": "data/FAPb(I_(1-x)Br_x)_3.archive.json"
+            }
+          },
+          "MAPbBr_3Cl.archive.json": {
+            "path": "data/MAPbBr_3Cl.archive.json",
+            "size": 62,
+            "m_is": "File",
+            "entry": {
+              "process_running": false,
+              "current_process": "process_entry",
+              "process_status": "SUCCESS",
+              "last_status_message": "Process process_entry completed successfully",
+              "errors": [],
+              "warnings": [],
+              "complete_time": "2024-09-05T15:46:07.924000",
+              "entry_id": "3-U64PyoCJYFZZx4CHaylw8aWV6K",
+              "entry_create_time": "2024-09-05T15:46:06.683000",
+              "mainfile_key": null,
+              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
+              "parser_name": "parsers/archive",
+              "mainfile_path": "data/MAPbBr_3Cl.archive.json"
+            }
+          },
+          "generate.sh": {
+            "path": "data/generate.sh",
+            "size": 583,
+            "m_is": "File"
+          },
+          "template.archive.json": {
+            "path": "data/template.archive.json",
+            "size": 62,
+            "m_is": "File",
+            "entry": {
+              "process_running": false,
+              "current_process": "process_entry",
+              "process_status": "SUCCESS",
+              "last_status_message": "Process process_entry completed successfully",
+              "errors": [],
+              "warnings": [],
+              "complete_time": "2024-09-05T15:46:07.926000",
+              "entry_id": "W9sj_foYXN87ZxOISLLcrgOwNsA8",
+              "entry_create_time": "2024-09-05T15:46:06.685000",
+              "mainfile_key": null,
+              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
+              "parser_name": "parsers/archive",
+              "mainfile_path": "data/template.archive.json"
+            }
+          }
+        },
+        "exercises": {
+          "m_is": "Directory",
+          "exercise_1_resistance.archive.json": {
+            "path": "exercises/exercise_1_resistance.archive.json",
+            "size": 309,
+            "m_is": "File",
+            "entry": {
+              "process_running": false,
+              "current_process": "process_entry",
+              "process_status": "SUCCESS",
+              "last_status_message": "Process process_entry completed successfully",
+              "errors": [],
+              "warnings": [],
+              "complete_time": "2024-09-05T15:46:07.934000",
+              "entry_id": "A3uzjPiyJQSVhTrgaC8rAUgh066T",
+              "entry_create_time": "2024-09-05T15:46:06.687000",
+              "mainfile_key": null,
+              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
+              "parser_name": "parsers/archive",
+              "mainfile_path": "exercises/exercise_1_resistance.archive.json"
+            }
+          },
+          "exercise_1_resistance_completed.archive.json": {
+            "path": "exercises/exercise_1_resistance_completed.archive.json",
+            "size": 5139,
+            "m_is": "File",
+            "entry": {
+              "process_running": false,
+              "current_process": "process_entry",
+              "process_status": "SUCCESS",
+              "last_status_message": "Process process_entry completed successfully",
+              "errors": [],
+              "warnings": [],
+              "complete_time": "2024-09-05T15:46:08.672000",
+              "entry_id": "j802KSBBvW32lrk-6q-Iz9dy7xRl",
+              "entry_create_time": "2024-09-05T15:46:06.688000",
+              "mainfile_key": null,
+              "upload_id": "vkN3h-IpSgyfqTuNjJgPkg",
+              "parser_name": "parsers/archive",
+              "mainfile_path": "exercises/exercise_1_resistance_completed.archive.json"
+            }
+          }
+        },
+        "README.md": {
+          "path": "README.md",
+          "size": 978,
+          "m_is": "File"
+        }
+      }
+    },
+    "o2ru87dWRruYDyE1ZDjz7A": {
+      "process_running": false,
+      "current_process": "process_upload",
+      "process_status": "SUCCESS",
+      "last_status_message": "Process process_upload completed successfully",
+      "errors": [],
+      "warnings": [],
+      "complete_time": "2024-09-06T12:06:33.095000",
+      "upload_id": "o2ru87dWRruYDyE1ZDjz7A",
+      "upload_name": "entry-data",
+      "upload_create_time": "2024-09-06T12:06:31.799000",
+      "coauthor_groups": [],
+      "reviewer_groups": [],
+      "writer_groups": [],
+      "viewer_groups": [],
+      "published": false,
+      "published_to": [],
+      "publish_time": null,
+      "with_embargo": false,
+      "embargo_length": 0,
+      "license": "CC BY 4.0",
+      "upload_files_server_path": "/Users/markus/Documents/Projects/nomad-gui/infra/.volumes/fs/staging/o2/o2ru87dWRruYDyE1ZDjz7A",
+      "n_entries": 1,
+      "processing_successful": 1,
+      "processing_failed": 0,
+      "main_author": {
+        "name": "Markus Scheidgen",
+        "first_name": "Markus",
+        "last_name": "Scheidgen",
+        "email": "markus.scheidgen@fhi-berlin.de",
+        "user_id": "68878af7-6845-46c0-b2c1-250d4d8eb470",
+        "username": "test",
+        "created": "2021-09-21T12:00:27.257000+00:00",
+        "is_admin": false,
+        "is_oasis_admin": false
+      },
+      "coauthors": [],
+      "reviewers": [],
+      "viewers": [
+        {
+          "name": "Markus Scheidgen",
+          "first_name": "Markus",
+          "last_name": "Scheidgen",
+          "email": "markus.scheidgen@fhi-berlin.de",
+          "user_id": "68878af7-6845-46c0-b2c1-250d4d8eb470",
+          "username": "test",
+          "created": "2021-09-21T12:00:27.257000+00:00",
+          "is_admin": false,
+          "is_oasis_admin": false
+        }
+      ],
+      "writers": [
+        {
+          "name": "Markus Scheidgen",
+          "first_name": "Markus",
+          "last_name": "Scheidgen",
+          "email": "markus.scheidgen@fhi-berlin.de",
+          "user_id": "68878af7-6845-46c0-b2c1-250d4d8eb470",
+          "username": "test",
+          "created": "2021-09-21T12:00:27.257000+00:00",
+          "is_admin": false,
+          "is_oasis_admin": false
+        }
+      ],
+      "entries": {
+        "m_response": {
+          "include": ["*"],
+          "pagination": {
+            "page_size": 100,
+            "order_by": null,
+            "order": "asc",
+            "page_after_value": null,
+            "page": null,
+            "page_offset": null,
+            "total": 1,
+            "next_page_after_value": "b943cSWMUVlueV41zm8NGD9ScV2D",
+            "page_url": null,
+            "next_page_url": null,
+            "prev_page_url": null,
+            "first_page_url": null
+          }
+        },
+        "b943cSWMUVlueV41zm8NGD9ScV2D": {
+          "process_running": false,
+          "current_process": "process_entry",
+          "process_status": "SUCCESS",
+          "last_status_message": "Process process_entry completed successfully",
+          "errors": [],
+          "warnings": [],
+          "complete_time": "2024-09-06T12:06:33.044000",
+          "entry_id": "b943cSWMUVlueV41zm8NGD9ScV2D",
+          "entry_create_time": "2024-09-06T12:06:32.220000",
+          "mainfile_key": null,
+          "upload_id": "o2ru87dWRruYDyE1ZDjz7A",
+          "parser_name": "parsers/archive",
+          "mainfile_path": "entry-data.archive.yaml",
+          "archive": {
+            "m_def": {
+              "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6"
+            },
+            "processing_logs": [
+              {
+                "m_def": {
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
+                },
+                "event": "Executing celery task",
+                "proc": "Entry",
+                "process": "process_entry",
+                "process_worker_id": "sNS5tkShQFeg1Q43DHuWPA",
+                "parser": "parsers/archive",
+                "logger": "nomad.processing",
+                "timestamp": "2024-09-06 14:06.32",
+                "level": "DEBUG"
+              },
+              {
+                "m_def": {
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
+                },
+                "exec_time": "0.020657062530517578",
+                "input_size": "681",
+                "event": "parser executed",
+                "proc": "Entry",
+                "process": "process_entry",
+                "process_worker_id": "sNS5tkShQFeg1Q43DHuWPA",
+                "parser": "parsers/archive",
+                "step": "parsers/archive",
+                "logger": "nomad.processing",
+                "timestamp": "2024-09-06 14:06.32",
+                "level": "INFO"
+              },
+              {
+                "m_def": {
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
+                },
+                "normalizer": "MetainfoNormalizer",
+                "step": "MetainfoNormalizer",
+                "event": "normalizer completed successfully",
+                "proc": "Entry",
+                "process": "process_entry",
+                "process_worker_id": "sNS5tkShQFeg1Q43DHuWPA",
+                "parser": "parsers/archive",
+                "logger": "nomad.processing",
+                "timestamp": "2024-09-06 14:06.32",
+                "level": "INFO"
+              },
+              {
+                "m_def": {
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
+                },
+                "exec_time": "0.0007932186126708984",
+                "input_size": "681",
+                "event": "normalizer executed",
+                "proc": "Entry",
+                "process": "process_entry",
+                "process_worker_id": "sNS5tkShQFeg1Q43DHuWPA",
+                "parser": "parsers/archive",
+                "normalizer": "MetainfoNormalizer",
+                "step": "MetainfoNormalizer",
+                "logger": "nomad.processing",
+                "timestamp": "2024-09-06 14:06.32",
+                "level": "INFO"
+              },
+              {
+                "m_def": {
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
+                },
+                "normalizer": "ResultsNormalizer",
+                "step": "ResultsNormalizer",
+                "event": "normalizer completed successfully",
+                "proc": "Entry",
+                "process": "process_entry",
+                "process_worker_id": "sNS5tkShQFeg1Q43DHuWPA",
+                "parser": "parsers/archive",
+                "logger": "nomad.processing",
+                "timestamp": "2024-09-06 14:06.32",
+                "level": "INFO"
+              },
+              {
+                "m_def": {
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
+                },
+                "exec_time": "0.0005490779876708984",
+                "input_size": "681",
+                "event": "normalizer executed",
+                "proc": "Entry",
+                "process": "process_entry",
+                "process_worker_id": "sNS5tkShQFeg1Q43DHuWPA",
+                "parser": "parsers/archive",
+                "normalizer": "ResultsNormalizer",
+                "step": "ResultsNormalizer",
+                "logger": "nomad.processing",
+                "timestamp": "2024-09-06 14:06.32",
+                "level": "INFO"
+              },
+              {
+                "m_def": {
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
+                },
+                "exec_time": "0.0018570423126220703",
+                "event": "entry metadata saved",
+                "proc": "Entry",
+                "process": "process_entry",
+                "process_worker_id": "sNS5tkShQFeg1Q43DHuWPA",
+                "parser": "parsers/archive",
+                "logger": "nomad.processing",
+                "timestamp": "2024-09-06 14:06.32",
+                "level": "INFO"
+              },
+              {
+                "m_def": {
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
+                },
+                "exec_time": "0.12580609321594238",
+                "event": "entry metadata indexed",
+                "proc": "Entry",
+                "process": "process_entry",
+                "process_worker_id": "sNS5tkShQFeg1Q43DHuWPA",
+                "parser": "parsers/archive",
+                "logger": "nomad.processing",
+                "timestamp": "2024-09-06 14:06.33",
+                "level": "INFO"
+              }
+            ],
+            "data": {
+              "m_def": {
+                "m_def": "metainfo/gui_test_plugin.schema_packages.values_test_schema/section_definitions/2"
+              },
+              "quantity_types": {
+                "m_def": {
+                  "m_def": "metainfo/gui_test_plugin.schema_packages.values_test_schema/section_definitions/1"
+                },
+                "float_quantity": 1.87,
+                "float_list_quantity": [1.87, 80.0],
+                "np_quantity": 1.87,
+                "np_matrix": [
+                  [1.1, 1.2, 1.3],
+                  [2.1, 2.2, 2.3],
+                  [3.1, 3.2, 3.3]
+                ],
+                "string_quantity": "Hello World",
+                "enum_quantity": "one",
+                "bool_quantity": true,
+                "int_quantity": 42,
+                "datatime_quantity": "2021-09-01T00:00:00+00:00",
+                "url_quantity": "https://nomad-lab.eu",
+                "file_quantity": "README.md",
+                "capitalized_quantity": "Label",
+                "bytes_quantity": "aGVsbG8sIHdvcmxk",
+                "json_quantity": {
+                  "m_def": {
+                    "m_def": "metainfo/gui_test_plugin.schema_packages.values_test_schema/section_definitions/1/quantities/16"
+                  },
+                  "key": "value"
+                },
+                "dimension_quantity": "*",
+                "unit_quantity": "meter",
+                "section_reference": "#/data/referenced"
+              },
+              "referenced": {
+                "m_def": {
+                  "m_def": "metainfo/gui_test_plugin.schema_packages.values_test_schema/section_definitions/0"
+                }
+              }
+            },
+            "metadata": {
+              "m_def": {
+                "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/5"
+              },
+              "upload_id": "o2ru87dWRruYDyE1ZDjz7A",
+              "upload_name": "entry-data",
+              "upload_create_time": "2024-09-06T12:06:31.799000+00:00",
+              "entry_id": "b943cSWMUVlueV41zm8NGD9ScV2D",
+              "entry_name": "entry-data.archive.yaml",
+              "entry_type": "Main",
+              "entry_hash": "rPSX7f3JUG7QbhQW-LKnCZuVpQNr",
+              "entry_create_time": "2024-09-06T12:06:32.220000+00:00",
+              "parser_name": "parsers/archive",
+              "mainfile": "entry-data.archive.yaml",
+              "text_search_contents": ["Hello World", "one"],
+              "files": ["entry-data.archive.yaml"],
+              "published": false,
+              "with_embargo": false,
+              "embargo_length": 0,
+              "license": "CC BY 4.0",
+              "processed": true,
+              "last_processing_time": "2024-09-06T12:06:32.736544+00:00",
+              "processing_errors": [],
+              "nomad_version": "1.3.7.dev11+g35094f6cf.d20240903",
+              "nomad_commit": "",
+              "references": [],
+              "main_author": "68878af7-6845-46c0-b2c1-250d4d8eb470",
+              "coauthors": [],
+              "coauthor_groups": [],
+              "entry_coauthors": [],
+              "reviewers": [],
+              "reviewer_groups": [],
+              "datasets": [],
+              "n_quantities": 56,
+              "quantities": [
+                "",
+                "data",
+                "data.quantity_types",
+                "data.quantity_types.bool_quantity",
+                "data.quantity_types.bytes_quantity",
+                "data.quantity_types.capitalized_quantity",
+                "data.quantity_types.datatime_quantity",
+                "data.quantity_types.dimension_quantity",
+                "data.quantity_types.enum_quantity",
+                "data.quantity_types.file_quantity",
+                "data.quantity_types.float_list_quantity",
+                "data.quantity_types.float_quantity",
+                "data.quantity_types.int_quantity",
+                "data.quantity_types.json_quantity",
+                "data.quantity_types.np_matrix",
+                "data.quantity_types.np_quantity",
+                "data.quantity_types.section_reference",
+                "data.quantity_types.string_quantity",
+                "data.quantity_types.unit_quantity",
+                "data.quantity_types.url_quantity",
+                "data.referenced",
+                "metadata",
+                "metadata.coauthor_groups",
+                "metadata.coauthors",
+                "metadata.datasets",
+                "metadata.embargo_length",
+                "metadata.entry_coauthors",
+                "metadata.entry_create_time",
+                "metadata.entry_hash",
+                "metadata.entry_id",
+                "metadata.entry_name",
+                "metadata.entry_timestamp",
+                "metadata.entry_timestamp.timestamp",
+                "metadata.entry_timestamp.token",
+                "metadata.entry_timestamp.token_seed",
+                "metadata.entry_timestamp.tsa_server",
+                "metadata.entry_type",
+                "metadata.files",
+                "metadata.last_processing_time",
+                "metadata.license",
+                "metadata.main_author",
+                "metadata.mainfile",
+                "metadata.nomad_commit",
+                "metadata.nomad_version",
+                "metadata.parser_name",
+                "metadata.processed",
+                "metadata.processing_errors",
+                "metadata.published",
+                "metadata.quantities",
+                "metadata.references",
+                "metadata.reviewer_groups",
+                "metadata.reviewers",
+                "metadata.section_defs",
+                "metadata.section_defs.definition_id",
+                "metadata.section_defs.definition_qualified_name",
+                "metadata.section_defs.used_directly",
+                "metadata.sections",
+                "metadata.upload_create_time",
+                "metadata.upload_id",
+                "metadata.upload_name",
+                "metadata.with_embargo",
+                "results",
+                "results.properties"
+              ],
+              "sections": [
+                "gui_test_plugin.schema_packages.values_test_schema.Main",
+                "gui_test_plugin.schema_packages.values_test_schema.QuantityTypes",
+                "gui_test_plugin.schema_packages.values_test_schema.Referenced",
+                "nomad.datamodel.datamodel.EntryArchive",
+                "nomad.datamodel.datamodel.EntryMetadata",
+                "nomad.datamodel.datamodel.RFC3161Timestamp",
+                "nomad.datamodel.results.Properties",
+                "nomad.datamodel.results.Results"
+              ],
+              "entry_timestamp": {
+                "m_def": {
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/4"
+                },
+                "token_seed": "rPSX7f3JUG7QbhQW-LKnCZuVpQNr",
+                "token": "MIIERAYJKoZIhvcNAQcCoIIENTCCBDECAQMxDTALBglghkgBZQMEAgEwfQYLKoZIhvcNAQkQAQSgbgRsMGoCAQEGDCsGAQQBga0hgiwWATAvMAsGCWCGSAFlAwQCAQQgYNvfjVDGbytZlJQHIjUG6ofp2q3aoU/wViFZuIuhjcwCFQDBvmXskzult3IRL/JQ/zqlYab57xgPMjAyNDA5MDYxMjA2MzJaMYIDnDCCA5gCAQEwgZ4wgY0xCzAJBgNVBAYTAkRFMUUwQwYDVQQKDDxWZXJlaW4genVyIEZvZXJkZXJ1bmcgZWluZXMgRGV1dHNjaGVuIEZvcnNjaHVuZ3NuZXR6ZXMgZS4gVi4xEDAOBgNVBAsMB0RGTi1QS0kxJTAjBgNVBAMMHERGTi1WZXJlaW4gR2xvYmFsIElzc3VpbmcgQ0ECDCkC1XMzD3ji9J60uTALBglghkgBZQMEAgGggdEwGgYJKoZIhvcNAQkDMQ0GCyqGSIb3DQEJEAEEMBwGCSqGSIb3DQEJBTEPFw0yNDA5MDYxMjA2MzJaMCsGCSqGSIb3DQEJNDEeMBwwCwYJYIZIAWUDBAIBoQ0GCSqGSIb3DQEBCwUAMC8GCSqGSIb3DQEJBDEiBCByc1tiWfla9430gdeXEK+vjmCPJfR7JwQog4JjTdJgADA3BgsqhkiG9w0BCRACLzEoMCYwJDAiBCC2CI293QiY00kHjXwjMqdOzIQUDKCDWfAjVyVGz26C5DANBgkqhkiG9w0BAQsFAASCAgCROBExnrk9iUbTJmLTc0xx1fnbnXF9HnV0t/wCnERCdHFhYJFE09A5ASWtQpmHBw7zTFoabxHJZvbg5rAr1Ow9OsbeAm6PrXETCxmpjJJArx/Xi03Vs57do8WPEsmT+xKywIPDv9+3KdaxUYQ1Hn04Cgf8yvtqX36drD+ke90boa6bor0WVxIjQoy3iMTOihGhFerCcf0tdtJRrVJFuhve3XC+6Y6LT7q+UvNOfqkhicjNbZ/qZH6G4F/TQR4JqiM6e5MwC66xLMKI5CRNLoxRFpbOrWykC1UE9/qq8vLDa1kAuPZ1SWxwj3Y6mLgmDqcGDcZ7lXzUJ1DRY9WX1NMsOnHKBFyE35zwsU04/s3nI/176oY8jC8o+KIDTCyJvawbeM1uoW+w7kkCkiYk+R+5rh86nyrVwIHm1HUScJXKjXs6pSQF33XyT3DEkaEGF6ULLLSSiEe6wK1glbYiU/+oP8KUGXqIVMxFhms699kXZfxw4YkxSDzwMAiQEy5e4mpj+OGXeu86+rlG5FugfRGUvjP+ejjwNpPlcnbeMQVh78sQYqew0JVao5lt646dMF45xUfjFYSDgLGqmD0gHScJc66wy7rErXMTHmhpsk5Y1BB4VEjB6kyUyX5xDBMpkFYmOsLyFr+vBJBzhLUq9olXjcPcxRI6SjN96bh1R4f8hg==",
+                "tsa_server": "http://zeitstempel.dfn.de",
+                "timestamp": "2024-09-06T12:06:32+00:00"
+              },
+              "section_defs": [
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/1"
+                  },
+                  "definition_qualified_name": "gui_test_plugin.schema_packages.values_test_schema.Main",
+                  "definition_id": "8bc73b10269c62924fbe805c41fe899bd9c4229b",
+                  "used_directly": true
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/1"
+                  },
+                  "definition_qualified_name": "gui_test_plugin.schema_packages.values_test_schema.QuantityTypes",
+                  "definition_id": "9d9a4c3a24408bb05d5bb1dab6ef24ff6e525213",
+                  "used_directly": true
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/1"
+                  },
+                  "definition_qualified_name": "gui_test_plugin.schema_packages.values_test_schema.Referenced",
+                  "definition_id": "a0fa00a8fb2a2f3f92e9893dd0a2d9b99956c0e7",
+                  "used_directly": true
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/1"
+                  },
+                  "definition_qualified_name": "nomad.datamodel.data.ArchiveSection",
+                  "definition_id": "7047cbff9980abff17cce4b1b6b0d1c783505b7f",
+                  "used_directly": true
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/1"
+                  },
+                  "definition_qualified_name": "nomad.datamodel.data.EntryData",
+                  "definition_id": "538f52fd8d52b29372066f878319c6aeb03b74d2",
+                  "used_directly": true
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/1"
+                  },
+                  "definition_qualified_name": "nomad.datamodel.datamodel.EntryArchive",
+                  "definition_id": "2e0f324d74f623f63c048985d91a97ad6cac2fa5",
+                  "used_directly": true
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/1"
+                  },
+                  "definition_qualified_name": "nomad.datamodel.datamodel.EntryMetadata",
+                  "definition_id": "6edfa503af63b84d6a6021c227d00137b4c1cc9c",
+                  "used_directly": true
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/1"
+                  },
+                  "definition_qualified_name": "nomad.datamodel.datamodel.RFC3161Timestamp",
+                  "definition_id": "1e3e9dd7b802b04343f46305a7d0f58663d8110a",
+                  "used_directly": true
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/1"
+                  },
+                  "definition_qualified_name": "nomad.datamodel.results.Properties",
+                  "definition_id": "3d0188853e1806435f95f9a876b83ed98ad38713",
+                  "used_directly": true
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/1"
+                  },
+                  "definition_qualified_name": "nomad.datamodel.results.Results",
+                  "definition_id": "1caea35fada02e0b6861ceec2dd928595fc824db",
+                  "used_directly": true
+                }
+              ],
+              "search_quantities": [
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/3"
+                  },
+                  "id": "data.quantity_types.float_quantity#gui_test_plugin.schema_packages.values_test_schema.Main",
+                  "definition": "gui_test_plugin.schema_packages.values_test_schema.QuantityTypes.float_quantity",
+                  "path_archive": "data.quantity_types.float_quantity",
+                  "float_value": 1.87
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/3"
+                  },
+                  "id": "data.quantity_types.np_quantity#gui_test_plugin.schema_packages.values_test_schema.Main",
+                  "definition": "gui_test_plugin.schema_packages.values_test_schema.QuantityTypes.np_quantity",
+                  "path_archive": "data.quantity_types.np_quantity",
+                  "float_value": 1.87
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/3"
+                  },
+                  "id": "data.quantity_types.string_quantity#gui_test_plugin.schema_packages.values_test_schema.Main",
+                  "definition": "gui_test_plugin.schema_packages.values_test_schema.QuantityTypes.string_quantity",
+                  "path_archive": "data.quantity_types.string_quantity",
+                  "str_value": "Hello World"
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/3"
+                  },
+                  "id": "data.quantity_types.enum_quantity#gui_test_plugin.schema_packages.values_test_schema.Main",
+                  "definition": "gui_test_plugin.schema_packages.values_test_schema.QuantityTypes.enum_quantity",
+                  "path_archive": "data.quantity_types.enum_quantity",
+                  "str_value": "one"
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/3"
+                  },
+                  "id": "data.quantity_types.bool_quantity#gui_test_plugin.schema_packages.values_test_schema.Main",
+                  "definition": "gui_test_plugin.schema_packages.values_test_schema.QuantityTypes.bool_quantity",
+                  "path_archive": "data.quantity_types.bool_quantity",
+                  "bool_value": true
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/3"
+                  },
+                  "id": "data.quantity_types.int_quantity#gui_test_plugin.schema_packages.values_test_schema.Main",
+                  "definition": "gui_test_plugin.schema_packages.values_test_schema.QuantityTypes.int_quantity",
+                  "path_archive": "data.quantity_types.int_quantity",
+                  "int_value": 42
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/3"
+                  },
+                  "id": "data.quantity_types.datatime_quantity#gui_test_plugin.schema_packages.values_test_schema.Main",
+                  "definition": "gui_test_plugin.schema_packages.values_test_schema.QuantityTypes.datatime_quantity",
+                  "path_archive": "data.quantity_types.datatime_quantity",
+                  "datetime_value": "2021-09-01T00:00:00+00:00"
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/3"
+                  },
+                  "id": "data.quantity_types.url_quantity#gui_test_plugin.schema_packages.values_test_schema.Main",
+                  "definition": "gui_test_plugin.schema_packages.values_test_schema.QuantityTypes.url_quantity",
+                  "path_archive": "data.quantity_types.url_quantity",
+                  "str_value": "https://nomad-lab.eu"
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/3"
+                  },
+                  "id": "data.quantity_types.file_quantity#gui_test_plugin.schema_packages.values_test_schema.Main",
+                  "definition": "gui_test_plugin.schema_packages.values_test_schema.QuantityTypes.file_quantity",
+                  "path_archive": "data.quantity_types.file_quantity",
+                  "str_value": "README.md"
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/3"
+                  },
+                  "id": "data.quantity_types.capitalized_quantity#gui_test_plugin.schema_packages.values_test_schema.Main",
+                  "definition": "gui_test_plugin.schema_packages.values_test_schema.QuantityTypes.capitalized_quantity",
+                  "path_archive": "data.quantity_types.capitalized_quantity",
+                  "str_value": "Label"
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/3"
+                  },
+                  "id": "data.quantity_types.unit_quantity#gui_test_plugin.schema_packages.values_test_schema.Main",
+                  "definition": "gui_test_plugin.schema_packages.values_test_schema.QuantityTypes.unit_quantity",
+                  "path_archive": "data.quantity_types.unit_quantity",
+                  "str_value": "meter"
+                }
+              ]
+            },
+            "results": {
+              "m_def": {
+                "m_def": "metainfo/nomad.datamodel.results/section_definitions/85"
+              },
+              "properties": {
+                "m_def": {
+                  "m_def": "metainfo/nomad.datamodel.results/section_definitions/83"
+                }
+              }
+            }
+          }
+        }
+      },
+      "files": {
+        "m_is": "Directory",
+        "m_response": {
+          "directive": "resolved",
+          "include": ["*"],
+          "depth": 4,
+          "pagination": {
+            "page_size": 100,
+            "order": "asc",
+            "total": 1
+          }
+        },
+        "entry-data.archive.yaml": {
+          "path": "entry-data.archive.yaml",
+          "size": 681,
+          "m_is": "File",
+          "entry": {
+            "process_running": false,
+            "current_process": "process_entry",
+            "process_status": "SUCCESS",
+            "last_status_message": "Process process_entry completed successfully",
+            "errors": [],
+            "warnings": [],
+            "complete_time": "2024-09-06T12:06:33.044000",
+            "entry_id": "b943cSWMUVlueV41zm8NGD9ScV2D",
+            "entry_create_time": "2024-09-06T12:06:32.220000",
+            "mainfile_key": null,
+            "upload_id": "o2ru87dWRruYDyE1ZDjz7A",
+            "parser_name": "parsers/archive",
+            "mainfile_path": "entry-data.archive.yaml"
+          }
+        }
+      }
+    },
+    "WZSYIQpRQeGD6q8QJSAALQ": {
+      "process_running": false,
+      "current_process": "process_upload",
+      "process_status": "SUCCESS",
+      "last_status_message": "Process process_upload completed successfully",
+      "errors": [],
+      "warnings": [],
+      "complete_time": "2024-09-06T12:06:38.516000",
+      "upload_id": "WZSYIQpRQeGD6q8QJSAALQ",
+      "upload_name": "upload-navigation",
+      "upload_create_time": "2024-09-06T12:06:38.260000",
+      "coauthor_groups": [],
+      "reviewer_groups": [],
+      "writer_groups": [],
+      "viewer_groups": [],
+      "published": false,
+      "published_to": [],
+      "publish_time": null,
+      "with_embargo": false,
+      "embargo_length": 0,
+      "license": "CC BY 4.0",
+      "upload_files_server_path": "/Users/markus/Documents/Projects/nomad-gui/infra/.volumes/fs/staging/WZ/WZSYIQpRQeGD6q8QJSAALQ",
+      "n_entries": 1,
+      "processing_successful": 1,
+      "processing_failed": 0,
+      "main_author": {
+        "name": "Markus Scheidgen",
+        "first_name": "Markus",
+        "last_name": "Scheidgen",
+        "email": "markus.scheidgen@fhi-berlin.de",
+        "user_id": "68878af7-6845-46c0-b2c1-250d4d8eb470",
+        "username": "test",
+        "created": "2021-09-21T12:00:27.257000+00:00",
+        "is_admin": false,
+        "is_oasis_admin": false
+      },
+      "coauthors": [],
+      "reviewers": [],
+      "viewers": [
+        {
+          "name": "Markus Scheidgen",
+          "first_name": "Markus",
+          "last_name": "Scheidgen",
+          "email": "markus.scheidgen@fhi-berlin.de",
+          "user_id": "68878af7-6845-46c0-b2c1-250d4d8eb470",
+          "username": "test",
+          "created": "2021-09-21T12:00:27.257000+00:00",
+          "is_admin": false,
+          "is_oasis_admin": false
+        }
+      ],
+      "writers": [
+        {
+          "name": "Markus Scheidgen",
+          "first_name": "Markus",
+          "last_name": "Scheidgen",
+          "email": "markus.scheidgen@fhi-berlin.de",
+          "user_id": "68878af7-6845-46c0-b2c1-250d4d8eb470",
+          "username": "test",
+          "created": "2021-09-21T12:00:27.257000+00:00",
+          "is_admin": false,
+          "is_oasis_admin": false
+        }
+      ],
+      "entries": {
+        "m_response": {
+          "include": ["*"],
+          "pagination": {
+            "page_size": 100,
+            "order_by": null,
+            "order": "asc",
+            "page_after_value": null,
+            "page": null,
+            "page_offset": null,
+            "total": 1,
+            "next_page_after_value": "2GUl_tbfMD6KHu3TEgW47mlquMgL",
+            "page_url": null,
+            "next_page_url": null,
+            "prev_page_url": null,
+            "first_page_url": null
+          }
+        },
+        "2GUl_tbfMD6KHu3TEgW47mlquMgL": {
+          "process_running": false,
+          "current_process": "process_entry",
+          "process_status": "SUCCESS",
+          "last_status_message": "Process process_entry completed successfully",
+          "errors": [],
+          "warnings": [],
+          "complete_time": "2024-09-06T12:06:38.451000",
+          "entry_id": "2GUl_tbfMD6KHu3TEgW47mlquMgL",
+          "entry_create_time": "2024-09-06T12:06:38.300000",
+          "mainfile_key": null,
+          "upload_id": "WZSYIQpRQeGD6q8QJSAALQ",
+          "parser_name": "parsers/archive",
+          "mainfile_path": "entry.archive.json",
+          "archive": {
+            "m_def": {
+              "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6"
+            },
+            "processing_logs": [
+              {
+                "m_def": {
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
+                },
+                "event": "Executing celery task",
+                "proc": "Entry",
+                "process": "process_entry",
+                "process_worker_id": "sNS5tkShQFeg1Q43DHuWPA",
+                "parser": "parsers/archive",
+                "logger": "nomad.processing",
+                "timestamp": "2024-09-06 14:06.38",
+                "level": "DEBUG"
+              },
+              {
+                "m_def": {
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
+                },
+                "exec_time": "0.0007088184356689453",
+                "input_size": "185",
+                "event": "parser executed",
+                "proc": "Entry",
+                "process": "process_entry",
+                "process_worker_id": "sNS5tkShQFeg1Q43DHuWPA",
+                "parser": "parsers/archive",
+                "step": "parsers/archive",
+                "logger": "nomad.processing",
+                "timestamp": "2024-09-06 14:06.38",
+                "level": "INFO"
+              },
+              {
+                "m_def": {
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
+                },
+                "normalizer": "MetainfoNormalizer",
+                "step": "MetainfoNormalizer",
+                "event": "normalizer completed successfully",
+                "proc": "Entry",
+                "process": "process_entry",
+                "process_worker_id": "sNS5tkShQFeg1Q43DHuWPA",
+                "parser": "parsers/archive",
+                "logger": "nomad.processing",
+                "timestamp": "2024-09-06 14:06.38",
+                "level": "INFO"
+              },
+              {
+                "m_def": {
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
+                },
+                "exec_time": "0.0013697147369384766",
+                "input_size": "185",
+                "event": "normalizer executed",
+                "proc": "Entry",
+                "process": "process_entry",
+                "process_worker_id": "sNS5tkShQFeg1Q43DHuWPA",
+                "parser": "parsers/archive",
+                "normalizer": "MetainfoNormalizer",
+                "step": "MetainfoNormalizer",
+                "logger": "nomad.processing",
+                "timestamp": "2024-09-06 14:06.38",
+                "level": "INFO"
+              },
+              {
+                "m_def": {
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
+                },
+                "normalizer": "ResultsNormalizer",
+                "step": "ResultsNormalizer",
+                "event": "normalizer completed successfully",
+                "proc": "Entry",
+                "process": "process_entry",
+                "process_worker_id": "sNS5tkShQFeg1Q43DHuWPA",
+                "parser": "parsers/archive",
+                "logger": "nomad.processing",
+                "timestamp": "2024-09-06 14:06.38",
+                "level": "INFO"
+              },
+              {
+                "m_def": {
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
+                },
+                "exec_time": "0.0006849765777587891",
+                "input_size": "185",
+                "event": "normalizer executed",
+                "proc": "Entry",
+                "process": "process_entry",
+                "process_worker_id": "sNS5tkShQFeg1Q43DHuWPA",
+                "parser": "parsers/archive",
+                "normalizer": "ResultsNormalizer",
+                "step": "ResultsNormalizer",
+                "logger": "nomad.processing",
+                "timestamp": "2024-09-06 14:06.38",
+                "level": "INFO"
+              },
+              {
+                "m_def": {
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
+                },
+                "exec_time": "0.001806020736694336",
+                "event": "entry metadata saved",
+                "proc": "Entry",
+                "process": "process_entry",
+                "process_worker_id": "sNS5tkShQFeg1Q43DHuWPA",
+                "parser": "parsers/archive",
+                "logger": "nomad.processing",
+                "timestamp": "2024-09-06 14:06.38",
+                "level": "INFO"
+              },
+              {
+                "m_def": {
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/6/quantities/1"
+                },
+                "exec_time": "0.01530766487121582",
+                "event": "entry metadata indexed",
+                "proc": "Entry",
+                "process": "process_entry",
+                "process_worker_id": "sNS5tkShQFeg1Q43DHuWPA",
+                "parser": "parsers/archive",
+                "logger": "nomad.processing",
+                "timestamp": "2024-09-06 14:06.38",
+                "level": "INFO"
+              }
+            ],
+            "data": {
+              "m_def": {
+                "m_def": "metainfo/nomad.datamodel.metainfo.basesections/section_definitions/1"
+              },
+              "name": "test",
+              "datetime": "2024-03-13T10:35:18.602678+00:00",
+              "description": "<p>test</p>"
+            },
+            "metadata": {
+              "m_def": {
+                "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/5"
+              },
+              "upload_id": "WZSYIQpRQeGD6q8QJSAALQ",
+              "upload_name": "upload-navigation",
+              "upload_create_time": "2024-09-06T12:06:38.260000+00:00",
+              "entry_id": "2GUl_tbfMD6KHu3TEgW47mlquMgL",
+              "entry_name": "entry.archive.json",
+              "entry_hash": "ZBE0Dr93Yd22IEBHatpNp5v4-RiD",
+              "entry_create_time": "2024-09-06T12:06:38.300000+00:00",
+              "parser_name": "parsers/archive",
+              "mainfile": "entry.archive.json",
+              "text_search_contents": ["test", "<p>test</p>"],
+              "files": ["entry.archive.json", "file.txt"],
+              "published": false,
+              "with_embargo": false,
+              "embargo_length": 0,
+              "license": "CC BY 4.0",
+              "processed": true,
+              "last_processing_time": "2024-09-06T12:06:38.410893+00:00",
+              "processing_errors": [],
+              "nomad_version": "1.3.7.dev11+g35094f6cf.d20240903",
+              "nomad_commit": "",
+              "references": [],
+              "main_author": "68878af7-6845-46c0-b2c1-250d4d8eb470",
+              "coauthors": [],
+              "coauthor_groups": [],
+              "entry_coauthors": [],
+              "reviewers": [],
+              "reviewer_groups": [],
+              "datasets": [],
+              "n_quantities": 43,
+              "quantities": [
+                "",
+                "data",
+                "data.datetime",
+                "data.description",
+                "data.name",
+                "metadata",
+                "metadata.coauthor_groups",
+                "metadata.coauthors",
+                "metadata.datasets",
+                "metadata.embargo_length",
+                "metadata.entry_coauthors",
+                "metadata.entry_create_time",
+                "metadata.entry_hash",
+                "metadata.entry_id",
+                "metadata.entry_name",
+                "metadata.entry_timestamp",
+                "metadata.entry_timestamp.timestamp",
+                "metadata.entry_timestamp.token",
+                "metadata.entry_timestamp.token_seed",
+                "metadata.entry_timestamp.tsa_server",
+                "metadata.files",
+                "metadata.last_processing_time",
+                "metadata.license",
+                "metadata.main_author",
+                "metadata.mainfile",
+                "metadata.nomad_commit",
+                "metadata.nomad_version",
+                "metadata.parser_name",
+                "metadata.processed",
+                "metadata.processing_errors",
+                "metadata.published",
+                "metadata.quantities",
+                "metadata.references",
+                "metadata.reviewer_groups",
+                "metadata.reviewers",
+                "metadata.section_defs",
+                "metadata.section_defs.definition_id",
+                "metadata.section_defs.definition_qualified_name",
+                "metadata.section_defs.used_directly",
+                "metadata.sections",
+                "metadata.upload_create_time",
+                "metadata.upload_id",
+                "metadata.upload_name",
+                "metadata.with_embargo",
+                "results",
+                "results.eln",
+                "results.eln.descriptions",
+                "results.eln.names",
+                "results.eln.sections",
+                "results.properties"
+              ],
+              "sections": [
+                "nomad.datamodel.datamodel.EntryArchive",
+                "nomad.datamodel.datamodel.EntryMetadata",
+                "nomad.datamodel.datamodel.RFC3161Timestamp",
+                "nomad.datamodel.metainfo.basesections.Entity",
+                "nomad.datamodel.results.ELN",
+                "nomad.datamodel.results.Properties",
+                "nomad.datamodel.results.Results"
+              ],
+              "entry_timestamp": {
+                "m_def": {
+                  "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/4"
+                },
+                "token_seed": "ZBE0Dr93Yd22IEBHatpNp5v4-RiD",
+                "token": "MIIEQwYJKoZIhvcNAQcCoIIENDCCBDACAQMxDTALBglghkgBZQMEAgEwfAYLKoZIhvcNAQkQAQSgbQRrMGkCAQEGDCsGAQQBga0hgiwWATAvMAsGCWCGSAFlAwQCAQQgpAefK9JgEGQQh1UebVVVlbHmVnEK6aNPnZDkpMN5HAUCFAgMbGwlo9veIxndcEhM2jP6afF6GA8yMDI0MDkwNjEyMDYzOFoxggOcMIIDmAIBATCBnjCBjTELMAkGA1UEBhMCREUxRTBDBgNVBAoMPFZlcmVpbiB6dXIgRm9lcmRlcnVuZyBlaW5lcyBEZXV0c2NoZW4gRm9yc2NodW5nc25ldHplcyBlLiBWLjEQMA4GA1UECwwHREZOLVBLSTElMCMGA1UEAwwcREZOLVZlcmVpbiBHbG9iYWwgSXNzdWluZyBDQQIMKQLVczMPeOL0nrS5MAsGCWCGSAFlAwQCAaCB0TAaBgkqhkiG9w0BCQMxDQYLKoZIhvcNAQkQAQQwHAYJKoZIhvcNAQkFMQ8XDTI0MDkwNjEyMDYzOFowKwYJKoZIhvcNAQk0MR4wHDALBglghkgBZQMEAgGhDQYJKoZIhvcNAQELBQAwLwYJKoZIhvcNAQkEMSIEIF0wqMcPCZoaFEfoHjdG1Jnv3S77bRMS2I64mCGG0HkbMDcGCyqGSIb3DQEJEAIvMSgwJjAkMCIEILYIjb3dCJjTSQeNfCMyp07MhBQMoINZ8CNXJUbPboLkMA0GCSqGSIb3DQEBCwUABIICAH9deNS/Afrl6W1KHh7G9z0ZqrgJVK5dE/BJtVuu+RKEQ168u7H8atnGAjo9i8/WTBaKUweFd/RWEM+z+UjsTKqy66cQVTNupgbjaq/zFQJuDs/q31/CGQG+XfkPSkLl5rnxDj/qohFQIuS4iO/0sO+renT4cpDH7zQOuzeh2Gn6zhwJzFb9BmkX82eoaZMyxakLBlbnLVqjfPjyZFsUN/jCIIg/8RiE5ytzlsABt6cKRcqsjqqdi4qjUa+b4tDzUsxrVeWpn/KOApnt7hcipFQCnsIdw/3QdmJuSL9NLYxpqk90oMWFRJxv1DixJAcgX+6uyDQs2JFG9AezRHIq8exVwzLBFt5jAWWRnsp0o6USfj2fQhCxiEHYR8B0VU9fw5wkxGYK2YZVUuyeqKDKkosgDAAm9p9bVO20qfQZGz1EKHcDd036hhG1nA3YLWo26isL1KqfhNzWktqhvYZBKc9qKdl3zo0RK4+7XxgyzGWFuZM3qXGtTBOUl76gTBCJ7HrjcPskyfVDKWdODjgt75XgXKZlnW8KwnkcwXYyiw7db2kpFEEtmGGmJlMxdwDsIc2jfdLvgP/iXv0fT1A5pXHhD8F0dbDDO3QNQSHpYCAJ/U5yKjIufeefTKxBXqneXqGvCF7Ko4oxu9mF0+Ul4xicq1oIxsFXrHXgMqlaiqE3",
+                "tsa_server": "http://zeitstempel.dfn.de",
+                "timestamp": "2024-09-06T12:06:38+00:00"
+              },
+              "section_defs": [
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/1"
+                  },
+                  "definition_qualified_name": "nomad.datamodel.data.ArchiveSection",
+                  "definition_id": "7047cbff9980abff17cce4b1b6b0d1c783505b7f",
+                  "used_directly": true
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/1"
+                  },
+                  "definition_qualified_name": "nomad.datamodel.datamodel.EntryArchive",
+                  "definition_id": "2e0f324d74f623f63c048985d91a97ad6cac2fa5",
+                  "used_directly": true
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/1"
+                  },
+                  "definition_qualified_name": "nomad.datamodel.datamodel.EntryMetadata",
+                  "definition_id": "6edfa503af63b84d6a6021c227d00137b4c1cc9c",
+                  "used_directly": true
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/1"
+                  },
+                  "definition_qualified_name": "nomad.datamodel.datamodel.RFC3161Timestamp",
+                  "definition_id": "1e3e9dd7b802b04343f46305a7d0f58663d8110a",
+                  "used_directly": true
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/1"
+                  },
+                  "definition_qualified_name": "nomad.datamodel.metainfo.basesections.BaseSection",
+                  "definition_id": "106bafb5140238b4afe8128b8c341b5b3e927838",
+                  "used_directly": true
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/1"
+                  },
+                  "definition_qualified_name": "nomad.datamodel.metainfo.basesections.Entity",
+                  "definition_id": "8d478d6cfa9d129aeafe2e6f77d6fe3da6c000a0",
+                  "used_directly": true
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/1"
+                  },
+                  "definition_qualified_name": "nomad.datamodel.results.ELN",
+                  "definition_id": "eeed330bd18d40f3a2a00cc35ba6f58808d0c543",
+                  "used_directly": true
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/1"
+                  },
+                  "definition_qualified_name": "nomad.datamodel.results.Properties",
+                  "definition_id": "3d0188853e1806435f95f9a876b83ed98ad38713",
+                  "used_directly": true
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/1"
+                  },
+                  "definition_qualified_name": "nomad.datamodel.results.Results",
+                  "definition_id": "1caea35fada02e0b6861ceec2dd928595fc824db",
+                  "used_directly": true
+                }
+              ],
+              "search_quantities": [
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/3"
+                  },
+                  "id": "data.name#nomad.datamodel.metainfo.basesections.Entity",
+                  "definition": "nomad.datamodel.metainfo.basesections.BaseSection.name",
+                  "path_archive": "data.name",
+                  "str_value": "test"
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/3"
+                  },
+                  "id": "data.datetime#nomad.datamodel.metainfo.basesections.Entity",
+                  "definition": "nomad.datamodel.metainfo.basesections.BaseSection.datetime",
+                  "path_archive": "data.datetime",
+                  "datetime_value": "2024-03-13T10:35:18.602678+00:00"
+                },
+                {
+                  "m_def": {
+                    "m_def": "metainfo/nomad.datamodel.datamodel/section_definitions/3"
+                  },
+                  "id": "data.description#nomad.datamodel.metainfo.basesections.Entity",
+                  "definition": "nomad.datamodel.metainfo.basesections.BaseSection.description",
+                  "path_archive": "data.description",
+                  "str_value": "<p>test</p>"
+                }
+              ]
+            },
+            "results": {
+              "m_def": {
+                "m_def": "metainfo/nomad.datamodel.results/section_definitions/85"
+              },
+              "properties": {
+                "m_def": {
+                  "m_def": "metainfo/nomad.datamodel.results/section_definitions/83"
+                }
+              },
+              "eln": {
+                "m_def": {
+                  "m_def": "metainfo/nomad.datamodel.results/section_definitions/84"
+                },
+                "sections": ["Entity"],
+                "names": ["test"],
+                "descriptions": ["<p>test</p>"]
+              }
+            }
+          }
+        }
+      },
+      "files": {
+        "m_is": "Directory",
+        "m_response": {
+          "directive": "resolved",
+          "include": ["*"],
+          "depth": 4,
+          "pagination": {
+            "page_size": 100,
+            "order": "asc",
+            "total": 120
+          }
+        },
+        "edge_names": {
+          "!\"┬º$%&()=?": {
+            "m_is": "Directory",
+            "test.txt": {
+              "path": "edge_names/!\"┬º$%&()=?/test.txt",
+              "size": 0,
+              "m_is": "File"
+            }
+          },
+          "suuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuper-folder": {
+            "m_is": "Directory",
+            "test.txt": {
+              "path": "edge_names/suuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuper-folder/test.txt",
+              "size": 0,
+              "m_is": "File"
+            }
+          },
+          "m_is": "Directory",
+          "!\"┬º$%&()=?.txt": {
+            "path": "edge_names/!\"┬º$%&()=?.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "suuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuper-long.txt": {
+            "path": "edge_names/suuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuper-long.txt",
+            "size": 0,
+            "m_is": "File"
+          }
+        },
+        "many_files": {
+          "m_is": "Directory",
+          "file1.txt": {
+            "path": "many_files/file1.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file10.txt": {
+            "path": "many_files/file10.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file100.txt": {
+            "path": "many_files/file100.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file11.txt": {
+            "path": "many_files/file11.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file12.txt": {
+            "path": "many_files/file12.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file13.txt": {
+            "path": "many_files/file13.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file14.txt": {
+            "path": "many_files/file14.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file15.txt": {
+            "path": "many_files/file15.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file16.txt": {
+            "path": "many_files/file16.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file17.txt": {
+            "path": "many_files/file17.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file18.txt": {
+            "path": "many_files/file18.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file19.txt": {
+            "path": "many_files/file19.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file2.txt": {
+            "path": "many_files/file2.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file20.txt": {
+            "path": "many_files/file20.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file21.txt": {
+            "path": "many_files/file21.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file22.txt": {
+            "path": "many_files/file22.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file23.txt": {
+            "path": "many_files/file23.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file24.txt": {
+            "path": "many_files/file24.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file25.txt": {
+            "path": "many_files/file25.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file26.txt": {
+            "path": "many_files/file26.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file27.txt": {
+            "path": "many_files/file27.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file28.txt": {
+            "path": "many_files/file28.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file29.txt": {
+            "path": "many_files/file29.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file3.txt": {
+            "path": "many_files/file3.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file30.txt": {
+            "path": "many_files/file30.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file31.txt": {
+            "path": "many_files/file31.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file32.txt": {
+            "path": "many_files/file32.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file33.txt": {
+            "path": "many_files/file33.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file34.txt": {
+            "path": "many_files/file34.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file35.txt": {
+            "path": "many_files/file35.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file36.txt": {
+            "path": "many_files/file36.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file37.txt": {
+            "path": "many_files/file37.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file38.txt": {
+            "path": "many_files/file38.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file39.txt": {
+            "path": "many_files/file39.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file4.txt": {
+            "path": "many_files/file4.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file40.txt": {
+            "path": "many_files/file40.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file41.txt": {
+            "path": "many_files/file41.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file42.txt": {
+            "path": "many_files/file42.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file43.txt": {
+            "path": "many_files/file43.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file44.txt": {
+            "path": "many_files/file44.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file45.txt": {
+            "path": "many_files/file45.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file46.txt": {
+            "path": "many_files/file46.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file47.txt": {
+            "path": "many_files/file47.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file48.txt": {
+            "path": "many_files/file48.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file49.txt": {
+            "path": "many_files/file49.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file5.txt": {
+            "path": "many_files/file5.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file50.txt": {
+            "path": "many_files/file50.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file51.txt": {
+            "path": "many_files/file51.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file52.txt": {
+            "path": "many_files/file52.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file53.txt": {
+            "path": "many_files/file53.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file54.txt": {
+            "path": "many_files/file54.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file55.txt": {
+            "path": "many_files/file55.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file56.txt": {
+            "path": "many_files/file56.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file57.txt": {
+            "path": "many_files/file57.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file58.txt": {
+            "path": "many_files/file58.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file59.txt": {
+            "path": "many_files/file59.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file6.txt": {
+            "path": "many_files/file6.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file60.txt": {
+            "path": "many_files/file60.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file61.txt": {
+            "path": "many_files/file61.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file62.txt": {
+            "path": "many_files/file62.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file63.txt": {
+            "path": "many_files/file63.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file64.txt": {
+            "path": "many_files/file64.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file65.txt": {
+            "path": "many_files/file65.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file66.txt": {
+            "path": "many_files/file66.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file67.txt": {
+            "path": "many_files/file67.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file68.txt": {
+            "path": "many_files/file68.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file69.txt": {
+            "path": "many_files/file69.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file7.txt": {
+            "path": "many_files/file7.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file70.txt": {
+            "path": "many_files/file70.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file71.txt": {
+            "path": "many_files/file71.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file72.txt": {
+            "path": "many_files/file72.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file73.txt": {
+            "path": "many_files/file73.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file74.txt": {
+            "path": "many_files/file74.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file75.txt": {
+            "path": "many_files/file75.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file76.txt": {
+            "path": "many_files/file76.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file77.txt": {
+            "path": "many_files/file77.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file78.txt": {
+            "path": "many_files/file78.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file79.txt": {
+            "path": "many_files/file79.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file8.txt": {
+            "path": "many_files/file8.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file80.txt": {
+            "path": "many_files/file80.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file81.txt": {
+            "path": "many_files/file81.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file82.txt": {
+            "path": "many_files/file82.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file83.txt": {
+            "path": "many_files/file83.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file84.txt": {
+            "path": "many_files/file84.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file85.txt": {
+            "path": "many_files/file85.txt",
+            "size": 0,
+            "m_is": "File"
+          },
+          "file86.txt": {
+            "path": "many_files/file86.txt",
+            "size": 0,
+            "m_is": "File"
+          }
+        },
+        "preview": {
+          "m_is": "Directory"
+        },
+        "subdirs": {
+          "sub1": {
+            "m_is": "Directory"
+          },
+          "sub2": {
+            "m_is": "Directory"
+          },
+          "m_is": "Directory"
+        },
+        "entry.archive.json": {
+          "path": "entry.archive.json",
+          "size": 185,
+          "m_is": "File",
+          "entry": {
+            "process_running": false,
+            "current_process": "process_entry",
+            "process_status": "SUCCESS",
+            "last_status_message": "Process process_entry completed successfully",
+            "errors": [],
+            "warnings": [],
+            "complete_time": "2024-09-06T12:06:38.451000",
+            "entry_id": "2GUl_tbfMD6KHu3TEgW47mlquMgL",
+            "entry_create_time": "2024-09-06T12:06:38.300000",
+            "mainfile_key": null,
+            "upload_id": "WZSYIQpRQeGD6q8QJSAALQ",
+            "parser_name": "parsers/archive",
+            "mainfile_path": "entry.archive.json"
+          }
+        },
+        "file.txt": {
+          "path": "file.txt",
+          "size": 0,
+          "m_is": "File"
         }
       }
     }
@@ -8349,7 +9934,98 @@
             }
           ]
         },
-        null,
+        {
+          "name": "ELN",
+          "quantities": [
+            {
+              "m_annotations": {
+                "elasticsearch": ["results.eln.sections"]
+              },
+              "name": "sections",
+              "description": "The type of sections used in entries to search for. By default these are the names\nof the used section definitions.",
+              "type": {
+                "type_kind": "python",
+                "type_data": "str"
+              },
+              "shape": ["*"]
+            },
+            {
+              "m_annotations": {
+                "elasticsearch": ["results.eln.tags"]
+              },
+              "name": "tags",
+              "description": "Short tags that are useful to quickly search based on various\nuser defined criteria.",
+              "type": {
+                "type_kind": "python",
+                "type_data": "str"
+              },
+              "shape": ["*"]
+            },
+            {
+              "m_annotations": {
+                "elasticsearch": ["results.eln.names"]
+              },
+              "name": "names",
+              "description": "Short human readable and descriptive names that appear in\nELN entries.",
+              "type": {
+                "type_kind": "python",
+                "type_data": "str"
+              },
+              "shape": ["*"]
+            },
+            {
+              "m_annotations": {
+                "elasticsearch": ["results.eln.descriptions"]
+              },
+              "name": "descriptions",
+              "description": "'Human descriptions that appear in ELN entries.",
+              "type": {
+                "type_kind": "python",
+                "type_data": "str"
+              },
+              "shape": ["*"]
+            },
+            {
+              "m_annotations": {
+                "elasticsearch": ["results.eln.instruments"]
+              },
+              "name": "instruments",
+              "description": "The name or type of instrument used in an activity, e.g. process or\nmeasurement.",
+              "type": {
+                "type_kind": "python",
+                "type_data": "str"
+              },
+              "shape": ["*"]
+            },
+            {
+              "m_annotations": {
+                "elasticsearch": ["results.eln.methods"]
+              },
+              "name": "methods",
+              "description": "The name or the applied method in an activity, e.g. process or measurement",
+              "type": {
+                "type_kind": "python",
+                "type_data": "str"
+              },
+              "shape": ["*"]
+            },
+            {
+              "m_annotations": {
+                "elasticsearch": [
+                  "results.eln.lab_ids",
+                  "results.eln.lab_ids__suggestion"
+                ]
+              },
+              "name": "lab_ids",
+              "description": "The laboratory specific id for any item, e.g. sample, chemical, instrument.",
+              "type": {
+                "type_kind": "python",
+                "type_data": "str"
+              },
+              "shape": ["*"]
+            }
+          ]
+        },
         {
           "name": "Results",
           "description": "\n        Contains a summary of the entry contents.\n        ",
@@ -8579,6 +10255,204 @@
                 "type_data": "nomad.metainfo.data_type.JSON"
               }
             }
+          ]
+        }
+      ]
+    },
+    "gui_test_plugin.schema_packages.values_test_schema": {
+      "section_definitions": [
+        {
+          "name": "Referenced"
+        },
+        {
+          "name": "QuantityTypes",
+          "quantities": [
+            {
+              "name": "float_quantity",
+              "type": {
+                "type_kind": "python",
+                "type_data": "float"
+              },
+              "unit": "meter"
+            },
+            {
+              "name": "float_list_quantity",
+              "type": {
+                "type_kind": "python",
+                "type_data": "float"
+              },
+              "shape": ["*"],
+              "unit": "meter"
+            },
+            {
+              "name": "np_quantity",
+              "type": {
+                "type_kind": "numpy",
+                "type_data": "float64"
+              },
+              "unit": "meter"
+            },
+            {
+              "name": "np_matrix",
+              "type": {
+                "type_kind": "numpy",
+                "type_data": "float64"
+              },
+              "shape": [3, 3],
+              "unit": "meter"
+            },
+            {
+              "name": "string_quantity",
+              "type": {
+                "type_kind": "python",
+                "type_data": "str"
+              }
+            },
+            {
+              "name": "enum_quantity",
+              "type": {
+                "type_kind": "enum",
+                "type_data": ["one", "two", "three"]
+              }
+            },
+            {
+              "name": "bool_quantity",
+              "type": {
+                "type_kind": "python",
+                "type_data": "bool"
+              }
+            },
+            {
+              "name": "int_quantity",
+              "type": {
+                "type_kind": "python",
+                "type_data": "int"
+              }
+            },
+            {
+              "name": "datatime_quantity",
+              "type": {
+                "type_kind": "custom",
+                "type_data": "nomad.metainfo.data_type.Datetime"
+              }
+            },
+            {
+              "name": "float_with_default",
+              "type": {
+                "type_kind": "python",
+                "type_data": "float"
+              },
+              "unit": "meter",
+              "default": 1.87
+            },
+            {
+              "name": "int_with_default",
+              "type": {
+                "type_kind": "python",
+                "type_data": "int"
+              },
+              "default": 42
+            },
+            {
+              "name": "string_with_default",
+              "type": {
+                "type_kind": "python",
+                "type_data": "str"
+              },
+              "default": "default value"
+            },
+            {
+              "name": "url_quantity",
+              "type": {
+                "type_kind": "custom",
+                "type_data": "nomad.metainfo.data_type.URL"
+              }
+            },
+            {
+              "name": "file_quantity",
+              "type": {
+                "type_kind": "custom",
+                "type_data": "nomad.metainfo.data_type.File"
+              }
+            },
+            {
+              "name": "capitalized_quantity",
+              "type": {
+                "type_kind": "custom",
+                "type_data": "nomad.metainfo.data_type.Capitalized"
+              }
+            },
+            {
+              "name": "bytes_quantity",
+              "type": {
+                "type_kind": "custom",
+                "type_data": "nomad.metainfo.data_type.Bytes"
+              }
+            },
+            {
+              "name": "json_quantity",
+              "type": {
+                "type_kind": "custom",
+                "type_data": "nomad.metainfo.data_type.JSON"
+              }
+            },
+            {
+              "name": "dimension_quantity",
+              "type": {
+                "type_kind": "custom",
+                "type_data": "nomad.metainfo.data_type.Dimension"
+              }
+            },
+            {
+              "name": "unit_quantity",
+              "type": {
+                "type_kind": "custom",
+                "type_data": "nomad.metainfo.data_type.Unit"
+              }
+            },
+            {
+              "name": "hdf5_reference_quantity",
+              "type": {
+                "type_kind": "custom",
+                "type_data": "nomad.metainfo.data_type.HDF5Reference"
+              }
+            },
+            {
+              "name": "section_reference",
+              "type": {
+                "type_kind": "reference",
+                "type_data": "metainfo/gui_test_plugin.schema_packages.values_test_schema/section_definitions/0"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Main",
+          "base_sections": [
+            "metainfo/nomad.datamodel.data/section_definitions/1"
+          ],
+          "sub_sections": [
+            {
+              "name": "quantity_types",
+              "sub_section": "metainfo/gui_test_plugin.schema_packages.values_test_schema/section_definitions/1"
+            },
+            {
+              "name": "referenced",
+              "sub_section": "metainfo/gui_test_plugin.schema_packages.values_test_schema/section_definitions/0"
+            }
+          ]
+        }
+      ]
+    },
+    "nomad.datamodel.metainfo.basesections": {
+      "section_definitions": [
+        null,
+        {
+          "name": "Entity",
+          "description": "An object that persists, endures, or continues to exist through time while maintaining its identity.",
+          "links": ["http://purl.obolibrary.org/obo/BFO_0000002"],
+          "base_sections": [
+            "metainfo/nomad.datamodel.metainfo.basesections/section_definitions/0"
           ]
         }
       ]

@@ -130,7 +130,7 @@ e2e_tests:
     NOMAD_NORMALIZE_SPRINGER_DB_PATH: /nomad/fairdi/db/data/springer.msg
   script:
     - sh infra/health_check.sh
-    - npm run build
+    - VITE_USE_MOCKED_API_LATENCY_MS=0 VITE_USE_MOCKED_API_DATA=random npm run build
     - npm ci
     - npm run test:e2e
   artifacts:

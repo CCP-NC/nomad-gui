@@ -254,7 +254,7 @@ export function resolveAllMDefs(data: JSONObject, metainfo?: Metainfo) {
   if (!metainfo) {
     metainfo = new Metainfo(data)
   }
-  const m_def = (data.m_def as JSONObject)?.m_def
+  const m_def = (data?.m_def as JSONObject)?.m_def
   if (typeof m_def === 'string') {
     data.m_def = metainfo.resolveSectionDef(m_def) as JSONObject
   }

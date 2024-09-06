@@ -45,7 +45,7 @@
     "serve": "vite preview",
     "test": "vitest",
     "test:unit": "vitest",
-    "test:e2e": "VITE_USE_MOCKED_API_LATENCY_MS=0 playwright test",
+    "test:e2e": "playwright test",
     "test:coverage": "vitest --coverage --coverage.reporter lcov --coverage.reporter html",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "coverage": "vitest run --coverage",
