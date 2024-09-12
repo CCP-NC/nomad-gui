@@ -8,6 +8,7 @@ import {calculateRequestFromLayout} from '../../components/editor/utils'
 import {LayoutItem} from '../../components/layout/Layout'
 import useSelect from '../../components/navigation/useSelect'
 import {PageTitle} from '../../components/page/Page'
+import usePage from '../../components/page/usePage'
 import Link from '../../components/routing/Link'
 import useDataForRoute from '../../components/routing/useDataForRoute'
 import useRoute from '../../components/routing/useRoute'
@@ -104,6 +105,7 @@ export default function EntryOverview() {
   const {upload_id, mainfile_path} = useRouteData(entryRoute)
   const {isPage, isSelect} = useSelect()
   const rootSectionData = useRouteData(archiveRoute)
+  const {isScrolled} = usePage()
 
   const actions = (
     <Box display='flex' alignItems='center' flexDirection='row' gap={1}>
@@ -123,8 +125,34 @@ export default function EntryOverview() {
 
   return (
     <>
-      {isPage && <PageTitle actions={actions} />}
-      <EntryOverviewEditor />
+      {isPage && (
+        <PageTitle
+          sx={{
+            position: 'sticky',
+            top: 0,
+            marginTop: -1,
+            marginX: -2,
+            paddingX: 2,
+            paddingY: 1,
+            background: (theme) => theme.palette.background.default,
+            zIndex: (theme) => theme.zIndex.appBar,
+            ...(isScrolled
+              ? {
+                  borderBottom: '1px solid',
+                  borderColor: (theme) => theme.palette.divider,
+                }
+              : {}),
+          }}
+          actions={actions}
+        />
+      )}
+      <Box
+        sx={{
+          marginTop: -1,
+        }}
+      >
+        <EntryOverviewEditor />
+      </Box>
       {isSelect && <EntrySubSectionTable data={rootSectionData} />}
     </>
   )

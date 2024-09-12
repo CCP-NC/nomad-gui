@@ -12,12 +12,13 @@ import {
   useMediaQuery,
 } from '@mui/material'
 import {styled, useTheme} from '@mui/material/styles'
-import React, {PropsWithChildren, ReactNode, useRef, useState} from 'react'
+import {PropsWithChildren, ReactNode, useRef, useState} from 'react'
 import {useScroll} from 'react-use'
 
 import {SxProps} from '../../utils/types'
 import MainMenu from '../app/MainMenu'
 import Breadcrumbs from '../navigation/Breadcrumbs'
+import usePage, {pageContext} from './usePage'
 
 const classes = generateUtilityClasses('Page', [
   'root',
@@ -34,19 +35,18 @@ const PageContainer = styled(Container, {
   padding: theme.spacing(2),
 }))
 
-function ScrollTop({targetRef}: {targetRef: React.RefObject<HTMLElement>}) {
-  const {y} = useScroll(targetRef)
-  const trigger = y !== 0
+function ScrollTop() {
+  const {isScrolled, scrollRef} = usePage()
 
   const handleClick = () => {
-    if (!targetRef.current) {
+    if (!scrollRef.current) {
       return
     }
-    targetRef.current.scrollTop = 0
+    scrollRef.current.scrollTop = 0
   }
 
   return (
-    <Fade in={trigger}>
+    <Fade in={isScrolled}>
       <Box
         onClick={handleClick}
         role='presentation'
@@ -65,29 +65,33 @@ function PageScrollableContent({
   children,
 }: {fullwidth?: boolean} & PropsWithChildren) {
   const scrollRef = useRef<HTMLElement>(null)
+  const {y} = useScroll(scrollRef)
+  const isScrolled = y !== 0
   return (
-    <Box
-      sx={{
-        flexDirection: 'column',
-        height: '100%',
-        flexGrow: 1,
-        overflowX: 'auto',
-      }}
-    >
+    <pageContext.Provider value={{scrollRef, isScrolled}}>
       <Box
-        data-testid='scroll-container'
-        ref={scrollRef}
         sx={{
-          overflowY: 'auto',
+          flexDirection: 'column',
           height: '100%',
+          flexGrow: 1,
+          overflowX: 'auto',
         }}
       >
-        <PageContainer disableGutters maxWidth={fullwidth ? false : 'lg'}>
-          {children}
-        </PageContainer>
+        <Box
+          data-testid='scroll-container'
+          ref={scrollRef}
+          sx={{
+            overflowY: 'auto',
+            height: '100%',
+          }}
+        >
+          <PageContainer disableGutters maxWidth={fullwidth ? false : 'lg'}>
+            {children}
+          </PageContainer>
+        </Box>
+        <ScrollTop />
       </Box>
-      <ScrollTop targetRef={scrollRef} />
-    </Box>
+    </pageContext.Provider>
   )
 }
 
@@ -217,6 +221,8 @@ interface PageTitleProps {
   title?: string | ReactNode
   /** Additional actions shown right of the title */
   actions?: ReactNode | ReactNode[]
+  /** If this title should be sticke and let the content scroll under it */
+  sticky?: boolean
 }
 
 /**
