@@ -6,7 +6,7 @@ import {
 } from '@mui/x-date-pickers'
 import dayjs from 'dayjs'
 import 'dayjs/locale/en'
-import {useCallback} from 'react'
+import React, {useCallback} from 'react'
 
 import useLocalState from '../../../hooks/useLocalState'
 import ContainerProps from '../containers/ContainerProps'
@@ -34,6 +34,30 @@ export type DatetimeProps = {
 export type DynamicDatetimeProps = DynamicTextProps &
   Pick<DatetimeProps, 'variant'>
 
+const DatetimeTextField = React.forwardRef<HTMLDivElement>(
+  function DatetimeTextField({InputProps, ...props}: TextFieldProps, ref) {
+    const {actions} = useProps<DatetimeProps>()
+
+    return (
+      <TextField
+        ref={ref}
+        {...props}
+        InputProps={{
+          ...InputProps,
+          endAdornment: (
+            <>
+              <InputAdornment position='end' sx={{marginRight: -1}}>
+                {actions}
+              </InputAdornment>
+              {InputProps?.endAdornment}
+            </>
+          ),
+        }}
+      />
+    )
+  },
+)
+
 /**
  * A primitive to display and edit for dates, times, and date times.
  *
@@ -51,7 +75,6 @@ export default function Datetime({variant = 'date', ...props}: DatetimeProps) {
     placeholder,
     onFocus,
     onBlur,
-    actions,
   } = useProps(props)
   const showEdit = edit === undefined ? editable : edit
   const {label} = useProps<ContainerProps>()
@@ -76,26 +99,6 @@ export default function Datetime({variant = 'date', ...props}: DatetimeProps) {
       // pass
     }
   }
-
-  const DatetimeTextField = useCallback(
-    ({InputProps, ...props}: TextFieldProps) => (
-      <TextField
-        {...props}
-        InputProps={{
-          ...InputProps,
-          endAdornment: (
-            <>
-              <InputAdornment position='end' sx={{marginRight: -1}}>
-                {actions}
-              </InputAdornment>
-              {InputProps?.endAdornment}
-            </>
-          ),
-        }}
-      />
-    ),
-    [actions],
-  )
 
   const Component = components[variant]
 
