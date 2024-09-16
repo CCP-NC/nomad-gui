@@ -1,6 +1,6 @@
 import {Stack} from '@mui/material'
 import {useCallback, useMemo} from 'react'
-import {useLatest} from 'react-use'
+import {useDebounce, useLatest} from 'react-use'
 
 import useLocalState from '../../../hooks/useLocalState'
 import {assert} from '../../../utils/utils'
@@ -208,6 +208,32 @@ export default function Numeral({options, ...props}: NumeralProps) {
     [validate],
   )
 
+  useDebounce(
+    () => {
+      // We only change the value directly on typing, if the user just changed
+      // a number into another valid number. This typing should not cause any
+      // errors or helperText and still cause an immediate change on
+      // most "save worthy" edits. We still run the edit through the validate
+      // function just in case.
+      if (textValue !== transformToTextValue(value)) {
+        if (textValue.trim() !== textValue) {
+          return
+        }
+        const numberValue = Number(textValue)
+        if (Number.isNaN(numberValue)) {
+          return
+        }
+        if (textValue !== transformToTextValue(numberValue)) {
+          return
+        }
+
+        validate(textValue)
+      }
+    },
+    500,
+    [validate, textValue, transformToTextValue, value],
+  )
+
   const showUnit = (unit || displayUnit) && !hiddenUnit
 
   return (
@@ -223,6 +249,7 @@ export default function Numeral({options, ...props}: NumeralProps) {
         onInputChange={handleTextInputChange}
         onSubmit={handleTextSubmit}
         {...textProps}
+        submitOnTypingDelay={-1}
       />
       {showUnit && (
         <Unit

@@ -1,6 +1,6 @@
 import {FilledInput, InputProps, styled} from '@mui/material'
 import {useCallback} from 'react'
-import {useLatest} from 'react-use'
+import {useDebounce, useLatest} from 'react-use'
 
 import useLocalState from '../../../hooks/useLocalState'
 import {SxProps} from '../../../utils/types'
@@ -37,6 +37,11 @@ export type TextProps = PrimitiveProps<string | undefined> & {
    * or pressing enter. This callback is called when the user submits the input.
    */
   onSubmit?: (value: string) => void
+  /**
+   * Also submit directly on typing after the given debounce (in ms).
+   * Default is 500. Set to -1 for no submit directly after typing.
+   */
+  submitOnTypingDelay?: number
 
   variant?: 'h1' | 'h2' | 'standard'
 } & SxProps
@@ -69,6 +74,7 @@ export default function Text({
   displayValue,
   displayStringProps,
   inputProps,
+  submitOnTypingDelay = 500,
   sx,
   ...props
 }: TextProps) {
@@ -120,6 +126,16 @@ export default function Text({
       }
     },
     [handleSubmit],
+  )
+
+  useDebounce(
+    () => {
+      if (submitOnTypingDelay >= 0 && inputValue !== latestValue.current) {
+        handleSubmit()
+      }
+    },
+    submitOnTypingDelay <= 0 ? (2 ^ 31) - 1 : submitOnTypingDelay,
+    [inputValue, latestValue, handleSubmit],
   )
 
   const InputComponent = variants[variant]

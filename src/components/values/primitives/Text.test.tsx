@@ -1,4 +1,4 @@
-import {act, fireEvent, render, screen} from '@testing-library/react'
+import {act, fireEvent, render, screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {vi} from 'vitest'
 
@@ -41,5 +41,40 @@ describe('Text', () => {
     act(() => fireEvent.blur(input))
     await userEvent.type(input, '{enter}')
     expect(handleChange).not.toHaveBeenCalled()
+  })
+  it('does fire onChange after debounce', async () => {
+    const handleChange = vi.fn()
+    render(
+      <Text
+        editable
+        value='value'
+        onChange={handleChange}
+        submitOnTypingDelay={5}
+      />,
+    )
+    const input = screen.getByDisplayValue('value')
+    await userEvent.type(input, '+')
+    await waitFor(() => {
+      expect(handleChange).toHaveBeenCalledWith('value+')
+    })
+  })
+  it('does not fire onChange after debounce with no delay', async () => {
+    const handleChange = vi.fn()
+    render(
+      <Text
+        editable
+        value='value'
+        onChange={handleChange}
+        submitOnTypingDelay={-1}
+      />,
+    )
+    const input = screen.getByDisplayValue('value')
+    await userEvent.type(input, '+')
+    await waitFor(
+      () => {
+        expect(handleChange).not.toHaveBeenCalledWith('value+')
+      },
+      {timeout: 100},
+    )
   })
 })

@@ -111,7 +111,7 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
             >
               <Open />
             </IconButton>
-            {/* This empty PropsProvider is necessary to not accidentaly 
+            {/* This empty PropsProvider is necessary to not accidentaly
             prooagate props to values used in the select */}
             <PropsProvider>
               <SelectDialogButton
@@ -138,6 +138,7 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
               to: value,
             }
       }
+      submitOnTypingDelay={-1}
     />
   )
 }

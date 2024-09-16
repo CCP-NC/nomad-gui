@@ -1,5 +1,6 @@
 import {IconButton, Link as MuiLink} from '@mui/material'
 import React, {useCallback} from 'react'
+import {useDebounce} from 'react-use'
 
 import useLocalState from '../../../hooks/useLocalState'
 import {OpenInNew} from '../../icons'
@@ -59,6 +60,16 @@ export default function Link({linkComponent = MuiLink, ...props}: LinkProps) {
     [validate, setTextValue],
   )
 
+  useDebounce(
+    () => {
+      if (textValue !== value && textValue && isValidUrl(textValue)) {
+        validate(textValue)
+      }
+    },
+    500,
+    [validate, textValue, value],
+  )
+
   const handleOpen = useCallback(() => {
     window.open(value, '_blank')?.focus()
   }, [value])
@@ -86,6 +97,7 @@ export default function Link({linkComponent = MuiLink, ...props}: LinkProps) {
             }
           : undefined
       }
+      submitOnTypingDelay={-1}
     />
   )
 }
