@@ -115,15 +115,15 @@ export function InsertImageDialog({
   }
 
   return (
-    <Dialog open={open}>
+    <Dialog open={open} PaperProps={{sx: {width: 550}}}>
       <DialogTitle>Upload Image</DialogTitle>
       <DialogContent>
-        <Typography margin={1} variant='body1'>
+        <Typography variant='body1'>
           Upload images from your computer
         </Typography>
-        <FormControl fullWidth margin='normal'>
+        <FormControl fullWidth margin='dense'>
           <Button
-            variant={'outlined'}
+            variant={'contained'}
             onClick={() => fileInputRef?.current?.click()}
           >
             Upload file
@@ -139,36 +139,38 @@ export function InsertImageDialog({
             ref={fileInputRef}
           />
         </FormControl>
-        <Typography margin={1} variant='body1'>
+        <Typography marginTop={1} variant='body1'>
           or enter an image URL
         </Typography>
-        <Box display={'flex'} margin='normal' gap={1}>
-          <TextField
-            label={'URL'}
-            size={'small'}
-            placeholder={'Image URL'}
-            type='url'
-            value={imageUrl}
-            onChange={handleUrlChange}
-            fullWidth
-          />
-          <Button
-            variant='contained'
-            color='primary'
-            onClick={() => {
-              activeEditor.dispatchCommand(INSERT_IMAGE_COMMAND, {
-                altText: '',
-                src: imageUrl,
-              })
-              onClose()
-            }}
-          >
-            Add Image
-          </Button>
-        </Box>
+        <FormControl fullWidth margin='dense'>
+          <Box display={'flex'} gap={1}>
+            <TextField
+              label={'URL'}
+              size={'small'}
+              placeholder={'Image URL'}
+              type='url'
+              value={imageUrl}
+              onChange={handleUrlChange}
+              fullWidth
+            />
+            <Button
+              variant='contained'
+              color='primary'
+              onClick={() => {
+                activeEditor.dispatchCommand(INSERT_IMAGE_COMMAND, {
+                  altText: '',
+                  src: imageUrl,
+                })
+                onClose()
+              }}
+            >
+              Add Image
+            </Button>
+          </Box>
+        </FormControl>
       </DialogContent>
       <DialogActions>
-        <Button onClick={() => onClose()} color='secondary'>
+        <Button onClick={() => onClose()} color='primary'>
           Cancel
         </Button>
       </DialogActions>

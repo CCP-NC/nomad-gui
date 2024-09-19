@@ -29,13 +29,11 @@
 }
 .editor_h1 {
   font-size: 24px;
-  color: rgb(5, 5, 5);
   font-weight: 400;
   margin: 0;
 }
 .editor_h2 {
   font-size: 15px;
-  color: rgb(101, 103, 107);
   font-weight: 700;
   margin: 0;
   text-transform: uppercase;
@@ -90,7 +88,7 @@
   cursor: pointer;
 }
 .editor_code {
-  background-color: rgb(220, 222, 225);
+  background-color: rgb(130, 130, 150);
   font-family: Menlo, Consolas, Monaco, monospace;
   display: block;
   padding: 8px 8px 8px 52px;
@@ -106,7 +104,7 @@
 .editor_code:before {
   content: attr(data-gutter);
   position: absolute;
-  background-color: #eee;
+  background-color: rgb(190, 190, 200);
   left: 0;
   top: 0;
   border-right: 1px solid #ccc;

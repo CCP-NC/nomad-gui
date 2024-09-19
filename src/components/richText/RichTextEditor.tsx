@@ -1,5 +1,4 @@
 import {$generateHtmlFromNodes, $generateNodesFromDOM} from '@lexical/html'
-import {AutoFocusPlugin} from '@lexical/react/LexicalAutoFocusPlugin'
 import LexicalClickableLinkPlugin from '@lexical/react/LexicalClickableLinkPlugin'
 import {LexicalComposer} from '@lexical/react/LexicalComposer'
 import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext'
@@ -227,7 +226,6 @@ function Editor({
         }}
       >
         <MarkdownShortcutPlugin />
-        <AutoFocusPlugin />
         <ListPlugin />
         <LexicalClickableLinkPlugin />
         <LinkPlugin />

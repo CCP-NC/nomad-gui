@@ -17,8 +17,7 @@ import CancelIcon from '@mui/icons-material/Cancel'
 import DeleteIcon from '@mui/icons-material/Delete'
 import DoneIcon from '@mui/icons-material/Done'
 import EditIcon from '@mui/icons-material/Edit'
-import {Box, IconButton, Input} from '@mui/material'
-import ClickAwayListener from '@mui/material/ClickAwayListener'
+import {Box, IconButton, Input, Paper, Popper} from '@mui/material'
 import {
   $getSelection,
   $isLineBreakNode,
@@ -216,76 +215,75 @@ function FloatingLinkEditor({
   }
 
   return (
-    <ClickAwayListener onClickAway={() => setIsLinkEditMode(false)}>
-      <div
-        ref={editorRef}
-        className='link-editor'
-        data-testid={'float-link-editor'}
-      >
-        {!isLink ? null : isLinkEditMode ? (
-          <Box className='link-view'>
-            <Input
-              ref={inputRef}
-              size={'small'}
-              value={editedLinkUrl}
-              onChange={(event) => {
-                setEditedLinkUrl(event.target.value)
-              }}
-              onKeyDown={(event: React.KeyboardEvent<HTMLInputElement>) => {
-                monitorInputInteraction(event)
-              }}
-            />
-            <IconButton
-              tabIndex={0}
-              size={'small'}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => {
-                setIsLinkEditMode(false)
-              }}
-              aria-label='Cancel'
-            >
-              <CancelIcon />
-            </IconButton>
-            <IconButton
-              tabIndex={0}
-              size={'small'}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={handleLinkSubmission}
-              aria-label='Submit'
-            >
-              <DoneIcon />
-            </IconButton>
-          </Box>
-        ) : (
-          <Box className='link-view'>
-            <Link value={sanitizeUrl(linkUrl)} />
-            <IconButton
-              tabIndex={0}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => {
-                setEditedLinkUrl(linkUrl)
-                setIsLinkEditMode(true)
-              }}
-              size={'small'}
-              aria-label='Edit Link'
-            >
-              <EditIcon />
-            </IconButton>
-            <IconButton
-              tabIndex={0}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => {
-                editor.dispatchCommand(TOGGLE_LINK_COMMAND, null)
-              }}
-              size={'small'}
-              aria-label='Remove Link'
-            >
-              <DeleteIcon />
-            </IconButton>
-          </Box>
-        )}
-      </div>
-    </ClickAwayListener>
+    <>
+      <div ref={editorRef} className='link-editor' />
+      <Popper open={Boolean(editorRef) && isLink} anchorEl={editorRef.current}>
+        <Paper sx={{paddingLeft: 1}} data-testid={'float-link-editor'}>
+          {!isLink ? null : isLinkEditMode ? (
+            <Box className='link-view'>
+              <Input
+                ref={inputRef}
+                size={'small'}
+                value={editedLinkUrl}
+                onChange={(event) => {
+                  setEditedLinkUrl(event.target.value)
+                }}
+                onKeyDown={(event: React.KeyboardEvent<HTMLInputElement>) => {
+                  monitorInputInteraction(event)
+                }}
+              />
+              <IconButton
+                tabIndex={0}
+                size={'small'}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => {
+                  setIsLinkEditMode(false)
+                }}
+                aria-label='Cancel'
+              >
+                <CancelIcon />
+              </IconButton>
+              <IconButton
+                tabIndex={0}
+                size={'small'}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={handleLinkSubmission}
+                aria-label='Submit'
+              >
+                <DoneIcon />
+              </IconButton>
+            </Box>
+          ) : (
+            <Box className='link-view'>
+              <Link value={sanitizeUrl(linkUrl)} />
+              <IconButton
+                tabIndex={0}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => {
+                  setEditedLinkUrl(linkUrl)
+                  setIsLinkEditMode(true)
+                }}
+                size={'small'}
+                aria-label='Edit Link'
+              >
+                <EditIcon />
+              </IconButton>
+              <IconButton
+                tabIndex={0}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => {
+                  editor.dispatchCommand(TOGGLE_LINK_COMMAND, null)
+                }}
+                size={'small'}
+                aria-label='Remove Link'
+              >
+                <DeleteIcon />
+              </IconButton>
+            </Box>
+          )}
+        </Paper>
+      </Popper>
+    </>
   )
 }
 

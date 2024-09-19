@@ -18,7 +18,7 @@ import FormatUnderlinedIcon from '@mui/icons-material/FormatUnderlined'
 import LinkIcon from '@mui/icons-material/Link'
 import SubscriptIcon from '@mui/icons-material/Subscript'
 import SuperscriptIcon from '@mui/icons-material/Superscript'
-import {IconButton} from '@mui/material'
+import {IconButton, Paper, Popper} from '@mui/material'
 import {
   $getSelection,
   $isParagraphNode,
@@ -65,6 +65,9 @@ function TextFormatFloatingToolbar({
   setIsLinkEditMode: Dispatch<boolean>
 }): JSX.Element {
   const popupCharStylesEditorRef = useRef<HTMLDivElement | null>(null)
+  const [menuAnchorEl, setMenuAnchorEl] = React.useState<null | HTMLElement>(
+    null,
+  )
 
   const insertLink = useCallback(() => {
     if (!isLink) {
@@ -139,6 +142,7 @@ function TextFormatFloatingToolbar({
         anchorElem,
         isLink,
       )
+      setMenuAnchorEl(popupCharStylesEditorRef.current)
     }
   }, [editor, anchorElem, isLink])
 
@@ -194,87 +198,111 @@ function TextFormatFloatingToolbar({
   }, [editor])
 
   return (
-    <div ref={popupCharStylesEditorRef} className='floating-text-format-popup'>
-      {editor.isEditable() && (
-        <>
-          <IconButton
-            onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold')}
-            color={isBold ? 'primary' : 'default'}
-            size='small'
-            aria-label='Format Bold'
-          >
-            <FormatBoldIcon />
-          </IconButton>
-          <IconButton
-            onClick={() =>
-              editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'italic')
-            }
-            color={isItalic ? 'primary' : 'default'}
-            size='small'
-            aria-label='Format Italics'
-          >
-            <FormatItalicIcon />
-          </IconButton>
-          <IconButton
-            onClick={() =>
-              editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'underline')
-            }
-            color={isUnderline ? 'primary' : 'default'}
-            size='small'
-            aria-label='Format Underline'
-          >
-            <FormatUnderlinedIcon />
-          </IconButton>
-          <IconButton
-            onClick={() =>
-              editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'strikethrough')
-            }
-            color={isStrikethrough ? 'primary' : 'default'}
-            size='small'
-            aria-label='Format Strikethrough'
-          >
-            <FormatStrikethroughIcon />
-          </IconButton>
-          <IconButton
-            onClick={insertLink}
-            color={isLink ? 'primary' : 'default'}
-            size='small'
-            aria-label='Format Link'
-          >
-            <LinkIcon />
-          </IconButton>
-          <IconButton
-            onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'code')}
-            color={isCode ? 'primary' : 'default'}
-            size='small'
-            aria-label='Format Code'
-          >
-            <CodeIcon />
-          </IconButton>
-          <IconButton
-            onClick={() => {
-              editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'subscript')
-            }}
-            color={isSubscript ? 'primary' : 'default'}
-            size='small'
-          >
-            <SubscriptIcon />
-          </IconButton>
-          <IconButton
-            onClick={() => {
-              editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'superscript')
-            }}
-            color={isSuperscript ? 'primary' : 'default'}
-            size='small'
-          >
-            <SuperscriptIcon />
-          </IconButton>
-          <IconButton onClick={handleClearFormat} size='small'>
-            <FormatClearIcon />
-          </IconButton>
-        </>
-      )}
-    </div>
+    <>
+      <div
+        ref={popupCharStylesEditorRef}
+        className='floating-text-format-anchor'
+      />
+      <Popper
+        open={Boolean(anchorElem)}
+        anchorEl={menuAnchorEl}
+        modifiers={[
+          {
+            name: 'offset',
+            options: {
+              offset: [50, -40],
+            },
+          },
+        ]}
+        className='floating-text-format-popup'
+      >
+        {editor.isEditable() && (
+          <Paper>
+            <>
+              <IconButton
+                onClick={() =>
+                  editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold')
+                }
+                color={isBold ? 'primary' : 'default'}
+                size='small'
+                aria-label='Format Bold'
+              >
+                <FormatBoldIcon />
+              </IconButton>
+              <IconButton
+                onClick={() =>
+                  editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'italic')
+                }
+                color={isItalic ? 'primary' : 'default'}
+                size='small'
+                aria-label='Format Italics'
+              >
+                <FormatItalicIcon />
+              </IconButton>
+              <IconButton
+                onClick={() =>
+                  editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'underline')
+                }
+                color={isUnderline ? 'primary' : 'default'}
+                size='small'
+                aria-label='Format Underline'
+              >
+                <FormatUnderlinedIcon />
+              </IconButton>
+              <IconButton
+                onClick={() =>
+                  editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'strikethrough')
+                }
+                color={isStrikethrough ? 'primary' : 'default'}
+                size='small'
+                aria-label='Format Strikethrough'
+              >
+                <FormatStrikethroughIcon />
+              </IconButton>
+              <IconButton
+                onClick={insertLink}
+                color={isLink ? 'primary' : 'default'}
+                size='small'
+                aria-label='Format Link'
+              >
+                <LinkIcon />
+              </IconButton>
+              <IconButton
+                onClick={() =>
+                  editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'code')
+                }
+                color={isCode ? 'primary' : 'default'}
+                size='small'
+                aria-label='Format Code'
+              >
+                <CodeIcon />
+              </IconButton>
+              <IconButton
+                onClick={() => {
+                  editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'subscript')
+                }}
+                color={isSubscript ? 'primary' : 'default'}
+                size='small'
+              >
+                <SubscriptIcon />
+              </IconButton>
+              <IconButton
+                onClick={() => {
+                  editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'superscript')
+                }}
+                color={isSuperscript ? 'primary' : 'default'}
+                size='small'
+              >
+                <SuperscriptIcon />
+              </IconButton>
+              <IconButton onClick={handleClearFormat} size='small'>
+                <FormatClearIcon />
+              </IconButton>
+            </>
+          </Paper>
+        )}
+      </Popper>
+    </>
   )
 }
 
