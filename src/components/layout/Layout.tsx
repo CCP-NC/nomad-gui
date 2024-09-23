@@ -9,6 +9,9 @@ import PlotEditor, {Plot} from '../editor/PlotEditor'
 import QuantityEditor, {Quantity} from '../editor/QuantityEditor'
 import RichTextEditor, {RichText} from '../editor/RichTextEditor'
 import SubSectionEditor, {SubSection} from '../editor/SubSectionEditor'
+import SubSectionTableEditor, {
+  SubSectionTable,
+} from '../editor/SubSectionTableEditor'
 import CardItem, {Card} from './CardItem'
 import ContainerItem, {Container} from './ContainerItem'
 import DividerItem, {Divider} from './DividerItem'
@@ -29,6 +32,7 @@ const components = {
   element: ElementItem,
   richText: RichTextEditor,
   subSection: SubSectionEditor,
+  table: SubSectionTableEditor,
   imagePreview: ImagePreviewItem,
   plot: PlotEditor,
 }
@@ -45,6 +49,7 @@ export type LayoutItem =
   | Element
   | RichText
   | SubSection
+  | SubSectionTable
   | ImagePreview
   | Plot
 

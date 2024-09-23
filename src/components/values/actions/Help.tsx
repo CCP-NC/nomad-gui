@@ -49,6 +49,9 @@ export default function Help({content, ...actionProps}: HelpProps) {
           vertical: 'top',
           horizontal: 'center',
         }}
+        disableAutoFocus
+        disableEnforceFocus
+        disableRestoreFocus
       >
         <DialogContent>
           <Markdown content={content} />

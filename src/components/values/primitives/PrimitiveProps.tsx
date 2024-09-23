@@ -1,4 +1,4 @@
-import React from 'react'
+import React, {FocusEventHandler} from 'react'
 
 import {ActionKey, Actions} from '../utils/DynamicValue'
 
@@ -49,11 +49,15 @@ type PrimitiveProps<Value = unknown> = {
   /**
    * A callback that is called when the editable value loses focus.
    */
-  onBlur?: () => void
+  onBlur?: FocusEventHandler<HTMLInputElement>
   /**
    * A callback that is called when the editable value gains focus.
    */
-  onFocus?: () => void
+  onFocus?: FocusEventHandler<HTMLInputElement>
+  /**
+   * Optional ref object that is passed to the underlying input element.
+   */
+  inputRef?: React.Ref<HTMLInputElement>
   /**
    * Optional actions like <CopyToClipboard />.
    */
@@ -89,6 +93,12 @@ type PrimitiveProps<Value = unknown> = {
    * For primitives this has to be controlled, for containers this can be controlled.
    */
   onDisplayUnitLockedChange?: (locked: boolean) => void
+
+  /**
+   * This is only set by the RichTableEditor. The component will render as a
+   * variant that is suitable in a table cell.
+   */
+  table?: boolean
 }
 
 export type DynamicPrimitiveProps = Pick<

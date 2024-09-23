@@ -6,7 +6,7 @@ import {ValueFormControl} from '../containers/ContainerControl'
 import {ControlProps} from '../containers/ContainerProps'
 import useProps from '../utils/useProps'
 import PrimitiveProps, {DynamicPrimitiveProps} from './PrimitiveProps'
-import Text from './Text'
+import Text, {TextProps} from './Text'
 
 export type EnumSelectProps = {
   /**
@@ -25,7 +25,8 @@ export type EnumSelectProps = {
    */
   values: string[]
 } & Pick<RadioGroupProps, 'row'> &
-  PrimitiveProps<string | undefined>
+  PrimitiveProps<string | undefined> &
+  Pick<TextProps, 'inputProps' | 'inputRef'>
 
 export type DynamicEnumSelectProps = DynamicPrimitiveProps &
   Pick<EnumSelectProps, 'allowNone' | 'allowCustom' | 'values'>
@@ -40,6 +41,9 @@ export default function EnumSelect(props: EnumSelectProps) {
     edit,
     editable,
     onError,
+    table,
+    inputRef,
+    inputProps,
     ...textProps
   } = useProps<EnumSelectProps & ControlProps>(props)
   const {placeholder} = textProps
@@ -74,11 +78,19 @@ export default function EnumSelect(props: EnumSelectProps) {
               {...params}
               InputLabelProps={{shrink: true, ...params.InputLabelProps}}
               placeholder={placeholder}
-              variant='filled'
+              variant={table ? 'standard' : 'filled'}
               size='small'
               margin='none'
               label={label}
               hiddenLabel={!label}
+              InputProps={{
+                ...params.InputProps,
+                disableUnderline: table,
+              }}
+              // InputProps={{
+              //   ...inputProps,
+              //   ...params.InputProps,
+              // }}
             />
           )}
         />

@@ -11,9 +11,9 @@ import useRoute from '../../routing/useRoute'
 import PropsProvider from '../utils/PropsProvider'
 import useProps from '../utils/useProps'
 import PrimitiveProps from './PrimitiveProps'
-import Text, {DynamicTextProps} from './Text'
+import Text, {DynamicTextProps, TextProps} from './Text'
 
-export type ReferenceProps = PrimitiveProps<string | undefined>
+export type ReferenceProps = PrimitiveProps<string | undefined> & TextProps
 
 export type DynamicReferenceProps = DynamicTextProps
 
@@ -100,6 +100,7 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
       onChange={handleChange}
       {...textProps}
       inputProps={{
+        ...textProps.inputProps,
         endAdornment: (
           <>
             {actions}

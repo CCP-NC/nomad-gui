@@ -43,6 +43,7 @@ export default function CopyToClipboard<Value = unknown>({
 
   const handleClick = useCallback(
     (event: React.MouseEvent<HTMLButtonElement>) => {
+      event.preventDefault()
       event.stopPropagation()
       navigator.clipboard.writeText(clipboardValue).then(() => {
         setIsCopied(true)
@@ -66,7 +67,12 @@ export default function CopyToClipboard<Value = unknown>({
         onClose={handleMouseLeave}
         {...tooltipProps}
       >
-        <IconButton onClick={handleClick} size='small'>
+        <IconButton
+          tabIndex={-1}
+          onClick={handleClick}
+          size='small'
+          onMouseDown={(event) => event.preventDefault()}
+        >
           <Clipboard />
         </IconButton>
       </Tooltip>

@@ -1,5 +1,5 @@
 import {Box, TextField} from '@mui/material'
-import {useCallback} from 'react'
+import {FocusEvent, useCallback} from 'react'
 
 import useLocalState from '../../../hooks/useLocalState'
 import {JSONValue} from '../../../utils/types'
@@ -61,10 +61,13 @@ export default function JsonData({...props}: JsonDataProps) {
     [onError, onChange, setInputValue, toInputString],
   )
 
-  const handleBlur = useCallback(() => {
-    validate(inputValueRef.current)
-    onBlur?.()
-  }, [onBlur, validate, inputValueRef])
+  const handleBlur = useCallback(
+    (event: FocusEvent<HTMLInputElement>) => {
+      validate(inputValueRef.current)
+      onBlur?.(event)
+    },
+    [onBlur, validate, inputValueRef],
+  )
 
   const handleKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLInputElement>) => {

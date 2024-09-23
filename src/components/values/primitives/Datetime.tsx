@@ -35,12 +35,12 @@ export type DynamicDatetimeProps = DynamicTextProps &
   Pick<DatetimeProps, 'variant'>
 
 const DatetimeTextField = React.forwardRef<HTMLDivElement>(
-  function DatetimeTextField({InputProps, ...props}: TextFieldProps, ref) {
+  function DatetimeTextField({InputProps, ...props}: TextFieldProps) {
     const {actions} = useProps<DatetimeProps>()
 
     return (
       <TextField
-        ref={ref}
+        inputRef={props?.inputProps?.ref}
         {...props}
         InputProps={{
           ...InputProps,
@@ -63,7 +63,11 @@ const DatetimeTextField = React.forwardRef<HTMLDivElement>(
  *
  * You can only use this primitive within a LocalizationProvider.
  */
-export default function Datetime({variant = 'date', ...props}: DatetimeProps) {
+export default function Datetime({
+  variant = 'date',
+  inputRef,
+  ...props
+}: DatetimeProps) {
   const {
     edit,
     editable,
@@ -75,6 +79,8 @@ export default function Datetime({variant = 'date', ...props}: DatetimeProps) {
     placeholder,
     onFocus,
     onBlur,
+    inputProps,
+    table,
   } = useProps(props)
   const showEdit = edit === undefined ? editable : edit
   const {label} = useProps<ContainerProps>()
@@ -111,17 +117,22 @@ export default function Datetime({variant = 'date', ...props}: DatetimeProps) {
         slots={{
           textField: DatetimeTextField,
         }}
+        inputRef={inputRef}
         slotProps={{
           textField: {
             label: label,
             hiddenLabel: !label,
             fullWidth: fullWidth,
-            variant: 'filled',
+            variant: table ? 'standard' : 'filled',
             size: 'small',
             error: error,
             onBlur,
             onFocus,
             ...(placeholder && {placeholder: placeholder}),
+            InputProps: {
+              disableUnderline: table,
+              ...inputProps,
+            },
           },
           openPickerButton: {size: 'small'},
         }}

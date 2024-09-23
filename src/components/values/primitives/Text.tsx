@@ -1,5 +1,5 @@
-import {FilledInput, InputProps, styled} from '@mui/material'
-import {useCallback} from 'react'
+import {FilledInput, InputBase, InputProps, styled} from '@mui/material'
+import React, {FocusEvent, useCallback} from 'react'
 import {useDebounce, useLatest} from 'react-use'
 
 import useLocalState from '../../../hooks/useLocalState'
@@ -73,9 +73,11 @@ export default function Text({
   variant = 'standard',
   displayValue,
   displayStringProps,
+  inputRef,
   inputProps,
   submitOnTypingDelay = 500,
   sx,
+  table,
   ...props
 }: TextProps) {
   const {
@@ -114,10 +116,13 @@ export default function Text({
     onSubmit?.(value || '')
   }, [inputValueRef, latestValue, onChange, onSubmit])
 
-  const handleBlur = useCallback(() => {
-    handleSubmit()
-    onBlur?.()
-  }, [onBlur, handleSubmit])
+  const handleBlur = useCallback(
+    (event: FocusEvent<HTMLInputElement>) => {
+      handleSubmit()
+      onBlur?.(event)
+    },
+    [onBlur, handleSubmit],
+  )
 
   const handleKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -138,7 +143,7 @@ export default function Text({
     [inputValue, latestValue, handleSubmit],
   )
 
-  const InputComponent = variants[variant]
+  const InputComponent = table ? InputBase : variants[variant]
 
   const primitiveElement = showEdit ? (
     <InputComponent
@@ -150,11 +155,12 @@ export default function Text({
       sx={sx}
       size='small'
       endAdornment={actions}
+      inputRef={inputRef}
       {...inputProps}
     />
   ) : (
     <DisplayString
-      variant={variant === 'standard' ? 'body1' : variant}
+      variant={variant === 'standard' ? 'body1' : (variant as 'h1' | 'h2')}
       placeholder={placeholder}
       tooltip={displayValue && value}
       {...displayStringProps}

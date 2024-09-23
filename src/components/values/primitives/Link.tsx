@@ -80,10 +80,15 @@ export default function Link({linkComponent = MuiLink, ...props}: LinkProps) {
       onChange={handleChange}
       {...textProps}
       inputProps={{
+        ...textProps.inputProps,
         endAdornment: (
           <>
             {actions}
-            <IconButton size='small' onClick={handleOpen} disabled={error}>
+            <IconButton
+              size='small'
+              onClick={handleOpen}
+              disabled={error || !textValue || textValue.trim() === ''}
+            >
               <OpenInNew />
             </IconButton>
           </>

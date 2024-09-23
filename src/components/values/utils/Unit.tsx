@@ -4,13 +4,14 @@ import {useCallback, useMemo} from 'react'
 
 import {assert} from '../../../utils/utils'
 import {Linked, Unlinked} from '../../icons'
-import UnitSelect from '../../units/UnitSelect'
+import UnitSelect, {UnitSelectProps} from '../../units/UnitSelect'
 import * as units from '../../units/units'
 import ContainerProps from '../containers/ContainerProps'
 import useProps from './useProps'
 
 export type UnitProps = {
   variant?: 'edit' | 'standard'
+  unitSelectProps?: Partial<UnitSelectProps>
 } & ContainerProps<unknown>
 
 /**
@@ -27,6 +28,7 @@ export default function Unit({variant = 'edit', ...props}: UnitProps) {
     onDisplayUnitChange,
     onBlur,
     onFocus,
+    unitSelectProps,
   } = useProps(props)
 
   const unitValue = useMemo(() => {
@@ -77,11 +79,6 @@ export default function Unit({variant = 'edit', ...props}: UnitProps) {
     >
       {lockedButton}
       <UnitSelect
-        unit={unitValue}
-        onChange={handleChange}
-        error={error}
-        onError={onError}
-        autocompleteProps={autocompleteProps}
         textFieldProps={{
           size: 'small',
           margin: 'none',
@@ -89,6 +86,12 @@ export default function Unit({variant = 'edit', ...props}: UnitProps) {
           hiddenLabel: !label,
           variant: variant === 'edit' ? 'filled' : 'standard',
         }}
+        {...unitSelectProps}
+        unit={unitValue}
+        onChange={handleChange}
+        error={error}
+        onError={onError}
+        autocompleteProps={autocompleteProps}
       />
     </Box>
   )
