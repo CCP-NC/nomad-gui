@@ -5,7 +5,27 @@
 import '@testing-library/jest-dom'
 import * as matchers from '@testing-library/jest-dom/matchers'
 import ResizeObserver from 'resize-observer-polyfill'
-import {expect} from 'vitest'
+import {expect, vi} from 'vitest'
 
 global.ResizeObserver = ResizeObserver
 expect.extend(matchers)
+
+vi.mock('react-oidc-context', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('react-oidc-context')>()),
+  useAuth: () => ({
+    isAuthenticated: false,
+    signinRedirect: () => {},
+    signoutRedirect: () => {},
+    signinSilent: () => {},
+  }),
+}))
+
+vi.mock('./src/config', () => ({
+  default: {
+    keycloak: {
+      public_server_url: 'http://localhost/auth',
+      realm_name: 'test',
+      client_id: 'client_id',
+    },
+  },
+}))

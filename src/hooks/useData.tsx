@@ -7,6 +7,7 @@ import useDevTools from '../components/devTools/useDevTools'
 import {graphApi} from '../utils/api'
 import {resolveAllMDefs} from '../utils/metainfo'
 import {DefaultToObject, JSONObject, JSONValue} from '../utils/types'
+import useAuth from './useAuth'
 import useRender from './useRender'
 
 /**
@@ -84,6 +85,7 @@ export default function useData<
   noImplicitFetch = false,
   onFetch,
 }: UseDataParams<Request, Response>): UseDataResult<Response> {
+  const {user} = useAuth()
   const requestRef = useRef<Request | undefined>()
   const normalizedRequestRef = useRef<JSONObject | undefined>()
   const [data, setData] = useState<JSONObject | undefined>()
@@ -100,7 +102,10 @@ export default function useData<
     requestRef.current = request
     const fetch = async () => {
       normalizedRequestRef.current = normalizeGraph(request as JSONObject)
-      const result = await graphApi(normalizedRequestRef.current)
+      const result = await graphApi(
+        normalizedRequestRef.current,
+        user || undefined,
+      )
 
       // TODO Similar to the loader, we need to deal with indexKeys that
       // have been answered with arrays.
@@ -119,7 +124,7 @@ export default function useData<
     return () => {
       requestRef.current = undefined
     }
-  }, [requestRef, setData, normalizedRequestRef, request, onFetch])
+  }, [requestRef, setData, normalizedRequestRef, request, onFetch, user])
 
   useEffect(() => {
     if (!noImplicitFetch) {

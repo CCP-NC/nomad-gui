@@ -1,14 +1,17 @@
 import {Button} from '@mui/material'
 import {useAsyncFn} from 'react-use'
 
+import useAuth from '../../hooks/useAuth'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import entryRoute from '../../pages/entry/entryRoute'
 import {archiveEditApi} from '../../utils/api'
+import {assert} from '../../utils/utils'
 import useRoute from '../routing/useRoute'
 import useRouteData from '../routing/useRouteData'
 import {useArchiveChanges} from './useArchive'
 
 export default function EditStatus() {
+  const {user} = useAuth()
   const {reload} = useRoute()
   const {entry_id} = useRouteData(entryRoute)
   const {changeStack, clearChangeStack} = useArchiveChanges()
@@ -30,7 +33,8 @@ export default function EditStatus() {
       return apiChange
     })
 
-    await archiveEditApi(entry_id as string, apiChanges)
+    assert(user, 'User must be defined at this point')
+    await archiveEditApi(entry_id as string, apiChanges, user)
     clearChangeStack()
     reload()
   }, [changeStack, clearChangeStack, reload])

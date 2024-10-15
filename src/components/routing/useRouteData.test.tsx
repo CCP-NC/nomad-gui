@@ -60,7 +60,10 @@ describe('useRouteData', () => {
     expect(await screen.findByText('key: q')).toBeInTheDocument()
     expect(renderCount).toBeCalledTimes(1)
     expect(mockedApi).toBeCalledTimes(1)
-    expect(mockedApi).toHaveBeenCalledWith({parent: {child: {q: '*'}}})
+    expect(mockedApi).toHaveBeenCalledWith(
+      {parent: {child: {q: '*'}}},
+      undefined,
+    )
 
     mockedApi.mockResolvedValue({
       parent: {child: {o: 'test_value'}},
@@ -69,7 +72,10 @@ describe('useRouteData', () => {
     expect(screen.getByText('key: o')).toBeInTheDocument()
     expect(renderCount).toBeCalledTimes(2)
     expect(mockedApi).toBeCalledTimes(2)
-    expect(mockedApi).toHaveBeenCalledWith({parent: {child: {o: '*'}}})
+    expect(mockedApi).toHaveBeenCalledWith(
+      {parent: {child: {o: '*'}}},
+      undefined,
+    )
   })
 
   it.each([
@@ -158,7 +164,7 @@ describe('useRouteData', () => {
       window.history.replaceState(null, '', path)
       await act(() => render(<Router route={route} loader={loader} />))
       expect(mockedApi).toBeCalledTimes(1)
-      expect(mockedApi).toBeCalledWith(resultRequest)
+      expect(mockedApi).toBeCalledWith(resultRequest, undefined)
     },
   )
 
@@ -186,6 +192,6 @@ describe('useRouteData', () => {
     window.history.replaceState(null, '', '/parent')
     await act(() => render(<Router route={route} loader={loader} />))
     expect(await screen.findByText('hello')).toBeInTheDocument()
-    expect(mockedApi).toHaveBeenCalledWith({parent: {'*': '*'}})
+    expect(mockedApi).toHaveBeenCalledWith({parent: {'*': '*'}}, undefined)
   })
 })

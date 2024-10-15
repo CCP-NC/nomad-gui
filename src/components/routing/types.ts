@@ -1,3 +1,4 @@
+import {User} from 'oidc-client-ts'
 import {ElementType, ReactNode} from 'react'
 
 import {DefaultToObject, JSONObject} from '../../utils/types'
@@ -18,6 +19,7 @@ export type LoaderResult = {
 
 export type Loader = (
   fullMatch: RouteMatch[],
+  user?: User,
 ) => (() => Promise<LoaderResult>) | undefined
 
 export type RouteMatch<

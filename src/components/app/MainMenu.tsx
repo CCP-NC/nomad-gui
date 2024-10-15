@@ -1,5 +1,5 @@
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
-import {Avatar, List} from '@mui/material'
+import {List} from '@mui/material'
 import Box from '@mui/material/Box'
 import Divider from '@mui/material/Divider'
 import Drawer from '@mui/material/Drawer'
@@ -12,19 +12,12 @@ import * as React from 'react'
 
 import {SxProps} from '../../utils/types'
 import useDevTools from '../devTools/useDevTools'
-import {
-  Analyze,
-  Dev,
-  Explore,
-  Logout,
-  Manage,
-  Menu,
-  ToggleColorMode,
-} from '../icons'
+import {Analyze, Dev, Explore, Manage, Menu, ToggleColorMode} from '../icons'
 import Link from '../routing/Link'
 import useRoute from '../routing/useRoute'
 import {Logo} from '../theme/Theme'
 import useThemeSettings from '../theme/useThemeSettings'
+import {LoginMainMenuItem} from './auth'
 
 const mainMenuWidth = 160
 
@@ -58,7 +51,7 @@ const MainMenuDrawer = styled(Drawer, {
   },
 }))
 
-type MainMenuItemProps = React.PropsWithChildren<{
+export type MainMenuItemProps = React.PropsWithChildren<{
   /**
    * Label shown in expanded menu
    */
@@ -84,72 +77,78 @@ type MainMenuItemProps = React.PropsWithChildren<{
   ListItemButtonProps &
   SxProps
 
-function MainMenuItem({
-  label,
-  open,
-  icon,
-  active = false,
-  children,
-  sx = {},
-  ...listItemButtonProps
-}: MainMenuItemProps) {
-  return (
-    <ListItem
-      key={label}
-      disablePadding
-      sx={{
-        display: 'block',
-        '& .Mui-selected': {
-          backgroundColor: 'rgba(255,255,255,0.2) !important',
-        },
-        '& .MuiListItemButton-root:hover': {
-          backgroundColor: 'rgba(255,255,255,0.12) !important',
-        },
-      }}
-    >
-      <ListItemButton
-        selected={active}
+export const MainMenuItem = React.forwardRef<HTMLElement, MainMenuItemProps>(
+  function MainMenuItem(
+    {
+      label,
+      open,
+      icon,
+      active = false,
+      children,
+      sx = {},
+      ...listItemButtonProps
+    },
+    ref,
+  ) {
+    return (
+      <ListItem
+        ref={ref as React.Ref<HTMLLIElement>}
+        key={label}
+        disablePadding
         sx={{
-          minHeight: 48,
-          justifyContent: open ? 'initial' : 'center',
-          px: 2.5,
-          '& .MuiListItemIcon-root': {
-            color: 'primary.contrastText',
+          display: 'block',
+          '& .Mui-selected': {
+            backgroundColor: 'rgba(255,255,255,0.2) !important',
           },
-          '& .MuiListItemText-root': {
-            color: 'primary.contrastText',
+          '& .MuiListItemButton-root:hover': {
+            backgroundColor: 'rgba(255,255,255,0.12) !important',
           },
-          ...sx,
         }}
-        {...listItemButtonProps}
       >
-        {children && (
-          <Box
-            sx={{
-              minWidth: 0,
-              mr: open ? 2 : 'auto',
-              justifyContent: 'center',
-            }}
-          >
-            {children}
-          </Box>
-        )}
-        {icon && (
-          <ListItemIcon
-            sx={{
-              minWidth: 0,
-              mr: open ? 3 : 'auto',
-              justifyContent: 'center',
-            }}
-          >
-            {icon}
-          </ListItemIcon>
-        )}
-        <ListItemText primary={label} sx={{opacity: open ? 1 : 0}} />
-      </ListItemButton>
-    </ListItem>
-  )
-}
+        <ListItemButton
+          selected={active}
+          sx={{
+            minHeight: 48,
+            justifyContent: open ? 'initial' : 'center',
+            px: 2.5,
+            '& .MuiListItemIcon-root': {
+              color: 'primary.contrastText',
+            },
+            '& .MuiListItemText-root': {
+              color: 'primary.contrastText',
+            },
+            ...sx,
+          }}
+          {...listItemButtonProps}
+        >
+          {children && (
+            <Box
+              sx={{
+                minWidth: 0,
+                mr: open ? 2 : 'auto',
+                justifyContent: 'center',
+              }}
+            >
+              {children}
+            </Box>
+          )}
+          {icon && (
+            <ListItemIcon
+              sx={{
+                minWidth: 0,
+                mr: open ? 3 : 'auto',
+                justifyContent: 'center',
+              }}
+            >
+              {icon}
+            </ListItemIcon>
+          )}
+          <ListItemText primary={label} sx={{opacity: open ? 1 : 0}} />
+        </ListItemButton>
+      </ListItem>
+    )
+  },
+)
 
 export default function MainMenu() {
   const {matches} = useRoute()
@@ -225,17 +224,7 @@ export default function MainMenu() {
           icon={<ToggleColorMode />}
           onClick={handleToggleColorMode}
         />
-        <MainMenuItem label='Logout' open={open} icon={<Logout />} />
-        <MainMenuItem label='Account' open={open} sx={{px: 1.5}}>
-          <Avatar
-            sx={{
-              bgcolor: 'primary.contrastText',
-              color: 'primary.main',
-            }}
-          >
-            MS
-          </Avatar>
-        </MainMenuItem>
+        <LoginMainMenuItem open={open} />
       </List>
     </MainMenuDrawer>
   )

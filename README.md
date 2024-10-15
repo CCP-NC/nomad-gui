@@ -45,5 +45,69 @@ or the [dev server](http://localhost:3000/dev/docs)
 
 ## Run agains an actual NOMAD
 
-By default we use a synthetic "fake" api with some made up data. Read `infra/README.md`
-for setting up an actual NOMAD and run the GUI against it.
+By default we use a synthetic "fake" api with some made up data.
+
+To set up an actual NOMAD and run the GUI against it, we provide the `infra`
+directory with all the necessary Python code, NOMAD plugins, and other artifacts
+to facilitate development and end-to-end testing. It provides the GUI
+plugin that is used to run the GUI in production, and it also provides you with
+example plugins, schemas, data to run the GUI against.
+
+This is how you run NOMAD, upload some data, and start using the GUI with it
+in development.
+
+1. Get a python environment with NOMAD installed.
+   From the gui project root folder:
+
+```sh
+python3.11 -m venv .pyenv
+source .pyenv/bin/activate
+pip install uv
+uv pip install --upgrade pip
+uv pip install -e infra \
+    --extra-index-url https://gitlab.mpcdf.mpg.de/api/v4/projects/2187/packages/pypi/simple \
+    --pre
+```
+
+2. (optional) Replace nomad-lab with a local clone, assuming you have cloned
+   the [nomad-FAIR](https://gitlab.mpcdf.mpg.de/nomad-lab/nomad-FAIR) project to a
+   sibling directory called `nomad`.
+
+````sh
+uv pip install -e ../nomad[parsing,infrastructure]
+
+
+3. Run NOMAD. Run from the `infra` directory it has the necessarey `nomad.yaml` file:
+
+```sh
+cd infra
+nomad admin run appworker
+````
+
+4. Upload some data. Again, mind the directory. Run from `infra`.
+
+```sh
+cd infra
+nomad client upload --upload-name demo-schema --ignore-path-prefix data/demo-schema
+nomad client upload --upload-name entry-data --ignore-path-prefix  data/entry-data
+nomad client upload --upload-name upload-navigation data/upload-navigation.zip
+```
+
+5. Run the gui with the right `.env.local`. This one is not part of git. By
+   default `.env` is set to use the synthetic "fake" api. Overwrite with your
+   `.env.local` to use the real api. This one has to be at the root of
+   the project. Therefore, from the root dir you could do:
+
+```sh
+echo "VITE_USE_MOCKED_API=false" > .env.local
+npm run start
+```
+
+6. In production, the GUI will load the NOMAD config from the backend. In development,
+   this is not possible and the GUI is using a generated config. The file is `public/config.js`.
+   It is in Git, but if you change relevant parts of the config, you might need to
+   regenerate it (this requires the Python setup from the steps before!):
+
+```sh
+./scripts/generate_gui_config.sh
+```

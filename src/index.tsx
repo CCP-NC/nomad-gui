@@ -5,6 +5,7 @@ import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs'
 import ReactDOM from 'react-dom/client'
 
 import Routes from './Routes'
+import {AuthProvider} from './components/app/auth'
 import DevTools from './components/devTools/DevTools'
 import Theme from './components/theme/Theme'
 import './index.css'
@@ -41,9 +42,11 @@ enableMocking().then(() => {
     //<React.StrictMode>
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <Theme>
-        <DevTools enabled>
-          <Routes />
-        </DevTools>
+        <AuthProvider>
+          <DevTools enabled>
+            <Routes />
+          </DevTools>
+        </AuthProvider>
       </Theme>
     </LocalizationProvider>,
     //</React.StrictMode>,

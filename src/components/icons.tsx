@@ -1,3 +1,4 @@
+import AccountCircleIcon from '@mui/icons-material/AccountCircle'
 import AddIcon from '@mui/icons-material/Add'
 import OpenIcon from '@mui/icons-material/ArrowForward'
 import AutorenewIcon from '@mui/icons-material/Autorenew'
@@ -16,6 +17,7 @@ import LinkIcon from '@mui/icons-material/Link'
 import LinkOffIcon from '@mui/icons-material/LinkOff'
 import LockIcon from '@mui/icons-material/Lock'
 import LockOpenIcon from '@mui/icons-material/LockOpen'
+import LoginIcon from '@mui/icons-material/Login'
 import LogoutIcon from '@mui/icons-material/Logout'
 import MenuIcon from '@mui/icons-material/Menu'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
@@ -37,6 +39,8 @@ export const Search = SearchIcon
 export const Explore = SearchIcon
 export const Analyze = PieChartIcon
 export const Logout = LogoutIcon
+export const Login = LoginIcon
+export const Profile = AccountCircleIcon
 export const Dev = CodeIcon
 export const Public = PublicIcon
 export const Shared = VisibilityIcon

@@ -1,4 +1,5 @@
 import lodash from 'lodash'
+import {User} from 'oidc-client-ts'
 
 import {graphApi} from '../../utils/api'
 import {resolveAllMDefs} from '../../utils/metainfo'
@@ -96,6 +97,7 @@ export function createRequestForRoute(
 
 export default function loader(
   match: RouteMatch[],
+  user?: User,
 ): (() => Promise<LoaderResult>) | undefined {
   let isEmpty = true
   function getRequest(routeMatch: RouteMatch) {
@@ -120,7 +122,7 @@ export default function loader(
   }
 
   return async () => {
-    const data = await graphApi(request)
+    const data = await graphApi(request, user)
     // TODO We should only resolve m_defs in archive data and not in uploads,
     // entries, files, etc. Currently we apply this to all and the complete
     // responses no matter what they are.

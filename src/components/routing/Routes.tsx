@@ -11,6 +11,7 @@ import {useCounter} from 'react-use'
 import {AsyncState} from 'react-use/lib/useAsyncFn'
 
 import useAsyncConditional from '../../hooks/useAsyncConditional'
+import useAuth from '../../hooks/useAuth'
 import {assert} from '../../utils/utils'
 import DevToolsJsonViewer from '../devTools/DevToolsJsonViewer'
 import useDevTools from '../devTools/useDevTools'
@@ -129,7 +130,11 @@ function useLoadRouteData(
   loader: Loader,
   reloadCount?: number,
 ): AsyncState<LoaderResult | undefined> {
-  const fetch = useMemo(() => loader(fullMatch), [fullMatch, loader])
+  const {user} = useAuth()
+  const fetch = useMemo(
+    () => loader(fullMatch, user || undefined),
+    [fullMatch, loader, user],
+  )
   const state = useAsyncConditional(fetch, [fetch, reloadCount])
   if (state.value) {
     state.value.routeData.forEach((response, index) => {

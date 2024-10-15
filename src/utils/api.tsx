@@ -1,12 +1,21 @@
+import {User} from 'oidc-client-ts'
+
 import {ArchiveChange} from '../models/entryEditRequestModels'
 import {GraphRequest} from '../models/graphRequestModels'
 import {GraphResponse} from '../models/graphResponseModels'
 import {ENV} from './env'
 
-export async function graphApi(request: GraphRequest): Promise<GraphResponse> {
+export async function graphApi(
+  request: GraphRequest,
+  user?: User,
+): Promise<GraphResponse> {
   // Define headers for the request
-  const headers = {
+  const headers: HeadersInit = {
     'Content-Type': 'application/json',
+  }
+
+  if (user?.access_token) {
+    headers['Authorization'] = `Bearer ${user.access_token}`
   }
 
   // Make an HTTP POST request to the API with the JSON payload
@@ -35,10 +44,12 @@ export async function graphApi(request: GraphRequest): Promise<GraphResponse> {
 export async function archiveEditApi(
   entryId: string,
   changes: ArchiveChange[],
+  user: User,
 ): Promise<GraphResponse> {
   // Define headers for the request
   const headers = {
     'Content-Type': 'application/json',
+    Authorization: `Bearer ${user.access_token}`,
   }
 
   // Make an HTTP POST request to the API with the JSON payload

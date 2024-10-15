@@ -7,9 +7,57 @@ class GUIAPIEntryPoint(APIEntryPoint):
         import os
         import os.path
         import glob
+        import re
+        import hashlib
+        import json
 
         from fastapi import FastAPI
-        from fastapi.staticfiles import StaticFiles
+        from fastapi.responses import PlainTextResponse
+        from starlette.datastructures import Headers
+        from starlette.staticfiles import (
+            StaticFiles as StarletteStaticFiles,
+            NotModifiedResponse,
+        )
+
+        from nomad_plugin_gui.gui_config import config_data
+
+        config_etag = hashlib.md5(
+            config_data.encode(), usedforsecurity=False
+        ).hexdigest()
+
+        class GUIFiles(StarletteStaticFiles):
+            def is_not_modified(
+                self, response_headers: Headers, request_headers: Headers
+            ) -> bool:
+                # The starlette etag implementation is not considering the "..."
+                # and W/"..." etag RFC syntax used by browsers.
+                etag_re = r'^(W/)?"?([^"]*)"?$'
+                try:
+                    if_none_match = request_headers['if-none-match']
+                    match = re.match(etag_re, if_none_match)
+                    if_none_match = match.group(2)
+                    etag = response_headers['etag']
+                    if if_none_match == etag:
+                        return True
+                except KeyError:
+                    pass
+
+                return super().is_not_modified(response_headers, request_headers)
+
+            async def get_response(self, path: str, scope):
+                if path != 'config.js':
+                    response = await super().get_response(path, scope)
+                else:
+                    response = PlainTextResponse(
+                        config_data,
+                        media_type='application/javascript',
+                        headers=dict(etag=config_etag),
+                    )
+
+                request_headers = Headers(scope=scope)
+                if self.is_not_modified(response.headers, request_headers):
+                    return NotModifiedResponse(response.headers)
+                return response
 
         root_path = f'{config.services.api_base_path}/{self.prefix}'
 
@@ -40,7 +88,7 @@ class GUIAPIEntryPoint(APIEntryPoint):
         app = FastAPI(
             root_path=root_path, title=self.name, description=self.description
         )
-        app.mount('/', StaticFiles(directory=static_folder), name='static')
+        app.mount('/', GUIFiles(directory=static_folder), name='static')
         return app
 
 

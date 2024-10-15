@@ -7,8 +7,6 @@ client:
   url: 'http://localhost:8000/fairdi/nomad/latest/api'
   user: 'test'
   password: 'password'
-tests:
-  assume_auth_for_username: test
 plugins:
   entry_points:
     exclude:
