@@ -9,6 +9,8 @@ default:
 variables:
   DOCKER_TAG: ${CI_COMMIT_REF_SLUG}
   CI_DEBUG_SERVICES: 'false' # set to true to enable service container logs
+  UV_VERSION: 0.4
+  PYTHON_VERSION: 3.11
 
 workflow:
   rules:
@@ -46,6 +48,30 @@ install:
     paths:
       - node_modules/
       - build/
+
+build python package:
+  stage: build
+  image: ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-bookworm
+  script:
+    - cp -r build infra/src/nomad_plugin_gui/apis/static
+    - find infra/src/nomad_plugin_gui/apis/static/ -type f \( -name "*.js" -o -name "*.js.map" -o -name "*.css" -o -name "*.json" -o -name "*.html" \) -print0 | xargs -0 sed -i -e 's:/prod/v2/gui:/prefix-to-replace:g'
+    - cd infra
+    - uv build
+  artifacts:
+    paths:
+      - infra/dist/
+    expire_in: 1 hour
+  rules:
+    - when: on_success
+
+release python package:
+  stage: release
+  script:
+    - python -m pip install twine
+    - TWINE_PASSWORD=${CI_JOB_TOKEN} TWINE_USERNAME=gitlab-ci-token python -m twine upload --repository-url ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/pypi infra/dist/*
+  rules:
+    - when: manual
+      allow_failure: true
 
 build images:
   stage: build

@@ -1,5 +1,5 @@
 data:
-  m_def: gui_test_plugin.schema_packages.values_test_schema.Main
+  m_def: nomad_plugin_gui.schema_packages.values_test_schema.Main
   quantity_types:
     float_quantity: 1.87
     float_list_quantity: [1.87, 80]

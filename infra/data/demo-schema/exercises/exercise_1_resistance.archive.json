@@ -1,7 +1,9 @@
 {
   "data": {
-    "m_def": "gui_test_plugin.schema_packages.exercise_schema.Exercise",
-    "measurements": [{}]
+    "m_def": "nomad_plugin_gui.schema_packages.exercise_schema.Exercise",
+    "measurements": [
+      {}
+    ]
   },
   "metadata": {
     "entry_name": "Exercise 1: Resistance",

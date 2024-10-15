@@ -1,5 +1,5 @@
 data:
-  m_def: gui_test_plugin.schema_packages.demo_schema.Author
+  m_def: nomad_plugin_gui.schema_packages.demo_schema.Author
   first_name: Markus
   last_name: Scheidgen
   email: markus.scheidgen@physik.hu-berlin.de

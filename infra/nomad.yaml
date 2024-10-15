@@ -14,6 +14,7 @@ plugins:
     exclude:
       - '*'
     include:
-      - 'gui_test_plugin.schema_packages:demo_schema'
-      - 'gui_test_plugin.schema_packages:values_test_schema'
-      - 'gui_test_plugin.schema_packages:exercise_schema'
+      - 'nomad_plugin_gui.apis:gui_api'
+      - 'nomad_plugin_gui.schema_packages:demo_schema'
+      - 'nomad_plugin_gui.schema_packages:values_test_schema'
+      - 'nomad_plugin_gui.schema_packages:exercise_schema'

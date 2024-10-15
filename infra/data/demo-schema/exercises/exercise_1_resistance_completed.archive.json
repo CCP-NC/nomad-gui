@@ -1,6 +1,6 @@
 {
   "data": {
-    "m_def": "gui_test_plugin.schema_packages.exercise_schema.Exercise",
+    "m_def": "nomad_plugin_gui.schema_packages.exercise_schema.Exercise",
     "student_name": "Markus Scheidgen",
     "student_id": "151715",
     "exercise_data": "2024-09-05",

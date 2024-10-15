@@ -1,5 +1,5 @@
 data:
-  m_def: gui_test_plugin.schema_packages.demo_schema.Author
+  m_def: nomad_plugin_gui.schema_packages.demo_schema.Author
   first_name: First name
   last_name: Last name
   email: first.last@institute.org

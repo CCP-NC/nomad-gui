@@ -1,5 +1,6 @@
 .volumes
 celerybeat-schedule
 celerybeat-schedule.db
+src/nomad_plugin_gui/apis/static
 data/upload-navigation/
 data/demo-plugin/

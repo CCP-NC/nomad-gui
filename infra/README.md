@@ -6,30 +6,31 @@ data to run the GUI agains.
 
 This is how you run NOMAD, upload some data, and start using the GUI with it:
 
-1. Get a python environment with NOMAD installed. E.g. if you have your normal
-   `nomad-fair` setup close by, you can do:
+1. Get a python environment with NOMAD installed.
+   From the gui project root folder:
 
 ```sh
 python3.11 -m venv .pyenv
-pip install uv
 source .pyenv/bin/activate
+pip install uv
 uv pip install --upgrade pip
-uv pip install nomad-lab[parsing,infrastructure,dev] \
+uv pip install -e infra \
     --extra-index-url https://gitlab.mpcdf.mpg.de/api/v4/projects/2187/packages/pypi/simple \
     --pre
 ```
 
-2. Install the demo plugins:
+2. (optional) Replace nomad-lab with a local clone
 
-```sh
-uv pip install -e .
-```
+````sh
+uv pip install -e ../nomad[parsing,infrastructure]
+
 
 3. Run NOMAD. Run from this directory it has the necessarey `nomad.yaml` file:
 
 ```sh
+cd infra
 nomad admin run appworker
-```
+````
 
 4. Upload some data. Again, mind the directory. Run from `infra`.
 
