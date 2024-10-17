@@ -23,6 +23,7 @@ const preview: Preview = {
           'APIModels',
           'Values',
           'Layouts',
+          'Archive',
           'DevTools',
           'E2ETesting',
         ],

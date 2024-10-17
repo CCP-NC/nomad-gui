@@ -1,0 +1,74 @@
+# Archive
+
+To show and edit processed data and data from `archive.json` raw-files (e.g. "archive" data),
+we provide some functionality to manage archive data in the UI. This
+functionality can be use via the `useArchive` hook.
+
+
+## Goals
+
+- load and maintain partial archives, successively update them with subsequent
+  API calls
+- path based access to property values
+- tracking changes to the archive data and allowing to save changes back to the
+  API
+
+
+## Basic usage
+
+There are several hooks to interact with the archive. In any case, the archive
+is always tight to the current entry. Where the current entry is determined
+based on the current route.
+
+
+### useArchive
+
+This hook gives you access to the archive object. See also the doc strings
+for the class Archive in `useArchvie.tsx`. The archive object
+for example allows to update the archive with new data from the API:
+
+```typescript
+const archive = useArchive()
+
+const onFetch = useCallback(
+  (data: EntryResponse) => {
+    archive.updateArchive(
+      request.archive as MSectionRequest,
+      data?.archive as MSectionResponse,
+    )
+  },
+  [archive, request],
+)
+
+useDataForRoute<EntryRequest, EntryResponse>({request, onFetch})
+```
+
+### useArchiveProperty
+
+This hook allows you to access and change individual properties of the archive:
+
+```typescript
+const {value, change} = useArchiveProperty<string>(path)
+
+const handleChange = useCallback((newValue: string) => {
+    change('upsert', newValue)
+  }, [change])
+
+return <Text label='name' value={value} onChange={handleChange} />
+```
+
+This is used by all the ELN editors. The value might be passed to a value
+primitive like `Text` and the `onChange` event is then tight to the `change`
+funcion return by `useArchiveProperty`.
+
+Properties are identified by `paths`. Paths are `/` separated paths to a
+propery within the archive. The path segments are names of sub-sections and
+quantities; numbers are used for indexing repeating sub-sections. As such
+paths should be mostly compatible with the graph API and Metainfo references.
+
+
+### useArchiveChanges
+
+This hooks provides access to the changes made to the archive. When a
+property is changed via `useArchiveProperty(path).change(...)`, the change is
+tracked and stored in a stack of changes.
