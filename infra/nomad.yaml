@@ -9,8 +9,6 @@ client:
   password: 'password'
 plugins:
   entry_points:
-    exclude:
-      - '*'
     include:
       - 'nomad_plugin_gui.apis:gui_api'
       - 'nomad_plugin_gui.schema_packages:demo_schema'

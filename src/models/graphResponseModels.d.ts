@@ -666,6 +666,7 @@ export type Curl = string;
 export type Requests = string;
 export type NomadLab = string;
 export type MErrors8 = Error[];
+export type MErrors9 = Error[];
 
 export interface GraphResponse {
   users?: UsersResponse;
@@ -1006,5 +1007,12 @@ export interface EsQuery {
   [k: string]: unknown;
 }
 export interface MetainfoResponse {
-  [k: string]: MSectionResponse | "*";
+  m_response?: MetainfoResponseOptions;
+  m_errors?: MErrors9;
+  [k: string]: MSectionResponse | "*" | MetainfoResponseOptions;
 }
+export interface MetainfoResponseOptions {
+  pagination?: PaginationResponse;
+  query?: MetainfoQuery;
+}
+export interface MetainfoQuery {}

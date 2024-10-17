@@ -33,9 +33,11 @@ import {MainMenuItem, MainMenuItemProps} from './MainMenu'
 const oidcRedirectUriParameters = ['code', 'state', 'session_state', 'iss']
 
 const oidcConfig = {
-  authority: `${config.keycloak.public_server_url}/realms/${config.keycloak.realm_name}`,
+  authority: `${config.keycloak.public_server_url?.replace(/\/$/, '')}/realms/${
+    config.keycloak.realm_name
+  }`,
   client_id: config.keycloak.client_id as string,
-  redirect_uri: window.location.origin,
+  redirect_uri: window.location.toString(),
   onSigninCallback: () => {
     // this removes the OIDC specific parameters from the URL after getting
     // back from the OIDC provider
@@ -181,7 +183,9 @@ export function LoginMainMenuItem(props: Partial<MainMenuItemProps>) {
                     </ListItemText>
                   </MenuItem>
                   <Divider />
-                  <MenuItem onClick={handleMenuClose}>
+                  <MenuItem
+                    href={`${config.keycloak.public_server_url}/${config.keycloak.realm_name}/account`}
+                  >
                     <ListItemIcon>
                       <Profile fontSize='small' />
                     </ListItemIcon>

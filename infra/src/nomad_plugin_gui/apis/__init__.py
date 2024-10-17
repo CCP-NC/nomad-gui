@@ -9,20 +9,19 @@ class GUIAPIEntryPoint(APIEntryPoint):
         import glob
         import re
         import hashlib
-        import json
 
         from fastapi import FastAPI
-        from fastapi.responses import PlainTextResponse
+        from fastapi.responses import PlainTextResponse, FileResponse
         from starlette.datastructures import Headers
         from starlette.staticfiles import (
             StaticFiles as StarletteStaticFiles,
             NotModifiedResponse,
         )
 
-        from nomad_plugin_gui.gui_config import config_data
+        from nomad_plugin_gui.gui_config import config_js_string
 
         config_etag = hashlib.md5(
-            config_data.encode(), usedforsecurity=False
+            config_js_string.encode(), usedforsecurity=False
         ).hexdigest()
 
         class GUIFiles(StarletteStaticFiles):
@@ -49,7 +48,7 @@ class GUIAPIEntryPoint(APIEntryPoint):
                     response = await super().get_response(path, scope)
                 else:
                     response = PlainTextResponse(
-                        config_data,
+                        config_js_string,
                         media_type='application/javascript',
                         headers=dict(etag=config_etag),
                     )
@@ -89,6 +88,13 @@ class GUIAPIEntryPoint(APIEntryPoint):
             root_path=root_path, title=self.name, description=self.description
         )
         app.mount('/', GUIFiles(directory=static_folder), name='static')
+
+        # return the index.html for all routes that do not match a file to
+        # make the react SPA work
+        @app.exception_handler(404)
+        async def custom_404_handler(_, __):
+            return FileResponse(os.path.join(static_folder, 'index.html'))
+
         return app
 
 

@@ -7,7 +7,7 @@ import {callSyntheticApi, callSyntheticEditApi, getData} from './syntheticApi'
 // auto-generated on the fly.
 const handlers = [
   rest.post(
-    `${import.meta.env.VITE_API_URL}/graph/query`,
+    `${import.meta.env.VITE_MOCKED_API_URL}/graph/query`,
     async (req, res, ctx) => {
       await new Promise((resolve) =>
         // eslint-disable-next-line no-undef
@@ -24,7 +24,7 @@ const handlers = [
     },
   ),
   rest.post(
-    `${import.meta.env.VITE_API_URL}/entries/:entryId/edit`,
+    `${import.meta.env.VITE_MOCKED_API_URL}/entries/:entryId/edit`,
     async (req, res, ctx) => {
       const regex = /\/entries\/([^/]+)\/edit$/
       const matches = req.url.pathname.match(regex)
@@ -53,7 +53,7 @@ const handlers = [
     },
   ),
   rest.get(
-    `${import.meta.env.VITE_API_URL}/uploads/:uploadId/raw/*`,
+    `${import.meta.env.VITE_MOCKED_API_URL}/uploads/:uploadId/raw/*`,
     async (req, res, ctx) => {
       const regex = /\/uploads\/([^/]+)\/raw\/(.*)$/
       const matches = req.url.pathname.match(regex)

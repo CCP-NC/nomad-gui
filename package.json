@@ -44,6 +44,7 @@
   "scripts": {
     "start": "vite",
     "build": "tsc && vite build",
+    "build:deployed": "./scripts/build_deployed.sh",
     "serve": "vite preview",
     "test": "vitest",
     "test:unit": "vitest",
@@ -53,7 +54,8 @@
     "coverage": "vitest run --coverage",
     "lint": "eslint src --max-warnings 0",
     "check-style": "prettier -c src",
-    "generate-models": "python -m nomad.cli dev api-model nomad.app.v1.models.graph.GraphRequest | json2ts --additionalProperties false --output src/models/graphRequestModels.d.ts & python -m nomad.cli dev api-model nomad.app.v1.models.graph.GraphResponse | json2ts --additionalProperties false --output src/models/graphResponseModels.d.ts & python -m nomad.cli dev api-model nomad.app.v1.routers.entries.EntryEdit | json2ts --additionalProperties false --output src/models/entryEditRequestModels.d.ts & python -m nomad.cli dev api-model nomad.app.v1.routers.entries.EntryEditResponse | json2ts --additionalProperties false --output src/models/entryEditResponseModels.d.ts & python -m nomad.cli dev api-model nomad.config.models.config.Config | json2ts --additionalProperties false --output src/models/config.d.ts",
+    "generate-models": "./scripts/generate_models.sh",
+    "generate-config": "./scripts/generate_config.sh",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "generate-api-data": "tsx src/mocks/syntheticApi.data.mts"

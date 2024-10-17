@@ -27,5 +27,11 @@ vi.mock('./src/config', () => ({
       realm_name: 'test',
       client_id: 'client_id',
     },
+    services: {
+      https: false,
+      api_host: 'localhost',
+      api_port: 8000,
+      api_base_path: '/fairdi/nomad/latest',
+    },
   },
 }))
