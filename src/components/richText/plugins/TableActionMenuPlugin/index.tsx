@@ -28,8 +28,7 @@ import {
   TableSelection,
   getTableObserverFromTableElement,
 } from '@lexical/table'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import {Divider, IconButton, Menu, MenuItem} from '@mui/material'
+import {Divider, Menu, MenuItem} from '@mui/material'
 import invariant from 'invariant'
 import type {ElementNode, LexicalEditor} from 'lexical'
 import {
@@ -43,7 +42,6 @@ import {
   COMMAND_PRIORITY_CRITICAL,
   SELECTION_CHANGE_COMMAND,
 } from 'lexical'
-import {debounce} from 'lodash-es'
 import * as React from 'react'
 import {ReactPortal, useCallback, useEffect, useRef, useState} from 'react'
 import {createPortal} from 'react-dom'
@@ -577,28 +575,14 @@ function TableCellActionMenuContainer({
   cellMerge: boolean
 }): JSX.Element {
   const [editor] = useLexicalComposerContext()
-
   const menuButtonRef = useRef(null)
-  const menuRootRef = useRef(null)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   const [tableCellNode, setTableCellNode] = useState<TableCellNode | null>(null)
 
-  // eslint-disable-next-line
-  const setDebounceTableMenuCellNode = useCallback(
-    debounce((value: TableCellNode | null) => {
-      setTableCellNode(value)
-    }, 700),
-    [],
-  )
-
-  const setTableMenuCellNode = useCallback(
-    (value: TableCellNode | null) => {
-      setTableCellNode(null)
-      setDebounceTableMenuCellNode(value)
-    },
-    [setDebounceTableMenuCellNode],
-  )
+  const setTableMenuCellNode = useCallback((value: TableCellNode | null) => {
+    setTableCellNode(value)
+  }, [])
 
   const $moveMenu = useCallback(() => {
     const menu = menuButtonRef.current
@@ -651,6 +635,14 @@ function TableCellActionMenuContainer({
     })
   })
 
+  const onRightClick = useCallback(
+    (event: MouseEvent): void => {
+      event.preventDefault()
+      setIsMenuOpen(true)
+    },
+    [],
+  )
+
   useEffect(() => {
     const menuButtonDOM = menuButtonRef.current as HTMLButtonElement | null
 
@@ -672,7 +664,10 @@ function TableCellActionMenuContainer({
         menuButtonDOM.style.transform = 'translate(-10000px, -10000px)'
       }
     }
-  }, [menuButtonRef, tableCellNode, editor, anchorElem])
+
+    const rootElement = editor.getRootElement()
+    rootElement?.addEventListener('contextmenu', onRightClick)
+  }, [menuButtonRef, tableCellNode, editor, anchorElem, onRightClick])
 
   const prevTableCellDOM = useRef(tableCellNode)
 
@@ -687,28 +682,14 @@ function TableCellActionMenuContainer({
   return (
     <div className='table-cell-action-button-container' ref={menuButtonRef}>
       {tableCellNode != null && (
-        <>
-          <IconButton
-            className='table-cell-action-button chevron-down'
-            size={'small'}
-            onClick={(e) => {
-              e.stopPropagation()
-              setIsMenuOpen(!isMenuOpen)
-            }}
-            ref={menuRootRef}
-            aria-label='Table Cell Action'
-          >
-            <ExpandMoreIcon />
-          </IconButton>
-          <TableActionMenu
-            open={isMenuOpen}
-            contextRef={menuRootRef}
-            onClose={() => setIsMenuOpen(false)}
-            tableCellNode={tableCellNode}
-            cellMerge={cellMerge}
-            showColorPickerModal={() => {}}
-          />
-        </>
+        <TableActionMenu
+          open={isMenuOpen}
+          contextRef={menuButtonRef}
+          onClose={() => setIsMenuOpen(false)}
+          tableCellNode={tableCellNode}
+          cellMerge={cellMerge}
+          showColorPickerModal={() => {}}
+        />
       )}
     </div>
   )

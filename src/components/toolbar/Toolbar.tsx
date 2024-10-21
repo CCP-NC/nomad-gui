@@ -181,6 +181,10 @@ export default function Toolbar({actions, children, sx}: ToolbarProps) {
     return countToolbarPanels(arrayChildren)
   }, [arrayChildren])
 
+  useEffect(() => {
+    setCollapsed(Array(nToolbarPanels).fill(false))
+  }, [nToolbarPanels])
+
   const handleResize = useCallback(
     ({width}: {width: number | null}) => {
       if (width !== null) {

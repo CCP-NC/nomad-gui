@@ -3,7 +3,6 @@ import {
   $getSelectionStyleValueForProperty,
   $patchStyleText,
 } from '@lexical/selection'
-import {INSERT_TABLE_COMMAND} from '@lexical/table'
 import AddIcon from '@mui/icons-material/Add'
 import CodeIcon from '@mui/icons-material/Code'
 import FormatColorFillIcon from '@mui/icons-material/FormatColorFill'
@@ -33,6 +32,7 @@ import {INSERT_EQUATION_COMMAND} from '../plugins/EquationCreateCommand'
 import {InsertImageDialog} from '../plugins/ImagesPlugin'
 import {INSERT_REFERENCE_COMMAND} from '../plugins/ReferenceCreateCommand'
 import DropdownColorPicker from './DropdownColorPicker'
+import {InsertTableDialog} from './InsertTableDialog'
 
 function InsertNodes({editor}: {editor: LexicalEditor}) {
   const [insertMenuAnchorEl, setInsertMenuAnchorEl] =
@@ -41,6 +41,7 @@ function InsertNodes({editor}: {editor: LexicalEditor}) {
     open: boolean
     inline?: boolean
   }>({open: false})
+  const [openTableDialog, setOpenTableDialog] = useState<boolean>(false)
   const [fontColor, setFontColor] = useState<string>('')
   const [backGroundColor, setBackGroundColor] = useState<string>('')
   const openInsertMenu = Boolean(insertMenuAnchorEl)
@@ -104,10 +105,7 @@ function InsertNodes({editor}: {editor: LexicalEditor}) {
         </MenuItem>
         <MenuItem
           onClick={() => {
-            editor.dispatchCommand(INSERT_TABLE_COMMAND, {
-              columns: '3',
-              rows: '2',
-            })
+            setOpenTableDialog(true)
             setInsertMenuAnchorEl(null)
           }}
           disableRipple
@@ -233,6 +231,11 @@ function InsertNodes({editor}: {editor: LexicalEditor}) {
         activeEditor={editor}
         onClose={() => setOpenImageDialog({open: false})}
         inLine={openImageDialog.inline}
+      />
+      <InsertTableDialog
+        open={openTableDialog}
+        activeEditor={editor}
+        onClose={() => setOpenTableDialog(false)}
       />
     </React.Fragment>
   )

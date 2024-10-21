@@ -10,6 +10,8 @@ import * as React from 'react'
 import {ChangeEvent, forwardRef} from 'react'
 
 import './EquationEditor.css'
+import {Card, TextareaAutosize} from "@mui/material"
+import { useTheme } from '@mui/material/styles'
 
 type BaseEquationEditorProps = {
   equation: string
@@ -27,9 +29,10 @@ const EquationEditor = forwardRef<
   const onChange = (event: ChangeEvent) => {
     setEquation((event.target as HTMLInputElement).value)
   }
+  const theme = useTheme()
 
-  return inline && forwardedRef instanceof HTMLInputElement ? (
-    <span className='EquationEditor_inputBackground'>
+  return inline ? (
+    <Card className='EquationEditor_inputBackground' sx={{backgroundColor: theme.palette.background.highlight}}>
       <span className='EquationEditor_dollarSign'>$</span>
       <input
         className='EquationEditor_inlineEditor'
@@ -37,20 +40,22 @@ const EquationEditor = forwardRef<
         onChange={onChange}
         autoFocus={true}
         ref={forwardedRef as RefObject<HTMLInputElement>}
+        style={{color: theme.palette.text.primary}}
       />
       <span className='EquationEditor_dollarSign'>$</span>
-    </span>
+    </Card>
   ) : (
-    <div className='EquationEditor_inputBackground'>
-      <span className='EquationEditor_dollarSign'>{'$$\n'}</span>
-      <textarea
+    <Card className='EquationEditor_inputBackground' sx={{backgroundColor: theme.palette.background.highlight}}>
+      <span className="EquationEditor_dollarSign">$</span>
+      <TextareaAutosize
         className='EquationEditor_blockEditor'
         value={equation}
         onChange={onChange}
         ref={forwardedRef as RefObject<HTMLTextAreaElement>}
+        style={{color: theme.palette.text.primary}}
       />
-      <span className='EquationEditor_dollarSign'>{'\n$$'}</span>
-    </div>
+      <span className='EquationEditor_dollarSign_end'>$</span>
+    </Card>
   )
 })
 

@@ -28,6 +28,8 @@ import FunctionsIcon from '@mui/icons-material/Functions'
 import ImageIcon from '@mui/icons-material/Image'
 import LinkIcon from '@mui/icons-material/Link'
 import RedoIcon from '@mui/icons-material/Redo'
+import TableRowsIcon from '@mui/icons-material/TableRows'
+import ViewColumnIcon from '@mui/icons-material/ViewColumn'
 import TextFormatIcon from '@mui/icons-material/TextFormat'
 import UndoIcon from '@mui/icons-material/Undo'
 import {Divider, IconButton} from '@mui/material'
@@ -47,6 +49,13 @@ import {
 } from 'lexical'
 import React, {useCallback, useEffect, useState} from 'react'
 
+import {
+  $insertTableColumn__EXPERIMENTAL,
+  $insertTableRow__EXPERIMENTAL,
+  $deleteTableColumn__EXPERIMENTAL,
+  $deleteTableRow__EXPERIMENTAL
+} from '@lexical/table'
+
 import Toolbar, {ToolbarPanel} from '../../toolbar/Toolbar'
 import AdditionalFormats from '../ui/AdditionalFormats'
 import Alignments from '../ui/Alignments'
@@ -62,6 +71,9 @@ import {getSelectedNode} from '../utils/getSelectedNode'
 import {sanitizeUrl} from '../utils/url'
 import {INSERT_EQUATION_COMMAND} from './EquationCreateCommand'
 import {InsertImageDialog} from './ImagesPlugin'
+import ComposedIcon from "../utils/composedIcon"
+import AddIcon from "@mui/icons-material/Add"
+import RemoveIcon from "@mui/icons-material/Remove"
 
 const LowPriority = 1
 
@@ -72,6 +84,7 @@ type ToolbarPluginProps = {
   withAlignments?: boolean
   withFontColor?: boolean
   withInsertNodes?: boolean
+  withTableActions?: boolean
   actions?: React.ReactNode
 }
 
@@ -83,6 +96,7 @@ export default function ToolbarPlugin({
   withAlignments,
   withFontColor,
   withInsertNodes,
+  withTableActions,
 }: ToolbarPluginProps) {
   const [editor] = useLexicalComposerContext()
   const [canUndo, setCanUndo] = useState(false)
@@ -93,7 +107,7 @@ export default function ToolbarPlugin({
   const [isStrikethrough, setIsStrikethrough] = useState(false)
   const [blockType, setBlockType] =
     useState<keyof typeof blockTypes>('paragraph')
-  const [, setRootType] = useState<keyof typeof rootTypes>('root')
+  const [rootType, setRootType] = useState<keyof typeof rootTypes>('root')
   const [isLink, setIsLink] = useState(false)
   const [isCode, setIsCode] = useState(false)
   const [selectedElementKey, setSelectedElementKey] = useState<NodeKey | null>(
@@ -277,7 +291,7 @@ export default function ToolbarPlugin({
       <BlockFormats editor={editor} blockType={blockType} />
       {blockType !== 'code' && (
         <>
-          {withFormats && (
+          {withFormats && !(rootType === 'table' && withTableActions) && (
             <ToolbarPanel index={0}>
               <Divider orientation='vertical' flexItem variant='middle' />
               <ToolbarPanel index={2} icon={<TextFormatIcon />}>
@@ -323,6 +337,70 @@ export default function ToolbarPlugin({
                 </IconButton>
                 <AdditionalFormats editor={editor} />
               </ToolbarPanel>
+            </ToolbarPanel>
+          )}
+          {withTableActions && rootType === 'table' && (
+            <ToolbarPanel index={0}>
+              <IconButton
+                onClick={() => {
+                  editor.update(() => {
+                    $insertTableColumn__EXPERIMENTAL(true)
+                  })
+                }}
+                size='small'
+              >
+                <ComposedIcon
+                  position='bottom-end'
+                  size="small"
+                  icon={<ViewColumnIcon />}
+                  extraIcon={<AddIcon />}
+                />
+              </IconButton>
+              <IconButton
+                onClick={() => {
+                  editor.update(() => {
+                    $deleteTableColumn__EXPERIMENTAL()
+                  })
+                }}
+                size='small'
+              >
+                <ComposedIcon
+                  position='bottom-end'
+                  size="small"
+                  icon={<ViewColumnIcon />}
+                  extraIcon={<RemoveIcon />}
+                />
+              </IconButton>
+              <IconButton
+                onClick={() => {
+                  editor.update(() => {
+                    $insertTableRow__EXPERIMENTAL(true)
+                  })
+                }}
+                size='small'
+              >
+                <ComposedIcon
+                  position='bottom-end'
+                  size="small"
+                  icon={<TableRowsIcon />}
+                  extraIcon={<AddIcon />}
+                />
+              </IconButton>
+              <IconButton
+                onClick={() => {
+                  editor.update(() => {
+                    $deleteTableRow__EXPERIMENTAL()
+                  })
+                }}
+                size='small'
+              >
+                <ComposedIcon
+                  position='bottom-end'
+                  size="small"
+                  icon={<TableRowsIcon />}
+                  extraIcon={<RemoveIcon />}
+                />
+              </IconButton>
             </ToolbarPanel>
           )}
           {(withFontFamily || withFontSize) && (

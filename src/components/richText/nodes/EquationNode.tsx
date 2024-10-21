@@ -78,14 +78,14 @@ export class EquationNode extends DecoratorNode<JSX.Element> {
   }
 
   createDOM(): HTMLElement {
-    const element = document.createElement(this.__inline ? 'span' : 'div')
+    const element = document.createElement('span')
     // EquationNodes should implement `user-action:none` in their CSS to avoid issues with deletion on Android.
     element.className = 'editor-equation'
     return element
   }
 
   exportDOM(): DOMExportOutput {
-    const element = document.createElement(this.__inline ? 'span' : 'div')
+    const element = document.createElement('span')
     // Encode the equation as base64 to avoid issues with special characters
     const equation = btoa(this.__equation)
     element.setAttribute('data-lexical-equation', equation)

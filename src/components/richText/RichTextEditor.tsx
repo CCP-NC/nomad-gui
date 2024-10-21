@@ -194,10 +194,11 @@ function Editor({
       {!readonly && (
         <CardContent sx={{padding: 1}}>
           <ToolbarPlugin
-            withFormats={true}
-            withAlignments={true}
-            withFontColor={true}
-            withInsertNodes={true}
+            withFormats
+            withAlignments
+            withFontColor
+            withInsertNodes
+            withTableActions
             actions={
               <IconButton
                 onClick={handleClickDev}

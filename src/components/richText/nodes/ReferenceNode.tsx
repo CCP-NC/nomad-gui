@@ -69,13 +69,13 @@ export class ReferenceNode extends DecoratorNode<JSX.Element> {
   }
 
   createDOM(): HTMLElement {
-    const element = document.createElement(this.__inline ? 'span' : 'div')
+    const element = document.createElement('span')
     element.className = 'editor-reference'
     return element
   }
 
   exportDOM(): DOMExportOutput {
-    const element = document.createElement(this.__inline ? 'span' : 'div')
+    const element = document.createElement('span')
     element.setAttribute('data-lexical-reference', this.__reference)
     element.setAttribute('data-lexical-inline', `${this.__inline}`)
     element.textContent = this.__reference
