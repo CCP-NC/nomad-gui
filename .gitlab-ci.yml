@@ -34,8 +34,13 @@ install:
   script:
     - echo '// will be replaced by backend' > public/config.js
     - npm i
-    - npm run build -- --base /prod/v2/gui > build.log 2>&1 || true # Redirect build output to a log file
+    - npm run build -- --base /prod/v2/gui > build.log 2>&1 # Redirect build output to a log file
     - |
+      if [ $? -ne 0 ]; then
+        echo "Build command failed"
+        exit 2
+      fi
+
       if grep -q "Some chunks are larger than" build.log; then
         echo "Build failed due to some chunks being too large. Consider dynamic imports"
         exit 1

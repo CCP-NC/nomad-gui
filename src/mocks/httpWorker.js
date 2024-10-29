@@ -1,4 +1,5 @@
-import {rest, setupWorker} from 'msw'
+import {http} from 'msw'
+import {setupWorker} from 'msw/browser'
 
 import {callSyntheticApi, callSyntheticEditApi, getData} from './syntheticApi'
 
@@ -6,7 +7,7 @@ import {callSyntheticApi, callSyntheticEditApi, getData} from './syntheticApi'
 // local development without the actual API). By default, a response is
 // auto-generated on the fly.
 const handlers = [
-  rest.post(
+  http.post(
     `${import.meta.env.VITE_MOCKED_API_URL}/graph/query`,
     async (req, res, ctx) => {
       await new Promise((resolve) =>
@@ -23,7 +24,7 @@ const handlers = [
       return res(ctx.status(200), ctx.json(response))
     },
   ),
-  rest.post(
+  http.post(
     `${import.meta.env.VITE_MOCKED_API_URL}/entries/:entryId/edit`,
     async (req, res, ctx) => {
       const regex = /\/entries\/([^/]+)\/edit$/
@@ -52,7 +53,7 @@ const handlers = [
       }
     },
   ),
-  rest.get(
+  http.get(
     `${import.meta.env.VITE_MOCKED_API_URL}/uploads/:uploadId/raw/*`,
     async (req, res, ctx) => {
       const regex = /\/uploads\/([^/]+)\/raw\/(.*)$/
