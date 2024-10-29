@@ -1,8 +1,17 @@
 # E2E testing
 
-nomad-GUI e2e testing uses the real nomad API server to make requests and fetch data.
+## WARNING
+
+This page needs a major overhaul (list is non-exhaustive):
+
+- Bundle import was errorneous, needs to be fixed. Use `POST /uploads` for now.
+- Setting VITE_API_URL is missing.
+- How are `.env*` files supposed to be used?
+- Sourcing (`.env.local`) without `export` does not make sense here.
 
 ## Getting started
+
+nomad-GUI e2e testing uses the real nomad API server to make requests and fetch data.
 
 1. Start the nomad-FAIR API server using `nomad admin run appworker.` Make sure to copy the `nomad.yaml` config file in
 `nomad-gui/infra/nomad.yaml` to `nomad-FAIR` to use the correct config.

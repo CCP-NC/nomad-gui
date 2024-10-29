@@ -2,7 +2,7 @@
 
 This directory contains Python code, NOMAD plugins, and other artifacts
 to facilitate end-to-end testing. It also provides you with plugins, schemas,
-data to run the GUI agains.
+data to run the GUI against.
 
 This is how you run NOMAD, upload some data, and start using the GUI with it:
 
@@ -21,16 +21,16 @@ uv pip install -e infra \
 
 2. (optional) Replace nomad-lab with a local clone
 
-````sh
+```sh
 uv pip install -e ../nomad[parsing,infrastructure]
+```
 
-
-3. Run NOMAD. Run from this directory it has the necessarey `nomad.yaml` file:
+3. Run NOMAD. Run from this directory it has the necessary `nomad.yaml` file:
 
 ```sh
 cd infra
 nomad admin run appworker
-````
+```
 
 4. Upload some data. Again, mind the directory. Run from `infra`.
 

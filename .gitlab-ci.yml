@@ -155,9 +155,11 @@ e2e_tests:
     NOMAD_ELASTIC_HOST: elastic
     NOMAD_MONGO_HOST: mongo
     NOMAD_NORMALIZE_SPRINGER_DB_PATH: /nomad/fairdi/db/data/springer.msg
+    VITE_USE_MOCKED_API: false
+    E2E_API_URL: http://localhost:8000/fairdi/nomad/latest/api/v1
   script:
     - sh infra/health_check.sh
-    - VITE_USE_MOCKED_API=true VITE_USE_MOCKED_API_LATENCY_MS=0 VITE_USE_MOCKED_API_DATA=random npm run build
+    - npm run build
     - npm ci
     - npm run test:e2e
   artifacts:
