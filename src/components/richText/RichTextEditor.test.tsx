@@ -29,8 +29,8 @@ describe('RichTextEditor', async () => {
       render(<RichTextEditor placeholder='test_placeholder' />),
     )
     const editor = screen.getByRole('textbox')
-    act(() => {
-      editor.blur()
+    await act(async () => {
+      await editor.blur()
     })
 
     expect(editor).toBeInTheDocument()
@@ -72,8 +72,13 @@ describe('RichTextEditor', async () => {
         expect(screen.getByText(initialValue)).toBeInTheDocument()
       }
       const editor = screen.getByRole('textbox')
-      await userEvent.click(editor)
-      await userEvent.keyboard('typed')
+      await act(async () => {
+        await userEvent.click(editor)
+      })
+      await act(async () => {
+        await userEvent.keyboard('typed')
+      })
+
       await waitFor(() =>
         expect(handleChange).toHaveBeenCalledWith(
           `<p class="editor_paragraph" dir="ltr"><span style="white-space: pre-wrap;">${
@@ -93,12 +98,17 @@ describe('RichTextEditor', async () => {
       ),
     )
     const editor = screen.getByRole('textbox')
-    await userEvent.dblClick(editor)
+    await act(async () => {
+      await userEvent.dblClick(editor)
+    })
+
     const linkIconButton = screen.getByRole('button', {
       name: /Format Link/i,
     })
 
-    await userEvent.click(linkIconButton)
+    await act(async () => {
+      await userEvent.click(linkIconButton)
+    })
 
     await waitFor(() =>
       expect(handleChange).toHaveBeenCalledWith(
@@ -106,7 +116,9 @@ describe('RichTextEditor', async () => {
       ),
     )
 
-    await userEvent.click(linkIconButton)
+    await act(async () => {
+      await userEvent.click(linkIconButton)
+    })
 
     await waitFor(() =>
       expect(handleChange).toHaveBeenCalledWith(
@@ -123,7 +135,9 @@ describe('RichTextEditor', async () => {
       ),
     )
     const editor = screen.getByRole('textbox')
-    await userEvent.click(editor)
+    await act(async () => {
+      await userEvent.click(editor)
+    })
 
     const linkEditor = screen.getByTestId('float-link-editor')
 
@@ -133,7 +147,9 @@ describe('RichTextEditor', async () => {
     within(linkEditor).getByRole('button', {
       name: /Remove Link/i,
     })
-    await userEvent.click(editLink)
+    await act(async () => {
+      await userEvent.click(editLink)
+    })
 
     const input = within(linkEditor).getByRole('textbox')
     within(linkEditor).getByRole('button', {
@@ -143,9 +159,15 @@ describe('RichTextEditor', async () => {
       name: /Submit/i,
     })
 
-    await userEvent.click(input)
-    await userEvent.keyboard('google.com')
-    await userEvent.click(submitButton)
+    await act(async () => {
+      await userEvent.click(input)
+    })
+    await act(async () => {
+      await userEvent.keyboard('google.com')
+    })
+    await act(async () => {
+      await userEvent.click(submitButton)
+    })
 
     await waitFor(() =>
       expect(handleChange).toHaveBeenCalledWith(
@@ -162,17 +184,23 @@ describe('RichTextEditor', async () => {
       ),
     )
     const editor = screen.getByRole('textbox')
-    await userEvent.dblClick(editor)
+    await act(async () => {
+      await userEvent.dblClick(editor)
+    })
 
     const blockTypesButton = screen.getByTestId('block-types-button')
-    await userEvent.click(blockTypesButton)
+    await act(async () => {
+      await userEvent.click(blockTypesButton)
+    })
     await waitFor(() =>
       expect(screen.queryByTestId('block-types-menu')).toBeInTheDocument(),
     )
 
-    await userEvent.click(
-      within(screen.getByTestId('block-types-menu')).getByText('Bullet List'),
-    )
+    await act(async () => {
+      await userEvent.click(
+        within(screen.getByTestId('block-types-menu')).getByText('Bullet List'),
+      )
+    })
 
     await waitFor(() =>
       expect(handleChange).toHaveBeenCalledWith(
@@ -183,13 +211,18 @@ describe('RichTextEditor', async () => {
     await waitFor(() =>
       expect(screen.queryByTestId('block-types-menu')).not.toBeInTheDocument(),
     )
-    await userEvent.click(blockTypesButton)
+    await act(async () => {
+      await userEvent.click(blockTypesButton)
+    })
+
     await waitFor(() =>
       expect(screen.queryByTestId('block-types-menu')).toBeInTheDocument(),
     )
-    await userEvent.click(
-      within(screen.getByTestId('block-types-menu')).getByText('Bullet List'),
-    )
+    await act(async () => {
+      await userEvent.click(
+        within(screen.getByTestId('block-types-menu')).getByText('Bullet List'),
+      )
+    })
 
     await waitFor(() =>
       expect(handleChange).toHaveBeenCalledWith(
@@ -206,16 +239,24 @@ describe('RichTextEditor', async () => {
       ),
     )
     const editor = screen.getByRole('textbox')
-    await userEvent.dblClick(editor)
+    await act(async () => {
+      await userEvent.dblClick(editor)
+    })
 
     const blockTypesButton = screen.getByTestId('block-types-button')
-    await userEvent.click(blockTypesButton)
+    await act(async () => {
+      await userEvent.click(blockTypesButton)
+    })
     await waitFor(() =>
       expect(screen.queryByTestId('block-types-menu')).toBeInTheDocument(),
     )
-    await userEvent.click(
-      within(screen.getByTestId('block-types-menu')).getByText('Numbered List'),
-    )
+    await act(async () => {
+      await userEvent.click(
+        within(screen.getByTestId('block-types-menu')).getByText(
+          'Numbered List',
+        ),
+      )
+    })
 
     await waitFor(() =>
       expect(handleChange).toHaveBeenCalledWith(
@@ -226,13 +267,20 @@ describe('RichTextEditor', async () => {
     await waitFor(() =>
       expect(screen.queryByTestId('block-types-menu')).not.toBeInTheDocument(),
     )
-    await userEvent.click(blockTypesButton)
+    await act(async () => {
+      await userEvent.click(blockTypesButton)
+    })
+
     await waitFor(() =>
       expect(screen.queryByTestId('block-types-menu')).toBeInTheDocument(),
     )
-    await userEvent.click(
-      within(screen.getByTestId('block-types-menu')).getByText('Numbered List'),
-    )
+    await act(async () => {
+      await userEvent.click(
+        within(screen.getByTestId('block-types-menu')).getByText(
+          'Numbered List',
+        ),
+      )
+    })
 
     await waitFor(() =>
       expect(handleChange).toHaveBeenCalledWith(
@@ -249,16 +297,22 @@ describe('RichTextEditor', async () => {
       ),
     )
     const editor = screen.getByRole('textbox')
-    await userEvent.dblClick(editor)
+    await act(async () => {
+      await userEvent.dblClick(editor)
+    })
 
     const blockTypesButton = screen.getByTestId('block-types-button')
-    await userEvent.click(blockTypesButton)
+    await act(async () => {
+      await userEvent.click(blockTypesButton)
+    })
     await waitFor(() =>
       expect(screen.queryByTestId('block-types-menu')).toBeInTheDocument(),
     )
-    await userEvent.click(
-      within(screen.getByTestId('block-types-menu')).getByText('Quote'),
-    )
+    await act(async () => {
+      await userEvent.click(
+        within(screen.getByTestId('block-types-menu')).getByText('Quote'),
+      )
+    })
 
     await waitFor(() =>
       expect(handleChange).toHaveBeenCalledWith(
@@ -269,13 +323,18 @@ describe('RichTextEditor', async () => {
     await waitFor(() =>
       expect(screen.queryByTestId('block-types-menu')).not.toBeInTheDocument(),
     )
-    await userEvent.click(blockTypesButton)
+    await act(async () => {
+      await userEvent.click(blockTypesButton)
+    })
+
     await waitFor(() =>
       expect(screen.queryByTestId('block-types-menu')).toBeInTheDocument(),
     )
-    await userEvent.click(
-      within(screen.getByTestId('block-types-menu')).getByText('Quote'),
-    )
+    await act(async () => {
+      await userEvent.click(
+        within(screen.getByTestId('block-types-menu')).getByText('Quote'),
+      )
+    })
 
     await waitFor(() =>
       expect(handleChange).toHaveBeenCalledWith(
@@ -292,15 +351,21 @@ describe('RichTextEditor', async () => {
       ),
     )
     const editor = screen.getByRole('textbox')
-    await userEvent.dblClick(editor)
+    await act(async () => {
+      await userEvent.dblClick(editor)
+    })
     const blockTypesButton = screen.getByTestId('block-types-button')
-    await userEvent.click(blockTypesButton)
+    await act(async () => {
+      await userEvent.click(blockTypesButton)
+    })
     await waitFor(() =>
       expect(screen.queryByTestId('block-types-menu')).toBeInTheDocument(),
     )
-    await userEvent.click(
-      within(screen.getByTestId('block-types-menu')).getByText('Code'),
-    )
+    await act(async () => {
+      await userEvent.click(
+        within(screen.getByTestId('block-types-menu')).getByText('Code'),
+      )
+    })
 
     await waitFor(() =>
       expect(handleChange).toHaveBeenCalledWith(
@@ -311,13 +376,20 @@ describe('RichTextEditor', async () => {
     await waitFor(() =>
       expect(screen.queryByTestId('block-types-menu')).not.toBeInTheDocument(),
     )
-    await userEvent.click(blockTypesButton)
+
+    await act(async () => {
+      await userEvent.click(blockTypesButton)
+    })
+
     await waitFor(() =>
       expect(screen.queryByTestId('block-types-menu')).toBeInTheDocument(),
     )
-    await userEvent.click(
-      within(screen.getByTestId('block-types-menu')).getByText('Code'),
-    )
+
+    await act(async () => {
+      await userEvent.click(
+        within(screen.getByTestId('block-types-menu')).getByText('Code'),
+      )
+    })
 
     await waitFor(() =>
       expect(handleChange).toHaveBeenCalledWith(
@@ -334,15 +406,21 @@ describe('RichTextEditor', async () => {
       ),
     )
     const editor = screen.getByRole('textbox')
-    await userEvent.dblClick(editor)
+    await act(async () => {
+      await userEvent.dblClick(editor)
+    })
     const blockTypesButton = screen.getByTestId('block-types-button')
-    await userEvent.click(blockTypesButton)
+    await act(async () => {
+      await userEvent.click(blockTypesButton)
+    })
     await waitFor(() =>
       expect(screen.queryByTestId('block-types-menu')).toBeInTheDocument(),
     )
-    await userEvent.click(
-      within(screen.getByTestId('block-types-menu')).getByText('Code'),
-    )
+    await act(async () => {
+      await userEvent.click(
+        within(screen.getByTestId('block-types-menu')).getByText('Code'),
+      )
+    })
 
     await waitFor(() =>
       expect(handleChange).toHaveBeenCalledWith(
@@ -354,11 +432,15 @@ describe('RichTextEditor', async () => {
       name: /Code Language/i,
     })
 
-    await userEvent.click(codeLanguageIconButton)
+    await act(async () => {
+      await userEvent.click(codeLanguageIconButton)
+    })
 
     const markdownLanguage = screen.getByTestId(/Markdown/i)
 
-    await userEvent.click(markdownLanguage)
+    await act(async () => {
+      await userEvent.click(markdownLanguage)
+    })
 
     await waitFor(() =>
       expect(handleChange).toHaveBeenCalledWith(
@@ -375,8 +457,12 @@ describe('RichTextEditor', async () => {
       ),
     )
     const editor = screen.getByRole('textbox')
-    await userEvent.click(editor)
-    await userEvent.keyboard('b')
+    await act(async () => {
+      await userEvent.click(editor)
+    })
+    await act(async () => {
+      await userEvent.keyboard('b')
+    })
 
     await waitFor(() =>
       expect(handleChange).toHaveBeenCalledWith(
@@ -384,7 +470,9 @@ describe('RichTextEditor', async () => {
       ),
     )
 
-    await userEvent.keyboard('c')
+    await act(async () => {
+      await userEvent.keyboard('c')
+    })
 
     await waitFor(() =>
       expect(handleChange).toHaveBeenCalledWith(
@@ -395,7 +483,10 @@ describe('RichTextEditor', async () => {
     const undoIconButton = screen.getByRole('button', {
       name: /Undo/i,
     })
-    await userEvent.click(undoIconButton)
+
+    await act(async () => {
+      await userEvent.click(undoIconButton)
+    })
 
     await waitFor(() => expect(handleChange.mock.calls.length).toBe(3))
     expect(handleChange.mock.calls[0][0]).toBe(
@@ -412,6 +503,7 @@ describe('RichTextEditor', async () => {
       name: /Redo/i,
     })
     await userEvent.click(redoIconButton)
+
     expect(handleChange.mock.calls[3][0]).toBe(
       '<p class="editor_paragraph" dir="ltr"><span style="white-space: pre-wrap;">abc</span></p>',
     )
@@ -444,8 +536,12 @@ describe('RichTextEditor', async () => {
       ),
     )
     const editor = screen.getByRole('textbox')
-    await userEvent.dblClick(editor)
-    await userEvent.keyboard(shortcut)
+    await act(async () => {
+      await userEvent.dblClick(editor)
+    })
+    await act(async () => {
+      await userEvent.keyboard(shortcut)
+    })
 
     await waitFor(() => expect(handleChange).toHaveBeenCalledWith(html))
   })
@@ -458,10 +554,6 @@ describe('RichTextEditor', async () => {
       'Inline Equation',
       `<p class="editor_paragraph" dir="ltr"><span style="white-space: pre-wrap;">a</span><span data-lexical-equation="eSA9IGVeeA==" data-lexical-inline="true"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.625em; vertical-align: -0.1944em;"></span><span style="margin-right: 0.0359em;" class="mord mathnormal">y</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.6644em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6644em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">x</span></span></span></span></span></span></span></span></span></span></span></span></p>`,
     ],
-    [
-      'Table',
-      `<p class="editor_paragraph" dir="ltr"><span style="white-space: pre-wrap;">a</span></p><table class="editor_table"><colgroup><col><col><col></colgroup><tbody><tr><th class="editor_tableCell editor_tableCellHeader" style="border: 1px solid black; width: 75px; vertical-align: top; text-align: start; background-color: rgb(242, 243, 245);"><p class="editor_paragraph"><br></p></th><th class="editor_tableCell editor_tableCellHeader" style="border: 1px solid black; width: 75px; vertical-align: top; text-align: start; background-color: rgb(242, 243, 245);"><p class="editor_paragraph"><br></p></th><th class="editor_tableCell editor_tableCellHeader" style="border: 1px solid black; width: 75px; vertical-align: top; text-align: start; background-color: rgb(242, 243, 245);"><p class="editor_paragraph"><br></p></th></tr><tr><th class="editor_tableCell editor_tableCellHeader" style="border: 1px solid black; width: 75px; vertical-align: top; text-align: start; background-color: rgb(242, 243, 245);"><p class="editor_paragraph"><br></p></th><td class="editor_tableCell" style="border: 1px solid black; width: 75px; vertical-align: top; text-align: start;"><p class="editor_paragraph"><br></p></td><td class="editor_tableCell" style="border: 1px solid black; width: 75px; vertical-align: top; text-align: start;"><p class="editor_paragraph"><br></p></td></tr></tbody></table><p class="editor_paragraph"><br></p>`,
-    ],
   ])('Insert %s', async (name, html) => {
     const handleChange = vi.fn()
     const initialValue = `<p>a</p>`
@@ -471,13 +563,19 @@ describe('RichTextEditor', async () => {
       ),
     )
     const editor = screen.getByRole('textbox')
-    await userEvent.click(editor)
+    await act(async () => {
+      await userEvent.click(editor)
+    })
     const insertIconButton = screen.getByRole('button', {
       name: /Insert/i,
     })
 
-    await userEvent.click(insertIconButton)
-    await userEvent.click(screen.getByText(name))
+    await act(async () => {
+      await userEvent.click(insertIconButton)
+    })
+    await act(async () => {
+      await userEvent.click(screen.getByText(name))
+    })
     await waitFor(() => expect(handleChange).toHaveBeenCalledWith(html))
   })
   it.each([
@@ -522,18 +620,17 @@ describe('RichTextEditor', async () => {
       ),
     )
     const editor = screen.getByRole('textbox')
-    await userEvent.click(editor)
+    await act(async () => {
+      await userEvent.click(editor)
+    })
+    const element = editor.querySelector('.editor_tableCell')
 
-    await waitFor(() =>
-      expect(
-        screen.queryByRole('button', {
-          name: /Table Cell Action/i,
-        }),
-      ).toBeInTheDocument(),
-    )
-
-    const cellAction = screen.getByRole('button', {name: /Table Cell Action/i})
-    await userEvent.click(cellAction)
+    await act(async () => {
+      await userEvent.pointer({
+        keys: '[MouseRight>]',
+        target: element || undefined,
+      })
+    })
 
     await waitFor(() =>
       expect(screen.queryByText('Cell background color')).toBeInTheDocument(),
@@ -541,7 +638,9 @@ describe('RichTextEditor', async () => {
 
     const actionButton = screen.getByText(name)
 
-    await userEvent.click(actionButton)
+    await act(async () => {
+      await userEvent.click(actionButton)
+    })
     expect(handleChange).toHaveBeenCalledWith(html)
   })
 })

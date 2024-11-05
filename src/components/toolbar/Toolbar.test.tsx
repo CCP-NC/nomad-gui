@@ -7,7 +7,8 @@ import {act} from '@testing-library/react'
 import React, {useEffect, useState} from 'react'
 import {Mock, vi} from 'vitest'
 
-import Toolbar, {ToolbarPanel} from './Toolbar'
+import Toolbar from './Toolbar'
+import ToolbarPanel from './ToolbarPanel'
 
 const ResizableComponent = () => {
   const [width, setWidth] = useState(window.innerWidth)

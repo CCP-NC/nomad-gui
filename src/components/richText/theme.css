@@ -88,7 +88,7 @@
   cursor: pointer;
 }
 .editor_code {
-  background-color: rgb(130, 130, 150);
+  background-color: var(--mui-palette-background-highlight);
   font-family: Menlo, Consolas, Monaco, monospace;
   display: block;
   padding: 8px 8px 8px 52px;
@@ -102,7 +102,7 @@
 .editor_code:before {
   content: attr(data-gutter);
   position: absolute;
-  background-color: rgb(190, 190, 200);
+  background-color: var(--mui-palette-background-default);
   left: 0;
   top: 0;
   border-right: 1px solid #ccc;
@@ -157,7 +157,7 @@
   top: 0;
 }
 .editor_tableCellHeader {
-  background-color: #e2e3e5;
+  background-color: var(--mui-palette-background-highlight);
   text-align: start;
 }
 .editor_tableCellSelected {

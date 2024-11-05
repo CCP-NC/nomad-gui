@@ -15,12 +15,12 @@ import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import {EntryRequest, MSectionRequest} from '../../models/graphRequestModels'
 import {EntryResponse, MSectionResponse} from '../../models/graphResponseModels'
-import {archiveRequest} from '../../pages/entry/entryRoute'
 import {Section} from '../../utils/metainfo'
 import UploadMetadataEditor from '../upload/UploadMetadataEditor'
 import EntryDataEditor from './EntryDataEditor'
 import EntryMetadataEditor from './EntryMetadataEditor'
 import EntrySubSectionTable from './EntrySubSectionTable'
+import {archiveRequest} from './entryRoute'
 import entryRoute, {archiveRoute} from './entryRoute'
 
 function EntryOverviewEditor() {

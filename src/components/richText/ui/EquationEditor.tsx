@@ -5,13 +5,13 @@
  * LICENSE file in the root directory of this source tree.
  *
  */
+import {Card, TextareaAutosize} from '@mui/material'
+import {useTheme} from '@mui/material/styles'
 import type {Ref, RefObject} from 'react'
 import * as React from 'react'
 import {ChangeEvent, forwardRef} from 'react'
 
 import './EquationEditor.css'
-import {Card, TextareaAutosize} from "@mui/material"
-import { useTheme } from '@mui/material/styles'
 
 type BaseEquationEditorProps = {
   equation: string
@@ -32,7 +32,7 @@ const EquationEditor = forwardRef<
   const theme = useTheme()
 
   return inline ? (
-    <Card className='EquationEditor_inputBackground' sx={{backgroundColor: theme.palette.background.highlight}}>
+    <Card className='EquationEditor_inputBackground'>
       <span className='EquationEditor_dollarSign'>$</span>
       <input
         className='EquationEditor_inlineEditor'
@@ -45,8 +45,8 @@ const EquationEditor = forwardRef<
       <span className='EquationEditor_dollarSign'>$</span>
     </Card>
   ) : (
-    <Card className='EquationEditor_inputBackground' sx={{backgroundColor: theme.palette.background.highlight}}>
-      <span className="EquationEditor_dollarSign">$</span>
+    <Card className='EquationEditor_inputBackground'>
+      <span className='EquationEditor_dollarSign'>$</span>
       <TextareaAutosize
         className='EquationEditor_blockEditor'
         value={equation}

@@ -242,7 +242,8 @@ export class Archive {
         } else if (archive[key] === undefined) {
           // add
           if (indexed) {
-            const archiveList = (archive[key] as MSectionResponse[]) || []
+            const archiveList =
+              (archive[key] as unknown as MSectionResponse[]) || []
             archive[key] = archiveList
             const responseList = response[key] as MSectionResponse[]
             archiveList[index] = responseList[index]

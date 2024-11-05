@@ -16,8 +16,8 @@ describe('VisibleOnHover', () => {
         () =>
           ({
             matches: canHover,
-            addListener: () => {},
-            removeListener: () => {},
+            addEventListener: () => {},
+            removeEventListener: () => {},
           } as unknown as MediaQueryList),
       )
 

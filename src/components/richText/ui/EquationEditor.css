@@ -30,7 +30,7 @@
 
 .EquationEditor_inputBackground {
   display: flex;
-  background-color: #eee;
+  background-color: var(--mui-palette-background-highlight);
   padding: 3px;
 }
 

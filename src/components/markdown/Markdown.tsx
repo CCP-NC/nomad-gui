@@ -11,7 +11,6 @@ import {Plugin, unified} from 'unified'
 import {ignoreSsrWarning} from '../../utils/utils'
 import {components} from './components'
 
-// @ts-expect-error: the react types are missing.
 const production = {Fragment: prod.Fragment, jsx: prod.jsx, jsxs: prod.jsxs}
 
 export type MarkdownProps = {

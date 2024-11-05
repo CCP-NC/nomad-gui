@@ -3,6 +3,7 @@ import {
   DatePicker,
   DateTimePicker,
   DateTimeValidationError,
+  TimePicker,
 } from '@mui/x-date-pickers'
 import dayjs from 'dayjs'
 import 'dayjs/locale/en'
@@ -15,7 +16,7 @@ import Text, {DynamicTextProps, TextProps} from './Text'
 
 const components = {
   date: DatePicker,
-  time: DateTimePicker,
+  time: TimePicker,
   datetime: DateTimePicker,
 }
 
@@ -45,16 +46,18 @@ const DatetimeTextField = React.forwardRef<HTMLDivElement>(
       <TextField
         inputRef={props?.inputProps?.ref || ref}
         {...props}
-        InputProps={{
-          ...InputProps,
-          endAdornment: (
-            <>
-              <InputAdornment position='end' sx={{marginRight: -1}}>
-                {actions}
-              </InputAdornment>
-              {InputProps?.endAdornment}
-            </>
-          ),
+        slotProps={{
+          input: {
+            ...InputProps,
+            endAdornment: (
+              <>
+                <InputAdornment position='end' sx={{marginRight: -1}}>
+                  {actions}
+                </InputAdornment>
+                {InputProps?.endAdornment}
+              </>
+            ),
+          },
         }}
       />
     )
@@ -118,7 +121,7 @@ export default function Datetime({
         onError={handleError}
         onChange={handleChange}
         slots={{
-          textField: DatetimeTextField,
+          textField: DatetimeTextField as typeof TextField,
         }}
         inputRef={inputRef}
         slotProps={{

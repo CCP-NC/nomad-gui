@@ -5,7 +5,8 @@ import {Divider, IconButton} from '@mui/material'
 import type {Meta, StoryObj} from '@storybook/react'
 import React from 'react'
 
-import Toolbar, {ToolbarPanel} from './Toolbar'
+import Toolbar from './Toolbar'
+import ToolbarPanel from './ToolbarPanel'
 
 const meta = {
   title: 'components/toolbar',

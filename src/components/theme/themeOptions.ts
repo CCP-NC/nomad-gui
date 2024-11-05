@@ -1,4 +1,5 @@
-import {AppBarProps, PaperProps, ThemeOptions, createTheme} from '@mui/material'
+import {AppBarProps, PaletteMode, PaperProps, ThemeOptions} from '@mui/material'
+import {createTheme} from '@mui/material/styles'
 
 const paperProps = {
   variant: 'outlined',
@@ -215,9 +216,10 @@ export const sharedThemeOptions: ThemeOptions = {
 }
 
 export const lightTheme = createTheme({
+  cssVariables: true,
   ...sharedThemeOptions,
   palette: {
-    mode: 'light',
+    mode: 'light' as PaletteMode,
     primary: {
       main: '#2A4CDF',
       dark: '#192E86',
@@ -242,9 +244,10 @@ export const lightTheme = createTheme({
 })
 
 export const darkTheme = createTheme({
+  cssVariables: true,
   ...sharedThemeOptions,
   palette: {
-    mode: 'dark',
+    mode: 'dark' as PaletteMode,
     primary: {
       main: '#8B8CEC',
       contrastText: 'rgba(255,255,255,0.85)',

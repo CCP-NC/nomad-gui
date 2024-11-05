@@ -635,13 +635,10 @@ function TableCellActionMenuContainer({
     })
   })
 
-  const onRightClick = useCallback(
-    (event: MouseEvent): void => {
-      event.preventDefault()
-      setIsMenuOpen(true)
-    },
-    [],
-  )
+  const onRightClick = useCallback((event: MouseEvent): void => {
+    event.preventDefault()
+    setIsMenuOpen(true)
+  }, [])
 
   useEffect(() => {
     const menuButtonDOM = menuButtonRef.current as HTMLButtonElement | null

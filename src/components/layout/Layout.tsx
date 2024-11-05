@@ -1,5 +1,5 @@
-import {RegularBreakpoints} from '@mui/material'
-import Grid, {Grid2Props as GridProps} from '@mui/material/Unstable_Grid2'
+import Grid, {Grid2Props as GridProps} from '@mui/material/Grid2'
+import {GridSize} from '@mui/material/Grid2'
 import React, {PropsWithChildren, useCallback} from 'react'
 
 import ErrorBoundary from '../ErrorBoundary'
@@ -19,6 +19,14 @@ import ImageItem, {Image} from './ImageItem'
 import MarkdownItem, {Markdown} from './MarkdownItem'
 import TextItem, {Text} from './TextItem'
 import ValueItem, {Value} from './ValueItem'
+
+type RegularBreakpoints = {
+  lg?: GridSize
+  md?: GridSize
+  sm?: GridSize
+  xl?: GridSize
+  xs?: GridSize
+}
 
 const components = {
   text: TextItem,
@@ -75,7 +83,7 @@ export function Item({
     xl: layout.xl,
   }
   return (
-    <Grid sx={{flexGrow: 1}} {...breakpointProps} {...gridProps}>
+    <Grid sx={{flexGrow: 1}} size={breakpointProps} {...gridProps}>
       {children}
     </Grid>
   )

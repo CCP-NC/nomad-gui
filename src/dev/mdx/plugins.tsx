@@ -2,7 +2,7 @@ import {readFileSync} from 'fs'
 import {Element} from 'hast'
 import {Code, Paragraph, Root} from 'mdast'
 import {Plugin} from 'unified'
-import {visit} from 'unist-util-visit'
+import visit from 'unist-util-visit'
 
 /**
  * Rehype plugin for post processing the html from .mdx files. It splits the
@@ -21,6 +21,9 @@ export function rehypePost() {
             value: 'Table of contents',
           },
         ],
+        properties: {
+          className: 'nav',
+        },
       },
       ...nav.children,
     ]

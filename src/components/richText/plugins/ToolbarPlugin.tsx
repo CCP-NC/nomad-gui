@@ -9,10 +9,17 @@ import {
 } from '@lexical/selection'
 import {$isTableNode} from '@lexical/table'
 import {
+  $deleteTableColumn__EXPERIMENTAL,
+  $deleteTableRow__EXPERIMENTAL,
+  $insertTableColumn__EXPERIMENTAL,
+  $insertTableRow__EXPERIMENTAL,
+} from '@lexical/table'
+import {
   $findMatchingParent,
   $getNearestNodeOfType,
   mergeRegister,
 } from '@lexical/utils'
+import AddIcon from '@mui/icons-material/Add'
 import CodeIcon from '@mui/icons-material/Code'
 import FormatAlignCenterIcon from '@mui/icons-material/FormatAlignCenter'
 import FormatAlignJustifyIcon from '@mui/icons-material/FormatAlignJustify'
@@ -28,10 +35,11 @@ import FunctionsIcon from '@mui/icons-material/Functions'
 import ImageIcon from '@mui/icons-material/Image'
 import LinkIcon from '@mui/icons-material/Link'
 import RedoIcon from '@mui/icons-material/Redo'
+import RemoveIcon from '@mui/icons-material/Remove'
 import TableRowsIcon from '@mui/icons-material/TableRows'
-import ViewColumnIcon from '@mui/icons-material/ViewColumn'
 import TextFormatIcon from '@mui/icons-material/TextFormat'
 import UndoIcon from '@mui/icons-material/Undo'
+import ViewColumnIcon from '@mui/icons-material/ViewColumn'
 import {Divider, IconButton} from '@mui/material'
 import {
   $getSelection,
@@ -49,14 +57,8 @@ import {
 } from 'lexical'
 import React, {useCallback, useEffect, useState} from 'react'
 
-import {
-  $insertTableColumn__EXPERIMENTAL,
-  $insertTableRow__EXPERIMENTAL,
-  $deleteTableColumn__EXPERIMENTAL,
-  $deleteTableRow__EXPERIMENTAL
-} from '@lexical/table'
-
-import Toolbar, {ToolbarPanel} from '../../toolbar/Toolbar'
+import Toolbar from '../../toolbar/Toolbar'
+import ToolbarPanel from '../../toolbar/ToolbarPanel'
 import AdditionalFormats from '../ui/AdditionalFormats'
 import Alignments from '../ui/Alignments'
 import {alignmentTypes} from '../ui/AlignmentsOptions'
@@ -67,13 +69,11 @@ import FontFamily from '../ui/FontFamily'
 import FontSize from '../ui/FontSize'
 import InsertNodes from '../ui/InsertNodes'
 import SelectLanguage from '../ui/SelectLanguage'
+import ComposedIcon from '../utils/composedIcon'
 import {getSelectedNode} from '../utils/getSelectedNode'
 import {sanitizeUrl} from '../utils/url'
 import {INSERT_EQUATION_COMMAND} from './EquationCreateCommand'
 import {InsertImageDialog} from './ImagesPlugin'
-import ComposedIcon from "../utils/composedIcon"
-import AddIcon from "@mui/icons-material/Add"
-import RemoveIcon from "@mui/icons-material/Remove"
 
 const LowPriority = 1
 
@@ -351,7 +351,7 @@ export default function ToolbarPlugin({
               >
                 <ComposedIcon
                   position='bottom-end'
-                  size="small"
+                  size='small'
                   icon={<ViewColumnIcon />}
                   extraIcon={<AddIcon />}
                 />
@@ -366,7 +366,7 @@ export default function ToolbarPlugin({
               >
                 <ComposedIcon
                   position='bottom-end'
-                  size="small"
+                  size='small'
                   icon={<ViewColumnIcon />}
                   extraIcon={<RemoveIcon />}
                 />
@@ -381,7 +381,7 @@ export default function ToolbarPlugin({
               >
                 <ComposedIcon
                   position='bottom-end'
-                  size="small"
+                  size='small'
                   icon={<TableRowsIcon />}
                   extraIcon={<AddIcon />}
                 />
@@ -396,7 +396,7 @@ export default function ToolbarPlugin({
               >
                 <ComposedIcon
                   position='bottom-end'
-                  size="small"
+                  size='small'
                   icon={<TableRowsIcon />}
                   extraIcon={<RemoveIcon />}
                 />

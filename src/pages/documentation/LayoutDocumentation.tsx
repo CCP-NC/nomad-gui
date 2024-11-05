@@ -1,5 +1,5 @@
 import {Typography} from '@mui/material'
-import Grid from '@mui/material/Unstable_Grid2/Grid2'
+import Grid from '@mui/material/Grid2/Grid2'
 import {useMemo, useState} from 'react'
 
 import {LayoutItem} from '../../components/layout/Layout'
@@ -46,19 +46,19 @@ export default function LayoutDocumentation() {
     <Page>
       <PageTitle>Layout Documentation</PageTitle>
       <Grid container spacing={2}>
-        <Grid xs={4}>
+        <Grid size={{xs: 4}}>
           <Typography variant='h3'>Final appearance</Typography>
         </Grid>
-        <Grid xs={4}>
+        <Grid size={{xs: 4}}>
           <Typography variant='h3'>Layout specification</Typography>
         </Grid>
-        <Grid xs={4}>
+        <Grid size={{xs: 4}}>
           <Typography variant='h3'>Data</Typography>
         </Grid>
-        <Grid xs={4}>
+        <Grid size={{xs: 4}}>
           <EntryDataEditor layout={layout} />
         </Grid>
-        <Grid xs={4}>
+        <Grid size={{xs: 4}}>
           <Value
             editable
             edit={false}
@@ -71,7 +71,7 @@ export default function LayoutDocumentation() {
             <JSONData />
           </Value>
         </Grid>
-        <Grid xs={4}>
+        <Grid size={{xs: 4}}>
           <Value
             editable
             edit={false}

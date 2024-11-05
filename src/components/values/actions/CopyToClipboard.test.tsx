@@ -1,4 +1,4 @@
-import {render, screen} from '@testing-library/react'
+import {act, render, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {describe, expect, it, vi} from 'vitest'
 
@@ -22,9 +22,13 @@ describe('CopyToClipboard', () => {
       )
       const clipBoardButton = screen.getByRole('button')
       expect(clipBoardButton).toBeInTheDocument()
-      await userEvent.hover(clipBoardButton)
+      await act(async () => {
+        await userEvent.hover(clipBoardButton)
+      })
       expect(screen.getByText('Copy to clipboard')).toBeInTheDocument()
-      await userEvent.click(clipBoardButton)
+      await act(async () => {
+        await userEvent.click(clipBoardButton)
+      })
       expect(writeText).toBeCalledWith(value === undefined ? '' : value)
       expect(screen.getByText('Copied!')).toBeInTheDocument()
     },

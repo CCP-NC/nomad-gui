@@ -1,13 +1,10 @@
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
-import {Box, Button, Collapse, Popover, Stack, Tooltip} from '@mui/material'
+import {Box, Stack} from '@mui/material'
 import React, {
   Children,
   PropsWithChildren,
   ReactNode,
-  createContext,
   isValidElement,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -16,98 +13,8 @@ import React, {
 import {useResizeDetector} from 'react-resize-detector'
 
 import {SxProps} from '../../utils/types'
-
-type ToolbarContextType = {
-  collapsed: boolean[]
-}
-
-export const ToolbarContext = createContext<ToolbarContextType | undefined>(
-  undefined,
-)
-
-export type ToolbarPanelProps = PropsWithChildren<{
-  icon?: React.ReactNode
-  render?: React.ReactNode
-  tooltip?: string
-  index: number
-}> &
-  SxProps
-
-export function ToolbarPanel({
-  icon,
-  render,
-  tooltip,
-  index,
-  sx,
-  children,
-}: ToolbarPanelProps) {
-  const toolbarContext = useContext(ToolbarContext)
-  const [anchorEl, setAnchorEl] = React.useState<
-    (EventTarget & HTMLButtonElement) | null
-  >(null)
-
-  if (!toolbarContext) {
-    throw new Error('ToolbarPanel must be used within a toolbar')
-  }
-
-  const {collapsed} = toolbarContext
-
-  return (
-    <Stack direction='row' spacing={0} sx={{display: 'inline-flex', ...sx}}>
-      {!!collapsed?.[index] && render}
-      {icon && !render && !!collapsed?.[index] && (
-        <Box
-          display={'inline-flex'}
-          data-testid={
-            tooltip
-              ? `collapsed-toolbar-panel-${tooltip}`
-              : 'collapsed-toolbar-panel'
-          }
-        >
-          <Tooltip title={tooltip}>
-            <Button
-              onClick={(event) => setAnchorEl(event.currentTarget)}
-              size={'small'}
-              color={'inherit'}
-              sx={{
-                paddingTop: 0,
-                paddingBottom: 0,
-                height: 'inherit',
-                '& .css-cstir9-MuiButton-startIcon': {margin: 0},
-                '& .css-jcxoq4-MuiButton-endIcon': {margin: 0},
-              }}
-              startIcon={icon}
-              endIcon={<KeyboardArrowDownIcon />}
-            />
-          </Tooltip>
-          <Popover
-            open={Boolean(anchorEl)}
-            anchorEl={anchorEl}
-            onClose={() => setAnchorEl(null)}
-            anchorOrigin={{
-              vertical: 'bottom',
-              horizontal: 'left',
-            }}
-          >
-            {children}
-          </Popover>
-        </Box>
-      )}
-      <Collapse
-        orientation='horizontal'
-        in={!collapsed?.[index]}
-        sx={{
-          '& .MuiCollapse-wrapperInner': {
-            display: 'inline-flex',
-            alignItems: 'center',
-          },
-        }}
-      >
-        {children}
-      </Collapse>
-    </Stack>
-  )
-}
+import ToolbarPanel, {ToolbarPanelProps} from './ToolbarPanel'
+import ToolbarProvider from './ToolbarProvider'
 
 function isToolbarPanel(node: ReactNode): boolean {
   if (React.isValidElement(node)) {
@@ -173,7 +80,7 @@ export default function Toolbar({actions, children, sx}: ToolbarProps) {
     if (collapsed.length > 0) {
       setTimeout(() => {
         checkOverflow()
-      }, 200)
+      }, 500)
     }
   }, [collapsed, checkOverflow])
 
@@ -207,13 +114,14 @@ export default function Toolbar({actions, children, sx}: ToolbarProps) {
   })
 
   return (
-    <ToolbarContext.Provider value={{collapsed}}>
+    <ToolbarProvider collapsed={collapsed}>
       <Stack
         direction='row'
         spacing={1}
         ref={parentRef}
         sx={sx}
         data-testid={'toolbar'}
+        width={'500'}
       >
         {Children.map(arrayChildren, (child, index) => {
           if (isValidElement<ToolbarPanelProps>(child)) {
@@ -232,6 +140,6 @@ export default function Toolbar({actions, children, sx}: ToolbarProps) {
         <Box sx={{flexGrow: 1}} />
         {actions}
       </Stack>
-    </ToolbarContext.Provider>
+    </ToolbarProvider>
   )
 }

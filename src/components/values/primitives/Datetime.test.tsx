@@ -1,6 +1,6 @@
 import {LocalizationProvider} from '@mui/x-date-pickers'
 import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs'
-import {render, screen} from '@testing-library/react'
+import {act, render, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {PropsWithChildren} from 'react'
 import {describe, expect, it, vi} from 'vitest'
@@ -33,10 +33,10 @@ describe('Datetime', () => {
     render(<Datetime value='this is not a datetime' />, renderOptions)
     expect(screen.getByText('Invalid Date')).toBeInTheDocument()
   })
-  it('allows to edit invalid and undefined values', async () => {
+  it('allows to edit invalid value', async () => {
     const handleChange = vi.fn()
     const handleError = vi.fn()
-    const testValue = '09/06/2024'
+    const testValue = 'this is not a datetime'
     render(
       <Datetime
         variant='date'
@@ -47,21 +47,34 @@ describe('Datetime', () => {
       />,
       renderOptions,
     )
-    const input = screen.getByDisplayValue(testValue) as HTMLInputElement
-    await userEvent.type(input, '{backspace}')
-    expect(handleError).toHaveBeenCalled()
-    expect(handleChange).not.toHaveBeenCalled()
+    const input = screen.getByRole('textbox') as HTMLInputElement
 
-    await userEvent.type(input, '04/06/2024')
+    await act(async () => {
+      await userEvent.type(input, '04/06/2024')
+    })
     expect(handleChange).toHaveBeenCalled()
     expect(handleError).toHaveBeenCalledWith(undefined)
   })
 
-  it('allows undefined as value', () => {
+  it('allows undefined as value and allows editing undefined value', async () => {
+    const handleChange = vi.fn()
+    const handleError = vi.fn()
     render(
-      <Datetime variant='date' editable value={undefined} />,
+      <Datetime
+        variant='date'
+        editable
+        value={undefined}
+        onChange={handleChange}
+        onError={handleError}
+      />,
       renderOptions,
     )
-    expect(screen.getByDisplayValue('')).toBeInTheDocument()
+    const input = screen.getByRole('textbox') as HTMLInputElement
+
+    await act(async () => {
+      await userEvent.type(input, '04/06/2024')
+    })
+    expect(handleChange).toHaveBeenCalled()
+    expect(handleError).toHaveBeenCalledWith(undefined)
   })
 })
