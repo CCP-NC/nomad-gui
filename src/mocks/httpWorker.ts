@@ -1,6 +1,13 @@
 import {http} from 'msw'
 import {setupWorker} from 'msw/browser'
 
+import {EntryEdit} from '../models/entryEditRequestModels'
+import {GraphRequest} from '../models/graphRequestModels'
+import {
+  EntryResponse,
+  GraphResponse,
+  UploadResponse,
+} from '../models/graphResponseModels'
 import {callSyntheticApi, callSyntheticEditApi, getData} from './syntheticApi'
 
 // This configures a request mocking in the browser (=for e2e tests and for
@@ -9,7 +16,7 @@ import {callSyntheticApi, callSyntheticEditApi, getData} from './syntheticApi'
 const handlers = [
   http.post(
     `${import.meta.env.VITE_MOCKED_API_URL}/graph/query`,
-    async (req, res, ctx) => {
+    async ({request}) => {
       await new Promise((resolve) =>
         // eslint-disable-next-line no-undef
         setTimeout(
@@ -17,21 +24,25 @@ const handlers = [
           import.meta.env.VITE_USE_MOCKED_API_LATENCY_MS || 0,
         ),
       )
-      await req.text()
+      const body = await request.json()
 
-      const response = callSyntheticApi(req.body)
+      const response = callSyntheticApi(body as GraphRequest)
 
-      return res(ctx.status(200), ctx.json(response))
+      return new Response(JSON.stringify(response), {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      })
     },
   ),
   http.post(
     `${import.meta.env.VITE_MOCKED_API_URL}/entries/:entryId/edit`,
-    async (req, res, ctx) => {
-      const regex = /\/entries\/([^/]+)\/edit$/
-      const matches = req.url.pathname.match(regex)
+    async ({request}) => {
+      const regex = /.*\/entries\/([^/]+)\/edit$/
+      const matches = request.url.match(regex)
 
       if (!matches) {
-        return res(ctx.status(404))
+        return new Response('Does not exist', {status: 404})
       }
 
       const entryId = matches[1]
@@ -43,52 +54,60 @@ const handlers = [
           import.meta.env.VITE_USE_MOCKED_API_LATENCY_MS || 0,
         ),
       )
-      await req.text()
+      const body = await request.json()
 
       try {
-        const response = callSyntheticEditApi(entryId, req.body)
-        return res(ctx.status(200), ctx.json(response))
+        const response = callSyntheticEditApi(entryId, body as EntryEdit)
+        return new Response(JSON.stringify(response), {
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        })
       } catch (e) {
-        return res(ctx.status(400), ctx.json({error: e.message}))
+        return new Response((e as Error).message, {
+          status: 400,
+        })
       }
     },
   ),
   http.get(
     `${import.meta.env.VITE_MOCKED_API_URL}/uploads/:uploadId/raw/*`,
-    async (req, res, ctx) => {
-      const regex = /\/uploads\/([^/]+)\/raw\/(.*)$/
-      const matches = req.url.pathname.match(regex)
+    async ({request}) => {
+      const regex = /.*\/uploads\/([^/]+)\/raw\/(.*)$/
+      const matches = request.url.match(regex)
 
       if (!matches) {
-        return res(ctx.status(404))
+        return new Response('Does not exist', {status: 404})
       }
 
-      const sampleRes = async (path) => {
+      const sampleRes = async (path: string) => {
         // eslint-disable-next-line no-undef
         const buffer = await fetch(path).then((response) =>
           response.arrayBuffer(),
         )
-        return res(ctx.status(200), ctx.body(buffer))
+        return new Response(buffer)
       }
 
       const remainingPath = matches[2]
       const uploadId = matches[1]
       const prefix =
         import.meta.env.MODE === 'production' ? import.meta.env.BASE_URL : ''
-      const data = getData()
-      const entries = data.uploads[uploadId]?.entries || {}
+      const data = getData() as GraphResponse
+      const upload = data.uploads?.[uploadId] as UploadResponse | undefined
+      const entries = upload?.entries || {}
       const entryId = Object.keys(entries).find((entryId) => {
-        const entry = entries[entryId]
-        if (entry.mainfile_path === remainingPath) {
+        const entry = entries[entryId] as EntryResponse
+        if (entry?.mainfile_path === remainingPath) {
           return true
         }
       })
-      const entry = entries[entryId]
+      const entry = entryId ? (entries[entryId] as EntryResponse) : undefined
       if (entry) {
-        return res(
-          ctx.status(200),
-          ctx.body(JSON.stringify({data: entry.archive.data})),
-        )
+        return new Response(JSON.stringify({data: entry.archive?.data}), {
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        })
       } else if (remainingPath.endsWith('.json')) {
         return sampleRes(`${prefix}/sample.json`)
       } else if (remainingPath.endsWith('.pdf')) {
