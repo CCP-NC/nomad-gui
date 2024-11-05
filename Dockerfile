@@ -8,7 +8,5 @@ COPY ./build /usr/share/nginx/html/prod/v2/gui
 # Add nginx configuration to redirect to index.html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-
-
 # Expose port 80 for the nginx server
 EXPOSE 80

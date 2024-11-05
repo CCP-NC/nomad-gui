@@ -32,9 +32,24 @@ install:
   stage: install
   image: node:20
   script:
-    - echo '// will be replaced by backend' > public/config.js
     - npm i
-    - npm run build -- --base /prod/v2/gui > build.log 2>&1 # Redirect build output to a log file
+  cache:
+    paths:
+      - node_modules/
+  artifacts:
+    expire_in: 1 days
+    when: on_success
+    paths:
+      - node_modules/
+
+build gui:
+  stage: build
+  image: node:20
+  dependencies:
+    - install
+  script:
+    - echo '// will be replaced by backend' > public/config.js
+    - npm run build -- --base /prefix-to-replace > build.log 2>&1 # Redirect build output to a log file
     - |
       if [ $? -ne 0 ]; then
         echo "Build command failed"
@@ -45,9 +60,6 @@ install:
         echo "Build failed due to some chunks being too large. Consider dynamic imports"
         exit 1
       fi
-  cache:
-    paths:
-      - node_modules/
   artifacts:
     expire_in: 1 days
     when: on_success
@@ -55,12 +67,39 @@ install:
       - node_modules/
       - build/
 
+build standalone gui:
+  stage: build
+  image: node:20
+  dependencies:
+    - install
+  script:
+    - echo '// will be replaced by backend' > public/config.js
+    - VITE_USE_MOCKED_API=true npm run build -- --base /prod/v2/gui > build.log 2>&1 # Redirect build output to a log file
+    - |
+      if [ $? -ne 0 ]; then
+        echo "Build command failed"
+        exit 2
+      fi
+
+      if grep -q "Some chunks are larger than" build.log; then
+        echo "Build failed due to some chunks being too large. Consider dynamic imports"
+        exit 1
+      fi
+    - mv build/ standalone_build/
+  artifacts:
+    expire_in: 1 days
+    when: on_success
+    paths:
+      - node_modules/
+      - standalone_build/
+
 build python package:
   stage: build
   image: ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-bookworm
+  needs:
+    - build gui
   script:
     - cp -r build/* infra/src/nomad_plugin_gui/apis/static/
-    - find infra/src/nomad_plugin_gui/apis/static/ -type f \( -name "*.js" -o -name "*.js.map" -o -name "*.css" -o -name "*.json" -o -name "*.html" \) -print0 | xargs -0 sed -i -e 's:/prod/v2/gui:/prefix-to-replace:g'
     - cd infra
     - uv build
   artifacts:
@@ -72,6 +111,8 @@ build python package:
 
 release python package:
   stage: release
+  dependencies:
+    - build python package
   script:
     - python -m pip install twine
     - TWINE_PASSWORD=${CI_JOB_TOKEN} TWINE_USERNAME=gitlab-ci-token python -m twine upload --repository-url ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/pypi infra/dist/*
@@ -79,7 +120,7 @@ release python package:
     - when: manual
       allow_failure: true
 
-build images:
+build e2e-test nomad image:
   stage: build
   image:
     name: gcr.io/kaniko-project/executor:debug
@@ -91,15 +132,28 @@ build images:
   before_script:
     - echo "{\"auths\":{\"${CI_REGISTRY}\":{\"auth\":\"$(printf "%s:%s" "${CI_REGISTRY_USER}" "${CI_REGISTRY_PASSWORD}" | base64 | tr -d '\n')\"},\"$CI_DEPENDENCY_PROXY_SERVER\":{\"auth\":\"$(printf "%s:%s" ${CI_DEPENDENCY_PROXY_USER} "${CI_DEPENDENCY_PROXY_PASSWORD}" | base64 | tr -d '\n')\"}}}" > /kaniko/.docker/config.json
   script:
-    - echo ${IMAGE_TAG}
     - /kaniko/executor
       --context "${CI_PROJECT_DIR}/infra"
       --dockerfile "${CI_PROJECT_DIR}/infra/Dockerfile"
       --destination "${CI_REGISTRY_IMAGE}:${DOCKER_TAG}-api-e2e"
+  rules:
+    - when: on_success
+
+build standalone gui image:
+  stage: build
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: ['']
+  needs:
+    - build standalone gui
+  before_script:
+    - echo "{\"auths\":{\"${CI_REGISTRY}\":{\"auth\":\"$(printf "%s:%s" "${CI_REGISTRY_USER}" "${CI_REGISTRY_PASSWORD}" | base64 | tr -d '\n')\"},\"$CI_DEPENDENCY_PROXY_SERVER\":{\"auth\":\"$(printf "%s:%s" ${CI_DEPENDENCY_PROXY_USER} "${CI_DEPENDENCY_PROXY_PASSWORD}" | base64 | tr -d '\n')\"}}}" > /kaniko/.docker/config.json
+    - mv ./standalone_build ./build
+  script:
     - /kaniko/executor
       --context "${CI_PROJECT_DIR}"
       --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
-      --destination "${CI_REGISTRY_IMAGE}:${IMAGE_TAG}"
+      --destination "${CI_REGISTRY_IMAGE}:${DOCKER_TAG}"
   rules:
     - when: on_success
 
@@ -162,6 +216,9 @@ e2e_tests:
     NOMAD_NORMALIZE_SPRINGER_DB_PATH: /nomad/fairdi/db/data/springer.msg
     VITE_USE_MOCKED_API: false
     E2E_API_URL: http://localhost:8000/fairdi/nomad/latest/api/v1
+  dependencies:
+    - install
+    - build e2e-test nomad image
   script:
     - sh infra/health_check.sh
     - npm run build
@@ -173,38 +230,25 @@ e2e_tests:
     paths:
       - test-results/
 
-release latest image:
+release standalone gui image:
   stage: release
   image:
     name: gcr.io/go-containerregistry/crane:debug
     entrypoint: ['']
   variables:
     GIT_STRATEGY: none
+  dependencies:
+    - build standalone gui image
   script:
     - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    - crane cp ${CI_REGISTRY_IMAGE}:${IMAGE_TAG} ${CI_REGISTRY_IMAGE}:latest
+    - crane cp ${CI_REGISTRY_IMAGE}:${DOCKER_TAG} ${CI_REGISTRY_IMAGE}:latest
   rules:
     - when: on_success
 
-release stable image:
-  stage: release
-  image:
-    name: gcr.io/go-containerregistry/crane:debug
-    entrypoint: ['']
-  variables:
-    GIT_STRATEGY: none
-  script:
-    - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    - crane cp ${CI_REGISTRY_IMAGE}:${IMAGE_TAG} ${CI_REGISTRY_IMAGE}:stable
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - when: manual
-      allow_failure: true
-
-deploy:
+deploy standalone gui:
   stage: deploy
   dependencies:
-    - release latest image
+    - release standalone gui image
   environment:
     name: production
     url: https://nomad-lab.eu/prod/v2/gui
