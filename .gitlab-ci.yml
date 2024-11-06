@@ -117,7 +117,9 @@ release python package:
     - python -m pip install twine
     - TWINE_PASSWORD=${CI_JOB_TOKEN} TWINE_USERNAME=gitlab-ci-token python -m twine upload --repository-url ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/pypi infra/dist/*
   rules:
-    - when: manual
+    - if: $CI_COMMIT_BRANCH == "develop"
+    - if: $CI_COMMIT_BRANCH != "develop"
+      when: manual
       allow_failure: true
 
 build e2e-test nomad image:
