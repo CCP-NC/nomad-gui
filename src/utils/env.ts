@@ -12,9 +12,12 @@ export const ENV = {
 if (ENV.USE_MOCKED_API) {
   ENV.API_URL = import.meta.env.VITE_MOCKED_API_URL
 } else {
-  const proto = config.services.https ? 'https' : 'http'
   const host = config.services.api_host
-  const port = config.services.api_port
   const basePath = config.services.api_base_path?.replace(/\/+$/, '')
-  ENV.API_URL = `${proto}://${host}:${port}${basePath}/api/v1`
+  if (config.services.https) {
+    ENV.API_URL = `https://${host}${basePath}/api/v1`
+  } else {
+    const port = config.services.api_port
+    ENV.API_URL = `http://${host}:${port}${basePath}/api/v1`
+  }
 }
