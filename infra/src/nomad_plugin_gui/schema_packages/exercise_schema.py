@@ -17,8 +17,12 @@ m_package = SchemaPackage()
 
 
 class Measurement(MSection):
-    voltage = Quantity(type=float, unit='V', description='Voltage of the measurement.')
-    current = Quantity(type=float, unit='A', description='Current of the measurement.')
+    voltage = Quantity(
+        type=float, default=0, unit='V', description='Voltage of the measurement.'
+    )
+    current = Quantity(
+        type=float, default=0, unit='A', description='Current of the measurement.'
+    )
 
 
 class Exercise(Schema, PlotSection):
@@ -114,33 +118,51 @@ class Exercise(Schema, PlotSection):
                         },
                     ],
                 },
+                # {
+                #     'type': 'card',
+                #     'md': 8,
+                #     'title': 'Measurements',
+                #     'children': [
+                #         {
+                #             'type': 'subSection',
+                #             'property': 'measurements',
+                #             'repeats': True,
+                #             'layout': {
+                #                 'type': 'container',
+                #                 'children': [
+                #                     {
+                #                         'sm': 6,
+                #                         'type': 'quantity',
+                #                         'property': 'voltage',
+                #                         'editable': True,
+                #                     },
+                #                     {
+                #                         'sm': 6,
+                #                         'type': 'quantity',
+                #                         'property': 'current',
+                #                         'editable': True,
+                #                     },
+                #                 ],
+                #             },
+                #         }
+                #     ],
+                # },
                 {
-                    'type': 'card',
                     'md': 8,
+                    'type': 'table',
+                    'label': 'measurement',
                     'title': 'Measurements',
-                    'children': [
+                    'property': 'measurements',
+                    'columns': [
                         {
-                            'type': 'subSection',
-                            'property': 'measurements',
-                            'repeats': True,
-                            'layout': {
-                                'type': 'container',
-                                'children': [
-                                    {
-                                        'sm': 6,
-                                        'type': 'quantity',
-                                        'property': 'voltage',
-                                        'editable': True,
-                                    },
-                                    {
-                                        'sm': 6,
-                                        'type': 'quantity',
-                                        'property': 'current',
-                                        'editable': True,
-                                    },
-                                ],
-                            },
-                        }
+                            'property': 'voltage',
+                            'editable': True,
+                        },
+                        {
+                            'property': 'current',
+                            'displayUnit': 'mA',
+                            'editable': True,
+                        },
                     ],
                 },
                 {

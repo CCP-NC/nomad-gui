@@ -8,7 +8,7 @@ import {
   Actions,
   PrimitiveKey,
   Primitives,
-} from '../utils/DynamicValue'
+} from '../utils/dynamicComponents'
 
 export type ControlProps = {
   /**

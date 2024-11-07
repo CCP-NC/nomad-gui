@@ -2,7 +2,7 @@ import {Quantity} from '../../utils/metainfo'
 import {JSONValue} from '../../utils/types'
 import {getPropertyLabel} from '../editor/PropertyEditor'
 import DynamicValue from '../values/utils/DynamicValue'
-import {createDynamicComponentSpec} from './utils'
+import {createDynamicComponentSpec} from '../values/utils/dynamicComponents'
 
 type QuantityProps = {
   value: JSONValue | undefined

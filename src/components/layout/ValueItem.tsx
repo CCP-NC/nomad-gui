@@ -1,5 +1,6 @@
 import {DynamicContainerProps} from '../values/containers/ContainerProps'
-import DynamicValue, {DynamicComponentSpec} from '../values/utils/DynamicValue'
+import DynamicValue from '../values/utils/DynamicValue'
+import {DynamicComponentSpec} from '../values/utils/dynamicComponents'
 import {AbstractItem, LayoutItem} from './Layout'
 
 export type Value<Value = unknown> = AbstractItem & {

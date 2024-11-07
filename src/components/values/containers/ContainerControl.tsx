@@ -6,7 +6,7 @@ import {
   Stack,
   styled,
 } from '@mui/material'
-import {PropsWithChildren, useCallback} from 'react'
+import {FocusEvent, PropsWithChildren, useCallback} from 'react'
 
 import useLocalState from '../../../hooks/useLocalState'
 import PropsProvider from '../utils/PropsProvider'
@@ -104,14 +104,20 @@ function useControlledProps<Value>(
     },
   )
   const [focused, setFocused] = useLocalState(false)
-  const handleFocus = useCallback(() => {
-    setFocused(true)
-    onFocus?.()
-  }, [onFocus, setFocused])
-  const handleBlur = useCallback(() => {
-    setFocused(false)
-    onBlur?.()
-  }, [onBlur, setFocused])
+  const handleFocus = useCallback(
+    (event: FocusEvent<HTMLInputElement>) => {
+      setFocused(true)
+      onFocus?.(event)
+    },
+    [onFocus, setFocused],
+  )
+  const handleBlur = useCallback(
+    (event: FocusEvent<HTMLInputElement>) => {
+      setFocused(false)
+      onBlur?.(event)
+    },
+    [onBlur, setFocused],
+  )
 
   return {
     ...containerProps,

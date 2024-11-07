@@ -123,6 +123,25 @@ export default function EntryOverview() {
     </Box>
   )
 
+  // This memo is an optimization to avoid re-rendering the entire
+  // EntryOverviewEditor after usePage causes a srcoll event triggered
+  // rerender that only effects the page title.
+  const pageContent = useMemo(
+    () => (
+      <>
+        <Box
+          sx={{
+            marginTop: -1,
+          }}
+        >
+          <EntryOverviewEditor />
+        </Box>
+        {isSelect && <EntrySubSectionTable data={rootSectionData} />}
+      </>
+    ),
+    [isSelect, rootSectionData],
+  )
+
   return (
     <>
       {isPage && (
@@ -146,14 +165,7 @@ export default function EntryOverview() {
           actions={actions}
         />
       )}
-      <Box
-        sx={{
-          marginTop: -1,
-        }}
-      >
-        <EntryOverviewEditor />
-      </Box>
-      {isSelect && <EntrySubSectionTable data={rootSectionData} />}
+      {pageContent}
     </>
   )
 }

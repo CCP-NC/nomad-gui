@@ -1,6 +1,7 @@
 import {useCallback, useEffect, useMemo, useState} from 'react'
 import {usePrevious} from 'react-use'
 
+import useRender from '../../hooks/useRender'
 import {ArchiveChange} from '../../models/entryEditRequestModels'
 import {MSectionRequest} from '../../models/graphRequestModels'
 import {MDefResponse, MSectionResponse} from '../../models/graphResponseModels'
@@ -368,7 +369,7 @@ export class Archive {
 
     assert(
       sectionDef && propertyDef,
-      `No definition for property ${path}: ${sectionDef}`,
+      `No definition for property ${path}: ${sectionDef?.name}`,
     )
     return [sectionDef, propertyDef]
   }
@@ -463,7 +464,7 @@ export type ArchiveProperty<Type, DefinitionType extends Property> = {
  * to get, set, and react to changes of individual properties in the archive.
  *
  * An property can be a quantity, a sub-section, or a
- * repeating sub-section. Propertiesare identified with a path from archive
+ * repeating sub-section. Properties are identified with a path from archive
  * root to the property. The paths use `/` as separator and align with the syntax
  * of the graph API or archive references.
  *
@@ -488,17 +489,14 @@ export function useArchiveProperty<T = unknown, D extends Property = Property>(
     'Archive path must not change',
   )
 
-  // TODO get existing value
-  const initialState = archive.getState(path) as ArchivePropertyState<T>
-  const [localState, setLocalState] =
-    useState<ArchivePropertyState<T>>(initialState)
+  // TODO the value in the archive might have changed for the same path,
+  // but we keep relying on the old and wrong localState.
+  const propertyState = archive.getState(path) as ArchivePropertyState<T>
+  const render = useRender()
 
   useEffect(() => {
-    return archive.registerElement(
-      path,
-      setLocalState as ArchivePropertyDispatch,
-    )
-  }, [path, setLocalState, archive])
+    return archive.registerElement(path, render)
+  }, [path, render, archive])
 
   const change = useCallback(
     (action: 'upsert' | 'remove', value: T, index?: number) => {
@@ -512,7 +510,7 @@ export function useArchiveProperty<T = unknown, D extends Property = Property>(
   }, [path, archive])
 
   return {
-    ...localState,
+    ...propertyState,
     change,
     path,
     getDefinition,

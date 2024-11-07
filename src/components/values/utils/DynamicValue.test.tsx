@@ -1,13 +1,14 @@
 import {act, fireEvent, render, screen} from '@testing-library/react'
 
 import {TestContainer} from '../containers/testComponents.helper'
-import DynamicValue, {
+import DynamicValue from './DynamicValue'
+import {
   ActionKey,
   Actions,
   Containers,
   PrimitiveKey,
   Primitives,
-} from './DynamicValue'
+} from './dynamicComponents'
 
 describe('DynamicValue', () => {
   it('renders from primitive key', () => {

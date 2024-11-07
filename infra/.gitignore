@@ -5,3 +5,4 @@ src/nomad_plugin_gui/apis/static/*
 !src/nomad_plugin_gui/apis/static/.empty
 data/upload-navigation/
 data/demo-plugin/
+run/

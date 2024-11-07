@@ -10,6 +10,10 @@ export const pageContext = React.createContext<PageContext>({
   isScrolled: false,
 })
 
+/**
+ * This hook causes a re-render when the page switched from being scrolled to
+ * being at the top. It does not re-render on every scroll event.
+ */
 export default function usePage() {
   return useContext(pageContext)
 }

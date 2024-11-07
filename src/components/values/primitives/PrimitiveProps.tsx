@@ -1,6 +1,6 @@
 import React, {FocusEventHandler} from 'react'
 
-import {ActionKey, Actions} from '../utils/DynamicValue'
+import {ActionKey, Actions} from '../utils/dynamicComponents'
 
 type PrimitiveProps<Value = unknown> = {
   /**

@@ -6,7 +6,7 @@ import {
 } from '@mui/x-date-pickers'
 import dayjs from 'dayjs'
 import 'dayjs/locale/en'
-import React, {useCallback} from 'react'
+import React, {Ref, useCallback} from 'react'
 
 import useLocalState from '../../../hooks/useLocalState'
 import ContainerProps from '../containers/ContainerProps'
@@ -35,12 +35,15 @@ export type DynamicDatetimeProps = DynamicTextProps &
   Pick<DatetimeProps, 'variant'>
 
 const DatetimeTextField = React.forwardRef<HTMLDivElement>(
-  function DatetimeTextField({InputProps, ...props}: TextFieldProps) {
+  function DatetimeTextField(
+    {InputProps, ...props}: TextFieldProps,
+    ref: Ref<HTMLDivElement>,
+  ) {
     const {actions} = useProps<DatetimeProps>()
 
     return (
       <TextField
-        inputRef={props?.inputProps?.ref}
+        inputRef={props?.inputProps?.ref || ref}
         {...props}
         InputProps={{
           ...InputProps,

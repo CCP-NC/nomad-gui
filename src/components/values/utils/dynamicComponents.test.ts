@@ -4,9 +4,12 @@ import {
   Quantity,
   Section,
   metainfoDataTypePackage,
-} from '../../utils/metainfo'
-import {ContainerKey, Primitives} from '../values/utils/DynamicValue'
-import {createDynamicComponentSpec} from './utils'
+} from '../../../utils/metainfo'
+import {
+  ContainerKey,
+  Primitives,
+  createDynamicComponentSpec,
+} from './dynamicComponents'
 
 describe('createDynamicComponentSpec', () => {
   it.each([

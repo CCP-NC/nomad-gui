@@ -12,7 +12,7 @@ import {
   useMediaQuery,
 } from '@mui/material'
 import {styled, useTheme} from '@mui/material/styles'
-import {PropsWithChildren, ReactNode, useRef, useState} from 'react'
+import {PropsWithChildren, ReactNode, useMemo, useRef, useState} from 'react'
 import {useScroll} from 'react-use'
 
 import {SxProps} from '../../utils/types'
@@ -67,32 +67,40 @@ function PageScrollableContent({
   const scrollRef = useRef<HTMLElement>(null)
   const {y} = useScroll(scrollRef)
   const isScrolled = y !== 0
-  return (
-    <pageContext.Provider value={{scrollRef, isScrolled}}>
-      <Box
-        sx={{
-          flexDirection: 'column',
-          height: '100%',
-          flexGrow: 1,
-          overflowX: 'auto',
-        }}
-      >
+
+  // This memo is an optimization to prevent re-render on every scroll change.
+  // useScroll triggers a re-render on every scroll event on every y-axis change,
+  // but we only want to re-render when `y === 0` changes.
+  const element = useMemo(
+    () => (
+      <pageContext.Provider value={{scrollRef, isScrolled}}>
         <Box
-          data-testid='scroll-container'
-          ref={scrollRef}
           sx={{
-            overflowY: 'auto',
+            flexDirection: 'column',
             height: '100%',
+            flexGrow: 1,
+            overflowX: 'auto',
           }}
         >
-          <PageContainer disableGutters maxWidth={fullwidth ? false : 'lg'}>
-            {children}
-          </PageContainer>
+          <Box
+            data-testid='scroll-container'
+            ref={scrollRef}
+            sx={{
+              overflowY: 'auto',
+              height: '100%',
+            }}
+          >
+            <PageContainer disableGutters maxWidth={fullwidth ? false : 'lg'}>
+              {children}
+            </PageContainer>
+          </Box>
+          <ScrollTop />
         </Box>
-        <ScrollTop />
-      </Box>
-    </pageContext.Provider>
+      </pageContext.Provider>
+    ),
+    [children, fullwidth, isScrolled],
   )
+  return element
 }
 
 const PageNavigationDrawer = styled(Drawer, {

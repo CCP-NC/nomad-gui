@@ -3,12 +3,15 @@ import {useCallback} from 'react'
 
 import {Quantity as QuantityDefinition} from '../../utils/metainfo'
 import {useArchiveProperty} from '../archive/useArchive'
-import {createDynamicComponentSpec} from '../archive/utils'
 import {LayoutItem} from '../layout/Layout'
 import ContainerProps, {
   DynamicContainerProps,
 } from '../values/containers/ContainerProps'
-import DynamicValue, {DynamicComponentSpec} from '../values/utils/DynamicValue'
+import DynamicValue from '../values/utils/DynamicValue'
+import {
+  DynamicComponentSpec,
+  createDynamicComponentSpec,
+} from '../values/utils/dynamicComponents'
 import {AbstractProperty, getLabel} from './PropertyEditor'
 import useSubSectionPath from './useSubSectionPath'
 

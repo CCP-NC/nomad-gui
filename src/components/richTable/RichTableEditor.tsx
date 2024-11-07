@@ -1,6 +1,10 @@
+import {Delete} from '@mui/icons-material'
 import {
   Box,
   BoxProps,
+  Button,
+  Divider,
+  IconButton,
   Paper,
   Popover,
   Table,
@@ -22,24 +26,32 @@ import React, {
 } from 'react'
 
 import useLocalState from '../../hooks/useLocalState'
+import ContainerProps from '../values/containers/ContainerProps'
 import PrimitiveProps from '../values/primitives/PrimitiveProps'
 import {TextProps} from '../values/primitives/Text'
 import Unit from '../values/utils/Unit'
 
 export type RichTableEditorColumn = {
   key: string
-  component: React.FunctionComponent<PrimitiveProps & TextProps>
-  props?: Partial<PrimitiveProps>
+  component: React.FunctionComponent<PrimitiveProps>
+  props?: Partial<
+    Pick<ContainerProps, 'unit' | 'label' | 'placeholder' | 'displayUnit'>
+  >
 }
 
 export type RichtTableEditorProps = {
   data: {[key: string]: unknown}[]
+  itemLabel?: string
   columns: RichTableEditorColumn[]
+  onChange?: (columnKey: string, rowIndex: number, value: unknown) => void
+  onAdd?: () => void
+  onDelete?: (rowIndex: number) => void
 }
 
 const TableCellWithPrimitive = React.forwardRef(function TabelCellInput(
   {
     value,
+    valueIndex,
     editable,
     onChange,
     component: Component,
@@ -51,7 +63,8 @@ const TableCellWithPrimitive = React.forwardRef(function TabelCellInput(
   }: Omit<PrimitiveProps, 'onBlur' | 'onFocus'> &
     Pick<TableCellProps, 'onBlur' | 'onFocus'> &
     Pick<BoxProps, 'onDoubleClick'> & {
-      component: React.FunctionComponent<PrimitiveProps & TextProps>
+      valueIndex: number
+      component: React.FunctionComponent<PrimitiveProps & {valueIndex: number}>
       componentProps?: Partial<PrimitiveProps>
     },
   tableCellRef,
@@ -134,6 +147,7 @@ const TableCellWithPrimitive = React.forwardRef(function TabelCellInput(
       </Popover>
       <Box ref={anchorRef}>
         <Component
+          valueIndex={valueIndex}
           {...componentProps}
           table
           editable={editable}
@@ -146,31 +160,36 @@ const TableCellWithPrimitive = React.forwardRef(function TabelCellInput(
           error={!!error}
           onError={handleError}
           hiddenUnit
-          inputProps={{
-            sx: {
-              userSelect: 'none',
-              pointerEvents: 'none',
-              '& button': {
-                pointerEvents: 'all !important',
+          {...({
+            inputProps: {
+              sx: {
+                userSelect: 'none',
+                pointerEvents: 'none',
+                '& button': {
+                  pointerEvents: 'all !important',
+                },
+                width: '100%',
+                padding: 2,
+                color: error && ((theme) => theme.palette.error.main),
+                '&:focus-within': {
+                  boxShadow: (theme) =>
+                    `inset 0 0 0 2px ${
+                      error
+                        ? theme.palette.error.main
+                        : theme.palette.primary.main
+                    }, 0 0 10px ${
+                      error
+                        ? theme.palette.error.main
+                        : theme.palette.primary.main
+                    }`,
+                },
               },
-              width: '100%',
-              padding: 2,
-              color: error && ((theme) => theme.palette.error.main),
-              '&:focus-within': {
-                boxShadow: (theme) =>
-                  `inset 0 0 0 2px ${
-                    error
-                      ? theme.palette.error.main
-                      : theme.palette.primary.main
-                  }, 0 0 10px ${
-                    error
-                      ? theme.palette.error.main
-                      : theme.palette.primary.main
-                  }`,
-              },
-            },
-            inputProps: {tabIndex: -1},
-          }}
+              inputProps: {tabIndex: -1},
+            } satisfies TextProps['inputProps'],
+            // dynamically we only allow PrimitiveProps that are also TextProps,
+            // put its too hard to express this in types and we hive the TextProps['inputProps']
+            // via casts.
+          } as unknown as PrimitiveProps)}
         />
       </Box>
     </TableCell>
@@ -180,6 +199,10 @@ const TableCellWithPrimitive = React.forwardRef(function TabelCellInput(
 export default function RichTableEditor({
   data,
   columns: initialColumns,
+  onChange,
+  onAdd,
+  onDelete,
+  itemLabel,
 }: RichtTableEditorProps) {
   const cellRefs = useRef<HTMLElement[]>([])
   const editorRefs = useRef<HTMLInputElement[]>([])
@@ -296,7 +319,7 @@ export default function RichTableEditor({
       e.stopPropagation()
     }
     document.addEventListener('keydown', handleKeyDown, true)
-    return () => document.removeEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown, true)
   }, [columns.length, data.length])
 
   return (
@@ -305,7 +328,7 @@ export default function RichTableEditor({
         <TableHead>
           <TableRow>
             {columns.map((column, colIndex) => {
-              const {displayUnit, unit} = column.props || {}
+              const {displayUnit, unit, label} = column.props || {}
               return (
                 <TableCell key={column.key}>
                   <Box
@@ -316,7 +339,7 @@ export default function RichTableEditor({
                       gap: 1,
                     }}
                   >
-                    {column.key}
+                    {label || column.key}
                     {(displayUnit || unit) && (
                       <>
                         &nbsp;[
@@ -342,6 +365,7 @@ export default function RichTableEditor({
                 </TableCell>
               )
             })}
+            {onDelete && <TableCell />}
           </TableRow>
         </TableHead>
         <TableBody sx={{backgroundColor: 'background.default'}}>
@@ -352,6 +376,7 @@ export default function RichTableEditor({
             >
               {columns.map((column, colIndex) => (
                 <TableCellWithPrimitive
+                  valueIndex={rowIndex}
                   onDoubleClick={handleDoubleClick}
                   onFocus={handleCellFocus}
                   onBlur={handleCellBlur}
@@ -363,6 +388,7 @@ export default function RichTableEditor({
                   component={column.component}
                   componentProps={column.props}
                   value={row[column.key]}
+                  onChange={(value) => onChange?.(column.key, rowIndex, value)}
                   editable
                   inputRef={(element: HTMLInputElement | null) => {
                     editorRefs.current[rowIndex * columns.length + colIndex] =
@@ -370,10 +396,27 @@ export default function RichTableEditor({
                   }}
                 />
               ))}
+              {onDelete && (
+                <TableCell sx={{width: '64px', paddingY: 0}}>
+                  <IconButton onClick={() => onDelete(rowIndex)} size='small'>
+                    <Delete />
+                  </IconButton>
+                </TableCell>
+              )}
             </TableRow>
           ))}
         </TableBody>
       </Table>
+      {onAdd && (
+        <>
+          <Divider />
+          <Box sx={{margin: 1, display: 'flex', flexDirection: 'row-reverse'}}>
+            <Button variant='contained' onClick={onAdd}>
+              {itemLabel ? `Add ${itemLabel}` : 'Add'}
+            </Button>
+          </Box>
+        </>
+      )}
     </TableContainer>
   )
 }

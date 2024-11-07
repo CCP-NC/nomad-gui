@@ -71,4 +71,14 @@ export function calculateRequestFromLayout(
     calculateRequestFromLayout(element.layout, subSectionRequest)
     addRequest(subSectionRequest, element.property, request)
   }
+
+  if (element.type === 'table') {
+    const subSectionRequest = {
+      ...defaultSubSectionRequest,
+    } as MSectionRequest
+    addRequest(subSectionRequest, element.property, request)
+    element.columns.forEach((column) => {
+      addRequest('*', column.property, subSectionRequest)
+    })
+  }
 }
