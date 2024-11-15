@@ -106,7 +106,7 @@ export default function SubSectionTableEditor({layout}: {layout: LayoutItem}) {
 
       const defaultComponent = createDynamicComponentSpec(definition)
       const component = normalizeComponentSpec(
-        column.component || defaultComponent || 'Text',
+        column.component || defaultComponent,
       )
       const mergedComponent = mergeComponentSpecs(component, defaultComponent)
       // The value component specs in table columns come with lots of contraints
@@ -138,23 +138,17 @@ export default function SubSectionTableEditor({layout}: {layout: LayoutItem}) {
     // useArchive implementation, it might still be just a references and
     // we might still need to explicitly fetch to actual definition.
     // I.e., getDefinition() might need to be async.
+    assert(value !== undefined, 'Value should be defined after loading.')
     const newSubSectionData = {
       m_def: getDefinition()?.sub_section,
     } as MSectionResponse
-    change(
-      'upsert',
-      [...((value || []) as MSectionResponse[]), newSubSectionData],
-      (value || []).length,
-    )
+    change('upsert', [...value, newSubSectionData], value.length)
   }, [change, getDefinition, value])
 
   const handleDelete = useCallback(
     (index: number) => {
-      change(
-        'remove',
-        splice((value || []) as MSectionResponse[], index, 1),
-        index,
-      )
+      assert(value !== undefined, 'Value should be defined after loading.')
+      change('remove', splice(value, index, 1), index)
     },
     [change, value],
   )

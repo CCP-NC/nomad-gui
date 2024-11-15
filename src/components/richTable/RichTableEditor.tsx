@@ -33,9 +33,13 @@ import Unit from '../values/utils/Unit'
 
 export type RichTableEditorColumn = {
   key: string
-  component: React.FunctionComponent<PrimitiveProps>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  component: React.FunctionComponent<PrimitiveProps<any>>
   props?: Partial<
-    Pick<ContainerProps, 'unit' | 'label' | 'placeholder' | 'displayUnit'>
+    Pick<
+      ContainerProps,
+      'unit' | 'label' | 'placeholder' | 'displayUnit' | 'editable'
+    >
   >
 }
 
@@ -46,13 +50,16 @@ export type RichtTableEditorProps = {
   onChange?: (columnKey: string, rowIndex: number, value: unknown) => void
   onAdd?: () => void
   onDelete?: (rowIndex: number) => void
+  // The cell might have been edited and onChange called, but the user
+  // pressed escape to "abort" the edit. Parent components need to manage
+  // the state and restore the old value.
+  onAbort?: (columnKey: string, rowIndex: number) => void
 }
 
 const TableCellWithPrimitive = React.forwardRef(function TabelCellInput(
   {
     value,
     valueIndex,
-    editable,
     onChange,
     component: Component,
     componentProps,
@@ -150,7 +157,6 @@ const TableCellWithPrimitive = React.forwardRef(function TabelCellInput(
           valueIndex={valueIndex}
           {...componentProps}
           table
-          editable={editable}
           fullWidth
           value={localValue as string}
           onChange={setLocalValue}
@@ -199,6 +205,7 @@ const TableCellWithPrimitive = React.forwardRef(function TabelCellInput(
 export default function RichTableEditor({
   data,
   columns: initialColumns,
+  onAbort,
   onChange,
   onAdd,
   onDelete,
@@ -288,7 +295,7 @@ export default function RichTableEditor({
       if (editorRefs.current[index] === document.activeElement) {
         if (e.key === 'Escape') {
           // Leave and restore old value
-          // TODO restore the old value
+          onAbort?.(columns[colIndex].key, rowIndex)
           cellRefs.current[index].focus()
         } else if (e.key === 'Enter') {
           // Leave and save new value
@@ -320,7 +327,7 @@ export default function RichTableEditor({
     }
     document.addEventListener('keydown', handleKeyDown, true)
     return () => document.removeEventListener('keydown', handleKeyDown, true)
-  }, [columns.length, data.length])
+  }, [columns, columns.length, data.length, onAbort])
 
   return (
     <TableContainer component={Paper}>
@@ -389,7 +396,6 @@ export default function RichTableEditor({
                   componentProps={column.props}
                   value={row[column.key]}
                   onChange={(value) => onChange?.(column.key, rowIndex, value)}
-                  editable
                   inputRef={(element: HTMLInputElement | null) => {
                     editorRefs.current[rowIndex * columns.length + colIndex] =
                       element as HTMLInputElement

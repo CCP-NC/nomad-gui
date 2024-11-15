@@ -118,35 +118,6 @@ class Exercise(Schema, PlotSection):
                         },
                     ],
                 },
-                # {
-                #     'type': 'card',
-                #     'md': 8,
-                #     'title': 'Measurements',
-                #     'children': [
-                #         {
-                #             'type': 'subSection',
-                #             'property': 'measurements',
-                #             'repeats': True,
-                #             'layout': {
-                #                 'type': 'container',
-                #                 'children': [
-                #                     {
-                #                         'sm': 6,
-                #                         'type': 'quantity',
-                #                         'property': 'voltage',
-                #                         'editable': True,
-                #                     },
-                #                     {
-                #                         'sm': 6,
-                #                         'type': 'quantity',
-                #                         'property': 'current',
-                #                         'editable': True,
-                #                     },
-                #                 ],
-                #             },
-                #         }
-                #     ],
-                # },
                 {
                     'md': 8,
                     'type': 'table',

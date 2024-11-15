@@ -44,6 +44,7 @@ export const Root: Story = {
         props: {
           unit: 'A',
           actions: <CopyToClipboard />,
+          editable: true,
         },
       },
       {
@@ -51,6 +52,7 @@ export const Root: Story = {
         component: Numeral,
         props: {
           unit: 'V',
+          editable: true,
         },
       },
       {
@@ -58,6 +60,7 @@ export const Root: Story = {
         component: Datetime,
         props: {
           variant: 'date',
+          editable: true,
         },
       },
       {
@@ -69,6 +72,7 @@ export const Root: Story = {
         component: EnumSelect,
         props: {
           values: ['yes', 'no'],
+          editable: true,
         },
       },
     ] as RichTableEditorColumn[],
