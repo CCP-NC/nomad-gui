@@ -7,11 +7,17 @@ import {
   within,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import {useDebounce} from 'react-use'
 import {vi} from 'vitest'
 
+import * as useEditDebounce from '../../hooks/useEditDebounce'
 import RichTextEditor from './RichTextEditor'
 
 describe('RichTextEditor', async () => {
+  vi.spyOn(useEditDebounce, 'default').mockImplementation((fn, deps) => {
+    useDebounce(fn, 0, deps)
+  })
+
   it('renders the editor with initial value', async () => {
     await waitFor(() =>
       render(<RichTextEditor initialValue='<p>Initial Value</p>' />),
@@ -38,11 +44,7 @@ describe('RichTextEditor', async () => {
     const initialValue = 'initial value'
     await waitFor(() =>
       render(
-        <RichTextEditor
-          initialValue={initialValue}
-          onChange={handleChange}
-          onChangeDebounce={1}
-        />,
+        <RichTextEditor initialValue={initialValue} onChange={handleChange} />,
       ),
     )
     expect(screen.getByText(initialValue)).toBeInTheDocument()
@@ -63,7 +65,6 @@ describe('RichTextEditor', async () => {
           <RichTextEditor
             initialValue={initialValue ? `<p>${initialValue}</p>` : undefined}
             onChange={handleChange}
-            onChangeDebounce={1}
           />,
         ),
       )
@@ -88,11 +89,7 @@ describe('RichTextEditor', async () => {
     const initialValue = `<p>abc</p>`
     await waitFor(() =>
       render(
-        <RichTextEditor
-          initialValue={initialValue}
-          onChange={handleChange}
-          onChangeDebounce={1}
-        />,
+        <RichTextEditor initialValue={initialValue} onChange={handleChange} />,
       ),
     )
     const editor = screen.getByRole('textbox')
@@ -122,11 +119,7 @@ describe('RichTextEditor', async () => {
     const initialValue = `<p class="editor_paragraph" dir="ltr"><a href="https://" rel="noreferrer" class="editor_link"><span style="white-space: pre-wrap;">abc</span></a></p>`
     await waitFor(() =>
       render(
-        <RichTextEditor
-          initialValue={initialValue}
-          onChange={handleChange}
-          onChangeDebounce={1}
-        />,
+        <RichTextEditor initialValue={initialValue} onChange={handleChange} />,
       ),
     )
     const editor = screen.getByRole('textbox')
@@ -165,11 +158,7 @@ describe('RichTextEditor', async () => {
     const initialValue = `<p>abc</p>`
     await waitFor(() =>
       render(
-        <RichTextEditor
-          initialValue={initialValue}
-          onChange={handleChange}
-          onChangeDebounce={1}
-        />,
+        <RichTextEditor initialValue={initialValue} onChange={handleChange} />,
       ),
     )
     const editor = screen.getByRole('textbox')
@@ -213,11 +202,7 @@ describe('RichTextEditor', async () => {
     const initialValue = `<p>abc</p>`
     await waitFor(() =>
       render(
-        <RichTextEditor
-          initialValue={initialValue}
-          onChange={handleChange}
-          onChangeDebounce={1}
-        />,
+        <RichTextEditor initialValue={initialValue} onChange={handleChange} />,
       ),
     )
     const editor = screen.getByRole('textbox')
@@ -260,11 +245,7 @@ describe('RichTextEditor', async () => {
     const initialValue = `<p>abc</p>`
     await waitFor(() =>
       render(
-        <RichTextEditor
-          initialValue={initialValue}
-          onChange={handleChange}
-          onChangeDebounce={1}
-        />,
+        <RichTextEditor initialValue={initialValue} onChange={handleChange} />,
       ),
     )
     const editor = screen.getByRole('textbox')
@@ -307,11 +288,7 @@ describe('RichTextEditor', async () => {
     const initialValue = `<p>abc</p>`
     await waitFor(() =>
       render(
-        <RichTextEditor
-          initialValue={initialValue}
-          onChange={handleChange}
-          onChangeDebounce={1}
-        />,
+        <RichTextEditor initialValue={initialValue} onChange={handleChange} />,
       ),
     )
     const editor = screen.getByRole('textbox')
@@ -353,11 +330,7 @@ describe('RichTextEditor', async () => {
     const initialValue = `<p>import library</p>`
     await waitFor(() =>
       render(
-        <RichTextEditor
-          initialValue={initialValue}
-          onChange={handleChange}
-          onChangeDebounce={1}
-        />,
+        <RichTextEditor initialValue={initialValue} onChange={handleChange} />,
       ),
     )
     const editor = screen.getByRole('textbox')
@@ -398,11 +371,7 @@ describe('RichTextEditor', async () => {
     const initialValue = `<p>a</p>`
     await waitFor(() =>
       render(
-        <RichTextEditor
-          initialValue={initialValue}
-          onChange={handleChange}
-          onChangeDebounce={1}
-        />,
+        <RichTextEditor initialValue={initialValue} onChange={handleChange} />,
       ),
     )
     const editor = screen.getByRole('textbox')
@@ -471,11 +440,7 @@ describe('RichTextEditor', async () => {
     const initialValue = `<p>a</p>`
     await waitFor(() =>
       render(
-        <RichTextEditor
-          initialValue={initialValue}
-          onChange={handleChange}
-          onChangeDebounce={1}
-        />,
+        <RichTextEditor initialValue={initialValue} onChange={handleChange} />,
       ),
     )
     const editor = screen.getByRole('textbox')
@@ -502,11 +467,7 @@ describe('RichTextEditor', async () => {
     const initialValue = `<p>a</p>`
     await waitFor(() =>
       render(
-        <RichTextEditor
-          initialValue={initialValue}
-          onChange={handleChange}
-          onChangeDebounce={1}
-        />,
+        <RichTextEditor initialValue={initialValue} onChange={handleChange} />,
       ),
     )
     const editor = screen.getByRole('textbox')
@@ -557,11 +518,7 @@ describe('RichTextEditor', async () => {
     const initialValue = `<table class="editor_table"><colgroup><col><col><col></colgroup><tbody><tr><th class="editor_tableCell editor_tableCellHeader" style="border: 1px solid black; width: 75px; vertical-align: top; text-align: start; background-color: rgb(242, 243, 245);"><p class="editor_paragraph"><br></p></th><th class="editor_tableCell editor_tableCellHeader" style="border: 1px solid black; width: 75px; vertical-align: top; text-align: start; background-color: rgb(242, 243, 245);"><p class="editor_paragraph"><br></p></th><th class="editor_tableCell editor_tableCellHeader" style="border: 1px solid black; width: 75px; vertical-align: top; text-align: start; background-color: rgb(242, 243, 245);"><p class="editor_paragraph"><br></p></th></tr><tr><th class="editor_tableCell editor_tableCellHeader" style="border: 1px solid black; width: 75px; vertical-align: top; text-align: start; background-color: rgb(242, 243, 245);"><p class="editor_paragraph"><br></p></th><td class="editor_tableCell" style="border: 1px solid black; width: 75px; vertical-align: top; text-align: start;"><p class="editor_paragraph"><br></p></td><td class="editor_tableCell" style="border: 1px solid black; width: 75px; vertical-align: top; text-align: start;"><p class="editor_paragraph"><br></p></td></tr></tbody></table>`
     await waitFor(() =>
       render(
-        <RichTextEditor
-          initialValue={initialValue}
-          onChange={handleChange}
-          onChangeDebounce={1}
-        />,
+        <RichTextEditor initialValue={initialValue} onChange={handleChange} />,
       ),
     )
     const editor = screen.getByRole('textbox')

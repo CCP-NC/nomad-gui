@@ -1,7 +1,9 @@
-import {render, screen} from '@testing-library/react'
+import {render, screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import {useDebounce} from 'react-use'
 import {describe, expect, it, vi} from 'vitest'
 
+import * as useEditDebounce from '../../../hooks/useEditDebounce'
 import Link from './Link'
 
 describe('Link', () => {
@@ -52,6 +54,31 @@ describe('Link', () => {
     await userEvent.type(input, 'wrongProtocol://nomad-lab.eu{enter}')
     expect(handleChange).not.toHaveBeenCalled()
     expect(handleError).toHaveBeenCalled()
+  })
+  it('calls onChange after debounce', async () => {
+    vi.spyOn(useEditDebounce, 'default').mockImplementation((fn, deps) => {
+      useDebounce(fn, 0, deps)
+    })
+    const handleChange = vi.fn()
+    render(<Link editable value={testValue} onChange={handleChange} />)
+    const input = screen.getByDisplayValue(testValue) as HTMLInputElement
+    await userEvent.type(input, '{backspace}{backspace}de')
+    await waitFor(() => expect(handleChange).toHaveBeenCalled())
+  })
+  it('does not call onChange after debounce for invalid values', async () => {
+    vi.spyOn(useEditDebounce, 'default').mockImplementation((fn, deps) => {
+      useDebounce(fn, 0, deps)
+    })
+    const handleChange = vi.fn()
+    render(<Link editable value={testValue} onChange={handleChange} />)
+    const input = screen.getByDisplayValue(testValue) as HTMLInputElement
+    await userEvent.clear(input)
+    await userEvent.type(input, '§')
+    await expect(
+      waitFor(() => expect(handleChange).toHaveBeenCalled(), {
+        timeout: 1,
+      }),
+    ).rejects.toThrow()
   })
   it('allows to open the URL', async () => {
     const open = vi.spyOn(window, 'open')

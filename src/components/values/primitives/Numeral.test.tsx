@@ -1,7 +1,9 @@
-import {render, screen} from '@testing-library/react'
+import {render, screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import {useDebounce} from 'react-use'
 import {vi} from 'vitest'
 
+import * as useEditDebounce from '../../../hooks/useEditDebounce'
 import Numeral from './Numeral'
 
 describe('Numeral', () => {
@@ -77,4 +79,32 @@ describe('Numeral', () => {
     await userEvent.type(input, '{backspace}{enter}')
     expect(handleChange).toHaveBeenLastCalledWith(undefined)
   })
+  it('calls onChange after debounce', async () => {
+    vi.spyOn(useEditDebounce, 'default').mockImplementation((fn, deps) => {
+      useDebounce(fn, 0, deps)
+    })
+    const handleChange = vi.fn()
+    render(<Numeral editable value={1} onChange={handleChange} />)
+    const input = screen.getByDisplayValue('1') as HTMLInputElement
+    await userEvent.type(input, '2')
+    await waitFor(() => expect(handleChange).toHaveBeenCalled())
+  })
+  it.each(['1', '1 ', 'NaN'])(
+    'does not call onChange after debounce for invalid or unchange value "%s"',
+    async (edit) => {
+      vi.spyOn(useEditDebounce, 'default').mockImplementation((fn, deps) => {
+        useDebounce(fn, 0, deps)
+      })
+      const handleChange = vi.fn()
+      render(<Numeral editable value={1} onChange={handleChange} />)
+      const input = screen.getByDisplayValue('1') as HTMLInputElement
+      await userEvent.clear(input)
+      await userEvent.type(input, edit)
+      await expect(
+        waitFor(() => expect(handleChange).toHaveBeenCalled(), {
+          timeout: 1,
+        }),
+      ).rejects.toThrow()
+    },
+  )
 })

@@ -1,7 +1,7 @@
 import {IconButton, Link as MuiLink} from '@mui/material'
 import React, {useCallback} from 'react'
-import {useDebounce} from 'react-use'
 
+import useEditDebounce from '../../../hooks/useEditDebounce'
 import useLocalState from '../../../hooks/useLocalState'
 import {OpenInNew} from '../../icons'
 import useProps from '../utils/useProps'
@@ -11,7 +11,7 @@ import Text, {DynamicTextProps, TextProps} from './Text'
 export type LinkProps = {
   linkComponent?: React.ComponentType<{href: string}>
 } & PrimitiveProps<string | undefined> &
-  Omit<TextProps, 'value' | 'onChange'>
+  Omit<TextProps, 'value' | 'onChange' | 'onSubmit' | 'onInputChange'>
 
 export type DynamicLinkProps = DynamicTextProps
 
@@ -52,23 +52,25 @@ export default function Link({linkComponent = MuiLink, ...props}: LinkProps) {
     [onChange, onError],
   )
 
-  const handleChange = useCallback(
-    (textValue: string | undefined) => {
-      setTextValue(textValue || '')
-      validate(textValue)
+  const handleTextInputChange = useCallback(
+    (textValue: string) => {
+      setTextValue(textValue)
     },
-    [validate, setTextValue],
+    [setTextValue],
   )
 
-  useDebounce(
-    () => {
-      if (textValue !== value && textValue && isValidUrl(textValue)) {
-        validate(textValue)
-      }
+  const handleTextSubmit = useCallback(
+    (textValue: string) => {
+      validate(textValue)
     },
-    500,
-    [validate, textValue, value],
+    [validate],
   )
+
+  useEditDebounce(() => {
+    if (textValue !== value && textValue && isValidUrl(textValue)) {
+      validate(textValue)
+    }
+  }, [validate, textValue, value])
 
   const handleOpen = useCallback(() => {
     window.open(value, '_blank')?.focus()
@@ -77,7 +79,8 @@ export default function Link({linkComponent = MuiLink, ...props}: LinkProps) {
   return (
     <Text
       value={textValue}
-      onChange={handleChange}
+      onSubmit={handleTextSubmit}
+      onInputChange={handleTextInputChange}
       {...textProps}
       inputProps={{
         ...textProps.inputProps,

@@ -1,6 +1,9 @@
 import {render, screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import {useDebounce} from 'react-use'
+import {vi} from 'vitest'
 
+import * as useEditDebounce from '../../hooks/useEditDebounce'
 import {addDefinitions, mockArchive} from '../archive/archive.helper'
 import {Layout, LayoutItem} from '../layout/Layout'
 import {RichTextEditorProps} from '../richText/RichTextEditor'
@@ -30,7 +33,10 @@ describe('RichTextEditor', async () => {
   })
 
   it('can be changed', async () => {
-    const layout = createLayout({onChangeDebounce: 0})
+    vi.spyOn(useEditDebounce, 'default').mockImplementation((fn, deps) => {
+      useDebounce(fn, 0, deps)
+    })
+    const layout = createLayout()
     const archive = mockData()
     render(<Layout layout={layout} />)
     await waitFor(() =>

@@ -166,12 +166,6 @@ function getContainer(quantity: Quantity): Containers {
   }
 }
 
-export function createDynamicPrimitiveComponentSpec(
-  quantity: Quantity,
-): Primitives {
-  return getPrimitive(quantity.type)
-}
-
 export function createDynamicComponentSpec(quantity: Quantity): Containers {
   return getContainer(quantity)
 }

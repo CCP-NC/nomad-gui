@@ -1,7 +1,8 @@
 import {Stack} from '@mui/material'
 import {useCallback, useMemo} from 'react'
-import {useDebounce, useLatest} from 'react-use'
+import {useLatest} from 'react-use'
 
+import useEditDebounce from '../../../hooks/useEditDebounce'
 import useLocalState from '../../../hooks/useLocalState'
 import {assert} from '../../../utils/utils'
 import * as units from '../../units/units'
@@ -208,31 +209,27 @@ export default function Numeral({options, ...props}: NumeralProps) {
     [validate],
   )
 
-  useDebounce(
-    () => {
-      // We only change the value directly on typing, if the user just changed
-      // a number into another valid number. This typing should not cause any
-      // errors or helperText and still cause an immediate change on
-      // most "save worthy" edits. We still run the edit through the validate
-      // function just in case.
-      if (textValue !== transformToTextValue(value)) {
-        if (textValue.trim() !== textValue) {
-          return
-        }
-        const numberValue = Number(textValue)
-        if (Number.isNaN(numberValue)) {
-          return
-        }
-        if (textValue !== transformToTextValue(numberValue)) {
-          return
-        }
-
-        validate(textValue)
+  useEditDebounce(() => {
+    // We only change the value directly on typing, if the user just changed
+    // a number into another valid number. This typing should not cause any
+    // errors or helperText and still cause an immediate change on
+    // most "save worthy" edits. We still run the edit through the validate
+    // function just in case.
+    if (textValue !== transformToTextValue(value)) {
+      if (textValue.trim() !== textValue) {
+        return
       }
-    },
-    500,
-    [validate, textValue, transformToTextValue, value],
-  )
+      const numberValue = Number(textValue)
+      if (Number.isNaN(numberValue)) {
+        return
+      }
+      if (textValue !== transformToTextValue(numberValue)) {
+        return
+      }
+
+      validate(textValue)
+    }
+  }, [validate, textValue, transformToTextValue, value])
 
   const showUnit = (unit || displayUnit) && !hiddenUnit
 

@@ -30,9 +30,10 @@ import {
   FOCUS_COMMAND,
   LexicalEditor,
 } from 'lexical'
-import React, {useCallback, useEffect, useRef, useState} from 'react'
-import {useCounter, useDebounce} from 'react-use'
+import {useCallback, useEffect, useRef, useState} from 'react'
+import {useCounter} from 'react-use'
 
+import useEditDebounce from '../../hooks/useEditDebounce'
 import Nodes from './nodes/Nodes'
 import AutoLinkPlugin from './plugins/AutoLinkPlugin'
 import CodeHighlightPlugin from './plugins/CodeHighlightPlugin'
@@ -94,7 +95,6 @@ const editorConfig = {
 
 function Editor({
   onChange,
-  onChangeDebounce = 500,
   placeholder,
   initialValue,
   readonly,
@@ -177,21 +177,17 @@ function Editor({
     [readHTMLRef, inc],
   )
 
-  useDebounce(
-    () => {
-      if (readHTMLRef.current) {
-        readHTMLRef.current((html) => {
-          if (currentHTMLRef.current === html) {
-            return
-          }
-          currentHTMLRef.current = html
-          onChange?.(html)
-        })
-      }
-    },
-    onChangeDebounce,
-    [readHTMLRef, onChange, counter],
-  )
+  useEditDebounce(() => {
+    if (readHTMLRef.current) {
+      readHTMLRef.current((html) => {
+        if (currentHTMLRef.current === html) {
+          return
+        }
+        currentHTMLRef.current = html
+        onChange?.(html)
+      })
+    }
+  }, [readHTMLRef, onChange, counter])
 
   return (
     <Card sx={{borderColor: focus ? 'primary.main' : undefined}}>
@@ -287,7 +283,6 @@ type ReadHTMLFn = (setHTML: (html: string) => void) => void
 
 export type RichTextEditorProps = {
   onChange?: (html: string) => void
-  onChangeDebounce?: number
   placeholder?: string
   initialValue?: string
   readonly?: boolean

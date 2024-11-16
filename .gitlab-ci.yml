@@ -53,6 +53,7 @@ build gui:
     - |
       if [ $? -ne 0 ]; then
         echo "Build command failed"
+        cat build.log
         exit 2
       fi
 
@@ -78,6 +79,7 @@ build standalone gui:
     - |
       if [ $? -ne 0 ]; then
         echo "Build command failed"
+        cat build.log
         exit 2
       fi
 
