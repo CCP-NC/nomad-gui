@@ -35,8 +35,7 @@ nomad admin run appworker
 4. Upload some data. Again, mind the directory. Run from `infra`.
 
 ```sh
-nomad client upload --upload-name demo-schema --ignore-path-prefix data/demo-schema
-nomad client upload --upload-name entry-data --ignore-path-prefix  data/entry-data
+nomad client upload --upload-name ui-demonstration --ignore-path-prefix src/nomad_plugin_gui/example_uploads/ui_demonstration
 nomad client upload --upload-name upload-navigation data/upload-navigation.zip
 ```
 

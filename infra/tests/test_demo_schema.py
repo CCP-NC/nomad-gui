@@ -4,7 +4,8 @@ from nomad.client import parse, normalize_all
 
 def test_authors():
     path = os.path.join(
-        os.path.dirname(__file__), '../data/demo-schema/authors/markus.archive.yaml'
+        os.path.dirname(__file__),
+        '../src/nomad_plugin_gui/example_uploads/ui_demonstration/authors/markus.archive.yaml',
     )
     archive = parse(path)[0]
     normalize_all(archive)

@@ -5,7 +5,7 @@ from nomad.client import parse, normalize_all
 def test_exercise_empty():
     path = os.path.join(
         os.path.dirname(__file__),
-        '../data/demo-schema/exercises/exercise_1_resistance.archive.json',
+        '../src/nomad_plugin_gui/example_uploads/ui_demonstration/exercises/exercise_1_resistance.archive.json',
     )
     archive = parse(path)[0]
     normalize_all(archive)
@@ -15,7 +15,7 @@ def test_exercise_empty():
 def test_exercise_complete():
     path = os.path.join(
         os.path.dirname(__file__),
-        '../data/demo-schema/exercises/exercise_1_resistance_completed.archive.json',
+        '../src/nomad_plugin_gui/example_uploads/ui_demonstration/exercises/exercise_1_resistance_completed.archive.json',
     )
     archive = parse(path)[0]
     normalize_all(archive)

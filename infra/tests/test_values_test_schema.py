@@ -1,12 +1,13 @@
 import os.path
 from nomad.client import parse, normalize_all
 
-from gui_test_plugin.schema_packages.values_test_schema import Referenced
+from nomad_plugin_gui.schema_packages.values_test_schema import Referenced
 
 
 def test_schema():
     path = os.path.join(
-        os.path.dirname(__file__), '../data/entry-data/entry-data.archive.yaml'
+        os.path.dirname(__file__),
+        '../src/nomad_plugin_gui/example_uploads/ui_demonstration/entry-data.archive.yaml',
     )
     archive = parse(path)[0]
     normalize_all(archive)
