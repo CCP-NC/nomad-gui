@@ -1,6 +1,5 @@
-import {fireEvent, render, screen} from '@testing-library/react'
+import {act, fireEvent, render, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import {act} from 'react-dom/test-utils'
 import {vi} from 'vitest'
 
 import PrimitiveProps from '../primitives/PrimitiveProps'
@@ -141,18 +140,18 @@ describe('List', () => {
       const firstValue = screen.getByDisplayValue('one')
       expect(secondHandle).toBeInTheDocument()
 
-      await act(() => fireEvent.dragStart(secondHandle))
-      await act(() => fireEvent.dragEnter(firstValue))
-      await act(() => fireEvent.dragEnd(firstValue))
+      act(() => fireEvent.dragStart(secondHandle))
+      act(() => fireEvent.dragEnter(firstValue))
+      act(() => fireEvent.dragEnd(firstValue))
       expect(handleChange).not.toHaveBeenCalled()
 
-      await act(() => fireEvent.dragStart(secondHandle))
-      await act(() => fireEvent.drop(secondHandle))
+      act(() => fireEvent.dragStart(secondHandle))
+      act(() => fireEvent.drop(secondHandle))
       expect(handleChange).not.toHaveBeenCalled()
 
-      await act(() => fireEvent.dragStart(secondHandle))
-      await act(() => fireEvent.dragEnter(firstValue))
-      await act(() => fireEvent.drop(firstValue))
+      act(() => fireEvent.dragStart(secondHandle))
+      act(() => fireEvent.dragEnter(firstValue))
+      act(() => fireEvent.drop(firstValue))
       expect(handleChange).toHaveBeenCalledWith(['two', 'one'])
     })
   })

@@ -1,5 +1,4 @@
-import {renderHook} from '@testing-library/react'
-import {act} from 'react-dom/test-utils'
+import {act, renderHook} from '@testing-library/react'
 import {vi} from 'vitest'
 
 import useRender from './useRender'
@@ -11,9 +10,9 @@ it('renders when render is called', () => {
     return useRender()
   })
   expect(result.current).toBeInstanceOf(Function)
-  expect(renderCount).toBeCalledTimes(1)
+  expect(renderCount).toHaveBeenCalledTimes(1)
   act(() => result.current())
-  expect(renderCount).toBeCalledTimes(2)
+  expect(renderCount).toHaveBeenCalledTimes(2)
   act(() => result.current())
-  expect(renderCount).toBeCalledTimes(3)
+  expect(renderCount).toHaveBeenCalledTimes(3)
 })

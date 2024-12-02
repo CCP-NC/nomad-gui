@@ -69,18 +69,7 @@ export async function importLazyComponents<
 // and can also allows the tests to be simpler, as they might not need to wait
 // for element appearance/disappearance.
 const theme = createTheme({
-  components: {
-    MuiDialog: {
-      defaultProps: {
-        TransitionComponent: React.Fragment,
-      },
-    },
-    MuiTooltip: {
-      defaultProps: {
-        TransitionComponent: React.Fragment,
-      },
-    },
-  },
+  transitions: {create: () => 'none'},
 })
 
 // eslint-disable-next-line react-refresh/only-export-components

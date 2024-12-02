@@ -1,5 +1,4 @@
-import {renderHook, waitFor} from '@testing-library/react'
-import {act} from 'react-dom/test-utils'
+import {act, renderHook, waitFor} from '@testing-library/react'
 import {MockedFunction, expect, it, vi} from 'vitest'
 
 import {GraphResponse} from '../models/graphResponseModels'
@@ -42,7 +41,7 @@ export function runUseDataTests(
     expect(result.current.data).toBeUndefined()
     await waitFor(() => expect(result.current.loading).toBe(false))
     expect(result.current.data).toEqual({q: 'test_value'})
-    expect(renderCount).toBeCalledTimes(2)
+    expect(renderCount).toHaveBeenCalledTimes(2)
   })
 
   it('does not initially fetch data without implicit fetch', async () => {
@@ -119,6 +118,6 @@ export function runUseDataTests(
     expect(onFetch).toHaveBeenCalledWith({
       q: 'test_value',
     })
-    expect(renderCount).toBeCalledTimes(2)
+    expect(renderCount).toHaveBeenCalledTimes(2)
   })
 }

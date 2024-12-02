@@ -1,6 +1,6 @@
 import {LocalizationProvider} from '@mui/x-date-pickers'
 import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs'
-import {act, render, screen} from '@testing-library/react'
+import {render, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {PropsWithChildren} from 'react'
 import {describe, expect, it, vi} from 'vitest'
@@ -49,9 +49,7 @@ describe('Datetime', () => {
     )
     const input = screen.getByRole('textbox') as HTMLInputElement
 
-    await act(async () => {
-      await userEvent.type(input, '04/06/2024')
-    })
+    await userEvent.type(input, '04/06/2024')
     expect(handleChange).toHaveBeenCalled()
     expect(handleError).toHaveBeenCalledWith(undefined)
   })
@@ -71,9 +69,7 @@ describe('Datetime', () => {
     )
     const input = screen.getByRole('textbox') as HTMLInputElement
 
-    await act(async () => {
-      await userEvent.type(input, '04/06/2024')
-    })
+    await userEvent.type(input, '04/06/2024')
     expect(handleChange).toHaveBeenCalled()
     expect(handleError).toHaveBeenCalledWith(undefined)
   })

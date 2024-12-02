@@ -49,7 +49,8 @@ export function rehypePost() {
  */
 export const remarkLoadContent: Plugin<[], Root> = () => {
   return (ast) => {
-    visit(ast, 'paragraph', (node: Paragraph) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    visit<any>(ast as any, 'paragraph', (node: Paragraph) => {
       if (node.children.length === 1 && node.children[0].type === 'text') {
         const inputMatch = node.children[0].value.match(
           /^\s*\[\[\s*code\s*\(\s*(.*)\s*\)\s*\]\]\s*$/,

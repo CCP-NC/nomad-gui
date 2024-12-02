@@ -6,6 +6,7 @@ import './theme.css'
 
 type ThemeObject<T> = {[key: string]: T}
 
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 interface ThemeNode extends ThemeObject<ThemeNode | SxProps> {}
 
 /**

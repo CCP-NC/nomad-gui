@@ -70,6 +70,7 @@ function ExamplePage({
   )
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const examplePageMeta = {
   component: ExamplePage,
 } satisfies Meta<typeof ExamplePage>

@@ -47,7 +47,7 @@ describe('RichTextEditor', async () => {
       expect(archive.changeStack.length).toBe(1)
       expect(archive.changeStack[0]).toMatchObject({
         action: 'upsert',
-        new_value: expect.stringContaining('test_valuetyped'),
+        new_value: expect.stringContaining('typedtest_value'),
         path: 'test_quantity',
       })
     })

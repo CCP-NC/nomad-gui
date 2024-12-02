@@ -42,7 +42,6 @@ import {
   COMMAND_PRIORITY_CRITICAL,
   SELECTION_CHANGE_COMMAND,
 } from 'lexical'
-import * as React from 'react'
 import {ReactPortal, useCallback, useEffect, useRef, useState} from 'react'
 import {createPortal} from 'react-dom'
 
@@ -236,7 +235,7 @@ function TableActionMenu({
 
         const tableSelection = getTableObserverFromTableElement(tableElement)
         if (tableSelection !== null) {
-          tableSelection.clearHighlight()
+          tableSelection.$clearHighlight()
         }
 
         tableNode.markDirty()

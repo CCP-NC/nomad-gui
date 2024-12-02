@@ -23,6 +23,7 @@ import {
 } from '@mui/material'
 import {
   $getRoot,
+  $insertNodes,
   $setSelection,
   BLUR_COMMAND,
   COMMAND_PRIORITY_LOW,
@@ -143,10 +144,11 @@ function Editor({
         const parser = new DOMParser()
         const dom = parser.parseFromString(initialValue, 'text/html')
         const nodes = $generateNodesFromDOM(editor, dom)
-        const root = $getRoot()
-        root.clear()
-        const selection = root.select()
-        selection.insertNodes(nodes)
+
+        // Select the root
+        $getRoot().clear()
+        $getRoot().select()
+        $insertNodes(nodes)
         $setSelection(null)
       },
       {tag: 'initializeValue'},

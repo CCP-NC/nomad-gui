@@ -76,9 +76,12 @@ export default function Toolbar({actions, children, sx}: ToolbarProps) {
     })
   }, [])
 
+  // TODO this implementation is not ideal
+  //   - its prone to infinite loops
+  //   - it overruns in tests, causing unpredictable behavior
   useEffect(() => {
     if (collapsed.length > 0) {
-      setTimeout(() => {
+      setTimeout?.(() => {
         checkOverflow()
       }, 500)
     }

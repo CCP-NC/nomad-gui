@@ -188,7 +188,7 @@ tests:
 
 e2e_tests:
   stage: test
-  image: mcr.microsoft.com/playwright:v1.48.2-jammy
+  image: mcr.microsoft.com/playwright:v1.49.0-jammy
   services:
     - name: ${CI_REGISTRY_IMAGE}:${DOCKER_TAG}-api-e2e
       alias: backend

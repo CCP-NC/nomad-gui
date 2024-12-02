@@ -59,7 +59,7 @@ describe('collections', () => {
 
   it('queries', () => {
     const response = api({'*': '*'})
-    expect(response).toBeTruthy
+    expect(response).toBeTruthy()
     expect(response).toHaveProperty('m_response')
     expect(response).toHaveProperty('p1')
   })
@@ -69,7 +69,7 @@ describe('collections', () => {
       '*': {upload_name: '*'},
       m_request: {query: {}},
     })
-    expect(response).toBeTruthy
+    expect(response).toBeTruthy()
     expect(response).toHaveProperty('m_response')
     expect(response).toHaveProperty('p1')
   })
@@ -95,7 +95,7 @@ describe('collections', () => {
       '*': {upload_name: '*'},
       m_request: {pagination: {page: 1, page_size: 10}},
     })
-    expect(response).toBeTruthy
+    expect(response).toBeTruthy()
     expect(response.m_response?.pagination?.total).toBe(10)
     expect(
       Object.keys(response).filter((key) => key !== 'm_response').length,
@@ -114,7 +114,7 @@ describe('collections', () => {
       },
       '*': '*',
     })
-    expect(response).toBeTruthy
+    expect(response).toBeTruthy()
     expect(response).toHaveProperty('m_response')
     expect(response.m_response?.pagination).toMatchObject({
       page: 2,
@@ -139,7 +139,7 @@ describe('collections', () => {
       },
       '*': '*',
     })
-    expect(response).toBeTruthy
+    expect(response).toBeTruthy()
     expect(response).not.toHaveProperty('p0')
     expect(response).not.toHaveProperty('p8')
     expect(response).toHaveProperty('p9')

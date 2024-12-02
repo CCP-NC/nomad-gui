@@ -107,19 +107,21 @@ export default function AppCard({app, pinned, onPin}: AppProps) {
           </IconButton>
         </Tooltip>
       </CardActions>
-      <Dialog open={isConfigOpen} onClose={toggleConfig}>
-        <DialogTitle>{'App configuration'}</DialogTitle>
-        <DialogContent>
-          <JsonViewer value={app} defaultInspectDepth={1} />
-        </DialogContent>
-        <DialogActions>
-          <Button aria-label='close' onClick={toggleConfig}>
-            Close
-          </Button>
-        </DialogActions>
-      </Dialog>
-      {hasReadme && (
-        <Dialog open={isDescriptionOpen} onClose={toggleDescription}>
+      {isConfigOpen && (
+        <Dialog open onClose={toggleConfig}>
+          <DialogTitle>{'App configuration'}</DialogTitle>
+          <DialogContent>
+            <JsonViewer value={app} defaultInspectDepth={1} />
+          </DialogContent>
+          <DialogActions>
+            <Button aria-label='close' onClick={toggleConfig}>
+              Close
+            </Button>
+          </DialogActions>
+        </Dialog>
+      )}
+      {hasReadme && isDescriptionOpen && (
+        <Dialog open onClose={toggleDescription}>
           <DialogTitle>{'About this app'}</DialogTitle>
           <DialogContent>
             <Markdown content={app.readme as string} />

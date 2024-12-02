@@ -1,5 +1,4 @@
-import Grid, {Grid2Props as GridProps} from '@mui/material/Grid2'
-import {GridSize} from '@mui/material/Grid2'
+import Grid, {Grid2Props as GridProps, GridSize} from '@mui/material/Grid2'
 import React, {PropsWithChildren, useCallback} from 'react'
 
 import ErrorBoundary from '../ErrorBoundary'

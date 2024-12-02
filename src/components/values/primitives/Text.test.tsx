@@ -1,5 +1,7 @@
-import {act, fireEvent, render, screen, waitFor} from '@testing-library/react'
+import {InputBase} from '@mui/material'
+import {fireEvent, render, screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import {act} from 'react'
 import {vi} from 'vitest'
 
 import Text, {TextProps} from './Text'
@@ -23,8 +25,15 @@ describe('Text', () => {
     const handleChange = vi.fn()
     render(<Text editable value='value' onChange={handleChange} />)
     const input = screen.getByDisplayValue('value')
-    await userEvent.type(input, '+{enter}')
+    await act(() => userEvent.type(input, '+{enter}'))
     expect(handleChange).toHaveBeenCalledWith('value+')
+  })
+  it('test type', async () => {
+    const handleChange = vi.fn()
+    render(<InputBase value='value' onChange={handleChange} />)
+    const input = screen.getByDisplayValue('value')
+    await userEvent.type(input, '+')
+    expect(handleChange).toHaveBeenCalled()
   })
   it('allows to change the value via blur', async () => {
     const handleChange = vi.fn()

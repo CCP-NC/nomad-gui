@@ -35,3 +35,10 @@ vi.mock('./src/config', () => ({
     },
   },
 }))
+
+// This seems to be an issue with jsdom. Range does not have the
+// getBoundingClientRect method dispite it being part of the spec.
+// This workaround is needed because Lexical is using getBoundingClientRect.
+// https://github.com/jsdom/jsdom/issues/3002
+Range.prototype.getBoundingClientRect =
+  (() => ({})) as typeof Range.prototype.getBoundingClientRect

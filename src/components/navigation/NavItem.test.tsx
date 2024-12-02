@@ -1,5 +1,4 @@
-import {fireEvent, render, screen} from '@testing-library/react'
-import {act} from 'react-dom/test-utils'
+import {act, fireEvent, render, screen} from '@testing-library/react'
 import {vi} from 'vitest'
 
 import NavItem from './NavItem'
@@ -48,14 +47,14 @@ it('calls onSelected', async () => {
   const handleSelect = vi.fn()
   render(<NavItem label='hello' onSelect={handleSelect} />)
   const button = screen.getByRole('button')
-  await act(() => fireEvent.click(button))
-  expect(handleSelect).toBeCalled()
+  act(() => fireEvent.click(button))
+  expect(handleSelect).toHaveBeenCalled()
 })
 
 it('calls onToggle', async () => {
   const handleToggle = vi.fn()
   render(<NavItem label='hello' expandable onToggle={handleToggle} />)
   const button = screen.getByTestId('toggle')
-  await act(() => fireEvent.click(button))
-  expect(handleToggle).toBeCalled()
+  act(() => fireEvent.click(button))
+  expect(handleToggle).toHaveBeenCalled()
 })

@@ -1,6 +1,5 @@
-import {renderHook, waitFor} from '@testing-library/react'
+import {act, renderHook, waitFor} from '@testing-library/react'
 import {DependencyList} from 'react'
-import {act} from 'react-dom/test-utils'
 import {FunctionReturningPromise} from 'react-use/lib/misc/types'
 import {vi} from 'vitest'
 
@@ -27,7 +26,7 @@ it('does nothing when called without function', () => {
     initialProps: {fn: undefined, deps: []} as HookProps,
   })
   expect(result.current).toEqual({loading: false})
-  expect(renderCount).toBeCalledTimes(1)
+  expect(renderCount).toHaveBeenCalledTimes(1)
 })
 
 it('loads when called with a function', async () => {
@@ -38,11 +37,11 @@ it('loads when called with a function', async () => {
     } as HookProps,
   })
   expect(result.current).toEqual({loading: true})
-  expect(renderCount).toBeCalledTimes(1)
+  expect(renderCount).toHaveBeenCalledTimes(1)
   await waitFor(() =>
     expect(result.current).toEqual({loading: false, value: 'value'}),
   )
-  expect(renderCount).toBeCalledTimes(2)
+  expect(renderCount).toHaveBeenCalledTimes(2)
 })
 
 it('loads when the function becomes defined', async () => {
@@ -53,14 +52,14 @@ it('loads when the function becomes defined', async () => {
     } as HookProps,
   })
   expect(result.current).toEqual({loading: false})
-  expect(renderCount).toBeCalledTimes(1)
+  expect(renderCount).toHaveBeenCalledTimes(1)
   await act(async () => {
     rerender({fn: () => Promise.resolve('value'), deps: []})
   })
   await waitFor(() =>
     expect(result.current).toEqual({loading: false, value: 'value'}),
   )
-  expect(renderCount).toBeCalledTimes(3)
+  expect(renderCount).toHaveBeenCalledTimes(3)
 })
 
 it('reloads when the deps change', async () => {
@@ -71,16 +70,16 @@ it('reloads when the deps change', async () => {
     } as HookProps,
   })
   expect(result.current).toEqual({loading: true})
-  expect(renderCount).toBeCalledTimes(1)
+  expect(renderCount).toHaveBeenCalledTimes(1)
   await waitFor(() =>
     expect(result.current).toEqual({loading: false, value: 'value1'}),
   )
-  expect(renderCount).toBeCalledTimes(2)
+  expect(renderCount).toHaveBeenCalledTimes(2)
   await act(async () => {
     rerender({fn: () => Promise.resolve('value2'), deps: [2]})
   })
   expect(result.current).toEqual({loading: false, value: 'value2'})
-  expect(renderCount).toBeCalledTimes(4)
+  expect(renderCount).toHaveBeenCalledTimes(4)
 })
 
 it('does not reload on rerender without changes', async () => {
@@ -91,12 +90,12 @@ it('does not reload on rerender without changes', async () => {
     } as HookProps,
   })
   expect(result.current).toEqual({loading: true})
-  expect(renderCount).toBeCalledTimes(1)
+  expect(renderCount).toHaveBeenCalledTimes(1)
   await act(async () => {
     rerender({fn: () => Promise.resolve('value'), deps: []})
   })
   expect(result.current).toEqual({loading: false, value: 'value'})
-  expect(renderCount).toBeCalledTimes(2)
+  expect(renderCount).toHaveBeenCalledTimes(2)
 })
 
 it('return undefined when the function turns undefined', async () => {
@@ -109,10 +108,10 @@ it('return undefined when the function turns undefined', async () => {
   await waitFor(() =>
     expect(result.current).toEqual({loading: false, value: 'value'}),
   )
-  expect(renderCount).toBeCalledTimes(2)
+  expect(renderCount).toHaveBeenCalledTimes(2)
   await act(async () => {
     rerender({fn: undefined, deps: []})
   })
   expect(result.current).toEqual({loading: false})
-  expect(renderCount).toBeCalledTimes(3)
+  expect(renderCount).toHaveBeenCalledTimes(3)
 })

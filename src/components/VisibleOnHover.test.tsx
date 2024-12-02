@@ -1,5 +1,4 @@
-import {fireEvent, render, screen} from '@testing-library/react'
-import {act} from 'react-dom/test-utils'
+import {act, fireEvent, render, screen} from '@testing-library/react'
 import {vi} from 'vitest'
 
 import VisibleOnHover from './VisibleOnHover'

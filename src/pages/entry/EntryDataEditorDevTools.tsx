@@ -24,7 +24,7 @@ function LayoutEditor({
         const newLayout = JSON.parse(event.target.value)
         onLayoutChange?.(newLayout)
         // eslint-disable-next-line no-empty
-      } catch (e) {}
+      } catch {}
     },
     [setEditedLayout, onLayoutChange],
   )

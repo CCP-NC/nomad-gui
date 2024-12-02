@@ -19,7 +19,7 @@ function isValidUrl(stringValue: string) {
   let urlValue
   try {
     urlValue = new URL(stringValue)
-  } catch (_) {
+  } catch {
     return false
   }
   if (urlValue.protocol !== 'http:' && urlValue.protocol !== 'https:') {
