@@ -9,6 +9,7 @@ import CheckIcon from '@mui/icons-material/Check'
 import ClearIcon from '@mui/icons-material/Clear'
 import CodeIcon from '@mui/icons-material/Code'
 import ContentPaste from '@mui/icons-material/ContentPaste'
+import DatasetIcon from '@mui/icons-material/Dataset'
 import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
@@ -23,6 +24,7 @@ import MenuIcon from '@mui/icons-material/Menu'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import PieChartIcon from '@mui/icons-material/PieChart'
 import PublicIcon from '@mui/icons-material/Public'
+import PushPinIcon from '@mui/icons-material/PushPin'
 import QuestionMarkIcon from '@mui/icons-material/QuestionMark'
 import SearchIcon from '@mui/icons-material/Search'
 import UploadIcon from '@mui/icons-material/Upload'
@@ -60,6 +62,8 @@ export const Unlinked = LinkOffIcon
 export const Edit = EditIcon
 export const View = VisibilityIcon
 export const Help = HelpIcon
+export const Dataset = DatasetIcon
+export const Pin = PushPinIcon
 
 export function ToggleColorMode() {
   const theme = useTheme()

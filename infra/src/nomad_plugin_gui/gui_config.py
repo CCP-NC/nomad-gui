@@ -9,7 +9,7 @@ include_filter = {
         'client_id': '*',
         'public_server_url': '*',
     },
-    'services': '*'
+    'services': '*',
 }
 
 def filter_config(data, filter):
@@ -22,14 +22,20 @@ def filter_config(data, filter):
         for key in filter:
             if key in data:
                 next_data = data.get(key)
-                if next_data != None:
+                if next_data is not None:
                     next[key] = filter_config(next_data, filter[key])
         return next
     if data == filter:
         return data
     return None
 
+config.load_plugins()
 config_data = filter_config(config.dict(), include_filter)
+
+# Annd a filtered list of app entry points
+entry_points = config.plugins.entry_points.filtered_values()
+apps = [value.dict() for value in entry_points if value.entry_point_type == 'app']
+config_data['plugins'] = {'entry_points': {'items': apps}}
 config_js_string = f'window.nomadConfig = {json.dumps(config_data)};'
 
 

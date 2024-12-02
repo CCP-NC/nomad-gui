@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useMemo} from 'react'
+import {useCallback, useEffect} from 'react'
 
 import useStorage, {Scope} from './useStorage'
 
@@ -6,7 +6,7 @@ function useSortedStorage<T>(
   scope: Scope,
   key: string,
   compareFn: (a: T[keyof T], b: T[keyof T]) => number,
-): [get: () => T, set: (value: T) => void, reset: () => void] {
+): [value: T, set: (value: T) => void, reset: () => void] {
   const [storage, setStorage, reset] = useStorage<T>(scope, key)
 
   const set = useCallback(
@@ -39,12 +39,11 @@ export default function useRecent<T>(
   remove: (key: string) => void
   reset: () => void
 } {
-  const [storage, setStorage, reset] = useSortedStorage<WithTime<T>>(
+  const [recentStorage, setStorage, reset] = useSortedStorage<WithTime<T>>(
     scope,
     key,
     (a, b) => b.timestamp - a.timestamp,
   )
-  const recentStorage = useMemo(() => storage(), [storage])
 
   const recent = useCallback(
     (n: number) => {

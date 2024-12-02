@@ -1,5 +1,7 @@
-import {render} from '@testing-library/react'
+import {ThemeProvider, createTheme} from '@mui/material/styles'
+import {render as rtlRender} from '@testing-library/react'
 import mediaQuery from 'css-mediaquery'
+import React, {ReactElement, ReactNode} from 'react'
 import {vi} from 'vitest'
 
 import Router from '../components/routing/Router'
@@ -9,12 +11,14 @@ import {DefaultSearch, Route} from '../components/routing/types'
 export const renderCount = vi.fn()
 export const renderWithData = vi.fn()
 
-export async function renderWithRouteData(route: Route<object, object>) {
+export async function renderWithRouteData(
+  route: Route<object, object> | Route,
+) {
   const rootRoute: Route = {
     path: '',
     children: [route],
   }
-  render(<Router route={rootRoute} loader={loader} />)
+  rtlRender(<Router route={rootRoute} loader={loader} />)
 }
 
 export function createMatchMedia(width?: number) {
@@ -60,3 +64,34 @@ export async function importLazyComponents<
     await importComponent()
   }
 }
+
+// This custom theme disables certain transitions. This makes the tests faster
+// and can also allows the tests to be simpler, as they might not need to wait
+// for element appearance/disappearance.
+const theme = createTheme({
+  components: {
+    MuiDialog: {
+      defaultProps: {
+        TransitionComponent: React.Fragment,
+      },
+    },
+    MuiTooltip: {
+      defaultProps: {
+        TransitionComponent: React.Fragment,
+      },
+    },
+  },
+})
+
+// eslint-disable-next-line react-refresh/only-export-components
+function AllProviders({children}: {children: ReactNode}) {
+  return <ThemeProvider theme={theme}>{children}</ThemeProvider>
+}
+
+const customRender = (ui: ReactElement, options = {}) =>
+  rtlRender(ui, {wrapper: AllProviders, ...options})
+
+// Re-export everything from testing-library
+// eslint-disable-next-line react-refresh/only-export-components
+export * from '@testing-library/react'
+export {customRender as render}

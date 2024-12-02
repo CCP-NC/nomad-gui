@@ -1,4 +1,4 @@
-import {useCallback} from 'react'
+import {useCallback, useMemo, useState} from 'react'
 
 export type Scope = 'global' | 'upload' | 'entry'
 
@@ -15,7 +15,7 @@ function setUserStorage(key: string, storage: Storage) {
 export default function useStorage<T>(
   scope: Scope,
   key: string,
-): [get: () => T, set: (value: T) => void, reset: () => void] {
+): [value: T, set: (value: T | ((value: T) => T)) => void, reset: () => void] {
   const currentUser = 'guest'
 
   const getStorage = useCallback(() => {
@@ -24,18 +24,24 @@ export default function useStorage<T>(
     return userStorage as Storage
   }, [])
 
-  const get = useCallback(() => {
-    const storage = getStorage()
-    return storage?.[scope]?.[key] as T
-  }, [key, scope, getStorage])
+  const [value, setValue] = useState<T>(getStorage()?.[scope]?.[key] as T)
 
   const set = useCallback(
-    (value: T) => {
+    (value: T | ((value: T) => T)) => {
       const updatedUserStorage = getStorage()
       if (!(scope in updatedUserStorage)) {
         updatedUserStorage[scope] = {}
       }
-      updatedUserStorage[scope][key] = value as T
+      function isCallable(
+        value: T | ((value: T) => T),
+      ): value is (value: T) => T {
+        return typeof value === 'function'
+      }
+      const newValue = isCallable(value)
+        ? value(updatedUserStorage[scope][key] as T)
+        : (value as T)
+      updatedUserStorage[scope][key] = newValue
+      setValue(newValue)
       setUserStorage(currentUser, updatedUserStorage)
     },
     [key, scope, getStorage],
@@ -51,5 +57,11 @@ export default function useStorage<T>(
     }
   }, [key, scope, getStorage])
 
-  return [get, set, reset]
+  const response = useMemo<
+    [value: T, set: (value: T | ((value: T) => T)) => void, reset: () => void]
+  >(() => {
+    return [value, set, reset]
+  }, [value, set, reset])
+
+  return response
 }

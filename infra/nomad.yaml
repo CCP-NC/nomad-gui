@@ -15,3 +15,6 @@ plugins:
       - 'nomad_plugin_gui.schema_packages:values_test_schema'
       - 'nomad_plugin_gui.schema_packages:exercise_schema'
       - 'nomad_plugin_gui.example_uploads:ui_demonstration_example_upload'
+      - 'apps/1_all/1_entries'
+      - 'apps/2_theory/1_calculations'
+      - 'apps/2_theory/2_materials'

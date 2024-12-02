@@ -215,10 +215,12 @@ function MyComponent(props: MyComponentProps & {sx?: SxProps}) {
 
 ### Test
 
-We use a combination of unit and e2e tests. Generally we test all
-components and hooks with unit tests and all pages with e2e tests.
-The pages are currently exemted from unit tests coverage report,
-but you can still write unit tests when you find them appropriate.
+We use a combination of unit and e2e tests. Generally we test all components and
+hooks with unit tests and all pages with e2e tests. The pages may be exempted
+from unit tests coverage report (in which case they are ideally covered with e2e
+tests). You can control the files included in the tests and in the coverage
+report using `vite.config.mts`. The relevant keys are`tests.include/exclude` and
+`tests.coverage.include/exclude`.
 
 - Name your test files with a `.test.ts` or `.test.tsx` extension.
 - Use `describe` and `it` to structure your test suites and test cases.
@@ -233,7 +235,7 @@ but you can still write unit tests when you find them appropriate.
 - Use TypeScript's type checking for better type safety.
 - parameterize `it.each` when appropriate, otherwise keep tests clean and
   straightforward, _spagethi_ tests are fine.
-- considere tests that produce warnings or errors as failed tests
+- consider tests that produce warnings or errors as failed tests
 
 Example unit test file (`Counter.test.ts`):
 

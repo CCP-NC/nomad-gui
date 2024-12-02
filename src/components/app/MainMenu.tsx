@@ -199,7 +199,7 @@ export default function MainMenu() {
           icon={<Explore />}
           component={Link}
           to='/explore'
-          active={matches('/explore')}
+          active={matches('/exlore')}
         />
         <MainMenuItem
           label='Analyze'

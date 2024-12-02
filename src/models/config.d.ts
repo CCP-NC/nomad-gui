@@ -924,7 +924,6 @@ export type Exclude3 = string[];
  */
 export type Error = string;
 /**
- * Contains the App definitions.
  */
 export type Apps = Apps1;
 /**
@@ -991,6 +990,9 @@ export type PageSize = number;
  *         becomes especially useful when dealing with repeated sections or
  *         statistical values.
  *
+ */
+export type SearchQuantity = string;
+/**
  */
 export type Quantity = string;
 /**
@@ -1074,7 +1076,328 @@ export type Enabled7 = boolean;
  */
 export type Enabled8 = boolean;
 /**
- * Filter menus displayed on the left side of the screen.
+ * Filter menu displayed on the left side of the screen.
+ */
+export type Menu = Menu1;
+/**
+ * Width of the item, 12 means maximum width. Note that the menu size can be changed.
+ */
+export type Width = number;
+/**
+ * Whether to show the header.
+ */
+export type ShowHeader = boolean;
+/**
+ * Custom item title.
+ */
+export type Title2 = string;
+/**
+ * Set as `nested_object` to get this menu item type.
+ */
+export type Type1 = "menu";
+/**
+ *
+ *         Size of the menu. Either use presets as defined by MenuSizeEnum,
+ *         or then provide valid CSS widths.
+ *
+ */
+export type Size = MenuSizeEnum | string;
+/**
+ * An enumeration.
+ */
+export type MenuSizeEnum = "xs" | "sm" | "md" | "lg" | "xl" | "xxl";
+/**
+ * Indentation level for the menu.
+ */
+export type Indentation = number;
+/**
+ */
+export type Quantity1 = string;
+/**
+ * The targeted search quantity.
+ */
+export type SearchQuantity1 = string;
+/**
+ * Set as `terms` to get this type.
+ */
+export type Type2 = "terms";
+/**
+ * An enumeration.
+ */
+export type ScaleEnum = "linear" | "log" | "1/2" | "1/4" | "1/8";
+/**
+ * Whether to show text input field.
+ */
+export type ShowInput = boolean;
+/**
+ */
+export type Showinput = boolean;
+/**
+ * Width of the item, 12 means maximum width. Note that the menu size can be changed.
+ */
+export type Width1 = number;
+/**
+ * Whether to show the header.
+ */
+export type ShowHeader1 = boolean;
+/**
+ * Custom item title.
+ */
+export type Title3 = string;
+/**
+ *
+ *         Used to control the displayed options:
+ *
+ *          - If not specified, sensible default options are shown based on the
+ *            definition. For enum fields all of the defined options are shown,
+ *            whereas for generic string fields the top 5 options are shown.
+ *
+ *          - If a number is specified, that many options are dynamically fetched
+ *            in order of occurrence. Set to 0 to completely disable options.
+ *
+ *          - If a dictionary of str + MenuItemOption pairs is given, only these
+ *            options will be shown.
+ *
+ */
+export type Options7 =
+  | number
+  | {
+      [k: string]: MenuItemOption;
+    };
+/**
+ * The label to show for this option.
+ */
+export type Label4 = string;
+/**
+ * Detailed description for this option.
+ */
+export type Description3 = string;
+/**
+ * The number of columns to use when displaying the options.
+ */
+export type NColumns = number;
+/**
+ *
+ *         Whether to sort static options by their occurrence in the data. Options
+ *         are static if they are read from the enum options of the field or if
+ *         they are explicitly given as a dictionary in 'options'.
+ *
+ */
+export type SortStatic = boolean;
+/**
+ * Whether to show statistics for the options.
+ */
+export type ShowStatistics = boolean;
+/**
+ * Set as `histogram` to get this widget type.
+ */
+export type Type3 = "histogram";
+/**
+ */
+export type Quantity2 = string;
+/**
+ * Whether to show text input field.
+ */
+export type ShowInput1 = boolean;
+/**
+ */
+export type Showinput1 = boolean;
+/**
+ * Configures the information source and display options for the x-axis.
+ */
+export type X = Axis | string;
+/**
+ * Custom title to show for the axis.
+ */
+export type Title4 = string;
+/**
+ * Custom unit used for displaying the values.
+ */
+export type Unit1 = string;
+/**
+ */
+export type Quantity3 = string;
+/**
+ *
+ *         Path of the targeted search quantity. Note that you can most of the features
+ *         JMESPath syntax here to further specify a selection of values. This
+ *         becomes especially useful when dealing with repeated sections or
+ *         statistical values.
+ *
+ */
+export type SearchQuantity2 = string;
+/**
+ * Configures the information source and display options for the y-axis.
+ */
+export type Y = AxisScale | string;
+/**
+ * Whether to automatically set the range according to the data limits.
+ */
+export type Autorange = boolean;
+/**
+ *
+ *         Maximum number of histogram bins. Notice that the actual number of bins
+ *         may be smaller if there are fewer data items available.
+ *
+ */
+export type NBins = number;
+/**
+ */
+export type Nbins = number;
+/**
+ * Width of the item, 12 means maximum width. Note that the menu size can be changed.
+ */
+export type Width2 = number;
+/**
+ * Whether to show the header.
+ */
+export type ShowHeader2 = boolean;
+/**
+ * Custom item title.
+ */
+export type Title5 = string;
+/**
+ * Whether to show the full histogram, or just a range slider.
+ */
+export type ShowStatistics1 = boolean;
+/**
+ * Set as `periodic_table` to get this widget type.
+ */
+export type Type4 = "periodic_table";
+/**
+ */
+export type Quantity4 = string;
+/**
+ * The targeted search quantity.
+ */
+export type SearchQuantity3 = string;
+/**
+ * Width of the item, 12 means maximum width. Note that the menu size can be changed.
+ */
+export type Width3 = number;
+/**
+ * Whether to show the header.
+ */
+export type ShowHeader3 = boolean;
+/**
+ * Custom item title.
+ */
+export type Title6 = string;
+/**
+ * Whether to show statistics for the options.
+ */
+export type ShowStatistics2 = boolean;
+/**
+ * Width of the item, 12 means maximum width. Note that the menu size can be changed.
+ */
+export type Width4 = number;
+/**
+ * Whether to show the header.
+ */
+export type ShowHeader4 = boolean;
+/**
+ * Custom item title.
+ */
+export type Title7 = string;
+/**
+ * Set as `nested_object` to get this menu item type.
+ */
+export type Type5 = "nested_object";
+/**
+ * Path of the nested object. Typically a section name.
+ */
+export type Path2 = string;
+/**
+ * Width of the item, 12 means maximum width. Note that the menu size can be changed.
+ */
+export type Width5 = number;
+/**
+ * Whether to show the header.
+ */
+export type ShowHeader5 = boolean;
+/**
+ * Custom item title.
+ */
+export type Title8 = string;
+/**
+ * Set as `visibility` to get this menu item type.
+ */
+export type Type6 = "visibility";
+/**
+ * Width of the item, 12 means maximum width. Note that the menu size can be changed.
+ */
+export type Width6 = number;
+/**
+ * Whether to show the header.
+ */
+export type ShowHeader6 = boolean;
+/**
+ * Custom item title.
+ */
+export type Title9 = string;
+/**
+ * Set as `definitions` to get this menu item type.
+ */
+export type Type7 = "definitions";
+/**
+ * Width of the item, 12 means maximum width. Note that the menu size can be changed.
+ */
+export type Width7 = number;
+/**
+ * Whether to show the header.
+ */
+export type ShowHeader7 = boolean;
+/**
+ * Custom item title.
+ */
+export type Title10 = string;
+/**
+ * Set as `optimade` to get this menu item type.
+ */
+export type Type8 = "optimade";
+/**
+ * Width of the item, 12 means maximum width. Note that the menu size can be changed.
+ */
+export type Width8 = number;
+/**
+ * Whether to show the header.
+ */
+export type ShowHeader8 = boolean;
+/**
+ * Custom item title.
+ */
+export type Title11 = string;
+/**
+ * Set as `custom_quantities` to get this menu item type.
+ */
+export type Type9 = "custom_quantities";
+/**
+ * Items that are grouped by this nested object.
+ */
+export type Items1 = (
+  | MenuItemTerms
+  | MenuItemHistogram
+  | MenuItemPeriodicTable
+  | MenuItemVisibility
+  | MenuItemDefinitions
+  | MenuItemOptimade
+  | MenuItemCustomQuantities
+)[];
+/**
+ * List of items in the menu.
+ */
+export type Items = (
+  | MenuItemTerms
+  | MenuItemHistogram
+  | MenuItemPeriodicTable
+  | MenuItemNestedObject
+  | MenuItemVisibility
+  | MenuItemDefinitions
+  | MenuItemOptimade
+  | MenuItemCustomQuantities
+  | Menu1
+)[];
+/**
  */
 export type FilterMenus = FilterMenus1;
 /**
@@ -1093,7 +1416,7 @@ export type Exclude6 = string[];
 /**
  * Menu label to show in the UI.
  */
-export type Label4 = string;
+export type Label5 = string;
 /**
  * Indentation level of the menu.
  */
@@ -1122,13 +1445,12 @@ export type FilterMenuActionEnum = "checkbox";
 /**
  * Label to show.
  */
-export type Label5 = string;
+export type Label6 = string;
 /**
  * Targeted quantity
  */
-export type Quantity1 = string;
+export type Quantity5 = string;
 /**
- * Controls the filters that are available in this app.
  */
 export type Filters = Filters1;
 /**
@@ -1144,17 +1466,47 @@ export type Include8 = string[];
  */
 export type Exclude8 = string[];
 /**
+ * Controls the quantities that are available for search in this app.
+ */
+export type SearchQuantities = SearchQuantities1;
+/**
+ *
+ *         List of included options. Supports glob/wildcard syntax.
+ *
+ */
+export type Include9 = string[];
+/**
+ *
+ *         List of excluded options. Supports glob/wildcard syntax. Has higher precedence than include.
+ *
+ */
+export type Exclude9 = string[];
+/**
  * Default dashboard layout.
  */
 export type Dashboard = Dashboard1;
 /**
+ */
+export type Quantity6 = string;
+/**
+ * The targeted search quantity.
+ */
+export type SearchQuantity4 = string;
+/**
+ * Set as `terms` to get this type.
+ */
+export type Type10 = "terms";
+/**
+ * Whether to show text input field.
+ */
+export type ShowInput2 = boolean;
+/**
+ */
+export type Showinput2 = boolean;
+/**
  * Custom widget title. If not specified, a widget-specific default title is used.
  */
-export type Title2 = string;
-/**
- * Set as `terms` to get this widget type.
- */
-export type Type1 = "terms";
+export type Title12 = string;
 /**
  * Height in grid units
  */
@@ -1166,11 +1518,11 @@ export type W = number;
 /**
  * Horizontal start location in the grid.
  */
-export type X = number;
+export type X1 = number;
 /**
  * Vertical start location in the grid.
  */
-export type Y = number;
+export type Y1 = number;
 /**
  * Minimum height in grid units.
  */
@@ -1180,98 +1532,77 @@ export type Minh = number;
  */
 export type Minw = number;
 /**
- * Targeted quantity.
+ * Set as `histogram` to get this type.
  */
-export type Quantity2 = string;
+export type Type11 = "histogram";
 /**
- * An enumeration.
  */
-export type ScaleEnum = "linear" | "log" | "1/2" | "1/4" | "1/8";
+export type Quantity7 = string;
 /**
  * Whether to show text input field.
  */
-export type Showinput = boolean;
+export type ShowInput3 = boolean;
 /**
- * Custom widget title. If not specified, a widget-specific default title is used.
  */
-export type Title3 = string;
-/**
- * Set as `histogram` to get this widget type.
- */
-export type Type2 = "histogram";
-/**
- * Targeted quantity. Note that this field is deprecated and `x` should be used instead.
- */
-export type Quantity3 = string;
+export type Showinput3 = boolean;
 /**
  * Configures the information source and display options for the x-axis.
  */
-export type X1 = Axis | string;
-/**
- * Custom title to show for the axis.
- */
-export type Title4 = string;
-/**
- * Custom unit used for displaying the values.
- */
-export type Unit1 = string;
-/**
- *
- *         Path of the targeted quantity. Note that you can most of the features
- *         JMESPath syntax here to further specify a selection of values. This
- *         becomes especially useful when dealing with repeated sections or
- *         statistical values.
- *
- */
-export type Quantity4 = string;
+export type X2 = Axis | string;
 /**
  * Configures the information source and display options for the y-axis.
  */
-export type Y1 = AxisScale | string;
+export type Y2 = AxisScale | string;
 /**
  * Whether to automatically set the range according to the data limits.
  */
-export type Autorange = boolean;
-/**
- * Whether to show input text fields for minimum and maximum value.
- */
-export type Showinput1 = boolean;
+export type Autorange1 = boolean;
 /**
  *
  *         Maximum number of histogram bins. Notice that the actual number of bins
  *         may be smaller if there are fewer data items available.
  *
  */
-export type Nbins = number;
+export type NBins1 = number;
+/**
+ */
+export type Nbins1 = number;
 /**
  * Custom widget title. If not specified, a widget-specific default title is used.
  */
-export type Title5 = string;
+export type Title13 = string;
 /**
- * Set as `scatterplot` to get this widget type.
+ * Custom widget title. If not specified, a widget-specific default title is used.
  */
-export type Type3 = "scatterplot";
+export type Title14 = string;
+/**
+ * Set as `scatter_plot` to get this widget type.
+ */
+export type Type12 = "scatter_plot";
 /**
  * Configures the information source and display options for the x-axis.
  */
-export type X2 = AxisLimitedScale | string;
+export type X3 = AxisLimitedScale | string;
 /**
  * Custom title to show for the axis.
  */
-export type Title6 = string;
+export type Title15 = string;
 /**
  * Custom unit used for displaying the values.
  */
 export type Unit2 = string;
 /**
+ */
+export type Quantity8 = string;
+/**
  *
- *         Path of the targeted quantity. Note that you can most of the features
+ *         Path of the targeted search quantity. Note that you can most of the features
  *         JMESPath syntax here to further specify a selection of values. This
  *         becomes especially useful when dealing with repeated sections or
  *         statistical values.
  *
  */
-export type Quantity5 = string;
+export type SearchQuantity5 = string;
 /**
  * An enumeration.
  */
@@ -1279,7 +1610,7 @@ export type ScaleEnumPlot = "linear" | "log";
 /**
  * Configures the information source and display options for the y-axis.
  */
-export type Y2 = AxisLimitedScale | string;
+export type Y3 = AxisLimitedScale | string;
 /**
  * Configures the information source and display options for the markers.
  */
@@ -1289,40 +1620,96 @@ export type Markers = Markers1;
  */
 export type Color = Axis;
 /**
- *
- *         Quantity used for coloring points. Note that this field is deprecated
- *         and `markers` should be used instead.
- *
  */
 export type Color1 = string;
 /**
  *
  *         Maximum number of entries to fetch. Notice that the actual number may be
- *         more of less, depending on how many entries exist and how many of the
+ *         more or less, depending on how many entries exist and how many of the
  *         requested values each entry contains.
  *
  */
-export type Size = number;
+export type Size1 = number;
 /**
  * Whether to automatically set the range according to the data limits.
  */
-export type Autorange1 = boolean;
+export type Autorange2 = boolean;
 /**
  * Custom widget title. If not specified, a widget-specific default title is used.
  */
-export type Title7 = string;
+export type Title16 = string;
+/**
+ * Set as `scatterplot` to get this widget type.
+ */
+export type Type13 = "scatterplot";
+/**
+ * Configures the information source and display options for the x-axis.
+ */
+export type X4 = AxisLimitedScale | string;
+/**
+ * Configures the information source and display options for the y-axis.
+ */
+export type Y4 = AxisLimitedScale | string;
+/**
+ * Configures the information source and display options for the markers.
+ */
+export type Markers2 = Markers1;
+/**
+ */
+export type Color2 = string;
+/**
+ *
+ *         Maximum number of entries to fetch. Notice that the actual number may be
+ *         more or less, depending on how many entries exist and how many of the
+ *         requested values each entry contains.
+ *
+ */
+export type Size2 = number;
+/**
+ * Whether to automatically set the range according to the data limits.
+ */
+export type Autorange3 = boolean;
+/**
+ * Set as `periodic_table` to get this type.
+ */
+export type Type14 = "periodic_table";
+/**
+ */
+export type Quantity9 = string;
+/**
+ * The targeted search quantity.
+ */
+export type SearchQuantity6 = string;
+/**
+ * Custom widget title. If not specified, a widget-specific default title is used.
+ */
+export type Title17 = string;
 /**
  * Set as `periodictable` to get this widget type.
  */
-export type Type4 = "periodictable";
+export type Type15 = "periodictable";
 /**
- * Targeted quantity.
  */
-export type Quantity6 = string;
+export type Quantity10 = string;
+/**
+ * The targeted search quantity.
+ */
+export type SearchQuantity7 = string;
+/**
+ * Custom widget title. If not specified, a widget-specific default title is used.
+ */
+export type Title18 = string;
 /**
  * List of widgets contained in the dashboard.
  */
-export type Widgets = (WidgetTerms | WidgetHistogram | WidgetScatterPlot | WidgetPeriodicTable)[];
+export type Widgets = (
+  | WidgetTerms
+  | WidgetHistogram
+  | WidgetScatterPlot
+  | WidgetScatterPlotDeprecated
+  | WidgetPeriodicTable
+  | WidgetPeriodicTableDeprecated
+)[];
 /**
  * Controls which types of search syntax are available.
  */
@@ -1332,7 +1719,7 @@ export type SearchSyntaxes = SearchSyntaxes1;
  *         List of excluded options.
  *
  */
-export type Exclude9 = string[];
+export type Exclude10 = string[];
 /**
  * NORTH (NOMAD Remote Tools Hub) UI configuration.
  */
@@ -1354,13 +1741,13 @@ export type ExampleUploads = ExampleUploads1;
  *         be included by default.
  *
  */
-export type Include9 = string[];
+export type Include10 = string[];
 /**
  *
  *         List of excluded options. Has higher precedence than include.
  *
  */
-export type Exclude10 = string[];
+export type Exclude11 = string[];
 /**
  * Used to control plugin entry points.
  */
@@ -1371,13 +1758,13 @@ export type EntryPoints = EntryPoints1;
  *         be included by default.
  *
  */
-export type Include10 = string[];
+export type Include11 = string[];
 /**
  *
  *         List of excluded options. Has higher precedence than include.
  *
  */
-export type Exclude11 = string[];
+export type Exclude12 = string[];
 /**
  *
  *         The type of the plugin. This has to be the string `schema` for schema plugins.
@@ -1395,7 +1782,7 @@ export type Name2 = string;
 /**
  * A human readable description of the plugin.
  */
-export type Description3 = string;
+export type Description4 = string;
 /**
  * The URL to the plugins main documentation page.
  */
@@ -1436,7 +1823,7 @@ export type Name3 = string;
 /**
  * A human readable description of the plugin.
  */
-export type Description4 = string;
+export type Description5 = string;
 /**
  * The URL to the plugins main documentation page.
  */
@@ -1476,7 +1863,7 @@ export type Name4 = string;
 /**
  * A human readable description of the plugin.
  */
-export type Description5 = string;
+export type Description6 = string;
 /**
  * The URL to the plugins main documentation page.
  */
@@ -1591,7 +1978,7 @@ export type Name5 = string;
 /**
  * A human readable description of the plugin entry point.
  */
-export type Description6 = string;
+export type Description7 = string;
 /**
  * The plugin package from which this entry points comes from.
  */
@@ -1611,7 +1998,7 @@ export type Name6 = string;
 /**
  * A human readable description of the plugin entry point.
  */
-export type Description7 = string;
+export type Description8 = string;
 /**
  * The plugin package from which this entry points comes from.
  */
@@ -1693,7 +2080,7 @@ export type Name7 = string;
 /**
  * A human readable description of the plugin entry point.
  */
-export type Description8 = string;
+export type Description9 = string;
 /**
  * The plugin package from which this entry points comes from.
  */
@@ -1720,7 +2107,7 @@ export type Name8 = string;
 /**
  * A human readable description of the plugin entry point.
  */
-export type Description9 = string;
+export type Description10 = string;
 /**
  * The plugin package from which this entry points comes from.
  */
@@ -1744,7 +2131,7 @@ export type Name9 = string;
 /**
  * Longer description of the example upload.
  */
-export type Description10 = string;
+export type Description11 = string;
 /**
  * The plugin package from which this entry points comes from.
  */
@@ -1756,14 +2143,14 @@ export type Category1 = string;
 /**
  * Title of the example upload.
  */
-export type Title8 = string;
+export type Title19 = string;
 /**
  *
  *         Path to the example upload contents folder. Should be a path that starts
  *         from the package root folder, e.g. 'example_uploads/my_upload'.
  *
  */
-export type Path2 = string;
+export type Path3 = string;
 /**
  *
  *         URL that points to an online file. If you use this instead of 'path',
@@ -1794,7 +2181,7 @@ export type Name10 = string;
 /**
  * A human readable description of the plugin entry point.
  */
-export type Description11 = string;
+export type Description12 = string;
 /**
  * The plugin package from which this entry points comes from.
  */
@@ -1810,7 +2197,7 @@ export type Name11 = string;
 /**
  * Package description, read from pyproject.toml.
  */
-export type Description12 = string;
+export type Description13 = string;
 /**
  * Plugin package version, read from pyproject.toml.
  */
@@ -2408,8 +2795,10 @@ export interface App {
   pagination?: Pagination;
   columns?: Columns;
   rows?: Rows;
-  filter_menus: FilterMenus;
+  menu?: Menu;
+  filter_menus?: FilterMenus;
   filters?: Filters;
+  search_quantities?: SearchQuantities;
   dashboard?: Dashboard;
   filters_locked?: FiltersLocked;
   search_syntaxes?: SearchSyntaxes;
@@ -2434,6 +2823,7 @@ export interface Pagination1 {
  *  - Show instance that matches a criterion: `repeating_section[?label=='target'].quantity`
  */
 export interface Column {
+  search_quantity?: SearchQuantity;
   quantity?: Quantity;
   selected?: Selected1;
   title?: Title1;
@@ -2503,24 +2893,183 @@ export interface RowSelection {
   enabled?: Enabled8;
 }
 /**
+ * Defines a menu that is shown on the left side of the search interface.
+ * Menus have a controllable width, and contains items. Items in the menu are
+ * displayed on a 12-based grid and you can control the width of each item by
+ * using the `width` field. You can also nest menus within each other.
+ */
+export interface Menu1 {
+  width?: Width;
+  show_header?: ShowHeader;
+  title?: Title2;
+  type: Type1;
+  size?: Size;
+  indentation?: Indentation;
+  items?: Items;
+}
+/**
+ * Menu item that shows a list of text values from e.g. `str` or `MEnum`
+ * quantities.
+ */
+export interface MenuItemTerms {
+  quantity?: Quantity1;
+  search_quantity: SearchQuantity1;
+  type: Type2;
+  /**
+   * Statistics scaling.
+   */
+  scale?: ScaleEnum & string;
+  show_input?: ShowInput;
+  showinput?: Showinput;
+  width?: Width1;
+  show_header?: ShowHeader1;
+  title?: Title3;
+  options?: Options7;
+  n_columns?: NColumns;
+  sort_static?: SortStatic;
+  show_statistics?: ShowStatistics;
+}
+/**
+ * Represents an option shown for a filter.
+ */
+export interface MenuItemOption {
+  label?: Label4;
+  description?: Description3;
+}
+/**
+ * Menu item that shows a histogram for numerical or timestamp quantities.
+ */
+export interface MenuItemHistogram {
+  type: Type3;
+  quantity?: Quantity2;
+  /**
+   * @deprecated
+   */
+  scale?: ScaleEnum;
+  show_input?: ShowInput1;
+  showinput?: Showinput1;
+  x: X;
+  y: Y;
+  autorange?: Autorange;
+  n_bins?: NBins;
+  nbins?: Nbins;
+  width?: Width2;
+  show_header?: ShowHeader2;
+  title?: Title5;
+  show_statistics?: ShowStatistics1;
+}
+/**
+ * Configuration for a plot axis with limited scaling options.
+ */
+export interface Axis {
+  title?: Title4;
+  unit?: Unit1;
+  quantity?: Quantity3;
+  search_quantity: SearchQuantity2;
+  /**
+   * Defines the axis scaling. Defaults to linear scaling.
+   */
+  scale?: ScaleEnum & string;
+}
+/**
+ * Basic configuration for a plot axis.
+ */
+export interface AxisScale {
+  /**
+   * Defines the axis scaling. Defaults to linear scaling.
+   */
+  scale?: ScaleEnum & string;
+}
+/**
+ * Menu item that shows a periodic table built from values stored into a
+ * text quantity.
+ */
+export interface MenuItemPeriodicTable {
+  type: Type4;
+  quantity?: Quantity4;
+  search_quantity: SearchQuantity3;
+  /**
+   * Statistics scaling.
+   */
+  scale?: ScaleEnum & string;
+  width?: Width3;
+  show_header?: ShowHeader3;
+  title?: Title6;
+  show_statistics?: ShowStatistics2;
+}
+/**
+ * Menu item that can be used to wrap several subitems into a nested object.
+ * By wrapping items with this class the query for them is performed as an
+ * Elasticsearch nested query:
+ * https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl-nested-query.html.
+ * Note that you cannot yet use nested queries for search quantities
+ * originating from custom schemas.
+ */
+export interface MenuItemNestedObject {
+  width?: Width4;
+  show_header?: ShowHeader4;
+  title?: Title7;
+  type: Type5;
+  path: Path2;
+  items?: Items1;
+}
+/**
+ * Menu item that shows a radio button that can be used to change the visiblity.
+ */
+export interface MenuItemVisibility {
+  width?: Width5;
+  show_header?: ShowHeader5;
+  title?: Title8;
+  type: Type6;
+}
+/**
+ * Menu item that shows a tree for filtering data by the presence of definitions.
+ */
+export interface MenuItemDefinitions {
+  width?: Width6;
+  show_header?: ShowHeader6;
+  title?: Title9;
+  type: Type7;
+}
+/**
+ * Menu item that shows a dialog for entering OPTIMADE queries.
+ */
+export interface MenuItemOptimade {
+  width?: Width7;
+  show_header?: ShowHeader7;
+  title?: Title10;
+  type: Type8;
+}
+/**
+ * Menu item that shows a search dialog for filtering by custom quantities
+ * coming from all different custom schemas, including YAML and Python schemas.
+ * Will only show quantities that have been populated in the data.
+ */
+export interface MenuItemCustomQuantities {
+  width?: Width8;
+  show_header?: ShowHeader8;
+  title?: Title11;
+  type: Type9;
+}
+/**
  * Contains filter menu definitions and controls their availability.
  */
 export interface FilterMenus1 {
   include?: Include6;
   exclude?: Exclude6;
-  options?: Options7;
+  options?: Options8;
 }
 /**
  * Contains the available filter menu options.
  */
-export interface Options7 {
+export interface Options8 {
   [k: string]: FilterMenu;
 }
 /**
  * Defines the layout and functionality for a filter menu.
  */
 export interface FilterMenu {
-  label?: Label4;
+  label?: Label5;
   level?: Level2;
   /**
    * Width of the menu.
@@ -2534,12 +3083,12 @@ export interface FilterMenu {
 export interface FilterMenuActions {
   include?: Include7;
   exclude?: Exclude7;
-  options?: Options8;
+  options?: Options9;
 }
 /**
  * Contains options for filter menu actions.
  */
-export interface Options8 {
+export interface Options9 {
   [k: string]: FilterMenuActionCheckbox;
 }
 /**
@@ -2550,19 +3099,29 @@ export interface FilterMenuActionCheckbox {
    * Action type.
    */
   type: FilterMenuActionEnum;
-  label: Label5;
-  quantity: Quantity1;
+  label: Label6;
+  quantity: Quantity5;
 }
 /**
- * Controls the availability of filters in the app. Filters are pieces of
- * (meta)info than can be queried in the search interface of the app, but also
- * targeted in the rest of the app configuration. The `include` and `exlude`
- * attributes can use glob syntax to target metainfo, e.g. `results.*` or
- * `*.#myschema.schema.MySchema`.
+ * Alias for SearchQuantities.
  */
 export interface Filters1 {
   include?: Include8;
   exclude?: Exclude8;
+}
+/**
+ * Controls the quantities that are available in the search interface.
+ * Search quantities correspond to pieces of information that can be queried in
+ * the search interface of the app, but also targeted in the rest of the app
+ * configuration. You can load quantities from custom schemas as search
+ * quantities, but note that not all quantities will be loaded: only scalar
+ * values are supported at the moment. The `include` and `exlude` attributes
+ * can use glob syntax to target metainfo, e.g. `results.*` or
+ * `*.#myschema.schema.MySchema`.
+ */
+export interface SearchQuantities1 {
+  include?: Include9;
+  exclude?: Exclude9;
 }
 /**
  * Dashboard configuration.
@@ -2574,15 +3133,17 @@ export interface Dashboard1 {
  * Terms widget configuration.
  */
 export interface WidgetTerms {
-  title?: Title2;
-  type?: Type1;
-  layout: Layout;
-  quantity: Quantity2;
+  quantity?: Quantity6;
+  search_quantity: SearchQuantity4;
+  type: Type10;
   /**
    * Statistics scaling.
    */
-  scale: ScaleEnum;
-  showinput?: Showinput;
+  scale?: ScaleEnum & string;
+  show_input?: ShowInput2;
+  showinput?: Showinput2;
+  title?: Title12;
+  layout: Layout;
 }
 /**
  *
@@ -2599,8 +3160,8 @@ export interface Layout {
 export interface Layout1 {
   h: H;
   w: W;
-  x: X;
-  y: Y;
+  x: X1;
+  y: Y1;
   minH?: Minh;
   minW?: Minw;
 }
@@ -2608,19 +3169,21 @@ export interface Layout1 {
  * Histogram widget configuration.
  */
 export interface WidgetHistogram {
-  title?: Title3;
-  type?: Type2;
-  layout: Layout2;
-  quantity?: Quantity3;
-  x: X1;
-  y: Y1;
+  type: Type11;
+  quantity?: Quantity7;
   /**
-   * Statistics scaling.
+   * @deprecated
    */
-  scale?: ScaleEnum & string;
-  autorange?: Autorange;
-  showinput?: Showinput1;
-  nbins: Nbins;
+  scale?: ScaleEnum;
+  show_input?: ShowInput3;
+  showinput?: Showinput3;
+  x: X2;
+  y: Y2;
+  autorange?: Autorange1;
+  n_bins?: NBins1;
+  nbins?: Nbins1;
+  title?: Title13;
+  layout: Layout2;
 }
 /**
  *
@@ -2632,39 +3195,18 @@ export interface Layout2 {
   [k: string]: Layout1;
 }
 /**
- * Configuration for a plot axis with limited scaling options.
- */
-export interface Axis {
-  title?: Title4;
-  unit?: Unit1;
-  quantity: Quantity4;
-  /**
-   * Defines the axis scaling. Defaults to linear scaling.
-   */
-  scale?: ScaleEnum & string;
-}
-/**
- * Basic configuration for a plot axis.
- */
-export interface AxisScale {
-  /**
-   * Defines the axis scaling. Defaults to linear scaling.
-   */
-  scale?: ScaleEnum & string;
-}
-/**
  * Scatter plot widget configuration.
  */
 export interface WidgetScatterPlot {
-  title?: Title5;
-  type?: Type3;
+  title?: Title14;
+  type: Type12;
   layout: Layout3;
-  x: X2;
-  y: Y2;
+  x: X3;
+  y: Y3;
   markers?: Markers;
   color?: Color1;
-  size?: Size;
-  autorange?: Autorange1;
+  size?: Size1;
+  autorange?: Autorange2;
 }
 /**
  *
@@ -2679,9 +3221,10 @@ export interface Layout3 {
  * Configuration for a plot axis with limited scaling options.
  */
 export interface AxisLimitedScale {
-  title?: Title6;
+  title?: Title15;
   unit?: Unit2;
-  quantity: Quantity5;
+  quantity?: Quantity8;
+  search_quantity: SearchQuantity5;
   /**
    * Defines the axis scaling. Defaults to linear scaling.
    */
@@ -2694,17 +3237,18 @@ export interface Markers1 {
   color?: Color;
 }
 /**
- * Periodic table widget configuration.
+ * Deprecated copy of WidgetScatterPlot with a misspelled type.
  */
-export interface WidgetPeriodicTable {
-  title?: Title7;
-  type?: Type4;
+export interface WidgetScatterPlotDeprecated {
+  title?: Title16;
+  type: Type13;
   layout: Layout4;
-  quantity: Quantity6;
-  /**
-   * Statistics scaling.
-   */
-  scale: ScaleEnum;
+  x: X4;
+  y: Y4;
+  markers?: Markers2;
+  color?: Color2;
+  size?: Size2;
+  autorange?: Autorange3;
 }
 /**
  *
@@ -2713,6 +3257,52 @@ export interface WidgetPeriodicTable {
  *
  */
 export interface Layout4 {
+  [k: string]: Layout1;
+}
+/**
+ * Periodic table widget configuration.
+ */
+export interface WidgetPeriodicTable {
+  type: Type14;
+  quantity?: Quantity9;
+  search_quantity: SearchQuantity6;
+  /**
+   * Statistics scaling.
+   */
+  scale?: ScaleEnum & string;
+  title?: Title17;
+  layout: Layout5;
+}
+/**
+ *
+ *         Defines widget size and grid positioning for different breakpoints. The
+ *         following breakpoints are supported: `sm`, `md`, `lg`, `xl` and `xxl`.
+ *
+ */
+export interface Layout5 {
+  [k: string]: Layout1;
+}
+/**
+ * Deprecated copy of WidgetPeriodicTable with a misspelled type.
+ */
+export interface WidgetPeriodicTableDeprecated {
+  type: Type15;
+  quantity?: Quantity10;
+  search_quantity: SearchQuantity7;
+  /**
+   * Statistics scaling.
+   */
+  scale?: ScaleEnum & string;
+  title?: Title18;
+  layout: Layout6;
+}
+/**
+ *
+ *         Defines widget size and grid positioning for different breakpoints. The
+ *         following breakpoints are supported: `sm`, `md`, `lg`, `xl` and `xxl`.
+ *
+ */
+export interface Layout6 {
   [k: string]: Layout1;
 }
 /**
@@ -2738,7 +3328,7 @@ export interface FiltersLocked {}
  *  - `free_text`: For inexact, free-text queries. Requires that a set of keywords has been filled in the entry.
  */
 export interface SearchSyntaxes1 {
-  exclude?: Exclude9;
+  exclude?: Exclude10;
 }
 /**
  * NORTH (NOMAD Remote Tools Hub) UI configuration.
@@ -2750,8 +3340,8 @@ export interface NORTHUI {
  * Controls the availability of example uploads.
  */
 export interface ExampleUploads1 {
-  include?: Include9;
-  exclude?: Exclude10;
+  include?: Include10;
+  exclude?: Exclude11;
 }
 export interface Plugins {
   entry_points: EntryPoints;
@@ -2762,14 +3352,14 @@ export interface Plugins {
  * elements and defining the configuration of each element.
  */
 export interface EntryPoints1 {
-  include?: Include10;
-  exclude?: Exclude11;
-  options?: Options9;
+  include?: Include11;
+  exclude?: Exclude12;
+  options?: Options10;
 }
 /**
  * The available plugin entry points.
  */
-export interface Options9 {
+export interface Options10 {
   [k: string]:
     | Schema
     | Normalizer
@@ -2788,7 +3378,7 @@ export interface Schema {
   plugin_type?: PluginType;
   id?: Id;
   name: Name2;
-  description?: Description3;
+  description?: Description4;
   plugin_documentation_url?: PluginDocumentationUrl;
   plugin_source_code_url?: PluginSourceCodeUrl;
   python_package: PythonPackage;
@@ -2802,7 +3392,7 @@ export interface Normalizer {
   plugin_type?: PluginType1;
   id?: Id1;
   name: Name3;
-  description?: Description4;
+  description?: Description5;
   plugin_documentation_url?: PluginDocumentationUrl1;
   plugin_source_code_url?: PluginSourceCodeUrl1;
   python_package: PythonPackage1;
@@ -2821,7 +3411,7 @@ export interface Parser {
   plugin_type?: PluginType2;
   id?: Id2;
   name: Name4;
-  description?: Description5;
+  description?: Description6;
   plugin_documentation_url?: PluginDocumentationUrl2;
   plugin_source_code_url?: PluginSourceCodeUrl2;
   python_package: PythonPackage2;
@@ -2846,9 +3436,16 @@ export interface Parser {
  *
  *         Is used to match structured data files like JSON, HDF5 or csv/excel files. In case of a csv/excel file
  *         for example, in order to check if certain columns exist in a given sheet, one can set this attribute to
- *         `{'<sheet name>': {'__has_all_keys': [<column names>]}}`. In case the csv/excel file contains comments that
+ *         `'__has_all_keys': [<column names>]`. In case the csv/excel file contains comments that
  *         are supposed to be ignored, use this reserved key-value pair
- *         `'__comment_symbol': '<symbol>'` at the top level of the dict right next to the <sheet name>.
+ *         `'__has_comment': '<symbol>'` at the top level of the dictionary. Also in order to check if a certain
+ *         sheet name with specific column names exist, one may set this attribute to:
+ *         {'<sheet name>': {'__has_all_keys': [<column names>]}}.
+ *         Available options are:
+ *         <i>__has_key: str<i>
+ *         <i>__has_all_keys: List[str]<i>
+ *         <i>__has_only_keys: List[str]<i>
+ *         <i>__has_comment: str<i> (only for csv/xlsx files)
  *
  */
 export interface MainfileContentsDict {}
@@ -2864,7 +3461,7 @@ export interface SchemaPackageEntryPoint {
   id?: Id3;
   entry_point_type?: EntryPointType;
   name?: Name5;
-  description?: Description6;
+  description?: Description7;
   plugin_package?: PluginPackage;
 }
 /**
@@ -2874,7 +3471,7 @@ export interface ParserEntryPoint {
   id?: Id4;
   entry_point_type?: EntryPointType1;
   name?: Name6;
-  description?: Description7;
+  description?: Description8;
   plugin_package?: PluginPackage1;
   level?: Level4;
   aliases?: Aliases;
@@ -2900,7 +3497,7 @@ export interface NormalizerEntryPoint {
   id?: Id5;
   entry_point_type?: EntryPointType2;
   name?: Name7;
-  description?: Description8;
+  description?: Description9;
   plugin_package?: PluginPackage2;
   level?: Level5;
 }
@@ -2911,7 +3508,7 @@ export interface AppEntryPoint {
   id?: Id6;
   entry_point_type?: EntryPointType3;
   name?: Name8;
-  description?: Description9;
+  description?: Description10;
   plugin_package?: PluginPackage3;
   app: App1;
 }
@@ -2922,11 +3519,11 @@ export interface ExampleUploadEntryPoint {
   id?: Id7;
   entry_point_type?: EntryPointType4;
   name?: Name9;
-  description: Description10;
+  description: Description11;
   plugin_package?: PluginPackage4;
   category: Category1;
-  title: Title8;
-  path?: Path2;
+  title: Title19;
+  path?: Path3;
   url?: Url1;
   local_path?: LocalPath;
 }
@@ -2937,7 +3534,7 @@ export interface APIEntryPoint {
   id?: Id8;
   entry_point_type?: EntryPointType5;
   name?: Name10;
-  description?: Description11;
+  description?: Description12;
   plugin_package?: PluginPackage5;
   prefix?: Prefix1;
 }
@@ -2952,7 +3549,7 @@ export interface PluginPackages {
 }
 export interface PluginPackage6 {
   name: Name11;
-  description?: Description12;
+  description?: Description13;
   version?: Version1;
   homepage?: Homepage1;
   documentation?: Documentation;
