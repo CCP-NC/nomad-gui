@@ -145,6 +145,7 @@ function useLoadRouteData(
 }
 
 function useRouteMatch(route: Route, {path, rawSearch}: Location) {
+  const {user} = useAuth()
   const normalizedRoute = useMemo(() => normalizeRoute(route), [route])
   const fullMatch = useMemo(() => {
     const fullMatch = matchRoute(
@@ -161,6 +162,7 @@ function useRouteMatch(route: Route, {path, rawSearch}: Location) {
         ...routeMatch,
         location: path,
         rawSearch,
+        user: user ?? undefined,
       }
       const search = route.validateSearch?.(props) || {}
       result.push({
@@ -170,10 +172,11 @@ function useRouteMatch(route: Route, {path, rawSearch}: Location) {
           ...(result[result.length - 1]?.search || {}),
           ...search,
         },
+        user: user ?? undefined,
       })
     }
     return result
-  }, [path, normalizedRoute, rawSearch])
+  }, [path, normalizedRoute, rawSearch, user])
 
   return useMemo(
     () =>

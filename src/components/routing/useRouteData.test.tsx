@@ -1,10 +1,13 @@
 import {act, render, screen} from '@testing-library/react'
+import {AuthContextProps} from 'react-oidc-context'
 import {MockedFunction, expect, it, vi} from 'vitest'
 
+import * as useAuth from '../../hooks/useAuth'
 import {GraphResponse} from '../../models/graphResponseModels'
 import * as api from '../../utils/api'
 import {renderCount} from '../../utils/test.helper'
 import {JSONObject} from '../../utils/types'
+import {assert} from '../../utils/utils'
 import Outlet from './Outlet'
 import Router from './Router'
 import loader from './loader'
@@ -12,9 +15,13 @@ import {Route} from './types'
 import useRouteData from './useRouteData'
 
 let mockedApi: MockedFunction<typeof api.graphApi>
+let mockedAuth: MockedFunction<typeof useAuth.default>
 
 beforeEach(() => {
   mockedApi = vi.spyOn(api, 'graphApi') as MockedFunction<typeof api.graphApi>
+  mockedAuth = vi.spyOn(useAuth, 'default') as MockedFunction<
+    typeof useAuth.default
+  >
 })
 
 afterEach(() => {
@@ -25,14 +32,18 @@ describe('useRouteData', () => {
   it('should render data with useRouteData', async () => {
     const dataRoute: Route<JSONObject, JSONObject, {key: string}> = {
       path: 'child',
-      validateSearch: ({rawSearch}) => {
+      validateSearch: ({rawSearch, user}) => {
+        assert(user?.profile.sub === 'user_id', 'User should be available')
         return {
           key: rawSearch.key || 'q',
         }
       },
-      request: ({search}) => ({
-        [search.key]: '*',
-      }),
+      request: ({search, user}) => {
+        assert(user?.profile.sub === 'user_id', 'User should be available')
+        return {
+          [search.key]: '*',
+        }
+      },
       component: Component,
     }
     const route: Route = {
@@ -55,6 +66,9 @@ describe('useRouteData', () => {
     mockedApi.mockResolvedValue({
       parent: {child: {q: 'test_value'}},
     } as GraphResponse)
+    mockedAuth.mockReturnValue({
+      user: {profile: {sub: 'user_id'}},
+    } as AuthContextProps)
 
     render(<Router route={route} loader={loader} />)
     expect(await screen.findByText('key: q')).toBeInTheDocument()
@@ -62,7 +76,7 @@ describe('useRouteData', () => {
     expect(mockedApi).toBeCalledTimes(1)
     expect(mockedApi).toHaveBeenCalledWith(
       {parent: {child: {q: '*'}}},
-      undefined,
+      useAuth.default().user,
     )
 
     mockedApi.mockResolvedValue({
@@ -74,7 +88,7 @@ describe('useRouteData', () => {
     expect(mockedApi).toBeCalledTimes(2)
     expect(mockedApi).toHaveBeenCalledWith(
       {parent: {child: {o: '*'}}},
-      undefined,
+      useAuth.default().user,
     )
   })
 

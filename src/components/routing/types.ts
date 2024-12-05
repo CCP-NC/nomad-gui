@@ -56,6 +56,11 @@ export type RouteMatch<
    * The data loaded for the current route segment.
    */
   response?: DefaultToObject<Response>
+
+  /**
+   * The user object from the oidc-client-js library representing the logged in user.
+   */
+  user?: User
 }
 
 export type ValidateSearchParams<
