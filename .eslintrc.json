@@ -13,7 +13,8 @@
     "mdx/language-mapper": {},
     "react": {
       "version": "detect"
-    }
+    },
+    "typescript.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBraces": false
   },
   "rules": {
     "semi": ["error", "never"],

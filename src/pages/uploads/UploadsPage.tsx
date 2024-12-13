@@ -5,14 +5,11 @@ import NavItem from '../../components/navigation/NavItem'
 import RecentNav from '../../components/navigation/RecentNav'
 import useSelect from '../../components/navigation/useSelect'
 import Page, {PageActions, PageTitle} from '../../components/page/Page'
-import Link from '../../components/routing/Link'
-import useRoute from '../../components/routing/useRoute'
 import UploadsActions from './UploadsActions'
 import UploadsTable from './UploadsTable'
 import UploadsTableFilterMenu from './UploadsTableFilterMenu'
 
 export default function UploadsPage() {
-  const {url} = useRoute()
   const {isPage, pageVariant} = useSelect()
 
   return (
@@ -21,18 +18,11 @@ export default function UploadsPage() {
       navigation={
         <Nav>
           <NavItem label='projects' selected />
-          {isPage && (
-            <NavItem
-              label='groups'
-              component={Link}
-              to={url({path: '../groups'})}
-            />
-          )}
           <Divider />
           <RecentNav
             label='Recently viewed projects'
-            scope={'global'}
-            storageKey={'uploads'}
+            scope='global'
+            storageKey='uploads'
           />
         </Nav>
       }

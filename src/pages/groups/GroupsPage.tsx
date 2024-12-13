@@ -1,28 +1,21 @@
-import {components} from '../../components/markdown/components'
-import Nav from '../../components/navigation/Nav'
-import NavItem from '../../components/navigation/NavItem'
-import Page from '../../components/page/Page'
-import Link from '../../components/routing/Link'
-import useRoute from '../../components/routing/useRoute'
-import GroupsPageContent from './GroupsPageContent.mdx'
+import useSelect from '../../components/navigation/useSelect'
+import Page, {PageActions} from '../../components/page/Page'
+import GroupsActions from './GroupsActions'
+import {GroupsTable} from './GroupsTable'
+import GroupsTableFilterMenu from './GroupsTableFilterMenu'
 
 export default function GroupsPage() {
-  const {url} = useRoute()
+  const {pageVariant} = useSelect()
 
   return (
     <Page
-      navigation={
-        <Nav>
-          <NavItem
-            label='projects'
-            component={Link}
-            to={url({path: '../uploads'})}
-          />
-          <NavItem label='groups' selected />
-        </Nav>
-      }
+      variant={pageVariant}
+      title='Groups'
+      subtitle='Manage your user groups here. Projects can also be shared with groups instead of single users.'
     >
-      <GroupsPageContent components={components} />
+      <PageActions leftActions={<GroupsActions />} />
+      <GroupsTableFilterMenu />
+      <GroupsTable />
     </Page>
   )
 }

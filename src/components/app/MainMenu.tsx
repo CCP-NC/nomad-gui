@@ -12,7 +12,15 @@ import * as React from 'react'
 
 import {SxProps} from '../../utils/types'
 import useDevTools from '../devTools/useDevTools'
-import {Analyze, Dev, Explore, Manage, Menu, ToggleColorMode} from '../icons'
+import {
+  Analyze,
+  Dev,
+  Explore,
+  Group,
+  Manage,
+  Menu,
+  ToggleColorMode,
+} from '../icons'
 import Link from '../routing/Link'
 import useRoute from '../routing/useRoute'
 import {Logo} from '../theme/Theme'
@@ -211,6 +219,15 @@ export default function MainMenu() {
         />
       </List>
       <List>
+        <MainMenuItem
+          label='Groups'
+          open={open}
+          icon={<Group />}
+          component={Link}
+          to='/groups'
+          active={matches('/groups')}
+        />
+        <Divider />
         <MainMenuItem
           label='Dev tools'
           open={open}

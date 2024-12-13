@@ -667,6 +667,23 @@ export type Requests = string;
 export type NomadLab = string;
 export type MErrors8 = Error[];
 export type MErrors9 = Error[];
+export type MErrors10 = Error[];
+/**
+ * Search groups by their full id.
+ */
+export type GroupId = string[];
+/**
+ * Search groups by their owner or members ids.
+ */
+export type UserId3 = string;
+/**
+ * Search groups by parts of their name.
+ */
+export type SearchTerms = string[];
+export type GroupId1 = string;
+export type GroupName = string;
+export type Members = UserResponse[];
+export type MErrors11 = Error[];
 
 export interface GraphResponse {
   users?: UsersResponse;
@@ -675,6 +692,7 @@ export interface GraphResponse {
   datasets?: DatasetsResponse;
   search?: SearchResponse;
   metainfo?: MetainfoResponse;
+  groups?: GroupsResponse;
 }
 export interface UsersResponse {
   m_errors?: MErrors;
@@ -1016,3 +1034,24 @@ export interface MetainfoResponseOptions {
   query?: MetainfoQuery;
 }
 export interface MetainfoQuery {}
+export interface GroupsResponse {
+  m_errors?: MErrors10;
+  m_response?: GroupResponseOptions;
+  [k: string]: GroupResponse | "*" | GroupResponseOptions;
+}
+export interface GroupResponseOptions {
+  pagination?: PaginationResponse;
+  query?: UserGroupQuery;
+}
+export interface UserGroupQuery {
+  group_id?: GroupId;
+  user_id?: UserId3;
+  search_terms?: SearchTerms;
+}
+export interface GroupResponse {
+  group_id?: GroupId1;
+  group_name?: GroupName;
+  owner?: UserResponse;
+  members?: Members;
+  m_errors?: MErrors11;
+}

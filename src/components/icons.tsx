@@ -13,6 +13,7 @@ import DatasetIcon from '@mui/icons-material/Dataset'
 import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import GroupIcon from '@mui/icons-material/Group'
 import HelpIcon from '@mui/icons-material/Help'
 import LinkIcon from '@mui/icons-material/Link'
 import LinkOffIcon from '@mui/icons-material/LinkOff'
@@ -64,6 +65,7 @@ export const View = VisibilityIcon
 export const Help = HelpIcon
 export const Dataset = DatasetIcon
 export const Pin = PushPinIcon
+export const Group = GroupIcon
 
 export function ToggleColorMode() {
   const theme = useTheme()

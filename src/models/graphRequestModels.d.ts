@@ -301,12 +301,13 @@ export type InheritFromParent = boolean;
  */
 export type Pagination =
   | {}
-  | RawDirPagination
   | DatasetPagination
-  | UploadProcDataPagination
-  | MetadataPagination
   | EntryProcDataPagination
-  | MetainfoPagination;
+  | MetadataPagination
+  | MetainfoPagination
+  | RawDirPagination
+  | UploadProcDataPagination
+  | UserGroupPagination;
 /**
  * The page size, e.g. the maximum number of items contained in one response.
  * A `page_size` of 0 will return no results.
@@ -364,8 +365,13 @@ export type PageOffset2 = number;
  */
 export type PageSize3 = number;
 /**
- * The results are ordered by the values of this field. If omitted, default
- * ordering is applied.
+ * The results are ordered by the values of this field. You can order
+ * by any indexed scalar value, or one following two special fields:
+ *
+ *  - `_score`: Sorts by relevance score.
+ *  - `_doc`: Use when sorting does not matter, gives the best performance.
+ *
+ * If omitted, default ordering is applied.
  */
 export type OrderBy3 = string;
 /**
@@ -386,27 +392,20 @@ export type OrderBy3 = string;
  */
 export type PageAfterValue3 = string;
 /**
- * The number of the page (1-based). When provided in a request, this attribute
- * can be used instead of `page_after_value` to jump to a particular results page.
+ * For simple, index-based pagination, this should contain the number of the
+ * requested page (1-based). When provided in a request, this attribute can be
+ * used instead of `page_after_value` to jump to a particular results page.
  *
- * **NOTE #1**: the option to request pages by submitting the `page` number is
- * limited. There are api calls where this attribute cannot be used for indexing,
- * or where it can only be used partially. **If you want to just iterate through
- * all the results, always use the `page_after_value` and `next_page_after_value`!**
- *
- * **NOTE #2**: Only one, `page`, `page_offset` or `page_after_value`, can be used.
+ * However, you can only retrieve up to the 10.000th entry with a page number.
+ * Only one, `page`, `page_offset` or `page_after_value`, can be used.
  */
 export type Page3 = number;
 /**
- * The number of skipped entries. When provided in a request, this attribute
- * can be used instead of `page_after_value` to jump to a particular results page.
+ * Return the page that follows the given number of entries. Overwrites
+ * `page` and `page_after_value`.
  *
- * **NOTE #1**: the option to request pages by submitting the `page_offset` number is
- * limited. There are api calls where this attribute cannot be used for indexing,
- * or where it can only be used partially. **If you want to just iterate through
- * all the results, always use the `page_after_value` and `next_page_after_value`!**
- *
- * **NOTE #2**: Only one, `page`, `page_offset` or `page_after_value`, can be used.
+ * However, you can only retrieve up to the 10.000th entry.
+ * Only one, `page`, `page_offset` or `page_after_value`, can be used.
  */
 export type PageOffset3 = number;
 /**
@@ -415,13 +414,8 @@ export type PageOffset3 = number;
  */
 export type PageSize4 = number;
 /**
- * The results are ordered by the values of this field. You can order
- * by any indexed scalar value, or one following two special fields:
- *
- *  - `_score`: Sorts by relevance score.
- *  - `_doc`: Use when sorting does not matter, gives the best performance.
- *
- * If omitted, default ordering is applied.
+ * The results are ordered by the values of this field. If omitted, default
+ * ordering is applied.
  */
 export type OrderBy4 = string;
 /**
@@ -442,20 +436,27 @@ export type OrderBy4 = string;
  */
 export type PageAfterValue4 = string;
 /**
- * For simple, index-based pagination, this should contain the number of the
- * requested page (1-based). When provided in a request, this attribute can be
- * used instead of `page_after_value` to jump to a particular results page.
+ * The number of the page (1-based). When provided in a request, this attribute
+ * can be used instead of `page_after_value` to jump to a particular results page.
  *
- * However, you can only retrieve up to the 10.000th entry with a page number.
- * Only one, `page`, `page_offset` or `page_after_value`, can be used.
+ * **NOTE #1**: the option to request pages by submitting the `page` number is
+ * limited. There are api calls where this attribute cannot be used for indexing,
+ * or where it can only be used partially. **If you want to just iterate through
+ * all the results, always use the `page_after_value` and `next_page_after_value`!**
+ *
+ * **NOTE #2**: Only one, `page`, `page_offset` or `page_after_value`, can be used.
  */
 export type Page4 = number;
 /**
- * Return the page that follows the given number of entries. Overwrites
- * `page` and `page_after_value`.
+ * The number of skipped entries. When provided in a request, this attribute
+ * can be used instead of `page_after_value` to jump to a particular results page.
  *
- * However, you can only retrieve up to the 10.000th entry.
- * Only one, `page`, `page_offset` or `page_after_value`, can be used.
+ * **NOTE #1**: the option to request pages by submitting the `page_offset` number is
+ * limited. There are api calls where this attribute cannot be used for indexing,
+ * or where it can only be used partially. **If you want to just iterate through
+ * all the results, always use the `page_after_value` and `next_page_after_value`!**
+ *
+ * **NOTE #2**: Only one, `page`, `page_offset` or `page_after_value`, can be used.
  */
 export type PageOffset4 = number;
 /**
@@ -510,22 +511,92 @@ export type Page5 = number;
  */
 export type PageOffset5 = number;
 /**
+ * The page size, e.g. the maximum number of items contained in one response.
+ * A `page_size` of 0 will return no results.
+ */
+export type PageSize6 = number;
+/**
+ * The results are ordered by the values of this field. If omitted, default
+ * ordering is applied.
+ */
+export type OrderBy6 = string;
+/**
+ * This attribute defines the position after which the page begins, and is used
+ * to navigate through the total list of results.
+ *
+ * When requesting the first page, no value should be provided for
+ * `page_after_value`. Each response will contain a value `next_page_after_value`,
+ * which can be used to obtain the next page (by setting `page_after_value` in
+ * your next request to this value).
+ *
+ * The field is encoded as a string, and the format of `page_after_value` and
+ * `next_page_after_value` depends on which API method is used.
+ *
+ * Some API functions additionally allows a simplified navigation, by specifying
+ * the page number in the key `page`. It is however always possible to use
+ * `page_after_value` and `next_page_after_value` to iterate through the results.
+ */
+export type PageAfterValue6 = string;
+/**
+ * The number of the page (1-based). When provided in a request, this attribute
+ * can be used instead of `page_after_value` to jump to a particular results page.
+ *
+ * **NOTE #1**: the option to request pages by submitting the `page` number is
+ * limited. There are api calls where this attribute cannot be used for indexing,
+ * or where it can only be used partially. **If you want to just iterate through
+ * all the results, always use the `page_after_value` and `next_page_after_value`!**
+ *
+ * **NOTE #2**: Only one, `page`, `page_offset` or `page_after_value`, can be used.
+ */
+export type Page6 = number;
+/**
+ * The number of skipped entries. When provided in a request, this attribute
+ * can be used instead of `page_after_value` to jump to a particular results page.
+ *
+ * **NOTE #1**: the option to request pages by submitting the `page_offset` number is
+ * limited. There are api calls where this attribute cannot be used for indexing,
+ * or where it can only be used partially. **If you want to just iterate through
+ * all the results, always use the `page_after_value` and `next_page_after_value`!**
+ *
+ * **NOTE #2**: Only one, `page`, `page_offset` or `page_after_value`, can be used.
+ */
+export type PageOffset6 = number;
+/**
  *
  *         The query configuration used for either mongo or elastic search.
  *         This setting does not propagate to its children.
  *         It can only be defined at the root levels including Token.ENTRIES, Token.UPLOADS and 'm_datasets'.
  *         For Token.ENTRIES, the query is used in elastic search. It must comply with `WithQuery`.
  *         For Token.UPLOADS, the query is used in mongo search. It must comply with `UploadProcDataQuery`.
- *         For 'm_datasets', the query is used in mongo search. It must comply with `DatasetQuery`.
+ *         For Token.DATASETS, the query is used in mongo search. It must comply with `DatasetQuery`.
+ *         For Token.GROUPS, the query is used in mongo search. It must comply with `UserGroupQuery`.
  *
  */
-export type Query = {} | DatasetQuery | UploadProcDataQuery | Metadata | EntryQuery | MetainfoQuery;
+export type Query = {} | DatasetQuery | EntryQuery | Metadata | MetainfoQuery | UploadProcDataQuery | UserGroupQuery;
 export type DatasetId = string;
 export type DatasetName = string;
 export type UserId1 = string[];
 export type DatasetType = string;
 export type Doi = string;
 export type Prefix = string;
+/**
+ *
+ *     Provide a list of regex patterns to match the mainfile. Case sensitive.
+ *
+ */
+export type Mainfile = string[];
+/**
+ *
+ *     Provide a list of regex patterns to match the parser names. Case sensitive.
+ *
+ */
+export type ParserName1 = string[];
+/**
+ *
+ *     Provide a list of regex patterns to match the references. Case sensitive.
+ *
+ */
+export type References = string[];
 /**
  * The `owner` allows to limit the scope of the search based on entry ownership.
  * This is useful if you only want to search among all publicly downloadable
@@ -833,7 +904,7 @@ export type Pagination1 = AggregationPagination;
  * The page size, e.g. the maximum number of items contained in one response.
  * A `page_size` of 0 will return no results.
  */
-export type PageSize6 = number;
+export type PageSize7 = number;
 /**
  * Either the string "count", "value", or the name of a quantity. If omitted the buckets
  * will be ordered by the item "count".
@@ -848,7 +919,7 @@ export type PageSize6 = number;
  * the aggregation quantity to `order_by`. The result will be the same, because
  * the bucket values are the quantity values.
  */
-export type OrderBy6 = string;
+export type OrderBy7 = string;
 /**
  * This attribute defines the position after which the page begins, and is used
  * to navigate through the total list of results.
@@ -865,7 +936,7 @@ export type OrderBy6 = string;
  * the page number in the key `page`. It is however always possible to use
  * `page_after_value` and `next_page_after_value` to iterate through the results.
  */
-export type PageAfterValue6 = string;
+export type PageAfterValue7 = string;
 /**
  * The number of the page (1-based). When provided in a request, this attribute
  * can be used instead of `page_after_value` to jump to a particular results page.
@@ -877,7 +948,7 @@ export type PageAfterValue6 = string;
  *
  * **NOTE #2**: Only one, `page`, `page_offset` or `page_after_value`, can be used.
  */
-export type Page6 = number;
+export type Page7 = number;
 /**
  * The number of skipped entries. When provided in a request, this attribute
  * can be used instead of `page_after_value` to jump to a particular results page.
@@ -889,7 +960,7 @@ export type Page6 = number;
  *
  * **NOTE #2**: Only one, `page`, `page_offset` or `page_after_value`, can be used.
  */
-export type PageOffset6 = number;
+export type PageOffset7 = number;
 /**
  * The amount of aggregation values is limited. This allows you to configure the
  * maximum number of aggregated values to return. If you need to exaust all
@@ -1156,23 +1227,17 @@ export type Statistics = StatisticsAggregation;
  */
 export type Metrics4 = string[];
 /**
- *
- *     Provide a list of regex patterns to match the mainfile. Case sensitive.
- *
+ * Search groups by their full id.
  */
-export type Mainfile = string[];
+export type GroupId = string[];
 /**
- *
- *     Provide a list of regex patterns to match the parser names. Case sensitive.
- *
+ * Search groups by their owner or members ids.
  */
-export type ParserName1 = string[];
+export type UserId2 = string;
 /**
- *
- *     Provide a list of regex patterns to match the references. Case sensitive.
- *
+ * Search groups by parts of their name.
  */
-export type References = string[];
+export type SearchTerms = string[];
 export type Path = "*";
 export type Size2 = "*";
 export type MIs1 = "Directory";
@@ -1180,12 +1245,15 @@ export type MDef = "*";
 export type MDefId = "*";
 export type DatasetId1 = "*";
 export type DatasetName1 = "*";
-export type UserId2 = "*";
+export type UserId3 = "*";
 export type Doi1 = "*";
 export type Pid = "*";
 export type DatasetCreateTime = "*";
 export type DatasetModifiedTime = "*";
 export type DatasetType1 = "*";
+export type GroupId1 = "*";
+export type GroupName = "*";
+export type Members = "*";
 
 export interface GraphRequest {
   users?: UsersRequest;
@@ -1194,6 +1262,7 @@ export interface GraphRequest {
   datasets?: DatasetsRequest;
   search?: SearchRequest;
   metainfo?: MetainfoRequest;
+  groups?: GroupsRequest;
 }
 export interface UsersRequest {
   [k: string]: UserRequest | "*";
@@ -1381,7 +1450,7 @@ export interface RequestConfig {
 /**
  * Defines the order, size, and page of results.
  */
-export interface RawDirPagination {
+export interface DatasetPagination {
   page_size?: PageSize2;
   order_by?: OrderBy2;
   /**
@@ -1396,7 +1465,7 @@ export interface RawDirPagination {
 /**
  * Defines the order, size, and page of results.
  */
-export interface DatasetPagination {
+export interface MetadataPagination {
   page_size?: PageSize3;
   order_by?: OrderBy3;
   /**
@@ -1411,7 +1480,7 @@ export interface DatasetPagination {
 /**
  * Defines the order, size, and page of results.
  */
-export interface MetadataPagination {
+export interface MetainfoPagination {
   page_size?: PageSize4;
   order_by?: OrderBy4;
   /**
@@ -1426,7 +1495,7 @@ export interface MetadataPagination {
 /**
  * Defines the order, size, and page of results.
  */
-export interface MetainfoPagination {
+export interface RawDirPagination {
   page_size?: PageSize5;
   order_by?: OrderBy5;
   /**
@@ -1438,6 +1507,21 @@ export interface MetainfoPagination {
   page?: Page5;
   page_offset?: PageOffset5;
 }
+/**
+ * Defines the order, size, and page of results.
+ */
+export interface UserGroupPagination {
+  page_size?: PageSize6;
+  order_by?: OrderBy6;
+  /**
+   * The ordering direction of the results based on `order_by`. Its either
+   * ascending `asc` or descending `desc`. Default is `asc`.
+   */
+  order?: Direction & string;
+  page_after_value?: PageAfterValue6;
+  page?: Page6;
+  page_offset?: PageOffset6;
+}
 export interface DatasetQuery {
   dataset_id?: DatasetId;
   dataset_name?: DatasetName;
@@ -1445,6 +1529,11 @@ export interface DatasetQuery {
   dataset_type?: DatasetType;
   doi?: Doi;
   prefix?: Prefix;
+}
+export interface EntryQuery {
+  mainfile?: Mainfile;
+  parser_name?: ParserName1;
+  references?: References;
 }
 export interface Metadata {
   owner?: Owner & string;
@@ -1525,16 +1614,16 @@ export interface TermsAggregation {
  * Defines the order, size, and page of results.
  */
 export interface AggregationPagination {
-  page_size?: PageSize6;
-  order_by?: OrderBy6;
+  page_size?: PageSize7;
+  order_by?: OrderBy7;
   /**
    * The ordering direction of the results based on `order_by`. Its either
    * ascending `asc` or descending `desc`. Default is `asc`.
    */
   order?: Direction & string;
-  page_after_value?: PageAfterValue6;
-  page?: Page6;
-  page_offset?: PageOffset6;
+  page_after_value?: PageAfterValue7;
+  page?: Page7;
+  page_offset?: PageOffset7;
 }
 export interface AggregatedEntities {
   size?: Size1;
@@ -1572,12 +1661,12 @@ export interface MinMaxAggregation {
 export interface StatisticsAggregation {
   metrics?: Metrics4;
 }
-export interface EntryQuery {
-  mainfile?: Mainfile;
-  parser_name?: ParserName1;
-  references?: References;
-}
 export interface MetainfoQuery {}
+export interface UserGroupQuery {
+  group_id?: GroupId;
+  user_id?: UserId2;
+  search_terms?: SearchTerms;
+}
 export interface DirectoryRequest {
   m_is?: MIs1;
   m_request?: RequestConfig;
@@ -1609,7 +1698,7 @@ export interface DatasetRequestOptions {
 export interface DatasetRequest {
   dataset_id?: DatasetId1;
   dataset_name?: DatasetName1;
-  user_id?: UserId2;
+  user_id?: UserId3;
   doi?: Doi1;
   pid?: Pid;
   dataset_create_time?: DatasetCreateTime;
@@ -1630,4 +1719,18 @@ export interface MetainfoRequest {
 export interface MetainfoRequestOptions {
   pagination?: MetainfoPagination;
   query?: MetainfoQuery;
+}
+export interface GroupsRequest {
+  m_request?: GroupRequestOptions;
+  [k: string]: GroupRequest | "*" | GroupRequestOptions;
+}
+export interface GroupRequestOptions {
+  pagination?: UserGroupPagination;
+  query?: UserGroupQuery;
+}
+export interface GroupRequest {
+  group_id?: GroupId1;
+  group_name?: GroupName;
+  owner?: UserRequest;
+  members?: Members;
 }
