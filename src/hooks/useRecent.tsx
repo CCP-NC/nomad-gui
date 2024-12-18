@@ -39,6 +39,15 @@ export default function useRecent<T>(
   remove: (key: string) => void
   reset: () => void
 } {
+  // TODO This temporary disabling return statement should be removed once this
+  // issue is fixed: https://gitlab.mpcdf.mpg.de/nomad-lab/nomad-gui/-/issues/59
+  return {
+    add: () => {},
+    recent: () => [],
+    remove: () => {},
+    reset: () => {},
+  }
+
   const [recentStorage, setStorage, reset] = useSortedStorage<WithTime<T>>(
     scope,
     key,
