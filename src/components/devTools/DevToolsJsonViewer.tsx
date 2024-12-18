@@ -1,5 +1,7 @@
 import {Box} from '@mui/material'
-import {JsonViewer, JsonViewerProps, defineDataType} from '@textea/json-viewer'
+import {JsonViewerProps, defineDataType} from '@textea/json-viewer'
+
+import JsonViewer from '../fileviewer/JsonViewer'
 
 const otherDataType = defineDataType({
   is: (value) => {

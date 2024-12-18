@@ -1,34 +1,9 @@
-import {
-  Box,
-  Divider,
-  Paper,
-  Tab,
-  Tabs,
-  ThemeProvider,
-  createTheme,
-} from '@mui/material'
+import {Box, Divider, Paper, Tab, Tabs} from '@mui/material'
 import {Resizable} from 're-resizable'
 import React, {PropsWithChildren, useCallback, useMemo, useState} from 'react'
 
 import {SxProps} from '../../utils/types'
 import {DevToolsContextValue, devToolsContext} from './useDevTools'
-
-const devToolsTheme = createTheme({
-  typography: {
-    fontFamily: 'sans-serif',
-    fontSize: 10,
-  },
-  spacing: 6,
-  palette: {
-    mode: 'light',
-    primary: {
-      main: '#E00',
-    },
-    secondary: {
-      main: '#EEE',
-    },
-  },
-})
 
 type DevToolsContainerProps = PropsWithChildren & {
   defaultSize?: {width: number; height: number}
@@ -40,35 +15,33 @@ function DevToolsContainer({
   ...paperProps
 }: DevToolsContainerProps) {
   return (
-    <ThemeProvider theme={devToolsTheme}>
-      <Paper
-        elevation={3}
-        sx={{
-          position: 'fixed',
-          bottom: 16,
-          left: 81,
-          zIndex: 10000,
-          ...(paperProps.sx || {}),
-        }}
-        {...paperProps}
-      >
-        <Resizable
-          defaultSize={
-            defaultSize || {
-              width: 320,
-              height: 500,
-            }
+    <Paper
+      elevation={3}
+      sx={{
+        position: 'fixed',
+        bottom: 16,
+        left: 81,
+        zIndex: 10000,
+        ...(paperProps.sx || {}),
+      }}
+      {...paperProps}
+    >
+      <Resizable
+        defaultSize={
+          defaultSize || {
+            width: 320,
+            height: 500,
           }
-          style={{
-            position: 'initial',
-            display: 'flex',
-            flexDirection: 'column',
-          }}
-        >
-          {children}
-        </Resizable>
-      </Paper>
-    </ThemeProvider>
+        }
+        style={{
+          position: 'initial',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
+        {children}
+      </Resizable>
+    </Paper>
   )
 }
 
