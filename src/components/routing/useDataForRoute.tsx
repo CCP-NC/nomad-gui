@@ -29,6 +29,7 @@ export default function useDataForRoute<
   request,
   route,
   onFetch: onFetchForRoute,
+  onError,
   reloadCount,
   ...useDataParams
 }: UseDataForRouteParams<Request, Response>): UseDataResult<Response> {
@@ -64,6 +65,7 @@ export default function useDataForRoute<
   const {data, ...otherUseDataResults} = useData({
     request: fullRequest,
     onFetch,
+    onError,
     ...useDataParams,
   })
   const response =

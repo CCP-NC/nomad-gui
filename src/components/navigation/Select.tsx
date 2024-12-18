@@ -22,6 +22,7 @@ import MemoryRouter from '../routing/MemoryRouter'
 import Outlet from '../routing/Outlet'
 import loader from '../routing/loader'
 import {RouteData} from '../routing/types'
+import useRouteError from '../routing/useRouteError'
 import {
   FileSelectOptions,
   SectionSelectOptions,
@@ -41,11 +42,12 @@ const rootRoute = {
     )
   },
 
-  errorCcomponent: function Component() {
+  errorComponent: function Component() {
+    const error = useRouteError()
     return (
       <Box sx={{height: '70vh', position: 'relative'}}>
         <Page fullwidth variant='dialog'>
-          <ErrorMessage />
+          <ErrorMessage error={error} />
         </Page>
       </Box>
     )

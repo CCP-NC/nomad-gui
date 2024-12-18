@@ -32,9 +32,16 @@ export function normalizeGraph(request: JSONObject): JSONObject {
   const result = {} as JSONObject
   Object.keys(request).forEach((key) => {
     const value = request[key]
-    const normalizedValue = lodash.isObject(value)
-      ? normalizeGraph(value as JSONObject)
-      : value
+    let normalizedValue: JSONValue
+    if (Array.isArray(value)) {
+      normalizedValue = value.map((item) =>
+        lodash.isObject(item) ? normalizeGraph(item as JSONObject) : item,
+      )
+    } else if (lodash.isObject(value)) {
+      normalizedValue = normalizeGraph(value as JSONObject)
+    } else {
+      normalizedValue = value
+    }
     Object.assign(result, expandPaths(key, normalizedValue))
   })
   return result
@@ -60,6 +67,11 @@ export type UseDataParams<Request, Response> = {
    * to wait for the re-render and using an `useEffect` to cause yet another render.
    */
   onFetch?: (data: DefaultToObject<Response>) => void
+
+  /**
+   * An optional callback that is called when an error occurred during the fetch.
+   */
+  onError?: (error: Error) => void
 }
 
 export type UseDataResult<Response> = {
@@ -84,6 +96,7 @@ export default function useData<
   request,
   noImplicitFetch = false,
   onFetch,
+  onError,
 }: UseDataParams<Request, Response>): UseDataResult<Response> {
   const {user} = useAuth()
   const requestRef = useRef<Request | undefined>()
@@ -102,29 +115,41 @@ export default function useData<
     requestRef.current = request
     const fetch = async () => {
       normalizedRequestRef.current = normalizeGraph(request as JSONObject)
-      const result = await graphApi(
-        normalizedRequestRef.current,
-        user || undefined,
-      )
+      try {
+        const result = await graphApi(
+          normalizedRequestRef.current,
+          user || undefined,
+        )
 
-      // TODO Similar to the loader, we need to deal with indexKeys that
-      // have been answered with arrays.
+        // TODO Similar to the loader, we need to deal with indexKeys that
+        // have been answered with arrays.
 
-      // TODO We should only resolve m_defs in archive data and not in uploads,
-      // entries, files, etc. Currently we apply this to all and the complete
-      // responses no matter what they are.
-      resolveAllMDefs(result as JSONObject)
-      if (requestRef.current === request) {
-        requestRef.current = undefined
-        setData(result as JSONObject)
-        onFetch?.(result as DefaultToObject<Response>)
+        // TODO We should only resolve m_defs in archive data and not in uploads,
+        // entries, files, etc. Currently we apply this to all and the complete
+        // responses no matter what they are.
+        resolveAllMDefs(result as JSONObject)
+        if (requestRef.current === request) {
+          requestRef.current = undefined
+          setData(result as JSONObject)
+          onFetch?.(result as DefaultToObject<Response>)
+        }
+      } catch (error) {
+        onError?.(error as Error)
       }
     }
     fetch()
     return () => {
       requestRef.current = undefined
     }
-  }, [requestRef, setData, normalizedRequestRef, request, onFetch, user])
+  }, [
+    requestRef,
+    setData,
+    normalizedRequestRef,
+    request,
+    onFetch,
+    onError,
+    user,
+  ])
 
   useEffect(() => {
     if (!noImplicitFetch) {

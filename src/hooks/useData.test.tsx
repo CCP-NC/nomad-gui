@@ -20,6 +20,11 @@ describe('testing request normalization', () => {
   it('is recursive', () => {
     expect(normalizeGraph({a: {'b/c': 'd'}})).toEqual({a: {b: {c: 'd'}}})
   })
+  it('respects arrays', () => {
+    expect(normalizeGraph({m_request: {exclude: ['*']}})).toEqual({
+      m_request: {exclude: ['*']},
+    })
+  })
 })
 
 describe('useData', () => {

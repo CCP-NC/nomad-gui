@@ -1,9 +1,8 @@
 import {Typography} from '@mui/material'
 
-import useRouteError from '../routing/useRouteError'
+export type ErrorMessageProps = {error: Error}
 
-export default function ErrorMessage() {
-  const error = useRouteError()
+export default function ErrorMessage({error}: ErrorMessageProps) {
   switch (error.name) {
     case 'RouteError':
       return (

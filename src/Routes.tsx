@@ -6,6 +6,7 @@ import Page from './components/page/Page'
 import mdxPageRoute from './components/page/mdxPageRoute'
 import Router from './components/routing/Router'
 import loader from './components/routing/loader'
+import useRouteError from './components/routing/useRouteError'
 import Analyze from './pages/Analyze.mdx'
 import appsRoute from './pages/apps/appsRoute'
 import documentationRoute from './pages/documentation/documentationRoute'
@@ -17,13 +18,16 @@ import {ENV} from './utils/env'
 const rootRoute = {
   path: '',
   component: App,
-  errorComponent: () => (
-    <App>
-      <Page fullwidth>
-        <ErrorMessage />
-      </Page>
-    </App>
-  ),
+  errorComponent: function ErrorComponent() {
+    const error = useRouteError()
+    return (
+      <App>
+        <Page fullwidth>
+          <ErrorMessage error={error} />
+        </Page>
+      </App>
+    )
+  },
   children: [
     homeRoute,
     uploadsRoute,

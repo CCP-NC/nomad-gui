@@ -9,6 +9,7 @@ export const defaultSubSectionRequest = {
   m_request: {
     directive: 'plain',
     include_definition: 'both',
+    exclude: ['*'],
   },
   m_def: mDefRquest,
 } as MSectionRequest

@@ -1,7 +1,8 @@
 import GoToIcon from '@mui/icons-material/ChevronRight'
-import {Box, Button, Typography} from '@mui/material'
-import {useCallback, useMemo} from 'react'
+import {Box, Button} from '@mui/material'
+import {useCallback, useMemo, useState} from 'react'
 
+import ErrorMessage from '../../components/app/ErrorMessage'
 import EditStatus from '../../components/archive/EditStatus'
 import useArchive from '../../components/archive/useArchive'
 import {calculateRequestFromLayout} from '../../components/editor/utils'
@@ -20,11 +21,11 @@ import UploadMetadataEditor from '../upload/UploadMetadataEditor'
 import EntryDataEditor from './EntryDataEditor'
 import EntryMetadataEditor from './EntryMetadataEditor'
 import EntrySubSectionTable from './EntrySubSectionTable'
-import {archiveRequest} from './entryRoute'
-import entryRoute, {archiveRoute} from './entryRoute'
+import entryRoute, {archiveRequest, archiveRoute} from './entryRoute'
 
 function EntryOverviewEditor() {
   const {archive: archiveData} = useRouteData(entryRoute)
+  const [error, setError] = useState<Error | undefined>()
   const schema = (archiveData?.data as MSectionResponse)?.m_def as Section
   const {isPage} = useSelect()
 
@@ -80,7 +81,21 @@ function EntryOverviewEditor() {
   useDataForRoute<EntryRequest, EntryResponse>({
     request,
     onFetch,
+    onError: setError,
   })
+
+  let content: React.ReactNode = ''
+  if (error) {
+    content = <ErrorMessage error={error} />
+  } else {
+    if (isPage) {
+      if (layout) {
+        content = <EntryDataEditor layout={layout} />
+      } else {
+        content = <ErrorMessage error={new Error('No layout defined')} />
+      }
+    }
+  }
 
   return (
     <>
@@ -90,12 +105,7 @@ function EntryOverviewEditor() {
       <Box sx={{marginBottom: 4}}>
         <EntryMetadataEditor editable={isPage} expandedByDefault={isPage} />
       </Box>
-      {isPage &&
-        (layout ? (
-          <EntryDataEditor layout={layout} />
-        ) : (
-          <Typography color={'error'}>No layout defined</Typography>
-        ))}
+      {content}
     </>
   )
 }
