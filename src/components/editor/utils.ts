@@ -1,4 +1,4 @@
-import _ from 'lodash'
+import {has, isEqual, isObject, merge} from 'lodash'
 
 import {MSectionRequest} from '../../models/graphRequestModels'
 import {mDefRquest} from '../../pages/entry/entryRoute'
@@ -13,6 +13,43 @@ export const defaultSubSectionRequest = {
   },
   m_def: mDefRquest,
 } as MSectionRequest
+
+/**
+ * Merges an `additionalRequest` object into a `request` object, checking for conflicts in the process.
+ *
+ * This function ensures that no conflicting values are merged into the `request` object.
+ * If a conflict is detected, it throws an error with the specific property path where
+ * the conflict occurs.
+ *
+ * @param request - The current object to be updated.
+ * @param additionalRequest - The new object to merge into the current object.
+ * @throws {Error} Throws an error if a conflict is detected between `request` and `additionalRequest`.
+ */
+export function mergeRequests(request: object, additionalRequest: object) {
+  const checkConflicts = (
+    source: object,
+    obj: object,
+    path: string[] = [],
+  ): void => {
+    for (const [key, value] of Object.entries(obj)) {
+      const fullPath = [...path, key]
+      if (has(source, key)) {
+        const existingValue = source[key]
+        if (isObject(existingValue) && isObject(value)) {
+          checkConflicts(existingValue, value, fullPath)
+        } else if (!isEqual(existingValue, value)) {
+          throw new Error(
+            `Conflicting layout data requests for the same property. Conflict detected at path: ${fullPath.join(
+              '.',
+            )}`,
+          )
+        }
+      }
+    }
+  }
+  checkConflicts(request, additionalRequest)
+  merge(request, additionalRequest)
+}
 
 /**
  * Traverses the given layout spec element populates the given request object with
@@ -31,14 +68,11 @@ export function calculateRequestFromLayout(
     property: string,
     parent: MSectionRequest,
   ) {
-    let current = parent
+    const newRequest: MSectionRequest = {}
+    let current = newRequest
     assert(property !== undefined, 'Property layout without "property" key.')
     property.split('.').forEach((item, index, array) => {
       if (index === array.length - 1) {
-        assert(
-          current[item] === undefined || _.isEqual(current[item], request),
-          'Two conflicting layout data requests for the same property.',
-        )
         current[item] = request
       } else {
         if (current[item] === undefined) {
@@ -47,6 +81,7 @@ export function calculateRequestFromLayout(
         current = current[item] as MSectionRequest
       }
     })
+    mergeRequests(parent, newRequest)
   }
 
   if ('children' in element) {
