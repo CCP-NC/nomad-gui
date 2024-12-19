@@ -4,6 +4,8 @@ import {usePrevious} from 'react-use'
 
 import DevToolsJsonViewer from '../components/devTools/DevToolsJsonViewer'
 import useDevTools from '../components/devTools/useDevTools'
+import {GraphRequest} from '../models/graphRequestModels'
+import {GraphResponse} from '../models/graphResponseModels'
 import {graphApi} from '../utils/api'
 import {resolveAllMDefs} from '../utils/metainfo'
 import {DefaultToObject, JSONObject, JSONValue} from '../utils/types'
@@ -66,7 +68,10 @@ export type UseDataParams<Request, Response> = {
    * received. This allows to trigger state changes now, instead of needing
    * to wait for the re-render and using an `useEffect` to cause yet another render.
    */
-  onFetch?: (data: DefaultToObject<Response>) => void
+  onFetch?: (
+    data: DefaultToObject<Response>,
+    fullResponse: GraphResponse,
+  ) => void
 
   /**
    * An optional callback that is called when an error occurred during the fetch.
@@ -100,8 +105,8 @@ export default function useData<
 }: UseDataParams<Request, Response>): UseDataResult<Response> {
   const {user} = useAuth()
   const requestRef = useRef<Request | undefined>()
-  const normalizedRequestRef = useRef<JSONObject | undefined>()
-  const [data, setData] = useState<JSONObject | undefined>()
+  const normalizedRequestRef = useRef<GraphRequest | undefined>()
+  const [data, setData] = useState<GraphResponse | undefined>()
   const render = useRender()
 
   if (request !== usePrevious(request) && request && !noImplicitFetch) {
@@ -131,7 +136,7 @@ export default function useData<
         if (requestRef.current === request) {
           requestRef.current = undefined
           setData(result as JSONObject)
-          onFetch?.(result as DefaultToObject<Response>)
+          onFetch?.(result as DefaultToObject<Response>, result)
         }
       } catch (error) {
         onError?.(error as Error)

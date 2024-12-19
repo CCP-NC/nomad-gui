@@ -81,6 +81,24 @@ export type Type =
   | EnumType
 
 /**
+ * Resolves a reference to a section within the given graph API response.
+ */
+export function resolveRef(
+  ref: string | JSONObject,
+  data: GraphResponse,
+): JSONObject {
+  if (typeof ref === 'object') {
+    return ref
+  }
+
+  const refSegments = ref.split('/').filter((segment) => segment !== '')
+
+  return refSegments.reduce((current: JSONObject, key) => {
+    return current?.[key] as JSONObject
+  }, data as JSONObject)
+}
+
+/**
  * Provides functionality to interpret metainfo and archive data retrieved
  * from the API.
  */
@@ -95,20 +113,8 @@ export class Metainfo {
     this.resolvedSections = {}
   }
 
-  resolveRef(ref: string | JSONObject): JSONObject {
-    if (typeof ref === 'object') {
-      return ref
-    }
-
-    const refSegments = ref.split('/').filter((segment) => segment !== '')
-    assert(
-      refSegments[0] === 'metainfo',
-      'Only metainfo sections are supported at the moment.',
-    )
-
-    return refSegments.reduce((current: JSONObject, key) => {
-      return current?.[key] as JSONObject
-    }, this.data as JSONObject)
+  resolveRef(ref: string): JSONObject {
+    return resolveRef(ref, this.data)
   }
 
   /**

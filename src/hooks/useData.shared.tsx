@@ -103,7 +103,8 @@ export function runUseDataTests(
 
   it('calls onFetch', async () => {
     const onFetch = vi.fn()
-    mockedApi.mockResolvedValue(mockedApiValue({q: 'test_value'}))
+    const response = mockedApiValue({q: 'test_value'})
+    mockedApi.mockResolvedValue(response)
     const {result} = renderHook(
       () => {
         renderCount()
@@ -115,9 +116,12 @@ export function runUseDataTests(
     expect(result.current.data).toBeUndefined()
     await waitFor(() => expect(result.current.loading).toBe(false))
     expect(result.current.data).toEqual({q: 'test_value'})
-    expect(onFetch).toHaveBeenCalledWith({
-      q: 'test_value',
-    })
+    expect(onFetch).toHaveBeenCalledWith(
+      {
+        q: 'test_value',
+      },
+      response,
+    )
     expect(renderCount).toHaveBeenCalledTimes(2)
   })
 }

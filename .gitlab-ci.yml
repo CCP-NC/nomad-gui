@@ -124,24 +124,25 @@ release python package:
       when: manual
       allow_failure: true
 
-#build e2e-test nomad image:
-#  stage: build
-#  image:
-#    name: gcr.io/kaniko-project/executor:debug
-#    entrypoint: ['']
-#  variables:
-#    GIT_SUBMODULE_STRATEGY: recursive
-#    GIT_SUBMODULE_DEPTH: 1
-#    GIT_SUBMODULE_UPDATE_FLAGS: --jobs 4
-#  before_script:
-#    - echo "{\"auths\":{\"${CI_REGISTRY}\":{\"auth\":\"$(printf "%s:%s" "${CI_REGISTRY_USER}" "${CI_REGISTRY_PASSWORD}" | base64 | tr -d '\n')\"},\"$CI_DEPENDENCY_PROXY_SERVER\":{\"auth\":\"$(printf "%s:%s" ${CI_DEPENDENCY_PROXY_USER} "${CI_DEPENDENCY_PROXY_PASSWORD}" | base64 | tr -d '\n')\"}}}" > /kaniko/.docker/config.json
-#  script:
-#    - /kaniko/executor
-#      --context "${CI_PROJECT_DIR}/infra"
-#      --dockerfile "${CI_PROJECT_DIR}/infra/Dockerfile"
-#      --destination "${CI_REGISTRY_IMAGE}:${DOCKER_TAG}-api-e2e"
-#  rules:
-#    - when: on_success
+build e2e-test nomad image:
+ stage: build
+ image:
+   name: gcr.io/kaniko-project/executor:debug
+   entrypoint: ['']
+ variables:
+   GIT_SUBMODULE_STRATEGY: recursive
+   GIT_SUBMODULE_DEPTH: 1
+   GIT_SUBMODULE_UPDATE_FLAGS: --jobs 4
+ before_script:
+   - echo "{\"auths\":{\"${CI_REGISTRY}\":{\"auth\":\"$(printf "%s:%s" "${CI_REGISTRY_USER}" "${CI_REGISTRY_PASSWORD}" | base64 | tr -d '\n')\"},\"$CI_DEPENDENCY_PROXY_SERVER\":{\"auth\":\"$(printf "%s:%s" ${CI_DEPENDENCY_PROXY_USER} "${CI_DEPENDENCY_PROXY_PASSWORD}" | base64 | tr -d '\n')\"}}}" > /kaniko/.docker/config.json
+ script:
+   - /kaniko/executor
+     --context "${CI_PROJECT_DIR}/infra"
+     --dockerfile "${CI_PROJECT_DIR}/infra/Dockerfile"
+     --destination "${CI_REGISTRY_IMAGE}:${DOCKER_TAG}-api-e2e"
+ rules:
+   - when: never
+   #  - when: on_success
 
 build standalone gui image:
   stage: build
@@ -186,53 +187,55 @@ tests:
         coverage_format: cobertura
         path: cobertura-coverage.xml
 
-#e2e_tests:
-#  stage: test
-#  image: mcr.microsoft.com/playwright:v1.49.0-jammy
-#  services:
-#    - name: ${CI_REGISTRY_IMAGE}:${DOCKER_TAG}-api-e2e
-#      alias: backend
-#      command:
-#        - python
-#        - -m
-#        - nomad.cli
-#        - admin
-#        - run
-#        - appworker
-#    - name: rabbitmq:3.11.5
-#      alias: rabbitmq
-#    - name: docker.elastic.co/elasticsearch/elasticsearch:7.17.1
-#      alias: elastic
-#      command:
-#        - bash
-#        - '-c'
-#        - ES_JAVA_OPTS="-Xms512m -Xmx512m" docker-entrypoint.sh elasticsearch -Ediscovery.type=single-node -Expack.security.enabled=false
-#    - name: mongo:5.0.6
-#      alias: mongo
-#  variables:
-#    RABBITMQ_ERLANG_COOKIE: SWQOKODSQALRPCLNMEQG
-#    RABBITMQ_DEFAULT_USER: rabbitmq
-#    RABBITMQ_DEFAULT_PASS: rabbitmq
-#    RABBITMQ_DEFAULT_VHOST: /
-#    NOMAD_RABBITMQ_HOST: rabbitmq
-#    NOMAD_ELASTIC_HOST: elastic
-#    NOMAD_MONGO_HOST: mongo
-#    NOMAD_NORMALIZE_SPRINGER_DB_PATH: /nomad/fairdi/db/data/springer.msg
-#    VITE_USE_MOCKED_API: false
-#    E2E_API_URL: http://localhost:8000/fairdi/nomad/latest/api/v1
-#  dependencies:
-#    - install
-#    - build e2e-test nomad image
-#  script:
-#    - sh infra/health_check.sh
-#    - npm run build
-#    - npm ci
-#    - npm run test:e2e
-#  artifacts:
-#    expire_in: 1 days
-#    when: always
-#    paths:
-#      - test-results/
+e2e_tests:
+  stage: test
+  image: mcr.microsoft.com/playwright:v1.49.0-jammy
+  services:
+    - name: ${CI_REGISTRY_IMAGE}:${DOCKER_TAG}-api-e2e
+      alias: backend
+      command:
+        - python
+        - -m
+        - nomad.cli
+        - admin
+        - run
+        - appworker
+    - name: rabbitmq:3.11.5
+      alias: rabbitmq
+    - name: docker.elastic.co/elasticsearch/elasticsearch:7.17.1
+      alias: elastic
+      command:
+        - bash
+        - '-c'
+        - ES_JAVA_OPTS="-Xms512m -Xmx512m" docker-entrypoint.sh elasticsearch -Ediscovery.type=single-node -Expack.security.enabled=false
+    - name: mongo:5.0.6
+      alias: mongo
+  variables:
+    RABBITMQ_ERLANG_COOKIE: SWQOKODSQALRPCLNMEQG
+    RABBITMQ_DEFAULT_USER: rabbitmq
+    RABBITMQ_DEFAULT_PASS: rabbitmq
+    RABBITMQ_DEFAULT_VHOST: /
+    NOMAD_RABBITMQ_HOST: rabbitmq
+    NOMAD_ELASTIC_HOST: elastic
+    NOMAD_MONGO_HOST: mongo
+    NOMAD_NORMALIZE_SPRINGER_DB_PATH: /nomad/fairdi/db/data/springer.msg
+    VITE_USE_MOCKED_API: false
+    E2E_API_URL: http://localhost:8000/fairdi/nomad/latest/api/v1
+  dependencies:
+    - install
+    - build e2e-test nomad image
+  script:
+    - sh infra/health_check.sh
+    - npm run build
+    - npm ci
+    - npm run test:e2e
+  artifacts:
+    expire_in: 1 days
+    when: always
+    paths:
+      - test-results/
+  rules:
+    - when: never
 
 release standalone gui image:
   stage: release

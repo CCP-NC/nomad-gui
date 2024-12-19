@@ -4,9 +4,15 @@ import {usePrevious} from 'react-use'
 import useRender from '../../hooks/useRender'
 import {ArchiveChange} from '../../models/entryEditRequestModels'
 import {MSectionRequest} from '../../models/graphRequestModels'
-import {MDefResponse, MSectionResponse} from '../../models/graphResponseModels'
+import {
+  EntryResponse,
+  GraphResponse,
+  MDefResponse,
+  MSectionResponse,
+  UploadResponse,
+} from '../../models/graphResponseModels'
 import entryRoute from '../../pages/entry/entryRoute'
-import {Property, Section} from '../../utils/metainfo'
+import {Property, Section, resolveRef} from '../../utils/metainfo'
 import {assert} from '../../utils/utils'
 import {getIndexedKey} from '../routing/loader'
 import useRouteData from '../routing/useRouteData'
@@ -19,6 +25,14 @@ class MultiMap<K, V> {
       this.map.set(key, [])
     }
     this.map.get(key)?.push(value)
+  }
+
+  shift(key: K) {
+    this.map.get(key)?.shift()
+  }
+
+  length(key: K) {
+    return this.map.get(key)?.length ?? 0
   }
 
   get(key: K) {
@@ -50,12 +64,14 @@ export class Archive {
   archive: MSectionResponse
   changeStack: ArchiveChange[]
   loading: boolean
+  responsesWithReferencedArchives: MultiMap<string, GraphResponse>
 
   constructor() {
     this.elements = new MultiMap<string, ArchivePropertyDispatch>()
     this.changeListener = []
     this.archive = {}
     this.changeStack = []
+    this.responsesWithReferencedArchives = new MultiMap()
 
     // TODO loading needs to be integrated with routing and the use of
     // useDataForRoute
@@ -175,12 +191,61 @@ export class Archive {
   }
 
   /**
+   * Resolves a given reference within the archive and other archives
+   * that have been loaded (e.g. via directive=resolved) in the context
+   * of the current entry.
+   */
+  resolveRef(ref: string) {
+    const match = ref.match(
+      /^\/uploads\/[a-zA-Z0-9_-]+\/entries\/([a-zA-Z0-9]+)\/archive\//,
+    )
+    const entryId = match?.[1]
+    assert(entryId, `Invalid archive reference ${ref}`)
+    let resolved: MSectionResponse | undefined
+    this.responsesWithReferencedArchives
+      .get(entryId)
+      .reverse()
+      .find((apiResponse) => {
+        resolved = resolveRef(ref, apiResponse)
+        return resolved !== undefined
+      })
+    return resolved
+  }
+
+  /**
    * Merges new archive data represented as a request/response pair into the
    * archive. It detects a collection of changes and dispatches them to the
    * registered elements.
    */
-  updateArchive(request: MSectionRequest, response: MSectionResponse) {
+  updateArchive(
+    request: MSectionRequest,
+    response: MSectionResponse,
+    apiResponse: GraphResponse,
+  ) {
     const changes: [string, unknown][] = []
+
+    // collect referenced archives (this might include the current one for
+    // intra-entry references)
+    Object.keys(apiResponse.uploads || []).forEach((key) => {
+      const upload = apiResponse.uploads?.[key] as UploadResponse
+      Object.keys(upload.entries || []).forEach((key) => {
+        const entry = upload.entries?.[key] as EntryResponse
+        if (entry.archive) {
+          this.responsesWithReferencedArchives.add(key, apiResponse)
+          // Keep the list of referenced archives short. Technically, it is
+          // possible that different archives are referenced in subsequent
+          // updates and we need to keep them all, but it is also very unlikely.
+          // If we always keep all referenced archives, we might run into memory
+          // issues, e.g. when an entry is edited and saved (this incl. update
+          // after save) many times.
+          // TODO Refine the implementation to merge the referenced archives
+          // instead of keeping them all.
+          if (this.responsesWithReferencedArchives.length(key) > 5) {
+            this.responsesWithReferencedArchives.shift(key)
+          }
+        }
+      })
+    })
 
     // traverse
     const visit = (
@@ -458,6 +523,13 @@ export type ArchiveProperty<Type, DefinitionType extends Property> = {
    * will throw, if the definition is not available.
    */
   getDefinition: () => DefinitionType | undefined
+
+  /**
+   * Resolves a given reference within the archive and other archives
+   * that have been loaded (e.g. via directive=resolved) in the context
+   * of the current entry.
+   */
+  resolveRef: (ref: string) => MSectionResponse | undefined
 }
 
 /**
@@ -506,6 +578,11 @@ export function useArchiveProperty<T = unknown, D extends Property = Property>(
     [path, archive],
   )
 
+  const resolveRef = useCallback(
+    (ref: string) => archive.resolveRef(ref),
+    [archive],
+  )
+
   const getDefinition = useCallback(() => {
     return archive.getDefinition(path)?.[1] as D | undefined
   }, [path, archive])
@@ -515,5 +592,6 @@ export function useArchiveProperty<T = unknown, D extends Property = Property>(
     change,
     path,
     getDefinition,
+    resolveRef,
   }
 }

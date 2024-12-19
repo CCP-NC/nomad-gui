@@ -164,7 +164,7 @@ describe('useArchive', () => {
         addDefinitions(response, {q: 1, s: {}, r: []})
 
         archive.archive = initialArchive
-        const updates = archive.updateArchive(request, response)
+        const updates = archive.updateArchive(request, response, {})
         expect(archive.archive.m_def).not.toBeUndefined()
 
         // remove definitions to make the comparison simpler
@@ -208,7 +208,7 @@ describe('useArchive', () => {
   it('re-renders on update', () => {
     const {result} = renderHook(() => useArchiveWithRenderCounter('q'))
     expect(result.current.value).toEqual(undefined)
-    act(() => archive.updateArchive({q: '*'}, addDefinitions({q: 1})))
+    act(() => archive.updateArchive({q: '*'}, addDefinitions({q: 1}), {}))
     expect(result.current.value).toEqual(1)
     expect(renderCounter).toHaveBeenCalledTimes(2)
   })
@@ -216,7 +216,7 @@ describe('useArchive', () => {
   it('does not re-render if something else updates', () => {
     const {result} = renderHook(() => useArchiveWithRenderCounter('q'))
     expect(result.current.value).toEqual(undefined)
-    act(() => archive.updateArchive({s: '*'}, addDefinitions({s: {}})))
+    act(() => archive.updateArchive({s: '*'}, addDefinitions({s: {}}), {}))
     expect(result.current.value).toEqual(undefined)
     expect(renderCounter).toHaveBeenCalledTimes(1)
   })
@@ -246,6 +246,28 @@ describe('useArchive', () => {
     expect(result1.current.value).toEqual(1)
     expect(result2.current.value).toEqual(1)
     expect(renderCounter).toHaveBeenCalledTimes(4)
+  })
+
+  it('allows to resolve references in the archive', () => {
+    vi.spyOn(useRouteData, 'default').mockReturnValue({
+      entry_id: 'otherEntryId',
+    })
+    const {result, rerender} = renderHook(() => useArchive())
+    result.current.updateArchive(
+      {data: {ref: '*'}},
+      addDefinitions({data: {ref: '/uploads/1/entries/1/archive/data'}}),
+      {
+        uploads: {
+          1: {entries: {1: {archive: addDefinitions({data: {q: 'test'}})}}},
+        },
+      },
+    )
+    rerender(() => useArchive())
+    const typedArchive = result.current.archive as {data: {ref: string}}
+    expect(typedArchive.data.ref).toEqual('/uploads/1/entries/1/archive/data')
+    expect(result.current.resolveRef(typedArchive.data.ref)).toMatchObject({
+      q: 'test',
+    })
   })
 })
 
@@ -343,6 +365,30 @@ describe('useArchiveProperty', () => {
 
     const {result: useArchiveResult} = renderHook(() => useArchive())
     expect(useArchiveResult.current.changeStack.length).toEqual(2)
+  })
+
+  it('allows to resolve references in the archive', () => {
+    vi.spyOn(useRouteData, 'default').mockReturnValue({
+      entry_id: 'otherEntryId',
+    })
+    const {result} = renderHook(() => useArchive())
+    result.current.updateArchive(
+      {data: {ref: '*'}},
+      addDefinitions({data: {ref: '/uploads/1/entries/1/archive/data'}}),
+      {
+        uploads: {
+          1: {entries: {1: {archive: addDefinitions({data: {q: 'test'}})}}},
+        },
+      },
+    )
+
+    const {
+      result: {
+        current: {value, resolveRef},
+      },
+    } = renderHook(() => useArchiveProperty('data/ref'))
+    expect(value).toEqual('/uploads/1/entries/1/archive/data')
+    expect(resolveRef(value as string)).toMatchObject({q: 'test'})
   })
 })
 

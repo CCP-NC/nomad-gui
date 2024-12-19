@@ -2,6 +2,7 @@ import {useMemo} from 'react'
 import {useLatest} from 'react-use'
 
 import useData, {UseDataParams, UseDataResult} from '../../hooks/useData'
+import {GraphResponse} from '../../models/graphResponseModels'
 import {DefaultToObject, JSONObject} from '../../utils/types'
 import {createRequestForRoute, getResponseForRoute} from './loader'
 import {Route} from './types'
@@ -54,10 +55,10 @@ export default function useDataForRoute<
     if (!onFetchForRoute) {
       return undefined
     }
-    return (data: JSONObject) => {
+    return (data: JSONObject, fullResponse: GraphResponse) => {
       const match = latestMatch.current
       const dataForRoute = getResponseForRoute(match, data)[match.length - 1]
-      onFetchForRoute(dataForRoute as DefaultToObject<Response>)
+      onFetchForRoute(dataForRoute as DefaultToObject<Response>, fullResponse)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onFetchForRoute, latestMatch, reloadCount])

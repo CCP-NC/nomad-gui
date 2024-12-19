@@ -15,7 +15,11 @@ import useDataForRoute from '../../components/routing/useDataForRoute'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import {EntryRequest, MSectionRequest} from '../../models/graphRequestModels'
-import {EntryResponse, MSectionResponse} from '../../models/graphResponseModels'
+import {
+  EntryResponse,
+  GraphResponse,
+  MSectionResponse,
+} from '../../models/graphResponseModels'
 import {Section} from '../../utils/metainfo'
 import UploadMetadataEditor from '../upload/UploadMetadataEditor'
 import EntryDataEditor from './EntryDataEditor'
@@ -69,10 +73,11 @@ function EntryOverviewEditor() {
   const archive = useArchive()
 
   const onFetch = useCallback(
-    (data: EntryResponse) => {
+    (data: EntryResponse, fullResponse: GraphResponse) => {
       archive.updateArchive(
         request.archive as MSectionRequest,
         data?.archive as MSectionResponse,
+        fullResponse,
       )
     },
     [archive, request],

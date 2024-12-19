@@ -61,7 +61,7 @@ export function mockDataForRoute<Response>(
       if (withLoading) {
         return
       }
-      onFetch?.(mockedData as DefaultToObject<Response>)
+      onFetch?.(mockedData as DefaultToObject<Response>, {})
       setData(mockedData)
     }, [setData, onFetch])
     return {
