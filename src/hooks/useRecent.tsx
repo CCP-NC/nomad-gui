@@ -6,15 +6,21 @@ function useSortedStorage<T>(
   scope: Scope,
   key: string,
   compareFn: (a: T[keyof T], b: T[keyof T]) => number,
-): [value: T, set: (value: T) => void, reset: () => void] {
+): [value: T, set: (value: T | ((value: T) => T)) => void, reset: () => void] {
   const [storage, setStorage, reset] = useStorage<T>(scope, key)
 
   const set = useCallback(
-    (value: T) => {
-      const storageList = Object.entries(value as object)
-      storageList.sort((a, b) => compareFn(a[1], b[1]))
-      const sortedStorage = Object.fromEntries(storageList)
-      setStorage(sortedStorage as T)
+    (value: T | ((value: T) => T)) => {
+      const update = (value: T) => {
+        const storageList = Object.entries(value as object)
+        storageList.sort((a, b) => compareFn(a[1], b[1]))
+        return Object.fromEntries(storageList) as T
+      }
+      if (typeof value !== 'function') {
+        setStorage(update(value))
+      } else {
+        setStorage((prev) => update((value as (value: T) => T)(prev)))
+      }
     },
     [setStorage, compareFn],
   )
@@ -39,19 +45,10 @@ export default function useRecent<T>(
   remove: (key: string) => void
   reset: () => void
 } {
-  // TODO This temporary disabling return statement should be removed once this
-  // issue is fixed: https://gitlab.mpcdf.mpg.de/nomad-lab/nomad-gui/-/issues/59
-  return {
-    add: () => {},
-    recent: () => [],
-    remove: () => {},
-    reset: () => {},
-  }
-
   const [recentStorage, setStorage, reset] = useSortedStorage<WithTime<T>>(
     scope,
     key,
-    (a, b) => b.timestamp - a.timestamp,
+    useCallback((a, b) => b.timestamp - a.timestamp, []),
   )
 
   const recent = useCallback(
@@ -70,20 +67,21 @@ export default function useRecent<T>(
       const currentDate = new Date()
       const timestamp = currentDate.getTime()
       const newAct = {timestamp: timestamp, value: value}
-      const updatedRecent = {...recentStorage, [itemKey]: newAct}
-      setStorage(updatedRecent)
+      setStorage((recentStorage) => ({...recentStorage, [itemKey]: newAct}))
     },
-    [recentStorage, setStorage],
+    [setStorage],
   )
 
   const remove = useCallback(
     (key: string) => {
-      if (key in recentStorage) {
-        delete recentStorage[key]
-        setStorage(recentStorage)
-      }
+      setStorage((recentStorage) => {
+        if (key in recentStorage) {
+          delete recentStorage[key]
+        }
+        return recentStorage
+      })
     },
-    [recentStorage, setStorage],
+    [setStorage],
   )
 
   useEffect(() => {

@@ -1,4 +1,5 @@
 import {Divider} from '@mui/material'
+import {useMemo} from 'react'
 
 import Nav from '../../components/navigation/Nav'
 import NavItem from '../../components/navigation/NavItem'
@@ -22,14 +23,21 @@ export default function UploadPage() {
   const {upload_id, upload_name} = useRouteData(uploadRoute)
   const {isPage, pageVariant, entity, navigateToEntry} = useSelect()
 
-  useRecent<RecentPage>('global', 'uploads', {
-    [upload_id as string]: {
-      url: url(),
-      selectUrl: url({path: 'files'}),
-      id: upload_id as string,
-      name: upload_name as string,
-    },
-  })
+  useRecent<RecentPage>(
+    'global',
+    'uploads',
+    useMemo(
+      () => ({
+        [upload_id as string]: {
+          url: url(),
+          selectUrl: url({path: 'files'}),
+          id: upload_id as string,
+          name: upload_name as string,
+        },
+      }),
+      [upload_id, upload_name, url],
+    ),
+  )
 
   return (
     <Page
