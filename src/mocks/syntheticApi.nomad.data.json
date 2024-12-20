@@ -10411,13 +10411,6 @@
               }
             },
             {
-              "name": "hdf5_reference_quantity",
-              "type": {
-                "type_kind": "custom",
-                "type_data": "nomad.metainfo.data_type.HDF5Reference"
-              }
-            },
-            {
               "name": "section_reference",
               "type": {
                 "type_kind": "reference",

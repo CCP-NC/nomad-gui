@@ -17,7 +17,6 @@ from nomad.metainfo import (
     Bytes,
     Dimension,
     Unit,
-    HDF5Reference,
 )
 
 
@@ -51,7 +50,6 @@ class QuantityTypes(MSection):
     json_quantity = Quantity(type=JSON)
     dimension_quantity = Quantity(type=Dimension)
     unit_quantity = Quantity(type=Unit)
-    hdf5_reference_quantity = Quantity(type=HDF5Reference)
 
     section_reference = Quantity(type=Reference(Referenced))
 
