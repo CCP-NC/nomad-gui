@@ -6,7 +6,7 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react'
-import {PropsWithChildren} from 'react'
+import {PropsWithChildren, useState} from 'react'
 import {expect, it, vi} from 'vitest'
 
 import {JSONObject} from '../../utils/types'
@@ -320,6 +320,10 @@ describe('useRoute', () => {
   })
 
   describe('url', () => {
+    const lastUrl = {
+      current: null,
+    } as {current: (() => string) | null}
+
     const App = ({
       path = '/parent/child',
       rawSearch = {},
@@ -330,8 +334,15 @@ describe('useRoute', () => {
       urlParams?: LocationParams
     }) => {
       function Component() {
+        const setRender = useState(0)[1]
         const {url} = useRoute()
-        return <div>{url(urlParams)}</div>
+        lastUrl.current = url
+        return (
+          <>
+            <div>{url(urlParams)}</div>
+            <div onClick={() => setRender((i) => i + 1)}>rerender</div>
+          </>
+        )
       }
 
       return (
@@ -341,12 +352,14 @@ describe('useRoute', () => {
             children: [
               {
                 path: 'parent',
-                component: () => (
-                  <>
-                    <Component />
-                    <Outlet />
-                  </>
-                ),
+                component: function C() {
+                  return (
+                    <>
+                      <Component />
+                      <Outlet />
+                    </>
+                  )
+                },
                 children: [
                   {
                     path: 'child',
@@ -399,6 +412,13 @@ describe('useRoute', () => {
     it('supports absolute paths', () => {
       render(<App urlParams={{path: '/parent/test'}} />)
       expect(screen.getAllByText('/parent/test')).toHaveLength(2)
+    })
+
+    it('is memoized when rerendering same rout', () => {
+      render(<App urlParams={{path: '/parent/test'}} />)
+      const firstUrl = lastUrl.current
+      act(() => screen.getAllByText('rerender')[1].click())
+      expect(lastUrl.current).toBe(firstUrl)
     })
   })
 
