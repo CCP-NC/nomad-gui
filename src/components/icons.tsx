@@ -15,6 +15,7 @@ import EditIcon from '@mui/icons-material/Edit'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import GroupIcon from '@mui/icons-material/Group'
 import HelpIcon from '@mui/icons-material/Help'
+import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp'
 import LinkIcon from '@mui/icons-material/Link'
 import LinkOffIcon from '@mui/icons-material/LinkOff'
 import LockIcon from '@mui/icons-material/Lock'
@@ -33,6 +34,7 @@ import VisibilityIcon from '@mui/icons-material/Visibility'
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 import {useTheme} from '@mui/material'
 
+export const ArrowUp = KeyboardArrowUpIcon
 export const Close = ClearIcon
 export const Remove = DeleteIcon
 export const ExpandMore = ExpandMoreIcon
