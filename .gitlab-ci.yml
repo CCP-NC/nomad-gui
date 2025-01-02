@@ -9,7 +9,7 @@ default:
 variables:
   DOCKER_TAG: ${CI_COMMIT_REF_SLUG}
   CI_DEBUG_SERVICES: 'false' # set to true to enable service container logs
-  UV_VERSION: 0.4
+  UV_VERSION: 0.5
   PYTHON_VERSION: 3.11
 
 workflow:
@@ -98,6 +98,8 @@ build standalone gui:
 build python package:
   stage: build
   image: ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-bookworm
+  variables:
+    GIT_DEPTH: 0
   needs:
     - build gui
   script:
