@@ -1,12 +1,17 @@
 import path from 'path-browserify'
 
+import {getArchive} from '../../components/archive/useArchive'
 import {Route} from '../../components/routing/types'
 import {
   EntryMetadataRequest,
   EntryRequest,
   MSectionRequest,
 } from '../../models/graphRequestModels'
-import {EntryResponse, MSectionResponse} from '../../models/graphResponseModels'
+import {
+  EntryResponse,
+  GraphResponse,
+  MSectionResponse,
+} from '../../models/graphResponseModels'
 
 export const mDefRquest = {
   m_request: {
@@ -60,6 +65,19 @@ const entryRoute: Route<EntryRequest, EntryResponse> = {
       breadcrumb: <b>archive</b>,
     },
   ],
+  onFetch: ({match, request, response, fullResponse}) => {
+    if (request?.archive === undefined || response?.archive === undefined) {
+      return
+    }
+    const entryId = match.path
+    const archive = getArchive(entryId)
+
+    archive.updateArchive(
+      request.archive,
+      response.archive,
+      fullResponse as GraphResponse,
+    )
+  },
 }
 
 export default entryRoute

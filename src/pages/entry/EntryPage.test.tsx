@@ -2,6 +2,7 @@ import {screen, waitFor} from '@testing-library/react'
 import {expect, it, vi} from 'vitest'
 
 import {addDefinitions} from '../../components/archive/archive.helper'
+import {getArchive} from '../../components/archive/useArchive'
 import {GraphResponse} from '../../models/graphResponseModels'
 import * as api from '../../utils/api'
 import {
@@ -43,5 +44,7 @@ describe('EntryPage', () => {
       expect(screen.getAllByText(/entry.archive.json/)).toHaveLength(3),
     )
     expect(screen.getByText(/Go to File/)).toBeInTheDocument()
+    const archive = getArchive('entryId')
+    expect(archive.archive.m_def).toMatchObject({name: 'Unknown'})
   })
 })

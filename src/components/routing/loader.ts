@@ -34,24 +34,26 @@ export function getResponseForPath(
   response: JSONObject,
   raiseDoesNotExistError: boolean = true,
 ): JSONObject | undefined {
-  let currentData: JSONObject | undefined = response
+  let currentResponse: JSONObject | undefined = response
   let result
   path.split('/').forEach((pathSegment) => {
     const [key, index] = getIndexedKey(pathSegment)
     if (index !== undefined) {
-      currentData = (currentData?.[key] as JSONObject[] | undefined)?.[index]
+      currentResponse = (currentResponse?.[key] as JSONObject[] | undefined)?.[
+        index
+      ]
     } else if (key !== '') {
-      currentData = currentData?.[key] as JSONObject | undefined
+      currentResponse = currentResponse?.[key] as JSONObject | undefined
     }
-    if (currentData === undefined && raiseDoesNotExistError) {
+    if (currentResponse === undefined && raiseDoesNotExistError) {
       throw new DoesNotExistError(`The entity with id ${key} does not exist.`)
     }
-    result = currentData
+    result = currentResponse
   })
   return result
 }
 
-export function getResponseForRoute(
+export function getResponsesForRoute(
   match: RouteMatch[],
   response: JSONObject,
 ): (JSONObject | undefined)[] {
@@ -113,6 +115,7 @@ function getRequestKey(match: RouteMatch) {
 export function createRequestForRoute(
   match: RouteMatch[],
   getRequest: (match: RouteMatch, index: number) => JSONObject | undefined,
+  routeRequests?: JSONObject[],
 ): JSONObject {
   const requests: {[path: string]: JSONObject} = {}
   let parentPath: string | undefined
@@ -139,6 +142,7 @@ export function createRequestForRoute(
     Object.assign(currentRequest, request)
   })
 
+  routeRequests?.push(rootRequest)
   return rootRequest
 }
 
@@ -162,22 +166,24 @@ export default function loader(
     return {...request}
   }
 
-  const request = createRequestForRoute(match, getRequest)
+  const routeRequests = [] as JSONObject[]
+  const request = createRequestForRoute(match, getRequest, routeRequests)
 
   if (isEmpty) {
     return
   }
 
   return async () => {
-    const data = await graphApi(request, user)
+    const response = (await graphApi(request, user)) as JSONObject
     // TODO We should only resolve m_defs in archive data and not in uploads,
     // entries, files, etc. Currently we apply this to all and the complete
     // responses no matter what they are.
-    resolveAllMDefs(data as JSONObject)
+    resolveAllMDefs(response)
     return {
-      routeData: getResponseForRoute(match, data as JSONObject),
-      request: request,
-      response: data as JSONObject,
+      routeResponses: getResponsesForRoute(match, response as JSONObject),
+      routeRequests: routeRequests,
+      request,
+      response,
     }
   }
 }

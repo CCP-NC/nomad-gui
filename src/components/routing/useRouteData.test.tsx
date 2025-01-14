@@ -233,9 +233,10 @@ describe('useRouteData', () => {
     expect(mockedApi).toBeCalledTimes(1)
     expect(onFetch).toBeCalledTimes(1)
     expect(onFetch).toBeCalledWith(
-      expect.objectContaining({response: {dataKey: 'value'}}),
-      {dataKey: 'value'},
-      {data: {dataKey: 'value'}},
+      expect.objectContaining({
+        response: {dataKey: 'value'},
+        fullResponse: {data: {dataKey: 'value'}},
+      }),
     )
   })
 })

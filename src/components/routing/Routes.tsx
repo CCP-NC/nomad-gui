@@ -137,11 +137,22 @@ function useLoadRouteData(
   )
   const state = useAsyncConditional(fetch, [fetch, reloadCount])
   if (state.value) {
-    state.value.routeData.forEach((response, index) => {
+    state.value.routeResponses.forEach((response, index) => {
       const match = fullMatch[index]
       if (response && state.value?.response) {
         match.response = response
-        match.route.onFetch?.(match, response, state.value?.response)
+        try {
+          match.route.onFetch?.({
+            fullMatch,
+            match,
+            response,
+            request: state.value.routeRequests[index],
+            fullRequest: state.value?.request,
+            fullResponse: state.value?.response,
+          })
+        } catch (e) {
+          state.error = e as Error
+        }
       }
     })
   }
@@ -232,7 +243,7 @@ export default function Routes({
       <DevToolsJsonViewer
         value={{
           match: fullMatch,
-          data: routeData.value?.routeData,
+          data: routeData.value?.routeResponses,
           request: routeData.value?.request,
           response: routeData.value?.response,
         }}

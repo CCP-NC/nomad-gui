@@ -170,6 +170,9 @@ export class Archive {
    */
   getValue<T = unknown>(path: string) {
     let current = this.archive
+    if (path === '') {
+      return current as T
+    }
     for (const key of path.split('/')) {
       if (current[key] === undefined) {
         return undefined
@@ -221,6 +224,7 @@ export class Archive {
     request: MSectionRequest,
     response: MSectionResponse,
     apiResponse: GraphResponse,
+    path?: string,
   ) {
     const changes: [string, unknown][] = []
 
@@ -251,7 +255,7 @@ export class Archive {
     const visit = (
       path: string,
       archive: MSectionResponse,
-      request: MSectionRequest,
+      originalRequest: MSectionRequest,
       response: MSectionResponse,
     ) => {
       const m_def = response.m_def as Section
@@ -259,6 +263,27 @@ export class Archive {
       // TODO Is this good? Do we need to merge something here? What if
       // the definition changes?
       archive.m_def = m_def as MDefResponse
+
+      // For requests that do not specify keys, the semantics is that
+      // all properties are requested.
+      let request = originalRequest
+      const requestKeys = Object.keys(request)
+      if (
+        requestKeys.length <= 2 &&
+        requestKeys.every((key) => ['m_request', 'm_def'].includes(key))
+      ) {
+        request = {...originalRequest}
+        Object.keys(m_def.all_properties)
+          .filter((key) => {
+            return !(
+              request.m_request?.exclude?.includes('*') ||
+              request.m_request?.exclude?.includes(key)
+            )
+          })
+          .forEach((key) => {
+            request[key] = '*'
+          })
+      }
 
       for (const [requestKey, requestValue] of Object.entries(request)) {
         if (['m_request', 'm_def'].includes(requestKey)) {
@@ -386,7 +411,13 @@ export class Archive {
       }
     }
 
-    visit('', this.archive, request, response)
+    if (path) {
+      const section = this.getValue(path) as MSectionResponse
+      assert(section && section?.m_def, `No section for path ${path}`)
+      visit(path, section, request, response)
+    } else {
+      visit('', this.archive, request, response)
+    }
 
     // TODO the loading state needs to be properly handled.
     if (this.loading) {
@@ -418,7 +449,10 @@ export class Archive {
    * Returns a tuple with the containing section definition, and the
    * property definition.
    */
-  getDefinition(path: string): [Section, Property] | undefined {
+  getDefinition(path: string): [Section, Property | undefined] | undefined {
+    if (path === '') {
+      return [this.archive.m_def as Section, undefined]
+    }
     const pathMatch = path.match(/^(.*)(\/\d+)?$/)
     const pathWithoutIndex = pathMatch?.[1]
     assert(pathWithoutIndex, `Invalid property path ${path}`)
@@ -443,6 +477,13 @@ export class Archive {
 
 export const allArchives = new Map<string, Archive>()
 
+export function getArchive(entry_id: string) {
+  if (!allArchives.has(entry_id)) {
+    allArchives.set(entry_id, new Archive())
+  }
+  return allArchives.get(entry_id) as Archive
+}
+
 /**
  * A hook that returns the _archive_ for the current entry. Here _archive_
  * is an `Archive` instance. A local copy of the archive and manager
@@ -454,10 +495,7 @@ export const allArchives = new Map<string, Archive>()
 export default function useArchive() {
   const {entry_id} = useRouteData(entryRoute)
   assert(entry_id, 'UseArchive only works within an entry route.')
-  if (!allArchives.has(entry_id)) {
-    allArchives.set(entry_id, new Archive())
-  }
-  return allArchives.get(entry_id) as Archive
+  return getArchive(entry_id)
 }
 
 export type ArchiveChanges = {

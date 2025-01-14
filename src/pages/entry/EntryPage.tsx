@@ -1,6 +1,9 @@
 import {Divider} from '@mui/material'
-import {useMemo} from 'react'
+import {useEffect, useMemo} from 'react'
 
+import useArchive from '../../components/archive/useArchive'
+import DevToolsJsonViewer from '../../components/devTools/DevToolsJsonViewer'
+import useDevTools from '../../components/devTools/useDevTools'
 import Nav from '../../components/navigation/Nav'
 import NavItem from '../../components/navigation/NavItem'
 import {RecentPage} from '../../components/navigation/RecentNav'
@@ -24,6 +27,17 @@ export default function EntryPage() {
   const {entry_id, mainfile_path} = useRouteData(entryRoute)
   const {upload_id} = useRouteData(uploadRoute)
   const {isPage, pageVariant} = useSelect()
+
+  const devTools = useDevTools()
+  const archive = useArchive()
+
+  useEffect(() => {
+    devTools.registerTool(
+      'archive',
+      <DevToolsJsonViewer value={archive.archive} />,
+    )
+    return () => devTools.unregisterTool('archive')
+  }, [devTools, archive])
 
   useRecent<RecentPage>(
     'upload',

@@ -3,7 +3,7 @@ import {
   createRequestForRoute,
   getIndexedKey,
   getResponseForPath,
-  getResponseForRoute,
+  getResponsesForRoute,
 } from './loader'
 import {RouteMatch} from './types'
 
@@ -42,7 +42,7 @@ describe('getResponseForPath', () => {
 
 describe('getResonseForRoute', () => {
   it('works', () => {
-    const result = getResponseForRoute(
+    const result = getResponsesForRoute(
       [{route: {requestKey: 'key', request: '*'}} as unknown as RouteMatch],
       {key: {value: 'value'}},
     )

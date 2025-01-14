@@ -12,7 +12,8 @@ export type PathParams = {
 }
 
 export type LoaderResult = {
-  routeData: (JSONObject | undefined)[]
+  routeResponses: (JSONObject | undefined)[]
+  routeRequests: JSONObject[]
   request: JSONObject
   response: JSONObject
 }
@@ -292,11 +293,14 @@ export type Route<
    * An optional function that is called after the data for the route has
    * been fetched. The function receives the route segment data and the full response.
    */
-  onFetch?: (
-    locationData: RouteMatch<Request, Response, Search>,
-    response: Response,
-    fullResponse: JSONObject,
-  ) => void
+  onFetch?: (args: {
+    fullMatch: RouteMatch[]
+    match: RouteMatch<Request, Response, Search>
+    request: Request
+    response: Response
+    fullRequest: JSONObject
+    fullResponse: JSONObject
+  }) => void
 
   /**
    * Will be added when used in Routes/Router. Can be used to compare

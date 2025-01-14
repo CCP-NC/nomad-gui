@@ -5,6 +5,7 @@ import {ArchiveChangeAction} from '../../models/entryEditRequestModels'
 import {MSectionRequest} from '../../models/graphRequestModels'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {archiveRequest} from '../../pages/entry/entryRoute'
+import {assert} from '../../utils/utils'
 import * as useRouteData from '../routing/useRouteData'
 import {addDefinitions, mockArchive, removeDefinitions} from './archive.helper'
 import useArchive, {
@@ -159,6 +160,8 @@ describe('useArchive', () => {
         Object.assign(request, {
           ...archiveRequest,
         })
+        assert(request.m_request)
+        request.m_request.exclude = ['*']
 
         // add definitions to make the function work
         addDefinitions(response, {q: 1, s: {}, r: []})
@@ -302,6 +305,11 @@ describe('useArchiveProperty', () => {
     }
   })
 
+  it('returns value of empty path', () => {
+    const {result} = renderHook(() => useArchiveProperty(''))
+    expect(result.current.value).toMatchObject({quantity: 'test_value'})
+  })
+
   it.each([
     'quantity',
     'sub_section/quantity',
@@ -315,6 +323,12 @@ describe('useArchiveProperty', () => {
     const propertyDefinition = result.current.getDefinition()
     expect(propertyDefinition).not.toBeUndefined()
     expect(propertyDefinition?.name).toEqual(path.split('/').pop())
+  })
+
+  it('returns the definition of empty path', () => {
+    const {result} = renderHook(() => useArchiveProperty(''))
+    const propertyDefinition = result.current.getDefinition()
+    expect(propertyDefinition).toBeUndefined()
   })
 
   it.each([

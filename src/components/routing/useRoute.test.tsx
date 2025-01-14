@@ -128,10 +128,11 @@ describe('useRoute', () => {
         }
         return async () => {
           return {
-            routeData: match.map(
+            routeResponses: match.map(
               (match) =>
                 ({path: match.route.path, id: match.params.id} as JSONObject),
             ),
+            routeRequests: [],
             request: {},
             response: {},
           }
