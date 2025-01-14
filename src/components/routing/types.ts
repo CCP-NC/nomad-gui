@@ -289,6 +289,16 @@ export type Route<
       ) => DefaultToObject<Request>)
 
   /**
+   * An optional function that is called after the data for the route has
+   * been fetched. The function receives the route segment data and the full response.
+   */
+  onFetch?: (
+    locationData: RouteMatch<Request, Response, Search>,
+    response: Response,
+    fullResponse: JSONObject,
+  ) => void
+
+  /**
    * Will be added when used in Routes/Router. Can be used to compare
    * stored route objects with the normalized route objects used in matches.
    */

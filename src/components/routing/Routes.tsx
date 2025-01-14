@@ -138,7 +138,11 @@ function useLoadRouteData(
   const state = useAsyncConditional(fetch, [fetch, reloadCount])
   if (state.value) {
     state.value.routeData.forEach((response, index) => {
-      fullMatch[index].response = response
+      const match = fullMatch[index]
+      if (response && state.value?.response) {
+        match.response = response
+        match.route.onFetch?.(match, response, state.value?.response)
+      }
     })
   }
   return state

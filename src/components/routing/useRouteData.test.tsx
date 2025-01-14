@@ -208,4 +208,34 @@ describe('useRouteData', () => {
     expect(await screen.findByText('hello')).toBeInTheDocument()
     expect(mockedApi).toHaveBeenCalledWith({parent: {'*': '*'}}, undefined)
   })
+
+  it('calls onFetch', async () => {
+    const onFetch = vi.fn()
+    const route: Route = {
+      path: '',
+      component: Outlet,
+      children: [
+        {
+          path: 'data',
+          request: {dataKey: '*'},
+          onFetch,
+          component: () => <div />,
+        },
+      ],
+    }
+    mockedApi.mockResolvedValue({
+      data: {
+        dataKey: 'value',
+      },
+    } as GraphResponse)
+    window.history.replaceState(null, '', '/data')
+    await act(() => render(<Router route={route} loader={loader} />))
+    expect(mockedApi).toBeCalledTimes(1)
+    expect(onFetch).toBeCalledTimes(1)
+    expect(onFetch).toBeCalledWith(
+      expect.objectContaining({response: {dataKey: 'value'}}),
+      {dataKey: 'value'},
+      {data: {dataKey: 'value'}},
+    )
+  })
 })
