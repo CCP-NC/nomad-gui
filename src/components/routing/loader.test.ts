@@ -122,4 +122,18 @@ describe('createRequestForRoute', () => {
     )
     expect(result).toEqual({key: {requestKey: 'value'}})
   })
+  it('works with requestPath', () => {
+    const result = createRequestForRoute(
+      [{route: {requestPath: 'some/path'}} as unknown as RouteMatch],
+      () => ({requestKey: 'value'}),
+    )
+    expect(result).toEqual({some: {path: {requestKey: 'value'}}})
+  })
+  it('works with requestPath function', () => {
+    const result = createRequestForRoute(
+      [{route: {requestKey: () => 'some/path'}} as unknown as RouteMatch],
+      () => ({requestKey: 'value'}),
+    )
+    expect(result).toEqual({some: {path: {requestKey: 'value'}}})
+  })
 })

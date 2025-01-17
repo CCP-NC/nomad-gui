@@ -1,9 +1,9 @@
-import lodash from 'lodash'
 import {User} from 'oidc-client-ts'
 
 import {graphApi} from '../../utils/api'
 import {resolveAllMDefs} from '../../utils/metainfo'
 import {JSONObject} from '../../utils/types'
+import {assert} from '../../utils/utils'
 import {DefaultSearch, LoaderResult, RouteMatch} from './types'
 
 export class DoesNotExistError extends Error {
@@ -58,8 +58,33 @@ export function getResponseForRoute(
   return getResponseForPath(path, response)
 }
 
-export function getRequestKey(match: RouteMatch) {
-  if (!match.route.requestKey) {
+function getRequestPath(
+  match: RouteMatch,
+  parentPath?: string,
+): string | undefined {
+  if (match.route.requestPath) {
+    if (typeof match.route.requestPath === 'string') {
+      return match.route.requestPath
+    } else {
+      return match.route.requestPath({
+        ...match,
+        search: match.search as DefaultSearch,
+      })
+    }
+  }
+  const key = getRequestKey(match)
+  if (key === '') {
+    return parentPath
+  }
+  if (parentPath === undefined) {
+    return key
+  } else {
+    return `${parentPath}/${key}`
+  }
+}
+
+function getRequestKey(match: RouteMatch) {
+  if (match.route.requestKey === undefined) {
     return match.path
   }
   if (typeof match.route.requestKey === 'string') {
@@ -75,24 +100,32 @@ export function createRequestForRoute(
   match: RouteMatch[],
   getRequest: (match: RouteMatch, index: number) => JSONObject | undefined,
 ): JSONObject {
-  const request = {} as JSONObject
-  const lastIndexWithRequest = match.findLastIndex(getRequest)
-  match.slice(0, lastIndexWithRequest + 1).reduce((request, match, index) => {
-    const next = getRequest(match, index) || {}
-    const key = getRequestKey(match)
-    if (key === '') {
-      lodash.merge(request, next)
-      return request
+  const requests: {[path: string]: JSONObject} = {}
+  let parentPath: string | undefined
+  match.forEach((match, index) => {
+    const request = getRequest(match, index)
+    const path = getRequestPath(match, parentPath)
+    if (request) {
+      assert(path !== undefined, 'Request for empty paths are not supported.')
+      requests[path] = request
     }
-    if (request[key] !== undefined) {
-      lodash.merge(request[key], next)
-    } else {
-      request[key] = next
-    }
-    return request[key] as JSONObject
-  }, request)
+    parentPath = path
+  })
 
-  return request
+  const rootRequest = {} as JSONObject
+  Object.entries(requests).forEach(([path, request]) => {
+    const segments = path.split('/')
+    let currentRequest: JSONObject = rootRequest
+    segments.forEach((key) => {
+      if (currentRequest[key] === undefined) {
+        currentRequest[key] = {}
+      }
+      currentRequest = currentRequest[key] as JSONObject
+    })
+    Object.assign(currentRequest, request)
+  })
+
+  return rootRequest
 }
 
 export default function loader(

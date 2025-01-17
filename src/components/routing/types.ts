@@ -263,6 +263,18 @@ export type Route<
     | ((locationData: RouteMatch<Request, Response, Search>) => string)
 
   /**
+   * An optional path or function that produces a path. The path will
+   * replace the API path usually derived from the `path` property of the route
+   * and its parent routes. Similar to request key, but for the whole path.
+   *
+   * This applies to the whole route including all child routes.
+   * TODO Are there cases where this is bad? Should this be configurable?
+   */
+  requestPath?:
+    | string
+    | ((locationData: RouteMatch<Request, Response, Search>) => string)
+
+  /**
    * An optional request or function that produces a request. The request
    * has to satisfy the type `Request`. The request is used to create
    * an overall `GraphRequest`. Before any route with requests is rendered,
