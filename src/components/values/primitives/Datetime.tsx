@@ -88,7 +88,7 @@ export default function Datetime({
     table,
   } = useProps(props)
   const showEdit = edit === undefined ? editable : edit
-  const {label} = useProps<ContainerProps>()
+  const {label, inputId} = useProps<ContainerProps>()
   const toPickerValue = useCallback(
     (value: string | undefined) =>
       value === undefined ? undefined : parseISO(value),
@@ -135,6 +135,7 @@ export default function Datetime({
             onFocus,
             ...(placeholder && {placeholder: placeholder}),
             InputProps: {
+              id: inputId,
               disableUnderline: table,
               ...inputProps,
             },

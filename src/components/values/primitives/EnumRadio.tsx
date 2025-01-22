@@ -40,6 +40,7 @@ export default function EnumRadio(props: EnumRadioProps) {
     edit,
     editable,
     onError,
+    inputId,
     ...controlProps
   } = useProps<EnumRadioProps & ControlProps>(props)
   const {label, placeholder} = controlProps
@@ -76,6 +77,7 @@ export default function EnumRadio(props: EnumRadioProps) {
           row={row}
           value={stringValue}
           onChange={handleChange}
+          id={inputId}
         >
           {values.map((value) => (
             <FormControlLabel

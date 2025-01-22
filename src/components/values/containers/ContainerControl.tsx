@@ -48,6 +48,8 @@ export function ValueFormControl({...props}: ValueFormControlProps) {
     edit,
     ...formControlProps
   } = props
+
+  const {inputId} = useProps<ContainerProps>()
   return (
     <FormControl
       fullWidth={fullWidth}
@@ -58,7 +60,11 @@ export function ValueFormControl({...props}: ValueFormControlProps) {
       {...formControlProps}
     >
       {label && (
-        <InputLabelWithAdornments shrink htmlFor='input'>
+        <InputLabelWithAdornments
+          shrink
+          id={inputId && `${inputId}-label`}
+          htmlFor={inputId || 'input'}
+        >
           {label}
           {labelActions}
         </InputLabelWithAdornments>

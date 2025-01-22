@@ -44,6 +44,7 @@ export default function EnumSelect(props: EnumSelectProps) {
     table,
     inputRef,
     inputProps,
+    inputId,
     ...textProps
   } = useProps<EnumSelectProps & ControlProps>(props)
   const {placeholder} = textProps
@@ -86,6 +87,7 @@ export default function EnumSelect(props: EnumSelectProps) {
               InputProps={{
                 ...params.InputProps,
                 disableUnderline: table,
+                id: inputId,
               }}
               // InputProps={{
               //   ...inputProps,

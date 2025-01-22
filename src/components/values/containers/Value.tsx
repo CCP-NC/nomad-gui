@@ -1,6 +1,8 @@
 import {Stack} from '@mui/material'
+import useId from '@mui/material/utils/useId'
 import {PropsWithChildren} from 'react'
 
+import {assert} from '../../../utils/utils'
 import VisibleOnHover from '../../VisibleOnHover'
 import ContainerControl from './ContainerControl'
 import ContainerProps, {DynamicContainerProps} from './ContainerProps'
@@ -18,9 +20,11 @@ export default function Value<Value = unknown>({
   renderValue,
   ...props
 }: ValueProps<Value>) {
+  const inputId = useId()
+  assert(inputId, 'inputId is required')
   return (
     <VisibleOnHover container>
-      <ContainerControl {...props}>
+      <ContainerControl {...props} inputId={inputId}>
         <Stack
           direction='row'
           spacing={1}

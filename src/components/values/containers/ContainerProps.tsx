@@ -30,6 +30,8 @@ export type ControlProps = {
 
   error?: boolean
   fullWidth?: boolean
+
+  inputId?: string
 }
 
 type ContainerProps<Value = unknown> = PrimitiveProps<Value> &

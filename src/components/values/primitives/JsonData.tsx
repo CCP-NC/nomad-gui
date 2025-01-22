@@ -5,6 +5,7 @@ import useLocalState from '../../../hooks/useLocalState'
 import {JSONValue} from '../../../utils/types'
 import {assert} from '../../../utils/utils'
 import JsonViewer from '../../fileviewer/JsonViewer'
+import {ControlProps} from '../containers/ContainerProps'
 import useProps from '../utils/useProps'
 import PrimitiveProps, {DynamicPrimitiveProps} from './PrimitiveProps'
 
@@ -25,7 +26,8 @@ export default function JsonData({...props}: JsonDataProps) {
     onBlur,
     onFocus,
     actions,
-  } = useProps<JsonDataProps>(props)
+    inputId,
+  } = useProps<JsonDataProps & ControlProps>(props)
   const showEdit = edit === undefined ? editable : edit
   const toInputString = useCallback((data: JSONValue | undefined) => {
     if (data === undefined) {
@@ -112,6 +114,7 @@ export default function JsonData({...props}: JsonDataProps) {
             whiteSpace: 'pre',
             overflow: 'auto',
           },
+          id: inputId,
         }}
       />
     )

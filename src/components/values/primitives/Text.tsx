@@ -95,6 +95,7 @@ export default function Text({
     label,
     labelActions,
     actions,
+    inputId,
   } = useProps<TextProps & ControlProps>(props)
   const showEdit = edit === undefined ? editable : edit
   const latestValue = useLatest(value)
@@ -156,6 +157,7 @@ export default function Text({
       size='small'
       endAdornment={actions}
       inputRef={inputRef}
+      id={inputId}
       {...inputProps}
     />
   ) : (
