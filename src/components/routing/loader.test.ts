@@ -20,21 +20,21 @@ describe('getIndexKey', () => {
 
 describe('getResponseForPath', () => {
   it('works with indexed key', () => {
-    const result = getResponseForPath(['key[0]'], {key: [{value: 'value'}]})
-    expect(result).toEqual([{value: 'value'}])
+    const result = getResponseForPath('key[0]', {key: [{value: 'value'}]})
+    expect(result).toEqual({value: 'value'})
   })
   it('works with non indexed key', () => {
-    const result = getResponseForPath(['key'], {key: {value: 'value'}})
-    expect(result).toEqual([{value: 'value'}])
+    const result = getResponseForPath('key', {key: {value: 'value'}})
+    expect(result).toEqual({value: 'value'})
   })
   it('works with nested keys', () => {
-    const result = getResponseForPath(['key', 'nested'], {
+    const result = getResponseForPath('key/nested', {
       key: {nested: {value: 'value'}},
     })
-    expect(result).toEqual([{nested: {value: 'value'}}, {value: 'value'}])
+    expect(result).toEqual({value: 'value'})
   })
   it('throws error if key does not exist', () => {
-    expect(() => getResponseForPath(['key'], {})).toThrow(
+    expect(() => getResponseForPath('key', {})).toThrow(
       'The entity with id key does not exist.',
     )
   })
@@ -43,7 +43,7 @@ describe('getResponseForPath', () => {
 describe('getResonseForRoute', () => {
   it('works', () => {
     const result = getResponseForRoute(
-      [{route: {requestKey: 'key'}} as unknown as RouteMatch],
+      [{route: {requestKey: 'key', request: '*'}} as unknown as RouteMatch],
       {key: {value: 'value'}},
     )
     expect(result).toEqual([{value: 'value'}])
@@ -131,7 +131,7 @@ describe('createRequestForRoute', () => {
   })
   it('works with requestPath function', () => {
     const result = createRequestForRoute(
-      [{route: {requestKey: () => 'some/path'}} as unknown as RouteMatch],
+      [{route: {requestPath: () => 'some/path'}} as unknown as RouteMatch],
       () => ({requestKey: 'value'}),
     )
     expect(result).toEqual({some: {path: {requestKey: 'value'}}})

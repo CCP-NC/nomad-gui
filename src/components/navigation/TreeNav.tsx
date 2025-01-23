@@ -108,8 +108,7 @@ export default function TreeNav({
   const dataForRouteResult = useDataForRoute(useDataForRouteParams)
   const {fetch, loading} = dataForRouteResult
   const fetchedData =
-    dataForRouteResult.data &&
-    getResponseForPath(splitPath, dataForRouteResult.data).at(-1)
+    dataForRouteResult.data && getResponseForPath(path, dataForRouteResult.data)
   const hasFetchedData = !!fetchedData
 
   const {index, fullMatch, navigate} = useRoute()
@@ -132,9 +131,8 @@ export default function TreeNav({
   const availableRouteData = useAvailableRouteData<JSONObject, JSONObject>()
   const currentAvailableRouteData = useMemo(
     () =>
-      availableRouteData &&
-      getResponseForPath(splitPath, availableRouteData, false).at(-1),
-    [availableRouteData, splitPath],
+      availableRouteData && getResponseForPath(path, availableRouteData, false),
+    [availableRouteData, path],
   )
   const availableRouteDataIsSufficient =
     currentAvailableRouteData &&

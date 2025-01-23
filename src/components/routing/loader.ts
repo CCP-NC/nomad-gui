@@ -30,12 +30,13 @@ export function getIndexedKey(key: string): [string, number | undefined] {
 }
 
 export function getResponseForPath(
-  path: string[],
+  path: string,
   response: JSONObject,
   raiseDoesNotExistError: boolean = true,
-): (JSONObject | undefined)[] {
+): JSONObject | undefined {
   let currentData: JSONObject | undefined = response
-  const result = path.map((pathSegment) => {
+  let result
+  path.split('/').forEach((pathSegment) => {
     const [key, index] = getIndexedKey(pathSegment)
     if (index !== undefined) {
       currentData = (currentData?.[key] as JSONObject[] | undefined)?.[index]
@@ -45,7 +46,7 @@ export function getResponseForPath(
     if (currentData === undefined && raiseDoesNotExistError) {
       throw new DoesNotExistError(`The entity with id ${key} does not exist.`)
     }
-    return currentData
+    result = currentData
   })
   return result
 }
@@ -54,8 +55,21 @@ export function getResponseForRoute(
   match: RouteMatch[],
   response: JSONObject,
 ): (JSONObject | undefined)[] {
-  const path = match.map((match) => getRequestKey(match))
-  return getResponseForPath(path, response)
+  let parentPath: string | undefined
+  const requestPaths: (string | undefined)[] = match.map((match) => {
+    const path = getRequestPath(match, parentPath)
+    if (path !== undefined) {
+      parentPath = path
+    }
+    return path
+  })
+  return requestPaths.map((path, index) => {
+    if (path === undefined) {
+      return undefined
+    }
+    const hasRequest = match[index].route.request !== undefined
+    return getResponseForPath(path, response, hasRequest)
+  })
 }
 
 function getRequestPath(

@@ -21,11 +21,12 @@ import {
   MSectionResponse,
 } from '../../models/graphResponseModels'
 import {Section} from '../../utils/metainfo'
+import {assert} from '../../utils/utils'
 import UploadMetadataEditor from '../upload/UploadMetadataEditor'
 import EntryDataEditor from './EntryDataEditor'
 import EntryMetadataEditor from './EntryMetadataEditor'
 import EntrySubSectionTable from './EntrySubSectionTable'
-import entryRoute, {archiveRequest, archiveRoute} from './entryRoute'
+import entryRoute, {archiveRequest} from './entryRoute'
 
 function EntryOverviewEditor() {
   const {archive: archiveData} = useRouteData(entryRoute)
@@ -91,6 +92,8 @@ function EntryOverviewEditor() {
 
   let content: React.ReactNode = ''
   if (error) {
+    // eslint-disable-next-line no-console
+    console.error(error)
     content = <ErrorMessage error={error} />
   } else {
     if (isPage) {
@@ -117,9 +120,17 @@ function EntryOverviewEditor() {
 
 export default function EntryOverview() {
   const {url} = useRoute()
-  const {upload_id, mainfile_path} = useRouteData(entryRoute)
+  const {
+    upload_id,
+    mainfile_path,
+    archive: rootSectionData,
+  } = useRouteData(entryRoute)
+  assert(
+    rootSectionData !== undefined,
+    'An entry should always have a root section',
+  )
+
   const {isPage, isSelect} = useSelect()
-  const rootSectionData = useRouteData(archiveRoute)
   const {isScrolled} = usePage()
 
   const actions = (
