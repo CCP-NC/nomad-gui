@@ -13,9 +13,9 @@ export type DynamicBooleanProps = DynamicPrimitiveProps &
   Pick<BooleanProps, 'allowNone'>
 
 export default function Boolean(props: BooleanProps) {
-  const {value, onChange, inputId, ...enumProps} = useProps<
-    BooleanProps & ControlProps
-  >(props)
+  const {value, onChange, ...enumProps} = useProps<BooleanProps & ControlProps>(
+    props,
+  )
 
   assert(value === undefined || typeof value === 'boolean', 'Invalid value')
   const enumValue = value === undefined ? undefined : value ? 'true' : 'false'

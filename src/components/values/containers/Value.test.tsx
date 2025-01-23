@@ -80,13 +80,22 @@ describe('Value', () => {
     await userEvent.type(input, '+{enter}')
     expect(handleChange).toHaveBeenCalledWith('value+')
   })
-  it('allows to get the input from a label', () => {
+  it('allows to get the editable value from a label', () => {
     render(
       <Value value='value' editable label='Label'>
         <Text />
       </Value>,
     )
-    const input = screen.getByLabelText('Label')
-    expect(input).toHaveValue('value')
+    const element = screen.getByLabelText('Label')
+    expect(element).toHaveValue('value')
+  })
+  it('allows to get the non-editable value from a label', () => {
+    render(
+      <Value value='value' label='Label'>
+        <Text />
+      </Value>,
+    )
+    const element = screen.getByLabelText('Label')
+    expect(element).toHaveTextContent('value')
   })
 })

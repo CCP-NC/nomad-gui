@@ -173,6 +173,7 @@ export default function Text({
       }}
       color={error ? 'error' : 'text.primary'}
       endAdornment={actions}
+      aria-labelledby={inputId && `${inputId}-label`}
     >
       {displayValue || value || ''}
     </DisplayString>
