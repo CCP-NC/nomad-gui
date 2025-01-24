@@ -1,5 +1,5 @@
 import {LocalizationProvider} from '@mui/x-date-pickers'
-import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs'
+import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFnsV3'
 import type {Meta, StoryObj} from '@storybook/react'
 
 import {baseDecorator} from '../utils/storyDecorators.helper'
@@ -11,7 +11,7 @@ const meta = {
   decorators: [
     baseDecorator,
     (Story) => (
-      <LocalizationProvider dateAdapter={AdapterDayjs}>
+      <LocalizationProvider dateAdapter={AdapterDateFns}>
         <Story />
       </LocalizationProvider>
     ),

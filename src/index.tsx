@@ -1,14 +1,19 @@
 import '@fontsource/titillium-web/400.css'
 import '@fontsource/titillium-web/700.css'
 import {LocalizationProvider} from '@mui/x-date-pickers'
-import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs'
+import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFnsV3'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
+import {RecoilRoot} from 'recoil'
 
+import '../node_modules/react-grid-layout/css/styles.css'
+import '../node_modules/react-resizable/css/styles.css'
 import Routes from './Routes'
 import {AuthProvider} from './components/app/auth'
 import DevTools from './components/devTools/DevTools'
 import Theme from './components/theme/Theme'
+import UnitProvider from './components/units/UnitProvider'
+import {ApiProvider} from './hooks/ApiProvider'
 import './index.css'
 import {ENV} from './utils/env'
 
@@ -41,14 +46,20 @@ enableMocking().then(() => {
   )
   root.render(
     <React.StrictMode>
-      <LocalizationProvider dateAdapter={AdapterDayjs}>
-        <Theme>
-          <AuthProvider>
-            <DevTools enabled>
-              <Routes />
-            </DevTools>
-          </AuthProvider>
-        </Theme>
+      <LocalizationProvider dateAdapter={AdapterDateFns}>
+        <RecoilRoot>
+          <Theme>
+            <AuthProvider>
+              <ApiProvider>
+                <UnitProvider>
+                  <DevTools enabled>
+                    <Routes />
+                  </DevTools>
+                </UnitProvider>
+              </ApiProvider>
+            </AuthProvider>
+          </Theme>
+        </RecoilRoot>
       </LocalizationProvider>
     </React.StrictMode>,
   )

@@ -1,6 +1,16 @@
 import {AppBarProps, PaletteMode, PaperProps, ThemeOptions} from '@mui/material'
 import {createTheme} from '@mui/material/styles'
 
+declare module '@mui/material/styles' {
+  interface PaletteColor {
+    lighter?: string
+  }
+
+  interface SimplePaletteColorOptions {
+    lighter?: string
+  }
+}
+
 const paperProps = {
   variant: 'outlined',
   elevation: undefined,
@@ -223,7 +233,8 @@ export const lightTheme = createTheme({
     primary: {
       main: '#2A4CDF',
       dark: '#192E86',
-      light: '#B3D8E6',
+      light: '#7F94EC',
+      lighter: '#c7d0f5',
     },
     secondary: {
       main: '#008A67',

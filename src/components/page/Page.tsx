@@ -27,13 +27,6 @@ const classes = generateUtilityClasses('Page', [
   'content',
 ])
 
-const PageContainer = styled(Container, {
-  name: 'Page',
-  slot: 'container',
-})(({theme}) => ({
-  padding: theme.spacing(2),
-}))
-
 function ScrollTop() {
   const {isScrolled, scrollRef} = usePage()
 
@@ -61,8 +54,13 @@ function ScrollTop() {
 
 function PageScrollableContent({
   fullwidth,
+  fullheight,
   children,
-}: {fullwidth?: boolean} & PropsWithChildren) {
+}: {
+  fullwidth?: boolean
+  fullheight?: boolean
+  disablePadding?: boolean
+} & PropsWithChildren) {
   const scrollRef = useRef<HTMLElement>(null)
   const {y} = useScroll(scrollRef)
   const isScrolled = y !== 0
@@ -85,19 +83,31 @@ function PageScrollableContent({
             data-testid='scroll-container'
             ref={scrollRef}
             sx={{
-              overflowY: 'auto',
+              overflowY: fullheight ? 'hidden' : 'auto',
               height: '100%',
             }}
           >
-            <PageContainer disableGutters maxWidth={fullwidth ? false : 'lg'}>
+            <Container
+              disableGutters
+              maxWidth={fullwidth ? false : 'lg'}
+              sx={
+                fullheight
+                  ? {
+                      height: '100%',
+                      display: 'flex',
+                      flexDirection: 'column',
+                    }
+                  : undefined
+              }
+            >
               {children}
-            </PageContainer>
+            </Container>
           </Box>
           <ScrollTop />
         </Box>
       </pageContext.Provider>
     ),
-    [children, fullwidth, isScrolled],
+    [children, fullwidth, fullheight, isScrolled],
   )
   return element
 }
@@ -146,6 +156,7 @@ const PageBreadcrumbsWithNavigation = styled('div')(({theme}) => ({
   display: 'flex',
   flexDirection: 'row',
   gap: theme.spacing(2),
+  padding: theme.spacing(2),
   alignItems: 'center',
   '&>.MuiIconButton-root:first-of-type': {
     marginLeft: '-6px',
@@ -159,16 +170,17 @@ const PageContentWithSidebar = styled('div')(({theme}) => ({
     flexDirection: 'column',
   },
   gap: theme.spacing(4),
-  marginTop: theme.spacing(2),
-  marginBottom: theme.spacing(2),
+  paddingBottom: theme.spacing(2),
 }))
 
 const PageContent = styled('div', {
   name: 'Page',
   slot: 'content',
-})(() => ({
+})(({theme}) => ({
   flexGrow: 1,
   width: '100%',
+  paddingLeft: theme.spacing(2),
+  paddingRight: theme.spacing(2),
 }))
 
 const PageTitleRoot = styled('div', {
@@ -313,6 +325,14 @@ export interface PageProps extends PropsWithChildren, PageTitleProps {
    * centered layout with a max width. */
   fullwidth?: boolean
   /**
+   * The page content will fill all available vertical space
+   */
+  fullheight?: boolean
+  /**
+   * Disables the padding from the page content.
+   */
+  disablePadding?: boolean
+  /**
    * The variant of the page layout. Can be 'page' or 'dialog'. Dialog pages
    * are used for selection dialogs and will not show the main menu.
    */
@@ -331,6 +351,8 @@ export default function Page({
   navigation,
   sidebar,
   fullwidth,
+  fullheight,
+  disablePadding,
   children,
   title,
   subtitle,
@@ -372,7 +394,7 @@ export default function Page({
           )}
         </>
       )}
-      <PageScrollableContent fullwidth={fullwidth}>
+      <PageScrollableContent fullwidth={fullwidth} fullheight={fullheight}>
         <PageBreadcrumbsWithNavigation>
           {showNavigationAsDrawer && variant === 'page' && (
             <IconButton
@@ -386,8 +408,20 @@ export default function Page({
           )}
           <Breadcrumbs />
         </PageBreadcrumbsWithNavigation>
-        <PageContentWithSidebar>
-          <PageContent className={classes.content}>
+        <PageContentWithSidebar
+          sx={{
+            flex: fullheight ? '1 1 auto' : undefined,
+            minHeight: 0,
+            paddingBottom: disablePadding ? 0 : undefined,
+          }}
+        >
+          <PageContent
+            className={classes.content}
+            sx={{
+              paddingLeft: disablePadding ? 0 : theme.spacing(2),
+              paddingRight: disablePadding ? 0 : theme.spacing(2),
+            }}
+          >
             {title && <PageTitle title={title} subtitle={subtitle} />}
             {children}
           </PageContent>

@@ -1,5 +1,5 @@
 import {LocalizationProvider} from '@mui/x-date-pickers'
-import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs'
+import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFnsV3'
 import {render, screen} from '@testing-library/react'
 import {PropsWithChildren} from 'react'
 import {describe, expect, it} from 'vitest'
@@ -9,7 +9,7 @@ import RelativeTime from './RelativeTime'
 describe('RelativeTime', () => {
   const renderOptions = {
     wrapper: ({children}: PropsWithChildren) => (
-      <LocalizationProvider dateAdapter={AdapterDayjs}>
+      <LocalizationProvider dateAdapter={AdapterDateFns}>
         {children}
       </LocalizationProvider>
     ),

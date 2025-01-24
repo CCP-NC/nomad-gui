@@ -98,7 +98,7 @@ mathjs.Unit.isValidAlpha = function (c: string) {
 }
 
 // Create MathJS unit definitions from the data exported by 'nomad dev units'
-const unitAbbreviations: Record<string, string> = {}
+export const unitAbbreviations: Record<string, string> = {}
 const unitDefinitions: Record<string, UnitDefinition> = {}
 for (const defData of unitList) {
   const name = defData.name

@@ -1,0 +1,42 @@
+{
+  "extends": [
+    "eslint:recommended",
+    "plugin:react/recommended",
+    "plugin:@typescript-eslint/recommended",
+    "plugin:mdx/recommended",
+    "prettier",
+    "plugin:storybook/recommended"
+  ],
+  "plugins": ["react", "react-hooks", "react-refresh"],
+  "settings": {
+    "mdx/code-blocks": false,
+    "mdx/language-mapper": {},
+    "react": {
+      "version": "detect"
+    }
+  },
+  "rules": {
+    "semi": ["error", "never"],
+    "@typescript-eslint/no-unused-vars": ["warn", {"ignoreRestSiblings": true}],
+    "react/react-in-jsx-scope": "off",
+    "react/jsx-uses-react": "off",
+    "react/prop-types": "off",
+    "react-hooks/rules-of-hooks": "error",
+    "react-hooks/exhaustive-deps": "warn",
+    "react-refresh/only-export-components": "off",
+    "no-console": "off",
+    "no-empty": "off",
+    "react/display-name": "off",
+    "no-inner-declarations": "off",
+    "no-constant-condition": "off",
+    "no-undef": "off"
+  },
+  "overrides": [
+    {
+      "files": ["*.js", "*.jsx"],
+      "rules": {
+        "@typescript-eslint/no-unused-vars": "off"
+      }
+    }
+  ]
+}

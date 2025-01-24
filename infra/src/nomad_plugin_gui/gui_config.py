@@ -10,6 +10,9 @@ include_filter = {
         'public_server_url': '*',
     },
     'services': '*',
+    'ui': {
+      'unit_systems': '*'
+    },
 }
 
 def filter_config(data, filter):
@@ -32,10 +35,18 @@ def filter_config(data, filter):
 config.load_plugins()
 config_data = filter_config(config.dict(), include_filter)
 
-# Annd a filtered list of app entry points
+# Add a filtered list of app entry points
 entry_points = config.plugins.entry_points.filtered_values()
-apps = [value.dict() for value in entry_points if value.entry_point_type == 'app']
+apps = [value.dict(exclude_none=True) for value in entry_points if value.entry_point_type == 'app']
 config_data['plugins'] = {'entry_points': {'items': apps}}
+
+# Add a filtered list of unit systems
+unit_systems = []
+for key, value in config.ui.unit_systems.filtered_items():
+    unit_system = value.dict()
+    unit_system.update({'id': key})
+    unit_systems.append(unit_system)
+config_data['ui'] = {'unit_systems': {'items': unit_systems, 'selected': config.ui.unit_systems.selected}}
 config_js_string = f'window.nomadConfig = {json.dumps(config_data)};'
 
 

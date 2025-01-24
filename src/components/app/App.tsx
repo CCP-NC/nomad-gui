@@ -3,12 +3,14 @@ import Box from '@mui/material/Box'
 import CssBaseline from '@mui/material/CssBaseline'
 import * as React from 'react'
 
+import {useIsApiLoading} from '../../hooks/useApi'
 import Outlet from '../routing/Outlet'
 import useRoute from '../routing/useRoute'
 
 export function LoadingIndicator() {
   const {isLoading} = useRoute()
-  if (!isLoading) {
+  const loading = useIsApiLoading()[0]
+  if (!isLoading && !loading) {
     return null
   }
   return (

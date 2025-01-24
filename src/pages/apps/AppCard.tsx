@@ -18,6 +18,7 @@ import {useCallback, useState} from 'react'
 import JsonViewer from '../../components/fileviewer/JsonViewer'
 import {Dataset, Dev, Help, Pin} from '../../components/icons'
 import Markdown from '../../components/markdown/Markdown'
+import useRoute from '../../components/routing/useRoute'
 import {App} from '../../models/config'
 
 export type AppProps = {
@@ -27,6 +28,7 @@ export type AppProps = {
 }
 
 export default function AppCard({app, pinned, onPin}: AppProps) {
+  const {navigate} = useRoute()
   const [isDescriptionOpen, setIsDescriptionOpen] = useState<boolean>(false)
   const [isConfigOpen, setIsConfigOpen] = useState<boolean>(false)
   const toggleDescription = useCallback(
@@ -39,6 +41,7 @@ export default function AppCard({app, pinned, onPin}: AppProps) {
   return (
     <Card>
       <CardActionArea
+        onClick={() => navigate({path: app.path, search: {}})}
         sx={{
           height: 138,
           display: 'flex',

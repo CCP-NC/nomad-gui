@@ -65,6 +65,9 @@ export default defineConfig((env) => ({
     viteTsconfigPaths(),
     svgrPlugin(),
   ],
+  resolve: {
+    extensions: ['.js', '.jsx', '.ts', '.tsx', '.json'],
+  },
   server: {
     port: 3000,
   },
@@ -74,8 +77,8 @@ export default defineConfig((env) => ({
   build: {
     target: 'es2022',
     outDir: 'build',
-    // This should be lowered once we do not have the msw service worker in the build
-    chunkSizeWarningLimit: 2048,
+    // This should be lowered once we have a better way to handle large chunks
+    chunkSizeWarningLimit: 4096,
     rollupOptions: {
       output: {
         manualChunks: {

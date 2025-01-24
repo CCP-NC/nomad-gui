@@ -5,8 +5,7 @@ import {
   DateTimeValidationError,
   TimePicker,
 } from '@mui/x-date-pickers'
-import dayjs from 'dayjs'
-import 'dayjs/locale/en'
+import {format, isValid, parseISO} from 'date-fns'
 import React, {Ref, useCallback} from 'react'
 
 import useLocalState from '../../../hooks/useLocalState'
@@ -23,9 +22,9 @@ const components = {
 export type DatetimeVariant = keyof typeof components
 
 const formats: {[key in DatetimeVariant]: string} = {
-  date: 'L',
-  time: 'hh:mm A',
-  datetime: 'L hh:mm A',
+  date: 'MM/dd/yyyy',
+  time: 'hh:mm a',
+  datetime: 'MM/dd/yyyy hh:mm a',
 }
 
 export type DatetimeProps = {
@@ -92,7 +91,7 @@ export default function Datetime({
   const {label} = useProps<ContainerProps>()
   const toPickerValue = useCallback(
     (value: string | undefined) =>
-      value === undefined ? undefined : dayjs(value),
+      value === undefined ? undefined : parseISO(value),
     [],
   )
   const [pickerValue, setPickerValue] = useLocalState(value, {
@@ -103,10 +102,10 @@ export default function Datetime({
     onError?.(error === null ? undefined : 'Invalid value')
   }
 
-  const handleChange = (date: dayjs.Dayjs | null) => {
+  const handleChange = (date: Date | null) => {
     setPickerValue(date || undefined)
     try {
-      onChange?.(date?.toDate()?.toISOString())
+      onChange?.(date?.toISOString())
     } catch {
       // pass
     }
@@ -145,6 +144,13 @@ export default function Datetime({
       />
     )
   } else {
-    return <Text value={dayjs(value).locale('en').format(formats[variant])} />
+    const parsed = value && parseISO(value)
+    return (
+      <Text
+        value={
+          isValid(parsed) ? format(parsed, formats[variant]) : 'Invalid Date'
+        }
+      />
+    )
   }
 }

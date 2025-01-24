@@ -18,3 +18,19 @@ code {
   height: 100%;
   flex-direction: column;
 }
+
+/* Customize the react-grid-layout default handle */
+.react-resizable-handle {
+  background-image: none;
+}
+.react-grid-item > .react-resizable-handle {
+  margin-bottom: 0.5rem;
+  margin-right: 0.5rem;
+}
+.react-grid-item > .react-resizable-handle::after {
+  border: none;
+  content: none;
+}
+.react-grid-item.react-grid-placeholder {
+  background: var(--mui-palette-secondary-main) !important;
+}

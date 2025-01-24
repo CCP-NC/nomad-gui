@@ -1,5 +1,5 @@
 import {LocalizationProvider} from '@mui/x-date-pickers'
-import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs'
+import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFnsV3'
 import {Meta, StoryObj} from '@storybook/react'
 
 import CopyToClipboard from '../values/actions/CopyToClipboard'
@@ -15,7 +15,7 @@ const meta = {
   component: RichTableEditor,
   decorators: [
     (Story) => (
-      <LocalizationProvider dateAdapter={AdapterDayjs}>
+      <LocalizationProvider dateAdapter={AdapterDateFns}>
         <Story />
       </LocalizationProvider>
     ),

@@ -1,5 +1,5 @@
 import {LocalizationProvider} from '@mui/x-date-pickers'
-import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs'
+import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFnsV3'
 import {render, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {PropsWithChildren} from 'react'
@@ -10,7 +10,7 @@ import Datetime, {DatetimeVariant} from './Datetime'
 describe('Datetime', () => {
   const renderOptions = {
     wrapper: ({children}: PropsWithChildren) => (
-      <LocalizationProvider dateAdapter={AdapterDayjs}>
+      <LocalizationProvider dateAdapter={AdapterDateFns}>
         {children}
       </LocalizationProvider>
     ),
