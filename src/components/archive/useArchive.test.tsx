@@ -167,14 +167,14 @@ describe('useArchive', () => {
         addDefinitions(response, {q: 1, s: {}, r: []})
 
         archive.archive = initialArchive
-        const updates = archive.updateArchive(request, response, {})
+        const {changes} = archive.updateArchive(request, response, {})
         expect(archive.archive.m_def).not.toBeUndefined()
 
         // remove definitions to make the comparison simpler
         removeDefinitions(archive.archive)
 
         expect(archive.archive).toEqual(expectedArchive)
-        expect(updates).toEqual(expectedUpdates)
+        expect(changes).toEqual(expectedUpdates)
       },
     )
   })
@@ -292,6 +292,7 @@ describe('useArchiveProperty', () => {
     'quantity',
     'sub_section/quantity',
     'repeating_sub_section/0/quantity',
+    'repeating_sub_section[0]/quantity',
     'sub_section/nested_sub_section/quantity',
     'sub_section',
     'sub_section/nested_sub_section',

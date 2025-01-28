@@ -17,6 +17,11 @@ import {assert} from '../../utils/utils'
 import {getIndexedKey} from '../routing/loader'
 import useRouteData from '../routing/useRouteData'
 
+export type ArchiveChangeConflict = {
+  type: 'parent' | 'child' | 'exact'
+  change: ArchiveChange
+}
+
 class MultiMap<K, V> {
   map = new Map<K, V[]>()
 
@@ -72,10 +77,7 @@ export class Archive {
     this.archive = {}
     this.changeStack = []
     this.responsesWithReferencedArchives = new MultiMap()
-
-    // TODO loading needs to be integrated with routing and the use of
-    // useDataForRoute
-    this.loading = true
+    this.loading = false
   }
 
   registerElement(path: string, dispatch: ArchivePropertyDispatch) {
@@ -118,7 +120,7 @@ export class Archive {
   ) {
     // apply the value to the archive
     let current = this.archive
-    const parts = path.split('/')
+    const parts = normalizeArchivePath(path)
     const subSections = parts.slice(0, -1)
     for (const key of subSections) {
       current = current[key] as MSectionResponse
@@ -173,7 +175,7 @@ export class Archive {
     if (path === '') {
       return current as T
     }
-    for (const key of path.split('/')) {
+    for (const key of normalizeArchivePath(path)) {
       if (current[key] === undefined) {
         return undefined
       }
@@ -216,9 +218,47 @@ export class Archive {
   }
 
   /**
+   * Detects conflicts between changing the given path and the changes in the
+   * current chanage stack. The function returns 'parent' if the path is a
+   * prefix to a path in the change stack, 'child' if a path in the change stack
+   * is a prefix to the given path, 'none' if there is no conflict, and 'exact'
+   * of the path is exactly the same as a path in the change stack.
+   * If multiple conflicting changes exist, the function returns the change
+   * with the shortest path.
+   */
+  conflictsWithChangeStack(path: string): ArchiveChangeConflict | undefined {
+    // TODO if this ever causes performance issues (On), we need to use some more
+    // efficient data structure here, e.g. represent the change stack as a
+    // tree (Ologn).
+    const conflicts: ArchiveChangeConflict[] = []
+    for (const change of this.changeStack) {
+      if (change.path === path) {
+        conflicts.push({type: 'exact', change})
+      }
+      if (change.path.startsWith(path)) {
+        conflicts.push({type: 'parent', change})
+      }
+      if (path.startsWith(change.path)) {
+        conflicts.push({type: 'child', change})
+      }
+    }
+
+    if (conflicts.length === 0) {
+      return undefined
+    }
+
+    return conflicts.sort(
+      (a, b) => a.change.path.length - b.change.path.length,
+    )[0]
+  }
+
+  /**
    * Merges new archive data represented as a request/response pair into the
    * archive. It detects a collection of changes and dispatches them to the
    * registered elements.
+   *
+   * TODO what happens when the update effects something that we already
+   * have local user changes for?
    */
   updateArchive(
     request: MSectionRequest,
@@ -227,6 +267,7 @@ export class Archive {
     path?: string,
   ) {
     const changes: [string, unknown][] = []
+    const conflicts: ArchiveChangeConflict[] = []
 
     // collect referenced archives (this might include the current one for
     // intra-entry references)
@@ -250,6 +291,16 @@ export class Archive {
         }
       })
     })
+
+    const checkForConflicts = (path: string) => {
+      const conflict = this.conflictsWithChangeStack(path)
+      if (conflict) {
+        conflicts.push(conflict)
+        return true
+      } else {
+        return false
+      }
+    }
 
     // traverse
     const visit = (
@@ -311,6 +362,10 @@ export class Archive {
 
         if (response[key] === undefined) {
           // delete
+          if (checkForConflicts(pathForCurrentKey)) {
+            continue
+          }
+
           if (!archive[key]) {
             continue
           }
@@ -331,6 +386,10 @@ export class Archive {
           changes.push([pathForCurrentKey, response[key]])
         } else if (archive[key] === undefined) {
           // add
+          if (checkForConflicts(pathForCurrentKey)) {
+            continue
+          }
+
           if (indexed) {
             const archiveList =
               (archive[key] as unknown as MSectionResponse[]) || []
@@ -345,9 +404,17 @@ export class Archive {
         } else {
           // update
           if (!childIsSubSection) {
+            if (checkForConflicts(pathForCurrentKey)) {
+              continue
+            }
+
             archive[key] = response[key]
             changes.push([pathForCurrentKey, response[key]])
           } else if (childIsRepeatingSubSection) {
+            if (checkForConflicts(pathForCurrentKey)) {
+              continue
+            }
+
             // The semantics is that the sections with the same index are
             // the same. Even if a section is removed from the middle of the
             // list.
@@ -419,18 +486,7 @@ export class Archive {
       visit('', this.archive, request, response)
     }
 
-    // TODO the loading state needs to be properly handled.
-    if (this.loading) {
-      this.loading = false
-      for (const [path, elements] of this.elements.map.entries()) {
-        for (const dispatch of elements) {
-          dispatch?.({
-            value: this.getValue(path),
-            loading: false,
-          })
-        }
-      }
-    } else {
+    if (!this.loading) {
       for (const [path, value] of changes) {
         for (const dispatch of this.elements.get(path)) {
           dispatch?.({
@@ -441,7 +497,29 @@ export class Archive {
       }
     }
 
-    return changes
+    return {
+      changes,
+      conflicts,
+    }
+  }
+
+  setLoading(loading: boolean) {
+    if (this.loading === loading) {
+      return
+    }
+
+    this.loading = loading
+
+    if (!this.loading) {
+      for (const [path, elements] of this.elements.map.entries()) {
+        for (const dispatch of elements) {
+          dispatch?.({
+            value: this.getValue(path),
+            loading: false,
+          })
+        }
+      }
+    }
   }
 
   /**
@@ -458,11 +536,13 @@ export class Archive {
     assert(pathWithoutIndex, `Invalid property path ${path}`)
 
     let section = this.archive
+    assert(section, 'No archive loaded')
     const parts = path.split('/')
     const subSections = parts.slice(0, -1)
     const property = parts[parts.length - 1]
     for (const key of subSections) {
       section = section[key] as MSectionResponse
+      assert(section, `No section for path ${path}, ${key} is missing`)
     }
     const sectionDef = section.m_def as Section
     const propertyDef = sectionDef?.all_properties?.[property]
@@ -568,6 +648,19 @@ export type ArchiveProperty<Type, DefinitionType extends Property> = {
    * of the current entry.
    */
   resolveRef: (ref: string) => MSectionResponse | undefined
+}
+
+function normalizeArchivePath(path: string) {
+  const result: string[] = []
+  path.split('/').forEach((segment) => {
+    const match = segment.match(/([^[]+)\[(\d+)\]$/)
+    if (match) {
+      result.push(match[1], match[2])
+    } else {
+      result.push(segment)
+    }
+  })
+  return result
 }
 
 /**

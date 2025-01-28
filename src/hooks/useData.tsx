@@ -10,6 +10,7 @@ import {graphApi} from '../utils/api'
 import {resolveAllMDefs} from '../utils/metainfo'
 import {DefaultToObject, JSONObject, JSONValue} from '../utils/types'
 import useAuth from './useAuth'
+import useImmediateEffect from './useImmediateEffect'
 import useRender from './useRender'
 
 /**
@@ -64,6 +65,11 @@ export type UseDataParams<Request, Response> = {
   noImplicitFetch?: boolean
 
   /**
+   * An optional callback that is called before the fetch is started.
+   */
+  onBeforeFetch?: (request: Request, fullRequest: GraphRequest) => void
+
+  /**
    * An optional callback that is called when the data was successfully
    * received. This allows to trigger state changes now, instead of needing
    * to wait for the re-render and using an `useEffect` to cause yet another render.
@@ -100,6 +106,7 @@ export default function useData<
 >({
   request,
   noImplicitFetch = false,
+  onBeforeFetch,
   onFetch,
   onError,
 }: UseDataParams<Request, Response>): UseDataResult<Response> {
@@ -120,6 +127,7 @@ export default function useData<
     requestRef.current = request
     const fetch = async () => {
       normalizedRequestRef.current = normalizeGraph(request as JSONObject)
+      onBeforeFetch?.(request, normalizedRequestRef.current)
       try {
         const result = await graphApi(
           normalizedRequestRef.current,
@@ -151,12 +159,13 @@ export default function useData<
     setData,
     normalizedRequestRef,
     request,
+    onBeforeFetch,
     onFetch,
     onError,
     user,
   ])
 
-  useEffect(() => {
+  useImmediateEffect(() => {
     if (!noImplicitFetch) {
       return fetch()
     }

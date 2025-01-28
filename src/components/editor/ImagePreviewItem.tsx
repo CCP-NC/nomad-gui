@@ -1,9 +1,9 @@
 import {Skeleton} from '@mui/material'
 
 import {useArchiveProperty} from '../archive/useArchive'
+import useSubSectionPath from '../archive/useSubSectionPath'
 import {LayoutItem} from '../layout/Layout'
 import {AbstractProperty} from './PropertyEditor'
-import useSubSectionPath from './useSubSectionPath'
 
 export type ImagePreview = AbstractProperty & {
   type: 'imagePreview'

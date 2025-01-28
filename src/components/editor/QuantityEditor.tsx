@@ -3,6 +3,7 @@ import {useCallback} from 'react'
 
 import {Quantity as QuantityDefinition} from '../../utils/metainfo'
 import {useArchiveProperty} from '../archive/useArchive'
+import useSubSectionPath from '../archive/useSubSectionPath'
 import {LayoutItem} from '../layout/Layout'
 import ContainerProps, {
   DynamicContainerProps,
@@ -13,7 +14,6 @@ import {
   createDynamicComponentSpec,
 } from '../values/utils/dynamicComponents'
 import {AbstractProperty, getLabel} from './PropertyEditor'
-import useSubSectionPath from './useSubSectionPath'
 
 export type Quantity = AbstractProperty & {
   type: 'quantity'

@@ -1,27 +1,17 @@
 import {Box, Button, IconButton} from '@mui/material'
 import Grid from '@mui/material/Grid2'
-import {PropsWithChildren, useCallback} from 'react'
+import {useCallback} from 'react'
 
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {SubSection as SubSectionDefinition} from '../../utils/metainfo'
 import {assert, splice} from '../../utils/utils'
+import SectionProvider from '../archive/SectionProvider'
 import {ArchiveProperty, useArchiveProperty} from '../archive/useArchive'
+import useSubSectionPath from '../archive/useSubSectionPath'
 import {Remove} from '../icons'
 import {Item, Layout, LayoutItem} from '../layout/Layout'
 import {layoutPropsContext} from '../layout/useLayoutProps'
 import {AbstractProperty, getLabel} from './PropertyEditor'
-import useSubSectionPath, {subSectionContext} from './useSubSectionPath'
-
-function SectionProvider({
-  path: path,
-  children,
-}: {path: string} & PropsWithChildren) {
-  return (
-    <subSectionContext.Provider value={{path}}>
-      {children}
-    </subSectionContext.Provider>
-  )
-}
 
 function SubSectionComponent({
   label,

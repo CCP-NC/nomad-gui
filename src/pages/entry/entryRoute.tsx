@@ -31,6 +31,7 @@ export const archiveRoute: Route<MSectionRequest, MSectionResponse> = {
   path: ':name',
   request: {...archiveRequest},
   lazyComponent: async () => import('./EntrySection'),
+  renderWithPathAsKey: true,
 }
 archiveRoute.children = [archiveRoute]
 
@@ -52,6 +53,7 @@ const entryRoute: Route<EntryRequest, EntryResponse> = {
     archive: {...archiveRequest},
   },
   lazyComponent: async () => import('./EntryPage'),
+  renderWithPathAsKey: true,
   breadcrumb: ({response}) => path.basename(response?.mainfile_path as string),
   children: [
     {
@@ -71,12 +73,13 @@ const entryRoute: Route<EntryRequest, EntryResponse> = {
     }
     const entryId = match.path
     const archive = getArchive(entryId)
-
+    archive.setLoading(true)
     archive.updateArchive(
       request.archive,
       response.archive,
       fullResponse as GraphResponse,
     )
+    archive.setLoading(false)
   },
 }
 

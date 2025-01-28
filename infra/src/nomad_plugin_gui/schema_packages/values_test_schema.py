@@ -53,9 +53,15 @@ class QuantityTypes(MSection):
 
     section_reference = Quantity(type=Reference(Referenced))
 
+class ASection(MSection):
+    string_quantity = Quantity(type=str)
 
 class Main(Schema):
     quantity_types = SubSection(sub_section=QuantityTypes)
+    sub_section = SubSection(sub_section=ASection)
+    repeated_sub_section = SubSection(sub_section=ASection, repeats=True)
+    empty_sub_section = SubSection(sub_section=ASection)
+    empty_repeated_sub_section = SubSection(sub_section=ASection, repeats=True)
     referenced = SubSection(sub_section=Referenced)
 
 

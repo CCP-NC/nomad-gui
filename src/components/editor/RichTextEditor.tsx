@@ -2,10 +2,10 @@ import {Skeleton} from '@mui/material'
 import {useCallback, useRef} from 'react'
 
 import {useArchiveProperty} from '../archive/useArchive'
+import useSubSectionPath from '../archive/useSubSectionPath'
 import {LayoutItem} from '../layout/Layout'
 import Editor, {RichTextEditorProps} from '../richText/RichTextEditor'
 import {AbstractProperty, getLabel} from './PropertyEditor'
-import useSubSectionPath from './useSubSectionPath'
 
 export type RichText = AbstractProperty & {
   type: 'richText'

@@ -1,18 +1,12 @@
-import GoToIcon from '@mui/icons-material/ChevronRight'
-import {Box, Button} from '@mui/material'
+import {Box} from '@mui/material'
 import {useCallback, useMemo, useState} from 'react'
 
 import ErrorMessage from '../../components/app/ErrorMessage'
-import EditStatus from '../../components/archive/EditStatus'
 import useArchive from '../../components/archive/useArchive'
 import {calculateRequestFromLayout} from '../../components/editor/utils'
 import {LayoutItem} from '../../components/layout/Layout'
 import useSelect from '../../components/navigation/useSelect'
-import {PageTitle} from '../../components/page/Page'
-import usePage from '../../components/page/usePage'
-import Link from '../../components/routing/Link'
 import useDataForRoute from '../../components/routing/useDataForRoute'
-import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import {EntryRequest, MSectionRequest} from '../../models/graphRequestModels'
 import {
@@ -25,16 +19,17 @@ import {assert} from '../../utils/utils'
 import UploadMetadataEditor from '../upload/UploadMetadataEditor'
 import EntryDataEditor from './EntryDataEditor'
 import EntryMetadataEditor from './EntryMetadataEditor'
+import EntryPageTitle from './EntryPageTitle'
 import EntrySubSectionTable from './EntrySubSectionTable'
 import entryRoute, {archiveRequest} from './entryRoute'
 
 function EntryOverviewEditor() {
   const {archive: archiveData} = useRouteData(entryRoute)
   const [error, setError] = useState<Error | undefined>()
-  const schema = (archiveData?.data as MSectionResponse)?.m_def as Section
   const {isPage} = useSelect()
 
   const layout = useMemo(() => {
+    const schema = (archiveData?.data as MSectionResponse)?.m_def as Section
     let layout: LayoutItem
     const layouts = schema?.m_annotations?.layout as unknown as
       | LayoutItem
@@ -53,7 +48,7 @@ function EntryOverviewEditor() {
       property: 'data',
       layout,
     } satisfies LayoutItem
-  }, [schema])
+  }, [archiveData])
 
   const request = useMemo(() => {
     const request = {
@@ -73,6 +68,10 @@ function EntryOverviewEditor() {
 
   const archive = useArchive()
 
+  const onBeforeFetch = useCallback(() => {
+    archive.setLoading(true)
+  }, [archive])
+
   const onFetch = useCallback(
     (data: EntryResponse, fullResponse: GraphResponse) => {
       archive.updateArchive(
@@ -80,14 +79,24 @@ function EntryOverviewEditor() {
         data?.archive as MSectionResponse,
         fullResponse,
       )
+      archive.setLoading(false)
     },
     [archive, request],
   )
 
+  const onError = useCallback(
+    (error: Error) => {
+      archive.setLoading(false)
+      setError(error)
+    },
+    [archive],
+  )
+
   useDataForRoute<EntryRequest, EntryResponse>({
     request,
+    onBeforeFetch,
     onFetch,
-    onError: setError,
+    onError,
   })
 
   let content: React.ReactNode = ''
@@ -119,35 +128,13 @@ function EntryOverviewEditor() {
 }
 
 export default function EntryOverview() {
-  const {url} = useRoute()
-  const {
-    upload_id,
-    mainfile_path,
-    archive: rootSectionData,
-  } = useRouteData(entryRoute)
+  const {archive: rootSectionData} = useRouteData(entryRoute)
   assert(
     rootSectionData !== undefined,
     'An entry should always have a root section',
   )
 
   const {isPage, isSelect} = useSelect()
-  const {isScrolled} = usePage()
-
-  const actions = (
-    <Box display='flex' alignItems='center' flexDirection='row' gap={1}>
-      <EditStatus />
-      <Button
-        variant='contained'
-        component={Link}
-        to={url({
-          path: `/uploads/${upload_id}/files/${mainfile_path}`,
-        })}
-        endIcon={<GoToIcon />}
-      >
-        Go to File
-      </Button>
-    </Box>
-  )
 
   // This memo is an optimization to avoid re-rendering the entire
   // EntryOverviewEditor after usePage causes a srcoll event triggered
@@ -170,27 +157,7 @@ export default function EntryOverview() {
 
   return (
     <>
-      {isPage && (
-        <PageTitle
-          sx={{
-            position: 'sticky',
-            top: 0,
-            marginTop: -1,
-            marginX: -2,
-            paddingX: 2,
-            paddingY: 1,
-            background: (theme) => theme.palette.background.default,
-            zIndex: (theme) => theme.zIndex.appBar,
-            ...(isScrolled
-              ? {
-                  borderBottom: '1px solid',
-                  borderColor: (theme) => theme.palette.divider,
-                }
-              : {}),
-          }}
-          actions={actions}
-        />
-      )}
+      {isPage && <EntryPageTitle />}
       {pageContent}
     </>
   )

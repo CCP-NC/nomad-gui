@@ -125,6 +125,9 @@ export function createRequestForRoute(
     if (request) {
       assert(path !== undefined, 'Request for empty paths are not supported.')
       requests[path] = request
+      if (routeRequests) {
+        routeRequests[index] = request
+      }
     }
     parentPath = path
   })
@@ -142,7 +145,6 @@ export function createRequestForRoute(
     Object.assign(currentRequest, request)
   })
 
-  routeRequests?.push(rootRequest)
   return rootRequest
 }
 

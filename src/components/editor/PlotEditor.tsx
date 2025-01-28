@@ -3,9 +3,9 @@ import {useLayoutEffect, useRef} from 'react'
 import {useAsync} from 'react-use'
 
 import {useArchiveProperty} from '../archive/useArchive'
+import useSubSectionPath from '../archive/useSubSectionPath'
 import {LayoutItem} from '../layout/Layout'
 import {AbstractProperty} from './PropertyEditor'
-import useSubSectionPath from './useSubSectionPath'
 
 export type Plot = AbstractProperty & {
   type: 'plot'

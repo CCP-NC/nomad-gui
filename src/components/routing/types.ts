@@ -205,6 +205,18 @@ export type Route<
   lazyComponent?: () => Promise<{default: ElementType}>
 
   /**
+   * React determines component identities and subsequent updattes, mounts, and
+   * unmounts based on a components position in the tree. If the path of
+   * variable routes changes, the component will still be treated as the same
+   * and it will only be updated. This is not always desired, e.g. if entryId
+   * changes, you usually want to start from scratch. If `renderWithPathAsKey`
+   * is set to true, the component will be rendered with a key that is set
+   * to the path. So if the path changes, it is guaranteed that the old component
+   * gets unmounted and a new component is created.
+   */
+  renderWithPathAsKey?: boolean
+
+  /**
    * If defined, a given component will only be rendered if the current location
    * matches on of the given routes. Routes can be given as `Route` objects
    * (similar to children) or as a (list of) string(s) that is automatically

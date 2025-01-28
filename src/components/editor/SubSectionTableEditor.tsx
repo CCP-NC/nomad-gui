@@ -8,6 +8,7 @@ import {
 } from '../../utils/metainfo'
 import {assert, splice} from '../../utils/utils'
 import useArchive, {useArchiveProperty} from '../archive/useArchive'
+import useSubSectionPath from '../archive/useSubSectionPath'
 import {LayoutItem} from '../layout/Layout'
 import RichTableEditor, {
   RichTableEditorColumn,
@@ -23,7 +24,6 @@ import {
 } from '../values/utils/dynamicComponents'
 import {AbstractProperty, getLabel} from './PropertyEditor'
 import {Quantity} from './QuantityEditor'
-import useSubSectionPath from './useSubSectionPath'
 
 export type SubSectionTable = AbstractProperty & {
   type: 'table'

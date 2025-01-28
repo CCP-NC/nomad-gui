@@ -2,6 +2,7 @@ import {useMemo} from 'react'
 import {useLatest} from 'react-use'
 
 import useData, {UseDataParams, UseDataResult} from '../../hooks/useData'
+import {GraphRequest} from '../../models/graphRequestModels'
 import {GraphResponse} from '../../models/graphResponseModels'
 import {DefaultToObject, JSONObject} from '../../utils/types'
 import {createRequestForRoute, getResponsesForRoute} from './loader'
@@ -29,6 +30,7 @@ export default function useDataForRoute<
 >({
   request,
   route,
+  onBeforeFetch: onBeforeFetchForRoute,
   onFetch: onFetchForRoute,
   onError,
   reloadCount,
@@ -51,6 +53,15 @@ export default function useDataForRoute<
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [request])
 
+  const onBeforeFetch = useMemo(() => {
+    if (!onBeforeFetchForRoute) {
+      return undefined
+    }
+    return (_: JSONObject, fullRequest: GraphRequest) => {
+      onBeforeFetchForRoute(request as Request, fullRequest)
+    }
+  }, [onBeforeFetchForRoute, request])
+
   const onFetch = useMemo(() => {
     if (!onFetchForRoute) {
       return undefined
@@ -65,6 +76,7 @@ export default function useDataForRoute<
 
   const {data, ...otherUseDataResults} = useData({
     request: fullRequest,
+    onBeforeFetch,
     onFetch,
     onError,
     ...useDataParams,

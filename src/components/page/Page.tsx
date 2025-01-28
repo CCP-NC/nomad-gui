@@ -233,7 +233,7 @@ const PageRoot = styled('div', {
   height: '100%',
 }))
 
-interface PageTitleProps {
+export interface PageTitleProps {
   /** The subtitle of the page or part of the page, shown below the title. */
   subtitle?: string | ReactNode
   /** The title of the page or part of the page. */

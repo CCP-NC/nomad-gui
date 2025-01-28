@@ -258,9 +258,16 @@ export default function Routes({
     value: RouteContextValue,
     component: ElementType,
   ) => {
+    let key: string | undefined = undefined
+    if (value.fullMatch[value.index].route.renderWithPathAsKey) {
+      key = value.fullMatch
+        .slice(0, value.index + 1)
+        .map((match) => match.path)
+        .join('/')
+    }
     return React.createElement(
       routeContext.Provider,
-      {value},
+      {value, key},
       React.createElement(component),
     )
   }

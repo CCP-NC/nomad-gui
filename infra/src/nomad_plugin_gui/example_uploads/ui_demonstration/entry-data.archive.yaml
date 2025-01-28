@@ -19,3 +19,14 @@ data:
     unit_quantity: 'm'
     section_reference: '#/data/referenced'
   referenced: {}
+  sub_section: {
+    string_quantity: 'Hello World'
+  }
+  repeated_sub_section: [
+    {
+      string_quantity: 'Hello World'
+    },
+    {
+      string_quantity: 'Hello World'
+    }
+  ]
