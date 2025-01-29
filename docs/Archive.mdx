@@ -4,7 +4,6 @@ To show and edit processed data and data from `archive.json` raw-files (e.g. "ar
 we provide some functionality to manage archive data in the UI. This
 functionality can be use via the `useArchive` hook.
 
-
 ## Goals
 
 - load and maintain partial archives, successively update them with subsequent
@@ -13,13 +12,11 @@ functionality can be use via the `useArchive` hook.
 - tracking changes to the archive data and allowing to save changes back to the
   API
 
-
 ## Basic usage
 
 There are several hooks to interact with the archive. In any case, the archive
 is always tight to the current entry. Where the current entry is determined
 based on the current route.
-
 
 ### useArchive
 
@@ -32,10 +29,8 @@ const archive = useArchive()
 
 const onFetch = useCallback(
   (data: EntryResponse) => {
-    archive.updateArchive(
-      request.archive as MSectionRequest,
-      data?.archive as MSectionResponse,
-    )
+    archive.startUpdate(request.archive as MSectionRequest)
+    archive.commitUpdate(data?.archive as MSectionResponse)
   },
   [archive, request],
 )
@@ -65,7 +60,6 @@ Properties are identified by `paths`. Paths are `/` separated paths to a
 propery within the archive. The path segments are names of sub-sections and
 quantities; numbers are used for indexing repeating sub-sections. As such
 paths should be mostly compatible with the graph API and Metainfo references.
-
 
 ### useArchiveChanges
 

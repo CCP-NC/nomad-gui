@@ -113,10 +113,11 @@ export default function EntryArchiveNav({
     fullMatch.length === index + 2 && fullMatch[index + 1]?.path === 'archive'
 
   const request = useMemo(
-    () =>
-      ({
-        ...archiveRequest,
-      } as JSONObject),
+    () => ({
+      ...archiveRequest,
+      // TODO this does not seem to have the desired effect
+      '*': '*',
+    }),
     [],
   )
 
@@ -126,7 +127,7 @@ export default function EntryArchiveNav({
       path='archive'
       variant='menuItem'
       icon={undefined}
-      request={request}
+      request={request as unknown as JSONObject}
       expandable={expandable}
       getChildProps={getChildProps}
       filterChildKeys={filterChildKeys}

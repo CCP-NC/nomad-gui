@@ -37,7 +37,9 @@ archiveRoute.children = [archiveRoute]
 
 const entryRoute: Route<EntryRequest, EntryResponse> = {
   path: ':entryId',
-  request: {
+  // TODO The function should not be necessary, but some buggy thing is modifying the
+  // request. With the function we force to recreate the request object every time.
+  request: () => ({
     mainfile_path: '*',
     entry_id: '*',
     upload_id: '*',
@@ -51,7 +53,7 @@ const entryRoute: Route<EntryRequest, EntryResponse> = {
       datasets: '*',
     } as EntryMetadataRequest,
     archive: {...archiveRequest},
-  },
+  }),
   lazyComponent: async () => import('./EntryPage'),
   renderWithPathAsKey: true,
   breadcrumb: ({response}) => path.basename(response?.mainfile_path as string),
@@ -73,13 +75,8 @@ const entryRoute: Route<EntryRequest, EntryResponse> = {
     }
     const entryId = match.path
     const archive = getArchive(entryId)
-    archive.setLoading(true)
-    archive.updateArchive(
-      request.archive,
-      response.archive,
-      fullResponse as GraphResponse,
-    )
-    archive.setLoading(false)
+    archive.startUpdate(request.archive, true)
+    archive.commitUpdate(response.archive, fullResponse as GraphResponse)
   },
 }
 

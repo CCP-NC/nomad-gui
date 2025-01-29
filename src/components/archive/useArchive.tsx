@@ -70,6 +70,7 @@ export class Archive {
   changeStack: ArchiveChange[]
   loading: boolean
   responsesWithReferencedArchives: MultiMap<string, GraphResponse>
+  currentUpdateRequests: MSectionRequest | undefined
 
   constructor() {
     this.elements = new MultiMap<string, ArchivePropertyDispatch>()
@@ -78,6 +79,7 @@ export class Archive {
     this.changeStack = []
     this.responsesWithReferencedArchives = new MultiMap()
     this.loading = false
+    this.currentUpdateRequests = undefined
   }
 
   registerElement(path: string, dispatch: ArchivePropertyDispatch) {
@@ -260,7 +262,7 @@ export class Archive {
    * TODO what happens when the update effects something that we already
    * have local user changes for?
    */
-  updateArchive(
+  private updateArchive(
     request: MSectionRequest,
     response: MSectionResponse,
     apiResponse: GraphResponse,
@@ -396,11 +398,14 @@ export class Archive {
             archive[key] = archiveList
             const responseList = response[key] as MSectionResponse[]
             archiveList[index] = responseList[index]
+            changes.push([
+              pathForCurrentKey,
+              responseList.map((item) => item || undefined),
+            ])
           } else {
             archive[key] = response[key]
+            changes.push([pathForCurrentKey, response[key]])
           }
-
-          changes.push([pathForCurrentKey, response[key]])
         } else {
           // update
           if (!childIsSubSection) {
@@ -411,37 +416,62 @@ export class Archive {
             archive[key] = response[key]
             changes.push([pathForCurrentKey, response[key]])
           } else if (childIsRepeatingSubSection) {
-            if (checkForConflicts(pathForCurrentKey)) {
-              continue
-            }
+            if (indexed) {
+              const indexedPathForCurrentKey = `${pathForCurrentKey}/${index}`
+              if (checkForConflicts(indexedPathForCurrentKey)) {
+                continue
+              }
 
-            // The semantics is that the sections with the same index are
-            // the same. Even if a section is removed from the middle of the
-            // list.
-            // The recursion will update the sections themsleves.
-            // Here, we only remove/add at the end of the list.
-            const archiveList = archive[key] as MSectionResponse[]
-            archive[key] = archiveList
-            const responseList = response[key] as MSectionResponse[]
-            if (responseList.length !== archiveList.length) {
-              if (responseList.length > archiveList.length) {
-                for (
-                  let index = archiveList.length;
-                  index < responseList.length;
-                  index++
-                ) {
-                  archiveList.push(responseList[index])
+              const archiveList = archive[key] as MSectionResponse[]
+              const responseList = response[key] as MSectionResponse[]
+              if (archiveList[index]) {
+                // update
+                if (requestValue === '*') {
+                  archiveList[index] = responseList[index]
+                  changes.push([indexedPathForCurrentKey, responseList[index]])
+                } // else { nothing to do, the recursion will update the section }
+              } else {
+                // add
+                archiveList[index] = responseList[index]
+                changes.push([indexedPathForCurrentKey, responseList[index]])
+              }
+            } else {
+              if (checkForConflicts(pathForCurrentKey)) {
+                continue
+              }
+
+              // The semantics is that the sections with the same index are
+              // the same. Even if a section is removed from the middle of the
+              // list.
+              // We remove/add at the end of the list, if the response is shorter/longer.
+              // We replace the section, if the request was about the whole sections.
+              // We leave it to recursion if the request goes deeper into the sections.
+              const archiveList = archive[key] as MSectionResponse[]
+              archive[key] = archiveList
+              const responseList = response[key] as MSectionResponse[]
+              if (responseList.length !== archiveList.length) {
+                if (responseList.length > archiveList.length) {
+                  for (
+                    let index = archiveList.length;
+                    index < responseList.length;
+                    index++
+                  ) {
+                    archiveList.push(responseList[index])
+                  }
                 }
-              }
-              if (responseList.length < archiveList.length) {
-                archiveList.splice(
-                  responseList.length,
-                  archiveList.length - responseList.length,
-                )
-              }
-              changes.push([pathForCurrentKey, response[key]])
+                if (responseList.length < archiveList.length) {
+                  archiveList.splice(
+                    responseList.length,
+                    archiveList.length - responseList.length,
+                  )
+                }
+                changes.push([pathForCurrentKey, response[key]])
+              } else if (requestValue === '*') {
+                archive[key] = response[key]
+                changes.push([pathForCurrentKey, response[key]])
+              } // else { nothing to do, the recursion will update the section }
             }
-          } // else { nothing to do, the recursion will update the section }
+          }
         }
 
         // recurse
@@ -503,7 +533,38 @@ export class Archive {
     }
   }
 
-  setLoading(loading: boolean) {
+  startUpdate(request: MSectionRequest, setLoading: boolean = false) {
+    assert(
+      this.currentUpdateRequests === undefined,
+      'Update already in progress',
+    )
+    this.currentUpdateRequests = request
+    if (setLoading) {
+      this.setLoading(true)
+    }
+  }
+
+  commitUpdate(
+    response: MSectionResponse,
+    apiResponse: GraphResponse,
+  ): {changes: [string, unknown][]; conflicts: ArchiveChangeConflict[]} {
+    assert(this.currentUpdateRequests, 'No update in progress')
+    const result = this.updateArchive(
+      this.currentUpdateRequests,
+      response,
+      apiResponse,
+    )
+    this.currentUpdateRequests = undefined
+    this.setLoading(false)
+    return result
+  }
+
+  abortUpdate() {
+    this.currentUpdateRequests = undefined
+    this.setLoading(false)
+  }
+
+  private setLoading(loading: boolean) {
     if (this.loading === loading) {
       return
     }

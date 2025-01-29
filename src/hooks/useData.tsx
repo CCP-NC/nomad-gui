@@ -9,8 +9,8 @@ import {GraphResponse} from '../models/graphResponseModels'
 import {graphApi} from '../utils/api'
 import {resolveAllMDefs} from '../utils/metainfo'
 import {DefaultToObject, JSONObject, JSONValue} from '../utils/types'
+import {assert} from '../utils/utils'
 import useAuth from './useAuth'
-import useImmediateEffect from './useImmediateEffect'
 import useRender from './useRender'
 
 /**
@@ -65,9 +65,14 @@ export type UseDataParams<Request, Response> = {
   noImplicitFetch?: boolean
 
   /**
-   * An optional callback that is called before the fetch is started.
+   * An optional callback that is called before the fetch is started. If this
+   * returns a function, this function will be called when the request effect
+   * is canceled.
    */
-  onBeforeFetch?: (request: Request, fullRequest: GraphRequest) => void
+  onBeforeFetch?: (
+    request: Request,
+    fullRequest: GraphRequest,
+  ) => void | (() => void)
 
   /**
    * An optional callback that is called when the data was successfully
@@ -125,10 +130,17 @@ export default function useData<
       return
     }
     requestRef.current = request
+    normalizedRequestRef.current = normalizeGraph(request as JSONObject)
+    const effectDestructor = onBeforeFetch?.(
+      request,
+      normalizedRequestRef.current,
+    )
     const fetch = async () => {
-      normalizedRequestRef.current = normalizeGraph(request as JSONObject)
-      onBeforeFetch?.(request, normalizedRequestRef.current)
       try {
+        assert(
+          normalizedRequestRef.current !== undefined,
+          'request is undefined',
+        )
         const result = await graphApi(
           normalizedRequestRef.current,
           user || undefined,
@@ -153,6 +165,7 @@ export default function useData<
     fetch()
     return () => {
       requestRef.current = undefined
+      effectDestructor?.()
     }
   }, [
     requestRef,
@@ -165,7 +178,7 @@ export default function useData<
     user,
   ])
 
-  useImmediateEffect(() => {
+  useEffect(() => {
     if (!noImplicitFetch) {
       return fetch()
     }

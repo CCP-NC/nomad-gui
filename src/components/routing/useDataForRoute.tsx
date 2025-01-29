@@ -58,7 +58,7 @@ export default function useDataForRoute<
       return undefined
     }
     return (_: JSONObject, fullRequest: GraphRequest) => {
-      onBeforeFetchForRoute(request as Request, fullRequest)
+      return onBeforeFetchForRoute(request as Request, fullRequest)
     }
   }, [onBeforeFetchForRoute, request])
 

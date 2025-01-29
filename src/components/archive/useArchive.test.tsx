@@ -74,11 +74,19 @@ describe('useArchive', () => {
       ],
       [
         'updating an existing repeating SubSection',
-        {r: [{}]},
+        {r: [{q: 1}]},
         {r: '*'},
-        {r: [{}]},
-        {r: [{}]},
-        [],
+        {r: [{q: 2}]},
+        {r: [{q: 2}]},
+        [['r', [{q: 2}]]],
+      ],
+      [
+        'updating an existing repeating SubSection recursively',
+        {r: [{q: 1}]},
+        {r: {q: '*'}},
+        {r: [{q: 2}]},
+        {r: [{q: 2}]},
+        [['r/0/q', 2]],
       ],
       ['ignoring a repeating SubSection', {r: [{}]}, {}, {}, {r: [{}]}, []],
       // a sub section in a repeating sub section
@@ -89,6 +97,22 @@ describe('useArchive', () => {
         {r: [{}]},
         {r: [{}]},
         [['r', [{}]]],
+      ],
+      [
+        'index adding to a repeating SubSection with a whole',
+        {},
+        {'r[1]': '*'},
+        {r: [null, {}]},
+        {r: [undefined, {}]},
+        [['r', [undefined, {}]]],
+      ],
+      [
+        'index adding to an existing repeating SubSection',
+        {r: [{q: 1}]},
+        {'r[1]': '*'},
+        {r: [null, {q: 2}]},
+        {r: [{q: 1}, {q: 2}]},
+        [['r/1', {q: 2}]],
       ],
       [
         'index removing from a repeating SubSection',
@@ -116,11 +140,38 @@ describe('useArchive', () => {
       ],
       [
         'index updating in a repeating SubSection',
-        {r: [{}]},
+        {r: [{q: 1}]},
         {'r[0]': '*'},
-        {r: [{}]},
-        {r: [{}]},
-        [],
+        {r: [{q: 2}]},
+        {r: [{q: 2}]},
+        [['r/0', {q: 2}]],
+      ],
+      [
+        'index updating a missing section in a repeating SubSection',
+        {r: [undefined, undefined, {q: 2}]},
+        {'r[1]': '*'},
+        {r: [null, {q: 1}]},
+        {r: [undefined, {q: 1}, {q: 2}]},
+        [['r/1', {q: 1}]],
+      ],
+      [
+        'index updating a missing section in a repeating SubSection recursively',
+        {r: [undefined, undefined, {q: 2}]},
+        {'r[1]': {q: '*'}},
+        {r: [null, {q: 1}]},
+        {r: [undefined, {q: 1}, {q: 2}]},
+        [
+          ['r/1', {q: 1}],
+          ['r/1/q', 1],
+        ],
+      ],
+      [
+        'index updating in a repeating SubSection recursively',
+        {r: [{q: 1}]},
+        {'r[0]': {q: '*'}},
+        {r: [{q: 2}]},
+        {r: [{q: 2}]},
+        [['r/0/q', 2]],
       ],
       [
         'ignoring a SubSection in a repeating SubSection',
@@ -167,7 +218,8 @@ describe('useArchive', () => {
         addDefinitions(response, {q: 1, s: {}, r: []})
 
         archive.archive = initialArchive
-        const {changes} = archive.updateArchive(request, response, {})
+        archive.startUpdate(request)
+        const {changes} = archive.commitUpdate(response, {})
         expect(archive.archive.m_def).not.toBeUndefined()
 
         // remove definitions to make the comparison simpler
@@ -211,7 +263,10 @@ describe('useArchive', () => {
   it('re-renders on update', () => {
     const {result} = renderHook(() => useArchiveWithRenderCounter('q'))
     expect(result.current.value).toEqual(undefined)
-    act(() => archive.updateArchive({q: '*'}, addDefinitions({q: 1}), {}))
+    act(() => {
+      archive.startUpdate({q: '*'})
+      archive.commitUpdate(addDefinitions({q: 1}), {})
+    })
     expect(result.current.value).toEqual(1)
     expect(renderCounter).toHaveBeenCalledTimes(2)
   })
@@ -219,7 +274,10 @@ describe('useArchive', () => {
   it('does not re-render if something else updates', () => {
     const {result} = renderHook(() => useArchiveWithRenderCounter('q'))
     expect(result.current.value).toEqual(undefined)
-    act(() => archive.updateArchive({s: '*'}, addDefinitions({s: {}}), {}))
+    act(() => {
+      archive.startUpdate({s: '*'})
+      archive.commitUpdate(addDefinitions({s: {}}), {})
+    })
     expect(result.current.value).toEqual(undefined)
     expect(renderCounter).toHaveBeenCalledTimes(1)
   })
@@ -256,8 +314,9 @@ describe('useArchive', () => {
       entry_id: 'otherEntryId',
     })
     const {result, rerender} = renderHook(() => useArchive())
-    result.current.updateArchive(
-      {data: {ref: '*'}},
+    const archive = result.current
+    archive.startUpdate({data: {ref: '*'}})
+    archive.commitUpdate(
       addDefinitions({data: {ref: '/uploads/1/entries/1/archive/data'}}),
       {
         uploads: {
@@ -387,8 +446,10 @@ describe('useArchiveProperty', () => {
       entry_id: 'otherEntryId',
     })
     const {result} = renderHook(() => useArchive())
-    result.current.updateArchive(
-      {data: {ref: '*'}},
+    const archive = result.current
+
+    archive.startUpdate({data: {ref: '*'}})
+    archive.commitUpdate(
       addDefinitions({data: {ref: '/uploads/1/entries/1/archive/data'}}),
       {
         uploads: {

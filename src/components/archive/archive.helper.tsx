@@ -31,6 +31,8 @@ export function mockArchive({
   if (data) {
     archive.archive = data
     archive.loading = false
+  } else {
+    archive.loading = true
   }
   allArchives.set(entryId, archive)
   archive.changeStack.push(...changes)
@@ -116,9 +118,9 @@ export function addDefinitions(
       if (Array.isArray(value)) {
         if (value.length === 0 || typeof value[0] === 'object') {
           // repeating sub section
-          const sectionDefs = value.map((item, index) =>
-            visit(item, `${childPath}/${index}`),
-          )
+          const sectionDefs = value
+            .filter((item) => !!item)
+            .map((item, index) => visit(item, `${childPath}/${index}`))
           all_sub_sections[key] = {
             m_def: 'SubSection',
             name: key,
@@ -196,7 +198,7 @@ export function removeDefinitions(data: MSectionResponse) {
   delete data.m_def
   for (const value of Object.values(data)) {
     if (Array.isArray(value)) {
-      value.forEach((item) => removeDefinitions(item))
+      value.filter((item) => !!item).forEach((item) => removeDefinitions(item))
     } else if (typeof value === 'object') {
       removeDefinitions(value as MSectionResponse)
     }

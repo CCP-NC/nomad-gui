@@ -131,32 +131,32 @@ function useLoadRouteData(
   reloadCount?: number,
 ): AsyncState<LoaderResult | undefined> {
   const {user} = useAuth()
-  const fetch = useMemo(
-    () => loader(fullMatch, user || undefined),
-    [fullMatch, loader, user],
-  )
-  const state = useAsyncConditional(fetch, [fetch, reloadCount])
-  if (state.value) {
-    state.value.routeResponses.forEach((response, index) => {
-      const match = fullMatch[index]
-      if (response && state.value?.response) {
-        match.response = response
-        try {
-          match.route.onFetch?.({
-            fullMatch,
-            match,
-            response,
-            request: state.value.routeRequests[index],
-            fullRequest: state.value?.request,
-            fullResponse: state.value?.response,
-          })
-        } catch (e) {
-          state.error = e as Error
-        }
-      }
-    })
-  }
-  return state
+  const fetch = useMemo(() => {
+    const result = loader(fullMatch, user || undefined)
+    if (!result) {
+      return
+    }
+    return () => {
+      return result().then((result) => {
+        result.routeResponses.forEach((response, index) => {
+          const match = fullMatch[index]
+          if (response && result?.response) {
+            match.response = response
+            match.route.onFetch?.({
+              fullMatch,
+              match,
+              response,
+              request: result.routeRequests[index],
+              fullRequest: result?.request,
+              fullResponse: result?.response,
+            })
+          }
+        })
+        return result
+      })
+    }
+  }, [fullMatch, loader, user])
+  return useAsyncConditional(fetch, [fetch, reloadCount])
 }
 
 function useRouteMatch(route: Route, {path, rawSearch}: Location) {

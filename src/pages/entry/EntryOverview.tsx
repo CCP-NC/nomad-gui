@@ -1,5 +1,6 @@
 import {Box} from '@mui/material'
 import {useCallback, useMemo, useState} from 'react'
+import {usePrevious} from 'react-use'
 
 import ErrorMessage from '../../components/app/ErrorMessage'
 import useArchive from '../../components/archive/useArchive'
@@ -7,6 +8,7 @@ import {calculateRequestFromLayout} from '../../components/editor/utils'
 import {LayoutItem} from '../../components/layout/Layout'
 import useSelect from '../../components/navigation/useSelect'
 import useDataForRoute from '../../components/routing/useDataForRoute'
+import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import {EntryRequest, MSectionRequest} from '../../models/graphRequestModels'
 import {
@@ -25,6 +27,7 @@ import entryRoute, {archiveRequest} from './entryRoute'
 
 function EntryOverviewEditor() {
   const {archive: archiveData} = useRouteData(entryRoute)
+  const {reloadCount} = useRoute()
   const [error, setError] = useState<Error | undefined>()
   const {isPage} = useSelect()
 
@@ -64,29 +67,41 @@ function EntryOverviewEditor() {
       calculateRequestFromLayout(layout, request.archive)
     }
     return request as EntryRequest
-  }, [layout])
+    // Depending on the reloadCount is important to for a new request and
+    // therefore a new fetch.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [layout, reloadCount])
 
   const archive = useArchive()
 
+  // Ideally we would call this in the onBeforeFetch callback, but
+  // this will be too late because the effect is called after the render.
+  // When rendering the EntryOverviewEditor and the
+  // archive was loaded before, the render will think the archive
+  // is already loaded and updated, even though the update has not even started.
+  // While this works for now, it will be a problem if the startUpdate function
+  // will cause state updates in the future as those are not allowed during
+  // render.
+  if (request !== usePrevious(request)) {
+    archive.startUpdate(request.archive as MSectionRequest, true)
+  }
+
   const onBeforeFetch = useCallback(() => {
-    archive.setLoading(true)
+    return () => {
+      archive.abortUpdate()
+    }
   }, [archive])
 
   const onFetch = useCallback(
     (data: EntryResponse, fullResponse: GraphResponse) => {
-      archive.updateArchive(
-        request.archive as MSectionRequest,
-        data?.archive as MSectionResponse,
-        fullResponse,
-      )
-      archive.setLoading(false)
+      archive.commitUpdate(data?.archive as MSectionResponse, fullResponse)
     },
-    [archive, request],
+    [archive],
   )
 
   const onError = useCallback(
     (error: Error) => {
-      archive.setLoading(false)
+      archive.abortUpdate()
       setError(error)
     },
     [archive],
