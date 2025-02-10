@@ -331,6 +331,109 @@ describe('useArchive', () => {
       q: 'test',
     })
   })
+
+  it.each([
+    ['quantity set', {q: '*'}, {q: 1}, 'q', 'upsert', 2],
+    ['nested quantity set', {s: {q: '*'}}, {s: {q: 1}}, 's/q', 'upsert', 2],
+    [
+      'repeated nested quantity set',
+      {s: [{q: '*'}]},
+      {s: [{q: 1}]},
+      's/0/q',
+      'upsert',
+      2,
+    ],
+    [
+      'repeated nested quantity set unnormalized',
+      {s: [{q: '*'}]},
+      {s: [{q: 1}]},
+      's[0]/q',
+      'upsert',
+      2,
+    ],
+    ['sub-section replace', {s: '*'}, {s: {q: 1}}, 's', 'upsert', {q: 2}],
+    [
+      'repeated sub-section replace implicit',
+      {s: '*'},
+      {s: [{q: 1}]},
+      's',
+      'upsert',
+      [{q: 2}],
+    ],
+    [
+      'repeated sub-section implicit add',
+      {s: '*'},
+      {s: [{q: 1}]},
+      's',
+      'upsert',
+      [{q: 1}, {q: 2}],
+    ],
+    [
+      'repeated sub-section implicit remove',
+      {s: '*'},
+      {s: [{q: 1}, {q: 2}]},
+      's',
+      'upsert',
+      [{q: 1}],
+    ],
+    [
+      'repeated sub-section explicit replace',
+      {s: '*'},
+      {s: [{q: 1}]},
+      's/0',
+      'upsert',
+      {q: 2},
+    ],
+    [
+      'repeated sub-section explicit add',
+      {s: '*'},
+      {s: [{q: 1}]},
+      's/1',
+      'upsert',
+      {q: 2},
+    ],
+    [
+      'repeated sub-section explicit remove',
+      {s: '*'},
+      {s: [{q: 1}, {q: 2}]},
+      's/1',
+      'remove',
+      undefined,
+    ],
+  ])(
+    'does undo/redo %s',
+    (description, request, response, path, action, value) => {
+      const dispatch = vi.fn()
+      const changeListener = vi.fn()
+      const {result} = renderHook(() => useArchive())
+      act(() => {
+        archive.startUpdate(request)
+        archive.commitUpdate(addDefinitions(response), {})
+      })
+      const oldValue = result.current.getValue(path)
+      act(() => {
+        archive.registerElement(path, dispatch)
+        archive.registerChangeListener(changeListener)
+        archive.submitElementChange(path, action as 'upsert' | 'remove', value)
+      })
+      expect(result.current.getValue(path)).toBe(value)
+      expect(dispatch).toHaveBeenCalledTimes(1)
+      expect(changeListener).toHaveBeenCalledTimes(1)
+      expect(result.current.changeStack).toHaveLength(1)
+
+      act(() => result.current.undo())
+      expect(result.current.changeStack).toHaveLength(0)
+      expect(result.current.getValue(path)).toBe(oldValue)
+      expect(dispatch).toHaveBeenCalledTimes(2)
+      expect(changeListener).toHaveBeenCalledTimes(2)
+
+      act(() => result.current.redo())
+      expect(result.current.changeStack).toHaveLength(1)
+      expect(result.current.getValue(path)).toBe(value)
+      expect(dispatch).toHaveBeenCalledTimes(3)
+      expect(changeListener).toHaveBeenCalledTimes(3)
+    },
+  )
 })
 
 describe('useArchiveProperty', () => {

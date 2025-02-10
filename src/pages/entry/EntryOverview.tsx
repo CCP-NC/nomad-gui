@@ -82,15 +82,19 @@ function EntryOverviewEditor() {
   // While this works for now, it will be a problem if the startUpdate function
   // will cause state updates in the future as those are not allowed during
   // render.
-  if (request !== usePrevious(request)) {
+  const requestHasChanged = request !== usePrevious(request)
+  if (requestHasChanged) {
     archive.startUpdate(request.archive as MSectionRequest, true)
   }
 
   const onBeforeFetch = useCallback(() => {
+    if (!archive.loading) {
+      archive.startUpdate(request.archive as MSectionRequest, true)
+    }
     return () => {
       archive.abortUpdate()
     }
-  }, [archive])
+  }, [archive, request])
 
   const onFetch = useCallback(
     (data: EntryResponse, fullResponse: GraphResponse) => {

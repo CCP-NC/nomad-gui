@@ -28,7 +28,9 @@ import PieChartIcon from '@mui/icons-material/PieChart'
 import PublicIcon from '@mui/icons-material/Public'
 import PushPinIcon from '@mui/icons-material/PushPin'
 import QuestionMarkIcon from '@mui/icons-material/QuestionMark'
+import RedoIcon from '@mui/icons-material/Redo'
 import SearchIcon from '@mui/icons-material/Search'
+import UndoIcon from '@mui/icons-material/Undo'
 import UploadIcon from '@mui/icons-material/Upload'
 import VisibilityIcon from '@mui/icons-material/Visibility'
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
@@ -68,6 +70,8 @@ export const Help = HelpIcon
 export const Dataset = DatasetIcon
 export const Pin = PushPinIcon
 export const Group = GroupIcon
+export const Undo = UndoIcon
+export const Redo = RedoIcon
 
 export function ToggleColorMode() {
   const theme = useTheme()

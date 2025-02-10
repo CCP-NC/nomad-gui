@@ -21,6 +21,7 @@ export type ArchiveChangeConflict = {
   type: 'parent' | 'child' | 'exact'
   change: ArchiveChange
 }
+export type ArchiveChangeWithOldValue = ArchiveChange & {oldValue?: unknown}
 
 class MultiMap<K, V> {
   map = new Map<K, V[]>()
@@ -67,7 +68,8 @@ export class Archive {
   elements: MultiMap<string, ArchivePropertyDispatch>
   changeListener: (() => void)[]
   archive: MSectionResponse
-  changeStack: ArchiveChange[]
+  changeStack: ArchiveChangeWithOldValue[]
+  redoStack: ArchiveChangeWithOldValue[]
   loading: boolean
   responsesWithReferencedArchives: MultiMap<string, GraphResponse>
   currentUpdateRequests: MSectionRequest | undefined
@@ -77,6 +79,7 @@ export class Archive {
     this.changeListener = []
     this.archive = {}
     this.changeStack = []
+    this.redoStack = []
     this.responsesWithReferencedArchives = new MultiMap()
     this.loading = false
     this.currentUpdateRequests = undefined
@@ -103,6 +106,96 @@ export class Archive {
     this.changeListener.forEach((listener) => listener())
   }
 
+  hasUnDoneChanges() {
+    return this.redoStack.length > 0
+  }
+
+  hasChanges() {
+    return this.changeStack.length > 0
+  }
+
+  /**
+   * Removes the last change from the change stack and
+   * - pushes it to the redo stack
+   * - applies the change to the archive
+   * - notifies all components that have registered to the particular path
+   *   via `useArchiveProperty` (and `registerElement`).
+   * - notifies all components that have registered to via `registerChangeListener`.
+   */
+  undo() {
+    const change = this.changeStack.pop()
+    assert(change, 'No changes to undo.')
+    this.applyAndDispatchValue(change.path, change.oldValue)
+    this.redoStack.push(change)
+    if (change) {
+      this.changeListener.forEach((listener) => listener())
+    }
+  }
+
+  /**
+   * Removes the last change from the redo stack and
+   * - pushes it back to the change stack
+   * - applies the change (old value) to the archive
+   * - notifies all components that have registered to the particular path
+   *   via `useArchiveProperty` (and `registerElement`).
+   * - notifies all components that have registered to via `registerChangeListener`.
+   */
+  redo() {
+    const change = this.redoStack.pop()
+    assert(change, 'No changes to redo.')
+    this.applyAndDispatchValue(change.path, change.new_value)
+    this.changeStack.push(change)
+    if (change) {
+      this.changeListener.forEach((listener) => listener())
+    }
+  }
+
+  /**
+   * Perform a change on the archive data and notify all components that have
+   * registered to the particular path via `useArchiveProperty` (and
+   * `registerElement`).
+   *
+   * @param path The path to the property.
+   * @param value The new value to set.
+   * @returns The old value of the property.
+   */
+  private applyAndDispatchValue(path: string, value: unknown) {
+    // apply
+    let current = this.archive
+    const parts = normalizeArchivePath(path)
+    const subSections = parts.slice(0, -1)
+    for (const key of subSections) {
+      current = current[key] as MSectionResponse
+    }
+    const quantityOrIndex = parts[parts.length - 1]
+    const oldValue = current[quantityOrIndex]
+    current[quantityOrIndex] = value
+
+    // additionally remove deleted sub sections at the end of repeated
+    // sub sections
+    if (
+      value === undefined &&
+      Array.isArray(current) &&
+      current.length === parseInt(quantityOrIndex) + 1
+    ) {
+      current.pop()
+    }
+
+    // additionally dispatch the repeated sub section if a section was
+    // added or removed
+    if (Array.isArray(current)) {
+      for (const dispatch of this.elements.get(subSections.join('/'))) {
+        dispatch({value: current, loading: false})
+      }
+    }
+    // dispatch change
+    for (const dispatch of this.elements.get(path)) {
+      dispatch({value, loading: false})
+    }
+
+    return oldValue
+  }
+
   /**
    * Submits a change to the archive. This will update the archive,
    * dispatch the change to all registered elements, and keep track
@@ -120,37 +213,28 @@ export class Archive {
     value: unknown,
     index?: number,
   ) {
-    // apply the value to the archive
-    let current = this.archive
-    const parts = normalizeArchivePath(path)
-    const subSections = parts.slice(0, -1)
-    for (const key of subSections) {
-      current = current[key] as MSectionResponse
-    }
-    const valueIndex = parts[parts.length - 1]
-    current[valueIndex] = value
-
-    // dispatch change
-    for (const dispatch of this.elements.get(path)) {
-      dispatch({value, loading: false})
-    }
+    assert(!this.loading)
+    const oldValue = this.applyAndDispatchValue(path, value)
 
     // translate the change into an ArchiveChange and keep the change in
     // this.changes and this.changeStack
     let change
     if (index !== undefined) {
       assert(Array.isArray(value), 'Value must be an array for indexed changes')
+      assert(Array.isArray(oldValue) || oldValue === undefined)
       change = {
         path: `${path}/${index}`,
         new_value: action === 'remove' ? undefined : {...value[index]},
+        oldValue: action === 'remove' ? oldValue?.[index] : undefined,
         action,
-      } satisfies ArchiveChange
+      } satisfies ArchiveChangeWithOldValue
     } else {
       change = {
         path,
         new_value: action === 'remove' ? undefined : value,
+        oldValue: oldValue,
         action,
-      } satisfies ArchiveChange
+      } satisfies ArchiveChangeWithOldValue
 
       if (this.changeStack.length > 0) {
         const lastChange = this.changeStack[this.changeStack.length - 1]
@@ -221,7 +305,7 @@ export class Archive {
 
   /**
    * Detects conflicts between changing the given path and the changes in the
-   * current chanage stack. The function returns 'parent' if the path is a
+   * current change stack. The function returns 'parent' if the path is a
    * prefix to a path in the change stack, 'child' if a path in the change stack
    * is a prefix to the given path, 'none' if there is no conflict, and 'exact'
    * of the path is exactly the same as a path in the change stack.
@@ -640,7 +724,7 @@ export default function useArchive() {
 }
 
 export type ArchiveChanges = {
-  changeStack: ArchiveChange[]
+  changeStack: ArchiveChangeWithOldValue[]
   clearChangeStack: () => void
   // undo: () => void,
   // redo: () => void,
@@ -652,7 +736,7 @@ export type ArchiveChanges = {
  */
 export function useArchiveChanges() {
   const archive = useArchive()
-  const [changeStack, setChangeStack] = useState<ArchiveChange[]>([
+  const [changeStack, setChangeStack] = useState<ArchiveChangeWithOldValue[]>([
     ...archive.changeStack,
   ])
 
@@ -711,6 +795,14 @@ export type ArchiveProperty<Type, DefinitionType extends Property> = {
   resolveRef: (ref: string) => MSectionResponse | undefined
 }
 
+/**
+ * Normalizes the use of repeated sub section syntax in paths. The
+ * normalized syntax uses index segments (e.g. `section/0`) instead
+ * of having the index in the sub section segment (e.g. `section[0]`).
+ *
+ * @param path The path to normalize.
+ * @returns The normalized path.
+ */
 function normalizeArchivePath(path: string) {
   const result: string[] = []
   path.split('/').forEach((segment) => {
@@ -733,7 +825,7 @@ function normalizeArchivePath(path: string) {
  * root to the property. The paths use `/` as separator and align with the syntax
  * of the graph API or archive references.
  *
- * What it means that an propery changes depends on the
+ * What it means that an property changes depends on the
  * kind of property. A quantity value changes if the value changes, a (repeating)
  * sub-section changes if a/the section is added, removed, or replaced.
  *
@@ -746,6 +838,7 @@ function normalizeArchivePath(path: string) {
 export function useArchiveProperty<T = unknown, D extends Property = Property>(
   path: string,
 ): ArchiveProperty<T, D> {
+  path = normalizeArchivePath(path).join('/')
   const archive = useArchive()
 
   const previousPath = usePrevious(path)

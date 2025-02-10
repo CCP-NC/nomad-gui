@@ -62,10 +62,10 @@ export default function Section({path, editable = false}: SectionProps) {
   const {value} = useArchiveProperty<MSectionResponse>(path)
   const definition = value?.m_def as SectionDefinition
 
-  assert(value !== undefined, 'The section should have been loaded by now')
+  assert(value !== undefined, 'The section should have been loaded by now.')
   assert(
     definition !== undefined,
-    'The section definition should have been loaded by now',
+    'The section definition should have been loaded by now.',
   )
 
   return (
