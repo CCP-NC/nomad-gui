@@ -1,7 +1,7 @@
 import useSelect from '../../components/navigation/useSelect'
 import Page, {PageActions} from '../../components/page/Page'
 import GroupsActions from './GroupsActions'
-import {GroupsTable} from './GroupsTable'
+import GroupsTable from './GroupsTable'
 import GroupsTableFilterMenu from './GroupsTableFilterMenu'
 
 export default function GroupsPage() {

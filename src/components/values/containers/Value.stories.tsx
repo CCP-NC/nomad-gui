@@ -44,6 +44,22 @@ export const InitialWidth: Story = {
   },
 }
 
+export const InitialWidthWithShortValueAndLongLabel: Story = {
+  args: {
+    fullWidth: false,
+    value: 'X',
+    editable: false,
+    label: 'label',
+    labelActions: (
+      <>
+        <Chip label='small' size='small' />
+        <Chip label='medium' size='medium' />
+        <CopyToClipboard />
+      </>
+    ),
+  },
+}
+
 export const FormControl: Story = {
   args: {
     helperText: 'Helper text',

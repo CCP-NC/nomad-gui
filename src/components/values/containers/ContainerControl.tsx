@@ -1,10 +1,12 @@
 import {
+  Box,
   FormControl,
   FormControlProps,
   FormHelperText,
   InputLabel,
   Stack,
   styled,
+  useTheme,
 } from '@mui/material'
 import {FocusEvent, PropsWithChildren, useCallback} from 'react'
 
@@ -13,21 +15,36 @@ import PropsProvider from '../utils/PropsProvider'
 import useProps from '../utils/useProps'
 import ContainerProps, {ControlProps} from './ContainerProps'
 
-const InputLabelWithAdornments = styled(InputLabel)(({theme}) => ({
+const LabelContainer = styled(Box)(({theme}) => ({
+  position: 'absolute',
+  marginTop: theme.spacing(0.5),
+  height: theme.spacing(2),
+  width: '100%',
+  display: 'flex',
+  flexDirection: 'row',
+  flexWrap: 'nowrap',
+  flexFlow: 'flex-start',
+  alignItems: 'center',
+}))
+
+const StaticInputLabel = styled(InputLabel)(() => ({
+  position: 'static', // normal "shrink" will not work anymore but was already disabled
+  transform: 'none', // overrides shrink transformations to help position label actions
+  overflow: 'visible', // otherwise label is clipped for short inputs
+  textOverflow: 'ellipsis',
+  fontSize: '0.75rem',
+}))
+
+const LabelActionsContainer = styled(Box)(({theme}) => ({
+  position: 'static',
   display: 'flex',
   flexDirection: 'row',
   alignItems: 'center',
-  flexWrap: 'nowrap',
-  textOverflow: 'ellipsis',
-  overflow: 'visible',
-  '& div:first-of-type': {
-    marginLeft: theme.spacing(1),
-  },
-  '& .MuiChip-root': {
-    marginTop: 2,
-    marginLeft: theme.spacing(0.5),
-  },
   '& .MuiIconButton-root': {},
+  '& .MuiChip-root': {
+    marginLeft: theme.spacing(0.5),
+    height: 'fit-content',
+  },
 }))
 
 export type ValueFormControlProps = ControlProps &
@@ -48,8 +65,9 @@ export function ValueFormControl({...props}: ValueFormControlProps) {
     edit,
     ...formControlProps
   } = props
-
   const {inputId, editable} = useProps<ContainerProps>()
+  const theme = useTheme()
+
   return (
     <FormControl
       fullWidth={fullWidth}
@@ -60,14 +78,17 @@ export function ValueFormControl({...props}: ValueFormControlProps) {
       {...formControlProps}
     >
       {label && (
-        <InputLabelWithAdornments
-          shrink
-          id={editable ? undefined : inputId && `${inputId}-label`}
-          htmlFor={editable ? inputId || undefined : undefined}
-        >
-          {label}
-          {labelActions}
-        </InputLabelWithAdornments>
+        <LabelContainer>
+          <StaticInputLabel
+            shrink
+            id={editable ? undefined : inputId && `${inputId}-label`}
+            htmlFor={editable ? inputId : undefined}
+            style={{marginLeft: editable ? theme.spacing(1.5) : 0}}
+          >
+            {label}
+          </StaticInputLabel>
+          <LabelActionsContainer>{labelActions}</LabelActionsContainer>
+        </LabelContainer>
       )}
       <Stack direction='row' width='100%'>
         {children}

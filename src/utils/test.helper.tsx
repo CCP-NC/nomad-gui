@@ -1,5 +1,5 @@
 import {ThemeProvider, createTheme} from '@mui/material/styles'
-import {render as rtlRender} from '@testing-library/react'
+import {render as rtlRender, within} from '@testing-library/react'
 import mediaQuery from 'css-mediaquery'
 import React, {ReactElement, ReactNode} from 'react'
 import {vi} from 'vitest'
@@ -84,3 +84,15 @@ const customRender = (ui: ReactElement, options = {}) =>
 // eslint-disable-next-line react-refresh/only-export-components
 export * from '@testing-library/react'
 export {customRender as render}
+
+type tableCellRole = 'cell' | 'columnheader' | 'rowheader'
+
+export const checkRow = (
+  row: HTMLElement,
+  texts: string[],
+  role: tableCellRole = 'cell',
+) => {
+  const cells = within(row).getAllByRole(role)
+  expect(cells).toHaveLength(texts.length)
+  cells.forEach((cell, i) => expect(cell).toHaveTextContent(texts[i]))
+}

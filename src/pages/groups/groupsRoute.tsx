@@ -1,5 +1,8 @@
 import {Route} from '../../components/routing/types'
-import {validatePaginationSearch} from '../../components/routing/usePagination'
+import {
+  createPaginationRequest,
+  validatePaginationSearch,
+} from '../../components/routing/usePagination'
 import {GroupsRequest} from '../../models/graphRequestModels'
 import {GroupsResponse} from '../../models/graphResponseModels'
 import {PageBasedPagination} from '../../utils/types'
@@ -26,10 +29,7 @@ const groupsRoute: Route<
     isLeaf
       ? {
           m_request: {
-            pagination: {
-              page: search.page,
-              page_size: search.page_size,
-            },
+            pagination: createPaginationRequest(search),
             query: {
               ...(search.user_id && {user_id: search.user_id}),
             },

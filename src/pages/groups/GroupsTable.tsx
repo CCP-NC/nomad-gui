@@ -20,7 +20,7 @@ function getUserRole(group: GroupResponse, userId: string | null | undefined) {
   }
 }
 
-export function GroupsTable() {
+export default function GroupsTable() {
   const {user} = useAuth()
   const {navigate} = useRoute()
   const data = useRouteData(groupsRoute)

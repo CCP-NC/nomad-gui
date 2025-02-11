@@ -32,11 +32,6 @@ export default function GroupEditor({editable = false}) {
                     label: 'group name',
                     editable: editable,
                     value: data.group_name,
-                    component: {
-                      Text: {
-                        variant: 'standard',
-                      },
-                    },
                   },
                   {
                     grow: true,
