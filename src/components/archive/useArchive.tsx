@@ -531,6 +531,10 @@ export class Archive {
               // We replace the section, if the request was about the whole sections.
               // We leave it to recursion if the request goes deeper into the sections.
               const archiveList = archive[key] as MSectionResponse[]
+              assert(
+                Array.isArray(archiveList),
+                `Expected array for key "${key}", but got "${archiveList}"`,
+              )
               archive[key] = archiveList
               const responseList = response[key] as MSectionResponse[]
               if (responseList.length !== archiveList.length) {

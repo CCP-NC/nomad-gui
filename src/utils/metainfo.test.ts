@@ -1,6 +1,6 @@
 import {vi} from 'vitest'
 
-import {Metainfo, resolveAllMDefs} from './metainfo'
+import {Metainfo, removeInternalRefs, resolveAllMDefs} from './metainfo'
 import {JSONObject} from './types'
 
 describe('resolveSectionDef', () => {
@@ -170,6 +170,53 @@ describe('resolveSectionDef', () => {
     expect(section.all_properties).toHaveProperty('mySubSection')
     expect(section).toHaveProperty('all_base_sections')
     expect(section.all_base_sections).toHaveLength(1)
+  })
+})
+
+describe('removeInternalRefs', () => {
+  it('removes internal refs in a JSON object', () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const data: any = {
+      m_def: {
+        all_sub_sections: {
+          child_with_m_def: {
+            sub_section: 'm_def',
+          },
+          child_repeats_with_m_def: {
+            sub_section: 'm_def',
+            repeats: true,
+          },
+          child_list_with_m_def: {
+            sub_section: 'm_def',
+            repeats: true,
+          },
+        },
+      },
+      value: '__INTERNAL__:',
+      child: {
+        value: '__INTERNAL__:',
+      },
+      child_list: ['__INTERNAL__:', 'not internal'],
+      recursive: {
+        child: {
+          child: '__INTERNAL__:',
+        },
+      },
+      child_full_list: ['__INTERNAL__:', '__INTERNAL__:'],
+      child_with_m_def: '__INTERNAL__:',
+      child_repeats_with_m_def: '__INTERNAL__:',
+      child_list_with_m_def: ['__INTERNAL__:'],
+    }
+    removeInternalRefs(data)
+
+    expect(data.value).toBeUndefined()
+    expect(data.child.value).toBeUndefined()
+    expect(data.child_list).toEqual([null, 'not internal'])
+    expect(data.recursive.child.child).toBeUndefined()
+    expect(data.child_full_list).toEqual([])
+    expect(data.child_with_m_def).toEqual({m_def: 'm_def'})
+    expect(data.child_repeats_with_m_def).toEqual([])
+    expect(data.child_list_with_m_def).toEqual([{m_def: 'm_def'}])
   })
 })
 

@@ -60,8 +60,8 @@ in development.
    From the gui project root folder:
 
    ```sh
-   python3.11 -m venv .pyenv
-   source .pyenv/bin/activate
+   python3.11 -m venv .venv
+   source .venv/bin/activate
    pip install uv
    uv pip install --upgrade pip
    uv pip install -e infra \
@@ -79,13 +79,12 @@ in development.
 
 3. Run the required infrastructure services. Typically you will run them through a `docker-compose.yaml` file that is part of your development setup.
 
-
 4. Run NOMAD. Run from the `infra` directory it has the necessary `nomad.yaml` file:
 
    ```sh
    cd infra
    nomad admin run appworker
-   ````
+   ```
 
 5. Upload some data. Again, mind the directory. Run from `infra`.
 

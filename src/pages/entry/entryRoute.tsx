@@ -23,6 +23,7 @@ export const archiveRequest = {
   m_request: {
     directive: 'plain',
     include_definition: 'both',
+    depth: 2,
   },
   m_def: mDefRquest,
 } as MSectionRequest

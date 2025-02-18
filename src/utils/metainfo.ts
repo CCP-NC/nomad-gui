@@ -254,6 +254,60 @@ export class Metainfo {
 
 /**
  * Recursively traverses through the given data object and
+ * removes all internal references that where added by the API.
+ * If there is not m_def available the internal reference are simply removed.
+ * If there are m_defs and we can figure out the type of the internal
+ * reference, they are replaces with empty sections or arrays.
+ */
+export function removeInternalRefs(data: JSONObject) {
+  const isInternalRef = (value: JSONValue) =>
+    typeof value === 'string' && value.startsWith('__INTERNAL__:')
+
+  const m_def = data?.m_def as Section | undefined
+
+  for (const key in data) {
+    if (key.startsWith('m_')) {
+      continue
+    }
+    const value = data[key]
+    const subSection = m_def?.all_sub_sections?.[key]
+    if (isInternalRef(value)) {
+      if (subSection) {
+        if (subSection.repeats) {
+          data[key] = []
+        } else {
+          data[key] = {
+            m_def: subSection.sub_section,
+          } as JSONObject
+        }
+      } else {
+        delete data[key]
+      }
+    } else if (Array.isArray(value)) {
+      value.forEach((item, index) => {
+        if (isInternalRef(item)) {
+          if (subSection) {
+            value[index] = {
+              m_def: subSection.sub_section,
+            } as JSONObject
+          } else {
+            value[index] = null
+          }
+        } else if (typeof item === 'object') {
+          removeInternalRefs(item as JSONObject)
+        }
+      })
+      if (value.every((item) => item === null)) {
+        data[key] = []
+      }
+    } else if (typeof value === 'object') {
+      removeInternalRefs(value as JSONObject)
+    }
+  }
+}
+
+/**
+ * Recursively traverses through the given data object and
  * resolves all m_def references it can find.
  */
 export function resolveAllMDefs(data: JSONObject, metainfo?: Metainfo) {

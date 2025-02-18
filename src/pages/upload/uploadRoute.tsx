@@ -58,21 +58,26 @@ const entriesRoute: Route<
 > = {
   path: 'entries',
   breadcrumb: <b>entries</b>,
-  request: ({search}) => ({
-    m_request: {
-      pagination: createPaginationRequest(search),
-    },
-    '*': {
-      entry_id: '*',
-      mainfile_path: '*',
-      entry_create_time: '*',
-      complete_time: '*',
-      process_status: '*',
-      metadata: {
-        entry_type: '*',
+  request: ({search, isLeaf}) => {
+    if (!isLeaf) {
+      return {} as EntriesRequest
+    }
+    return {
+      m_request: {
+        pagination: createPaginationRequest(search),
       },
-    },
-  }),
+      '*': {
+        entry_id: '*',
+        mainfile_path: '*',
+        entry_create_time: '*',
+        complete_time: '*',
+        process_status: '*',
+        metadata: {
+          entry_type: '*',
+        },
+      },
+    }
+  },
   lazyComponent: async () => import('./Entries'),
   validateSearch: validatePaginationSearch,
   onlyRender: '',

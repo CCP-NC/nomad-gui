@@ -1,7 +1,7 @@
 import {User} from 'oidc-client-ts'
 
 import {graphApi} from '../../utils/api'
-import {resolveAllMDefs} from '../../utils/metainfo'
+import {removeInternalRefs, resolveAllMDefs} from '../../utils/metainfo'
 import {JSONObject} from '../../utils/types'
 import {assert} from '../../utils/utils'
 import {DefaultSearch, LoaderResult, RouteMatch} from './types'
@@ -181,6 +181,7 @@ export default function loader(
     // entries, files, etc. Currently we apply this to all and the complete
     // responses no matter what they are.
     resolveAllMDefs(response)
+    removeInternalRefs(response)
     return {
       routeResponses: getResponsesForRoute(match, response as JSONObject),
       routeRequests: routeRequests,
