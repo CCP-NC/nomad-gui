@@ -5,6 +5,7 @@ import {ArchiveChangeAction} from '../../models/entryEditRequestModels'
 import {MSectionRequest} from '../../models/graphRequestModels'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {archiveRequest} from '../../pages/entry/entryRoute'
+import {JSONObject} from '../../utils/types'
 import {assert} from '../../utils/utils'
 import * as useRouteData from '../routing/useRouteData'
 import {addDefinitions, mockArchive, removeDefinitions} from './archive.helper'
@@ -79,6 +80,26 @@ describe('useArchive', () => {
         {r: [{q: 2}]},
         {r: [{q: 2}]},
         [['r', [{q: 2}]]],
+      ],
+      [
+        'updating and closing hole in a repeating SubSection',
+        {r: [undefined, {q: 2}]},
+        {r: '*'},
+        {r: [{q: 1}, {q: 2}]},
+        {r: [{q: 1}, {q: 2}]},
+        [['r', [{q: 1}, {q: 2}]]],
+      ],
+      [
+        'indirectly updating and closing hole in a repeating SubSection',
+        {r: [undefined, {q: 2}]},
+        {r: {q: '*'}},
+        {r: [{q: 1}, {q: 2}]},
+        {r: [{q: 1}, {q: 2}]},
+        [
+          ['r', [{q: 1}, {q: 2}]],
+          ['r/0/q', 1],
+          ['r/1/q', 2],
+        ],
       ],
       [
         'updating an existing repeating SubSection recursively',
@@ -223,7 +244,8 @@ describe('useArchive', () => {
         expect(archive.archive.m_def).not.toBeUndefined()
 
         // remove definitions to make the comparison simpler
-        removeDefinitions(archive.archive)
+        removeDefinitions(archive.archive as JSONObject)
+        removeDefinitions(changes as unknown as JSONObject)
 
         expect(archive.archive).toEqual(expectedArchive)
         expect(changes).toEqual(expectedUpdates)

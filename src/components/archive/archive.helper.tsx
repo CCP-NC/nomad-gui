@@ -4,7 +4,7 @@ import {vi} from 'vitest'
 import {UseDataResult} from '../../hooks/useData'
 import {MDefResponse, MSectionResponse} from '../../models/graphResponseModels'
 import {Quantity, Section, SubSection} from '../../utils/metainfo'
-import {DefaultToObject} from '../../utils/types'
+import {DefaultToObject, JSONObject} from '../../utils/types'
 import * as useDataForRoute from '../routing/useDataForRoute'
 import * as useRouteData from '../routing/useRouteData'
 import {Archive, ArchiveChangeWithOldValue, allArchives} from './useArchive'
@@ -193,13 +193,15 @@ export function addDefinitions(
  * Recursively removes `m_def`s from the given response. This is useful
  * if you want to compare responses with manually written expected responses.
  */
-export function removeDefinitions(data: MSectionResponse) {
+export function removeDefinitions(data: JSONObject) {
   delete data.m_def
   for (const value of Object.values(data)) {
     if (Array.isArray(value)) {
-      value.filter((item) => !!item).forEach((item) => removeDefinitions(item))
+      value
+        .filter((item) => !!item)
+        .forEach((item) => removeDefinitions(item as JSONObject))
     } else if (typeof value === 'object') {
-      removeDefinitions(value as MSectionResponse)
+      removeDefinitions(value as JSONObject)
     }
   }
 

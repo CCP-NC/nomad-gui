@@ -395,6 +395,7 @@ export class Archive {
       originalRequest: MSectionRequest,
       response: MSectionResponse,
     ) => {
+      assert(archive && response)
       const m_def = response.m_def as Section
       assert(m_def, `MSectionResponse for ${path} must come with a definition`)
       // TODO Is this good? Do we need to merge something here? What if
@@ -477,11 +478,10 @@ export class Archive {
           }
 
           if (indexed) {
-            const archiveList =
-              (archive[key] as unknown as MSectionResponse[]) || []
+            const archiveList: MSectionResponse[] = []
             archive[key] = archiveList
             const responseList = response[key] as MSectionResponse[]
-            archiveList[index] = responseList[index]
+            archiveList[index] = responseList[index] || undefined
             changes.push([
               pathForCurrentKey,
               responseList.map((item) => item || undefined),
@@ -511,12 +511,12 @@ export class Archive {
               if (archiveList[index]) {
                 // update
                 if (requestValue === '*') {
-                  archiveList[index] = responseList[index]
+                  archiveList[index] = responseList[index] || undefined
                   changes.push([indexedPathForCurrentKey, responseList[index]])
                 } // else { nothing to do, the recursion will update the section }
               } else {
                 // add
-                archiveList[index] = responseList[index]
+                archiveList[index] = responseList[index] || undefined
                 changes.push([indexedPathForCurrentKey, responseList[index]])
               }
             } else {
@@ -535,7 +535,6 @@ export class Archive {
                 Array.isArray(archiveList),
                 `Expected array for key "${key}", but got "${archiveList}"`,
               )
-              archive[key] = archiveList
               const responseList = response[key] as MSectionResponse[]
               if (responseList.length !== archiveList.length) {
                 if (responseList.length > archiveList.length) {
@@ -544,7 +543,7 @@ export class Archive {
                     index < responseList.length;
                     index++
                   ) {
-                    archiveList.push(responseList[index])
+                    archiveList.push(responseList[index] || undefined)
                   }
                 }
                 if (responseList.length < archiveList.length) {
@@ -577,8 +576,22 @@ export class Archive {
             const archiveList = archive[key] as MSectionResponse[]
             const responseList = response[key] as MSectionResponse[]
             for (let index = 0; index < responseList.length; index++) {
+              const archiveListItem = archiveList[index] || undefined
+              archiveList[index] = archiveListItem
+              const indexedPathForCurrentKey = `${pathForCurrentKey}/${index}`
+              if (archiveListItem === undefined) {
+                // patching a hole in the list
+                if (checkForConflicts(indexedPathForCurrentKey)) {
+                  continue
+                }
+                archiveList[index] = responseList[index] || undefined
+                changes.push([
+                  pathForCurrentKey,
+                  responseList.map((item) => item || undefined),
+                ])
+              }
               visit(
-                `${pathForCurrentKey}/${index}`,
+                indexedPathForCurrentKey,
                 archiveList[index],
                 requestValue as MSectionRequest,
                 responseList[index],

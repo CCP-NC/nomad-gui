@@ -15,7 +15,7 @@ export class DoesNotExistError extends Error {
 
 /**
  * Parses the given key and returns the base key and the index if the key is
- * if the key is indexed (e.g. 'key[0]'). Otherwise, returns the key itself ans
+ * if the key is indexed (e.g. 'key[0]'). Otherwise, returns the key itself and
  * `undefined`.
  */
 export function getIndexedKey(key: string): [string, number | undefined] {
@@ -70,7 +70,17 @@ export function getResponsesForRoute(
       return undefined
     }
     const hasRequest = match[index].route.request !== undefined
-    return getResponseForPath(path, response, hasRequest)
+    const responseForPath = getResponseForPath(path, response, hasRequest)
+    if (responseForPath === undefined) {
+      return undefined
+    }
+
+    const transformResponse =
+      match[index].route.response || ((response: unknown) => response)
+    return transformResponse(responseForPath, {
+      ...match[index],
+      search: match[index].search as DefaultSearch,
+    }) as JSONObject
   })
 }
 

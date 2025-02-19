@@ -40,7 +40,7 @@ describe('getResponseForPath', () => {
   })
 })
 
-describe('getResonseForRoute', () => {
+describe('getResponseForRoute', () => {
   it('works', () => {
     const result = getResponsesForRoute(
       [{route: {requestKey: 'key', request: '*'}} as unknown as RouteMatch],

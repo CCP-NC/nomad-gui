@@ -302,6 +302,16 @@ export type Route<
       ) => DefaultToObject<Request>)
 
   /**
+   * An optional function that transforms the response data. The transformed
+   * data will be available in the `response` property of the respective
+   * `RouteData` object, e.g. obtained via `useRoute`.
+   */
+  response?: (
+    response: DefaultToObject<unknown>,
+    locationData: RouteMatch<Request, Response, Search>,
+  ) => DefaultToObject<Response>
+
+  /**
    * An optional function that is called after the data for the route has
    * been fetched. The function receives the route segment data and the full response.
    */

@@ -1,6 +1,7 @@
 import path from 'path-browserify'
 
 import {getArchive} from '../../components/archive/useArchive'
+import {getIndexedKey} from '../../components/routing/loader'
 import {Route} from '../../components/routing/types'
 import {
   EntryMetadataRequest,
@@ -30,7 +31,26 @@ export const archiveRequest = {
 
 export const archiveRoute: Route<MSectionRequest, MSectionResponse> = {
   path: ':name',
-  request: {...archiveRequest},
+  requestKey: ({path}) => getIndexedKey(path)[0],
+  request: ({path}) => {
+    const index = getIndexedKey(path)[1]
+    if (index !== undefined) {
+      return {
+        ...archiveRequest,
+        [index]: {...archiveRequest},
+      }
+    } else {
+      return {...archiveRequest}
+    }
+  },
+  response: (response, {path}) => {
+    const index = getIndexedKey(path)[1]
+    if (index !== undefined) {
+      return response[index] as MSectionResponse
+    } else {
+      return response
+    }
+  },
   lazyComponent: async () => import('./EntrySection'),
   renderWithPathAsKey: true,
 }
