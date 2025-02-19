@@ -864,8 +864,6 @@ export function useArchiveProperty<T = unknown, D extends Property = Property>(
     'Archive path must not change',
   )
 
-  // TODO the value in the archive might have changed for the same path,
-  // but we keep relying on the old and wrong localState.
   const propertyState = archive.getState(path) as ArchivePropertyState<T>
   const render = useRender()
 

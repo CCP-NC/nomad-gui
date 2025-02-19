@@ -1,8 +1,12 @@
 import path from 'path-browserify'
+import {useCallback, useMemo} from 'react'
 
-import {getArchive} from '../../components/archive/useArchive'
+import useArchive, {getArchive} from '../../components/archive/useArchive'
 import {getIndexedKey} from '../../components/routing/loader'
 import {Route} from '../../components/routing/types'
+import useDataForRoute, {
+  UseDataForRouteParams,
+} from '../../components/routing/useDataForRoute'
 import {
   EntryMetadataRequest,
   EntryRequest,
@@ -14,7 +18,7 @@ import {
   MSectionResponse,
 } from '../../models/graphResponseModels'
 
-export const mDefRquest = {
+export const mDefRequest = {
   m_request: {
     directive: 'plain',
   },
@@ -26,7 +30,7 @@ export const archiveRequest = {
     include_definition: 'both',
     depth: 2,
   },
-  m_def: mDefRquest,
+  m_def: mDefRequest,
 } as MSectionRequest
 
 export const archiveRoute: Route<MSectionRequest, MSectionResponse> = {
@@ -55,6 +59,65 @@ export const archiveRoute: Route<MSectionRequest, MSectionResponse> = {
   renderWithPathAsKey: true,
 }
 archiveRoute.children = [archiveRoute]
+
+/**
+ * Provides parameters for the `useDataForRoute` hook that will make the
+ * hook also update the archive data.
+ */
+export function useEntryDataForRouteParams(
+  setError?: (error: Error) => void,
+): Pick<
+  UseDataForRouteParams<EntryRequest, EntryResponse>,
+  'onBeforeFetch' | 'onFetch' | 'onError'
+> {
+  const archive = useArchive()
+
+  const onBeforeFetch = useCallback(
+    (request: EntryRequest) => {
+      if (!archive.loading) {
+        archive.startUpdate(request.archive as MSectionRequest, true)
+      }
+      return () => {
+        archive.abortUpdate()
+      }
+    },
+    [archive],
+  )
+
+  const onFetch = useCallback(
+    (data: EntryResponse, fullResponse: GraphResponse) => {
+      archive.commitUpdate(data?.archive as MSectionResponse, fullResponse)
+    },
+    [archive],
+  )
+
+  const onError = useCallback(
+    (error: Error) => {
+      archive.abortUpdate()
+      setError?.(error)
+    },
+    [archive, setError],
+  )
+
+  return useMemo(
+    () => ({onBeforeFetch, onFetch, onError}),
+    [onBeforeFetch, onFetch, onError],
+  )
+}
+
+/**
+ * A specific variant of `useEntryDataForRoute` that updates the
+ * archive data for the entry.
+ */
+export function useEntryDataForRoute(
+  request: EntryRequest,
+  setError?: (error: Error) => void,
+) {
+  return useDataForRoute<EntryRequest, EntryResponse>({
+    request,
+    ...useEntryDataForRouteParams(setError),
+  })
+}
 
 const entryRoute: Route<EntryRequest, EntryResponse> = {
   path: ':entryId',

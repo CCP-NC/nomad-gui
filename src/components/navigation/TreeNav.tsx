@@ -4,16 +4,30 @@ import {useFirstMountState, usePrevious} from 'react-use'
 
 import {JSONObject} from '../../utils/types'
 import {getResponseForPath} from '../routing/loader'
-import useDataForRoute from '../routing/useDataForRoute'
+import useDataForRoute, {
+  UseDataForRouteParams,
+} from '../routing/useDataForRoute'
 import useRoute from '../routing/useRoute'
 import {useAvailableRouteData} from '../routing/useRouteData'
 import NavItem, {NavItemProps} from './NavItem'
 
 export type TreeNavProps = {
   /**
-   * The request object that is used to fetch children.
+   * The request object that is used to fetch children. Either the object
+   * itself or a function that creates the object. The function is called with
+   * the path of the child.
    */
-  request: JSONObject
+  request: JSONObject | ((path: string) => JSONObject)
+  /**
+   * An optional function that transforms the response from fetching children
+   * before it is used.
+   */
+  response?: (response: JSONObject, path: string) => JSONObject
+  /**
+   * Optional parameters passed to the useDataForRoute hook, when fetching
+   * more data with the given `request`.
+   */
+  useDataForRouteParams?: Partial<UseDataForRouteParams>
   /**
    * Determines if available route data is sufficient to render the tree item
    * or if the data has to be fetched. By default route data will always be
@@ -76,6 +90,8 @@ export type TreeNavProps = {
 export default function TreeNav({
   path,
   request,
+  response = (response) => response,
+  useDataForRouteParams: dataForRouteParams = {},
   dataIsSufficient = () => true,
   filterChildKeys = () => true,
   getChildProps = () => ({}),
@@ -101,14 +117,21 @@ export default function TreeNav({
   const splitPath = useMemo(() => path.split('/'), [path])
   const key = useMemo(() => splitPath.at(-1) || 'no path', [splitPath])
 
-  const useDataForRouteParams = useMemo(
-    () => ({request: {[path]: request}, noImplicitFetch: true}),
-    [request, path],
-  )
-  const dataForRouteResult = useDataForRoute(useDataForRouteParams)
-  const {fetch, loading} = dataForRouteResult
-  const fetchedData =
-    dataForRouteResult.data && getResponseForPath(path, dataForRouteResult.data)
+  const useDataForRouteParams = useMemo(() => {
+    return {
+      request:
+        typeof request === 'function' ? request(path) : {[path]: {...request}},
+      noImplicitFetch: true,
+      ...dataForRouteParams,
+    }
+  }, [request, path, dataForRouteParams])
+
+  const {
+    fetch,
+    loading,
+    data: dataForRoute,
+  } = useDataForRoute(useDataForRouteParams)
+  const fetchedData = dataForRoute && getResponseForPath(path, dataForRoute)
   const hasFetchedData = !!fetchedData
 
   const {index, fullMatch, navigate} = useRoute()
@@ -224,7 +247,7 @@ export default function TreeNav({
     isFirstMountState,
   ])
 
-  const renderData = currentData.current
+  const renderData = currentData.current && response(currentData.current, path)
   const renderExpanded = expanded || (justGotInRoute && expandable)
   const renderSelected = selected || (inRoute && (!renderExpanded || loading))
 
@@ -279,6 +302,8 @@ export default function TreeNav({
                     path={`${path}/${key}`}
                     expandable={expandable}
                     request={request}
+                    response={response}
+                    useDataForRouteParams={dataForRouteParams}
                     dataIsSufficient={dataIsSufficient}
                     getChildProps={getChildProps}
                     orderCompareFn={orderCompareFn}
@@ -301,6 +326,8 @@ export default function TreeNav({
                     path={`${path}/${leastChildKey}`}
                     expandable={expandable}
                     request={request}
+                    response={response}
+                    useDataForRouteParams={dataForRouteParams}
                     dataIsSufficient={dataIsSufficient}
                     getChildProps={getChildProps}
                     orderCompareFn={orderCompareFn}

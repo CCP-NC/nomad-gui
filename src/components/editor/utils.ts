@@ -1,7 +1,7 @@
 import {has, isEqual, isObject, merge} from 'lodash'
 
 import {MSectionRequest} from '../../models/graphRequestModels'
-import {mDefRquest} from '../../pages/entry/entryRoute'
+import {mDefRequest} from '../../pages/entry/entryRoute'
 import {assert} from '../../utils/utils'
 import {LayoutItem} from '../layout/Layout'
 
@@ -11,7 +11,7 @@ export const defaultSubSectionRequest = {
     include_definition: 'both',
     exclude: ['*'],
   },
-  m_def: mDefRquest,
+  m_def: mDefRequest,
 } as MSectionRequest
 
 /**

@@ -1,5 +1,5 @@
 import {Box} from '@mui/material'
-import {useCallback, useMemo, useState} from 'react'
+import {useMemo, useState} from 'react'
 import {usePrevious} from 'react-use'
 
 import ErrorMessage from '../../components/app/ErrorMessage'
@@ -7,15 +7,10 @@ import useArchive from '../../components/archive/useArchive'
 import {calculateRequestFromLayout} from '../../components/editor/utils'
 import {LayoutItem} from '../../components/layout/Layout'
 import useSelect from '../../components/navigation/useSelect'
-import useDataForRoute from '../../components/routing/useDataForRoute'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import {EntryRequest, MSectionRequest} from '../../models/graphRequestModels'
-import {
-  EntryResponse,
-  GraphResponse,
-  MSectionResponse,
-} from '../../models/graphResponseModels'
+import {MSectionResponse} from '../../models/graphResponseModels'
 import {Section} from '../../utils/metainfo'
 import {assert} from '../../utils/utils'
 import UploadMetadataEditor from '../upload/UploadMetadataEditor'
@@ -23,7 +18,7 @@ import EntryDataEditor from './EntryDataEditor'
 import EntryMetadataEditor from './EntryMetadataEditor'
 import EntryPageTitle from './EntryPageTitle'
 import EntrySubSectionTable from './EntrySubSectionTable'
-import entryRoute, {archiveRequest} from './entryRoute'
+import entryRoute, {archiveRequest, useEntryDataForRoute} from './entryRoute'
 
 function EntryOverviewEditor() {
   const {archive: archiveData} = useRouteData(entryRoute)
@@ -72,8 +67,6 @@ function EntryOverviewEditor() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [layout, reloadCount])
 
-  const archive = useArchive()
-
   // Ideally we would call this in the onBeforeFetch callback, but
   // this will be too late because the effect is called after the render.
   // When rendering the EntryOverviewEditor and the
@@ -83,40 +76,12 @@ function EntryOverviewEditor() {
   // will cause state updates in the future as those are not allowed during
   // render.
   const requestHasChanged = request !== usePrevious(request)
+  const archive = useArchive()
   if (requestHasChanged) {
     archive.startUpdate(request.archive as MSectionRequest, true)
   }
 
-  const onBeforeFetch = useCallback(() => {
-    if (!archive.loading) {
-      archive.startUpdate(request.archive as MSectionRequest, true)
-    }
-    return () => {
-      archive.abortUpdate()
-    }
-  }, [archive, request])
-
-  const onFetch = useCallback(
-    (data: EntryResponse, fullResponse: GraphResponse) => {
-      archive.commitUpdate(data?.archive as MSectionResponse, fullResponse)
-    },
-    [archive],
-  )
-
-  const onError = useCallback(
-    (error: Error) => {
-      archive.abortUpdate()
-      setError(error)
-    },
-    [archive],
-  )
-
-  useDataForRoute<EntryRequest, EntryResponse>({
-    request,
-    onBeforeFetch,
-    onFetch,
-    onError,
-  })
+  useEntryDataForRoute(request, setError)
 
   let content: React.ReactNode = ''
   if (error) {
