@@ -72,7 +72,7 @@ class GUIAPIEntryPoint(APIEntryPoint):
             os.makedirs(run_gui_folder)
 
         shutil.rmtree(run_gui_folder, ignore_errors=True)
-        shutil.copytree(static_folder, run_gui_folder)
+        shutil.copytree(static_folder, run_gui_folder, dirs_exist_ok=True)
 
         source_file_globs = [
             '**/*.json',
