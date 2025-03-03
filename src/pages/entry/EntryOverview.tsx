@@ -77,7 +77,7 @@ function EntryOverviewEditor() {
   // render.
   const requestHasChanged = request !== usePrevious(request)
   const archive = useArchive()
-  if (requestHasChanged) {
+  if (requestHasChanged && archive.currentUpdateRequests === undefined) {
     archive.startUpdate(request.archive as MSectionRequest, true)
   }
 
