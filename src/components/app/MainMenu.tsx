@@ -1,5 +1,5 @@
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
-import {List} from '@mui/material'
+import {Badge, BadgeProps, List} from '@mui/material'
 import Box from '@mui/material/Box'
 import Divider from '@mui/material/Divider'
 import Drawer from '@mui/material/Drawer'
@@ -10,17 +10,10 @@ import ListItemText from '@mui/material/ListItemText'
 import {CSSObject, Theme, styled} from '@mui/material/styles'
 import * as React from 'react'
 
+import {UploadsMainMenuItem} from '../../pages/uploads/UploadsPage'
 import {SxProps} from '../../utils/types'
 import useDevTools from '../devTools/useDevTools'
-import {
-  Analyze,
-  Dev,
-  Explore,
-  Group,
-  Manage,
-  Menu,
-  ToggleColorMode,
-} from '../icons'
+import {Analyze, Dev, Explore, Group, Menu, ToggleColorMode} from '../icons'
 import Link from '../routing/Link'
 import useRoute from '../routing/useRoute'
 import {Logo} from '../theme/Theme'
@@ -81,6 +74,10 @@ export type MainMenuItemProps = React.PropsWithChildren<{
    * Whether the item is active and should be highlighted
    */
   active?: boolean
+  /**
+   * Props for a MUI badge to show on icon of the item
+   */
+  badge?: BadgeProps
 }> &
   ListItemButtonProps &
   SxProps
@@ -93,11 +90,30 @@ export const MainMenuItem = React.forwardRef<HTMLElement, MainMenuItemProps>(
       icon,
       active = false,
       children,
+      badge,
       sx = {},
       ...listItemButtonProps
     },
     ref,
   ) {
+    const iconElement = icon && (
+      <Badge
+        {...badge}
+        sx={{
+          '& .MuiBadge-badge': {left: 0, right: 'initial'},
+        }}
+      >
+        <ListItemIcon
+          sx={{
+            minWidth: 0,
+            mr: open ? 3 : 'auto',
+            justifyContent: 'center',
+          }}
+        >
+          {icon}
+        </ListItemIcon>
+      </Badge>
+    )
     return (
       <ListItem
         ref={ref as React.Ref<HTMLLIElement>}
@@ -140,17 +156,7 @@ export const MainMenuItem = React.forwardRef<HTMLElement, MainMenuItemProps>(
               {children}
             </Box>
           )}
-          {icon && (
-            <ListItemIcon
-              sx={{
-                minWidth: 0,
-                mr: open ? 3 : 'auto',
-                justifyContent: 'center',
-              }}
-            >
-              {icon}
-            </ListItemIcon>
-          )}
+          {iconElement}
           <ListItemText primary={label} sx={{opacity: open ? 1 : 0}} />
         </ListItemButton>
       </ListItem>
@@ -193,14 +199,7 @@ export default function MainMenu() {
       </List>
       <Divider />
       <List sx={{flexGrow: 1}}>
-        <MainMenuItem
-          label='Manage'
-          open={open}
-          icon={<Manage />}
-          component={Link}
-          to='/uploads'
-          active={matches('/uploads')}
-        />
+        <UploadsMainMenuItem open={open} component={Link} />
         <MainMenuItem
           label='Explore'
           open={open}

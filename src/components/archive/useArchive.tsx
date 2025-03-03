@@ -60,11 +60,17 @@ type ArchivePropertyState<T> = {
 
 type ArchivePropertyDispatch = React.Dispatch<ArchivePropertyState<unknown>>
 
+type ArchiveEntry = Pick<
+  EntryResponse,
+  'entry_id' | 'upload_id' | 'mainfile_path'
+>
+
 /**
  * A class to manage the client-side state of an entry's archive. See
  * `useArchive` for the hook that provides access it.
  */
 export class Archive {
+  entry: ArchiveEntry
   elements: MultiMap<string, ArchivePropertyDispatch>
   changeListener: (() => void)[]
   archive: MSectionResponse
@@ -74,7 +80,8 @@ export class Archive {
   responsesWithReferencedArchives: MultiMap<string, GraphResponse>
   currentUpdateRequests: MSectionRequest | undefined
 
-  constructor() {
+  constructor(entry?: ArchiveEntry) {
+    this.entry = entry || {}
     this.elements = new MultiMap<string, ArchivePropertyDispatch>()
     this.changeListener = []
     this.archive = {}
@@ -92,6 +99,12 @@ export class Archive {
     }
   }
 
+  /**
+   * Registers a callback that is called when the archive changes.
+   *
+   * @param listener The callback that is called on each change.
+   * @returns A function to unregister the listener.
+   */
   registerChangeListener(listener: () => void) {
     this.changeListener.push(listener)
     return () => {
@@ -719,11 +732,30 @@ export class Archive {
 
 export const allArchives = new Map<string, Archive>()
 
-export function getArchive(entry_id: string) {
+export function getArchive(entry_id: string, entry?: ArchiveEntry) {
   if (!allArchives.has(entry_id)) {
-    allArchives.set(entry_id, new Archive())
+    const archive = new Archive(entry)
+    allArchives.set(entry_id, archive)
+    allArchivesChangeListeners.forEach((listener) => listener())
   }
-  return allArchives.get(entry_id) as Archive
+  const archive = allArchives.get(entry_id) as Archive
+  archive.entry = {...archive.entry, ...entry}
+  return archive
+}
+
+const allArchivesChangeListeners = new Set<() => void>()
+
+/**
+ * Registers a callback that is called when a new archive is created.
+ *
+ * @param listener The callback that is called when a new archive is created.
+ * @returns A function to unregister the listener.
+ */
+function registerArchivesChangeListener(listener: () => void) {
+  allArchivesChangeListeners.add(listener)
+  return () => {
+    allArchivesChangeListeners.delete(listener)
+  }
 }
 
 /**
@@ -732,12 +764,64 @@ export function getArchive(entry_id: string) {
  * the client-side state of the archive. This includes the archive data
  * updated from the latest API requests and user changes, the stack of
  * unsaved changes, and a registry for components listening to properties
- * of the archive via `useArhiveProperty`.
+ * of the archive via `useArchiveProperty`.
+ *
+ * The archive is constant for the current entry and this hook will not
+ * re-render on archive changes. Use `useArchiveChanges` or `useArchiveProperty`
+ * or `useChangedArchives` to react to changes.
  */
 export default function useArchive() {
-  const {entry_id} = useRouteData(entryRoute)
+  const {entry_id, mainfile_path, upload_id} = useRouteData(entryRoute)
   assert(entry_id, 'UseArchive only works within an entry route.')
-  return getArchive(entry_id)
+  return getArchive(entry_id, {entry_id, upload_id, mainfile_path})
+}
+
+/**
+ * A hook that returns a list of all archives that have been loaded and
+ * re-renders when a new archive is loaded.
+ */
+function useArchives() {
+  const [archives, setArchives] = useState<Archive[]>(
+    Array.from(allArchives.values()),
+  )
+
+  useEffect(() => {
+    return registerArchivesChangeListener(() => {
+      setArchives(Array.from(allArchives.values()))
+    })
+  }, [])
+
+  return archives
+}
+
+/**
+ * A hook that returns a list of archives that have unsaved changes.
+ * The hook causes a re-render, if there are new changes.
+ */
+export function useChangedArchives() {
+  const archives = useArchives()
+
+  const [changedArchives, setChangedArchives] = useState<Archive[]>(
+    archives.filter((archive) => archive.hasChanges()),
+  )
+
+  useEffect(() => {
+    const handleChange = () => {
+      setChangedArchives(archives.filter((archive) => archive.hasChanges()))
+    }
+
+    const listeners = Array.from(allArchives.values()).map((archive) =>
+      archive.registerChangeListener(handleChange),
+    )
+
+    handleChange()
+
+    return () => {
+      listeners.forEach((unregister) => unregister())
+    }
+  }, [archives])
+
+  return changedArchives
 }
 
 export type ArchiveChanges = {

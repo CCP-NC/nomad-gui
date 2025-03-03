@@ -7,12 +7,13 @@ import {Quantity, Section, SubSection} from '../../utils/metainfo'
 import {DefaultToObject, JSONObject} from '../../utils/types'
 import * as useDataForRoute from '../routing/useDataForRoute'
 import * as useRouteData from '../routing/useRouteData'
-import {Archive, ArchiveChangeWithOldValue, allArchives} from './useArchive'
+import {ArchiveChangeWithOldValue, allArchives, getArchive} from './useArchive'
 
 export type MockArchiveArgs = {
   entryId?: string
   data?: MSectionResponse
   changes?: ArchiveChangeWithOldValue[]
+  clearArchives?: boolean
 }
 
 /**
@@ -24,16 +25,18 @@ export function mockArchive({
   entryId = 'entryId',
   data,
   changes = [],
+  clearArchives = true,
 }: MockArchiveArgs = {}) {
-  allArchives.clear()
-  const archive = new Archive()
+  if (clearArchives) {
+    allArchives.clear()
+  }
+  const archive = getArchive(entryId)
   if (data) {
     archive.archive = data
     archive.loading = false
   } else {
     archive.loading = true
   }
-  allArchives.set(entryId, archive)
   archive.changeStack.push(...changes)
   vi.spyOn(useRouteData, 'default').mockReturnValue({
     entry_id: entryId,

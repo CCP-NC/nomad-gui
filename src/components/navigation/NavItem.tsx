@@ -1,5 +1,7 @@
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import {
+  Badge,
+  BadgeProps,
   ButtonBase,
   Collapse,
   IconButton,
@@ -194,6 +196,10 @@ export type NavItemProps = {
    * disabled.
    */
   disabled?: boolean
+  /**
+   * Optional props to create a MUI badge on the item label.
+   */
+  badge?: BadgeProps
 }
 
 /**
@@ -214,6 +220,7 @@ export default function NavItem(props: NavItemProps & SxProps) {
     label,
     alignWithExpandIcons = false,
     children,
+    badge,
     sx = [],
     ...buttonBaseProps
   } = props
@@ -225,6 +232,12 @@ export default function NavItem(props: NavItemProps & SxProps) {
       onToggle?.()
     },
     [onToggle],
+  )
+
+  const labelElement = (
+    <NavItemLabel className={classes.label} ownerState={props}>
+      {label}
+    </NavItemLabel>
   )
 
   return (
@@ -250,9 +263,7 @@ export default function NavItem(props: NavItemProps & SxProps) {
           </NavItemToggleButton>
         )}
         {icon && <NavItemIcon className={classes.icon}>{icon}</NavItemIcon>}
-        <NavItemLabel className={classes.label} ownerState={props}>
-          {label}
-        </NavItemLabel>
+        <Badge {...badge}>{labelElement}</Badge>
       </NavItemButton>
       {expandable && children && (
         <NavItemContent

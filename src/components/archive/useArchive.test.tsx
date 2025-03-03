@@ -14,7 +14,12 @@ import useArchive, {
   allArchives,
   useArchiveChanges,
   useArchiveProperty,
+  useChangedArchives,
 } from './useArchive'
+
+afterEach(() => {
+  allArchives.clear()
+})
 
 describe('useArchive', () => {
   describe('Archive', () => {
@@ -615,5 +620,78 @@ describe('useArchiveChanges', () => {
     expect(result.current.changeStack.length).toBe(1)
     act(() => result.current.clearChangeStack())
     expect(result.current.changeStack.length).toBe(0)
+  })
+})
+
+describe('useChangedArchives', () => {
+  it('returns empty list with no archives', () => {
+    const {result} = renderHook(() => useChangedArchives())
+    expect(result.current).toHaveLength(0)
+  })
+
+  it('returns empty list with no changes', () => {
+    vi.spyOn(useRouteData, 'default').mockReturnValue({
+      entry_id: 'entryId',
+    })
+    renderHook(() => useArchive())
+    const {result} = renderHook(() => useChangedArchives())
+    expect(result.current).toHaveLength(0)
+  })
+
+  it('returns the list of changed archives', () => {
+    mockArchive({
+      entryId: 'entryId0',
+      data: addDefinitions({
+        quantity: 'test_value',
+      }),
+      changes: [{path: 'quantity', new_value: 'new_value', action: 'upsert'}],
+    })
+    mockArchive({
+      clearArchives: false,
+      entryId: 'entryId1',
+      data: addDefinitions({
+        quantity: 'test_value',
+      }),
+      changes: [
+        {path: 'quantity', new_value: 'new_value', action: 'upsert'},
+        {path: 'quantity', new_value: 'new_value', action: 'upsert'},
+      ],
+    })
+    mockArchive({
+      clearArchives: false,
+      entryId: 'entryId2',
+      data: addDefinitions({
+        quantity: 'test_value',
+      }),
+      changes: [],
+    })
+    const {result} = renderHook(() => useChangedArchives())
+    expect(result.current).toHaveLength(2)
+  })
+
+  it('renders on change', () => {
+    const archive = mockArchive({
+      data: addDefinitions({
+        quantity: 'test_value',
+      }),
+    })
+    const {result} = renderHook(() => useChangedArchives())
+    expect(result.current).toHaveLength(0)
+    act(() => archive.submitElementChange('quantity', 'upsert', 'new_value'))
+    expect(result.current).toHaveLength(1)
+  })
+
+  it('renders on new changed archive', () => {
+    const {result} = renderHook(() => useChangedArchives())
+    expect(result.current).toHaveLength(0)
+    act(() =>
+      mockArchive({
+        data: addDefinitions({
+          quantity: 'test_value',
+        }),
+        changes: [{path: 'quantity', new_value: 'new_value', action: 'upsert'}],
+      }),
+    )
+    expect(result.current).toHaveLength(1)
   })
 })

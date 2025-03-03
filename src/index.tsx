@@ -60,7 +60,7 @@ enableMocking().then(() => {
         </Theme>
       </RecoilRoot>
     </LocalizationProvider>,
-    // </React.StrictMode>,
+    // </React.StrictMode>
   )
 })
 

@@ -12,6 +12,7 @@ import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import useRecent from '../../hooks/useRecent'
 import {JSONObject} from '../../utils/types'
+import UnsavedChangesNav from '../entry/UnsavedChangesNav'
 import UploadFilesNav from './UploadFilesNav'
 import UploadNavAbout from './UploadNavAbout'
 import uploadRoute from './uploadRoute'
@@ -99,6 +100,8 @@ export default function UploadPage() {
               />
             </>
           )}
+          <Divider />
+          <UnsavedChangesNav uploadId={upload_id} />
         </Nav>
       }
     >
