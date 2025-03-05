@@ -2,6 +2,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import {
   Badge,
   BadgeProps,
+  Box,
   ButtonBase,
   Collapse,
   IconButton,
@@ -22,6 +23,7 @@ const classes = generateUtilityClasses('NavItem', [
   'button',
   'icon',
   'label',
+  'badge',
   'toggleButton',
   'content',
 ])
@@ -106,14 +108,17 @@ const NavItemIcon = styled('span', {name: 'NavItem', slot: 'icon'})(
   }),
 )
 
+const NavItemBadge = styled(Badge, {name: 'NavItem', slot: 'badge'})({
+  maxWidth: '100%',
+})
+
 const NavItemLabel = styled(Typography, {name: 'NavItem', slot: 'label'})<{
   ownerState: NavItemOwnerState
 }>(({ownerState: {variant = 'menuItem'}}) => ({
-  flexGrow: 1,
+  width: '100%',
   textAlign: 'left',
   overflow: 'clip',
   textOverflow: 'ellipsis',
-  width: '100%',
   whiteSpace: 'nowrap',
   ...(variant === 'menuItem' && {
     textTransform: 'uppercase',
@@ -234,12 +239,6 @@ export default function NavItem(props: NavItemProps & SxProps) {
     [onToggle],
   )
 
-  const labelElement = (
-    <NavItemLabel className={classes.label} ownerState={props}>
-      {label}
-    </NavItemLabel>
-  )
-
   return (
     <NavItemRoot className={classes.root} sx={sx}>
       <NavItemButton
@@ -263,7 +262,19 @@ export default function NavItem(props: NavItemProps & SxProps) {
           </NavItemToggleButton>
         )}
         {icon && <NavItemIcon className={classes.icon}>{icon}</NavItemIcon>}
-        <Badge {...badge}>{labelElement}</Badge>
+        <Box
+          sx={{
+            flexGrow: 1,
+            textAlign: 'left',
+            width: '100%',
+          }}
+        >
+          <NavItemBadge className={classes.badge} {...badge}>
+            <NavItemLabel className={classes.label} ownerState={props}>
+              {label}
+            </NavItemLabel>
+          </NavItemBadge>
+        </Box>
       </NavItemButton>
       {expandable && children && (
         <NavItemContent

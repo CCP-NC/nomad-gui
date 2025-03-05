@@ -80,7 +80,7 @@ export default function EntryPage() {
           )}
           <EntryArchiveNav
             label='data'
-            expanded={tab !== 'archive' ? false : undefined}
+            defaultExpanded={tab !== 'archive' ? false : undefined}
             selected={tab === 'archive'}
           />
         </Nav>

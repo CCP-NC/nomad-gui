@@ -20,7 +20,7 @@ import {
 
 export type EntryArchiveNavProps = Pick<
   TreeNavProps,
-  'getChildProps' | 'label' | 'expanded' | 'selected'
+  'getChildProps' | 'label' | 'expanded' | 'selected' | 'defaultExpanded'
 >
 
 function filterChildKeys(data: JSONObject, key: string) {
