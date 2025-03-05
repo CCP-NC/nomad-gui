@@ -1,6 +1,7 @@
 import {DefaultSearch, Route} from './types'
 
 const normalizedRoutes = new Map<Route, Route>()
+const routeIds = {currentId: 1}
 
 export function routesEqual<Request, Response, Search extends DefaultSearch>(
   a: Route<Request, Response, Search>,
@@ -56,6 +57,10 @@ export function routesEqual<Request, Response, Search extends DefaultSearch>(
 }
 
 export default function normalizeRoute(route: Route): Route {
+  if (route.routeId === undefined) {
+    route.routeId = routeIds.currentId++
+  }
+
   if (normalizedRoutes.has(route)) {
     return normalizedRoutes.get(route) as Route
   }

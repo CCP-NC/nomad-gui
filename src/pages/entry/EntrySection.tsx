@@ -1,7 +1,6 @@
 import {Box, Card, CardContent, CardHeader} from '@mui/material'
 import {useMemo} from 'react'
 
-import ErrorBoundary from '../../components/ErrorBoundary'
 import Section from '../../components/archive/Section'
 import JsonViewer from '../../components/fileviewer/JsonViewer'
 import Outlet from '../../components/routing/Outlet'
@@ -11,7 +10,6 @@ import {MSectionRequest} from '../../models/graphRequestModels'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {JSONObject} from '../../utils/types'
 import EntryPageTitle from './EntryPageTitle'
-import EntrySubSectionTable from './EntrySubSectionTable'
 
 const sortRawDataKeys = (a: string, b: string) => {
   if (a.startsWith('m_') === b.startsWith('m_')) {
@@ -26,35 +24,36 @@ const sortRawDataKeys = (a: string, b: string) => {
 export default function EntrySection() {
   const {isLeaf, fullMatch} = useRoute()
   const data = useRouteData<MSectionRequest, MSectionResponse>()
+  const startIndex = useMemo(
+    () => fullMatch.findIndex((match) => match.route.path === 'archive'),
+    [fullMatch],
+  )
   const sectionPath = useMemo(() => {
     if (!isLeaf) {
       return ''
     }
-    const startIndex = fullMatch.findIndex(
-      (match) => match.route.path === 'archive',
-    )
     return fullMatch
       .slice(startIndex + 1)
       .map((match) => match.path)
       .join('/')
-  }, [fullMatch, isLeaf])
+  }, [fullMatch, isLeaf, startIndex])
 
   if (!isLeaf) {
     return <Outlet />
   }
 
+  const editable = true // TODO This needs to be set based on the user's permissions
+
+  const title =
+    fullMatch.length === startIndex + 1
+      ? 'Entry Data'
+      : `Section ${fullMatch[fullMatch.length - 1].path}`
+
   return (
     <>
-      <EntryPageTitle title={fullMatch[fullMatch.length - 1].path} />
+      <EntryPageTitle title={title} />
       <Box sx={{display: 'flex', flexDirection: 'column', gap: 2}}>
-        <ErrorBoundary>
-          <EntrySubSectionTable data={data} />
-        </ErrorBoundary>
-        <ErrorBoundary>
-          {data.m_def && data.m_def.name !== 'EntryArchive' && (
-            <Section path={sectionPath} editable />
-          )}
-        </ErrorBoundary>
+        <Section path={sectionPath} editable={editable} />
         <Card>
           <CardHeader title='Raw data' />
           <CardContent>

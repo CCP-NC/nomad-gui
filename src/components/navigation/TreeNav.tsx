@@ -76,6 +76,12 @@ export type TreeNavProps = {
   depth?: number
 
   expandable?: boolean | ((data: JSONObject) => boolean)
+  /**
+   * Selectable tree items will cause a navigation to the path of the item.
+   * None selectable tree items will only expand and collapse.
+   * Default is true.
+   */
+  selectable?: boolean
 } & Partial<Omit<NavItemProps, 'expandable'>>
 
 /**
@@ -102,6 +108,7 @@ export default function TreeNav({
   onToggle,
   defaultExpanded,
   expandable: isExpandable = false,
+  selectable = true,
   ...navItemProps
 }: TreeNavProps) {
   const expandedIsControlled = controlledExpanded !== undefined
@@ -257,7 +264,7 @@ export default function TreeNav({
       selected={renderSelected}
       highlighted={selected}
       onToggle={handleToggle}
-      onSelect={handleSelect}
+      onSelect={selectable ? handleSelect : handleToggle}
       expandable={expandable}
       label={key}
       sx={{

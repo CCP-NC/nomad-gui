@@ -136,6 +136,7 @@ export default function EntryArchiveNav({
         return {
           ...sharedProps,
           expandable: true,
+          selectable: false,
           getChildProps: (data: JSONObject, key: string, path: string) =>
             ({
               ...sharedProps,

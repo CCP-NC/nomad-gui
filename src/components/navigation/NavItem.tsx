@@ -26,19 +26,19 @@ const classes = generateUtilityClasses('NavItem', [
   'badge',
   'toggleButton',
   'content',
+  'actions',
 ])
 
 const NavItemToggleButton = styled(IconButton, {
   name: 'NavItem',
   slot: 'toggleButton',
 })<{ownerState: NavItemOwnerState}>(({theme, ownerState}) => {
-  const {expandable, expanded, variant = 'menuItem'} = ownerState
+  const {expandable, expanded} = ownerState
   return {
-    marginY: -theme.spacing(1),
-    marginLeft: theme.spacing(2),
-    marginRight: theme.spacing(variant === 'treeNode' ? 1 : 0),
-    order: variant === 'menuItem' ? 1 : 0,
-    padding: 0,
+    // marginY: -theme.spacing(1),
+    // marginRight: theme.spacing(1),
+    // marginLeft: theme.spacing(0.5),
+    // padding: 0,
     color: theme.palette.action.active,
     '&.Mui-disabled': {
       color: expandable ? theme.palette.action.active : 'rgba(0, 0, 0, 0)',
@@ -56,7 +56,11 @@ const NavItemToggleButton = styled(IconButton, {
   }
 }) as OverridableComponent<IconButtonTypeMap<{ownerState: NavItemOwnerState}>>
 
-const NavItemRoot = styled('div', {name: 'NavItem', slot: 'root'})(() => ({}))
+const NavItemRoot = styled('div', {name: 'NavItem', slot: 'root'})(() => ({
+  '&:not(:hover) .NavItem-actions': {
+    display: 'none',
+  },
+}))
 
 const NavItemButton = styled(ButtonBase, {
   name: 'NavItem',
@@ -103,6 +107,7 @@ const NavItemButton = styled(ButtonBase, {
 const NavItemIcon = styled('span', {name: 'NavItem', slot: 'icon'})(
   ({theme}) => ({
     marginRight: theme.spacing(1),
+    marginLeft: theme.spacing(2),
     paddingTop: 2,
     color: theme.palette.action.active,
   }),
@@ -115,17 +120,22 @@ const NavItemBadge = styled(Badge, {name: 'NavItem', slot: 'badge'})({
 const NavItemLabel = styled(Typography, {name: 'NavItem', slot: 'label'})<{
   ownerState: NavItemOwnerState
 }>(({ownerState: {variant = 'menuItem'}}) => ({
-  width: '100%',
   textAlign: 'left',
-  overflow: 'clip',
-  textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
   ...(variant === 'menuItem' && {
     textTransform: 'uppercase',
     fontSize: 14,
     fontWeight: 700,
   }),
 }))
+
+const NavItemActions = styled('div', {name: 'NavItem', slot: 'actions'})(
+  () => ({
+    whiteSpace: 'nowrap',
+  }),
+)
 
 const NavItemContent = styled(Collapse, {name: 'NavItem', slot: 'content'})(
   ({theme}) => ({
@@ -192,10 +202,10 @@ export type NavItemProps = {
   /**
    * The variant of the nav item. Default is `menuItem` and is used to produce
    * a top-level nav item menu. The `treeNode` variant is used to create trees.
-   * The `treeNode` variant has the expand icon button on the left, the `menuItem`
-   * on the right.
+   * The `wide` variant is used to create a navigation items outside the
+   * navigation panel.
    */
-  variant?: 'menuItem' | 'treeNode'
+  variant?: 'menuItem' | 'treeNode' | 'wide'
   /**
    * The item is disabled. The appreance is different and all actions are
    * disabled.
@@ -205,6 +215,10 @@ export type NavItemProps = {
    * Optional props to create a MUI badge on the item label.
    */
   badge?: BadgeProps
+  /**
+   * Optional actions to display on the right side of the nav item.
+   */
+  actions?: ReactNode
 }
 
 /**
@@ -227,6 +241,8 @@ export default function NavItem(props: NavItemProps & SxProps) {
     children,
     badge,
     sx = [],
+    variant = 'menuItem',
+    actions,
     ...buttonBaseProps
   } = props
   const handleItemClick = useCallback(() => onSelect?.(), [onSelect])
@@ -248,25 +264,12 @@ export default function NavItem(props: NavItemProps & SxProps) {
         disabled={!onSelect && !buttonBaseProps.to}
         {...buttonBaseProps}
       >
-        {((expandable && onToggle) || alignWithExpandIcons) && (
-          <NavItemToggleButton
-            data-testid='toggle'
-            className={classes.toggleButton}
-            ownerState={props}
-            size='small'
-            component='span'
-            disabled={!expandable}
-            onClick={handleExpandClick}
-          >
-            <ExpandMoreIcon />
-          </NavItemToggleButton>
-        )}
         {icon && <NavItemIcon className={classes.icon}>{icon}</NavItemIcon>}
         <Box
           sx={{
-            flexGrow: 1,
+            flexGrow: variant === 'wide' ? 0 : 1,
             textAlign: 'left',
-            width: '100%',
+            minWidth: 0,
           }}
         >
           <NavItemBadge className={classes.badge} {...badge}>
@@ -275,6 +278,36 @@ export default function NavItem(props: NavItemProps & SxProps) {
             </NavItemLabel>
           </NavItemBadge>
         </Box>
+        {((expandable && onToggle) || alignWithExpandIcons || actions) && (
+          <Box
+            sx={(theme) => ({
+              marginY: -theme.spacing(1),
+              marginRight: theme.spacing(1),
+              marginLeft: theme.spacing(0.5),
+              padding: 0,
+              display: 'flex',
+              flexDirection: 'row',
+              whiteSpace: 'nowrap',
+            })}
+          >
+            {((expandable && onToggle) || alignWithExpandIcons) && (
+              <NavItemToggleButton
+                data-testid='toggle'
+                className={classes.toggleButton}
+                ownerState={props}
+                size='small'
+                component='span'
+                disabled={!expandable}
+                onClick={handleExpandClick}
+              >
+                <ExpandMoreIcon />
+              </NavItemToggleButton>
+            )}
+            <NavItemActions className={classes.actions}>
+              {actions}
+            </NavItemActions>
+          </Box>
+        )}
       </NavItemButton>
       {expandable && children && (
         <NavItemContent

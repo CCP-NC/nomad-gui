@@ -17,7 +17,7 @@ import UploadMetadataEditor from '../upload/UploadMetadataEditor'
 import EntryDataEditor from './EntryDataEditor'
 import EntryMetadataEditor from './EntryMetadataEditor'
 import EntryPageTitle from './EntryPageTitle'
-import EntrySubSectionTable from './EntrySubSectionTable'
+import EntrySection from './EntrySection'
 import entryRoute, {archiveRequest, useEntryDataForRoute} from './entryRoute'
 
 function EntryOverviewEditor() {
@@ -121,7 +121,7 @@ export default function EntryOverview() {
   const {isPage, isSelect} = useSelect()
 
   // This memo is an optimization to avoid re-rendering the entire
-  // EntryOverviewEditor after usePage causes a srcoll event triggered
+  // EntryOverviewEditor after usePage causes a scroll event triggered
   // rerender that only effects the page title.
   const pageContent = useMemo(
     () => (
@@ -133,10 +133,10 @@ export default function EntryOverview() {
         >
           <EntryOverviewEditor />
         </Box>
-        {isSelect && <EntrySubSectionTable data={rootSectionData} />}
+        {isSelect && <EntrySection />}
       </>
     ),
-    [isSelect, rootSectionData],
+    [isSelect],
   )
 
   return (

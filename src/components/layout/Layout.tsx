@@ -8,6 +8,7 @@ import PlotEditor, {Plot} from '../editor/PlotEditor'
 import QuantityEditor, {Quantity} from '../editor/QuantityEditor'
 import RichTextEditor, {RichText} from '../editor/RichTextEditor'
 import SubSectionEditor, {SubSection} from '../editor/SubSectionEditor'
+import SubSectionNavEditor, {SubSectionNav} from '../editor/SubSectionNavEditor'
 import SubSectionTableEditor, {
   SubSectionTable,
 } from '../editor/SubSectionTableEditor'
@@ -39,6 +40,7 @@ const components = {
   element: ElementItem,
   richText: RichTextEditor,
   subSection: SubSectionEditor,
+  subSectionNav: SubSectionNavEditor,
   table: SubSectionTableEditor,
   imagePreview: ImagePreviewItem,
   plot: PlotEditor,
@@ -56,6 +58,7 @@ export type LayoutItem =
   | Element
   | RichText
   | SubSection
+  | SubSectionNav
   | SubSectionTable
   | ImagePreview
   | Plot
