@@ -2,12 +2,11 @@ import {useMemo} from 'react'
 
 import ProcessStatus from '../../components/ProcessStatus'
 import {Layout, LayoutItem} from '../../components/layout/Layout'
-import useRouteData from '../../components/routing/useRouteData'
 import List from '../../components/values/containers/List'
 import Text from '../../components/values/primitives/Text'
 import {EntryResponse} from '../../models/graphResponseModels'
 import {assert} from '../../utils/utils'
-import entryRoute from './entryRoute'
+import useEntryRouteData from './useEntryRouteData'
 
 function DatasetList({data}: {data: EntryResponse}) {
   // TODO We should remove the "|| []" at some point. This is only there,
@@ -39,7 +38,7 @@ export default function EntryMetadataEditor({
   editable = false,
   expandedByDefault = false,
 }: EntryMetadataEditorProps) {
-  const data = useRouteData(entryRoute) as EntryResponse
+  const data = useEntryRouteData()
   const layout = useMemo(
     () =>
       ({

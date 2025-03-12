@@ -3,7 +3,7 @@ import {useMemo} from 'react'
 import ProcessStatus from '../../components/ProcessStatus'
 import Visibility from '../../components/Visibility'
 import {Layout, LayoutItem} from '../../components/layout/Layout'
-import useRouteData from '../../components/routing/useRouteData'
+import {useAvailableRouteData} from '../../components/routing/useRouteData'
 import List from '../../components/values/containers/List'
 import Text from '../../components/values/primitives/Text'
 import {UploadResponse} from '../../models/graphResponseModels'
@@ -44,7 +44,8 @@ export default function UploadMetadataEditor({
   main = false,
 }: UploadMetadataEditorProps) {
   expandedByDefault = main ? true : expandedByDefault
-  const data = useRouteData(uploadRoute) as UploadResponse
+  const availableData = useAvailableRouteData(uploadRoute)
+  const data = useMemo(() => availableData || {}, [availableData])
 
   const layout = useMemo(
     () =>
@@ -131,6 +132,10 @@ export default function UploadMetadataEditor({
       } as LayoutItem),
     [editable, expandedByDefault, main, data],
   )
+
+  if (availableData === undefined) {
+    return ''
+  }
 
   return <Layout layout={layout} />
 }

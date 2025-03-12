@@ -11,11 +11,10 @@ import {
   MSectionResponse,
   UploadResponse,
 } from '../../models/graphResponseModels'
-import entryRoute from '../../pages/entry/entryRoute'
+import useEntryRouteData from '../../pages/entry/useEntryRouteData'
 import {Property, Section, resolveRef} from '../../utils/metainfo'
 import {assert} from '../../utils/utils'
 import {getIndexedKey} from '../routing/loader'
-import useRouteData from '../routing/useRouteData'
 
 export type ArchiveChangeConflict = {
   type: 'parent' | 'child' | 'exact'
@@ -771,7 +770,7 @@ function registerArchivesChangeListener(listener: () => void) {
  * or `useChangedArchives` to react to changes.
  */
 export default function useArchive() {
-  const {entry_id, mainfile_path, upload_id} = useRouteData(entryRoute)
+  const {entry_id, mainfile_path, upload_id} = useEntryRouteData()
   assert(entry_id, 'UseArchive only works within an entry route.')
   return getArchive(entry_id, {entry_id, upload_id, mainfile_path})
 }

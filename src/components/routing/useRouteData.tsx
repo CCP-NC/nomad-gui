@@ -6,9 +6,17 @@ export function useAvailableRouteData<
   Response = unknown,
   Search extends DefaultSearch = DefaultSearch,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
->(route?: Route<Request, Response, Search>) {
-  const {response} = useRoute<Request, Response, Search>()
-  return response as Response | undefined
+>(...route: Route<Request, Response, Search>[]) {
+  const {route: usedRoute, response} = useRoute<Request, Response, Search>(
+    ...route,
+  )
+  if (
+    (route.length > 0 && !route.find((r) => r.routeId === usedRoute.routeId)) ||
+    !response
+  ) {
+    return undefined
+  }
+  return response as Response
 }
 
 export default function useRouteData<
@@ -16,8 +24,8 @@ export default function useRouteData<
   Response = unknown,
   Search extends DefaultSearch = DefaultSearch,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
->(route?: Route<Request, Response, Search>) {
-  const {response} = useRoute<Request, Response, Search>(route)
+>(...route: Route<Request, Response, Search>[]) {
+  const response = useAvailableRouteData(...route)
   if (!response) {
     throw new Error(
       'Route data should be available. This indicates a bug in <Routes/>.',

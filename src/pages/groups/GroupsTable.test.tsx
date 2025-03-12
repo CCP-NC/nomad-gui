@@ -2,6 +2,7 @@ import {render, screen, within} from '@testing-library/react'
 import {describe, expect, it, vi} from 'vitest'
 
 import GroupsTable from './GroupsTable'
+import groupsRoute from './groupsRoute'
 
 const setPaginate = vi.fn()
 const navigate = vi.fn()
@@ -22,6 +23,7 @@ vi.mock('../../components/routing/usePagination', () => ({
 vi.mock('../../components/routing/useRoute', () => ({
   default: () => ({
     navigate,
+    route: groupsRoute,
     search: {},
     url: () => '/',
     response: Array.from({length: 12}, (_, index) => ({

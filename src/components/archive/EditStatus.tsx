@@ -4,17 +4,16 @@ import {useAsyncFn} from 'react-use'
 import {Redo, Undo} from '../../components/icons'
 import useAuth from '../../hooks/useAuth'
 import {MSectionResponse} from '../../models/graphResponseModels'
-import entryRoute from '../../pages/entry/entryRoute'
+import useEntryRouteData from '../../pages/entry/useEntryRouteData'
 import {archiveEditApi} from '../../utils/api'
 import {assert} from '../../utils/utils'
 import useRoute from '../routing/useRoute'
-import useRouteData from '../routing/useRouteData'
 import useArchive, {useArchiveChanges} from './useArchive'
 
 export default function EditStatus() {
   const {user} = useAuth()
   const {reload} = useRoute()
-  const {entry_id} = useRouteData(entryRoute)
+  const {entry_id} = useEntryRouteData()
   const {changeStack, clearChangeStack} = useArchiveChanges()
   const archive = useArchive()
 

@@ -2,15 +2,16 @@ import {Box} from '@mui/material'
 
 import {PageTitle} from '../../components/page/Page'
 import useRouteData from '../../components/routing/useRouteData'
+import {DirectoryResponse} from '../../models/graphResponseModels'
 import UploadActions from './UploadActions'
 import {UploadFilePreview} from './UploadFiles'
 import UploadFilesDownload from './UploadFilesDownload'
 import UploadFilesTable from './UploadFilesTable'
 import UploadMetadataEditor from './UploadMetadataEditor'
-import {filesRoute} from './uploadRoute'
+import {uploadOverviewRoute} from './uploadRoute'
 
 export default function UploadOverview() {
-  const data = useRouteData(filesRoute)
+  const data = useRouteData(uploadOverviewRoute)
   const hasReadme = Object.keys(data).includes('README.md')
 
   return (
@@ -20,7 +21,10 @@ export default function UploadOverview() {
         <UploadMetadataEditor main editable />
       </Box>
       <UploadActions />
-      <UploadFilesTable data={data} navigatePath={(path) => ['files', path]} />
+      <UploadFilesTable
+        data={data as DirectoryResponse}
+        navigatePath={(path) => ['files', path]}
+      />
       {hasReadme && <UploadFilePreview file='README.md' sx={{mt: 4}} />}
     </>
   )

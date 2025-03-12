@@ -84,6 +84,18 @@ const entriesRoute: Route<
   children: [entryRoute],
 }
 
+export const uploadOverviewRoute: Route<
+  DirectoryRequest,
+  DirectoryResponse,
+  Required<PageBasedPagination>
+> = {
+  ...pathRoute,
+  path: '',
+  breadcrumb: <b>overview</b>,
+  lazyComponent: async () => import('./UploadOverview'),
+  requestKey: 'files',
+}
+
 const uploadRoute: Route<UploadRequest, UploadResponse> = {
   path: ':uploadId',
   request: {
@@ -96,6 +108,11 @@ const uploadRoute: Route<UploadRequest, UploadResponse> = {
     complete_time: '*',
     main_author: {name: '*'},
     coauthors: '*',
+    writers: '*',
+    writer_groups: '*',
+    viewers: '*',
+    viewer_groups: '*',
+    process_running: '*',
   },
   lazyComponent: async () => import('./UploadPage'),
   breadcrumb: ({response}) =>
@@ -108,13 +125,7 @@ const uploadRoute: Route<UploadRequest, UploadResponse> = {
     ),
   onlyRender: ['', 'files/*', 'entries', 'settings'],
   children: [
-    {
-      ...pathRoute,
-      path: '',
-      breadcrumb: <b>overview</b>,
-      lazyComponent: async () => import('./UploadOverview'),
-      requestKey: 'files',
-    },
+    uploadOverviewRoute,
     filesRoute,
     entriesRoute,
     {

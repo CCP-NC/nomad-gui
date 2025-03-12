@@ -1,6 +1,5 @@
-import entryRoute from '../../../pages/entry/entryRoute'
+import useEntryRouteData from '../../../pages/entry/useEntryRouteData'
 import {SectionSelectOptions} from '../../navigation/useSelect'
-import useRouteData from '../../routing/useRouteData'
 import Reference, {DynamicReferenceProps, ReferenceProps} from './Reference'
 
 export type SectionReferenceProps = ReferenceProps &
@@ -16,7 +15,7 @@ export default function SectionReference({
   sectionDefinition,
   ...referenceProps
 }: SectionReferenceProps) {
-  const {upload_id, entry_id} = useRouteData(entryRoute)
+  const {upload_id, entry_id} = useEntryRouteData()
 
   const selectOptions = {
     entity: 'section',

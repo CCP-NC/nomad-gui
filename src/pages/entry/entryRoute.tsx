@@ -130,6 +130,7 @@ const entryRoute: Route<EntryRequest, EntryResponse> = {
     process_status: '*',
     entry_create_time: '*',
     complete_time: '*',
+    parser_name: '*',
     metadata: {
       entry_name: '*',
       references: '*',

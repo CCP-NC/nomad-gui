@@ -18,13 +18,13 @@ import UploadNavAbout from '../upload/UploadNavAbout'
 import uploadRoute from '../upload/uploadRoute'
 import EntryArchiveNav from './EntryArchiveNav'
 import EntryNavItem from './EntryNavAbout'
-import entryRoute from './entryRoute'
+import useEntryRouteData from './useEntryRouteData'
 
 export default function EntryPage() {
   const {url, fullMatch, index} = useRoute()
   const nextPath = fullMatch[index + 1]?.path
   const tab = nextPath === '' ? 'overview' : nextPath
-  const {entry_id, mainfile_path} = useRouteData(entryRoute)
+  const {entry_id, mainfile_path} = useEntryRouteData()
   const {upload_id} = useRouteData(uploadRoute)
   const {isPage, pageVariant} = useSelect()
 

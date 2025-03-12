@@ -3,6 +3,7 @@ import {MouseEventHandler, useCallback, useMemo, useState} from 'react'
 
 import Link from '../../components/routing/Link'
 import {MSectionResponse} from '../../models/graphResponseModels'
+import {appEntryRoute} from '../../pages/apps/appsRoute'
 import entryRoute from '../../pages/entry/entryRoute'
 import {SubSection as SubSectionDefinition} from '../../utils/metainfo'
 import {assert, splice} from '../../utils/utils'
@@ -27,9 +28,17 @@ function SubSectionNavComponent({
   const {value, getDefinition, change, path} = property
   const definition = useMemo(() => getDefinition(), [getDefinition])
   const repeats = definition?.repeats
-  const entryRouteIndex = fullMatch.findIndex(
-    (part) => part.route.routeId === entryRoute.routeId,
-  )
+
+  const entryRouteIndex = useMemo(() => {
+    const entryRouteIndex = fullMatch.findIndex(
+      (part) => part.route.routeId === entryRoute.routeId,
+    )
+    const appEntryRouteIndex = fullMatch.findIndex(
+      (part) => part.route.routeId === appEntryRoute.routeId,
+    )
+    return entryRouteIndex === -1 ? appEntryRouteIndex : entryRouteIndex
+  }, [fullMatch])
+
   const archivePath =
     fullMatch
       .filter((part, index) => index <= entryRouteIndex)

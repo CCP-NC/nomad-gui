@@ -3,13 +3,16 @@ import {useMemo} from 'react'
 
 import Section from '../../components/archive/Section'
 import JsonViewer from '../../components/fileviewer/JsonViewer'
+import useSelect from '../../components/navigation/useSelect'
 import Outlet from '../../components/routing/Outlet'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
+import useViewWriteAbilities from '../../hooks/useViewWriteAbilities'
 import {MSectionRequest} from '../../models/graphRequestModels'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {JSONObject} from '../../utils/types'
 import EntryPageTitle from './EntryPageTitle'
+import useEntryRouteData from './useEntryRouteData'
 
 const sortRawDataKeys = (a: string, b: string) => {
   if (a.startsWith('m_') === b.startsWith('m_')) {
@@ -21,9 +24,15 @@ const sortRawDataKeys = (a: string, b: string) => {
   return 1
 }
 
+const nonEditableSections = ['results', 'metadata']
+
 export default function EntrySection() {
   const {isLeaf, fullMatch} = useRoute()
   const data = useRouteData<MSectionRequest, MSectionResponse>()
+  const {parser_name} = useEntryRouteData()
+  const {canWrite} = useViewWriteAbilities()
+  const {isPage} = useSelect()
+
   const startIndex = useMemo(
     () => fullMatch.findIndex((match) => match.route.path === 'archive'),
     [fullMatch],
@@ -42,7 +51,12 @@ export default function EntrySection() {
     return <Outlet />
   }
 
-  const editable = true // TODO This needs to be set based on the user's permissions
+  const editable =
+    canWrite &&
+    isPage &&
+    sectionPath !== '' &&
+    !nonEditableSections.find((s) => sectionPath.startsWith(s)) &&
+    parser_name === 'parsers/archive'
 
   const title =
     fullMatch.length === startIndex + 1

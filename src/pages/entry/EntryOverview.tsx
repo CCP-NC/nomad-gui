@@ -8,7 +8,6 @@ import {calculateRequestFromLayout} from '../../components/editor/utils'
 import {LayoutItem} from '../../components/layout/Layout'
 import useSelect from '../../components/navigation/useSelect'
 import useRoute from '../../components/routing/useRoute'
-import useRouteData from '../../components/routing/useRouteData'
 import {EntryRequest, MSectionRequest} from '../../models/graphRequestModels'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {Section} from '../../utils/metainfo'
@@ -18,10 +17,11 @@ import EntryDataEditor from './EntryDataEditor'
 import EntryMetadataEditor from './EntryMetadataEditor'
 import EntryPageTitle from './EntryPageTitle'
 import EntrySection from './EntrySection'
-import entryRoute, {archiveRequest, useEntryDataForRoute} from './entryRoute'
+import {archiveRequest, useEntryDataForRoute} from './entryRoute'
+import useEntryRouteData from './useEntryRouteData'
 
 function EntryOverviewEditor() {
-  const {archive: archiveData} = useRouteData(entryRoute)
+  const {archive: archiveData} = useEntryRouteData()
   const {reloadCount} = useRoute()
   const [error, setError] = useState<Error | undefined>()
   const {isPage} = useSelect()
@@ -112,7 +112,7 @@ function EntryOverviewEditor() {
 }
 
 export default function EntryOverview() {
-  const {archive: rootSectionData} = useRouteData(entryRoute)
+  const {archive: rootSectionData} = useEntryRouteData()
   assert(
     rootSectionData !== undefined,
     'An entry should always have a root section',

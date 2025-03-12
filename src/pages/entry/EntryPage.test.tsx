@@ -3,20 +3,20 @@ import {expect, it, vi} from 'vitest'
 
 import {addDefinitions} from '../../components/archive/archive.helper'
 import {getArchive} from '../../components/archive/useArchive'
-import {GraphResponse} from '../../models/graphResponseModels'
+import {Route} from '../../components/routing/types'
 import * as api from '../../utils/api'
 import {
   importLazyComponents,
   renderWithRouteData,
 } from '../../utils/test.helper'
-import entryRoute from './entryRoute'
+import uploadsRoute from '../uploads/uploadsRoute'
 
-await importLazyComponents(entryRoute)
+await importLazyComponents(uploadsRoute)
 
 describe('EntryPage', () => {
   it('loads and initially renders', async () => {
     const mockedApi = vi.spyOn(api, 'graphApi')
-    window.history.replaceState(null, '', '/entryId')
+    window.history.replaceState(null, '', 'uploads/uploadId/entries/entryId')
 
     const metadata = {
       entry_name: 'entry-name',
@@ -24,22 +24,29 @@ describe('EntryPage', () => {
     }
 
     mockedApi.mockResolvedValue({
-      entryId: {
-        entry_id: 'entryId',
-        mainfile_path: 'entry.archive.json',
-        metadata: {
-          ...metadata,
-          datasets: [],
-        },
-        archive: addDefinitions({
-          metadata,
-          material: {
-            name: 'gold',
+      uploads: {
+        uploadId: {
+          upload_id: 'uploadId',
+          entries: {
+            entryId: {
+              entry_id: 'entryId',
+              mainfile_path: 'entry.archive.json',
+              metadata: {
+                ...metadata,
+                datasets: [],
+              },
+              archive: addDefinitions({
+                metadata,
+                material: {
+                  name: 'gold',
+                },
+              }),
+            },
           },
-        }),
+        },
       },
-    } as GraphResponse)
-    await renderWithRouteData(entryRoute)
+    })
+    await renderWithRouteData(uploadsRoute as unknown as Route)
     await waitFor(() =>
       expect(screen.getAllByText(/entry.archive.json/)).toHaveLength(3),
     )

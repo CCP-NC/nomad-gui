@@ -1,6 +1,5 @@
-import entryRoute from '../../../pages/entry/entryRoute'
+import useEntryRouteData from '../../../pages/entry/useEntryRouteData'
 import {FileSelectOptions} from '../../navigation/useSelect'
-import useRouteData from '../../routing/useRouteData'
 import Reference, {DynamicReferenceProps, ReferenceProps} from './Reference'
 
 export type FileReferenceProps = ReferenceProps &
@@ -16,7 +15,7 @@ export default function FileReference({
   filePattern,
   ...referenceProps
 }: FileReferenceProps) {
-  const {upload_id, mainfile_path} = useRouteData(entryRoute)
+  const {upload_id, mainfile_path} = useEntryRouteData()
 
   const selectOptions = {
     entity: 'file',

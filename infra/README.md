@@ -10,8 +10,8 @@ This is how you run NOMAD, upload some data, and start using the GUI with it:
    From the gui project root folder:
 
 ```sh
-python3.11 -m venv .pyenv
-source .pyenv/bin/activate
+python3.11 -m venv .venv
+source .venv/bin/activate
 pip install uv
 uv pip install --upgrade pip
 uv pip install -e infra \

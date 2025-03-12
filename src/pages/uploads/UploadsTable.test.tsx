@@ -2,6 +2,7 @@ import {act, fireEvent, render, screen} from '@testing-library/react'
 import {describe, expect, it, vi} from 'vitest'
 
 import UploadsTable from './UploadsTable'
+import uploadsRoute from './uploadsRoute'
 
 const setPaginate = vi.fn()
 const navigate = vi.fn()
@@ -24,6 +25,7 @@ vi.mock('../../components/routing/useRoute', () => ({
     navigate,
     search: {},
     url: () => '/',
+    route: uploadsRoute,
     response: Array.from({length: 12}, (_, index) => ({
       upload_id: `${index + 1}`,
       upload_name: `Upload ${index + 1}`,

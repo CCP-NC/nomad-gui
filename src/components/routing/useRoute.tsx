@@ -1,6 +1,5 @@
 import {useMemo} from 'react'
 
-import {routesEqual} from './normalizeRoute'
 import {DefaultSearch, Route, RouteData} from './types'
 import useRouteContext from './useRouteContext'
 
@@ -9,7 +8,7 @@ export default function useRoute<
   Response = unknown,
   Search extends DefaultSearch = DefaultSearch,
 >(
-  route?: Route<Request, Response, Search>,
+  ...route: Route<Request, Response, Search>[]
 ): RouteData<Request, Response, Search> {
   const routeContext = useRouteContext()
   return useMemo(() => {
@@ -17,12 +16,8 @@ export default function useRoute<
     if (route) {
       const {fullMatch} = globalRouteData
       for (let i = index; i >= 0; i--) {
-        if (
-          routesEqual(
-            route,
-            fullMatch[i].route as unknown as Route<Request, Response, Search>,
-          )
-        ) {
+        const matchRouteId = fullMatch[i].route.routeId
+        if (route.find((r) => r.routeId === matchRouteId)) {
           return createRouteData(globalRouteData, i) as unknown as RouteData<
             Request,
             Response,
@@ -36,5 +31,6 @@ export default function useRoute<
       Response,
       Search
     >
-  }, [route, routeContext])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [...route, routeContext])
 }

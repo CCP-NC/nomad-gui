@@ -6,9 +6,8 @@ import {PageTitle, PageTitleProps} from '../../components/page/Page'
 import usePage from '../../components/page/usePage'
 import Link from '../../components/routing/Link'
 import useRoute from '../../components/routing/useRoute'
-import useRouteData from '../../components/routing/useRouteData'
 import {assert} from '../../utils/utils'
-import entryRoute from './entryRoute'
+import useEntryRouteData from './useEntryRouteData'
 
 export default function EntryPageTitle(props: PageTitleProps) {
   const {url} = useRoute()
@@ -16,7 +15,7 @@ export default function EntryPageTitle(props: PageTitleProps) {
     upload_id,
     mainfile_path,
     archive: rootSectionData,
-  } = useRouteData(entryRoute)
+  } = useEntryRouteData()
   assert(
     rootSectionData !== undefined,
     'An entry should always have a root section',
