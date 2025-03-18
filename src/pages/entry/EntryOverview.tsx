@@ -6,8 +6,11 @@ import ErrorMessage from '../../components/app/ErrorMessage'
 import useArchive from '../../components/archive/useArchive'
 import {calculateRequestFromLayout} from '../../components/editor/utils'
 import {LayoutItem} from '../../components/layout/Layout'
+import {editableLayout} from '../../components/layout/useLayoutProps'
 import useSelect from '../../components/navigation/useSelect'
 import useRoute from '../../components/routing/useRoute'
+import useSearch from '../../components/routing/useSearch'
+import useViewWriteAbilities from '../../hooks/useViewWriteAbilities'
 import {EntryRequest, MSectionRequest} from '../../models/graphRequestModels'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {Section} from '../../utils/metainfo'
@@ -17,7 +20,7 @@ import EntryDataEditor from './EntryDataEditor'
 import EntryMetadataEditor from './EntryMetadataEditor'
 import EntryPageTitle from './EntryPageTitle'
 import EntrySection from './EntrySection'
-import {archiveRequest, useEntryDataForRoute} from './entryRoute'
+import entryRoute, {archiveRequest, useEntryDataForRoute} from './entryRoute'
 import useEntryRouteData from './useEntryRouteData'
 
 function EntryOverviewEditor() {
@@ -25,6 +28,8 @@ function EntryOverviewEditor() {
   const {reloadCount} = useRoute()
   const [error, setError] = useState<Error | undefined>()
   const {isPage} = useSelect()
+  const {canWrite} = useViewWriteAbilities()
+  const {preview} = useSearch(entryRoute)
 
   const layout = useMemo(() => {
     const schema = (archiveData?.data as MSectionResponse)?.m_def as Section
@@ -82,6 +87,7 @@ function EntryOverviewEditor() {
   }
 
   useEntryDataForRoute(request, setError)
+  const editable = canWrite && isPage && !preview
 
   let content: React.ReactNode = ''
   if (error) {
@@ -91,7 +97,7 @@ function EntryOverviewEditor() {
   } else {
     if (isPage) {
       if (layout) {
-        content = <EntryDataEditor layout={layout} />
+        content = <EntryDataEditor layout={editableLayout(layout, editable)} />
       } else {
         content = <ErrorMessage error={new Error('No layout defined')} />
       }
@@ -104,7 +110,7 @@ function EntryOverviewEditor() {
         <UploadMetadataEditor />
       </Box>
       <Box sx={{marginBottom: 4}}>
-        <EntryMetadataEditor editable={isPage} expandedByDefault={isPage} />
+        <EntryMetadataEditor editable={editable} expandedByDefault={isPage} />
       </Box>
       {content}
     </>

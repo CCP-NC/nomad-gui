@@ -64,7 +64,7 @@ function createCellEditor(
 
 export default function SubSectionTableEditor({layout}: {layout: LayoutItem}) {
   const table = layout as SubSectionTable
-  const {property, title, columns} = table
+  const {property, title, columns, editable} = table
   const label = getLabel(table)
 
   const path = useSubSectionPath(property)
@@ -185,6 +185,7 @@ export default function SubSectionTableEditor({layout}: {layout: LayoutItem}) {
         onAdd={handleAdd}
         onDelete={handleDelete}
         itemLabel={label}
+        editable={editable}
       />
     </>
   )

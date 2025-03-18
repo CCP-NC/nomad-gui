@@ -8,15 +8,16 @@ import {SubSectionTable} from './SubSectionTableEditor'
 
 describe('SubSectionTableEditor', async () => {
   const layout = {
+    editable: true,
     type: 'table',
     property: 'test_subsection',
     columns: [
       {
         property: 'quantity',
+        editable: false,
       },
       {
         property: 'editable_quantity',
-        editable: true,
       },
     ],
   } as SubSectionTable

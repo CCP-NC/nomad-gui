@@ -10,7 +10,7 @@ import {ArchiveProperty, useArchiveProperty} from '../archive/useArchive'
 import useSubSectionPath from '../archive/useSubSectionPath'
 import {Remove} from '../icons'
 import {Item, Layout, LayoutItem} from '../layout/Layout'
-import {layoutPropsContext} from '../layout/useLayoutProps'
+import {editableLayout, layoutPropsContext} from '../layout/useLayoutProps'
 import {AbstractProperty, getLabel} from './PropertyEditor'
 
 function SubSectionComponent({
@@ -153,7 +153,11 @@ type SubSectionData = MSectionResponse | MSectionResponse[] | undefined
  */
 export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
   const subSection = layout as SubSection
-  const {property: propertyName, layout: subSectionLayout} = subSection
+  const {
+    property: propertyName,
+    layout: subSectionLayout,
+    editable,
+  } = subSection
   const label = getLabel(subSection)
   const path = useSubSectionPath(propertyName)
 
@@ -173,7 +177,7 @@ export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
   return (
     <SubSectionComponent
       label={label}
-      layout={subSectionLayout}
+      layout={editableLayout(subSectionLayout, editable)}
       property={property}
     />
   )

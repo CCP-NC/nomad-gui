@@ -10,7 +10,7 @@ import {
 import React, {useCallback, useMemo, useState} from 'react'
 
 import ExpandMore from '../ExpandMore'
-import {layoutPropsContext} from '../layout/useLayoutProps'
+import {editableLayout, layoutPropsContext} from '../layout/useLayoutProps'
 import ContainerItem, {Container} from './ContainerItem'
 import {AbstractContainer, LayoutItem} from './Layout'
 import useLayoutProps from './useLayoutProps'
@@ -70,6 +70,7 @@ export default function CardItem({layout}: CardItemProps) {
     expandedByDefault,
     expandTransitionTimeout,
     variant = 'standard',
+    editable,
     ...cardProps
   } = card
   const [expanded, setExpanded] = useState(
@@ -120,7 +121,9 @@ export default function CardItem({layout}: CardItemProps) {
             }}
           >
             <Box sx={{flexGrow: 1, width: '100%'}}>
-              <ContainerItem layout={collapsedLayout} />
+              <ContainerItem
+                layout={editableLayout(collapsedLayout, editable)}
+              />
             </Box>
             {!title && actions.length > 0 && (
               <Box sx={{marginLeft: 1, marginRight: -1, marginTop: -1}}>

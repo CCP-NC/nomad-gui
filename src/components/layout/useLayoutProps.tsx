@@ -1,5 +1,21 @@
 import React from 'react'
 
+import {LayoutItem} from './Layout'
+
+export function editableLayout<Layout extends LayoutItem = LayoutItem>(
+  layout: Layout,
+  editable?: boolean,
+): Layout {
+  if (layout.editable === undefined) {
+    return {...layout, editable}
+  } else {
+    return {
+      ...layout,
+      editable: editable && layout.editable,
+    }
+  }
+}
+
 type LayoutPropsContextValue = {
   action?: React.ReactNode
 }

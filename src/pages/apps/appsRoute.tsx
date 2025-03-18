@@ -4,10 +4,10 @@ import {
   EntryRequest,
 } from '../../models/graphRequestModels'
 import {EntryResponse} from '../../models/graphResponseModels'
-import {archiveRequest, archiveRoute} from '../entry/entryRoute'
+import {EntrySearch, archiveRequest, archiveRoute} from '../entry/entryRoute'
 import AppsPage from './AppsPage'
 
-export const appEntryRoute: Route<EntryRequest, EntryResponse> = {
+export const appEntryRoute: Route<EntryRequest, EntryResponse, EntrySearch> = {
   path: 'explore/:appName/:entryId',
   requestPath: ({path}) => `entries/${path}`,
   request: {
@@ -34,6 +34,7 @@ export const appEntryRoute: Route<EntryRequest, EntryResponse> = {
   },
   lazyComponent: async () => import('./AppEntryPage'),
   breadcrumb: ({path}) => path,
+  validateSearch: ({rawSearch}) => ({preview: rawSearch.preview === 'true'}),
   children: [
     {
       path: '',

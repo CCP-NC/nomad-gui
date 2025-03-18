@@ -7,11 +7,13 @@ import useSelect from '../../components/navigation/useSelect'
 import Outlet from '../../components/routing/Outlet'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
+import useSearch from '../../components/routing/useSearch'
 import useViewWriteAbilities from '../../hooks/useViewWriteAbilities'
 import {MSectionRequest} from '../../models/graphRequestModels'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {JSONObject} from '../../utils/types'
 import EntryPageTitle from './EntryPageTitle'
+import entryRoute from './entryRoute'
 import useEntryRouteData from './useEntryRouteData'
 
 const sortRawDataKeys = (a: string, b: string) => {
@@ -32,6 +34,7 @@ export default function EntrySection() {
   const {parser_name} = useEntryRouteData()
   const {canWrite} = useViewWriteAbilities()
   const {isPage} = useSelect()
+  const {preview} = useSearch(entryRoute)
 
   const startIndex = useMemo(
     () => fullMatch.findIndex((match) => match.route.path === 'archive'),
@@ -56,7 +59,8 @@ export default function EntrySection() {
     isPage &&
     sectionPath !== '' &&
     !nonEditableSections.find((s) => sectionPath.startsWith(s)) &&
-    parser_name === 'parsers/archive'
+    parser_name === 'parsers/archive' &&
+    !preview
 
   const title =
     fullMatch.length === startIndex + 1

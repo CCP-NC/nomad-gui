@@ -11,11 +11,11 @@ import EntryDataEditor from './EntryDataEditor'
 describe('EntryDataEditor', async () => {
   const layout: LayoutItem = {
     type: 'container',
+    editable: true,
     children: [
       {
         type: 'quantity',
         property: 'test_quantity1',
-        editable: true,
       },
       {
         type: 'subSection',
@@ -26,7 +26,6 @@ describe('EntryDataEditor', async () => {
             {
               type: 'quantity',
               property: 'test_quantity2',
-              editable: true,
             },
           ],
         },

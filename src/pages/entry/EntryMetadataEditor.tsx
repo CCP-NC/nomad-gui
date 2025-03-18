@@ -2,6 +2,7 @@ import {useMemo} from 'react'
 
 import ProcessStatus from '../../components/ProcessStatus'
 import {Layout, LayoutItem} from '../../components/layout/Layout'
+import {editableLayout} from '../../components/layout/useLayoutProps'
 import List from '../../components/values/containers/List'
 import Text from '../../components/values/primitives/Text'
 import {EntryResponse} from '../../models/graphResponseModels'
@@ -57,6 +58,7 @@ export default function EntryMetadataEditor({
               {
                 type: 'value',
                 label: 'mainfile',
+                editable: false,
                 grow: true,
                 value: data.mainfile_path,
                 component: {
@@ -67,6 +69,7 @@ export default function EntryMetadataEditor({
               },
               {
                 type: 'value',
+                editable: false,
                 component: {
                   Id: {
                     abbreviated: true,
@@ -90,7 +93,6 @@ export default function EntryMetadataEditor({
             children: [
               {
                 type: 'quantity',
-                editable,
                 grow: true,
                 label: 'entry name',
                 property: 'metadata/entry_name',
@@ -105,6 +107,7 @@ export default function EntryMetadataEditor({
                 type: 'value',
                 label: 'created at',
                 value: data.entry_create_time,
+                editable: false,
                 component: {
                   Datetime: {
                     variant: 'datetime',
@@ -115,6 +118,7 @@ export default function EntryMetadataEditor({
                 type: 'value',
                 label: 'last change',
                 value: data.complete_time,
+                editable: false,
                 component: {
                   Datetime: {
                     variant: 'datetime',
@@ -125,7 +129,6 @@ export default function EntryMetadataEditor({
           },
           {
             md: 6,
-            editable: true,
             type: 'quantity',
             label: 'references',
             placeholder: 'no references',
@@ -148,8 +151,8 @@ export default function EntryMetadataEditor({
           },
         ],
       } as LayoutItem),
-    [editable, expandedByDefault, data],
+    [expandedByDefault, data],
   )
 
-  return <Layout layout={layout} />
+  return <Layout layout={editableLayout(layout, editable)} />
 }

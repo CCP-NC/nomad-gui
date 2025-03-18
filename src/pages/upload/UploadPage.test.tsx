@@ -1,6 +1,7 @@
 import {screen, waitFor} from '@testing-library/react'
 import {expect, it, vi} from 'vitest'
 
+import * as useViewWriteAbilities from '../../hooks/useViewWriteAbilities'
 import {GraphResponse} from '../../models/graphResponseModels'
 import * as api from '../../utils/api'
 import {
@@ -14,6 +15,10 @@ await importLazyComponents(uploadRoute)
 describe('UploadPage', () => {
   it('loads and initially renders the overview', async () => {
     const mockedApi = vi.spyOn(api, 'graphApi')
+    vi.spyOn(useViewWriteAbilities, 'default').mockReturnValue({
+      canWrite: true,
+      canRead: true,
+    })
     window.history.replaceState(null, '', '/project')
     mockedApi.mockResolvedValue({
       project: {

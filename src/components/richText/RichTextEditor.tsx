@@ -98,8 +98,9 @@ function Editor({
   onChange,
   placeholder,
   initialValue,
-  readonly,
+  editable,
 }: RichTextEditorProps) {
+  const readonly = !!editable
   const [editor] = useLexicalComposerContext()
 
   const [showDev, setShowDev] = useState(false)
@@ -288,15 +289,15 @@ export type RichTextEditorProps = {
   onChange?: (html: string) => void
   placeholder?: string
   initialValue?: string
-  readonly?: boolean
+  editable?: boolean
 }
 
 export default function RichTextEditor(props: RichTextEditorProps) {
-  const {readonly} = props
+  const {editable = true} = props
   return (
     <LexicalComposer
-      initialConfig={{...editorConfig, editable: !readonly}}
-      key={`${!readonly}`}
+      initialConfig={{...editorConfig, editable: !!editable}}
+      key={`${!!editable}`}
     >
       <Editor {...props} />
     </LexicalComposer>

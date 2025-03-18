@@ -3,6 +3,7 @@ import {useMemo} from 'react'
 import ProcessStatus from '../../components/ProcessStatus'
 import Visibility from '../../components/Visibility'
 import {Layout, LayoutItem} from '../../components/layout/Layout'
+import {editableLayout} from '../../components/layout/useLayoutProps'
 import {useAvailableRouteData} from '../../components/routing/useRouteData'
 import List from '../../components/values/containers/List'
 import Text from '../../components/values/primitives/Text'
@@ -66,7 +67,6 @@ export default function UploadMetadataEditor({
                 grow: true,
                 type: 'value',
                 label: 'project name',
-                editable: editable,
                 value: data.upload_name,
                 component: {
                   Text: {
@@ -83,6 +83,7 @@ export default function UploadMetadataEditor({
               {
                 xs: 5,
                 type: 'value',
+                editable: false,
                 component: {
                   Id: {
                     abbreviated: true,
@@ -109,6 +110,7 @@ export default function UploadMetadataEditor({
               {
                 type: 'value',
                 label: 'created at',
+                editable: false,
                 component: {
                   Datetime: {
                     variant: 'datetime',
@@ -119,6 +121,7 @@ export default function UploadMetadataEditor({
               {
                 type: 'value',
                 label: 'last change',
+                editable: false,
                 component: {
                   Datetime: {
                     variant: 'datetime',
@@ -130,12 +133,12 @@ export default function UploadMetadataEditor({
           },
         ],
       } as LayoutItem),
-    [editable, expandedByDefault, main, data],
+    [expandedByDefault, main, data],
   )
 
   if (availableData === undefined) {
     return ''
   }
 
-  return <Layout layout={layout} />
+  return <Layout layout={editableLayout(layout, editable)} />
 }

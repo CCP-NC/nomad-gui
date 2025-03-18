@@ -119,7 +119,11 @@ export function useEntryDataForRoute(
   })
 }
 
-const entryRoute: Route<EntryRequest, EntryResponse> = {
+export type EntrySearch = {
+  preview?: boolean
+}
+
+const entryRoute: Route<EntryRequest, EntryResponse, EntrySearch> = {
   path: ':entryId',
   // TODO The function should not be necessary, but some buggy thing is modifying the
   // request. With the function we force to recreate the request object every time.
@@ -142,6 +146,7 @@ const entryRoute: Route<EntryRequest, EntryResponse> = {
   lazyComponent: async () => import('./EntryPage'),
   renderWithPathAsKey: true,
   breadcrumb: ({response}) => path.basename(response?.mainfile_path as string),
+  validateSearch: ({rawSearch}) => ({preview: rawSearch.preview === 'true'}),
   children: [
     {
       path: '',

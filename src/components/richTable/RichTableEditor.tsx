@@ -54,6 +54,7 @@ export type RichtTableEditorProps = {
   // pressed escape to "abort" the edit. Parent components need to manage
   // the state and restore the old value.
   onAbort?: (columnKey: string, rowIndex: number) => void
+  editable?: boolean
 }
 
 const TableCellWithPrimitive = React.forwardRef(function TabelCellInput(
@@ -152,7 +153,7 @@ const TableCellWithPrimitive = React.forwardRef(function TabelCellInput(
           {error}
         </Typography>
       </Popover>
-      <Box ref={anchorRef}>
+      <Box ref={anchorRef} sx={!props.editable ? {padding: 2} : {}}>
         <Component
           valueIndex={valueIndex}
           {...componentProps}
@@ -210,6 +211,7 @@ export default function RichTableEditor({
   onAdd,
   onDelete,
   itemLabel,
+  editable = true,
 }: RichtTableEditorProps) {
   const cellRefs = useRef<HTMLElement[]>([])
   const editorRefs = useRef<HTMLInputElement[]>([])
@@ -372,7 +374,7 @@ export default function RichTableEditor({
                 </TableCell>
               )
             })}
-            {onDelete && <TableCell />}
+            {onDelete && editable && <TableCell />}
           </TableRow>
         </TableHead>
         <TableBody sx={{backgroundColor: 'background.default'}}>
@@ -393,7 +395,13 @@ export default function RichTableEditor({
                       element as HTMLElement
                   }}
                   component={column.component}
-                  componentProps={column.props}
+                  componentProps={{
+                    ...column.props,
+                    editable:
+                      column.props?.editable === undefined
+                        ? editable
+                        : column.props.editable && editable,
+                  }}
                   value={row[column.key]}
                   onChange={(value) => onChange?.(column.key, rowIndex, value)}
                   inputRef={(element: HTMLInputElement | null) => {
@@ -402,7 +410,7 @@ export default function RichTableEditor({
                   }}
                 />
               ))}
-              {onDelete && (
+              {onDelete && editable && (
                 <TableCell sx={{width: '64px', paddingY: 0}}>
                   <IconButton onClick={() => onDelete(rowIndex)} size='small'>
                     <Delete />
@@ -413,7 +421,7 @@ export default function RichTableEditor({
           ))}
         </TableBody>
       </Table>
-      {onAdd && (
+      {onAdd && editable && (
         <>
           <Divider />
           <Box sx={{margin: 1, display: 'flex', flexDirection: 'row-reverse'}}>

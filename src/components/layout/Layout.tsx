@@ -66,6 +66,7 @@ export type LayoutItem =
 export type AbstractItem = {
   type: string
   grow?: boolean
+  editable?: boolean
 } & RegularBreakpoints
 
 export type AbstractContainer = AbstractItem & {

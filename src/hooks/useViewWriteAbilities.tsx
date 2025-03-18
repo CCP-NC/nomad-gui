@@ -47,6 +47,7 @@ export default function useViewWriteAbilities() {
     'published data missing in route data',
   )
   const userId = user?.profile?.sub
+
   return {
     canRead:
       (published && !with_embargo) ||

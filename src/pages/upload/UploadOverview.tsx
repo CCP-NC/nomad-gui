@@ -2,6 +2,7 @@ import {Box} from '@mui/material'
 
 import {PageTitle} from '../../components/page/Page'
 import useRouteData from '../../components/routing/useRouteData'
+import useViewWriteAbilities from '../../hooks/useViewWriteAbilities'
 import {DirectoryResponse} from '../../models/graphResponseModels'
 import UploadActions from './UploadActions'
 import {UploadFilePreview} from './UploadFiles'
@@ -13,12 +14,14 @@ import {uploadOverviewRoute} from './uploadRoute'
 export default function UploadOverview() {
   const data = useRouteData(uploadOverviewRoute)
   const hasReadme = Object.keys(data).includes('README.md')
+  const {canWrite} = useViewWriteAbilities()
+  const editable = canWrite
 
   return (
     <>
       <PageTitle actions={<UploadFilesDownload />} />
       <Box sx={{mb: 4}}>
-        <UploadMetadataEditor main editable />
+        <UploadMetadataEditor main editable={editable} />
       </Box>
       <UploadActions />
       <UploadFilesTable
