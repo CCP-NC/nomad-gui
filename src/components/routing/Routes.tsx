@@ -12,6 +12,7 @@ import {AsyncState} from 'react-use/lib/useAsyncFn'
 
 import useAsyncConditional from '../../hooks/useAsyncConditional'
 import useAuth from '../../hooks/useAuth'
+import {JSONObject} from '../../utils/types'
 import {assert} from '../../utils/utils'
 import DevToolsJsonViewer from '../devTools/DevToolsJsonViewer'
 import useDevTools from '../devTools/useDevTools'
@@ -131,8 +132,9 @@ function useLoadRouteData(
   reloadCount?: number,
 ): AsyncState<LoaderResult | undefined> {
   const {user} = useAuth()
+  const cache = useRef<{request?: JSONObject; response?: JSONObject}>({})
   const fetch = useMemo(() => {
-    const result = loader(fullMatch, user || undefined)
+    const result = loader(fullMatch, user || undefined, cache.current)
     if (!result) {
       return
     }

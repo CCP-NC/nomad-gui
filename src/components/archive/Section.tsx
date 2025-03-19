@@ -1,17 +1,20 @@
-import {Card, CardContent, CardHeader} from '@mui/material'
+import {Box, Card, CardContent, CardHeader} from '@mui/material'
 import {useCallback, useMemo} from 'react'
 
+import {MSectionRequest} from '../../models/graphRequestModels'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {
   Quantity as QuantityDefinition,
   Section as SectionDefinition,
   SubSection as SubSectionDefinition,
 } from '../../utils/metainfo'
-import {JSONValue} from '../../utils/types'
+import {JSONObject, JSONValue} from '../../utils/types'
 import {assert} from '../../utils/utils'
 import ErrorBoundary from '../ErrorBoundary'
 import {getPropertyLabel} from '../editor/PropertyEditor'
 import SubSectionNavEditor from '../editor/SubSectionNavEditor'
+import JsonViewer from '../fileviewer/JsonViewer'
+import useRouteData from '../routing/useRouteData'
 import DynamicValue from '../values/utils/DynamicValue'
 import {createDynamicComponentSpec} from '../values/utils/dynamicComponents'
 import SectionProvider from './SectionProvider'
@@ -81,8 +84,12 @@ export type SectionProps = {
 export default function Section({path, editable = false}: SectionProps) {
   const {value} = useArchiveProperty<MSectionResponse>(path)
   const definition = value?.m_def as SectionDefinition
+  const data = useRouteData<MSectionRequest, MSectionResponse>()
 
-  assert(value !== undefined, 'The section should have been loaded by now.')
+  assert(
+    value !== undefined,
+    `The section ${path} should have been loaded by now.`,
+  )
   assert(
     definition !== undefined,
     'The section definition should have been loaded by now.',
@@ -100,8 +107,18 @@ export default function Section({path, editable = false}: SectionProps) {
     )
   }, [definition.all_quantities])
 
+  const sortRawDataKeys = (a: string, b: string) => {
+    if (a.startsWith('m_') === b.startsWith('m_')) {
+      return a.localeCompare(b)
+    }
+    if (a.startsWith('m_')) {
+      return -1
+    }
+    return 1
+  }
+
   return (
-    <>
+    <Box sx={{display: 'flex', flexDirection: 'column', gap: 2}}>
       {subSections.length > 0 && (
         <ErrorBoundary>
           <Card>
@@ -138,6 +155,16 @@ export default function Section({path, editable = false}: SectionProps) {
           </Card>
         </ErrorBoundary>
       )}
-    </>
+      <Card>
+        <CardHeader title='Raw data' />
+        <CardContent>
+          <JsonViewer
+            value={data as JSONObject}
+            defaultInspectDepth={1}
+            objectSortKeys={sortRawDataKeys}
+          />
+        </CardContent>
+      </Card>
+    </Box>
   )
 }

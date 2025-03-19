@@ -21,6 +21,10 @@ export type LoaderResult = {
 export type Loader = (
   fullMatch: RouteMatch[],
   user?: User,
+  cache?: {
+    request?: JSONObject
+    response?: JSONObject
+  },
 ) => (() => Promise<LoaderResult>) | undefined
 
 export type RouteMatch<

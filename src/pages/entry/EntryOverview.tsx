@@ -1,8 +1,10 @@
-import {Box} from '@mui/material'
-import {useMemo, useState} from 'react'
+import {Box, Tab, Tabs, Typography} from '@mui/material'
+import {useCallback, useMemo, useState} from 'react'
 import {usePrevious} from 'react-use'
 
+import ErrorBoundary from '../../components/ErrorBoundary'
 import ErrorMessage from '../../components/app/ErrorMessage'
+import Section from '../../components/archive/Section'
 import useArchive from '../../components/archive/useArchive'
 import {calculateRequestFromLayout} from '../../components/editor/utils'
 import {LayoutItem} from '../../components/layout/Layout'
@@ -13,7 +15,7 @@ import useSearch from '../../components/routing/useSearch'
 import useViewWriteAbilities from '../../hooks/useViewWriteAbilities'
 import {EntryRequest, MSectionRequest} from '../../models/graphRequestModels'
 import {MSectionResponse} from '../../models/graphResponseModels'
-import {Section} from '../../utils/metainfo'
+import {Section as SectionDefinition} from '../../utils/metainfo'
 import {assert} from '../../utils/utils'
 import UploadMetadataEditor from '../upload/UploadMetadataEditor'
 import EntryDataEditor from './EntryDataEditor'
@@ -23,35 +25,16 @@ import EntrySection from './EntrySection'
 import entryRoute, {archiveRequest, useEntryDataForRoute} from './entryRoute'
 import useEntryRouteData from './useEntryRouteData'
 
-function EntryOverviewEditor() {
-  const {archive: archiveData} = useEntryRouteData()
+function EntryOverviewEditor({
+  layout,
+  editable,
+}: {
+  layout: LayoutItem
+  editable?: boolean
+}) {
   const {reloadCount} = useRoute()
   const [error, setError] = useState<Error | undefined>()
   const {isPage} = useSelect()
-  const {canWrite} = useViewWriteAbilities()
-  const {preview} = useSearch(entryRoute)
-
-  const layout = useMemo(() => {
-    const schema = (archiveData?.data as MSectionResponse)?.m_def as Section
-    let layout: LayoutItem
-    const layouts = schema?.m_annotations?.layout as unknown as
-      | LayoutItem
-      | LayoutItem[]
-      | undefined
-    if (Array.isArray(layouts)) {
-      layout = layouts[0]
-    } else if (layouts !== undefined) {
-      layout = layouts
-    } else {
-      return undefined
-    }
-
-    return {
-      type: 'subSection',
-      property: 'data',
-      layout,
-    } satisfies LayoutItem
-  }, [archiveData])
 
   const request = useMemo(() => {
     const request = {
@@ -87,7 +70,6 @@ function EntryOverviewEditor() {
   }
 
   useEntryDataForRoute(request, setError)
-  const editable = canWrite && isPage && !preview
 
   let content: React.ReactNode = ''
   if (error) {
@@ -96,35 +78,57 @@ function EntryOverviewEditor() {
     content = <ErrorMessage error={error} />
   } else {
     if (isPage) {
-      if (layout) {
-        content = <EntryDataEditor layout={editableLayout(layout, editable)} />
-      } else {
-        content = <ErrorMessage error={new Error('No layout defined')} />
-      }
+      content = <EntryDataEditor layout={editableLayout(layout, editable)} />
     }
   }
 
-  return (
-    <>
-      <Box sx={{marginBottom: 2}}>
-        <UploadMetadataEditor />
-      </Box>
-      <Box sx={{marginBottom: 4}}>
-        <EntryMetadataEditor editable={editable} expandedByDefault={isPage} />
-      </Box>
-      {content}
-    </>
-  )
+  return <ErrorBoundary>{content}</ErrorBoundary>
 }
 
 export default function EntryOverview() {
   const {archive: rootSectionData} = useEntryRouteData()
+  const {canWrite} = useViewWriteAbilities()
+  const {preview} = useSearch(entryRoute)
+  const {navigate} = useRoute()
+
   assert(
     rootSectionData !== undefined,
     'An entry should always have a root section',
   )
 
   const {isPage, isSelect} = useSelect()
+  const layout = useMemo(() => {
+    const schema = (rootSectionData?.data as MSectionResponse)
+      ?.m_def as SectionDefinition
+    let layout: LayoutItem
+    const layouts = schema?.m_annotations?.layout as unknown as
+      | LayoutItem
+      | LayoutItem[]
+      | undefined
+    if (Array.isArray(layouts)) {
+      layout = layouts[0]
+    } else if (layouts !== undefined) {
+      layout = layouts
+    } else {
+      return undefined
+    }
+
+    return {
+      type: 'subSection',
+      property: 'data',
+      layout,
+    } satisfies LayoutItem
+  }, [rootSectionData])
+
+  const {layout: layoutTab = layout ? 'layout' : 'data'} = useSearch(entryRoute)
+  const handleLayoutTabChange = useCallback(
+    (_: React.SyntheticEvent, newValue: 'layout' | 'data') => {
+      navigate({searchUpdates: {layout: newValue}})
+    },
+    [navigate],
+  )
+
+  const editable = canWrite && isPage && !preview
 
   // This memo is an optimization to avoid re-rendering the entire
   // EntryOverviewEditor after usePage causes a scroll event triggered
@@ -137,12 +141,35 @@ export default function EntryOverview() {
             marginTop: -1,
           }}
         >
-          <EntryOverviewEditor />
+          <Box sx={{marginBottom: 2}}>
+            <UploadMetadataEditor />
+          </Box>
+          <Box sx={{marginBottom: 4}}>
+            <EntryMetadataEditor
+              editable={editable}
+              expandedByDefault={isPage}
+            />
+          </Box>
+          <Tabs value={layoutTab} onChange={handleLayoutTabChange} sx={{mb: 2}}>
+            <Tab label='Layout' value='layout' />
+            <Tab label='Data' value='data' />
+          </Tabs>
+          {layoutTab === 'layout' &&
+            (layout ? (
+              <EntryOverviewEditor layout={layout} editable={editable} />
+            ) : (
+              <Typography>
+                This entry has no custom layout defined in it&apos;s schema.
+              </Typography>
+            ))}
+          {layoutTab === 'data' && (
+            <Section path={'data'} editable={editable} />
+          )}
         </Box>
         {isSelect && <EntrySection />}
       </>
     ),
-    [isSelect],
+    [editable, handleLayoutTabChange, isPage, isSelect, layout, layoutTab],
   )
 
   return (

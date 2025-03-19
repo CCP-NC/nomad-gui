@@ -34,7 +34,10 @@ export const appEntryRoute: Route<EntryRequest, EntryResponse, EntrySearch> = {
   },
   lazyComponent: async () => import('./AppEntryPage'),
   breadcrumb: ({path}) => path,
-  validateSearch: ({rawSearch}) => ({preview: rawSearch.preview === 'true'}),
+  validateSearch: ({rawSearch}) => ({
+    preview: rawSearch.preview === 'true',
+    layout: rawSearch.layout,
+  }),
   children: [
     {
       path: '',

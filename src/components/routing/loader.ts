@@ -1,3 +1,4 @@
+import _ from 'lodash'
 import {User} from 'oidc-client-ts'
 
 import {graphApi} from '../../utils/api'
@@ -161,6 +162,10 @@ export function createRequestForRoute(
 export default function loader(
   match: RouteMatch[],
   user?: User,
+  cache: {
+    request?: JSONObject
+    response?: JSONObject
+  } = {},
 ): (() => Promise<LoaderResult>) | undefined {
   let isEmpty = true
   function getRequest(routeMatch: RouteMatch) {
@@ -186,7 +191,16 @@ export default function loader(
   }
 
   return async () => {
-    const response = (await graphApi(request, user)) as JSONObject
+    // Some route changes do not change the request, so we can reuse the last
+    // response. TODO How to implement reload buttons? Pass some reload flag.
+    let response: JSONObject
+    if (_.isEqual(request, cache.request) && cache.response) {
+      response = cache.response
+    } else {
+      response = (await graphApi(request, user)) as JSONObject
+    }
+    cache.request = request
+    cache.response = response
     // TODO We should only resolve m_defs in archive data and not in uploads,
     // entries, files, etc. Currently we apply this to all and the complete
     // responses no matter what they are.

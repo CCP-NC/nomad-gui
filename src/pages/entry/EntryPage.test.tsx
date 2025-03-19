@@ -6,6 +6,7 @@ import {getArchive} from '../../components/archive/useArchive'
 import {Route} from '../../components/routing/types'
 import * as api from '../../utils/api'
 import {
+  createMatchMedia,
   importLazyComponents,
   renderWithRouteData,
 } from '../../utils/test.helper'
@@ -16,6 +17,7 @@ await importLazyComponents(uploadsRoute)
 describe('EntryPage', () => {
   it('loads and initially renders', async () => {
     const mockedApi = vi.spyOn(api, 'graphApi')
+    vi.spyOn(window, 'matchMedia').mockImplementation(createMatchMedia(500))
     window.history.replaceState(null, '', 'uploads/uploadId/entries/entryId')
 
     const metadata = {
@@ -37,7 +39,7 @@ describe('EntryPage', () => {
               },
               archive: addDefinitions({
                 metadata,
-                material: {
+                data: {
                   name: 'gold',
                 },
               }),

@@ -146,7 +146,10 @@ const entryRoute: Route<EntryRequest, EntryResponse, EntrySearch> = {
   lazyComponent: async () => import('./EntryPage'),
   renderWithPathAsKey: true,
   breadcrumb: ({response}) => path.basename(response?.mainfile_path as string),
-  validateSearch: ({rawSearch}) => ({preview: rawSearch.preview === 'true'}),
+  validateSearch: ({rawSearch}) => ({
+    preview: rawSearch.preview === 'true',
+    layout: rawSearch.layout,
+  }),
   children: [
     {
       path: '',

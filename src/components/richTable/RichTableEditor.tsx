@@ -153,7 +153,10 @@ const TableCellWithPrimitive = React.forwardRef(function TabelCellInput(
           {error}
         </Typography>
       </Popover>
-      <Box ref={anchorRef} sx={!props.editable ? {padding: 2} : {}}>
+      <Box
+        ref={anchorRef}
+        sx={!props.editable ? {padding: componentProps?.editable ? 0 : 2} : {}}
+      >
         <Component
           valueIndex={valueIndex}
           {...componentProps}
