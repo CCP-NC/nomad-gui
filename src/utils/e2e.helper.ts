@@ -20,7 +20,8 @@ interface BundleRequest {
 
 // importing ENV from .env throws error:
 // > SyntaxError: Cannot use 'import.meta' outside a module
-const apiUrl = process.env.E2E_API_URL
+const apiUrl =
+  process.env.E2E_API_URL ?? 'http://localhost:8000/fairdi/nomad/latest/api/v1'
 
 async function getAccessToken() {
   try {

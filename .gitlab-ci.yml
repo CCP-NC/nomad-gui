@@ -145,8 +145,8 @@ build e2e-test nomad image:
      --dockerfile "${CI_PROJECT_DIR}/infra/Dockerfile"
      --destination "${CI_REGISTRY_IMAGE}:${DOCKER_TAG}-api-e2e"
  rules:
-   - when: never
-   #  - when: on_success
+    - when: manual
+      allow_failure: true
 
 build standalone gui image:
   stage: build
@@ -193,7 +193,7 @@ tests:
 
 e2e_tests:
   stage: test
-  image: mcr.microsoft.com/playwright:v1.49.0-jammy
+  image: mcr.microsoft.com/playwright:v1.50.1-noble
   services:
     - name: ${CI_REGISTRY_IMAGE}:${DOCKER_TAG}-api-e2e
       alias: backend
@@ -214,6 +214,11 @@ e2e_tests:
         - ES_JAVA_OPTS="-Xms512m -Xmx512m" docker-entrypoint.sh elasticsearch -Ediscovery.type=single-node -Expack.security.enabled=false
     - name: mongo:5.0.6
       alias: mongo
+    - name: gitlab-registry.mpcdf.mpg.de/nomad-lab/nomad-test-keycloak:v1.0
+      alias: keycloak
+      command:
+        - start-dev
+        - --import-realm
   variables:
     RABBITMQ_ERLANG_COOKIE: SWQOKODSQALRPCLNMEQG
     RABBITMQ_DEFAULT_USER: rabbitmq
@@ -225,11 +230,15 @@ e2e_tests:
     NOMAD_NORMALIZE_SPRINGER_DB_PATH: /nomad/fairdi/db/data/springer.msg
     VITE_USE_MOCKED_API: false
     E2E_API_URL: http://localhost:8000/fairdi/nomad/latest/api/v1
+    NOMAD_KEYCLOAK_SERVER_URL: http://localhost:8080
   dependencies:
     - install
     - build e2e-test nomad image
+  needs:
+    - job: install
+    - job: build e2e-test nomad image
   script:
-    - sh infra/health_check.sh
+    - sh infra/healthcheck_app.sh
     - npm run build
     - npm ci
     - npm run test:e2e
@@ -239,7 +248,8 @@ e2e_tests:
     paths:
       - test-results/
   rules:
-    - when: never
+    - when: on_success
+      allow_failure: true
 
 release standalone gui image:
   stage: release
