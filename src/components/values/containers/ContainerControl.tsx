@@ -92,7 +92,7 @@ export function ValueFormControl({...props}: ValueFormControlProps) {
           <LabelActionsContainer>{labelActions}</LabelActionsContainer>
         </LabelContainer>
       )}
-      <Stack direction='row' width='100%'>
+      <Stack direction='row' sx={{width: fullWidth ? '100%' : 'inherit'}}>
         {children}
       </Stack>
       {(edit || error) && helperText && (

@@ -254,7 +254,10 @@ export default function Matrix<Value = unknown>({
 
   return (
     <ContainerControl showLabel {...containerProps}>
-      <Stack width='100%' marginTop={label ? 3 : undefined}>
+      <Stack
+        sx={{width: containerProps.fullWidth ? '100%' : 'inherit'}}
+        marginTop={label ? 3 : undefined}
+      >
         {matrixElement}
       </Stack>
     </ContainerControl>

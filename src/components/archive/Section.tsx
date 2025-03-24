@@ -68,9 +68,9 @@ function Quantity({definition, editable = false}: QuantityProps) {
       component={component}
       label={getPropertyLabel(definition.name)}
       placeholder='no value'
-      fullWidth
       editable={editable}
       value={value}
+      fullWidth={component.Matrix ? false : true}
       onChange={handleChange}
     />
   )
