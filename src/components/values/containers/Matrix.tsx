@@ -173,7 +173,11 @@ export default function Matrix<Value = unknown>({
       <div
         style={{...style, paddingLeft: 4, paddingRight: 4, textAlign: 'center'}}
       >
-        <Value value={matrixValue?.[rowIndex][columnIndex]} hiddenUnit>
+        <Value
+          value={matrixValue?.[rowIndex][columnIndex]}
+          hiddenUnit
+          editable={false}
+        >
           {renderValue?.({})}
         </Value>
       </div>

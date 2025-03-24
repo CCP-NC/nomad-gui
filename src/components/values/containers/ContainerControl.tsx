@@ -6,7 +6,6 @@ import {
   InputLabel,
   Stack,
   styled,
-  useTheme,
 } from '@mui/material'
 import {FocusEvent, PropsWithChildren, useCallback} from 'react'
 
@@ -66,7 +65,6 @@ export function ValueFormControl({...props}: ValueFormControlProps) {
     ...formControlProps
   } = props
   const {inputId, editable} = useProps<ContainerProps>()
-  const theme = useTheme()
 
   return (
     <FormControl
@@ -83,7 +81,11 @@ export function ValueFormControl({...props}: ValueFormControlProps) {
             shrink
             id={editable ? undefined : inputId && `${inputId}-label`}
             htmlFor={editable ? inputId : undefined}
-            style={{marginLeft: editable ? theme.spacing(1.5) : 0}}
+            sx={{
+              '&.MuiInputLabel-filled': {
+                marginLeft: 1.5,
+              },
+            }}
           >
             {label}
           </StaticInputLabel>
