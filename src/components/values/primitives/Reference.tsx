@@ -78,10 +78,11 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
 
   const handleOpen = useCallback(() => {
     assert(value !== undefined, 'Open should only be possible with value.')
-    if (value.startsWith('/')) {
-      navigate({path: value})
+    const normalizedValue = value.replace(/^((\.|#)\/)?/, '')
+    if (normalizedValue.startsWith('/')) {
+      navigate({path: normalizedValue})
     } else {
-      navigate({path: `${initialPath}/${value}`})
+      navigate({path: `${initialPath}/${normalizedValue}`})
     }
   }, [value, navigate, initialPath])
 

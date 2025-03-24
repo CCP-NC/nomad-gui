@@ -11,7 +11,7 @@ import {
 import {PropsWithChildren, useCallback, useState} from 'react'
 
 import {archiveRoute} from '../../pages/entry/entryRoute'
-import {filesRoute} from '../../pages/upload/uploadRoute'
+import {filesRoute, pathRoute} from '../../pages/upload/uploadRoute'
 import uploadsRoute from '../../pages/uploads/uploadsRoute'
 import {Section} from '../../utils/metainfo'
 import {assert} from '../../utils/utils'
@@ -237,7 +237,7 @@ export default function Select<S extends SelectOptions = SelectOptions>({
       setPath(location)
       let matchesEntity = false
       if (entity === 'file') {
-        matchesEntity = leafMatch.route.routeId === filesRoute.routeId
+        matchesEntity = leafMatch.route.routeId === pathRoute.routeId
         matchesEntity &&= leafMatch.response?.m_is === 'File'
         const {filePattern} = selectOptions as unknown as FileSelectOptions
         if (filePattern) {
@@ -260,7 +260,8 @@ export default function Select<S extends SelectOptions = SelectOptions>({
         }
       }
 
-      onChange?.(matchesEntity ? location : undefined)
+      const decodedLocation = decodeURIComponent(location)
+      onChange?.(matchesEntity ? decodedLocation : undefined)
     },
     [setPath, onChange, entity, selectOptions],
   )

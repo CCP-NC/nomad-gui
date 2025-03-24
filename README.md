@@ -90,8 +90,7 @@ in development.
 
    ```sh
    cd infra
-   nomad client upload --upload-name demo-schema --ignore-path-prefix data/demo-schema
-   nomad client upload --upload-name entry-data --ignore-path-prefix  data/entry-data
+   nomad client upload --upload-name demo-schema --ignore-path-prefix src/nomad_plugin_gui/example_uploads/ui_demonstration
    nomad client upload --upload-name upload-navigation data/upload-navigation.zip
    ```
 
