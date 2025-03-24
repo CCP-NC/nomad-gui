@@ -68,33 +68,6 @@ build gui:
       - node_modules/
       - build/
 
-build standalone gui:
-  stage: build
-  image: node:20
-  dependencies:
-    - install
-  script:
-    - echo '// will be replaced by backend' > public/config.js
-    - VITE_USE_MOCKED_API=true npm run build -- --base /prod/v2/gui > build.log 2>&1 # Redirect build output to a log file
-    - |
-      if [ $? -ne 0 ]; then
-        echo "Build command failed"
-        cat build.log
-        exit 2
-      fi
-
-      if grep -q "Some chunks are larger than" build.log; then
-        echo "Build failed due to some chunks being too large. Consider dynamic imports"
-        exit 1
-      fi
-    - mv build/ standalone_build/
-  artifacts:
-    expire_in: 1 days
-    when: on_success
-    paths:
-      - node_modules/
-      - standalone_build/
-
 build python package:
   stage: build
   image: ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-bookworm
@@ -147,24 +120,6 @@ build e2e-test nomad image:
  rules:
     - when: manual
       allow_failure: true
-
-build standalone gui image:
-  stage: build
-  image:
-    name: gcr.io/kaniko-project/executor:debug
-    entrypoint: ['']
-  needs:
-    - build standalone gui
-  before_script:
-    - echo "{\"auths\":{\"${CI_REGISTRY}\":{\"auth\":\"$(printf "%s:%s" "${CI_REGISTRY_USER}" "${CI_REGISTRY_PASSWORD}" | base64 | tr -d '\n')\"},\"$CI_DEPENDENCY_PROXY_SERVER\":{\"auth\":\"$(printf "%s:%s" ${CI_DEPENDENCY_PROXY_USER} "${CI_DEPENDENCY_PROXY_PASSWORD}" | base64 | tr -d '\n')\"}}}" > /kaniko/.docker/config.json
-    - mv ./standalone_build ./build
-  script:
-    - /kaniko/executor
-      --context "${CI_PROJECT_DIR}"
-      --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
-      --destination "${CI_REGISTRY_IMAGE}:${DOCKER_TAG}"
-  rules:
-    - when: on_success
 
 linting:
   stage: test
@@ -251,43 +206,3 @@ e2e_tests:
     - when: on_success
       allow_failure: true
 
-release standalone gui image:
-  stage: release
-  image:
-    name: gcr.io/go-containerregistry/crane:debug
-    entrypoint: ['']
-  variables:
-    GIT_STRATEGY: none
-  dependencies:
-    - build standalone gui image
-  script:
-    - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    - crane cp ${CI_REGISTRY_IMAGE}:${DOCKER_TAG} ${CI_REGISTRY_IMAGE}:latest
-  rules:
-    - when: on_success
-
-deploy standalone gui:
-  stage: deploy
-  dependencies:
-    - release standalone gui image
-  environment:
-    name: production
-    url: https://nomad-lab.eu/prod/v2/gui
-  before_script:
-    - mkdir ~/.kube/
-    - echo ${CI_K8S_CLOUD_CONFIG} | base64 -d > ~/.kube/config
-    - chmod g-r ~/.kube/config
-  script:
-    - helm upgrade nomad-gui chart/nomad-gui
-      --install
-      --namespace nomad-gui
-      --values chart/values.yaml
-      --set roll=true
-      --timeout=15m
-      --wait
-    - kubectl rollout restart -n nomad-gui deployment nomad-gui
-  rules:
-    - if: $CI_COMMIT_BRANCH == "develop"
-    - if: $CI_COMMIT_BRANCH != "develop"
-      when: manual
-      allow_failure: true
