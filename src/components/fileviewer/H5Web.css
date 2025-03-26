@@ -1,0 +1,49 @@
+._root_0284d33 {
+  --primary-main: #2a4cdf;
+  --primary-dark: #192e86;
+  --primary-light: #7f94ec;
+  --primary-lighter: #c7d0f5;
+  --paper-bg: #f7f7f9;
+  --default-bg: #fefefe;
+  --highlight-bg: #efeff7;
+  --text-primary: #1d1d1d;
+  --text-secondary: #666666;
+  --text-disabled: rgba(102, 102, 102, 0.75);
+
+  --primary: var(--primary-main);
+  --secondary-lighter: var(--primary-lighter) !important;
+  --secondary-main: var(--primary-main) !important;
+  --secondary-dark: var(--primary-dark);
+  --secondary-light: var(--primary-light);
+
+  --secondary-bg: var(--primary-lighter) !important;
+  --secondary-light-bg: var(--primary-lighter) !important;
+  --secondary-lighter: var(--primary-lighter) !important;
+  --secondary: var(--primary);
+  --secondary-light: var(--primary-light);
+  --secondary-dark: var(--primary-dark);
+
+  --h5w-matrix-cell--bgColorAlt: var(--secondary-light-bg);
+  --h5w-matrix-indexCell--bgColor: var(--primary-bg);
+  --h5w-matrix-indexCell--bgColorAlt: var(--highlight-bg);
+  --h5w-matrix-anchorCell--bgColor: var(--primary-dark-bg);
+  --h5w-btn-hover--bgColor: var(--secondary-light);
+  --h5w-btnPressed--bgColor: var(--secondary-light);
+  --h5w-toolbar--bgColor: var(--paper-bg);
+  --h5w-toolbar-label--color: var(--text-secondary);
+  --h5w-toolbar-input-focus--shadowColor: var(--primary-main);
+  --h5w-domainSlider-track--bgColor: var(--secondary-dark-15);
+  --h5w-domainSlider-dataTrack--bgColor: var(--secondary-dark);
+  --h5w-domainSlider-dataTrack--shadowColor: var(--secondary-darker);
+  --h5w-domainSlider-thumb--bgColor: var(--secondary-main);
+  --h5w-domainSlider-thumb-auto--bgColor: var(--secondary-light);
+  --h5w-domainControls-boundInput-focus--shadowColor: var(--primary-main);
+  --h5w-domainControls-boundInput-editing--borderColor: var(--primary-main);
+  --h5w-selector-option-hover--bgColor: var(--primary-lighter);
+  --h5w-selector-option-selected--bgColor: var(--primary-light);
+  --h5w-histogram--color: var(--secondary-main);
+  --h5w-histogram-marker--color: var(--secondary-darker);
+  --h5w-interactionHelp-shortcut--bgColor: var(--highlight-bg);
+  --h5w-line--color: var(--primary-dark);
+  --h5w-line--colorAux: orangered, forestgreen, red, mediumorchid, olive;
+}

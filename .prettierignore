@@ -1,2 +1,4 @@
 src/reportWebVitals.ts
 src/models/*
+infra/
+build/

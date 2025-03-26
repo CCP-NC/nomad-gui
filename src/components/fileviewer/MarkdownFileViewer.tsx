@@ -6,6 +6,6 @@ type MarkdownFileViewerProps = Omit<MarkdownProps, 'content'> & {
 }
 
 export default function MarkdownFileViewer({file}: MarkdownFileViewerProps) {
-  const text = useFileContents(file)
+  const {data: text} = useFileContents(file)
   return <Markdown content={text || ''} />
 }

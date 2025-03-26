@@ -5,7 +5,7 @@ import {createMatchMedia} from '../../utils/test.helper'
 import TextFileViewer from './TextFileViewer'
 
 vi.mock('./useFileContents', () => ({
-  default: vi.fn().mockReturnValue('testvalue'),
+  default: vi.fn().mockReturnValue({data: 'testvalue'}),
 }))
 
 describe('TextFileViewer', () => {

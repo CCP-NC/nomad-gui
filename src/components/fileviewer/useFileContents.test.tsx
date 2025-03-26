@@ -17,7 +17,7 @@ describe('useFileContents', () => {
       text: async () => 'some content',
     })
     const {result} = renderHook(() => useFileContents('test.txt'))
-    expect(result.current).toBeNull()
+    expect(result.current.data).toBeNull()
     waitFor(() => expect(result.current).toBe('some content'))
   })
 
@@ -30,7 +30,7 @@ describe('useFileContents', () => {
 
     const {result} = renderHook(() => useFileContents(filename))
 
-    await waitFor(() => expect(result.current).toBe(fileContent))
+    await waitFor(() => expect(result.current.data).toBe(fileContent))
     expect(mockFetch).toHaveBeenCalledWith(filename, expect.any(Object))
   })
 
@@ -44,7 +44,7 @@ describe('useFileContents', () => {
     await waitFor(() =>
       expect(mockFetch).toHaveBeenCalledWith('test.txt', expect.any(Object)),
     )
-    expect(result.current).toBeNull()
+    expect(result.current.data).toBeNull()
     // eslint-disable-next-line no-console
     expect(console.error).toHaveBeenCalledWith(expect.any(Error))
   })
@@ -63,6 +63,6 @@ describe('useFileContents', () => {
     unmount()
 
     expect(abortSpy).toHaveBeenCalled()
-    expect(result.current).toBeNull()
+    expect(result.current.data).toBeNull()
   })
 })

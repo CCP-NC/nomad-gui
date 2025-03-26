@@ -7,6 +7,7 @@ export const ENV = {
   USE_MOCKED_API: import.meta.env.VITE_USE_MOCKED_API === 'true',
   LOAD_MORE_PAGE_SIZE: parseInt(import.meta.env.VITE_LOAD_MORE_PAGE_SIZE),
   API_URL: '', // will be set later
+  H5GROVE_URL: '', // will be set later
 }
 
 if (ENV.USE_MOCKED_API) {
@@ -16,8 +17,10 @@ if (ENV.USE_MOCKED_API) {
   const basePath = config.services.api_base_path?.replace(/\/+$/, '')
   if (config.services.https) {
     ENV.API_URL = `https://${host}${basePath}/api/v1`
+    ENV.H5GROVE_URL = `http://${host}${basePath}/h5grove`
   } else {
     const port = config.services.api_port
     ENV.API_URL = `http://${host}:${port}${basePath}/api/v1`
+    ENV.H5GROVE_URL = `http://${host}:${port}${basePath}/h5grove`
   }
 }

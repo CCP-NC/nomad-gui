@@ -6,6 +6,6 @@ type TextFileViewerProps = Omit<TextViewerProps, 'text'> & {
 }
 
 export default function TextFileViewer({file}: TextFileViewerProps) {
-  const text = useFileContents(file)
+  const {data: text} = useFileContents(file)
   return <TextViewer text={text ?? ''} />
 }

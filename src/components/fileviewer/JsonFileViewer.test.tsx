@@ -5,7 +5,9 @@ import {createMatchMedia} from '../../utils/test.helper'
 import JsonFileViewer from './JsonFileViewer'
 
 vi.mock('./useFileContents', () => ({
-  default: vi.fn().mockReturnValue(JSON.stringify({testkey: 'testvalue'})),
+  default: vi
+    .fn()
+    .mockReturnValue({data: JSON.stringify({testkey: 'testvalue'})}),
 }))
 
 describe('JsonFileViewer', () => {

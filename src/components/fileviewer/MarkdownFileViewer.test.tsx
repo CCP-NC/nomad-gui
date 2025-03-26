@@ -5,7 +5,7 @@ import {createMatchMedia} from '../../utils/test.helper'
 import MarkdownFileViewer from './MarkdownFileViewer'
 
 vi.mock('./useFileContents', () => ({
-  default: vi.fn().mockReturnValue('# Test Value'),
+  default: vi.fn().mockReturnValue({data: '# Test Value'}),
 }))
 
 describe('MarkdownFileViewer', () => {
