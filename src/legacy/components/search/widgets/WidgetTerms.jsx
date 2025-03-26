@@ -15,139 +15,40 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {
-  Checkbox,
-  FormControlLabel,
-  MenuItem,
-  TextField,
-  Typography,
-} from '@mui/material'
-import {makeStyles} from '@mui/styles'
+import {Box} from '@mui/material'
 import clsx from 'clsx'
-import {isNil} from 'lodash'
 import PropTypes from 'prop-types'
-import React, {useCallback, useMemo, useState} from 'react'
+import React, {useCallback, useMemo} from 'react'
 import {useResizeDetector} from 'react-resize-detector'
-import {bool, string} from 'yup'
 
-import {DType, pluralize} from '../../../utils'
 import {ActionSelect} from '../../Actions'
 import {scales} from '../../plotting/common'
-import Placeholder from '../../visualization/Placeholder'
 import {useSearchContext} from '../SearchContext'
-import InputItem, {inputItemHeight} from '../input/InputItem'
-import {InputMetainfo} from '../input/InputMetainfo'
-import {InputTextField, InputTextQuantity} from '../input/InputText'
-import InputTooltip from '../input/InputTooltip'
-import InputUnavailable from '../input/InputUnavailable'
-import {Widget, schemaWidget} from './Widget'
-import {WidgetEditDialog, WidgetEditGroup, WidgetEditOption} from './WidgetEdit'
-
-// Predefined in order to not break memoization
-const dtypes = new Set([DType.String, DType.Enum])
+import {inputItemHeight} from '../input/InputItem'
+import InputTerms from '../input/InputTerms'
+import {Widget} from './Widget'
 
 /**
  * Displays a terms widget.
  */
-const useStyles = makeStyles((theme) => ({
-  root: {},
-  outerContainer: {
-    position: 'relative',
-    width: '100%',
-    height: '100%',
-  },
-  innerContainer: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    right: 0,
-    left: 0,
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  menuItem: {
-    height: inputItemHeight,
-  },
-  menuItemSelected: {
-    '&.Mui-selected': {
-      backgroundColor: 'transparent',
-    },
-  },
-  chips: {
-    display: 'flex',
-    flexWrap: 'wrap',
-  },
-  icon: {
-    right: theme.spacing(1),
-  },
-  spacer: {
-    flex: 1,
-    minHeight: 0,
-  },
-  textField: {
-    marginBottom: theme.spacing(1),
-  },
-  count: {
-    height: '1.2rem',
-    marginTop: theme.spacing(0.25),
-    marginRight: theme.spacing(1),
-    display: 'flex',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-    color: theme.palette.text.disabled,
-  },
-}))
+const headerHeight = 48
+const paginationHeight = 35
 export const WidgetTerms = React.memo(
-  ({
-    id,
-    title,
-    description,
-    search_quantity,
-    scale,
-    show_input,
-    className,
-    'data-testid': testID = 'widgetterms',
-  }) => {
-    const {useAgg, useFilterState, filterData} = useSearchContext()
-    const styles = useStyles()
-    const [filter, setFilter] = useFilterState(search_quantity)
-    const {height, ref} = useResizeDetector()
+  ({id, title, description, search_quantity, scale, show_input, className}) => {
     const {useSetWidget} = useSearchContext()
+    const {height, ref} = useResizeDetector()
     const setWidget = useSetWidget(id)
 
-    // The terms aggregations need to request at least 1 item or an API error is thrown
-    const aggSize = useMemo(
-      () => Math.max(Math.floor(height / inputItemHeight), 1),
+    // Determine the number of items that fit into the widget
+    const nOptions = useMemo(
+      () =>
+        Math.max(
+          Math.floor(
+            (height - headerHeight - paginationHeight) / inputItemHeight,
+          ),
+          1,
+        ),
       [height],
-    )
-    const aggConfig = useMemo(() => {
-      const config = {type: 'terms', size: aggSize}
-      // If a fixed list of options is used, we must restrict the aggregation
-      // return values with 'include'. Otherwise the returned results may not
-      // contain the correct values.
-      const options = filterData[search_quantity]?.options
-      if (options) config.include = Object.keys(options)
-      return config
-    }, [aggSize, filterData, search_quantity])
-    const agg = useAgg(search_quantity, !isNil(height), id, aggConfig)
-    const max = agg
-      ? Math.max(...agg.data.map((option) => option.nested_count || 0))
-      : 0
-
-    const handleChange = useCallback(
-      (event, key, selected) => {
-        setFilter((old) => {
-          if (!old) return new Set([key])
-          const newValue = new Set(old)
-          if (selected) {
-            newValue.add(key)
-          } else {
-            newValue.delete(key)
-          }
-          return newValue
-        })
-      },
-      [setFilter],
     )
 
     const handleEdit = useCallback(() => {
@@ -164,50 +65,6 @@ export const WidgetTerms = React.memo(
       },
       [setWidget],
     )
-
-    const [aggComp, nShown] = useMemo(() => {
-      let aggComp
-      let nShown = 0
-      if (!agg) {
-        aggComp = (
-          <Placeholder
-            variant='rect'
-            data-testid={`${testID}-placeholder`}
-            margin={0}
-          />
-        )
-        nShown = 0
-      } else {
-        if (agg?.data && agg.data.length > 0) {
-          aggComp = []
-          const maxSize = Math.min(aggConfig.size, agg.data.length)
-          for (let i = 0; i < maxSize; ++i) {
-            const option = agg.data[i]
-            if (option.nested_count > 0 && nShown < maxSize) {
-              aggComp.push(
-                <InputItem
-                  key={option.value}
-                  value={option.value}
-                  selected={filter ? filter.has(option.value) : false}
-                  max={max}
-                  onChange={handleChange}
-                  variant='checkbox'
-                  count={option.nested_count}
-                  scale={scale}
-                />,
-              )
-              ++nShown
-            }
-          }
-        } else {
-          aggComp = <InputUnavailable />
-          nShown = 0
-        }
-      }
-      return [aggComp, nShown]
-    }, [agg, aggConfig, filter, handleChange, max, scale, testID])
-
-    const count = pluralize('item', nShown, true)
 
     return (
       <Widget
@@ -226,35 +83,20 @@ export const WidgetTerms = React.memo(
           />
         }
       >
-        <InputTooltip>
-          <div className={clsx(styles.outerContainer)}>
-            <div className={clsx(styles.innerContainer)}>
-              {show_input ? (
-                <InputTextQuantity
-                  className={styles.textField}
-                  quantity={search_quantity}
-                  disabled={false}
-                  disableSuggestions={false}
-                  fullWidth
-                />
-              ) : null}
-              <div ref={ref} className={styles.spacer}>
-                {aggComp}
-              </div>
-              {nShown !== 0 && (
-                <div className={styles.count}>
-                  <Typography variant='overline'>
-                    {nShown < aggConfig.size
-                      ? nShown === 1
-                        ? 'Showing the only item'
-                        : `Showing all ${count}`
-                      : `Showing top ${count}`}
-                  </Typography>
-                </div>
-              )}
-            </div>
-          </div>
-        </InputTooltip>
+        <Box
+          ref={ref}
+          sx={{height: '100%', overflowY: 'auto', paddingRight: '0.5rem'}}
+        >
+          {height && (
+            <InputTerms
+              searchQuantity={search_quantity}
+              options={nOptions}
+              showInput={show_input}
+              showHeader={false}
+              visible={true}
+            />
+          )}
+        </Box>
       </Widget>
     )
   },
@@ -270,150 +112,4 @@ WidgetTerms.propTypes = {
   autorange: PropTypes.bool,
   show_input: PropTypes.bool,
   className: PropTypes.string,
-  'data-testid': PropTypes.string,
 }
-
-/**
- * A dialog that is used to configure a scatter plot widget.
- */
-export const WidgetTermsEdit = React.memo((props) => {
-  const {id, editing, visible} = props
-  const {useSetWidget} = useSearchContext()
-  const [settings, setSettings] = useState(props)
-  const [errors, setErrors] = useState({})
-  const setWidget = useSetWidget(id)
-  const hasError = useMemo(() => {
-    return (
-      Object.values(errors).some((d) => !!d) ||
-      !schemaWidgetTerms.isValidSync(settings)
-    )
-  }, [errors, settings])
-
-  const handleSubmit = useCallback(
-    (settings) => {
-      setWidget((old) => ({...old, ...settings}))
-    },
-    [setWidget],
-  )
-
-  const handleChange = useCallback(
-    (key, value) => {
-      setSettings((old) => ({...old, [key]: value}))
-    },
-    [setSettings],
-  )
-
-  const handleError = useCallback(
-    (key, value) => {
-      setErrors((old) => ({...old, [key]: value}))
-    },
-    [setErrors],
-  )
-
-  const handleClose = useCallback(() => {
-    setWidget((old) => ({...old, editing: false}))
-  }, [setWidget])
-
-  const handleAccept = useCallback(
-    (key, value) => {
-      try {
-        schemaWidgetTerms.validateSyncAt(key, {[key]: value})
-      } catch (e) {
-        handleError(key, e.message)
-        return
-      }
-      setErrors((old) => ({...old, [key]: undefined}))
-      setSettings((old) => ({...old, [key]: value}))
-    },
-    [handleError, setSettings],
-  )
-
-  const handleEditAccept = useCallback(() => {
-    handleSubmit({...settings, editing: false, visible: true})
-  }, [handleSubmit, settings])
-
-  return (
-    <WidgetEditDialog
-      id={id}
-      open={editing}
-      visible={visible}
-      title='Edit terms widget'
-      onClose={handleClose}
-      onAccept={handleEditAccept}
-      error={hasError}
-    >
-      <WidgetEditGroup title='x axis'>
-        <WidgetEditOption>
-          <InputMetainfo
-            label='Search quantity'
-            value={settings.search_quantity}
-            error={errors.search_quantity}
-            onChange={(value) => handleChange('search_quantity', value)}
-            onSelect={(value) => handleAccept('search_quantity', value)}
-            onError={(value) => handleError('search_quantity', value)}
-            dtypes={dtypes}
-            dtypesRepeatable={dtypes}
-            disableNonAggregatable
-          />
-        </WidgetEditOption>
-        <WidgetEditOption>
-          <TextField
-            select
-            fullWidth
-            label='Statistics scaling'
-            variant='filled'
-            value={settings.scale}
-            onChange={(event) => {
-              handleChange('scale', event.target.value)
-            }}
-          >
-            {Object.keys(scales).map((key) => (
-              <MenuItem value={key} key={key}>
-                {key}
-              </MenuItem>
-            ))}
-          </TextField>
-        </WidgetEditOption>
-      </WidgetEditGroup>
-      <WidgetEditGroup title='general'>
-        <WidgetEditOption>
-          <InputTextField
-            label='Title'
-            fullWidth
-            value={settings?.title}
-            onChange={(event) => handleChange('title', event.target.value)}
-          />
-        </WidgetEditOption>
-        <WidgetEditOption>
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={settings.show_input}
-                onChange={(event, value) => handleChange('show_input', value)}
-              />
-            }
-            label='Show input field'
-          />
-        </WidgetEditOption>
-      </WidgetEditGroup>
-    </WidgetEditDialog>
-  )
-})
-
-WidgetTermsEdit.propTypes = {
-  id: PropTypes.string.isRequired,
-  editing: PropTypes.bool,
-  visible: PropTypes.bool,
-  search_quantity: PropTypes.string,
-  scale: PropTypes.string,
-  nbins: PropTypes.number,
-  autorange: PropTypes.bool,
-  show_input: PropTypes.bool,
-  onClose: PropTypes.func,
-}
-
-export const schemaWidgetTerms = schemaWidget.shape({
-  search_quantity: string().required('Search quantity is required.'),
-  scale: string().required('Scale is required.'),
-  show_input: bool(),
-})

@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {InputAdornment, Slider} from '@mui/material'
+import {Box, InputAdornment, Slider} from '@mui/material'
 import {makeStyles, useTheme} from '@mui/styles'
 import {DateTimePicker} from '@mui/x-date-pickers'
 import clsx from 'clsx'
@@ -51,14 +51,8 @@ const useStyles = makeStyles((theme) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  histogram: {
-    width: '100%',
-    height: '100%',
-  },
   overflow: {
     flex: '1 1 auto',
-    width: '100%',
-    height: '100%',
   },
   grid: {
     width: '100%',
@@ -191,6 +185,7 @@ const PlotHistogram = React.memo(
     stepSlider,
     disableHistogram,
     disableXTitle,
+    height,
     'data-testid': testID,
   }) => {
     const styles = useStyles(classes)
@@ -654,9 +649,16 @@ const PlotHistogram = React.memo(
       <div className={clsx(className, styles.root)} data-testid={testID}>
         <div className={styles.container}>
           {!disableHistogram && (
-            <div className={clsx(styles.histogram, classes?.histogram)}>
+            <Box
+              sx={{
+                width: '100%',
+                height: '100%',
+                minHeight: height,
+                display: 'flex',
+              }}
+            >
               {histComp}
-            </div>
+            </Box>
           )}
           {!disableXTitle && titleComp}
           <div className={styles.row}>
@@ -738,6 +740,7 @@ PlotHistogram.propTypes = {
   stepSlider: PropTypes.any,
   disableHistogram: PropTypes.bool,
   disableXTitle: PropTypes.bool,
+  height: PropTypes.string,
   onMinBlur: PropTypes.func,
   onMaxBlur: PropTypes.func,
   className: PropTypes.string,

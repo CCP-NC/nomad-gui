@@ -22,7 +22,7 @@ import {defaultApp} from '../../../defaultApp'
 import {DType} from '../../../utils'
 import {render, screen} from '../../conftest.spec'
 import {SearchContext} from '../SearchContext'
-import {InputJMESPath} from './InputMetainfo'
+import {InputJMESPath} from './InputSearchQuantity'
 
 test.each([
   ['filter exists', 'results.material.n_elements', null],
@@ -58,7 +58,7 @@ test.each([
         onAccept={onAcceptMock}
         onError={onErrorMock}
         onChange={onChangeMock}
-        dtypes={new Set([DType.String, DType.Int])}
+        dtype={new Set([DType.String, DType.Int])}
       />
     </SearchContext>,
   )

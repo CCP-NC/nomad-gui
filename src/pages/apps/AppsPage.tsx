@@ -1,35 +1,43 @@
-import {Box, InputAdornment, Stack, TextField, Typography} from '@mui/material'
+import {
+  Alert,
+  Box,
+  InputAdornment,
+  Stack,
+  TextField,
+  Typography,
+} from '@mui/material'
 import {useCallback, useMemo} from 'react'
+import {memo} from 'react'
 
 import {Pin, Search} from '../../components/icons'
 import Page from '../../components/page/Page'
+import {AppModel, useApps} from '../../hooks/useApp'
 import useStorage from '../../hooks/useStorage'
-import {AppEntryPoint} from '../../models/config'
 import AppCard from './AppCard'
 import AppCategory, {AppCategoryProps} from './AppCategory'
-import getApps from './utils'
 
-export default function AppsPage() {
+const AppsPage = memo(function AppsPage() {
   const [pinned, setPinned] = useStorage<string[]>('global', 'pinned')
-  const apps = getApps()
+  const {apps, error} = useApps()
 
   // Here we pre-construct a map of app categories
-  const categories = useMemo<
-    (AppCategoryProps & {items: AppEntryPoint[]})[]
-  >(() => {
+  const categories = useMemo<(AppCategoryProps & {items: AppModel[]})[]>(() => {
+    if (!apps) {
+      return []
+    }
     const categories: {
-      [key: string]: AppCategoryProps & {items: AppEntryPoint[]}
+      [key: string]: AppCategoryProps & {items: AppModel[]}
     } = {}
     Object.values(apps).forEach((app) => {
-      if (!categories[app.app.category]) {
-        categories[app.app.category] = {title: app.app.category, items: []}
+      if (!categories[app.category]) {
+        categories[app.category] = {title: app.category, items: []}
       }
-      categories[app.app.category].items.push(app)
+      categories[app.category].items.push(app)
     })
     return Object.values(categories)
   }, [apps])
 
-  const pinnedAvailable = pinned?.filter((id) => !!apps[id])
+  const pinnedAvailable = pinned?.filter((id) => !!apps?.[id])
 
   const handlePin = useCallback(
     (id: string) => {
@@ -49,51 +57,58 @@ export default function AppsPage() {
 
   return (
     <Page>
-      <Stack direction='row' spacing={2} alignItems='center'>
-        <Typography variant='h1'>Apps</Typography>
-        <Box sx={{flexGrow: 1}} />
-        <TextField
-          sx={{flexBasis: 300}}
-          size='small'
-          placeholder='Search…'
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position='start'>
-                  <Search />
-                </InputAdornment>
-              ),
-            },
-          }}
-        />
-      </Stack>
-      <Box mb={3} />
-      <Stack spacing={4}>
-        {pinnedAvailable?.length ? (
-          <AppCategory title='Pinned' icon={<Pin />}>
-            {pinnedAvailable.map((id) => (
-              <AppCard
-                key={id}
-                app={apps[id].app}
-                pinned={true}
-                onPin={() => handlePin(id)}
-              />
+      <Typography variant='h1'>Apps</Typography>
+      {error && <Alert severity='error'>{error}</Alert>}
+      {apps && (
+        <>
+          <Stack direction='row' spacing={2} alignItems='center'>
+            <Box sx={{flexGrow: 1}} />
+            <TextField
+              sx={{flexBasis: 300}}
+              size='small'
+              placeholder='Search…'
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position='start'>
+                      <Search />
+                    </InputAdornment>
+                  ),
+                },
+              }}
+            />
+          </Stack>
+          <Box mb={3} />
+          <Stack spacing={4}>
+            {pinnedAvailable?.length ? (
+              <AppCategory title='Pinned' icon={<Pin />}>
+                {pinnedAvailable.map((id) => (
+                  <AppCard
+                    key={id}
+                    app={apps[id]}
+                    pinned={true}
+                    onPin={() => handlePin(id)}
+                  />
+                ))}
+              </AppCategory>
+            ) : null}
+            {categories.map((category) => (
+              <AppCategory key={category.title} {...category}>
+                {category.items.map((app) => (
+                  <AppCard
+                    key={app.id}
+                    app={app}
+                    pinned={pinned?.includes?.(app.id as string)}
+                    onPin={() => handlePin(app.id as string)}
+                  />
+                ))}
+              </AppCategory>
             ))}
-          </AppCategory>
-        ) : null}
-        {categories.map((category) => (
-          <AppCategory key={category.title} {...category}>
-            {category.items.map((app) => (
-              <AppCard
-                key={app.id}
-                app={app.app}
-                pinned={pinned?.includes?.(app.id as string)}
-                onPin={() => handlePin(app.id as string)}
-              />
-            ))}
-          </AppCategory>
-        ))}
-      </Stack>
+          </Stack>
+        </>
+      )}
     </Page>
   )
-}
+})
+
+export default AppsPage

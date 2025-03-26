@@ -530,12 +530,9 @@ export const DType = {
 }
 const numericTypes = new Set([DType.Int, DType.Float])
 export const multiTypes = new Set([DType.String, DType.Enum, DType.Boolean])
-export function getDatatype(quantity) {
-  if (typeof quantity === 'string') {
-    quantity = searchQuantities[quantity]
-  }
-  const type_data = quantity?.type?.type_data
-  const type_kind = quantity?.type?.type_kind
+export function getDatatype(def) {
+  const type_data = def?.type?.type_data
+  const type_kind = def?.type?.type_kind
 
   if (isString(type_data) && type_data.includes('int')) {
     return DType.Int
@@ -1607,6 +1604,18 @@ export function rsplit(value, sep, maxsplit) {
 export function getSchemaAbbreviation(schema) {
   if (!schema) return schema
   return schema.startsWith('../') ? schema : rsplit(schema, '.', 1).pop()
+}
+
+/**
+ * Retrieves a display label for the provided quantity path. If the provided
+ * quantity is null or undefined, an empty string is returned.
+ *
+ * @param {*} path - The quantity path (without schema) from which to extract the label.
+ * @returns {string} The formatted label string.
+ */
+export function getLabel(path) {
+  if (isNil(path)) return ''
+  return capitalize(split(path, '.').slice(-1)[0].replace(/_/g, ' '))
 }
 
 /**

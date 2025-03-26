@@ -53,7 +53,7 @@ import {
   WidgetScatterPlotEdit,
   schemaWidgetScatterPlot,
 } from './WidgetScatterPlotEdit'
-import {WidgetTermsEdit, schemaWidgetTerms} from './WidgetTerms'
+import {WidgetTermsEdit, schemaWidgetTerms} from './WidgetTermsEdit'
 
 const DashboardAccordion = withStyles({
   root: {

@@ -24,11 +24,13 @@ export class SearchSuggestion {
   input
   type
   history
+  description
 
   constructor(param) {
     this.input = param.input
     this.type = param.type
     this.history = param.history
+    this.description = param.description
     this.key = `${this.input}-${this.type}`
   }
 }

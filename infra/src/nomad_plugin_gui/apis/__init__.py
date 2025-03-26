@@ -1,5 +1,6 @@
 from nomad.config.models.plugins import APIEntryPoint
 from nomad.config import config
+from nomad_plugin_gui.apis.apps import AppAPIEntryPoint
 
 
 class GUIAPIEntryPoint(APIEntryPoint):
@@ -111,4 +112,10 @@ gui_api = GUIAPIEntryPoint(
     name='The NOMAD GUI',
     description='The new NOMAD GUI. This API serves the static files of the build GUI.',
     prefix='ui',
+)
+
+app_api = AppAPIEntryPoint(
+    name='App Api',
+    description='API endpoint for serving App information.',
+    prefix='apps',
 )

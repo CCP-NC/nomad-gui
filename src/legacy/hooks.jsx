@@ -19,7 +19,10 @@ import {debounce, isEmpty} from 'lodash'
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 
 import useApi from '../hooks/useApi'
-import {getStaticSuggestions} from './components/search/FilterRegistry'
+import {
+  getStaticSuggestions,
+  quantityNameSearch,
+} from './components/search/FilterRegistry'
 
 /**
  * Function for returning the current window size.
@@ -66,6 +69,22 @@ export function useBoolState(initialValue) {
 }
 
 /**
+ * Fetches suggestions
+ */
+export async function getSearchQuantitySuggestions(
+  api,
+  query,
+  appPath,
+  pagination,
+) {
+  if (!api) return []
+  if (query.dtype instanceof Set) {
+    query.dtype = Array.from(query.dtype)
+  }
+  return await api.searchQuantities({query, app_path: appPath, pagination})
+}
+
+/**
  * Hook for fetching suggestions for metainfo quantities. Uses a mixture of
  * metainfo Enumeration values and dynamic suggestions fetched through the API.
  * The fetching is debounced and retrieval of only the latest results is
@@ -90,113 +109,93 @@ export function useBoolState(initialValue) {
  * quantity name.
  */
 export function useSuggestions(
-  quantitiesSuggest,
-  quantitiesAll,
-  input,
-  filterData,
+  query,
+  appPath,
   minLength = 2,
-  debounceTime = 150,
+  debounceTime = 200,
+  maxWait = 400,
 ) {
   const api = useApi()
   const [loading, setLoading] = useState(false)
   const [suggestions, setSuggestions] = useState([])
-  const currentRequest = useRef()
-  const staticSuggestions = useMemo(
-    () => getStaticSuggestions(quantitiesAll, filterData),
-    [quantitiesAll, filterData],
-  )
 
   // Used to retrieve suggestions for this field.
   const fetchSuggestions = useCallback(
-    (quantities, input) => {
+    (query) => {
       setLoading(true)
-
-      // Used to flatten suggestions into a list that is correctly ordered.
-      function flatten(value) {
-        let suggestionsList = []
-        quantities.forEach((q) => {
-          const options = value[q.name]
-          if (!isEmpty(options)) {
-            suggestionsList = suggestionsList.concat(options)
-          }
+      getSearchQuantitySuggestions(api, query, appPath, {
+        page_size: 50,
+        page: 1,
+      })
+        .then((data) => {
+          setSuggestions(
+            data.map((name) => ({category: quantityNameSearch, value: name})),
+          )
         })
-        return suggestionsList
-      }
-
-      // Split the requested quantities into static and dynamic
-      const quantitiesFixed = []
-      const quantitiesDynamic = []
-      for (const quantity of quantities) {
-        if (quantity.name in staticSuggestions) {
-          quantitiesFixed.push(quantity)
-        } else if (filterData[quantity.name].suggestion) {
-          quantitiesDynamic.push(quantity)
-        }
-      }
-
-      // Gather the fixed suggestions first. The fixed suggestion size is
-      // currently not limited.
-      const suggestionsTemp = {}
-      for (const quantity of quantitiesFixed) {
-        const fixed = staticSuggestions[quantity.name]
-        suggestionsTemp[quantity.name] = fixed
-          .filter(input)
-          .map((value) => ({value, category: quantity.name}))
-      }
+        .catch((error) => {
+          throw error
+        })
+        .finally(() => {
+          setLoading(false)
+        })
 
       // Start loading the dynamic suggestions
-      if (input.length >= minLength && quantitiesDynamic.length > 0) {
-        const promise = api.suggestions(quantitiesDynamic, input)
-        currentRequest.current = promise
-        promise
-          .then((data) => {
-            if (currentRequest.current === promise) {
-              for (const quantity of quantitiesDynamic) {
-                const esSuggestions = data[quantity.name]
-                if (esSuggestions) {
-                  suggestionsTemp[quantity.name] = esSuggestions.map(
-                    (suggestion) => ({
-                      category: quantity.name,
-                      value: suggestion.value,
-                    }),
-                  )
-                }
-              }
-              setSuggestions(flatten(suggestionsTemp))
-            }
-          })
-          .catch((error) => {
-            console.log(error)
-          })
-          .finally(() => {
-            if (currentRequest.current === promise) {
-              setLoading(false)
-            }
-          })
-      } else {
-        setSuggestions(flatten(suggestionsTemp))
-        setLoading(false)
-      }
+      // if (input.length >= minLength && quantitiesDynamic.length > 0) {
+      //   const promise = api.suggestions(quantitiesDynamic, input)
+      //   currentRequest.current = promise
+      //   promise
+      //     .then((data) => {
+      //       if (currentRequest.current === promise) {
+      //         for (const quantity of quantitiesDynamic) {
+      //           const esSuggestions = data[quantity.name]
+      //           if (esSuggestions) {
+      //             suggestionsTemp[quantity.name] = esSuggestions.map(
+      //               (suggestion) => ({
+      //                 category: quantity.name,
+      //                 value: suggestion.value,
+      //               }),
+      //             )
+      //           }
+      //         }
+      //         setSuggestions(flatten(suggestionsTemp))
+      //       }
+      //     })
+      //     .catch((error) => {
+      //       console.log(error)
+      //     })
+      //     .finally(() => {
+      //       if (currentRequest.current === promise) {
+      //         setLoading(false)
+      //       }
+      //     })
+      // } else {
+      //   setSuggestions(flatten(suggestionsTemp))
+      //   setLoading(false)
+      // }
     },
-    [api, minLength, staticSuggestions, filterData],
+    [api, appPath],
   )
 
   // Debounced version. Notice that we specify a maxWait option in order to keep
   // on suggesting while the user is typing.
   const fetchSuggestionsDebounced = useMemo(
-    () => debounce(fetchSuggestions, debounceTime, {maxWait: 300}),
-    [fetchSuggestions, debounceTime],
+    () => debounce(fetchSuggestions, debounceTime, {maxWait: maxWait}),
+    [fetchSuggestions, debounceTime, maxWait],
   )
 
   // Whenever input or the targeted quantities change, fetch suggestions
   useEffect(() => {
-    const trimmedInput = input?.trim()
-    if (trimmedInput && trimmedInput.length > 0) {
-      fetchSuggestionsDebounced(quantitiesSuggest, input)
+    const trimmedInput = query?.input?.trim?.()
+    if (
+      trimmedInput &&
+      trimmedInput.length > 0 &&
+      trimmedInput.length >= minLength
+    ) {
+      fetchSuggestionsDebounced(query)
     } else {
       setSuggestions((old) => (old.length > 0 ? [] : old))
     }
-  }, [fetchSuggestionsDebounced, quantitiesSuggest, input])
+  }, [fetchSuggestionsDebounced, query, minLength])
 
   const results = useMemo(() => [suggestions, loading], [suggestions, loading])
   return results

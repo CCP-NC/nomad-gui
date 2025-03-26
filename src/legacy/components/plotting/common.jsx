@@ -40,14 +40,12 @@ import {
   millisecondsToSeconds,
 } from 'date-fns'
 import {range, size} from 'lodash'
-import React from 'react'
 
 import {
   DType,
   add,
   formatNumber,
   getDisplayLabel,
-  parseJMESPath,
   scale as scaleUtils,
 } from '../../utils'
 import {Unit} from '../units/Unit'
@@ -525,32 +523,31 @@ export function getPlotTracesVertical(plots, theme) {
  * Returns a fully configured axis object for plotting.
  *
  * @param {object} axis The original axis configuration.
- * @param {object} filterData Filters registered in the current search context.
+ * @param {object} searchQuantityDefinition Filters registered in the current search context.
  * @param {object} units Units in current unit system.
  */
-export function getAxisConfig(axis, filterData, units) {
-  const {quantity} = parseJMESPath(axis?.search_quantity)
-  const filter = filterData[quantity]
-  const dtype = filter?.dtype
+export function getAxisConfig(axis, searchQuantity, units) {
+  const dtype = searchQuantity?.dtype
   const unit = axis.unit
     ? new Unit(axis.unit)
-    : new Unit(filter?.unit || 'dimensionless').toSystem(units)
+    : new Unit(searchQuantity?.unit || 'dimensionless').toSystem(units)
 
   // Create the final label
-  let title = axis.title || filter?.label || getDisplayLabel(filter)
+  let title =
+    axis.title || searchQuantity?.label || getDisplayLabel(searchQuantity)
   let finalUnit
   if (unit) {
     finalUnit = new Unit(unit).label()
-  } else if (filter?.unit) {
-    finalUnit = new Unit(filter.unit).toSystem(units).label()
+  } else if (searchQuantity?.unit) {
+    finalUnit = new Unit(searchQuantity.unit).toSystem(units).label()
   }
   if (finalUnit) {
     title = `${title} (${finalUnit})`
   }
 
   // Determine the final description
-  let description = axis.description || filter?.description || ''
-  if (description && quantity) {
+  let description = axis.description || searchQuantity?.description || ''
+  if (description && searchQuantity.quantity) {
     description = (
       <>
         <Typography>{title}</Typography>
@@ -558,7 +555,7 @@ export function getAxisConfig(axis, filterData, units) {
         {description}
         <br />
         <b>Path: </b>
-        {quantity}
+        {searchQuantity.quantity}
       </>
     )
   }
@@ -569,6 +566,5 @@ export function getAxisConfig(axis, filterData, units) {
     title,
     unit,
     dtype,
-    quantity,
   }
 }

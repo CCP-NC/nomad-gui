@@ -20,7 +20,7 @@ import React, {useMemo} from 'react'
 
 import {render, screen} from '../../conftest.spec'
 import {Filter} from '../Filter'
-import {SearchContextRaw, useSearchContext} from '../SearchContext'
+import {SearchContext, useSearchContext} from '../SearchContext'
 import InputPeriodicTable from './InputPeriodicTable'
 
 // We set an initial mock for the SearchContext module
@@ -117,7 +117,7 @@ describe('', () => {
 function renderPeriodicTable(config, filter) {
   const searchQuantities = {test: filter}
   render(
-    <SearchContextRaw
+    <SearchContext
       resource='entries'
       id='entries'
       initialSearchQuantities={searchQuantities}
@@ -127,6 +127,6 @@ function renderPeriodicTable(config, filter) {
         searchQuantity={filter.quantity}
         {...config}
       />
-    </SearchContextRaw>,
+    </SearchContext>,
   )
 }

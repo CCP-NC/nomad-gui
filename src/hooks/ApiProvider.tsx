@@ -2,7 +2,7 @@ import {User} from 'oidc-client-ts'
 import React, {useMemo} from 'react'
 
 import {ENV} from '../utils/env'
-import {ApiContext} from './ApiContext'
+import {ApiContext, Config, PostRequestBody} from './ApiContext'
 import {useIsApiLoading} from './useApi'
 import useAuth from './useAuth'
 
@@ -20,6 +20,78 @@ function getUrl(path: string) {
   return `${ENV.API_URL}/${path}`
 }
 
+async function post(
+  url: string,
+  body: PostRequestBody,
+  setLoading: (loading: boolean) => void,
+  user: User | null | undefined,
+  config: Config | undefined = undefined,
+): Promise<unknown> {
+  setLoading(true)
+
+  const request: {
+    method: string
+    url: string
+    body: unknown
+    response?: unknown
+  } = {
+    method: 'POST',
+    url: url,
+    body: body,
+  }
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: getHeaders(user),
+      body: JSON.stringify(body),
+    })
+
+    if (response.ok) {
+      const responseData = await response.json()
+      if (config?.returnRequest) {
+        request.response = responseData
+        return request
+      } else {
+        return responseData
+      }
+    } else {
+      const responseData = await response.json()
+      const message = responseData.detail
+      throw new Error(
+        message || `API request failed with status: ${response.status}`,
+      )
+    }
+  } finally {
+    setLoading(false)
+  }
+}
+
+async function get(
+  url: string,
+  setLoading: (loading: boolean) => void,
+  user: User | null | undefined,
+) {
+  setLoading(true)
+  try {
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: getHeaders(user),
+    })
+
+    if (response.ok) {
+      return response.json()
+    } else {
+      const responseData = await response.json()
+      const message = responseData.detail
+      throw new Error(
+        message || `API request failed with status: ${response.status}`,
+      )
+    }
+  } finally {
+    setLoading(false)
+  }
+}
+
 export function ApiProvider({children}: React.PropsWithChildren) {
   const {user} = useAuth()
   const setLoading = useIsApiLoading()[1]
@@ -27,94 +99,47 @@ export function ApiProvider({children}: React.PropsWithChildren) {
   const api = useMemo(() => {
     return {
       suggestions: async (quantities: string[], input: string) => {
-        setLoading(true)
         const url = getUrl('suggestions')
-        try {
-          const response = await fetch(url, {
-            method: 'POST',
-            headers: getHeaders(user),
-            body: JSON.stringify({input: input, quantities: quantities}),
-          })
-          const responseData = await response.json()
-          return responseData
-        } finally {
-          setLoading(false)
-        }
+        return await post(
+          url,
+          {input: input, quantities: quantities},
+          setLoading,
+          user,
+        )
       },
       query: async (
         searchTarget: string,
-        search: unknown,
+        search: PostRequestBody,
         config: {returnRequest: boolean},
       ) => {
-        setLoading(true)
         const url = getUrl(`${searchTarget}/query`)
-        const request: {
-          method: string
-          path: string
-          url: string
-          body: unknown
-          response?: unknown
-        } = {
-          method: 'POST',
-          path: `${searchTarget}/query`,
-          url: url,
-          body: search,
-        }
-        try {
-          const response = await fetch(url, {
-            method: 'POST',
-            headers: getHeaders(user),
-            body: JSON.stringify(search),
-          })
-          const responseData = await response.json()
-          if (config.returnRequest) {
-            request.response = responseData
-            return request
-          } else {
-            return responseData
-          }
-        } finally {
-          setLoading(false)
-        }
+        return await post(url, search, setLoading, user, config)
+      },
+      post: async (
+        path: string,
+        body: Record<string, unknown>,
+        config: Config | undefined,
+      ) => {
+        return await post(getUrl(path), body, setLoading, user, config)
       },
       get: async (path: string) => {
-        setLoading(true)
-        try {
-          const response = await fetch(getUrl(path), {
-            method: 'GET',
-            headers: getHeaders(user),
-          })
-
-          if (response.ok) {
-            return response.json()
-          } else {
-            throw new Error(
-              `API request failed with status: ${response.status}`,
-            )
-          }
-        } finally {
-          setLoading(false)
-        }
+        return await get(getUrl(path), setLoading, user)
       },
-      post: async (path: string, body: Record<string, unknown>) => {
-        setLoading(true)
-        try {
-          const response = await fetch(getUrl(path), {
-            method: 'POST',
-            headers: getHeaders(user),
-            body: JSON.stringify(body),
-          })
-
-          if (response.ok) {
-            return response.json()
-          } else {
-            throw new Error(
-              `API request failed with status: ${response.status}`,
-            )
-          }
-        } finally {
-          setLoading(false)
-        }
+      app: async (path: string) => {
+        const url = `${ENV.API_URL.replace(
+          '/api/v1',
+          '/apps/entry-points',
+        )}/${path}`
+        return await get(url, setLoading, user)
+      },
+      apps: async () => {
+        const url = ENV.API_URL.replace('/api/v1', '/apps/entry-points')
+        return await get(url, setLoading, user)
+      },
+      searchQuantities: async (body: Record<string, unknown>) => {
+        // Convert sets to list
+        const url = ENV.API_URL.replace('/api/v1', '/apps/search-quantities')
+        return await post(url, body, setLoading, user)
       },
     }
   }, [user, setLoading])

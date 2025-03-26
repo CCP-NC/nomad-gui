@@ -1,5 +1,3 @@
-/* eslint-disable no-unused-vars */
-
 /*
  * Copyright The NOMAD Authors.
  *
@@ -17,150 +15,23 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import CloseIcon from '@mui/icons-material/Close'
-import HistoryIcon from '@mui/icons-material/History'
 import SearchIcon from '@mui/icons-material/Search'
-import {
-  Box,
-  Chip,
-  IconButton,
-  List,
-  ListSubheader,
-  Paper,
-  Tooltip,
-  Typography,
-} from '@mui/material'
+import {Box, Paper, Tooltip} from '@mui/material'
 import {makeStyles} from '@mui/styles'
-import assert from 'assert'
 import clsx from 'clsx'
 import {has, isNil} from 'lodash'
 import PropTypes from 'prop-types'
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
-import {VariableSizeList} from 'react-window'
+import React, {useCallback, useMemo, useRef, useState} from 'react'
 
 import {HelpButton} from '../../components/Help'
 import {useSuggestions} from '../../hooks'
-import {getSchemaAbbreviation, parseQuantityName} from '../../utils'
 import {quantityNameSearch} from './FilterRegistry'
+import {MetainfoSuggestion} from './MetainfoSuggestion'
 import {useSearchContext} from './SearchContext'
 import {SearchSuggestion, SuggestionType} from './SearchSuggestion'
 import {SearchSyntaxes} from './SearchSyntaxes'
-import {LISTBOX_PADDING, renderRow, useResetCache} from './input/InputMetainfo'
+import {ListboxMetainfo} from './input/InputSearchQuantity'
 import {InputText} from './input/InputText'
-
-/**
- * Displays a suggestion in the search bar.
- */
-export const useSuggestionStyles = makeStyles((theme) => ({
-  root: {
-    width: '100%',
-    height: '100%',
-    display: 'flex',
-    alignItems: 'center',
-    '& > *': {
-      marginRight: theme.spacing(1),
-    },
-    '& > *:last-child': {
-      marginRight: 0,
-    },
-    // The delete icon is hidden until the item is hovered. It is not removed
-    // from the document with "display: none" in order for the hover to not
-    // change the layout which may cause other elements to shift around.
-    '& .delete': {
-      visibility: 'hidden',
-    },
-    '&:hover .delete': {
-      visibility: 'visible',
-    },
-  },
-  primary: {
-    flexGrow: 1,
-    whiteSpace: 'nowrap',
-    overflowX: 'scroll',
-    '&::-webkit-scrollbar': {
-      display: 'none',
-    },
-    '-ms-overflow-style': 'none',
-    scrollbarWidth: 'none',
-  },
-}))
-const Suggestion = ({suggestion, onDelete, tooltip}) => {
-  const typeTooltip =
-    (suggestion.type === SuggestionType.Name
-      ? 'Suggested name for an available filter in this app'
-      : SearchSyntaxes[suggestion.type]?.readme) || ''
-  const label =
-    (suggestion.type === SuggestionType.Name
-      ? 'name'
-      : SearchSyntaxes[suggestion.type]?.labelShort) || ''
-  const styles = useSuggestionStyles()
-  let schema, primary
-  if (suggestion.type === SuggestionType.Name) {
-    const {path, schema: schemaTmp} = parseQuantityName(suggestion.input)
-    primary = path
-    schema = schemaTmp
-  } else {
-    primary = suggestion.input
-  }
-
-  return (
-    <div className={styles.root}>
-      <Typography className={styles.primary}>
-        <Tooltip
-          title={tooltip || ''}
-          placement='bottom'
-          enterDelay={500}
-          enterNextDelay={500}
-        >
-          <span>{primary}</span>
-        </Tooltip>
-      </Typography>
-      {suggestion.history ? (
-        <Tooltip title='Remove from search history'>
-          <IconButton
-            className='delete'
-            size='small'
-            onClick={(event) => {
-              event.preventDefault()
-              event.stopPropagation()
-              onDelete?.()
-            }}
-          >
-            <CloseIcon fontSize='small' color='action' />
-          </IconButton>
-        </Tooltip>
-      ) : null}
-      {suggestion.history ? (
-        <Tooltip title='From search history'>
-          <HistoryIcon fontSize='small' color='action' />
-        </Tooltip>
-      ) : null}
-      {schema ? (
-        <Tooltip title={`Definition from ${schema}`}>
-          <Typography variant='caption'>
-            {getSchemaAbbreviation(schema)}
-          </Typography>
-        </Tooltip>
-      ) : null}
-      <Tooltip title={typeTooltip}>
-        <Chip size='small' label={label} />
-      </Tooltip>
-    </div>
-  )
-}
-
-Suggestion.propTypes = {
-  suggestion: PropTypes.object,
-  onDelete: PropTypes.func,
-  tooltip: PropTypes.string,
-}
 
 const queryControlsHeight = 5.5
 export const useStyles = makeStyles((theme) => ({
@@ -191,12 +62,9 @@ export const useStyles = makeStyles((theme) => ({
 /**
  * This component shows a search bar with autocomplete functionality.
  */
-const SearchBar = React.memo(({quantities, className}) => {
+const SearchBar = React.memo(({className}) => {
   const styles = useStyles()
   const {
-    filters,
-    filterData,
-    filterFullnames,
     useUpdateFilter,
     useParseQuery,
     useSearchSuggestions,
@@ -204,19 +72,25 @@ const SearchBar = React.memo(({quantities, className}) => {
     useRemoveSearchSuggestion,
     useSetPagination,
     searchSyntaxes,
+    id,
   } = useSearchContext()
 
-  const includedFormats = Object.keys(SearchSyntaxes).filter(
-    (key) => !searchSyntaxes?.exclude?.includes(key),
-  )
-  const formatReadmeList = includedFormats
-    .map((key) => {
-      const examples = SearchSyntaxes[key]?.examples
-        ?.map((example) => `   ${example}`)
-        .join('\n')
-      return ` - **${SearchSyntaxes[key]?.label}**: ${SearchSyntaxes[key]?.readme} For example:\n\n   \`\`\`\n${examples}\n   \`\`\`\n`
-    })
-    .join('\n')
+  // Memoize the list of supported formats and their readme
+  const [includedFormats, formatReadmeList] = useMemo(() => {
+    const includedFormats = Object.keys(SearchSyntaxes).filter(
+      (key) => !searchSyntaxes?.exclude?.includes(key),
+    )
+    const formatReadmeList = includedFormats
+      .map((key) => {
+        const examples = SearchSyntaxes[key]?.examples
+          ?.map((example) => `   ${example}`)
+          .join('\n')
+        return ` - **${SearchSyntaxes[key]?.label}**: ${SearchSyntaxes[key]?.readme} For example:\n\n   \`\`\`\n${examples}\n   \`\`\`\n`
+      })
+      .join('\n')
+    return [includedFormats, formatReadmeList]
+  }, [searchSyntaxes])
+
   const [inputValue, setInputValue] = useState('')
   const [suggestionInput, setSuggestionInput] = useState('')
   const [error, setError] = useState(false)
@@ -224,77 +98,20 @@ const SearchBar = React.memo(({quantities, className}) => {
   const updateFilter = useUpdateFilter()
   const parseQuery = useParseQuery()
   const inputRef = useRef()
-
-  const [quantitiesAll, quantitiesAllSet, quantitiesSuggestable] =
-    useMemo(() => {
-      let quantitySetSuggestable, quantityList
-      // Custom list of quantities. They are validated against the current search
-      // context.
-      if (quantities) {
-        for (const quantity of quantities) {
-          assert(
-            quantity.name === quantityNameSearch ||
-              has(filterData, quantity.name),
-            `Quantity ${quantity.name} does not exist in the current search context.`,
-          )
-        }
-        quantityList = [...quantities]
-        quantitySetSuggestable = new Set(
-          quantityList
-            .map((q) => q.name)
-            .filter(
-              (name) =>
-                name === quantityNameSearch || filterData[name]?.suggestion,
-            ),
-        )
-        // Default quantities to use. Certain quantities are prioritized, others
-        // come in alphabetical order.
-      } else {
-        quantitySetSuggestable = new Set([
-          'results.material.elements',
-          'results.material.chemical_formula_hill',
-          'results.material.chemical_formula_anonymous',
-          'results.material.structural_type',
-          'results.material.symmetry.structure_name',
-          'results.method.simulation.program_name',
-          'authors.name',
-        ])
-        const filterList = [...filters]
-        filterList.forEach((q) => quantitySetSuggestable.add(q))
-        quantityList = filterList.map((name) => ({name, size: 5}))
-        // The list of available quantity names is provided at the very
-        // bottom.
-        quantitySetSuggestable.add(quantityNameSearch)
-        quantityList.push({name: quantityNameSearch})
-      }
-      const quantitySet = new Set(quantityList.map((q) => q.name))
-      return [quantityList, quantitySet, quantitySetSuggestable]
-    }, [quantities, filterData, filters])
-
-  const [suggestionNames, setSuggestionNames] = useState(quantitiesSuggestable)
-  const suggestionQuantities = useMemo(() => {
-    return quantitiesAll.filter((q) => suggestionNames.has(q.name))
-  }, [quantitiesAll, suggestionNames])
-
   const [suggestionsMatch, setSuggestionsMatch] = useState([])
   const pushSuggestion = usePushSearchSuggestion()
   const removeSuggestion = useRemoveSearchSuggestion()
   const suggestionsHistory = useSearchSuggestions(inputValue)
-  const [suggestionsMetainfo, loading] = useSuggestions(
-    suggestionQuantities,
-    quantitiesAllSet,
-    suggestionInput,
-    filterData,
-  )
+  const query = useMemo(() => ({input: suggestionInput}), [suggestionInput])
+  const [suggestionsMetainfo, loading] = useSuggestions(query, id)
 
-  // Contains the final set of suggestions
+  // Construct the final set of suggestions from all sources
   const [suggestions, keys] = useMemo(() => {
     const suggestions = {}
 
     for (const suggestion of suggestionsMatch) {
       suggestions[suggestion.key] = suggestion
     }
-
     for (const suggestion of suggestionsHistory) {
       suggestions[suggestion.key] = suggestion
     }
@@ -303,12 +120,16 @@ const SearchBar = React.memo(({quantities, className}) => {
       let input, type
       if (suggestion.category === quantityNameSearch) {
         type = SuggestionType.Name
-        input = suggestion.value
+        input = suggestion.value.quantity
       } else {
         type = SuggestionType.Equality
-        input = `${suggestion.category} = ${suggestion.value}`
+        input = `${suggestion.category} = ${suggestion.value.quantity}`
       }
-      const suggestionObject = new SearchSuggestion({input, type})
+      const suggestionObject = new SearchSuggestion({
+        input,
+        type,
+        description: suggestion.value.description,
+      })
       const key = suggestionObject.key
       if (!has(suggestions, key)) {
         suggestions[key] = suggestionObject
@@ -327,21 +148,6 @@ const SearchBar = React.memo(({quantities, className}) => {
     setInputValue('')
     setSuggestionInput('')
   }, [])
-
-  // Used to check the validity of the given quantity name
-  const checkMetainfo = useCallback(
-    (name) => {
-      const fullName = filterFullnames[name] || name
-      if (!quantitiesAllSet.has(fullName)) {
-        return [undefined, `The quantity '${name}' is not supported`]
-      }
-      if (filterData[fullName].section) {
-        return [fullName, `Cannot target metainfo sections`]
-      }
-      return [fullName, undefined]
-    },
-    [quantitiesAllSet, filterData, filterFullnames],
-  )
 
   // Get suggestions based on the current input and the supported query syntaxes
   const getSuggestionsMatch = useCallback(
@@ -366,7 +172,7 @@ const SearchBar = React.memo(({quantities, className}) => {
   // Triggered when the user selects a highlighted item with mouse or with
   // keyboard.
   const handleAccept = useCallback(
-    (key) => {
+    async (key) => {
       let suggestion = suggestions[key]
       if (!suggestion) {
         const bestSuggestion = suggestions[keys[0]]
@@ -385,26 +191,25 @@ const SearchBar = React.memo(({quantities, className}) => {
       // Parse the suggestion using the matched format
       const format = SearchSyntaxes[suggestion.type]
       const {
-        target: targetTmp,
+        target,
         value: valueTmp,
         inputNormalized,
       } = format.parse(suggestion.input)
 
       // Check that targeted metainfo is ok, and attempt to parse the query
-      const [target, errorMeta] = checkMetainfo(targetTmp)
-      let value, errorQuery
-      if (!errorMeta) {
-        try {
-          value = parseQuery(target, valueTmp)
-        } catch (err) {
-          errorQuery = `Invalid value for the metainfo ${target}. Please check your syntax.`
-        }
+      let value, errorQuery, definition
+      try {
+        const parsedQuery = await parseQuery(target, valueTmp)
+        value = parsedQuery.value
+        definition = parsedQuery.definition
+      } catch (err) {
+        console.log(err)
+        errorQuery = `Invalid value for the metainfo ${target}. Please check your syntax.`
       }
 
       // Catch any errors and raise them
-      const error = errorMeta || errorQuery
-      if (error) {
-        setError(error)
+      if (errorQuery) {
+        setError(errorQuery)
         return
       }
 
@@ -420,7 +225,7 @@ const SearchBar = React.memo(({quantities, className}) => {
       updateFilter([
         target,
         (old) => {
-          const multiple = filterData[target].multiple
+          const multiple = definition.multiple
           return format?.label === SuggestionType.RangeHalfBounded ||
             suggestion.type === SuggestionType.RangeBounded ||
             isNil(old) ||
@@ -440,10 +245,8 @@ const SearchBar = React.memo(({quantities, className}) => {
       clearInput()
     },
     [
-      checkMetainfo,
       clearInput,
       clearSuggestions,
-      filterData,
       keys,
       parseQuery,
       pushSuggestion,
@@ -483,28 +286,23 @@ const SearchBar = React.memo(({quantities, className}) => {
       setSuggestionsMatch(getSuggestionsMatch(input))
 
       // Start getting suggestions from ES
-      const split = input.split('=', 2)
-      let quantitySet = quantitiesSuggestable
-      if (split.length === 2) {
-        const quantityName = split[0].trim()
-        const quantityFullname = filterFullnames[quantityName]
-        if (quantitiesSuggestable.has(quantityName)) {
-          quantitySet = new Set([quantityName])
-          input = split[1].trim()
-        } else if (quantitiesSuggestable.has(quantityFullname)) {
-          quantitySet = new Set([quantityFullname])
-          input = split[1].trim()
-        }
-      }
-      setSuggestionNames(quantitySet)
+      // const split = input.split('=', 2)
+      // let quantitySet = quantitiesSuggestable
+      // if (split.length === 2) {
+      //   const quantityName = split[0].trim()
+      //   const quantityFullname = filterFullnames[quantityName]
+      //   if (quantitiesSuggestable.has(quantityName)) {
+      //     quantitySet = new Set([quantityName])
+      //     input = split[1].trim()
+      //   } else if (quantitiesSuggestable.has(quantityFullname)) {
+      //     quantitySet = new Set([quantityFullname])
+      //     input = split[1].trim()
+      //   }
+      // }
+      // setSuggestionNames(quantitySet)
       setSuggestionInput(input)
     },
-    [
-      quantitiesSuggestable,
-      filterFullnames,
-      getSuggestionsMatch,
-      clearSuggestions,
-    ],
+    [getSuggestionsMatch, clearSuggestions],
   )
 
   return (
@@ -521,7 +319,7 @@ const SearchBar = React.memo(({quantities, className}) => {
           autoHighlight={
             inputValue?.trim() === suggestions[keys[0]]?.input?.trim()
           }
-          ListboxComponent={ListboxSuggestion}
+          ListboxComponent={ListboxMetainfo}
           TextFieldProps={{
             variant: 'outlined',
             placeholder: 'Type your query or keyword here',
@@ -557,14 +355,12 @@ const SearchBar = React.memo(({quantities, className}) => {
           renderOption={(props, id) => {
             return (
               <li {...props} key={props.key}>
-                <Suggestion
-                  suggestion={suggestions[id]}
+                <MetainfoSuggestion
+                  type={suggestions[id].type}
+                  input={suggestions[id].input}
+                  history={suggestions[id].history}
+                  description={suggestions[id].description}
                   onDelete={() => removeSuggestion(suggestions[id].key)}
-                  tooltip={
-                    suggestions[id].type === SuggestionType.Name
-                      ? filterData[suggestions[id].input]?.description
-                      : undefined
-                  }
                 />
               </li>
             )
@@ -576,78 +372,7 @@ const SearchBar = React.memo(({quantities, className}) => {
 })
 
 SearchBar.propTypes = {
-  // List of quantities that the search targets. The suggestions are returned in
-  // the same order.
-  quantities: PropTypes.arrayOf(
-    PropTypes.shape({
-      name: PropTypes.string,
-      size: PropTypes.number,
-    }),
-  ),
   className: PropTypes.string,
 }
-
-/**
- * Custom virtualized list component for displaying searchbar suggestions.
- */
-const OuterElementContext = createContext({})
-export const ListboxSuggestion = React.forwardRef((props, ref) => {
-  const {children, ...other} = props
-  const itemSize = 48
-  const headerSize = 40
-  const itemData = React.Children.toArray(children)
-  const itemCount = itemData.length
-
-  // Calculate size of child element.
-  const getChildSize = (child) => {
-    const size =
-      React.isValidElement(child) && child.type === ListSubheader
-        ? headerSize
-        : itemSize
-    return size
-  }
-
-  // Calculates the height of the suggestion box
-  const getHeight = () => {
-    const height =
-      itemCount > 8
-        ? 8 * itemSize
-        : itemData.map(getChildSize).reduce((a, b) => a + b, 0)
-    return height
-  }
-
-  const gridRef = useResetCache(itemCount)
-
-  return (
-    <div ref={ref}>
-      <OuterElementContext.Provider value={other}>
-        <List disablePadding>
-          <VariableSizeList
-            height={getHeight() + 2 * LISTBOX_PADDING}
-            itemCount={itemCount}
-            itemSize={(index) => getChildSize(itemData[index])}
-            width='100%'
-            itemData={itemData}
-            ref={gridRef}
-            outerElementType={OuterElementType}
-            innerElementType='ul'
-            overscanCount={5}
-          >
-            {renderRow}
-          </VariableSizeList>
-        </List>
-      </OuterElementContext.Provider>
-    </div>
-  )
-})
-
-ListboxSuggestion.propTypes = {
-  children: PropTypes.node,
-}
-
-const OuterElementType = React.forwardRef((props, ref) => {
-  const outerProps = useContext(OuterElementContext)
-  return <div ref={ref} {...props} {...outerProps} />
-})
 
 export default SearchBar

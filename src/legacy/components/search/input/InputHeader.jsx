@@ -23,7 +23,7 @@ import React, {useCallback, useMemo} from 'react'
 import {useBoolState} from '../../../hooks'
 import {ActionHeader, ActionSelect, Actions} from '../../Actions'
 import {scales} from '../../plotting/common'
-import FilterTitle from '../FilterTitle'
+import {MetainfoTitle} from '../MetainfoTitle'
 import WidgetToggle from '../widgets/WidgetToggle'
 
 /**
@@ -106,7 +106,7 @@ const InputHeader = React.memo(
             onMouseDown={handleMouseDown}
             onMouseUp={handleMouseUp}
           >
-            <FilterTitle
+            <MetainfoTitle
               quantity={quantity}
               label={label}
               unit={unit}

@@ -11,6 +11,7 @@ plugins:
   entry_points:
     include:
       - 'nomad_plugin_gui.apis:gui_api'
+      - 'nomad_plugin_gui.apis:app_api'
       - 'nomad_plugin_gui.schema_packages:demo_schema'
       - 'nomad_plugin_gui.schema_packages:values_test_schema'
       - 'nomad_plugin_gui.schema_packages:exercise_schema'

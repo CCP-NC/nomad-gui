@@ -20,7 +20,7 @@ import React, {useMemo} from 'react'
 import {DType} from '../../utils'
 import {render, screen} from '../conftest.spec'
 import {Filter} from './Filter'
-import {SearchContextRaw} from './SearchContext'
+import {SearchContext} from './SearchContext'
 import SearchMenu from './SearchMenu'
 
 // We set an initial mock for the SearchContext module
@@ -93,7 +93,7 @@ describe('test menu items', () => {
       items: [menuItem],
     }
     render(
-      <SearchContextRaw
+      <SearchContext
         resource='entries'
         id='entries'
         initialSearchQuantities={{
@@ -126,7 +126,7 @@ describe('test menu items', () => {
         initialMenu={mainmenu}
       >
         <SearchMenu />
-      </SearchContextRaw>,
+      </SearchContext>,
     )
     // Test that the menu item is displayed
     screen.getByText(text)

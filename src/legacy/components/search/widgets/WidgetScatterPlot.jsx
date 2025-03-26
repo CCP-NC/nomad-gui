@@ -45,6 +45,7 @@ import {getAxisConfig} from '../../plotting/common'
 import {Quantity} from '../../units/Quantity'
 import {Unit} from '../../units/Unit'
 import Floatable from '../../visualization/Floatable'
+import Placeholder from '../../visualization/Placeholder'
 import {useSearchContext} from '../SearchContext'
 import {Widget, schemaAxis, schemaMarkers, schemaWidget} from './Widget'
 
@@ -98,70 +99,87 @@ export const WidgetScatterPlot = React.memo(
     const {units} = useUnitContext()
     const canvas = useRef()
     const [float, setFloat] = useState(false)
-    const [loading, setLoading] = useState(true)
-    const {useSetWidget, useHits, filterData, useSetFilter} = useSearchContext()
+    const [loadingData, setLoadingData] = useState(true)
+    const {useSetWidget, useHits, useSearchQuantityDefinition, useSetFilter} =
+      useSearchContext()
 
-    // Parse additional JMESPath config
-    const [xParsed, yParsed, colorParsed, discrete, error] = useMemo(() => {
+    // Parse JMESPath queries for x/y/color quantities
+    const [xParsed, yParsed, colorParsed, errorJMESPath] = useMemo(() => {
       const xParsed = parseJMESPath(x?.search_quantity)
       const yParsed = parseJMESPath(y?.search_quantity)
       const colorParsed = markers?.color?.search_quantity
         ? parseJMESPath(markers.color.search_quantity)
         : {}
-      const discrete =
-        colorParsed?.quantity &&
-        new Set([DType.String, DType.Enum]).has(
-          filterData[colorParsed.quantity]?.dtype,
-        )
       if (xParsed.error || yParsed.error || colorParsed.error) {
         return [
-          {},
           {},
           {},
           undefined,
           'Invalid JMESPath query, please check your syntax.',
         ]
       }
-      return [xParsed, yParsed, colorParsed, discrete, undefined]
+      return [xParsed, yParsed, colorParsed, undefined]
     }, [
       markers?.color?.search_quantity,
       x?.search_quantity,
       y?.search_quantity,
-      filterData,
     ])
 
+    // Fetch definitions for x/y/color quantities
+    const {
+      searchQuantityDefinition: xDefinition,
+      error: errorX,
+      loading: loadingX,
+    } = useSearchQuantityDefinition(xParsed.quantity)
+    const {
+      searchQuantityDefinition: yDefinition,
+      error: errorY,
+      loading: loadingY,
+    } = useSearchQuantityDefinition(yParsed.quantity)
+    const {
+      searchQuantityDefinition: colorDefinition,
+      error: errorColor,
+      loading: loadingColor,
+    } = useSearchQuantityDefinition(colorParsed.quantity)
+    let error = errorJMESPath || errorX || errorY || errorColor
+    let loadingDef = loadingX || loadingY || loadingColor
+
     // Get storage unit for API communication
-    const {storageUnitX, storageUnitY, storageUnitColor} = useMemo(() => {
-      if (error) return {}
-      const storageUnitX = new Unit(
-        filterData[xParsed.quantity].unit || 'dimensionless',
-      )
-      const storageUnitY = new Unit(
-        filterData[yParsed.quantity].unit || 'dimensionless',
-      )
-      const storageUnitColor = new Unit(
-        filterData[colorParsed?.quantity]?.unit || 'dimensionless',
-      )
-      return {storageUnitX, storageUnitY, storageUnitColor}
-    }, [
-      filterData,
-      xParsed.quantity,
-      yParsed.quantity,
-      colorParsed?.quantity,
-      error,
-    ])
+    const {storageUnitX, storageUnitY, storageUnitColor, discrete} =
+      useMemo(() => {
+        if (error || loadingDef) return {}
+        const storageUnitX = new Unit(xDefinition.unit || 'dimensionless')
+        const storageUnitY = new Unit(yDefinition.unit || 'dimensionless')
+        const storageUnitColor = new Unit(
+          colorDefinition?.unit || 'dimensionless',
+        )
+        const discrete =
+          colorDefinition &&
+          new Set([DType.String, DType.Enum]).has(colorDefinition?.dtype)
+        return {storageUnitX, storageUnitY, storageUnitColor, discrete}
+      }, [xDefinition, yDefinition, colorDefinition, error, loadingDef])
 
     // Create final axis config for the plot
     const {xAxis, yAxis, colorAxis} = useMemo(() => {
-      if (error) return {xAxis: {}, yAxis: {}, colorAxis: {}}
+      if (error || loadingDef) return {xAxis: {}, yAxis: {}, colorAxis: {}}
       return {
-        xAxis: getAxisConfig(x, filterData, units),
-        yAxis: getAxisConfig(y, filterData, units),
+        xAxis: getAxisConfig(x, xDefinition, units),
+        yAxis: getAxisConfig(y, yDefinition, units),
         colorAxis: markers?.color
-          ? getAxisConfig(markers.color, filterData, units)
+          ? getAxisConfig(markers.color, colorDefinition, units)
           : {},
       }
-    }, [error, filterData, markers?.color, x, units, y])
+    }, [
+      error,
+      loadingDef,
+      xDefinition,
+      yDefinition,
+      colorDefinition,
+      markers?.color,
+      x,
+      units,
+      y,
+    ])
 
     const setXFilter = useSetFilter(xParsed.quantity)
     const setYFilter = useSetFilter(yParsed.quantity)
@@ -188,11 +206,11 @@ export const WidgetScatterPlot = React.memo(
     }, [xParsed, yParsed, colorParsed])
 
     useEffect(() => {
-      setLoading(true)
+      setLoadingData(true)
     }, [required, pagination])
 
     const hitsCallback = useCallback(() => {
-      setLoading(false)
+      setLoadingData(false)
     }, [])
 
     // Fetch the data using the useHits hook that automatically applies the
@@ -437,6 +455,34 @@ export const WidgetScatterPlot = React.memo(
       setFloat(false)
     }, [])
 
+    let component
+    if (error) {
+      component = (
+        <Alert severity='error' className={styles.alert}>
+          {error}
+        </Alert>
+      )
+    } else if (loadingData || loadingDef) {
+      component = <Placeholder margin={0} variant='rect' />
+    } else {
+      component = (
+        <PlotScatter
+          data={data}
+          xAxis={xAxis}
+          yAxis={yAxis}
+          colorAxis={colorAxis}
+          discrete={discrete}
+          autorange={autorange}
+          onSelected={handleSelected}
+          onDeselect={handleDeselect}
+          dragMode={drag_mode}
+          onNavigateToEntry={handleNavigated}
+          data-testid={id}
+          ref={canvas}
+        />
+      )
+    }
+
     return (
       <Floatable className={className} float={float} onFloat={handleFloat}>
         <Widget
@@ -447,26 +493,7 @@ export const WidgetScatterPlot = React.memo(
           actions={actions}
           className={styles.widget}
         >
-          {error ? (
-            <Alert severity='error' className={styles.alert}>
-              {error}
-            </Alert>
-          ) : (
-            <PlotScatter
-              data={loading ? undefined : data}
-              xAxis={xAxis}
-              yAxis={yAxis}
-              colorAxis={colorAxis}
-              discrete={discrete}
-              autorange={autorange}
-              onSelected={handleSelected}
-              onDeselect={handleDeselect}
-              dragMode={drag_mode}
-              onNavigateToEntry={handleNavigated}
-              data-testid={id}
-              ref={canvas}
-            />
-          )}
+          {component}
         </Widget>
       </Floatable>
     )

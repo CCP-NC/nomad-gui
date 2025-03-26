@@ -23,7 +23,7 @@ import React, {useCallback, useMemo} from 'react'
 
 import {useBoolState} from '../../../hooks'
 import {Action, ActionHeader, Actions} from '../../Actions'
-import FilterTitle from '../FilterTitle'
+import {MetainfoTitle} from '../MetainfoTitle'
 import {useSearchContext} from '../SearchContext'
 
 /**
@@ -98,7 +98,7 @@ const WidgetHeader = React.memo(
             onMouseDown={handleMouseDown}
             onMouseUp={handleMouseUp}
           >
-            <FilterTitle
+            <MetainfoTitle
               variant='subtitle2'
               quantity={quantity}
               label={label}

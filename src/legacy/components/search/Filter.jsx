@@ -23,6 +23,7 @@ import {
   getDatatype,
   getDeserializer,
   getDisplayLabel,
+  getLabel,
   getSerializer,
   multiTypes,
   parseQuantityName,
@@ -43,7 +44,6 @@ export class Filter {
   exclusive
   unit
   dtype
-  customSerialization
   serializerExact
   serializerPretty
   dimension
@@ -74,7 +74,6 @@ export class Filter {
    *      name corresponds to a metainfo name the description is read directly
    *      from the metainfo.
    *  - quantity: The quantity that this filter targets in the metainfo.
-   *  - schema: The schema in which the filter quantity is defined in
    *  - placeholder: Placeholder displayed for this filter in input fields.
    *  - multiple: Whether the user can simultaneously provide multiple values for
    *      this filter.
@@ -109,22 +108,16 @@ export class Filter {
    *      itself. E.g. toggling the exclusive search for elements is a global
    *      filter that does not correspond to any metainfo and only affects how
    *      the element search is performed.
-   *  - customSerialization:
-   *  - serializerExact: Function that serializes the value of the filter in an exact way.
-   *      Used to e.g. serialize the filter value for the URL.
-   *  - serializerPretty: Function that serializes the value for displaying it in the GUI.
-   *      May e.g. contain less decimals and not be serializable in the URL.
-   *  - deserializer: Function that deserializes the value from the URL and from
-   *      user input.
    *  - aggregatable: Indicates whether this filter can be used in term aggregations.
    *  - widget: Object that determines the default widget for this filter.
-   * @param {Filter} parent Optional parent filter
+   * @param {Filter | undefined} parent Optional parent filter
    */
   constructor(def, params, parent) {
     this.def = def
     this.name = params?.name || def?.name
     this.quantity = params?.quantity || def?.quantity
-    this.schema = params?.schema || def?.schema
+    const parsed = parseQuantityName(this.quantity)
+    this.schema = parsed.schema
 
     function getRepeatsSection(def) {
       return isNil(def?.repeats) ? false : def.repeats
@@ -134,20 +127,14 @@ export class Filter {
       return getRepeatsSection(def)
     }
 
-    this.dtype = params?.dtype || getDatatype(def)
+    this.dtype = getDatatype(params)
     this.shape = params?.shape || params?.shape
     this.description = params?.description || def?.description
     this.unit = params?.unit || def?.unit
     this.dimension = def?.unit
       ? new Unit(def?.unit).dimension()
       : 'dimensionless'
-    function getLabel(quantity) {
-      if (isNil(quantity)) return ''
-      const {path} = parseQuantityName(quantity)
-      return capitalize(split(path, '.').slice(-1)[0].replace(/_/g, ' '))
-    }
-    this.label =
-      params?.label || getDisplayLabel(def) || getLabel(this.quantity)
+    this.label = params?.label || getDisplayLabel(def) || getLabel(parsed.path)
     this.parent = parent
     this.group = params.group
     this.placeholder = params?.placeholder
@@ -175,13 +162,9 @@ export class Filter {
     this.scalar = isEmpty(def?.shape)
     this.global = params?.global === undefined ? false : params?.global
     this.section = !isNil(def?.nested)
-    this.customSerialization = !!params?.serializerExact
-    this.serializerExact =
-      params?.serializerExact || getSerializer(this.dtype, false)
-    this.serializerPretty =
-      params?.serializerPretty || getSerializer(this.dtype, true)
-    this.deserializer =
-      params?.deserializer || getDeserializer(this.dtype, this.dimension)
+    this.serializerExact = getSerializer(this.dtype, false)
+    this.serializerPretty = getSerializer(this.dtype, true)
+    this.deserializer = getDeserializer(this.dtype, this.dimension)
     this.aggregatable =
       params?.aggregatable === undefined ? false : params?.aggregatable
     this.widget =

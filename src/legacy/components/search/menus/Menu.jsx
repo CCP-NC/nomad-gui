@@ -37,7 +37,7 @@ import React, {Children, isValidElement, useCallback, useContext} from 'react'
 
 import {Action, ActionHeader, Actions} from '../../Actions'
 import Scrollable from '../../visualization/Scrollable'
-import FilterTitle from '../FilterTitle'
+import {MetainfoTitle} from '../MetainfoTitle'
 import {useSearchContext} from '../SearchContext'
 
 // The menu animations use a transition on the 'transform' property. Notice that
@@ -359,7 +359,7 @@ export const MenuItem = React.memo(
       <ListItemText
         sx={{marginLeft: theme.spacing(level * levelIndent)}}
         primaryTypographyProps={{color: opened ? 'primary' : 'initial'}}
-        primary={<FilterTitle label={title} />}
+        primary={<MetainfoTitle label={title} />}
         data-testid={`menu-item-label-${id}`}
       />
     )

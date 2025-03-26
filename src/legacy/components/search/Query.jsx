@@ -35,7 +35,7 @@ import {
   SourceJsonCode,
 } from '../buttons/SourceDialogButton'
 import Ellipsis from '../visualization/Ellipsis'
-import FilterTitle from './FilterTitle'
+import {MetainfoTitle} from './MetainfoTitle'
 import {useSearchContext} from './SearchContext'
 
 /**
@@ -103,7 +103,7 @@ export const QueryChipGroup = React.memo(({quantity, className, children}) => {
   const styles = useQueryChipGroupStyles()
   return (
     <div className={clsx(className, styles.root)}>
-      <FilterTitle
+      <MetainfoTitle
         quantity={quantity}
         variant='caption'
         sx={{
@@ -190,11 +190,7 @@ export const QueryCurlyBracketRight = React.memo((props) => {
 const createChips = (name, filterValue, onDelete, filterData, units) => {
   if (isNil(filterValue)) return []
 
-  const {
-    serializerPretty: serializer,
-    customSerialization,
-    queryMode,
-  } = filterData[name]
+  const {serializerPretty: serializer, queryMode} = filterData[name]
   const isArray = Array.isArray(filterValue)
   const isSet = filterValue instanceof Set
   const isObj = isPlainObject(filterValue)
@@ -205,12 +201,7 @@ const createChips = (name, filterValue, onDelete, filterData, units) => {
     <QueryChip key={label} label={label} onDelete={onDelete} single={single} />
   )
 
-  if (customSerialization) {
-    chips.push({
-      comp: createChip(serializer(filterValue), () => onDelete(undefined)),
-      op,
-    })
-  } else if (isArray || isSet) {
+  if (isArray || isSet) {
     Array.from(filterValue).forEach((value, index) => {
       chips.push({
         comp: createChip(serializer(value, units), () => {
@@ -229,15 +220,14 @@ const createChips = (name, filterValue, onDelete, filterData, units) => {
     })
   } else if (isObj) {
     const createRangeChip = (label, comparison) => {
-      const content = `${comparison} ${serializer(filterValue[label], units)}`
       if (!isNil(filterValue[label])) {
+        const content = `${comparison} ${serializer(filterValue[label], units)}`
         let newValue = {...filterValue}
         delete newValue[label]
         newValue = isEmpty(newValue) ? undefined : newValue
         chips.push({comp: createChip(content, () => onDelete(newValue)), op})
       }
     }
-
     createRangeChip('gte', '>=')
     createRangeChip('gt', '>')
     createRangeChip('lte', '<=')

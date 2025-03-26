@@ -24,8 +24,8 @@ import {DType} from '../../../utils'
 import {ActionSelect} from '../../Actions'
 import {scales} from '../../plotting/common'
 import {useSearchContext} from '../SearchContext'
-import {InputMetainfo} from '../input/InputMetainfo'
-import {PeriodicTable} from '../input/InputPeriodicTable'
+import InputPeriodicTable from '../input/InputPeriodicTable'
+import {InputSearchQuantity} from '../input/InputSearchQuantity'
 import {InputTextField} from '../input/InputText'
 import {Widget, schemaWidget} from './Widget'
 import {WidgetEditDialog, WidgetEditGroup, WidgetEditOption} from './WidgetEdit'
@@ -72,11 +72,11 @@ export const WidgetPeriodicTable = React.memo(
           />
         }
       >
-        <PeriodicTable
-          quantity={search_quantity}
+        <InputPeriodicTable
+          searchQuantity={search_quantity}
           scale={scale}
-          anchored={true}
           visible={true}
+          showHeader={false}
           // Can't use the same aggregation identifier as the periodic table in the
           // filter menu: due to rendering order the aggregation may otherwise get
           // turned off when menu is not open.
@@ -167,16 +167,15 @@ export const WidgetPeriodicTableEdit = React.memo((props) => {
     >
       <WidgetEditGroup title='Elements'>
         <WidgetEditOption>
-          <InputMetainfo
+          <InputSearchQuantity
             label='Search quantity'
             value={settings.search_quantity}
             error={errors.search_quantity}
             onChange={(value) => handleChange('search_quantity', value)}
             onSelect={(value) => handleAccept('search_quantity', value)}
             onError={(value) => handleError('search_quantity', value)}
-            dtypes={dtypes}
-            dtypesRepeatable={dtypes}
-            disableNonAggregatable
+            dtype={dtypes}
+            aggregatable
           />
         </WidgetEditOption>
         <WidgetEditOption>

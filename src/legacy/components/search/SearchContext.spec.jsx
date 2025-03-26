@@ -22,7 +22,7 @@ import React from 'react'
 import {WrapperDefault} from '../conftest.spec'
 import {Quantity} from '../units/Quantity'
 import {Filter} from './Filter'
-import {SearchContextRaw, useSearchContext} from './SearchContext'
+import {SearchContext, useSearchContext} from './SearchContext'
 import {SearchSuggestion, SuggestionType} from './SearchSuggestion'
 import {WrapperSearch} from './conftest.spec'
 
@@ -32,11 +32,7 @@ import {WrapperSearch} from './conftest.spec'
 const Wrapper = (props) => {
   return (
     <WrapperDefault>
-      <SearchContextRaw
-        resource='entries'
-        id='entries'
-        {...props}
-      ></SearchContextRaw>
+      <SearchContext resource='entries' id='entries' {...props}></SearchContext>
     </WrapperDefault>
   )
 }

@@ -15,9 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Box} from '@mui/material'
-import {makeStyles} from '@mui/styles'
-import clsx from 'clsx'
+import {Alert, Box} from '@mui/material'
 import {getTime, isValid} from 'date-fns'
 import {isNil} from 'lodash'
 import PropTypes from 'prop-types'
@@ -31,11 +29,12 @@ import React, {
 } from 'react'
 
 import useUnitContext from '../../../../components/units/useUnitContext'
-import {DType, formatNumber} from '../../../utils'
+import {DType, formatNumber, parseJMESPath} from '../../../utils'
 import PlotHistogram from '../../plotting/PlotHistogram'
 import {getAxisConfig, getInterval} from '../../plotting/common'
 import {Quantity} from '../../units/Quantity'
 import {Unit} from '../../units/Unit'
+import Placeholder from '../../visualization/Placeholder'
 import {useSearchContext} from '../SearchContext'
 import InputHeader from './InputHeader'
 import {inputSectionContext} from './InputNestedObject'
@@ -44,39 +43,55 @@ import {inputSectionContext} from './InputNestedObject'
  * Component for displaying a numerical range as a slider/histogram together
  * with query input possibility.
  */
-const useStyles = makeStyles((theme) => ({
-  root: {
-    width: '100%',
-    height: '100%',
-  },
-  histogram: {},
-}))
-
-export const Histogram = React.memo(
+const InputHistogram = React.memo(
   ({
+    title,
     x,
     y,
+    description,
     nSteps = 20,
     visible,
     nBins = 30,
-    showStatistics,
-    disableXTitle,
+    showHeader = true,
+    showInput = true,
+    showStatistics = true,
+    disableXTitle = false,
     autorange,
-    showInput,
     aggId = 'default',
     className,
-    classes,
+    height,
     'data-testid': testID = 'inputrange',
   }) => {
-    const {filterData, useAgg, useFilterState} = useSearchContext()
+    const {
+      useSearchQuantityDefinition,
+      useAgg,
+      useFilterState,
+      useIsStatisticsEnabled,
+    } = useSearchContext()
+    const {quantity} = parseJMESPath(x?.search_quantity)
+    const {
+      searchQuantityDefinition,
+      loading: loadingDefinition,
+      errorDefinition,
+    } = useSearchQuantityDefinition(quantity)
+    const isStatisticsEnabled = useIsStatisticsEnabled()
+    const {units} = useUnitContext()
+    const [scaleState, setScaleState] = useState(
+      y?.scale || searchQuantityDefinition?.scale,
+    )
+    const dtype = searchQuantityDefinition?.dtype
+    const isTime = dtype === DType.Timestamp
+    const autorangeFinal = isNil(autorange) ? isTime : autorange
+    showStatistics = isStatisticsEnabled && showStatistics
+
+    nBins = isNil(nBins) ? 30 : nBins
     const sectionContext = useContext(inputSectionContext)
     const repeats = sectionContext?.repeats
-    const styles = useStyles({classes})
     const [filter, setFilter] = useFilterState(x.search_quantity)
     const [minLocal, setMinLocal] = useState()
     const [maxLocal, setMaxLocal] = useState()
     const [plotData, setPlotData] = useState({xAxis: x, yAxis: y})
-    const loading = useRef(false)
+    const loadingData = useRef(false)
     const firstRender = useRef(true)
     const validRange = useRef()
     const rangeChanged = useRef(false)
@@ -89,13 +104,22 @@ export const Histogram = React.memo(
     const [maxInclusive, setMaxInclusive] = useState(true)
     const highlight = Boolean(filter)
 
+    // Create final axis configs for the histogram
+    const xAxis = useMemo(
+      () => getAxisConfig(x, searchQuantityDefinition, units),
+      [x, searchQuantityDefinition, units],
+    )
+    const yAxis = useMemo(() => ({...y, scale: scaleState}), [scaleState, y])
+
+    // Determine the description and title
+    const descFinal = description || searchQuantityDefinition?.description || ''
+    const labelFinal = title || searchQuantityDefinition?.label
+
     // Determine the description and units
-    const def = filterData[x.search_quantity]
     const unitStorage = useMemo(() => {
-      return new Unit(def?.unit || 'dimensionless')
-    }, [def])
+      return new Unit(searchQuantityDefinition?.unit || 'dimensionless')
+    }, [searchQuantityDefinition])
     const discretization = x.dtype === DType.Int ? 1 : undefined
-    const isTime = x.dtype === DType.Timestamp
     const firstLoad = useRef(true)
 
     // We need to set a valid initial input state: otherwise the component thinks
@@ -132,9 +156,9 @@ export const Histogram = React.memo(
           ? filter
           : filter instanceof Quantity
           ? filter.to(unitStorage)
-          : new Quantity(filter, x.unit).to(unitStorage)
+          : new Quantity(filter, xAxis.unit).to(unitStorage)
       },
-      [isTime, x.unit, unitStorage],
+      [isTime, xAxis.unit, unitStorage],
     )
 
     // Aggregation when the statistics are enabled: a histogram aggregation with
@@ -163,7 +187,7 @@ export const Histogram = React.memo(
       } else {
         // Is zoom is not disabled, the current filter defines the histogram
         // boundary.
-        if (autorange) {
+        if (autorangeFinal) {
           extended_bounds = filterBounds
           exclude_from_search = false
         } else {
@@ -201,12 +225,13 @@ export const Histogram = React.memo(
             exclude_from_search,
             extended_bounds,
           }
-    }, [filter, fromDisplayUnit, isTime, discretization, nBins, autorange])
+    }, [filter, fromDisplayUnit, isTime, discretization, nBins, autorangeFinal])
     const agg = useAgg(
       x.search_quantity,
       visible && showStatistics,
       `${aggId}_histogram`,
       aggHistogramConfig,
+      !!searchQuantityDefinition,
     )
     useEffect(() => {
       if (!isNil(agg)) {
@@ -276,29 +301,29 @@ export const Histogram = React.memo(
       }
       const rangeSI = maxLocal - minLocal
       const range = new Quantity(rangeSI, unitStorage.toDelta())
-        .to(x.unit)
+        .to(xAxis.unit)
         .value()
-      const intervalCustom = getInterval(range, nSteps, x.dtype)
-      return new Quantity(intervalCustom, x.unit).to(unitStorage).value()
+      const intervalCustom = getInterval(range, nSteps, xAxis.dtype)
+      return new Quantity(intervalCustom, xAxis.unit).to(unitStorage).value()
     }, [
       maxLocal,
       minLocal,
       discretization,
       nSteps,
-      x.dtype,
-      x.unit,
+      xAxis.dtype,
+      xAxis.unit,
       unitStorage,
     ])
 
     // When filter changes, the plot data should not be updated.
     useEffect(() => {
-      if (autorange) loading.current = true
-    }, [filter, autorange])
+      if (autorangeFinal) loadingData.current = true
+    }, [filter, autorangeFinal])
 
     // Once the aggregation data arrives, the plot data can be updated.
     useEffect(() => {
       if (!isNil(agg)) {
-        loading.current = false
+        loadingData.current = false
       }
     }, [agg])
 
@@ -306,31 +331,30 @@ export const Histogram = React.memo(
     // Essentially this syncs the axis limits and data so that they are updated
     // simultaneously.
     useEffect(() => {
-      if (loading.current || isNil(agg?.data)) {
+      if (loadingData.current || isNil(agg?.data)) {
         return
       }
-
       setPlotData({
         xAxis: {
-          ...x,
+          ...xAxis,
           unitStorage: unitStorage,
           min: minLocal,
           max: maxLocal,
         },
-        yAxis: y,
+        yAxis: yAxis,
         step: stepHistogram,
         data: agg.data,
       })
     }, [
-      loading,
+      loadingData,
       nBins,
       agg,
       minLocal,
       maxLocal,
       stepHistogram,
       unitStorage,
-      x,
-      y,
+      xAxis,
+      yAxis,
     ])
 
     // Function for converting search values into the currently selected unit
@@ -338,10 +362,12 @@ export const Histogram = React.memo(
     const toInternal = useCallback(
       (filter) => {
         return !isTime && unitStorage
-          ? formatNumber(new Quantity(filter, unitStorage).to(x.unit).value())
+          ? formatNumber(
+              new Quantity(filter, unitStorage).to(xAxis.unit).value(),
+            )
           : filter
       },
-      [unitStorage, isTime, x.unit],
+      [unitStorage, isTime, xAxis.unit],
     )
 
     // If no filter has been specified by the user, the range is automatically
@@ -358,7 +384,7 @@ export const Histogram = React.memo(
       // Helper functions for determining the min/max boundaries.
       const limit = (global, filter, min) => {
         const func = min ? Math.min : Math.max
-        if (autorange) {
+        if (autorangeFinal) {
           return filter
         } else {
           return func(global, filter)
@@ -422,9 +448,9 @@ export const Histogram = React.memo(
       filter,
       unitStorage,
       toInternal,
-      def,
+      searchQuantityDefinition,
       isTime,
-      autorange,
+      autorangeFinal,
     ])
 
     // Returns whether the given range is an acceptable value to be queried and
@@ -442,7 +468,7 @@ export const Histogram = React.memo(
     // Handles changes in the min input
     const handleMinChange = useCallback(
       (value) => {
-        if (autorange) loading.current = true
+        if (autorangeFinal) loadingData.current = true
         let val
         if (isTime) {
           value.setSeconds(0, 0)
@@ -455,14 +481,14 @@ export const Histogram = React.memo(
         setMaxError()
         setMinError()
       },
-      [isTime, autorange],
+      [isTime, autorangeFinal],
     )
 
     // Handles changes in the max input
     const handleMaxChange = useCallback(
       (value) => {
-        if (autorange) loading.current = true
-        loading.current = true
+        if (autorangeFinal) loadingData.current = true
+        loadingData.current = true
         let val
         if (isTime) {
           value.setSeconds(0, 0)
@@ -475,7 +501,7 @@ export const Histogram = React.memo(
         setMaxError()
         setMinError()
       },
-      [isTime, autorange],
+      [isTime, autorangeFinal],
     )
 
     // Called when min values are submitted through the input field
@@ -572,7 +598,7 @@ export const Histogram = React.memo(
     // handleRangeCommit.
     const handleRangeChange = useCallback(
       (event, value, validate = true) => {
-        if (autorange) loading.current = true
+        if (autorangeFinal) loadingData.current = true
         const valid = !validate || validateRange(value)
         if (valid) {
           rangeChanged.current = true
@@ -586,7 +612,7 @@ export const Histogram = React.memo(
           setMinError()
         }
       },
-      [validateRange, validRange, toInternal, autorange],
+      [validateRange, validRange, toInternal, autorangeFinal],
     )
 
     // Handle min input field blur: only if the input has changed, the filter will
@@ -601,8 +627,19 @@ export const Histogram = React.memo(
       if (maxInputChanged.current) handleMaxSubmit(maxInput)
     }, [maxInput, handleMaxSubmit, maxInputChanged])
 
-    return (
-      <div className={clsx(className, styles.root)} data-testid={testID}>
+    let component
+    if (errorDefinition) {
+      component = <Alert severity='error'>{error}</Alert>
+    } else if (loadingDefinition) {
+      component = (
+        <Placeholder
+          variant='rect'
+          data-testid={`${testID}-placeholder`}
+          margin={0}
+        />
+      )
+    } else {
+      component = (
         <PlotHistogram
           bins={plotData?.data}
           xAxis={plotData?.xAxis}
@@ -625,7 +662,6 @@ export const Histogram = React.memo(
           onMaxChange={handleMaxChange}
           onMinSubmit={handleMinSubmit}
           onMaxSubmit={handleMaxSubmit}
-          classes={{histogram: classes?.histogram}}
           onClick={(event, value) => {
             handleRangeChange(event, value, false)
             handleRangeCommit(event, value)
@@ -638,96 +674,25 @@ export const Histogram = React.memo(
           maxLocal={maxLocal}
           showInput={showInput}
           stepSlider={stepSlider}
+          height={height}
           disableHistogram={!showStatistics}
           disableXTitle={disableXTitle}
           data-testid={`${testID}-histogram`}
         />
-      </div>
-    )
-  },
-)
-
-Histogram.propTypes = {
-  x: PropTypes.object,
-  y: PropTypes.object,
-  /* Target number of steps for the slider that is shown when statistics are
-   * disabled. The actual number may vary, as the step is chosen to be a
-   * human-readable value that depends on the range and the unit. */
-  nSteps: PropTypes.number,
-  /* Number of bins for the histogram (and the slider) when statistics are
-   * enabled. */
-  nBins: PropTypes.number,
-  visible: PropTypes.bool,
-  /* Whether to show advanced statistics */
-  showStatistics: PropTypes.bool,
-  /* Whether the x title is disabled */
-  disableXTitle: PropTypes.bool,
-  /* Set the range automatically according to data. */
-  autorange: PropTypes.bool,
-  /* Show the input fields for min and max value */
-  showInput: PropTypes.bool,
-  aggId: PropTypes.string,
-  className: PropTypes.string,
-  classes: PropTypes.object,
-  'data-testid': PropTypes.string,
-}
-
-/**
- * A small wrapper around Range for use in the filter menus.
- */
-const useInputHistogramStyles = makeStyles((theme) => ({
-  root: {
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  histogram: {
-    height: '8rem',
-  },
-}))
-
-const InputHistogram = React.memo(
-  ({
-    title,
-    x,
-    y,
-    description,
-    nSteps = 20,
-    visible,
-    nBins = 30,
-    showHeader = true,
-    showInput = true,
-    showStatistics = true,
-    autorange,
-    aggId = 'default',
-    className,
-    'data-testid': testID = 'inputrange',
-  }) => {
-    const {filterData, useIsStatisticsEnabled} = useSearchContext()
-    const isStatisticsEnabled = useIsStatisticsEnabled()
-    const {units} = useUnitContext()
-    const styles = useInputHistogramStyles()
-    const [scaleState, setScaleState] = useState(
-      y?.scale || filterData[x?.search_quantity].scale,
-    )
-    const dtype = filterData[x.search_quantity].dtype
-    const isTime = dtype === DType.Timestamp
-    const autorangeFinal = isNil(autorange) ? isTime : autorange
-    showStatistics = isStatisticsEnabled && showStatistics
-
-    // Create final axis configs for the histogram
-    const xAxis = useMemo(
-      () => getAxisConfig(x, filterData, units),
-      [x, filterData, units],
-    )
-    const yAxis = useMemo(() => ({...y, scale: scaleState}), [scaleState, y])
-
-    // Determine the description and title
-    const def = filterData[x.search_quantity]
-    const descFinal = description || def?.description || ''
-    const labelFinal = title || def?.label
+      )
+    }
 
     return (
-      <div className={clsx(styles.root, className)}>
+      <Box
+        sx={{
+          height: '100%',
+          width: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          minHeight: 0, // added min-height: 0 to prevent relayouting when within flexbox
+        }}
+        className={className}
+      >
         {showHeader ? (
           <InputHeader
             label={labelFinal}
@@ -741,21 +706,8 @@ const InputHistogram = React.memo(
         ) : (
           <Box marginTop={1.5} />
         )}
-        <Histogram
-          x={xAxis}
-          y={yAxis}
-          nSteps={nSteps}
-          visible={visible}
-          nBins={nBins}
-          showStatistics={showStatistics}
-          disableXTitle
-          autorange={autorangeFinal}
-          showInput={showInput}
-          aggId={aggId}
-          classes={{histogram: styles.histogram}}
-          data-testid={testID}
-        />
-      </div>
+        {component}
+      </Box>
     )
   },
 )
@@ -771,7 +723,9 @@ InputHistogram.propTypes = {
   showHeader: PropTypes.bool,
   showInput: PropTypes.bool,
   showStatistics: PropTypes.bool,
+  disableXTitle: PropTypes.bool,
   autorange: PropTypes.bool,
+  histogramHeight: PropTypes.string,
   aggId: PropTypes.string,
   className: PropTypes.string,
   'data-testid': PropTypes.string,

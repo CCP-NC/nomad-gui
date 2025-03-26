@@ -15,13 +15,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Typography} from '@mui/material'
 import PropTypes from 'prop-types'
 import React, {useContext, useMemo} from 'react'
 
 import useUnitContext from '../../../components/units/useUnitContext'
 import {DefinitionTitle} from '../DefinitionTitle'
 import {Unit} from '../units/Unit'
+import {MetainfoDescription} from './MetainfoDescription'
 import {useSearchContext} from './SearchContext'
 import {inputSectionContext} from './input/InputNestedObject'
 
@@ -30,7 +30,7 @@ import {inputSectionContext} from './input/InputNestedObject'
  * context. By default the label, description and unit are automatically
  * retrieved from the filter config.
  */
-const FilterTitle = React.memo(
+export const MetainfoTitle = React.memo(
   ({quantity, label, description, unit, disableUnit, ...rest}) => {
     const {filterData} = useSearchContext()
     const sectionContext = useContext(inputSectionContext)
@@ -61,14 +61,11 @@ const FilterTitle = React.memo(
       description || filterData[quantity]?.description || ''
     if (finalDescription && quantity) {
       finalDescription = (
-        <>
-          <Typography>{finalLabel}</Typography>
-          <b>Description: </b>
-          {finalDescription}
-          <br />
-          <b>Path: </b>
-          {quantity}
-        </>
+        <MetainfoDescription
+          quantity={quantity}
+          label={finalLabel}
+          description={finalDescription}
+        />
       )
     }
 
@@ -83,12 +80,10 @@ const FilterTitle = React.memo(
   },
 )
 
-FilterTitle.propTypes = {
+MetainfoTitle.propTypes = {
   quantity: PropTypes.string,
   label: PropTypes.string,
   description: PropTypes.string,
   unit: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
   disableUnit: PropTypes.bool,
 }
-
-export default FilterTitle

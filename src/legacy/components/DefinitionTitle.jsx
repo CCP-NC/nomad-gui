@@ -58,16 +58,15 @@ export const DefinitionTitle = React.memo(
         enterNextDelay={400}
         {...(TooltipProps || {})}
       >
-        <Box sx={rootSx}>
-          <Typography
-            noWrap={noWrap}
-            variant={variant}
-            onMouseDown={onMouseDown}
-            onMouseUp={onMouseUp}
-          >
-            <Ellipsis>{label}</Ellipsis>
-          </Typography>
-        </Box>
+        <Typography
+          noWrap={noWrap}
+          variant={variant}
+          onMouseDown={onMouseDown}
+          onMouseUp={onMouseUp}
+          sx={rootSx}
+        >
+          <Ellipsis>{label}</Ellipsis>
+        </Typography>
       </Tooltip>
     )
   },

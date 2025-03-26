@@ -22,7 +22,7 @@ import useUnitContext from '../../../../components/units/useUnitContext'
 import {ActionCheckbox, ActionSelect} from '../../Actions'
 import {getAxisConfig, scales} from '../../plotting/common'
 import {useSearchContext} from '../SearchContext'
-import {Histogram} from '../input/InputHistogram'
+import InputHistogram from '../input/InputHistogram'
 import {Widget} from './Widget'
 
 /**
@@ -31,15 +31,8 @@ import {Widget} from './Widget'
 export const autorangeDescription = 'Automatically center the view on the data'
 export const WidgetHistogram = React.memo(
   ({id, title, description, x, y, nbins, autorange, show_input, className}) => {
-    const {filterData, useSetWidget} = useSearchContext()
-    const {units} = useUnitContext()
+    const {useSetWidget} = useSearchContext()
     const setWidget = useSetWidget(id)
-
-    // Create final axis config for the plot
-    const xAxis = useMemo(
-      () => getAxisConfig(x, filterData, units),
-      [x, filterData, units],
-    )
 
     const handleEdit = useCallback(() => {
       setWidget((old) => {
@@ -82,14 +75,15 @@ export const WidgetHistogram = React.memo(
           </>
         }
       >
-        <Histogram
-          x={xAxis}
+        <InputHistogram
+          x={x}
           y={y}
           visible={true}
           nBins={nbins}
           anchored={true}
           autorange={autorange}
           showInput={show_input}
+          showHeader={false}
           showStatistics={true}
           aggId={id}
         />

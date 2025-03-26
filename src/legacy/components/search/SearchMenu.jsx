@@ -57,9 +57,12 @@ function createItems(items, visible) {
         break
       case 'histogram':
         Comp = InputHistogram
+        props.height = '8rem'
+        props.disableXTitle = true
         break
       case 'periodic_table':
         Comp = InputPeriodicTable
+        props.height = '30rem'
         break
       case 'nested_object':
         Comp = InputNestedObject

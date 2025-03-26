@@ -23,7 +23,7 @@ import React, {useCallback, useMemo, useState} from 'react'
 import {DType, formatNumber} from '../../../utils'
 import {render, screen} from '../../conftest.spec'
 import {Filter} from '../Filter'
-import {SearchContextRaw, useSearchContext} from '../SearchContext'
+import {SearchContext, useSearchContext} from '../SearchContext'
 import InputHistogram from './InputHistogram'
 
 // We set an initial mock for the SearchContext module
@@ -327,7 +327,7 @@ async function testSliderMove(
 function renderInputHistogram(config, filter) {
   const searchQuantities = {test: filter}
   render(
-    <SearchContextRaw
+    <SearchContext
       resource='entries'
       id='entries'
       initialSearchQuantities={searchQuantities}
@@ -337,6 +337,6 @@ function renderInputHistogram(config, filter) {
         x={{search_quantity: filter.quantity}}
         {...config}
       />
-    </SearchContextRaw>,
+    </SearchContext>,
   )
 }

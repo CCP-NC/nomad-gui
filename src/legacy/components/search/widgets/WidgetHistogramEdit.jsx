@@ -25,7 +25,7 @@ import {DType, isEmptyString, parseJMESPath, setDeep} from '../../../utils'
 import {scales} from '../../plotting/common'
 import UnitInput from '../../units/UnitInput'
 import {useSearchContext} from '../SearchContext'
-import {InputMetainfo} from '../input/InputMetainfo'
+import {InputSearchQuantity} from '../input/InputSearchQuantity'
 import {InputTextField} from '../input/InputText'
 import {schemaAxis, schemaAxisBase, schemaWidget} from './Widget'
 import {WidgetEditDialog, WidgetEditGroup, WidgetEditOption} from './WidgetEdit'
@@ -130,7 +130,7 @@ export const WidgetHistogramEdit = React.memo(({widget}) => {
     >
       <WidgetEditGroup title='x axis'>
         <WidgetEditOption>
-          <InputMetainfo
+          <InputSearchQuantity
             label='Search quantity'
             value={settings.x?.search_quantity}
             error={errors['x.search_quantity']}
@@ -142,8 +142,7 @@ export const WidgetHistogramEdit = React.memo(({widget}) => {
               handleAcceptQuantity('x.search_quantity', value)
             }
             onError={(value) => handleErrorQuantity('x.search_quantity', value)}
-            dtypes={dtypes}
-            dtypesRepeatable={dtypes}
+            dtype={dtypes}
           />
         </WidgetEditOption>
         <WidgetEditOption>

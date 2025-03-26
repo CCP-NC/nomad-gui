@@ -25,7 +25,7 @@ import {DType, isEmptyString, parseJMESPath, setDeep} from '../../../utils'
 import {scalesLimited} from '../../plotting/common'
 import UnitInput from '../../units/UnitInput'
 import {useSearchContext} from '../SearchContext'
-import {InputJMESPath} from '../input/InputMetainfo'
+import {InputJMESPath} from '../input/InputSearchQuantity'
 import {InputTextField} from '../input/InputText'
 import {schemaAxis, schemaMarkers, schemaWidget} from './Widget'
 import {
@@ -163,8 +163,7 @@ export const WidgetScatterPlotEdit = React.memo(({widget}) => {
             }
             error={errors['x.search_quantity']}
             onError={(value) => handleErrorQuantity('x.search_quantity', value)}
-            dtypes={dtypesNumeric}
-            dtypesRepeatable={dtypesNumeric}
+            dtype={dtypesNumeric}
           />
         </WidgetEditOption>
         <WidgetEditOption>
@@ -222,8 +221,7 @@ export const WidgetScatterPlotEdit = React.memo(({widget}) => {
             }
             error={errors['y.search_quantity']}
             onError={(value) => handleErrorQuantity('y.search_quantity', value)}
-            dtypes={dtypesNumeric}
-            dtypesRepeatable={dtypesNumeric}
+            dtype={dtypesNumeric}
           />
         </WidgetEditOption>
         <WidgetEditOption>
@@ -285,8 +283,7 @@ export const WidgetScatterPlotEdit = React.memo(({widget}) => {
             onError={(value) =>
               handleErrorQuantity('markers.color.search_quantity', value)
             }
-            dtypes={dtypesColor}
-            dtypesRepeatable={dtypesColor}
+            dtype={dtypesColor}
             optional
           />
         </WidgetEditOption>

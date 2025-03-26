@@ -17,7 +17,7 @@
  */
 import React from 'react'
 
-import FilterTitle from './FilterTitle'
+import {MetainfoTitle} from './MetainfoTitle'
 import {expectFilterTitle, renderSearchEntry} from './conftest.spec'
 
 test.each([
@@ -91,7 +91,7 @@ test.each([
     },
   ],
 ])('%s', async (name, input, output) => {
-  renderSearchEntry(<FilterTitle {...input} />)
+  renderSearchEntry(<MetainfoTitle {...input} />)
   await expectFilterTitle(
     output.quantity,
     output.label,

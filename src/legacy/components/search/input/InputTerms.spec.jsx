@@ -22,7 +22,7 @@ import React, {useMemo} from 'react'
 
 import {render, screen} from '../../conftest.spec'
 import {Filter} from '../Filter'
-import {SearchContextRaw} from '../SearchContext'
+import {SearchContext} from '../SearchContext'
 import {expectInputItem} from '../conftest.spec'
 import InputTerms from './InputTerms'
 
@@ -195,13 +195,13 @@ test.only('test item selection', async () => {
 function renderInputTerms(config, filter) {
   const searchQuantities = {test: filter}
   render(
-    <SearchContextRaw
+    <SearchContext
       resource='entries'
       id='entries'
       initialSearchQuantities={searchQuantities}
     >
       <InputTerms visible searchQuantity={filter.quantity} {...config} />
-    </SearchContextRaw>,
+    </SearchContext>,
   )
 }
 

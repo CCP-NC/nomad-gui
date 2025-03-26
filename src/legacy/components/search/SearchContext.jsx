@@ -17,7 +17,6 @@
  */
 import {Box, Link} from '@mui/material'
 import {makeStyles} from '@mui/styles'
-import compose from 'compose-function'
 import jmespath from 'jmespath'
 import {
   cloneDeep,
@@ -77,7 +76,7 @@ import {addColumnDefaults, combinePagination} from '../datatable/Datatable'
 import {Quantity} from '../units/Quantity'
 import {Unit} from '../units/Unit'
 import UploadStatusIcon from '../uploads/UploadStatusIcon'
-import {withSearchQuantities} from './FilterRegistry'
+import {Filter} from './Filter'
 import {SearchSuggestion} from './SearchSuggestion'
 import {inputSectionContext} from './input/InputNestedObject'
 import {getWidgetsObject} from './widgets/Widget'
@@ -120,7 +119,7 @@ const debounceTime = 450
  * it actually changes the state of that component or not.
  */
 export const searchContext = React.createContext()
-export const SearchContextRaw = React.memo(
+export const SearchContext = React.memo(
   ({
     resource,
     initialFiltersLocked,
@@ -395,6 +394,8 @@ export const SearchContextRaw = React.memo(
       useSetPagination,
       usePaginationState,
       useAgg,
+      useSearchQuantityDefinition,
+      useParseQuery,
       useAggs,
       useSetAggsResponse,
       useSetFilters,
@@ -1082,7 +1083,13 @@ export const SearchContextRaw = React.memo(
        * @returns {object} An object containing the aggregation results: the layout is
        * specific for each aggregation type.
        */
-      const useAgg = (name, update, id = 'default', config = undefined) => {
+      const useAgg = (
+        name,
+        update,
+        id = 'default',
+        config = undefined,
+        active = true,
+      ) => {
         const key = useMemo(() => `${name}:${id}`, [name, id])
         const setAgg = useSetRecoilState(aggsFamily(key))
         const aggResponse = useRecoilValue(aggsResponseFamily(key))
@@ -1093,6 +1100,7 @@ export const SearchContextRaw = React.memo(
         // trigger any required API calls that also return the aggregation
         // response that is returned by this hook.
         useEffect(() => {
+          if (!active) return
           const defaults = filtersData[name]?.aggs?.[config?.type]
           const finalConfig = {
             update: update,
@@ -1100,9 +1108,86 @@ export const SearchContextRaw = React.memo(
             ...config,
           }
           setAgg(finalConfig)
-        }, [name, update, setAgg, config, filtersData])
+        }, [name, update, setAgg, config, filtersData, active])
 
         return aggResponse
+      }
+
+      /**
+       * Hook for getting a search quantity definition. If the quantity
+       * definition does not exist in the current context, it will be fetched
+       * using the API.
+       */
+      const useSearchQuantityDefinition = (name) => {
+        const [filtersData, setFiltersData] = useRecoilState(filtersDataState)
+        const [error, setError] = useState()
+        const [searchQuantityDefinition, setSearchQuantityDefinition] =
+          useState(filtersData[name])
+        const isSet = useRef(!!searchQuantityDefinition)
+
+        // If the search quantity definition does not yet exist, fetch it from
+        // the API.
+        useEffect(() => {
+          if (name && !searchQuantityDefinition) {
+            fetchSearchQuantityDefinition(name, api)
+              .then((definition) => {
+                if (definition) {
+                  setFiltersData((old) => ({...old, [name]: definition}))
+                } else {
+                  setError('Could not fetch search quantity.')
+                }
+              })
+              .catch((error) => {
+                console.log(error)
+                setError('Could not fetch search quantity.')
+              })
+          }
+          // eslint-disable-next-line react-hooks/exhaustive-deps
+        }, [])
+
+        // If the filter data changes and the search quantity is not set, update it.
+        useEffect(() => {
+          if (!isSet.current && filtersData[name]) {
+            setSearchQuantityDefinition(filtersData[name])
+            isSet.current = true
+          }
+        }, [name, filtersData])
+
+        return {
+          searchQuantityDefinition,
+          loading: !searchQuantityDefinition && name && !error,
+          error,
+        }
+      }
+
+      /**
+       * Hook that returns a function for parsing a single filter key, value pair
+       * into a form that is supported by the GUI. The parsing depends on the
+       * SearchContext as filters may define a custom deserialization function and
+       * only certain filters may be available.
+       * */
+      const useParseQuery = () => {
+        const [filtersData, setFiltersData] = useRecoilState(filtersDataState)
+        return useCallback(
+          async (key, value, path, multiple) => {
+            const definition =
+              filtersData[key] ||
+              (await fetchSearchQuantityDefinition(key, api))
+            setFiltersData((old) => ({...old, [key]: definition}))
+            return {
+              value: parseQuery(
+                key,
+                value,
+                {[key]: definition},
+                units,
+                path,
+                multiple,
+              ),
+              definition,
+            }
+          },
+          [filtersData, setFiltersData],
+        )
       }
 
       /**
@@ -1167,6 +1252,8 @@ export const SearchContextRaw = React.memo(
         useRemoveWidget,
         useResetWidgets,
         useAgg,
+        useSearchQuantityDefinition,
+        useParseQuery,
         useSetFilters,
         useUpdateFilter,
         useQuery,
@@ -1199,6 +1286,8 @@ export const SearchContextRaw = React.memo(
         useRequired: () => useRecoilValue(requiredState),
       }
     }, [
+      api,
+      units,
       resource,
       contextID,
       initialQuery,
@@ -1804,19 +1893,6 @@ export const SearchContextRaw = React.memo(
       }
 
       /**
-       * Hook that returns a function for parsing a single filter key, value pair
-       * into a form that is supported by the GUI. The parsing depends on the
-       * SearchContext as filters may define a custom deserialization function and
-       * only certain filters may be available.
-       * */
-      const useParseQuery = () => {
-        return useCallback(
-          (key, value, path, multiple) =>
-            parseQuery(key, value, filtersData, units, path, multiple),
-          [],
-        )
-      }
-      /**
        * Hook that returns a function for parsing an object containing filter
        * values into a form that is supported by the GUI. The parsing depends on
        * the SearchContext as filters may define a custom deserialization function
@@ -1832,6 +1908,7 @@ export const SearchContextRaw = React.memo(
       return {
         resource,
         columns,
+        id,
         rows,
         menu,
         filters,
@@ -1875,12 +1952,14 @@ export const SearchContextRaw = React.memo(
         useResults,
         useHits,
         useAgg,
+        useSearchQuantityDefinition,
         useAggCall,
         useSetFilters,
         useUpdateFilter,
       }
     }, [
       resource,
+      id,
       rows,
       columns,
       menu,
@@ -1920,6 +1999,8 @@ export const SearchContextRaw = React.memo(
       useApiQuery,
       useApiData,
       useAgg,
+      useSearchQuantityDefinition,
+      useParseQuery,
       useAggs,
       useQuery,
       useSetFilters,
@@ -1931,7 +2012,6 @@ export const SearchContextRaw = React.memo(
       setPagination,
       setResults,
       setApiData,
-      units,
       suggestionHistorySize,
       useSearchSuggestionsValue,
       useSetSearchSuggestions,
@@ -1943,7 +2023,7 @@ export const SearchContextRaw = React.memo(
   },
 )
 
-SearchContextRaw.propTypes = {
+SearchContext.propTypes = {
   resource: PropTypes.string,
   initialFiltersLocked: PropTypes.object,
   initialColumns: PropTypes.arrayOf(PropTypes.object),
@@ -1958,8 +2038,6 @@ SearchContextRaw.propTypes = {
   id: PropTypes.string,
   suggestionHistorySize: PropTypes.number,
 }
-
-export const SearchContext = compose(withSearchQuantities)(SearchContextRaw)
 
 /**
  * Hook for accessing the current SearchContext.
@@ -2068,7 +2146,7 @@ function convertQueryGUIToQS(query, filtersData, filterAbbreviations) {
     const filterPath = opKeys.has(key) ? path : fullPath
     const filterData = filtersData[filterPath]
     let newValue
-    if (isPlainObject(value) && !filterData.customSerialization) {
+    if (isPlainObject(value)) {
       newValue = {}
       for (const [keyInner, valueInner] of Object.entries(value)) {
         const valueConverted = convert(
@@ -2545,4 +2623,23 @@ function getFilterMaterialPath(path) {
     materialPath = `entries.${path}`
   }
   return materialPath
+}
+
+/**
+ * Fetches the search quantity definition by querying the API for search quantities.
+ *
+ * @async
+ * @param {string} name - The input value to search for.
+ * @param {Object} api - The API interface.
+ * @returns {Promise<Filter>} A promise that resolves to a Filter instance based on the first search result.
+ */
+async function fetchSearchQuantityDefinition(name, api) {
+  const response = await api.searchQuantities({
+    query: {input: name},
+    pagination: {page_size: 1, page: 1},
+  })
+  if (response?.length !== 1) {
+    throw Error(`Could not fetch search quantity definition for ${name}`)
+  }
+  return new Filter(undefined, response[0])
 }

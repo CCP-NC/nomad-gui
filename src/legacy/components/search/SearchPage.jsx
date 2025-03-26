@@ -52,6 +52,7 @@ const SearchPage = React.memo(({header}) => {
           flexGrow: 0,
           height: '100%',
           zIndex: 2,
+          paddingTop: 0.5,
         }}
       >
         <SearchMenu />
@@ -69,6 +70,7 @@ const SearchPage = React.memo(({header}) => {
             marginLeft: 2.5,
             marginRight: 2.5,
             paddingBottom: 3,
+            paddingTop: 0.5,
           }}
         >
           {header && <Box sx={{marginBottom: 2}}>{header}</Box>}

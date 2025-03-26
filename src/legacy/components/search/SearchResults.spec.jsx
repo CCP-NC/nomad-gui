@@ -20,7 +20,7 @@ import React, {useMemo} from 'react'
 import {DType} from '../../utils'
 import {render, screen} from '../conftest.spec'
 import {Filter} from './Filter'
-import {SearchContextRaw} from './SearchContext'
+import {SearchContext} from './SearchContext'
 import {SearchResults} from './SearchResults'
 
 // Use a mocked SearchContext
@@ -139,7 +139,7 @@ describe('test search columns', () => {
     ],
   ])('%s', async (name, column, expected_title, expected_value, sortable) => {
     render(
-      <SearchContextRaw
+      <SearchContext
         resource='entries'
         id='entries'
         initialSearchQuantities={{
@@ -178,7 +178,7 @@ describe('test search columns', () => {
         initialColumns={[column]}
       >
         <SearchResults />
-      </SearchContextRaw>,
+      </SearchContext>,
     )
     screen.getByText(expected_title)
     screen.getByText(expected_value)

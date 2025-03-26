@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Box} from '@mui/material'
+import {Alert, Box} from '@mui/material'
 import {makeStyles, useTheme} from '@mui/styles'
 import clsx from 'clsx'
 import {isNil, isNumber} from 'lodash'
@@ -87,17 +87,22 @@ const InputTerms = React.memo(
   }) => {
     const theme = useTheme()
     const {
-      filterData,
+      useSearchQuantityDefinition,
       useAgg,
       useAggCall,
       useFilterState,
       useIsStatisticsEnabled,
     } = useSearchContext()
+    const {
+      searchQuantityDefinition,
+      loading: loadingDefinition,
+      error: errorDefinition,
+    } = useSearchQuantityDefinition(searchQuantity)
     const isStatisticsEnabled = useIsStatisticsEnabled()
     const styles = useStyles({classes: classes, theme: theme})
     const [visibleOptions, setVisibleOptions] = useState()
     const [scaleState, setScaleState] = useState(
-      scale || filterData[searchQuantity]?.scale || 'linear',
+      scale || searchQuantityDefinition?.scale || 'linear',
     )
     showStatistics = isStatisticsEnabled && showStatistics
     const nOptions = isNumber(options) ? options : undefined
@@ -109,9 +114,9 @@ const InputTerms = React.memo(
     const fixedOptions = useMemo(
       () =>
         isNil(nOptions)
-          ? options || filterData[searchQuantity]?.options
+          ? options || searchQuantityDefinition?.options
           : undefined,
-      [nOptions, filterData, searchQuantity, options],
+      [nOptions, searchQuantityDefinition, options],
     )
 
     const nFixedOptions = fixedOptions && Object.keys(fixedOptions).length
@@ -120,12 +125,17 @@ const InputTerms = React.memo(
         ? 0
         : nOptions ||
           nFixedOptions ||
-          filterData[searchQuantity]?.aggs?.terms?.size ||
+          searchQuantityDefinition?.aggs?.terms?.size ||
           5
-    const placeholder = filterData[searchQuantity]?.placeholder || 'Type here'
+    const placeholder = searchQuantityDefinition?.placeholder || 'Type here'
     const [requestedAggSize, setRequestedAggSize] = useState(minSize)
     const incr = useState(increment || minSize)[0]
-    const [loading, setLoading] = useState(false)
+    const [loadingData, setLoadingData] = useState(false)
+
+    // If the number of options changes, we modify the amount of requested items
+    useEffect(() => {
+      setRequestedAggSize((old) => Math.max(old, minSize))
+    }, [minSize])
 
     // If a fixed list of options is used, we must restrict the aggregation return
     // values with 'include'. Otherwise the returned results may contain other
@@ -141,6 +151,7 @@ const InputTerms = React.memo(
       visible && !(nOptions === 0) && !(!showStatistics && fixedOptions),
       'scroll',
       aggConfig,
+      !loadingDefinition,
     )
     const aggCall = useAggCall(searchQuantity, 'scroll')
     const receivedAggSize = agg?.data?.length
@@ -210,13 +221,13 @@ const InputTerms = React.memo(
 
     // Show more values
     const handleShowMore = useCallback(() => {
-      setLoading(true)
+      setLoadingData(true)
       let newSize = requestedAggSize + incr
       aggCall({type: 'terms', size: newSize}, (response) => {
         if (response?.data?.length === requestedAggSize) {
           newSize = requestedAggSize
         }
-        setLoading(false)
+        setLoadingData(false)
         setRequestedAggSize(newSize)
       })
     }, [aggCall, incr, requestedAggSize])
@@ -325,15 +336,23 @@ const InputTerms = React.memo(
       const noMore = agg?.exhausted && receivedAggSize === requestedAggSize
       let aggComp
 
-      // If statistics are disabled and there is a fixed number of options, we
-      // show the options immediately.
-      if ((!showStatistics || !sortStatic) && fixedOptions) {
+      if (errorDefinition) {
+        aggComp = (
+          <Alert severity='error' className={styles.alert}>
+            {errorDefinition}
+          </Alert>
+        )
+        // If statistics are disabled and there is a fixed number of options, we
+        // show the options immediately.
+      } else if (
+        (!showStatistics || !sortStatic) &&
+        fixedOptions &&
+        !loadingDefinition
+      ) {
         aggComp = items
-        // No fixed options or aggregation data is available
       } else if (receivedAggSize === 0 && !fixedOptions) {
         aggComp = <InputUnavailable />
-        // Show placeholder if aggregation is underway
-      } else if (!agg) {
+      } else if (loadingDefinition || !agg) {
         aggComp = (
           <Placeholder
             variant='rect'
@@ -341,6 +360,7 @@ const InputTerms = React.memo(
             margin={0}
           />
         )
+        // No fixed options or aggregation data is available
       } else {
         aggComp = (
           <>
@@ -349,7 +369,7 @@ const InputTerms = React.memo(
               showMore={showMore}
               showLess={showLess}
               disableMore={noMore}
-              loadingMore={loading}
+              loadingMore={loadingData}
               marginTop={0.5}
               onLess={handleShowLess}
               onMore={handleShowMore}
@@ -378,11 +398,13 @@ const InputTerms = React.memo(
       scaleState,
       handleShowMore,
       handleShowLess,
-      loading,
       nFixedOptions,
       testID,
       nOptions,
       sortStatic,
+      errorDefinition,
+      loadingDefinition,
+      loadingData,
     ])
 
     return (

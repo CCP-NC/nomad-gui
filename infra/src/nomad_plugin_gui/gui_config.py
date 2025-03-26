@@ -32,13 +32,7 @@ def filter_config(data, filter):
         return data
     return None
 
-config.load_plugins()
 config_data = filter_config(config.dict(), include_filter)
-
-# Add a filtered list of app entry points
-entry_points = config.plugins.entry_points.filtered_values()
-apps = [value.dict(exclude_none=True) for value in entry_points if value.entry_point_type == 'app']
-config_data['plugins'] = {'entry_points': {'items': apps}}
 
 # Add a filtered list of unit systems
 unit_systems = []

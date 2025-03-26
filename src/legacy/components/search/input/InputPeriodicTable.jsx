@@ -15,11 +15,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Box, Tooltip} from '@mui/material'
+import {Alert, Box, Tooltip} from '@mui/material'
 import {darken, lighten} from '@mui/material/styles'
 import {makeStyles, useTheme} from '@mui/styles'
 import clsx from 'clsx'
-import {isNil} from 'lodash'
 import PropTypes from 'prop-types'
 import React, {useCallback, useMemo, useState} from 'react'
 import {useResizeDetector} from 'react-resize-detector'
@@ -27,6 +26,7 @@ import {useResizeDetector} from 'react-resize-detector'
 import {elementData} from '../../../elementData'
 import {approxInteger} from '../../../utils'
 import {getScaler} from '../../plotting/common'
+import Placeholder from '../../visualization/Placeholder'
 import {useSearchContext} from '../SearchContext'
 import InputHeader from './InputHeader'
 import InputTerms from './InputTerms'
@@ -76,7 +76,7 @@ const Element = React.memo(
     selected,
     disabled,
     onClick,
-    disableStatistics,
+    showStatistics,
     max,
     count,
     scale,
@@ -95,7 +95,7 @@ const Element = React.memo(
       ? theme.palette.secondary.main
       : disabled
       ? theme.palette.FilledInput.bg
-      : disableStatistics
+      : !showStatistics
       ? theme.palette.primary.light
       : darkMode
       ? darken(theme.palette.primary.main, 1 - finalScale)
@@ -147,7 +147,7 @@ const Element = React.memo(
           >
             {element.number}
           </text>
-          {!disableStatistics && (
+          {showStatistics && (
             <text
               x={x + 0.95 * width}
               y={y + 0.93 * height}
@@ -177,15 +177,12 @@ Element.propTypes = {
   selected: PropTypes.bool,
   disabled: PropTypes.bool,
   onClick: PropTypes.func,
-  disableStatistics: PropTypes.bool,
+  showStatistics: PropTypes.bool,
 }
 
 /**
  * Displays an interactive periodic table.
  */
-const options = {
-  true: {label: 'only compositions that exclusively contain these atoms'},
-}
 const usePeriodicTableStyles = makeStyles((theme) => ({
   root: {
     minHeight: 0, // added min-height: 0 to prevent relayouting when within flexbox
@@ -202,25 +199,148 @@ const usePeriodicTableStyles = makeStyles((theme) => ({
     textAlign: 'center',
   },
 }))
+const exclusiveOptions = {
+  true: {label: 'only compositions that exclusively contain these atoms'},
+}
 
 export const PeriodicTable = React.memo(
   ({
-    quantity,
+    options,
+    selected,
+    onChange,
     visible,
     scale,
-    anchored,
-    disableStatistics,
-    aggId = 'default',
+    showStatistics,
+    showExclusive,
     className,
     'data-testid': testID = 'periodictable',
   }) => {
     const styles = usePeriodicTableStyles()
-    const {height, width, ref} = useResizeDetector()
-    const {useFilterState, useAgg, useIsStatisticsEnabled} = useSearchContext()
+    const {height: heightRef, width, ref} = useResizeDetector()
+
+    const max = useMemo(() => {
+      return options
+        ? Math.max(
+            ...Object.entries(options)
+              .filter(([key]) => !selected?.has(key))
+              .map(([, count]) => count),
+          )
+        : 0
+    }, [options, selected])
+
+    const padding = 1
+    const margin = 3
+    const cellWidth = (width - 2 * padding - 17 * margin) / 18
+    const cellHeight = (heightRef - 2 * padding - 9 * margin) / 10
+
+    return (
+      <div
+        ref={ref}
+        className={clsx(styles.root, className)}
+        data-testid={testID}
+      >
+        <svg
+          width='100%'
+          height='100%'
+          viewBox={`0 0 ${width || 0} ${heightRef || 0}`}
+          shapeRendering='optimizeSpeed'
+          textRendering='optimizeSpeed'
+        >
+          {width &&
+            heightRef &&
+            elementData.map((element) => (
+              <Element
+                key={element.name}
+                element={element}
+                disabled={!options[element.symbol]}
+                onClick={() => onChange(element.symbol)}
+                selected={selected?.has(element.symbol)}
+                max={max}
+                count={options[element.symbol]}
+                scale={scale}
+                x={padding + (element.xpos - 1) * (cellWidth + margin)}
+                y={padding + (element.ypos - 1) * (cellHeight + margin)}
+                width={cellWidth}
+                height={cellHeight}
+                showStatistics={showStatistics}
+              />
+            ))}
+        </svg>
+        <div className={styles.container}>
+          {showExclusive && (
+            <InputTerms
+              visible={visible}
+              searchQuantity='exclusive'
+              options={exclusiveOptions}
+              showInput={false}
+              showHeader={false}
+              showStatistics={false}
+            />
+          )}
+        </div>
+      </div>
+    )
+  },
+)
+
+PeriodicTable.propTypes = {
+  options: PropTypes.object,
+  selected: PropTypes.object,
+  onChange: PropTypes.func,
+  scale: PropTypes.string,
+  showStatistics: PropTypes.bool,
+  showExclusive: PropTypes.bool,
+  height: PropTypes.string,
+  className: PropTypes.string,
+  'data-testid': PropTypes.string,
+}
+
+/**
+ * Periodic table that directly shows the targeted quantity along with some
+ * extra controls.
+ */
+const InputPeriodicTable = React.memo(
+  ({
+    searchQuantity,
+    title,
+    description,
+    visible,
+    scale = 'linear',
+    showHeader = true,
+    showStatistics = true,
+    height,
+    aggId = 'default',
+    className,
+    'data-testid': testID = 'input-periodic-table',
+  }) => {
+    const [scaleState, setScaleState] = useState(scale)
+    const {
+      useSearchQuantityDefinition,
+      useAgg,
+      useFilterState,
+      useIsStatisticsEnabled,
+    } = useSearchContext()
+    const {
+      searchQuantityDefinition,
+      loading: loadingDefinition,
+      error: errorDefinition,
+    } = useSearchQuantityDefinition(searchQuantity)
     const isStatisticsEnabled = useIsStatisticsEnabled()
-    const [filter, setFilter] = useFilterState(quantity)
+    showStatistics = isStatisticsEnabled && showStatistics
+    const [filter, setFilter] = useFilterState(searchQuantity)
+
+    // Determine the description and title
+    const descFinal = description || searchQuantityDefinition?.description || ''
+    const labelFinal = title || searchQuantityDefinition?.label
+
     const aggConfig = useMemo(() => ({type: 'terms'}), [])
-    const agg = useAgg(quantity, visible, aggId, aggConfig)
+    const agg = useAgg(
+      searchQuantity,
+      visible,
+      aggId,
+      aggConfig,
+      !!searchQuantityDefinition,
+    )
     const availableValues = useMemo(() => {
       const elementCountMap = {}
       agg?.data?.forEach((value) => {
@@ -228,13 +348,8 @@ export const PeriodicTable = React.memo(
       })
       return elementCountMap
     }, [agg])
-    disableStatistics = anchored
-      ? false
-      : isNil(disableStatistics)
-      ? !isStatisticsEnabled
-      : disableStatistics
 
-    const onElementClicked = useCallback(
+    const handleChange = useCallback(
       (element) => {
         setFilter((old) => {
           let newValues
@@ -255,120 +370,45 @@ export const PeriodicTable = React.memo(
       [setFilter],
     )
 
-    const max = useMemo(() => {
-      return agg
-        ? Math.max(
-            ...agg.data
-              .filter((option) => !filter?.has(option.value))
-              .map((option) => option.count),
-          )
-        : 0
-    }, [agg, filter])
-
-    const padding = 1
-    const margin = 3
-    const cellWidth = (width - 2 * padding - 17 * margin) / 18
-    const cellHeight = (height - 2 * padding - 9 * margin) / 10
+    let component
+    if (errorDefinition) {
+      component = <Alert severity='error'>{error}</Alert>
+    } else if (loadingDefinition || !agg) {
+      component = (
+        <Placeholder
+          variant='rect'
+          data-testid={`${testID}-placeholder`}
+          margin={0}
+        />
+      )
+    } else {
+      component = (
+        <PeriodicTable
+          selected={filter}
+          onChange={handleChange}
+          options={availableValues}
+          quantity={searchQuantity}
+          visible={visible}
+          scale={scaleState}
+          showStatistics={showStatistics}
+          aggId={aggId}
+          height={height}
+          showExclusive={searchQuantity == 'results.material.elements'}
+        />
+      )
+    }
 
     return (
-      <div
-        ref={ref}
-        className={clsx(styles.root, className)}
-        data-testid={testID}
+      <Box
+        className={className}
+        sx={{
+          height: height || '100%',
+          width: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          minHeight: 0, // added min-height: 0 to prevent relayouting when within flexbox
+        }}
       >
-        <svg
-          width='100%'
-          height='100%'
-          viewBox={`0 0 ${width || 0} ${height || 0}`}
-          shapeRendering='optimizeSpeed'
-          textRendering='optimizeSpeed'
-        >
-          {width &&
-            height &&
-            elementData.map((element) => (
-              <Element
-                key={element.name}
-                element={element}
-                disabled={!availableValues[element.symbol]}
-                onClick={() => onElementClicked(element.symbol)}
-                selected={filter?.has(element.symbol)}
-                max={max}
-                count={availableValues[element.symbol]}
-                scale={scale}
-                x={padding + (element.xpos - 1) * (cellWidth + margin)}
-                y={padding + (element.ypos - 1) * (cellHeight + margin)}
-                width={cellWidth}
-                height={cellHeight}
-                disableStatistics={disableStatistics}
-              />
-            ))}
-        </svg>
-        <div className={styles.container}>
-          <InputTerms
-            visible={visible}
-            searchQuantity='exclusive'
-            options={options}
-            showHeader={false}
-            showInput={false}
-            showStatistics={false}
-          />
-        </div>
-      </div>
-    )
-  },
-)
-
-PeriodicTable.propTypes = {
-  quantity: PropTypes.string,
-  label: PropTypes.string,
-  description: PropTypes.string,
-  visible: PropTypes.bool,
-  scale: PropTypes.string,
-  anchored: PropTypes.bool,
-  disableStatistics: PropTypes.bool,
-  aggId: PropTypes.string,
-  className: PropTypes.string,
-  'data-testid': PropTypes.string,
-}
-
-/**
- * Periodic table that directly shows the targeted quantity along with some
- * extra controls.
- */
-const useInputPeriodicTableStyles = makeStyles((theme) => ({
-  root: {
-    display: 'flex',
-    flexDirection: 'column',
-    height: '30rem',
-  },
-}))
-
-const InputPeriodicTable = React.memo(
-  ({
-    searchQuantity,
-    title,
-    description,
-    visible,
-    scale = 'linear',
-    anchored,
-    showHeader = true,
-    showStatistics = true,
-    aggId,
-    className,
-  }) => {
-    const styles = useInputPeriodicTableStyles()
-    const [scaleState, setScaleState] = useState(scale)
-    const {filterData, useIsStatisticsEnabled} = useSearchContext()
-    const isStatisticsEnabled = useIsStatisticsEnabled()
-    showStatistics = isStatisticsEnabled && showStatistics
-
-    // Determine the description and title
-    const def = filterData[searchQuantity]
-    const descFinal = description || def?.description || ''
-    const labelFinal = title || def?.label
-
-    return (
-      <div className={clsx(styles.root, className)}>
         {showHeader ? (
           <InputHeader
             quantity={searchQuantity}
@@ -378,20 +418,12 @@ const InputPeriodicTable = React.memo(
             onChangeScale={setScaleState}
             disableStatistics={!showStatistics}
             disableAggSize
-            anchored={anchored}
           />
         ) : (
           <Box marginTop={1.5} />
         )}
-        <PeriodicTable
-          quantity={searchQuantity}
-          visible={visible}
-          scale={scaleState}
-          anchored={anchored}
-          disableStatistics={!showStatistics}
-          aggId={aggId}
-        />
-      </div>
+        {component}
+      </Box>
     )
   },
 )
@@ -406,7 +438,9 @@ InputPeriodicTable.propTypes = {
   visible: PropTypes.bool,
   anchored: PropTypes.bool,
   aggId: PropTypes.string,
+  height: PropTypes.string,
   className: PropTypes.string,
+  'data-testid': PropTypes.string,
 }
 
 export default InputPeriodicTable
