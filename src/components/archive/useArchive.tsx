@@ -64,6 +64,20 @@ type ArchiveEntry = Pick<
   'entry_id' | 'upload_id' | 'mainfile_path'
 >
 
+const normalizeRefRegEx = new RegExp(
+  [
+    '^(',
+    '(../uploads/(?<uploadId>[^/]+)/archive/(?<entryId1>[^/]+))',
+    '|',
+    '(../upload/archive/(?<entryId2>[^/]+))',
+    ')?',
+    '#/?(?<path>[^#]+$)',
+  ].join(''),
+)
+const resolveRefRegEx = new RegExp(
+  /^\/uploads\/[a-zA-Z0-9_-]+\/entries\/([a-zA-Z0-9]+)\/archive\//,
+)
+
 /**
  * A class to manage the client-side state of an entry's archive. See
  * `useArchive` for the hook that provides access it.
@@ -293,15 +307,27 @@ export class Archive {
     }
   }
 
+  normalizeRef(ref: string) {
+    const match = normalizeRefRegEx.exec(ref)
+    if (match) {
+      assert(match.groups)
+      return `/uploads/${
+        match.groups.uploadId || this.entry.upload_id
+      }/entries/${
+        match.groups.entryId1 || match.groups.entryId2 || this.entry.entry_id
+      }/archive/${match.groups.path}`
+    }
+    return ref
+  }
+
   /**
    * Resolves a given reference within the archive and other archives
    * that have been loaded (e.g. via directive=resolved) in the context
    * of the current entry.
    */
   resolveRef(ref: string) {
-    const match = ref.match(
-      /^\/uploads\/[a-zA-Z0-9_-]+\/entries\/([a-zA-Z0-9]+)\/archive\//,
-    )
+    ref = this.normalizeRef(ref)
+    const match = resolveRefRegEx.exec(ref)
     const entryId = match?.[1]
     assert(entryId, `Invalid archive reference ${ref}`)
     let resolved: MSectionResponse | undefined

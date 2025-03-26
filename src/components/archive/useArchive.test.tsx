@@ -336,28 +336,42 @@ describe('useArchive', () => {
     expect(renderCounter).toHaveBeenCalledTimes(4)
   })
 
-  it('allows to resolve references in the archive', () => {
-    vi.spyOn(useRouteData, 'default').mockReturnValue({
-      entry_id: 'otherEntryId',
-    })
-    const {result, rerender} = renderHook(() => useArchive())
-    const archive = result.current
-    archive.startUpdate({data: {ref: '*'}})
-    archive.commitUpdate(
-      addDefinitions({data: {ref: '/uploads/1/entries/1/archive/data'}}),
-      {
+  it.each([
+    ['local graph api refs', '/uploads/1/entries/1/archive/data', 'test1'],
+    ['upload graph api refs', '/uploads/2/entries/3/archive/data', 'test3'],
+    ['local archive refs', '#/data', 'test1'],
+    ['local archive refs wo slash', '#data', 'test1'],
+    ['upload archive refs', '../upload/archive/2#/data', 'test2'],
+    ['uploads archive refs', '../uploads/2/archive/3#/data', 'test3'],
+  ])(
+    'allows to resolve %s in the archive',
+    (description, refString, targetValue) => {
+      vi.spyOn(useRouteData, 'default').mockReturnValue({
+        entry_id: '1',
+        upload_id: '1',
+      })
+      const {result, rerender} = renderHook(() => useArchive())
+      const archive = result.current
+      archive.startUpdate({data: {ref: '*'}})
+      archive.commitUpdate(addDefinitions({data: {ref: refString}}), {
         uploads: {
-          1: {entries: {1: {archive: addDefinitions({data: {q: 'test'}})}}},
+          1: {
+            entries: {
+              1: {archive: addDefinitions({data: {q: 'test1'}})},
+              2: {archive: addDefinitions({data: {q: 'test2'}})},
+            },
+          },
+          2: {entries: {3: {archive: addDefinitions({data: {q: 'test3'}})}}},
         },
-      },
-    )
-    rerender(() => useArchive())
-    const typedArchive = result.current.archive as {data: {ref: string}}
-    expect(typedArchive.data.ref).toEqual('/uploads/1/entries/1/archive/data')
-    expect(result.current.resolveRef(typedArchive.data.ref)).toMatchObject({
-      q: 'test',
-    })
-  })
+      })
+      rerender(() => useArchive())
+      const typedArchive = result.current.archive as {data: {ref: string}}
+      expect(typedArchive.data.ref).toEqual(refString)
+      expect(result.current.resolveRef(typedArchive.data.ref)).toMatchObject({
+        q: targetValue,
+      })
+    },
+  )
 
   it.each([
     ['quantity set', {q: '*'}, {q: 1}, 'q', 'upsert', 2],
