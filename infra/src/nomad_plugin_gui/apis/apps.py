@@ -9,7 +9,7 @@ from pydantic import Field, BaseModel
 from nomad.config.models.plugins import APIEntryPoint, AppEntryPoint
 from nomad.config import config
 from nomad.config.models.ui import WidgetPeriodicTable, WidgetTerms, WidgetScatterPlot, WidgetHistogram, Menu, MenuItemTerms, MenuItemHistogram, MenuItemPeriodicTable, MenuItemNestedObject
-from nomad.metainfo.elasticsearch_extension import entry_type, schema_separator, Elasticsearch
+from nomad.metainfo.elasticsearch_extension import entry_type, Elasticsearch
 
 # Compile the regex once at module load time.
 SCHEMA_REGEX = re.compile(r'#[a-zA-Z0-9_.#]+')
@@ -30,7 +30,7 @@ class SearchQuantity(BaseModel):
     description: str | None = Field(
         None, description='Description of the search quantity.'
     )
-    type: str | None = Field(None, description='Type of the search quantity.')
+    dtype: str | None = Field(None, description='Type of the search quantity.')
     unit: str | None = Field(None, description='Unit of the search quantity.')
     shape: str | None = Field(None, description='Shape of the search quantity.')
     aliases: list[str] | None = Field(
@@ -198,7 +198,7 @@ def get_search_quantity(search_quantity, name: str, is_section: bool = False, re
     else:
         keys = [
             'description',
-            'type',
+            'dtype',
             'unit',
             'shape',
             'aliases',
@@ -210,7 +210,7 @@ def get_search_quantity(search_quantity, name: str, is_section: bool = False, re
         metadict['aggregatable'] = search_quantity.aggregatable
         metadict['dynamic'] = search_quantity.dynamic
         metadict['repeats'] = search_quantity.repeats
-        metadict['type'] = get_datatype(metadict['type'])
+        metadict['dtype'] = get_datatype(metadict['type'])
 
 
     result = SearchQuantity(quantity=name, quantity_normalized=normalize_name(name))
@@ -288,7 +288,7 @@ def match_search_quantities(search_quantities: list[SearchQuantity], query: Sear
     # Use a list comprehension to filter search quantities
     filtered = [
         sq for sq in search_quantities
-        if (dtypes is None or sq.type in dtypes)
+        if (dtypes is None or sq.dtype in dtypes)
            and (query.aggregatable is None or query.aggregatable == sq.aggregatable)
            and (input_norm is None or input_norm in sq.quantity_normalized)
     ]

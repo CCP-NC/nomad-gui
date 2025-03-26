@@ -20,7 +20,6 @@ import {capitalize, isArray, isEmpty, isNil, split} from 'lodash'
 import {searchQuantities} from '../../config'
 import {
   DType,
-  getDatatype,
   getDeserializer,
   getDisplayLabel,
   getLabel,
@@ -127,7 +126,7 @@ export class Filter {
       return getRepeatsSection(def)
     }
 
-    this.dtype = getDatatype(params)
+    this.dtype = params?.dtype
     this.shape = params?.shape || params?.shape
     this.description = params?.description || def?.description
     this.unit = params?.unit || def?.unit

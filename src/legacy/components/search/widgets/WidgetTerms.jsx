@@ -32,7 +32,7 @@ import {Widget} from './Widget'
  * Displays a terms widget.
  */
 const headerHeight = 48
-const paginationHeight = 35
+const paginationHeight = 38
 export const WidgetTerms = React.memo(
   ({id, title, description, search_quantity, scale, show_input, className}) => {
     const {useSetWidget} = useSearchContext()
