@@ -4,6 +4,7 @@ import _ from 'lodash'
 import React, {useMemo, useState} from 'react'
 import {useAsync} from 'react-use'
 
+import appsRoute from '../../../pages/apps/appsRoute'
 import uploadsRoute from '../../../pages/uploads/uploadsRoute'
 import {assert} from '../../../utils/utils'
 import MemoryRouter from '../../routing/MemoryRouter'
@@ -110,7 +111,7 @@ export function createRouteDecorator(uploadId: string, entryId: string) {
 
     const rootRoute = {
       path: '',
-      children: [_.cloneDeep(uploadsRoute)],
+      children: [_.cloneDeep(uploadsRoute), _.cloneDeep(appsRoute)],
     }
     const entryRoute = rootRoute?.children
       ?.find((child) => child.path === 'uploads')
