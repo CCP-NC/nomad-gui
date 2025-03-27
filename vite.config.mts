@@ -78,7 +78,7 @@ export default defineConfig((env) => ({
     target: 'es2022',
     outDir: 'build',
     // This should be lowered once we have a better way to handle large chunks
-    chunkSizeWarningLimit: 4096,
+    chunkSizeWarningLimit: 5000,
     rollupOptions: {
       output: {
         manualChunks: {
@@ -86,6 +86,7 @@ export default defineConfig((env) => ({
           'material-react-table': ['material-react-table'],
           'react-pdf': ['react-pdf'],
           msw: ['msw'],
+          'plotly.js-dist-min': ['plotly.js-dist-min'],
         },
       },
     },

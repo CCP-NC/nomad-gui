@@ -36,6 +36,11 @@ vi.mock('./src/config', () => ({
   },
 }))
 
+// Mocking the window.URL.createObjectURL function because it is not implemented
+// in jsdom, but is required by e.g. Plotly.
+// @ts-expect-error: Mock
+window.URL.createObjectURL = function() {}
+
 // This seems to be an issue with jsdom. Range does not have the
 // getBoundingClientRect method dispite it being part of the spec.
 // This workaround is needed because Lexical is using getBoundingClientRect.

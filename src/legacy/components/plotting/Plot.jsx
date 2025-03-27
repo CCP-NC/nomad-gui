@@ -27,7 +27,7 @@ import {Box, Tooltip, Typography, alpha} from '@mui/material'
 import {makeStyles, useTheme} from '@mui/styles'
 import clsx from 'clsx'
 import {cloneDeep, isEmpty, isNil} from 'lodash'
-import Plotly from 'plotly.js-basic-dist-min'
+import Plotly from 'plotly.js-dist-min'
 import PropTypes from 'prop-types'
 import React, {
   forwardRef,

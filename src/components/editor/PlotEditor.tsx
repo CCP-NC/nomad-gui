@@ -1,6 +1,6 @@
 import {Skeleton} from '@mui/material'
+import Plotly from 'plotly.js-dist-min'
 import {useLayoutEffect, useRef} from 'react'
-import {useAsync} from 'react-use'
 
 import {useArchiveProperty} from '../archive/useArchive'
 import useSubSectionPath from '../archive/useSubSectionPath'
@@ -21,15 +21,11 @@ export default function PlotEditor({layout}: {layout: LayoutItem}) {
     >(path)
   const figureElementRef = useRef<HTMLDivElement | null>(null)
 
-  const Plotly = useAsync(async () => {
-    return await import('plotly.js-basic-dist-min')
-  }, [])
-
   const figure = value?.[0].figure
 
   useLayoutEffect(() => {
-    if (figureElementRef.current && figure && Plotly.value) {
-      Plotly.value.react(
+    if (figureElementRef.current && figure) {
+      Plotly.react(
         figureElementRef.current,
         figure.data,
         {
@@ -42,7 +38,7 @@ export default function PlotEditor({layout}: {layout: LayoutItem}) {
         },
       )
     }
-  }, [figureElementRef, figure, Plotly.value])
+  }, [figureElementRef, figure])
 
   const figureElement = <div ref={figureElementRef} />
 
