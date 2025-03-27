@@ -7,7 +7,7 @@ import React, {
   useRef,
 } from 'react'
 import {ErrorBoundary} from 'react-error-boundary'
-import {useCounter} from 'react-use'
+import {useCounter, usePrevious} from 'react-use'
 import {AsyncState} from 'react-use/lib/useAsyncFn'
 
 import useAsyncConditional from '../../hooks/useAsyncConditional'
@@ -133,6 +133,10 @@ function useLoadRouteData(
 ): AsyncState<LoaderResult | undefined> {
   const {user} = useAuth()
   const cache = useRef<{request?: JSONObject; response?: JSONObject}>({})
+  const previousReloadCount = usePrevious(reloadCount)
+  if (previousReloadCount !== reloadCount) {
+    cache.current = {}
+  }
   const fetch = useMemo(() => {
     const result = loader(fullMatch, user || undefined, cache.current)
     if (!result) {
@@ -157,7 +161,8 @@ function useLoadRouteData(
         return result
       })
     }
-  }, [fullMatch, loader, user])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loader, fullMatch, user, cache.current])
   return useAsyncConditional(fetch, [fetch, reloadCount])
 }
 

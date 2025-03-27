@@ -192,7 +192,7 @@ export default function loader(
 
   return async () => {
     // Some route changes do not change the request, so we can reuse the last
-    // response. TODO How to implement reload buttons? Pass some reload flag.
+    // response.
     let response: JSONObject
     if (_.isEqual(request, cache.request) && cache.response) {
       response = cache.response

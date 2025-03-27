@@ -12,6 +12,7 @@ import Outlet from './Outlet'
 import Router from './Router'
 import loader from './loader'
 import {Route} from './types'
+import useRoute from './useRoute'
 import useRouteData from './useRouteData'
 
 let mockedApi: MockedFunction<typeof api.graphApi>
@@ -269,5 +270,46 @@ describe('useRouteData', () => {
         fullResponse: {data: {dataKey: 'value'}},
       }),
     )
+  })
+
+  describe('reload', () => {
+    const route: Route = {
+      path: '',
+      children: [
+        {
+          path: ':key',
+          request: {
+            q: '*',
+          },
+          component: function Component() {
+            const {reload} = useRoute()
+            return <div onClick={() => reload()}>clickme</div>
+          },
+        } satisfies Route,
+      ],
+    }
+
+    beforeEach(async () => {
+      mockedApi.mockResolvedValue({fix: {q: 'value'}} as GraphResponse)
+      act(() => window.history.replaceState(null, '', '/fix'))
+      await act(() => render(<Router route={route} loader={loader} />))
+      expect(mockedApi).toBeCalledWith({fix: {q: '*'}}, undefined)
+    })
+
+    it('does not reload without api call change', async () => {
+      act(() => window.history.replaceState(null, '', '/fix'))
+      expect(mockedApi).toBeCalledTimes(1)
+    })
+
+    it('does reload with api call change', async () => {
+      mockedApi.mockResolvedValue({changed: {q: 'value'}} as GraphResponse)
+      await act(() => window.history.replaceState(null, '', '/changed'))
+      expect(mockedApi).toBeCalledWith({changed: {q: '*'}}, undefined)
+    })
+
+    it('does reload via reload function', async () => {
+      await act(() => screen.getByText('clickme').click())
+      expect(mockedApi).toBeCalledTimes(2)
+    })
   })
 })
