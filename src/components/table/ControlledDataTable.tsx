@@ -139,8 +139,8 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
           newSorting[0]?.desc === undefined
             ? undefined
             : newSorting[0].desc
-            ? 'desc'
-            : 'asc',
+              ? 'desc'
+              : 'asc',
       })
     },
     [onPaginationChange, state.sorting],

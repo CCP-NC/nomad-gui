@@ -145,7 +145,7 @@ export default function Datetime({
       />
     )
   } else {
-    const parsed = value && parseISO(value)
+    const parsed = parseISO(value || '')
     return (
       <Text
         value={

@@ -50,6 +50,31 @@ export const capitalize = (s) => {
 }
 
 /**
+ * Recursive object traversal.
+ *
+ * @param {*} data The data to traverse.
+ * @param {bool} fullPath Whether to return the full path as a list of keys. Defaults to
+ *   false which means that only the last key is returned.
+ * @return List of pairs of keys and values.
+ */
+export function traverseDeep(object, fullPath = false) {
+  const items = []
+  const traverse = (obj, path) => {
+    for (const [key, value] of Object.entries(obj)) {
+      const newPath = [...path]
+      newPath.push(key)
+      if (value && isPlainObject(value)) {
+        traverse(value, newPath)
+      } else {
+        items.push([fullPath ? [...newPath] : key, value])
+      }
+    }
+  }
+  traverse(object, [])
+  return items
+}
+
+/**
  * Used to set a value to a nested object. Will create the hierarchy on the go
  * if it is missing.
  *

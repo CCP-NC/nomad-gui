@@ -14,7 +14,7 @@ describe('RichTextEditor', async () => {
       type: 'richText',
       property: 'test_quantity',
       props,
-    } as LayoutItem)
+    }) as LayoutItem
 
   function mockData(withLoading: boolean = false) {
     const data = addDefinitions({

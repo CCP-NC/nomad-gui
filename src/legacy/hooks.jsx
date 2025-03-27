@@ -69,6 +69,22 @@ export function useBoolState(initialValue) {
 }
 
 /**
+ * Custom hook that returns a function that can be used to propertly catch
+ * errors within React ErrorBoundaries raised by asynchronous calls.
+ */
+export const useAsyncError = () => {
+  const setError = useState()[1]
+  return useCallback(
+      e => {
+        setError(() => {
+          throw e
+        })
+      },
+      [setError]
+  )
+}
+
+/**
  * Fetches suggestions
  */
 export async function getSearchQuantitySuggestions(

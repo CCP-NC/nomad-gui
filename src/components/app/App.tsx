@@ -4,6 +4,8 @@ import CssBaseline from '@mui/material/CssBaseline'
 import * as React from 'react'
 
 import {useIsApiLoading} from '../../hooks/useApi'
+import '../../legacy/tests/artifacts'
+import '../../legacy/tests/env'
 import Outlet from '../routing/Outlet'
 import useRoute from '../routing/useRoute'
 

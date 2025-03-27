@@ -2,3 +2,4 @@ src/reportWebVitals.ts
 src/models/*
 infra/
 build/
+src/legacy/*

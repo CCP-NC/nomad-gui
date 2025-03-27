@@ -130,7 +130,7 @@ describe('useRoute', () => {
           return {
             routeResponses: match.map(
               (match) =>
-                ({path: match.route.path, id: match.params.id} as JSONObject),
+                ({path: match.route.path, id: match.params.id}) as JSONObject,
             ),
             routeRequests: [],
             request: {},

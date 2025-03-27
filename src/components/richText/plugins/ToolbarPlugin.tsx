@@ -207,8 +207,8 @@ export default function ToolbarPlugin({
         $isElementNode(matchingParent)
           ? matchingParent.getFormatType()
           : $isElementNode(node)
-          ? node.getFormatType()
-          : (parent?.getFormatType() as keyof typeof alignmentTypes | ''),
+            ? node.getFormatType()
+            : (parent?.getFormatType() as keyof typeof alignmentTypes | ''),
       )
     }
   }, [editor])

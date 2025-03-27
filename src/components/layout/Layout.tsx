@@ -2,8 +2,15 @@ import Grid, {Grid2Props as GridProps, GridSize} from '@mui/material/Grid2'
 import React, {PropsWithChildren, useCallback} from 'react'
 
 import ErrorBoundary from '../ErrorBoundary'
+import SimulationElectronicPropertiesCardViewer, {
+  SimulationElectronicPropertiesCard,
+} from '../editor/ElectronicCardViewer'
 import ElementItem, {Element} from '../editor/ElementItem'
+import GeometryOptimizationCardViewer, {
+  SimulationGeometryOptimizationCard,
+} from '../editor/GeometryOptimizationCardViewer'
 import ImagePreviewItem, {ImagePreview} from '../editor/ImagePreviewItem'
+import MaterialCardViewer, {MaterialCard} from '../editor/MaterialCardViewer'
 import PlotEditor, {Plot} from '../editor/PlotEditor'
 import QuantityEditor, {Quantity} from '../editor/QuantityEditor'
 import RichTextEditor, {RichText} from '../editor/RichTextEditor'
@@ -44,6 +51,9 @@ const components = {
   table: SubSectionTableEditor,
   imagePreview: ImagePreviewItem,
   plot: PlotEditor,
+  materialCard: MaterialCardViewer,
+  simulationElectronicPropertiesCard: SimulationElectronicPropertiesCardViewer,
+  simulationGeometryOptimizationCard: GeometryOptimizationCardViewer,
 }
 
 export type LayoutItem =
@@ -62,6 +72,9 @@ export type LayoutItem =
   | SubSectionTable
   | ImagePreview
   | Plot
+  | MaterialCard
+  | SimulationElectronicPropertiesCard
+  | SimulationGeometryOptimizationCard
 
 export type AbstractItem = {
   type: string

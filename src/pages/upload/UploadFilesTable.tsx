@@ -80,8 +80,8 @@ export default function UploadFilesTable({
     const tableData = []
     for (const [key, value] of Object.entries(data)) {
       if (typeof value === 'object' && key !== 'm_response') {
-        const updatedValue = {...value, ['name']: key} as
-          | FileResponseWithName & DirectoryResponseWithName
+        const updatedValue = {...value, ['name']: key} as FileResponseWithName &
+          DirectoryResponseWithName
         tableData.push(updatedValue)
       }
     }

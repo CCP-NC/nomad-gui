@@ -560,6 +560,6 @@ export function mergeComponentSpecs(
           target.valueComponent as Primitives,
           source.valueComponent as Primitives,
         ),
-      } as unknown as JSONObject),
+      }) as unknown as JSONObject,
   )
 }

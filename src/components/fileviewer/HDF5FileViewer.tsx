@@ -33,7 +33,8 @@ export default function HDF5FileViewer({
         url={exportConfig.url}
         filepath={filepath}
         getExportURL={(format, dataset, selection) => () =>
-          getExportURL(format, dataset, selection)}
+          getExportURL(format, dataset, selection)
+        }
         axiosConfig={exportConfig}
       >
         <App

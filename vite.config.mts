@@ -78,7 +78,7 @@ export default defineConfig((env) => ({
     target: 'es2022',
     outDir: 'build',
     // This should be lowered once we have a better way to handle large chunks
-    chunkSizeWarningLimit: 5000,
+    chunkSizeWarningLimit: 8000,
     rollupOptions: {
       output: {
         manualChunks: {

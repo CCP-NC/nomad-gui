@@ -1,10 +1,20 @@
-## UI Demonstration
+# UI Demonstration
 
 This provides files that demonstrate the capabilities of the new UI.
 
-This includes examples for ELNs using the new _layout_ system:
+## Contents
+This includes examples for ELNs using the new layout system:
 
-- An ELN modeling a [simple lab class](./exercises/exercise_1_resistance.archive.json) about measuring electrical resistance.
-- An ELN modeling a [biography](./authors/markus.archive.yaml).
+### Example ELN Models
+- An ELN modeling a simple lab class about measuring electrical resistance.
+- An ELN modeling a biography.
 
-For any questions or feedback, please contact [markus.scheidgen@physik.hu-berlin.de].
+### Simulation Models
+- Material properties and their analysis.
+- Demonstrating DFT (Density Functional Theory) calculations, including bandstructure and Density of States analysis.
+- Geometry optimization simulations.
+
+## Feedback and Support
+For any questions, suggestions, or feedback, please contact:  
+**Markus Scheidgen**  
+✉️ [markus.scheidgen@physik.hu-berlin.de](mailto:markus.scheidgen@physik.hu-berlin.de)

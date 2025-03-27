@@ -37,7 +37,7 @@ export default function LayoutDocumentation() {
             },
           },
         },
-      } as LayoutItem),
+      }) as LayoutItem,
     [],
   )
   const [layout, setLayout] = useState(defaultLayout)

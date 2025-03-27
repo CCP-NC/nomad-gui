@@ -117,4 +117,48 @@ export function calculateRequestFromLayout(
     })
     addRequest(subSectionRequest, element.property, request)
   }
+
+  if (element.type === 'materialCard') {
+    const materialCardRequest = {
+      results: {
+        material: {
+          m_request: {
+            directive: 'resolved',
+          },
+        },
+      },
+    }
+    mergeRequests(request, materialCardRequest)
+  }
+
+  if (element.type === 'simulationElectronicPropertiesCard') {
+    const electronicCardRequest = {
+      results: {
+        properties: {
+          m_request: {
+            directive: 'resolved',
+          },
+        },
+      },
+    }
+    mergeRequests(request, electronicCardRequest)
+  }
+
+  if (element.type === 'simulationGeometryOptimizationCard') {
+    const electronicCardRequest = {
+      results: {
+        properties: {
+          m_request: {
+            directive: 'resolved',
+          },
+          geometry_optimization: {
+            m_request: {
+              directive: 'resolved',
+            },
+          },
+        },
+      },
+    }
+    mergeRequests(request, electronicCardRequest)
+  }
 }

@@ -75,7 +75,7 @@ const normalizeRefRegEx = new RegExp(
   ].join(''),
 )
 const resolveRefRegEx = new RegExp(
-  /^\/uploads\/[a-zA-Z0-9_-]+\/entries\/([a-zA-Z0-9]+)\/archive\//,
+  /^\/uploads\/[a-zA-Z0-9_-]+\/entries\/([a-zA-Z0-9_-]+)\/archive\//,
 )
 
 /**

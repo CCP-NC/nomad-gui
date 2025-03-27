@@ -65,7 +65,7 @@ export default function NoData({
           sx={{
             width: '100%',
             height: '100%',
-            backgroundColor: theme.palette.grey[100],
+            backgroundColor: theme.palette.background.default,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',

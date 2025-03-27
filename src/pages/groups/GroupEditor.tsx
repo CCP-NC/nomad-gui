@@ -69,7 +69,7 @@ export default function GroupEditor({editable = false}) {
             element: <GroupMembersTable data={data} />,
           },
         ],
-      } as LayoutItem),
+      }) as LayoutItem,
     [editable, data],
   )
 

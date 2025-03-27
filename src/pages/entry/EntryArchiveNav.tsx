@@ -146,7 +146,7 @@ export default function EntryArchiveNav({
               icon: <SectionIcon />,
               label: key,
               path: `${path}[${key}]`,
-            } as TreeNavProps),
+            }) as TreeNavProps,
         } as TreeNavProps
       }
 

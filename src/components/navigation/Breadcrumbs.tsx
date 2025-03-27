@@ -42,8 +42,8 @@ export default function Breadcrumbs() {
           item.route.breadcrumb === undefined
             ? item.path
             : typeof item.route.breadcrumb === 'function'
-            ? item.route.breadcrumb(item)
-            : item.route.breadcrumb
+              ? item.route.breadcrumb(item)
+              : item.route.breadcrumb
 
         return isLast || (isSelect && linkOnlyInPage) ? (
           <span key={index}>{content}</span>

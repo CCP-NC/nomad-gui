@@ -201,7 +201,7 @@ function useRouteMatch(route: Route, {path, rawSearch}: Location) {
         fullMatch,
         location: path,
         rawSearch,
-      } as Pick<RouteData, 'location' | 'rawSearch' | 'fullMatch'>),
+      }) as Pick<RouteData, 'location' | 'rawSearch' | 'fullMatch'>,
     [fullMatch, path, rawSearch],
   )
 }

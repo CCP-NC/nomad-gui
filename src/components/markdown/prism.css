@@ -5,8 +5,8 @@ pre[class*='language-'] {
   color: #f8f8f2;
   background: 0 0;
   text-shadow: 0 1px rgba(0, 0, 0, 0.3);
-  font-family: 'Roboto mono', Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono',
-    monospace;
+  font-family:
+    'Roboto mono', Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
   font-size: 1em;
   text-align: left;
   white-space: pre;

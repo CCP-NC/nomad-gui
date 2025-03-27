@@ -86,7 +86,7 @@ describe('Routes', () => {
           ],
         },
       ],
-    } as Route)
+    }) as Route
 
   const App = ({
     path,

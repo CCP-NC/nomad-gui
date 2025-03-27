@@ -58,7 +58,7 @@ describe('createRequestForRoute', () => {
     return createRequestForRoute(
       path
         .split('/')
-        .map((path) => ({path, route: {}} as unknown as RouteMatch)),
+        .map((path) => ({path, route: {}}) as unknown as RouteMatch),
       getRequest || (() => ({requestKey: 'value'})),
     )
   }

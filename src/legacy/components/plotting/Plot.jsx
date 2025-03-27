@@ -227,8 +227,9 @@ const Plot = React.memo(
           hovermode: false,
           showlegend: false,
           autosize: false,
-          plot_bgcolor: 'rgba(0, 0, 0, 0)',
-          paper_bgcolor: 'rgba(0, 0, 0, 0)',
+          template: theme.palette.mode === 'dark' ? 'plotly_dark' : 'plotly_white',
+          plot_bgcolor: theme.palette.background.highlight,
+          paper_bgcolor: theme.palette.background.highlight,
           // There is extra space reserved for the top and bottom margins so that
           // automargin does not make the plot jump around too much.
           margin: {
@@ -240,6 +241,7 @@ const Plot = React.memo(
           title: {
             font: {
               family: theme.typography.fontFamily,
+              color: theme.palette.text.primary
             },
             yanchor: 'middle',
           },
@@ -255,6 +257,7 @@ const Plot = React.memo(
             automargin: false,
             autorange: true,
             linecolor: borderColor,
+            color: theme.palette.text.primary,
             gridcolor: gridColor,
             linewidth: 1,
             mirror: true,
@@ -279,6 +282,7 @@ const Plot = React.memo(
             automargin: true,
             autorange: true,
             linecolor: borderColor,
+            color: theme.palette.text.primary,
             gridcolor: gridColor,
             linewidth: 1,
             mirror: true,
@@ -302,6 +306,7 @@ const Plot = React.memo(
             automargin: true,
             autorange: true,
             linecolor: borderColor,
+            color: theme.palette.text.primary,
             gridcolor: gridColor,
             linewidth: 1,
             mirror: true,

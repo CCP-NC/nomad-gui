@@ -19,7 +19,7 @@ describe('App', () => {
       () =>
         ({
           isLoading: false,
-        } as RouteData),
+        }) as RouteData,
     )
     render(<App>Hello</App>, renderOptions)
     expect(screen.getByText('Hello')).toBeInTheDocument()
@@ -31,7 +31,7 @@ describe('App', () => {
       () =>
         ({
           isLoading: true,
-        } as RouteData),
+        }) as RouteData,
     )
     render(<App>Hello</App>, renderOptions)
     expect(screen.getByText('Hello')).toBeInTheDocument()

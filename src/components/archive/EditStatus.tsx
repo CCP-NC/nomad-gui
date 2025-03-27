@@ -65,8 +65,8 @@ export default function EditStatus() {
         {saving.loading
           ? 'saving ...'
           : changeStack.length === 0
-          ? 'no changes to save'
-          : `save changes`}
+            ? 'no changes to save'
+            : `save changes`}
       </Button>
     </>
   )

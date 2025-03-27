@@ -20,7 +20,7 @@ describe('useDataForRoute', () => {
         ({
           path: '/path',
           component: () => childredRef.current,
-        } as Route),
+        }) as Route,
       [childredRef],
     )
     return <MemoryRouter route={route} url='/path' />
@@ -28,7 +28,7 @@ describe('useDataForRoute', () => {
 
   runUseDataTests(
     useDataForRoute,
-    (request) => ({path: request} as GraphResponse),
+    (request) => ({path: request}) as GraphResponse,
     wrapper,
   )
 })

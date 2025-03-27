@@ -25,21 +25,27 @@ uv pip install -e infra \
 uv pip install -e ../nomad[parsing,infrastructure]
 ```
 
-3. Run NOMAD. Run from this directory it has the necessary `nomad.yaml` file:
+3. (optional) To enable the `simulation` examples, you need to install the simulation-workflow plugin using:
+
+```sh
+uv pip install git+https://github.com/nomad-coe/nomad-schema-plugin-simulation-workflow.git
+```
+
+4. Run NOMAD. Run from this directory it has the necessary `nomad.yaml` file:
 
 ```sh
 cd infra
 nomad admin run appworker
 ```
 
-4. Upload some data. Again, mind the directory. Run from `infra`.
+5. Upload some data. Again, mind the directory. Run from `infra`.
 
 ```sh
 nomad client upload --upload-name ui-demonstration --ignore-path-prefix src/nomad_plugin_gui/example_uploads/ui_demonstration
 nomad client upload --upload-name upload-navigation data/upload-navigation.zip
 ```
 
-5. Run the gui with the right `.env.local`. This one is not part of git. By
+6. Run the gui with the right `.env.local`. This one is not part of git. By
    default `.env` is set to use the synthetic "fake" api. Overwrite with your
    `.env.local` to use the real api. This one has to be at the root of
    the project. Therefore, from the `infra` dir you could do:

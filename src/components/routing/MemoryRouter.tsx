@@ -6,19 +6,18 @@ import useLocalState from '../../hooks/useLocalState'
 import Routes, {Location, RoutesProps} from './Routes'
 import useRouter, {routerContext} from './useRouter'
 
-const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(function Link(
-  props,
-  ref,
-) {
-  const {navigate} = useRouter()
-  const handleClick = useCallback(() => {
-    if (props.to) {
-      navigate(props.to)
-    }
-  }, [navigate, props.to])
+const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
+  function Link(props, ref) {
+    const {navigate} = useRouter()
+    const handleClick = useCallback(() => {
+      if (props.to) {
+        navigate(props.to)
+      }
+    }, [navigate, props.to])
 
-  return <MuiLink {...props} href='#' onClick={handleClick} ref={ref} />
-})
+    return <MuiLink {...props} href='#' onClick={handleClick} ref={ref} />
+  },
+)
 
 export type MemoryRouterProps = Omit<RoutesProps, 'location' | 'navigate'> & {
   /**

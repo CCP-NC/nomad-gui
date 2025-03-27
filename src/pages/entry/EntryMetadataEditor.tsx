@@ -150,7 +150,7 @@ export default function EntryMetadataEditor({
             element: <DatasetList data={data} />,
           },
         ],
-      } as LayoutItem),
+      }) as LayoutItem,
     [expandedByDefault, data],
   )
 

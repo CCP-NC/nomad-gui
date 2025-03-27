@@ -132,7 +132,7 @@ export default function UploadMetadataEditor({
             ],
           },
         ],
-      } as LayoutItem),
+      }) as LayoutItem,
     [expandedByDefault, main, data],
   )
 

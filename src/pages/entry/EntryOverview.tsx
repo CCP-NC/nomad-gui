@@ -22,6 +22,7 @@ import EntryDataEditor from './EntryDataEditor'
 import EntryMetadataEditor from './EntryMetadataEditor'
 import EntryPageTitle from './EntryPageTitle'
 import EntrySection from './EntrySection'
+import {useEntrySimulationLayout} from './EntrySimulationLayout'
 import entryRoute, {archiveRequest, useEntryDataForRoute} from './entryRoute'
 import useEntryRouteData from './useEntryRouteData'
 
@@ -90,6 +91,7 @@ export default function EntryOverview() {
   const {canWrite} = useViewWriteAbilities()
   const {preview} = useSearch(entryRoute)
   const {navigate} = useRoute()
+  const {layout: simulationLayout} = useEntrySimulationLayout()
 
   assert(
     rootSectionData !== undefined,
@@ -110,6 +112,9 @@ export default function EntryOverview() {
     } else if (layouts !== undefined) {
       layout = layouts
     } else {
+      if (simulationLayout) {
+        return simulationLayout
+      }
       return undefined
     }
 
@@ -118,7 +123,7 @@ export default function EntryOverview() {
       property: 'data',
       layout,
     } satisfies LayoutItem
-  }, [rootSectionData])
+  }, [rootSectionData, simulationLayout])
 
   const {layout: layoutTab = layout ? 'layout' : 'data'} = useSearch(entryRoute)
   const handleLayoutTabChange = useCallback(
