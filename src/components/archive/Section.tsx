@@ -88,11 +88,11 @@ export default function Section({path, editable = false}: SectionProps) {
 
   assert(
     value !== undefined,
-    `The section ${path} should have been loaded by now.`,
+    `The section for path "${path}" should have been loaded by now.`,
   )
   assert(
     definition !== undefined,
-    'The section definition should have been loaded by now.',
+    `The section definition for path "${path}" should have been loaded by now.`,
   )
 
   const subSections = useMemo(() => {

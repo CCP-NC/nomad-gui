@@ -30,6 +30,7 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import { QuantityTable, QuantityRow, QuantityCell } from '../../Quantity'
 import useRouteData from "../../../../components/routing/useRouteData"
 import entryRoute from "../../../../pages/entry/entryRoute"
+import { appEntryRoute } from '../../../../pages/apps/appsRoute'
 
 /**
  * For displaying the most descriptive chemical formula that is present in an
@@ -67,7 +68,7 @@ const MaterialCardTopology = React.memo(({index, archive, resolveRef}) => {
   const [selected, setSelected] = useState(topologyTrees[0].system_id)
   const [tab, setTab] = useState('composition')
   const [float, setFloat] = useState(false)
-  const {entry_id} = useRouteData(entryRoute)
+  const {entry_id} = useRouteData(entryRoute, appEntryRoute)
 
   // Handle tab change
   const handleTabChange = useCallback((event, value) => {

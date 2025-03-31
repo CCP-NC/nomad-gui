@@ -98,6 +98,16 @@ export function resolveRef(
   }, data as JSONObject)
 }
 
+function isNullish<T>(value: T): boolean {
+  return value !== undefined && value !== null
+}
+
+function isNullishEntry<T>(value: [string, T]): [string, T] | undefined {
+  if (isNullish(value[1])) {
+    return value
+  }
+}
+
 /**
  * Provides functionality to interpret metainfo and archive data retrieved
  * from the API.
@@ -147,6 +157,7 @@ export class Metainfo {
       this.resolveSectionDef(section)
 
     const toQuantity = (quantity: JSONObject): Quantity => {
+      assert(quantity && typeof quantity === 'object', 'Invalid quantity.')
       const result = {
         m_def: 'Quantity',
         name: quantity.name as string,
@@ -187,64 +198,72 @@ export class Metainfo {
       name: sectionResponse.name,
 
       base_sections:
-        (sectionResponse.base_sections as string[])?.map(toSection) || [],
+        (sectionResponse.base_sections as string[])
+          ?.filter(isNullish)
+          .map(toSection) || [],
       quantities:
-        (sectionResponse.quantities as JSONObject[])?.map(toQuantity) || [],
+        (sectionResponse.quantities as JSONObject[])
+          ?.filter(isNullish)
+          .map(toQuantity) || [],
       sub_sections:
-        (sectionResponse.sub_sections as JSONObject[])?.map(toSubSection) || [],
+        (sectionResponse.sub_sections as JSONObject[])
+          ?.filter(isNullish)
+          .map(toSubSection) || [],
       all_base_sections: (
         (sectionResponse.all_base_sections ||
           sectionResponse.base_sections ||
           []) as string[]
-      ).map(toSection),
+      )
+        .filter(isNullish)
+        .map(toSection),
       all_quantities: sectionResponse.all_quantities
         ? Object.fromEntries(
-            Object.entries(sectionResponse.all_quantities as JSONObject).map(
-              ([name, quantity]) => [
+            Object.entries(sectionResponse.all_quantities as JSONObject)
+              .filter(isNullishEntry)
+              .map(([name, quantity]) => [
                 name,
                 toQuantity(this.resolveRef(quantity as string)),
-              ],
-            ),
+              ]),
           )
         : Object.fromEntries(
-            ((sectionResponse.quantities as JSONObject[]) || []).map(
-              (quantity) => [quantity.name, toQuantity(quantity)],
-            ),
+            ((sectionResponse.quantities as JSONObject[]) || [])
+              .filter(isNullish)
+              .map((quantity) => [quantity.name, toQuantity(quantity)]),
           ),
       all_sub_sections: sectionResponse.all_sub_sections
         ? Object.fromEntries(
-            Object.entries(sectionResponse.all_sub_sections as JSONObject).map(
-              ([name, subSection]) => [
+            Object.entries(sectionResponse.all_sub_sections as JSONObject)
+              .filter(isNullishEntry)
+              .map(([name, subSection]) => [
                 name,
                 toSubSection(this.resolveRef(subSection as string)),
-              ],
-            ),
+              ]),
           )
         : Object.fromEntries(
-            ((sectionResponse.sub_sections as JSONObject[]) || []).map(
-              (subSection) => [subSection.name, toSubSection(subSection)],
-            ),
+            ((sectionResponse.sub_sections as JSONObject[]) || [])
+              .filter(isNullish)
+              .map((subSection) => [subSection.name, toSubSection(subSection)]),
           ),
       all_properties: sectionResponse.all_properties
         ? Object.fromEntries(
-            Object.entries(sectionResponse.all_properties as JSONObject).map(
-              ([name, property]) => {
+            Object.entries(sectionResponse.all_properties as JSONObject)
+              .filter(isNullishEntry)
+              .map(([name, property]) => {
                 property = this.resolveRef(property as string)
                 if (property.type !== undefined) {
                   return [name, toQuantity(property as JSONObject)]
                 } else {
                   return [name, toSubSection(property as JSONObject)]
                 }
-              },
-            ),
+              }),
           )
         : Object.fromEntries([
-            ...((sectionResponse.quantities as JSONObject[]) || []).map(
-              (quantity) => [quantity.name, toQuantity(quantity)],
-            ),
-            ...((sectionResponse.sub_sections as JSONObject[]) || []).map(
-              (subSection) => [subSection.name, toSubSection(subSection)],
-            ),
+            ...((sectionResponse.quantities as JSONObject[]) || [])
+              .filter(isNullish)
+              .map((quantity) => [quantity.name, toQuantity(quantity)]),
+            ...((sectionResponse.sub_sections as JSONObject[]) || [])
+              .filter(isNullish)
+              .map((subSection) => [subSection.name, toSubSection(subSection)]),
           ]),
     } as Section)
 

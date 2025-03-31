@@ -457,7 +457,7 @@ const StructureNGL = React.memo(({
     componentsRef.current[componentKey] = component
 
   // We dont want this effect to react to 'wrap'
-  }, [user.access_token])
+  }, [user?.access_token])
 
   // Called whenever the system changes. Loads the structure asynchronously.
   useEffect(() => {

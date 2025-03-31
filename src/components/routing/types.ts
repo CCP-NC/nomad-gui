@@ -209,7 +209,7 @@ export type Route<
   lazyComponent?: () => Promise<{default: ElementType}>
 
   /**
-   * React determines component identities and subsequent updattes, mounts, and
+   * React determines component identities and subsequent updates, mounts, and
    * unmounts based on a components position in the tree. If the path of
    * variable routes changes, the component will still be treated as the same
    * and it will only be updated. This is not always desired, e.g. if entryId

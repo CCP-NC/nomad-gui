@@ -2,6 +2,7 @@ import {useMemo} from 'react'
 
 import {LayoutItem} from '../../components/layout/Layout'
 import useRouteData from '../../components/routing/useRouteData'
+import {appEntryRoute} from '../apps/appsRoute'
 import entryRoute from './entryRoute'
 
 const simulationLayout: LayoutItem = {
@@ -20,7 +21,7 @@ const simulationLayout: LayoutItem = {
 }
 
 export function useEntrySimulationLayout() {
-  const {archive: archiveData} = useRouteData(entryRoute)
+  const {archive: archiveData} = useRouteData(entryRoute, appEntryRoute)
 
   const layout = useMemo(() => {
     // TODO: Remove this section when the layout is implemented in the simulation archive in the backend

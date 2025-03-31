@@ -18,7 +18,7 @@ import Link from '../routing/Link'
 import useRoute from '../routing/useRoute'
 import {Logo} from '../theme/Theme'
 import useThemeSettings from '../theme/useThemeSettings'
-import {LoginMainMenuItem} from './auth'
+import {LoginMainMenuItem} from './LoginMainMenuItem'
 
 const mainMenuWidth = 160
 

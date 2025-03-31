@@ -155,10 +155,16 @@ export default function EntryOverview() {
               expandedByDefault={isPage}
             />
           </Box>
-          <Tabs value={layoutTab} onChange={handleLayoutTabChange} sx={{mb: 2}}>
-            <Tab label='Layout' value='layout' />
-            <Tab label='Data' value='data' />
-          </Tabs>
+          {!!rootSectionData?.data && (
+            <Tabs
+              value={layoutTab}
+              onChange={handleLayoutTabChange}
+              sx={{mb: 2}}
+            >
+              <Tab label='Layout' value='layout' />
+              <Tab label='Data' value='data' />
+            </Tabs>
+          )}
           {layoutTab === 'layout' &&
             (layout ? (
               <EntryOverviewEditor layout={layout} editable={editable} />
@@ -174,7 +180,15 @@ export default function EntryOverview() {
         {isSelect && <EntrySection />}
       </>
     ),
-    [editable, handleLayoutTabChange, isPage, isSelect, layout, layoutTab],
+    [
+      editable,
+      handleLayoutTabChange,
+      isPage,
+      isSelect,
+      layout,
+      layoutTab,
+      rootSectionData?.data,
+    ],
   )
 
   return (

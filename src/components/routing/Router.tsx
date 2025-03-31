@@ -42,6 +42,7 @@ function WouterRoutes(props: Omit<RoutesProps, 'location' | 'navigate'>) {
     },
     [setWouterLocation],
   )
+
   return <Routes {...props} location={location} navigate={navigate} />
 }
 
