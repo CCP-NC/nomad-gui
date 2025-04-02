@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Box, Tooltip, Typography} from '@mui/material'
+import {Tooltip, Typography} from '@mui/material'
 import PropTypes from 'prop-types'
 import React from 'react'
 
@@ -38,6 +38,7 @@ export const DefinitionTitle = React.memo(
     noWrap = true,
   }) => {
     const rootSx = {
+      overflow: 'visible',
       ...(rotation === 'right' && {}),
       ...(rotation === 'down' && {
         writingMode: 'vertical-rl',

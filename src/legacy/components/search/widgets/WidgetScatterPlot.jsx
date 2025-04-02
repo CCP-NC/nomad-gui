@@ -45,7 +45,6 @@ import {getAxisConfig} from '../../plotting/common'
 import {Quantity} from '../../units/Quantity'
 import {Unit} from '../../units/Unit'
 import Floatable from '../../visualization/Floatable'
-import Placeholder from '../../visualization/Placeholder'
 import {useSearchContext} from '../SearchContext'
 import {Widget, schemaAxis, schemaMarkers, schemaWidget} from './Widget'
 
@@ -462,8 +461,6 @@ export const WidgetScatterPlot = React.memo(
           {error}
         </Alert>
       )
-    } else if (loadingData || loadingDef) {
-      component = <Placeholder margin={0} variant='rect' />
     } else {
       component = (
         <PlotScatter

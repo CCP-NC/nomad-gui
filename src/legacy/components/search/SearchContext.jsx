@@ -1123,39 +1123,40 @@ export const SearchContext = React.memo(
         const [error, setError] = useState()
         const [searchQuantityDefinition, setSearchQuantityDefinition] =
           useState(filtersData[name])
-        const isSet = useRef(!!searchQuantityDefinition)
+
+        // If name is valid and the definition is found in the registry, set it.
+        useEffect(() => {
+          if (name && filtersData[name]) {
+            setSearchQuantityDefinition(filtersData[name])
+          }
+        }, [name, filtersData])
 
         // If the search quantity definition does not yet exist, fetch it from
         // the API.
         useEffect(() => {
-          if (name && !searchQuantityDefinition) {
-            fetchSearchQuantityDefinition(name, api)
-              .then((definition) => {
-                if (definition) {
-                  setFiltersData((old) => ({...old, [name]: definition}))
-                } else {
+          if (name) {
+            if (!searchQuantityDefinition) {
+              fetchSearchQuantityDefinition(name, api)
+                .then((definition) => {
+                  if (definition) {
+                    setFiltersData((old) => ({...old, [name]: definition}))
+                  } else {
+                    setError('Could not fetch search quantity.')
+                  }
+                })
+                .catch((error) => {
+                  console.log(error)
                   setError('Could not fetch search quantity.')
-                }
-              })
-              .catch((error) => {
-                console.log(error)
-                setError('Could not fetch search quantity.')
-              })
-          }
-          // eslint-disable-next-line react-hooks/exhaustive-deps
-        }, [])
+                })
+            } else {
 
-        // If the filter data changes and the search quantity is not set, update it.
-        useEffect(() => {
-          if (!isSet.current && filtersData[name]) {
-            setSearchQuantityDefinition(filtersData[name])
-            isSet.current = true
+            }
           }
-        }, [name, filtersData])
+        }, [name, searchQuantityDefinition, setFiltersData])
 
         return {
           searchQuantityDefinition,
-          loading: !searchQuantityDefinition && name && !error,
+          loading: !searchQuantityDefinition && !!name && !error,
           error,
         }
       }

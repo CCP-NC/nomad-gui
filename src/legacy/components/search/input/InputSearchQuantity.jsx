@@ -212,7 +212,7 @@ export const InputJMESPath = React.memo(
           }
         }
         if (
-          filterData[quantity].repeats_section &&
+          filterData[quantity]?.repeats_section &&
           quantity === path + schema
         ) {
           return {
