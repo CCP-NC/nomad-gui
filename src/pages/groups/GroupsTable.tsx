@@ -1,5 +1,4 @@
 import {useMemo} from 'react'
-import {useAuth} from 'react-oidc-context'
 
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
@@ -7,6 +6,7 @@ import {ColumnDef} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
 import Id from '../../components/values/primitives/Id'
 import Text from '../../components/values/primitives/Text'
+import useAuth from '../../hooks/useAuth'
 import {GroupResponse} from '../../models/graphResponseModels'
 import groupsRoute from './groupsRoute'
 

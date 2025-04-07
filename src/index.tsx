@@ -8,11 +8,11 @@ import {RecoilRoot} from 'recoil'
 import '../node_modules/react-grid-layout/css/styles.css'
 import '../node_modules/react-resizable/css/styles.css'
 import Routes from './Routes'
-import {AuthProvider} from './components/app/App'
 import DevTools from './components/devTools/DevTools'
 import Theme from './components/theme/Theme'
 import UnitProvider from './components/units/UnitProvider'
 import {ApiProvider} from './hooks/ApiProvider'
+import {AuthProvider, AuthProviderOIDC} from './hooks/AuthProvider'
 import './index.css'
 import {ENV} from './utils/env'
 
@@ -48,15 +48,17 @@ enableMocking().then(() => {
     <LocalizationProvider dateAdapter={AdapterDateFns}>
       <RecoilRoot>
         <Theme>
-          <AuthProvider>
-            <ApiProvider>
-              <UnitProvider>
-                <DevTools enabled>
-                  <Routes />
-                </DevTools>
-              </UnitProvider>
-            </ApiProvider>
-          </AuthProvider>
+          <AuthProviderOIDC>
+            <AuthProvider>
+              <ApiProvider>
+                <UnitProvider>
+                  <DevTools enabled>
+                    <Routes />
+                  </DevTools>
+                </UnitProvider>
+              </ApiProvider>
+            </AuthProvider>
+          </AuthProviderOIDC>
         </Theme>
       </RecoilRoot>
     </LocalizationProvider>,
