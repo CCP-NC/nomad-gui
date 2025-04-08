@@ -6,7 +6,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
-import {useCallback, useMemo} from 'react'
+import {useCallback, useEffect, useMemo} from 'react'
 import {memo} from 'react'
 
 import {Pin, Search} from '../../components/icons'
@@ -19,6 +19,13 @@ import AppCategory, {AppCategoryProps} from './AppCategory'
 const AppsPage = memo(function AppsPage() {
   const [pinned, setPinned] = useStorage<string[]>('global', 'pinned')
   const {apps, error} = useApps()
+
+  useEffect(() => {
+    return () => {
+      // eslint-disable-next-line no-console
+      console.log('AppsPage component unmounted')
+    }
+  }, [])
 
   // Here we pre-construct a map of app categories
   const categories = useMemo<(AppCategoryProps & {items: AppModel[]})[]>(() => {

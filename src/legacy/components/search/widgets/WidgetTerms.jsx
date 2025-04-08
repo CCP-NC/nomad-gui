@@ -18,7 +18,7 @@
 import {Box} from '@mui/material'
 import clsx from 'clsx'
 import PropTypes from 'prop-types'
-import React, {useCallback, useMemo} from 'react'
+import React, {useState, useCallback, useMemo, useLayoutEffect} from 'react'
 import {useResizeDetector} from 'react-resize-detector'
 
 import {ActionSelect} from '../../Actions'
@@ -37,18 +37,27 @@ export const WidgetTerms = React.memo(
   ({id, title, description, search_quantity, scale, show_input, className}) => {
     const {useSetWidget} = useSearchContext()
     const {height, ref} = useResizeDetector()
+    const [validHeight, setValidHeight] = useState()
     const setWidget = useSetWidget(id)
+
+    // The latest valid size is stored and used, since upon the changing route,
+    // the size of the component goes to zero causing unwanted flickering.
+    useLayoutEffect(() => {
+      if (height) {
+        setValidHeight(height)
+      }
+    }, [height])
 
     // Determine the number of items that fit into the widget
     const nOptions = useMemo(
       () =>
         Math.max(
           Math.floor(
-            (height - headerHeight - paginationHeight) / inputItemHeight,
+            (validHeight - headerHeight - paginationHeight) / inputItemHeight,
           ),
           1,
         ),
-      [height],
+      [validHeight],
     )
 
     const handleEdit = useCallback(() => {
@@ -87,7 +96,7 @@ export const WidgetTerms = React.memo(
           ref={ref}
           sx={{height: '100%', overflowY: 'auto', paddingRight: '0.5rem'}}
         >
-          {height && (
+          {validHeight && (
             <InputTerms
               searchQuantity={search_quantity}
               options={nOptions}

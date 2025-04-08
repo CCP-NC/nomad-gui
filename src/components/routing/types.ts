@@ -333,4 +333,9 @@ export type Route<
    * stored route objects with the normalized route objects used in matches.
    */
   routeId?: number
+
+  /**
+   * Whether the component rendered by this route should be cached.
+   */
+  cache?: boolean
 }

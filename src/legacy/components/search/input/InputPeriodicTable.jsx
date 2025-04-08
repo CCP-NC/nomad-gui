@@ -20,7 +20,7 @@ import {darken, lighten} from '@mui/material/styles'
 import {makeStyles, useTheme} from '@mui/styles'
 import clsx from 'clsx'
 import PropTypes from 'prop-types'
-import React, {useCallback, useMemo, useState} from 'react'
+import React, {useCallback, useMemo, useState, useLayoutEffect} from 'react'
 import {useResizeDetector} from 'react-resize-detector'
 
 import {elementData} from '../../../elementData'
@@ -217,6 +217,15 @@ export const PeriodicTable = React.memo(
   }) => {
     const styles = usePeriodicTableStyles()
     const {height: heightRef, width, ref} = useResizeDetector()
+    const [validSize, setValidSize] = useState({})
+
+    // The latest valid size is stored and used, since upon the changing route,
+    // the size of the component goes to zero causing unwanted flickering.
+    useLayoutEffect(() => {
+      if (heightRef && width) {
+        setValidSize({width: width, height: heightRef})
+      }
+    }, [heightRef, width])
 
     const max = useMemo(() => {
       return options
@@ -230,8 +239,8 @@ export const PeriodicTable = React.memo(
 
     const padding = 1
     const margin = 3
-    const cellWidth = (width - 2 * padding - 17 * margin) / 18
-    const cellHeight = (heightRef - 2 * padding - 9 * margin) / 10
+    const cellWidth = (validSize.width - 2 * padding - 17 * margin) / 18
+    const cellHeight = (validSize.height - 2 * padding - 9 * margin) / 10
 
     return (
       <div
@@ -242,12 +251,11 @@ export const PeriodicTable = React.memo(
         <svg
           width='100%'
           height='100%'
-          viewBox={`0 0 ${width || 0} ${heightRef || 0}`}
+          viewBox={`0 0 ${validSize.width || 0} ${validSize.height || 0}`}
           shapeRendering='optimizeSpeed'
           textRendering='optimizeSpeed'
         >
-          {width &&
-            heightRef &&
+          {validSize.width && validSize.height &&
             elementData.map((element) => (
               <Element
                 key={element.name}

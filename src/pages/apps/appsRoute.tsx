@@ -5,6 +5,7 @@ import {
 } from '../../models/graphRequestModels'
 import {EntryResponse} from '../../models/graphResponseModels'
 import {EntrySearch, archiveRequest, archiveRoute} from '../entry/entryRoute'
+import AppPage from './AppPage'
 import AppsPage from './AppsPage'
 
 export const appEntryRoute: Route<EntryRequest, EntryResponse, EntrySearch> = {
@@ -54,12 +55,14 @@ export const appEntryRoute: Route<EntryRequest, EntryResponse, EntrySearch> = {
 
 export const appRoute: Route = {
   path: `explore/:appName`,
-  lazyComponent: async () => import('./AppPage'),
+  component: AppPage,
+  cache: true,
 }
 
 const appsRoute: Route = {
   path: 'explore',
   component: AppsPage,
+  cache: true,
 }
 
 export default appsRoute

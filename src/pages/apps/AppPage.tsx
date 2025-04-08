@@ -1,4 +1,5 @@
 import {Alert} from '@mui/material'
+import {useEffect} from 'react'
 
 import Page from '../../components/page/Page'
 import useRoute from '../../components/routing/useRoute'
@@ -10,6 +11,13 @@ export default function AppPage() {
   const {match, index} = useRoute()
   const appPath = match[index].path
   const {app, error} = useApp(appPath)
+
+  useEffect(() => {
+    return () => {
+      // eslint-disable-next-line no-console
+      console.log('AppPage component unmounted')
+    }
+  }, [])
 
   return (
     <Page fullwidth fullheight disablePadding>

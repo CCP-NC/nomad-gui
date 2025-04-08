@@ -237,6 +237,7 @@ export default function Routes({
   const matchData = useRouteMatch(route, location)
   const {fullMatch} = matchData
   const lastRenderResult = useRef(<></>)
+  const componentCache = useRef<Record<string, ReactElement>>({})
 
   const isLoadingLazyComponents = useLoadLazyComponents(fullMatch || []).loading
   const routeData = useLoadRouteData(fullMatch || [], loader, reloadCount)
@@ -454,6 +455,7 @@ export default function Routes({
       }
       const route = matchData.fullMatch[index].route
       const {component, errorComponent} = route
+
       if (route.onlyRender) {
         const onlyRender = route.onlyRender as Route[]
         const remainingPath = matchData.fullMatch
@@ -501,35 +503,67 @@ export default function Routes({
     }
   }, [matchData, navigate, redirect, isLoading, createRouteData, onNavigate])
 
-  if (!fullMatch) {
-    return renderRootError(
+  let activeRender
+  const match = fullMatch?.[fullMatch.length - 1]?.route
+  const activeKey = fullMatch?.map((match) => match.path).join('/')
+
+  // First try the cache
+  if (componentCache.current[activeKey]) {
+    activeRender = componentCache.current[activeKey]
+    // No match
+  } else if (!fullMatch) {
+    activeRender = renderRootError(
       new RouteError(`There is no matching route for ${location.path}`),
     )
-  }
-
-  if (!fullMatch[fullMatch.length - 1].route.component && !isLoading) {
-    return renderRootError(
+    // No component
+  } else if (!match?.component && !isLoading) {
+    activeRender = renderRootError(
       new RouteError(
         `The matching route for ${location.path} does not provide a component to render.`,
       ),
     )
-  }
-
-  if (isLoading || redirect) {
+  } else if (isLoading || redirect) {
     // Only render the root route segment using the old render results
     // for children
-    return renderRouteSegment(0, lastRenderResult.current)
+    activeRender = renderRouteSegment(0, lastRenderResult.current)
+  } else if (routeData.error) {
+    activeRender = renderRootError(routeData.error)
+    // Rerender whole route
+  } else {
+    let element = <></>
+    for (let index = fullMatch.length - 1; index > 0; index--) {
+      element = renderRouteSegment(index, element)
+    }
+    lastRenderResult.current = element
+    activeRender = renderRouteSegment(0, element)
   }
 
-  if (routeData.error) {
-    return renderRootError(routeData.error)
+  // Cached routes are added under their own key to the cache, non-cached routes
+  // are stored under the 'active' key. Using consistent keys makes sure that
+  // React is not unmounting the components.
+  if (match?.cache) {
+    componentCache.current[activeKey] = activeRender
+    delete componentCache.current['active']
+  } else {
+    componentCache.current['active'] = activeRender
   }
 
-  // Rerender whole route
-  let element = <></>
-  for (let index = fullMatch.length - 1; index > 0; index--) {
-    element = renderRouteSegment(index, element)
-  }
-  lastRenderResult.current = element
-  return renderRouteSegment(0, element)
+  // Now create a list of all rendered route elements from the cache. Each
+  // element is wrapped in a container that toggles its visibility.
+  const renderedRoutes = Object.entries(componentCache.current).map(
+    ([key, element]) => {
+      const style = {
+        display: key === 'active' || key === activeKey ? 'block' : 'none',
+        width: '100%',
+        height: '100%',
+      }
+      return (
+        <div key={key} style={style}>
+          {element}
+        </div>
+      )
+    },
+  )
+
+  return <>{renderedRoutes}</>
 }
