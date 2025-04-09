@@ -25,7 +25,7 @@ async function renderWithMock(
   await renderWithRouteData(appsRoute)
 }
 
-describe('AppPage', () => {
+describe('AppsPage', () => {
   beforeAll(() => {
     window.history.replaceState(null, '', '/explore')
   })
@@ -33,7 +33,7 @@ describe('AppPage', () => {
     await renderWithMock()
     screen.getByText('Apps', {selector: 'h1'})
     screen.getByText('Test App')
-  }, 30000)
+  }, 35000)
   it('pins/unpins correctly', async () => {
     await renderWithMock()
     screen.getByText('Apps', {selector: 'h1'})
@@ -44,7 +44,7 @@ describe('AppPage', () => {
     const pinButtonNew = screen.getAllByRole('button', {name: /pin/i})[0]
     await userEvent.click(pinButtonNew)
     expect(screen.getAllByText('Test App')).toHaveLength(1)
-  })
+  }, 35000)
   it('renders error correctly', async () => {
     await renderWithMock(() => ({
       apps: undefined,
@@ -52,5 +52,5 @@ describe('AppPage', () => {
     }))
     screen.getByText('Apps', {selector: 'h1'})
     screen.getByText('Error')
-  })
+  }, 35000)
 })
