@@ -9,6 +9,7 @@ import AppPage from './AppPage'
 import AppsPage from './AppsPage'
 
 export const appEntryRoute: Route<EntryRequest, EntryResponse, EntrySearch> = {
+  routeId: 'explore/entry',
   path: 'explore/:appName/:entryId',
   requestPath: ({path}) => `entries/${path}`,
   request: {

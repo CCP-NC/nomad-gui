@@ -12,6 +12,7 @@ import useSubSectionPath from '../archive/useSubSectionPath'
 import {Add, Remove} from '../icons'
 import {LayoutItem} from '../layout/Layout'
 import NavItem from '../navigation/NavItem'
+import {routesEqual} from '../routing/normalizeRoute'
 import useRoute from '../routing/useRoute'
 import {AbstractProperty, getLabel} from './PropertyEditor'
 
@@ -30,11 +31,11 @@ function SubSectionNavComponent({
   const repeats = definition?.repeats
 
   const entryRouteIndex = useMemo(() => {
-    const entryRouteIndex = fullMatch.findIndex(
-      (part) => part.route.routeId === entryRoute.routeId,
+    const entryRouteIndex = fullMatch.findIndex((part) =>
+      routesEqual(part.route, entryRoute),
     )
-    const appEntryRouteIndex = fullMatch.findIndex(
-      (part) => part.route.routeId === appEntryRoute.routeId,
+    const appEntryRouteIndex = fullMatch.findIndex((part) =>
+      routesEqual(part.route, appEntryRoute),
     )
     return entryRouteIndex === -1 ? appEntryRouteIndex : entryRouteIndex
   }, [fullMatch])

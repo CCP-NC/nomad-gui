@@ -34,6 +34,7 @@ export const archiveRequest = {
 } as MSectionRequest
 
 export const archiveRoute: Route<MSectionRequest, MSectionResponse> = {
+  routeId: 'entry/archive',
   path: ':name',
   requestKey: ({path}) => getIndexedKey(path)[0],
   request: ({path}) => {
@@ -124,6 +125,7 @@ export type EntrySearch = {
 }
 
 const entryRoute: Route<EntryRequest, EntryResponse, EntrySearch> = {
+  routeId: 'uploads/entry',
   path: ':entryId',
   // TODO The function should not be necessary, but some buggy thing is modifying the
   // request. With the function we force to recreate the request object every time.
@@ -152,6 +154,7 @@ const entryRoute: Route<EntryRequest, EntryResponse, EntrySearch> = {
   }),
   children: [
     {
+      routeId: 'entry/overview',
       path: '',
       breadcrumb: <b>overview</b>,
       lazyComponent: async () => import('./EntryOverview'),

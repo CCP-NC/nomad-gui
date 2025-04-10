@@ -5,6 +5,7 @@ import {GroupRequest} from '../../models/graphRequestModels'
 import {GroupResponse} from '../../models/graphResponseModels'
 
 const groupRoute: Route<GroupRequest, GroupResponse> = {
+  routeId: 'group',
   path: ':groupId',
   request: {},
   lazyComponent: async () => import('./GroupPage'),

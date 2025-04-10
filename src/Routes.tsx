@@ -17,6 +17,7 @@ import uploadsRoute from './pages/uploads/uploadsRoute'
 import {ENV} from './utils/env'
 
 const rootRoute = {
+  routeId: 'root',
   path: '',
   component: App,
   errorComponent: function ErrorComponent() {

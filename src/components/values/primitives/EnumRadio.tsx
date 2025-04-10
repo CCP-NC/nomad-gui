@@ -39,6 +39,7 @@ export default function EnumRadio(props: EnumRadioProps) {
     onChange,
     edit,
     editable,
+    onEditChange,
     onError,
     inputId,
     ...controlProps

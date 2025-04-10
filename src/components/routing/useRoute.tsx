@@ -1,5 +1,6 @@
 import {useMemo} from 'react'
 
+import {routesEqual} from './normalizeRoute'
 import {DefaultSearch, Route, RouteData} from './types'
 import useRouteContext from './useRouteContext'
 
@@ -16,8 +17,7 @@ export default function useRoute<
     if (route) {
       const {fullMatch} = globalRouteData
       for (let i = index; i >= 0; i--) {
-        const matchRouteId = fullMatch[i].route.routeId
-        if (route.find((r) => r.routeId === matchRouteId)) {
+        if (route.find((r) => routesEqual(r, fullMatch[i].route))) {
           return createRouteData(globalRouteData, i) as unknown as RouteData<
             Request,
             Response,

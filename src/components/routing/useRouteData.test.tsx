@@ -32,6 +32,7 @@ afterEach(() => {
 describe('useRouteData', () => {
   it('should render data with useRouteData', async () => {
     const dataRoute: Route<JSONObject, JSONObject, {key: string}> = {
+      routeId: 'test/parent/child',
       path: 'child',
       validateSearch: ({rawSearch, user}) => {
         assert(user?.profile.sub === 'user_id', 'User should be available')
@@ -48,9 +49,11 @@ describe('useRouteData', () => {
       component: Component,
     }
     const route: Route = {
+      routeId: 'test',
       path: '',
       children: [
         {
+          routeId: 'test/parent',
           path: 'parent',
           children: [dataRoute],
         },

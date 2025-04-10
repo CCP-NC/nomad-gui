@@ -17,6 +17,7 @@ const groupsRoute: Route<
   GroupsResponse,
   Search & Required<PageBasedPagination>
 > = {
+  routeId: 'groups',
   path: 'groups',
   lazyComponent: async () => import('./GroupsPage'),
   onlyRender: '',

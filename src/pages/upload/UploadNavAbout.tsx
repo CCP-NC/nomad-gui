@@ -14,10 +14,11 @@ export default function UploadNavAbout() {
   const upload = useRouteData(uploadRoute)
   const {upload_name, upload_id} = upload
   const {fullMatch, index, url} = useRoute(uploadRoute)
-  const isEntryRoute = routesEqual(
-    entryRoute,
-    fullMatch[index + 2]?.route as typeof entryRoute,
-  )
+  const potentialEntryRoute = fullMatch[index + 2]?.route as
+    | typeof entryRoute
+    | undefined
+  const isEntryRoute =
+    potentialEntryRoute && routesEqual(entryRoute, potentialEntryRoute)
   return (
     <NavAbout
       label='project'

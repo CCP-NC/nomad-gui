@@ -329,10 +329,12 @@ export type Route<
   }) => void
 
   /**
-   * Will be added when used in Routes/Router. Can be used to compare
-   * stored route objects with the normalized route objects used in matches.
+   * A unique identifier for the route. This is used to compare route objects.
+   * Due the HMR, the route object might change identity and we use this instead.
+   * If you need to compare routes, e.g. in `useRouteData(someRoute)`. The
+   * route, e.g. `someRoute` needs to have an id set.
    */
-  routeId?: number
+  routeId?: string
 
   /**
    * Whether the component rendered by this route should be cached.

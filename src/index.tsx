@@ -2,6 +2,7 @@ import '@fontsource/titillium-web/400.css'
 import '@fontsource/titillium-web/700.css'
 import {LocalizationProvider} from '@mui/x-date-pickers'
 import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFnsV3'
+import React from 'react'
 import ReactDOM from 'react-dom/client'
 import {RecoilRoot} from 'recoil'
 
@@ -44,25 +45,25 @@ enableMocking().then(() => {
     document.getElementById('root') as HTMLElement,
   )
   root.render(
-    // <React.StrictMode>
-    <LocalizationProvider dateAdapter={AdapterDateFns}>
-      <RecoilRoot>
-        <Theme>
-          <AuthProviderOIDC>
-            <AuthProvider>
-              <ApiProvider>
-                <UnitProvider>
-                  <DevTools enabled>
-                    <Routes />
-                  </DevTools>
-                </UnitProvider>
-              </ApiProvider>
-            </AuthProvider>
-          </AuthProviderOIDC>
-        </Theme>
-      </RecoilRoot>
-    </LocalizationProvider>,
-    // </React.StrictMode>,
+    <React.StrictMode>
+      <LocalizationProvider dateAdapter={AdapterDateFns}>
+        <RecoilRoot>
+          <Theme>
+            <AuthProviderOIDC>
+              <AuthProvider>
+                <ApiProvider>
+                  <UnitProvider>
+                    <DevTools enabled>
+                      <Routes />
+                    </DevTools>
+                  </UnitProvider>
+                </ApiProvider>
+              </AuthProvider>
+            </AuthProviderOIDC>
+          </Theme>
+        </RecoilRoot>
+      </LocalizationProvider>
+    </React.StrictMode>,
   )
 })
 

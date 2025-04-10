@@ -21,6 +21,7 @@ import Page from '../page/Page'
 import MemoryRouter from '../routing/MemoryRouter'
 import Outlet from '../routing/Outlet'
 import loader from '../routing/loader'
+import {routesEqual} from '../routing/normalizeRoute'
 import {RouteData} from '../routing/types'
 import useRouteError from '../routing/useRouteError'
 import {
@@ -32,6 +33,7 @@ import {
 } from './useSelect'
 
 const rootRoute = {
+  routeId: 'selectRoot',
   path: '',
   component: function Component() {
     return (
@@ -237,7 +239,7 @@ export default function Select<S extends SelectOptions = SelectOptions>({
       setPath(location)
       let matchesEntity = false
       if (entity === 'file') {
-        matchesEntity = leafMatch.route.routeId === pathRoute.routeId
+        matchesEntity = routesEqual(leafMatch.route, pathRoute)
         matchesEntity &&= leafMatch.response?.m_is === 'File'
         const {filePattern} = selectOptions as unknown as FileSelectOptions
         if (filePattern) {
@@ -245,10 +247,10 @@ export default function Select<S extends SelectOptions = SelectOptions>({
           matchesEntity &&= fileName.match(filePattern) !== null
         }
       } else if (entity === 'directory') {
-        matchesEntity = leafMatch.route.routeId === filesRoute.routeId
+        matchesEntity = routesEqual(leafMatch.route, filesRoute)
         matchesEntity &&= leafMatch.response?.m_is === 'Directory'
       } else if (entity === 'section') {
-        matchesEntity = leafMatch.route.routeId === archiveRoute.routeId
+        matchesEntity = routesEqual(leafMatch.route, archiveRoute)
         matchesEntity &&= leafMatch.response?.m_def !== undefined
         const {sectionDefinition} =
           selectOptions as unknown as SectionSelectOptions

@@ -1,3 +1,4 @@
+import {routesEqual} from './normalizeRoute'
 import {DefaultSearch, Route} from './types'
 import useRoute from './useRoute'
 
@@ -11,7 +12,7 @@ export function useAvailableRouteData<
     ...route,
   )
   if (
-    (route.length > 0 && !route.find((r) => r.routeId === usedRoute.routeId)) ||
+    (route.length > 0 && !route.find((r) => routesEqual(r, usedRoute))) ||
     !response
   ) {
     return undefined

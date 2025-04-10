@@ -15,6 +15,7 @@ export async function renderWithRouteData(
   route: Route<object, object> | Route,
 ) {
   const rootRoute: Route = {
+    routeId: 'test',
     path: '',
     children: [route],
   }

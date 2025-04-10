@@ -20,6 +20,7 @@ const uploadsRoute: Route<
   UploadsResponse,
   Search & Required<PageBasedPagination>
 > = {
+  routeId: 'uploads',
   path: 'uploads',
   lazyComponent: async () => import('./UploadsPage'),
   onlyRender: '',

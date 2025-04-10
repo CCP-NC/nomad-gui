@@ -1,70 +1,38 @@
+import {assert} from '../../utils/utils'
 import {DefaultSearch, Route} from './types'
 
-const normalizedRoutes = new Map<Route, Route>()
-const routeIds = {currentId: 1}
-
-export function routesEqual<Request, Response, Search extends DefaultSearch>(
-  a: Route<Request, Response, Search>,
-  b: Route<Request, Response, Search>,
-  parents: Route<Request, Response, Search>[] = [],
+export function routesEqual<
+  RequestA,
+  RequestB,
+  ResponseA,
+  ResponseB,
+  SearchA extends DefaultSearch,
+  SearchB extends DefaultSearch,
+>(
+  a: Route<RequestA, ResponseA, SearchA>,
+  b: Route<RequestB, ResponseB, SearchB>,
 ) {
-  // Originally, we just wanted to compare routes directly with their
-  // cached normalized versions. However, this does not work, as routes
-  // seem loose their identity when hot replaced by vite.
-  // This is a workaround to compare routes by their path.
-
-  if (a === b) {
-    return true
-  }
-
-  if (a === undefined || b === undefined) {
-    return false
-  }
-
-  a = normalizeRoute(a as unknown as Route) as unknown as Route<
-    Request,
-    Response,
-    Search
-  >
-  b = normalizeRoute(b as unknown as Route) as unknown as Route<
-    Request,
-    Response,
-    Search
-  >
-
-  if (parents.includes(a)) {
-    return true
-  }
-  parents = [...parents, a]
-
-  if (a.path !== b.path) {
-    return false
-  }
-
-  if (a.children?.length !== b.children?.length) {
-    return false
-  }
-
-  if (a.children && b.children) {
-    for (let i = 0; i < a.children?.length; i++) {
-      if (!routesEqual(a.children[i], b.children[i], parents)) {
-        return false
-      }
-    }
-  }
-
-  return true
+  assert(a && b)
+  assert(
+    a.routeId,
+    `RouteId is not set on a route used for comparison. The route's path is ${a.path}.`,
+  )
+  assert(
+    b.routeId,
+    `RouteId is not set on a route used for comparison. The route's path is ${b.path}.`,
+  )
+  return a.routeId === b.routeId
 }
 
-export default function normalizeRoute(route: Route): Route {
-  if (route.routeId === undefined) {
-    route.routeId = routeIds.currentId++
-  }
+const normalizedRoutes = new Map<Route, Route>()
 
+export default function normalizeRoute(route: Route): Route {
   if (normalizedRoutes.has(route)) {
     return normalizedRoutes.get(route) as Route
   }
 
+  // During hot reload, the routes might change identity and their connection
+  // to the cache above. This also means they need a new routeId.
   const originalRoute = route
   const path = route.path.split('/')
   route = {
@@ -78,12 +46,16 @@ export default function normalizeRoute(route: Route): Route {
     }
   }
 
-  const normalizedRoute: Route = {...route}
+  const normalizedRoute: Route = {
+    ...route,
+  }
   normalizedRoutes.set(originalRoute, normalizedRoute)
   normalizedRoutes.set(normalizedRoute, normalizedRoute)
 
   if (route.children !== undefined) {
-    normalizedRoute.children = route.children.map(normalizeRoute)
+    normalizedRoute.children = route.children.map((child) =>
+      normalizeRoute(child),
+    )
   }
 
   if (route.onlyRender !== undefined) {

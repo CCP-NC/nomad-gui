@@ -755,7 +755,14 @@ export class Archive {
   }
 }
 
-export const allArchives = new Map<string, Archive>()
+// We attach the allArchives map to the window object. This is a workaround for
+// the fact that we cannot use a global variable in a module safely without breaking
+// hot module reload (HMR) in the dev server.
+const globals = window as unknown as {allArchives: Map<string, Archive>}
+if (globals.allArchives === undefined) {
+  globals.allArchives = new Map<string, Archive>()
+}
+export const allArchives = globals.allArchives as Map<string, Archive>
 
 export function getArchive(entry_id: string, entry?: ArchiveEntry) {
   if (!allArchives.has(entry_id)) {
