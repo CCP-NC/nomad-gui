@@ -14,14 +14,16 @@ type QuantityProps = {
 
 export default function QuantityValue({
   quantityDef,
+  onChange,
+  label,
   ...valueProps
 }: QuantityProps) {
   const component = createDynamicComponentSpec(quantityDef)
-
+  const labelEvaluated = label ?? getPropertyLabel(quantityDef.name)
   return (
     <DynamicValue
       component={component}
-      label={getPropertyLabel(quantityDef.name)}
+      label={labelEvaluated}
       placeholder='no value'
       fullWidth
       {...valueProps}
