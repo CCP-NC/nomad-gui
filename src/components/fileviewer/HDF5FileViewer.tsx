@@ -11,14 +11,14 @@ type HDF5FileViewerProps = HDF5FileContent & {
 }
 
 export default function HDF5FileViewer({
-  filename,
+  file,
   upload_id,
   source,
   initialPath = '/',
   sidebarOpen = false,
 }: HDF5FileViewerProps) {
   const {filepath, loading, getExportURL, exportConfig} = useHDF5FileContents({
-    filename,
+    file,
     upload_id,
     source,
   })

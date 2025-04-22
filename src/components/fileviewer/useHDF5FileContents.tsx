@@ -5,13 +5,13 @@ import {ENV} from '../../utils/env'
 import useFileContents from './useFileContents'
 
 export type HDF5FileContent = {
-  filename: string
+  file: string
   upload_id: string
   source?: string
 }
 
 export default function useHDF5FileContents({
-  filename,
+  file,
   upload_id,
   source,
 }: HDF5FileContent) {
@@ -28,28 +28,21 @@ export default function useHDF5FileContents({
     [user],
   )
 
-  const filePath =
-    filename && upload_id
-      ? `${ENV.API_URL}/uploads/${upload_id}/raw/${filename}`
-      : null
-
   const [filepath, setFilepath] = useState<string>()
 
-  const {data: fileContents, loading} = useFileContents(filePath || '')
+  const {data: fileContents, loading} = useFileContents(file || '')
 
   useEffect(() => {
-    if (
-      fileContents &&
-      (filename.includes('.yaml') || filename.includes('.yml'))
-    ) {
+    if (fileContents && (file.includes('.yaml') || file.includes('.yml'))) {
       const fname = fileContents.match(/output:[ \t]*(.*nxs)/i)?.[1]
       if (fname) {
         setFilepath(fname)
       }
-    } else if (filename && !loading) {
-      setFilepath(filename)
+    } else if (file && !loading) {
+      const fname = file.split('raw/').at(-1)
+      setFilepath(fname)
     }
-  }, [fileContents, filename, loading])
+  }, [fileContents, file, loading])
 
   const getExportURL = useCallback(
     async (

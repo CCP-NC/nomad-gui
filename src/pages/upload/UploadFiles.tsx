@@ -47,6 +47,7 @@ export function UploadFilePreview({file, sx = {}}: UploadFilePreviewProps) {
     <Paper sx={{padding: 2, ...sx}}>
       <FilePreview
         file={`${ENV.API_URL}/uploads/${upload_id}/raw/${encodedFilePath}`}
+        upload_id={upload_id}
         size={-1}
       />
     </Paper>
@@ -83,7 +84,7 @@ export default function UploadFiles() {
     return (
       <>
         <PageTitle title={path} actions={isPage && actions} />
-        <UploadFilePreview />
+        <UploadFilePreview file={path} />
       </>
     )
   }
