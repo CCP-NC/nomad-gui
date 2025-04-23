@@ -9,6 +9,7 @@ import {SubSection as SubSectionDefinition} from '../../utils/metainfo'
 import {assert, splice} from '../../utils/utils'
 import {ArchiveProperty, useArchiveProperty} from '../archive/useArchive'
 import useSubSectionPath from '../archive/useSubSectionPath'
+import {showArchiveProperty} from '../archive/utils'
 import {Add, Remove} from '../icons'
 import {LayoutItem} from '../layout/Layout'
 import NavItem from '../navigation/NavItem'
@@ -238,7 +239,7 @@ export type SubSectionNav = AbstractProperty & {
   type: 'subSectionNav'
 }
 
-type SubSectionData = MSectionResponse | MSectionResponse[] | undefined
+export type SubSectionData = MSectionResponse | MSectionResponse[] | undefined
 
 /**
  * Renders all sections in a sub section including actions to modify
@@ -246,14 +247,14 @@ type SubSectionData = MSectionResponse | MSectionResponse[] | undefined
  */
 export default function SubSectionNavEditor({layout}: {layout: LayoutItem}) {
   const subSection = layout as SubSectionNav
-  const {property: propertyName, editable} = subSection
+  const {property: propertyName, editable, disableUnavailable} = subSection
   const label = getLabel(subSection)
   const path = useSubSectionPath(propertyName)
 
   const property = useArchiveProperty<SubSectionData, SubSectionDefinition>(
     path,
   )
-  const {loading} = property
+  const {loading, value} = property
 
   if (loading) {
     return (
@@ -267,6 +268,10 @@ export default function SubSectionNavEditor({layout}: {layout: LayoutItem}) {
         />
       </Skeleton>
     )
+  }
+
+  if (!showArchiveProperty(editable, disableUnavailable, value)) {
+    return null
   }
 
   return (

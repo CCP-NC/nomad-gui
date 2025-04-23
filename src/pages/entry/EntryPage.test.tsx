@@ -50,7 +50,7 @@ describe('EntryPage', () => {
     })
     await renderWithRouteData(uploadsRoute as unknown as Route)
     await waitFor(() =>
-      expect(screen.getAllByText(/entry.archive.json/)).toHaveLength(3),
+      expect(screen.getAllByText(/entry.archive.json/)).toHaveLength(2),
     )
     expect(screen.getByText(/Go to File/)).toBeInTheDocument()
     const archive = getArchive('entryId')

@@ -57,8 +57,8 @@ const entriesRoute: Route<
   EntriesResponse,
   Required<PageBasedPagination>
 > = {
-  path: 'entries',
   routeId: 'uploads/entries',
+  path: 'entries',
   breadcrumb: <b>entries</b>,
   request: ({search, isLeaf}) => {
     if (!isLeaf) {
@@ -99,8 +99,8 @@ export const uploadOverviewRoute: Route<
 }
 
 const uploadRoute: Route<UploadRequest, UploadResponse> = {
-  path: ':uploadId',
   routeId: 'uploads/upload',
+  path: ':uploadId',
   request: {
     upload_id: '*',
     upload_name: '*',

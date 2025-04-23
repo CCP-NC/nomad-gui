@@ -80,6 +80,7 @@ export type AbstractItem = {
   type: string
   grow?: boolean
   editable?: boolean
+  disableUnavailable?: boolean
 } & RegularBreakpoints
 
 export type AbstractContainer = AbstractItem & {

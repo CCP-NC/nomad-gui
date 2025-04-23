@@ -9,7 +9,7 @@ import AppPage from './AppPage'
 import AppsPage from './AppsPage'
 
 export const appEntryRoute: Route<EntryRequest, EntryResponse, EntrySearch> = {
-  routeId: 'explore/entry',
+  routeId: 'explore/app/entry',
   path: 'explore/:appName/:entryId',
   requestPath: ({path}) => `entries/${path}`,
   request: {
@@ -42,12 +42,14 @@ export const appEntryRoute: Route<EntryRequest, EntryResponse, EntrySearch> = {
   }),
   children: [
     {
+      routeId: 'explore/app/entry/overview',
       path: '',
       breadcrumb: <b>overview</b>,
       lazyComponent: async () => import('../entry/EntryOverview'),
     },
     {
       ...archiveRoute,
+      routeId: 'explore/app/entry/archive',
       path: 'archive',
       breadcrumb: <b>archive</b>,
     },
@@ -55,12 +57,14 @@ export const appEntryRoute: Route<EntryRequest, EntryResponse, EntrySearch> = {
 }
 
 export const appRoute: Route = {
+  routeId: 'explore/app',
   path: `explore/:appName`,
   component: AppPage,
   cache: true,
 }
 
 const appsRoute: Route = {
+  routeId: 'explore',
   path: 'explore',
   component: AppsPage,
   cache: true,

@@ -17,6 +17,7 @@ describe('SubSectionNavEditor', async () => {
     type: 'subSectionNav',
     property: 'test_subsection',
     editable: true,
+    disableUnavailable: false,
   } as SubSectionNav
 
   function mockData(args?: {
