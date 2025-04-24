@@ -10,6 +10,21 @@ interface FilePreviewProps {
   upload_id?: string
 }
 
+const hdf5FileExtensions = [
+  'h5',
+  'hdf',
+  'hdf5',
+  'nxs',
+  'nx',
+  'nx5',
+  'nexus',
+  'cxi',
+  'loom',
+  'jld2',
+  'nc',
+  'nc4',
+]
+
 export default function FilePreview({file, size, upload_id}: FilePreviewProps) {
   const fileType = file.split('.').pop()
   if (fileType === 'pdf' && size < pdfViewerConfig.maxSizeAutoPreview) {
@@ -21,7 +36,7 @@ export default function FilePreview({file, size, upload_id}: FilePreviewProps) {
     return <JsonFileViewer file={file} {...jsonViewerConfig} />
   } else if (fileType === 'md') {
     return <MarkdownFileViewer file={file} />
-  } else if (fileType === 'nxs' && upload_id) {
+  } else if (fileType && hdf5FileExtensions.includes(fileType) && upload_id) {
     return <HDF5FileViewer file={file} upload_id={upload_id} />
   } else {
     return <TextFileViewer file={file} />
