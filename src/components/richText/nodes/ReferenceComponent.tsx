@@ -1,8 +1,8 @@
 import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext'
 import {mergeRegister} from '@lexical/utils'
 import {
+  Box,
   Button,
-  Chip,
   Dialog,
   DialogActions,
   DialogContent,
@@ -18,11 +18,23 @@ import {
   SELECTION_CHANGE_COMMAND,
 } from 'lexical'
 import * as React from 'react'
-import {useCallback, useEffect, useRef, useState} from 'react'
+import {
+  MouseEventHandler,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import {ErrorBoundary} from 'react-error-boundary'
 
-import Matrix from '../../values/containers/Matrix'
-import Numeral from '../../values/primitives/Numeral'
+import {MDefResponse} from '../../../models/graphResponseModels'
+import {Quantity} from '../../../utils/metainfo'
+import {JSONValue, SxProps} from '../../../utils/types'
+import QuantityValue from '../../archive/QuantityValue'
+import {useArchiveProperty} from '../../archive/useArchive'
+import {getPropertyLabel} from '../../editor/PropertyEditor'
+import SubSectionNavEditor from '../../editor/SubSectionNavEditor'
 import ReferenceEditor from './ReferenceEditor'
 import {$isReferenceNode} from './ReferenceNode'
 
@@ -30,6 +42,138 @@ type ReferenceComponentProps = {
   reference: string
   inline: boolean
   nodeKey: NodeKey
+}
+
+function Reference({
+  reference,
+  inline,
+  noLabel,
+  onError,
+  sx,
+}: {
+  reference: string
+  inline?: boolean
+  noLabel?: boolean
+  onError: (e: Error) => void
+} & SxProps): JSX.Element {
+  const {resolveRef} = useArchiveProperty('')
+
+  const resolvedSection = useMemo(() => {
+    const section = resolveRef?.(`#${reference}`)
+    let def: MDefResponse
+    if (section?.m_def) {
+      def = section?.m_def
+    } else {
+      const parts = reference.split('/')
+      const key = parts.pop() as string
+      const parentPath = parts.join('/') || 'data'
+      const sectionDef = resolveRef?.(`#${parentPath}`)?.m_def
+      const allProperties = sectionDef?.all_properties as {
+        [key: string]: MDefResponse
+      }
+      def = allProperties?.[key]
+    }
+    return {value: section, def}
+  }, [reference, resolveRef])
+
+  if (!resolvedSection || resolvedSection.value === undefined) {
+    return <div>Unresolved reference</div>
+  } else if (resolvedSection.def?.m_def === 'SubSection') {
+    if (inline) {
+      return (
+        <span>{getPropertyLabel(resolvedSection.def?.name as string)}</span>
+      )
+    } else {
+      return (
+        <SubSectionNavEditor
+          layout={{
+            label: getPropertyLabel(resolvedSection.def?.name as string),
+            type: 'subSectionNav',
+            property: resolvedSection.def?.name as string,
+            editable: false,
+          }}
+          forceExpand
+        />
+      )
+    }
+  } else if (resolvedSection.def?.m_def === 'Quantity') {
+    if (
+      inline &&
+      resolvedSection.def?.shape &&
+      Array.isArray(resolvedSection.def?.shape)
+    ) {
+      return (
+        <span>
+          {`${getPropertyLabel(resolvedSection.def?.name as string)} (${resolvedSection.def?.shape.join(' x ')})`}
+        </span>
+      )
+    } else {
+      return (
+        <ErrorBoundary
+          key={resolvedSection?.def?.name as string}
+          onError={onError}
+          fallback={null}
+        >
+          {noLabel ? (
+            <QuantityValue
+              quantityDef={resolvedSection?.def as Quantity}
+              label={undefined}
+              value={resolvedSection?.value as JSONValue}
+              sx={sx}
+            />
+          ) : (
+            <QuantityValue
+              quantityDef={resolvedSection?.def as Quantity}
+              value={resolvedSection?.value as JSONValue}
+              sx={sx}
+            />
+          )}
+        </ErrorBoundary>
+      )
+    }
+  } else if (resolvedSection.def?.name === 'PlotlyFigure') {
+    if (inline) {
+      return (
+        <span>{`Figure: ${resolvedSection?.value?.label || 'unnamed'}`}</span>
+      )
+    } else {
+      return <div>not implemented plotly figure</div>
+    }
+  }
+  return <div>Unhandled reference</div>
+}
+
+function InlineReference({
+  reference,
+  onClick,
+  onError,
+}: {
+  reference: string
+  onClick?: MouseEventHandler<HTMLDivElement>
+  onError: (e: Error) => void
+}): JSX.Element {
+  return (
+    <Box
+      display={'inline-flex'}
+      sx={{
+        backgroundColor: '#666',
+        padding: '0 5px 0 5px',
+        transition: 'border-color 0.3s ease',
+        '&:hover': {
+          borderColor: '#999',
+        },
+      }}
+      onClick={onClick}
+    >
+      <Reference
+        reference={reference}
+        onError={onError}
+        sx={{padding: 0}}
+        inline
+        noLabel
+      />
+    </Box>
+  )
 }
 
 export default function ReferenceComponent({
@@ -124,9 +268,9 @@ export default function ReferenceComponent({
   if (inline) {
     return (
       <React.Fragment>
-        <Chip
-          label={'Matrix 3x6'}
-          size={'small'}
+        <InlineReference
+          reference={referenceValue}
+          onError={(e) => editor._onError(e)}
           onClick={(event) =>
             event.detail === 2
               ? setShowReferenceEditor(true)
@@ -138,19 +282,10 @@ export default function ReferenceComponent({
             {referenceValue}
           </DialogTitle>
           <DialogContent>
-            <ErrorBoundary onError={(e) => editor._onError(e)} fallback={null}>
-              <Matrix
-                width={400}
-                renderValue={() => <Numeral />}
-                value={Array(3)
-                  .fill(0)
-                  .map((_, i) =>
-                    Array(6)
-                      .fill(0)
-                      .map((_, j) => i + j),
-                  )}
-              />
-            </ErrorBoundary>
+            <Reference
+              reference={referenceValue}
+              onError={(e) => editor._onError(e)}
+            />
           </DialogContent>
           <DialogActions>
             <Button autoFocus onClick={() => setShowFullView(false)}>
@@ -163,19 +298,6 @@ export default function ReferenceComponent({
   }
 
   return (
-    <ErrorBoundary onError={(e) => editor._onError(e)} fallback={null}>
-      <Matrix
-        label={referenceValue}
-        width={400}
-        renderValue={() => <Numeral />}
-        value={Array(3)
-          .fill(0)
-          .map((_, i) =>
-            Array(6)
-              .fill(0)
-              .map((_, j) => i + j),
-          )}
-      />
-    </ErrorBoundary>
+    <Reference reference={referenceValue} onError={(e) => editor._onError(e)} />
   )
 }

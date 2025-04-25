@@ -76,7 +76,6 @@ export default function Text({
   inputRef,
   inputProps,
   submitOnTypingDelay = 500,
-  sx,
   table,
   ...props
 }: TextProps) {
@@ -96,6 +95,7 @@ export default function Text({
     labelActions,
     actions,
     inputId,
+    sx,
   } = useProps<TextProps & ControlProps>(props)
   const showEdit = edit === undefined ? editable : edit
   const latestValue = useLatest(value)

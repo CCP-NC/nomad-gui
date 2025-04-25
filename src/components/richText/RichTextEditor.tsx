@@ -45,7 +45,6 @@ import ImagesPlugin from './plugins/ImagesPlugin'
 import InlineImagePlugin from './plugins/InlineImagePlugin'
 import LinkPlugin from './plugins/LinkPlugin'
 import MarkdownShortcutPlugin from './plugins/MarkdownShortcutPlugin'
-import MentionsPlugin from './plugins/MentionsPlugin'
 import ReferencePlugin from './plugins/ReferencePlugin'
 import TableActionMenuPlugin from './plugins/TableActionMenuPlugin'
 import TableCellResizerPlugin from './plugins/TableCellResizer'
@@ -249,7 +248,6 @@ function Editor({
         <HorizontalRulePlugin />
         <ReferencePlugin />
         <CodeHighlightPlugin />
-        <MentionsPlugin />
         <RichTextPlugin
           contentEditable={
             <div className='editor' ref={onRef}>

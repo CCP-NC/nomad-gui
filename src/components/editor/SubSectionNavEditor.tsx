@@ -21,10 +21,12 @@ function SubSectionNavComponent({
   label,
   property,
   editable,
+  forceExpand,
 }: {
   label: string
   property: ArchiveProperty<SubSectionData, SubSectionDefinition>
   editable?: boolean
+  forceExpand?: boolean
 }) {
   const {url, fullMatch} = useRoute()
   const {value, getDefinition, change, path} = property
@@ -112,7 +114,7 @@ function SubSectionNavComponent({
         label={label}
         variant='wide'
         expandable
-        expanded={expanded}
+        expanded={forceExpand || expanded}
         onToggle={handleExpand}
         onSelect={handleExpand}
         actions={
@@ -135,7 +137,7 @@ function SubSectionNavComponent({
           },
         }}
       >
-        {expanded && (
+        {(forceExpand || expanded) && (
           <Box
             sx={{
               display: 'flex',
@@ -245,7 +247,13 @@ export type SubSectionData = MSectionResponse | MSectionResponse[] | undefined
  * Renders all sections in a sub section including actions to modify
  * the sub section. Uses SectionEditor to render each sub section.
  */
-export default function SubSectionNavEditor({layout}: {layout: LayoutItem}) {
+export default function SubSectionNavEditor({
+  layout,
+  forceExpand,
+}: {
+  layout: LayoutItem
+  forceExpand?: boolean
+}) {
   const subSection = layout as SubSectionNav
   const {property: propertyName, editable, disableUnavailable} = subSection
   const label = getLabel(subSection)
@@ -279,6 +287,7 @@ export default function SubSectionNavEditor({layout}: {layout: LayoutItem}) {
       label={label}
       property={property}
       editable={editable}
+      forceExpand={forceExpand}
     />
   )
 }

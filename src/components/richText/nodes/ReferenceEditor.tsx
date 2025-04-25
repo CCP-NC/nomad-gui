@@ -6,13 +6,14 @@ import {ChangeEvent, forwardRef} from 'react'
 type ReferenceEditorProps = {
   reference: string
   setReference: (reference: string) => void
+  fullWidth?: boolean
 }
 
 const ReferenceEditor = forwardRef<
   HTMLInputElement | HTMLTextAreaElement,
   ReferenceEditorProps
 >(function ReferenceEditor(
-  {reference, setReference}: ReferenceEditorProps,
+  {reference, setReference, fullWidth}: ReferenceEditorProps,
   forwardedRef: Ref<HTMLInputElement | HTMLTextAreaElement>,
 ): JSX.Element {
   const onChange = (event: ChangeEvent) => {
@@ -24,6 +25,7 @@ const ReferenceEditor = forwardRef<
       value={reference}
       onChange={onChange}
       ref={forwardedRef as RefObject<HTMLTextAreaElement>}
+      fullWidth={fullWidth}
     />
   )
 })
