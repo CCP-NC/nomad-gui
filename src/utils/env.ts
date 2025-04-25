@@ -17,7 +17,7 @@ if (ENV.USE_MOCKED_API) {
   const basePath = config.services.api_base_path?.replace(/\/+$/, '')
   if (config.services.https) {
     ENV.API_URL = `https://${host}${basePath}/api/v1`
-    ENV.H5GROVE_URL = `http://${host}${basePath}/h5grove`
+    ENV.H5GROVE_URL = `https://${host}${basePath}/h5grove`
   } else {
     const port = config.services.api_port
     ENV.API_URL = `http://${host}:${port}${basePath}/api/v1`
