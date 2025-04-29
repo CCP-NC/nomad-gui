@@ -15,9 +15,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {capitalize, isArray, isEmpty, isNil, split} from 'lodash'
+import {isArray, isEmpty, isNil} from 'lodash'
 
-import {searchQuantities} from '../../config'
+import {searchQuantities} from '../../searchQuantities'
 import {
   DType,
   getDeserializer,

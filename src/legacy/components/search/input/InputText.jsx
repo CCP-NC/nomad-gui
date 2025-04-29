@@ -30,7 +30,7 @@ import {isNil} from 'lodash'
 import PropTypes from 'prop-types'
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 
-import {searchQuantities} from '../../../config'
+import {searchQuantities} from '../../../searchQuantities'
 import {useSuggestions} from '../../../hooks'
 import Placeholder from '../../visualization/Placeholder'
 import {useSearchContext} from '../SearchContext'

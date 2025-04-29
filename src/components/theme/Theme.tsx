@@ -73,15 +73,16 @@ declare module '@mui/material/Typography' {
 }
 
 export function Logo({
+  size = 40,
   sx = {},
   respectColorMode,
-}: {respectColorMode?: boolean} & SxProps) {
+}: {size?: number; respectColorMode?: boolean} & SxProps) {
   const {colorMode} = React.useContext(themeSettingsContext)
   return (
     <Box
       sx={{
-        width: '40px',
-        height: '40px',
+        width: size,
+        height: size,
         cursor: 'pointer',
         padding: '2px',
         borderRadius: '8px',
@@ -91,9 +92,9 @@ export function Logo({
     >
       <Link to='/'>
         {!respectColorMode || colorMode === 'light' ? (
-          <img width={36} alt='nomad homepage' src={lightLogo}></img>
+          <img width={size - 4} alt='nomad homepage' src={lightLogo}></img>
         ) : (
-          <img width={36} alt='nomad homepage' src={darkLogo}></img>
+          <img width={size - 4} alt='nomad homepage' src={darkLogo}></img>
         )}
       </Link>
     </Box>

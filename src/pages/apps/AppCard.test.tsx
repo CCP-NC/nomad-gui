@@ -10,11 +10,13 @@ import AppCard, {AppProps} from './AppCard'
 export const renderOptions = {
   wrapper: ({children}: PropsWithChildren) => {
     const recursiveRoute: Route = {
+      routeId: 'id',
       path: ':id',
       component: () => children,
     }
     recursiveRoute.children = [recursiveRoute]
     const route = {
+      routeId: 'root',
       path: '',
       children: [recursiveRoute],
     }

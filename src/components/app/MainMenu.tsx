@@ -201,12 +201,12 @@ export default function MainMenu() {
       <List sx={{flexGrow: 1}}>
         <UploadsMainMenuItem open={open} component={Link} />
         <MainMenuItem
-          label='Explore'
+          label='Apps'
           open={open}
           icon={<Explore />}
           component={Link}
-          to='/explore'
-          active={matches('/exlore')}
+          to='/apps'
+          active={matches('/apps')}
         />
         <MainMenuItem
           label='Analyze'

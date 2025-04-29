@@ -38,7 +38,6 @@ import {
   dateFormat,
   dtypeSeparator,
   schemaSeparator,
-  searchQuantities,
   yamlSchemaPrefix,
 } from './config'
 
@@ -588,9 +587,9 @@ export function getDatatype(def) {
  * @return {string} The unit of the metainfo or undefined if no unit definition
  * found.
  */
-export function getUnit(quantity) {
-  return searchQuantities[quantity]?.unit
-}
+// export function getUnit(quantity) {
+//   return searchQuantities[quantity]?.unit
+// }
 
 /**
  * Returns a function that can be used to serialize values for a given datatype.

@@ -27,7 +27,7 @@ async function renderWithMock(
 
 describe('AppsPage', () => {
   beforeAll(() => {
-    window.history.replaceState(null, '', '/explore')
+    window.history.replaceState(null, '', '/apps')
   })
   it('renders apps correctly', async () => {
     await renderWithMock()

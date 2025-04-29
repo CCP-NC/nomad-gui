@@ -132,6 +132,7 @@ const uploadRoute: Route<UploadRequest, UploadResponse> = {
     filesRoute,
     entriesRoute,
     {
+      routeId: 'uploads/upload/settings',
       path: 'settings',
       breadcrumb: <b>settings</b>,
       component: () => <UploadSettings components={components} />,

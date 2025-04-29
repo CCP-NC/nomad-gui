@@ -74,7 +74,7 @@
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "coverage": "vitest run --coverage",
     "lint": "eslint src --max-warnings 0",
-    "check-style": "prettier -w src",
+    "check-style": "prettier -c src",
     "generate-models": "./scripts/generate_models.sh",
     "generate-config": "./scripts/generate_config.sh",
     "storybook": "storybook dev -p 6006",

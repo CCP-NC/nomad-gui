@@ -4,8 +4,10 @@ import {UploadResponse} from '../../models/graphResponseModels'
 
 const documentationRoute: Route<UploadRequest, UploadResponse> = {
   path: 'docs',
+  routeId: 'docs',
   children: [
     {
+      routeId: 'docs/layout',
       path: 'layout',
       lazyComponent: async () => import('./LayoutDocumentation'),
     },

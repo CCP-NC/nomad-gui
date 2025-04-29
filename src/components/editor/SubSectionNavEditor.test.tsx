@@ -167,11 +167,11 @@ describe('SubSectionNavEditor', async () => {
       await userEvent.click(screen.getByText('test subsection'))
     })
     expect(screen.getByText('0')).toBeInTheDocument()
-    expect(url).toHaveBeenCalledWith({path: '/test/archive/test_subsection[0]'})
+    expect(url).toHaveBeenCalledWith({path: '/test/archive/test_subsection/0'})
   })
 
   it('allows to remove repeating sub section', async () => {
-    url.mockReturnValue('/test/archive/test_subsection[0]')
+    url.mockReturnValue('/test/archive/test_subsection/0')
     const archive = mockData({repeats: true})
     render(<Layout layout={layout} />)
     await act(async () => {

@@ -1,10 +1,10 @@
 import {
   Box,
+  Button,
   Container,
   Drawer,
   Fab,
   Fade,
-  IconButton,
   Typography,
   generateUtilityClasses,
   useMediaQuery,
@@ -360,14 +360,14 @@ export default function Page({
   sx = [],
 }: PageProps & SxProps) {
   const theme = useTheme()
-  const showNavigationAsDrawer = useMediaQuery(theme.breakpoints.down('lg'))
+  const isSmallScreen = useMediaQuery(theme.breakpoints.down('lg'))
   const [navigationOpen, setNavigationOpen] = useState(false)
   const handleOpenNavigation = () => setNavigationOpen(true)
   const handleCloseNavigation = () => setNavigationOpen(false)
 
   return (
     <PageRoot className={classes.root} sx={sx}>
-      {showNavigationAsDrawer && variant === 'page' && (
+      {isSmallScreen && variant === 'page' && (
         <PageNavigationDrawer
           className={classes.navigationDrawer}
           anchor='left'
@@ -384,9 +384,8 @@ export default function Page({
           </Box>
         </PageNavigationDrawer>
       )}
-      {!showNavigationAsDrawer && (
+      {!isSmallScreen && (
         <>
-          {variant === 'page' && <MainMenu />}
           {navigation && (
             <PageNavigationColumn className={classes.navigationColumn}>
               {navigation}
@@ -396,15 +395,16 @@ export default function Page({
       )}
       <PageScrollableContent fullwidth={fullwidth} fullheight={fullheight}>
         <PageBreadcrumbsWithNavigation>
-          {showNavigationAsDrawer && variant === 'page' && (
-            <IconButton
+          {isSmallScreen && variant === 'page' && (
+            <Button
               data-testid='navigation-button'
               color='primary'
               size='small'
+              variant='outlined'
               onClick={handleOpenNavigation}
             >
-              <Menu />
-            </IconButton>
+              <Menu sx={{height: '28px', width: '16px'}} />
+            </Button>
           )}
           <Breadcrumbs />
         </PageBreadcrumbsWithNavigation>

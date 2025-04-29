@@ -126,9 +126,6 @@ export const schemaSeparator = '#'
 export const dtypeSeparator = '#'
 export const yamlSchemaPrefix = 'entry_id:'
 
-window.nomadArtifacts = window.nomadArtifacts || {}
-export const searchQuantities = window.nomadArtifacts.searchQuantities
-export const metainfo = window.nomadArtifacts.metainfo
 export const exampleUploads = {}
 Object.values(entry_points || [])
   .filter((entry_point) => entry_point.entry_point_type === 'example_upload')

@@ -45,25 +45,25 @@ enableMocking().then(() => {
     document.getElementById('root') as HTMLElement,
   )
   root.render(
-    <React.StrictMode>
-      <LocalizationProvider dateAdapter={AdapterDateFns}>
-        <RecoilRoot>
-          <Theme>
-            <AuthProviderOIDC>
-              <AuthProvider>
-                <ApiProvider>
-                  <UnitProvider>
-                    <DevTools enabled>
-                      <Routes />
-                    </DevTools>
-                  </UnitProvider>
-                </ApiProvider>
-              </AuthProvider>
-            </AuthProviderOIDC>
-          </Theme>
-        </RecoilRoot>
-      </LocalizationProvider>
-    </React.StrictMode>,
+    // <React.StrictMode>
+    <LocalizationProvider dateAdapter={AdapterDateFns}>
+      <RecoilRoot>
+        <Theme>
+          <AuthProviderOIDC>
+            <AuthProvider>
+              <ApiProvider>
+                <UnitProvider>
+                  <DevTools enabled>
+                    <Routes />
+                  </DevTools>
+                </UnitProvider>
+              </ApiProvider>
+            </AuthProvider>
+          </AuthProviderOIDC>
+        </Theme>
+      </RecoilRoot>
+    </LocalizationProvider>,
+    // </React.StrictMode>
   )
 })
 

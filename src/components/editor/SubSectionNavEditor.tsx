@@ -165,7 +165,7 @@ function SubSectionNavComponent({
                   expandable={false}
                   expanded={false}
                   component={Link}
-                  to={url({path: `${archivePath}/${path}[${index}]`})}
+                  to={url({path: `${archivePath}/${path}/${index}`})}
                   actions={
                     editable && (
                       <IconButton

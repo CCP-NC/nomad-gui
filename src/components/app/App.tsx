@@ -1,11 +1,11 @@
-import {LinearProgress} from '@mui/material'
+import {LinearProgress, useMediaQuery, useTheme} from '@mui/material'
 import Box from '@mui/material/Box'
 import CssBaseline from '@mui/material/CssBaseline'
 import {PropsWithChildren, useEffect} from 'react'
 
+import MainMenu from '../../components/app/MainMenu'
 import {useIsApiLoading} from '../../hooks/useApi'
 import useAuth from '../../hooks/useAuth'
-import '../../legacy/tests/artifacts'
 import '../../legacy/tests/env'
 import DevToolsJsonViewer from '../devTools/DevToolsJsonViewer'
 import useDevTools from '../devTools/useDevTools'
@@ -30,6 +30,8 @@ export function AuthDevTool() {
 
 export default function App({children}: PropsWithChildren) {
   const devTools = useDevTools()
+  const theme = useTheme()
+  const isSmallScreen = useMediaQuery(theme.breakpoints.down('lg'))
 
   useEffect(() => {
     devTools.registerTool('auth', <AuthDevTool />)
@@ -40,8 +42,12 @@ export default function App({children}: PropsWithChildren) {
     <>
       <CssBaseline />
       <LoadingIndicator />
-      <Box component='main' sx={{height: '100%'}}>
-        {children || <Outlet />}
+      <Box
+        component='main'
+        sx={{height: '100%', display: 'flex', flexDirection: 'row'}}
+      >
+        {!isSmallScreen && <MainMenu />}
+        <Box sx={{flexGrow: 1, minWidth: 0}}>{children || <Outlet />}</Box>
       </Box>
     </>
   )

@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import React, {
   ElementType,
   ReactElement,
@@ -226,7 +227,7 @@ export type RoutesProps = {
   ) => void
 }
 
-export default function Routes({
+const Routes = function Routes({
   route,
   loader = () => undefined,
   location,
@@ -236,7 +237,8 @@ export default function Routes({
   const [reloadCount, {inc: reload}] = useCounter()
   const matchData = useRouteMatch(route, location)
   const {fullMatch} = matchData
-  const lastRenderResult = useRef(<></>)
+  const lastOutlets = useRef(<></>)
+  const lastMatch = useRef<RouteMatch[] | undefined>(undefined)
   const componentCache = useRef<Record<string, ReactElement>>({})
 
   const isLoadingLazyComponents = useLoadLazyComponents(fullMatch || []).loading
@@ -508,7 +510,7 @@ export default function Routes({
   const activeKey = fullMatch?.map((match) => match.path).join('/')
 
   // First try the cache
-  if (componentCache.current[activeKey]) {
+  if (match?.cache && componentCache.current[activeKey]) {
     activeRender = componentCache.current[activeKey]
     // No match
   } else if (!fullMatch) {
@@ -523,9 +525,28 @@ export default function Routes({
       ),
     )
   } else if (isLoading || redirect) {
-    // Only render the root route segment using the old render results
-    // for children
-    activeRender = renderRouteSegment(0, lastRenderResult.current)
+    // Check if the last outlets should be rendered while waiting
+    let renderPrevOutlets = false
+    const prevMatch = lastMatch.current
+    if (prevMatch) {
+      const isSibling = fullMatch.length === prevMatch?.length
+      const isChild = fullMatch.length === prevMatch?.length + 1
+      if (isSibling || isChild) {
+        for (let i = 0; i < fullMatch.length - 1; i++) {
+          const iRoute = fullMatch[i]
+          renderPrevOutlets =
+            lastMatch.current?.[i]?.route.routeId === iRoute.route.routeId
+          if (!renderPrevOutlets) break
+        }
+      }
+    }
+    if (renderPrevOutlets) {
+      activeRender = renderRouteSegment(0, lastOutlets.current)
+      // If the route is loading, we only render the root route
+    } else {
+      activeRender = renderRouteSegment(0, <></>)
+      lastOutlets.current = <></>
+    }
   } else if (routeData.error) {
     activeRender = renderRootError(routeData.error)
     // Rerender whole route
@@ -534,7 +555,7 @@ export default function Routes({
     for (let index = fullMatch.length - 1; index > 0; index--) {
       element = renderRouteSegment(index, element)
     }
-    lastRenderResult.current = element
+    lastOutlets.current = element
     activeRender = renderRouteSegment(0, element)
   }
 
@@ -547,6 +568,8 @@ export default function Routes({
   } else {
     componentCache.current['active'] = activeRender
   }
+
+  lastMatch.current = fullMatch as unknown as RouteMatch[]
 
   // Now create a list of all rendered route elements from the cache. Each
   // element is wrapped in a container that toggles its visibility.
@@ -567,3 +590,5 @@ export default function Routes({
 
   return <>{renderedRoutes}</>
 }
+
+export default Routes

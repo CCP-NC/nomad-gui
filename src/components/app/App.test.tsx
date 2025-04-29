@@ -1,17 +1,11 @@
-import {render, screen} from '@testing-library/react'
-import React, {PropsWithChildren} from 'react'
-import {RecoilRoot} from 'recoil'
+import {screen} from '@testing-library/react'
 import {vi} from 'vitest'
 
+import * as useIsApiLoading from '../../hooks/useApi'
+import {rootRoute} from '../../rootRoute'
+import {renderWithRouteData} from '../../utils/test.helper'
 import {RouteData} from '../routing/types'
 import * as useRoute from '../routing/useRoute'
-import App from './App'
-
-export const renderOptions = {
-  wrapper: ({children}: PropsWithChildren) => {
-    return <RecoilRoot>{children}</RecoilRoot>
-  },
-}
 
 describe('App', () => {
   it('renders without loading indictor', () => {
@@ -19,10 +13,15 @@ describe('App', () => {
       () =>
         ({
           isLoading: false,
-        }) as RouteData,
+          matches: () => false,
+          fullMatch: [],
+        }) as unknown as RouteData,
     )
-    render(<App>Hello</App>, renderOptions)
-    expect(screen.getByText('Hello')).toBeInTheDocument()
+    vi.spyOn(useIsApiLoading, 'useIsApiLoading').mockImplementation(() => [
+      false,
+      () => {},
+    ])
+    renderWithRouteData(rootRoute)
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
   })
 
@@ -31,10 +30,15 @@ describe('App', () => {
       () =>
         ({
           isLoading: true,
-        }) as RouteData,
+          matches: () => false,
+          fullMatch: [],
+        }) as unknown as RouteData,
     )
-    render(<App>Hello</App>, renderOptions)
-    expect(screen.getByText('Hello')).toBeInTheDocument()
+    vi.spyOn(useIsApiLoading, 'useIsApiLoading').mockImplementation(() => [
+      false,
+      () => {},
+    ])
+    renderWithRouteData(rootRoute)
     expect(screen.getByRole('progressbar')).toBeInTheDocument()
   })
 })

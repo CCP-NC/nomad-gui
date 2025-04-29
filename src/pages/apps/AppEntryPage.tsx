@@ -25,7 +25,7 @@ export default function EntryPage() {
           <NavItem
             label='search apps'
             component={Link}
-            to={url({path: '../../../../explore'})}
+            to={url({path: '../../../../apps'})}
           />
           <Divider />
           <EntryNavItem />
