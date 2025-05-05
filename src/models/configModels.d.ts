@@ -5,14 +5,6 @@
  * and run json-schema-to-typescript to regenerate this file.
  */
 
-export type Services = Services1;
-/**
- *
- *         The log level that controls console logging for all NOMAD services (app, worker, north).
- *         The level is given in Python `logging` log level numbers.
- *
- */
-export type ConsoleLogLevel = number | string;
 /**
  *
  *         The external hostname that clients can use to reach this NOMAD installation.
@@ -24,7 +16,7 @@ export type ApiHost = string;
  *         The port used to expose the NOMAD app and api to clients.
  *
  */
-export type ApiPort = number;
+export type ApiPort = string | number;
 /**
  *
  *         The base path prefix for the NOMAD app and api.
@@ -89,6 +81,13 @@ export type DcatEnabled = boolean;
 export type H5GroveEnabled = boolean;
 /**
  *
+ *         The log level that controls console logging for all NOMAD services (app, worker, north).
+ *         The level is given in Python `logging` log level numbers.
+ *
+ */
+export type ConsoleLogLevel = number | string;
+/**
+ *
  *         The maximum allowed unpublished uploads per user. If a user exceeds this
  *         amount, the user cannot add more uploads.
  *
@@ -113,6 +112,10 @@ export type ForceRawFileDecoding = boolean;
  *
  */
 export type MaxEntryDownload = number;
+/**
+ * The maximum amount of entries metadata that can be downloaded.
+ */
+export type MaxEntryMetadataDownload = number;
 /**
  *
  *         Value that is used in `results` section Enum fields (e.g. system type, spacegroup, etc.)
@@ -145,18 +148,10 @@ export type ImageResourceHttpMaxAge = number;
  * If true, the GUI will show a search for groups as upload members.
  */
 export type UploadMembersGroupSearchEnabled = boolean;
-export type Meta = Meta1;
 /**
- * The NOMAD deployment's url. If not explicitly set, will default to the (api url) read from the configuration.
+ * If true, all queries to the /entries/query API endpoint will be logged.
  */
-export type DeploymentUrl = string;
-/**
- *
- *         An additional log-stash data key-value pair added to all logs. Can be used
- *         to differentiate deployments when analyzing logs.
- *
- */
-export type Label = string;
+export type LogApiQueries = boolean;
 /**
  * The NOMAD version string.
  */
@@ -169,6 +164,17 @@ export type Commit = string;
  * Human-friendly name of this nomad deployment.
  */
 export type Deployment = string;
+/**
+ * The NOMAD deployment's url. If not explicitly set, will default to the (api url) read from the configuration.
+ */
+export type DeploymentUrl = string;
+/**
+ *
+ *         An additional log-stash data key-value pair added to all logs. Can be used
+ *         to differentiate deployments when analyzing logs.
+ *
+ */
+export type Label = string;
 /**
  *
  *         Name for the service that is added to all logs. Depending on how NOMAD is
@@ -192,7 +198,10 @@ export type SourceUrl = string;
  * Email of the NOMAD deployment maintainer.
  */
 export type MaintainerEmail = string;
-export type Oasis = Oasis1;
+/**
+ * Set to `True` to indicate that this deployment is a NOMAD Oasis.
+ */
+export type IsOasis = boolean;
 /**
  *
  *         A list of usernames or user account emails. These represent a white-list of
@@ -201,10 +210,6 @@ export type Oasis = Oasis1;
  *         information as well.
  */
 export type AllowedUsers = string[];
-/**
- * Set to `True` to indicate that this deployment is a NOMAD Oasis.
- */
-export type IsOasis = boolean;
 /**
  *
  *         Set to True to use the central user-management. Typically the NOMAD backend is
@@ -219,7 +224,6 @@ export type UsesCentralUserManagement = boolean;
  *
  */
 export type CentralNomadDeploymentUrl = string;
-export type North = NORTH;
 /**
  *
  *         Enables or disables the NORTH API and UI views. This is independent of
@@ -250,7 +254,26 @@ export type HubConnectUrl = string;
  *     [documentation](https://jupyterhub.readthedocs.io/en/stable/api/app.html#).
  *
  */
+export type HubIp = string;
+/**
+ *
+ *     This setting is forwarded to jupyterhub; refer to the jupyterhub
+ *     [documentation](https://jupyterhub.readthedocs.io/en/stable/api/app.html#).
+ *
+ */
 export type DockerNetwork = string;
+/**
+ *
+ *         The internal host name that NOMAD services use to connect to the jupyterhub API.
+ *
+ */
+export type HubHost = string;
+/**
+ *
+ *         The internal port that NOMAD services use to connect to the jupyterhub API.
+ *
+ */
+export type HubPort = number | string;
 /**
  *
  *     This setting is forwarded to jupyterhub; refer to the jupyterhub
@@ -263,13 +286,13 @@ export type JupyterhubCryptKey = string;
  */
 export type NomadHost = string;
 /**
+ * Enable windows OS hacks.
+ */
+export type Windows = boolean;
+/**
  * All tools are run with an access token for the NOMAD api in the NOMAD_CLIENT_ACCESS_TOKEN environment variable. This token will be automatically used by the nomad-lab Python package, e.g. if you use the ArchiveQuery to access data. This option sets the amount of seconds that this token is valid for.
  */
 export type NomadAccessTokenExpiryTime = number;
-/**
- * The available north tools. Either the tools definitions as dict or a path to a .json file.
- */
-export type Tools = NORTHTools;
 /**
  *
  *         List of included options. If not explicitly defined, all of the options will
@@ -339,9 +362,6 @@ export type Email = string;
 export type Maintainer = NORTHToolMaintainer[];
 export type HostPath = string;
 export type Bind = string;
-/**
- * An enumeration.
- */
 export type ReadMode = "ro" | "rw";
 /**
  * Additional mounts to be added to tool containers.
@@ -354,30 +374,6 @@ export type ExternalMounts = NORTHExternalMount[];
  */
 export type HubServiceApiToken = string;
 /**
- *
- *     This setting is forwarded to jupyterhub; refer to the jupyterhub
- *     [documentation](https://jupyterhub.readthedocs.io/en/stable/api/app.html#).
- *
- */
-export type HubIp = string;
-/**
- *
- *         The internal host name that NOMAD services use to connect to the jupyterhub API.
- *
- */
-export type HubHost = string;
-/**
- *
- *         The internal port that NOMAD services use to connect to the jupyterhub API.
- *
- */
-export type HubPort = number;
-/**
- * Enable windows OS hacks.
- */
-export type Windows = boolean;
-export type Rabbitmq = RabbitMQ;
-/**
  * The name of the host that runs RabbitMQ.
  */
 export type Host = string;
@@ -389,15 +385,19 @@ export type User = string;
  * The password that is used to connect.
  */
 export type Password = string;
-export type Celery = Celery1;
 export type MaxMemory = number;
 export type Timeout = number;
 export type AcksLate = boolean;
 export type Routing = string;
-export type Fs = FS;
+export type Tmp = string;
+export type Staging = string;
 export type StagingExternal = string;
+export type Public = string;
 export type PublicExternal = string;
+export type NorthHome = string;
 export type NorthHomeExternal = string;
+export type LocalTmp = string;
+export type PrefixSize = number;
 /**
  *
  *         This allows to add an additional segment to the names of archive files and
@@ -410,15 +410,8 @@ export type NorthHomeExternal = string;
  *
  */
 export type ArchiveVersionSuffix = string | string[];
-export type ExternalWorkingDirectory = string;
-export type Tmp = string;
-export type Staging = string;
-export type Public = string;
-export type NorthHome = string;
-export type LocalTmp = string;
-export type PrefixSize = number;
 export type WorkingDirectory = string;
-export type Elastic = Elastic1;
+export type ExternalWorkingDirectory = string;
 export type Username = string;
 export type Password1 = string;
 export type Host1 = string;
@@ -429,15 +422,13 @@ export type BulkSize = number;
 export type EntriesPerMaterialCap = number;
 export type EntriesIndex = string;
 export type MaterialsIndex = string;
-export type Keycloak = Keycloak1;
-export type PublicServerUrl = string;
-export type ClientSecret = string;
 export type ServerUrl = string;
+export type PublicServerUrl = string;
 export type RealmName = string;
 export type Username1 = string;
 export type Password2 = string;
 export type ClientId = string;
-export type Mongo = Mongo1;
+export type ClientSecret = string;
 /**
  * The name of the host that runs mongodb.
  */
@@ -452,12 +443,10 @@ export type Port1 = number;
 export type DbName = string;
 export type Username2 = string;
 export type Password3 = string;
-export type Logstash = Logstash1;
-export type Level = number | string;
 export type Enabled1 = boolean;
 export type Host3 = string;
 export type TcpPort = string;
-export type Logtransfer = Logtransfer1;
+export type Level = number | string;
 /**
  * If enabled this starts process that frequently generates logs with statistics.
  */
@@ -490,14 +479,11 @@ export type TransferLogFile = string;
  * Time in seconds to wait after log file was "rolled over" for transfer.
  */
 export type FileRolloverWaitTime = number;
-export type Tests = Tests1;
+export type DefaultTimeout = number;
 /**
  * Will assume that all API calls with no authentication have authentication for the user with the given username.
  */
 export type AssumeAuthForUsername = string;
-export type DefaultTimeout = number;
-export type Mail = Mail1;
-export type CcAddress = string;
 export type Enabled3 = boolean;
 export type WithLogin = boolean;
 export type Host4 = string;
@@ -505,8 +491,7 @@ export type Port2 = number;
 export type User1 = string;
 export type Password4 = string;
 export type FromAddress = string;
-export type Normalize = Normalize1;
-export type Normalizers = Options1;
+export type CcAddress = string;
 /**
  *
  *         List of included options. If not explicitly defined, all of the options will
@@ -520,7 +505,10 @@ export type Include1 = string[];
  *
  */
 export type Exclude1 = string[];
-export type SpringerDbPath = string;
+/**
+ * Contains the available options.
+ */
+export type Options2 = {};
 /**
  *
  *             The system size limit for running the dimensionality analysis. For very
@@ -594,13 +582,11 @@ export type KSpacePrecision = number;
  *
  */
 export type BandStructureEnergyTolerance = number;
-export type Resources = Resources1;
+export type SpringerDbPath = string;
 export type Enabled4 = boolean;
 export type DbName1 = string;
 /**
- *
- *             Maxmimum time a resource is stored in mongodb before being updated.
- *
+ * Maximum time a resource is stored in mongodb before being updated.
  */
 export type MaxTimeInMongo = number;
 /**
@@ -608,27 +594,34 @@ export type MaxTimeInMongo = number;
  */
 export type DownloadRetries = number;
 /**
- * Delay between retries in seconds
+ * Delay between retries in seconds.
  */
 export type DownloadRetryDelay = number;
 /**
  * Maximum simultaneous connections used to download resources.
  */
 export type MaxConnections = number;
-export type Client = Client1;
 export type User2 = string;
 export type Password5 = string;
 export type AccessToken = string;
 export type Url = string;
-export type Datacite = DataCite;
 export type MdsHost = string;
 export type Enabled5 = boolean;
 export type Prefix = string;
 export type User3 = string;
 export type Password6 = string;
-export type Gitlab = GitLab;
 export type PrivateToken = string;
-export type Process = Process1;
+export type StorePackageDefinitionInMongo = boolean;
+export type AddDefinitionIdToReference = boolean;
+export type WriteDefinitionIdToArchive = boolean;
+export type IndexMaterials = boolean;
+export type ReuseParser = boolean;
+export type MetadataFileName = string;
+export type MetadataFileExtensions = string[];
+export type AuxfileCutoff = number;
+export type ParserMatchingSize = number;
+export type MaxUploadSize = number;
+export type UseEmptyParsers = boolean;
 /**
  *
  *         True will redirect lines to stdout (e.g. print output) that occur during
@@ -636,63 +629,31 @@ export type Process = Process1;
  *
  */
 export type RedirectStdouts = boolean;
-/**
- * Configures whether to store the corresponding package definition in mongodb.
- */
-export type StorePackageDefinitionInMongo = boolean;
-/**
- *
- *         Configures whether to attach definition id to `m_def`, note it is different from `m_def_id`.
- *         The `m_def_id` will be exported with the `with_def_id=True` via `m_to_dict`.
- *
- */
-export type AddDefinitionIdToReference = boolean;
-/**
- * Write `m_def_id` to the archive.
- */
-export type WriteDefinitionIdToArchive = boolean;
-export type IndexMaterials = boolean;
-export type ReuseParser = boolean;
-export type MetadataFileName = string;
-export type MetadataFileExtensions = unknown[];
-export type AuxfileCutoff = number;
-export type ParserMatchingSize = number;
-export type MaxUploadSize = number;
-export type UseEmptyParsers = boolean;
 export type Rfc3161SkipPublished = boolean;
-export type Reprocess = Reprocess1;
 export type RematchPublished = boolean;
 export type ReprocessExistingEntries = boolean;
 export type UseOriginalParser = boolean;
 export type AddMatchedEntriesToPublished = boolean;
 export type DeleteUnmatchedPublishedEntries = boolean;
 export type IndexIndividualEntries = boolean;
-export type Rfc3161Timestamp = RFC3161Timestamp;
-/**
- * Path to the optional rfc3161ng timestamping server certificate.
- */
-export type Cert = string;
-export type Username3 = string;
-export type Password7 = string;
 /**
  * The rfc3161ng timestamping host.
  */
 export type Server = string;
 /**
+ * Path to the optional rfc3161ng timestamping server certificate.
+ */
+export type Cert = string;
+/**
  * Hash algorithm used by the rfc3161ng timestamping server.
  */
 export type HashAlgorithm = string;
-export type BundleExport = BundleExport1;
+export type Username3 = string;
+export type Password7 = string;
 /**
  * Default path used when exporting bundles using the CLI command.
  */
 export type DefaultCliBundleExportPath = string;
-/**
- *
- *             General default settings.
- *
- */
-export type DefaultSettings = BundleExportSettings;
 /**
  * If the raw files should be included in the export
  */
@@ -705,14 +666,6 @@ export type IncludeArchiveFiles = boolean;
  * If the datasets should be included in the export
  */
 export type IncludeDatasets = boolean;
-/**
- *
- *             Additional default settings, applied when exporting using the CLI. This allows
- *             to override some of the settings specified in the general default settings above.
- *
- */
-export type DefaultSettingsCli = BundleExportSettings;
-export type BundleImport = BundleImport1;
 /**
  * Minimum  NOMAD version of bundles required for import.
  */
@@ -729,12 +682,6 @@ export type AllowBundlesFromOasis = boolean;
  * If oasis admins can "push" bundles of unpublished uploads.
  */
 export type AllowUnpublishedBundlesFromOasis = boolean;
-/**
- *
- *             General default settings.
- *
- */
-export type DefaultSettings1 = BundleImportSettings;
 /**
  * If the raw files should be included in the import
  */
@@ -783,22 +730,6 @@ export type DeleteBundleIncludeParentFolder = boolean;
  */
 export type TriggerProcessing = boolean;
 /**
- *
- *             When trigger_processing is set to True, these settings control the reprocessing
- *             behaviour (see the config for `reprocess` for more info). NOTE: reprocessing is
- *             no longer the recommended method to import bundles.
- *
- */
-export type ProcessSettings = Reprocess1;
-/**
- *
- *             Additional default settings, applied when importing using the CLI. This allows
- *             to override some of the settings specified in the general default settings above.
- *
- */
-export type DefaultSettingsCli1 = BundleImportSettings;
-export type Archive = Archive1;
-/**
  * In case of using blocked TOC, this is the size of each block.
  */
 export type BlockSize = number;
@@ -844,7 +775,6 @@ export type FastLoadingThreshold = number;
  *
  */
 export type TrivialSize = number;
-export type Ui = UI;
 /**
  * This is automatically set.
  */
@@ -854,17 +784,9 @@ export type AppBase = string;
  */
 export type NorthBase = string;
 /**
- * Controls the site theme and identity.
- */
-export type Theme = Theme1;
-/**
  * Site name in the browser tab.
  */
 export type Title = string;
-/**
- * Controls the available unit systems.
- */
-export type UnitSystems = UnitSystems1;
 /**
  *
  *         List of included options. If not explicitly defined, all of the options will
@@ -879,9 +801,52 @@ export type Include2 = string[];
  */
 export type Exclude2 = string[];
 /**
+ * Contains the available unit systems.
+ */
+export type Options3 = {
+  [k: string]: UnitSystem;
+};
+/**
  * Short, descriptive label used for this unit system.
  */
 export type Label1 = string;
+/**
+ *
+ *         Contains a mapping from each dimension to a unit. If a unit is not
+ *         specified for a dimension, the SI equivalent will be used by default.
+ *         The following dimensions are available:
+ *          - dimensionless
+ *  - length
+ *  - mass
+ *  - time
+ *  - current
+ *  - temperature
+ *  - luminosity
+ *  - luminous_flux
+ *  - substance
+ *  - angle
+ *  - information
+ *  - force
+ *  - energy
+ *  - power
+ *  - pressure
+ *  - charge
+ *  - resistance
+ *  - conductance
+ *  - inductance
+ *  - magnetic_flux
+ *  - magnetic_field
+ *  - frequency
+ *  - luminance
+ *  - illuminance
+ *  - electric_potential
+ *  - capacitance
+ *  - activity
+ *
+ */
+export type Units = {
+  [k: string]: UnitSystemUnit;
+};
 /**
  *
  *         The unit definition. Can be a mathematical expression that combines
@@ -899,14 +864,6 @@ export type Locked = boolean;
  */
 export type Selected = string;
 /**
- * Controls the entry visualization.
- */
-export type Entry = Entry1;
-/**
- * Controls the cards that are displayed on the entry overview page.
- */
-export type Cards = Cards1;
-/**
  *
  *         List of included options. If not explicitly defined, all of the options will
  *         be included by default.
@@ -920,12 +877,15 @@ export type Include3 = string[];
  */
 export type Exclude3 = string[];
 /**
+ * Contains the available card options.
+ */
+export type Options4 = {
+  [k: string]: Card;
+};
+/**
  * The error message to show if an error is encountered within the card.
  */
 export type Error = string;
-/**
- */
-export type Apps = Apps1;
 /**
  *
  *         List of included options. If not explicitly defined, all of the options will
@@ -940,6 +900,12 @@ export type Include4 = string[];
  */
 export type Exclude4 = string[];
 /**
+ * Contains the available app options.
+ */
+export type Options5 = {
+  [k: string]: App;
+};
+/**
  * Name of the App.
  */
 export type Label2 = string;
@@ -948,7 +914,7 @@ export type Label2 = string;
  */
 export type Path = string;
 /**
- * An enumeration.
+ * Targeted resource.
  */
 export type ResourceEnum = "entries" | "materials";
 /**
@@ -968,10 +934,6 @@ export type Description1 = string;
  */
 export type Readme = string;
 /**
- * Default result pagination.
- */
-export type Pagination = Pagination1;
-/**
  * Field used for sorting.
  */
 export type OrderBy = string;
@@ -983,6 +945,10 @@ export type Order = string;
  * Number of results on each page.
  */
 export type PageSize = number;
+/**
+ * List of columns for the results table.
+ */
+export type Columns = Column[];
 /**
  *
  *         Path of the targeted quantity. Note that you can most of the features
@@ -1008,7 +974,7 @@ export type Title1 = string;
  */
 export type Label3 = string;
 /**
- * An enumeration.
+ * Alignment in the table.
  */
 export type AlignEnum = "left" | "right" | "center";
 /**
@@ -1019,25 +985,13 @@ export type AlignEnum = "left" | "right" | "center";
  */
 export type Unit = string;
 /**
- * Controls the formatting of the values.
- */
-export type Format = Format1;
-/**
  * Number of decimals to show for numbers.
  */
 export type Decimals = number;
 /**
- * An enumeration.
+ * Display mode for numbers.
  */
 export type ModeEnum = "standard" | "scientific" | "separators" | "date" | "time";
-/**
- * List of columns for the results table.
- */
-export type Columns = Column[];
-/**
- * Controls the display of entry rows in the results table.
- */
-export type Rows = Rows1;
 /**
  *
  *         List of included options. If not explicitly defined, all of the options will
@@ -1052,13 +1006,56 @@ export type Include5 = string[];
  */
 export type Exclude5 = string[];
 /**
+ */
+export type Options6 = {
+  [k: string]: RowActionNorth | RowActionURL;
+};
+/**
  * Description of the action shown to the user.
  */
 export type Description2 = string;
 /**
- * Set as `url` to get this widget type.
+ * Set as `north` to get this action type.
  */
-export type Type = "url";
+export type Type = "north";
+/**
+ *
+ *         The icon to show for the action. You can browse the available icons at:
+ *         https://fonts.google.com/icons?icon.set=Material+Icons. Note that you
+ *         have to give the icon name in snake_case. In addition, the following
+ *         extra icons are available:
+ *
+ *          - `github`: @material-ui/icons/GitHub
+ *
+ */
+export type Icon1 = string;
+/**
+ * JMESPath pointing to a path in the archive that contains the filepath.
+ */
+export type Filepath = string;
+/**
+ * Name of the NORTH tool to open.
+ */
+export type ToolName = string;
+/**
+ * Description of the action shown to the user.
+ */
+export type Description3 = string;
+/**
+ * Set as `url` to get this action type.
+ */
+export type Type1 = "url";
+/**
+ *
+ *         The icon to show for the action. You can browse the available icons at:
+ *         https://fonts.google.com/icons?icon.set=Material+Icons. Note that you
+ *         have to give the icon name in snake_case. In addition, the following
+ *         extra icons are available:
+ *
+ *          - `github`: @material-ui/icons/GitHub
+ *
+ */
+export type Icon2 = string;
 /**
  * JMESPath pointing to a path in the archive that contains the URL.
  */
@@ -1068,6 +1065,10 @@ export type Path1 = string;
  */
 export type Enabled6 = boolean;
 /**
+ * List of actions to show for each row.
+ */
+export type Items = (RowActionNorth | RowActionURL)[];
+/**
  * Whether to show row details.
  */
 export type Enabled7 = boolean;
@@ -1075,10 +1076,6 @@ export type Enabled7 = boolean;
  * Whether to show the row selection.
  */
 export type Enabled8 = boolean;
-/**
- * Filter menu displayed on the left side of the screen.
- */
-export type Menu = Menu1;
 /**
  * Width of the item, 12 means maximum width. Note that the menu size can be changed.
  */
@@ -1094,7 +1091,7 @@ export type Title2 = string;
 /**
  * Set as `nested_object` to get this menu item type.
  */
-export type Type1 = "menu";
+export type Type2 = "menu";
 /**
  *
  *         Size of the menu. Either use presets as defined by MenuSizeEnum,
@@ -1102,14 +1099,25 @@ export type Type1 = "menu";
  *
  */
 export type Size = MenuSizeEnum | string;
-/**
- * An enumeration.
- */
 export type MenuSizeEnum = "xs" | "sm" | "md" | "lg" | "xl" | "xxl";
 /**
  * Indentation level for the menu.
  */
 export type Indentation = number;
+/**
+ * List of items in the menu.
+ */
+export type Items1 = (
+  | MenuItemTerms
+  | MenuItemHistogram
+  | MenuItemPeriodicTable
+  | MenuItemNestedObject
+  | MenuItemVisibility
+  | MenuItemDefinitions
+  | MenuItemOptimade
+  | MenuItemCustomQuantities
+  | Menu
+)[];
 /**
  */
 export type Quantity1 = string;
@@ -1120,11 +1128,11 @@ export type SearchQuantity1 = string;
 /**
  * Set as `terms` to get this type.
  */
-export type Type2 = "terms";
+export type Type3 = "terms";
 /**
- * An enumeration.
+ * Statistics scaling.
  */
-export type ScaleEnum = "linear" | "log" | "1/2" | "1/4" | "1/8";
+export type ScaleEnum = "linear" | "log" | "linear" | "1/2" | "1/4" | "1/8";
 /**
  * Whether to show text input field.
  */
@@ -1161,6 +1169,7 @@ export type Title3 = string;
  */
 export type Options7 =
   | number
+  | boolean
   | {
       [k: string]: MenuItemOption;
     };
@@ -1171,7 +1180,7 @@ export type Label4 = string;
 /**
  * Detailed description for this option.
  */
-export type Description3 = string;
+export type Description4 = string;
 /**
  * The number of columns to use when displaying the options.
  */
@@ -1191,10 +1200,11 @@ export type ShowStatistics = boolean;
 /**
  * Set as `histogram` to get this widget type.
  */
-export type Type3 = "histogram";
+export type Type4 = "histogram";
 /**
  */
 export type Quantity2 = string;
+export type ScaleEnum1 = "linear" | "log" | "linear" | "1/2" | "1/4" | "1/8";
 /**
  * Whether to show text input field.
  */
@@ -1263,7 +1273,7 @@ export type ShowStatistics1 = boolean;
 /**
  * Set as `periodic_table` to get this widget type.
  */
-export type Type4 = "periodic_table";
+export type Type5 = "periodic_table";
 /**
  */
 export type Quantity4 = string;
@@ -1302,11 +1312,23 @@ export type Title7 = string;
 /**
  * Set as `nested_object` to get this menu item type.
  */
-export type Type5 = "nested_object";
+export type Type6 = "nested_object";
 /**
  * Path of the nested object. Typically a section name.
  */
 export type Path2 = string;
+/**
+ * Items that are grouped by this nested object.
+ */
+export type Items2 = (
+  | MenuItemTerms
+  | MenuItemHistogram
+  | MenuItemPeriodicTable
+  | MenuItemVisibility
+  | MenuItemDefinitions
+  | MenuItemOptimade
+  | MenuItemCustomQuantities
+)[];
 /**
  * Width of the item, 12 means maximum width. Note that the menu size can be changed.
  */
@@ -1322,7 +1344,7 @@ export type Title8 = string;
 /**
  * Set as `visibility` to get this menu item type.
  */
-export type Type6 = "visibility";
+export type Type7 = "visibility";
 /**
  * Width of the item, 12 means maximum width. Note that the menu size can be changed.
  */
@@ -1338,7 +1360,7 @@ export type Title9 = string;
 /**
  * Set as `definitions` to get this menu item type.
  */
-export type Type7 = "definitions";
+export type Type8 = "definitions";
 /**
  * Width of the item, 12 means maximum width. Note that the menu size can be changed.
  */
@@ -1354,7 +1376,7 @@ export type Title10 = string;
 /**
  * Set as `optimade` to get this menu item type.
  */
-export type Type8 = "optimade";
+export type Type9 = "optimade";
 /**
  * Width of the item, 12 means maximum width. Note that the menu size can be changed.
  */
@@ -1370,36 +1392,7 @@ export type Title11 = string;
 /**
  * Set as `custom_quantities` to get this menu item type.
  */
-export type Type9 = "custom_quantities";
-/**
- * Items that are grouped by this nested object.
- */
-export type Items1 = (
-  | MenuItemTerms
-  | MenuItemHistogram
-  | MenuItemPeriodicTable
-  | MenuItemVisibility
-  | MenuItemDefinitions
-  | MenuItemOptimade
-  | MenuItemCustomQuantities
-)[];
-/**
- * List of items in the menu.
- */
-export type Items = (
-  | MenuItemTerms
-  | MenuItemHistogram
-  | MenuItemPeriodicTable
-  | MenuItemNestedObject
-  | MenuItemVisibility
-  | MenuItemDefinitions
-  | MenuItemOptimade
-  | MenuItemCustomQuantities
-  | Menu1
-)[];
-/**
- */
-export type FilterMenus = FilterMenus1;
+export type Type10 = "custom_quantities";
 /**
  *
  *         List of included options. If not explicitly defined, all of the options will
@@ -1414,6 +1407,12 @@ export type Include6 = string[];
  */
 export type Exclude6 = string[];
 /**
+ * Contains the available filter menu options.
+ */
+export type Options8 = {
+  [k: string]: FilterMenu;
+};
+/**
  * Menu label to show in the UI.
  */
 export type Label5 = string;
@@ -1421,9 +1420,6 @@ export type Label5 = string;
  * Indentation level of the menu.
  */
 export type Level2 = number;
-/**
- * An enumeration.
- */
 export type FilterMenuSizeEnum = "s" | "m" | "l" | "xl";
 /**
  *
@@ -1439,7 +1435,13 @@ export type Include7 = string[];
  */
 export type Exclude7 = string[];
 /**
- * An enumeration.
+ * Contains options for filter menu actions.
+ */
+export type Options9 = {
+  [k: string]: FilterMenuActionCheckbox;
+};
+/**
+ * Action type.
  */
 export type FilterMenuActionEnum = "checkbox";
 /**
@@ -1450,9 +1452,6 @@ export type Label6 = string;
  * Targeted quantity
  */
 export type Quantity5 = string;
-/**
- */
-export type Filters = Filters1;
 /**
  *
  *         List of included options. Supports glob/wildcard syntax.
@@ -1466,10 +1465,6 @@ export type Include8 = string[];
  */
 export type Exclude8 = string[];
 /**
- * Controls the quantities that are available for search in this app.
- */
-export type SearchQuantities = SearchQuantities1;
-/**
  *
  *         List of included options. Supports glob/wildcard syntax.
  *
@@ -1482,10 +1477,6 @@ export type Include9 = string[];
  */
 export type Exclude9 = string[];
 /**
- * Default dashboard layout.
- */
-export type Dashboard = Dashboard1;
-/**
  */
 export type Quantity6 = string;
 /**
@@ -1493,9 +1484,13 @@ export type Quantity6 = string;
  */
 export type SearchQuantity4 = string;
 /**
- * Set as `terms` to get this type.
+ * Set as `terms` to get this widget type.
  */
-export type Type10 = "terms";
+export type Type11 = "terms";
+/**
+ * Statistics scaling.
+ */
+export type ScaleEnum2 = "linear" | "log" | "linear" | "1/2" | "1/4" | "1/8";
 /**
  * Whether to show text input field.
  */
@@ -1532,9 +1527,9 @@ export type Minh = number;
  */
 export type Minw = number;
 /**
- * Set as `histogram` to get this type.
+ * Set as `histogram` to get this widget type.
  */
-export type Type11 = "histogram";
+export type Type12 = "histogram";
 /**
  */
 export type Quantity7 = string;
@@ -1578,7 +1573,7 @@ export type Title14 = string;
 /**
  * Set as `scatter_plot` to get this widget type.
  */
-export type Type12 = "scatter_plot";
+export type Type13 = "scatter_plot";
 /**
  * Configures the information source and display options for the x-axis.
  */
@@ -1603,25 +1598,18 @@ export type Quantity8 = string;
  *
  */
 export type SearchQuantity5 = string;
-/**
- * An enumeration.
- */
 export type ScaleEnumPlot = "linear" | "log";
 /**
  * Configures the information source and display options for the y-axis.
  */
 export type Y3 = AxisLimitedScale | string;
 /**
- * Configures the information source and display options for the markers.
+ *
+ *         Quantity used for coloring points. Note that this field is deprecated
+ *         and `markers` should be used instead.
+ *
  */
-export type Markers = Markers1;
-/**
- * Configures the information source and display options for the marker colors.
- */
-export type Color = Axis;
-/**
- */
-export type Color1 = string;
+export type Color = string;
 /**
  *
  *         Maximum number of entries to fetch. Notice that the actual number may be
@@ -1631,6 +1619,10 @@ export type Color1 = string;
  */
 export type Size1 = number;
 /**
+ * Action to perform on mouse drag.
+ */
+export type DragMode = string;
+/**
  * Whether to automatically set the range according to the data limits.
  */
 export type Autorange2 = boolean;
@@ -1639,9 +1631,9 @@ export type Autorange2 = boolean;
  */
 export type Title16 = string;
 /**
- * Set as `scatterplot` to get this widget type.
+ * Set as `scatterplot` to get this type.
  */
-export type Type13 = "scatterplot";
+export type Type14 = "scatterplot";
 /**
  * Configures the information source and display options for the x-axis.
  */
@@ -1651,12 +1643,12 @@ export type X4 = AxisLimitedScale | string;
  */
 export type Y4 = AxisLimitedScale | string;
 /**
- * Configures the information source and display options for the markers.
+ *
+ *         Quantity used for coloring points. Note that this field is deprecated
+ *         and `markers` should be used instead.
+ *
  */
-export type Markers2 = Markers1;
-/**
- */
-export type Color2 = string;
+export type Color1 = string;
 /**
  *
  *         Maximum number of entries to fetch. Notice that the actual number may be
@@ -1666,13 +1658,17 @@ export type Color2 = string;
  */
 export type Size2 = number;
 /**
+ * Action to perform on mouse drag.
+ */
+export type DragMode1 = string;
+/**
  * Whether to automatically set the range according to the data limits.
  */
 export type Autorange3 = boolean;
 /**
- * Set as `periodic_table` to get this type.
+ * Set as `periodic_table` to get this widget type.
  */
-export type Type14 = "periodic_table";
+export type Type15 = "periodic_table";
 /**
  */
 export type Quantity9 = string;
@@ -1687,7 +1683,7 @@ export type Title17 = string;
 /**
  * Set as `periodictable` to get this widget type.
  */
-export type Type15 = "periodictable";
+export type Type16 = "periodictable";
 /**
  */
 export type Quantity10 = string;
@@ -1711,9 +1707,13 @@ export type Widgets = (
   | WidgetPeriodicTableDeprecated
 )[];
 /**
- * Controls which types of search syntax are available.
+ *
+ *         Fixed query object that is applied for this search context. This filter
+ *         will always be active for this context and will not be displayed to the
+ *         user by default.
+ *
  */
-export type SearchSyntaxes = SearchSyntaxes1;
+export type FiltersLocked = {};
 /**
  *
  *         List of excluded options.
@@ -1721,20 +1721,12 @@ export type SearchSyntaxes = SearchSyntaxes1;
  */
 export type Exclude10 = string[];
 /**
- * NORTH (NOMAD Remote Tools Hub) UI configuration.
- */
-export type North1 = NORTHUI;
-/**
  *
  *         Whether the NORTH tools are available in the UI.
  *         The default value is read from the root-level NORTH configuration.
  *
  */
 export type Enabled9 = boolean;
-/**
- * Controls the available example uploads.
- */
-export type ExampleUploads = ExampleUploads1;
 /**
  *
  *         List of included options. If not explicitly defined, all of the options will
@@ -1748,10 +1740,6 @@ export type Include10 = string[];
  *
  */
 export type Exclude11 = string[];
-/**
- * Used to control plugin entry points.
- */
-export type EntryPoints = EntryPoints1;
 /**
  *
  *         List of included options. If not explicitly defined, all of the options will
@@ -1782,7 +1770,7 @@ export type Name2 = string;
 /**
  * A human readable description of the plugin.
  */
-export type Description4 = string;
+export type Description5 = string;
 /**
  * The URL to the plugins main documentation page.
  */
@@ -1823,7 +1811,7 @@ export type Name3 = string;
 /**
  * A human readable description of the plugin.
  */
-export type Description5 = string;
+export type Description6 = string;
 /**
  * The URL to the plugins main documentation page.
  */
@@ -1863,7 +1851,7 @@ export type Name4 = string;
 /**
  * A human readable description of the plugin.
  */
-export type Description6 = string;
+export type Description7 = string;
 /**
  * The URL to the plugins main documentation page.
  */
@@ -1943,6 +1931,23 @@ export type MainfileBinaryHeaderRe = string;
 export type MainfileAlternative = boolean;
 /**
  *
+ *         Is used to match structured data files like JSON, HDF5 or csv/excel files. In case of a csv/excel file
+ *         for example, in order to check if certain columns exist in a given sheet, one can set this attribute to
+ *         `'__has_all_keys': [<column names>]`. In case the csv/excel file contains comments that
+ *         are supposed to be ignored, use this reserved key-value pair
+ *         `'__has_comment': '<symbol>'` at the top level of the dictionary. Also in order to check if a certain
+ *         sheet name with specific column names exist, one may set this attribute to:
+ *         {'<sheet name>': {'__has_all_keys': [<column names>]}}.
+ *         Available options are:
+ *         <i>__has_key: str<i>
+ *         <i>__has_all_keys: List[str]<i>
+ *         <i>__has_only_keys: List[str]<i>
+ *         <i>__has_comment: str<i> (only for csv/xlsx files)
+ *
+ */
+export type MainfileContentsDict = {};
+/**
+ *
  *         Files compressed with the given formats (e.g. xz, gz) are uncompressed and
  *         matched like normal files.
  *
@@ -1964,6 +1969,11 @@ export type CodeName = string;
 export type CodeHomepage = string;
 export type CodeCategory = string;
 /**
+ *
+ *         Metadata passed to the UI. Deprecated.
+ */
+export type Metadata = {};
+/**
  * Unique identifier corresponding to the entry point name. Automatically set to the plugin entry point name in pyproject.toml.
  */
 export type Id3 = string;
@@ -1978,7 +1988,7 @@ export type Name5 = string;
 /**
  * A human readable description of the plugin entry point.
  */
-export type Description7 = string;
+export type Description8 = string;
 /**
  * The plugin package from which this entry points comes from.
  */
@@ -1998,15 +2008,17 @@ export type Name6 = string;
 /**
  * A human readable description of the plugin entry point.
  */
-export type Description8 = string;
+export type Description9 = string;
 /**
  * The plugin package from which this entry points comes from.
  */
 export type PluginPackage1 = string;
 /**
  *
- *         Integer that determines the execution order of this parser. Parser with lowest
- *         level will attempt to match raw files first.
+ *         Integer that determines the execution order of this parser within an
+ *         upload. Parser with lowest level will be executed first. Note that this
+ *         only controls the order in which matched parsers are executed, but does
+ *         not affect the order in which parsers are matched to files.
  *
  */
 export type Level4 = number;
@@ -2060,6 +2072,12 @@ export type MainfileBinaryHeaderRe1 = string;
 export type MainfileAlternative1 = boolean;
 /**
  *
+ *         Is used to match structured data files like JSON or HDF5.
+ *
+ */
+export type MainfileContentsDict1 = {};
+/**
+ *
  *         Files compressed with the given formats (e.g. xz, gz) are uncompressed and
  *         matched like normal files.
  *
@@ -2080,15 +2098,16 @@ export type Name7 = string;
 /**
  * A human readable description of the plugin entry point.
  */
-export type Description9 = string;
+export type Description10 = string;
 /**
  * The plugin package from which this entry points comes from.
  */
 export type PluginPackage2 = string;
 /**
  *
- *         Integer that determines the execution order of this normalizer. Normalizers are
- *         run in order from lowest level to highest level.
+ *         Integer that determines the execution order of this normalizer within
+ *         the processing of an individual entry. Normalizers with the lowest level
+ *         is run first.
  *
  */
 export type Level5 = number;
@@ -2107,15 +2126,11 @@ export type Name8 = string;
 /**
  * A human readable description of the plugin entry point.
  */
-export type Description10 = string;
+export type Description11 = string;
 /**
  * The plugin package from which this entry points comes from.
  */
 export type PluginPackage3 = string;
-/**
- * The app configuration.
- */
-export type App1 = App;
 /**
  * Unique identifier corresponding to the entry point name. Automatically set to the plugin entry point name in pyproject.toml.
  */
@@ -2131,7 +2146,7 @@ export type Name9 = string;
 /**
  * Longer description of the example upload.
  */
-export type Description11 = string;
+export type Description12 = string;
 /**
  * The plugin package from which this entry points comes from.
  */
@@ -2145,27 +2160,30 @@ export type Category1 = string;
  */
 export type Title19 = string;
 /**
+ * List of data resources for this example upload.
+ */
+export type Resources1 = (UploadResource | string)[] | UploadResource | string;
+/**
  *
- *         Path to the example upload contents folder. Should be a path that starts
- *         from the package root folder, e.g. 'example_uploads/my_upload'.
+ *         Path to a file/folder within the python package (filepaths should start
+ *         from the package root directory) or to an online URL.
  *
  */
 export type Path3 = string;
 /**
- *
- *         URL that points to an online file. If you use this instead of 'path',
- *         the file will be downloaded once upon app startup.
- *
+ * File path within the upload where the file should be stored.
+ */
+export type Target = string;
+/**
+ */
+export type Path4 = string;
+/**
  */
 export type Url1 = string;
 /**
- *
- *         The final path to use when creating the upload. This field will be
- *         automatically generated by the 'load' function and is typically not set
- *         manually.
- *
+ * Whether this example upload should be read from the "examples" directory.
  */
-export type LocalPath = string;
+export type FromExamplesDirectory = boolean;
 /**
  * Unique identifier corresponding to the entry point name. Automatically set to the plugin entry point name in pyproject.toml.
  */
@@ -2181,7 +2199,7 @@ export type Name10 = string;
 /**
  * A human readable description of the plugin entry point.
  */
-export type Description12 = string;
+export type Description13 = string;
 /**
  * The plugin package from which this entry points comes from.
  */
@@ -2197,7 +2215,7 @@ export type Name11 = string;
 /**
  * Package description, read from pyproject.toml.
  */
-export type Description13 = string;
+export type Description14 = string;
 /**
  * Plugin package version, read from pyproject.toml.
  */
@@ -2217,7 +2235,7 @@ export type Repository = string;
 /**
  * List of entry point ids contained in this package, read form pyproject.toml
  */
-export type EntryPoints2 = string[];
+export type EntryPoints1 = string[];
 
 /**
  * Model for the NOMAD configuration.
@@ -2226,10 +2244,10 @@ export interface Config {
   services?: Services;
   meta?: Meta;
   oasis?: Oasis;
-  north?: North;
-  rabbitmq?: Rabbitmq;
+  north?: NORTH;
+  rabbitmq?: RabbitMQ;
   celery?: Celery;
-  fs?: Fs;
+  fs?: FS;
   elastic?: Elastic;
   keycloak?: Keycloak;
   mongo?: Mongo;
@@ -2240,22 +2258,21 @@ export interface Config {
   normalize?: Normalize;
   resources?: Resources;
   client?: Client;
-  datacite?: Datacite;
-  gitlab?: Gitlab;
+  datacite?: DataCite;
+  gitlab?: GitLab;
   process?: Process;
   reprocess?: Reprocess;
-  rfc3161_timestamp?: Rfc3161Timestamp;
+  rfc3161_timestamp?: RFC3161Timestamp;
   bundle_export?: BundleExport;
   bundle_import?: BundleImport;
   archive?: Archive;
-  ui?: Ui;
+  ui?: UI;
   plugins?: Plugins;
 }
 /**
  * Contains basic configuration of the NOMAD services (app, worker, north).
  */
-export interface Services1 {
-  console_log_level?: ConsoleLogLevel;
+export interface Services {
   api_host?: ApiHost;
   api_port?: ApiPort;
   api_base_path?: ApiBasePath;
@@ -2268,30 +2285,33 @@ export interface Services1 {
   optimade_enabled?: OptimadeEnabled;
   dcat_enabled?: DcatEnabled;
   h5grove_enabled?: H5GroveEnabled;
+  console_log_level?: ConsoleLogLevel;
   upload_limit?: UploadLimit;
   force_raw_file_decoding?: ForceRawFileDecoding;
   max_entry_download?: MaxEntryDownload;
+  max_entry_metadata_download?: MaxEntryMetadataDownload;
   unavailable_value?: UnavailableValue;
   app_token_max_expires_in?: AppTokenMaxExpiresIn;
   html_resource_http_max_age?: HtmlResourceHttpMaxAge;
   image_resource_http_max_age?: ImageResourceHttpMaxAge;
   upload_members_group_search_enabled?: UploadMembersGroupSearchEnabled;
+  log_api_queries?: LogApiQueries;
 }
 /**
  * Metadata about the deployment and how it is presented to clients.
  */
-export interface Meta1 {
-  deployment_url?: DeploymentUrl;
-  label?: Label;
-  beta?: Beta;
+export interface Meta {
   version?: Version;
   commit?: Commit;
   deployment?: Deployment;
+  deployment_url?: DeploymentUrl;
+  label?: Label;
   service?: Service;
   name?: Name;
   homepage?: Homepage;
   source_url?: SourceUrl;
   maintainer_email?: MaintainerEmail;
+  beta?: Beta;
 }
 /**
  *
@@ -2302,9 +2322,9 @@ export interface Beta {}
 /**
  * Settings related to the configuration of a NOMAD Oasis deployment.
  */
-export interface Oasis1 {
-  allowed_users?: AllowedUsers;
+export interface Oasis {
   is_oasis?: IsOasis;
+  allowed_users?: AllowedUsers;
   uses_central_user_management?: UsesCentralUserManagement;
   central_nomad_deployment_url?: CentralNomadDeploymentUrl;
 }
@@ -2315,20 +2335,19 @@ export interface NORTH {
   enabled?: Enabled;
   hub_connect_ip?: HubConnectIp;
   hub_connect_url?: HubConnectUrl;
-  docker_network?: DockerNetwork;
-  jupyterhub_crypt_key?: JupyterhubCryptKey;
-  nomad_host?: NomadHost;
-  nomad_access_token_expiry_time?: NomadAccessTokenExpiryTime;
-  tools?: Tools;
-  hub_service_api_token?: HubServiceApiToken;
   hub_ip?: HubIp;
+  docker_network?: DockerNetwork;
   hub_host?: HubHost;
   hub_port?: HubPort;
+  jupyterhub_crypt_key?: JupyterhubCryptKey;
+  nomad_host?: NomadHost;
   windows?: Windows;
+  nomad_access_token_expiry_time?: NomadAccessTokenExpiryTime;
+  tools?: NORTHTools;
+  hub_service_api_token?: HubServiceApiToken;
 }
 /**
- * Common configuration class used for enabling/disabling certain
- * elements and defining the configuration of each element.
+ * The available north tools. Either the tools definitions as dict or a path to a .json file.
  */
 export interface NORTHTools {
   include?: Include;
@@ -2364,7 +2383,7 @@ export interface NORTHToolMaintainer {
 export interface NORTHExternalMount {
   host_path: HostPath;
   bind: Bind;
-  mode?: ReadMode & string;
+  mode?: ReadMode;
 }
 /**
  * Configures how NOMAD is connecting to RabbitMQ.
@@ -2374,38 +2393,31 @@ export interface RabbitMQ {
   user?: User;
   password?: Password;
 }
-/**
- * Customized base class that logs a warning when extra fields are specified.
- */
-export interface Celery1 {
+export interface Celery {
   max_memory?: MaxMemory;
   timeout?: Timeout;
   acks_late?: AcksLate;
   routing?: Routing;
   priorities?: Priorities;
 }
-export interface Priorities {}
-/**
- * Customized base class that logs a warning when extra fields are specified.
- */
+export interface Priorities {
+  [k: string]: number;
+}
 export interface FS {
-  staging_external?: StagingExternal;
-  public_external?: PublicExternal;
-  north_home_external?: NorthHomeExternal;
-  archive_version_suffix?: ArchiveVersionSuffix;
-  external_working_directory?: ExternalWorkingDirectory;
   tmp?: Tmp;
   staging?: Staging;
+  staging_external?: StagingExternal;
   public?: Public;
+  public_external?: PublicExternal;
   north_home?: NorthHome;
+  north_home_external?: NorthHomeExternal;
   local_tmp?: LocalTmp;
   prefix_size?: PrefixSize;
+  archive_version_suffix?: ArchiveVersionSuffix;
   working_directory?: WorkingDirectory;
+  external_working_directory?: ExternalWorkingDirectory;
 }
-/**
- * Customized base class that logs a warning when extra fields are specified.
- */
-export interface Elastic1 {
+export interface Elastic {
   username?: Username;
   password?: Password1;
   host?: Host1;
@@ -2417,36 +2429,30 @@ export interface Elastic1 {
   entries_index?: EntriesIndex;
   materials_index?: MaterialsIndex;
 }
-/**
- * Customized base class that logs a warning when extra fields are specified.
- */
-export interface Keycloak1 {
-  public_server_url?: PublicServerUrl;
-  client_secret?: ClientSecret;
+export interface Keycloak {
   server_url?: ServerUrl;
+  public_server_url?: PublicServerUrl;
   realm_name?: RealmName;
   username?: Username1;
   password?: Password2;
   client_id?: ClientId;
+  client_secret?: ClientSecret;
 }
 /**
  * Connection and usage settings for MongoDB.
  */
-export interface Mongo1 {
+export interface Mongo {
   host?: Host2;
   port?: Port1;
   db_name?: DbName;
   username?: Username2;
   password?: Password3;
 }
-/**
- * Customized base class that logs a warning when extra fields are specified.
- */
-export interface Logstash1 {
-  level?: Level;
+export interface Logstash {
   enabled?: Enabled1;
   host?: Host3;
   tcp_port?: TcpPort;
+  level?: Level;
 }
 /**
  * Configuration of logtransfer and statistics service.
@@ -2459,7 +2465,7 @@ export interface Logstash1 {
  * maximum amount of logs are transferred (transfer_capacity). Only logs with a certain
  * level (level) are considered. The files will be stored in fs.tmp.
  */
-export interface Logtransfer1 {
+export interface Logtransfer {
   enabled?: Enabled2;
   transfer_threshold?: TransferThreshold;
   transfer_capacity?: TransferCapacity;
@@ -2469,18 +2475,11 @@ export interface Logtransfer1 {
   transfer_log_file?: TransferLogFile;
   file_rollover_wait_time?: FileRolloverWaitTime;
 }
-/**
- * Customized base class that logs a warning when extra fields are specified.
- */
-export interface Tests1 {
-  assume_auth_for_username?: AssumeAuthForUsername;
+export interface Tests {
   default_timeout?: DefaultTimeout;
+  assume_auth_for_username?: AssumeAuthForUsername;
 }
-/**
- * Customized base class that logs a warning when extra fields are specified.
- */
-export interface Mail1 {
-  cc_address?: CcAddress;
+export interface Mail {
   enabled?: Enabled3;
   with_login?: WithLogin;
   host?: Host4;
@@ -2488,13 +2487,10 @@ export interface Mail1 {
   user?: User1;
   password?: Password4;
   from_address?: FromAddress;
+  cc_address?: CcAddress;
 }
-/**
- * Customized base class that logs a warning when extra fields are specified.
- */
-export interface Normalize1 {
-  normalizers?: Normalizers;
-  springer_db_path?: SpringerDbPath;
+export interface Normalize {
+  normalizers?: Options1;
   system_classification_with_clusters_threshold?: SystemClassificationWithClustersThreshold;
   clustering_size_limit?: ClusteringSizeLimit;
   symmetry_tolerance?: SymmetryTolerance;
@@ -2505,6 +2501,7 @@ export interface Normalize1 {
   flat_dim_threshold?: FlatDimThreshold;
   k_space_precision?: KSpacePrecision;
   band_structure_energy_tolerance?: BandStructureEnergyTolerance;
+  springer_db_path?: SpringerDbPath;
 }
 /**
  * Common configuration class used for enabling/disabling certain
@@ -2515,14 +2512,7 @@ export interface Options1 {
   exclude?: Exclude1;
   options?: Options2;
 }
-/**
- * Contains the available options.
- */
-export interface Options2 {}
-/**
- * Customized base class that logs a warning when extra fields are specified.
- */
-export interface Resources1 {
+export interface Resources {
   enabled?: Enabled4;
   db_name?: DbName1;
   max_time_in_mongo?: MaxTimeInMongo;
@@ -2530,18 +2520,12 @@ export interface Resources1 {
   download_retry_delay?: DownloadRetryDelay;
   max_connections?: MaxConnections;
 }
-/**
- * Customized base class that logs a warning when extra fields are specified.
- */
-export interface Client1 {
+export interface Client {
   user?: User2;
   password?: Password5;
   access_token?: AccessToken;
   url?: Url;
 }
-/**
- * Customized base class that logs a warning when extra fields are specified.
- */
 export interface DataCite {
   mds_host?: MdsHost;
   enabled?: Enabled5;
@@ -2549,17 +2533,10 @@ export interface DataCite {
   user?: User3;
   password?: Password6;
 }
-/**
- * Customized base class that logs a warning when extra fields are specified.
- */
 export interface GitLab {
   private_token?: PrivateToken;
 }
-/**
- * Customized base class that logs a warning when extra fields are specified.
- */
-export interface Process1 {
-  redirect_stdouts?: RedirectStdouts;
+export interface Process {
   store_package_definition_in_mongo?: StorePackageDefinitionInMongo;
   add_definition_id_to_reference?: AddDefinitionIdToReference;
   write_definition_id_to_archive?: WriteDefinitionIdToArchive;
@@ -2571,14 +2548,10 @@ export interface Process1 {
   parser_matching_size?: ParserMatchingSize;
   max_upload_size?: MaxUploadSize;
   use_empty_parsers?: UseEmptyParsers;
+  redirect_stdouts?: RedirectStdouts;
   rfc3161_skip_published?: Rfc3161SkipPublished;
 }
-/**
- * Configures standard behaviour when reprocessing.
- * Note, the settings only matter for published uploads and entries. For uploads in
- * staging, we always reparse, add newfound entries, and delete unmatched entries.
- */
-export interface Reprocess1 {
+export interface Reprocess {
   rematch_published?: RematchPublished;
   reprocess_existing_entries?: ReprocessExistingEntries;
   use_original_parser?: UseOriginalParser;
@@ -2586,26 +2559,25 @@ export interface Reprocess1 {
   delete_unmatched_published_entries?: DeleteUnmatchedPublishedEntries;
   index_individual_entries?: IndexIndividualEntries;
 }
-/**
- * Customized base class that logs a warning when extra fields are specified.
- */
 export interface RFC3161Timestamp {
+  server?: Server;
   cert?: Cert;
+  hash_algorithm?: HashAlgorithm;
   username?: Username3;
   password?: Password7;
-  server?: Server;
-  hash_algorithm?: HashAlgorithm;
 }
 /**
  * Controls behaviour related to exporting bundles.
  */
-export interface BundleExport1 {
+export interface BundleExport {
   default_cli_bundle_export_path?: DefaultCliBundleExportPath;
-  default_settings?: DefaultSettings;
-  default_settings_cli?: DefaultSettingsCli;
+  default_settings?: BundleExportSettings;
+  default_settings_cli?: BundleExportSettings1;
 }
 /**
- * Customized base class that logs a warning when extra fields are specified.
+ *
+ *             General default settings.
+ *
  */
 export interface BundleExportSettings {
   include_raw_files?: IncludeRawFiles;
@@ -2613,18 +2585,31 @@ export interface BundleExportSettings {
   include_datasets?: IncludeDatasets;
 }
 /**
+ *
+ *             Additional default settings, applied when exporting using the CLI. This allows
+ *             to override some of the settings specified in the general default settings above.
+ *
+ */
+export interface BundleExportSettings1 {
+  include_raw_files?: IncludeRawFiles;
+  include_archive_files?: IncludeArchiveFiles;
+  include_datasets?: IncludeDatasets;
+}
+/**
  * Controls behaviour related to importing bundles.
  */
-export interface BundleImport1 {
+export interface BundleImport {
   required_nomad_version?: RequiredNomadVersion;
   default_cli_bundle_import_path?: DefaultCliBundleImportPath;
   allow_bundles_from_oasis?: AllowBundlesFromOasis;
   allow_unpublished_bundles_from_oasis?: AllowUnpublishedBundlesFromOasis;
-  default_settings?: DefaultSettings1;
-  default_settings_cli?: DefaultSettingsCli1;
+  default_settings?: BundleImportSettings;
+  default_settings_cli?: BundleImportSettings1;
 }
 /**
- * Customized base class that logs a warning when extra fields are specified.
+ *
+ *             General default settings.
+ *
  */
 export interface BundleImportSettings {
   include_raw_files?: IncludeRawFiles1;
@@ -2638,12 +2623,44 @@ export interface BundleImportSettings {
   delete_bundle_on_success?: DeleteBundleOnSuccess;
   delete_bundle_include_parent_folder?: DeleteBundleIncludeParentFolder;
   trigger_processing?: TriggerProcessing;
-  process_settings?: ProcessSettings;
+  process_settings?: Reprocess1;
 }
 /**
- * Customized base class that logs a warning when extra fields are specified.
+ *
+ *             When trigger_processing is set to True, these settings control the reprocessing
+ *             behaviour (see the config for `reprocess` for more info). NOTE: reprocessing is
+ *             no longer the recommended method to import bundles.
+ *
  */
-export interface Archive1 {
+export interface Reprocess1 {
+  rematch_published?: RematchPublished;
+  reprocess_existing_entries?: ReprocessExistingEntries;
+  use_original_parser?: UseOriginalParser;
+  add_matched_entries_to_published?: AddMatchedEntriesToPublished;
+  delete_unmatched_published_entries?: DeleteUnmatchedPublishedEntries;
+  index_individual_entries?: IndexIndividualEntries;
+}
+/**
+ *
+ *             Additional default settings, applied when importing using the CLI. This allows
+ *             to override some of the settings specified in the general default settings above.
+ *
+ */
+export interface BundleImportSettings1 {
+  include_raw_files?: IncludeRawFiles1;
+  include_archive_files?: IncludeArchiveFiles1;
+  include_datasets?: IncludeDatasets1;
+  include_bundle_info?: IncludeBundleInfo;
+  keep_original_timestamps?: KeepOriginalTimestamps;
+  set_from_oasis?: SetFromOasis;
+  delete_upload_on_fail?: DeleteUploadOnFail;
+  delete_bundle_on_fail?: DeleteBundleOnFail;
+  delete_bundle_on_success?: DeleteBundleOnSuccess;
+  delete_bundle_include_parent_folder?: DeleteBundleIncludeParentFolder;
+  trigger_processing?: TriggerProcessing;
+  process_settings?: Reprocess1;
+}
+export interface Archive {
   block_size?: BlockSize;
   read_buffer_size?: ReadBufferSize;
   copy_chunk_size?: CopyChunkSize;
@@ -2663,77 +2680,28 @@ export interface UI {
   unit_systems?: UnitSystems;
   entry?: Entry;
   apps?: Apps;
-  north?: North1;
+  north?: NORTHUI;
   example_uploads?: ExampleUploads;
 }
 /**
- * Theme and identity settings.
+ * Controls the site theme and identity.
  */
-export interface Theme1 {
+export interface Theme {
   title: Title;
 }
 /**
  * Controls the available unit systems.
  */
-export interface UnitSystems1 {
+export interface UnitSystems {
   include?: Include2;
   exclude?: Exclude2;
   options?: Options3;
   selected: Selected;
 }
-/**
- * Contains the available unit systems.
- */
-export interface Options3 {
-  [k: string]: UnitSystem;
-}
-/**
- * Customized base class that logs a warning when extra fields are specified.
- */
 export interface UnitSystem {
   label: Label1;
   units?: Units;
 }
-/**
- *
- *         Contains a mapping from each dimension to a unit. If a unit is not
- *         specified for a dimension, the SI equivalent will be used by default.
- *         The following dimensions are available:
- *          - dimensionless
- *  - length
- *  - mass
- *  - time
- *  - current
- *  - temperature
- *  - luminosity
- *  - luminous_flux
- *  - substance
- *  - angle
- *  - information
- *  - force
- *  - energy
- *  - power
- *  - pressure
- *  - charge
- *  - resistance
- *  - conductance
- *  - inductance
- *  - magnetic_flux
- *  - magnetic_field
- *  - frequency
- *  - luminance
- *  - illuminance
- *  - electric_potential
- *  - capacitance
- *  - activity
- *
- */
-export interface Units {
-  [k: string]: UnitSystemUnit;
-}
-/**
- * Customized base class that logs a warning when extra fields are specified.
- */
 export interface UnitSystemUnit {
   definition: Definition;
   locked?: Locked;
@@ -2741,22 +2709,16 @@ export interface UnitSystemUnit {
 /**
  * Controls the entry visualization.
  */
-export interface Entry1 {
+export interface Entry {
   cards: Cards;
 }
 /**
- * Contains the overview page card definitions and controls their visibility.
+ * Controls the cards that are displayed on the entry overview page.
  */
-export interface Cards1 {
+export interface Cards {
   include?: Include3;
   exclude?: Exclude3;
   options?: Options4;
-}
-/**
- * Contains the available card options.
- */
-export interface Options4 {
-  [k: string]: Card;
 }
 /**
  * Definition for a card shown in the entry overview page.
@@ -2765,18 +2727,13 @@ export interface Card {
   error: Error;
 }
 /**
+ * @deprecated
  * Contains App definitions and controls their availability.
  */
-export interface Apps1 {
+export interface Apps {
   include?: Include4;
   exclude?: Exclude4;
   options?: Options5;
-}
-/**
- * Contains the available app options.
- */
-export interface Options5 {
-  [k: string]: App;
 }
 /**
  * Defines the layout and functionality for an App.
@@ -2784,29 +2741,47 @@ export interface Options5 {
 export interface App {
   label: Label2;
   path: Path;
-  /**
-   * Targeted resource.
-   */
-  resource?: ResourceEnum & string;
+  resource?: ResourceEnum;
   breadcrumb?: Breadcrumb;
   category: Category;
   description?: Description1;
   readme?: Readme;
   pagination?: Pagination;
   columns?: Columns;
+  /**
+   * Controls the display of entry rows in the results table.
+   */
   rows?: Rows;
+  /**
+   * Filter menu displayed on the left side of the screen.
+   */
   menu?: Menu;
+  /**
+   * @deprecated
+   */
   filter_menus?: FilterMenus;
+  /**
+   * @deprecated
+   */
   filters?: Filters;
+  /**
+   * Controls the quantities that are available for search in this app.
+   */
   search_quantities?: SearchQuantities;
+  /**
+   * Default dashboard layout.
+   */
   dashboard?: Dashboard;
   filters_locked?: FiltersLocked;
+  /**
+   * Controls which types of search syntax are available.
+   */
   search_syntaxes?: SearchSyntaxes;
 }
 /**
- * Customized base class that logs a warning when extra fields are specified.
+ * Default result pagination.
  */
-export interface Pagination1 {
+export interface Pagination {
   order_by?: OrderBy;
   order?: Order;
   page_size?: PageSize;
@@ -2828,30 +2803,27 @@ export interface Column {
   selected?: Selected1;
   title?: Title1;
   label?: Label3;
-  /**
-   * Alignment in the table.
-   */
-  align?: AlignEnum & string;
+  align?: AlignEnum;
   unit?: Unit;
+  /**
+   * Controls the formatting of the values.
+   */
   format?: Format;
 }
 /**
  * Value formatting options.
  */
-export interface Format1 {
+export interface Format {
   decimals?: Decimals;
-  /**
-   * Display mode for numbers.
-   */
-  mode?: ModeEnum & string;
+  mode?: ModeEnum;
 }
 /**
  * Controls the visualization of rows in the search results.
  */
-export interface Rows1 {
-  actions: RowActions;
-  details: RowDetails;
-  selection: RowSelection;
+export interface Rows {
+  actions?: RowActions;
+  details?: RowDetails;
+  selection?: RowSelection;
 }
 /**
  * Controls the visualization of row actions that are shown at the end of each row.
@@ -2861,21 +2833,25 @@ export interface RowActions {
   exclude?: Exclude5;
   options?: Options6;
   enabled?: Enabled6;
+  items?: Items;
 }
 /**
- *
- *         All available row actions.
- *
+ * Action that will open a NORTH tool given its name in the archive.
  */
-export interface Options6 {
-  [k: string]: RowActionURL;
+export interface RowActionNorth {
+  description?: Description2;
+  type?: Type;
+  icon?: Icon1;
+  filepath: Filepath;
+  tool_name: ToolName;
 }
 /**
  * Action that will open an external link read from the archive.
  */
 export interface RowActionURL {
-  description?: Description2;
-  type?: Type;
+  description?: Description3;
+  type?: Type1;
+  icon?: Icon2;
   path: Path1;
 }
 /**
@@ -2898,14 +2874,14 @@ export interface RowSelection {
  * displayed on a 12-based grid and you can control the width of each item by
  * using the `width` field. You can also nest menus within each other.
  */
-export interface Menu1 {
+export interface Menu {
   width?: Width;
   show_header?: ShowHeader;
   title?: Title2;
-  type: Type1;
+  type: Type2;
   size?: Size;
   indentation?: Indentation;
-  items?: Items;
+  items?: Items1;
 }
 /**
  * Menu item that shows a list of text values from e.g. `str` or `MEnum`
@@ -2914,11 +2890,8 @@ export interface Menu1 {
 export interface MenuItemTerms {
   quantity?: Quantity1;
   search_quantity: SearchQuantity1;
-  type: Type2;
-  /**
-   * Statistics scaling.
-   */
-  scale?: ScaleEnum & string;
+  type: Type3;
+  scale?: ScaleEnum;
   show_input?: ShowInput;
   showinput?: Showinput;
   width?: Width1;
@@ -2934,18 +2907,18 @@ export interface MenuItemTerms {
  */
 export interface MenuItemOption {
   label?: Label4;
-  description?: Description3;
+  description?: Description4;
 }
 /**
  * Menu item that shows a histogram for numerical or timestamp quantities.
  */
 export interface MenuItemHistogram {
-  type: Type3;
+  type: Type4;
   quantity?: Quantity2;
   /**
    * @deprecated
    */
-  scale?: ScaleEnum;
+  scale?: ScaleEnum1;
   show_input?: ShowInput1;
   showinput?: Showinput1;
   x: X;
@@ -2969,7 +2942,7 @@ export interface Axis {
   /**
    * Defines the axis scaling. Defaults to linear scaling.
    */
-  scale?: ScaleEnum & string;
+  scale?: ScaleEnum1;
 }
 /**
  * Basic configuration for a plot axis.
@@ -2978,20 +2951,20 @@ export interface AxisScale {
   /**
    * Defines the axis scaling. Defaults to linear scaling.
    */
-  scale?: ScaleEnum & string;
+  scale?: ScaleEnum1;
 }
 /**
  * Menu item that shows a periodic table built from values stored into a
  * text quantity.
  */
 export interface MenuItemPeriodicTable {
-  type: Type4;
+  type: Type5;
   quantity?: Quantity4;
   search_quantity: SearchQuantity3;
   /**
    * Statistics scaling.
    */
-  scale?: ScaleEnum & string;
+  scale?: ScaleEnum1;
   width?: Width3;
   show_header?: ShowHeader3;
   title?: Title6;
@@ -3009,9 +2982,9 @@ export interface MenuItemNestedObject {
   width?: Width4;
   show_header?: ShowHeader4;
   title?: Title7;
-  type: Type5;
+  type: Type6;
   path: Path2;
-  items?: Items1;
+  items?: Items2;
 }
 /**
  * Menu item that shows a radio button that can be used to change the visiblity.
@@ -3020,7 +2993,7 @@ export interface MenuItemVisibility {
   width?: Width5;
   show_header?: ShowHeader5;
   title?: Title8;
-  type: Type6;
+  type: Type7;
 }
 /**
  * Menu item that shows a tree for filtering data by the presence of definitions.
@@ -3029,7 +3002,7 @@ export interface MenuItemDefinitions {
   width?: Width6;
   show_header?: ShowHeader6;
   title?: Title9;
-  type: Type7;
+  type: Type8;
 }
 /**
  * Menu item that shows a dialog for entering OPTIMADE queries.
@@ -3038,7 +3011,7 @@ export interface MenuItemOptimade {
   width?: Width7;
   show_header?: ShowHeader7;
   title?: Title10;
-  type: Type8;
+  type: Type9;
 }
 /**
  * Menu item that shows a search dialog for filtering by custom quantities
@@ -3049,21 +3022,15 @@ export interface MenuItemCustomQuantities {
   width?: Width8;
   show_header?: ShowHeader8;
   title?: Title11;
-  type: Type9;
+  type: Type10;
 }
 /**
  * Contains filter menu definitions and controls their availability.
  */
-export interface FilterMenus1 {
+export interface FilterMenus {
   include?: Include6;
   exclude?: Exclude6;
   options?: Options8;
-}
-/**
- * Contains the available filter menu options.
- */
-export interface Options8 {
-  [k: string]: FilterMenu;
 }
 /**
  * Defines the layout and functionality for a filter menu.
@@ -3074,7 +3041,7 @@ export interface FilterMenu {
   /**
    * Width of the menu.
    */
-  size?: FilterMenuSizeEnum & string;
+  size?: FilterMenuSizeEnum;
   actions?: FilterMenuActions;
 }
 /**
@@ -3086,18 +3053,9 @@ export interface FilterMenuActions {
   options?: Options9;
 }
 /**
- * Contains options for filter menu actions.
- */
-export interface Options9 {
-  [k: string]: FilterMenuActionCheckbox;
-}
-/**
  * Contains definition for checkbox action in the filter menu.
  */
 export interface FilterMenuActionCheckbox {
-  /**
-   * Action type.
-   */
   type: FilterMenuActionEnum;
   label: Label6;
   quantity: Quantity5;
@@ -3105,7 +3063,7 @@ export interface FilterMenuActionCheckbox {
 /**
  * Alias for SearchQuantities.
  */
-export interface Filters1 {
+export interface Filters {
   include?: Include8;
   exclude?: Exclude8;
 }
@@ -3119,14 +3077,14 @@ export interface Filters1 {
  * can use glob syntax to target metainfo, e.g. `results.*` or
  * `*.#myschema.schema.MySchema`.
  */
-export interface SearchQuantities1 {
+export interface SearchQuantities {
   include?: Include9;
   exclude?: Exclude9;
 }
 /**
  * Dashboard configuration.
  */
-export interface Dashboard1 {
+export interface Dashboard {
   widgets: Widgets;
 }
 /**
@@ -3135,11 +3093,8 @@ export interface Dashboard1 {
 export interface WidgetTerms {
   quantity?: Quantity6;
   search_quantity: SearchQuantity4;
-  type: Type10;
-  /**
-   * Statistics scaling.
-   */
-  scale?: ScaleEnum & string;
+  type: Type11;
+  scale?: ScaleEnum2;
   show_input?: ShowInput2;
   showinput?: Showinput2;
   title?: Title12;
@@ -3169,12 +3124,12 @@ export interface Layout1 {
  * Histogram widget configuration.
  */
 export interface WidgetHistogram {
-  type: Type11;
+  type: Type12;
   quantity?: Quantity7;
   /**
    * @deprecated
    */
-  scale?: ScaleEnum;
+  scale?: ScaleEnum1;
   show_input?: ShowInput3;
   showinput?: Showinput3;
   x: X2;
@@ -3199,13 +3154,17 @@ export interface Layout2 {
  */
 export interface WidgetScatterPlot {
   title?: Title14;
-  type: Type12;
+  type: Type13;
   layout: Layout3;
   x: X3;
   y: Y3;
+  /**
+   * Configures the information source and display options for the markers.
+   */
   markers?: Markers;
-  color?: Color1;
+  color?: Color;
   size?: Size1;
+  drag_mode?: DragMode;
   autorange?: Autorange2;
 }
 /**
@@ -3228,26 +3187,33 @@ export interface AxisLimitedScale {
   /**
    * Defines the axis scaling. Defaults to linear scaling.
    */
-  scale?: ScaleEnumPlot & string;
+  scale?: ScaleEnumPlot;
 }
 /**
  * Configuration for plot markers.
  */
-export interface Markers1 {
-  color?: Color;
+export interface Markers {
+  /**
+   * Configures the information source and display options for the marker colors.
+   */
+  color?: Axis;
 }
 /**
  * Deprecated copy of WidgetScatterPlot with a misspelled type.
  */
 export interface WidgetScatterPlotDeprecated {
   title?: Title16;
-  type: Type13;
+  type: Type14;
   layout: Layout4;
   x: X4;
   y: Y4;
-  markers?: Markers2;
-  color?: Color2;
+  /**
+   * Configures the information source and display options for the markers.
+   */
+  markers?: Markers;
+  color?: Color1;
   size?: Size2;
+  drag_mode?: DragMode1;
   autorange?: Autorange3;
 }
 /**
@@ -3263,13 +3229,13 @@ export interface Layout4 {
  * Periodic table widget configuration.
  */
 export interface WidgetPeriodicTable {
-  type: Type14;
+  type: Type15;
   quantity?: Quantity9;
   search_quantity: SearchQuantity6;
   /**
    * Statistics scaling.
    */
-  scale?: ScaleEnum & string;
+  scale?: ScaleEnum1;
   title?: Title17;
   layout: Layout5;
 }
@@ -3286,13 +3252,13 @@ export interface Layout5 {
  * Deprecated copy of WidgetPeriodicTable with a misspelled type.
  */
 export interface WidgetPeriodicTableDeprecated {
-  type: Type15;
+  type: Type16;
   quantity?: Quantity10;
   search_quantity: SearchQuantity7;
   /**
    * Statistics scaling.
    */
-  scale?: ScaleEnum & string;
+  scale?: ScaleEnum1;
   title?: Title18;
   layout: Layout6;
 }
@@ -3305,14 +3271,6 @@ export interface WidgetPeriodicTableDeprecated {
 export interface Layout6 {
   [k: string]: Layout1;
 }
-/**
- *
- *         Fixed query object that is applied for this search context. This filter
- *         will always be active for this context and will not be displayed to the
- *         user by default.
- *
- */
-export interface FiltersLocked {}
 /**
  * Controls the availability of different search syntaxes. These syntaxes
  * determine how raw user input in e.g. the search bar is parsed into queries
@@ -3327,7 +3285,7 @@ export interface FiltersLocked {}
  *  - `range_half_bounded`: Queries values that are above/below a numerical limit, inclusive or exclusive.
  *  - `free_text`: For inexact, free-text queries. Requires that a set of keywords has been filled in the entry.
  */
-export interface SearchSyntaxes1 {
+export interface SearchSyntaxes {
   exclude?: Exclude10;
 }
 /**
@@ -3337,9 +3295,9 @@ export interface NORTHUI {
   enabled?: Enabled9;
 }
 /**
- * Controls the availability of example uploads.
+ * Controls the available example uploads.
  */
-export interface ExampleUploads1 {
+export interface ExampleUploads {
   include?: Include10;
   exclude?: Exclude11;
 }
@@ -3348,10 +3306,9 @@ export interface Plugins {
   plugin_packages: PluginPackages;
 }
 /**
- * Common configuration class used for enabling/disabling certain
- * elements and defining the configuration of each element.
+ * Used to control plugin entry points.
  */
-export interface EntryPoints1 {
+export interface EntryPoints {
   include?: Include11;
   exclude?: Exclude12;
   options?: Options10;
@@ -3378,7 +3335,7 @@ export interface Schema {
   plugin_type?: PluginType;
   id?: Id;
   name: Name2;
-  description?: Description4;
+  description?: Description5;
   plugin_documentation_url?: PluginDocumentationUrl;
   plugin_source_code_url?: PluginSourceCodeUrl;
   python_package: PythonPackage;
@@ -3392,7 +3349,7 @@ export interface Normalizer {
   plugin_type?: PluginType1;
   id?: Id1;
   name: Name3;
-  description?: Description5;
+  description?: Description6;
   plugin_documentation_url?: PluginDocumentationUrl1;
   plugin_source_code_url?: PluginSourceCodeUrl1;
   python_package: PythonPackage1;
@@ -3411,7 +3368,7 @@ export interface Parser {
   plugin_type?: PluginType2;
   id?: Id2;
   name: Name4;
-  description?: Description6;
+  description?: Description7;
   plugin_documentation_url?: PluginDocumentationUrl2;
   plugin_source_code_url?: PluginSourceCodeUrl2;
   python_package: PythonPackage2;
@@ -3433,35 +3390,13 @@ export interface Parser {
   metadata?: Metadata;
 }
 /**
- *
- *         Is used to match structured data files like JSON, HDF5 or csv/excel files. In case of a csv/excel file
- *         for example, in order to check if certain columns exist in a given sheet, one can set this attribute to
- *         `'__has_all_keys': [<column names>]`. In case the csv/excel file contains comments that
- *         are supposed to be ignored, use this reserved key-value pair
- *         `'__has_comment': '<symbol>'` at the top level of the dictionary. Also in order to check if a certain
- *         sheet name with specific column names exist, one may set this attribute to:
- *         {'<sheet name>': {'__has_all_keys': [<column names>]}}.
- *         Available options are:
- *         <i>__has_key: str<i>
- *         <i>__has_all_keys: List[str]<i>
- *         <i>__has_only_keys: List[str]<i>
- *         <i>__has_comment: str<i> (only for csv/xlsx files)
- *
- */
-export interface MainfileContentsDict {}
-/**
- *
- *         Metadata passed to the UI. Deprecated.
- */
-export interface Metadata {}
-/**
  * Base model for schema package plugin entry points.
  */
 export interface SchemaPackageEntryPoint {
   id?: Id3;
   entry_point_type?: EntryPointType;
   name?: Name5;
-  description?: Description7;
+  description?: Description8;
   plugin_package?: PluginPackage;
 }
 /**
@@ -3471,7 +3406,7 @@ export interface ParserEntryPoint {
   id?: Id4;
   entry_point_type?: EntryPointType1;
   name?: Name6;
-  description?: Description8;
+  description?: Description9;
   plugin_package?: PluginPackage1;
   level?: Level4;
   aliases?: Aliases;
@@ -3485,19 +3420,13 @@ export interface ParserEntryPoint {
   supported_compressions?: SupportedCompressions1;
 }
 /**
- *
- *         Is used to match structured data files like JSON or HDF5.
- *
- */
-export interface MainfileContentsDict1 {}
-/**
  * Base model for normalizer plugin entry points.
  */
 export interface NormalizerEntryPoint {
   id?: Id5;
   entry_point_type?: EntryPointType2;
   name?: Name7;
-  description?: Description9;
+  description?: Description10;
   plugin_package?: PluginPackage2;
   level?: Level5;
 }
@@ -3508,9 +3437,52 @@ export interface AppEntryPoint {
   id?: Id6;
   entry_point_type?: EntryPointType3;
   name?: Name8;
-  description?: Description10;
+  description?: Description11;
   plugin_package?: PluginPackage3;
   app: App1;
+}
+/**
+ * The app configuration.
+ */
+export interface App1 {
+  label: Label2;
+  path: Path;
+  resource?: ResourceEnum;
+  breadcrumb?: Breadcrumb;
+  category: Category;
+  description?: Description1;
+  readme?: Readme;
+  pagination?: Pagination;
+  columns?: Columns;
+  /**
+   * Controls the display of entry rows in the results table.
+   */
+  rows?: Rows;
+  /**
+   * Filter menu displayed on the left side of the screen.
+   */
+  menu?: Menu;
+  /**
+   * @deprecated
+   */
+  filter_menus?: FilterMenus;
+  /**
+   * @deprecated
+   */
+  filters?: Filters;
+  /**
+   * Controls the quantities that are available for search in this app.
+   */
+  search_quantities?: SearchQuantities;
+  /**
+   * Default dashboard layout.
+   */
+  dashboard?: Dashboard;
+  filters_locked?: FiltersLocked;
+  /**
+   * Controls which types of search syntax are available.
+   */
+  search_syntaxes?: SearchSyntaxes;
 }
 /**
  * Base model for example upload plugin entry points.
@@ -3519,13 +3491,23 @@ export interface ExampleUploadEntryPoint {
   id?: Id7;
   entry_point_type?: EntryPointType4;
   name?: Name9;
-  description: Description11;
+  description: Description12;
   plugin_package?: PluginPackage4;
   category: Category1;
   title: Title19;
-  path?: Path3;
+  resources?: Resources1;
+  path?: Path4;
   url?: Url1;
-  local_path?: LocalPath;
+  from_examples_directory?: FromExamplesDirectory;
+}
+/**
+ * Represents a request to include a certain resource into an example
+ * upload. Can point to a local folder/file, or alternatively to an online
+ * resource that can be downloaded.
+ */
+export interface UploadResource {
+  path: Path3;
+  target?: Target;
 }
 /**
  * Base model for API plugin entry points.
@@ -3534,7 +3516,7 @@ export interface APIEntryPoint {
   id?: Id8;
   entry_point_type?: EntryPointType5;
   name?: Name10;
-  description?: Description12;
+  description?: Description13;
   plugin_package?: PluginPackage5;
   prefix?: Prefix1;
 }
@@ -3549,10 +3531,10 @@ export interface PluginPackages {
 }
 export interface PluginPackage6 {
   name: Name11;
-  description?: Description13;
+  description?: Description14;
   version?: Version1;
   homepage?: Homepage1;
   documentation?: Documentation;
   repository?: Repository;
-  entry_points: EntryPoints2;
+  entry_points: EntryPoints1;
 }

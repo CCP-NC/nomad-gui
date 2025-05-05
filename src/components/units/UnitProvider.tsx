@@ -1,7 +1,7 @@
 import React, {ReactNode, useState} from 'react'
 
 import config from '../../config'
-import {UnitSystem, Units} from '../../models/config'
+import {UnitSystem, Units} from '../../models/configModels'
 import {assert} from '../../utils/utils'
 import {unitContext} from './useUnitContext'
 

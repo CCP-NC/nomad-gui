@@ -19,7 +19,7 @@ import JsonViewer from '../../components/fileviewer/JsonViewer'
 import {Dataset, Dev, Help, Pin} from '../../components/icons'
 import Markdown from '../../components/markdown/Markdown'
 import useRoute from '../../components/routing/useRoute'
-import {App} from '../../models/config'
+import {App} from '../../models/configModels'
 
 export type AppProps = {
   app: App

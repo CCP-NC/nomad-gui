@@ -1,6 +1,6 @@
 import {SxProps as MuiSxProps, Theme} from '@mui/material'
 
-import {Pagination1} from '../models/graphRequestModels'
+import {AggregationPagination} from '../models/graphRequestModels'
 
 export interface SxProps {
   sx?: MuiSxProps<Theme>
@@ -20,6 +20,22 @@ export type Data = JSONObject
 export type DefaultToObject<T> = T extends object ? T : JSONObject
 
 export type PageBasedPagination = Pick<
-  Pagination1,
+  AggregationPagination,
   'page' | 'page_size' | 'order' | 'order_by'
 >
+
+export type RestUser = {
+  name: string
+  first_name: string
+  last_name: string
+  affiliation: string
+  affiliation_address: string
+  user_id: string
+  username: string
+}
+
+export type RestUsers = RestUser[]
+
+export type RestUsersResponse = {
+  data: RestUsers
+}

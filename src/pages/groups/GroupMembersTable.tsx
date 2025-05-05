@@ -1,35 +1,71 @@
+import {IconButton, Tooltip} from '@mui/material'
+import {MRT_TableInstance} from 'material-react-table'
 import {useMemo} from 'react'
 
+import {Remove} from '../../components/icons'
 import {ColumnDef} from '../../components/table/ControlledDataTable'
 import PlainDataTable from '../../components/table/PlainDataTable'
 import Id from '../../components/values/primitives/Id'
-import {GroupResponse} from '../../models/graphResponseModels'
+import {GroupResponse, Members} from '../../models/graphResponseModels'
+import {GroupMembersTableData, GroupMemberRole as Role} from './groupTypes'
 
-enum Role {
-  Owner = 'Owner',
-  Member = 'Member',
+function groupDataToMembersTableData(
+  groupData: GroupResponse,
+): GroupMembersTableData[] {
+  return (
+    groupData.members?.map((member) => ({
+      userId: member.user_id,
+      name: member.name,
+      affiliation: member.affiliation ?? '',
+      role:
+        member.user_id === groupData.owner?.user_id ? Role.Owner : Role.Member,
+    })) ?? []
+  )
 }
 
-type MemberData = {
-  name: string | undefined
-  userId: string | undefined
-  affiliation: string | undefined
-  role: Role
+interface GroupMembersTableProps {
+  groupData: GroupResponse
+  editable?: boolean
+  setMembersData: (newMembers: Members) => void
 }
 
-export function GroupMembersTable({data}: {data: GroupResponse}) {
-  const membersData = useMemo(
-    () =>
-      data.members?.map((member) => ({
-        name: member.name,
-        userId: member.user_id,
-        affiliation: member.affiliation,
-        role: member.user_id === data.owner?.user_id ? Role.Owner : Role.Member,
-      })) || [],
-    [data],
+export function GroupMembersTable({
+  groupData,
+  setMembersData,
+  editable = false,
+}: GroupMembersTableProps) {
+  const membersTableData = useMemo(
+    () => groupDataToMembersTableData(groupData),
+    [groupData],
   )
 
-  const columns = useMemo<ColumnDef<MemberData>[]>(
+  function toolbarSelectActions(
+    table: MRT_TableInstance<GroupMembersTableData>,
+  ) {
+    const handleRemoveMembers = () => {
+      const userIdsToRemove = table
+        .getSelectedRowModel()
+        .rows.filter((row) => row.getValue('role') !== Role.Owner)
+        .map((row) => row.getValue('userId'))
+      const newMembers = groupData.members?.filter(
+        (member) => !userIdsToRemove.includes(member.user_id),
+      )
+      setMembersData(newMembers ?? [])
+      table.resetRowSelection()
+    }
+
+    return (
+      <>
+        <Tooltip arrow title='Remove selected members'>
+          <IconButton onClick={handleRemoveMembers} color='inherit'>
+            <Remove />
+          </IconButton>
+        </Tooltip>
+      </>
+    )
+  }
+
+  const columns = useMemo<ColumnDef<GroupMembersTableData>[]>(
     () => [
       {
         accessorKey: 'name',
@@ -55,5 +91,13 @@ export function GroupMembersTable({data}: {data: GroupResponse}) {
     [],
   )
 
-  return <PlainDataTable columns={columns} data={membersData} />
+  return (
+    <>
+      <PlainDataTable
+        columns={columns}
+        data={membersTableData}
+        toolbarSelectActions={editable ? toolbarSelectActions : undefined}
+      />
+    </>
+  )
 }

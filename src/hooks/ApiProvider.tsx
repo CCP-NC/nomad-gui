@@ -92,6 +92,32 @@ async function get(
   }
 }
 
+async function restDelete(
+  url: string,
+  setLoading: (loading: boolean) => void,
+  user: User | null | undefined,
+) {
+  setLoading(true)
+  try {
+    const response = await fetch(url, {
+      method: 'DELETE',
+      headers: getHeaders(user),
+    })
+
+    if (response.ok) {
+      return true
+    } else {
+      const responseData = await response.json()
+      const message = responseData.detail
+      throw new Error(
+        message || `API request failed with status: ${response.status}`,
+      )
+    }
+  } finally {
+    setLoading(false)
+  }
+}
+
 export function ApiProvider({children}: React.PropsWithChildren) {
   const {user} = useAuth()
   const setLoading = useIsApiLoading()[1]
@@ -124,6 +150,9 @@ export function ApiProvider({children}: React.PropsWithChildren) {
       },
       get: async (path: string) => {
         return await get(getUrl(path), setLoading, user)
+      },
+      delete: async (path: string) => {
+        return await restDelete(getUrl(path), setLoading, user)
       },
       app: async (path: string) => {
         const url = `${ENV.API_URL.replace(

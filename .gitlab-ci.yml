@@ -83,8 +83,6 @@ build python package:
     paths:
       - infra/dist/
     expire_in: 1 hour
-  rules:
-    - when: on_success
 
 release python package:
   stage: release
@@ -117,9 +115,6 @@ build e2e-test nomad image:
      --context "${CI_PROJECT_DIR}/infra"
      --dockerfile "${CI_PROJECT_DIR}/infra/Dockerfile"
      --destination "${CI_REGISTRY_IMAGE}:${DOCKER_TAG}-api-e2e"
- rules:
-    - when: manual
-      allow_failure: true
 
 linting:
   stage: test
@@ -148,7 +143,7 @@ tests:
 
 e2e_tests:
   stage: test
-  image: mcr.microsoft.com/playwright:v1.50.1-noble
+  image: mcr.microsoft.com/playwright:v1.52.0-noble
   services:
     - name: ${CI_REGISTRY_IMAGE}:${DOCKER_TAG}-api-e2e
       alias: backend
@@ -169,7 +164,7 @@ e2e_tests:
         - ES_JAVA_OPTS="-Xms512m -Xmx512m" docker-entrypoint.sh elasticsearch -Ediscovery.type=single-node -Expack.security.enabled=false
     - name: mongo:5.0.6
       alias: mongo
-    - name: gitlab-registry.mpcdf.mpg.de/nomad-lab/nomad-test-keycloak:v1.0
+    - name: gitlab-registry.mpcdf.mpg.de/nomad-lab/nomad-test-keycloak:v1.1
       alias: keycloak
       command:
         - start-dev
@@ -196,13 +191,10 @@ e2e_tests:
     - sh infra/healthcheck_app.sh
     - npm run build
     - npm ci
-    - npm run test:e2e
+    - npx playwright install --with-deps
+    - npm run test:e2e -- --project=chromium --project=firefox
   artifacts:
     expire_in: 1 days
     when: always
     paths:
       - test-results/
-  rules:
-    - when: on_success
-      allow_failure: true
-

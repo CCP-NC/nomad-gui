@@ -1,26 +1,30 @@
-import {APIRequestContext, expect, test} from '@playwright/test'
+import {expect, test} from '@playwright/test'
 
-import {afterFn, beforeFn} from '../../utils/e2e.helper'
+import {users} from '../../utils/e2e.data'
+import {UploadsRestApi} from '../../utils/e2e.helper'
 
-let apiContext: APIRequestContext
+test.use({storageState: users['user1'].authFile})
+
 const testUploadsData = [
   {upload_name: 'Upload One'},
   {upload_name: 'Upload Two'},
   {upload_name: 'Upload Three'},
 ]
 
-test.beforeEach(async ({playwright, page, baseURL}) => {
+let uploadsRestApi: UploadsRestApi
+
+test.beforeEach(async ({page, playwright}) => {
   // eslint-disable-next-line
   page.on('console', (m) => console.log(m.text()))
-  apiContext = await beforeFn({
-    playwright,
-    uploads: testUploadsData.map((data) => ({data: data})),
-  })
-  if (baseURL) await page.goto(`${baseURL}/uploads`)
+  uploadsRestApi = await UploadsRestApi.build(playwright.request, 'user1')
+  await uploadsRestApi.deleteAll()
+  await testUploadsData.map(async (upload) => uploadsRestApi.create(upload))
+  await page.goto('/uploads')
 })
 
 test.afterEach(async () => {
-  afterFn(apiContext)
+  await uploadsRestApi.deleteAll()
+  await uploadsRestApi.dispose()
 })
 
 test('Uploads page interactions', async ({page}) => {

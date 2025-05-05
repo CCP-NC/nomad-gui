@@ -1,21 +1,43 @@
-import {APIRequestContext, PlaywrightWorkerArgs, expect} from '@playwright/test'
+import {APIRequest, APIRequestContext, expect} from '@playwright/test'
 
-import {UploadProcDataQueryResponse} from '../models/UploadProcDataQueryResponse'
+import {
+  UploadProcData,
+  UploadProcDataQueryResponse,
+} from '../models/UploadProcDataQueryResponse'
+import {UserGroupEdit} from '../models/userGroupEditRequestModels'
+import {UserGroup, UserGroupResponse} from '../models/userGroupResponseModels'
+import {User, users} from './e2e.data'
 
-type Playwright = PlaywrightWorkerArgs['playwright']
+interface Params {
+  [key: string]: string | number | boolean
+}
 
 interface AnyProps {
   [key: string]: unknown
 }
-interface Params {
-  [key: string]: string | number | boolean
+
+// simplified from playwright-core
+type PostOptions = {
+  data?: string | Buffer | object
+  headers?: {[key: string]: string}
+  params?: Params | URLSearchParams | string
 }
-interface UploadRequest {
-  data: AnyProps
+
+interface uploadEdit {
+  upload_name: string
 }
+
 interface BundleRequest {
   data: AnyProps
   params: Params
+}
+
+type GroupId = string
+type UploadId = string
+
+interface Credentials {
+  username: string
+  password: string
 }
 
 // importing ENV from .env throws error:
@@ -23,10 +45,10 @@ interface BundleRequest {
 const apiUrl =
   process.env.E2E_API_URL ?? 'http://localhost:8000/fairdi/nomad/latest/api/v1'
 
-async function getAccessToken() {
+async function getAccessToken({username, password}: Credentials) {
   try {
     const response = await fetch(
-      `${apiUrl}/auth/token?username=test&password=password`,
+      `${apiUrl}/auth/token?username=${username}&password=${password}`,
       {
         method: 'GET',
         headers: {
@@ -40,100 +62,149 @@ async function getAccessToken() {
   } catch (error) {
     // eslint-disable-next-line
     console.log(error)
+    throw error
   }
 }
 
-async function getApiContext(playwright: Playwright) {
-  const accessToken = await getAccessToken()
-  const apiContext = await playwright.request.newContext({
-    baseURL: apiUrl,
-    extraHTTPHeaders: {
-      'Content-Type': 'application/json',
-      accept: 'application/json',
-      Authorization: `Bearer ${accessToken}`,
-    },
-  })
-  return apiContext
+class BaseRestApi {
+  apiContext: APIRequestContext | null = null
+  user: User | null = null
+
+  static async build<T extends BaseRestApi>(
+    this: new () => T,
+    request: APIRequest,
+    username: string,
+  ): Promise<T> {
+    const instance = new this()
+    instance.user = users[username]
+    await instance.setNewApiContext(request)
+    expect(instance.apiContext).not.toBeNull()
+    return instance
+  }
+
+  async setNewApiContext(request: APIRequest) {
+    if (!this.user) {
+      throw new Error('User is not set.')
+    }
+
+    await this.dispose()
+    const accessToken = await getAccessToken(this.user)
+    this.apiContext = await request.newContext({
+      baseURL: apiUrl,
+      extraHTTPHeaders: {
+        'Content-Type': 'application/json',
+        accept: 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+    })
+  }
+
+  async dispose(): Promise<void> {
+    if (this.apiContext) {
+      this.apiContext.dispose()
+      this.apiContext = null
+    }
+  }
+
+  async baseGetAll(subpath: string): Promise<unknown> {
+    if (!this.apiContext) {
+      throw new Error('API context is not initialized.')
+    }
+    const options = {params: {page_size: 100}}
+    const response = await this.apiContext.get(`${apiUrl}${subpath}`, options)
+    expect(response.ok()).toBeTruthy()
+    return response.json()
+  }
+
+  async basePost(subpath: string, options: PostOptions): Promise<unknown> {
+    if (!this.apiContext) {
+      throw new Error('API context is not initialized.')
+    }
+    const response = await this.apiContext.post(`${apiUrl}${subpath}`, options)
+    expect(response.ok()).toBeTruthy()
+    return response.json()
+  }
+
+  async baseCreate(subpath: string, data: object): Promise<unknown> {
+    return this.basePost(subpath, {data: data})
+  }
+
+  async baseDelete(subpath: string): Promise<void> {
+    if (!this.apiContext) {
+      throw new Error('API context is not initialized.')
+    }
+    const response = await this.apiContext.delete(`${apiUrl}${subpath}`)
+    expect(response.ok()).toBeTruthy()
+  }
 }
 
-async function getUploads(
-  apiContext: APIRequestContext,
-): Promise<UploadProcDataQueryResponse> {
-  const response = await apiContext.get(`${apiUrl}/uploads`)
-  expect(response.ok()).toBeTruthy()
-  return response.json()
+export class GroupsRestApi extends BaseRestApi {
+  async getAll(): Promise<UserGroupResponse> {
+    return this.baseGetAll(`/groups`) as Promise<UserGroupResponse>
+  }
+
+  async getByOwner(): Promise<UserGroup[]> {
+    const groups = await this.getAll()
+    expect(groups.pagination?.next_page_url).toBeNull()
+    return groups.data?.filter((group) => group.owner === this.user?.userId)
+  }
+
+  async create(groupEdit: UserGroupEdit): Promise<UserGroup> {
+    return this.baseCreate(`/groups`, groupEdit) as Promise<UserGroup>
+  }
+
+  async delete(groupId: GroupId): Promise<void> {
+    await this.baseDelete(`/groups/${groupId}`)
+  }
+
+  async deleteAll(): Promise<GroupId[]> {
+    const groups = await this.getByOwner()
+    const groupIds = groups.map((group) => group.group_id)
+    await Promise.all(groupIds.map((id) => this.delete(id)))
+
+    expect(async () => {
+      const groups = await this.getAll()
+      expect(groups?.pagination?.total).toBe(0)
+    }).toPass()
+
+    return groupIds
+  }
 }
 
-async function postUpload(
-  apiContext: APIRequestContext,
-  upload: UploadRequest,
-): Promise<void> {
-  const response = await apiContext.post(`${apiUrl}/uploads`, {
-    data: upload.data,
-    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-  })
-  expect(response.ok()).toBeTruthy()
-}
+export class UploadsRestApi extends BaseRestApi {
+  async getAll(): Promise<UploadProcDataQueryResponse> {
+    return this.baseGetAll(`/uploads`) as Promise<UploadProcDataQueryResponse>
+  }
 
-async function postBundle(
-  apiContext: APIRequestContext,
-  bundle: BundleRequest,
-): Promise<void> {
-  const response = await apiContext.post(`uploads/bundle`, {
-    data: bundle.data,
-    params: bundle.params,
-  })
-  expect(response.ok()).toBeTruthy()
-}
+  async create(uploadEdit: uploadEdit): Promise<UploadProcData> {
+    const options = {
+      data: {data: uploadEdit},
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    }
+    return this.basePost(`/uploads`, options) as Promise<UploadProcData>
+  }
 
-async function deleteUpload(
-  apiContext: APIRequestContext,
-  uploadId: string,
-): Promise<void> {
-  const response = await apiContext.delete(`${apiUrl}/uploads/${uploadId}`)
-  expect.soft(response.ok()).toBeTruthy()
-}
+  async postBundle(bundle: BundleRequest): Promise<void> {
+    this.basePost(`uploads/bundle`, bundle)
+  }
 
-async function deleteAllUploads(
-  apiContext: APIRequestContext,
-): Promise<string[]> {
-  const uploads: UploadProcDataQueryResponse = await getUploads(apiContext)
-  if (uploads.pagination.total === 0) return []
+  async delete(uploadId: UploadId): Promise<void> {
+    await this.baseDelete(`/uploads/${uploadId}`)
+  }
 
-  expect(uploads.data).toBeDefined()
-  const uploadIds = uploads.data!.map((data) => data.upload_id as string)
-  await Promise.all(uploadIds.map((id) => deleteUpload(apiContext, id)))
+  async deleteAll(): Promise<UploadId[]> {
+    const uploads: UploadProcDataQueryResponse = await this.getAll()
+    if (uploads?.pagination?.total === 0) return []
 
-  expect(async () => {
-    const uploads = await getUploads(apiContext)
-    expect(uploads.pagination.total).toBe(0)
-  }).toPass()
+    expect(uploads.data).toBeDefined()
+    const uploadIds = uploads.data!.map((data) => data.upload_id as string)
+    await Promise.all(uploadIds.map((id) => this.delete(id)))
 
-  return uploadIds
-}
+    expect(async () => {
+      const uploads = await this.getAll()
+      expect(uploads?.pagination?.total).toBe(0)
+    }).toPass()
 
-type BeforeFnArgs = {
-  playwright: Playwright
-  uploads?: UploadRequest[]
-  bundles?: BundleRequest[]
-}
-export async function beforeFn({
-  playwright,
-  uploads = [],
-  bundles = [],
-}: BeforeFnArgs): Promise<APIRequestContext> {
-  const apiContext = await getApiContext(playwright)
-  await deleteAllUploads(apiContext)
-
-  uploads.forEach((upload) => postUpload(apiContext, upload))
-  bundles.forEach((bundle) => postBundle(apiContext, bundle))
-
-  return apiContext
-}
-
-export async function afterFn(apiContext: APIRequestContext) {
-  await deleteAllUploads(apiContext)
-
-  // Dispose all responses.
-  await apiContext.dispose()
+    return uploadIds
+  }
 }

@@ -205,7 +205,11 @@ export type MIs = "File";
  */
 export type PropertyName = string;
 /**
- * An enumeration.
+ *
+ *         Indicate whether to include or exclude the current quantity/section.
+ *         References can be resolved using `resolved`.
+ *         The `*` is a shortcut of `plain`.
+ *
  */
 export type DirectiveType = "plain" | "resolved";
 /**
@@ -240,7 +244,13 @@ export type Depth = number;
  */
 export type ResolveDepth = number;
 /**
- * An enumeration.
+ *
+ *         Indicate how the current data should be interpreted.
+ *         This option does not affect normal quantities/sections and should be left unassigned in most cases.
+ *         If a value is assigned, for example `upload`, the target data will be treated as an upload id and
+ *         the corresponding information will be retrieved.
+ *         The original data will be left as it is if the assigned resolve type cannot find additional information.
+ *
  */
 export type ResolveType = "upload" | "user" | "dataset" | "entry";
 /**
@@ -272,7 +282,20 @@ export type ResolveInplace = boolean;
  */
 export type ExportWholePackage = boolean;
 /**
- * An enumeration.
+ *
+ *         Set to `True` to always rewrite references.
+ *         This yields a more consistent output but has a performance penalty.
+ *
+ */
+export type AlwaysRewriteReferences = boolean;
+/**
+ *
+ *         Indicate whether to include the definition of the current section.
+ *         If `default`, the default original standard definition bundled with the NOMAD will be included.
+ *         If `custom`, the custom definition will be included.
+ *         If `both`, both original and custom definitions will be included, with custom definitions taking precedence.
+ *         If `none`, no definition will be included.
+ *
  */
 export type DefinitionType = "specialized_only" | "both" | "none";
 /**
@@ -283,7 +306,7 @@ export type DefinitionType = "specialized_only" | "both" | "none";
  *         This index field can be optionally used to slice the list, but the indices in key name has a higher priority.
  *
  */
-export type Index = [number] | [number, number];
+export type Index = [unknown] | [unknown, unknown];
 /**
  *
  *         Indicate whether to inherit the configuration from the parent section.
@@ -828,42 +851,12 @@ export type Include1 = string[];
  */
 export type Exclude1 = string[];
 /**
- * A `terms` aggregation allows to get the values of a quantity that occur in
- * the search query result data. For each value, a bucket is created with
- * information about how many entries have the value (or additional metrics).
- * For example to get all entries that use a certain code, you can use:
- * ```json
- * {
- *     "aggregations": {
- *         "all_codes": {
- *             "terms": {
- *                 "quantity": "results.method.simulation.program_name"
- *             }
- *         }
- *     }
- * }
- * ```
- *
- * Terms aggregations can also be used to paginate though all values of a certain
- * quantities. Each page will be companied with a `page_after_value` that
- * can be used to retrieve the next value. For example to go through all datasets
- * available in the search query:
- * ```json
- * {
- *     "aggregations": {
- *         "all_datasets": {
- *             "terms": {
- *                 "quantity": "datasets",
- *                 "pagination": {
- *                     "page_size": 100
- *                 }
- *             }
- *         }
- *     }
- * }
- * ```
+ * Defines additional aggregations to return. There are different types of
+ * aggregations: `terms`, `histogram`, `data_histogram`, `min_max`.
  */
-export type Terms = TermsAggregation;
+export type Aggregations = {
+  [k: string]: Aggregation;
+};
 /**
  * The mandatory name of the quantity for the aggregation. Aggregations
  * can only be computed for those search metadata that have discrete values;
@@ -891,15 +884,6 @@ export type ExcludeFromSearch = boolean;
  * (i.e. `materials` for the amount of different material hashes).
  */
 export type Metrics = string[];
-/**
- * Only the data few values are returned for each API call. Aggregation
- * pagination allows to get all available values by pagination. It also allows to
- * order values.
- *
- * You can only use pagination (to page through all available values) or size (to
- * get the size number of values with the most available data).
- */
-export type Pagination1 = AggregationPagination;
 /**
  * The page size, e.g. the maximum number of items contained in one response.
  * A `page_size` of 0 will return no results.
@@ -976,40 +960,10 @@ export type Size = number;
  */
 export type Include2 = string[] | string;
 /**
- * Optionally, a set of entries can be returned for each value. These are basically
- * example entries that have the respective bucket value.
- */
-export type Entries = AggregatedEntities;
-/**
  * The number of entries that should be returned for each value in the
  * aggregation.
  */
 export type Size1 = number;
-/**
- * This allows to determined what fields should be returned for each entry.
- */
-export type Required = MetadataRequired;
-/**
- * A `histogram` aggregation allows to get the ranges quantity values and
- * how many (or another metrics) entries exhibit values in those ranges:
- *
- * ```json
- * {
- *     "aggregations": {
- *         "calculations_per_entry": {
- *             "histogram": {
- *                 "quantity": "properties.n_calculations",
- *                 "interval": 10
- *             }
- *         }
- *     }
- * }
- * ```
- *
- * The used quantity must be a float or int typed quantity. An interval is
- * mandatory and determines the bucket size.
- */
-export type Histogram = HistogramAggregation;
 /**
  * The mandatory name of the quantity for the aggregation. Aggregations
  * can only be computed for those search metadata that have discrete values;
@@ -1061,27 +1015,6 @@ export type Min = number;
  */
 export type Max = number;
 /**
- * A `date_histogram` aggregation is like a normal `histogram` but for date valued
- * quantities.:
- *
- * ```json
- * {
- *     "aggregations": {
- *         "upload_create_times": {
- *             "date_histogram": {
- *                 "quantity": "upload_create_time",
- *                 "interval": "1M"
- *             }
- *         }
- *     }
- * }
- * ```
- *
- * The used quantity must be a datetime typed quantity. Intervals are strings
- * that determine a time period. The default is one month, `1M`.
- */
-export type DateHistogram = DateHistogramAggregation;
-/**
  * The mandatory name of the quantity for the aggregation. Aggregations
  * can only be computed for those search metadata that have discrete values;
  * an aggregation buckets entries that have the same value for this quantity.
@@ -1109,30 +1042,6 @@ export type ExcludeFromSearch2 = boolean;
  */
 export type Metrics2 = string[];
 export type Interval1 = string;
-/**
- * A `auto_date_histogram` aggregation is like a normal
- * `date_histogram` but instead of providing an explicit time step,
- * you can provide a target number of buckets.:
- *
- * ```json
- * {
- *     "aggregations": {
- *         "upload_create_times": {
- *             "auto_date_histogram": {
- *                 "quantity": "upload_create_time",
- *                 "buckets": "10"
- *             }
- *         }
- *     }
- * }
- * ```
- *
- * The used quantity must be a datetime typed quantity. Buckets are
- * integer numbers that determine the targeted amount of buckets.
- * Notice that number of buckets returned will always be less than or
- * equal to this target number. The default is to target 10 buckets.
- */
-export type AutoDateHistogram = AutoDateHistogramAggregation;
 /**
  * The mandatory name of the quantity for the aggregation. Aggregations
  * can only be computed for those search metadata that have discrete values;
@@ -1167,24 +1076,6 @@ export type Metrics3 = string[];
  */
 export type Buckets1 = number;
 /**
- * A `min_max` aggregation allows to get the minumum and maximum quantity values:
- *
- * ```json
- * {
- *     "aggregations": {
- *         "calculations_per_entry": {
- *             "min_max": {
- *                 "quantity": "results.properties.n_calculations"
- *             }
- *         }
- *     }
- * }
- * ```
- *
- * The used quantity must be a float or int typed quantity.
- */
-export type MinMax = MinMaxAggregation;
-/**
  * The mandatory name of the quantity for the aggregation. Aggregations
  * can only be computed for those search metadata that have discrete values;
  * an aggregation buckets entries that have the same value for this quantity.
@@ -1203,23 +1094,6 @@ export type Quantity4 = string;
  */
 export type ExcludeFromSearch4 = boolean;
 /**
- * A `statistics` aggregation allows to get metrics (sums or cardinalities) from all data
- * that matches the search.
- *
- * ```json
- * {
- *     "aggregations": {
- *         "statistics": {
- *             "global": {
- *                 "metrics": ["results.properties.n_calculations", "results.material.material_id"]
- *             }
- *         }
- *     }
- * }
- * ```
- */
-export type Statistics = StatisticsAggregation;
-/**
  * A list of search quantities to act as metrics on all data. Depending on
  * the metric the number will represent either a sum (`calculations` for the number
  * of individual calculation in each code run) or an amount (cardinality) of
@@ -1227,17 +1101,17 @@ export type Statistics = StatisticsAggregation;
  */
 export type Metrics4 = string[];
 /**
- * Search groups by their full id.
+ * Search groups by their full id (scalar or list).
  */
-export type GroupId = string[];
+export type GroupId = string | string[];
 /**
- * Search groups by their owner or members ids.
+ * Search groups by their owner's or members' ids.
  */
 export type UserId2 = string;
 /**
  * Search groups by parts of their name.
  */
-export type SearchTerms = string[];
+export type SearchTerms = string;
 export type Path = "*";
 export type Size2 = "*";
 export type MIs1 = "Directory";
@@ -1291,9 +1165,6 @@ export interface UploadRequestOptions {
   pagination?: UploadProcDataPagination;
   query?: UploadProcDataQuery;
 }
-/**
- * Defines the order, size, and page of results.
- */
 export interface UploadProcDataPagination {
   page_size?: PageSize;
   order_by?: OrderBy;
@@ -1301,7 +1172,7 @@ export interface UploadProcDataPagination {
    * The ordering direction of the results based on `order_by`. Its either
    * ascending `asc` or descending `desc`. Default is `asc`.
    */
-  order?: Direction & string;
+  order?: Direction;
   page_after_value?: PageAfterValue;
   page?: Page;
   page_offset?: PageOffset;
@@ -1354,9 +1225,6 @@ export interface EntriesRequest {
 export interface EntriesRequestOptions {
   pagination?: EntryProcDataPagination;
 }
-/**
- * Defines the order, size, and page of results.
- */
 export interface EntryProcDataPagination {
   page_size?: PageSize1;
   order_by?: OrderBy1;
@@ -1364,7 +1232,7 @@ export interface EntryProcDataPagination {
    * The ordering direction of the results based on `order_by`. Its either
    * ascending `asc` or descending `desc`. Default is `asc`.
    */
-  order?: Direction & string;
+  order?: Direction;
   page_after_value?: PageAfterValue1;
   page?: Page1;
   page_offset?: PageOffset1;
@@ -1406,50 +1274,23 @@ export interface FileRequest {
  */
 export interface RequestConfig {
   property_name?: PropertyName;
-  /**
-   *
-   *         Indicate whether to include or exclude the current quantity/section.
-   *         References can be resolved using `resolved`.
-   *         The `*` is a shortcut of `plain`.
-   *
-   */
-  directive?: DirectiveType & string;
+  directive?: DirectiveType;
   include?: Include;
   exclude?: Exclude;
   depth?: Depth;
   resolve_depth?: ResolveDepth;
-  /**
-   *
-   *         Indicate how the current data should be interpreted.
-   *         This option does not affect normal quantities/sections and should be left unassigned in most cases.
-   *         If a value is assigned, for example `upload`, the target data will be treated as an upload id and
-   *         the corresponding information will be retrieved.
-   *         The original data will be left as it is if the assigned resolve type cannot find additional information.
-   *
-   */
   resolve_type?: ResolveType;
   max_list_size?: MaxListSize;
   max_dict_size?: MaxDictSize;
   resolve_inplace?: ResolveInplace;
   export_whole_package?: ExportWholePackage;
-  /**
-   *
-   *         Indicate whether to include the definition of the current section.
-   *         If `default`, the default original standard definition bundled with the NOMAD will be included.
-   *         If `custom`, the custom definition will be included.
-   *         If `both`, both original and custom definitions will be included, with custom definitions taking precedence.
-   *         If `none`, no definition will be included.
-   *
-   */
-  include_definition?: DefinitionType & string;
+  always_rewrite_references?: AlwaysRewriteReferences;
+  include_definition?: DefinitionType;
   index?: Index;
   inherit_from_parent?: InheritFromParent;
   pagination?: Pagination;
   query?: Query;
 }
-/**
- * Defines the order, size, and page of results.
- */
 export interface DatasetPagination {
   page_size?: PageSize2;
   order_by?: OrderBy2;
@@ -1457,14 +1298,11 @@ export interface DatasetPagination {
    * The ordering direction of the results based on `order_by`. Its either
    * ascending `asc` or descending `desc`. Default is `asc`.
    */
-  order?: Direction & string;
+  order?: Direction;
   page_after_value?: PageAfterValue2;
   page?: Page2;
   page_offset?: PageOffset2;
 }
-/**
- * Defines the order, size, and page of results.
- */
 export interface MetadataPagination {
   page_size?: PageSize3;
   order_by?: OrderBy3;
@@ -1472,14 +1310,11 @@ export interface MetadataPagination {
    * The ordering direction of the results based on `order_by`. Its either
    * ascending `asc` or descending `desc`. Default is `asc`.
    */
-  order?: Direction & string;
+  order?: Direction;
   page_after_value?: PageAfterValue3;
   page?: Page3;
   page_offset?: PageOffset3;
 }
-/**
- * Defines the order, size, and page of results.
- */
 export interface MetainfoPagination {
   page_size?: PageSize4;
   order_by?: OrderBy4;
@@ -1487,14 +1322,11 @@ export interface MetainfoPagination {
    * The ordering direction of the results based on `order_by`. Its either
    * ascending `asc` or descending `desc`. Default is `asc`.
    */
-  order?: Direction & string;
+  order?: Direction;
   page_after_value?: PageAfterValue4;
   page?: Page4;
   page_offset?: PageOffset4;
 }
-/**
- * Defines the order, size, and page of results.
- */
 export interface RawDirPagination {
   page_size?: PageSize5;
   order_by?: OrderBy5;
@@ -1502,14 +1334,11 @@ export interface RawDirPagination {
    * The ordering direction of the results based on `order_by`. Its either
    * ascending `asc` or descending `desc`. Default is `asc`.
    */
-  order?: Direction & string;
+  order?: Direction;
   page_after_value?: PageAfterValue5;
   page?: Page5;
   page_offset?: PageOffset5;
 }
-/**
- * Defines the order, size, and page of results.
- */
 export interface UserGroupPagination {
   page_size?: PageSize6;
   order_by?: OrderBy6;
@@ -1517,7 +1346,7 @@ export interface UserGroupPagination {
    * The ordering direction of the results based on `order_by`. Its either
    * ascending `asc` or descending `desc`. Default is `asc`.
    */
-  order?: Direction & string;
+  order?: Direction;
   page_after_value?: PageAfterValue6;
   page?: Page6;
   page_offset?: PageOffset6;
@@ -1536,7 +1365,7 @@ export interface EntryQuery {
   references?: References;
 }
 export interface Metadata {
-  owner?: Owner & string;
+  owner?: Owner;
   query?: Query1;
   pagination?: MetadataPagination;
   required?: MetadataRequired;
@@ -1586,33 +1415,167 @@ export interface MetadataRequired {
   include?: Include1;
   exclude?: Exclude1;
 }
-/**
- * Defines additional aggregations to return. There are different types of
- * aggregations: `terms`, `histogram`, `data_histogram`, `min_max`.
- */
-export interface Aggregations {
-  [k: string]: Aggregation;
-}
 export interface Aggregation {
-  terms?: Terms;
-  histogram?: Histogram;
-  date_histogram?: DateHistogram;
-  auto_date_histogram?: AutoDateHistogram;
-  min_max?: MinMax;
-  statistics?: Statistics;
+  /**
+   * A `terms` aggregation allows to get the values of a quantity that occur in
+   * the search query result data. For each value, a bucket is created with
+   * information about how many entries have the value (or additional metrics).
+   * For example to get all entries that use a certain code, you can use:
+   * ```json
+   * {
+   *     "aggregations": {
+   *         "all_codes": {
+   *             "terms": {
+   *                 "quantity": "results.method.simulation.program_name"
+   *             }
+   *         }
+   *     }
+   * }
+   * ```
+   *
+   * Terms aggregations can also be used to paginate though all values of a certain
+   * quantities. Each page will be companied with a `page_after_value` that
+   * can be used to retrieve the next value. For example to go through all datasets
+   * available in the search query:
+   * ```json
+   * {
+   *     "aggregations": {
+   *         "all_datasets": {
+   *             "terms": {
+   *                 "quantity": "datasets",
+   *                 "pagination": {
+   *                     "page_size": 100
+   *                 }
+   *             }
+   *         }
+   *     }
+   * }
+   * ```
+   */
+  terms?: TermsAggregation;
+  /**
+   * A `histogram` aggregation allows to get the ranges quantity values and
+   * how many (or another metrics) entries exhibit values in those ranges:
+   *
+   * ```json
+   * {
+   *     "aggregations": {
+   *         "calculations_per_entry": {
+   *             "histogram": {
+   *                 "quantity": "properties.n_calculations",
+   *                 "interval": 10
+   *             }
+   *         }
+   *     }
+   * }
+   * ```
+   *
+   * The used quantity must be a float or int typed quantity. An interval is
+   * mandatory and determines the bucket size.
+   */
+  histogram?: HistogramAggregation;
+  /**
+   * A `date_histogram` aggregation is like a normal `histogram` but for date valued
+   * quantities.:
+   *
+   * ```json
+   * {
+   *     "aggregations": {
+   *         "upload_create_times": {
+   *             "date_histogram": {
+   *                 "quantity": "upload_create_time",
+   *                 "interval": "1M"
+   *             }
+   *         }
+   *     }
+   * }
+   * ```
+   *
+   * The used quantity must be a datetime typed quantity. Intervals are strings
+   * that determine a time period. The default is one month, `1M`.
+   */
+  date_histogram?: DateHistogramAggregation;
+  /**
+   * A `auto_date_histogram` aggregation is like a normal
+   * `date_histogram` but instead of providing an explicit time step,
+   * you can provide a target number of buckets.:
+   *
+   * ```json
+   * {
+   *     "aggregations": {
+   *         "upload_create_times": {
+   *             "auto_date_histogram": {
+   *                 "quantity": "upload_create_time",
+   *                 "buckets": "10"
+   *             }
+   *         }
+   *     }
+   * }
+   * ```
+   *
+   * The used quantity must be a datetime typed quantity. Buckets are
+   * integer numbers that determine the targeted amount of buckets.
+   * Notice that number of buckets returned will always be less than or
+   * equal to this target number. The default is to target 10 buckets.
+   */
+  auto_date_histogram?: AutoDateHistogramAggregation;
+  /**
+   * A `min_max` aggregation allows to get the minumum and maximum quantity values:
+   *
+   * ```json
+   * {
+   *     "aggregations": {
+   *         "calculations_per_entry": {
+   *             "min_max": {
+   *                 "quantity": "results.properties.n_calculations"
+   *             }
+   *         }
+   *     }
+   * }
+   * ```
+   *
+   * The used quantity must be a float or int typed quantity.
+   */
+  min_max?: MinMaxAggregation;
+  /**
+   * A `statistics` aggregation allows to get metrics (sums or cardinalities) from all data
+   * that matches the search.
+   *
+   * ```json
+   * {
+   *     "aggregations": {
+   *         "statistics": {
+   *             "global": {
+   *                 "metrics": ["results.properties.n_calculations", "results.material.material_id"]
+   *             }
+   *         }
+   *     }
+   * }
+   * ```
+   */
+  statistics?: StatisticsAggregation;
 }
 export interface TermsAggregation {
   quantity: Quantity;
   exclude_from_search?: ExcludeFromSearch;
   metrics?: Metrics;
-  pagination?: Pagination1;
+  /**
+   * Only the data few values are returned for each API call. Aggregation
+   * pagination allows to get all available values by pagination. It also allows to
+   * order values.
+   *
+   * You can only use pagination (to page through all available values) or size (to
+   * get the size number of values with the most available data).
+   */
+  pagination?: AggregationPagination;
   size?: Size;
   include?: Include2;
-  entries?: Entries;
+  /**
+   * Optionally, a set of entries can be returned for each value. These are basically
+   * example entries that have the respective bucket value.
+   */
+  entries?: AggregatedEntities;
 }
-/**
- * Defines the order, size, and page of results.
- */
 export interface AggregationPagination {
   page_size?: PageSize7;
   order_by?: OrderBy7;
@@ -1620,14 +1583,17 @@ export interface AggregationPagination {
    * The ordering direction of the results based on `order_by`. Its either
    * ascending `asc` or descending `desc`. Default is `asc`.
    */
-  order?: Direction & string;
+  order?: Direction;
   page_after_value?: PageAfterValue7;
   page?: Page7;
   page_offset?: PageOffset7;
 }
 export interface AggregatedEntities {
   size?: Size1;
-  required?: Required;
+  /**
+   * This allows to determined what fields should be returned for each entry.
+   */
+  required?: MetadataRequired;
 }
 export interface HistogramAggregation {
   quantity: Quantity1;
@@ -1725,8 +1691,8 @@ export interface GroupsRequest {
   [k: string]: GroupRequest | "*" | GroupRequestOptions;
 }
 export interface GroupRequestOptions {
-  pagination?: UserGroupPagination;
-  query?: UserGroupQuery;
+  pagination: UserGroupPagination;
+  query: UserGroupQuery;
 }
 export interface GroupRequest {
   group_id?: GroupId1;

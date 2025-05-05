@@ -1,6 +1,6 @@
 import React, {useContext} from 'react'
 
-import {Units} from '../../models/config'
+import {Units} from '../../models/configModels'
 
 /**
  * React context for interacting with unit configurations.

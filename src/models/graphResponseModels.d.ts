@@ -5,9 +5,9 @@
  * and run json-schema-to-typescript to regenerate this file.
  */
 
+export type MErrors = Error[];
 export type ErrorType = string;
 export type Message = string;
-export type MErrors = Error[];
 export type Name = string;
 export type FirstName = string;
 export type LastName = string;
@@ -138,22 +138,22 @@ export type ProcessRunning = boolean;
 export type CurrentProcess = string;
 export type ProcessStatus1 = string;
 export type LastStatusMessage = string;
-export type Errors = string;
-export type Warnings = string;
+export type Errors = string[];
+export type Warnings = string[];
 export type CompleteTime = string;
 export type UploadId1 = string;
 export type UploadName1 = string;
 export type UploadCreateTime = string;
 export type Coauthors = UserResponse[];
-export type CoauthorGroups = string;
+export type CoauthorGroups = string[];
 export type Reviewers = UserResponse[];
-export type ReviewerGroups = string;
+export type ReviewerGroups = string[];
 export type Writers = UserResponse[];
-export type WriterGroups = string;
+export type WriterGroups = string[];
 export type Viewers = UserResponse[];
-export type ViewerGroups = string;
+export type ViewerGroups = string[];
 export type Published = boolean;
-export type PublishedTo = string;
+export type PublishedTo = string[];
 export type PublishTime = string;
 export type WithEmbargo = boolean;
 export type EmbargoLength = number;
@@ -166,8 +166,8 @@ export type ProcessRunning1 = boolean;
 export type CurrentProcess1 = string;
 export type ProcessStatus2 = string;
 export type LastStatusMessage1 = string;
-export type Errors1 = string;
-export type Warnings1 = string;
+export type Errors1 = string[];
+export type Warnings1 = string[];
 export type CompleteTime1 = string;
 export type EntryId = string;
 export type EntryCreateTime = string;
@@ -431,6 +431,9 @@ export type Include = string[];
  * be returned. The entity's id quantity (e.g. `entry_id`) cannot be excluded.
  */
 export type Exclude = string[];
+export type Aggregations = {
+  [k: string]: AggregationResponse;
+};
 /**
  * The mandatory name of the quantity for the aggregation. Aggregations
  * can only be computed for those search metadata that have discrete values;
@@ -473,23 +476,14 @@ export type Size1 = number;
  */
 export type Include1 = string[] | string;
 /**
- * Optionally, a set of entries can be returned for each value. These are basically
- * example entries that have the respective bucket value.
- */
-export type Entries = AggregatedEntities;
-/**
  * The number of entries that should be returned for each value in the
  * aggregation.
  */
 export type Size2 = number;
 /**
- * This allows to determined what fields should be returned for each entry.
- */
-export type Required = MetadataRequired;
-/**
  * The entries that were requested for each value.
  */
-export type Entries1 = {}[];
+export type Entries = {}[];
 /**
  * The amount of entries with this value.
  */
@@ -499,6 +493,9 @@ export type Count = number;
  * aggregations on non nested quantities.
  */
 export type NestedCount = number;
+export type Metrics1 = {
+  [k: string]: number;
+};
 export type Value1 = boolean | number | string;
 /**
  * The aggregation data as a list.
@@ -657,6 +654,9 @@ export type Data4 = number[];
  * different values (i.e. `materials` for the amount of different material hashes).
  */
 export type Metrics5 = string[];
+export type Data5 = {
+  [k: string]: number;
+};
 /**
  * The entries data as a list. Each item is a dictionary with the metadata for each
  * entry.
@@ -669,17 +669,17 @@ export type MErrors8 = Error[];
 export type MErrors9 = Error[];
 export type MErrors10 = Error[];
 /**
- * Search groups by their full id.
+ * Search groups by their full id (scalar or list).
  */
-export type GroupId = string[];
+export type GroupId = string | string[];
 /**
- * Search groups by their owner or members ids.
+ * Search groups by their owner's or members' ids.
  */
 export type UserId3 = string;
 /**
  * Search groups by parts of their name.
  */
-export type SearchTerms = string[];
+export type SearchTerms = string;
 export type GroupId1 = string;
 export type GroupName = string;
 export type Members = UserResponse[];
@@ -727,9 +727,6 @@ export interface UploadResponseOptions {
   pagination?: PaginationResponse;
   query?: UploadProcDataQuery;
 }
-/**
- * Defines the order, size, and page of results.
- */
 export interface PaginationResponse {
   page_size?: PageSize;
   order_by?: OrderBy;
@@ -737,7 +734,7 @@ export interface PaginationResponse {
    * The ordering direction of the results based on `order_by`. Its either
    * ascending `asc` or descending `desc`. Default is `asc`.
    */
-  order?: Direction & string;
+  order?: Direction;
   page_after_value?: PageAfterValue;
   page?: Page;
   page_offset?: PageOffset;
@@ -884,9 +881,9 @@ export interface SearchResponseOptions {
   query?: MetadataResponse;
 }
 export interface MetadataResponse {
-  owner?: Owner & string;
+  owner?: Owner;
   query?: Query;
-  pagination?: PaginationResponse;
+  pagination?: PaginationResponse1;
   required?: MetadataRequired;
   aggregations?: Aggregations;
   data?: Data6;
@@ -930,15 +927,30 @@ export interface None_ {
   none?: None;
 }
 export interface Empty {}
+export interface PaginationResponse1 {
+  page_size?: PageSize;
+  order_by?: OrderBy;
+  /**
+   * The ordering direction of the results based on `order_by`. Its either
+   * ascending `asc` or descending `desc`. Default is `asc`.
+   */
+  order?: Direction;
+  page_after_value?: PageAfterValue;
+  page?: Page;
+  page_offset?: PageOffset;
+  total: Total;
+  next_page_after_value?: NextPageAfterValue;
+  page_url?: PageUrl;
+  next_page_url?: NextPageUrl;
+  prev_page_url?: PrevPageUrl;
+  first_page_url?: FirstPageUrl;
+}
 /**
  * Defines which metadata quantities are included or excluded in the response.
  */
 export interface MetadataRequired {
   include?: Include;
   exclude?: Exclude;
-}
-export interface Aggregations {
-  [k: string]: AggregationResponse;
 }
 export interface AggregationResponse {
   terms?: TermsAggregationResponse;
@@ -955,22 +967,26 @@ export interface TermsAggregationResponse {
   pagination?: PaginationResponse;
   size?: Size1;
   include?: Include1;
-  entries?: Entries;
+  /**
+   * Optionally, a set of entries can be returned for each value. These are basically
+   * example entries that have the respective bucket value.
+   */
+  entries?: AggregatedEntities;
   data?: Data;
 }
 export interface AggregatedEntities {
   size?: Size2;
-  required?: Required;
+  /**
+   * This allows to determined what fields should be returned for each entry.
+   */
+  required?: MetadataRequired;
 }
 export interface Bucket {
-  entries?: Entries1;
+  entries?: Entries;
   count?: Count;
   nested_count?: NestedCount;
   metrics?: Metrics1;
   value: Value1;
-}
-export interface Metrics1 {
-  [k: string]: number;
 }
 export interface HistogramAggregationResponse {
   quantity: Quantity1;
@@ -1010,9 +1026,6 @@ export interface StatisticsAggregationResponse {
   metrics?: Metrics5;
   data?: Data5;
 }
-export interface Data5 {
-  [k: string]: number;
-}
 export interface CodeResponse {
   curl: Curl;
   requests: Requests;
@@ -1040,8 +1053,8 @@ export interface GroupsResponse {
   [k: string]: GroupResponse | "*" | GroupResponseOptions;
 }
 export interface GroupResponseOptions {
-  pagination?: PaginationResponse;
-  query?: UserGroupQuery;
+  pagination: PaginationResponse;
+  query: UserGroupQuery;
 }
 export interface UserGroupQuery {
   group_id?: GroupId;

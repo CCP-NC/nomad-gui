@@ -22,6 +22,7 @@ export type Api = {
     body: Record<string, unknown>,
     config: Config | undefined,
   ) => Promise<unknown>
+  delete: (url: string) => Promise<unknown>
   app: (path: string) => Promise<unknown>
   apps: () => Promise<unknown>
   searchQuantities: (body: Record<string, unknown>) => Promise<unknown>

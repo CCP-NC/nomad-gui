@@ -2,7 +2,7 @@ import {useEffect, useState} from 'react'
 
 import {Filter} from '../legacy/components/search/Filter'
 import {defaultFilterData} from '../legacy/components/search/FilterRegistry'
-import {App} from '../models/config'
+import {App} from '../models/configModels'
 import useApi from './useApi'
 
 export interface AppModel extends App {

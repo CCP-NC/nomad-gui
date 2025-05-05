@@ -2,22 +2,30 @@
 
 set -e
 
-working_dir=$(pwd)
-project_dir=$(dirname $(dirname $(realpath $0)))
+working_dir="$(pwd)"
+project_dir="$(dirname $(dirname $(realpath $0)))"
 
-cd $project_dir
+cd "$project_dir" || exit 1
 
-python -m nomad.cli dev api-model nomad.app.v1.models.graph.GraphRequest | \
-    npx json2ts --additionalProperties false --output src/models/graphRequestModels.d.ts
+convert_model() {
+    if [ $# -lt 2 ]; then
+        echo "Usage: convert_model <model> <output-basename>"
+        exit 1
+    fi
 
-python -m nomad.cli dev api-model nomad.app.v1.models.graph.GraphResponse | \
-    npx json2ts --additionalProperties false --output src/models/graphResponseModels.d.ts
+    model="$1"
+    output="src/models/$2.d.ts"
 
-python -m nomad.cli dev api-model nomad.app.v1.routers.entries.EntryEdit | \
-    npx json2ts --additionalProperties false --output src/models/entryEditRequestModels.d.ts
+    echo "Converting: $model -> $output"
+    python -m nomad.cli dev api-model "$model" | \
+        npx json2ts --additionalProperties false --output "$output"
+}
 
-python -m nomad.cli dev api-model nomad.app.v1.routers.entries.EntryEditResponse | \
-    npx json2ts --additionalProperties false --output src/models/entryEditResponseModels.d.ts
-
-python -m nomad.cli dev api-model nomad.config.models.config.Config | \
-    npx json2ts --additionalProperties false --output src/models/config.d.ts"
+convert_model nomad.app.v1.models.graph.GraphRequest graphRequestModels
+convert_model nomad.app.v1.models.graph.GraphResponse graphResponseModels
+convert_model nomad.app.v1.models.groups.UserGroupQuery userGroupRequestModels
+convert_model nomad.app.v1.models.groups.UserGroupResponse userGroupResponseModels
+convert_model nomad.app.v1.models.groups.UserGroupEdit userGroupEditRequestModels
+convert_model nomad.app.v1.routers.entries.EntryEdit entryEditRequestModels
+convert_model nomad.app.v1.routers.entries.EntryEditResponse entryEditResponseModels
+convert_model nomad.config.models.config.Config configModels

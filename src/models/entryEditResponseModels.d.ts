@@ -6,9 +6,6 @@
  */
 
 export type Path = string;
-/**
- * An enumeration.
- */
 export type ArchiveChangeAction = "upsert" | "remove";
 export type Changes = ArchiveChange[];
 export type EntryId = string;
@@ -20,5 +17,5 @@ export interface EntryEditResponse {
 export interface ArchiveChange {
   path: Path;
   new_value?: unknown;
-  action?: ArchiveChangeAction & string;
+  action?: ArchiveChangeAction;
 }

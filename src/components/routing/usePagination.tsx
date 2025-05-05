@@ -1,6 +1,6 @@
 import {useCallback} from 'react'
 
-import {Pagination1} from '../../models/graphRequestModels'
+import {AggregationPagination} from '../../models/graphRequestModels'
 import {PaginationResponse} from '../../models/graphResponseModels'
 import {ENV} from '../../utils/env'
 import {PageBasedPagination} from '../../utils/types'
@@ -10,7 +10,7 @@ import useRouteData from './useRouteData'
 
 type Pagination = Required<PaginationResponse>
 type PaginationUpdate = Pick<
-  Pagination1,
+  AggregationPagination,
   'page' | 'page_size' | 'order' | 'order_by'
 >
 
