@@ -1,6 +1,8 @@
 import {createContext} from 'react'
 import {atom} from 'recoil'
 
+import {RestUsers} from '../utils/types'
+
 export interface PostRequestBody {
   [key: string]: unknown
 }
@@ -26,6 +28,10 @@ export type Api = {
   app: (path: string) => Promise<unknown>
   apps: () => Promise<unknown>
   searchQuantities: (body: Record<string, unknown>) => Promise<unknown>
+  users: (
+    path: string,
+    config?: {noLoading?: boolean},
+  ) => Promise<{data: RestUsers}>
 }
 
 export const ApiContext = createContext<Api | undefined>(undefined)

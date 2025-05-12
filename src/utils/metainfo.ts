@@ -73,12 +73,17 @@ export type EnumType = {
   type_kind: 'enum'
   type_data: string[]
 }
+export type UserType = {
+  type_kind: 'User'
+  type_data?: string
+}
 export type Type =
   | PythonType
   | NumpyType
   | CustomType
   | ReferenceType
   | EnumType
+  | UserType
 
 /**
  * Resolves a reference to a section within the given graph API response.

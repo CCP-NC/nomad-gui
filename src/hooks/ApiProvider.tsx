@@ -170,6 +170,10 @@ export function ApiProvider({children}: React.PropsWithChildren) {
         const url = ENV.API_URL.replace('/api/v1', '/apps/search-quantities')
         return await post(url, body, setLoading, user)
       },
+      users: async (path: string, config: {noLoading?: boolean} = {}) => {
+        const effectiveSetLoading = config.noLoading ? () => {} : setLoading
+        return await get(getUrl(path), effectiveSetLoading, user)
+      },
     }
   }, [user, setLoading])
 

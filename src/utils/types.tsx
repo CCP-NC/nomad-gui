@@ -1,4 +1,5 @@
 import {SxProps as MuiSxProps, Theme} from '@mui/material'
+import {User as OIDCUser} from 'oidc-client-ts'
 
 import {AggregationPagination} from '../models/graphRequestModels'
 
@@ -24,7 +25,7 @@ export type PageBasedPagination = Pick<
   'page' | 'page_size' | 'order' | 'order_by'
 >
 
-export type RestUser = {
+export interface RestUser extends OIDCUser {
   name: string
   first_name: string
   last_name: string
