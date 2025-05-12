@@ -15,6 +15,7 @@
     "@mui/material": "^6.1.10",
     "@mui/styles": "^6.2.0",
     "@mui/x-date-pickers": "^7.22.1",
+    "@mui/x-tree-view": "^7.29.1",
     "@tanstack/react-table": "^8.12.0",
     "@textea/json-viewer": "^4.0.0",
     "chroma-js": "^3.1.2",
@@ -83,12 +84,16 @@
     "postinstall": "node postinstall.js"
   },
   "browserslist": {
+    "//": "Note: three.js performance degrades significantly if browserslist is not set correctly",
     "production": [
       ">0.2%",
       "not dead",
-      "not op_mini all"
+      "not op_mini all",
+      "not IE <= 11",
+      "not Android <= 4.4"
     ],
     "development": [
+      ">0.2%",
       "last 1 chrome version",
       "last 1 firefox version",
       "last 1 safari version"

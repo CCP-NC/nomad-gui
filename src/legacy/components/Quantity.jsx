@@ -52,7 +52,7 @@ import useUnitContext from "../../components/units/useUnitContext"
 */
 const useQuantityStyles = makeStyles(theme => ({
   root: {
-    width: '100%'
+    width: '100%',
   },
   valueContainer: {
     display: 'flex',
@@ -65,7 +65,7 @@ const useQuantityStyles = makeStyles(theme => ({
   },
   valueAction: {},
   valueActionButton: {
-    padding: 4
+    padding: 2
   },
   valueActionIcon: {
     fontSize: 16
@@ -125,7 +125,7 @@ const Quantity = React.memo((props) => {
     withClipboard,
     ellipsisFront,
     hideIfUnavailable,
-    maxWidth,
+    maxWidth = '280px',
     format
   } = {...presets, ...props}
 
@@ -316,10 +316,6 @@ Quantity.propTypes = {
   description: PropTypes.string,
   format: PropTypes.bool,
   maxWidth: PropTypes.string
-}
-
-Quantity.defaultProps = {
-  maxWidth: '280px'
 }
 
 export default Quantity
@@ -568,7 +564,7 @@ export const QuantityCell = React.memo(({
   classes,
   className,
   hideIfUnavailable,
-  format,
+  format = true,
   children,
   maxWidth,
   dummy,
@@ -611,10 +607,6 @@ QuantityCell.propTypes = {
   dummy: PropTypes.bool,
   classes: PropTypes.object,
   children: PropTypes.node
-}
-
-QuantityCell.defaultProps = {
-  format: true
 }
 
 /**
@@ -774,7 +766,7 @@ SectionTable.propTypes = {
  * Recursively displays all of the quantities that are present within the given
  * section.
  */
-export const SectionTableAutomatic = React.memo(({data, prefix, columns}) => {
+export const SectionTableAutomatic = React.memo(({data, prefix, columns = 3}) => {
   // Figure out a flat list of quantities to display
   const quantities = []
   const addMethodQuantities = (obj, parentKey) => {
@@ -820,8 +812,4 @@ SectionTableAutomatic.propTypes = {
   data: PropTypes.object,
   prefix: PropTypes.string, // Possible prefix that is needed to resolve the quantity metainfo
   columns: PropTypes.number // The number of columns to display
-}
-
-SectionTableAutomatic.defaultProps = {
-  columns: 3
 }

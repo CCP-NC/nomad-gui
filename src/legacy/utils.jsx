@@ -361,48 +361,6 @@ export function hasWebGLSupport() {
 }
 
 /**
- * Converts the given structure in the format used by section_results into the
- * format used by the materia-library.
- *
- * @param {object} structure.
- *
- * @return {undefined|object} If the given structure cannot be converted,
- * returns an empty object.
- */
-export function toMateriaStructure(structure) {
-  if (!structure) {
-    return undefined
-  }
-
-  try {
-    // Resolve atomic species using the labels and their mapping to chemical
-    // elements.
-    const speciesMap = new Map(
-      structure.species.map((s) => [s.name, s.chemical_symbols[0]]),
-    )
-
-    const structMateria = {
-      species: structure.species_at_sites.map((x) => speciesMap.get(x)),
-      cell: structure.lattice_vectors
-        ? new Quantity(structure.lattice_vectors, 'meter')
-            .to('angstrom')
-            .value()
-        : undefined,
-      positions: new Quantity(structure.cartesian_site_positions, 'meter')
-        .to('angstrom')
-        .value(),
-      fractional: false,
-      pbc: structure.dimension_types
-        ? structure.dimension_types.map((x) => !!x)
-        : undefined,
-    }
-    return structMateria
-  } catch (error) {
-    return {}
-  }
-}
-
-/**
  * Given an array of numbers, calculates and returns the difference between
  * each array item and the first value in the array.
  *

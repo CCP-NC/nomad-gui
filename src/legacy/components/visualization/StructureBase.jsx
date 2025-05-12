@@ -18,8 +18,9 @@ t* See the License for the specific language governing permissions and
 import React, { useCallback, useMemo } from 'react'
 import PropTypes from 'prop-types'
 import clsx from 'clsx'
-import { makeStyles } from '@mui/styles'
+import { useTheme, makeStyles } from '@mui/styles'
 import {
+  Box,
   Checkbox,
   Button,
   Menu,
@@ -44,7 +45,6 @@ import Placeholder from './Placeholder'
 import { Actions, Action } from '../Actions'
 import { withErrorHandler, withWebGLErrorHandler } from '../ErrorHandler'
 import { isNil } from 'lodash'
-import { Quantity } from '../units/Quantity'
 import useRoute from "../../../components/routing/useRoute"
 
 /**
@@ -73,13 +73,6 @@ const useStyles = makeStyles((theme) => {
       display: 'flex',
       flexDirection: 'row',
       zIndex: 1
-    },
-    legend: {
-      zIndex: 10,
-      position: 'absolute',
-      left: 0,
-      top: 0,
-      bottom: 0
     },
     title: {
       marginBottom: theme.spacing(1)
@@ -122,7 +115,7 @@ const StructureBase = React.memo(({
   noData,
   className,
   classes,
-  captureName,
+  captureName = 'system',
   disableLegend,
   disableFileDownload,
   entryId,
@@ -217,7 +210,7 @@ const StructureBase = React.memo(({
         <div className={styles.canvas}>
           {children}
           {!disableLegend &&
-            <Species species={species} className={styles.legend}/>
+            <Species species={species}/>
           }
         </div>
         <div className={styles.header}>
@@ -261,7 +254,6 @@ const StructureBase = React.memo(({
           <Menu
             id='settings-menu'
             anchorEl={anchorEl}
-            getContentAnchorEl={null}
             anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
             transformOrigin={{ vertical: 'top', horizontal: 'right' }}
             keepMounted
@@ -349,9 +341,6 @@ StructureBase.propTypes = {
   'data-testid': PropTypes.string,
   children: PropTypes.node
 }
-StructureBase.defaultProps = {
-  captureName: 'system'
-}
 
 export default withWebGLErrorHandler(withErrorHandler('Could not load structure.')(StructureBase))
 
@@ -362,36 +351,8 @@ function getRadius(radius) {
 /**
  * Shows a list of atomic species.
  */
-const useSpeciesStyles = makeStyles((theme) => {
-  return {
-    root: {
-      padding: theme.spacing(0.5),
-      overflowY: 'auto',
-      overflowX: 'hidden',
-      direction: 'rtl'
-    },
-    grid: {
-      display: 'grid',
-      gridTemplateColumns: 'min-content auto',
-      gridGap: `${theme.spacing(0.1)}px ${theme.spacing(0.5)}px`,
-      direction: 'ltr'
-    },
-    label: {
-      justifySelf: 'start',
-      alignSelf: 'center',
-      textShadow: '0px 0px 5px #ffffff',
-      color: theme.palette.text.primary
-    },
-    circle: {
-      borderRadius: '100%',
-      border: '1px solid #555',
-      justifySelf: 'center',
-      alignSelf: 'center'
-    }
-  }
-})
-export const Species = React.memo(({species, className}) => {
-  const styles = useSpeciesStyles()
+export const Species = React.memo(({species}) => {
+  const theme = useTheme()
   const normalized = useMemo(() => {
     let normalized
     try {
@@ -402,26 +363,51 @@ export const Species = React.memo(({species, className}) => {
     return normalized
   }, [species])
 
-  return normalized
-    ? <div className={clsx(styles.root, className)}>
-      <div className={styles.grid}>
+  if (!normalized?.length) {
+    return null
+  }
+
+  return <Box sx={{
+      padding: theme.spacing(0.5),
+      overflowY: 'auto',
+      overflowX: 'hidden',
+      direction: 'rtl',
+      zIndex: 10,
+      position: 'absolute',
+      left: 0,
+      top: 0,
+      bottom: 0
+    }}>
+      <Box sx={{
+        display: 'grid',
+        gridTemplateColumns: 'min-content auto',
+        gap: '0px 0.2rem',
+        direction: 'ltr'
+      }}>
         {species && normalized.map(item => {
           const radius = getRadius(item.radius)
           return <React.Fragment key={item.label}>
-            <div
-              className={styles.circle}
-              style={{
+            <Box
+              sx={{
+                borderRadius: '100%',
+                border: '1px solid #555',
+                justifySelf: 'center',
+                alignSelf: 'center',
                 backgroundColor: item.color,
                 height: radius,
                 width: radius
               }}
             />
-            <Typography className={styles.label}>{item.label}</Typography>
+            <Typography sx={{
+              justifySelf: 'start',
+              alignSelf: 'center',
+              textShadow: `0px 0px 5px ${theme.palette.background.default}`,
+              color: 'palette.text.primary'
+            }}>{item.label}</Typography>
           </React.Fragment>
         })}
-      </div>
-    </div>
-    : null
+      </Box>
+    </Box>
 })
 
 Species.propTypes = {
@@ -429,42 +415,6 @@ Species.propTypes = {
     label: PropTypes.string.isRequired, // The label to show
     radius: PropTypes.number.isRequired, // Radius in Ångstrom
     color: PropTypes.string.isRequired, // CSS color
-    atomicNumber: PropTypes.number.isRequired // Atomic number for sorting
-  })),
-  className: PropTypes.string,
-  'data-testid': PropTypes.string
-}
-
-/**
- * Converts the given structure in the format used by 'results' into the format
- * used by the materia-library.
- *
- * @param {object} structure.
- *
- * @return {undefined|object} If the given structure cannot be converted,
- * returns an empty object.
- */
-export function toMateriaStructure(structure) {
-  if (!structure) {
-    return undefined
-  }
-
-  try {
-    // Resolve atomic species using the labels and their mapping to chemical
-    // elements.
-    const speciesMap = new Map(structure.species.map(s => [s.name, s.chemical_symbols[0]]))
-
-    const structMateria = {
-      species: structure.species_at_sites.map(x => speciesMap.get(x)),
-      cell: structure.lattice_vectors
-        ? new Quantity(structure.lattice_vectors, 'meter').to('angstrom').value()
-        : undefined,
-      positions: new Quantity(structure.cartesian_site_positions, 'meter').to('angstrom').value(),
-      fractional: false,
-      pbc: structure.dimension_types ? structure.dimension_types.map((x) => !!x) : undefined
-    }
-    return structMateria
-  } catch (error) {
-    return {}
-  }
+    atomicNumber: PropTypes.number // Atomic number for sorting
+  }))
 }

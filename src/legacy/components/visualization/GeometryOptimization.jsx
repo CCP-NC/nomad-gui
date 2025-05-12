@@ -37,7 +37,7 @@ const GeometryOptimization = React.memo(({
   convergence,
   className,
   classes,
-  'data-testid': testID
+  'data-testid': testID = 'geometry-optimization'
 }) => {
   const [finalData, setFinalData] = useState(!energies ? energies : undefined)
   const {units} = useUnitContext()
@@ -213,10 +213,6 @@ GeometryOptimization.propTypes = {
   className: PropTypes.string,
   classes: PropTypes.object,
   'data-testid': PropTypes.string
-}
-
-GeometryOptimization.defaultProps = {
-  'data-testid': 'geometry-optimization'
 }
 
 export default withErrorHandler('Could not load geometry optimization data.')(GeometryOptimization)

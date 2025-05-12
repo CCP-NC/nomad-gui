@@ -201,7 +201,7 @@ export function PropertyItem({
   className,
   classes,
   children,
-  height,
+  height = '400px',
   minHeight,
   ...other
 }) {
@@ -231,10 +231,6 @@ PropertyItem.propTypes = {
   className: PropTypes.string,
   classes: PropTypes.object,
   children: PropTypes.any
-}
-
-PropertyItem.defaultProps = {
-  height: '400px'
 }
 
 /**
@@ -302,7 +298,7 @@ const AccordionDetails = withStyles((theme) => ({
 /**
  * For displaying provenance steps.
  */
-export const PropertyProvenanceItem = React.memo(({title, data, path, columns}) => {
+export const PropertyProvenanceItem = React.memo(({title, data, path, columns = 4}) => {
   // Recursively extract items from the data and split the items into equal sized rows
   const rows = useMemo(() => {
     if (!data) return undefined
@@ -346,8 +342,4 @@ PropertyProvenanceItem.propTypes = {
   data: PropTypes.object,
   path: PropTypes.string,
   columns: PropTypes.number
-}
-
-PropertyProvenanceItem.defaultProps = {
-  columns: 4
 }

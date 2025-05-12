@@ -19,23 +19,16 @@ import React, { useCallback, useState, useMemo } from 'react'
 import PropTypes from 'prop-types'
 import { isEmpty, isNil, merge, cloneDeep } from 'lodash'
 import { PropertyCard } from './PropertyCard'
-import { Tab, Tabs, Typography, Box } from '@mui/material'
-import { makeStyles, useTheme } from '@mui/styles'
-import StructureNGL from '../../visualization/StructureNGL'
+import { Box, Tab, Tabs, Typography } from '@mui/material'
+import { makeStyles, useTheme, styled } from '@mui/styles'
+import Structure from '../../visualization/Structure'
 import Floatable from '../../visualization/Floatable'
-import TreeView from '@mui/lab/TreeView'
-import TreeItem from '@mui/lab/TreeItem'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import ChevronRightIcon from '@mui/icons-material/ChevronRight'
+import { SimpleTreeView, TreeItem, treeItemClasses } from '@mui/x-tree-view'
 import { QuantityTable, QuantityRow, QuantityCell } from '../../Quantity'
 import useRouteData from "../../../../components/routing/useRouteData"
 import entryRoute from "../../../../pages/entry/entryRoute"
 import { appEntryRoute } from '../../../../pages/apps/appsRoute'
 
-/**
- * For displaying the most descriptive chemical formula that is present in an
- * entry.
-*/
 const nElementMap = {
   1: 'unary',
   2: 'binary',
@@ -53,16 +46,13 @@ const nElementMap = {
  * Displays information about the material and it's structure.
  */
 const useMaterialCardStyles = makeStyles((theme) => ({
-  root: {
-    height: '700px'
-  },
   card: {
     height: '100%',
     width: '100%'
   }
 }))
 
-const MaterialCardTopology = React.memo(({index, archive, resolveRef}) => {
+const MaterialCard = React.memo(({index, archive, resolveRef}) => {
   const styles = useMaterialCardStyles()
   const [topologyTrees, topologyMap] = useMemo(() => getTopology(index, archive), [index, archive])
   const [selected, setSelected] = useState(topologyTrees[0].system_id)
@@ -70,23 +60,21 @@ const MaterialCardTopology = React.memo(({index, archive, resolveRef}) => {
   const [float, setFloat] = useState(false)
   const {entry_id} = useRouteData(entryRoute, appEntryRoute)
 
-  // Handle tab change
   const handleTabChange = useCallback((event, value) => {
     setTab(value)
   }, [])
 
-  // Handle float change
   const handleFloat = useCallback(() => {
     setFloat(old => !old)
   }, [])
 
-  return <div className={styles.root}>
+  return <Box sx={{height: '700px'}}>
     <PropertyCard title="Material" className={styles.card}>
       <Floatable float={float} onFloat={handleFloat}>
         <Box display="flex" flexDirection="column" height="100%" width="100%">
           <Box display="flex" flex="1 1 auto" minHeight={0}>
             <Box display="flex" flexDirection="row" width="100%">
-              <Box flex="1 1 33%">
+              <Box flex="1 1 50%">
                 <Topology
                   topologyTrees={topologyTrees}
                   topologyMap={topologyMap}
@@ -94,9 +82,9 @@ const MaterialCardTopology = React.memo(({index, archive, resolveRef}) => {
                   onSelect={setSelected}
                 />
               </Box>
-              <Box flex="0 0 8px"/>
-              <Box flex="1 1 67%">
-                <StructureNGL
+              <Box flex="0 0 24px"/>
+              <Box flex="1 1 50%">
+                <Structure
                   topologyMap={topologyMap}
                   entryId={entry_id}
                   // Only once archive is loaded, the data for 'atoms' and
@@ -110,16 +98,16 @@ const MaterialCardTopology = React.memo(({index, archive, resolveRef}) => {
               </Box>
             </Box>
           </Box>
-          <Box flex="0 0 222.72px">
+          <Box sx={{flexGrow: 0, flexShrink: 0, height: '222.75px'}}>
             <MaterialTabs value={tab} onChange={handleTabChange} node={topologyMap[selected]} />
           </Box>
         </Box>
       </Floatable>
     </PropertyCard>
-  </div>
+  </Box>
 })
 
-MaterialCardTopology.propTypes = {
+MaterialCard.propTypes = {
   index: PropTypes.object.isRequired,
   archive: PropTypes.object,
   resolveRef: PropTypes.func
@@ -144,38 +132,37 @@ const useTopologyStyles = makeStyles((theme) => ({
  */
 const Topology = React.memo(({topologyTrees, topologyMap, selected, onSelect}) => {
   const styles = useTopologyStyles()
-
-  // Add selection handlers and gather a list of all nodes.
-  const nodes = useMemo(() => {
-    const nodes = []
-    Object.values(topologyMap).forEach(node => {
-      node.onClick = () => onSelect(node.system_id)
-      nodes.push(node.system_id)
-    })
-    return nodes
-  }, [onSelect, topologyMap])
-
-  const [expanded, setExpanded] = useState(nodes)
+  const expandedNodes = useMemo(() => Object.values(topologyMap).map(node => node.system_id), [topologyMap])
+  const [expanded, setExpanded] = useState(expandedNodes)
   const description = topologyMap?.[selected].description
 
-  // Handle node expansion
-  const handleToggle = useCallback((event, nodeIds) => {
-    setExpanded(nodeIds)
+  const handleToggle = useCallback((event, itemId, isExpanded) => {
+    event.stopPropagation() // Prevent expansion from triggering selection as well
+    setExpanded((old) =>
+      isExpanded ? [...old, itemId] : old.filter((id) => id !== itemId)
+    )
   }, [])
 
+  const handleSelect = useCallback((event, itemId, isSelected) => {
+    if (isSelected) {
+      onSelect(itemId)
+    }
+  }, [onSelect])
+
   return <div className={styles.root}>
-    <TreeView
-      selected={selected}
-      expanded={expanded}
+    <SimpleTreeView
+      itemChildrenIndentation={8}
+      selectedItems={selected}
+      expandedItems={expanded}
       className={styles.tree}
-      onNodeToggle={handleToggle}
-      defaultCollapseIcon={<ExpandMoreIcon />}
-      defaultExpandIcon={<ChevronRightIcon />}
+      expansionTrigger='iconContainer'
+      onItemExpansionToggle={handleToggle}
+      onItemSelectionToggle={handleSelect}
     >
       {topologyTrees.map(topologyTree =>
         <TopologyItem key={topologyTree.system_id} node={topologyTree} level={0} selected={selected}/>
       )}
-    </TreeView>
+    </SimpleTreeView>
     <div className={styles.spacer} />
     {description && <Box padding={1} paddingBottom={0}>
       <Typography variant="body1">Description:</Typography>
@@ -190,113 +177,44 @@ Topology.propTypes = {
   onSelect: PropTypes.func
 }
 
-const useTopologyItemStyles = makeStyles({
-  root: (props) => ({
-    '&:hover > $content': {
-      backgroundColor: props.theme.palette.action.hover
-    },
-    '&$selected > $content': {
-      backgroundColor: props.theme.palette.primary.main,
-      color: 'white'
-    },
-    '&:focus > $content $label, &:hover > $content $label, &$selected > $content $label': {
-      backgroundColor: 'transparent'
-    }
-  }),
-  content: (props) => ({
+const TopologyTreeItem = styled(TreeItem)((props) => ({
+  [`& .${treeItemClasses.content}`]: {
     borderBottom: `1px solid ${props.theme.palette.divider}`,
-    fontWeight: props.theme.typography.fontWeightMedium,
-    '$expanded > &': {
-      fontWeight: props.theme.typography.fontWeightRegular
-    },
-    paddingLeft: props.theme.spacing(0.75 * props.level),
-    boxSizing: 'border-box'
-  }),
-  group: (props) => ({marginLeft: 0}),
-  // These empty classes are needed for reset
-  expanded: (props) => ({}),
-  selected: (props) => ({}),
-  label: (props) => ({
-    fontWeight: 'inherit',
-    color: 'inherit',
-    paddingLeft: 0
-  }),
-  row: (props) => ({
-    display: 'flex',
-    alignItems: 'center',
-    flexDirection: 'row',
-    paddingRight: props.theme.spacing(0.5)
-  }),
-  column: (props) => ({
-    display: 'flex',
-    alignItems: 'flex-start',
-    justifyContent: 'center',
-    flexDirection: 'column',
-    padding: props.theme.spacing(0.25, 0),
-    flexGrow: 1,
-    height: props.theme.spacing(5)
-  }),
-  nodeLabelPrimary: (props) => ({
-    textTransform: 'uppercase',
-    fontSize: 14
-  }),
-  nodeLabelSecondary: (props) => ({
-    fontSize: 12
-  }),
-  iconContainer: (props) => ({
-    paddingLeft: props.theme.spacing(0.5)
-  })
-})
+  }
+}))
 
 const TopologyItem = React.memo(({node, level, selected}) => {
-  // The best way to dynamically manipulate the classes created by makeStyles
-  // was to make each style dependent on a set of properties. Creating the
-  // styles within the function does not seem to work.
   const theme = useTheme()
-  const styleProps = useMemo(() => ({theme, level: level}), [theme, level])
-  const classes = useTopologyItemStyles(styleProps)
-  const isSelected = selected === node.system_id
 
-  return <TreeItem
-    onLabelClick={(event) => { node.onClick && node.onClick(); event.preventDefault() }}
-    nodeId={node.system_id}
+  return <TopologyTreeItem
+    itemId={node.system_id}
     label={
-      <div className={classes.row}>
-        <div className={classes.column}>
-          <Typography variant="body1" className={classes.nodeLabelPrimary}>
-            {`${node.label}`}
-          </Typography>
-          <Typography
-            variant="body2"
-            className={classes.nodeLabelSecondary}
-            style={{
-              color: isSelected ? 'white' : theme.palette.text.secondary
-            }}
-          >
-            {node.label === 'original'
-              ? undefined
-              : `${node.structural_type}` + (!isEmpty(node?.child_systems) && node.structural_type === 'group'
-                ? ` (${[...new Set(node.child_systems.map(x => x.structural_type))].join(', ')})`
-                : ''
-            )}
-          </Typography>
-        </div>
-      </div>
+      <Box sx={{
+        display: 'flex',
+        alignItems: 'flex-start',
+        justifyContent: 'center',
+        flexDirection: 'column',
+        padding: [0.25, 0],
+        height: theme.spacing(5)
+      }}>
+        <Typography variant="body1">
+          {`${node.label}`}
+        </Typography>
+        <Typography variant="caption" sx={{fontSize: '0.75rem', color: theme.palette.text.secondary}}>
+          {node.label === 'original'
+            ? undefined
+            : `${node.structural_type}` + (!isEmpty(node?.child_systems) && node.structural_type === 'group'
+              ? ` (${[...new Set(node.child_systems.map(x => x.structural_type))].join(', ')})`
+              : ''
+          )}
+        </Typography>
+      </Box>
     }
-    classes={{
-      root: classes.root,
-      content: classes.content,
-      expanded: classes.expanded,
-      selected: classes.selected,
-      iconContainer: classes.iconContainer,
-      group: classes.group,
-      label: classes.label
-    }}
   >
     {node.child_systems && node.child_systems.map(node => {
       return <TopologyItem key={node.system_id} node={node} level={level + 1} selected={selected}/>
     })}
-  </TreeItem>
+  </TopologyTreeItem>
 })
 TopologyItem.propTypes = {
   node: PropTypes.object,
@@ -307,13 +225,7 @@ TopologyItem.propTypes = {
 /**
  * Displays the information that is present for a single node within tabs.
  */
-const useMaterialTabsStyles = makeStyles(theme => ({
-  noData: {
-    height: 172.72 // The height of three QuantityRows
-  }
-}))
 const MaterialTabs = React.memo(({value, onChange, node}) => {
-  const styles = useMaterialTabsStyles()
   const nElems = node?.n_elements
   const nElemsLabel = nElementMap[nElems]
   const n_elements = `${nElems}${nElemsLabel ? ` (${nElemsLabel})` : ''}`
@@ -367,8 +279,7 @@ const MaterialTabs = React.memo(({value, onChange, node}) => {
       indicatorColor="primary"
       textColor="primary"
       variant="scrollable"
-      scrollButtons="auto"
-      TabScrollButtonProps={{classes: {disabled: styles.scrollbutton}}}
+      scrollButtons={false}
     >
       {Object.entries(tabMap).map(([key, value]) => value ? <Tab key={key} value={key} {...value}/> : null)}
     </Tabs>
@@ -527,7 +438,7 @@ MaterialTab.propTypes = {
   children: PropTypes.node
 }
 
-export default MaterialCardTopology
+export default MaterialCard
 
 /**
  * Retrieves the topology for a calculation given the index and archive.

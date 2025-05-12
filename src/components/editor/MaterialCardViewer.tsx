@@ -1,23 +1,10 @@
 import {Skeleton} from '@mui/material'
-import {lazy, useMemo} from 'react'
+import {useMemo} from 'react'
 
+import MaterialCard from '../../legacy/components/entry/properties/MaterialCard'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {useArchiveProperty} from '../archive/useArchive'
 import {AbstractItem} from '../layout/Layout'
-
-const UntypedMaterialCardTopology = lazy(
-  () => import('../../legacy/components/entry/properties/MaterialCardTopology'),
-)
-
-type MaterialCardTopologyProps = {
-  index: object
-  archive?: object
-  resolveRef?: (ref: string) => unknown
-}
-
-function MaterialCardTopology(props: MaterialCardTopologyProps) {
-  return <UntypedMaterialCardTopology {...props} />
-}
 
 export type MaterialCard = AbstractItem & {
   type: 'materialCard'
@@ -38,7 +25,8 @@ export default function MaterialCardViewer() {
   }
 
   const renderElement = (
-    <MaterialCardTopology
+    <MaterialCard
+      /* @ts-expect-error TS cannot figure out the props because it comes from a legacy JS code */
       index={index}
       archive={archive as object}
       resolveRef={resolveRef}

@@ -139,7 +139,6 @@ export const DownloadSystemMenu = React.memo(React.forwardRef(({entryId, path, a
 
   return <Menu
       anchorEl={anchorEl}
-      getContentAnchorEl={null}
       anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
       transformOrigin={{ vertical: 'top', horizontal: 'right' }}
       keepMounted

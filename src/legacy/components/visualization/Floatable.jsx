@@ -16,17 +16,18 @@
  * limitations under the License.
  */
 import {Box, Button, Dialog, DialogActions, DialogContent} from '@mui/material'
-import {isNil} from 'lodash'
 import PropTypes from 'prop-types'
 import {useEffect, useMemo, useRef} from 'react'
+import {createPortal} from 'react-dom'
 import {useResizeDetector} from 'react-resize-detector'
 
 import {useWindowSize} from '../../hooks'
 
 /**
- * Component that wraps it's children in a container that can be 'floated',
- * i.e. displayed on an html element that is positioned relative to the
- * viewport and is above all other elements.
+ * Component that wraps it's children in a container that can be 'floated', i.e.
+ * displayed on an html element that is positioned relative to the viewport and
+ * is above all other elements. The implementation is optimized to not
+ * mount/unmount the components when the float prop changes.
  */
 const actionsHeight = 52.5
 const padding = 20
@@ -35,14 +36,28 @@ export default function Floatable({
   float = false,
   children,
   onFloat,
-  onResize,
 }) {
-  // The ratio is calculated dynamically from the final size
-  const {height, width, ref} = useResizeDetector()
+  const {height, width, ref: refInline} = useResizeDetector()
   const size = useWindowSize()
   const dim = useRef({width: 800, height: 600})
+  const container = useMemo(() => {
+    const el = document.createElement('div')
+    el.style.width = '100%'
+    el.style.height = '100%'
+    return el
+  }, [])
+  const refDialog = useRef(null)
 
-  // When the figure is floated, fix the width/height.
+  // Choose the portal container based on the float prop
+  useEffect(() => {
+    const target = float ? refDialog.current : refInline.current
+    if (target && container.parentNode !== target) target.appendChild(container)
+    return () => { container.remove()}
+  }, [float, container, refInline])
+
+  // When the figure is floated, fix the width/height. Note that we don't want
+  // to fix the dimensions on every size change, because that would will cause
+  // the dialog to resize when window is resized.
   useEffect(() => {
     if (!float) {
       dim.current = {
@@ -50,10 +65,7 @@ export default function Floatable({
         height: height,
       }
     }
-    if (onResize && !isNil(width) && !isNil(height)) {
-      onResize(width, height)
-    }
-  }, [float, width, height, onResize])
+  }, [float, width, height])
 
   // Dialog style that is affected by the current window size
   const dialogSx = useMemo(() => {
@@ -66,47 +78,45 @@ export default function Floatable({
     let width
     let height
     if (windowRatio > ratio) {
-      width = windowHeight * ratio + 2 * padding + 'px'
+      width = windowHeight * ratio + 2 * padding
       height = windowHeight + actionsHeight + 2 * padding
     } else {
       width = windowWidth + 2 * padding
-      height = windowWidth / ratio + actionsHeight + 2 * padding + 'px'
+      height = windowWidth / ratio + actionsHeight + 2 * padding
     }
     return {
-      width: width,
-      height: height,
-      margin: 0,
-      padding: 0,
-      maxWidth: 'none',
-      maxHeight: 'none',
-      boxSizing: 'border-box',
+      sx: {
+        width: width,
+        height: height,
+        margin: 0,
+        padding: 0,
+        maxWidth: 'none',
+        maxHeight: 'none',
+        boxSizing: 'border-box',
+      }
     }
   }, [size])
 
   return (
-    <Box ref={ref} sx={{width: '100%', height: '100%'}} className={className}>
-      {float ? (
-        <Box sx={{width: dim.current.width, height: dim.current.height}} />
-      ) : (
-        children
-      )}
+    <>
+      <Box ref={refInline} sx={{ width: '100%', height: '100%'}} className={className}>
+        {float && <div style={{width: dim.current.width, height: dim.current.height}} />}
+      </Box>
       <Dialog
+        keepMounted
+        onClose={() => onFloat?.(false)}
         fullWidth={false}
         maxWidth={false}
         open={float}
-        PaperProps={{sx: dialogSx}}
+        PaperProps={dialogSx}
       >
-        <DialogContent>{float ? children : null}</DialogContent>
-        <DialogActions
-          sx={{
-            height: actionsHeight,
-            boxSizing: 'border-box',
-          }}
-        >
+        <DialogContent sx={{width: '100%', height: '100%'}} ref={refDialog} />
+        <DialogActions sx={{ height: actionsHeight, boxSizing: 'border-box' }}>
           <Button onClick={() => onFloat(float)}>Close</Button>
         </DialogActions>
       </Dialog>
-    </Box>
+      {createPortal(children, container)}
+    </>
   )
 }
 
@@ -114,14 +124,13 @@ Floatable.propTypes = {
   /**
    * Whether this component should be in floating mode or not.
    */
-  float: PropTypes.bool.isRequired,
+  float: PropTypes,
   /**
    * Callback that is called whenever this component requests a change in the
    * float property. The callback accepts one parameter: 'float' that is a
    * boolean indicating the current float status.
    */
   onFloat: PropTypes.func,
-  onResize: PropTypes.func,
   children: PropTypes.node,
   className: PropTypes.string,
 }

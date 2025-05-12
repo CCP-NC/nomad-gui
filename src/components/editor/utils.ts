@@ -121,11 +121,7 @@ export function calculateRequestFromLayout(
   if (element.type === 'materialCard') {
     const materialCardRequest = {
       results: {
-        material: {
-          m_request: {
-            directive: 'resolved',
-          },
-        },
+        material: '*',
       },
     }
     mergeRequests(request, materialCardRequest)

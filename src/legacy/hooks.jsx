@@ -15,14 +15,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {debounce, isEmpty} from 'lodash'
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
+import {debounce} from 'lodash'
+import {useCallback, useEffect, useMemo, useState} from 'react'
 
 import useApi from '../hooks/useApi'
-import {
-  getStaticSuggestions,
-  quantityNameSearch,
-} from './components/search/FilterRegistry'
+import {quantityNameSearch} from './components/search/FilterRegistry'
 
 /**
  * Function for returning the current window size.
