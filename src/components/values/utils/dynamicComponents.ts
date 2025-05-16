@@ -133,6 +133,11 @@ function getContainer(quantity: Quantity): Containers {
   const unitProps = {...(quantity.unit && {unit: quantity.unit})}
 
   if (forceMatrix) {
+    if (primitive.Numeral) {
+      primitive.Numeral['options'] = {
+        notation: 'scientific',
+      }
+    }
     return {
       Matrix: {
         valueComponent: primitive,

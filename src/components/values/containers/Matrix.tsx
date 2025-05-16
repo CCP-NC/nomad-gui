@@ -18,6 +18,8 @@ import {
 import Value from './Value'
 
 export type Tensor<Value = unknown> = Value | Tensor<Value>[]
+const SCROLLBAR_SIZE = 15
+const BORDER_SIZE = 2
 
 function getShape<Value>(data: Tensor<Value> | undefined): number[] {
   if (data === undefined) {
@@ -109,7 +111,7 @@ export default function Matrix<Value = unknown>({
   height,
   width,
   rowHeight = 32,
-  columnWidth = 60,
+  columnWidth = 100,
   displayColumns = 5,
   displayRows = 5,
   children,
@@ -177,6 +179,7 @@ export default function Matrix<Value = unknown>({
           value={matrixValue?.[rowIndex][columnIndex]}
           hiddenUnit
           editable={false}
+          fullWidth
         >
           {renderValue?.({})}
         </Value>
@@ -191,37 +194,48 @@ export default function Matrix<Value = unknown>({
       <>
         <Box
           sx={{
-            borderLeft: 2,
-            borderRight: 2,
+            borderLeft: BORDER_SIZE,
+            borderRight: BORDER_SIZE,
             paddingX: 0.5,
-            ...(fullWidth
-              ? {width: '100%'}
-              : {
-                  width:
-                    width ||
-                    Math.min(
-                      displayColumns * columnWidth + 12,
-                      matrixValue[0]?.length * columnWidth + 12,
-                    ),
-                }),
-            height:
-              height ||
-              Math.min(displayRows * rowHeight, matrixValue.length * rowHeight),
+            ...(fullWidth ? {width: '100%'} : {width: width || 'max-content'}),
+            height: height || 'max-content',
           }}
         >
-          <AutoSizer key={gridKey}>
-            {({height, width}) => (
-              <Grid
-                columnCount={matrixValue[0].length}
-                columnWidth={columnWidth}
-                height={height}
-                rowCount={matrixValue.length}
-                rowHeight={rowHeight}
-                width={width}
-              >
-                {cellRenderer}
-              </Grid>
-            )}
+          <AutoSizer
+            key={gridKey}
+            doNotBailOutOnEmptyChildren
+            style={{
+              height: 'max-content',
+              width: fullWidth ? '100%' : 'max-content',
+            }}
+          >
+            {({width: w}) => {
+              const nRows = matrixValue.length
+              const nCols = matrixValue[0].length
+              const needsHScrollbar = nCols * columnWidth > w
+              const needsVScrollbar = nRows > displayRows
+              const gridHeight =
+                height ||
+                Math.min(displayRows, nRows) * rowHeight +
+                  (needsHScrollbar ? SCROLLBAR_SIZE : 0)
+              const gridWidth = fullWidth
+                ? w - 2 * BORDER_SIZE
+                : Math.min(displayColumns, nCols) * columnWidth +
+                  (needsVScrollbar ? SCROLLBAR_SIZE : 0)
+
+              return (
+                <Grid
+                  columnCount={nCols}
+                  columnWidth={columnWidth}
+                  height={gridHeight}
+                  rowCount={nRows}
+                  rowHeight={rowHeight}
+                  width={gridWidth}
+                >
+                  {cellRenderer}
+                </Grid>
+              )
+            }}
           </AutoSizer>
         </Box>
         <Box

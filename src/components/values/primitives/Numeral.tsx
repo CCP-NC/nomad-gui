@@ -4,6 +4,7 @@ import {useLatest} from 'react-use'
 
 import useEditDebounce from '../../../hooks/useEditDebounce'
 import useLocalState from '../../../hooks/useLocalState'
+import {formatNumber} from '../../../legacy/utils'
 import {assert} from '../../../utils/utils'
 import * as units from '../../units/units'
 import {parseUnitString} from '../../units/units'
@@ -31,11 +32,7 @@ export type DynamicNumeralProps = DynamicPrimitiveProps &
   > &
   Pick<NumeralProps, 'options'>
 
-const scientificEditableFormat = Intl.NumberFormat(undefined, {
-  notation: 'scientific',
-  useGrouping: false,
-  maximumSignificantDigits: 16,
-}).format
+const scientificEditableFormat = formatNumber
 const standardEditableFormat = Intl.NumberFormat(undefined, {
   useGrouping: false,
   maximumSignificantDigits: 16,
@@ -99,12 +96,16 @@ export default function Numeral({options, ...props}: NumeralProps) {
     [displayUnitLocked, value, onChange, unit, displayUnit, setDisplayUnit],
   )
 
-  const displayFormat = useMemo(
-    () =>
-      Intl.NumberFormat(undefined, options || {maximumSignificantDigits: 12})
-        .format,
-    [options],
-  )
+  const displayFormat = useMemo(() => {
+    if (options?.notation == 'scientific') {
+      return formatNumber
+    } else {
+      return Intl.NumberFormat(
+        undefined,
+        options || {maximumSignificantDigits: 12},
+      ).format
+    }
+  }, [options])
   const format = useCallback(
     (value: number | undefined, displayUnit?: string) => {
       if (value === undefined) {

@@ -9,11 +9,7 @@ import Numeral from './Numeral'
 describe('Numeral', () => {
   it.each([
     ['standard', {notation: 'standard'}, '102,103.104'],
-    [
-      'scientific',
-      {notation: 'scientific', maximumSignificantDigits: 6},
-      '1.02103E5',
-    ],
+    ['scientific', {notation: 'scientific'}, '1.021e+5'],
     ['compact', {notation: 'compact'}, '102K'],
     ['no options', undefined, '102,103.104'],
   ])('displays %s', (description, options, expectedValue) => {
@@ -34,7 +30,7 @@ describe('Numeral', () => {
   })
   it.each([
     ['standard', 1e6, '1000000'],
-    ['scientific', 1e13, '1E13'],
+    ['scientific', 1e13, '1e+13'],
   ])('it formats editable value', (description, value, result) => {
     render(<Numeral editable value={value} />)
     expect(screen.getByDisplayValue(result)).toBeInTheDocument()

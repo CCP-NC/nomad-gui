@@ -66,8 +66,8 @@ describe('DynamicValue', () => {
         value={[1, 101102]}
       />,
     )
-    expect(screen.getByText('1E0')).toBeInTheDocument()
-    expect(screen.getByText('1.011E5')).toBeInTheDocument()
+    expect(screen.getByText('1')).toBeInTheDocument()
+    expect(screen.getByText('1.011e+5')).toBeInTheDocument()
   })
   it.each([
     ['with empty value', true],
