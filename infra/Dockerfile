@@ -32,5 +32,7 @@ ENV SETUPTOOLS_SCM_PRETEND_VERSION_FOR_NOMAD_PLUGIN_GUI=0.0
 
 RUN uv pip install ".[dev]" -p /opt/venv
 
+RUN chown -R nomad:1000 /app
+
 # revert back to nomad user
 USER nomad
