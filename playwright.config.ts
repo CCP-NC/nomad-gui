@@ -81,5 +81,5 @@ export default defineConfig({
     toHaveScreenshot: {maxDiffPixels: 100},
     timeout: 10000,
   },
-  timeout: 20000,
+  timeout: 20_000,
 })

@@ -94,7 +94,8 @@ export function calculateRequestFromLayout(
     element.type === 'quantity' ||
     element.type === 'richText' ||
     element.type === 'imagePreview' ||
-    element.type === 'plot'
+    element.type === 'plot' ||
+    element.type == 'hdf5'
   ) {
     assert(!!element.property, 'Property layout items must define a property')
     addRequest('*', element.property, request)

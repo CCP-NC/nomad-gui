@@ -1,0 +1,61 @@
+import {expect, test} from '@playwright/test'
+
+import {users} from '../../utils/e2e.data'
+import {UploadsRestApi} from '../../utils/e2e.helper'
+
+test.use({storageState: users['user1'].authFile})
+
+const testUploadsData = [
+  {
+    upload_name: 'layout_demonstration.zip',
+    local_path: '/app/layout_demonstration.zip',
+  },
+]
+
+let uploadsRestApi: UploadsRestApi
+
+test.beforeEach(async ({page, playwright}) => {
+  // eslint-disable-next-line
+  page.on('console', (m) => console.log(m.text()))
+  uploadsRestApi = await UploadsRestApi.build(playwright.request, 'user1')
+  await uploadsRestApi.deleteAll()
+  await testUploadsData.map(async (upload) => uploadsRestApi.create(upload))
+  await page.goto('/uploads')
+})
+
+test.afterEach(async () => {
+  await uploadsRestApi.deleteAll()
+  await uploadsRestApi.dispose()
+})
+
+test('Uploads page interactions', async ({page}) => {
+  await expect(page.getByText('Projects', {exact: true})).toBeVisible()
+  await expect(page.getByText('1 of 1')).toBeVisible()
+  await page.getByLabel('Reload the projects').first().click()
+  await page.getByLabel('API').first().click()
+  await page.getByRole('cell', {name: 'processing'}).click()
+  await page.getByRole('link', {name: 'entries'}).click()
+  // TODO: The upload gets stuck in `READY` stage, so the following tests don't work in CI yet.
+  // await page.getByText('Exercise').nth(1).click()
+  // await expect(
+  //   page.getByTestId('scroll-container').locator('img'),
+  // ).toBeVisible()
+  // await expect(page.getByRole('textbox', {name: 'student name'})).toBeVisible()
+  // await expect(page.getByRole('textbox', {name: 'student id'})).toBeVisible()
+  // await expect(
+  //   page.getByRole('textbox', {name: 'no value'}).first(),
+  // ).toBeVisible()
+  // await expect(page.getByText('−1−0.500.51−1−0.500.51Voltage')).toBeVisible()
+  // await expect(
+  //   page
+  //     .locator('div')
+  //     .filter({hasText: /^Normal text$/})
+  //     .first(),
+  // ).toBeVisible()
+  // await expect(
+  //   page.locator('div').filter({hasText: /^Enter a notes \.\.\.$/}),
+  // ).toBeVisible()
+  // await expect(page.getByRole('tab', {name: 'NX Line'})).toBeVisible()
+  // await expect(page.getByTestId('x').getByRole('paragraph')).toBeVisible()
+  // await expect(page.getByText('my_y_label (m)Reset')).toBeVisible()
+})

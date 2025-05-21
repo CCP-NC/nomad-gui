@@ -3,6 +3,9 @@
     "m_def": "nomad_plugin_gui.schema_packages.exercise_schema.Exercise",
     "measurements": [
       {}
+    ],
+    "hdf5": [
+      {}
     ]
   },
   "metadata": {

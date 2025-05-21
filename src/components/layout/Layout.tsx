@@ -9,6 +9,7 @@ import ElementItem, {Element} from '../editor/ElementItem'
 import GeometryOptimizationCardViewer, {
   SimulationGeometryOptimizationCard,
 } from '../editor/GeometryOptimizationCardViewer'
+import HDF5Editor, {HDF5} from '../editor/HDF5Editor'
 import ImagePreviewItem, {ImagePreview} from '../editor/ImagePreviewItem'
 import MaterialCardViewer, {MaterialCard} from '../editor/MaterialCardViewer'
 import PlotEditor, {Plot} from '../editor/PlotEditor'
@@ -54,6 +55,7 @@ const components = {
   materialCard: MaterialCardViewer,
   simulationElectronicPropertiesCard: SimulationElectronicPropertiesCardViewer,
   simulationGeometryOptimizationCard: GeometryOptimizationCardViewer,
+  hdf5: HDF5Editor,
 }
 
 export type LayoutItem =
@@ -75,6 +77,7 @@ export type LayoutItem =
   | MaterialCard
   | SimulationElectronicPropertiesCard
   | SimulationGeometryOptimizationCard
+  | HDF5
 
 export type AbstractItem = {
   type: string

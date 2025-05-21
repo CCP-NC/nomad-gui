@@ -1,5 +1,5 @@
 import plotly.express as px
-
+from nomad.metainfo import Section
 from nomad.datamodel.metainfo.plot import PlotSection, PlotlyFigure
 from nomad.datamodel.data import Schema
 from nomad.metainfo import (
@@ -11,6 +11,10 @@ from nomad.metainfo import (
     Datetime,
 )
 from nomad.utils import strip
+from nomad.datamodel.hdf5 import HDF5Dataset
+from nomad.metainfo import Section
+from nomad.datamodel.data import ArchiveSection, EntryData
+from nomad.datamodel.metainfo.annotations import H5WebAnnotation
 
 
 m_package = SchemaPackage()
@@ -22,6 +26,24 @@ class Measurement(MSection):
     )
     current = Quantity(
         type=float, default=0, unit='A', description='Current of the measurement.'
+    )
+
+
+class HSection(ArchiveSection):
+    m_def = Section(
+        a_h5web=H5WebAnnotation(axes='x', signal='y', auxiliary_signals=['y_err'])
+    )
+
+    x = Quantity(
+        type=HDF5Dataset, unit='s', a_h5web=H5WebAnnotation(long_name='my_x_label (s)')
+    )
+
+    y = Quantity(
+        type=HDF5Dataset, unit='m', a_h5web=H5WebAnnotation(long_name='my_y_label (m)')
+    )
+
+    y_err = Quantity(
+        type=HDF5Dataset, unit='m', a_h5web=H5WebAnnotation(long_name='my_y_err_label')
     )
 
 
@@ -37,9 +59,24 @@ class Exercise(Schema, PlotSection):
     )
 
     notes = Quantity(type=str, description='Notes of the experiment.')
+    hdf5 = SubSection(
+        sub_section=HSection,
+        repeats=False,
+        description='hdf5 data',
+    )
 
     def normalize(self, archive, logger):
         super().normalize(archive, logger)
+        num_points = 100
+        import numpy as np
+
+        dummy_x = np.linspace(0, (num_points - 1) * 0.1, num_points)
+        dummy_y = np.sin(dummy_x) * 5.0
+        dummy_y_err = np.cos(dummy_x) * 10.0
+        archive.data.hdf5 = HSection()
+        archive.data.hdf5.x = dummy_x
+        archive.data.hdf5.y = dummy_y
+        archive.data.hdf5.y_err = dummy_y_err
 
         if len(self.measurements) == 0:
             self.measurements.append(Measurement())
@@ -177,6 +214,10 @@ class Exercise(Schema, PlotSection):
                 {
                     'type': 'plot',
                     'property': 'figures',
+                },
+                {
+                    'type': 'hdf5',
+                    'property': 'hdf5',
                 },
             ],
         }
