@@ -42,6 +42,7 @@ export type Quantity = {
   type: Type
   shape: (string | number | '*')[]
   unit?: string
+  m_annotations?: JSONObject
 }
 
 export type SubSection = {

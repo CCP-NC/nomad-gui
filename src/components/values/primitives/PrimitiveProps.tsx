@@ -85,7 +85,7 @@ type PrimitiveProps<Value = unknown> = {
   /**
    * Whether the display unit is locked and changes to the unit will
    * change the value or whether the unit is unlocked and changes
-   * to the unit, will not effect the value.
+   * to the unit, will not affect the value.
    */
   displayUnitLocked?: boolean
   /**
@@ -93,17 +93,29 @@ type PrimitiveProps<Value = unknown> = {
    * For primitives this has to be controlled, for containers this can be controlled.
    */
   onDisplayUnitLockedChange?: (locked: boolean) => void
-
   /**
    * This is only set by the RichTableEditor. The component will render as a
    * variant that is suitable in a table cell.
    */
   table?: boolean
+  /**
+   * A validation function that checks the provided value and returns an object
+   * containing at least one of:
+   * - `error`: A string describing the validation error, if any.
+   * - `value`: The valid value after processing, if applicable.
+   *
+   * At least one of `error` or `value` must be present in the returned object.
+   */
+  validate?: (
+    value: Value,
+  ) =>
+    | {error: string; value?: Value; values?: string[]}
+    | {error?: string; value: Value; values?: string[]}
 }
 
 export type DynamicPrimitiveProps = Pick<
   PrimitiveProps<never>,
-  'error' | 'edit' | 'editable' | 'placeholder' | 'fullWidth'
+  'validate' | 'error' | 'edit' | 'editable' | 'placeholder' | 'fullWidth'
 > & {actions?: Actions | ActionKey | ActionKey[]}
 
 export type NonEditablePrimitiveProps<Value = unknown> = Omit<

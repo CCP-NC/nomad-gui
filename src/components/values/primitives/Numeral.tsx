@@ -48,6 +48,7 @@ export default function Numeral({options, ...props}: NumeralProps) {
     fullWidth,
     unit,
     hiddenUnit,
+    validate: customValidate,
     displayUnit: controlledDisplayUnit,
     onDisplayUnitChange,
     displayUnitLocked: controlledDisplayUnitLocked,
@@ -153,16 +154,19 @@ export default function Numeral({options, ...props}: NumeralProps) {
         handleError(undefined)
         return
       }
+
       if (unit) {
         const {
           value: unitValue,
           error,
           containsUnit,
         } = parseUnitString(textValue, displayUnit)
+
         if (error || unitValue === undefined) {
           handleError(error)
           return
         }
+
         let changedUnit
         if (containsUnit) {
           changedUnit = unitValue.formatUnits()
@@ -170,14 +174,28 @@ export default function Numeral({options, ...props}: NumeralProps) {
             handleDisplayUnitChange(changedUnit)
           }
         }
+
         handleError(undefined)
         const changedValue = unitValue.to(unit).toNumber()
         onChange?.(changedValue)
         setTextValue(format(changedValue, changedUnit || displayUnit))
       } else {
         const numberValue = Number(textValue)
+
         if (Number.isNaN(numberValue)) {
           handleError('Invalid number')
+          return
+        }
+
+        if (customValidate) {
+          const validationResult = customValidate(numberValue)
+          if (validationResult.error) {
+            handleError(validationResult.error)
+            return
+          } else {
+            handleError(undefined)
+            onChange?.(validationResult.value)
+          }
         } else {
           handleError(undefined)
           onChange?.(numberValue)
@@ -193,6 +211,7 @@ export default function Numeral({options, ...props}: NumeralProps) {
       handleDisplayUnitChange,
       format,
       setTextValue,
+      customValidate,
     ],
   )
 
@@ -216,6 +235,9 @@ export default function Numeral({options, ...props}: NumeralProps) {
     // errors or helperText and still cause an immediate change on
     // most "save worthy" edits. We still run the edit through the validate
     // function just in case.
+    if (!textValue) {
+      return
+    }
     if (textValue !== transformToTextValue(value)) {
       if (textValue.trim() !== textValue) {
         return

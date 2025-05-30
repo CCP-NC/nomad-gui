@@ -4,7 +4,38 @@ import {useDebounce} from 'react-use'
 import {vi} from 'vitest'
 
 import * as useEditDebounce from '../../../hooks/useEditDebounce'
+import {createNumberValidate} from '../utils/dynamicComponents'
 import Numeral from './Numeral'
+
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-expect-error
+function combinedValidate(
+  value: number | undefined,
+):
+  | {error: string; value?: number | undefined; values?: string[]}
+  | {error?: string; value: number | undefined; values?: string[]}
+function combinedValidate(
+  value: string | undefined,
+):
+  | {error: string; value?: string | undefined; values?: string[]}
+  | {error?: string; value: string | undefined; values?: string[]}
+function combinedValidate(value: number | string | undefined) {
+  const annotations = {eln: {minValue: 5, maxValue: 20}}
+  if (value === undefined) {
+    return createNumberValidate<number>(annotations)(
+      undefined as unknown as number,
+    )
+  }
+  if (typeof value === 'string') {
+    const numValue = Number(value)
+    const result = createNumberValidate<number>(annotations)(numValue)
+    if (result.error) {
+      return result
+    }
+    return {value: String(result.value)}
+  }
+  return createNumberValidate<number>(annotations)(value)
+}
 
 describe('Numeral', () => {
   it.each([
@@ -103,4 +134,58 @@ describe('Numeral', () => {
       ).rejects.toThrow()
     },
   )
+  it('calls customValidate and rejects invalid numbers', async () => {
+    vi.spyOn(useEditDebounce, 'default').mockImplementation((fn, deps) => {
+      useDebounce(fn, 0, deps)
+    })
+
+    const handleChange = vi.fn()
+    const handleError = vi.fn()
+
+    render(
+      <Numeral
+        editable
+        value={10}
+        onChange={handleChange}
+        onError={handleError}
+        validate={combinedValidate}
+      />,
+    )
+
+    const input = screen.getByDisplayValue('10') as HTMLInputElement
+
+    await userEvent.clear(input)
+    await userEvent.type(input, '2')
+    await userEvent.tab()
+
+    await waitFor(() => {
+      expect(handleError).toHaveBeenCalledWith('Value must be at least 5')
+      expect(handleChange).not.toHaveBeenCalled()
+    })
+  })
+
+  it('calls customValidate and allows valid numbers', async () => {
+    vi.spyOn(useEditDebounce, 'default').mockImplementation((fn, deps) => {
+      useDebounce(fn, 0, deps)
+    })
+
+    const handleChange = vi.fn()
+    render(
+      <Numeral
+        editable
+        value={10}
+        onChange={handleChange}
+        validate={combinedValidate}
+      />,
+    )
+
+    const input = screen.getByDisplayValue('10') as HTMLInputElement
+
+    await userEvent.clear(input)
+    await userEvent.type(input, '15{enter}')
+
+    await waitFor(() => {
+      expect(handleChange).toHaveBeenCalledWith(15)
+    })
+  })
 })

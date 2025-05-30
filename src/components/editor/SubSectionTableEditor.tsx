@@ -104,12 +104,13 @@ export default function SubSectionTableEditor({layout}: {layout: LayoutItem}) {
         columnPropertyPath,
       )?.[1] as QuantityDefinition
 
-      const defaultComponent = createDynamicComponentSpec(definition)
+      const {component: defaultComponent} =
+        createDynamicComponentSpec(definition)
       const component = normalizeComponentSpec(
         column.component || defaultComponent,
       )
       const mergedComponent = mergeComponentSpecs(component, defaultComponent)
-      // The value component specs in table columns come with lots of contraints
+      // The value component specs in table columns come with lots of constraints
       // that we check here.
       assert(
         mergedComponent.Value,

@@ -75,11 +75,12 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
   }
 
   const definition = getDefinition()
-  const defaultComponent = definition
+  const defaultComponentSpec = definition
     ? createDynamicComponentSpec(definition)
     : undefined
 
-  const component = componentOrUndefined || defaultComponent || 'Text'
+  const component =
+    componentOrUndefined || defaultComponentSpec?.component || 'Text'
 
   const props = {
     label: label || getLabel(quantity),
@@ -88,11 +89,12 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
     ...containerProps,
     value,
     onChange: handleChange,
+    validate: defaultComponentSpec?.validate,
   } satisfies ContainerProps
 
   return (
     <DynamicValue
-      defaultComponent={defaultComponent}
+      defaultComponent={defaultComponentSpec?.component}
       component={component}
       {...props}
     />

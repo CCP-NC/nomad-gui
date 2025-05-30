@@ -33,9 +33,169 @@ import SectionReference, {
 } from '../primitives/SectionReference'
 import Text, {DynamicTextProps} from '../primitives/Text'
 
+// TODO: ActionEditQuantity, SliderEditQuantity, UserEditQuantity, AutocompleteEditQuantity, AuthorEditQuantity
+// ReferenceEditQuantity, QueryEditQuantity
+export type ELNComponent =
+  | 'StringEditQuantity'
+  | 'URLEditQuantity'
+  | 'EnumEditQuantity'
+  | 'RadioEnumEditQuantity'
+  | 'FileEditQuantity'
+  | 'BoolEditQuantity'
+  | 'NumberEditQuantity'
+  | 'DateTimeEditQuantity'
+  | 'DateEditQuantity'
+  | 'TimeEditQuantity'
+  | 'RichTextEditQuantity'
+
+export type ValidateFunction<Value> = Required<
+  ContainerProps<Value>
+>['validate']
+
+export function getElnProperty<T>(
+  annotations: JSONObject | undefined,
+  property: string,
+): T | undefined {
+  if (!annotations || typeof annotations !== 'object') return undefined
+  const eln = annotations.eln
+
+  if (!eln || typeof eln !== 'object' || Array.isArray(eln)) return undefined
+
+  return eln[property as keyof typeof eln] as T | undefined
+}
+
+export function identityValidator<Value>(): ValidateFunction<Value> {
+  return (value) => ({value})
+}
+
+export function createEnumValidate<Value>(
+  annotations?: JSONObject,
+): ValidateFunction<Value> {
+  const suggestions = getElnProperty<string[]>(annotations, 'suggestions')
+  if (!suggestions) return (value) => ({value, values: undefined}) // Ensure values exist in return type
+
+  return (value) => {
+    if (!Array.isArray(suggestions)) {
+      return {
+        error: "Invalid configuration: 'suggestions' must be an array",
+        values: undefined,
+      }
+    }
+    if (!suggestions.includes(value as string)) {
+      return {
+        error: `Invalid value. Allowed values: ${suggestions.join(', ')}`,
+        values: suggestions,
+      }
+    }
+    return {value, values: suggestions}
+  }
+}
+
+export function createNumberValidate<Value>(
+  annotations?: JSONObject,
+): ValidateFunction<Value> {
+  const minValue = getElnProperty<number>(annotations, 'minValue')
+  const maxValue = getElnProperty<number>(annotations, 'maxValue')
+
+  return (value: Value) => {
+    const numValue = Number(value)
+
+    if (isNaN(numValue)) return {error: 'Value must be a number'}
+
+    if (minValue !== undefined && numValue < minValue) {
+      return {error: `Value must be at least ${minValue}`}
+    }
+    if (maxValue !== undefined && numValue > maxValue) {
+      return {error: `Value must be at most ${maxValue}`}
+    }
+
+    return {value: numValue as Value}
+  }
+}
+
+export function createBooleanValidate<Value>(
+  annotations?: JSONObject,
+): ValidateFunction<Value> {
+  const labels = getElnProperty<Record<string, string>>(
+    annotations,
+    'boolean_labels',
+  )
+  if (!labels) return identityValidator<Value>()
+
+  const allowedValues = Object.keys(labels)
+  const values = Object.values(labels)
+
+  return (value: Value) => {
+    let strValue: string
+    if (value === undefined) {
+      strValue = 'undefined'
+    } else if (typeof value === 'boolean') {
+      strValue = value ? 'true' : 'false'
+    } else {
+      return {error: 'Invalid type, expected boolean or undefined'}
+    }
+    if (!allowedValues.includes(strValue)) {
+      return {
+        error: `Invalid value. Allowed values: ${allowedValues.join(', ')}`,
+        values,
+      }
+    }
+    return {value, values}
+  }
+}
+
+function getDynamicEnumMapping(
+  type?: Quantity['type'],
+): Primitives | undefined {
+  if (type && type.type_kind === 'enum') {
+    return type.type_data.length <= 8
+      ? {
+          EnumRadio: {
+            row: type.type_data.length <= 3,
+            values: type.type_data,
+          },
+        }
+      : {
+          EnumSelect: {
+            values: type.type_data,
+          },
+        }
+  }
+  return undefined
+}
+
+const elnComponentMapping: Record<
+  ELNComponent,
+  (type?: Quantity['type']) => Primitives | PrimitiveKey
+> = {
+  StringEditQuantity: () => 'Text',
+  URLEditQuantity: () => 'Text',
+  FileEditQuantity: () => 'Text',
+  RichTextEditQuantity: () => 'Text',
+  EnumEditQuantity: (type) => getDynamicEnumMapping(type) || 'Text',
+  RadioEnumEditQuantity: (type) => getDynamicEnumMapping(type) || 'EnumRadio',
+  BoolEditQuantity: () => 'Boolean',
+  NumberEditQuantity: () => 'Numeral',
+  DateTimeEditQuantity: () => ({Datetime: {variant: 'datetime'}}),
+  DateEditQuantity: () => ({Datetime: {variant: 'datetime'}}),
+  TimeEditQuantity: () => ({Datetime: {variant: 'datetime'}}),
+}
+
 function getPrimitiveOrPrimitiveKey(
   type: Quantity['type'],
+  annotations: Quantity['m_annotations'],
 ): Primitives | PrimitiveKey {
+  const annotationCompSpec =
+    typeof annotations?.eln === 'object' &&
+    annotations.eln !== null &&
+    'component' in annotations.eln
+      ? (annotations.eln.component as ELNComponent)
+      : undefined
+  // Prioritizing user specified component types to that of the api response
+  if (annotationCompSpec && elnComponentMapping[annotationCompSpec]) {
+    return elnComponentMapping[annotationCompSpec](type)
+  }
+
   if (type.type_kind === 'python') {
     if (type.type_data === 'str') {
       return 'Text'
@@ -90,18 +250,7 @@ function getPrimitiveOrPrimitiveKey(
     throw new Error(`Unknown quantity custom type ${type.type_data}`)
   }
   if (type.type_kind === 'enum') {
-    return type.type_data.length <= 8
-      ? {
-          EnumRadio: {
-            row: type.type_data.length <= 3,
-            values: type.type_data,
-          },
-        }
-      : {
-          EnumSelect: {
-            values: type.type_data,
-          },
-        }
+    return getDynamicEnumMapping(type)!
   }
   if (type.type_kind === 'reference') {
     return {
@@ -114,8 +263,11 @@ function getPrimitiveOrPrimitiveKey(
   throw new Error(`Unknown quantity type kind ${(type as Type).type_kind}`)
 }
 
-function getPrimitive(type: Quantity['type']): Primitives {
-  const primitive = getPrimitiveOrPrimitiveKey(type)
+function getPrimitive(
+  type: Quantity['type'],
+  annotations: Quantity['m_annotations'],
+): Primitives {
+  const primitive = getPrimitiveOrPrimitiveKey(type, annotations)
   if (typeof primitive === 'string') {
     return {
       [primitive]: {},
@@ -126,7 +278,8 @@ function getPrimitive(type: Quantity['type']): Primitives {
 
 function getContainer(quantity: Quantity): Containers {
   const {type, shape = []} = quantity
-  const primitive = getPrimitive(type)
+  const annotations = quantity.m_annotations ?? undefined
+  const primitive = getPrimitive(type, annotations)
 
   const isNumpy = type.type_kind === 'numpy'
   const forceMatrix = (isNumpy && shape.length >= 1) || shape.length >= 2
@@ -171,8 +324,36 @@ function getContainer(quantity: Quantity): Containers {
   }
 }
 
-export function createDynamicComponentSpec(quantity: Quantity): Containers {
-  return getContainer(quantity)
+export function createDynamicComponentSpec(quantity: Quantity): {
+  component: Containers
+  validate: ValidateFunction<unknown>
+} {
+  const component = getContainer(quantity)
+  const componentAnnotations = getElnProperty<ELNComponent>(
+    quantity.m_annotations,
+    'component',
+  )
+  const validate = componentAnnotations
+    ? getValidate(componentAnnotations, quantity.m_annotations)
+    : identityValidator()
+  return {component, validate}
+}
+
+export function getValidate<Value>(
+  component: ELNComponent,
+  annotations?: JSONObject,
+): ValidateFunction<Value> {
+  switch (component) {
+    case 'EnumEditQuantity':
+    case 'RadioEnumEditQuantity':
+      return createEnumValidate(annotations)
+    case 'NumberEditQuantity':
+      return createNumberValidate(annotations)
+    case 'BoolEditQuantity':
+      return createBooleanValidate(annotations)
+    default:
+      return identityValidator()
+  }
 }
 
 const primitiveComponents = {

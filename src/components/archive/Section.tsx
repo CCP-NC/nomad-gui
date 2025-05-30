@@ -75,7 +75,7 @@ function Quantity({
     return null
   }
 
-  const component = createDynamicComponentSpec(definition)
+  const {component} = createDynamicComponentSpec(definition)
 
   return (
     <DynamicValue

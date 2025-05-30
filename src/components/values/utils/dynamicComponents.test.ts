@@ -114,7 +114,7 @@ describe('createDynamicComponentSpec', () => {
         shape: [],
         name: 'test',
         type,
-      } satisfies Quantity)
+      } satisfies Quantity).component
       expect(Object.keys(spec.Value?.valueComponent as Primitives)[0]).toBe(
         expectedPrimitive,
       )
@@ -122,35 +122,38 @@ describe('createDynamicComponentSpec', () => {
   )
 
   it('throws for unknown type kind', () => {
-    expect(() =>
-      createDynamicComponentSpec({
-        m_def: 'Quantity',
-        shape: [],
-        name: 'test',
-        type: {type_kind: 'unknown', type_data: 'unknown'},
-      } as unknown as Quantity),
+    expect(
+      () =>
+        createDynamicComponentSpec({
+          m_def: 'Quantity',
+          shape: [],
+          name: 'test',
+          type: {type_kind: 'unknown', type_data: 'unknown'},
+        } as unknown as Quantity).component,
     ).toThrow('Unknown quantity type kind unknown')
   })
 
   it('throws for unknown quantity python type', () => {
-    expect(() =>
-      createDynamicComponentSpec({
-        m_def: 'Quantity',
-        shape: [],
-        name: 'test',
-        type: {type_kind: 'python', type_data: 'unknown'},
-      } as unknown as Quantity),
+    expect(
+      () =>
+        createDynamicComponentSpec({
+          m_def: 'Quantity',
+          shape: [],
+          name: 'test',
+          type: {type_kind: 'python', type_data: 'unknown'},
+        } as unknown as Quantity).component,
     ).toThrow('Unknown quantity python type unknown')
   })
 
   it('throws for unknown quantity custom type', () => {
-    expect(() =>
-      createDynamicComponentSpec({
-        m_def: 'Quantity',
-        shape: [],
-        name: 'test',
-        type: {type_kind: 'custom', type_data: 'unknown'},
-      } as unknown as Quantity),
+    expect(
+      () =>
+        createDynamicComponentSpec({
+          m_def: 'Quantity',
+          shape: [],
+          name: 'test',
+          type: {type_kind: 'custom', type_data: 'unknown'},
+        } as unknown as Quantity).component,
     ).toThrow('Unknown quantity custom type unknown')
   })
 
@@ -171,7 +174,7 @@ describe('createDynamicComponentSpec', () => {
           type === 'python'
             ? {type_kind: 'python', type_data: 'float'}
             : {type_kind: 'numpy', type_data: 'float64'},
-      } satisfies Quantity)
+      } satisfies Quantity).component
       expect(spec[expectedContainerKey as ContainerKey]).toBeDefined()
     },
   )

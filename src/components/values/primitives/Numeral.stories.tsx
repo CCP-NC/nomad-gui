@@ -1,9 +1,10 @@
 import type {Meta, StoryObj} from '@storybook/react'
-import {useCallback} from 'react'
+import {ReactNode, useCallback, useState} from 'react'
 
 import CopyToClipboard from '../actions/CopyToClipboard'
 import List, {ListProps} from '../containers/List'
 import Value, {ValueProps} from '../containers/Value'
+import {createNumberValidate} from '../utils/dynamicComponents'
 import {baseDecorator, editorDecorator} from '../utils/storyDecorators.helper'
 import Numeral from './Numeral'
 
@@ -25,6 +26,16 @@ const defaultArgsWithoutValue = {
 const defaultArgs = {
   value: 102103.104,
   ...defaultArgsWithoutValue,
+}
+
+const validateAnnotations = {
+  annotations: {
+    eln: {
+      component: 'NumberEditQuantity',
+      minValue: 0,
+      maxValue: 10,
+    },
+  },
 }
 
 type Story = StoryObj<typeof meta>
@@ -98,7 +109,7 @@ export const InitialWidth: Story = {
 
 export const InValue: Story = {
   parameters: {
-    render: (props: ValueProps, story: React.ReactNode) => (
+    render: (props: ValueProps, story: ReactNode) => (
       <Value
         helperText='Helper text'
         label='label'
@@ -117,7 +128,7 @@ export const InValue: Story = {
 
 export const InValueWithUnit: Story = {
   parameters: {
-    render: (props: ValueProps, story: React.ReactNode) => (
+    render: (props: ValueProps, story: ReactNode) => (
       <Value
         helperText='Helper text'
         label='label'
@@ -137,7 +148,7 @@ export const InValueWithUnit: Story = {
 
 export const InList: Story = {
   parameters: {
-    render: function Render(props: ListProps, story: React.ReactNode) {
+    render: function Render(props: ListProps, story: ReactNode) {
       const renderValue = useCallback(() => story, [story])
       return (
         <List
@@ -158,7 +169,7 @@ export const InList: Story = {
 
 export const InListWithUnit: Story = {
   parameters: {
-    render: function Render(props: ListProps, story: React.ReactNode) {
+    render: function Render(props: ListProps, story: ReactNode) {
       const renderValue = useCallback(() => story, [story])
       return (
         <List
@@ -175,5 +186,34 @@ export const InListWithUnit: Story = {
   },
   args: {
     actions: <CopyToClipboard />,
+  },
+}
+
+export const WithValidateSuccess: Story = {
+  args: {
+    ...defaultArgs,
+    value: 5,
+    ...validateAnnotations,
+  },
+}
+
+export const WithValidateError: Story = {
+  render: function ValidateErrorRender(args) {
+    const [errorMsg, setErrorMsg] = useState<string | undefined>()
+    return (
+      <Numeral
+        {...args}
+        error={Boolean(errorMsg)}
+        onError={(msg) => setErrorMsg(msg)}
+      />
+    )
+  },
+  args: {
+    ...defaultArgsWithoutValue,
+    value: 20,
+    ...validateAnnotations,
+    validate: createNumberValidate<number | undefined>(
+      validateAnnotations.annotations,
+    ) as never,
   },
 }

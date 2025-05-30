@@ -12,7 +12,7 @@ describe('Unit', () => {
   const handleDisplayUnitChange = vi.fn()
 
   function TestComponent(props: ContainerProps<number>) {
-    const {displayUnitLocked} = props
+    const {displayUnitLocked, validate} = props
     return (
       <TestContainer
         {...props}
@@ -23,6 +23,16 @@ describe('Unit', () => {
         onError={handleError}
         unit='m'
         onChange={handleChange}
+        validate={
+          validate as
+            | ((
+                value: unknown,
+              ) =>
+                | {error: string}
+                | {value: unknown}
+                | {error: string; value: unknown})
+            | undefined
+        }
       >
         <Numeral />
       </TestContainer>

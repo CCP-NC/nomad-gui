@@ -15,17 +15,18 @@ type QuantityProps = {
 export default function QuantityValue({
   quantityDef,
   onChange,
-  label,
   ...valueProps
 }: QuantityProps) {
-  const component = createDynamicComponentSpec(quantityDef)
-  const labelEvaluated = label ?? getPropertyLabel(quantityDef.name)
+  const {component, validate} = createDynamicComponentSpec(quantityDef)
+
   return (
     <DynamicValue
       component={component}
-      label={labelEvaluated}
+      label={getPropertyLabel(quantityDef.name)}
       placeholder='no value'
       fullWidth
+      onChange={onChange as ((value: unknown) => void) | undefined}
+      validate={validate}
       {...valueProps}
     />
   )

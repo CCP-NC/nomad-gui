@@ -55,6 +55,22 @@ describe('QuantityValue', () => {
       '42',
     ],
     [
+      'type int with annotations',
+      {
+        ...defaultQuantity,
+        type: pythonType('int'),
+        m_annotations: {
+          eln: {
+            component: 'NumberEditQuantity',
+            minValue: 0,
+            maxValue: 10,
+          },
+        },
+      },
+      22,
+      '22',
+    ],
+    [
       'type bool',
       {
         ...defaultQuantity,
