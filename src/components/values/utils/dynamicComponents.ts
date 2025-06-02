@@ -312,6 +312,7 @@ function getContainer(quantity: Quantity): Containers {
     return {
       List: {
         valueComponent: primitive,
+        variant: 'horizontal',
         ...unitProps,
       },
     }

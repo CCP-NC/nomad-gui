@@ -20,7 +20,7 @@ function AuthorList({data}: {data: UploadResponse}) {
   // as some point.
   return (
     <List
-      variant='inline'
+      variant='horizontal'
       label='authors'
       value={authors.map((author) => author.name)}
       renderValue={() => <Text />}

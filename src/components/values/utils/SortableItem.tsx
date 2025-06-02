@@ -1,6 +1,6 @@
 import DragHandleIcon from '@mui/icons-material/DragHandle'
 import {Box} from '@mui/material'
-import {PropsWithChildren, useRef} from 'react'
+import React, {PropsWithChildren, useRef} from 'react'
 import {useDrag, useDrop} from 'react-dnd'
 
 export type SortableItemProps = {
@@ -8,6 +8,8 @@ export type SortableItemProps = {
   onHover: (draggedIndex: number, droppedIndex: number) => void
   onDropped: (draggedIndex: number, droppedIndex: number) => void
   onCanceled: (draggedIndex: number) => void
+  variant?: 'horizontal' | 'vertical'
+  action?: React.ReactNode
 } & PropsWithChildren
 
 export default function SortableItem({
@@ -15,6 +17,8 @@ export default function SortableItem({
   onHover,
   onCanceled,
   onDropped,
+  variant = 'horizontal',
+  action,
   children,
 }: SortableItemProps) {
   const dragRef = useRef<HTMLDivElement>(null)
@@ -59,7 +63,7 @@ export default function SortableItem({
     <Box
       ref={dropRef}
       sx={{
-        display: 'flex',
+        display: variant == 'vertical' ? 'block' : 'flex',
         alignItems: 'center',
         width: '100%',
         opacity: isOver ? 0 : 1,
@@ -72,12 +76,15 @@ export default function SortableItem({
           color: 'action.active',
           display: 'flex',
           alignItems: 'baseline',
+          justifyContent: variant === 'vertical' ? 'space-between' : undefined,
           marginRight: 1,
         }}
       >
         <DragHandleIcon />
+        {variant == 'vertical' && action}
       </Box>
       {children}
+      {variant != 'vertical' && action}
     </Box>
   )
 }

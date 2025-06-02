@@ -52,7 +52,7 @@ export const NotEditable: Story = {
 export const InlineEditable: Story = {
   args: {
     ...defaultArgs,
-    variant: 'inline',
+    variant: 'horizontal',
     fullWidth: false,
     editable: true,
     renderValue: () => <Text sx={{width: 100}} />,
@@ -74,7 +74,7 @@ export const InlineNotEditable: Story = {
       'nine',
       'ten',
     ],
-    variant: 'inline',
+    variant: 'horizontal',
     fullWidth: false,
     editable: false,
     renderValue: () => <Text />,

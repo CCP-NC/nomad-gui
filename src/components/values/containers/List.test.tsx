@@ -9,7 +9,7 @@ import List, {ListProps} from './List'
 import {TestError} from './testComponents.helper'
 
 describe('List', () => {
-  describe.each([['block'], ['inline']])('%s', (variant) => {
+  describe.each([['vertical'], ['horizontal']])('%s', (variant) => {
     it('renders all items non editable', () => {
       render(
         <List
