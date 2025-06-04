@@ -164,6 +164,12 @@ const entryRoute: Route<EntryRequest, EntryResponse, EntrySearch> = {
       path: 'archive',
       breadcrumb: <b>archive</b>,
     },
+    {
+      routeId: 'entry/logs',
+      path: 'logs',
+      breadcrumb: <b>logs</b>,
+      lazyComponent: async () => import('./EntryLogs'),
+    },
   ],
   onFetch: ({match, request, response, fullResponse}) => {
     if (request?.archive === undefined || response?.archive === undefined) {

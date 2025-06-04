@@ -8,6 +8,7 @@ import {
   MRT_ShowHideColumnsButton,
   MRT_TableInstance,
   MRT_TablePagination,
+  MRT_TableState,
   MRT_ToggleFullScreenButton,
   MRT_ToolbarAlertBanner,
   MRT_ToolbarDropZone,
@@ -84,6 +85,9 @@ export type TableProps<TData extends BaseTableData> = {
   entityLabel?: string
   /** Row id getter, if unset the index is used. */
   getRowId?: (data: TData) => string
+  /** The initial state of the table. */
+  initialState?: Partial<MRT_TableState<TData>>
+  enableColumnOrdering?: boolean
 }
 
 export type Pagination = {
@@ -114,6 +118,8 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
   toolbarSelectActions,
   toolbarActions,
   paginationType,
+  initialState,
+  enableColumnOrdering,
 }: DataTableProps<TData>) {
   const theme = useTheme()
   const mrtColumns = useMemo(() => columns.map(format), [columns])
@@ -184,6 +190,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
     enableRowActions: !!rowContextMenuItems,
     enableGlobalFilter: false,
     enableColumnActions: false,
+    enableColumnOrdering: enableColumnOrdering,
     manualPagination: true,
     enablePagination: false,
     manualSorting: true,
@@ -194,7 +201,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
     onSortingChange: handleSortingChange,
     rowCount: pagination.total,
     state: state,
-    initialState: {density: 'comfortable'},
+    initialState: {density: 'comfortable', ...initialState},
     muiToolbarAlertBannerProps: {
       sx: {
         color: 'background.paper',
@@ -236,7 +243,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
     renderTopToolbar: ({table}) => {
       // We needed to get arround the "isStacked" limitation and this is more or
       // less a copy&page from
-      // https://github.com/KevinVandy/material-react-table/blob/v2/packages/material-react-table/src/toolbar/MRT_TopToolbar.tsx
+      // https://github.com/KevinVandy/material-react-table/blob/v2/packages/material-react-table/src/components/toolbar/MRT_TopToolbar.tsx
       const {
         getState,
         options: {

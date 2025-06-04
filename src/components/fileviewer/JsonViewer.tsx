@@ -1,9 +1,9 @@
 import {Link, useTheme} from '@mui/material'
 import {
-  JsonViewerProps,
   JsonViewer as TexteaJsonViewer,
+  JsonViewerProps as TexteaJsonViewerProps,
+  defineDataType,
 } from '@textea/json-viewer'
-import {defineDataType} from '@textea/json-viewer'
 
 function isValidURL(value: string) {
   try {
@@ -27,16 +27,25 @@ const urlType = defineDataType<URL | string>({
   },
 })
 
-export default function JsonViewer(props: JsonViewerProps) {
-  const {valueTypes, ...otherProps} = props
+export type JsonViewerProps = TexteaJsonViewerProps & {
+  // if true, adds default value types like urlType
+  hasDefaultValueTypes?: boolean
+}
+
+export default function JsonViewer({
+  hasDefaultValueTypes = true,
+  valueTypes = [],
+  ...otherProps
+}: JsonViewerProps) {
   const theme = useTheme()
+  valueTypes = hasDefaultValueTypes ? [urlType, ...valueTypes] : valueTypes
   return (
     <TexteaJsonViewer
       rootName={false}
       {...otherProps}
       theme={theme.palette.mode}
       sx={{background: 'none'}}
-      valueTypes={[urlType, ...(valueTypes ?? [])]}
+      valueTypes={valueTypes}
     />
   )
 }

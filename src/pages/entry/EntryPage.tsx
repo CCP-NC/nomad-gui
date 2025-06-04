@@ -83,6 +83,7 @@ export default function EntryPage() {
             defaultExpanded={tab !== 'archive' ? false : undefined}
             selected={tab === 'archive'}
           />
+          <NavItem label='logs' component={Link} to={url({path: 'logs'})} />
         </Nav>
       }
     >

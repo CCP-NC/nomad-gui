@@ -1,0 +1,34 @@
+import {type MRT_RowData, type MRT_TableOptions} from 'material-react-table'
+
+export const getDefaultMRTOptions = <TData extends MRT_RowData>(): Partial<
+  MRT_TableOptions<TData>
+> => {
+  return {
+    layoutMode: 'grid', // default: 'semantic' or 'grid' (feature-dependent)
+    positionActionsColumn: 'last', // default: 'first
+    paginationDisplayMode: 'pages',
+    enableDensityToggle: false,
+    enableColumnDragging: false,
+    enableColumnActions: false,
+    enableColumnOrdering: true,
+    enableRowNumbers: true,
+    defaultColumn: {
+      minSize: 50,
+      maxSize: 400,
+    },
+    // cf. https://www.material-react-table.com/docs/guides/customize-components#mrt-theme-values
+    mrtTheme: (theme) => ({
+      baseBackgroundColor: theme.palette.background.paper, // default: theme.palette.background.default, see link above
+    }),
+    displayColumnDefOptions: {
+      'mrt-row-expand': {
+        grow: 0,
+        enableHiding: true,
+      },
+      'mrt-row-numbers': {
+        grow: 0,
+        enableHiding: true,
+      },
+    },
+  }
+}
