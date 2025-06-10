@@ -1,10 +1,12 @@
-import {Alert, Button, Collapse} from '@mui/material'
-import {useCallback, useMemo, useState} from 'react'
+import {Alert, Box, Button, Card, Collapse, Stack} from '@mui/material'
+import {useCallback, useState} from 'react'
 
-import {Layout, LayoutItem} from '../../components/layout/Layout'
-import {editableLayout} from '../../components/layout/useLayoutProps'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
+import CopyToClipboard from '../../components/values/actions/CopyToClipboard'
+import Value from '../../components/values/containers/Value'
+import Id from '../../components/values/primitives/Id'
+import Text from '../../components/values/primitives/Text'
 import useApi from '../../hooks/useApi'
 import {GroupResponse, Members} from '../../models/graphResponseModels'
 import {UserGroupEdit} from '../../models/userGroupEditRequestModels'
@@ -69,12 +71,29 @@ export default function GroupEditor({editable = false}) {
     setIsChanged(true)
   }, [])
 
-  const getButtons = useCallback(() => {
-    if (!isEditMode) {
-      return [
-        {
-          type: 'element',
-          element: (
+  return (
+    <Box>
+      {editable && (
+        <Stack
+          direction='row'
+          justifyContent='flex-end'
+          spacing={1}
+          sx={{mb: 1}}
+        >
+          {isEditMode ? (
+            <>
+              <Button onClick={handleCancel} variant='contained'>
+                Cancel
+              </Button>
+              <Button
+                onClick={handleSave}
+                variant='contained'
+                disabled={!isChanged}
+              >
+                Save
+              </Button>
+            </>
+          ) : (
             <Button
               onClick={() => {
                 setIsEditMode(true)
@@ -83,179 +102,71 @@ export default function GroupEditor({editable = false}) {
             >
               Edit
             </Button>
-          ),
-        },
-      ]
-    }
-
-    return [
-      {
-        type: 'element',
-        element: (
-          <Button onClick={handleCancel} variant='contained'>
-            Cancel
-          </Button>
-        ),
-      },
-      {
-        type: 'element',
-        element: (
-          <Button
-            onClick={handleSave}
-            variant='contained'
-            disabled={!isChanged}
+          )}
+        </Stack>
+      )}
+      {error && (
+        <Alert
+          severity='error'
+          onClose={() => {
+            setError('')
+          }}
+        >
+          {error}
+        </Alert>
+      )}
+      <Card sx={{padding: 1, mb: 1}}>
+        <Stack
+          direction='row'
+          justifyContent='space-between'
+          alignItems='center'
+          sx={{flexGrow: 1}}
+        >
+          <Value
+            label='group name'
+            editable={isEditMode}
+            onChange={(value: string) => handleChange('group_name', value)}
+            value={stateData.group_name}
           >
-            Save
-          </Button>
-        ),
-      },
-    ]
-  }, [isEditMode, setIsEditMode, handleCancel, handleSave, isChanged])
-
-  const getEditRow = useCallback(() => {
-    if (!editable) {
-      return []
-    }
-
-    return [
-      {
-        type: 'container',
-        variant: 'flex',
-        justifyContent: 'flex-end',
-        children: getButtons(),
-      },
-    ]
-  }, [editable, getButtons])
-
-  const layout = useMemo(
-    () =>
-      ({
-        type: 'container',
-        children: [
-          ...getEditRow(),
-          {
-            type: 'element',
-            severity: 'error',
-            element: error && (
-              <Alert
-                severity='error'
-                onClose={() => {
-                  setError('')
-                }}
-              >
-                {error}
-              </Alert>
-            ),
-            message: error,
-            onClose: () => {
-              setError('')
-            },
-          },
-          {
-            type: 'card',
-            variant: 'highlighted',
-            children: [
-              {
-                type: 'container',
-                variant: 'flex',
-                sx: {
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                },
-                children: [
-                  {
-                    grow: true,
-                    type: 'value',
-                    label: 'group name',
-                    editable: isEditMode,
-                    onChange: (value: string) => {
-                      handleChange('group_name', value)
-                    },
-                    value: stateData.group_name,
-                  },
-                  {
-                    grow: true,
-                    xs: 5,
-                    type: 'value',
-                    label: 'owner',
-                    editable: false,
-                    value: stateData?.owner?.name,
-                  },
-                  {
-                    grow: true,
-                    xs: 5,
-                    type: 'value',
-                    label: 'members',
-                    editable: false,
-                    value: stateData?.members?.length || '0',
-                  },
-                  {
-                    xs: 5,
-                    type: 'value',
-                    component: {
-                      Id: {
-                        abbreviated: true,
-                        labelActions: 'CopyToClipboard',
-                      },
-                    },
-                    label: 'group id',
-                    editable: false,
-                    value: stateData.group_id,
-                  },
-                ],
-              },
-            ],
-          },
-          {
-            type: 'element',
-            element: (
-              <Collapse in={isEditMode} timeout='auto'>
-                <AddGroupMember
-                  membersData={stateData.members ?? []}
-                  setMembersData={(members: Members) => {
-                    handleChange('members', members)
-                  }}
-                  editable={isEditMode}
-                />
-              </Collapse>
-            ),
-          },
-          {
-            grow: true,
-            type: 'element',
-            element: (
-              <GroupMembersTable
-                groupData={stateData}
-                setMembersData={(members: Members) => {
-                  handleChange('members', members)
-                }}
-                editable={isEditMode}
-              />
-            ),
-          },
-          ...(isEditMode
-            ? [
-                {
-                  type: 'container',
-                  variant: 'flex',
-                  justifyContent: 'flex-end',
-                  children: [
-                    {
-                      type: 'element',
-                      element: <DeleteGroup groupData={stateData} />,
-                    },
-                  ],
-                },
-              ]
-            : []),
-        ],
-      }) as LayoutItem,
-    [handleChange, stateData, isEditMode, getEditRow, error],
-  )
-
-  return (
-    <>
-      <Layout layout={editableLayout(layout, editable)} />
-    </>
+            <Text />
+          </Value>
+          <Value label='owner' editable={false} value={stateData?.owner?.name}>
+            <Text />
+          </Value>
+          <Value
+            label='members'
+            editable={false}
+            value={stateData?.members?.length || '0'}
+          >
+            <Text />
+          </Value>
+          <Value label='group id' editable={false} value={stateData.group_id}>
+            <Id abbreviated />
+            <CopyToClipboard />
+          </Value>
+        </Stack>
+      </Card>
+      <Collapse in={isEditMode} timeout='auto'>
+        <AddGroupMember
+          membersData={stateData.members ?? []}
+          setMembersData={(members: Members) => {
+            handleChange('members', members)
+          }}
+          editable={isEditMode}
+        />
+      </Collapse>
+      <GroupMembersTable
+        groupData={stateData}
+        setMembersData={(members: Members) => {
+          handleChange('members', members)
+        }}
+        editable={isEditMode}
+      />
+      {isEditMode && (
+        <Stack direction='row' justifyContent='flex-end' sx={{mt: 1}}>
+          <DeleteGroup groupData={stateData} />
+        </Stack>
+      )}
+    </Box>
   )
 }
