@@ -1,17 +1,30 @@
+import {
+  Box,
+  CardContent,
+  CardHeader,
+  CardProps,
+  Collapse,
+  Card as MUICard,
+  Skeleton,
+  Typography,
+  TypographyProps,
+} from '@mui/material'
 import Grid, {Grid2Props as GridProps, GridSize} from '@mui/material/Grid2'
-import React, {PropsWithChildren, useCallback} from 'react'
+import React, {PropsWithChildren, useCallback, useMemo, useState} from 'react'
 
+import {MSectionRequest} from '../../models/graphRequestModels'
 import ErrorBoundary from '../ErrorBoundary'
-import SimulationElectronicPropertiesCardViewer, {
-  SimulationElectronicPropertiesCard,
-} from '../editor/ElectronicCardViewer'
+import ExpandMore from '../ExpandMore'
+import BandStructureViewer, {BandStructure} from '../editor/BandStructureViewer'
+import BrillouinZoneViewer, {BrillouinZone} from '../editor/BrillouinZoneViewer'
+import DOSViewer, {DOS} from '../editor/DOSViewer'
 import ElementItem, {Element} from '../editor/ElementItem'
-import GeometryOptimizationCardViewer, {
-  SimulationGeometryOptimizationCard,
-} from '../editor/GeometryOptimizationCardViewer'
+import GeometryOptimizationViewer, {
+  GeometryOptimization,
+} from '../editor/GeometryOptimizationViewer'
 import HDF5Editor, {HDF5} from '../editor/HDF5Editor'
 import ImagePreviewItem, {ImagePreview} from '../editor/ImagePreviewItem'
-import MaterialCardViewer, {MaterialCard} from '../editor/MaterialCardViewer'
+import MaterialViewer, {Material} from '../editor/MaterialViewer'
 import PlotEditor, {Plot} from '../editor/PlotEditor'
 import QuantityEditor, {Quantity} from '../editor/QuantityEditor'
 import RichTextEditor, {RichText} from '../editor/RichTextEditor'
@@ -20,7 +33,9 @@ import SubSectionNavEditor, {SubSectionNav} from '../editor/SubSectionNavEditor'
 import SubSectionTableEditor, {
   SubSectionTable,
 } from '../editor/SubSectionTableEditor'
-import CardItem, {Card} from './CardItem'
+import {layoutPropsContext} from '../layout/useLayoutProps'
+import ConditionItem, {Condition} from './ConditionItem'
+import {useContainerContext} from './ContainerContext'
 import ContainerItem, {Container} from './ContainerItem'
 import DividerItem, {Divider} from './DividerItem'
 import ImageItem, {Image} from './ImageItem'
@@ -41,9 +56,9 @@ const components = {
   markdown: MarkdownItem,
   image: ImageItem,
   container: ContainerItem,
-  card: CardItem,
   value: ValueItem,
   divider: DividerItem,
+  condition: ConditionItem,
   quantity: QuantityEditor,
   element: ElementItem,
   richText: RichTextEditor,
@@ -52,18 +67,20 @@ const components = {
   table: SubSectionTableEditor,
   imagePreview: ImagePreviewItem,
   plot: PlotEditor,
-  materialCard: MaterialCardViewer,
-  simulationElectronicPropertiesCard: SimulationElectronicPropertiesCardViewer,
-  simulationGeometryOptimizationCard: GeometryOptimizationCardViewer,
+  material: MaterialViewer,
+  band_structure: BandStructureViewer,
+  brillouin_zone: BrillouinZoneViewer,
+  dos: DOSViewer,
+  geometry_optimization: GeometryOptimizationViewer,
   hdf5: HDF5Editor,
 }
 
 export type LayoutItem =
+  | Condition
   | Text
   | Markdown
   | Image
   | Container
-  | Card
   | Value
   | Divider
   | Quantity
@@ -74,17 +91,35 @@ export type LayoutItem =
   | SubSectionTable
   | ImagePreview
   | Plot
-  | MaterialCard
-  | SimulationElectronicPropertiesCard
-  | SimulationGeometryOptimizationCard
+  | Material
+  | BandStructure
+  | BrillouinZone
+  | DOS
+  | GeometryOptimization
   | HDF5
 
 export type AbstractItem = {
   type: string
+  title?: string
   grow?: boolean
   editable?: boolean
+  children?: LayoutItem[]
+  /**
+   * If this property is given, the card is expandable.
+   * An optional array of children that are displayed even when the
+   * card is collapsed.
+   */
+  collapsedChildren?: LayoutItem[]
+  /**
+   * If `collapsedChildren` is given, this flag determines if the
+   * the card is expanded by default.
+   */
+  expandedByDefault?: boolean
+  expandTransitionTimeout?: number
   disableUnavailable?: boolean
-} & RegularBreakpoints
+  request?: MSectionRequest
+} & RegularBreakpoints &
+  Pick<Partial<CardProps>, 'sx'>
 
 export type AbstractContainer = AbstractItem & {
   children: LayoutItem[]
@@ -93,8 +128,22 @@ export type AbstractContainer = AbstractItem & {
 export function Item({
   layout,
   children,
+  loading,
   ...gridProps
-}: {layout: LayoutItem} & GridProps & PropsWithChildren) {
+}: {layout: LayoutItem; loading: boolean} & GridProps & PropsWithChildren) {
+  const {
+    title,
+    sx,
+    collapsedChildren,
+    expandedByDefault,
+    expandTransitionTimeout,
+    editable,
+    ...cardProps
+  } = layout as AbstractItem
+  const {depth} = useContainerContext()
+  const [expanded, setExpanded] = useState(
+    !collapsedChildren || expandedByDefault || false,
+  )
   const breakpointProps = {
     xs: layout.xs || 12,
     sm: layout.sm,
@@ -102,20 +151,131 @@ export function Item({
     lg: layout.lg,
     xl: layout.xl,
   }
+
+  const handleExpand = useCallback(() => {
+    setExpanded((prev) => !prev)
+  }, [setExpanded])
+
+  const actions = useMemo(() => {
+    const actions: React.ReactNode[] = []
+    if (collapsedChildren) {
+      actions.push(
+        <ExpandMore
+          key='expand'
+          size='small'
+          expanded={expanded}
+          onClick={handleExpand}
+        />,
+      )
+    }
+    return actions
+  }, [collapsedChildren, handleExpand, expanded])
+
+  const height = layout.type === 'quantity' ? '48px' : '100%'
+  const content =
+    loading && !layout?.children?.length ? (
+      <Skeleton variant='rounded' width='100%' height={height} />
+    ) : (
+      children
+    )
+  const collapsedContent =
+    loading && !layout?.children?.length ? (
+      <Skeleton variant='rounded' width='100%' height={height} />
+    ) : (
+      collapsedChildren
+    )
+
   return (
     <Grid sx={{flexGrow: 1}} size={breakpointProps} {...gridProps}>
-      {children}
+      <layoutPropsContext.Provider value={{}}>
+        <MUICard
+          {...cardProps}
+          sx={{
+            ...sx,
+            border: depth === 0 ? undefined : 'unset',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          {title && (
+            <CardHeader
+              sx={{
+                py: depth === 0 ? 1 : 0,
+                px: depth === 0 ? 2 : 0,
+              }}
+              title={
+                <Typography
+                  variant={
+                    `h${Math.min(Math.max(depth + 2, 1), 6)}` as TypographyProps['variant']
+                  }
+                >
+                  {title}
+                </Typography>
+              }
+              action={actions.length > 0 ? actions : undefined}
+            />
+          )}
+          {collapsedChildren && (
+            <CardContent
+              sx={{
+                display: 'flex',
+                padding: depth === 0 ? 2 : 0,
+                '&:last-child': {paddingBottom: depth === 0 ? 2 : 0},
+              }}
+            >
+              <Box sx={{flexGrow: 1, width: '100%'}}>
+                {collapsedContent as React.ReactNode}
+              </Box>
+              {!title && actions.length > 0 && (
+                <Box sx={{marginLeft: 1, marginRight: -1, marginTop: -1}}>
+                  {actions}
+                </Box>
+              )}
+            </CardContent>
+          )}
+          <Collapse
+            in={expanded}
+            unmountOnExit
+            timeout={expandTransitionTimeout}
+            sx={{
+              display: 'flex',
+              flexGrow: 1,
+              minHeight: 0,
+            }}
+          >
+            <CardContent
+              sx={{
+                height: '100%',
+                width: '100%',
+                display: 'flex',
+                marginTop: collapsedChildren ? -2 : 0,
+                py: depth === 0 ? 1 : 0,
+                px: depth === 0 ? 2 : 0,
+                '&:last-child': {paddingBottom: depth === 0 ? 2 : 0},
+              }}
+            >
+              <Box sx={{flexGrow: 1, width: '100%'}}>{content}</Box>
+              {!title && actions.length > 0 && !collapsedChildren && (
+                <Box sx={{marginRight: -1, marginTop: -1, marginLeft: 1}}>
+                  {actions}
+                </Box>
+              )}
+            </CardContent>
+          </Collapse>
+        </MUICard>
+      </layoutPropsContext.Provider>
     </Grid>
   )
 }
 
-function RenderedLayout({layout}: LayoutProps) {
+function RenderedLayout({layout, loading}: LayoutProps) {
   const type = layout.type
   const component = components[type]
   if (!component) {
     throw new Error(`Unknown layout type: ${type}`)
   }
-  return React.createElement(component, {layout})
+  const props = component === ContainerItem ? {layout, loading} : {layout}
+  return React.createElement(component, props)
 }
 
 export type LayoutProps = {
@@ -123,12 +283,16 @@ export type LayoutProps = {
    * The root layout of the layout to render.
    */
   layout: LayoutItem
+  /**
+   * Whether the layout is currently loading.
+   */
+  loading?: boolean
 }
 
 /**
  * Renders the given data with the layout given by its root layout.
  */
-export function Layout({layout}: LayoutProps) {
+export function Layout({layout, loading = false}: LayoutProps) {
   const renderError = useCallback(
     (error: Error) => {
       let layoutString
@@ -150,7 +314,7 @@ export function Layout({layout}: LayoutProps) {
   )
   return (
     <ErrorBoundary renderError={renderError}>
-      <RenderedLayout layout={layout} />
+      <RenderedLayout layout={layout} loading={loading} />
     </ErrorBoundary>
   )
 }

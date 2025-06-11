@@ -35,10 +35,6 @@ const NavItemToggleButton = styled(IconButton, {
 })<{ownerState: NavItemOwnerState}>(({theme, ownerState}) => {
   const {expandable, expanded} = ownerState
   return {
-    // marginY: -theme.spacing(1),
-    // marginRight: theme.spacing(1),
-    // marginLeft: theme.spacing(0.5),
-    // padding: 0,
     color: theme.palette.action.active,
     '&.Mui-disabled': {
       color: expandable ? theme.palette.action.active : 'rgba(0, 0, 0, 0)',
@@ -75,7 +71,7 @@ const NavItemButton = styled(ButtonBase, {
     flexDirection: 'row',
     alignItems: 'center',
     width: `calc(100% - ${theme.spacing(2)})`,
-    height: 42,
+    height: 40,
     marginLeft: theme.spacing(1),
     marginRight: theme.spacing(1),
     paddingRight: theme.spacing(1),

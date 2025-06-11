@@ -28,7 +28,7 @@ import React, {
 
 import useRoute from '../../../components/routing/useRoute'
 import {DType, hasWebGLSupport} from '../../utils'
-import {DefinitionTitle} from '../DefinitionTitle'
+import {DefinitionTitle} from '../../../components/archive/DefinitionTitle'
 import Plot from './Plot'
 
 function getAxisType(type, scale) {

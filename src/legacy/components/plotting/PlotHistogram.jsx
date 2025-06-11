@@ -25,7 +25,7 @@ import React, {useCallback, useMemo, useRef} from 'react'
 
 import {dateFormat} from '../../config'
 import {DType, formatInteger, pluralize} from '../../utils'
-import {DefinitionTitle} from '../DefinitionTitle'
+import {DefinitionTitle} from '../../../components/archive/DefinitionTitle'
 import {InputTextField} from '../search/input/InputText'
 import InputUnavailable from '../search/input/InputUnavailable'
 import {Quantity} from '../units/Quantity'

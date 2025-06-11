@@ -36,13 +36,27 @@ export type Section = {
   }
 }
 
-export type Quantity = {
-  m_def: 'Quantity'
+export type MDef = {
+  m_annotations?: {
+    display?: {label: string}
+    eln?: {
+      label?: string
+      component: string
+      minValue?: number
+      maxValue?: number
+    }
+  }
+  more?: {label: string}
+  label?: string
   name: string
+  m_def: string
+}
+
+export type Quantity = MDef & {
+  m_def: 'Quantity'
   type: Type
   shape: (string | number | '*')[]
   unit?: string
-  m_annotations?: JSONObject
 }
 
 export type SubSection = {

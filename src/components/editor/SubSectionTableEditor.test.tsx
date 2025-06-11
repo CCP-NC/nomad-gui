@@ -58,9 +58,9 @@ describe('SubSectionTableEditor', async () => {
   it('renders with data', async () => {
     mockData()
     render(<Layout layout={layout} />)
-    expect(screen.getByText('quantity')).toBeInTheDocument()
+    expect(screen.getByText('Quantity')).toBeInTheDocument()
     expect(screen.getByText('value')).toBeInTheDocument()
-    expect(screen.getByText('editable quantity')).toBeInTheDocument()
+    expect(screen.getByText('Editable quantity')).toBeInTheDocument()
     expect(screen.getByDisplayValue('editable_value')).toBeInTheDocument()
   })
 
@@ -94,7 +94,7 @@ describe('SubSectionTableEditor', async () => {
   it('allows to add sub section', async () => {
     const archive = mockData()
     render(<Layout layout={layout} />)
-    const addButton = screen.getByRole('button', {name: 'Add test subsection'})
+    const addButton = screen.getByRole('button', {name: 'Add Test subsection'})
     expect(addButton).toBeInTheDocument()
     await userEvent.click(addButton)
 

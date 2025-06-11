@@ -23,29 +23,30 @@ import Plot from '../plotting/Plot'
 import { add, distance, mergeObjects } from '../../utils'
 import { Quantity } from '../units/Quantity'
 import { Unit } from '../units/Unit'
-import { withErrorHandler } from '../ErrorHandler'
 import { msgNormalizationWarning } from '../../config'
 import { getLineStyles } from '../plotting/common'
+import useUnitContext from '../../../components/units/useUnitContext'
+import { CompressOutlined } from '@mui/icons-material'
 
 const BandStructure = React.memo(({
   data,
   layout,
   className,
-  units,
-  type,
+  variant = 'electronic',
   ...other
 }) => {
   const [finalData, setFinalData] = useState(!data ? data : undefined)
   const [pathSegments, setPathSegments] = useState(undefined)
   const energyUnit = useMemo(() => new Unit('joule'), [])
   const theme = useTheme()
+  const {units} = useUnitContext()
 
   // Determine the energy reference and normalization
   const energyHighestOccupiedNormalized = useMemo(() => {
     if (!data) {
       return [[undefined, undefined]]
     }
-    if (type === 'vibrational') {
+    if (variant === 'vibrational') {
       return [[0, true]]
     } else {
       return data.map(d => {
@@ -56,7 +57,7 @@ const BandStructure = React.memo(({
         }
       })
     }
-  }, [data, energyUnit, units, type])
+  }, [data, energyUnit, units, variant])
 
   // Side effect that runs when the data that is displayed should change. By
   // running all this heavy stuff as a side effect, the first render containing
@@ -76,30 +77,24 @@ const BandStructure = React.memo(({
       const nChannels = d.segment[0][energyName].length
       const nBands = d.segment[0][energyName][0][0].length
 
-      // Calculate distances in k-space if missing. These distances in k-space
-      // define the plot x-axis spacing.
+      // Calculate distances in k-space. These distances in k-space define the
+      // plot x-axis spacing.
       const tempSegments = []
-      if (d.segment[0].k_path_distances === undefined) {
-        let length = 0
-        for (const segment of d.segment) {
-          const k_path_distances = []
-          const nKPoints = segment[energyName][0].length
-          const start = segment[kpointName][0]
-          const end = segment[kpointName].slice(-1)[0]
-          const segmentLength = distance(start, end)
-          for (let iKPoint = 0; iKPoint < nKPoints; ++iKPoint) {
-            const kPoint = segment[kpointName][iKPoint]
-            const dist = distance(start, kPoint)
-            k_path_distances.push(length + dist)
-          }
-          length += segmentLength
-          segment.k_path_distances = k_path_distances
-          tempSegments.push(k_path_distances)
+      let length = 0
+      for (const segment of d.segment) {
+        const k_path_distances = []
+        const nKPoints = segment[energyName][0].length
+        const start = segment[kpointName][0]
+        const end = segment[kpointName].slice(-1)[0]
+        const segmentLength = distance(start, end)
+        for (let iKPoint = 0; iKPoint < nKPoints; ++iKPoint) {
+          const kPoint = segment[kpointName][iKPoint]
+          const dist = distance(start, kPoint)
+          k_path_distances.push(length + dist)
         }
-      } else {
-        for (const segment of d.segment) {
-          tempSegments.push(segment.k_path_distances)
-        }
+        length += segmentLength
+        segment.k_path_distances = k_path_distances
+        tempSegments.push(k_path_distances)
       }
       setPathSegments(tempSegments)
 
@@ -184,7 +179,7 @@ const BandStructure = React.memo(({
       }
 
       // Normalization line
-      if (type !== 'vibrational' && energyHighestOccupiedNormalized[0][1] && n === data.length - 1) {
+      if (variant !== 'vibrational' && energyHighestOccupiedNormalized[0][1] && n === data.length - 1) {
         plotData.push({
           x: [path[0], path[path.length - 1]],
           y: [0, 0],
@@ -201,7 +196,7 @@ const BandStructure = React.memo(({
     })
 
     setFinalData(plotData)
-  }, [data, theme, units, energyUnit, type, energyHighestOccupiedNormalized])
+  }, [data, theme, units, energyUnit, variant, energyHighestOccupiedNormalized])
 
   // Merge custom layout with default layout
   const tmpLayout = useMemo(() => {
@@ -217,7 +212,7 @@ const BandStructure = React.memo(({
         title: {
           text: `Energy (${energyUnit.toSystem(units).label()})`
         },
-        zeroline: type === 'vibrational'
+        zeroline: variant === 'vibrational'
       },
       title: {
         text: {
@@ -236,7 +231,7 @@ const BandStructure = React.memo(({
       }
     }
     return mergeObjects(layout, defaultLayout)
-  }, [layout, type, energyUnit, units])
+  }, [layout, variant, energyUnit, units])
 
   // Compute layout that depends on data.
   const computedLayout = useMemo(() => {
@@ -285,6 +280,7 @@ const BandStructure = React.memo(({
       })
     }
     const ticks = {
+      margin: {t: 5},
       shapes: shapes,
       xaxis: {
         tickmode: 'array',
@@ -304,9 +300,9 @@ const BandStructure = React.memo(({
     data={finalData}
     layout={finalLayout}
     floatTitle={'Band structure'}
-    warning={energyHighestOccupiedNormalized[0][1] ? null : msgNormalizationWarning}
-    metaInfoLink={data ? data[0]?.m_path : null}
+    // warning={energyHighestOccupiedNormalized[0][1] ? null : msgNormalizationWarning}
     className={className}
+    throttleResize={true}
     {...other}
   >
   </Plot>
@@ -323,11 +319,7 @@ BandStructure.propTypes = {
   ]),
   layout: PropTypes.object,
   className: PropTypes.string,
-  units: PropTypes.object, // Contains the unit configuration
-  type: PropTypes.string // Type of band structure: electronic or vibrational
-}
-BandStructure.defaultProps = {
-  type: 'electronic'
+  variant: PropTypes.string // Type of band structure: electronic or vibrational
 }
 
-export default withErrorHandler('Could not load band structure.')(BandStructure)
+export default BandStructure

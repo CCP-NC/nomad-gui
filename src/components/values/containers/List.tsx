@@ -328,7 +328,7 @@ export default function List<Value = unknown>({
                         flexWrap: 'nowrap',
                         alignItems: 'baseline',
                         minWidth: '60px',
-                        maxWidth: '200px',
+                        maxWidth: '300px',
                       }}
                     >
                       {item}

@@ -9,106 +9,53 @@ const meta = {
 } satisfies Meta<typeof Layout>
 
 export default meta
-
 type Story = StoryObj<typeof meta>
-export const Root: Story = {
+
+export const Text: Story = {
+  args: {
+    layout: {
+      type: 'text',
+      content: 'This demonstrates a text item, e.g. for documentation.',
+    },
+  },
+}
+
+export const Divider: Story = {
+  args: {
+    layout: {
+      type: 'divider',
+    },
+  },
+}
+
+export const Container: Story = {
   args: {
     layout: {
       type: 'container',
+      title: 'Container',
+      children: [
+        {
+          type: 'text',
+          content: 'Container child',
+        },
+      ],
+    },
+  },
+}
+
+export const NestedContainer: Story = {
+  args: {
+    layout: {
+      type: 'container',
+      title: 'Container 1',
       children: [
         {
           type: 'container',
-          xs: 12,
-          md: 5,
+          title: 'Container 2',
           children: [
             {
               type: 'text',
-              xs: 12,
-              content:
-                'This demonstrates a text layout, e.g. for documentation.',
-            },
-            {
-              type: 'divider',
-              xs: 12,
-            },
-            {
-              type: 'text',
-              xs: 12,
-              content: 'And some more text.',
-            },
-          ],
-        },
-        {
-          type: 'card',
-          title: 'Example card',
-          xs: 12,
-          md: 7,
-          children: [
-            {
-              type: 'value',
-              xs: 6,
-              label: 'test quantity',
-              value: 'Hello World', // this should be replaced with a selector on the archive
-            },
-            {
-              type: 'value',
-              xs: 6,
-              label: 'test quantity',
-              value: 1.23, // this should be replaced with a selector on the archive
-            },
-            {
-              type: 'divider',
-              xs: 12,
-              content: 'more quantities',
-              textAlign: 'left',
-            },
-            {
-              type: 'value',
-              xs: 6,
-              label: 'test quantity',
-              value: 'Hello World', // this should be replaced with a selector on the archive
-            },
-            {
-              type: 'value',
-              xs: 6,
-              label: 'test quantity',
-              value: 1.23, // this should be replaced with a selector on the archive
-            },
-          ],
-        },
-        {
-          type: 'card',
-          xs: 12,
-          children: [
-            {
-              type: 'text',
-              content: 'This is only visible when expanded.',
-            },
-          ],
-          collapsedChildren: [
-            {
-              type: 'text',
-              content:
-                'This is a collapsed card. If collapsed, only this text is shown.',
-            },
-          ],
-        },
-        {
-          type: 'card',
-          xs: 12,
-          title: 'Another card',
-          expandedByDefault: true,
-          children: [
-            {
-              type: 'text',
-              content: 'This is only visible when expanded.',
-            },
-          ],
-          collapsedChildren: [
-            {
-              type: 'text',
-              content:
-                'This is a collapsed card. If collapsed, only this text is shown.',
+              content: 'Container child',
             },
           ],
         },

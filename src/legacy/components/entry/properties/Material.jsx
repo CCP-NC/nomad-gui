@@ -18,8 +18,7 @@
 import React, { useCallback, useState, useMemo } from 'react'
 import PropTypes from 'prop-types'
 import { isEmpty, isNil, merge, cloneDeep } from 'lodash'
-import { PropertyCard } from './PropertyCard'
-import { Box, Tab, Tabs, Typography } from '@mui/material'
+import { Box, Divider, Tab, Tabs, Typography } from '@mui/material'
 import { makeStyles, useTheme, styled } from '@mui/styles'
 import Structure from '../../visualization/Structure'
 import Floatable from '../../visualization/Floatable'
@@ -42,18 +41,7 @@ const nElementMap = {
   10: 'decimary'
 }
 
-/**
- * Displays information about the material and it's structure.
- */
-const useMaterialCardStyles = makeStyles((theme) => ({
-  card: {
-    height: '100%',
-    width: '100%'
-  }
-}))
-
-const MaterialCard = React.memo(({index, archive, resolveRef}) => {
-  const styles = useMaterialCardStyles()
+const Material = React.memo(({index, archive}) => {
   const [topologyTrees, topologyMap] = useMemo(() => getTopology(index, archive), [index, archive])
   const [selected, setSelected] = useState(topologyTrees[0].system_id)
   const [tab, setTab] = useState('composition')
@@ -68,46 +56,44 @@ const MaterialCard = React.memo(({index, archive, resolveRef}) => {
     setFloat(old => !old)
   }, [])
 
-  return <Box sx={{height: '700px'}}>
-    <PropertyCard title="Material" className={styles.card}>
-      <Floatable float={float} onFloat={handleFloat}>
-        <Box display="flex" flexDirection="column" height="100%" width="100%">
-          <Box display="flex" flex="1 1 auto" minHeight={0}>
-            <Box display="flex" flexDirection="row" width="100%">
-              <Box flex="1 1 50%">
-                <Topology
-                  topologyTrees={topologyTrees}
-                  topologyMap={topologyMap}
-                  selected={selected}
-                  onSelect={setSelected}
-                />
-              </Box>
-              <Box flex="0 0 24px"/>
-              <Box flex="1 1 50%">
-                <Structure
-                  topologyMap={topologyMap}
-                  entryId={entry_id}
-                  // Only once archive is loaded, the data for 'atoms' and
-                  // 'atoms_ref' will be present. Until that we can't load the
-                  // visualization as the topology can't tell which system to
-                  // load. TODO: Maybe the indices etc. could be stored in ES to
-                  // allow the structure to be loaded once metadata is ready?
-                  selected={archive ? selected : undefined}
-                  onFullscreen={handleFloat}
-                />
-              </Box>
+  return <Box sx={{height: '100%', width: '100%'}}>
+    <Floatable float={float} onFloat={handleFloat}>
+      <Box display="flex" flexDirection="column" height="100%" width="100%">
+        <Box display="flex" flex="1 1 auto" minHeight={0}>
+          <Box display="flex" flexDirection="row" width="100%">
+            <Box flex="1 1 50%">
+              <Topology
+                topologyTrees={topologyTrees}
+                topologyMap={topologyMap}
+                selected={selected}
+                onSelect={setSelected}
+              />
+            </Box>
+            <Divider orientation='vertical' sx={{mx: 1.5}} />
+            <Box flex="1 1 50%">
+              <Structure
+                topologyMap={topologyMap}
+                entryId={entry_id}
+                // Only once archive is loaded, the data for 'atoms' and
+                // 'atoms_ref' will be present. Until that we can't load the
+                // visualization as the topology can't tell which system to
+                // load. TODO: Maybe the indices etc. could be stored in ES to
+                // allow the structure to be loaded once metadata is ready?
+                selected={archive ? selected : undefined}
+                onFullscreen={handleFloat}
+              />
             </Box>
           </Box>
-          <Box sx={{flexGrow: 0, flexShrink: 0, height: '222.75px'}}>
-            <MaterialTabs value={tab} onChange={handleTabChange} node={topologyMap[selected]} />
-          </Box>
         </Box>
-      </Floatable>
-    </PropertyCard>
+        <Box sx={{flexGrow: 0, flexShrink: 0, height: '233px'}}>
+          <MaterialTabs value={tab} onChange={handleTabChange} node={topologyMap[selected]} />
+        </Box>
+      </Box>
+    </Floatable>
   </Box>
 })
 
-MaterialCard.propTypes = {
+Material.propTypes = {
   index: PropTypes.object.isRequired,
   archive: PropTypes.object,
   resolveRef: PropTypes.func
@@ -438,7 +424,7 @@ MaterialTab.propTypes = {
   children: PropTypes.node
 }
 
-export default MaterialCard
+export default Material
 
 /**
  * Retrieves the topology for a calculation given the index and archive.

@@ -40,7 +40,7 @@ import {
 } from '@mui/icons-material'
 import { DownloadSystemMenu, WrapModeRadio } from '../buttons/DownloadSystemButton'
 import Floatable from './Floatable'
-import NoData from './NoData'
+import NoData from '../../../components/editor/NoData'
 import Placeholder from './Placeholder'
 import { Actions, Action } from '../Actions'
 import { withErrorHandler, withWebGLErrorHandler } from '../ErrorHandler'
@@ -187,7 +187,7 @@ const StructureBase = React.memo(({
     } else if (loading) {
       return <Placeholder margin={0}/>
     } else if (noData) {
-      return <NoData margin={0}/>
+      return <NoData/>
     }
   }, [loading, prompt, noData, onAccept])
 

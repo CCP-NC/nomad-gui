@@ -1,0 +1,32 @@
+import {Stack} from '@mui/material'
+
+import Visibility from '../../components/Visibility'
+import NavAbout from '../../components/navigation/NavAbout'
+import Value from '../../components/values/containers/Value'
+import Boolean from '../../components/values/primitives/Boolean'
+import {UploadResponse} from '../../models/graphResponseModels'
+
+export type UploadAccessNavAboutProps = {
+  upload: UploadResponse
+}
+
+export default function UploadAccessNavAbout({
+  upload,
+}: UploadAccessNavAboutProps) {
+  return (
+    <NavAbout
+      label='Access'
+      title=''
+      icon={<Visibility upload={upload} variant='icon' />}
+    >
+      <Stack sx={{width: '100%'}} direction='row'>
+        <Value value={upload.published} label='Published' fullWidth>
+          <Boolean />
+        </Value>
+        <Value value={upload.with_embargo} label='Embargoed' fullWidth>
+          <Boolean />
+        </Value>
+      </Stack>
+    </NavAbout>
+  )
+}

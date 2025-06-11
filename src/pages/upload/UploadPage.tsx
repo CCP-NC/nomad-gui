@@ -3,6 +3,7 @@ import {useMemo} from 'react'
 
 import Nav from '../../components/navigation/Nav'
 import NavItem from '../../components/navigation/NavItem'
+import NavTitle from '../../components/navigation/NavTitle'
 import RecentNav, {RecentPage} from '../../components/navigation/RecentNav'
 import useSelect from '../../components/navigation/useSelect'
 import Page from '../../components/page/Page'
@@ -13,15 +14,18 @@ import useRouteData from '../../components/routing/useRouteData'
 import useRecent from '../../hooks/useRecent'
 import {JSONObject} from '../../utils/types'
 import UnsavedChangesNav from '../entry/UnsavedChangesNav'
+import UploadAccessNavAbout from './UploadAccessNavAbout'
 import UploadFilesNav from './UploadFilesNav'
 import UploadNavAbout from './UploadNavAbout'
+import UploadProcessingNavAbout from './UploadProcessingNavAbout'
 import uploadRoute from './uploadRoute'
 
 export default function UploadPage() {
   const {fullMatch, index, url} = useRoute()
   const leafPath = fullMatch[index + 1]?.path
   const tab = leafPath === '' ? 'overview' : leafPath
-  const {upload_id, upload_name} = useRouteData(uploadRoute)
+  const upload = useRouteData(uploadRoute)
+  const {upload_id, upload_name} = upload
   const {isPage, pageVariant, entity, navigateToEntry} = useSelect()
 
   useRecent<RecentPage>(
@@ -46,16 +50,10 @@ export default function UploadPage() {
       fullwidth={tab !== 'overview'}
       navigation={
         <Nav>
-          <NavItem
-            label='projects'
-            component={Link}
-            to={url({path: '../../uploads'})}
-          />
-          <Divider />
-          <UploadNavAbout />
+          <NavTitle>Project</NavTitle>
           {isPage && (
             <NavItem
-              label='project overview'
+              label='overview'
               selected={tab === 'overview'}
               highlighted={tab === 'overview'}
               component={Link}
@@ -100,7 +98,11 @@ export default function UploadPage() {
               />
             </>
           )}
+          <UploadNavAbout upload={upload} />
           <Divider />
+          <UploadProcessingNavAbout upload={upload} />
+          <Divider />
+          <UploadAccessNavAbout upload={upload} />
           <UnsavedChangesNav uploadId={upload_id} />
         </Nav>
       }

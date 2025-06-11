@@ -4,7 +4,7 @@ import {MainMenuItem, MainMenuItemProps} from '../../components/app/MainMenu'
 import {useChangedArchives} from '../../components/archive/useArchive'
 import {Manage} from '../../components/icons'
 import Nav from '../../components/navigation/Nav'
-import NavItem from '../../components/navigation/NavItem'
+import NavTitle from '../../components/navigation/NavTitle'
 import RecentNav from '../../components/navigation/RecentNav'
 import useSelect from '../../components/navigation/useSelect'
 import Page, {PageActions, PageTitle} from '../../components/page/Page'
@@ -44,7 +44,7 @@ export default function UploadsPage() {
       variant={pageVariant}
       navigation={
         <Nav>
-          <NavItem label='projects' selected />
+          <NavTitle>Projects</NavTitle>
           <Divider />
           <RecentNav
             label='Recently viewed projects'

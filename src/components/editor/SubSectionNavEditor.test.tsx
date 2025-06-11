@@ -91,20 +91,20 @@ describe('SubSectionNavEditor', async () => {
   it('initially renders with loading indicator', async () => {
     mockData({withLoading: true})
     render(<Layout layout={layout} />)
-    expect(screen.queryByText('test subsection')).not.toBeInTheDocument()
+    expect(screen.queryByText('Test subsection')).not.toBeInTheDocument()
   })
 
   it('renders sub section', async () => {
     mockData()
     render(<Layout layout={layout} />)
-    expect(screen.getByText('test subsection')).toBeInTheDocument()
+    expect(screen.getByText('Test subsection')).toBeInTheDocument()
     expect(url).toHaveBeenCalledWith({path: '/test/archive/test_subsection'})
   })
 
   it('allows to remove non repeating sub section', async () => {
     const archive = mockData()
     render(<Layout layout={layout} />)
-    expect(screen.getByText('test subsection')).toBeInTheDocument()
+    expect(screen.getByText('Test subsection')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', {name: 'remove'}))
 
     expect(archive.changeStack.length).toBe(1)
@@ -118,7 +118,7 @@ describe('SubSectionNavEditor', async () => {
   it('hides remove button for non repeating sub section if not editable', async () => {
     mockData()
     render(<Layout layout={{...layout, editable: false}} />)
-    expect(screen.getByText('test subsection')).toBeInTheDocument()
+    expect(screen.getByText('Test subsection')).toBeInTheDocument()
     expect(
       screen.queryByRole('button', {name: 'remove'}),
     ).not.toBeInTheDocument()
@@ -148,23 +148,23 @@ describe('SubSectionNavEditor', async () => {
       definitionsExtra: {test_subsection: {test_quantity: 'test_value'}},
     })
     render(<Layout layout={{...layout, editable: false}} />)
-    expect(screen.getByText('test subsection')).toBeInTheDocument()
+    expect(screen.getByText('Test subsection')).toBeInTheDocument()
     expect(screen.queryByRole('button', {name: 'add'})).not.toBeInTheDocument()
   })
 
   it('renders repeating sub section', async () => {
     mockData({repeats: true})
     render(<Layout layout={layout} />)
-    expect(screen.getByText('test subsection')).toBeInTheDocument()
+    expect(screen.getByText('Test subsection')).toBeInTheDocument()
     expect(url).not.toHaveBeenCalled()
   })
 
   it('expands repeating sub section', async () => {
     mockData({repeats: true})
     render(<Layout layout={layout} />)
-    expect(screen.getByText('test subsection')).toBeInTheDocument()
+    expect(screen.getByText('Test subsection')).toBeInTheDocument()
     await act(async () => {
-      await userEvent.click(screen.getByText('test subsection'))
+      await userEvent.click(screen.getByText('Test subsection'))
     })
     expect(screen.getByText('0')).toBeInTheDocument()
     expect(url).toHaveBeenCalledWith({path: '/test/archive/test_subsection/0'})
@@ -175,7 +175,7 @@ describe('SubSectionNavEditor', async () => {
     const archive = mockData({repeats: true})
     render(<Layout layout={layout} />)
     await act(async () => {
-      await userEvent.click(screen.getByText('test subsection'))
+      await userEvent.click(screen.getByText('Test subsection'))
     })
     const removeButton = screen.getByRole('button', {name: 'remove'})
     await userEvent.click(removeButton)
@@ -192,7 +192,7 @@ describe('SubSectionNavEditor', async () => {
     mockData({repeats: true})
     render(<Layout layout={{...layout, editable: false}} />)
     await act(async () => {
-      await userEvent.click(screen.getByText('test subsection'))
+      await userEvent.click(screen.getByText('Test subsection'))
     })
     expect(screen.getByText('0')).toBeInTheDocument()
     expect(
@@ -221,7 +221,7 @@ describe('SubSectionNavEditor', async () => {
   it('hides add button for repeating sub section if not editable', async () => {
     mockData({empty: true, repeats: true})
     render(<Layout layout={{...layout, editable: false}} />)
-    expect(screen.getByText('test subsection')).toBeInTheDocument()
+    expect(screen.getByText('Test subsection')).toBeInTheDocument()
     expect(screen.queryByRole('button', {name: 'add'})).not.toBeInTheDocument()
   })
 })

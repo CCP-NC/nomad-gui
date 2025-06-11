@@ -19,7 +19,7 @@ import PropTypes from 'prop-types'
 import React, {useContext, useMemo} from 'react'
 
 import useUnitContext from '../../../components/units/useUnitContext'
-import {DefinitionTitle} from '../DefinitionTitle'
+import {DefinitionTitle} from '../../../components/archive/DefinitionTitle'
 import {Unit} from '../units/Unit'
 import {MetainfoDescription} from './MetainfoDescription'
 import {useSearchContext} from './SearchContext'

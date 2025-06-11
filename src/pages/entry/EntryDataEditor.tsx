@@ -1,5 +1,6 @@
 import {useCallback, useState} from 'react'
 
+import {useArchiveProperty} from '../../components/archive/useArchive'
 import {Layout, LayoutItem} from '../../components/layout/Layout'
 import withErrorBoundary from '../../components/withErrorBoundary'
 import EditorDevTools from './EntryDataEditorDevTools'
@@ -17,6 +18,7 @@ const EntryDataEditor = withErrorBoundary(
     const [editedLayout, setEditedLayout] = useState<LayoutItem | undefined>(
       undefined,
     )
+    const {loading} = useArchiveProperty('')
 
     const handleLayoutChange = useCallback(
       (layout: LayoutItem) => {
@@ -28,7 +30,7 @@ const EntryDataEditor = withErrorBoundary(
     return (
       <>
         <EditorDevTools onLayoutChange={handleLayoutChange} layout={layout} />
-        <Layout layout={editedLayout || layout} />
+        <Layout layout={editedLayout || layout} loading={loading} />
       </>
     )
   },

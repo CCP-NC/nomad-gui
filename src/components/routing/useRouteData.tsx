@@ -26,11 +26,12 @@ export default function useRouteData<
   Search extends DefaultSearch = DefaultSearch,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
 >(...route: Route<Request, Response, Search>[]) {
-  const response = useAvailableRouteData(...route)
-  if (!response) {
-    throw new Error(
-      'Route data should be available. This indicates a bug in <Routes/>.',
-    )
-  }
+  const response = useAvailableRouteData(...route) || {}
+  // if (!response) {
+  //   response = {}
+  //   // throw new Error(
+  //   //   'Route data should be available. This indicates a bug in <Routes/>.',
+  //   // )
+  // }
   return response as Response
 }

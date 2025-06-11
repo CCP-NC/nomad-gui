@@ -20,23 +20,16 @@ import PropTypes from 'prop-types'
 import { isNil } from 'lodash'
 import { useTheme } from '@mui/styles'
 import Plot from '../plotting/Plot'
-import { QuantityTable, QuantityRow, QuantityCell } from '../Quantity'
-import { ErrorHandler, withErrorHandler } from '../ErrorHandler'
 import { diffTotal } from '../../utils'
 import { Quantity } from '../units/Quantity'
 import { Unit } from '../units/Unit'
-import { PropertyGrid, PropertyItem } from '../entry/properties/PropertyCard'
 import useUnitContext from '../../../components/units/useUnitContext'
 
 const energyUnit = new Unit('joule')
-/**
- * Component for visualizing the results of a geometry optimization workflow.
- */
+
 const GeometryOptimization = React.memo(({
   energies,
   convergence,
-  className,
-  classes,
   'data-testid': testID = 'geometry-optimization'
 }) => {
   const [finalData, setFinalData] = useState(!energies ? energies : undefined)
@@ -163,36 +156,12 @@ const GeometryOptimization = React.memo(({
     }
   }, [energies, theme, units])
 
-  return <PropertyGrid>
-    <PropertyItem title="Energy convergence" xs={12}>
-      <ErrorHandler message='Could not load energies.'>
-        <Plot
-          data={finalData}
-          layout={plotLayout}
-          floatTitle="Energy convergence"
-          data-testid={`${testID}-plot`}
-        />
-      </ErrorHandler>
-    </PropertyItem>
-    <PropertyItem title="Convergence results" xs={12} height="auto">
-      <QuantityTable>
-        <QuantityRow>
-          <QuantityCell
-            quantity='results.properties.geometry_optimization.final_energy_difference'
-            value={convergence?.final_energy_difference}
-          />
-          <QuantityCell
-            quantity='results.properties.geometry_optimization.final_displacement_maximum'
-            value={convergence?.final_displacement_maximum}
-          />
-          <QuantityCell
-            quantity='results.properties.geometry_optimization.final_force_maximum'
-            value={convergence?.final_force_maximum}
-          />
-        </QuantityRow>
-      </QuantityTable>
-    </PropertyItem>
-  </PropertyGrid>
+  return <Plot
+    data={finalData}
+    layout={plotLayout}
+    floatTitle="Energy convergence"
+    data-testid={`${testID}-plot`}
+  />
 })
 
 GeometryOptimization.propTypes = {
@@ -210,9 +179,7 @@ GeometryOptimization.propTypes = {
       final_force_maximum: PropTypes.number
     })
   ]),
-  className: PropTypes.string,
-  classes: PropTypes.object,
   'data-testid': PropTypes.string
 }
 
-export default withErrorHandler('Could not load geometry optimization data.')(GeometryOptimization)
+export default GeometryOptimization

@@ -156,7 +156,7 @@ export default function EntryLogs() {
   return (
     <>
       <PageTitle
-        title='Processing Logs'
+        title='Entry Logs'
         actions={<DownloadLogsButton data={data} />}
       />
       <LogTable data={data} />

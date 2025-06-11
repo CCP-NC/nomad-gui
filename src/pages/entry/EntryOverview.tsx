@@ -1,12 +1,14 @@
-import {Box, Tab, Tabs, Typography} from '@mui/material'
-import {useCallback, useMemo, useState} from 'react'
+import {cloneDeep} from 'lodash'
+import {useMemo, useState} from 'react'
 import {usePrevious} from 'react-use'
 
 import ErrorBoundary from '../../components/ErrorBoundary'
 import ErrorMessage from '../../components/app/ErrorMessage'
-import Section from '../../components/archive/Section'
 import useArchive from '../../components/archive/useArchive'
-import {calculateRequestFromLayout} from '../../components/editor/utils'
+import {
+  calculateRequestFromLayout,
+  compileLayout,
+} from '../../components/editor/utils'
 import {LayoutItem} from '../../components/layout/Layout'
 import {editableLayout} from '../../components/layout/useLayoutProps'
 import useSelect from '../../components/navigation/useSelect'
@@ -14,17 +16,271 @@ import useRoute from '../../components/routing/useRoute'
 import useSearch from '../../components/routing/useSearch'
 import useViewWriteAbilities from '../../hooks/useViewWriteAbilities'
 import {EntryRequest, MSectionRequest} from '../../models/graphRequestModels'
-import {MSectionResponse} from '../../models/graphResponseModels'
-import {Section as SectionDefinition} from '../../utils/metainfo'
-import {assert} from '../../utils/utils'
-import UploadMetadataEditor from '../upload/UploadMetadataEditor'
+import useEntry from './EntryContext'
 import EntryDataEditor from './EntryDataEditor'
-import EntryMetadataEditor from './EntryMetadataEditor'
 import EntryPageTitle from './EntryPageTitle'
 import EntrySection from './EntrySection'
-import {useEntrySimulationLayout} from './EntrySimulationLayout'
 import entryRoute, {archiveRequest, useEntryDataForRoute} from './entryRoute'
-import useEntryRouteData from './useEntryRouteData'
+
+const defaultLayout: LayoutItem = {
+  type: 'container',
+  children: [
+    {
+      type: 'condition',
+      query: {
+        'quantities:any': ['results.properties.catalytic'],
+      },
+      children: [
+        {
+          type: 'container',
+          sm: 5,
+          sx: {height: '650px'},
+          title: 'Catalytic reaction',
+          children: [
+            {
+              type: 'quantity',
+              property: 'data/name',
+              sm: 12,
+            },
+            {
+              type: 'quantity',
+              property: 'data/reaction_name',
+              sm: 12,
+            },
+            {
+              type: 'quantity',
+              property: 'data/reaction_type',
+              sm: 12,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      type: 'material',
+      title: 'Material',
+      md: 7,
+      sx: {height: '650px'},
+    },
+    {
+      type: 'condition',
+      query: {
+        'sections:any': ['nomad.datamodel.results.SolarCell'],
+      },
+      children: [
+        {
+          type: 'plot',
+          title: 'Device structure',
+          property: 'data/figures',
+          md: 5,
+          sx: {height: '650px'},
+        },
+      ],
+    },
+    {
+      type: 'condition',
+      query: {
+        'quantities:any': ['results.method.simulation'],
+      },
+      children: [
+        {
+          type: 'container',
+          title: 'Method',
+          md: 5,
+          sx: {height: '650px'},
+          children: [
+            {
+              type: 'quantity',
+              property: 'results/method/simulation/program_name',
+            },
+            {
+              type: 'quantity',
+              property: 'results/method/simulation/program_version',
+            },
+            {
+              type: 'quantity',
+              property: 'results/method/simulation/dft/basis_set_type',
+            },
+            {
+              type: 'quantity',
+              property: 'results/method/simulation/dft/core_electron_treatment',
+            },
+            {
+              type: 'quantity',
+              property: 'results/method/simulation/dft/jacobs_ladder',
+            },
+            {
+              type: 'quantity',
+              property: 'results/method/simulation/dft/xc_functional_names',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      type: 'condition',
+      query: {
+        'sections:any': ['nomad.datamodel.results.SolarCell'],
+      },
+      children: [
+        {
+          type: 'container',
+          title: 'Solar cell properties',
+          sx: {height: '330px'},
+          children: [
+            {
+              type: 'quantity',
+              property:
+                'results/properties/optoelectronic/solar_cell/efficiency',
+              sm: 3,
+            },
+            {
+              type: 'quantity',
+              property:
+                'results/properties/optoelectronic/solar_cell/fill_factor',
+              sm: 3,
+            },
+            {
+              type: 'quantity',
+              property:
+                'results/properties/optoelectronic/solar_cell/open_circuit_voltage',
+              sm: 3,
+            },
+            {
+              type: 'quantity',
+              property:
+                'results/properties/optoelectronic/solar_cell/short_circuit_current_density',
+              sm: 3,
+            },
+            {
+              type: 'quantity',
+              property:
+                'results/properties/optoelectronic/solar_cell/illumination_intensity',
+              sm: 3,
+            },
+            {
+              type: 'quantity',
+              property:
+                'results/properties/optoelectronic/solar_cell/device_area',
+              sm: 3,
+            },
+            {
+              type: 'quantity',
+              property:
+                'results/properties/optoelectronic/solar_cell/device_architecture',
+              sm: 6,
+            },
+            {
+              type: 'quantity',
+              property: 'results/properties/optoelectronic/solar_cell/absorber',
+              sm: 6,
+            },
+            {
+              type: 'quantity',
+              property:
+                'results/properties/optoelectronic/solar_cell/absorber_fabrication',
+              sm: 6,
+            },
+            {
+              type: 'quantity',
+              property:
+                'results/properties/optoelectronic/solar_cell/device_stack',
+              sm: 12,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      type: 'condition',
+      query: {
+        'quantities:any': [
+          'results.properties.electronic.band_structure_electronic.segments',
+          'results.properties.electronic.dos_electronic',
+          'results.properties.electronic.dos_electronic_new',
+        ],
+      },
+      children: [
+        {
+          type: 'container',
+          title: 'Electronic properties',
+          children: [
+            {
+              type: 'band_structure',
+              title: 'Band structure',
+              md: 12,
+              lg: 6,
+              xl: 6,
+              sx: {height: '450px'},
+            },
+            {
+              type: 'brillouin_zone',
+              title: 'Brillouin zone',
+              md: 12,
+              lg: 6,
+              xl: 3,
+              sx: {height: '450px'},
+            },
+            {
+              type: 'dos',
+              title: 'Density of states',
+              md: 12,
+              lg: 6,
+              xl: 3,
+              sx: {height: '450px'},
+            },
+          ],
+        },
+      ],
+    },
+    {
+      type: 'condition',
+      query: {
+        'quantities:any': ['results.properties.geometry_optimization.energies'],
+      },
+      children: [
+        {
+          type: 'container',
+          title: 'Geometry Optimization',
+          children: [
+            {
+              type: 'geometry_optimization',
+              title: 'Energy convergence',
+              sx: {height: '500px'},
+            },
+            {
+              type: 'container',
+              title: 'Convergence results',
+              children: [
+                {
+                  type: 'quantity',
+                  property:
+                    'results/properties/geometry_optimization/final_energy_difference',
+                  sm: 4,
+                  displayUnit: 'eV',
+                },
+                {
+                  type: 'quantity',
+                  property:
+                    'results/properties/geometry_optimization/final_displacement_maximum',
+                  sm: 4,
+                  displayUnit: 'angstrom',
+                },
+                {
+                  type: 'quantity',
+                  property:
+                    'results/properties/geometry_optimization/final_force_maximum',
+                  sm: 4,
+                  displayUnit: 'a_u_force',
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+}
 
 function EntryOverviewEditor({
   layout,
@@ -65,8 +321,13 @@ function EntryOverviewEditor({
   // will cause state updates in the future as those are not allowed during
   // render.
   const requestHasChanged = request !== usePrevious(request)
+
   const archive = useArchive()
-  if (requestHasChanged && archive.currentUpdateRequests === undefined) {
+  if (
+    requestHasChanged &&
+    archive.startUpdate &&
+    archive.currentUpdateRequests === undefined
+  ) {
     archive.startUpdate(request.archive as MSectionRequest, true)
   }
 
@@ -87,53 +348,18 @@ function EntryOverviewEditor({
 }
 
 export default function EntryOverview() {
-  const {archive: rootSectionData} = useEntryRouteData()
   const {canWrite} = useViewWriteAbilities()
   const {preview} = useSearch(entryRoute)
-  const {navigate} = useRoute()
-  const {layout: simulationLayout} = useEntrySimulationLayout()
-
-  assert(
-    rootSectionData !== undefined,
-    'An entry should always have a root section',
-  )
-
   const {isPage, isSelect} = useSelect()
-  const layout = useMemo(() => {
-    const schema = (rootSectionData?.data as MSectionResponse)
-      ?.m_def as SectionDefinition
-    let layout: LayoutItem
-    const layouts = schema?.m_annotations?.layout as unknown as
-      | LayoutItem
-      | LayoutItem[]
-      | undefined
-    if (Array.isArray(layouts)) {
-      layout = layouts[0]
-    } else if (layouts !== undefined) {
-      layout = layouts
-    } else {
-      if (simulationLayout) {
-        return simulationLayout
-      }
-      return undefined
-    }
-
-    return {
-      type: 'subSection',
-      property: 'data',
-      layout,
-    } satisfies LayoutItem
-  }, [rootSectionData, simulationLayout])
-
-  const {layout: layoutTab = layout ? 'layout' : 'data'} = useSearch(entryRoute)
-  const handleLayoutTabChange = useCallback(
-    (_: React.SyntheticEvent, newValue: 'layout' | 'data') => {
-      navigate({searchUpdates: {layout: newValue}})
-    },
-    [navigate],
-  )
-
   const editable = canWrite && isPage && !preview
+  const {index} = useEntry()
+
+  // The layout is compiled here. Note that we do a deep copy as the layout is
+  // modified in place.
+  const layout = useMemo(
+    () => compileLayout(cloneDeep(defaultLayout), index),
+    [index],
+  ) as LayoutItem
 
   // This memo is an optimization to avoid re-rendering the entire
   // EntryOverviewEditor after usePage causes a scroll event triggered
@@ -141,54 +367,11 @@ export default function EntryOverview() {
   const pageContent = useMemo(
     () => (
       <>
-        <Box
-          sx={{
-            marginTop: -1,
-          }}
-        >
-          <Box sx={{marginBottom: 2}}>
-            <UploadMetadataEditor />
-          </Box>
-          <Box sx={{marginBottom: 4}}>
-            <EntryMetadataEditor
-              editable={editable}
-              expandedByDefault={isPage}
-            />
-          </Box>
-          {!!rootSectionData?.data && (
-            <Tabs
-              value={layoutTab}
-              onChange={handleLayoutTabChange}
-              sx={{mb: 2}}
-            >
-              <Tab label='Layout' value='layout' />
-              <Tab label='Data' value='data' />
-            </Tabs>
-          )}
-          {layoutTab === 'layout' &&
-            (layout ? (
-              <EntryOverviewEditor layout={layout} editable={editable} />
-            ) : (
-              <Typography>
-                This entry has no custom layout defined in it&apos;s schema.
-              </Typography>
-            ))}
-          {layoutTab === 'data' && (
-            <Section path={'data'} editable={editable} />
-          )}
-        </Box>
+        <EntryOverviewEditor layout={layout} editable={editable} />
         {isSelect && <EntrySection />}
       </>
     ),
-    [
-      editable,
-      handleLayoutTabChange,
-      isPage,
-      isSelect,
-      layout,
-      layoutTab,
-      rootSectionData?.data,
-    ],
+    [editable, isSelect, layout],
   )
 
   return (

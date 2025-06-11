@@ -49,7 +49,7 @@ export default function EntrySection() {
 
   const title =
     fullMatch.length === startIndex + 1
-      ? 'Entry Data'
+      ? 'Entry archive'
       : `Section ${fullMatch[fullMatch.length - 1].path}`
 
   return (

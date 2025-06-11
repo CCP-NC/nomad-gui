@@ -1,5 +1,4 @@
 import {render, screen} from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import {vi} from 'vitest'
 
 import * as useRouteData from '../../components/routing/useRouteData'
@@ -20,8 +19,6 @@ describe('UploadMetadataEditor', () => {
     render(<UploadMetadataEditor />)
 
     expect(screen.getByText('test-name')).toBeInTheDocument()
-    expect(screen.getByText('test-id')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', {name: 'expand'}))
     expect(screen.getByText(/test-main-author/)).toBeInTheDocument()
     expect(screen.getByText(/test-coauthor/)).toBeInTheDocument()
   })

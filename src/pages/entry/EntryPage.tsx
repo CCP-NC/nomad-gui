@@ -1,59 +1,53 @@
 import {Divider} from '@mui/material'
-import {useEffect, useMemo} from 'react'
+import {useEffect, useState} from 'react'
 
-import useArchive from '../../components/archive/useArchive'
-import DevToolsJsonViewer from '../../components/devTools/DevToolsJsonViewer'
-import useDevTools from '../../components/devTools/useDevTools'
+import {getRequired} from '../../components/editor/utils'
 import Nav from '../../components/navigation/Nav'
 import NavItem from '../../components/navigation/NavItem'
-import {RecentPage} from '../../components/navigation/RecentNav'
+import NavTitle from '../../components/navigation/NavTitle'
 import useSelect from '../../components/navigation/useSelect'
 import Page from '../../components/page/Page'
 import Link from '../../components/routing/Link'
 import Outlet from '../../components/routing/Outlet'
 import useRoute from '../../components/routing/useRoute'
-import useRouteData from '../../components/routing/useRouteData'
-import useRecent from '../../hooks/useRecent'
+import useApi from '../../hooks/useApi'
+import {
+  DatasetResponse,
+  EntryMetadataResponse,
+} from '../../models/graphResponseModels'
+import DatasetsNavAbout from '../dataset/DatasetsNavAbout'
+import EntryArchiveNav from '../entry/EntryArchiveNav'
+import {entryContext} from '../entry/EntryContext'
+import UploadAccessNavAbout from '../upload/UploadAccessNavAbout'
 import UploadNavAbout from '../upload/UploadNavAbout'
-import uploadRoute from '../upload/uploadRoute'
-import EntryArchiveNav from './EntryArchiveNav'
-import EntryNavItem from './EntryNavAbout'
-import useEntryRouteData from './useEntryRouteData'
+import {EntryNavAbout} from './EntryNavAbout'
+import EntryProcessingNavAbout from './EntryProcessingNavAbout'
 
 export default function EntryPage() {
-  const {url, fullMatch, index} = useRoute()
-  const nextPath = fullMatch[index + 1]?.path
+  const api = useApi()
+  const {url, params, fullMatch, index: i} = useRoute()
+  const nextPath = fullMatch[i + 1]?.path
   const tab = nextPath === '' ? 'overview' : nextPath
-  const {entry_id, mainfile_path} = useEntryRouteData()
-  const {upload_id} = useRouteData(uploadRoute)
-  const {isPage, pageVariant} = useSelect()
+  const {pageVariant, isPage} = useSelect()
+  const [index, setIndex] = useState<EntryMetadataResponse>()
 
-  const devTools = useDevTools()
-  const archive = useArchive()
-
+  // Make the ES call that fetches pretty much everything for this entry, only
+  // excluding a few large things that we know are not needed. We need to first
+  // fetch the ES index data to to be able to load the correct layout.
   useEffect(() => {
-    devTools.registerTool(
-      'archive',
-      <DevToolsJsonViewer value={archive.archive} />,
-    )
-    return () => devTools.unregisterTool('archive')
-  }, [devTools, archive])
+    if (!api) return
+    const required = getRequired()
+    async function fetchEntry() {
+      if (!api) return
+      const {data} = (await api.get(
+        `entries/${params.entryId}?${required.exclude.map((name) => `exclude=${name}`).join('&')}`,
+      )) as {data: EntryMetadataResponse}
+      setIndex(data)
+    }
+    fetchEntry()
+  }, [api, params.entryId])
 
-  useRecent<RecentPage>(
-    'upload',
-    upload_id as string,
-    useMemo(
-      () => ({
-        [entry_id as string]: {
-          url: url(),
-          selectUrl: url({path: 'archive'}),
-          id: entry_id as string,
-          name: mainfile_path as string,
-        },
-      }),
-      [entry_id, mainfile_path, url],
-    ),
-  )
+  if (!index) return null
 
   return (
     <Page
@@ -61,17 +55,10 @@ export default function EntryPage() {
       fullwidth
       navigation={
         <Nav>
-          <NavItem
-            label='projects'
-            component={Link}
-            to={url({path: '../../../../uploads'})}
-          />
-          <Divider />
-          <UploadNavAbout />
-          <EntryNavItem />
+          <NavTitle>Entry</NavTitle>
           {isPage && (
             <NavItem
-              label='entry overview'
+              label='overview'
               selected={tab === 'overview'}
               highlighted={tab === 'overview'}
               component={Link}
@@ -79,15 +66,45 @@ export default function EntryPage() {
             />
           )}
           <EntryArchiveNav
-            label='data'
-            defaultExpanded={tab !== 'archive' ? false : undefined}
+            label='archive'
+            expanded={tab !== 'archive' ? false : undefined}
             selected={tab === 'archive'}
           />
-          <NavItem label='logs' component={Link} to={url({path: 'logs'})} />
+          <NavItem
+            label='logs'
+            selected={tab === 'logs'}
+            highlighted={tab === 'logs'}
+            component={Link}
+            to={url({path: 'logs'})}
+          />
+          <Divider />
+          <EntryNavAbout entry={index} />
+          <Divider />
+          <EntryProcessingNavAbout entry={index} />
+          <Divider />
+          <UploadAccessNavAbout
+            upload={{
+              published: index.published as boolean,
+              with_embargo: index.with_embargo as boolean,
+            }}
+          />
+          <Divider />
+          <UploadNavAbout
+            upload={{
+              upload_id: index.upload_id as string,
+              upload_name: index.upload_name as string,
+              upload_create_time: index.upload_create_time as string,
+              process_status: index.process_status as string,
+            }}
+          />
+          <Divider />
+          <DatasetsNavAbout datasets={index.datasets as DatasetResponse[]} />
         </Nav>
       }
     >
-      <Outlet />
+      <entryContext.Provider value={{index: index as EntryMetadataResponse}}>
+        <Outlet />
+      </entryContext.Provider>
     </Page>
   )
 }

@@ -28,7 +28,7 @@ test.afterEach(async () => {
 })
 
 test('Uploads page interactions', async ({page}) => {
-  await expect(page.getByText('Projects', {exact: true})).toBeVisible()
+  await expect(page.getByText('Projects', {exact: true}).first()).toBeVisible()
   await expect(page.getByText('3 of 3')).toBeVisible()
   await page.getByLabel('Reload the projects').first().click()
   await page.getByLabel('API').first().click()

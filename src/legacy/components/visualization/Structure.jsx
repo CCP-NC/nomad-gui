@@ -772,7 +772,7 @@ function setCellTheme(unitCell, theme) {
  */
 function setStageTheme(stage, theme) {
   if (!stage) return
-  stage.setParameters({ backgroundColor: theme.palette.background.default })
+  stage.setParameters({ backgroundColor: theme.palette.background.paper })
 }
 
 

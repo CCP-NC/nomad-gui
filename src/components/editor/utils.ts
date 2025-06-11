@@ -1,6 +1,8 @@
+import jmespath from 'jmespath'
 import {has, isEqual, isObject, merge} from 'lodash'
 
 import {MSectionRequest} from '../../models/graphRequestModels'
+import {EntryMetadataResponse} from '../../models/graphResponseModels'
 import {mDefRequest} from '../../pages/entry/entryRoute'
 import {assert} from '../../utils/utils'
 import {LayoutItem} from '../layout/Layout'
@@ -13,6 +15,255 @@ export const defaultSubSectionRequest = {
   },
   m_def: mDefRequest,
 } as MSectionRequest
+
+/**
+ * Evaluates a set of query conditions against provided data.
+ *
+ * The query object must be a plain object where each key represents
+ * a condition defined by a JMESPath expression and an operator, separated by a colon.
+ * The valid operators are:
+ * - any: returns true if any of the expected values match
+ * - all: returns true only if all expected values match
+ * - none: returns true only if none of the expected values match
+ *
+ * Each value in the query can be a single expected value or an array of expected values.
+ * The function uses the JMESPath expression to extract the actual value(s) from the data,
+ * then compares these with the expected value(s) based on the specified operator.
+ *
+ * @param query - An object mapping conditions (formatted as "JMESPath: operator")
+ *                to expected values. The expected value can be a single value or an array of values.
+ * @param data - The data object, of type EntryMetadataResponse, on which the query conditions are evaluated.
+ *
+ * @throws {TypeError} If the provided query is not a plain object.
+ * @throws {Error} If any query key does not contain a colon (":") to separate the JMESPath expression from the operator,
+ *                 or if an unsupported operator is used.
+ *
+ * @returns Returns true if all conditions in the query are satisfied against the data, false otherwise.
+ */
+function evaluateQuery(query = {}, data: EntryMetadataResponse): boolean {
+  if (typeof query !== 'object' || query === null) {
+    throw new TypeError('conditions must be a plain object')
+  }
+
+  return Object.entries(query).every(([key, expected]) => {
+    const sepIdx = key.lastIndexOf(':')
+    if (sepIdx === -1) {
+      throw new Error(
+        `Condition key "${key}" must contain a ':' separating the JMESPath and operator`,
+      )
+    }
+
+    const path = key.slice(0, sepIdx)
+    const operator = key
+      .slice(sepIdx + 1)
+      .trim()
+      .toLowerCase()
+    const actual = jmespath.search(data, path)
+    const expectedList = Array.isArray(expected) ? expected : [expected]
+    const actualList = Array.isArray(actual) ? actual : [actual]
+    const matches = expectedList.map((v) => actualList.includes(v))
+
+    switch (operator) {
+      case 'any':
+        return matches.some(Boolean)
+      case 'all':
+        return matches.every(Boolean)
+      case 'none':
+        return matches.every((m) => !m)
+      default:
+        throw new Error(
+          `Unsupported operator "${operator}" in condition key "${key}" (use any | all | none)`,
+        )
+    }
+  })
+}
+
+/**
+ * Filters the provided layout item based on its type and the supplied metadata.
+ *
+ * This function performs the following actions:
+ * - Returns undefined if either the layout or the metadata is not provided.
+ * - If the layout type is not 'condition', the original layout item is returned.
+ * - For a layout with type 'condition', the query is evaluated against the provided metadata.
+ *   - If the query evaluates to true, the first child of the layout is returned.
+ *   - If the query evaluates to false, undefined is returned.
+ *
+ * @param layout - The layout item to filter. It may be of type 'condition' or another type.
+ * @param index - The metadata used to evaluate conditions when the layout type is 'condition'.
+ * @returns The filtered layout item based on the specified logic, or undefined if conditions are not met.
+ */
+function filterLayout(
+  layout?: LayoutItem,
+  index?: EntryMetadataResponse,
+): LayoutItem | undefined {
+  if (!layout || !index) return undefined
+  if (layout.type !== 'condition') return layout
+  if (evaluateQuery(layout.query, index)) return layout.children[0]
+  return undefined
+}
+
+/**
+ * Adds a request object to the provided layout based on its type.
+ *
+ * Depending on the layout.type, this function assigns a pre-defined request structure for the
+ * calculation or data extraction needed:
+ *
+ * @param layout - A layout item object which, based on its type, will be augmented with a specific request
+ *                 structure.
+ */
+export function addRequest(layout: LayoutItem) {
+  if (layout.type === 'brillouin_zone') {
+    layout.request = {
+      results: {
+        properties: {
+          electronic: {
+            band_structure_electronic: {
+              segment: {
+                m_request: {
+                  directive: 'resolved',
+                  exclude: ['occupations'],
+                },
+              },
+              reciprocal_cell: {
+                m_request: {
+                  directive: 'resolved',
+                },
+              },
+            },
+          },
+        },
+      },
+    }
+  } else if (layout.type === 'band_structure') {
+    layout.request = {
+      results: {
+        properties: {
+          electronic: {
+            band_structure_electronic: {
+              segment: {
+                m_request: {
+                  directive: 'resolved',
+                  exclude: ['occupations'],
+                },
+              },
+              reciprocal_cell: {
+                m_request: {
+                  directive: 'resolved',
+                },
+              },
+            },
+          },
+        },
+      },
+    }
+  } else if (layout.type === 'material') {
+    layout.request = {
+      results: {
+        material: '*',
+      },
+    }
+  } else if (layout.type === 'dos') {
+    layout.request = {
+      results: {
+        properties: {
+          electronic: {
+            dos_electronic: {
+              m_request: {
+                directive: 'resolved',
+              },
+            },
+            // We explicitly ask for everything except the projected DOS:
+            // retrieving the projected DOS can get very expensive and ATM we
+            // don't visualize them.
+            dos_electronic_new: {
+              data: {
+                energies: {
+                  m_request: {
+                    directive: 'resolved',
+                  },
+                },
+                total: {
+                  m_request: {
+                    directive: 'resolved',
+                  },
+                },
+                energy_fermi: '*',
+                energy_ref: '*',
+                spin_channel: '*',
+                band_gap: {
+                  m_request: {
+                    directive: 'resolved',
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    }
+  } else if (layout.type === 'geometry_optimization') {
+    layout.request = {
+      results: {
+        properties: {
+          geometry_optimization: {
+            energies: {
+              m_request: {
+                directive: 'resolved',
+              },
+            },
+          },
+        },
+      },
+    }
+  }
+}
+
+/**
+ * Compiles the provided layout by filtering it and processing its children recursively.
+ *
+ * The function performs the following steps:
+ * - It filters the layout based on the given metadata using the filterLayout function.
+ * - If the layout is non-existent after filtering, the function returns undefined.
+ * - It adds a request to the layout using the addRequest function.
+ * - If the layout has a "children" property and it's an array, each child layout is processed
+ *   recursively using compileLayout. Children that compile to undefined are excluded from the results.
+ *
+ * @param layout - The layout item to compile (can be undefined); represents the current state of the UI layout.
+ * @param index - Optional metadata used to filter or modify the layout during compilation.
+ * @returns The updated LayoutItem after processing, or undefined if the layout could not be compiled.
+ */
+export function compileLayout(
+  layout?: LayoutItem,
+  index?: EntryMetadataResponse | undefined,
+): LayoutItem | undefined {
+  layout = filterLayout(layout, index)
+  if (!layout) return undefined
+  addRequest(layout)
+
+  if ('children' in layout && Array.isArray(layout.children)) {
+    layout.children = layout.children
+      .map((child) => compileLayout(child, index))
+      .filter((child) => child !== undefined) as LayoutItem[]
+  }
+  return layout
+}
+
+/**
+ * Returns an object containing a list of included/excluded properties for the ElasticSearch request.
+ * @returns An object with an array of keys under "exclude" to be omitted.
+ */
+export function getRequired() {
+  return {
+    exclude: [
+      // TODO these cannot be excluded currently as they are not registered.
+      // 'section_defs',
+      // 'search_quantities',
+      'files',
+      'text_search_contents',
+      // 'sections',
+    ],
+  }
+}
 
 /**
  * Merges an `additionalRequest` object into a `request` object, checking for conflicts in the process.
@@ -53,7 +304,7 @@ export function mergeRequests(request: object, additionalRequest: object) {
 
 /**
  * Traverses the given layout spec element populates the given request object with
- * required request based on all the quantity and subsSection elements in the layout.
+ * required request based on all the quantity and subSection elements in the layout.
  * @param element The layout spec element
  * @param request The (empty) request object to populate
  */
@@ -71,7 +322,7 @@ export function calculateRequestFromLayout(
     const newRequest: MSectionRequest = {}
     let current = newRequest
     assert(property !== undefined, 'Property layout without "property" key.')
-    property.split('.').forEach((item, index, array) => {
+    property.split('/').forEach((item, index, array) => {
       if (index === array.length - 1) {
         current[item] = request
       } else {
@@ -84,7 +335,7 @@ export function calculateRequestFromLayout(
     mergeRequests(parent, newRequest)
   }
 
-  if ('children' in element) {
+  if (element.children) {
     for (const child of element.children) {
       calculateRequestFromLayout(child, request)
     }
@@ -99,17 +350,13 @@ export function calculateRequestFromLayout(
   ) {
     assert(!!element.property, 'Property layout items must define a property')
     addRequest('*', element.property, request)
-  }
-
-  if (element.type === 'subSection') {
+  } else if (element.type === 'subSection') {
     const subSectionRequest = {
       ...defaultSubSectionRequest,
     } as MSectionRequest
     calculateRequestFromLayout(element.layout, subSectionRequest)
     addRequest(subSectionRequest, element.property, request)
-  }
-
-  if (element.type === 'table') {
+  } else if (element.type === 'table') {
     const subSectionRequest = {
       ...defaultSubSectionRequest,
     } as MSectionRequest
@@ -117,45 +364,7 @@ export function calculateRequestFromLayout(
       addRequest('*', column.property, subSectionRequest)
     })
     addRequest(subSectionRequest, element.property, request)
-  }
-
-  if (element.type === 'materialCard') {
-    const materialCardRequest = {
-      results: {
-        material: '*',
-      },
-    }
-    mergeRequests(request, materialCardRequest)
-  }
-
-  if (element.type === 'simulationElectronicPropertiesCard') {
-    const electronicCardRequest = {
-      results: {
-        properties: {
-          m_request: {
-            directive: 'resolved',
-          },
-        },
-      },
-    }
-    mergeRequests(request, electronicCardRequest)
-  }
-
-  if (element.type === 'simulationGeometryOptimizationCard') {
-    const electronicCardRequest = {
-      results: {
-        properties: {
-          m_request: {
-            directive: 'resolved',
-          },
-          geometry_optimization: {
-            m_request: {
-              directive: 'resolved',
-            },
-          },
-        },
-      },
-    }
-    mergeRequests(request, electronicCardRequest)
+  } else if (element.request !== undefined) {
+    mergeRequests(request, element.request)
   }
 }

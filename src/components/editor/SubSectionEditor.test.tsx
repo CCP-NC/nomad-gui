@@ -10,7 +10,7 @@ describe('SubSectionEditor', async () => {
     type: 'subSection',
     property: 'test_subsection',
     layout: {
-      type: 'card',
+      type: 'container',
       children: [
         {
           type: 'quantity',

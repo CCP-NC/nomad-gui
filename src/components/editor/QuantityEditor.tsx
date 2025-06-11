@@ -1,4 +1,4 @@
-import {Skeleton} from '@mui/material'
+import {Box, Skeleton} from '@mui/material'
 import {useCallback} from 'react'
 
 import {Quantity as QuantityDefinition} from '../../utils/metainfo'
@@ -13,6 +13,7 @@ import {
   DynamicComponentSpec,
   createDynamicComponentSpec,
 } from '../values/utils/dynamicComponents'
+import NoData from './NoData'
 import {AbstractProperty, getLabel} from './PropertyEditor'
 
 export type Quantity = AbstractProperty & {
@@ -74,29 +75,48 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
     )
   }
 
-  const definition = getDefinition()
-  const defaultComponentSpec = definition
-    ? createDynamicComponentSpec(definition)
-    : undefined
+  // The definition is not available if the data is not filled. Because of this
+  // we will need to show a 'no data' placeholder.
+  let definition
+  try {
+    definition = getDefinition()
+  } catch {
+    definition = undefined
+  }
 
-  const component =
-    componentOrUndefined || defaultComponentSpec?.component || 'Text'
+  let content
+  if (definition) {
+    const defaultComponentSpec = definition
+      ? createDynamicComponentSpec(definition)
+      : undefined
 
-  const props = {
-    label: label || getLabel(quantity),
-    placeholder: placeholder || 'no value',
-    fullWidth: true,
-    ...containerProps,
-    value,
-    onChange: handleChange,
-    validate: defaultComponentSpec?.validate,
-  } satisfies ContainerProps
+    const component =
+      componentOrUndefined || defaultComponentSpec?.component || 'Text'
 
-  return (
-    <DynamicValue
-      defaultComponent={defaultComponentSpec?.component}
-      component={component}
-      {...props}
-    />
-  )
+    const props = {
+      label: label || getLabel(quantity, definition),
+      placeholder: placeholder || 'no value',
+      fullWidth: true,
+      ...containerProps,
+      value,
+      onChange: handleChange,
+      validate: defaultComponentSpec?.validate,
+    } satisfies ContainerProps
+
+    content = (
+      <DynamicValue
+        defaultComponent={defaultComponentSpec?.component}
+        component={component}
+        {...props}
+      />
+    )
+  } else {
+    content = (
+      <Box sx={{width: '100%', height: 48}}>
+        <NoData sx={{justifyContent: 'flex-start'}} />
+      </Box>
+    )
+  }
+
+  return content
 }

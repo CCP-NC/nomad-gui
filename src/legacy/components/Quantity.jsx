@@ -39,7 +39,7 @@ import { get, isNil, isString, isNumber } from 'lodash'
 import { searchQuantities } from '../searchQuantities'
 import Placeholder from './visualization/Placeholder'
 import Ellipsis from './visualization/Ellipsis'
-import NoData from './visualization/NoData'
+import NoData from '../../components/editor/NoData'
 import {formatNumber, formatTimestamp, authorList, serializeMetainfo, getDisplayLabel} from '../utils'
 import { Quantity as Q } from './units/Quantity'
 import { Unit } from './units/Unit'
@@ -470,7 +470,7 @@ const quantityPresets = {
  */
 const useMetaInfoTableStyles = makeStyles(theme => ({
   root: {
-    border: `1px solid ${theme.palette.grey[300]}`
+    border: `1px solid ${theme.palette.mode === 'dark' ? '#777' : '#aaa'}`
   },
   wrap: {
     borderBottom: `none`
@@ -640,7 +640,7 @@ export const SectionTable = React.memo(({
   // If data is set explicitly to False, we show the NoData component.
   let content
   if (data === false) {
-    content = <NoData data-testid={`${testID}-nodata`}/>
+    content = <NoData/>
   } else if (!data) {
     content = <Placeholder variant="rect" data-testid={`${testID}-placeholder`}/>
   } else {

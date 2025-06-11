@@ -44,6 +44,9 @@ export default function Floatable({
     const el = document.createElement('div')
     el.style.width = '100%'
     el.style.height = '100%'
+    el.style.maxWidth = '100%'
+    el.style.maxHeight = '100%'
+    el.style.overflow = 'hidden'
     return el
   }, [])
   const refDialog = useRef(null)
@@ -97,34 +100,32 @@ export default function Floatable({
     }
   }, [size])
 
-  return (
-    <>
-      <Box ref={refInline} sx={{ width: '100%', height: '100%'}} className={className}>
-        {float && <div style={{width: dim.current.width, height: dim.current.height}} />}
-      </Box>
-      <Dialog
-        keepMounted
-        onClose={() => onFloat?.(false)}
-        fullWidth={false}
-        maxWidth={false}
-        open={float}
-        PaperProps={dialogSx}
-      >
-        <DialogContent sx={{width: '100%', height: '100%'}} ref={refDialog} />
-        <DialogActions sx={{ height: actionsHeight, boxSizing: 'border-box' }}>
-          <Button onClick={() => onFloat(float)}>Close</Button>
-        </DialogActions>
-      </Dialog>
-      {createPortal(children, container)}
-    </>
-  )
+  return <>
+    <Box ref={refInline} sx={{ width: '100%', height: '100%'}} className={className}>
+      {float && <div style={{width: dim.current.width, height: dim.current.height}} />}
+    </Box>
+    <Dialog
+      keepMounted
+      onClose={() => onFloat?.(false)}
+      fullWidth={false}
+      maxWidth={false}
+      open={float}
+      PaperProps={dialogSx}
+    >
+      <DialogContent sx={{width: '100%', height: '100%'}} ref={refDialog} />
+      <DialogActions sx={{ height: actionsHeight, boxSizing: 'border-box' }}>
+        <Button onClick={() => onFloat(float)}>Close</Button>
+      </DialogActions>
+    </Dialog>
+    {createPortal(children, container)}
+  </>
 }
 
 Floatable.propTypes = {
   /**
    * Whether this component should be in floating mode or not.
    */
-  float: PropTypes,
+  float: PropTypes.bool,
   /**
    * Callback that is called whenever this component requests a change in the
    * float property. The callback accepts one parameter: 'float' that is a

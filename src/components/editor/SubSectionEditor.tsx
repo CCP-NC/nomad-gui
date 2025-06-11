@@ -1,4 +1,4 @@
-import {Box, Button, IconButton} from '@mui/material'
+import {Box, Button, IconButton, Tooltip} from '@mui/material'
 import Grid from '@mui/material/Grid2'
 import {useCallback} from 'react'
 
@@ -22,7 +22,7 @@ function SubSectionComponent({
   layout: LayoutItem
   property: ArchiveProperty<SubSectionData, SubSectionDefinition>
 }) {
-  const {value, getDefinition, change, path} = property
+  const {value, getDefinition, change, path, loading} = property
   const repeats = Array.isArray(value)
 
   const handleRemove = useCallback(
@@ -70,7 +70,7 @@ function SubSectionComponent({
       <>
         <Grid container rowSpacing={2} columnSpacing={2}>
           {((value || []) as MSectionResponse[]).map((value, index) => (
-            <Item key={index} layout={layout}>
+            <Item key={index} layout={layout} loading={loading}>
               <layoutPropsContext.Provider
                 key={index}
                 value={{
@@ -115,7 +115,6 @@ function SubSectionComponent({
       </Button>
     )
   }
-
   return (
     <layoutPropsContext.Provider
       value={
@@ -123,13 +122,15 @@ function SubSectionComponent({
           ? {}
           : {
               action: (
-                <IconButton
-                  size='small'
-                  onClick={() => handleRemove()}
-                  aria-label='delete'
-                >
-                  <Remove />
-                </IconButton>
+                <Tooltip title={`Remove ${label}`}>
+                  <IconButton
+                    size='small'
+                    onClick={() => handleRemove()}
+                    aria-label='delete'
+                  >
+                    <Remove />
+                  </IconButton>
+                </Tooltip>
               ),
             }
       }

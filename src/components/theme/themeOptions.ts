@@ -214,14 +214,6 @@ export const sharedThemeOptions: ThemeOptions = {
         }),
       },
     },
-    CardItem: {
-      styleOverrides: {
-        standard: {},
-        highlighted: ({theme}) => ({
-          backgroundColor: theme.palette.background.paper,
-        }),
-      },
-    },
   },
 }
 

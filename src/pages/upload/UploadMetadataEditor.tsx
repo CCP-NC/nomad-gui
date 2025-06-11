@@ -1,11 +1,10 @@
+import {Card, CardContent, Grid2} from '@mui/material'
 import {useMemo} from 'react'
 
-import ProcessStatus from '../../components/ProcessStatus'
-import Visibility from '../../components/Visibility'
-import {Layout, LayoutItem} from '../../components/layout/Layout'
-import {editableLayout} from '../../components/layout/useLayoutProps'
 import {useAvailableRouteData} from '../../components/routing/useRouteData'
+import CopyToClipboard from '../../components/values/actions/CopyToClipboard'
 import List from '../../components/values/containers/List'
+import Value from '../../components/values/containers/Value'
 import Text from '../../components/values/primitives/Text'
 import {UploadResponse} from '../../models/graphResponseModels'
 import {assert} from '../../utils/utils'
@@ -21,124 +20,32 @@ function AuthorList({data}: {data: UploadResponse}) {
   return (
     <List
       variant='horizontal'
-      label='authors'
+      label='Authors'
       value={authors.map((author) => author.name)}
       renderValue={() => <Text />}
     />
   )
 }
 
-export type UploadMetadataEditorProps = {
-  expandedByDefault?: boolean
-  editable?: boolean
-  /**
-   * If true, the editor will be displayed as the main metadata editor
-   * for the page and it will be differently styled and not collapsed
-   * by default.
-   */
-  main?: boolean
-}
-
-export default function UploadMetadataEditor({
-  expandedByDefault = false,
-  editable = false,
-  main = false,
-}: UploadMetadataEditorProps) {
-  expandedByDefault = main ? true : expandedByDefault
+export default function UploadMetadataEditor() {
   const availableData = useAvailableRouteData(uploadRoute)
   const data = useMemo(() => availableData || {}, [availableData])
 
-  const layout = useMemo(
-    () =>
-      ({
-        type: 'card',
-        variant: 'highlighted',
-        expandedByDefault: expandedByDefault,
-        collapsedChildren: [
-          {
-            type: 'container',
-            variant: 'flex',
-            sx: {
-              flexWrap: 'wrap',
-              alignItems: 'center',
-            },
-            children: [
-              {
-                grow: true,
-                type: 'value',
-                label: 'project name',
-                value: data.upload_name,
-                component: {
-                  Text: {
-                    variant: main ? 'h1' : 'standard',
-                    labelActions: (
-                      <>
-                        <ProcessStatus entity={data} />
-                        <Visibility upload={data} />
-                      </>
-                    ),
-                  },
-                },
-              },
-              {
-                xs: 5,
-                type: 'value',
-                editable: false,
-                component: {
-                  Id: {
-                    abbreviated: true,
-                    labelActions: 'CopyToClipboard',
-                  },
-                },
-                label: 'project id',
-                value: data.upload_id,
-              },
-            ],
-          },
-        ],
-        children: [
-          {
-            xs: 12,
-            type: 'container',
-            variant: 'flex',
-            children: [
-              {
-                grow: true,
-                type: 'element',
-                element: <AuthorList data={data} />,
-              },
-              {
-                type: 'value',
-                label: 'created at',
-                editable: false,
-                component: {
-                  Datetime: {
-                    variant: 'datetime',
-                  },
-                },
-                value: data.upload_create_time,
-              },
-              {
-                type: 'value',
-                label: 'last change',
-                editable: false,
-                component: {
-                  Datetime: {
-                    variant: 'datetime',
-                  },
-                },
-                value: data.complete_time,
-              },
-            ],
-          },
-        ],
-      }) as LayoutItem,
-    [expandedByDefault, main, data],
+  return availableData === undefined ? null : (
+    <Card>
+      <CardContent>
+        <Grid2 container rowSpacing={2} columnSpacing={2}>
+          <Grid2 size={6}>
+            <Value value={data.upload_name} label='Project name' fullWidth>
+              <Text />
+              <CopyToClipboard />
+            </Value>
+          </Grid2>
+          <Grid2 size={6}>
+            <AuthorList data={data} />
+          </Grid2>
+        </Grid2>
+      </CardContent>
+    </Card>
   )
-
-  if (availableData === undefined) {
-    return ''
-  }
-
-  return <Layout layout={editableLayout(layout, editable)} />
 }

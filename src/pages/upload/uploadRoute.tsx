@@ -1,5 +1,3 @@
-import {Typography} from '@mui/material'
-
 import {components} from '../../components/markdown/components'
 import {Route} from '../../components/routing/types'
 import {
@@ -118,14 +116,7 @@ const uploadRoute: Route<UploadRequest, UploadResponse> = {
     process_running: '*',
   },
   lazyComponent: async () => import('./UploadPage'),
-  breadcrumb: ({response}) =>
-    response?.upload_name ? (
-      <Typography sx={{maxWidth: 180, textOverflow: 'ellipsis'}} noWrap>
-        {response?.upload_name}
-      </Typography>
-    ) : (
-      <Typography component='i'>unnamed project</Typography>
-    ),
+  breadcrumb: ({path}) => path,
   onlyRender: ['', 'files/*', 'entries', 'settings'],
   children: [
     uploadOverviewRoute,

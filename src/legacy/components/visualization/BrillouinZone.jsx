@@ -28,10 +28,10 @@ import {
 } from '@mui/icons-material'
 import { BrillouinZoneViewer } from '@lauri-codes/materia'
 import Floatable from './Floatable'
-import NoData from './NoData'
+import {useResizeDetector} from 'react-resize-detector'
+import NoData from '../../../components/editor/NoData'
 import Placeholder from '../visualization/Placeholder'
 import { scale, distance } from '../../utils'
-import { withErrorHandler, withWebGLErrorHandler } from '../ErrorHandler'
 import { Actions, Action } from '../Actions'
 
 /**
@@ -41,7 +41,10 @@ export const bzError = 'Could not load Brillouin zone.'
 const fitMargin = 0.06
 const useStyles = makeStyles((theme) => {
   return {
-    root: {},
+    root: {
+      height: '100%',
+      width: '100%',
+    },
     column: {
       display: 'flex',
       width: '100%',
@@ -58,52 +61,31 @@ const useStyles = makeStyles((theme) => {
       flex: 1,
       zIndex: 0,
       minHeight: 0, // added min-height: 0 to allow the item to shrink to fit inside the container.
-      marginBottom: theme.spacing(2)
+      marginBottom: theme.spacing(2),
     }
   }
 })
 const BrillouinZone = React.memo(({
-  className,
-  classes,
   data,
-  captureName,
+  captureName = 'brillouin_zone',
   'data-testid': testID
 }) => {
   const [fullscreen, setFullscreen] = useState(false)
   const [loading, setLoading] = useState(true)
+  const {width, height, ref} = useResizeDetector()
   const refViewer = useRef(null)
-  const styles = useStyles(classes)
-
-  // In order to properly detect changes in a reference, a reference callback is
-  // used. This is the recommended way to monitor reference changes as a simple
-  // useRef is not guaranteed to update:
-  // https://reactjs.org/docs/hooks-faq.html#how-can-i-measure-a-dom-node
-  const refCanvas = useCallback(node => {
-    if (node === null) {
-      return
-    }
-    if (refViewer.current === null) {
-      return
-    }
-    refViewer.current.changeHostElement(node)
-    refViewer.current.fit(fitMargin)
-    refViewer.current.render()
-  }, [])
+  const styles = useStyles()
 
   // Run only on first render to initialize the viewer.
   const theme = useTheme()
   useEffect(() => {
-    if (!data || refViewer.current) {
+    if (!data || !ref.current || refViewer.current) {
+      setLoading(false)
       return
     }
     refViewer.current = new BrillouinZoneViewer(undefined)
-  }, [data])
-
-  // Called only on first render to load the given structure.
-  useEffect(() => {
-    if (!data) {
-      return
-    }
+    refViewer.current.changeHostElement(ref.current)
+    refViewer.current.fitCanvas()
 
     // Format data from section_k_band into the form used by the viewer
     const basis = scale(data.reciprocal_cell, 1E-10)
@@ -187,8 +169,17 @@ const BrillouinZone = React.memo(({
     refViewer.current.fit(fitMargin)
     refViewer.current.render()
     refViewer.current.saveCameraReset()
+    refViewer.current.render()
     setLoading(false)
-  }, [data, theme])
+  }, [data, theme, ref])
+
+  useEffect(() => {
+    if (refViewer.current && width && height) {
+      refViewer.current.fitCanvas()
+      refViewer.current.fit(fitMargin)
+      refViewer.current.render()
+    }
+  }, [width, height])
 
   const toggleFullscreen = useCallback(() => {
     setFullscreen(!fullscreen)
@@ -206,26 +197,24 @@ const BrillouinZone = React.memo(({
 
   // If data is set explicitly to false, we show the NoData component.
   if (data === false) {
-    return <NoData className={clsx(className, styles.root)}/>
+    return <NoData/>
   }
-
   if (loading) {
     return <Placeholder
       variant="rect"
-      className={clsx(className, styles.root)}
+      className={clsx(styles.root)}
       data-testid={`${testID}-placeholder`}
     />
   }
-
   return <Floatable
     data-testid={testID}
-    className={clsx(styles.root, className)}
+    className={clsx(styles.root)}
     float={fullscreen}
     onFloat={toggleFullscreen}
   >
-    <div className={styles.column}>
+   <div className={styles.column}>
       {fullscreen && <Typography variant="h6">Brillouin zone</Typography>}
-      <div className={styles.canvas} ref={refCanvas}/>
+      <div className={styles.canvas} ref={ref}/>
       <div className={styles.header}>
         <Actions>
           <Action tooltip='Reset view' onClick={handleReset}>
@@ -252,12 +241,6 @@ BrillouinZone.propTypes = {
     PropTypes.oneOf([false, undefined]) // False for NoData, undefined for Placeholder
   ]),
   captureName: PropTypes.string, // Name of the file that the user can download
-  classes: PropTypes.object,
-  className: PropTypes.string,
-  'data-testid': PropTypes.string
-}
-BrillouinZone.defaultProps = {
-  captureName: 'brillouin_zone'
 }
 
-export default withWebGLErrorHandler(withErrorHandler(bzError)(BrillouinZone))
+export default BrillouinZone

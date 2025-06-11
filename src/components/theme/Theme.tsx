@@ -8,7 +8,6 @@ import {
 import React, {ReactNode, useMemo, useState} from 'react'
 
 import {SxProps} from '../../utils/types'
-import {CardItemProps} from '../layout/CardItem'
 import {NavAboutProps} from '../navigation/NavAbout'
 import {NavItemProps} from '../navigation/NavItem'
 import Link from '../routing/Link'
@@ -31,13 +30,11 @@ declare module '@mui/material/styles' {
   interface ComponentNameToClassKey {
     NavItem: 'root'
     NavAbout: 'root'
-    CardItem: 'root' | 'standard' | 'highlighted'
   }
 
   interface ComponentsPropsList {
     NavItem: Partial<NavItemProps>
     NavAbout: Partial<NavAboutProps>
-    CardItem: Partial<CardItemProps>
   }
 
   interface Components {
@@ -50,11 +47,6 @@ declare module '@mui/material/styles' {
       defaultProps?: ComponentsPropsList['NavAbout']
       styleOverrides?: ComponentsOverrides<Theme>['NavAbout']
       variants?: ComponentsVariants['NavAbout']
-    }
-    CardItem?: {
-      defaultProps?: ComponentsPropsList['CardItem']
-      styleOverrides?: ComponentsOverrides<Theme>['CardItem']
-      variants?: ComponentsVariants['CardItem']
     }
   }
 

@@ -1,17 +1,12 @@
-import path from 'path-browserify'
 import {useCallback, useMemo} from 'react'
 
-import useArchive, {getArchive} from '../../components/archive/useArchive'
+import useArchive from '../../components/archive/useArchive'
 import {getIndexedKey} from '../../components/routing/loader'
-import {Route} from '../../components/routing/types'
+import {Route, RouteMatch} from '../../components/routing/types'
 import useDataForRoute, {
   UseDataForRouteParams,
 } from '../../components/routing/useDataForRoute'
-import {
-  EntryMetadataRequest,
-  EntryRequest,
-  MSectionRequest,
-} from '../../models/graphRequestModels'
+import {EntryRequest, MSectionRequest} from '../../models/graphRequestModels'
 import {
   EntryResponse,
   GraphResponse,
@@ -28,7 +23,7 @@ export const archiveRequest = {
   m_request: {
     directive: 'plain',
     include_definition: 'both',
-    depth: 6,
+    depth: 1,
   },
   m_def: mDefRequest,
 } as MSectionRequest
@@ -127,27 +122,11 @@ export type EntrySearch = {
 const entryRoute: Route<EntryRequest, EntryResponse, EntrySearch> = {
   routeId: 'uploads/entry',
   path: ':entryId',
-  // TODO The function should not be necessary, but some buggy thing is modifying the
-  // request. With the function we force to recreate the request object every time.
-  request: () => ({
-    mainfile_path: '*',
-    entry_id: '*',
-    upload_id: '*',
-    process_status: '*',
-    entry_create_time: '*',
-    complete_time: '*',
-    parser_name: '*',
-    metadata: {
-      entry_name: '*',
-      references: '*',
-      authors: '*',
-      datasets: '*',
-    } as EntryMetadataRequest,
-    archive: {...archiveRequest},
-  }),
+  overrideRequest: true,
+  requestPath: (match, index) => `entries/${match[index].path}`,
+  initialEntryId: (route: RouteMatch) => route.params.entryId as string,
   lazyComponent: async () => import('./EntryPage'),
-  renderWithPathAsKey: true,
-  breadcrumb: ({response}) => path.basename(response?.mainfile_path as string),
+  breadcrumb: ({path}) => path,
   validateSearch: ({rawSearch}) => ({
     preview: rawSearch.preview === 'true',
     layout: rawSearch.layout,
@@ -167,19 +146,27 @@ const entryRoute: Route<EntryRequest, EntryResponse, EntrySearch> = {
     {
       routeId: 'entry/logs',
       path: 'logs',
+      requestPath: (match, index) => `entries/${match[index - 1].path}`,
+      request: () => {
+        return {
+          archive: {
+            processing_logs: '*',
+          },
+        }
+      },
       breadcrumb: <b>logs</b>,
       lazyComponent: async () => import('./EntryLogs'),
     },
   ],
-  onFetch: ({match, request, response, fullResponse}) => {
-    if (request?.archive === undefined || response?.archive === undefined) {
-      return
-    }
-    const entryId = match.path
-    const archive = getArchive(entryId)
-    archive.startUpdate(request.archive, true)
-    archive.commitUpdate(response.archive, fullResponse as GraphResponse)
-  },
+  // onFetch: ({match, request, response, fullResponse}) => {
+  //   if (request?.archive === undefined || response?.archive === undefined) {
+  //     return
+  //   }
+  //   const entryId = match.path
+  //   const archive = getArchive(entryId)
+  //   archive.startUpdate(request.archive, true)
+  //   archive.commitUpdate(response.archive, fullResponse as GraphResponse)
+  // },
 }
 
 export default entryRoute

@@ -19,7 +19,7 @@ import React, { } from 'react'
 import PropTypes from 'prop-types'
 import { SectionTable } from '../Quantity'
 import { withErrorHandler } from '../ErrorHandler'
-import NoData from './NoData'
+import NoData from '../../../components/editor/NoData'
 import Placeholder from './Placeholder'
 import useUnitContext from '../../../components/units/useUnitContext'
 

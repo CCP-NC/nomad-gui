@@ -1,4 +1,4 @@
-import _ from 'lodash'
+import _, {isEmpty} from 'lodash'
 import {User} from 'oidc-client-ts'
 
 import {graphApi} from '../../utils/api'
@@ -59,12 +59,18 @@ export function getResponsesForRoute(
   response: JSONObject,
 ): (JSONObject | undefined)[] {
   let parentPath: string | undefined
-  const requestPaths: (string | undefined)[] = match.map((match) => {
-    const path = getRequestPath(match, parentPath)
+  let requestPaths: (string | undefined)[] = []
+  match.forEach((iMatch, index) => {
+    // Reset parent path if the route overrides the request
+    if (iMatch.route.overrideRequest) {
+      requestPaths = Array(index).fill(undefined)
+      parentPath = ''
+    }
+    const path = getRequestPath(match, index, parentPath)
     if (path !== undefined) {
       parentPath = path
     }
-    return path
+    requestPaths.push(path)
   })
   return requestPaths.map((path, index) => {
     if (path === undefined) {
@@ -86,28 +92,20 @@ export function getResponsesForRoute(
 }
 
 function getRequestPath(
-  match: RouteMatch,
+  match: RouteMatch[],
+  index: number,
   parentPath?: string,
 ): string | undefined {
-  if (match.route.requestPath) {
-    if (typeof match.route.requestPath === 'string') {
-      return match.route.requestPath
-    } else {
-      return match.route.requestPath({
-        ...match,
-        search: match.search as DefaultSearch,
-      })
-    }
+  const {route} = match[index]
+
+  if (route.requestPath) {
+    return typeof route.requestPath === 'string'
+      ? route.requestPath
+      : route.requestPath(match, index)
   }
-  const key = getRequestKey(match)
-  if (key === '') {
-    return parentPath
-  }
-  if (parentPath === undefined) {
-    return key
-  } else {
-    return `${parentPath}/${key}`
-  }
+
+  const key = getRequestKey(match[index])
+  return key === '' ? parentPath : parentPath ? `${parentPath}/${key}` : key
 }
 
 function getRequestKey(match: RouteMatch) {
@@ -128,11 +126,16 @@ export function createRequestForRoute(
   getRequest: (match: RouteMatch, index: number) => JSONObject | undefined,
   routeRequests?: JSONObject[],
 ): JSONObject {
-  const requests: {[path: string]: JSONObject} = {}
+  let requests: {[path: string]: JSONObject} = {}
   let parentPath: string | undefined
-  match.forEach((match, index) => {
-    const request = getRequest(match, index)
-    const path = getRequestPath(match, parentPath)
+
+  match.forEach((iMatch, index) => {
+    const request = getRequest(iMatch, index)
+    const path = getRequestPath(match, index, parentPath)
+    // Reset requests if the route overrides the request
+    if (iMatch.route.overrideRequest) {
+      requests = {}
+    }
     if (request) {
       assert(path !== undefined, 'Request for empty paths are not supported.')
       requests[path] = request
@@ -159,6 +162,36 @@ export function createRequestForRoute(
   return rootRequest
 }
 
+type Entries = Record<string, {entry_id: string; [key: string]: unknown}>
+
+export function addEntryIdToResponse(
+  matches: RouteMatch[],
+  response: JSONObject & {entries?: Entries},
+): boolean {
+  // Grab the first RouteMatch whose route defines `initialEntryId`
+  const matchWithEntry = matches.find(
+    (m) => typeof m.route.initialEntryId === 'function',
+  )
+  const entryId = matchWithEntry?.route.initialEntryId?.(matchWithEntry)
+
+  if (!entryId) return false
+
+  // If we already have entries, ensure there is exactly one and update it
+  const existingEntries = response.entries
+  if (existingEntries) {
+    const entryObjs = Object.values(existingEntries)
+
+    if (entryObjs.length !== 1) return false
+
+    entryObjs[0].entry_id = entryId
+    return true
+  }
+
+  // Otherwise create a new single-entry map
+  response.entries = {[entryId]: {entry_id: entryId}}
+  return true
+}
+
 export default function loader(
   match: RouteMatch[],
   user?: User,
@@ -167,13 +200,11 @@ export default function loader(
     response?: JSONObject
   } = {},
 ): (() => Promise<LoaderResult>) | undefined {
-  let isEmpty = true
   function getRequest(routeMatch: RouteMatch) {
     if (!routeMatch.route.request) {
       return
     }
     const request = routeMatch.route.request
-    isEmpty = false
     if (typeof request === 'function') {
       return request({
         ...routeMatch,
@@ -185,32 +216,40 @@ export default function loader(
 
   const routeRequests = [] as JSONObject[]
   const request = createRequestForRoute(match, getRequest, routeRequests)
+  const emptyRequest = isEmpty(request)
 
-  if (isEmpty) {
+  // Helper to build and return the loader result.
+  const buildLoaderResult = (response: JSONObject): LoaderResult => ({
+    routeResponses: getResponsesForRoute(match, response),
+    routeRequests: routeRequests,
+    request,
+    response,
+  })
+
+  // Handle the case where no request is defined.
+  if (emptyRequest) {
+    const response: JSONObject = {}
+    if (addEntryIdToResponse(match, response)) {
+      return async () => buildLoaderResult(response)
+    }
     return
   }
 
   return async () => {
-    // Some route changes do not change the request, so we can reuse the last
-    // response.
-    let response: JSONObject
-    if (_.isEqual(request, cache.request) && cache.response) {
-      response = cache.response
-    } else {
-      response = (await graphApi(request, user)) as JSONObject
-    }
+    // Reuse the cached response if the request has not changed.
+    const response: JSONObject =
+      _.isEqual(request, cache.request) && cache.response
+        ? cache.response
+        : ((await graphApi(request, user)) as JSONObject)
+
+    addEntryIdToResponse(match, response)
     cache.request = request
     cache.response = response
-    // TODO We should only resolve m_defs in archive data and not in uploads,
-    // entries, files, etc. Currently we apply this to all and the complete
-    // responses no matter what they are.
+
+    // TODO: Limit m_defs resolution only to archive data.
     resolveAllMDefs(response)
     removeInternalRefs(response)
-    return {
-      routeResponses: getResponsesForRoute(match, response as JSONObject),
-      routeRequests: routeRequests,
-      request,
-      response,
-    }
+
+    return buildLoaderResult(response)
   }
 }

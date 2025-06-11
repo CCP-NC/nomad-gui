@@ -289,7 +289,10 @@ export type Route<
    */
   requestPath?:
     | string
-    | ((locationData: RouteMatch<Request, Response, Search>) => string)
+    | ((
+        match: RouteMatch<Request, Response, Search>[],
+        index: number,
+      ) => string)
 
   /**
    * An optional request or function that produces a request. The request
@@ -304,6 +307,12 @@ export type Route<
     | ((
         locationData: RouteMatch<Request, Response, Search>,
       ) => DefaultToObject<Request>)
+
+  /**
+   * Whether the given request should completely override any requests coming from the
+   * parent.
+   */
+  overrideRequest?: boolean
 
   /**
    * An optional function that transforms the response data. The transformed
@@ -340,4 +349,12 @@ export type Route<
    * Whether the component rendered by this route should be cached.
    */
   cache?: boolean
+
+  /**
+   * An optional function that produces an entry id that is added to the
+   * response to initialize the archive. TODO: This is only used because it is
+   * very hard to otherwise delay the creation of an archive with the current
+   * routing design.
+   */
+  initialEntryId?: (route: RouteMatch) => string
 }

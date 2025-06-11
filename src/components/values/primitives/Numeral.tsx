@@ -273,6 +273,7 @@ export default function Numeral({options, ...props}: NumeralProps) {
       />
       {showUnit && (
         <Unit
+          label={undefined}
           unit={unit}
           displayUnit={displayUnit}
           displayUnitLocked={showEdit ? displayUnitLocked : undefined}

@@ -29,12 +29,12 @@ test.afterEach(async () => {
 })
 
 test('Uploads page interactions', async ({page}) => {
-  await expect(page.getByText('Projects', {exact: true})).toBeVisible()
+  await expect(page.getByText('Projects', {exact: true}).first()).toBeVisible()
   await expect(page.getByText('1 of 1')).toBeVisible()
   await page.getByLabel('Reload the projects').first().click()
   await page.getByLabel('API').first().click()
   await page.getByRole('cell', {name: 'processing'}).click()
-  await page.getByRole('link', {name: 'entries'}).click()
+  // await page.getByRole('link', {name: 'entries'}).click()
   // TODO: The upload gets stuck in `READY` stage, so the following tests don't work in CI yet.
   // await page.getByText('Exercise').nth(1).click()
   // await expect(

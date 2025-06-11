@@ -1,6 +1,6 @@
 import ArrowBackIcon from '@mui/icons-material/ChevronLeft'
-import {Box, Button, Typography, styled} from '@mui/material'
-import {PropsWithChildren} from 'react'
+import {Box, Button, Stack, Typography} from '@mui/material'
+import {PropsWithChildren, ReactNode} from 'react'
 
 import Link from '../../components/routing/Link'
 import Text from '../values/primitives/Text'
@@ -8,22 +8,11 @@ import useSelect from './useSelect'
 
 export type NavAboutProps = {
   label: string
-  title: string
+  title?: string
   overviewUrl?: string
   selectUrl?: string
+  icon?: ReactNode
 } & PropsWithChildren
-
-const NavAboutRoot = styled(Box, {
-  name: 'NavAbout',
-  slot: 'root',
-})(({theme}) => ({
-  padding: theme.spacing(1),
-  paddingLeft: theme.spacing(2),
-  paddingRight: theme.spacing(2),
-  marginLeft: theme.spacing(1),
-  marginRight: theme.spacing(1),
-  borderRadius: theme.spacing(1),
-}))
 
 export default function NavAbout({
   label,
@@ -31,23 +20,37 @@ export default function NavAbout({
   overviewUrl,
   selectUrl,
   children,
+  icon,
 }: NavAboutProps) {
   const {isPage} = useSelect()
 
   return (
-    <NavAboutRoot>
-      <Typography variant='overline'>{label}</Typography>
-      <Box sx={{marginBottom: 1, marginTop: 0.5}}>
-        <Text
-          value={title}
-          fullWidth
-          sx={{
-            color: (theme) => theme.palette.primary.main,
-            fontWeight: 'bold',
-            fontSize: '1.2rem',
-          }}
-        />
-      </Box>
+    <Box
+      sx={{
+        padding: 0.5,
+        paddingLeft: 2,
+        paddingRight: 2,
+        marginLeft: 1,
+        marginRight: 1,
+      }}
+    >
+      <Stack direction='row' sx={{justifyContent: 'space-between'}}>
+        <Typography variant='button'>{label}</Typography>
+        {icon || null}
+      </Stack>
+      {title && (
+        <Box sx={{marginBottom: 1, marginTop: 0.5}}>
+          <Text
+            value={title}
+            fullWidth
+            sx={{
+              color: (theme) => theme.palette.primary.main,
+              fontWeight: 'bold',
+              fontSize: '1.2rem',
+            }}
+          />
+        </Box>
+      )}
       <Box
         sx={{
           display: 'flex',
@@ -64,9 +67,9 @@ export default function NavAbout({
           startIcon={<ArrowBackIcon />}
           component={Link}
           to={isPage ? overviewUrl : selectUrl}
-          variant='contained'
+          variant='text'
         >{`go to ${label}${isPage ? ' overview' : ''}`}</Button>
       )}
-    </NavAboutRoot>
+    </Box>
   )
 }

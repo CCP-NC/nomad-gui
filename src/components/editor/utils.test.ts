@@ -1,6 +1,11 @@
+import {EntryMetadataResponse} from '../../models/graphResponseModels'
+import {Condition} from '../layout/ConditionItem'
+import {LayoutItem} from '../layout/Layout'
+import {Text} from '../layout/TextItem'
 import {SubSection} from './SubSectionEditor'
 import {
   calculateRequestFromLayout,
+  compileLayout,
   defaultSubSectionRequest,
   mergeRequests,
 } from './utils'
@@ -25,11 +30,11 @@ describe('calculateRequestFromLayout', async () => {
         children: [
           {
             type: 'quantity',
-            property: 'nested.test_quantity1',
+            property: 'nested/test_quantity1',
           },
           {
             type: 'quantity',
-            property: 'nested.test_quantity2',
+            property: 'nested/test_quantity2',
           },
         ],
       },
@@ -146,5 +151,165 @@ describe('mergeRequests', () => {
       mergeRequests(current, request)
       expect(current).toEqual(expected)
     }
+  })
+})
+
+describe('compileLayout', () => {
+  it('should return undefined if layout is undefined', () => {
+    expect(
+      compileLayout(undefined, {} as EntryMetadataResponse),
+    ).toBeUndefined()
+  })
+
+  it('should return undefined if index is undefined', () => {
+    expect(
+      compileLayout({type: 'text', content: 'Hello'}, undefined),
+    ).toBeUndefined()
+  })
+
+  it('should return the layout unchanged if it is not a condition and has no children', () => {
+    const layout = {type: 'text', content: 'Hello'} as Text
+    const index = {} as EntryMetadataResponse
+    expect(compileLayout(layout, index)).toEqual(layout)
+  })
+
+  it('should filter out condition layouts when query does not match', () => {
+    const layout = {
+      type: 'condition',
+      query: {'entry.metadata.entry_id:any': ['test-id']},
+      children: [{type: 'text', content: 'Will not be shown'}],
+    } as Condition
+    const index = {
+      entry: {metadata: {entry_id: 'different-id'}},
+    } as unknown as EntryMetadataResponse
+
+    expect(compileLayout(layout, index)).toBeUndefined()
+  })
+
+  it('should include condition layouts when query matches', () => {
+    const childLayout = {type: 'text', text: 'Will be shown'}
+    const layout = {
+      type: 'condition',
+      query: {'entry.metadata.entry_id:any': ['test-id']},
+      children: [childLayout],
+    } as Condition
+    const index = {
+      entry: {metadata: {entry_id: 'test-id'}},
+    } as unknown as EntryMetadataResponse
+
+    expect(compileLayout(layout, index)).toEqual(childLayout)
+  })
+
+  it('should recursively compile children in container layouts', () => {
+    const layout = {
+      type: 'container',
+      children: [
+        {type: 'text', content: 'First child'},
+        {
+          type: 'condition',
+          query: {'entry.metadata.entry_id:any': ['test-id']},
+          children: [{type: 'text', content: 'Matching child'}],
+        },
+        {
+          type: 'condition',
+          query: {'entry.metadata.entry_id:any': ['different-id']},
+          children: [{type: 'text', content: 'Non-matching child'}],
+        },
+      ],
+    } as LayoutItem
+
+    const index = {
+      entry: {metadata: {entry_id: 'test-id'}},
+    } as unknown as EntryMetadataResponse
+
+    expect(compileLayout(layout, index)).toEqual({
+      type: 'container',
+      children: [
+        {type: 'text', content: 'First child'},
+        {type: 'text', content: 'Matching child'},
+        // Non-matching child is filtered out
+      ],
+    })
+  })
+
+  it('should handle complex nested structures with conditions', () => {
+    const layout = {
+      type: 'container',
+      children: [
+        {
+          type: 'condition',
+          query: {'entry.metadata.entry_name:any': ['test-name']},
+          children: [
+            {
+              type: 'container',
+              children: [
+                {type: 'text', text: 'Nested text'},
+                {
+                  type: 'condition',
+                  query: {'entry.metadata.entry_id:any': ['test-id']},
+                  children: [{type: 'band_structure'}],
+                },
+              ],
+            },
+          ],
+        },
+        {type: 'material'},
+      ],
+    } as LayoutItem
+
+    const index = {
+      entry: {
+        metadata: {
+          entry_name: 'test-name',
+          entry_id: 'test-id',
+        },
+      },
+    } as unknown as EntryMetadataResponse
+
+    const compiled = compileLayout(layout, index)
+
+    expect(compiled).toEqual({
+      type: 'container',
+      children: [
+        {
+          type: 'container',
+          children: [
+            {type: 'text', text: 'Nested text'},
+            {
+              type: 'band_structure',
+              request: {
+                results: {
+                  properties: {
+                    electronic: {
+                      band_structure_electronic: {
+                        segment: {
+                          m_request: {
+                            directive: 'resolved',
+                            exclude: ['occupations'],
+                          },
+                        },
+                        reciprocal_cell: {
+                          m_request: {
+                            directive: 'resolved',
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          ],
+        },
+        {
+          type: 'material',
+          request: {
+            results: {
+              material: '*',
+            },
+          },
+        },
+      ],
+    })
   })
 })

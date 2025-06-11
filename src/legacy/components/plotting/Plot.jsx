@@ -43,15 +43,17 @@ import {useResizeDetector} from 'react-resize-detector'
 
 import useRoute from '../../../components/routing/useRoute'
 import {mergeObjects} from '../../utils'
+import {getPlotlyTemplate} from './template'
 import {Action, Actions} from '../Actions'
 import Floatable from '../visualization/Floatable'
-import NoData from '../visualization/NoData'
+import NoData from '../../../components/editor/NoData'
 import Placeholder from '../visualization/Placeholder'
 
 /**
  * Component that produces a highly customized Plotly.js graph. We are using the
  * vanilla JS Plotly library to achieve the most customizability.
  */
+const SPACING = 8
 const useStyles = makeStyles((theme) => {
   return {
     root: {
@@ -60,7 +62,7 @@ const useStyles = makeStyles((theme) => {
       position: 'relative',
     },
     footer: {
-      paddingRight: theme.spacing(1),
+      paddingRight: SPACING,
       display: 'flex',
       flexDirection: 'row',
       zIndex: 1,
@@ -119,7 +121,6 @@ const Plot = React.memo(
         className,
         classes,
         placeHolderStyle,
-        noDataStyle,
         warning,
         onRelayout,
         onRedraw,
@@ -147,6 +148,7 @@ const Plot = React.memo(
       const attach = useRef()
       const [sizeReady, setSizeReady] = useState(false)
       const [loading, setLoading] = useState(true)
+      // const [loadingFloat, setLoadingFloat] = useState(false)
       const margins = useRef()
       const {navigate} = useRoute()
       const {height, width, ref} = useResizeDetector()
@@ -176,9 +178,6 @@ const Plot = React.memo(
       }, [capture, ratio])
 
       const styles = useStyles({classes: classes})
-      if (noDataStyle) {
-        styles.nodata = noDataStyle
-      }
       if (placeHolderStyle) {
         styles.placeholder = placeHolderStyle
       }
@@ -217,7 +216,7 @@ const Plot = React.memo(
           layout?.template?.title?.text ||
           layout?.annotations?.some((item) => item?.text)
         const gridColor = theme.palette.mode === 'dark' ? '#333' : '#ddd'
-        const borderColor = theme.palette.mode === 'dark' ? '#666' : '#333'
+        const borderColor = theme.palette.mode === 'dark' ? '#999' : '#666'
         const legendBgColor =
           theme.palette.mode === 'dark'
             ? alpha('#fff', 0.1)
@@ -227,16 +226,18 @@ const Plot = React.memo(
           hovermode: false,
           showlegend: false,
           autosize: false,
-          template: theme.palette.mode === 'dark' ? 'plotly_dark' : 'plotly_white',
-          plot_bgcolor: theme.palette.background.highlight,
-          paper_bgcolor: theme.palette.background.highlight,
+          // template: theme.palette.mode === 'dark' ? 'plotly_dark' : 'plotly_white',
+          template: getPlotlyTemplate(theme),
+          paper_bgcolor: 'rgba(0,0,0,0)',
+          plot_bgcolor: 'rgba(0,0,0,0)',
+          // plot_bgcolor: theme.palette.background.highlight,
           // There is extra space reserved for the top and bottom margins so that
           // automargin does not make the plot jump around too much.
           margin: {
-            l: theme.spacing(4),
-            r: theme.spacing(1.5),
-            t: theme.spacing(withTitle ? 5 : 1),
-            b: theme.spacing(6),
+            l: 4 * SPACING,
+            r: 1.5 * SPACING,
+            t: (withTitle ? 5 : 1) * SPACING,
+            b: 6 * SPACING,
           },
           title: {
             font: {
@@ -445,10 +446,12 @@ const Plot = React.memo(
                 // together with the relayout
                 Plotly.relayout(canvasRef.current, layout)
                 fixMargins()
+                setLoading(false)
               })
             } else {
               Plotly.relayout(canvasRef.current, layout)
               fixMargins()
+              setLoading(false)
             }
           }
         }
@@ -613,6 +616,7 @@ const Plot = React.memo(
 
       // Handles float change
       const handleFloat = useCallback(() => {
+        setLoading(true)
         saveLayout()
         setFloat(!float)
       }, [float, saveLayout])
@@ -671,10 +675,7 @@ const Plot = React.memo(
           )
         } else if (data === false) {
           return (
-            <NoData
-              classes={{placeholder: styles.nodata}}
-              data-testid={`${testID}-nodata`}
-            />
+            <NoData/>
           )
         }
         return null
@@ -791,7 +792,6 @@ Plot.propTypes = {
   className: PropTypes.string,
   classes: PropTypes.object,
   placeHolderStyle: PropTypes.string, // The CSS class to apply for the Placeholder component.
-  noDataStyle: PropTypes.string, // The CSS class to apply for the NoData component.
   floatTitle: PropTypes.string, // The title of the plot shown in floating mode
   metaInfoLink: PropTypes.string, // A link to the metainfo definition
   warning: PropTypes.string, // Optional message displayed under a warning icon on the top-left corner of the element.

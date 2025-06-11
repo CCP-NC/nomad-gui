@@ -46,6 +46,7 @@ const DOS = React.memo(({
   // Merge custom layout with default layout
   const initialLayout = useMemo(() => {
     const defaultLayout = {
+      margin: {t: 5},
       xaxis: {
         showexponent: 'first',
         autorange: false,
@@ -106,7 +107,6 @@ const DOS = React.memo(({
       layout={finalLayout}
       floatTitle="Density of states"
       warning={normalizedToHOE === false ? msgNormalizationWarning : null}
-      metaInfoLink={data ? data[0]?.m_path : null}
       data-testid={testID}
       className={className}
       actions={
@@ -171,10 +171,7 @@ export default withErrorHandler('Could not load density of states.')(DOS)
 /**
  * Given index and archive, resolves the data for plotting the DOS.
  */
-export function resolveDosNew(properties, archive, pattern, resolveRef) {
-  // Return undefined if property not available
-  if (!properties.has('dos_electronic_new')) return false
-
+export function resolveDosNew(archive, pattern, resolveRef) {
   // Resolve the final data once archive is here
   let dosReferences = archive?.results?.properties?.electronic?.dos_electronic_new || []
   if (!Array.isArray(dosReferences)) dosReferences = [dosReferences]
@@ -221,16 +218,15 @@ export function resolveDosNew(properties, archive, pattern, resolveRef) {
  * Given index and archive, resolves the data for plotting the old DOS. This will eventually
  * be deprecated and fully replaced with resolveDosNew().
  */
-export function resolveDosOld(properties, archive, pattern, resolveRef) {
-  // Return undefined if property not available
-  if (!properties.has('dos_electronic')) return false
-
+export function resolveDosOld(archive, pattern, resolveRef) {
   // Resolve the final data once archive is here
   let dosReferences = archive?.results?.properties?.electronic?.dos_electronic || []
   if (!Array.isArray(dosReferences)) dosReferences = [dosReferences]
   const dos = []
   for (const reference of dosReferences) {
-    const d = {version: 'old'}
+    const d = {
+      version: 'old'
+    }
     const match = reference.energies.match(pattern)
     const path = match ? match[2] : reference.energies
     const totalPath = match ? reference.total.map(ref => ref.match(pattern)[2]) : reference.total
