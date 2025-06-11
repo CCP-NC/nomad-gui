@@ -75,7 +75,7 @@ export type EnumType = {
   type_data: string[]
 }
 export type UserType = {
-  type_kind: 'User'
+  type_kind: 'User' | 'Author'
   type_data?: string
 }
 export type Type =

@@ -14,6 +14,8 @@ import ContainerProps from '../containers/ContainerProps'
 import List, {DynamicListProps} from '../containers/List'
 import Matrix, {DynamicMatrixProps} from '../containers/Matrix'
 import Value, {DynamicValueProps} from '../containers/Value'
+import Author, {AuthorProps} from '../primitives/Author'
+import Autocomplete, {AutocompleteProps} from '../primitives/Autocomplete'
 import Boolean, {DynamicBooleanProps} from '../primitives/Boolean'
 import Datetime, {DynamicDatetimeProps} from '../primitives/Datetime'
 import EnumRadio, {DynamicEnumProps} from '../primitives/EnumRadio'
@@ -33,8 +35,7 @@ import SectionReference, {
 } from '../primitives/SectionReference'
 import Text, {DynamicTextProps} from '../primitives/Text'
 
-// TODO: ActionEditQuantity, SliderEditQuantity, UserEditQuantity, AutocompleteEditQuantity, AuthorEditQuantity
-// ReferenceEditQuantity, QueryEditQuantity
+// TODO: ActionEditQuantity, QueryEditQuantity
 export type ELNComponent =
   | 'StringEditQuantity'
   | 'URLEditQuantity'
@@ -47,6 +48,8 @@ export type ELNComponent =
   | 'DateEditQuantity'
   | 'TimeEditQuantity'
   | 'RichTextEditQuantity'
+  | 'AuthorEditQuantity'
+  | 'AutocompleteEditQuantity'
 
 export type ValidateFunction<Value> = Required<
   ContainerProps<Value>
@@ -179,6 +182,16 @@ const elnComponentMapping: Record<
   DateTimeEditQuantity: () => ({Datetime: {variant: 'datetime'}}),
   DateEditQuantity: () => ({Datetime: {variant: 'datetime'}}),
   TimeEditQuantity: () => ({Datetime: {variant: 'datetime'}}),
+  AuthorEditQuantity: (type) => ({
+    Author: {
+      layout: type?.type_kind === 'Author' ? 'Author' : 'User',
+    },
+  }),
+  AutocompleteEditQuantity: (type) => ({
+    Autocomplete: {
+      values: (type?.type_kind === 'enum' ? type.type_data : []) as string[],
+    },
+  }),
 }
 
 function getPrimitiveOrPrimitiveKey(
@@ -340,6 +353,13 @@ export function createDynamicComponentSpec(quantity: Quantity): {
   return {component, validate}
 }
 
+/**
+ * Returns a validation function based on the specified component type.
+ *
+ * @param component - The type of the component for which the validation function is needed.
+ * @param annotations - Optional annotations that may contain additional validation rules.
+ * @returns A validation function that validates the value based on the component type and annotations.
+ */
 export function getValidate<Value>(
   component: ELNComponent,
   annotations?: JSONObject,
@@ -370,6 +390,8 @@ const primitiveComponents = {
   JsonData,
   FileReference,
   SectionReference,
+  Author,
+  Autocomplete,
 }
 
 export type PrimitiveKey = keyof typeof primitiveComponents
@@ -409,6 +431,8 @@ export type Primitives = Partial<{
   JsonData: DynamicJsonDataProps & DynamicValueProps
   FileReference: DynamicFileReferenceProps & DynamicValueProps
   SectionReference: DynamicSectionReferenceProps & DynamicValueProps
+  Author: AuthorProps & DynamicValueProps
+  Autocomplete: AutocompleteProps & DynamicValueProps
 }>
 
 export type Containers = Partial<{
