@@ -90,15 +90,14 @@ function PageScrollableContent({
             <Container
               disableGutters
               maxWidth={fullwidth ? false : 'lg'}
-              sx={
-                fullheight
-                  ? {
-                      height: '100%',
-                      display: 'flex',
-                      flexDirection: 'column',
-                    }
-                  : undefined
-              }
+              sx={{
+                mb: 7, // leave space for ScrollTop
+                ...(fullheight && {
+                  height: '100%',
+                  display: 'flex',
+                  flexDirection: 'column',
+                }),
+              }}
             >
               {children}
             </Container>
