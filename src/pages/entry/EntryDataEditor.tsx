@@ -2,7 +2,7 @@ import {useCallback, useState} from 'react'
 
 import {useArchiveProperty} from '../../components/archive/useArchive'
 import {Layout, LayoutItem} from '../../components/layout/Layout'
-import withErrorBoundary from '../../components/withErrorBoundary'
+import withErrorBoundary from '../../components/misc/withErrorBoundary'
 import EditorDevTools from './EntryDataEditorDevTools'
 
 export type EntryDataEditorProps = {

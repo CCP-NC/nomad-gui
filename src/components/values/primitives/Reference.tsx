@@ -3,7 +3,7 @@ import {useCallback, useEffect} from 'react'
 
 import useLocalState from '../../../hooks/useLocalState'
 import {assert} from '../../../utils/utils'
-import {Edit, Open} from '../../icons'
+import {Edit, Open} from '../../misc/icons'
 import {SelectDialogButton} from '../../navigation/Select'
 import {SelectOptions} from '../../navigation/useSelect'
 import Link from '../../routing/Link'

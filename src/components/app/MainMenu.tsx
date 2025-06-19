@@ -13,7 +13,14 @@ import * as React from 'react'
 import {UploadsMainMenuItem} from '../../pages/uploads/UploadsPage'
 import {SxProps} from '../../utils/types'
 import useDevTools from '../devTools/useDevTools'
-import {Analyze, Dev, Explore, Group, Menu, ToggleColorMode} from '../icons'
+import {
+  Analyze,
+  Dev,
+  Explore,
+  Group,
+  Menu,
+  ToggleColorMode,
+} from '../misc/icons'
 import Link from '../routing/Link'
 import useRoute from '../routing/useRoute'
 import {Logo} from '../theme/Theme'

@@ -1,7 +1,7 @@
 import {IconButton} from '@mui/material'
 import {useCallback} from 'react'
 
-import {Edit, View} from '../../icons'
+import {Edit, View} from '../../misc/icons'
 import PrimitiveProps from '../primitives/PrimitiveProps'
 import useProps from '../utils/useProps'
 import Action, {ActionProps} from './Action'

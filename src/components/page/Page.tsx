@@ -15,7 +15,7 @@ import {useScroll} from 'react-use'
 
 import {SxProps} from '../../utils/types'
 import MainMenu from '../app/MainMenu'
-import {ArrowUp, Menu} from '../icons'
+import {ArrowUp, Menu} from '../misc/icons'
 import Breadcrumbs from '../navigation/Breadcrumbs'
 import usePage, {pageContext} from './usePage'
 

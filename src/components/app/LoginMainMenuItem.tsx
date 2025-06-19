@@ -14,7 +14,7 @@ import {hasAuthParams} from 'react-oidc-context'
 
 import config from '../../config'
 import useAuth from '../../hooks/useAuth'
-import {Login, Logout, Profile} from '../icons'
+import {Login, Logout, Profile} from '../misc/icons'
 import {MainMenuItem, MainMenuItemProps} from './MainMenu'
 
 export function LoginMainMenuItem(props: Partial<MainMenuItemProps>) {

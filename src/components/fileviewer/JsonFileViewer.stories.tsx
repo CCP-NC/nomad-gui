@@ -3,7 +3,7 @@ import type {Meta, StoryObj} from '@storybook/react'
 import JsonFileViewer from './JsonFileViewer'
 
 const meta = {
-  title: 'Components/fileviewer/JsonFileViewer',
+  title: 'components/fileviewer/JsonFileViewer',
   component: JsonFileViewer,
   tags: ['autodocs'],
   parameters: {

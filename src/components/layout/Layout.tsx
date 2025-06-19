@@ -13,8 +13,6 @@ import Grid, {Grid2Props as GridProps, GridSize} from '@mui/material/Grid2'
 import React, {PropsWithChildren, useCallback, useMemo, useState} from 'react'
 
 import {MSectionRequest} from '../../models/graphRequestModels'
-import ErrorBoundary from '../ErrorBoundary'
-import ExpandMore from '../ExpandMore'
 import BandStructureViewer, {BandStructure} from '../editor/BandStructureViewer'
 import BrillouinZoneViewer, {BrillouinZone} from '../editor/BrillouinZoneViewer'
 import DOSViewer, {DOS} from '../editor/DOSViewer'
@@ -34,6 +32,8 @@ import SubSectionTableEditor, {
   SubSectionTable,
 } from '../editor/SubSectionTableEditor'
 import {layoutPropsContext} from '../layout/useLayoutProps'
+import ErrorBoundary from '../misc/ErrorBoundary'
+import ExpandMore from '../misc/ExpandMore'
 import ConditionItem, {Condition} from './ConditionItem'
 import {useContainerContext} from './ContainerContext'
 import ContainerItem, {Container} from './ContainerItem'

@@ -1,4 +1,4 @@
-import {EntryResponse, UploadResponse} from '../models/graphResponseModels'
+import {EntryResponse, UploadResponse} from '../../models/graphResponseModels'
 import Status, {StatusProps} from './Status'
 import {Failed, Processing, Success, Unknown} from './icons'
 

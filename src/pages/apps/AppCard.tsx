@@ -16,8 +16,8 @@ import {
 import {useCallback, useState} from 'react'
 
 import JsonViewer from '../../components/fileviewer/JsonViewer'
-import {Dataset, Dev, Help, Pin} from '../../components/icons'
 import Markdown from '../../components/markdown/Markdown'
+import {Dataset, Dev, Help, Pin} from '../../components/misc/icons'
 import useRoute from '../../components/routing/useRoute'
 import {App} from '../../models/configModels'
 

@@ -3,7 +3,7 @@ import {Unit as MathjsUnit} from 'mathjs'
 import {useCallback, useMemo} from 'react'
 
 import {assert} from '../../../utils/utils'
-import {Linked, Unlinked} from '../../icons'
+import {Linked, Unlinked} from '../../misc/icons'
 import UnitSelect, {UnitSelectProps} from '../../units/UnitSelect'
 import * as units from '../../units/units'
 import ContainerProps from '../containers/ContainerProps'

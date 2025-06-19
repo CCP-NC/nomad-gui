@@ -9,7 +9,7 @@ import Toolbar from './Toolbar'
 import ToolbarPanel from './ToolbarPanel'
 
 const meta = {
-  title: 'components/toolbar',
+  title: 'components/toolbar/Toolbar',
   component: Toolbar,
   tags: ['autodocs'],
   args: {

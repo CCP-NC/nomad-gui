@@ -11,7 +11,7 @@ import {HTML5Backend} from 'react-dnd-html5-backend'
 
 import {SxProps} from '../../../utils/types'
 import {assert} from '../../../utils/utils'
-import {Remove} from '../../icons'
+import {Remove} from '../../misc/icons'
 import PrimitiveProps from '../primitives/PrimitiveProps'
 import DisplayString from '../utils/DisplayString'
 import SortableItem, {SortableItemProps} from '../utils/SortableItem'

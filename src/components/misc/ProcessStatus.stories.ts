@@ -3,7 +3,6 @@ import type {Meta, StoryObj} from '@storybook/react'
 import ProcessStatus from './ProcessStatus'
 
 const meta = {
-  title: 'components/ProcessStatus',
   component: ProcessStatus,
   tags: ['autodocs'],
 } satisfies Meta<typeof ProcessStatus>

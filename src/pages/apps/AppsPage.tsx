@@ -9,7 +9,7 @@ import {
 import {useCallback, useMemo} from 'react'
 import {memo} from 'react'
 
-import {Pin, Search} from '../../components/icons'
+import {Pin, Search} from '../../components/misc/icons'
 import Page from '../../components/page/Page'
 import {AppModel, useApps} from '../../hooks/useApp'
 import useStorage from '../../hooks/useStorage'

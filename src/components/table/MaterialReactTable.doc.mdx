@@ -1,0 +1,62 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+import * as MRTStories from './MaterialReactTable.stories'
+
+<Meta of={MRTStories} title='components/table/MaterialReactTable' />
+
+# Material React Table
+
+[Material React Table](https://www.material-react-table.com/) is a powerful and
+flexible table library for React that provides a wide range of features and
+customization options. It is built on top of
+[TanStack Table V8](https://tanstack.com/table/) and
+[Material UI](https://mui.com/material-ui/).
+
+## Usage
+
+### Server-side Paging
+
+Most NOMAD data is too numerous to be handled client-side. In this case, the
+controls for paging, sorting, and filtering are forwarded to the server, which
+returns the data for the request or extends it if "load more" is clicked.
+
+For these cases we provide `DataTable` and `PlainDataTable`
+([story](?path=/docs/components-table-plaindatatable--docs)) components that
+handle the server-side logic and provide a consistent interface.
+
+### Client-side Paging
+
+If the data to present can be handled locally, you can use `MaterialReactTable`
+directly together with `...getDefaultMRTOptions()` to get the basic
+NOMAD design, and adjust the
+[options](https://www.material-react-table.com/docs/api/table-options) as needed
+for you use case.
+
+You can try out various options in the
+[story](?path=/story/components-table-materialreacttable--default-formatting).
+
+#### Simple example
+
+```jsx
+import {MaterialReactTable, createMRTColumnHelper} from 'material-react-table'
+import {getDefaultMRTOptions} from 'src/components/table/tableOptions'
+
+const defaultMRTOptions = getDefaultMRTOptions();
+const columnsHelper = createMRTColumnHelper()
+
+const columns = [
+  columnsHelper.accessor('column1', {header: 'Column 1'}),
+  columnsHelper.accessor('column2', {header: 'Column 2'}),
+]
+
+const data = [
+    { column1: 'Data 1', column2: 'Data 2' },
+    { column1: 'Data 3', column2: 'Data 4' },
+]
+
+<MaterialReactTable
+    {...defaultMRTOptions}
+    columns={columns}
+    data={data}
+/>
+```

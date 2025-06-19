@@ -2,7 +2,7 @@ import {BadgeProps, Divider, TextField} from '@mui/material'
 
 import {MainMenuItem, MainMenuItemProps} from '../../components/app/MainMenu'
 import {useChangedArchives} from '../../components/archive/useArchive'
-import {Manage} from '../../components/icons'
+import {Manage} from '../../components/misc/icons'
 import Nav from '../../components/navigation/Nav'
 import NavTitle from '../../components/navigation/NavTitle'
 import RecentNav from '../../components/navigation/RecentNav'

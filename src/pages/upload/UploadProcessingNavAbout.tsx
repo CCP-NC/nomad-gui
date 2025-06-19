@@ -1,6 +1,6 @@
 import {Stack} from '@mui/material'
 
-import ProcessStatus from '../../components/ProcessStatus'
+import ProcessStatus from '../../components/misc/ProcessStatus'
 import NavAbout from '../../components/navigation/NavAbout'
 import CopyToClipboard from '../../components/values/actions/CopyToClipboard'
 import Value from '../../components/values/containers/Value'

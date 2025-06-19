@@ -3,7 +3,7 @@ import type {Meta, StoryObj} from '@storybook/react'
 import PdfFileViewer from './PdfFileViewer'
 
 const meta = {
-  title: 'Components/fileviewer/PDFViewer',
+  title: 'components/fileviewer/PDFViewer',
   component: PdfFileViewer,
   tags: ['autodocs'],
   parameters: {

@@ -3,7 +3,7 @@ import useId from '@mui/material/utils/useId'
 import {PropsWithChildren} from 'react'
 
 import {assert} from '../../../utils/utils'
-import VisibleOnHover from '../../VisibleOnHover'
+import VisibleOnHover from '../../misc/VisibleOnHover'
 import ContainerControl from './ContainerControl'
 import ContainerProps, {DynamicContainerProps} from './ContainerProps'
 

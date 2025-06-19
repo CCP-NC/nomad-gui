@@ -3,7 +3,7 @@ import React, {useCallback} from 'react'
 
 import useEditDebounce from '../../../hooks/useEditDebounce'
 import useLocalState from '../../../hooks/useLocalState'
-import {OpenInNew} from '../../icons'
+import {OpenInNew} from '../../misc/icons'
 import useProps from '../utils/useProps'
 import PrimitiveProps from './PrimitiveProps'
 import Text, {DynamicTextProps, TextProps} from './Text'

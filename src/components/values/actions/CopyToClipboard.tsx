@@ -3,7 +3,7 @@ import IconButton from '@mui/material/IconButton'
 import {useCallback, useMemo, useState} from 'react'
 import {useMountedState} from 'react-use'
 
-import {Clipboard} from '../../icons'
+import {Clipboard} from '../../misc/icons'
 import PrimitiveProps from '../primitives/PrimitiveProps'
 import useProps from '../utils/useProps'
 import Action, {ActionProps, DynamicActionProps} from './Action'

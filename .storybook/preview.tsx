@@ -15,6 +15,7 @@ const preview: Preview = {
     },
     options: {
       storySort: {
+        method: 'alphabetical',
         order: [
           'GettingStarted',
           'ProjectStructure',

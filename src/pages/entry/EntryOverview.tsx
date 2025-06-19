@@ -2,7 +2,6 @@ import {cloneDeep} from 'lodash'
 import {useMemo, useState} from 'react'
 import {usePrevious} from 'react-use'
 
-import ErrorBoundary from '../../components/ErrorBoundary'
 import ErrorMessage from '../../components/app/ErrorMessage'
 import useArchive from '../../components/archive/useArchive'
 import {
@@ -11,6 +10,7 @@ import {
 } from '../../components/editor/utils'
 import {LayoutItem} from '../../components/layout/Layout'
 import {editableLayout} from '../../components/layout/useLayoutProps'
+import ErrorBoundary from '../../components/misc/ErrorBoundary'
 import useSelect from '../../components/navigation/useSelect'
 import useRoute from '../../components/routing/useRoute'
 import useSearch from '../../components/routing/useSearch'

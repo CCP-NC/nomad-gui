@@ -1,7 +1,7 @@
 import {Box, TextField} from '@mui/material'
 import {PropsWithChildren, useCallback, useState} from 'react'
 
-import SplitButton from '../../components/SplitButton'
+import SplitButton from '../../components/misc/SplitButton'
 import useSelect from '../../components/navigation/useSelect'
 import {PageActions} from '../../components/page/Page'
 import {PlaceholderDialog} from '../../utils/PlaceholderAction'

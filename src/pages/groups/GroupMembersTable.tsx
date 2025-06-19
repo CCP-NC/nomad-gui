@@ -2,7 +2,7 @@ import {IconButton, Tooltip} from '@mui/material'
 import {MRT_TableInstance} from 'material-react-table'
 import {useMemo} from 'react'
 
-import {Remove} from '../../components/icons'
+import {Remove} from '../../components/misc/icons'
 import {ColumnDef} from '../../components/table/ControlledDataTable'
 import PlainDataTable from '../../components/table/PlainDataTable'
 import Id from '../../components/values/primitives/Id'

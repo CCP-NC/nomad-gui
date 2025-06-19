@@ -1,6 +1,6 @@
 import {PropsWithChildren} from 'react'
 
-import VisibleOnHover from '../../VisibleOnHover'
+import VisibleOnHover from '../../misc/VisibleOnHover'
 
 export type ActionProps = {
   /**

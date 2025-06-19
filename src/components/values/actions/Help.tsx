@@ -7,8 +7,8 @@ import {
 } from '@mui/material'
 import {useState} from 'react'
 
-import {Help as HelpIcon} from '../../icons'
 import Markdown from '../../markdown/Markdown'
+import {Help as HelpIcon} from '../../misc/icons'
 import Action, {ActionProps, DynamicActionProps} from './Action'
 
 export type HelpProps = {

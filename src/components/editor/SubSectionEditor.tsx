@@ -8,9 +8,9 @@ import {assert, splice} from '../../utils/utils'
 import SectionProvider from '../archive/SectionProvider'
 import {ArchiveProperty, useArchiveProperty} from '../archive/useArchive'
 import useSubSectionPath from '../archive/useSubSectionPath'
-import {Remove} from '../icons'
 import {Item, Layout, LayoutItem} from '../layout/Layout'
 import {editableLayout, layoutPropsContext} from '../layout/useLayoutProps'
+import {Remove} from '../misc/icons'
 import {AbstractProperty, getLabel} from './PropertyEditor'
 
 function SubSectionComponent({

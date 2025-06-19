@@ -1,6 +1,6 @@
 import {Stack} from '@mui/material'
 
-import Visibility from '../../components/Visibility'
+import Visibility from '../../components/misc/Visibility'
 import NavAbout from '../../components/navigation/NavAbout'
 import Value from '../../components/values/containers/Value'
 import Boolean from '../../components/values/primitives/Boolean'

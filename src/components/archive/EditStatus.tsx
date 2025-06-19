@@ -1,12 +1,12 @@
 import {Button, IconButton} from '@mui/material'
 import {useAsyncFn} from 'react-use'
 
-import {Redo, Undo} from '../../components/icons'
 import useAuth from '../../hooks/useAuth'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import useEntryRouteData from '../../pages/entry/useEntryRouteData'
 import {archiveEditApi} from '../../utils/api'
 import {assert} from '../../utils/utils'
+import {Redo, Undo} from '../misc/icons'
 import useRoute from '../routing/useRoute'
 import useArchive, {useArchiveChanges} from './useArchive'
 
