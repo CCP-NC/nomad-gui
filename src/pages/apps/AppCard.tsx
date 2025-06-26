@@ -17,7 +17,7 @@ import {useCallback, useState} from 'react'
 
 import JsonViewer from '../../components/fileviewer/JsonViewer'
 import Markdown from '../../components/markdown/Markdown'
-import {Dataset, Dev, Help, Pin} from '../../components/misc/icons'
+import {AppIcon, Dev, Help, Pin} from '../../components/misc/icons'
 import useRoute from '../../components/routing/useRoute'
 import {App} from '../../models/configModels'
 
@@ -52,7 +52,7 @@ export default function AppCard({app, pinned, onPin}: AppProps) {
         <CardContent>
           <Stack spacing={1}>
             <Stack alignItems='center' direction='row' spacing={1}>
-              <Dataset />
+              <AppIcon />
               <Typography
                 variant='h3'
                 sx={{

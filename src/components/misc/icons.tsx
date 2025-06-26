@@ -1,6 +1,7 @@
 import AccountCircleIcon from '@mui/icons-material/AccountCircle'
 import AddIcon from '@mui/icons-material/Add'
 import OpenIcon from '@mui/icons-material/ArrowForward'
+import ArticleIcon from '@mui/icons-material/Article'
 import AutorenewIcon from '@mui/icons-material/Autorenew'
 import Brightness4Icon from '@mui/icons-material/Brightness4'
 import Brightness7Icon from '@mui/icons-material/Brightness7'
@@ -22,7 +23,9 @@ import LockIcon from '@mui/icons-material/Lock'
 import LockOpenIcon from '@mui/icons-material/LockOpen'
 import LoginIcon from '@mui/icons-material/Login'
 import LogoutIcon from '@mui/icons-material/Logout'
+import MailIcon from '@mui/icons-material/Mail'
 import MenuIcon from '@mui/icons-material/Menu'
+import NewspaperIcon from '@mui/icons-material/Newspaper'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import PieChartIcon from '@mui/icons-material/PieChart'
 import PublicIcon from '@mui/icons-material/Public'
@@ -36,42 +39,46 @@ import VisibilityIcon from '@mui/icons-material/Visibility'
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 import {useTheme} from '@mui/material'
 
-export const ArrowUp = KeyboardArrowUpIcon
-export const Close = ClearIcon
-export const Remove = DeleteIcon
-export const ExpandMore = ExpandMoreIcon
-export const Menu = MenuIcon
-export const Manage = UploadIcon
-export const Search = SearchIcon
-export const Explore = SearchIcon
-export const Analyze = PieChartIcon
-export const Logout = LogoutIcon
-export const Login = LoginIcon
-export const Profile = AccountCircleIcon
-export const Dev = CodeIcon
-export const Public = PublicIcon
-export const Shared = VisibilityIcon
-export const Private = VisibilityOffIcon
-export const Success = CheckIcon
-export const Processing = AutorenewIcon
-export const Failed = CancelIcon
-export const Unknown = QuestionMarkIcon
 export const Add = AddIcon
+export const Analyze = PieChartIcon
+export const AppIcon = DatasetIcon
+export const ArrowUp = KeyboardArrowUpIcon
 export const Clipboard = ContentPaste
-export const OpenInNew = OpenInNewIcon
-export const Open = OpenIcon
-export const Locked = LockIcon
-export const Unlocked = LockOpenIcon
-export const Linked = LinkIcon
-export const Unlinked = LinkOffIcon
+export const Close = ClearIcon
+export const Code = CodeIcon
+export const Dev = CodeIcon
+export const Documentation = ArticleIcon
 export const Edit = EditIcon
-export const View = VisibilityIcon
-export const Help = HelpIcon
-export const Dataset = DatasetIcon
-export const Pin = PushPinIcon
+export const ExpandMore = ExpandMoreIcon
+export const Explore = SearchIcon
+export const Failed = CancelIcon
 export const Group = GroupIcon
-export const Undo = UndoIcon
+export const Help = HelpIcon
+export const Linked = LinkIcon
+export const Locked = LockIcon
+export const Login = LoginIcon
+export const Logout = LogoutIcon
+export const Mail = MailIcon
+export const Manage = UploadIcon
+export const Menu = MenuIcon
+export const Open = OpenIcon
+export const OpenInNew = OpenInNewIcon
+export const Pin = PushPinIcon
+export const Private = VisibilityOffIcon
+export const Processing = AutorenewIcon
+export const Profile = AccountCircleIcon
+export const Project = NewspaperIcon
+export const Public = PublicIcon
 export const Redo = RedoIcon
+export const Remove = DeleteIcon
+export const Search = SearchIcon
+export const Shared = VisibilityIcon
+export const Success = CheckIcon
+export const Undo = UndoIcon
+export const Unknown = QuestionMarkIcon
+export const Unlinked = LinkOffIcon
+export const Unlocked = LockOpenIcon
+export const View = VisibilityIcon
 
 export function ToggleColorMode() {
   const theme = useTheme()

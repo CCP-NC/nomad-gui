@@ -187,6 +187,10 @@ export type Service = string;
  */
 export type Name = string;
 /**
+ * Description of the NOMAD deployment. Shown at the GUI homepage.
+ */
+export type Description = string;
+/**
  * Provider homepage.
  */
 export type Homepage = string;
@@ -224,6 +228,12 @@ export type UsesCentralUserManagement = boolean;
  *
  */
 export type CentralNomadDeploymentUrl = string;
+/**
+ *
+ *         The URL of the terms of service.
+ *
+ */
+export type TermsOfServiceUrl = string;
 /**
  *
  *         Enables or disables the NORTH API and UI views. This is independent of
@@ -313,7 +323,7 @@ export type ShortDescription = string;
 /**
  * A description of the tool, e.g. shown in the NOMAD GUI.
  */
-export type Description = string;
+export type Description1 = string;
 /**
  * The docker image (incl. tags) to use for the tool.
  */
@@ -396,6 +406,17 @@ export type Public = string;
 export type PublicExternal = string;
 export type NorthHome = string;
 export type NorthHomeExternal = string;
+/**
+ *
+ *         This can be used to mount external folders with already existing user data for every user's work folder in the North tools. For example, if you already store user's data files under their own folders on the server, you can mount them with this into the user's launched North tool e.g. Jupyter notebook.
+ *         The username is on the left hand side and the external folder path on disk on the right hand side. For example:
+ *             north_home_user_folder_map:
+ *                      'nomad username': '/path/on/disk/to/work/folder/specific/for/user'
+ *
+ */
+export type NorthHomeUserFolderMap = {
+  [k: string]: string;
+};
 export type LocalTmp = string;
 export type PrefixSize = number;
 /**
@@ -928,7 +949,7 @@ export type Category = string;
 /**
  * Short description of the App.
  */
-export type Description1 = string;
+export type Description2 = string;
 /**
  * Longer description of the App that can also use markdown.
  */
@@ -1013,7 +1034,7 @@ export type Options6 = {
 /**
  * Description of the action shown to the user.
  */
-export type Description2 = string;
+export type Description3 = string;
 /**
  * Set as `north` to get this action type.
  */
@@ -1040,7 +1061,7 @@ export type ToolName = string;
 /**
  * Description of the action shown to the user.
  */
-export type Description3 = string;
+export type Description4 = string;
 /**
  * Set as `url` to get this action type.
  */
@@ -1140,6 +1161,7 @@ export type ShowInput = boolean;
 /**
  */
 export type Showinput = boolean;
+export type QueryModeEnum = "and" | "or";
 /**
  * Width of the item, 12 means maximum width. Note that the menu size can be changed.
  */
@@ -1180,7 +1202,7 @@ export type Label4 = string;
 /**
  * Detailed description for this option.
  */
-export type Description4 = string;
+export type Description5 = string;
 /**
  * The number of columns to use when displaying the options.
  */
@@ -1770,7 +1792,7 @@ export type Name2 = string;
 /**
  * A human readable description of the plugin.
  */
-export type Description5 = string;
+export type Description6 = string;
 /**
  * The URL to the plugins main documentation page.
  */
@@ -1811,7 +1833,7 @@ export type Name3 = string;
 /**
  * A human readable description of the plugin.
  */
-export type Description6 = string;
+export type Description7 = string;
 /**
  * The URL to the plugins main documentation page.
  */
@@ -1851,7 +1873,7 @@ export type Name4 = string;
 /**
  * A human readable description of the plugin.
  */
-export type Description7 = string;
+export type Description8 = string;
 /**
  * The URL to the plugins main documentation page.
  */
@@ -1988,7 +2010,7 @@ export type Name5 = string;
 /**
  * A human readable description of the plugin entry point.
  */
-export type Description8 = string;
+export type Description9 = string;
 /**
  * The plugin package from which this entry points comes from.
  */
@@ -2008,7 +2030,7 @@ export type Name6 = string;
 /**
  * A human readable description of the plugin entry point.
  */
-export type Description9 = string;
+export type Description10 = string;
 /**
  * The plugin package from which this entry points comes from.
  */
@@ -2098,7 +2120,7 @@ export type Name7 = string;
 /**
  * A human readable description of the plugin entry point.
  */
-export type Description10 = string;
+export type Description11 = string;
 /**
  * The plugin package from which this entry points comes from.
  */
@@ -2126,7 +2148,7 @@ export type Name8 = string;
 /**
  * A human readable description of the plugin entry point.
  */
-export type Description11 = string;
+export type Description12 = string;
 /**
  * The plugin package from which this entry points comes from.
  */
@@ -2146,7 +2168,7 @@ export type Name9 = string;
 /**
  * Longer description of the example upload.
  */
-export type Description12 = string;
+export type Description13 = string;
 /**
  * The plugin package from which this entry points comes from.
  */
@@ -2199,7 +2221,7 @@ export type Name10 = string;
 /**
  * A human readable description of the plugin entry point.
  */
-export type Description13 = string;
+export type Description14 = string;
 /**
  * The plugin package from which this entry points comes from.
  */
@@ -2215,7 +2237,7 @@ export type Name11 = string;
 /**
  * Package description, read from pyproject.toml.
  */
-export type Description14 = string;
+export type Description15 = string;
 /**
  * Plugin package version, read from pyproject.toml.
  */
@@ -2308,6 +2330,7 @@ export interface Meta {
   label?: Label;
   service?: Service;
   name?: Name;
+  description?: Description;
   homepage?: Homepage;
   source_url?: SourceUrl;
   maintainer_email?: MaintainerEmail;
@@ -2327,6 +2350,7 @@ export interface Oasis {
   allowed_users?: AllowedUsers;
   uses_central_user_management?: UsesCentralUserManagement;
   central_nomad_deployment_url?: CentralNomadDeploymentUrl;
+  terms_of_service_url?: TermsOfServiceUrl;
 }
 /**
  * Settings related to the operation of the NOMAD remote tools hub service *north*.
@@ -2362,7 +2386,7 @@ export interface Options {
 }
 export interface NORTHTool {
   short_description?: ShortDescription;
-  description?: Description;
+  description?: Description1;
   image?: Image;
   cmd?: Cmd;
   image_pull_policy?: ImagePullPolicy;
@@ -2411,6 +2435,7 @@ export interface FS {
   public_external?: PublicExternal;
   north_home?: NorthHome;
   north_home_external?: NorthHomeExternal;
+  north_home_user_folder_map?: NorthHomeUserFolderMap;
   local_tmp?: LocalTmp;
   prefix_size?: PrefixSize;
   archive_version_suffix?: ArchiveVersionSuffix;
@@ -2744,7 +2769,7 @@ export interface App {
   resource?: ResourceEnum;
   breadcrumb?: Breadcrumb;
   category: Category;
-  description?: Description1;
+  description?: Description2;
   readme?: Readme;
   pagination?: Pagination;
   columns?: Columns;
@@ -2839,7 +2864,7 @@ export interface RowActions {
  * Action that will open a NORTH tool given its name in the archive.
  */
 export interface RowActionNorth {
-  description?: Description2;
+  description?: Description3;
   type?: Type;
   icon?: Icon1;
   filepath: Filepath;
@@ -2849,7 +2874,7 @@ export interface RowActionNorth {
  * Action that will open an external link read from the archive.
  */
 export interface RowActionURL {
-  description?: Description3;
+  description?: Description4;
   type?: Type1;
   icon?: Icon2;
   path: Path1;
@@ -2894,6 +2919,10 @@ export interface MenuItemTerms {
   scale?: ScaleEnum;
   show_input?: ShowInput;
   showinput?: Showinput;
+  /**
+   * The query mode to use when multiple terms are selected.
+   */
+  query_mode?: QueryModeEnum;
   width?: Width1;
   show_header?: ShowHeader1;
   title?: Title3;
@@ -2907,7 +2936,7 @@ export interface MenuItemTerms {
  */
 export interface MenuItemOption {
   label?: Label4;
-  description?: Description4;
+  description?: Description5;
 }
 /**
  * Menu item that shows a histogram for numerical or timestamp quantities.
@@ -3097,6 +3126,10 @@ export interface WidgetTerms {
   scale?: ScaleEnum2;
   show_input?: ShowInput2;
   showinput?: Showinput2;
+  /**
+   * The query mode to use when multiple terms are selected.
+   */
+  query_mode?: QueryModeEnum;
   title?: Title12;
   layout: Layout;
 }
@@ -3335,7 +3368,7 @@ export interface Schema {
   plugin_type?: PluginType;
   id?: Id;
   name: Name2;
-  description?: Description5;
+  description?: Description6;
   plugin_documentation_url?: PluginDocumentationUrl;
   plugin_source_code_url?: PluginSourceCodeUrl;
   python_package: PythonPackage;
@@ -3349,7 +3382,7 @@ export interface Normalizer {
   plugin_type?: PluginType1;
   id?: Id1;
   name: Name3;
-  description?: Description6;
+  description?: Description7;
   plugin_documentation_url?: PluginDocumentationUrl1;
   plugin_source_code_url?: PluginSourceCodeUrl1;
   python_package: PythonPackage1;
@@ -3368,7 +3401,7 @@ export interface Parser {
   plugin_type?: PluginType2;
   id?: Id2;
   name: Name4;
-  description?: Description7;
+  description?: Description8;
   plugin_documentation_url?: PluginDocumentationUrl2;
   plugin_source_code_url?: PluginSourceCodeUrl2;
   python_package: PythonPackage2;
@@ -3396,7 +3429,7 @@ export interface SchemaPackageEntryPoint {
   id?: Id3;
   entry_point_type?: EntryPointType;
   name?: Name5;
-  description?: Description8;
+  description?: Description9;
   plugin_package?: PluginPackage;
 }
 /**
@@ -3406,7 +3439,7 @@ export interface ParserEntryPoint {
   id?: Id4;
   entry_point_type?: EntryPointType1;
   name?: Name6;
-  description?: Description9;
+  description?: Description10;
   plugin_package?: PluginPackage1;
   level?: Level4;
   aliases?: Aliases;
@@ -3426,7 +3459,7 @@ export interface NormalizerEntryPoint {
   id?: Id5;
   entry_point_type?: EntryPointType2;
   name?: Name7;
-  description?: Description10;
+  description?: Description11;
   plugin_package?: PluginPackage2;
   level?: Level5;
 }
@@ -3437,7 +3470,7 @@ export interface AppEntryPoint {
   id?: Id6;
   entry_point_type?: EntryPointType3;
   name?: Name8;
-  description?: Description11;
+  description?: Description12;
   plugin_package?: PluginPackage3;
   app: App1;
 }
@@ -3450,7 +3483,7 @@ export interface App1 {
   resource?: ResourceEnum;
   breadcrumb?: Breadcrumb;
   category: Category;
-  description?: Description1;
+  description?: Description2;
   readme?: Readme;
   pagination?: Pagination;
   columns?: Columns;
@@ -3491,7 +3524,7 @@ export interface ExampleUploadEntryPoint {
   id?: Id7;
   entry_point_type?: EntryPointType4;
   name?: Name9;
-  description: Description12;
+  description: Description13;
   plugin_package?: PluginPackage4;
   category: Category1;
   title: Title19;
@@ -3516,7 +3549,7 @@ export interface APIEntryPoint {
   id?: Id8;
   entry_point_type?: EntryPointType5;
   name?: Name10;
-  description?: Description13;
+  description?: Description14;
   plugin_package?: PluginPackage5;
   prefix?: Prefix1;
 }
@@ -3531,7 +3564,7 @@ export interface PluginPackages {
 }
 export interface PluginPackage6 {
   name: Name11;
-  description?: Description14;
+  description?: Description15;
   version?: Version1;
   homepage?: Homepage1;
   documentation?: Documentation;

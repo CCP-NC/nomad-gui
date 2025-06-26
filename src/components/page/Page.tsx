@@ -6,6 +6,7 @@ import {
   Fab,
   Fade,
   Typography,
+  TypographyOwnProps,
   generateUtilityClasses,
   useMediaQuery,
 } from '@mui/material'
@@ -241,6 +242,8 @@ export interface PageTitleProps {
   actions?: ReactNode | ReactNode[]
   /** If this title should be sticke and let the content scroll under it */
   sticky?: boolean
+  /** The variant to apply to the page title */
+  variant?: TypographyOwnProps['variant']
 }
 
 /**
@@ -252,6 +255,7 @@ export function PageTitle({
   subtitle,
   title,
   actions,
+  variant = 'h1',
   sx = [],
 }: PropsWithChildren & PageTitleProps & SxProps) {
   return (
@@ -259,12 +263,12 @@ export function PageTitle({
       <PageTitleHeader>
         <PageTitleTitle>
           {title ? (
-            <Typography variant='h1' color='primary'>
+            <Typography variant={variant} color='primary'>
               {title}
             </Typography>
           ) : (
             children && (
-              <Typography variant='h1' color='primary'>
+              <Typography variant={variant} color='primary'>
                 {children}
               </Typography>
             )
@@ -307,7 +311,9 @@ export function PageActions({
 /**
  * The page props.
  */
-export interface PageProps extends PropsWithChildren, PageTitleProps {
+export interface PageProps
+  extends PropsWithChildren,
+    Omit<PageTitleProps, 'variant'> {
   /**
    * Additional *responsive* content that is displayed to the left. The navigation
    * scrolls independently and is visible all the time or hidden in a drawer,

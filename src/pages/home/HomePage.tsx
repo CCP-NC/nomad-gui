@@ -1,11 +1,375 @@
-import {components} from '../../components/markdown/components'
-import Page from '../../components/page/Page'
-import HomePageContent from './HomePageContent.mdx'
+import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
+  Button,
+  Card,
+  CardContent,
+  Chip,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Grid2 as Grid,
+  ListItem,
+  Stack,
+  Typography,
+  styled,
+} from '@mui/material'
+import {useCallback, useEffect, useMemo, useState} from 'react'
+
+import CardGrid from '../../components/cards/CardGrid'
+import InfoCard from '../../components/cards/InfoCard'
+import StatCard from '../../components/cards/StatCard'
+import JsonViewer from '../../components/fileviewer/JsonViewer'
+import Markdown from '../../components/markdown/Markdown'
+import {
+  Code,
+  Documentation,
+  ExpandMore,
+  Mail,
+  Project,
+} from '../../components/misc/icons'
+import {RecentPage} from '../../components/navigation/RecentNav'
+import Page, {PageTitle} from '../../components/page/Page'
+import useRoute from '../../components/routing/useRoute'
+import config from '../../config'
+import useApi from '../../hooks/useApi'
+import {useApps} from '../../hooks/useApp'
+import useAuth from '../../hooks/useAuth'
+import usePinned from '../../hooks/usePinned'
+import useRecent from '../../hooks/useRecent'
+import {InfoModel, PluginEntryPoints} from '../../models/infoModels'
+import {ENV} from '../../utils/env'
+import {formatRelativeDate} from '../../utils/utils'
+import AppCard from '../apps/AppCard'
+
+const pageSettings = {
+  maxRecentProjects: 3,
+  maxPinnedApps: 5,
+}
+
+const RoundedAccordion = styled(Accordion)(({theme}) => ({
+  borderRadius: theme.shape.borderRadius,
+  '&:before': {
+    display: 'none',
+  },
+}))
+
+type InfoDialogProps = {
+  title: string
+  data?: object
+  DialogProps?: object
+  onClose?: () => void
+}
+
+function InfoDialog({title, data, DialogProps, onClose}: InfoDialogProps) {
+  const handleClose = useCallback(() => onClose?.(), [onClose])
+
+  if (!data) return null
+
+  return (
+    <Dialog
+      maxWidth='md'
+      fullWidth
+      open={true}
+      {...DialogProps}
+      onClose={handleClose}
+    >
+      <DialogTitle>{title}</DialogTitle>
+      <DialogContent>
+        <JsonViewer
+          value={data}
+          hasDefaultValueTypes={false}
+          defaultInspectDepth={2}
+        />
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={handleClose} color='primary'>
+          Close
+        </Button>
+      </DialogActions>
+    </Dialog>
+  )
+}
+
+function FrontPageTitleActions() {
+  return (
+    <Stack direction='row' spacing={2}>
+      <Button
+        href={`${ENV.API_URL}/extensions/docs`}
+        target='_blank'
+        variant='outlined'
+      >
+        API
+      </Button>
+      <Button href='./docs/layout' variant='contained'>
+        Documentation
+      </Button>
+    </Stack>
+  )
+}
+
+function RecentProjectsSection() {
+  const {isAuthenticated} = useAuth()
+  const {navigate} = useRoute()
+  const {recent} = useRecent<RecentPage>('global', 'uploads')
+
+  const recentProjects = useMemo(
+    () => recent(pageSettings.maxRecentProjects),
+    [recent],
+  )
+
+  if (!isAuthenticated || recentProjects.length === 0) return null
+
+  return (
+    <>
+      <PageTitle title='Recent projects' variant='h2' sx={{mt: 3}} />
+      <CardGrid>
+        {recentProjects.map((project, i) => (
+          <InfoCard
+            key={i}
+            icon={Project}
+            title={project.name || `Unnamed Project ${i}`}
+            text={formatRelativeDate(project.lastVisited)}
+            onClick={() => navigate({path: project.url})}
+          />
+        ))}
+      </CardGrid>
+    </>
+  )
+}
+
+function PinnedAppsSection() {
+  const {apps} = useApps()
+  const {isAuthenticated} = useAuth()
+  const [pinnedApps, togglePinnedApp] = usePinned('apps')
+
+  if (!isAuthenticated || !apps) return null
+  const availablePinnedApps = pinnedApps?.filter((id) => !!apps?.[id])
+  if (!availablePinnedApps || availablePinnedApps.length === 0) return null
+
+  return (
+    <>
+      <PageTitle title='Pinned apps' variant='h2' sx={{mt: 3}} />
+      <Grid container spacing={2}>
+        {availablePinnedApps
+          ?.slice(0, pageSettings.maxPinnedApps)
+          .map((appId, i) => {
+            const app = apps[appId]
+            return (
+              <Grid size={{xs: 12, sm: 6, md: 4, lg: 3}} key={i}>
+                <AppCard
+                  app={app}
+                  pinned={true}
+                  onPin={() => togglePinnedApp(app.id)}
+                />
+              </Grid>
+            )
+          })}
+      </Grid>
+    </>
+  )
+}
+
+type ChipListItem = {
+  label?: string
+  onClick?: () => void
+}
+
+function ChipList({data}: {data?: ChipListItem[]}) {
+  if (!data || data.length === 0) return null
+
+  return (
+    <Stack component='ul' direction='row' flexWrap={'wrap'} sx={{p: 0, m: 0}}>
+      {data.map((item, i) => (
+        <ListItem
+          key={i}
+          sx={{width: 'fit-content', maxWidth: '100%', mr: 1, mb: 1, p: 0}}
+        >
+          <Chip
+            size='medium'
+            label={item.label ?? `Unnamed Plugin Package ${i}`}
+            onClick={item.onClick}
+          />
+        </ListItem>
+      ))}
+    </Stack>
+  )
+}
+
+function ChipAccordion({title, data}: {title: string; data?: ChipListItem[]}) {
+  return (
+    <RoundedAccordion disableGutters>
+      <AccordionSummary expandIcon={<ExpandMore />}>
+        <Typography variant='h3'>{title}</Typography>
+      </AccordionSummary>
+      <AccordionDetails>
+        <ChipList data={data} />
+      </AccordionDetails>
+    </RoundedAccordion>
+  )
+}
+
+function DistributionSection({info}: {info: InfoModel}) {
+  const [infoDialogData, setInfoDialogData] = useState<object | undefined>(
+    undefined,
+  )
+  const [title, setTitle] = useState<string>('')
+
+  const categories = useMemo(() => {
+    if (!info) return {}
+
+    const categories: Record<string, PluginEntryPoints> = {}
+    info.plugin_entry_points?.forEach((entryPoint) => {
+      let category: string | undefined
+      if ('entry_point_type' in entryPoint) {
+        category = entryPoint.entry_point_type
+      } else if ('plugin_type' in entryPoint) {
+        category = entryPoint.plugin_type
+      }
+
+      if (!category) {
+        return
+      }
+
+      // NOTE Copied from nomad-FAIR/gui/src/components/About.js
+      // TODO Schema plugins are recategorized as package plugins. This can be
+      // removed once all plugins have been migrated and we remove the old plugin
+      // models.
+      if (category === 'schema') {
+        category = 'schema_package'
+      }
+      category = category.replace('_', ' ') + 's'
+      if (categories[category]) {
+        categories[category].push(entryPoint)
+      } else {
+        categories[category] = [entryPoint]
+      }
+    })
+
+    return categories
+  }, [info])
+
+  return (
+    <>
+      <PageTitle title='Distribution details' variant='h2' sx={{mt: 3}} />
+      <Stack spacing={1}>
+        <Card>
+          <CardContent sx={{py: 1, '&:last-child': {py: 1}}}>
+            <Stack
+              direction='row'
+              justifyContent='space-between'
+              alignItems='center'
+            >
+              <Typography variant='h3'>Version</Typography>
+              <Chip label={info.version} />
+            </Stack>
+          </CardContent>
+        </Card>
+        <ChipAccordion
+          title='Plugin Packages'
+          data={info?.plugin_packages?.map((pkg) => ({
+            label: pkg.name,
+            onClick: () => {
+              setInfoDialogData(pkg)
+              setTitle('Plugin Package Details')
+            },
+          }))}
+        />
+        {Object.keys(categories)
+          .sort()
+          .map((category, i) => {
+            const entryPoints = categories[category]
+            if (!entryPoints.length) return null
+
+            const categoryTitle = category[0].toUpperCase() + category.slice(1)
+
+            return (
+              <ChipAccordion
+                key={i}
+                title={categoryTitle}
+                data={entryPoints.map((entryPoint) => ({
+                  label: entryPoint.name || `id:${entryPoint.id}`,
+                  onClick: () => {
+                    setInfoDialogData(entryPoint)
+                    setTitle(categoryTitle)
+                  },
+                }))}
+              />
+            )
+          })}
+      </Stack>
+      <InfoDialog
+        title={title}
+        data={infoDialogData}
+        onClose={() => setInfoDialogData(undefined)}
+      />
+    </>
+  )
+}
 
 export default function Index() {
+  const api = useApi()
+  const [info, setInfo] = useState<InfoModel>({} as InfoModel)
+
+  useEffect(() => {
+    async function fetchInfo() {
+      const data = (await api?.get('info')) as InfoModel
+      if (data) {
+        setInfo(data)
+      }
+    }
+    fetchInfo()
+  }, [api, setInfo])
+
   return (
     <Page>
-      <HomePageContent components={components} />
+      <PageTitle title='NOMAD' actions={<FrontPageTitleActions />} />
+      <Markdown content={config?.meta?.description || ''} />
+
+      <RecentProjectsSection />
+
+      <PinnedAppsSection />
+
+      <PageTitle title='NOMAD statistics' variant='h2' sx={{mt: 3}} />
+      <Stack
+        direction='row'
+        justifyContent='center'
+        sx={{mt: 2, flexWrap: 'wrap', gap: 2}}
+      >
+        <StatCard value={info.statistics?.n_uploads} label='Projects' />
+        <StatCard value={info.statistics?.n_entries} label='Entries' />
+        <StatCard
+          value={info.plugin_packages?.length}
+          label='Plugin Packages'
+        />
+      </Stack>
+
+      <DistributionSection info={info} />
+
+      <PageTitle title='More information' variant='h2' sx={{mt: 3}} />
+      <CardGrid>
+        <InfoCard
+          title='Support'
+          text='If you encounter any difficulties,
+                please write to support@nomad-lab.eu.'
+          href='mailto:support@nomad-lab.eu'
+          icon={Mail}
+        />
+        <InfoCard
+          title='Documentation'
+          text='The in-depth documentation contains a general introduction to NOMAD.'
+          href='./docs/layout'
+          icon={Documentation}
+        />
+        <InfoCard
+          title='Source Code'
+          text="The source code for NOMAD is maintained by MPCDF's gitlab."
+          href='https://gitlab.mpcdf.mpg.de/nomad-lab/nomad-gui/'
+          icon={Code}
+        />
+      </CardGrid>
     </Page>
   )
 }

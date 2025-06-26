@@ -1,6 +1,6 @@
 import {vi} from 'vitest'
 
-import {assert, parseFromValuesOrFunc, splice} from './utils'
+import {approxInteger, assert, parseFromValuesOrFunc, splice} from './utils'
 
 describe('parseFromValuesOrFunc', () => {
   it('parses a value', () => {
@@ -36,5 +36,25 @@ describe('assert', () => {
   it('delegates to console assert and throws', () => {
     expect(() => assert(false, 'This is an error')).toThrow('This is an error')
     expect(consoleAssert).toHaveBeenCalledWith(false, 'This is an error')
+  })
+})
+
+describe('approxInteger', () => {
+  it('converts integers', () => {
+    expect(approxInteger(0)).toBe('0')
+    expect(approxInteger(1)).toBe('1')
+    expect(approxInteger(999)).toBe('999')
+    expect(approxInteger(1000)).toBe('1.00k')
+    expect(approxInteger(1004)).toBe('1.00k')
+    expect(approxInteger(1005)).toBe('1.01k')
+    expect(approxInteger(999499)).toBe('999k')
+    expect(approxInteger(999500)).toBe('1.00M')
+    expect(approxInteger(1004999)).toBe('1.00M')
+    expect(approxInteger(1005000)).toBe('1.01M')
+    expect(approxInteger(Number.MAX_SAFE_INTEGER)).toBe('9.01P')
+  })
+
+  it('handles undefined', () => {
+    expect(approxInteger(undefined)).toBeUndefined()
   })
 })

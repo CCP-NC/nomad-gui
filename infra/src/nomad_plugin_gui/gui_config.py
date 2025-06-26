@@ -9,6 +9,9 @@ include_filter = {
         'client_id': '*',
         'public_server_url': '*',
     },
+    'meta': {
+        'description': '*',
+    },
     'services': '*',
     'ui': {
       'unit_systems': '*'

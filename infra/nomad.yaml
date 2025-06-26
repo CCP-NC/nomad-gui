@@ -1,3 +1,11 @@
+meta:
+  description: 'This is the local NOMAD dev deployment hosted by
+    [FAIRmat](https://fairmat-nfdi.eu/) FAIRmat. This deployment
+    hosts a wide range of research data with primary focus on
+    condensed-matter physics and the chemical physics of solids.
+    You can access all published data without an account. If you
+    want to provide your own data, please log in or register for
+    an account.'
 keycloak:
   server_url: 'http://keycloak:8080/'
   public_server_url: 'http://localhost:8080/'

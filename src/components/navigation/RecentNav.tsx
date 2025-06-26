@@ -28,6 +28,11 @@ export type RecentPage = {
    * The URL of the page. Will be used during select navigation.
    */
   selectUrl: string
+
+  /**
+   * The last time the page was visited.
+   */
+  lastVisited: Date
 }
 
 type RecentNavProps = {

@@ -28,4 +28,5 @@ convert_model nomad.app.v1.models.groups.UserGroupResponse userGroupResponseMode
 convert_model nomad.app.v1.models.groups.UserGroupEdit userGroupEditRequestModels
 convert_model nomad.app.v1.routers.entries.EntryEdit entryEditRequestModels
 convert_model nomad.app.v1.routers.entries.EntryEditResponse entryEditResponseModels
+convert_model nomad.app.v1.routers.info.InfoModel infoModels
 convert_model nomad.config.models.config.Config configModels

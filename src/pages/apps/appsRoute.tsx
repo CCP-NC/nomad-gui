@@ -55,7 +55,6 @@ const appsRoute: Route = {
   routeId: 'apps',
   path: 'apps',
   component: AppsPage,
-  cache: true,
 }
 
 export default appsRoute

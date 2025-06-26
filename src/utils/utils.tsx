@@ -1,3 +1,6 @@
+import {format} from 'd3-format'
+import {formatRelative} from 'date-fns'
+
 /**
  * Parses a value or a function that returns a value, based on the provided argument.
  * If the input is a function, it's invoked with the provided argument; otherwise, the input value is returned.
@@ -46,3 +49,16 @@ export function assert(
 
 export const ignoreSsrWarning =
   '/* emotion-disable-server-rendering-unsafe-selector-warning-please-do-not-use-this-the-warning-exists-for-a-reason */'
+
+export function formatRelativeDate(date?: Date) {
+  if (!date) return undefined
+  return formatRelative(date, new Date())
+}
+
+/* Converts an integer to a string with SI prefix appended */
+export function approxInteger(num?: number): string | undefined {
+  if (num === undefined) return undefined
+  if (num === 0) return '0'
+  if (num < 1000) return num.toString()
+  return format('.3s')(num)
+}

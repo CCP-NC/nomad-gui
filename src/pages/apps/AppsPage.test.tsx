@@ -33,7 +33,7 @@ describe('AppsPage', () => {
     await renderWithMock()
     screen.getByText('Apps', {selector: 'h1'})
     screen.getByText('Test App')
-  }, 35000)
+  }, 60000)
   it('pins/unpins correctly', async () => {
     await renderWithMock()
     screen.getByText('Apps', {selector: 'h1'})

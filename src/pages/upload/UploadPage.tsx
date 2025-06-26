@@ -38,6 +38,7 @@ export default function UploadPage() {
           selectUrl: url({path: 'files'}),
           id: upload_id as string,
           name: upload_name as string,
+          lastVisited: new Date(),
         },
       }),
       [upload_id, upload_name, url],

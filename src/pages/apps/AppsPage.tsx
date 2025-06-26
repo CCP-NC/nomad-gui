@@ -6,18 +6,18 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
-import {useCallback, useMemo} from 'react'
+import {useMemo} from 'react'
 import {memo} from 'react'
 
 import {Pin, Search} from '../../components/misc/icons'
 import Page from '../../components/page/Page'
 import {AppModel, useApps} from '../../hooks/useApp'
-import useStorage from '../../hooks/useStorage'
+import usePinned from '../../hooks/usePinned'
 import AppCard from './AppCard'
 import AppCategory, {AppCategoryProps} from './AppCategory'
 
 const AppsPage = memo(function AppsPage() {
-  const [pinned, setPinned] = useStorage<string[]>('global', 'pinned')
+  const [pinnedApps, togglePinnedApp] = usePinned('apps')
   const {apps, error} = useApps()
 
   // Here we pre-construct a map of app categories
@@ -37,23 +37,7 @@ const AppsPage = memo(function AppsPage() {
     return Object.values(categories)
   }, [apps])
 
-  const pinnedAvailable = pinned?.filter((id) => !!apps?.[id])
-
-  const handlePin = useCallback(
-    (id: string) => {
-      setPinned((prev: string[]) => {
-        const newValue = [...(prev || [])]
-        const index = newValue.indexOf(id)
-        if (index >= 0) {
-          newValue.splice(index, 1)
-        } else {
-          newValue.push(id)
-        }
-        return newValue
-      })
-    },
-    [setPinned],
-  )
+  const pinnedAvailableApps = pinnedApps?.filter((id) => !!apps?.[id])
 
   return (
     <Page>
@@ -80,14 +64,14 @@ const AppsPage = memo(function AppsPage() {
           </Stack>
           <Box mb={3} />
           <Stack spacing={4}>
-            {pinnedAvailable?.length ? (
+            {pinnedAvailableApps?.length ? (
               <AppCategory title='Pinned' icon={<Pin />}>
-                {pinnedAvailable.map((id) => (
+                {pinnedAvailableApps.map((id) => (
                   <AppCard
                     key={id}
                     app={apps[id]}
                     pinned={true}
-                    onPin={() => handlePin(id)}
+                    onPin={() => togglePinnedApp(id)}
                   />
                 ))}
               </AppCategory>
@@ -98,8 +82,8 @@ const AppsPage = memo(function AppsPage() {
                   <AppCard
                     key={app.id}
                     app={app}
-                    pinned={pinned?.includes?.(app.id as string)}
-                    onPin={() => handlePin(app.id as string)}
+                    pinned={pinnedApps?.includes?.(app.id as string)}
+                    onPin={() => togglePinnedApp(app.id as string)}
                   />
                 ))}
               </AppCategory>
