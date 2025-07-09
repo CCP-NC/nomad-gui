@@ -57,10 +57,18 @@ const defaultLayout: LayoutItem = {
       ],
     },
     {
-      type: 'material',
-      title: 'Material',
-      md: 7,
-      sx: {height: '650px'},
+      type: 'condition',
+      query: {
+        'quantities:any': ['results.material'],
+      },
+      children: [
+        {
+          type: 'material',
+          title: 'Material',
+          md: 7,
+          sx: {height: '650px'},
+        },
+      ],
     },
     {
       type: 'condition',
