@@ -327,35 +327,6 @@ const InputHistogram = React.memo(
       }
     }, [agg])
 
-    // We refresh the plot information only when all of the data is updated.
-    // Essentially this syncs the axis limits and data so that they are updated
-    // simultaneously.
-    useEffect(() => {
-      if (loadingData.current || isNil(agg?.data)) {
-        return
-      }
-      setPlotData({
-        xAxis: {
-          ...xAxis,
-          unitStorage: unitStorage,
-          min: minLocal,
-          max: maxLocal,
-        },
-        yAxis: yAxis,
-        step: stepHistogram,
-        data: agg.data,
-      })
-    }, [
-      loadingData,
-      nBins,
-      agg,
-      minLocal,
-      maxLocal,
-      stepHistogram,
-      unitStorage,
-      xAxis,
-      yAxis,
-    ])
 
     // Function for converting search values into the currently selected unit
     // system.
@@ -451,6 +422,32 @@ const InputHistogram = React.memo(
       searchQuantityDefinition,
       isTime,
       autorangeFinal,
+    ])
+
+    // We refresh the plot information only when all of the data is updated. Essentially
+    // this syncs the axis limits and data so that they are updated simultaneously. Note
+    // that this effect needs to run after the effect that updates minRef and maxRef.
+    useEffect(() => {
+      if (loadingData.current || isNil(agg?.data)) return
+
+      setPlotData({
+        xAxis: {
+          ...xAxis,
+          unitStorage: unitStorage,
+          min: minRef.current,
+          max: maxRef.current,
+        },
+        yAxis: yAxis,
+        step: stepHistogram,
+        data: agg.data,
+      })
+    }, [
+      nBins,
+      agg,
+      stepHistogram,
+      unitStorage,
+      xAxis,
+      yAxis,
     ])
 
     // Returns whether the given range is an acceptable value to be queried and

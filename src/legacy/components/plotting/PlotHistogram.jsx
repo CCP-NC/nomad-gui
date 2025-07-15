@@ -15,13 +15,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Box, InputAdornment, Slider} from '@mui/material'
+import {Box, InputAdornment, Slider, Tooltip} from '@mui/material'
 import {makeStyles, useTheme} from '@mui/styles'
 import {DateTimePicker} from '@mui/x-date-pickers'
 import clsx from 'clsx'
 import {clamp, isNil, range as rangeLodash} from 'lodash'
 import PropTypes from 'prop-types'
-import React, {useCallback, useMemo, useRef} from 'react'
+import React, {useCallback, useState, useMemo, useRef} from 'react'
 
 import {dateFormat} from '../../config'
 import {DType, formatInteger, pluralize} from '../../utils'
@@ -31,7 +31,7 @@ import InputUnavailable from '../search/input/InputUnavailable'
 import {Quantity} from '../units/Quantity'
 import Placeholder from '../visualization/Placeholder'
 import PlotAxis from './PlotAxis'
-import PlotBar from './PlotBar'
+import { useResizeDetector } from 'react-resize-detector'
 import {getScaler} from './common'
 
 /**
@@ -147,6 +147,15 @@ const useStyles = makeStyles((theme) => ({
   axisTitle: {
     fontSize: '0.75rem',
   },
+  svgCanvas: {
+    width: '100%',
+    height: '100%',
+    display: 'block', // Prevent extra spacing
+    position: 'absolute'
+  },
+  histBar: {
+    cursor: 'pointer',
+  }
 }))
 const PlotHistogram = React.memo(
   ({
@@ -199,6 +208,22 @@ const PlotHistogram = React.memo(
     const color = highlight
       ? theme.palette.secondary.main
       : theme.palette.primary.main
+    
+    // Tooltip state
+    const [tooltipState, setTooltipState] = useState({
+      visible: false,
+      content: '',
+      x: 0,
+      y: 0,
+    })
+
+    const [size, setSize] = useState({})
+    const onResize = useCallback((payload) => {
+      if (payload.height && payload.width) {
+        setSize({width: payload.width, height: payload.height})
+      }
+    }, [])
+    const {ref} = useResizeDetector({onResize})
 
     // Determine the final maximum of x-axis. If the values are discrete, the
     // maximum x value needs to be increased.
@@ -217,6 +242,7 @@ const PlotHistogram = React.memo(
       const minY = 0
       const maxY = Math.max(...bins.map((item) => item.count))
       const scaler = getScaler(yAxis.scale, [minY, maxY])
+
       const finalBins = bins.map((bucket) => {
         return {
           ...bucket,
@@ -275,6 +301,27 @@ const PlotHistogram = React.memo(
       [isArtificial, onClick, discretization],
     )
 
+    // Tooltip event handlers
+    const handleBarMouseEnter = useCallback((event, item) => {
+      const rect = event.currentTarget.getBoundingClientRect()
+      const tooltipText = `${formatInteger(item.count)} ${pluralize(
+        tooltipLabel,
+        item.count,
+        false,
+      )}`
+      
+      setTooltipState({
+        visible: true,
+        content: tooltipText,
+        x: rect.left + rect.width / 2,
+        y: rect.bottom,
+      })
+    }, [tooltipLabel])
+
+    const handleBarMouseLeave = useCallback(() => {
+      setTooltipState(prev => ({ ...prev, visible: false }))
+    }, [])
+
     // Turns the internal range values back to the external counterparts before
     // sending the event.
     const handleRangeChange = useCallback(
@@ -301,54 +348,88 @@ const PlotHistogram = React.memo(
     // Calculates the selection value for a bin.
     const calculateSelection = useCallback(
       (bin, range) => {
-        if (!highlight) {
-          return false
-        }
-        if (isArtificial) {
-          return bin.start === rangeInternal[0]
-        }
+        if (!highlight) return false
+        if (isArtificial) return bin.start === rangeInternal[0]
         const interval = bin.end - bin.start
         const min = clamp((range[0] - bin.start) / interval, 0, 1)
         const max = clamp((range[1] - bin.start) / interval, 0, 1)
         const size = max - min
-        if (size <= 0) {
-          return false
-        }
-        if (min <= 0 && max >= 1) {
-          return true
-        }
+        if (size <= 0) return false
+        if (min <= 0 && max >= 1) return true
+
         return [min, max]
       },
       [highlight, isArtificial, rangeInternal],
     )
 
-    // Create the plot once items are ready
+    // Create the plot once items are ready using SVG
     const plot = useMemo(() => {
-      if (isNil(finalBins) || isNil(xAxis.min) || isNil(maxX)) {
-        return null
-      }
+      if (isNil(finalBins) || isNil(xAxis.min) || isNil(maxX)) return null
+
       return (
         <div className={styles.canvas}>
-          {Object.values(finalBins).map((item, i) => {
-            return (
-              <PlotBar
-                startX={(item.start - xAxis.min) / (maxX - xAxis.min)}
-                endX={(item.end - xAxis.min) / (maxX - xAxis.min)}
-                startY={0}
-                endY={item.scale}
-                key={i}
-                tooltip={`${formatInteger(item.count)} ${pluralize(
-                  tooltipLabel,
-                  item.count,
-                  false,
-                )}`}
-                vertical
-                disableValue
-                selected={calculateSelection(item, rangeInternal)}
-                onClick={(event) => handleClick(event, item)}
-              />
-            )
-          })}
+          <svg 
+            className={styles.svgCanvas} 
+            width='100%'
+            height='100%'
+            viewBox={`0 0 ${size.width || 0} ${size.height || 0}`}
+            shapeRendering='optimizeSpeed'
+            textRendering='optimizeSpeed'
+          >
+            {Object.values(finalBins).map((item, i) => {
+              // Calculate the bar position and dimensions in pixels
+              const startX = (item.start - xAxis.min) / (maxX - xAxis.min) * size.width
+              const endX = (item.end - xAxis.min) / (maxX - xAxis.min) * size.width
+              const barWidth = endX - startX
+              const barHeight = item.scale * size.height
+              const barY = size.height - barHeight
+              
+              // Determine selection state
+              const selectionState = calculateSelection(item, rangeInternal)
+              let selected = false
+              let selectionRect = null
+              
+              // Complete selections are colored with secondary color
+              if (selectionState === true) {
+                selected = true
+              // For partial selections, we'll add another rectangle on top
+              } else if (Array.isArray(selectionState)) {
+                const [min, max] = selectionState
+                const selStartX = startX + barWidth * min
+                const selWidth = barWidth * (max - min)
+                
+                selectionRect = (
+                  <rect
+                    x={selStartX+1}
+                    y={barY}
+                    width={selWidth-1}
+                    height={barHeight}
+                    fill={theme.palette.secondary.background}
+                  />
+                )
+              }
+              
+              return (
+                <g 
+                  key={i} 
+                  onClick={(event) => handleClick(event, item)}
+                  onMouseEnter={(event) => handleBarMouseEnter(event, item)}
+                  onMouseLeave={handleBarMouseLeave}
+                  style={{ cursor: 'pointer' }}
+                >
+                  <rect
+                    x={startX+1}
+                    y={barY}
+                    width={barWidth-1}
+                    height={barHeight}
+                    className={styles.histBar}
+                    fill={theme.palette[selected ? 'secondary' : 'primary'].background}
+                  />
+                  {selectionRect}
+                </g>
+              )
+            })}
+          </svg>
         </div>
       )
     }, [
@@ -356,17 +437,20 @@ const PlotHistogram = React.memo(
       xAxis.min,
       maxX,
       styles.canvas,
+      styles.svgCanvas,
+      styles.histBar,
       calculateSelection,
       rangeInternal,
       handleClick,
-      tooltipLabel,
+      handleBarMouseEnter,
+      handleBarMouseLeave,
+      theme.palette,
+      size
     ])
 
     // Create x-axis once axis range is ready
     const xaxis = useMemo(() => {
-      if (isNil(finalBins) || isNil(xAxis.min) || isNil(maxX)) {
-        return null
-      }
+      if (isNil(finalBins) || isNil(xAxis.min) || isNil(maxX)) return null
       let labels
 
       // One bin is shown for the artificial values
@@ -552,9 +636,8 @@ const PlotHistogram = React.memo(
 
     // Create y-axis once axis range is ready.
     const yaxis = useMemo(() => {
-      if (isNil(minY) || isNil(maxY)) {
-        return null
-      }
+      if (isNil(minY) || isNil(maxY)) return null
+
       return (
         <PlotAxis
           placement='left'
@@ -585,8 +668,30 @@ const PlotHistogram = React.memo(
         <div className={styles.overflow}>
           <div className={styles.grid}>
             {yaxis}
-            <div className={styles.plot}>
+            <div className={styles.plot} ref={ref}>
               {plot}
+              <Tooltip
+                title={tooltipState.content}
+                open={tooltipState.visible}
+                arrow
+                slotProps={{
+                  popper: {
+                    anchorEl: {
+                      clientHeight: 0,
+                      clientWidth: 0,
+                      getBoundingClientRect: () => ({
+                        top: tooltipState.y,
+                        left: tooltipState.x,
+                        right: tooltipState.x,
+                        bottom: tooltipState.y,
+                        width: 0,
+                        height: 0,
+                      })
+                    }
+                  }
+                }}
+              >
+              </Tooltip>
               {!disableSlider && (
                 <Slider
                   size='small'
@@ -633,22 +738,10 @@ const PlotHistogram = React.memo(
       )
     }
 
-    const titleComp = (
-      <div className={styles.title}>
-        <DefinitionTitle
-          variant='subtitle2'
-          classes={titleClasses}
-          label={xAxis.title}
-          description={xAxis.description}
-          noWrap={false}
-        />
-      </div>
-    )
-
     return (
       <div className={clsx(className, styles.root)} data-testid={testID}>
         <div className={styles.container}>
-          {!disableHistogram && (
+          {!disableHistogram &&
             <Box
               sx={{
                 width: '100%',
@@ -659,8 +752,18 @@ const PlotHistogram = React.memo(
             >
               {histComp}
             </Box>
-          )}
-          {!disableXTitle && titleComp}
+          }
+          {!disableXTitle && 
+            <div className={styles.title}>
+              <DefinitionTitle
+                variant='subtitle2'
+                classes={titleClasses}
+                label={xAxis.title}
+                description={xAxis.description}
+                noWrap={false}
+              />
+            </div>
+          }
           <div className={styles.row}>
             {showInput ? (
               <>
@@ -690,7 +793,7 @@ const PlotHistogram = React.memo(
         </div>
       </div>
     )
-  },
+  }
 )
 
 PlotHistogram.propTypes = {

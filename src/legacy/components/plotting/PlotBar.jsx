@@ -16,8 +16,7 @@
  * limitations under the License.
  */
 import {Box, Tooltip} from '@mui/material/'
-import {makeStyles, useTheme} from '@mui/styles'
-import clsx from 'clsx'
+import {useTheme} from '@mui/styles'
 import {clamp} from 'lodash'
 import PropTypes from 'prop-types'
 import React, {useCallback, useMemo} from 'react'
@@ -96,10 +95,7 @@ const PlotBar = React.memo(
                 transition: 'transform 250ms',
                 transformOrigin: 'bottom left',
                 willChange: 'transform',
-                backgroundColor:
-                  theme.palette.primary[
-                    theme.palette.mode === 'dark' ? 'dark' : 'light'
-                  ],
+                backgroundColor: theme.palette.primary.background,
                 position: 'relative',
                 transform: `scaleY(${endY - startY})`,
               }}

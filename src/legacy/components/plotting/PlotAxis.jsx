@@ -20,7 +20,7 @@ import clsx from 'clsx'
 import {format} from 'date-fns'
 import {isArray, isNil} from 'lodash'
 import PropTypes from 'prop-types'
-import React, {useMemo} from 'react'
+import React, {useState, useCallback, useMemo} from 'react'
 import {useResizeDetector} from 'react-resize-detector'
 
 import {DType, formatNumber} from '../../utils'
@@ -95,12 +95,18 @@ const PlotAxis = React.memo(
     'data-testid': testID,
   }) => {
     const styles = usePlotAxisStyles(classes)
-    const {height, width, ref} = useResizeDetector()
+    const [size, setSize] = useState({})
+    const onResize = useCallback((payload) => {
+      if (payload.height && payload.width) {
+        setSize({width: payload.width, height: payload.height})
+      }
+    }, [])
+    const {ref} = useResizeDetector({onResize})
     const orientation = {
       left: 'vertical',
       bottom: 'horizontal',
     }[placement]
-    const axisSize = orientation === 'vertical' ? height : width
+    const axisSize = orientation === 'vertical' ? size.height : size.width
     const labelSize = orientation === 'vertical' ? labelHeight : labelWidth
 
     // Determine the correct scaler

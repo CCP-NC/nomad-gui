@@ -4,10 +4,14 @@ import {createTheme} from '@mui/material/styles'
 declare module '@mui/material/styles' {
   interface PaletteColor {
     lighter?: string
+    background?: string
+    backgroundText?: string
   }
 
   interface SimplePaletteColorOptions {
     lighter?: string
+    background?: string
+    backgroundText?: string
   }
 }
 
@@ -227,11 +231,14 @@ export const lightTheme = createTheme({
       dark: '#192E86',
       light: '#7F94EC',
       lighter: '#c7d0f5',
+      background: '#7F94EC',
+      backgroundText: '#2A4CDF',
     },
     secondary: {
       main: '#008A67',
       light: '#80C583',
       dark: '#00533e',
+      background: '#80C583',
     },
     background: {
       paper: '#F7F7F9',
@@ -253,15 +260,18 @@ export const darkTheme = createTheme({
     mode: 'dark' as PaletteMode,
     primary: {
       main: '#8B8CEC',
-      contrastText: 'rgba(255,255,255,0.85)',
       dark: '#6162A5',
       light: '#A2A3Ef',
+      contrastText: 'rgba(255,255,255,0.85)',
+      background: '#6162A5',
+      backgroundText: '#6162A5',
     },
     secondary: {
       main: '#379777',
-      contrastText: 'rgba(255,255,255,0.85)',
       light: '#5FAB92',
       dark: '#266953',
+      contrastText: 'rgba(255,255,255,0.85)',
+      background: '#266953',
     },
     background: {
       paper: '#1c2026',

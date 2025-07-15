@@ -51,7 +51,7 @@ export const QueryChip = React.memo(
           onDelete={locked ? undefined : onDelete}
           color={locked ? undefined : color}
           icon={locked ? <LockIcon /> : undefined}
-          sx={{
+          sx={(theme) => ({
             '& root': {
               width: '100%',
               maxWidth: '100%',
@@ -60,7 +60,8 @@ export const QueryChip = React.memo(
               minWidth: '1rem',
               maxWidth: '25rem',
             },
-          }}
+            backgroundColor: theme.palette.primary.backgroundText,
+          })}
         />
       </Box>
     )
@@ -94,7 +95,7 @@ const useQueryChipGroupStyles = makeStyles((theme) => ({
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.palette.primary.main,
+    backgroundColor: theme.palette.primary.backgroundText,
     borderRadius: theme.spacing(1),
   },
 }))

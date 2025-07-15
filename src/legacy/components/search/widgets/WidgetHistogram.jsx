@@ -16,11 +16,10 @@
  * limitations under the License.
  */
 import PropTypes from 'prop-types'
-import React, {useCallback, useMemo} from 'react'
+import React, {useCallback} from 'react'
 
-import useUnitContext from '../../../../components/units/useUnitContext'
 import {ActionCheckbox, ActionSelect} from '../../Actions'
-import {getAxisConfig, scales} from '../../plotting/common'
+import {scales} from '../../plotting/common'
 import {useSearchContext} from '../SearchContext'
 import InputHistogram from '../input/InputHistogram'
 import {Widget} from './Widget'
