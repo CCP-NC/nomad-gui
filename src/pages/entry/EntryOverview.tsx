@@ -59,7 +59,7 @@ const defaultLayout: LayoutItem = {
     {
       type: 'condition',
       query: {
-        'quantities:any': ['results.material'],
+        'quantities:any': ['results.material.topology'],
       },
       children: [
         {
@@ -67,6 +67,90 @@ const defaultLayout: LayoutItem = {
           title: 'Material',
           md: 7,
           sx: {height: '650px'},
+        },
+      ],
+    },
+    {
+      type: 'condition',
+      query: {
+        'sections:any': ['pynxtools.nomad.schema.Root'],
+      },
+      children: [
+        {
+          type: 'container',
+          title: 'Material',
+          md: 6,
+          children: [
+            {
+              type: 'quantity',
+              property: 'results/material/chemical_formula_iupac',
+              md: 6,
+            },
+            {
+              type: 'quantity',
+              property: 'results/material/chemical_formula_reduced',
+              md: 6,
+            },
+            {
+              type: 'quantity',
+              property: 'results/material/chemical_formula_hill',
+              md: 6,
+            },
+            {
+              type: 'quantity',
+              property: 'results/material/chemical_formula_descriptive',
+              md: 6,
+            },
+            {
+              type: 'quantity',
+              property: 'results/material/elements',
+              md: 6,
+            },
+            {
+              type: 'quantity',
+              property: 'results/material/n_elements',
+              md: 6,
+            },
+          ],
+        },
+        {
+          type: 'container',
+          title: 'NeXuS Entry',
+          md: 6,
+          children: [
+            {
+              type: 'quantity',
+              property: 'data/ENTRY/0/definition__field',
+              md: 6,
+            },
+            {
+              type: 'quantity',
+              property: 'data/ENTRY/0/definition___version',
+              md: 6,
+            },
+            {
+              type: 'quantity',
+              property: 'data/ENTRY/0/title__field',
+              md: 12,
+            },
+            {
+              type: 'quantity',
+              property: 'data/ENTRY/0/start_time__field',
+              md: 6,
+            },
+            {
+              type: 'quantity',
+              property: 'data/ENTRY/0/end_time__field',
+              md: 6,
+            },
+          ],
+        },
+        {
+          type: 'hdf5',
+          property: 'metadata/mainfile',
+          title: 'NeXuS HDF5',
+          md: 12,
+          sx: {height: '700px'},
         },
       ],
     },

@@ -187,11 +187,14 @@ describe('compileLayout', () => {
   })
 
   it('should include condition layouts when query matches', () => {
-    const childLayout = {type: 'text', text: 'Will be shown'}
+    const childLayout = [
+      {type: 'text', text: 'Will be shown'},
+      {type: 'text', text: 'Will also be shown'},
+    ]
     const layout = {
       type: 'condition',
       query: {'entry.metadata.entry_id:any': ['test-id']},
-      children: [childLayout],
+      children: childLayout,
     } as Condition
     const index = {
       entry: {metadata: {entry_id: 'test-id'}},
@@ -208,7 +211,10 @@ describe('compileLayout', () => {
         {
           type: 'condition',
           query: {'entry.metadata.entry_id:any': ['test-id']},
-          children: [{type: 'text', content: 'Matching child'}],
+          children: [
+            {type: 'text', content: 'Matching child'},
+            {type: 'text', content: 'Another matching child'},
+          ],
         },
         {
           type: 'condition',
@@ -227,7 +233,7 @@ describe('compileLayout', () => {
       children: [
         {type: 'text', content: 'First child'},
         {type: 'text', content: 'Matching child'},
-        // Non-matching child is filtered out
+        {type: 'text', content: 'Another matching child'},
       ],
     })
   })

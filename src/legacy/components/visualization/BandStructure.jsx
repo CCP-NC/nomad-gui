@@ -23,10 +23,8 @@ import Plot from '../plotting/Plot'
 import { add, distance, mergeObjects } from '../../utils'
 import { Quantity } from '../units/Quantity'
 import { Unit } from '../units/Unit'
-import { msgNormalizationWarning } from '../../config'
 import { getLineStyles } from '../plotting/common'
 import useUnitContext from '../../../components/units/useUnitContext'
-import { CompressOutlined } from '@mui/icons-material'
 
 const BandStructure = React.memo(({
   data,

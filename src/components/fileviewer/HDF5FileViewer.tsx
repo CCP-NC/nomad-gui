@@ -24,11 +24,11 @@ export default function HDF5FileViewer({
   })
 
   if (loading || !exportConfig || !filepath) {
-    return <Skeleton height={500} width={500} />
+    return <Skeleton height='100%' width='100%' />
   }
 
   return (
-    <Card sx={{height: 500}}>
+    <Card sx={{height: '100%', width: '100%'}}>
       <H5GroveProvider
         url={exportConfig.url}
         filepath={filepath}

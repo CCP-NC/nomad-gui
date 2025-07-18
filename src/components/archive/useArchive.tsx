@@ -287,12 +287,19 @@ export class Archive {
     if (path === '') {
       return current as T
     }
-    for (const key of normalizeArchivePath(path)) {
+    const keys = normalizeArchivePath(path)
+    for (const key of keys) {
       if (current[key] === undefined) {
         return undefined
       }
       current = current[key] as MSectionResponse
     }
+
+    // Special handling for fullStorage
+    const lastKey = keys.splice(-1)[0]
+    // @ts-expect-error the full storage layout is not defined
+    if (current[lastKey]?.m_value) current = current[lastKey]?.m_value
+
     return current as T | undefined
   }
 

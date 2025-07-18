@@ -1,5 +1,5 @@
 import jmespath from 'jmespath'
-import {has, isEqual, isObject, merge} from 'lodash'
+import {has, isEqual, isInteger, isObject, merge} from 'lodash'
 
 import {MSectionRequest} from '../../models/graphRequestModels'
 import {EntryMetadataResponse} from '../../models/graphResponseModels'
@@ -85,20 +85,20 @@ function evaluateQuery(query = {}, data: EntryMetadataResponse): boolean {
  * - Returns undefined if either the layout or the metadata is not provided.
  * - If the layout type is not 'condition', the original layout item is returned.
  * - For a layout with type 'condition', the query is evaluated against the provided metadata.
- *   - If the query evaluates to true, the first child of the layout is returned.
+ *   - If the query evaluates to true, all children of the layout are returned.
  *   - If the query evaluates to false, undefined is returned.
  *
  * @param layout - The layout item to filter. It may be of type 'condition' or another type.
  * @param index - The metadata used to evaluate conditions when the layout type is 'condition'.
- * @returns The filtered layout item based on the specified logic, or undefined if conditions are not met.
+ * @returns The filtered layout item(s) based on the specified logic, or undefined if conditions are not met.
  */
 function filterLayout(
   layout?: LayoutItem,
   index?: EntryMetadataResponse,
-): LayoutItem | undefined {
+): LayoutItem | LayoutItem[] | undefined {
   if (!layout || !index) return undefined
   if (layout.type !== 'condition') return layout
-  if (evaluateQuery(layout.query, index)) return layout.children[0]
+  if (evaluateQuery(layout.query, index)) return layout.children
   return undefined
 }
 
@@ -230,20 +230,32 @@ export function addRequest(layout: LayoutItem) {
  *
  * @param layout - The layout item to compile (can be undefined); represents the current state of the UI layout.
  * @param index - Optional metadata used to filter or modify the layout during compilation.
- * @returns The updated LayoutItem after processing, or undefined if the layout could not be compiled.
+ * @returns The updated LayoutItem(s) after processing, or undefined if the layout could not be compiled.
  */
 export function compileLayout(
   layout?: LayoutItem,
   index?: EntryMetadataResponse | undefined,
-): LayoutItem | undefined {
-  layout = filterLayout(layout, index)
-  if (!layout) return undefined
+): LayoutItem | LayoutItem[] | undefined {
+  const filtered = filterLayout(layout, index)
+  if (!filtered) return undefined
+
+  // Handle the case where filterLayout returns an array of children
+  if (Array.isArray(filtered)) {
+    return filtered
+      .map((child) => compileLayout(child, index))
+      .filter((child) => child !== undefined)
+      .flat() as LayoutItem[]
+  }
+
+  // Handle the case where filterLayout returns a single layout item
+  layout = filtered
   addRequest(layout)
 
   if ('children' in layout && Array.isArray(layout.children)) {
     layout.children = layout.children
       .map((child) => compileLayout(child, index))
-      .filter((child) => child !== undefined) as LayoutItem[]
+      .filter((child) => child !== undefined)
+      .flat() as LayoutItem[]
   }
   return layout
 }
@@ -323,6 +335,9 @@ export function calculateRequestFromLayout(
     let current = newRequest
     assert(property !== undefined, 'Property layout without "property" key.')
     property.split('/').forEach((item, index, array) => {
+      // Skip items that are integer numbers (represented as string)
+      if (isInteger(Number(item))) return
+
       if (index === array.length - 1) {
         current[item] = request
       } else {
