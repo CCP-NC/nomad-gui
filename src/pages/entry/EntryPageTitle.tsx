@@ -21,15 +21,15 @@ import Link from '../../components/routing/Link'
 import useRoute from '../../components/routing/useRoute'
 import useSearch from '../../components/routing/useSearch'
 import useViewWriteAbilities from '../../hooks/useViewWriteAbilities'
+import useEntry from './EntryContext'
 import entryRoute from './entryRoute'
-import useEntryRouteData from './useEntryRouteData'
 
 export default function EntryPageTitle(props: PageTitleProps) {
   const {isScrolled} = usePage()
   const {url, navigate} = useRoute()
   const {isPage} = useSelect()
   const {canWrite} = useViewWriteAbilities()
-  const {upload_id, mainfile_path} = useEntryRouteData()
+  const {index} = useEntry()
   const {preview} = useSearch(entryRoute)
   const [layout, setLayout] = useState('Default')
 
@@ -42,6 +42,9 @@ export default function EntryPageTitle(props: PageTitleProps) {
   }, [navigate, preview])
 
   const editable = canWrite && isPage
+  const mainfileUrl = url({
+    path: `/uploads/${index.upload_id}/files/${index.mainfile}`,
+  })
 
   const actions = (
     <Box display='flex' alignItems='center' flexDirection='row' gap={1}>
@@ -71,9 +74,7 @@ export default function EntryPageTitle(props: PageTitleProps) {
       <Button
         variant='contained'
         component={Link}
-        to={url({
-          path: `/uploads/${upload_id}/files/${mainfile_path}`,
-        })}
+        to={mainfileUrl}
         endIcon={<GoToIcon />}
       >
         Go to File

@@ -2,9 +2,31 @@ import {useEffect, useState} from 'react'
 
 import useAuth from '../../hooks/useAuth'
 
-export default function useFileContents(file: string | null) {
+type File = string | null
+
+type UseFileContents<T> = {
+  data: T | null
+  loading: boolean
+}
+
+type ResponseMethod = 'text' | 'blob'
+
+export default useFileContentsText // default to text for backward compatibility
+
+export function useFileContentsText(file: File): UseFileContents<string> {
+  return useFileContentsBase<string>(file, 'text')
+}
+
+export function useFileContentsBlob(file: File): UseFileContents<Blob> {
+  return useFileContentsBase<Blob>(file, 'blob')
+}
+
+export function useFileContentsBase<T>(
+  file: File,
+  responseMethod: ResponseMethod,
+): UseFileContents<T> {
   const {user} = useAuth()
-  const [data, setData] = useState<string | null>(null)
+  const [data, setData] = useState<UseFileContents<T>['data']>(null)
   const [loading, setLoading] = useState<boolean>(false)
 
   useEffect(() => {
@@ -23,8 +45,8 @@ export default function useFileContents(file: string | null) {
       setLoading(true)
       try {
         const response = await fetch(file, {signal, headers})
-        const responseData = await response.text()
-        setData(responseData)
+        const responseData = await response[responseMethod]()
+        setData(responseData as T)
       } catch (error) {
         if (error instanceof Error) {
           if (error?.name !== 'AbortError') {
@@ -42,7 +64,7 @@ export default function useFileContents(file: string | null) {
     return () => {
       controller.abort()
     }
-  }, [file, user])
+  }, [file, user, responseMethod])
 
   return {data, loading}
 }

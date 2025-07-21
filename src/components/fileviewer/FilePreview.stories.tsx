@@ -18,13 +18,23 @@ const files = {
   pdf: './public/sample.pdf',
   json: './public/sample.json',
   markdown: './public/sample.md',
+  png: './public/sample.png',
 }
+
 export const JSON: Story = {
   args: {
     file: files.json,
     size: 100,
   },
 }
+
+export const PNG: Story = {
+  args: {
+    file: files.png,
+    size: 45738,
+  },
+}
+
 export const PDF: Story = {
   args: {
     file: files.pdf,

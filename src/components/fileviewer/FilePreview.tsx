@@ -1,12 +1,16 @@
 import HDF5FileViewer from './HDF5FileViewer'
+import ImageFileViewer from './ImageFileViewer'
 import JsonFileViewer from './JsonFileViewer'
 import MarkdownFileViewer from './MarkdownFileViewer'
 import PdfFileViewer from './PdfFileViewer'
 import TextFileViewer from './TextFileViewer'
 
 interface FilePreviewProps {
+  /* Path to the file, relative to root of the project. */
   file: string
+  /* Size of the file in bytes. */
   size: number
+  /* Upload ID, used by the HDF5 file viewer. */
   upload_id?: string
 }
 
@@ -25,6 +29,17 @@ const hdf5FileExtensions = [
   'nc4',
 ]
 
+const imageFileExtensions = [
+  'bmp',
+  'gif',
+  'jpeg',
+  'jpg',
+  'png',
+  'svg',
+  'tiff',
+  'webp',
+]
+
 export default function FilePreview({file, size, upload_id}: FilePreviewProps) {
   const fileType = file.split('.').pop()
   if (fileType === 'pdf' && size < pdfViewerConfig.maxSizeAutoPreview) {
@@ -36,6 +51,8 @@ export default function FilePreview({file, size, upload_id}: FilePreviewProps) {
     return <JsonFileViewer file={file} {...jsonViewerConfig} />
   } else if (fileType === 'md') {
     return <MarkdownFileViewer file={file} />
+  } else if (fileType && imageFileExtensions.includes(fileType)) {
+    return <ImageFileViewer file={file} />
   } else if (fileType && hdf5FileExtensions.includes(fileType) && upload_id) {
     return <HDF5FileViewer file={file} upload_id={upload_id} />
   } else {
@@ -46,6 +63,7 @@ export default function FilePreview({file, size, upload_id}: FilePreviewProps) {
 const jsonViewerConfig = {
   maxSizeAutoPreview: 10e6,
   width: 'fit-content',
+  defaultInspectDepth: 2,
 }
 
 const pdfViewerConfig = {

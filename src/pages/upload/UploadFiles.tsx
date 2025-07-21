@@ -35,21 +35,26 @@ export type UploadFilePreviewProps = {
 } & SxProps
 
 export function UploadFilePreview({file, sx = {}}: UploadFilePreviewProps) {
-  const {fullMatch, index} = useRoute(filesRoute)
+  const {fullMatch, route} = useRoute(filesRoute)
   const {upload_id} = useRouteData(uploadRoute)
-  const encodedFilePath = [...fullMatch, ...(file ? [{path: file}] : [])]
-    .slice(index + 1)
+
+  // filesIndex should always be 3, are there situations where it's not?
+  // FIXME raw file path should be retrieved from the route instead
+  const filesBaseIndex = fullMatch.findIndex(
+    (match) => match.route.routeId === route.routeId,
+  )
+  const matchPathParts = fullMatch
+    .slice(filesBaseIndex + 1)
     .map((match) => match.path)
-    .map(encodeURIComponent)
-    .join('/')
+  const pathParts = file
+    ? [...matchPathParts.slice(0, -1), file]
+    : matchPathParts
+  const encodedFilePath = pathParts.map(encodeURIComponent).join('/')
+  const fullFileUrl = `${ENV.API_URL}/uploads/${upload_id}/raw/${encodedFilePath}`
 
   return (
     <Paper sx={{padding: 2, ...sx}}>
-      <FilePreview
-        file={`${ENV.API_URL}/uploads/${upload_id}/raw/${encodedFilePath}`}
-        upload_id={upload_id}
-        size={-1}
-      />
+      <FilePreview file={fullFileUrl} upload_id={upload_id} size={-1} />
     </Paper>
   )
 }
