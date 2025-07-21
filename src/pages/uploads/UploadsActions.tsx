@@ -2,6 +2,7 @@ import {Box, Button} from '@mui/material'
 
 import PlaceholderAction from '../../utils/PlaceholderAction'
 import {SxProps} from '../../utils/types'
+import CreateUploadAction from './CreateUploadAction'
 
 export default function UploadsActions({sx}: SxProps) {
   return (
@@ -14,19 +15,7 @@ export default function UploadsActions({sx}: SxProps) {
         ...sx,
       }}
     >
-      <PlaceholderAction
-        component={Button}
-        variant={'contained' as unknown as 'contained'}
-        color={'primary' as unknown as 'primary'}
-        description={
-          <div>
-            This will open a dialog and ask for some key metadata, e.g. like the
-            project name, before creating the project.
-          </div>
-        }
-      >
-        Create New Project
-      </PlaceholderAction>
+      <CreateUploadAction />
       <PlaceholderAction
         component={Button}
         variant={'outlined' as unknown as 'outlined'}

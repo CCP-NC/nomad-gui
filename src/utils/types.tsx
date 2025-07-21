@@ -2,6 +2,7 @@ import {SxProps as MuiSxProps, Theme} from '@mui/material'
 import {User as OIDCUser} from 'oidc-client-ts'
 
 import {AggregationPagination} from '../models/graphRequestModels'
+import {GroupResponse} from '../models/graphResponseModels'
 
 export interface SxProps {
   sx?: MuiSxProps<Theme>
@@ -39,4 +40,8 @@ export type RestUsers = RestUser[]
 
 export type RestUsersResponse = {
   data: RestUsers
+}
+
+export type RestGroupsResponse = {
+  data: GroupResponse[]
 }

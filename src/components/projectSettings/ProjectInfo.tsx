@@ -1,0 +1,67 @@
+import {Box, Card, CardContent, TextField, Typography} from '@mui/material'
+import React, {useCallback} from 'react'
+
+import CopyToClipboard from '../values/actions/CopyToClipboard'
+import Value from '../values/containers/Value'
+import Id from '../values/primitives/Id'
+import Text from '../values/primitives/Text'
+
+type ProjectInfoCardProps = {
+  owner: string
+  projectId: string
+  projectName: string
+  onProjectNameChange: (name: string) => void
+}
+
+export default function ProjectInfo({
+  owner,
+  projectId,
+  projectName,
+  onProjectNameChange,
+}: ProjectInfoCardProps) {
+  const handleNameChange = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      onProjectNameChange(event.target.value)
+    },
+    [onProjectNameChange],
+  )
+
+  return (
+    <Card>
+      <CardContent>
+        <Typography variant='h2' sx={{mb: 2}}>
+          Project Info
+        </Typography>
+
+        <Box sx={{mb: 2}}>
+          <TextField
+            label='Project Name'
+            placeholder='Enter your project name'
+            fullWidth
+            variant='outlined'
+            value={projectName}
+            onChange={handleNameChange}
+          />
+        </Box>
+
+        <Box sx={{mb: 2}}>
+          <Value value={owner} label='Owner'>
+            <Text />
+          </Value>
+        </Box>
+
+        <Box>
+          <Value
+            value={projectId}
+            label='Project ID'
+            labelActions={
+              <CopyToClipboard tooltipProps={{enterDelay: 0, leaveDelay: 0}} />
+            }
+          >
+            <Id abbreviated />
+          </Value>
+        </Box>
+      </CardContent>
+    </Card>
+  )
+}

@@ -10,13 +10,13 @@ import {RestUser, RestUsers, RestUsersResponse} from '../../utils/types'
 
 interface AddGroupMemberProps {
   membersData: Members
-  setMembersData: (newMembers: Members) => void
+  onMemberSelected: (newMember: UserResponse) => void
   editable?: boolean
 }
 
 export function AddGroupMember({
   membersData,
-  setMembersData,
+  onMemberSelected,
   editable = false,
 }: AddGroupMemberProps) {
   const api = useApi()
@@ -108,10 +108,10 @@ export function AddGroupMember({
         return
       }
 
-      setMembersData([...membersData, newValue as UserResponse])
+      onMemberSelected(newValue as UserResponse)
       setSuggestions([])
     },
-    [membersData, setMembersData, setSuggestions],
+    [membersData, onMemberSelected, setSuggestions],
   )
 
   return (

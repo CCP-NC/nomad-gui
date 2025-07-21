@@ -1,6 +1,7 @@
 import {createContext} from 'react'
 import {atom} from 'recoil'
 
+import {GroupResponse} from '../models/graphResponseModels'
 import {RestUsers} from '../utils/types'
 
 export interface PostRequestBody {
@@ -21,8 +22,8 @@ export type Api = {
   get: (url: string) => Promise<unknown>
   post: (
     url: string,
-    body: Record<string, unknown>,
-    config: Config | undefined,
+    body?: Record<string, unknown>,
+    config?: Config,
   ) => Promise<unknown>
   delete: (url: string) => Promise<unknown>
   app: (path: string) => Promise<unknown>
@@ -32,6 +33,10 @@ export type Api = {
     path: string,
     config?: {noLoading?: boolean},
   ) => Promise<{data: RestUsers}>
+  groups: (
+    path: string,
+    config?: {noLoading?: boolean},
+  ) => Promise<{data: GroupResponse[]}>
 }
 
 export const ApiContext = createContext<Api | undefined>(undefined)

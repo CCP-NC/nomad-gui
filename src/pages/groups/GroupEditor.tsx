@@ -149,8 +149,8 @@ export default function GroupEditor({editable = false}) {
       <Collapse in={isEditMode} timeout='auto'>
         <AddGroupMember
           membersData={stateData.members ?? []}
-          setMembersData={(members: Members) => {
-            handleChange('members', members)
+          onMemberSelected={(member) => {
+            handleChange('members', [...(stateData.members || []), member])
           }}
           editable={isEditMode}
         />

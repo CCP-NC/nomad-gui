@@ -29,9 +29,14 @@ describe('Datetime', () => {
     )
     expect(screen.getByText(expectedValue)).toBeInTheDocument()
   })
-  it('renders invalid value', () => {
-    render(<Datetime value='this is not a datetime' />, renderOptions)
-    expect(screen.getByText('Invalid Date')).toBeInTheDocument()
+  it.each([
+    [null, 'unavailable'],
+    [undefined, 'unavailable'],
+    ['not a datetime', 'Invalid Date'],
+  ])('renders %s', (value, expectedValue) => {
+    // @ts-expect-error tests with invalid values
+    render(<Datetime value={value} />, renderOptions)
+    expect(screen.getByText(expectedValue)).toBeInTheDocument()
   })
   it('allows to edit invalid value', async () => {
     const handleChange = vi.fn()

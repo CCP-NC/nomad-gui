@@ -5,13 +5,6 @@ import {UploadsRestApi} from '../../utils/e2e.helper'
 
 test.use({storageState: users['user1'].authFile})
 
-const testUploadsData = [
-  {
-    upload_name: 'layout_demonstration.zip',
-    local_path: '/app/layout_demonstration.zip',
-  },
-]
-
 let uploadsRestApi: UploadsRestApi
 
 test.beforeEach(async ({page, playwright}) => {
@@ -19,7 +12,10 @@ test.beforeEach(async ({page, playwright}) => {
   page.on('console', (m) => console.log(m.text()))
   uploadsRestApi = await UploadsRestApi.build(playwright.request, 'user1')
   await uploadsRestApi.deleteAll()
-  await testUploadsData.map(async (upload) => uploadsRestApi.create(upload))
+  const files = [
+    './infra/src/nomad_plugin_gui/example_uploads/ui_demonstration/exercises/exercise_1_resistance.archive.json',
+  ]
+  await uploadsRestApi.createUpload('myProject', files)
   await page.goto('/uploads')
 })
 
@@ -33,7 +29,10 @@ test('Uploads page interactions', async ({page}) => {
   await expect(page.getByText('1 of 1')).toBeVisible()
   await page.getByLabel('Reload the projects').first().click()
   await page.getByLabel('API').first().click()
-  await page.getByRole('cell', {name: 'processing'}).click()
+  await expect(page.getByText('myProject')).toBeVisible()
+  await expect(page.getByTestId('CheckIcon')).toBeVisible()
+  await expect(page.getByTestId('VisibilityOffIcon')).toBeVisible()
+  // await page.getByRole('cell', {name: 'processing'}).click()
   // await page.getByRole('link', {name: 'entries'}).click()
   // TODO: The upload gets stuck in `READY` stage, so the following tests don't work in CI yet.
   // await page.getByText('Exercise').nth(1).click()

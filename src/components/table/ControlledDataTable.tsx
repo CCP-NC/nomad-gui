@@ -62,7 +62,7 @@ export type ColumnDef<TData extends BaseTableData> = MRT_ColumnDef<TData> & {
 export type TableProps<TData extends BaseTableData> = {
   columns: ColumnDef<TData>[]
   data: TData[]
-  // TODO: implement load-more and inifinite pagination
+  // TODO: implement load-more and infinite pagination
   paginationType: 'none' | 'page'
   /** Called when a row is clicked. */
   onRowClick?: (data: TData) => void

@@ -1,4 +1,3 @@
-import {components} from '../../components/markdown/components'
 import {Route} from '../../components/routing/types'
 import {
   createPaginationRequest,
@@ -17,7 +16,7 @@ import {
 } from '../../models/graphResponseModels'
 import {PageBasedPagination} from '../../utils/types'
 import entryRoute from '../entry/entryRoute'
-import UploadSettings from './UploadSettings.mdx'
+import UploadSettings from './UploadSettings'
 
 export const pathRoute: Route<
   DirectoryRequest,
@@ -104,11 +103,16 @@ const uploadRoute: Route<UploadRequest, UploadResponse> = {
     upload_name: '*',
     process_status: '*',
     published: '*',
+    publish_time: '*',
     with_embargo: '*',
+    embargo_length: '*',
     upload_create_time: '*',
     complete_time: '*',
-    main_author: {name: '*'},
+    main_author: {name: '*', user_id: '*'},
     coauthors: '*',
+    reviewers: '*',
+    coauthor_groups: '*',
+    reviewer_groups: '*',
     writers: '*',
     writer_groups: '*',
     viewers: '*',
@@ -126,7 +130,7 @@ const uploadRoute: Route<UploadRequest, UploadResponse> = {
       routeId: 'uploads/upload/settings',
       path: 'settings',
       breadcrumb: <b>settings</b>,
-      component: () => <UploadSettings components={components} />,
+      component: () => <UploadSettings />,
     },
   ],
 }

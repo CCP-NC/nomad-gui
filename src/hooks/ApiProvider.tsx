@@ -9,6 +9,7 @@ import useAuth from './useAuth'
 function getHeaders(user: User | null | undefined) {
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
+    Accept: 'application/json',
   }
   if (user?.access_token) {
     headers['Authorization'] = `Bearer ${user.access_token}`
@@ -22,7 +23,7 @@ function getUrl(path: string) {
 
 async function post(
   url: string,
-  body: PostRequestBody,
+  body: PostRequestBody | undefined,
   setLoading: (loading: boolean) => void,
   user: User | null | undefined,
   config: Config | undefined = undefined,
@@ -143,8 +144,8 @@ export function ApiProvider({children}: React.PropsWithChildren) {
       },
       post: async (
         path: string,
-        body: Record<string, unknown>,
-        config: Config | undefined,
+        body?: Record<string, unknown>,
+        config?: Config,
       ) => {
         return await post(getUrl(path), body, setLoading, user, config)
       },
@@ -171,6 +172,10 @@ export function ApiProvider({children}: React.PropsWithChildren) {
         return await post(url, body, setLoading, user)
       },
       users: async (path: string, config: {noLoading?: boolean} = {}) => {
+        const effectiveSetLoading = config.noLoading ? () => {} : setLoading
+        return await get(getUrl(path), effectiveSetLoading, user)
+      },
+      groups: async (path: string, config: {noLoading?: boolean} = {}) => {
         const effectiveSetLoading = config.noLoading ? () => {} : setLoading
         return await get(getUrl(path), effectiveSetLoading, user)
       },

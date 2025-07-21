@@ -1,0 +1,315 @@
+import DeleteIcon from '@mui/icons-material/Delete'
+import GroupIcon from '@mui/icons-material/Group'
+import PersonIcon from '@mui/icons-material/Person'
+import {
+  Box,
+  Button,
+  Card,
+  CardContent,
+  IconButton,
+  MenuItem,
+  Select,
+  Typography,
+} from '@mui/material'
+import {
+  MRT_Row,
+  MRT_TableState,
+  MaterialReactTable,
+  createMRTColumnHelper,
+  useMaterialReactTable,
+} from 'material-react-table'
+import React, {useCallback, useMemo, useState} from 'react'
+
+import {GroupResponse, UserResponse} from '../../models/graphResponseModels'
+import {getDefaultMRTOptions} from '../table/tableOptions'
+import AddGroupDialog from './AddGroupDialog'
+import AddUserDialog from './AddUserDialog'
+
+export type Role = 'reviewer' | 'coauthor'
+
+export interface CollaboratorRow {
+  id: string
+  type: 'user' | 'group'
+  name: string
+  affiliation?: string | null
+  role: Role
+  user?: UserResponse
+  group?: GroupResponse
+}
+
+export type AccessControlProps = {
+  users: {role: Role; info: UserResponse}[]
+  groups: {role: Role; info: GroupResponse}[]
+  onUsersChanged: (updatedUsers: {role: Role; info: UserResponse}[]) => void
+  onGroupsChanged: (updatedGroups: {role: Role; info: GroupResponse}[]) => void
+}
+
+export default function AccessControl({
+  users,
+  groups,
+  onUsersChanged,
+  onGroupsChanged,
+}: AccessControlProps) {
+  const [openUserDialog, setOpenUserDialog] = useState(false)
+  const [openGroupDialog, setOpenGroupDialog] = useState(false)
+
+  const data: CollaboratorRow[] = useMemo(() => {
+    const userRows: CollaboratorRow[] = users.map((u) => ({
+      id: u.info.user_id ?? crypto.randomUUID(),
+      type: 'user',
+      name: u.info.name ?? '(Unnamed User)',
+      affiliation: u.info.affiliation ?? '',
+      role: u.role,
+      user: u.info,
+    }))
+    const groupRows: CollaboratorRow[] = groups.map((g) => ({
+      id: g.info.group_id ?? crypto.randomUUID(),
+      type: 'group',
+      name: g.info.group_name ?? '(Unnamed Group)',
+      affiliation: null,
+      role: g.role,
+      group: g.info,
+    }))
+    return [...userRows, ...groupRows]
+  }, [users, groups])
+
+  const handleRemoveUser = useCallback(
+    (id?: string) => {
+      onUsersChanged(users.filter((user) => user.info.user_id !== id))
+    },
+    [users, onUsersChanged],
+  )
+
+  const handleRemoveGroup = useCallback(
+    (id?: string) => {
+      onGroupsChanged(groups.filter((group) => group.info.group_id !== id))
+    },
+    [groups, onGroupsChanged],
+  )
+
+  const handleUserRoleChange = useCallback(
+    (userId: string, newRole: Role) => {
+      onUsersChanged(
+        users.map((user) =>
+          user.info.user_id === userId ? {...user, role: newRole} : user,
+        ),
+      )
+    },
+    [users, onUsersChanged],
+  )
+
+  const handleGroupRoleChange = useCallback(
+    (groupId: string, newRole: Role) => {
+      onGroupsChanged(
+        groups.map((group) =>
+          group.info.group_id === groupId ? {...group, role: newRole} : group,
+        ),
+      )
+    },
+    [groups, onGroupsChanged],
+  )
+
+  const handleMemberAdded = useCallback(
+    (newMember: {role?: Role; info: UserResponse}) => {
+      onUsersChanged([...users, newMember as {role: Role; info: UserResponse}])
+    },
+    [onUsersChanged, users],
+  )
+
+  const handleGroupAdded = useCallback(
+    (newGroup: {role?: Role; info: GroupResponse}) => {
+      onGroupsChanged([
+        ...groups,
+        newGroup as {role: Role; info: GroupResponse},
+      ])
+    },
+    [onGroupsChanged, groups],
+  )
+
+  const columnHelper = createMRTColumnHelper<CollaboratorRow>()
+
+  const columns = useMemo(
+    () => [
+      columnHelper.accessor('name', {
+        header: 'Name',
+        size: 250,
+        Cell: ({row, cell}) => {
+          const type = row.original.type
+          const iconSx = {mr: 1}
+          return (
+            <Box display='flex' alignItems='center'>
+              {type === 'user' ? (
+                <PersonIcon sx={iconSx} fontSize='small' />
+              ) : (
+                <GroupIcon sx={iconSx} fontSize='small' />
+              )}
+              {cell.getValue<string>()}
+            </Box>
+          )
+        },
+      }),
+      columnHelper.accessor('type', {
+        header: 'Type',
+        size: 120,
+        enableColumnFilter: true,
+        enableSorting: true,
+        Cell: ({cell}) => {
+          const value = cell.getValue<'user' | 'group'>()
+          return value === 'user' ? 'User' : 'Group'
+        },
+      }),
+      columnHelper.accessor('affiliation', {
+        header: 'Affiliation',
+        size: 220,
+        enableColumnFilter: true,
+        enableSorting: true,
+        Cell: ({cell, row}) => {
+          if (row.original.type === 'group') return null
+          return cell.getValue<string | null>() ?? ''
+        },
+      }),
+      columnHelper.accessor('role', {
+        header: 'Role',
+        size: 160,
+        enableSorting: false,
+        filterVariant: 'multi-select',
+        filterSelectOptions: ['coauthor', 'reviewer'],
+        muiTableHeadCellProps: {
+          align: 'center',
+        },
+        muiTableBodyCellProps: {
+          align: 'center',
+        },
+        Cell: ({row, cell}) => {
+          const {type} = row.original
+          const value = cell.getValue<Role>()
+          const handleChange = (newRole: Role) => {
+            if (type === 'user') {
+              handleUserRoleChange(
+                row.original.user?.user_id ?? row.original.id,
+                newRole,
+              )
+            } else {
+              handleGroupRoleChange(
+                row.original.group?.group_id ?? row.original.id,
+                newRole,
+              )
+            }
+          }
+          return (
+            <Select
+              value={value}
+              onChange={(e) => handleChange(e.target.value as Role)}
+              size='small'
+              variant='outlined'
+            >
+              <MenuItem value='coauthor'>Coauthor</MenuItem>
+              <MenuItem value='reviewer'>Reviewer</MenuItem>
+            </Select>
+          )
+        },
+      }),
+      {
+        id: 'actions',
+        header: '',
+        size: 60,
+        enableColumnFilter: false,
+        enableSorting: false,
+        enableHiding: false,
+        Cell: ({row}: {row: MRT_Row<CollaboratorRow>}) => {
+          const {type} = row.original
+          const id = row.original.id
+          const handleDelete = () => {
+            if (type === 'user') {
+              handleRemoveUser(row.original.user?.user_id ?? id)
+            } else {
+              handleRemoveGroup(row.original.group?.group_id ?? id)
+            }
+          }
+          return (
+            <IconButton
+              onClick={handleDelete}
+              data-testid={`delete-${type}-${id}`}
+            >
+              <DeleteIcon />
+            </IconButton>
+          )
+        },
+      },
+    ],
+    [
+      handleGroupRoleChange,
+      handleRemoveGroup,
+      handleRemoveUser,
+      handleUserRoleChange,
+      columnHelper,
+    ],
+  )
+
+  const defaultMRTOptions = getDefaultMRTOptions<CollaboratorRow>()
+
+  const initialState = useMemo<Partial<MRT_TableState<CollaboratorRow>>>(
+    () => ({
+      density: 'compact',
+      pagination: {pageIndex: 0, pageSize: 25},
+    }),
+    [],
+  )
+
+  const table = useMaterialReactTable<CollaboratorRow>({
+    ...defaultMRTOptions,
+    columns,
+    data,
+    initialState,
+    enableEditing: false,
+    enableColumnOrdering: false,
+    enableStickyHeader: true,
+    enableStickyFooter: false,
+    enableColumnActions: false,
+    enableFullScreenToggle: false,
+    enableRowNumbers: false,
+    renderTopToolbarCustomActions: () => (
+      <Box sx={{display: 'flex', gap: 2}}>
+        <Button
+          variant='contained'
+          onClick={() => setOpenUserDialog(true)}
+          startIcon={<PersonIcon />}
+        >
+          Add User
+        </Button>
+        <Button
+          variant='contained'
+          onClick={() => setOpenGroupDialog(true)}
+          startIcon={<GroupIcon />}
+        >
+          Add Group
+        </Button>
+      </Box>
+    ),
+    localization: {
+      noRecordsToDisplay: 'No collaborators have been added.',
+    },
+  })
+
+  return (
+    <Card>
+      <CardContent>
+        <Typography variant='h2'>Collaborators</Typography>
+        <MaterialReactTable table={table} />
+        <AddUserDialog
+          open={openUserDialog}
+          onClose={() => setOpenUserDialog(false)}
+          onUserSelected={handleMemberAdded}
+          existingUsers={users.map((user) => user.info)}
+        />
+
+        <AddGroupDialog
+          open={openGroupDialog}
+          onClose={() => setOpenGroupDialog(false)}
+          onGroupSelected={handleGroupAdded}
+          existingGroups={groups.map((group) => group.info)}
+        />
+      </CardContent>
+    </Card>
+  )
+}

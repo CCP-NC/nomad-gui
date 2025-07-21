@@ -1,16 +1,9 @@
-import {
-  Alert,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
-  TextField,
-} from '@mui/material'
+// components/DeleteGroup.tsx
+import {Button} from '@mui/material'
 import {useState} from 'react'
 import {navigate} from 'wouter/use-location'
 
+import {DeleteConfirmationDialog} from '../../components/DeleteConfirmationDialog'
 import useApi from '../../hooks/useApi'
 import {GroupResponse} from '../../models/graphResponseModels'
 
@@ -20,35 +13,24 @@ interface DeleteGroupProps {
 
 export function DeleteGroup({groupData}: DeleteGroupProps) {
   const api = useApi()
-
-  const [NameCheck, setIdCheck] = useState('')
+  const [open, setOpen] = useState(false)
   const [error, setError] = useState('')
 
-  const [open, setOpen] = useState(false)
   const handleOpen = () => {
     setError('')
-    setIdCheck('')
     setOpen(true)
   }
+
   const handleClose = () => setOpen(false)
 
-  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setIdCheck(event.target.value)
-  }
-
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    handleDelete()
-  }
-
-  const handleDelete = async () => {
+  const handleDelete = async (inputName: string) => {
     if (!api) {
       setError('API is not available.')
       return
     }
 
-    if (!groupData?.group_id) {
-      setError('Cannot determine group id.')
+    if (!groupData?.group_id || inputName !== groupData.group_name) {
+      setError('Group name does not match.')
       return
     }
 
@@ -67,34 +49,16 @@ export function DeleteGroup({groupData}: DeleteGroupProps) {
       <Button variant='contained' color='warning' onClick={handleOpen}>
         Delete Group
       </Button>
-      <Dialog open={open} onClose={handleClose}>
-        <form onSubmit={handleSubmit}>
-          <DialogTitle>Delete Group</DialogTitle>
-          <DialogContent>
-            <DialogContentText>
-              To delete the group, write its name ({groupData?.group_name}) in
-              the text field below.
-            </DialogContentText>
-            <TextField
-              fullWidth
-              sx={{mt: 2}}
-              value={NameCheck}
-              onChange={handleInputChange}
-              placeholder='Group Name'
-            />
-            {error && <Alert severity='error'>{error}</Alert>}
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={handleClose}>Close</Button>
-            <Button
-              type='submit'
-              disabled={NameCheck !== groupData?.group_name}
-            >
-              Delete
-            </Button>
-          </DialogActions>
-        </form>
-      </Dialog>
+      <DeleteConfirmationDialog
+        open={open}
+        content={`To delete the group, write its name (${groupData?.group_name}) in the text field below.`}
+        onClose={handleClose}
+        onSubmit={handleDelete}
+        expectedName={groupData?.group_name}
+        title={'Delete Group'}
+        placeholder={'Group name'}
+        error={error}
+      />
     </>
   )
 }

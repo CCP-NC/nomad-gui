@@ -188,7 +188,7 @@ const PageTitleRoot = styled('div', {
   slot: 'titleRoot',
 })(({theme}) => ({
   marginTop: theme.spacing(1),
-  marginBottom: theme.spacing(1),
+  marginBottom: theme.spacing(2),
 }))
 
 const PageTitleHeader = styled('div', {

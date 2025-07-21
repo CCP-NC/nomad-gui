@@ -13,7 +13,7 @@ export type DisplayStringProps = {
   /**
    * A placeholder to show when there is only an empty string.
    */
-  placeholder?: string
+  placeholder?: string | React.ReactNode
 
   /**
    * The optional tooltip. By default, it shows the full string if
@@ -42,7 +42,7 @@ export type DisplayStringProps = {
  */
 export default function DisplayString({
   ellipsis = 'right',
-  placeholder = '',
+  placeholder = <i>unavailable</i>,
   tooltip,
   sx = {},
   endAdornment,

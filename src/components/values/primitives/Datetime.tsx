@@ -6,6 +6,7 @@ import {
   TimePicker,
 } from '@mui/x-date-pickers'
 import {format, isValid, parseISO} from 'date-fns'
+import {isNil} from 'lodash'
 import React, {Ref, useCallback} from 'react'
 
 import useLocalState from '../../../hooks/useLocalState'
@@ -90,8 +91,7 @@ export default function Datetime({
   const showEdit = edit === undefined ? editable : edit
   const {label, inputId} = useProps<ContainerProps>()
   const toPickerValue = useCallback(
-    (value: string | undefined) =>
-      value === undefined ? undefined : parseISO(value),
+    (value: string | undefined) => (isNil(value) ? undefined : parseISO(value)),
     [],
   )
   const [pickerValue, setPickerValue] = useLocalState(value, {
@@ -149,7 +149,11 @@ export default function Datetime({
     return (
       <Text
         value={
-          isValid(parsed) ? format(parsed, formats[variant]) : 'Invalid Date'
+          isNil(value)
+            ? value
+            : isValid(parsed)
+              ? format(parsed, formats[variant])
+              : 'Invalid Date'
         }
       />
     )

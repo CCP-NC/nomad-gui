@@ -1,9 +1,12 @@
 import {APIRequest, APIRequestContext, expect} from '@playwright/test'
+import {readFileSync} from 'fs'
+import {basename} from 'path'
 
 import {
   UploadProcData,
   UploadProcDataQueryResponse,
 } from '../models/UploadProcDataQueryResponse'
+import {UploadResponse} from '../models/graphResponseModels'
 import {UserGroupEdit} from '../models/userGroupEditRequestModels'
 import {UserGroup, UserGroupResponse} from '../models/userGroupResponseModels'
 import {User, users} from './e2e.data'
@@ -69,6 +72,7 @@ async function getAccessToken({username, password}: Credentials) {
 class BaseRestApi {
   apiContext: APIRequestContext | null = null
   user: User | null = null
+  accessToken?: string
 
   static async build<T extends BaseRestApi>(
     this: new () => T,
@@ -89,6 +93,7 @@ class BaseRestApi {
 
     await this.dispose()
     const accessToken = await getAccessToken(this.user)
+    this.accessToken = accessToken
     this.apiContext = await request.newContext({
       baseURL: apiUrl,
       extraHTTPHeaders: {
@@ -103,6 +108,7 @@ class BaseRestApi {
     if (this.apiContext) {
       this.apiContext.dispose()
       this.apiContext = null
+      this.accessToken = undefined
     }
   }
 
@@ -116,13 +122,21 @@ class BaseRestApi {
     return response.json()
   }
 
+  async baseFetch(subpath: string, options: object): Promise<unknown> {
+    if (!this.apiContext) {
+      throw new Error('API context is not initialized.')
+    }
+    const response = await fetch(`${apiUrl}${subpath}`, options)
+    return response.json()
+  }
+
   async basePost(subpath: string, options: PostOptions): Promise<unknown> {
     if (!this.apiContext) {
       throw new Error('API context is not initialized.')
     }
     const response = await this.apiContext.post(`${apiUrl}${subpath}`, options)
     expect(response.ok()).toBeTruthy()
-    return response.json()
+    return await response.json()
   }
 
   async baseCreate(subpath: string, data: object): Promise<unknown> {
@@ -178,7 +192,7 @@ export class UploadsRestApi extends BaseRestApi {
 
   async create(uploadEdit: uploadEdit): Promise<UploadProcData> {
     const options = {
-      data: {data: uploadEdit},
+      params: uploadEdit as unknown as Params,
       headers: {'Content-Type': 'application/x-www-form-urlencoded'},
     }
     return this.basePost(`/uploads`, options) as Promise<UploadProcData>
@@ -186,6 +200,33 @@ export class UploadsRestApi extends BaseRestApi {
 
   async postBundle(bundle: BundleRequest): Promise<void> {
     this.basePost(`uploads/bundle`, bundle)
+  }
+
+  async createUpload(
+    uploadName: string,
+    files: string[],
+  ): Promise<UploadResponse> {
+    const myHeaders = new Headers()
+    myHeaders.append('Authorization', `Bearer ${this.accessToken}`)
+    myHeaders.append('accept', 'application/json')
+    const formdata = new FormData()
+
+    files.forEach((filePath) => {
+      const fileName = basename(filePath)
+      const file = new File([readFileSync(filePath)], fileName)
+      formdata.append('file', file, fileName)
+    })
+
+    const requestOptions = {
+      method: 'POST',
+      headers: myHeaders,
+      body: formdata,
+    }
+
+    return this.baseFetch(
+      `/uploads?upload_name=${uploadName}`,
+      requestOptions,
+    ) as UploadResponse
   }
 
   async delete(uploadId: UploadId): Promise<void> {
