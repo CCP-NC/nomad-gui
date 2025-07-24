@@ -7,8 +7,8 @@ meta:
     want to provide your own data, please log in or register for
     an account.'
 keycloak:
-  server_url: 'http://keycloak:8080/'
-  public_server_url: 'http://localhost:8080/'
+  server_url: 'http://keycloak:8008/'
+  public_server_url: 'http://localhost:8008/'
   realm_name: 'fairdi_nomad_test'
 services:
   admin_user_id: 'c97facc2-92ec-4fa6-80cf-a08ed957255b'

@@ -17,7 +17,7 @@ async function setStorageForUser(page: Page, username: string) {
   await page.goto('http://localhost:3000/')
   await expect(page).toHaveURL(/http:\/\/localhost:3000/)
   await page.getByRole('button', {name: 'Login'}).click()
-  await expect(page).toHaveURL(/http:\/\/localhost:8080\/.*/, {timeout: 1000})
+  await expect(page).toHaveURL(/http:\/\/localhost:8008\/.*/, {timeout: 1000})
   await page.getByLabel('Username or email').fill(user.username)
   await page.getByLabel('Password', {exact: true}).fill(user.password)
   await page.getByRole('button', {name: 'Sign In'}).click()

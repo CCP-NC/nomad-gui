@@ -165,6 +165,8 @@ e2e_tests:
       alias: mongo
     - name: gitlab-registry.mpcdf.mpg.de/nomad-lab/nomad-test-keycloak:v1.1
       alias: keycloak
+      variables:
+        KC_HTTP_PORT: "8008"
       command:
         - start-dev
         - --import-realm
@@ -179,7 +181,7 @@ e2e_tests:
     NOMAD_NORMALIZE_SPRINGER_DB_PATH: /nomad/fairdi/db/data/springer.msg
     VITE_USE_MOCKED_API: false
     E2E_API_URL: http://localhost:8000/fairdi/nomad/latest/api/v1
-    NOMAD_KEYCLOAK_SERVER_URL: http://localhost:8080
+    NOMAD_KEYCLOAK_SERVER_URL: http://localhost:8008
   dependencies:
     - install
     - build e2e-test nomad image
