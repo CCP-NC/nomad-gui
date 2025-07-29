@@ -2,7 +2,7 @@ import {User} from 'oidc-client-ts'
 import React, {useMemo} from 'react'
 
 import {ENV} from '../utils/env'
-import {ApiContext, Config, PostRequestBody} from './ApiContext'
+import {Api, ApiContext, Config, PostRequestBody} from './ApiContext'
 import {useIsApiLoading} from './useApi'
 import useAuth from './useAuth'
 
@@ -123,9 +123,9 @@ export function ApiProvider({children}: React.PropsWithChildren) {
   const {user} = useAuth()
   const setLoading = useIsApiLoading()[1]
 
-  const api = useMemo(() => {
+  const api = useMemo((): Api => {
     return {
-      suggestions: async (quantities: string[], input: string) => {
+      async suggestions(quantities: string[], input: string) {
         const url = getUrl('suggestions')
         return await post(
           url,
@@ -134,48 +134,48 @@ export function ApiProvider({children}: React.PropsWithChildren) {
           user,
         )
       },
-      query: async (
+      async query(
         searchTarget: string,
         search: PostRequestBody,
         config: {returnRequest: boolean},
-      ) => {
+      ) {
         const url = getUrl(`${searchTarget}/query`)
         return await post(url, search, setLoading, user, config)
       },
-      post: async (
+      async post(
         path: string,
         body?: Record<string, unknown>,
         config?: Config,
-      ) => {
+      ) {
         return await post(getUrl(path), body, setLoading, user, config)
       },
-      get: async (path: string) => {
+      async get(path: string) {
         return await get(getUrl(path), setLoading, user)
       },
-      delete: async (path: string) => {
+      async delete(path: string) {
         return await restDelete(getUrl(path), setLoading, user)
       },
-      app: async (path: string) => {
+      async app(path: string) {
         const url = `${ENV.API_URL.replace(
           '/api/v1',
           '/apps/entry-points',
         )}/${path}`
         return await get(url, setLoading, user)
       },
-      apps: async () => {
+      async apps() {
         const url = ENV.API_URL.replace('/api/v1', '/apps/entry-points')
         return await get(url, setLoading, user)
       },
-      searchQuantities: async (body: Record<string, unknown>) => {
+      async searchQuantities(body: Record<string, unknown>) {
         // Convert sets to list
         const url = ENV.API_URL.replace('/api/v1', '/apps/search-quantities')
         return await post(url, body, setLoading, user)
       },
-      users: async (path: string, config: {noLoading?: boolean} = {}) => {
+      async users(path: string, config: {noLoading?: boolean} = {}) {
         const effectiveSetLoading = config.noLoading ? () => {} : setLoading
         return await get(getUrl(path), effectiveSetLoading, user)
       },
-      groups: async (path: string, config: {noLoading?: boolean} = {}) => {
+      async groups(path: string, config: {noLoading?: boolean} = {}) {
         const effectiveSetLoading = config.noLoading ? () => {} : setLoading
         return await get(getUrl(path), effectiveSetLoading, user)
       },

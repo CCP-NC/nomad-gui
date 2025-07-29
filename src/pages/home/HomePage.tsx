@@ -16,9 +16,10 @@ import {
   Typography,
   styled,
 } from '@mui/material'
-import {useCallback, useEffect, useMemo, useState} from 'react'
+import {useCallback, useMemo, useState} from 'react'
 
 import CardGrid from '../../components/cards/CardGrid'
+import {CardSkeletons} from '../../components/cards/CardSkeletons'
 import InfoCard from '../../components/cards/InfoCard'
 import StatCard from '../../components/cards/StatCard'
 import JsonViewer from '../../components/fileviewer/JsonViewer'
@@ -34,9 +35,9 @@ import {RecentPage} from '../../components/navigation/RecentNav'
 import Page, {PageTitle} from '../../components/page/Page'
 import useRoute from '../../components/routing/useRoute'
 import config from '../../config'
-import useApi from '../../hooks/useApi'
 import {useApps} from '../../hooks/useApp'
 import useAuth from '../../hooks/useAuth'
+import {useInfo} from '../../hooks/useInfo'
 import usePinned from '../../hooks/usePinned'
 import useRecent from '../../hooks/useRecent'
 import {InfoModel, PluginEntryPoints} from '../../models/infoModels'
@@ -142,31 +143,36 @@ function RecentProjectsSection() {
 
 function PinnedAppsSection() {
   const {apps} = useApps()
-  const {isAuthenticated} = useAuth()
   const [pinnedApps, togglePinnedApp] = usePinned('apps')
 
-  if (!isAuthenticated || !apps) return null
-  const availablePinnedApps = pinnedApps?.filter((id) => !!apps?.[id])
-  if (!availablePinnedApps || availablePinnedApps.length === 0) return null
+  if (pinnedApps.length === 0) return null
+
+  function renderApps() {
+    if (!apps) return null
+
+    const availableApps = pinnedApps.filter((id) => !!apps?.[id])
+    const slicedApps = availableApps.slice(0, pageSettings.maxPinnedApps)
+    return slicedApps.map((appId) => (
+      <Grid size={{xs: 12, sm: 6, md: 4, lg: 3}} key={appId}>
+        <AppCard
+          app={apps[appId]}
+          pinned={true}
+          onPin={() => togglePinnedApp(appId)}
+        />
+      </Grid>
+    ))
+  }
+
+  function renderSkeletons() {
+    const count = Math.min(pageSettings.maxPinnedApps, pinnedApps.length)
+    return <CardSkeletons count={count} width={300} height={200} />
+  }
 
   return (
     <>
       <PageTitle title='Pinned apps' variant='h2' sx={{mt: 3}} />
       <Grid container spacing={2}>
-        {availablePinnedApps
-          ?.slice(0, pageSettings.maxPinnedApps)
-          .map((appId, i) => {
-            const app = apps[appId]
-            return (
-              <Grid size={{xs: 12, sm: 6, md: 4, lg: 3}} key={i}>
-                <AppCard
-                  app={app}
-                  pinned={true}
-                  onPin={() => togglePinnedApp(app.id)}
-                />
-              </Grid>
-            )
-          })}
+        {apps ? renderApps() : renderSkeletons()}
       </Grid>
     </>
   )
@@ -211,7 +217,7 @@ function ChipAccordion({title, data}: {title: string; data?: ChipListItem[]}) {
   )
 }
 
-function DistributionSection({info}: {info: InfoModel}) {
+function DistributionSection({info}: {info?: InfoModel}) {
   const [infoDialogData, setInfoDialogData] = useState<object | undefined>(
     undefined,
   )
@@ -251,77 +257,83 @@ function DistributionSection({info}: {info: InfoModel}) {
     return categories
   }, [info])
 
+  function renderCards() {
+    return (
+      <>
+        <Stack spacing={1}>
+          <Card>
+            <CardContent sx={{py: 1, '&:last-child': {py: 1}}}>
+              <Stack
+                direction='row'
+                justifyContent='space-between'
+                alignItems='center'
+              >
+                <Typography variant='h3'>Version</Typography>
+                <Chip label={info?.version} />
+              </Stack>
+            </CardContent>
+          </Card>
+          <ChipAccordion
+            title='Plugin Packages'
+            data={info?.plugin_packages?.map((pkg) => ({
+              label: pkg.name,
+              onClick: () => {
+                setInfoDialogData(pkg)
+                setTitle('Plugin Package Details')
+              },
+            }))}
+          />
+          {Object.keys(categories)
+            .sort()
+            .map((category, i) => {
+              const entryPoints = categories[category]
+              if (!entryPoints.length) return null
+
+              const categoryTitle =
+                category[0].toUpperCase() + category.slice(1)
+
+              return (
+                <ChipAccordion
+                  key={i}
+                  title={categoryTitle}
+                  data={entryPoints.map((entryPoint) => ({
+                    label: entryPoint.name || `id:${entryPoint.id}`,
+                    onClick: () => {
+                      setInfoDialogData(entryPoint)
+                      setTitle(categoryTitle)
+                    },
+                  }))}
+                />
+              )
+            })}
+        </Stack>
+        <InfoDialog
+          title={title}
+          data={infoDialogData}
+          onClose={() => setInfoDialogData(undefined)}
+        />
+      </>
+    )
+  }
+
+  function renderSkeletons() {
+    return (
+      <Stack spacing={1}>
+        <CardSkeletons count={5} width='100%' height={50} />
+      </Stack>
+    )
+  }
+
   return (
     <>
       <PageTitle title='Distribution details' variant='h2' sx={{mt: 3}} />
-      <Stack spacing={1}>
-        <Card>
-          <CardContent sx={{py: 1, '&:last-child': {py: 1}}}>
-            <Stack
-              direction='row'
-              justifyContent='space-between'
-              alignItems='center'
-            >
-              <Typography variant='h3'>Version</Typography>
-              <Chip label={info.version} />
-            </Stack>
-          </CardContent>
-        </Card>
-        <ChipAccordion
-          title='Plugin Packages'
-          data={info?.plugin_packages?.map((pkg) => ({
-            label: pkg.name,
-            onClick: () => {
-              setInfoDialogData(pkg)
-              setTitle('Plugin Package Details')
-            },
-          }))}
-        />
-        {Object.keys(categories)
-          .sort()
-          .map((category, i) => {
-            const entryPoints = categories[category]
-            if (!entryPoints.length) return null
-
-            const categoryTitle = category[0].toUpperCase() + category.slice(1)
-
-            return (
-              <ChipAccordion
-                key={i}
-                title={categoryTitle}
-                data={entryPoints.map((entryPoint) => ({
-                  label: entryPoint.name || `id:${entryPoint.id}`,
-                  onClick: () => {
-                    setInfoDialogData(entryPoint)
-                    setTitle(categoryTitle)
-                  },
-                }))}
-              />
-            )
-          })}
-      </Stack>
-      <InfoDialog
-        title={title}
-        data={infoDialogData}
-        onClose={() => setInfoDialogData(undefined)}
-      />
+      {info?.version ? renderCards() : renderSkeletons()}
     </>
   )
 }
 
 export default function Index() {
-  const api = useApi()
-  const [info, setInfo] = useState<InfoModel>({} as InfoModel)
-
-  useEffect(() => {
-    async function fetchInfo() {
-      const data = (await api?.get('info')) as InfoModel
-      if (data) {
-        setInfo(data)
-      }
-    }
-    fetchInfo()
-  }, [api, setInfo])
+  const {info} = useInfo()
 
   return (
     <Page>
@@ -338,12 +350,18 @@ export default function Index() {
         justifyContent='center'
         sx={{mt: 2, flexWrap: 'wrap', gap: 2}}
       >
-        <StatCard value={info.statistics?.n_uploads} label='Projects' />
-        <StatCard value={info.statistics?.n_entries} label='Entries' />
-        <StatCard
-          value={info.plugin_packages?.length}
-          label='Plugin Packages'
-        />
+        {(info?.statistics && (
+          <>
+            <StatCard value={info.statistics.n_uploads} label='Projects' />
+            <StatCard value={info.statistics?.n_entries} label='Entries' />
+            <StatCard
+              value={info.plugin_packages?.length}
+              label='Plugin Packages'
+            />
+          </>
+        )) || (
+          <CardSkeletons count={3} width={120} height={120} variant='rounded' />
+        )}
       </Stack>
 
       <DistributionSection info={info} />

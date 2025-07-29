@@ -13,30 +13,30 @@ export interface Config {
 }
 
 export type Api = {
-  query: (
+  query(
     searchTarget: string,
     search: PostRequestBody,
     config: {returnRequest: boolean},
-  ) => Promise<unknown>
-  suggestions: (quantities: string[], input: string) => Promise<unknown>
-  get: (url: string) => Promise<unknown>
-  post: (
+  ): Promise<unknown>
+  suggestions(quantities: string[], input: string): Promise<unknown>
+  get(url: string): Promise<unknown>
+  post(
     url: string,
     body?: Record<string, unknown>,
     config?: Config,
-  ) => Promise<unknown>
-  delete: (url: string) => Promise<unknown>
-  app: (path: string) => Promise<unknown>
-  apps: () => Promise<unknown>
-  searchQuantities: (body: Record<string, unknown>) => Promise<unknown>
-  users: (
+  ): Promise<unknown>
+  delete(url: string): Promise<unknown>
+  app(path: string): Promise<unknown>
+  apps(): Promise<unknown>
+  searchQuantities(body: Record<string, unknown>): Promise<unknown>
+  users(
     path: string,
     config?: {noLoading?: boolean},
-  ) => Promise<{data: RestUsers}>
-  groups: (
+  ): Promise<{data: RestUsers}>
+  groups(
     path: string,
     config?: {noLoading?: boolean},
-  ) => Promise<{data: GroupResponse[]}>
+  ): Promise<{data: GroupResponse[]}>
 }
 
 export const ApiContext = createContext<Api | undefined>(undefined)

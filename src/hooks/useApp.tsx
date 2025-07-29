@@ -84,7 +84,7 @@ export const useApp = (appPath: string) => {
 /**
  * Custom hook to retrieve data for all apps from the API.
  *
- * @returns {AppsResponseModel | null} The response containing all apps data, or null if the data is not yet available.
+ * @returns {AppsHookResponse | null} The response containing all apps data, or null if the data is not yet available.
  *
  * This hook uses the `useApi` hook to get the API instance and fetches the apps data using the `apps` method of the API.
  * The response is then processed and stored in the `appsResponse` state.
@@ -97,6 +97,7 @@ export const useApps = () => {
 
   useEffect(() => {
     if (!api) return
+
     api
       .apps()
       .then((response: unknown) => {
