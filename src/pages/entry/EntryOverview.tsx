@@ -371,6 +371,44 @@ const defaultLayout: LayoutItem = {
         },
       ],
     },
+    {
+      type: 'condition',
+      query: {
+        'quantities:any': ['results.properties.thermodynamic.trajectory'],
+      },
+      children: [
+        {
+          type: 'container',
+          title: 'Thermodynamic properties',
+          children: [
+            {
+              type: 'trajectories',
+              title: 'Trajectory',
+              sx: {height: '600px'},
+            },
+            {
+              type: 'container',
+              title: 'Molecular dynamics',
+              children: [
+                {
+                  type: 'quantity',
+                  property:
+                    'results/properties/thermodynamic/trajectory/0/provenance/molecular_dynamics/time_step',
+                  sm: 4,
+                  displayUnit: 'fs',
+                },
+                {
+                  type: 'quantity',
+                  property:
+                    'results/properties/thermodynamic/trajectory/0/provenance/molecular_dynamics/ensemble_type',
+                  sm: 4,
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
   ],
 }
 

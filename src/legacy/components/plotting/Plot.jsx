@@ -209,7 +209,7 @@ const Plot = React.memo(
       }, [])
 
       // Set the final layout. It is a combination of a default layout, the layout
-      // set by the user and some properties of the curretly used layout.
+      // set by the user and some properties of the currently used layout.
       const finalLayout = useMemo(() => {
         const withTitle =
           layout?.title?.text ||
@@ -221,6 +221,63 @@ const Plot = React.memo(
           theme.palette.mode === 'dark'
             ? alpha('#fff', 0.1)
             : alpha('#fff', 0.9)
+        const seriesCount = Math.max(1, data?.length || 0)
+        const dynamicAxes = {}
+        for (let i = 1; i <= seriesCount; i++) {
+          const xKey = i === 1 ? 'xaxis' : `xaxis${i}`
+          const yKey = i === 1 ? 'yaxis' : `yaxis${i}`
+
+          dynamicAxes[xKey] = {
+            automargin: false,
+            autorange: true,
+            linecolor: borderColor,
+            color: theme.palette.text.primary,
+            gridcolor: gridColor,
+            linewidth: 1,
+            mirror: true,
+            ticks: 'outside',
+            showline: true,
+            fixedrange: true,
+            title: {
+              standoff: 10,
+              font: {
+                family: theme.typography.fontFamily,
+                size: 16,
+                color: theme.palette.text.primary,
+              },
+            },
+            tickfont: {
+              family: theme.typography.fontFamily,
+              size: 14,
+              color: theme.palette.text.primary,
+            },
+          }
+
+          dynamicAxes[yKey] = {
+            automargin: true,
+            autorange: true,
+            linecolor: borderColor,
+            color: theme.palette.text.primary,
+            gridcolor: gridColor,
+            linewidth: 1,
+            mirror: true,
+            ticks: 'outside',
+            showline: true,
+            title: {
+              standoff: 10,
+              font: {
+                family: theme.typography.fontFamily,
+                size: 16,
+                color: theme.palette.text.primary,
+              },
+            },
+            tickfont: {
+              family: theme.typography.fontFamily,
+              size: 14,
+              color: theme.palette.text.primary,
+            },
+         }
+        }
         const defaultLayout = {
           dragmode: 'pan',
           hovermode: false,
@@ -254,83 +311,11 @@ const Plot = React.memo(
               color: theme.palette.text.primary,
             },
           },
-          xaxis: {
-            automargin: false,
-            autorange: true,
-            linecolor: borderColor,
-            color: theme.palette.text.primary,
-            gridcolor: gridColor,
-            linewidth: 1,
-            mirror: true,
-            ticks: 'outside',
-            showline: true,
-            fixedrange: true,
-            title: {
-              standoff: 10,
-              font: {
-                family: theme.typography.fontFamily,
-                size: 16,
-                color: theme.palette.text.primary,
-              },
-            },
-            tickfont: {
-              family: theme.typography.fontFamily,
-              size: 14,
-              color: theme.palette.text.primary,
-            },
-          },
-          yaxis: {
-            automargin: true,
-            autorange: true,
-            linecolor: borderColor,
-            color: theme.palette.text.primary,
-            gridcolor: gridColor,
-            linewidth: 1,
-            mirror: true,
-            ticks: 'outside',
-            showline: true,
-            title: {
-              standoff: 10,
-              font: {
-                family: theme.typography.fontFamily,
-                size: 16,
-                color: theme.palette.text.primary,
-              },
-            },
-            tickfont: {
-              family: theme.typography.fontFamily,
-              size: 14,
-              color: theme.palette.text.primary,
-            },
-          },
-          yaxis2: {
-            automargin: true,
-            autorange: true,
-            linecolor: borderColor,
-            color: theme.palette.text.primary,
-            gridcolor: gridColor,
-            linewidth: 1,
-            mirror: true,
-            ticks: 'outside',
-            showline: true,
-            title: {
-              standoff: 8,
-              font: {
-                family: theme.typography.fontFamily,
-                size: 16,
-                color: theme.palette.text.primary,
-              },
-            },
-            tickfont: {
-              family: theme.typography.fontFamily,
-              size: 14,
-              color: theme.palette.text.primary,
-            },
-          },
+          ...dynamicAxes,
         }
         const newLayout = mergeObjects(layout, defaultLayout)
         return newLayout
-      }, [layout, theme])
+      }, [layout, theme, data])
 
       // Set the final config
       const finalConfig = useMemo(() => {

@@ -215,6 +215,37 @@ export function addRequest(layout: LayoutItem) {
         },
       },
     }
+  } else if (layout.type === 'trajectories') {
+    layout.request = {
+      results: {
+        properties: {
+          thermodynamic: {
+            trajectory: {
+              temperature: {
+                m_request: {
+                  directive: 'resolved',
+                },
+              },
+              pressure: {
+                m_request: {
+                  directive: 'resolved',
+                },
+              },
+              energy_potential: {
+                m_request: {
+                  directive: 'resolved',
+                },
+              },
+              available_properties: {
+                m_request: {
+                  directive: 'resolved',
+                },
+              },
+            },
+          },
+        },
+      },
+    }
   }
 }
 

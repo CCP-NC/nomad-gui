@@ -31,7 +31,7 @@ import SubSectionNavEditor, {SubSectionNav} from '../editor/SubSectionNavEditor'
 import SubSectionTableEditor, {
   SubSectionTable,
 } from '../editor/SubSectionTableEditor'
-import {layoutPropsContext} from '../layout/useLayoutProps'
+import TrajectoryViewer, {Trajectory} from '../editor/TrajectoryViewer'
 import ErrorBoundary from '../misc/ErrorBoundary'
 import ExpandMore from '../misc/ExpandMore'
 import ConditionItem, {Condition} from './ConditionItem'
@@ -42,6 +42,7 @@ import ImageItem, {Image} from './ImageItem'
 import MarkdownItem, {Markdown} from './MarkdownItem'
 import TextItem, {Text} from './TextItem'
 import ValueItem, {Value} from './ValueItem'
+import {layoutPropsContext} from './useLayoutProps'
 
 type RegularBreakpoints = {
   lg?: GridSize
@@ -73,6 +74,7 @@ const components = {
   dos: DOSViewer,
   geometry_optimization: GeometryOptimizationViewer,
   hdf5: HDF5Editor,
+  trajectories: TrajectoryViewer,
 }
 
 export type LayoutItem =
@@ -97,6 +99,7 @@ export type LayoutItem =
   | DOS
   | GeometryOptimization
   | HDF5
+  | Trajectory
 
 export type AbstractItem = {
   type: string
