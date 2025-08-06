@@ -1,8 +1,8 @@
-import DeleteIcon from '@mui/icons-material/Delete'
 import {IconButton, ListItemText, MenuItem} from '@mui/material'
 import {useCallback, useMemo} from 'react'
 
 import ProcessStatus from '../../components/misc/ProcessStatus'
+import {DeleteIcon} from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
 import Link from '../../components/routing/Link'
 import useRoute from '../../components/routing/useRoute'

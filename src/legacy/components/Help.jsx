@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import HelpIcon from '@mui/icons-material/Help'
 import {
   Button,
   Dialog,
@@ -25,9 +24,10 @@ import {
   IconButton,
 } from '@mui/material'
 import PropTypes from 'prop-types'
-import React, {forwardRef, useCallback, useState} from 'react'
+import {forwardRef, useCallback, useState} from 'react'
 
 import Markdown from '../../components/markdown/Markdown'
+import {HelpIcon} from '../../components/misc/icons'
 
 export const HelpButton = forwardRef(
   (

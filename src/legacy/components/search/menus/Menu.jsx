@@ -15,8 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
-import NavigateNextIcon from '@mui/icons-material/NavigateNext'
 import {
   Box,
   Checkbox,
@@ -35,6 +33,10 @@ import clsx from 'clsx'
 import PropTypes from 'prop-types'
 import React, {Children, isValidElement, useCallback, useContext} from 'react'
 
+import {
+  ArrowForwardIcon,
+  NavigateNextIcon,
+} from '../../../../components/misc/icons'
 import {Action, ActionHeader, Actions} from '../../Actions'
 import Scrollable from '../../visualization/Scrollable'
 import {MetainfoTitle} from '../MetainfoTitle'

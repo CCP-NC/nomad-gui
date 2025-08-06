@@ -15,12 +15,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import ArrowDownIcon from '@mui/icons-material/ArrowDropDown'
-import ArrowUpIcon from '@mui/icons-material/ArrowDropUp'
 import {Box, Button, Tooltip} from '@mui/material'
 import PropTypes from 'prop-types'
 import React from 'react'
 
+import {
+  ArrowDropDownIcon,
+  ArrowDropUpIcon,
+} from '../../../components/misc/icons'
 import LoadingButton from '../buttons/LoadingButton'
 
 /**
@@ -41,13 +43,13 @@ const Pagination = React.memo(
   }) => {
     const moreIcon = {
       standard: null,
-      down: <ArrowDownIcon />,
-      up: <ArrowUpIcon />,
+      down: <ArrowDropDownIcon />,
+      up: <ArrowDropUpIcon />,
     }[variant]
     const lessIcon = {
       standard: null,
-      down: <ArrowUpIcon />,
-      up: <ArrowDownIcon />,
+      down: <ArrowDropUpIcon />,
+      up: <ArrowDropDownIcon />,
     }[variant]
     return (
       <Box display='flex' {...rest} data-testid={testID}>

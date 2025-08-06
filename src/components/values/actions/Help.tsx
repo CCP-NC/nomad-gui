@@ -8,7 +8,7 @@ import {
 import {useState} from 'react'
 
 import Markdown from '../../markdown/Markdown'
-import {Help as HelpIcon} from '../../misc/icons'
+import {HelpIcon} from '../../misc/icons'
 import Action, {ActionProps, DynamicActionProps} from './Action'
 
 export type HelpProps = {

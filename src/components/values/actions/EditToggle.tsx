@@ -1,7 +1,7 @@
 import {IconButton} from '@mui/material'
 import {useCallback} from 'react'
 
-import {Edit, View} from '../../misc/icons'
+import {EditIcon, ViewIcon} from '../../misc/icons'
 import PrimitiveProps from '../primitives/PrimitiveProps'
 import useProps from '../utils/useProps'
 import Action, {ActionProps} from './Action'
@@ -19,7 +19,7 @@ export default function EditToggle(actionProps: ActionProps) {
   return (
     <Action {...actionProps}>
       <IconButton onClick={handleClick} size='small'>
-        {edit ? <View /> : <Edit />}
+        {edit ? <ViewIcon /> : <EditIcon />}
       </IconButton>
     </Action>
   )

@@ -6,7 +6,7 @@ import {MSectionResponse} from '../../models/graphResponseModels'
 import useEntryRouteData from '../../pages/entry/useEntryRouteData'
 import {archiveEditApi} from '../../utils/api'
 import {assert} from '../../utils/utils'
-import {Redo, Undo} from '../misc/icons'
+import {RedoIcon, UndoIcon} from '../misc/icons'
 import useRoute from '../routing/useRoute'
 import useArchive, {useArchiveChanges} from './useArchive'
 
@@ -49,13 +49,13 @@ export default function EditStatus() {
         disabled={!archive.hasChanges()}
         onClick={() => archive.undo()}
       >
-        <Undo />
+        <UndoIcon />
       </IconButton>
       <IconButton
         disabled={!archive.hasUnDoneChanges()}
         onClick={() => archive.redo()}
       >
-        <Redo />
+        <RedoIcon />
       </IconButton>
       <Button
         onClick={save}

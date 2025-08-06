@@ -1,8 +1,7 @@
-import DeleteIcon from '@mui/icons-material/Delete'
-import ShareIcon from '@mui/icons-material/Share'
 import {IconButton, Tooltip} from '@mui/material'
 import {MRT_TableInstance} from 'material-react-table'
 
+import {DeleteIcon, ShareIcon} from '../../components/misc/icons'
 import {UploadResponse} from '../../models/graphResponseModels'
 
 interface UploadsTableToolbarSelectActionsProps {

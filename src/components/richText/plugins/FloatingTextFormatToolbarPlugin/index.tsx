@@ -9,15 +9,6 @@ import {$isCodeHighlightNode} from '@lexical/code'
 import {$isLinkNode, TOGGLE_LINK_COMMAND} from '@lexical/link'
 import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext'
 import {mergeRegister} from '@lexical/utils'
-import CodeIcon from '@mui/icons-material/Code'
-import FormatBoldIcon from '@mui/icons-material/FormatBold'
-import FormatClearIcon from '@mui/icons-material/FormatClear'
-import FormatItalicIcon from '@mui/icons-material/FormatItalic'
-import FormatStrikethroughIcon from '@mui/icons-material/FormatStrikethrough'
-import FormatUnderlinedIcon from '@mui/icons-material/FormatUnderlined'
-import LinkIcon from '@mui/icons-material/Link'
-import SubscriptIcon from '@mui/icons-material/Subscript'
-import SuperscriptIcon from '@mui/icons-material/Superscript'
 import {IconButton, Paper, Popper} from '@mui/material'
 import {
   $getSelection,
@@ -33,6 +24,17 @@ import * as React from 'react'
 import {Dispatch, useCallback, useEffect, useRef, useState} from 'react'
 import {createPortal} from 'react-dom'
 
+import {
+  CodeIcon,
+  FormatBoldIcon,
+  FormatClearIcon,
+  FormatItalicIcon,
+  FormatStrikethroughIcon,
+  FormatUnderlinedIcon,
+  LinkIcon,
+  SubscriptIcon,
+  SuperscriptIcon,
+} from '../../../misc/icons'
 import {clearFormat} from '../../utils/clearFormat'
 import {getDOMRangeRect} from '../../utils/getDOMRangeRect'
 import {getSelectedNode} from '../../utils/getSelectedNode'

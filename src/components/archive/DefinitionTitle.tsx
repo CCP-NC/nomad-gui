@@ -16,7 +16,6 @@
  * limitations under the License.
  */
 import {Tooltip, Typography, TypographyProps} from '@mui/material'
-import {Variant} from '@mui/material/styles/createTypography'
 import React from 'react'
 
 import Ellipsis from '../../legacy/components/visualization/Ellipsis'
@@ -26,7 +25,7 @@ export type DefinitionTitleProps = SxProps & {
   quantity: string
   label: string
   description?: string | React.ReactNode
-  variant?: Variant
+  variant?: TypographyProps['variant']
   className?: string
   classes?: string
   rotation?: 'up' | 'right' | 'down'
@@ -45,7 +44,7 @@ export type DefinitionTitleProps = SxProps & {
 export const DefinitionTitle = ({
   label,
   description,
-  variant = 'body2',
+  variant = 'body2' as TypographyProps['variant'],
   TooltipProps,
   onMouseDown,
   onMouseUp,
@@ -62,7 +61,7 @@ export const DefinitionTitle = ({
     >
       <Typography
         noWrap={noWrap}
-        variant={variant as TypographyProps['variant']}
+        variant={variant}
         onMouseDown={onMouseDown}
         onMouseUp={onMouseUp}
         sx={{

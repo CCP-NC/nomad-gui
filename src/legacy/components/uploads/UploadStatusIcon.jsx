@@ -15,15 +15,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import PrivateIcon from '@mui/icons-material/AccountCircle'
-import PublishedIcon from '@mui/icons-material/Public'
-import SharedIcon from '@mui/icons-material/SupervisedUserCircle'
-import VisibleIcon from '@mui/icons-material/Visibility'
-import NotVisibleIcon from '@mui/icons-material/VisibilityOff'
 import {Tooltip} from '@mui/material'
 import PropTypes from 'prop-types'
 import React from 'react'
 
+import {
+  NotVisibleIcon,
+  PrivateIcon2,
+  PublishedIcon,
+  SharedIcon2,
+  VisibleIcon,
+} from '../../../components/misc/icons'
 import {isUploadVisibleForAll} from '../../utils'
 
 /**
@@ -45,7 +47,7 @@ const UploadStatusIcon = React.memo(({data, user, ...props}) => {
     (data.main_author?.user_id === user.sub || data.main_author === user.sub)
   const isReviewer = user && reviewers?.find((user_id) => user_id === user.sub)
   const isCoauthor = user && coauthors?.find((user_id) => user_id === user.sub)
-  let Icon = isVisibleForAll ? VisibleIcon : shared ? SharedIcon : PrivateIcon
+  let Icon = isVisibleForAll ? VisibleIcon : shared ? SharedIcon2 : PrivateIcon2
 
   let tooltip, color, role
   if (!data) {

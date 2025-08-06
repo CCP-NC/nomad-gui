@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Edit} from '@mui/icons-material'
 import {makeStyles} from '@mui/styles'
 import clsx from 'clsx'
 import {cloneDeep, isNil} from 'lodash'
@@ -23,6 +22,7 @@ import PropTypes from 'prop-types'
 import React, {useCallback, useMemo} from 'react'
 import {number, object, string} from 'yup'
 
+import {EditIcon} from '../../../../components/misc/icons'
 import {Action} from '../../Actions'
 import WidgetHeader from './WidgetHeader'
 
@@ -57,7 +57,7 @@ export const Widget = React.memo(
         <>
           {!!actions && actions}
           <Action tooltip='Edit' onClick={handleEdit}>
-            <Edit fontSize='small' />
+            <EditIcon fontSize='small' />
           </Action>
         </>
       )

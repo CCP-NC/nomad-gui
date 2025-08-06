@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import EditColumnsIcon from '@mui/icons-material/ViewColumn'
 import {
   Box,
   Button,
@@ -47,6 +46,7 @@ import PropTypes from 'prop-types'
 import React, {useCallback, useContext, useMemo, useRef, useState} from 'react'
 import InfiniteScroll from 'react-infinite-scroller'
 
+import {EditColumnsIcon} from '../../../components/misc/icons'
 import {capitalize} from '../../utils'
 
 const DatatableContext = React.createContext({})

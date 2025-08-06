@@ -17,7 +17,7 @@ import {useCallback, useState} from 'react'
 
 import JsonViewer from '../../components/fileviewer/JsonViewer'
 import Markdown from '../../components/markdown/Markdown'
-import {AppIcon, Dev, Help, Pin} from '../../components/misc/icons'
+import {AppIcon, DevIcon, HelpIcon, PinIcon} from '../../components/misc/icons'
 import useRoute from '../../components/routing/useRoute'
 import {App} from '../../models/configModels'
 
@@ -84,7 +84,7 @@ export default function AppCard({app, pinned, onPin}: AppProps) {
       <CardActions sx={{justifyContent: 'flex-end'}}>
         <Tooltip title='App configuration'>
           <IconButton size='small' aria-label='config' onClick={toggleConfig}>
-            <Dev />
+            <DevIcon />
           </IconButton>
         </Tooltip>
         <Tooltip title='About this app'>
@@ -95,7 +95,7 @@ export default function AppCard({app, pinned, onPin}: AppProps) {
               disabled={!hasReadme}
               onClick={toggleDescription}
             >
-              <Help />
+              <HelpIcon />
             </IconButton>
           </span>
         </Tooltip>
@@ -106,7 +106,7 @@ export default function AppCard({app, pinned, onPin}: AppProps) {
             color={pinned ? 'primary' : 'default'}
             onClick={() => onPin?.()}
           >
-            <Pin />
+            <PinIcon />
           </IconButton>
         </Tooltip>
       </CardActions>

@@ -3,7 +3,7 @@ import {useCallback, useEffect} from 'react'
 
 import useLocalState from '../../../hooks/useLocalState'
 import {assert} from '../../../utils/utils'
-import {Edit, Open} from '../../misc/icons'
+import {EditIcon, OpenIcon} from '../../misc/icons'
 import {SelectDialogButton} from '../../navigation/Select'
 import {SelectOptions} from '../../navigation/useSelect'
 import Link from '../../routing/Link'
@@ -111,7 +111,7 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
               disabled={error || !value}
               title='Open'
             >
-              <Open />
+              <OpenIcon />
             </IconButton>
             {/* This empty PropsProvider is necessary to not accidentaly
             prooagate props to values used in the select */}
@@ -126,7 +126,7 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
                 onSelect={handleSelect}
                 size='small'
               >
-                <Edit />
+                <EditIcon />
               </SelectDialogButton>
             </PropsProvider>
           </>

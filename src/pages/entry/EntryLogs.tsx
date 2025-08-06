@@ -1,4 +1,3 @@
-import {Download} from '@mui/icons-material'
 import {Button, Tooltip} from '@mui/material'
 import {
   MRT_TableState,
@@ -9,6 +8,7 @@ import {
 import {useMemo} from 'react'
 
 import JsonViewer from '../../components/fileviewer/JsonViewer'
+import {DownloadIcon} from '../../components/misc/icons'
 import {PageTitle} from '../../components/page/Page'
 import {getDefaultMRTOptions} from '../../components/table/tableOptions'
 import useEntryRouteData from './useEntryRouteData'
@@ -141,7 +141,7 @@ function DownloadLogsButton(props: {data: ProcessingLog[]}) {
       <Button
         variant='contained'
         onClick={handleDownload}
-        startIcon={<Download />}
+        startIcon={<DownloadIcon />}
       >
         Download
       </Button>

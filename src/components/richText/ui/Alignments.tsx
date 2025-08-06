@@ -1,12 +1,14 @@
-import FormatAlignCenterIcon from '@mui/icons-material/FormatAlignCenter'
-import FormatAlignJustifyIcon from '@mui/icons-material/FormatAlignJustify'
-import FormatAlignLeftIcon from '@mui/icons-material/FormatAlignLeft'
-import FormatAlignRightIcon from '@mui/icons-material/FormatAlignRight'
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import {Button, ListItemIcon, Menu, MenuItem} from '@mui/material'
 import {FORMAT_ELEMENT_COMMAND, LexicalEditor} from 'lexical'
 import React, {useState} from 'react'
 
+import {
+  FormatAlignCenterIcon,
+  FormatAlignJustifyIcon,
+  FormatAlignLeftIcon,
+  FormatAlignRightIcon,
+  KeyboardArrowDownIcon,
+} from '../../misc/icons'
 import {alignmentTypes} from './AlignmentsOptions'
 
 function Alignments({

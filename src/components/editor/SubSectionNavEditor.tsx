@@ -11,7 +11,7 @@ import {ArchiveProperty, useArchiveProperty} from '../archive/useArchive'
 import useSubSectionPath from '../archive/useSubSectionPath'
 import {showArchiveProperty} from '../archive/utils'
 import {LayoutItem} from '../layout/Layout'
-import {Add, Remove} from '../misc/icons'
+import {AddIcon, RemoveIcon} from '../misc/icons'
 import NavItem from '../navigation/NavItem'
 import {routesEqual} from '../routing/normalizeRoute'
 import useRoute from '../routing/useRoute'
@@ -126,7 +126,7 @@ function SubSectionNavComponent({
               aria-label='add'
               title='add'
             >
-              <Add />
+              <AddIcon />
             </IconButton>
           )
         }
@@ -175,7 +175,7 @@ function SubSectionNavComponent({
                         aria-label='remove'
                         title='remove'
                       >
-                        <Remove />
+                        <RemoveIcon />
                       </IconButton>
                     )
                   }
@@ -219,7 +219,7 @@ function SubSectionNavComponent({
             aria-label='remove'
             title='remove'
           >
-            <Remove />
+            <RemoveIcon />
           </IconButton>
         ) : (
           <IconButton
@@ -230,7 +230,7 @@ function SubSectionNavComponent({
             title='add'
             sx={{pointerEvents: 'auto'}}
           >
-            <Add />
+            <AddIcon />
           </IconButton>
         ))
       }

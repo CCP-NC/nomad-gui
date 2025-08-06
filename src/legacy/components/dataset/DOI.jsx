@@ -15,12 +15,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import React from 'react'
+import {IconButton, Link, Tooltip} from '@mui/material'
+import {withStyles} from '@mui/styles'
 import PropTypes from 'prop-types'
-import { IconButton, Tooltip, Link } from '@mui/material'
-import { withStyles } from '@mui/styles'
-import ClipboardIcon from '@mui/icons-material/Assignment'
-import { CopyToClipboard } from 'react-copy-to-clipboard'
+import React from 'react'
+import {CopyToClipboard} from 'react-copy-to-clipboard'
+
+import {ClipboardIcon2} from '../../../components/misc/icons'
 
 class DOIUnstyled extends React.Component {
   static propTypes = {
@@ -53,7 +54,7 @@ class DOIUnstyled extends React.Component {
       >
         <Tooltip title={`Copy DOI to clipboard`}>
           <IconButton style={{margin: 3, marginRight: 0, padding: 4}}>
-            <ClipboardIcon style={{fontSize: 16}} />
+            <ClipboardIcon2 style={{fontSize: 16}} />
           </IconButton>
         </Tooltip>
       </CopyToClipboard>

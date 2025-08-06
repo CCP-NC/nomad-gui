@@ -1,7 +1,7 @@
-import GoToIcon from '@mui/icons-material/ChevronRight'
 import {Box, Button, Paper} from '@mui/material'
 
 import FilePreview from '../../components/fileviewer/FilePreview'
+import {GoToIcon} from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
 import {PageTitle} from '../../components/page/Page'
 import Link from '../../components/routing/Link'

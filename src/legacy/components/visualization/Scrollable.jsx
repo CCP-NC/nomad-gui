@@ -15,8 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import ExpandLessIcon from '@mui/icons-material/ExpandLess'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import {alpha} from '@mui/material/styles'
 import {makeStyles} from '@mui/styles'
 import clsx from 'clsx'
@@ -24,6 +22,7 @@ import PropTypes from 'prop-types'
 import React, {useEffect, useRef, useState} from 'react'
 import {useResizeDetector} from 'react-resize-detector'
 
+import {ExpandLessIcon, ExpandMoreIcon} from '../../../components/misc/icons'
 import {useWindowSize} from '../../hooks'
 
 /**

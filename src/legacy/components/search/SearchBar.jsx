@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import SearchIcon from '@mui/icons-material/Search'
 import {Box, Paper, Tooltip} from '@mui/material'
 import {makeStyles} from '@mui/styles'
 import clsx from 'clsx'
@@ -23,6 +22,7 @@ import {has, isNil} from 'lodash'
 import PropTypes from 'prop-types'
 import React, {useCallback, useMemo, useRef, useState} from 'react'
 
+import {SearchIcon} from '../../../components/misc/icons'
 import {HelpButton} from '../../components/Help'
 import {useSuggestions} from '../../hooks'
 import {quantityNameSearch} from './FilterRegistry'

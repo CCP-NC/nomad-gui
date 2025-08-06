@@ -1,10 +1,12 @@
-import FormatBoldIcon from '@mui/icons-material/FormatBold'
-import FormatColorFillIcon from '@mui/icons-material/FormatColorFill'
-import FormatColorTextIcon from '@mui/icons-material/FormatColorText'
 import {Divider, IconButton} from '@mui/material'
 import type {Meta, StoryObj} from '@storybook/react'
 import React from 'react'
 
+import {
+  FormatBoldIcon,
+  FormatColorFillIcon,
+  FormatColorTextIcon,
+} from '../misc/icons'
 import Toolbar from './Toolbar'
 import ToolbarPanel from './ToolbarPanel'
 

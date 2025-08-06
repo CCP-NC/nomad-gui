@@ -13,10 +13,6 @@ import {
 } from '@lexical/link'
 import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext'
 import {$findMatchingParent, mergeRegister} from '@lexical/utils'
-import CancelIcon from '@mui/icons-material/Cancel'
-import DeleteIcon from '@mui/icons-material/Delete'
-import DoneIcon from '@mui/icons-material/Done'
-import EditIcon from '@mui/icons-material/Edit'
 import {Box, IconButton, Input, Paper, Popper} from '@mui/material'
 import {
   $getSelection,
@@ -35,6 +31,7 @@ import {Dispatch, useCallback, useEffect, useRef, useState} from 'react'
 import * as React from 'react'
 import {createPortal} from 'react-dom'
 
+import {CancelIcon, DeleteIcon, DoneIcon, EditIcon} from '../../../misc/icons'
 import Link from '../../../values/primitives/Link'
 import {getSelectedNode} from '../../utils/getSelectedNode'
 import {setFloatingElemPositionForLinkEditor} from '../../utils/setFloatingElemPositionForLinkEditor'

@@ -1,7 +1,7 @@
-import AddIcon from '@mui/icons-material/Add'
-import RemoveIcon from '@mui/icons-material/Remove'
 import {Box, IconButton, InputBase} from '@mui/material'
-import React, {ChangeEvent} from 'react'
+import {ChangeEvent} from 'react'
+
+import {AddIcon, MuiRemoveIcon} from '../../misc/icons'
 
 function FontSize({
   fontSize,
@@ -30,7 +30,7 @@ function FontSize({
   return (
     <Box display='flex' alignItems='center'>
       <IconButton size={'small'} onClick={handleDecrease}>
-        <RemoveIcon />
+        <MuiRemoveIcon />
       </IconButton>
       <InputBase
         value={fontSize || 15}

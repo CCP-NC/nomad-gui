@@ -1,8 +1,7 @@
-import DirectoryIcon from '@mui/icons-material/Folder'
-import FileIcon from '@mui/icons-material/InsertDriveFileOutlined'
 import {TextField} from '@mui/material'
 import {useCallback, useMemo} from 'react'
 
+import {DirectoryIcon, FileIcon} from '../../components/misc/icons'
 import TreeNav, {TreeNavProps} from '../../components/navigation/TreeNav'
 import {defaultPagination} from '../../components/routing/usePagination'
 import useRoute from '../../components/routing/useRoute'

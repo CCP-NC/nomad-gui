@@ -1,7 +1,4 @@
-import ParentDirectoryIcon from '@mui/icons-material/ArrowUpwardOutlined'
-import DownloadIcon from '@mui/icons-material/CloudDownload'
-import DeleteIcon from '@mui/icons-material/Delete'
-import EditIcon from '@mui/icons-material/Edit'
+//FIXME DownloadIcon vs CloudDownloadIcon
 import {
   Box,
   Chip,
@@ -14,6 +11,12 @@ import {
 } from '@mui/material'
 import {useCallback, useMemo, useState} from 'react'
 
+import {
+  CloudDownloadIcon,
+  DeleteIcon,
+  EditIcon,
+  ParentDirectoryIcon,
+} from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
 import Link from '../../components/routing/Link'
 import useRoute from '../../components/routing/useRoute'
@@ -200,7 +203,7 @@ export default function UploadFilesTable({
         }
       >
         <ListItemIcon>
-          <DownloadIcon fontSize='small' />
+          <CloudDownloadIcon fontSize='small' />
         </ListItemIcon>
         <ListItemText>Download</ListItemText>
       </PlaceholderAction>,
@@ -224,7 +227,7 @@ export default function UploadFilesTable({
     return (
       <>
         <IconButton onClick={() => confirm('Delete')} color='inherit'>
-          <DownloadIcon />
+          <CloudDownloadIcon />
         </IconButton>
         <IconButton onClick={() => confirm('Delete')} color='inherit'>
           <DeleteIcon />

@@ -15,8 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import ClipboardIcon from '@mui/icons-material/Assignment'
-import CodeIcon from '@mui/icons-material/Code'
+import {fr} from '@faker-js/faker'
 import {
   Box,
   Button,
@@ -35,6 +34,7 @@ import React, {useContext, useMemo, useState} from 'react'
 
 import JsonViewer from '../../../components/fileviewer/JsonViewer'
 import Markdown from '../../../components/markdown/Markdown'
+import {ClipboardIcon2, CodeIcon} from '../../../components/misc/icons'
 import {apiBase, appBase} from '../../config'
 
 export const ApiDataContext = React.createContext()
@@ -68,7 +68,7 @@ export const Code = React.memo(function Code({code}) {
         <div className={classes.codeActions}>
           <Tooltip title='Copy to clipboard'>
             <IconButton onClick={navigator.clipboard.writeText(code)}>
-              <ClipboardIcon />
+              <ClipboardIcon2 />
             </IconButton>
           </Tooltip>
         </div>
@@ -200,7 +200,7 @@ const CopyToClipboardButton = React.memo(function CopyToClipboardButton({
   return (
     <Tooltip title='Copy to clipboard'>
       <IconButton onClick={navigator.clipboard.writeText(code || '')}>
-        <ClipboardIcon />
+        <ClipboardIcon2 />
       </IconButton>
     </Tooltip>
   )

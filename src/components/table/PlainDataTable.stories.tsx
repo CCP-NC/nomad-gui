@@ -1,8 +1,7 @@
-import DeleteIcon from '@mui/icons-material/Delete'
-import EditIcon from '@mui/icons-material/Edit'
 import {MenuItem} from '@mui/material'
 import type {Meta, StoryObj} from '@storybook/react'
 
+import {DeleteIcon, EditIcon} from '../misc/icons'
 import PlainDataTable from './PlainDataTable'
 
 const meta = {

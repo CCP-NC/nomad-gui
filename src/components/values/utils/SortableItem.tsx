@@ -1,7 +1,8 @@
-import DragHandleIcon from '@mui/icons-material/DragHandle'
 import {Box} from '@mui/material'
 import React, {PropsWithChildren, useRef} from 'react'
 import {useDrag, useDrop} from 'react-dnd'
+
+import {DragHandleIcon} from '../../misc/icons'
 
 export type SortableItemProps = {
   index: number

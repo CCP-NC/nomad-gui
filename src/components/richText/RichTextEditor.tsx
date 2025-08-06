@@ -11,7 +11,6 @@ import {OnChangePlugin} from '@lexical/react/LexicalOnChangePlugin'
 import {RichTextPlugin} from '@lexical/react/LexicalRichTextPlugin'
 import {TablePlugin} from '@lexical/react/LexicalTablePlugin'
 import {mergeRegister} from '@lexical/utils'
-import DevIcon from '@mui/icons-material/Code'
 import {
   Box,
   Card,
@@ -35,6 +34,7 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 import {useCounter} from 'react-use'
 
 import useEditDebounce from '../../hooks/useEditDebounce'
+import {DevIcon} from '../misc/icons'
 import Nodes from './nodes/Nodes'
 import AutoLinkPlugin from './plugins/AutoLinkPlugin'
 import CodeHighlightPlugin from './plugins/CodeHighlightPlugin'

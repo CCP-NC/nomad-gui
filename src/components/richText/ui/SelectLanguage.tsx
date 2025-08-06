@@ -4,10 +4,11 @@ import {
   CODE_LANGUAGE_MAP,
   getLanguageFriendlyName,
 } from '@lexical/code'
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import {Button, Menu, MenuItem} from '@mui/material'
 import {$getNodeByKey, LexicalEditor, NodeKey} from 'lexical'
 import React, {useCallback, useState} from 'react'
+
+import {KeyboardArrowDownIcon} from '../../misc/icons'
 
 function getCodeLanguageOptions(): [string, string][] {
   const options: [string, string][] = []

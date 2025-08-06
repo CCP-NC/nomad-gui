@@ -15,13 +15,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import LaunchIcon from '@mui/icons-material/Launch'
 import {Alert, IconButton, Paper, Tooltip, Typography} from '@mui/material'
 import jmespath from 'jmespath'
 import {isArray, isEmpty} from 'lodash'
 import PropTypes from 'prop-types'
 import React, {useCallback, useEffect, useMemo, useState} from 'react'
 
+import {LaunchIcon} from '../../../components/misc/icons'
 import useRoute from '../../../components/routing/useRoute'
 import {
   filterOptions,

@@ -1,4 +1,3 @@
-import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
 import {SxProps} from '@mui/material'
 import {Popper} from '@mui/material'
 import Button, {ButtonProps} from '@mui/material/Button'
@@ -9,6 +8,8 @@ import MenuItem from '@mui/material/MenuItem'
 import MenuList from '@mui/material/MenuList'
 import Paper from '@mui/material/Paper'
 import * as React from 'react'
+
+import {ArrowDropDownIcon} from '../misc/icons'
 
 export type SplitButtonProps = {
   buttons: (Omit<ButtonProps, 'onClick'> & {onClick?: () => void})[]

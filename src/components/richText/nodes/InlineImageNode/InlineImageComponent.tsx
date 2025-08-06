@@ -12,7 +12,6 @@ import {LexicalNestedComposer} from '@lexical/react/LexicalNestedComposer'
 import {RichTextPlugin} from '@lexical/react/LexicalRichTextPlugin'
 import {useLexicalNodeSelection} from '@lexical/react/useLexicalNodeSelection'
 import {mergeRegister} from '@lexical/utils'
-import EditIcon from '@mui/icons-material/Edit'
 import {
   Button,
   Checkbox,
@@ -47,6 +46,7 @@ import {debounce} from 'lodash-es'
 import * as React from 'react'
 import {Suspense, useCallback, useEffect, useRef, useState} from 'react'
 
+import {EditIcon} from '../../../misc/icons'
 import LinkPlugin from '../../plugins/LinkPlugin'
 import ContentEditable from '../../ui/ContentEditable'
 import Placeholder from '../../ui/Placeholder'

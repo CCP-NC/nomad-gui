@@ -1,7 +1,13 @@
-import {Article, Code, Description, Info, Mail} from '@mui/icons-material'
 import {Stack} from '@mui/material'
 import type {Meta, StoryObj} from '@storybook/react'
 
+import {
+  ApiIcon,
+  DescriptionIcon,
+  DocumentationIcon,
+  InfoIcon,
+  MailIcon,
+} from '../misc/icons'
 import InfoCard from './InfoCard'
 
 const meta: Meta<typeof InfoCard> = {
@@ -47,7 +53,7 @@ export const Default: Story = {
     title: 'Documentation',
     text: 'Learn more about our application features and how to use them effectively.',
     href: 'https://example.com/docs',
-    icon: Article,
+    icon: DocumentationIcon,
   },
 }
 
@@ -56,7 +62,7 @@ export const CodeExample: Story = {
     title: 'API Reference',
     text: 'Detailed API documentation for developers building with our platform.',
     href: 'https://example.com/api',
-    icon: Code,
+    icon: ApiIcon,
   },
 }
 
@@ -65,7 +71,7 @@ export const Contact: Story = {
     title: 'Contact Support',
     text: 'Need help? Our support team is ready to assist you with any questions.',
     href: 'mailto:support@example.com',
-    icon: Mail,
+    icon: MailIcon,
   },
 }
 
@@ -82,7 +88,7 @@ export const LongContent: Story = {
     title: 'Handling Long Content',
     text: 'Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.',
     href: 'https://example.com/long',
-    icon: Info,
+    icon: InfoIcon,
   },
 }
 
@@ -120,19 +126,19 @@ export const InfoCardGroup: StoryObj<{containerWidth: number}> = {
           title='API'
           text='Developer resources'
           href='#api'
-          icon={Code}
+          icon={ApiIcon}
         />
         <InfoCard
           title='Support'
           text='Get help when you need it'
           href='#support'
-          icon={Mail}
+          icon={MailIcon}
         />
         <InfoCard
           title='Getting Started'
           text='Quick start guide'
           href='#start'
-          icon={Description}
+          icon={DescriptionIcon}
         />
       </Stack>
     )

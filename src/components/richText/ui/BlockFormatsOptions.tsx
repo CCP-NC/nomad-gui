@@ -1,10 +1,13 @@
-import ChecklistIcon from '@mui/icons-material/Checklist'
-import CodeIcon from '@mui/icons-material/Code'
-import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted'
-import FormatListNumberedIcon from '@mui/icons-material/FormatListNumbered'
-import FormatQuoteIcon from '@mui/icons-material/FormatQuote'
-import NotesIcon from '@mui/icons-material/Notes'
 import {SvgIcon} from '@mui/material'
+
+import {
+  ChecklistIcon,
+  CodeIcon,
+  FormatListBulletedIcon,
+  FormatListNumberedIcon,
+  FormatQuoteIcon,
+  NotesIcon,
+} from '../../misc/icons'
 
 export const blockTypes = {
   bullet: {

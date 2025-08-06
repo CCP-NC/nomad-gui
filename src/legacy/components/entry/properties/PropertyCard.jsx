@@ -15,25 +15,26 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import React, { useMemo } from 'react'
-import PropTypes from 'prop-types'
-import clsx from 'clsx'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import { QuantityCell, QuantityRow, QuantityTable } from '../../Quantity'
-import { isNil, chunk } from 'lodash'
 import {
+  Card,
+  CardActions,
+  CardContent,
+  CardHeader,
+  Grid2 as Grid,
   Accordion as MuiAccordion,
   AccordionDetails as MuiAccordionDetails,
   AccordionSummary as MuiAccordionSummary,
-  Card,
-  CardContent,
-  CardHeader,
-  CardActions,
-  Grid,
   Typography,
 } from '@mui/material'
-import { makeStyles, withStyles } from '@mui/styles'
-import { traverseDeep } from '../../../utils'
+import {makeStyles, withStyles} from '@mui/styles'
+import clsx from 'clsx'
+import {chunk, isNil} from 'lodash'
+import PropTypes from 'prop-types'
+import React, {useMemo} from 'react'
+
+import {ExpandMoreIcon} from '../../../../components/misc/icons'
+import {traverseDeep} from '../../../utils'
+import {QuantityCell, QuantityRow, QuantityTable} from '../../Quantity'
 
 /**
  * Contains components for displaying properties. The main idea is:

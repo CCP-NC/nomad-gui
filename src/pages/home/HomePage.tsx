@@ -25,11 +25,11 @@ import StatCard from '../../components/cards/StatCard'
 import JsonViewer from '../../components/fileviewer/JsonViewer'
 import Markdown from '../../components/markdown/Markdown'
 import {
-  Code,
-  Documentation,
-  ExpandMore,
-  Mail,
-  Project,
+  CodeIcon,
+  DocumentationIcon,
+  ExpandMoreIcon,
+  MailIcon,
+  ProjectIcon,
 } from '../../components/misc/icons'
 import {RecentPage} from '../../components/navigation/RecentNav'
 import Page, {PageTitle} from '../../components/page/Page'
@@ -130,7 +130,7 @@ function RecentProjectsSection() {
         {recentProjects.map((project, i) => (
           <InfoCard
             key={i}
-            icon={Project}
+            icon={ProjectIcon}
             title={project.name || `Unnamed Project ${i}`}
             text={formatRelativeDate(project.lastVisited)}
             onClick={() => navigate({path: project.url})}
@@ -207,7 +207,7 @@ function ChipList({data}: {data?: ChipListItem[]}) {
 function ChipAccordion({title, data}: {title: string; data?: ChipListItem[]}) {
   return (
     <RoundedAccordion disableGutters>
-      <AccordionSummary expandIcon={<ExpandMore />}>
+      <AccordionSummary expandIcon={<ExpandMoreIcon />}>
         <Typography variant='h3'>{title}</Typography>
       </AccordionSummary>
       <AccordionDetails>
@@ -373,19 +373,19 @@ export default function Index() {
           text='If you encounter any difficulties,
                 please write to support@nomad-lab.eu.'
           href='mailto:support@nomad-lab.eu'
-          icon={Mail}
+          icon={MailIcon}
         />
         <InfoCard
           title='Documentation'
           text='The in-depth documentation contains a general introduction to NOMAD.'
           href='./docs/layout'
-          icon={Documentation}
+          icon={DocumentationIcon}
         />
         <InfoCard
           title='Source Code'
           text="The source code for NOMAD is maintained by MPCDF's gitlab."
           href='https://gitlab.mpcdf.mpg.de/nomad-lab/nomad-gui/'
-          icon={Code}
+          icon={CodeIcon}
         />
       </CardGrid>
     </Page>

@@ -15,11 +15,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import DownloadIcon from '@mui/icons-material/CloudDownload'
 import {IconButton, Menu, MenuItem, Tooltip} from '@mui/material'
 import PropTypes from 'prop-types'
 import React, {useState} from 'react'
 
+import {CloudDownloadIcon} from '../../../components/misc/icons'
 import {apiBase} from '../../config'
 
 const EntryDownloadButton = React.memo(function EntryDownloadButton(props) {
@@ -54,7 +54,7 @@ const EntryDownloadButton = React.memo(function EntryDownloadButton(props) {
         style={dark ? {color: 'white'} : null}
       >
         <Tooltip title={tooltip || 'Download'}>
-          <DownloadIcon />
+          <CloudDownloadIcon />
         </Tooltip>
       </IconButton>
       <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleClose}>

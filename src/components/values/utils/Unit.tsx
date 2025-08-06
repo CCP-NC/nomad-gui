@@ -3,7 +3,7 @@ import {Unit as MathjsUnit} from 'mathjs'
 import {useCallback, useMemo} from 'react'
 
 import {assert} from '../../../utils/utils'
-import {Linked, Unlinked} from '../../misc/icons'
+import {LinkedIcon, UnlinkedIcon} from '../../misc/icons'
 import UnitSelect, {UnitSelectProps} from '../../units/UnitSelect'
 import * as units from '../../units/units'
 import ContainerProps from '../containers/ContainerProps'
@@ -64,7 +64,7 @@ export default function Unit({variant = 'edit', ...props}: UnitProps) {
 
   const lockedButton = displayUnitLocked !== undefined && (
     <IconButton size='small' onClick={handleLockedClicked} aria-label='lock'>
-      {displayUnitLocked ? <Linked /> : <Unlinked />}
+      {displayUnitLocked ? <LinkedIcon /> : <UnlinkedIcon />}
     </IconButton>
   )
 

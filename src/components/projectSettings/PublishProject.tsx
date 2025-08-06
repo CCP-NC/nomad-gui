@@ -1,4 +1,3 @@
-import PublishIcon from '@mui/icons-material/Publish'
 import {
   Box,
   Button,
@@ -20,6 +19,7 @@ import {
 import PropTypes from 'prop-types'
 import React, {useState} from 'react'
 
+import {PublishIcon} from '../../components/misc/icons'
 import useApi from '../../hooks/useApi'
 import {UploadResponse} from '../../models/graphResponseModels'
 import Markdown from '../markdown/Markdown'

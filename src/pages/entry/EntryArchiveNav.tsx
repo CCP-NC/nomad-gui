@@ -1,10 +1,12 @@
-import RepeatedSubSectionIcon from '@mui/icons-material/DataArray'
-import SectionIcon from '@mui/icons-material/DataObjectOutlined'
-import QuantityIcon from '@mui/icons-material/LooksOneOutlined'
-import UnknownIcon from '@mui/icons-material/QuestionMark'
 import {useCallback, useEffect} from 'react'
 
 import useArchive from '../../components/archive/useArchive'
+import {
+  QuantityIcon,
+  RepeatedSubSectionIcon,
+  SectionIcon,
+  UnknownIcon,
+} from '../../components/misc/icons'
 import TreeNav, {TreeNavProps} from '../../components/navigation/TreeNav'
 import {UseDataForRouteParams} from '../../components/routing/useDataForRoute'
 import useRoute from '../../components/routing/useRoute'

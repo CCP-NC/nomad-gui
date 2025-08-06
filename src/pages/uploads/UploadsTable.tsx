@@ -1,11 +1,9 @@
-import DeleteIcon from '@mui/icons-material/Delete'
-import EditIcon from '@mui/icons-material/Edit'
-import CopyIcon from '@mui/icons-material/FileCopy'
 import {Divider, ListItemIcon, ListItemText, MenuItem} from '@mui/material'
 import {useCallback, useMemo} from 'react'
 
 import ProcessStatus from '../../components/misc/ProcessStatus'
 import Visibility from '../../components/misc/Visibility'
+import {CopyIcon, DeleteIcon, EditIcon} from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
 import Link from '../../components/routing/Link'
 import useRoute from '../../components/routing/useRoute'

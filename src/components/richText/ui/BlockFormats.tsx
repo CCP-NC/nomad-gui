@@ -10,7 +10,6 @@ import {
   HeadingTagType,
 } from '@lexical/rich-text'
 import {$setBlocksType} from '@lexical/selection'
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import {Button, ListItemIcon, Menu, MenuItem} from '@mui/material'
 import {
   $createParagraphNode,
@@ -20,6 +19,7 @@ import {
 } from 'lexical'
 import React, {useState} from 'react'
 
+import {KeyboardArrowDownIcon} from '../../misc/icons'
 import {blockTypes} from './BlockFormatsOptions'
 
 function BlockFormats({

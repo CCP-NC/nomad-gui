@@ -1,6 +1,6 @@
 import {UploadResponse} from '../../models/graphResponseModels'
 import Status, {StatusProps} from './Status'
-import {Private, Public, Shared} from './icons'
+import {PrivateIcon, PublicIcon, SharedIcon} from './icons'
 
 export type VisibilityProps = {
   upload: Pick<
@@ -21,15 +21,15 @@ export default function Visibility({
   const statusProps = {variant} as StatusProps
   if (isPublic) {
     statusProps.label = 'published'
-    statusProps.icon = <Public />
+    statusProps.icon = <PublicIcon />
     statusProps.color = 'primary'
   } else if (isShared) {
     statusProps.label = 'shared'
-    statusProps.icon = <Shared />
+    statusProps.icon = <SharedIcon />
     statusProps.color = 'default'
   } else {
     statusProps.label = 'private'
-    statusProps.icon = <Private />
+    statusProps.icon = <PrivateIcon />
     statusProps.color = 'default'
   }
 

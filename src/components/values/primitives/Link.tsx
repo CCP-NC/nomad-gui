@@ -3,7 +3,7 @@ import React, {useCallback} from 'react'
 
 import useEditDebounce from '../../../hooks/useEditDebounce'
 import useLocalState from '../../../hooks/useLocalState'
-import {OpenInNew} from '../../misc/icons'
+import {OpenInNewIcon} from '../../misc/icons'
 import useProps from '../utils/useProps'
 import PrimitiveProps from './PrimitiveProps'
 import Text, {DynamicTextProps, TextProps} from './Text'
@@ -92,7 +92,7 @@ export default function Link({linkComponent = MuiLink, ...props}: LinkProps) {
               onClick={handleOpen}
               disabled={error || !textValue || textValue.trim() === ''}
             >
-              <OpenInNew />
+              <OpenInNewIcon />
             </IconButton>
           </>
         ),

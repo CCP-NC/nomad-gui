@@ -15,18 +15,19 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import React, { useCallback, useState, useMemo } from 'react'
+import {Box, Divider, Tab, Tabs, Typography} from '@mui/material'
+import {makeStyles, styled, useTheme} from '@mui/styles'
+import {SimpleTreeView, TreeItem, treeItemClasses} from '@mui/x-tree-view'
+import {cloneDeep, isEmpty, isNil, merge} from 'lodash'
 import PropTypes from 'prop-types'
-import { isEmpty, isNil, merge, cloneDeep } from 'lodash'
-import { Box, Divider, Tab, Tabs, Typography } from '@mui/material'
-import { makeStyles, useTheme, styled } from '@mui/styles'
-import Structure from '../../visualization/Structure'
+import React, {useCallback, useMemo, useState} from 'react'
+
+import useRouteData from '../../../../components/routing/useRouteData'
+import {appEntryRoute} from '../../../../pages/apps/appsRoute'
+import entryRoute from '../../../../pages/entry/entryRoute'
+import {QuantityCell, QuantityRow, QuantityTable} from '../../Quantity'
 import Floatable from '../../visualization/Floatable'
-import { SimpleTreeView, TreeItem, treeItemClasses } from '@mui/x-tree-view'
-import { QuantityTable, QuantityRow, QuantityCell } from '../../Quantity'
-import useRouteData from "../../../../components/routing/useRouteData"
-import entryRoute from "../../../../pages/entry/entryRoute"
-import { appEntryRoute } from '../../../../pages/apps/appsRoute'
+import Structure from '../../visualization/Structure'
 
 const nElementMap = {
   1: 'unary',
@@ -38,7 +39,7 @@ const nElementMap = {
   7: 'septenary',
   8: 'octanary',
   9: 'nonary',
-  10: 'decimary'
+  10: 'decimary',
 }
 
 const Material = React.memo(({index, archive}) => {

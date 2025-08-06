@@ -15,13 +15,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import ArrowBackIcon from '@mui/icons-material/ArrowBack'
-import MoreVert from '@mui/icons-material/MoreVert'
 import {Menu as MenuMUI, Typography} from '@mui/material'
 import {isEmpty} from 'lodash'
 import PropTypes from 'prop-types'
 import React, {useCallback, useEffect, useMemo, useState} from 'react'
 
+import {ArrowBackIcon, MoreVertIcon} from '../../../components/misc/icons'
 import {camelCase} from '../../utils'
 import {Action} from '../Actions'
 import {useSearchContext} from './SearchContext'
@@ -189,7 +188,7 @@ const SearchMenu = React.memo(() => {
               <ArrowBackIcon fontSize='small' />
             </Action>
             <Action tooltip='Options' onClick={openMenu}>
-              <MoreVert fontSize='small' />
+              <MoreVertIcon fontSize='small' />
             </Action>
             <MenuMUI
               anchorEl={anchorEl}

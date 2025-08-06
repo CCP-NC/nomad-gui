@@ -11,7 +11,7 @@ import {HTML5Backend} from 'react-dnd-html5-backend'
 
 import {SxProps} from '../../../utils/types'
 import {assert} from '../../../utils/utils'
-import {Remove} from '../../misc/icons'
+import {RemoveIcon} from '../../misc/icons'
 import PrimitiveProps from '../primitives/PrimitiveProps'
 import DisplayString from '../utils/DisplayString'
 import SortableItem, {SortableItemProps} from '../utils/SortableItem'
@@ -56,7 +56,7 @@ function UnMemoizedListItem<Value>({
               edit &&
               onRemove && (
                 <IconButton size='small' onClick={() => onRemove(index)}>
-                  <Remove />
+                  <RemoveIcon />
                 </IconButton>
               )
             }

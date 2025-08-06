@@ -16,7 +16,7 @@ import {useScroll} from 'react-use'
 
 import {SxProps} from '../../utils/types'
 import MainMenu from '../app/MainMenu'
-import {ArrowUp, Menu} from '../misc/icons'
+import {ArrowUpIcon, MenuIcon} from '../misc/icons'
 import Breadcrumbs from '../navigation/Breadcrumbs'
 import usePage, {pageContext} from './usePage'
 
@@ -46,7 +46,7 @@ function ScrollTop() {
         sx={{position: 'fixed', bottom: 16, right: 16, zIndex: 1000}}
       >
         <Fab size='small' title='Scroll to top'>
-          <ArrowUp />
+          <ArrowUpIcon />
         </Fab>
       </Box>
     </Fade>
@@ -408,7 +408,7 @@ export default function Page({
               variant='outlined'
               onClick={handleOpenNavigation}
             >
-              <Menu sx={{height: '28px', width: '16px'}} />
+              <MenuIcon sx={{height: '28px', width: '16px'}} />
             </Button>
           )}
           <Breadcrumbs />

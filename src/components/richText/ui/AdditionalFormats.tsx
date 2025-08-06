@@ -1,7 +1,4 @@
 import {mergeRegister} from '@lexical/utils'
-import FormatClearIcon from '@mui/icons-material/FormatClear'
-import SubscriptIcon from '@mui/icons-material/Subscript'
-import SuperscriptIcon from '@mui/icons-material/Superscript'
 import {IconButton} from '@mui/material'
 import {
   $getSelection,
@@ -13,6 +10,7 @@ import {
 } from 'lexical'
 import React, {useCallback, useEffect, useState} from 'react'
 
+import {FormatClearIcon, SubscriptIcon, SuperscriptIcon} from '../../misc/icons'
 import {clearFormat} from '../utils/clearFormat'
 
 function AdditionalFormats({editor}: {editor: LexicalEditor}) {

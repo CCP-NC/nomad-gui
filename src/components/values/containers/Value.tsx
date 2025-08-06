@@ -1,5 +1,5 @@
 import {Stack} from '@mui/material'
-import useId from '@mui/material/utils/useId'
+import useId from '@mui/utils/useId'
 import {PropsWithChildren} from 'react'
 
 import {assert} from '../../../utils/utils'

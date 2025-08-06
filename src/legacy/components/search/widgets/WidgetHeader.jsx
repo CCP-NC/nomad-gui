@@ -15,12 +15,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Cancel} from '@mui/icons-material'
 import {makeStyles} from '@mui/styles'
 import clsx from 'clsx'
 import PropTypes from 'prop-types'
 import React, {useCallback, useMemo} from 'react'
 
+import {CancelIcon} from '../../../../components/misc/icons'
 import {useBoolState} from '../../../hooks'
 import {Action, ActionHeader, Actions} from '../../Actions'
 import {MetainfoTitle} from '../MetainfoTitle'
@@ -116,7 +116,7 @@ const WidgetHeader = React.memo(
           onClick={handleRemove}
           data-testid={`${id}-remove-widget`}
         >
-          <Cancel fontSize='small' />
+          <CancelIcon fontSize='small' />
         </Action>
       </Actions>
     )

@@ -15,20 +15,21 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import React, {useEffect, useState, useMemo, useCallback} from 'react'
+import {Checkbox, FormControlLabel, Menu, MenuItem} from '@mui/material'
+import {useTheme} from '@mui/styles'
 import PropTypes from 'prop-types'
-import { useTheme } from '@mui/styles'
-import { MoreVert } from '@mui/icons-material'
-import Plot from '../plotting/Plot'
-import { add, mergeObjects, resolveInternalRef } from '../../utils'
-import { Quantity } from '../units/Quantity'
-import { Unit } from '../units/Unit'
-import { withErrorHandler } from '../ErrorHandler'
-import { Action } from '../Actions'
-import { msgNormalizationWarning } from '../../config'
-import { getLineStyles } from '../plotting/common'
-import { Checkbox, Menu, MenuItem, FormControlLabel } from '@mui/material'
+import React, {useCallback, useEffect, useMemo, useState} from 'react'
+
+import {MoreVertIcon} from '../../../components/misc/icons'
 import useUnitContext from '../../../components/units/useUnitContext'
+import {msgNormalizationWarning} from '../../config'
+import {add, mergeObjects, resolveInternalRef} from '../../utils'
+import {Action} from '../Actions'
+import {withErrorHandler} from '../ErrorHandler'
+import Plot from '../plotting/Plot'
+import {getLineStyles} from '../plotting/common'
+import {Quantity} from '../units/Quantity'
+import {Unit} from '../units/Unit'
 
 const energyUnit = new Unit('joule')
 const valueUnit = new Unit('1/joule')
@@ -111,7 +112,7 @@ const DOS = React.memo(({
       className={className}
       actions={
         <Action tooltip='Options' onClick={openMenu} data-testid="dos-options-menu">
-          <MoreVert/>
+          <MoreVertIcon/>
         </Action>
       }
       {...other}

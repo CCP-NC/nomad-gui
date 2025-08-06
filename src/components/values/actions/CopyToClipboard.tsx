@@ -3,7 +3,7 @@ import IconButton from '@mui/material/IconButton'
 import {useCallback, useMemo, useState} from 'react'
 import {useMountedState} from 'react-use'
 
-import {Clipboard} from '../../misc/icons'
+import {ClipboardIcon} from '../../misc/icons'
 import PrimitiveProps from '../primitives/PrimitiveProps'
 import useProps from '../utils/useProps'
 import Action, {ActionProps, DynamicActionProps} from './Action'
@@ -73,7 +73,7 @@ export default function CopyToClipboard<Value = unknown>({
           size='small'
           onMouseDown={(event) => event.preventDefault()}
         >
-          <Clipboard />
+          <ClipboardIcon />
         </IconButton>
       </Tooltip>
     </Action>

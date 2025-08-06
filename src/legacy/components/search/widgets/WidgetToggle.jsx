@@ -15,12 +15,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import AddCircleIcon from '@mui/icons-material/AddCircle'
-import CancelIcon from '@mui/icons-material/Cancel'
 import {cloneDeep} from 'lodash'
 import PropTypes from 'prop-types'
 import React from 'react'
 
+import {AddCircleIcon, CancelIcon} from '../../../../components/misc/icons'
 import {Action} from '../../Actions'
 import {useSearchContext} from '../SearchContext'
 

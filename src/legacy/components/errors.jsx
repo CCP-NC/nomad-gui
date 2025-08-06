@@ -19,7 +19,7 @@ import React, { useContext } from 'react'
 import PropTypes from 'prop-types'
 import { SnackbarContent, IconButton, Snackbar } from '@mui/material'
 import { withStyles } from '@mui/styles'
-import CloseIcon from '@mui/icons-material/Close'
+import {MuiCloseIcon} from '../../components/misc/icons'
 
 export class VersionMismatch extends Error {
   constructor(msg) {
@@ -106,7 +106,7 @@ class ErrorSnacksUnstyled extends React.Component {
             }
             action={[
               <IconButton key={0} size="small" color="inherit" onClick={this.onClose.bind(this)}>
-                <CloseIcon />
+                <MuiCloseIcon />
               </IconButton>
             ]}
           />

@@ -1,4 +1,3 @@
-import DeleteIcon from '@mui/icons-material/Delete'
 import {
   Box,
   Button,
@@ -12,6 +11,7 @@ import React, {useCallback, useState} from 'react'
 import useApi from '../../hooks/useApi'
 import {UploadResponse} from '../../models/graphResponseModels'
 import {DeleteConfirmationDialog} from '../DeleteConfirmationDialog'
+import {DeleteIcon} from '../misc/icons'
 import useRoute from '../routing/useRoute'
 
 type DeleteProjectCardProps = {

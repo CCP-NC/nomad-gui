@@ -1,6 +1,3 @@
-import DeleteIcon from '@mui/icons-material/Delete'
-import GroupIcon from '@mui/icons-material/Group'
-import PersonIcon from '@mui/icons-material/Person'
 import {
   Box,
   Button,
@@ -21,6 +18,7 @@ import {
 import React, {useCallback, useMemo, useState} from 'react'
 
 import {GroupResponse, UserResponse} from '../../models/graphResponseModels'
+import {DeleteIcon, GroupIcon, PersonIcon} from '../misc/icons'
 import {getDefaultMRTOptions} from '../table/tableOptions'
 import AddGroupDialog from './AddGroupDialog'
 import AddUserDialog from './AddUserDialog'

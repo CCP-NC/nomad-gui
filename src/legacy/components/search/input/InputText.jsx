@@ -15,8 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
-import CloseIcon from '@mui/icons-material/Close'
 import {
   Autocomplete,
   CircularProgress,
@@ -30,8 +28,12 @@ import {isNil} from 'lodash'
 import PropTypes from 'prop-types'
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 
-import {searchQuantities} from '../../../searchQuantities'
+import {
+  ArrowDropDownIcon,
+  MuiCloseIcon,
+} from '../../../../components/misc/icons'
 import {useSuggestions} from '../../../hooks'
+import {searchQuantities} from '../../../searchQuantities'
 import Placeholder from '../../visualization/Placeholder'
 import {useSearchContext} from '../SearchContext'
 
@@ -344,7 +346,7 @@ export const InputText = React.memo(
                             className={styles.iconButton}
                             aria-label='clear'
                           >
-                            <CloseIcon />
+                            <MuiCloseIcon />
                           </IconButton>
                         </Tooltip>
                       ) : null}
@@ -616,7 +618,7 @@ export const InputTextQuantity = React.memo(
                               className={styles.iconButton}
                               aria-label='clear'
                             >
-                              <CloseIcon />
+                              <MuiCloseIcon />
                             </IconButton>
                           </Tooltip>
                         </>

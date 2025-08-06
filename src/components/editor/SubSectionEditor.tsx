@@ -10,7 +10,7 @@ import {ArchiveProperty, useArchiveProperty} from '../archive/useArchive'
 import useSubSectionPath from '../archive/useSubSectionPath'
 import {Item, Layout, LayoutItem} from '../layout/Layout'
 import {editableLayout, layoutPropsContext} from '../layout/useLayoutProps'
-import {Remove} from '../misc/icons'
+import {RemoveIcon} from '../misc/icons'
 import {AbstractProperty, getLabel} from './PropertyEditor'
 
 function SubSectionComponent({
@@ -80,7 +80,7 @@ function SubSectionComponent({
                       onClick={() => handleRemove(index)}
                       aria-label='delete'
                     >
-                      <Remove />
+                      <RemoveIcon />
                     </IconButton>
                   ),
                 }}
@@ -128,7 +128,7 @@ function SubSectionComponent({
                     onClick={() => handleRemove()}
                     aria-label='delete'
                   >
-                    <Remove />
+                    <RemoveIcon />
                   </IconButton>
                 </Tooltip>
               ),

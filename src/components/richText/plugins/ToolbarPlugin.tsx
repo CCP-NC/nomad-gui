@@ -19,27 +19,6 @@ import {
   $getNearestNodeOfType,
   mergeRegister,
 } from '@lexical/utils'
-import AddIcon from '@mui/icons-material/Add'
-import CodeIcon from '@mui/icons-material/Code'
-import FormatAlignCenterIcon from '@mui/icons-material/FormatAlignCenter'
-import FormatAlignJustifyIcon from '@mui/icons-material/FormatAlignJustify'
-import FormatAlignLeftIcon from '@mui/icons-material/FormatAlignLeft'
-import FormatAlignRightIcon from '@mui/icons-material/FormatAlignRight'
-import FormatBoldIcon from '@mui/icons-material/FormatBold'
-import FormatColorFillIcon from '@mui/icons-material/FormatColorFill'
-import FormatColorTextIcon from '@mui/icons-material/FormatColorText'
-import FormatItalicIcon from '@mui/icons-material/FormatItalic'
-import FormatStrikethroughIcon from '@mui/icons-material/FormatStrikethrough'
-import FormatUnderlinedIcon from '@mui/icons-material/FormatUnderlined'
-import FunctionsIcon from '@mui/icons-material/Functions'
-import ImageIcon from '@mui/icons-material/Image'
-import LinkIcon from '@mui/icons-material/Link'
-import RedoIcon from '@mui/icons-material/Redo'
-import RemoveIcon from '@mui/icons-material/Remove'
-import TableRowsIcon from '@mui/icons-material/TableRows'
-import TextFormatIcon from '@mui/icons-material/TextFormat'
-import UndoIcon from '@mui/icons-material/Undo'
-import ViewColumnIcon from '@mui/icons-material/ViewColumn'
 import {Divider, IconButton} from '@mui/material'
 import {
   $getSelection,
@@ -57,6 +36,29 @@ import {
 } from 'lexical'
 import React, {useCallback, useEffect, useState} from 'react'
 
+import {
+  AddIcon,
+  CodeIcon,
+  FormatAlignCenterIcon,
+  FormatAlignJustifyIcon,
+  FormatAlignLeftIcon,
+  FormatAlignRightIcon,
+  FormatBoldIcon,
+  FormatColorFillIcon,
+  FormatColorTextIcon,
+  FormatItalicIcon,
+  FormatStrikethroughIcon,
+  FormatUnderlinedIcon,
+  FunctionsIcon,
+  ImageIcon,
+  LinkIcon,
+  RedoIcon,
+  RemoveIcon,
+  TableRowsIcon,
+  TextFormatIcon,
+  UndoIcon,
+  ViewColumnIcon,
+} from '../../misc/icons'
 import Toolbar from '../../toolbar/Toolbar'
 import ToolbarPanel from '../../toolbar/ToolbarPanel'
 import AdditionalFormats from '../ui/AdditionalFormats'

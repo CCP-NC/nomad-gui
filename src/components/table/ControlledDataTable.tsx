@@ -1,4 +1,3 @@
-import MoreVertIcon from '@mui/icons-material/MoreVert'
 import {Box, Button, TableCellProps, Typography, useTheme} from '@mui/material'
 import {SortingState} from '@tanstack/react-table'
 import {
@@ -21,6 +20,7 @@ import {ReactNode, useCallback, useMemo} from 'react'
 
 import {ENV} from '../../utils/env'
 import {parseFromValuesOrFunc} from '../../utils/utils'
+import {MoreVertIcon} from '../misc/icons'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function format<TData extends Record<string, any>>({

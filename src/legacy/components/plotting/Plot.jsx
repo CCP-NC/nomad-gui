@@ -15,14 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {
-  CameraAlt,
-  Fullscreen,
-  FullscreenExit,
-  Replay,
-  ViewList,
-  Warning,
-} from '@mui/icons-material'
 import {Box, Tooltip, Typography, alpha} from '@mui/material'
 import {makeStyles, useTheme} from '@mui/styles'
 import clsx from 'clsx'
@@ -41,13 +33,21 @@ import React, {
 } from 'react'
 import {useResizeDetector} from 'react-resize-detector'
 
+import NoData from '../../../components/editor/NoData'
+import {
+  CameraAltIcon,
+  FullscreenExitIcon,
+  FullscreenIcon,
+  ReplayIcon,
+  ViewListIcon,
+  WarningIcon,
+} from '../../../components/misc/icons'
 import useRoute from '../../../components/routing/useRoute'
 import {mergeObjects} from '../../utils'
-import {getPlotlyTemplate} from './template'
 import {Action, Actions} from '../Actions'
 import Floatable from '../visualization/Floatable'
-import NoData from '../../../components/editor/NoData'
 import Placeholder from '../visualization/Placeholder'
+import {getPlotlyTemplate} from './template'
 
 /**
  * Component that produces a highly customized Plotly.js graph. We are using the
@@ -671,21 +671,21 @@ const Plot = React.memo(
         const defaultActions = disableDefaultActions ? null : (
           <>
             <Action key='reset' tooltip='Reset view' onClick={handleReset}>
-              <Replay />
+              <ReplayIcon />
             </Action>
             <Action
               key='fullscreen'
               tooltip='Toggle fullscreen'
               onClick={handleFloat}
             >
-              {float ? <FullscreenExit /> : <Fullscreen />}
+              {float ? <FullscreenExitIcon /> : <FullscreenIcon />}
             </Action>
             <Action
               key='capture'
               tooltip='Capture image'
               onClick={handleCapture}
             >
-              <CameraAlt />
+              <CameraAltIcon />
             </Action>
             {metaInfoLink && (
               <Action
@@ -695,7 +695,7 @@ const Plot = React.memo(
                   navigate(metaInfoLink)
                 }}
               >
-                <ViewList />
+                <ViewListIcon />
               </Action>
             )}
           </>
@@ -753,7 +753,7 @@ const Plot = React.memo(
                   >
                     {warning && (
                       <Tooltip title={warning}>
-                        <Warning className={styles.warning}></Warning>
+                        <WarningIcon className={styles.warning}></WarningIcon>
                       </Tooltip>
                     )}
                   </div>

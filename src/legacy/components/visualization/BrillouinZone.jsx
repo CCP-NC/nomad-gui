@@ -15,24 +15,25 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import React, { useState, useEffect, useRef, useCallback } from 'react'
-import PropTypes from 'prop-types'
+import {BrillouinZoneViewer} from '@lauri-codes/materia'
+import {Typography} from '@mui/material'
+import {makeStyles, useTheme} from '@mui/styles'
 import clsx from 'clsx'
-import { makeStyles, useTheme } from '@mui/styles'
-import { Typography } from '@mui/material'
-import {
-  Fullscreen,
-  FullscreenExit,
-  CameraAlt,
-  Replay
-} from '@mui/icons-material'
-import { BrillouinZoneViewer } from '@lauri-codes/materia'
-import Floatable from './Floatable'
+import PropTypes from 'prop-types'
+import React, {useCallback, useEffect, useRef, useState} from 'react'
 import {useResizeDetector} from 'react-resize-detector'
+
 import NoData from '../../../components/editor/NoData'
+import {
+  CameraAltIcon,
+  FullscreenExitIcon,
+  FullscreenIcon,
+  ReplayIcon,
+} from '../../../components/misc/icons'
+import {distance, scale} from '../../utils'
+import {Action, Actions} from '../Actions'
 import Placeholder from '../visualization/Placeholder'
-import { scale, distance } from '../../utils'
-import { Actions, Action } from '../Actions'
+import Floatable from './Floatable'
 
 /**
  * Interactive 3D Brillouin zone viewer based on the 'materia'-library.
@@ -218,13 +219,13 @@ const BrillouinZone = React.memo(({
       <div className={styles.header}>
         <Actions>
           <Action tooltip='Reset view' onClick={handleReset}>
-            <Replay/>
+            <ReplayIcon/>
           </Action>
           <Action tooltip='Toggle fullscreen' onClick={toggleFullscreen}>
-            {fullscreen ? <FullscreenExit/> : <Fullscreen/>}
+            {fullscreen ? <FullscreenExitIcon/> : <FullscreenIcon/>}
           </Action>
           <Action tooltip='Capture image' onClick={takeScreencapture}>
-            <CameraAlt/>
+            <CameraAltIcon/>
           </Action>
         </Actions>
       </div>

@@ -1,4 +1,3 @@
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
 import {Badge, BadgeProps, List} from '@mui/material'
 import Box from '@mui/material/Box'
 import Divider from '@mui/material/Divider'
@@ -13,13 +12,14 @@ import * as React from 'react'
 import {UploadsMainMenuItem} from '../../pages/uploads/UploadsPage'
 import {SxProps} from '../../utils/types'
 import useDevTools from '../devTools/useDevTools'
+import {ChevronLeftIcon} from '../misc/icons'
 import {
-  Analyze,
-  Dev,
-  Explore,
-  Group,
-  Menu,
-  ToggleColorMode,
+  AnalyzeIcon,
+  DevIcon,
+  ExploreIcon,
+  GroupIcon,
+  MenuIcon,
+  ToggleColorModeIcon,
 } from '../misc/icons'
 import Link from '../routing/Link'
 import useRoute from '../routing/useRoute'
@@ -200,7 +200,7 @@ export default function MainMenu() {
         <MainMenuItem
           label='Collapse'
           open={open}
-          icon={open ? <ChevronLeftIcon /> : <Menu />}
+          icon={open ? <ChevronLeftIcon /> : <MenuIcon />}
           onClick={handleDrawerChange}
         />
       </List>
@@ -210,7 +210,7 @@ export default function MainMenu() {
         <MainMenuItem
           label='Apps'
           open={open}
-          icon={<Explore />}
+          icon={<ExploreIcon />}
           component={Link}
           to='/apps'
           active={matches('/apps')}
@@ -218,7 +218,7 @@ export default function MainMenu() {
         <MainMenuItem
           label='Analyze'
           open={open}
-          icon={<Analyze />}
+          icon={<AnalyzeIcon />}
           component={Link}
           to='/analyze'
           active={matches('/analyze')}
@@ -228,7 +228,7 @@ export default function MainMenu() {
         <MainMenuItem
           label='Groups'
           open={open}
-          icon={<Group />}
+          icon={<GroupIcon />}
           component={Link}
           to='/groups'
           active={matches('/groups')}
@@ -237,14 +237,14 @@ export default function MainMenu() {
         <MainMenuItem
           label='Dev tools'
           open={open}
-          icon={<Dev />}
+          icon={<DevIcon />}
           onClick={handleDevToolsOpenClose}
           active={devToolsOpen}
         />
         <MainMenuItem
           label={colorMode === 'dark' ? 'Light' : 'Dark'}
           open={open}
-          icon={<ToggleColorMode />}
+          icon={<ToggleColorModeIcon />}
           onClick={handleToggleColorMode}
         />
         <LoginMainMenuItem open={open} />

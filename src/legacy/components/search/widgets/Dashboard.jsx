@@ -15,11 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import AddCircleIcon from '@mui/icons-material/AddCircle'
-import CodeIcon from '@mui/icons-material/Code'
-import ExpandLessIcon from '@mui/icons-material/ExpandLess'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import ReplayIcon from '@mui/icons-material/Replay'
 import {
   Accordion,
   AccordionDetails,
@@ -37,6 +32,13 @@ import PropTypes from 'prop-types'
 import React, {useCallback, useEffect, useState} from 'react'
 
 import Markdown from '../../../../components/markdown/Markdown'
+import {
+  AddCircleIcon,
+  CodeIcon,
+  ExpandLessIcon,
+  ExpandMoreIcon,
+  ReplayIcon,
+} from '../../../../components/misc/icons'
 import {cleanse} from '../../../utils'
 import {Action, Actions} from '../../Actions'
 import {ContentButton} from '../../buttons/SourceDialogButton'

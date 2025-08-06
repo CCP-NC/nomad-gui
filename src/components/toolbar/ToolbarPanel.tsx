@@ -1,8 +1,8 @@
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import {Box, Button, Collapse, Popover, Stack, Tooltip} from '@mui/material'
 import React, {PropsWithChildren} from 'react'
 
 import {SxProps} from '../../utils/types'
+import {KeyboardArrowDownIcon} from '../misc/icons'
 import useToolbar from './useToolbar'
 
 export type ToolbarPanelProps = PropsWithChildren<{

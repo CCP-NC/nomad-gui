@@ -3,15 +3,6 @@ import {
   $getSelectionStyleValueForProperty,
   $patchStyleText,
 } from '@lexical/selection'
-import AddIcon from '@mui/icons-material/Add'
-import CodeIcon from '@mui/icons-material/Code'
-import FormatColorFillIcon from '@mui/icons-material/FormatColorFill'
-import FormatColorTextIcon from '@mui/icons-material/FormatColorText'
-import FunctionsIcon from '@mui/icons-material/Functions'
-import GridOnIcon from '@mui/icons-material/GridOn'
-import HorizontalRuleIcon from '@mui/icons-material/HorizontalRule'
-import ImageIcon from '@mui/icons-material/Image'
-import ShortcutIcon from '@mui/icons-material/Shortcut'
 import {
   Divider,
   IconButton,
@@ -28,6 +19,17 @@ import {
 } from 'lexical'
 import React, {useCallback, useState} from 'react'
 
+import {
+  AddIcon,
+  CodeIcon,
+  FormatColorFillIcon,
+  FormatColorTextIcon,
+  FunctionsIcon,
+  GridOnIcon,
+  HorizontalRuleIcon,
+  ImageIcon,
+  ShortcutIcon,
+} from '../../misc/icons'
 import {INSERT_EQUATION_COMMAND} from '../plugins/EquationCreateCommand'
 import {InsertImageDialog} from '../plugins/ImagesPlugin'
 import {INSERT_REFERENCE_COMMAND} from '../plugins/ReferenceCreateCommand'

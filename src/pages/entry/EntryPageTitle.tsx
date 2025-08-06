@@ -1,4 +1,3 @@
-import GoToIcon from '@mui/icons-material/ChevronRight'
 import {
   Box,
   Button,
@@ -14,6 +13,7 @@ import {
 import {useCallback, useState} from 'react'
 
 import EditStatus from '../../components/archive/EditStatus'
+import {GoToIcon} from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
 import {PageTitle, PageTitleProps} from '../../components/page/Page'
 import usePage from '../../components/page/usePage'

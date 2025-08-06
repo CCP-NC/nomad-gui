@@ -15,10 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import ClearIcon from '@mui/icons-material/Clear'
-import CodeIcon from '@mui/icons-material/Code'
-import LockIcon from '@mui/icons-material/Lock'
-import ReplayIcon from '@mui/icons-material/Replay'
 import {Box, Chip, Tooltip, Typography} from '@mui/material'
 import {makeStyles, useTheme} from '@mui/styles'
 import clsx from 'clsx'
@@ -26,6 +22,12 @@ import {isEmpty, isNil, isPlainObject} from 'lodash'
 import PropTypes from 'prop-types'
 import React, {useMemo} from 'react'
 
+import {
+  ClearIcon,
+  CodeIcon,
+  LockIcon,
+  ReplayIcon,
+} from '../../../components/misc/icons'
 import useUnitContext from '../../../components/units/useUnitContext'
 import {Action, Actions} from '../Actions'
 import {

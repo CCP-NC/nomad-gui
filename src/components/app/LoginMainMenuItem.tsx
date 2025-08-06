@@ -14,7 +14,7 @@ import {hasAuthParams} from 'react-oidc-context'
 
 import config from '../../config'
 import useAuth from '../../hooks/useAuth'
-import {Login, Logout, Profile} from '../misc/icons'
+import {LoginIcon, LogoutIcon, ProfileIcon} from '../misc/icons'
 import {MainMenuItem, MainMenuItemProps} from './MainMenu'
 
 export function LoginMainMenuItem(props: Partial<MainMenuItemProps>) {
@@ -89,7 +89,7 @@ export function LoginMainMenuItem(props: Partial<MainMenuItemProps>) {
         {...props}
         onClick={handleClick}
         disabled={isLoading}
-        icon={isAuthenticated ? <Profile /> : <Login />}
+        icon={isAuthenticated ? <ProfileIcon /> : <LoginIcon />}
       />
       <Popper
         open={menuOpen}
@@ -118,13 +118,13 @@ export function LoginMainMenuItem(props: Partial<MainMenuItemProps>) {
                     href={`${config.keycloak.public_server_url}/${config.keycloak.realm_name}/account`}
                   >
                     <ListItemIcon>
-                      <Profile fontSize='small' />
+                      <ProfileIcon fontSize='small' />
                     </ListItemIcon>
                     <ListItemText>Profile</ListItemText>
                   </MenuItem>
                   <MenuItem onClick={handleLogoutClick}>
                     <ListItemIcon>
-                      <Logout fontSize='small' />
+                      <LogoutIcon fontSize='small' />
                     </ListItemIcon>
                     <ListItemText>Logout</ListItemText>
                   </MenuItem>

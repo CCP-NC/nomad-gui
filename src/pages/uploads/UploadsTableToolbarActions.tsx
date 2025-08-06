@@ -1,8 +1,7 @@
-import CodeIcon from '@mui/icons-material/Code'
-import ReplayIcon from '@mui/icons-material/Replay'
 import {IconButton, Tooltip} from '@mui/material'
 import {MRT_TableInstance} from 'material-react-table'
 
+import {CodeIcon, ReplayIcon} from '../../components/misc/icons'
 import {UploadResponse} from '../../models/graphResponseModels'
 
 interface UploadsTableToolbarActionsProps {

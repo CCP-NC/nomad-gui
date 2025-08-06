@@ -16,13 +16,6 @@
  * limitations under the License.
  */
 import {
-  CropFree,
-  Fullscreen,
-  PanTool,
-  Replay,
-  Search,
-} from '@mui/icons-material'
-import {
   Alert,
   Divider,
   ToggleButton,
@@ -37,6 +30,13 @@ import PropTypes from 'prop-types'
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {bool, number} from 'yup'
 
+import {
+  CropFreeIcon,
+  FullscreenIcon,
+  PanToolIcon,
+  ReplayIcon,
+  SearchIcon,
+} from '../../../../components/misc/icons'
 import useUnitContext from '../../../../components/units/useUnitContext'
 import {DType, parseJMESPath} from '../../../utils'
 import {Action} from '../../Actions'
@@ -419,26 +419,26 @@ export const WidgetScatterPlot = React.memo(
           >
             <ToggleButton value='zoom'>
               <Tooltip title='Zoom'>
-                <Search fontSize='small' />
+                <SearchIcon fontSize='small' />
               </Tooltip>
             </ToggleButton>
             <ToggleButton value='pan'>
               <Tooltip title='Pan'>
-                <PanTool fontSize='small' />
+                <PanToolIcon fontSize='small' />
               </Tooltip>
             </ToggleButton>
             <ToggleButton value='select'>
               <Tooltip title='Select region to create a filter'>
-                <CropFree fontSize='small' />
+                <CropFreeIcon fontSize='small' />
               </Tooltip>
             </ToggleButton>
           </StyledToggleButtonGroup>
           <Divider flexItem orientation='vertical' className={styles.divider} />
           <Action tooltip='Reset view' onClick={handleResetClick}>
-            <Replay fontSize='small' />
+            <ReplayIcon fontSize='small' />
           </Action>
           <Action tooltip='Toggle fullscreen' onClick={handleFloat}>
-            <Fullscreen fontSize='small' />
+            <FullscreenIcon fontSize='small' />
           </Action>
         </>
       )

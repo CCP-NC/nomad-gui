@@ -1,4 +1,3 @@
-import {Delete} from '@mui/icons-material'
 import {
   Box,
   BoxProps,
@@ -26,6 +25,7 @@ import React, {
 } from 'react'
 
 import useLocalState from '../../hooks/useLocalState'
+import {DeleteIcon} from '../misc/icons'
 import ContainerProps from '../values/containers/ContainerProps'
 import PrimitiveProps from '../values/primitives/PrimitiveProps'
 import {TextProps} from '../values/primitives/Text'
@@ -416,7 +416,7 @@ export default function RichTableEditor({
               {onDelete && editable && (
                 <TableCell sx={{width: '64px', paddingY: 0}}>
                   <IconButton onClick={() => onDelete(rowIndex)} size='small'>
-                    <Delete />
+                    <DeleteIcon />
                   </IconButton>
                 </TableCell>
               )}

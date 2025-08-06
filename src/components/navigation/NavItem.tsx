@@ -1,4 +1,3 @@
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import {
   Badge,
   BadgeProps,
@@ -15,6 +14,7 @@ import {OverridableComponent} from '@mui/material/OverridableComponent'
 import React, {ReactNode, useCallback} from 'react'
 
 import {SxProps} from '../../utils/types'
+import {ExpandMoreIcon} from '../misc/icons'
 
 type NavItemOwnerState = NavItemProps
 

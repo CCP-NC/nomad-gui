@@ -1,6 +1,6 @@
-import {Download as DownloadIcon} from '@mui/icons-material'
 import {Button} from '@mui/material'
 
+import {DownloadIcon} from '../../components/misc/icons'
 import PlaceholderAction from '../../utils/PlaceholderAction'
 
 export default function UploadFilesDownload() {

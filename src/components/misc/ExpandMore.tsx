@@ -1,7 +1,7 @@
 import IconButton, {IconButtonProps} from '@mui/material/IconButton'
 import {styled} from '@mui/material/styles'
 
-import {ExpandMore as ExpandMoreIcon} from './icons'
+import {ExpandMoreIcon} from './icons'
 
 export type ExpandMoreProps = {
   expanded: boolean

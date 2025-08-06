@@ -1,12 +1,14 @@
-import FormatBoldIcon from '@mui/icons-material/FormatBold'
-import FormatColorFillIcon from '@mui/icons-material/FormatColorFill'
-import FormatColorTextIcon from '@mui/icons-material/FormatColorText'
 import {Box, IconButton, Typography} from '@mui/material'
 import {render, screen, waitFor} from '@testing-library/react'
 import {act} from '@testing-library/react'
-import React, {useEffect, useState} from 'react'
+import {useEffect, useState} from 'react'
 import {Mock, vi} from 'vitest'
 
+import {
+  FormatBoldIcon,
+  FormatColorFillIcon,
+  FormatColorTextIcon,
+} from '../misc/icons'
 import Toolbar from './Toolbar'
 import ToolbarPanel from './ToolbarPanel'
 

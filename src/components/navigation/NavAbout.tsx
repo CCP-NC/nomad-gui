@@ -1,8 +1,8 @@
-import ArrowBackIcon from '@mui/icons-material/ChevronLeft'
 import {Box, Button, Stack, Typography} from '@mui/material'
 import {PropsWithChildren, ReactNode} from 'react'
 
 import Link from '../../components/routing/Link'
+import {ArrowBackIcon} from '../misc/icons'
 import Text from '../values/primitives/Text'
 import useSelect from './useSelect'
 

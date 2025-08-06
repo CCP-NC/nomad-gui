@@ -1,90 +1,292 @@
+/* eslint-disable no-restricted-imports */
+// All icons should be imported from this file to ensure consistency and avoid
+// duplication. They are named *Icon to avoid confusion with components.
+//
+// MUI icons are default-imported from their paths for efficiency, see:
+// https://v6.mui.com/material-ui/guides/minimizing-bundle-size/#option-one-use-path-imports
 import AccountCircleIcon from '@mui/icons-material/AccountCircle'
 import AddIcon from '@mui/icons-material/Add'
-import OpenIcon from '@mui/icons-material/ArrowForward'
+import AddCircleIcon from '@mui/icons-material/AddCircle'
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
+import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp'
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
+import ArrowUploadOutlinedIcon from '@mui/icons-material/ArrowUpwardOutlined'
 import ArticleIcon from '@mui/icons-material/Article'
+import AssignmentIcon from '@mui/icons-material/Assignment'
 import AutorenewIcon from '@mui/icons-material/Autorenew'
 import Brightness4Icon from '@mui/icons-material/Brightness4'
 import Brightness7Icon from '@mui/icons-material/Brightness7'
+import CameraAltIcon from '@mui/icons-material/CameraAlt'
 import CancelIcon from '@mui/icons-material/Cancel'
 import CheckIcon from '@mui/icons-material/Check'
+import ChecklistIcon from '@mui/icons-material/Checklist'
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
+import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import ClearIcon from '@mui/icons-material/Clear'
+import MuiCloseIcon from '@mui/icons-material/Close'
+import CloudDownloadIcon from '@mui/icons-material/CloudDownload'
 import CodeIcon from '@mui/icons-material/Code'
-import ContentPaste from '@mui/icons-material/ContentPaste'
+import ContentPasteIcon from '@mui/icons-material/ContentPaste'
+import CropFreeIcon from '@mui/icons-material/CropFree'
+import DataArrayIcon from '@mui/icons-material/DataArray'
+import DataObjectOutlinedIcon from '@mui/icons-material/DataObjectOutlined'
 import DatasetIcon from '@mui/icons-material/Dataset'
 import DeleteIcon from '@mui/icons-material/Delete'
+import DescriptionIcon from '@mui/icons-material/Description'
+import DoneIcon from '@mui/icons-material/Done'
+import DownloadIcon from '@mui/icons-material/Download'
+import DragHandleIcon from '@mui/icons-material/DragHandle'
 import EditIcon from '@mui/icons-material/Edit'
+import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import FileCopyIcon from '@mui/icons-material/FileCopy'
+import FolderIcon from '@mui/icons-material/Folder'
+import FormatAlignCenterIcon from '@mui/icons-material/FormatAlignCenter'
+import FormatAlignJustifyIcon from '@mui/icons-material/FormatAlignJustify'
+import FormatAlignLeftIcon from '@mui/icons-material/FormatAlignLeft'
+import FormatAlignRightIcon from '@mui/icons-material/FormatAlignRight'
+import FormatBoldIcon from '@mui/icons-material/FormatBold'
+import FormatClearIcon from '@mui/icons-material/FormatClear'
+import FormatColorFillIcon from '@mui/icons-material/FormatColorFill'
+import FormatColorTextIcon from '@mui/icons-material/FormatColorText'
+import FormatItalicIcon from '@mui/icons-material/FormatItalic'
+import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted'
+import FormatListNumberedIcon from '@mui/icons-material/FormatListNumbered'
+import FormatQuoteIcon from '@mui/icons-material/FormatQuote'
+import FormatStrikethroughIcon from '@mui/icons-material/FormatStrikethrough'
+import FormatUnderlinedIcon from '@mui/icons-material/FormatUnderlined'
+import FullscreenIcon from '@mui/icons-material/Fullscreen'
+import FullscreenExitIcon from '@mui/icons-material/FullscreenExit'
+import FunctionsIcon from '@mui/icons-material/Functions'
+import GetAppIcon from '@mui/icons-material/GetApp'
+import GridOnIcon from '@mui/icons-material/GridOn'
 import GroupIcon from '@mui/icons-material/Group'
 import HelpIcon from '@mui/icons-material/Help'
+import HistoryIcon from '@mui/icons-material/History'
+import HomeIcon from '@mui/icons-material/Home'
+import HorizontalRuleIcon from '@mui/icons-material/HorizontalRule'
+import ImageIcon from '@mui/icons-material/Image'
+import InfoIcon from '@mui/icons-material/Info'
+import InsertDriveFileOutlinedIcon from '@mui/icons-material/InsertDriveFileOutlined'
+import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp'
+import LaunchIcon from '@mui/icons-material/Launch'
 import LinkIcon from '@mui/icons-material/Link'
 import LinkOffIcon from '@mui/icons-material/LinkOff'
 import LockIcon from '@mui/icons-material/Lock'
 import LockOpenIcon from '@mui/icons-material/LockOpen'
 import LoginIcon from '@mui/icons-material/Login'
 import LogoutIcon from '@mui/icons-material/Logout'
+import LooksOneOutlinedIcon from '@mui/icons-material/LooksOneOutlined'
 import MailIcon from '@mui/icons-material/Mail'
 import MenuIcon from '@mui/icons-material/Menu'
+import MoreVertIcon from '@mui/icons-material/MoreVert'
+import NavigateNextIcon from '@mui/icons-material/NavigateNext'
 import NewspaperIcon from '@mui/icons-material/Newspaper'
+import NotesIcon from '@mui/icons-material/Notes'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
+import PanToolIcon from '@mui/icons-material/PanTool'
+import PersonIcon from '@mui/icons-material/Person'
 import PieChartIcon from '@mui/icons-material/PieChart'
 import PublicIcon from '@mui/icons-material/Public'
+import PublishIcon from '@mui/icons-material/Publish'
 import PushPinIcon from '@mui/icons-material/PushPin'
 import QuestionMarkIcon from '@mui/icons-material/QuestionMark'
 import RedoIcon from '@mui/icons-material/Redo'
+import MuiRemoveIcon from '@mui/icons-material/Remove'
+import ReplayIcon from '@mui/icons-material/Replay'
 import SearchIcon from '@mui/icons-material/Search'
+import ShareIcon from '@mui/icons-material/Share'
+import ShortcutIcon from '@mui/icons-material/Shortcut'
+import SubscriptIcon from '@mui/icons-material/Subscript'
+import SuperscriptIcon from '@mui/icons-material/Superscript'
+import SupervisedUserCircleIcon from '@mui/icons-material/SupervisedUserCircle'
+import TableRowsIcon from '@mui/icons-material/TableRows'
+import TextFormatIcon from '@mui/icons-material/TextFormat'
 import UndoIcon from '@mui/icons-material/Undo'
 import UploadIcon from '@mui/icons-material/Upload'
+import ViewColumnIcon from '@mui/icons-material/ViewColumn'
+import ViewListIcon from '@mui/icons-material/ViewList'
 import VisibilityIcon from '@mui/icons-material/Visibility'
+import VisibleIcon from '@mui/icons-material/Visibility'
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
+import NotVisibleIcon from '@mui/icons-material/VisibilityOff'
+import WarningIcon from '@mui/icons-material/Warning'
 import {useTheme} from '@mui/material'
 
-export const Add = AddIcon
-export const Analyze = PieChartIcon
-export const AppIcon = DatasetIcon
-export const ArrowUp = KeyboardArrowUpIcon
-export const Clipboard = ContentPaste
-export const Close = ClearIcon
-export const Code = CodeIcon
-export const Dev = CodeIcon
-export const Documentation = ArticleIcon
-export const Edit = EditIcon
-export const ExpandMore = ExpandMoreIcon
-export const Explore = SearchIcon
-export const Failed = CancelIcon
-export const Group = GroupIcon
-export const Help = HelpIcon
-export const Linked = LinkIcon
-export const Locked = LockIcon
-export const Login = LoginIcon
-export const Logout = LogoutIcon
-export const Mail = MailIcon
-export const Manage = UploadIcon
-export const Menu = MenuIcon
-export const Open = OpenIcon
-export const OpenInNew = OpenInNewIcon
-export const Pin = PushPinIcon
-export const Private = VisibilityOffIcon
-export const Processing = AutorenewIcon
-export const Profile = AccountCircleIcon
-export const Project = NewspaperIcon
-export const Public = PublicIcon
-export const Redo = RedoIcon
-export const Remove = DeleteIcon
-export const Search = SearchIcon
-export const Shared = VisibilityIcon
-export const Success = CheckIcon
-export const Undo = UndoIcon
-export const Unknown = QuestionMarkIcon
-export const Unlinked = LinkOffIcon
-export const Unlocked = LockOpenIcon
-export const View = VisibilityIcon
+// Renamed icons (sorted)
+const AnalyzeIcon = PieChartIcon
+const ApiIcon = CodeIcon
+const AppIcon = DatasetIcon
+const ArrowBackIcon = ChevronLeftIcon
+const ArrowUpIcon = KeyboardArrowUpIcon
+const ClipboardIcon = ContentPasteIcon
+const ClipboardIcon2 = AssignmentIcon
+const CloseIcon = ClearIcon
+const CopyIcon = FileCopyIcon
+const DevIcon = CodeIcon
+const DirectoryIcon = FolderIcon
+const DocumentationIcon = ArticleIcon
+const EditColumnsIcon = ViewColumnIcon
+const ExploreIcon = SearchIcon
+const FailedIcon = CancelIcon
+const FileIcon = InsertDriveFileOutlinedIcon
+const GoToIcon = ChevronRightIcon
+const LinkedIcon = LinkIcon
+const LockedIcon = LockIcon
+const ManageIcon = UploadIcon
+const OpenIcon = ArrowForwardIcon
+const ParentDirectoryIcon = ArrowUploadOutlinedIcon
+const PinIcon = PushPinIcon
+const PrivateIcon = VisibilityOffIcon
+const PrivateIcon2 = AccountCircleIcon
+const ProcessingIcon = AutorenewIcon
+const ProfileIcon = AccountCircleIcon
+const ProjectIcon = NewspaperIcon
+const PublishedIcon = PublicIcon
+const QuantityIcon = LooksOneOutlinedIcon
+const RemoveIcon = DeleteIcon
+const RepeatedSubSectionIcon = DataArrayIcon
+const SectionIcon = DataObjectOutlinedIcon
+const SharedIcon = VisibilityIcon
+const SharedIcon2 = SupervisedUserCircleIcon
+const SuccessIcon = CheckIcon
+const UnknownIcon = QuestionMarkIcon
+const UnlinkedIcon = LinkOffIcon
+const UnlockedIcon = LockOpenIcon
+const ViewIcon = VisibilityIcon
 
-export function ToggleColorMode() {
+// Custom icons (sorted)
+function ToggleColorModeIcon() {
   const theme = useTheme()
   return theme.palette.mode === 'dark' ? (
     <Brightness7Icon />
   ) : (
     <Brightness4Icon />
   )
+}
+
+// Exports of renamed and original icons (sorted)
+export {
+  AddCircleIcon,
+  AddIcon,
+  AnalyzeIcon,
+  ApiIcon,
+  AppIcon,
+  ArrowBackIcon,
+  ArrowDropDownIcon,
+  ArrowDropUpIcon,
+  ArrowForwardIcon,
+  ArrowUpIcon,
+  CameraAltIcon,
+  CancelIcon,
+  ChecklistIcon,
+  ChevronLeftIcon,
+  ClearIcon,
+  ClipboardIcon,
+  ClipboardIcon2,
+  CloseIcon,
+  CloudDownloadIcon,
+  CodeIcon,
+  CopyIcon,
+  CropFreeIcon,
+  DeleteIcon,
+  DescriptionIcon,
+  DevIcon,
+  DirectoryIcon,
+  DocumentationIcon,
+  DoneIcon,
+  DownloadIcon,
+  DragHandleIcon,
+  EditColumnsIcon,
+  EditIcon,
+  ExpandLessIcon,
+  ExpandMoreIcon,
+  ExploreIcon,
+  FailedIcon,
+  FileIcon,
+  FormatAlignCenterIcon,
+  FormatAlignJustifyIcon,
+  FormatAlignLeftIcon,
+  FormatAlignRightIcon,
+  FormatBoldIcon,
+  FormatClearIcon,
+  FormatColorFillIcon,
+  FormatColorTextIcon,
+  FormatItalicIcon,
+  FormatListBulletedIcon,
+  FormatListNumberedIcon,
+  FormatQuoteIcon,
+  FormatStrikethroughIcon,
+  FormatUnderlinedIcon,
+  FullscreenExitIcon,
+  FullscreenIcon,
+  FunctionsIcon,
+  GetAppIcon,
+  GoToIcon,
+  GridOnIcon,
+  GroupIcon,
+  HelpIcon,
+  HistoryIcon,
+  HomeIcon,
+  HorizontalRuleIcon,
+  ImageIcon,
+  InfoIcon,
+  KeyboardArrowDownIcon,
+  LaunchIcon,
+  LinkedIcon,
+  LinkIcon,
+  LockedIcon,
+  LockIcon,
+  LoginIcon,
+  LogoutIcon,
+  MailIcon,
+  ManageIcon,
+  MenuIcon,
+  MoreVertIcon,
+  MuiCloseIcon,
+  MuiRemoveIcon,
+  NavigateNextIcon,
+  NotesIcon,
+  NotVisibleIcon,
+  OpenIcon,
+  OpenInNewIcon,
+  PanToolIcon,
+  ParentDirectoryIcon,
+  PersonIcon,
+  PinIcon,
+  PrivateIcon,
+  PrivateIcon2,
+  ProcessingIcon,
+  ProfileIcon,
+  ProjectIcon,
+  PublicIcon,
+  PublishedIcon,
+  PublishIcon,
+  QuantityIcon,
+  RedoIcon,
+  RemoveIcon,
+  RepeatedSubSectionIcon,
+  ReplayIcon,
+  SearchIcon,
+  SectionIcon,
+  SharedIcon,
+  SharedIcon2,
+  ShareIcon,
+  ShortcutIcon,
+  SubscriptIcon,
+  SuccessIcon,
+  SuperscriptIcon,
+  TableRowsIcon,
+  TextFormatIcon,
+  ToggleColorModeIcon,
+  UndoIcon,
+  UnknownIcon,
+  UnlinkedIcon,
+  UnlockedIcon,
+  ViewColumnIcon,
+  ViewIcon,
+  ViewListIcon,
+  VisibleIcon,
+  WarningIcon,
 }

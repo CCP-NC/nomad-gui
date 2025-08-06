@@ -1,5 +1,5 @@
 import {Typography} from '@mui/material'
-import Grid from '@mui/material/Grid2/Grid2'
+import Grid from '@mui/material/Grid2'
 import {useMemo, useState} from 'react'
 
 import {LayoutItem} from '../../components/layout/Layout'

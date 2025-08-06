@@ -25,6 +25,21 @@
     "react-hooks/rules-of-hooks": "error",
     "react-hooks/exhaustive-deps": "warn",
     "react-refresh/only-export-components": "warn",
-    "no-console": 1
+    "no-console": 1,
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["@mui/*/*/*"],
+            "message": "Avoid deep imports from MUI."
+          },
+          {
+            "group": ["@mui/icons-material", "@mui/icons-material/*"],
+            "message": "Import icons from src/components/misc/icons.tsx instead."
+          }
+        ]
+      }
+    ]
   }
 }

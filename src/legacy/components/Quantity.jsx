@@ -15,36 +15,43 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import React, {useMemo, useContext, useCallback} from 'react'
-import PropTypes from 'prop-types'
-import clsx from 'clsx'
 import {
-  Typography,
-  Tooltip,
+  Box,
   IconButton,
+  Link,
+  Table,
   TableBody,
+  TableCell,
   TableContainer,
   TableHead,
-  Table,
   TableRow,
-  TableCell,
-  Link,
-  Box
+  Tooltip,
+  Typography,
 } from '@mui/material'
-import { makeStyles } from '@mui/styles'
-import { DOI } from './dataset/DOI'
-import ClipboardIcon from '@mui/icons-material/Assignment'
-import { CopyToClipboard } from 'react-copy-to-clipboard'
-import { get, isNil, isString, isNumber } from 'lodash'
-import { searchQuantities } from '../searchQuantities'
-import Placeholder from './visualization/Placeholder'
-import Ellipsis from './visualization/Ellipsis'
+import {makeStyles} from '@mui/styles'
+import clsx from 'clsx'
+import {get, isNil, isNumber, isString} from 'lodash'
+import PropTypes from 'prop-types'
+import React, {useCallback, useContext, useMemo} from 'react'
+import {CopyToClipboard} from 'react-copy-to-clipboard'
+
 import NoData from '../../components/editor/NoData'
-import {formatNumber, formatTimestamp, authorList, serializeMetainfo, getDisplayLabel} from '../utils'
-import { Quantity as Q } from './units/Quantity'
-import { Unit } from './units/Unit'
-import { MaterialLink, RouteLink } from './nav/Routes'
-import useUnitContext from "../../components/units/useUnitContext"
+import {ClipboardIcon2} from '../../components/misc/icons'
+import useUnitContext from '../../components/units/useUnitContext'
+import {searchQuantities} from '../searchQuantities'
+import {
+  authorList,
+  formatNumber,
+  formatTimestamp,
+  getDisplayLabel,
+  serializeMetainfo,
+} from '../utils'
+import {DOI} from './dataset/DOI'
+import {MaterialLink, RouteLink} from './nav/Routes'
+import {Quantity as Q} from './units/Quantity'
+import {Unit} from './units/Unit'
+import Ellipsis from './visualization/Ellipsis'
+import Placeholder from './visualization/Placeholder'
 
 /**
  * Component for showing a metainfo quantity value together with a name and
@@ -279,7 +286,7 @@ const Quantity = React.memo((props) => {
                     disabled={!clipboardContent}
                     classes={{root: styles.valueActionButton}}
                   >
-                    <ClipboardIcon classes={{root: styles.valueActionIcon}}/>
+                    <ClipboardIcon2 classes={{root: styles.valueActionIcon}}/>
                   </IconButton>
                 </div>
               </Tooltip>

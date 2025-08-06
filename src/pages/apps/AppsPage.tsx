@@ -9,7 +9,7 @@ import {
 import {useMemo} from 'react'
 import {memo} from 'react'
 
-import {Pin, Search} from '../../components/misc/icons'
+import {PinIcon, SearchIcon} from '../../components/misc/icons'
 import Page from '../../components/page/Page'
 import {AppModel, useApps} from '../../hooks/useApp'
 import usePinned from '../../hooks/usePinned'
@@ -55,7 +55,7 @@ const AppsPage = memo(function AppsPage() {
                 input: {
                   startAdornment: (
                     <InputAdornment position='start'>
-                      <Search />
+                      <SearchIcon />
                     </InputAdornment>
                   ),
                 },
@@ -65,7 +65,7 @@ const AppsPage = memo(function AppsPage() {
           <Box mb={3} />
           <Stack spacing={4}>
             {pinnedAvailableApps?.length ? (
-              <AppCategory title='Pinned' icon={<Pin />}>
+              <AppCategory title='Pinned' icon={<PinIcon />}>
                 {pinnedAvailableApps.map((id) => (
                   <AppCard
                     key={id}

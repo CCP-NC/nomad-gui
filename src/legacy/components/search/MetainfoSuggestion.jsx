@@ -15,13 +15,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import CloseIcon from '@mui/icons-material/Close'
-import HistoryIcon from '@mui/icons-material/History'
 import {Chip, IconButton, Tooltip, Typography} from '@mui/material'
 import {makeStyles} from '@mui/styles'
 import PropTypes from 'prop-types'
-import React from 'react'
 
+import {CloseIcon, HistoryIcon} from '../../../components/misc/icons'
 import {getLabel, getSchemaAbbreviation, parseQuantityName} from '../../utils'
 import {MetainfoDescription} from './MetainfoDescription'
 import {SuggestionType} from './SearchSuggestion'

@@ -1,4 +1,3 @@
-import HomeIcon from '@mui/icons-material/Home'
 import {
   IconButton,
   Link,
@@ -7,6 +6,7 @@ import {
   useTheme,
 } from '@mui/material'
 
+import {HomeIcon} from '../misc/icons'
 import RouterLink from '../routing/Link'
 import useRoute from '../routing/useRoute'
 import {Logo} from '../theme/Theme'

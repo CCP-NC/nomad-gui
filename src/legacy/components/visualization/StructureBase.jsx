@@ -15,37 +15,41 @@
 t* See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import React, { useCallback, useMemo } from 'react'
-import PropTypes from 'prop-types'
-import clsx from 'clsx'
-import { useTheme, makeStyles } from '@mui/styles'
+import {Alert} from '@mui/lab'
 import {
   Box,
-  Checkbox,
   Button,
+  Checkbox,
+  FormControlLabel,
   Menu,
   MenuItem,
   Typography,
-  FormControlLabel
 } from '@mui/material'
-import { Alert } from '@mui/lab'
-import {
-  MoreVert,
-  Fullscreen,
-  FullscreenExit,
-  CameraAlt,
-  Replay,
-  ViewList,
-  GetApp
-} from '@mui/icons-material'
-import { DownloadSystemMenu, WrapModeRadio } from '../buttons/DownloadSystemButton'
-import Floatable from './Floatable'
+import {makeStyles, useTheme} from '@mui/styles'
+import clsx from 'clsx'
+import {isNil} from 'lodash'
+import PropTypes from 'prop-types'
+import React, {useCallback, useMemo} from 'react'
+
 import NoData from '../../../components/editor/NoData'
+import {
+  CameraAltIcon,
+  FullscreenExitIcon,
+  FullscreenIcon,
+  GetAppIcon,
+  MoreVertIcon,
+  ReplayIcon,
+  ViewListIcon,
+} from '../../../components/misc/icons'
+import useRoute from '../../../components/routing/useRoute'
+import {Action, Actions} from '../Actions'
+import {withErrorHandler, withWebGLErrorHandler} from '../ErrorHandler'
+import {
+  DownloadSystemMenu,
+  WrapModeRadio,
+} from '../buttons/DownloadSystemButton'
+import Floatable from './Floatable'
 import Placeholder from './Placeholder'
-import { Actions, Action } from '../Actions'
-import { withErrorHandler, withWebGLErrorHandler } from '../ErrorHandler'
-import { isNil } from 'lodash'
-import useRoute from "../../../components/routing/useRoute"
 
 /**
  * Used to control a 3D system visualization that is implemented in the
@@ -216,10 +220,10 @@ const StructureBase = React.memo(({
         <div className={styles.header}>
           <Actions>
             <Action tooltip='Reset view' onClick={handleReset}>
-              <Replay/>
+              <ReplayIcon/>
             </Action>
             <Action tooltip='Toggle fullscreen' onClick={handleFullscreen}>
-              {float ? <FullscreenExit/> : <Fullscreen/>}
+              {float ? <FullscreenExitIcon/> : <FullscreenIcon/>}
             </Action>
             <Action
               tooltip={downloadDisabled
@@ -229,20 +233,20 @@ const StructureBase = React.memo(({
               onClick={openSystemMenu}
               disabled={downloadDisabled}
             >
-              <GetApp/>
+              <GetAppIcon/>
             </Action>
             <Action tooltip='Capture image' onClick={takeScreencapture}>
-              <CameraAlt/>
+              <CameraAltIcon/>
             </Action>
             {m_path &&
               <Action tooltip='View data in the archive' onClick={() => { navigate({
                 path: m_path,
               }) }}>
-                <ViewList/>
+                <ViewListIcon/>
               </Action>
             }
             <Action tooltip='Options' onClick={openMenu}>
-              <MoreVert/>
+              <MoreVertIcon/>
             </Action>
           </Actions>
           <DownloadSystemMenu
