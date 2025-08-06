@@ -115,7 +115,7 @@ const defaultLayout: LayoutItem = {
         },
         {
           type: 'container',
-          title: 'NeXuS Entry',
+          title: 'NeXus Entry',
           md: 6,
           children: [
             {
@@ -148,7 +148,7 @@ const defaultLayout: LayoutItem = {
         {
           type: 'hdf5',
           property: 'metadata/mainfile',
-          title: 'NeXuS HDF5',
+          title: 'NeXus HDF5',
           md: 12,
           sx: {height: '700px'},
         },

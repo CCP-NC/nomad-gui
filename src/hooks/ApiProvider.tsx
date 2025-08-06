@@ -156,15 +156,10 @@ export function ApiProvider({children}: React.PropsWithChildren) {
         return await restDelete(getUrl(path), setLoading, user)
       },
       async app(path: string) {
-        const url = `${ENV.API_URL.replace(
-          '/api/v1',
-          '/apps/entry-points',
-        )}/${path}`
-        return await get(url, setLoading, user)
+        return await get(getUrl(`apps/entry-points/${path}`), setLoading, user)
       },
       async apps() {
-        const url = ENV.API_URL.replace('/api/v1', '/apps/entry-points')
-        return await get(url, setLoading, user)
+        return await get(getUrl('apps/entry-points'), setLoading, user)
       },
       async searchQuantities(body: Record<string, unknown>) {
         // Convert sets to list
