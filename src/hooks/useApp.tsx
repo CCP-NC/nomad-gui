@@ -9,7 +9,7 @@ export interface AppModel extends App {
   id: string
 }
 
-export interface AppAPIModel {
+export interface AppApiModel {
   app: AppModel
   search_quantities: unknown[]
 }
@@ -24,12 +24,12 @@ export interface AppHookResponse {
   error?: string
 }
 
-export interface AppsAPIResponse {
+export interface AppsApiResponse {
   [key: string]: AppModel
 }
 
 export interface AppsHookResponse {
-  apps?: AppsAPIResponse
+  apps?: AppsApiResponse
   error?: string
 }
 
@@ -52,7 +52,7 @@ export const useApp = (appPath: string) => {
     api
       .app(appPath)
       .then((response: unknown) => {
-        const typedResponse = response as AppAPIModel
+        const typedResponse = response as AppApiModel
         setAppResponse({
           app: {
             app: typedResponse.app,

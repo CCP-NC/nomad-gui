@@ -1,4 +1,4 @@
-import {screen} from '@testing-library/react'
+import {screen, waitFor, within} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {vi} from 'vitest'
 
@@ -35,15 +35,31 @@ describe('AppsPage', () => {
     screen.getByText('Test App')
   }, 60000)
   it('pins/unpins correctly', async () => {
+    const user = userEvent.setup()
     await renderWithMock()
+
     screen.getByText('Apps', {selector: 'h1'})
+    screen.getByText('Pinned apps will appear here.')
     expect(screen.getAllByText('Test App')).toHaveLength(1)
-    const pinButton = screen.getByRole('button', {name: /pin/i})
-    await userEvent.click(pinButton)
-    expect(screen.getAllByText('Test App')).toHaveLength(2)
-    const pinButtonNew = screen.getAllByRole('button', {name: /pin/i})[0]
-    await userEvent.click(pinButtonNew)
-    expect(screen.getAllByText('Test App')).toHaveLength(1)
+
+    const table = screen.getByRole('table')
+    const rows = within(table).getAllByRole('row')
+    expect(rows.length).toBe(2)
+    expect(rows[1]).toHaveTextContent('Test App')
+
+    const pinButton = within(rows[1]).getByRole('button', {name: 'Pin'})
+    within(pinButton).getByTestId('PushPinIcon')
+    await user.click(pinButton)
+    await waitFor(() => {
+      expect(
+        screen.queryByText('Pinned apps will appear here.'),
+      ).not.toBeInTheDocument()
+    })
+
+    const unpinButton = within(table).getByRole('button', {name: 'Pin'})
+    within(unpinButton).getByTestId('CloseIcon')
+    await user.click(unpinButton)
+    await screen.findByText('Pinned apps will appear here.')
   }, 35000)
   it('renders error correctly', async () => {
     await renderWithMock(() => ({

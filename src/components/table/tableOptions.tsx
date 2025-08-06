@@ -18,7 +18,7 @@ export const getDefaultMRTOptions = <TData extends MRT_RowData>(): Partial<
     enableColumnActions: false,
     enableColumnOrdering: true,
     enableGlobalFilter: true,
-    enableRowNumbers: true,
+    enableRowNumbers: false,
     defaultColumn: {
       minSize: 50,
       maxSize: 400,

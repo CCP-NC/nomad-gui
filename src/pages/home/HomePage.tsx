@@ -12,6 +12,7 @@ import {
   DialogTitle,
   Grid2 as Grid,
   ListItem,
+  Skeleton,
   Stack,
   Typography,
   styled,
@@ -46,8 +47,8 @@ import {formatRelativeDate} from '../../utils/utils'
 import AppCard from '../apps/AppCard'
 
 const pageSettings = {
-  maxRecentProjects: 3,
-  maxPinnedApps: 5,
+  maxRecentProjects: 4,
+  maxPinnedApps: 4,
 }
 
 const RoundedAccordion = styled(Accordion)(({theme}) => ({
@@ -165,7 +166,11 @@ function PinnedAppsSection() {
 
   function renderSkeletons() {
     const count = Math.min(pageSettings.maxPinnedApps, pinnedApps.length)
-    return <CardSkeletons count={count} width={300} height={200} />
+    return Array.from({length: count}, (_, i) => (
+      <Grid size={{xs: 12, sm: 6, md: 4, lg: 3}} key={i}>
+        <Skeleton variant='rounded' height={188} />
+      </Grid>
+    ))
   }
 
   return (

@@ -118,6 +118,7 @@ function LogTable(props: LogProps) {
     state: {
       globalFilter,
     },
+    enableRowNumbers: true,
     renderDetailPanel: ({row}) => (
       <JsonViewer value={row.original} hasDefaultValueTypes={false} />
     ),
