@@ -5,7 +5,6 @@ import useRouteData from '../../components/routing/useRouteData'
 import {DirectoryResponse} from '../../models/graphResponseModels'
 import UploadActions from './UploadActions'
 import {UploadFilePreview} from './UploadFiles'
-import UploadFilesDownload from './UploadFilesDownload'
 import UploadFilesTable from './UploadFilesTable'
 import UploadMetadataEditor from './UploadMetadataEditor'
 import {uploadOverviewRoute} from './uploadRoute'
@@ -16,7 +15,7 @@ export default function UploadOverview() {
 
   return (
     <>
-      <PageTitle title='Project overview' actions={<UploadFilesDownload />} />
+      <PageTitle title='Project overview' />
       <Box sx={{mb: 4}}>
         <UploadMetadataEditor />
       </Box>

@@ -1,8 +1,12 @@
-import {Alert, Box, Button, Card, Collapse, Stack} from '@mui/material'
+import {Alert, Box, Button, Card, Stack} from '@mui/material'
 import {useCallback, useState} from 'react'
 
+import SearchField from '../../components/misc/SearchField'
+import {PageTitle} from '../../components/page/Page'
+import AddUserDialog from '../../components/projectSettings/AddUserDialog'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
+import {TableActions} from '../../components/table/TableActions'
 import CopyToClipboard from '../../components/values/actions/CopyToClipboard'
 import Value from '../../components/values/containers/Value'
 import Id from '../../components/values/primitives/Id'
@@ -10,7 +14,6 @@ import Text from '../../components/values/primitives/Text'
 import useApi from '../../hooks/useApi'
 import {GroupResponse, Members} from '../../models/graphResponseModels'
 import {UserGroupEdit} from '../../models/userGroupEditRequestModels'
-import {AddGroupMember} from './AddGroupMember'
 import {DeleteGroup} from './DeleteGroup'
 import {GroupMembersTable} from './GroupMembersTable'
 import groupRoute from './groupRoute'
@@ -23,6 +26,7 @@ export default function GroupEditor({editable = false}) {
   const api = useApi()
   const routeData = useRouteData(groupRoute) as GroupResponse
 
+  const [openUserDialog, setOpenUserDialog] = useState(false)
   const [isEditMode, setIsEditMode] = useState(false)
   const [stateData, setStateData] = useState(routeData)
   const [isChanged, setIsChanged] = useState(false)
@@ -115,7 +119,7 @@ export default function GroupEditor({editable = false}) {
           {error}
         </Alert>
       )}
-      <Card sx={{padding: 1, mb: 1}}>
+      <Card sx={{padding: 1, mb: 2}}>
         <Stack
           direction='row'
           justifyContent='space-between'
@@ -146,15 +150,37 @@ export default function GroupEditor({editable = false}) {
           </Value>
         </Stack>
       </Card>
-      <Collapse in={isEditMode} timeout='auto'>
-        <AddGroupMember
-          membersData={stateData.members ?? []}
-          onMemberSelected={(member) => {
-            handleChange('members', [...(stateData.members || []), member])
-          }}
-          editable={isEditMode}
-        />
-      </Collapse>
+      <TableActions
+        title={
+          <PageTitle title='Group members' variant='h2' sx={{mb: 0, mt: 0}} />
+        }
+        primaryActions={
+          isEditMode && (
+            <>
+              <Button
+                variant='contained'
+                onClick={() => setOpenUserDialog(true)}
+                disabled={!isEditMode}
+              >
+                Add user
+              </Button>
+              <AddUserDialog
+                open={openUserDialog}
+                onClose={() => setOpenUserDialog(false)}
+                onUserSelected={(data) => {
+                  handleChange('members', [
+                    ...(stateData.members || []),
+                    data.info,
+                  ])
+                }}
+                withRole={false}
+                existingUsers={[]}
+              />
+            </>
+          )
+        }
+        search={<SearchField placeholder='Search members' />}
+      />
       <GroupMembersTable
         groupData={stateData}
         setMembersData={(members: Members) => {

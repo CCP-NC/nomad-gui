@@ -1,11 +1,12 @@
-import {Box, TextField} from '@mui/material'
 import {PropsWithChildren, useCallback, useState} from 'react'
 
+import SearchField from '../../components/misc/SearchField'
 import SplitButton from '../../components/misc/SplitButton'
 import useSelect from '../../components/navigation/useSelect'
-import {PageActions} from '../../components/page/Page'
+import {TableActions} from '../../components/table/TableActions'
 import {PlaceholderDialog} from '../../utils/PlaceholderAction'
 import {SxProps} from '../../utils/types'
+import UploadFilesDownload from './UploadFilesDownload'
 
 export default function UploadActions({
   sx,
@@ -43,59 +44,55 @@ export default function UploadActions({
   }, [setPlaceholderDescription])
 
   return (
-    <PageActions
+    <TableActions
       sx={sx}
-      leftActions={
-        isPage && (
-          <>
-            <SplitButton
-              variant='contained'
-              color='primary'
-              buttons={[
-                {children: 'Create entry', onClick: handleClickCreateEntry},
-                {
-                  children: 'Create entry from template',
-                  onClick: handleClickCreateEntry,
-                },
-                {
-                  children: 'Create entry from schema',
-                  onClick: handleClickCreateEntry,
-                },
-              ]}
-            />
-            <SplitButton
-              variant={'contained' as unknown as 'contained'}
-              color={'primary' as unknown as 'primary'}
-              buttons={[
-                {children: 'Upload files', onClick: handleClickUploadFiles},
-                {children: 'Upload via API', onClick: handleClickUploadFiles},
-                {
-                  children: 'Create empty text file',
-                  onClick: handleClickUploadFiles,
-                },
-              ]}
-            />
-            <SplitButton
-              variant={'outlined' as unknown as 'outlined'}
-              color={'primary' as unknown as 'primary'}
-              buttons={[
-                {children: 'Open in Jupyterlab', onClick: handleClickLaunch},
-                {children: 'Open in VS Code', onClick: handleClickLaunch},
-                {children: 'Open in another tool', disabled: true},
-              ]}
-            />
-          </>
-        )
+      primaryActions={
+        isPage && [
+          <SplitButton
+            key='create-entry'
+            variant='contained'
+            color='primary'
+            buttons={[
+              {children: 'Create entry', onClick: handleClickCreateEntry},
+              {
+                children: 'Create entry from template',
+                onClick: handleClickCreateEntry,
+              },
+              {
+                children: 'Create entry from schema',
+                onClick: handleClickCreateEntry,
+              },
+            ]}
+          />,
+          <SplitButton
+            key='upload'
+            variant={'contained' as unknown as 'contained'}
+            color={'primary' as unknown as 'primary'}
+            buttons={[
+              {children: 'Upload files', onClick: handleClickUploadFiles},
+              {children: 'Upload via API', onClick: handleClickUploadFiles},
+              {
+                children: 'Create empty text file',
+                onClick: handleClickUploadFiles,
+              },
+            ]}
+          />,
+          <SplitButton
+            key='north'
+            variant={'outlined' as unknown as 'outlined'}
+            color={'primary' as unknown as 'primary'}
+            buttons={[
+              {children: 'Open in Jupyterlab', onClick: handleClickLaunch},
+              {children: 'Open in VS Code', onClick: handleClickLaunch},
+              {children: 'Open in another tool', disabled: true},
+            ]}
+          />,
+        ]
       }
-      rightActions={
+      search={<SearchField placeholder='Search file' />}
+      secondaryActions={
         <>
-          <Box sx={{flexGrow: 1}} />
-          <TextField
-            sx={{width: 400}}
-            size='small'
-            label='Go to file'
-            variant='outlined'
-          />
+          <UploadFilesDownload />
           {isPage && (
             <>
               {children}

@@ -1,20 +1,12 @@
-import {TextField} from '@mui/material'
-
-import {PageActions} from '../../components/page/Page'
+import SearchField from '../../components/misc/SearchField'
+import {TableActions} from '../../components/table/TableActions'
 import EntriesTable from './EntriesTable'
 
 export default function Entries() {
   return (
     <>
-      <PageActions
-        rightActions={
-          <TextField
-            sx={{width: 400}}
-            size='small'
-            label='Search or filter entries'
-            variant='outlined'
-          />
-        }
+      <TableActions
+        search={<SearchField fullWidth={false} placeholder='Search entries' />}
       />
       <EntriesTable />
     </>

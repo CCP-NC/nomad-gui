@@ -2,7 +2,6 @@ import {useCallback} from 'react'
 
 import {AggregationPagination} from '../../models/graphRequestModels'
 import {PaginationResponse} from '../../models/graphResponseModels'
-import {ENV} from '../../utils/env'
 import {PageBasedPagination} from '../../utils/types'
 import {ValidateSearchParams} from './types'
 import useRoute from './useRoute'
@@ -16,7 +15,7 @@ type PaginationUpdate = Pick<
 
 export const defaultPagination = {
   page: 1,
-  page_size: ENV.LOAD_MORE_PAGE_SIZE,
+  page_size: 20,
 }
 
 export function createPaginationRequest(search: Required<PageBasedPagination>) {

@@ -18,7 +18,9 @@ import {
 import React, {useCallback, useMemo, useState} from 'react'
 
 import {GroupResponse, UserResponse} from '../../models/graphResponseModels'
+import SearchField from '../misc/SearchField'
 import {DeleteIcon, GroupIcon, PersonIcon} from '../misc/icons'
+import {TableActions} from '../table/TableActions'
 import {getDefaultMRTOptions} from '../table/tableOptions'
 import AddGroupDialog from './AddGroupDialog'
 import AddUserDialog from './AddUserDialog'
@@ -50,6 +52,7 @@ export default function AccessControl({
 }: AccessControlProps) {
   const [openUserDialog, setOpenUserDialog] = useState(false)
   const [openGroupDialog, setOpenGroupDialog] = useState(false)
+  const [globalFilter, setGlobalFilter] = useState('')
 
   const data: CollaboratorRow[] = useMemo(() => {
     const userRows: CollaboratorRow[] = users.map((u) => ({
@@ -259,6 +262,9 @@ export default function AccessControl({
     columns,
     data,
     initialState,
+    state: {
+      globalFilter,
+    },
     enableEditing: false,
     enableColumnOrdering: false,
     enableStickyHeader: true,
@@ -266,24 +272,6 @@ export default function AccessControl({
     enableColumnActions: false,
     enableFullScreenToggle: false,
     enableRowNumbers: false,
-    renderTopToolbarCustomActions: () => (
-      <Box sx={{display: 'flex', gap: 2}}>
-        <Button
-          variant='contained'
-          onClick={() => setOpenUserDialog(true)}
-          startIcon={<PersonIcon />}
-        >
-          Add User
-        </Button>
-        <Button
-          variant='contained'
-          onClick={() => setOpenGroupDialog(true)}
-          startIcon={<GroupIcon />}
-        >
-          Add Group
-        </Button>
-      </Box>
-    ),
     localization: {
       noRecordsToDisplay: 'No collaborators have been added.',
     },
@@ -292,7 +280,33 @@ export default function AccessControl({
   return (
     <Card>
       <CardContent>
-        <Typography variant='h2'>Collaborators</Typography>
+        <TableActions
+          title={<Typography variant='h2'>Collaborators</Typography>}
+          search={
+            <SearchField
+              placeholder='Search collaborators'
+              onChange={(event) => setGlobalFilter(event.target.value)}
+            />
+          }
+          primaryActions={[
+            <Button
+              key='add-user'
+              variant='contained'
+              onClick={() => setOpenUserDialog(true)}
+              startIcon={<PersonIcon />}
+            >
+              Add User
+            </Button>,
+            <Button
+              key='add-group'
+              variant='contained'
+              onClick={() => setOpenGroupDialog(true)}
+              startIcon={<GroupIcon />}
+            >
+              Add Group
+            </Button>,
+          ]}
+        ></TableActions>
         <MaterialReactTable table={table} />
         <AddUserDialog
           open={openUserDialog}

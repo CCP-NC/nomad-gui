@@ -5,11 +5,13 @@ import {
   createMRTColumnHelper,
   useMaterialReactTable,
 } from 'material-react-table'
-import {useMemo} from 'react'
+import {useMemo, useState} from 'react'
 
 import JsonViewer from '../../components/fileviewer/JsonViewer'
+import SearchField from '../../components/misc/SearchField'
 import {DownloadIcon} from '../../components/misc/icons'
 import {PageTitle} from '../../components/page/Page'
+import {TableActions} from '../../components/table/TableActions'
 import {getDefaultMRTOptions} from '../../components/table/tableOptions'
 import useEntryRouteData from './useEntryRouteData'
 
@@ -19,6 +21,7 @@ type ProcessingLog = Record<string, string | number | boolean | null>
 
 type LogProps = {
   data: ProcessingLog[]
+  globalFilter: string
 }
 
 const logLevelsColors = {
@@ -33,7 +36,7 @@ const defaultPageSize = 15
 const defaultMRTOptions = getDefaultMRTOptions<ProcessingLog>()
 
 function LogTable(props: LogProps) {
-  const data = props.data
+  const {data, globalFilter} = props
 
   const keys = useMemo<string[]>(
     () => [...new Set(data.flatMap((item) => Object.keys(item)).sort())],
@@ -102,6 +105,7 @@ function LogTable(props: LogProps) {
       pagination: {pageIndex: 0, pageSize: defaultPageSize},
       density: 'compact',
       sorting: [{id: 'timestamp', desc: false}],
+      showGlobalFilter: false,
     }),
     [keys],
   )
@@ -111,6 +115,9 @@ function LogTable(props: LogProps) {
     columns,
     data,
     initialState,
+    state: {
+      globalFilter,
+    },
     renderDetailPanel: ({row}) => (
       <JsonViewer value={row.original} hasDefaultValueTypes={false} />
     ),
@@ -138,28 +145,34 @@ function DownloadLogsButton(props: {data: ProcessingLog[]}) {
 
   return (
     <Tooltip title='Download logs (JSON)'>
-      <Button
-        variant='contained'
-        onClick={handleDownload}
-        startIcon={<DownloadIcon />}
-      >
-        Download
+      <Button variant='outlined' onClick={handleDownload}>
+        <DownloadIcon />
       </Button>
     </Tooltip>
   )
 }
 
 export default function EntryLogs() {
+  const [globalFilter, setGlobalFilter] = useState('')
   const archive = useEntryRouteData()?.archive
   const data = archive?.processing_logs as ProcessingLog[]
 
   return (
     <>
-      <PageTitle
-        title='Entry Logs'
-        actions={<DownloadLogsButton data={data} />}
+      <TableActions
+        title={<PageTitle title='Entry logs' sx={{mt: 0, mb: 0}} />}
+        secondaryActions={<DownloadLogsButton data={data} />}
+        search={
+          <SearchField
+            placeholder='Search logs'
+            value={globalFilter}
+            onChange={(event) => {
+              setGlobalFilter(event.target.value)
+            }}
+          />
+        }
       />
-      <LogTable data={data} />
+      <LogTable data={data} globalFilter={globalFilter} />
     </>
   )
 }

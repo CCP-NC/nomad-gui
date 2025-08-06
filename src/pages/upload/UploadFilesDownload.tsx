@@ -15,10 +15,9 @@ export default function UploadFilesDownload() {
           (or directory as a zip).
         </div>
       }
-      startIcon={<DownloadIcon />}
-      variant='contained'
+      variant='outlined'
     >
-      Download
+      <DownloadIcon />
     </PlaceholderAction>
   )
 }

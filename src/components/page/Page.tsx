@@ -209,20 +209,11 @@ const PageTitleTitle = styled('div', {
 const PageTitleActions = styled('div', {
   name: 'Page',
   slot: 'titleActions',
-})({})
-
-const PageActionsRoot = styled('div', {
-  name: 'PageActions',
-  slot: 'root',
-})({
-  marginTop: 16,
-  marginBottom: 16,
+})(({theme}) => ({
   display: 'flex',
   flexDirection: 'row',
-  justifyContent: 'left',
-  gap: 8,
-  flexWrap: 'wrap',
-})
+  gap: theme.spacing(2),
+}))
 
 const PageRoot = styled('div', {
   name: 'Page',
@@ -278,33 +269,6 @@ export function PageTitle({
       </PageTitleHeader>
       {subtitle && <Typography color='text.secondary'>{subtitle}</Typography>}
     </PageTitleRoot>
-  )
-}
-
-interface PageActionProps extends PropsWithChildren {
-  /** Actions shown on the left, e.g. create */
-  leftActions?: ReactNode | ReactNode[]
-  /** Actions shown on the right, e.g. download */
-  rightActions?: ReactNode | ReactNode[]
-}
-
-/**
- * Component that creates a row of actions. Usually placed under the page
- * title and on top of the main page contents.
- */
-export function PageActions({
-  leftActions,
-  rightActions,
-  children,
-  sx = [],
-}: PageActionProps & SxProps) {
-  return (
-    <PageActionsRoot sx={sx}>
-      {leftActions}
-      {children}
-      <Box sx={{flexGrow: 1}} />
-      {rightActions}
-    </PageActionsRoot>
   )
 }
 

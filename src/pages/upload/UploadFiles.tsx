@@ -3,10 +3,10 @@ import {Box, Button, Paper} from '@mui/material'
 import FilePreview from '../../components/fileviewer/FilePreview'
 import {GoToIcon} from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
-import {PageTitle} from '../../components/page/Page'
 import Link from '../../components/routing/Link'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
+import {TableActions} from '../../components/table/TableActions'
 import {
   DirectoryResponse,
   FileResponse,
@@ -81,14 +81,14 @@ export default function UploadFiles() {
           Go to Entry
         </Button>
       )}
-      <UploadFilesDownload />
+      {data.m_is === 'File' && <UploadFilesDownload />}
     </Box>
   )
 
   if (data.m_is === 'File') {
     return (
       <>
-        <PageTitle title={path} actions={isPage && actions} />
+        <TableActions title={path} primaryActions={isPage && actions} />
         <UploadFilePreview file={path} />
       </>
     )

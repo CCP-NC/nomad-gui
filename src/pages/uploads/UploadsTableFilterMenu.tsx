@@ -1,7 +1,7 @@
 import {Checkbox, FormControlLabel, FormGroup} from '@mui/material'
 
-import {PageActions} from '../../components/page/Page'
 import useSearchParameter from '../../components/routing/useSearchParameter'
+import {TableActions} from '../../components/table/TableActions'
 
 export default function UploadsTableFilterMenu() {
   const [owned, setOwned] = useSearchParameter<boolean>('owned', true)
@@ -16,7 +16,7 @@ export default function UploadsTableFilterMenu() {
   )
 
   return (
-    <PageActions>
+    <TableActions>
       <FormGroup row>
         <FormControlLabel
           control={
@@ -25,7 +25,7 @@ export default function UploadsTableFilterMenu() {
               onChange={(event) => setOwned(event.target.checked)}
             />
           }
-          label='created by you'
+          label='Created by you'
         />
         <FormControlLabel
           sx={{mr: 4}}
@@ -35,7 +35,7 @@ export default function UploadsTableFilterMenu() {
               onChange={(event) => setShared(event.target.checked)}
             />
           }
-          label='shared with you'
+          label='Shared with you'
         />
         <FormControlLabel
           control={
@@ -44,7 +44,7 @@ export default function UploadsTableFilterMenu() {
               onChange={(event) => setEditableOnly(event.target.checked)}
             />
           }
-          label='only editable'
+          label='Only editable'
         />
         <FormControlLabel
           control={
@@ -53,9 +53,9 @@ export default function UploadsTableFilterMenu() {
               onChange={(event) => setProcessing(event.target.checked)}
             />
           }
-          label='only failed or processing'
+          label='Only failed or processing'
         />
       </FormGroup>
-    </PageActions>
+    </TableActions>
   )
 }

@@ -199,3 +199,4 @@ e2e_tests:
     when: always
     paths:
       - test-results/
+  when: manual

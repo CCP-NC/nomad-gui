@@ -188,7 +188,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
     enableColumnFilters: false,
     enableRowSelection: !!toolbarSelectActions,
     enableRowActions: !!rowContextMenuItems,
-    enableGlobalFilter: false,
+    enableGlobalFilter: true,
     enableColumnActions: false,
     enableColumnOrdering: enableColumnOrdering,
     manualPagination: true,

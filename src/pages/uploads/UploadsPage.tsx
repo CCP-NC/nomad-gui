@@ -1,14 +1,16 @@
-import {BadgeProps, Divider, TextField} from '@mui/material'
+import {BadgeProps, Divider} from '@mui/material'
 
 import {MainMenuItem, MainMenuItemProps} from '../../components/app/MainMenu'
 import {useChangedArchives} from '../../components/archive/useArchive'
+import SearchField from '../../components/misc/SearchField'
 import {ManageIcon} from '../../components/misc/icons'
 import Nav from '../../components/navigation/Nav'
 import NavTitle from '../../components/navigation/NavTitle'
 import RecentNav from '../../components/navigation/RecentNav'
 import useSelect from '../../components/navigation/useSelect'
-import Page, {PageActions, PageTitle} from '../../components/page/Page'
+import Page, {PageTitle} from '../../components/page/Page'
 import useRoute from '../../components/routing/useRoute'
+import {TableActions} from '../../components/table/TableActions'
 import UnsavedChangesNav from '../entry/UnsavedChangesNav'
 import UploadsActions from './UploadsActions'
 import UploadsTable from './UploadsTable'
@@ -62,20 +64,13 @@ export default function UploadsPage() {
           subtitle='You can manage your projects here. A project is a container for your files and data. Projects can be shared with other users.'
         />
       )}
+      <UploadsTableFilterMenu />
       {isPage && (
-        <PageActions
-          leftActions={<UploadsActions />}
-          rightActions={
-            <TextField
-              sx={{width: 400}}
-              size='small'
-              label='Search or filter projects'
-              variant='outlined'
-            />
-          }
+        <TableActions
+          primaryActions={<UploadsActions />}
+          search={<SearchField placeholder='Search projects' />}
         />
       )}
-      <UploadsTableFilterMenu />
       <UploadsTable />
     </Page>
   )

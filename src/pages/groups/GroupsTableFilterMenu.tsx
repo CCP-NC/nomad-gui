@@ -1,7 +1,7 @@
 import {Checkbox, FormControlLabel, FormGroup} from '@mui/material'
 
-import {PageActions} from '../../components/page/Page'
 import useSearchParameter from '../../components/routing/useSearchParameter'
+import {TableActions} from '../../components/table/TableActions'
 import useAuth from '../../hooks/useAuth'
 
 export default function GroupsTableFilterMenu() {
@@ -13,7 +13,7 @@ export default function GroupsTableFilterMenu() {
   )
 
   return (
-    <PageActions>
+    <TableActions>
       <FormGroup row>
         <FormControlLabel
           control={
@@ -25,9 +25,9 @@ export default function GroupsTableFilterMenu() {
               }}
             />
           }
-          label='My groups'
+          label='Only my groups'
         />
       </FormGroup>
-    </PageActions>
+    </TableActions>
   )
 }
