@@ -19,7 +19,7 @@ import {
   $getNearestNodeOfType,
   mergeRegister,
 } from '@lexical/utils'
-import {Divider, IconButton} from '@mui/material'
+import {Divider, IconButton, Theme, useTheme} from '@mui/material'
 import {
   $getSelection,
   $isElementNode,
@@ -35,6 +35,7 @@ import {
   UNDO_COMMAND,
 } from 'lexical'
 import React, {useCallback, useEffect, useState} from 'react'
+import {useResizeDetector} from 'react-resize-detector'
 
 import {
   AddIcon,
@@ -122,6 +123,15 @@ export default function ToolbarPlugin({
   const [fontFamily, setFontFamily] = useState<string | undefined>()
   const [alignment, setAlignment] = useState<keyof typeof alignmentTypes | ''>()
   const [openImageDialog, setOpenImageDialog] = useState(false)
+
+  const theme = useTheme<Theme>()
+  const {width, ref} = useResizeDetector()
+
+  const isSmall = width !== undefined && width < theme.breakpoints.values.sm
+  const isMedium =
+    width !== undefined &&
+    width >= theme.breakpoints.values.sm &&
+    width < theme.breakpoints.values.md
 
   const $updateToolbar = useCallback(() => {
     const selection = $getSelection()
@@ -272,7 +282,7 @@ export default function ToolbarPlugin({
   }, [editor, isLink])
 
   return (
-    <Toolbar actions={actions}>
+    <Toolbar actions={actions} ref={ref}>
       <IconButton
         disabled={!canUndo}
         onClick={() => editor.dispatchCommand(UNDO_COMMAND, undefined)}
@@ -294,9 +304,13 @@ export default function ToolbarPlugin({
       {blockType !== 'code' && (
         <>
           {withFormats && !(rootType === 'table' && withTableActions) && (
-            <ToolbarPanel index={0}>
+            <ToolbarPanel collapsed={isSmall}>
               <Divider orientation='vertical' flexItem variant='middle' />
-              <ToolbarPanel index={2} icon={<TextFormatIcon />}>
+              <ToolbarPanel
+                collapsed={isMedium}
+                icon={<TextFormatIcon />}
+                tooltip={'Formats'}
+              >
                 <IconButton
                   onClick={() =>
                     editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold')
@@ -342,7 +356,7 @@ export default function ToolbarPlugin({
             </ToolbarPanel>
           )}
           {withTableActions && rootType === 'table' && (
-            <ToolbarPanel index={0}>
+            <ToolbarPanel collapsed={isMedium || isSmall}>
               <IconButton
                 onClick={() => {
                   editor.update(() => {
@@ -427,9 +441,9 @@ export default function ToolbarPlugin({
             />
           )}
           {withAlignments && (
-            <ToolbarPanel index={1}>
+            <ToolbarPanel collapsed={isSmall} tooltip={'Alignments'}>
               <ToolbarPanel
-                index={3}
+                collapsed={isMedium}
                 render={
                   <Alignments
                     editor={editor}
@@ -486,7 +500,7 @@ export default function ToolbarPlugin({
               </ToolbarPanel>
             </ToolbarPanel>
           )}
-          <ToolbarPanel index={4}>
+          <ToolbarPanel collapsed={isSmall || isMedium}>
             {withFontColor && (
               <>
                 <Divider orientation='vertical' flexItem variant='middle' />

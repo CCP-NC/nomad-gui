@@ -38,6 +38,7 @@ function Alignments({
         }}
         startIcon={alignmentTypes[alignment || 'left']}
         endIcon={<KeyboardArrowDownIcon />}
+        data-testid={'dropdown-alignments'}
       />
       <Menu
         anchorEl={anchorEl}

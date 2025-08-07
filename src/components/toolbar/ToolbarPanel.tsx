@@ -1,15 +1,14 @@
-import {Box, Button, Collapse, Popover, Stack, Tooltip} from '@mui/material'
+import {Box, Button, Popover, Stack, Tooltip} from '@mui/material'
 import React, {PropsWithChildren} from 'react'
 
 import {SxProps} from '../../utils/types'
 import {KeyboardArrowDownIcon} from '../misc/icons'
-import useToolbar from './useToolbar'
 
 export type ToolbarPanelProps = PropsWithChildren<{
   icon?: React.ReactNode
   render?: React.ReactNode
   tooltip?: string
-  index: number
+  collapsed?: boolean
 }> &
   SxProps
 
@@ -17,25 +16,18 @@ export default function ToolbarPanel({
   icon,
   render,
   tooltip,
-  index,
+  collapsed,
   sx,
   children,
 }: ToolbarPanelProps) {
-  const toolbarContext = useToolbar()
   const [anchorEl, setAnchorEl] = React.useState<
     (EventTarget & HTMLButtonElement) | null
   >(null)
 
-  if (!toolbarContext) {
-    throw new Error('ToolbarPanel must be used within a toolbar')
-  }
-
-  const {collapsed} = toolbarContext
-
   return (
     <Stack direction='row' spacing={0} sx={{display: 'inline-flex', ...sx}}>
-      {!!collapsed?.[index] && render}
-      {icon && !render && !!collapsed?.[index] && (
+      {collapsed && render}
+      {icon && !render && collapsed && (
         <Box
           display={'inline-flex'}
           data-testid={
@@ -73,18 +65,7 @@ export default function ToolbarPanel({
           </Popover>
         </Box>
       )}
-      <Collapse
-        orientation='horizontal'
-        in={!collapsed?.[index]}
-        sx={{
-          '& .MuiCollapse-wrapperInner': {
-            display: 'inline-flex',
-            alignItems: 'center',
-          },
-        }}
-      >
-        {children}
-      </Collapse>
+      {!collapsed && children}
     </Stack>
   )
 }
