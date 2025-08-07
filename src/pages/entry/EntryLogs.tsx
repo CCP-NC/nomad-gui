@@ -167,9 +167,8 @@ export default function EntryLogs() {
           <SearchField
             placeholder='Search logs'
             value={globalFilter}
-            onChange={(event) => {
-              setGlobalFilter(event.target.value)
-            }}
+            onChange={(event) => setGlobalFilter(event.target.value)}
+            onClear={() => setGlobalFilter('')}
           />
         }
       />

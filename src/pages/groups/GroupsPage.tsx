@@ -1,3 +1,5 @@
+import {useState} from 'react'
+
 import SearchField from '../../components/misc/SearchField'
 import useSelect from '../../components/navigation/useSelect'
 import Page from '../../components/page/Page'
@@ -8,6 +10,7 @@ import GroupsTableFilterMenu from './GroupsTableFilterMenu'
 
 export default function GroupsPage() {
   const {pageVariant} = useSelect()
+  const [globalFilter, setGlobalFilter] = useState('')
 
   return (
     <Page
@@ -18,7 +21,14 @@ export default function GroupsPage() {
       <GroupsTableFilterMenu />
       <TableActions
         primaryActions={<GroupsActions />}
-        search={<SearchField fullWidth={false} placeholder='Search groups' />}
+        search={
+          <SearchField
+            placeholder='Search groups'
+            value={globalFilter}
+            onChange={(event) => setGlobalFilter(event.target.value)}
+            onClear={() => setGlobalFilter('')}
+          />
+        }
       />
       <GroupsTable />
     </Page>

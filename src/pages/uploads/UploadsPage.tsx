@@ -1,4 +1,5 @@
 import {BadgeProps, Divider} from '@mui/material'
+import {useState} from 'react'
 
 import {MainMenuItem, MainMenuItemProps} from '../../components/app/MainMenu'
 import {useChangedArchives} from '../../components/archive/useArchive'
@@ -40,6 +41,7 @@ export function UploadsMainMenuItem(
 
 export default function UploadsPage() {
   const {isPage, pageVariant} = useSelect()
+  const [globalFilter, setGlobalFilter] = useState('')
 
   return (
     <Page
@@ -68,7 +70,14 @@ export default function UploadsPage() {
       {isPage && (
         <TableActions
           primaryActions={<UploadsActions />}
-          search={<SearchField placeholder='Search projects' />}
+          search={
+            <SearchField
+              placeholder='Search projects'
+              value={globalFilter}
+              onChange={(event) => setGlobalFilter(event.target.value)}
+              onClear={() => setGlobalFilter('')}
+            />
+          }
         />
       )}
       <UploadsTable />

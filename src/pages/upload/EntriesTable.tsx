@@ -1,5 +1,6 @@
 import {IconButton, ListItemText, MenuItem} from '@mui/material'
 import {useCallback, useMemo} from 'react'
+import React from 'react'
 
 import ProcessStatus from '../../components/misc/ProcessStatus'
 import {DeleteIcon} from '../../components/misc/icons'
@@ -17,7 +18,7 @@ import Text from '../../components/values/primitives/Text'
 import {EntryResponse} from '../../models/graphResponseModels'
 import {assert} from '../../utils/utils'
 
-export default function EntriesTable() {
+export default React.memo(function EntriesTable() {
   const {navigate, url} = useRoute()
   const data = useRouteData<unknown, EntryResponse>()
   const {isPage} = useSelect()
@@ -125,4 +126,4 @@ export default function EntriesTable() {
       toolbarSelectActions={toolbarSelectActions}
     />
   )
-}
+})

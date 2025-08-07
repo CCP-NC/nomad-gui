@@ -16,6 +16,7 @@ export default function UploadActions({
   const [placeholderDescription, setPlaceholderDescription] = useState<
     string | null
   >()
+  const [globalFilter, setGlobalFilter] = useState('')
 
   const handleClickCreateEntry = useCallback(() => {
     setPlaceholderDescription(`
@@ -89,7 +90,14 @@ export default function UploadActions({
           />,
         ]
       }
-      search={<SearchField placeholder='Search file' />}
+      search={
+        <SearchField
+          placeholder='Search file'
+          value={globalFilter}
+          onChange={(event) => setGlobalFilter(event.target.value)}
+          onClear={() => setGlobalFilter('')}
+        />
+      }
       secondaryActions={
         <>
           <UploadFilesDownload />

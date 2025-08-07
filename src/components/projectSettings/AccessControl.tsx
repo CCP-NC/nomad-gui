@@ -285,7 +285,9 @@ export default function AccessControl({
           search={
             <SearchField
               placeholder='Search collaborators'
+              value={globalFilter}
               onChange={(event) => setGlobalFilter(event.target.value)}
+              onClear={() => setGlobalFilter('')}
             />
           }
           primaryActions={[

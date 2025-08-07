@@ -31,6 +31,7 @@ export interface AppsApiResponse {
 export interface AppsHookResponse {
   apps?: AppsApiResponse
   error?: string
+  loading?: boolean
 }
 
 /**
@@ -93,7 +94,9 @@ export const useApp = (appPath: string) => {
  */
 export const useApps = () => {
   const api = useApi()
-  const [appsResponse, setAppsResponse] = useState<AppsHookResponse>({})
+  const [appsResponse, setAppsResponse] = useState<AppsHookResponse>({
+    loading: true,
+  })
 
   useEffect(() => {
     if (!api) return
@@ -107,12 +110,14 @@ export const useApps = () => {
             typedResponse.data.map((app) => [app.id, app]),
           ),
           error: undefined,
+          loading: false,
         })
       })
       .catch((error) => {
         setAppsResponse({
           apps: undefined,
           error: `Error in loading App data: ${error.message}`,
+          loading: false,
         })
       })
   }, [api])

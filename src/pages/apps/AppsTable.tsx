@@ -17,14 +17,19 @@ export type AppsTableProps = {
   apps: AppModel[]
   pinnedAppIds: string[]
   togglePinnedApp: (id: string) => void
+  globalFilter?: string
 }
 
 const defaultPageSize = 15
 const defaultMRTOptions = getDefaultMRTOptions<AppModel>()
 
-export function AppsTable(props: AppsTableProps) {
+export function AppsTable({
+  apps,
+  pinnedAppIds,
+  togglePinnedApp,
+  globalFilter,
+}: AppsTableProps) {
   const {navigate} = useRoute()
-  const {apps, pinnedAppIds, togglePinnedApp} = props
 
   const columnHelper = useMemo(() => createMRTColumnHelper<AppModel>(), [])
   const columns = useMemo(
@@ -66,8 +71,9 @@ export function AppsTable(props: AppsTableProps) {
       rowPinning: {
         top: pinnedAppIds.filter((id) => apps.some((app) => app.id === id)),
       },
+      globalFilter: globalFilter,
     }),
-    [pinnedAppIds, apps],
+    [pinnedAppIds, apps, globalFilter],
   )
 
   const table = useMaterialReactTable({

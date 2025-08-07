@@ -1,8 +1,19 @@
-import {TextField, TextFieldProps} from '@mui/material'
+import {
+  IconButton,
+  InputAdornment,
+  TextField,
+  TextFieldProps,
+} from '@mui/material'
 
-import {SearchIcon} from '../../components/misc/icons'
+import {ClearIcon, SearchIcon} from '../../components/misc/icons'
 
-export const SearchField = (props: TextFieldProps) => {
+interface SearchFieldProps extends Omit<TextFieldProps, 'size' | 'variant'> {
+  onClear?: () => void
+}
+
+export const SearchField = (props: SearchFieldProps) => {
+  const {onClear, ...textFieldProps} = props
+
   return (
     <TextField
       size='small'
@@ -11,9 +22,16 @@ export const SearchField = (props: TextFieldProps) => {
       slotProps={{
         input: {
           startAdornment: <SearchIcon sx={{marginRight: 1}} />,
+          endAdornment: (
+            <InputAdornment position='end'>
+              <IconButton onClick={onClear} edge='end' size='small'>
+                <ClearIcon />
+              </IconButton>
+            </InputAdornment>
+          ),
         },
       }}
-      {...props}
+      {...textFieldProps}
     />
   )
 }

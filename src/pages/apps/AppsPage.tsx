@@ -1,8 +1,10 @@
 import {Alert, Box, Grid2 as Grid, Typography} from '@mui/material'
-import {useMemo} from 'react'
+import {useMemo, useState} from 'react'
 import {memo} from 'react'
 
+import SearchField from '../../components/misc/SearchField'
 import Page, {PageTitle} from '../../components/page/Page'
+import {TableActions} from '../../components/table/TableActions'
 import {AppModel, useApps} from '../../hooks/useApp'
 import usePinned from '../../hooks/usePinned'
 import AppCard from './AppCard'
@@ -58,7 +60,8 @@ function PinnedApps(props: PinnedAppsProps) {
 
 const AppsPage = memo(function AppsPage() {
   const [pinnedAppIds, togglePinnedApp] = usePinned('apps')
-  const {apps, error} = useApps()
+  const {apps, loading, error} = useApps()
+  const [globalFilter, setGlobalFilter] = useState<string>('')
 
   const appsArray = useMemo(() => Object.values(apps || {}), [apps])
   const pinnedAppsArray = useMemo(() => {
@@ -69,26 +72,43 @@ const AppsPage = memo(function AppsPage() {
   return (
     <Page>
       <PageTitle>Apps</PageTitle>
-      {error && <Alert severity='error'>{error}</Alert>}
+      {loading ? null : (
+        <>
+          {error && <Alert severity='error'>{error}</Alert>}
 
-      <PageTitle variant='h2'>Pinned Apps</PageTitle>
-      {pinnedAppsArray.length === 0 ? (
-        <PinnedAppsPlaceholder />
-      ) : (
-        <PinnedApps
-          pinnedApps={pinnedAppsArray}
-          togglePinnedApp={togglePinnedApp}
-        />
+          <PageTitle variant='h2'>Pinned Apps</PageTitle>
+          {pinnedAppsArray.length === 0 ? (
+            <PinnedAppsPlaceholder />
+          ) : (
+            <PinnedApps
+              pinnedApps={pinnedAppsArray}
+              togglePinnedApp={togglePinnedApp}
+            />
+          )}
+          <TableActions
+            sx={{mt: 2}}
+            title={
+              <PageTitle variant='h2' sx={{mt: 0, mb: 0}}>
+                Available Apps
+              </PageTitle>
+            }
+            search={
+              <SearchField
+                placeholder='Search apps'
+                value={globalFilter}
+                onChange={(event) => setGlobalFilter(event.target.value)}
+                onClear={() => setGlobalFilter('')}
+              />
+            }
+          />
+          <AppsTable
+            apps={appsArray}
+            pinnedAppIds={pinnedAppIds}
+            togglePinnedApp={togglePinnedApp}
+            globalFilter={globalFilter}
+          />
+        </>
       )}
-
-      <PageTitle variant='h2' sx={{mt: 3}}>
-        Available Apps
-      </PageTitle>
-      <AppsTable
-        apps={appsArray}
-        pinnedAppIds={pinnedAppIds}
-        togglePinnedApp={togglePinnedApp}
-      />
     </Page>
   )
 })

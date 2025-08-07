@@ -1,5 +1,6 @@
 import {Divider, ListItemIcon, ListItemText, MenuItem} from '@mui/material'
 import {useCallback, useMemo} from 'react'
+import React from 'react'
 
 import ProcessStatus from '../../components/misc/ProcessStatus'
 import Visibility from '../../components/misc/Visibility'
@@ -21,7 +22,7 @@ import UploadsTableToolbarSelectActions from './UploadsTableSelectToolbarActions
 import UploadsTableToolbarActions from './UploadsTableToolbarActions'
 import uploadsRoute from './uploadsRoute'
 
-export default function UploadsTable() {
+export default React.memo(function UploadsTable() {
   const {navigate, url} = useRoute()
   const data = useRouteData(uploadsRoute)
   const {isPage} = useSelect()
@@ -170,4 +171,4 @@ export default function UploadsTable() {
       }
     />
   )
-}
+})

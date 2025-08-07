@@ -26,6 +26,7 @@ export default function GroupEditor({editable = false}) {
   const api = useApi()
   const routeData = useRouteData(groupRoute) as GroupResponse
 
+  const [globalFilter, setGlobalFilter] = useState('')
   const [openUserDialog, setOpenUserDialog] = useState(false)
   const [isEditMode, setIsEditMode] = useState(false)
   const [stateData, setStateData] = useState(routeData)
@@ -179,7 +180,14 @@ export default function GroupEditor({editable = false}) {
             </>
           )
         }
-        search={<SearchField placeholder='Search members' />}
+        search={
+          <SearchField
+            placeholder='Search members'
+            value={globalFilter}
+            onChange={(event) => setGlobalFilter(event.target.value)}
+            onClear={() => setGlobalFilter('')}
+          />
+        }
       />
       <GroupMembersTable
         groupData={stateData}
