@@ -26,8 +26,6 @@ export type Api = {
     config?: Config,
   ): Promise<unknown>
   delete(url: string): Promise<unknown>
-  app(path: string): Promise<unknown>
-  apps(): Promise<unknown>
   searchQuantities(body: Record<string, unknown>): Promise<unknown>
   users(
     path: string,

@@ -3,7 +3,7 @@ import {Typography} from '@mui/material'
 export type ErrorMessageProps = {error: Error}
 
 export default function ErrorMessage({error}: ErrorMessageProps) {
-  switch (error.name) {
+  switch (error?.name) {
     case 'RouteError':
       return (
         <Typography variant='h1' color='error'>
@@ -21,6 +21,8 @@ export default function ErrorMessage({error}: ErrorMessageProps) {
           </Typography>
         </>
       )
+    case undefined:
+      return null
     default:
       return (
         <>

@@ -143,20 +143,20 @@ function RecentProjectsSection() {
 }
 
 function PinnedAppsSection() {
-  const {apps} = useApps()
+  const {data} = useApps()
   const [pinnedApps, togglePinnedApp] = usePinned('apps')
 
   if (pinnedApps.length === 0) return null
 
   function renderApps() {
-    if (!apps) return null
+    if (!data) return null
 
-    const availableApps = pinnedApps.filter((id) => !!apps?.[id])
+    const availableApps = pinnedApps.filter((id) => !!data?.[id])
     const slicedApps = availableApps.slice(0, pageSettings.maxPinnedApps)
     return slicedApps.map((appId) => (
       <Grid size={{xs: 12, sm: 6, md: 4, lg: 3}} key={appId}>
         <AppCard
-          app={apps[appId]}
+          app={data[appId]}
           pinned={true}
           onPin={() => togglePinnedApp(appId)}
         />
@@ -177,7 +177,7 @@ function PinnedAppsSection() {
     <>
       <PageTitle title='Pinned apps' variant='h2' sx={{mt: 3}} />
       <Grid container spacing={2}>
-        {apps ? renderApps() : renderSkeletons()}
+        {data ? renderApps() : renderSkeletons()}
       </Grid>
     </>
   )
@@ -338,7 +338,7 @@ function DistributionSection({info}: {info?: InfoModel}) {
 }
 
 export default function Index() {
-  const {info} = useInfo()
+  const {data} = useInfo()
 
   return (
     <Page>
@@ -355,12 +355,12 @@ export default function Index() {
         justifyContent='center'
         sx={{mt: 2, flexWrap: 'wrap', gap: 2}}
       >
-        {(info?.statistics && (
+        {(data?.statistics && (
           <>
-            <StatCard value={info.statistics.n_uploads} label='Projects' />
-            <StatCard value={info.statistics?.n_entries} label='Entries' />
+            <StatCard value={data.statistics.n_uploads} label='Projects' />
+            <StatCard value={data.statistics?.n_entries} label='Entries' />
             <StatCard
-              value={info.plugin_packages?.length}
+              value={data.plugin_packages?.length}
               label='Plugin Packages'
             />
           </>
@@ -369,7 +369,7 @@ export default function Index() {
         )}
       </Stack>
 
-      <DistributionSection info={info} />
+      <DistributionSection info={data} />
 
       <PageTitle title='More information' variant='h2' sx={{mt: 3}} />
       <CardGrid>

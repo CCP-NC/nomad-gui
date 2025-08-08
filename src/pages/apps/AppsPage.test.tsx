@@ -7,7 +7,7 @@ import {vi} from 'vitest'
  */
 async function renderWithMock(
   useApps: () => unknown = () => ({
-    apps: {
+    data: {
       'test-app': {
         id: 'test-app',
         path: 'test',
@@ -63,8 +63,8 @@ describe('AppsPage', () => {
   }, 35000)
   it('renders error correctly', async () => {
     await renderWithMock(() => ({
-      apps: undefined,
-      error: 'Error',
+      data: undefined,
+      error: {message: 'Error'},
     }))
     screen.getByText('Apps', {selector: 'h1'})
     screen.getByText('Error')

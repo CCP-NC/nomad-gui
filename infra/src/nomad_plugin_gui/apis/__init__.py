@@ -1,6 +1,5 @@
 from nomad.config.models.plugins import APIEntryPoint
 from nomad.config import config
-from nomad_plugin_gui.apis.apps import AppAPIEntryPoint
 
 
 class GUIAPIEntryPoint(APIEntryPoint):

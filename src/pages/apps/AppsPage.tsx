@@ -60,21 +60,21 @@ function PinnedApps(props: PinnedAppsProps) {
 
 const AppsPage = memo(function AppsPage() {
   const [pinnedAppIds, togglePinnedApp] = usePinned('apps')
-  const {apps, loading, error} = useApps()
+  const {data, isPending, error} = useApps()
   const [globalFilter, setGlobalFilter] = useState<string>('')
 
-  const appsArray = useMemo(() => Object.values(apps || {}), [apps])
+  const appsArray = useMemo(() => Object.values(data || {}), [data])
   const pinnedAppsArray = useMemo(() => {
-    if (!apps) return []
-    return pinnedAppIds.map((id) => apps[id]).filter(Boolean)
-  }, [apps, pinnedAppIds])
+    if (!data) return []
+    return pinnedAppIds.map((id) => data[id]).filter(Boolean)
+  }, [data, pinnedAppIds])
 
   return (
     <Page>
       <PageTitle>Apps</PageTitle>
-      {loading ? null : (
+      {isPending ? null : (
         <>
-          {error && <Alert severity='error'>{error}</Alert>}
+          {error && <Alert severity='error'>{error.message}</Alert>}
 
           <PageTitle variant='h2'>Pinned Apps</PageTitle>
           {pinnedAppsArray.length === 0 ? (

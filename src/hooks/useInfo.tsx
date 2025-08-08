@@ -1,37 +1,18 @@
-import {useEffect, useState} from 'react'
+import {useQuery} from '@tanstack/react-query'
 
 import {InfoModel} from '../models/infoModels'
 import useApi from './useApi'
 
-export type InfoHookResponse = {
-  info?: InfoModel
-  error?: string
-}
-
+/**
+ * Hook for retrieving the deployment info. Deals with fetching app data from the API, and
+ * caching it.
+ */
 export const useInfo = () => {
   const api = useApi()
-  const [infoResponse, setInfoResponse] = useState<InfoHookResponse>(
-    {} as InfoHookResponse,
-  )
 
-  useEffect(() => {
-    if (!api) return
-
-    api
-      .get('info')
-      .then((response: unknown) => {
-        setInfoResponse({
-          info: response as InfoModel,
-          error: undefined,
-        })
-      })
-      .catch((error) => {
-        setInfoResponse({
-          info: undefined,
-          error: `Error in loading info data: ${error.message}`,
-        })
-      })
-  }, [api])
-
-  return infoResponse
+  return useQuery<InfoModel, unknown>({
+    queryKey: ['info'],
+    staleTime: 24 * 60 * 60 * 1000, // 24 hours
+    queryFn: () => api?.get(`info`) as unknown as InfoModel,
+  })
 }

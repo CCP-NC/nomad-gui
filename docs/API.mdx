@@ -1,0 +1,16 @@
+# API
+
+## `useApi`-hook
+
+The `useApi`-hook returns function for interacting with our API. This hook ensures that
+the correct headers are attached to the API calls, and that any side-effects (like
+progress bars) are correctly handled. Note that this hook returns functions that are
+designed to be as close to the raw API interface (they do not provide any caching, etc.).
+This makes it possible to use them in many contexts.
+
+# Resource-specific hooks
+
+Any specific resource from the API can be wrapped in a hook to ensure easy and consistent
+fetching. We use [TanStack Query](https://tanstack.com/) to handle caching and other more
+advanced operations on top of the functions returned by `useApi`. You can read more about
+caching in [the dedicated page](?path=/docs/caching--docs).

@@ -2,6 +2,9 @@ import '@fontsource/titillium-web/400.css'
 import '@fontsource/titillium-web/700.css'
 import {LocalizationProvider} from '@mui/x-date-pickers'
 import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFnsV3'
+import {createAsyncStoragePersister} from '@tanstack/query-async-storage-persister'
+import {QueryClient} from '@tanstack/react-query'
+import {PersistQueryClientProvider} from '@tanstack/react-query-persist-client'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import {RecoilRoot} from 'recoil'
@@ -16,6 +19,21 @@ import {ApiProvider} from './hooks/ApiProvider'
 import {AuthProvider, AuthProviderOIDC} from './hooks/AuthProvider'
 import './index.css'
 import {ENV} from './utils/env'
+
+// Create a query client instance
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60 * 1000, // 5 minutes
+      refetchOnWindowFocus: false,
+      retry: false,
+    },
+  },
+})
+
+const persister = createAsyncStoragePersister({
+  storage: window.localStorage,
+})
 
 // import reportWebVitals from './reportWebVitals'
 
@@ -52,11 +70,16 @@ enableMocking().then(() => {
           <AuthProviderOIDC>
             <AuthProvider>
               <ApiProvider>
-                <UnitProvider>
-                  <DevTools enabled>
-                    <Routes />
-                  </DevTools>
-                </UnitProvider>
+                <PersistQueryClientProvider
+                  client={queryClient}
+                  persistOptions={{persister}}
+                >
+                  <UnitProvider>
+                    <DevTools enabled>
+                      <Routes />
+                    </DevTools>
+                  </UnitProvider>
+                </PersistQueryClientProvider>
               </ApiProvider>
             </AuthProvider>
           </AuthProviderOIDC>
