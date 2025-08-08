@@ -71,8 +71,10 @@ async function testEditGroup123(page: Page) {
   await page.getByRole('button', {name: 'Edit'}).click()
   await page.getByRole('row', {name: 'User2'}).getByRole('checkbox').check()
   await page.getByLabel('Remove selected members').click()
-  await page.getByPlaceholder("User's name").fill('user5')
+  await page.getByRole('button', {name: 'Add User'}).click()
+  await page.getByPlaceholder('Username').fill('user5')
   await page.getByRole('option', {name: 'User5'}).click()
+  await page.getByRole('button', {name: 'Add'}).click()
   await page.getByLabel('group name').fill('Group 135')
   await page.getByRole('button', {name: 'Save'}).click()
 

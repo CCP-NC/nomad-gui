@@ -144,15 +144,13 @@ e2e_tests:
   stage: build-and-test
   image: mcr.microsoft.com/playwright:v1.52.0-noble
   services:
-    - name: ${CI_REGISTRY_IMAGE}:${DOCKER_TAG}-api-e2e
-      alias: backend
+    - name: gitlab-registry.mpcdf.mpg.de/nomad-lab/nomad-test-keycloak:v1.1
+      alias: keycloak
+      variables:
+        KC_HTTP_PORT: "8008"
       command:
-        - python
-        - -m
-        - nomad.cli
-        - admin
-        - run
-        - appworker
+        - start-dev
+        - --import-realm
     - name: rabbitmq:3.11.5
       alias: rabbitmq
     - name: docker.elastic.co/elasticsearch/elasticsearch:7.17.1
@@ -163,13 +161,32 @@ e2e_tests:
         - ES_JAVA_OPTS="-Xms512m -Xmx512m" docker-entrypoint.sh elasticsearch -Ediscovery.type=single-node -Expack.security.enabled=false
     - name: mongo:5.0.6
       alias: mongo
-    - name: gitlab-registry.mpcdf.mpg.de/nomad-lab/nomad-test-keycloak:v1.1
-      alias: keycloak
+    - name: ${CI_REGISTRY_IMAGE}:${DOCKER_TAG}-api-e2e
+      alias: backend
       variables:
-        KC_HTTP_PORT: "8008"
+        FASTAPI_WORKERS: 1
+        QUEUE_WORKERS: 1
       command:
-        - start-dev
-        - --import-realm
+        - bash
+        - '-c'
+        - |
+          # Check health of dependencies to prevent errors at startup, cf. infra/docker-compose.yml
+          until curl --fail --silent http://elastic:9200/_cluster/health?wait_for_status=yellow&timeout=5s &> /dev/null ; do
+            echo "Waiting for Elasticsearch ..."
+            sleep 5
+          done
+          echo "Elasticsearch is ready."
+
+          until curl --fail --silent http://keycloak:9000/health/live &> /dev/null ; do
+            echo "Waiting for Keycloak ..."
+            sleep 5
+          done
+          echo "Keycloak is ready."
+          
+          echo "All dependencies ready, starting backend ..."
+          exec python -m nomad.cli admin run appworker \
+            --fastapi-workers ${FASTAPI_WORKERS} \
+            --celery-workers ${QUEUE_WORKERS}
   variables:
     RABBITMQ_ERLANG_COOKIE: SWQOKODSQALRPCLNMEQG
     RABBITMQ_DEFAULT_USER: rabbitmq
@@ -199,4 +216,9 @@ e2e_tests:
     when: always
     paths:
       - test-results/
-  when: manual
+
+e2e_tests_manual:
+  extends: e2e_tests
+  rules:
+    - when: manual
+      allow_failure: true

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-secs=300                          # Set interval (duration) in seconds.
+secs=150                          # Set interval (duration) in seconds.
 endTime=$(( $(date +%s) + secs )) # Calculate end time.
 
 check_health() {
