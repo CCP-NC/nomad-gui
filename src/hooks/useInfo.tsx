@@ -10,9 +10,11 @@ import useApi from './useApi'
 export const useInfo = () => {
   const api = useApi()
 
-  return useQuery<InfoModel, unknown>({
+  // NOTE: The info data cannot be persisted at the moment as it is too big to store into
+  // localStorage.
+  return useQuery({
     queryKey: ['info'],
     staleTime: 24 * 60 * 60 * 1000, // 24 hours
-    queryFn: () => api?.get(`info`) as unknown as InfoModel,
+    queryFn: () => api?.get(`info`) as Promise<InfoModel>,
   })
 }

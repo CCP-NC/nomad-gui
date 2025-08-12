@@ -24,6 +24,7 @@ import {ENV} from './utils/env'
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
+      gcTime: 1000 * 60 * 60 * 24, // 24 hours
       staleTime: 5 * 60 * 1000, // 5 minutes
       refetchOnWindowFocus: false,
       retry: false,
@@ -65,26 +66,26 @@ enableMocking().then(() => {
   root.render(
     // <React.StrictMode>
     <LocalizationProvider dateAdapter={AdapterDateFns}>
-      <RecoilRoot>
-        <Theme>
-          <AuthProviderOIDC>
-            <AuthProvider>
-              <ApiProvider>
-                <PersistQueryClientProvider
-                  client={queryClient}
-                  persistOptions={{persister}}
-                >
+      <PersistQueryClientProvider
+        client={queryClient}
+        persistOptions={{persister}}
+      >
+        <RecoilRoot>
+          <Theme>
+            <AuthProviderOIDC>
+              <AuthProvider>
+                <ApiProvider>
                   <UnitProvider>
                     <DevTools enabled>
                       <Routes />
                     </DevTools>
                   </UnitProvider>
-                </PersistQueryClientProvider>
-              </ApiProvider>
-            </AuthProvider>
-          </AuthProviderOIDC>
-        </Theme>
-      </RecoilRoot>
+                </ApiProvider>
+              </AuthProvider>
+            </AuthProviderOIDC>
+          </Theme>
+        </RecoilRoot>
+      </PersistQueryClientProvider>
     </LocalizationProvider>,
     // </React.StrictMode>
   )

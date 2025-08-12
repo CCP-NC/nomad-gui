@@ -1,4 +1,5 @@
 import {Alert} from '@mui/material'
+import {useEffect, useState} from 'react'
 
 import Page from '../../components/page/Page'
 import useRoute from '../../components/routing/useRoute'
@@ -10,11 +11,18 @@ export default function AppPage() {
   const {match, index} = useRoute()
   const appPath = match[index].path
   const {data, error} = useApp(appPath)
+  const [loading, setLoading] = useState(true)
+
+  // TODO: This is a workaround for the issue that the SearchPage styles are not rendered
+  // correctly if we don't delay the loading for one tick.
+  useEffect(() => {
+    if (data) setLoading(false)
+  }, [data])
 
   return (
     <Page fullwidth fullheight disablePadding>
       {error && <Alert severity='error'>{error.message}</Alert>}
-      {data && (
+      {!loading && data && (
         /* @ts-expect-error TS cannot figure out the props of SearchContext because it comes from a legacy JS code */
         <SearchContext
           resource={data.app.resource}

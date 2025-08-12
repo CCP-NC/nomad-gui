@@ -1,4 +1,5 @@
 import {useQuery} from '@tanstack/react-query'
+import {useCallback} from 'react'
 
 import {Filter} from '../legacy/components/search/Filter'
 import {defaultFilterData} from '../legacy/components/search/FilterRegistry'
@@ -43,11 +44,9 @@ export interface AppsHookResponse {
 export const useApp = (appPath: string) => {
   const api = useApi()
 
-  return useQuery({
-    queryKey: ['app', appPath],
-    staleTime: 24 * 60 * 60 * 1000, // 24 hours
-    queryFn: () => api?.get(`apps/entry-points/${appPath}`),
-    select: (data) => ({
+  // NOTE: The select function needs to be memoed to avoid unnecessary re-renders
+  const selectFn = useCallback(
+    (data: unknown) => ({
       app: (data as AppApiModel).app,
       searchQuantities: {
         ...Object.entries((data as AppApiModel).search_quantities).reduce(
@@ -60,6 +59,14 @@ export const useApp = (appPath: string) => {
         ...defaultFilterData,
       },
     }),
+    [],
+  )
+
+  return useQuery({
+    queryKey: ['app', appPath],
+    staleTime: 24 * 60 * 60 * 1000, // 24 hours
+    queryFn: () => api?.get(`apps/entry-points/${appPath}`),
+    select: selectFn,
   })
 }
 
@@ -70,13 +77,19 @@ export const useApp = (appPath: string) => {
 export const useApps = () => {
   const api = useApi()
 
+  // NOTE: The select function needs to be memoed to avoid unnecessary re-renders
+  const selectFn = useCallback(
+    (data: unknown) =>
+      Object.fromEntries(
+        (data as {data: AppModel[]}).data.map((app) => [app.id, app]),
+      ),
+    [],
+  )
+
   return useQuery({
     queryKey: ['apps'],
     staleTime: 24 * 60 * 60 * 1000, // 24 hours
     queryFn: () => api?.get('apps/entry-points'),
-    select: (data) =>
-      Object.fromEntries(
-        (data as {data: AppModel[]}).data.map((app) => [app.id, app]),
-      ),
+    select: selectFn,
   })
 }
