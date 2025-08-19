@@ -254,7 +254,7 @@ export default function Numeral({options, ...props}: NumeralProps) {
     }
   }, [validate, textValue, transformToTextValue, value])
 
-  const showUnit = (unit || displayUnit) && !hiddenUnit
+  const showUnit = (unit || displayUnit) && !hiddenUnit && value !== undefined
 
   return (
     <Stack

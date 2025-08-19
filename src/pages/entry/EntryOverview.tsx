@@ -1,3 +1,4 @@
+import {Alert} from '@mui/material'
 import {cloneDeep} from 'lodash'
 import {useMemo, useState} from 'react'
 import {usePrevious} from 'react-use'
@@ -494,15 +495,20 @@ export default function EntryOverview() {
   // This memo is an optimization to avoid re-rendering the entire
   // EntryOverviewEditor after usePage causes a scroll event triggered
   // rerender that only effects the page title.
-  const pageContent = useMemo(
-    () => (
+  const pageContent = useMemo(() => {
+    return (
       <>
-        <EntryOverviewEditor layout={layout} editable={editable} />
+        {layout?.children?.length === 0 ? (
+          <Alert severity='info'>
+            An overview for this entry could not be automatically created.
+          </Alert>
+        ) : (
+          <EntryOverviewEditor layout={layout} editable={editable} />
+        )}
         {isSelect && <EntrySection />}
       </>
-    ),
-    [editable, isSelect, layout],
-  )
+    )
+  }, [editable, isSelect, layout])
 
   return (
     <>

@@ -17,7 +17,6 @@
  */
 import {isArray, isEmpty, isNil} from 'lodash'
 
-import {searchQuantities} from '../../searchQuantities'
 import {
   DType,
   getDeserializer,
@@ -143,7 +142,7 @@ export class Filter {
         : params?.multiple
     this.exclusive = params?.exclusive === undefined ? true : params?.exclusive
     this.queryMode = params?.queryMode || (this.multiple ? 'any' : undefined)
-    this.options = params?.options || getEnumOptions(this.quantity)
+    this.options = params?.options || getEnumOptions(this.quantity, this.def)
     this.default = params?.default
     this.suggestion = !isNil(params?.suggestion)
       ? params.suggestion
@@ -193,8 +192,8 @@ export class Filter {
  * @param {string} quantity Metainfo name
  * @returns Dictionary containing the available options and their labels.
  */
-export function getEnumOptions(quantity, exclude = ['not processed']) {
-  const metainfoOptions = searchQuantities?.[quantity]?.type?.type_data
+export function getEnumOptions(quantity, definition, exclude = ['not processed']) {
+  const metainfoOptions = definition?.type?.type_data
   if (
     isArray(metainfoOptions) &&
     metainfoOptions.length > 0 &&

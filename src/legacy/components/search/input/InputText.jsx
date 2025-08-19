@@ -33,7 +33,6 @@ import {
   MuiCloseIcon,
 } from '../../../../components/misc/icons'
 import {useSuggestions} from '../../../hooks'
-import {searchQuantities} from '../../../searchQuantities'
 import Placeholder from '../../visualization/Placeholder'
 import {useSearchContext} from '../SearchContext'
 
@@ -457,8 +456,8 @@ export const InputTextQuantity = React.memo(
     const disableSuggestionsFinal = suggestions
       ? true
       : isNil(disableSuggestions)
-      ? !searchQuantities[quantity]?.suggestion
-      : disableSuggestions
+        ? !filterData[quantity]?.suggestion
+        : disableSuggestions
 
     // Attach the filter hook
     const setFilter = useSetFilter(quantity)

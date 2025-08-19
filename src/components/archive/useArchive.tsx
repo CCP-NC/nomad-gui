@@ -1,5 +1,4 @@
 import {useCallback, useEffect, useMemo, useState} from 'react'
-import {usePrevious} from 'react-use'
 
 import useRender from '../../hooks/useRender'
 import {ArchiveChange} from '../../models/entryEditRequestModels'
@@ -980,12 +979,6 @@ export function useArchiveProperty<T = unknown, D extends Property = Property>(
 ): ArchiveProperty<T, D> {
   path = normalizeArchivePath(path).join('/')
   const archive = useArchive()
-
-  const previousPath = usePrevious(path)
-  assert(
-    previousPath === path || previousPath === undefined,
-    'Archive path must not change',
-  )
 
   const propertyState = archive.getState(path) as ArchivePropertyState<T>
   const render = useRender()

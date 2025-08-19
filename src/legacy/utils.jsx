@@ -537,19 +537,6 @@ export function getDatatype(def) {
 }
 
 /**
- * Returns the unit of the given metainfo if any specified.
- *
- * @param {string} quantity The metainfo name (full path). Must exist in
- * window.nomadArtifacts.searchQuantities.
- *
- * @return {string} The unit of the metainfo or undefined if no unit definition
- * found.
- */
-// export function getUnit(quantity) {
-//   return searchQuantities[quantity]?.unit
-// }
-
-/**
  * Returns a function that can be used to serialize values for a given datatype.
  * @param {string} dtype The datatype
  * @param {bool} pretty Whether to serialize using a prettier, but possibly

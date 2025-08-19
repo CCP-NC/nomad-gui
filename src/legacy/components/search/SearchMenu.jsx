@@ -71,8 +71,13 @@ function createItems(items, visible) {
         Comp = InputVisibility
         break
       case 'definitions':
+        Comp = UnsupportedMenu
         break
       case 'custom_quantities':
+        Comp = UnsupportedMenu
+        break
+      case 'optimade':
+        Comp = UnsupportedMenu
         break
       case 'menu':
         Comp = MenuItem
@@ -82,8 +87,7 @@ function createItems(items, visible) {
         break
       // Unsupported menu type
       default:
-        Comp = UnsupportedMenu
-      // throw Error(`Unknown menu item type: ${item.type}.`)
+        throw Error(`Unknown menu item type: ${item.type}.`)
     }
 
     return (

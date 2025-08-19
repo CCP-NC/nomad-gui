@@ -85,6 +85,15 @@ export default function Unit({variant = 'edit', ...props}: UnitProps) {
           label: label && 'unit',
           hiddenLabel: !label,
           variant: variant === 'edit' ? 'filled' : 'standard',
+          sx:
+            variant === 'edit'
+              ? undefined
+              : {
+                  marginBottom: '-10px',
+                  '& .MuiInput-underline:before': {
+                    borderBottom: 'none',
+                  },
+                },
         }}
         {...unitSelectProps}
         unit={unitValue}
