@@ -23,7 +23,7 @@ export const archiveRequest = {
   m_request: {
     directive: 'plain',
     include_definition: 'both',
-    depth: 1,
+    depth: 2, // With depth 1 we will not get lists loaded
   },
   m_def: mDefRequest,
 } as MSectionRequest

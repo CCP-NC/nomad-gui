@@ -272,6 +272,16 @@ function getPrimitiveOrPrimitiveKey(
       },
     }
   }
+  if (type.type_kind === 'Author') {
+    return 'Author'
+  }
+  if (type.type_kind === 'User') {
+    return {
+      Author: {
+        layout: 'User',
+      },
+    }
+  }
 
   throw new Error(`Unknown quantity type kind ${(type as Type).type_kind}`)
 }
