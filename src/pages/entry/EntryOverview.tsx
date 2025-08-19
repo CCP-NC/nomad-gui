@@ -410,6 +410,88 @@ const defaultLayout: LayoutItem = {
         },
       ],
     },
+    {
+      type: 'condition',
+      query: {
+        'quantities:any': [
+          'results.properties.mechanical.energy_volume_curve',
+          'results.properties.mechanical.bulk_modulus',
+          'results.properties.mechanical.shear_modulus',
+        ],
+      },
+      children: [
+        {
+          type: 'container',
+          title: 'Mechanical properties',
+          children: [
+            {
+              type: 'energy_volume_curve',
+              title: 'Energy Volume Curve',
+              lg: 12,
+              sx: {height: '610px'},
+            },
+            {
+              type: 'condition',
+              query: {
+                'quantities:any': [
+                  'results.properties.mechanical.bulk_modulus',
+                ],
+              },
+              children: [
+                {
+                  type: 'table',
+                  title: 'Bulk Modulus',
+                  property: 'results/properties/mechanical/bulk_modulus',
+                  columns: [
+                    {
+                      type: 'quantity',
+                      property: 'type',
+                    },
+                    {
+                      type: 'quantity',
+                      property: 'value',
+                      displayUnit: 'GPa',
+                    },
+                  ],
+                  md: 12,
+                  lg: 'grow',
+                  sx: {height: '610px'},
+                },
+              ],
+            },
+            {
+              type: 'condition',
+              query: {
+                'quantities:any': [
+                  'results.properties.mechanical.shear_modulus',
+                ],
+              },
+              children: [
+                {
+                  type: 'table',
+                  title: 'Shear Modulus',
+                  property: 'results/properties/mechanical/shear_modulus',
+                  columns: [
+                    {
+                      type: 'quantity',
+                      property: 'type',
+                    },
+                    {
+                      type: 'quantity',
+                      property: 'value',
+                      displayUnit: 'GPa',
+                    },
+                  ],
+                  md: 12,
+                  lg: 'grow',
+                  sx: {height: '610px'},
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
   ],
 }
 

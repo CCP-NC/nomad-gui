@@ -1,4 +1,4 @@
-import {Skeleton, Typography} from '@mui/material'
+import {Skeleton} from '@mui/material'
 import {useCallback, useMemo} from 'react'
 
 import {MSectionResponse} from '../../models/graphResponseModels'
@@ -27,7 +27,6 @@ import {Quantity} from './QuantityEditor'
 
 export type SubSectionTable = AbstractProperty & {
   type: 'table'
-  title?: string
   columns: Quantity[]
 }
 
@@ -64,7 +63,7 @@ function createCellEditor(
 
 export default function SubSectionTableEditor({layout}: {layout: LayoutItem}) {
   const table = layout as SubSectionTable
-  const {property, title, columns, editable} = table
+  const {property, columns, editable} = table
   const label = getLabel(table)
 
   const path = useSubSectionPath(property)
@@ -175,11 +174,6 @@ export default function SubSectionTableEditor({layout}: {layout: LayoutItem}) {
 
   return (
     <>
-      {title && (
-        <Typography variant='h2' marginBottom={1}>
-          {title}
-        </Typography>
-      )}
       <RichTableEditor
         columns={tableColumns}
         data={value}

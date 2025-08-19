@@ -246,6 +246,20 @@ export function addRequest(layout: LayoutItem) {
         },
       },
     }
+  } else if (layout.type === 'energy_volume_curve') {
+    layout.request = {
+      results: {
+        properties: {
+          mechanical: {
+            energy_volume_curve: {
+              m_request: {
+                directive: 'resolved',
+              },
+            },
+          },
+        },
+      },
+    }
   }
 }
 

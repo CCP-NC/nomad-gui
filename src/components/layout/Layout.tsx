@@ -17,6 +17,9 @@ import BandStructureViewer, {BandStructure} from '../editor/BandStructureViewer'
 import BrillouinZoneViewer, {BrillouinZone} from '../editor/BrillouinZoneViewer'
 import DOSViewer, {DOS} from '../editor/DOSViewer'
 import ElementItem, {Element} from '../editor/ElementItem'
+import EnergyVolumeCurveViewer, {
+  EvMechanicalProperties,
+} from '../editor/EnergyVolumeCurveViewer'
 import GeometryOptimizationViewer, {
   GeometryOptimization,
 } from '../editor/GeometryOptimizationViewer'
@@ -75,6 +78,7 @@ const components = {
   geometry_optimization: GeometryOptimizationViewer,
   hdf5: HDF5Editor,
   trajectories: TrajectoryViewer,
+  energy_volume_curve: EnergyVolumeCurveViewer,
 }
 
 export type LayoutItem =
@@ -100,6 +104,7 @@ export type LayoutItem =
   | GeometryOptimization
   | HDF5
   | Trajectory
+  | EvMechanicalProperties
 
 export type AbstractItem = {
   type: string

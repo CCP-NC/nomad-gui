@@ -49,12 +49,6 @@ describe('SubSectionTableEditor', async () => {
     expect(screen.queryByText('value')).not.toBeInTheDocument()
   })
 
-  it('renders with title', async () => {
-    mockData()
-    render(<Layout layout={{title: 'title', ...layout}} />)
-    expect(screen.getByText('title')).toBeInTheDocument()
-  })
-
   it('renders with data', async () => {
     mockData()
     render(<Layout layout={layout} />)
