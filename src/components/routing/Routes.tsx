@@ -382,6 +382,17 @@ const Routes = function Routes({
         return true
       }
 
+      // filesIndex should always be 3, are there situations where it's not?
+      const filesBaseIndex = fullMatch.findIndex(
+        (match) => match.route.routeId === 'uploads/files',
+      )
+      const encodedFilePath = fullMatch
+        .slice(filesBaseIndex + 1)
+        .map((match) => match.path)
+        .map(encodeURIComponent)
+        .join('/')
+      const rawFileUrl = ['raw', encodedFilePath].filter(Boolean).join('/')
+
       return {
         ...data,
         index,
@@ -401,6 +412,7 @@ const Routes = function Routes({
           )
         },
         matches,
+        rawFileUrl,
       }
     },
     [navigate, reload, reloadCount],

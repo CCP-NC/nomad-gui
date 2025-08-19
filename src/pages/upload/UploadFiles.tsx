@@ -35,22 +35,12 @@ export type UploadFilePreviewProps = {
 } & SxProps
 
 export function UploadFilePreview({file, sx = {}}: UploadFilePreviewProps) {
-  const {fullMatch, route} = useRoute(filesRoute)
+  const {rawFileUrl} = useRoute(filesRoute)
   const {upload_id} = useRouteData(uploadRoute)
 
-  // filesIndex should always be 3, are there situations where it's not?
-  // FIXME raw file path should be retrieved from the route instead
-  const filesBaseIndex = fullMatch.findIndex(
-    (match) => match.route.routeId === route.routeId,
-  )
-  const matchPathParts = fullMatch
-    .slice(filesBaseIndex + 1)
-    .map((match) => match.path)
-  const pathParts = file
-    ? [...matchPathParts.slice(0, -1), file]
-    : matchPathParts
-  const encodedFilePath = pathParts.map(encodeURIComponent).join('/')
-  const fullFileUrl = `${ENV.API_URL}/uploads/${upload_id}/raw/${encodedFilePath}`
+  const fullFileUrl = file
+    ? `${ENV.API_URL}/uploads/${upload_id}/${rawFileUrl}/${encodeURIComponent(file)}`
+    : `${ENV.API_URL}/uploads/${upload_id}/${rawFileUrl}`
 
   return (
     <Paper sx={{padding: 2, ...sx}}>
@@ -64,6 +54,7 @@ export default function UploadFiles() {
   const {path, url} = useRoute()
   const {upload_id} = useRouteData(uploadRoute)
   const {isPage} = useSelect()
+  const hasReadme = Object.keys(data).includes('README.md')
 
   const actions = (
     <Box sx={{display: 'flex', flexDirection: 'row', gap: 1}}>
@@ -89,14 +80,16 @@ export default function UploadFiles() {
     return (
       <>
         <TableActions title={path} primaryActions={isPage && actions} />
-        <UploadFilePreview file={path} />
+        <UploadFilePreview />
       </>
     )
   }
+
   return (
     <>
       <UploadActions>{actions}</UploadActions>
       <UploadFilesTable data={data} />
+      {hasReadme && <UploadFilePreview file={`README.md`} sx={{mt: 4}} />}
     </>
   )
 }

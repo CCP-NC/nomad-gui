@@ -122,6 +122,11 @@ export type RouteData<
   rawSearch: RawSearchParams
 
   /**
+   * The raw file path.
+   */
+  rawFileUrl: string
+
+  /**
    * The index of the current route segment.
    */
   index: number
