@@ -12,6 +12,7 @@ import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import ArrowUploadOutlinedIcon from '@mui/icons-material/ArrowUpwardOutlined'
 import ArticleIcon from '@mui/icons-material/Article'
+import AssessmentIcon from '@mui/icons-material/Assessment'
 import AssignmentIcon from '@mui/icons-material/Assignment'
 import AutorenewIcon from '@mui/icons-material/Autorenew'
 import Brightness4Icon from '@mui/icons-material/Brightness4'
@@ -88,6 +89,7 @@ import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import PanToolIcon from '@mui/icons-material/PanTool'
 import PersonIcon from '@mui/icons-material/Person'
 import PieChartIcon from '@mui/icons-material/PieChart'
+import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import PublicIcon from '@mui/icons-material/Public'
 import PublishIcon from '@mui/icons-material/Publish'
 import PushPinIcon from '@mui/icons-material/PushPin'
@@ -98,6 +100,7 @@ import ReplayIcon from '@mui/icons-material/Replay'
 import SearchIcon from '@mui/icons-material/Search'
 import ShareIcon from '@mui/icons-material/Share'
 import ShortcutIcon from '@mui/icons-material/Shortcut'
+import StopIcon from '@mui/icons-material/Stop'
 import SubscriptIcon from '@mui/icons-material/Subscript'
 import SuperscriptIcon from '@mui/icons-material/Superscript'
 import SupervisedUserCircleIcon from '@mui/icons-material/SupervisedUserCircle'
@@ -178,6 +181,7 @@ export {
   ArrowDropUpIcon,
   ArrowForwardIcon,
   ArrowUpIcon,
+  AssessmentIcon,
   CameraAltIcon,
   CancelIcon,
   ChecklistIcon,
@@ -289,4 +293,6 @@ export {
   ViewListIcon,
   VisibleIcon,
   WarningIcon,
+  PlayArrowIcon,
+  StopIcon,
 }

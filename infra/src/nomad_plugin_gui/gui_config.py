@@ -14,7 +14,11 @@ include_filter = {
     },
     'services': '*',
     'ui': {
-      'unit_systems': '*'
+      'unit_systems': '*',
+      'north_base': '*'
+    },
+    'north': {
+       'enabled': '*'
     },
 }
 
@@ -43,7 +47,7 @@ for key, value in config.ui.unit_systems.filtered_items():
     unit_system = value.dict()
     unit_system.update({'id': key})
     unit_systems.append(unit_system)
-config_data['ui'] = {'unit_systems': {'items': unit_systems, 'selected': config.ui.unit_systems.selected}}
+config_data['ui']['unit_systems'] = {'items': unit_systems, 'selected': config.ui.unit_systems.selected}
 config_js_string = f'window.nomadConfig = {json.dumps(config_data)};'
 
 

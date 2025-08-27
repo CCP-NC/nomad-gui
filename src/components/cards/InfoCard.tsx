@@ -26,7 +26,7 @@ export default function InfoCard({
   return (
     <Card sx={{height: '100%', ...sx}}>
       <CardActionArea
-        href={href || '#'}
+        href={href || ''}
         target={href ? '_blank' : ''}
         sx={{pt: 1, height: '100%'}}
         onClick={onClick}

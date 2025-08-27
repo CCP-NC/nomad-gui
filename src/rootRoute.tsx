@@ -1,13 +1,13 @@
 import App from './components/app/App'
 import ErrorMessage from './components/app/ErrorMessage'
 import Page from './components/page/Page'
-import mdxPageRoute from './components/page/mdxPageRoute'
 import useRouteError from './components/routing/useRouteError'
-import Analyze from './pages/Analyze.mdx'
+import analyzeRoute from './pages/analyze/analyzeRoute'
 import appsRoute, {appEntryRoute, appRoute} from './pages/apps/appsRoute'
 import documentationRoute from './pages/documentation/documentationRoute'
 import groupsRoute from './pages/groups/groupsRoute'
 import homeRoute from './pages/home/homeRoute'
+import northRoute from './pages/north/northRoute'
 import uploadsRoute from './pages/uploads/uploadsRoute'
 
 export const rootRoute = {
@@ -31,7 +31,8 @@ export const rootRoute = {
     appsRoute,
     appRoute,
     appEntryRoute,
-    mdxPageRoute('analyze', Analyze),
+    analyzeRoute,
     documentationRoute,
+    northRoute,
   ],
 }
