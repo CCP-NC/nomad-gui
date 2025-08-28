@@ -33,6 +33,7 @@ export default function App({children}: PropsWithChildren) {
       <Box
         component='main'
         sx={{height: '100%', display: 'flex', flexDirection: 'row'}}
+        className={`${theme.palette.mode}-mode`}
       >
         {!isSmallScreen && <MainMenu />}
         <Box sx={{flexGrow: 1, minWidth: 0}}>{children || <Outlet />}</Box>

@@ -38,7 +38,7 @@ export default function HDF5FileViewer({
         axiosConfig={exportConfig}
       >
         <App
-          disableDarkMode
+          disableDarkMode // disable intrinsic, we use main.dark-mode
           initialPath={initialPath}
           sidebarOpen={sidebarOpen}
         />

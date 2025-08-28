@@ -1,49 +1,95 @@
+/* Created by postinstall.ts */
 ._root_0284d33 {
-  --primary-main: #2a4cdf;
+  background-color: #f7f7f9;
+  color: #1d1d1d;
+
+  --primary: rgba(0, 0, 0, 0.04);
+  --primary-light: rgba(0, 0, 0, 0.04);
+  --primary-lighter: #f7f7f9;
   --primary-dark: #192e86;
-  --primary-light: #7f94ec;
-  --primary-lighter: #c7d0f5;
-  --paper-bg: #f7f7f9;
-  --default-bg: #fefefe;
-  --highlight-bg: #efeff7;
-  --text-primary: #1d1d1d;
-  --text-secondary: #666666;
-  --text-disabled: rgba(102, 102, 102, 0.75);
+  --primary-bg: #f7f7f9;
+  --primary-light-bg: #f7f7f9;
+  --primary-dark-bg: #f7f7f9;
+  --secondary: #2a4cdf;
+  --secondary-light: #7f94ec;
+  --secondary-lighter: #c7d0f5;
+  --secondary-dark: #192e86;
+  --secondary-dark-15: #192e8626;
+  --secondary-darker: #101d4b;
+  --secondary-bg: #f7f7f9;
+  --secondary-light-bg: #f7f7f9;
 
-  --primary: var(--primary-main);
-  --secondary-lighter: var(--primary-lighter) !important;
-  --secondary-main: var(--primary-main) !important;
-  --secondary-dark: var(--primary-dark);
-  --secondary-light: var(--primary-light);
+  --h5w-axisLabels--color: #666666;
+  --h5w-line--color: #2a4cdf;
+  --h5w-line--colorAux:
+    #2775dc, #008564, #976d2b, #2f7da7, #2a8080, #947100, #a06464, #7a6fa0,
+    #000000;
+  --h5w-ticks--color: #666666;
+  --h5w-tickLabels--color: #666666;
+  --h5w-btn-hover--bgColor: rgba(0, 0, 0, 0.04);
+  --h5w-btnPressed--bgColor: rgba(0, 0, 0, 0.08);
+  --h5w-btnRaised--shadowColor: #616161;
+  --h5w-toolbar-popup--bgColor: #f7f7f9;
+  --h5w-domainControls--colorAlt: #666666;
+  --h5w-domainControls-boundInput-editing--bgColor: #f7f7f9;
+  --h5w-domainControls-boundInput-editing--borderColor: rgba(0, 0, 0, 0.12);
+  --h5w-selector-menu--bgColor: #efeff7;
+  --h5w-tooltip--bgColor: #efeff7;
+  --h5w-colorBar-bounds--color: #666666;
+}
 
-  --secondary-bg: var(--primary-lighter) !important;
-  --secondary-light-bg: var(--primary-lighter) !important;
-  --secondary-lighter: var(--primary-lighter) !important;
-  --secondary: var(--primary);
-  --secondary-light: var(--primary-light);
-  --secondary-dark: var(--primary-dark);
+._root_0284d33 input,
+._root_0284d33 input[data-modified],
+._root_0284d33 ._btnLike_5797793 {
+  background-color: #efeff7;
+}
 
-  --h5w-matrix-cell--bgColorAlt: var(--secondary-light-bg);
-  --h5w-matrix-indexCell--bgColor: var(--primary-bg);
-  --h5w-matrix-indexCell--bgColorAlt: var(--highlight-bg);
-  --h5w-matrix-anchorCell--bgColor: var(--primary-dark-bg);
-  --h5w-btn-hover--bgColor: var(--secondary-light);
-  --h5w-btnPressed--bgColor: var(--secondary-light);
-  --h5w-toolbar--bgColor: var(--paper-bg);
-  --h5w-toolbar-label--color: var(--text-secondary);
-  --h5w-toolbar-input-focus--shadowColor: var(--primary-main);
-  --h5w-domainSlider-track--bgColor: var(--secondary-dark-15);
-  --h5w-domainSlider-dataTrack--bgColor: var(--secondary-dark);
-  --h5w-domainSlider-dataTrack--shadowColor: var(--secondary-darker);
-  --h5w-domainSlider-thumb--bgColor: var(--secondary-main);
-  --h5w-domainSlider-thumb-auto--bgColor: var(--secondary-light);
-  --h5w-domainControls-boundInput-focus--shadowColor: var(--primary-main);
-  --h5w-domainControls-boundInput-editing--borderColor: var(--primary-main);
-  --h5w-selector-option-hover--bgColor: var(--primary-lighter);
-  --h5w-selector-option-selected--bgColor: var(--primary-light);
-  --h5w-histogram--color: var(--secondary-main);
-  --h5w-histogram-marker--color: var(--secondary-darker);
-  --h5w-interactionHelp-shortcut--bgColor: var(--highlight-bg);
-  --h5w-line--color: var(--primary-dark);
-  --h5w-line--colorAux: orangered, forestgreen, red, mediumorchid, olive;
+main.dark-mode ._root_0284d33 {
+  background-color: #1c2026;
+  color: rgba(255, 255, 255, 0.85);
+
+  --primary: rgba(255, 255, 255, 0.08);
+  --primary-light: rgba(255, 255, 255, 0.08);
+  --primary-lighter: #1c2026;
+  --primary-dark: #6162a5;
+  --primary-bg: #1c2026;
+  --primary-light-bg: #1c2026;
+  --primary-dark-bg: #1c2026;
+  --secondary: #8b8cec;
+  --secondary-light: #6162a5;
+  --secondary-lighter: #3c3c75;
+  --secondary-dark: #a2a3ef;
+  --secondary-dark-15: #a2a3ef26;
+  --secondary-darker: #b9baf2;
+  --secondary-bg: #1c2026;
+  --secondary-light-bg: #1c2026;
+
+  --h5w-axisLabels--color: rgba(255, 255, 255, 0.7);
+  --h5w-line--color: #bac3ff;
+  --h5w-line--colorAux:
+    #4a9fff, #2fa685, #bf8a36, #5ca8d1, #2f8f8f, #ffc700, #c19a9a, #8e84ae,
+    #ffffff;
+  --h5w-ticks--color: rgba(255, 255, 255, 0.7);
+  --h5w-tickLabels--color: rgba(255, 255, 255, 0.7);
+  --h5w-btn-hover--bgColor: rgba(255, 255, 255, 0.08);
+  --h5w-btnPressed--bgColor: rgba(255, 255, 255, 0.16);
+  --h5w-btnRaised--shadowColor: #616161;
+  --h5w-toolbar-popup--bgColor: #1c2026;
+  --h5w-domainControls--colorAlt: rgba(255, 255, 255, 0.7);
+  --h5w-domainControls-boundInput-editing--bgColor: #1c2026;
+  --h5w-domainControls-boundInput-editing--borderColor: rgba(
+    255,
+    255,
+    255,
+    0.12
+  );
+  --h5w-selector-menu--bgColor: #25262d;
+  --h5w-tooltip--bgColor: #25262d;
+  --h5w-colorBar-bounds--color: rgba(255, 255, 255, 0.7);
+}
+
+main.dark-mode ._root_0284d33 input,
+main.dark-mode ._root_0284d33 input[data-modified],
+main.dark-mode ._root_0284d33 ._btnLike_5797793 {
+  background-color: #25262d;
 }

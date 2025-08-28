@@ -85,7 +85,7 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "generate-api-data": "tsx src/mocks/syntheticApi.data.mts",
-    "postinstall": "node postinstall.js"
+    "postinstall": "tsx postinstall.ts"
   },
   "browserslist": {
     "//": "Note: three.js performance degrades significantly if browserslist is not set correctly",

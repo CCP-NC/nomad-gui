@@ -4,14 +4,30 @@ import {createTheme} from '@mui/material/styles'
 declare module '@mui/material/styles' {
   interface PaletteColor {
     lighter?: string
+    darker?: string
     background?: string
     backgroundText?: string
   }
 
   interface SimplePaletteColorOptions {
     lighter?: string
+    darker?: string
     background?: string
     backgroundText?: string
+  }
+
+  interface TypeBackground {
+    paper: string
+    default: string
+    highlight: string
+  }
+
+  interface Palette {
+    plot: string[]
+  }
+
+  interface PaletteOptions {
+    plot: string[]
   }
 }
 
@@ -229,15 +245,16 @@ export const lightTheme = createTheme({
     primary: {
       main: '#2A4CDF',
       dark: '#192E86',
+      darker: '#101D4B', // TODO check color
       light: '#7F94EC',
-      lighter: '#c7d0f5',
+      lighter: '#C7D0F5',
       background: '#7F94EC',
       backgroundText: '#2A4CDF',
     },
     secondary: {
       main: '#008A67',
       light: '#80C583',
-      dark: '#00533e',
+      dark: '#00533E',
       background: '#80C583',
     },
     background: {
@@ -250,6 +267,18 @@ export const lightTheme = createTheme({
       secondary: '#666666',
       disabled: 'rgba(102,102,102,0.75)',
     },
+    plot: [
+      '#2A4CDF',
+      '#2775DC',
+      '#008564',
+      '#976D2B',
+      '#2F7DA7',
+      '#2A8080',
+      '#947100',
+      '#A06464',
+      '#7A6FA0',
+      '#000000',
+    ],
   },
 })
 
@@ -261,7 +290,9 @@ export const darkTheme = createTheme({
     primary: {
       main: '#8B8CEC',
       dark: '#6162A5',
-      light: '#A2A3Ef',
+      darker: '#3C3C75', // TODO check color
+      light: '#A2A3EF',
+      lighter: '#B9BAF2',
       contrastText: 'rgba(255,255,255,0.85)',
       background: '#6162A5',
       backgroundText: '#6162A5',
@@ -274,14 +305,26 @@ export const darkTheme = createTheme({
       background: '#266953',
     },
     background: {
-      paper: '#1c2026',
+      paper: '#1C2026',
       default: '#121212',
-      highlight: '#25262d',
+      highlight: '#25262D',
     },
     text: {
       primary: 'rgba(255,255,255,0.85)',
       secondary: 'rgba(255,255,255,0.7)',
       disabled: 'rgba(255,255,255,0.65)',
     },
+    plot: [
+      '#BAC3FF',
+      '#4A9FFF',
+      '#2FA685',
+      '#BF8A36',
+      '#5CA8D1',
+      '#2F8F8F',
+      '#FFC700',
+      '#C19A9A',
+      '#8E84AE',
+      '#FFFFFF',
+    ],
   },
 })
