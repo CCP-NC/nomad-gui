@@ -97,6 +97,7 @@ export function LoginMainMenuItem(props: Partial<MainMenuItemProps>) {
         role={undefined}
         placement='right-end'
         transition
+        sx={{zIndex: (theme) => theme.zIndex.drawer}}
       >
         {({TransitionProps}) => (
           <Grow
