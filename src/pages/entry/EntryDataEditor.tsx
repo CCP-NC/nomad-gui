@@ -1,12 +1,12 @@
 import {useCallback, useState} from 'react'
 
-import {useArchiveProperty} from '../../components/archive/useArchive'
 import {Layout, LayoutItem} from '../../components/layout/Layout'
 import withErrorBoundary from '../../components/misc/withErrorBoundary'
 import EditorDevTools from './EntryDataEditorDevTools'
 
 export type EntryDataEditorProps = {
   layout: LayoutItem
+  loading: boolean
 }
 
 /**
@@ -14,11 +14,10 @@ export type EntryDataEditorProps = {
  * of the current entry (depends on route) based on a given `layout`.
  */
 const EntryDataEditor = withErrorBoundary(
-  function Editor({layout}: EntryDataEditorProps) {
+  function Editor({layout, loading}: EntryDataEditorProps) {
     const [editedLayout, setEditedLayout] = useState<LayoutItem | undefined>(
       undefined,
     )
-    const {loading} = useArchiveProperty('')
 
     const handleLayoutChange = useCallback(
       (layout: LayoutItem) => {

@@ -1,5 +1,4 @@
-import {render, screen} from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import {render} from '@testing-library/react'
 import React from 'react'
 import {vi} from 'vitest'
 import {LinkProps} from 'wouter'
@@ -25,12 +24,5 @@ vi.mock('../routing/Link', () => ({
 describe('MainMenu', () => {
   it('renders', () => {
     render(<MainMenu />)
-    expect(screen.getByText('Home')).not.toBeVisible()
-  })
-
-  it('opens the drawer', async () => {
-    render(<MainMenu />)
-    await userEvent.click(screen.getByRole('button', {name: 'Collapse'}))
-    expect(screen.getByText('Home')).toBeVisible()
   })
 })

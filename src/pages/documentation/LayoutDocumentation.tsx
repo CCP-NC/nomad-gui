@@ -56,7 +56,7 @@ export default function LayoutDocumentation() {
           <Typography variant='h3'>Data</Typography>
         </Grid>
         <Grid size={{xs: 4}}>
-          <EntryDataEditor layout={layout} />
+          <EntryDataEditor layout={layout} loading={false} />
         </Grid>
         <Grid size={{xs: 4}}>
           <Value

@@ -26,8 +26,6 @@ export const appEntryRoute: Route<EntryRequest, EntryResponse, EntrySearch> = {
     {
       ...archiveRoute,
       routeId: 'apps/app/entry/archive',
-      path: 'archive',
-      breadcrumb: <b>archive</b>,
     },
     {
       routeId: 'entry/logs',

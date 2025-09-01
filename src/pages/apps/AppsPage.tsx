@@ -71,7 +71,10 @@ const AppsPage = memo(function AppsPage() {
 
   return (
     <Page>
-      <PageTitle>Apps</PageTitle>
+      <PageTitle subtitle='Apps are used to search NOMAD entries. Each app has a customized search interface targeting specific type of entries.'>
+        Apps
+      </PageTitle>
+
       {isPending ? null : (
         <>
           {error && <Alert severity='error'>{error.message}</Alert>}

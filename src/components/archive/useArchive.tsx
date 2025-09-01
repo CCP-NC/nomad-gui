@@ -91,6 +91,7 @@ export class Archive {
   loading: boolean
   responsesWithReferencedArchives: MultiMap<string, GraphResponse>
   currentUpdateRequests: MSectionRequest | undefined
+  updateRequestHashes: Set<string> = new Set()
 
   constructor(entry?: ArchiveEntry) {
     this.entry = entry || {}
@@ -278,6 +279,15 @@ export class Archive {
   }
 
   /**
+   * Checks whether the given request has already been performed on the archive.
+   */
+  hasRequestBeenMade(request: MSectionRequest) {
+    const requestString = JSON.stringify(request)
+    const requires = this.updateRequestHashes.has(requestString)
+    return requires
+  }
+
+  /**
    * Returns the value of the property at the given path if it exists in
    * the current archive.
    */
@@ -442,6 +452,7 @@ export class Archive {
       assert(archive && response)
       const m_def = response.m_def as Section
       assert(m_def, `MSectionResponse for ${path} must come with a definition`)
+
       // TODO Is this good? Do we need to merge something here? What if
       // the definition changes?
       archive.m_def = m_def as MDefResponse
@@ -540,7 +551,6 @@ export class Archive {
             if (checkForConflicts(pathForCurrentKey)) {
               continue
             }
-
             archive[key] = response[key]
             changes.push([pathForCurrentKey, response[key]])
           } else if (childIsRepeatingSubSection) {
@@ -602,6 +612,17 @@ export class Archive {
                 changes.push([pathForCurrentKey, response[key]])
               } // else { nothing to do, the recursion will update the section }
             }
+            // A subsection is replaced completely if the old version does not have anything
+            // besides the m_def (=it was an internal reference).
+          } else if (
+            (archive[key] as MSectionResponse)?.m_def &&
+            Object.keys(archive?.[key] || {}).length === 1
+          ) {
+            if (checkForConflicts(pathForCurrentKey)) {
+              continue
+            }
+            archive[key] = response[key]
+            changes.push([pathForCurrentKey, response[key]])
           }
         }
 
@@ -699,6 +720,7 @@ export class Archive {
       response,
       apiResponse,
     )
+    this.updateRequestHashes.add(JSON.stringify(this.currentUpdateRequests))
     this.currentUpdateRequests = undefined
     this.setLoading(false)
     return result

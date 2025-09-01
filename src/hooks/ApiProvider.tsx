@@ -1,10 +1,15 @@
 import {User} from 'oidc-client-ts'
 import React, {useMemo} from 'react'
 
+import {GraphRequest} from '../models/graphRequestModels'
+import {GraphResponse} from '../models/graphResponseModels'
 import {ENV} from '../utils/env'
+import {removeInternalRefs, resolveAllMDefs} from '../utils/metainfo'
+import {JSONObject} from '../utils/types'
 import {Api, ApiContext, Config, PostRequestBody} from './ApiContext'
 import {useIsApiLoading} from './useApi'
 import useAuth from './useAuth'
+import {normalizeGraph} from './useData'
 
 function getHeaders(user: User | null | undefined) {
   const headers: HeadersInit = {
@@ -167,6 +172,20 @@ export function ApiProvider({children}: React.PropsWithChildren) {
       async groups(path: string, config: {noLoading?: boolean} = {}) {
         const effectiveSetLoading = config.noLoading ? () => {} : setLoading
         return await get(getUrl(path), effectiveSetLoading, user)
+      },
+      async graph(request: GraphRequest, config: {noLoading?: boolean} = {}) {
+        const effectiveSetLoading = config.noLoading ? () => {} : setLoading
+        const requestNormalized = normalizeGraph(request as JSONObject)
+        // const result = await graphApi(requestNormalized, user || undefined)
+        const response = await post(
+          getUrl('graph/query'),
+          requestNormalized,
+          effectiveSetLoading,
+          user,
+        )
+        resolveAllMDefs(response as JSONObject)
+        removeInternalRefs(response as JSONObject)
+        return response as GraphResponse
       },
     }
   }, [user, setLoading])

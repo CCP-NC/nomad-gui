@@ -1,24 +1,22 @@
-import {Badge, BadgeProps, List} from '@mui/material'
+import {Badge, BadgeProps, List, Tooltip} from '@mui/material'
 import Box from '@mui/material/Box'
 import Divider from '@mui/material/Divider'
 import Drawer from '@mui/material/Drawer'
 import ListItem from '@mui/material/ListItem'
 import ListItemButton, {ListItemButtonProps} from '@mui/material/ListItemButton'
 import ListItemIcon from '@mui/material/ListItemIcon'
-import ListItemText from '@mui/material/ListItemText'
 import {CSSObject, Theme, styled} from '@mui/material/styles'
 import * as React from 'react'
 
+import {mainMenuWidth} from '../../constants'
 import {UploadsMainMenuItem} from '../../pages/uploads/UploadsPage'
 import {SxProps} from '../../utils/types'
 import useDevTools from '../devTools/useDevTools'
-import {ChevronLeftIcon} from '../misc/icons'
 import {
   AnalyzeIcon,
   DevIcon,
   ExploreIcon,
   GroupIcon,
-  MenuIcon,
   ToggleColorModeIcon,
 } from '../misc/icons'
 import Link from '../routing/Link'
@@ -27,31 +25,21 @@ import {Logo} from '../theme/Theme'
 import useThemeSettings from '../theme/useThemeSettings'
 import {LoginMainMenuItem} from './LoginMainMenuItem'
 
-const mainMenuWidth = 160
-
-const mixin = (theme: Theme, open?: boolean): CSSObject => ({
+const mixin = (theme: Theme): CSSObject => ({
   background: theme.palette.primary.dark,
   border: 'none',
   overflowX: 'hidden',
-  width: open ? mainMenuWidth : theme.spacing(8),
-  transition: theme.transitions.create('width', {
-    easing: theme.transitions.easing.sharp,
-    duration: open
-      ? theme.transitions.duration.enteringScreen
-      : theme.transitions.duration.leavingScreen,
-  }),
+  width: mainMenuWidth,
 })
 
-const MainMenuDrawer = styled(Drawer, {
-  shouldForwardProp: (prop) => prop !== 'open',
-})(({theme, open}) => ({
+const MainMenuDrawer = styled(Drawer)(({theme}) => ({
   zIndex: 0,
   width: mainMenuWidth,
   flexShrink: 0,
   whiteSpace: 'nowrap',
   boxSizing: 'border-box',
-  ...mixin(theme, open),
-  '& .MuiDrawer-paper': mixin(theme, open),
+  ...mixin(theme),
+  '& .MuiDrawer-paper': mixin(theme),
   '& .MuiDivider-root': {
     marginLeft: theme.spacing(1),
     marginRight: theme.spacing(1),
@@ -64,10 +52,6 @@ export type MainMenuItemProps = React.PropsWithChildren<{
    * Label shown in expanded menu
    */
   label: string
-  /**
-   * Whether the menu is expanded
-   */
-  open?: boolean
   /**
    * Icon to show in collapsed menu, only shown if there are no
    * children.
@@ -93,7 +77,6 @@ export const MainMenuItem = React.forwardRef<HTMLElement, MainMenuItemProps>(
   function MainMenuItem(
     {
       label,
-      open,
       icon,
       active = false,
       children,
@@ -113,7 +96,7 @@ export const MainMenuItem = React.forwardRef<HTMLElement, MainMenuItemProps>(
         <ListItemIcon
           sx={{
             minWidth: 0,
-            mr: open ? 3 : 'auto',
+            mr: 'auto',
             justifyContent: 'center',
           }}
         >
@@ -136,36 +119,37 @@ export const MainMenuItem = React.forwardRef<HTMLElement, MainMenuItemProps>(
           },
         }}
       >
-        <ListItemButton
-          selected={active}
-          sx={{
-            minHeight: 48,
-            justifyContent: open ? 'initial' : 'center',
-            px: 2.5,
-            '& .MuiListItemIcon-root': {
-              color: 'primary.contrastText',
-            },
-            '& .MuiListItemText-root': {
-              color: 'primary.contrastText',
-            },
-            ...sx,
-          }}
-          {...listItemButtonProps}
-        >
-          {children && (
-            <Box
-              sx={{
-                minWidth: 0,
-                mr: open ? 2 : 'auto',
-                justifyContent: 'center',
-              }}
-            >
-              {children}
-            </Box>
-          )}
-          {iconElement}
-          <ListItemText primary={label} sx={{opacity: open ? 1 : 0}} />
-        </ListItemButton>
+        <Tooltip title={label} placement='right'>
+          <ListItemButton
+            selected={active}
+            sx={{
+              minHeight: 48,
+              justifyContent: 'center',
+              px: 2.5,
+              '& .MuiListItemIcon-root': {
+                color: 'primary.contrastText',
+              },
+              '& .MuiListItemText-root': {
+                color: 'primary.contrastText',
+              },
+              ...sx,
+            }}
+            {...listItemButtonProps}
+          >
+            {children && (
+              <Box
+                sx={{
+                  minWidth: 0,
+                  mr: 'auto',
+                  justifyContent: 'center',
+                }}
+              >
+                {children}
+              </Box>
+            )}
+            {iconElement}
+          </ListItemButton>
+        </Tooltip>
       </ListItem>
     )
   },
@@ -173,43 +157,23 @@ export const MainMenuItem = React.forwardRef<HTMLElement, MainMenuItemProps>(
 
 export default function MainMenu() {
   const {matches} = useRoute()
-  const {handleToggleColorMode, colorMode} = useThemeSettings()
+  const {handleToggleColorMode} = useThemeSettings()
   const {handleOpenClose: handleDevToolsOpenClose, open: devToolsOpen} =
     useDevTools()
-  const [open, setOpen] = React.useState(false)
-
-  const handleDrawerChange = () => {
-    setOpen((prev) => !prev)
-  }
+  const open = false
 
   return (
     <MainMenuDrawer variant='permanent' open={open}>
       <List>
-        <MainMenuItem
-          label='Home'
-          open={open}
-          component={Link}
-          to='/'
-          sx={{px: 1.5}}
-        >
+        <MainMenuItem label='Home' component={Link} to='/' sx={{px: 1.5}}>
           <Logo />
         </MainMenuItem>
       </List>
       <Divider />
-      <List>
-        <MainMenuItem
-          label='Collapse'
-          open={open}
-          icon={open ? <ChevronLeftIcon /> : <MenuIcon />}
-          onClick={handleDrawerChange}
-        />
-      </List>
-      <Divider />
       <List sx={{flexGrow: 1}}>
-        <UploadsMainMenuItem open={open} component={Link} />
+        <UploadsMainMenuItem component={Link} />
         <MainMenuItem
           label='Apps'
-          open={open}
           icon={<ExploreIcon />}
           component={Link}
           to='/apps'
@@ -217,7 +181,6 @@ export default function MainMenu() {
         />
         <MainMenuItem
           label='Analyze'
-          open={open}
           icon={<AnalyzeIcon />}
           component={Link}
           to='/analyze'
@@ -227,7 +190,6 @@ export default function MainMenu() {
       <List>
         <MainMenuItem
           label='Groups'
-          open={open}
           icon={<GroupIcon />}
           component={Link}
           to='/groups'
@@ -236,18 +198,16 @@ export default function MainMenu() {
         <Divider />
         <MainMenuItem
           label='Dev tools'
-          open={open}
           icon={<DevIcon />}
           onClick={handleDevToolsOpenClose}
           active={devToolsOpen}
         />
         <MainMenuItem
-          label={colorMode === 'dark' ? 'Light' : 'Dark'}
-          open={open}
+          label={'Switch color mode'}
           icon={<ToggleColorModeIcon />}
           onClick={handleToggleColorMode}
         />
-        <LoginMainMenuItem open={open} />
+        <LoginMainMenuItem />
       </List>
     </MainMenuDrawer>
   )

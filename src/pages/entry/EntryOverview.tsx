@@ -1,7 +1,6 @@
 import {Alert} from '@mui/material'
 import {cloneDeep} from 'lodash'
-import {useMemo, useState} from 'react'
-import {usePrevious} from 'react-use'
+import {useEffect, useMemo, useRef, useState} from 'react'
 
 import ErrorMessage from '../../components/app/ErrorMessage'
 import useArchive from '../../components/archive/useArchive'
@@ -15,13 +14,15 @@ import ErrorBoundary from '../../components/misc/ErrorBoundary'
 import useSelect from '../../components/navigation/useSelect'
 import useRoute from '../../components/routing/useRoute'
 import useSearch from '../../components/routing/useSearch'
+import useApi from '../../hooks/useApi'
 import useViewWriteAbilities from '../../hooks/useViewWriteAbilities'
-import {EntryRequest, MSectionRequest} from '../../models/graphRequestModels'
+import {MSectionRequest} from '../../models/graphRequestModels'
+import {EntryResponse, MSectionResponse} from '../../models/graphResponseModels'
 import useEntry from './EntryContext'
 import EntryDataEditor from './EntryDataEditor'
 import EntryPageTitle from './EntryPageTitle'
 import EntrySection from './EntrySection'
-import entryRoute, {archiveRequest, useEntryDataForRoute} from './entryRoute'
+import entryRoute from './entryRoute'
 
 const defaultLayout: LayoutItem = {
   type: 'container',
@@ -502,62 +503,63 @@ function EntryOverviewEditor({
   layout: LayoutItem
   editable?: boolean
 }) {
-  const {reloadCount} = useRoute()
-  const [error, setError] = useState<Error | undefined>()
-  const {isPage} = useSelect()
-
-  const request = useMemo(() => {
-    const request = {
-      archive: {
-        ...archiveRequest,
-        metadata: {
-          entry_name: '*',
-          references: '*',
-        },
-      },
-    }
-    if (layout) {
-      calculateRequestFromLayout(layout, request.archive)
-    }
-    return request as EntryRequest
-    // Depending on the reloadCount is important to for a new request and
-    // therefore a new fetch.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [layout, reloadCount])
-
-  // Ideally we would call this in the onBeforeFetch callback, but
-  // this will be too late because the effect is called after the render.
-  // When rendering the EntryOverviewEditor and the
-  // archive was loaded before, the render will think the archive
-  // is already loaded and updated, even though the update has not even started.
-  // While this works for now, it will be a problem if the startUpdate function
-  // will cause state updates in the future as those are not allowed during
-  // render.
-  const requestHasChanged = request !== usePrevious(request)
-
+  const api = useApi()
+  const {fullMatch} = useRoute()
   const archive = useArchive()
-  if (
-    requestHasChanged &&
-    archive.startUpdate &&
-    archive.currentUpdateRequests === undefined
-  ) {
-    archive.startUpdate(request.archive as MSectionRequest, true)
-  }
+  const [error, setError] = useState<Error | undefined>()
+  const setLoading = useState<boolean>(true)[1]
+  const entryId = fullMatch[fullMatch.length - 2].params.entryId as string
 
-  useEntryDataForRoute(request, setError)
+  // Formulate the graph request based on the layout.
+  const request = useMemo(() => {
+    const request = {entries: {[entryId]: {archive: {}}}}
+    if (layout)
+      calculateRequestFromLayout(layout, request.entries[entryId].archive)
+    return request
+  }, [layout, entryId])
 
-  let content: React.ReactNode = ''
-  if (error) {
-    // eslint-disable-next-line no-console
-    console.error(error)
-    content = <ErrorMessage error={error} />
-  } else {
-    if (isPage) {
-      content = <EntryDataEditor layout={editableLayout(layout, editable)} />
+  // Determine whether the data is available
+  const loadingRef = useRef<boolean>(true)
+  loadingRef.current = !archive.hasRequestBeenMade(
+    request.entries[entryId]['archive'] as MSectionRequest,
+  )
+
+  // Update the archive data
+  useEffect(() => {
+    async function fetchData() {
+      if (!api) return
+      try {
+        const archiveRequest = request.entries[entryId]['archive']
+        setLoading(true)
+        const response = await api.graph(request)
+        const archiveResponse = (response.entries?.[entryId] as EntryResponse)
+          .archive
+        archive.startUpdate(archiveRequest as MSectionRequest)
+        archive.commitUpdate(archiveResponse as MSectionResponse, response)
+      } catch (e) {
+        setError(e as Error)
+      } finally {
+        setLoading(false)
+        loadingRef.current = false
+      }
     }
-  }
+    if (loadingRef.current) {
+      fetchData()
+    }
+  }, [archive, request, entryId, api, setLoading])
 
-  return <ErrorBoundary>{content}</ErrorBoundary>
+  return (
+    <ErrorBoundary>
+      {error ? (
+        <ErrorMessage error={error} />
+      ) : (
+        <EntryDataEditor
+          layout={editableLayout(layout, editable)}
+          loading={loadingRef.current}
+        />
+      )}
+    </ErrorBoundary>
+  )
 }
 
 export default function EntryOverview() {

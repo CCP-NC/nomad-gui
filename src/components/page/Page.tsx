@@ -14,11 +14,14 @@ import {styled, useTheme} from '@mui/material/styles'
 import {PropsWithChildren, ReactNode, useMemo, useRef, useState} from 'react'
 import {useScroll} from 'react-use'
 
+import {mainMenuWidth, navigationWidth, scrollbarWidth} from '../../constants'
 import {SxProps} from '../../utils/types'
 import MainMenu from '../app/MainMenu'
 import {ArrowUpIcon, MenuIcon} from '../misc/icons'
 import Breadcrumbs from '../navigation/Breadcrumbs'
 import usePage, {pageContext} from './usePage'
+
+const maxWidth = 1920 - 2 * navigationWidth - mainMenuWidth - scrollbarWidth
 
 const classes = generateUtilityClasses('Page', [
   'root',
@@ -56,10 +59,12 @@ function ScrollTop() {
 function PageScrollableContent({
   fullwidth,
   fullheight,
+  navigation,
   children,
 }: {
   fullwidth?: boolean
   fullheight?: boolean
+  navigation?: boolean
   disablePadding?: boolean
 } & PropsWithChildren) {
   const scrollRef = useRef<HTMLElement>(null)
@@ -86,19 +91,29 @@ function PageScrollableContent({
             sx={{
               overflowY: fullheight ? 'hidden' : 'auto',
               height: '100%',
+              scrollbarGutter: 'stable',
             }}
           >
             <Container
               disableGutters
               maxWidth={fullwidth ? false : 'lg'}
-              sx={{
+              sx={(theme) => ({
                 mb: 7, // leave space for ScrollTop
                 ...(fullheight && {
                   height: '100%',
                   display: 'flex',
                   flexDirection: 'column',
                 }),
-              }}
+                // Margin adjusted when navigation is present
+                ...(navigation &&
+                  !fullwidth && {
+                    marginLeft: '0px',
+                    [theme.breakpoints.up(1920)]: {
+                      marginRight: 'auto',
+                      marginLeft: `max(0px, (100% - ${maxWidth + navigationWidth + scrollbarWidth}px) / 2)`,
+                    },
+                  }),
+              })}
             >
               {children}
             </Container>
@@ -107,7 +122,7 @@ function PageScrollableContent({
         </Box>
       </pageContext.Provider>
     ),
-    [children, fullwidth, fullheight, isScrolled],
+    [children, fullwidth, fullheight, isScrolled, navigation],
   )
   return element
 }
@@ -136,7 +151,7 @@ const PageNavigationColumn = styled('div', {
   height: '100%',
   overflowY: 'auto',
   borderRight: `1px solid ${theme.palette.divider}`,
-  width: (theme.breakpoints.values.lg - theme.breakpoints.values.md) * 1.3,
+  width: navigationWidth,
   flexShrink: 0,
   borderBottom: 'none',
   borderTop: 'none',
@@ -156,7 +171,8 @@ const PageBreadcrumbsWithNavigation = styled('div')(({theme}) => ({
   display: 'flex',
   flexDirection: 'row',
   gap: theme.spacing(2),
-  padding: theme.spacing(2),
+  padding: theme.spacing(1),
+  borderBottom: `1px solid ${theme.palette.divider}`,
   alignItems: 'center',
   '&>.MuiIconButton-root:first-of-type': {
     marginLeft: '-6px',
@@ -302,6 +318,10 @@ export interface PageProps
    */
   disablePadding?: boolean
   /**
+   * Disables the bottom border from the breadcrumbs.
+   */
+  disableBreadcrumbsBorder?: boolean
+  /**
    * The variant of the page layout. Can be 'page' or 'dialog'. Dialog pages
    * are used for selection dialogs and will not show the main menu.
    */
@@ -322,6 +342,7 @@ export default function Page({
   fullwidth,
   fullheight,
   disablePadding,
+  disableBreadcrumbsBorder,
   children,
   title,
   subtitle,
@@ -362,8 +383,17 @@ export default function Page({
           )}
         </>
       )}
-      <PageScrollableContent fullwidth={fullwidth} fullheight={fullheight}>
-        <PageBreadcrumbsWithNavigation>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          width: '100%',
+          minWidth: 0,
+        }}
+      >
+        <PageBreadcrumbsWithNavigation
+          sx={disableBreadcrumbsBorder ? {borderBottom: 'none'} : {}}
+        >
           {isSmallScreen && variant === 'page' && (
             <Button
               data-testid='navigation-button'
@@ -377,26 +407,33 @@ export default function Page({
           )}
           <Breadcrumbs />
         </PageBreadcrumbsWithNavigation>
-        <PageContentWithSidebar
-          sx={{
-            flex: fullheight ? '1 1 auto' : undefined,
-            minHeight: 0,
-            paddingBottom: disablePadding ? 0 : undefined,
-          }}
+        <PageScrollableContent
+          fullwidth={fullwidth}
+          fullheight={fullheight}
+          navigation={!!navigation}
         >
-          <PageContent
-            className={classes.content}
+          <PageContentWithSidebar
             sx={{
-              paddingLeft: disablePadding ? 0 : theme.spacing(2),
-              paddingRight: disablePadding ? 0 : theme.spacing(2),
+              flex: fullheight ? '1 1 auto' : undefined,
+              minHeight: 0,
+              paddingBottom: disablePadding ? 0 : undefined,
             }}
           >
-            {title && <PageTitle title={title} subtitle={subtitle} />}
-            {children}
-          </PageContent>
-          {sidebar && <PageSidebar>{sidebar}</PageSidebar>}
-        </PageContentWithSidebar>
-      </PageScrollableContent>
+            <PageContent
+              className={classes.content}
+              sx={{
+                paddingTop: disablePadding ? 0 : theme.spacing(1),
+                paddingLeft: disablePadding ? 0 : theme.spacing(2),
+                paddingRight: disablePadding ? 0 : theme.spacing(2),
+              }}
+            >
+              {title && <PageTitle title={title} subtitle={subtitle} />}
+              {children}
+            </PageContent>
+            {sidebar && <PageSidebar>{sidebar}</PageSidebar>}
+          </PageContentWithSidebar>
+        </PageScrollableContent>
+      </Box>
     </PageRoot>
   )
 }

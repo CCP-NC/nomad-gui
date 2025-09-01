@@ -1,5 +1,4 @@
 import {
-  Box,
   Button,
   Checkbox,
   FormControl,
@@ -16,16 +15,15 @@ import EditStatus from '../../components/archive/EditStatus'
 import {GoToIcon} from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
 import {PageTitle, PageTitleProps} from '../../components/page/Page'
-import usePage from '../../components/page/usePage'
 import Link from '../../components/routing/Link'
 import useRoute from '../../components/routing/useRoute'
 import useSearch from '../../components/routing/useSearch'
+import {TableActions} from '../../components/table/TableActions'
 import useViewWriteAbilities from '../../hooks/useViewWriteAbilities'
 import useEntry from './EntryContext'
 import entryRoute from './entryRoute'
 
 export default function EntryPageTitle(props: PageTitleProps) {
-  const {isScrolled} = usePage()
   const {url, navigate} = useRoute()
   const {isPage} = useSelect()
   const {canWrite} = useViewWriteAbilities()
@@ -46,62 +44,49 @@ export default function EntryPageTitle(props: PageTitleProps) {
     path: `/uploads/${index.upload_id}/files/${index.mainfile}`,
   })
 
-  const actions = (
-    <Box display='flex' alignItems='center' flexDirection='row' gap={1}>
-      <FormControl size='small' sx={{m: 1, minWidth: 120}}>
-        <InputLabel id='select-layout-label'>Layout</InputLabel>
-        <Select
-          labelId='select-layout-label'
-          id='demo-simple-select-helper'
-          value={layout}
-          label='Layout'
-          onChange={handleChangeLayout}
-        >
-          <MenuItem value={'Default'}>Default</MenuItem>
-        </Select>
-      </FormControl>
-      {editable && (
-        <FormGroup>
-          <FormControlLabel
-            control={
-              <Checkbox checked={!!preview} onChange={handlePreviewChange} />
-            }
-            label='Preview'
-          />
-        </FormGroup>
-      )}
-      {editable && <EditStatus />}
-      <Button
-        variant='contained'
-        component={Link}
-        to={mainfileUrl}
-        endIcon={<GoToIcon />}
+  const actions = [
+    <FormControl key='layout' size='small' sx={{m: 1, minWidth: 120}}>
+      <InputLabel id='select-layout-label'>Layout</InputLabel>
+      <Select
+        labelId='select-layout-label'
+        id='demo-simple-select-helper'
+        value={layout}
+        label='Layout'
+        onChange={handleChangeLayout}
       >
-        Go to File
-      </Button>
-    </Box>
+        <MenuItem value={'Default'}>Default</MenuItem>
+      </Select>
+    </FormControl>,
+  ]
+  if (editable) {
+    actions.push(
+      <FormGroup key='preview'>
+        <FormControlLabel
+          control={
+            <Checkbox checked={!!preview} onChange={handlePreviewChange} />
+          }
+          label='Preview'
+        />
+      </FormGroup>,
+    )
+    actions.push(<EditStatus />)
+  }
+  actions.push(
+    <Button
+      key='file'
+      variant='contained'
+      component={Link}
+      to={mainfileUrl}
+      endIcon={<GoToIcon />}
+    >
+      Go to File
+    </Button>,
   )
 
   return (
-    <PageTitle
-      title='Entry overview'
-      sx={{
-        position: 'sticky',
-        top: 0,
-        marginTop: -1,
-        marginX: -2,
-        paddingX: 2,
-        paddingY: 0,
-        background: (theme) => theme.palette.background.default,
-        zIndex: (theme) => theme.zIndex.appBar,
-        ...(isScrolled
-          ? {
-              borderBottom: '1px solid',
-              borderColor: (theme) => theme.palette.divider,
-            }
-          : {}),
-      }}
-      actions={actions}
+    <TableActions
+      title={<PageTitle title='Entry overview' sx={{mt: 0, mb: 0}} />}
+      secondaryActions={actions}
       {...props}
     />
   )

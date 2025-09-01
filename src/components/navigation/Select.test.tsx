@@ -206,7 +206,7 @@ describe('SelectDialog', () => {
     },
   )
 
-  it('can be cancled', () => {
+  it('can be canceled', () => {
     const handleCancel = vi.fn()
     render(<SelectDialog initialPath='/' open onCancel={handleCancel} />)
     act(() => screen.getByRole('button', {name: 'Cancel'}).click())

@@ -18,6 +18,11 @@ export type LoaderResult = {
   response: JSONObject
 }
 
+export type BreadCrumb = {
+  link?: string
+  component: ReactNode
+}
+
 export type Loader = (
   fullMatch: RouteMatch[],
   user?: User,
@@ -242,7 +247,8 @@ export type Route<
   breadcrumb?:
     | string
     | ReactNode
-    | ((routeMatch: RouteMatch<Request, Response, Search>) => ReactNode)
+    | BreadCrumb[]
+    | ((route: RouteData) => string | ReactNode | BreadCrumb[])
 
   /**
    * An alternative to `component` that is used, if there was an error

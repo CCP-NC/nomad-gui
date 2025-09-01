@@ -1,8 +1,13 @@
 import {useCallback, useMemo} from 'react'
 
 import useArchive from '../../components/archive/useArchive'
-import {getIndexedKey} from '../../components/routing/loader'
-import {Route, RouteMatch} from '../../components/routing/types'
+import {parseSectionPath} from '../../components/archive/utils'
+import {
+  BreadCrumb,
+  Route,
+  RouteData,
+  RouteMatch,
+} from '../../components/routing/types'
 import useDataForRoute, {
   UseDataForRouteParams,
 } from '../../components/routing/useDataForRoute'
@@ -29,32 +34,22 @@ export const archiveRequest = {
 } as MSectionRequest
 
 export const archiveRoute: Route<MSectionRequest, MSectionResponse> = {
-  routeId: 'entry/archive',
-  path: ':name',
-  requestKey: ({path}) => getIndexedKey(path)[0],
-  request: ({path}) => {
-    const index = getIndexedKey(path)[1]
-    if (index !== undefined) {
-      return {
-        ...archiveRequest,
-        [index]: {...archiveRequest},
-      }
-    } else {
-      return {...archiveRequest}
-    }
+  path: '*',
+  routeId: 'archive',
+  breadcrumb: (route: RouteData) => {
+    const {location, fullMatch} = route
+    const prefix = location.split('/archive')[0]
+    const fullPath = fullMatch[fullMatch.length - 1].path
+    const breadCrumbs: BreadCrumb[] = parseSectionPath(fullPath).map(
+      (data) => ({
+        link: `${prefix}/${data.path}`,
+        component: data.name,
+      }),
+    )
+    return breadCrumbs
   },
-  response: (response, {path}) => {
-    const index = getIndexedKey(path)[1]
-    if (index !== undefined) {
-      return response[index] as MSectionResponse
-    } else {
-      return response
-    }
-  },
-  lazyComponent: async () => import('./EntrySection'),
-  renderWithPathAsKey: true,
+  lazyComponent: async () => import('../entry/EntrySection'),
 }
-archiveRoute.children = [archiveRoute]
 
 /**
  * Provides parameters for the `useDataForRoute` hook that will make the
@@ -140,8 +135,7 @@ const entryRoute: Route<EntryRequest, EntryResponse, EntrySearch> = {
     },
     {
       ...archiveRoute,
-      path: 'archive',
-      breadcrumb: <b>archive</b>,
+      routeId: 'entry/archive',
     },
     {
       routeId: 'entry/logs',
@@ -158,15 +152,6 @@ const entryRoute: Route<EntryRequest, EntryResponse, EntrySearch> = {
       lazyComponent: async () => import('./EntryLogs'),
     },
   ],
-  // onFetch: ({match, request, response, fullResponse}) => {
-  //   if (request?.archive === undefined || response?.archive === undefined) {
-  //     return
-  //   }
-  //   const entryId = match.path
-  //   const archive = getArchive(entryId)
-  //   archive.startUpdate(request.archive, true)
-  //   archive.commitUpdate(response.archive, fullResponse as GraphResponse)
-  // },
 }
 
 export default entryRoute

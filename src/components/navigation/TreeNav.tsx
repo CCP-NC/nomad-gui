@@ -17,7 +17,7 @@ export type TreeNavProps = {
    * itself or a function that creates the object. The function is called with
    * the path of the child.
    */
-  request: JSONObject | ((path: string) => JSONObject)
+  request?: JSONObject | ((path: string) => JSONObject)
   /**
    * An optional function that transforms the response from fetching children
    * before it is used.

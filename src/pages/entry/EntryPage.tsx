@@ -4,7 +4,6 @@ import {useEffect, useState} from 'react'
 import {getRequired} from '../../components/editor/utils'
 import Nav from '../../components/navigation/Nav'
 import NavItem from '../../components/navigation/NavItem'
-import NavTitle from '../../components/navigation/NavTitle'
 import useSelect from '../../components/navigation/useSelect'
 import Page from '../../components/page/Page'
 import Link from '../../components/routing/Link'
@@ -16,7 +15,7 @@ import {
   EntryMetadataResponse,
 } from '../../models/graphResponseModels'
 import DatasetsNavAbout from '../dataset/DatasetsNavAbout'
-import EntryArchiveNav from '../entry/EntryArchiveNav'
+import EntryArchiveNav2 from '../entry/EntryArchiveNav2'
 import {entryContext} from '../entry/EntryContext'
 import UploadAccessNavAbout from '../upload/UploadAccessNavAbout'
 import UploadNavAbout from '../upload/UploadNavAbout'
@@ -27,7 +26,12 @@ export default function EntryPage() {
   const api = useApi()
   const {url, params, fullMatch, index: i} = useRoute()
   const nextPath = fullMatch[i + 1]?.path
-  const tab = nextPath === '' ? 'overview' : nextPath
+  const tab =
+    nextPath === ''
+      ? 'overview'
+      : nextPath.startsWith('archive')
+        ? 'archive'
+        : nextPath
   const {pageVariant, isPage} = useSelect()
   const [index, setIndex] = useState<EntryMetadataResponse>()
 
@@ -55,7 +59,6 @@ export default function EntryPage() {
       fullwidth
       navigation={
         <Nav>
-          <NavTitle>Entry</NavTitle>
           {isPage && (
             <NavItem
               label='overview'
@@ -65,7 +68,7 @@ export default function EntryPage() {
               to={url({path: ''})}
             />
           )}
-          <EntryArchiveNav
+          <EntryArchiveNav2
             label='archive'
             expanded={tab !== 'archive' ? false : undefined}
             selected={tab === 'archive'}
@@ -97,8 +100,14 @@ export default function EntryPage() {
               process_status: index.process_status as string,
             }}
           />
-          <Divider />
-          <DatasetsNavAbout datasets={index.datasets as DatasetResponse[]} />
+          {(index.datasets as DatasetResponse[])?.length ? (
+            <>
+              <Divider />
+              <DatasetsNavAbout
+                datasets={index.datasets as DatasetResponse[]}
+              />
+            </>
+          ) : null}
         </Nav>
       }
     >

@@ -6,7 +6,6 @@ import {useChangedArchives} from '../../components/archive/useArchive'
 import SearchField from '../../components/misc/SearchField'
 import {ManageIcon} from '../../components/misc/icons'
 import Nav from '../../components/navigation/Nav'
-import NavTitle from '../../components/navigation/NavTitle'
 import RecentNav from '../../components/navigation/RecentNav'
 import useSelect from '../../components/navigation/useSelect'
 import Page, {PageTitle} from '../../components/page/Page'
@@ -30,7 +29,7 @@ export function UploadsMainMenuItem(
   return (
     <MainMenuItem
       {...mainMenuProps}
-      label='Manage'
+      label='Projects'
       to='/uploads'
       icon={<ManageIcon />}
       active={matches('/uploads')}
@@ -48,8 +47,6 @@ export default function UploadsPage() {
       variant={pageVariant}
       navigation={
         <Nav>
-          <NavTitle>Projects</NavTitle>
-          <Divider />
           <RecentNav
             label='Recently viewed projects'
             scope='global'

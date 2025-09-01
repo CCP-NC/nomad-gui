@@ -28,3 +28,50 @@ export function showArchiveProperty(
     )
   )
 }
+
+/**
+ * Parses a section path string into an array of section objects with metadata.
+ *
+ * This function takes a path string (e.g., "section/subsection/0/item/1") and converts it
+ * into an array of section objects. Each section object contains the section name,
+ * the cumulative path up to that section, and an optional index if the section represents
+ * an array element. Array indices in the path are detected when a numeric segment follows
+ * a non-numeric segment, and they are formatted as bracket notation (e.g., "item[1]").
+ *
+ * @param path - A string representing the hierarchical path, with segments separated by forward slashes.
+ *               Array indices should be represented as separate numeric segments following the array name.
+ * @returns An array of section objects, where each object contains:
+ *          - `name`: The section name, with array notation if applicable (e.g., "item[1]")
+ *          - `path`: The cumulative path from the root to this section
+ *          - `index`: The array index as a string if this section represents an array element, undefined otherwise
+ *
+ * @example
+ * ```typescript
+ * parseSectionPath("archive/run/0/calculation")
+ * // Returns:
+ * // [
+ * //   { name: "archive", path: "archive", index: undefined },
+ * //   { name: "run[0]", path: "archive/run/0", index: 0 },
+ * //   { name: "calculation", path: "archive/run/0/calcuation", index: undefined },
+ * // ]
+ * ```
+ */
+export function parseSectionPath(path: string) {
+  const segments = path.split('/')
+  const sections = []
+  for (let i = 0; i < segments.length; i++) {
+    let segment = segments[i]
+    const nextSegment = segments[i + 1]
+    const isIndexed = !isNaN(Number(nextSegment))
+    if (isIndexed) {
+      segment = `${segment}[${nextSegment}]`
+      i += 1
+    }
+    sections.push({
+      name: segment,
+      path: segments.slice(0, i + 1).join('/'),
+      index: isIndexed ? nextSegment : undefined,
+    })
+  }
+  return sections
+}

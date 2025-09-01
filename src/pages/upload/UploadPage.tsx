@@ -3,7 +3,6 @@ import {useMemo} from 'react'
 
 import Nav from '../../components/navigation/Nav'
 import NavItem from '../../components/navigation/NavItem'
-import NavTitle from '../../components/navigation/NavTitle'
 import RecentNav, {RecentPage} from '../../components/navigation/RecentNav'
 import useSelect from '../../components/navigation/useSelect'
 import Page from '../../components/page/Page'
@@ -48,10 +47,8 @@ export default function UploadPage() {
   return (
     <Page
       variant={pageVariant}
-      fullwidth={tab !== 'overview'}
       navigation={
         <Nav>
-          <NavTitle>Project</NavTitle>
           {isPage && (
             <NavItem
               label='overview'

@@ -1,12 +1,5 @@
-import {
-  Box,
-  Card,
-  CardContent,
-  Divider,
-  useMediaQuery,
-  useTheme,
-} from '@mui/material'
-import {isNil} from 'lodash'
+import {Box, Button, Card, CardContent, Divider, Tooltip} from '@mui/material'
+import {isEmpty, isNil} from 'lodash'
 import {useCallback, useMemo} from 'react'
 
 import {MSectionResponse} from '../../models/graphResponseModels'
@@ -20,13 +13,16 @@ import {assert} from '../../utils/utils'
 import {getPropertyLabel} from '../editor/PropertyEditor'
 import SubSectionNavEditor from '../editor/SubSectionNavEditor'
 import ErrorBoundary from '../misc/ErrorBoundary'
+import {ArrowBackIcon, CodeIcon} from '../misc/icons'
 import {PageTitle} from '../page/Page'
+import useRoute from '../routing/useRoute'
+import {TableActions} from '../table/TableActions'
 import DynamicValue from '../values/utils/DynamicValue'
 import {createDynamicComponentSpec} from '../values/utils/dynamicComponents'
 import SectionProvider from './SectionProvider'
 import {useArchiveProperty} from './useArchive'
 import useSubSectionPath from './useSubSectionPath'
-import {showArchiveProperty} from './utils'
+import {parseSectionPath, showArchiveProperty} from './utils'
 
 type SubSectionProps = {
   definition: SubSectionDefinition
@@ -101,12 +97,6 @@ function Quantity({
   )
 }
 
-function PreviewSideBar() {
-  const theme = useTheme()
-  const large = useMediaQuery(theme.breakpoints.up('xl'))
-  return <Box sx={{width: large ? '600px' : 0, minWidth: 0}} />
-}
-
 export type SectionProps = {
   editable?: boolean
   path: string
@@ -118,24 +108,25 @@ export default function Section({
   editable = false,
   disableUnavailable = true,
 }: SectionProps) {
-  const {value} = useArchiveProperty<MSectionResponse>(path)
+  const {location, navigate} = useRoute()
+  const {value, loading} = useArchiveProperty<MSectionResponse>(path)
   const definition = value?.m_def as SectionDefinition
-  assert(
-    value !== undefined,
-    `The section for path "${path}" should have been loaded by now.`,
-  )
-  assert(
-    definition !== undefined,
-    `The section definition for path "${path}" should have been loaded by now.`,
-  )
+  const empty = isNil(value) || isEmpty(value)
+  const {all_sub_sections, all_quantities} = definition || {}
 
-  const {all_sub_sections, all_quantities} = definition
+  const handleBack = useCallback(() => {
+    const parts = parseSectionPath(location)
+    const parentPath = parts[parts.length - 2]?.path || ''
+    navigate({path: parentPath})
+  }, [navigate, location])
 
-  const subSections = useMemo(
-    () => Object.values(all_sub_sections),
-    [all_sub_sections],
-  )
+  const subSections = useMemo(() => {
+    if (loading || empty) return []
+    return Object.values(all_sub_sections)
+  }, [all_sub_sections, loading, empty])
+
   const visibleSubSections = useMemo(() => {
+    if (loading || empty) return []
     let visible = subSections
     if (!editable && disableUnavailable) {
       visible = subSections.filter((subSection) => {
@@ -147,29 +138,54 @@ export default function Section({
       })
     }
     return visible.sort((a, b) => a.name.localeCompare(b.name))
-  }, [subSections, editable, disableUnavailable, value])
+  }, [subSections, editable, disableUnavailable, value, loading, empty])
 
   const quantities = useMemo(() => {
+    if (loading || empty) return []
     const all = Object.values(all_quantities)
     return path === ''
       ? all.filter((quantity) => quantity.name !== 'processing_logs')
       : all
-  }, [all_quantities, path])
+  }, [all_quantities, path, loading, empty])
 
   const visibleQuantities = useMemo(() => {
+    if (loading || empty) return []
     let visible = quantities
     if (!editable && disableUnavailable) {
       visible = quantities.filter((quantity) => !isNil(value[quantity.name]))
     }
     return visible.sort((a, b) => a.name.localeCompare(b.name))
-  }, [quantities, editable, disableUnavailable, value])
+  }, [quantities, editable, disableUnavailable, value, loading, empty])
 
+  if (loading) return 'Loading...'
   if (visibleSubSections.length === 0 && visibleQuantities.length === 0) {
     return 'Empty section'
   }
 
   return (
-    <Box sx={{display: 'flex', flexDirection: 'row', gap: 2, width: '100%'}}>
+    <>
+      <TableActions
+        title={<PageTitle title={definition.name} sx={{mt: 0, mb: 0}} />}
+        secondaryActions={[
+          <Tooltip title='View JSON' key='json'>
+            <Button variant='outlined'>
+              <CodeIcon />
+            </Button>
+          </Tooltip>,
+          <Tooltip title='Go to parent section' key='parent'>
+            <span>
+              <Button
+                variant='outlined'
+                key='back'
+                onClick={handleBack}
+                disabled={path === ''}
+              >
+                <ArrowBackIcon />
+              </Button>
+            </span>
+          </Tooltip>,
+        ]}
+      ></TableActions>
       <Card sx={{width: '100%'}}>
         <CardContent sx={{display: 'flex', flexDirection: 'column', gap: 2}}>
           <Box
@@ -232,7 +248,6 @@ export default function Section({
           </Box>
         </CardContent>
       </Card>
-      <PreviewSideBar />
-    </Box>
+    </>
   )
 }

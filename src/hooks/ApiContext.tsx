@@ -1,7 +1,8 @@
 import {createContext} from 'react'
 import {atom} from 'recoil'
 
-import {GroupResponse} from '../models/graphResponseModels'
+import {GraphRequest} from '../models/graphRequestModels'
+import {GraphResponse, GroupResponse} from '../models/graphResponseModels'
 import {RestUsers} from '../utils/types'
 
 export interface PostRequestBody {
@@ -35,6 +36,10 @@ export type Api = {
     path: string,
     config?: {noLoading?: boolean},
   ): Promise<{data: GroupResponse[]}>
+  graph(
+    request: GraphRequest,
+    config?: {noLoading?: boolean},
+  ): Promise<GraphResponse>
 }
 
 export const ApiContext = createContext<Api | undefined>(undefined)

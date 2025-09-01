@@ -47,14 +47,14 @@ describe('EntryDataEditor', async () => {
 
   it('initially renders the editor with loading indicator', async () => {
     mockData(true)
-    render(<EntryDataEditor layout={layout} />)
+    render(<EntryDataEditor layout={layout} loading={false} />)
     expect(screen.queryByDisplayValue('test_value1')).not.toBeInTheDocument()
     expect(screen.queryByDisplayValue('test_value2')).not.toBeInTheDocument()
   })
 
   it('accepts changes to one quantity', async () => {
     const archive = mockData()
-    render(<EntryDataEditor layout={layout} />)
+    render(<EntryDataEditor layout={layout} loading={false} />)
     const value = screen.getByDisplayValue('test_value1')
     expect(value).toBeInTheDocument()
     await userEvent.type(value, 'typed{enter}')
@@ -68,7 +68,7 @@ describe('EntryDataEditor', async () => {
 
   it('accepts changes to multiple quantities', async () => {
     const archive = mockData()
-    render(<EntryDataEditor layout={layout} />)
+    render(<EntryDataEditor layout={layout} loading={false} />)
     const value1 = screen.getByDisplayValue('test_value1')
     const value2 = screen.getByDisplayValue('test_value2')
     expect(value1).toBeInTheDocument()

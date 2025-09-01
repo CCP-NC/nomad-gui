@@ -7,6 +7,7 @@ import {assert} from './utils'
 export const metainfoDataTypePackage = 'nomad.metainfo.data_type'
 
 export type Package = {
+  // List of all sections defined in this package
   section_definitions: {
     [namd: string]: Section
   }
@@ -19,18 +20,24 @@ export type Section = {
   m_annotations: {
     [name: string]: JSONValue
   }
-
   name: string
+  // The base sections
   base_sections: Section[]
+  // The quantities that are defined directly in this section
   quantities: Quantity[]
+  // The sub sections that are defined directly in this section
   sub_sections: SubSection[]
+  // The sub sections that are defined in this section or any of its base sections
   all_base_sections: Section[]
+  // The quantities that are defined in this section or any of its base sections
   all_quantities: {
     [name: string]: Quantity
   }
+  // The sub sections that are defined in this section or any of its base sections
   all_sub_sections: {
     [name: string]: SubSection
   }
+  // The sub sections and quantities that are defined in this section or any of its base sections
   all_properties: {
     [name: string]: Property
   }
@@ -101,36 +108,106 @@ export type Type =
   | UserType
 
 /**
- * Resolves a reference to a section within the given graph API response.
+ * Resolves a reference to a section within the given metainfo data structure.
  */
 export function resolveRef(
   ref: string | JSONObject,
-  data: GraphResponse,
+  metainfo: GraphResponse,
 ): JSONObject {
-  if (typeof ref === 'object') {
-    return ref
-  }
-
+  if (typeof ref === 'object') return ref
   const refSegments = ref.split('/').filter((segment) => segment !== '')
-
   return refSegments.reduce((current: JSONObject, key) => {
     return current?.[key] as JSONObject
-  }, data as JSONObject)
+  }, metainfo as JSONObject)
 }
 
 function isNullish<T>(value: T): boolean {
   return value !== undefined && value !== null
 }
 
-function isNullishEntry<T>(value: [string, T]): [string, T] | undefined {
-  if (isNullish(value[1])) {
-    return value
+/**
+ * Given a section fills in all_base_sections, all_quantities, all_sub_sections and
+ * all_properties by taking into account the base sections.
+ */
+export function fillSection(section: Section) {
+  // Collect all base sections recursively
+  const allBaseSections: Section[] = []
+  const visitedSections = new Set<string>()
+
+  const collectBaseSections = (currentSection: Section) => {
+    if (visitedSections.has(currentSection.m_ref)) {
+      return
+    }
+    visitedSections.add(currentSection.m_ref)
+
+    for (const baseSection of currentSection.base_sections || []) {
+      collectBaseSections(baseSection)
+      if (!allBaseSections.includes(baseSection)) {
+        allBaseSections.push(baseSection)
+      }
+    }
   }
+
+  collectBaseSections(section)
+
+  // Collect all quantities with child precedence
+  const allQuantities: {[name: string]: Quantity} = {}
+
+  // Start with base sections (in reverse order so child takes precedence)
+  for (let i = allBaseSections.length - 1; i >= 0; i--) {
+    const baseSection = allBaseSections[i]
+    for (const quantity of baseSection.quantities || []) {
+      allQuantities[quantity.name] = quantity
+    }
+  }
+
+  // Override with current section's quantities
+  for (const quantity of section.quantities || []) {
+    allQuantities[quantity.name] = quantity
+  }
+
+  // Collect all sub sections with child precedence
+  const allSubSections: {[name: string]: SubSection} = {}
+
+  // Start with base sections (in reverse order so child takes precedence)
+  for (let i = allBaseSections.length - 1; i >= 0; i--) {
+    const baseSection = allBaseSections[i]
+    for (const subSection of baseSection.sub_sections || []) {
+      allSubSections[subSection.name] = subSection
+    }
+  }
+
+  // Override with current section's sub sections
+  for (const subSection of section.sub_sections || []) {
+    allSubSections[subSection.name] = subSection
+  }
+
+  // Combine quantities and sub sections into all properties
+  const allProperties: {[name: string]: Property} = {
+    ...allQuantities,
+    ...allSubSections,
+  }
+
+  // Update the section with all collected data
+  section.all_base_sections = allBaseSections
+  section.all_quantities = allQuantities
+  section.all_sub_sections = allSubSections
+  section.all_properties = allProperties
 }
 
 /**
- * Provides functionality to interpret metainfo and archive data retrieved
- * from the API.
+ * Provides functionality to interpret metainfo and archive data that is retrieved from
+ * the API or given as a static file.
+ *
+ * A Metainfo instance can be used to resolve definitions identified by their m_def into
+ * complete definition objects by using the resolveSectionDef method. When this method is
+ * used it will find the "raw" definition stored in the "data" attribute and then
+ * construct a full Section object with all base sections, quantities and sub sections.
+ * This object is then cached for later usage in the "resolvedSections" attribute. This
+ * approach makes sure that we don't spend too startup time in resolving all definitions
+ * beforehand, but only do it when the data is needed and cache it for the session
+ * duration.
+ *
  */
 export class Metainfo {
   data: GraphResponse
@@ -138,7 +215,7 @@ export class Metainfo {
     [ref: string]: Section
   }
 
-  constructor(data: GraphResponse) {
+  constructor(data: JSONObject) {
     this.data = data
     this.resolvedSections = {}
   }
@@ -158,6 +235,15 @@ export class Metainfo {
   resolveSectionDef(ref: string): Section {
     assert(ref && typeof ref === 'string', 'Invalid section reference.')
 
+    // Old-style metainfo references used in the global metainfo file are transformed to
+    // the new format here.
+    if (ref.startsWith('/packages')) {
+      const parts = ref.split('/')
+      const number = parts[2]
+      const rest = parts.splice(3).join('/')
+      ref = `metainfo/${number}/${rest}`
+    }
+
     if (this.resolvedSections[ref]) {
       return this.resolvedSections[ref]
     }
@@ -165,9 +251,9 @@ export class Metainfo {
     const sectionResponse = this.resolveRef(ref)
 
     if (!sectionResponse) {
-      // This happens frequently. Not all metainfo is retrieved recrusively
-      // and the API response might miss some sections. We return an empty
-      // placeholder. The client must be able to handle this.
+      // This happens frequently. Not all metainfo is retrieved recursively and the API
+      // response might miss some sections. We return an empty placeholder. The client
+      // must be able to handle this.
       return {
         m_def: 'Section',
       } as unknown as Section
@@ -214,9 +300,7 @@ export class Metainfo {
       m_resolved: false,
       m_ref: ref,
       m_annotations: sectionResponse.m_annotations || {},
-
       name: sectionResponse.name,
-
       base_sections:
         (sectionResponse.base_sections as string[])
           ?.filter(isNullish)
@@ -229,74 +313,19 @@ export class Metainfo {
         (sectionResponse.sub_sections as JSONObject[])
           ?.filter(isNullish)
           .map(toSubSection) || [],
-      all_base_sections: (
-        (sectionResponse.all_base_sections ||
-          sectionResponse.base_sections ||
-          []) as string[]
-      )
-        .filter(isNullish)
-        .map(toSection),
-      all_quantities: sectionResponse.all_quantities
-        ? Object.fromEntries(
-            Object.entries(sectionResponse.all_quantities as JSONObject)
-              .filter(isNullishEntry)
-              .map(([name, quantity]) => [
-                name,
-                toQuantity(this.resolveRef(quantity as string)),
-              ]),
-          )
-        : Object.fromEntries(
-            ((sectionResponse.quantities as JSONObject[]) || [])
-              .filter(isNullish)
-              .map((quantity) => [quantity.name, toQuantity(quantity)]),
-          ),
-      all_sub_sections: sectionResponse.all_sub_sections
-        ? Object.fromEntries(
-            Object.entries(sectionResponse.all_sub_sections as JSONObject)
-              .filter(isNullishEntry)
-              .map(([name, subSection]) => [
-                name,
-                toSubSection(this.resolveRef(subSection as string)),
-              ]),
-          )
-        : Object.fromEntries(
-            ((sectionResponse.sub_sections as JSONObject[]) || [])
-              .filter(isNullish)
-              .map((subSection) => [subSection.name, toSubSection(subSection)]),
-          ),
-      all_properties: sectionResponse.all_properties
-        ? Object.fromEntries(
-            Object.entries(sectionResponse.all_properties as JSONObject)
-              .filter(isNullishEntry)
-              .map(([name, property]) => {
-                property = this.resolveRef(property as string)
-                if (property.type !== undefined) {
-                  return [name, toQuantity(property as JSONObject)]
-                } else {
-                  return [name, toSubSection(property as JSONObject)]
-                }
-              }),
-          )
-        : Object.fromEntries([
-            ...((sectionResponse.quantities as JSONObject[]) || [])
-              .filter(isNullish)
-              .map((quantity) => [quantity.name, toQuantity(quantity)]),
-            ...((sectionResponse.sub_sections as JSONObject[]) || [])
-              .filter(isNullish)
-              .map((subSection) => [subSection.name, toSubSection(subSection)]),
-          ]),
     } as Section)
+
+    fillSection(section)
 
     return section
   }
 }
 
 /**
- * Recursively traverses through the given data object and
- * removes all internal references that where added by the API.
- * If there is not m_def available the internal reference are simply removed.
- * If there are m_defs and we can figure out the type of the internal
- * reference, they are replaces with empty sections or arrays.
+ * Recursively traverses through the given data object and removes all internal references
+ * that where added by the API. If there is not m_def available the internal reference are
+ * replaced with an empty object. If there are m_defs and we can figure out the type of
+ * the internal reference, they are replaces with empty sections or arrays.
  */
 export function removeInternalRefs(data: JSONObject) {
   const isInternalRef = (value: JSONValue) =>
@@ -320,7 +349,7 @@ export function removeInternalRefs(data: JSONObject) {
           } as JSONObject
         }
       } else {
-        delete data[key]
+        data[key] = {}
       }
     } else if (Array.isArray(value)) {
       value.forEach((item, index) => {
@@ -351,7 +380,9 @@ export function removeInternalRefs(data: JSONObject) {
  */
 export function resolveAllMDefs(data: JSONObject, metainfo?: Metainfo) {
   if (!metainfo) {
-    metainfo = new Metainfo(data)
+    metainfo = globalMetainfo
+    // Using the response metainfo is disabled for now: we use the global metainfo that is fetched once.
+    // metainfo = new Metainfo(data)
   }
   const m_def = (data?.m_def as JSONObject)?.m_def
   if (typeof m_def === 'string') {
@@ -374,3 +405,25 @@ export function resolveAllMDefs(data: JSONObject, metainfo?: Metainfo) {
     }
   }
 }
+
+// This is the global metainfo that is fetched once when the application starts. TODO:
+// this is at the moment the best way to deal having the metainfo available in the system
+// for the ELN editing capabilities. The ELNs need to know the complete metainfo hierarchy
+// to e.g. show the buttons for adding new sections, and this becomes quite unwieldy to
+// transfer in every API call.
+type Window = {
+  nomadArtifacts: {
+    metainfo: {
+      packages: JSONObject[]
+    }
+  }
+}
+
+const metainfoFile = (window as unknown as Window)?.nomadArtifacts
+  ?.metainfo || {packages: []}
+const metainfoTmp: {metainfo: {[key: string]: JSONObject}} = {metainfo: {}}
+for (const pkg of metainfoFile.packages as JSONObject[]) {
+  metainfoTmp.metainfo[pkg.name as string] = pkg as JSONObject
+  metainfoTmp.metainfo[pkg.m_parent_index as string] = pkg as JSONObject
+}
+const globalMetainfo = new Metainfo(metainfoTmp)

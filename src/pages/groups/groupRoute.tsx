@@ -10,9 +10,9 @@ const groupRoute: Route<GroupRequest, GroupResponse> = {
   request: {},
   lazyComponent: async () => import('./GroupPage'),
   breadcrumb: ({response}) => (
-    <Tooltip title={response?.group_id}>
+    <Tooltip title={(response?.group_id ?? '') as string}>
       <Typography sx={{maxWidth: 180, textOverflow: 'ellipsis'}} noWrap>
-        {response?.group_name}
+        {(response?.group_name ?? '') as string}
       </Typography>
     </Tooltip>
   ),
