@@ -78,19 +78,15 @@ const NorthPage = memo(function NorthPage() {
 
   return (
     <NorthToolsProvider tools={allTools || {}}>
-      <Page variant={pageVariant} title='NOMAD Remote Tools Hub (NORTH)'>
-        <Typography>
-          NORTH allows you to run pre-configured applications directly on the
-          server. With NORTH you can access, analyze, and create data directly
-          in your uploads, using your favorite tools, no setup required.
-        </Typography>
-        <Typography>
-          This page shows all available tools. It also shows which tools are
-          already running for you. For each tool each user can only run one
-          instance at a time. Some tools can also be launched from the file
-          browser in your uploads, depending on file types.
-        </Typography>
-
+      <Page
+        variant={pageVariant}
+        title='NOMAD Remote Tools Hub (NORTH)'
+        subtitle='
+          NORTH allows you to run pre-configured applications directly on the server. With
+          NORTH you can access, analyze, and create data directly in your uploads, using
+          your favorite tools, no setup required.
+        '
+      >
         <PageTitle variant='h2' sx={{mt: 2}}>
           Pinned Tools
         </PageTitle>

@@ -90,12 +90,20 @@ export default function EntrySection() {
         const archiveRequest = request.entries[entryId]['archive']
         setLoading(true)
         const response = await api.graph(request as GraphRequest)
-        const archiveResponse = (response.entries?.[entryId] as EntryResponse)
-          .archive
+        const archiveResponse = response.entries?.[entryId] as EntryResponse
+        if (archiveResponse?.m_errors?.length) {
+          throw new Error(
+            archiveResponse.m_errors.map((e) => e.message).join(', '),
+          )
+        }
         archive.startUpdate(archiveRequest as MSectionRequest)
-        archive.commitUpdate(archiveResponse as MSectionResponse, response)
+        archive.commitUpdate(
+          archiveResponse.archive as MSectionResponse,
+          response,
+        )
       } catch (e) {
         setError(e as Error)
+        archive.abortUpdate()
       } finally {
         setLoading(false)
         loadingRef.current = false

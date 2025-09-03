@@ -8,15 +8,16 @@ import ListItemIcon from '@mui/material/ListItemIcon'
 import {CSSObject, Theme, styled} from '@mui/material/styles'
 import * as React from 'react'
 
+import config from '../../config'
 import {mainMenuWidth} from '../../constants'
 import {UploadsMainMenuItem} from '../../pages/uploads/UploadsPage'
 import {SxProps} from '../../utils/types'
 import useDevTools from '../devTools/useDevTools'
 import {
-  AnalyzeIcon,
   DevIcon,
   ExploreIcon,
   GroupIcon,
+  NORTHIcon,
   ToggleColorModeIcon,
 } from '../misc/icons'
 import Link from '../routing/Link'
@@ -179,13 +180,15 @@ export default function MainMenu() {
           to='/apps'
           active={matches('/apps')}
         />
-        <MainMenuItem
-          label='Analyze'
-          icon={<AnalyzeIcon />}
-          component={Link}
-          to='/analyze'
-          active={matches('/analyze')}
-        />
+        {config?.north?.enabled && (
+          <MainMenuItem
+            label='NOMAD Remote Tools Hub (NORTH)'
+            icon={<NORTHIcon />}
+            component={Link}
+            to='/north'
+            active={matches('/north')}
+          />
+        )}
       </List>
       <List>
         <MainMenuItem

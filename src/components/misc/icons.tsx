@@ -27,6 +27,7 @@ import ClearIcon from '@mui/icons-material/Clear'
 import MuiCloseIcon from '@mui/icons-material/Close'
 import CloudDownloadIcon from '@mui/icons-material/CloudDownload'
 import CodeIcon from '@mui/icons-material/Code'
+import ConstructionIcon from '@mui/icons-material/Construction'
 import ContentPasteIcon from '@mui/icons-material/ContentPaste'
 import CropFreeIcon from '@mui/icons-material/CropFree'
 import DataArrayIcon from '@mui/icons-material/DataArray'
@@ -138,6 +139,7 @@ const GoToIcon = ChevronRightIcon
 const LinkedIcon = LinkIcon
 const LockedIcon = LockIcon
 const ManageIcon = UploadIcon
+const NORTHIcon = ConstructionIcon
 const OpenIcon = ArrowForwardIcon
 const ParentDirectoryIcon = ArrowUploadOutlinedIcon
 const PinIcon = PushPinIcon
@@ -251,6 +253,7 @@ export {
   MuiCloseIcon,
   MuiRemoveIcon,
   NavigateNextIcon,
+  NORTHIcon,
   NotesIcon,
   NotVisibleIcon,
   OpenIcon,

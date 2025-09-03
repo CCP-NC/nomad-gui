@@ -1,6 +1,7 @@
 import {useState} from 'react'
 
 import SearchField from '../../components/misc/SearchField'
+import {PageTitle} from '../../components/page/Page'
 import {TableActions} from '../../components/table/TableActions'
 import EntriesTable from './EntriesTable'
 
@@ -10,6 +11,7 @@ export default function Entries() {
   return (
     <>
       <TableActions
+        title={<PageTitle title='Project entries' sx={{mt: 0, mb: 0}} />}
         search={
           <SearchField
             placeholder='Search entries'

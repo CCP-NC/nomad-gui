@@ -9,9 +9,10 @@ import {SxProps} from '../../utils/types'
 import UploadFilesDownload from './UploadFilesDownload'
 
 export default function UploadActions({
+  title,
   sx,
   children,
-}: SxProps & PropsWithChildren) {
+}: SxProps & PropsWithChildren & {title?: React.ReactNode}) {
   const {isPage} = useSelect()
   const [placeholderDescription, setPlaceholderDescription] = useState<
     string | null
@@ -46,6 +47,7 @@ export default function UploadActions({
 
   return (
     <TableActions
+      title={title}
       sx={sx}
       primaryActions={
         isPage && [

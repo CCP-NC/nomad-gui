@@ -538,6 +538,7 @@ function EntryOverviewEditor({
         archive.commitUpdate(archiveResponse as MSectionResponse, response)
       } catch (e) {
         setError(e as Error)
+        archive.abortUpdate()
       } finally {
         setLoading(false)
         loadingRef.current = false

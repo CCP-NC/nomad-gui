@@ -3,6 +3,7 @@ import {Box, Button, Paper} from '@mui/material'
 import FilePreview from '../../components/fileviewer/FilePreview'
 import {GoToIcon} from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
+import {PageTitle} from '../../components/page/Page'
 import Link from '../../components/routing/Link'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
@@ -79,7 +80,7 @@ export default function UploadFiles() {
   if (data.m_is === 'File') {
     return (
       <>
-        <TableActions title={path} primaryActions={isPage && actions} />
+        <TableActions title={path} secondaryActions={isPage && actions} />
         <UploadFilePreview />
       </>
     )
@@ -87,7 +88,11 @@ export default function UploadFiles() {
 
   return (
     <>
-      <UploadActions>{actions}</UploadActions>
+      <UploadActions
+        title={<PageTitle title='Project files' sx={{mt: 0, mb: 0}} />}
+      >
+        {actions}
+      </UploadActions>
       <UploadFilesTable data={data} />
       {hasReadme && <UploadFilePreview file={`README.md`} sx={{mt: 4}} />}
     </>

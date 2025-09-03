@@ -25,7 +25,9 @@ export function useTools() {
   return useQuery({
     queryKey: ['north-tools'],
     staleTime: 24 * 60 * 60 * 1000, // 24 hours
-    queryFn: () => api?.get('north') as Promise<{data: Tool[]}>,
+    // NOTE: the url must have a trailing slash to avoid redirection which causes
+    // HTTP/HTTPS mixed content issues
+    queryFn: () => api?.get('north/') as Promise<{data: Tool[]}>,
     select: selectFn,
   })
 }
