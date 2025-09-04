@@ -5,7 +5,7 @@ import {vi} from 'vitest'
 import Router from '../../components/routing/Router'
 import {Route} from '../../components/routing/types'
 import {createMatchMedia, render, screen} from '../../utils/test.helper'
-import AppCard, {AppProps} from './AppCard'
+import AppCard, {AppCardProps} from './AppCard'
 
 export const renderOptions = {
   wrapper: ({children}: PropsWithChildren) => {
@@ -24,7 +24,7 @@ export const renderOptions = {
   },
 }
 
-const appProps: AppProps = {
+const appProps: AppCardProps = {
   app: {
     label: 'Test app',
     description: 'Test app description',

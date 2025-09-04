@@ -30,11 +30,9 @@ import {
   DocumentationIcon,
   ExpandMoreIcon,
   MailIcon,
-  ProjectIcon,
 } from '../../components/misc/icons'
 import {RecentPage} from '../../components/navigation/RecentNav'
 import Page, {PageTitle} from '../../components/page/Page'
-import useRoute from '../../components/routing/useRoute'
 import config from '../../config'
 import {useApps} from '../../hooks/useApp'
 import useAuth from '../../hooks/useAuth'
@@ -43,8 +41,8 @@ import usePinned from '../../hooks/usePinned'
 import useRecent from '../../hooks/useRecent'
 import {InfoModel, PluginEntryPoints} from '../../models/infoModels'
 import {ENV} from '../../utils/env'
-import {formatRelativeDate} from '../../utils/utils'
 import AppCard from '../apps/AppCard'
+import UploadCard, {Project} from '../upload/UploadCard'
 
 const pageSettings = {
   maxRecentProjects: 4,
@@ -114,7 +112,6 @@ function FrontPageTitleActions() {
 
 function RecentProjectsSection() {
   const {isAuthenticated} = useAuth()
-  const {navigate} = useRoute()
   const {recent} = useRecent<RecentPage>('global', 'uploads')
 
   const recentProjects = useMemo(
@@ -129,13 +126,7 @@ function RecentProjectsSection() {
       <PageTitle title='Recent projects' variant='h2' sx={{mt: 3}} />
       <CardGrid>
         {recentProjects.map((project, i) => (
-          <InfoCard
-            key={i}
-            icon={ProjectIcon}
-            title={project.name || `Unnamed Project ${i}`}
-            text={formatRelativeDate(project.lastVisited)}
-            onClick={() => navigate({path: project.url})}
-          />
+          <UploadCard key={i} project={project as unknown as Project} />
         ))}
       </CardGrid>
     </>

@@ -4,7 +4,7 @@ import {useState} from 'react'
 import {MainMenuItem, MainMenuItemProps} from '../../components/app/MainMenu'
 import {useChangedArchives} from '../../components/archive/useArchive'
 import SearchField from '../../components/misc/SearchField'
-import {ManageIcon} from '../../components/misc/icons'
+import {ProjectIcon} from '../../components/misc/icons'
 import Nav from '../../components/navigation/Nav'
 import RecentNav from '../../components/navigation/RecentNav'
 import useSelect from '../../components/navigation/useSelect'
@@ -31,7 +31,7 @@ export function UploadsMainMenuItem(
       {...mainMenuProps}
       label='Projects'
       to='/uploads'
-      icon={<ManageIcon />}
+      icon={<ProjectIcon />}
       active={matches('/uploads')}
       badge={badge}
     />

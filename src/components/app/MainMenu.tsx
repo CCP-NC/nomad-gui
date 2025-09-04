@@ -1,10 +1,11 @@
-import {Badge, BadgeProps, List, Tooltip} from '@mui/material'
+import {Badge, BadgeProps, List} from '@mui/material'
 import Box from '@mui/material/Box'
 import Divider from '@mui/material/Divider'
 import Drawer from '@mui/material/Drawer'
 import ListItem from '@mui/material/ListItem'
 import ListItemButton, {ListItemButtonProps} from '@mui/material/ListItemButton'
 import ListItemIcon from '@mui/material/ListItemIcon'
+import Tooltip, {TooltipProps, tooltipClasses} from '@mui/material/Tooltip'
 import {CSSObject, Theme, styled} from '@mui/material/styles'
 import * as React from 'react'
 
@@ -14,8 +15,8 @@ import {UploadsMainMenuItem} from '../../pages/uploads/UploadsPage'
 import {SxProps} from '../../utils/types'
 import useDevTools from '../devTools/useDevTools'
 import {
+  AppIcon,
   DevIcon,
-  ExploreIcon,
   GroupIcon,
   NORTHIcon,
   ToggleColorModeIcon,
@@ -45,6 +46,15 @@ const MainMenuDrawer = styled(Drawer)(({theme}) => ({
     marginLeft: theme.spacing(1),
     marginRight: theme.spacing(1),
     borderColor: theme.palette.primary.contrastText,
+  },
+}))
+
+const MainMenuTooltip = styled(({className, ...props}: TooltipProps) => (
+  <Tooltip {...props} classes={{popper: className}} />
+))(({theme}) => ({
+  [`& .${tooltipClasses.tooltip}`]: {
+    backgroundColor: theme.palette.primary.dark,
+    fontSize: 13,
   },
 }))
 
@@ -120,7 +130,20 @@ export const MainMenuItem = React.forwardRef<HTMLElement, MainMenuItemProps>(
           },
         }}
       >
-        <Tooltip title={label} placement='right'>
+        <MainMenuTooltip
+          title={label}
+          placement='right'
+          slotProps={{
+            popper: {
+              sx: {
+                [`&.${tooltipClasses.popper}[data-popper-placement*="right"] .${tooltipClasses.tooltip}`]:
+                  {
+                    marginLeft: '0px',
+                  },
+              },
+            },
+          }}
+        >
           <ListItemButton
             selected={active}
             sx={{
@@ -150,7 +173,7 @@ export const MainMenuItem = React.forwardRef<HTMLElement, MainMenuItemProps>(
             )}
             {iconElement}
           </ListItemButton>
-        </Tooltip>
+        </MainMenuTooltip>
       </ListItem>
     )
   },
@@ -175,7 +198,7 @@ export default function MainMenu() {
         <UploadsMainMenuItem component={Link} />
         <MainMenuItem
           label='Apps'
-          icon={<ExploreIcon />}
+          icon={<AppIcon />}
           component={Link}
           to='/apps'
           active={matches('/apps')}

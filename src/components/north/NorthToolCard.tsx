@@ -1,16 +1,9 @@
-import {
-  Box,
-  Card,
-  CardHeader,
-  CardMedia,
-  Chip,
-  IconButton,
-  Typography,
-} from '@mui/material'
+import {Box, CardMedia, IconButton} from '@mui/material'
 import React from 'react'
 
 import {useNorthTools} from '../../hooks/useNorthTools'
-import {AssessmentIcon as DefaultIcon, LaunchIcon} from '../misc/icons'
+import PinCard from '../cards/PinCard'
+import {LaunchIcon} from '../misc/icons'
 import {NorthToolButtons} from './NorthToolButtons'
 import {ToolDescriptionAction, ToolPinAction} from './ToolActions'
 
@@ -27,64 +20,34 @@ export const NorthToolCard = React.memo(function NorthToolCard({
   const state = toolStates[toolName]?.state
 
   return (
-    <Card
-      sx={{
-        height: 300,
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-      }}
-    >
-      <Box>
-        {icon ? (
-          <CardMedia
-            component='img'
-            image={`/${icon}`}
-            alt='Tool Icon'
-            sx={{height: 120, objectFit: 'contain', padding: 2}}
-          />
-        ) : (
-          <Box
-            sx={{
-              height: 120,
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
-          >
-            <DefaultIcon sx={{fontSize: 80}} />
-          </Box>
-        )}
-        <CardHeader
-          title={
-            <Typography variant='h3'>
-              <b>{title || name}</b>
-            </Typography>
-          }
-          subheader={short_description}
-          action={
-            state === 'running' && (
-              <Chip size='small' color='primary' label='running' />
-            )
-          }
-          sx={{paddingBottom: 0}}
+    <PinCard
+      height={145}
+      title={title || name}
+      description={short_description}
+      avatar={
+        <CardMedia
+          component='img'
+          image={`/${icon}`}
+          alt='Tool Icon'
+          sx={{height: 32, objectFit: 'contain', padding: 0}}
         />
-      </Box>
-      <Box sx={{padding: 2, display: 'flex', mt: 'auto'}}>
-        <Box sx={{flexGrow: 1}}>
-          <NorthToolButtons toolName={toolName} />
-        </Box>
+      }
+      actions={[
+        <ToolDescriptionAction key='description' tool={tool} />,
         <IconButton
+          key='open'
           color='primary'
           size='small'
           disabled={state !== 'running'}
           onClick={() => openTool(toolName)}
         >
           <LaunchIcon />
-        </IconButton>
-        <ToolPinAction onPin={onPin} />
-        <ToolDescriptionAction tool={tool} />
-      </Box>
-    </Card>
+        </IconButton>,
+        <ToolPinAction key='pin' onPin={onPin} />,
+        <Box key='tool' sx={{flexGrow: 1}}>
+          <NorthToolButtons toolName={toolName} />
+        </Box>,
+      ]}
+    />
   )
 })

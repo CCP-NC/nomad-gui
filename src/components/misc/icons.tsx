@@ -7,6 +7,7 @@
 import AccountCircleIcon from '@mui/icons-material/AccountCircle'
 import AddIcon from '@mui/icons-material/Add'
 import AddCircleIcon from '@mui/icons-material/AddCircle'
+import AppsIcon from '@mui/icons-material/Apps'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
 import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
@@ -32,12 +33,12 @@ import ContentPasteIcon from '@mui/icons-material/ContentPaste'
 import CropFreeIcon from '@mui/icons-material/CropFree'
 import DataArrayIcon from '@mui/icons-material/DataArray'
 import DataObjectOutlinedIcon from '@mui/icons-material/DataObjectOutlined'
-import DatasetIcon from '@mui/icons-material/Dataset'
 import DeleteIcon from '@mui/icons-material/Delete'
 import DescriptionIcon from '@mui/icons-material/Description'
 import DoneIcon from '@mui/icons-material/Done'
 import DownloadIcon from '@mui/icons-material/Download'
 import DragHandleIcon from '@mui/icons-material/DragHandle'
+import DriveFolderUploadIcon from '@mui/icons-material/DriveFolderUpload'
 import EditIcon from '@mui/icons-material/Edit'
 import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
@@ -84,7 +85,6 @@ import MailIcon from '@mui/icons-material/Mail'
 import MenuIcon from '@mui/icons-material/Menu'
 import MoreVertIcon from '@mui/icons-material/MoreVert'
 import NavigateNextIcon from '@mui/icons-material/NavigateNext'
-import NewspaperIcon from '@mui/icons-material/Newspaper'
 import NotesIcon from '@mui/icons-material/Notes'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import PanToolIcon from '@mui/icons-material/PanTool'
@@ -121,7 +121,7 @@ import {useTheme} from '@mui/material'
 // Renamed icons (sorted)
 const AnalyzeIcon = PieChartIcon
 const ApiIcon = CodeIcon
-const AppIcon = DatasetIcon
+const AppIcon = AppsIcon
 const ArrowBackIcon = ChevronLeftIcon
 const ArrowUpIcon = KeyboardArrowUpIcon
 const ClipboardIcon = ContentPasteIcon
@@ -147,7 +147,7 @@ const PrivateIcon = VisibilityOffIcon
 const PrivateIcon2 = AccountCircleIcon
 const ProcessingIcon = AutorenewIcon
 const ProfileIcon = AccountCircleIcon
-const ProjectIcon = NewspaperIcon
+const ProjectIcon = DriveFolderUploadIcon
 const PublishedIcon = PublicIcon
 const QuantityIcon = LooksOneOutlinedIcon
 const RemoveIcon = DeleteIcon

@@ -46,8 +46,16 @@ function ToolRowActions({tool}: {tool: Tool}) {
 
   return (
     <>
+      <ToolDescriptionAction tool={tool} />
+      <IconButton
+        color='primary'
+        size='small'
+        disabled={state !== 'running'}
+        onClick={handleOpen}
+      >
+        <LaunchIcon />
+      </IconButton>
       <Box sx={{display: 'flex', alignItems: 'center'}}>
-        <ToolDescriptionAction tool={tool} />
         {state == 'stopped' && (
           <Tooltip title='Launch Tool'>
             <IconButton color='primary' size='small' onClick={handleLaunch}>
@@ -68,14 +76,6 @@ function ToolRowActions({tool}: {tool: Tool}) {
           </IconButton>
         )}
       </Box>
-      <IconButton
-        color='primary'
-        size='small'
-        disabled={state !== 'running'}
-        onClick={handleOpen}
-      >
-        <LaunchIcon />
-      </IconButton>
     </>
   )
 }
@@ -180,7 +180,7 @@ export function ToolsTable({
       'mrt-row-actions': {
         header: '',
         grow: 0,
-        size: 100,
+        size: 110,
         minSize: undefined,
         maxSize: undefined,
       },
