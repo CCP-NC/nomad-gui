@@ -61,10 +61,12 @@ function PageScrollableContent({
   fullheight,
   navigation,
   children,
+  footer,
 }: {
   fullwidth?: boolean
   fullheight?: boolean
   navigation?: boolean
+  footer?: React.ReactNode
   disablePadding?: boolean
 } & PropsWithChildren) {
   const scrollRef = useRef<HTMLElement>(null)
@@ -83,6 +85,7 @@ function PageScrollableContent({
             height: '100%',
             flexGrow: 1,
             overflowX: 'auto',
+            minHeight: 0,
           }}
         >
           <Box
@@ -91,6 +94,8 @@ function PageScrollableContent({
             sx={{
               overflowY: fullheight ? 'hidden' : 'auto',
               height: '100%',
+              display: 'flex',
+              flexDirection: 'column',
               scrollbarGutter: 'stable',
             }}
           >
@@ -98,6 +103,7 @@ function PageScrollableContent({
               disableGutters
               maxWidth={fullwidth ? false : 'lg'}
               sx={(theme) => ({
+                flexGrow: 1,
                 mb: 7, // leave space for ScrollTop
                 ...(fullheight && {
                   height: '100%',
@@ -117,12 +123,13 @@ function PageScrollableContent({
             >
               {children}
             </Container>
+            {footer && <PageFooter>{footer}</PageFooter>}
           </Box>
           <ScrollTop />
         </Box>
       </pageContext.Provider>
     ),
-    [children, fullwidth, fullheight, isScrolled, navigation],
+    [children, fullwidth, fullheight, isScrolled, navigation, footer],
   )
   return element
 }
@@ -240,6 +247,33 @@ const PageRoot = styled('div', {
   height: '100%',
 }))
 
+function PageFooter({children}: PropsWithChildren) {
+  return (
+    <Box
+      component='footer'
+      sx={(theme) => ({
+        backgroundColor: theme.palette.background.paper,
+        marginTop: theme.spacing(2),
+        flexShrink: 0,
+        mt: 2,
+        py: 2,
+        textAlign: 'center',
+        color: 'white',
+      })}
+    >
+      <Container
+        sx={{
+          paddingTop: 3,
+          paddingBottom: 3,
+          textAlign: 'center',
+        }}
+      >
+        {children}
+      </Container>
+    </Box>
+  )
+}
+
 export interface PageTitleProps {
   /** The subtitle of the page or part of the page, shown below the title. */
   subtitle?: string | ReactNode
@@ -306,6 +340,11 @@ export interface PageProps
    */
   sidebar?: ReactNode
   /**
+   * Footer of the page. Makes sure that the footer is always at the bottom of the
+   * page content.
+   */
+  footer?: ReactNode
+  /**
    * The page content will fill all available horizontal space instead of a
    * centered layout with a max width. */
   fullwidth?: boolean
@@ -339,6 +378,7 @@ export interface PageProps
 export default function Page({
   navigation,
   sidebar,
+  footer,
   fullwidth,
   fullheight,
   disablePadding,
@@ -411,6 +451,7 @@ export default function Page({
           fullwidth={fullwidth}
           fullheight={fullheight}
           navigation={!!navigation}
+          footer={footer}
         >
           <PageContentWithSidebar
             sx={{

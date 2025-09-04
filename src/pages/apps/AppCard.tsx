@@ -1,4 +1,4 @@
-import PinCard from '../../components/cards/PinCard'
+import InfoCard from '../../components/cards/InfoCard'
 import {AppIcon} from '../../components/misc/icons'
 import useRoute from '../../components/routing/useRoute'
 import {App} from '../../models/configModels'
@@ -14,7 +14,7 @@ export default function AppCard({app, pinned, onPin}: AppCardProps) {
   const {navigate} = useRoute()
 
   return (
-    <PinCard
+    <InfoCard
       title={app.label}
       height={145}
       subheader={app.category}

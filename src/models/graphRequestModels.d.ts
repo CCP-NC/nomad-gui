@@ -5,18 +5,147 @@
  * and run json-schema-to-typescript to regenerate this file.
  */
 
-export type Name = "*";
-export type FirstName = "*";
-export type LastName = "*";
-export type Email = "*";
 export type Affiliation = "*";
 export type AffiliationAddress = "*";
-export type UserId = "*";
-export type Username = "*";
+export type Email = "*";
+export type FirstName = "*";
+export type LastName = "*";
+export type Name = "*";
 export type Created = "*";
-export type RepoUserId = "*";
 export type IsAdmin = "*";
 export type IsOasisAdmin = "*";
+export type RepoUserId = "*";
+export type UserId = "*";
+export type Username = "*";
+/**
+ *
+ *         The name of the current field, either a quantity or a subsection.
+ *         This may differ from the key in the query as the key may contain indices.
+ *         This is for internal use and is automatically set by the `RequestConfig` class.
+ *         User should NOT set this field.
+ *
+ */
+export type PropertyName = string;
+/**
+ *
+ *         Indicate whether to include or exclude the current quantity/section.
+ *         References can be resolved using `resolved`.
+ *         The `*` is a shortcut of `plain`.
+ *
+ */
+export type DirectiveType = "plain" | "resolved";
+/**
+ *
+ *         A list of patterns to match the quantities and subsections of the current section.
+ *         The quantities/sections that match the include patterns AND do not match the include patterns are included.
+ *         Only one of `include` and `exclude` can be set.
+ *
+ */
+export type Include = string[];
+/**
+ *
+ *         A list of patterns to match the quantities and subsections of the current section.
+ *         The quantities/sections that match the include patterns AND do not match the include patterns are included.
+ *         Only one of `include` and `exclude` can be set.
+ *
+ */
+export type Exclude = string[];
+/**
+ *
+ *         Indicate the maximum depth to be retrieved for the current section.
+ *         If `None`, the depth is unlimited.
+ *         This option does not apply to primitive quantities, which are always retrieved.
+ *
+ */
+export type Depth = number;
+/**
+ *
+ *         Indicate the maximum depth to be resolved for references.
+ *         If `None`, the depth is unlimited.
+ *
+ */
+export type ResolveDepth = number;
+export type ResolveType = "upload" | "user" | "dataset" | "entry";
+/**
+ *
+ *         Indicate the size limit of lists. If assigned, lists longer than this limit will be ignored.
+ *
+ */
+export type MaxListSize = number;
+/**
+ *
+ *         Indicate the size limit of dictionaries. If assigned, dictionaries larger than this limit will be ignored.
+ *
+ */
+export type MaxDictSize = number;
+/**
+ *
+ *         Indicate whether to resolve references in-place.
+ *         Deprecated, always set to `False`.
+ *         If `false`, the reference string will be kept unchanged.
+ *         The resolved quantity/section will be placed in the same archive.
+ *
+ */
+export type ResolveInplace = boolean;
+/**
+ *
+ *         Set to `True` to always get the whole package.
+ *         Set to `False` to definitions per section basis.
+ *
+ */
+export type ExportWholePackage = boolean;
+/**
+ *
+ *         Set to `True` to always rewrite references.
+ *         This yields a more consistent output but has a performance penalty.
+ *
+ */
+export type AlwaysRewriteReferences = boolean;
+/**
+ *
+ *         Indicate whether to include the definition of the current section.
+ *         If `default`, the default original standard definition bundled with the NOMAD will be included.
+ *         If `custom`, the custom definition will be included.
+ *         If `both`, both original and custom definitions will be included, with custom definitions taking precedence.
+ *         If `none`, no definition will be included.
+ *
+ */
+export type DefinitionType = "specialized_only" | "both" | "none";
+/**
+ *
+ *         The start and end index of the current field if it is a list.
+ *         Can be a tuple of one index: (index).
+ *         Or a tuple of two indices: (start, end), in which one of two can be `None`.
+ *         This index field can be optionally used to slice the list.
+ *
+ */
+export type Index = [unknown] | [unknown, unknown];
+/**
+ *
+ *         Indicate whether to inherit the configuration from the parent section.
+ *         This field only applies to the target section only, i.e., it does not propagate to its children.
+ *
+ */
+export type InheritFromParent = boolean;
+/**
+ *
+ *         The pagination configuration used for MongoDB search.
+ *         This setting does not propagate to its children.
+ *         For Token.ENTRIES, Token.UPLOADS and 'm_datasets', different validation rules apply.
+ *         Please refer to `DatasetPagination`, `UploadProcDataPagination`, `MetadataPagination` for details.
+ *
+ */
+export type Pagination =
+  | {
+      [k: string]: unknown;
+    }
+  | DatasetPagination
+  | EntryProcDataPagination
+  | MetadataPagination
+  | MetainfoPagination
+  | RawDirPagination
+  | UploadProcDataPagination
+  | UserGroupPagination;
 /**
  * The page size, e.g. the maximum number of items contained in one response.
  * A `page_size` of 0 will return no results.
@@ -73,64 +202,6 @@ export type Page = number;
  */
 export type PageOffset = number;
 /**
- * Search for uploads matching the given id. Multiple values can be specified.
- */
-export type UploadId = string[];
-/**
- * Search for uploads matching the given upload_name. Multiple values can be specified.
- */
-export type UploadName = string[];
-/**
- * If True, only include currently processing uploads.
- * If False, do not include currently processing uploads.
- * If unset, include everything.
- */
-export type IsProcessing = boolean;
-/**
- * If True: only include published uploads.
- * If False: only include unpublished uploads.
- * If unset: include everything.
- */
-export type IsPublished = boolean;
-/**
- * Search by the process status.
- */
-export type ProcessStatus = string;
-/**
- * If True: only include owned uploads.
- * If False: only include shared uploads.
- * If unset: include everything.
- */
-export type IsOwned = boolean;
-export type ProcessRunning = "*";
-export type CurrentProcess = "*";
-export type ProcessStatus1 = "*";
-export type LastStatusMessage = "*";
-export type Errors = "*";
-export type Warnings = "*";
-export type CompleteTime = "*";
-export type UploadId1 = "*";
-export type UploadName1 = "*";
-export type UploadCreateTime = "*";
-export type Coauthors = "*";
-export type CoauthorGroups = "*";
-export type Reviewers = "*";
-export type ReviewerGroups = "*";
-export type Writers = "*";
-export type WriterGroups = "*";
-export type Viewers = "*";
-export type ViewerGroups = "*";
-export type Published = "*";
-export type PublishedTo = "*";
-export type PublishTime = "*";
-export type WithEmbargo = "*";
-export type EmbargoLength = "*";
-export type License = "*";
-export type NEntries = "*";
-export type UploadFilesServerPath = "*";
-export type ProcessingSuccessful = "*";
-export type ProcessingFailed = "*";
-/**
  * The page size, e.g. the maximum number of items contained in one response.
  * A `page_size` of 0 will return no results.
  */
@@ -181,164 +252,19 @@ export type Page1 = number;
  * **NOTE #2**: Only one, `page`, `page_offset` or `page_after_value`, can be used.
  */
 export type PageOffset1 = number;
-export type ProcessRunning1 = "*";
-export type CurrentProcess1 = "*";
-export type ProcessStatus2 = "*";
-export type LastStatusMessage1 = "*";
-export type Errors1 = "*";
-export type Warnings1 = "*";
-export type CompleteTime1 = "*";
-export type EntryId = "*";
-export type EntryCreateTime = "*";
-export type MainfilePath = "*";
-export type MainfileKey = "*";
-export type UploadId2 = "*";
-export type ParserName = "*";
-export type MIs = "File";
-/**
- *
- *         The name of the current field, either a quantity or a subsection.
- *         This may differ from the key in the query as the key may contain indices.
- *         This is for internal use and is automatically set by the `RequestConfig` class.
- *         User should NOT set this field.
- *
- */
-export type PropertyName = string;
-/**
- *
- *         Indicate whether to include or exclude the current quantity/section.
- *         References can be resolved using `resolved`.
- *         The `*` is a shortcut of `plain`.
- *
- */
-export type DirectiveType = "plain" | "resolved";
-/**
- *
- *         A list of patterns to match the quantities and subsections of the current section.
- *         The quantities/sections that match the include patterns AND do not match the include patterns are included.
- *         Only one of `include` and `exclude` can be set.
- *
- */
-export type Include = string[];
-/**
- *
- *         A list of patterns to match the quantities and subsections of the current section.
- *         The quantities/sections that match the include patterns AND do not match the include patterns are included.
- *         Only one of `include` and `exclude` can be set.
- *
- */
-export type Exclude = string[];
-/**
- *
- *         Indicate the maximum depth to be retrieved for the current section.
- *         If `None`, the depth is unlimited.
- *         This option does not apply to primitive quantities, which are always retrieved.
- *
- */
-export type Depth = number;
-/**
- *
- *         Indicate the maximum depth to be resolved for references.
- *         If `None`, the depth is unlimited.
- *
- */
-export type ResolveDepth = number;
-/**
- *
- *         Indicate how the current data should be interpreted.
- *         This option does not affect normal quantities/sections and should be left unassigned in most cases.
- *         If a value is assigned, for example `upload`, the target data will be treated as an upload id and
- *         the corresponding information will be retrieved.
- *         The original data will be left as it is if the assigned resolve type cannot find additional information.
- *
- */
-export type ResolveType = "upload" | "user" | "dataset" | "entry";
-/**
- *
- *         Indicate the size limit of lists. If assigned, lists longer than this limit will be ignored.
- *
- */
-export type MaxListSize = number;
-/**
- *
- *         Indicate the size limit of dictionaries. If assigned, dictionaries larger than this limit will be ignored.
- *
- */
-export type MaxDictSize = number;
-/**
- *
- *         Indicate whether to resolve references in-place.
- *         Deprecated, always set to `False`.
- *         If `false`, the reference string will be kept unchanged.
- *         The resolved quantity/section will be placed in the same archive.
- *
- */
-export type ResolveInplace = boolean;
-/**
- *
- *         Set to `True` to always get the whole package.
- *         Set to `False` to definitions per section basis.
- *
- */
-export type ExportWholePackage = boolean;
-/**
- *
- *         Set to `True` to always rewrite references.
- *         This yields a more consistent output but has a performance penalty.
- *
- */
-export type AlwaysRewriteReferences = boolean;
-/**
- *
- *         Indicate whether to include the definition of the current section.
- *         If `default`, the default original standard definition bundled with the NOMAD will be included.
- *         If `custom`, the custom definition will be included.
- *         If `both`, both original and custom definitions will be included, with custom definitions taking precedence.
- *         If `none`, no definition will be included.
- *
- */
-export type DefinitionType = "specialized_only" | "both" | "none";
-/**
- *
- *         The start and end index of the current field if it is a list.
- *         Can be a tuple of one index: (index).
- *         Or a tuple of two indices: (start, end), in which one of two can be `None`.
- *         This index field can be optionally used to slice the list, but the indices in key name has a higher priority.
- *
- */
-export type Index = [unknown] | [unknown, unknown];
-/**
- *
- *         Indicate whether to inherit the configuration from the parent section.
- *         This field only applies to the target section only, i.e., it does not propagate to its children.
- *
- */
-export type InheritFromParent = boolean;
-/**
- *
- *         The pagination configuration used for MongoDB search.
- *         This setting does not propagate to its children.
- *         For Token.ENTRIES, Token.UPLOADS and 'm_datasets', different validation rules apply.
- *         Please refer to `DatasetPagination`, `UploadProcDataPagination`, `MetadataPagination` for details.
- *
- */
-export type Pagination =
-  | {}
-  | DatasetPagination
-  | EntryProcDataPagination
-  | MetadataPagination
-  | MetainfoPagination
-  | RawDirPagination
-  | UploadProcDataPagination
-  | UserGroupPagination;
 /**
  * The page size, e.g. the maximum number of items contained in one response.
  * A `page_size` of 0 will return no results.
  */
 export type PageSize2 = number;
 /**
- * The results are ordered by the values of this field. If omitted, default
- * ordering is applied.
+ * The results are ordered by the values of this field. You can order
+ * by any indexed scalar value, or one following two special fields:
+ *
+ *  - `_score`: Sorts by relevance score.
+ *  - `_doc`: Use when sorting does not matter, gives the best performance.
+ *
+ * If omitted, default ordering is applied.
  */
 export type OrderBy2 = string;
 /**
@@ -359,27 +285,20 @@ export type OrderBy2 = string;
  */
 export type PageAfterValue2 = string;
 /**
- * The number of the page (1-based). When provided in a request, this attribute
- * can be used instead of `page_after_value` to jump to a particular results page.
+ * For simple, index-based pagination, this should contain the number of the
+ * requested page (1-based). When provided in a request, this attribute can be
+ * used instead of `page_after_value` to jump to a particular results page.
  *
- * **NOTE #1**: the option to request pages by submitting the `page` number is
- * limited. There are api calls where this attribute cannot be used for indexing,
- * or where it can only be used partially. **If you want to just iterate through
- * all the results, always use the `page_after_value` and `next_page_after_value`!**
- *
- * **NOTE #2**: Only one, `page`, `page_offset` or `page_after_value`, can be used.
+ * However, you can only retrieve up to the 10.000th entry with a page number.
+ * Only one, `page`, `page_offset` or `page_after_value`, can be used.
  */
 export type Page2 = number;
 /**
- * The number of skipped entries. When provided in a request, this attribute
- * can be used instead of `page_after_value` to jump to a particular results page.
+ * Return the page that follows the given number of entries. Overwrites
+ * `page` and `page_after_value`.
  *
- * **NOTE #1**: the option to request pages by submitting the `page_offset` number is
- * limited. There are api calls where this attribute cannot be used for indexing,
- * or where it can only be used partially. **If you want to just iterate through
- * all the results, always use the `page_after_value` and `next_page_after_value`!**
- *
- * **NOTE #2**: Only one, `page`, `page_offset` or `page_after_value`, can be used.
+ * However, you can only retrieve up to the 10.000th entry.
+ * Only one, `page`, `page_offset` or `page_after_value`, can be used.
  */
 export type PageOffset2 = number;
 /**
@@ -388,13 +307,8 @@ export type PageOffset2 = number;
  */
 export type PageSize3 = number;
 /**
- * The results are ordered by the values of this field. You can order
- * by any indexed scalar value, or one following two special fields:
- *
- *  - `_score`: Sorts by relevance score.
- *  - `_doc`: Use when sorting does not matter, gives the best performance.
- *
- * If omitted, default ordering is applied.
+ * The results are ordered by the values of this field. If omitted, default
+ * ordering is applied.
  */
 export type OrderBy3 = string;
 /**
@@ -415,20 +329,27 @@ export type OrderBy3 = string;
  */
 export type PageAfterValue3 = string;
 /**
- * For simple, index-based pagination, this should contain the number of the
- * requested page (1-based). When provided in a request, this attribute can be
- * used instead of `page_after_value` to jump to a particular results page.
+ * The number of the page (1-based). When provided in a request, this attribute
+ * can be used instead of `page_after_value` to jump to a particular results page.
  *
- * However, you can only retrieve up to the 10.000th entry with a page number.
- * Only one, `page`, `page_offset` or `page_after_value`, can be used.
+ * **NOTE #1**: the option to request pages by submitting the `page` number is
+ * limited. There are api calls where this attribute cannot be used for indexing,
+ * or where it can only be used partially. **If you want to just iterate through
+ * all the results, always use the `page_after_value` and `next_page_after_value`!**
+ *
+ * **NOTE #2**: Only one, `page`, `page_offset` or `page_after_value`, can be used.
  */
 export type Page3 = number;
 /**
- * Return the page that follows the given number of entries. Overwrites
- * `page` and `page_after_value`.
+ * The number of skipped entries. When provided in a request, this attribute
+ * can be used instead of `page_after_value` to jump to a particular results page.
  *
- * However, you can only retrieve up to the 10.000th entry.
- * Only one, `page`, `page_offset` or `page_after_value`, can be used.
+ * **NOTE #1**: the option to request pages by submitting the `page_offset` number is
+ * limited. There are api calls where this attribute cannot be used for indexing,
+ * or where it can only be used partially. **If you want to just iterate through
+ * all the results, always use the `page_after_value` and `next_page_after_value`!**
+ *
+ * **NOTE #2**: Only one, `page`, `page_offset` or `page_after_value`, can be used.
  */
 export type PageOffset3 = number;
 /**
@@ -595,7 +516,16 @@ export type PageOffset6 = number;
  *         For Token.GROUPS, the query is used in mongo search. It must comply with `UserGroupQuery`.
  *
  */
-export type Query = {} | DatasetQuery | EntryQuery | Metadata | MetainfoQuery | UploadProcDataQuery | UserGroupQuery;
+export type Query =
+  | {
+      [k: string]: unknown;
+    }
+  | DatasetQuery
+  | EntryQuery
+  | Metadata
+  | MetainfoQuery
+  | UploadProcDataQuery
+  | UserGroupQuery;
 export type DatasetId = string;
 export type DatasetName = string;
 export type UserId1 = string[];
@@ -613,7 +543,7 @@ export type Mainfile = string[];
  *     Provide a list of regex patterns to match the parser names. Case sensitive.
  *
  */
-export type ParserName1 = string[];
+export type ParserName = string[];
 /**
  *
  *     Provide a list of regex patterns to match the references. Case sensitive.
@@ -737,7 +667,9 @@ export type Query1 =
         | Any_
         | All
         | None_
-        | {};
+        | {
+            [k: string]: unknown;
+          };
     };
 export type Not1 =
   | And
@@ -756,7 +688,9 @@ export type Not1 =
         | Any_
         | All
         | None_
-        | {};
+        | {
+            [k: string]: unknown;
+          };
     };
 export type Prefix1 = string;
 export type Query2 =
@@ -776,7 +710,9 @@ export type Query2 =
         | Any_
         | All
         | None_
-        | {};
+        | {
+            [k: string]: unknown;
+          };
     };
 export type Name1 = string;
 export type Value =
@@ -788,7 +724,9 @@ export type Value =
   | Any_
   | All
   | None_
-  | {};
+  | {
+      [k: string]: unknown;
+    };
 export type Lt = number | string;
 export type Lte = number | string;
 export type Gt = number | string;
@@ -815,7 +753,9 @@ export type Or1 = (
         | Any_
         | All
         | None_
-        | {};
+        | {
+            [k: string]: unknown;
+          };
     }
 )[];
 export type And1 = (
@@ -837,7 +777,9 @@ export type And1 = (
         | Any_
         | All
         | None_
-        | {};
+        | {
+            [k: string]: unknown;
+          };
     }
 )[];
 /**
@@ -1101,6 +1043,36 @@ export type ExcludeFromSearch4 = boolean;
  */
 export type Metrics4 = string[];
 /**
+ * Search for uploads matching the given id. Multiple values can be specified.
+ */
+export type UploadId = string[];
+/**
+ * Search for uploads matching the given upload_name. Multiple values can be specified.
+ */
+export type UploadName = string[];
+/**
+ * If True, only include currently processing uploads.
+ * If False, do not include currently processing uploads.
+ * If unset, include everything.
+ */
+export type IsProcessing = boolean;
+/**
+ * If True: only include published uploads.
+ * If False: only include unpublished uploads.
+ * If unset: include everything.
+ */
+export type IsPublished = boolean;
+/**
+ * Search by the process status.
+ */
+export type ProcessStatus = string;
+/**
+ * If True: only include owned uploads.
+ * If False: only include shared uploads.
+ * If unset: include everything.
+ */
+export type IsOwned = boolean;
+/**
  * Search groups by their full id (scalar or list).
  */
 export type GroupId = string | string[];
@@ -1112,19 +1084,61 @@ export type UserId2 = string;
  * Search groups by parts of their name.
  */
 export type SearchTerms = string;
+export type ProcessRunning = "*";
+export type CurrentProcess = "*";
+export type ProcessStatus1 = "*";
+export type LastStatusMessage = "*";
+export type Errors = "*";
+export type Warnings = "*";
+export type CompleteTime = "*";
+export type UploadId1 = "*";
+export type UploadName1 = "*";
+export type UploadCreateTime = "*";
+export type Coauthors = "*";
+export type CoauthorGroups = "*";
+export type Reviewers = "*";
+export type ReviewerGroups = "*";
+export type Writers = "*";
+export type WriterGroups = "*";
+export type Viewers = "*";
+export type ViewerGroups = "*";
+export type Published = "*";
+export type PublishedTo = "*";
+export type PublishTime = "*";
+export type WithEmbargo = "*";
+export type EmbargoLength = "*";
+export type License = "*";
+export type NEntries = "*";
+export type UploadFilesServerPath = "*";
+export type ProcessingSuccessful = "*";
+export type ProcessingFailed = "*";
+export type ProcessRunning1 = "*";
+export type CurrentProcess1 = "*";
+export type ProcessStatus2 = "*";
+export type LastStatusMessage1 = "*";
+export type Errors1 = "*";
+export type Warnings1 = "*";
+export type CompleteTime1 = "*";
+export type EntryId = "*";
+export type EntryCreateTime = "*";
+export type MainfilePath = "*";
+export type MainfileKey = "*";
+export type UploadId2 = "*";
+export type ParserName1 = "*";
+export type MIs = "File";
 export type Path = "*";
 export type Size2 = "*";
 export type MIs1 = "Directory";
 export type MDef = "*";
 export type MDefId = "*";
+export type DatasetCreateTime = "*";
 export type DatasetId1 = "*";
+export type DatasetModifiedTime = "*";
 export type DatasetName1 = "*";
-export type UserId3 = "*";
+export type DatasetType1 = "*";
 export type Doi1 = "*";
 export type Pid = "*";
-export type DatasetCreateTime = "*";
-export type DatasetModifiedTime = "*";
-export type DatasetType1 = "*";
+export type UserId3 = "*";
 export type GroupId1 = "*";
 export type GroupName = "*";
 export type Members = "*";
@@ -1142,127 +1156,22 @@ export interface UsersRequest {
   [k: string]: UserRequest | "*";
 }
 export interface UserRequest {
-  name?: Name;
-  first_name?: FirstName;
-  last_name?: LastName;
-  email?: Email;
   affiliation?: Affiliation;
   affiliation_address?: AffiliationAddress;
-  user_id?: UserId;
-  username?: Username;
+  email?: Email;
+  first_name?: FirstName;
+  last_name?: LastName;
+  name?: Name;
   created?: Created;
-  repo_user_id?: RepoUserId;
   is_admin?: IsAdmin;
   is_oasis_admin?: IsOasisAdmin;
-  uploads?: UploadsRequest;
-  datasets?: DatasetsRequest;
-}
-export interface UploadsRequest {
-  m_request?: UploadRequestOptions;
-  [k: string]: UploadRequest | "*" | UploadRequestOptions;
-}
-export interface UploadRequestOptions {
-  pagination?: UploadProcDataPagination;
-  query?: UploadProcDataQuery;
-}
-export interface UploadProcDataPagination {
-  page_size?: PageSize;
-  order_by?: OrderBy;
-  /**
-   * The ordering direction of the results based on `order_by`. Its either
-   * ascending `asc` or descending `desc`. Default is `asc`.
-   */
-  order?: Direction;
-  page_after_value?: PageAfterValue;
-  page?: Page;
-  page_offset?: PageOffset;
-}
-export interface UploadProcDataQuery {
-  upload_id?: UploadId;
-  upload_name?: UploadName;
-  is_processing?: IsProcessing;
-  is_published?: IsPublished;
-  process_status?: ProcessStatus;
-  is_owned?: IsOwned;
-}
-export interface UploadRequest {
-  process_running?: ProcessRunning;
-  current_process?: CurrentProcess;
-  process_status?: ProcessStatus1;
-  last_status_message?: LastStatusMessage;
-  errors?: Errors;
-  warnings?: Warnings;
-  complete_time?: CompleteTime;
-  upload_id?: UploadId1;
-  upload_name?: UploadName1;
-  upload_create_time?: UploadCreateTime;
-  main_author?: UserRequest;
-  coauthors?: Coauthors;
-  coauthor_groups?: CoauthorGroups;
-  reviewers?: Reviewers;
-  reviewer_groups?: ReviewerGroups;
-  writers?: Writers;
-  writer_groups?: WriterGroups;
-  viewers?: Viewers;
-  viewer_groups?: ViewerGroups;
-  published?: Published;
-  published_to?: PublishedTo;
-  publish_time?: PublishTime;
-  with_embargo?: WithEmbargo;
-  embargo_length?: EmbargoLength;
-  license?: License;
-  n_entries?: NEntries;
-  upload_files_server_path?: UploadFilesServerPath;
-  processing_successful?: ProcessingSuccessful;
-  processing_failed?: ProcessingFailed;
-  entries?: EntriesRequest;
-  files?: DirectoryRequest;
-}
-export interface EntriesRequest {
-  m_request?: EntriesRequestOptions;
-  [k: string]: EntryRequest | "*" | EntriesRequestOptions;
-}
-export interface EntriesRequestOptions {
-  pagination?: EntryProcDataPagination;
-}
-export interface EntryProcDataPagination {
-  page_size?: PageSize1;
-  order_by?: OrderBy1;
-  /**
-   * The ordering direction of the results based on `order_by`. Its either
-   * ascending `asc` or descending `desc`. Default is `asc`.
-   */
-  order?: Direction;
-  page_after_value?: PageAfterValue1;
-  page?: Page1;
-  page_offset?: PageOffset1;
-}
-export interface EntryRequest {
-  process_running?: ProcessRunning1;
-  current_process?: CurrentProcess1;
-  process_status?: ProcessStatus2;
-  last_status_message?: LastStatusMessage1;
-  errors?: Errors1;
-  warnings?: Warnings1;
-  complete_time?: CompleteTime1;
-  entry_id?: EntryId;
-  entry_create_time?: EntryCreateTime;
-  mainfile_path?: MainfilePath;
-  mainfile_key?: MainfileKey;
-  upload_id?: UploadId2;
-  parser_name?: ParserName;
-  mainfile?: FileRequest;
-  upload?: UploadRequest;
-  archive?: MSectionRequest;
-  metadata?: EntryMetadataRequest;
-}
-export interface FileRequest {
-  m_is?: MIs;
+  repo_user_id?: RepoUserId;
+  user_id?: UserId;
+  username?: Username;
   m_request?: RequestConfig;
-  path?: Path;
-  size?: Size2;
-  entry?: EntryRequest;
-  parent?: DirectoryRequest;
+  uploads?: UploadsRequest;
+  entries?: EntriesRequest;
+  datasets?: DatasetsRequest;
 }
 /**
  * A class to represent the query configuration.
@@ -1279,6 +1188,15 @@ export interface RequestConfig {
   exclude?: Exclude;
   depth?: Depth;
   resolve_depth?: ResolveDepth;
+  /**
+   *
+   *         Indicate how the current data should be interpreted.
+   *         This option does not affect normal quantities/sections and should be left unassigned in most cases.
+   *         If a value is assigned, for example `upload`, the target data will be treated as an upload id and
+   *         the corresponding information will be retrieved.
+   *         The original data will be left as it is if the assigned resolve type cannot find additional information.
+   *
+   */
   resolve_type?: ResolveType;
   max_list_size?: MaxListSize;
   max_dict_size?: MaxDictSize;
@@ -1292,6 +1210,30 @@ export interface RequestConfig {
   query?: Query;
 }
 export interface DatasetPagination {
+  page_size?: PageSize;
+  order_by?: OrderBy;
+  /**
+   * The ordering direction of the results based on `order_by`. Its either
+   * ascending `asc` or descending `desc`. Default is `asc`.
+   */
+  order?: Direction;
+  page_after_value?: PageAfterValue;
+  page?: Page;
+  page_offset?: PageOffset;
+}
+export interface EntryProcDataPagination {
+  page_size?: PageSize1;
+  order_by?: OrderBy1;
+  /**
+   * The ordering direction of the results based on `order_by`. Its either
+   * ascending `asc` or descending `desc`. Default is `asc`.
+   */
+  order?: Direction;
+  page_after_value?: PageAfterValue1;
+  page?: Page1;
+  page_offset?: PageOffset1;
+}
+export interface MetadataPagination {
   page_size?: PageSize2;
   order_by?: OrderBy2;
   /**
@@ -1303,7 +1245,7 @@ export interface DatasetPagination {
   page?: Page2;
   page_offset?: PageOffset2;
 }
-export interface MetadataPagination {
+export interface MetainfoPagination {
   page_size?: PageSize3;
   order_by?: OrderBy3;
   /**
@@ -1315,7 +1257,7 @@ export interface MetadataPagination {
   page?: Page3;
   page_offset?: PageOffset3;
 }
-export interface MetainfoPagination {
+export interface RawDirPagination {
   page_size?: PageSize4;
   order_by?: OrderBy4;
   /**
@@ -1327,7 +1269,7 @@ export interface MetainfoPagination {
   page?: Page4;
   page_offset?: PageOffset4;
 }
-export interface RawDirPagination {
+export interface UploadProcDataPagination {
   page_size?: PageSize5;
   order_by?: OrderBy5;
   /**
@@ -1361,7 +1303,7 @@ export interface DatasetQuery {
 }
 export interface EntryQuery {
   mainfile?: Mainfile;
-  parser_name?: ParserName1;
+  parser_name?: ParserName;
   references?: References;
 }
 export interface Metadata {
@@ -1628,10 +1570,93 @@ export interface StatisticsAggregation {
   metrics?: Metrics4;
 }
 export interface MetainfoQuery {}
+export interface UploadProcDataQuery {
+  upload_id?: UploadId;
+  upload_name?: UploadName;
+  is_processing?: IsProcessing;
+  is_published?: IsPublished;
+  process_status?: ProcessStatus;
+  is_owned?: IsOwned;
+}
 export interface UserGroupQuery {
   group_id?: GroupId;
   user_id?: UserId2;
   search_terms?: SearchTerms;
+}
+export interface UploadsRequest {
+  m_request?: UploadRequestOptions;
+  [k: string]: UploadRequest | "*" | UploadRequestOptions;
+}
+export interface UploadRequestOptions {
+  pagination?: UploadProcDataPagination;
+  query?: UploadProcDataQuery;
+}
+export interface UploadRequest {
+  process_running?: ProcessRunning;
+  current_process?: CurrentProcess;
+  process_status?: ProcessStatus1;
+  last_status_message?: LastStatusMessage;
+  errors?: Errors;
+  warnings?: Warnings;
+  complete_time?: CompleteTime;
+  upload_id?: UploadId1;
+  upload_name?: UploadName1;
+  upload_create_time?: UploadCreateTime;
+  main_author?: UserRequest;
+  coauthors?: Coauthors;
+  coauthor_groups?: CoauthorGroups;
+  reviewers?: Reviewers;
+  reviewer_groups?: ReviewerGroups;
+  writers?: Writers;
+  writer_groups?: WriterGroups;
+  viewers?: Viewers;
+  viewer_groups?: ViewerGroups;
+  published?: Published;
+  published_to?: PublishedTo;
+  publish_time?: PublishTime;
+  with_embargo?: WithEmbargo;
+  embargo_length?: EmbargoLength;
+  license?: License;
+  n_entries?: NEntries;
+  upload_files_server_path?: UploadFilesServerPath;
+  processing_successful?: ProcessingSuccessful;
+  processing_failed?: ProcessingFailed;
+  entries?: EntriesRequest;
+  files?: DirectoryRequest;
+}
+export interface EntriesRequest {
+  m_request?: EntriesRequestOptions;
+  [k: string]: EntryRequest | "*" | EntriesRequestOptions;
+}
+export interface EntriesRequestOptions {
+  pagination?: EntryProcDataPagination;
+}
+export interface EntryRequest {
+  process_running?: ProcessRunning1;
+  current_process?: CurrentProcess1;
+  process_status?: ProcessStatus2;
+  last_status_message?: LastStatusMessage1;
+  errors?: Errors1;
+  warnings?: Warnings1;
+  complete_time?: CompleteTime1;
+  entry_id?: EntryId;
+  entry_create_time?: EntryCreateTime;
+  mainfile_path?: MainfilePath;
+  mainfile_key?: MainfileKey;
+  upload_id?: UploadId2;
+  parser_name?: ParserName1;
+  mainfile?: FileRequest;
+  upload?: UploadRequest;
+  archive?: MSectionRequest;
+  metadata?: EntryMetadataRequest;
+}
+export interface FileRequest {
+  m_is?: MIs;
+  m_request?: RequestConfig;
+  path?: Path;
+  size?: Size2;
+  entry?: EntryRequest;
+  parent?: DirectoryRequest;
 }
 export interface DirectoryRequest {
   m_is?: MIs1;
@@ -1662,14 +1687,14 @@ export interface DatasetRequestOptions {
   query?: DatasetQuery;
 }
 export interface DatasetRequest {
+  dataset_create_time?: DatasetCreateTime;
   dataset_id?: DatasetId1;
+  dataset_modified_time?: DatasetModifiedTime;
   dataset_name?: DatasetName1;
-  user_id?: UserId3;
+  dataset_type?: DatasetType1;
   doi?: Doi1;
   pid?: Pid;
-  dataset_create_time?: DatasetCreateTime;
-  dataset_modified_time?: DatasetModifiedTime;
-  dataset_type?: DatasetType1;
+  user_id?: UserId3;
 }
 export interface SearchRequest {
   m_request?: SearchRequestOptions;

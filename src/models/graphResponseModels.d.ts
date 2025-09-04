@@ -8,18 +8,18 @@
 export type MErrors = Error[];
 export type ErrorType = string;
 export type Message = string;
-export type Name = string;
-export type FirstName = string;
-export type LastName = string;
-export type Email = string;
 export type Affiliation = string;
 export type AffiliationAddress = string;
-export type UserId = string;
-export type Username = string;
+export type Email = string;
+export type FirstName = string;
+export type LastName = string;
+export type Name = string;
 export type Created = string;
-export type RepoUserId = string;
 export type IsAdmin = boolean;
 export type IsOasisAdmin = boolean;
+export type RepoUserId = string;
+export type UserId = string;
+export type Username = string;
 /**
  * The page size, e.g. the maximum number of items contained in one response.
  * A `page_size` of 0 will return no results.
@@ -193,14 +193,14 @@ export type DatasetType = string;
 export type Doi = string;
 export type Prefix = string;
 export type MErrors7 = Error[];
+export type DatasetCreateTime = string;
 export type DatasetId1 = string;
+export type DatasetModifiedTime = string;
 export type DatasetName1 = string;
-export type UserId2 = string;
+export type DatasetType1 = string;
 export type Doi1 = string;
 export type Pid = string;
-export type DatasetCreateTime = string;
-export type DatasetModifiedTime = string;
-export type DatasetType1 = string;
+export type UserId2 = string;
 /**
  * The `owner` allows to limit the scope of the search based on entry ownership.
  * This is useful if you only want to search among all publicly downloadable
@@ -318,7 +318,9 @@ export type Query =
         | Any_
         | All
         | None_
-        | {};
+        | {
+            [k: string]: unknown;
+          };
     };
 export type Not1 =
   | And
@@ -337,7 +339,9 @@ export type Not1 =
         | Any_
         | All
         | None_
-        | {};
+        | {
+            [k: string]: unknown;
+          };
     };
 export type Prefix1 = string;
 export type Query1 =
@@ -357,7 +361,9 @@ export type Query1 =
         | Any_
         | All
         | None_
-        | {};
+        | {
+            [k: string]: unknown;
+          };
     };
 export type Name1 = string;
 export type Value =
@@ -369,7 +375,9 @@ export type Value =
   | Any_
   | All
   | None_
-  | {};
+  | {
+      [k: string]: unknown;
+    };
 export type Lt = number | string;
 export type Lte = number | string;
 export type Gt = number | string;
@@ -396,7 +404,9 @@ export type Or1 = (
         | Any_
         | All
         | None_
-        | {};
+        | {
+            [k: string]: unknown;
+          };
     }
 )[];
 export type And1 = (
@@ -418,7 +428,9 @@ export type And1 = (
         | Any_
         | All
         | None_
-        | {};
+        | {
+            [k: string]: unknown;
+          };
     }
 )[];
 /**
@@ -483,7 +495,9 @@ export type Size2 = number;
 /**
  * The entries that were requested for each value.
  */
-export type Entries = {}[];
+export type Entries = {
+  [k: string]: unknown;
+}[];
 /**
  * The amount of entries with this value.
  */
@@ -661,7 +675,9 @@ export type Data5 = {
  * The entries data as a list. Each item is a dictionary with the metadata for each
  * entry.
  */
-export type Data6 = {}[];
+export type Data6 = {
+  [k: string]: unknown;
+}[];
 export type Curl = string;
 export type Requests = string;
 export type NomadLab = string;
@@ -703,19 +719,20 @@ export interface Error {
   message: Message;
 }
 export interface UserResponse {
-  name?: Name;
-  first_name?: FirstName;
-  last_name?: LastName;
-  email?: Email;
   affiliation?: Affiliation;
   affiliation_address?: AffiliationAddress;
-  user_id?: UserId;
-  username?: Username;
+  email?: Email;
+  first_name?: FirstName;
+  last_name?: LastName;
+  name?: Name;
   created?: Created;
-  repo_user_id?: RepoUserId;
   is_admin?: IsAdmin;
   is_oasis_admin?: IsOasisAdmin;
+  repo_user_id?: RepoUserId;
+  user_id?: UserId;
+  username?: Username;
   uploads?: UploadsResponse;
+  entries?: EntriesResponse;
   datasets?: DatasetsResponse;
 }
 export interface UploadsResponse {
@@ -863,14 +880,14 @@ export interface DatasetQuery {
   prefix?: Prefix;
 }
 export interface DatasetResponse {
+  dataset_create_time?: DatasetCreateTime;
   dataset_id?: DatasetId1;
+  dataset_modified_time?: DatasetModifiedTime;
   dataset_name?: DatasetName1;
-  user_id?: UserId2;
+  dataset_type?: DatasetType1;
   doi?: Doi1;
   pid?: Pid;
-  dataset_create_time?: DatasetCreateTime;
-  dataset_modified_time?: DatasetModifiedTime;
-  dataset_type?: DatasetType1;
+  user_id?: UserId2;
 }
 export interface SearchResponse {
   m_response?: SearchResponseOptions;

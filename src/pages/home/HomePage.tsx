@@ -2,6 +2,7 @@ import {
   Accordion,
   AccordionDetails,
   AccordionSummary,
+  Box,
   Button,
   Card,
   CardContent,
@@ -11,26 +12,22 @@ import {
   DialogContent,
   DialogTitle,
   Grid2 as Grid,
+  Link,
   ListItem,
   Skeleton,
   Stack,
   Typography,
   styled,
+  useTheme,
 } from '@mui/material'
 import {useCallback, useMemo, useState} from 'react'
 
 import CardGrid from '../../components/cards/CardGrid'
 import {CardSkeletons} from '../../components/cards/CardSkeletons'
-import InfoCard from '../../components/cards/InfoCard'
 import StatCard from '../../components/cards/StatCard'
 import JsonViewer from '../../components/fileviewer/JsonViewer'
 import Markdown from '../../components/markdown/Markdown'
-import {
-  CodeIcon,
-  DocumentationIcon,
-  ExpandMoreIcon,
-  MailIcon,
-} from '../../components/misc/icons'
+import {ExpandMoreIcon} from '../../components/misc/icons'
 import {RecentPage} from '../../components/navigation/RecentNav'
 import Page, {PageTitle} from '../../components/page/Page'
 import config from '../../config'
@@ -226,9 +223,9 @@ function DistributionSection({info}: {info?: InfoModel}) {
     info.plugin_entry_points?.forEach((entryPoint) => {
       let category: string | undefined
       if ('entry_point_type' in entryPoint) {
-        category = entryPoint.entry_point_type
+        category = entryPoint.entry_point_type as string
       } else if ('plugin_type' in entryPoint) {
-        category = entryPoint.plugin_type
+        category = entryPoint.plugin_type as string
       }
 
       if (!category) {
@@ -272,7 +269,7 @@ function DistributionSection({info}: {info?: InfoModel}) {
           <ChipAccordion
             title='Plugin Packages'
             data={info?.plugin_packages?.map((pkg) => ({
-              label: pkg.name,
+              label: pkg.name as string,
               onClick: () => {
                 setInfoDialogData(pkg)
                 setTitle('Plugin Package Details')
@@ -293,7 +290,7 @@ function DistributionSection({info}: {info?: InfoModel}) {
                   key={i}
                   title={categoryTitle}
                   data={entryPoints.map((entryPoint) => ({
-                    label: entryPoint.name || `id:${entryPoint.id}`,
+                    label: (entryPoint.name as string) || `id:${entryPoint.id}`,
                     onClick: () => {
                       setInfoDialogData(entryPoint)
                       setTitle(categoryTitle)
@@ -330,16 +327,44 @@ function DistributionSection({info}: {info?: InfoModel}) {
 
 export default function Index() {
   const {data} = useInfo()
+  const theme = useTheme()
 
   return (
-    <Page>
-      <PageTitle title='NOMAD' actions={<FrontPageTitleActions />} />
+    <Page
+      footer={
+        config?.meta?.footer_links &&
+        config?.meta?.footer_links.map((link) => (
+          <Link
+            key={link.url}
+            sx={{mx: 1}}
+            href={link.url}
+            target='_blank'
+            rel='noopener noreferrer'
+          >
+            {link.title}
+          </Link>
+        ))
+      }
+    >
+      <PageTitle
+        sx={{mt: 1}}
+        title={
+          <Box
+            component='img'
+            src={`/nomad_${theme.palette.mode}.svg`}
+            alt='NOMAD'
+            sx={{
+              display: 'block',
+              maxWidth: '200px',
+              height: 'auto',
+            }}
+          />
+        }
+        actions={<FrontPageTitleActions />}
+      />
       <Markdown content={config?.meta?.description || ''} />
-
       <RecentProjectsSection />
-
       <PinnedAppsSection />
-
       <PageTitle title='NOMAD statistics' variant='h2' sx={{mt: 3}} />
       <Stack
         direction='row'
@@ -359,31 +384,7 @@ export default function Index() {
           <CardSkeletons count={3} width={120} height={120} variant='rounded' />
         )}
       </Stack>
-
       <DistributionSection info={data} />
-
-      <PageTitle title='More information' variant='h2' sx={{mt: 3}} />
-      <CardGrid>
-        <InfoCard
-          title='Support'
-          text='If you encounter any difficulties,
-                please write to support@nomad-lab.eu.'
-          href='mailto:support@nomad-lab.eu'
-          icon={MailIcon}
-        />
-        <InfoCard
-          title='Documentation'
-          text='The in-depth documentation contains a general introduction to NOMAD.'
-          href='./docs/layout'
-          icon={DocumentationIcon}
-        />
-        <InfoCard
-          title='Source Code'
-          text="The source code for NOMAD is maintained by MPCDF's gitlab."
-          href='https://gitlab.mpcdf.mpg.de/nomad-lab/nomad-gui/'
-          icon={CodeIcon}
-        />
-      </CardGrid>
     </Page>
   )
 }

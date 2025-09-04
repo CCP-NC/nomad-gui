@@ -2,7 +2,7 @@ import {Box, CardMedia, IconButton} from '@mui/material'
 import React from 'react'
 
 import {useNorthTools} from '../../hooks/useNorthTools'
-import PinCard from '../cards/PinCard'
+import InfoCard from '../cards/InfoCard'
 import {LaunchIcon} from '../misc/icons'
 import {NorthToolButtons} from './NorthToolButtons'
 import {ToolDescriptionAction, ToolPinAction} from './ToolActions'
@@ -20,7 +20,7 @@ export const NorthToolCard = React.memo(function NorthToolCard({
   const state = toolStates[toolName]?.state
 
   return (
-    <PinCard
+    <InfoCard
       height={145}
       title={title || name}
       description={short_description}

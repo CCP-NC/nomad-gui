@@ -2,16 +2,16 @@ import {Button} from '@mui/material'
 import {fireEvent, render, screen} from '@testing-library/react'
 import {vi} from 'vitest'
 
-import PinCard, {InfoCardProps} from './PinCard'
+import InfoCard, {InfoCardProps} from './InfoCard'
 
-describe('PinCard', () => {
+describe('InfoCard', () => {
   const defaultProps: InfoCardProps = {
     title: 'Test Title',
     description: 'Test Description',
   }
 
   it('renders with minimal props', () => {
-    render(<PinCard {...defaultProps} />)
+    render(<InfoCard {...defaultProps} />)
 
     expect(screen.getByText('Test Title')).toBeInTheDocument()
     expect(screen.getByText('Test Description')).toBeInTheDocument()
@@ -23,7 +23,7 @@ describe('PinCard', () => {
     const onClick = vi.fn()
 
     render(
-      <PinCard
+      <InfoCard
         title='Full Title'
         subheader='Subheader'
         avatar={avatar}
@@ -43,7 +43,7 @@ describe('PinCard', () => {
 
   it('handles click events when onClick is provided', () => {
     const onClick = vi.fn()
-    render(<PinCard {...defaultProps} onClick={onClick} />)
+    render(<InfoCard {...defaultProps} onClick={onClick} />)
 
     const cardActionArea = screen.getByRole('button')
     fireEvent.click(cardActionArea)
@@ -52,14 +52,14 @@ describe('PinCard', () => {
   })
 
   it('disables CardActionArea when no onClick is provided', () => {
-    render(<PinCard {...defaultProps} />)
+    render(<InfoCard {...defaultProps} />)
 
     const cardActionArea = screen.getByRole('button')
     expect(cardActionArea).toBeDisabled()
   })
 
   it('does not render actions when actions prop is not provided', () => {
-    render(<PinCard {...defaultProps} />)
+    render(<InfoCard {...defaultProps} />)
 
     expect(screen.queryByTestId('card-actions')).not.toBeInTheDocument()
   })
@@ -70,7 +70,7 @@ describe('PinCard', () => {
       <Button key='2'>Action 2</Button>,
     ]
 
-    render(<PinCard {...defaultProps} actions={actions} />)
+    render(<InfoCard {...defaultProps} actions={actions} />)
 
     expect(screen.queryByTestId('card-actions')).toBeInTheDocument()
     expect(screen.getByText('Action 1')).toBeInTheDocument()
@@ -78,21 +78,21 @@ describe('PinCard', () => {
   })
 
   it('applies height prop to CardActionArea', () => {
-    render(<PinCard {...defaultProps} height='400px' />)
+    render(<InfoCard {...defaultProps} height='400px' />)
 
     const cardActionArea = screen.getByRole('button')
     expect(cardActionArea).toHaveStyle({height: '400px'})
   })
 
   it('renders without title', () => {
-    render(<PinCard description='Only description' />)
+    render(<InfoCard description='Only description' />)
 
     expect(screen.getByText('Only description')).toBeInTheDocument()
     expect(screen.queryByText('Test Title')).not.toBeInTheDocument()
   })
 
   it('renders without description', () => {
-    render(<PinCard title='Only title' />)
+    render(<InfoCard title='Only title' />)
 
     expect(screen.getByText('Only title')).toBeInTheDocument()
     expect(screen.queryByText('Test Description')).not.toBeInTheDocument()

@@ -11,6 +11,7 @@ include_filter = {
     },
     'meta': {
         'description': '*',
+        'footer_links': '*',
     },
     'services': '*',
     'ui': {

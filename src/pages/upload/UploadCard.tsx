@@ -1,4 +1,4 @@
-import PinCard from '../../components/cards/PinCard'
+import InfoCard from '../../components/cards/InfoCard'
 import {ProjectIcon} from '../../components/misc/icons'
 import useRoute from '../../components/routing/useRoute'
 import {formatRelativeDate} from '../../utils/utils'
@@ -13,7 +13,7 @@ export default function UploadCard({project}: {project: Project}) {
   const {navigate} = useRoute()
 
   return (
-    <PinCard
+    <InfoCard
       height={145}
       title={project.name || `Unnamed Project`}
       description={`Accessed ${formatRelativeDate(project.lastVisited)}`}
