@@ -7,12 +7,12 @@ import {
 } from '@mui/material/styles'
 import React, {ReactNode, useMemo, useState} from 'react'
 
+import logoSquareDark from '../../assets/nomad_logo_square_dark.svg'
+import logoSquareLight from '../../assets/nomad_logo_square_light.svg'
 import {SxProps} from '../../utils/types'
 import {NavAboutProps} from '../navigation/NavAbout'
 import {NavItemProps} from '../navigation/NavItem'
 import Link from '../routing/Link'
-import lightLogo from './nomad.png'
-import darkLogo from './nomad_dark.png'
 import {darkTheme, lightTheme} from './themeOptions'
 import {themeSettingsContext} from './useThemeSettings'
 
@@ -83,11 +83,15 @@ export function Logo({
       }}
     >
       <Link to='/'>
-        {!respectColorMode || colorMode === 'light' ? (
-          <img width={size - 4} alt='nomad homepage' src={lightLogo}></img>
-        ) : (
-          <img width={size - 4} alt='nomad homepage' src={darkLogo}></img>
-        )}
+        <img
+          width={size - 4}
+          alt='nomad homepage'
+          src={
+            !respectColorMode || colorMode === 'light'
+              ? logoSquareLight
+              : logoSquareDark
+          }
+        ></img>
       </Link>
     </Box>
   )

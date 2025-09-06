@@ -2,9 +2,9 @@ import {Button, Typography, useMediaQuery} from '@mui/material'
 import {fireEvent, render, renderHook, screen} from '@testing-library/react'
 import {vi} from 'vitest'
 
+import logoSquareDark from '../../assets/nomad_logo_square_dark.svg'
+import logoSquareLight from '../../assets/nomad_logo_square_light.svg'
 import Theme, {Logo} from './Theme'
-import lightLogo from './nomad.png'
-import darkLogo from './nomad_dark.png'
 import {lightTheme} from './themeOptions'
 import useThemeSettings from './useThemeSettings'
 
@@ -73,12 +73,12 @@ describe('Theme', async () => {
     expect(button).toBeInTheDocument()
     expect(content).toBeInTheDocument()
     // expect(content).toHaveStyle(`color: ${lightTheme.palette.primary.main}`)
-    expect(logo).toHaveAttribute('src', lightLogo)
+    expect(logo).toHaveAttribute('src', logoSquareLight)
     fireEvent.click(button)
     // expect(content).toHaveStyle(`color: ${darkTheme.palette.primary.main}`)
-    expect(logo).toHaveAttribute('src', darkLogo)
+    expect(logo).toHaveAttribute('src', logoSquareDark)
     fireEvent.click(button)
     // expect(content).toHaveStyle(`color: ${lightTheme.palette.primary.main}`)
-    expect(logo).toHaveAttribute('src', lightLogo)
+    expect(logo).toHaveAttribute('src', logoSquareLight)
   })
 })

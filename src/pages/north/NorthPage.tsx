@@ -29,7 +29,7 @@ function PinnedToolsPlaceholder() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        height: 300,
+        height: 195,
         backgroundColor: 'background.default',
         backgroundImage: (theme) =>
           `radial-gradient(${theme.palette.background.highlight} 2px, transparent 1px)`,

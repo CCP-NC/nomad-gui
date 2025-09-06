@@ -22,6 +22,8 @@ import {
 } from '@mui/material'
 import {useCallback, useMemo, useState} from 'react'
 
+import logoFullDark from '../../assets/nomad_logo_full_dark.svg'
+import logoFullLight from '../../assets/nomad_logo_full_light.svg'
 import CardGrid from '../../components/cards/CardGrid'
 import {CardSkeletons} from '../../components/cards/CardSkeletons'
 import StatCard from '../../components/cards/StatCard'
@@ -351,7 +353,7 @@ export default function Index() {
         title={
           <Box
             component='img'
-            src={`/nomad_${theme.palette.mode}.svg`}
+            src={theme.palette.mode === 'light' ? logoFullLight : logoFullDark}
             alt='NOMAD'
             sx={{
               display: 'block',
