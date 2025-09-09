@@ -123,14 +123,18 @@ function getRequestKey(match: RouteMatch) {
 
 export function createRequestForRoute(
   match: RouteMatch[],
-  getRequest: (match: RouteMatch, index: number) => JSONObject | undefined,
+  getRequest: (
+    match: RouteMatch,
+    index: number,
+    fullMatch: RouteMatch[],
+  ) => JSONObject | undefined,
   routeRequests?: JSONObject[],
 ): JSONObject {
   let requests: {[path: string]: JSONObject} = {}
   let parentPath: string | undefined
 
   match.forEach((iMatch, index) => {
-    const request = getRequest(iMatch, index)
+    const request = getRequest(iMatch, index, match)
     const path = getRequestPath(match, index, parentPath)
     // Reset requests if the route overrides the request
     if (iMatch.route.overrideRequest) {
@@ -200,16 +204,24 @@ export default function loader(
     response?: JSONObject
   } = {},
 ): (() => Promise<LoaderResult>) | undefined {
-  function getRequest(routeMatch: RouteMatch) {
+  function getRequest(
+    routeMatch: RouteMatch,
+    index: number,
+    fullMatch: RouteMatch[],
+  ) {
     if (!routeMatch.route.request) {
       return
     }
     const request = routeMatch.route.request
     if (typeof request === 'function') {
-      return request({
-        ...routeMatch,
-        search: routeMatch.search as DefaultSearch,
-      }) as JSONObject
+      return request(
+        {
+          ...routeMatch,
+          search: routeMatch.search as DefaultSearch,
+        },
+        fullMatch,
+        index,
+      ) as JSONObject
     }
     return {...request}
   }

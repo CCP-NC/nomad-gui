@@ -3,3 +3,4 @@ src/models/*
 infra/
 build/
 src/legacy/*
+public/config.js

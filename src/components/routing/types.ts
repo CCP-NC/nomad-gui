@@ -301,7 +301,7 @@ export type Route<
   requestPath?:
     | string
     | ((
-        match: RouteMatch<Request, Response, Search>[],
+        fullMatch: RouteMatch<Request, Response, Search>[],
         index: number,
       ) => string)
 
@@ -309,15 +309,17 @@ export type Route<
    * An optional request or function that produces a request. The request
    * has to satisfy the type `Request`. The request is used to create
    * an overall `GraphRequest`. Before any route with requests is rendered,
-   * the data will be fetched. The data will be available in the `response`
-   * property of the respective `RouteData` object, e.g. obtained via
-   * `useRoute`.
+   * the data will be fetched. The data will be available in the `response` property of
+   * the respective `RouteData` object, e.g. obtained via `useRoute`. The function can
+   * also dynamically return undefined to signal that no request should be made.
    */
   request?:
     | DefaultToObject<Request>
     | ((
-        locationData: RouteMatch<Request, Response, Search>,
-      ) => DefaultToObject<Request>)
+        match: RouteMatch<Request, Response, Search>,
+        fullMatch: RouteMatch<Request, Response, Search>[],
+        index: number,
+      ) => DefaultToObject<Request> | undefined)
 
   /**
    * Whether the given request should completely override any requests coming from the

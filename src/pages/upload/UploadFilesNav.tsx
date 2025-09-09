@@ -1,4 +1,3 @@
-import {TextField} from '@mui/material'
 import {useCallback, useMemo} from 'react'
 
 import {DirectoryIcon, FileIcon} from '../../components/misc/icons'
@@ -78,15 +77,6 @@ export default function UploadFilesNav({
       }}
       orderCompareFn={filesOrderCompareFn}
       {...treeNavProps}
-    >
-      <TextField
-        sx={{px: 1, '& label.Mui-focused': {display: 'none'}}}
-        fullWidth
-        size='small'
-        label='Go to file'
-        InputLabelProps={{shrink: false}}
-        variant='outlined'
-      />
-    </TreeNav>
+    ></TreeNav>
   )
 }

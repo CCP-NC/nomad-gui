@@ -1,6 +1,6 @@
 import {useCallback, useMemo} from 'react'
 
-import useArchive from '../../components/archive/useArchive'
+import useArchive, {getArchive} from '../../components/archive/useArchive'
 import {parseSectionPath} from '../../components/archive/utils'
 import {
   BreadCrumb,
@@ -36,6 +36,60 @@ export const archiveRequest = {
 export const archiveRoute: Route<MSectionRequest, MSectionResponse> = {
   path: '*',
   routeId: 'archive',
+  // The request is formulated based on the URL. If the archive already has the data, no
+  // request is returned which disabled the API call
+  request: (match, fullMatch, index) => {
+    const path = match.path
+    const request: MSectionRequest = {}
+    let currentLevel: MSectionRequest = request
+    const parts = parseSectionPath(path)
+
+    for (let iPart = 0; iPart < parts.length; iPart++) {
+      const part = parts[iPart]
+      const isLastPart = iPart === parts.length - 1
+      const iRequest: MSectionRequest = {
+        m_request: {
+          directive: 'plain',
+          ...(isLastPart && {include_definition: 'both'}),
+          depth: isLastPart ? 2 : 1,
+        },
+        m_def: {
+          m_request: {
+            directive: 'plain', // The 'plain' directive is not enough for resolving all definitions
+          },
+        },
+      }
+      currentLevel[part.name] = iRequest
+      currentLevel = iRequest
+    }
+
+    const entryId = fullMatch[index - 1].params.entryId
+    const archive = getArchive(entryId as string, {entry_id: entryId as string})
+    const requestMade = archive.hasRequestBeenMade(
+      request.archive as MSectionRequest,
+    )
+    return requestMade ? undefined : request
+  },
+  requestPath: (match, index) => {
+    return 'entries/' + match[index - 1].path
+  },
+  // Once the data has been fetched, the archive data is updated. If no request was made,
+  // nothing is done
+  onFetch: ({request, response, fullResponse}) => {
+    if (request === undefined) return
+
+    const entryId = response.entry_id
+    const archive = getArchive(entryId as string, {entry_id: entryId as string})
+    const archiveResponse = response['archive'] as EntryResponse
+    const archiveRequest = request['archive'] as EntryResponse
+    try {
+      archive.startUpdate(archiveRequest as MSectionRequest)
+      archive.commitUpdate(archiveResponse as MSectionResponse, fullResponse)
+    } catch (e) {
+      archive.abortUpdate()
+      throw e
+    }
+  },
   breadcrumb: (route: RouteData) => {
     const {location, fullMatch} = route
     const prefix = location.split('/archive')[0]
