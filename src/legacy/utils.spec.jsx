@@ -818,6 +818,17 @@ test.each([
     },
   ],
   [
+    'map',
+    'map(&conversion, results.properties.catalytic.reaction.reactants[*])',
+    {
+      quantity: 'results.properties.catalytic.reaction.reactants.conversion',
+      path: 'map(&conversion, results.properties.catalytic.reaction.reactants[*])',
+      extras: [],
+      error: undefined,
+      schema: '',
+    },
+  ],
+  [
     'function with one argument',
     'min(results.properties.electronic.band_gap[*].value)',
     {

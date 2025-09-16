@@ -337,9 +337,8 @@ const PlotScatter = React.memo(
         (d) => {
           const pointIndex = d.points[0].pointIndex
           const entryId = d.points[0].data.entry_id[pointIndex]
-          const path = `entry/id/${entryId}`
           onNavigateToEntry()
-          navigate(path)
+          navigate({path: entryId})
         },
         [onNavigateToEntry, navigate],
       )
