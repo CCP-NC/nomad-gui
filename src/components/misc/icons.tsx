@@ -119,6 +119,7 @@ import WarningIcon from '@mui/icons-material/Warning'
 import {useTheme} from '@mui/material'
 
 // Renamed icons (sorted)
+const ActionsIcon = PlayArrowIcon
 const AnalyzeIcon = PieChartIcon
 const ApiIcon = CodeIcon
 const AppIcon = AppsIcon
@@ -173,6 +174,7 @@ function ToggleColorModeIcon() {
 
 // Exports of renamed and original icons (sorted)
 export {
+  ActionsIcon,
   AddCircleIcon,
   AddIcon,
   AnalyzeIcon,

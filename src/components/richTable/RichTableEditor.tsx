@@ -337,7 +337,7 @@ export default function RichTableEditor({
   return (
     <TableContainer component={Paper}>
       <Table>
-        <TableHead>
+        <TableHead sx={{backgroundColor: 'background.highlight'}}>
           <TableRow>
             {columns.map((column, colIndex) => {
               const {displayUnit, unit, label} = column.props || {}
@@ -380,7 +380,7 @@ export default function RichTableEditor({
             {onDelete && editable && <TableCell />}
           </TableRow>
         </TableHead>
-        <TableBody sx={{backgroundColor: 'background.default'}}>
+        <TableBody>
           {data.map((row, rowIndex) => (
             <TableRow
               key={rowIndex}

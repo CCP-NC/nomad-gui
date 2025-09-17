@@ -67,7 +67,7 @@ const defaultLayout: LayoutItem = {
         {
           type: 'material',
           title: 'Material',
-          md: 7,
+          md: 12,
           sx: {height: '650px'},
         },
       ],
@@ -292,6 +292,7 @@ const defaultLayout: LayoutItem = {
           'results.properties.electronic.band_structure_electronic.segments',
           'results.properties.electronic.dos_electronic',
           'results.properties.electronic.dos_electronic_new',
+          'results.properties.electronic.band_gap',
         ],
       },
       children: [
@@ -322,6 +323,44 @@ const defaultLayout: LayoutItem = {
               lg: 6,
               xl: 3,
               sx: {height: '450px'},
+            },
+            {
+              type: 'condition',
+              query: {
+                'quantities:any': ['results.properties.electronic.band_gap'],
+              },
+              children: [
+                {
+                  type: 'table',
+                  title: 'Band gap',
+                  property: 'results/properties/electronic/band_gap',
+                  columns: [
+                    {
+                      label: 'Channel',
+                      type: 'quantity',
+                      property: 'index',
+                    },
+                    {
+                      type: 'quantity',
+                      property: 'type',
+                    },
+                    {
+                      type: 'quantity',
+                      property: 'value',
+                      displayUnit: 'eV',
+                    },
+                    {
+                      label: 'Label',
+                      type: 'quantity',
+                      property: 'provenance/label',
+                    },
+                  ],
+                  xl: 12,
+                  lg: 6,
+                  md: 12,
+                  sx: {height: '348px'},
+                },
+              ],
             },
           ],
         },
@@ -427,7 +466,7 @@ const defaultLayout: LayoutItem = {
           children: [
             {
               type: 'energy_volume_curve',
-              title: 'Energy Volume Curve',
+              title: 'Energy volume curve',
               lg: 12,
               sx: {height: '610px'},
             },
@@ -441,7 +480,7 @@ const defaultLayout: LayoutItem = {
               children: [
                 {
                   type: 'table',
-                  title: 'Bulk Modulus',
+                  title: 'Bulk modulus',
                   property: 'results/properties/mechanical/bulk_modulus',
                   columns: [
                     {
@@ -470,7 +509,7 @@ const defaultLayout: LayoutItem = {
               children: [
                 {
                   type: 'table',
-                  title: 'Shear Modulus',
+                  title: 'Shear modulus',
                   property: 'results/properties/mechanical/shear_modulus',
                   columns: [
                     {

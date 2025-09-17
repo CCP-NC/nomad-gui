@@ -1,7 +1,8 @@
-import {Box, Grid2 as Grid, Typography} from '@mui/material'
+import {Box, Grid2 as Grid} from '@mui/material'
 import {useMemo, useState} from 'react'
 import {memo} from 'react'
 
+import PinPlaceholder from '../../components/misc/PinPlaceholder'
 import SearchField from '../../components/misc/SearchField'
 import useSelect from '../../components/navigation/useSelect'
 import {NorthToolCard} from '../../components/north/NorthToolCard'
@@ -16,30 +17,6 @@ import {useTools} from '../../hooks/useTools'
 type PinnedToolsProps = {
   pinnedTools: Tool[]
   togglePinnedTool: (id: string) => void
-}
-
-function PinnedToolsPlaceholder() {
-  return (
-    <Box
-      sx={{
-        border: '1px dashed',
-        borderColor: 'divider',
-        borderRadius: 2,
-        p: 2,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        height: 195,
-        backgroundColor: 'background.default',
-        backgroundImage: (theme) =>
-          `radial-gradient(${theme.palette.background.highlight} 2px, transparent 1px)`,
-        backgroundSize: '20px 20px',
-        mt: 1,
-      }}
-    >
-      <Typography>Pinned tools will appear here.</Typography>
-    </Box>
-  )
 }
 
 function PinnedTools({pinnedTools, togglePinnedTool}: PinnedToolsProps) {
@@ -91,7 +68,7 @@ const NorthPage = memo(function NorthPage() {
           Pinned Tools
         </PageTitle>
         {pinnedTools.length === 0 ? (
-          <PinnedToolsPlaceholder />
+          <PinPlaceholder height={195} title='Pinned tools will appear here' />
         ) : (
           <PinnedTools
             pinnedTools={pinnedTools as Tool[]}

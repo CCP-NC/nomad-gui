@@ -1,6 +1,12 @@
 import {EntryResponse, UploadResponse} from '../../models/graphResponseModels'
 import Status, {StatusProps} from './Status'
-import {FailedIcon, ProcessingIcon, SuccessIcon, UnknownIcon} from './icons'
+import {
+  CancelIcon,
+  FailedIcon,
+  ProcessingIcon,
+  SuccessIcon,
+  UnknownIcon,
+} from './icons'
 
 export type ProcessStatusProps = {
   entity: Pick<UploadResponse | EntryResponse, 'process_status'>
@@ -12,17 +18,25 @@ export default function ProcessStatus({
   variant = 'default',
 }: ProcessStatusProps) {
   const statusProps = {variant} as StatusProps
-  if (process_status === 'SUCCESS') {
+  if (process_status === 'SUCCESS' || process_status === 'COMPLETED') {
     statusProps.label = 'processed'
     statusProps.icon = <SuccessIcon />
     statusProps.color = 'success'
-  } else if (process_status === 'READY' || process_status === 'PROCESS') {
+  } else if (
+    process_status === 'READY' ||
+    process_status === 'PROCESS' ||
+    process_status == 'RUNNING'
+  ) {
     statusProps.label = 'processing'
     statusProps.icon = <ProcessingIcon />
     statusProps.color = 'warning'
   } else if (process_status === 'FAILED') {
     statusProps.label = 'failed'
     statusProps.icon = <FailedIcon />
+    statusProps.color = 'error'
+  } else if (process_status === 'CANCELED' || process_status == 'TERMINATED') {
+    statusProps.label = 'canceled'
+    statusProps.icon = <CancelIcon />
     statusProps.color = 'error'
   } else {
     statusProps.label = 'state unknown'

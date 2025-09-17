@@ -27,7 +27,7 @@ export default function UploadNavAbout({upload}: UploadNavAboutProps) {
     >
       <Stack sx={{width: '100%'}}>
         <Value value={upload.upload_id} label='Project ID' fullWidth>
-          <Id abbreviated />
+          <Id />
           <CopyToClipboard />
         </Value>
         <Value value={upload.upload_name} label='Project name' fullWidth>

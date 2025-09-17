@@ -15,6 +15,7 @@ import {UploadsMainMenuItem} from '../../pages/uploads/UploadsPage'
 import {SxProps} from '../../utils/types'
 import useDevTools from '../devTools/useDevTools'
 import {
+  ActionsIcon,
   AppIcon,
   DevIcon,
   GroupIcon,
@@ -210,6 +211,15 @@ export default function MainMenu() {
             component={Link}
             to='/north'
             active={matches('/north')}
+          />
+        )}
+        {config?.temporal?.enabled && (
+          <MainMenuItem
+            label='Actions'
+            icon={<ActionsIcon />}
+            component={Link}
+            to='/actions'
+            active={matches('/actions')}
           />
         )}
       </List>

@@ -39,7 +39,7 @@ describe('AppsPage', () => {
     await renderWithMock()
 
     screen.getByText('Apps', {selector: 'h1'})
-    screen.getByText('Pinned apps will appear here.')
+    screen.getByText('Pinned apps will appear here')
     expect(screen.getAllByText('Test App')).toHaveLength(1)
 
     const table = screen.getByRole('table')
@@ -52,14 +52,14 @@ describe('AppsPage', () => {
     await user.click(pinButton)
     await waitFor(() => {
       expect(
-        screen.queryByText('Pinned apps will appear here.'),
+        screen.queryByText('Pinned apps will appear here'),
       ).not.toBeInTheDocument()
     })
 
     const unpinButton = within(table).getByRole('button', {name: 'Pin'})
     within(unpinButton).getByTestId('CloseIcon')
     await user.click(unpinButton)
-    await screen.findByText('Pinned apps will appear here.')
+    await screen.findByText('Pinned apps will appear here')
   }, 35000)
   it('renders error correctly', async () => {
     await renderWithMock(() => ({

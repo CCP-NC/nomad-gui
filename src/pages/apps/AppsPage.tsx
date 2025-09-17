@@ -1,7 +1,8 @@
-import {Alert, Box, Grid2 as Grid, Typography} from '@mui/material'
+import {Alert, Grid2 as Grid} from '@mui/material'
 import {useMemo, useState} from 'react'
 import {memo} from 'react'
 
+import PinPlaceholder from '../../components/misc/PinPlaceholder'
 import SearchField from '../../components/misc/SearchField'
 import Page, {PageTitle} from '../../components/page/Page'
 import {TableActions} from '../../components/table/TableActions'
@@ -13,30 +14,6 @@ import AppsTable from './AppsTable'
 type PinnedAppsProps = {
   pinnedApps: AppModel[]
   togglePinnedApp: (id: string) => void
-}
-
-function PinnedAppsPlaceholder() {
-  return (
-    <Box
-      sx={{
-        border: '1px dashed',
-        borderColor: 'divider',
-        borderRadius: 2,
-        p: 2,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        height: 195,
-        backgroundColor: 'background.default',
-        backgroundImage: (theme) =>
-          `radial-gradient(${theme.palette.background.highlight} 2px, transparent 1px)`,
-        backgroundSize: '20px 20px',
-        mt: 1,
-      }}
-    >
-      <Typography>Pinned apps will appear here.</Typography>
-    </Box>
-  )
 }
 
 function PinnedApps(props: PinnedAppsProps) {
@@ -81,7 +58,7 @@ const AppsPage = memo(function AppsPage() {
 
           <PageTitle variant='h2'>Pinned Apps</PageTitle>
           {pinnedAppsArray.length === 0 ? (
-            <PinnedAppsPlaceholder />
+            <PinPlaceholder height={195} title='Pinned apps will appear here' />
           ) : (
             <PinnedApps
               pinnedApps={pinnedAppsArray}
