@@ -66,7 +66,9 @@ export function editorDecorator<Value>(
     const story = useMemo(() => <Story args={storyArgs} />, [])
     return (
       <>
-        <Box sx={{position: 'absolute', left: 432, width: 200}}>
+        <Box
+          sx={{position: 'absolute', left: 432, width: 300, overflow: 'auto'}}
+        >
           <Typography>{value?.toString() || ''}</Typography>
         </Box>
         {render(

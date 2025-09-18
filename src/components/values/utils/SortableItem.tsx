@@ -65,7 +65,7 @@ export default function SortableItem({
       ref={dropRef}
       sx={{
         display: variant == 'vertical' ? 'block' : 'flex',
-        alignItems: 'center',
+        alignItems: 'flex-start',
         width: '100%',
         opacity: isOver ? 0 : 1,
       }}
@@ -78,14 +78,13 @@ export default function SortableItem({
           display: 'flex',
           alignItems: 'baseline',
           justifyContent: variant === 'vertical' ? 'space-between' : undefined,
-          marginRight: 1,
         }}
       >
-        <DragHandleIcon />
+        <DragHandleIcon sx={variant === 'horizontal' ? {mt: 1} : {}} />
         {variant == 'vertical' && action}
       </Box>
       {children}
-      {variant != 'vertical' && action}
+      {variant != 'vertical' && <Box sx={{mt: '3px'}}>{action}</Box>}
     </Box>
   )
 }

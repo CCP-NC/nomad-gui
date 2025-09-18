@@ -8,9 +8,9 @@ import React, {
 } from 'react'
 import {DndProvider} from 'react-dnd'
 import {HTML5Backend} from 'react-dnd-html5-backend'
+import {VList, VListHandle} from 'virtua'
 
 import {SxProps} from '../../../utils/types'
-import {assert} from '../../../utils/utils'
 import {RemoveIcon} from '../../misc/icons'
 import PrimitiveProps from '../primitives/PrimitiveProps'
 import DisplayString from '../utils/DisplayString'
@@ -19,6 +19,10 @@ import useProps, {propsContext} from '../utils/useProps'
 import ContainerControl from './ContainerControl'
 import ContainerProps, {DynamicContainerProps} from './ContainerProps'
 import Value from './Value'
+
+const scrollSize = 15
+const editActionsHeight = 32
+const editPadding = 8
 
 type ListItemProps<Value> = {
   index: number
@@ -38,35 +42,39 @@ function UnMemoizedListItem<Value>({
   onDropped,
   onCanceled,
   variant,
+  children,
   ...primitiveProps
 }: ListItemProps<Value>) {
   const {edit} = primitiveProps
   primitiveProps.onChange = (value) => onValueChange(value, index)
+
   return (
     <propsContext.Provider value={primitiveProps}>
-      {edit ? (
-        <Stack direction='row' alignItems='center'>
-          <SortableItem
-            index={index}
-            onHover={onHover}
-            onDropped={onDropped}
-            onCanceled={onCanceled}
-            variant={variant}
-            action={
-              edit &&
-              onRemove && (
-                <IconButton size='small' onClick={() => onRemove(index)}>
-                  <RemoveIcon />
-                </IconButton>
-              )
-            }
-          >
-            <Value>{renderValue()}</Value>
-          </SortableItem>
-        </Stack>
-      ) : (
-        <Value>{renderValue()}</Value>
-      )}
+      <Box sx={{pr: 1}}>
+        {edit ? (
+          <Stack direction='row' alignItems='center'>
+            <SortableItem
+              index={index}
+              onHover={onHover}
+              onDropped={onDropped}
+              onCanceled={onCanceled}
+              variant={variant}
+              action={
+                edit &&
+                onRemove && (
+                  <IconButton size='small' onClick={() => onRemove(index)}>
+                    <RemoveIcon />
+                  </IconButton>
+                )
+              }
+            >
+              <Value>{renderValue()}</Value>
+            </SortableItem>
+          </Stack>
+        ) : (
+          <Value>{renderValue()}</Value>
+        )}
+      </Box>
     </propsContext.Provider>
   )
 }
@@ -86,6 +94,7 @@ function ListContainer({
   children,
 }: PropsWithChildren & SxProps & {variant: ListProps['variant']}) {
   const {edit, fullWidth} = useProps<ListProps>()
+
   return (
     <Box
       sx={{
@@ -99,14 +108,6 @@ function ListContainer({
               flexDirection: 'row',
               flexWrap: 'wrap',
               columnGap: 1,
-              '& > div:after': {
-                alignSelf: 'flex-end',
-                paddingY: 0.5,
-                content: '", "',
-              },
-              '& > div:last-child:after': {
-                content: '""',
-              },
             }),
       }}
     >
@@ -121,6 +122,7 @@ function ListActions({
   onAddItem,
 }: PropsWithChildren & {onAddItem: () => void; variant: ListProps['variant']}) {
   const {edit} = useProps<ListProps>()
+
   return (
     edit && (
       <Box
@@ -163,6 +165,14 @@ export type ListProps<Value = unknown> = ContainerProps<Value[]> & {
    * in a column, the horizontal variant will show items in a wrapping row.
    */
   variant?: 'horizontal' | 'vertical'
+  /**
+   * Estimate for the size of a single item.
+   */
+  itemSize?: number
+  /**
+   * Maximum number of rows to display without scrolling and virtualization.
+   */
+  maxRows?: number
 } & PropsWithChildren
 
 export type DynamicListProps = DynamicContainerProps &
@@ -171,29 +181,30 @@ export type DynamicListProps = DynamicContainerProps &
   }
 
 /**
- * A value container that allows to display and edit
- * values that are lists of items. The items can be edited, reordered,
- * added and removed.
+ * A value container that allows to display and edit values that are lists of items. The
+ * items can be edited, reordered, added and removed. Uses virtualization for large lists
+ * with variable item sizes.
  */
 export default function List<Value = unknown>({
   createEmptyValue,
   renderValue,
   variant = 'vertical',
+  itemSize = 32,
+  maxRows = 10,
   children,
   ...props
 }: ListProps<Value>) {
-  const listRef = useRef<HTMLDivElement | null>(null)
   props = useProps(props)
   const [hover, setHover] = useState({dragged: 0, dropped: 0})
   const {value, onChange, label} = props
-
   const valueRef = useRef<Value[]>(value || [])
+  const listRef = useRef<VListHandle>()
   valueRef.current = value || []
 
   const handleChangeItemValue = useCallback(
-    (changedItemValue: Value, index: number) => {
+    (changedItemValue: unknown, index: number) => {
       const newValue = [...valueRef.current]
-      newValue[index] = changedItemValue
+      newValue[index] = changedItemValue as Value
       onChange?.(newValue)
     },
     [onChange, valueRef],
@@ -213,14 +224,12 @@ export default function List<Value = unknown>({
     onChange?.(changedValue)
     requestAnimationFrame(() => {
       if (listRef.current) {
-        if (variant === 'vertical') {
-          listRef.current.scrollTop = listRef.current.scrollHeight
-        } else {
-          listRef.current.scrollLeft = listRef.current.scrollWidth
-        }
+        // Scroll to the end after adding an item
+        const itemCount = changedValue.length
+        listRef.current.scrollToIndex(itemCount - 1, {align: 'end'})
       }
     })
-  }, [onChange, createEmptyValue, valueRef, variant])
+  }, [onChange, createEmptyValue, valueRef])
 
   const handleHover = useCallback(
     (draggedIndex: number, droppedIndex: number) => {
@@ -237,9 +246,8 @@ export default function List<Value = unknown>({
     [],
   )
 
-  // shuffledValue is the value that has an dragged items already reshuffled
-  // before they are dropped and before onChange is called to change the
-  // actual value.
+  // ShuffledValue is the value that has an dragged items already reshuffled before they
+  // are dropped and before onChange is called to change the actual value.
   const shuffledValue = useMemo(() => {
     const shuffledValue = [...(value || [])]
     if (shuffledValue.length === 0) {
@@ -250,8 +258,17 @@ export default function List<Value = unknown>({
     shuffledValue.splice(hover.dropped, 0, movedValueItem)
     return shuffledValue
   }, [hover.dragged, hover.dropped, value])
+
   const sortedValueRef = useRef(shuffledValue)
   sortedValueRef.current = shuffledValue
+  const nItems = shuffledValue.length
+  const height =
+    variant === 'vertical'
+      ? Math.min(nItems, maxRows) *
+        (itemSize + (props.editable ? editPadding : 0))
+      : itemSize +
+        scrollSize +
+        (props.editable ? editActionsHeight + editPadding : 0)
 
   const handleDropped = useCallback(() => {
     if (
@@ -268,81 +285,83 @@ export default function List<Value = unknown>({
     setHover({dragged: 0, dropped: 0})
   }, [])
 
+  const items = useMemo(() => {
+    return shuffledValue.map((val, i) => (
+      <ListItem
+        key={i}
+        index={i}
+        value={val}
+        variant={variant === 'horizontal' ? 'vertical' : 'horizontal'}
+        onValueChange={handleChangeItemValue}
+        onRemove={handleRemoveItem}
+        renderValue={renderValue}
+        onHover={handleHover}
+        onDropped={handleDropped}
+        onCanceled={handleCanceled}
+        onError={undefined}
+      ></ListItem>
+    ))
+  }, [
+    handleCanceled,
+    handleChangeItemValue,
+    handleDropped,
+    handleHover,
+    handleRemoveItem,
+    renderValue,
+    shuffledValue,
+    variant,
+  ])
+
   return (
-    <>
-      <ContainerControl showLabel {...props}>
-        <ListContainer
-          variant={variant}
-          sx={{marginTop: label ? (variant === 'vertical' ? 3 : 2) : 0}}
-        >
-          {value?.length === 0 && (
-            <DisplayString
-              placeholder={
-                props.placeholder ||
-                (props.label && `no ${props.label}`) ||
-                'no items'
-              }
-            />
-          )}
+    <ContainerControl showLabel {...props}>
+      <ListContainer
+        variant={variant}
+        sx={{marginTop: label ? (variant === 'vertical' ? 3 : 2) : 0}}
+      >
+        {value?.length === 0 && (
+          <DisplayString
+            placeholder={
+              props.placeholder ||
+              (props.label && `no ${props.label}`) ||
+              'no items'
+            }
+          />
+        )}
+        {value && value.length > 0 && (
           <Box
-            ref={listRef}
             sx={{
-              maxHeight: 300,
               width: '100%',
-              overflow: 'auto',
               display: variant === 'horizontal' ? 'flex' : undefined,
             }}
           >
             <DndProvider backend={HTML5Backend} context={window}>
-              {shuffledValue?.map((value, index) => {
-                const item = (
-                  <ListItem
-                    key={index}
-                    value={value as Value}
-                    onValueChange={handleChangeItemValue}
-                    index={index}
-                    onRemove={handleRemoveItem}
-                    onHover={handleHover}
-                    onDropped={handleDropped}
-                    onCanceled={handleCanceled}
-                    renderValue={renderValue}
-                    onError={undefined} // do not receive errors from individual items
-                    variant={
-                      variant == 'horizontal' ? 'vertical' : 'horizontal'
-                    }
-                  />
-                )
-                assert(
-                  variant === 'vertical' || variant === 'horizontal',
-                  'variant must be "vertical" or "horizontal"',
-                )
-                if (variant === 'vertical') {
-                  return item
-                } else {
-                  return (
-                    <Box
-                      key={index}
-                      sx={{
-                        display: 'flex',
-                        flexDirection: 'row',
-                        flexWrap: 'nowrap',
-                        alignItems: 'baseline',
-                        minWidth: '60px',
-                        maxWidth: '300px',
-                      }}
-                    >
-                      {item}
-                    </Box>
-                  )
-                }
-              })}
+              {nItems > maxRows ? (
+                <VList
+                  style={{height: height, width: '100%'}}
+                  horizontal={variant === 'horizontal'}
+                  ref={listRef as React.RefObject<VListHandle>}
+                >
+                  {items}
+                </VList>
+              ) : (
+                <Box
+                  sx={{
+                    width: '100%',
+                    display: 'flex',
+                    overflow: 'auto',
+                    flexDirection: variant === 'horizontal' ? 'row' : 'column',
+                  }}
+                >
+                  {items}
+                </Box>
+              )}
             </DndProvider>
           </Box>
-          <ListActions variant={variant} onAddItem={handleAddItem}>
-            {children}
-          </ListActions>
-        </ListContainer>
-      </ContainerControl>
-    </>
+        )}
+        <ListActions variant={variant} onAddItem={handleAddItem}>
+          {children}
+        </ListActions>
+      </ListContainer>
+    </ContainerControl>
   )
 }

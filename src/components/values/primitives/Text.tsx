@@ -153,7 +153,10 @@ export default function Text({
       placeholder={placeholder}
       onKeyDown={handleKeyDown}
       fullWidth={fullWidth}
-      sx={sx}
+      sx={{
+        minWidth: 229,
+        ...sx,
+      }}
       size='small'
       endAdornment={actions}
       inputRef={inputRef}

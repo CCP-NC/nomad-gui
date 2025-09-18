@@ -29,85 +29,87 @@ const defaultArgs = {
 }
 
 type Story = StoryObj<typeof meta>
-export const Editable: Story = {
-  args: {
-    ...defaultArgs,
-  },
-}
 
-export const FixedLengthEditable: Story = {
+export const VerticalEditable: Story = {
   args: {
     ...defaultArgs,
-    createEmptyValue: undefined,
-  },
-}
-
-export const NotEditable: Story = {
-  args: {
-    ...defaultArgs,
-    editable: false,
-  },
-}
-
-export const InlineEditable: Story = {
-  args: {
-    ...defaultArgs,
-    variant: 'horizontal',
-    fullWidth: false,
     editable: true,
-    renderValue: () => <Text sx={{width: 100}} />,
   },
 }
 
-export const InlineNotEditable: Story = {
+export const VerticalNotEditable: Story = {
   args: {
     ...defaultArgs,
-    value: [
-      'one',
-      'two',
-      'three',
-      'four',
-      'five',
-      'six',
-      'seven',
-      'eight',
-      'nine',
-      'ten',
-    ],
+    editable: false,
+  },
+}
+
+export const VerticalVirtualized: Story = {
+  args: {
+    ...defaultArgs,
+    editable: false,
+    value: Array.from({length: 100}, (_, i) => (i + 1).toString()),
+  },
+}
+
+export const VerticalEditableVirtualized: Story = {
+  args: {
+    ...defaultArgs,
+    editable: true,
+    value: Array.from({length: 100}, (_, i) => (i + 1).toString()),
+  },
+}
+
+export const HorizontalEditable: Story = {
+  args: {
+    ...defaultArgs,
+    value: ['a', 'big', 'difference', 'in', 'word', 'lengths'],
     variant: 'horizontal',
-    fullWidth: false,
-    editable: false,
-    renderValue: () => <Text />,
+    editable: true,
   },
 }
 
-export const InitialWidth: Story = {
+export const HorizontalNotEditable: Story = {
   args: {
     ...defaultArgs,
-    fullWidth: false,
-  },
-}
-
-export const FormControl: Story = {
-  args: {
-    ...defaultArgs,
-    helperText: 'Helper text',
-    label: 'label',
+    value: ['a', 'big', 'difference', 'in', 'word', 'lengths'],
+    variant: 'horizontal',
     editable: false,
   },
 }
 
-export const EditableFormControl: Story = {
+export const HorizontalVirtualized: Story = {
   args: {
     ...defaultArgs,
-    helperText: 'Helper text',
-    label: 'label',
+    value: Array.from({length: 100}, (_, i) => (i + 1).toString()),
+    variant: 'horizontal',
+    editable: false,
   },
 }
 
-export const FormControlWithError: Story = {
+export const HorizontalEditableVirtualized: Story = {
   args: {
     ...defaultArgs,
+    value: Array.from({length: 100}, (_, i) => (i + 1).toString()),
+    variant: 'horizontal',
+    editable: true,
+  },
+}
+
+export const FormControlVertical: Story = {
+  args: {
+    ...defaultArgs,
+    variant: 'vertical',
+    helperText: 'Invalid value',
+    label: 'label',
+    error: true,
+  },
+}
+
+export const FormControlHorizontal: Story = {
+  args: {
+    ...defaultArgs,
+    variant: 'horizontal',
     helperText: 'Invalid value',
     label: 'label',
     error: true,
