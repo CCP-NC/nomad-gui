@@ -67,7 +67,7 @@ const defaultLayout: LayoutItem = {
         {
           type: 'material',
           title: 'Material',
-          md: 12,
+          md: 7,
           sx: {height: '650px'},
         },
       ],
@@ -527,6 +527,25 @@ const defaultLayout: LayoutItem = {
                   sx: {height: '610px'},
                 },
               ],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      type: 'condition',
+      query: {
+        'quantities:any': ['workflow2'],
+      },
+      children: [
+        {
+          type: 'container',
+          title: 'Workflow',
+          children: [
+            {
+              type: 'workflow',
+              md: 12,
+              sx: {height: '600px'},
             },
           ],
         },

@@ -73,6 +73,8 @@ import InfoIcon from '@mui/icons-material/Info'
 import InsertDriveFileOutlinedIcon from '@mui/icons-material/InsertDriveFileOutlined'
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp'
+import LabelIcon from '@mui/icons-material/Label'
+import LabelOffIcon from '@mui/icons-material/LabelOff'
 import LaunchIcon from '@mui/icons-material/Launch'
 import LinkIcon from '@mui/icons-material/Link'
 import LinkOffIcon from '@mui/icons-material/LinkOff'
@@ -242,6 +244,8 @@ export {
   InfoIcon,
   KeyboardArrowDownIcon,
   LaunchIcon,
+  LabelIcon,
+  LabelOffIcon,
   LinkedIcon,
   LinkIcon,
   LockedIcon,

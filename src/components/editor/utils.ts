@@ -246,6 +246,29 @@ export function addRequest(layout: LayoutItem) {
         },
       },
     }
+  } else if (layout.type == 'workflow') {
+    layout.request = {
+      workflow2: {
+        inputs: {
+          m_request: {
+            directive: 'resolved',
+            depth: 5,
+          },
+        },
+        outputs: {
+          m_request: {
+            directive: 'resolved',
+            depth: 5,
+          },
+        },
+        tasks: {
+          m_request: {
+            directive: 'resolved',
+            depth: 5,
+          },
+        },
+      },
+    }
   } else if (layout.type === 'energy_volume_curve') {
     layout.request = {
       results: {

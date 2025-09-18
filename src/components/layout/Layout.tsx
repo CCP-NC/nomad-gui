@@ -35,6 +35,7 @@ import SubSectionTableEditor, {
   SubSectionTable,
 } from '../editor/SubSectionTableEditor'
 import TrajectoryViewer, {Trajectory} from '../editor/TrajectoryViewer'
+import WorkflowViewer, {Workflow} from '../editor/WorkflowViewer'
 import ErrorBoundary from '../misc/ErrorBoundary'
 import ExpandMore from '../misc/ExpandMore'
 import ConditionItem, {Condition} from './ConditionItem'
@@ -76,6 +77,7 @@ const components = {
   brillouin_zone: BrillouinZoneViewer,
   dos: DOSViewer,
   geometry_optimization: GeometryOptimizationViewer,
+  workflow: WorkflowViewer,
   hdf5: HDF5Editor,
   trajectories: TrajectoryViewer,
   energy_volume_curve: EnergyVolumeCurveViewer,
@@ -102,6 +104,7 @@ export type LayoutItem =
   | BrillouinZone
   | DOS
   | GeometryOptimization
+  | Workflow
   | HDF5
   | Trajectory
   | EvMechanicalProperties
@@ -148,6 +151,7 @@ export function Item({
     editable,
     ...cardProps
   } = layout as AbstractItem
+
   const {depth} = useContainerContext()
   const [expanded, setExpanded] = useState(
     !collapsedChildren || expandedByDefault || false,
