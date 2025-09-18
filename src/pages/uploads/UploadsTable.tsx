@@ -1,5 +1,5 @@
 import {Divider, ListItemIcon, ListItemText, MenuItem} from '@mui/material'
-import {useCallback, useMemo} from 'react'
+import {useCallback, useEffect, useMemo} from 'react'
 import React from 'react'
 
 import ProcessStatus from '../../components/misc/ProcessStatus'
@@ -23,15 +23,36 @@ import UploadsTableToolbarSelectActions from './UploadsTableSelectToolbarActions
 import UploadsTableToolbarActions from './UploadsTableToolbarActions'
 import uploadsRoute from './uploadsRoute'
 
-export default React.memo(function UploadsTable() {
-  const {navigate, url} = useRoute()
+const useUploads = () => {
   const data = useRouteData(uploadsRoute)
+  const {reload} = useRoute()
   const uploadData = useMemo(() => {
     return Object.keys(data)
       .filter((key) => key !== 'm_response')
       .map((key) => data[key] as UploadResponse)
   }, [data])
 
+  useEffect(() => {
+    const hasPendingUpload = uploadData.some(
+      (upload) => upload.process_status === 'pending',
+    )
+
+    if (hasPendingUpload) {
+      const intervalId = setInterval(() => {
+        reload()
+      }, 10000)
+
+      return () => clearInterval(intervalId)
+    }
+  }, [uploadData, reload])
+
+  return uploadData
+}
+
+export default React.memo(function UploadsTable() {
+  const {navigate, url} = useRoute()
+
+  const data = useUploads()
   const {isPage} = useSelect()
 
   const columns = useMemo<ColumnDef<UploadResponse>[]>(
@@ -141,7 +162,7 @@ export default React.memo(function UploadsTable() {
         }
       }}
       columns={columns}
-      data={uploadData}
+      data={data}
       rowContextMenuItems={isPage ? rowContextMenuItems : undefined}
       toolbarActions={(table) => {
         return <UploadsTableToolbarActions table={table} />
