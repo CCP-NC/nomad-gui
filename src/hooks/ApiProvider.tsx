@@ -162,8 +162,12 @@ export function ApiProvider({children}: React.PropsWithChildren) {
       },
       async searchQuantities(body: Record<string, unknown>) {
         // Convert sets to list
-        const url = ENV.API_URL.replace('/api/v1', '/apps/search-quantities')
-        return await post(url, body, setLoading, user)
+        return await post(
+          getUrl('apps/search-quantities'),
+          body,
+          setLoading,
+          user,
+        )
       },
       async users(path: string, config: {noLoading?: boolean} = {}) {
         const effectiveSetLoading = config.noLoading ? () => {} : setLoading

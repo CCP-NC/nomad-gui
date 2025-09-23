@@ -49,7 +49,7 @@ function ScrollTop() {
         sx={{position: 'fixed', bottom: 16, right: 16, zIndex: 1000}}
       >
         <Fab size='small' title='Scroll to top'>
-          <ArrowUpIcon />
+          <ArrowUpIcon sx={{color: 'black'}} />
         </Fab>
       </Box>
     </Fade>
