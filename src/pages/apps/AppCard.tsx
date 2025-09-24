@@ -20,7 +20,7 @@ export default function AppCard({app, pinned, onPin}: AppCardProps) {
       subheader={app.category}
       avatar={<AppIcon sx={{fontSize: '30px', color: 'primary.main'}} />}
       description={app.description}
-      onClick={() => navigate({path: app.path, search: {}})}
+      onClick={() => navigate({path: `/apps/${app.path}`, search: {}})}
       actions={
         <>
           <AppConfigAction app={app} />
