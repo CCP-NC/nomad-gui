@@ -30,6 +30,10 @@ import {WidgetEditDialog, WidgetEditGroup, WidgetEditOption} from './WidgetEdit'
 
 // Predefined in order to not break memoization
 const dtypes = new Set([DType.String, DType.Enum])
+const queryModes = {
+  'and': 'and',
+  'or': 'or'
+}
 
 /**
  * A dialog that is used to configure a scatter plot widget.
@@ -142,6 +146,20 @@ export const WidgetTermsEdit = React.memo((props) => {
           />
         </WidgetEditOption>
         <WidgetEditOption>
+          <TextField
+            select
+            fullWidth
+            label="Query mode"
+            variant="filled"
+            value={settings.query_mode}
+            onChange={(event) => { handleChange('query_mode', event.target.value) }}
+          >
+            {Object.keys(queryModes).map((key) =>
+              <MenuItem value={key} key={key}>{key}</MenuItem>
+            )}
+          </TextField>
+        </WidgetEditOption>
+        <WidgetEditOption>
           <FormControlLabel
             control={
               <Checkbox
@@ -166,6 +184,7 @@ WidgetTermsEdit.propTypes = {
   nbins: PropTypes.number,
   autorange: PropTypes.bool,
   show_input: PropTypes.bool,
+  query_mode: PropTypes.string,
   onClose: PropTypes.func,
 }
 
@@ -173,4 +192,5 @@ export const schemaWidgetTerms = schemaWidget.shape({
   search_quantity: string().required('Search quantity is required.'),
   scale: string().required('Scale is required.'),
   show_input: bool(),
+  query_mode: string()
 })

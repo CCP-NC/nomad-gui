@@ -377,7 +377,7 @@ export const SearchContext = React.memo(
       useFilterMaps,
       useResetFilters,
       useQueryString,
-      useDynamicQueryModes,
+      useQueryModes,
       aggsFamily,
       useWidgetValue,
       useSetWidget,
@@ -509,8 +509,8 @@ export const SearchContext = React.memo(
         default: (name) => initialQuery[name],
       })
 
-      const dynamicQueryModesFamily = atomFamily({
-        key: `dynamicQueryModesFamily_${contextID}`,
+      const queryModesFamily = atomFamily({
+        key: `queryModesFamily_${contextID}`,
         default: (name) => undefined,
       })
 
@@ -600,32 +600,22 @@ export const SearchContext = React.memo(
       /**
        * A Recoil.js selector that return the dynamic query modes state
        */
-      const dynamicQueryModesState = selector({
-        key: `dynamicQueryModes_${contextID}`,
+      const queryModesState = selector({
+        key: `queryModes_${contextID}`,
         get: ({get}) => {
-          const query = {}
+          const queryModes = {}
           for (const key of get(filterNamesState)) {
-            const filter = get(dynamicQueryModesFamily(key))
-            if (filter !== undefined) {
-              query[key] = filter
+            const queryMode = get(queryModesFamily(key))
+            if (queryMode !== undefined) {
+              queryModes[key] = queryMode
             }
           }
-          return query
-        },
-        set: ({set, get}, data) => {
-          for (const filter of get(filterNamesState)) {
-            set(dynamicQueryModesFamily(filter), undefined)
-          }
-          if (data) {
-            for (const [key, value] of Object.entries(data)) {
-              set(dynamicQueryModesFamily(key), value)
-            }
-          }
-        },
+          return queryModes
+        }
       })
 
-      function useDynamicQueryModes() {
-        return useRecoilValue(dynamicQueryModesState)
+      function useQueryModes() {
+        return useRecoilValue(queryModesState)
       }
 
       const widgetFamily = atomFamily({
@@ -883,14 +873,14 @@ export const SearchContext = React.memo(
           [name, section],
         )
         const setter = useSetRecoilState(queryFamily(section || name))
-        const dynamicQueryModeSetter = useSetRecoilState(
-          dynamicQueryModesFamily(section || name),
+        const queryModeSetter = useSetRecoilState(
+          queryModesFamily(section || name),
         )
 
         return useCallback(
           (value, config = undefined) => {
             updatedFilters.current.add(name)
-            dynamicQueryModeSetter(config?.queryMode)
+            queryModeSetter(config?.queryMode)
             if (section) {
               setter((old) => {
                 const newValue = isNil(old) ? {} : {...old}
@@ -908,7 +898,7 @@ export const SearchContext = React.memo(
               )
             }
           },
-          [name, dynamicQueryModeSetter, section, setter, subname],
+          [name, queryModeSetter, section, setter, subname],
         )
       }
 
@@ -953,7 +943,7 @@ export const SearchContext = React.memo(
             () => {
               for (const filter of filterNames) {
                 set(queryFamily(filter), undefined)
-                set(dynamicQueryModesFamily(filter), undefined)
+                set(queryModesFamily(filter), undefined)
               }
             },
           [],
@@ -1210,7 +1200,7 @@ export const SearchContext = React.memo(
           ({set}) =>
             ([key, value, queryMode]) => {
               set(queryFamily(key), value)
-              if (queryMode) set(dynamicQueryModesFamily(key), queryMode)
+              if (queryMode) set(queryModesFamily(key), queryMode)
             },
           [],
         )
@@ -1242,7 +1232,7 @@ export const SearchContext = React.memo(
         useFilters,
         useResetFilters,
         useQueryString,
-        useDynamicQueryModes,
+        useQueryModes,
         aggsFamily,
         useWidgetValue,
         useSetWidget,
@@ -1312,7 +1302,7 @@ export const SearchContext = React.memo(
     const updateAggsResponse = useSetAggsResponse()
     const aggs = useAggs()
     const query = useQuery()
-    const dynamicQueryModes = useDynamicQueryModes()
+    const queryModes = useQueryModes()
     const filtersLocked = useFiltersLocked()
     const required = useRequired()
     const resultsUsed = useResultsUsed()
@@ -1437,13 +1427,13 @@ export const SearchContext = React.memo(
           apiQuery,
           resource,
           filtersData,
-          dynamicQueryModes,
+          queryModes,
         )
         const lockedQuery = convertQueryGUIToAPI(
           filtersLocked,
           resource,
           filtersData,
-          dynamicQueryModes,
+          queryModes,
         )
 
         let finalQuery = customQuery
@@ -1548,7 +1538,7 @@ export const SearchContext = React.memo(
         resource,
         api,
         resolve,
-        dynamicQueryModes,
+        queryModes,
         setApiQuery,
       ],
     )
@@ -1926,6 +1916,7 @@ export const SearchContext = React.memo(
         useApiData,
         useApiQuery,
         useQuery,
+        useQueryModes,
         useSetPagination,
         useParseQuery,
         useParseQueries,
@@ -2004,6 +1995,7 @@ export const SearchContext = React.memo(
       useParseQuery,
       useAggs,
       useQuery,
+      useQueryModes,
       useSetFilters,
       useUpdateFilter,
       apiCallInterMediate,

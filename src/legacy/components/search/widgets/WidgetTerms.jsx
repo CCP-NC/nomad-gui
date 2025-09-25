@@ -34,7 +34,16 @@ import {Widget} from './Widget'
 const headerHeight = 48
 const paginationHeight = 38
 export const WidgetTerms = React.memo(
-  ({id, title, description, search_quantity, scale, show_input, className}) => {
+  ({
+    id,
+    title,
+    description,
+    search_quantity,
+    scale,
+    show_input,
+    query_mode,
+    className
+  }) => {
     const {useSetWidget} = useSearchContext()
     const {height, ref} = useResizeDetector()
     const [validHeight, setValidHeight] = useState()
@@ -103,6 +112,7 @@ export const WidgetTerms = React.memo(
               showInput={show_input}
               showHeader={false}
               visible={true}
+              queryMode={query_mode}
             />
           )}
         </Box>
@@ -120,5 +130,6 @@ WidgetTerms.propTypes = {
   scale: PropTypes.string,
   autorange: PropTypes.bool,
   show_input: PropTypes.bool,
+  query_mode: PropTypes.string,
   className: PropTypes.string,
 }

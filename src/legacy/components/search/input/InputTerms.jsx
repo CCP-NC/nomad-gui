@@ -80,6 +80,7 @@ const InputTerms = React.memo(
     showStatistics = true,
     showSuggestions,
     options,
+    queryMode,
     sortStatic = true,
     className,
     classes,
@@ -249,9 +250,9 @@ const InputTerms = React.memo(
         const checked = Object.entries(newOptions)
           .filter(([key, value]) => value.checked)
           .map(([key, value]) => key)
-        setFilter(new Set(checked))
+        setFilter(new Set(checked), {queryMode: {and: 'all', or: 'any'}[queryMode]})
       },
-      [setFilter, visibleOptions],
+      [setFilter, visibleOptions, queryMode],
     )
 
     // Create the search component
@@ -442,6 +443,7 @@ InputTerms.propTypes = {
   showHeader: PropTypes.bool, // Whether to show the header
   showStatistics: PropTypes.bool, // Whether to disable statistics
   showSuggestions: PropTypes.bool, // Whether to disable the text field suggestions
+  queryMode: PropTypes.string,
   className: PropTypes.string,
   classes: PropTypes.object,
   'data-testid': PropTypes.string,
