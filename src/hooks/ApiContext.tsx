@@ -1,3 +1,4 @@
+import {AxiosProgressEvent} from 'axios'
 import {createContext} from 'react'
 import {atom} from 'recoil'
 
@@ -5,27 +6,26 @@ import {GraphRequest} from '../models/graphRequestModels'
 import {GraphResponse, GroupResponse} from '../models/graphResponseModels'
 import {RestUsers} from '../utils/types'
 
-export interface PostRequestBody {
-  [key: string]: unknown
-}
+export type AnyObject = {[key: string]: unknown}
+export type RequestBody = AnyObject | FormData
+export type ProgressEvent = AxiosProgressEvent
 
-export interface Config {
-  returnRequest: boolean
+export type Config = {
+  returnRequest?: boolean
+  contentType?: string
+  onUploadProgress?: (progressEvent: ProgressEvent) => void
 }
 
 export type Api = {
   query(
     searchTarget: string,
-    search: PostRequestBody,
+    search: RequestBody,
     config: {returnRequest: boolean},
   ): Promise<unknown>
   suggestions(quantities: string[], input: string): Promise<unknown>
   get(url: string): Promise<unknown>
-  post(
-    url: string,
-    body?: Record<string, unknown>,
-    config?: Config,
-  ): Promise<unknown>
+  post(url: string, body?: RequestBody, config?: Config): Promise<unknown>
+  put(url: string, body?: RequestBody, config?: Config): Promise<unknown>
   delete(url: string): Promise<unknown>
   searchQuantities(body: Record<string, unknown>): Promise<unknown>
   users(

@@ -1,7 +1,9 @@
 //FIXME DownloadIcon vs CloudDownloadIcon
 import {
+  Alert,
   Box,
   Chip,
+  Collapse,
   Divider,
   IconButton,
   ListItemIcon,
@@ -10,6 +12,7 @@ import {
   Tooltip,
 } from '@mui/material'
 import {useCallback, useMemo, useState} from 'react'
+import {useDropzone} from 'react-dropzone'
 
 import {
   CloudDownloadIcon,
@@ -23,13 +26,16 @@ import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import {ColumnDef} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
+import useFileUpload from '../../hooks/useFileUpload'
 import {DirectoryResponse, FileResponse} from '../../models/graphResponseModels'
 import PlaceholderAction, {
   PlaceholderDialog,
 } from '../../utils/PlaceholderAction'
+import {approxInteger} from '../../utils/utils'
 import {DirectoryResponseWithName, FileResponseWithName} from './UploadFiles'
 import {DirectoryOrFileIcon} from './UploadFilesNav'
 import UploadFilesSelectDialog from './UploadFilesSelectDialog'
+import UploadProgressDialog from './UploadProgressDialog'
 import uploadRoute, {pathRoute} from './uploadRoute'
 
 type UploadFilesTableProps = {
@@ -78,6 +84,28 @@ export default function UploadFilesTable({
   const {upload_id} = useRouteData(uploadRoute)
   const hasParent = fullMatch[index].route.path === pathRoute.path
   const {isPage, entity, navigateToEntry} = useSelect()
+  const {rawFileUrl} = useRoute()
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  const {handleFileUpload} = useFileUpload(
+    `uploads/${upload_id}/${rawFileUrl}`,
+    setUploadProgress,
+  )
+
+  async function handleDrop(files: FileList | File[] | null) {
+    try {
+      await handleFileUpload(files)
+    } catch (error) {
+      setErrorMessage((error as Error).message)
+    }
+  }
+
+  const {getRootProps, getInputProps, isDragActive} = useDropzone({
+    onDrop: handleDrop,
+    noClick: true,
+    noKeyboard: true,
+  })
 
   const tableData = useMemo(() => {
     const tableData = []
@@ -127,6 +155,7 @@ export default function UploadFilesTable({
         accessorKey: 'size',
         header: 'Size',
         size: 100,
+        Cell: ({cell}) => approxInteger(cell.getValue<number>()),
       },
     ],
     [],
@@ -247,34 +276,69 @@ export default function UploadFilesTable({
   )
 
   return (
-    <RoutingTable
-      paginationType='page'
-      onRowClick={(data) => {
-        if (data.entry && navigateToEntry) {
-          const path = isPage
-            ? `/uploads/${upload_id}/entries/${data.entry.entry_id}`
-            : `/uploads/${upload_id}/entries/${data.entry.entry_id}/archive`
+    <>
+      <UploadProgressDialog progress={uploadProgress} />
+      <Collapse in={!!errorMessage}>
+        <Alert
+          severity='error'
+          onClose={() => setErrorMessage(null)}
+          sx={{mb: 2}}
+        >
+          {errorMessage}
+        </Alert>
+      </Collapse>
+      <Box sx={{position: 'relative'}}>
+        <div {...getRootProps()}>
+          <input {...getInputProps()} />
+          {isDragActive && (
+            <Box
+              sx={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                backgroundColor: '#555555AA',
+                border: '2px dashed',
+                borderColor: 'primary.main',
+                borderRadius: 1,
+                zIndex: 1000,
+              }}
+            />
+          )}
+          <RoutingTable
+            paginationType='page'
+            onRowClick={(data) => {
+              if (data.entry && navigateToEntry) {
+                const path = isPage
+                  ? `/uploads/${upload_id}/entries/${data.entry.entry_id}`
+                  : `/uploads/${upload_id}/entries/${data.entry.entry_id}/archive`
 
-          navigate({path})
-        } else if (typeof data.name === 'string') {
-          navigate({path: navigatePath(data.name)})
-        }
-      }}
-      rowContextMenuItems={isPage ? rowContextMenuItems : undefined}
-      toolbarCustomActions={() =>
-        hasParent && (
-          <Tooltip title='Go to parent directory'>
-            <IconButton onClick={() => navigate({path: navigatePath('..')})}>
-              <ParentDirectoryIcon />
-            </IconButton>
-          </Tooltip>
-        )
-      }
-      toolbarSelectActions={isPage ? toolbarSelectActions : undefined}
-      isDisabledRow={isDisabledRow}
-      {...nomadTableProps}
-      columns={columns}
-      data={tableData}
-    />
+                navigate({path})
+              } else if (typeof data.name === 'string') {
+                navigate({path: navigatePath(data.name)})
+              }
+            }}
+            rowContextMenuItems={isPage ? rowContextMenuItems : undefined}
+            toolbarCustomActions={() =>
+              hasParent && (
+                <Tooltip title='Go to parent directory'>
+                  <IconButton
+                    onClick={() => navigate({path: navigatePath('..')})}
+                  >
+                    <ParentDirectoryIcon />
+                  </IconButton>
+                </Tooltip>
+              )
+            }
+            toolbarSelectActions={isPage ? toolbarSelectActions : undefined}
+            isDisabledRow={isDisabledRow}
+            {...nomadTableProps}
+            columns={columns}
+            data={tableData}
+          />
+        </div>
+      </Box>
+    </>
   )
 }

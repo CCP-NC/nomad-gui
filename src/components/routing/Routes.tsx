@@ -391,7 +391,7 @@ const Routes = function Routes({
         .map((match) => match.path)
         .map(encodeURIComponent)
         .join('/')
-      const rawFileUrl = ['raw', encodedFilePath].filter(Boolean).join('/')
+      const rawFileUrl = encodedFilePath ? `raw/${encodedFilePath}` : 'raw/'
 
       return {
         ...data,

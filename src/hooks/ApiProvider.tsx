@@ -1,3 +1,4 @@
+import axios from 'axios'
 import {User} from 'oidc-client-ts'
 import React, {useMemo} from 'react'
 
@@ -6,15 +7,27 @@ import {GraphResponse} from '../models/graphResponseModels'
 import {ENV} from '../utils/env'
 import {removeInternalRefs, resolveAllMDefs} from '../utils/metainfo'
 import {JSONObject} from '../utils/types'
-import {Api, ApiContext, Config, PostRequestBody} from './ApiContext'
+import {Api, ApiContext, Config, RequestBody} from './ApiContext'
 import {useIsApiLoading} from './useApi'
 import useAuth from './useAuth'
 import {normalizeGraph} from './useData'
 
-function getHeaders(user: User | null | undefined) {
+type ApiRequestWithResponse = {
+  method: string
+  url: string
+  body: unknown
+  response?: unknown
+}
+
+function getHeaders(
+  user: User | null | undefined,
+  contentType?: string | null,
+) {
   const headers: HeadersInit = {
-    'Content-Type': 'application/json',
     Accept: 'application/json',
+    ...(contentType === null
+      ? {}
+      : {'Content-Type': contentType ?? 'application/json'}),
   }
   if (user?.access_token) {
     headers['Authorization'] = `Bearer ${user.access_token}`
@@ -26,51 +39,68 @@ function getUrl(path: string) {
   return `${ENV.API_URL}/${path}`
 }
 
-async function post(
+function catchAxiosError(error: unknown): never {
+  if (axios.isAxiosError(error) && error.response) {
+    const message = error.response.data.detail
+    throw new Error(
+      message || `API request failed with status: ${error.response.status}`,
+    )
+  }
+  throw error
+}
+
+async function methodWithBody(
+  method: 'post' | 'put',
   url: string,
-  body: PostRequestBody | undefined,
+  body: RequestBody | undefined,
   setLoading: (loading: boolean) => void,
   user: User | null | undefined,
-  config: Config | undefined = undefined,
-): Promise<unknown> {
+  config?: Config,
+) {
   setLoading(true)
 
-  const request: {
-    method: string
-    url: string
-    body: unknown
-    response?: unknown
-  } = {
-    method: 'POST',
-    url: url,
-    body: body,
-  }
   try {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: getHeaders(user),
-      body: JSON.stringify(body),
+    const contentType =
+      body instanceof FormData ? 'multipart/form-data' : config?.contentType
+    const response = await axios[method](url, body, {
+      headers: getHeaders(user, contentType),
+      onUploadProgress: config?.onUploadProgress,
     })
 
-    if (response.ok) {
-      const responseData = await response.json()
-      if (config?.returnRequest) {
-        request.response = responseData
-        return request
-      } else {
-        return responseData
-      }
+    if (config?.returnRequest) {
+      return {
+        method: method.toUpperCase(),
+        url,
+        body,
+        response: response.data,
+      } satisfies ApiRequestWithResponse
     } else {
-      const responseData = await response.json()
-      const message = responseData.detail
-      throw new Error(
-        message || `API request failed with status: ${response.status}`,
-      )
+      return response.data
     }
+  } catch (error) {
+    catchAxiosError(error)
   } finally {
     setLoading(false)
   }
 }
+
+const post = (
+  url: string,
+  body: RequestBody | undefined,
+  setLoading: (loading: boolean) => void,
+  user: User | null | undefined,
+  config?: Config,
+): Promise<unknown> =>
+  methodWithBody('post', url, body, setLoading, user, config)
+
+const put = (
+  url: string,
+  body: RequestBody | undefined,
+  setLoading: (loading: boolean) => void,
+  user: User | null | undefined,
+  config?: Config,
+): Promise<unknown> =>
+  methodWithBody('put', url, body, setLoading, user, config)
 
 async function get(
   url: string,
@@ -78,21 +108,14 @@ async function get(
   user: User | null | undefined,
 ) {
   setLoading(true)
+
   try {
-    const response = await fetch(url, {
-      method: 'GET',
+    const response = await axios.get(url, {
       headers: getHeaders(user),
     })
-
-    if (response.ok) {
-      return response.json()
-    } else {
-      const responseData = await response.json()
-      const message = responseData.detail
-      throw new Error(
-        message || `API request failed with status: ${response.status}`,
-      )
-    }
+    return response.data
+  } catch (error) {
+    catchAxiosError(error)
   } finally {
     setLoading(false)
   }
@@ -104,21 +127,14 @@ async function restDelete(
   user: User | null | undefined,
 ) {
   setLoading(true)
+
   try {
-    const response = await fetch(url, {
-      method: 'DELETE',
+    await axios.delete(url, {
       headers: getHeaders(user),
     })
-
-    if (response.ok) {
-      return true
-    } else {
-      const responseData = await response.json()
-      const message = responseData.detail
-      throw new Error(
-        message || `API request failed with status: ${response.status}`,
-      )
-    }
+    return true
+  } catch (error) {
+    catchAxiosError(error)
   } finally {
     setLoading(false)
   }
@@ -139,11 +155,7 @@ export function ApiProvider({children}: React.PropsWithChildren) {
           user,
         )
       },
-      async query(
-        searchTarget: string,
-        search: PostRequestBody,
-        config: {returnRequest: boolean},
-      ) {
+      async query(searchTarget: string, search: RequestBody, config: Config) {
         const url = getUrl(`${searchTarget}/query`)
         return await post(url, search, setLoading, user, config)
       },
@@ -153,6 +165,9 @@ export function ApiProvider({children}: React.PropsWithChildren) {
         config?: Config,
       ) {
         return await post(getUrl(path), body, setLoading, user, config)
+      },
+      async put(path: string, body?: RequestBody, config?: Config) {
+        return await put(getUrl(path), body, setLoading, user, config)
       },
       async get(path: string) {
         return await get(getUrl(path), setLoading, user)
