@@ -10,6 +10,7 @@ function RoutingTable<TData extends BaseTableData>(
   props: RoutingTableProps<TData>,
 ) {
   const [pagination, setPagination] = usePagination()
+
   return (
     <ControlledDataTable
       {...props}

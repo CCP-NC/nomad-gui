@@ -194,6 +194,9 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
     manualPagination: true,
     enablePagination: false,
     manualSorting: true,
+    // Important: without this TanStack Table sorting will break if the first value in a
+    // column is undefined, see https://github.com/TanStack/table/issues/5832
+    sortDescFirst: false,
     positionActionsColumn: 'last',
     enableStickyHeader: true,
     selectAllMode: 'page',

@@ -32,11 +32,17 @@ const uploadsRoute: Route<
     editable_only: rawSearch.editable_only === 'true',
     processing: rawSearch.processing === 'true',
   }),
-  request: ({search, isLeaf}) =>
-    isLeaf
+  request: ({search, isLeaf}) => {
+    // The default sorting is by create time descending.
+    const finalSearch = {...search}
+    if (finalSearch.order_by === undefined && finalSearch.order === undefined) {
+      finalSearch.order_by = 'upload_create_time'
+      finalSearch.order = 'desc'
+    }
+    return isLeaf
       ? {
           m_request: {
-            pagination: createPaginationRequest(search),
+            pagination: createPaginationRequest(finalSearch),
             query: {
               ...(search.editable_only && {published: false}),
               ...(search.processing && {process_status: 'FAILED'}),
@@ -50,7 +56,8 @@ const uploadsRoute: Route<
             upload_create_time: '*',
           },
         }
-      : ({} as UploadsRequest),
+      : ({} as UploadsRequest)
+  },
   children: [uploadRoute],
 }
 
