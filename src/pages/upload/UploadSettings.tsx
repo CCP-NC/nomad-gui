@@ -1,6 +1,7 @@
 import {Box, Button, CircularProgress} from '@mui/material'
 import {useEffect, useState} from 'react'
 
+import ErrorMessage from '../../components/app/ErrorMessage'
 import {PageTitle} from '../../components/page/Page'
 import AccessControl, {
   Role,
@@ -13,6 +14,7 @@ import VisibilityControl, {
 } from '../../components/projectSettings/Visibility'
 import useRouteData from '../../components/routing/useRouteData'
 import useApi from '../../hooks/useApi'
+import useAuth from '../../hooks/useAuth'
 import {GroupResponse, UserResponse} from '../../models/graphResponseModels'
 import uploadRoute from './uploadRoute'
 
@@ -38,6 +40,7 @@ export default function UploadSettings() {
   const [loading, setLoading] = useState(false)
   const setError = useState<string | null>(null)[1]
   const api = useApi()
+  const {user} = useAuth()
 
   useEffect(() => {
     if (
@@ -67,15 +70,15 @@ export default function UploadSettings() {
     const reviewerList: {role: Role; info: UserResponse}[] =
       reviewers?.map((user) => ({role: 'reviewer', info: user})) || []
     setUsers([...coauthorList, ...reviewerList])
-  }, [
-    coauthor_groups,
-    coauthors,
-    reviewer_groups,
-    reviewers,
-    api,
-    main_author,
-    published,
-  ])
+  }, [coauthor_groups, coauthors, reviewer_groups, reviewers, api])
+
+  if (
+    !user?.profile?.sub ||
+    !main_author?.user_id ||
+    user?.profile?.sub != main_author?.user_id
+  ) {
+    return <ErrorMessage error={new Error('Page not found')} />
+  }
 
   const handleSaveSettings = async () => {
     if (!api) return

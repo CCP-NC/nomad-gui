@@ -1,8 +1,14 @@
 import {expect, test} from '@playwright/test'
 
+import {UploadResponse} from '../../models/graphResponseModels'
 import {UserGroupEdit} from '../../models/userGroupEditRequestModels'
 import {users} from '../../utils/e2e.data'
-import {GroupsRestApi, UploadsRestApi} from '../../utils/e2e.helper'
+import {
+  GroupsRestApi,
+  UploadsRestApi,
+  logout,
+  setStorageForUser,
+} from '../../utils/e2e.helper'
 
 test.use({storageState: users['user1'].authFile})
 
@@ -14,6 +20,7 @@ const testGroupsData: UserGroupEdit = {
 let uploadsApi: UploadsRestApi
 let userApi: GroupsRestApi
 let uploadId: string | undefined
+let upload: UploadResponse
 
 test.beforeEach(async ({page, playwright}) => {
   // eslint-disable-next-line
@@ -26,7 +33,7 @@ test.beforeEach(async ({page, playwright}) => {
   const files = [
     './infra/src/nomad_plugin_gui/example_uploads/ui_demonstration/exercises/exercise_1_resistance.archive.json',
   ]
-  const upload = await uploadsApi.createUpload('myProject', files)
+  upload = await uploadsApi.createUpload('myProject', files)
   uploadId = upload.upload_id
   await page.goto(`/uploads/${upload.upload_id}/settings`)
 })
@@ -137,4 +144,31 @@ test('Settings Delete Project', async ({page}) => {
   await page.getByRole('textbox', {name: 'Project Id'}).fill(uploadId as string)
   await page.getByRole('button', {name: 'Delete'}).click()
   await expect(page).toHaveURL('http://localhost:3000/uploads')
+})
+
+test('Settings accessibility', async ({page, browserName}) => {
+  if (browserName == 'chromium') {
+    await page.getByRole('radio', {name: 'Public'}).click()
+    await page.getByRole('button', {name: 'Save'}).click()
+
+    await logout(page)
+
+    await page.goto(`/uploads/${uploadId}`)
+    await expect(page.getByRole('link', {name: 'settings'})).not.toBeVisible()
+
+    await page.goto(`/uploads/${uploadId}/settings`)
+    await expect(
+      await page.getByText('Page not found', {exact: true}),
+    ).not.toBeVisible()
+
+    await setStorageForUser(page, 'user0')
+
+    await page.goto(`/uploads/${uploadId}`)
+    await expect(page.getByRole('link', {name: 'settings'})).not.toBeVisible()
+
+    await page.goto(`/uploads/${uploadId}/settings`)
+    await expect(
+      await page.getByText('Page not found', {exact: true}),
+    ).not.toBeVisible()
+  }
 })

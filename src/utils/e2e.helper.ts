@@ -1,4 +1,4 @@
-import {APIRequest, APIRequestContext, expect} from '@playwright/test'
+import {APIRequest, APIRequestContext, Page, expect} from '@playwright/test'
 import {readFileSync} from 'fs'
 import {basename} from 'path'
 
@@ -46,7 +46,7 @@ interface Credentials {
 // importing ENV from .env throws error:
 // > SyntaxError: Cannot use 'import.meta' outside a module
 const apiUrl =
-  process.env.E2E_API_URL ?? 'http://localhost:8000/fairdi/nomad/latest/api/v1'
+  process.env.E2E_API_URL ?? 'http://localhost:8000/nomad-oasis/api/v1'
 
 async function getAccessToken({username, password}: Credentials) {
   try {
@@ -66,6 +66,38 @@ async function getAccessToken({username, password}: Credentials) {
     // eslint-disable-next-line
     console.log(error)
     throw error
+  }
+}
+
+// see https://playwright.dev/docs/auth
+export async function setStorageForUser(page: Page, username: string) {
+  const user = users[username]
+
+  if (!user) {
+    throw new Error(`User ${username} not found`)
+  }
+
+  if (!user.authFile) {
+    throw new Error(`User ${username} has no authFile`)
+  }
+
+  await page.goto('http://localhost:3000/')
+  await expect(page).toHaveURL(/http:\/\/localhost:3000/)
+  await page.getByRole('button', {name: 'Login'}).click()
+  await expect(page).toHaveURL(/http:\/\/localhost:8008\/.*/, {timeout: 1000})
+  await page.getByLabel('Username or email').fill(user.username)
+  await page.getByLabel('Password', {exact: true}).fill(user.password)
+  await page.getByRole('button', {name: 'Sign In'}).click()
+  await expect(page).toHaveURL(/http:\/\/localhost:3000/)
+  await expect(page.getByRole('button', {name: 'Profile'})).toBeVisible()
+  await page.context().storageState({path: user.authFile})
+}
+
+export async function logout(page: Page) {
+  const profileButton = page.getByRole('button', {name: 'Profile'})
+  if (await profileButton.isVisible()) {
+    await profileButton.click()
+    await page.getByText('Logout').click()
   }
 }
 

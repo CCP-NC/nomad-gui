@@ -10,6 +10,7 @@ import Link from '../../components/routing/Link'
 import Outlet from '../../components/routing/Outlet'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
+import useAuth from '../../hooks/useAuth'
 import useRecent from '../../hooks/useRecent'
 import {JSONObject} from '../../utils/types'
 import UnsavedChangesNav from '../entry/UnsavedChangesNav'
@@ -24,8 +25,9 @@ export default function UploadPage() {
   const leafPath = fullMatch[index + 1]?.path
   const tab = leafPath === '' ? 'overview' : leafPath
   const upload = useRouteData(uploadRoute)
-  const {upload_id, upload_name} = upload
+  const {upload_id, upload_name, main_author} = upload
   const {isPage, pageVariant, entity, navigateToEntry} = useSelect()
+  const {user} = useAuth()
 
   useRecent<RecentPage>(
     'global',
@@ -43,6 +45,8 @@ export default function UploadPage() {
       [upload_id, upload_name, url],
     ),
   )
+
+  const isOwner = user?.profile?.sub == main_author?.user_id
 
   return (
     <Page
@@ -77,7 +81,7 @@ export default function UploadPage() {
               to={url({path: 'entries'})}
             />
           )}
-          {isPage && (
+          {isPage && isOwner && (
             <NavItem
               label='settings'
               selected={tab === 'settings'}
