@@ -20,7 +20,7 @@ export default function AppPage() {
   }, [data])
 
   return (
-    <Page fullwidth fullheight disablePadding disableBreadcrumbsBorder>
+    <Page maxWidth='unset' fullheight disablePadding disableBreadcrumbsBorder>
       {error && <Alert severity='error'>{error.message}</Alert>}
       {!loading && data && (
         /* @ts-expect-error TS cannot figure out the props of SearchContext because it comes from a legacy JS code */

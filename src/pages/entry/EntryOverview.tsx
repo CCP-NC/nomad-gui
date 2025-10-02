@@ -289,7 +289,7 @@ const defaultLayout: LayoutItem = {
       type: 'condition',
       query: {
         'quantities:any': [
-          'results.properties.electronic.band_structure_electronic.segments',
+          'results.properties.electronic.band_structure_electronic.segment',
           'results.properties.electronic.dos_electronic',
           'results.properties.electronic.dos_electronic_new',
           'results.properties.electronic.band_gap',
@@ -301,28 +301,59 @@ const defaultLayout: LayoutItem = {
           title: 'Electronic properties',
           children: [
             {
-              type: 'band_structure',
-              title: 'Band structure',
-              md: 12,
-              lg: 6,
-              xl: 6,
-              sx: {height: '450px'},
+              type: 'condition',
+              query: {
+                'quantities:any': [
+                  'results.properties.electronic.band_structure_electronic.segment',
+                ],
+              },
+              children: [
+                {
+                  type: 'band_structure',
+                  title: 'Band structure',
+                  md: 12,
+                  lg: 6,
+                  xl: 6,
+                  sx: {height: '450px'},
+                },
+              ],
             },
             {
-              type: 'brillouin_zone',
-              title: 'Brillouin zone',
-              md: 12,
-              lg: 6,
-              xl: 3,
-              sx: {height: '450px'},
+              type: 'condition',
+              query: {
+                'quantities:any': [
+                  'results.properties.electronic.band_structure_electronic.segment',
+                ],
+              },
+              children: [
+                {
+                  type: 'brillouin_zone',
+                  title: 'Brillouin zone',
+                  md: 12,
+                  lg: 6,
+                  xl: 3,
+                  sx: {height: '450px'},
+                },
+              ],
             },
             {
-              type: 'dos',
-              title: 'Density of states',
-              md: 12,
-              lg: 6,
-              xl: 3,
-              sx: {height: '450px'},
+              type: 'condition',
+              query: {
+                'quantities:any': [
+                  'results.properties.electronic.dos_electronic',
+                  'results.properties.electronic.dos_electronic_new',
+                ],
+              },
+              children: [
+                {
+                  type: 'dos',
+                  title: 'Density of states',
+                  md: 12,
+                  lg: 6,
+                  xl: 3,
+                  sx: {height: '450px'},
+                },
+              ],
             },
             {
               type: 'condition',
@@ -355,9 +386,7 @@ const defaultLayout: LayoutItem = {
                       property: 'provenance/label',
                     },
                   ],
-                  xl: 12,
-                  lg: 6,
-                  md: 12,
+                  md: 'grow',
                   sx: {height: '348px'},
                 },
               ],

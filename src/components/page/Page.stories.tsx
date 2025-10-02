@@ -47,19 +47,16 @@ function TallContent({children}: PropsWithChildren) {
 function ExamplePage({
   withSidebar,
   withNavigation,
-  fullwidth,
   ...pageProps
 }: {
   withSidebar?: boolean
   withNavigation?: boolean
-  fullwidth?: boolean
   title?: string
   subtitle?: string
 }) {
   return (
     <Page
       {...pageProps}
-      fullwidth={fullwidth}
       navigation={
         withNavigation && <TallContent>The navigation content.</TallContent>
       }
@@ -79,7 +76,6 @@ export const Example: StoryObj<typeof examplePageMeta> = {
   args: {
     withNavigation: true,
     withSidebar: true,
-    fullwidth: false,
     title: 'Hello',
     subtitle: 'The subtitle',
   },

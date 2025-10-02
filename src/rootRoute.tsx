@@ -22,7 +22,7 @@ export const rootRoute = {
     const error = useRouteError()
     return (
       <App>
-        <Page fullwidth>
+        <Page maxWidth='unset'>
           <ErrorMessage error={error} />
         </Page>
       </App>

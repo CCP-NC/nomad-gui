@@ -48,7 +48,7 @@ const rootRoute = {
     const error = useRouteError()
     return (
       <Box sx={{height: '70vh', position: 'relative'}}>
-        <Page fullwidth variant='dialog'>
+        <Page maxWidth='unset' variant='dialog'>
           <ErrorMessage error={error} />
         </Page>
       </Box>

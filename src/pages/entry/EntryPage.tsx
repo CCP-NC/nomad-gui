@@ -56,7 +56,7 @@ export default function EntryPage() {
   return (
     <Page
       variant={pageVariant}
-      fullwidth
+      maxWidth='1400px'
       navigation={
         <Nav>
           {isPage && (

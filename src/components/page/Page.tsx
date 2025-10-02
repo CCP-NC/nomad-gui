@@ -14,14 +14,14 @@ import {styled, useTheme} from '@mui/material/styles'
 import {PropsWithChildren, ReactNode, useMemo, useRef, useState} from 'react'
 import {useScroll} from 'react-use'
 
-import {mainMenuWidth, navigationWidth, scrollbarWidth} from '../../constants'
+import {mainMenuWidth, navigationWidth} from '../../constants'
 import {SxProps} from '../../utils/types'
 import MainMenu from '../app/MainMenu'
 import {ArrowUpIcon, MenuIcon} from '../misc/icons'
 import Breadcrumbs from '../navigation/Breadcrumbs'
 import usePage, {pageContext} from './usePage'
 
-const maxWidth = 1920 - 2 * navigationWidth - mainMenuWidth - scrollbarWidth
+const marginWidth = 1920 - navigationWidth - mainMenuWidth
 
 const classes = generateUtilityClasses('Page', [
   'root',
@@ -57,14 +57,14 @@ function ScrollTop() {
 }
 
 function PageScrollableContent({
-  fullwidth,
   fullheight,
+  maxWidth,
   navigation,
   children,
   footer,
 }: {
-  fullwidth?: boolean
   fullheight?: boolean
+  maxWidth?: string | number
   navigation?: boolean
   footer?: React.ReactNode
   disablePadding?: boolean
@@ -101,8 +101,9 @@ function PageScrollableContent({
           >
             <Container
               disableGutters
-              maxWidth={fullwidth ? false : 'lg'}
+              maxWidth={false}
               sx={(theme) => ({
+                maxWidth: maxWidth,
                 flexGrow: 1,
                 mb: 7, // leave space for ScrollTop
                 ...(fullheight && {
@@ -112,11 +113,11 @@ function PageScrollableContent({
                 }),
                 // Margin adjusted when navigation is present
                 ...(navigation &&
-                  !fullwidth && {
+                  maxWidth && {
                     marginLeft: '0px',
                     [theme.breakpoints.up(1920)]: {
                       marginRight: 'auto',
-                      marginLeft: `max(0px, (100% - ${maxWidth + navigationWidth + scrollbarWidth}px) / 2)`,
+                      marginLeft: `max(0px, (100% - ${marginWidth}px) / 2)`,
                     },
                   }),
               })}
@@ -129,7 +130,7 @@ function PageScrollableContent({
         </Box>
       </pageContext.Provider>
     ),
-    [children, fullwidth, fullheight, isScrolled, navigation, footer],
+    [children, fullheight, isScrolled, navigation, footer, maxWidth],
   )
   return element
 }
@@ -345,9 +346,8 @@ export interface PageProps
    */
   footer?: ReactNode
   /**
-   * The page content will fill all available horizontal space instead of a
-   * centered layout with a max width. */
-  fullwidth?: boolean
+   * Maximum width of the page. Set to 'unset' for unlimited width. */
+  maxWidth?: string | number
   /**
    * The page content will fill all available vertical space
    */
@@ -379,8 +379,8 @@ export default function Page({
   navigation,
   sidebar,
   footer,
-  fullwidth,
   fullheight,
+  maxWidth = '1200px',
   disablePadding,
   disableBreadcrumbsBorder,
   children,
@@ -448,7 +448,7 @@ export default function Page({
           <Breadcrumbs />
         </PageBreadcrumbsWithNavigation>
         <PageScrollableContent
-          fullwidth={fullwidth}
+          maxWidth={maxWidth}
           fullheight={fullheight}
           navigation={!!navigation}
           footer={footer}
