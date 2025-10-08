@@ -1,23 +1,21 @@
 import {Button} from '@mui/material'
 
 import {DownloadIcon} from '../../components/misc/icons'
-import PlaceholderAction from '../../utils/PlaceholderAction'
+import useRouteData from '../../components/routing/useRouteData'
+import {ENV} from '../../utils/env'
+import uploadRoute from './uploadRoute'
 
 export default function UploadFilesDownload() {
+  const data = useRouteData(uploadRoute)
+  const uploadId = data?.upload_id
+  const baseApiURL = ENV.API_URL
+  const handleDownload = () => {
+    const downloadUrl = `${baseApiURL}/uploads/${uploadId}/raw/?compress=true`
+    window.location.assign(downloadUrl)
+  }
   return (
-    <PlaceholderAction
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
-      component={Button}
-      description={
-        <div>
-          This will open a browser download dialog to let you download the file
-          (or directory as a zip).
-        </div>
-      }
-      variant='outlined'
-    >
+    <Button variant='outlined' onClick={handleDownload}>
       <DownloadIcon />
-    </PlaceholderAction>
+    </Button>
   )
 }
