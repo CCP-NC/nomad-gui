@@ -412,15 +412,14 @@ export function resolveAllMDefs(data: JSONObject, metainfo?: Metainfo) {
 // to e.g. show the buttons for adding new sections, and this becomes quite unwieldy to
 // transfer in every API call.
 type Window = {
-  nomadArtifacts: {
-    metainfo: {
-      packages: JSONObject[]
-    }
+  nomadMetainfo: {
+    packages: JSONObject[]
   }
 }
 
-const metainfoFile = (window as unknown as Window)?.nomadArtifacts
-  ?.metainfo || {packages: []}
+const metainfoFile = (window as unknown as Window)?.nomadMetainfo || {
+  packages: [],
+}
 const metainfoTmp: {metainfo: {[key: string]: JSONObject}} = {metainfo: {}}
 for (const pkg of metainfoFile.packages as JSONObject[]) {
   metainfoTmp.metainfo[pkg.name as string] = pkg as JSONObject

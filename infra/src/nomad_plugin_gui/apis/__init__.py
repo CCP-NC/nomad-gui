@@ -10,22 +10,30 @@ class GUIAPIEntryPoint(APIEntryPoint):
         import re
         import hashlib
         import shutil
+        import json
 
         from fastapi import FastAPI
         from fastapi.responses import PlainTextResponse, FileResponse
+        from fastapi.middleware.cors import CORSMiddleware
         from starlette.datastructures import Headers
         from starlette.staticfiles import (
             StaticFiles as StarletteStaticFiles,
             NotModifiedResponse,
         )
-
+        from nomad.datamodel import all_metainfo_packages
+        from nomad.cli.dev import _generate_metainfo
         from nomad_plugin_gui.gui_config import config_js_string
+        metainfo_string = f'window.nomadMetainfo = {json.dumps(_generate_metainfo(all_metainfo_packages()))};'
 
         config_etag = hashlib.md5(
             config_js_string.encode(), usedforsecurity=False
         ).hexdigest()
+        metainfo_etag = hashlib.md5(
+            metainfo_string.encode(), usedforsecurity=False
+        ).hexdigest()
 
         class GUIFiles(StarletteStaticFiles):
+
             def is_not_modified(
                 self, response_headers: Headers, request_headers: Headers
             ) -> bool:
@@ -45,14 +53,20 @@ class GUIAPIEntryPoint(APIEntryPoint):
                 return super().is_not_modified(response_headers, request_headers)
 
             async def get_response(self, path: str, scope):
-                if path != 'config.js':
-                    response = await super().get_response(path, scope)
-                else:
+                if path == 'metainfo.js':
+                    response = PlainTextResponse(
+                        metainfo_string,
+                        media_type='application/javascript',
+                        headers=dict(etag=metainfo_etag),
+                    )
+                elif path == 'config.js':
                     response = PlainTextResponse(
                         config_js_string,
                         media_type='application/javascript',
                         headers=dict(etag=config_etag),
                     )
+                else:
+                    response = await super().get_response(path, scope)
 
                 request_headers = Headers(scope=scope)
                 if self.is_not_modified(response.headers, request_headers):
@@ -61,8 +75,8 @@ class GUIAPIEntryPoint(APIEntryPoint):
 
         root_path = f'{config.services.api_base_path}/{self.prefix}'
 
-        # create a copy of the static gui build that has the default base path
-        # replaced with the confiured base path
+        # Create a copy of the static gui build that has the default base path replaced
+        # with the configured base path
         static_folder = os.path.abspath(
             os.path.join(os.path.dirname(__file__), 'static')
         )
@@ -92,17 +106,26 @@ class GUIAPIEntryPoint(APIEntryPoint):
                 with open(source_file, 'wt') as f:
                     f.write(file_data)
 
-        # create the app and mount the static files
+        # Create the app and mount the static files
         app = FastAPI(
             root_path=root_path, title=self.name, description=self.description
         )
         app.mount('/', GUIFiles(directory=run_gui_folder), name='static')
 
-        # return the index.html for all routes that do not match a file to
-        # make the react SPA work
+        # Return the index.html for all routes that do not match a file to make the react
+        # SPA work
         @app.exception_handler(404)
         async def custom_404_handler(_, __):
             return FileResponse(os.path.join(run_gui_folder, 'index.html'))
+
+        # Allow the GUI to be used from any origin
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=['*'],
+            allow_credentials=True,
+            allow_methods=["*"],
+            allow_headers=["*"],
+        )
 
         return app
 
