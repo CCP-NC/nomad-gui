@@ -108,15 +108,21 @@ export default function UploadFilesTable({
     noClick: true,
     noKeyboard: true,
   })
-  const handleDownload = useCallback(async (
-    row: DirectoryResponseWithName & FileResponseWithName,
-  ) => {
-    const downloadPath = `uploads/${upload_id}/${rawFileUrl}/${row.name}?compress=${(row.m_is !== 'File').toString()}`
-    await api?.downloadFile(
-      downloadPath,
-      row.m_is == 'File' ? row.name : `${row.name}.zip`,
-    )
-  }, [api, rawFileUrl, upload_id])
+  const handleDownload = useCallback(
+    async (row: DirectoryResponseWithName & FileResponseWithName) => {
+      const isFile = row.m_is === 'File'
+      const shouldCompress = (!isFile).toString()
+
+      const fileName = isFile ? row.name : `${row.name}.zip`
+      // Raw file url can sometimes have a trailing /
+      const filePath =
+        rawFileUrl === 'raw/' ? `${rawFileUrl}${row.name}` : `${rawFileUrl}/${row.name}`
+
+      const downloadPath = `uploads/${upload_id}/${filePath}?compress=${shouldCompress}`
+      await api?.downloadFile(downloadPath, fileName)
+    },
+    [api, rawFileUrl, upload_id],
+  )
 
   const tableData = useMemo(() => {
     const tableData = []
