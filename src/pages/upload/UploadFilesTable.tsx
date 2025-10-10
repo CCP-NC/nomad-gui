@@ -31,6 +31,7 @@ import {DirectoryResponse, FileResponse} from '../../models/graphResponseModels'
 import PlaceholderAction, {
   PlaceholderDialog,
 } from '../../utils/PlaceholderAction'
+import {ENV} from '../../utils/env'
 import {approxInteger} from '../../utils/utils'
 import {DirectoryResponseWithName, FileResponseWithName} from './UploadFiles'
 import {DirectoryOrFileIcon} from './UploadFilesNav'
@@ -85,6 +86,7 @@ export default function UploadFilesTable({
   const hasParent = fullMatch[index].route.path === pathRoute.path
   const {isPage, entity, navigateToEntry} = useSelect()
   const {rawFileUrl} = useRoute()
+  console.debug(rawFileUrl)
   const [uploadProgress, setUploadProgress] = useState<number | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
@@ -106,6 +108,12 @@ export default function UploadFilesTable({
     noClick: true,
     noKeyboard: true,
   })
+  const handleDownload = (
+    row: DirectoryResponseWithName & FileResponseWithName,
+  ) => {
+    const downloadUrl = `${ENV.API_URL}/uploads/${upload_id}/${rawFileUrl}/${row.name}?compress=true`
+    window.location.assign(downloadUrl)
+  }
 
   const tableData = useMemo(() => {
     const tableData = []
@@ -221,21 +229,13 @@ export default function UploadFilesTable({
         <ListItemText>Delete</ListItemText>
       </PlaceholderAction>,
       <Divider key='divider-2' />,
-      <PlaceholderAction
-        key='download'
-        component={MenuItem}
-        description={
-          <div>
-            This will open a browser download dialog to let you download the
-            file (or directory as a zip).
-          </div>
-        }
-      >
+      <MenuItem key='download' onClick={() => handleDownload(row)}>
         <ListItemIcon>
           <CloudDownloadIcon fontSize='small' />
         </ListItemIcon>
         <ListItemText>Download</ListItemText>
-      </PlaceholderAction>,
+      </MenuItem>,
+
       ...(row.m_is === 'File'
         ? [
             <PlaceholderAction
