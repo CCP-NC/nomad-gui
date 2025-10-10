@@ -26,7 +26,7 @@ import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import {ColumnDef} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
-import useApi from '../../hooks/useApi'
+import useApi, {useIsApiLoading} from '../../hooks/useApi'
 import useFileUpload from '../../hooks/useFileUpload'
 import {DirectoryResponse, FileResponse} from '../../models/graphResponseModels'
 import PlaceholderAction, {
@@ -83,6 +83,7 @@ export default function UploadFilesTable({
 }: UploadFilesTableProps) {
   const {index, fullMatch, url, navigate} = useRoute()
   const api = useApi()
+  const [isLoading] = useIsApiLoading()
   const {upload_id} = useRouteData(uploadRoute)
   const hasParent = fullMatch[index].route.path === pathRoute.path
   const {isPage, entity, navigateToEntry} = useSelect()
@@ -116,7 +117,9 @@ export default function UploadFilesTable({
       const fileName = isFile ? row.name : `${row.name}.zip`
       // Raw file url can sometimes have a trailing /
       const filePath =
-        rawFileUrl === 'raw/' ? `${rawFileUrl}${row.name}` : `${rawFileUrl}/${row.name}`
+        rawFileUrl === 'raw/'
+          ? `${rawFileUrl}${row.name}`
+          : `${rawFileUrl}/${row.name}`
 
       const downloadPath = `uploads/${upload_id}/${filePath}?compress=${shouldCompress}`
       await api?.downloadFile(downloadPath, fileName)
@@ -238,7 +241,11 @@ export default function UploadFilesTable({
         <ListItemText>Delete</ListItemText>
       </PlaceholderAction>,
       <Divider key='divider-2' />,
-      <MenuItem key='download' onClick={() => handleDownload(row)}>
+      <MenuItem
+        key='download'
+        onClick={() => handleDownload(row)}
+        disabled={isLoading}
+      >
         <ListItemIcon>
           <CloudDownloadIcon fontSize='small' />
         </ListItemIcon>
@@ -258,7 +265,7 @@ export default function UploadFilesTable({
           ]
         : []),
     ],
-    [url, navigatePath, upload_id, handleDownload],
+    [url, navigatePath, upload_id, handleDownload, isLoading],
   )
 
   const toolbarSelectActions = useCallback(() => {
