@@ -1,4 +1,4 @@
-import axios from 'axios'
+import axios, {AxiosRequestConfig} from 'axios'
 import {User} from 'oidc-client-ts'
 import React, {useMemo} from 'react'
 
@@ -106,12 +106,14 @@ async function get(
   url: string,
   setLoading: (loading: boolean) => void,
   user: User | null | undefined,
+  requestConfig?: AxiosRequestConfig,
 ) {
   setLoading(true)
 
   try {
     const response = await axios.get(url, {
       headers: getHeaders(user),
+      ...requestConfig,
     })
     return response.data
   } catch (error) {
@@ -171,6 +173,19 @@ export function ApiProvider({children}: React.PropsWithChildren) {
       },
       async get(path: string) {
         return await get(getUrl(path), setLoading, user)
+      },
+      async downloadFile(path: string, fileName: string) {
+        const res = await get(getUrl(path), setLoading, user, {
+          responseType: 'blob',
+        })
+        const blob = new Blob([res])
+        const link = document.createElement('a')
+        link.href = window.URL.createObjectURL(blob)
+        link.download = fileName
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        window.URL.revokeObjectURL(link.href)
       },
       async delete(path: string) {
         return await restDelete(getUrl(path), setLoading, user)

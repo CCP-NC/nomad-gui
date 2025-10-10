@@ -24,6 +24,7 @@ export type Api = {
   ): Promise<unknown>
   suggestions(quantities: string[], input: string): Promise<unknown>
   get(url: string): Promise<unknown>
+  downloadFile(url: string, fileName: string): Promise<void>
   post(url: string, body?: RequestBody, config?: Config): Promise<unknown>
   put(url: string, body?: RequestBody, config?: Config): Promise<unknown>
   delete(url: string): Promise<unknown>
