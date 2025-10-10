@@ -26,12 +26,12 @@ import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import {ColumnDef} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
+import useApi from '../../hooks/useApi'
 import useFileUpload from '../../hooks/useFileUpload'
 import {DirectoryResponse, FileResponse} from '../../models/graphResponseModels'
 import PlaceholderAction, {
   PlaceholderDialog,
 } from '../../utils/PlaceholderAction'
-import {ENV} from '../../utils/env'
 import {approxInteger} from '../../utils/utils'
 import {DirectoryResponseWithName, FileResponseWithName} from './UploadFiles'
 import {DirectoryOrFileIcon} from './UploadFilesNav'
@@ -82,11 +82,11 @@ export default function UploadFilesTable({
   ...nomadTableProps
 }: UploadFilesTableProps) {
   const {index, fullMatch, url, navigate} = useRoute()
+  const api = useApi()
   const {upload_id} = useRouteData(uploadRoute)
   const hasParent = fullMatch[index].route.path === pathRoute.path
   const {isPage, entity, navigateToEntry} = useSelect()
   const {rawFileUrl} = useRoute()
-  console.debug(rawFileUrl)
   const [uploadProgress, setUploadProgress] = useState<number | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
@@ -108,12 +108,15 @@ export default function UploadFilesTable({
     noClick: true,
     noKeyboard: true,
   })
-  const handleDownload = (
+  const handleDownload = useCallback(async (
     row: DirectoryResponseWithName & FileResponseWithName,
   ) => {
-    const downloadUrl = `${ENV.API_URL}/uploads/${upload_id}/${rawFileUrl}/${row.name}?compress=true`
-    window.location.assign(downloadUrl)
-  }
+    const downloadPath = `uploads/${upload_id}/${rawFileUrl}/${row.name}?compress=${(row.m_is !== 'File').toString()}`
+    await api?.downloadFile(
+      downloadPath,
+      row.m_is == 'File' ? row.name : `${row.name}.zip`,
+    )
+  }, [api, rawFileUrl, upload_id])
 
   const tableData = useMemo(() => {
     const tableData = []
@@ -249,7 +252,7 @@ export default function UploadFilesTable({
           ]
         : []),
     ],
-    [url, navigatePath, upload_id],
+    [url, navigatePath, upload_id, handleDownload],
   )
 
   const toolbarSelectActions = useCallback(() => {
