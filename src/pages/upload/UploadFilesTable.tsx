@@ -11,6 +11,7 @@ import {
   MenuItem,
   Tooltip,
 } from '@mui/material'
+import {MRT_TableInstance} from 'material-react-table'
 import {useCallback, useMemo, useState} from 'react'
 import {useDropzone} from 'react-dropzone'
 
@@ -38,7 +39,6 @@ import {DirectoryOrFileIcon} from './UploadFilesNav'
 import UploadFilesSelectDialog from './UploadFilesSelectDialog'
 import UploadProgressDialog from './UploadProgressDialog'
 import uploadRoute, {pathRoute} from './uploadRoute'
-import { MRT_TableInstance } from 'material-react-table'
 
 type UploadFilesTableProps = {
   data: DirectoryResponse | FileResponse
@@ -269,19 +269,46 @@ export default function UploadFilesTable({
     [url, navigatePath, upload_id, handleDownload, isLoading],
   )
 
-  const toolbarSelectActions = useCallback((props: MRT_TableInstance<FileResponseWithName & DirectoryResponseWithName>) => {
-    console.debug(props.getSelectedRowModel().rows)
-    return (
-      <>
-        <IconButton onClick={() => confirm("download")} color='inherit'>
-          <CloudDownloadIcon />
-        </IconButton>
-        <IconButton onClick={() => confirm('Delete')} color='inherit'>
-          <DeleteIcon />
-        </IconButton>
-      </>
-    )
-  }, [])
+  const toolbarSelectActions = useCallback(
+    ({
+      getSelectedRowModel,
+    }: MRT_TableInstance<FileResponseWithName & DirectoryResponseWithName>) => {
+      const downloadFile = async (
+        row: FileResponseWithName & DirectoryResponseWithName,
+      ) => {
+        const isFile = row.m_is === 'File'
+        const shouldCompress = (!isFile).toString()
+
+        const fileName = isFile ? row.name : `${row.name}.zip`
+        // Raw file url can sometimes have a trailing /
+        const filePath =
+          rawFileUrl === 'raw/'
+            ? `${rawFileUrl}${row.name}`
+            : `${rawFileUrl}/${row.name}`
+
+        const downloadPath = `uploads/${upload_id}/${filePath}?compress=${shouldCompress}`
+        await api?.downloadFile(downloadPath, fileName)
+      }
+      const handleDownload = async () => {
+        await Promise.all(
+          getSelectedRowModel().rows.map(async (item) => {
+            return await downloadFile(item.original)
+          }),
+        )
+      }
+      return (
+        <>
+          <IconButton onClick={handleDownload} color='inherit'>
+            <CloudDownloadIcon />
+          </IconButton>
+          <IconButton onClick={() => confirm('Delete')} color='inherit'>
+            <DeleteIcon />
+          </IconButton>
+        </>
+      )
+    },
+    [rawFileUrl, api, upload_id],
+  )
 
   const isDisabledRow = useCallback(
     (data: FileResponseWithName & DirectoryResponseWithName) => {
