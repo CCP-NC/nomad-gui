@@ -227,3 +227,5 @@ EmbargoSelect.propTypes = {
   onChange: PropTypes.func,
   disabledReason: PropTypes.string,
 }
+
+export {EmbargoSelect}

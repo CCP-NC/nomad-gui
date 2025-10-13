@@ -101,6 +101,7 @@ import RedoIcon from '@mui/icons-material/Redo'
 import MuiRemoveIcon from '@mui/icons-material/Remove'
 import ReplayIcon from '@mui/icons-material/Replay'
 import SearchIcon from '@mui/icons-material/Search'
+import SendIcon from '@mui/icons-material/Send'
 import ShareIcon from '@mui/icons-material/Share'
 import ShortcutIcon from '@mui/icons-material/Shortcut'
 import StopIcon from '@mui/icons-material/Stop'
@@ -163,6 +164,7 @@ const UnknownIcon = QuestionMarkIcon
 const UnlinkedIcon = LinkOffIcon
 const UnlockedIcon = LockOpenIcon
 const ViewIcon = VisibilityIcon
+const TransferIcon = SendIcon
 
 // Custom icons (sorted)
 function ToggleColorModeIcon() {
@@ -304,4 +306,5 @@ export {
   WarningIcon,
   PlayArrowIcon,
   StopIcon,
+  TransferIcon,
 }

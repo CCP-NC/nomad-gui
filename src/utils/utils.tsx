@@ -62,3 +62,12 @@ export function approxInteger(num?: number): string | undefined {
   if (num < 1000) return num.toString()
   return format('.3s')(num)
 }
+
+export function isValidHttpUrl(str: string) {
+  try {
+    const url = new URL(str)
+    return url.protocol === 'http:' || url.protocol === 'https:'
+  } catch {
+    return false
+  }
+}

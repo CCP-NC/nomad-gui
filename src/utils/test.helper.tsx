@@ -2,6 +2,7 @@ import {ThemeProvider, createTheme} from '@mui/material/styles'
 import {render as rtlRender, within} from '@testing-library/react'
 import mediaQuery from 'css-mediaquery'
 import React, {ReactElement, ReactNode} from 'react'
+import {RecoilRoot} from 'recoil'
 import {vi} from 'vitest'
 
 import Router from '../components/routing/Router'
@@ -19,7 +20,11 @@ export async function renderWithRouteData(
     path: '',
     children: [route],
   }
-  rtlRender(<Router route={rootRoute} loader={loader} />)
+  rtlRender(
+    <RecoilRoot>
+      <Router route={rootRoute} loader={loader} />
+    </RecoilRoot>,
+  )
 }
 
 export function createMatchMedia(width?: number) {

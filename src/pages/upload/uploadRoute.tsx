@@ -99,6 +99,7 @@ const uploadRoute: Route<UploadRequest, UploadResponse> = {
   routeId: 'uploads/upload',
   path: ':uploadId',
   request: {
+    errors: '*',
     upload_id: '*',
     upload_name: '*',
     process_status: '*',
@@ -118,6 +119,7 @@ const uploadRoute: Route<UploadRequest, UploadResponse> = {
     viewers: '*',
     viewer_groups: '*',
     process_running: '*',
+    current_process: '*',
   },
   lazyComponent: async () => import('./UploadPage'),
   breadcrumb: ({path}) => path,

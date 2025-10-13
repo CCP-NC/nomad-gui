@@ -9,6 +9,7 @@ import AccessControl, {
 import DeleteProjectCard from '../../components/projectSettings/DeleteProject'
 import ProjectInfo from '../../components/projectSettings/ProjectInfo'
 import PublishProjectCard from '../../components/projectSettings/PublishProject'
+import TransferProject from '../../components/projectSettings/TransferProject'
 import VisibilityControl, {
   VisibilityOption,
 } from '../../components/projectSettings/Visibility'
@@ -184,6 +185,8 @@ export default function UploadSettings() {
           isVisibleForAll={visibility == 'all'}
           onPublishComplete={handlePublishComplete}
         />
+
+        <TransferProject />
 
         <DeleteProjectCard disabled={published} uploadId={upload_id} />
       </Box>
