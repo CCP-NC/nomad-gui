@@ -38,6 +38,7 @@ import {DirectoryOrFileIcon} from './UploadFilesNav'
 import UploadFilesSelectDialog from './UploadFilesSelectDialog'
 import UploadProgressDialog from './UploadProgressDialog'
 import uploadRoute, {pathRoute} from './uploadRoute'
+import { MRT_TableInstance } from 'material-react-table'
 
 type UploadFilesTableProps = {
   data: DirectoryResponse | FileResponse
@@ -268,10 +269,11 @@ export default function UploadFilesTable({
     [url, navigatePath, upload_id, handleDownload, isLoading],
   )
 
-  const toolbarSelectActions = useCallback(() => {
+  const toolbarSelectActions = useCallback((props: MRT_TableInstance<FileResponseWithName & DirectoryResponseWithName>) => {
+    console.debug(props.getSelectedRowModel().rows)
     return (
       <>
-        <IconButton onClick={() => confirm('Delete')} color='inherit'>
+        <IconButton onClick={() => confirm("download")} color='inherit'>
           <CloudDownloadIcon />
         </IconButton>
         <IconButton onClick={() => confirm('Delete')} color='inherit'>
