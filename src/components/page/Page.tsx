@@ -258,19 +258,9 @@ function PageFooter({children}: PropsWithChildren) {
         flexShrink: 0,
         mt: 2,
         py: 2,
-        textAlign: 'center',
-        color: 'white',
       })}
     >
-      <Container
-        sx={{
-          paddingTop: 3,
-          paddingBottom: 3,
-          textAlign: 'center',
-        }}
-      >
-        {children}
-      </Container>
+      <Container>{children}</Container>
     </Box>
   )
 }

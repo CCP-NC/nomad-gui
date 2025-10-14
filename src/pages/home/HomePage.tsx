@@ -24,6 +24,8 @@ import {useCallback, useMemo, useState} from 'react'
 
 import logoFullDark from '../../assets/nomad_logo_full_dark.svg'
 import logoFullLight from '../../assets/nomad_logo_full_light.svg'
+import logoSquareDark from '../../assets/nomad_logo_square_dark.svg'
+import logoSquareLight from '../../assets/nomad_logo_square_light.svg'
 import CardGrid from '../../components/cards/CardGrid'
 import {CardSkeletons} from '../../components/cards/CardSkeletons'
 import StatCard from '../../components/cards/StatCard'
@@ -102,7 +104,11 @@ function FrontPageTitleActions() {
       >
         API
       </Button>
-      <Button href='./docs/layout' variant='contained'>
+      <Button
+        href={`${ENV.BASE_URL}/docs/`}
+        target='_blank'
+        variant='contained'
+      >
         Documentation
       </Button>
     </Stack>
@@ -334,18 +340,42 @@ export default function Index() {
   return (
     <Page
       footer={
-        config?.meta?.footer_links &&
-        config?.meta?.footer_links.map((link) => (
-          <Link
-            key={link.url}
-            sx={{mx: 1}}
-            href={link.url}
-            target='_blank'
-            rel='noopener noreferrer'
+        <Box sx={{textAlign: 'center', mt: 1}}>
+          {config?.meta?.footer_links &&
+            config?.meta?.footer_links.map((link) => (
+              <Link
+                key={link.url}
+                sx={{mx: 1}}
+                href={link.url}
+                target='_blank'
+                rel='noopener noreferrer'
+              >
+                {link.title}
+              </Link>
+            ))}
+          <Stack
+            direction='row'
+            spacing={1}
+            justifyContent='center'
+            alignItems='center'
+            sx={{mt: 2}}
           >
-            {link.title}
-          </Link>
-        ))
+            <img
+              width={26}
+              alt='nomad homepage'
+              src={
+                theme.palette.mode === 'dark' ? logoSquareDark : logoSquareLight
+              }
+            ></img>
+            <Link
+              href='https://nomad-lab.eu'
+              target='_blank'
+              rel='noopener noreferrer'
+            >
+              Powered by NOMAD
+            </Link>
+          </Stack>
+        </Box>
       }
     >
       <PageTitle

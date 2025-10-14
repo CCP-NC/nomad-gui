@@ -67,20 +67,19 @@ The GUI depends on two static files that determine it's behaviour:
 
 The variables `VITE_METAINFO_FILE_URL` and `VITE_CONFIG_FILE_URL` in the `.env` files
 control the source for these two files. In your local development environment you can use
-the file `.env.local` to choose a combination that is suitable for your work. The
-following options available for both `VITE_CONFIG_FILE_URL` and `VITE_METAINFO_FILE_URL`:
+the file `.env.local` to choose a combination that is suitable for your work. Here are three examples of different sources that could be used:
 
-1. `''`: Use file in the `public` folder.
-2. `http://localhost:8000/nomad-oasis/ui`: Use file served by a local backend
-3. `https://nomad-lab.eu/prod/v1/develop/ui`: Use file served by a remote backend (must have the GUI plugin installed).
+1. `VITE_CONFIG_FILE='/config.js'`: Use file in the `public` folder of this repo.
+2. `VITE_CONFIG_FILE=http://localhost:8000/nomad-oasis/ui/config.js`: Use file served by a local backend
+3. `VITE_CONFIG_FILE=https://nomad-lab.eu/prod/v1/develop/ui/config.js`: Use file served by a remote backend (must have the GUI plugin installed).
 
 The default setting is to use `config.js` from the `public` folder, and `metainfo.js` served by
 the local backend. To run the local GUI against a remote backend, you would put the
 following into `.env.local`:
 
 ```
-VITE_METAINFO_FILE_URL='https://nomad-lab.eu/prod/v1/develop/ui'
-VITE_CONFIG_FILE_URL='https://nomad-lab.eu/prod/v1/develop/ui'
+VITE_METAINFO_FILE_URL='https://nomad-lab.eu/prod/v1/develop/ui/metainfo.js'
+VITE_CONFIG_FILE_URL='https://nomad-lab.eu/prod/v1/develop/ui/config.js'
 ```
 
 ## Production setup
