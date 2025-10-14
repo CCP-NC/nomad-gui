@@ -4,7 +4,7 @@ import React from 'react'
 
 import ProcessStatus from '../../components/misc/ProcessStatus'
 import Visibility from '../../components/misc/Visibility'
-import {CopyIcon, DeleteIcon, EditIcon} from '../../components/misc/icons'
+import {CopyIcon, EditIcon} from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
 import Link from '../../components/routing/Link'
 import useRoute from '../../components/routing/useRoute'
@@ -18,6 +18,7 @@ import Id from '../../components/values/primitives/Id'
 import Text from '../../components/values/primitives/Text'
 import {UploadResponse} from '../../models/graphResponseModels'
 import PlaceholderAction from '../../utils/PlaceholderAction'
+import DeleteUploadAction from './DeleteUploadAction'
 import UploadsTableToolbarSelectActions from './UploadsTableSelectToolbarActions'
 import UploadsTableToolbarActions from './UploadsTableToolbarActions'
 import uploadsRoute from './uploadsRoute'
@@ -25,15 +26,13 @@ import uploadsRoute from './uploadsRoute'
 export default React.memo(function UploadsTable() {
   const {navigate, url} = useRoute()
   const data = useRouteData(uploadsRoute)
-  const {isPage} = useSelect()
+  const uploadData = useMemo(() => {
+    return Object.keys(data)
+      .filter((key) => key !== 'm_response')
+      .map((key) => data[key] as UploadResponse)
+  }, [data])
 
-  const tableData = useMemo(
-    () =>
-      Object.keys(data)
-        .filter((key) => key !== 'm_response')
-        .map((key) => data[key] as UploadResponse),
-    [data],
-  )
+  const {isPage} = useSelect()
 
   const columns = useMemo<ColumnDef<UploadResponse>[]>(
     () => [
@@ -122,22 +121,7 @@ export default React.memo(function UploadsTable() {
         </ListItemIcon>
         <ListItemText>Copy</ListItemText>
       </PlaceholderAction>,
-      <PlaceholderAction
-        component={MenuItem}
-        description={
-          <div>
-            This will open a confirm dialog and allow to delete a project. It
-            will also check if the project can be safely renamed without
-            breaking any references.
-          </div>
-        }
-        key='delete'
-      >
-        <ListItemIcon>
-          <DeleteIcon fontSize='small' />
-        </ListItemIcon>
-        <ListItemText>Delete</ListItemText>
-      </PlaceholderAction>,
+      <DeleteUploadAction upload={row} key='delete' />,
     ],
     [url],
   )
@@ -157,7 +141,7 @@ export default React.memo(function UploadsTable() {
         }
       }}
       columns={columns}
-      data={tableData}
+      data={uploadData}
       rowContextMenuItems={isPage ? rowContextMenuItems : undefined}
       toolbarActions={(table) => {
         return <UploadsTableToolbarActions table={table} />
