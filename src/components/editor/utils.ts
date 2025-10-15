@@ -112,7 +112,7 @@ function filterLayout(
  *                 structure.
  */
 export function addRequest(layout: LayoutItem) {
-  if (layout.type === 'brillouin_zone') {
+  if (layout.type === 'brillouin_zone_electronic') {
     layout.request = {
       results: {
         properties: {
@@ -134,12 +134,56 @@ export function addRequest(layout: LayoutItem) {
         },
       },
     }
-  } else if (layout.type === 'band_structure') {
+  } else if (layout.type == 'brillouin_zone_vibrational') {
+    layout.request = {
+      results: {
+        properties: {
+          vibrational: {
+            band_structure_phonon: {
+              segment: {
+                m_request: {
+                  directive: 'resolved',
+                  exclude: ['occupations'],
+                },
+              },
+              reciprocal_cell: {
+                m_request: {
+                  directive: 'resolved',
+                },
+              },
+            },
+          },
+        },
+      },
+    }
+  } else if (layout.type === 'band_structure_electronic') {
     layout.request = {
       results: {
         properties: {
           electronic: {
             band_structure_electronic: {
+              segment: {
+                m_request: {
+                  directive: 'resolved',
+                  exclude: ['occupations'],
+                },
+              },
+              reciprocal_cell: {
+                m_request: {
+                  directive: 'resolved',
+                },
+              },
+            },
+          },
+        },
+      },
+    }
+  } else if (layout.type === 'band_structure_vibrational') {
+    layout.request = {
+      results: {
+        properties: {
+          vibrational: {
+            band_structure_phonon: {
               segment: {
                 m_request: {
                   directive: 'resolved',
@@ -162,7 +206,7 @@ export function addRequest(layout: LayoutItem) {
         material: '*',
       },
     }
-  } else if (layout.type === 'dos') {
+  } else if (layout.type === 'dos_electronic') {
     layout.request = {
       results: {
         properties: {
@@ -194,6 +238,62 @@ export function addRequest(layout: LayoutItem) {
                   m_request: {
                     directive: 'resolved',
                   },
+                },
+              },
+            },
+          },
+        },
+      },
+    }
+  } else if (layout.type == 'dos_vibrational') {
+    layout.request = {
+      results: {
+        properties: {
+          vibrational: {
+            dos_phonon: {
+              m_request: {
+                directive: 'resolved',
+              },
+            },
+          },
+        },
+      },
+    }
+  } else if (layout.type == 'heat_capacity') {
+    layout.request = {
+      results: {
+        properties: {
+          vibrational: {
+            heat_capacity_constant_volume: {
+              heat_capacities: {
+                m_request: {
+                  directive: 'resolved',
+                },
+              },
+              temperatures: {
+                m_request: {
+                  directive: 'resolved',
+                },
+              },
+            },
+          },
+        },
+      },
+    }
+  } else if (layout.type === 'helmholtz_free_energy') {
+    layout.request = {
+      results: {
+        properties: {
+          vibrational: {
+            energy_free_helmholtz: {
+              energies: {
+                m_request: {
+                  directive: 'resolved',
+                },
+              },
+              temperatures: {
+                m_request: {
+                  directive: 'resolved',
                 },
               },
             },

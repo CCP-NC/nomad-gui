@@ -2,28 +2,38 @@ import BrillouinZone from '../../legacy/components/visualization/BrillouinZone'
 import {resolveInternalRef} from '../../legacy/utils'
 import {Archive} from '../../models/archive'
 import {useArchiveProperty} from '../archive/useArchive'
-import {AbstractItem} from '../layout/Layout'
+import {AbstractItem, LayoutItem} from '../layout/Layout'
 import {BandStructureElectronicData} from './BandStructureViewer'
 
 export type BrillouinZone = AbstractItem & {
-  type: 'brillouin_zone'
+  type: 'brillouin_zone_electronic' | 'brillouin_zone_vibrational'
 }
 
-export default function BrillouinZoneViewer() {
+export default function BrillouinZoneViewer({layout}: {layout: LayoutItem}) {
   const {value: archive, resolveRef, loading} = useArchiveProperty<Archive>('')
 
   if (loading) return null
 
-  // Find out which properties are present
-  let bsReferences =
-    archive?.results?.properties?.electronic?.band_structure_electronic || []
+  const bz = layout as BrillouinZone
+  const {type} = bz
+  const bzType = type.replace('brillouin_zone_', '')
+
   const pattern =
     '\\.\\./(?:entries|upload/archive|uploads.+?archive)/(.+?)(?:/archive#|#)(.+)'
-  if (!Array.isArray(bsReferences)) bsReferences = [bsReferences]
 
   // Resolve band structure data
   let data: boolean | unknown = false
   if (archive) {
+    const bsReferences = []
+    if (bzType === 'electronic') {
+      const bsElectronic =
+        archive?.results?.properties?.electronic?.band_structure_electronic
+      if (bsElectronic) bsReferences.push(...bsElectronic)
+    } else {
+      const bsPhonon =
+        archive?.results?.properties?.vibrational?.band_structure_phonon
+      if (bsPhonon) bsReferences.push(bsPhonon)
+    }
     try {
       for (const reference of bsReferences) {
         const d: BandStructureElectronicData = {}

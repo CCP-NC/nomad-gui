@@ -1,5 +1,3 @@
-import {useMemo} from 'react'
-
 import useUnitContext from '../../components/units/useUnitContext'
 import {Quantity} from '../../legacy/components/units/Quantity'
 import BandStructure from '../../legacy/components/visualization/BandStructure'
@@ -7,7 +5,7 @@ import {resolveInternalRef} from '../../legacy/utils'
 import {Archive, BandGap} from '../../models/archive'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {useArchiveProperty} from '../archive/useArchive'
-import {AbstractItem} from '../layout/Layout'
+import {AbstractItem, LayoutItem} from '../layout/Layout'
 
 export type BandStructureElectronicData = {
   label?: string
@@ -18,34 +16,41 @@ export type BandStructureElectronicData = {
 }
 
 export type BandStructure = AbstractItem & {
-  type: 'band_structure'
+  type: 'band_structure_electronic' | 'band_structure_vibrational'
 }
 
-export default function BandStructureViewer() {
+export default function BandStructureViewer({layout}: {layout: LayoutItem}) {
   const {value: archive, resolveRef, loading} = useArchiveProperty<Archive>('')
   const {units} = useUnitContext()
-  const layout = useMemo(
-    () => ({
-      yaxis: {
-        autorange: false,
-        range: new Quantity([-5, 10], 'electron_volt').toSystem(units).value(),
-      },
-    }),
-    [units],
-  )
 
   if (loading) return null
 
-  // Find out which properties are present
-  let bsReferences =
-    archive?.results?.properties?.electronic?.band_structure_electronic || []
+  const bs = layout as BandStructure
+
+  const {type} = bs
+  let unit = 'electron_volt'
+
+  const bsType = type.replace('band_structure_', '')
+  let range: number[] = bsType === 'electronic' ? [-5, 10] : [0, 0]
+
   const pattern =
     '\\.\\./(?:entries|upload/archive|uploads.+?archive)/(.+?)(?:/archive#|#)(.+)'
-  if (!Array.isArray(bsReferences)) bsReferences = [bsReferences]
 
   // Resolve band structure data
   let data: boolean | unknown[] = false
   if (archive) {
+    const bsReferences = []
+    // Find out which properties are present
+    if (bsType == 'vibrational') {
+      const bsPhonon =
+        archive?.results?.properties?.vibrational?.band_structure_phonon
+      if (bsPhonon) bsReferences.push(bsPhonon)
+      unit = 'joule'
+    } else {
+      const bsElectronic =
+        archive?.results?.properties?.electronic?.band_structure_electronic
+      if (bsElectronic) bsReferences.push(...bsElectronic)
+    }
     data = []
     try {
       for (const reference of bsReferences) {
@@ -74,18 +79,38 @@ export default function BandStructureViewer() {
           )
           d.band_gap = reference.band_gap
         }
-        if (d.segment) data.push(d)
+        if (d.segment) {
+          data.push(d)
+          if (bsType == 'vibrational') {
+            d.segment.forEach((s) => {
+              const e = s?.energies
+              if (Array.isArray(e)) {
+                const min = Math.min(range[0], ...e.flat(3))
+                const max = Math.max(range[1], ...e.flat(3))
+                range = [min, max]
+              }
+            })
+          }
+        }
       }
       // eslint-disable-next-line no-empty
     } catch {}
     if (data.length === 0) data = false
   }
 
+  const bsLayout = {
+    yaxis: {
+      autorange: false,
+      range: new Quantity(range, unit).toSystem(units).value(),
+    },
+  }
+
   return (
     <BandStructure
       /* @ts-expect-error TS cannot figure out the props because it comes from a legacy JS code */
       data={data}
-      layout={layout}
+      layout={bsLayout}
+      type={bsType}
     />
   )
 }

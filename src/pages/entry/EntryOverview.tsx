@@ -309,7 +309,7 @@ const defaultLayout: LayoutItem = {
               },
               children: [
                 {
-                  type: 'band_structure',
+                  type: 'band_structure_electronic',
                   title: 'Band structure',
                   md: 12,
                   lg: 6,
@@ -327,7 +327,7 @@ const defaultLayout: LayoutItem = {
               },
               children: [
                 {
-                  type: 'brillouin_zone',
+                  type: 'brillouin_zone_electronic',
                   title: 'Brillouin zone',
                   md: 12,
                   lg: 6,
@@ -346,7 +346,7 @@ const defaultLayout: LayoutItem = {
               },
               children: [
                 {
-                  type: 'dos',
+                  type: 'dos_electronic',
                   title: 'Density of states',
                   md: 12,
                   lg: 6,
@@ -388,6 +388,114 @@ const defaultLayout: LayoutItem = {
                   ],
                   md: 'grow',
                   sx: {height: '348px'},
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      type: 'condition',
+      query: {
+        'quantities:any': [
+          'results.properties.vibrational.band_structure_phonon',
+          'results.properties.vibrational.dos_phonon',
+          'results.properties.vibrational.heat_capacity_constant_volume',
+          'results.properties.vibrational.energy_free_helmholtz',
+        ],
+      },
+      children: [
+        {
+          type: 'container',
+          title: 'Vibrational properties',
+          md: 12,
+          children: [
+            {
+              type: 'condition',
+              query: {
+                'quantities:any': [
+                  'results.properties.vibrational.band_structure_phonon',
+                ],
+              },
+              children: [
+                {
+                  type: 'band_structure_vibrational',
+                  title: 'Phonon Band structure',
+                  md: 12,
+                  lg: 6,
+                  xl: 6,
+                  sx: {height: '450px'},
+                },
+              ],
+            },
+            {
+              type: 'condition',
+              query: {
+                'quantities:any': [
+                  'results.properties.vibrational.band_structure_phonon.reciprocal_cell',
+                ],
+              },
+              children: [
+                {
+                  type: 'brillouin_zone_vibrational',
+                  title: 'Brillouin zone',
+                  md: 12,
+                  lg: 6,
+                  xl: 3,
+                  sx: {height: '450px'},
+                },
+              ],
+            },
+            {
+              type: 'condition',
+              query: {
+                'quantities:any': ['results.properties.vibrational.dos_phonon'],
+              },
+              children: [
+                {
+                  type: 'dos_vibrational',
+                  title: 'Phonon Density of States',
+                  md: 12,
+                  lg: 6,
+                  xl: 3,
+                  sx: {height: '450px'},
+                },
+              ],
+            },
+            {
+              type: 'condition',
+              query: {
+                'quantities:any': [
+                  'results.properties.vibrational.heat_capacity_constant_volume',
+                ],
+              },
+              children: [
+                {
+                  type: 'heat_capacity',
+                  title: 'Heat Capacity at Constant Volume',
+                  md: 12,
+                  lg: 6,
+                  xl: 6,
+                  sx: {height: '450px'},
+                },
+              ],
+            },
+            {
+              type: 'condition',
+              query: {
+                'quantities:any': [
+                  'results.properties.vibrational.energy_free_helmholtz',
+                ],
+              },
+              children: [
+                {
+                  type: 'helmholtz_free_energy',
+                  title: 'Helmholtz Free Energy',
+                  md: 12,
+                  lg: 6,
+                  xl: 6,
+                  sx: {height: '450px'},
                 },
               ],
             },

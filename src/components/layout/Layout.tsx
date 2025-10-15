@@ -24,6 +24,10 @@ import GeometryOptimizationViewer, {
   GeometryOptimization,
 } from '../editor/GeometryOptimizationViewer'
 import HDF5Editor, {HDF5} from '../editor/HDF5Editor'
+import HeatCapacityViewer, {HeatCapacity} from '../editor/HeatCapacityViewer'
+import HelmholtzFreeEnergyViewer, {
+  HelmholtzFreeEnergy,
+} from '../editor/HelmholtzFreeEnergyViewer'
 import ImagePreviewItem, {ImagePreview} from '../editor/ImagePreviewItem'
 import MaterialViewer, {Material} from '../editor/MaterialViewer'
 import PlotEditor, {Plot} from '../editor/PlotEditor'
@@ -73,9 +77,14 @@ const components = {
   imagePreview: ImagePreviewItem,
   plot: PlotEditor,
   material: MaterialViewer,
-  band_structure: BandStructureViewer,
-  brillouin_zone: BrillouinZoneViewer,
-  dos: DOSViewer,
+  band_structure_electronic: BandStructureViewer,
+  band_structure_vibrational: BandStructureViewer,
+  brillouin_zone_electronic: BrillouinZoneViewer,
+  brillouin_zone_vibrational: BrillouinZoneViewer,
+  dos_electronic: DOSViewer,
+  dos_vibrational: DOSViewer,
+  heat_capacity: HeatCapacityViewer,
+  helmholtz_free_energy: HelmholtzFreeEnergyViewer,
   geometry_optimization: GeometryOptimizationViewer,
   workflow: WorkflowViewer,
   hdf5: HDF5Editor,
@@ -103,6 +112,8 @@ export type LayoutItem =
   | BandStructure
   | BrillouinZone
   | DOS
+  | HeatCapacity
+  | HelmholtzFreeEnergy
   | GeometryOptimization
   | Workflow
   | HDF5

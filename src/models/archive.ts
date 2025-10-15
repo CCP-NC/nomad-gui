@@ -15,6 +15,23 @@ export type Archive = {
         dos_electronic?: object,
         dos_electronic_new?: object
       },
+      vibrational: {
+        band_structure_phonon: {
+          label: string
+          reciprocal_cell?: string
+          segment: string[]
+          band_gap?: BandGap[]
+        },
+        dos_phonon?: object,
+        heat_capacity_constant_volume: {
+          heat_capacities?: string
+          temperatures?: string
+        },
+        energy_free_helmholtz: {
+          energies?: string
+          temperatures?: string
+        }
+      }
       geometry_optimization: {
         energies?: string
         trajectory?: string[]

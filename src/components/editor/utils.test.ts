@@ -253,7 +253,7 @@ describe('compileLayout', () => {
                 {
                   type: 'condition',
                   query: {'entry.metadata.entry_id:any': ['test-id']},
-                  children: [{type: 'band_structure'}],
+                  children: [{type: 'band_structure_electronic'}],
                 },
               ],
             },
@@ -282,7 +282,7 @@ describe('compileLayout', () => {
           children: [
             {type: 'text', text: 'Nested text'},
             {
-              type: 'band_structure',
+              type: 'band_structure_electronic',
               request: {
                 results: {
                   properties: {

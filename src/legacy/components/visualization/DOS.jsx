@@ -497,3 +497,44 @@ function processNewDosData(data, units, initialLayout, normalizedToHOE, theme, t
     normalized: normalized
   }
 }
+
+
+// TODO this should be merged with resolveDos
+export function resolvePhononDos(archive, resolveRef, path) {
+  if (!path.startsWith('#')) return []
+
+  let references = resolveInternalRef(path, archive)
+  if (!Array.isArray(references)) references = [references]
+
+  if (!references) return []
+
+  const dos = []
+  for (const reference of references) {
+      const energiesPath = reference.energies
+      const energies = resolveRef(energiesPath?.startsWith('#') ? energiesPath : `/${energiesPath}`)
+      for (const totalPath of reference.total || []) {
+        const d = {
+          energies: [],
+          densities: [],
+          normalization_factors: []
+        }
+        d.energies.push(...energies)
+        const internalRef = resolveRef(totalPath?.startsWith('#') ? totalPath : `/${totalPath}`)
+        d.densities.push(internalRef.value)
+        d.normalization_factors.push(internalRef?.normalization_factor)
+        d.m_path = `${archive?.metadata?.entry_id}/data/${path.slice(1)}`
+        if (d.energies && d.densities) dos.push(d)
+      }
+  }
+  return dos
+}
+
+export function getDosRange(data) {
+  const energies = []
+  data.forEach(d => {
+    if (d.energies) energies.push(...d.energies.flat(3))
+  })
+  const min = Math.min(0, Math.min(...energies))
+  const max = Math.max(...energies)
+  return [min, max]
+}
