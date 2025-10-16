@@ -22,10 +22,7 @@ import {
 } from '@mui/material'
 import {useCallback, useMemo, useState} from 'react'
 
-import logoFullDark from '../../assets/nomad_logo_full_dark.svg'
-import logoFullLight from '../../assets/nomad_logo_full_light.svg'
-import logoSquareDark from '../../assets/nomad_logo_square_dark.svg'
-import logoSquareLight from '../../assets/nomad_logo_square_light.svg'
+import {getLogoUrl} from '../../assets/utils'
 import CardGrid from '../../components/cards/CardGrid'
 import {CardSkeletons} from '../../components/cards/CardSkeletons'
 import StatCard from '../../components/cards/StatCard'
@@ -363,9 +360,11 @@ export default function Index() {
             <img
               width={26}
               alt='nomad homepage'
-              src={
-                theme.palette.mode === 'dark' ? logoSquareDark : logoSquareLight
-              }
+              src={getLogoUrl(
+                theme.palette.mode === 'dark'
+                  ? 'nomad_logo_square_dark.svg'
+                  : 'nomad_logo_square_light.svg',
+              )}
             ></img>
             <Link
               href='https://nomad-lab.eu'
@@ -383,7 +382,11 @@ export default function Index() {
         title={
           <Box
             component='img'
-            src={theme.palette.mode === 'light' ? logoFullLight : logoFullDark}
+            src={getLogoUrl(
+              theme.palette.mode === 'dark'
+                ? 'nomad_logo_full_dark.svg'
+                : 'nomad_logo_full_light.svg',
+            )}
             alt='NOMAD'
             sx={{
               display: 'block',
