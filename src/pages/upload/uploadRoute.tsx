@@ -4,18 +4,14 @@ import {
   defaultPagination,
   validatePaginationSearch,
 } from '../../components/routing/usePagination'
-import {
-  DirectoryRequest,
-  EntriesRequest,
-  UploadRequest,
-} from '../../models/graphRequestModels'
+import {DirectoryRequest, UploadRequest} from '../../models/graphRequestModels'
 import {
   DirectoryResponse,
-  EntriesResponse,
   UploadResponse,
 } from '../../models/graphResponseModels'
 import {PageBasedPagination} from '../../utils/types'
 import entryRoute from '../entry/entryRoute'
+import UploadEntries from './UploadEntries'
 import UploadSettings from './UploadSettings'
 
 export const pathRoute: Route<
@@ -49,36 +45,12 @@ export const filesRoute: Route<
   breadcrumb: <b>files</b>,
 }
 
-const entriesRoute: Route<
-  EntriesRequest,
-  EntriesResponse,
-  Required<PageBasedPagination>
-> = {
+const entriesRoute: Route = {
   routeId: 'uploads/entries',
   path: 'entries',
   breadcrumb: <b>entries</b>,
-  request: ({search, isLeaf}) => {
-    if (!isLeaf) {
-      return {} as EntriesRequest
-    }
-    return {
-      m_request: {
-        pagination: createPaginationRequest(search),
-      },
-      '*': {
-        entry_id: '*',
-        mainfile_path: '*',
-        entry_create_time: '*',
-        complete_time: '*',
-        process_status: '*',
-        metadata: {
-          entry_type: '*',
-        },
-      },
-    }
-  },
-  lazyComponent: async () => import('./Entries'),
-  validateSearch: validatePaginationSearch,
+  component: UploadEntries,
+  // cache: true, // TODO: Caching does not work here for some reason
   onlyRender: '',
   children: [entryRoute],
 }

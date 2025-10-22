@@ -4,6 +4,7 @@ import {useCallback} from 'react'
 import {Filter} from '../legacy/components/search/Filter'
 import {defaultFilterData} from '../legacy/components/search/FilterRegistry'
 import {App} from '../models/configModels'
+import {RequestBody} from './ApiContext'
 import useApi from './useApi'
 
 export interface AppModel extends App {
@@ -35,6 +36,22 @@ export interface AppsHookResponse {
   loading?: boolean
 }
 
+function appResponseSelectFn(data: unknown) {
+  return {
+    app: (data as AppApiModel).app,
+    searchQuantities: {
+      ...Object.entries((data as AppApiModel).search_quantities).reduce(
+        (acc, [key, def]) => {
+          acc[key] = new Filter(undefined, def, undefined)
+          return acc
+        },
+        {} as {[key: string]: Filter},
+      ),
+      ...defaultFilterData,
+    },
+  }
+}
+
 /**
  * Hook for retrieving data for a specific app. Deals with fetching app data from the API,
  * caching, and mutating the response into a more usable format.
@@ -44,29 +61,11 @@ export interface AppsHookResponse {
 export const useApp = (appPath: string) => {
   const api = useApi()
 
-  // NOTE: The select function needs to be memoed to avoid unnecessary re-renders
-  const selectFn = useCallback(
-    (data: unknown) => ({
-      app: (data as AppApiModel).app,
-      searchQuantities: {
-        ...Object.entries((data as AppApiModel).search_quantities).reduce(
-          (acc, [key, def]) => {
-            acc[key] = new Filter(undefined, def, undefined)
-            return acc
-          },
-          {} as {[key: string]: Filter},
-        ),
-        ...defaultFilterData,
-      },
-    }),
-    [],
-  )
-
   return useQuery({
     queryKey: ['app', appPath],
     staleTime: 24 * 60 * 60 * 1000, // 24 hours
     queryFn: () => api?.get(`apps/entry-points/${appPath}`),
-    select: selectFn,
+    select: appResponseSelectFn,
   })
 }
 
@@ -91,5 +90,19 @@ export const useApps = () => {
     staleTime: 24 * 60 * 60 * 1000, // 24 hours
     queryFn: () => api?.get('apps/entry-points'),
     select: selectFn,
+  })
+}
+
+/**
+ * Hook for retrieving a validated app.
+ */
+export const useValidatedApp = (app: AppModel) => {
+  const api = useApi()
+
+  return useQuery({
+    queryKey: [app],
+    staleTime: 24 * 60 * 60 * 1000, // 24 hours
+    queryFn: () => api?.post('apps/validate', app as unknown as RequestBody),
+    select: appResponseSelectFn,
   })
 }
