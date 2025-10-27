@@ -87,13 +87,13 @@ describe('RoutingTable Component', () => {
     expect(table).toBeInTheDocument()
 
     const elements = screen.getAllByRole('button', {
-      name: 'Sort by ID ascending',
+      name: 'Sort by ID descending',
     })
 
     act(() => fireEvent.click(elements[0]))
     expect(setPaginate).toHaveBeenCalledWith({
       order_by: 'upload_id',
-      order: 'asc',
+      order: 'desc',
     })
   })
   it('pagination should be disabled', () => {

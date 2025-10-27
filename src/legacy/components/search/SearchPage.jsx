@@ -64,6 +64,7 @@ const SearchPage = React.memo(({variant, header}) => {
         sx={{
           flexGrow: 1,
           height: '100%',
+          width: '100%',
           overflowY: variant === 'condensed' ? 'unset' : 'scroll',
         }}
         onClick={() => setIsMenuOpen(false)}

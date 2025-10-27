@@ -2,10 +2,7 @@ import '@fontsource/titillium-web/400.css'
 import '@fontsource/titillium-web/700.css'
 import {LocalizationProvider} from '@mui/x-date-pickers'
 import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFnsV3'
-import {createAsyncStoragePersister} from '@tanstack/query-async-storage-persister'
-import {QueryClient} from '@tanstack/react-query'
-import {PersistQueryClientProvider} from '@tanstack/react-query-persist-client'
-import React from 'react'
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
 import ReactDOM from 'react-dom/client'
 import {RecoilRoot} from 'recoil'
 
@@ -30,10 +27,6 @@ export const queryClient = new QueryClient({
       retry: false,
     },
   },
-})
-
-const persister = createAsyncStoragePersister({
-  storage: window.localStorage,
 })
 
 // import reportWebVitals from './reportWebVitals'
@@ -66,10 +59,7 @@ enableMocking().then(() => {
   root.render(
     // <React.StrictMode>
     <LocalizationProvider dateAdapter={AdapterDateFns}>
-      <PersistQueryClientProvider
-        client={queryClient}
-        persistOptions={{persister}}
-      >
+      <QueryClientProvider client={queryClient}>
         <RecoilRoot>
           <Theme>
             <AuthProviderOIDC>
@@ -85,7 +75,7 @@ enableMocking().then(() => {
             </AuthProviderOIDC>
           </Theme>
         </RecoilRoot>
-      </PersistQueryClientProvider>
+      </QueryClientProvider>
     </LocalizationProvider>,
     // </React.StrictMode>
   )

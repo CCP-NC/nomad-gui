@@ -35,11 +35,6 @@ export default function UploadEntries() {
           selected: true,
           align: 'left',
         },
-        {
-          search_quantity: 'entry_id',
-          selected: true,
-          align: 'left',
-        },
       ],
       filters_locked: {
         upload_id: [uploadId],

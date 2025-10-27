@@ -53,11 +53,11 @@ describe('GroupsTable Component', () => {
     expect(rows).toHaveLength(13)
 
     const sortNameButton = screen.getByRole('button', {
-      name: 'Sort by Name ascending',
+      name: 'Sort by Name descending',
     })
     await sortNameButton.click()
     expect(setPaginate).toHaveBeenCalledWith({
-      order: 'asc',
+      order: 'desc',
       order_by: 'group_name',
     })
 
