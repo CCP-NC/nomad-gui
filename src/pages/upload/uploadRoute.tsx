@@ -79,6 +79,7 @@ const uploadRoute: Route<UploadRequest, UploadResponse> = {
     publish_time: '*',
     with_embargo: '*',
     embargo_length: '*',
+    license: '*',
     upload_create_time: '*',
     complete_time: '*',
     main_author: {name: '*', user_id: '*'},
