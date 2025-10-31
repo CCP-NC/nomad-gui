@@ -50,15 +50,11 @@ const apiUrl =
 
 async function getAccessToken({username, password}: Credentials) {
   try {
-    const response = await fetch(
-      `${apiUrl}/auth/token?username=${username}&password=${password}`,
-      {
-        method: 'GET',
-        headers: {
-          accept: 'application/json',
-        },
-      },
-    )
+    const response = await fetch(`${apiUrl}/auth/token`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      body: new URLSearchParams({username, password, grant_type: 'password'}),
+    })
     expect(response.status == 200).toBeTruthy()
     const json = await response.json()
     return json.access_token
@@ -83,7 +79,9 @@ export async function setStorageForUser(page: Page, username: string) {
 
   await page.goto('http://localhost:3000/')
   await expect(page).toHaveURL(/http:\/\/localhost:3000/)
-  await page.getByRole('button', {name: 'Login'}).click()
+  const loginButton = page.getByRole('button', {name: 'Login'})
+  await expect(loginButton).toBeVisible()
+  await loginButton.click()
   await expect(page).toHaveURL(/http:\/\/localhost:8008\/.*/, {timeout: 1000})
   await page.getByLabel('Username or email').fill(user.username)
   await page.getByLabel('Password', {exact: true}).fill(user.password)
@@ -271,12 +269,20 @@ export class UploadsRestApi extends BaseRestApi {
 
     expect(uploads.data).toBeDefined()
     const uploadIds = uploads.data!.map((data) => data.upload_id as string)
-    await Promise.all(uploadIds.map((id) => this.delete(id)))
+    await Promise.all(uploadIds.map(async (id) => await this.delete(id)))
 
-    expect(async () => {
-      const uploads = await this.getAll()
-      expect(uploads?.pagination?.total).toBe(0)
-    }).toPass()
+    await expect
+      .poll(
+        async () => {
+          const uploadsAfterDelete = await this.getAll()
+          return uploadsAfterDelete?.pagination?.total
+        },
+        {
+          intervals: [1_000, 5_000, 10_000],
+          message: 'Make sure that all the uploads are being deleted',
+        },
+      )
+      .toBe(0)
 
     return uploadIds
   }

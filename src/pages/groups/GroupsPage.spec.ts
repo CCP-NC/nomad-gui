@@ -24,9 +24,11 @@ test.beforeEach(async ({page, playwright}) => {
   page.on('console', (m) => console.log(m.text()))
 
   user1Api = await GroupsRestApi.build(playwright.request, 'user1')
-  await testGroupsData
-    .slice(0, 3)
-    .map(async (group) => await user1Api.create(group))
+  await Promise.all(
+    testGroupsData
+      .slice(0, 3)
+      .map(async (group) => await user1Api.create(group)),
+  )
 
   user2Api = await GroupsRestApi.build(playwright.request, 'user2')
   await user2Api.create(testGroupsData[3])

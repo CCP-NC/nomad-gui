@@ -18,8 +18,23 @@ test.beforeEach(async ({page, playwright}) => {
   page.on('console', (m) => console.log(m.text()))
   uploadsRestApi = await UploadsRestApi.build(playwright.request, 'user1')
   await uploadsRestApi.deleteAll()
-  await testUploadsData.map(async (upload) => uploadsRestApi.create(upload))
+  await Promise.all(
+    testUploadsData.map(async (upload) => await uploadsRestApi.create(upload)),
+  )
+  await expect
+    .poll(
+      async () => {
+        const res = await uploadsRestApi.getAll()
+        return res?.pagination?.total
+      },
+      {
+        message: 'Make sure that all the uploads are being created',
+        intervals: [1_000, 5_000, 10_000],
+      },
+    )
+    .toBe(testUploadsData.length)
   await page.goto('/uploads')
+  await page.reload()
 })
 
 test.afterEach(async () => {

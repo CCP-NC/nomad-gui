@@ -40,7 +40,7 @@ export function UploadFilePreview({file, sx = {}}: UploadFilePreviewProps) {
   const {upload_id} = useRouteData(uploadRoute)
 
   const fullFileUrl = file
-    ? `${ENV.API_URL}/uploads/${upload_id}/${rawFileUrl}/${encodeURIComponent(file)}`
+    ? `${ENV.API_URL}/uploads/${upload_id}/${rawFileUrl}${rawFileUrl.endsWith('/') ? '' : '/'}${encodeURIComponent(file)}`
     : `${ENV.API_URL}/uploads/${upload_id}/${rawFileUrl}`
 
   return (
