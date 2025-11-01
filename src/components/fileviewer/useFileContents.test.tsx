@@ -3,66 +3,73 @@ import {beforeEach, describe, expect, it, vi} from 'vitest'
 
 import useFileContents from './useFileContents'
 
-const mockFetch = vi.fn()
-// Mock the global fetch API
-global.fetch = mockFetch
+const getMock = vi.fn()
+const apiMockInstance = {get: getMock}
+
+vi.mock('../../hooks/useApi', () => ({
+  __esModule: true,
+  default: () => apiMockInstance,
+}))
 
 describe('useFileContents', () => {
   beforeEach(() => {
-    mockFetch.mockClear()
+    getMock.mockReset()
   })
 
   it('should return null initially', () => {
-    mockFetch.mockResolvedValueOnce({
-      text: async () => 'some content',
-    })
-    const {result} = renderHook(() => useFileContents('test.txt'))
+    const {result} = renderHook(() => useFileContents(null))
     expect(result.current.data).toBeNull()
-    waitFor(() => expect(result.current).toBe('some content'))
+    expect(result.current.loading).toBe(false)
+    expect(getMock).not.toHaveBeenCalled()
   })
 
   it('should fetch and return file contents', async () => {
     const fileContent = 'Hello, World!'
     const filename = 'test.txt'
-    mockFetch.mockResolvedValueOnce({
-      text: async () => fileContent,
+    getMock.mockResolvedValueOnce(fileContent)
+
+    const {result, unmount} = renderHook(() => useFileContents(filename))
+
+    await waitFor(() => {
+      expect(result.current.data).toBe(fileContent)
+      expect(result.current.loading).toBe(false)
     })
 
-    const {result} = renderHook(() => useFileContents(filename))
+    expect(getMock).toHaveBeenCalledTimes(1)
+    const [calledPath, axiosCfg, opts] = getMock.mock.calls[0]
+    expect(calledPath).toBe(filename)
+    expect(axiosCfg?.responseType).toBe('text')
+    expect(axiosCfg?.signal).toBeDefined()
+    expect(opts?.noLoading).toBe(true)
 
-    await waitFor(() => expect(result.current.data).toBe(fileContent))
-    expect(mockFetch).toHaveBeenCalledWith(filename, expect.any(Object))
+    unmount()
   })
 
   it('should handle fetch errors', async () => {
-    // eslint-disable-next-line no-console
-    console.error = vi.fn() // Mock console.error to suppress error messages in test output
-    mockFetch.mockRejectedValueOnce(new Error('Failed to fetch'))
+    const consoleErr = vi.spyOn(console, 'error').mockImplementation(() => {})
+    getMock.mockRejectedValueOnce(new Error('Failed to fetch'))
 
-    const {result} = renderHook(() => useFileContents('test.txt'))
+    const {result, unmount} = renderHook(() => useFileContents('test.txt'))
 
-    await waitFor(() =>
-      expect(mockFetch).toHaveBeenCalledWith('test.txt', expect.any(Object)),
-    )
-    expect(result.current.data).toBeNull()
-    // eslint-disable-next-line no-console
-    expect(console.error).toHaveBeenCalledWith(expect.any(Error))
+    await waitFor(() => {
+      expect(result.current.data).toBeNull()
+      expect(result.current.loading).toBe(false)
+    })
+
+    expect(getMock).toHaveBeenCalledTimes(1)
+    consoleErr.mockRestore()
+    unmount()
   })
 
   it('should abort fetch when component unmounts', async () => {
     const abortSpy = vi.spyOn(AbortController.prototype, 'abort')
-    mockFetch.mockImplementation(
-      () =>
-        new Promise((resolve) => {
-          setTimeout(() => resolve({text: async () => 'Hello, World!'}), 1000)
-        }),
-    )
 
-    const {result, unmount} = renderHook(() => useFileContents('test.txt'))
+    const {unmount} = renderHook(() => useFileContents('test.txt'))
+
+    await waitFor(() => expect(getMock).toHaveBeenCalledTimes(1))
 
     unmount()
 
-    expect(abortSpy).toHaveBeenCalled()
-    expect(result.current.data).toBeNull()
+    expect(abortSpy).toHaveBeenCalledTimes(1)
   })
 })

@@ -14,7 +14,6 @@ import {
   MIs1,
   Size1,
 } from '../../models/graphResponseModels'
-import {ENV} from '../../utils/env'
 import {SxProps} from '../../utils/types'
 import UploadActions from './UploadActions'
 import UploadFilesDownload from './UploadFilesDownload'
@@ -39,13 +38,13 @@ export function UploadFilePreview({file, sx = {}}: UploadFilePreviewProps) {
   const {rawFileUrl} = useRoute(filesRoute)
   const {upload_id} = useRouteData(uploadRoute)
 
-  const fullFileUrl = file
-    ? `${ENV.API_URL}/uploads/${upload_id}/${rawFileUrl}${rawFileUrl.endsWith('/') ? '' : '/'}${encodeURIComponent(file)}`
-    : `${ENV.API_URL}/uploads/${upload_id}/${rawFileUrl}`
+  const relativeFileUrl = file
+    ? `/uploads/${upload_id}/${rawFileUrl}${rawFileUrl.endsWith('/') ? '' : '/'}${encodeURIComponent(file)}`
+    : `/uploads/${upload_id}/${rawFileUrl}`
 
   return (
     <Paper sx={{padding: 2, ...sx}}>
-      <FilePreview file={fullFileUrl} upload_id={upload_id} size={-1} />
+      <FilePreview file={relativeFileUrl} upload_id={upload_id} size={-1} />
     </Paper>
   )
 }
