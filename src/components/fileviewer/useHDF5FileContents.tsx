@@ -1,8 +1,26 @@
 import {useCallback, useEffect, useMemo, useState} from 'react'
 
-import useAuth from '../../hooks/useAuth'
+import useApi from '../../hooks/useApi'
 import {ENV} from '../../utils/env'
-import useFileContents from './useFileContents'
+
+function toRelative(pathOrUrl: string): string {
+  if (!/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl
+  try {
+    const u = new URL(pathOrUrl)
+    const base = new URL(ENV.API_URL)
+    if (u.origin === base.origin) {
+      return u.pathname + u.search
+    }
+  } catch {
+    return pathOrUrl
+  }
+  return pathOrUrl
+}
+
+function pathAfterRaw(pathname: string): string | undefined {
+  const i = pathname.indexOf('/raw/')
+  return i >= 0 ? pathname.slice(i + '/raw/'.length) : undefined
+}
 
 export type HDF5FileContent = {
   file: string
@@ -15,42 +33,72 @@ export default function useHDF5FileContents({
   upload_id,
   source,
 }: HDF5FileContent) {
-  const {user} = useAuth()
-  const file_source = source ? source : 'raw'
-  const headers = useMemo(
-    () =>
-      user?.access_token
-        ? {
-            Authorization: `Bearer ${user.access_token}`,
-          }
-        : undefined,
-
-    [user],
-  )
+  const api = useApi()
+  const file_source = source ?? 'raw'
 
   const [filepath, setFilepath] = useState<string>()
-
-  const {data: fileContents, loading} = useFileContents(file || '')
+  const [loading, setLoading] = useState<boolean>(false)
 
   useEffect(() => {
-    if (fileContents && (file.includes('.yaml') || file.includes('.yml'))) {
-      const fname = fileContents.match(/output:[ \t]*(.*nxs)/i)?.[1]
-      if (fname) {
-        setFilepath(fname)
+    let aborted = false
+    const controller = new AbortController()
+
+    const run = async () => {
+      if (!file) return
+      setLoading(true)
+      try {
+        const normalized = toRelative(file)
+
+        const text = await api?.get<string>(
+          normalized,
+          {responseType: 'text', signal: controller.signal},
+          {noLoading: true},
+        )
+
+        if (file.includes('.yaml') || file.includes('.yml')) {
+          const match = text?.match(/output:[ \t]*(.*nxs)/i)?.[1]
+          if (!aborted && match) {
+            setFilepath(match)
+            return
+          }
+        }
+
+        let pathname = normalized
+        if (/^https?:\/\//i.test(normalized)) {
+          try {
+            pathname = new URL(normalized).pathname
+          } catch {
+            /* ignore */
+          }
+        }
+        const after = pathAfterRaw(pathname)
+        if (!aborted && after) {
+          setFilepath(decodeURIComponent(after))
+        }
+      } catch (e) {
+        if (!aborted) {
+          // eslint-disable-next-line no-console
+          console.error(e)
+        }
+      } finally {
+        if (!aborted) setLoading(false)
       }
-    } else if (file && !loading) {
-      const fname = file.split('raw/').at(-1)
-      setFilepath(fname)
     }
-  }, [fileContents, file, loading])
+
+    run()
+    return () => {
+      aborted = true
+      controller.abort()
+    }
+  }, [api, file])
 
   const getExportURL = useCallback(
     async (
       format: string,
       dataset: {path: string},
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       _selection?: string,
     ): Promise<File> => {
+      void _selection
       if (!filepath || !upload_id) {
         throw new Error('Filepath or upload ID is missing.')
       }
@@ -63,45 +111,30 @@ export default function useHDF5FileContents({
         source: file_source,
       })
 
-      try {
-        const response = await fetch(
-          `${ENV.H5GROVE_URL}/data/?${queryParams.toString()}`,
-          {
-            method: 'GET',
-            headers,
-          },
-        )
+      const blob = await api?.get<Blob>(
+        `/h5grove/data/?${queryParams.toString()}`,
+        {responseType: 'blob'},
+        {noLoading: true},
+      )
 
-        if (!response.ok) {
-          throw new Error(`Failed to fetch: ${response.statusText}`)
-        }
-
-        const responseData = await response.blob()
-        const file = new File([responseData], `export.${format}`, {
-          type: responseData.type,
-        })
-        return file
-      } catch (error) {
-        // eslint-disable-next-line no-console
-        console.error('Error fetching export URL:', error)
-        throw error
+      if (!blob) {
+        throw new Error('Expected a Blob from /h5grove/data but got undefined.')
       }
+
+      return new File([blob], `export.${format}`, {
+        type: blob?.type || 'application/octet-stream',
+      })
     },
-    [filepath, upload_id, headers, file_source],
+    [api, filepath, upload_id, file_source],
   )
 
   const exportConfig = useMemo(() => {
-    if (!filepath || !upload_id) {
-      return null
-    }
-    const url = ENV.H5GROVE_URL
-    const config = {
-      headers,
+    if (!filepath || !upload_id) return null
+    return {
       params: {file: filepath, upload_id, source: file_source},
-      url,
+      url: '/h5grove',
     }
-    return config
-  }, [filepath, upload_id, headers, file_source])
+  }, [filepath, upload_id, file_source])
 
   return {filepath, loading, getExportURL, exportConfig}
 }

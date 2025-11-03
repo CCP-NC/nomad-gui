@@ -36,7 +36,12 @@ function getHeaders(
 }
 
 function getUrl(path: string) {
-  return `${ENV.API_URL}/${path}`
+  if (/^https?:\/\//i.test(path)) {
+    return path
+  }
+  const base = ENV.API_URL?.replace(/\/+$/, '') || ''
+  const rel = path.replace(/^\/+/, '')
+  return `${base}/${rel}`
 }
 
 function catchAxiosError(error: unknown): never {
@@ -106,14 +111,17 @@ async function get(
   url: string,
   setLoading: (loading: boolean) => void,
   user: User | null | undefined,
-  requestConfig?: AxiosRequestConfig,
+  axiosConfig?: AxiosRequestConfig,
 ) {
   setLoading(true)
 
   try {
     const response = await axios.get(url, {
-      headers: getHeaders(user),
-      ...requestConfig,
+      ...axiosConfig,
+      headers: {
+        ...getHeaders(user),
+        ...(axiosConfig?.headers ?? {}),
+      },
     })
     return response.data
   } catch (error) {
@@ -171,8 +179,18 @@ export function ApiProvider({children}: React.PropsWithChildren) {
       async put(path: string, body?: RequestBody, config?: Config) {
         return await put(getUrl(path), body, setLoading, user, config)
       },
-      async get(path: string) {
-        return await get(getUrl(path), setLoading, user)
+      async get<T = unknown>(
+        relativeUrl: string,
+        axiosConfig?: AxiosRequestConfig,
+        config?: {noLoading?: boolean},
+      ): Promise<T> {
+        const effectiveSetLoading = config?.noLoading ? () => {} : setLoading
+        return (await get(
+          getUrl(relativeUrl),
+          effectiveSetLoading,
+          user,
+          axiosConfig,
+        )) as T
       },
       async downloadFile(path: string, fileName: string) {
         const res = await get(getUrl(path), setLoading, user, {

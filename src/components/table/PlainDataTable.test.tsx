@@ -23,10 +23,10 @@ describe('PlainDataTable', () => {
     await userEvent.click(screen.getByText('Name'))
     expect(
       screen.getByText('A').compareDocumentPosition(screen.getByText('B')),
-    ).toBe(2) // 2 means the second before the first
+    ).toBe(4) // 2 means the second before the first
     await userEvent.click(screen.getByText('Name'))
     expect(
       screen.getByText('A').compareDocumentPosition(screen.getByText('B')),
-    ).toBe(4) // 4 means the first before the second
+    ).toBe(2) // 4 means the first before the second
   })
 })

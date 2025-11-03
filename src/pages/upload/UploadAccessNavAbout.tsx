@@ -4,6 +4,7 @@ import Visibility from '../../components/misc/Visibility'
 import NavAbout from '../../components/navigation/NavAbout'
 import Value from '../../components/values/containers/Value'
 import Boolean from '../../components/values/primitives/Boolean'
+import Text from '../../components/values/primitives/Text'
 import {UploadResponse} from '../../models/graphResponseModels'
 
 export type UploadAccessNavAboutProps = {
@@ -25,6 +26,9 @@ export default function UploadAccessNavAbout({
         </Value>
         <Value value={upload.with_embargo} label='Embargoed' fullWidth>
           <Boolean />
+        </Value>
+        <Value value={upload.license} label='License' fullWidth>
+          <Text />
         </Value>
       </Stack>
     </NavAbout>

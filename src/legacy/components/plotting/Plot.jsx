@@ -215,79 +215,8 @@ const Plot = React.memo(
           layout?.title?.text ||
           layout?.template?.title?.text ||
           layout?.annotations?.some((item) => item?.text)
-        const gridColor = theme.palette.mode === 'dark' ? '#333' : '#ddd'
-        const borderColor = theme.palette.mode === 'dark' ? '#999' : '#666'
-        const legendBgColor =
-          theme.palette.mode === 'dark'
-            ? alpha('#fff', 0.1)
-            : alpha('#fff', 0.9)
-        const seriesCount = Math.max(1, data?.length || 0)
-        const dynamicAxes = {}
-        for (let i = 1; i <= seriesCount; i++) {
-          const xKey = i === 1 ? 'xaxis' : `xaxis${i}`
-          const yKey = i === 1 ? 'yaxis' : `yaxis${i}`
-
-          dynamicAxes[xKey] = {
-            automargin: false,
-            autorange: true,
-            linecolor: borderColor,
-            color: theme.palette.text.primary,
-            gridcolor: gridColor,
-            linewidth: 1,
-            mirror: true,
-            ticks: 'outside',
-            showline: true,
-            fixedrange: true,
-            title: {
-              standoff: 10,
-              font: {
-                family: theme.typography.fontFamily,
-                size: 16,
-                color: theme.palette.text.primary,
-              },
-            },
-            tickfont: {
-              family: theme.typography.fontFamily,
-              size: 14,
-              color: theme.palette.text.primary,
-            },
-          }
-
-          dynamicAxes[yKey] = {
-            automargin: true,
-            autorange: true,
-            linecolor: borderColor,
-            color: theme.palette.text.primary,
-            gridcolor: gridColor,
-            linewidth: 1,
-            mirror: true,
-            ticks: 'outside',
-            showline: true,
-            title: {
-              standoff: 10,
-              font: {
-                family: theme.typography.fontFamily,
-                size: 16,
-                color: theme.palette.text.primary,
-              },
-            },
-            tickfont: {
-              family: theme.typography.fontFamily,
-              size: 14,
-              color: theme.palette.text.primary,
-            },
-         }
-        }
         const defaultLayout = {
-          dragmode: 'pan',
-          hovermode: false,
-          showlegend: false,
-          autosize: false,
-          // template: theme.palette.mode === 'dark' ? 'plotly_dark' : 'plotly_white',
           template: getPlotlyTemplate(theme),
-          paper_bgcolor: 'rgba(0,0,0,0)',
-          plot_bgcolor: 'rgba(0,0,0,0)',
-          // plot_bgcolor: theme.palette.background.highlight,
           // There is extra space reserved for the top and bottom margins so that
           // automargin does not make the plot jump around too much.
           margin: {
@@ -296,26 +225,11 @@ const Plot = React.memo(
             t: (withTitle ? 5 : 1) * SPACING,
             b: 6 * SPACING,
           },
-          title: {
-            font: {
-              family: theme.typography.fontFamily,
-              color: theme.palette.text.primary
-            },
-            yanchor: 'middle',
-          },
-          legend: {
-            bgcolor: legendBgColor,
-            font: {
-              family: theme.typography.fontFamily,
-              size: 14,
-              color: theme.palette.text.primary,
-            },
-          },
-          ...dynamicAxes,
         }
-        const newLayout = mergeObjects(layout, defaultLayout)
-        return newLayout
-      }, [layout, theme, data])
+        const cleanLayout = layout
+        delete cleanLayout.template
+        return mergeObjects(cleanLayout, defaultLayout)
+      }, [layout, theme])
 
       // Set the final config
       const finalConfig = useMemo(() => {

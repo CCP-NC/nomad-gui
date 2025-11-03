@@ -31,7 +31,7 @@ import Dashboard from './widgets/Dashboard'
  * different contexts. Displays a menu of filters, a search bar, a list of
  * results and optionally a customizable header above the search bar.
  */
-const SearchPage = React.memo(({header}) => {
+const SearchPage = React.memo(({variant, header}) => {
   const {useSetIsMenuOpen} = useSearchContext()
   const setIsMenuOpen = useSetIsMenuOpen()
 
@@ -46,28 +46,31 @@ const SearchPage = React.memo(({header}) => {
         width: '100%',
       }}
     >
-      <Box
-        sx={{
-          flexShrink: 0,
-          flexGrow: 0,
-          height: '100%',
-          zIndex: 2,
-          paddingTop: 0.5,
-        }}
-      >
-        <SearchMenu />
-      </Box>
+      {variant !== 'condensed' && 
+        <Box
+          sx={{
+            flexShrink: 0,
+            flexGrow: 0,
+            height: '100%',
+            zIndex: 2,
+            paddingTop: 0.5,
+            marginRight: 2.5
+          }}
+        >
+          <SearchMenu />
+        </Box>
+      }
       <Box
         sx={{
           flexGrow: 1,
           height: '100%',
-          overflowY: 'scroll',
+          width: '100%',
+          overflowY: variant === 'condensed' ? 'unset' : 'scroll',
         }}
         onClick={() => setIsMenuOpen(false)}
       >
         <Box
           sx={{
-            marginLeft: 2.5,
             marginRight: 2.5,
             paddingBottom: 3,
             paddingTop: 0.5,
@@ -92,6 +95,11 @@ const SearchPage = React.memo(({header}) => {
 
 SearchPage.propTypes = {
   header: PropTypes.node,
+  variant: PropTypes.oneOf(['default', 'condensed']),
+}
+
+SearchPage.defaultProps = {
+  variant: 'default',
 }
 
 export default SearchPage

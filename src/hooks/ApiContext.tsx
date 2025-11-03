@@ -1,4 +1,4 @@
-import {AxiosProgressEvent} from 'axios'
+import {AxiosProgressEvent, AxiosRequestConfig} from 'axios'
 import {createContext} from 'react'
 import {atom} from 'recoil'
 
@@ -25,6 +25,11 @@ export type Api = {
   suggestions(quantities: string[], input: string): Promise<unknown>
   get(url: string): Promise<unknown>
   downloadFile(url: string, fileName: string): Promise<void>
+  get<T = unknown>(
+    relativeUrl: string,
+    axiosConfig?: AxiosRequestConfig,
+    config?: {noLoading?: boolean},
+  ): Promise<T>
   post(url: string, body?: RequestBody, config?: Config): Promise<unknown>
   put(url: string, body?: RequestBody, config?: Config): Promise<unknown>
   delete(url: string): Promise<unknown>

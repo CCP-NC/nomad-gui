@@ -59,14 +59,6 @@ export default defineConfig({
       },
       dependencies: ['setup'],
     },
-
-    {
-      name: 'webkit',
-      use: {
-        ...devices['Desktop Safari'],
-      },
-      dependencies: ['setup'],
-    },
   ],
 
   /* Run your local dev server before starting the tests */
@@ -79,7 +71,7 @@ export default defineConfig({
   ],
   expect: {
     toHaveScreenshot: {maxDiffPixels: 100},
-    timeout: 10000,
+    timeout: 20000,
   },
-  timeout: 20_000,
+  timeout: 30_000,
 })

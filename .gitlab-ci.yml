@@ -143,8 +143,8 @@ tests:
 e2e_tests:
   # Temporarily set to manual since these suddenly fail on gitlab ci
   rules:
-    - when: manual
-      allow_failure: true
+    - when: always
+      allow_failure: false
   stage: build-and-test
   image: mcr.microsoft.com/playwright:v1.52.0-noble
   services:
@@ -201,7 +201,8 @@ e2e_tests:
     NOMAD_MONGO_HOST: mongo
     NOMAD_NORMALIZE_SPRINGER_DB_PATH: /nomad/fairdi/db/data/springer.msg
     VITE_USE_MOCKED_API: false
-    E2E_API_URL: http://localhost:8000/fairdi/nomad/latest/api/v1
+    VITE_CONFIG_FILE: 'http://localhost:8000/nomad-oasis/ui/config.js'
+    E2E_API_URL: http://localhost:8000/nomad-oasis/api/v1
     NOMAD_KEYCLOAK_SERVER_URL: http://localhost:8008
   dependencies:
     - install
@@ -211,6 +212,7 @@ e2e_tests:
     - job: build e2e-test nomad image
   script:
     - sh infra/healthcheck_app.sh
+    - sh scripts/generate_config_using_api.sh
     - npm run build
     - npm ci
     - npx playwright install --with-deps
@@ -221,6 +223,9 @@ e2e_tests:
     paths:
       - test-results/
 
+# This step allow us to manually overrride env variables for debugging
+# For example, you can set CI_DEBUG_SERVICES=true manually and avoid to
+# run the whole pipeline
 e2e_tests_manual:
   extends: e2e_tests
   rules:

@@ -1,6 +1,7 @@
 import {Box, CardMedia, IconButton} from '@mui/material'
 import React from 'react'
 
+import {getLogoUrl} from '../../assets/utils'
 import {useNorthTools} from '../../hooks/useNorthTools'
 import InfoCard from '../cards/InfoCard'
 import {LaunchIcon} from '../misc/icons'
@@ -27,7 +28,7 @@ export const NorthToolCard = React.memo(function NorthToolCard({
       avatar={
         <CardMedia
           component='img'
-          image={`/${icon}`}
+          image={getLogoUrl(icon)}
           alt='Tool Icon'
           sx={{height: 32, objectFit: 'contain', padding: 0}}
         />

@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react'
 
-import useAuth from '../../hooks/useAuth'
+import useApi from '../../hooks/useApi'
 
 type File = string | null
 
@@ -25,7 +25,7 @@ export function useFileContentsBase<T>(
   file: File,
   responseMethod: ResponseMethod,
 ): UseFileContents<T> {
-  const {user} = useAuth()
+  const api = useApi()
   const [data, setData] = useState<UseFileContents<T>['data']>(null)
   const [loading, setLoading] = useState<boolean>(false)
 
@@ -35,24 +35,23 @@ export function useFileContentsBase<T>(
     const controller = new AbortController()
     const {signal} = controller
 
-    const headers: HeadersInit | undefined = user?.access_token
-      ? {
-          Authorization: `Bearer ${user.access_token}`,
-        }
-      : undefined
-
     const getData = async () => {
       setLoading(true)
       try {
-        const response = await fetch(file, {signal, headers})
-        const responseData = await response[responseMethod]()
-        setData(responseData as T)
-      } catch (error) {
-        if (error instanceof Error) {
-          if (error?.name !== 'AbortError') {
-            // eslint-disable-next-line no-console
-            console.error(error)
-          }
+        const axiosConfig =
+          responseMethod === 'blob'
+            ? {responseType: 'blob' as const, signal}
+            : {responseType: 'text' as const, signal}
+
+        const result = await api?.get<T>(file, axiosConfig, {noLoading: true})
+        setData(result ?? null)
+      } catch (err) {
+        if (
+          !(err instanceof Error && err.name === 'CanceledError') &&
+          !(err instanceof Error && err.name === 'AbortError')
+        ) {
+          // eslint-disable-next-line no-console
+          console.error(err)
         }
       } finally {
         setLoading(false)
@@ -60,11 +59,8 @@ export function useFileContentsBase<T>(
     }
 
     getData()
-
-    return () => {
-      controller.abort()
-    }
-  }, [file, user, responseMethod])
+    return () => controller.abort()
+  }, [api, file, responseMethod])
 
   return {data, loading}
 }

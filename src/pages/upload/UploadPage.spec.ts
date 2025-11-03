@@ -17,6 +17,19 @@ test.beforeEach(async ({page, playwright}) => {
     './infra/src/nomad_plugin_gui/example_uploads/ui_demonstration/README.md',
   ]
   const upload = await uploadsApi.createUpload('myProject', files)
+  await expect
+    .poll(
+      async () => {
+        const res = await uploadsApi.getAll()
+        return res?.pagination?.total
+      },
+      {
+        message: 'Make sure that the upload is created',
+        intervals: [1_000, 5_000, 10_000],
+      },
+    )
+    .toBe(1)
+
   uploadId = upload.upload_id
   await page.goto(`/uploads/${upload.upload_id}`)
 })

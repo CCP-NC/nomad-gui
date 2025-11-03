@@ -61,12 +61,12 @@ describe('UploadsTable Component', () => {
     expect(table).toBeInTheDocument()
 
     const elements = screen.getAllByRole('button', {
-      name: 'Sort by Name ascending',
+      name: 'Sort by Name descending',
     })
 
     fireEvent.click(elements[0])
     expect(setPaginate).toHaveBeenCalledWith({
-      order: 'asc',
+      order: 'desc',
       order_by: 'upload_name',
     })
   })

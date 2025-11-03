@@ -30,7 +30,7 @@ export function useActionResponse() {
     staleTime: 60 * 1000, // 60seconds
     // NOTE: the url must have a trailing slash to avoid redirection which causes
     // HTTP/HTTPS mixed content issues
-    queryFn: () => api?.get('actions/') as Promise<ActionSummaryResponse[]>,
+    queryFn: () => api?.get('actions') as Promise<ActionSummaryResponse[]>,
     refetchInterval: 30 * 1000, // 30 seconds
   })
 }
@@ -55,7 +55,7 @@ export function useActionSchemas() {
     staleTime: 60 * 1000, // 60seconds
     // NOTE: the url must have a trailing slash to avoid redirection which causes
     // HTTP/HTTPS mixed content issues
-    queryFn: () => api?.get('actions/schemas/') as Promise<Array<ActionSchema>>,
+    queryFn: () => api?.get('actions/schemas') as Promise<Array<ActionSchema>>,
   })
 }
 
@@ -72,8 +72,7 @@ export function useActionInstance(instanceId: string) {
   return useQuery({
     queryKey: ['action-instance', instanceId],
     staleTime: 60 * 1000, // 60seconds
-    queryFn: () =>
-      api?.get(`actions/${instanceId}/`) as Promise<ActionResponse>,
+    queryFn: () => api?.get(`actions/${instanceId}`) as Promise<ActionResponse>,
   })
 }
 
@@ -86,7 +85,7 @@ export function useActionSubmit() {
 
   return useMutation<{action_instance_id: string}, Error, StartAction>({
     mutationFn: async ({actionId, payload}) => {
-      const url = `actions/${encodeURIComponent(actionId)}/start/`
+      const url = `actions/${encodeURIComponent(actionId)}/start`
       return api?.post(url, payload) as unknown as Promise<{
         action_instance_id: string
       }>

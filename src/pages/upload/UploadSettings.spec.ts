@@ -157,18 +157,16 @@ test('Settings accessibility', async ({page, browserName}) => {
     await expect(page.getByRole('link', {name: 'settings'})).not.toBeVisible()
 
     await page.goto(`/uploads/${uploadId}/settings`)
-    await expect(
-      await page.getByText('Page not found', {exact: true}),
-    ).not.toBeVisible()
+    await expect(page.getByText('Page not found', {exact: true})).toBeVisible()
 
-    await setStorageForUser(page, 'user0')
+    await setStorageForUser(page, 'user1')
 
     await page.goto(`/uploads/${uploadId}`)
     await expect(page.getByRole('link', {name: 'settings'})).not.toBeVisible()
 
     await page.goto(`/uploads/${uploadId}/settings`)
     await expect(
-      await page.getByText('Page not found', {exact: true}),
+      page.getByText('Page not found', {exact: true}),
     ).not.toBeVisible()
   }
 })
