@@ -192,19 +192,6 @@ export function ApiProvider({children}: React.PropsWithChildren) {
           axiosConfig,
         )) as T
       },
-      async downloadFile(path: string, fileName: string) {
-        const res = await get(getUrl(path), setLoading, user, {
-          responseType: 'blob',
-        })
-        const blob = new Blob([res])
-        const link = document.createElement('a')
-        link.href = window.URL.createObjectURL(blob)
-        link.download = fileName
-        document.body.appendChild(link)
-        link.click()
-        document.body.removeChild(link)
-        window.URL.revokeObjectURL(link.href)
-      },
       async delete(path: string) {
         return await restDelete(getUrl(path), setLoading, user)
       },
