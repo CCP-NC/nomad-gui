@@ -9,6 +9,7 @@ import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import {TableActions} from '../../components/table/TableActions'
 import useFileUpload from '../../hooks/useFileUpload'
+import {DirectoryResponse, FileResponse} from '../../models/graphResponseModels'
 import {PlaceholderDialog} from '../../utils/PlaceholderAction'
 import {SxProps} from '../../utils/types'
 import UploadFilesDownload from './UploadFilesDownload'
@@ -39,6 +40,13 @@ export default function UploadActions({
   >()
   const [globalFilter, setGlobalFilter] = useState('')
   const {rawFileUrl} = useRoute()
+  const entityData = useRouteData<unknown, DirectoryResponse | FileResponse>()
+  const entityType =
+    entityData.m_is === 'File'
+      ? 'file'
+      : rawFileUrl === 'raw/'
+        ? 'project'
+        : 'folder'
   const {upload_id} = useRouteData(uploadRoute)
   const [uploadProgress, setUploadProgress] = useState<number | null>(null)
   const {handleFileUpload} = useFileUpload(
@@ -142,7 +150,7 @@ export default function UploadActions({
         }
         secondaryActions={
           <>
-            <Tooltip title={`Download `}>
+            <Tooltip title={`Download ${entityType}`}>
               <UploadFilesDownload />
             </Tooltip>
             {isPage && (
