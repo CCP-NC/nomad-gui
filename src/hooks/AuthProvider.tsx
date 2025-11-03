@@ -5,10 +5,10 @@ import {
   hasAuthParams,
   useAuth as useOIDCAuth,
 } from 'react-oidc-context'
+import {useCookie} from 'react-use'
 
 import config from '../config'
 import {AuthContext, AuthType} from './AuthContext'
-import { useCookie } from 'react-use'
 
 const oidcRedirectUriParameters = ['code', 'state', 'session_state', 'iss']
 
@@ -35,7 +35,7 @@ export function AuthProviderOIDC({children}: {children: React.ReactNode}) {
 
 export function AuthProvider({children}: {children: React.ReactNode}) {
   const auth = useOIDCAuth()
-  const [authCookie, setAuthCookie, deleteAuthCookie] = useCookie('Authorization')
+  const [, setAuthCookie, deleteAuthCookie] = useCookie('Authorization')
   const hasTriedSilentSignin = useRef(false)
   const [response, setResponse] = useState<AuthType>({
     isLoading: true,
@@ -59,17 +59,14 @@ export function AuthProvider({children}: {children: React.ReactNode}) {
     }
   }, [auth])
 
-
   useEffect(() => {
-
     const apiBase = config.services.api_base_path as string
     const path = apiBase.startsWith('/') ? apiBase : new URL(apiBase).pathname
     if (auth.isAuthenticated && auth.user) {
-
       setAuthCookie(`Bearer ${auth.user.access_token}`, {
-        sameSite: "strict",
-          expires: auth.user.expires_at,
-        path
+        sameSite: 'strict',
+        expires: auth.user.expires_at,
+        path,
       })
     } else {
       deleteAuthCookie()
