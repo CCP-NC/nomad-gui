@@ -39,6 +39,7 @@ import {DirectoryOrFileIcon} from './UploadFilesNav'
 import UploadFilesSelectDialog from './UploadFilesSelectDialog'
 import UploadProgressDialog from './UploadProgressDialog'
 import uploadRoute, {pathRoute} from './uploadRoute'
+import { ENV } from '../../utils/env'
 
 type UploadFilesTableProps = {
   data: DirectoryResponse | FileResponse
@@ -115,17 +116,16 @@ export default function UploadFilesTable({
       const isFile = row.m_is === 'File'
       const shouldCompress = (!isFile).toString()
 
-      const fileName = isFile ? row.name : `${row.name}.zip`
       // Raw file url can sometimes have a trailing /
       const filePath =
         rawFileUrl === 'raw/'
           ? `${rawFileUrl}${row.name}`
           : `${rawFileUrl}/${row.name}`
 
-      const downloadPath = `uploads/${upload_id}/${filePath}?compress=${shouldCompress}`
-      await api?.downloadFile(downloadPath, fileName)
+      const downloadPath = `${ENV.API_URL}/uploads/${upload_id}/${filePath}?compress=${shouldCompress}`
+      window.location.assign(downloadPath)
     },
-    [api, rawFileUrl, upload_id],
+    [rawFileUrl, upload_id],
   )
 
   const tableData = useMemo(() => {
@@ -278,16 +278,14 @@ export default function UploadFilesTable({
       ) => {
         const isFile = row.m_is === 'File'
         const shouldCompress = (!isFile).toString()
-
-        const fileName = isFile ? row.name : `${row.name}.zip`
         // Raw file url can sometimes have a trailing /
         const filePath =
           rawFileUrl === 'raw/'
             ? `${rawFileUrl}${row.name}`
             : `${rawFileUrl}/${row.name}`
 
-        const downloadPath = `uploads/${upload_id}/${filePath}?compress=${shouldCompress}`
-        await api?.downloadFile(downloadPath, fileName)
+        const downloadPath = `${ENV.API_URL}/uploads/${upload_id}/${filePath}?compress=${shouldCompress}`
+        window.location.assign(downloadPath)
       }
       const handleDownload = async () => {
         await Promise.all(
