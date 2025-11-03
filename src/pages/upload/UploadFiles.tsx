@@ -1,4 +1,4 @@
-import {Box, Button, Paper} from '@mui/material'
+import {Box, Button, Paper, Tooltip} from '@mui/material'
 
 import FilePreview from '../../components/fileviewer/FilePreview'
 import {GoToIcon} from '../../components/misc/icons'
@@ -72,7 +72,11 @@ export default function UploadFiles() {
           Go to Entry
         </Button>
       )}
-      {data.m_is === 'File' && <UploadFilesDownload />}
+      {data.m_is === 'File' && (
+        <Tooltip title={'Download file'}>
+          <UploadFilesDownload />
+        </Tooltip>
+      )}
     </Box>
   )
 

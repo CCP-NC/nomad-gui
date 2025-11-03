@@ -1,4 +1,4 @@
-import {styled} from '@mui/material'
+import {Tooltip, styled} from '@mui/material'
 import {PropsWithChildren, useCallback, useState} from 'react'
 
 import ErrorBoundary from '../../components/misc/ErrorBoundary'
@@ -142,7 +142,9 @@ export default function UploadActions({
         }
         secondaryActions={
           <>
-            <UploadFilesDownload />
+            <Tooltip title={`Download `}>
+              <UploadFilesDownload />
+            </Tooltip>
             {isPage && (
               <>
                 {children}
