@@ -27,7 +27,7 @@ import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
 import {ColumnDef} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
-import useApi, {useIsApiLoading} from '../../hooks/useApi'
+import {useIsApiLoading} from '../../hooks/useApi'
 import useFileUpload from '../../hooks/useFileUpload'
 import {DirectoryResponse, FileResponse} from '../../models/graphResponseModels'
 import PlaceholderAction, {
@@ -84,7 +84,6 @@ export default function UploadFilesTable({
   ...nomadTableProps
 }: UploadFilesTableProps) {
   const {index, fullMatch, url, navigate} = useRoute()
-  const api = useApi()
   const [isLoading] = useIsApiLoading()
   const {upload_id} = useRouteData(uploadRoute)
   const hasParent = fullMatch[index].route.path === pathRoute.path
@@ -288,11 +287,13 @@ export default function UploadFilesTable({
         window.location.assign(downloadPath)
       }
       const handleDownload = async () => {
-        await Promise.all(
-          getSelectedRowModel().rows.map(async (item) => {
-            return await downloadFile(item.original)
-          }),
-        )
+        const selectedRows = getSelectedRowModel().rows
+        for (let index = 0; index < selectedRows.length; index++) {
+          const item = selectedRows[index]
+          await downloadFile(item.original)
+          // This prevents the browser multi download blocking
+          await new Promise((resolve) => setTimeout(resolve, 1000))
+        }
       }
       return (
         <>
@@ -305,7 +306,7 @@ export default function UploadFilesTable({
         </>
       )
     },
-    [rawFileUrl, api, upload_id],
+    [rawFileUrl, upload_id],
   )
 
   const isDisabledRow = useCallback(
