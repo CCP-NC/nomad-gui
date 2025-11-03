@@ -23,7 +23,6 @@ export type Api = {
     config: {returnRequest: boolean},
   ): Promise<unknown>
   suggestions(quantities: string[], input: string): Promise<unknown>
-  get(url: string): Promise<unknown>
   downloadFile(url: string, fileName: string): Promise<void>
   get<T = unknown>(
     relativeUrl: string,
