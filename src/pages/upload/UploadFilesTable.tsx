@@ -33,13 +33,13 @@ import {DirectoryResponse, FileResponse} from '../../models/graphResponseModels'
 import PlaceholderAction, {
   PlaceholderDialog,
 } from '../../utils/PlaceholderAction'
+import {ENV} from '../../utils/env'
 import {approxInteger} from '../../utils/utils'
 import {DirectoryResponseWithName, FileResponseWithName} from './UploadFiles'
 import {DirectoryOrFileIcon} from './UploadFilesNav'
 import UploadFilesSelectDialog from './UploadFilesSelectDialog'
 import UploadProgressDialog from './UploadProgressDialog'
 import uploadRoute, {pathRoute} from './uploadRoute'
-import { ENV } from '../../utils/env'
 
 type UploadFilesTableProps = {
   data: DirectoryResponse | FileResponse
