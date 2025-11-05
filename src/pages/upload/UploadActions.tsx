@@ -12,6 +12,7 @@ import useFileUpload from '../../hooks/useFileUpload'
 import {DirectoryResponse, FileResponse} from '../../models/graphResponseModels'
 import {PlaceholderDialog} from '../../utils/PlaceholderAction'
 import {SxProps} from '../../utils/types'
+import OpenInNorthButton from './OpenInNorthButton'
 import UploadFilesDownload from './UploadFilesDownload'
 import UploadProgressDialog from './UploadProgressDialog'
 import uploadRoute from './uploadRoute'
@@ -70,12 +71,6 @@ export default function UploadActions({
       upload and create files through the API.`)
   }, [setPlaceholderDescription])
 
-  const handleClickLaunch = useCallback(() => {
-    setPlaceholderDescription(`
-      This opens the current directory in the selected tool. By default
-      this will be the basic JupyterLab.`)
-  }, [setPlaceholderDescription])
-
   const handleClosePlaceholderDialog = useCallback(() => {
     setPlaceholderDescription(null)
   }, [setPlaceholderDescription])
@@ -128,16 +123,7 @@ export default function UploadActions({
                 },
               ]}
             />,
-            <SplitButton
-              key='north'
-              variant={'outlined' as unknown as 'outlined'}
-              color={'primary' as unknown as 'primary'}
-              buttons={[
-                {children: 'Open in Jupyterlab', onClick: handleClickLaunch},
-                {children: 'Open in VS Code', onClick: handleClickLaunch},
-                {children: 'Open in another tool', disabled: true},
-              ]}
-            />,
+            <OpenInNorthButton key='north' />,
           ]
         }
         search={

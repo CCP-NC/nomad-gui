@@ -9,8 +9,7 @@ import {NorthToolCard} from '../../components/north/NorthToolCard'
 import ToolsTable from '../../components/north/ToolsTable'
 import Page, {PageTitle} from '../../components/page/Page'
 import {TableActions} from '../../components/table/TableActions'
-import {NorthToolsProvider} from '../../hooks/NorthToolsProvider'
-import {Tool} from '../../hooks/useNorthTools'
+import {Tool, useNorthTools} from '../../hooks/useNorthTools'
 import usePinned from '../../hooks/usePinned'
 import {useTools} from '../../hooks/useTools'
 
@@ -35,6 +34,8 @@ function PinnedTools({pinnedTools, togglePinnedTool}: PinnedToolsProps) {
 }
 
 const NorthPage = memo(function NorthPage() {
+  const {data: tools} = useTools()
+  useNorthTools(tools)
   const {pageVariant} = useSelect()
   const {data: allTools} = useTools()
   const [globalFilter, setGlobalFilter] = useState('')
@@ -54,55 +55,53 @@ const NorthPage = memo(function NorthPage() {
   }, [pinnedToolIds, toolsArray])
 
   return (
-    <NorthToolsProvider tools={allTools || {}}>
-      <Page
-        variant={pageVariant}
-        title='NOMAD Remote Tools Hub (NORTH)'
-        subtitle='
+    <Page
+      variant={pageVariant}
+      title='NOMAD Remote Tools Hub (NORTH)'
+      subtitle='
           NORTH allows you to run pre-configured applications directly on the server. With
           NORTH you can access, analyze, and create data directly in your uploads, using
           your favorite tools, no setup required.
         '
-      >
-        <PageTitle variant='h2' sx={{mt: 2}}>
-          Pinned Tools
-        </PageTitle>
-        {pinnedTools.length === 0 ? (
-          <PinPlaceholder height={195} title='Pinned tools will appear here' />
-        ) : (
-          <PinnedTools
-            pinnedTools={pinnedTools as Tool[]}
-            togglePinnedTool={togglePinnedTool}
-          />
-        )}
-
-        <TableActions
-          sx={{mt: 2}}
-          title={
-            <PageTitle variant='h2' sx={{mt: 0, mb: 0}}>
-              Available Tools
-            </PageTitle>
-          }
-          search={
-            <SearchField
-              placeholder='Search tools'
-              value={globalFilter}
-              onChange={(event) => setGlobalFilter(event.target.value)}
-              onClear={() => setGlobalFilter('')}
-            />
-          }
+    >
+      <PageTitle variant='h2' sx={{mt: 2}}>
+        Pinned Tools
+      </PageTitle>
+      {pinnedTools.length === 0 ? (
+        <PinPlaceholder height={195} title='Pinned tools will appear here' />
+      ) : (
+        <PinnedTools
+          pinnedTools={pinnedTools as Tool[]}
+          togglePinnedTool={togglePinnedTool}
         />
+      )}
 
-        <Box sx={{mt: 2}}>
-          <ToolsTable
-            tools={toolsArray}
-            pinnedToolIds={pinnedToolIds}
-            togglePinnedTool={togglePinnedTool}
-            globalFilter={globalFilter}
+      <TableActions
+        sx={{mt: 2}}
+        title={
+          <PageTitle variant='h2' sx={{mt: 0, mb: 0}}>
+            Available Tools
+          </PageTitle>
+        }
+        search={
+          <SearchField
+            placeholder='Search tools'
+            value={globalFilter}
+            onChange={(event) => setGlobalFilter(event.target.value)}
+            onClear={() => setGlobalFilter('')}
           />
-        </Box>
-      </Page>
-    </NorthToolsProvider>
+        }
+      />
+
+      <Box sx={{mt: 2}}>
+        <ToolsTable
+          tools={toolsArray}
+          pinnedToolIds={pinnedToolIds}
+          togglePinnedTool={togglePinnedTool}
+          globalFilter={globalFilter}
+        />
+      </Box>
+    </Page>
   )
 })
 

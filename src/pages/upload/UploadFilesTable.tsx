@@ -182,90 +182,100 @@ export default function UploadFilesTable({
   )
 
   const rowContextMenuItems = useCallback(
-    (row: DirectoryResponseWithName & FileResponseWithName) => [
-      <MenuItem
-        key='open entry'
-        component={Link}
-        disabled={!row.entry}
-        to={
-          row.entry
-            ? url({
-                path: `/uploads/${upload_id}/entries/${row.entry.entry_id}`,
-              })
-            : '#'
-        }
-      >
-        <ListItemIcon />
-        <ListItemText>Open entry</ListItemText>
-      </MenuItem>,
-      <MenuItem
-        key='open file'
-        component={Link}
-        to={url({path: navigatePath(row.name)})}
-      >
-        <ListItemIcon />
-        <ListItemText>Open file</ListItemText>
-      </MenuItem>,
-      <Divider key='devider-1' />,
-      <PlaceholderAction
-        component={MenuItem}
-        key='rename'
-        description={
-          <div>
-            This will open a dialog to rename the file or directory. The action
-            will only be performed after confirmation and checking if the files
-            can be safely renamed without breaking references.
-          </div>
-        }
-      >
-        <ListItemIcon>
-          <EditIcon fontSize='small' />
-        </ListItemIcon>
-        <ListItemText>Rename</ListItemText>
-      </PlaceholderAction>,
-      <MoveAction key='move' />,
-      <PlaceholderAction
-        component={MenuItem}
-        key='delete'
-        description={
-          <div>
-            This will delete the file or directory and all its contents, after
-            confirmation and checking if the files can be safely deleted without
-            breaking references.
-          </div>
-        }
-      >
-        <ListItemIcon>
-          <DeleteIcon fontSize='small' />
-        </ListItemIcon>
-        <ListItemText>Delete</ListItemText>
-      </PlaceholderAction>,
-      <Divider key='divider-2' />,
-      <MenuItem
-        key='download'
-        onClick={() => handleDownload(row)}
-        disabled={isLoading}
-      >
-        <ListItemIcon>
-          <CloudDownloadIcon fontSize='small' />
-        </ListItemIcon>
-        <ListItemText>Download</ListItemText>
-      </MenuItem>,
-
-      ...(row.m_is === 'File'
-        ? [
-            <PlaceholderAction
-              key='raw'
-              component={MenuItem}
-              description='This will open the raw file contents in a new tab.'
-            >
-              <ListItemIcon></ListItemIcon>
-              <ListItemText>View raw</ListItemText>
-            </PlaceholderAction>,
-          ]
-        : []),
-    ],
-    [url, navigatePath, upload_id, handleDownload, isLoading],
+    (row: DirectoryResponseWithName & FileResponseWithName) => {
+      const contextMenuItems = [
+        <MenuItem
+          key='open file'
+          component={Link}
+          to={url({path: navigatePath(row.name)})}
+        >
+          <ListItemIcon />
+          <ListItemText>Open {(row.m_is || '').toLowerCase()}</ListItemText>
+        </MenuItem>,
+        <Divider key='devider-1' />,
+        <PlaceholderAction
+          component={MenuItem}
+          key='rename'
+          description={
+            <div>
+              This will open a dialog to rename the file or directory. The
+              action will only be performed after confirmation and checking if
+              the files can be safely renamed without breaking references.
+            </div>
+          }
+        >
+          <ListItemIcon>
+            <EditIcon fontSize='small' />
+          </ListItemIcon>
+          <ListItemText>Rename</ListItemText>
+        </PlaceholderAction>,
+        <MoveAction key='move' />,
+        <PlaceholderAction
+          component={MenuItem}
+          key='delete'
+          description={
+            <div>
+              This will delete the file or directory and all its contents, after
+              confirmation and checking if the files can be safely deleted
+              without breaking references.
+            </div>
+          }
+        >
+          <ListItemIcon>
+            <DeleteIcon fontSize='small' />
+          </ListItemIcon>
+          <ListItemText>Delete</ListItemText>
+        </PlaceholderAction>,
+        <Divider key='divider-2' />,
+        <PlaceholderAction
+          key='download'
+          component={MenuItem}
+          description={
+            <div>
+              This will open a browser download dialog to let you download the
+              file (or directory as a zip).
+            </div>
+          }
+        >
+          <ListItemIcon>
+            <CloudDownloadIcon fontSize='small' />
+          </ListItemIcon>
+          <ListItemText>Download</ListItemText>
+        </PlaceholderAction>,
+        ...(row.m_is === 'File'
+          ? [
+              <PlaceholderAction
+                key='raw'
+                component={MenuItem}
+                description='This will open the raw file contents in a new tab.'
+              >
+                <ListItemIcon></ListItemIcon>
+                <ListItemText>View raw</ListItemText>
+              </PlaceholderAction>,
+            ]
+          : []),
+      ]
+      if (row.entry) {
+        contextMenuItems.unshift(
+          <MenuItem
+            key='open entry'
+            component={Link}
+            to={
+              row.entry
+                ? url({
+                    path: `/uploads/${upload_id}/entries/${row.entry.entry_id}`,
+                  })
+                : '#'
+            }
+          >
+            <ListItemIcon />
+            <ListItemText>Open entry</ListItemText>
+          </MenuItem>,
+        )
+      }
+      return contextMenuItems
+    },
+    [url, navigatePath, upload_id],
   )
 
   const toolbarSelectActions = useCallback(

@@ -17,6 +17,11 @@ export const NorthToolCard = React.memo(function NorthToolCard({
 }) {
   const {getTool, openTool, toolStates} = useNorthTools()
   const tool = getTool(toolName)
+
+  if (!tool) {
+    return
+  }
+
   const {title, icon, short_description, name} = tool
   const state = toolStates[toolName]?.state
 
