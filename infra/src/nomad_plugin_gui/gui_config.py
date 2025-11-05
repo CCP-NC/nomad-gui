@@ -21,6 +21,9 @@ include_filter = {
     'north': {
        'enabled': '*'
     },
+    'temporal': {
+       'enabled': '*'
+    },
 }
 
 def filter_config(data, filter):
