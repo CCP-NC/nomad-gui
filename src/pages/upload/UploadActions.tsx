@@ -12,6 +12,7 @@ import useFileUpload from '../../hooks/useFileUpload'
 import {PlaceholderDialog} from '../../utils/PlaceholderAction'
 import {SxProps} from '../../utils/types'
 import OpenInNorthButton from './OpenInNorthButton'
+import UploadActionsButton from './UploadActionsButton'
 import UploadFilesDownload from './UploadFilesDownload'
 import UploadProgressDialog from './UploadProgressDialog'
 import uploadRoute from './uploadRoute'
@@ -33,7 +34,8 @@ export default function UploadActions({
   title,
   sx,
   children,
-}: SxProps & PropsWithChildren & {title?: React.ReactNode}) {
+  uploadId,
+}: SxProps & PropsWithChildren & {title?: React.ReactNode; uploadId?: string}) {
   const {isPage} = useSelect()
   const [placeholderDescription, setPlaceholderDescription] = useState<
     string | null
@@ -116,6 +118,7 @@ export default function UploadActions({
               ]}
             />,
             <OpenInNorthButton key='north' />,
+            <UploadActionsButton key='actions' uploadId={uploadId} />,
           ]
         }
         search={
