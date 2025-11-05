@@ -227,21 +227,16 @@ export default function UploadFilesTable({
           <ListItemText>Delete</ListItemText>
         </PlaceholderAction>,
         <Divider key='divider-2' />,
-        <PlaceholderAction
+        <MenuItem
           key='download'
-          component={MenuItem}
-          description={
-            <div>
-              This will open a browser download dialog to let you download the
-              file (or directory as a zip).
-            </div>
-          }
+          onClick={() => handleDownload(row)}
+          disabled={isLoading}
         >
           <ListItemIcon>
             <CloudDownloadIcon fontSize='small' />
           </ListItemIcon>
           <ListItemText>Download</ListItemText>
-        </PlaceholderAction>,
+        </MenuItem>,
         ...(row.m_is === 'File'
           ? [
               <PlaceholderAction
@@ -275,7 +270,7 @@ export default function UploadFilesTable({
       }
       return contextMenuItems
     },
-    [url, navigatePath, upload_id],
+    [url, navigatePath, upload_id, handleDownload, isLoading],
   )
 
   const toolbarSelectActions = useCallback(
