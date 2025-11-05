@@ -14,6 +14,7 @@ import Theme from './components/theme/Theme'
 import UnitProvider from './components/units/UnitProvider'
 import {ApiProvider} from './hooks/ApiProvider'
 import {AuthProvider, AuthProviderOIDC} from './hooks/AuthProvider'
+import {NorthToolsProvider} from './hooks/NorthToolsProvider'
 import './index.css'
 import {ENV} from './utils/env'
 
@@ -67,7 +68,9 @@ enableMocking().then(() => {
                 <ApiProvider>
                   <UnitProvider>
                     <DevTools enabled>
-                      <Routes />
+                      <NorthToolsProvider>
+                        <Routes />
+                      </NorthToolsProvider>
                     </DevTools>
                   </UnitProvider>
                 </ApiProvider>

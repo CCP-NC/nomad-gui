@@ -1,4 +1,4 @@
-import {createContext, useContext} from 'react'
+import {createContext, useContext, useEffect} from 'react'
 
 export type State = 'stopped' | 'starting' | 'running' | 'stopping' | 'error'
 
@@ -30,26 +30,50 @@ export type Tool = {
 
 export type ToolStateData = {
   state?: State
-  toolURL: string | null
+  toolURL?: string
+  uploadid_is_mounted?: boolean
 }
 
 export type NorthToolsContextValue = {
   tools: Record<string, Tool>
   toolStates: Record<string, ToolStateData>
-  launchTool: (toolName: string) => Promise<void>
+  launchTool: (toolName: string, uploadId?: string) => Promise<ToolStateData>
   stopTool: (toolName: string) => Promise<void>
-  openTool: (toolName: string) => void
+  openTool: (toolName: string, path?: string, toolUrl?: string) => void
   getTool: (toolName: string) => Tool
+  getToolsByExtensions: (extensions: string[]) => string[]
+  getStatus: (toolName: string, uploadId?: string) => Promise<ToolStateData>
+  setNorthTools: (tools: Record<string, Tool> | undefined) => void
 }
 
 export const NorthToolsContext = createContext<NorthToolsContextValue | null>(
   null,
 )
 
-export function useNorthTools() {
+export function useNorthTools(
+  northTools?: Record<string, Tool>,
+): Omit<NorthToolsContextValue, 'setNorthTools'> {
   const context = useContext(NorthToolsContext)
+
   if (!context) {
     throw new Error('useTools must be used within a ToolsProvider')
   }
-  return context
+
+  const {setNorthTools, ...others} = context
+  const {tools} = others
+
+  useEffect(() => {
+    if (!northTools) return
+
+    const currentTools = Object.keys(tools || {})
+    const needsUpdate = Object.keys(northTools).some(
+      (key) => !currentTools.includes(key),
+    )
+
+    if (needsUpdate) {
+      setNorthTools(northTools)
+    }
+  }, [northTools, tools, setNorthTools])
+
+  return others
 }

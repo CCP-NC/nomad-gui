@@ -15,6 +15,7 @@ import {
   Size1,
 } from '../../models/graphResponseModels'
 import {SxProps} from '../../utils/types'
+import OpenInNorthButton from './OpenInNorthButton'
 import UploadActions from './UploadActions'
 import UploadFilesDownload from './UploadFilesDownload'
 import UploadFilesTable from './UploadFilesTable'
@@ -56,7 +57,9 @@ export default function UploadFiles() {
   const {isPage} = useSelect()
   const hasReadme = Object.keys(data).includes('README.md')
 
-  const actions = (
+  const primaryActions = [<OpenInNorthButton key={'north'} />]
+
+  const secondaryActions = (
     <Box sx={{display: 'flex', flexDirection: 'row', gap: 1}}>
       {data.entry && (
         <Button
@@ -79,7 +82,11 @@ export default function UploadFiles() {
   if (data.m_is === 'File') {
     return (
       <>
-        <TableActions title={path} secondaryActions={isPage && actions} />
+        <TableActions
+          title={path}
+          primaryActions={isPage && primaryActions}
+          secondaryActions={isPage && secondaryActions}
+        />
         <UploadFilePreview />
       </>
     )
@@ -90,7 +97,7 @@ export default function UploadFiles() {
       <UploadActions
         title={<PageTitle title='Project files' sx={{mt: 0, mb: 0}} />}
       >
-        {actions}
+        {secondaryActions}
       </UploadActions>
       <UploadFilesTable data={data} />
       {hasReadme && <UploadFilePreview file={`README.md`} sx={{mt: 4}} />}

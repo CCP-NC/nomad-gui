@@ -33,13 +33,16 @@ vi.mock('./src/config', () => ({
       api_port: 8000,
       api_base_path: '/fairdi/nomad/latest',
     },
+    ui: {
+      north_base: 'https://north-base.com',
+    },
   },
 }))
 
 // Mocking the window.URL.createObjectURL function because it is not implemented
 // in jsdom, but is required by e.g. Plotly.
 // @ts-expect-error: Mock
-window.URL.createObjectURL = function() {}
+window.URL.createObjectURL = function () {}
 
 // This seems to be an issue with jsdom. Range does not have the
 // getBoundingClientRect method dispite it being part of the spec.

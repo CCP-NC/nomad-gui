@@ -1,17 +1,11 @@
-import React, {
-  PropsWithChildren,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react'
+import React, {PropsWithChildren, useCallback, useMemo, useState} from 'react'
 
 import config from '../config'
 import useApi from './useApi'
 import {NorthToolsContext, ToolStateData} from './useNorthTools'
 import {State, Tool} from './useNorthTools'
 
-const northBase = config.ui.north_base
+const northBase = config.ui?.north_base
 
 type NorthResponse = {
   tool: string
@@ -22,35 +16,19 @@ type NorthResponse = {
 }
 
 type NorthToolsProviderProps = PropsWithChildren<{
-  tools: Record<string, Tool>
   uploadId?: string
   path?: string
 }>
 
-export function NorthToolsProvider({
-  tools,
-  uploadId,
-  path,
-  children,
-}: NorthToolsProviderProps) {
+export function NorthToolsProvider({children}: NorthToolsProviderProps) {
   const api = useApi()
+  const [tools, setTools] = useState<Record<string, Tool>>({})
   const [toolStates, setToolStates] = useState<Record<string, ToolStateData>>(
     {},
   )
 
-  useEffect(() => {
-    setToolStates(
-      Object.fromEntries(
-        Object.keys(tools).map((name) => [
-          name,
-          {state: 'stopped', toolURL: null},
-        ]),
-      ),
-    )
-  }, [tools])
-
   const launch = useCallback(
-    (tool: Tool) => {
+    (tool: Tool, uploadId?: string) => {
       return (
         api?.post(
           `north/${tool.name}${uploadId !== undefined ? `?upload_id=${uploadId}` : ''}`,
@@ -58,14 +36,12 @@ export function NorthToolsProvider({
       )
         .then((response) => {
           let toolUrl = `${northBase}/user/${response.username}/${response.tool}`
-
-          if (tool.with_path && response.upload_mount_dir && path) {
+          if (tool.with_path && response.upload_mount_dir) {
             if (tool.path_prefix) {
               toolUrl = `${toolUrl}/${tool.path_prefix}`
             }
-            toolUrl = `${toolUrl}/${response.upload_mount_dir}/${path}`
+            toolUrl = `${toolUrl}/${response.upload_mount_dir}`
           }
-
           return {
             toolUrl,
             state: response.data.state,
@@ -74,13 +50,13 @@ export function NorthToolsProvider({
         })
         .catch(() => {
           return {
-            toolUrl: null,
+            toolUrl: undefined,
             state: 'stopped' as State,
             uploadid_is_mounted: null,
           }
         })
     },
-    [api, uploadId, path],
+    [api],
   )
 
   const stop = useCallback(
@@ -103,13 +79,13 @@ export function NorthToolsProvider({
   )
 
   const launchTool = useCallback(
-    async (toolName: string) => {
+    async (toolName: string, uploadId?: string) => {
       const tool = tools[toolName]
-      if (!tool) return
+      if (!tool) return {state: 'error' as State}
       updateToolState(toolName, {state: 'starting'})
-
-      const {toolUrl, state} = await launch(tool)
+      const {toolUrl, state} = await launch(tool, uploadId)
       updateToolState(toolName, {state, toolURL: toolUrl})
+      return {state, toolURL: toolUrl}
     },
     [tools, updateToolState, launch],
   )
@@ -127,14 +103,97 @@ export function NorthToolsProvider({
   )
 
   const openTool = useCallback(
-    (toolName: string) => {
-      const url = toolStates[toolName]?.toolURL
+    (toolName: string, path?: string, toolUrl?: string) => {
+      let url = toolUrl || toolStates[toolName]?.toolURL
+      if (path) {
+        const match = url?.match(/\/uploads\/.*/)
+        if (toolName == 'jupyter' && match) {
+          url = `${url}?file-browser-path=${match[0]}/${path}`
+        } else {
+          url = `${url}/${path}`
+        }
+      }
       if (url) window.open(url, toolName)
     },
     [toolStates],
   )
 
+  const getStatus = useCallback(
+    (toolName: string, uploadId?: string) => {
+      return (
+        api?.get(
+          `north/${toolName}${uploadId !== undefined ? `?upload_id=${uploadId}` : ''}`,
+        ) as Promise<NorthResponse>
+      )
+        .then((response) => {
+          return {
+            state: response.data.state,
+            uploadid_is_mounted: response.upload_id_is_mounted,
+          } as ToolStateData
+        })
+        .catch(() => {
+          return {
+            state: 'error',
+            uploadid_is_mounted: undefined,
+          } as ToolStateData
+        })
+    },
+    [api],
+  )
+
   const getTool = useCallback((toolName: string) => tools[toolName], [tools])
+
+  const getToolsByExtensions = useCallback(
+    (extensions: string[]) => {
+      if (!tools || Object.keys(tools).length < 1) {
+        return []
+      }
+      if (extensions.length < 1) {
+        return ['jupyter']
+      }
+      const lowerExts = extensions.map((ext) => ext.toLowerCase())
+      let toolNames = Object.keys(tools).filter((key) => {
+        const tool = tools[key]
+        return (
+          tool?.file_extensions &&
+          tool.file_extensions.some((ext: string) =>
+            lowerExts.includes(ext.toLowerCase()),
+          )
+        )
+      })
+      if (!toolNames.includes('jupyter')) {
+        toolNames = [...toolNames, 'jupyter']
+      }
+      return toolNames
+    },
+    [tools],
+  )
+
+  const setNorthTools = useCallback(
+    (tools: Record<string, Tool> | undefined) => {
+      if (tools) {
+        let isChanged = false
+        const updatedToolStates = Object.keys(tools).reduce(
+          (acc, name) => {
+            if (!acc[name]) {
+              acc[name] = {
+                state: 'stopped',
+                toolURL: undefined,
+              } as ToolStateData
+              isChanged = true
+            }
+            return acc
+          },
+          {...toolStates},
+        )
+        if (isChanged) {
+          setToolStates(updatedToolStates)
+          setTools(tools)
+        }
+      }
+    },
+    [toolStates],
+  )
 
   const value = useMemo(
     () => ({
@@ -144,8 +203,21 @@ export function NorthToolsProvider({
       stopTool,
       openTool,
       getTool,
+      getToolsByExtensions,
+      getStatus,
+      setNorthTools,
     }),
-    [tools, toolStates, launchTool, stopTool, openTool, getTool],
+    [
+      tools,
+      toolStates,
+      launchTool,
+      stopTool,
+      openTool,
+      getTool,
+      getToolsByExtensions,
+      getStatus,
+      setNorthTools,
+    ],
   )
 
   return (
