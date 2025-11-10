@@ -18,6 +18,7 @@ export const rootRoute = {
   routeId: 'root',
   path: '',
   component: App,
+  access: 'public' as const,
   errorComponent: function ErrorComponent() {
     const error = useRouteError()
     return (
@@ -29,16 +30,16 @@ export const rootRoute = {
     )
   },
   children: [
-    homeRoute,
-    uploadsRoute,
-    groupsRoute,
-    appsRoute,
-    appRoute,
-    appEntryRoute,
-    documentationRoute,
-    northRoute,
-    actionsRoute,
-    createActionRoute,
-    actionInstanceRoute,
+    {...homeRoute, access: 'public' as const},
+    {...documentationRoute, access: 'public' as const},
+    {...uploadsRoute, access: 'private' as const},
+    {...groupsRoute, access: 'private' as const},
+    {...appsRoute, access: 'public' as const},
+    {...appRoute, access: 'public' as const},
+    {...appEntryRoute, access: 'public' as const},
+    {...northRoute, access: 'private' as const},
+    {...actionsRoute, access: 'private' as const},
+    {...createActionRoute, access: 'private' as const},
+    {...actionInstanceRoute, access: 'private' as const},
   ],
 }

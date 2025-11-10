@@ -18,6 +18,8 @@ export type LoaderResult = {
   response: JSONObject
 }
 
+export type AccessRule = 'public' | 'private'
+
 export type BreadCrumb = {
   link?: string
   component: ReactNode
@@ -370,4 +372,11 @@ export type Route<
    * routing design.
    */
   initialEntryId?: (route: RouteMatch) => string
+
+  /**
+   * Optional route access policy.
+   * Defaults to `public` when omitted.
+   * When set to `private`, the route’s component won’t mount unless the user is authenticated.
+   */
+  access?: AccessRule
 }

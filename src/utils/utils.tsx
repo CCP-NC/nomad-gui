@@ -71,3 +71,19 @@ export function isValidHttpUrl(str: string) {
     return false
   }
 }
+
+const PAGE_LABEL_MAP: Record<string, string> = {
+  uploads: 'projects',
+  north: 'NOMAD Remote Tools Hub (NORTH)',
+  actions: 'actions',
+}
+
+export function derivePageLabelFromPath(pathname: string): string | undefined {
+  // pathname like "host/uploads/.../..." -> take "uploads"
+  const first = (pathname.replace(/^\/+/, '').split('/')[0] || '').toLowerCase()
+  const mapped = PAGE_LABEL_MAP[first] ?? first
+
+  if (!mapped) return undefined
+  const pretty = decodeURIComponent(mapped).replace(/[-_]+/g, ' ').trim()
+  return pretty ?? undefined
+}

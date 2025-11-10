@@ -1,4 +1,5 @@
 import {useEffect, useRef, useState} from 'react'
+import type {ReactNode} from 'react'
 import {
   AuthProvider as OIDCAuthProvider,
   AuthProviderProps as OIDCAuthProviderProps,
@@ -28,11 +29,11 @@ const oidcConfig = {
   },
 } satisfies OIDCAuthProviderProps
 
-export function AuthProviderOIDC({children}: {children: React.ReactNode}) {
+export function AuthProviderOIDC({children}: {children: ReactNode}) {
   return <OIDCAuthProvider {...oidcConfig}>{children}</OIDCAuthProvider>
 }
 
-export function AuthProvider({children}: {children: React.ReactNode}) {
+export function AuthProvider({children}: {children: ReactNode}) {
   const auth = useOIDCAuth()
   const hasTriedSilentSignin = useRef(false)
   const [response, setResponse] = useState<AuthType>({

@@ -14,12 +14,14 @@ import {AsyncState} from 'react-use/lib/useAsyncFn'
 import useAsyncConditional from '../../hooks/useAsyncConditional'
 import useAuth from '../../hooks/useAuth'
 import {JSONObject} from '../../utils/types'
-import {assert} from '../../utils/utils'
+import {assert, derivePageLabelFromPath} from '../../utils/utils'
+import LoginCard from '../app/LoginCard'
 import DevToolsJsonViewer from '../devTools/DevToolsJsonViewer'
 import useDevTools from '../devTools/useDevTools'
 import matchRoute from './matchRoute'
 import normalizeRoute from './normalizeRoute'
 import {
+  AccessRule,
   Loader,
   LoaderResult,
   LocationParams,
@@ -210,6 +212,19 @@ function useRouteMatch(route: Route, {path, rawSearch}: Location) {
       }) as Pick<RouteData, 'location' | 'rawSearch' | 'fullMatch'>,
     [fullMatch, path, rawSearch],
   )
+}
+
+function getEffectiveAccess(
+  matches: RouteMatch[] | undefined,
+  upToIndex?: number,
+): AccessRule {
+  if (!matches || matches.length === 0) return 'public'
+  let i = typeof upToIndex === 'number' ? upToIndex : matches.length - 1
+  for (; i >= 0; i--) {
+    const a = matches[i].route.access
+    if (a) return a
+  }
+  return 'public'
 }
 
 export type Location = {
@@ -461,6 +476,15 @@ const Routes = function Routes({
     [isLoading, matchData, route, createRouteContextValue],
   )
 
+  const {isAuthenticated, isLoading: authLoading} = useAuth()
+  const effectiveLeafAccess = getEffectiveAccess(matchData.fullMatch)
+  const authBlocked =
+    !authLoading && effectiveLeafAccess === 'private' && !isAuthenticated
+  const pageLabel = useMemo(
+    () => derivePageLabelFromPath(location.path),
+    [location.path],
+  )
+
   const renderRouteSegment = useCallback(
     (index: number, element: ReactElement) => {
       const contextData = {
@@ -489,6 +513,7 @@ const Routes = function Routes({
           component,
         )
       }
+
       if (errorComponent) {
         const fallbackRenderer = ({error}: {error: Error}) => {
           return renderWithContext(
@@ -508,6 +533,7 @@ const Routes = function Routes({
   )
 
   useEffect(() => {
+    if (authBlocked) return
     if (redirect) {
       const globalRouteData = {...matchData, isLoading}
       const index = matchData.fullMatch.length - 1
@@ -515,7 +541,15 @@ const Routes = function Routes({
     } else if (!isLoading && onNavigate) {
       onNavigate({...matchData})
     }
-  }, [matchData, navigate, redirect, isLoading, createRouteData, onNavigate])
+  }, [
+    authBlocked,
+    matchData,
+    navigate,
+    redirect,
+    isLoading,
+    createRouteData,
+    onNavigate,
+  ])
 
   let activeRender
   const match = fullMatch?.[fullMatch.length - 1]?.route
@@ -552,12 +586,14 @@ const Routes = function Routes({
         }
       }
     }
-    if (renderPrevOutlets) {
-      activeRender = renderRouteSegment(0, lastOutlets.current)
-      // If the route is loading, we only render the root route
-    } else {
-      activeRender = renderRouteSegment(0, <></>)
-      lastOutlets.current = <></>
+    // If user landed directly on a private leaf (deep link) and is not authorizd,
+    // show the login prompt instead of mounting the page tree. Basically inject
+    // login prompt into the route tree.
+    const baseChild = renderPrevOutlets ? lastOutlets.current : <></>
+    const child = authBlocked ? <LoginCard pageLabel={pageLabel} /> : baseChild
+    activeRender = renderRouteSegment(0, child)
+    if (!renderPrevOutlets) {
+      lastOutlets.current = child
     }
   } else if (routeData.error) {
     activeRender = renderRootError(routeData.error)
@@ -567,8 +603,9 @@ const Routes = function Routes({
     for (let index = fullMatch.length - 1; index > 0; index--) {
       element = renderRouteSegment(index, element)
     }
-    lastOutlets.current = element
-    activeRender = renderRouteSegment(0, element)
+    const child = authBlocked ? <LoginCard pageLabel={pageLabel} /> : element
+    lastOutlets.current = child
+    activeRender = renderRouteSegment(0, child)
   }
 
   // Cached routes are added under their own key to the cache, non-cached routes
@@ -583,8 +620,9 @@ const Routes = function Routes({
 
   lastMatch.current = fullMatch as unknown as RouteMatch[]
 
-  // Now create a list of all rendered route elements from the cache. Each
-  // element is wrapped in a container that toggles its visibility.
+  // Same as above. Now create a list of all rendered route elements from the cache. Each
+  // element is wrapped in a container that toggles its visibility. Basically inject
+  // login prompt into the route tree.
   const renderedRoutes = Object.entries(componentCache.current).map(
     ([key, element]) => {
       const style = {
