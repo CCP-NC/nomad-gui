@@ -107,20 +107,13 @@ async function testDeleteGroup135(page: Page) {
 test.describe(() => {
   test.use({storageState: {cookies: [], origins: []}})
   test('Groups page for guest', async ({page}) => {
+    // Groups route is private -> guest sees the login card inside the app
+    await expect(page.getByTestId('login-card')).toBeVisible()
+    await expect(page.getByTestId('login-button')).toBeVisible()
+    await expect(page.getByText(/sign in to view\s+groups/i)).toBeVisible()
     await expect(
       page.getByRole('heading', {level: 1, name: 'Groups'}),
-    ).toBeVisible()
-    await expect(
-      page.getByRole('button', {name: 'Create New Group'}),
-    ).toBeDisabled()
-    await expect(page.getByRole('checkbox', {name: 'My Groups'})).toBeDisabled()
-
-    const groupsTable = page.getByRole('table')
-    await expect(groupsTable).toBeVisible()
-    const groupsRows = groupsTable.getByRole('row')
-    await expect(groupsRows).toHaveCount(5)
-
-    await testNonEditableGroup(page, 'Group 123')
+    ).toHaveCount(0)
   })
 })
 
@@ -141,6 +134,32 @@ test.describe(() => {
     await page.getByRole('checkbox', {name: 'My Groups', checked: true}).click()
     await expect(groupsRows).toHaveCount(5)
 
+    await testNonEditableGroup(page, 'Group 123')
+  })
+})
+
+test.describe('Groups (logged-in read-only user)', () => {
+  test.use({storageState: users['user0'].authFile})
+  test('Groups page for logged in user', async ({page}) => {
+    await expect(
+      page.getByRole('heading', {level: 1, name: 'Groups'}),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('button', {name: 'Create New Group'}),
+    ).toBeEnabled()
+    await expect(page.getByRole('checkbox', {name: 'My Groups'})).toBeEnabled()
+    const groupsTable = page.getByRole('table')
+    await expect(groupsTable).toBeVisible()
+    const groupsRows = groupsTable.getByRole('row')
+
+    await expect(groupsRows).toHaveCount(2)
+    await expect(
+      groupsRows.getByRole('cell', {name: 'No records to display'}),
+    ).toHaveCount(1)
+    const myGroups = page.getByRole('checkbox', {name: 'My Groups'})
+    if (await myGroups.isChecked()) await myGroups.click()
+
+    await expect(groupsRows).toHaveCount(5)
     await testNonEditableGroup(page, 'Group 123')
   })
 })

@@ -12,6 +12,15 @@ import uploadRoute from './uploadRoute'
 
 await importLazyComponents(uploadRoute)
 
+vi.mock('../../hooks/useActions', () => ({
+  useActionSchemas: () => ({
+    data: {},
+    isLoading: false,
+    isError: false,
+    error: null,
+  }),
+}))
+
 describe('UploadPage', () => {
   it('loads and initially renders the overview', async () => {
     const mockedApi = vi.spyOn(api, 'graphApi')

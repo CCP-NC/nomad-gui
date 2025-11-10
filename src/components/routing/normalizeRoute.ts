@@ -46,6 +46,7 @@ export default function normalizeRoute(route: Route): Route {
       routeId: `${route.routeId}-${routeIds.current++}`,
       path: path[index],
       children: [route],
+      access: originalRoute.access,
     }
   }
 

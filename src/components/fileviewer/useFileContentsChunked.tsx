@@ -52,14 +52,10 @@ export function useFileContentsChunked(
     controllerRef.current = controller
 
     try {
-      const urlObj = new URL(file)
-      urlObj.searchParams.set('offset', String(offsetRef.current))
-      urlObj.searchParams.set('length', String(chunkSize))
-      urlObj.searchParams.set('decompress', 'true')
-      urlObj.searchParams.set('ignore_mime_type', 'true')
+      const relativeUrl = `${file}?offset=${offsetRef.current}&length=${chunkSize}&decompress=true&ignore_mime_type=true`
 
       const blob = await api?.get<Blob>(
-        urlObj.toString(),
+        relativeUrl,
         {
           responseType: 'blob',
           signal: controller.signal,

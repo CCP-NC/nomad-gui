@@ -157,7 +157,10 @@ test('Settings accessibility', async ({page, browserName}) => {
     await expect(page.getByRole('link', {name: 'settings'})).not.toBeVisible()
 
     await page.goto(`/uploads/${uploadId}/settings`)
-    await expect(page.getByText('Page not found', {exact: true})).toBeVisible()
+    // Private route → guest sees login card
+    await expect(page.getByTestId('login-card')).toBeVisible()
+    await expect(page.getByTestId('login-button')).toBeVisible()
+    await expect(page.getByText(/sign in to view\s+projects/i)).toBeVisible()
 
     await setStorageForUser(page, 'user1')
 
@@ -165,8 +168,9 @@ test('Settings accessibility', async ({page, browserName}) => {
     await expect(page.getByRole('link', {name: 'settings'})).not.toBeVisible()
 
     await page.goto(`/uploads/${uploadId}/settings`)
+    // Authenticated → the settings page renders
     await expect(
-      page.getByText('Page not found', {exact: true}),
-    ).not.toBeVisible()
+      page.getByRole('heading', {name: 'Project Info'}),
+    ).toBeVisible()
   }
 })
