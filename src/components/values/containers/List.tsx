@@ -1,4 +1,4 @@
-import {Box, Button, IconButton, Stack} from '@mui/material'
+import {Box, IconButton, Stack} from '@mui/material'
 import React, {
   PropsWithChildren,
   useCallback,
@@ -11,7 +11,7 @@ import {HTML5Backend} from 'react-dnd-html5-backend'
 import {VList, VListHandle} from 'virtua'
 
 import {SxProps} from '../../../utils/types'
-import {RemoveIcon} from '../../misc/icons'
+import {AddCircleIcon, RemoveIcon} from '../../misc/icons'
 import PrimitiveProps from '../primitives/PrimitiveProps'
 import DisplayString from '../utils/DisplayString'
 import SortableItem, {SortableItemProps} from '../utils/SortableItem'
@@ -50,31 +50,29 @@ function UnMemoizedListItem<Value>({
 
   return (
     <propsContext.Provider value={primitiveProps}>
-      <Box sx={{pr: 1}}>
-        {edit ? (
-          <Stack direction='row' alignItems='center'>
-            <SortableItem
-              index={index}
-              onHover={onHover}
-              onDropped={onDropped}
-              onCanceled={onCanceled}
-              variant={variant}
-              action={
-                edit &&
-                onRemove && (
-                  <IconButton size='small' onClick={() => onRemove(index)}>
-                    <RemoveIcon />
-                  </IconButton>
-                )
-              }
-            >
-              <Value>{renderValue()}</Value>
-            </SortableItem>
-          </Stack>
-        ) : (
-          <Value>{renderValue()}</Value>
-        )}
-      </Box>
+      {edit ? (
+        <Stack direction='row' alignItems='center'>
+          <SortableItem
+            index={index}
+            onHover={onHover}
+            onDropped={onDropped}
+            onCanceled={onCanceled}
+            variant={variant}
+            action={
+              edit &&
+              onRemove && (
+                <IconButton size='small' onClick={() => onRemove(index)}>
+                  <RemoveIcon />
+                </IconButton>
+              )
+            }
+          >
+            <Value>{renderValue()}</Value>
+          </SortableItem>
+        </Stack>
+      ) : (
+        <Value>{renderValue()}</Value>
+      )}
     </propsContext.Provider>
   )
 }
@@ -89,11 +87,13 @@ function ListItem<Value>(props: ListItemProps<Value>) {
 }
 
 function ListContainer({
-  variant,
+  direction,
+  empty,
   sx,
   children,
-}: PropsWithChildren & SxProps & {variant: ListProps['variant']}) {
-  const {edit, fullWidth} = useProps<ListProps>()
+}: PropsWithChildren &
+  SxProps & {direction: ListProps['direction']; empty: boolean}) {
+  const {fullWidth} = useProps<ListProps>()
 
   return (
     <Box
@@ -101,14 +101,14 @@ function ListContainer({
         ...sx,
         width: fullWidth ? '100%' : undefined,
         display: 'flex',
-        rowGap: edit ? 1 : 0,
-        ...(variant == 'vertical'
+        gap: 1,
+        ...(direction == 'vertical'
           ? {flexDirection: 'column'}
           : {
               flexDirection: 'row',
               flexWrap: 'wrap',
-              columnGap: 1,
             }),
+        ...(empty && {flexDirection: 'row', wrap: 'nowrap'}),
       }}
     >
       {children}
@@ -117,10 +117,12 @@ function ListContainer({
 }
 
 function ListActions({
-  variant,
   children,
   onAddItem,
-}: PropsWithChildren & {onAddItem: () => void; variant: ListProps['variant']}) {
+}: PropsWithChildren & {
+  onAddItem: () => void
+  direction: ListProps['direction']
+}) {
   const {edit} = useProps<ListProps>()
 
   return (
@@ -128,7 +130,6 @@ function ListActions({
       <Box
         sx={{
           alignSelf: 'flex-start',
-          ...(variant === 'vertical' && {marginTop: 1}),
           display: 'flex',
           flexDirection: 'row',
           width: '100%',
@@ -136,14 +137,9 @@ function ListActions({
       >
         {children}
         <Box sx={{flexGrow: 10}} />
-        <Button
-          color='primary'
-          variant='contained'
-          size='small'
-          onClick={onAddItem}
-        >
-          add item
-        </Button>
+        <IconButton size='small' onClick={onAddItem}>
+          <AddCircleIcon />
+        </IconButton>
       </Box>
     )
   )
@@ -161,10 +157,10 @@ export type ListProps<Value = unknown> = ContainerProps<Value[]> & {
    */
   createEmptyValue?: () => Value
   /**
-   * The variant of the list. The vertical variant will show items
-   * in a column, the horizontal variant will show items in a wrapping row.
+   * The direction of the list. The vertical direction will show items
+   * in a column, the horizontal direction will show items in a wrapping row.
    */
-  variant?: 'horizontal' | 'vertical'
+  direction?: 'horizontal' | 'vertical'
   /**
    * Estimate for the size of a single item.
    */
@@ -176,7 +172,7 @@ export type ListProps<Value = unknown> = ContainerProps<Value[]> & {
 } & PropsWithChildren
 
 export type DynamicListProps = DynamicContainerProps &
-  Pick<ListProps, 'variant'> & {
+  Pick<ListProps, 'direction'> & {
     emptyValue?: unknown
   }
 
@@ -188,7 +184,7 @@ export type DynamicListProps = DynamicContainerProps &
 export default function List<Value = unknown>({
   createEmptyValue,
   renderValue,
-  variant = 'vertical',
+  direction = 'vertical',
   itemSize = 32,
   maxRows = 10,
   children,
@@ -263,7 +259,7 @@ export default function List<Value = unknown>({
   sortedValueRef.current = shuffledValue
   const nItems = shuffledValue.length
   const height =
-    variant === 'vertical'
+    direction === 'vertical'
       ? Math.min(nItems, maxRows) *
         (itemSize + (props.editable ? editPadding : 0))
       : itemSize +
@@ -291,7 +287,7 @@ export default function List<Value = unknown>({
         key={i}
         index={i}
         value={val}
-        variant={variant === 'horizontal' ? 'vertical' : 'horizontal'}
+        variant={direction === 'horizontal' ? 'vertical' : 'horizontal'}
         onValueChange={handleChangeItemValue}
         onRemove={handleRemoveItem}
         renderValue={renderValue}
@@ -309,16 +305,17 @@ export default function List<Value = unknown>({
     handleRemoveItem,
     renderValue,
     shuffledValue,
-    variant,
+    direction,
   ])
 
   return (
     <ContainerControl showLabel {...props}>
       <ListContainer
-        variant={variant}
-        sx={{marginTop: label ? (variant === 'vertical' ? 3 : 2) : 0}}
+        direction={direction}
+        empty={!value?.length}
+        sx={{marginTop: label ? (direction === 'vertical' ? 3 : 2) : 0}}
       >
-        {value?.length === 0 && (
+        {!value?.length && (
           <DisplayString
             placeholder={
               props.placeholder ||
@@ -331,14 +328,14 @@ export default function List<Value = unknown>({
           <Box
             sx={{
               width: '100%',
-              display: variant === 'horizontal' ? 'flex' : undefined,
+              display: direction === 'horizontal' ? 'flex' : undefined,
             }}
           >
             <DndProvider backend={HTML5Backend} context={window}>
               {nItems > maxRows ? (
                 <VList
                   style={{height: height, width: '100%'}}
-                  horizontal={variant === 'horizontal'}
+                  horizontal={direction === 'horizontal'}
                   ref={listRef as React.RefObject<VListHandle>}
                 >
                   {items}
@@ -349,7 +346,8 @@ export default function List<Value = unknown>({
                     width: '100%',
                     display: 'flex',
                     overflow: 'auto',
-                    flexDirection: variant === 'horizontal' ? 'row' : 'column',
+                    flexDirection:
+                      direction === 'horizontal' ? 'row' : 'column',
                   }}
                 >
                   {items}
@@ -358,7 +356,7 @@ export default function List<Value = unknown>({
             </DndProvider>
           </Box>
         )}
-        <ListActions variant={variant} onAddItem={handleAddItem}>
+        <ListActions direction={direction} onAddItem={handleAddItem}>
           {children}
         </ListActions>
       </ListContainer>

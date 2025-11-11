@@ -11,7 +11,7 @@ import TreeNav, {TreeNavProps} from '../../components/navigation/TreeNav'
 import {UseDataForRouteParams} from '../../components/routing/useDataForRoute'
 import useRoute from '../../components/routing/useRoute'
 import useRender from '../../hooks/useRender'
-import {Section} from '../../utils/metainfo'
+import {Section, quantityMDef, subSectionMDef} from '../../utils/metainfo'
 import {JSONObject} from '../../utils/types'
 import {assert} from '../../utils/utils'
 import {
@@ -92,11 +92,12 @@ export default function EntryArchiveNav({
       const sectionDef = data.m_def as Section
       const property = sectionDef.all_properties[key] || {}
 
-      const isQuantity = property.m_def === 'Quantity'
-      const isSubSection = property.m_def === 'SubSection' && !property.repeats
+      const isQuantity = property.m_def === quantityMDef
+      const isSubSection =
+        property.m_def === subSectionMDef && !property.repeats
       const isUnknown = property.m_def === undefined
       const isRepeatingSubSection =
-        property.m_def === 'SubSection' && property.repeats
+        property.m_def === subSectionMDef && property.repeats
 
       let icon
       if (isQuantity) {

@@ -4,6 +4,7 @@ import {
   Quantity,
   Section,
   metainfoDataTypePackage,
+  quantityMDef,
 } from '../../../utils/metainfo'
 import {
   ContainerKey,
@@ -110,7 +111,7 @@ describe('createDynamicComponentSpec', () => {
     'returns value with primitive for %s',
     (description, type, expectedPrimitive) => {
       const spec = createDynamicComponentSpec({
-        m_def: 'Quantity',
+        m_def: quantityMDef,
         shape: [],
         name: 'test',
         type,
@@ -125,7 +126,7 @@ describe('createDynamicComponentSpec', () => {
     expect(
       () =>
         createDynamicComponentSpec({
-          m_def: 'Quantity',
+          m_def: quantityMDef,
           shape: [],
           name: 'test',
           type: {type_kind: 'unknown', type_data: 'unknown'},
@@ -137,7 +138,7 @@ describe('createDynamicComponentSpec', () => {
     expect(
       () =>
         createDynamicComponentSpec({
-          m_def: 'Quantity',
+          m_def: quantityMDef,
           shape: [],
           name: 'test',
           type: {type_kind: 'python', type_data: 'unknown'},
@@ -149,7 +150,7 @@ describe('createDynamicComponentSpec', () => {
     expect(
       () =>
         createDynamicComponentSpec({
-          m_def: 'Quantity',
+          m_def: quantityMDef,
           shape: [],
           name: 'test',
           type: {type_kind: 'custom', type_data: 'unknown'},
@@ -167,7 +168,7 @@ describe('createDynamicComponentSpec', () => {
     'returns the right container for the right shape %s',
     (description, shape, type, expectedContainerKey) => {
       const spec = createDynamicComponentSpec({
-        m_def: 'Quantity',
+        m_def: quantityMDef,
         shape,
         name: 'test',
         type:

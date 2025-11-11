@@ -11,15 +11,8 @@ import {OnChangePlugin} from '@lexical/react/LexicalOnChangePlugin'
 import {RichTextPlugin} from '@lexical/react/LexicalRichTextPlugin'
 import {TablePlugin} from '@lexical/react/LexicalTablePlugin'
 import {mergeRegister} from '@lexical/utils'
-import {
-  Box,
-  Card,
-  CardActions,
-  CardContent,
-  Divider,
-  IconButton,
-  Typography,
-} from '@mui/material'
+import {Box, Divider, IconButton, SxProps, Typography} from '@mui/material'
+import type {} from '@mui/material/themeCssVarsAugmentation'
 import {
   $getRoot,
   $insertNodes,
@@ -30,10 +23,8 @@ import {
   FOCUS_COMMAND,
   LexicalEditor,
 } from 'lexical'
-import {useCallback, useEffect, useRef, useState} from 'react'
-import {useCounter} from 'react-use'
+import {useCallback, useEffect, useState} from 'react'
 
-import useEditDebounce from '../../hooks/useEditDebounce'
 import {DevIcon} from '../misc/icons'
 import Nodes from './nodes/Nodes'
 import AutoLinkPlugin from './plugins/AutoLinkPlugin'
@@ -96,17 +87,17 @@ const editorConfig = {
 function Editor({
   onChange,
   placeholder,
-  initialValue,
+  value,
   editable,
+  error,
+  sx,
 }: RichTextEditorProps) {
-  const readonly = !!editable
+  const readonly = !editable
   const [editor] = useLexicalComposerContext()
-
   const [showDev, setShowDev] = useState(false)
   const [focus, setFocus] = useState(false)
   const [floatingAnchorElem, setFloatingAnchorElem] =
     useState<HTMLDivElement | null>(null)
-
   const onRef = (anchorElem: HTMLDivElement) => {
     if (anchorElem !== null) {
       setFloatingAnchorElem(anchorElem)
@@ -134,15 +125,13 @@ function Editor({
     )
   }, [editor])
 
+  // Initializes the editor with the value
   useEffect(() => {
-    if (!initialValue) {
-      return
-    }
-
+    if (!value) return
     editor.update(
       () => {
         const parser = new DOMParser()
-        const dom = parser.parseFromString(initialValue, 'text/html')
+        const dom = parser.parseFromString(value, 'text/html')
         const nodes = $generateNodesFromDOM(editor, dom)
 
         // Select the root
@@ -153,48 +142,50 @@ function Editor({
       },
       {tag: 'initializeValue'},
     )
-  }, [editor, initialValue])
+    // TODO: The value is only read once when the editor is initialized: any later updates
+    // to the value prop are ignored.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editor])
 
   const handleClickDev = useCallback(() => {
     setShowDev((prev) => !prev)
   }, [setShowDev])
 
-  const readHTMLRef = useRef<ReadHTMLFn | null>(null)
-  const currentHTMLRef = useRef<string | null>(null)
-  const [counter, {inc}] = useCounter(0)
-
   const handleChange = useCallback(
     (state: EditorState, editor: LexicalEditor, tags: Set<string>) => {
-      if (tags.has('focus') || tags.has('initializeValue')) {
-        return
-      }
-      readHTMLRef.current = (setHTML: (html: string) => void) => {
-        state.read(() => {
-          const html = $generateHtmlFromNodes(editor)
-          setHTML(html)
-        })
-      }
-      inc()
+      if (tags.has('focus') || tags.has('initializeValue')) return
+      // Check if the content is empty
+      state.read(() => {
+        const html = $generateHtmlFromNodes(editor)
+        // TODO: Checking for an empty state is not trivial with Lexical, so for now we check
+        // against a hardcoded value.
+        onChange?.(
+          html === '<p class="editor_paragraph"><br></p>' ? undefined : html,
+        )
+      })
     },
-    [readHTMLRef, inc],
+    [onChange],
   )
 
-  useEditDebounce(() => {
-    if (readHTMLRef.current) {
-      readHTMLRef.current((html) => {
-        if (currentHTMLRef.current === html) {
-          return
-        }
-        currentHTMLRef.current = html
-        onChange?.(html)
-      })
-    }
-  }, [readHTMLRef, onChange, counter])
-
   return (
-    <Card sx={{borderColor: focus ? 'primary.main' : undefined}}>
+    <Box
+      sx={(theme) => ({
+        display: 'flex',
+        flexDirection: 'column',
+        backgroundColor: editable
+          ? theme?.vars?.palette?.FilledInput?.bg
+          : 'unset',
+        borderBottom: editable ? '1px solid transparent' : 'none',
+        borderBottomColor: error
+          ? theme.palette.error.main
+          : `rgba(${theme.vars?.palette?.common?.onBackgroundChannel} / ${theme.vars?.opacity?.inputUnderline})`,
+        borderTopLeftRadius: theme.vars?.shape?.borderRadius,
+        borderTopRightRadius: theme.vars?.shape?.borderRadius,
+        ...(sx as object),
+      })}
+    >
       {!readonly && (
-        <CardContent sx={{padding: 1}}>
+        <Box sx={{padding: 1}}>
           <ToolbarPlugin
             withFormats
             withAlignments
@@ -211,13 +202,14 @@ function Editor({
               </IconButton>
             }
           />
-        </CardContent>
+        </Box>
       )}
       {!readonly && <Divider />}
-      <CardContent
+      <Box
         sx={{
           position: 'relative',
-          '[contenteditable]': {outline: '0px solid transparent'},
+          height: '100%',
+          paddingX: 1.5,
           paddingY: 0,
           '&:last-child': {
             paddingBottom: 0,
@@ -259,13 +251,13 @@ function Editor({
           }
           ErrorBoundary={LexicalErrorBoundary}
         />
-      </CardContent>
+      </Box>
       <HistoryPlugin />
       {!readonly && (
         <OnChangePlugin onChange={handleChange} ignoreSelectionChange />
       )}
       {showDev && (
-        <CardActions
+        <Box
           sx={{
             fontFamily: 'monospace',
             fontSize: 10,
@@ -275,23 +267,24 @@ function Editor({
           }}
         >
           <TreeViewPlugin />
-        </CardActions>
+        </Box>
       )}
-    </Card>
+    </Box>
   )
 }
 
-type ReadHTMLFn = (setHTML: (html: string) => void) => void
-
 export type RichTextEditorProps = {
-  onChange?: (html: string) => void
+  onChange?: (html?: string) => void
   placeholder?: string
-  initialValue?: string
+  value?: string
   editable?: boolean
+  error?: boolean
+  sx?: SxProps
 }
 
 export default function RichTextEditor(props: RichTextEditorProps) {
-  const {editable = true} = props
+  const {editable} = props
+
   return (
     <LexicalComposer
       initialConfig={{...editorConfig, editable: !!editable}}

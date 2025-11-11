@@ -53,14 +53,14 @@ export const WithoutTitle: Story = {
 export const MultiplePrimaryActions: Story = {
   args: {
     title: <Typography variant='h2'>Projects</Typography>,
-    primaryActions: [
-      <Button key='create' variant='contained' startIcon={<AddIcon />}>
-        Create Project
-      </Button>,
-      <Button key='import' variant='outlined'>
-        Import
-      </Button>,
-    ],
+    primaryActions: (
+      <>
+        <Button variant='contained' startIcon={<AddIcon />}>
+          Create Project
+        </Button>
+        <Button variant='outlined'>Import</Button>
+      </>
+    ),
     search: <SearchField placeholder='Search' />,
     secondaryActions: (
       <Button variant='outlined'>
@@ -79,14 +79,16 @@ export const MultipleSecondaryActions: Story = {
       </Button>
     ),
     search: <SearchField placeholder='Search' />,
-    secondaryActions: [
-      <Button key='refresh' variant='outlined'>
-        <ReplayIcon />
-      </Button>,
-      <Button key='download' variant='outlined'>
-        <DownloadIcon />
-      </Button>,
-    ],
+    secondaryActions: (
+      <>
+        <Button variant='outlined'>
+          <ReplayIcon />
+        </Button>
+        <Button variant='outlined'>
+          <DownloadIcon />
+        </Button>
+      </>
+    ),
   },
 }
 

@@ -64,7 +64,7 @@ export const HorizontalEditable: Story = {
   args: {
     ...defaultArgs,
     value: ['a', 'big', 'difference', 'in', 'word', 'lengths'],
-    variant: 'horizontal',
+    direction: 'horizontal',
     editable: true,
   },
 }
@@ -73,7 +73,7 @@ export const HorizontalNotEditable: Story = {
   args: {
     ...defaultArgs,
     value: ['a', 'big', 'difference', 'in', 'word', 'lengths'],
-    variant: 'horizontal',
+    direction: 'horizontal',
     editable: false,
   },
 }
@@ -82,7 +82,7 @@ export const HorizontalVirtualized: Story = {
   args: {
     ...defaultArgs,
     value: Array.from({length: 100}, (_, i) => (i + 1).toString()),
-    variant: 'horizontal',
+    direction: 'horizontal',
     editable: false,
   },
 }
@@ -91,7 +91,7 @@ export const HorizontalEditableVirtualized: Story = {
   args: {
     ...defaultArgs,
     value: Array.from({length: 100}, (_, i) => (i + 1).toString()),
-    variant: 'horizontal',
+    direction: 'horizontal',
     editable: true,
   },
 }
@@ -99,7 +99,7 @@ export const HorizontalEditableVirtualized: Story = {
 export const FormControlVertical: Story = {
   args: {
     ...defaultArgs,
-    variant: 'vertical',
+    direction: 'vertical',
     helperText: 'Invalid value',
     label: 'label',
     error: true,
@@ -109,7 +109,7 @@ export const FormControlVertical: Story = {
 export const FormControlHorizontal: Story = {
   args: {
     ...defaultArgs,
-    variant: 'horizontal',
+    direction: 'horizontal',
     helperText: 'Invalid value',
     label: 'label',
     error: true,

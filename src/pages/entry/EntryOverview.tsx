@@ -15,7 +15,7 @@ import useSelect from '../../components/navigation/useSelect'
 import useRoute from '../../components/routing/useRoute'
 import useSearch from '../../components/routing/useSearch'
 import useApi from '../../hooks/useApi'
-import useViewWriteAbilities from '../../hooks/useViewWriteAbilities'
+import usePermissions from '../../hooks/usePermissions'
 import {MSectionRequest} from '../../models/graphRequestModels'
 import {EntryResponse, MSectionResponse} from '../../models/graphResponseModels'
 import useEntry from './EntryContext'
@@ -42,16 +42,19 @@ const defaultLayout: LayoutItem = {
             {
               type: 'quantity',
               property: 'data/name',
+              editable: false,
               sm: 12,
             },
             {
               type: 'quantity',
               property: 'data/reaction_name',
+              editable: false,
               sm: 12,
             },
             {
               type: 'quantity',
               property: 'data/reaction_type',
+              editable: false,
               sm: 12,
             },
           ],
@@ -86,31 +89,38 @@ const defaultLayout: LayoutItem = {
             {
               type: 'quantity',
               property: 'results/material/chemical_formula_iupac',
+              editable: false,
               md: 6,
             },
             {
               type: 'quantity',
               property: 'results/material/chemical_formula_reduced',
+              editable: false,
               md: 6,
             },
             {
               type: 'quantity',
               property: 'results/material/chemical_formula_hill',
+              editable: false,
               md: 6,
             },
             {
               type: 'quantity',
               property: 'results/material/chemical_formula_descriptive',
+              editable: false,
               md: 6,
             },
             {
               type: 'quantity',
               property: 'results/material/elements',
+              editable: false,
+              direction: 'horizontal',
               md: 6,
             },
             {
               type: 'quantity',
               property: 'results/material/n_elements',
+              editable: false,
               md: 6,
             },
           ],
@@ -123,26 +133,31 @@ const defaultLayout: LayoutItem = {
             {
               type: 'quantity',
               property: 'data/ENTRY/0/definition__field',
+              editable: false,
               md: 6,
             },
             {
               type: 'quantity',
               property: 'data/ENTRY/0/definition___version',
+              editable: false,
               md: 6,
             },
             {
               type: 'quantity',
               property: 'data/ENTRY/0/title__field',
+              editable: false,
               md: 12,
             },
             {
               type: 'quantity',
               property: 'data/ENTRY/0/start_time__field',
+              editable: false,
               md: 6,
             },
             {
               type: 'quantity',
               property: 'data/ENTRY/0/end_time__field',
+              editable: false,
               md: 6,
             },
           ],
@@ -186,26 +201,33 @@ const defaultLayout: LayoutItem = {
             {
               type: 'quantity',
               property: 'results/method/simulation/program_name',
+              editable: false,
             },
             {
               type: 'quantity',
               property: 'results/method/simulation/program_version',
+              editable: false,
             },
             {
               type: 'quantity',
               property: 'results/method/simulation/dft/basis_set_type',
+              editable: false,
             },
             {
               type: 'quantity',
               property: 'results/method/simulation/dft/core_electron_treatment',
+              editable: false,
             },
             {
               type: 'quantity',
               property: 'results/method/simulation/dft/jacobs_ladder',
+              editable: false,
             },
             {
               type: 'quantity',
               property: 'results/method/simulation/dft/xc_functional_names',
+              editable: false,
+              direction: 'horizontal',
             },
           ],
         },
@@ -226,59 +248,69 @@ const defaultLayout: LayoutItem = {
               type: 'quantity',
               property:
                 'results/properties/optoelectronic/solar_cell/efficiency',
+              editable: false,
               sm: 3,
             },
             {
               type: 'quantity',
               property:
                 'results/properties/optoelectronic/solar_cell/fill_factor',
+              editable: false,
               sm: 3,
             },
             {
               type: 'quantity',
               property:
                 'results/properties/optoelectronic/solar_cell/open_circuit_voltage',
+              editable: false,
               sm: 3,
             },
             {
               type: 'quantity',
               property:
                 'results/properties/optoelectronic/solar_cell/short_circuit_current_density',
+              editable: false,
               sm: 3,
             },
             {
               type: 'quantity',
               property:
                 'results/properties/optoelectronic/solar_cell/illumination_intensity',
+              editable: false,
               sm: 3,
             },
             {
               type: 'quantity',
               property:
                 'results/properties/optoelectronic/solar_cell/device_area',
+              editable: false,
               sm: 3,
             },
             {
               type: 'quantity',
               property:
                 'results/properties/optoelectronic/solar_cell/device_architecture',
+              editable: false,
               sm: 6,
             },
             {
               type: 'quantity',
               property: 'results/properties/optoelectronic/solar_cell/absorber',
+              editable: false,
               sm: 6,
             },
             {
               type: 'quantity',
               property:
                 'results/properties/optoelectronic/solar_cell/absorber_fabrication',
+              editable: false,
               sm: 6,
             },
             {
               type: 'quantity',
               property:
                 'results/properties/optoelectronic/solar_cell/device_stack',
+              editable: false,
               sm: 12,
             },
           ],
@@ -365,6 +397,7 @@ const defaultLayout: LayoutItem = {
                   type: 'table',
                   title: 'Band gap',
                   property: 'results/properties/electronic/band_gap',
+                  editable: false,
                   columns: [
                     {
                       label: 'Channel',
@@ -528,6 +561,7 @@ const defaultLayout: LayoutItem = {
                     'results/properties/geometry_optimization/final_energy_difference',
                   sm: 4,
                   displayUnit: 'eV',
+                  editable: false,
                 },
                 {
                   type: 'quantity',
@@ -535,6 +569,7 @@ const defaultLayout: LayoutItem = {
                     'results/properties/geometry_optimization/final_displacement_maximum',
                   sm: 4,
                   displayUnit: 'angstrom',
+                  editable: false,
                 },
                 {
                   type: 'quantity',
@@ -542,6 +577,7 @@ const defaultLayout: LayoutItem = {
                     'results/properties/geometry_optimization/final_force_maximum',
                   sm: 4,
                   displayUnit: 'a_u_force',
+                  editable: false,
                 },
               ],
             },
@@ -574,12 +610,14 @@ const defaultLayout: LayoutItem = {
                     'results/properties/thermodynamic/trajectory/0/provenance/molecular_dynamics/time_step',
                   sm: 4,
                   displayUnit: 'fs',
+                  editable: false,
                 },
                 {
                   type: 'quantity',
                   property:
                     'results/properties/thermodynamic/trajectory/0/provenance/molecular_dynamics/ensemble_type',
                   sm: 4,
+                  editable: false,
                 },
               ],
             },
@@ -619,6 +657,7 @@ const defaultLayout: LayoutItem = {
                   type: 'table',
                   title: 'Bulk modulus',
                   property: 'results/properties/mechanical/bulk_modulus',
+                  editable: false,
                   columns: [
                     {
                       type: 'quantity',
@@ -648,6 +687,7 @@ const defaultLayout: LayoutItem = {
                   type: 'table',
                   title: 'Shear modulus',
                   property: 'results/properties/mechanical/shear_modulus',
+                  editable: false,
                   columns: [
                     {
                       type: 'quantity',
@@ -759,7 +799,7 @@ function EntryOverviewEditor({
 }
 
 export default function EntryOverview() {
-  const {canWrite} = useViewWriteAbilities()
+  const {canWrite} = usePermissions()
   const {preview} = useSearch(entryRoute)
   const {isPage, isSelect} = useSelect()
   const editable = canWrite && isPage && !preview

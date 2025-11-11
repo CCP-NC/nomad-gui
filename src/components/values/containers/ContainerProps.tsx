@@ -40,6 +40,11 @@ type ContainerProps<Value = unknown> = PrimitiveProps<Value> &
      * Function that renders a single value(s) in the container.
      */
     renderValue?: () => React.ReactNode
+    /**
+     * Direction to use for laying out items in the dynamic container. Only applicable for
+     * list containers.
+     */
+    direction?: 'vertical' | 'horizontal'
   }
 
 export type DynamicContainerProps = DynamicPrimitiveProps &
@@ -47,7 +52,7 @@ export type DynamicContainerProps = DynamicPrimitiveProps &
     PrimitiveProps,
     'unit' | 'displayUnit' | 'displayUnitLocked' | 'hiddenUnit'
   > &
-  Pick<ContainerProps, 'helperText' | 'label'> & {
+  Pick<ContainerProps, 'helperText' | 'label' | 'direction'> & {
     labelActions?: Actions | ActionKey | ActionKey[]
   } & {
     valueComponent?: Primitives | PrimitiveKey

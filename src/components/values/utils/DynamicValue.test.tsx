@@ -87,7 +87,7 @@ describe('DynamicValue', () => {
     render(<TestContainer value={[1, 2]}>{element}</TestContainer>)
     expect(screen.getByDisplayValue('1')).toBeInTheDocument()
     expect(screen.getByDisplayValue('2')).toBeInTheDocument()
-    const addButton = screen.getByRole('button', {name: 'add item'})
+    const addButton = screen.getByTestId('AddCircleIcon')
     expect(addButton).toBeInTheDocument()
     act(() => fireEvent.click(addButton))
     if (provideEmptyValue) {

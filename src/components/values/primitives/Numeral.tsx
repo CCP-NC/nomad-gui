@@ -1,4 +1,5 @@
 import {Stack} from '@mui/material'
+import {isNil} from 'lodash-es'
 import {useCallback, useMemo} from 'react'
 import {useLatest} from 'react-use'
 
@@ -58,6 +59,7 @@ export default function Numeral({options, ...props}: NumeralProps) {
   const {onError, editable, edit, error} = textProps
   const showEdit = edit === undefined ? editable : edit
   const errorLatest = useLatest(error)
+  const latestValue = useLatest(value)
   const [displayUnit, setDisplayUnit] = useLocalState(
     controlledDisplayUnit || unit,
     {
@@ -109,7 +111,7 @@ export default function Numeral({options, ...props}: NumeralProps) {
   }, [options])
   const format = useCallback(
     (value: number | undefined, displayUnit?: string) => {
-      if (value === undefined) {
+      if (isNil(value)) {
         return ''
       }
       if (displayUnit) {
@@ -149,12 +151,15 @@ export default function Numeral({options, ...props}: NumeralProps) {
   })
   const validate = useCallback(
     (textValue: string | undefined) => {
-      if (!textValue) {
+      if (!textValue?.trim()) {
+        setTextValue('')
         onChange?.(undefined)
         handleError(undefined)
         return
       }
 
+      // If a unit has been defined, we try to also parse the unit from the string
+      let numberValue
       if (unit) {
         const {
           value: unitValue,
@@ -174,32 +179,30 @@ export default function Numeral({options, ...props}: NumeralProps) {
             handleDisplayUnitChange(changedUnit)
           }
         }
-
         handleError(undefined)
-        const changedValue = unitValue.to(unit).toNumber()
-        onChange?.(changedValue)
-        setTextValue(format(changedValue, changedUnit || displayUnit))
+        numberValue = unitValue.to(unit).toNumber()
+        setTextValue(format(numberValue, changedUnit || displayUnit))
       } else {
-        const numberValue = Number(textValue)
+        numberValue = Number(textValue)
+      }
 
-        if (Number.isNaN(numberValue)) {
-          handleError('Invalid number')
+      if (Number.isNaN(numberValue)) {
+        handleError('Invalid number')
+        return
+      }
+
+      if (customValidate) {
+        const validationResult = customValidate(numberValue)
+        if (validationResult.error) {
+          handleError(validationResult.error)
           return
-        }
-
-        if (customValidate) {
-          const validationResult = customValidate(numberValue)
-          if (validationResult.error) {
-            handleError(validationResult.error)
-            return
-          } else {
-            handleError(undefined)
-            onChange?.(validationResult.value)
-          }
         } else {
           handleError(undefined)
-          onChange?.(numberValue)
+          onChange?.(validationResult.value)
         }
+      } else {
+        handleError(undefined)
+        onChange?.(numberValue)
       }
     },
     [
@@ -224,9 +227,12 @@ export default function Numeral({options, ...props}: NumeralProps) {
 
   const handleTextSubmit = useCallback(
     (textValue: string) => {
-      validate(textValue)
+      // We only submit if the value actually changed
+      if (textValue !== transformToTextValue(latestValue.current)) {
+        validate(textValue)
+      }
     },
-    [validate],
+    [validate, transformToTextValue, latestValue],
   )
 
   useEditDebounce(() => {
@@ -254,7 +260,7 @@ export default function Numeral({options, ...props}: NumeralProps) {
     }
   }, [validate, textValue, transformToTextValue, value])
 
-  const showUnit = (unit || displayUnit) && !hiddenUnit && value !== undefined
+  const showUnit = (unit || displayUnit) && !hiddenUnit
 
   return (
     <Stack

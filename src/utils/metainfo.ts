@@ -5,6 +5,9 @@ import {JSONObject, JSONValue} from './types'
 import {assert} from './utils'
 
 export const metainfoDataTypePackage = 'nomad.metainfo.data_type'
+export const quantityMDef = 'nomad.metainfo.metainfo.Quantity'
+export const sectionMDef = 'nomad.metainfo.metainfo.Section'
+export const subSectionMDef = 'nomad.metainfo.metainfo.SubSection'
 
 export type Package = {
   // List of all sections defined in this package
@@ -17,9 +20,7 @@ export type Section = {
   m_raw: MSectionResponse
   m_resolved: boolean
   m_ref: string
-  m_annotations: {
-    [name: string]: JSONValue
-  }
+  m_annotations?: SectionAnnotations
   name: string
   // The base sections
   base_sections: Section[]
@@ -44,33 +45,51 @@ export type Section = {
 }
 
 export type MDef = {
-  m_annotations?: {
-    display?: {label: string}
-    eln?: {
-      label?: string
-      component: string
-      minValue?: number
-      maxValue?: number
-    }
-  }
   more?: {label: string}
   label?: string
   name: string
   m_def: string
+  m_annotations?: QuantityAnnotations
+}
+
+export type QuantityAnnotations = {
+  display?: Record<string, unknown>[]
+  eln?: (Record<string, unknown> & {
+    label?: string
+    minValue?: number
+    maxValue?: number
+  })[]
+}
+
+export type SectionAnnotations = {
+  display?: {
+    order: string[]
+  }[]
+  eln?: {
+    hide: string[]
+    properties: {
+      order: string[]
+      visible: string[]
+      editable: string[]
+    }
+  }[]
 }
 
 export type Quantity = MDef & {
-  m_def: 'Quantity'
+  m_def: typeof quantityMDef
+  m_parent_index?: number
   type: Type
   shape: (string | number | '*')[]
   unit?: string
 }
 
 export type SubSection = {
-  m_def: 'SubSection'
+  m_def: typeof subSectionMDef
+  m_parent_index?: number
   name: string
   repeats: boolean
   sub_section: Section | string
+  m_annotations?: QuantityAnnotations
 }
 
 export type Property = Quantity | SubSection
@@ -233,6 +252,9 @@ export class Metainfo {
    * @returns The resolved section
    */
   resolveSectionDef(ref: string): Section {
+    // The reference might already be resolved
+    if (typeof ref === 'object') return ref as Section
+
     assert(ref && typeof ref === 'string', 'Invalid section reference.')
 
     // Old-style metainfo references used in the global metainfo file are transformed to
@@ -250,12 +272,12 @@ export class Metainfo {
 
     const sectionResponse = this.resolveRef(ref)
 
+    // This happens frequently. Not all metainfo is retrieved recursively and the API
+    // response might miss some sections. We return an empty placeholder. The client must
+    // be able to handle this.
     if (!sectionResponse) {
-      // This happens frequently. Not all metainfo is retrieved recursively and the API
-      // response might miss some sections. We return an empty placeholder. The client
-      // must be able to handle this.
       return {
-        m_def: 'Section',
+        m_def: sectionMDef,
       } as unknown as Section
     }
 
@@ -264,16 +286,7 @@ export class Metainfo {
 
     const toQuantity = (quantity: JSONObject): Quantity => {
       assert(quantity && typeof quantity === 'object', 'Invalid quantity.')
-      const result = {
-        m_def: 'Quantity',
-        name: quantity.name as string,
-        type: {
-          ...(quantity.type as Type),
-        },
-        shape: quantity.shape as (string | number | '*')[],
-        ...(quantity.unit && {unit: quantity.unit as string}),
-      } as Quantity
-
+      const result = {...quantity} as Quantity
       if (result.type.type_kind === 'reference') {
         result.type.type_data = this.resolveSectionDef(
           result.type.type_data as unknown as string,
@@ -285,11 +298,9 @@ export class Metainfo {
 
     const toSubSection = (subSection: JSONObject): SubSection => {
       return {
-        m_def: 'SubSection',
-        name: subSection.name as string,
-        repeats: subSection.repeats as boolean,
+        ...subSection,
         sub_section: this.resolveSectionDef(subSection.sub_section as string),
-      }
+      } as SubSection
     }
 
     const section = {} as Section

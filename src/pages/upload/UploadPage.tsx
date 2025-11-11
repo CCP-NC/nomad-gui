@@ -53,43 +53,45 @@ export default function UploadPage() {
       variant={pageVariant}
       navigation={
         <Nav>
-          {isPage && (
-            <NavItem
-              label='overview'
-              selected={tab === 'overview'}
-              highlighted={tab === 'overview'}
-              component={Link}
-              to={url({path: ''})}
+          <NavItem container expandable expanded sx={{mx: 1}}>
+            {isPage && (
+              <NavItem
+                label='overview'
+                selected={tab === 'overview'}
+                highlighted={tab === 'overview'}
+                component={Link}
+                to={url({path: ''})}
+              />
+            )}
+            <UploadFilesNav
+              expanded={tab !== 'files' ? false : undefined}
+              selected={tab === 'files'}
+              getChildProps={(data, key) => {
+                if (entity === 'directory') {
+                  return {disabled: (data[key] as JSONObject).m_is === 'File'}
+                }
+                return {}
+              }}
             />
-          )}
-          <UploadFilesNav
-            expanded={tab !== 'files' ? false : undefined}
-            selected={tab === 'files'}
-            getChildProps={(data, key) => {
-              if (entity === 'directory') {
-                return {disabled: (data[key] as JSONObject).m_is === 'File'}
-              }
-              return {}
-            }}
-          />
-          {(isPage || navigateToEntry) && (
-            <NavItem
-              label='entries'
-              selected={tab === 'entries'}
-              highlighted={tab === 'entries'}
-              component={Link}
-              to={url({path: 'entries'})}
-            />
-          )}
-          {isPage && isOwner && (
-            <NavItem
-              label='settings'
-              selected={tab === 'settings'}
-              highlighted={tab === 'settings'}
-              component={Link}
-              to={url({path: 'settings'})}
-            />
-          )}
+            {(isPage || navigateToEntry) && (
+              <NavItem
+                label='entries'
+                selected={tab === 'entries'}
+                highlighted={tab === 'entries'}
+                component={Link}
+                to={url({path: 'entries'})}
+              />
+            )}
+            {isPage && isOwner && (
+              <NavItem
+                label='settings'
+                selected={tab === 'settings'}
+                highlighted={tab === 'settings'}
+                component={Link}
+                to={url({path: 'settings'})}
+              />
+            )}
+          </NavItem>
           {(isPage || navigateToEntry) && (
             <>
               <Divider />

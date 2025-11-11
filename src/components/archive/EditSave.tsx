@@ -1,4 +1,4 @@
-import {Button, IconButton} from '@mui/material'
+import {Button, Tooltip} from '@mui/material'
 import {useAsyncFn} from 'react-use'
 
 import useAuth from '../../hooks/useAuth'
@@ -6,16 +6,15 @@ import {MSectionResponse} from '../../models/graphResponseModels'
 import useEntryRouteData from '../../pages/entry/useEntryRouteData'
 import {archiveEditApi} from '../../utils/api'
 import {assert} from '../../utils/utils'
-import {RedoIcon, UndoIcon} from '../misc/icons'
+import {SaveIcon} from '../misc/icons'
 import useRoute from '../routing/useRoute'
-import useArchive, {useArchiveChanges} from './useArchive'
+import {useArchiveChanges} from './useArchive'
 
-export default function EditStatus() {
+export default function EditSave() {
   const {user} = useAuth()
   const {reload} = useRoute()
   const {entry_id} = useEntryRouteData()
   const {changeStack, clearChangeStack} = useArchiveChanges()
-  const archive = useArchive()
 
   const [saving, save] = useAsyncFn(async () => {
     const apiChanges = changeStack.map((change) => {
@@ -44,30 +43,25 @@ export default function EditStatus() {
   }, [changeStack, clearChangeStack, reload])
 
   return (
-    <>
-      <IconButton
-        disabled={!archive.hasChanges()}
-        onClick={() => archive.undo()}
-      >
-        <UndoIcon />
-      </IconButton>
-      <IconButton
-        disabled={!archive.hasUnDoneChanges()}
-        onClick={() => archive.redo()}
-      >
-        <RedoIcon />
-      </IconButton>
-      <Button
-        onClick={save}
-        variant='contained'
-        disabled={changeStack.length === 0 || saving.loading}
-      >
-        {saving.loading
-          ? 'saving ...'
-          : changeStack.length === 0
-            ? 'no changes to save'
-            : `save changes`}
-      </Button>
-    </>
+    <Tooltip
+      title={
+        changeStack.length === 0
+          ? 'No changes to save'
+          : saving.loading
+            ? 'Saving changes...'
+            : 'Save changes to archive'
+      }
+    >
+      <span>
+        <Button
+          disabled={changeStack.length === 0 || saving.loading}
+          variant='contained'
+          onClick={save}
+          startIcon={<SaveIcon />}
+        >
+          Save
+        </Button>
+      </span>
+    </Tooltip>
   )
 }

@@ -64,7 +64,7 @@ export default function RecentNav(props: RecentNavProps & SxProps) {
   }
 
   return (
-    <NavItem expandable expanded label={label} sx={sx}>
+    <NavItem expandable expanded label={label} sx={{mx: 1, ...sx}}>
       {recentPages.map((recent) => (
         <NavItem
           key={recent.id}

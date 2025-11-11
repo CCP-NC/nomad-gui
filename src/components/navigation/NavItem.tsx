@@ -33,12 +33,8 @@ const NavItemToggleButton = styled(IconButton, {
   name: 'NavItem',
   slot: 'toggleButton',
 })<{ownerState: NavItemOwnerState}>(({theme, ownerState}) => {
-  const {expandable, expanded} = ownerState
+  const {expanded} = ownerState
   return {
-    color: theme.palette.action.active,
-    '&.Mui-disabled': {
-      color: expandable ? theme.palette.action.active : 'rgba(0, 0, 0, 0)',
-    },
     transition: theme.transitions.create('transform', {
       duration: theme.transitions.duration.shortest,
     }),
@@ -52,11 +48,7 @@ const NavItemToggleButton = styled(IconButton, {
   }
 }) as OverridableComponent<IconButtonTypeMap<{ownerState: NavItemOwnerState}>>
 
-const NavItemRoot = styled('div', {name: 'NavItem', slot: 'root'})(() => ({
-  '&:not(:hover) .NavItem-actions': {
-    display: 'none',
-  },
-}))
+const NavItemRoot = styled('div', {name: 'NavItem', slot: 'root'})(() => ({}))
 
 const NavItemButton = styled(ButtonBase, {
   name: 'NavItem',
@@ -70,10 +62,9 @@ const NavItemButton = styled(ButtonBase, {
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
-    width: `calc(100% - ${theme.spacing(2)})`,
+    width: `100%`,
+    boxSizing: 'border-box',
     height: 40,
-    marginLeft: theme.spacing(1),
-    marginRight: theme.spacing(1),
     paddingRight: theme.spacing(1),
     paddingLeft: theme.spacing(2),
     justifyContent: 'start',
@@ -130,6 +121,7 @@ const NavItemLabel = styled(Typography, {name: 'NavItem', slot: 'label'})<{
 const NavItemActions = styled('div', {name: 'NavItem', slot: 'actions'})(
   () => ({
     whiteSpace: 'nowrap',
+    pointerEvents: 'auto',
   }),
 )
 
@@ -184,7 +176,7 @@ export type NavItemProps = {
   /**
    * A label for the nav item.
    */
-  label: string
+  label?: string
   /**
    * Will layout the nav item to align with the expand icons of siblings, even
    * if the nav item is not expandable.
@@ -215,6 +207,10 @@ export type NavItemProps = {
    * Optional actions to display on the right side of the nav item.
    */
   actions?: ReactNode
+  /**
+   * Optional actions to display on the right side of the nav item.
+   */
+  container?: boolean
 }
 
 /**
@@ -236,6 +232,7 @@ export default function NavItem(props: NavItemProps & SxProps) {
     alignWithExpandIcons = false,
     children,
     badge,
+    container,
     sx = [],
     variant = 'menuItem',
     actions,
@@ -253,58 +250,70 @@ export default function NavItem(props: NavItemProps & SxProps) {
 
   return (
     <NavItemRoot className={classes.root} sx={sx}>
-      <NavItemButton
-        className={classes.button}
-        ownerState={props}
-        onClick={handleItemClick}
-        disabled={!onSelect && !buttonBaseProps.to}
-        {...buttonBaseProps}
-      >
-        {icon && <NavItemIcon className={classes.icon}>{icon}</NavItemIcon>}
-        <Box
-          sx={{
-            flexGrow: variant === 'wide' ? 0 : 1,
-            textAlign: 'left',
-            minWidth: 0,
-          }}
-        >
-          <NavItemBadge className={classes.badge} {...badge}>
-            <NavItemLabel className={classes.label} ownerState={props}>
-              {label}
-            </NavItemLabel>
-          </NavItemBadge>
-        </Box>
-        {((expandable && onToggle) || alignWithExpandIcons || actions) && (
-          <Box
-            sx={(theme) => ({
-              marginY: -theme.spacing(1),
-              marginRight: theme.spacing(1),
-              marginLeft: theme.spacing(0.5),
-              padding: 0,
-              display: 'flex',
-              flexDirection: 'row',
-              whiteSpace: 'nowrap',
-            })}
-          >
-            {((expandable && onToggle) || alignWithExpandIcons) && (
-              <NavItemToggleButton
-                data-testid='toggle'
-                className={classes.toggleButton}
-                ownerState={props}
-                size='small'
-                component='span'
-                disabled={!expandable}
-                onClick={handleExpandClick}
+      {!container && (
+        <>
+          <Box sx={{display: 'flex', alignItems: 'center'}}>
+            <NavItemButton
+              className={classes.button}
+              ownerState={props}
+              onClick={handleItemClick}
+              disabled={!onSelect && !buttonBaseProps.to}
+              {...buttonBaseProps}
+            >
+              {icon && (
+                <NavItemIcon className={classes.icon}>{icon}</NavItemIcon>
+              )}
+              <Box
+                sx={{
+                  flexGrow: variant === 'wide' ? 0 : 1,
+                  textAlign: 'left',
+                }}
               >
-                <ExpandMoreIcon />
-              </NavItemToggleButton>
-            )}
+                <NavItemBadge className={classes.badge} {...badge}>
+                  <NavItemLabel className={classes.label} ownerState={props}>
+                    {label}
+                  </NavItemLabel>
+                </NavItemBadge>
+              </Box>
+              {((expandable && onToggle) ||
+                alignWithExpandIcons ||
+                actions) && (
+                <Box
+                  sx={(theme) => ({
+                    marginY: -theme.spacing(1),
+                    marginRight: theme.spacing(1),
+                    marginLeft: theme.spacing(0.5),
+                    padding: 0,
+                    width: '100%',
+                    display: 'flex',
+                    flexDirection: 'row',
+                    whiteSpace: 'nowrap',
+                    pointerEvents: 'auto',
+                  })}
+                >
+                  {((expandable && onToggle) || alignWithExpandIcons) && (
+                    <NavItemToggleButton
+                      data-testid='toggle'
+                      className={classes.toggleButton}
+                      ownerState={props}
+                      size='small'
+                      component='span'
+                      disabled={buttonBaseProps.disabled}
+                      onClick={handleExpandClick}
+                    >
+                      <ExpandMoreIcon />
+                    </NavItemToggleButton>
+                  )}
+                  <Box sx={{flexGrow: 1}} />
+                </Box>
+              )}
+            </NavItemButton>
             <NavItemActions className={classes.actions}>
               {actions}
             </NavItemActions>
           </Box>
-        )}
-      </NavItemButton>
+        </>
+      )}
       {expandable && children && (
         <NavItemContent
           className={classes.content}

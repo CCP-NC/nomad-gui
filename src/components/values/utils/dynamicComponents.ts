@@ -1,7 +1,12 @@
 import _ from 'lodash'
 import React from 'react'
 
-import {Quantity, Type, metainfoDataTypePackage} from '../../../utils/metainfo'
+import {
+  Quantity,
+  QuantityAnnotations,
+  Type,
+  metainfoDataTypePackage,
+} from '../../../utils/metainfo'
 import {JSONObject, JSONValue} from '../../../utils/types'
 import {assert} from '../../../utils/utils'
 import {DynamicActionProps} from '../actions/Action'
@@ -30,6 +35,7 @@ import Numeral, {DynamicNumeralProps} from '../primitives/Numeral'
 import RelativeTime, {
   DynamicRelativeTimeProps,
 } from '../primitives/RelativeTime'
+import RichText, {DynamicRichTextProps} from '../primitives/RichText'
 import SectionReference, {
   DynamicSectionReferenceProps,
 } from '../primitives/SectionReference'
@@ -56,15 +62,34 @@ export type ValidateFunction<Value> = Required<
 >['validate']
 
 export function getElnProperty<T>(
-  annotations: JSONObject | undefined,
+  annotations: QuantityAnnotations | undefined,
   property: string,
 ): T | undefined {
   if (!annotations || typeof annotations !== 'object') return undefined
-  const eln = annotations.eln
+
+  // There can be multiple ELN annotations, we only consider the first one. TODO: Are
+  // there cases where multiple annotations need to be considered?
+  const eln = annotations.eln?.[0]
 
   if (!eln || typeof eln !== 'object' || Array.isArray(eln)) return undefined
 
   return eln[property as keyof typeof eln] as T | undefined
+}
+
+/**
+ * Returns the unit to display the value in.
+ * @param definition
+ */
+export function getDisplayUnit(definition: Quantity): string | undefined {
+  const unit = definition.unit
+  const defaultDisplayUnit = getElnProperty<string>(
+    definition.m_annotations,
+    'defaultDisplayUnit',
+  )
+  const displayUnit = definition.m_annotations?.display?.[0]?.unit as
+    | string
+    | undefined
+  return displayUnit || defaultDisplayUnit || unit || undefined
 }
 
 export function identityValidator<Value>(): ValidateFunction<Value> {
@@ -72,7 +97,7 @@ export function identityValidator<Value>(): ValidateFunction<Value> {
 }
 
 export function createEnumValidate<Value>(
-  annotations?: JSONObject,
+  annotations?: QuantityAnnotations,
 ): ValidateFunction<Value> {
   const suggestions = getElnProperty<string[]>(annotations, 'suggestions')
   if (!suggestions) return (value) => ({value, values: undefined}) // Ensure values exist in return type
@@ -95,7 +120,7 @@ export function createEnumValidate<Value>(
 }
 
 export function createNumberValidate<Value>(
-  annotations?: JSONObject,
+  annotations?: QuantityAnnotations,
 ): ValidateFunction<Value> {
   const minValue = getElnProperty<number>(annotations, 'minValue')
   const maxValue = getElnProperty<number>(annotations, 'maxValue')
@@ -117,7 +142,7 @@ export function createNumberValidate<Value>(
 }
 
 export function createBooleanValidate<Value>(
-  annotations?: JSONObject,
+  annotations?: QuantityAnnotations,
 ): ValidateFunction<Value> {
   const labels = getElnProperty<Record<string, string>>(
     annotations,
@@ -174,7 +199,7 @@ const elnComponentMapping: Record<
   StringEditQuantity: () => 'Text',
   URLEditQuantity: () => 'Text',
   FileEditQuantity: () => 'Text',
-  RichTextEditQuantity: () => 'Text',
+  RichTextEditQuantity: () => 'RichText',
   EnumEditQuantity: (type) => getDynamicEnumMapping(type) || 'Text',
   RadioEnumEditQuantity: (type) => getDynamicEnumMapping(type) || 'EnumRadio',
   BoolEditQuantity: () => 'Boolean',
@@ -198,11 +223,10 @@ function getPrimitiveOrPrimitiveKey(
   type: Quantity['type'],
   annotations: Quantity['m_annotations'],
 ): Primitives | PrimitiveKey {
+  const eln = annotations?.eln?.[0]
   const annotationCompSpec =
-    typeof annotations?.eln === 'object' &&
-    annotations.eln !== null &&
-    'component' in annotations.eln
-      ? (annotations.eln.component as ELNComponent)
+    typeof eln === 'object' && eln !== null && 'component' in eln
+      ? (eln.component as ELNComponent)
       : undefined
   // Prioritizing user specified component types to that of the api response
   if (annotationCompSpec && elnComponentMapping[annotationCompSpec]) {
@@ -306,7 +330,10 @@ function getContainer(quantity: Quantity): Containers {
 
   const isNumpy = type.type_kind === 'numpy'
   const forceMatrix = (isNumpy && shape.length >= 1) || shape.length >= 2
-  const unitProps = {...(quantity.unit && {unit: quantity.unit})}
+  const unitProps = {
+    unit: quantity?.unit,
+    displayUnit: getDisplayUnit(quantity),
+  }
 
   if (forceMatrix) {
     if (primitive.Numeral) {
@@ -335,7 +362,7 @@ function getContainer(quantity: Quantity): Containers {
     return {
       List: {
         valueComponent: primitive,
-        variant: 'horizontal',
+        direction: 'vertical',
         ...unitProps,
       },
     }
@@ -372,7 +399,7 @@ export function createDynamicComponentSpec(quantity: Quantity): {
  */
 export function getValidate<Value>(
   component: ELNComponent,
-  annotations?: JSONObject,
+  annotations?: QuantityAnnotations,
 ): ValidateFunction<Value> {
   switch (component) {
     case 'EnumEditQuantity':
@@ -389,6 +416,7 @@ export function getValidate<Value>(
 
 const primitiveComponents = {
   Text,
+  RichText,
   Link,
   Numeral,
   Boolean,
@@ -434,6 +462,7 @@ export type Primitives = Partial<{
   Boolean: DynamicBooleanProps & DynamicValueProps
   EnumRadio: DynamicEnumProps & DynamicValueProps
   EnumSelect: DynamicEnumSelectProps & DynamicValueProps
+  RichText: DynamicRichTextProps & DynamicValueProps
   Id: DynamicIdProps & DynamicValueProps
   Datetime: DynamicDatetimeProps & DynamicValueProps
   RelativeTime: DynamicRelativeTimeProps & DynamicValueProps

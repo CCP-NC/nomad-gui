@@ -10,8 +10,16 @@ type QuantityProps = {
   quantityDef: Quantity
   editable?: boolean
   label?: string
+  placeholder?: string
+  direction?: 'vertical' | 'horizontal'
 } & SxProps
 
+/**
+ * Used to display a quantity from the archive. Handles the logic behind creating the
+ * correct component and validation logic based on the data type, units, and annotations.
+ * Does not handle the value loading or changing logic, that is expected to be handled
+ * externally.
+ */
 export default function QuantityValue({
   quantityDef,
   onChange,
@@ -22,12 +30,12 @@ export default function QuantityValue({
   return (
     <DynamicValue
       component={component}
-      label={getPropertyLabel(quantityDef.name)}
-      placeholder='no value'
+      placeholder={valueProps.placeholder || 'no value'}
       fullWidth
       onChange={onChange as ((value: unknown) => void) | undefined}
       validate={validate}
       {...valueProps}
+      label={valueProps.label || getPropertyLabel(quantityDef.name)}
     />
   )
 }

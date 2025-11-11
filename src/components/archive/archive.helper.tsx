@@ -3,7 +3,13 @@ import {vi} from 'vitest'
 
 import {UseDataResult} from '../../hooks/useData'
 import {MDefResponse, MSectionResponse} from '../../models/graphResponseModels'
-import {Quantity, Section, SubSection} from '../../utils/metainfo'
+import {
+  Quantity,
+  Section,
+  SubSection,
+  quantityMDef,
+  subSectionMDef,
+} from '../../utils/metainfo'
 import {DefaultToObject, JSONObject} from '../../utils/types'
 import * as useDataForRoute from '../routing/useDataForRoute'
 import * as useRouteData from '../routing/useRouteData'
@@ -124,7 +130,7 @@ export function addDefinitions(
             .filter((item) => !!item)
             .map((item, index) => visit(item, `${childPath}/${index}`))
           all_sub_sections[key] = {
-            m_def: 'SubSection',
+            m_def: subSectionMDef,
             name: key,
             repeats: true,
             sub_section: sectionDefs[0] || 'some-ref',
@@ -132,7 +138,7 @@ export function addDefinitions(
         } else {
           // list quantity
           all_quantities[key] = {
-            m_def: 'Quantity',
+            m_def: quantityMDef,
             name: key,
             type: {
               type_kind: 'python',
@@ -145,7 +151,7 @@ export function addDefinitions(
         // non repeating sub section
         const sectionDef = visit(value as MSectionResponse, childPath)
         all_sub_sections[key] = {
-          m_def: 'SubSection',
+          m_def: subSectionMDef,
           name: key,
           repeats: false,
           sub_section: sectionDef,
@@ -153,7 +159,7 @@ export function addDefinitions(
       } else {
         // quantity
         all_quantities[key] = {
-          m_def: 'Quantity',
+          m_def: quantityMDef,
           name: key,
           type: {
             type_kind: 'python',

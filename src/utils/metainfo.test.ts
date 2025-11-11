@@ -7,8 +7,10 @@ import {
   Section,
   SubSection,
   fillSection,
+  quantityMDef,
   removeInternalRefs,
   resolveAllMDefs,
+  subSectionMDef,
 } from './metainfo'
 import {JSONObject} from './types'
 
@@ -299,7 +301,7 @@ describe('fillSection', () => {
   })
 
   const createQuantity = (name: string): Quantity => ({
-    m_def: 'Quantity',
+    m_def: quantityMDef,
     name,
     type: {type_kind: 'python', type_data: 'str'},
     shape: [],
@@ -310,7 +312,7 @@ describe('fillSection', () => {
     name: string,
     sub_section: Section,
   ): SubSection => ({
-    m_def: 'SubSection',
+    m_def: subSectionMDef,
     name,
     repeats: false,
     sub_section,

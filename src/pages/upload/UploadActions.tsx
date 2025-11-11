@@ -84,50 +84,54 @@ export default function UploadActions({
         title={title}
         sx={sx}
         primaryActions={
-          isPage && [
-            <SplitButton
-              key='create-entry'
-              variant='contained'
-              color='primary'
-              buttons={[
-                {children: 'Create entry', onClick: handleClickCreateEntry},
-                {
-                  children: 'Create entry from template',
-                  onClick: handleClickCreateEntry,
-                },
-                {
-                  children: 'Create entry from schema',
-                  onClick: handleClickCreateEntry,
-                },
-              ]}
-            />,
-            <SplitButton
-              key='upload'
-              variant={'contained' as unknown as 'contained'}
-              color={'primary' as unknown as 'primary'}
-              buttons={[
-                {
-                  component: 'label',
-                  children: [
-                    'Upload files',
-                    <VisuallyHiddenInput
-                      key='uploadKey'
-                      type='file'
-                      onChange={(event) => handleFileUpload(event.target.files)}
-                      multiple
-                    />,
-                  ],
-                },
-                {children: 'Upload via API', onClick: handleClickUploadFiles},
-                {
-                  children: 'Create empty text file',
-                  onClick: handleClickUploadFiles,
-                },
-              ]}
-            />,
-            <OpenInNorthButton key='north' />,
-            <UploadActionsButton key='actions' uploadId={uploadId} />,
-          ]
+          isPage && (
+            <>
+              <SplitButton
+                key='create-entry'
+                variant='contained'
+                color='primary'
+                buttons={[
+                  {children: 'Create entry', onClick: handleClickCreateEntry},
+                  {
+                    children: 'Create entry from template',
+                    onClick: handleClickCreateEntry,
+                  },
+                  {
+                    children: 'Create entry from schema',
+                    onClick: handleClickCreateEntry,
+                  },
+                ]}
+              />
+              <SplitButton
+                key='upload'
+                variant={'contained' as unknown as 'contained'}
+                color={'primary' as unknown as 'primary'}
+                buttons={[
+                  {
+                    component: 'label',
+                    children: [
+                      'Upload files',
+                      <VisuallyHiddenInput
+                        key='uploadKey'
+                        type='file'
+                        onChange={(event) =>
+                          handleFileUpload(event.target.files)
+                        }
+                        multiple
+                      />,
+                    ],
+                  },
+                  {children: 'Upload via API', onClick: handleClickUploadFiles},
+                  {
+                    children: 'Create empty text file',
+                    onClick: handleClickUploadFiles,
+                  },
+                ]}
+              />
+              <OpenInNorthButton key='north' />
+              <UploadActionsButton key='actions' uploadId={uploadId} />
+            </>
+          )
         }
         search={
           <SearchField

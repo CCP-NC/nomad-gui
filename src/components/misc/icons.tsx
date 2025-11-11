@@ -7,6 +7,7 @@
 import AccountCircleIcon from '@mui/icons-material/AccountCircle'
 import AddIcon from '@mui/icons-material/Add'
 import AddCircleIcon from '@mui/icons-material/AddCircle'
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline'
 import AppsIcon from '@mui/icons-material/Apps'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
 import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp'
@@ -100,6 +101,7 @@ import QuestionMarkIcon from '@mui/icons-material/QuestionMark'
 import RedoIcon from '@mui/icons-material/Redo'
 import MuiRemoveIcon from '@mui/icons-material/Remove'
 import ReplayIcon from '@mui/icons-material/Replay'
+import SaveIcon from '@mui/icons-material/Save'
 import SearchIcon from '@mui/icons-material/Search'
 import SendIcon from '@mui/icons-material/Send'
 import ShareIcon from '@mui/icons-material/Share'
@@ -180,6 +182,7 @@ function ToggleColorModeIcon() {
 export {
   ActionsIcon,
   AddCircleIcon,
+  AddCircleOutlineIcon,
   AddIcon,
   AnalyzeIcon,
   ApiIcon,
@@ -283,6 +286,7 @@ export {
   RemoveIcon,
   RepeatedSubSectionIcon,
   ReplayIcon,
+  SaveIcon,
   SearchIcon,
   SectionIcon,
   SharedIcon,

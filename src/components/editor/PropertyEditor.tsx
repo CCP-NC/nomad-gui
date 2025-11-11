@@ -16,8 +16,8 @@ export function getLabel<T extends AbstractProperty>(
 
 export function getPropertyLabel(name: string, def?: MDef): string {
   // Use label from annotations if one is given
-  const labelAnnotation = def?.m_annotations?.display?.label
-  const eln = def?.m_annotations?.eln
+  const labelAnnotation = def?.m_annotations?.display?.[0].label
+  const eln = def?.m_annotations?.eln?.[0]
   if (labelAnnotation) {
     if (typeof labelAnnotation === 'string') {
       return labelAnnotation

@@ -1,5 +1,6 @@
-import {render, screen, waitFor} from '@testing-library/react'
+import {fireEvent, render, screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import {act} from 'react'
 import {useDebounce} from 'react-use'
 import {vi} from 'vitest'
 
@@ -20,7 +21,7 @@ function combinedValidate(
   | {error: string; value?: string | undefined; values?: string[]}
   | {error?: string; value: string | undefined; values?: string[]}
 function combinedValidate(value: number | string | undefined) {
-  const annotations = {eln: {minValue: 5, maxValue: 20}}
+  const annotations = {eln: [{minValue: 5, maxValue: 20}]}
   if (value === undefined) {
     return createNumberValidate<number>(annotations)(
       undefined as unknown as number,
@@ -104,6 +105,21 @@ describe('Numeral', () => {
     render(<Numeral editable value={1} onChange={handleChange} />)
     const input = screen.getByDisplayValue('1') as HTMLInputElement
     await userEvent.type(input, '{backspace}{enter}')
+    expect(handleChange).toHaveBeenLastCalledWith(undefined)
+  })
+  it('does not fire onChange if value did not change', async () => {
+    const handleChange = vi.fn()
+    render(<Numeral editable value={1} onChange={handleChange} />)
+    const input = screen.getByDisplayValue('1')
+    act(() => fireEvent.blur(input))
+    await userEvent.type(input, '{enter}')
+    expect(handleChange).not.toHaveBeenCalled()
+  })
+  it('handles pure whitespace correctly', async () => {
+    const handleChange = vi.fn()
+    render(<Numeral editable value={1} onChange={handleChange} />)
+    const input = screen.getByDisplayValue('1')
+    await userEvent.type(input, '{backspace}{space}{enter}')
     expect(handleChange).toHaveBeenLastCalledWith(undefined)
   })
   it('calls onChange after debounce', async () => {

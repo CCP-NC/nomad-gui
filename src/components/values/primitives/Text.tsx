@@ -111,6 +111,7 @@ export default function Text({
 
   const handleSubmit = useCallback(() => {
     const value = inputValueRef.current
+    // We only submit if the value actually changed
     if (inputValueRef.current !== latestValue.current) {
       onChange?.(value === '' ? undefined : value)
     }

@@ -1,7 +1,7 @@
 import {screen, waitFor} from '@testing-library/react'
 import {expect, it, vi} from 'vitest'
 
-import * as useViewWriteAbilities from '../../hooks/useViewWriteAbilities'
+import * as useViewWriteAbilities from '../../hooks/usePermissions'
 import {GraphResponse} from '../../models/graphResponseModels'
 import * as api from '../../utils/api'
 import {

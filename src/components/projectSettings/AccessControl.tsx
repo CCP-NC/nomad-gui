@@ -290,24 +290,24 @@ export default function AccessControl({
               onClear={() => setGlobalFilter('')}
             />
           }
-          primaryActions={[
-            <Button
-              key='add-user'
-              variant='contained'
-              onClick={() => setOpenUserDialog(true)}
-              startIcon={<PersonIcon />}
-            >
-              Add User
-            </Button>,
-            <Button
-              key='add-group'
-              variant='contained'
-              onClick={() => setOpenGroupDialog(true)}
-              startIcon={<GroupIcon />}
-            >
-              Add Group
-            </Button>,
-          ]}
+          primaryActions={
+            <>
+              <Button
+                variant='contained'
+                onClick={() => setOpenUserDialog(true)}
+                startIcon={<PersonIcon />}
+              >
+                Add User
+              </Button>
+              <Button
+                variant='contained'
+                onClick={() => setOpenGroupDialog(true)}
+                startIcon={<GroupIcon />}
+              >
+                Add Group
+              </Button>
+            </>
+          }
         ></TableActions>
         <MaterialReactTable table={table} />
         <AddUserDialog

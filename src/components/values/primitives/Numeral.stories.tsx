@@ -30,11 +30,13 @@ const defaultArgs = {
 
 const validateAnnotations = {
   annotations: {
-    eln: {
-      component: 'NumberEditQuantity',
-      minValue: 0,
-      maxValue: 10,
-    },
+    eln: [
+      {
+        component: 'NumberEditQuantity',
+        minValue: 0,
+        maxValue: 10,
+      },
+    ],
   },
 }
 

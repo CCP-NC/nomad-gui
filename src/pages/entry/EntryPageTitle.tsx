@@ -1,43 +1,36 @@
 import {
   Button,
-  Checkbox,
   FormControl,
-  FormControlLabel,
-  FormGroup,
   InputLabel,
   MenuItem,
   Select,
   SelectChangeEvent,
 } from '@mui/material'
-import {useCallback, useState} from 'react'
+import {useState} from 'react'
 
-import EditStatus from '../../components/archive/EditStatus'
+import EditRedo from '../../components/archive/EditRedo'
+import EditSave from '../../components/archive/EditSave'
+import EditUndo from '../../components/archive/EditUndo'
+import PreviewButton from '../../components/archive/PreviewButton'
 import {GoToIcon} from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
 import {PageTitle, PageTitleProps} from '../../components/page/Page'
 import Link from '../../components/routing/Link'
 import useRoute from '../../components/routing/useRoute'
-import useSearch from '../../components/routing/useSearch'
 import {TableActions} from '../../components/table/TableActions'
-import useViewWriteAbilities from '../../hooks/useViewWriteAbilities'
+import usePermissions from '../../hooks/usePermissions'
 import useEntry from './EntryContext'
-import entryRoute from './entryRoute'
 
 export default function EntryPageTitle(props: PageTitleProps) {
-  const {url, navigate} = useRoute()
+  const {url} = useRoute()
   const {isPage} = useSelect()
-  const {canWrite} = useViewWriteAbilities()
+  const {canWrite} = usePermissions()
   const {index} = useEntry()
-  const {preview} = useSearch(entryRoute)
   const [layout, setLayout] = useState('Default')
 
   const handleChangeLayout = (event: SelectChangeEvent) => {
     setLayout(event.target.value)
   }
-
-  const handlePreviewChange = useCallback(() => {
-    navigate({searchUpdates: {preview: preview ? undefined : true}})
-  }, [navigate, preview])
 
   const editable = canWrite && isPage
   const mainfileUrl = url({
@@ -59,17 +52,10 @@ export default function EntryPageTitle(props: PageTitleProps) {
     </FormControl>,
   ]
   if (editable) {
-    actions.push(
-      <FormGroup key='preview'>
-        <FormControlLabel
-          control={
-            <Checkbox checked={!!preview} onChange={handlePreviewChange} />
-          }
-          label='Preview'
-        />
-      </FormGroup>,
-    )
-    actions.push(<EditStatus />)
+    actions.push(<PreviewButton />)
+    actions.push(<EditUndo />)
+    actions.push(<EditRedo />)
+    actions.push(<EditSave />)
   }
   actions.push(
     <Button

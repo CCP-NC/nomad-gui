@@ -59,27 +59,29 @@ export default function EntryPage() {
       maxWidth='1400px'
       navigation={
         <Nav>
-          {isPage && (
-            <NavItem
-              label='overview'
-              selected={tab === 'overview'}
-              highlighted={tab === 'overview'}
-              component={Link}
-              to={url({path: ''})}
+          <NavItem container expandable expanded sx={{mx: 1}}>
+            {isPage && (
+              <NavItem
+                label='overview'
+                selected={tab === 'overview'}
+                highlighted={tab === 'overview'}
+                component={Link}
+                to={url({path: ''})}
+              />
+            )}
+            <EntryArchiveNav2
+              label='archive'
+              expanded={tab !== 'archive' ? false : undefined}
+              selected={tab === 'archive'}
             />
-          )}
-          <EntryArchiveNav2
-            label='archive'
-            expanded={tab !== 'archive' ? false : undefined}
-            selected={tab === 'archive'}
-          />
-          <NavItem
-            label='logs'
-            selected={tab === 'logs'}
-            highlighted={tab === 'logs'}
-            component={Link}
-            to={url({path: 'logs'})}
-          />
+            <NavItem
+              label='logs'
+              selected={tab === 'logs'}
+              highlighted={tab === 'logs'}
+              component={Link}
+              to={url({path: 'logs'})}
+            />
+          </NavItem>
           <Divider />
           <EntryNavAbout entry={index} />
           <Divider />

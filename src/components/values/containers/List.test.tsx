@@ -13,7 +13,7 @@ describe('List', () => {
     it('renders all items non editable', () => {
       render(
         <List
-          variant={variant as ListProps['variant']}
+          direction={variant as ListProps['direction']}
           value={['one', 'two']}
           renderValue={() => <Text />}
         />,
@@ -21,15 +21,28 @@ describe('List', () => {
       expect(screen.getByText('one')).toBeInTheDocument()
       expect(screen.getByText('two')).toBeInTheDocument()
     })
-    it('renders without value', () => {
-      render(<List value={undefined} renderValue={() => <Text />} />)
+    it('renders placeholder when the value is undefined', () => {
+      render(
+        <List
+          value={undefined}
+          placeholder='no value'
+          renderValue={() => <Text />}
+        />,
+      )
+      expect(screen.getByText('no value')).toBeInTheDocument()
+    })
+    it('renders placeholder when the list is empty', () => {
+      render(
+        <List value={[]} placeholder='no value' renderValue={() => <Text />} />,
+      )
+      expect(screen.getByText('no value')).toBeInTheDocument()
     })
     it.each([['with error'], ['without error']])(
       'renders all control elements %s',
       (description) => {
         render(
           <List
-            variant={variant as ListProps['variant']}
+            direction={variant as ListProps['direction']}
             label='Label'
             helperText='Helper text'
             error={description === 'with error'}
@@ -51,7 +64,7 @@ describe('List', () => {
     it('shows label, but not helper text on non editable', () => {
       render(
         <List
-          variant={variant as ListProps['variant']}
+          direction={variant as ListProps['direction']}
           label='Label'
           helperText='Helper text'
           value={[]}
@@ -64,7 +77,7 @@ describe('List', () => {
     it('shows helper text, but does not pass it to items', () => {
       render(
         <List
-          variant={variant as ListProps['variant']}
+          direction={variant as ListProps['direction']}
           label='Label'
           helperText='Helper text'
           editable
@@ -79,7 +92,7 @@ describe('List', () => {
       const handleChange = vi.fn()
       render(
         <List
-          variant={variant as ListProps['variant']}
+          direction={variant as ListProps['direction']}
           value={['one', 'two']}
           onChange={handleChange}
           editable
@@ -95,7 +108,7 @@ describe('List', () => {
       const handleChange = vi.fn()
       render(
         <List
-          variant={variant as ListProps['variant']}
+          direction={variant as ListProps['direction']}
           value={['one', 'two']}
           onChange={handleChange}
           editable
@@ -104,7 +117,7 @@ describe('List', () => {
           placeholder='placeholder'
         />,
       )
-      const addButton = screen.getByRole('button', {name: 'add item'})
+      const addButton = screen.getByTestId('AddCircleIcon')
       await userEvent.click(addButton)
       expect(handleChange).toHaveBeenCalledWith(['one', 'two', ''])
     })
@@ -112,7 +125,7 @@ describe('List', () => {
       const handleChange = vi.fn()
       render(
         <List
-          variant={variant as ListProps['variant']}
+          direction={variant as ListProps['direction']}
           value={['one', 'two']}
           onChange={handleChange}
           editable
@@ -129,7 +142,7 @@ describe('List', () => {
       const handleChange = vi.fn()
       render(
         <List
-          variant={variant as ListProps['variant']}
+          direction={variant as ListProps['direction']}
           value={['one', 'two']}
           onChange={handleChange}
           editable

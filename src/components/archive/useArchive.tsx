@@ -11,7 +11,12 @@ import {
   UploadResponse,
 } from '../../models/graphResponseModels'
 import useEntryRouteData from '../../pages/entry/useEntryRouteData'
-import {Property, Section, resolveRef} from '../../utils/metainfo'
+import {
+  Property,
+  Section,
+  resolveRef,
+  subSectionMDef,
+} from '../../utils/metainfo'
 import {assert} from '../../utils/utils'
 import {getIndexedKey} from '../routing/loader'
 
@@ -242,7 +247,7 @@ export class Archive {
     assert(!this.loading)
     const oldValue = this.applyAndDispatchValue(path, value)
 
-    // translate the change into an ArchiveChange and keep the change in
+    // Translate the change into an ArchiveChange and keep the change in
     // this.changes and this.changeStack
     let change
     if (index !== undefined) {
@@ -306,8 +311,9 @@ export class Archive {
 
     // Special handling for fullStorage
     const lastKey = keys.splice(-1)[0]
+
     // @ts-expect-error the full storage layout is not defined
-    if (current[lastKey]?.m_value) current = current[lastKey]?.m_value
+    if (current?.[lastKey]?.m_value) current = current?.[lastKey]?.m_value
 
     return current as T | undefined
   }
@@ -486,7 +492,7 @@ export class Archive {
         const [key, index] = getIndexedKey(requestKey)
         const pathForCurrentKey = path ? `${path}/${key}` : key
         const propertyDefinition = m_def.all_properties[key]
-        const childIsSubSection = propertyDefinition?.m_def === 'SubSection'
+        const childIsSubSection = propertyDefinition?.m_def === subSectionMDef
         const childIsRepeatingSubSection =
           childIsSubSection && propertyDefinition?.repeats
         const indexed = index !== undefined && childIsSubSection
@@ -886,9 +892,10 @@ export function useChangedArchives() {
 
 export type ArchiveChanges = {
   changeStack: ArchiveChangeWithOldValue[]
+  redoStack: ArchiveChangeWithOldValue[]
   clearChangeStack: () => void
-  // undo: () => void,
-  // redo: () => void,
+  undo: () => void
+  redo: () => void
 }
 
 /**
@@ -900,9 +907,13 @@ export function useArchiveChanges() {
   const [changeStack, setChangeStack] = useState<ArchiveChangeWithOldValue[]>([
     ...archive.changeStack,
   ])
+  const [redoStack, setRedoStack] = useState<ArchiveChangeWithOldValue[]>([
+    ...archive.redoStack,
+  ])
 
   const handleChange = useCallback(() => {
     setChangeStack([...archive.changeStack])
+    setRedoStack([...archive.redoStack])
   }, [archive])
 
   useMemo(() => {
@@ -913,9 +924,20 @@ export function useArchiveChanges() {
     archive.clearChangeStack()
   }, [archive])
 
+  const undo = useCallback(() => {
+    archive.undo()
+  }, [archive])
+
+  const redo = useCallback(() => {
+    archive.redo()
+  }, [archive])
+
   return {
     changeStack,
+    redoStack,
     clearChangeStack,
+    undo,
+    redo,
   } satisfies ArchiveChanges
 }
 

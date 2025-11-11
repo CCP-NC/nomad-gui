@@ -1,16 +1,23 @@
 import {LocalizationProvider} from '@mui/x-date-pickers'
 import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFnsV3'
-import {render, screen} from '@testing-library/react'
+import {render, screen, waitFor} from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import dayjs from 'dayjs'
 import {PropsWithChildren} from 'react'
 import {describe, expect, it} from 'vitest'
 
-import {CustomType, EnumType, PythonType, Quantity} from '../../utils/metainfo'
+import {
+  CustomType,
+  EnumType,
+  PythonType,
+  Quantity,
+  quantityMDef,
+} from '../../utils/metainfo'
 import QuantityValue from './QuantityValue'
 
 describe('QuantityValue', () => {
   const defaultQuantity: Omit<Quantity, 'type'> = {
-    m_def: 'Quantity',
+    m_def: quantityMDef,
     name: 'test_quantity',
     shape: [],
   }
@@ -27,89 +34,444 @@ describe('QuantityValue', () => {
     ),
   }
 
-  it.each([
-    [
-      'type string',
-      {
-        ...defaultQuantity,
-        type: pythonType('str'),
-      },
-      'test',
-      'test',
-    ],
-    [
-      'type float',
-      {
-        ...defaultQuantity,
-        type: pythonType('float'),
-      },
-      1.87,
-      '1.87',
-    ],
-    [
-      'type int',
-      {
-        ...defaultQuantity,
-        type: pythonType('int'),
-      },
-      42,
-      '42',
-    ],
-    [
-      'type int with annotations',
-      {
-        ...defaultQuantity,
-        type: pythonType('int'),
-        m_annotations: {
-          eln: {
-            component: 'NumberEditQuantity',
-            minValue: 0,
-            maxValue: 10,
-          },
-        },
-      },
-      22,
-      '22',
-    ],
-    [
-      'type bool',
-      {
-        ...defaultQuantity,
-        type: pythonType('bool'),
-      },
-      true,
-      'true',
-    ],
-    [
-      'type datetime',
-      {
-        ...defaultQuantity,
-        type: {
-          type_kind: 'custom',
-          type_data: 'nomad.metainfo.data_type.Datetime',
-        } as CustomType,
-      },
-      '2021-01-01T10:00:00Z',
-      dayjs('2021-01-01T10:00:00Z').format('DD/MM/YYYY hh:mm A'),
-    ],
-  ])(
-    'renders quantity with %s',
-    (description, quantity: Quantity, value, expected) => {
+  describe('float', () => {
+    it.each([
+      ['valid', 1.87, undefined, '1.87'],
+      ['null', null, undefined, 'no value'],
+      ['undefined', undefined, undefined, 'no value'],
+      ['zero', 0, undefined, '0'],
+      ['valid with unit', 1.87, 'm', '1.87'],
+      ['null with unit', null, 'm', 'no value'],
+      ['undefined with unit', undefined, 'm', 'no value'],
+      ['zero with unit', 0, 'm', '0'],
+    ])('renders %s', (description, value, unit, expectedValue) => {
       render(
-        <QuantityValue quantityDef={quantity} value={value} />,
+        <QuantityValue
+          quantityDef={{
+            ...defaultQuantity,
+            type: pythonType('float'),
+            unit: unit,
+          }}
+          value={value}
+        />,
+        renderOptions,
+      )
+      expect(screen.getByText(expectedValue)).toBeInTheDocument()
+      if (unit) {
+        expect(screen.getByDisplayValue(unit)).toBeInTheDocument()
+      }
+    })
+    it.each([
+      ['without unit', undefined],
+      ['with unit', 'm'],
+    ])('validates %s', async (description, unit) => {
+      const user = userEvent.setup()
+      render(
+        <QuantityValue
+          quantityDef={{
+            ...defaultQuantity,
+            type: pythonType('float'),
+            unit: unit,
+            m_annotations: {
+              eln: [
+                {
+                  component: 'NumberEditQuantity',
+                  minValue: 0,
+                  maxValue: 10,
+                },
+              ],
+            },
+          }}
+          value={5}
+          editable
+        />,
+        renderOptions,
+      )
+
+      // Initial value should be displayed
+      const input = screen.getByDisplayValue('5')
+      expect(input).toBeInTheDocument()
+
+      // Change value to be above max
+      await user.clear(input)
+      await user.type(input, '15')
+
+      // Error message should be shown
+      await waitFor(() => {
+        expect(
+          screen.getByText(/Value must be at most 10/i),
+        ).toBeInTheDocument()
+      })
+
+      // Correct the value to be within bounds
+      await user.clear(input)
+      await user.type(input, '7')
+
+      // Error message should disappear
+      await waitFor(() => {
+        expect(
+          screen.queryByText(/Value must be at most 10/i),
+        ).not.toBeInTheDocument()
+      })
+    })
+    it('non-editable with annotation', () => {
+      render(
+        <QuantityValue
+          quantityDef={{
+            ...defaultQuantity,
+            type: pythonType('float'),
+            m_annotations: {
+              eln: [
+                {
+                  component: 'NumberEditQuantity',
+                },
+              ],
+            },
+          }}
+          value={1.87}
+        />,
+        renderOptions,
+      )
+      expect(screen.getByText('1.87')).toBeInTheDocument()
+    })
+    it('editable with annotation', () => {
+      render(
+        <QuantityValue
+          quantityDef={{
+            ...defaultQuantity,
+            type: pythonType('float'),
+            m_annotations: {
+              eln: [
+                {
+                  component: 'NumberEditQuantity',
+                },
+              ],
+            },
+          }}
+          value={1.87}
+          editable
+        />,
+        renderOptions,
+      )
+      expect(screen.getByDisplayValue('1.87')).toBeInTheDocument()
+    })
+    it('editable with unit and annotation', () => {
+      render(
+        <QuantityValue
+          quantityDef={{
+            ...defaultQuantity,
+            type: pythonType('float'),
+            unit: 'm',
+            m_annotations: {
+              eln: [
+                {
+                  component: 'NumberEditQuantity',
+                },
+              ],
+            },
+          }}
+          value={1.87}
+          editable
+        />,
+        renderOptions,
+      )
+      expect(screen.getByDisplayValue('1.87')).toBeInTheDocument()
+      expect(screen.getByDisplayValue('m')).toBeInTheDocument()
+    })
+    it('editable with unit, display unit and annotation', () => {
+      render(
+        <QuantityValue
+          quantityDef={{
+            ...defaultQuantity,
+            type: pythonType('float'),
+            unit: 'm',
+            m_annotations: {
+              eln: [
+                {
+                  component: 'NumberEditQuantity',
+                  defaultDisplayUnit: 'cm',
+                },
+              ],
+            },
+          }}
+          value={1.87}
+          editable
+        />,
+        renderOptions,
+      )
+      expect(screen.getByDisplayValue('187')).toBeInTheDocument()
+      expect(screen.getByDisplayValue('cm')).toBeInTheDocument()
+    })
+  })
+
+  describe('int', () => {
+    it.each([
+      ['valid', 187, undefined, '187'],
+      ['null', null, undefined, 'no value'],
+      ['undefined', undefined, undefined, 'no value'],
+      ['zero', 0, undefined, '0'],
+      ['valid with unit', 187, 'm', '187'],
+      ['null with unit', null, 'm', 'no value'],
+      ['undefined with unit', undefined, undefined, 'no value'],
+      ['zero with unit', 0, 'm', '0'],
+    ])('%s', (description, value, unit, expectedValue) => {
+      render(
+        <QuantityValue
+          quantityDef={{
+            ...defaultQuantity,
+            type: pythonType('int'),
+            unit: unit,
+          }}
+          value={value}
+        />,
+        renderOptions,
+      )
+      expect(screen.getByText(expectedValue)).toBeInTheDocument()
+      if (unit) {
+        expect(screen.getByDisplayValue(unit)).toBeInTheDocument()
+      }
+    })
+    it('non-editable with annotation', () => {
+      render(
+        <QuantityValue
+          quantityDef={{
+            ...defaultQuantity,
+            type: pythonType('int'),
+            m_annotations: {
+              eln: [
+                {
+                  component: 'NumberEditQuantity',
+                },
+              ],
+            },
+          }}
+          value={187}
+        />,
+        renderOptions,
+      )
+      expect(screen.getByText('187')).toBeInTheDocument()
+    })
+    it('editable with annotation', () => {
+      render(
+        <QuantityValue
+          quantityDef={{
+            ...defaultQuantity,
+            type: pythonType('int'),
+            m_annotations: {
+              eln: [
+                {
+                  component: 'NumberEditQuantity',
+                },
+              ],
+            },
+          }}
+          value={187}
+          editable
+        />,
+        renderOptions,
+      )
+      expect(screen.getByDisplayValue('187')).toBeInTheDocument()
+    })
+    it('editable with unit and annotation', () => {
+      render(
+        <QuantityValue
+          quantityDef={{
+            ...defaultQuantity,
+            type: pythonType('int'),
+            unit: 'm',
+            m_annotations: {
+              eln: [
+                {
+                  component: 'NumberEditQuantity',
+                },
+              ],
+            },
+          }}
+          value={187}
+          editable
+        />,
+        renderOptions,
+      )
+      expect(screen.getByDisplayValue('187')).toBeInTheDocument()
+      expect(screen.getByDisplayValue('m')).toBeInTheDocument()
+    })
+    it('editable with unit, displayUnit and annotation', () => {
+      render(
+        <QuantityValue
+          quantityDef={{
+            ...defaultQuantity,
+            type: pythonType('int'),
+            unit: 'm',
+            m_annotations: {
+              eln: [
+                {
+                  component: 'NumberEditQuantity',
+                  defaultDisplayUnit: 'cm',
+                },
+              ],
+            },
+          }}
+          value={187}
+          editable
+        />,
+        renderOptions,
+      )
+      expect(screen.getByDisplayValue('18700')).toBeInTheDocument()
+      expect(screen.getByDisplayValue('cm')).toBeInTheDocument()
+    })
+  })
+
+  describe('string', () => {
+    it.each([
+      ['regular', 'Foo', 'Foo'],
+      ['null', null, 'no value'],
+      ['undefined', undefined, 'no value'],
+    ])('%s', (description, value, expected) => {
+      render(
+        <QuantityValue
+          quantityDef={{
+            ...defaultQuantity,
+            type: pythonType('str'),
+          }}
+          value={value}
+        />,
         renderOptions,
       )
       expect(screen.getByText(expected)).toBeInTheDocument()
-    },
-  )
+    })
+    it('non-editable with annotation', () => {
+      render(
+        <QuantityValue
+          quantityDef={{
+            ...defaultQuantity,
+            type: pythonType('str'),
+            m_annotations: {
+              eln: [
+                {
+                  component: 'TextEditQuantity',
+                },
+              ],
+            },
+          }}
+          value='Foo'
+        />,
+        renderOptions,
+      )
+      expect(screen.getByText('Foo')).toBeInTheDocument()
+    })
+    it('editable with annotation', () => {
+      render(
+        <QuantityValue
+          quantityDef={{
+            ...defaultQuantity,
+            type: pythonType('str'),
+            m_annotations: {
+              eln: [
+                {
+                  component: 'TextEditQuantity',
+                },
+              ],
+            },
+          }}
+          value='Foo'
+          editable
+        />,
+        renderOptions,
+      )
+      expect(screen.getByDisplayValue('Foo')).toBeInTheDocument()
+    })
+  })
+
+  describe('bool', () => {
+    it('plain', () => {
+      render(
+        <QuantityValue
+          quantityDef={{
+            ...defaultQuantity,
+            type: pythonType('bool'),
+          }}
+          value={true}
+        />,
+        renderOptions,
+      )
+      expect(screen.getByText('true')).toBeInTheDocument()
+    })
+    it('non-editable with annotation', () => {
+      render(
+        <QuantityValue
+          quantityDef={{
+            ...defaultQuantity,
+            type: pythonType('bool'),
+            m_annotations: {
+              eln: [
+                {
+                  component: 'BoolEditQuantity',
+                },
+              ],
+            },
+          }}
+          value={true}
+        />,
+        renderOptions,
+      )
+      expect(screen.getByText('true')).toBeInTheDocument()
+    })
+    it('editable with annotation', () => {
+      render(
+        <QuantityValue
+          quantityDef={{
+            ...defaultQuantity,
+            type: pythonType('bool'),
+            m_annotations: {
+              eln: [
+                {
+                  component: 'BoolEditQuantity',
+                },
+              ],
+            },
+          }}
+          value={true}
+          editable
+        />,
+        renderOptions,
+      )
+      expect(screen.getByDisplayValue('true')).toBeInTheDocument()
+    })
+  })
+
+  describe('datetime', () => {
+    it('plain', () => {
+      render(
+        <QuantityValue
+          quantityDef={{
+            ...defaultQuantity,
+            type: {
+              type_kind: 'custom',
+              type_data: 'nomad.metainfo.data_type.Datetime',
+            } as CustomType,
+          }}
+          value='2021-01-01T10:00:00Z'
+        />,
+        renderOptions,
+      )
+      expect(
+        screen.getByText(
+          dayjs('2021-01-01T10:00:00Z').format('DD/MM/YYYY hh:mm A'),
+        ),
+      ).toBeInTheDocument()
+    })
+  })
+
   it('renders AuthorEditQuantity with manual entry', () => {
     const authorQuantity: Quantity = {
       ...defaultQuantity,
       type: {type_kind: 'Author', type_data: 'Author'},
       m_annotations: {
-        eln: {
-          component: 'AuthorEditQuantity',
-        },
+        eln: [
+          {
+            component: 'AuthorEditQuantity',
+          },
+        ],
       },
     }
     const authorValue = {
@@ -132,9 +494,11 @@ describe('QuantityValue', () => {
       ...defaultQuantity,
       type: {type_kind: 'User', type_data: 'User'},
       m_annotations: {
-        eln: {
-          component: 'AuthorEditQuantity',
-        },
+        eln: [
+          {
+            component: 'AuthorEditQuantity',
+          },
+        ],
       },
     }
     const authorValue = {
@@ -159,9 +523,11 @@ describe('QuantityValue', () => {
       ...defaultQuantity,
       type: {type_kind: 'enum', type_data: ['option1', 'option2', 'option3']},
       m_annotations: {
-        eln: {
-          component: 'AutocompleteEditQuantity',
-        },
+        eln: [
+          {
+            component: 'AutocompleteEditQuantity',
+          },
+        ],
       },
     }
     const value = 'option2'
@@ -179,9 +545,11 @@ describe('QuantityValue', () => {
         type_data: [],
       } as EnumType,
       m_annotations: {
-        eln: {
-          component: 'AutocompleteEditQuantity',
-        },
+        eln: [
+          {
+            component: 'AutocompleteEditQuantity',
+          },
+        ],
       },
     }
     render(

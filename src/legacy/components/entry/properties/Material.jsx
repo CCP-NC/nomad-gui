@@ -298,7 +298,7 @@ const MaterialTabs = React.memo(({value, onChange, node}) => {
           <Divider />
         </Grid2>
         <Grid2 item size={6}>
-          <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/elements`}}/>
+          <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/elements`, direction: 'horizontal'}}/>
         </Grid2>
         <Grid2 item size={3}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/n_elements`}}/>

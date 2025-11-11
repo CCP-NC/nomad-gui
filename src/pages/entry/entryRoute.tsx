@@ -37,7 +37,7 @@ export const archiveRoute: Route<MSectionRequest, MSectionResponse> = {
   path: '*',
   routeId: 'archive',
   // The request is formulated based on the URL. If the archive already has the data, no
-  // request is returned which disabled the API call
+  // request is returned which disables the API call
   request: (match, fullMatch, index) => {
     const path = match.path
     const request: MSectionRequest = {}

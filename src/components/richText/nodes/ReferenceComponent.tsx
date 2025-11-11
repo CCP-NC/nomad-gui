@@ -29,7 +29,7 @@ import {
 import {ErrorBoundary} from 'react-error-boundary'
 
 import {MDefResponse} from '../../../models/graphResponseModels'
-import {Quantity} from '../../../utils/metainfo'
+import {Quantity, quantityMDef, subSectionMDef} from '../../../utils/metainfo'
 import {JSONValue, SxProps} from '../../../utils/types'
 import QuantityValue from '../../archive/QuantityValue'
 import {useArchiveProperty} from '../../archive/useArchive'
@@ -78,7 +78,7 @@ function Reference({
 
   if (!resolvedSection || resolvedSection.value === undefined) {
     return <div>Unresolved reference</div>
-  } else if (resolvedSection.def?.m_def === 'SubSection') {
+  } else if (resolvedSection.def?.m_def === subSectionMDef) {
     if (inline) {
       return (
         <span>{getPropertyLabel(resolvedSection.def?.name as string)}</span>
@@ -96,7 +96,7 @@ function Reference({
         />
       )
     }
-  } else if (resolvedSection.def?.m_def === 'Quantity') {
+  } else if (resolvedSection.def?.m_def === quantityMDef) {
     if (
       inline &&
       resolvedSection.def?.shape &&

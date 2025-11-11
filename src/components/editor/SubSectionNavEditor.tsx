@@ -1,5 +1,6 @@
 import {Box, IconButton, Skeleton, Typography} from '@mui/material'
-import {MouseEventHandler, useCallback, useMemo, useState} from 'react'
+import {useCallback, useMemo} from 'react'
+import {atom, useRecoilState} from 'recoil'
 
 import Link from '../../components/routing/Link'
 import {MSectionResponse} from '../../models/graphResponseModels'
@@ -11,11 +12,16 @@ import {ArchiveProperty, useArchiveProperty} from '../archive/useArchive'
 import useSubSectionPath from '../archive/useSubSectionPath'
 import {showArchiveProperty} from '../archive/utils'
 import {LayoutItem} from '../layout/Layout'
-import {AddIcon, RemoveIcon} from '../misc/icons'
+import {AddCircleIcon, RemoveIcon} from '../misc/icons'
 import NavItem from '../navigation/NavItem'
 import {routesEqual} from '../routing/normalizeRoute'
 import useRoute from '../routing/useRoute'
 import {AbstractProperty, getLabel} from './PropertyEditor'
+
+const expandedSectionsState = atom({
+  key: `expandedSections`,
+  default: new Set<string>(),
+})
 
 function SubSectionNavComponent({
   label,
@@ -28,10 +34,13 @@ function SubSectionNavComponent({
   editable?: boolean
   forceExpand?: boolean
 }) {
-  const {url, fullMatch} = useRoute()
+  const {url, navigate, fullMatch} = useRoute()
   const {value, getDefinition, change, path} = property
   const definition = useMemo(() => getDefinition(), [getDefinition])
   const repeats = definition?.repeats
+  const [expandedSections, setExpandedSections] = useRecoilState(
+    expandedSectionsState,
+  )
 
   const entryRouteIndex = useMemo(() => {
     const entryRouteIndex = fullMatch.findIndex((part) =>
@@ -48,9 +57,9 @@ function SubSectionNavComponent({
       .filter((part, index) => index <= entryRouteIndex)
       .map((part) => part.path)
       .join('/') + '/archive'
+  const sectionPath = `${archivePath}/${path}`
+  const expanded = expandedSections.has(sectionPath)
 
-  // TODO implement remove and add
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleRemove = useCallback(
     (event: React.MouseEvent<HTMLSpanElement>, index?: number) => {
       event.stopPropagation()
@@ -73,10 +82,8 @@ function SubSectionNavComponent({
     [repeats, change, value],
   )
 
-  // TODO implement remove and add
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const handleAdd = useCallback<MouseEventHandler<HTMLSpanElement>>(
-    (event) => {
+  const handleAdd = useCallback(
+    (event: React.MouseEvent<HTMLElement>, path: string) => {
       // TODO the definition might not be available. With an improved
       // useArchive implementation, it might still be just a references and
       // we might still need to explicitly fetch to actual definition.
@@ -97,45 +104,55 @@ function SubSectionNavComponent({
       } else {
         change('upsert', newSubSectionData)
       }
+      navigate({path: path})
     },
-    [repeats, change, value, getDefinition],
+    [repeats, change, value, getDefinition, navigate],
   )
 
-  const [expanded, setExpanded] = useState(false)
   const handleExpand = useCallback(() => {
-    setExpanded((expanded) => !expanded)
-  }, [])
+    setExpandedSections((old) => {
+      if (expanded) {
+        const newSet = new Set(old)
+        newSet.delete(sectionPath)
+        return newSet
+      } else {
+        return new Set(old).add(sectionPath)
+      }
+    })
+  }, [expanded, sectionPath, setExpandedSections])
 
   if (repeats) {
     assert(value === undefined || Array.isArray(value))
     const subSections = value || []
+    const newSectionPath = `${sectionPath}/${subSections.length}`
+    const empty = subSections.length === 0
+
     return (
       <NavItem
+        disabled={empty}
         label={label}
         variant='wide'
         expandable
-        expanded={forceExpand || expanded}
+        expanded={empty ? false : forceExpand || expanded}
         onToggle={handleExpand}
-        onSelect={handleExpand}
+        onSelect={
+          subSections.length == 1
+            ? () => {
+                navigate({path: `${sectionPath}/0`})
+              }
+            : handleExpand
+        }
         actions={
           editable && (
             <IconButton
-              component='span'
               size='small'
-              onClick={handleAdd}
-              aria-label='add'
-              title='add'
+              onClick={(event) => handleAdd(event, newSectionPath)}
             >
-              <AddIcon />
+              <AddCircleIcon />
             </IconButton>
           )
         }
-        sx={{
-          margin: -1,
-          '& .NavItem-button': {
-            paddingX: 1.5,
-          },
-        }}
+        sx={{my: -1}}
       >
         {(forceExpand || expanded) && (
           <Box
@@ -146,7 +163,7 @@ function SubSectionNavComponent({
               marginBottom: 1,
             }}
           >
-            {subSections.length === 0 ? (
+            {empty ? (
               <Typography
                 sx={(theme) => ({
                   marginLeft: 6,
@@ -169,20 +186,17 @@ function SubSectionNavComponent({
                   actions={
                     editable && (
                       <IconButton
-                        component='span'
                         size='small'
                         onClick={(event) => handleRemove(event, index)}
-                        aria-label='remove'
-                        title='remove'
                       >
                         <RemoveIcon />
                       </IconButton>
                     )
                   }
                   sx={{
-                    margin: -1,
+                    my: -1,
                     '& .NavItem-button': {
-                      paddingLeft: 6,
+                      paddingLeft: 5,
                     },
                   }}
                 />
@@ -201,36 +215,21 @@ function SubSectionNavComponent({
       expandable={false}
       expanded={false}
       component={Link}
-      to={url({path: `${archivePath}/${path}`})}
+      to={url({path: sectionPath})}
       variant='wide'
-      sx={{
-        margin: -1,
-        '& .NavItem-button': {
-          paddingX: 1.5,
-        },
-      }}
+      sx={{my: -1}}
       actions={
         editable &&
         (value !== undefined ? (
-          <IconButton
-            component='span'
-            size='small'
-            onClick={handleRemove}
-            aria-label='remove'
-            title='remove'
-          >
+          <IconButton size='small' onClick={handleRemove}>
             <RemoveIcon />
           </IconButton>
         ) : (
           <IconButton
-            component='span'
             size='small'
-            onClick={handleAdd}
-            aria-label='add'
-            title='add'
-            sx={{pointerEvents: 'auto'}}
+            onClick={(event) => handleAdd(event, sectionPath)}
           >
-            <AddIcon />
+            <AddCircleIcon />
           </IconButton>
         ))
       }
