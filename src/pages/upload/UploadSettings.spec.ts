@@ -8,6 +8,7 @@ import {
   UploadsRestApi,
   logout,
   setStorageForUser,
+  testLoginCard,
 } from '../../utils/e2e.helper'
 
 test.use({storageState: users['user1'].authFile})
@@ -158,14 +159,15 @@ test('Settings accessibility', async ({page, browserName}) => {
 
     await page.goto(`/uploads/${uploadId}/settings`)
     // Private route → guest sees login card
-    await expect(page.getByTestId('login-card')).toBeVisible()
-    await expect(page.getByTestId('login-button')).toBeVisible()
-    await expect(page.getByText(/sign in to view\s+projects/i)).toBeVisible()
+    await testLoginCard(page, 'projects')
 
     await setStorageForUser(page, 'user1')
 
     await page.goto(`/uploads/${uploadId}`)
-    await expect(page.getByRole('link', {name: 'settings'})).not.toBeVisible()
+    const pageMenu = page.locator('[class*="Page-navigationColumn"]')
+    await expect(
+      pageMenu.getByRole('link', {name: 'settings'}),
+    ).not.toBeVisible()
 
     await page.goto(`/uploads/${uploadId}/settings`)
     // Authenticated → the settings page renders

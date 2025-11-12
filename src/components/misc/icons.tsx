@@ -104,6 +104,7 @@ import ReplayIcon from '@mui/icons-material/Replay'
 import SaveIcon from '@mui/icons-material/Save'
 import SearchIcon from '@mui/icons-material/Search'
 import SendIcon from '@mui/icons-material/Send'
+import SettingsIcon from '@mui/icons-material/Settings'
 import ShareIcon from '@mui/icons-material/Share'
 import ShortcutIcon from '@mui/icons-material/Shortcut'
 import StopIcon from '@mui/icons-material/Stop'
@@ -162,11 +163,11 @@ const SectionIcon = DataObjectOutlinedIcon
 const SharedIcon = VisibilityIcon
 const SharedIcon2 = SupervisedUserCircleIcon
 const SuccessIcon = CheckIcon
+const TransferIcon = SendIcon
 const UnknownIcon = QuestionMarkIcon
 const UnlinkedIcon = LinkOffIcon
 const UnlockedIcon = LockOpenIcon
 const ViewIcon = VisibilityIcon
-const TransferIcon = SendIcon
 
 // Custom icons (sorted)
 function ToggleColorModeIcon() {
@@ -248,9 +249,9 @@ export {
   ImageIcon,
   InfoIcon,
   KeyboardArrowDownIcon,
-  LaunchIcon,
   LabelIcon,
   LabelOffIcon,
+  LaunchIcon,
   LinkedIcon,
   LinkIcon,
   LockedIcon,
@@ -273,6 +274,7 @@ export {
   ParentDirectoryIcon,
   PersonIcon,
   PinIcon,
+  PlayArrowIcon,
   PrivateIcon,
   PrivateIcon2,
   ProcessingIcon,
@@ -289,16 +291,19 @@ export {
   SaveIcon,
   SearchIcon,
   SectionIcon,
+  SettingsIcon,
   SharedIcon,
   SharedIcon2,
   ShareIcon,
   ShortcutIcon,
+  StopIcon,
   SubscriptIcon,
   SuccessIcon,
   SuperscriptIcon,
   TableRowsIcon,
   TextFormatIcon,
   ToggleColorModeIcon,
+  TransferIcon,
   UndoIcon,
   UnknownIcon,
   UnlinkedIcon,
@@ -308,7 +313,4 @@ export {
   ViewListIcon,
   VisibleIcon,
   WarningIcon,
-  PlayArrowIcon,
-  StopIcon,
-  TransferIcon,
 }

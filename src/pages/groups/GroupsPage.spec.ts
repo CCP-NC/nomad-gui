@@ -2,7 +2,7 @@ import {Page, expect, test} from '@playwright/test'
 
 import {UserGroupEdit} from '../../models/userGroupEditRequestModels'
 import {users} from '../../utils/e2e.data'
-import {GroupsRestApi} from '../../utils/e2e.helper'
+import {GroupsRestApi, testHeading, testLoginCard} from '../../utils/e2e.helper'
 
 const rawTestGroupsData: UserGroupEdit[] = [
   {group_name: 'Group 123', members: ['user1', 'user2', 'user3']},
@@ -107,22 +107,16 @@ async function testDeleteGroup135(page: Page) {
 test.describe(() => {
   test.use({storageState: {cookies: [], origins: []}})
   test('Groups page for guest', async ({page}) => {
-    // Groups route is private -> guest sees the login card inside the app
-    await expect(page.getByTestId('login-card')).toBeVisible()
-    await expect(page.getByTestId('login-button')).toBeVisible()
-    await expect(page.getByText(/sign in to view\s+groups/i)).toBeVisible()
-    await expect(
-      page.getByRole('heading', {level: 1, name: 'Groups'}),
-    ).toHaveCount(0)
+    // Private route → guest sees login card
+    await testLoginCard(page, 'groups')
+    await testHeading(page, 1, 'Groups', 'hidden')
   })
 })
 
 test.describe(() => {
   test.use({storageState: users['user0'].authFile})
   test('Groups page for user0', async ({page}) => {
-    await expect(
-      page.getByRole('heading', {level: 1, name: 'Groups'}),
-    ).toBeVisible()
+    await testHeading(page, 1, 'Groups')
 
     const groupsTable = page.getByRole('table')
     await expect(groupsTable).toBeVisible()
@@ -141,9 +135,7 @@ test.describe(() => {
 test.describe('Groups (logged-in read-only user)', () => {
   test.use({storageState: users['user0'].authFile})
   test('Groups page for logged in user', async ({page}) => {
-    await expect(
-      page.getByRole('heading', {level: 1, name: 'Groups'}),
-    ).toBeVisible()
+    await testHeading(page, 1, 'Groups')
     await expect(
       page.getByRole('button', {name: 'Create New Group'}),
     ).toBeEnabled()
@@ -167,9 +159,7 @@ test.describe('Groups (logged-in read-only user)', () => {
 test.describe(() => {
   test.use({storageState: users['user1'].authFile})
   test('Groups page for user1', async ({page}) => {
-    await expect(
-      page.getByRole('heading', {level: 1, name: 'Groups'}),
-    ).toBeVisible()
+    await testHeading(page, 1, 'Groups')
 
     const rows = page.getByRole('table').getByRole('row')
     await expect(rows).toHaveCount(4)
@@ -180,25 +170,19 @@ test.describe(() => {
     await expect(rows.getByText('Group 234')).toHaveCount(1)
 
     await testNonEditableGroup(page, 'Group 234')
-    await expect(
-      page.getByRole('heading', {level: 1, name: 'Groups'}),
-    ).toBeVisible()
+    await testHeading(page, 1, 'Groups')
     await expect(rows).toHaveCount(4)
     await expect(rows.getByText('Group 123')).toHaveCount(1)
     await expect(rows.getByText('Group 234')).toHaveCount(0)
 
     await testEditGroup123(page)
-    await expect(
-      page.getByRole('heading', {level: 1, name: 'Groups'}),
-    ).toBeVisible()
+    await testHeading(page, 1, 'Groups')
     await expect(rows).toHaveCount(4)
     await expect(rows.getByText('Group 135')).toHaveCount(1)
     await expect(rows.getByText('Group 123')).toHaveCount(0)
 
     await testDeleteGroup135(page)
-    await expect(
-      page.getByRole('heading', {level: 1, name: 'Groups'}),
-    ).toBeVisible()
+    await testHeading(page, 1, 'Groups')
     await expect(rows).toHaveCount(3)
     await expect(rows.getByText('Group 135')).toHaveCount(0)
   })

@@ -5,6 +5,10 @@ export type User = {
   username: string
   password: string
   authFile?: string
+  fullName?: string
+  email?: string
+  affiliation?: string
+  affiliationAddress?: string
 }
 
 export type UserMap = {
@@ -27,11 +31,19 @@ export const users: UserMap = {
     username: 'user1',
     password: 'password',
     authFile: authFile('user1'),
+    fullName: 'User1FN User1LN',
+    email: 'user1@example.com',
+    affiliation: 'User1 Affiliation',
+    affiliationAddress: 'User1 Affiliation Address',
   },
   user2: {
     userId: '22222222-2222-2222-2222-222222222222',
     username: 'user2',
     password: 'password',
+    fullName: 'User2FN User2LN',
+    email: 'user2@example.com',
+    affiliation: 'User2 Affiliation',
+    affiliationAddress: 'User2 Affiliation Address',
   },
   user3: {
     userId: '33333333-3333-3333-3333-333333333333',

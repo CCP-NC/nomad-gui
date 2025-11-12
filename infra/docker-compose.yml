@@ -147,11 +147,13 @@ services:
       retries: 30
       start_period: 10s
   e2e_tests:
+    profiles: [e2e_tests]
     network_mode: host
     stdin_open: true  # -i
     tty: true         # -t
     working_dir: /app
     image: mcr.microsoft.com/playwright:v1.52.0-noble
+    container_name: nomad_guiapi_e2e_tests
     depends_on:
       rabbitmq:
         condition: service_healthy

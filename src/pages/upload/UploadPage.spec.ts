@@ -75,5 +75,7 @@ test('Project Page', async ({page}) => {
   await expect(
     page.getByRole('heading', {name: 'Feedback and Support'}),
   ).toBeVisible()
-  await expect(page.getByRole('link', {name: 'settings'})).toBeVisible()
+
+  const pageMenu = page.locator('[class*="Page-navigationColumn"]')
+  await expect(pageMenu.getByRole('link', {name: 'settings'})).toBeVisible()
 })

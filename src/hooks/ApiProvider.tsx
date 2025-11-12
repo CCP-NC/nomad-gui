@@ -2,6 +2,7 @@ import axios, {AxiosRequestConfig} from 'axios'
 import {User} from 'oidc-client-ts'
 import React, {useMemo} from 'react'
 
+import {AppToken} from '../models/appTokenModels'
 import {GraphRequest} from '../models/graphRequestModels'
 import {GraphResponse} from '../models/graphResponseModels'
 import {ENV} from '../utils/env'
@@ -225,6 +226,14 @@ export function ApiProvider({children}: React.PropsWithChildren) {
         resolveAllMDefs(response as JSONObject)
         removeInternalRefs(response as JSONObject)
         return response as GraphResponse
+      },
+      async appToken(expiresInS: number) {
+        const response = await get(
+          getUrl(`auth/app_token?expires_in=${expiresInS}`),
+          setLoading,
+          user,
+        )
+        return response as AppToken
       },
     }
   }, [user, setLoading])

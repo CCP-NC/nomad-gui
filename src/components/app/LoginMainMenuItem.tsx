@@ -12,9 +12,9 @@ import {
 import React, {useCallback, useMemo, useRef, useState} from 'react'
 import {hasAuthParams} from 'react-oidc-context'
 
-import config from '../../config'
 import useAuth from '../../hooks/useAuth'
-import {LoginIcon, LogoutIcon, ProfileIcon} from '../misc/icons'
+import {LoginIcon, LogoutIcon, ProfileIcon, SettingsIcon} from '../misc/icons'
+import useRoute from '../routing/useRoute'
 import {MainMenuItem, MainMenuItemProps} from './MainMenu'
 
 export function LoginMainMenuItem(props: Partial<MainMenuItemProps>) {
@@ -26,6 +26,7 @@ export function LoginMainMenuItem(props: Partial<MainMenuItemProps>) {
     user,
     activeNavigator,
   } = useAuth()
+  const {navigate} = useRoute()
 
   const [menuOpen, setMenuOpen] = useState(false)
   const anchorRef = useRef<HTMLElement>(null)
@@ -115,13 +116,17 @@ export function LoginMainMenuItem(props: Partial<MainMenuItemProps>) {
                     </ListItemText>
                   </MenuItem>
                   <Divider />
-                  <MenuItem
-                    href={`${config.keycloak.public_server_url}/${config.keycloak.realm_name}/account`}
-                  >
+                  <MenuItem onClick={() => navigate({path: '/users/me'})}>
                     <ListItemIcon>
                       <ProfileIcon fontSize='small' />
                     </ListItemIcon>
                     <ListItemText>Profile</ListItemText>
+                  </MenuItem>
+                  <MenuItem onClick={() => navigate({path: '/settings'})}>
+                    <ListItemIcon>
+                      <SettingsIcon fontSize='small' />
+                    </ListItemIcon>
+                    <ListItemText>Settings</ListItemText>
                   </MenuItem>
                   <MenuItem onClick={handleLogoutClick}>
                     <ListItemIcon>

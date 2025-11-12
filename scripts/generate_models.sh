@@ -21,12 +21,20 @@ convert_model() {
         npx json2ts --additionalProperties false --output "$output"
 }
 
-convert_model nomad.app.v1.models.graph.GraphRequest graphRequestModels
-convert_model nomad.app.v1.models.graph.GraphResponse graphResponseModels
-convert_model nomad.app.v1.models.groups.UserGroupQuery userGroupRequestModels
-convert_model nomad.app.v1.models.groups.UserGroupResponse userGroupResponseModels
-convert_model nomad.app.v1.models.groups.UserGroupEdit userGroupEditRequestModels
-convert_model nomad.app.v1.routers.entries.EntryEdit entryEditRequestModels
-convert_model nomad.app.v1.routers.entries.EntryEditResponse entryEditResponseModels
-convert_model nomad.app.v1.routers.info.InfoModel infoModels
-convert_model nomad.config.models.config.Config configModels
+if [ $# -eq 0 ]; then
+    convert_model nomad.app.v1.models.graph.GraphRequest graphRequestModels
+    convert_model nomad.app.v1.models.graph.GraphResponse graphResponseModels
+    convert_model nomad.app.v1.models.groups.UserGroupQuery userGroupRequestModels
+    convert_model nomad.app.v1.models.groups.UserGroupResponse userGroupResponseModels
+    convert_model nomad.app.v1.models.groups.UserGroupEdit userGroupEditRequestModels
+    convert_model nomad.app.v1.routers.entries.EntryEdit entryEditRequestModels
+    convert_model nomad.app.v1.routers.entries.EntryEditResponse entryEditResponseModels
+    convert_model nomad.app.v1.routers.auth.AppToken appTokenModels
+    convert_model nomad.app.v1.routers.info.InfoModel infoModels
+    convert_model nomad.config.models.config.Config configModels
+elif [ $# -eq 2 ]; then
+    convert_model "$1" "$2"
+else
+    echo "Usage: generate_models.sh [<model> <output-basename>]"
+    exit 1
+fi

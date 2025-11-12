@@ -12,7 +12,9 @@ import documentationRoute from './pages/documentation/documentationRoute'
 import groupsRoute from './pages/groups/groupsRoute'
 import homeRoute from './pages/home/homeRoute'
 import northRoute from './pages/north/northRoute'
+import settingsRoute from './pages/settings/settingsRoutes'
 import uploadsRoute from './pages/uploads/uploadsRoute'
+import usersRoute from './pages/users/usersRoutes'
 
 export const rootRoute = {
   routeId: 'root',
@@ -41,5 +43,7 @@ export const rootRoute = {
     {...actionsRoute, access: 'private' as const},
     {...createActionRoute, access: 'private' as const},
     {...actionInstanceRoute, access: 'private' as const},
+    {...settingsRoute, access: 'private' as const},
+    {...usersRoute, access: 'public' as const},
   ],
 }

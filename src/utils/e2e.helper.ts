@@ -287,3 +287,49 @@ export class UploadsRestApi extends BaseRestApi {
     return uploadIds
   }
 }
+
+export async function testLoginCard(page: Page, label: string) {
+  // route is private -> guest sees the login card inside the app
+  await expect(page.getByTestId('login-card')).toBeVisible()
+  await expect(page.getByTestId('login-button')).toBeVisible()
+  const regex = new RegExp(`sign in to view\\s+${label}`, 'i')
+  await expect(page.getByText(regex)).toBeVisible()
+}
+
+export async function testHeading(
+  page: Page,
+  level: number,
+  name: string,
+  state: 'visible' | 'hidden' = 'visible',
+) {
+  const heading = page.getByRole('heading', {level, name})
+  await expect(heading).toBeVisible({visible: state == 'visible'})
+}
+
+export async function testUserProfile(
+  page: Page,
+  refUser: User,
+  expectEmail = false,
+) {
+  const checkValue = async (
+    label: string,
+    value: string,
+    options?: {ignoreCase?: boolean},
+  ) => {
+    const element = page.getByLabel(label, {exact: true})
+    await expect(element).toHaveText(value, {ignoreCase: options?.ignoreCase})
+  }
+
+  await testHeading(page, 2, 'User Profile')
+
+  await checkValue('ID', refUser.userId)
+  await checkValue('Username', refUser.username)
+  if (expectEmail) {
+    await checkValue('Email', refUser.email!)
+  } else {
+    await expect(page.getByLabel('Email')).toBeHidden()
+  }
+  await checkValue('Full Name', refUser.fullName!, {ignoreCase: true})
+  await checkValue('Affiliation', refUser.affiliation!)
+  await expect(page.getByLabel('Affiliation address')).toBeVisible()
+}
