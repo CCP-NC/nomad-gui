@@ -3,10 +3,10 @@ import {readFileSync} from 'fs'
 import {basename} from 'path'
 
 import {
-  UploadProcData,
-  UploadProcDataQueryResponse,
+  UploadProcData as ProjectProcData,
+  UploadProcDataQueryResponse as ProjectProcDataQueryResponse,
 } from '../models/UploadProcDataQueryResponse'
-import {UploadResponse} from '../models/graphResponseModels'
+import {UploadResponse as ProjectResponse} from '../models/graphResponseModels'
 import {UserGroupEdit} from '../models/userGroupEditRequestModels'
 import {UserGroup, UserGroupResponse} from '../models/userGroupResponseModels'
 import {User, users} from './e2e.data'
@@ -26,7 +26,7 @@ type PostOptions = {
   params?: Params | URLSearchParams | string
 }
 
-interface uploadEdit {
+interface projectEdit {
   upload_name: string
 }
 
@@ -36,7 +36,7 @@ interface BundleRequest {
 }
 
 type GroupId = string
-type UploadId = string
+type ProjectId = string
 
 interface Credentials {
   username: string
@@ -215,27 +215,27 @@ export class GroupsRestApi extends BaseRestApi {
   }
 }
 
-export class UploadsRestApi extends BaseRestApi {
-  async getAll(): Promise<UploadProcDataQueryResponse> {
-    return this.baseGetAll(`/uploads`) as Promise<UploadProcDataQueryResponse>
+export class ProjectsRestApi extends BaseRestApi {
+  async getAll(): Promise<ProjectProcDataQueryResponse> {
+    return this.baseGetAll(`/uploads`) as Promise<ProjectProcDataQueryResponse>
   }
 
-  async create(uploadEdit: uploadEdit): Promise<UploadProcData> {
+  async create(uploadEdit: projectEdit): Promise<ProjectProcData> {
     const options = {
       params: uploadEdit as unknown as Params,
       headers: {'Content-Type': 'application/x-www-form-urlencoded'},
     }
-    return this.basePost(`/uploads`, options) as Promise<UploadProcData>
+    return this.basePost(`/uploads`, options) as Promise<ProjectProcData>
   }
 
   async postBundle(bundle: BundleRequest): Promise<void> {
     this.basePost(`uploads/bundle`, bundle)
   }
 
-  async createUpload(
-    uploadName: string,
+  async createProject(
+    projectName: string,
     files: string[],
-  ): Promise<UploadResponse> {
+  ): Promise<ProjectResponse> {
     const myHeaders = new Headers()
     myHeaders.append('Authorization', `Bearer ${this.accessToken}`)
     myHeaders.append('accept', 'application/json')
@@ -254,17 +254,17 @@ export class UploadsRestApi extends BaseRestApi {
     }
 
     return this.baseFetch(
-      `/uploads?upload_name=${uploadName}`,
+      `/uploads?upload_name=${projectName}`,
       requestOptions,
-    ) as UploadResponse
+    ) as ProjectResponse
   }
 
-  async delete(uploadId: UploadId): Promise<void> {
+  async delete(uploadId: ProjectId): Promise<void> {
     await this.baseDelete(`/uploads/${uploadId}`)
   }
 
-  async deleteAll(): Promise<UploadId[]> {
-    const uploads: UploadProcDataQueryResponse = await this.getAll()
+  async deleteAll(): Promise<ProjectId[]> {
+    const uploads: ProjectProcDataQueryResponse = await this.getAll()
     if (uploads?.pagination?.total === 0) return []
 
     expect(uploads.data).toBeDefined()

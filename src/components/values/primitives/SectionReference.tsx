@@ -15,14 +15,14 @@ export default function SectionReference({
   sectionDefinition,
   ...referenceProps
 }: SectionReferenceProps) {
-  const {upload_id, entry_id} = useEntryRouteData()
+  const {upload_id: projectId, entry_id} = useEntryRouteData()
 
   const selectOptions = {
     entity: 'section',
     sectionDefinition,
   } satisfies SectionSelectOptions
 
-  const initialPath = `/uploads/${upload_id}/entries/${entry_id}/archive`
+  const initialPath = `/projects/${projectId}/entries/${entry_id}/archive`
 
   return (
     <Reference

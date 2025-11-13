@@ -73,13 +73,13 @@ export function isValidHttpUrl(str: string) {
 }
 
 const PAGE_LABEL_MAP: Record<string, string> = {
-  uploads: 'projects',
+  projects: 'projects',
   north: 'NOMAD Remote Tools Hub (NORTH)',
   actions: 'actions',
 }
 
 export function derivePageLabelFromPath(pathname: string): string | undefined {
-  // pathname like "host/uploads/.../..." -> take "uploads"
+  // pathname like "host/projects/.../..." -> take "projects"
   const first = (pathname.replace(/^\/+/, '').split('/')[0] || '').toLowerCase()
   const mapped = PAGE_LABEL_MAP[first] ?? first
 

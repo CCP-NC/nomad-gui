@@ -8,7 +8,7 @@ describe('ActionsTable', () => {
       action_instance_id: '1',
       action_id: 'action1',
       status: 'SUCCESS',
-      upload_id: 'upload1',
+      upload_id: 'project1',
       results: {},
       input_data: {},
       created_at: '2022-01-01T00:00:00Z',
@@ -18,7 +18,7 @@ describe('ActionsTable', () => {
       action_instance_id: '2',
       action_id: 'action2',
       status: 'RUNNING',
-      upload_id: 'upload2',
+      upload_id: 'project2',
       results: {},
       input_data: {},
       created_at: '2022-01-01T00:00:00Z',
@@ -31,19 +31,19 @@ describe('ActionsTable', () => {
 
     expect(screen.getByText('Action Instance ID')).toBeInTheDocument()
     expect(screen.getByText('Action ID')).toBeInTheDocument()
-    expect(screen.getByText('Upload ID')).toBeInTheDocument()
+    expect(screen.getByText('Project ID')).toBeInTheDocument()
     expect(screen.getByText('Status')).toBeInTheDocument()
     expect(screen.getByText('Create Time')).toBeInTheDocument()
     expect(screen.getByText('Update Time')).toBeInTheDocument()
 
     expect(screen.getAllByText('1')[0]).toBeInTheDocument()
     expect(screen.getByText('action1')).toBeInTheDocument()
-    expect(screen.getByText('upload1')).toBeInTheDocument()
+    expect(screen.getByText('project1')).toBeInTheDocument()
     expect(screen.getByLabelText('processed')).toBeInTheDocument()
 
     expect(screen.getAllByText('2')[0]).toBeInTheDocument()
     expect(screen.getByText('action2')).toBeInTheDocument()
-    expect(screen.getByText('upload2')).toBeInTheDocument()
+    expect(screen.getByText('project2')).toBeInTheDocument()
     expect(screen.getByLabelText('processing')).toBeInTheDocument()
   })
 })

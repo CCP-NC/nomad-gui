@@ -11,8 +11,8 @@ import {
 import {PropsWithChildren, useCallback, useState} from 'react'
 
 import {archiveRoute} from '../../pages/entry/entryRoute'
-import {filesRoute, pathRoute} from '../../pages/upload/uploadRoute'
-import uploadsRoute from '../../pages/uploads/uploadsRoute'
+import {filesRoute, pathRoute} from '../../pages/project/projectRoute'
+import projectsRoute from '../../pages/projects/projectsRoute'
 import {Section} from '../../utils/metainfo'
 import {assert} from '../../utils/utils'
 import ErrorMessage from '../app/ErrorMessage'
@@ -55,7 +55,7 @@ const rootRoute = {
     )
   },
 
-  children: [uploadsRoute],
+  children: [projectsRoute],
 }
 
 export type SelectDialogButtonProps<

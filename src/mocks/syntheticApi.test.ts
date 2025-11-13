@@ -4,7 +4,7 @@ import {
   DirectoryRequest,
   GraphRequest,
   MSectionRequest,
-  UploadsRequest,
+  UploadsRequest as ProjectsRequest,
 } from '../models/graphRequestModels'
 import {
   DirectoryResponse,
@@ -12,8 +12,8 @@ import {
   FileResponse,
   GraphResponse,
   MSectionResponse,
-  UploadResponse,
-  UploadsResponse,
+  UploadResponse as ProjectResponse,
+  UploadsResponse as ProjectsResponse,
 } from '../models/graphResponseModels'
 import {archiveRequest} from '../pages/entry/entryRoute'
 import {JSONObject} from '../utils/types'
@@ -44,15 +44,15 @@ describe('collections', () => {
     },
   }
   Object.keys(apiData.uploads).forEach((key) => {
-    const upload = apiData.uploads[
+    const project = apiData.uploads[
       key as keyof typeof apiData.uploads
     ] as JSONObject
-    upload.upload_id = key
+    project.upload_id = key
   })
 
-  function api(request: UploadsRequest) {
+  function api(request: ProjectsRequest) {
     const response = callSyntheticApi({uploads: request})
-    return response.uploads as UploadsResponse
+    return response.uploads as ProjectsResponse
   }
 
   beforeEach(() => getApiData.mockReturnValue(apiData))
@@ -229,7 +229,7 @@ describe('files', () => {
         p0: {files: request},
       },
     })
-    const files = (response.uploads?.p0 as UploadResponse).files
+    const files = (response.uploads?.p0 as ProjectResponse).files
     expect(files).toBeDefined()
     return files as DirectoryResponse
   }
@@ -348,7 +348,7 @@ describe('archive', () => {
         },
       },
     })
-    const upload = response.uploads?.p0 as UploadResponse
+    const upload = response.uploads?.p0 as ProjectResponse
     const entry = upload.entries?.e0 as EntryResponse
     const archive = entry.archive
     expect(archive).toBeDefined()

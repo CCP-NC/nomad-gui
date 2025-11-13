@@ -4,7 +4,7 @@ import useRoute from '../components/routing/useRoute'
 import useApi, {ProgressEvent} from './useApi'
 
 export default function useFileUpload(
-  uploadPath: string,
+  projectPath: string,
   setProgress: (progress: number | null) => void,
 ) {
   const api = useApi()
@@ -12,7 +12,7 @@ export default function useFileUpload(
 
   const handleFileUpload = useCallback(
     async (files: FileList | File[] | null) => {
-      if (!api) throw Error('API not avialable for file upload.')
+      if (!api) throw Error('API not available for file upload.')
       if (!files) throw Error('No files found for file upload.')
 
       const formData = new FormData()
@@ -24,7 +24,7 @@ export default function useFileUpload(
 
       setProgress(0)
       try {
-        await api.put(uploadPath, formData, {
+        await api.put(projectPath, formData, {
           onUploadProgress: (progressEvent: ProgressEvent) => {
             if (!progressEvent.total) return
             setProgress((progressEvent.loaded * 100) / progressEvent.total)
@@ -36,7 +36,7 @@ export default function useFileUpload(
         setProgress(null)
       }
     },
-    [api, reload, setProgress, uploadPath],
+    [api, reload, setProgress, projectPath],
   )
 
   return {handleFileUpload}

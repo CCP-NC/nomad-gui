@@ -10,9 +10,9 @@ import {
 describe('FileReference', async () => {
   const testValue = './testFile.txt'
 
-  createSelectMock('/uploads/uploadId/files/testFile.png')
+  createSelectMock('/projects/projectId/files/testFile.png')
   createUseRouteDataMock({
-    upload_id: 'uploadId',
+    upload_id: 'projectId',
     mainfile_path: '/mainfile',
   })
   const {default: FileReference} = await import('./FileReference')
@@ -35,7 +35,7 @@ describe('FileReference', async () => {
   })
 
   it.each([
-    ['./value', '/uploads/uploadId/files/value'],
+    ['./value', '/projects/projectId/files/value'],
     ['/value', '/value'],
   ])('uses the right open url for %s', (path, expectedUrl) => {
     const open = vi.spyOn(window.history, 'pushState')

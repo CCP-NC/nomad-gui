@@ -31,13 +31,13 @@ export default function HDF5Editor({layout}: {layout: LayoutItem}) {
   if (loading) return <Skeleton width={'100%'} />
   if (!filePath) return <NoData />
 
-  const uploadId = index.upload_id
+  const projectId = index.upload_id
   const source = 'raw'
   const initialPath = '/'
 
   return (
     <HDF5FileViewer
-      upload_id={uploadId as string}
+      projectId={projectId as string}
       file={filePath as unknown as string}
       source={source}
       initialPath={initialPath}

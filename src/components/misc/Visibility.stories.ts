@@ -12,7 +12,7 @@ type Story = StoryObj<typeof meta>
 
 export const Published: Story = {
   args: {
-    upload: {
+    project: {
       published: true,
     },
   },
@@ -20,7 +20,7 @@ export const Published: Story = {
 
 export const Shared: Story = {
   args: {
-    upload: {
+    project: {
       published: false,
       writers: [{}, {}], // me and someone else
     },
@@ -29,7 +29,7 @@ export const Shared: Story = {
 
 export const Private: Story = {
   args: {
-    upload: {
+    project: {
       published: false,
     },
   },

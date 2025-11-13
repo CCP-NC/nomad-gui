@@ -399,7 +399,7 @@ const Routes = function Routes({
 
       // filesIndex should always be 3, are there situations where it's not?
       const filesBaseIndex = fullMatch.findIndex(
-        (match) => match.route.routeId === 'uploads/files',
+        (match) => match.route.routeId === 'projects/files',
       )
       const encodedFilePath = fullMatch
         .slice(filesBaseIndex + 1)

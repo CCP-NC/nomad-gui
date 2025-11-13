@@ -16,7 +16,7 @@ export default function FileReference({
   filePattern,
   ...referenceProps
 }: FileReferenceProps) {
-  const {upload_id, mainfile_path} = useEntryRouteData()
+  const {upload_id: projectId, mainfile_path} = useEntryRouteData()
   assert(mainfile_path, 'mainfile_path is required')
 
   const selectOptions = {
@@ -25,7 +25,7 @@ export default function FileReference({
   } satisfies FileSelectOptions
 
   const directoryPath = mainfile_path.replace(/[^/]+$/, '').replace(/^\/?/, '')
-  const initialPath = `/uploads/${upload_id}/files/${directoryPath}`.replace(
+  const initialPath = `/projects/${projectId}/files/${directoryPath}`.replace(
     /\/$/,
     '',
   )

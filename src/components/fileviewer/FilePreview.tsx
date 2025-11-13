@@ -10,8 +10,8 @@ interface FilePreviewProps {
   file: string
   /* Size of the file in bytes. */
   size: number
-  /* Upload ID, used by the HDF5 file viewer. */
-  upload_id?: string
+  /* Project ID, used by the HDF5 file viewer. */
+  projectId?: string
 }
 
 const hdf5FileExtensions = [
@@ -40,7 +40,7 @@ const imageFileExtensions = [
   'webp',
 ]
 
-export default function FilePreview({file, size, upload_id}: FilePreviewProps) {
+export default function FilePreview({file, size, projectId}: FilePreviewProps) {
   const fileType = file.split('.').pop()
   if (fileType === 'pdf' && size < pdfViewerConfig.maxSizeAutoPreview) {
     return <PdfFileViewer file={file} {...pdfViewerConfig} />
@@ -53,8 +53,8 @@ export default function FilePreview({file, size, upload_id}: FilePreviewProps) {
     return <MarkdownFileViewer file={file} />
   } else if (fileType && imageFileExtensions.includes(fileType)) {
     return <ImageFileViewer file={file} />
-  } else if (fileType && hdf5FileExtensions.includes(fileType) && upload_id) {
-    return <HDF5FileViewer file={file} upload_id={upload_id} />
+  } else if (fileType && hdf5FileExtensions.includes(fileType) && projectId) {
+    return <HDF5FileViewer file={file} projectId={projectId} />
   } else {
     return <TextFileViewer file={file} />
   }

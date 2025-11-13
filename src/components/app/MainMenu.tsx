@@ -11,7 +11,7 @@ import * as React from 'react'
 
 import config from '../../config'
 import {mainMenuWidth} from '../../constants'
-import {UploadsMainMenuItem} from '../../pages/uploads/UploadsPage'
+import {ProjectsMainMenuItem} from '../../pages/projects/ProjectsPage'
 import {SxProps} from '../../utils/types'
 import useDevTools from '../devTools/useDevTools'
 import {
@@ -196,7 +196,7 @@ export default function MainMenu() {
       </List>
       <Divider />
       <List sx={{flexGrow: 1}}>
-        <UploadsMainMenuItem component={Link} />
+        <ProjectsMainMenuItem component={Link} />
         <MainMenuItem
           label='Apps'
           icon={<AppIcon />}

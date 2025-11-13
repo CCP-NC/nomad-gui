@@ -1,6 +1,6 @@
 import {useCallback, useMemo, useState} from 'react'
 
-export type Scope = 'global' | 'upload' | 'entry'
+export type Scope = 'global' | 'project' | 'entry'
 
 type Storage = {
   [key in Scope]: {

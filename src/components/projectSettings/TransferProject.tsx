@@ -1,6 +1,6 @@
 import {Box, Card, CardContent, Typography} from '@mui/material'
 
-import TransferUploadButton from '../../pages/upload/transfer/TransferUploadButton'
+import TransferProjectButton from '../../pages/project/transfer/TransferProjectButton'
 
 const TransferProject = () => {
   return (
@@ -15,7 +15,7 @@ const TransferProject = () => {
           target system under the embargo period you select.
         </Typography>
         <Box display='flex' justifyContent='flex-end'>
-          <TransferUploadButton />
+          <TransferProjectButton />
         </Box>
       </CardContent>
     </Card>

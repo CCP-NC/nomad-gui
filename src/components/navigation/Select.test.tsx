@@ -3,7 +3,7 @@ import {act, render, screen} from '@testing-library/react'
 import {vi} from 'vitest'
 
 import {archiveRoute} from '../../pages/entry/entryRoute'
-import {filesRoute} from '../../pages/upload/uploadRoute'
+import {filesRoute} from '../../pages/project/projectRoute'
 import Select, {SelectDialog, SelectDialogButton} from './Select'
 import {Entity, SelectOptions} from './useSelect'
 

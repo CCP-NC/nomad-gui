@@ -17,8 +17,8 @@ import {
 import DatasetsNavAbout from '../dataset/DatasetsNavAbout'
 import EntryArchiveNav2 from '../entry/EntryArchiveNav2'
 import {entryContext} from '../entry/EntryContext'
-import UploadAccessNavAbout from '../upload/UploadAccessNavAbout'
-import UploadNavAbout from '../upload/UploadNavAbout'
+import ProjectAccessNavAbout from '../project/ProjectAccessNavAbout'
+import ProjectNavAbout from '../project/ProjectNavAbout'
 import {EntryNavAbout} from './EntryNavAbout'
 import EntryProcessingNavAbout from './EntryProcessingNavAbout'
 
@@ -87,15 +87,15 @@ export default function EntryPage() {
           <Divider />
           <EntryProcessingNavAbout entry={index} />
           <Divider />
-          <UploadAccessNavAbout
-            upload={{
+          <ProjectAccessNavAbout
+            project={{
               published: index.published as boolean,
               with_embargo: index.with_embargo as boolean,
             }}
           />
           <Divider />
-          <UploadNavAbout
-            upload={{
+          <ProjectNavAbout
+            project={{
               upload_id: index.upload_id as string,
               upload_name: index.upload_name as string,
               upload_create_time: index.upload_create_time as string,

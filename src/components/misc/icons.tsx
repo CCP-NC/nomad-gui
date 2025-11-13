@@ -12,7 +12,7 @@ import AppsIcon from '@mui/icons-material/Apps'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
 import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
-import ArrowUploadOutlinedIcon from '@mui/icons-material/ArrowUpwardOutlined'
+import ArrowUpwardOutlinedIcon from '@mui/icons-material/ArrowUpwardOutlined'
 import ArticleIcon from '@mui/icons-material/Article'
 import AssessmentIcon from '@mui/icons-material/Assessment'
 import AssignmentIcon from '@mui/icons-material/Assignment'
@@ -148,7 +148,7 @@ const LockedIcon = LockIcon
 const ManageIcon = UploadIcon
 const NORTHIcon = ConstructionIcon
 const OpenIcon = ArrowForwardIcon
-const ParentDirectoryIcon = ArrowUploadOutlinedIcon
+const ParentDirectoryIcon = ArrowUpwardOutlinedIcon
 const PinIcon = PushPinIcon
 const PrivateIcon = VisibilityOffIcon
 const PrivateIcon2 = AccountCircleIcon

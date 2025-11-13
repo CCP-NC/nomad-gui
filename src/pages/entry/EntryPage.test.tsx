@@ -9,9 +9,9 @@ import {
   importLazyComponents,
   renderWithRouteData,
 } from '../../utils/test.helper'
-import uploadsRoute from '../uploads/uploadsRoute'
+import projectsRoute from '../projects/projectsRoute'
 
-await importLazyComponents(uploadsRoute)
+await importLazyComponents(projectsRoute)
 
 const mocks = vi.hoisted(() => {
   return {
@@ -34,7 +34,7 @@ describe('EntryPage', () => {
       }),
     }))
     vi.spyOn(window, 'matchMedia').mockImplementation(createMatchMedia(1200))
-    window.history.replaceState(null, '', 'uploads/uploadId/entries/entryId')
+    window.history.replaceState(null, '', 'projects/projectId/entries/entryId')
 
     mockedApi.mockResolvedValue({
       entries: {
@@ -54,7 +54,7 @@ describe('EntryPage', () => {
         },
       },
     })
-    await renderWithRouteData(uploadsRoute as unknown as Route)
+    await renderWithRouteData(projectsRoute as unknown as Route)
 
     // Wait for layout to be loaded
     await waitFor(() => expect(screen.getByText(/Entry overview/)))

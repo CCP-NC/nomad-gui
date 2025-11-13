@@ -21,22 +21,22 @@ import React, {useState} from 'react'
 
 import {PublishIcon} from '../../components/misc/icons'
 import useApi from '../../hooks/useApi'
-import {UploadResponse} from '../../models/graphResponseModels'
+import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
 import Markdown from '../markdown/Markdown'
 
 type PublishProjectCardProps = {
-  upload: UploadResponse
+  project: ProjectResponse
   isVisibleForAll: boolean
   onPublishComplete: (error: string | null) => void
 }
 
 export default function PublishProjectCard({
-  upload,
+  project,
   isVisibleForAll,
   onPublishComplete,
 }: PublishProjectCardProps) {
   const api = useApi()
-  const [embargo, setEmbargo] = useState(upload.embargo_length ?? 0)
+  const [embargo, setEmbargo] = useState(project.embargo_length ?? 0)
   const [openConfirmDialog, setOpenConfirmDialog] = useState(false)
   const [openEmbargoConfirmDialog, setOpenEmbargoConfirmDialog] =
     useState(false)
@@ -45,7 +45,7 @@ export default function PublishProjectCard({
     setOpenConfirmDialog(false)
     api
       ?.post(
-        `uploads/${upload.upload_id}/action/publish?embargo_length=${embargo}&to_central_nomad=false`,
+        `uploads/${project.upload_id}/action/publish?embargo_length=${embargo}&to_central_nomad=false`,
       )
       .then(() => {
         onPublishComplete(null)
@@ -58,7 +58,7 @@ export default function PublishProjectCard({
   const handleLiftEmbargo = () => {
     setOpenEmbargoConfirmDialog(false)
     api
-      ?.post(`uploads/${upload.upload_id}/edit`, {
+      ?.post(`uploads/${project.upload_id}/edit`, {
         metadata: {embargo_length: 0},
       })
       .then(() => {
@@ -79,21 +79,21 @@ export default function PublishProjectCard({
             Archive Project
           </Typography>
 
-          {upload.published ? (
+          {project.published ? (
             <Typography variant='body1'>
-              {upload.with_embargo &&
-              upload.embargo_length &&
-              upload.publish_time &&
-              upload.embargo_length > 0
-                ? `This upload has already been archived under embargo for ${upload.embargo_length} months starting from ${new Date(upload.publish_time).toLocaleDateString()}.`
-                : 'This upload has already been archived.'}
+              {project.with_embargo &&
+              project.embargo_length &&
+              project.publish_time &&
+              project.embargo_length > 0
+                ? `This project has already been archived under embargo for ${project.embargo_length} months starting from ${new Date(project.publish_time).toLocaleDateString()}.`
+                : 'This project has already been archived.'}
             </Typography>
           ) : (
             <>
               <Markdown
-                content={`If you archive this upload, it will move out of your private staging area into the public NOMAD archive. This step is irreversible and will make your data immutable — it can no longer be changed.
+                content={`If you archive this project, it will move out of your private staging area into the public NOMAD archive. This step is irreversible and will make your data immutable — it can no longer be changed.
 
-You may optionally place the upload under embargo. During an embargo, basic metadata is visible, but files and content are hidden. After the embargo expires (up to 36 months), all content will be made public. You can also lift the embargo earlier if desired.
+You may optionally place the project under embargo. During an embargo, basic metadata is visible, but files and content are hidden. After the embargo expires (up to 36 months), all content will be made public. You can also lift the embargo earlier if desired.
 
 All public data is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).`}
               />
@@ -103,7 +103,7 @@ All public data is licensed under [CC BY 4.0](https://creativecommons.org/licens
                   onChange={setEmbargo}
                   disabledReason={
                     isVisibleForAll
-                      ? 'Upload is publicly visible, embargo disabled'
+                      ? 'Project is publicly visible, embargo disabled'
                       : ''
                   }
                 />
@@ -114,22 +114,22 @@ All public data is licensed under [CC BY 4.0](https://creativecommons.org/licens
                   color='primary'
                   startIcon={<PublishIcon />}
                   onClick={() => setOpenConfirmDialog(true)}
-                  disabled={upload.process_running}
+                  disabled={project.process_running}
                 >
                   {buttonLabel}
                 </Button>
               </Box>
             </>
           )}
-          {upload.published &&
-            upload?.with_embargo &&
-            upload?.embargo_length &&
-            upload.embargo_length > 0 && (
+          {project.published &&
+            project?.with_embargo &&
+            project?.embargo_length &&
+            project.embargo_length > 0 && (
               <Button
                 onClick={() => setOpenEmbargoConfirmDialog(true)}
                 variant='contained'
                 color='primary'
-                disabled={!!upload.process_running}
+                disabled={!!project.process_running}
               >
                 Lift Embargo
               </Button>
@@ -165,7 +165,7 @@ All public data is licensed under [CC BY 4.0](https://creativecommons.org/licens
         <DialogTitle>Confirm Archiving</DialogTitle>
         <DialogContent>
           <DialogContentText>
-            Are you sure you want to archive this upload? This action is final
+            Are you sure you want to archive this project? This action is final
             and cannot be undone. Files and entries will become immutable.
           </DialogContentText>
         </DialogContent>

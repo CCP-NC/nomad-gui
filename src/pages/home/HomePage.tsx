@@ -40,7 +40,7 @@ import useRecent from '../../hooks/useRecent'
 import {InfoModel, PluginEntryPoints} from '../../models/infoModels'
 import {ENV} from '../../utils/env'
 import AppCard from '../apps/AppCard'
-import UploadCard, {Project} from '../upload/UploadCard'
+import ProjectCard, {Project} from '../project/ProjectCard'
 
 const pageSettings = {
   maxRecentProjects: 4,
@@ -114,7 +114,7 @@ function FrontPageTitleActions() {
 
 function RecentProjectsSection() {
   const {isAuthenticated} = useAuth()
-  const {recent} = useRecent<RecentPage>('global', 'uploads')
+  const {recent} = useRecent<RecentPage>('global', 'projects')
 
   const recentProjects = useMemo(
     () => recent(pageSettings.maxRecentProjects),
@@ -128,7 +128,7 @@ function RecentProjectsSection() {
       <PageTitle title='Recent projects' variant='h2' sx={{mt: 3}} />
       <CardGrid>
         {recentProjects.map((project, i) => (
-          <UploadCard key={i} project={project as unknown as Project} />
+          <ProjectCard key={i} project={project as unknown as Project} />
         ))}
       </CardGrid>
     </>

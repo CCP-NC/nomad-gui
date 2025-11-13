@@ -43,7 +43,7 @@ export function ActionsInstanceTable({actions}: ActionsInstanceTableProps) {
       },
       {
         accessorKey: 'upload_id',
-        header: 'Upload ID',
+        header: 'Project ID',
       },
       {
         accessorKey: 'created_at',

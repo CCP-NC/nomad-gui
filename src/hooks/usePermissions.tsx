@@ -13,8 +13,8 @@ import useAuth from './useAuth'
 export default function usePermissions() {
   const {user} = useAuth()
   const {index} = useEntry()
-  // TODO: Add also the possibility to use this inside upload, using the data in the
-  // upload route.
+  // TODO: Add also the possibility to use this inside project, using the data
+  // in the project route.
 
   const {
     viewers,

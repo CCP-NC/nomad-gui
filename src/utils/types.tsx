@@ -45,3 +45,9 @@ export type RestUsersResponse = {
 export type RestGroupsResponse = {
   data: GroupResponse[]
 }
+
+export interface EntryReference {
+  targetMainfile: string
+  targetProjectId: string
+  targetEntryId: string
+}

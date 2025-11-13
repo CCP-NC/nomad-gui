@@ -1,4 +1,7 @@
-import {EntryResponse, UploadResponse} from '../../models/graphResponseModels'
+import {
+  EntryResponse,
+  UploadResponse as ProjectResponse,
+} from '../../models/graphResponseModels'
 import Status, {StatusProps} from './Status'
 import {
   CancelIcon,
@@ -9,7 +12,7 @@ import {
 } from './icons'
 
 export type ProcessStatusProps = {
-  entity: Pick<UploadResponse | EntryResponse, 'process_status'>
+  entity: Pick<ProjectResponse | EntryResponse, 'process_status'>
   variant?: 'default' | 'icon'
 }
 

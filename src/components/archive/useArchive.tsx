@@ -8,7 +8,7 @@ import {
   GraphResponse,
   MDefResponse,
   MSectionResponse,
-  UploadResponse,
+  UploadResponse as ProjectResponse,
 } from '../../models/graphResponseModels'
 import useEntryRouteData from '../../pages/entry/useEntryRouteData'
 import {
@@ -71,7 +71,7 @@ type ArchiveEntry = Pick<
 const normalizeRefRegEx = new RegExp(
   [
     '^(',
-    '(../uploads/(?<uploadId>[^/]+)/archive/(?<entryId1>[^/]+))',
+    '(../uploads/(?<projectId>[^/]+)/archive/(?<entryId1>[^/]+))',
     '|',
     '(../upload/archive/(?<entryId2>[^/]+))',
     ')?',
@@ -334,7 +334,7 @@ export class Archive {
     if (match) {
       assert(match.groups)
       return `/uploads/${
-        match.groups.uploadId || this.entry.upload_id
+        match.groups.projectId || this.entry.upload_id
       }/entries/${
         match.groups.entryId1 || match.groups.entryId2 || this.entry.entry_id
       }/archive/${match.groups.path}`
@@ -418,9 +418,9 @@ export class Archive {
     // collect referenced archives (this might include the current one for
     // intra-entry references)
     Object.keys(apiResponse.uploads || []).forEach((key) => {
-      const upload = apiResponse.uploads?.[key] as UploadResponse
-      Object.keys(upload.entries || []).forEach((key) => {
-        const entry = upload.entries?.[key] as EntryResponse
+      const project = apiResponse.uploads?.[key] as ProjectResponse
+      Object.keys(project.entries || []).forEach((key) => {
+        const entry = project.entries?.[key] as EntryResponse
         if (entry.archive) {
           this.responsesWithReferencedArchives.add(key, apiResponse)
           // Keep the list of referenced archives short. Technically, it is

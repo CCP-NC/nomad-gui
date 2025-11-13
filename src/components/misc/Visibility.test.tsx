@@ -1,6 +1,6 @@
 import {render, screen} from '@testing-library/react'
 
-import {UploadResponse} from '../../models/graphResponseModels'
+import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
 import Visibility from './Visibility'
 
 describe('Visibility', () => {
@@ -11,8 +11,8 @@ describe('Visibility', () => {
       {published: true, with_embargo: true, writers: [1], viewers: [1]},
     ],
     ['private', {published: false, writers: [], viewers: []}],
-  ])('renders %s', (label, upload) => {
-    render(<Visibility upload={upload as UploadResponse} />)
+  ])('renders %s', (label, project) => {
+    render(<Visibility project={project as ProjectResponse} />)
     expect(screen.getByText(label)).toBeInTheDocument()
   })
 })

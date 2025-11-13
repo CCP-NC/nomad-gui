@@ -12,8 +12,8 @@ import documentationRoute from './pages/documentation/documentationRoute'
 import groupsRoute from './pages/groups/groupsRoute'
 import homeRoute from './pages/home/homeRoute'
 import northRoute from './pages/north/northRoute'
+import projectsRoute from './pages/projects/projectsRoute'
 import settingsRoute from './pages/settings/settingsRoutes'
-import uploadsRoute from './pages/uploads/uploadsRoute'
 import usersRoute from './pages/users/usersRoutes'
 
 export const rootRoute = {
@@ -34,7 +34,7 @@ export const rootRoute = {
   children: [
     {...homeRoute, access: 'public' as const},
     {...documentationRoute, access: 'public' as const},
-    {...uploadsRoute, access: 'private' as const},
+    {...projectsRoute, access: 'private' as const},
     {...groupsRoute, access: 'private' as const},
     {...appsRoute, access: 'public' as const},
     {...appRoute, access: 'public' as const},

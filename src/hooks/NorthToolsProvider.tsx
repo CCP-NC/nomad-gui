@@ -16,7 +16,7 @@ type NorthResponse = {
 }
 
 type NorthToolsProviderProps = PropsWithChildren<{
-  uploadId?: string
+  projectId?: string
   path?: string
 }>
 
@@ -28,10 +28,10 @@ export function NorthToolsProvider({children}: NorthToolsProviderProps) {
   )
 
   const launch = useCallback(
-    (tool: Tool, uploadId?: string) => {
+    (tool: Tool, projectId?: string) => {
       return (
         api?.post(
-          `north/${tool.name}${uploadId !== undefined ? `?upload_id=${uploadId}` : ''}`,
+          `north/${tool.name}${projectId !== undefined ? `?upload_id=${projectId}` : ''}`,
         ) as Promise<NorthResponse>
       )
         .then((response) => {
@@ -79,11 +79,11 @@ export function NorthToolsProvider({children}: NorthToolsProviderProps) {
   )
 
   const launchTool = useCallback(
-    async (toolName: string, uploadId?: string) => {
+    async (toolName: string, projectId?: string) => {
       const tool = tools[toolName]
       if (!tool) return {state: 'error' as State}
       updateToolState(toolName, {state: 'starting'})
-      const {toolUrl, state} = await launch(tool, uploadId)
+      const {toolUrl, state} = await launch(tool, projectId)
       updateToolState(toolName, {state, toolURL: toolUrl})
       return {state, toolURL: toolUrl}
     },
@@ -119,10 +119,10 @@ export function NorthToolsProvider({children}: NorthToolsProviderProps) {
   )
 
   const getStatus = useCallback(
-    (toolName: string, uploadId?: string) => {
+    (toolName: string, projectId?: string) => {
       return (
         api?.get(
-          `north/${toolName}${uploadId !== undefined ? `?upload_id=${uploadId}` : ''}`,
+          `north/${toolName}${projectId !== undefined ? `?upload_id=${projectId}` : ''}`,
         ) as Promise<NorthResponse>
       )
         .then((response) => {

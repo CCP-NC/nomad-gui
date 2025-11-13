@@ -149,9 +149,9 @@ export default function useData<
         // TODO Similar to the loader, we need to deal with indexKeys that
         // have been answered with arrays.
 
-        // TODO We should only resolve m_defs in archive data and not in uploads,
-        // entries, files, etc. Currently we apply this to all and the complete
-        // responses no matter what they are.
+        // TODO We should only resolve m_defs in archive data and not in
+        // projects, entries, files, etc. Currently we apply this to all and
+        // the complete responses no matter what they are.
         resolveAllMDefs(result as JSONObject)
         if (requestRef.current === request) {
           requestRef.current = undefined

@@ -169,7 +169,7 @@ export type EntrySearch = {
 }
 
 const entryRoute: Route<EntryRequest, EntryResponse, EntrySearch> = {
-  routeId: 'uploads/entry',
+  routeId: 'projects/entry',
   path: ':entryId',
   overrideRequest: true,
   requestPath: (match, index) => `entries/${match[index].path}`,

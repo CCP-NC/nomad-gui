@@ -24,7 +24,7 @@ type Data = {
 
 const mockData: Data[] = Array.from({length: 12}, (_, index) => ({
   upload_id: `${index + 1}`,
-  upload_name: `Upload ${index + 1}`,
+  upload_name: `Project ${index + 1}`,
 }))
 
 const columns: ColumnDef<Data>[] = [

@@ -25,7 +25,9 @@ export default function EntryPageTitle(props: PageTitleProps) {
   const {url} = useRoute()
   const {isPage} = useSelect()
   const {canWrite} = usePermissions()
-  const {index} = useEntry()
+  const {
+    index: {upload_id: projectId, mainfile},
+  } = useEntry()
   const [layout, setLayout] = useState('Default')
 
   const handleChangeLayout = (event: SelectChangeEvent) => {
@@ -34,7 +36,7 @@ export default function EntryPageTitle(props: PageTitleProps) {
 
   const editable = canWrite && isPage
   const mainfileUrl = url({
-    path: `/uploads/${index.upload_id}/files/${index.mainfile}`,
+    path: `/projects/${projectId}/files/${mainfile}`,
   })
 
   const actions = [

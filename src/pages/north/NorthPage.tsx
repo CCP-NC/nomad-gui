@@ -59,9 +59,9 @@ const NorthPage = memo(function NorthPage() {
       variant={pageVariant}
       title='NOMAD Remote Tools Hub (NORTH)'
       subtitle='
-          NORTH allows you to run pre-configured applications directly on the server. With
-          NORTH you can access, analyze, and create data directly in your uploads, using
-          your favorite tools, no setup required.
+          NORTH allows you to run pre-configured applications directly on the
+          server. With NORTH you can access, analyze, and create data directly
+          in your projects, using your favorite tools, no setup required.
         '
     >
       <PageTitle variant='h2' sx={{mt: 2}}>

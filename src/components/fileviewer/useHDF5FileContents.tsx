@@ -24,13 +24,13 @@ function pathAfterRaw(pathname: string): string | undefined {
 
 export type HDF5FileContent = {
   file: string
-  upload_id: string
+  projectId: string
   source?: string
 }
 
 export default function useHDF5FileContents({
   file,
-  upload_id,
+  projectId,
   source,
 }: HDF5FileContent) {
   const api = useApi()
@@ -99,13 +99,13 @@ export default function useHDF5FileContents({
       _selection?: string,
     ): Promise<File> => {
       void _selection
-      if (!filepath || !upload_id) {
-        throw new Error('Filepath or upload ID is missing.')
+      if (!filepath || !projectId) {
+        throw new Error('Filepath or project ID is missing.')
       }
 
       const queryParams = new URLSearchParams({
         file: filepath,
-        upload_id,
+        upload_id: projectId,
         format,
         path: dataset.path,
         source: file_source,
@@ -125,16 +125,16 @@ export default function useHDF5FileContents({
         type: blob?.type || 'application/octet-stream',
       })
     },
-    [api, filepath, upload_id, file_source],
+    [api, filepath, projectId, file_source],
   )
 
   const exportConfig = useMemo(() => {
-    if (!filepath || !upload_id) return null
+    if (!filepath || !projectId) return null
     return {
-      params: {file: filepath, upload_id, source: file_source},
+      params: {file: filepath, upload_id: projectId, source: file_source},
       url: '/h5grove',
     }
-  }, [filepath, upload_id, file_source])
+  }, [filepath, projectId, file_source])
 
   return {filepath, loading, getExportURL, exportConfig}
 }

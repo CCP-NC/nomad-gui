@@ -37,12 +37,12 @@ export type ToolStateData = {
 export type NorthToolsContextValue = {
   tools: Record<string, Tool>
   toolStates: Record<string, ToolStateData>
-  launchTool: (toolName: string, uploadId?: string) => Promise<ToolStateData>
+  launchTool: (toolName: string, projectId?: string) => Promise<ToolStateData>
   stopTool: (toolName: string) => Promise<void>
   openTool: (toolName: string, path?: string, toolUrl?: string) => void
   getTool: (toolName: string) => Tool
   getToolsByExtensions: (extensions: string[]) => string[]
-  getStatus: (toolName: string, uploadId?: string) => Promise<ToolStateData>
+  getStatus: (toolName: string, projectId?: string) => Promise<ToolStateData>
   setNorthTools: (tools: Record<string, Tool> | undefined) => void
 }
 

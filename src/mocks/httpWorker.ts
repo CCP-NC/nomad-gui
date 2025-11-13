@@ -6,7 +6,7 @@ import {GraphRequest} from '../models/graphRequestModels'
 import {
   EntryResponse,
   GraphResponse,
-  UploadResponse,
+  UploadResponse as ProjectResponse,
 } from '../models/graphResponseModels'
 import {callSyntheticApi, callSyntheticEditApi, getData} from './syntheticApi'
 
@@ -89,12 +89,12 @@ const handlers = [
       }
 
       const remainingPath = matches[2]
-      const uploadId = matches[1]
+      const projectId = matches[1]
       const prefix =
         import.meta.env.MODE === 'production' ? import.meta.env.BASE_URL : ''
       const data = getData() as GraphResponse
-      const upload = data.uploads?.[uploadId] as UploadResponse | undefined
-      const entries = upload?.entries || {}
+      const project = data.uploads?.[projectId] as ProjectResponse | undefined
+      const entries = project?.entries || {}
       const entryId = Object.keys(entries).find((entryId) => {
         const entry = entries[entryId] as EntryResponse
         if (entry?.mainfile_path === remainingPath) {

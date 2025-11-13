@@ -9,18 +9,18 @@ import {
 import React, {useCallback, useState} from 'react'
 
 import useApi from '../../hooks/useApi'
-import {UploadResponse} from '../../models/graphResponseModels'
+import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
 import {DeleteConfirmationDialog} from '../DeleteConfirmationDialog'
 import {DeleteIcon} from '../misc/icons'
 import useRoute from '../routing/useRoute'
 
 type DeleteProjectCardProps = {
-  uploadId?: string
+  projectId?: string
   disabled?: boolean
 }
 
 export default function DeleteProjectCard({
-  uploadId,
+  projectId,
   disabled,
 }: DeleteProjectCardProps) {
   const api = useApi()
@@ -41,10 +41,10 @@ export default function DeleteProjectCard({
   const checkDeleteStatus = useCallback(
     (intervalId?: NodeJS.Timeout) => {
       api
-        ?.get(`uploads/${uploadId}`)
+        ?.get(`uploads/${projectId}`)
         .then((response) => {
           if (
-            (response as {data: UploadResponse}).data.current_process ===
+            (response as {data: ProjectResponse}).data.current_process ===
             'delete_upload'
           ) {
             setIsDeleting(true)
@@ -60,11 +60,11 @@ export default function DeleteProjectCard({
             }
             setIsDeleting(false)
             handleClose()
-            navigate({path: `../../../uploads`})
+            navigate({path: `/projects`})
           }
         })
     },
-    [api, navigate, uploadId],
+    [api, navigate, projectId],
   )
 
   const checkStatus = useCallback(() => {
@@ -82,7 +82,7 @@ export default function DeleteProjectCard({
 
   const handleConfirmDelete = () => {
     api
-      ?.delete(`uploads/${uploadId}`)
+      ?.delete(`uploads/${projectId}`)
       .then((status) => {
         if (status) {
           checkStatus()
@@ -125,10 +125,10 @@ export default function DeleteProjectCard({
       </Card>
       <DeleteConfirmationDialog
         open={open}
-        content={`To delete the project, write its id (${uploadId}) in the text field below.`}
+        content={`To delete the project, write its id (${projectId}) in the text field below.`}
         onClose={handleClose}
         onSubmit={handleConfirmDelete}
-        expectedName={uploadId}
+        expectedName={projectId}
         error={error ? 'Unable to delete the project. Please try again.' : ''}
         title={'Delete Project'}
         placeholder={'Project Id'}

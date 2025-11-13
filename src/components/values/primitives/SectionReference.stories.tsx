@@ -12,7 +12,7 @@ import {
 } from '../utils/storyDecorators.helper'
 import SectionReference from './SectionReference'
 
-const uploadId = Object.values(apiData.uploads)[0].upload_id
+const projectId = Object.values(apiData.uploads)[0].upload_id
 const entryId = Object.values(Object.values(apiData.uploads)[0].entries)[0]
   .entry_id
 
@@ -21,7 +21,7 @@ const meta = {
   component: SectionReference,
   decorators: [
     editorDecorator,
-    createRouteDecorator(uploadId, entryId),
+    createRouteDecorator(projectId, entryId),
     baseDecorator,
   ],
   tags: ['autodocs'],

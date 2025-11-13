@@ -5,7 +5,7 @@ import React, {useMemo, useState} from 'react'
 import {useAsync} from 'react-use'
 
 import appsRoute from '../../../pages/apps/appsRoute'
-import uploadsRoute from '../../../pages/uploads/uploadsRoute'
+import projectsRoute from '../../../pages/projects/projectsRoute'
 import {assert} from '../../../utils/utils'
 import MemoryRouter from '../../routing/MemoryRouter'
 import loader from '../../routing/loader'
@@ -86,13 +86,13 @@ export function editorDecorator<Value>(
 
 /**
  * Creates a decorator that renders the story as the component of a route
- * with the given uploadId and entryId. Uses a `MemoryRouter` to run
+ * with the given projectId and entryId. Uses a `MemoryRouter` to run
  * the whole app based on the synthetic API. The given ids have to exist
  * in the synthetic API data.
  *
  * This is useful for stories that require the routing to be setup.
  */
-export function createRouteDecorator(uploadId: string, entryId: string) {
+export function createRouteDecorator(projectId: string, entryId: string) {
   return function Story(Story: StoryFn) {
     import.meta.env.VITE_USE_MOCKED_API_LATENCY_MS = 0
 
@@ -113,11 +113,11 @@ export function createRouteDecorator(uploadId: string, entryId: string) {
 
     const rootRoute = {
       path: '',
-      children: [_.cloneDeep(uploadsRoute), _.cloneDeep(appsRoute)],
+      children: [_.cloneDeep(projectsRoute), _.cloneDeep(appsRoute)],
     }
     const entryRoute = rootRoute?.children
-      ?.find((child) => child.path === 'uploads')
-      ?.children?.find((child) => child.path === ':uploadId')
+      ?.find((child) => child.path === 'projects')
+      ?.children?.find((child) => child.path === ':projectId')
       ?.children?.find((child) => child.path === 'entries')
       ?.children?.find((child) => child.path === ':entryId')
     assert(entryRoute !== undefined, 'entryRoute not found')
@@ -131,7 +131,7 @@ export function createRouteDecorator(uploadId: string, entryId: string) {
       <MemoryRouter
         route={rootRoute}
         loader={loader}
-        url={`/uploads/${uploadId}/entries/${entryId}`}
+        url={`/projects/${projectId}/entries/${entryId}`}
       />
     )
   }

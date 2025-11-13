@@ -1,8 +1,8 @@
 import {Route} from '../../components/routing/types'
-import {UploadRequest} from '../../models/graphRequestModels'
-import {UploadResponse} from '../../models/graphResponseModels'
+import {UploadRequest as ProjectRequest} from '../../models/graphRequestModels'
+import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
 
-const documentationRoute: Route<UploadRequest, UploadResponse> = {
+const documentationRoute: Route<ProjectRequest, ProjectResponse> = {
   path: 'docs',
   routeId: 'docs',
   children: [

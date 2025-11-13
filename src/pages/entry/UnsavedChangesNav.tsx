@@ -7,21 +7,21 @@ import Link from '../../components/routing/Link'
 import useRoute from '../../components/routing/useRoute'
 
 type UnsavedChangesNavProps = {
-  uploadId?: string
+  projectId?: string
 }
 
-export default function UnsavedChangesNav({uploadId}: UnsavedChangesNavProps) {
+export default function UnsavedChangesNav({projectId}: UnsavedChangesNavProps) {
   const {isPage} = useSelect()
   const changedArchives = useChangedArchives()
   const {url} = useRoute()
   const relevantChangedArchives = useMemo(() => {
-    if (!uploadId) {
+    if (!projectId) {
       return changedArchives
     }
     return changedArchives.filter((archive) => {
-      return archive.entry.upload_id === uploadId
+      return archive.entry.upload_id === projectId
     })
-  }, [uploadId, changedArchives])
+  }, [projectId, changedArchives])
 
   if (!isPage) {
     return ''
@@ -53,7 +53,7 @@ export default function UnsavedChangesNav({uploadId}: UnsavedChangesNavProps) {
             }
             component={Link}
             to={url({
-              path: `/uploads/${archive.entry.upload_id}/entries/${archive.entry.entry_id}`,
+              path: `/projects/${archive.entry.upload_id}/entries/${archive.entry.entry_id}`,
             })}
           />
         ))}

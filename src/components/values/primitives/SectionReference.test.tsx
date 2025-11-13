@@ -11,9 +11,11 @@ import {
 describe('SectionReference', async () => {
   const testValue = './section'
 
-  createSelectMock('/uploads/uploadId/entries/entryId/archive/selectedSection')
+  createSelectMock(
+    '/projects/projectId/entries/entryId/archive/selectedSection',
+  )
   createUseRouteDataMock({
-    upload_id: 'uploadId',
+    upload_id: 'projectId',
     entry_id: 'entryId',
   })
   const {default: SectionReference} = await import('./SectionReference')
