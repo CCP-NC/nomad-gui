@@ -7,7 +7,7 @@ import {createDynamicComponentSpec} from '../values/utils/dynamicComponents'
 type QuantityProps = {
   value: JSONValue | undefined
   onChange?: (value: JSONValue) => void
-  quantityDef: Quantity
+  definition: Quantity
   editable?: boolean
   label?: string
   placeholder?: string
@@ -21,11 +21,11 @@ type QuantityProps = {
  * externally.
  */
 export default function QuantityValue({
-  quantityDef,
+  definition,
   onChange,
   ...valueProps
 }: QuantityProps) {
-  const {component, validate} = createDynamicComponentSpec(quantityDef)
+  const {component, validate} = createDynamicComponentSpec(definition)
 
   return (
     <DynamicValue
@@ -35,7 +35,7 @@ export default function QuantityValue({
       onChange={onChange as ((value: unknown) => void) | undefined}
       validate={validate}
       {...valueProps}
-      label={valueProps.label || getPropertyLabel(quantityDef.name)}
+      label={valueProps.label || getPropertyLabel(definition.name)}
     />
   )
 }

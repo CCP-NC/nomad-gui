@@ -1,5 +1,5 @@
 import jmespath from 'jmespath'
-import {has, isEqual, isInteger, isObject, merge} from 'lodash'
+import {has, isEqual, isInteger, isNil, isObject, merge} from 'lodash'
 
 import {MSectionRequest} from '../../models/graphRequestModels'
 import {EntryMetadataResponse} from '../../models/graphResponseModels'
@@ -7,7 +7,22 @@ import {mDefRequest} from '../../pages/entry/entryRoute'
 import {assert} from '../../utils/utils'
 import {LayoutItem} from '../layout/Layout'
 
-export const defaultSubSectionRequest = {
+/**
+ * Request for a full section.
+ */
+export const sectionRequest = {
+  m_request: {
+    directive: 'plain',
+    include_definition: 'both',
+    depth: 1,
+  },
+  m_def: mDefRequest,
+} as MSectionRequest
+
+/**
+ * Request for a section that only fetches the section but not its properties.
+ */
+export const sectionRequestContainer = {
   m_request: {
     directive: 'plain',
     include_definition: 'both',
@@ -40,7 +55,10 @@ export const defaultSubSectionRequest = {
  *
  * @returns Returns true if all conditions in the query are satisfied against the data, false otherwise.
  */
-function evaluateQuery(query = {}, data: EntryMetadataResponse): boolean {
+export function evaluateQuery(
+  query = {},
+  data: EntryMetadataResponse,
+): boolean {
   if (typeof query !== 'object' || query === null) {
     throw new TypeError('conditions must be a plain object')
   }
@@ -395,6 +413,7 @@ export function addRequest(layout: LayoutItem) {
  * - It adds a request to the layout using the addRequest function.
  * - If the layout has a "children" property and it's an array, each child layout is processed
  *   recursively using compileLayout. Children that compile to undefined are excluded from the results.
+ * - Sets the editability of items by picking the nearest set editable property from ancestors.
  *
  * @param layout - The layout item to compile (can be undefined); represents the current state of the UI layout.
  * @param index - Optional metadata used to filter or modify the layout during compilation.
@@ -415,7 +434,7 @@ export function compileLayout(
       .flat() as LayoutItem[]
   }
 
-  // Handle the case where filterLayout returns a single layout item
+  // Add the Graph API request to the layout
   layout = filtered
   addRequest(layout)
 
@@ -423,7 +442,13 @@ export function compileLayout(
     layout.children = layout.children
       .map((child) => compileLayout(child, index))
       .filter((child) => child !== undefined)
-      .flat() as LayoutItem[]
+      .flat()
+      // Set the editability of items by picking the nearest set editable property from
+      // ancestors.
+      .map((child) => ({
+        ...child,
+        editable: isNil(child?.editable) ? layout!.editable : child?.editable,
+      }))
   }
   return layout
 }
@@ -492,7 +517,7 @@ export function calculateRequestFromLayout(
   element: LayoutItem,
   request: MSectionRequest,
 ) {
-  Object.assign(request, defaultSubSectionRequest)
+  Object.assign(request, sectionRequestContainer)
 
   function addRequest(
     request: unknown,
@@ -510,7 +535,7 @@ export function calculateRequestFromLayout(
         current[item] = request
       } else {
         if (current[item] === undefined) {
-          current[item] = {...defaultSubSectionRequest} as MSectionRequest
+          current[item] = {...sectionRequestContainer} as MSectionRequest
         }
         current = current[item] as MSectionRequest
       }
@@ -533,15 +558,15 @@ export function calculateRequestFromLayout(
   ) {
     assert(!!element.property, 'Property layout items must define a property')
     addRequest('*', element.property, request)
-  } else if (element.type === 'subSection') {
+    // When a section is requested, we fetch all its first-level properties (=quantities).
+  } else if (element.type === 'sub_section') {
     const subSectionRequest = {
-      ...defaultSubSectionRequest,
+      ...sectionRequest,
     } as MSectionRequest
-    calculateRequestFromLayout(element.layout, subSectionRequest)
     addRequest(subSectionRequest, element.property, request)
   } else if (element.type === 'table') {
     const subSectionRequest = {
-      ...defaultSubSectionRequest,
+      ...sectionRequestContainer,
     } as MSectionRequest
     element.columns.forEach((column) => {
       addRequest('*', column.property, subSectionRequest)

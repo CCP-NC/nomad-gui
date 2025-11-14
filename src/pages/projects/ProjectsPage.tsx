@@ -1,9 +1,7 @@
 import {BadgeProps, Divider} from '@mui/material'
-import {useState} from 'react'
 
 import {MainMenuItem, MainMenuItemProps} from '../../components/app/MainMenu'
 import {useChangedArchives} from '../../components/archive/useArchive'
-import SearchField from '../../components/misc/SearchField'
 import {ProjectIcon} from '../../components/misc/icons'
 import Nav from '../../components/navigation/Nav'
 import RecentNav from '../../components/navigation/RecentNav'
@@ -40,7 +38,6 @@ export function ProjectsMainMenuItem(
 
 export default function ProjectsPage() {
   const {isPage, pageVariant} = useSelect()
-  const [globalFilter, setGlobalFilter] = useState('')
 
   return (
     <Page
@@ -64,19 +61,7 @@ export default function ProjectsPage() {
         />
       )}
       <ProjectsTableFilterMenu />
-      {isPage && (
-        <TableActions
-          primaryActions={<ProjectsActions />}
-          search={
-            <SearchField
-              placeholder='Search projects'
-              value={globalFilter}
-              onChange={(event) => setGlobalFilter(event.target.value)}
-              onClear={() => setGlobalFilter('')}
-            />
-          }
-        />
-      )}
+      {isPage && <TableActions primaryActions={<ProjectsActions />} />}
       <ProjectsTable />
     </Page>
   )

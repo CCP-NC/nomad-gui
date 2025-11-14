@@ -71,7 +71,7 @@ const components = {
   quantity: QuantityEditor,
   element: ElementItem,
   richText: RichTextEditor,
-  subSection: SubSectionEditor,
+  sub_section: SubSectionEditor,
   subSectionNav: SubSectionNavEditor,
   table: SubSectionTableEditor,
   imagePreview: ImagePreviewItem,
@@ -147,6 +147,10 @@ export type AbstractContainer = AbstractItem & {
   children: LayoutItem[]
 }
 
+/**
+ * Every layout item is rendered inside an Item component that
+ * provides common functionality like titles.
+ */
 export function Item({
   layout,
   children,
@@ -159,7 +163,6 @@ export function Item({
     collapsedChildren,
     expandedByDefault,
     expandTransitionTimeout,
-    editable,
     ...cardProps
   } = layout as AbstractItem
 
@@ -335,6 +338,7 @@ export function Layout({layout, loading = false}: LayoutProps) {
     },
     [layout],
   )
+
   return (
     <ErrorBoundary renderError={renderError}>
       <RenderedLayout layout={layout} loading={loading} />

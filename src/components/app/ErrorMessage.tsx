@@ -6,9 +6,12 @@ export default function ErrorMessage({error}: ErrorMessageProps) {
   switch (error?.name) {
     case 'RouteError':
       return (
-        <Typography variant='h1' color='error'>
-          Ops, this does not exist!
-        </Typography>
+        <>
+          <Typography variant='h1' color='error'>
+            Oops, this does not exist!
+          </Typography>
+          <Typography color='error'>{error.message}</Typography>
+        </>
       )
     case 'DoesNotExist':
       return (

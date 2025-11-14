@@ -85,7 +85,7 @@ class Author(Schema):
                 {'type': 'richText', 'property': 'biography'},
                 {'type': 'text', 'content': 'Circum vitae', 'variant': 'h1'},
                 {
-                    'type': 'subSection',
+                    'type': 'sub_section',
                     'property': 'cv',
                     'label': 'Position',
                     'repeats': True,
@@ -133,7 +133,7 @@ class Author(Schema):
                                         'editable': True,
                                     },
                                     {
-                                        'type': 'subSection',
+                                        'type': 'sub_section',
                                         'property': 'employer_details',
                                         'label': 'Employer details',
                                         'layout': {

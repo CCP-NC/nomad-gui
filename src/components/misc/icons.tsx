@@ -29,7 +29,7 @@ import ClearIcon from '@mui/icons-material/Clear'
 import MuiCloseIcon from '@mui/icons-material/Close'
 import CloudDownloadIcon from '@mui/icons-material/CloudDownload'
 import CodeIcon from '@mui/icons-material/Code'
-import ConstructionIcon from '@mui/icons-material/Construction'
+import ConnectedTvIcon from '@mui/icons-material/ConnectedTv'
 import ContentPasteIcon from '@mui/icons-material/ContentPaste'
 import CropFreeIcon from '@mui/icons-material/CropFree'
 import DataArrayIcon from '@mui/icons-material/DataArray'
@@ -107,6 +107,7 @@ import SendIcon from '@mui/icons-material/Send'
 import SettingsIcon from '@mui/icons-material/Settings'
 import ShareIcon from '@mui/icons-material/Share'
 import ShortcutIcon from '@mui/icons-material/Shortcut'
+import SmartDisplayOutlinedIcon from '@mui/icons-material/SmartDisplayOutlined'
 import StopIcon from '@mui/icons-material/Stop'
 import SubscriptIcon from '@mui/icons-material/Subscript'
 import SuperscriptIcon from '@mui/icons-material/Superscript'
@@ -125,7 +126,7 @@ import WarningIcon from '@mui/icons-material/Warning'
 import {useTheme} from '@mui/material'
 
 // Renamed icons (sorted)
-const ActionsIcon = PlayArrowIcon
+const ActionsIcon = SmartDisplayOutlinedIcon
 const AnalyzeIcon = PieChartIcon
 const ApiIcon = CodeIcon
 const AppIcon = AppsIcon
@@ -146,7 +147,7 @@ const GoToIcon = ChevronRightIcon
 const LinkedIcon = LinkIcon
 const LockedIcon = LockIcon
 const ManageIcon = UploadIcon
-const NORTHIcon = ConstructionIcon
+const NORTHIcon = ConnectedTvIcon
 const OpenIcon = ArrowForwardIcon
 const ParentDirectoryIcon = ArrowUpwardOutlinedIcon
 const PinIcon = PushPinIcon

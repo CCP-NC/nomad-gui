@@ -1,9 +1,14 @@
 import {createContext, useContext} from 'react'
 
+import {Layout} from '../../hooks/useLayout'
 import {EntryMetadataResponse} from '../../models/graphResponseModels'
 
 export type EntryContextProps = {
   index: EntryMetadataResponse
+  layout: Layout
+  matchingLayouts: Layout[]
+  setLayout: (layoutId: string) => void
+  layouts: Layout[]
 }
 
 export const entryContext = createContext<EntryContextProps>(

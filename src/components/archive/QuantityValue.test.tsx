@@ -47,7 +47,7 @@ describe('QuantityValue', () => {
     ])('renders %s', (description, value, unit, expectedValue) => {
       render(
         <QuantityValue
-          quantityDef={{
+          definition={{
             ...defaultQuantity,
             type: pythonType('float'),
             unit: unit,
@@ -68,7 +68,7 @@ describe('QuantityValue', () => {
       const user = userEvent.setup()
       render(
         <QuantityValue
-          quantityDef={{
+          definition={{
             ...defaultQuantity,
             type: pythonType('float'),
             unit: unit,
@@ -117,7 +117,7 @@ describe('QuantityValue', () => {
     it('non-editable with annotation', () => {
       render(
         <QuantityValue
-          quantityDef={{
+          definition={{
             ...defaultQuantity,
             type: pythonType('float'),
             m_annotations: {
@@ -137,7 +137,7 @@ describe('QuantityValue', () => {
     it('editable with annotation', () => {
       render(
         <QuantityValue
-          quantityDef={{
+          definition={{
             ...defaultQuantity,
             type: pythonType('float'),
             m_annotations: {
@@ -158,7 +158,7 @@ describe('QuantityValue', () => {
     it('editable with unit and annotation', () => {
       render(
         <QuantityValue
-          quantityDef={{
+          definition={{
             ...defaultQuantity,
             type: pythonType('float'),
             unit: 'm',
@@ -181,7 +181,7 @@ describe('QuantityValue', () => {
     it('editable with unit, display unit and annotation', () => {
       render(
         <QuantityValue
-          quantityDef={{
+          definition={{
             ...defaultQuantity,
             type: pythonType('float'),
             unit: 'm',
@@ -217,7 +217,7 @@ describe('QuantityValue', () => {
     ])('%s', (description, value, unit, expectedValue) => {
       render(
         <QuantityValue
-          quantityDef={{
+          definition={{
             ...defaultQuantity,
             type: pythonType('int'),
             unit: unit,
@@ -234,7 +234,7 @@ describe('QuantityValue', () => {
     it('non-editable with annotation', () => {
       render(
         <QuantityValue
-          quantityDef={{
+          definition={{
             ...defaultQuantity,
             type: pythonType('int'),
             m_annotations: {
@@ -254,7 +254,7 @@ describe('QuantityValue', () => {
     it('editable with annotation', () => {
       render(
         <QuantityValue
-          quantityDef={{
+          definition={{
             ...defaultQuantity,
             type: pythonType('int'),
             m_annotations: {
@@ -275,7 +275,7 @@ describe('QuantityValue', () => {
     it('editable with unit and annotation', () => {
       render(
         <QuantityValue
-          quantityDef={{
+          definition={{
             ...defaultQuantity,
             type: pythonType('int'),
             unit: 'm',
@@ -298,7 +298,7 @@ describe('QuantityValue', () => {
     it('editable with unit, displayUnit and annotation', () => {
       render(
         <QuantityValue
-          quantityDef={{
+          definition={{
             ...defaultQuantity,
             type: pythonType('int'),
             unit: 'm',
@@ -329,7 +329,7 @@ describe('QuantityValue', () => {
     ])('%s', (description, value, expected) => {
       render(
         <QuantityValue
-          quantityDef={{
+          definition={{
             ...defaultQuantity,
             type: pythonType('str'),
           }}
@@ -342,7 +342,7 @@ describe('QuantityValue', () => {
     it('non-editable with annotation', () => {
       render(
         <QuantityValue
-          quantityDef={{
+          definition={{
             ...defaultQuantity,
             type: pythonType('str'),
             m_annotations: {
@@ -362,7 +362,7 @@ describe('QuantityValue', () => {
     it('editable with annotation', () => {
       render(
         <QuantityValue
-          quantityDef={{
+          definition={{
             ...defaultQuantity,
             type: pythonType('str'),
             m_annotations: {
@@ -386,7 +386,7 @@ describe('QuantityValue', () => {
     it('plain', () => {
       render(
         <QuantityValue
-          quantityDef={{
+          definition={{
             ...defaultQuantity,
             type: pythonType('bool'),
           }}
@@ -399,7 +399,7 @@ describe('QuantityValue', () => {
     it('non-editable with annotation', () => {
       render(
         <QuantityValue
-          quantityDef={{
+          definition={{
             ...defaultQuantity,
             type: pythonType('bool'),
             m_annotations: {
@@ -419,7 +419,7 @@ describe('QuantityValue', () => {
     it('editable with annotation', () => {
       render(
         <QuantityValue
-          quantityDef={{
+          definition={{
             ...defaultQuantity,
             type: pythonType('bool'),
             m_annotations: {
@@ -443,7 +443,7 @@ describe('QuantityValue', () => {
     it('plain', () => {
       render(
         <QuantityValue
-          quantityDef={{
+          definition={{
             ...defaultQuantity,
             type: {
               type_kind: 'custom',
@@ -481,7 +481,7 @@ describe('QuantityValue', () => {
       affiliation: 'Test University',
     }
     render(
-      <QuantityValue quantityDef={authorQuantity} value={authorValue} />,
+      <QuantityValue definition={authorQuantity} value={authorValue} />,
       renderOptions,
     )
     expect(screen.getByText('Test')).toBeInTheDocument()
@@ -509,7 +509,7 @@ describe('QuantityValue', () => {
       affiliation_address: 'Test St',
     }
     render(
-      <QuantityValue quantityDef={quantity} value={authorValue} />,
+      <QuantityValue definition={quantity} value={authorValue} />,
       renderOptions,
     )
     expect(screen.queryByText('First name')).toBeNull()
@@ -532,7 +532,7 @@ describe('QuantityValue', () => {
     }
     const value = 'option2'
     render(
-      <QuantityValue quantityDef={autocompleteQuantity} value={value} />,
+      <QuantityValue definition={autocompleteQuantity} value={value} />,
       renderOptions,
     )
     expect(screen.getByText('option2')).toBeInTheDocument()
@@ -553,7 +553,7 @@ describe('QuantityValue', () => {
       },
     }
     render(
-      <QuantityValue quantityDef={quantity} value={undefined} />,
+      <QuantityValue definition={quantity} value={undefined} />,
       renderOptions,
     )
     expect(screen.getByText('no value')).toBeInTheDocument()

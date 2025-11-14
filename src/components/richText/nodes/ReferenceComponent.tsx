@@ -116,14 +116,14 @@ function Reference({
         >
           {noLabel ? (
             <QuantityValue
-              quantityDef={resolvedSection?.def as Quantity}
+              definition={resolvedSection?.def as Quantity}
               label={undefined}
               value={resolvedSection?.value as JSONValue}
               sx={sx}
             />
           ) : (
             <QuantityValue
-              quantityDef={resolvedSection?.def as Quantity}
+              definition={resolvedSection?.def as Quantity}
               value={resolvedSection?.value as JSONValue}
               sx={sx}
             />

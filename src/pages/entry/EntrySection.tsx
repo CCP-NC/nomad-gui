@@ -1,12 +1,33 @@
-import {Box, useMediaQuery, useTheme} from '@mui/material'
+import {
+  Box,
+  Button,
+  Card,
+  CardContent,
+  Tooltip,
+  useMediaQuery,
+  useTheme,
+} from '@mui/material'
+import {useCallback, useMemo} from 'react'
 
-import Section from '../../components/archive/Section'
+import EditRedo from '../../components/archive/EditRedo'
+import EditSave from '../../components/archive/EditSave'
+import EditUndo from '../../components/archive/EditUndo'
+import PreviewButton from '../../components/archive/PreviewButton'
+import {useArchiveProperty} from '../../components/archive/useArchive'
+import {parseSectionPath} from '../../components/archive/utils'
+import SubSectionEditor from '../../components/editor/SubSectionEditor'
+import {LayoutItem} from '../../components/layout/Layout'
 import ErrorBoundary from '../../components/misc/ErrorBoundary'
+import {ArrowBackIcon, CodeIcon} from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
+import {PageTitle} from '../../components/page/Page'
 import useRoute from '../../components/routing/useRoute'
 import useSearch from '../../components/routing/useSearch'
+import {TableActions} from '../../components/table/TableActions'
 import {navigationWidth} from '../../constants'
 import usePermissions from '../../hooks/usePermissions'
+import {MSectionResponse} from '../../models/graphResponseModels'
+import {Section} from '../../utils/metainfo'
 import useEntry from './EntryContext'
 import entryRoute from './entryRoute'
 
@@ -17,12 +38,14 @@ function PreviewSideBar() {
 }
 
 export default function EntrySection() {
-  const {path} = useRoute()
+  const {location, path, navigate} = useRoute()
   const {canWrite} = usePermissions()
   const {isPage} = useSelect()
   const {preview} = useSearch(entryRoute)
-  const sectionPath = path.slice('archive'.length + 1)
   const {index} = useEntry()
+  const sectionPath = path.slice('archive'.length + 1)
+  const {value} = useArchiveProperty<MSectionResponse>(sectionPath)
+  const definition = value?.m_def as Section
 
   // An entry is only editable if the user has the permissions to write to it and the data
   // comes from an ArchiveParser. NOTE: Another alternative would be to recursively check
@@ -36,6 +59,21 @@ export default function EntrySection() {
     index.parser_name === 'parsers/archive' &&
     writable
 
+  const layout = useMemo<LayoutItem>(
+    () => ({
+      type: 'sub_section',
+      property: sectionPath,
+      editable: editable,
+    }),
+    [sectionPath, editable],
+  )
+
+  const handleBack = useCallback(() => {
+    const parts = parseSectionPath(location)
+    const parentPath = parts[parts.length - 2]?.path || ''
+    navigate({path: parentPath})
+  }, [navigate, location])
+
   return (
     <ErrorBoundary>
       <Box
@@ -48,7 +86,44 @@ export default function EntrySection() {
         }}
       >
         <Box sx={{flex: 1, overflowY: 'auto', paddingRight: 2}}>
-          <Section path={sectionPath} writable={writable} editable={editable} />
+          <TableActions
+            title={<PageTitle title={definition?.name} sx={{mt: 0, mb: 0}} />}
+            secondaryActions={
+              <>
+                {writable && (
+                  <>
+                    <PreviewButton />
+                    <EditUndo />
+                    <EditRedo />
+                    <EditSave />
+                  </>
+                )}
+                <Tooltip title='View JSON'>
+                  <Button variant='outlined'>
+                    <CodeIcon />
+                  </Button>
+                </Tooltip>
+                <Tooltip title='Go to parent section'>
+                  <span>
+                    <Button
+                      variant='outlined'
+                      onClick={handleBack}
+                      disabled={path === ''}
+                    >
+                      <ArrowBackIcon />
+                    </Button>
+                  </span>
+                </Tooltip>
+              </>
+            }
+          ></TableActions>
+          <Card sx={{width: '100%'}}>
+            <CardContent
+              sx={{display: 'flex', flexDirection: 'column', gap: 2}}
+            >
+              <SubSectionEditor layout={layout} />
+            </CardContent>
+          </Card>
         </Box>
         <PreviewSideBar />
       </Box>

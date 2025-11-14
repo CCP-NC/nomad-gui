@@ -99,7 +99,7 @@ function ListContainer({
     <Box
       sx={{
         ...sx,
-        width: fullWidth ? '100%' : undefined,
+        width: fullWidth && direction === 'vertical' ? '100%' : undefined,
         display: 'flex',
         gap: 1,
         ...(direction == 'vertical'

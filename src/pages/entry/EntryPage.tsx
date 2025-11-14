@@ -1,5 +1,5 @@
 import {Divider} from '@mui/material'
-import {useEffect, useState} from 'react'
+import {useCallback, useEffect, useState} from 'react'
 
 import {getRequired} from '../../components/editor/utils'
 import Nav from '../../components/navigation/Nav'
@@ -10,13 +10,14 @@ import Link from '../../components/routing/Link'
 import Outlet from '../../components/routing/Outlet'
 import useRoute from '../../components/routing/useRoute'
 import useApi from '../../hooks/useApi'
+import {getMatchingLayouts, useLayouts} from '../../hooks/useLayout'
 import {
   DatasetResponse,
   EntryMetadataResponse,
 } from '../../models/graphResponseModels'
 import DatasetsNavAbout from '../dataset/DatasetsNavAbout'
 import EntryArchiveNav2 from '../entry/EntryArchiveNav2'
-import {entryContext} from '../entry/EntryContext'
+import {EntryContextProps, entryContext} from '../entry/EntryContext'
 import ProjectAccessNavAbout from '../project/ProjectAccessNavAbout'
 import ProjectNavAbout from '../project/ProjectNavAbout'
 import {EntryNavAbout} from './EntryNavAbout'
@@ -33,7 +34,21 @@ export default function EntryPage() {
         ? 'archive'
         : nextPath
   const {pageVariant, isPage} = useSelect()
-  const [index, setIndex] = useState<EntryMetadataResponse>()
+  const layouts = useLayouts()
+  const [entryContextData, setEntryContextData] = useState<EntryContextProps>()
+
+  // For setting the layout value
+  const setLayout = useCallback((id: string) => {
+    setEntryContextData((old) => {
+      if (!old) return old
+      const newLayout = old.matchingLayouts.find((layout) => layout.id === id)
+      if (!newLayout) return old
+      return {
+        ...old,
+        layout: newLayout,
+      }
+    })
+  }, [])
 
   // Make the ES call that fetches pretty much everything for this entry, only
   // excluding a few large things that we know are not needed. We need to first
@@ -46,12 +61,22 @@ export default function EntryPage() {
       const {data} = (await api.get(
         `entries/${params.entryId}?${required.exclude.map((name) => `exclude=${name}`).join('&')}`,
       )) as {data: EntryMetadataResponse}
-      setIndex(data)
+      const matchingLayouts = getMatchingLayouts(layouts, data)
+      setEntryContextData({
+        index: data,
+        layout: matchingLayouts[0],
+        matchingLayouts: matchingLayouts,
+        setLayout,
+        layouts: layouts,
+      })
     }
     fetchEntry()
-  }, [api, params.entryId])
+  }, [api, params.entryId, layouts, setLayout])
 
-  if (!index) return null
+  // The page is only rendered once we have the entry context data. As this is a fast
+  // operation, we don't need loading screens etc.
+  if (!entryContextData) return null
+  const index = entryContextData.index
 
   return (
     <Page
@@ -113,7 +138,7 @@ export default function EntryPage() {
         </Nav>
       }
     >
-      <entryContext.Provider value={{index: index as EntryMetadataResponse}}>
+      <entryContext.Provider value={entryContextData}>
         <Outlet />
       </entryContext.Provider>
     </Page>

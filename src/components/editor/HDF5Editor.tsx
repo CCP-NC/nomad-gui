@@ -28,7 +28,7 @@ export default function HDF5Editor({layout}: {layout: LayoutItem}) {
     useArchiveProperty<HDFMSectionRequest>(path)
   const {index} = useEntry()
 
-  if (loading) return <Skeleton width={'100%'} />
+  if (loading) return <Skeleton width={'100%'} variant='rectangular' />
   if (!filePath) return <NoData />
 
   const projectId = index.upload_id

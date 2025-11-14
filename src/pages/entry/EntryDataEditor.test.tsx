@@ -15,20 +15,13 @@ describe('EntryDataEditor', async () => {
     children: [
       {
         type: 'quantity',
+        editable: true,
         property: 'test_quantity1',
       },
       {
-        type: 'subSection',
-        property: 'nested',
-        layout: {
-          type: 'container',
-          children: [
-            {
-              type: 'quantity',
-              property: 'test_quantity2',
-            },
-          ],
-        },
+        type: 'quantity',
+        editable: true,
+        property: 'nested/test_quantity2',
       },
     ],
   }

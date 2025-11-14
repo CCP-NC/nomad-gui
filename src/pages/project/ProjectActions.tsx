@@ -2,7 +2,6 @@ import {Tooltip, styled} from '@mui/material'
 import {PropsWithChildren, useCallback, useState} from 'react'
 
 import ErrorBoundary from '../../components/misc/ErrorBoundary'
-import SearchField from '../../components/misc/SearchField'
 import SplitButton from '../../components/misc/SplitButton'
 import useSelect from '../../components/navigation/useSelect'
 import useRoute from '../../components/routing/useRoute'
@@ -42,7 +41,6 @@ export default function ProjectActions({
   const [placeholderDescription, setPlaceholderDescription] = useState<
     string | null
   >()
-  const [globalFilter, setGlobalFilter] = useState('')
   const {rawFileUrl} = useRoute()
   const entityData = useRouteData<unknown, DirectoryResponse | FileResponse>()
   const entityType =
@@ -136,14 +134,6 @@ export default function ProjectActions({
               <ProjectActionsButton key='actions' projectId={projectId} />
             </>
           )
-        }
-        search={
-          <SearchField
-            placeholder='Search file'
-            value={globalFilter}
-            onChange={(event) => setGlobalFilter(event.target.value)}
-            onClear={() => setGlobalFilter('')}
-          />
         }
         secondaryActions={
           <>

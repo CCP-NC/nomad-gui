@@ -360,8 +360,8 @@ export default function ProjectFilesTable({
             onRowClick={(data) => {
               if (data.entry && navigateToEntry) {
                 const path = isPage
-                  ? `/uploads/${projectId}/entries/${data.entry.entry_id}`
-                  : `/uploads/${projectId}/entries/${data.entry.entry_id}/archive`
+                  ? `/projects/${projectId}/entries/${data.entry.entry_id}`
+                  : `/projects/${projectId}/entries/${data.entry.entry_id}/archive`
 
                 navigate({path})
               } else if (typeof data.name === 'string') {

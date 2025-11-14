@@ -638,7 +638,7 @@ const data = {
                   title: 'Method',
                   children: [
                     {
-                      type: 'subSection',
+                      type: 'sub_section',
                       property: 'method',
                       layout: {
                         type: 'container',
@@ -670,7 +670,7 @@ const data = {
                 {
                   xs: 12,
                   md: 8,
-                  type: 'subSection',
+                  type: 'sub_section',
                   property: 'system',
                   layout: {
                     type: 'card',
@@ -688,7 +688,7 @@ const data = {
                             property: 'formula_hill',
                           },
                           {
-                            type: 'subSection',
+                            type: 'sub_section',
                             property: 'atoms',
                             layout: {
                               type: 'container',
@@ -748,7 +748,7 @@ const data = {
                   variant: 'h1',
                 },
                 {
-                  type: 'subSection',
+                  type: 'sub_section',
                   property: 'calculation',
                   xs: 12,
                   layout: {
@@ -780,7 +780,7 @@ const data = {
                         },
                       },
                       {
-                        type: 'subSection',
+                        type: 'sub_section',
                         property: 'log',
                         layout: {
                           type: 'container',

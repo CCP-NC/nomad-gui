@@ -4,7 +4,7 @@ import ErrorMessage from './ErrorMessage'
 
 describe('ErrorMessage', () => {
   it.each([
-    ['RouteError', 'Ops, this does not exist!'],
+    ['RouteError', 'Oops, this does not exist!'],
     ['DoesNotExist', 'Data not available'],
     ['else', 'Unexpected error'],
   ])('renders error for %s', (errorName, errorMessage) => {

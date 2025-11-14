@@ -337,42 +337,46 @@ export default function Index() {
   return (
     <Page
       footer={
-        <Box sx={{textAlign: 'center', mt: 1}}>
-          {config?.meta?.footer_links &&
-            config?.meta?.footer_links.map((link) => (
+        <Box sx={{textAlign: 'center'}}>
+          <Stack gap={2}>
+            {config?.meta?.footer_links && (
+              <Box>
+                {config?.meta?.footer_links.map((link) => (
+                  <Link
+                    key={link.url}
+                    sx={{mx: 1}}
+                    href={link.url}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                  >
+                    {link.title}
+                  </Link>
+                ))}
+              </Box>
+            )}
+            <Stack
+              direction='row'
+              spacing={1}
+              justifyContent='center'
+              alignItems='center'
+            >
+              <img
+                width={26}
+                alt='nomad homepage'
+                src={getLogoUrl(
+                  theme.palette.mode === 'dark'
+                    ? 'nomad_logo_square_dark.svg'
+                    : 'nomad_logo_square_light.svg',
+                )}
+              ></img>
               <Link
-                key={link.url}
-                sx={{mx: 1}}
-                href={link.url}
+                href='https://nomad-lab.eu'
                 target='_blank'
                 rel='noopener noreferrer'
               >
-                {link.title}
+                Powered by NOMAD
               </Link>
-            ))}
-          <Stack
-            direction='row'
-            spacing={1}
-            justifyContent='center'
-            alignItems='center'
-            sx={{mt: 2}}
-          >
-            <img
-              width={26}
-              alt='nomad homepage'
-              src={getLogoUrl(
-                theme.palette.mode === 'dark'
-                  ? 'nomad_logo_square_dark.svg'
-                  : 'nomad_logo_square_light.svg',
-              )}
-            ></img>
-            <Link
-              href='https://nomad-lab.eu'
-              target='_blank'
-              rel='noopener noreferrer'
-            >
-              Powered by NOMAD
-            </Link>
+            </Stack>
           </Stack>
         </Box>
       }

@@ -6,8 +6,9 @@ import {SubSection} from './SubSectionEditor'
 import {
   calculateRequestFromLayout,
   compileLayout,
-  defaultSubSectionRequest,
   mergeRequests,
+  sectionRequest,
+  sectionRequestContainer,
 } from './utils'
 
 describe('calculateRequestFromLayout', async () => {
@@ -20,7 +21,7 @@ describe('calculateRequestFromLayout', async () => {
       },
       request,
     )
-    expect(request).toEqual({...defaultSubSectionRequest, test_quantity: '*'})
+    expect(request).toEqual({...sectionRequestContainer, test_quantity: '*'})
   })
   it('adds nested quantities', () => {
     const request = {}
@@ -41,9 +42,9 @@ describe('calculateRequestFromLayout', async () => {
       request,
     )
     expect(request).toEqual({
-      ...defaultSubSectionRequest,
+      ...sectionRequestContainer,
       nested: {
-        ...defaultSubSectionRequest,
+        ...sectionRequestContainer,
         test_quantity1: '*',
         test_quantity2: '*',
       },
@@ -53,24 +54,15 @@ describe('calculateRequestFromLayout', async () => {
     const request = {}
     calculateRequestFromLayout(
       {
-        type: 'subSection',
+        type: 'sub_section',
         property: 'nested',
         repeats,
-        layout: {
-          type: 'container',
-          children: [
-            {
-              type: 'quantity',
-              property: 'test_quantity',
-            },
-          ],
-        },
       } as SubSection,
       request,
     )
     expect(request).toEqual({
-      ...defaultSubSectionRequest,
-      nested: {...defaultSubSectionRequest, test_quantity: '*'},
+      ...sectionRequestContainer,
+      nested: {...sectionRequest},
     })
   })
 })

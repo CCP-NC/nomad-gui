@@ -50,9 +50,7 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
     component: componentOrUndefined,
     ...containerProps
   } = quantity
-
   const path = useSubSectionPath(property)
-
   const {value, loading, change, getDefinition} = useArchiveProperty<
     unknown,
     QuantityDefinition
@@ -64,6 +62,15 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
     },
     [change],
   )
+
+  // The definition is not available if the data is not filled. Because of this
+  // we will need to show a 'no data' placeholder.
+  let definition
+  try {
+    definition = getDefinition()
+  } catch {
+    definition = undefined
+  }
 
   // The quantity definition is not available until the data (which holds the
   // m_def) is loaded. This means we cannot create a default component spec here
@@ -79,21 +86,12 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
     )
   }
 
-  // The definition is not available if the data is not filled. Because of this
-  // we will need to show a 'no data' placeholder.
-  let definition
-  try {
-    definition = getDefinition()
-  } catch {
-    definition = undefined
-  }
-
   let content
   if (definition) {
     content = (
       <QuantityValue
         label={label}
-        quantityDef={definition}
+        definition={definition}
         value={value as JSONValue}
         placeholder={placeholder || 'no value'}
         onChange={handleChange}
