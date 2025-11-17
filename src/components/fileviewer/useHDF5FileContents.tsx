@@ -3,25 +3,6 @@ import {useCallback, useEffect, useMemo, useState} from 'react'
 import useApi from '../../hooks/useApi'
 import {ENV} from '../../utils/env'
 
-function toRelative(pathOrUrl: string): string {
-  if (!/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl
-  try {
-    const u = new URL(pathOrUrl)
-    const base = new URL(ENV.API_URL)
-    if (u.origin === base.origin) {
-      return u.pathname + u.search
-    }
-  } catch {
-    return pathOrUrl
-  }
-  return pathOrUrl
-}
-
-function pathAfterRaw(pathname: string): string | undefined {
-  const i = pathname.indexOf('/raw/')
-  return i >= 0 ? pathname.slice(i + '/raw/'.length) : undefined
-}
-
 export type HDF5FileContent = {
   file: string
   projectId: string
@@ -41,54 +22,56 @@ export default function useHDF5FileContents({
 
   useEffect(() => {
     let aborted = false
-    const controller = new AbortController()
 
     const run = async () => {
-      if (!file) return
-      setLoading(true)
-      try {
-        const normalized = toRelative(file)
+      if (!file) {
+        if (!aborted) {
+          setFilepath(undefined)
+          setLoading(false)
+        }
+        return
+      }
 
-        const text = await api?.get<string>(
-          normalized,
-          {responseType: 'text', signal: controller.signal},
-          {noLoading: true},
-        )
+      const isYaml = file.includes('.yaml') || file.includes('.yml')
 
-        if (file.includes('.yaml') || file.includes('.yml')) {
+      if (isYaml && api) {
+        setLoading(true)
+        try {
+          const text = await api.get<string>(
+            file,
+            {responseType: 'text'},
+            {noLoading: true},
+          )
+
+          if (aborted) return
+
           const match = text?.match(/output:[ \t]*(.*nxs)/i)?.[1]
-          if (!aborted && match) {
+          if (match) {
             setFilepath(match)
             return
           }
-        }
-
-        let pathname = normalized
-        if (/^https?:\/\//i.test(normalized)) {
-          try {
-            pathname = new URL(normalized).pathname
-          } catch {
-            /* ignore */
+        } catch (error) {
+          if (!aborted) {
+            // eslint-disable-next-line no-console
+            console.error('Error loading YAML HDF5 pointer file:', error)
+          }
+        } finally {
+          if (!aborted) {
+            setLoading(false)
           }
         }
-        const after = pathAfterRaw(pathname)
-        if (!aborted && after) {
-          setFilepath(decodeURIComponent(after))
-        }
-      } catch (e) {
-        if (!aborted) {
-          // eslint-disable-next-line no-console
-          console.error(e)
-        }
-      } finally {
-        if (!aborted) setLoading(false)
+      }
+
+      if (!aborted && file) {
+        const fname = file.split('raw/').at(-1) || file
+        setFilepath(fname)
       }
     }
 
     run()
+
     return () => {
       aborted = true
-      controller.abort()
     }
   }, [api, file])
 
@@ -99,30 +82,31 @@ export default function useHDF5FileContents({
       _selection?: string,
     ): Promise<File> => {
       void _selection
+
       if (!filepath || !projectId) {
         throw new Error('Filepath or project ID is missing.')
       }
 
-      const queryParams = new URLSearchParams({
+      const params = {
         file: filepath,
         upload_id: projectId,
         format,
         path: dataset.path,
         source: file_source,
-      })
+      }
 
       const blob = await api?.get<Blob>(
-        `/h5grove/data/?${queryParams.toString()}`,
-        {responseType: 'blob'},
+        `${ENV.H5GROVE_URL.replace(/\/+$/, '')}/data/`,
+        {responseType: 'blob', params},
         {noLoading: true},
       )
 
       if (!blob) {
-        throw new Error('Expected a Blob from /h5grove/data but got undefined.')
+        throw new Error('Expected a Blob from H5GROVE /data but got undefined.')
       }
 
       return new File([blob], `export.${format}`, {
-        type: blob?.type || 'application/octet-stream',
+        type: blob.type || 'application/octet-stream',
       })
     },
     [api, filepath, projectId, file_source],
@@ -130,9 +114,10 @@ export default function useHDF5FileContents({
 
   const exportConfig = useMemo(() => {
     if (!filepath || !projectId) return null
+
     return {
+      url: ENV.H5GROVE_URL,
       params: {file: filepath, upload_id: projectId, source: file_source},
-      url: '/h5grove',
     }
   }, [filepath, projectId, file_source])
 
