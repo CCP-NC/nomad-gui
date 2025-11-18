@@ -5,7 +5,6 @@ import ErrorMessage from '../../components/app/ErrorMessage'
 import useArchive from '../../components/archive/useArchive'
 import {calculateRequestFromLayout} from '../../components/editor/utils'
 import {LayoutItem} from '../../components/layout/Layout'
-import {editableLayout} from '../../components/layout/useLayoutProps'
 import ErrorBoundary from '../../components/misc/ErrorBoundary'
 import useSelect from '../../components/navigation/useSelect'
 import useRoute from '../../components/routing/useRoute'
@@ -22,10 +21,10 @@ import entryRoute from './entryRoute'
 
 function EntryOverviewEditor({
   layout,
-  editable,
+  writable,
 }: {
   layout: LayoutItem
-  editable?: boolean
+  writable: boolean
 }) {
   const api = useApi()
   const {fullMatch} = useRoute()
@@ -79,8 +78,9 @@ function EntryOverviewEditor({
         <ErrorMessage error={error} />
       ) : (
         <EntryDataEditor
-          layout={editableLayout(layout, editable)}
+          layout={layout}
           loading={loadingRef.current}
+          writable={writable}
         />
       )}
     </ErrorBoundary>
@@ -91,7 +91,7 @@ export default function EntryOverview() {
   const {canWrite} = usePermissions()
   const {preview} = useSearch(entryRoute)
   const {isPage, isSelect} = useSelect()
-  const editable = canWrite && isPage && !preview
+  const writable = canWrite && isPage && !preview
   const {layout} = useEntry()
 
   // This memo is an optimization to avoid re-rendering the entire EntryOverviewEditor
@@ -105,13 +105,13 @@ export default function EntryOverview() {
         ) : (
           <EntryOverviewEditor
             layout={layout.overview as LayoutItem}
-            editable={editable}
+            writable={writable}
           />
         )}
         {isSelect && <EntrySection />}
       </>
     )
-  }, [editable, isSelect, layout])
+  }, [writable, isSelect, layout])
 
   return (
     <>

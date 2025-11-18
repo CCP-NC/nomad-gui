@@ -3,7 +3,7 @@ import Grid from '@mui/material/Grid2'
 
 import {containerContext, useContainerContext} from './ContainerContext'
 import {AbstractContainer, Item, Layout, LayoutItem} from './Layout'
-import useLayoutProps, {editableLayout} from './useLayoutProps'
+import useLayoutProps from './useLayoutProps'
 
 export type Container = AbstractContainer & {
   type: 'container'
@@ -13,9 +13,11 @@ export type Container = AbstractContainer & {
 export default function ContainerItem({
   layout,
   loading = false,
+  writable = true,
 }: {
   layout: LayoutItem
   loading?: boolean
+  writable?: boolean
 }) {
   const container = layout as Container
   const {type, children, variant = 'grid', editable, ...boxProps} = container
@@ -37,10 +39,7 @@ export default function ContainerItem({
       >
         {children.map((child, index) => (
           <Box key={index} sx={{...(child.grow && {flexGrow: 1})}}>
-            <Layout
-              layout={editableLayout(child, editable)}
-              loading={loading}
-            />
+            <Layout layout={child} loading={loading} writable={writable} />
           </Box>
         ))}
       </Box>
@@ -50,10 +49,7 @@ export default function ContainerItem({
       <Grid container rowSpacing={2} columnSpacing={2} sx={{flexGrow: 1}}>
         {children.map((child, index) => (
           <Item layout={child} key={index} loading={loading}>
-            <Layout
-              layout={editableLayout(child, editable)}
-              loading={loading}
-            />
+            <Layout layout={child} loading={loading} writable={writable} />
           </Item>
         ))}
       </Grid>

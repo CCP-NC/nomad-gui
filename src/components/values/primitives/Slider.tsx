@@ -15,7 +15,7 @@ import {useLatest} from 'react-use'
 
 import useLocalState from '../../../hooks/useLocalState'
 import * as units from '../../units/units'
-import Unit from '../utils/Unit'
+import Unit from '../utils/UnitSelectNumeral'
 import useProps from '../utils/useProps'
 import PrimitiveProps from './PrimitiveProps'
 import {TextProps} from './Text'

@@ -2,7 +2,7 @@ import {Skeleton} from '@mui/material'
 
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {Section as SectionDefinition} from '../../utils/metainfo'
-import SectionValue from '../archive/SectionValue'
+import SubSectionValue from '../archive/SubSectionValue'
 import {useArchiveProperty} from '../archive/useArchive'
 import useSubSectionPath from '../archive/useSubSectionPath'
 import {AbstractItem, LayoutItem} from '../layout/Layout'
@@ -16,7 +16,13 @@ export type SubSection = AbstractItem & {
  * Renders all sections in a sub section including actions to modify
  * the sub section. Uses SectionEditor to render each sub section.
  */
-export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
+export default function SubSectionEditor({
+  layout,
+  writable = true,
+}: {
+  layout: LayoutItem
+  writable?: boolean
+}) {
   const {property, editable} = layout as SubSection
   const path = useSubSectionPath(property)
   const {value, loading} = useArchiveProperty<MSectionResponse>(path)
@@ -37,8 +43,9 @@ export default function SubSectionEditor({layout}: {layout: LayoutItem}) {
   }
 
   return (
-    <SectionValue
+    <SubSectionValue
       editable={editable}
+      writable={writable}
       definition={definition}
       value={value}
       path={path}

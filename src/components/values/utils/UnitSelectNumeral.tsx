@@ -9,7 +9,7 @@ import * as units from '../../units/units'
 import ContainerProps from '../containers/ContainerProps'
 import useProps from './useProps'
 
-export type UnitProps = {
+export type UnitSelectNumeralProps = {
   variant?: 'edit' | 'standard'
   unitSelectProps?: Partial<UnitSelectProps>
 } & ContainerProps<unknown>
@@ -17,7 +17,10 @@ export type UnitProps = {
 /**
  * A unit select action for numeral values.
  */
-export default function Unit({variant = 'edit', ...props}: UnitProps) {
+export default function UnitSelectNumeral({
+  variant = 'edit',
+  ...props
+}: UnitSelectNumeralProps) {
   const {
     label,
     error,

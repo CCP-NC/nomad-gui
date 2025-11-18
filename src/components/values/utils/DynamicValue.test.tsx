@@ -47,7 +47,7 @@ describe('DynamicValue', () => {
       />,
     )
     expect(screen.getByText('1')).toBeInTheDocument()
-    expect(screen.getByText('101,102')).toBeInTheDocument()
+    expect(screen.getByText('101102')).toBeInTheDocument()
   })
   it('renders from container dynamic component with dynamic component value', () => {
     render(
@@ -55,11 +55,7 @@ describe('DynamicValue', () => {
         component={{
           List: {
             valueComponent: {
-              Numeral: {
-                options: {
-                  notation: 'scientific',
-                },
-              },
+              Numeral: {},
             },
           },
         }}
@@ -67,7 +63,7 @@ describe('DynamicValue', () => {
       />,
     )
     expect(screen.getByText('1')).toBeInTheDocument()
-    expect(screen.getByText('1.011e+5')).toBeInTheDocument()
+    expect(screen.getByText('101102')).toBeInTheDocument()
   })
   it.each([
     ['with empty value', true],

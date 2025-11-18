@@ -65,15 +65,13 @@ export default function SubSectionTableEditor({layout}: {layout: LayoutItem}) {
   const table = layout as SubSectionTable
   const {property, columns, editable} = table
   const label = getLabel(table)
-
   const path = useSubSectionPath(property)
+  const archive = useArchive()
 
   const {value, loading, change, getDefinition} = useArchiveProperty<
     {[key: string]: unknown}[],
     SubSectionDefinition
   >(path)
-
-  const archive = useArchive()
 
   const tableColumns = useMemo(() => {
     // We can only create the columns once the data is loaded, because only
@@ -126,8 +124,8 @@ export default function SubSectionTableEditor({layout}: {layout: LayoutItem}) {
         props: {
           label: label || getLabel(column),
           placeholder: placeholder || 'no value',
-          ...columnProps,
           ...valueProps,
+          ...columnProps, // Note that columnProps should take priority over valueProps!
         },
       } as unknown as RichTableEditorColumn // we hide an additional property "quantity" in the column
     })

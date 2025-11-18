@@ -9,6 +9,7 @@ export type EntryContextProps = {
   matchingLayouts: Layout[]
   setLayout: (layoutId: string) => void
   layouts: Layout[]
+  preview: boolean
 }
 
 export const entryContext = createContext<EntryContextProps>(

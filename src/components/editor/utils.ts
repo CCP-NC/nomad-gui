@@ -417,11 +417,13 @@ export function addRequest(layout: LayoutItem) {
  *
  * @param layout - The layout item to compile (can be undefined); represents the current state of the UI layout.
  * @param index - Optional metadata used to filter or modify the layout during compilation.
+ * @param parentEditable - Whether the parent item is editable; used to determine the editability of child items.
  * @returns The updated LayoutItem(s) after processing, or undefined if the layout could not be compiled.
  */
 export function compileLayout(
   layout?: LayoutItem,
   index?: EntryMetadataResponse | undefined,
+  parentEditable?: boolean,
 ): LayoutItem | LayoutItem[] | undefined {
   const filtered = filterLayout(layout, index)
   if (!filtered) return undefined
@@ -429,7 +431,7 @@ export function compileLayout(
   // Handle the case where filterLayout returns an array of children
   if (Array.isArray(filtered)) {
     return filtered
-      .map((child) => compileLayout(child, index))
+      .map((child) => compileLayout(child, index, parentEditable))
       .filter((child) => child !== undefined)
       .flat() as LayoutItem[]
   }
@@ -438,18 +440,23 @@ export function compileLayout(
   layout = filtered
   addRequest(layout)
 
+  // Determine the effective editable value for this layout
+  const effectiveEditable = isNil(layout.editable)
+    ? parentEditable
+    : layout.editable
+
   if ('children' in layout && Array.isArray(layout.children)) {
     layout.children = layout.children
-      .map((child) => compileLayout(child, index))
+      .map((child) => compileLayout(child, index, effectiveEditable))
       .filter((child) => child !== undefined)
       .flat()
-      // Set the editability of items by picking the nearest set editable property from
-      // ancestors.
-      .map((child) => ({
-        ...child,
-        editable: isNil(child?.editable) ? layout!.editable : child?.editable,
-      }))
   }
+
+  // Set the editable property on this layout item
+  if (!isNil(effectiveEditable)) {
+    layout.editable = effectiveEditable
+  }
+
   return layout
 }
 

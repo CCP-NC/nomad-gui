@@ -8,7 +8,6 @@ import {
   createActionRoute,
 } from './pages/actions/actionsRoute'
 import appsRoute, {appEntryRoute, appRoute} from './pages/apps/appsRoute'
-import documentationRoute from './pages/documentation/documentationRoute'
 import groupsRoute from './pages/groups/groupsRoute'
 import homeRoute from './pages/home/homeRoute'
 import northRoute from './pages/north/northRoute'
@@ -33,7 +32,6 @@ export const rootRoute = {
   },
   children: [
     {...homeRoute, access: 'public' as const},
-    {...documentationRoute, access: 'public' as const},
     {...projectsRoute, access: 'private' as const},
     {...groupsRoute, access: 'private' as const},
     {...appsRoute, access: 'public' as const},

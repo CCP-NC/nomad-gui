@@ -9,6 +9,7 @@ import Page from '../../components/page/Page'
 import Link from '../../components/routing/Link'
 import Outlet from '../../components/routing/Outlet'
 import useRoute from '../../components/routing/useRoute'
+import useSearch from '../../components/routing/useSearch'
 import useApi from '../../hooks/useApi'
 import {getMatchingLayouts, useLayouts} from '../../hooks/useLayout'
 import {
@@ -22,6 +23,7 @@ import ProjectAccessNavAbout from '../project/ProjectAccessNavAbout'
 import ProjectNavAbout from '../project/ProjectNavAbout'
 import {EntryNavAbout} from './EntryNavAbout'
 import EntryProcessingNavAbout from './EntryProcessingNavAbout'
+import entryRoute from './entryRoute'
 
 export default function EntryPage() {
   const api = useApi()
@@ -33,6 +35,7 @@ export default function EntryPage() {
       : nextPath.startsWith('archive')
         ? 'archive'
         : nextPath
+  const {preview} = useSearch(entryRoute)
   const {pageVariant, isPage} = useSelect()
   const layouts = useLayouts()
   const [entryContextData, setEntryContextData] = useState<EntryContextProps>()
@@ -68,10 +71,11 @@ export default function EntryPage() {
         matchingLayouts: matchingLayouts,
         setLayout,
         layouts: layouts,
+        preview: preview as boolean,
       })
     }
     fetchEntry()
-  }, [api, params.entryId, layouts, setLayout])
+  }, [api, params.entryId, layouts, setLayout, preview])
 
   // The page is only rendered once we have the entry context data. As this is a fast
   // operation, we don't need loading screens etc.

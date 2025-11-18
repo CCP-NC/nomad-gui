@@ -294,13 +294,16 @@ export function Item({
   )
 }
 
-function RenderedLayout({layout, loading}: LayoutProps) {
+function RenderedLayout({layout, loading, writable}: LayoutProps) {
   const type = layout.type
   const component = components[type]
   if (!component) {
     throw new Error(`Unknown layout type: ${type}`)
   }
-  const props = component === ContainerItem ? {layout, loading} : {layout}
+  const props =
+    component === ContainerItem
+      ? {layout, loading, writable}
+      : {layout, writable}
   return React.createElement(component, props)
 }
 
@@ -313,12 +316,21 @@ export type LayoutProps = {
    * Whether the layout is currently loading.
    */
   loading?: boolean
+  /**
+   * Whether the entry can be written to. Separate from the layout as writability is
+   * determined by the entry permissions and whether preview is enabled or not.
+   */
+  writable?: boolean
 }
 
 /**
  * Renders the given data with the layout given by its root layout.
  */
-export function Layout({layout, loading = false}: LayoutProps) {
+export function Layout({
+  layout,
+  loading = false,
+  writable = true,
+}: LayoutProps) {
   const renderError = useCallback(
     (error: Error) => {
       let layoutString
@@ -341,7 +353,7 @@ export function Layout({layout, loading = false}: LayoutProps) {
 
   return (
     <ErrorBoundary renderError={renderError}>
-      <RenderedLayout layout={layout} loading={loading} />
+      <RenderedLayout layout={layout} loading={loading} writable={writable} />
     </ErrorBoundary>
   )
 }

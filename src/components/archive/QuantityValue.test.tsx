@@ -94,18 +94,14 @@ describe('QuantityValue', () => {
 
       // Change value to be above max
       await user.clear(input)
-      await user.type(input, '15')
+      await user.type(input, '15{enter}')
 
       // Error message should be shown
-      await waitFor(() => {
-        expect(
-          screen.getByText(/Value must be at most 10/i),
-        ).toBeInTheDocument()
-      })
+      expect(screen.getByText(/Value must be at most 10/i)).toBeInTheDocument()
 
       // Correct the value to be within bounds
       await user.clear(input)
-      await user.type(input, '7')
+      await user.type(input, '7{enter}')
 
       // Error message should disappear
       await waitFor(() => {

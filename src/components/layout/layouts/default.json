@@ -27,8 +27,9 @@
         },
         "children": [
           {
-            "type": "section",
+            "type": "sub_section",
             "property": "data",
+            "editable": true,
             "title": "Data",
             "md": 12
           }

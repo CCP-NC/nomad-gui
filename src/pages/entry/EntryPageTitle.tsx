@@ -22,7 +22,7 @@ export default function EntryPageTitle(props: PageTitleProps) {
     index: {upload_id: projectId, mainfile},
   } = useEntry()
 
-  const editable = canWrite && isPage
+  const writable = canWrite && isPage
   const mainfileUrl = url({
     path: `/projects/${projectId}/files/${mainfile}`,
   })
@@ -33,7 +33,7 @@ export default function EntryPageTitle(props: PageTitleProps) {
       secondaryActions={
         <>
           <EntryLayoutSelector />
-          {editable && (
+          {writable && (
             <>
               <PreviewButton />
               <EditUndo />

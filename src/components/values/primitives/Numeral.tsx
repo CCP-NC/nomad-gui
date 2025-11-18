@@ -1,18 +1,171 @@
-import {Stack} from '@mui/material'
+import {FilledInput, Stack} from '@mui/material'
 import {isNil} from 'lodash-es'
-import {useCallback, useMemo} from 'react'
-import {useLatest} from 'react-use'
+import {
+  FocusEvent,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
+import {useDebounce, useLatest} from 'react-use'
 
-import useEditDebounce from '../../../hooks/useEditDebounce'
 import useLocalState from '../../../hooks/useLocalState'
-import {formatNumber} from '../../../legacy/utils'
-import {assert} from '../../../utils/utils'
+import {Unit} from '../../../legacy/components/units/Unit'
+import {parse} from '../../../legacy/components/units/common'
+import {unit as MathJSUnit} from '../../units/units'
 import * as units from '../../units/units'
-import {parseUnitString} from '../../units/units'
-import Unit from '../utils/Unit'
+import {ValueFormControl} from '../containers/ContainerControl'
+import {ControlProps} from '../containers/ContainerProps'
+import DisplayString from '../utils/DisplayString'
+import UnitSelectNumeral from '../utils/UnitSelectNumeral'
 import useProps from '../utils/useProps'
 import PrimitiveProps, {DynamicPrimitiveProps} from './PrimitiveProps'
-import Text, {TextProps} from './Text'
+import {TextProps} from './Text'
+
+function TextNumeral({
+  displayValue,
+  displayStringProps,
+  inputRef,
+  inputProps,
+  submitOnTypingDelay = 500,
+  table,
+  ...props
+}: TextProps) {
+  const {
+    edit,
+    editable,
+    error,
+    onChange,
+    placeholder,
+    value,
+    fullWidth,
+    onBlur,
+    onFocus,
+    onSubmit,
+    label,
+    labelActions,
+    actions,
+    inputId,
+    sx,
+  } = useProps<TextProps & ControlProps>(props)
+  const showEdit = edit === undefined ? editable : edit
+
+  const handleSubmit = useCallback(() => {
+    onSubmit?.(value || '')
+  }, [onSubmit, value])
+
+  const handleChange = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      onChange?.(event.target.value)
+    },
+    [onChange],
+  )
+
+  const handleBlur = useCallback(
+    (event: FocusEvent<HTMLInputElement>) => {
+      handleSubmit()
+      onBlur?.(event)
+    },
+    [onBlur, handleSubmit],
+  )
+
+  const handleKeyDown = useCallback(
+    (event: React.KeyboardEvent<HTMLInputElement>) => {
+      if (event.key === 'Enter') {
+        handleSubmit()
+      }
+    },
+    [handleSubmit],
+  )
+
+  useDebounce(
+    () => {
+      if (submitOnTypingDelay >= 0) {
+        handleSubmit()
+      }
+    },
+    submitOnTypingDelay <= 0 ? (2 ^ 31) - 1 : submitOnTypingDelay,
+    [handleSubmit],
+  )
+
+  const primitiveElement = showEdit ? (
+    <FilledInput
+      value={value}
+      onChange={handleChange}
+      placeholder={placeholder}
+      onKeyDown={handleKeyDown}
+      fullWidth={fullWidth}
+      sx={{
+        minWidth: 229,
+        ...sx,
+      }}
+      size='small'
+      endAdornment={actions}
+      inputRef={inputRef}
+      id={inputId}
+      {...inputProps}
+    />
+  ) : (
+    <DisplayString
+      variant='body1'
+      placeholder={placeholder}
+      tooltip={displayValue && value}
+      {...displayStringProps}
+      sx={{
+        marginTop: label ? 2 : 0,
+        padding: '4px 0 4px',
+        ...sx,
+      }}
+      color={error ? 'error' : 'text.primary'}
+      endAdornment={actions}
+      aria-labelledby={inputId && `${inputId}-label`}
+    >
+      {displayValue || value || ''}
+    </DisplayString>
+  )
+
+  return (
+    <ValueFormControl
+      variant={showEdit ? 'filled' : 'standard'}
+      fullWidth={fullWidth}
+      hiddenLabel={label === undefined}
+      error={error}
+      onBlur={handleBlur}
+      onFocus={onFocus}
+      size='small'
+      margin='none'
+      label={label}
+      labelActions={labelActions}
+    >
+      {primitiveElement}
+    </ValueFormControl>
+  )
+}
+
+/**
+ * Formats a number to a string.
+ *
+ * This function converts a number to a precision of 15 digits, then removes unnecessary
+ * trailing zeros and cleans up edge cases with decimal points and scientific notation.
+ *
+ * @param value - The number to format
+ * @returns The formatted number as a string with trailing zeros removed
+ *
+ * @example
+ * ```ts
+ * fixDigits(1.23000) // Returns "1.23"
+ * fixDigits(1.23e10) // Returns "1.23e10"
+ * fixDigits(1.000000000000001) // Returns "1"
+ * ```
+ */
+function format(value: number) {
+  return value
+    .toPrecision(15)
+    .replace(/0+(e|$)/, '$1')
+    .replace(/\.$/, '')
+    .replace(/\.e/, 'e')
+}
 
 export type NumeralProps = {
   /**
@@ -33,12 +186,6 @@ export type DynamicNumeralProps = DynamicPrimitiveProps &
   > &
   Pick<NumeralProps, 'options'>
 
-const scientificEditableFormat = formatNumber
-const standardEditableFormat = Intl.NumberFormat(undefined, {
-  useGrouping: false,
-  maximumSignificantDigits: 16,
-}).format
-
 /**
  * A primitive to display and edit numbers (with units).
  */
@@ -56,16 +203,30 @@ export default function Numeral({options, ...props}: NumeralProps) {
     onDisplayUnitLockedChange,
     ...textProps
   } = useProps(props)
+  const [inputValue, setInputValue] = useState<string | undefined>(
+    value ? format(value) : '',
+  )
   const {onError, editable, edit, error} = textProps
   const showEdit = edit === undefined ? editable : edit
+  const previousValue = useRef('')
+  const previousNumber = useRef<number>()
+  const previousNumberPart = useRef<string>('')
   const errorLatest = useLatest(error)
-  const latestValue = useLatest(value)
   const [displayUnit, setDisplayUnit] = useLocalState(
     controlledDisplayUnit || unit,
     {
       onChange: onDisplayUnitChange,
     },
   )
+
+  const dimension = useMemo(() => {
+    return unit ? new Unit(unit).dimension() : undefined
+  }, [unit])
+
+  const displayUnitObject = useMemo(() => {
+    return displayUnit ? new Unit(displayUnit) : undefined
+  }, [displayUnit])
+
   const [displayUnitLocked, setDisplayUnitLocked] = useLocalState(
     controlledDisplayUnitLocked === undefined
       ? true
@@ -75,11 +236,141 @@ export default function Numeral({options, ...props}: NumeralProps) {
     },
   )
 
+  const previousUnitLabel = useRef(displayUnitObject?.label())
+
+  const getStoredValue = useCallback(
+    (value: number | undefined, displayUnit: string) => {
+      const valueInBaseUnit =
+        isNil(value) || isNil(unit)
+          ? value
+          : MathJSUnit(value, displayUnit).to(unit).toNumber()
+      return valueInBaseUnit && format(Number(valueInBaseUnit))
+    },
+    [unit],
+  )
+
+  // Whenever a new value arrives or the units change, change the text accordingly. If the
+  // field is associated with a unit and the same numerical value as set previously comes
+  // back with the same unit, preserve the formatting by reusing the saved input text.
+  // Fields that do not have a unit simply take in the new value. Note that we use
+  // useLayoutEffect here to avoid flickering when the value changes during the first
+  // load.
+  useLayoutEffect(() => {
+    if (!isNil(unit)) {
+      if (displayUnitLocked) {
+        let newVal
+        if (
+          !isNil(value) &&
+          value === previousNumber.current &&
+          displayUnitObject?.label() === previousUnitLabel.current
+        ) {
+          newVal = previousNumberPart.current
+        } else if (isNil(value) || isNaN(value)) {
+          newVal = ''
+        } else if (displayUnit) {
+          newVal = MathJSUnit(value, unit)
+            .to(displayUnit as string)
+            .toNumber()
+            .toString()
+        }
+        previousUnitLabel.current = displayUnitObject?.label()
+        previousNumber.current = value
+        previousNumberPart.current = newVal as string
+        const inputValue = newVal && format(Number(newVal))
+        previousValue.current = inputValue as string
+        setInputValue(inputValue as string)
+      }
+    } else {
+      const inputValue = isNil(value) || isNaN(value) ? '' : String(value)
+      previousValue.current = inputValue
+      setInputValue(inputValue)
+    }
+  }, [value, displayUnitObject, displayUnit, unit, displayUnitLocked])
+
+  // Given the text input, returns a the extracted number, unit and possible errors.
+  const parseInput = useCallback(
+    (input: string) => {
+      // Empty input sets the value to undefined
+      if (!input?.trim()) {
+        previousNumberPart.current = ''
+        return {value: undefined, error: undefined}
+      }
+
+      // Try to parse the quantity. Value is required, unit is optional.
+      const {
+        unit: parsedUnit,
+        value,
+        valueString,
+        error,
+      } = parse(input, {dimension, requireValue: true})
+
+      previousNumberPart.current = valueString || ''
+      if (parsedUnit) previousUnitLabel.current = parsedUnit.label()
+      if (error) return {error}
+      if (Number.isNaN(value)) return {error: 'Invalid number'}
+
+      if (customValidate) {
+        const validationResult = customValidate(value as number)
+        if (validationResult.error) {
+          return {error: validationResult.error}
+        } else {
+          return {
+            value: validationResult.value,
+            error: undefined,
+            unit: parsedUnit,
+          }
+        }
+      } else {
+        return {value: value, error: undefined, unit: parsedUnit}
+      }
+    },
+    [dimension, customValidate],
+  )
+
+  // Handler for when the user input is to be submitted to the archive
+  const handleSubmit = useCallback(
+    (inputValue: string) => {
+      // If the input has not been changed meaningfully, do nothing.
+      const trimmed = inputValue?.trim()
+      if (trimmed === previousValue.current) {
+        return
+      }
+
+      // Store the new value in a ref, reset errors
+      previousValue.current = trimmed
+      onError?.(undefined)
+
+      // Try to interpret the value, if a meaningful value was returned, send the
+      // new value in a normalized form to the handler.
+      const parsedInput = parseInput(trimmed)
+      const {value: number, error} = parsedInput
+      const newUnit = parsedInput.unit?.label() || displayUnit
+
+      if (error) {
+        onError?.(error)
+      } else {
+        setInputValue(previousNumberPart.current)
+        if (onChange) {
+          const storedValue = getStoredValue(number, newUnit)
+          previousNumber.current = storedValue as number
+          const numberStoredValue = Number(storedValue)
+          onChange(isNaN(numberStoredValue) ? undefined : numberStoredValue)
+          if (newUnit) setDisplayUnit(newUnit)
+        }
+      }
+    },
+    [
+      onError,
+      parseInput,
+      displayUnit,
+      onChange,
+      getStoredValue,
+      setDisplayUnit,
+    ],
+  )
+
   const handleDisplayUnitChange = useCallback(
     (changedDisplayUnit: string) => {
-      assert(unit !== undefined, 'unit must be a unit')
-      assert(displayUnit !== undefined, 'displayUnit must be defined')
-
       if (!displayUnitLocked) {
         onChange?.(
           units
@@ -99,44 +390,6 @@ export default function Numeral({options, ...props}: NumeralProps) {
     [displayUnitLocked, value, onChange, unit, displayUnit, setDisplayUnit],
   )
 
-  const displayFormat = useMemo(() => {
-    if (options?.notation == 'scientific') {
-      return formatNumber
-    } else {
-      return Intl.NumberFormat(
-        undefined,
-        options || {maximumSignificantDigits: 12},
-      ).format
-    }
-  }, [options])
-  const format = useCallback(
-    (value: number | undefined, displayUnit?: string) => {
-      if (isNil(value)) {
-        return ''
-      }
-      if (displayUnit) {
-        assert(unit !== undefined, 'unit must be defined to use displayUnit')
-        value = units.unit(value, unit).to(displayUnit).toNumber()
-      }
-      if (showEdit) {
-        const absValue = Math.abs(value)
-        if (absValue !== 0 && (absValue < 1e-12 || absValue > 1e12)) {
-          return scientificEditableFormat(value)
-        } else {
-          return standardEditableFormat(value)
-        }
-      }
-      return displayFormat(value)
-    },
-    [displayFormat, showEdit, unit],
-  )
-  const transformToTextValue = useCallback(
-    (value: number | undefined) => {
-      return format(value, displayUnit)
-    },
-    [format, displayUnit],
-  )
-
   const handleError = useCallback(
     (changedError: string | undefined) => {
       if (errorLatest.current || changedError !== undefined) {
@@ -145,120 +398,6 @@ export default function Numeral({options, ...props}: NumeralProps) {
     },
     [onError, errorLatest],
   )
-
-  const [textValue, setTextValue] = useLocalState(value, {
-    transform: transformToTextValue,
-  })
-  const validate = useCallback(
-    (textValue: string | undefined) => {
-      if (!textValue?.trim()) {
-        setTextValue('')
-        onChange?.(undefined)
-        handleError(undefined)
-        return
-      }
-
-      // If a unit has been defined, we try to also parse the unit from the string
-      let numberValue
-      if (unit) {
-        const {
-          value: unitValue,
-          error,
-          containsUnit,
-        } = parseUnitString(textValue, displayUnit)
-
-        if (error || unitValue === undefined) {
-          handleError(error)
-          return
-        }
-
-        let changedUnit
-        if (containsUnit) {
-          changedUnit = unitValue.formatUnits()
-          if (!displayUnitLocked) {
-            handleDisplayUnitChange(changedUnit)
-          }
-        }
-        handleError(undefined)
-        numberValue = unitValue.to(unit).toNumber()
-        setTextValue(format(numberValue, changedUnit || displayUnit))
-      } else {
-        numberValue = Number(textValue)
-      }
-
-      if (Number.isNaN(numberValue)) {
-        handleError('Invalid number')
-        return
-      }
-
-      if (customValidate) {
-        const validationResult = customValidate(numberValue)
-        if (validationResult.error) {
-          handleError(validationResult.error)
-          return
-        } else {
-          handleError(undefined)
-          onChange?.(validationResult.value)
-        }
-      } else {
-        handleError(undefined)
-        onChange?.(numberValue)
-      }
-    },
-    [
-      handleError,
-      onChange,
-      unit,
-      displayUnit,
-      displayUnitLocked,
-      handleDisplayUnitChange,
-      format,
-      setTextValue,
-      customValidate,
-    ],
-  )
-
-  const handleTextInputChange = useCallback(
-    (textValue: string) => {
-      setTextValue(textValue)
-    },
-    [setTextValue],
-  )
-
-  const handleTextSubmit = useCallback(
-    (textValue: string) => {
-      // We only submit if the value actually changed
-      if (textValue !== transformToTextValue(latestValue.current)) {
-        validate(textValue)
-      }
-    },
-    [validate, transformToTextValue, latestValue],
-  )
-
-  useEditDebounce(() => {
-    // We only change the value directly on typing, if the user just changed
-    // a number into another valid number. This typing should not cause any
-    // errors or helperText and still cause an immediate change on
-    // most "save worthy" edits. We still run the edit through the validate
-    // function just in case.
-    if (!textValue) {
-      return
-    }
-    if (textValue !== transformToTextValue(value)) {
-      if (textValue.trim() !== textValue) {
-        return
-      }
-      const numberValue = Number(textValue)
-      if (Number.isNaN(numberValue)) {
-        return
-      }
-      if (textValue !== transformToTextValue(numberValue)) {
-        return
-      }
-
-      validate(textValue)
-    }
-  }, [validate, textValue, transformToTextValue, value])
 
   const showUnit = (unit || displayUnit) && !hiddenUnit
 
@@ -269,16 +408,16 @@ export default function Numeral({options, ...props}: NumeralProps) {
       alignItems='center'
       spacing={showEdit ? 0 : 1}
     >
-      <Text
+      <TextNumeral
         fullWidth={showEdit}
-        value={textValue}
-        onInputChange={handleTextInputChange}
-        onSubmit={handleTextSubmit}
+        value={inputValue}
+        onChange={setInputValue}
+        onSubmit={handleSubmit}
         {...textProps}
         submitOnTypingDelay={-1}
       />
       {showUnit && (
-        <Unit
+        <UnitSelectNumeral
           label={undefined}
           unit={unit}
           displayUnit={displayUnit}

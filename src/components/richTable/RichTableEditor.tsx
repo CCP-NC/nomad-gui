@@ -29,7 +29,7 @@ import {DeleteIcon} from '../misc/icons'
 import ContainerProps from '../values/containers/ContainerProps'
 import PrimitiveProps from '../values/primitives/PrimitiveProps'
 import {TextProps} from '../values/primitives/Text'
-import Unit from '../values/utils/Unit'
+import Unit from '../values/utils/UnitSelectNumeral'
 
 export type RichTableEditorColumn = {
   key: string

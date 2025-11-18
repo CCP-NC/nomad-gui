@@ -8,7 +8,7 @@ import useLocalState from '../../../hooks/useLocalState'
 import {assert} from '../../../utils/utils'
 import PrimitiveProps from '../primitives/PrimitiveProps'
 import Text from '../primitives/Text'
-import Unit from '../utils/Unit'
+import Unit from '../utils/UnitSelectNumeral'
 import useProps from '../utils/useProps'
 import ContainerControl from './ContainerControl'
 import {

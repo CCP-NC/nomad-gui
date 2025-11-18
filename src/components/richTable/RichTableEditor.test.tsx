@@ -163,7 +163,7 @@ describe('RichTableEditor', () => {
       <RichTableEditor columns={columns} data={data} onChange={onChange} />,
     )
     await userEvent.click(cell('1'))
-    await userEvent.keyboard('{enter}x{enter}')
+    await userEvent.keyboard('{enter}1 x{enter}')
     expect(screen.getByText('Unit "x" not found.')).toBeInTheDocument()
     expect(onChange).not.toHaveBeenCalled()
 

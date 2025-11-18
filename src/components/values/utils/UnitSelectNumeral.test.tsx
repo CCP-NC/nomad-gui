@@ -6,7 +6,7 @@ import ContainerProps from '../containers/ContainerProps'
 import {TestContainer} from '../containers/testComponents.helper'
 import Numeral from '../primitives/Numeral'
 
-describe('Unit', () => {
+describe('UnitSelectNumeral', () => {
   const handleChange = vi.fn()
   const handleError = vi.fn()
   const handleDisplayUnitChange = vi.fn()
@@ -65,7 +65,7 @@ describe('Unit', () => {
   it.each([
     ['no unit', '', true, '1', 1],
     ['the same unit and unit locked', 'm', true, '1', 1],
-    ['another unit and unit locked', 'cm', true, '0.01', 0.01],
+    ['another unit and unit locked', 'cm', true, '1', 0.01],
     ['the same unit and unit unlocked', 'm', false, '1', 1],
     ['another unit and unit unlocked', 'cm', false, '1', 0.01],
     ['a wrong unit', 'xx', true, '1xx', 'error'],
@@ -82,18 +82,17 @@ describe('Unit', () => {
       const inputElement = screen.getByDisplayValue(1) as HTMLInputElement
       await userEvent.type(inputElement, `${input}{enter}`)
       expect(screen.getByDisplayValue(resultDisplayValue)).toBeInTheDocument()
+
       if (resultValue === 'error') {
         expect(handleError).toHaveBeenLastCalledWith('Unit "xx" not found.')
         expect(handleChange).not.toHaveBeenCalled()
       } else if (input === 'cm') {
-        expect(handleError).not.toHaveBeenCalled()
         expect(handleChange).toHaveBeenLastCalledWith(resultValue)
       } else {
-        expect(handleError).not.toHaveBeenCalled()
         expect(handleChange).not.toHaveBeenCalled()
       }
 
-      if (!displayUnitLocked && input !== 'm') {
+      if (input !== 'm' && input !== '' && resultValue !== 'error') {
         expect(handleDisplayUnitChange).toHaveBeenLastCalledWith(input)
       } else {
         expect(handleDisplayUnitChange).not.toHaveBeenCalled()

@@ -77,6 +77,7 @@ export type SectionProps = {
    * Whether this section has been marked as editable through the annotations.
    */
   editable?: boolean
+  writable?: boolean
   definition: SectionDefinition
   value: MSectionResponse | undefined
   path: string
@@ -95,10 +96,11 @@ function getIsQuantityEditable(definition: QuantityDefinition) {
   )
 }
 
-export default function SectionValue({
+export default function SubSectionValue({
   definition,
   value,
   editable = false,
+  writable = false,
   path,
   disableUnavailable = true,
 }: SectionProps) {
@@ -142,12 +144,13 @@ export default function SectionValue({
       definition: property,
       editable:
         property.m_def === quantityMDef
-          ? editable &&
+          ? writable &&
+            editable &&
             getIsQuantityEditable(property as QuantityDefinition) &&
             (properties?.editable ? editableList.includes(property.name) : true)
-          : editable,
+          : writable && editable,
     }))
-  }, [definition, empty, editable])
+  }, [definition, empty, editable, writable])
 
   // Get all quantities that should be shown based on the presence of data and the
   // editability.
@@ -159,13 +162,21 @@ export default function SectionValue({
         path !== '' &&
         quantity.definition.name !== 'processing_logs',
     )
-    if (!editable && disableUnavailable) {
+    if ((!editable || !writable) && disableUnavailable) {
       quantities = quantities.filter(
         (quantity) => !isNil(value[quantity.definition.name]),
       )
     }
     return quantities
-  }, [editable, disableUnavailable, value, empty, allVisibleProperties, path])
+  }, [
+    editable,
+    writable,
+    disableUnavailable,
+    value,
+    empty,
+    allVisibleProperties,
+    path,
+  ])
 
   // Get all subsections that should be shown based on the presence of data and the
   // editability.
@@ -174,7 +185,7 @@ export default function SectionValue({
     let subSections = allVisibleProperties.filter(
       (subSection) => subSection.definition.m_def === subSectionMDef,
     )
-    if (!editable && disableUnavailable) {
+    if ((!editable || !writable) && disableUnavailable) {
       subSections = subSections.filter((subSection) => {
         const sub = value[subSection.definition.name]
 
@@ -190,7 +201,15 @@ export default function SectionValue({
       })
     }
     return subSections
-  }, [editable, disableUnavailable, path, value, empty, allVisibleProperties])
+  }, [
+    editable,
+    writable,
+    disableUnavailable,
+    path,
+    value,
+    empty,
+    allVisibleProperties,
+  ])
 
   return (
     <Box sx={{display: 'flex', flexDirection: 'column', gap: 2}}>

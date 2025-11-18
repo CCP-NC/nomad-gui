@@ -22,14 +22,12 @@ import {ArrowBackIcon, CodeIcon} from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
 import {PageTitle} from '../../components/page/Page'
 import useRoute from '../../components/routing/useRoute'
-import useSearch from '../../components/routing/useSearch'
 import {TableActions} from '../../components/table/TableActions'
 import {navigationWidth} from '../../constants'
 import usePermissions from '../../hooks/usePermissions'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {Section} from '../../utils/metainfo'
 import useEntry from './EntryContext'
-import entryRoute from './entryRoute'
 
 function PreviewSideBar() {
   const theme = useTheme()
@@ -41,8 +39,7 @@ export default function EntrySection() {
   const {location, path, navigate} = useRoute()
   const {canWrite} = usePermissions()
   const {isPage} = useSelect()
-  const {preview} = useSearch(entryRoute)
-  const {index} = useEntry()
+  const {index, preview} = useEntry()
   const sectionPath = path.slice('archive'.length + 1)
   const {value} = useArchiveProperty<MSectionResponse>(sectionPath)
   const definition = value?.m_def as Section
@@ -54,10 +51,7 @@ export default function EntrySection() {
   // check can become expensive.
   const writable = canWrite && isPage
   const editable =
-    sectionPath.startsWith('data') &&
-    !preview &&
-    index.parser_name === 'parsers/archive' &&
-    writable
+    sectionPath.startsWith('data') && index.parser_name === 'parsers/archive'
 
   const layout = useMemo<LayoutItem>(
     () => ({
@@ -121,7 +115,10 @@ export default function EntrySection() {
             <CardContent
               sx={{display: 'flex', flexDirection: 'column', gap: 2}}
             >
-              <SubSectionEditor layout={layout} />
+              <SubSectionEditor
+                layout={layout}
+                writable={writable && !preview}
+              />
             </CardContent>
           </Card>
         </Box>

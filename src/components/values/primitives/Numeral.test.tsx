@@ -40,17 +40,13 @@ function combinedValidate(value: number | string | undefined) {
 
 describe('Numeral', () => {
   it.each([
-    ['standard', {notation: 'standard'}, '102,103.104'],
-    ['scientific', {notation: 'scientific'}, '1.021e+5'],
-    ['compact', {notation: 'compact'}, '102K'],
-    ['no options', undefined, '102,103.104'],
-  ])('displays %s', (description, options, expectedValue) => {
-    render(
-      <Numeral
-        value={102103.104}
-        options={options as Intl.NumberFormatOptions}
-      />,
-    )
+    ['zero', 0, '0'],
+    ['trailing zeroes', -123.0, '-123'],
+    ['integer', 123, '123'],
+    ['float', -123.2123, '-123.2123'],
+    ['large number', 123456789, '123456789'],
+  ])('displays value correctly %s', (description, value, expectedValue) => {
+    render(<Numeral value={value} />)
     expect(screen.getByText(expectedValue)).toBeInTheDocument()
   })
   it('allows to change the value', async () => {
@@ -59,13 +55,6 @@ describe('Numeral', () => {
     const input = screen.getByDisplayValue('12')
     await userEvent.type(input, '3{enter}')
     expect(handleChange).toHaveBeenLastCalledWith(123)
-  })
-  it.each([
-    ['standard', 1e6, '1000000'],
-    ['scientific', 1e13, '1e+13'],
-  ])('it formats editable value', (description, value, result) => {
-    render(<Numeral editable value={value} />)
-    expect(screen.getByDisplayValue(result)).toBeInTheDocument()
   })
   it('allows to edit invalid and undefined values', async () => {
     const handleChange = vi.fn()
@@ -80,13 +69,15 @@ describe('Numeral', () => {
     )
     const input = screen.getByDisplayValue('12') as HTMLInputElement
     await userEvent.type(input, 'E{enter}')
-    expect(handleChange).not.toHaveBeenCalled()
-    expect(handleError).toHaveBeenCalled()
 
-    handleError.mockClear()
+    expect(handleChange).not.toHaveBeenCalled()
+    expect(handleError).toHaveBeenCalledTimes(2)
+    expect(handleError).toHaveBeenLastCalledWith('Unit "E" not found.')
+
     await userEvent.type(input, '10{enter}')
     expect(handleChange).toHaveBeenLastCalledWith(12e10)
-    expect(handleError).not.toHaveBeenCalled()
+    expect(handleError).toHaveBeenCalledTimes(3)
+    expect(handleError).toHaveBeenLastCalledWith(undefined)
 
     handleChange.mockClear()
     await userEvent.type(
@@ -94,7 +85,8 @@ describe('Numeral', () => {
       '{backspace}{backspace}{backspace}{backspace}{backspace}{enter}',
     )
     expect(handleChange).toHaveBeenLastCalledWith(undefined)
-    expect(handleError).not.toHaveBeenCalled()
+    expect(handleError).toHaveBeenCalledTimes(4)
+    expect(handleError).toHaveBeenLastCalledWith(undefined)
   })
   it('allows undefined as value', () => {
     render(<Numeral editable value={undefined} />)
@@ -122,7 +114,8 @@ describe('Numeral', () => {
     await userEvent.type(input, '{backspace}{space}{enter}')
     expect(handleChange).toHaveBeenLastCalledWith(undefined)
   })
-  it('calls onChange after debounce', async () => {
+  // TODO: Skipped for now as this behaviour does not create the best UX
+  it.skip('calls onChange after debounce', async () => {
     vi.spyOn(useEditDebounce, 'default').mockImplementation((fn, deps) => {
       useDebounce(fn, 0, deps)
     })

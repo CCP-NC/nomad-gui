@@ -7,6 +7,7 @@ import EditorDevTools from './EntryDataEditorDevTools'
 export type EntryDataEditorProps = {
   layout: LayoutItem
   loading: boolean
+  writable?: boolean
 }
 
 /**
@@ -14,7 +15,7 @@ export type EntryDataEditorProps = {
  * of the current entry (depends on route) based on a given `layout`.
  */
 const EntryDataEditor = withErrorBoundary(
-  function Editor({layout, loading}: EntryDataEditorProps) {
+  function Editor({layout, loading, writable = true}: EntryDataEditorProps) {
     const [editedLayout, setEditedLayout] = useState<LayoutItem | undefined>(
       undefined,
     )
@@ -29,7 +30,11 @@ const EntryDataEditor = withErrorBoundary(
     return (
       <>
         <EditorDevTools onLayoutChange={handleLayoutChange} layout={layout} />
-        <Layout layout={editedLayout || layout} loading={loading} />
+        <Layout
+          layout={editedLayout || layout}
+          loading={loading}
+          writable={writable}
+        />
       </>
     )
   },
