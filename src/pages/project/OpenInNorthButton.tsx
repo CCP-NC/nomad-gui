@@ -1,5 +1,6 @@
 import {
   Button,
+  ButtonGroupProps,
   CircularProgress,
   Dialog,
   DialogActions,
@@ -17,7 +18,9 @@ import {useTools} from '../../hooks/useTools'
 import {DirectoryResponse, FileResponse} from '../../models/graphResponseModels'
 import projectRoute from './projectRoute'
 
-export default function OpenInNorthButton() {
+export default function OpenInNorthButton({
+  ...buttonGroupProps
+}: ButtonGroupProps) {
   const data = useRouteData<unknown, DirectoryResponse | FileResponse>()
   const {rawFileUrl} = useRoute()
   const {upload_id: projectId} = useRouteData(projectRoute)
@@ -116,6 +119,7 @@ export default function OpenInNorthButton() {
         variant={'outlined' as unknown as 'outlined'}
         color={'primary' as unknown as 'primary'}
         buttons={buttons}
+        {...buttonGroupProps}
       />
       <Dialog open={!!dialogToolName} onClose={() => setDialogToolName('')}>
         <DialogTitle>Tool Status</DialogTitle>

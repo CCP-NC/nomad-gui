@@ -1,4 +1,4 @@
-import {Tooltip, styled} from '@mui/material'
+import {Button, Tooltip, styled} from '@mui/material'
 import {PropsWithChildren, useCallback, useState} from 'react'
 
 import ErrorBoundary from '../../components/misc/ErrorBoundary'
@@ -36,8 +36,13 @@ export default function ProjectActions({
   sx,
   children,
   projectId,
+  canWrite,
 }: SxProps &
-  PropsWithChildren & {title?: React.ReactNode; projectId?: string}) {
+  PropsWithChildren & {
+    title?: React.ReactNode
+    projectId?: string
+    canWrite?: boolean
+  }) {
   const {isPage} = useSelect()
   const [placeholderDescription, setPlaceholderDescription] = useState<
     string | null
@@ -59,18 +64,12 @@ export default function ProjectActions({
 
   const handleClickCreateEntry = useCallback(() => {
     setPlaceholderDescription(`
-      This will provide several options to create a new entry. It starts
-      with a dialog to choose basic metadata, like a file name. By default
-      it will create a very basic ELN entry from a simple generic schema
-      (title, description, authors, tags, timestamp, etc.). Or, users can
-      choose to create an entry from a plugin schema, uploaded schema, or
-      existing entry (template).`)
+      This will allow the user to create a new entry using a schema.`)
   }, [setPlaceholderDescription])
 
   const handleClickUploadFiles = useCallback(() => {
     setPlaceholderDescription(`
-      This will either open the browser file upload or explain how to
-      upload and create files through the API.`)
+      This will explain how to upload and create files through the API.`)
   }, [setPlaceholderDescription])
 
   const handleClosePlaceholderDialog = useCallback(() => {
@@ -86,24 +85,16 @@ export default function ProjectActions({
         primaryActions={
           isPage && (
             <>
-              <SplitButton
-                key='create-entry'
+              <Button
                 variant='contained'
+                disabled={!canWrite}
                 color='primary'
-                buttons={[
-                  {children: 'Create entry', onClick: handleClickCreateEntry},
-                  {
-                    children: 'Create entry from template',
-                    onClick: handleClickCreateEntry,
-                  },
-                  {
-                    children: 'Create entry from schema',
-                    onClick: handleClickCreateEntry,
-                  },
-                ]}
-              />
+                onClick={handleClickCreateEntry}
+              >
+                New Entry
+              </Button>
               <SplitButton
-                key='upload'
+                disabled={!canWrite}
                 variant={'contained' as unknown as 'contained'}
                 color={'primary' as unknown as 'primary'}
                 buttons={[
@@ -125,14 +116,13 @@ export default function ProjectActions({
                     children: 'Upload via API',
                     onClick: handleClickUploadFiles,
                   },
-                  {
-                    children: 'Create empty text file',
-                    onClick: handleClickUploadFiles,
-                  },
                 ]}
               />
-              <OpenInNorthButton key='north' />
-              <ProjectActionsButton key='actions' projectId={projectId} />
+              <OpenInNorthButton disabled={!canWrite} />
+              <ProjectActionsButton
+                projectId={projectId}
+                disabled={!canWrite}
+              />
             </>
           )
         }
@@ -144,6 +134,7 @@ export default function ProjectActions({
                 process_running: process_running,
                 published: published,
               }}
+              disabled={!canWrite}
             />
             <Tooltip title={`Download ${entityType}`}>
               <ProjectFilesDownload />

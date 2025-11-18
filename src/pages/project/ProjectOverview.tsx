@@ -4,6 +4,7 @@ import {useEffect} from 'react'
 import {PageTitle} from '../../components/page/Page'
 import useRoute from '../../components/routing/useRoute'
 import useRouteData from '../../components/routing/useRouteData'
+import usePermissions from '../../hooks/usePermissions'
 import {DirectoryResponse} from '../../models/graphResponseModels'
 import ProjectActions from './ProjectActions'
 import {ProjectFilePreview} from './ProjectFiles'
@@ -16,11 +17,13 @@ export default function ProjectOverview() {
   const data = useRouteData(projectOverviewRoute)
   const route = useRoute()
   const {reload} = useRoute()
-  const {process_status} = useRouteData(projectRoute)
+  const project = useRouteData(projectRoute)
+  const process_status = project.process_status
   const projectId = route.fullMatch[2].params.projectId
   const hasReadme = Object.keys(data).includes('README.md')
+  const {canWrite} = usePermissions()
 
-  // Poll the project overview page every 2 seconds if the project is still processing
+  // Poll the project project data if the project is still processing
   useEffect(() => {
     if (process_status === 'PENDING') {
       const intervalId = setInterval(() => {
@@ -37,7 +40,7 @@ export default function ProjectOverview() {
       <Box sx={{mb: 4}}>
         <ProjectMetadataEditor />
       </Box>
-      <ProjectActions projectId={projectId as string} />
+      <ProjectActions projectId={projectId as string} canWrite={canWrite} />
       <ProjectFilesTable
         data={data as DirectoryResponse}
         navigatePath={(path) => ['files', path]}

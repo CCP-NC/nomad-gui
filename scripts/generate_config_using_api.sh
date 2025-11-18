@@ -1,6 +1,6 @@
 #!/bin/bash
 
-URL="http://localhost:8000/nomad-oasis/ui/config.js"
+URL="http://localhost:8000/nomad-oasis/gui/v2/config.js"
 OUTPUT_DIR="public"
 OUTPUT_FILE="${OUTPUT_DIR}/config.js"
 

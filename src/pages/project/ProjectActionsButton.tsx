@@ -1,5 +1,5 @@
 import {ListItemText} from '@mui/material'
-import Button from '@mui/material/Button'
+import Button, {ButtonProps} from '@mui/material/Button'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
 import * as React from 'react'
@@ -18,9 +18,10 @@ type ProjectAction = {
 
 export default function ProjectActionsButton({
   projectId,
+  ...buttonProps
 }: {
   projectId?: string
-}) {
+} & ButtonProps) {
   const {data: schemas} = useActionSchemas()
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null)
   const [selectedProjectAction, setSelectedProjectAction] =
@@ -60,6 +61,7 @@ export default function ProjectActionsButton({
         disableElevation
         onClick={handleClick}
         endIcon={<ArrowDropDownIcon />}
+        {...buttonProps}
       >
         Run action
       </Button>

@@ -1,4 +1,4 @@
-import {Box, Button, Tooltip} from '@mui/material'
+import {Box, Button, ButtonProps, Tooltip} from '@mui/material'
 
 import {ProcessingIcon, StopIcon} from '../../components/misc/icons'
 import useRoute from '../../components/routing/useRoute'
@@ -6,7 +6,12 @@ import useApi, {useIsApiLoading} from '../../hooks/useApi'
 import {useErrors} from '../../legacy/components/errors'
 import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
 
-const ProjectProcessingActions = ({project}: {project: ProjectResponse}) => {
+const ProjectProcessingActions = ({
+  project,
+  ...buttonProps
+}: {
+  project: ProjectResponse
+} & ButtonProps) => {
   const api = useApi()
   const {reload} = useRoute()
   const {raiseError} = useErrors()
@@ -34,7 +39,7 @@ const ProjectProcessingActions = ({project}: {project: ProjectResponse}) => {
     }
   }
 
-  const disabled = !!project.published || isLoading
+  const disabled = isLoading || buttonProps.disabled
   const processing = !!project.process_running
 
   return (
@@ -43,10 +48,11 @@ const ProjectProcessingActions = ({project}: {project: ProjectResponse}) => {
         <Tooltip title='Stop processing'>
           <span>
             <Button
-              disabled={disabled}
               onClick={handleStopProcessButton}
               data-testid='project-stop-processing-action'
               variant='outlined'
+              {...buttonProps}
+              disabled={disabled}
             >
               <StopIcon />
             </Button>
@@ -56,10 +62,11 @@ const ProjectProcessingActions = ({project}: {project: ProjectResponse}) => {
         <Tooltip title='Reprocess'>
           <span>
             <Button
-              disabled={disabled}
               onClick={handleReprocessButton}
               data-testid='project-reprocess-action'
               variant='outlined'
+              {...buttonProps}
+              disabled={disabled}
             >
               <ProcessingIcon />
             </Button>

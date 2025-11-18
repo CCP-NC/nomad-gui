@@ -4,8 +4,9 @@ import useSearchParameter from '../../components/routing/useSearchParameter'
 import {TableActions} from '../../components/table/TableActions'
 
 export default function ProjectsTableFilterMenu() {
-  const [owned, setOwned] = useSearchParameter<boolean>('owned', true)
-  const [shared, setShared] = useSearchParameter<boolean>('shared', true)
+  // TODO: Currently disabled until we support filtering by project ownership
+  // const [owned, setOwned] = useSearchParameter<boolean>('owned', true)
+  // const [shared, setShared] = useSearchParameter<boolean>('shared', true)
   const [editableOnly, setEditableOnly] = useSearchParameter<boolean>(
     'editable_only',
     false,
@@ -18,7 +19,7 @@ export default function ProjectsTableFilterMenu() {
   return (
     <TableActions>
       <FormGroup row>
-        <FormControlLabel
+        {/* <FormControlLabel
           control={
             <Checkbox
               checked={owned}
@@ -36,7 +37,7 @@ export default function ProjectsTableFilterMenu() {
             />
           }
           label='Shared with you'
-        />
+        /> */}
         <FormControlLabel
           control={
             <Checkbox

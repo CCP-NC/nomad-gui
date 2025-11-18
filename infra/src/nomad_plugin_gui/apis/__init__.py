@@ -133,5 +133,5 @@ class GUIAPIEntryPoint(APIEntryPoint):
 gui_api = GUIAPIEntryPoint(
     name='The NOMAD GUI',
     description='The new NOMAD GUI. This API serves the static files of the build GUI.',
-    prefix='ui',
+    prefix='gui/v2',
 )

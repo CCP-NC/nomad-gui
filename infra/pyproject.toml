@@ -82,7 +82,3 @@ root = ".."
 
 [project.entry-points.'nomad.plugin']
 gui_api = "nomad_plugin_gui.apis:gui_api"
-demo_schema = "nomad_plugin_gui.schema_packages:demo_schema"
-values_test_schema = "nomad_plugin_gui.schema_packages:values_test_schema"
-excercise_schema = "nomad_plugin_gui.schema_packages:exercise_schema"
-ui_demonstration_example_upload = "nomad_plugin_gui.example_uploads:ui_demonstration_example_upload"

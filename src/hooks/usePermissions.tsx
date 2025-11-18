@@ -1,5 +1,7 @@
+import useRouteData from '../components/routing/useRouteData'
 import {UserResponse} from '../models/graphResponseModels'
 import useEntry from '../pages/entry/EntryContext'
+import projectRoute from '../pages/project/projectRoute'
 import {assert} from '../utils/utils'
 import useAuth from './useAuth'
 
@@ -13,8 +15,7 @@ import useAuth from './useAuth'
 export default function usePermissions() {
   const {user} = useAuth()
   const {index} = useEntry()
-  // TODO: Add also the possibility to use this inside project, using the data
-  // in the project route.
+  const project = useRouteData(projectRoute)
 
   const {
     viewers,
@@ -24,7 +25,7 @@ export default function usePermissions() {
     process_running,
     published,
     with_embargo,
-  } = index
+  } = index || project
 
   if (!(writers && writer_groups && viewers && viewer_groups)) {
     return {

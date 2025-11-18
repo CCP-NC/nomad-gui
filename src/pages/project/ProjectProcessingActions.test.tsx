@@ -46,10 +46,10 @@ describe('ProjectProcessingActions', () => {
     ).not.toBeInTheDocument()
   })
 
-  test('button is disabled when project is published', () => {
+  test('button can be disabled', () => {
     useIsApiLoading.mockReturnValue([false])
     const project = {...projectBase, published: true}
-    render(<ProjectProcessingActions project={project} />)
+    render(<ProjectProcessingActions project={project} disabled={true} />)
     expect(screen.getByTestId('project-reprocess-action')).toBeDisabled()
     expect(
       screen.queryByTestId('project-stop-processing-action'),
