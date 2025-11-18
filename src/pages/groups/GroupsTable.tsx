@@ -7,13 +7,11 @@ import RoutingTable from '../../components/table/RoutingTable'
 import Id from '../../components/values/primitives/Id'
 import Text from '../../components/values/primitives/Text'
 import useAuth from '../../hooks/useAuth'
-import {GraphUserGroupResponse} from '../../models/groupTypes'
+import {
+  GraphUserGroupResponse,
+  userGroupMemberRoleOptions,
+} from '../../models/groupTypes'
 import groupsRoute from './groupsRoute'
-
-function capitalize(str: string | null | undefined) {
-  if (!str) return str
-  return str[0].toUpperCase() + str.slice(1)
-}
 
 function getUserRole(
   graphGroup: GraphUserGroupResponse,
@@ -53,7 +51,10 @@ export default function GroupsTable() {
       },
       {
         header: 'Role',
-        accessorFn: (data) => capitalize(getUserRole(data, user?.profile.sub)),
+        accessorFn: (data) => {
+          const role = getUserRole(data, user?.profile.sub)
+          return role ? userGroupMemberRoleOptions[role].label : '—'
+        },
         Cell: ({cell}) => <Text value={cell.getValue<string>()} />,
         enableSorting: false,
         grow: true,
