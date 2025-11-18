@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {useState, useEffect, memo} from 'react'
+import {useState, useEffect, memo, useMemo} from 'react'
 import PropTypes from 'prop-types'
 import { isNil } from 'lodash'
 import { useTheme } from '@mui/material/styles'
@@ -53,13 +53,23 @@ const Trajectory = memo(({
   const [finalData, setFinalData] = useState(nPlots === 0 ? false : undefined)
   const [finalLayout, setFinalLayout] = useState()
 
+  const safeLayout = useMemo(() => (layout && typeof layout === 'object') ? layout : {}, [layout])
+
   useEffect(() => {
     if ([temperature, pressure, energyPotential].some(isNil)) {
       setFinalData(undefined)
+      setFinalLayout(undefined)
       return
     }
     if (nPlots === 0) {
+      const defaultLayout = getPlotLayoutVertical(
+        [],
+        { text: `Time (${timeUnit.toSystem(units).label()})` },
+              theme
+      )
+      const mergedLayout = mergeObjects(safeLayout, defaultLayout)
       setFinalData(false)
+      setFinalLayout(mergedLayout)
       return
     }
 
@@ -92,11 +102,15 @@ const Trajectory = memo(({
       { text: `Time (${timeUnit.toSystem(units).label()})` },
       theme
     )
-    const mergedLayout = mergeObjects(layout, defaultLayout)
+    const mergedLayout = mergeObjects(safeLayout, defaultLayout)
 
     setFinalData(getPlotTracesVertical(traces, theme))
     setFinalLayout(mergedLayout)
-  }, [temperature, pressure, energyPotential, layout, units, theme, nPlots])
+  }, [temperature, pressure, energyPotential, safeLayout, units, theme, nPlots])
+
+  if (finalData === undefined || finalLayout === undefined) {
+    return null
+  }
 
   // visualizing provenance is now done in the layout
   return <Plot
@@ -137,13 +151,14 @@ Trajectory.propTypes = {
 
 export default Trajectory
 
-export const Trajectories = memo(({ trajectories, layout, ...other }) => {
+export const Trajectories = memo(({ trajectories, layout = {}, ...other }) => {
   return (trajectories || []).map((traj, i) => {
     const {
       temperature = false,
       pressure = false,
       energy_potential: energyPotential = false,
-      provenance = false
+      provenance = false,
+      layout = {}
     } = traj
 
     return (
@@ -153,7 +168,7 @@ export const Trajectories = memo(({ trajectories, layout, ...other }) => {
           pressure={pressure}
           energyPotential={energyPotential}
           provenance={provenance}
-          layout={layout}
+          layout={layout ?? {}}
           {...other}
         />
       </Box>

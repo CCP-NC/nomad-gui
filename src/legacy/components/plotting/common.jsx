@@ -356,7 +356,6 @@ export function getXAxisLayout(theme) {
   return {
     automargin: false,
     autorange: true,
-    linecolor: '#333',
     linewidth: 1,
     mirror: true,
     ticks: 'outside',
@@ -388,7 +387,6 @@ export function getYAxisLayout(theme) {
   return {
     automargin: true,
     autorange: true,
-    linecolor: '#333',
     linewidth: 1,
     mirror: true,
     ticks: 'outside',
