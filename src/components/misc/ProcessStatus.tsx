@@ -28,6 +28,7 @@ export default function ProcessStatus({
   } else if (
     process_status === 'READY' ||
     process_status === 'PROCESS' ||
+    process_status === 'PENDING' ||
     process_status == 'RUNNING'
   ) {
     statusProps.label = 'processing'

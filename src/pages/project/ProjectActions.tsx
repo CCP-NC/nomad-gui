@@ -14,6 +14,7 @@ import {SxProps} from '../../utils/types'
 import OpenInNorthButton from './OpenInNorthButton'
 import ProjectActionsButton from './ProjectActionsButton'
 import ProjectFilesDownload from './ProjectFilesDownload'
+import ProjectProcessingActions from './ProjectProcessingActions'
 import UploadProgressDialog from './UploadProgressDialog'
 import projectRoute from './projectRoute'
 
@@ -49,7 +50,7 @@ export default function ProjectActions({
       : rawFileUrl === 'raw/'
         ? 'project'
         : 'folder'
-  const {upload_id} = useRouteData(projectRoute)
+  const {upload_id, published, process_running} = useRouteData(projectRoute)
   const [uploadProgress, setUploadProgress] = useState<number | null>(null)
   const {handleFileUpload} = useFileUpload(
     `uploads/${upload_id}/${rawFileUrl}`,
@@ -137,6 +138,13 @@ export default function ProjectActions({
         }
         secondaryActions={
           <>
+            <ProjectProcessingActions
+              project={{
+                upload_id: upload_id,
+                process_running: process_running,
+                published: published,
+              }}
+            />
             <Tooltip title={`Download ${entityType}`}>
               <ProjectFilesDownload />
             </Tooltip>
