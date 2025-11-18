@@ -360,7 +360,7 @@ export const MenuItem = React.memo(
     const contentText = (
       <ListItemText
         sx={{marginLeft: theme.spacing(level * levelIndent)}}
-        primaryTypographyProps={{color: opened ? 'primary' : 'initial'}}
+        slotProps={{primary: {color: opened ? 'primary' : 'text'}}}
         primary={<MetainfoTitle label={title} />}
         data-testid={`menu-item-label-${id}`}
       />
