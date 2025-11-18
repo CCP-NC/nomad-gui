@@ -13,8 +13,7 @@ import {navigate} from 'wouter/use-location'
 
 import useApi from '../../hooks/useApi'
 import useAuth from '../../hooks/useAuth'
-import {UserGroupEdit} from '../../models/userGroupEditRequestModels'
-import {UserGroup} from '../../models/userGroupResponseModels'
+import {RestUserGroup, RestUserGroupEdit} from '../../models/groupTypes'
 
 export default function CreateGroup() {
   const api = useApi()
@@ -43,15 +42,17 @@ export default function CreateGroup() {
       throw new Error('API is not available')
     }
 
-    const editData: UserGroupEdit = {group_name: groupName}
+    const editData: RestUserGroupEdit = {
+      group_name: groupName,
+      members_info: [{user_id: user.profile.sub, role: 'owner'}],
+    }
     try {
       const response = await api.post(
         'groups',
         editData as Record<string, unknown>,
-        undefined,
       )
       if (response) {
-        const groupId = (response as UserGroup).group_id
+        const groupId = (response as RestUserGroup).group_id
         handleClose()
         navigate(`/groups/${groupId}`)
       }

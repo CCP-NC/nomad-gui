@@ -17,7 +17,11 @@ import {
 } from 'material-react-table'
 import React, {useCallback, useMemo, useState} from 'react'
 
-import {GroupResponse, UserResponse} from '../../models/graphResponseModels'
+import {GraphUserResponse, RestUserGroup} from '../../models/groupTypes'
+import {
+  UploadMemberRole,
+  uploadMemberRoleOptions,
+} from '../../models/uploadTypes'
 import SearchField from '../misc/SearchField'
 import {DeleteIcon, GroupIcon, PersonIcon} from '../misc/icons'
 import {TableActions} from '../table/TableActions'
@@ -25,23 +29,25 @@ import {getDefaultMRTOptions} from '../table/tableOptions'
 import AddGroupDialog from './AddGroupDialog'
 import AddUserDialog from './AddUserDialog'
 
-export type Role = 'reviewer' | 'coauthor'
-
 export interface CollaboratorRow {
   id: string
   type: 'user' | 'group'
   name: string
   affiliation?: string | null
-  role: Role
-  user?: UserResponse
-  group?: GroupResponse
+  role: UploadMemberRole
+  user?: GraphUserResponse
+  group?: RestUserGroup
 }
 
 export type AccessControlProps = {
-  users: {role: Role; info: UserResponse}[]
-  groups: {role: Role; info: GroupResponse}[]
-  onUsersChanged: (updatedUsers: {role: Role; info: UserResponse}[]) => void
-  onGroupsChanged: (updatedGroups: {role: Role; info: GroupResponse}[]) => void
+  users: {role: UploadMemberRole; info: GraphUserResponse}[]
+  groups: {role: UploadMemberRole; info: RestUserGroup}[]
+  onUsersChanged: (
+    updatedUsers: {role: UploadMemberRole; info: GraphUserResponse}[],
+  ) => void
+  onGroupsChanged: (
+    updatedGroups: {role: UploadMemberRole; info: RestUserGroup}[],
+  ) => void
 }
 
 export default function AccessControl({
@@ -89,7 +95,7 @@ export default function AccessControl({
   )
 
   const handleUserRoleChange = useCallback(
-    (userId: string, newRole: Role) => {
+    (userId: string, newRole: UploadMemberRole) => {
       onUsersChanged(
         users.map((user) =>
           user.info.user_id === userId ? {...user, role: newRole} : user,
@@ -100,7 +106,7 @@ export default function AccessControl({
   )
 
   const handleGroupRoleChange = useCallback(
-    (groupId: string, newRole: Role) => {
+    (groupId: string, newRole: UploadMemberRole) => {
       onGroupsChanged(
         groups.map((group) =>
           group.info.group_id === groupId ? {...group, role: newRole} : group,
@@ -111,17 +117,20 @@ export default function AccessControl({
   )
 
   const handleMemberAdded = useCallback(
-    (newMember: {role?: Role; info: UserResponse}) => {
-      onUsersChanged([...users, newMember as {role: Role; info: UserResponse}])
+    (newMember: {role?: UploadMemberRole; info: GraphUserResponse}) => {
+      onUsersChanged([
+        ...users,
+        newMember as {role: UploadMemberRole; info: GraphUserResponse},
+      ])
     },
     [onUsersChanged, users],
   )
 
   const handleGroupAdded = useCallback(
-    (newGroup: {role?: Role; info: GroupResponse}) => {
+    (newGroup: {role?: UploadMemberRole; info: RestUserGroup}) => {
       onGroupsChanged([
         ...groups,
-        newGroup as {role: Role; info: GroupResponse},
+        newGroup as {role: UploadMemberRole; info: RestUserGroup},
       ])
     },
     [onGroupsChanged, groups],
@@ -174,7 +183,7 @@ export default function AccessControl({
         size: 160,
         enableSorting: false,
         filterVariant: 'multi-select',
-        filterSelectOptions: ['coauthor', 'reviewer'],
+        filterSelectOptions: Object.values(uploadMemberRoleOptions),
         muiTableHeadCellProps: {
           align: 'center',
         },
@@ -183,8 +192,8 @@ export default function AccessControl({
         },
         Cell: ({row, cell}) => {
           const {type} = row.original
-          const value = cell.getValue<Role>()
-          const handleChange = (newRole: Role) => {
+          const value = cell.getValue<UploadMemberRole>()
+          const handleChange = (newRole: UploadMemberRole) => {
             if (type === 'user') {
               handleUserRoleChange(
                 row.original.user?.user_id ?? row.original.id,
@@ -200,12 +209,17 @@ export default function AccessControl({
           return (
             <Select
               value={value}
-              onChange={(e) => handleChange(e.target.value as Role)}
+              onChange={(e) => handleChange(e.target.value as UploadMemberRole)}
               size='small'
               variant='outlined'
             >
-              <MenuItem value='coauthor'>Coauthor</MenuItem>
-              <MenuItem value='reviewer'>Reviewer</MenuItem>
+              {Object.values(uploadMemberRoleOptions)
+                .filter((o) => !o.disabled)
+                .map((option) => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
             </Select>
           )
         },
@@ -315,8 +329,9 @@ export default function AccessControl({
           onClose={() => setOpenUserDialog(false)}
           onUserSelected={handleMemberAdded}
           existingUsers={users.map((user) => user.info)}
+          roleOptions={uploadMemberRoleOptions}
+          defaultRole='coauthor'
         />
-
         <AddGroupDialog
           open={openGroupDialog}
           onClose={() => setOpenGroupDialog(false)}

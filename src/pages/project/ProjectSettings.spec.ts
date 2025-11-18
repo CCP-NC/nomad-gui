@@ -15,7 +15,10 @@ test.use({storageState: users['user1'].authFile})
 
 const testGroupsData: UserGroupEdit = {
   group_name: 'group a',
-  members: [users['user1'].userId, users['user2'].userId],
+  members_info: [
+    {user_id: users['user1'].userId, role: 'owner'},
+    {user_id: users['user2'].userId, role: 'member'},
+  ],
 }
 
 let projectApi: ProjectsRestApi

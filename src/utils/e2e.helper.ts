@@ -193,8 +193,12 @@ export class GroupsRestApi extends BaseRestApi {
     return groups.data?.filter((group) => group.owner === this.user?.userId)
   }
 
-  async create(groupEdit: UserGroupEdit): Promise<UserGroup> {
-    return this.baseCreate(`/groups`, groupEdit) as Promise<UserGroup>
+  async create(
+    groupEdit: UserGroupEdit,
+    remove: string = 'members',
+  ): Promise<UserGroup> {
+    const cleanedEdit = remove ? {...groupEdit, [remove]: undefined} : groupEdit
+    return this.baseCreate(`/groups`, cleanedEdit) as Promise<UserGroup>
   }
 
   async delete(groupId: GroupId): Promise<void> {
@@ -259,32 +263,32 @@ export class ProjectsRestApi extends BaseRestApi {
     ) as ProjectResponse
   }
 
-  async delete(uploadId: ProjectId): Promise<void> {
-    await this.baseDelete(`/uploads/${uploadId}`)
+  async delete(projectId: ProjectId): Promise<void> {
+    await this.baseDelete(`/uploads/${projectId}`)
   }
 
   async deleteAll(): Promise<ProjectId[]> {
-    const uploads: ProjectProcDataQueryResponse = await this.getAll()
-    if (uploads?.pagination?.total === 0) return []
+    const projects: ProjectProcDataQueryResponse = await this.getAll()
+    if (projects?.pagination?.total === 0) return []
 
-    expect(uploads.data).toBeDefined()
-    const uploadIds = uploads.data!.map((data) => data.upload_id as string)
-    await Promise.all(uploadIds.map(async (id) => await this.delete(id)))
+    expect(projects.data).toBeDefined()
+    const projectIds = projects.data!.map((data) => data.upload_id as string)
+    await Promise.all(projectIds.map(async (id) => await this.delete(id)))
 
     await expect
       .poll(
         async () => {
-          const uploadsAfterDelete = await this.getAll()
-          return uploadsAfterDelete?.pagination?.total
+          const projectsAfterDelete = await this.getAll()
+          return projectsAfterDelete?.pagination?.total
         },
         {
           intervals: [1_000, 5_000, 10_000],
-          message: 'Make sure that all the uploads are being deleted',
+          message: 'Make sure that all the projects are being deleted',
         },
       )
       .toBe(0)
 
-    return uploadIds
+    return projectIds
   }
 }
 

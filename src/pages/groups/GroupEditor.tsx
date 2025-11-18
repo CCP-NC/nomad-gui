@@ -1,5 +1,5 @@
 import {Alert, Box, Button, Card, Stack} from '@mui/material'
-import {useCallback, useState} from 'react'
+import {useCallback, useMemo, useState} from 'react'
 
 import SearchField from '../../components/misc/SearchField'
 import {PageTitle} from '../../components/page/Page'
@@ -12,8 +12,14 @@ import Value from '../../components/values/containers/Value'
 import Id from '../../components/values/primitives/Id'
 import Text from '../../components/values/primitives/Text'
 import useApi from '../../hooks/useApi'
-import {GroupResponse, Members} from '../../models/graphResponseModels'
-import {UserGroupEdit} from '../../models/userGroupEditRequestModels'
+import '../../models/groupTypes'
+import {
+  GraphUserGroupMembersInfo,
+  GraphUserGroupResponse,
+  GraphUserResponse,
+  RestUserGroupEdit,
+  userGroupMemberRoleOptions,
+} from '../../models/groupTypes'
 import {DeleteGroup} from './DeleteGroup'
 import {GroupMembersTable} from './GroupMembersTable'
 import groupRoute from './groupRoute'
@@ -21,10 +27,33 @@ import groupRoute from './groupRoute'
 // routeData: GroupResponse with owner and members being full user objects
 // stateData: Same as routeData, some fields are editable
 
+function isUserInGraphGroup(
+  userId: string,
+  graphGroup: GraphUserGroupResponse,
+) {
+  return graphGroup.members_info?.some((m) => m.user_id == userId)
+}
+
+function convertGraphGroupToEditGroup(
+  graphGroup: GraphUserGroupResponse,
+): RestUserGroupEdit {
+  if (graphGroup.members_info?.some((m) => !m.user_id)) {
+    throw new Error('Member without user_id in members_info.')
+  }
+
+  return {
+    group_name: graphGroup.group_name,
+    members_info: graphGroup.members_info?.map((m) => ({
+      user_id: m.user_id!,
+      role: m.role,
+    })),
+  }
+}
+
 export default function GroupEditor({editable = false}) {
   const {reload} = useRoute()
   const api = useApi()
-  const routeData = useRouteData(groupRoute) as GroupResponse
+  const routeData = useRouteData(groupRoute) as GraphUserGroupResponse
 
   const [globalFilter, setGlobalFilter] = useState('')
   const [openUserDialog, setOpenUserDialog] = useState(false)
@@ -42,18 +71,13 @@ export default function GroupEditor({editable = false}) {
   }, [reload, routeData])
 
   const handleSave = useCallback(async () => {
-    const editData: UserGroupEdit = {
-      group_name: stateData.group_name,
-      members:
-        stateData.members?.map((member) => member.user_id as string) || [],
-    }
-
     if (!api) {
       setError('API is not available')
       return
     }
 
     try {
+      const editData = convertGraphGroupToEditGroup(stateData)
       const response = await api.post(
         `groups/${stateData.group_id}/edit`,
         editData as Record<string, unknown>,
@@ -66,8 +90,11 @@ export default function GroupEditor({editable = false}) {
         setIsEditMode(false)
         reload()
       }
-    } catch {
-      setError('An error occurred while saving the group.')
+    } catch (error) {
+      setError(
+        'An error occurred while saving the group.' +
+          (error instanceof Error ? error.message : ''),
+      )
     }
   }, [api, reload, stateData])
 
@@ -75,6 +102,28 @@ export default function GroupEditor({editable = false}) {
     setStateData((prev) => ({...prev, [field]: value}))
     setIsChanged(true)
   }, [])
+
+  const handleUserSelected = useCallback(
+    (data: {info: GraphUserResponse; role: string}) => {
+      if (!data.info.user_id) return
+      if (isUserInGraphGroup(data.info.user_id, stateData)) return
+
+      handleChange('members_info', [
+        ...(stateData.members_info || []),
+        {
+          role: data.role,
+          user: data.info,
+          user_id: data.info.user_id,
+        },
+      ])
+    },
+    [stateData, handleChange],
+  )
+
+  const existingUsers = useMemo(
+    () => stateData.members_info?.map((m) => m.user as GraphUserResponse) ?? [],
+    [stateData.members_info],
+  )
 
   return (
     <Box>
@@ -141,7 +190,7 @@ export default function GroupEditor({editable = false}) {
           <Value
             label='members'
             editable={false}
-            value={stateData?.members?.length || '0'}
+            value={stateData?.members_info?.length || '0'}
           >
             <Text />
           </Value>
@@ -168,14 +217,10 @@ export default function GroupEditor({editable = false}) {
               <AddUserDialog
                 open={openUserDialog}
                 onClose={() => setOpenUserDialog(false)}
-                onUserSelected={(data) => {
-                  handleChange('members', [
-                    ...(stateData.members || []),
-                    data.info,
-                  ])
-                }}
-                withRole={false}
-                existingUsers={[]}
+                onUserSelected={handleUserSelected}
+                existingUsers={existingUsers}
+                roleOptions={userGroupMemberRoleOptions}
+                defaultRole='member'
               />
             </>
           )
@@ -191,8 +236,8 @@ export default function GroupEditor({editable = false}) {
       />
       <GroupMembersTable
         groupData={stateData}
-        setMembersData={(members: Members) => {
-          handleChange('members', members)
+        setMembersInfo={(membersInfo: GraphUserGroupMembersInfo) => {
+          handleChange('members_info', membersInfo)
         }}
         editable={isEditMode}
       />

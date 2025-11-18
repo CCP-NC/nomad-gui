@@ -3,8 +3,10 @@ import {
   createPaginationRequest,
   validatePaginationSearch,
 } from '../../components/routing/usePagination'
-import {GroupsRequest} from '../../models/graphRequestModels'
-import {GroupsResponse} from '../../models/graphResponseModels'
+import {
+  GraphUserGroupsRequest,
+  GraphUserGroupsResponse,
+} from '../../models/groupTypes'
 import {PageBasedPagination} from '../../utils/types'
 import groupRoute from './groupRoute'
 
@@ -13,8 +15,8 @@ type Search = {
 }
 
 const groupsRoute: Route<
-  GroupsRequest,
-  GroupsResponse,
+  GraphUserGroupsRequest,
+  GraphUserGroupsResponse,
   Search & Required<PageBasedPagination>
 > = {
   routeId: 'groups',
@@ -37,7 +39,7 @@ const groupsRoute: Route<
           },
           '*': '*',
         }
-      : ({} as GroupsRequest),
+      : ({} as GraphUserGroupsRequest),
   children: [groupRoute],
 }
 

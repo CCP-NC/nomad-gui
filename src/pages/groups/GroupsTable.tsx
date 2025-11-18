@@ -7,17 +7,19 @@ import RoutingTable from '../../components/table/RoutingTable'
 import Id from '../../components/values/primitives/Id'
 import Text from '../../components/values/primitives/Text'
 import useAuth from '../../hooks/useAuth'
-import {GroupResponse} from '../../models/graphResponseModels'
+import {GraphUserGroupResponse} from '../../models/groupTypes'
 import groupsRoute from './groupsRoute'
 
-function getUserRole(group: GroupResponse, userId: string | null | undefined) {
-  if (group?.owner?.user_id === userId) {
-    return 'Owner'
-  } else if (group?.members?.some((member) => member.user_id === userId)) {
-    return 'Member'
-  } else {
-    return null
-  }
+function capitalize(str: string | null | undefined) {
+  if (!str) return str
+  return str[0].toUpperCase() + str.slice(1)
+}
+
+function getUserRole(
+  graphGroup: GraphUserGroupResponse,
+  userId: string | null | undefined,
+) {
+  return graphGroup.members_info?.find((m) => m.user_id == userId)?.role
 }
 
 export default function GroupsTable() {
@@ -29,11 +31,11 @@ export default function GroupsTable() {
     () =>
       Object.keys(data)
         .filter((key) => key !== 'm_response')
-        .map((key) => data[key] as GroupResponse),
+        .map((key) => data[key] as GraphUserGroupResponse),
     [data],
   )
 
-  const columns = useMemo<ColumnDef<GroupResponse>[]>(
+  const columns = useMemo<ColumnDef<GraphUserGroupResponse>[]>(
     () => [
       {
         accessorKey: 'group_name',
@@ -51,14 +53,14 @@ export default function GroupsTable() {
       },
       {
         header: 'Role',
-        accessorFn: (data) => getUserRole(data, user?.profile.sub),
+        accessorFn: (data) => capitalize(getUserRole(data, user?.profile.sub)),
         Cell: ({cell}) => <Text value={cell.getValue<string>()} />,
         enableSorting: false,
         grow: true,
       },
       {
         id: 'members',
-        accessorFn: (data) => data?.members?.length || '0',
+        accessorFn: (data) => data?.members_info?.length || '0',
         header: 'Members',
         Cell: ({cell}) => <Text value={cell.getValue<string>()} />,
         enableSorting: false,

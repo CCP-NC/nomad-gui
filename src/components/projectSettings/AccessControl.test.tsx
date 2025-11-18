@@ -1,10 +1,11 @@
 import {fireEvent, render, screen} from '@testing-library/react'
 import {describe, expect, it, vi} from 'vitest'
 
-import {GroupResponse, UserResponse} from '../../models/graphResponseModels'
-import AccessControl, {AccessControlProps, Role} from './AccessControl'
+import {GraphUserResponse, RestUserGroup} from '../../models/groupTypes'
+import {UploadMemberRole} from '../../models/uploadTypes'
+import AccessControl, {AccessControlProps} from './AccessControl'
 
-const mockUsers: {role: Role; info: UserResponse}[] = [
+const mockUsers: {role: UploadMemberRole; info: GraphUserResponse}[] = [
   {
     role: 'coauthor',
     info: {
@@ -23,12 +24,13 @@ const mockUsers: {role: Role; info: UserResponse}[] = [
   },
 ]
 
-const mockGroups: {role: Role; info: GroupResponse}[] = [
+const mockGroups: {role: UploadMemberRole; info: RestUserGroup}[] = [
   {
     role: 'reviewer',
     info: {
       group_id: 'g1',
       group_name: 'group1',
+      owner: 'u1',
     },
   },
   {
@@ -36,6 +38,7 @@ const mockGroups: {role: Role; info: GroupResponse}[] = [
     info: {
       group_id: 'g2',
       group_name: 'group2',
+      owner: 'u2',
     },
   },
 ]

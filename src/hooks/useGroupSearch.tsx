@@ -1,7 +1,7 @@
 import {useCallback, useContext, useState} from 'react'
 import {useDebounce} from 'react-use'
 
-import {GroupResponse} from '../models/graphResponseModels'
+import {RestUserGroup} from '../models/groupTypes'
 import {RestGroupsResponse} from '../utils/types'
 import {ApiContext} from './ApiContext'
 
@@ -91,11 +91,11 @@ export const useGroupSearch = (
 ) => {
   const api = useContext(ApiContext)
   const [query, setQuery] = useState('')
-  const [suggestions, setSuggestions] = useState<GroupResponse[]>([])
+  const [suggestions, setSuggestions] = useState<RestUserGroup[]>([])
   const [searching, setSearching] = useState(false)
 
   const fetchGroupsByNamePrefix = useCallback(
-    async (prefix: string): Promise<GroupResponse[]> => {
+    async (prefix: string): Promise<RestUserGroup[]> => {
       if (!api) {
         onError?.('API context not available')
         return []
@@ -118,7 +118,7 @@ export const useGroupSearch = (
     async (query: {
       group_id?: string
       user_id?: string
-    }): Promise<GroupResponse[]> => {
+    }): Promise<RestUserGroup[]> => {
       if (!api) {
         onError?.('API context not available')
         return []
@@ -140,7 +140,7 @@ export const useGroupSearch = (
   )
 
   const searchGroups = useCallback(
-    async (value: string): Promise<GroupResponse[]> => {
+    async (value: string): Promise<RestUserGroup[]> => {
       const prefix = value.toLowerCase().trim()
       if (!prefix) {
         setSuggestions([])

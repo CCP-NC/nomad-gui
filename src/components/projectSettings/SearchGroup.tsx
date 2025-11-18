@@ -2,12 +2,12 @@ import {Autocomplete, TextField} from '@mui/material'
 import {useCallback, useMemo, useState} from 'react'
 
 import {useGroupSearch} from '../../hooks/useGroupSearch'
-import {GroupResponse} from '../../models/graphResponseModels'
+import {RestUserGroup} from '../../models/groupTypes'
 
 interface SearchGroupProps {
-  selectedGroup: GroupResponse | null
-  onGroupSelected: (newGroup: GroupResponse) => void
-  filter: GroupResponse[]
+  selectedGroup: RestUserGroup | null
+  onGroupSelected: (newGroup: RestUserGroup) => void
+  filter: RestUserGroup[]
 }
 
 export function SearchGroup({
@@ -42,7 +42,7 @@ export function SearchGroup({
   )
 
   const handleSearchSelectionChange = useCallback(
-    (_event: React.SyntheticEvent, newValue: GroupResponse | null) => {
+    (_event: React.SyntheticEvent, newValue: RestUserGroup | null) => {
       if (
         newValue &&
         !filter.some((group) => group.group_id === newValue.group_id)
@@ -57,7 +57,7 @@ export function SearchGroup({
     <Autocomplete
       fullWidth
       options={filteredSuggestions}
-      getOptionLabel={(option: GroupResponse) => option.group_name || ''}
+      getOptionLabel={(option: RestUserGroup) => option.group_name || ''}
       noOptionsText={
         query.trim() === '' ? 'Start typing to search' : 'No suggestions'
       }

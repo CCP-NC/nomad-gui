@@ -4,7 +4,8 @@ import {atom} from 'recoil'
 
 import {AppToken} from '../models/appTokenModels'
 import {GraphRequest} from '../models/graphRequestModels'
-import {GraphResponse, GroupResponse} from '../models/graphResponseModels'
+import {GraphResponse} from '../models/graphResponseModels'
+import {RestUserGroup} from '../models/groupTypes'
 import {RestUsers} from '../utils/types'
 
 export type AnyObject = {[key: string]: unknown}
@@ -40,7 +41,7 @@ export type Api = {
   groups(
     path: string,
     config?: {noLoading?: boolean},
-  ): Promise<{data: GroupResponse[]}>
+  ): Promise<{data: RestUserGroup[]}>
   graph(
     request: GraphRequest,
     config?: {noLoading?: boolean},

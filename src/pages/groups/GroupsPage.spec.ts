@@ -5,15 +5,47 @@ import {users} from '../../utils/e2e.data'
 import {GroupsRestApi, testHeading, testLoginCard} from '../../utils/e2e.helper'
 
 const rawTestGroupsData: UserGroupEdit[] = [
-  {group_name: 'Group 123', members: ['user1', 'user2', 'user3']},
-  {group_name: 'Group 134', members: ['user1', 'user3', 'user4']},
-  {group_name: 'Group 124', members: ['user1', 'user2', 'user4']},
-  {group_name: 'Group 234', members: ['user2', 'user3', 'user4']},
+  {
+    group_name: 'Group 123',
+    members_info: [
+      {user_id: 'user1', role: 'owner'},
+      {user_id: 'user2', role: 'maintainer'},
+      {user_id: 'user3', role: 'member'},
+    ],
+  },
+  {
+    group_name: 'Group 134',
+    members_info: [
+      {user_id: 'user1', role: 'owner'},
+      {user_id: 'user3', role: 'maintainer'},
+      {user_id: 'user4', role: 'member'},
+    ],
+  },
+  {
+    group_name: 'Group 124',
+    members_info: [
+      {user_id: 'user1', role: 'owner'},
+      {user_id: 'user2', role: 'maintainer'},
+      {user_id: 'user4', role: 'member'},
+    ],
+  },
+  {
+    group_name: 'Group 234',
+    members_info: [
+      {user_id: 'user2', role: 'owner'},
+      {user_id: 'user3', role: 'maintainer'},
+      {user_id: 'user4', role: 'member'},
+    ],
+  },
 ]
 // replace username with user id in members
 const testGroupsData = rawTestGroupsData.map((data) => {
-  const members = data?.members?.map((user) => users[user].userId)
-  return {...data, members}
+  const members_info = data?.members_info?.map((m) => ({
+    ...m,
+    user_id: users[m.user_id].userId,
+  }))
+  const members = members_info?.map((m) => m.user_id)
+  return {...data, members_info, members}
 })
 
 let user1Api: GroupsRestApi
@@ -25,9 +57,7 @@ test.beforeEach(async ({page, playwright}) => {
 
   user1Api = await GroupsRestApi.build(playwright.request, 'user1')
   await Promise.all(
-    testGroupsData
-      .slice(0, 3)
-      .map(async (group) => await user1Api.create(group)),
+    testGroupsData.slice(0, 3).map(async (g) => await user1Api.create(g)),
   )
 
   user2Api = await GroupsRestApi.build(playwright.request, 'user2')

@@ -12,15 +12,18 @@ import {
 } from '@mui/material'
 import React, {useState} from 'react'
 
-import {GroupResponse} from '../../models/graphResponseModels'
-import {Role} from './AccessControl'
+import {RestUserGroup} from '../../models/groupTypes'
+import {UploadMemberRole} from '../../models/uploadTypes'
 import {SearchGroup} from './SearchGroup'
 
 interface AddGroupDialogProps {
   open: boolean
   onClose: () => void
-  onGroupSelected: (user: {role?: Role; info: GroupResponse}) => void
-  existingGroups: GroupResponse[]
+  onGroupSelected: (user: {
+    role?: UploadMemberRole
+    info: RestUserGroup
+  }) => void
+  existingGroups: RestUserGroup[]
   withRole?: boolean
 }
 
@@ -31,10 +34,10 @@ export default function AddGroupDialog({
   existingGroups,
   withRole = true,
 }: AddGroupDialogProps) {
-  const [selectedGroup, setSelectedGroup] = useState<GroupResponse | null>(null)
-  const [role, setRole] = useState<Role>('coauthor')
+  const [selectedGroup, setSelectedGroup] = useState<RestUserGroup | null>(null)
+  const [role, setRole] = useState<UploadMemberRole>('coauthor')
 
-  const handleGroupSelect = (group: GroupResponse) => {
+  const handleGroupSelect = (group: RestUserGroup) => {
     setSelectedGroup(group)
   }
 
@@ -64,7 +67,7 @@ export default function AddGroupDialog({
                 labelId='role-label'
                 value={role}
                 variant={'outlined'}
-                onChange={(e) => setRole(e.target.value as Role)}
+                onChange={(e) => setRole(e.target.value as UploadMemberRole)}
                 label='Role'
               >
                 <MenuItem value='coauthor'>Coauthor</MenuItem>

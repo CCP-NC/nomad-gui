@@ -7,7 +7,11 @@ import groupRoute from './groupRoute'
 export default function GroupPage() {
   const group = useRouteData(groupRoute)
   const {user} = useAuth()
-  const userMayEdit = group?.owner?.user_id === user?.profile.sub
+  const member = group?.members_info?.find(
+    (m) => m.user_id == user?.profile.sub,
+  )
+  const userMayEdit = ['owner', 'maintainer'].includes(member?.role ?? '')
+
   return (
     <Page>
       <GroupEditor editable={userMayEdit} />

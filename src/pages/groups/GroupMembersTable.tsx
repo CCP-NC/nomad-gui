@@ -1,42 +1,71 @@
-import {IconButton, Tooltip} from '@mui/material'
+import {IconButton, MenuItem, Select, Tooltip} from '@mui/material'
 import {MRT_TableInstance} from 'material-react-table'
-import {useMemo} from 'react'
+import {useCallback, useMemo} from 'react'
 
 import {RemoveIcon} from '../../components/misc/icons'
 import {ColumnDef} from '../../components/table/ControlledDataTable'
 import PlainDataTable from '../../components/table/PlainDataTable'
 import Id from '../../components/values/primitives/Id'
-import {GroupResponse, Members} from '../../models/graphResponseModels'
-import {GroupMembersTableData, GroupMemberRole as Role} from './groupTypes'
+import {MembersInfo, UserGroupResponse} from '../../models/graphResponseModels'
+import {
+  GraphUserGroupMembersInfo,
+  GroupMembersTableData,
+  UserGroupMemberRole,
+  userGroupMemberRoleOptions as roleOptions,
+} from '../../models/groupTypes'
 
-function groupDataToMembersTableData(
-  groupData: GroupResponse,
+function graphUserGroupMembersInfoToMembersTableData(
+  membersInfo: MembersInfo,
 ): GroupMembersTableData[] {
+  if (membersInfo.some((m) => m.user?.name == undefined)) {
+    throw new Error(
+      'Element without user.name in members_info.' +
+        JSON.stringify(membersInfo),
+    )
+  }
+  if (membersInfo.some((m) => m.role == undefined)) {
+    throw new Error('Element without user.role in members_info.')
+  }
+
   return (
-    groupData.members?.map((member) => ({
-      userId: member.user_id,
-      name: member.name,
-      affiliation: member.affiliation ?? '',
-      role:
-        member.user_id === groupData.owner?.user_id ? Role.Owner : Role.Member,
+    membersInfo.map((m) => ({
+      userId: m.user_id ?? crypto.randomUUID(),
+      name: m.user!.name!,
+      affiliation: m.user?.affiliation ?? '',
+      role: m.role!,
     })) ?? []
   )
 }
 
 interface GroupMembersTableProps {
-  groupData: GroupResponse
+  groupData: UserGroupResponse
   editable?: boolean
-  setMembersData: (newMembers: Members) => void
+  setMembersInfo: (newMembersData: GraphUserGroupMembersInfo) => void
 }
 
 export function GroupMembersTable({
   groupData,
-  setMembersData,
+  setMembersInfo: setMembersData,
   editable = false,
 }: GroupMembersTableProps) {
+  if (groupData.members_info == undefined) {
+    throw new Error('members_info in groupData not defined.')
+  }
+
   const membersTableData = useMemo(
-    () => groupDataToMembersTableData(groupData),
+    () => graphUserGroupMembersInfoToMembersTableData(groupData.members_info!),
     [groupData],
+  )
+
+  const handleGroupMemberRoleChange = useCallback(
+    (userId: string, newRole: UserGroupMemberRole) => {
+      setMembersData(
+        groupData.members_info?.map((member) =>
+          member.user_id === userId ? {...member, role: newRole} : member,
+        ) ?? [],
+      )
+    },
+    [groupData, setMembersData],
   )
 
   function toolbarSelectActions(
@@ -45,9 +74,9 @@ export function GroupMembersTable({
     const handleRemoveMembers = () => {
       const userIdsToRemove = table
         .getSelectedRowModel()
-        .rows.filter((row) => row.getValue('role') !== Role.Owner)
+        .rows.filter((row) => row.getValue('role') !== 'owner')
         .map((row) => row.getValue('userId'))
-      const newMembers = groupData.members?.filter(
+      const newMembers = groupData.members_info?.filter(
         (member) => !userIdsToRemove.includes(member.user_id),
       )
       setMembersData(newMembers ?? [])
@@ -86,9 +115,40 @@ export function GroupMembersTable({
       {
         accessorKey: 'role',
         header: 'Role',
+        Cell: ({cell, row}) => {
+          const role = cell.getValue<UserGroupMemberRole>()
+          const userId = row.original.userId
+          if (role == 'owner') {
+            return 'Owner'
+          }
+          if (!editable) {
+            return roleOptions[role]?.label
+          }
+          return (
+            <Select
+              value={role}
+              onChange={(e) =>
+                handleGroupMemberRoleChange(
+                  userId,
+                  e.target.value as UserGroupMemberRole,
+                )
+              }
+              size='small'
+              variant='outlined'
+            >
+              {Object.values(roleOptions)
+                .filter((o) => !o.disabled)
+                .map((option) => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+            </Select>
+          )
+        },
       },
     ],
-    [],
+    [editable, handleGroupMemberRoleChange],
   )
 
   return (

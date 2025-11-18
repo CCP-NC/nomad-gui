@@ -3,9 +3,7 @@ import {useEffect, useState} from 'react'
 
 import ErrorMessage from '../../components/app/ErrorMessage'
 import {PageTitle} from '../../components/page/Page'
-import AccessControl, {
-  Role,
-} from '../../components/projectSettings/AccessControl'
+import AccessControl from '../../components/projectSettings/AccessControl'
 import DeleteProjectCard from '../../components/projectSettings/DeleteProject'
 import ProjectInfo from '../../components/projectSettings/ProjectInfo'
 import PublishProjectCard from '../../components/projectSettings/PublishProject'
@@ -16,7 +14,8 @@ import VisibilityControl, {
 import useRouteData from '../../components/routing/useRouteData'
 import useApi from '../../hooks/useApi'
 import useAuth from '../../hooks/useAuth'
-import {GroupResponse, UserResponse} from '../../models/graphResponseModels'
+import {GraphUserResponse, RestUserGroup} from '../../models/groupTypes'
+import {UploadMemberRole} from '../../models/uploadTypes'
 import projectRoute from './projectRoute'
 
 export default function ProjectSettings() {
@@ -32,8 +31,12 @@ export default function ProjectSettings() {
     reviewer_groups,
     published,
   } = project
-  const [groups, setGroups] = useState<{role: Role; info: GroupResponse}[]>([])
-  const [users, setUsers] = useState<{role: Role; info: UserResponse}[]>([])
+  const [groups, setGroups] = useState<
+    {role: UploadMemberRole; info: RestUserGroup}[]
+  >([])
+  const [users, setUsers] = useState<
+    {role: UploadMemberRole; info: GraphUserResponse}[]
+  >([])
   const [projectName, setProjectName] = useState(originalProjectName)
   const [visibility, setVisibility] = useState<VisibilityOption>(
     !viewer_groups?.includes('all') ? 'private' : 'all',
@@ -66,9 +69,9 @@ export default function ProjectSettings() {
       })
     }
 
-    const coauthorList: {role: Role; info: UserResponse}[] =
+    const coauthorList: {role: UploadMemberRole; info: GraphUserResponse}[] =
       coauthors?.map((user) => ({role: 'coauthor', info: user})) || []
-    const reviewerList: {role: Role; info: UserResponse}[] =
+    const reviewerList: {role: UploadMemberRole; info: GraphUserResponse}[] =
       reviewers?.map((user) => ({role: 'reviewer', info: user})) || []
     setUsers([...coauthorList, ...reviewerList])
   }, [coauthor_groups, coauthors, reviewer_groups, reviewers, api])

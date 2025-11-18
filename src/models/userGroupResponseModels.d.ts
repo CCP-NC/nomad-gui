@@ -93,17 +93,29 @@ export type FirstPageUrl = string;
  */
 export type GroupId = string;
 /**
- * Name of the group.
+ * Displayed name of the group.
  */
 export type GroupName = string;
 /**
- * User id of the group owner.
+ * User id of the group owner. Mirrored from 'members_info'.
  */
 export type Owner = string;
 /**
- * User ids of the group members (includes owner).
+ * User ids of the group members (includes owner). Mirrored from 'members_info'.
  */
 export type Members = string[];
+/**
+ * User id of the member.
+ */
+export type UserId = string;
+/**
+ * Role of the member in the group.
+ */
+export type UserGroupMemberRole = "member" | "maintainer" | "owner";
+/**
+ * Group members with user ids and roles.
+ */
+export type MembersInfo = UserGroupMember[];
 export type Data = UserGroup[];
 
 export interface UserGroupResponse {
@@ -133,4 +145,9 @@ export interface UserGroup {
   group_name?: GroupName;
   owner: Owner;
   members?: Members;
+  members_info?: MembersInfo;
+}
+export interface UserGroupMember {
+  user_id: UserId;
+  role?: UserGroupMemberRole;
 }

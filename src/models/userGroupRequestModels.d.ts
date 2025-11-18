@@ -10,7 +10,7 @@
  */
 export type GroupId = string | string[];
 /**
- * Search groups by their owner's or members' ids.
+ * Search groups by their members' ids.
  */
 export type UserId = string;
 /**

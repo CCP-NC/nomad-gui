@@ -1077,7 +1077,7 @@ export type IsOwned = boolean;
  */
 export type GroupId = string | string[];
 /**
- * Search groups by their owner's or members' ids.
+ * Search groups by their members' ids.
  */
 export type UserId2 = string;
 /**
@@ -1142,6 +1142,7 @@ export type UserId3 = "*";
 export type GroupId1 = "*";
 export type GroupName = "*";
 export type Members = "*";
+export type MembersInfo = "*";
 
 export interface GraphRequest {
   users?: UsersRequest;
@@ -1713,15 +1714,16 @@ export interface MetainfoRequestOptions {
 }
 export interface GroupsRequest {
   m_request?: GroupRequestOptions;
-  [k: string]: GroupRequest | "*" | GroupRequestOptions;
+  [k: string]: UserGroupRequest | "*" | GroupRequestOptions;
 }
 export interface GroupRequestOptions {
   pagination: UserGroupPagination;
   query: UserGroupQuery;
 }
-export interface GroupRequest {
+export interface UserGroupRequest {
   group_id?: GroupId1;
   group_name?: GroupName;
   owner?: UserRequest;
   members?: Members;
+  members_info?: MembersInfo;
 }

@@ -8,18 +8,18 @@
 export type MErrors = Error[];
 export type ErrorType = string;
 export type Message = string;
-export type Affiliation = string;
-export type AffiliationAddress = string;
-export type Email = string;
+export type Name = string;
 export type FirstName = string;
 export type LastName = string;
-export type Name = string;
-export type Created = string;
-export type IsAdmin = boolean;
-export type IsOasisAdmin = boolean;
-export type RepoUserId = string;
+export type Email = string;
+export type Affiliation = string;
+export type AffiliationAddress = string;
 export type UserId = string;
 export type Username = string;
+export type Created = string;
+export type RepoUserId = string;
+export type IsAdmin = boolean;
+export type IsOasisAdmin = boolean;
 /**
  * The page size, e.g. the maximum number of items contained in one response.
  * A `page_size` of 0 will return no results.
@@ -193,14 +193,14 @@ export type DatasetType = string;
 export type Doi = string;
 export type Prefix = string;
 export type MErrors7 = Error[];
-export type DatasetCreateTime = string;
 export type DatasetId1 = string;
-export type DatasetModifiedTime = string;
 export type DatasetName1 = string;
-export type DatasetType1 = string;
+export type UserId2 = string;
 export type Doi1 = string;
 export type Pid = string;
-export type UserId2 = string;
+export type DatasetCreateTime = string;
+export type DatasetModifiedTime = string;
+export type DatasetType1 = string;
 /**
  * The `owner` allows to limit the scope of the search based on entry ownership.
  * This is useful if you only want to search among all publicly downloadable
@@ -689,7 +689,7 @@ export type MErrors10 = Error[];
  */
 export type GroupId = string | string[];
 /**
- * Search groups by their owner's or members' ids.
+ * Search groups by their members' ids.
  */
 export type UserId3 = string;
 /**
@@ -699,6 +699,9 @@ export type SearchTerms = string;
 export type GroupId1 = string;
 export type GroupName = string;
 export type Members = UserResponse[];
+export type MembersInfo = UserGroupMemberResponse[];
+export type UserId4 = string;
+export type UserGroupMemberRole = "member" | "maintainer" | "owner";
 export type MErrors11 = Error[];
 
 export interface GraphResponse {
@@ -719,18 +722,18 @@ export interface Error {
   message: Message;
 }
 export interface UserResponse {
-  affiliation?: Affiliation;
-  affiliation_address?: AffiliationAddress;
-  email?: Email;
+  name?: Name;
   first_name?: FirstName;
   last_name?: LastName;
-  name?: Name;
-  created?: Created;
-  is_admin?: IsAdmin;
-  is_oasis_admin?: IsOasisAdmin;
-  repo_user_id?: RepoUserId;
+  email?: Email;
+  affiliation?: Affiliation;
+  affiliation_address?: AffiliationAddress;
   user_id?: UserId;
   username?: Username;
+  created?: Created;
+  repo_user_id?: RepoUserId;
+  is_admin?: IsAdmin;
+  is_oasis_admin?: IsOasisAdmin;
   uploads?: UploadsResponse;
   entries?: EntriesResponse;
   datasets?: DatasetsResponse;
@@ -880,14 +883,14 @@ export interface DatasetQuery {
   prefix?: Prefix;
 }
 export interface DatasetResponse {
-  dataset_create_time?: DatasetCreateTime;
   dataset_id?: DatasetId1;
-  dataset_modified_time?: DatasetModifiedTime;
   dataset_name?: DatasetName1;
-  dataset_type?: DatasetType1;
+  user_id?: UserId2;
   doi?: Doi1;
   pid?: Pid;
-  user_id?: UserId2;
+  dataset_create_time?: DatasetCreateTime;
+  dataset_modified_time?: DatasetModifiedTime;
+  dataset_type?: DatasetType1;
 }
 export interface SearchResponse {
   m_response?: SearchResponseOptions;
@@ -1067,7 +1070,7 @@ export interface MetainfoQuery {}
 export interface GroupsResponse {
   m_errors?: MErrors10;
   m_response?: GroupResponseOptions;
-  [k: string]: GroupResponse | "*" | GroupResponseOptions;
+  [k: string]: UserGroupResponse | "*" | GroupResponseOptions;
 }
 export interface GroupResponseOptions {
   pagination: PaginationResponse;
@@ -1078,10 +1081,16 @@ export interface UserGroupQuery {
   user_id?: UserId3;
   search_terms?: SearchTerms;
 }
-export interface GroupResponse {
+export interface UserGroupResponse {
   group_id?: GroupId1;
   group_name?: GroupName;
   owner?: UserResponse;
   members?: Members;
+  members_info?: MembersInfo;
   m_errors?: MErrors11;
+}
+export interface UserGroupMemberResponse {
+  user_id?: UserId4;
+  role?: UserGroupMemberRole;
+  user?: UserResponse;
 }

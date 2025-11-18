@@ -1,10 +1,12 @@
 import {Tooltip, Typography} from '@mui/material'
 
 import {Route} from '../../components/routing/types'
-import {GroupRequest} from '../../models/graphRequestModels'
-import {GroupResponse} from '../../models/graphResponseModels'
+import {
+  GraphUserGroupRequest,
+  GraphUserGroupResponse,
+} from '../../models/groupTypes'
 
-const groupRoute: Route<GroupRequest, GroupResponse> = {
+const groupRoute: Route<GraphUserGroupRequest, GraphUserGroupResponse> = {
   routeId: 'group',
   path: ':groupId',
   request: {},

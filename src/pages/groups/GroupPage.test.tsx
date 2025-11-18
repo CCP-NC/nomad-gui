@@ -26,6 +26,23 @@ describe('GroupPage', () => {
           {user_id: 'user1', name: 'User 1', affiliation: 'Uni 1'},
           {user_id: 'user2', name: 'User 2', affiliation: 'Uni 2'},
         ],
+        members_info: [
+          {
+            user_id: 'user0',
+            role: 'owner',
+            user: {user_id: 'user0', name: 'User 0', affiliation: 'Uni 0'},
+          },
+          {
+            user_id: 'user1',
+            role: 'member',
+            user: {user_id: 'user1', name: 'User 1', affiliation: 'Uni 1'},
+          },
+          {
+            user_id: 'user2',
+            role: 'member',
+            user: {user_id: 'user2', name: 'User 2', affiliation: 'Uni 2'},
+          },
+        ],
       },
     } as GraphResponse)
     await renderWithRouteData(groupRoute)

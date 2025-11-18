@@ -12,37 +12,41 @@ import {
 } from '@mui/material'
 import React, {useState} from 'react'
 
-import {UserResponse} from '../../models/graphResponseModels'
-import {Role} from './AccessControl'
+import {UserResponse as GraphUserResponse} from '../../models/graphResponseModels'
+import {Option} from '../../models/misc'
 import {SearchUser} from './SearchUser'
 
-interface AddUserDialogProps {
+interface AddUserDialogProps<RoleType extends string> {
   open: boolean
   onClose: () => void
-  onUserSelected: (user: {role?: Role; info: UserResponse}) => void
-  existingUsers: UserResponse[]
-  withRole?: boolean
+  onUserSelected: (user: {role: RoleType; info: GraphUserResponse}) => void
+  existingUsers: GraphUserResponse[]
+  roleOptions: {[K in RoleType]: Option<K>}
+  defaultRole: RoleType
 }
 
-export default function AddUserDialog({
+export default function AddUserDialog<RoleType extends string>({
   open,
   onClose,
   onUserSelected,
   existingUsers,
-  withRole = true,
-}: AddUserDialogProps) {
-  const [selectedUser, setSelectedUser] = useState<UserResponse | null>(null)
-  const [role, setRole] = useState<Role>('coauthor')
+  roleOptions,
+  defaultRole,
+}: AddUserDialogProps<RoleType>) {
+  const [selectedUser, setSelectedUser] = useState<GraphUserResponse | null>(
+    null,
+  )
+  const [role, setRole] = useState<RoleType>(defaultRole)
 
-  const handleUserSelect = (user: UserResponse) => {
+  const handleUserSelect = (user: GraphUserResponse) => {
     setSelectedUser(user)
   }
 
   const handleAdd = () => {
     if (selectedUser) {
-      onUserSelected({role: withRole ? role : undefined, info: selectedUser})
+      onUserSelected({role, info: selectedUser})
       setSelectedUser(null)
-      setRole('coauthor')
+      setRole(defaultRole)
       onClose()
     }
   }
@@ -57,18 +61,23 @@ export default function AddUserDialog({
             onUserSelected={handleUserSelect}
             filter={existingUsers}
           />
-          {withRole && (
+          {Object.keys(roleOptions).length > 1 && (
             <FormControl variant='outlined' sx={{minWidth: 120}}>
               <InputLabel id='role-label'>Role</InputLabel>
               <Select
                 labelId='role-label'
                 value={role}
                 variant={'outlined'}
-                onChange={(e) => setRole(e.target.value as Role)}
+                onChange={(e) => setRole(e.target.value as RoleType)}
                 label='Role'
               >
-                <MenuItem value='coauthor'>Coauthor</MenuItem>
-                <MenuItem value='reviewer'>Reviewer</MenuItem>
+                {(Object.values(roleOptions) as Option<RoleType>[])
+                  .filter((o) => !o.disabled)
+                  .map((option) => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
               </Select>
             </FormControl>
           )}

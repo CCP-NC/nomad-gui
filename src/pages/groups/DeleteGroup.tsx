@@ -5,10 +5,10 @@ import {navigate} from 'wouter/use-location'
 
 import {DeleteConfirmationDialog} from '../../components/DeleteConfirmationDialog'
 import useApi from '../../hooks/useApi'
-import {GroupResponse} from '../../models/graphResponseModels'
+import {GraphUserGroupResponse} from '../../models/groupTypes'
 
 interface DeleteGroupProps {
-  groupData?: GroupResponse
+  groupData?: GraphUserGroupResponse
 }
 
 export function DeleteGroup({groupData}: DeleteGroupProps) {
