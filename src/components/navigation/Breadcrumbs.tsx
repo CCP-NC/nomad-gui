@@ -37,13 +37,7 @@ export default function Breadcrumbs() {
           component: isSelect ? (
             ''
           ) : (
-            <IconButton
-              component={RouterLink}
-              key='home'
-              to='/'
-              size='small'
-              color='primary'
-            >
+            <IconButton key='home' size='small' color='primary'>
               {isSmallScreen ? (
                 <Logo size={30} />
               ) : (
