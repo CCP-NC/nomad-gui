@@ -2631,7 +2631,7 @@ async function fetchSearchQuantityDefinition(name, api) {
     query: {input: name},
     pagination: {page_size: 1, page: 1},
   })
-  if (response?.length !== 1) {
+  if (response?.length !== 1 || response[0].quantity !== name) {
     throw Error(`Could not fetch search quantity definition for ${name}`)
   }
   return new Filter(undefined, response[0])

@@ -173,15 +173,10 @@ const SearchBar = React.memo(({className}) => {
   // keyboard.
   const handleAccept = useCallback(
     async (key) => {
-      let suggestion = suggestions[key]
+      const suggestion = suggestions[key] || suggestions[keys[0]]
       if (!suggestion) {
-        const bestSuggestion = suggestions[keys[0]]
-        if (bestSuggestion?.input?.trim() === key?.trim()) {
-          suggestion = bestSuggestion
-        } else {
-          setError('Unsupported query')
-          return
-        }
+        setError('Unsupported query')
+        return
       }
       if (suggestion.type === SuggestionType.Name) {
         setInputValue(suggestion.input)
