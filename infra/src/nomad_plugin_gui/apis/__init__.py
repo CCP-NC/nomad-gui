@@ -15,6 +15,8 @@ class GUIAPIEntryPoint(APIEntryPoint):
         from fastapi import FastAPI
         from fastapi.responses import PlainTextResponse, FileResponse
         from fastapi.middleware.cors import CORSMiddleware
+        from starlette.types import Scope
+        from starlette.responses import Response
         from starlette.datastructures import Headers
         from starlette.staticfiles import (
             StaticFiles as StarletteStaticFiles,
@@ -33,18 +35,25 @@ class GUIAPIEntryPoint(APIEntryPoint):
         ).hexdigest()
 
         class GUIFiles(StarletteStaticFiles):
+            # Simple wrapper for Starlette that formats the ETags correctly:
+            # https://github.com/Kludex/starlette/issues/2298 The proble is that without
+            # the correct ETag formatting, nginx may completely drop the ETag values
+            # leading to caching not working at all in production builds.
+            etag_re = r'^(W/)?"?([^"]*)"?$'
 
             def is_not_modified(
                 self, response_headers: Headers, request_headers: Headers
             ) -> bool:
-                # The starlette etag implementation is not considering the "..."
-                # and W/"..." etag RFC syntax used by browsers.
-                etag_re = r'^(W/)?"?([^"]*)"?$'
                 try:
-                    if_none_match = request_headers['if-none-match']
-                    match = re.match(etag_re, if_none_match)
-                    if_none_match = match.group(2)
-                    etag = response_headers['etag']
+                    if_none_match = request_headers["if-none-match"]
+                    match = re.match(self.etag_re, if_none_match)
+                    if match:
+                        if_none_match = match.group(2)
+                    etag = response_headers["etag"]
+
+                    if etag.startswith('"') and etag.endswith('"'):
+                        etag = etag[1:-1]
+
                     if if_none_match == etag:
                         return True
                 except KeyError:
@@ -52,25 +61,56 @@ class GUIAPIEntryPoint(APIEntryPoint):
 
                 return super().is_not_modified(response_headers, request_headers)
 
+            @staticmethod
+            def _quote_etag_value(etag: str | None) -> str | None:
+                if not etag:
+                    return etag
+                # Ensure strong ETag format: "value"
+                if not (etag.startswith('"') and etag.endswith('"')):
+                    etag = f'"{etag}"'
+                return etag
+
+            def file_response(
+                self,
+                full_path: os.PathLike,
+                stat_result: os.stat_result,
+                scope: Scope,
+                status_code: int = 200,
+            ) -> Response:
+                '''This method is called when serving static files from disk: we need to fix ETags for them.
+                '''
+                response = super().file_response(full_path, stat_result, scope, status_code)
+                if "etag" in response.headers:
+                    response.headers["etag"] = GUIFiles._quote_etag_value(response.headers["etag"])
+
+                return response
+
             async def get_response(self, path: str, scope):
+                '''This method is called when serving dynamicall created files: we need to fix ETags for them.
+                '''
                 if path == 'metainfo.js':
                     response = PlainTextResponse(
                         metainfo_string,
                         media_type='application/javascript',
-                        headers=dict(etag=metainfo_etag),
+                        headers={'etag': metainfo_etag},
                     )
                 elif path == 'config.js':
                     response = PlainTextResponse(
                         config_js_string,
                         media_type='application/javascript',
-                        headers=dict(etag=config_etag),
+                        headers={'etag': config_etag},
                     )
                 else:
                     response = await super().get_response(path, scope)
 
+                etag = response.headers.get("etag")
+                if etag:
+                    response.headers["etag"] = self._quote_etag_value(etag)
+
                 request_headers = Headers(scope=scope)
                 if self.is_not_modified(response.headers, request_headers):
                     return NotModifiedResponse(response.headers)
+
                 return response
 
         root_path = f'{config.services.api_base_path}/{self.prefix}'
