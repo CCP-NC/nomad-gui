@@ -32,7 +32,6 @@ describe('RichTextEditor', async () => {
     expect(screen.queryByText('test_value')).not.toBeInTheDocument()
   })
 
-  // TODO: Fix or remove this component entirely as unnecessary
   it('can be changed', async () => {
     vi.spyOn(useEditDebounce, 'default').mockImplementation((fn, deps) => {
       useDebounce(fn, 0, deps)
