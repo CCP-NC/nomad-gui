@@ -6,8 +6,7 @@ import {vi} from 'vitest'
 import * as useEditDebounce from '../../hooks/useEditDebounce'
 import RichTextEditor from './RichTextEditor'
 
-// TODO: Enable tests after fixing issues
-describe.skip('RichTextEditor', async () => {
+describe('RichTextEditor', async () => {
   vi.spyOn(useEditDebounce, 'default').mockImplementation((fn, deps) => {
     useDebounce(fn, 0, deps)
   })
@@ -17,7 +16,7 @@ describe.skip('RichTextEditor', async () => {
     expect(await screen.findByText('Initial Value')).toBeInTheDocument()
   })
   it('shows placeholder when not focused', async () => {
-    render(<RichTextEditor placeholder='test_placeholder' />)
+    render(<RichTextEditor editable={true} placeholder='test_placeholder' />)
     expect(await screen.findByText(/test_placeholder/)).toBeInTheDocument()
     const editor = screen.getByRole('textbox')
     await editor.blur()
@@ -31,7 +30,9 @@ describe.skip('RichTextEditor', async () => {
   it('does not call onChange when not edited', async () => {
     const handleChange = vi.fn()
     const value = 'initial value'
-    render(<RichTextEditor value={value} onChange={handleChange} />)
+    render(
+      <RichTextEditor editable={true} value={value} onChange={handleChange} />,
+    )
     expect(await screen.findByText(value)).toBeInTheDocument()
     expect(handleChange).not.toHaveBeenCalled()
   })
@@ -45,6 +46,7 @@ describe.skip('RichTextEditor', async () => {
     const handleChange = vi.fn()
     render(
       <RichTextEditor
+        editable={true}
         placeholder='test_placeholder'
         value={value ? `<p>${value}</p>` : undefined}
         onChange={handleChange}
@@ -66,7 +68,9 @@ describe.skip('RichTextEditor', async () => {
   it('Link format', async () => {
     const handleChange = vi.fn()
     const value = `<p>abc</p>`
-    render(<RichTextEditor value={value} onChange={handleChange} />)
+    render(
+      <RichTextEditor editable={true} value={value} onChange={handleChange} />,
+    )
     const editor = await screen.findByRole('textbox')
     await userEvent.dblClick(editor)
 
@@ -91,7 +95,9 @@ describe.skip('RichTextEditor', async () => {
   it('Link editor', async () => {
     const handleChange = vi.fn()
     const value = `<p class="editor_paragraph" dir="ltr"><a href="https://" rel="noreferrer" class="editor_link"><span style="white-space: pre-wrap;">abc</span></a></p>`
-    render(<RichTextEditor value={value} onChange={handleChange} />)
+    render(
+      <RichTextEditor editable={true} value={value} onChange={handleChange} />,
+    )
     const editor = await screen.findByRole('textbox')
     await userEvent.click(editor)
 
@@ -124,7 +130,9 @@ describe.skip('RichTextEditor', async () => {
   it('Bullet Block', async () => {
     const handleChange = vi.fn()
     const value = `<p>abc</p>`
-    render(<RichTextEditor value={value} onChange={handleChange} />)
+    render(
+      <RichTextEditor editable={true} value={value} onChange={handleChange} />,
+    )
     const editor = await screen.findByRole('textbox')
     await userEvent.dblClick(editor)
 
@@ -155,7 +163,9 @@ describe.skip('RichTextEditor', async () => {
   it('Number Block', async () => {
     const handleChange = vi.fn()
     const value = `<p>abc</p>`
-    render(<RichTextEditor value={value} onChange={handleChange} />)
+    render(
+      <RichTextEditor editable={true} value={value} onChange={handleChange} />,
+    )
     const editor = await screen.findByRole('textbox')
     await userEvent.dblClick(editor)
 
@@ -185,7 +195,9 @@ describe.skip('RichTextEditor', async () => {
   it('Quote Block', async () => {
     const handleChange = vi.fn()
     const value = `<p>abc</p>`
-    render(<RichTextEditor value={value} onChange={handleChange} />)
+    render(
+      <RichTextEditor editable={true} value={value} onChange={handleChange} />,
+    )
     const editor = await screen.findByRole('textbox')
     await userEvent.dblClick(editor)
 
@@ -215,7 +227,9 @@ describe.skip('RichTextEditor', async () => {
   it('Code Block', async () => {
     const handleChange = vi.fn()
     const value = `<p>abc</p>`
-    render(<RichTextEditor value={value} onChange={handleChange} />)
+    render(
+      <RichTextEditor editable={true} value={value} onChange={handleChange} />,
+    )
     const editor = screen.getByRole('textbox')
     await userEvent.dblClick(editor)
     const blockTypesButton = screen.getByTestId('block-types-button')
@@ -244,7 +258,9 @@ describe.skip('RichTextEditor', async () => {
   it('Code Highlight', async () => {
     const handleChange = vi.fn()
     const value = `<p>import library</p>`
-    render(<RichTextEditor value={value} onChange={handleChange} />)
+    render(
+      <RichTextEditor editable={true} value={value} onChange={handleChange} />,
+    )
 
     const editor = screen.getByRole('textbox')
     await userEvent.tripleClick(editor)
@@ -271,7 +287,9 @@ describe.skip('RichTextEditor', async () => {
   it('Undo and Redo', async () => {
     const handleChange = vi.fn()
     const value = `<p>a</p>`
-    render(<RichTextEditor value={value} onChange={handleChange} />)
+    render(
+      <RichTextEditor editable={true} value={value} onChange={handleChange} />,
+    )
     const editor = screen.getByRole('textbox')
     await userEvent.tripleClick(editor)
     await userEvent.keyboard('ab')
@@ -320,7 +338,9 @@ describe.skip('RichTextEditor', async () => {
   ])('Markdown shortcut for %s', async (name, shortcut, html) => {
     const handleChange = vi.fn()
     const value = `<p>a</p>`
-    render(<RichTextEditor value={value} onChange={handleChange} />)
+    render(
+      <RichTextEditor editable={true} value={value} onChange={handleChange} />,
+    )
     const editor = await screen.findByRole('textbox')
     await userEvent.dblClick(editor)
     await userEvent.keyboard(shortcut)
@@ -339,7 +359,9 @@ describe.skip('RichTextEditor', async () => {
   ])('Insert %s', async (name, html) => {
     const handleChange = vi.fn()
     const value = `<p>a</p>`
-    render(<RichTextEditor value={value} onChange={handleChange} />)
+    render(
+      <RichTextEditor editable={true} value={value} onChange={handleChange} />,
+    )
     const editor = screen.getByRole('textbox')
     await userEvent.tripleClick(editor)
     const insertIconButton = screen.getByRole('button', {
@@ -386,7 +408,9 @@ describe.skip('RichTextEditor', async () => {
   ])('Table action %s', async (name, html) => {
     const handleChange = vi.fn()
     const value = `<table class="editor_table"><colgroup><col><col><col></colgroup><tbody><tr><th class="editor_tableCell editor_tableCellHeader" style="border: 1px solid black; width: 75px; vertical-align: top; text-align: start; background-color: rgb(242, 243, 245);"><p class="editor_paragraph"><br></p></th><th class="editor_tableCell editor_tableCellHeader" style="border: 1px solid black; width: 75px; vertical-align: top; text-align: start; background-color: rgb(242, 243, 245);"><p class="editor_paragraph"><br></p></th><th class="editor_tableCell editor_tableCellHeader" style="border: 1px solid black; width: 75px; vertical-align: top; text-align: start; background-color: rgb(242, 243, 245);"><p class="editor_paragraph"><br></p></th></tr><tr><th class="editor_tableCell editor_tableCellHeader" style="border: 1px solid black; width: 75px; vertical-align: top; text-align: start; background-color: rgb(242, 243, 245);"><p class="editor_paragraph"><br></p></th><td class="editor_tableCell" style="border: 1px solid black; width: 75px; vertical-align: top; text-align: start;"><p class="editor_paragraph"><br></p></td><td class="editor_tableCell" style="border: 1px solid black; width: 75px; vertical-align: top; text-align: start;"><p class="editor_paragraph"><br></p></td></tr></tbody></table>`
-    render(<RichTextEditor value={value} onChange={handleChange} />)
+    render(
+      <RichTextEditor editable={true} value={value} onChange={handleChange} />,
+    )
     const editor = await screen.findByRole('textbox')
     await userEvent.click(editor)
     const element = editor.querySelector('.editor_tableCell')

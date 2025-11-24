@@ -18,14 +18,13 @@ vi.mock('react-resize-detector', async () => {
 
 const mockedUseResizeDetector = useResizeDetector as unknown as Mock
 
-// TODO: Enable tests after fixing issues
-describe.skip('Toolbar', () => {
+describe('Toolbar', () => {
   const theme = createTheme()
 
   const renderWithTheme = () =>
     render(
       <ThemeProvider theme={theme}>
-        <RichTextEditor />
+        <RichTextEditor editable={true} />
       </ThemeProvider>,
     )
 

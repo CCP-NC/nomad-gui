@@ -33,11 +33,11 @@ describe('RichTextEditor', async () => {
   })
 
   // TODO: Fix or remove this component entirely as unnecessary
-  it.skip('can be changed', async () => {
+  it('can be changed', async () => {
     vi.spyOn(useEditDebounce, 'default').mockImplementation((fn, deps) => {
       useDebounce(fn, 0, deps)
     })
-    const layout = createLayout()
+    const layout = createLayout({editable: true})
     const archive = mockData()
     render(<Layout layout={layout} />)
 
