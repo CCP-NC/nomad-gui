@@ -90,7 +90,6 @@
     "lint": "eslint src --max-warnings 0",
     "check-style": "prettier -c src",
     "generate-models": "./scripts/generate_models.sh",
-    "generate-config": "./scripts/generate_config.sh",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "generate-api-data": "tsx src/mocks/syntheticApi.data.mts",

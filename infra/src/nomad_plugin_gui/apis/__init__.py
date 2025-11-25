@@ -1,32 +1,110 @@
+import os
+import os.path
+import glob
+import re
+import hashlib
+import shutil
+import json
+
+from fastapi import FastAPI
+from fastapi.responses import PlainTextResponse, FileResponse
+from fastapi.middleware.cors import CORSMiddleware
+from starlette.types import Scope
+from starlette.responses import Response
+from starlette.datastructures import Headers
+from starlette.staticfiles import (
+    StaticFiles as StarletteStaticFiles,
+    NotModifiedResponse,
+)
 from nomad.config.models.plugins import APIEntryPoint
 from nomad.config import config
 
 
+def normalize_etag(headers: Headers) -> None:
+    '''Ensure that the ETag header is properly quoted.
+    '''
+    etag = headers.get('etag')
+    if not etag:
+        return
+    if is_quoted(etag):
+        etag = f'"{etag}"'
+        headers['etag'] = etag
+
+
+def is_quoted(value: str) -> bool:
+    '''Returns whether the given string is surrounded by quotes.
+    '''
+    return len(value) >= 2 and value[0] == '"' and value[-1] == '"'
+
+def generate_config():
+    '''Generates the config.js contents. Note that the output needs to be sorted to produce stable ETags.'''
+    from nomad.config import config
+
+    include_filter = {
+        'keycloak': {
+            'realm_name': '*',
+            'client_id': '*',
+            'public_server_url': '*',
+        },
+        'meta': {
+            'description': '*',
+            'footer_links': '*',
+        },
+        'services': '*',
+        'ui': {
+        'unit_systems': '*',
+        'north_base': '*'
+        },
+        'north': {
+        'enabled': '*'
+        },
+        'temporal': {
+        'enabled': '*'
+        },
+    }
+
+    def filter_config(data, filter):
+        if filter == '*':
+            return data
+        if not filter:
+            return None
+        if isinstance(data, dict):
+            next = {}
+            for key in filter:
+                if key in data:
+                    next_data = data.get(key)
+                    if next_data is not None:
+                        next[key] = filter_config(next_data, filter[key])
+            return next
+        if data == filter:
+            return data
+        return None
+
+    config_data = filter_config(config.dict(), include_filter)
+
+    # Add a filtered list of unit systems
+    unit_systems = []
+    for key, value in config.ui.unit_systems.filtered_items():
+        unit_system = value.dict()
+        unit_system.update({'id': key})
+        unit_systems.append(unit_system)
+    config_data['ui']['unit_systems'] = {'items': unit_systems, 'selected': config.ui.unit_systems.selected}
+    config_js_string = f'window.nomadConfig = {json.dumps(config_data, sort_keys=True)};'
+
+    return config_js_string
+
+def generate_metainfo():
+    '''Generates the metainfo.js content. Note that the output needs to be sorted to produce stable ETags.'''
+    from nomad.datamodel import all_metainfo_packages
+    from nomad.cli.dev import _generate_metainfo
+
+    return f'window.nomadMetainfo = {json.dumps(_generate_metainfo(all_metainfo_packages()), sort_keys=True)};'
+
+
 class GUIAPIEntryPoint(APIEntryPoint):
     def load(self):
-        import os
-        import os.path
-        import glob
-        import re
-        import hashlib
-        import shutil
-        import json
-
-        from fastapi import FastAPI
-        from fastapi.responses import PlainTextResponse, FileResponse
-        from fastapi.middleware.cors import CORSMiddleware
-        from starlette.types import Scope
-        from starlette.responses import Response
-        from starlette.datastructures import Headers
-        from starlette.staticfiles import (
-            StaticFiles as StarletteStaticFiles,
-            NotModifiedResponse,
-        )
-        from nomad.datamodel import all_metainfo_packages
-        from nomad.cli.dev import _generate_metainfo
-        from nomad_plugin_gui.gui_config import config_js_string
-        metainfo_string = f'window.nomadMetainfo = {json.dumps(_generate_metainfo(all_metainfo_packages()))};'
-
+        config_js_string = generate_config()
+        metainfo_string = generate_metainfo()
         config_etag = hashlib.md5(
             config_js_string.encode(), usedforsecurity=False
         ).hexdigest()
@@ -36,7 +114,7 @@ class GUIAPIEntryPoint(APIEntryPoint):
 
         class GUIFiles(StarletteStaticFiles):
             # Simple wrapper for Starlette that formats the ETags correctly:
-            # https://github.com/Kludex/starlette/issues/2298 The proble is that without
+            # https://github.com/Kludex/starlette/issues/2298 The problem is that without
             # the correct ETag formatting, nginx may completely drop the ETag values
             # leading to caching not working at all in production builds.
             etag_re = r'^(W/)?"?([^"]*)"?$'
@@ -51,7 +129,7 @@ class GUIAPIEntryPoint(APIEntryPoint):
                         if_none_match = match.group(2)
                     etag = response_headers["etag"]
 
-                    if etag.startswith('"') and etag.endswith('"'):
+                    if is_quoted(etag):
                         etag = etag[1:-1]
 
                     if if_none_match == etag:
@@ -61,14 +139,6 @@ class GUIAPIEntryPoint(APIEntryPoint):
 
                 return super().is_not_modified(response_headers, request_headers)
 
-            @staticmethod
-            def _quote_etag_value(etag: str | None) -> str | None:
-                if not etag:
-                    return etag
-                # Ensure strong ETag format: "value"
-                if not (etag.startswith('"') and etag.endswith('"')):
-                    etag = f'"{etag}"'
-                return etag
 
             def file_response(
                 self,
@@ -77,16 +147,15 @@ class GUIAPIEntryPoint(APIEntryPoint):
                 scope: Scope,
                 status_code: int = 200,
             ) -> Response:
-                '''This method is called when serving static files from disk: we need to fix ETags for them.
+                '''This method is called when serving static files from disk.
                 '''
                 response = super().file_response(full_path, stat_result, scope, status_code)
-                if "etag" in response.headers:
-                    response.headers["etag"] = GUIFiles._quote_etag_value(response.headers["etag"])
+                normalize_etag(response.headers)
 
                 return response
 
             async def get_response(self, path: str, scope):
-                '''This method is called when serving dynamicall created files: we need to fix ETags for them.
+                '''This method is called when serving dynamically created files.
                 '''
                 if path == 'metainfo.js':
                     response = PlainTextResponse(
@@ -103,9 +172,7 @@ class GUIAPIEntryPoint(APIEntryPoint):
                 else:
                     response = await super().get_response(path, scope)
 
-                etag = response.headers.get("etag")
-                if etag:
-                    response.headers["etag"] = self._quote_etag_value(etag)
+                normalize_etag(response.headers)
 
                 request_headers = Headers(scope=scope)
                 if self.is_not_modified(response.headers, request_headers):
