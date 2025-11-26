@@ -26,7 +26,7 @@ def normalize_etag(headers: Headers) -> None:
     etag = headers.get('etag')
     if not etag:
         return
-    if is_quoted(etag):
+    if not is_quoted(etag):
         etag = f'"{etag}"'
         headers['etag'] = etag
 
