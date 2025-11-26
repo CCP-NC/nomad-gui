@@ -1,3 +1,5 @@
+# Syntax reference: https://docs.gitlab.com/ci/yaml/
+
 # default installed image for docker executor is: python:3.6
 # using an image that can do git, docker, docker-compose
 image: gitlab-registry.mpcdf.mpg.de/nomad-lab/nomad-fair/ci-runner:latest
@@ -14,12 +16,17 @@ variables:
 
 workflow:
   rules:
-    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS && $CI_PIPELINE_SOURCE == "push"
-      when: never
+    # Run a merge request pipeline (implicitly checks changes)
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
-      when: never
-    - if: $CI_COMMIT_BRANCH
+
+    # Run a branch pipeline on a protected branch
+    - if: $CI_COMMIT_BRANCH && $CI_COMMIT_REF_PROTECTED == 'true'
+
+    # Run a branch/tag pipeline created by a schedule
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+
+    # Run a branch/tag pipeline manually created with GitLab UI
+    - if: $CI_PIPELINE_SOURCE == "web"
 
 stages:
   - install
@@ -93,8 +100,7 @@ release python package:
     - python -m pip install twine
     - TWINE_PASSWORD=${CI_JOB_TOKEN} TWINE_USERNAME=gitlab-ci-token python -m twine upload --repository-url ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/pypi infra/dist/*
   rules:
-    - if: $CI_COMMIT_BRANCH == "develop"
-    - if: $CI_COMMIT_BRANCH != "develop"
+    - if: $CI_COMMIT_BRANCH && $CI_COMMIT_REF_PROTECTED == 'true'
       when: manual
       allow_failure: true
 
@@ -141,10 +147,6 @@ tests:
         path: cobertura-coverage.xml
 
 e2e_tests:
-  # Temporarily set to manual since these suddenly fail on gitlab ci
-  rules:
-    - when: always
-      allow_failure: false
   stage: build-and-test
   image: mcr.microsoft.com/playwright:v1.52.0-noble
   services:
@@ -223,9 +225,8 @@ e2e_tests:
     paths:
       - test-results/
 
-# This step allow us to manually overrride env variables for debugging
-# For example, you can set CI_DEBUG_SERVICES=true manually and avoid to
-# run the whole pipeline
+# Run E2E tests manually to override env variables for debugging,
+# e.g. set CI_DEBUG_SERVICES=true to run the job (again) with output.
 e2e_tests_manual:
   extends: e2e_tests
   rules:
