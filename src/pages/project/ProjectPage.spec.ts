@@ -14,7 +14,7 @@ test.beforeEach(async ({page, playwright}) => {
   projectApi = await ProjectRestApi.build(playwright.request, 'user1')
   await projectApi.deleteAll()
   const files = [
-    './infra/src/nomad_plugin_gui/example_uploads/ui_demonstration/README.md',
+    './infra/src/nomad_gui/example_uploads/ui_demonstration/README.md',
   ]
   const project = await projectApi.createProject('myProject', files)
   await expect

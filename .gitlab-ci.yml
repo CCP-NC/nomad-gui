@@ -75,7 +75,7 @@ build python package:
   needs:
     - build gui
   script:
-    - cp -r build/* infra/src/nomad_plugin_gui/apis/static/
+    - cp -r build/* infra/src/nomad_gui/apis/static/
     - cd infra
     - uv build
   artifacts:

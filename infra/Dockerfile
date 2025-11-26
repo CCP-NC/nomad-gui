@@ -29,7 +29,7 @@ COPY data/upload-navigation.zip data/
 
 COPY . .
 
-ENV SETUPTOOLS_SCM_PRETEND_VERSION_FOR_NOMAD_PLUGIN_GUI=0.0 
+ENV SETUPTOOLS_SCM_PRETEND_VERSION_FOR_NOMAD_GUI=0.0 
 
 
 RUN uv pip install ".[dev]" -p /opt/venv
@@ -38,7 +38,7 @@ RUN chown -R nomad:1000 /app
 
 RUN python \
      compress_upload.py \
-     "src/nomad_plugin_gui/example_uploads/layout_demonstration" \
+     "src/nomad_gui/example_uploads/layout_demonstration" \
      --upload-name layout_demonstration.zip \
      --ignore-path-prefix
 

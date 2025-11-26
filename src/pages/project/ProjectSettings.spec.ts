@@ -35,7 +35,7 @@ test.beforeEach(async ({page, playwright}) => {
   await groupApi.deleteAll()
   await groupApi.create(testGroupsData)
   const files = [
-    './infra/src/nomad_plugin_gui/example_uploads/ui_demonstration/exercises/exercise_1_resistance.archive.json',
+    './infra/src/nomad_gui/example_uploads/ui_demonstration/exercises/exercise_1_resistance.archive.json',
   ]
   project = await projectApi.createProject('myProject', files)
   projectId = project.upload_id

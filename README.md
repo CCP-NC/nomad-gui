@@ -1,56 +1,53 @@
 [![pipeline status](https://gitlab.mpcdf.mpg.de/nomad-lab/nomad-FAIR/badges/develop/pipeline.svg)](https://gitlab.mpcdf.mpg.de/nomad-lab/nomad-gui/commits/develop)
 [![coverage report](https://gitlab.mpcdf.mpg.de/nomad-lab/nomad-gui/badges/develop/coverage.svg?job=tests&key_text=coverage&key_width=130)](https://gitlab.mpcdf.mpg.de/nomad-lab/nomad-gui/commits/develop)
 
-# NOMAD GUI V2
+# NOMAD GUI
 
-## Getting Started
+This repository contains the graphical user interface for [NOMAD](https://nomad-lab.eu/) written in TypeScript + React. The codebase also contains a NOMAD Plugin that can be used to install a production build of the GUI into a NOMAD deployment.
 
-Before you begin, ensure you have the following software and access:
+Development guidelines are documented using [StoryBook](https://storybook.js.org/), see more details by running storybook [as instructed below](#development-tools).
+
+## Install on a NOMAD Oasis
+
+The latest released version of this graphical user interface can be installed on a NOMAD deployment with:
+
+```
+pip install nomad-gui
+```
+
+Once installed, it is by default accessible under `<oasis-base-url>/gui/v2/` (note the backslash at the end).
+
+To install from source, clone this repository and install from local file:
+
+```
+git clone https://gitlab.mpcdf.mpg.de/nomad-lab/nomad-gui.git
+cd nomad-gui/infra
+pip install .
+```
+
+## Development
+
+### Installation
+
+To install the code for development, perform the following steps:
 
 - **Node.js**: Ensure you have Node.js installed. We recommend using the LTS version.
 - **npm**: You'll need a package manager for installing project dependencies.
 
-1. Clone this repository to your local machine:
+- Clone this repository to your local machine and install:
 
-   ```sh
-   git clone https://gitlab.mpcdf.mpg.de/nomad-lab/nomad-gui.git
-   ```
+  ```sh
+  git clone https://gitlab.mpcdf.mpg.de/nomad-lab/nomad-gui.git
+  cd nomad-gui
+  npm install
+  ```
 
-2. Navigate to the project directory:
-
-   ```sh
-   cd nomad-gui
-   ```
-
-3. Install project dependencies:
-
-   ```sh
-   npm install
-   ```
-
-4. Run the development server
-
-   ```sh
-   npm run start
-   ```
-
-5. Run the storybook server
-
-   ```sh
-   npm run storybook
-   ```
-
-Read more documentation from the [storybook server](http://localhost:6006/?path=/docs/development--docs)
-or the [dev server](http://localhost:3000/dev/docs)
-
-## Development setup
-
-### Backend
+### Running against local backend
 
 Install the GUI plugin from the `infra` folder by following the [`nomad-distro-dev`
 instructions](https://github.com/FAIRmat-NFDI/nomad-distro-dev?tab=readme-ov-file#developing-nomad--plugins-locally).
 
-### Frontend
+### Running the development build
 
 You can serve a development build of the GUI with:
 
@@ -82,7 +79,26 @@ VITE_METAINFO_FILE_URL='https://nomad-lab.eu/prod/v1/develop/gui/v2/metainfo.js'
 VITE_CONFIG_FILE_URL='https://nomad-lab.eu/prod/v1/develop/gui/v2/config.js'
 ```
 
-## Production setup
+### Development tools
 
-In production, a pre-built version of the GUI is served directly by the GUI API endpoint,
-and `config.js` and `metainfo.js` are automatically generated and served.
+We use the following tools for development:
+
+- [StoryBook](https://storybook.js.org/):
+  Used to document GUI guidelines and to document and showcase individual React components. Can be started with:
+
+  ```
+  npm run storybook
+  ```
+
+- [Vitest](https://vitest.dev/)
+
+  Unit tests for components are written using vitest. You can launch the test suite with:
+
+  ```
+  npm run test
+  ```
+
+  See StoryBook for more details on how to write and run unit tests.
+
+- [Playwright](https://playwright.dev/)
+  End-to-end (E2E) tests are written using Playwright. See StoryBook for more details on how to write and run E2E tests.
