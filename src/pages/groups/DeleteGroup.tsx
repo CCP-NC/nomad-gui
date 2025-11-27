@@ -1,9 +1,9 @@
 // components/DeleteGroup.tsx
 import {Button} from '@mui/material'
 import {useState} from 'react'
-import {navigate} from 'wouter/use-location'
 
 import {DeleteConfirmationDialog} from '../../components/DeleteConfirmationDialog'
+import useRoute from '../../components/routing/useRoute'
 import useApi from '../../hooks/useApi'
 import {GraphUserGroupResponse} from '../../models/groupTypes'
 
@@ -13,6 +13,7 @@ interface DeleteGroupProps {
 
 export function DeleteGroup({groupData}: DeleteGroupProps) {
   const api = useApi()
+  const {navigate} = useRoute()
   const [open, setOpen] = useState(false)
   const [error, setError] = useState('')
 
@@ -37,7 +38,7 @@ export function DeleteGroup({groupData}: DeleteGroupProps) {
     try {
       const success = await api.delete(`groups/${groupData.group_id}`)
       if (success) {
-        navigate('/groups')
+        navigate({path: '/groups'})
       }
     } catch {
       setError('An error occurred while deleting the group.')

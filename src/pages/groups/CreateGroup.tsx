@@ -9,8 +9,8 @@ import {
   TextField,
 } from '@mui/material'
 import {useState} from 'react'
-import {navigate} from 'wouter/use-location'
 
+import useRoute from '../../components/routing/useRoute'
 import useApi from '../../hooks/useApi'
 import useAuth from '../../hooks/useAuth'
 import {RestUserGroup, RestUserGroupEdit} from '../../models/groupTypes'
@@ -18,6 +18,7 @@ import {RestUserGroup, RestUserGroupEdit} from '../../models/groupTypes'
 export default function CreateGroup() {
   const api = useApi()
   const {user} = useAuth()
+  const {navigate} = useRoute()
   const [open, setOpen] = useState(false)
   const [groupName, setGroupName] = useState('')
   const [error, setError] = useState('')
@@ -54,7 +55,7 @@ export default function CreateGroup() {
       if (response) {
         const groupId = (response as RestUserGroup).group_id
         handleClose()
-        navigate(`/groups/${groupId}`)
+        navigate({path: `/groups/${groupId}`})
       }
     } catch {
       setError('An error occurred while creating the group.')
