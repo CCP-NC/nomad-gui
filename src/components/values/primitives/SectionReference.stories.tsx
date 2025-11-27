@@ -1,4 +1,4 @@
-import type {Meta, StoryObj} from '@storybook/react'
+import type {Meta, StoryObj} from '@storybook/react-vite'
 import {useCallback} from 'react'
 
 import apiData from '../../../mocks/syntheticApi.random.data.json'

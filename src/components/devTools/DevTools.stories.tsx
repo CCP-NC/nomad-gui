@@ -1,5 +1,5 @@
 import {Paper, Typography} from '@mui/material'
-import {Meta, StoryObj} from '@storybook/react'
+import {Meta, StoryObj} from '@storybook/react-vite'
 
 import DevTool from './DevTool'
 import DevTools from './DevTools'

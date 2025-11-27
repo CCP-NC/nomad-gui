@@ -1,6 +1,6 @@
 import {LocalizationProvider} from '@mui/x-date-pickers'
 import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFnsV3'
-import type {Meta, StoryObj} from '@storybook/react'
+import type {Meta, StoryObj} from '@storybook/react-vite'
 
 import {baseDecorator} from '../utils/storyDecorators.helper'
 import RelativeTime from './RelativeTime'

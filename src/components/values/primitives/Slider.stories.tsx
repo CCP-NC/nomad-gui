@@ -1,4 +1,4 @@
-import type {Meta, StoryObj} from '@storybook/react'
+import type {Meta, StoryObj} from '@storybook/react-vite'
 import {ReactNode, useCallback} from 'react'
 
 import List, {ListProps} from '../containers/List'

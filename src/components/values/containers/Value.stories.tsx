@@ -1,5 +1,5 @@
 import {Chip} from '@mui/material'
-import type {Meta, StoryObj} from '@storybook/react'
+import type {Meta, StoryObj} from '@storybook/react-vite'
 
 import CopyToClipboard from '../actions/CopyToClipboard'
 import Text from '../primitives/Text'

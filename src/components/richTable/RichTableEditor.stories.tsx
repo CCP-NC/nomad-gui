@@ -1,6 +1,6 @@
 import {LocalizationProvider} from '@mui/x-date-pickers'
 import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFnsV3'
-import {Meta, StoryObj} from '@storybook/react'
+import {Meta, StoryObj} from '@storybook/react-vite'
 
 import CopyToClipboard from '../values/actions/CopyToClipboard'
 import Datetime from '../values/primitives/Datetime'

@@ -1,4 +1,4 @@
-import type {Meta, StoryObj} from '@storybook/react'
+import type {Meta, StoryObj} from '@storybook/react-vite'
 import {useCallback} from 'react'
 
 import CopyToClipboard from '../actions/CopyToClipboard'

@@ -1,5 +1,5 @@
 import {Button} from '@mui/material'
-import type {Meta, StoryObj} from '@storybook/react'
+import type {Meta, StoryObj} from '@storybook/react-vite'
 
 import {DocumentationIcon} from '../misc/icons'
 import InfoCard from './InfoCard'

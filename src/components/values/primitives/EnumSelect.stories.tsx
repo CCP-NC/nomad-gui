@@ -1,4 +1,4 @@
-import type {Meta, StoryObj} from '@storybook/react'
+import type {Meta, StoryObj} from '@storybook/react-vite'
 
 import CopyToClipboard from '../actions/CopyToClipboard'
 import Value, {ValueProps} from '../containers/Value'

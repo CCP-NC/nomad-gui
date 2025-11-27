@@ -1,4 +1,4 @@
-import type {Meta, StoryObj} from '@storybook/react'
+import type {Meta, StoryObj} from '@storybook/react-vite'
 
 import {baseDecorator, editorDecorator} from '../utils/storyDecorators.helper'
 import Autocomplete from './Autocomplete'

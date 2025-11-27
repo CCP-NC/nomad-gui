@@ -1,4 +1,5 @@
 import type {StorybookConfig} from '@storybook/react-vite'
+import remarkGfm from 'remark-gfm'
 
 const vitePluginsToRemove = ['@mdx-js/rollup']
 const excludedLibraries = ['material-react-table']
@@ -8,24 +9,28 @@ const config: StorybookConfig = {
     '../src/**/*.doc.mdx',
     '../src/**/*.stories.@(js|jsx|mjs|ts|tsx)',
   ],
+
   staticDirs: ['../public'],
+
   addons: [
     '@storybook/addon-links',
-    '@storybook/addon-essentials',
     '@storybook/addon-onboarding',
-    '@storybook/addon-interactions',
     '@storybook/addon-themes',
-    '@storybook/themes',
-    '@storybook/addon-mdx-gfm',
+    {
+      name: '@storybook/addon-docs',
+      options: {
+        mdxPluginOptions: {mdxCompileOptions: {remarkPlugins: [remarkGfm]}},
+      },
+    },
   ],
+
   framework: {
     name: '@storybook/react-vite',
     options: {},
   },
-  docs: {
-    autodocs: 'tag',
-  },
+
   core: {disableTelemetry: true},
+
   viteFinal: (config) => {
     // Some of our own plugins have to be removed, because storybook will
     // put their own versions of them on top.
@@ -39,6 +44,7 @@ const config: StorybookConfig = {
     })
     return config
   },
+
   typescript: {
     reactDocgen: 'react-docgen-typescript',
     reactDocgenTypescriptOptions: {

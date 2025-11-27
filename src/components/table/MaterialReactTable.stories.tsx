@@ -1,4 +1,4 @@
-import type {Meta, StoryObj} from '@storybook/react'
+import type {Meta, StoryObj} from '@storybook/react-vite'
 import {MaterialReactTable, createMRTColumnHelper} from 'material-react-table'
 
 import {getDefaultMRTOptions} from './tableOptions'
