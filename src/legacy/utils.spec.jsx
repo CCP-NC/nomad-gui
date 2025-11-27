@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {isEqual} from 'lodash'
+import {isEqual} from 'lodash-es'
 
 import {apiBase, urlAbs} from './config'
 import {

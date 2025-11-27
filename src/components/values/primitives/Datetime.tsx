@@ -6,7 +6,7 @@ import {
   TimePicker,
 } from '@mui/x-date-pickers'
 import {format, isValid, parseISO} from 'date-fns'
-import {isNil} from 'lodash'
+import {isNil} from 'lodash-es'
 import React, {Ref, useCallback} from 'react'
 
 import useLocalState from '../../../hooks/useLocalState'

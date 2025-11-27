@@ -39,7 +39,7 @@ import {
   isWithinInterval,
   millisecondsToSeconds,
 } from 'date-fns'
-import {range, size} from 'lodash'
+import {range, size} from 'lodash-es'
 
 import {
   DType,

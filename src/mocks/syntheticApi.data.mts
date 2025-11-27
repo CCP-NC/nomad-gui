@@ -1,6 +1,6 @@
 import {faker} from '@faker-js/faker'
 import fs from 'fs'
-import lodash from 'lodash'
+import {merge} from 'lodash-es'
 import path from 'path'
 import {fileURLToPath} from 'url'
 
@@ -501,7 +501,7 @@ function createSection({
       createSubSection(name, type),
     ]),
   )
-  section.all_properties = lodash.merge(
+  section.all_properties = merge(
     {},
     section.all_quantities,
     section.all_sub_sections,

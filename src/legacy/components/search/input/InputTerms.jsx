@@ -18,7 +18,7 @@
 import {Alert, Box} from '@mui/material'
 import {makeStyles, useTheme} from '@mui/styles'
 import clsx from 'clsx'
-import {isNil, isNumber} from 'lodash'
+import {isNil, isNumber} from 'lodash-es'
 import PropTypes from 'prop-types'
 import React, {useCallback, useEffect, useMemo, useState} from 'react'
 

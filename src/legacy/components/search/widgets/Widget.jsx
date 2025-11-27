@@ -17,7 +17,7 @@
  */
 import {makeStyles} from '@mui/styles'
 import clsx from 'clsx'
-import {cloneDeep, isNil} from 'lodash'
+import {cloneDeep, isNil} from 'lodash-es'
 import PropTypes from 'prop-types'
 import React, {useCallback, useMemo} from 'react'
 import {number, object, string} from 'yup'

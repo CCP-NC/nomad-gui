@@ -16,7 +16,7 @@
  * limitations under the License.
  */
 import {act, renderHook} from '@testing-library/react'
-import {isEqualWith} from 'lodash'
+import {isEqualWith} from 'lodash-es'
 import React from 'react'
 
 import {WrapperDefault} from '../conftest.spec'

@@ -17,7 +17,7 @@
  */
 import {Box, Tooltip} from '@mui/material/'
 import {useTheme} from '@mui/styles'
-import {clamp} from 'lodash'
+import {clamp} from 'lodash-es'
 import PropTypes from 'prop-types'
 import React, {useCallback, useMemo} from 'react'
 

@@ -19,7 +19,7 @@ import {Box, InputAdornment, Slider, Tooltip} from '@mui/material'
 import {makeStyles, useTheme} from '@mui/styles'
 import {DateTimePicker} from '@mui/x-date-pickers'
 import clsx from 'clsx'
-import {clamp, isNil, range as rangeLodash} from 'lodash'
+import {clamp, isNil, range as rangeLodash} from 'lodash-es'
 import PropTypes from 'prop-types'
 import React, {useCallback, useState, useMemo, useRef} from 'react'
 

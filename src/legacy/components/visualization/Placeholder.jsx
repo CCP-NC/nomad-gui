@@ -17,7 +17,7 @@
  */
 import {Box, Skeleton} from '@mui/material'
 import {useTheme} from '@mui/material/styles'
-import {isArray} from 'lodash'
+import {isArray} from 'lodash-es'
 import PropTypes from 'prop-types'
 import React, {useMemo} from 'react'
 

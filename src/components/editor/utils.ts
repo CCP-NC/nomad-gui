@@ -1,5 +1,5 @@
 import jmespath from 'jmespath'
-import {has, isEqual, isInteger, isNil, isObject, merge} from 'lodash'
+import {has, isEqual, isInteger, isNil, isObject, merge} from 'lodash-es'
 
 import {MSectionRequest} from '../../models/graphRequestModels'
 import {EntryMetadataResponse} from '../../models/graphResponseModels'

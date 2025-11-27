@@ -1,5 +1,5 @@
 import {Autocomplete, Box, TextField} from '@mui/material'
-import {debounce} from 'lodash'
+import {debounce} from 'lodash-es'
 import {useCallback, useMemo, useState} from 'react'
 
 import useApi from '../../hooks/useApi'

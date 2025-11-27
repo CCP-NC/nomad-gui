@@ -41,7 +41,7 @@ import {
 import {lighten} from '@mui/material/styles'
 import {makeStyles} from '@mui/styles'
 import clsx from 'clsx'
-import {isEmpty, isFunction, isNil} from 'lodash'
+import {isEmpty, isFunction, isNil} from 'lodash-es'
 import PropTypes from 'prop-types'
 import React, {useCallback, useContext, useMemo, useRef, useState} from 'react'
 import InfiniteScroll from 'react-infinite-scroller'

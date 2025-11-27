@@ -1,4 +1,4 @@
-import {isArray, isEmpty, isNil, isPlainObject} from 'lodash'
+import {isArray, isEmpty, isNil, isPlainObject} from 'lodash-es'
 
 /**
  * Determines whether an archive property should be displayed.

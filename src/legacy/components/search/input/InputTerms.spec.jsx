@@ -17,7 +17,7 @@
  */
 import {waitFor, within} from '@testing-library/dom'
 import userEvent from '@testing-library/user-event'
-import {isNumber} from 'lodash'
+import {isNumber} from 'lodash-es'
 import React, {useMemo} from 'react'
 
 import {render, screen} from '../../conftest.spec'

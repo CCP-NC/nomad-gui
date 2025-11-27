@@ -18,7 +18,7 @@
 import {Box, Paper, Tooltip} from '@mui/material'
 import {makeStyles} from '@mui/styles'
 import clsx from 'clsx'
-import {has, isNil} from 'lodash'
+import {has, isNil} from 'lodash-es'
 import PropTypes from 'prop-types'
 import React, {useCallback, useMemo, useRef, useState} from 'react'
 

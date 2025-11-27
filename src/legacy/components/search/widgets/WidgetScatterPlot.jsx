@@ -25,7 +25,7 @@ import {
 import {styled} from '@mui/material/styles'
 import {makeStyles} from '@mui/styles'
 import jmespath from 'jmespath'
-import {flattenDeep, isArray, isEmpty, isEqual, isNil, range} from 'lodash'
+import {flattenDeep, isArray, isEmpty, isEqual, isNil, range} from 'lodash-es'
 import PropTypes from 'prop-types'
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {bool, number} from 'yup'

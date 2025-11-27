@@ -19,7 +19,7 @@ import {Paper, useTheme} from '@mui/material'
 import {makeStyles} from '@mui/styles'
 import {Box} from '@mui/system'
 import clsx from 'clsx'
-import {cloneDeep, isNil, range} from 'lodash'
+import {cloneDeep, isNil, range} from 'lodash-es'
 import PropTypes from 'prop-types'
 import React, {
   useCallback,

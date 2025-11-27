@@ -17,7 +17,7 @@
  */
 import {Alert, IconButton, Paper, Tooltip, Typography} from '@mui/material'
 import jmespath from 'jmespath'
-import {isArray, isEmpty} from 'lodash'
+import {isArray, isEmpty} from 'lodash-es'
 import PropTypes from 'prop-types'
 import React, {useCallback, useEffect, useMemo, useState} from 'react'
 

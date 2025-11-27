@@ -1,6 +1,6 @@
 import {Box, Typography} from '@mui/material'
 import {Parameters, StoryFn} from '@storybook/react'
-import _ from 'lodash'
+import {cloneDeep} from 'lodash-es'
 import React, {useMemo, useState} from 'react'
 import {useAsync} from 'react-use'
 
@@ -113,7 +113,7 @@ export function createRouteDecorator(projectId: string, entryId: string) {
 
     const rootRoute = {
       path: '',
-      children: [_.cloneDeep(projectsRoute), _.cloneDeep(appsRoute)],
+      children: [cloneDeep(projectsRoute), cloneDeep(appsRoute)],
     }
     const entryRoute = rootRoute?.children
       ?.find((child) => child.path === 'projects')

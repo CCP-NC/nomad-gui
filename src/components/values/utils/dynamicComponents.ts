@@ -1,4 +1,4 @@
-import _ from 'lodash'
+import {isPlainObject} from 'lodash-es'
 import React from 'react'
 
 import {
@@ -593,7 +593,7 @@ export function normalizeComponentSpec(
     }
 
     assert(
-      _.isPlainObject(componentSpec),
+      isPlainObject(componentSpec),
       'JSON component must be string or an object.',
     )
     Object.keys(componentSpec).forEach((componentKey) => {
@@ -602,7 +602,7 @@ export function normalizeComponentSpec(
         `Unknown component: ${componentKey}`,
       )
       assert(
-        _.isPlainObject(componentSpec[componentKey]),
+        isPlainObject(componentSpec[componentKey]),
         'Component must be an object.',
       )
     })
@@ -625,7 +625,7 @@ export function normalizeComponentSpec(
     }
 
     assert(
-      _.isPlainObject(componentSpec),
+      isPlainObject(componentSpec),
       'JSON component must be string or an object.',
     )
     assert(
@@ -639,7 +639,7 @@ export function normalizeComponentSpec(
       `Unknown component: ${componentKey}`,
     )
     assert(
-      _.isPlainObject(componentSpec[componentKey]),
+      isPlainObject(componentSpec[componentKey]),
       'Component must be an object.',
     )
     const componentValue = componentSpec[componentKey]
@@ -684,7 +684,7 @@ export function normalizeComponentSpec(
       }
     }
     assert(
-      _.isPlainObject(componentSpec),
+      isPlainObject(componentSpec),
       'JSON component must be string or an object.',
     )
     componentSpec = componentSpec as Record<string, JSONValue>
@@ -712,7 +712,7 @@ export function normalizeComponentSpec(
       `Unknown component: ${componentKey}`,
     )
     assert(
-      _.isPlainObject(componentSpec[componentKey]),
+      isPlainObject(componentSpec[componentKey]),
       'Component must be an object.',
     )
     const componentValue = componentSpec[componentKey] as JSONObject

@@ -1,5 +1,5 @@
 import {Box, useTheme} from '@mui/material'
-import {isArray} from 'lodash'
+import {isArray} from 'lodash-es'
 import {PropsWithChildren, ReactNode, useMemo} from 'react'
 
 import {SxProps} from '../../utils/types'

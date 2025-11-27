@@ -1,4 +1,4 @@
-import _, {isEmpty} from 'lodash'
+import {isEmpty, isEqual} from 'lodash-es'
 import {User} from 'oidc-client-ts'
 
 import {graphApi} from '../../utils/api'
@@ -250,7 +250,7 @@ export default function loader(
   return async () => {
     // Reuse the cached response if the request has not changed.
     const response: JSONObject =
-      _.isEqual(request, cache.request) && cache.response
+      isEqual(request, cache.request) && cache.response
         ? cache.response
         : ((await graphApi(request, user)) as JSONObject)
 

@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {isArray, isNumber} from 'lodash'
+import {isArray, isNumber} from 'lodash-es'
 
 import {mapDeep} from '../../utils'
 import {Unit} from './Unit'

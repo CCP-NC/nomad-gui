@@ -18,7 +18,7 @@
 import {makeStyles} from '@mui/styles'
 import clsx from 'clsx'
 import {format} from 'date-fns'
-import {isArray, isNil} from 'lodash'
+import {isArray, isNil} from 'lodash-es'
 import PropTypes from 'prop-types'
 import React, {useState, useCallback, useMemo} from 'react'
 import {useResizeDetector} from 'react-resize-detector'

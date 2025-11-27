@@ -1,4 +1,4 @@
-import {isNil, startCase, toLower} from 'lodash'
+import {isNil, startCase, toLower} from 'lodash-es'
 import * as mathjsDefault from 'mathjs'
 import {
   Unit,

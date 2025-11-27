@@ -27,7 +27,7 @@ import {
 } from '@mui/material'
 import {makeStyles, useTheme} from '@mui/styles'
 import clsx from 'clsx'
-import {isNil} from 'lodash'
+import {isNil} from 'lodash-es'
 import PropTypes from 'prop-types'
 import React, {useCallback, useMemo} from 'react'
 

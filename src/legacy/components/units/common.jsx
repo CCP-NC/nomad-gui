@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {has, isNil, memoize} from 'lodash'
+import {has, isNil, memoize} from 'lodash-es'
 import {Unit as UnitMathJS} from 'mathjs'
 
 import {Unit} from './Unit'

@@ -18,7 +18,7 @@
 import {Box, Divider, Tab, Tabs, Typography, Grid2} from '@mui/material'
 import {makeStyles, styled, useTheme} from '@mui/styles'
 import {SimpleTreeView, TreeItem, treeItemClasses} from '@mui/x-tree-view'
-import {cloneDeep, isEmpty, isNil, merge} from 'lodash'
+import {cloneDeep, isEmpty, isNil, merge} from 'lodash-es'
 import PropTypes from 'prop-types'
 import React, {useCallback, useMemo, useState} from 'react'
 

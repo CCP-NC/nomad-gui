@@ -29,7 +29,7 @@ import {
   isString,
   keys,
   merge,
-} from 'lodash'
+} from 'lodash-es'
 import {minimatch} from 'minimatch'
 
 import {Quantity} from './components/units/Quantity'

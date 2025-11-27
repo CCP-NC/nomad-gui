@@ -1,6 +1,6 @@
 import {SxProps} from '@mui/material'
 import {EditorThemeClasses} from 'lexical'
-import _ from 'lodash'
+import {isEmpty} from 'lodash-es'
 
 import './theme.css'
 
@@ -138,7 +138,7 @@ function generateContentEditableSx() {
       for (const key in node) {
         const value = node[key]
         const childName = `${name}-${key}`
-        if (typeof value === 'object' && !_.isEmpty(value)) {
+        if (typeof value === 'object' && !isEmpty(value)) {
           traverse(value as ThemeNode, childName)
         }
       }

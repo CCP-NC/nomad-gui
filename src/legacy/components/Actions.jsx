@@ -25,7 +25,7 @@ import {
   Select,
   Tooltip,
 } from '@mui/material'
-import {isArray} from 'lodash'
+import {isArray} from 'lodash-es'
 import PropTypes from 'prop-types'
 import React from 'react'
 

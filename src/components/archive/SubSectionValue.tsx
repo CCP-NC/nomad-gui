@@ -1,5 +1,5 @@
 import {Box, Divider, Typography} from '@mui/material'
-import {isEmpty, isNil} from 'lodash'
+import {isEmpty, isNil} from 'lodash-es'
 import {useMemo} from 'react'
 
 import {getOptions} from '../../legacy/utils'

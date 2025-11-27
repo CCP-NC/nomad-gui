@@ -1,5 +1,5 @@
 import {Box, Pagination, Stack} from '@mui/material'
-import {get} from 'lodash'
+import {get} from 'lodash-es'
 import React, {PropsWithChildren, useMemo, useState} from 'react'
 import AutoSizer from 'react-virtualized-auto-sizer'
 import {FixedSizeGrid as Grid, GridChildComponentProps} from 'react-window'

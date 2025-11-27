@@ -16,7 +16,7 @@
  * limitations under the License.
  */
 import {Checkbox, FormControlLabel, MenuItem, TextField} from '@mui/material'
-import {cloneDeep} from 'lodash'
+import {cloneDeep} from 'lodash-es'
 import PropTypes from 'prop-types'
 import React, {useCallback, useState} from 'react'
 import {bool, number, reach} from 'yup'

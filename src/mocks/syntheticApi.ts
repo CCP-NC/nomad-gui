@@ -1,4 +1,4 @@
-import lodash from 'lodash'
+import {isObject, merge} from 'lodash-es'
 
 import {getIndexedKey} from '../components/routing/loader'
 import {EntryEdit} from '../models/entryEditRequestModels'
@@ -273,7 +273,7 @@ function getObjectResponse(
   const next = (key: string, args: GetResponseArgs<JSONValue>) => {
     const response = resolve(key, args)
     if (response === undefined) {
-      if (lodash.isObject(args.data)) {
+      if (isObject(args.data)) {
         return getObjectResponse(
           args as GetResponseArgs<JSONObject>,
           () => undefined,
@@ -356,7 +356,7 @@ function getArchiveResponse({
   context,
 }: GetResponseArgs<JSONObject>): JSONValue {
   return getObjectResponse({request, data, context}, (key, args) => {
-    if (lodash.isObject(args.data)) {
+    if (isObject(args.data)) {
       if (args.context.depth === 0 && key !== 'm_def') {
         return '__internal__:*'
       }
@@ -466,7 +466,7 @@ export function callSyntheticApi(
           [next]: current || '*',
         }
       }, undefined) as JSONObject
-    lodash.merge(
+    merge(
       response,
       getMetainfoResponse({
         request: referenceRequest,

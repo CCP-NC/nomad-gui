@@ -1,4 +1,4 @@
-import lodash from 'lodash'
+import {isObject} from 'lodash-es'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {usePrevious} from 'react-use'
 
@@ -38,9 +38,9 @@ export function normalizeGraph(request: JSONObject): JSONObject {
     let normalizedValue: JSONValue
     if (Array.isArray(value)) {
       normalizedValue = value.map((item) =>
-        lodash.isObject(item) ? normalizeGraph(item as JSONObject) : item,
+        isObject(item) ? normalizeGraph(item as JSONObject) : item,
       )
-    } else if (lodash.isObject(value)) {
+    } else if (isObject(value)) {
       normalizedValue = normalizeGraph(value as JSONObject)
     } else {
       normalizedValue = value

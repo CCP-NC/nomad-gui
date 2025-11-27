@@ -17,7 +17,7 @@
  */
 import React, {useState, useEffect, useMemo} from 'react'
 import PropTypes from 'prop-types'
-import { isFinite } from 'lodash'
+import { isFinite } from 'lodash-es'
 import { useTheme } from '@mui/styles'
 import Plot from '../plotting/Plot'
 import { add, distance, mergeObjects } from '../../utils'

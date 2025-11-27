@@ -5,7 +5,7 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material'
-import {isArray} from 'lodash'
+import {isArray} from 'lodash-es'
 import {useMemo} from 'react'
 
 import {HomeIcon} from '../misc/icons'

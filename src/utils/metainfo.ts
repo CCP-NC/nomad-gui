@@ -1,4 +1,4 @@
-import lodash from 'lodash'
+import {isObject} from 'lodash-es'
 
 import {GraphResponse, MSectionResponse} from '../models/graphResponseModels'
 import {JSONObject, JSONValue} from './types'
@@ -407,7 +407,7 @@ export function resolveAllMDefs(data: JSONObject, metainfo?: Metainfo) {
     const value = data[key]
     if (Array.isArray(value)) {
       for (const item of value) {
-        if (lodash.isObject(item)) {
+        if (isObject(item)) {
           resolveAllMDefs(item as JSONObject, metainfo)
         }
       }

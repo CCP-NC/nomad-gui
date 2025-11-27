@@ -17,7 +17,7 @@
  */
 import React, { useState, useMemo, useEffect } from 'react'
 import PropTypes from 'prop-types'
-import { isNil } from 'lodash'
+import { isNil } from 'lodash-es'
 import { useTheme } from '@mui/styles'
 import Plot from '../plotting/Plot'
 import { diffTotal } from '../../utils'

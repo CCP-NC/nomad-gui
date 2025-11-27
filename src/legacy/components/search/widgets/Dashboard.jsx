@@ -27,7 +27,7 @@ import {
   Typography,
 } from '@mui/material'
 import {withStyles} from '@mui/styles'
-import {cloneDeep, isArray} from 'lodash'
+import {cloneDeep, isArray} from 'lodash-es'
 import PropTypes from 'prop-types'
 import React, {useCallback, useEffect, useState} from 'react'
 

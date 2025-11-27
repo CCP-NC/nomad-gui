@@ -32,7 +32,7 @@ import {
   isPlainObject,
   isSet,
   size,
-} from 'lodash'
+} from 'lodash-es'
 import PropTypes from 'prop-types'
 import qs from 'qs'
 import React, {

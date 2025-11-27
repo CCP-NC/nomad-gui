@@ -16,7 +16,7 @@
  * limitations under the License.
  */
 import {Box, List, ListItemText, ListSubheader} from '@mui/material'
-import {isNil} from 'lodash'
+import {isNil} from 'lodash-es'
 import PropTypes from 'prop-types'
 import React, {
   createContext,

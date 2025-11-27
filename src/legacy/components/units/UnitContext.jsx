@@ -18,7 +18,7 @@
 
 import React, {useState, useMemo, useContext, useCallback, useEffect} from 'react'
 import PropTypes from 'prop-types'
-import { isNil, isFunction, startCase, toLower, cloneDeep } from 'lodash'
+import { isNil, isFunction, startCase, toLower, cloneDeep } from 'lodash-es'
 import { Unit as UnitMathJS, createUnit } from 'mathjs'
 import { unitList, unitPrefixes as prefixes } from '../../config'
 

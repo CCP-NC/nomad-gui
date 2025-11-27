@@ -17,7 +17,7 @@
  */
 import {useState, useEffect, memo, useMemo} from 'react'
 import PropTypes from 'prop-types'
-import { isNil } from 'lodash'
+import { isNil } from 'lodash-es'
 import { useTheme } from '@mui/material/styles'
 import { Box } from '@mui/material'
 import Plot from '../plotting/Plot'

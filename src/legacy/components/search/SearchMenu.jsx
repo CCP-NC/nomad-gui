@@ -16,7 +16,7 @@
  * limitations under the License.
  */
 import {Menu as MenuMUI, Typography} from '@mui/material'
-import {isEmpty} from 'lodash'
+import {isEmpty} from 'lodash-es'
 import PropTypes from 'prop-types'
 import React, {useCallback, useEffect, useMemo, useState} from 'react'
 

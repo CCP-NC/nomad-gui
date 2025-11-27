@@ -18,7 +18,7 @@
 import {Box, Chip, Tooltip, Typography} from '@mui/material'
 import {makeStyles, useTheme} from '@mui/styles'
 import clsx from 'clsx'
-import {isEmpty, isNil, isPlainObject} from 'lodash'
+import {isEmpty, isNil, isPlainObject} from 'lodash-es'
 import PropTypes from 'prop-types'
 import React, {useMemo} from 'react'
 

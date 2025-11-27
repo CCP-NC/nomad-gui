@@ -17,7 +17,7 @@
  */
 import {Alert, Box} from '@mui/material'
 import {getTime, isValid} from 'date-fns'
-import {isNil} from 'lodash'
+import {isNil} from 'lodash-es'
 import PropTypes from 'prop-types'
 import React, {
   useCallback,

@@ -16,7 +16,7 @@
  * limitations under the License.
  */
 import {TextField} from '@mui/material'
-import {isEmpty, isNil} from 'lodash'
+import {isEmpty, isNil} from 'lodash-es'
 import PropTypes from 'prop-types'
 import React, {useCallback, useEffect, useRef, useState} from 'react'
 import YAML from 'yaml'
