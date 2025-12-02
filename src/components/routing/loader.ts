@@ -258,7 +258,7 @@ export default function loader(
     cache.request = request
     cache.response = response
 
-    // TODO: Limit m_defs resolution only to archive data.
+    // This resolves all definitions and resolves internal references.
     resolveAllMDefs(response)
     removeInternalRefs(response)
 

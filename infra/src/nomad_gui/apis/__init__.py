@@ -36,6 +36,7 @@ def is_quoted(value: str) -> bool:
     '''
     return len(value) >= 2 and value[0] == '"' and value[-1] == '"'
 
+
 def generate_config():
     '''Generates the config.js contents. Note that the output needs to be sorted to produce stable ETags.'''
     from nomad.config import config
@@ -93,12 +94,91 @@ def generate_config():
 
     return config_js_string
 
-def generate_metainfo():
-    '''Generates the metainfo.js content. Note that the output needs to be sorted to produce stable ETags.'''
-    from nomad.datamodel import all_metainfo_packages
-    from nomad.cli.dev import _generate_metainfo
 
-    return f'window.nomadMetainfo = {json.dumps(_generate_metainfo(all_metainfo_packages()), sort_keys=True)};'
+def generate_metainfo():
+    '''Generates the metainfo.js content. Note that the output needs to be sorted to
+    produce stable ETags.'''
+    from nomad.datamodel import all_metainfo_packages
+    from nomad.utils import deep_get
+
+    definition_dict = {}
+
+    # Get all metainfo packages serialized as dict
+    env = all_metainfo_packages().m_to_dict(with_meta=True, with_def_id=True)
+
+
+    def find_definition_id(path: str):
+        path_parts = path[1:].split('/')
+        path_parts = [int(part) if part.isdigit() else part for part in path_parts]
+        return deep_get(env, *path_parts)['definition_id']
+
+
+    def minify(definition):
+        defcopy = definition.copy()
+        defcopy.pop('categories', None)
+        defcopy.pop('extends_base_section', None)
+
+        # TODO: Which of these are actually needed?
+        # del defcopy['m_def']
+        del defcopy['m_def_id']
+        del defcopy['definition_id']
+        del defcopy['m_parent_index']
+        del defcopy['m_parent_sub_section']
+
+        # Convert base section paths to ids
+        if base_sections := defcopy.get('base_sections'):
+            defcopy['base_sections'] = [find_definition_id(path) for path in base_sections]
+
+        # Convert sub_section path to id
+        if sub_section := defcopy.get('sub_section'):
+            defcopy['sub_section'] = find_definition_id(sub_section)
+
+        # Convert reference path to id
+        if type_info := defcopy.get('type'):
+            if type_info.get('type_kind') == 'reference':
+                type_info['type_data'] = find_definition_id(type_info['type_data'])
+
+        # Minify quantities
+        if quantities := defcopy.get('quantities'):
+
+            minified_quantities = []
+            for quantity in quantities:
+
+                # Skip parser-specific definitions: these should be deprecated
+                if quantity['name'].startswith('x_'):
+                    continue
+
+                minified_quantities.append(minify(quantity))
+            defcopy['quantities'] = minified_quantities
+
+        # Minify sub sections
+        if sub_sections := defcopy.get('sub_sections'):
+            minified_sub_sections = []
+            for sub_section in sub_sections:
+                # Skip parser-specific definitions: these should be deprecated
+                if sub_section['name'].startswith('x_'):
+                    continue
+                minified_sub_sections.append(minify(sub_section))
+            defcopy['sub_sections'] = minified_sub_sections
+
+        return defcopy
+
+    # Loop through packages
+    for package in env["packages"]:
+
+        # Loop through all definitions in the package and store a minified version in the
+        # definition_dict
+        for definition in package["section_definitions"]:
+
+            # Skip parser-specific definitions: these should be deprecated
+            if definition['name'].startswith('x_'):
+                continue
+
+            # Remove top
+            minified = minify(definition)
+            definition_dict[definition["definition_id"]] = minified
+
+    return f'window.nomadMetainfo = {json.dumps(definition_dict, sort_keys=True)};'
 
 
 class GUIAPIEntryPoint(APIEntryPoint):

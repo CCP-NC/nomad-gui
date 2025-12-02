@@ -127,7 +127,7 @@ export type Type =
   | UserType
 
 /**
- * Resolves a reference to a section within the given metainfo data structure.
+ * Resolves a reference to a section within the given data structure.
  */
 export function resolveRef(
   ref: string | JSONObject,
@@ -138,6 +138,17 @@ export function resolveRef(
   return refSegments.reduce((current: JSONObject, key) => {
     return current?.[key] as JSONObject
   }, metainfo as JSONObject)
+}
+
+/**
+ * Resolves a section definition.
+ */
+export function resolveDef(
+  identifier: string | JSONObject,
+  metainfo: GraphResponse,
+): JSONObject {
+  if (typeof identifier === 'object') return identifier
+  return (metainfo as JSONObject)[identifier] as JSONObject
 }
 
 function isNullish<T>(value: T): boolean {
@@ -239,38 +250,32 @@ export class Metainfo {
     this.resolvedSections = {}
   }
 
-  resolveRef(ref: string): JSONObject {
-    return resolveRef(ref, this.data)
+  resolveDef(identifier: string): JSONObject {
+    return resolveDef(identifier, this.data)
   }
 
   /**
-   * A helper function to resolve a section reference and get the section from
-   * an API response.
+   * A helper function to resolve a section identifier and get the section from an API
+   * response.
    *
-   * @param ref A reference to a section, e.g. '/metainfo/nomad.metainfo/section_definitions/Section'
+   * @param identifier A definition identifier, e.g. 'nomad.metainfo.Section@12345'
    * @param data A GraphResponse from the API
    * @returns The resolved section
    */
-  resolveSectionDef(ref: string): Section {
+  resolveSectionDef(identifier: string): Section {
     // The reference might already be resolved
-    if (typeof ref === 'object') return ref as Section
+    if (typeof identifier === 'object') return identifier as Section
 
-    assert(ref && typeof ref === 'string', 'Invalid section reference.')
+    assert(
+      identifier && typeof identifier === 'string',
+      'Invalid section reference.',
+    )
 
-    // Old-style metainfo references used in the global metainfo file are transformed to
-    // the new format here.
-    if (ref.startsWith('/packages')) {
-      const parts = ref.split('/')
-      const number = parts[2]
-      const rest = parts.splice(3).join('/')
-      ref = `metainfo/${number}/${rest}`
+    if (this.resolvedSections[identifier]) {
+      return this.resolvedSections[identifier]
     }
 
-    if (this.resolvedSections[ref]) {
-      return this.resolvedSections[ref]
-    }
-
-    const sectionResponse = this.resolveRef(ref)
+    const sectionResponse = this.resolveDef(identifier)
 
     // This happens frequently. Not all metainfo is retrieved recursively and the API
     // response might miss some sections. We return an empty placeholder. The client must
@@ -304,12 +309,12 @@ export class Metainfo {
     }
 
     const section = {} as Section
-    this.resolvedSections[ref] = section
+    this.resolvedSections[identifier] = section
 
     Object.assign(section, {
       m_raw: sectionResponse,
       m_resolved: false,
-      m_ref: ref,
+      m_ref: identifier,
       m_annotations: sectionResponse.m_annotations || {},
       name: sectionResponse.name,
       base_sections:
@@ -395,9 +400,9 @@ export function resolveAllMDefs(data: JSONObject, metainfo?: Metainfo) {
     // Using the response metainfo is disabled for now: we use the global metainfo that is fetched once.
     // metainfo = new Metainfo(data)
   }
-  const m_def = (data?.m_def as JSONObject)?.m_def
-  if (typeof m_def === 'string') {
-    data.m_def = metainfo.resolveSectionDef(m_def) as JSONObject
+  const m_def_id = (data?.m_def as JSONObject)?.m_def_id
+  if (typeof m_def_id === 'string') {
+    data.m_def = metainfo.resolveSectionDef(m_def_id) as JSONObject
   }
 
   for (const key in data) {
@@ -428,12 +433,6 @@ type Window = {
   }
 }
 
-const metainfoFile = (window as unknown as Window)?.nomadMetainfo || {
-  packages: [],
-}
-const metainfoTmp: {metainfo: {[key: string]: JSONObject}} = {metainfo: {}}
-for (const pkg of metainfoFile.packages as JSONObject[]) {
-  metainfoTmp.metainfo[pkg.name as string] = pkg as JSONObject
-  metainfoTmp.metainfo[pkg.m_parent_index as string] = pkg as JSONObject
-}
-const globalMetainfo = new Metainfo(metainfoTmp)
+const globalMetainfo = new Metainfo(
+  (window as unknown as Window)?.nomadMetainfo || {},
+)

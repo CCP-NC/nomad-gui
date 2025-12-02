@@ -273,198 +273,198 @@ const MaterialTabs = React.memo(({value, onChange, node}) => {
     </Tabs>
     <MaterialTab selected={finalValue} value="composition">
       <Grid2 container spacing={0.5} sx={{padding: 0, width: '100%'}}>
-        <Grid2 item size={12}>
+        <Grid2 size={12}>
           <Divider />
         </Grid2>
-        <Grid2 item size={6}>
+        <Grid2 size={6}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/chemical_formula_hill`}}/>
         </Grid2>
-        <Grid2 item size={6}>
+        <Grid2 size={6}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/chemical_formula_iupac`}}/>
         </Grid2>
-        <Grid2 item size={12}>
+        <Grid2 size={12}>
           <Divider />
         </Grid2>
-        <Grid2 item size={4}>
+        <Grid2 size={4}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/structural_type`}}/>
         </Grid2>
-        <Grid2 item size={4}>
+        <Grid2 size={4}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/label`}}/>
         </Grid2>
-        <Grid2 item size={4}>
+        <Grid2 size={4}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/material_id`}}/>
         </Grid2>
-        <Grid2 item size={12}>
+        <Grid2 size={12}>
           <Divider />
         </Grid2>
-        <Grid2 item size={6}>
+        <Grid2 size={6}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/elements`, direction: 'horizontal'}}/>
         </Grid2>
-        <Grid2 item size={3}>
+        <Grid2 size={3}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/n_elements`}}/>
         </Grid2>
-        <Grid2 item size={3}>
+        <Grid2 size={3}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/n_atoms`}}/>
         </Grid2>
       </Grid2>
     </MaterialTab>
     <MaterialTab selected={finalValue} value="porosity">
       <Grid2 container spacing={0.5} sx={{padding: 0, width: '100%'}}>
-        <Grid2 item size={12}>
+        <Grid2 size={12}>
           <Divider />
         </Grid2>
-        <Grid2 item size={4}>
+        <Grid2 size={4}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/largest_cavity_diameter`, displayUnit: 'angstrom'}}/>
         </Grid2>
-        <Grid2 item size={4}>
+        <Grid2 size={4}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/pore_limiting_diameter`, displayUnit: 'angstrom'}}/>
         </Grid2>
-        <Grid2 item size={4}>
+        <Grid2 size={4}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/largest_included_sphere_along_free_sphere_path`, displayUnit: 'angstrom'}}/>
         </Grid2>
-        <Grid2 item size={12}>
+        <Grid2 size={12}>
           <Divider />
         </Grid2>
-        <Grid2 item size={4}>
+        <Grid2 size={4}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/accessible_surface_area`, displayUnit: 'angstrom^2'}}/>
         </Grid2>
-        <Grid2 item size={8}>
+        <Grid2 size={8}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/accessible_volume`, displayUnit: 'angstrom^3'}}/>
         </Grid2>
-        <Grid2 item size={12}>
+        <Grid2 size={12}>
           <Divider />
         </Grid2>
-        <Grid2 item size={4}>
+        <Grid2 size={4}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/void_fraction`}}/>
         </Grid2>
-        <Grid2 item size={8}>
+        <Grid2 size={8}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/n_channels`}}/>
         </Grid2>
       </Grid2>
     </MaterialTab>
     <MaterialTab selected={finalValue} value="sbu">
       <Grid2 container spacing={0.5} sx={{padding: 0, width: '100%'}}>
-        <Grid2 item size={12}>
+        <Grid2 size={12}>
           <Divider />
         </Grid2>
-        <Grid2 item size={6}>
+        <Grid2 size={6}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/sbu_type`}}/>
         </Grid2>
-        <Grid2 item size={6}>
+        <Grid2 size={6}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/sbu_coordination_number`}}/>
         </Grid2>
       </Grid2>
     </MaterialTab>
     <MaterialTab selected={finalValue} value="cell">
       <Grid2 container spacing={0.5} sx={{padding: 0, width: '100%'}}>
-        <Grid2 item size={12}>
+        <Grid2 size={12}>
           <Divider />
         </Grid2>
-        <Grid2 item size={4}>
+        <Grid2 size={4}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/cell/a`, displayUnit: 'angstrom'}}/>
         </Grid2>
-        <Grid2 item size={4}>
+        <Grid2 size={4}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/cell/b`, displayUnit: 'angstrom'}}/>
         </Grid2>
-        <Grid2 item size={4}>
+        <Grid2 size={4}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/cell/c`, displayUnit: 'angstrom'}}/>
         </Grid2>
-        <Grid2 item size={12}>
+        <Grid2 size={12}>
           <Divider />
         </Grid2>
-        <Grid2 item size={4}>
+        <Grid2 size={4}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/cell/alpha`, displayUnit: 'degree'}}/>
         </Grid2>
-        <Grid2 item size={4}>
+        <Grid2 size={4}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/cell/beta`, displayUnit: 'degree'}}/>
         </Grid2>
-        <Grid2 item size={4}>
+        <Grid2 size={4}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/cell/gamma`, displayUnit: 'degree'}}/>
         </Grid2>
-        <Grid2 item size={12}>
+        <Grid2 size={12}>
           <Divider />
         </Grid2>
-        <Grid2 item size={4}>
+        <Grid2 size={4}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/cell/volume`, displayUnit: 'angstrom^3'}}/>
         </Grid2>
-        <Grid2 item size={4}>
+        <Grid2 size={4}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/cell/mass_density`, displayUnit: 'kg/m^3'}}/>
         </Grid2>
-        <Grid2 item size={4}>
+        <Grid2 size={4}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/cell/atomic_density`, displayUnit: 'angstrom^-3'}}/>
         </Grid2>
       </Grid2>
     </MaterialTab>
     <MaterialTab selected={finalValue} value="symmetry">
       <Grid2 container spacing={0.5} sx={{padding: 0, width: '100%'}}>
-        <Grid2 item size={12}>
+        <Grid2 size={12}>
           <Divider />
         </Grid2>
-        <Grid2 item size={3}>
+        <Grid2 size={3}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/symmetry/crystal_system`}}/>
         </Grid2>
-        <Grid2 item size={3}>
+        <Grid2 size={3}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/symmetry/bravais_lattice`}}/>
         </Grid2>
-        <Grid2 item size={3}>
+        <Grid2 size={3}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/symmetry/strukturbericht_designation`}}/>
         </Grid2>
-        <Grid2 item size={3}>
+        <Grid2 size={3}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/symmetry/space_group_symbol`}}/>
         </Grid2>
-        <Grid2 item size={12}>
+        <Grid2 size={12}>
           <Divider />
         </Grid2>
-        <Grid2 item size={3}>
+        <Grid2 size={3}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/symmetry/space_group_number`}}/>
         </Grid2>
-        <Grid2 item size={3}>
+        <Grid2 size={3}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/symmetry/point_group`}}/>
         </Grid2>
-        <Grid2 item size={3}>
+        <Grid2 size={3}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/symmetry/hall_number`}}/>
         </Grid2>
-        <Grid2 item size={3}>
+        <Grid2 size={3}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/symmetry/hall_symbol`}}/>
         </Grid2>
-        <Grid2 item size={12}>
+        <Grid2 size={12}>
           <Divider />
         </Grid2>
-        <Grid2 item size={6}>
+        <Grid2 size={6}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/symmetry/prototype_name`}}/>
         </Grid2>
-        <Grid2 item size={6}>
+        <Grid2 size={6}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/symmetry/prototype_label_aflow`}}/>
         </Grid2>
       </Grid2>
     </MaterialTab>
     <MaterialTab selected={finalValue} value="coreHole">
       <Grid2 container spacing={0.5} sx={{padding: 0, width: '100%'}}>
-        <Grid2 item size={12}>
+        <Grid2 size={12}>
           <Divider />
         </Grid2>
-        <Grid2 item size={4}>
+        <Grid2 size={4}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/elements`}}/>
         </Grid2>
-        <Grid2 item size={4}>
+        <Grid2 size={4}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/active_orbitals/n_electrons_excited`, label: 'excited electrons'}}/>
         </Grid2>
-        <Grid2 item size={4}>
+        <Grid2 size={4}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/active_orbitals/degeneracy`}}/>
         </Grid2>
-        <Grid2 item size={12}>
+        <Grid2 size={12}>
           <Divider />
         </Grid2>
-        <Grid2 item size={3}>
+        <Grid2 size={3}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/active_orbitals/n_quantum_number`, label: 'n'}}/>
         </Grid2>
-        <Grid2 item size={3}>
+        <Grid2 size={3}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/active_orbitals/l_quantum_symbol`, label: 'l'}}/>
         </Grid2>
-        <Grid2 item size={3}>
+        <Grid2 size={3}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/active_orbitals/ml_quantum_symbol`, label: 'ml'}}/>
         </Grid2>
-        <Grid2 item size={3}>
+        <Grid2 size={3}>
           <QuantityEditor layout={{type: 'quantity', property: `${topologyId}/active_orbitals/ms_quantum_symbol`, label: 'spin'}}/>
         </Grid2>
       </Grid2>

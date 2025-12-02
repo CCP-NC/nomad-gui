@@ -91,8 +91,9 @@ export default function EntryOverview() {
   const {canWrite} = usePermissions()
   const {preview} = useSearch(entryRoute)
   const {isPage, isSelect} = useSelect()
-  const writable = canWrite && isPage && !preview
-  const {layout} = useEntry()
+  const {index, layout} = useEntry()
+  const writable =
+    canWrite && isPage && !preview && index.parser_name === 'parsers/archive'
 
   // This memo is an optimization to avoid re-rendering the entire EntryOverviewEditor
   // after usePage causes a scroll event triggered rerender that only effects the page
@@ -115,7 +116,13 @@ export default function EntryOverview() {
 
   return (
     <>
-      {isPage && <EntryPageTitle />}
+      {isPage && (
+        <EntryPageTitle
+          projectId={index.upload_id as string}
+          mainfile={index.mainfile as string}
+          writable={writable}
+        />
+      )}
       {pageContent}
     </>
   )

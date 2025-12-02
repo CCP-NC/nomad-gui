@@ -15,85 +15,47 @@ import {
 import {JSONObject} from './types'
 
 describe('resolveSectionDef', () => {
-  const apiResponse = (section: JSONObject & {name: string}) => ({
-    metainfo: {
-      'my.package': {
-        section_definitions: {
-          [section.name]: section,
-          0: section,
-        },
+  it('gets a section from the API response with identifier as key', () => {
+    const id = 'id'
+    const metainfo = new Metainfo({
+      [id]: {
+        name: 'MySection',
       },
-    },
-  })
-
-  it('gets a section from the API response with name as key', () => {
-    const metainfo = new Metainfo(
-      apiResponse({
-        m_def: {
-          m_def: 'metainfo/metainfo/section_definitions/Section',
-        },
-        name: 'MySection',
-      }),
-    )
-    const section = metainfo.resolveSectionDef(
-      'metainfo/my.package/section_definitions/MySection',
-    )
-    expect(section).toHaveProperty('name', 'MySection')
-  })
-
-  it('gets a section from the API response with index as key', () => {
-    const metainfo = new Metainfo(
-      apiResponse({
-        m_def: {
-          m_def: 'metainfo/metainfo/section_definitions/0',
-        },
-        name: 'MySection',
-      }),
-    )
-    const section = metainfo.resolveSectionDef(
-      'metainfo/my.package/section_definitions/0',
-    )
+    })
+    const section = metainfo.resolveSectionDef(id)
     expect(section).toHaveProperty('name', 'MySection')
   })
 
   it('resolves base sections', () => {
-    const m_def = 'metainfo/my.package/section_definitions/MySection'
-    const metainfo = new Metainfo(
-      apiResponse({
+    const id = 'id'
+    const metainfo = new Metainfo({
+      [id]: {
         name: 'MySection',
-        base_sections: [m_def],
-      }),
-    )
-    const section = metainfo.resolveSectionDef(m_def)
+        base_sections: [id],
+      },
+    })
+    const section = metainfo.resolveSectionDef(id)
     expect(section.name).toBe('MySection')
     expect(section.base_sections).toEqual([section])
     expect(section.all_base_sections).toEqual([section])
   })
 
   it('resolves references', () => {
-    const m_def = 'metainfo/my.package/section_definitions/MySection'
+    const id = 'id'
     const quantity = {
-      m_def: {
-        m_def: 'metainfo/metainfo/section_definitions/Quantity',
-      },
       name: 'myReference',
       type: {
         type_kind: 'reference',
-        type_data: m_def,
+        type_data: id,
       },
     }
-    const metainfo = new Metainfo(
-      apiResponse({
-        m_def: {
-          m_def: 'metainfo/metainfo/section_definitions/Section',
-        },
+    const metainfo = new Metainfo({
+      [id]: {
         name: 'MySection',
         quantities: [quantity],
-        all_quantities: {myReference: quantity},
-        all_properties: {myReference: quantity},
-      }),
-    )
-    const section = metainfo.resolveSectionDef(m_def)
+      },
+    })
+    const section = metainfo.resolveSectionDef(id)
     expect(section.name).toBe('MySection')
     expect(section.quantities[0].type).toHaveProperty('type_kind', 'reference')
     expect(section.quantities[0].type).toHaveProperty('type_data', section)
@@ -108,26 +70,18 @@ describe('resolveSectionDef', () => {
   })
 
   it('resolves sub sections', () => {
-    const m_def = 'metainfo/my.package/section_definitions/MySection'
+    const id = 'id'
     const subSection = {
-      m_def: {
-        m_def: 'metainfo/metainfo/section_definitions/SubSection',
-      },
       name: 'mySubSection',
-      sub_section: m_def,
+      sub_section: id,
     }
-    const metainfo = new Metainfo(
-      apiResponse({
-        m_def: {
-          m_def: 'metainfo/metainfo/section_definitions/Section',
-        },
+    const metainfo = new Metainfo({
+      [id]: {
         name: 'MySection',
         sub_sections: [subSection],
-        all_sub_sections: {mySubSection: subSection},
-        all_properties: {mySubSection: subSection},
-      }),
-    )
-    const section = metainfo.resolveSectionDef(m_def)
+      },
+    })
+    const section = metainfo.resolveSectionDef(id)
     expect(section.name).toBe('MySection')
     expect(section.sub_sections[0].sub_section).toBe(section)
     expect(section.all_sub_sections).toHaveProperty(
@@ -140,37 +94,30 @@ describe('resolveSectionDef', () => {
     )
   })
 
-  it('adds basic derived properties if they are not present in the API', () => {
-    const m_def = 'metainfo/my.package/section_definitions/MySection'
-    const quantity = {
-      m_def: {
-        m_def: 'metainfo/metainfo/section_definitions/Quantity',
-      },
-      name: 'myQuantity',
-      type: {
-        type_kind: 'Python',
-        type_data: 'str',
-      },
-    }
-    const subSection = {
-      m_def: {
-        m_def: 'metainfo/metainfo/section_definitions/SubSection',
-      },
-      name: 'mySubSection',
-      sub_section: 'metainfo/my.package/section_definitions/MySection',
-    }
-    const metainfo = new Metainfo(
-      apiResponse({
-        m_def: {
-          m_def: 'metainfo/metainfo/section_definitions/Section',
-        },
-        base_sections: ['metainfo/my.package/section_definitions/MySection'],
+  it('adds basic derived properties', () => {
+    const id = 'id'
+    const metainfo = new Metainfo({
+      [id]: {
+        base_sections: [id],
         name: 'MySection',
-        quantities: [quantity],
-        sub_sections: [subSection],
-      }),
-    )
-    const section = metainfo.resolveSectionDef(m_def)
+        quantities: [
+          {
+            name: 'myQuantity',
+            type: {
+              type_kind: 'Python',
+              type_data: 'str',
+            },
+          },
+        ],
+        sub_sections: [
+          {
+            name: 'mySubSection',
+            sub_section: id,
+          },
+        ],
+      },
+    })
+    const section = metainfo.resolveSectionDef(id)
     expect(section).toHaveProperty('all_quantities')
     expect(section.all_quantities).toHaveProperty('myQuantity')
     expect(section).toHaveProperty('all_sub_sections')
@@ -232,8 +179,8 @@ describe('removeInternalRefs', () => {
 
 describe('resolveAllMDefs', () => {
   it('resolves m_defs in a JSON object', () => {
-    function createMDef(m_def: string) {
-      return {m_def}
+    function createMDef(m_def_id: string) {
+      return {m_def_id}
     }
 
     const data: JSONObject = {
@@ -266,6 +213,7 @@ describe('resolveAllMDefs', () => {
         },
       ],
     }
+
     const resolve = vi.fn().mockImplementation((m_def: string) => m_def)
     resolveAllMDefs(data, {resolveSectionDef: resolve} as unknown as Metainfo)
 

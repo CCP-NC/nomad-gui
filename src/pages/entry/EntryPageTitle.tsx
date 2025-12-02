@@ -5,26 +5,22 @@ import EditSave from '../../components/archive/EditSave'
 import EditUndo from '../../components/archive/EditUndo'
 import PreviewButton from '../../components/archive/PreviewButton'
 import {GoToIcon} from '../../components/misc/icons'
-import useSelect from '../../components/navigation/useSelect'
 import {PageTitle, PageTitleProps} from '../../components/page/Page'
 import Link from '../../components/routing/Link'
 import useRoute from '../../components/routing/useRoute'
 import {TableActions} from '../../components/table/TableActions'
-import usePermissions from '../../hooks/usePermissions'
-import useEntry from './EntryContext'
 import EntryLayoutSelector from './EntryLayoutSelector'
 
-export default function EntryPageTitle(props: PageTitleProps) {
+export default function EntryPageTitle(
+  props: PageTitleProps & {
+    writable: boolean
+    projectId: string
+    mainfile: string
+  },
+) {
   const {url} = useRoute()
-  const {isPage} = useSelect()
-  const {canWrite} = usePermissions()
-  const {
-    index: {upload_id: projectId, mainfile},
-  } = useEntry()
-
-  const writable = canWrite && isPage
   const mainfileUrl = url({
-    path: `/projects/${projectId}/files/${mainfile}`,
+    path: `/projects/${props.projectId}/files/${props.mainfile}`,
   })
 
   return (
@@ -33,7 +29,7 @@ export default function EntryPageTitle(props: PageTitleProps) {
       secondaryActions={
         <>
           <EntryLayoutSelector />
-          {writable && (
+          {props.writable && (
             <>
               <PreviewButton />
               <EditUndo />
