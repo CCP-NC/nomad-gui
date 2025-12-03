@@ -10,7 +10,7 @@ vi.mock('./useFileContents', () => ({
 
 describe('MarkdownFileViewer', () => {
   it('renders', async () => {
-    vi.spyOn(window, 'matchMedia').mockImplementation(createMatchMedia(500))
+    window.matchMedia = vi.fn(createMatchMedia(500))
     render(<MarkdownFileViewer file={'./sample'} />)
     await waitFor(() =>
       expect(

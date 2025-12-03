@@ -12,7 +12,7 @@ vi.mock('./useFileContents', () => ({
 
 describe('JsonFileViewer', () => {
   it('renders', async () => {
-    vi.spyOn(window, 'matchMedia').mockImplementation(createMatchMedia(500))
+    window.matchMedia = vi.fn(createMatchMedia(500))
     render(<JsonFileViewer file={'./sample'} />)
     const keyElement = await screen.findByText(/testkey/i)
     const valueElement = await screen.findByText(/testvalue/i)

@@ -2,8 +2,6 @@ import {useTheme} from '@mui/material/styles'
 import type {PDFDocumentProxy} from 'pdfjs-dist'
 import {useLayoutEffect, useState} from 'react'
 import {Document, Page, pdfjs} from 'react-pdf'
-import 'react-pdf/dist/esm/Page/AnnotationLayer.css'
-import 'react-pdf/dist/esm/Page/TextLayer.css'
 
 import {useFileContentsBlob} from './useFileContents'
 

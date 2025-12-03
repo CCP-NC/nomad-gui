@@ -6,6 +6,7 @@ import '@testing-library/jest-dom'
 import * as matchers from '@testing-library/jest-dom/matchers'
 import ResizeObserver from 'resize-observer-polyfill'
 import {expect, vi} from 'vitest'
+import 'vitest-canvas-mock'
 
 global.ResizeObserver = ResizeObserver
 expect.extend(matchers)
@@ -50,3 +51,8 @@ window.URL.createObjectURL = function () {}
 // https://github.com/jsdom/jsdom/issues/3002
 Range.prototype.getBoundingClientRect =
   (() => ({})) as typeof Range.prototype.getBoundingClientRect
+
+// Mock DOMMatrix for pdfjs-dist
+global.DOMMatrix = class DOMMatrix {
+  constructor() {}
+} as typeof DOMMatrix

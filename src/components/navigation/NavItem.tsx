@@ -6,6 +6,7 @@ import {
   Collapse,
   IconButton,
   IconButtonTypeMap,
+  Theme,
   Typography,
   generateUtilityClasses,
   styled,
@@ -279,7 +280,7 @@ export default function NavItem(props: NavItemProps & SxProps) {
                 alignWithExpandIcons ||
                 actions) && (
                 <Box
-                  sx={(theme) => ({
+                  sx={(theme: Theme) => ({
                     marginY: -theme.spacing(1),
                     marginRight: theme.spacing(1),
                     marginLeft: theme.spacing(0.5),

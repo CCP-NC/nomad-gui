@@ -112,7 +112,9 @@ function BlockFormats({
   return (
     <React.Fragment>
       <Button
-        onClick={(event) => setAnchorEl(event.currentTarget)}
+        onClick={(event: React.MouseEvent<HTMLButtonElement>) =>
+          setAnchorEl(event.currentTarget)
+        }
         size={'small'}
         color={'inherit'}
         sx={{

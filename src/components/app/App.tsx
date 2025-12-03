@@ -2,6 +2,8 @@ import {useMediaQuery, useTheme} from '@mui/material'
 import Box from '@mui/material/Box'
 import CssBaseline from '@mui/material/CssBaseline'
 import {PropsWithChildren, useEffect} from 'react'
+import 'react-pdf/dist/Page/AnnotationLayer.css'
+import 'react-pdf/dist/Page/TextLayer.css'
 
 import MainMenu from '../../components/app/MainMenu'
 import useAuth from '../../hooks/useAuth'

@@ -71,7 +71,9 @@ function InsertNodes({editor}: {editor: LexicalEditor}) {
       <Tooltip title={'Insert'}>
         <IconButton
           size={'small'}
-          onClick={(event) => setInsertMenuAnchorEl(event.currentTarget)}
+          onClick={(event: React.MouseEvent<HTMLButtonElement>) =>
+            setInsertMenuAnchorEl(event.currentTarget)
+          }
           aria-label='Insert'
         >
           <AddIcon />

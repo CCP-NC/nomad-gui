@@ -232,7 +232,9 @@ function FloatingLinkEditor({
               <IconButton
                 tabIndex={0}
                 size={'small'}
-                onMouseDown={(event) => event.preventDefault()}
+                onMouseDown={(event: React.MouseEvent<HTMLButtonElement>) =>
+                  event.preventDefault()
+                }
                 onClick={() => {
                   setIsLinkEditMode(false)
                 }}
@@ -243,7 +245,9 @@ function FloatingLinkEditor({
               <IconButton
                 tabIndex={0}
                 size={'small'}
-                onMouseDown={(event) => event.preventDefault()}
+                onMouseDown={(event: React.MouseEvent<HTMLButtonElement>) =>
+                  event.preventDefault()
+                }
                 onClick={handleLinkSubmission}
                 aria-label='Submit'
               >
@@ -255,7 +259,9 @@ function FloatingLinkEditor({
               <Link value={sanitizeUrl(linkUrl)} />
               <IconButton
                 tabIndex={0}
-                onMouseDown={(event) => event.preventDefault()}
+                onMouseDown={(event: React.MouseEvent<HTMLButtonElement>) =>
+                  event.preventDefault()
+                }
                 onClick={() => {
                   setEditedLinkUrl(linkUrl)
                   setIsLinkEditMode(true)
@@ -267,7 +273,9 @@ function FloatingLinkEditor({
               </IconButton>
               <IconButton
                 tabIndex={0}
-                onMouseDown={(event) => event.preventDefault()}
+                onMouseDown={(event: React.MouseEvent<HTMLButtonElement>) =>
+                  event.preventDefault()
+                }
                 onClick={() => {
                   editor.dispatchCommand(TOGGLE_LINK_COMMAND, null)
                 }}

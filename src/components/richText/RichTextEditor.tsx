@@ -11,7 +11,14 @@ import {OnChangePlugin} from '@lexical/react/LexicalOnChangePlugin'
 import {RichTextPlugin} from '@lexical/react/LexicalRichTextPlugin'
 import {TablePlugin} from '@lexical/react/LexicalTablePlugin'
 import {mergeRegister} from '@lexical/utils'
-import {Box, Divider, IconButton, SxProps, Typography} from '@mui/material'
+import {
+  Box,
+  Divider,
+  IconButton,
+  SxProps,
+  Theme,
+  Typography,
+} from '@mui/material'
 import type {} from '@mui/material/themeCssVarsAugmentation'
 import {
   $getRoot,
@@ -41,7 +48,7 @@ import TableActionMenuPlugin from './plugins/TableActionMenuPlugin'
 import TableCellResizerPlugin from './plugins/TableCellResizer'
 import ToolbarPlugin from './plugins/ToolbarPlugin'
 import TreeViewPlugin from './plugins/TreeViewPlugin'
-import Theme, {contentEditableSx} from './theme'
+import theme, {contentEditableSx} from './theme'
 
 function Placeholder({value}: {value?: string}) {
   return (
@@ -81,7 +88,7 @@ const editorConfig = {
   onError(error: Error) {
     throw error
   },
-  theme: Theme,
+  theme: theme,
 }
 
 function Editor({
@@ -169,7 +176,7 @@ function Editor({
 
   return (
     <Box
-      sx={(theme) => ({
+      sx={(theme: Theme) => ({
         display: 'flex',
         flexDirection: 'column',
         backgroundColor: editable

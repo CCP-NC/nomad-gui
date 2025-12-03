@@ -1,8 +1,8 @@
-import rehypePrism from '@mapbox/rehype-prism'
 import mdx from '@mdx-js/rollup'
 import react from '@vitejs/plugin-react'
 import {createRequire} from 'node:module'
 import path from 'node:path'
+import rehypePrism from 'rehype-prism-plus'
 import rehypeSlug from 'rehype-slug'
 import rehypeToc from 'rehype-toc'
 import remarkFrontmatter from 'remark-frontmatter'
@@ -82,7 +82,7 @@ export default defineConfig((env) => ({
     rollupOptions: {
       output: {
         manualChunks: {
-          '@mapbox/rehype-prism': ['@mapbox/rehype-prism'],
+          'rehype-prism-plus': ['rehype-prism-plus'],
           'material-react-table': ['material-react-table'],
           'react-pdf': ['react-pdf'],
           msw: ['msw'],
@@ -125,5 +125,6 @@ export default defineConfig((env) => ({
       provider: 'istanbul',
       reporter: ['cobertura', 'lcov', 'text', 'html'],
     },
+    clearMocks: true,
   },
 }))

@@ -1,4 +1,4 @@
-import {Box, IconButton, Skeleton, Typography} from '@mui/material'
+import {Box, IconButton, Skeleton, Theme, Typography} from '@mui/material'
 import {useCallback, useMemo} from 'react'
 import {atom, useRecoilState} from 'recoil'
 
@@ -146,7 +146,9 @@ function SubSectionNavComponent({
           editable && (
             <IconButton
               size='small'
-              onClick={(event) => handleAdd(event, newSectionPath)}
+              onClick={(event: React.MouseEvent<HTMLElement>) =>
+                handleAdd(event, newSectionPath)
+              }
             >
               <AddCircleIcon />
             </IconButton>
@@ -165,7 +167,7 @@ function SubSectionNavComponent({
           >
             {empty ? (
               <Typography
-                sx={(theme) => ({
+                sx={(theme: Theme) => ({
                   marginLeft: 6,
                   fontStyle: 'italic',
                   color: theme.palette.action.disabled,
@@ -187,7 +189,9 @@ function SubSectionNavComponent({
                     editable && (
                       <IconButton
                         size='small'
-                        onClick={(event) => handleRemove(event, index)}
+                        onClick={(event: React.MouseEvent<HTMLButtonElement>) =>
+                          handleRemove(event, index)
+                        }
                       >
                         <RemoveIcon />
                       </IconButton>
@@ -227,7 +231,9 @@ function SubSectionNavComponent({
         ) : (
           <IconButton
             size='small'
-            onClick={(event) => handleAdd(event, sectionPath)}
+            onClick={(event: React.MouseEvent<HTMLButtonElement>) =>
+              handleAdd(event, sectionPath)
+            }
           >
             <AddCircleIcon />
           </IconButton>

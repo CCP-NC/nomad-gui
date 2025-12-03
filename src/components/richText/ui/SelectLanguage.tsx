@@ -52,7 +52,9 @@ function SelectLanguage({
     <React.Fragment>
       <Button
         disableElevation
-        onClick={(event) => setAnchorEl(event.currentTarget)}
+        onClick={(event: React.MouseEvent<HTMLButtonElement>) =>
+          setAnchorEl(event.currentTarget)
+        }
         endIcon={<KeyboardArrowDownIcon fontSize={'small'} />}
         color={'inherit'}
         size={'small'}

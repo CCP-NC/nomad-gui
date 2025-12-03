@@ -33,7 +33,7 @@ describe('EntryPage', () => {
         }),
       }),
     }))
-    vi.spyOn(window, 'matchMedia').mockImplementation(createMatchMedia(1200))
+    window.matchMedia = vi.fn(createMatchMedia(1200))
     window.history.replaceState(null, '', 'projects/projectId/entries/entryId')
 
     mockedApi.mockResolvedValue({

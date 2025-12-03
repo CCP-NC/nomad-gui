@@ -22,14 +22,20 @@ function DropdownColorPicker({
   return (
     <React.Fragment>
       {menuItem ? (
-        <MenuItem onClick={(event) => setAnchorEl(event.currentTarget)}>
+        <MenuItem
+          onClick={(event: React.MouseEvent<HTMLButtonElement>) =>
+            setAnchorEl(event.currentTarget)
+          }
+        >
           {children}
         </MenuItem>
       ) : (
         <Tooltip title={title}>
           <IconButton
             size={'small'}
-            onClick={(event) => setAnchorEl(event.currentTarget)}
+            onClick={(event: React.MouseEvent<HTMLButtonElement>) =>
+              setAnchorEl(event.currentTarget)
+            }
             style={{color: color || undefined}}
           >
             {children}

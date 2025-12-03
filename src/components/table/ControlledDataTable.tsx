@@ -1,4 +1,11 @@
-import {Box, Button, TableCellProps, Typography, useTheme} from '@mui/material'
+import {
+  Box,
+  Button,
+  TableCellProps,
+  Theme,
+  Typography,
+  useTheme,
+} from '@mui/material'
 import {SortingState} from '@tanstack/react-table'
 import {
   type MRT_ColumnDef,
@@ -276,7 +283,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
               ;(toolbarProps.ref as any).current = ref
             }
           }}
-          sx={(theme) => ({
+          sx={(theme: Theme) => ({
             alignItems: 'flex-start',
             // backgroundColor: getMRTTheme(table, theme).baseBackgroundColor,
             display: 'grid',

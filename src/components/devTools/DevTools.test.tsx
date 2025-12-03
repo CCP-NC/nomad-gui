@@ -23,7 +23,7 @@ export async function renderDevTools({
   activeToolKey?: string
   enabled?: boolean
 }) {
-  vi.spyOn(window, 'matchMedia').mockImplementation(createMatchMedia())
+  window.matchMedia = vi.fn(createMatchMedia())
   const {result, ...rest} = renderHook(() => useDevTools(), {
     wrapper: ({children, ...props}) => (
       <DevTools

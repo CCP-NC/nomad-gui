@@ -41,7 +41,7 @@ export default function NoData({sx = []}: NoDataProps) {
       ]}
     >
       <Typography
-        sx={(theme) => ({
+        sx={(theme: Theme) => ({
           color: theme.palette.primary.main,
           fontStyle: 'italic',
           opacity: 0.75,

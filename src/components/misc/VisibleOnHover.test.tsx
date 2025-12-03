@@ -11,7 +11,7 @@ describe('VisibleOnHover', () => {
   ])(
     'renders visible on hover with devices that %s',
     async (description, canHover, disabled) => {
-      vi.spyOn(window, 'matchMedia').mockImplementation(
+      window.matchMedia = vi.fn(
         () =>
           ({
             matches: canHover,

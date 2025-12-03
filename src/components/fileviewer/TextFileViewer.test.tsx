@@ -69,7 +69,7 @@ vi.mock('./TextViewer', () => ({
 
 describe('TextFileViewer', () => {
   beforeEach(() => {
-    vi.spyOn(window, 'matchMedia').mockImplementation(createMatchMedia(500))
+    window.matchMedia = vi.fn(createMatchMedia(500))
     loadMoreMock.mockReset()
     resetMock.mockReset()
   })

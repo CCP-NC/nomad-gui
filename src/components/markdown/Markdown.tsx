@@ -1,7 +1,7 @@
-import rehypePrism from '@mapbox/rehype-prism'
 import {Box} from '@mui/material'
 import {useMemo} from 'react'
 import * as prod from 'react/jsx-runtime'
+import rehypePrism from 'rehype-prism-plus'
 import rehypeReact from 'rehype-react'
 import remarkGfm from 'remark-gfm'
 import remarkParse from 'remark-parse'

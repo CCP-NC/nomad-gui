@@ -28,7 +28,7 @@ export default function SplitButton({
   }
 
   const handleMenuItemClick = (
-    event: React.MouseEvent<HTMLLIElement, MouseEvent>,
+    event: React.MouseEvent<HTMLLIElement | HTMLButtonElement, MouseEvent>,
     index: number,
   ) => {
     setSelectedIndex(index)
@@ -84,7 +84,9 @@ export default function SplitButton({
                     <MenuItem
                       key={index}
                       selected={index === selectedIndex}
-                      onClick={(event) => handleMenuItemClick(event, index)}
+                      onClick={(event: React.MouseEvent<HTMLButtonElement>) =>
+                        handleMenuItemClick(event, index)
+                      }
                       disabled={button.disabled}
                     >
                       {button.children}

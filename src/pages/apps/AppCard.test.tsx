@@ -58,7 +58,7 @@ describe('AppCard', async () => {
   })
   it('opens/close config correctly', async () => {
     render(<AppCard {...appProps} />, renderOptions)
-    vi.spyOn(window, 'matchMedia').mockImplementation(createMatchMedia(500))
+    window.matchMedia = vi.fn(createMatchMedia(500))
     const text = '"test-app-path"'
     await userEvent.click(screen.getByRole('button', {name: /config/i}))
     expect(screen.getByText(text)).toBeInTheDocument()

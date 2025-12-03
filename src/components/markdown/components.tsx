@@ -9,6 +9,7 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  Theme,
   Typography,
 } from '@mui/material'
 import {HTMLAttributes, HTMLProps, ReactNode} from 'react'
@@ -140,7 +141,7 @@ export const components: Components = {
     <Box
       {...props}
       component='code'
-      sx={(theme) => ({
+      sx={(theme: Theme) => ({
         textWrap: 'nowrap',
         borderRadius: 1,
         paddingY: '1px',
@@ -170,7 +171,7 @@ export const components: Components = {
   wrapper: ({components, ...rest}) => (
     <Box
       {...rest}
-      sx={(theme) => ({
+      sx={(theme: Theme) => ({
         display: 'flex',
         flexDirection: 'row',
         gap: 4,

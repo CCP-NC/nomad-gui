@@ -1,4 +1,4 @@
-import {Card} from '@mui/material'
+import {Card, Theme} from '@mui/material'
 import {PropsWithChildren} from 'react'
 import {ErrorBoundary as ReactErrorBoundary} from 'react-error-boundary'
 
@@ -35,7 +35,7 @@ export default function ErrorBoundary(props: ErrorBoundaryProps) {
         <Card
           onClick={() => resetErrorBoundary()}
           sx={{
-            borderColor: (theme) => theme.palette.error.main,
+            borderColor: (theme: Theme) => theme.palette.error.main,
             padding: 1,
             overflow: 'auto',
           }}

@@ -7,7 +7,7 @@ import JsonData from './JsonData'
 
 describe('JsonData', () => {
   beforeAll(() => {
-    vi.spyOn(window, 'matchMedia').mockImplementation(createMatchMedia(500))
+    window.matchMedia = vi.fn(createMatchMedia(500))
   })
   it('displays value', () => {
     render(<JsonData value={{key: 'value'}} />)

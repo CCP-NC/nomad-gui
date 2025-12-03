@@ -38,7 +38,9 @@ export default function ToolbarPanel({
         >
           <Tooltip title={tooltip}>
             <Button
-              onClick={(event) => setAnchorEl(event.currentTarget)}
+              onClick={(event: React.MouseEvent<HTMLButtonElement>) =>
+                setAnchorEl(event.currentTarget)
+              }
               size={'small'}
               color={'inherit'}
               sx={{

@@ -9,6 +9,7 @@ import {
   ListItemIcon,
   ListItemText,
   MenuItem,
+  Theme,
   Tooltip,
 } from '@mui/material'
 import {MRT_TableInstance} from 'material-react-table'
@@ -156,7 +157,7 @@ export default function ProjectFilesTable({
               gap: 1,
               flexWrap: 'nowrap',
               '& .MuiSvgIcon-root': {
-                color: (theme) => theme.palette.action.active,
+                color: (theme: Theme) => theme.palette.action.active,
               },
             }}
           >

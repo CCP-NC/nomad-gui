@@ -1,4 +1,4 @@
-import {Box, Typography} from '@mui/material'
+import {Box, Theme, Typography} from '@mui/material'
 
 export default function PinPlaceholder({
   height,
@@ -19,7 +19,7 @@ export default function PinPlaceholder({
         justifyContent: 'center',
         height: {height},
         backgroundColor: 'background.default',
-        backgroundImage: (theme) =>
+        backgroundImage: (theme: Theme) =>
           `radial-gradient(${theme.palette.background.highlight} 2px, transparent 1px)`,
         backgroundSize: '20px 20px',
         mt: 1,

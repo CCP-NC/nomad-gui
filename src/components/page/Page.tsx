@@ -11,6 +11,7 @@ import {
   useMediaQuery,
 } from '@mui/material'
 import {styled, useTheme} from '@mui/material/styles'
+import {Theme} from '@mui/system'
 import {PropsWithChildren, ReactNode, useMemo, useRef, useState} from 'react'
 import {useScroll} from 'react-use'
 
@@ -102,7 +103,7 @@ function PageScrollableContent({
             <Container
               disableGutters
               maxWidth={false}
-              sx={(theme) => ({
+              sx={(theme: Theme) => ({
                 maxWidth: maxWidth,
                 flexGrow: 1,
                 mb: 7, // leave space for ScrollTop
@@ -252,7 +253,7 @@ function PageFooter({children}: PropsWithChildren) {
   return (
     <Box
       component='footer'
-      sx={(theme) => ({
+      sx={(theme: Theme) => ({
         backgroundColor: theme.palette.background.paper,
         marginTop: theme.spacing(2),
         flexShrink: 0,

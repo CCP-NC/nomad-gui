@@ -63,7 +63,9 @@ function DevToolsTabs({tools}: {tools: {[key: string]: React.ReactNode}}) {
     <>
       <Tabs
         value={currentTabValue}
-        onChange={(_, newValue) => setTabValue(newValue)}
+        onChange={(_: React.SyntheticEvent, newValue: string) =>
+          setTabValue(newValue)
+        }
       >
         {Object.keys(tools)
           .toSorted()

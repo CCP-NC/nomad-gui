@@ -1,6 +1,7 @@
-import {App, H5GroveProvider} from '@h5web/app'
+import {App, H5GroveProvider, createAxiosFetcher} from '@h5web/app'
 import '@h5web/app/dist/styles.css'
 import {Card, Skeleton} from '@mui/material'
+import axios from 'axios'
 
 import './H5Web.css'
 import useHDF5FileContents, {HDF5FileContent} from './useHDF5FileContents'
@@ -27,6 +28,10 @@ export default function HDF5FileViewer({
     return <Skeleton height='100%' width='100%' />
   }
 
+  const fetcher = createAxiosFetcher(
+    axios.create({adapter: 'fetch', ...exportConfig}),
+  )
+
   return (
     <Card sx={{height: '100%', width: '100%'}}>
       <H5GroveProvider
@@ -35,7 +40,7 @@ export default function HDF5FileViewer({
         getExportURL={(format, dataset, selection) => () =>
           getExportURL(format, dataset, selection)
         }
-        axiosConfig={exportConfig}
+        fetcher={fetcher}
       >
         <App
           disableDarkMode // disable intrinsic, we use main.dark-mode

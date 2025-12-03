@@ -71,7 +71,9 @@ export default function CopyToClipboard<Value = unknown>({
           tabIndex={-1}
           onClick={handleClick}
           size='small'
-          onMouseDown={(event) => event.preventDefault()}
+          onMouseDown={(event: React.MouseEvent<HTMLButtonElement>) =>
+            event.preventDefault()
+          }
         >
           <ClipboardIcon />
         </IconButton>
