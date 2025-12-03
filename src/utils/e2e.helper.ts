@@ -48,7 +48,7 @@ interface Credentials {
 const apiUrl =
   process.env.E2E_API_URL ?? 'http://localhost:8000/nomad-oasis/api/v1'
 
-async function getAccessToken({username, password}: Credentials) {
+export async function getAccessToken({username, password}: Credentials) {
   try {
     const response = await fetch(`${apiUrl}/auth/token`, {
       method: 'POST',
@@ -88,6 +88,18 @@ export async function setStorageForUser(page: Page, username: string) {
   await page.getByRole('button', {name: 'Sign In'}).click()
   await expect(page).toHaveURL(/http:\/\/localhost:3000/)
   await expect(page.getByRole('button', {name: 'Profile'})).toBeVisible()
+  const token = await getAccessToken(user)
+  // This cookie is manually configured to be able to download files
+  await page.context().addCookies([
+    {
+      name: 'Authorization',
+      value: `Bearer ${token}`,
+      sameSite: 'Lax',
+      path: '/nomad-oasis/api/v1',
+      domain: '0.0.0.0',
+      expires: -1,
+    },
+  ])
   await page.context().storageState({path: user.authFile})
 }
 

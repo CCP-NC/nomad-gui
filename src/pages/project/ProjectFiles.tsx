@@ -77,7 +77,7 @@ export default function ProjectFiles() {
       )}
       {data.m_is === 'File' && (
         <Tooltip title={'Download file'}>
-          <ProjectFilesDownload />
+          <ProjectFilesDownload data-testid='download-file-or-folder' />
         </Tooltip>
       )}
     </Box>

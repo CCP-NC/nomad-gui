@@ -137,7 +137,7 @@ export default function ProjectActions({
               disabled={!canWrite}
             />
             <Tooltip title={`Download ${entityType}`}>
-              <ProjectFilesDownload />
+              <ProjectFilesDownload data-testid='download-file-or-folder' />
             </Tooltip>
             {isPage && (
               <>
