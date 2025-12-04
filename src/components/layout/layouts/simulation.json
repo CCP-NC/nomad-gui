@@ -35,29 +35,149 @@
             "sx": {"height": "650px"},
             "children": [
               {
-                "type": "quantity",
-                "property": "results/method/simulation/program_name"
+                "type": "container",
+                "title": "Program",
+                "children": [
+                  {
+                    "type": "quantity",
+                    "property": "results/method/simulation/program_name",
+                    "sm": 6
+                  },
+                  {
+                    "type": "quantity",
+                    "property": "results/method/simulation/program_version",
+                    "sm": 6
+                  }
+                ]
               },
               {
-                "type": "quantity",
-                "property": "results/method/simulation/program_version"
+                "type": "condition",
+                "query": {
+                  "quantities:any": ["results.method.simulation.dft"]
+                },
+                "children": [
+                  {
+                    "type": "container",
+                    "title": "DFT",
+                    "children": [
+                      {
+                        "type": "quantity",
+                        "property": "results/method/simulation/dft/dft_type",
+                        "sm": 6
+                      },
+                      {
+                        "type": "quantity",
+                        "property": "results/method/simulation/dft/basis_set_type",
+                        "sm": 6
+                      },
+                      {
+                        "type": "quantity",
+                        "property": "results/method/simulation/dft/core_electron_treatment",
+                        "sm": 6
+                      },
+                      {
+                        "type": "quantity",
+                        "property": "results/method/simulation/dft/jacobs_ladder",
+                        "sm": 6
+                      },
+                      {
+                        "type": "quantity",
+                        "property": "results/method/simulation/dft/xc_functional_names",
+                        "direction": "horizontal"
+                      }
+                    ]
+                  }
+                ]
               },
               {
-                "type": "quantity",
-                "property": "results/method/simulation/dft/basis_set_type"
+                "type": "condition",
+                "query": {
+                  "quantities:any": [
+                    "results.properties.thermodynamic.trajectory"
+                  ]
+                },
+                "children": [
+                  {
+                    "type": "container",
+                    "title": "Molecular dynamics",
+                    "children": [
+                      {
+                        "type": "quantity",
+                        "property": "workflow2/method/thermodynamic_ensemble",
+                        "sm": 5
+                      },
+                      {
+                        "type": "quantity",
+                        "property": "workflow2/method/integration_timestep",
+                        "sm": 7,
+                        "displayUnit": "fs"
+                      },
+                      {
+                        "type": "quantity",
+                        "property": "workflow2/method/thermostat_parameters/0/thermostat_type",
+                        "sm": 4
+                      },
+                      {
+                        "type": "quantity",
+                        "property": "workflow2/method/thermostat_parameters/0/reference_temperature",
+                        "sm": 4
+                      },
+                      {
+                        "type": "quantity",
+                        "property": "workflow2/method/thermostat_parameters/0/coupling_constant",
+                        "label": "Thermostat coupling constant",
+                        "sm": 4,
+                        "displayUnit": "fs"
+                      },
+                      {
+                        "type": "quantity",
+                        "property": "workflow2/method/barostat_parameters/0/barostat_type",
+                        "sm": 12
+                      },
+                      {
+                        "type": "quantity",
+                        "property": "workflow2/method/barostat_parameters/0/reference_pressure",
+                        "sm": 6,
+                        "displayUnit": "GPa"
+                      },
+                      {
+                        "type": "quantity",
+                        "property": "workflow2/method/barostat_parameters/0/coupling_constant",
+                        "label": "Barostat coupling constant",
+                        "sm": 6,
+                        "displayUnit": "fs"
+                      }
+                    ]
+                  }
+                ]
               },
               {
-                "type": "quantity",
-                "property": "results/method/simulation/dft/core_electron_treatment"
-              },
-              {
-                "type": "quantity",
-                "property": "results/method/simulation/dft/jacobs_ladder"
-              },
-              {
-                "type": "quantity",
-                "property": "results/method/simulation/dft/xc_functional_names",
-                "direction": "horizontal"
+                "type": "condition",
+                "query": {
+                  "quantities:any": ["results.properties.geometry_optimization"]
+                },
+                "children": [
+                  {
+                    "type": "container",
+                    "title": "Geometry optimization",
+                    "children": [
+                      {
+                        "type": "quantity",
+                        "property": "workflow2/method/type"
+                      },
+                      {
+                        "type": "quantity",
+                        "property": "workflow2/method/convergence_tolerance_energy_difference",
+                        "displayUnit": "eV"
+                      },
+                      {
+                        "type": "quantity",
+                        "property": "workflow2/method/convergence_tolerance_displacement_maximum",
+                        "displayUnit": "angstrom"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -342,23 +462,6 @@
                 "type": "trajectories",
                 "title": "Trajectory",
                 "sx": {"height": "600px"}
-              },
-              {
-                "type": "container",
-                "title": "Molecular dynamics",
-                "children": [
-                  {
-                    "type": "quantity",
-                    "property": "results/properties/thermodynamic/trajectory/0/provenance/molecular_dynamics/time_step",
-                    "sm": 4,
-                    "displayUnit": "fs"
-                  },
-                  {
-                    "type": "quantity",
-                    "property": "results/properties/thermodynamic/trajectory/0/provenance/molecular_dynamics/ensemble_type",
-                    "sm": 4
-                  }
-                ]
               }
             ]
           }
