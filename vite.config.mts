@@ -50,7 +50,7 @@ export default defineConfig((env) => ({
       }),
     env.mode !== 'test' &&
       checker({
-        overlay: {initialIsOpen: false},
+        overlay: {initialIsOpen: false, position: 'tr'},
         typescript: true,
         eslint: {
           lintCommand: 'eslint "./src/**/*.{ts,tsx}"',
