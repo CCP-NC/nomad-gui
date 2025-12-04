@@ -308,7 +308,7 @@ const InputTerms = React.memo(
       reservedHeight = itemHeight + actionHeight
 
       const max = agg
-        ? Math.max(...agg.data.map((option) => option.nested_count))
+        ? Math.max(...agg.data.map((option) => option.nested_count || 0))
         : 0
       const items = visibleOptions && (
         <div
