@@ -1,6 +1,8 @@
 import * as fs from 'fs'
 import * as path from 'path'
+import {Options, format} from 'prettier'
 
+import prettierOptions from './.prettierrc.json'
 import {createH5WebCss} from './createH5WebCss'
 
 // This script generates the CSS file for the H5Web file viewer component. It is required
@@ -18,5 +20,10 @@ const h5webFilePath = path.join(
   __dirname,
   'src/components/fileviewer/H5Web.css',
 )
+
 const cssContent = '/* Created by postinstall.ts */\n' + createH5WebCss()
-writeCSSFile(h5webFilePath, cssContent)
+format(cssContent, {...(prettierOptions as Options), parser: 'css'})
+  .then((cleanCssContent) => writeCSSFile(h5webFilePath, cleanCssContent))
+  .catch((error) => {
+    console.error('Error formatting CSS content:', error)
+  })
