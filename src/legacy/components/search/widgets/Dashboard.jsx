@@ -60,6 +60,7 @@ import {WidgetTermsEdit, schemaWidgetTerms} from './WidgetTermsEdit'
 const DashboardAccordion = withStyles({
   root: {
     backgroundColor: 'transparent',
+    boxShadow: 'none',
     border: 'none',
   },
   expanded: {},
@@ -203,7 +204,7 @@ const Dashboard = React.memo(() => {
   }, [resetWidgets])
 
   return (
-    <DashboardAccordion expanded={expanded} elevation={0}>
+    <DashboardAccordion expanded={expanded}>
       <DashboardAccordionSummary
         aria-controls='panel1a-content'
         id='panel1a-header'

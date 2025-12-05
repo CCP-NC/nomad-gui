@@ -5,6 +5,7 @@ import {
   Drawer,
   Fab,
   Fade,
+  Paper,
   Typography,
   TypographyOwnProps,
   generateUtilityClasses,
@@ -151,10 +152,11 @@ const PageNavigationDrawer = styled(Drawer, {
   },
 }))
 
-const PageNavigationColumn = styled('div', {
+const PageNavigationColumn = styled(Paper, {
   name: 'Page',
   slot: 'navigationColumn',
 })(({theme}) => ({
+  borderRadius: 0,
   flexDirection: 'column',
   display: 'flex',
   height: '100%',
@@ -181,6 +183,7 @@ const PageBreadcrumbsWithNavigation = styled('div')(({theme}) => ({
   flexDirection: 'row',
   gap: theme.spacing(2),
   padding: theme.spacing(1),
+  paddingLeft: theme.spacing(2),
   borderBottom: `1px solid ${theme.palette.divider}`,
   alignItems: 'center',
   '&>.MuiIconButton-root:first-of-type': {
@@ -204,8 +207,8 @@ const PageContent = styled('div', {
 })(({theme}) => ({
   flexGrow: 1,
   width: '100%',
-  paddingLeft: theme.spacing(2),
-  paddingRight: theme.spacing(2),
+  paddingLeft: theme.spacing(3),
+  paddingRight: theme.spacing(3),
 }))
 
 const PageTitleRoot = styled('div', {
@@ -455,8 +458,8 @@ export default function Page({
               className={classes.content}
               sx={{
                 paddingTop: disablePadding ? 0 : theme.spacing(1),
-                paddingLeft: disablePadding ? 0 : theme.spacing(2),
-                paddingRight: disablePadding ? 0 : theme.spacing(2),
+                paddingLeft: disablePadding ? 0 : theme.spacing(2.5),
+                paddingRight: disablePadding ? 0 : theme.spacing(2.5),
               }}
             >
               {title && <PageTitle title={title} subtitle={subtitle} />}

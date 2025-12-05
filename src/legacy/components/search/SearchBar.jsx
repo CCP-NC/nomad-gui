@@ -42,6 +42,7 @@ export const useStyles = makeStyles((theme) => ({
   },
   paper: {
     width: '100%',
+    border: 'none'
   },
   offset: {
     height: theme.spacing(queryControlsHeight),
@@ -322,24 +323,31 @@ const SearchBar = React.memo(({className}) => {
             error: !!error,
             InputLabelProps: {shrink: true},
             size: 'medium',
+            // sx: {
+            //   '& .MuiOutlinedInput-root': {
+            //     '& fieldset': {
+            //       border: 'none',
+            //     },
+            //   },
+            // }
           }}
           InputProps={{
             startAdornment: <SearchIcon color='action' sx={{mx: 1}} />,
             endAdornment: (
               <Tooltip title='Search bar syntax help'>
-                <HelpButton
-                  IconProps={{fontSize: 'small'}}
-                  maxWidth='md'
-                  size='small'
-                  heading='Search bar help'
-                  text={`
-  The search bar provides a fast way to start formulating queries.
-  Once you start typing a keyword or a query, suggestions for queries
-  and metainfo names are given based on your search history and the
-  available data. This search bar supports the following syntaxes:
+          <HelpButton
+            IconProps={{fontSize: 'small'}}
+            maxWidth='md'
+            size='small'
+            heading='Search bar help'
+            text={`
+        The search bar provides a fast way to start formulating queries.
+        Once you start typing a keyword or a query, suggestions for queries
+        and metainfo names are given based on your search history and the
+        available data. This search bar supports the following syntaxes:
 
-  ${formatReadmeList}`}
-                />
+        ${formatReadmeList}`}
+          />
               </Tooltip>
             ),
             inputRef: inputRef,

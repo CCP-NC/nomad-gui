@@ -1,4 +1,4 @@
-import {AppBarProps, PaletteMode, PaperProps, ThemeOptions} from '@mui/material'
+import {PaletteMode, ThemeOptions} from '@mui/material'
 import {createTheme} from '@mui/material/styles'
 
 declare module '@mui/material/styles' {
@@ -29,11 +29,6 @@ declare module '@mui/material/styles' {
   interface PaletteOptions {
     plot: string[]
   }
-}
-
-const paperProps = {
-  variant: 'outlined',
-  elevation: undefined,
 }
 
 export const sharedThemeOptions: ThemeOptions = {
@@ -72,11 +67,6 @@ export const sharedThemeOptions: ThemeOptions = {
     button: {
       fontWeight: 700,
     },
-    // overline: {
-    //   fontSize: 14,
-    //   textTransform: 'none',
-    //   lineHeight: '1em',
-    // },
     caption: undefined,
     body2: undefined,
     subtitle1: undefined,
@@ -121,7 +111,6 @@ export const sharedThemeOptions: ThemeOptions = {
       },
     },
     MuiAppBar: {
-      defaultProps: paperProps as Partial<AppBarProps>,
       styleOverrides: {
         root: {
           zIndex: 998,
@@ -129,11 +118,15 @@ export const sharedThemeOptions: ThemeOptions = {
       },
     },
     MuiPaper: {
-      defaultProps: paperProps as Partial<PaperProps>,
+      defaultProps: {
+        variant: 'outlined',
+      },
       styleOverrides: {
-        rounded: {
+        rounded: ({theme}) => ({
           borderRadius: 8,
-        },
+          boxShadow:
+            theme.palette.mode === 'light' ? 'var(--mui-shadows-1)' : undefined,
+        }),
       },
     },
     MuiChip: {
@@ -206,15 +199,6 @@ export const sharedThemeOptions: ThemeOptions = {
     MuiInput: {
       styleOverrides: {
         root: ({theme}) => ({
-          // backgroundColor:
-          //   theme.palette.mode === 'light'
-          //     ? 'rgba(0,0,0,0.07)'
-          //     : 'rgba(255,255,255,0.05)',
-          // paddingLeft: 8,
-          // paddingRight: 8,
-          // marginTop: 4,
-          // borderTopLeftRadius: '4px',
-          // borderTopRightRadius: '4px',
           '&:before': {
             borderBottomColor: theme.palette.action.focus,
           },
@@ -258,8 +242,8 @@ export const lightTheme = createTheme({
       background: '#80C583',
     },
     background: {
-      paper: '#F7F7F9',
-      default: '#FEFEFE',
+      paper: '#FFFFFF',
+      default: '#F8F8FA',
       highlight: '#EFEFF7',
     },
     text: {

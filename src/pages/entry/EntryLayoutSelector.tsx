@@ -6,7 +6,11 @@ export default function EntryLayoutSelector() {
   const {layout, setLayout, matchingLayouts} = useEntry()
 
   return (
-    <FormControl key='layout' size='small' sx={{m: 1, minWidth: 120}}>
+    <FormControl
+      key='layout'
+      size='small'
+      sx={{m: 1, minWidth: 120, height: 32}}
+    >
       <InputLabel>Layout</InputLabel>
       <Select
         value={layout.id}

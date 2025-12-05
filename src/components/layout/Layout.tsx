@@ -5,6 +5,7 @@ import {
   CardProps,
   Collapse,
   Card as MUICard,
+  Divider as MUIDivider,
   Skeleton,
   Typography,
   TypographyProps,
@@ -163,7 +164,6 @@ export function Item({
     collapsedChildren,
     expandedByDefault,
     expandTransitionTimeout,
-    ...cardProps
   } = layout as AbstractItem
 
   const {depth} = useContainerContext()
@@ -215,12 +215,12 @@ export function Item({
     <Grid sx={{flexGrow: 1}} size={breakpointProps} {...gridProps}>
       <layoutPropsContext.Provider value={{}}>
         <MUICard
-          {...cardProps}
           sx={{
             ...sx,
             border: depth === 0 ? undefined : 'unset',
             display: 'flex',
             flexDirection: 'column',
+            boxShadow: depth === 0 ? undefined : 'none',
           }}
         >
           {title && (
@@ -241,6 +241,7 @@ export function Item({
               action={actions.length > 0 ? actions : undefined}
             />
           )}
+          {depth === 0 && <MUIDivider />}
           {collapsedChildren && (
             <CardContent
               sx={{

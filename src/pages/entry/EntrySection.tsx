@@ -79,7 +79,7 @@ export default function EntrySection() {
           height: '100%',
         }}
       >
-        <Box sx={{flex: 1, overflowY: 'auto', paddingRight: 2}}>
+        <Box sx={{flex: 1, paddingRight: 2}}>
           <TableActions
             title={<PageTitle title={definition?.name} sx={{mt: 0, mb: 0}} />}
             secondaryActions={

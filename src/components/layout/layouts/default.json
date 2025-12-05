@@ -31,7 +31,7 @@
             "property": "data",
             "editable": true,
             "title": "Data",
-            "md": 12
+            "lg": 10
           }
         ]
       },
@@ -45,7 +45,7 @@
             "type": "plot",
             "property": "data/figures",
             "title": "Plots",
-            "md": 12
+            "lg": 10
           }
         ]
       },
