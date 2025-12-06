@@ -1,6 +1,6 @@
 import {App, H5GroveProvider, createAxiosFetcher} from '@h5web/app'
 import '@h5web/app/dist/styles.css'
-import {Card, Skeleton} from '@mui/material'
+import {Box, Skeleton} from '@mui/material'
 import axios from 'axios'
 
 import './H5Web.css'
@@ -29,11 +29,14 @@ export default function HDF5FileViewer({
   }
 
   const fetcher = createAxiosFetcher(
-    axios.create({adapter: 'fetch', ...exportConfig}),
+    axios.create({
+      adapter: 'fetch',
+      ...exportConfig,
+    }),
   )
 
   return (
-    <Card sx={{height: '100%', width: '100%'}}>
+    <Box sx={{height: '100%', width: '100%'}}>
       <H5GroveProvider
         url={exportConfig.url}
         filepath={filepath}
@@ -48,6 +51,6 @@ export default function HDF5FileViewer({
           sidebarOpen={sidebarOpen}
         />
       </H5GroveProvider>
-    </Card>
+    </Box>
   )
 }

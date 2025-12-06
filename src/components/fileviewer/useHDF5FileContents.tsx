@@ -1,6 +1,8 @@
 import {useCallback, useEffect, useMemo, useState} from 'react'
 
 import useApi from '../../hooks/useApi'
+import useAuth from '../../hooks/useAuth'
+import {getHeaders} from '../../hooks/utils'
 import {ENV} from '../../utils/env'
 
 export type HDF5FileContent = {
@@ -15,6 +17,7 @@ export default function useHDF5FileContents({
   source,
 }: HDF5FileContent) {
   const api = useApi()
+  const {user} = useAuth()
   const file_source = source ?? 'raw'
 
   const [filepath, setFilepath] = useState<string>()
@@ -118,8 +121,9 @@ export default function useHDF5FileContents({
     return {
       url: ENV.H5GROVE_URL,
       params: {file: filepath, upload_id: projectId, source: file_source},
+      headers: getHeaders(user, null),
     }
-  }, [filepath, projectId, file_source])
+  }, [filepath, projectId, file_source, user])
 
   return {filepath, loading, getExportURL, exportConfig}
 }

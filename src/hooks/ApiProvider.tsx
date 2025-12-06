@@ -12,28 +12,13 @@ import {Api, ApiContext, Config, RequestBody} from './ApiContext'
 import {useIsApiLoading} from './useApi'
 import useAuth from './useAuth'
 import {normalizeGraph} from './useData'
+import {getHeaders} from './utils'
 
 type ApiRequestWithResponse = {
   method: string
   url: string
   body: unknown
   response?: unknown
-}
-
-function getHeaders(
-  user: User | null | undefined,
-  contentType?: string | null,
-) {
-  const headers: HeadersInit = {
-    Accept: 'application/json',
-    ...(contentType === null
-      ? {}
-      : {'Content-Type': contentType ?? 'application/json'}),
-  }
-  if (user?.access_token) {
-    headers['Authorization'] = `Bearer ${user.access_token}`
-  }
-  return headers
 }
 
 function getUrl(path: string) {

@@ -1,23 +1,23 @@
 /* Created by postinstall.ts */
 ._root_0284d33 {
-  background-color: #f7f7f9;
+  background-color: #ffffff;
   color: #1d1d1d;
 
   --primary: rgba(0, 0, 0, 0.04);
   --primary-light: rgba(0, 0, 0, 0.04);
-  --primary-lighter: #f7f7f9;
+  --primary-lighter: #ffffff;
   --primary-dark: #192e86;
-  --primary-bg: #f7f7f9;
-  --primary-light-bg: #f7f7f9;
-  --primary-dark-bg: #f7f7f9;
+  --primary-bg: #ffffff;
+  --primary-light-bg: #ffffff;
+  --primary-dark-bg: #ffffff;
   --secondary: #2a4cdf;
   --secondary-light: #7f94ec;
   --secondary-lighter: #c7d0f5;
   --secondary-dark: #192e86;
   --secondary-dark-15: #192e8626;
   --secondary-darker: #101d4b;
-  --secondary-bg: #f7f7f9;
-  --secondary-light-bg: #f7f7f9;
+  --secondary-bg: #ffffff;
+  --secondary-light-bg: #ffffff;
 
   --h5w-axisLabels--color: #666666;
   --h5w-line--color: #2a4cdf;
@@ -29,9 +29,9 @@
   --h5w-btn-hover--bgColor: rgba(0, 0, 0, 0.04);
   --h5w-btnPressed--bgColor: rgba(0, 0, 0, 0.08);
   --h5w-btnRaised--shadowColor: #616161;
-  --h5w-toolbar-popup--bgColor: #f7f7f9;
+  --h5w-toolbar-popup--bgColor: #ffffff;
   --h5w-domainControls--colorAlt: #666666;
-  --h5w-domainControls-boundInput-editing--bgColor: #f7f7f9;
+  --h5w-domainControls-boundInput-editing--bgColor: #ffffff;
   --h5w-domainControls-boundInput-editing--borderColor: rgba(0, 0, 0, 0.12);
   --h5w-selector-menu--bgColor: #efeff7;
   --h5w-tooltip--bgColor: #efeff7;

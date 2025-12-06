@@ -6,7 +6,7 @@ import hashlib
 import shutil
 import json
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import PlainTextResponse, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.types import Scope
@@ -18,17 +18,6 @@ from starlette.staticfiles import (
 )
 from nomad.config.models.plugins import APIEntryPoint
 from nomad.config import config
-
-
-def normalize_etag(headers: Headers) -> None:
-    '''Ensure that the ETag header is properly quoted.
-    '''
-    etag = headers.get('etag')
-    if not etag:
-        return
-    if not is_quoted(etag):
-        etag = f'"{etag}"'
-        headers['etag'] = etag
 
 
 def is_quoted(value: str) -> bool:
@@ -106,7 +95,6 @@ def generate_metainfo():
     # Get all metainfo packages serialized as dict
     env = all_metainfo_packages().m_to_dict(with_meta=True, with_def_id=True)
 
-
     def find_definition_id(path: str):
         path_parts = path[1:].split('/')
         path_parts = [int(part) if part.isdigit() else part for part in path_parts]
@@ -115,15 +103,15 @@ def generate_metainfo():
 
     def minify(definition):
         defcopy = definition.copy()
+
+        # TODO: these are dropped for now, but some may be needed in the GUI.
         defcopy.pop('categories', None)
         defcopy.pop('extends_base_section', None)
-
-        # TODO: Which of these are actually needed?
-        # del defcopy['m_def']
-        del defcopy['m_def_id']
-        del defcopy['definition_id']
-        del defcopy['m_parent_index']
-        del defcopy['m_parent_sub_section']
+        defcopy.pop('attributes', None)
+        defcopy.pop('m_def_id', None)
+        defcopy.pop('definition_id', None)
+        defcopy.pop('m_parent_index', None)
+        defcopy.pop('m_parent_sub_section', None)
 
         # Convert base section paths to ids
         if base_sections := defcopy.get('base_sections'):
@@ -180,7 +168,6 @@ def generate_metainfo():
 
     return f'window.nomadMetainfo = {json.dumps(definition_dict, sort_keys=True)};'
 
-
 class GUIAPIEntryPoint(APIEntryPoint):
     def load(self):
         config_js_string = generate_config()
@@ -193,10 +180,6 @@ class GUIAPIEntryPoint(APIEntryPoint):
         ).hexdigest()
 
         class GUIFiles(StarletteStaticFiles):
-            # Simple wrapper for Starlette that formats the ETags correctly:
-            # https://github.com/Kludex/starlette/issues/2298 The problem is that without
-            # the correct ETag formatting, nginx may completely drop the ETag values
-            # leading to caching not working at all in production builds.
             etag_re = r'^(W/)?"?([^"]*)"?$'
 
             def is_not_modified(
@@ -219,21 +202,6 @@ class GUIAPIEntryPoint(APIEntryPoint):
 
                 return super().is_not_modified(response_headers, request_headers)
 
-
-            def file_response(
-                self,
-                full_path: os.PathLike,
-                stat_result: os.stat_result,
-                scope: Scope,
-                status_code: int = 200,
-            ) -> Response:
-                '''This method is called when serving static files from disk.
-                '''
-                response = super().file_response(full_path, stat_result, scope, status_code)
-                normalize_etag(response.headers)
-
-                return response
-
             async def get_response(self, path: str, scope):
                 '''This method is called when serving dynamically created files.
                 '''
@@ -251,8 +219,6 @@ class GUIAPIEntryPoint(APIEntryPoint):
                     )
                 else:
                     response = await super().get_response(path, scope)
-
-                normalize_etag(response.headers)
 
                 request_headers = Headers(scope=scope)
                 if self.is_not_modified(response.headers, request_headers):
@@ -304,6 +270,22 @@ class GUIAPIEntryPoint(APIEntryPoint):
         @app.exception_handler(404)
         async def custom_404_handler(_, __):
             return FileResponse(os.path.join(run_gui_folder, 'index.html'))
+
+        @app.middleware('http')
+        async def add_header(request: Request, call_next):
+            """This middleware adds Cache-Control headers and ensures that the proper
+            Etags are set. Note that the etags that starlette produces do not follow the
+            RFC, because they are not wrapped in double quotes as the RFC specifies. Nginx
+            considers them weak etags and will strip these if gzip is enabled. For more
+            info see: https://github.com/Kludex/starlette/issues/2298
+            """
+            response = await call_next(request)
+            response.headers['Cache-Control'] = f'max-age={60 * 60 * 24 * 7}, must-revalidate'
+            etag = response.headers.get('etag')
+            if etag and not is_quoted(etag):
+                response.headers['etag'] = f'"{etag}"'
+
+            return response
 
         # Allow the GUI to be used from any origin
         app.add_middleware(
