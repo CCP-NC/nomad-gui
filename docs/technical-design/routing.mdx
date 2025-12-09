@@ -1,3 +1,7 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='Documentation/Technical design/Routing' />
+
 # Motivation
 
 We are using a custom routing library to tightly integrate with NOMAD's
@@ -25,28 +29,28 @@ const uploadsRoute: Route<UploadsRequest, UploadsResponse> = {
       upload_name: '*',
     },
   },
-  children: [uploadRoute]
+  children: [uploadRoute],
 }
 ```
 
 This basic example shows the most important properties of a route:
 
 - `path`: The URL path segment of the part that this route is responsible for.
-The paths of all parent and children routes are concatenated to form the full path.
-This is used to match against the existing browser location to determine which
-route to render.
+  The paths of all parent and children routes are concatenated to form the full path.
+  This is used to match against the existing browser location to determine which
+  route to render.
 - `component`: The component that should be rendered when this route matches.
-Each route object (incl. parent and children) can have a component. A parent
-component defines a placeholder for the child components via `<Outlet/>`. This
-way things like a nav menu can be defined in a parent route/component and can
-be reused by all the children.
+  Each route object (incl. parent and children) can have a component. A parent
+  component defines a placeholder for the child components via `<Outlet/>`. This
+  way things like a nav menu can be defined in a parent route/component and can
+  be reused by all the children.
 - `request`: The data that should be fetched from the API when this route is
-matching. The idea is that route objects correspond to API resources. The
-parent/child structure of routes corresponds to the parent/child structure within
-the graph API. Each route object is only responsible for a specific segment.
-The request object has to satisfy the request type (e.g. `UploadsRequest`).
+  matching. The idea is that route objects correspond to API resources. The
+  parent/child structure of routes corresponds to the parent/child structure within
+  the graph API. Each route object is only responsible for a specific segment.
+  The request object has to satisfy the request type (e.g. `UploadsRequest`).
 - `children`: An array of child routes. A route object is usually part of
-a larger route tree. The children are used to define the next part of the URL.
+  a larger route tree. The children are used to define the next part of the URL.
 
 There are more sophisticated properties that can be used to define routes in
 various ways. Please loot at the `Route` type for more information. You can

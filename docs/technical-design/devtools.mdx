@@ -1,3 +1,7 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='Documentation/Technical design/DevTools' />
+
 # DevTools
 
 DevTools allow us to add stable debug information into the UI without
@@ -14,6 +18,7 @@ uniquely identified via a `toolKey`. Make sure that the used `toolKey`
 is unique across the application.
 
 This is an example for using `DevTool`
+
 ```tsx
 function MyComponent() {
   const myImportantData = useMemo(() => ..., [])
@@ -52,6 +57,7 @@ all `DevTools` are mounted not where you define them but somewhere at the root o
 the application. This further means, they cannot access any local context.
 
 This will work:
+
 ```tsx
 function MyComponent() {
   const {data} = useMyLocalContext()
@@ -67,6 +73,7 @@ function MyComponent() {
 ```
 
 This will not work:
+
 ```tsx
 function MyDevTool() {
   const {data} = useMyLocalContext()

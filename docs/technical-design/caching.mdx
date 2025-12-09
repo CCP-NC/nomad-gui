@@ -1,0 +1,93 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='Documentation/Technical design/Caching' />
+
+# Caching
+
+Any modern, feature-rich application requires caching to provide a smooth experience to
+the user. Here is a rundown of the main caching strategies in NOMAD GUI.
+
+## Backend
+
+The production build of the GUI will serve the React application as static files through a
+FastAPI app. This API uses a combination of `Cache-Control` headers and ETags when serving
+static files. The approach is as follows:
+
+- **HTML files, `config.js` and `metainfo.js`**
+
+  These are considered resources that should be revalidated on each call. Thus the API
+  adds the:
+
+  ```
+  Cache-Control: no-cache, must-revalidate
+  ```
+
+  headers on these resources, but adds ETags to them so that the same content won't be sent
+  again if it has not gone stale (HTTP 304 response). This ensures that new versions of the
+  GUI are always served to the user, and also changed/modified configuration and metainfo
+  is served without needing to empty the cache.
+
+- **All other static resources**
+
+  Everything else is cached very conservatively with:
+
+  ```
+  Cache-Control: no-cache, immutable
+  ```
+
+  Because React production builds include content hashes on the filenames themselves,
+  the files references by HTML will stay valid until a new build is made, and there is
+  no reason to fetch them again.
+
+## Frontend
+
+Whilst the backend caching can handle all static assets, data retrieved from the NOMAD API
+does not always have server-side cache headers. This is where the frontend needs to make
+case-by-case decisions on whether to fetch data or rely on a previous response. Also,
+sometimes the bottleneck is the rendering of the entire page, and here as well we need
+case-by-case strategies for component caching. Here is a list of different caching scenarios:
+
+- **Network/backend bottlenecks: caching with [TanStack Query](https://tanstack.com/query/latest)**.
+
+  This method of caching should be used for network resources that have a typical
+  life-time that is longer than 5 minutes. Note that aggressive caching should be avoided
+  for network resources where the life-times cannot be guaranteed, e.g. entries,
+  archives, uploads, groups.
+
+  We use a `PersistQueryClientProvider` defined in `index.tsx`. This provider will cache
+  the network calls in local storage to ensure cross-session caching. The default
+  `staleTime` is defined as 5 minutes, but should be extended in individual `useQuery`
+  calls if the resources is more stable. An individual `useQuery` call looks somethign
+  like this:
+
+  ```tsx
+  return useQuery({
+    // This is the cache key that is used to match items
+    queryKey: ['myKey'],
+    // Customize this to meet the the resources
+    staleTime: 24 * 60 * 60 * 1000, // 24 hours
+    // Use the `api` functions here
+    queryFn: () => api.get('mypath'),
+    // This can be used to transform the API data to some other more readily-usable form
+    select: (data) => {...}
+  })
+  ```
+
+  You can read more about the [`useQuery` options in the official documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+
+- **Rendering bottlenecks: Caching implemented in the Router directly**.
+
+  A page can be declared as cached directly in the router. This type of caching stores
+  keeps the page in the DOM, but visually hides it. This mode of caching should only be
+  preferred if the bottle-neck is the rendering time of the components. Typically this
+  only becomes and issue with very large and complex pages like the search interface.
+
+  Route-level caching is implemented by us in the router, and is enabled in the route
+  setup like this:
+
+  ```tsx
+  export const appRoute: Route = {
+    cache: true,
+    ...
+  }
+  ```

@@ -1,31 +1,35 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='Documentation/Technical design/Values' />
+
 # Values
 
 This is a component library for displaying and editing values of various types
-and shapes. There are two levels of components: *containers* and *primitives*.
+and shapes. There are two levels of components: _containers_ and _primitives_.
 
 ## Primitives
 
-*Primitives* are components that are responsible for displaying and editing
+_Primitives_ are components that are responsible for displaying and editing
 values of a specific primitive type. Their responsibility is to display the
 values as a formatted string or to provide the right form field to edit a value.
 
-All *primitive* components have shared props: `value`, `editable`,
+All _primitive_ components have shared props: `value`, `editable`,
 `error`, `placeholder`, `fullWidth`, and the callbacks `onChange`, `onError`,
 `onBlur`, `onFocus`.
 
-They are usually used within a *container* component.
+They are usually used within a _container_ component.
 
 ## Containers
 
-*Containers* are components that are responsible for displaying and editing
+_Containers_ are components that are responsible for displaying and editing
 multiple primitive items of a collection or a complex value, like an
-array or primitive values. Furthermore, *containers* are responsible to
+array or primitive values. Furthermore, _containers_ are responsible to
 optionally show labels, helper texts, error tests, additional actions, etc.
 Containers also provide a context for primitive values, receive blur, focus,
 change, and error events. Even for primitive values, you often use the
 simple container component `Value` to wrap a primitive component.
 
-All *container* components inherit shared primitive props and provide
+All _container_ components inherit shared primitive props and provide
 additional props: `label`, `adornments`, `helperText`, and `focused`.
 
 Depending on the specific container, they receive a `renderValue` prop or
@@ -54,8 +58,12 @@ children to render the primitives within.
 
 ```tsx
 <Matrix
-  value={[[1, 0 , 0], [0, 1, 0], [0, 0, 1]]}
-  renderValue={() => (<Numeral />)}
+  value={[
+    [1, 0, 0],
+    [0, 1, 0],
+    [0, 0, 1],
+  ]}
+  renderValue={() => <Numeral />}
 />
 ```
 
@@ -65,30 +73,32 @@ We want to use the value library in custom layouts that are defined
 in schema annotations (or other JSON data). Therefore, we need to be able to
 instantiate value components dynamically based on JSON data. The
 `DynamicValue` component allows to do that. Only the JSON-compatible props
-are exposed, especially function props are *not* supported. These special
+are exposed, especially function props are _not_ supported. These special
 JSON prop types are called `Dynamic<SomeValueComponent>Props`.
 
 ```tsx
 function TestComponent() {
-  return <DynamicValue 
-    component={{
-      List: {
-        valueComponent: {
-          Numeral: {
-            options: {
-              notation: 'scientific'
+  return (
+    <DynamicValue
+      component={{
+        List: {
+          valueComponent: {
+            Numeral: {
+              options: {
+                notation: 'scientific',
+              },
+              actions: 'CopyToClipboard',
             },
-            actions: 'CopyToClipboard'
           },
+          emtpyValue: 0,
+          label: 'My numbers',
         },
-        emtpyValue: 0,
-        label: 'My numbers',
-      }
-    }}
-    value={[1, 1.23]}
-    unit='m'
-    displayUnit='cm'
-  />
+      }}
+      value={[1, 1.23]}
+      unit='m'
+      displayUnit='cm'
+    />
+  )
 }
 ```
 

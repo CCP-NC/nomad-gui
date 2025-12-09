@@ -1,8 +1,11 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='Documentation/Guidelines' />
+
 # Guidelines
 
-These are guidelines, not rules. Otherwise, obey them.
-
-**TODO** Add example code for all patterns.
+These are the project guidelines which are used to steer the development and keep the
+codebase from diverging as multiple developers work on it.
 
 ## Files and directories
 
@@ -32,7 +35,7 @@ Bad:
 - `/components/uploads/UploadsTable`
 - `/pages/uploads/Table`
 
-## ts and tsx
+## TypeScript
 
 - Don't use interfaces, use the more flexible type aliases.
 - Use [utility types](https://www.typescriptlang.org/docs/handbook/utility-types.html)
@@ -43,7 +46,7 @@ Bad:
 ### Comments
 
 - Don't comment code, write code that is self-explanatory.
-- If you comment code, describe *why*, not *what*.
+- If you comment code, describe _why_, not _what_.
 - Document components, hooks, and functions, including their props and parameters;
   you do not need to document internal components and functions.
 
@@ -94,7 +97,7 @@ Conventional names or name parts:
   use closures here.
 - Use closures in nested contexts, especially if you need to close variables or use them as arguments.
 
-## Component
+## Components
 
 ### Component names
 
@@ -111,7 +114,7 @@ Follow a consistent pattern for component implementations:
 - Define the props type alias with `<ComponentName>Props` as a name.
 - Reuse `SxProps` and `PropsWithChildren` when necessary.
 - Reuse existing prop types, when you drill down props, make use of
-typescript's `Omit`, `Pick`, `Partial`, etc.
+  typescript's `Omit`, `Pick`, `Partial`, etc.
 - Use `<componentName>Props` as var names for drill down props.
 
 ```tsx
@@ -201,7 +204,7 @@ refresh" constraints.
 ### Themes, `styled`, `SX`, etc.
 
 - Consider `styled` for low-level components, follow the MUI guidelines and use
- `generateUtilityClasses` to produce fixed class names.
+  `generateUtilityClasses` to produce fixed class names.
 - For all other components stick to `sx`.
 - If you want to expose the root styling of a component based on `sx`, do:
 
@@ -214,7 +217,17 @@ function MyComponent(props: MyComponentProps & {sx?: SxProps}) {
 }
 ```
 
-### Test
+## StoryBook
+
+We use StoryBook for two purposes:
+
+1.  To write the documentation for the NOMAD GUI in the `.mdx` format.
+2.  To write `stories` for our React components. These stories are very useful for
+    showcasing and documenting how individual components work and can be used. This helps
+    other developers to learn of their capabilities, but also allows the developer to see in
+    real-time the visual and behavioral changes. Note that as of now _we don't treat stories as component tests_: (this may change in the future).
+
+## Tests
 
 We use a combination of unit and e2e tests. Generally we test all components and
 hooks with unit tests and all pages with e2e tests. The pages may be exempted
@@ -222,6 +235,8 @@ from unit tests coverage report (in which case they are ideally covered with e2e
 tests). You can control the files included in the tests and in the coverage
 report using `vite.config.mts`. The relevant keys are`tests.include/exclude` and
 `tests.coverage.include/exclude`.
+
+### Unit tests
 
 - Name your test files with a `.test.ts` or `.test.tsx` extension.
 - Use `describe` and `it` to structure your test suites and test cases.
@@ -240,7 +255,7 @@ report using `vite.config.mts`. The relevant keys are`tests.include/exclude` and
 
 Example unit test file (`Counter.test.ts`):
 
-```typescript
+````typescript
 ```tsx
 describe('Counter', () => {
   it('should increase on click', async () => {
@@ -249,25 +264,49 @@ describe('Counter', () => {
     expect(screen.getByText('1')).toBeInTheDocument()
   })
 })
+````
+
+### End-to-end (E2E) tests
+
+- Read the separate guide on how to [setup E2E tests](../e2e-testing.mdx) and how to manage the data that the tests use.
+- Name your test files with a `.spec.ts` extension in the appropriate directory
+- You can use the VS Code playwright [plugin](https://playwright.dev/docs/getting-started-vscode) to write and edit more tests.
+
+Example E2E test:
+
+```jsx
+import {APIRequestContext, expect, test} from '@playwright/test'
+
+import {afterFn, beforeFn} from '../../utils/e2e_utils'
+
+let apiContext: APIRequestContext
+
+const uploadId: string = 'Go9KlOOEQ3Gynk4U8HJBBA' # UPDATE THIS
+const localPath = 'data/bundle_Go9KlOOEQ3Gynk4U8HJBBA.zip' # UPDATE THIS
+
+test.beforeEach(async ({playwright, page, baseURL}) => {
+  // eslint-disable-next-line
+  page.on('console', (m) => console.log(m.text()))
+  apiContext = await beforeFn({
+    playwright: playwright,
+    uploadId: uploadId,
+    localPath: localPath,
+  })
+  if (baseURL) await page.goto(baseURL)
+})
+
+test.afterEach(async () => {
+  afterFn({uploadId: uploadId, apiContext: apiContext})
+})
+
+test('has title', async ({page}) => {
+  await expect(page).toHaveTitle(/NOMAD/)
+})
 ```
-
-Read [E2ETesting](/docs/E2ETesting--docs) for more information on setting up and
-running end-to-end tests.
-
-### Stories
-
-** TODO **
 
 ## Hooks
 
 ** TODO **
-
-## Using the API
-
-For now the UI app should be developed against a synthetic API first. We still
-need to figure out what the UI should be. Using a synthetic API makes it
-easier to run and debug the UI quickly. This fake API is build on top of
-API models to provide some safety.
 
 ## Utilities
 

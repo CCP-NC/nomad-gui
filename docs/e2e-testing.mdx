@@ -1,0 +1,36 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='Documentation/E2E testing' />
+
+# E2E testing
+
+## WARNING
+
+This page needs a major overhaul (list is non-exhaustive):
+
+- Bundle import was errorneous, needs to be fixed. Use `POST /uploads` for now.
+- Setting VITE_API_URL is missing.
+- How are `.env*` files supposed to be used?
+- Sourcing (`.env.local`) without `export` does not make sense here.
+
+## Getting started
+
+NOMAD GUI e2e testing uses the real nomad API server to make requests and fetch data.
+
+1. Start the nomad-FAIR API server using `nomad admin run appworker.` Make sure to copy the `nomad.yaml` config file in
+   `nomad-gui/infra/nomad.yaml` to `nomad-FAIR` to use the correct config.
+2. At the moment, we rely on the `admin` user for interacting with the API without authentication, this is specified in the `nomad.yaml` mentioned earlier.
+3. This is temporary - use the old GUI to create and edit uploads and finally turn off the old GUI server
+4. Export the upload using `nomad admin uploads export-bundle [upload-id]`
+5. The export command should output a zip file, copy the zip file to `nomad-gui/infra/data` folder.
+
+At this point we have all of the files required for e2e - testing.
+
+#### Connect the new GUI to the API server
+
+1. Create an `.env.local` file if it doesn't exist.
+2. set `VITE_USE_MOCKED_API=false` in the `env.local` file
+3. Load the env file `source .env.local`
+4. Start the new GUI server using `npm start`
+
+We should be able to view the upload we created earlier.
