@@ -179,8 +179,8 @@ describe('removeInternalRefs', () => {
 
 describe('resolveAllMDefs', () => {
   it('resolves m_defs in a JSON object', () => {
-    function createMDef(m_def_id: string) {
-      return {m_def_id}
+    function createMDef(m_def: string) {
+      return {m_def}
     }
 
     const data: JSONObject = {

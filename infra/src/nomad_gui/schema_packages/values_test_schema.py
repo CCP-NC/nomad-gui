@@ -53,8 +53,10 @@ class QuantityTypes(MSection):
 
     section_reference = Quantity(type=Reference(Referenced))
 
+
 class ASection(MSection):
     string_quantity = Quantity(type=str)
+
 
 class Main(Schema):
     quantity_types = SubSection(sub_section=QuantityTypes)

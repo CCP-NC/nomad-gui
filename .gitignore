@@ -28,6 +28,7 @@
 # python
 *.egg-info
 .pyenv
+.venv
 **/*.pyc
 .pytest_cache
 

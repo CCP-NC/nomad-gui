@@ -9,8 +9,6 @@ import json
 from fastapi import FastAPI, Request
 from fastapi.responses import PlainTextResponse, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
-from starlette.types import Scope
-from starlette.responses import Response
 from starlette.datastructures import Headers
 from starlette.staticfiles import (
     StaticFiles as StarletteStaticFiles,
@@ -21,13 +19,12 @@ from nomad.config import config
 
 
 def is_quoted(value: str) -> bool:
-    '''Returns whether the given string is surrounded by quotes.
-    '''
+    """Returns whether the given string is surrounded by quotes."""
     return len(value) >= 2 and value[0] == '"' and value[-1] == '"'
 
 
 def generate_config():
-    '''Generates the config.js contents. Note that the output needs to be sorted to produce stable ETags.'''
+    """Generates the config.js contents. Note that the output needs to be sorted to produce stable ETags."""
     from nomad.config import config
 
     include_filter = {
@@ -41,16 +38,9 @@ def generate_config():
             'footer_links': '*',
         },
         'services': '*',
-        'ui': {
-        'unit_systems': '*',
-        'north_base': '*'
-        },
-        'north': {
-        'enabled': '*'
-        },
-        'temporal': {
-        'enabled': '*'
-        },
+        'ui': {'unit_systems': '*', 'north_base': '*'},
+        'north': {'enabled': '*'},
+        'temporal': {'enabled': '*'},
     }
 
     def filter_config(data, filter):
@@ -78,28 +68,45 @@ def generate_config():
         unit_system = value.dict()
         unit_system.update({'id': key})
         unit_systems.append(unit_system)
-    config_data['ui']['unit_systems'] = {'items': unit_systems, 'selected': config.ui.unit_systems.selected}
-    config_js_string = f'window.nomadConfig = {json.dumps(config_data, sort_keys=True)};'
+    config_data['ui']['unit_systems'] = {
+        'items': unit_systems,
+        'selected': config.ui.unit_systems.selected,
+    }
+    config_js_string = (
+        f'window.nomadConfig = {json.dumps(config_data, sort_keys=True)};'
+    )
 
     return config_js_string
 
 
 def generate_metainfo():
-    '''Generates the metainfo.js content. Note that the output needs to be sorted to
-    produce stable ETags.'''
+    """Generates the metainfo.js content. Note that the output needs to be sorted to
+    produce stable ETags."""
     from nomad.datamodel import all_metainfo_packages
-    from nomad.utils import deep_get
 
     definition_dict = {}
 
     # Get all metainfo packages serialized as dict
     env = all_metainfo_packages().m_to_dict(with_meta=True, with_def_id=True)
 
-    def find_definition_id(path: str):
-        path_parts = path[1:].split('/')
-        path_parts = [int(part) if part.isdigit() else part for part in path_parts]
-        return deep_get(env, *path_parts)['definition_id']
+    def get_definition_id(path: str):
+        """Convert '/packages/<package-index>/section_definitions/<section-index>' into
+        'metainfo/<package-name>/section_definitions/<index>' This is the format that the
+        Graph API response uses.
 
+        TODO: The Graph API format should be updated to use the qualified name +
+        definition id
+        """
+        if path.startswith('/packages/'):
+            path_parts = path[1:].split('/', 2)
+            package_name = env[path_parts[0]][int(path_parts[1])].get('name')
+
+            if package_name:
+                path = f'/{package_name}/{"/".join(path_parts[2:])}'
+
+            return f'metainfo{path}'
+
+        return path
 
     def minify(definition):
         defcopy = definition.copy()
@@ -113,60 +120,67 @@ def generate_metainfo():
         defcopy.pop('m_parent_index', None)
         defcopy.pop('m_parent_sub_section', None)
 
-        # Convert base section paths to ids
+        # Get valid ids for base sections
         if base_sections := defcopy.get('base_sections'):
-            defcopy['base_sections'] = [find_definition_id(path) for path in base_sections]
+            defcopy['base_sections'] = [
+                get_definition_id(path) for path in base_sections
+            ]
 
-        # Convert sub_section path to id
+        # Get valid ids for sub sections
         if sub_section := defcopy.get('sub_section'):
-            defcopy['sub_section'] = find_definition_id(sub_section)
+            defcopy['sub_section'] = get_definition_id(sub_section)
 
-        # Convert reference path to id
+        # Get valid ids's for references
         if type_info := defcopy.get('type'):
             if type_info.get('type_kind') == 'reference':
-                type_info['type_data'] = find_definition_id(type_info['type_data'])
+                type_info['type_data'] = get_definition_id(type_info['type_data'])
 
         # Minify quantities
-        if quantities := defcopy.get('quantities'):
-
+        if quantities := defcopy.pop('quantities', None):
             minified_quantities = []
             for quantity in quantities:
-
                 # Skip parser-specific definitions: these should be deprecated
                 if quantity['name'].startswith('x_'):
                     continue
-
                 minified_quantities.append(minify(quantity))
-            defcopy['quantities'] = minified_quantities
+            if minified_quantities:
+                defcopy['quantities'] = minified_quantities
 
         # Minify sub sections
-        if sub_sections := defcopy.get('sub_sections'):
+        if sub_sections := defcopy.pop('sub_sections', None):
             minified_sub_sections = []
             for sub_section in sub_sections:
                 # Skip parser-specific definitions: these should be deprecated
                 if sub_section['name'].startswith('x_'):
                     continue
                 minified_sub_sections.append(minify(sub_section))
-            defcopy['sub_sections'] = minified_sub_sections
+            if minified_sub_sections:
+                defcopy['sub_sections'] = minified_sub_sections
 
         return defcopy
 
     # Loop through packages
-    for package in env["packages"]:
+    packages = env.get('packages', [])
+    for package in packages:
+        package_name = package['name']
+        definitions = package.get('section_definitions', [])
 
         # Loop through all definitions in the package and store a minified version in the
         # definition_dict
-        for definition in package["section_definitions"]:
-
+        for i_definition, definition in enumerate(definitions):
             # Skip parser-specific definitions: these should be deprecated
             if definition['name'].startswith('x_'):
                 continue
 
-            # Remove top
+            # Minify definition and store under a key based on package name and index.
+            # TODO: we should start using a more stable identitifer here.
             minified = minify(definition)
-            definition_dict[definition["definition_id"]] = minified
+            definition_dict[
+                f'metainfo/{package_name}/section_definitions/{i_definition}'
+            ] = minified
 
     return f'window.nomadMetainfo = {json.dumps(definition_dict, sort_keys=True)};'
+
 
 class GUIAPIEntryPoint(APIEntryPoint):
     def load(self):
@@ -186,11 +200,11 @@ class GUIAPIEntryPoint(APIEntryPoint):
                 self, response_headers: Headers, request_headers: Headers
             ) -> bool:
                 try:
-                    if_none_match = request_headers["if-none-match"]
+                    if_none_match = request_headers['if-none-match']
                     match = re.match(self.etag_re, if_none_match)
                     if match:
                         if_none_match = match.group(2)
-                    etag = response_headers["etag"]
+                    etag = response_headers['etag']
 
                     if is_quoted(etag):
                         etag = etag[1:-1]
@@ -203,8 +217,7 @@ class GUIAPIEntryPoint(APIEntryPoint):
                 return super().is_not_modified(response_headers, request_headers)
 
             async def get_response(self, path: str, scope):
-                '''This method is called when serving dynamically created files.
-                '''
+                """This method is called when serving dynamically created files."""
                 if path == 'metainfo.js':
                     response = PlainTextResponse(
                         metainfo_string,
@@ -280,10 +293,29 @@ class GUIAPIEntryPoint(APIEntryPoint):
             info see: https://github.com/Kludex/starlette/issues/2298
             """
             response = await call_next(request)
-            response.headers['Cache-Control'] = f'max-age={60 * 60 * 24 * 7}, must-revalidate'
+            path = request.scope['path']
+
+            # Ensure etag is quoted
             etag = response.headers.get('etag')
             if etag and not is_quoted(etag):
-                response.headers['etag'] = f'"{etag}"'
+                etag = f'"{etag}"'
+                response.headers['etag'] = etag
+
+            # 1. HTML code and the dynamically generated files are always revalidated.
+            # This ensures that the user always gets the latest version of these files.
+            if (
+                path.endswith('.html')
+                or path == '/'
+                or etag == f'"{config_etag}"'
+                or etag == f'"{metainfo_etag}"'
+            ):
+                response.headers['Cache-Control'] = 'no-cache, must-revalidate'
+            # 3. All other static assets are cached aggressively: react production builds
+            # include a hash in the filename, and thus the same version can be cached
+            # forever without revalidation.
+            else:
+                max_age = 60 * 60 * 24 * 365  # One year
+                response.headers['Cache-Control'] = f'max-age={max_age}, immutable'
 
             return response
 
@@ -292,8 +324,8 @@ class GUIAPIEntryPoint(APIEntryPoint):
             CORSMiddleware,
             allow_origins=['*'],
             allow_credentials=True,
-            allow_methods=["*"],
-            allow_headers=["*"],
+            allow_methods=['*'],
+            allow_headers=['*'],
         )
 
         return app

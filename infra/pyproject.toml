@@ -16,6 +16,7 @@ dependencies = [
 ]
 [project.optional-dependencies]
 dev = [
+  'ruff',
   "pytest",
   "nomad-schema-plugin-run>=1.0.1",
   "mdanalysis>=2.8.0,<3.0.0 ; python_full_version >= '3.10'",
@@ -29,12 +30,12 @@ dev = [
 
 [tool.ruff]
 include = ["src/*.py", "tests/*.py"]
-select = [
+lint.select = [
   "E",  # pycodestyle
   "W",  # pycodestyle
   "PL", # pylint
 ]
-ignore = [
+lint.ignore = [
   "E501",    # Line too long ({width} > {limit} characters)
   "E701",    # Multiple statements on one line (colon)
   "E731",    # Do not assign a lambda expression, use a def
@@ -49,7 +50,7 @@ ignore = [
   "PLR1714", # consider-using-in
   "PLR5501", # else-if-used
 ]
-fixable = ["ALL"]
+lint.fixable = ["ALL"]
 
 # Same as Black.
 line-length = 88

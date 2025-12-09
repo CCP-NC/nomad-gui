@@ -3,5 +3,9 @@
   "editor.formatOnSave": true,
   "[javascript]": {
     "editor.tabSize": 2
+  },
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true
   }
 }

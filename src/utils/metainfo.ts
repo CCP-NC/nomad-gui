@@ -400,9 +400,9 @@ export function resolveAllMDefs(data: JSONObject, metainfo?: Metainfo) {
     // Using the response metainfo is disabled for now: we use the global metainfo that is fetched once.
     // metainfo = new Metainfo(data)
   }
-  const m_def_id = (data?.m_def as JSONObject)?.m_def_id
-  if (typeof m_def_id === 'string') {
-    data.m_def = metainfo.resolveSectionDef(m_def_id) as JSONObject
+  const m_def = (data?.m_def as JSONObject)?.m_def
+  if (typeof m_def === 'string') {
+    data.m_def = metainfo.resolveSectionDef(m_def) as JSONObject
   }
 
   for (const key in data) {
@@ -428,9 +428,7 @@ export function resolveAllMDefs(data: JSONObject, metainfo?: Metainfo) {
 // to e.g. show the buttons for adding new sections, and this becomes quite unwieldy to
 // transfer in every API call.
 type Window = {
-  nomadMetainfo: {
-    packages: JSONObject[]
-  }
+  nomadMetainfo: JSONObject
 }
 
 const globalMetainfo = new Metainfo(
