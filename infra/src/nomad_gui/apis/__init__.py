@@ -301,21 +301,24 @@ class GUIAPIEntryPoint(APIEntryPoint):
                 etag = f'"{etag}"'
                 response.headers['etag'] = etag
 
-            # 1. HTML code and the dynamically generated files are always revalidated.
-            # This ensures that the user always gets the latest version of these files.
-            if (
-                path.endswith('.html')
-                or path == '/'
-                or etag == f'"{config_etag}"'
-                or etag == f'"{metainfo_etag}"'
-            ):
+            # 1. HTML code are always revalidated. This ensures that the user always gets
+            # the latest version of the GUI
+            if path.endswith('.html') or path == '/':
                 response.headers['Cache-Control'] = 'no-cache, must-revalidate'
+            # 2. Dynamically generated files are cached for 1 week. TODO: for some reason
+            # the ETags change and we need to use time-based caching. Ideally these files
+            # would only use ETag-based caching.
+            elif etag == f'"{config_etag}"' or etag == f'"{metainfo_etag}"':
+                response.headers['Cache-Control'] = (
+                    f'max-age={60 * 60 * 24 * 7}, must-revalidate'
+                )
             # 3. All other static assets are cached aggressively: react production builds
             # include a hash in the filename, and thus the same version can be cached
             # forever without revalidation.
             else:
-                max_age = 60 * 60 * 24 * 365  # One year
-                response.headers['Cache-Control'] = f'max-age={max_age}, immutable'
+                response.headers['Cache-Control'] = (
+                    f'max-age={60 * 60 * 24 * 365}, immutable'
+                )
 
             return response
 
