@@ -80,6 +80,7 @@ where = ["src"]
 
 [tool.setuptools_scm]
 root = ".."
+fallback_version = "1.0.0"
 
 [project.entry-points.'nomad.plugin']
 gui_api = "nomad_gui.apis:gui_api"
