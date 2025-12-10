@@ -137,14 +137,17 @@ tests:
   dependencies:
     - install
   script:
-    - npx vitest run --coverage
+    - npx vitest run --coverage --reporter=default --reporter=junit
     - cp coverage/cobertura-coverage.xml $CI_PROJECT_DIR
   artifacts:
     when: always
+    paths:
+      - junit-report.xml
     reports:
       coverage_report:
         coverage_format: cobertura
         path: cobertura-coverage.xml
+      junit: junit-report.xml
 
 e2e_tests:
   stage: build-and-test
@@ -224,6 +227,9 @@ e2e_tests:
     when: always
     paths:
       - test-results/
+      - playwright-report/junit.xml
+    reports:
+      junit: playwright-report/junit.xml
 
 # Run E2E tests manually to override env variables for debugging,
 # e.g. set CI_DEBUG_SERVICES=true to run the job (again) with output.

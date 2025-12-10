@@ -8,13 +8,12 @@ import rehypeToc from 'rehype-toc'
 import remarkFrontmatter from 'remark-frontmatter'
 import remarkGfm from 'remark-gfm'
 import {Plugin} from 'unified'
-import {defineConfig} from 'vite'
 import checker from 'vite-plugin-checker'
 import eslintPlugin from 'vite-plugin-eslint2'
 import {viteStaticCopy} from 'vite-plugin-static-copy'
 import svgrPlugin from 'vite-plugin-svgr'
 import viteTsconfigPaths from 'vite-tsconfig-paths'
-import {configDefaults} from 'vitest/config'
+import {configDefaults, defineConfig} from 'vitest/config'
 
 import {rehypePost, remarkLoadContent} from './src/dev/mdx/plugins'
 
@@ -29,6 +28,7 @@ const standardFontsDir = path.join(
 )
 
 // https://vitejs.dev/config/
+// https://vitest.dev/config/
 export default defineConfig((env) => ({
   plugins: [
     {
@@ -104,6 +104,10 @@ export default defineConfig((env) => ({
     exclude: [...configDefaults.exclude],
     testTimeout: 10000,
     hookTimeout: 30000,
+    clearMocks: true,
+    outputFile: {
+      junit: 'junit-report.xml',
+    },
     coverage: {
       extension: ['tsx', 'ts'],
       exclude: [
@@ -125,6 +129,5 @@ export default defineConfig((env) => ({
       provider: 'istanbul',
       reporter: ['cobertura', 'lcov', 'text', 'html'],
     },
-    clearMocks: true,
   },
 }))
