@@ -1,5 +1,5 @@
 import {Divider} from '@mui/material'
-import {useMemo} from 'react'
+import {useEffect, useMemo} from 'react'
 
 import Nav from '../../components/navigation/Nav'
 import NavItem from '../../components/navigation/NavItem'
@@ -21,10 +21,11 @@ import ProjectProcessingNavAbout from './ProjectProcessingNavAbout'
 import projectRoute from './projectRoute'
 
 export default function ProjectPage() {
-  const {fullMatch, index, url} = useRoute()
+  const {fullMatch, index, url, reload} = useRoute()
   const leafPath = fullMatch[index + 1]?.path
   const tab = leafPath === '' ? 'overview' : leafPath
   const project = useRouteData(projectRoute)
+  const process_status = project.process_status
   const {upload_id: projectId, upload_name: projectName, main_author} = project
   const {isPage, pageVariant, entity, navigateToEntry} = useSelect()
   const {user} = useAuth()
@@ -47,6 +48,16 @@ export default function ProjectPage() {
   )
 
   const isOwner = user?.profile?.sub == main_author?.user_id
+  // Poll the project project data if the project is still processing
+  useEffect(() => {
+    if (process_status === 'PENDING') {
+      const intervalId = setInterval(() => {
+        reload()
+      }, 1000)
+
+      return () => clearInterval(intervalId)
+    }
+  }, [process_status, reload])
 
   return (
     <Page
