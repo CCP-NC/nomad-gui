@@ -7,6 +7,7 @@ image: gitlab-registry.mpcdf.mpg.de/nomad-lab/nomad-fair/ci-runner:latest
 default:
   tags:
     - cloud
+  interruptible: true
 
 variables:
   DOCKER_TAG: ${CI_COMMIT_REF_SLUG}
@@ -27,12 +28,15 @@ workflow:
 
     # Run a branch/tag pipeline manually created with GitLab UI
     - if: $CI_PIPELINE_SOURCE == "web"
+  auto_cancel:
+    on_new_commit: interruptible
 
 stages:
   - install
   - build-and-test
   - release
-  - deploy
+
+# JOBS
 
 install:
   stage: install
@@ -90,21 +94,7 @@ build python package:
       - infra/dist/
     expire_in: 1 hour
 
-release python package:
-  stage: release
-  dependencies:
-    - build python package
-  script:
-    - python -m venv .venv
-    - source .venv/bin/activate
-    - python -m pip install twine
-    - TWINE_PASSWORD=${CI_JOB_TOKEN} TWINE_USERNAME=gitlab-ci-token python -m twine upload --repository-url ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/pypi infra/dist/*
-  rules:
-    - if: $CI_COMMIT_BRANCH && $CI_COMMIT_REF_PROTECTED == 'true'
-      when: manual
-      allow_failure: true
-
-build e2e-test nomad image:
+build e2e_tests nomad image:
   stage: build-and-test
   image:
     name: gcr.io/kaniko-project/executor:debug
@@ -130,7 +120,7 @@ linting:
     - npm run check-style
     - npm run lint
 
-tests:
+unit_tests:
   stage: build-and-test
   image: node:20
   coverage: /All files[^|]*\|[^|]*\s+([\d\.]+)/
@@ -211,10 +201,10 @@ e2e_tests:
     NOMAD_KEYCLOAK_SERVER_URL: http://localhost:8008
   dependencies:
     - install
-    - build e2e-test nomad image
+    - build e2e_tests nomad image
   needs:
     - job: install
-    - job: build e2e-test nomad image
+    - job: build e2e_tests nomad image
   script:
     - sh infra/healthcheck_app.sh
     - sh scripts/generate_config_using_api.sh
@@ -238,3 +228,18 @@ e2e_tests_manual:
   rules:
     - when: manual
       allow_failure: true
+
+release python package:
+  stage: release
+  dependencies:
+    - build python package
+  script:
+    - python -m venv .venv
+    - source .venv/bin/activate
+    - python -m pip install twine
+    - TWINE_PASSWORD=${CI_JOB_TOKEN} TWINE_USERNAME=gitlab-ci-token python -m twine upload --repository-url ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/pypi infra/dist/*
+  rules:
+    - if: $CI_COMMIT_BRANCH && $CI_COMMIT_REF_PROTECTED == 'true'
+      when: manual
+      allow_failure: true
+  interruptible: false
