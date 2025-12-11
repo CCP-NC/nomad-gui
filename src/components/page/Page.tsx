@@ -321,8 +321,7 @@ export function PageTitle({
  * The page props.
  */
 export interface PageProps
-  extends PropsWithChildren,
-    Omit<PageTitleProps, 'variant'> {
+  extends PropsWithChildren, Omit<PageTitleProps, 'variant'> {
   /**
    * Additional *responsive* content that is displayed to the left. The navigation
    * scrolls independently and is visible all the time or hidden in a drawer,

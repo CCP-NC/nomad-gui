@@ -10,7 +10,7 @@ import {
   Typography,
   TypographyProps,
 } from '@mui/material'
-import Grid, {Grid2Props as GridProps, GridSize} from '@mui/material/Grid2'
+import Grid, {GridProps, GridSize} from '@mui/material/Grid'
 import React, {PropsWithChildren, useCallback, useMemo, useState} from 'react'
 
 import {MSectionRequest} from '../../models/graphRequestModels'

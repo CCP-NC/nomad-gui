@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Box, Tooltip, Typography} from '@mui/material/'
+import {Box, Tooltip, Typography} from '@mui/material'
 import {lighten} from '@mui/material/styles'
 import {makeStyles, useTheme} from '@mui/styles'
 import PropTypes from 'prop-types'

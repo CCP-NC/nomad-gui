@@ -1,4 +1,4 @@
-import {JsonViewerProps} from '@textea/json-viewer'
+import {JsonViewerProps} from '@dataxpdtn/mui-json-viewer'
 
 import JsonViewer from './JsonViewer'
 import useFileContents from './useFileContents'

@@ -8,7 +8,8 @@ import PrimitiveProps from './PrimitiveProps'
 import Text, {TextProps} from './Text'
 
 export interface AutocompleteProps
-  extends PrimitiveProps<string | undefined>,
+  extends
+    PrimitiveProps<string | undefined>,
     ControlProps,
     Omit<
       TextProps,

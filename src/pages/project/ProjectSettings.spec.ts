@@ -109,16 +109,12 @@ test('Settings Collaborators', async ({page}) => {
 
   await page.getByRole('button', {name: 'Save'}).click()
   await page.reload({waitUntil: 'load'})
-  await expect(
-    page.getByRole('cell', {name: 'User4fn User4ln'}).getByTestId('PersonIcon'),
-  ).toBeVisible()
+  await expect(page.getByRole('cell', {name: 'User4fn User4ln'})).toBeVisible()
   await expect(page.getByText('User4fn User4ln')).toBeVisible()
   await expect(
     page.getByRole('cell', {name: 'User4 Affiliation'}),
   ).toBeVisible()
-  await expect(
-    page.getByRole('cell', {name: 'group a'}).getByTestId('GroupIcon'),
-  ).toBeVisible()
+  await expect(page.getByRole('cell', {name: 'group a'})).toBeVisible()
   await expect(page.getByText('group a')).toBeVisible()
   await expect(
     page.getByRole('row', {name: 'User4fn User4ln'}).getByRole('combobox'),

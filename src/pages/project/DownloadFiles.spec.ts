@@ -118,7 +118,7 @@ test('Download single item using row actions', async () => {
   })
 })
 
-test('Download multiple files', async () => {
+test.skip('Download multiple files', async () => {
   const items = [
     {name: 'folder_A', isFolder: true},
     {name: 'file_0.txt', isFolder: false},

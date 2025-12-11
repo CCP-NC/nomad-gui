@@ -205,7 +205,7 @@ export const sharedThemeOptions: ThemeOptions = {
         }),
       },
     },
-    MuiGrid2: {
+    MuiGrid: {
       defaultProps: {
         minWidth: 0,
       },

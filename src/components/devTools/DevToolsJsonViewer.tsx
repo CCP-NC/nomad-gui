@@ -1,5 +1,5 @@
+import {JsonViewerProps, defineDataType} from '@dataxpdtn/mui-json-viewer'
 import {Box} from '@mui/material'
-import {JsonViewerProps, defineDataType} from '@textea/json-viewer'
 
 import JsonViewer from '../fileviewer/JsonViewer'
 

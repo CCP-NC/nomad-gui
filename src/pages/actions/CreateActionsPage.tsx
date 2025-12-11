@@ -1,4 +1,4 @@
-import {Alert, Box, CircularProgress, Grid2 as Grid} from '@mui/material'
+import {Alert, Box, CircularProgress, Grid} from '@mui/material'
 import {memo, useMemo, useState} from 'react'
 
 import {ActionCard} from '../../components/actions/ActionCard'

@@ -1,7 +1,7 @@
 import {Alert, CircularProgress, Link, Stack} from '@mui/material'
 import {IChangeEvent} from '@rjsf/core'
 import Form from '@rjsf/mui'
-import MUIBooleanRadioWidget from '@rjsf/mui/lib/RadioWidget'
+import {Widgets} from '@rjsf/mui'
 import {RJSFSchema} from '@rjsf/utils'
 import validator from '@rjsf/validator-ajv8'
 import {FormEvent} from 'react'
@@ -24,7 +24,7 @@ function ActionForm({schema, formData, actionId}: ActionFormProps) {
     mutate({actionId, payload: {data: data.formData}})
   }
   const widgets = {
-    CheckboxWidget: MUIBooleanRadioWidget,
+    CheckboxWidget: Widgets.RadioWidget,
   }
 
   return (

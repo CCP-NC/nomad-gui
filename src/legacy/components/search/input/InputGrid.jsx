@@ -54,7 +54,7 @@ export function InputGrid({className, disablePadding, children}) {
         !disablePadding && styles.padding,
       )}
     >
-      <Grid container spacing={0}>
+      <Grid container spacing={0} direction="column">
         {children}
       </Grid>
     </div>

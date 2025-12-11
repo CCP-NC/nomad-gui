@@ -1,4 +1,4 @@
-import {Alert, Grid2 as Grid} from '@mui/material'
+import {Alert, Grid} from '@mui/material'
 import {useMemo, useState} from 'react'
 import {memo} from 'react'
 

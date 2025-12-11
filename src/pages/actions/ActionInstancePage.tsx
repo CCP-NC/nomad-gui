@@ -4,7 +4,7 @@ import {
   CardContent,
   CardHeader,
   CircularProgress,
-  Grid2 as Grid,
+  Grid,
   Stack,
 } from '@mui/material'
 

@@ -1,4 +1,4 @@
-import {Card, Grid2} from '@mui/material'
+import {Card, Grid} from '@mui/material'
 import {useMemo} from 'react'
 
 import {useAvailableRouteData} from '../../components/routing/useRouteData'
@@ -29,16 +29,16 @@ export default function ProjectMetadataEditor() {
 
   return availableData === undefined ? null : (
     <Card sx={{py: 1.5, px: 2}}>
-      <Grid2 container rowSpacing={2} columnSpacing={2}>
-        <Grid2 size={6}>
+      <Grid container rowSpacing={2} columnSpacing={2}>
+        <Grid size={6}>
           <Value value={data.upload_name} label='Project name' fullWidth>
             <Text />
           </Value>
-        </Grid2>
-        <Grid2 size={6}>
+        </Grid>
+        <Grid size={6}>
           <AuthorList data={data} />
-        </Grid2>
-      </Grid2>
+        </Grid>
+      </Grid>
     </Card>
   )
 }

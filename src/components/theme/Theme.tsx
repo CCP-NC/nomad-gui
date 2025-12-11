@@ -5,6 +5,7 @@ import {
   Theme as MuiTheme,
   ThemeProvider,
 } from '@mui/material/styles'
+import {ThemeProvider as LegacyThemeProvider} from '@mui/styles'
 import React, {ReactNode, useMemo, useState} from 'react'
 
 import {getLogoUrl} from '../../assets/utils'
@@ -115,7 +116,9 @@ export default function Theme({children}: {children?: ReactNode}) {
   }, [mode])
   return (
     <themeSettingsContext.Provider value={themeSettings}>
-      <ThemeProvider theme={theme}>{children}</ThemeProvider>
+      <ThemeProvider theme={theme}>
+        <LegacyThemeProvider theme={theme}>{children}</LegacyThemeProvider>
+      </ThemeProvider>
     </themeSettingsContext.Provider>
   )
 }

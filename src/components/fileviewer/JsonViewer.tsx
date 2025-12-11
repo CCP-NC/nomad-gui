@@ -1,9 +1,9 @@
-import {Link, useTheme} from '@mui/material'
 import {
   JsonViewer as TexteaJsonViewer,
   JsonViewerProps as TexteaJsonViewerProps,
   defineDataType,
-} from '@textea/json-viewer'
+} from '@dataxpdtn/mui-json-viewer'
+import {Link, useTheme} from '@mui/material'
 
 function isValidURL(value: string) {
   try {

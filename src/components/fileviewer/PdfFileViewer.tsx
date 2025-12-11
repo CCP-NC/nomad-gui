@@ -1,5 +1,4 @@
 import {useTheme} from '@mui/material/styles'
-import type {PDFDocumentProxy} from 'pdfjs-dist'
 import {useLayoutEffect, useState} from 'react'
 import {Document, Page, pdfjs} from 'react-pdf'
 
@@ -37,15 +36,16 @@ export default function PdfFileViewer({file}: PdfFileViewerProps) {
     }
   }, [containerRef])
 
-  function handleDocumentLoadSuccess({numPages}: PDFDocumentProxy) {
-    setNumPages(numPages)
-  }
-
   return (
     <div ref={setContainerRef}>
       {loading && <div style={{padding: 8}}>Loading PDF…</div>}
       {documentFile && (
-        <Document file={file} onLoadSuccess={handleDocumentLoadSuccess}>
+        <Document
+          file={file}
+          onLoadSuccess={({numPages}) => {
+            setNumPages(numPages)
+          }}
+        >
           {numPages &&
             pageWidth &&
             Array.from(new Array(numPages), (_, index) => (
