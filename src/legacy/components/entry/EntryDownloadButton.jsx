@@ -21,24 +21,45 @@ import React, {useState} from 'react'
 
 import {CloudDownloadIcon} from '../../../components/misc/icons'
 import {apiBase} from '../../config'
+import useApi from '../../../hooks/useApi'
 
 const EntryDownloadButton = React.memo(function EntryDownloadButton(props) {
   const {tooltip, disabled, buttonProps, dark, query} = props
   const [anchorEl, setAnchorEl] = useState(null)
+  const api = useApi()
 
   const handleClick = (event) => {
     event.stopPropagation()
     setAnchorEl(event.currentTarget)
   }
 
-  const handleSelect = (urlSuffix) => {
+  const handleSelect = async (urlSuffix) => {
     setAnchorEl(null)
+  
     const queryStringData = query
     const owner = query.visibility || 'visible'
-    const url = `${apiBase}/v1/entries/${urlSuffix}?owner=${owner}&json_query=${JSON.stringify(
-      queryStringData,
+    const url = `${apiBase}/entries/${urlSuffix}?owner=${owner}&json_query=${encodeURIComponent(
+      JSON.stringify(queryStringData)
     )}`
-    window.location.assign(url)
+  
+    try {
+      const controller = new AbortController()
+      const {signal} = controller
+      const axiosConfig = {responseType: 'blob', signal}
+      const blob = await api?.get(url, axiosConfig, {noLoading: true})
+      const blobUrl = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = blobUrl
+      const filename = `${urlSuffix == 'raw' ? 'raw_files' : 'data'}.zip`
+      link.setAttribute('download', filename)
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(blobUrl)
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.error(error)
+    }
   }
 
   const handleClose = () => {

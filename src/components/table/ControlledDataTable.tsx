@@ -6,8 +6,9 @@ import {
   Typography,
   useTheme,
 } from '@mui/material'
-import {SortingState} from '@tanstack/react-table'
+import {RowSelectionState, SortingState} from '@tanstack/react-table'
 import {
+  MRT_Cell,
   type MRT_ColumnDef,
   MRT_GlobalFilterTextField,
   MRT_LinearProgressBar,
@@ -23,11 +24,12 @@ import {
   MaterialReactTable,
   useMaterialReactTable,
 } from 'material-react-table'
-import {ReactNode, useCallback, useMemo} from 'react'
+import {ReactNode, useCallback, useEffect, useMemo, useState} from 'react'
 
 import {ENV} from '../../utils/env'
 import {parseFromValuesOrFunc} from '../../utils/utils'
 import {MoreVertIcon} from '../misc/icons'
+import Text from '../values/primitives/Text'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function format<TData extends Record<string, any>>({
@@ -95,6 +97,9 @@ export type TableProps<TData extends BaseTableData> = {
   /** The initial state of the table. */
   initialState?: Partial<MRT_TableState<TData>>
   enableColumnOrdering?: boolean
+  enableColumnDragging?: boolean
+  onSelectedChange?: (selectedRows: TData[] | 'all') => void
+  paginationAPIType?: 'cursor' | 'offset'
 }
 
 export type Pagination = {
@@ -103,11 +108,37 @@ export type Pagination = {
   page_size: number
   page: number
   total: number
+  page_after_value?: string
+  next_page_after_value?: string
 }
 
 export type DataTableProps<TData extends BaseTableData> = TableProps<TData> & {
   pagination: Pagination
   onPaginationChange?: (update: Partial<Pagination>) => void
+}
+
+const ArrayCellRenderer = ({value}: {value: unknown}) => {
+  if (Array.isArray(value)) {
+    return (
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          width: '100%',
+          maxHeight: 150,
+          overflow: 'hidden',
+          '&:hover': {
+            overflow: 'auto',
+          },
+        }}
+      >
+        {value.map((item, index) => (
+          <Text key={index} value={item as string} />
+        ))}
+      </Box>
+    )
+  }
+  return <Text value={value as string} />
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -120,6 +151,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
   getRowId,
   isDisabledRow = () => false,
   onPaginationChange,
+  onSelectedChange,
   pagination,
   toolbarCustomActions,
   toolbarSelectActions,
@@ -127,20 +159,45 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
   paginationType,
   initialState,
   enableColumnOrdering,
+  enableColumnDragging,
+  paginationAPIType = 'offset',
 }: DataTableProps<TData>) {
   const theme = useTheme()
-  const mrtColumns = useMemo(() => columns.map(format), [columns])
+  const enhancedColumns = useMemo(() => {
+    return columns.map((column) => {
+      const originalColumn = format(column)
+
+      if (!originalColumn.Cell) {
+        return {
+          ...originalColumn,
+          Cell: ({cell}: {cell: MRT_Cell<TData>}) => (
+            <ArrayCellRenderer value={cell.getValue()} />
+          ),
+        }
+      }
+
+      return originalColumn
+    })
+  }, [columns])
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
   const state = {
     sorting: pagination.order_by
       ? [{id: pagination.order_by, desc: pagination.order === 'desc'}]
       : [],
+    rowSelection,
   }
 
   const handlePaginationChange = useCallback(() => {
-    onPaginationChange?.({
-      page_size: pagination.page_size + ENV.LOAD_MORE_PAGE_SIZE,
-    })
-  }, [pagination, onPaginationChange])
+    if (paginationAPIType === 'cursor') {
+      onPaginationChange?.({
+        page_after_value: pagination.next_page_after_value,
+      })
+    } else {
+      onPaginationChange?.({
+        page_size: pagination.page_size + ENV.LOAD_MORE_PAGE_SIZE,
+      })
+    }
+  }, [pagination, paginationAPIType, onPaginationChange])
 
   const handleSortingChange = useCallback(
     (updater: MRT_Updater<SortingState>) => {
@@ -157,6 +214,15 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
       })
     },
     [onPaginationChange, state.sorting],
+  )
+
+  const handleSelectedChange = useCallback(
+    (updater: MRT_Updater<RowSelectionState>) => {
+      const newRowSelection =
+        updater instanceof Function ? updater(rowSelection) : updater
+      setRowSelection(newRowSelection)
+    },
+    [rowSelection],
   )
 
   const renderBottomToolbar = useCallback(() => {
@@ -188,7 +254,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
   }, [pagination, handlePaginationChange, theme])
 
   const table = useMaterialReactTable({
-    columns: mrtColumns,
+    columns: enhancedColumns,
     data,
     positionToolbarAlertBanner: 'top',
     layoutMode: 'grid',
@@ -197,6 +263,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
     enableRowActions: !!rowContextMenuItems,
     enableGlobalFilter: true,
     enableColumnActions: false,
+    enableColumnDragging: enableColumnDragging,
     enableColumnOrdering: enableColumnOrdering,
     manualPagination: true,
     enablePagination: false,
@@ -209,6 +276,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
     selectAllMode: 'page',
     paginationDisplayMode: 'pages',
     onSortingChange: handleSortingChange,
+    onRowSelectionChange: handleSelectedChange,
     rowCount: pagination.total,
     state: state,
     initialState: {density: 'comfortable', ...initialState},
@@ -299,7 +367,22 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
           })}
         >
           {positionToolbarAlertBanner === 'top' && (
-            <MRT_ToolbarAlertBanner table={table} />
+            <Box>
+              {table.getIsAllRowsSelected() ? (
+                <Typography
+                  sx={{
+                    color: 'background.paper',
+                    bgcolor: 'primary.main',
+                    border: 'none',
+                    padding: theme.spacing(2),
+                  }}
+                >
+                  All are selected
+                </Typography>
+              ) : (
+                <MRT_ToolbarAlertBanner table={table} />
+              )}
+            </Box>
           )}
           {['both', 'top'].includes(positionToolbarDropZone ?? '') && (
             <MRT_ToolbarDropZone table={table} />
@@ -432,6 +515,8 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
         },
         cursor:
           onRowClick && !isDisabledRow(row.original) ? 'pointer' : 'default',
+        // Auto-adjust row height based on content
+        height: 'auto',
       },
     }),
     muiTableHeadRowProps: {
@@ -440,6 +525,19 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
       },
     },
   })
+
+  useEffect(() => {
+    if (onSelectedChange && rowSelection) {
+      if (table.getIsAllRowsSelected()) {
+        onSelectedChange('all')
+      } else {
+        const selectedRows = table
+          .getSelectedRowModel()
+          .flatRows.map((row) => row.original)
+        onSelectedChange(selectedRows)
+      }
+    }
+  }, [table, rowSelection, onSelectedChange])
 
   return <MaterialReactTable table={table} />
 }

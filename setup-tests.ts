@@ -36,6 +36,21 @@ vi.mock('./src/config', () => ({
     },
     ui: {
       north_base: 'https://north-base.com',
+      unit_systems: {
+        items: [
+          {
+            label: 'Custom',
+            units: {},
+            id: 'Custom',
+          },
+          {
+            label: 'International System of Units (SI)',
+            units: {},
+            id: 'SI',
+          },
+        ],
+        selected: 'Custom',
+      },
     },
   },
 }))

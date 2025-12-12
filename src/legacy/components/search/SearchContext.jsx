@@ -80,6 +80,7 @@ import {Filter} from './Filter'
 import {SearchSuggestion} from './SearchSuggestion'
 import {inputSectionContext} from './input/InputNestedObject'
 import {getWidgetsObject} from './widgets/Widget'
+import DisplayString from '../../../components/values/utils/DisplayString'
 
 const useWidthConstrainedStyles = makeStyles((theme) => ({
   root: {
@@ -217,11 +218,12 @@ export const SearchContext = React.memo(
             return value
           }
 
-          return isList
+          return <DisplayString>{isList
             ? value
                 .map((v) => renderValue(v, option))
                 .join(option?.format?.separator || ', ')
             : renderValue(value, option)
+          }</DisplayString>
         }
       })
 
@@ -230,33 +232,33 @@ export const SearchContext = React.memo(
       const overrides = {
         entry_name: {
           render: (entry) => (
-            <WidthConstrained>{entryName(entry)}</WidthConstrained>
+            <DisplayString>{entryName(entry)}</DisplayString>
           ),
         },
         entry_type: {
           render: (entry) => (
-            <WidthConstrained>{entryType(entry)}</WidthConstrained>
+            <DisplayString>{entryType(entry)}</DisplayString>
           ),
         },
         upload_create_time: {
           render: (row) =>
             row?.upload_create_time ? (
-              formatTimestamp(row.upload_create_time)
+              <DisplayString>{formatTimestamp(row.upload_create_time)}</DisplayString>
             ) : (
-              <i>no upload time</i>
+              <DisplayString>no upload time</DisplayString>
             ),
         },
         entry_create_time: {
           render: (row) =>
             row?.entry_create_time ? (
-              formatTimestamp(row.entry_create_time)
+              <DisplayString>{formatTimestamp(row.entry_create_time)}</DisplayString>
             ) : (
-              <i>no entry time</i>
+              <DisplayString>no entry time</DisplayString>
             ),
         },
         authors: {
           sortable: false,
-          render: (row) => authorList(row),
+          render: (row) => <DisplayString>{authorList(row)}</DisplayString>,
           align: 'left',
         },
         references: {
@@ -264,16 +266,35 @@ export const SearchContext = React.memo(
           render: (row) => {
             const refs = row.references || []
             if (refs.length > 0) {
-              return (
-                <div style={{display: 'inline'}}>
-                  {refs.map((ref, i) => (
-                    <span key={ref}>
-                      <Link href={ref}>{ref}</Link>
-                      {i + 1 < refs.length ? ', ' : <React.Fragment />}
-                    </span>
-                  ))}
-                </div>
-              )
+                return (
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      width: '100%',
+                      gap: 0
+                    }}
+                  >
+                    {refs.map((ref, i) => (
+                      <Link 
+                        key={ref}
+                        href={ref} 
+                        target="_blank" 
+                        rel="noopener"
+                        onClick={(e) => e.stopPropagation()}
+                        sx={{
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                          display: 'inline-block',
+                          maxWidth: '100%',
+                        }}
+                      >
+                        {ref}
+                      </Link>
+                    ))}
+                  </Box>
+                )
             } else {
               return <i>no references</i>
             }
@@ -284,7 +305,7 @@ export const SearchContext = React.memo(
           render: (entry) => {
             const datasets = entry.datasets || []
             if (datasets.length > 0) {
-              return datasets.map((dataset) => dataset.dataset_name).join(', ')
+              return <DisplayString value={datasets.map((dataset) => dataset.dataset_name).join(', ')} />
             } else {
               return <i>no datasets</i>
             }

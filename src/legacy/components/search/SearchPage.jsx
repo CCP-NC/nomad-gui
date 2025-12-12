@@ -23,8 +23,8 @@ import Query from './Query'
 import SearchBar from './SearchBar'
 import {useSearchContext} from './SearchContext'
 import SearchMenu from './SearchMenu'
-import {SearchResults} from './SearchResults'
 import Dashboard from './widgets/Dashboard'
+import {SearchResults} from "../../../components/search/SearchResults"
 
 /**
  * The primary search interface that is reused throughout the application in
