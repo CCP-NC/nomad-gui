@@ -1142,25 +1142,49 @@ export const SearchContext = React.memo(
           }
         }, [name, filtersData])
 
-        // If the search quantity definition does not yet exist, fetch it from
-        // the API.
+        // If the search quantity definition does not yet exist, fetch it from the API, or
+        // create a dummy definition.
         useEffect(() => {
           if (name) {
             if (!searchQuantityDefinition) {
-              fetchSearchQuantityDefinition(name, api)
-                .then((definition) => {
-                  if (definition) {
-                    setFiltersData((old) => ({...old, [name]: definition}))
-                  } else {
+              let {dtype} = parseQuantityName(name)
+              // If the name contains a data type postfix, we create a dummy filter
+              // definition on the fly. This definition does not contain e.g. the units
+              // and descriptions, but is a workaround that allow the quantity to be used
+              // as long as there is data stored for it.
+              if (dtype) {
+                const postFixMap = {
+                  'int': DType.Int,
+                  'float': DType.Float,
+                  'datetime': DType.Timestamp,
+                  'str': DType.String,
+                  'bool': DType.Boolean
+                }
+                dtype = postFixMap[dtype]
+                const params = {
+                  name: name,
+                  quantity: name,
+                  aggregatable: new Set([DType.String, DType.Enum, DType.Boolean]).has(dtype),
+                  repeats: true,
+                  dtype: dtype
+                }
+                const definition = new Filter(undefined, params)
+                setFiltersData((old) => ({...old, [name]: definition}))
+              // If no postfix is provided, we try to fetch the full definition from the API.
+              } else {
+                fetchSearchQuantityDefinition(name, api)
+                  .then((definition) => {
+                    if (definition) {
+                      setFiltersData((old) => ({...old, [name]: definition}))
+                    } else {
+                      setError('Could not fetch search quantity.')
+                    }
+                  })
+                  .catch((error) => {
+                    console.log(error)
                     setError('Could not fetch search quantity.')
-                  }
-                })
-                .catch((error) => {
-                  console.log(error)
-                  setError('Could not fetch search quantity.')
-                })
-            } else {
-
+                  })
+              }
             }
           }
         }, [name, searchQuantityDefinition, setFiltersData])
