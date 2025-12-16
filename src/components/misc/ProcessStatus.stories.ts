@@ -3,6 +3,7 @@ import type {Meta, StoryObj} from '@storybook/react-vite'
 import ProcessStatus from './ProcessStatus'
 
 const meta = {
+  title: 'components/misc/ProcessStatus',
   component: ProcessStatus,
   tags: ['autodocs'],
 } satisfies Meta<typeof ProcessStatus>

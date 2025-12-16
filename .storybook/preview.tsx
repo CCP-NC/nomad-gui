@@ -6,7 +6,6 @@ import {darkTheme, lightTheme} from '../src/components/theme/themeOptions'
 
 const preview: Preview = {
   parameters: {
-    actions: {argTypesRegex: '^on[A-Z].*'},
     controls: {
       matchers: {
         color: /(background|color)$/i,
@@ -42,6 +41,8 @@ const preview: Preview = {
       GlobalStyles: CssBaseline,
     }),
   ],
+
+  tags: ['autodocs']
 }
 
 export default preview

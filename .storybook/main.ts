@@ -14,7 +14,6 @@ const config: StorybookConfig = {
 
   addons: [
     '@storybook/addon-links',
-    '@storybook/addon-onboarding',
     '@storybook/addon-themes',
     {
       name: '@storybook/addon-docs',
@@ -60,5 +59,7 @@ const config: StorybookConfig = {
       },
     },
   },
+
+  docs: {},
 }
 export default config

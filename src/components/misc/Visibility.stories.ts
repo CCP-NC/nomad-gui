@@ -3,6 +3,7 @@ import type {Meta, StoryObj} from '@storybook/react-vite'
 import Visibility from './Visibility'
 
 const meta = {
+  title: 'components/misc/Visibility',
   component: Visibility,
   tags: ['autodocs'],
 } satisfies Meta<typeof Visibility>
