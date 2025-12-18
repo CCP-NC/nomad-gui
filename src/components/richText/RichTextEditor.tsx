@@ -222,6 +222,7 @@ function Editor({
             paddingBottom: 0,
           },
         }}
+        ref={onRef}
       >
         <MarkdownShortcutPlugin />
         <ListPlugin />
@@ -249,7 +250,7 @@ function Editor({
         <CodeHighlightPlugin />
         <RichTextPlugin
           contentEditable={
-            <div className='editor' ref={onRef}>
+            <div className='editor'>
               <ContentEditable />
             </div>
           }
