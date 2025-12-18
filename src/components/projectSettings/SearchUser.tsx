@@ -58,7 +58,7 @@ export function SearchUser({
       fullWidth
       options={filteredSuggestions}
       getOptionLabel={(option: UserResponse) =>
-        `${option.name} (${option.affiliation})` || ''
+        `${option.name} (${option.affiliation})`
       }
       noOptionsText={
         query.trim() === '' ? 'Start typing to search' : 'No suggestions'

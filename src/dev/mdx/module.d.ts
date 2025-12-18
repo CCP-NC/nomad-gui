@@ -10,7 +10,6 @@ declare module 'virtual:sitemap' {
     mdx: boolean
     component: React.FC<object>
   }
-  // eslint-disable-next-line
   const sitemap: SitemapEntry[]
   export default sitemap
 }

@@ -6,7 +6,6 @@ export function useAvailableRouteData<
   Request = unknown,
   Response = unknown,
   Search extends DefaultSearch = DefaultSearch,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
 >(...route: Route<Request, Response, Search>[]) {
   const {route: usedRoute, response} = useRoute<Request, Response, Search>(
     ...route,
@@ -24,7 +23,6 @@ export default function useRouteData<
   Request = unknown,
   Response = unknown,
   Search extends DefaultSearch = DefaultSearch,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
 >(...route: Route<Request, Response, Search>[]) {
   const response = useAvailableRouteData(...route) || {}
   // if (!response) {

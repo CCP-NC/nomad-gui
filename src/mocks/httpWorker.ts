@@ -18,7 +18,6 @@ const handlers = [
     `${import.meta.env.VITE_MOCKED_API_URL}/graph/query`,
     async ({request}) => {
       await new Promise((resolve) =>
-        // eslint-disable-next-line no-undef
         setTimeout(
           resolve,
           import.meta.env.VITE_USE_MOCKED_API_LATENCY_MS || 0,
@@ -48,7 +47,6 @@ const handlers = [
       const entryId = matches[1]
 
       await new Promise((resolve) =>
-        // eslint-disable-next-line no-undef
         setTimeout(
           resolve,
           import.meta.env.VITE_USE_MOCKED_API_LATENCY_MS || 0,
@@ -81,7 +79,6 @@ const handlers = [
       }
 
       const sampleRes = async (path: string) => {
-        // eslint-disable-next-line no-undef
         const buffer = await fetch(path).then((response) =>
           response.arrayBuffer(),
         )
