@@ -54,6 +54,7 @@ export default defineConfig((env) => ({
         typescript: true,
         eslint: {
           lintCommand: 'eslint "./src/**/*.{ts,tsx}"',
+          useFlatConfig: true,
         },
       }),
     viteStaticCopy({
