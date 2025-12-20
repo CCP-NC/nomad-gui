@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Box, Tooltip, Typography, alpha} from '@mui/material'
+import {Box, Tooltip, Typography} from '@mui/material'
 import {makeStyles, useTheme} from '@mui/styles'
 import clsx from 'clsx'
 import {cloneDeep, isEmpty, isNil} from 'lodash-es'
@@ -39,10 +39,8 @@ import {
   FullscreenExitIcon,
   FullscreenIcon,
   ReplayIcon,
-  ViewListIcon,
   WarningIcon,
 } from '../../../components/misc/icons'
-import useRoute from '../../../components/routing/useRoute'
 import {mergeObjects} from '../../utils'
 import {Action, Actions} from '../Actions'
 import Floatable from '../visualization/Floatable'
@@ -115,7 +113,6 @@ const Plot = React.memo(
         layout,
         config,
         floatTitle = '',
-        metaInfoLink,
         capture,
         fixedMargins = true,
         className,
@@ -148,9 +145,7 @@ const Plot = React.memo(
       const attach = useRef()
       const [sizeReady, setSizeReady] = useState(false)
       const [loading, setLoading] = useState(true)
-      // const [loadingFloat, setLoadingFloat] = useState(false)
       const margins = useRef()
-      const {navigate} = useRoute()
       const {height, width, ref} = useResizeDetector()
       const canvasSize = useRef({})
       const layoutRecoverRef = useRef()
@@ -601,17 +596,6 @@ const Plot = React.memo(
             >
               <CameraAltIcon />
             </Action>
-            {metaInfoLink && (
-              <Action
-                key='archive'
-                tooltip='View data in the archive'
-                onClick={() => {
-                  navigate(metaInfoLink)
-                }}
-              >
-                <ViewListIcon />
-              </Action>
-            )}
           </>
         )
         return defaultActions || actions ? (
@@ -629,8 +613,6 @@ const Plot = React.memo(
         handleCapture,
         handleFloat,
         handleReset,
-        navigate,
-        metaInfoLink,
         styles,
       ])
 
@@ -692,7 +674,6 @@ Plot.propTypes = {
   classes: PropTypes.object,
   placeHolderStyle: PropTypes.string, // The CSS class to apply for the Placeholder component.
   floatTitle: PropTypes.string, // The title of the plot shown in floating mode
-  metaInfoLink: PropTypes.string, // A link to the metainfo definition
   warning: PropTypes.string, // Optional message displayed under a warning icon on the top-left corner of the element.
   onRelayout: PropTypes.func,
   onRedraw: PropTypes.func,

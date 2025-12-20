@@ -1,15 +1,12 @@
 import {Divider, ListItemIcon, ListItemText, MenuItem} from '@mui/material'
-import {useCallback, useEffect, useMemo} from 'react'
+import {Link, useNavigate} from '@tanstack/react-router'
+import {useCallback, useMemo} from 'react'
 import React from 'react'
 
 import ProcessStatus from '../../components/misc/ProcessStatus'
 import Visibility from '../../components/misc/Visibility'
 import {CopyIcon, EditIcon} from '../../components/misc/icons'
-import useSelect from '../../components/navigation/useSelect'
-import Link from '../../components/routing/Link'
-import useRoute from '../../components/routing/useRoute'
-import useRouteData from '../../components/routing/useRouteData'
-import {ColumnDef} from '../../components/table/ControlledDataTable'
+import {ColumnDef, Pagination} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
 import CopyToClipboard from '../../components/values/actions/CopyToClipboard'
 import Value from '../../components/values/containers/Value'
@@ -21,39 +18,18 @@ import PlaceholderAction from '../../utils/PlaceholderAction'
 import DeleteProjectAction from './DeleteProjectAction'
 import ProjectsTableToolbarSelectActions from './ProjectsTableSelectToolbarActions'
 import ProjectsTableToolbarActions from './ProjectsTableToolbarActions'
-import projectsRoute from './projectsRoute'
 
-const useProject = () => {
-  const data = useRouteData(projectsRoute)
-  const {reload} = useRoute()
-  const projectData = useMemo(() => {
-    return Object.keys(data)
-      .filter((key) => key !== 'm_response')
-      .map((key) => data[key] as ProjectResponse)
-  }, [data])
-
-  useEffect(() => {
-    const hasPendingUpload = projectData.some(
-      (upload) => upload.process_status === 'pending',
-    )
-
-    if (hasPendingUpload) {
-      const intervalId = setInterval(() => {
-        reload()
-      }, 10000)
-
-      return () => clearInterval(intervalId)
-    }
-  }, [projectData, reload])
-
-  return projectData
+export type ProjectsResponse = {
+  data: ProjectResponse[]
+  pagination: Pagination
 }
 
-export default React.memo(function ProjectsTable() {
-  const {navigate, url} = useRoute()
+type ProjectsTableProps = {
+  data: ProjectsResponse
+}
 
-  const data = useProject()
-  const {isPage} = useSelect()
+export default React.memo(function ProjectsTable({data}: ProjectsTableProps) {
+  const navigate = useNavigate()
 
   const columns = useMemo<ColumnDef<ProjectResponse>[]>(
     () => [
@@ -106,7 +82,7 @@ export default React.memo(function ProjectsTable() {
 
   const rowContextMenuItems = useCallback(
     (row: ProjectResponse) => [
-      <MenuItem key='open' component={Link} to={url({path: row.upload_id})}>
+      <MenuItem key='open' component={Link} to={row.upload_id}>
         <ListItemIcon />
         <ListItemText>Open</ListItemText>
       </MenuItem>,
@@ -144,7 +120,7 @@ export default React.memo(function ProjectsTable() {
       </PlaceholderAction>,
       <DeleteProjectAction project={row} key='delete' />,
     ],
-    [url],
+    [],
   )
 
   return (
@@ -154,26 +130,19 @@ export default React.memo(function ProjectsTable() {
       getRowId={({upload_id: projectId}) => projectId as string}
       onRowClick={({upload_id: projectId}) => {
         if (typeof projectId === 'string') {
-          if (isPage) {
-            navigate({path: projectId})
-          } else {
-            navigate({path: `${projectId}/files`})
-          }
+          navigate({to: projectId})
         }
       }}
       columns={columns}
-      data={data}
-      rowContextMenuItems={isPage ? rowContextMenuItems : undefined}
+      data={data.data as ProjectResponse[]}
+      pagination={data.pagination as Pagination}
+      rowContextMenuItems={rowContextMenuItems}
       toolbarActions={(table) => {
         return <ProjectsTableToolbarActions table={table} />
       }}
-      toolbarSelectActions={
-        isPage
-          ? (table) => {
-              return <ProjectsTableToolbarSelectActions table={table} />
-            }
-          : undefined
-      }
+      toolbarSelectActions={(table) => {
+        return <ProjectsTableToolbarSelectActions table={table} />
+      }}
     />
   )
 })

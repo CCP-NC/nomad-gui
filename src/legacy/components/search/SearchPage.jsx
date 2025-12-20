@@ -54,7 +54,7 @@ const SearchPage = React.memo(({variant, header}) => {
             height: '100%',
             zIndex: 2,
             paddingTop: 0.5,
-            marginRight: 2.5
+            marginRight: 0
           }}
         >
           <SearchMenu />
@@ -65,13 +65,14 @@ const SearchPage = React.memo(({variant, header}) => {
           flexGrow: 1,
           height: '100%',
           width: '100%',
+          paddingLeft: variant === 'condensed' ? 'unset' : 2.5,
           overflowY: variant === 'condensed' ? 'unset' : 'scroll',
         }}
         onClick={() => setIsMenuOpen(false)}
       >
         <Box
           sx={{
-            marginRight: 2.5,
+            marginRight: variant === 'condensed' ? 'unset' : 2.5,
             paddingBottom: 3,
             paddingTop: 0.5,
           }}

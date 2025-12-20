@@ -1,35 +1,56 @@
 import {Box} from '@mui/material'
+import {useSuspenseQuery} from '@tanstack/react-query'
 
 import {PageTitle} from '../../components/page/Page'
-import useRoute from '../../components/routing/useRoute'
-import useRouteData from '../../components/routing/useRouteData'
+import useApi from '../../hooks/useApi'
 import usePermissions from '../../hooks/usePermissions'
-import {DirectoryResponse} from '../../models/graphResponseModels'
+import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
+import {getProjectFilesQuery, getProjectQuery} from '../../queries/queries'
+import {projectRoute} from '../../routeExports'
 import ProjectActions from './ProjectActions'
 import {ProjectFilePreview} from './ProjectFiles'
 import ProjectFilesTable from './ProjectFilesTable'
 import ProjectMetadataEditor from './ProjectMetadataEditor'
-import {projectOverviewRoute} from './projectRoute'
 
 export default function ProjectOverview() {
-  const data = useRouteData(projectOverviewRoute)
-  const route = useRoute()
-  const projectId = route.fullMatch[2].params.projectId
-  const hasReadme = Object.keys(data).includes('README.md')
+  const api = useApi()
+  const {projectId} = projectRoute.useParams()
+  const search = projectRoute.useSearch()
+  const {data: project} = useSuspenseQuery(getProjectQuery(api!, projectId))
+  const {data: files} = useSuspenseQuery(
+    getProjectFilesQuery(api!, projectId, '', search),
+  )
+  const hasReadme = Object.keys(files).includes('README.md')
   const {canWrite} = usePermissions()
 
   return (
     <>
       <PageTitle title='Project overview' />
       <Box sx={{mb: 4}}>
-        <ProjectMetadataEditor />
+        <ProjectMetadataEditor data={project as ProjectResponse} />
       </Box>
-      <ProjectActions projectId={projectId as string} canWrite={canWrite} />
-      <ProjectFilesTable
-        data={data as DirectoryResponse}
-        navigatePath={(path) => ['files', path]}
+      <ProjectActions
+        projectId={projectId}
+        path=''
+        project={project}
+        files={files}
+        canWrite={canWrite}
       />
-      {hasReadme && <ProjectFilePreview file='README.md' sx={{mt: 4}} />}
+      <ProjectFilesTable
+        path='files'
+        projectId={projectId}
+        data={files}
+        // This table navigates to the files page when a file or folder is opened
+        navigatePath={(path) => `files/${path}`}
+      />
+      {hasReadme && (
+        <ProjectFilePreview
+          projectId={projectId}
+          path={''}
+          file='README.md'
+          sx={{mt: 4}}
+        />
+      )}
     </>
   )
 }

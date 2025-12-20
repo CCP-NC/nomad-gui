@@ -1,15 +1,7 @@
 import {Box, Typography} from '@mui/material'
 import {Parameters, StoryFn} from '@storybook/react'
-import {cloneDeep} from 'lodash-es'
 import React, {useMemo, useState} from 'react'
-import {useAsync} from 'react-use'
 
-import appsRoute from '../../../pages/apps/appsRoute'
-import projectsRoute from '../../../pages/projects/projectsRoute'
-import {assert} from '../../../utils/utils'
-import MemoryRouter from '../../routing/MemoryRouter'
-import loader from '../../routing/loader'
-import useRoute from '../../routing/useRoute'
 import ContainerProps from '../containers/ContainerProps'
 import PropsProvider from './PropsProvider'
 
@@ -82,59 +74,6 @@ export function editorDecorator<Value>(
     )
   }
   return <Component />
-}
-
-/**
- * Creates a decorator that renders the story as the component of a route
- * with the given projectId and entryId. Uses a `MemoryRouter` to run
- * the whole app based on the synthetic API. The given ids have to exist
- * in the synthetic API data.
- *
- * This is useful for stories that require the routing to be setup.
- */
-export function createRouteDecorator(projectId: string, entryId: string) {
-  return function Story(Story: StoryFn) {
-    import.meta.env.VITE_USE_MOCKED_API_LATENCY_MS = 0
-
-    const state = useAsync(async () => {
-      const {httpWorker} = await import('../../../mocks/httpWorker')
-      await httpWorker.start({
-        onUnhandledRequest: () => {},
-      })
-    }, [])
-
-    function Component() {
-      const {isLoading} = useRoute()
-      if (isLoading) {
-        return <Typography>loading...</Typography>
-      }
-      return <Story />
-    }
-
-    const rootRoute = {
-      path: '',
-      children: [cloneDeep(projectsRoute), cloneDeep(appsRoute)],
-    }
-    const entryRoute = rootRoute?.children
-      ?.find((child) => child.path === 'projects')
-      ?.children?.find((child) => child.path === ':projectId')
-      ?.children?.find((child) => child.path === 'entries')
-      ?.children?.find((child) => child.path === ':entryId')
-    assert(entryRoute !== undefined, 'entryRoute not found')
-    entryRoute.component = Component
-
-    if (state.loading) {
-      return <Typography>loading...</Typography>
-    }
-
-    return (
-      <MemoryRouter
-        route={rootRoute}
-        loader={loader}
-        url={`/projects/${projectId}/entries/${entryId}`}
-      />
-    )
-  }
 }
 
 export default {}

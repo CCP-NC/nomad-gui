@@ -11,19 +11,23 @@ import {useCallback, useMemo, useState} from 'react'
 
 import ErrorBoundary from '../../components/misc/ErrorBoundary'
 import SplitButton from '../../components/misc/SplitButton'
-import useRoute from '../../components/routing/useRoute'
-import useRouteData from '../../components/routing/useRouteData'
 import {useNorthTools} from '../../hooks/useNorthTools'
 import {useTools} from '../../hooks/useTools'
 import {DirectoryResponse, FileResponse} from '../../models/graphResponseModels'
-import projectRoute from './projectRoute'
+
+interface OpenInNorthButtonProps extends ButtonGroupProps {
+  data: DirectoryResponse | FileResponse
+  path: string
+  projectId: string
+}
 
 export default function OpenInNorthButton({
+  data,
+  path,
+  projectId,
   ...buttonGroupProps
-}: ButtonGroupProps) {
-  const data = useRouteData<unknown, DirectoryResponse | FileResponse>()
-  const {rawFileUrl} = useRoute()
-  const {upload_id: projectId} = useRouteData(projectRoute)
+}: OpenInNorthButtonProps) {
+  const type = data.m_is
   const {data: tools} = useTools()
   const {
     launchTool,
@@ -39,8 +43,8 @@ export default function OpenInNorthButton({
 
   const options = useMemo(() => {
     const extensions: string[] = []
-    if (data.m_is == 'File') {
-      const extension = rawFileUrl.split('.').pop()
+    if (type === 'File') {
+      const extension = path.split('.').pop()
       if (extension) {
         extensions.push(extension)
       }
@@ -57,12 +61,11 @@ export default function OpenInNorthButton({
       }
     }
     return getToolsByExtensions([...new Set(extensions)])
-  }, [data, rawFileUrl, getToolsByExtensions])
+  }, [data, type, path, getToolsByExtensions])
 
   const handleClickLaunch = useCallback(
     async (toolName: string) => {
       const {state, uploadid_is_mounted} = await getStatus(toolName, projectId)
-      const path = rawFileUrl.replace(/^raw\//, '')
       if (state === 'stopped') {
         const {toolURL} = await launchTool(toolName, projectId)
         openTool(toolName, path, toolURL)
@@ -82,7 +85,7 @@ export default function OpenInNorthButton({
         setDialogToolName(toolName)
       }
     },
-    [projectId, rawFileUrl, getStatus, launchTool, openTool],
+    [projectId, path, getStatus, launchTool, openTool],
   )
 
   const buttons = useMemo(() => {
@@ -105,7 +108,6 @@ export default function OpenInNorthButton({
 
   const handleOpenTool = async (toolName: string) => {
     setDialogToolName('')
-    const path = rawFileUrl.replace(/^raw\//, '')
     openTool(toolName, path)
   }
 

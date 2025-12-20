@@ -1,16 +1,15 @@
 import {useMediaQuery, useTheme} from '@mui/material'
 import Box from '@mui/material/Box'
 import CssBaseline from '@mui/material/CssBaseline'
-import {PropsWithChildren, useEffect} from 'react'
+import {useEffect} from 'react'
 import 'react-pdf/dist/Page/AnnotationLayer.css'
 import 'react-pdf/dist/Page/TextLayer.css'
 
 import MainMenu from '../../components/app/MainMenu'
 import useAuth from '../../hooks/useAuth'
-import '../../legacy/tests/env'
 import DevToolsJsonViewer from '../devTools/DevToolsJsonViewer'
 import useDevTools from '../devTools/useDevTools'
-import Outlet from '../routing/Outlet'
+import {KeepAliveOutlet} from '../routing/KeepAliveOutlet'
 import {LoadingIndicator} from './LoadingIndicator'
 
 export function AuthDevTool() {
@@ -18,7 +17,7 @@ export function AuthDevTool() {
   return <DevToolsJsonViewer value={auth} />
 }
 
-export default function App({children}: PropsWithChildren) {
+export default function App() {
   const devTools = useDevTools()
   const theme = useTheme()
   const isSmallScreen = useMediaQuery(theme.breakpoints.down('lg'))
@@ -38,7 +37,9 @@ export default function App({children}: PropsWithChildren) {
         className={`${theme.palette.mode}-mode`}
       >
         {!isSmallScreen && <MainMenu />}
-        <Box sx={{flexGrow: 1, minWidth: 0}}>{children || <Outlet />}</Box>
+        <Box sx={{flexGrow: 1, minWidth: 0}}>
+          <KeepAliveOutlet />
+        </Box>
       </Box>
     </>
   )

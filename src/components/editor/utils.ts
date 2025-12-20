@@ -3,9 +3,17 @@ import {has, isEqual, isInteger, isNil, isObject, merge} from 'lodash-es'
 
 import {MSectionRequest} from '../../models/graphRequestModels'
 import {EntryMetadataResponse} from '../../models/graphResponseModels'
-import {mDefRequest} from '../../pages/entry/entryRoute'
 import {assert} from '../../utils/utils'
 import {LayoutItem} from '../layout/Layout'
+
+/**
+ * Default definition request.
+ */
+export const mDefRequest = {
+  m_request: {
+    directive: 'plain',
+  },
+}
 
 /**
  * Request for a full section.

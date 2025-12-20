@@ -1,4 +1,5 @@
 import {Box, Grid} from '@mui/material'
+import {useSuspenseQuery} from '@tanstack/react-query'
 import {useMemo, useState} from 'react'
 import {memo} from 'react'
 
@@ -9,9 +10,10 @@ import {NorthToolCard} from '../../components/north/NorthToolCard'
 import ToolsTable from '../../components/north/ToolsTable'
 import Page, {PageTitle} from '../../components/page/Page'
 import {TableActions} from '../../components/table/TableActions'
+import useApi from '../../hooks/useApi'
 import {Tool, useNorthTools} from '../../hooks/useNorthTools'
 import usePinned from '../../hooks/usePinned'
-import {useTools} from '../../hooks/useTools'
+import {getNORTHQuery, useTools} from '../../hooks/useTools'
 
 type PinnedToolsProps = {
   pinnedTools: Tool[]
@@ -34,7 +36,8 @@ function PinnedTools({pinnedTools, togglePinnedTool}: PinnedToolsProps) {
 }
 
 const NorthPage = memo(function NorthPage() {
-  const {data: tools} = useTools()
+  const api = useApi()
+  const {data: tools} = useSuspenseQuery(getNORTHQuery(api))
   useNorthTools(tools)
   const {pageVariant} = useSelect()
   const {data: allTools} = useTools()

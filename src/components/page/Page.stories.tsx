@@ -2,19 +2,18 @@ import {Box} from '@mui/material'
 import type {Meta, StoryObj} from '@storybook/react-vite'
 import {PropsWithChildren} from 'react'
 
-import Router from '../routing/Router'
 import Page from './Page'
 
 const meta = {
   title: 'components/page/Page',
   component: Page,
-  decorators: [
-    (Story) => (
-      <Box sx={{height: '100vh'}}>
-        <Router route={{path: '/*', component: () => <Story />}} />
-      </Box>
-    ),
-  ],
+  // decorators: [
+  //   (Story) => (
+  //     <Box sx={{height: '100vh'}}>
+  //       <Router route={{path: '/*', component: () => <Story />}} />
+  //     </Box>
+  //   ),
+  // ],
   parameters: {
     layout: 'fullscreen',
   },

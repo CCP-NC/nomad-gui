@@ -1,23 +1,27 @@
 import {Checkbox, FormControlLabel, FormGroup} from '@mui/material'
 import {useCallback} from 'react'
 
-import entryRoute from '../../pages/entry/entryRoute'
-import useRoute from '../routing/useRoute'
-import useSearch from '../routing/useSearch'
+import {useSearchState} from '../routing/useSearch'
+
+type PreviewSearch = {
+  preview?: boolean
+}
 
 export default function PreviewButton() {
-  const {navigate} = useRoute()
-  const {preview} = useSearch(entryRoute)
+  const [search, setSearch] = useSearchState<PreviewSearch>()
 
   const handlePreviewChange = useCallback(() => {
-    navigate({searchUpdates: {preview: preview ? undefined : true}})
-  }, [navigate, preview])
+    setSearch((prev) => ({
+      ...prev,
+      preview: prev.preview ? undefined : true,
+    }))
+  }, [setSearch])
 
   return (
     <FormGroup key='preview'>
       <FormControlLabel
         control={
-          <Checkbox checked={!!preview} onChange={handlePreviewChange} />
+          <Checkbox checked={!!search.preview} onChange={handlePreviewChange} />
         }
         label='Preview'
       />

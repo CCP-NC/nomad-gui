@@ -1,4 +1,5 @@
 import {Alert, Grid} from '@mui/material'
+import {useSuspenseQuery} from '@tanstack/react-query'
 import {useMemo, useState} from 'react'
 import {memo} from 'react'
 
@@ -6,8 +7,10 @@ import PinPlaceholder from '../../components/misc/PinPlaceholder'
 import SearchField from '../../components/misc/SearchField'
 import Page, {PageTitle} from '../../components/page/Page'
 import {TableActions} from '../../components/table/TableActions'
-import {AppModel, useApps} from '../../hooks/useApp'
+import useApi from '../../hooks/useApi'
+import {AppModel} from '../../hooks/useApp'
 import usePinned from '../../hooks/usePinned'
+import {getAppsQuery} from '../../queries/queries'
 import AppCard from './AppCard'
 import AppsTable from './AppsTable'
 
@@ -36,8 +39,9 @@ function PinnedApps(props: PinnedAppsProps) {
 }
 
 const AppsPage = memo(function AppsPage() {
+  const api = useApi()
+  const {data, isPending, error} = useSuspenseQuery(getAppsQuery(api))
   const [pinnedAppIds, togglePinnedApp] = usePinned('apps')
-  const {data, isPending, error} = useApps()
   const [globalFilter, setGlobalFilter] = useState<string>('')
 
   const appsArray = useMemo(() => Object.values(data || {}), [data])

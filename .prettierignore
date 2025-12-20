@@ -4,3 +4,4 @@ infra/
 build/
 src/legacy/*
 public/config.js
+src/routeTree.gen.ts

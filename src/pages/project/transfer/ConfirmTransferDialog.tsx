@@ -8,11 +8,10 @@ import {
 } from '@mui/material'
 import {Dispatch, SetStateAction} from 'react'
 
-import useRoute from '../../../components/routing/useRoute'
-import useRouteData from '../../../components/routing/useRouteData'
+import {useReload} from '../../../components/routing/useReload'
 import useApi, {useIsApiLoading} from '../../../hooks/useApi'
 import {useErrors} from '../../../legacy/components/errors'
-import projectRoute from '../projectRoute'
+import {projectRoute} from '../../../routeExports'
 
 interface ConfirmDialogProps {
   open: boolean
@@ -34,8 +33,8 @@ function ConfirmTransferProjectDialog({
   targetDeploymentUrl,
 }: ConfirmDialogProps) {
   const api = useApi()
-  const {reload} = useRoute()
-  const {upload_id: projectId} = useRouteData(projectRoute)
+  const reload = useReload()
+  const {projectId} = projectRoute.useParams()
   const [isLoading] = useIsApiLoading()
   const {raiseError} = useErrors()
 

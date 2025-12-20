@@ -1,8 +1,7 @@
-import {useEffect, useState} from 'react'
 import {vi} from 'vitest'
 
-import {UseDataResult} from '../../hooks/useData'
 import {MDefResponse, MSectionResponse} from '../../models/graphResponseModels'
+import * as useEntry from '../../pages/entry/EntryContext'
 import {
   Quantity,
   Section,
@@ -10,9 +9,7 @@ import {
   quantityMDef,
   subSectionMDef,
 } from '../../utils/metainfo'
-import {DefaultToObject, JSONObject} from '../../utils/types'
-import * as useDataForRoute from '../routing/useDataForRoute'
-import * as useRouteData from '../routing/useRouteData'
+import {JSONObject} from '../../utils/types'
 import {ArchiveChangeWithOldValue, allArchives, getArchive} from './useArchive'
 
 export type MockArchiveArgs = {
@@ -36,7 +33,7 @@ export function mockArchive({
   if (clearArchives) {
     allArchives.clear()
   }
-  const archive = getArchive(entryId)
+  const archive = getArchive(entryId, {entry_id: entryId})
   if (data) {
     archive.archive = data
     archive.loading = false
@@ -44,9 +41,9 @@ export function mockArchive({
     archive.loading = true
   }
   archive.changeStack.push(...changes)
-  vi.spyOn(useRouteData, 'default').mockReturnValue({
-    entry_id: entryId,
-  })
+  vi.spyOn(useEntry, 'default').mockReturnValue({
+    index: {entry_id: entryId},
+  } as unknown as useEntry.EntryContextProps)
   return archive
 }
 
@@ -56,37 +53,37 @@ export function mockArchive({
  * The `withLoading` parameter can be used to skip the second step and
  * make it always return without data and `loading` set to `true`.
  */
-export function mockDataForRoute<Response>(
-  mockedData: Response,
-  withLoading: boolean = false,
-) {
-  function useDataForRouteMocked({
-    onFetch,
-  }: useDataForRoute.UseDataForRouteParams<
-    unknown,
-    Response
-  >): UseDataResult<Response> {
-    const [data, setData] = useState<Response | undefined>(undefined)
-    useEffect(() => {
-      if (withLoading) {
-        return
-      }
-      onFetch?.(mockedData as DefaultToObject<Response>, {})
-      setData(mockedData)
-    }, [setData, onFetch])
-    return {
-      data: data as DefaultToObject<Response>,
-      loading: data === undefined,
-      fetch: vi.fn(),
-    }
-  }
+// export function mockDataForRoute<Response>(
+//   mockedData: Response,
+//   withLoading: boolean = false,
+// ) {
+//   function useDataForRouteMocked({
+//     onFetch,
+//   }: useDataForRoute.UseDataForRouteParams<
+//     unknown,
+//     Response
+//   >): UseDataResult<Response> {
+//     const [data, setData] = useState<Response | undefined>(undefined)
+//     useEffect(() => {
+//       if (withLoading) {
+//         return
+//       }
+//       onFetch?.(mockedData as DefaultToObject<Response>, {})
+//       setData(mockedData)
+//     }, [setData, onFetch])
+//     return {
+//       data: data as DefaultToObject<Response>,
+//       loading: data === undefined,
+//       fetch: vi.fn(),
+//     }
+//   }
 
-  vi.spyOn(useDataForRoute, 'default').mockImplementation(
-    useDataForRouteMocked as (
-      args: useDataForRoute.UseDataForRouteParams,
-    ) => UseDataResult<unknown>,
-  )
-}
+//   vi.spyOn(useDataForRoute, 'default').mockImplementation(
+//     useDataForRouteMocked as (
+//       args: useDataForRoute.UseDataForRouteParams,
+//     ) => UseDataResult<unknown>,
+//   )
+// }
 
 /**
  * Recursively adds `m_def`s to the given response. Based on the data

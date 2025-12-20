@@ -1,25 +1,22 @@
 import {Box, Button, Paper, Tooltip} from '@mui/material'
+import {useSuspenseQuery} from '@tanstack/react-query'
+import {Link} from '@tanstack/react-router'
 
 import FilePreview from '../../components/fileviewer/FilePreview'
 import {GoToIcon} from '../../components/misc/icons'
-import useSelect from '../../components/navigation/useSelect'
 import {PageTitle} from '../../components/page/Page'
-import Link from '../../components/routing/Link'
-import useRoute from '../../components/routing/useRoute'
-import useRouteData from '../../components/routing/useRouteData'
+import {getRawFileUrl} from '../../components/routing/utils'
 import {TableActions} from '../../components/table/TableActions'
-import {
-  DirectoryResponse,
-  FileResponse,
-  MIs1,
-  Size1,
-} from '../../models/graphResponseModels'
+import useApi from '../../hooks/useApi'
+import usePermissions from '../../hooks/usePermissions'
+import {FileResponse, MIs1, Size1} from '../../models/graphResponseModels'
+import {getProjectFilesQuery, getProjectQuery} from '../../queries/queries'
+import {projectFilesRoute} from '../../routeExports'
 import {SxProps} from '../../utils/types'
 import OpenInNorthButton from './OpenInNorthButton'
 import ProjectActions from './ProjectActions'
 import ProjectFilesDownload from './ProjectFilesDownload'
 import ProjectFilesTable from './ProjectFilesTable'
-import projectRoute, {filesRoute} from './projectRoute'
 
 export interface FileResponseWithName extends FileResponse {
   name: string
@@ -32,13 +29,18 @@ export interface DirectoryResponseWithName {
 }
 
 export type ProjectFilePreviewProps = {
+  projectId: string
+  path: string
   file?: string
 } & SxProps
 
-export function ProjectFilePreview({file, sx = {}}: ProjectFilePreviewProps) {
-  const {rawFileUrl} = useRoute(filesRoute)
-  const {upload_id: projectId} = useRouteData(projectRoute)
-
+export function ProjectFilePreview({
+  projectId,
+  path,
+  file,
+  sx = {},
+}: ProjectFilePreviewProps) {
+  const rawFileUrl = getRawFileUrl(path)
   const relativeFileUrl = file
     ? `/uploads/${projectId}/${rawFileUrl}${rawFileUrl.endsWith('/') ? '' : '/'}${encodeURIComponent(file)}`
     : `/uploads/${projectId}/${rawFileUrl}`
@@ -51,47 +53,54 @@ export function ProjectFilePreview({file, sx = {}}: ProjectFilePreviewProps) {
 }
 
 export default function ProjectFiles() {
-  const data = useRouteData<unknown, DirectoryResponse | FileResponse>()
-  const {path, url} = useRoute()
-  const {upload_id: projectId} = useRouteData(projectRoute)
-  const {isPage} = useSelect()
-  const hasReadme = Object.keys(data).includes('README.md')
-
-  const primaryActions = [<OpenInNorthButton key={'north'} />]
+  const api = useApi()
+  const {projectId, _splat} = projectFilesRoute.useParams()
+  const path = _splat || ''
+  const search = projectFilesRoute.useSearch()
+  const {data: project} = useSuspenseQuery(getProjectQuery(api!, projectId))
+  const {data: files} = useSuspenseQuery(
+    getProjectFilesQuery(api!, projectId, path, search),
+  )
+  const {canWrite} = usePermissions()
+  const hasReadme = Object.keys(files).includes('README.md')
+  const type = files.m_is
+  const primaryActions = (
+    <OpenInNorthButton path={path} data={files} projectId={projectId} />
+  )
 
   const secondaryActions = (
     <Box sx={{display: 'flex', flexDirection: 'row', gap: 1}}>
-      {data.entry && (
+      {files.entry && (
         <Button
           variant='contained'
           component={Link}
-          to={url({
-            path: `/projects/${projectId}/entries/${
-              (data as FileResponse).entry?.entry_id
-            }`,
-          })}
+          to={`/projects/${projectId}/entries/${(files as FileResponse).entry?.entry_id}`}
           endIcon={<GoToIcon />}
         >
           Go to Entry
         </Button>
       )}
-      {data.m_is === 'File' && (
+      {type === 'File' && (
         <Tooltip title={'Download file'}>
-          <ProjectFilesDownload data-testid='download-file-or-folder' />
+          <ProjectFilesDownload
+            path={path}
+            type={type}
+            data-testid='download-file-or-folder'
+          />
         </Tooltip>
       )}
     </Box>
   )
 
-  if (data.m_is === 'File') {
+  if (type === 'File') {
     return (
       <>
         <TableActions
           title={path}
-          primaryActions={isPage && primaryActions}
-          secondaryActions={isPage && secondaryActions}
+          primaryActions={primaryActions}
+          secondaryActions={secondaryActions}
         />
-        <ProjectFilePreview />
+        <ProjectFilePreview projectId={projectId} path={path} />
       </>
     )
   }
@@ -99,12 +108,24 @@ export default function ProjectFiles() {
   return (
     <>
       <ProjectActions
+        path={path}
+        projectId={projectId}
+        files={files}
+        project={project}
         title={<PageTitle title='Project files' sx={{mt: 0, mb: 0}} />}
+        canWrite={canWrite}
       >
         {secondaryActions}
       </ProjectActions>
-      <ProjectFilesTable data={data} />
-      {hasReadme && <ProjectFilePreview file={`README.md`} sx={{mt: 4}} />}
+      <ProjectFilesTable projectId={projectId} data={files} path={path} />
+      {hasReadme && (
+        <ProjectFilePreview
+          projectId={projectId}
+          path=''
+          file={`README.md`}
+          sx={{mt: 4}}
+        />
+      )}
     </>
   )
 }

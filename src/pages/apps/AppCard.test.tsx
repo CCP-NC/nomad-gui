@@ -1,30 +1,15 @@
 import userEvent from '@testing-library/user-event'
-import {PropsWithChildren} from 'react'
 import {vi} from 'vitest'
 
-import Router from '../../components/routing/Router'
-import {Route} from '../../components/routing/types'
-import {createMatchMedia, render, screen} from '../../utils/test.helper'
+import {
+  createMatchMedia,
+  render,
+  renderWithRouter,
+  screen,
+} from '../../utils/test.helper'
 import AppCard, {AppCardProps} from './AppCard'
 
-export const renderOptions = {
-  wrapper: ({children}: PropsWithChildren) => {
-    const recursiveRoute: Route = {
-      routeId: 'id',
-      path: ':id',
-      component: () => children,
-    }
-    recursiveRoute.children = [recursiveRoute]
-    const route = {
-      routeId: 'root',
-      path: '',
-      children: [recursiveRoute],
-    }
-    return <Router route={route} />
-  },
-}
-
-const appProps: AppCardProps = {
+const defaultProps: AppCardProps = {
   app: {
     label: 'Test app',
     description: 'Test app description',
@@ -37,19 +22,21 @@ const appProps: AppCardProps = {
 
 describe('AppCard', async () => {
   it('renders all information correctly', async () => {
-    render(<AppCard {...appProps} />, renderOptions)
+    await renderWithRouter(<AppCard {...defaultProps} />)
     screen.getByText('Test app')
     screen.getByText('Test app description')
   })
   it('disables about button if readme not available', async () => {
     render(
-      <AppCard {...{...appProps, app: {...appProps.app, readme: undefined}}} />,
-      renderOptions,
+      <AppCard
+        {...{...defaultProps, app: {...defaultProps.app, readme: undefined}}}
+      />,
     )
     expect(screen.getByRole('button', {name: /about/i})).toBeDisabled()
   })
   it('opens/closes readme correctly', async () => {
-    render(<AppCard {...appProps} />, renderOptions)
+    await renderWithRouter(<AppCard {...defaultProps} />)
+    screen.getByText('Test app')
     const text = 'This is a readme.'
     await userEvent.click(screen.getByRole('button', {name: /about/i}))
     expect(screen.getByText(text)).toBeInTheDocument()
@@ -57,7 +44,8 @@ describe('AppCard', async () => {
     expect(screen.queryByText(text)).not.toBeInTheDocument()
   })
   it('opens/close config correctly', async () => {
-    render(<AppCard {...appProps} />, renderOptions)
+    await renderWithRouter(<AppCard {...defaultProps} />)
+    screen.getByText('Test app')
     window.matchMedia = vi.fn(createMatchMedia(500))
     const text = '"test-app-path"'
     await userEvent.click(screen.getByRole('button', {name: /config/i}))
@@ -70,10 +58,10 @@ describe('AppCard', async () => {
     [false, 'Pin app'],
   ])('handles pinning correctly', async (pinned, tooltip) => {
     const onPin = vi.fn()
-    render(
-      <AppCard {...appProps} pinned={pinned} onPin={onPin} />,
-      renderOptions,
+    await renderWithRouter(
+      <AppCard {...defaultProps} pinned={pinned} onPin={onPin} />,
     )
+    screen.getByText('Test app')
     await userEvent.hover(screen.getByRole('button', {name: /pin/i}))
     const tip = await screen.findByRole('tooltip')
     expect(tip.textContent).toBe(tooltip)

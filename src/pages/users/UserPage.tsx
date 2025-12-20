@@ -1,20 +1,24 @@
 import {Button} from '@mui/material'
+import {useSuspenseQuery} from '@tanstack/react-query'
+import {useNavigate} from '@tanstack/react-router'
 
 import UserCard from '../../components/cards/UserCard'
 import Page, {PageTitle} from '../../components/page/Page'
-import useRoute from '../../components/routing/useRoute'
-import useRouteData from '../../components/routing/useRouteData'
 import {TableActions} from '../../components/table/TableActions'
+import useApi from '../../hooks/useApi'
 import useAuth from '../../hooks/useAuth'
-import {userRoute} from './usersRoutes'
+import {getUserQuery} from '../../queries/queries'
+import {userRoute} from '../../routeExports'
 
-export default function GroupPage() {
-  const user = useRouteData(userRoute)
-  const {navigate} = useRoute()
+export default function UserPage() {
+  const api = useApi()
+  const navigate = useNavigate()
+  const {userId} = userRoute.useParams()
+  const {data} = useSuspenseQuery(getUserQuery(api!, userId))
   const {isAuthenticated} = useAuth()
 
   const settingsLink = isAuthenticated && (
-    <Button variant='contained' onClick={() => navigate({path: '/settings'})}>
+    <Button variant='contained' onClick={() => navigate({to: '/settings'})}>
       To My Settings
     </Button>
   )
@@ -22,10 +26,10 @@ export default function GroupPage() {
   return (
     <Page>
       <TableActions
-        title={<PageTitle>User: {user.name}</PageTitle>}
+        title={<PageTitle>User: {data.name}</PageTitle>}
         secondaryActions={[settingsLink]}
       />
-      <UserCard user={user} />
+      <UserCard user={data} />
     </Page>
   )
 }

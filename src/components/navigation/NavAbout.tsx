@@ -1,29 +1,24 @@
 import {Box, Button, Stack, Typography} from '@mui/material'
+import {Link} from '@tanstack/react-router'
 import {PropsWithChildren, ReactNode} from 'react'
 
-import Link from '../../components/routing/Link'
 import {ArrowBackIcon} from '../misc/icons'
 import Text from '../values/primitives/Text'
-import useSelect from './useSelect'
 
 export type NavAboutProps = {
   label: string
   title?: string
-  overviewUrl?: string
-  selectUrl?: string
+  to?: string
   icon?: ReactNode
 } & PropsWithChildren
 
 export default function NavAbout({
   label,
   title,
-  overviewUrl,
-  selectUrl,
+  to,
   children,
   icon,
 }: NavAboutProps) {
-  const {isPage} = useSelect()
-
   return (
     <Box
       sx={{
@@ -61,14 +56,14 @@ export default function NavAbout({
       >
         {children}
       </Box>
-      {overviewUrl && selectUrl && (
+      {to && (
         <Button
           sx={{marginTop: 2}}
           startIcon={<ArrowBackIcon />}
           component={Link}
-          to={isPage ? overviewUrl : selectUrl}
+          to={to}
           variant='text'
-        >{`go to ${label}${isPage ? ' overview' : ''}`}</Button>
+        >{`go to ${label}`}</Button>
       )}
     </Box>
   )

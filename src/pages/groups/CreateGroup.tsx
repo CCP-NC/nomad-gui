@@ -8,9 +8,9 @@ import {
   DialogTitle,
   TextField,
 } from '@mui/material'
+import {useNavigate} from '@tanstack/react-router'
 import {useState} from 'react'
 
-import useRoute from '../../components/routing/useRoute'
 import useApi from '../../hooks/useApi'
 import useAuth from '../../hooks/useAuth'
 import {RestUserGroup, RestUserGroupEdit} from '../../models/groupTypes'
@@ -18,7 +18,7 @@ import {RestUserGroup, RestUserGroupEdit} from '../../models/groupTypes'
 export default function CreateGroup() {
   const api = useApi()
   const {user} = useAuth()
-  const {navigate} = useRoute()
+  const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const [groupName, setGroupName] = useState('')
   const [error, setError] = useState('')
@@ -55,7 +55,7 @@ export default function CreateGroup() {
       if (response) {
         const groupId = (response as RestUserGroup).group_id
         handleClose()
-        navigate({path: `/groups/${groupId}`})
+        navigate({to: `/groups/${groupId}`})
       }
     } catch {
       setError('An error occurred while creating the group.')

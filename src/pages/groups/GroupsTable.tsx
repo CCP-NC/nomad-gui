@@ -1,7 +1,6 @@
+import {useNavigate} from '@tanstack/react-router'
 import {useMemo} from 'react'
 
-import useRoute from '../../components/routing/useRoute'
-import useRouteData from '../../components/routing/useRouteData'
 import {ColumnDef} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
 import Id from '../../components/values/primitives/Id'
@@ -11,7 +10,6 @@ import {
   GraphUserGroupResponse,
   userGroupMemberRoleOptions,
 } from '../../models/groupTypes'
-import groupsRoute from './groupsRoute'
 
 function getUserRole(
   graphGroup: GraphUserGroupResponse,
@@ -20,18 +18,9 @@ function getUserRole(
   return graphGroup.members_info?.find((m) => m.user_id == userId)?.role
 }
 
-export default function GroupsTable() {
+export default function GroupsTable({data}: {data: GraphUserGroupResponse[]}) {
+  const navigate = useNavigate()
   const {user} = useAuth()
-  const {navigate} = useRoute()
-  const data = useRouteData(groupsRoute)
-
-  const tableData = useMemo(
-    () =>
-      Object.keys(data)
-        .filter((key) => key !== 'm_response')
-        .map((key) => data[key] as GraphUserGroupResponse),
-    [data],
-  )
 
   const columns = useMemo<ColumnDef<GraphUserGroupResponse>[]>(
     () => [
@@ -85,10 +74,10 @@ export default function GroupsTable() {
       entityLabel='group'
       getRowId={(data) => data.group_id as string}
       onRowClick={(data) => {
-        navigate({path: data.group_id})
+        navigate({to: data.group_id})
       }}
       columns={columns}
-      data={tableData}
+      data={data}
     />
   )
 }

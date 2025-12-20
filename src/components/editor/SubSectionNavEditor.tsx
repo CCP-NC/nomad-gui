@@ -1,11 +1,9 @@
 import {Box, IconButton, Skeleton, Theme, Typography} from '@mui/material'
+import {Link, useNavigate, useParams} from '@tanstack/react-router'
 import {useCallback, useMemo} from 'react'
 import {atom, useRecoilState} from 'recoil'
 
-import Link from '../../components/routing/Link'
 import {MSectionResponse} from '../../models/graphResponseModels'
-import {appEntryRoute} from '../../pages/apps/appsRoute'
-import entryRoute from '../../pages/entry/entryRoute'
 import {SubSection as SubSectionDefinition} from '../../utils/metainfo'
 import {assert, splice} from '../../utils/utils'
 import {ArchiveProperty, useArchiveProperty} from '../archive/useArchive'
@@ -14,8 +12,6 @@ import {showArchiveProperty} from '../archive/utils'
 import {LayoutItem} from '../layout/Layout'
 import {AddCircleIcon, RemoveIcon} from '../misc/icons'
 import NavItem from '../navigation/NavItem'
-import {routesEqual} from '../routing/normalizeRoute'
-import useRoute from '../routing/useRoute'
 import {AbstractProperty, getLabel} from './PropertyEditor'
 
 const expandedSectionsState = atom({
@@ -34,29 +30,14 @@ function SubSectionNavComponent({
   editable?: boolean
   forceExpand?: boolean
 }) {
-  const {url, navigate, fullMatch} = useRoute()
+  const navigate = useNavigate()
+  const {_splat: archivePath} = useParams({strict: false})
   const {value, getDefinition, change, path} = property
   const definition = useMemo(() => getDefinition(), [getDefinition])
   const repeats = definition?.repeats
   const [expandedSections, setExpandedSections] = useRecoilState(
     expandedSectionsState,
   )
-
-  const entryRouteIndex = useMemo(() => {
-    const entryRouteIndex = fullMatch.findIndex((part) =>
-      routesEqual(part.route, entryRoute),
-    )
-    const appEntryRouteIndex = fullMatch.findIndex((part) =>
-      routesEqual(part.route, appEntryRoute),
-    )
-    return entryRouteIndex === -1 ? appEntryRouteIndex : entryRouteIndex
-  }, [fullMatch])
-
-  const archivePath =
-    fullMatch
-      .filter((part, index) => index <= entryRouteIndex)
-      .map((part) => part.path)
-      .join('/') + '/archive'
   const sectionPath = `${archivePath}/${path}`
   const expanded = expandedSections.has(sectionPath)
 
@@ -104,7 +85,7 @@ function SubSectionNavComponent({
       } else {
         change('upsert', newSubSectionData)
       }
-      navigate({path: path})
+      navigate({to: path})
     },
     [repeats, change, value, getDefinition, navigate],
   )
@@ -138,7 +119,7 @@ function SubSectionNavComponent({
         onSelect={
           subSections.length == 1
             ? () => {
-                navigate({path: `${sectionPath}/0`})
+                navigate({to: `../${path}/0`})
               }
             : handleExpand
         }
@@ -184,7 +165,7 @@ function SubSectionNavComponent({
                   expandable={false}
                   expanded={false}
                   component={Link}
-                  to={url({path: `${archivePath}/${path}/${index}`})}
+                  to={`../${path}/${index}`}
                   actions={
                     editable && (
                       <IconButton
@@ -219,7 +200,7 @@ function SubSectionNavComponent({
       expandable={false}
       expanded={false}
       component={Link}
-      to={url({path: sectionPath})}
+      to={`../${path}`}
       variant='wide'
       sx={{my: -1}}
       actions={

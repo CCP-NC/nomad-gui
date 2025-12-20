@@ -1,4 +1,5 @@
-import useEntryRouteData from '../../../pages/entry/useEntryRouteData'
+import {useParams} from '@tanstack/react-router'
+
 import {SectionSelectOptions} from '../../navigation/useSelect'
 import Reference, {DynamicReferenceProps, ReferenceProps} from './Reference'
 
@@ -15,14 +16,14 @@ export default function SectionReference({
   sectionDefinition,
   ...referenceProps
 }: SectionReferenceProps) {
-  const {upload_id: projectId, entry_id} = useEntryRouteData()
+  const {projectId, entryId} = useParams({strict: false})
 
   const selectOptions = {
     entity: 'section',
     sectionDefinition,
   } satisfies SectionSelectOptions
 
-  const initialPath = `/projects/${projectId}/entries/${entry_id}/archive`
+  const initialPath = `/projects/${projectId}/entries/${entryId}/archive`
 
   return (
     <Reference

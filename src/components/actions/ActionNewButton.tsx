@@ -1,16 +1,15 @@
 import {Button} from '@mui/material'
-
-import useRoute from '../routing/useRoute'
+import {useNavigate} from '@tanstack/react-router'
 
 function ActionNewButton() {
-  const {navigate} = useRoute()
-
-  const handleCreate = () => {
-    navigate({path: 'new'})
-  }
+  const navigate = useNavigate()
 
   return (
-    <Button variant='contained' color='primary' onClick={handleCreate}>
+    <Button
+      variant='contained'
+      color='primary'
+      onClick={() => navigate({to: '/actions/new'})}
+    >
       New action
     </Button>
   )

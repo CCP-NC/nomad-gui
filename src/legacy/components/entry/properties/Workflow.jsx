@@ -20,7 +20,7 @@ import PropTypes from 'prop-types'
 import * as d3 from 'd3'
 import { FormControl, IconButton, TextField, Tooltip, InputAdornment, Stack } from '@mui/material'
 import { makeStyles } from '@mui/styles'
-import useRoute from '../../../../components/routing/useRoute'
+import {useNavigate} from '@tanstack/react-router'
 import { isPlainObject } from 'lodash-es'
 import { resolveInternalRef, createEntryUrl } from '../../../utils'
 import { apiBase } from '../../../config'
@@ -326,7 +326,7 @@ const Graph = React.memo(({
   }) => {
   const styles = useStyles()
   const svgRef = useRef()
-  const { navigate } = useRoute()
+  const navigate = useNavigate()
   const asyncError = useAsyncError()
   const {width, height, ref} = useResizeDetector()
   const finalLayout = useMemo(() => {
@@ -1051,7 +1051,7 @@ const Graph = React.memo(({
           if (!d.path) return
           const base = `/uploads/${d.uploadId}/entries/${d.entryId}`
           const path = isWorkflow(d) || isRoot(d) ? base : `${base}/archive${d.path.startsWith('/') ? '' : '/'}${d.path}`
-          navigate({path: path})
+          navigate({to: path})
         })
         .on('mouseenter', (event, d) => {
           if (!d.type || !d.parent) return

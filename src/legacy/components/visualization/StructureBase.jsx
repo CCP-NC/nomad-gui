@@ -39,9 +39,7 @@ import {
   GetAppIcon,
   MoreVertIcon,
   ReplayIcon,
-  ViewListIcon,
 } from '../../../components/misc/icons'
-import useRoute from '../../../components/routing/useRoute'
 import {Action, Actions} from '../Actions'
 import {withErrorHandler, withWebGLErrorHandler} from '../ErrorHandler'
 import {
@@ -124,13 +122,11 @@ const StructureBase = React.memo(({
   disableFileDownload,
   entryId,
   path,
-  m_path,
   'data-testid': testID,
   children}
 ) => {
   const [anchorEl, setAnchorEl] = React.useState(null)
   const [systemAnchorEl, setSystemAnchorEl] = React.useState(null)
-  const {navigate} = useRoute()
   const open = Boolean(anchorEl)
   const styles = useStyles(classes)
   const downloadDisabled = isNil(entryId) || isNil(path) || disableFileDownload
@@ -238,13 +234,6 @@ const StructureBase = React.memo(({
             <Action tooltip='Capture image' onClick={takeScreencapture}>
               <CameraAltIcon/>
             </Action>
-            {m_path &&
-              <Action tooltip='View data in the archive' onClick={() => { navigate({
-                path: m_path,
-              }) }}>
-                <ViewListIcon/>
-              </Action>
-            }
             <Action tooltip='Options' onClick={openMenu}>
               <MoreVertIcon/>
             </Action>

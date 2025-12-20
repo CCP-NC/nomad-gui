@@ -1,0 +1,374 @@
+import {getArchive} from '../components/archive/useArchive'
+import {parseSectionPath} from '../components/archive/utils'
+import {getRequired} from '../components/editor/utils'
+import {defaultPagination} from '../components/routing/usePagination'
+import {Api, RequestBody} from '../hooks/ApiContext'
+import {ActionResponse, ActionSchema} from '../hooks/useActions'
+import {AppApiModel, AppModel} from '../hooks/useApp'
+import {Filter} from '../legacy/components/search/Filter'
+import {defaultFilterData} from '../legacy/components/search/FilterRegistry'
+import {
+  DirectoryRequest,
+  EntryRequest,
+  MSectionRequest,
+} from '../models/graphRequestModels'
+import {
+  DirectoryResponse,
+  EntryMetadataResponse,
+  EntryResponse,
+  FileResponse,
+  GraphResponse,
+  MSectionResponse,
+  UploadResponse,
+  UserResponse,
+} from '../models/graphResponseModels'
+import {GraphUserGroupResponse} from '../models/groupTypes'
+import {ProcessingLog} from '../pages/entry/EntryLogs'
+import {ProjectsResponse} from '../pages/projects/ProjectsTable'
+import {GroupsSearch} from '../routes/groups'
+import {ProjectsSearch} from '../routes/projects'
+import {ProjectFilesSearch} from '../routes/projects/$projectId/files/$'
+import {JSONObject} from '../utils/types'
+
+const longStaleTime = 30 * 24 * 60 * 60 * 1000 // Month
+const shortStaleTime = 30 * 1000 // 30 seconds
+
+export function getProjectsQuery(api: Api, search: ProjectsSearch) {
+  return {
+    queryKey: ['projects', search],
+    staleTime: shortStaleTime,
+    queryFn: () => {
+      // TODO: There is probably a cleaner way to do this.
+      const params = new URLSearchParams()
+      if (search.order_by) params.append('order_by', search.order_by)
+      if (search.order) params.append('order', search.order)
+      if (search.page) params.append('page', String(search.page))
+      if (search.page_size) params.append('page_size', String(search.page_size))
+      if (search.owned) params.append('owned', String(search.owned))
+      const queryString = params.toString()
+      return api.get<ProjectsResponse>(
+        `uploads${queryString ? `?${queryString}` : ''}`,
+      )
+    },
+  }
+}
+
+export function getEntryQuery(api: Api, entryId: string) {
+  return {
+    queryKey: ['entry', entryId],
+    staleTime: shortStaleTime,
+    queryFn: () => {
+      const required = getRequired()
+      return api.get<JSONObject>(
+        `entries/${entryId}?${required.exclude.map((name) => `exclude=${name}`).join('&')}`,
+      )
+    },
+    select: (data: JSONObject) => data.data as EntryMetadataResponse,
+  }
+}
+
+export function getProjectQuery(api: Api, projectId: string) {
+  return {
+    queryKey: ['project', projectId],
+    staleTime: shortStaleTime,
+    queryFn: () =>
+      api.graph({
+        uploads: {
+          [projectId]: {
+            errors: '*',
+            upload_id: '*',
+            upload_name: '*',
+            process_status: '*',
+            published: '*',
+            publish_time: '*',
+            with_embargo: '*',
+            embargo_length: '*',
+            license: '*',
+            upload_create_time: '*',
+            complete_time: '*',
+            main_author: {name: '*', user_id: '*'},
+            coauthors: '*',
+            reviewers: '*',
+            coauthor_groups: '*',
+            reviewer_groups: '*',
+            writers: '*',
+            writer_groups: '*',
+            viewers: '*',
+            viewer_groups: '*',
+            process_running: '*',
+            current_process: '*',
+          },
+        },
+      }),
+    select: (data: GraphResponse) =>
+      data?.uploads?.[projectId] as UploadResponse,
+  }
+}
+
+export function getProjectFilesQuery(
+  api: Api,
+  projectId: string,
+  path: string,
+  search: ProjectFilesSearch,
+) {
+  const segments = path ? path.split('/').filter(Boolean) : []
+
+  const createRequest = (isLeaf: boolean): DirectoryRequest => ({
+    m_request: {
+      directive: isLeaf ? 'resolved' : 'plain',
+      pagination: isLeaf
+        ? {...defaultPagination, ...search}
+        : {page_size: 1, page: 1},
+      depth: 1,
+    },
+  })
+
+  const request = segments.reduceRight<DirectoryRequest>(
+    (acc, segment, index) => {
+      const isLeaf = index === segments.length - 1
+      const segmentRequest = isLeaf ? acc : createRequest(false)
+      if (!isLeaf) {
+        segmentRequest[segment] = acc
+      }
+      return isLeaf ? {[segment]: acc} : segmentRequest
+    },
+    createRequest(true),
+  )
+
+  return {
+    queryKey: ['project', 'files', projectId, path, search],
+    staleTime: shortStaleTime,
+    queryFn: () =>
+      api?.graph({
+        uploads: {
+          [projectId]: {
+            files: request,
+          },
+        },
+      }),
+    select: (data: GraphResponse) => {
+      let files = (data?.uploads?.[projectId] as UploadResponse).files!
+      for (const segment of segments) {
+        files = files?.[segment] as typeof files
+      }
+      return files as DirectoryResponse | FileResponse
+    },
+  }
+}
+
+export function getArchiveQuery(api: Api, entryId: string, path?: string) {
+  return {
+    queryKey: ['archive', entryId, path],
+    staleTime: shortStaleTime,
+    queryFn: async () => {
+      const request: MSectionRequest = {}
+      let currentLevel: MSectionRequest = request
+      const parts = parseSectionPath(`archive${path === '' ? '' : `/${path}`}`)
+
+      for (let iPart = 0; iPart < parts.length; iPart++) {
+        const part = parts[iPart]
+        const isLastPart = iPart === parts.length - 1
+        const iRequest: MSectionRequest = {
+          m_request: {
+            directive: 'plain',
+            ...(isLastPart && {include_definition: 'both'}),
+            depth: isLastPart ? 2 : 1,
+          },
+          m_def: {
+            m_request: {
+              directive: 'plain', // The 'plain' directive is not enough for resolving all definitions
+            },
+          },
+        }
+        currentLevel[part.name] = iRequest
+        currentLevel = iRequest
+      }
+
+      // If the request has already been made, we avoid redundant API calls
+      // const archive = getArchive(entryId as string, {entry_id: entryId as string})
+      // const requestMade = archive.hasRequestBeenMade(
+      //   request.archive as MSectionRequest,
+      // )
+      // if (requestMade) return
+
+      const response = await api?.graph({
+        entries: {
+          [entryId]: request as EntryRequest,
+        },
+      })
+
+      const archive = getArchive(entryId as string, {
+        entry_id: entryId as string,
+      })
+      const archiveResponse = (response?.entries?.[entryId] as EntryResponse)
+        ?.archive as EntryResponse
+      const archiveRequest = request['archive'] as EntryResponse
+      try {
+        archive.startUpdate(archiveRequest as MSectionRequest)
+        archive.commitUpdate(archiveResponse as MSectionResponse, response)
+      } catch (e) {
+        archive.abortUpdate()
+        throw e
+      }
+
+      return response
+    },
+  }
+}
+
+export function getEntryLogsQuery(api: Api, entryId: string) {
+  return {
+    queryKey: ['logs'],
+    staleTime: shortStaleTime,
+    queryFn: () =>
+      api?.graph({entries: {[entryId]: {archive: {processing_logs: '*'}}}}),
+    select: (data: GraphResponse) =>
+      (data?.entries?.[entryId] as EntryResponse)?.archive
+        ?.processing_logs as ProcessingLog[],
+  }
+}
+
+export function getGroupsQuery(api: Api, search: GroupsSearch) {
+  return {
+    queryKey: ['groups', search],
+    staleTime: shortStaleTime,
+    queryFn: () => {
+      // TODO: There is probably a cleaner way to do this.
+      const params = new URLSearchParams()
+      if (search.order_by) params.append('order_by', search.order_by)
+      if (search.order) params.append('order', search.order)
+      if (search.page) params.append('page', String(search.page))
+      if (search.user_id) params.append('user_id', String(search.user_id))
+      const queryString = params.toString()
+      return api.get(`groups${queryString ? `?${queryString}` : ''}`)
+    },
+    select: (data: JSONObject) => data.data as GraphUserGroupResponse[],
+  }
+}
+
+export function getActionSchemasQuery(api: Api) {
+  return {
+    queryKey: ['action-schema'],
+    staleTime: longStaleTime,
+    // NOTE: the url must have a trailing slash to avoid redirection which causes
+    // HTTP/HTTPS mixed content issues
+    queryFn: () => api?.get('actions/schemas') as Promise<Array<ActionSchema>>,
+  }
+}
+
+export function getActionInstanceQuery(api: Api, instanceId: string) {
+  return {
+    queryKey: ['action-instance', instanceId],
+    staleTime: shortStaleTime,
+    queryFn: () => api?.get(`actions/${instanceId}`) as Promise<ActionResponse>,
+  }
+}
+
+export function getUserQuery(api: Api, userId: string) {
+  return {
+    queryKey: ['users', userId],
+    staleTime: shortStaleTime,
+    queryFn: () => {
+      return api.graph({
+        users: {
+          [userId]: '*',
+        },
+      })
+    },
+    select: (data: GraphResponse) => data?.users?.[userId] as UserResponse,
+  }
+}
+
+export function getGroupQuery(api: Api, groupId: string) {
+  return {
+    queryKey: ['group', groupId],
+    staleTime: shortStaleTime,
+    queryFn: () => {
+      return api.graph({
+        groups: {
+          [groupId]: '*',
+        },
+      })
+    },
+    select: (data: GraphResponse) =>
+      data?.groups?.[groupId] as GraphUserGroupResponse,
+  }
+}
+
+export function getAppsQuery(api?: Api) {
+  return {
+    queryKey: ['apps'],
+    staleTime: longStaleTime,
+    queryFn: () => api?.get('apps/entry-points'),
+    select: (data: unknown) =>
+      Object.fromEntries(
+        (data as {data: AppModel[]}).data.map((app) => [app.id, app]),
+      ),
+  }
+}
+
+function appResponseSelectFn(data: unknown) {
+  return {
+    app: (data as AppApiModel).app,
+    searchQuantities: {
+      ...Object.entries((data as AppApiModel).search_quantities).reduce(
+        (acc, [key, def]) => {
+          acc[key] = new Filter(undefined, def, undefined)
+          return acc
+        },
+        {} as {[key: string]: Filter},
+      ),
+      ...defaultFilterData,
+    },
+  }
+}
+
+export function getAppQuery(api?: Api, appPath?: string) {
+  return {
+    queryKey: ['app', appPath],
+    staleTime: longStaleTime,
+    queryFn: () => api?.get(`apps/entry-points/${appPath}`),
+    select: appResponseSelectFn,
+  }
+}
+
+export function getDefaultAppQuery(api: Api, projectId: string) {
+  const defaultApp = {
+    label: 'Project Entries',
+    path: 'entries',
+    category: 'All',
+    pagination: {
+      order_by: 'entry_create_time',
+      order: 'desc',
+      page_size: 20,
+    },
+    columns: [
+      {
+        search_quantity: 'entry_create_time',
+        selected: true,
+        align: 'left',
+      },
+      {
+        search_quantity: 'entry_name',
+        selected: true,
+        align: 'left',
+      },
+      {
+        search_quantity: 'mainfile',
+        selected: true,
+        align: 'left',
+      },
+    ],
+    filters_locked: {
+      upload_id: [projectId],
+    },
+  }
+
+  return {
+    queryKey: [defaultApp],
+    staleTime: 24 * 60 * 60 * 1000, // 24 hours
+    queryFn: () =>
+      api?.post('apps/validate', defaultApp as unknown as RequestBody),
+    select: appResponseSelectFn,
+  }
+}

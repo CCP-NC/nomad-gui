@@ -3,23 +3,12 @@ import {render, screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
-import {RouteData} from '../../components/routing/types'
-import useRoute from '../../components/routing/useRoute'
-import useRouteData from '../../components/routing/useRouteData'
 import {Api} from '../../hooks/ApiContext'
 import {NorthToolsProvider} from '../../hooks/NorthToolsProvider'
 import useApi from '../../hooks/useApi'
 import {State, Tool} from '../../hooks/useNorthTools'
 import {useTools} from '../../hooks/useTools'
 import OpenInNorthButton from './OpenInNorthButton'
-
-vi.mock('../../components/routing/useRoute', () => ({
-  default: vi.fn(),
-}))
-
-vi.mock('../../components/routing/useRouteData', () => ({
-  default: vi.fn(),
-}))
 
 vi.mock('../../hooks/useTools', () => ({
   useTools: vi.fn(),
@@ -34,8 +23,6 @@ vi.mock('../../hooks/useApi', () => ({
 }))
 
 const projectId = 'test-id'
-const mockUseRoute = vi.mocked(useRoute)
-const mockUseRouteData = vi.mocked(useRouteData)
 const mockUseTools = vi.mocked(useTools)
 const mockedUseApi = vi.mocked(useApi)
 const mockWindowOpen = vi.fn()
@@ -103,34 +90,10 @@ function initApi(initialState: State) {
   } as unknown as Api)
 }
 
-function initRouteData(
-  directory: string[] | undefined = undefined,
-  file: string | undefined = undefined,
-) {
-  mockUseRouteData.mockImplementation((route) => {
-    if (route !== undefined) {
-      return {upload_id: projectId}
-    }
-    let response: {[key: string]: unknown} = {}
-    if (directory?.length != undefined && directory.length > 0) {
-      response = {m_is: 'Directory'}
-      directory?.forEach((file) => {
-        response[file] = {
-          path: file,
-          m_is: 'File',
-        }
-      })
-    }
-    if (file) {
-      response = {m_is: 'File', path: file.split('/').pop()}
-    }
-    return response
-  })
-  if (file) {
-    mockUseRoute.mockReturnValue({rawFileUrl: `raw/${file}`} as RouteData)
-  } else {
-    mockUseRoute.mockReturnValue({rawFileUrl: 'raw/'} as RouteData)
-  }
+const defaultProps = {
+  data: {},
+  path: '',
+  projectId: 'test-id',
 }
 
 describe('OpenInNorthButton', () => {
@@ -149,20 +112,18 @@ describe('OpenInNorthButton', () => {
     mockUseTools.mockReturnValue({
       data: {},
     } as QueryObserverPlaceholderResult<Record<string, Tool>, Error>)
-    initRouteData([])
     const {container} = render(
       <NorthToolsProvider>
-        <OpenInNorthButton />
+        <OpenInNorthButton {...defaultProps} />
       </NorthToolsProvider>,
     )
     expect(container.firstChild).toBeNull()
   })
 
   it('jupyter is the default tool for all ext', () => {
-    initRouteData([])
     render(
       <NorthToolsProvider>
-        <OpenInNorthButton />
+        <OpenInNorthButton {...defaultProps} />
       </NorthToolsProvider>,
     )
 
@@ -170,10 +131,12 @@ describe('OpenInNorthButton', () => {
   })
 
   it('should consider all ext in the folder', async () => {
-    initRouteData(['system.vesta', 'data.h5'])
     render(
       <NorthToolsProvider>
-        <OpenInNorthButton />
+        <OpenInNorthButton
+          {...defaultProps}
+          data={{'system.vesta': {}, 'data.h5': {}}}
+        />
       </NorthToolsProvider>,
     )
 
@@ -188,10 +151,9 @@ describe('OpenInNorthButton', () => {
   })
 
   it('should not show not related tools', async () => {
-    initRouteData(['system.vesta'])
     render(
       <NorthToolsProvider>
-        <OpenInNorthButton />
+        <OpenInNorthButton {...defaultProps} data={{'system.vesta': {}}} />
       </NorthToolsProvider>,
     )
 
@@ -206,10 +168,9 @@ describe('OpenInNorthButton', () => {
   })
 
   it('default tool for all files', async () => {
-    initRouteData(undefined, 'system.abc')
     render(
       <NorthToolsProvider>
-        <OpenInNorthButton />
+        <OpenInNorthButton {...defaultProps} data={{'system.abc': {}}} />
       </NorthToolsProvider>,
     )
 
@@ -217,10 +178,9 @@ describe('OpenInNorthButton', () => {
   })
 
   it('should consider the file ext', async () => {
-    initRouteData(undefined, 'system.cif')
     render(
       <NorthToolsProvider>
-        <OpenInNorthButton />
+        <OpenInNorthButton {...defaultProps} data={{'system.cif': {}}} />
       </NorthToolsProvider>,
     )
 
@@ -236,10 +196,9 @@ describe('OpenInNorthButton', () => {
 
   it('should launch if stopped', async () => {
     initApi('stopped')
-    initRouteData([])
     render(
       <NorthToolsProvider>
-        <OpenInNorthButton />
+        <OpenInNorthButton {...defaultProps} />
       </NorthToolsProvider>,
     )
 
@@ -256,10 +215,13 @@ describe('OpenInNorthButton', () => {
 
   it('should launch in file path', async () => {
     initApi('stopped')
-    initRouteData(undefined, 'folder/main.py')
     render(
       <NorthToolsProvider>
-        <OpenInNorthButton />
+        <OpenInNorthButton
+          {...defaultProps}
+          path='folder/main.py'
+          data={{m_is: 'File', path: 'main.py'}}
+        />
       </NorthToolsProvider>,
     )
 
@@ -277,11 +239,10 @@ describe('OpenInNorthButton', () => {
 
   it('should show dialog when tool is already running', async () => {
     initApi('running')
-    initRouteData([])
 
     render(
       <NorthToolsProvider>
-        <OpenInNorthButton />
+        <OpenInNorthButton {...defaultProps} />
       </NorthToolsProvider>,
     )
 
@@ -311,11 +272,9 @@ describe('OpenInNorthButton', () => {
       delete: vi.fn().mockResolvedValue(northResponse('stopped')),
     } as unknown as Api)
 
-    initRouteData([])
-
     render(
       <NorthToolsProvider>
-        <OpenInNorthButton />
+        <OpenInNorthButton {...defaultProps} />
       </NorthToolsProvider>,
     )
 
@@ -335,11 +294,10 @@ describe('OpenInNorthButton', () => {
 
   it('should stop tool when stop button is clicked', async () => {
     initApi('running')
-    initRouteData([])
 
     render(
       <NorthToolsProvider>
-        <OpenInNorthButton />
+        <OpenInNorthButton {...defaultProps} />
       </NorthToolsProvider>,
     )
 
@@ -368,12 +326,10 @@ describe('OpenInNorthButton', () => {
       delete: vi.fn().mockResolvedValue(northResponse('stopped')),
     } as unknown as Api)
 
-    initRouteData([])
-
     expect(() =>
       render(
         <NorthToolsProvider>
-          <OpenInNorthButton />
+          <OpenInNorthButton {...defaultProps} />
         </NorthToolsProvider>,
       ),
     ).not.toThrow()

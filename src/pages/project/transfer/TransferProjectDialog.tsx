@@ -14,19 +14,18 @@ import {
 import {Dispatch, SetStateAction, useEffect, useMemo, useState} from 'react'
 
 import SelectEmbargoLength from '../../../components/input/SelectEmbargoLength'
-import useRouteData from '../../../components/routing/useRouteData'
 import Help from '../../../components/values/actions/Help'
 import {useIsApiLoading} from '../../../hooks/useApi'
+import {UploadResponse as ProjectResponse} from '../../../models/graphResponseModels'
 import {isValidHttpUrl} from '../../../utils/utils'
-import projectRoute from '../projectRoute'
 import ConfirmTransferProjectDialog from './ConfirmTransferDialog'
 
 interface Props {
+  project: ProjectResponse
   open: boolean
   setOpen: Dispatch<SetStateAction<boolean>>
 }
-const TransferProjectDialog = ({open, setOpen}: Props) => {
-  const project = useRouteData(projectRoute)
+const TransferProjectDialog = ({project, open, setOpen}: Props) => {
   const [authToken, setAuthToken] = useState('')
   const [targetDeploymentUrl, setTargetDeploymentUrl] = useState('')
   const [touched, setTouched] = useState({

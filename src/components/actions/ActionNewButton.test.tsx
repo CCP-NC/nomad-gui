@@ -4,12 +4,9 @@ import {vi} from 'vitest'
 
 import ActionNewButton from './ActionNewButton'
 
-const mockNavigate = vi.fn()
-
-vi.mock('../../components/routing/useRoute', () => ({
-  default: () => ({
-    navigate: mockNavigate,
-  }),
+const navigate = vi.fn()
+vi.mock('@tanstack/react-router', () => ({
+  useNavigate: () => navigate,
 }))
 
 describe('ActionNewButton', () => {
@@ -23,6 +20,6 @@ describe('ActionNewButton', () => {
   it('should call navigate when the button is clicked', async () => {
     render(<ActionNewButton />)
     await userEvent.click(screen.getByRole('button', {name: /new action/i}))
-    expect(mockNavigate).toHaveBeenCalledWith({path: 'new'})
+    expect(navigate).toHaveBeenCalledWith({to: '/actions/new'})
   })
 })

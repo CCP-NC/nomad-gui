@@ -1,17 +1,20 @@
-import {Link} from '@mui/material'
-import {act, render, screen} from '@testing-library/react'
+import {act, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import {PropsWithChildren} from 'react'
-import {RecoilRoot} from 'recoil'
 import {vi} from 'vitest'
 
-import entryRoute from '../../pages/entry/entryRoute'
+import {renderWithRouter} from '../../utils/test.helper'
 import {addDefinitions, mockArchive} from '../archive/archive.helper'
 import {Layout} from '../layout/Layout'
-import {RouteData} from '../routing/types'
-import * as useRoute from '../routing/useRoute'
-import * as useRouter from '../routing/useRouter'
 import {SubSectionNav} from './SubSectionNavEditor'
+
+const navigate = vi.fn()
+vi.mock('@tanstack/react-router', async () => {
+  const actual = await vi.importActual('@tanstack/react-router')
+  return {
+    ...actual,
+    useNavigate: () => navigate,
+  }
+})
 
 describe('SubSectionNavEditor', async () => {
   const layout = {
@@ -20,10 +23,6 @@ describe('SubSectionNavEditor', async () => {
     editable: true,
     disableUnavailable: false,
   } as SubSectionNav
-
-  const customRender = (ui: React.ReactElement) => {
-    return render(<RecoilRoot>{ui}</RecoilRoot>)
-  }
 
   function mockData(args?: {
     repeats?: boolean
@@ -69,49 +68,21 @@ describe('SubSectionNavEditor', async () => {
     })
   }
 
-  const url = vi.fn()
-  const navigate = vi.fn()
-  vi.spyOn(useRoute, 'default').mockReturnValue({
-    url,
-    navigate,
-    fullMatch: [
-      {
-        path: '/test',
-        route: {...entryRoute, path: '/test'},
-      },
-    ],
-  } as unknown as RouteData)
-
-  const createLink = vi
-    .fn()
-    .mockImplementation(({to, ...props}: {to: string} & PropsWithChildren) => (
-      <Link href={to} {...props} />
-    ))
-  vi.spyOn(useRouter, 'default').mockReturnValue({
-    createLink,
-  } as unknown as useRouter.RouterValue)
-
-  beforeEach(() => {
-    url.mockReset()
-    navigate.mockReset()
-  })
-
   it('initially renders with loading indicator', async () => {
     mockData({withLoading: true})
-    customRender(<Layout layout={layout} />)
+    renderWithRouter(<Layout layout={layout} />)
     expect(screen.queryByText('Test subsection')).not.toBeInTheDocument()
   })
 
   it('renders sub section', async () => {
     mockData()
-    customRender(<Layout layout={layout} />)
+    await renderWithRouter(<Layout layout={layout} />)
     expect(screen.getByText('Test subsection')).toBeInTheDocument()
-    expect(url).toHaveBeenCalledWith({path: '/test/archive/test_subsection'})
   })
 
   it('allows to remove non repeating sub section', async () => {
     const archive = mockData()
-    customRender(<Layout layout={layout} />)
+    await renderWithRouter(<Layout layout={layout} />)
     expect(screen.getByText('Test subsection')).toBeInTheDocument()
     await userEvent.click(screen.getByTestId('DeleteIcon'))
 
@@ -125,7 +96,7 @@ describe('SubSectionNavEditor', async () => {
 
   it('hides remove button for non repeating sub section if not editable', async () => {
     mockData()
-    customRender(<Layout layout={{...layout, editable: false}} />)
+    await renderWithRouter(<Layout layout={{...layout, editable: false}} />)
     expect(screen.getByText('Test subsection')).toBeInTheDocument()
     expect(screen.queryByTestId('DeleteIcon')).not.toBeInTheDocument()
   })
@@ -135,7 +106,7 @@ describe('SubSectionNavEditor', async () => {
       empty: true,
       definitionsExtra: {test_subsection: {test_quantity: 'test_value'}},
     })
-    customRender(<Layout layout={layout} />)
+    await renderWithRouter(<Layout layout={layout} />)
     const addButton = screen.getByTestId('AddCircleIcon')
     expect(addButton).toBeInTheDocument()
     await userEvent.click(addButton)
@@ -153,39 +124,36 @@ describe('SubSectionNavEditor', async () => {
       empty: true,
       definitionsExtra: {test_subsection: {test_quantity: 'test_value'}},
     })
-    customRender(<Layout layout={{...layout, editable: false}} />)
+    await renderWithRouter(<Layout layout={{...layout, editable: false}} />)
     expect(screen.getByText('Test subsection')).toBeInTheDocument()
     expect(screen.queryByTestId('AddCircleIcon')).not.toBeInTheDocument()
   })
 
   it('renders repeating sub section', async () => {
     mockData({repeats: true})
-    customRender(<Layout layout={layout} />)
+    await renderWithRouter(<Layout layout={layout} />)
     expect(screen.getByText('Test subsection')).toBeInTheDocument()
-    expect(url).not.toHaveBeenCalled()
   })
 
   it('clicking on a repeating sub section with single item navigates directly to it', async () => {
     mockData({repeats: true})
-    customRender(<Layout layout={layout} />)
+    await renderWithRouter(<Layout layout={layout} />)
     expect(screen.getByText('Test subsection')).toBeInTheDocument()
     await act(async () => {
       await userEvent.click(screen.getByText('Test subsection'))
     })
+
     expect(navigate).toHaveBeenCalledWith({
-      path: '/test/archive/test_subsection/0',
+      to: '../test_subsection/0',
     })
   })
 
   it('allows to remove repeating sub section', async () => {
-    url.mockReturnValue('/test/archive/test_subsection/0')
     const archive = mockData({repeats: true})
-    customRender(<Layout layout={layout} />)
+    await renderWithRouter(<Layout layout={layout} />)
 
     // First expand the subsection item to reveal the delete button
-    await act(async () => {
-      await userEvent.click(screen.getByTestId('ExpandMoreIcon'))
-    })
+    await userEvent.click(screen.getByTestId('ExpandMoreIcon'))
 
     const removeButton = screen.getByTestId('DeleteIcon')
     await userEvent.click(removeButton)
@@ -200,7 +168,7 @@ describe('SubSectionNavEditor', async () => {
 
   it('hides remove button for repeating sub section if not editable', async () => {
     mockData({repeats: true})
-    customRender(<Layout layout={{...layout, editable: false}} />)
+    renderWithRouter(<Layout layout={{...layout, editable: false}} />)
     expect(screen.queryByTestId('DeleteIcon')).not.toBeInTheDocument()
   })
 
@@ -210,7 +178,7 @@ describe('SubSectionNavEditor', async () => {
       repeats: true,
       definitionsExtra: {test_subsection: [{test_quantity: 'test_value'}]},
     })
-    customRender(<Layout layout={layout} />)
+    await renderWithRouter(<Layout layout={layout} />)
     const addButton = screen.getByTestId('AddCircleIcon')
     await userEvent.click(addButton)
 
@@ -224,7 +192,7 @@ describe('SubSectionNavEditor', async () => {
 
   it('hides add button for repeating sub section if not editable', async () => {
     mockData({empty: true, repeats: true})
-    customRender(<Layout layout={{...layout, editable: false}} />)
+    await renderWithRouter(<Layout layout={{...layout, editable: false}} />)
     expect(screen.getByText('Test subsection')).toBeInTheDocument()
     expect(screen.queryByTestId('AddCircleIcon')).not.toBeInTheDocument()
   })

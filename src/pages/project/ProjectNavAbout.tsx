@@ -1,7 +1,7 @@
 import {Stack} from '@mui/material'
+import {useLocation} from '@tanstack/react-router'
 
 import NavAbout from '../../components/navigation/NavAbout'
-import useRoute from '../../components/routing/useRoute'
 import CopyToClipboard from '../../components/values/actions/CopyToClipboard'
 import Value from '../../components/values/containers/Value'
 import Datetime from '../../components/values/primitives/Datetime'
@@ -14,17 +14,12 @@ export type ProjectNavAboutProps = {
 }
 
 export default function ProjectNavAbout({project}: ProjectNavAboutProps) {
-  const {url} = useRoute()
   const projectUrl = `/projects/${project.upload_id}`
-  const isProjectPage = projectUrl === url({})
+  const pathname = useLocation().pathname
+  const isActive = pathname.startsWith(projectUrl)
 
   return (
-    <NavAbout
-      label='Project'
-      title=''
-      overviewUrl={isProjectPage ? undefined : projectUrl}
-      selectUrl={isProjectPage ? undefined : `${projectUrl}/files`}
-    >
+    <NavAbout label='Project' title='' to={isActive ? undefined : projectUrl}>
       <Stack sx={{width: '100%'}}>
         <Value value={project.upload_id} label='Project ID' fullWidth>
           <Id />

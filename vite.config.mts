@@ -1,4 +1,5 @@
 import mdx from '@mdx-js/rollup'
+import {tanstackRouter} from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
 import {createRequire} from 'node:module'
 import path from 'node:path'
@@ -31,6 +32,11 @@ const standardFontsDir = path.join(
 // https://vitest.dev/config/
 export default defineConfig((env) => ({
   plugins: [
+    tanstackRouter({
+      autoCodeSplitting: true,
+      routesDirectory: './src/routes',
+      generatedRouteTree: './src/routeTree.gen.ts',
+    }),
     {
       enforce: 'pre',
       ...mdx({

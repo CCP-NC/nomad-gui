@@ -1,30 +1,46 @@
 import {ThemeProvider, createTheme} from '@mui/material/styles'
-import {render as rtlRender, within} from '@testing-library/react'
+import {
+  RouterProvider,
+  createRootRoute,
+  createRouter,
+} from '@tanstack/react-router'
+import {render as rtlRender, waitFor, within} from '@testing-library/react'
+import {render} from '@testing-library/react'
 import mediaQuery from 'css-mediaquery'
-import React, {ReactElement, ReactNode} from 'react'
+import React, {ReactElement, ReactNode, useMemo} from 'react'
 import {RecoilRoot} from 'recoil'
 import {vi} from 'vitest'
-
-import Router from '../components/routing/Router'
-import loader from '../components/routing/loader'
-import {DefaultSearch, Route} from '../components/routing/types'
 
 export const renderCount = vi.fn()
 export const renderWithData = vi.fn()
 
-export async function renderWithRouteData(
-  route: Route<object, object> | Route,
-) {
-  const rootRoute: Route = {
-    routeId: 'test',
-    path: '',
-    children: [route],
-  }
-  rtlRender(
+/**
+ * Renders a component with router context for testing. Useful for testing individual
+ * components that rely on router context (e.g., links, navigation). Note that the initial
+ * render is not done immediately, but you will need to await for the component to appear
+ * in your test.
+ */
+/* eslint-disable-next-line react-refresh/only-export-components */
+function TestRouter(props: React.PropsWithChildren) {
+  const router = useMemo(() => {
+    const rootRoute = createRootRoute({component: () => props.children})
+    const router = createRouter({
+      routeTree: rootRoute,
+      defaultPendingMinMs: 0, // Critical for test performance
+    })
+    return router
+  }, [props.children])
+
+  return (
     <RecoilRoot>
-      <Router route={rootRoute} loader={loader} />
-    </RecoilRoot>,
+      <RouterProvider router={router} />
+    </RecoilRoot>
   )
+}
+export async function renderWithRouter(ui?: React.ReactElement) {
+  const result = render(ui, {wrapper: TestRouter})
+  await waitFor(() => result.baseElement.childNodes[0]!.hasChildNodes())
+  return result
 }
 
 export function createMatchMedia(width?: number) {
@@ -40,35 +56,6 @@ export function createMatchMedia(width?: number) {
     removeEventListener: vi.fn(),
     dispatchEvent: vi.fn(),
   })
-}
-
-export async function importLazyComponents<
-  Request,
-  Response,
-  Search extends DefaultSearch,
->(route: Route<Request, Response, Search>) {
-  function getAllLazyComponents(route: Route, visited: Set<Route> = new Set()) {
-    if (visited.has(route)) {
-      return []
-    }
-    visited.add(route)
-    const components: (() => Promise<{default: React.ElementType}>)[] = []
-    if (route.lazyComponent) {
-      components.push(route.lazyComponent)
-    }
-    if (route.children) {
-      for (const child of route.children) {
-        components.push(...getAllLazyComponents(child, visited))
-      }
-    }
-    return components
-  }
-
-  for (const importComponent of getAllLazyComponents(
-    route as unknown as Route,
-  )) {
-    await importComponent()
-  }
 }
 
 // This custom theme disables certain transitions. This makes the tests faster
@@ -87,7 +74,7 @@ const customRender = (ui: ReactElement, options = {}) =>
   rtlRender(ui, {wrapper: AllProviders, ...options})
 
 // Re-export everything from testing-library
-// eslint-disable-next-line react-refresh/only-export-components
+/* eslint-disable-next-line react-refresh/only-export-components */
 export * from '@testing-library/react'
 export {customRender as render}
 

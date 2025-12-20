@@ -4,8 +4,7 @@ import {useCallback, useMemo, useState} from 'react'
 import SearchField from '../../components/misc/SearchField'
 import {PageTitle} from '../../components/page/Page'
 import AddUserDialog from '../../components/projectSettings/AddUserDialog'
-import useRoute from '../../components/routing/useRoute'
-import useRouteData from '../../components/routing/useRouteData'
+import {useReload} from '../../components/routing/useReload'
 import {TableActions} from '../../components/table/TableActions'
 import CopyToClipboard from '../../components/values/actions/CopyToClipboard'
 import Value from '../../components/values/containers/Value'
@@ -22,7 +21,6 @@ import {
 } from '../../models/groupTypes'
 import {DeleteGroup} from './DeleteGroup'
 import {GroupMembersTable} from './GroupMembersTable'
-import groupRoute from './groupRoute'
 
 // routeData: GroupResponse with owner and members being full user objects
 // stateData: Same as routeData, some fields are editable
@@ -50,25 +48,31 @@ function convertGraphGroupToEditGroup(
   }
 }
 
-export default function GroupEditor({editable = false}) {
-  const {reload} = useRoute()
-  const api = useApi()
-  const routeData = useRouteData(groupRoute) as GraphUserGroupResponse
+type GroupEditorProps = {
+  data: GraphUserGroupResponse
+  editable?: boolean
+}
 
+export default function GroupEditor({
+  data,
+  editable = false,
+}: GroupEditorProps) {
+  const api = useApi()!
   const [globalFilter, setGlobalFilter] = useState('')
   const [openUserDialog, setOpenUserDialog] = useState(false)
   const [isEditMode, setIsEditMode] = useState(false)
-  const [stateData, setStateData] = useState(routeData)
+  const [stateData, setStateData] = useState(data)
   const [isChanged, setIsChanged] = useState(false)
   const [error, setError] = useState('')
+  const reload = useReload()
 
   const handleCancel = useCallback(() => {
     setError('')
-    setStateData(routeData)
+    setStateData(data)
     setIsChanged(false)
     setIsEditMode(false)
     reload()
-  }, [reload, routeData])
+  }, [reload, data])
 
   const handleSave = useCallback(async () => {
     if (!api) {

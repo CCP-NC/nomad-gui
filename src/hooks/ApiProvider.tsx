@@ -9,7 +9,7 @@ import {ENV} from '../utils/env'
 import {removeInternalRefs, resolveAllMDefs} from '../utils/metainfo'
 import {JSONObject} from '../utils/types'
 import {Api, ApiContext, Config, RequestBody} from './ApiContext'
-import {useIsApiLoading} from './useApi'
+import {useSetIsApiLoading} from './useApi'
 import useAuth from './useAuth'
 import {normalizeGraph} from './useData'
 import {getHeaders} from './utils'
@@ -30,11 +30,22 @@ function getUrl(path: string) {
   return `${base}/${rel}`
 }
 
+export class ApiError extends Error {
+  statusCode: number
+
+  constructor(message: string, statusCode: number) {
+    super(message)
+    this.name = 'ApiError'
+    this.statusCode = statusCode
+  }
+}
+
 function catchAxiosError(error: unknown): never {
   if (axios.isAxiosError(error) && error.response) {
     const message = error.response.data.detail
-    throw new Error(
+    throw new ApiError(
       message || `API request failed with status: ${error.response.status}`,
+      error.response.status,
     )
   }
   throw error
@@ -138,7 +149,7 @@ async function restDelete(
 
 export function ApiProvider({children}: React.PropsWithChildren) {
   const {user} = useAuth()
-  const setLoading = useIsApiLoading()[1]
+  const setLoading = useSetIsApiLoading()
 
   const api = useMemo((): Api => {
     return {
@@ -201,7 +212,6 @@ export function ApiProvider({children}: React.PropsWithChildren) {
       async graph(request: GraphRequest, config: {noLoading?: boolean} = {}) {
         const effectiveSetLoading = config.noLoading ? () => {} : setLoading
         const requestNormalized = normalizeGraph(request as JSONObject)
-        // const result = await graphApi(requestNormalized, user || undefined)
         const response = await post(
           getUrl('graph/query'),
           requestNormalized,
@@ -210,6 +220,7 @@ export function ApiProvider({children}: React.PropsWithChildren) {
         )
         resolveAllMDefs(response as JSONObject)
         removeInternalRefs(response as JSONObject)
+
         return response as GraphResponse
       },
       async appToken(expiresInS: number) {

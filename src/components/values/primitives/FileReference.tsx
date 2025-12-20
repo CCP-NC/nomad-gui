@@ -1,5 +1,5 @@
-import useEntryRouteData from '../../../pages/entry/useEntryRouteData'
-import {assert} from '../../../utils/utils'
+import {useParams} from '@tanstack/react-router'
+
 import {FileSelectOptions} from '../../navigation/useSelect'
 import Reference, {DynamicReferenceProps, ReferenceProps} from './Reference'
 
@@ -16,15 +16,15 @@ export default function FileReference({
   filePattern,
   ...referenceProps
 }: FileReferenceProps) {
-  const {upload_id: projectId, mainfile_path} = useEntryRouteData()
-  assert(mainfile_path, 'mainfile_path is required')
+  const {projectId} = useParams({strict: false})
 
   const selectOptions = {
     entity: 'file',
     filePattern,
   } satisfies FileSelectOptions
 
-  const directoryPath = mainfile_path.replace(/[^/]+$/, '').replace(/^\/?/, '')
+  // TODO: Directory path should be somehow resolved
+  const directoryPath = ''
   const initialPath = `/projects/${projectId}/files/${directoryPath}`.replace(
     /\/$/,
     '',

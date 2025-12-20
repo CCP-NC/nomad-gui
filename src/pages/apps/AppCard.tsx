@@ -1,6 +1,7 @@
+import {useNavigate} from '@tanstack/react-router'
+
 import InfoCard from '../../components/cards/InfoCard'
 import {AppIcon} from '../../components/misc/icons'
-import useRoute from '../../components/routing/useRoute'
 import {App} from '../../models/configModels'
 import {AppConfigAction, AppPinAction, AppReadmeAction} from './AppActions'
 
@@ -11,7 +12,7 @@ export type AppCardProps = {
 }
 
 export default function AppCard({app, pinned, onPin}: AppCardProps) {
-  const {navigate} = useRoute()
+  const navigate = useNavigate()
 
   return (
     <InfoCard
@@ -20,7 +21,7 @@ export default function AppCard({app, pinned, onPin}: AppCardProps) {
       subheader={app.category}
       avatar={<AppIcon sx={{fontSize: '30px', color: 'primary.main'}} />}
       description={app.description}
-      onClick={() => navigate({path: `/apps/${app.path}`, search: {}})}
+      onClick={() => navigate({to: `/apps/${app.path}`})}
       actions={
         <>
           <AppConfigAction app={app} />

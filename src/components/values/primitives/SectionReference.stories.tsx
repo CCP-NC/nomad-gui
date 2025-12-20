@@ -1,29 +1,16 @@
 import type {Meta, StoryObj} from '@storybook/react-vite'
 import {useCallback} from 'react'
 
-import apiData from '../../../mocks/syntheticApi.random.data.json'
 import CopyToClipboard from '../actions/CopyToClipboard'
 import List, {ListProps} from '../containers/List'
 import Value, {ValueProps} from '../containers/Value'
-import {
-  baseDecorator,
-  createRouteDecorator,
-  editorDecorator,
-} from '../utils/storyDecorators.helper'
+import {baseDecorator, editorDecorator} from '../utils/storyDecorators.helper'
 import SectionReference from './SectionReference'
-
-const projectId = Object.values(apiData.uploads)[0].upload_id
-const entryId = Object.values(Object.values(apiData.uploads)[0].entries)[0]
-  .entry_id
 
 const meta = {
   title: 'components/values/primitives/SectionReference',
   component: SectionReference,
-  decorators: [
-    editorDecorator,
-    createRouteDecorator(projectId, entryId),
-    baseDecorator,
-  ],
+  decorators: [editorDecorator, baseDecorator],
   tags: ['autodocs'],
 } satisfies Meta<typeof SectionReference>
 

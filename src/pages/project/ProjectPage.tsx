@@ -1,60 +1,50 @@
 import {Divider} from '@mui/material'
-import {useEffect, useMemo} from 'react'
+import {useSuspenseQuery} from '@tanstack/react-query'
+import {Link, useLocation} from '@tanstack/react-router'
+import {useEffect} from 'react'
 
 import Nav from '../../components/navigation/Nav'
 import NavItem from '../../components/navigation/NavItem'
-import RecentNav, {RecentPage} from '../../components/navigation/RecentNav'
+import RecentNav from '../../components/navigation/RecentNav'
 import useSelect from '../../components/navigation/useSelect'
 import Page from '../../components/page/Page'
-import Link from '../../components/routing/Link'
-import Outlet from '../../components/routing/Outlet'
-import useRoute from '../../components/routing/useRoute'
-import useRouteData from '../../components/routing/useRouteData'
+import {KeepAliveOutlet} from '../../components/routing/KeepAliveOutlet'
+import {useReload} from '../../components/routing/useReload'
+import useApi from '../../hooks/useApi'
 import useAuth from '../../hooks/useAuth'
-import useRecent from '../../hooks/useRecent'
-import {JSONObject} from '../../utils/types'
+import {getProjectQuery} from '../../queries/queries'
+import {projectRoute} from '../../routeExports'
 import UnsavedChangesNav from '../entry/UnsavedChangesNav'
 import ProjectAccessNavAbout from './ProjectAccessNavAbout'
-import ProjectFilesNav from './ProjectFilesNav'
 import ProjectNavAbout from './ProjectNavAbout'
 import ProjectProcessingNavAbout from './ProjectProcessingNavAbout'
-import projectRoute from './projectRoute'
 
 export default function ProjectPage() {
-  const {fullMatch, index, url, reload} = useRoute()
-  const leafPath = fullMatch[index + 1]?.path
-  const tab = leafPath === '' ? 'overview' : leafPath
-  const project = useRouteData(projectRoute)
-  const process_status = project.process_status
-  const {upload_id: projectId, upload_name: projectName, main_author} = project
-  const {isPage, pageVariant, entity, navigateToEntry} = useSelect()
   const {user} = useAuth()
-
-  useRecent<RecentPage>(
-    'global',
-    'projects',
-    useMemo(
-      () => ({
-        [projectId as string]: {
-          url: url(),
-          selectUrl: url({path: 'files'}),
-          id: projectId as string,
-          name: projectName as string,
-          lastVisited: new Date(),
-        },
-      }),
-      [projectId, projectName, url],
-    ),
-  )
-
+  const api = useApi()
+  const reload = useReload()
+  const {isPage, pageVariant, navigateToEntry} = useSelect()
+  const {projectId} = projectRoute.useParams()
+  const {data} = useSuspenseQuery(getProjectQuery(api!, projectId))
+  const {main_author, process_status} = data
+  const location = useLocation()
+  const currentPath = location.pathname
+  const basePath = `/projects/${projectId}`
+  const entriesPath = `${basePath}/entries`
+  const filesPath = `${basePath}/files`
+  const settingsPath = `${basePath}/settings`
+  const isOverview = currentPath === basePath || currentPath === `${basePath}/`
+  const isFiles = currentPath.startsWith(filesPath)
+  const isEntries = currentPath.startsWith(entriesPath)
+  const isSettings = currentPath.startsWith(settingsPath)
   const isOwner = user?.profile?.sub == main_author?.user_id
+
   // Poll the project project data if the project is still processing
   useEffect(() => {
     if (process_status === 'PENDING') {
       const intervalId = setInterval(() => {
         reload()
       }, 1000)
-
       return () => clearInterval(intervalId)
     }
   }, [process_status, reload])
@@ -68,38 +58,35 @@ export default function ProjectPage() {
             {isPage && (
               <NavItem
                 label='overview'
-                selected={tab === 'overview'}
-                highlighted={tab === 'overview'}
+                selected={isOverview}
+                highlighted={isOverview}
                 component={Link}
-                to={url({path: ''})}
+                to={basePath}
               />
             )}
-            <ProjectFilesNav
-              expanded={tab !== 'files' ? false : undefined}
-              selected={tab === 'files'}
-              getChildProps={(data, key) => {
-                if (entity === 'directory') {
-                  return {disabled: (data[key] as JSONObject).m_is === 'File'}
-                }
-                return {}
-              }}
+            <NavItem
+              label='files'
+              selected={isFiles}
+              highlighted={isFiles}
+              component={Link}
+              to={filesPath}
             />
             {(isPage || navigateToEntry) && (
               <NavItem
                 label='entries'
-                selected={tab === 'entries'}
-                highlighted={tab === 'entries'}
+                selected={isEntries}
+                highlighted={isEntries}
                 component={Link}
-                to={url({path: 'entries'})}
+                to={entriesPath}
               />
             )}
             {isPage && isOwner && (
               <NavItem
                 label='settings'
-                selected={tab === 'settings'}
-                highlighted={tab === 'settings'}
+                selected={isSettings}
+                highlighted={isSettings}
                 component={Link}
-                to={url({path: 'settings'})}
+                to={settingsPath}
               />
             )}
           </NavItem>
@@ -113,16 +100,16 @@ export default function ProjectPage() {
               />
             </>
           )}
-          <ProjectNavAbout project={project} />
+          <ProjectNavAbout project={data} />
           <Divider />
-          <ProjectProcessingNavAbout project={project} />
+          <ProjectProcessingNavAbout project={data} />
           <Divider />
-          <ProjectAccessNavAbout project={project} />
+          <ProjectAccessNavAbout project={data} />
           <UnsavedChangesNav projectId={projectId} />
         </Nav>
       }
     >
-      <Outlet />
+      <KeepAliveOutlet />
     </Page>
   )
 }

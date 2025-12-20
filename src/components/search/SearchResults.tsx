@@ -6,6 +6,7 @@ import {
   PaperProps,
   Typography,
 } from '@mui/material'
+import {useNavigate} from '@tanstack/react-router'
 import {isEmpty} from 'lodash'
 import {MRT_Cell, MRT_Row} from 'material-react-table'
 import React, {useCallback, useEffect, useMemo, useState} from 'react'
@@ -15,7 +16,6 @@ import {useSearchContext} from '../../legacy/components/search/SearchContext'
 import {filterOptions} from '../../legacy/utils'
 import {Column} from '../../models/configModels'
 import {EntryResponse} from '../../models/graphResponseModels'
-import useRoute from '../routing/useRoute'
 import ControlledDataTable, {
   ColumnDef,
   Pagination,
@@ -79,7 +79,7 @@ export const SearchResults = React.memo<SearchResultsProps>(
     'data-testid': testID = 'search-results',
     PaperProps,
   }) => {
-    const {navigate} = useRoute()
+    const navigate = useNavigate()
     const {columns, rows, useResults, useApiQuery} =
       useSearchContext() as SearchContextType
     const {data, pagination, setPagination} = useResults()
@@ -113,7 +113,7 @@ export const SearchResults = React.memo<SearchResultsProps>(
 
     const handleRowClick = useCallback(
       (row: EntryResponse) => {
-        navigate({path: row.entry_id})
+        navigate({to: row.entry_id})
       },
       [navigate],
     )

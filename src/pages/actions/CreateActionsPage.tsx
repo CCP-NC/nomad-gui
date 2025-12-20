@@ -1,4 +1,5 @@
-import {Alert, Box, CircularProgress, Grid} from '@mui/material'
+import {Box, Grid} from '@mui/material'
+import {useSuspenseQuery} from '@tanstack/react-query'
 import {memo, useMemo, useState} from 'react'
 
 import {ActionCard} from '../../components/actions/ActionCard'
@@ -8,9 +9,10 @@ import PinPlaceholder from '../../components/misc/PinPlaceholder'
 import SearchField from '../../components/misc/SearchField'
 import Page, {PageTitle} from '../../components/page/Page'
 import {TableActions} from '../../components/table/TableActions'
-import {useActionSchemas} from '../../hooks/useActions'
 import {ActionSchema} from '../../hooks/useActions'
+import useApi from '../../hooks/useApi'
 import usePinned from '../../hooks/usePinned'
+import {getActionSchemasQuery} from '../../queries/queries'
 
 type PinnedActionsProps = {
   pinnedActions: ActionSchema[]
@@ -39,7 +41,8 @@ function PinnedActions({
 }
 
 const CreateActionsPage = memo(function CreateActionsPage() {
-  const {data: schemas, isLoading, isError, error} = useActionSchemas()
+  const api = useApi()
+  const {data: schemas} = useSuspenseQuery(getActionSchemasQuery(api!))
   const [pinnedActionsIds, togglePinnedAction] = usePinned('actions')
   const [globalFilter, setGlobalFilter] = useState('')
   const [selectedAction, setSelectedAction] = useState<ActionSchema>()
@@ -61,60 +64,55 @@ const CreateActionsPage = memo(function CreateActionsPage() {
         the action.
       '
     >
-      {isLoading ? (
-        <CircularProgress />
-      ) : (
-        <>
-          <PageTitle variant='h2' sx={{mt: 2}}>
-            Pinned Actions
-          </PageTitle>
-          {pinnedActions?.length === 0 ? (
-            <PinPlaceholder
-              height={195}
-              title='Pinned actions will appear here'
+      <>
+        <PageTitle variant='h2' sx={{mt: 2}}>
+          Pinned Actions
+        </PageTitle>
+        {pinnedActions?.length === 0 ? (
+          <PinPlaceholder
+            height={195}
+            title='Pinned actions will appear here'
+          />
+        ) : (
+          <PinnedActions
+            pinnedActions={pinnedActions as ActionSchema[]}
+            togglePinnedAction={togglePinnedAction}
+            onClick={(action_id: string) => {
+              setSelectedAction(
+                schemas?.find((schema) => schema.action_id === action_id),
+              )
+            }}
+          />
+        )}
+        <TableActions
+          sx={{mt: 2}}
+          title={
+            <PageTitle variant='h2' sx={{mt: 0, mb: 0}}>
+              Available Actions
+            </PageTitle>
+          }
+          search={
+            <SearchField
+              placeholder='Search actions'
+              value={globalFilter}
+              onChange={(event) => setGlobalFilter(event.target.value)}
+              onClear={() => setGlobalFilter('')}
             />
-          ) : (
-            <PinnedActions
-              pinnedActions={pinnedActions as ActionSchema[]}
+          }
+        />
+
+        <Box sx={{mt: 2}}>
+          {schemas && (
+            <ActionsTable
+              pinnedActionIds={pinnedActionsIds}
               togglePinnedAction={togglePinnedAction}
-              onClick={(action_id: string) => {
-                setSelectedAction(
-                  schemas?.find((schema) => schema.action_id === action_id),
-                )
-              }}
+              schemas={schemas}
+              globalFilter={globalFilter}
+              onSelect={setSelectedAction}
             />
           )}
-          {isError && <Alert severity='error'>{error.message}</Alert>}
-          <TableActions
-            sx={{mt: 2}}
-            title={
-              <PageTitle variant='h2' sx={{mt: 0, mb: 0}}>
-                Available Actions
-              </PageTitle>
-            }
-            search={
-              <SearchField
-                placeholder='Search actions'
-                value={globalFilter}
-                onChange={(event) => setGlobalFilter(event.target.value)}
-                onClear={() => setGlobalFilter('')}
-              />
-            }
-          />
-
-          <Box sx={{mt: 2}}>
-            {schemas && (
-              <ActionsTable
-                pinnedActionIds={pinnedActionsIds}
-                togglePinnedAction={togglePinnedAction}
-                schemas={schemas}
-                globalFilter={globalFilter}
-                onSelect={setSelectedAction}
-              />
-            )}
-          </Box>
-        </>
-      )}
+        </Box>
+      </>
       <ActionDialog
         open={!!selectedAction}
         action={selectedAction as ActionSchema}

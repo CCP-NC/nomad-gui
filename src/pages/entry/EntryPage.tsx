@@ -1,41 +1,44 @@
 import {Divider} from '@mui/material'
+import {useSuspenseQuery} from '@tanstack/react-query'
+import {
+  Link,
+  Outlet,
+  useLocation,
+  useParams,
+  useSearch,
+} from '@tanstack/react-router'
 import {useCallback, useEffect, useState} from 'react'
 
-import {getRequired} from '../../components/editor/utils'
 import Nav from '../../components/navigation/Nav'
 import NavItem from '../../components/navigation/NavItem'
 import useSelect from '../../components/navigation/useSelect'
 import Page from '../../components/page/Page'
-import Link from '../../components/routing/Link'
-import Outlet from '../../components/routing/Outlet'
-import useRoute from '../../components/routing/useRoute'
-import useSearch from '../../components/routing/useSearch'
 import useApi from '../../hooks/useApi'
 import {getMatchingLayouts, useLayouts} from '../../hooks/useLayout'
-import {
-  DatasetResponse,
-  EntryMetadataResponse,
-} from '../../models/graphResponseModels'
+import {DatasetResponse} from '../../models/graphResponseModels'
+import {getEntryQuery} from '../../queries/queries'
 import DatasetsNavAbout from '../dataset/DatasetsNavAbout'
-import EntryArchiveNav2 from '../entry/EntryArchiveNav2'
 import {EntryContextProps, entryContext} from '../entry/EntryContext'
 import ProjectAccessNavAbout from '../project/ProjectAccessNavAbout'
 import ProjectNavAbout from '../project/ProjectNavAbout'
 import {EntryNavAbout} from './EntryNavAbout'
 import EntryProcessingNavAbout from './EntryProcessingNavAbout'
-import entryRoute from './entryRoute'
 
 export default function EntryPage() {
   const api = useApi()
-  const {url, params, fullMatch, index: i} = useRoute()
-  const nextPath = fullMatch[i + 1]?.path
-  const tab =
-    nextPath === ''
-      ? 'overview'
-      : nextPath.startsWith('archive')
-        ? 'archive'
-        : nextPath
-  const {preview} = useSearch(entryRoute)
+  const {appPath, entryId, projectId} = useParams({strict: false})
+  const {data} = useSuspenseQuery(getEntryQuery(api!, entryId!))
+  const resource = appPath ? 'apps' : 'projects'
+  const resourceId = appPath || `${projectId}/entries`
+  const {preview} = useSearch({strict: false})
+  const location = useLocation()
+  const currentPath = location.pathname
+  const basePath = `/${resource}/${resourceId}/${entryId}`
+  const isOverview = currentPath === basePath
+  const archivePath = `${basePath}/archive`
+  const isArchive = currentPath.startsWith(archivePath)
+  const logsPath = `${basePath}/logs`
+  const isLogs = currentPath.startsWith(logsPath)
   const {pageVariant, isPage} = useSelect()
   const layouts = useLayouts()
   const [entryContextData, setEntryContextData] = useState<EntryContextProps>()
@@ -53,29 +56,17 @@ export default function EntryPage() {
     })
   }, [])
 
-  // Make the ES call that fetches pretty much everything for this entry, only
-  // excluding a few large things that we know are not needed. We need to first
-  // fetch the ES index data to to be able to load the correct layout.
   useEffect(() => {
-    if (!api) return
-    const required = getRequired()
-    async function fetchEntry() {
-      if (!api) return
-      const {data} = (await api.get(
-        `entries/${params.entryId}?${required.exclude.map((name) => `exclude=${name}`).join('&')}`,
-      )) as {data: EntryMetadataResponse}
-      const matchingLayouts = getMatchingLayouts(layouts, data)
-      setEntryContextData({
-        index: data,
-        layout: matchingLayouts[0],
-        matchingLayouts: matchingLayouts,
-        setLayout,
-        layouts: layouts,
-        preview: preview as boolean,
-      })
-    }
-    fetchEntry()
-  }, [api, params.entryId, layouts, setLayout, preview])
+    const matchingLayouts = getMatchingLayouts(layouts, data)
+    setEntryContextData({
+      index: data,
+      layout: matchingLayouts[0],
+      matchingLayouts: matchingLayouts,
+      setLayout,
+      layouts: layouts,
+      preview: preview as boolean,
+    })
+  }, [layouts, setLayout, preview, data])
 
   // The page is only rendered once we have the entry context data. As this is a fast
   // operation, we don't need loading screens etc.
@@ -92,23 +83,25 @@ export default function EntryPage() {
             {isPage && (
               <NavItem
                 label='overview'
-                selected={tab === 'overview'}
-                highlighted={tab === 'overview'}
+                selected={isOverview}
+                highlighted={isOverview}
                 component={Link}
-                to={url({path: ''})}
+                to={basePath}
               />
             )}
-            <EntryArchiveNav2
+            <NavItem
               label='archive'
-              expanded={tab !== 'archive' ? false : undefined}
-              selected={tab === 'archive'}
+              selected={isArchive}
+              highlighted={isArchive}
+              component={Link}
+              to={archivePath}
             />
             <NavItem
               label='logs'
-              selected={tab === 'logs'}
-              highlighted={tab === 'logs'}
+              selected={isLogs}
+              highlighted={isLogs}
               component={Link}
-              to={url({path: 'logs'})}
+              to={logsPath}
             />
           </NavItem>
           <Divider />

@@ -1,7 +1,7 @@
 import {useMutation} from '@tanstack/react-query'
 import {useCallback, useState} from 'react'
 
-import useRoute from '../../components/routing/useRoute'
+import {useReload} from '../../components/routing/useReload'
 import useApi from '../../hooks/useApi'
 import {EntryResponse} from '../../models/graphResponseModels'
 
@@ -13,7 +13,7 @@ export interface EntryReference {
 
 export const useDeleteProjectWithReferenceCheck = () => {
   const api = useApi()
-  const {reload} = useRoute()
+  const reload = useReload()
   const [entryReferences, setEntryReferences] = useState<EntryReference[]>([])
   const [brokenEntries, setBrokenEntries] = useState<EntryResponse[]>([])
 

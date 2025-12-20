@@ -1,42 +1,39 @@
 import {Button} from '@mui/material'
+import {useParams} from '@tanstack/react-router'
 import {forwardRef} from 'react'
 
 import {DownloadIcon} from '../../components/misc/icons'
-import useRoute from '../../components/routing/useRoute'
-import useRouteData from '../../components/routing/useRouteData'
+import {getRawFileUrl} from '../../components/routing/utils'
 import {useIsApiLoading} from '../../hooks/useApi'
-import {DirectoryResponse, FileResponse} from '../../models/graphResponseModels'
 import {ENV} from '../../utils/env'
-import projectRoute from './projectRoute'
 
-const ProjectFilesDownload = forwardRef<HTMLButtonElement>(
-  function ProjectFilesDownload(props, ref) {
-    const entityData = useRouteData<unknown, DirectoryResponse | FileResponse>()
-    const projectData = useRouteData(projectRoute)
-    const [isLoading] = useIsApiLoading()
-    const route = useRoute()
+interface ProjectFilesDownloadProps {
+  path: string
+  type: string
+}
 
-    const projectId = projectData?.upload_id
+const ProjectFilesDownload = forwardRef<
+  HTMLButtonElement,
+  ProjectFilesDownloadProps
+>(function ProjectFilesDownload({path, type, ...props}, ref) {
+  const {projectId} = useParams({strict: false})
+  const [isLoading] = useIsApiLoading()
+  const rawFileUrl = getRawFileUrl(path)
 
-    // This already has the "raw/" prefix
-    const entityUrl = route.rawFileUrl
-
-    const handleDownload = async () => {
-      const isFile = entityData.m_is === 'File'
-      const downloadUrl = `uploads/${projectId}/${entityUrl}?compress=${!isFile}`
-      window.location.assign(`${ENV.API_URL}/${downloadUrl}`)
-    }
-    return (
-      <Button
-        variant='outlined'
-        onClick={handleDownload}
-        disabled={isLoading}
-        {...props}
-        ref={ref}
-      >
-        <DownloadIcon />
-      </Button>
-    )
-  },
-)
+  const handleDownload = async () => {
+    const downloadUrl = `uploads/${projectId}/${rawFileUrl}?compress=${type !== 'File'}`
+    window.location.assign(`${ENV.API_URL}/${downloadUrl}`)
+  }
+  return (
+    <Button
+      variant='outlined'
+      onClick={handleDownload}
+      disabled={isLoading}
+      {...props}
+      ref={ref}
+    >
+      <DownloadIcon />
+    </Button>
+  )
+})
 export default ProjectFilesDownload

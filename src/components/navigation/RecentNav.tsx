@@ -1,9 +1,9 @@
+import {Link} from '@tanstack/react-router'
 import {useMemo} from 'react'
 
 import useRecent from '../../hooks/useRecent'
 import {Scope} from '../../hooks/useStorage'
 import {SxProps} from '../../utils/types'
-import Link from '../routing/Link'
 import NavItem from './NavItem'
 import useSelect from './useSelect'
 

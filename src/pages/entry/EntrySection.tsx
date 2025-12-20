@@ -7,6 +7,8 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material'
+import {useSuspenseQuery} from '@tanstack/react-query'
+import {useNavigate, useParams} from '@tanstack/react-router'
 import {useCallback, useMemo} from 'react'
 
 import EditRedo from '../../components/archive/EditRedo'
@@ -21,11 +23,12 @@ import ErrorBoundary from '../../components/misc/ErrorBoundary'
 import {ArrowBackIcon, CodeIcon} from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
 import {PageTitle} from '../../components/page/Page'
-import useRoute from '../../components/routing/useRoute'
 import {TableActions} from '../../components/table/TableActions'
 import {navigationWidth} from '../../constants'
+import useApi from '../../hooks/useApi'
 import usePermissions from '../../hooks/usePermissions'
 import {MSectionResponse} from '../../models/graphResponseModels'
+import {getArchiveQuery} from '../../queries/queries'
 import {Section} from '../../utils/metainfo'
 import useEntry from './EntryContext'
 
@@ -36,12 +39,15 @@ function PreviewSideBar() {
 }
 
 export default function EntrySection() {
-  const {location, path, navigate} = useRoute()
+  const api = useApi()
+  const navigate = useNavigate()
+  const {entryId, _splat: path} = useParams({strict: false})
+  useSuspenseQuery(getArchiveQuery(api!, entryId!, path))
+  const archivePath = path || ''
   const {canWrite} = usePermissions()
   const {isPage} = useSelect()
   const {index, preview} = useEntry()
-  const sectionPath = path.slice('archive'.length + 1)
-  const {value} = useArchiveProperty<MSectionResponse>(sectionPath)
+  const {value} = useArchiveProperty<MSectionResponse>(archivePath)
   const definition = value?.m_def as Section
 
   // An entry is only editable if the user has the permissions to write to it and the data
@@ -51,22 +57,22 @@ export default function EntrySection() {
   // check can become expensive.
   const writable = canWrite && isPage
   const editable =
-    sectionPath.startsWith('data') && index.parser_name === 'parsers/archive'
+    archivePath.startsWith('data') && index.parser_name === 'parsers/archive'
 
   const layout = useMemo<LayoutItem>(
     () => ({
       type: 'sub_section',
-      property: sectionPath,
+      property: archivePath,
       editable: editable,
     }),
-    [sectionPath, editable],
+    [archivePath, editable],
   )
 
   const handleBack = useCallback(() => {
-    const parts = parseSectionPath(location)
+    const parts = parseSectionPath(archivePath)
     const parentPath = parts[parts.length - 2]?.path || ''
-    navigate({path: parentPath})
-  }, [navigate, location])
+    navigate({to: parentPath})
+  }, [navigate, archivePath])
 
   return (
     <ErrorBoundary>

@@ -17,12 +17,11 @@ export default function TextFileViewer({
   file,
   chunkSize = 16 * 1024,
 }: TextFileViewerProps) {
+  const {scrollRef} = usePage()
   const {text, hasMore, loadMore, reset, error} = useFileContentsChunked(
     file,
     chunkSize,
   )
-
-  const {scrollRef} = usePage()
 
   useEffect(() => () => reset(), [reset])
 

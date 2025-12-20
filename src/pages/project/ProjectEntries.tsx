@@ -1,62 +1,21 @@
-import {Alert} from '@mui/material'
-import {useEffect, useMemo, useState} from 'react'
+import {useSuspenseQuery} from '@tanstack/react-query'
 
 import {PageTitle} from '../../components/page/Page'
-import useRoute from '../../components/routing/useRoute'
-import {AppModel, useValidatedApp} from '../../hooks/useApp'
+import useApi from '../../hooks/useApi'
 import {SearchContext} from '../../legacy/components/search/SearchContext'
 import SearchPage from '../../legacy/components/search/SearchPage'
+import {getDefaultAppQuery} from '../../queries/queries'
+import {projectEntriesRoute} from '../../routeExports'
 
 export default function ProjectEntries() {
-  const projectId = useRoute()?.fullMatch?.[2]?.params?.projectId
-  const defaultApp = useMemo(() => {
-    return {
-      label: 'Project Entries',
-      path: 'entries',
-      category: 'All',
-      pagination: {
-        order_by: 'entry_create_time',
-        order: 'desc',
-        page_size: 20,
-      },
-      columns: [
-        {
-          search_quantity: 'entry_create_time',
-          selected: true,
-          align: 'left',
-        },
-        {
-          search_quantity: 'entry_name',
-          selected: true,
-          align: 'left',
-        },
-        {
-          search_quantity: 'mainfile',
-          selected: true,
-          align: 'left',
-        },
-      ],
-      filters_locked: {
-        upload_id: [projectId],
-      },
-    }
-  }, [projectId])
-
-  const {data, error} = useValidatedApp(defaultApp as unknown as AppModel)
-
-  const [loading, setLoading] = useState(true)
-
-  // TODO: This is a workaround for the issue that the SearchPage styles are not rendered
-  // correctly if we don't delay the loading for one tick.
-  useEffect(() => {
-    if (data) setLoading(false)
-  }, [data])
+  const {projectId} = projectEntriesRoute.useParams()
+  const api = useApi()
+  const {data} = useSuspenseQuery(getDefaultAppQuery(api!, projectId))
 
   return (
     <>
       <PageTitle title='Project entries' />
-      {error && <Alert severity='error'>{error.message}</Alert>}
-      {data && !loading && (
+      {data && (
         /* @ts-expect-error TS cannot figure out the props of SearchContext because it comes from a legacy JS code */
         <SearchContext
           resource={data.app.resource}

@@ -1,26 +1,28 @@
 import {Box, Button, ButtonProps, Tooltip} from '@mui/material'
 
 import {ProcessingIcon, StopIcon} from '../../components/misc/icons'
-import useRoute from '../../components/routing/useRoute'
-import useApi, {useIsApiLoading} from '../../hooks/useApi'
+import {useReload} from '../../components/routing/useReload'
+import useApi from '../../hooks/useApi'
 import {useErrors} from '../../legacy/components/errors'
-import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
 
 const ProjectProcessingActions = ({
-  project,
+  projectId,
+  processRunning,
+  isLoading,
   ...buttonProps
 }: {
-  project: ProjectResponse
+  projectId: string
+  processRunning: boolean
+  isLoading?: boolean
 } & ButtonProps) => {
   const api = useApi()
-  const {reload} = useRoute()
   const {raiseError} = useErrors()
-  const [isLoading] = useIsApiLoading()
+  const reload = useReload()
 
   const handleReprocessButton = () => {
     if (api) {
       api
-        .post(`/uploads/${project.upload_id}/action/process`)
+        .post(`/uploads/${projectId}/action/process`)
         .then(() => {
           reload()
         })
@@ -31,7 +33,7 @@ const ProjectProcessingActions = ({
   const handleStopProcessButton = () => {
     if (api) {
       api
-        .post(`/uploads/${project.upload_id}/action/stop-processing`)
+        .post(`/uploads/${projectId}/action/stop-processing`)
         .then(() => {
           reload()
         })
@@ -40,7 +42,7 @@ const ProjectProcessingActions = ({
   }
 
   const disabled = isLoading || buttonProps.disabled
-  const processing = !!project.process_running
+  const processing = !!processRunning
 
   return (
     <Box sx={{display: 'flex', gap: 1}}>

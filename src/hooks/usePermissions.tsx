@@ -1,8 +1,11 @@
-import useRouteData from '../components/routing/useRouteData'
+import {useQuery} from '@tanstack/react-query'
+import {useParams} from '@tanstack/react-router'
+
 import {UserResponse} from '../models/graphResponseModels'
 import useEntry from '../pages/entry/EntryContext'
-import projectRoute from '../pages/project/projectRoute'
+import {getProjectQuery} from '../queries/queries'
 import {assert} from '../utils/utils'
+import useApi from './useApi'
 import useAuth from './useAuth'
 
 /**
@@ -14,8 +17,13 @@ import useAuth from './useAuth'
  */
 export default function usePermissions() {
   const {user} = useAuth()
+  const api = useApi()
   const {index} = useEntry()
-  const project = useRouteData(projectRoute)
+  const {projectId} = useParams({strict: false})
+  const {data: project} = useQuery({
+    ...getProjectQuery(api!, projectId ?? ''),
+    enabled: !!projectId,
+  })
 
   const {
     viewers,

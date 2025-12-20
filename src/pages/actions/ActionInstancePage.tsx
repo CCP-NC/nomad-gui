@@ -1,18 +1,13 @@
-import {
-  Alert,
-  Card,
-  CardContent,
-  CardHeader,
-  CircularProgress,
-  Grid,
-  Stack,
-} from '@mui/material'
+import {Card, CardContent, CardHeader, Grid, Stack} from '@mui/material'
+import {useSuspenseQuery} from '@tanstack/react-query'
 
 import ActionStopButton from '../../components/actions/ActionStopButton'
 import JsonViewer from '../../components/fileviewer/JsonViewer'
 import Page, {PageTitle} from '../../components/page/Page'
-import useRoute from '../../components/routing/useRoute'
-import {ActionResponse, useActionInstance} from '../../hooks/useActions'
+import {ActionResponse} from '../../hooks/useActions'
+import useApi from '../../hooks/useApi'
+import {getActionInstanceQuery} from '../../queries/queries'
+import {actionInstanceRoute} from '../../routeExports'
 import ActionInstanceMetadata from './ActionInstanceMetadata'
 
 function ActionInstanceData(props: ActionResponse) {
@@ -49,9 +44,9 @@ function ActionInstanceData(props: ActionResponse) {
 }
 
 function ActionInstancePage() {
-  const {params} = useRoute()
-  const instanceId = params.instanceId as string
-  const {data, isLoading, isError, error} = useActionInstance(instanceId)
+  const api = useApi()
+  const {instanceId} = actionInstanceRoute.useParams()
+  const {data} = useSuspenseQuery(getActionInstanceQuery(api!, instanceId))
 
   return (
     <Page>
@@ -62,8 +57,6 @@ function ActionInstancePage() {
             <ActionStopButton instanceId={instanceId} status={data.status} />
           )}
         </Stack>
-        {isLoading && <CircularProgress />}
-        {isError && <Alert severity='error'>{error.message}</Alert>}
         {data && <ActionInstanceData {...data} />}
       </Stack>
     </Page>

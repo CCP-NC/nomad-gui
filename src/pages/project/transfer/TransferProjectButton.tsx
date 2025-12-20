@@ -2,16 +2,22 @@ import {Button} from '@mui/material'
 import {useState} from 'react'
 
 import {TransferIcon} from '../../../components/misc/icons'
-import useRouteData from '../../../components/routing/useRouteData'
-import projectRoute from '../projectRoute'
+import {UploadResponse as ProjectResponse} from '../../../models/graphResponseModels'
 import TransferProjectDialog from './TransferProjectDialog'
 
-const TransferProjectButton = () => {
-  const project = useRouteData(projectRoute)
+export type TransferProjectButtonProps = {
+  project: ProjectResponse
+}
+
+const TransferProjectButton = ({project}: TransferProjectButtonProps) => {
   const [isOpen, setIsOpen] = useState(false)
   return (
     <>
-      <TransferProjectDialog open={isOpen} setOpen={setIsOpen} />
+      <TransferProjectDialog
+        project={project}
+        open={isOpen}
+        setOpen={setIsOpen}
+      />
 
       <Button
         variant='outlined'

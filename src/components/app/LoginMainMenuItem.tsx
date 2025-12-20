@@ -9,12 +9,12 @@ import {
   Paper,
   Popper,
 } from '@mui/material'
+import {useNavigate} from '@tanstack/react-router'
 import React, {useCallback, useMemo, useRef, useState} from 'react'
 import {hasAuthParams} from 'react-oidc-context'
 
 import useAuth from '../../hooks/useAuth'
 import {LoginIcon, LogoutIcon, ProfileIcon, SettingsIcon} from '../misc/icons'
-import useRoute from '../routing/useRoute'
 import {MainMenuItem, MainMenuItemProps} from './MainMenu'
 
 export function LoginMainMenuItem(props: Partial<MainMenuItemProps>) {
@@ -26,7 +26,7 @@ export function LoginMainMenuItem(props: Partial<MainMenuItemProps>) {
     user,
     activeNavigator,
   } = useAuth()
-  const {navigate} = useRoute()
+  const navigate = useNavigate()
 
   const [menuOpen, setMenuOpen] = useState(false)
   const anchorRef = useRef<HTMLElement>(null)
@@ -116,13 +116,20 @@ export function LoginMainMenuItem(props: Partial<MainMenuItemProps>) {
                     </ListItemText>
                   </MenuItem>
                   <Divider />
-                  <MenuItem onClick={() => navigate({path: '/users/me'})}>
+                  <MenuItem
+                    onClick={() =>
+                      navigate({
+                        to: '/users/$userId',
+                        params: {userId: user?.profile.sub ?? 'me'},
+                      })
+                    }
+                  >
                     <ListItemIcon>
                       <ProfileIcon fontSize='small' />
                     </ListItemIcon>
                     <ListItemText>Profile</ListItemText>
                   </MenuItem>
-                  <MenuItem onClick={() => navigate({path: '/settings'})}>
+                  <MenuItem onClick={() => navigate({to: '/settings'})}>
                     <ListItemIcon>
                       <SettingsIcon fontSize='small' />
                     </ListItemIcon>

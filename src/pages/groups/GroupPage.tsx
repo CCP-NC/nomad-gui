@@ -1,20 +1,23 @@
+import {useSuspenseQuery} from '@tanstack/react-query'
+
 import Page from '../../components/page/Page'
-import useRouteData from '../../components/routing/useRouteData'
+import useApi from '../../hooks/useApi'
 import useAuth from '../../hooks/useAuth'
+import {getGroupQuery} from '../../queries/queries'
+import {groupRoute} from '../../routeExports'
 import GroupEditor from './GroupEditor'
-import groupRoute from './groupRoute'
 
 export default function GroupPage() {
-  const group = useRouteData(groupRoute)
+  const api = useApi()
   const {user} = useAuth()
-  const member = group?.members_info?.find(
-    (m) => m.user_id == user?.profile.sub,
-  )
+  const {groupId} = groupRoute.useParams()
+  const {data} = useSuspenseQuery(getGroupQuery(api!, groupId))
+  const member = data?.members_info?.find((m) => m.user_id == user?.profile.sub)
   const userMayEdit = ['owner', 'maintainer'].includes(member?.role ?? '')
 
   return (
     <Page>
-      <GroupEditor editable={userMayEdit} />
+      <GroupEditor data={data} editable={userMayEdit} />
     </Page>
   )
 }

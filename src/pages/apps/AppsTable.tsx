@@ -1,4 +1,5 @@
 import {Box} from '@mui/material'
+import {useNavigate} from '@tanstack/react-router'
 import {RowPinningState, Updater} from '@tanstack/react-table'
 import {
   MRT_TableState,
@@ -8,7 +9,6 @@ import {
 } from 'material-react-table'
 import {useMemo} from 'react'
 
-import useRoute from '../../components/routing/useRoute'
 import {getDefaultMRTOptions} from '../../components/table/tableOptions'
 import {AppModel} from '../../hooks/useApp'
 import {AppConfigAction, AppReadmeAction} from './AppActions'
@@ -29,8 +29,7 @@ export function AppsTable({
   togglePinnedApp,
   globalFilter,
 }: AppsTableProps) {
-  const {navigate} = useRoute()
-
+  const navigate = useNavigate()
   const columnHelper = useMemo(() => createMRTColumnHelper<AppModel>(), [])
   const columns = useMemo(
     () => [
@@ -116,7 +115,7 @@ export function AppsTable({
     }),
     muiTableBodyRowProps: ({row}) => ({
       onClick: () => {
-        navigate({path: row.original.path})
+        navigate({to: row.original.path})
       },
       sx: {
         cursor: 'pointer',

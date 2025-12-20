@@ -22,9 +22,7 @@ import {cloneDeep, isEmpty, isNil, merge} from 'lodash-es'
 import PropTypes from 'prop-types'
 import React, {useCallback, useMemo, useState} from 'react'
 
-import useRouteData from '../../../../components/routing/useRouteData'
-import {appEntryRoute} from '../../../../pages/apps/appsRoute'
-import entryRoute from '../../../../pages/entry/entryRoute'
+import useEntry from '../../../../pages/entry/EntryContext'
 import Floatable from '../../visualization/Floatable'
 import Structure from '../../visualization/Structure'
 import QuantityEditor from '../../../../components/editor/QuantityEditor'
@@ -47,7 +45,8 @@ const Material = React.memo(({index, archive}) => {
   const [selected, setSelected] = useState(topologyTrees[0].system_id)
   const [tab, setTab] = useState('composition')
   const [float, setFloat] = useState(false)
-  const {entry_id} = useRouteData(entryRoute, appEntryRoute)
+  const {index: entryIndex} = useEntry()
+  const entry_id = entryIndex.entry_id
 
   const handleTabChange = useCallback((event, value) => {
     setTab(value)

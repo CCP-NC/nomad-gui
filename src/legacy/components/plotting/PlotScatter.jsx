@@ -25,8 +25,8 @@ import React, {
   useMemo,
   useState,
 } from 'react'
+import {useNavigate} from '@tanstack/react-router'
 
-import useRoute from '../../../components/routing/useRoute'
 import {DType, hasWebGLSupport} from '../../utils'
 import {DefinitionTitle} from '../../../components/archive/DefinitionTitle'
 import Plot from './Plot'
@@ -129,7 +129,7 @@ const PlotScatter = React.memo(
       const titleClasses = {text: styles.axisTitle}
       const theme = useTheme()
       const [finalData, setFinalData] = useState(!data ? data : undefined)
-      const {navigate} = useRoute()
+      const navigate = useNavigate()
 
       // Side effect that runs when the data that is displayed should change. By
       // running all this heavy stuff within useEffect (instead of e.g. useMemo),
@@ -338,7 +338,7 @@ const PlotScatter = React.memo(
           const pointIndex = d.points[0].pointIndex
           const entryId = d.points[0].data.entry_id[pointIndex]
           onNavigateToEntry()
-          navigate({path: entryId})
+          navigate({to: entryId})
         },
         [onNavigateToEntry, navigate],
       )

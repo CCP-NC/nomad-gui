@@ -12,6 +12,7 @@ import {
   Theme,
   Tooltip,
 } from '@mui/material'
+import {Link, useNavigate} from '@tanstack/react-router'
 import {MRT_TableInstance} from 'material-react-table'
 import {useCallback, useMemo, useState} from 'react'
 import {useDropzone} from 'react-dropzone'
@@ -23,9 +24,7 @@ import {
   ParentDirectoryIcon,
 } from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
-import Link from '../../components/routing/Link'
-import useRoute from '../../components/routing/useRoute'
-import useRouteData from '../../components/routing/useRouteData'
+import {getRawFileUrl} from '../../components/routing/utils'
 import {ColumnDef} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
 import {useIsApiLoading} from '../../hooks/useApi'
@@ -40,11 +39,12 @@ import {DirectoryResponseWithName, FileResponseWithName} from './ProjectFiles'
 import {DirectoryOrFileIcon} from './ProjectFilesNav'
 import ProjectFilesSelectDialog from './ProjectFilesSelectDialog'
 import UploadProgressDialog from './UploadProgressDialog'
-import projectRoute, {pathRoute} from './projectRoute'
 
 type ProjectFilesTableProps = {
+  projectId: string
+  path: string
   data: DirectoryResponse | FileResponse
-  navigatePath?: (path: string) => string | string[]
+  navigatePath?: (path: string) => string
 }
 
 function MoveAction() {
@@ -80,16 +80,20 @@ function MoveAction() {
 }
 
 export default function ProjectFilesTable({
+  projectId,
   data,
-  navigatePath = (path) => path,
+  path,
+  navigatePath,
   ...nomadTableProps
 }: ProjectFilesTableProps) {
-  const {index, fullMatch, url, navigate} = useRoute()
+  const navigate = useNavigate()
   const [isLoading] = useIsApiLoading()
-  const {upload_id: projectId} = useRouteData(projectRoute)
-  const hasParent = fullMatch[index].route.path === pathRoute.path
+  const hasPath = path?.startsWith('files')
+  const parentPath = hasPath
+    ? path.split('/').slice(0, -1).join('/') || '..'
+    : undefined
   const {isPage, entity, navigateToEntry} = useSelect()
-  const {rawFileUrl} = useRoute()
+  const rawFileUrl = getRawFileUrl(path)
   const [uploadProgress, setUploadProgress] = useState<number | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
@@ -188,12 +192,12 @@ export default function ProjectFilesTable({
         <MenuItem
           key='open file'
           component={Link}
-          to={url({path: navigatePath(row.name)})}
+          to={navigatePath?.(row.name) || `../${path}/${row.name}`}
         >
           <ListItemIcon />
           <ListItemText>Open {(row.m_is || '').toLowerCase()}</ListItemText>
         </MenuItem>,
-        <Divider key='devider-1' />,
+        <Divider key='divider-1' />,
         <PlaceholderAction
           component={MenuItem}
           key='rename'
@@ -258,9 +262,7 @@ export default function ProjectFilesTable({
             component={Link}
             to={
               row.entry
-                ? url({
-                    path: `/projects/${projectId}/entries/${row.entry.entry_id}`,
-                  })
+                ? `/projects/${projectId}/entries/${row.entry.entry_id}`
                 : '#'
             }
           >
@@ -271,7 +273,7 @@ export default function ProjectFilesTable({
       }
       return contextMenuItems
     },
-    [url, navigatePath, projectId, handleDownload, isLoading],
+    [navigatePath, projectId, handleDownload, isLoading, path],
   )
 
   const toolbarSelectActions = useCallback(
@@ -357,6 +359,9 @@ export default function ProjectFilesTable({
             />
           )}
           <RoutingTable
+            pagination={
+              'm_response' in data ? data.m_response?.pagination : undefined
+            }
             paginationType='page'
             onRowClick={(data) => {
               if (data.entry && navigateToEntry) {
@@ -364,18 +369,18 @@ export default function ProjectFilesTable({
                   ? `/projects/${projectId}/entries/${data.entry.entry_id}`
                   : `/projects/${projectId}/entries/${data.entry.entry_id}/archive`
 
-                navigate({path})
+                navigate({to: path})
               } else if (typeof data.name === 'string') {
-                navigate({path: navigatePath(data.name)})
+                navigate({
+                  to: navigatePath?.(data.name) || `../${path}/${data.name}`,
+                })
               }
             }}
             rowContextMenuItems={isPage ? rowContextMenuItems : undefined}
             toolbarCustomActions={() =>
-              hasParent && (
+              parentPath && (
                 <Tooltip title='Go to parent directory'>
-                  <IconButton
-                    onClick={() => navigate({path: navigatePath('..')})}
-                  >
+                  <IconButton onClick={() => navigate({to: parentPath})}>
                     <ParentDirectoryIcon />
                   </IconButton>
                 </Tooltip>

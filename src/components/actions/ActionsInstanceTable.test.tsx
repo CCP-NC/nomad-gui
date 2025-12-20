@@ -1,5 +1,6 @@
-import {render, screen} from '@testing-library/react'
+import {screen} from '@testing-library/react'
 
+import {renderWithRouter} from '../../utils/test.helper'
 import ActionsTable from './ActionsInstanceTable'
 
 describe('ActionsTable', () => {
@@ -26,8 +27,8 @@ describe('ActionsTable', () => {
     },
   ]
 
-  it('should render the table with the correct data', () => {
-    render(<ActionsTable actions={actions} />)
+  it('should render the table with the correct data', async () => {
+    await renderWithRouter(<ActionsTable actions={actions} />)
 
     expect(screen.getByText('Action Instance ID')).toBeInTheDocument()
     expect(screen.getByText('Action ID')).toBeInTheDocument()

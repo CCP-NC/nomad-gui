@@ -10,7 +10,7 @@ import {
   MSectionResponse,
   UploadResponse as ProjectResponse,
 } from '../../models/graphResponseModels'
-import useEntryRouteData from '../../pages/entry/useEntryRouteData'
+import useEntry from '../../pages/entry/EntryContext'
 import {
   Property,
   Section,
@@ -18,7 +18,22 @@ import {
   subSectionMDef,
 } from '../../utils/metainfo'
 import {assert} from '../../utils/utils'
-import {getIndexedKey} from '../routing/loader'
+
+/**
+ * Parses the given key and returns the base key and the index if the key is
+ * if the key is indexed (e.g. 'key[0]'). Otherwise, returns the key itself and
+ * `undefined`.
+ */
+export function getIndexedKey(key: string): [string, number | undefined] {
+  const indexKeyMatch = key.match(/(?<key>\w+)\[(?<index>\d+)\]/)
+  if (indexKeyMatch) {
+    const arrayKey = indexKeyMatch.groups?.key as string
+    const arrayIndex = parseInt(indexKeyMatch.groups?.index as string)
+    return [arrayKey, arrayIndex]
+  } else {
+    return [key, undefined]
+  }
+}
 
 export type ArchiveChangeConflict = {
   type: 'parent' | 'child' | 'exact'
@@ -837,8 +852,11 @@ function registerArchivesChangeListener(listener: () => void) {
  * or `useChangedArchives` to react to changes.
  */
 export default function useArchive() {
-  const {entry_id, mainfile_path, upload_id} = useEntryRouteData()
-  assert(entry_id, 'UseArchive only works within an entry route.')
+  const {index} = useEntry()
+  const entry_id = index.entry_id as string
+  const upload_id = index.upload_id as string
+  const mainfile_path = index.mainfile as string
+
   return getArchive(entry_id, {entry_id, upload_id, mainfile_path})
 }
 

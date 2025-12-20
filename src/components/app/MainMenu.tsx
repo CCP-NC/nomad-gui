@@ -7,6 +7,7 @@ import ListItemButton, {ListItemButtonProps} from '@mui/material/ListItemButton'
 import ListItemIcon from '@mui/material/ListItemIcon'
 import Tooltip, {TooltipProps, tooltipClasses} from '@mui/material/Tooltip'
 import {CSSObject, Theme, styled} from '@mui/material/styles'
+import {Link, useLocation} from '@tanstack/react-router'
 import * as React from 'react'
 
 import config from '../../config'
@@ -20,10 +21,9 @@ import {
   DevIcon,
   GroupIcon,
   NORTHIcon,
+  ProjectIcon,
   ToggleColorModeIcon,
 } from '../misc/icons'
-import Link from '../routing/Link'
-import useRoute from '../routing/useRoute'
 import {Logo} from '../theme/Theme'
 import useThemeSettings from '../theme/useThemeSettings'
 import {LoginMainMenuItem} from './LoginMainMenuItem'
@@ -181,14 +181,24 @@ export const MainMenuItem = React.forwardRef<HTMLElement, MainMenuItemProps>(
 )
 
 export default function MainMenu() {
-  const {matches} = useRoute()
+  const location = useLocation()
   const {handleToggleColorMode} = useThemeSettings()
   const {handleOpenClose: handleDevToolsOpenClose, open: devToolsOpen} =
     useDevTools()
-  const open = false
+  const currentPath = location.pathname
+  const projectsPath = '/projects'
+  const appsPath = '/apps'
+  const northPath = '/north'
+  const actionsPath = '/actions'
+  const groupsPath = '/groups'
+  const isProjects = currentPath.startsWith(projectsPath)
+  const isApps = currentPath.startsWith(appsPath)
+  const isNorth = currentPath.startsWith(northPath)
+  const isActions = currentPath.startsWith(actionsPath)
+  const isGroups = currentPath.startsWith(groupsPath)
 
   return (
-    <MainMenuDrawer variant='permanent' open={open}>
+    <MainMenuDrawer variant='permanent' open={false}>
       <List>
         <MainMenuItem label='Home' component={Link} to='/' sx={{px: 1.5}}>
           <Logo />
@@ -196,40 +206,44 @@ export default function MainMenu() {
       </List>
       <Divider />
       <List sx={{flexGrow: 1}}>
-        <ProjectsMainMenuItem component={Link} />
+        <ProjectsMainMenuItem
+          label='Projects'
+          icon={<ProjectIcon />}
+          component={Link}
+          to={projectsPath}
+          active={isProjects}
+        />
         <MainMenuItem
           label='Apps'
           icon={<AppIcon />}
           component={Link}
-          to='/apps'
-          active={matches('/apps')}
+          to={appsPath}
+          active={isApps}
         />
         {config?.north?.enabled && (
           <MainMenuItem
             label='NOMAD Remote Tools Hub (NORTH)'
             icon={<NORTHIcon />}
             component={Link}
-            to='/north'
-            active={matches('/north')}
+            to={northPath}
+            active={isNorth}
           />
         )}
-        {config?.temporal?.enabled && (
-          <MainMenuItem
-            label='Actions'
-            icon={<ActionsIcon />}
-            component={Link}
-            to='/actions'
-            active={matches('/actions')}
-          />
-        )}
+        <MainMenuItem
+          label='Actions'
+          icon={<ActionsIcon />}
+          component={Link}
+          to={actionsPath}
+          active={isActions}
+        />
       </List>
       <List>
         <MainMenuItem
           label='Groups'
           icon={<GroupIcon />}
           component={Link}
-          to='/groups'
-          active={matches('/groups')}
+          to={groupsPath}
+          active={isGroups}
         />
         <Divider />
         <MainMenuItem
@@ -239,7 +253,7 @@ export default function MainMenu() {
           active={devToolsOpen}
         />
         <MainMenuItem
-          label={'Switch color mode'}
+          label='Switch color mode'
           icon={<ToggleColorModeIcon />}
           onClick={handleToggleColorMode}
         />

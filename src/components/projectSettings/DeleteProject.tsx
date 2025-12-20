@@ -6,13 +6,13 @@ import {
   CircularProgress,
   Typography,
 } from '@mui/material'
-import React, {useCallback, useState} from 'react'
+import {useNavigate} from '@tanstack/react-router'
+import {useCallback, useState} from 'react'
 
 import useApi from '../../hooks/useApi'
 import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
 import {DeleteConfirmationDialog} from '../DeleteConfirmationDialog'
 import {DeleteIcon} from '../misc/icons'
-import useRoute from '../routing/useRoute'
 
 type DeleteProjectCardProps = {
   projectId?: string
@@ -24,8 +24,8 @@ export default function DeleteProjectCard({
   disabled,
 }: DeleteProjectCardProps) {
   const api = useApi()
+  const navigate = useNavigate()
   const [open, setOpen] = useState(false)
-  const {navigate} = useRoute()
   const [error, setError] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
 
@@ -60,7 +60,7 @@ export default function DeleteProjectCard({
             }
             setIsDeleting(false)
             handleClose()
-            navigate({path: `/projects`})
+            navigate({to: `/projects`})
           }
         })
     },

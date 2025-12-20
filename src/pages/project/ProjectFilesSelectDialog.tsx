@@ -4,7 +4,6 @@ import {
   SelectDialogButton,
   SelectDialogButtonProps,
 } from '../../components/navigation/Select'
-import useRoute from '../../components/routing/useRoute'
 
 export type ProjectFilesSelectDialogProps<T extends React.ComponentType> = Omit<
   SelectDialogButtonProps<T>,
@@ -20,9 +19,7 @@ export default function ProjectFilesSelectDialog<T extends React.ComponentType>(
     ...selectDialogButtonProps
   } = props
 
-  const {url, match, index} = useRoute()
-  // The overview route needs to be changed to the files route
-  const initialPath = match[index].path === '' ? url({path: 'files'}) : url()
+  const initialPath = 'files'
 
   return (
     <SelectDialogButton<T>

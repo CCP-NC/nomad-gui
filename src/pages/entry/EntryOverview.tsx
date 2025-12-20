@@ -1,4 +1,5 @@
 import {Alert} from '@mui/material'
+import {useParams, useSearch} from '@tanstack/react-router'
 import {useEffect, useMemo, useRef, useState} from 'react'
 
 import ErrorMessage from '../../components/app/ErrorMessage'
@@ -6,9 +7,6 @@ import useArchive from '../../components/archive/useArchive'
 import {calculateRequestFromLayout} from '../../components/editor/utils'
 import {LayoutItem} from '../../components/layout/Layout'
 import ErrorBoundary from '../../components/misc/ErrorBoundary'
-import useSelect from '../../components/navigation/useSelect'
-import useRoute from '../../components/routing/useRoute'
-import useSearch from '../../components/routing/useSearch'
 import useApi from '../../hooks/useApi'
 import usePermissions from '../../hooks/usePermissions'
 import {MSectionRequest} from '../../models/graphRequestModels'
@@ -16,8 +14,6 @@ import {EntryResponse, MSectionResponse} from '../../models/graphResponseModels'
 import useEntry from './EntryContext'
 import EntryDataEditor from './EntryDataEditor'
 import EntryPageTitle from './EntryPageTitle'
-import EntrySection from './EntrySection'
-import entryRoute from './entryRoute'
 
 function EntryOverviewEditor({
   layout,
@@ -27,11 +23,10 @@ function EntryOverviewEditor({
   writable: boolean
 }) {
   const api = useApi()
-  const {fullMatch} = useRoute()
+  const {entryId} = useParams({strict: false}) as {entryId: string}
   const archive = useArchive()
   const [error, setError] = useState<Error | undefined>()
   const setLoading = useState<boolean>(true)[1]
-  const entryId = fullMatch[fullMatch.length - 2].params.entryId as string
 
   // Formulate the graph request based on the layout.
   const request = useMemo(() => {
@@ -89,11 +84,10 @@ function EntryOverviewEditor({
 
 export default function EntryOverview() {
   const {canWrite} = usePermissions()
-  const {preview} = useSearch(entryRoute)
-  const {isPage, isSelect} = useSelect()
+  const {preview} = useSearch({strict: false})
   const {index, layout} = useEntry()
   const writable =
-    canWrite && isPage && !preview && index.parser_name === 'parsers/archive'
+    canWrite && !preview && index.parser_name === 'parsers/archive'
 
   // This memo is an optimization to avoid re-rendering the entire EntryOverviewEditor
   // after usePage causes a scroll event triggered rerender that only effects the page
@@ -109,20 +103,17 @@ export default function EntryOverview() {
             writable={writable}
           />
         )}
-        {isSelect && <EntrySection />}
       </>
     )
-  }, [writable, isSelect, layout])
+  }, [writable, layout])
 
   return (
     <>
-      {isPage && (
-        <EntryPageTitle
-          projectId={index.upload_id as string}
-          mainfile={index.mainfile as string}
-          writable={writable}
-        />
-      )}
+      <EntryPageTitle
+        projectId={index.upload_id as string}
+        mainfile={index.mainfile as string}
+        writable={writable}
+      />
       {pageContent}
     </>
   )

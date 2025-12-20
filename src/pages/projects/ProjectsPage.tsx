@@ -1,68 +1,61 @@
-import {BadgeProps, Divider} from '@mui/material'
+import {BadgeProps, Checkbox, FormControlLabel, FormGroup} from '@mui/material'
+import {keepPreviousData, useSuspenseQuery} from '@tanstack/react-query'
 
 import {MainMenuItem, MainMenuItemProps} from '../../components/app/MainMenu'
 import {useChangedArchives} from '../../components/archive/useArchive'
-import {ProjectIcon} from '../../components/misc/icons'
-import Nav from '../../components/navigation/Nav'
-import RecentNav from '../../components/navigation/RecentNav'
-import useSelect from '../../components/navigation/useSelect'
 import Page, {PageTitle} from '../../components/page/Page'
-import useRoute from '../../components/routing/useRoute'
 import {TableActions} from '../../components/table/TableActions'
-import UnsavedChangesNav from '../entry/UnsavedChangesNav'
+import useApi from '../../hooks/useApi'
+import {getProjectsQuery} from '../../queries/queries'
+import {projectsRoute} from '../../routeExports'
 import ProjectsActions from './ProjectsActions'
 import ProjectsTable from './ProjectsTable'
-import ProjectsTableFilterMenu from './ProjectsTableFilterMenu'
 
-export function ProjectsMainMenuItem(
-  mainMenuProps: Omit<MainMenuItemProps, 'label'>,
-) {
-  const {matches} = useRoute()
+export function ProjectsMainMenuItem(mainMenuProps: MainMenuItemProps) {
   const changedArchives = useChangedArchives()
   const badge = {
     badgeContent: changedArchives.length,
     color: 'error',
   } satisfies BadgeProps
 
-  return (
-    <MainMenuItem
-      {...mainMenuProps}
-      label='Projects'
-      to='/projects'
-      icon={<ProjectIcon />}
-      active={matches('/projects')}
-      badge={badge}
-    />
-  )
+  return <MainMenuItem {...mainMenuProps} badge={badge} />
 }
 
 export default function ProjectsPage() {
-  const {isPage, pageVariant} = useSelect()
+  const api = useApi()
+  const navigate = projectsRoute.useNavigate()
+  const search = projectsRoute.useSearch()
+  const {data} = useSuspenseQuery({
+    ...getProjectsQuery(api!, search),
+    // @ts-expect-error Placeholder attribute not found by TS
+    placeholderData: keepPreviousData,
+  })
+
+  const handleOwnedChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    navigate({
+      search: (prev: object) => ({
+        ...prev,
+        owned: event.target.checked || undefined,
+      }),
+    })
+  }
 
   return (
-    <Page
-      variant={pageVariant}
-      navigation={
-        <Nav>
-          <RecentNav
-            label='Recently viewed projects'
-            scope='global'
-            storageKey='projects'
-          />
-          <Divider />
-          <UnsavedChangesNav />
-        </Nav>
-      }
-    >
-      {isPage && (
-        <PageTitle
-          title='Projects'
-          subtitle='You can manage your projects here. A project is a container for your files and data. Projects can be shared with other users.'
+    <Page>
+      <PageTitle
+        title='Projects'
+        subtitle='You can manage your projects here. A project is a container for your files and data. Projects can be shared with other users.'
+      />
+      <FormGroup row sx={{mb: 1}}>
+        <FormControlLabel
+          control={
+            <Checkbox checked={search.owned} onChange={handleOwnedChange} />
+          }
+          label='Owned'
         />
-      )}
-      <ProjectsTableFilterMenu />
-      {isPage && <TableActions primaryActions={<ProjectsActions />} />}
-      <ProjectsTable />
+      </FormGroup>
+      <TableActions primaryActions={<ProjectsActions />} />
+      <ProjectsTable data={data} />
     </Page>
   )
 }

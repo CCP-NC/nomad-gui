@@ -20,7 +20,7 @@ import {mainMenuWidth, navigationWidth} from '../../constants'
 import {SxProps} from '../../utils/types'
 import MainMenu from '../app/MainMenu'
 import {ArrowUpIcon, MenuIcon} from '../misc/icons'
-import Breadcrumbs from '../navigation/Breadcrumbs'
+import Breadcrumbs from '../routing/Breadcrumbs'
 import usePage, {pageContext} from './usePage'
 
 const marginWidth = 1920 - navigationWidth - mainMenuWidth

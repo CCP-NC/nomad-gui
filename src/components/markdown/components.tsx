@@ -12,9 +12,9 @@ import {
   Theme,
   Typography,
 } from '@mui/material'
+import {Link as RouterLink} from '@tanstack/react-router'
 import {HTMLAttributes, HTMLProps, ReactNode} from 'react'
 
-import RouterLink from '../routing/Link'
 import './prism.css'
 
 // mdx-js does not seem to have a proper ts type for this

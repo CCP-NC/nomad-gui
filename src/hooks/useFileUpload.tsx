@@ -1,6 +1,6 @@
 import {useCallback} from 'react'
 
-import useRoute from '../components/routing/useRoute'
+import {useReload} from '../components/routing/useReload'
 import useApi, {ProgressEvent} from './useApi'
 
 export default function useFileUpload(
@@ -8,7 +8,7 @@ export default function useFileUpload(
   setProgress: (progress: number | null) => void,
 ) {
   const api = useApi()
-  const {reload} = useRoute()
+  const reload = useReload()
 
   const handleFileUpload = useCallback(
     async (files: FileList | File[] | null) => {

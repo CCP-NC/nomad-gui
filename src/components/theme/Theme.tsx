@@ -12,7 +12,6 @@ import {getLogoUrl} from '../../assets/utils'
 import {SxProps} from '../../utils/types'
 import {NavAboutProps} from '../navigation/NavAbout'
 import {NavItemProps} from '../navigation/NavItem'
-import Link from '../routing/Link'
 import {darkTheme, lightTheme} from './themeOptions'
 import {themeSettingsContext} from './useThemeSettings'
 
@@ -82,17 +81,15 @@ export function Logo({
         ...sx,
       }}
     >
-      <Link to='/'>
-        <img
-          width={size - 4}
-          alt='nomad homepage'
-          src={getLogoUrl(
-            !respectColorMode || colorMode === 'light'
-              ? 'nomad_logo_square_light.svg'
-              : 'nomad_logo_square_dark.svg',
-          )}
-        ></img>
-      </Link>
+      <img
+        width={size - 4}
+        alt='nomad homepage'
+        src={getLogoUrl(
+          !respectColorMode || colorMode === 'light'
+            ? 'nomad_logo_square_light.svg'
+            : 'nomad_logo_square_dark.svg',
+        )}
+      ></img>
     </Box>
   )
 }

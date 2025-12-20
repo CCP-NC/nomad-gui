@@ -1,6 +1,7 @@
 import {RJSFSchema} from '@rjsf/utils'
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query'
 
+import {Api} from './ApiContext'
 import useApi from './useApi'
 
 export type ActionResponse = {
@@ -18,6 +19,13 @@ export type ActionSummaryResponse = Omit<
   ActionResponse,
   'results' | 'input_data'
 >
+
+export function getActionsQuery(api?: Api) {
+  return {
+    queryKey: ['action-response'],
+    queryFn: () => api?.get('actions') as Promise<ActionSummaryResponse[]>,
+  }
+}
 
 /**
  * Hook for retrieving action response.

@@ -1,14 +1,17 @@
 import {Button, Tooltip, styled} from '@mui/material'
 import {PropsWithChildren, useCallback, useState} from 'react'
 
-import ErrorBoundary from '../../components/misc/ErrorBoundary'
 import SplitButton from '../../components/misc/SplitButton'
 import useSelect from '../../components/navigation/useSelect'
-import useRoute from '../../components/routing/useRoute'
-import useRouteData from '../../components/routing/useRouteData'
+import {getRawFileUrl} from '../../components/routing/utils'
 import {TableActions} from '../../components/table/TableActions'
+import {useIsApiLoading} from '../../hooks/useApi'
 import useFileUpload from '../../hooks/useFileUpload'
-import {DirectoryResponse, FileResponse} from '../../models/graphResponseModels'
+import {
+  DirectoryResponse,
+  FileResponse,
+  UploadResponse,
+} from '../../models/graphResponseModels'
 import {PlaceholderDialog} from '../../utils/PlaceholderAction'
 import {SxProps} from '../../utils/types'
 import OpenInNorthButton from './OpenInNorthButton'
@@ -16,7 +19,6 @@ import ProjectActionsButton from './ProjectActionsButton'
 import ProjectFilesDownload from './ProjectFilesDownload'
 import ProjectProcessingActions from './ProjectProcessingActions'
 import UploadProgressDialog from './UploadProgressDialog'
-import projectRoute from './projectRoute'
 
 // cf. https://mui.com/material-ui/react-button/#file-upload
 const VisuallyHiddenInput = styled('input')({
@@ -31,34 +33,38 @@ const VisuallyHiddenInput = styled('input')({
   width: 1,
 })
 
+type ProjectActionsProps = SxProps &
+  PropsWithChildren & {
+    path: string
+    project: UploadResponse
+    files: DirectoryResponse | FileResponse
+    projectId: string
+    title?: React.ReactNode
+    canWrite?: boolean
+  }
+
 export default function ProjectActions({
+  path,
+  project,
+  files,
+  projectId,
   title,
   sx,
   children,
-  projectId,
   canWrite,
-}: SxProps &
-  PropsWithChildren & {
-    title?: React.ReactNode
-    projectId?: string
-    canWrite?: boolean
-  }) {
+}: ProjectActionsProps) {
   const {isPage} = useSelect()
+  const [isLoading] = useIsApiLoading()
   const [placeholderDescription, setPlaceholderDescription] = useState<
     string | null
   >()
-  const {rawFileUrl} = useRoute()
-  const entityData = useRouteData<unknown, DirectoryResponse | FileResponse>()
+  const rawFileUrl = getRawFileUrl(path)
+  const {m_is} = files
   const entityType =
-    entityData.m_is === 'File'
-      ? 'file'
-      : rawFileUrl === 'raw/'
-        ? 'project'
-        : 'folder'
-  const {upload_id, published, process_running} = useRouteData(projectRoute)
+    m_is === 'File' ? 'file' : rawFileUrl === 'raw/' ? 'project' : 'folder'
   const [uploadProgress, setUploadProgress] = useState<number | null>(null)
   const {handleFileUpload} = useFileUpload(
-    `uploads/${upload_id}/${rawFileUrl}`,
+    `uploads/${projectId}/${rawFileUrl}`,
     setUploadProgress,
   )
 
@@ -77,7 +83,7 @@ export default function ProjectActions({
   }, [setPlaceholderDescription])
 
   return (
-    <ErrorBoundary>
+    <>
       <UploadProgressDialog progress={uploadProgress} />
       <TableActions
         title={title}
@@ -118,7 +124,12 @@ export default function ProjectActions({
                   },
                 ]}
               />
-              <OpenInNorthButton disabled={!canWrite} />
+              <OpenInNorthButton
+                path={path}
+                projectId={projectId}
+                data={files}
+                disabled={!canWrite}
+              />
               <ProjectActionsButton
                 projectId={projectId}
                 disabled={!canWrite}
@@ -129,15 +140,17 @@ export default function ProjectActions({
         secondaryActions={
           <>
             <ProjectProcessingActions
-              project={{
-                upload_id: upload_id,
-                process_running: process_running,
-                published: published,
-              }}
+              processRunning={project.process_running!}
+              projectId={projectId}
+              isLoading={isLoading}
               disabled={!canWrite}
             />
             <Tooltip title={`Download ${entityType}`}>
-              <ProjectFilesDownload data-testid='download-file-or-folder' />
+              <ProjectFilesDownload
+                path={path}
+                type={m_is!}
+                data-testid='download-file-or-folder'
+              />
             </Tooltip>
             {isPage && (
               <>
@@ -154,6 +167,6 @@ export default function ProjectActions({
           </>
         }
       />
-    </ErrorBoundary>
+    </>
   )
 }

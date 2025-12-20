@@ -1,6 +1,7 @@
+import {useNavigate} from '@tanstack/react-router'
+
 import InfoCard from '../../components/cards/InfoCard'
 import {ProjectIcon} from '../../components/misc/icons'
-import useRoute from '../../components/routing/useRoute'
 import {formatRelativeDate} from '../../utils/utils'
 
 export type Project = {
@@ -10,7 +11,7 @@ export type Project = {
 }
 
 export default function ProjectCard({project}: {project: Project}) {
-  const {navigate} = useRoute()
+  const navigate = useNavigate()
 
   return (
     <InfoCard
@@ -18,7 +19,7 @@ export default function ProjectCard({project}: {project: Project}) {
       title={project.name || `Unnamed Project`}
       description={`Accessed ${formatRelativeDate(project.lastVisited)}`}
       avatar={<ProjectIcon sx={{fontSize: '30px', color: 'primary.main'}} />}
-      onClick={() => navigate({path: project.url, search: {}})}
+      onClick={() => navigate({to: project.url, search: {}})}
     />
   )
 }

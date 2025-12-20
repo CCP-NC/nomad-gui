@@ -1,4 +1,6 @@
 import {Button, Tooltip} from '@mui/material'
+import {useSuspenseQuery} from '@tanstack/react-query'
+import {useParams} from '@tanstack/react-router'
 import {
   MRT_TableState,
   MaterialReactTable,
@@ -13,11 +15,12 @@ import {DownloadIcon} from '../../components/misc/icons'
 import {PageTitle} from '../../components/page/Page'
 import {TableActions} from '../../components/table/TableActions'
 import {getDefaultMRTOptions} from '../../components/table/tableOptions'
-import useEntryRouteData from './useEntryRouteData'
+import useApi from '../../hooks/useApi'
+import {getEntryLogsQuery} from '../../queries/queries'
 
 // Logs don't have an official model, so we handle columns dynamically
 // but still assume that level, event, and timestamp are present
-type ProcessingLog = Record<string, string | number | boolean | null>
+export type ProcessingLog = Record<string, string | number | boolean | null>
 
 type LogProps = {
   data: ProcessingLog[]
@@ -154,9 +157,13 @@ function DownloadLogsButton(props: {data: ProcessingLog[]}) {
 }
 
 export default function EntryLogs() {
+  const api = useApi()
+  const {entryId} = useParams({strict: false})
+  const {data} = useSuspenseQuery(getEntryLogsQuery(api!, entryId!))
   const [globalFilter, setGlobalFilter] = useState('')
-  const archive = useEntryRouteData()?.archive
-  const data = archive?.processing_logs as ProcessingLog[]
+
+  // TODO: Why is the data possibly undefined here?
+  if (!data) return null
 
   return (
     <>

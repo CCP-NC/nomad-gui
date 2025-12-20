@@ -2,195 +2,285 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 <Meta title='Documentation/Technical design/Routing' />
 
-# Motivation
+# Routing
 
-We are using a custom routing library to tightly integrate with NOMAD's
-graph API, which is not compatible to GraphQL. Goals:
+This project uses [TanStack Router](https://tanstack.com/router) for client-side routing. TanStack Router is a fully type-safe React router with built-in data loading, search parameter validation, and integration with React Query.
 
-- Use URLs (including search parameters) for all navigation (including filters
-  and other view options).
-- Remove API calls, navigation-related states, and effects from the page
-  implementation.
-- Perform only one API request per page load.
-- Only render the page once.
-- Allow to declare required API data for independent (reusable) route segments
-  and the respective independent components used to render them.
+## File-based Routing
 
-# Routes
+The routing system uses **file-based routing** where the route hierarchy is automatically
+derived from the file structure in the `src/routes/` directory. The TanStack Router Vite
+plugin (`@tanstack/router-plugin/vite`) scans this directory and generates the route tree
+in `src/routeTree.gen.ts`. Automatic code-splitting is enabled in the vite configuration
+to reduce initial loading overhead.
 
-Routes are defined with objects following the `Route` type:
+### Route File Naming Conventions
 
-```typescript
-const uploadsRoute: Route<UploadsRequest, UploadsResponse> = {
-  path: 'uploads',
-  component: UploadsPage,
-  request: {
-    '*': {
-      upload_name: '*',
-    },
-  },
-  children: [uploadRoute],
-}
+| Pattern            | Description                             | Example                                                                |
+| ------------------ | --------------------------------------- | ---------------------------------------------------------------------- |
+| `index.tsx`        | Index route for a directory             | `/projects/`                                                           |
+| `$param.tsx`       | Dynamic route segment                   | `/projects/$projectId` → `/projects/abc123`                            |
+| `$.tsx`            | Splat/catch-all route                   | `/projects/$projectId/files/$` → `/projects/abc123/files/path/to/file` |
+| `folder.index.tsx` | Flat file alternative to nested folders | `projects.index.tsx` = `projects/index.tsx`                            |
+
+### Directory Structure
+
+```
+src/routes/
+├── __root.tsx                    # Root layout
+├── index.tsx                     # Home page (/)
+├── north.tsx                     # NORTH page (/north)
+├── settings.tsx                  # Settings layout (/settings)
+│
+├── actions/
+│   ├── index.tsx                 # Actions list (/actions)
+│   ├── new.tsx                   # New action (/actions/new)
+│   └── $instanceId.tsx           # Action detail (/actions/:instanceId)
+│
+├── apps/
+│   ├── index.tsx                 # Apps list (/apps)
+│   ├── $appPath.index.tsx        # App index (/apps/:appPath)
+│   └── $appPath/
+│       └── $entryId.tsx          # Entry layout (/apps/:appPath/:entryId)
+│       └── $entryId/
+│           ├── index.tsx         # Entry overview
+│           ├── logs.tsx          # Entry logs (/apps/:appPath/:entryId/logs)
+│           └── archive/
+│               └── $.tsx         # Archive browser (/apps/:appPath/:entryId/archive/*)
+│
+├── groups/
+│   ├── index.tsx                 # Groups list (/groups)
+│   └── $groupId.tsx              # Group detail (/groups/:groupId)
+│
+├── projects/
+│   ├── index.tsx                 # Projects list (/projects)
+│   ├── $projectId.tsx            # Project layout (/projects/:projectId)
+│   ├── $projectId/
+│   │   ├── index.tsx             # Project overview
+│   │   ├── entries.index.tsx     # Project entries (/projects/:projectId/entries)
+│   │   ├── settings.tsx          # Project settings (/projects/:projectId/settings)
+│   │   └── files/
+│   │       └── $.tsx             # File browser (/projects/:projectId/files/*)
+│   └── $projectId_/
+│       └── entries/
+│           └── $entryId.tsx      # Entry layout (/projects/:projectId/entries/:entryId)
+│           └── $entryId/
+│               ├── index.tsx     # Entry overview
+│               ├── logs.tsx      # Entry logs
+│               └── archive.$.tsx # Archive browser
+│
+├── settings/
+│   ├── index.tsx                 # Settings index (/settings)
+│   ├── appearance.tsx            # Appearance settings (/settings/appearance)
+│   └── tokens.tsx                # API tokens (/settings/tokens)
+│
+└── users/
+    └── $userId.tsx               # User profile (/users/:userId)
 ```
 
-This basic example shows the most important properties of a route:
+## Route Definitions
 
-- `path`: The URL path segment of the part that this route is responsible for.
-  The paths of all parent and children routes are concatenated to form the full path.
-  This is used to match against the existing browser location to determine which
-  route to render.
-- `component`: The component that should be rendered when this route matches.
-  Each route object (incl. parent and children) can have a component. A parent
-  component defines a placeholder for the child components via `<Outlet/>`. This
-  way things like a nav menu can be defined in a parent route/component and can
-  be reused by all the children.
-- `request`: The data that should be fetched from the API when this route is
-  matching. The idea is that route objects correspond to API resources. The
-  parent/child structure of routes corresponds to the parent/child structure within
-  the graph API. Each route object is only responsible for a specific segment.
-  The request object has to satisfy the request type (e.g. `UploadsRequest`).
-- `children`: An array of child routes. A route object is usually part of
-  a larger route tree. The children are used to define the next part of the URL.
+Each route file exports a `Route` object created with `createFileRoute`:
 
-There are more sophisticated properties that can be used to define routes in
-various ways. Please loot at the `Route` type for more information. You can
-also have a look at the existing routes. They accompany the respective pages
-in the `src/pages` subdirectories.
+```tsx
+import {createFileRoute} from '@tanstack/react-router'
 
-One route object is usually the root route object. This is then used to
-configure the whole application. The root route object is passed to the
-`<Router route={rootRoute}/>` component which is the root component of the application.
+import MyPage from '../pages/MyPage'
 
-# Hooks
-
-## useRoute
-
-This hook is used to access the current route and the whole routing
-system. It allows to see the current matched route and all the loaded data.
-It also shows the route object that corresponds to the current component.
-
-It also provides utility functions to navigate, e.g. create URLs for links or
-to implement callbacks for buttons.
-
-```typescript
-const {url, navigate} = useRoute()
-
-const handleClick = useCallback((uploadId: string) => {
-  navigate({path: uploadId})
-}, [navigate])
-
-return (
-  <div>
-    <a href={url({path: '..'})}>Go back</a>
-    <button onClick={() => handleClick('123')}>Go to upload 123</button>
-  </div>
-)
-```
-
-Have a look at the `RouteData` type for more information about the object
-returned by `useRoute`.
-
-While you could access API data from the `useRoute` return value, there are
-specialized hooks for this purpose below.
-
-## useData
-
-This is not directly related to routing, but is used by the routing library
-to implement the `useDataForRoute` and `useRouteData` hooks.
-
-Allows to get data from the API. Issues an API request when the given request
-changes (don't forget to memoize). Handles unmounts and new queries while
-old queries are still running. Returns `undefined` if the current request is
-not yet answered. Accepts two optional type parameters for request and response type.
-
-```typescript
-const request = useMemo(
-  () => ({
-    uploads: {
-      '*': {
-        upload_name: '*',
-        upload_id: '*',
-      },
-    },
-  }),
-  [],
-)
-const data = useData<GraphRequest, GraphResponse>({request})
-```
-
-## useDataForRoute
-
-Similar to `useData`, but the request and response are automatically changed
-based on the current route match. Query and response type parameters are
-inferred from the given route.
-
-```typescript
-const request = useMemo(() => ({
-  {
-    entry_name: "*",
-    entry_id: "*"
-  },
-}), [])
-const data = useDataForRoute({request, route: entryRoute})
-```
-
-## useRouteData
-
-Returns the data from the current route. This requires that the current route has a
-request attached. The request is executed before the render and there is always a
-returned value. The optional route parameter allow to infer the response type. You
-can alternatively specify the response type as a type argument.
-
-```typescript
-const data = useRouteData(entryRoute)
-```
-
-Route requests can be simple requests, or functions creating a request. The functions
-can take two arguments `params` and `search`. Where `params` is a dictionary with
-the path parameters and `search` is a dictionary with the query string/search URL parameters.
-Here is an example:
-
-```typescript
-const uploadsRoute: Route<UploadsRequest, UploadsResponse> = {
-  path: 'uploads',
-  component: UploadsPage,
-  request: (params, search) => ({
-    m_request: {
-      pagination: {
-        page: parseInt(search.page) || 0,
-      },
-    },
-    '*': {
-      upload_name: '*',
-    },
-  }),
-}
-```
-
-## useRouteError
-
-Should only be used in a routes `errorComponent` and returns the current error.
-
-## useSearch
-
-Allows you to access the query string/search parameters in the URL. Search
-parameters can be validated, i.e. the route can parse and check the string
-values. This way you can ensure that the values are of the correct type or
-provide proper default values.
-
-```typescript
-
-const route = ({
-  validateSearch: (search) => {
-    return {
-      page = parseInt(search.page) || 0
-    }
-  }
+export const Route = createFileRoute('/my-route')({
+  component: MyPage,
 })
+```
 
-function Component() {
-  const {search, url} = useRoute(route)
-  console.log(search.page)  // this will be an int and not a string
-  return <a href={url({search: {page: search.page + 1}})}>next</a>
+### Route Options
+
+Routes support several configuration options:
+
+- **`component`** – The React component to render
+- **`loader`** – Async function for data loading (runs before render)
+- **`validateSearch`** – Type-safe search parameter validation
+- **`loaderDeps`** – Dependencies that trigger loader re-runs
+- **`staticData`** – Custom static metadata (e.g., `keepAlive: true`)
+- **`errorComponent`** – Custom error boundary for the route
+- **`pendingComponent`** – Loading state component
+
+## Router Context
+
+The router is configured with a shared context that provides access to common dependencies:
+
+```tsx
+export type RouterContext = {
+  queryClient: typeof queryClient
+  api: Api
+  auth: AuthType
 }
+```
+
+This context is available in route loaders and can be used to access the API client, authentication state, and React Query client.
+
+## Data Loading
+
+Routes use **loaders** to prefetch data before rendering. Loaders integrate with React Query's `ensureQueryData` to leverage caching:
+
+```tsx
+export const Route = createFileRoute('/projects/$projectId')({
+  component: ProjectPage,
+  loader: async ({context, params}) => {
+    const routerContext = context as RouterContext
+    return routerContext.queryClient.ensureQueryData(
+      getProjectQuery(routerContext.api, params.projectId),
+    )
+  },
+})
+```
+
+### Loader Dependencies
+
+For routes with search parameters, use `loaderDeps` to specify which parameters should trigger a loader re-run:
+
+```tsx
+export const Route = createFileRoute('/projects/')({
+  component: ProjectsPage,
+  validateSearch: (search) => ({
+    order_by: 'upload_create_time',
+    order: 'desc',
+    ...search,
+  }),
+  loaderDeps: ({search: {order_by, order, owned}}) => ({
+    order_by,
+    order,
+    owned,
+  }),
+  loader: async ({context, deps}) => {
+    // deps contains the validated search parameters
+  },
+})
+```
+
+## Search Parameters
+
+TanStack Router provides type-safe search parameter handling. Define a search type and validation function:
+
+```tsx
+export type ProjectsSearch = {
+  order_by?: string
+  order?: 'asc' | 'desc'
+  page?: number
+  owned?: boolean
+}
+
+export const Route = createFileRoute('/projects/')({
+  validateSearch: (search) =>
+    ({
+      order_by: 'upload_create_time',
+      order: 'desc',
+      ...search,
+    }) as ProjectsSearch,
+})
+```
+
+## Navigation
+
+### Link Component
+
+Use the `Link` component from `@tanstack/react-router` for declarative navigation:
+
+```tsx
+import {Link} from '@tanstack/react-router'
+
+;<Link to='/projects/$projectId' params={{projectId: '123'}}>
+  View Project
+</Link>
+```
+
+### Programmatic Navigation
+
+Use the `useNavigate` hook for imperative navigation:
+
+```tsx
+import {useNavigate} from '@tanstack/react-router'
+
+const navigate = useNavigate()
+navigate({to: '/projects', search: {owned: true}})
+```
+
+## Root Route and Layout
+
+The root route (`__root.tsx`) defines the application shell and global error handling:
+
+```tsx
+export const Route = createRootRouteWithContext<RouterContext>()({
+  component: App,
+  notFoundComponent: NotFound,
+  errorComponent: RouterError,
+})
+```
+
+The `App` component renders the main layout (navigation, sidebar) and uses `KeepAliveOutlet` to render child routes.
+
+## Keep-Alive Routes
+
+TanStack Router doesn't natively support keeping route components mounted when navigating away. This project implements a custom `KeepAliveOutlet` that preserves certain routes in the DOM.
+
+To enable keep-alive for a route, set `staticData: {keepAlive: true}`:
+
+```tsx
+export const Route = createFileRoute('/apps/$appPath/')({
+  component: AppPage,
+  staticData: {keepAlive: true},
+})
+```
+
+## Error Handling
+
+The `RouterError` component handles different error types:
+
+- **401 (Unauthorized)** – Shows sign-in prompt
+- **403 (Forbidden)** – Shows access denied message
+- **404 (Not Found)** – Shows resource not found message
+- **Other errors** – Shows generic error message
+
+Route loaders can throw `ApiError` to trigger these error states:
+
+```tsx
+if (response?.m_errors?.[0]?.error_type === 'NOTFOUND') {
+  throw new ApiError('Not found', 404)
+}
+```
+
+## Route Exports
+
+The `routeExports.ts` file re-exports route objects with semantic names for use in components:
+
+```tsx
+import {projectRoute, projectEntryRoute} from '../routeExports'
+
+// Type-safe link building
+<Link to={projectRoute.to} params={{projectId: '123'}}>
+```
+
+## Authentication Guards
+
+Use the `assertAuthentication` helper in route loaders to protect routes:
+
+```tsx
+import {assertAuthentication} from '../routeUtils'
+
+loader: async ({context}) => {
+  assertAuthentication(context)
+  // ... load protected data
+}
+```
+
+## Testing
+
+Unit-tested components should be designed so that they require only minimal interaction
+with the router. Nevertheless, it is common that components will use some basic hooks and
+components such as `<Link>`, `useParams`, `useSearch` etc. To test such components, a
+special utility render function is provided in `test.helper.tsx`. You can use it to
+replace a regular render call like this (notice the `await`: it is needed to wait for the
+route loading to finish):
+
+```
+await renderWithRouter(<Component />)
 ```

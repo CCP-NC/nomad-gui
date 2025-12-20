@@ -1,36 +1,21 @@
-import {act, fireEvent, render, screen} from '@testing-library/react'
+import {act, fireEvent, screen} from '@testing-library/react'
 import {describe, expect, it, vi} from 'vitest'
 
-import ProjectsTable from './ProjectsTable'
-import projectsRoute from './projectsRoute'
+import {renderWithRouter} from '../../utils/test.helper'
+import ProjectsTable, {ProjectsResponse} from './ProjectsTable'
 
-const setPaginate = vi.fn()
-const navigate = vi.fn()
+const mockSetPagination = vi.fn()
 
 vi.mock('../../components/routing/usePagination', () => ({
-  validatePaginationSearch: () => {},
   default: () => [
     {
       page: 1,
-      per_page: 10,
+      per_page: 5,
       page_size: 50,
       total: 100,
     },
-    setPaginate,
+    mockSetPagination,
   ],
-}))
-
-vi.mock('../../components/routing/useRoute', () => ({
-  default: () => ({
-    navigate,
-    search: {},
-    url: () => '/',
-    route: projectsRoute,
-    response: Array.from({length: 12}, (_, index) => ({
-      upload_id: `${index + 1}`,
-      upload_name: `Project ${index + 1}`,
-    })),
-  }),
 }))
 
 afterEach(() => {
@@ -38,24 +23,35 @@ afterEach(() => {
 })
 
 describe('ProjectsTable Component', () => {
-  it('should render the table with data', () => {
-    render(<ProjectsTable />)
+  const mockData: ProjectsResponse = {
+    data: Array.from({length: 12}, (_, index) => ({
+      upload_id: `${index + 1}`,
+      upload_name: `Project ${index + 1}`,
+    })),
+    pagination: {
+      page: 1,
+      page_size: 50,
+      total: 12,
+    },
+  }
 
+  it('should render the table with data', async () => {
+    await renderWithRouter(<ProjectsTable data={mockData} />)
     const table = screen.getByRole('table')
     expect(table).toBeInTheDocument()
   })
-  it('go to next page should trigger navigation', () => {
-    render(<ProjectsTable />)
+  it('go to next page should trigger navigation', async () => {
+    await renderWithRouter(<ProjectsTable data={mockData} />)
 
     const table = screen.getByRole('table')
     expect(table).toBeInTheDocument()
 
     const nextPageButton = screen.getByText('Load More')
     act(() => fireEvent.click(nextPageButton))
-    expect(setPaginate).toHaveBeenCalledWith({page_size: 100})
+    expect(mockSetPagination).toHaveBeenCalledWith({page_size: 100})
   })
-  it('sorting change should trigger navigation', () => {
-    render(<ProjectsTable />)
+  it('sorting change should trigger navigation', async () => {
+    await renderWithRouter(<ProjectsTable data={mockData} />)
 
     const table = screen.getByRole('table')
     expect(table).toBeInTheDocument()
@@ -65,7 +61,7 @@ describe('ProjectsTable Component', () => {
     })
 
     fireEvent.click(elements[0])
-    expect(setPaginate).toHaveBeenCalledWith({
+    expect(mockSetPagination).toHaveBeenCalledWith({
       order: 'desc',
       order_by: 'upload_name',
     })

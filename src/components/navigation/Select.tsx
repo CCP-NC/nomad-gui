@@ -1,5 +1,4 @@
 import {
-  Box,
   Button,
   Dialog,
   DialogActions,
@@ -10,53 +9,8 @@ import {
 } from '@mui/material'
 import {PropsWithChildren, useCallback, useState} from 'react'
 
-import {archiveRoute} from '../../pages/entry/entryRoute'
-import {filesRoute, pathRoute} from '../../pages/project/projectRoute'
-import projectsRoute from '../../pages/projects/projectsRoute'
-import {Section} from '../../utils/metainfo'
 import {assert} from '../../utils/utils'
-import ErrorMessage from '../app/ErrorMessage'
-import {LoadingIndicator} from '../app/LoadingIndicator'
-import Page from '../page/Page'
-import MemoryRouter from '../routing/MemoryRouter'
-import Outlet from '../routing/Outlet'
-import loader from '../routing/loader'
-import {routesEqual} from '../routing/normalizeRoute'
-import {RouteData} from '../routing/types'
-import useRouteError from '../routing/useRouteError'
-import {
-  FileSelectOptions,
-  SectionSelectOptions,
-  SelectOptions,
-  createSelectContextValue,
-  selectContext,
-} from './useSelect'
-
-const rootRoute = {
-  routeId: 'selectRoot',
-  path: '',
-  component: function Component() {
-    return (
-      <Box sx={{height: '70vh', position: 'relative'}}>
-        <LoadingIndicator />
-        <Outlet />
-      </Box>
-    )
-  },
-
-  errorComponent: function Component() {
-    const error = useRouteError()
-    return (
-      <Box sx={{height: '70vh', position: 'relative'}}>
-        <Page maxWidth='unset' variant='dialog'>
-          <ErrorMessage error={error} />
-        </Page>
-      </Box>
-    )
-  },
-
-  children: [projectsRoute],
-}
+import {SelectOptions} from './useSelect'
 
 export type SelectDialogButtonProps<
   T extends React.ComponentType,
@@ -145,9 +99,7 @@ export function SelectDialog<S extends SelectOptions = SelectOptions>({
   open,
   ...dialogProps
 }: SelectDialogProps<S>) {
-  const [selectedPath, setSelectedPath] = useState<string | undefined>(
-    undefined,
-  )
+  const selectedPath = useState<string | undefined>(undefined)[0]
   const handleClose = useCallback(() => {
     onCancel?.()
   }, [onCancel])
@@ -192,11 +144,7 @@ export function SelectDialog<S extends SelectOptions = SelectOptions>({
           backgroundColor: theme.palette.background.default,
         })}
       >
-        <Select
-          selectOptions={selectOptions}
-          initialPath={initialPath}
-          onChange={setSelectedPath}
-        />
+        {/* TODO: Implement a selection component and add it here.*/}
       </DialogContent>
       <DialogActions>
         <Button onClick={handleClose} title='Cancel'>
@@ -211,71 +159,5 @@ export function SelectDialog<S extends SelectOptions = SelectOptions>({
         </Button>
       </DialogActions>
     </Dialog>
-  )
-}
-
-export type SelectProps<S extends SelectOptions = SelectOptions> = {
-  initialPath: string
-  onChange?: (selectedPath: string | undefined) => void
-  selectOptions?: S
-}
-
-/**
- * A component that allows to browse NOMAD entities and select a path to
- * a specific entity like a file, directory, entry, section, etc.
- */
-export default function Select<S extends SelectOptions = SelectOptions>({
-  selectOptions = {} as S,
-  initialPath,
-  onChange,
-}: SelectProps<S>) {
-  const [path, setPath] = useState(initialPath)
-  const selectContextValue = createSelectContextValue(selectOptions)
-  const {entity} = selectOptions
-
-  const handleNavigate = useCallback(
-    ({location, fullMatch}: Pick<RouteData, 'location' | 'fullMatch'>) => {
-      const leafMatch = fullMatch[fullMatch.length - 1]
-      setPath(location)
-      let matchesEntity = false
-      if (entity === 'file') {
-        matchesEntity = routesEqual(leafMatch.route, pathRoute)
-        matchesEntity &&= leafMatch.response?.m_is === 'File'
-        const {filePattern} = selectOptions as unknown as FileSelectOptions
-        if (filePattern) {
-          const fileName = leafMatch.path
-          matchesEntity &&= fileName.match(filePattern) !== null
-        }
-      } else if (entity === 'directory') {
-        matchesEntity = routesEqual(leafMatch.route, filesRoute)
-        matchesEntity &&= leafMatch.response?.m_is === 'Directory'
-      } else if (entity === 'section') {
-        matchesEntity = routesEqual(leafMatch.route, archiveRoute)
-        matchesEntity &&= leafMatch.response?.m_def !== undefined
-        const {sectionDefinition} =
-          selectOptions as unknown as SectionSelectOptions
-        if (sectionDefinition) {
-          const m_def = leafMatch.response?.m_def as Section
-          matchesEntity &&=
-            m_def.m_ref === sectionDefinition ||
-            m_def.all_base_sections.some((s) => s.m_ref === sectionDefinition)
-        }
-      }
-
-      const decodedLocation = decodeURIComponent(location)
-      onChange?.(matchesEntity ? decodedLocation : undefined)
-    },
-    [setPath, onChange, entity, selectOptions],
-  )
-
-  return (
-    <selectContext.Provider value={selectContextValue}>
-      <MemoryRouter
-        route={rootRoute}
-        loader={loader}
-        url={path}
-        onNavigate={handleNavigate}
-      />
-    </selectContext.Provider>
   )
 }

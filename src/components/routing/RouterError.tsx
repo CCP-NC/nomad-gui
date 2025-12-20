@@ -1,0 +1,61 @@
+import {Button} from '@mui/material'
+
+import {ApiError} from '../../hooks/ApiProvider'
+import useAuth from '../../hooks/useAuth'
+import ErrorMessage from '../app/ErrorMessage'
+import {LockIcon} from '../misc/icons'
+import RouterMessage from './RouterMessage'
+
+export default function RouterError({error}: {error: Error}) {
+  const auth = useAuth()
+  const apiError = error as ApiError
+
+  // Authentication error (401)
+  if (apiError?.statusCode === 401) {
+    return (
+      <RouterMessage
+        title='Authentication required'
+        message='You need to sign in to access this resource.'
+        icon={<LockIcon sx={{fontSize: '2.5rem'}} />}
+        action={
+          <Button
+            variant='contained'
+            fullWidth
+            onClick={() =>
+              auth.signinRedirect({
+                redirect_uri: window.location.href,
+              })
+            }
+            data-testid='login-button'
+          >
+            Sign in
+          </Button>
+        }
+      />
+    )
+  }
+
+  // Not found (404)
+  if (apiError?.statusCode === 404) {
+    return (
+      <RouterMessage
+        title='Resource not found'
+        message='Could not find the requested resource.'
+        icon={<LockIcon sx={{fontSize: '2.5rem'}} />}
+      />
+    )
+  }
+
+  // Authorization error (403)
+  if (apiError?.statusCode === 403) {
+    return (
+      <RouterMessage
+        title='Unauthorized'
+        message='You do not have the permissions to view the resource.'
+        icon={<LockIcon sx={{fontSize: '2.5rem'}} />}
+      />
+    )
+  }
+
+  return <ErrorMessage error={error} />
+}

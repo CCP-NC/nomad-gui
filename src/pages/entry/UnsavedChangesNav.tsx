@@ -1,10 +1,9 @@
+import {Link} from '@tanstack/react-router'
 import {useMemo} from 'react'
 
 import {useChangedArchives} from '../../components/archive/useArchive'
 import NavItem from '../../components/navigation/NavItem'
 import useSelect from '../../components/navigation/useSelect'
-import Link from '../../components/routing/Link'
-import useRoute from '../../components/routing/useRoute'
 
 type UnsavedChangesNavProps = {
   projectId?: string
@@ -13,7 +12,6 @@ type UnsavedChangesNavProps = {
 export default function UnsavedChangesNav({projectId}: UnsavedChangesNavProps) {
   const {isPage} = useSelect()
   const changedArchives = useChangedArchives()
-  const {url} = useRoute()
   const relevantChangedArchives = useMemo(() => {
     if (!projectId) {
       return changedArchives
@@ -52,9 +50,7 @@ export default function UnsavedChangesNav({projectId}: UnsavedChangesNavProps) {
               'Unknown name'
             }
             component={Link}
-            to={url({
-              path: `/projects/${archive.entry.upload_id}/entries/${archive.entry.entry_id}`,
-            })}
+            to={`/projects/${archive.entry.upload_id}/entries/${archive.entry.entry_id}`}
           />
         ))}
     </NavItem>

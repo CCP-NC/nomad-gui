@@ -1,4 +1,5 @@
 import {Box, Button, CircularProgress} from '@mui/material'
+import {useSuspenseQuery} from '@tanstack/react-query'
 import {useEffect, useState} from 'react'
 
 import ErrorMessage from '../../components/app/ErrorMessage'
@@ -11,17 +12,19 @@ import TransferProject from '../../components/projectSettings/TransferProject'
 import VisibilityControl, {
   VisibilityOption,
 } from '../../components/projectSettings/Visibility'
-import useRouteData from '../../components/routing/useRouteData'
 import useApi from '../../hooks/useApi'
 import useAuth from '../../hooks/useAuth'
 import {GraphUserResponse, RestUserGroup} from '../../models/groupTypes'
 import {UploadMemberRole} from '../../models/uploadTypes'
-import projectRoute from './projectRoute'
+import {getProjectQuery} from '../../queries/queries'
+import {projectRoute} from '../../routeExports'
 
 export default function ProjectSettings() {
-  const project = useRouteData(projectRoute)
+  const api = useApi()
+  const {projectId} = projectRoute.useParams()
+  const {data} = useSuspenseQuery(getProjectQuery(api!, projectId))
+
   const {
-    upload_id: projectId,
     main_author,
     upload_name: originalProjectName,
     coauthors,
@@ -30,7 +33,7 @@ export default function ProjectSettings() {
     reviewers,
     reviewer_groups,
     published,
-  } = project
+  } = data
   const [groups, setGroups] = useState<
     {role: UploadMemberRole; info: RestUserGroup}[]
   >([])
@@ -43,7 +46,6 @@ export default function ProjectSettings() {
   )
   const [loading, setLoading] = useState(false)
   const setError = useState<string | null>(null)[1]
-  const api = useApi()
   const {user} = useAuth()
 
   useEffect(() => {
@@ -170,27 +172,22 @@ export default function ProjectSettings() {
           owner={main_author?.name || ''}
           projectId={projectId || ''}
         />
-
         <AccessControl
           users={users}
           groups={groups}
           onUsersChanged={(updatedUsers) => setUsers(updatedUsers)}
           onGroupsChanged={(updatedGroups) => setGroups(updatedGroups)}
         />
-
         <VisibilityControl
           visibility={visibility}
           onChange={(updatedVisibility) => setVisibility(updatedVisibility)}
         />
-
         <PublishProjectCard
-          project={project}
+          project={data}
           isVisibleForAll={visibility == 'all'}
           onPublishComplete={handlePublishComplete}
         />
-
-        <TransferProject />
-
+        <TransferProject project={data} />
         <DeleteProjectCard disabled={published} projectId={projectId} />
       </Box>
     </>

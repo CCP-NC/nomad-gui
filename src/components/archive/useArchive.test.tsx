@@ -4,10 +4,9 @@ import {vi} from 'vitest'
 import {ArchiveChangeAction} from '../../models/entryEditRequestModels'
 import {MSectionRequest} from '../../models/graphRequestModels'
 import {MSectionResponse} from '../../models/graphResponseModels'
-import {archiveRequest} from '../../pages/entry/entryRoute'
+import * as useEntry from '../../pages/entry/EntryContext'
 import {JSONObject} from '../../utils/types'
 import {assert} from '../../utils/utils'
-import * as useRouteData from '../routing/useRouteData'
 import {addDefinitions, mockArchive, removeDefinitions} from './archive.helper'
 import useArchive, {
   Archive,
@@ -16,6 +15,21 @@ import useArchive, {
   useArchiveProperty,
   useChangedArchives,
 } from './useArchive'
+
+const mDefRequest = {
+  m_request: {
+    directive: 'plain',
+  },
+}
+
+const archiveRequest = {
+  m_request: {
+    directive: 'plain',
+    include_definition: 'both',
+    depth: 2, // With depth 1 we will not get lists loaded
+  },
+  m_def: mDefRequest,
+} as MSectionRequest
 
 afterEach(() => {
   allArchives.clear()
@@ -273,9 +287,11 @@ describe('useArchive', () => {
   })
 
   it('registers a new archive', () => {
-    vi.spyOn(useRouteData, 'default').mockReturnValue({
-      entry_id: 'otherEntryId',
-    })
+    vi.spyOn(useEntry, 'default').mockReturnValue({
+      index: {
+        entry_id: 'otherEntryId',
+      },
+    } as unknown as useEntry.EntryContextProps)
     renderHook(() => useArchiveProperty('q'))
     expect(allArchives.has('otherEntryId')).toBe(true)
   })
@@ -346,10 +362,12 @@ describe('useArchive', () => {
   ])(
     'allows to resolve %s in the archive',
     (description, refString, targetValue) => {
-      vi.spyOn(useRouteData, 'default').mockReturnValue({
-        entry_id: '1',
-        upload_id: '1',
-      })
+      vi.spyOn(useEntry, 'default').mockReturnValue({
+        index: {
+          entry_id: '1',
+          upload_id: '1',
+        },
+      } as unknown as useEntry.EntryContextProps)
       const {result, rerender} = renderHook(() => useArchive())
       const archive = result.current
       archive.startUpdate({data: {ref: '*'}})
@@ -586,9 +604,11 @@ describe('useArchiveProperty', () => {
   })
 
   it('allows to resolve references in the archive', () => {
-    vi.spyOn(useRouteData, 'default').mockReturnValue({
-      entry_id: 'otherEntryId',
-    })
+    vi.spyOn(useEntry, 'default').mockReturnValue({
+      index: {
+        entry_id: 'otherEntryId',
+      },
+    } as unknown as useEntry.EntryContextProps)
     const {result} = renderHook(() => useArchive())
     const archive = result.current
 
@@ -644,9 +664,11 @@ describe('useChangedArchives', () => {
   })
 
   it('returns empty list with no changes', () => {
-    vi.spyOn(useRouteData, 'default').mockReturnValue({
-      entry_id: 'entryId',
-    })
+    vi.spyOn(useEntry, 'default').mockReturnValue({
+      index: {
+        entry_id: 'entryId',
+      },
+    } as unknown as useEntry.EntryContextProps)
     renderHook(() => useArchive())
     const {result} = renderHook(() => useChangedArchives())
     expect(result.current).toHaveLength(0)

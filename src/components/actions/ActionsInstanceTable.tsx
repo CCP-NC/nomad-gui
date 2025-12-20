@@ -1,11 +1,11 @@
 import {Link} from '@mui/material'
+import {Link as RouterLink} from '@tanstack/react-router'
 import {
   MRT_TableState,
   MaterialReactTable,
   useMaterialReactTable,
 } from 'material-react-table'
 import {useMemo} from 'react'
-import {Link as RouterLink} from 'wouter'
 
 import {ColumnDef} from '../../components/table/ControlledDataTable'
 import {ActionSummaryResponse} from '../../hooks/useActions'

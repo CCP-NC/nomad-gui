@@ -1,12 +1,11 @@
 import {Button} from '@mui/material'
-import React from 'react'
+import {useNavigate} from '@tanstack/react-router'
 
-import useRoute from '../../components/routing/useRoute'
 import useApi from '../../hooks/useApi'
 import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
 
 export default function CreateProjectAction() {
-  const {navigate} = useRoute()
+  const navigate = useNavigate()
   const api = useApi()
 
   const handleClick = () => {
@@ -17,7 +16,7 @@ export default function CreateProjectAction() {
     api.post(`uploads`).then((result) => {
       const data = result as ProjectResponse
       if (typeof data.upload_id === 'string') {
-        navigate({path: `./${data.upload_id}`})
+        navigate({to: `./${data.upload_id}`})
       }
     })
   }

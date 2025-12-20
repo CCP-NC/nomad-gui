@@ -1,19 +1,19 @@
 import {Button, Tooltip} from '@mui/material'
+import {useParams} from '@tanstack/react-router'
 import {useAsyncFn} from 'react-use'
 
 import useAuth from '../../hooks/useAuth'
 import {MSectionResponse} from '../../models/graphResponseModels'
-import useEntryRouteData from '../../pages/entry/useEntryRouteData'
 import {archiveEditApi} from '../../utils/api'
 import {assert} from '../../utils/utils'
 import {SaveIcon} from '../misc/icons'
-import useRoute from '../routing/useRoute'
+import {useReload} from '../routing/useReload'
 import {useArchiveChanges} from './useArchive'
 
 export default function EditSave() {
   const {user} = useAuth()
-  const {reload} = useRoute()
-  const {entry_id} = useEntryRouteData()
+  const reload = useReload()
+  const {entryId} = useParams({strict: false})
   const {changeStack, clearChangeStack} = useArchiveChanges()
 
   const [saving, save] = useAsyncFn(async () => {
@@ -37,7 +37,7 @@ export default function EditSave() {
     })
 
     assert(user, 'User must be defined at this point')
-    await archiveEditApi(entry_id as string, apiChanges, user)
+    await archiveEditApi(entryId as string, apiChanges, user)
     clearChangeStack()
     reload()
   }, [changeStack, clearChangeStack, reload])

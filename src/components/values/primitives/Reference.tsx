@@ -1,4 +1,5 @@
 import {IconButton} from '@mui/material'
+import {Link, useNavigate} from '@tanstack/react-router'
 import {useCallback, useEffect} from 'react'
 
 import useLocalState from '../../../hooks/useLocalState'
@@ -6,8 +7,6 @@ import {assert} from '../../../utils/utils'
 import {EditIcon, OpenIcon} from '../../misc/icons'
 import {SelectDialogButton} from '../../navigation/Select'
 import {SelectOptions} from '../../navigation/useSelect'
-import Link from '../../routing/Link'
-import useRoute from '../../routing/useRoute'
 import PropsProvider from '../utils/PropsProvider'
 import useProps from '../utils/useProps'
 import PrimitiveProps from './PrimitiveProps'
@@ -48,7 +47,7 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
 }: GenericReferenceProps<S>) {
   label = label || selectOptions.entity
   const {value, onChange, onError, actions, ...textProps} = useProps(props)
-  const {navigate, relativePath} = useRoute()
+  const navigate = useNavigate()
   const {error} = textProps
   const [textValue, setTextValue] = useLocalState(value)
 
@@ -80,19 +79,19 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
     assert(value !== undefined, 'Open should only be possible with value.')
     const normalizedValue = value.replace(/^((\.|#)\/)?/, '')
     if (normalizedValue.startsWith('/')) {
-      navigate({path: normalizedValue})
+      navigate({to: normalizedValue})
     } else {
-      navigate({path: `${initialPath}/${normalizedValue}`})
+      navigate({to: `${initialPath}/${normalizedValue}`})
     }
   }, [value, navigate, initialPath])
 
   const handleSelect = useCallback(
     (selectedPath: string) => {
-      selectedPath = relativePath(selectedPath, initialPath)
+      // TODO: This path is not correct. It should be relative.
       setTextValue(selectedPath)
       onChange?.(selectedPath)
     },
-    [setTextValue, onChange, relativePath, initialPath],
+    [setTextValue, onChange],
   )
 
   return (
