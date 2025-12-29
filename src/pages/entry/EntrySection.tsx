@@ -69,9 +69,11 @@ export default function EntrySection() {
   )
 
   const handleBack = useCallback(() => {
-    const parts = parseSectionPath(archivePath)
+    const parts = parseSectionPath(`${archivePath}`)
     const parentPath = parts[parts.length - 2]?.path || ''
-    navigate({to: parentPath})
+    // TODO: For some reason scroll restoration is not working here. Works fine when
+    // navigating back with router history.
+    navigate({to: `../${parentPath}`})
   }, [navigate, archivePath])
 
   return (

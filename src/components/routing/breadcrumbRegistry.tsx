@@ -1,6 +1,7 @@
 import {IconButton} from '@mui/material'
 import {ReactNode} from 'react'
 
+import {parseSectionPath} from '../archive/utils'
 import {HomeIcon} from '../misc/icons'
 import {Logo} from '../theme/Theme'
 
@@ -31,6 +32,10 @@ export function registerBreadcrumb(pattern: string, fn: BreadcrumbFn) {
  * - /projects
  * - /projects/abc
  * - /projects/abc/entries
+ *
+ * Special handling for archive paths: archive paths like /archive/run/0/calculation
+ * use parseSectionPath to only create breadcrumbs for visitable paths (e.g., archive,
+ * archive/run/0, archive/run/0/calculation) rather than each URL segment.
  */
 export function resolveBreadcrumbs(
   pathname: string,
@@ -51,8 +56,32 @@ export function resolveBreadcrumbs(
 
   // Build up paths progressively
   let currentPath = ''
-  for (let i = 0; i < segments.length; i++) {
+  let i = 0
+  while (i < segments.length) {
     currentPath += '/' + segments[i]
+
+    // Check if this is an archive segment - handle the rest with parseSectionPath
+    if (segments[i] === 'archive' && i < segments.length - 1) {
+      // Add the archive breadcrumb
+      breadcrumbs.push({
+        path: currentPath,
+        label: 'archive',
+      })
+
+      // Parse the remaining path using parseSectionPath for proper section handling
+      const archivePath = segments.slice(i + 1).join('/')
+      const sectionParts = parseSectionPath(archivePath)
+
+      for (const part of sectionParts) {
+        breadcrumbs.push({
+          path: `${currentPath}/${part.path}`,
+          label: part.name,
+        })
+      }
+
+      // We've processed all remaining segments
+      break
+    }
 
     // Try to find a matching pattern
     const pattern = pathToPattern(currentPath, params)
@@ -70,6 +99,8 @@ export function resolveBreadcrumbs(
         label: segments[i],
       })
     }
+
+    i++
   }
 
   return breadcrumbs
