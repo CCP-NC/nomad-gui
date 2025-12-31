@@ -18,15 +18,22 @@ vi.mock('../../components/routing/usePagination', () => ({
 }))
 
 const defaultProps = {
-  data: Array.from({length: 12}, (_, index) => ({
-    group_id: `group${index}`,
-    group_name: `Group ${index}`,
-    owner: {user_id: `owner${index}`, name: `Owner ${index}`},
-    members: [
-      {user_id: `owner${index}`, name: `Owner ${index}`},
-      {user_id: `member${index}`, name: `Member ${index}`},
-    ],
-  })),
+  data: {
+    data: Array.from({length: 12}, (_, index) => ({
+      group_id: `group${index}`,
+      group_name: `Group ${index}`,
+      owner: {user_id: `owner${index}`, name: `Owner ${index}`},
+      members: [
+        {user_id: `owner${index}`, name: `Owner ${index}`},
+        {user_id: `member${index}`, name: `Member ${index}`},
+      ],
+    })),
+    pagination: {
+      page: 1,
+      page_size: 10,
+      total: 10,
+    },
+  },
 }
 
 afterEach(() => {

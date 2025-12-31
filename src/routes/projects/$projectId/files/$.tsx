@@ -2,7 +2,7 @@ import {createFileRoute} from '@tanstack/react-router'
 
 import ProjectFiles from '../../../../pages/project/ProjectFiles'
 import {getProjectFilesQuery} from '../../../../queries/queries'
-import {RouterContext} from '../../../../routeExports'
+import {RouterContext} from '../../../__root'
 
 export type ProjectFilesSearch = {
   order_by?: string

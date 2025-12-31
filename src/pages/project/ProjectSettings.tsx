@@ -17,7 +17,7 @@ import useAuth from '../../hooks/useAuth'
 import {GraphUserResponse, RestUserGroup} from '../../models/groupTypes'
 import {UploadMemberRole} from '../../models/uploadTypes'
 import {getProjectQuery} from '../../queries/queries'
-import {projectRoute} from '../../routeExports'
+import {Route as projectRoute} from '../../routes/projects/$projectId'
 
 export default function ProjectSettings() {
   const api = useApi()

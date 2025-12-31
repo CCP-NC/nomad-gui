@@ -7,7 +7,7 @@ import Page, {PageTitle} from '../../components/page/Page'
 import {ActionResponse} from '../../hooks/useActions'
 import useApi from '../../hooks/useApi'
 import {getActionInstanceQuery} from '../../queries/queries'
-import {actionInstanceRoute} from '../../routeExports'
+import {Route as actionInstanceRoute} from '../../routes/actions/$instanceId'
 import ActionInstanceMetadata from './ActionInstanceMetadata'
 
 function ActionInstanceData(props: ActionResponse) {

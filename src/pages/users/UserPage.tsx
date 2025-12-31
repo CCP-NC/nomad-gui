@@ -8,7 +8,7 @@ import {TableActions} from '../../components/table/TableActions'
 import useApi from '../../hooks/useApi'
 import useAuth from '../../hooks/useAuth'
 import {getUserQuery} from '../../queries/queries'
-import {userRoute} from '../../routeExports'
+import {Route as userRoute} from '../../routes/users/$userId'
 
 export default function UserPage() {
   const api = useApi()

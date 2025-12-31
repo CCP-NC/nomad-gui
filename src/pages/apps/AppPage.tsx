@@ -5,7 +5,7 @@ import useApi from '../../hooks/useApi'
 import {SearchContext} from '../../legacy/components/search/SearchContext'
 import SearchPage from '../../legacy/components/search/SearchPage.jsx'
 import {getAppQuery} from '../../queries/queries'
-import {appRoute} from '../../routeExports'
+import {Route as appRoute} from '../../routes/apps/$appPath.index'
 
 export default function AppPage() {
   const api = useApi()

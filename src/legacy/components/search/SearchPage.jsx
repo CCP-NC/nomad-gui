@@ -52,7 +52,9 @@ const SearchPage = React.memo(({variant, header}) => {
             flexShrink: 0,
             flexGrow: 0,
             height: '100%',
-            zIndex: 2,
+            // Needs to be above the zIndex that the search results table header has (defaults
+            // to 2). Otherwise the table header will overlap.
+            zIndex: 3,
             paddingTop: 0.5,
             marginRight: 0
           }}

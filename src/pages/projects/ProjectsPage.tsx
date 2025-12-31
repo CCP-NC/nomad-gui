@@ -1,13 +1,15 @@
 import {BadgeProps, Checkbox, FormControlLabel, FormGroup} from '@mui/material'
 import {keepPreviousData, useSuspenseQuery} from '@tanstack/react-query'
+import {useCallback} from 'react'
 
 import {MainMenuItem, MainMenuItemProps} from '../../components/app/MainMenu'
 import {useChangedArchives} from '../../components/archive/useArchive'
 import Page, {PageTitle} from '../../components/page/Page'
+import {useSearchState} from '../../components/routing/useSearch'
 import {TableActions} from '../../components/table/TableActions'
 import useApi from '../../hooks/useApi'
 import {getProjectsQuery} from '../../queries/queries'
-import {projectsRoute} from '../../routeExports'
+import {ProjectsSearch} from '../../routes/projects'
 import ProjectsActions from './ProjectsActions'
 import ProjectsTable from './ProjectsTable'
 
@@ -23,22 +25,22 @@ export function ProjectsMainMenuItem(mainMenuProps: MainMenuItemProps) {
 
 export default function ProjectsPage() {
   const api = useApi()
-  const navigate = projectsRoute.useNavigate()
-  const search = projectsRoute.useSearch()
+  const [search, setSearch] = useSearchState<ProjectsSearch>()
   const {data} = useSuspenseQuery({
     ...getProjectsQuery(api!, search),
     // @ts-expect-error Placeholder attribute not found by TS
     placeholderData: keepPreviousData,
   })
 
-  const handleOwnedChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    navigate({
-      search: (prev: object) => ({
+  const handleOwnedChange = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      setSearch((prev: object) => ({
         ...prev,
         owned: event.target.checked || undefined,
-      }),
-    })
-  }
+      }))
+    },
+    [setSearch],
+  )
 
   return (
     <Page>

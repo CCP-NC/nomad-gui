@@ -5,7 +5,7 @@ import useApi from '../../hooks/useApi'
 import {SearchContext} from '../../legacy/components/search/SearchContext'
 import SearchPage from '../../legacy/components/search/SearchPage'
 import {getDefaultAppQuery} from '../../queries/queries'
-import {projectEntriesRoute} from '../../routeExports'
+import {Route as projectEntriesRoute} from '../../routes/projects/$projectId/entries.index'
 
 export default function ProjectEntries() {
   const {projectId} = projectEntriesRoute.useParams()

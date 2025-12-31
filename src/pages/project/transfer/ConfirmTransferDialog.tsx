@@ -11,7 +11,7 @@ import {Dispatch, SetStateAction} from 'react'
 import {useReload} from '../../../components/routing/useReload'
 import useApi, {useIsApiLoading} from '../../../hooks/useApi'
 import {useErrors} from '../../../legacy/components/errors'
-import {projectRoute} from '../../../routeExports'
+import {Route as projectRoute} from '../../../routes/projects/$projectId'
 
 interface ConfirmDialogProps {
   open: boolean

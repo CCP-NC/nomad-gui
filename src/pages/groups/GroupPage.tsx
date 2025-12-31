@@ -4,7 +4,7 @@ import Page from '../../components/page/Page'
 import useApi from '../../hooks/useApi'
 import useAuth from '../../hooks/useAuth'
 import {getGroupQuery} from '../../queries/queries'
-import {groupRoute} from '../../routeExports'
+import {Route as groupRoute} from '../../routes/groups/$groupId'
 import GroupEditor from './GroupEditor'
 
 export default function GroupPage() {

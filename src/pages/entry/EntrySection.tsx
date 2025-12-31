@@ -34,7 +34,7 @@ import useEntry from './EntryContext'
 
 function PreviewSideBar() {
   const theme = useTheme()
-  const large = useMediaQuery(theme.breakpoints.up('xl'))
+  const large = useMediaQuery(theme.breakpoints.up('lg'))
   return <Box sx={{width: large ? `${navigationWidth}px` : 0, minWidth: 0}} />
 }
 
@@ -87,7 +87,7 @@ export default function EntrySection() {
           height: '100%',
         }}
       >
-        <Box sx={{flex: 1, paddingRight: 2}}>
+        <Box sx={{flex: 1, paddingRight: 2, width: '100%', minWidth: 0}}>
           <TableActions
             title={<PageTitle title={definition?.name} sx={{mt: 0, mb: 0}} />}
             secondaryActions={

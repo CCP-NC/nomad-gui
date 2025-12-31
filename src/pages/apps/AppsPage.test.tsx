@@ -20,9 +20,6 @@ async function renderWithMock(
 ) {
   vi.resetModules()
   vi.doMock('../../hooks/useApp', () => ({useApps}))
-  //   const {renderWithRouteData} = await import('../../utils/test.helper')
-  //   const appsRoute = (await import('./appsRoute')).default
-  //   await renderWithRouteData(appsRoute)
 }
 
 describe.skip('AppsPage', () => {

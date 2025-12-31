@@ -1,15 +1,21 @@
 import {useNavigate} from '@tanstack/react-router'
 import {useMemo} from 'react'
 
-import {ColumnDef} from '../../components/table/ControlledDataTable'
+import {ColumnDef, Pagination} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
 import Id from '../../components/values/primitives/Id'
 import Text from '../../components/values/primitives/Text'
 import useAuth from '../../hooks/useAuth'
+import {UserGroupResponse} from '../../models/graphResponseModels'
 import {
   GraphUserGroupResponse,
   userGroupMemberRoleOptions,
 } from '../../models/groupTypes'
+
+export type GroupsResponse = {
+  data: UserGroupResponse[]
+  pagination: Pagination
+}
 
 function getUserRole(
   graphGroup: GraphUserGroupResponse,
@@ -18,7 +24,7 @@ function getUserRole(
   return graphGroup.members_info?.find((m) => m.user_id == userId)?.role
 }
 
-export default function GroupsTable({data}: {data: GraphUserGroupResponse[]}) {
+export default function GroupsTable({data}: {data: GroupsResponse}) {
   const navigate = useNavigate()
   const {user} = useAuth()
 
@@ -77,7 +83,8 @@ export default function GroupsTable({data}: {data: GraphUserGroupResponse[]}) {
         navigate({to: data.group_id})
       }}
       columns={columns}
-      data={data}
+      data={data.data}
+      pagination={data.pagination}
     />
   )
 }

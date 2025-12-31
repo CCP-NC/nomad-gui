@@ -248,17 +248,6 @@ if (response?.m_errors?.[0]?.error_type === 'NOTFOUND') {
 }
 ```
 
-## Route Exports
-
-The `routeExports.ts` file re-exports route objects with semantic names for use in components:
-
-```tsx
-import {projectRoute, projectEntryRoute} from '../routeExports'
-
-// Type-safe link building
-<Link to={projectRoute.to} params={{projectId: '123'}}>
-```
-
 ## Authentication Guards
 
 Use the `assertAuthentication` helper in route loaders to protect routes:
