@@ -5,6 +5,7 @@ import useLocalState from '../../../hooks/useLocalState'
 import {JSONValue} from '../../../utils/types'
 import {assert} from '../../../utils/utils'
 import JsonViewer from '../../fileviewer/JsonViewer'
+import {ValueFormControl} from '../containers/ContainerControl'
 import {ControlProps} from '../containers/ContainerProps'
 import useProps from '../utils/useProps'
 import PrimitiveProps, {DynamicPrimitiveProps} from './PrimitiveProps'
@@ -26,6 +27,8 @@ export default function JsonData({...props}: JsonDataProps) {
     onBlur,
     onFocus,
     actions,
+    label,
+    labelActions,
     inputId,
   } = useProps<JsonDataProps & ControlProps>(props)
   const showEdit = edit === undefined ? editable : edit
@@ -87,6 +90,7 @@ export default function JsonData({...props}: JsonDataProps) {
     element = (
       <TextField
         sx={{
+          marginTop: label ? 3 : 0,
           width: '100%',
           display: 'flex',
           flexDirection: 'row',
@@ -123,17 +127,30 @@ export default function JsonData({...props}: JsonDataProps) {
       <Box
         sx={{
           width: fullWidth ? '100%' : undefined,
-          marginY: 1,
+          marginTop: label ? 3 : 0,
           overflow: 'auto',
         }}
       >
-        <JsonViewer value={value} />
+        <JsonViewer value={value} defaultInspectDepth={0} />
       </Box>
     )
   }
   return (
     <Box sx={{position: 'relative', width: '100%'}}>
-      {element}
+      <ValueFormControl
+        variant={showEdit ? 'filled' : 'standard'}
+        fullWidth={fullWidth}
+        hiddenLabel={label === undefined}
+        error={error}
+        onBlur={handleBlur}
+        onFocus={onFocus}
+        size='small'
+        margin='none'
+        label={label}
+        labelActions={labelActions}
+      >
+        {element}
+      </ValueFormControl>
       <Box sx={{position: 'absolute', top: 16, right: 8}}>{actions}</Box>
     </Box>
   )

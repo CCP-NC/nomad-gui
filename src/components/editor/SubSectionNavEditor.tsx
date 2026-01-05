@@ -161,7 +161,7 @@ function SubSectionNavComponent({
                 <NavItem
                   key={index}
                   variant='wide'
-                  label={`${index}`}
+                  label={(subSection.label as string) || `${index}`}
                   expandable={false}
                   expanded={false}
                   component={Link}

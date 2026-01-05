@@ -6,6 +6,8 @@ import {assert} from './utils'
 
 export const metainfoDataTypePackage = 'nomad.metainfo.data_type'
 export const quantityMDef = 'nomad.metainfo.metainfo.Quantity'
+export const plotlyFigureQuantityMDef =
+  'nomad.datamodel.metainfo.plot.PlotlyFigureQuantity'
 export const sectionMDef = 'nomad.metainfo.metainfo.Section'
 export const subSectionMDef = 'nomad.metainfo.metainfo.SubSection'
 
@@ -76,7 +78,7 @@ export type SectionAnnotations = {
 }
 
 export type Quantity = MDef & {
-  m_def: typeof quantityMDef
+  m_def: typeof quantityMDef | typeof plotlyFigureQuantityMDef
   m_parent_index?: number
   type: Type
   shape: (string | number | '*')[]

@@ -8,6 +8,7 @@ import {
   Quantity as QuantityDefinition,
   Section as SectionDefinition,
   SubSection as SubSectionDefinition,
+  plotlyFigureQuantityMDef,
   quantityMDef,
   subSectionMDef,
 } from '../../utils/metainfo'
@@ -17,6 +18,7 @@ import SubSectionNavEditor from '../editor/SubSectionNavEditor'
 import {LayoutItem} from '../layout/Layout'
 import ErrorBoundary from '../misc/ErrorBoundary'
 import {PageTitle} from '../page/Page'
+import PlotSectionFigure from '../plot/PlotSectionFigure'
 import SectionProvider from './SectionProvider'
 
 type SubSectionProps = {
@@ -158,7 +160,8 @@ export default function SubSectionValue({
     if (empty) return []
     let quantities = allVisibleProperties.filter(
       (quantity) =>
-        quantity.definition.m_def === quantityMDef &&
+        (quantity.definition.m_def === quantityMDef ||
+          quantity.definition.m_def === plotlyFigureQuantityMDef) &&
         path !== '' &&
         quantity.definition.name !== 'processing_logs',
     )
@@ -224,6 +227,9 @@ export default function SubSectionValue({
       >
         {visibleSubSections.length === 0 && visibleQuantities.length === 0 && (
           <Typography>Empty section</Typography>
+        )}
+        {value && definition?.name == 'PlotlyFigure' && (
+          <PlotSectionFigure value={value} definition={definition} />
         )}
         {definition?.name !== 'EntryArchive' &&
           visibleQuantities.length > 0 && (

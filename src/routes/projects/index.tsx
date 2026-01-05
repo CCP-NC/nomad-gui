@@ -1,5 +1,7 @@
 import {createFileRoute} from '@tanstack/react-router'
 
+import NotFound from '../../components/routing/NotFound'
+import RouterError from '../../components/routing/RouterError'
 import ProjectsPage from '../../pages/projects/ProjectsPage'
 import {getProjectsQuery} from '../../queries/queries'
 import {RouterContext} from '../__root'
@@ -19,6 +21,8 @@ const projectsSearchDefaults: ProjectsSearch = {
 
 export const Route = createFileRoute('/projects/')({
   component: ProjectsPage,
+  notFoundComponent: NotFound,
+  errorComponent: RouterError,
   validateSearch: (search) => {
     return {
       ...projectsSearchDefaults,

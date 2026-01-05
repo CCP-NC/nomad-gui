@@ -9,13 +9,19 @@ describe('JsonData', () => {
   beforeAll(() => {
     window.matchMedia = vi.fn(createMatchMedia(500))
   })
-  it('displays value', () => {
+  it('displays value after uncollapsing', async () => {
     render(<JsonData value={{key: 'value'}} />)
+    expect(screen.queryByText(/key/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/value/)).not.toBeInTheDocument()
+    await userEvent.click(screen.getByText(/…/))
     expect(screen.getByText(/key/)).toBeInTheDocument()
     expect(screen.getByText(/value/)).toBeInTheDocument()
   })
-  it('displays value editable and edit false', () => {
+  it('displays value editable and edit false', async () => {
     render(<JsonData value={{key: 'value'}} editable edit={false} />)
+    expect(screen.queryByText(/key/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/value/)).not.toBeInTheDocument()
+    await userEvent.click(screen.getByText(/…/))
     expect(screen.getByText(/key/)).toBeInTheDocument()
     expect(screen.getByText(/value/)).toBeInTheDocument()
   })

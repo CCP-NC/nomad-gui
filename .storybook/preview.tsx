@@ -1,8 +1,18 @@
-import {CssBaseline, ThemeProvider} from '@mui/material'
+import {CssBaseline, Theme as MuiTheme, ThemeProvider} from '@mui/material'
+import {ThemeProvider as LegacyThemeProvider} from '@mui/styles'
 import {withThemeFromJSXProvider} from '@storybook/addon-themes'
 import type {Preview} from '@storybook/react-vite'
+import React, {ReactNode} from 'react'
 
 import {darkTheme, lightTheme} from '../src/components/theme/themeOptions'
+
+function Theme({children, theme}: {children?: ReactNode; theme: MuiTheme}) {
+  return (
+    <ThemeProvider theme={theme}>
+      <LegacyThemeProvider theme={theme}>{children}</LegacyThemeProvider>
+    </ThemeProvider>
+  )
+}
 
 const preview: Preview = {
   parameters: {
@@ -37,7 +47,7 @@ const preview: Preview = {
         dark: darkTheme,
       },
       defaultTheme: 'light',
-      Provider: ThemeProvider,
+      Provider: Theme,
       GlobalStyles: CssBaseline,
     }),
   ],
