@@ -78,9 +78,12 @@ prerelease = "allow"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+# Set this to the latest version tag in the main branch. This instructs which base version
+# setuptools_scm should use (we cannot use the default behaviour which reads git tags,
+# because they don't exist in this branch).
 [tool.setuptools_scm]
 root = ".."
-fallback_version = "1.0.0"
+fallback_version = "2.0.0a1"
 
 [project.entry-points.'nomad.plugin']
 gui_api = "nomad_gui.apis:gui_api"
