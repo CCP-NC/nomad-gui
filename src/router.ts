@@ -5,6 +5,10 @@ import {routeTree} from './routeTree.gen'
 
 export const router = createRouter({
   routeTree,
+  // In development mode we mount the router at the root, but in production we mount it at
+  // /prefix-to-replace, which will be replaced by the plugin Python code to the right
+  // address.
+  basepath: import.meta.env.DEV ? '/' : '/prefix-to-replace',
   scrollRestoration: true,
   context: {
     queryClient,
