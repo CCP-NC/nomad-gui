@@ -28,7 +28,10 @@ const config: StorybookConfig = {
     options: {},
   },
 
-  core: {disableTelemetry: true},
+  core: {
+    disableTelemetry: true,
+    builder: '@storybook/builder-vite',
+  },
 
   viteFinal: (config) => {
     // Some of our own plugins have to be removed, because storybook will

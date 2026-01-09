@@ -344,7 +344,7 @@ describe('QuantityValue', () => {
             m_annotations: {
               eln: [
                 {
-                  component: 'TextEditQuantity',
+                  component: 'StringEditQuantity',
                 },
               ],
             },
@@ -364,7 +364,7 @@ describe('QuantityValue', () => {
             m_annotations: {
               eln: [
                 {
-                  component: 'TextEditQuantity',
+                  component: 'StringEditQuantity',
                 },
               ],
             },

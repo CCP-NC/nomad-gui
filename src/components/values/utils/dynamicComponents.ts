@@ -2,6 +2,7 @@ import {isPlainObject} from 'lodash-es'
 import React from 'react'
 
 import {
+  Pattern,
   Quantity,
   QuantityAnnotations,
   Type,
@@ -116,6 +117,28 @@ export function createEnumValidate<Value>(
       }
     }
     return {value, values: suggestions}
+  }
+}
+
+export function createStringValidate<Value>(
+  annotations?: QuantityAnnotations,
+): ValidateFunction<Value> {
+  const pattern = getElnProperty<Pattern>(annotations, 'pattern')
+
+  return (value: Value) => {
+    const strValue = String(value)
+
+    if (pattern) {
+      const regex = new RegExp(pattern.regex, pattern.flags)
+      if (!regex.test(strValue)) {
+        return {
+          error:
+            pattern.message || `Value must match pattern: ${pattern.regex}`,
+        }
+      }
+    }
+
+    return {value: strValue as Value}
   }
 }
 
@@ -402,6 +425,8 @@ export function getValidate<Value>(
   annotations?: QuantityAnnotations,
 ): ValidateFunction<Value> {
   switch (component) {
+    case 'StringEditQuantity':
+      return createStringValidate(annotations)
     case 'EnumEditQuantity':
     case 'RadioEnumEditQuantity':
       return createEnumValidate(annotations)

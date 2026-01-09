@@ -6,7 +6,6 @@
  *
  */
 import {MarkdownShortcutPlugin} from '@lexical/react/LexicalMarkdownShortcutPlugin'
-import * as React from 'react'
 
 import {TRANSFORMERS} from './MarkdownTransformers'
 

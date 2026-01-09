@@ -6,38 +6,36 @@
  *
  */
 import {
-  $convertFromMarkdownString,
-  $convertToMarkdownString,
+  // $convertFromMarkdownString,
+  // $convertToMarkdownString,
   CHECK_LIST,
-  ELEMENT_TRANSFORMERS,
-  ElementTransformer,
+  ELEMENT_TRANSFORMERS, // ElementTransformer,
   TEXT_FORMAT_TRANSFORMERS,
   TEXT_MATCH_TRANSFORMERS,
   TextMatchTransformer,
   Transformer,
 } from '@lexical/markdown'
+// import {
+//   $createHorizontalRuleNode,
+//   $isHorizontalRuleNode,
+//   HorizontalRuleNode,
+// } from '@lexical/react/LexicalHorizontalRuleNode'
+// import {
+//   $createTableCellNode,
+//   $createTableNode,
+//   $createTableRowNode,
+//   $isTableCellNode,
+//   $isTableNode,
+//   $isTableRowNode,
+//   TableCellHeaderStates,
+//   TableCellNode,
+//   TableNode,
+//   TableRowNode,
+// } from '@lexical/table'
 import {
-  $createHorizontalRuleNode,
-  $isHorizontalRuleNode,
-  HorizontalRuleNode,
-} from '@lexical/react/LexicalHorizontalRuleNode'
-import {
-  $createTableCellNode,
-  $createTableNode,
-  $createTableRowNode,
-  $isTableCellNode,
-  $isTableNode,
-  $isTableRowNode,
-  TableCellHeaderStates,
-  TableCellNode,
-  TableNode,
-  TableRowNode,
-} from '@lexical/table'
-import {
-  $createTextNode,
-  $isParagraphNode,
-  $isTextNode,
-  LexicalNode,
+  $createTextNode, // $isParagraphNode,
+  // $isTextNode,
+  // LexicalNode,
 } from 'lexical'
 
 import {
@@ -53,26 +51,29 @@ import {
 } from '../nodes/ReferenceNode'
 import emojiList from '../utils/emoji-list'
 
-export const HR: ElementTransformer = {
-  dependencies: [HorizontalRuleNode],
-  export: (node: LexicalNode) => {
-    return $isHorizontalRuleNode(node) ? '***' : null
-  },
-  regExp: /^(---|\*\*\*|___)\s?$/,
-  replace: (parentNode, _1, _2, isImport) => {
-    const line = $createHorizontalRuleNode()
+// TODO: Something about HR and TABLE breaks Storybook with an error: "unexpected token
+// 'export'". These are disabled for now.
 
-    // TODO: Get rid of isImport flag
-    if (isImport || parentNode.getNextSibling() != null) {
-      parentNode.replace(line)
-    } else {
-      parentNode.insertBefore(line)
-    }
+// export const HR: ElementTransformer = {
+//   dependencies: [HorizontalRuleNode],
+//   export: (node: LexicalNode) => {
+//     return $isHorizontalRuleNode(node) ? '***' : null
+//   },
+//   regExp: /^(---|\*\*\*|___)\s?$/,
+//   replace: (parentNode, _1, _2, isImport) => {
+//     const line = $createHorizontalRuleNode()
 
-    line.selectNext()
-  },
-  type: 'element',
-}
+//     // TODO: Get rid of isImport flag
+//     if (isImport || parentNode.getNextSibling() != null) {
+//       parentNode.replace(line)
+//     } else {
+//       parentNode.insertBefore(line)
+//     }
+
+//     line.selectNext()
+//   },
+//   type: 'element',
+// }
 
 export const IMAGE: TextMatchTransformer = {
   dependencies: [ImageNode],
@@ -134,157 +135,157 @@ export const EQUATION: TextMatchTransformer = {
 }
 
 // Very primitive table setup
-const TABLE_ROW_REG_EXP = /^(?:\|)(.+)(?:\|)\s?$/
-const TABLE_ROW_DIVIDER_REG_EXP = /^(\| ?:?-*:? ?)+\|\s?$/
+// const TABLE_ROW_REG_EXP = /^(?:\|)(.+)(?:\|)\s?$/
+// const TABLE_ROW_DIVIDER_REG_EXP = /^(\| ?:?-*:? ?)+\|\s?$/
 
-export const TABLE: ElementTransformer = {
-  dependencies: [TableNode, TableRowNode, TableCellNode],
-  export: (node: LexicalNode) => {
-    if (!$isTableNode(node)) {
-      return null
-    }
+// export const TABLE: ElementTransformer = {
+//   dependencies: [TableNode, TableRowNode, TableCellNode],
+//   export: (node: LexicalNode) => {
+//     if (!$isTableNode(node)) {
+//       return null
+//     }
 
-    const output: string[] = []
+//     const output: string[] = []
 
-    for (const row of node.getChildren()) {
-      const rowOutput = []
-      if (!$isTableRowNode(row)) {
-        continue
-      }
+//     for (const row of node.getChildren()) {
+//       const rowOutput = []
+//       if (!$isTableRowNode(row)) {
+//         continue
+//       }
 
-      let isHeaderRow = false
-      for (const cell of row.getChildren()) {
-        // It's TableCellNode so it's just to make flow happy
-        if ($isTableCellNode(cell)) {
-          rowOutput.push(
-            $convertToMarkdownString(TRANSFORMERS, cell).replace(/\n/g, '\\n'),
-          )
-          if (cell.__headerState === TableCellHeaderStates.ROW) {
-            isHeaderRow = true
-          }
-        }
-      }
+//       let isHeaderRow = false
+//       for (const cell of row.getChildren()) {
+//         // It's TableCellNode so it's just to make flow happy
+//         if ($isTableCellNode(cell)) {
+//           rowOutput.push(
+//             $convertToMarkdownString(TRANSFORMERS, cell).replace(/\n/g, '\\n'),
+//           )
+//           if (cell.__headerState === TableCellHeaderStates.ROW) {
+//             isHeaderRow = true
+//           }
+//         }
+//       }
 
-      output.push(`| ${rowOutput.join(' | ')} |`)
-      if (isHeaderRow) {
-        output.push(`| ${rowOutput.map(() => '---').join(' | ')} |`)
-      }
-    }
+//       output.push(`| ${rowOutput.join(' | ')} |`)
+//       if (isHeaderRow) {
+//         output.push(`| ${rowOutput.map(() => '---').join(' | ')} |`)
+//       }
+//     }
 
-    return output.join('\n')
-  },
-  regExp: TABLE_ROW_REG_EXP,
-  replace: (parentNode, _1, match) => {
-    // Header row
-    if (TABLE_ROW_DIVIDER_REG_EXP.test(match[0])) {
-      const table = parentNode.getPreviousSibling()
-      if (!table || !$isTableNode(table)) {
-        return
-      }
+//     return output.join('\n')
+//   },
+//   regExp: TABLE_ROW_REG_EXP,
+//   replace: (parentNode, _1, match) => {
+//     // Header row
+//     if (TABLE_ROW_DIVIDER_REG_EXP.test(match[0])) {
+//       const table = parentNode.getPreviousSibling()
+//       if (!table || !$isTableNode(table)) {
+//         return
+//       }
 
-      const rows = table.getChildren()
-      const lastRow = rows[rows.length - 1]
-      if (!lastRow || !$isTableRowNode(lastRow)) {
-        return
-      }
+//       const rows = table.getChildren()
+//       const lastRow = rows[rows.length - 1]
+//       if (!lastRow || !$isTableRowNode(lastRow)) {
+//         return
+//       }
 
-      // Add header state to row cells
-      lastRow.getChildren().forEach((cell) => {
-        if (!$isTableCellNode(cell)) {
-          return
-        }
-        cell.toggleHeaderStyle(TableCellHeaderStates.ROW)
-      })
+//       // Add header state to row cells
+//       lastRow.getChildren().forEach((cell) => {
+//         if (!$isTableCellNode(cell)) {
+//           return
+//         }
+//         cell.toggleHeaderStyle(TableCellHeaderStates.ROW)
+//       })
 
-      // Remove line
-      parentNode.remove()
-      return
-    }
+//       // Remove line
+//       parentNode.remove()
+//       return
+//     }
 
-    const matchCells = mapToTableCells(match[0])
+//     const matchCells = mapToTableCells(match[0])
 
-    if (matchCells == null) {
-      return
-    }
+//     if (matchCells == null) {
+//       return
+//     }
 
-    const rows = [matchCells]
-    let sibling = parentNode.getPreviousSibling()
-    let maxCells = matchCells.length
+//     const rows = [matchCells]
+//     let sibling = parentNode.getPreviousSibling()
+//     let maxCells = matchCells.length
 
-    while (sibling) {
-      if (!$isParagraphNode(sibling)) {
-        break
-      }
+//     while (sibling) {
+//       if (!$isParagraphNode(sibling)) {
+//         break
+//       }
 
-      if (sibling.getChildrenSize() !== 1) {
-        break
-      }
+//       if (sibling.getChildrenSize() !== 1) {
+//         break
+//       }
 
-      const firstChild = sibling.getFirstChild()
+//       const firstChild = sibling.getFirstChild()
 
-      if (!$isTextNode(firstChild)) {
-        break
-      }
+//       if (!$isTextNode(firstChild)) {
+//         break
+//       }
 
-      const cells = mapToTableCells(firstChild.getTextContent())
+//       const cells = mapToTableCells(firstChild.getTextContent())
 
-      if (cells == null) {
-        break
-      }
+//       if (cells == null) {
+//         break
+//       }
 
-      maxCells = Math.max(maxCells, cells.length)
-      rows.unshift(cells)
-      const previousSibling = sibling.getPreviousSibling()
-      sibling.remove()
-      sibling = previousSibling
-    }
+//       maxCells = Math.max(maxCells, cells.length)
+//       rows.unshift(cells)
+//       const previousSibling = sibling.getPreviousSibling()
+//       sibling.remove()
+//       sibling = previousSibling
+//     }
 
-    const table = $createTableNode()
+//     const table = $createTableNode()
 
-    for (const cells of rows) {
-      const tableRow = $createTableRowNode()
-      table.append(tableRow)
+//     for (const cells of rows) {
+//       const tableRow = $createTableRowNode()
+//       table.append(tableRow)
 
-      for (let i = 0; i < maxCells; i++) {
-        tableRow.append(i < cells.length ? cells[i] : $createTableCell(''))
-      }
-    }
+//       for (let i = 0; i < maxCells; i++) {
+//         tableRow.append(i < cells.length ? cells[i] : $createTableCell(''))
+//       }
+//     }
 
-    const previousSibling = parentNode.getPreviousSibling()
-    if (
-      $isTableNode(previousSibling) &&
-      getTableColumnsSize(previousSibling) === maxCells
-    ) {
-      previousSibling.append(...table.getChildren())
-      parentNode.remove()
-    } else {
-      parentNode.replace(table)
-    }
+//     const previousSibling = parentNode.getPreviousSibling()
+//     if (
+//       $isTableNode(previousSibling) &&
+//       getTableColumnsSize(previousSibling) === maxCells
+//     ) {
+//       previousSibling.append(...table.getChildren())
+//       parentNode.remove()
+//     } else {
+//       parentNode.replace(table)
+//     }
 
-    table.selectEnd()
-  },
-  type: 'element',
-}
+//     table.selectEnd()
+//   },
+//   type: 'element',
+// }
 
-function getTableColumnsSize(table: TableNode) {
-  const row = table.getFirstChild()
-  return $isTableRowNode(row) ? row.getChildrenSize() : 0
-}
+// function getTableColumnsSize(table: TableNode) {
+//   const row = table.getFirstChild()
+//   return $isTableRowNode(row) ? row.getChildrenSize() : 0
+// }
 
-const $createTableCell = (textContent: string): TableCellNode => {
-  textContent = textContent.replace(/\\n/g, '\n')
-  const cell = $createTableCellNode(TableCellHeaderStates.NO_STATUS)
-  $convertFromMarkdownString(textContent, TRANSFORMERS, cell)
-  return cell
-}
+// const $createTableCell = (textContent: string): TableCellNode => {
+//   textContent = textContent.replace(/\\n/g, '\n')
+//   const cell = $createTableCellNode(TableCellHeaderStates.NO_STATUS)
+//   $convertFromMarkdownString(textContent, TRANSFORMERS, cell)
+//   return cell
+// }
 
-const mapToTableCells = (textContent: string): Array<TableCellNode> | null => {
-  const match = textContent.match(TABLE_ROW_REG_EXP)
-  if (!match || !match[1]) {
-    return null
-  }
-  return match[1].split('|').map((text) => $createTableCell(text))
-}
+// const mapToTableCells = (textContent: string): Array<TableCellNode> | null => {
+//   const match = textContent.match(TABLE_ROW_REG_EXP)
+//   if (!match || !match[1]) {
+//     return null
+//   }
+//   return match[1].split('|').map((text) => $createTableCell(text))
+// }
 
 export const REFERENCE: TextMatchTransformer = {
   dependencies: [ReferenceNode],
@@ -307,8 +308,8 @@ export const REFERENCE: TextMatchTransformer = {
 }
 
 export const TRANSFORMERS: Array<Transformer> = [
-  TABLE,
-  HR,
+  // TABLE,
+  // HR,
   IMAGE,
   EMOJI,
   EQUATION,

@@ -54,12 +54,21 @@ export type MDef = {
   m_annotations?: QuantityAnnotations
 }
 
+type RegexFlags = 'i' | 'g' | 'm' | 's' | 'u' | 'y'
+
+export type Pattern = {
+  regex: string
+  flags?: RegexFlags
+  message?: string
+}
+
 export type QuantityAnnotations = {
   display?: Record<string, unknown>[]
   eln?: (Record<string, unknown> & {
     label?: string
     minValue?: number
     maxValue?: number
+    pattern?: Pattern
   })[]
 }
 

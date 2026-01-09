@@ -1,5 +1,5 @@
 import {FilledInput, InputBase, InputProps, styled} from '@mui/material'
-import React, {FocusEvent, useCallback} from 'react'
+import React, {FocusEvent, useCallback, useEffect} from 'react'
 import {useDebounce, useLatest} from 'react-use'
 
 import useLocalState from '../../../hooks/useLocalState'
@@ -91,10 +91,12 @@ export default function Text({
     onFocus,
     onInputChange,
     onSubmit,
+    onError,
     label,
     labelActions,
     actions,
     inputId,
+    validate,
     sx,
   } = useProps<TextProps & ControlProps>(props)
   const showEdit = edit === undefined ? editable : edit
@@ -102,11 +104,32 @@ export default function Text({
   const [inputValue, setInputValue, inputValueRef] = useLocalState(value, {
     onChange: onInputChange,
   })
+
+  const handleValidation = useCallback(
+    (value: string | undefined) => {
+      if (validate) {
+        const validationResult = validate(value)
+        if (validationResult.error) {
+          onError?.(validationResult.error)
+        } else {
+          onError?.(undefined)
+        }
+      }
+    },
+    [validate, onError],
+  )
+
+  useEffect(() => {
+    handleValidation(inputValueRef.current)
+  }, [inputValueRef, handleValidation])
+
   const handleInputChange = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
-      setInputValue(event.target.value)
+      const newValue = event.target.value
+      setInputValue(newValue)
+      handleValidation(newValue)
     },
-    [setInputValue],
+    [setInputValue, handleValidation],
   )
 
   const handleSubmit = useCallback(() => {
@@ -163,6 +186,7 @@ export default function Text({
       endAdornment={actions}
       inputRef={inputRef}
       id={inputId}
+      error={!!error}
       {...inputProps}
     />
   ) : (
