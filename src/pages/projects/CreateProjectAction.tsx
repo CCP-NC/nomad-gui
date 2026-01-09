@@ -1,7 +1,7 @@
 import {Button} from '@mui/material'
 import {useNavigate} from '@tanstack/react-router'
 
-import useApi from '../../hooks/useApi'
+import useApi from '../../api/useApi'
 import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
 
 export default function CreateProjectAction() {

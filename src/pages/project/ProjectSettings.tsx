@@ -2,6 +2,8 @@ import {Box, Button, CircularProgress} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {useEffect, useState} from 'react'
 
+import {getProjectQuery} from '../../api/queries'
+import useApi from '../../api/useApi'
 import ErrorMessage from '../../components/app/ErrorMessage'
 import {PageTitle} from '../../components/page/Page'
 import AccessControl from '../../components/projectSettings/AccessControl'
@@ -12,11 +14,9 @@ import TransferProject from '../../components/projectSettings/TransferProject'
 import VisibilityControl, {
   VisibilityOption,
 } from '../../components/projectSettings/Visibility'
-import useApi from '../../hooks/useApi'
 import useAuth from '../../hooks/useAuth'
 import {GraphUserResponse, RestUserGroup} from '../../models/groupTypes'
 import {UploadMemberRole} from '../../models/uploadTypes'
-import {getProjectQuery} from '../../queries/queries'
 import {Route as projectRoute} from '../../routes/projects/$projectId'
 
 export default function ProjectSettings() {
@@ -60,7 +60,7 @@ export default function ProjectSettings() {
         .map((id) => `group_id=${encodeURIComponent(id)}`)
         .join('&')
 
-      api?.groups(`groups?${queryString}`).then((projectGroups) => {
+      api.groups(`groups?${queryString}`).then((projectGroups) => {
         setGroups(
           projectGroups.data.map((group) =>
             coauthor_groups?.includes(group.group_id as string)

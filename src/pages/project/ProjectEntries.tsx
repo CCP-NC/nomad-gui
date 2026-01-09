@@ -1,10 +1,10 @@
 import {useSuspenseQuery} from '@tanstack/react-query'
 
+import {getDefaultAppQuery} from '../../api/queries'
+import useApi from '../../api/useApi'
 import {PageTitle} from '../../components/page/Page'
-import useApi from '../../hooks/useApi'
 import {SearchContext} from '../../legacy/components/search/SearchContext'
 import SearchPage from '../../legacy/components/search/SearchPage'
-import {getDefaultAppQuery} from '../../queries/queries'
 import {Route as projectEntriesRoute} from '../../routes/projects/$projectId/entries.index'
 
 export default function ProjectEntries() {

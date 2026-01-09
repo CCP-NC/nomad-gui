@@ -6,8 +6,8 @@ import {Api, ApiContext, isApiLoadingState} from './ApiContext'
 
 export type {ProgressEvent} from './ApiContext'
 
-export default function useApi(): Api | undefined {
-  return useContext(ApiContext)
+export default function useApi(): Api {
+  return useContext(ApiContext)!
 }
 
 export function useSetIsApiLoading() {

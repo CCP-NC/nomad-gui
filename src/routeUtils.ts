@@ -1,4 +1,4 @@
-import {ApiError} from './hooks/ApiProvider'
+import {ApiError} from './api/ApiProvider'
 import {RouterContext} from './routes/__root'
 
 export function assertAuthentication(context: RouterContext) {

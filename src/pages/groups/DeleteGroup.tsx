@@ -2,8 +2,8 @@ import {Button} from '@mui/material'
 import {useNavigate} from '@tanstack/react-router'
 import {useState} from 'react'
 
+import useApi from '../../api/useApi'
 import {DeleteConfirmationDialog} from '../../components/DeleteConfirmationDialog'
-import useApi from '../../hooks/useApi'
 import {GraphUserGroupResponse} from '../../models/groupTypes'
 
 interface DeleteGroupProps {

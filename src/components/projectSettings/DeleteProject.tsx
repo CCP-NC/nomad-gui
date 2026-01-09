@@ -9,7 +9,7 @@ import {
 import {useNavigate} from '@tanstack/react-router'
 import {useCallback, useState} from 'react'
 
-import useApi from '../../hooks/useApi'
+import useApi from '../../api/useApi'
 import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
 import {DeleteConfirmationDialog} from '../DeleteConfirmationDialog'
 import {DeleteIcon} from '../misc/icons'

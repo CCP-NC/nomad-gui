@@ -1,9 +1,9 @@
 import {createFileRoute} from '@tanstack/react-router'
 
-import {ApiError} from '../../hooks/ApiProvider'
+import {ApiError} from '../../api/ApiProvider'
+import {getProjectQuery} from '../../api/queries'
 import {UploadsResponse} from '../../models/graphResponseModels'
 import ProjectPage from '../../pages/project/ProjectPage'
-import {getProjectQuery} from '../../queries/queries'
 import {RouterContext} from '../__root'
 
 export const Route = createFileRoute('/projects/$projectId')({

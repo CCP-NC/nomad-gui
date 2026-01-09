@@ -1,9 +1,9 @@
 import {createFileRoute} from '@tanstack/react-router'
 
+import {getProjectsQuery} from '../../api/queries'
 import NotFound from '../../components/routing/NotFound'
 import RouterError from '../../components/routing/RouterError'
 import ProjectsPage from '../../pages/projects/ProjectsPage'
-import {getProjectsQuery} from '../../queries/queries'
 import {RouterContext} from '../__root'
 
 export type ProjectsSearch = {

@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react'
 
-import useApi from '../../hooks/useApi'
+import useApi from '../../api/useApi'
 
 type File = string | null
 
@@ -43,7 +43,7 @@ export function useFileContentsBase<T>(
             ? {responseType: 'blob' as const, signal}
             : {responseType: 'text' as const, signal}
 
-        const result = await api?.get<T>(file, axiosConfig, {noLoading: true})
+        const result = await api.get<T>(file, axiosConfig, {noLoading: true})
         setData(result ?? null)
       } catch (err) {
         if (

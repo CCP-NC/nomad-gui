@@ -3,9 +3,9 @@ import {render, screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
-import {Api} from '../../hooks/ApiContext'
+import {Api} from '../../api/ApiContext'
+import useApi from '../../api/useApi'
 import {NorthToolsProvider} from '../../hooks/NorthToolsProvider'
-import useApi from '../../hooks/useApi'
 import {State, Tool} from '../../hooks/useNorthTools'
 import {useTools} from '../../hooks/useTools'
 import OpenInNorthButton from './OpenInNorthButton'
@@ -14,7 +14,7 @@ vi.mock('../../hooks/useTools', () => ({
   useTools: vi.fn(),
 }))
 
-vi.mock('../../hooks/useApi', () => ({
+vi.mock('../../api/useApi', () => ({
   default: vi.fn(() => ({
     get: vi.fn(),
     post: vi.fn(),

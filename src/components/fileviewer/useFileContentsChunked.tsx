@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useRef, useState} from 'react'
 
-import useApi from '../../hooks/useApi'
+import useApi from '../../api/useApi'
 
 export type UseChunkedText = {
   text: string
@@ -54,7 +54,7 @@ export function useFileContentsChunked(
     try {
       const relativeUrl = `${file}?offset=${offsetRef.current}&length=${chunkSize}&decompress=true&ignore_mime_type=true`
 
-      const blob = await api?.get<Blob>(
+      const blob = await api.get<Blob>(
         relativeUrl,
         {
           responseType: 'blob',

@@ -4,17 +4,310 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # API
 
-## `useApi`-hook
+This document describes how the front-end interacts with the underlying NOMAD API. We use
+a layered approach combining a custom `useApi` hook for low-level API access with
+[TanStack Query](https://tanstack.com/query/latest) for caching, state management, and
+advanced data fetching patterns.
 
-The `useApi`-hook returns function for interacting with our API. This hook ensures that
-the correct headers are attached to the API calls, and that any side-effects (like
-progress bars) are correctly handled. Note that this hook returns functions that are
-designed to be as close to the raw API interface (they do not provide any caching, etc.).
-This makes it possible to use them in many contexts.
+## Architecture Overview
 
-# Resource-specific hooks
+The API interaction layer consists of three main parts:
 
-Any specific resource from the API can be wrapped in a hook to ensure easy and consistent
-fetching. We use [TanStack Query](https://tanstack.com/) to handle caching and other more
-advanced operations on top of the functions returned by `useApi`. You can read more about
-caching in [the dedicated page](?path=/docs/caching--docs).
+1. **`ApiProvider` and `ApiContext`**: Provides the low-level API client throughout the app
+2. **`useApi` hook**: Returns the API client with methods for making HTTP requests
+3. **TanStack Query**: Manages caching, background updates, and request state
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│                     Component                                │
+│                         │                                    │
+│            ┌────────────┴────────────┐                       │
+│            ▼                         ▼                       │
+│    ┌────────────────┐        ┌───────────────┐               │
+│    │   useQuery     │        │  useMutation  │               │
+│    │useSuspenseQuery│        │               │               │
+│    └───────┬────────┘        └───────┬───────┘               │
+│            │                         │                       │
+│            └────────────┬────────────┘                       │
+│                         ▼                                    │
+│               ┌─────────────────┐                            │
+│               │     useApi      │                            │
+│               └────────┬────────┘                            │
+│                        ▼                                     │
+│               ┌─────────────────┐                            │
+│               │   ApiProvider   │  (headers, loading state)  │
+│               └────────┬────────┘                            │
+│                        ▼                                     │
+│               ┌─────────────────┐                            │
+│               │   NOMAD API     │                            │
+│               └─────────────────┘                            │
+└──────────────────────────────────────────────────────────────┘
+```
+
+## The `useApi` Hook
+
+The `useApi` hook returns an object (`Api`) for interacting with the NOMAD API. This hook
+ensures that:
+
+- Correct authentication headers are attached to requests
+- Loading states are properly managed (triggering progress bars)
+- Errors are consistently handled and transformed
+
+The API client is intentionally **low-level** - it does not provide caching or request
+deduplication. This makes it composable and suitable for use in many contexts.
+
+### Basic Usage
+
+```tsx
+import useApi from '../../api/useApi'
+
+function MyComponent() {
+  const api = useApi()
+
+  const handleClick = async () => {
+    const data = await api.get('entries/my-entry-id')
+    // Use data...
+  }
+
+  return <button onClick={handleClick}>Fetch</button>
+}
+```
+
+## TanStack Query Integration
+
+We use [TanStack Query](https://tanstack.com/query/latest) for:
+
+- **Caching**: Automatic caching with configurable stale times
+- **Background refetching**: Keep data fresh without blocking UI
+- **Request deduplication**: Multiple components requesting the same data share one request
+- **Loading/error states**: Consistent handling of async states
+- **Optimistic updates**: Update UI before server confirms changes
+
+### Query Client Configuration
+
+The global query client is configured in `src/api/queryClient.ts`:
+
+```tsx
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      gcTime: 1000 * 60 * 60 * 24, // 24 hours
+      staleTime: 5 * 60 * 1000, // 5 minutes
+      refetchOnWindowFocus: false,
+      retry: false,
+    },
+  },
+})
+```
+
+## Query Functions
+
+Query functions are defined in `src/api/queries.ts`. They return TanStack Query options
+objects that can be used with `useQuery` or `useSuspenseQuery`.
+
+### Pattern: Query Factory Functions
+
+We use factory functions that accept the API client and parameters, returning a query
+options object:
+
+```tsx
+// In src/api/queries.ts
+export function getProjectQuery(api: Api, projectId: string) {
+  return {
+    queryKey: ['project', projectId],
+    staleTime: shortStaleTime, // 30 seconds
+    queryFn: () =>
+      api.graph({
+        uploads: {
+          [projectId]: {
+            upload_id: '*',
+            upload_name: '*',
+            process_status: '*',
+            // ... more fields
+          },
+        },
+      }),
+    select: (data: GraphResponse) =>
+      data?.uploads?.[projectId] as UploadResponse,
+  }
+}
+```
+
+Choose appropriate stale times based on how often data changes.
+
+### Using Queries in Components
+
+```tsx
+import {useSuspenseQuery} from '@tanstack/react-query'
+
+import {getProjectQuery} from '../../api/queries'
+import useApi from '../../api/useApi'
+
+export default function ProjectPage() {
+  const api = useApi()
+  const {projectId} = useParams()
+  const {data} = useSuspenseQuery(getProjectQuery(api, projectId))
+
+  return <div>{data.upload_name}</div>
+}
+```
+
+## Mutations
+
+Mutations for modifying data are defined in `src/api/mutations.ts`. They handle:
+
+- Making POST/PUT/DELETE requests
+- Invalidating relevant cached queries after success
+
+### Pattern: Mutation Hooks
+
+```tsx
+// In src/api/mutations.ts
+export function useProjectProcess(projectId: string) {
+  const api = useApi()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () => api.post(`/uploads/${projectId}/action/process`),
+    onSuccess: () => {
+      // Invalidate cached project data to refetch fresh state
+      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+    },
+  })
+}
+```
+
+### Using Mutations in Components
+
+```tsx
+import {useProjectProcess} from '../../api/mutations'
+
+function ProcessButton({projectId}) {
+  const {mutate, isPending} = useProjectProcess(projectId)
+
+  return (
+    <button onClick={() => mutate()} disabled={isPending}>
+      {isPending ? 'Processing...' : 'Process'}
+    </button>
+  )
+}
+```
+
+### Cache Invalidation
+
+After mutations, invalidate relevant queries to ensure the UI shows fresh data:
+
+```tsx
+onSuccess: () => {
+  // Invalidate specific resource
+  queryClient.invalidateQueries({queryKey: ['project', projectId]})
+
+  // Invalidate all projects list queries
+  queryClient.invalidateQueries({queryKey: ['projects']})
+}
+```
+
+## Resource-Specific Hooks
+
+For commonly used resources, we provide custom hooks that encapsulate the query logic.
+These are located in `src/hooks/`:
+
+```tsx
+// src/hooks/useInfo.tsx
+export const useInfo = () => {
+  const api = useApi()
+
+  return useQuery({
+    queryKey: ['info'],
+    staleTime: 24 * 60 * 60 * 1000, // 24 hours
+    queryFn: () => api.get('info') as Promise<InfoModel>,
+  })
+}
+
+// src/hooks/useActions.tsx
+export function useActionResponse() {
+  const api = useApi()
+
+  return useQuery({
+    queryKey: ['action-response'],
+    staleTime: 60 * 1000,
+    queryFn: () => api.get('actions') as Promise<ActionSummaryResponse[]>,
+    refetchInterval: 30 * 1000, // Auto-refresh every 30 seconds
+  })
+}
+```
+
+## Reloading Data
+
+The `useReload` hook provides a way to force-refresh data:
+
+```tsx
+import {useReload} from '../../components/routing/useReload'
+
+function RefreshButton() {
+  const reload = useReload()
+
+  // Reload all data
+  const handleRefreshAll = () => reload()
+
+  // Reload specific query
+  const handleRefreshProject = () => reload(['project', projectId])
+
+  return <button onClick={handleRefreshProject}>Refresh</button>
+}
+```
+
+## Loading States
+
+The API automatically manages a global loading state. Access it with:
+
+```tsx
+import {useIsApiLoading} from '../../api/useApi'
+
+function LoadingIndicator() {
+  const [isLoading] = useIsApiLoading()
+
+  return isLoading ? <LinearProgress /> : null
+}
+```
+
+To suppress loading indicators for background requests, use the `noLoading` option:
+
+```tsx
+await api.get('my-endpoint', undefined, {noLoading: true})
+```
+
+## Error Handling
+
+API errors are transformed into `ApiError` instances with status codes:
+
+```tsx
+import {ApiError} from '../../api/ApiProvider'
+
+try {
+  await api.get('some-endpoint')
+} catch (error) {
+  if (error instanceof ApiError) {
+    console.log(error.message, error.statusCode)
+  }
+}
+```
+
+TanStack Query provides error states in hooks:
+
+```tsx
+const {data, error, isError} = useQuery(...)
+
+if (isError) {
+  return <ErrorMessage error={error} />
+}
+```
+
+## Best Practices
+
+1. **Use query factories**: Define queries in `src/api/queries.ts` as reusable factory functions
+2. **Use mutations for writes**: Define mutations in `src/api/mutations.ts` with proper cache invalidation
+3. **Choose appropriate stale times**: Use short times for frequently changing data, longer for stable data
+4. **Prefer `useSuspenseQuery`**: When used with React Suspense boundaries for cleaner loading states
+5. **Invalidate broadly after mutations**: Ensure all affected queries are invalidated
+6. **Use the `select` option**: Transform API responses at the query level, not in components

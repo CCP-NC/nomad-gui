@@ -89,7 +89,7 @@ describe('DeleteProjectAction', () => {
     fireEvent.click(screen.getByText('Delete'))
     fireEvent.click(screen.getByRole('button', {name: 'Delete'}))
 
-    expect(mockMutate).toHaveBeenCalledWith('1')
+    expect(mockMutate).toHaveBeenCalled()
   })
 
   it('should close dialog on cancel button click', async () => {

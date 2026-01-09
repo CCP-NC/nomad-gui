@@ -204,6 +204,22 @@ const navigate = useNavigate()
 navigate({to: '/projects', search: {owned: true}})
 ```
 
+If you wish to reload the current route (including the data), you should use the
+`useReload` hook:
+
+```tsx
+import {useReload} from '../components/routing/useReload'
+
+const reload = useReload()
+reload(['queryKey']) // Will invalidate the given queryKey and trigger a reload of the
+data. If no queryKey is provided, all queries are invalidated (not recommended).
+```
+
+> **Note:** If you wish to reload the route after modifying data on the server, you should
+> do it through TanStack mutations, which will automatically also cause the relevant routes
+> to reload. The `useReload` hook is thus only necessary for cases in which the front-end
+> cannot know about the changes in the backend.
+
 ## Root Route and Layout
 
 The root route (`__root.tsx`) defines the application shell and global error handling:

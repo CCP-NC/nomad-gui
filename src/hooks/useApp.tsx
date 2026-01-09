@@ -1,9 +1,9 @@
 import {useQuery} from '@tanstack/react-query'
 
+import {getAppQuery, getAppsQuery} from '../api/queries'
+import useApi from '../api/useApi'
 import {Filter} from '../legacy/components/search/Filter'
 import {App} from '../models/configModels'
-import {getAppQuery, getAppsQuery} from '../queries/queries'
-import useApi from './useApi'
 
 export interface AppModel extends App {
   id: string

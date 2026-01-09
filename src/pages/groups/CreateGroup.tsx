@@ -11,7 +11,7 @@ import {
 import {useNavigate} from '@tanstack/react-router'
 import {useState} from 'react'
 
-import useApi from '../../hooks/useApi'
+import useApi from '../../api/useApi'
 import useAuth from '../../hooks/useAuth'
 import {RestUserGroup, RestUserGroupEdit} from '../../models/groupTypes'
 

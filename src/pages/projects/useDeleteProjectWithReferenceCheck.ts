@@ -1,8 +1,7 @@
-import {useMutation} from '@tanstack/react-query'
 import {useCallback, useState} from 'react'
 
-import {useReload} from '../../components/routing/useReload'
-import useApi from '../../hooks/useApi'
+import {useDeleteProject} from '../../api/mutations'
+import useApi from '../../api/useApi'
 import {EntryResponse} from '../../models/graphResponseModels'
 
 export interface EntryReference {
@@ -11,15 +10,14 @@ export interface EntryReference {
   targetEntryId: string
 }
 
-export const useDeleteProjectWithReferenceCheck = () => {
+export const useDeleteProjectWithReferenceCheck = (projectId: string) => {
   const api = useApi()
-  const reload = useReload()
   const [entryReferences, setEntryReferences] = useState<EntryReference[]>([])
   const [brokenEntries, setBrokenEntries] = useState<EntryResponse[]>([])
 
   const checkReferences = useCallback(
     async (projectId: string) => {
-      const results = (await api?.post(`entries/query`, {
+      const results = (await api.post(`entries/query`, {
         owner: 'visible',
         query: {entry_references: {'target_upload_id:any': [projectId]}},
       })) as {data: EntryResponse[]} | undefined
@@ -42,14 +40,7 @@ export const useDeleteProjectWithReferenceCheck = () => {
     [api],
   )
 
-  const mutation = useMutation({
-    mutationFn: async (projectId: string) => {
-      return api?.delete(`projects/${projectId}`)
-    },
-    onSuccess: () => {
-      reload()
-    },
-  })
+  const mutation = useDeleteProject(projectId)
 
   return {
     ...mutation,

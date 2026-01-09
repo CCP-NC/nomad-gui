@@ -3,6 +3,8 @@ import {useSuspenseQuery} from '@tanstack/react-query'
 import {Link, useLocation} from '@tanstack/react-router'
 import {useEffect} from 'react'
 
+import {getProjectQuery} from '../../api/queries'
+import useApi from '../../api/useApi'
 import Nav from '../../components/navigation/Nav'
 import NavItem from '../../components/navigation/NavItem'
 import RecentNav from '../../components/navigation/RecentNav'
@@ -10,9 +12,7 @@ import useSelect from '../../components/navigation/useSelect'
 import Page from '../../components/page/Page'
 import {KeepAliveOutlet} from '../../components/routing/KeepAliveOutlet'
 import {useReload} from '../../components/routing/useReload'
-import useApi from '../../hooks/useApi'
 import useAuth from '../../hooks/useAuth'
-import {getProjectQuery} from '../../queries/queries'
 import {Route as projectRoute} from '../../routes/projects/$projectId'
 import UnsavedChangesNav from '../entry/UnsavedChangesNav'
 import ProjectAccessNavAbout from './ProjectAccessNavAbout'
@@ -43,11 +43,11 @@ export default function ProjectPage() {
   useEffect(() => {
     if (process_status === 'PENDING') {
       const intervalId = setInterval(() => {
-        reload()
-      }, 1000)
+        reload(['project', projectId])
+      }, 2000)
       return () => clearInterval(intervalId)
     }
-  }, [process_status, reload])
+  }, [process_status, projectId, reload])
 
   return (
     <Page

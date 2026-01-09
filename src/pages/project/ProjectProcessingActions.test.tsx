@@ -1,18 +1,23 @@
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
 import {fireEvent, render, screen} from '@testing-library/react'
 import {describe, expect, test, vi} from 'vitest'
 
+import * as mutations from '../../api/mutations'
 import ProjectProcessingActions from './ProjectProcessingActions'
 
-const useApi = vi.hoisted(() => vi.fn())
-vi.mock('../../hooks/useApi', () => ({
-  // eslint-disable-next-line react-hooks/rules-of-hooks
-  default: () => useApi(),
-}))
-const reload = vi.fn()
-const useReload = vi.hoisted(() => () => reload)
-vi.mock('../../components/routing/useReload', () => ({
-  useReload: useReload,
-}))
+const mockProcessMutate = vi.fn()
+const mockStopProcessingMutate = vi.fn()
+
+vi.spyOn(mutations, 'useProjectProcess').mockReturnValue({
+  mutate: mockProcessMutate,
+  isPending: false,
+} as unknown as ReturnType<typeof mutations.useProjectProcess>)
+
+vi.spyOn(mutations, 'useProjectStopProcessing').mockReturnValue({
+  mutate: mockStopProcessingMutate,
+  isPending: false,
+} as unknown as ReturnType<typeof mutations.useProjectStopProcessing>)
+
 const raiseError = vi.fn()
 vi.mock('../../legacy/components/errors', () => ({
   useErrors: () => ({
@@ -20,15 +25,25 @@ vi.mock('../../legacy/components/errors', () => ({
   }),
 }))
 
+const queryClient = new QueryClient()
+
+const renderComponent = (
+  props: Parameters<typeof ProjectProcessingActions>[0],
+) =>
+  render(
+    <QueryClientProvider client={queryClient}>
+      <ProjectProcessingActions {...props} />
+    </QueryClientProvider>,
+  )
+
 describe('ProjectProcessingActions', () => {
   const projectBase = {
     projectId: 'test_upload_id',
     processRunning: false,
-    isLoading: false,
   }
 
   test('renders correct buttons', () => {
-    render(<ProjectProcessingActions {...projectBase} />)
+    renderComponent(projectBase)
     expect(screen.getByTestId('project-reprocess-action')).toBeInTheDocument()
     expect(
       screen.queryByTestId('project-stop-processing-action'),
@@ -36,7 +51,7 @@ describe('ProjectProcessingActions', () => {
   })
 
   test('button can be disabled', () => {
-    render(<ProjectProcessingActions {...projectBase} disabled={true} />)
+    renderComponent({...projectBase, disabled: true})
     expect(screen.getByTestId('project-reprocess-action')).toBeDisabled()
     expect(
       screen.queryByTestId('project-stop-processing-action'),
@@ -44,7 +59,7 @@ describe('ProjectProcessingActions', () => {
   })
 
   test('reprocess is disabled when processing is running', () => {
-    render(<ProjectProcessingActions {...projectBase} processRunning />)
+    renderComponent({...projectBase, processRunning: true})
     expect(
       screen.queryByTestId('project-reprocess-action'),
     ).not.toBeInTheDocument()
@@ -54,47 +69,45 @@ describe('ProjectProcessingActions', () => {
   })
 
   test('stop is not shown when processing is not running', () => {
-    render(<ProjectProcessingActions {...projectBase} processRunning={false} />)
+    renderComponent({...projectBase, processRunning: false})
     expect(screen.getByTestId('project-reprocess-action')).not.toBeDisabled()
     expect(
       screen.queryByTestId('project-stop-processing-action'),
     ).not.toBeInTheDocument()
   })
 
-  test('buttons are disabled when api is loading', () => {
-    render(<ProjectProcessingActions {...projectBase} isLoading={true} />)
+  test('buttons are disabled when mutation is pending', () => {
+    vi.spyOn(mutations, 'useProjectProcess').mockReturnValue({
+      mutate: mockProcessMutate,
+      isPending: true,
+    } as unknown as ReturnType<typeof mutations.useProjectProcess>)
+
+    renderComponent(projectBase)
     expect(screen.getByTestId('project-reprocess-action')).toBeDisabled()
     expect(
       screen.queryByTestId('project-stop-processing-action'),
     ).not.toBeInTheDocument()
+
+    // Reset mock
+    vi.spyOn(mutations, 'useProjectProcess').mockReturnValue({
+      mutate: mockProcessMutate,
+      isPending: false,
+    } as unknown as ReturnType<typeof mutations.useProjectProcess>)
   })
 
-  test('calls reprocess api on click', async () => {
-    const post = vi.fn(() => Promise.resolve())
-    useApi.mockReturnValue({post})
-    render(<ProjectProcessingActions {...projectBase} />)
+  test('calls reprocess mutation on click', () => {
+    renderComponent(projectBase)
     fireEvent.click(screen.getByTestId('project-reprocess-action'))
-    expect(post).toHaveBeenCalledWith('/uploads/test_upload_id/action/process')
-    await vi.waitFor(() => expect(reload).toHaveBeenCalled())
+    expect(mockProcessMutate).toHaveBeenCalledWith(undefined, {
+      onError: raiseError,
+    })
   })
 
-  test('calls stop processing api on click', async () => {
-    const post = vi.fn(() => Promise.resolve())
-    useApi.mockReturnValue({post})
-    render(<ProjectProcessingActions {...projectBase} processRunning />)
+  test('calls stop processing mutation on click', () => {
+    renderComponent({...projectBase, processRunning: true})
     fireEvent.click(screen.getByTestId('project-stop-processing-action'))
-    expect(post).toHaveBeenCalledWith(
-      '/uploads/test_upload_id/action/stop-processing',
-    )
-    await vi.waitFor(() => expect(reload).toHaveBeenCalled())
-  })
-
-  test('raises error on failure', async () => {
-    const post = vi.fn(() => Promise.reject('error'))
-    useApi.mockReturnValue({post})
-    render(<ProjectProcessingActions {...projectBase} />)
-    fireEvent.click(screen.getByTestId('project-reprocess-action'))
-    await new Promise((resolve) => setTimeout(resolve, 0)) // wait for promise to resolve
-    expect(raiseError).toHaveBeenCalledWith('error')
+    expect(mockStopProcessingMutate).toHaveBeenCalledWith(undefined, {
+      onError: raiseError,
+    })
   })
 })

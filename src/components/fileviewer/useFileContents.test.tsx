@@ -6,7 +6,7 @@ import useFileContents from './useFileContents'
 const getMock = vi.fn()
 const apiMockInstance = {get: getMock}
 
-vi.mock('../../hooks/useApi', () => ({
+vi.mock('../../api/useApi', () => ({
   __esModule: true,
   default: () => apiMockInstance,
 }))

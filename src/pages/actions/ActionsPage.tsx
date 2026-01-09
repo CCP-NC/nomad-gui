@@ -1,13 +1,13 @@
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {memo} from 'react'
 
+import useApi from '../../api/useApi'
 import ActionNewButton from '../../components/actions/ActionNewButton'
 import ActionsInstanceTable from '../../components/actions/ActionsInstanceTable'
 import SearchField from '../../components/misc/SearchField'
 import Page, {PageTitle} from '../../components/page/Page'
 import {TableActions} from '../../components/table/TableActions'
 import {getActionsQuery} from '../../hooks/useActions'
-import useApi from '../../hooks/useApi'
 
 const ActionsPage = memo(function AppsPage() {
   const api = useApi()

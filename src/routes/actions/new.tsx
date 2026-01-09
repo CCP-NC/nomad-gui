@@ -1,7 +1,7 @@
 import {createFileRoute} from '@tanstack/react-router'
 
+import {getActionSchemasQuery} from '../../api/queries'
 import CreateActionsPage from '../../pages/actions/CreateActionsPage'
-import {getActionSchemasQuery} from '../../queries/queries'
 import {assertAuthentication} from '../../routeUtils'
 import {RouterContext} from '../__root'
 

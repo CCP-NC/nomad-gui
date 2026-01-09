@@ -1,7 +1,7 @@
 import {createFileRoute} from '@tanstack/react-router'
 
+import {getUserQuery} from '../../api/queries'
 import ProfileSubpage from '../../pages/settings/ProfileSubpage'
-import {getUserQuery} from '../../queries/queries'
 import {RouterContext} from '../__root'
 
 export const Route = createFileRoute('/settings/')({

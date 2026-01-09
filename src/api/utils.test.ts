@@ -1,14 +1,6 @@
-import {expect, it, vi} from 'vitest'
+import {expect, it} from 'vitest'
 
-import {GraphResponse} from '../models/graphResponseModels'
-import useData, {normalizeGraph} from './useData'
-import {runUseDataTests} from './useData.shared'
-
-vi.mock('../utils/api')
-
-afterEach(() => {
-  vi.restoreAllMocks()
-})
+import {normalizeGraph} from './utils'
 
 describe('testing request normalization', () => {
   it('does nothing, if not necessary', () => {
@@ -25,8 +17,4 @@ describe('testing request normalization', () => {
       m_request: {exclude: ['*']},
     })
   })
-})
-
-describe('useData', () => {
-  runUseDataTests(useData, (request) => request as GraphResponse)
 })

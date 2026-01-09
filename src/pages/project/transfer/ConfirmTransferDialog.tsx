@@ -8,8 +8,7 @@ import {
 } from '@mui/material'
 import {Dispatch, SetStateAction} from 'react'
 
-import {useReload} from '../../../components/routing/useReload'
-import useApi, {useIsApiLoading} from '../../../hooks/useApi'
+import {ProjectTransferParams, useProjectTransfer} from '../../../api/mutations'
 import {useErrors} from '../../../legacy/components/errors'
 import {Route as projectRoute} from '../../../routes/projects/$projectId'
 
@@ -20,11 +19,7 @@ interface ConfirmDialogProps {
   authToken: string
   targetDeploymentUrl: string
 }
-interface HandlePublishInput {
-  embargo_length: string
-  auth_token: string
-  target_deployment_url: string
-}
+
 function ConfirmTransferProjectDialog({
   open,
   setOpen,
@@ -32,30 +27,10 @@ function ConfirmTransferProjectDialog({
   authToken,
   targetDeploymentUrl,
 }: ConfirmDialogProps) {
-  const api = useApi()
-  const reload = useReload()
   const {projectId} = projectRoute.useParams()
-  const [isLoading] = useIsApiLoading()
   const {raiseError} = useErrors()
+  const {mutate: transferProject, isPending} = useProjectTransfer(projectId)
 
-  const handlePublishExternally = ({
-    embargo_length,
-    auth_token,
-    target_deployment_url,
-  }: HandlePublishInput) => {
-    if (api) {
-      api
-        .post(`uploads/${projectId}/action/transfer`, {
-          embargo_length,
-          auth_token,
-          target_deployment_url,
-        })
-        .then(() => {
-          reload()
-        })
-        .catch(raiseError)
-    }
-  }
   const handlePublish = () => {
     setOpen(false)
     const body = {
@@ -69,7 +44,9 @@ function ConfirmTransferProjectDialog({
         cleaned[key] = value
       }
     }
-    handlePublishExternally(cleaned as unknown as HandlePublishInput)
+    transferProject(cleaned as unknown as ProjectTransferParams, {
+      onError: raiseError,
+    })
   }
 
   return (
@@ -102,10 +79,10 @@ function ConfirmTransferProjectDialog({
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setOpen(false)} disabled={!!isLoading}>
+          <Button onClick={() => setOpen(false)} disabled={isPending}>
             Cancel
           </Button>
-          <Button onClick={handlePublish} disabled={!authToken || !!isLoading}>
+          <Button onClick={handlePublish} disabled={!authToken || isPending}>
             Transfer to external deployment
           </Button>
         </DialogActions>

@@ -2,7 +2,7 @@ import type {Meta, StoryObj} from '@storybook/react-vite'
 import {ReactNode} from 'react'
 import {RecoilRoot} from 'recoil'
 
-import {ApiProvider} from '../../../hooks/ApiProvider'
+import {ApiProvider} from '../../../api/ApiProvider'
 import Value, {ValueProps} from '../containers/Value'
 import {baseDecorator, editorDecorator} from '../utils/storyDecorators.helper'
 import Author, {AuthorData} from './Author'

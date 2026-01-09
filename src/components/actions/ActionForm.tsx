@@ -7,7 +7,7 @@ import validator from '@rjsf/validator-ajv8'
 import {Link as RouterLink} from '@tanstack/react-router'
 import {FormEvent} from 'react'
 
-import {useActionSubmit} from '../../hooks/useActions'
+import {useActionSubmit} from '../../api/mutations'
 import {JSONObject} from '../../utils/types'
 
 type ActionFormProps = {

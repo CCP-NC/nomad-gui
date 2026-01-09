@@ -19,8 +19,8 @@ import {
 import PropTypes from 'prop-types'
 import React, {useState} from 'react'
 
+import useApi from '../../api/useApi'
 import {PublishIcon} from '../../components/misc/icons'
-import useApi from '../../hooks/useApi'
 import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
 import Markdown from '../markdown/Markdown'
 

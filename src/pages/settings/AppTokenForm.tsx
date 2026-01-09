@@ -3,9 +3,9 @@ import {DatePicker} from '@mui/x-date-pickers'
 import {addSeconds, endOfDay, getUnixTime, isValid, subDays} from 'date-fns'
 import {useEffect, useState} from 'react'
 
+import useApi from '../../api/useApi'
 import {CopyIcon} from '../../components/misc/icons'
 import config from '../../config'
-import useApi from '../../hooks/useApi'
 
 export default function AppTokenForm({sx}: {sx: SxProps}) {
   const [token, setToken] = useState<string>()

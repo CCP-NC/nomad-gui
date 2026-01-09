@@ -2,7 +2,7 @@ import {Autocomplete, Box, TextField} from '@mui/material'
 import {debounce} from 'lodash-es'
 import {useCallback, useMemo, useState} from 'react'
 
-import useApi from '../../hooks/useApi'
+import useApi from '../../api/useApi'
 import {Members, UserResponse} from '../../models/graphResponseModels'
 import {RestUser, RestUsers, RestUsersResponse} from '../../utils/types'
 

@@ -1,11 +1,11 @@
 import {useQuery} from '@tanstack/react-query'
 import {useParams} from '@tanstack/react-router'
 
+import {getProjectQuery} from '../api/queries'
+import useApi from '../api/useApi'
 import {UserResponse} from '../models/graphResponseModels'
 import useEntry from '../pages/entry/EntryContext'
-import {getProjectQuery} from '../queries/queries'
 import {assert} from '../utils/utils'
-import useApi from './useApi'
 import useAuth from './useAuth'
 
 /**
@@ -30,7 +30,6 @@ export default function usePermissions() {
     viewer_groups,
     writers,
     writer_groups,
-    process_running,
     published,
     with_embargo,
   } = index || project
@@ -54,7 +53,6 @@ export default function usePermissions() {
       (viewers as UserResponse[]).map((u) => u.user_id).includes(userId),
     // TODO viewer groups
     canWrite:
-      !process_running &&
       !published &&
       (writers as UserResponse[]).map((u) => u.user_id).includes(userId),
     // TODO writer groups

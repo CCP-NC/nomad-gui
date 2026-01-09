@@ -2,7 +2,6 @@ import {getArchive} from '../components/archive/useArchive'
 import {parseSectionPath} from '../components/archive/utils'
 import {getRequired} from '../components/editor/utils'
 import {defaultPagination} from '../components/routing/usePagination'
-import {Api, RequestBody} from '../hooks/ApiContext'
 import {ActionResponse, ActionSchema} from '../hooks/useActions'
 import {AppApiModel, AppModel} from '../hooks/useApp'
 import {Filter} from '../legacy/components/search/Filter'
@@ -30,9 +29,24 @@ import {GroupsSearch} from '../routes/groups'
 import {ProjectsSearch} from '../routes/projects'
 import {ProjectFilesSearch} from '../routes/projects/$projectId/files/$'
 import {JSONObject} from '../utils/types'
+import {Api, RequestBody} from './ApiContext'
 
 const longStaleTime = 30 * 24 * 60 * 60 * 1000 // Month
 const shortStaleTime = 30 * 1000 // 30 seconds
+
+export function getEntryQuery(api: Api, entryId: string) {
+  return {
+    queryKey: ['entry', entryId],
+    staleTime: shortStaleTime,
+    queryFn: () => {
+      const required = getRequired()
+      return api.get<JSONObject>(
+        `entries/${entryId}?${required.exclude.map((name) => `exclude=${name}`).join('&')}`,
+      )
+    },
+    select: (data: JSONObject) => data.data as EntryMetadataResponse,
+  }
+}
 
 export function getProjectsQuery(api: Api, search: ProjectsSearch) {
   return {
@@ -51,20 +65,6 @@ export function getProjectsQuery(api: Api, search: ProjectsSearch) {
         `uploads${queryString ? `?${queryString}` : ''}`,
       )
     },
-  }
-}
-
-export function getEntryQuery(api: Api, entryId: string) {
-  return {
-    queryKey: ['entry', entryId],
-    staleTime: shortStaleTime,
-    queryFn: () => {
-      const required = getRequired()
-      return api.get<JSONObject>(
-        `entries/${entryId}?${required.exclude.map((name) => `exclude=${name}`).join('&')}`,
-      )
-    },
-    select: (data: JSONObject) => data.data as EntryMetadataResponse,
   }
 }
 
@@ -137,10 +137,10 @@ export function getProjectFilesQuery(
   )
 
   return {
-    queryKey: ['project', 'files', projectId, path, search],
+    queryKey: ['project', projectId, 'files', path, search],
     staleTime: shortStaleTime,
     queryFn: () =>
-      api?.graph({
+      api.graph({
         uploads: {
           [projectId]: {
             files: request,
@@ -192,7 +192,7 @@ export function getArchiveQuery(api: Api, entryId: string, path?: string) {
       // )
       // if (requestMade) return
 
-      const response = await api?.graph({
+      const response = await api.graph({
         entries: {
           [entryId]: request as EntryRequest,
         },
@@ -222,7 +222,7 @@ export function getEntryLogsQuery(api: Api, entryId: string) {
     queryKey: ['logs'],
     staleTime: shortStaleTime,
     queryFn: () =>
-      api?.graph({entries: {[entryId]: {archive: {processing_logs: '*'}}}}),
+      api.graph({entries: {[entryId]: {archive: {processing_logs: '*'}}}}),
     select: (data: GraphResponse) =>
       (data?.entries?.[entryId] as EntryResponse)?.archive
         ?.processing_logs as ProcessingLog[],
@@ -252,7 +252,7 @@ export function getActionSchemasQuery(api: Api) {
   return {
     queryKey: ['action-schema'],
     staleTime: longStaleTime,
-    queryFn: () => api?.get('actions/schemas') as Promise<Array<ActionSchema>>,
+    queryFn: () => api.get('actions/schemas') as Promise<Array<ActionSchema>>,
   }
 }
 
@@ -260,7 +260,7 @@ export function getActionInstanceQuery(api: Api, instanceId: string) {
   return {
     queryKey: ['action-instance', instanceId],
     staleTime: shortStaleTime,
-    queryFn: () => api?.get(`actions/${instanceId}`) as Promise<ActionResponse>,
+    queryFn: () => api.get(`actions/${instanceId}`) as Promise<ActionResponse>,
   }
 }
 
@@ -295,11 +295,11 @@ export function getGroupQuery(api: Api, groupId: string) {
   }
 }
 
-export function getAppsQuery(api?: Api) {
+export function getAppsQuery(api: Api) {
   return {
     queryKey: ['apps'],
     staleTime: longStaleTime,
-    queryFn: () => api?.get('apps/entry-points'),
+    queryFn: () => api.get('apps/entry-points'),
     select: (data: unknown) =>
       Object.fromEntries(
         (data as {data: AppModel[]}).data.map((app) => [app.id, app]),
@@ -323,11 +323,11 @@ function appResponseSelectFn(data: unknown) {
   }
 }
 
-export function getAppQuery(api?: Api, appPath?: string) {
+export function getAppQuery(api: Api, appPath?: string) {
   return {
     queryKey: ['app', appPath],
     staleTime: longStaleTime,
-    queryFn: () => api?.get(`apps/entry-points/${appPath}`),
+    queryFn: () => api.get(`apps/entry-points/${appPath}`),
     select: appResponseSelectFn,
   }
 }
@@ -368,7 +368,7 @@ export function getDefaultAppQuery(api: Api, projectId: string) {
     queryKey: [defaultApp],
     staleTime: longStaleTime,
     queryFn: () =>
-      api?.post('apps/validate', defaultApp as unknown as RequestBody),
+      api.post('apps/validate', defaultApp as unknown as RequestBody),
     select: appResponseSelectFn,
   }
 }

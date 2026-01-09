@@ -8,15 +8,15 @@ import {RecoilRoot} from 'recoil'
 
 import '../node_modules/react-grid-layout/css/styles.css'
 import '../node_modules/react-resizable/css/styles.css'
+import {ApiProvider} from './api/ApiProvider'
+import {queryClient} from './api/queryClient'
 import DevTools from './components/devTools/DevTools'
 import Router from './components/routing/Router'
 import Theme from './components/theme/Theme'
 import UnitProvider from './components/units/UnitProvider'
-import {ApiProvider} from './hooks/ApiProvider'
 import {AuthProvider, AuthProviderOIDC} from './hooks/AuthProvider'
 import {NorthToolsProvider} from './hooks/NorthToolsProvider'
 import './index.css'
-import {queryClient} from './queryClient'
 
 // import reportWebVitals from './reportWebVitals'
 

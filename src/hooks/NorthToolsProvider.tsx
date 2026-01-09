@@ -1,7 +1,7 @@
 import React, {PropsWithChildren, useCallback, useMemo, useState} from 'react'
 
+import useApi from '../api/useApi'
 import config from '../config'
-import useApi from './useApi'
 import {NorthToolsContext, ToolStateData} from './useNorthTools'
 import {State, Tool} from './useNorthTools'
 
@@ -30,7 +30,7 @@ export function NorthToolsProvider({children}: NorthToolsProviderProps) {
   const launch = useCallback(
     (tool: Tool, projectId?: string) => {
       return (
-        api?.post(
+        api.post(
           `north/${tool.name}${projectId !== undefined ? `?upload_id=${projectId}` : ''}`,
         ) as Promise<NorthResponse>
       )
@@ -61,7 +61,7 @@ export function NorthToolsProvider({children}: NorthToolsProviderProps) {
 
   const stop = useCallback(
     (tool: Tool) => {
-      return (api?.delete(`north/${tool.name}`) as Promise<NorthResponse>)
+      return (api.delete(`north/${tool.name}`) as Promise<NorthResponse>)
         .then(() => 'stopped' as State)
         .catch(() => 'error' as State)
     },
@@ -121,7 +121,7 @@ export function NorthToolsProvider({children}: NorthToolsProviderProps) {
   const getStatus = useCallback(
     (toolName: string, projectId?: string) => {
       return (
-        api?.get(
+        api.get(
           `north/${toolName}${projectId !== undefined ? `?upload_id=${projectId}` : ''}`,
         ) as Promise<NorthResponse>
       )

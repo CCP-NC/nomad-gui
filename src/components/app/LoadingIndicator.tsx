@@ -1,6 +1,6 @@
 import {LinearProgress} from '@mui/material'
 
-import {useIsApiLoading} from '../../hooks/useApi'
+import {useIsApiLoading} from '../../api/useApi'
 
 export function LoadingIndicator() {
   const loading = useIsApiLoading()[0]

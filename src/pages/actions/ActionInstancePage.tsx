@@ -1,12 +1,12 @@
 import {Card, CardContent, CardHeader, Grid, Stack} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 
+import {getActionInstanceQuery} from '../../api/queries'
+import useApi from '../../api/useApi'
 import ActionStopButton from '../../components/actions/ActionStopButton'
 import JsonViewer from '../../components/fileviewer/JsonViewer'
 import Page, {PageTitle} from '../../components/page/Page'
 import {ActionResponse} from '../../hooks/useActions'
-import useApi from '../../hooks/useApi'
-import {getActionInstanceQuery} from '../../queries/queries'
 import {Route as actionInstanceRoute} from '../../routes/actions/$instanceId'
 import ActionInstanceMetadata from './ActionInstanceMetadata'
 

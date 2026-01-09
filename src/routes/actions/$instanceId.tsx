@@ -1,7 +1,7 @@
 import {createFileRoute} from '@tanstack/react-router'
 
+import {getActionInstanceQuery} from '../../api/queries'
 import ActionInstancePage from '../../pages/actions/ActionInstancePage'
-import {getActionInstanceQuery} from '../../queries/queries'
 import {RouterContext} from '../__root'
 
 export const Route = createFileRoute('/actions/$instanceId')({

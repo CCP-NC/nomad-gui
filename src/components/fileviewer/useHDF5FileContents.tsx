@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useMemo, useState} from 'react'
 
-import useApi from '../../hooks/useApi'
+import useApi from '../../api/useApi'
 import useAuth from '../../hooks/useAuth'
 import {getHeaders} from '../../hooks/utils'
 import {ENV} from '../../utils/env'
@@ -98,7 +98,7 @@ export default function useHDF5FileContents({
         source: file_source,
       }
 
-      const blob = await api?.get<Blob>(
+      const blob = await api.get<Blob>(
         `${ENV.H5GROVE_URL.replace(/\/+$/, '')}/data/`,
         {responseType: 'blob', params},
         {noLoading: true},

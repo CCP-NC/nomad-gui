@@ -9,14 +9,14 @@ import {
 } from 'material-react-table'
 import {useMemo, useState} from 'react'
 
+import {getEntryLogsQuery} from '../../api/queries'
+import useApi from '../../api/useApi'
 import JsonViewer from '../../components/fileviewer/JsonViewer'
 import SearchField from '../../components/misc/SearchField'
 import {DownloadIcon} from '../../components/misc/icons'
 import {PageTitle} from '../../components/page/Page'
 import {TableActions} from '../../components/table/TableActions'
 import {getDefaultMRTOptions} from '../../components/table/tableOptions'
-import useApi from '../../hooks/useApi'
-import {getEntryLogsQuery} from '../../queries/queries'
 
 // Logs don't have an official model, so we handle columns dynamically
 // but still assume that level, event, and timestamp are present

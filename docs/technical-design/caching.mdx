@@ -49,31 +49,7 @@ case-by-case strategies for component caching. Here is a list of different cachi
 
 - **Network/backend bottlenecks: caching with [TanStack Query](https://tanstack.com/query/latest)**.
 
-  This method of caching should be used for network resources that have a typical
-  life-time that is longer than 5 minutes. Note that aggressive caching should be avoided
-  for network resources where the life-times cannot be guaranteed, e.g. entries,
-  archives, uploads, groups.
-
-  We use a `PersistQueryClientProvider` defined in `index.tsx`. This provider will cache
-  the network calls in local storage to ensure cross-session caching. The default
-  `staleTime` is defined as 5 minutes, but should be extended in individual `useQuery`
-  calls if the resources is more stable. An individual `useQuery` call looks somethign
-  like this:
-
-  ```tsx
-  return useQuery({
-    // This is the cache key that is used to match items
-    queryKey: ['myKey'],
-    // Customize this to meet the the resources
-    staleTime: 24 * 60 * 60 * 1000, // 24 hours
-    // Use the `api` functions here
-    queryFn: () => api.get('mypath'),
-    // This can be used to transform the API data to some other more readily-usable form
-    select: (data) => {...}
-  })
-  ```
-
-  You can read more about the [`useQuery` options in the official documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+  TanStack Query is used to handle caching of the network resources. You can read more about it in the [API](?path=/docs/documentation-technical-design-api--docs) document.
 
 - **Rendering bottlenecks: Caching implemented in the Router directly**.
 

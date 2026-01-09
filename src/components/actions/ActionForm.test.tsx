@@ -7,7 +7,7 @@ import ActionForm from './ActionForm'
 
 const mockMutate = vi.fn()
 
-vi.mock('../../hooks/useActions', () => ({
+vi.mock('../../api/mutations', () => ({
   useActionSubmit: () => ({
     mutate: mockMutate,
     isPending: false,

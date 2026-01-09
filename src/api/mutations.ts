@@ -1,0 +1,199 @@
+import {useMutation, useQueryClient} from '@tanstack/react-query'
+
+import {RestUserGroupEdit} from '../models/groupTypes'
+import useApi from './useApi'
+
+/**
+ * Hook for triggering project reprocessing.
+ */
+export function useProjectProcess(projectId: string) {
+  const api = useApi()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () => api!.post(`/uploads/${projectId}/action/process`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+    },
+  })
+}
+
+/**
+ * Hook for stopping project processing.
+ */
+export function useProjectStopProcessing(projectId: string) {
+  const api = useApi()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () => api.post(`/uploads/${projectId}/action/stop-processing`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+    },
+  })
+}
+
+export type UploadProgressEvent = {
+  loaded: number
+  total?: number
+}
+
+type FileUploadMutationParams = {
+  files: FileList | File[]
+  onUploadProgress?: (progressEvent: UploadProgressEvent) => void
+}
+
+/**
+ * Hook for uploading files to a project.
+ */
+export function useFileUpload(projectId: string, rawFileUrl: string) {
+  const api = useApi()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({files, onUploadProgress}: FileUploadMutationParams) => {
+      const formData = new FormData()
+      Array.from(files).forEach((file) => {
+        if (file.webkitRelativePath.includes('/'))
+          throw Error('Uploading directories is not allowed.')
+        formData.append('file', file)
+      })
+
+      return api.put(`uploads/${projectId}/${rawFileUrl}`, formData, {
+        onUploadProgress,
+      })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+    },
+  })
+}
+
+/**
+ * Hook for editing a group.
+ */
+export function useGroupEdit(groupId: string) {
+  const api = useApi()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (editData: RestUserGroupEdit) => {
+      return api.post(
+        `groups/${groupId}/edit`,
+        editData as Record<string, unknown>,
+        undefined,
+      )
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({queryKey: ['group', groupId]})
+    },
+  })
+}
+
+export type ProjectTransferParams = {
+  embargo_length: string
+  auth_token: string
+  target_deployment_url: string
+}
+
+/**
+ * Hook for transferring a project to an external deployment.
+ */
+export function useProjectTransfer(projectId: string) {
+  const api = useApi()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (params: ProjectTransferParams) => {
+      return api.post(`uploads/${projectId}/action/transfer`, params)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+    },
+  })
+}
+
+/**
+ * Hook for deleting a project.
+ */
+export function useDeleteProject(projectId: string) {
+  const api = useApi()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () => {
+      return api.delete(`projects/${projectId}`)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+      queryClient.invalidateQueries({queryKey: ['projects']})
+    },
+  })
+}
+
+export type ArchiveEditParams = {
+  path: string
+  new_value?: unknown
+  action?: 'upsert' | 'remove'
+}
+
+/**
+ * Hook for editing archive data.
+ */
+export function useArchiveEdit(entryId: string) {
+  const api = useApi()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (changes: ArchiveEditParams[]) => {
+      return api.post(`entries/${entryId}/edit`, {changes})
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({queryKey: ['archive', entryId]})
+    },
+  })
+}
+
+type StartAction = {
+  actionId: string
+  payload: Record<string, unknown>
+}
+
+/**
+ * Hook for submitting actions.
+ */
+export function useActionSubmit() {
+  const api = useApi()
+  const queryClient = useQueryClient()
+
+  return useMutation<{action_instance_id: string}, Error, StartAction>({
+    mutationFn: async ({actionId, payload}) => {
+      const url = `actions/${encodeURIComponent(actionId)}/start`
+      return api.post(url, payload) as unknown as Promise<{
+        action_instance_id: string
+      }>
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({queryKey: ['action-response']})
+    },
+  })
+}
+
+/**
+ * Hook for stopping actions.
+ */
+export function useStopAction() {
+  const api = useApi()
+  const queryClient = useQueryClient()
+
+  return useMutation<void, Error, string>({
+    mutationFn: async (instanceId) => {
+      const url = `actions/${instanceId}/stop`
+      api.post(url)
+    },
+    onSuccess: (_, instanceId) => {
+      queryClient.invalidateQueries({queryKey: ['action-instance', instanceId]})
+      queryClient.invalidateQueries({queryKey: ['action-response']})
+    },
+  })
+}

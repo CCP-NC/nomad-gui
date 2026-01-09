@@ -1,6 +1,6 @@
 import {RouterProvider} from '@tanstack/react-router'
 
-import useApi from '../../hooks/useApi'
+import useApi from '../../api/useApi'
 import useAuth from '../../hooks/useAuth'
 import {router} from '../../router'
 

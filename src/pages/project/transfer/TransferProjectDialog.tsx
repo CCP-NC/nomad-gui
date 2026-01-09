@@ -13,9 +13,9 @@ import {
 } from '@mui/material'
 import {Dispatch, SetStateAction, useEffect, useMemo, useState} from 'react'
 
+import {useIsApiLoading} from '../../../api/useApi'
 import SelectEmbargoLength from '../../../components/input/SelectEmbargoLength'
 import Help from '../../../components/values/actions/Help'
-import {useIsApiLoading} from '../../../hooks/useApi'
 import {UploadResponse as ProjectResponse} from '../../../models/graphResponseModels'
 import {isValidHttpUrl} from '../../../utils/utils'
 import ConfirmTransferProjectDialog from './ConfirmTransferDialog'

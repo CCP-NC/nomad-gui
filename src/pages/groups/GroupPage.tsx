@@ -1,9 +1,9 @@
 import {useSuspenseQuery} from '@tanstack/react-query'
 
+import {getGroupQuery} from '../../api/queries'
+import useApi from '../../api/useApi'
 import Page from '../../components/page/Page'
-import useApi from '../../hooks/useApi'
 import useAuth from '../../hooks/useAuth'
-import {getGroupQuery} from '../../queries/queries'
 import {Route as groupRoute} from '../../routes/groups/$groupId'
 import GroupEditor from './GroupEditor'
 

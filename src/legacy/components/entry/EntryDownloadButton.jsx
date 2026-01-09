@@ -21,7 +21,7 @@ import React, {useState} from 'react'
 
 import {CloudDownloadIcon} from '../../../components/misc/icons'
 import {apiBase} from '../../config'
-import useApi from '../../../hooks/useApi'
+import useApi from '../../../api/useApi'
 
 const EntryDownloadButton = React.memo(function EntryDownloadButton(props) {
   const {tooltip, disabled, buttonProps, dark, query} = props
@@ -46,7 +46,7 @@ const EntryDownloadButton = React.memo(function EntryDownloadButton(props) {
       const controller = new AbortController()
       const {signal} = controller
       const axiosConfig = {responseType: 'blob', signal}
-      const blob = await api?.get(url, axiosConfig, {noLoading: true})
+      const blob = await api.get(url, axiosConfig, {noLoading: true})
       const blobUrl = window.URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = blobUrl

@@ -1,6 +1,6 @@
 import {Button} from '@mui/material'
 
-import {ApiError} from '../../hooks/ApiProvider'
+import {ApiError} from '../../api/ApiProvider'
 import useAuth from '../../hooks/useAuth'
 import ErrorMessage from '../app/ErrorMessage'
 import {LockIcon} from '../misc/icons'

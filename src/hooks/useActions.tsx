@@ -1,8 +1,8 @@
 import {RJSFSchema} from '@rjsf/utils'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query'
+import {useQuery} from '@tanstack/react-query'
 
-import {Api} from './ApiContext'
-import useApi from './useApi'
+import {Api} from '../api/ApiContext'
+import useApi from '../api/useApi'
 
 export type ActionResponse = {
   action_instance_id: string
@@ -20,10 +20,10 @@ export type ActionSummaryResponse = Omit<
   'results' | 'input_data'
 >
 
-export function getActionsQuery(api?: Api) {
+export function getActionsQuery(api: Api) {
   return {
     queryKey: ['action-response'],
-    queryFn: () => api?.get('actions') as Promise<ActionSummaryResponse[]>,
+    queryFn: () => api.get('actions') as Promise<ActionSummaryResponse[]>,
   }
 }
 
@@ -38,7 +38,7 @@ export function useActionResponse() {
     staleTime: 60 * 1000, // 60seconds
     // NOTE: the url must have a trailing slash to avoid redirection which causes
     // HTTP/HTTPS mixed content issues
-    queryFn: () => api?.get('actions') as Promise<ActionSummaryResponse[]>,
+    queryFn: () => api.get('actions') as Promise<ActionSummaryResponse[]>,
     refetchInterval: 30 * 1000, // 30 seconds
   })
 }
@@ -63,14 +63,10 @@ export function useActionSchemas() {
     staleTime: 60 * 1000, // 60seconds
     // NOTE: the url must have a trailing slash to avoid redirection which causes
     // HTTP/HTTPS mixed content issues
-    queryFn: () => api?.get('actions/schemas') as Promise<Array<ActionSchema>>,
+    queryFn: () => api.get('actions/schemas') as Promise<Array<ActionSchema>>,
   })
 }
 
-interface StartAction {
-  actionId: string
-  payload: Record<string, unknown>
-}
 /**
  * Hook for retrieving a single action instance.
  */
@@ -80,45 +76,6 @@ export function useActionInstance(instanceId: string) {
   return useQuery({
     queryKey: ['action-instance', instanceId],
     staleTime: 60 * 1000, // 60seconds
-    queryFn: () => api?.get(`actions/${instanceId}`) as Promise<ActionResponse>,
-  })
-}
-
-/**
- * Hook for submitting actions.
- */
-export function useActionSubmit() {
-  const api = useApi()
-  const queryClient = useQueryClient()
-
-  return useMutation<{action_instance_id: string}, Error, StartAction>({
-    mutationFn: async ({actionId, payload}) => {
-      const url = `actions/${encodeURIComponent(actionId)}/start`
-      return api?.post(url, payload) as unknown as Promise<{
-        action_instance_id: string
-      }>
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({queryKey: ['action-response']})
-    },
-  })
-}
-
-/**
- * Hook for stopping actions.
- */
-export function useStopAction() {
-  const api = useApi()
-  const queryClient = useQueryClient()
-
-  return useMutation<void, Error, string>({
-    mutationFn: async (instanceId) => {
-      const url = `actions/${instanceId}/stop`
-      api?.post(url)
-    },
-    onSuccess: (_, instanceId) => {
-      queryClient.invalidateQueries({queryKey: ['action-instance', instanceId]})
-      queryClient.invalidateQueries({queryKey: ['action-response']})
-    },
+    queryFn: () => api.get(`actions/${instanceId}`) as Promise<ActionResponse>,
   })
 }

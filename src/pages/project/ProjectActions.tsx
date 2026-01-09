@@ -1,12 +1,11 @@
 import {Button, Tooltip, styled} from '@mui/material'
 import {PropsWithChildren, useCallback, useState} from 'react'
 
+import {useFileUpload} from '../../api/mutations'
 import SplitButton from '../../components/misc/SplitButton'
 import useSelect from '../../components/navigation/useSelect'
 import {getRawFileUrl} from '../../components/routing/utils'
 import {TableActions} from '../../components/table/TableActions'
-import {useIsApiLoading} from '../../hooks/useApi'
-import useFileUpload from '../../hooks/useFileUpload'
 import {
   DirectoryResponse,
   FileResponse,
@@ -54,7 +53,6 @@ export default function ProjectActions({
   canWrite,
 }: ProjectActionsProps) {
   const {isPage} = useSelect()
-  const [isLoading] = useIsApiLoading()
   const [placeholderDescription, setPlaceholderDescription] = useState<
     string | null
   >()
@@ -63,9 +61,28 @@ export default function ProjectActions({
   const entityType =
     m_is === 'File' ? 'file' : rawFileUrl === 'raw/' ? 'project' : 'folder'
   const [uploadProgress, setUploadProgress] = useState<number | null>(null)
-  const {handleFileUpload} = useFileUpload(
-    `uploads/${projectId}/${rawFileUrl}`,
-    setUploadProgress,
+  const {mutateAsync: uploadFiles} = useFileUpload(projectId, rawFileUrl)
+
+  const handleFileUpload = useCallback(
+    async (files: FileList | File[] | null) => {
+      if (!files) throw Error('No files found for file upload.')
+      setUploadProgress(0)
+      try {
+        await uploadFiles({
+          files,
+          onUploadProgress: (progressEvent) => {
+            if (!progressEvent.total) return
+            setUploadProgress(
+              (progressEvent.loaded * 100) / progressEvent.total,
+            )
+          },
+        })
+        setUploadProgress(100)
+      } finally {
+        setUploadProgress(null)
+      }
+    },
+    [uploadFiles],
   )
 
   const handleClickCreateEntry = useCallback(() => {
@@ -142,7 +159,6 @@ export default function ProjectActions({
             <ProjectProcessingActions
               processRunning={project.process_running!}
               projectId={projectId}
-              isLoading={isLoading}
               disabled={!canWrite}
             />
             <Tooltip title={`Download ${entityType}`}>

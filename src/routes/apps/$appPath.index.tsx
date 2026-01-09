@@ -1,7 +1,7 @@
 import {createFileRoute} from '@tanstack/react-router'
 
+import {getAppQuery} from '../../api/queries'
 import AppPage from '../../pages/apps/AppPage'
-import {getAppQuery} from '../../queries/queries'
 import {RouterContext} from '../__root'
 
 export const Route = createFileRoute('/apps/$appPath/')({

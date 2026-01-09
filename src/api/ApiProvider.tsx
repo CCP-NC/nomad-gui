@@ -2,6 +2,8 @@ import axios, {AxiosRequestConfig} from 'axios'
 import {User} from 'oidc-client-ts'
 import React, {useMemo} from 'react'
 
+import useAuth from '../hooks/useAuth'
+import {getHeaders} from '../hooks/utils'
 import {AppToken} from '../models/appTokenModels'
 import {GraphRequest} from '../models/graphRequestModels'
 import {GraphResponse} from '../models/graphResponseModels'
@@ -10,9 +12,7 @@ import {removeInternalRefs, resolveAllMDefs} from '../utils/metainfo'
 import {JSONObject} from '../utils/types'
 import {Api, ApiContext, Config, RequestBody} from './ApiContext'
 import {useSetIsApiLoading} from './useApi'
-import useAuth from './useAuth'
-import {normalizeGraph} from './useData'
-import {getHeaders} from './utils'
+import {normalizeGraph} from './utils'
 
 type ApiRequestWithResponse = {
   method: string

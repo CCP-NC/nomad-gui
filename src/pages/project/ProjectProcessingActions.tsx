@@ -1,47 +1,31 @@
 import {Box, Button, ButtonProps, Tooltip} from '@mui/material'
 
+import {useProjectProcess, useProjectStopProcessing} from '../../api/mutations'
 import {ProcessingIcon, StopIcon} from '../../components/misc/icons'
-import {useReload} from '../../components/routing/useReload'
-import useApi from '../../hooks/useApi'
 import {useErrors} from '../../legacy/components/errors'
 
 const ProjectProcessingActions = ({
   projectId,
   processRunning,
-  isLoading,
   ...buttonProps
 }: {
   projectId: string
   processRunning: boolean
-  isLoading?: boolean
 } & ButtonProps) => {
-  const api = useApi()
   const {raiseError} = useErrors()
-  const reload = useReload()
+  const processMutation = useProjectProcess(projectId)
+  const stopProcessingMutation = useProjectStopProcessing(projectId)
 
   const handleReprocessButton = () => {
-    if (api) {
-      api
-        .post(`/uploads/${projectId}/action/process`)
-        .then(() => {
-          reload()
-        })
-        .catch(raiseError)
-    }
+    processMutation.mutate(undefined, {onError: raiseError})
   }
 
   const handleStopProcessButton = () => {
-    if (api) {
-      api
-        .post(`/uploads/${projectId}/action/stop-processing`)
-        .then(() => {
-          reload()
-        })
-        .catch(raiseError)
-    }
+    stopProcessingMutation.mutate(undefined, {onError: raiseError})
   }
 
-  const disabled = isLoading || buttonProps.disabled
+  const stopDisabled = stopProcessingMutation.isPending || buttonProps.disabled
+  const reprocessDisabled = stopDisabled || processMutation.isPending
   const processing = !!processRunning
 
   return (
@@ -54,7 +38,7 @@ const ProjectProcessingActions = ({
               data-testid='project-stop-processing-action'
               variant='outlined'
               {...buttonProps}
-              disabled={disabled}
+              disabled={stopDisabled}
             >
               <StopIcon />
             </Button>
@@ -68,7 +52,7 @@ const ProjectProcessingActions = ({
               data-testid='project-reprocess-action'
               variant='outlined'
               {...buttonProps}
-              disabled={disabled}
+              disabled={reprocessDisabled}
             >
               <ProcessingIcon />
             </Button>

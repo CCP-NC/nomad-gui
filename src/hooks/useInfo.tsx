@@ -1,7 +1,7 @@
 import {useQuery} from '@tanstack/react-query'
 
+import useApi from '../api/useApi'
 import {InfoModel} from '../models/infoModels'
-import useApi from './useApi'
 
 /**
  * Hook for retrieving the deployment info. Deals with fetching app data from the API, and
@@ -15,6 +15,6 @@ export const useInfo = () => {
   return useQuery({
     queryKey: ['info'],
     staleTime: 24 * 60 * 60 * 1000, // 24 hours
-    queryFn: () => api?.get(`info`) as Promise<InfoModel>,
+    queryFn: () => api.get(`info`) as Promise<InfoModel>,
   })
 }

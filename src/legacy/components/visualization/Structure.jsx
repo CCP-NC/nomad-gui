@@ -37,7 +37,7 @@ import * as THREE from 'three'
 import elementData from '../../elementData.json'
 import { withErrorHandler } from '../ErrorHandler'
 import { useAsyncError } from '../../hooks'
-import useApi from '../../../hooks/useApi'
+import useApi from '../../../api/useApi'
 import { download, scale, parseNomadUrl } from '../../utils'
 import { hsl } from 'chroma-js'
 

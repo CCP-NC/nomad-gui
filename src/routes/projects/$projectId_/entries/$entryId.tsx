@@ -1,7 +1,7 @@
 import {createFileRoute} from '@tanstack/react-router'
 
+import {getEntryQuery} from '../../../../api/queries'
 import EntryPage from '../../../../pages/entry/EntryPage'
-import {getEntryQuery} from '../../../../queries/queries'
 import {RouterContext} from '../../../__root'
 
 export const Route = createFileRoute('/projects/$projectId_/entries/$entryId')({

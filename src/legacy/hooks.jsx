@@ -18,7 +18,7 @@
 import {debounce} from 'lodash-es'
 import {useCallback, useEffect, useMemo, useState} from 'react'
 
-import useApi from '../hooks/useApi'
+import useApi from '../api/useApi'
 import {quantityNameSearch} from './components/search/FilterRegistry'
 
 /**

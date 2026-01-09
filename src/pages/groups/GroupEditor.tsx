@@ -1,16 +1,15 @@
 import {Alert, Box, Button, Card, Stack} from '@mui/material'
 import {useCallback, useMemo, useState} from 'react'
 
+import {useGroupEdit} from '../../api/mutations'
 import SearchField from '../../components/misc/SearchField'
 import {PageTitle} from '../../components/page/Page'
 import AddUserDialog from '../../components/projectSettings/AddUserDialog'
-import {useReload} from '../../components/routing/useReload'
 import {TableActions} from '../../components/table/TableActions'
 import CopyToClipboard from '../../components/values/actions/CopyToClipboard'
 import Value from '../../components/values/containers/Value'
 import Id from '../../components/values/primitives/Id'
 import Text from '../../components/values/primitives/Text'
-import useApi from '../../hooks/useApi'
 import '../../models/groupTypes'
 import {
   GraphUserGroupMembersInfo,
@@ -57,50 +56,37 @@ export default function GroupEditor({
   data,
   editable = false,
 }: GroupEditorProps) {
-  const api = useApi()!
   const [globalFilter, setGlobalFilter] = useState('')
   const [openUserDialog, setOpenUserDialog] = useState(false)
   const [isEditMode, setIsEditMode] = useState(false)
   const [stateData, setStateData] = useState(data)
   const [isChanged, setIsChanged] = useState(false)
   const [error, setError] = useState('')
-  const reload = useReload()
+  const groupEditMutation = useGroupEdit(stateData.group_id!)
 
   const handleCancel = useCallback(() => {
     setError('')
     setStateData(data)
     setIsChanged(false)
     setIsEditMode(false)
-    reload()
-  }, [reload, data])
+  }, [data])
 
-  const handleSave = useCallback(async () => {
-    if (!api) {
-      setError('API is not available')
-      return
-    }
-
-    try {
-      const editData = convertGraphGroupToEditGroup(stateData)
-      const response = await api.post(
-        `groups/${stateData.group_id}/edit`,
-        editData as Record<string, unknown>,
-        undefined,
-      )
-
-      if (response) {
+  const handleSave = useCallback(() => {
+    const editData = convertGraphGroupToEditGroup(stateData)
+    groupEditMutation.mutate(editData, {
+      onSuccess: () => {
         setError('')
         setIsChanged(false)
         setIsEditMode(false)
-        reload()
-      }
-    } catch (error) {
-      setError(
-        'An error occurred while saving the group.' +
-          (error instanceof Error ? error.message : ''),
-      )
-    }
-  }, [api, reload, stateData])
+      },
+      onError: (error: Error) => {
+        setError(
+          'An error occurred while saving the group. ' +
+            (error instanceof Error ? error.message : ''),
+        )
+      },
+    })
+  }, [groupEditMutation, stateData])
 
   const handleChange = useCallback((field: string, value: unknown) => {
     setStateData((prev) => ({...prev, [field]: value}))

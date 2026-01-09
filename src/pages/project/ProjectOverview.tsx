@@ -1,11 +1,11 @@
 import {Box} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 
+import {getProjectFilesQuery, getProjectQuery} from '../../api/queries'
+import useApi from '../../api/useApi'
 import {PageTitle} from '../../components/page/Page'
-import useApi from '../../hooks/useApi'
 import usePermissions from '../../hooks/usePermissions'
 import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
-import {getProjectFilesQuery, getProjectQuery} from '../../queries/queries'
 import {Route as projectRoute} from '../../routes/projects/$projectId'
 import ProjectActions from './ProjectActions'
 import {ProjectFilePreview} from './ProjectFiles'

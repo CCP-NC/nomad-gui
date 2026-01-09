@@ -1,6 +1,6 @@
 import {Alert, IconButton, Tooltip} from '@mui/material'
 
-import {useStopAction} from '../../hooks/useActions'
+import {useStopAction} from '../../api/mutations'
 import {StopIcon} from '../misc/icons'
 
 type ActionStopButtonProps = {

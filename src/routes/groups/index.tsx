@@ -1,9 +1,9 @@
 import {createFileRoute} from '@tanstack/react-router'
 
+import {getGroupsQuery} from '../../api/queries'
 import NotFound from '../../components/routing/NotFound'
 import RouterError from '../../components/routing/RouterError'
 import GroupsPage from '../../pages/groups/GroupsPage'
-import {getGroupsQuery} from '../../queries/queries'
 import {RouterContext} from '../__root'
 
 export type GroupsSearch = {

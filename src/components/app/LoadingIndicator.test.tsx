@@ -1,10 +1,10 @@
 import {render, screen} from '@testing-library/react'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
-import {useIsApiLoading} from '../../hooks/useApi'
+import {useIsApiLoading} from '../../api/useApi'
 import {LoadingIndicator} from './LoadingIndicator'
 
-vi.mock('../../hooks/useApi', () => ({
+vi.mock('../../api/useApi', () => ({
   useIsApiLoading: vi.fn(),
 }))
 

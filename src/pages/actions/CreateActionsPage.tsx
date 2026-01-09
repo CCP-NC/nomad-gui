@@ -2,6 +2,8 @@ import {Box, Grid} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {memo, useMemo, useState} from 'react'
 
+import {getActionSchemasQuery} from '../../api/queries'
+import useApi from '../../api/useApi'
 import {ActionCard} from '../../components/actions/ActionCard'
 import ActionDialog from '../../components/actions/ActionDialog'
 import ActionsTable from '../../components/actions/ActionsTable'
@@ -10,9 +12,7 @@ import SearchField from '../../components/misc/SearchField'
 import Page, {PageTitle} from '../../components/page/Page'
 import {TableActions} from '../../components/table/TableActions'
 import {ActionSchema} from '../../hooks/useActions'
-import useApi from '../../hooks/useApi'
 import usePinned from '../../hooks/usePinned'
-import {getActionSchemasQuery} from '../../queries/queries'
 
 type PinnedActionsProps = {
   pinnedActions: ActionSchema[]

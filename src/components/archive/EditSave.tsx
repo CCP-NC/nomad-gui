@@ -1,22 +1,17 @@
 import {Button, Tooltip} from '@mui/material'
 import {useParams} from '@tanstack/react-router'
-import {useAsyncFn} from 'react-use'
 
-import useAuth from '../../hooks/useAuth'
+import {useArchiveEdit} from '../../api/mutations'
 import {MSectionResponse} from '../../models/graphResponseModels'
-import {archiveEditApi} from '../../utils/api'
-import {assert} from '../../utils/utils'
 import {SaveIcon} from '../misc/icons'
-import {useReload} from '../routing/useReload'
 import {useArchiveChanges} from './useArchive'
 
 export default function EditSave() {
-  const {user} = useAuth()
-  const reload = useReload()
   const {entryId} = useParams({strict: false})
   const {changeStack, clearChangeStack} = useArchiveChanges()
+  const {mutate: saveChanges, isPending} = useArchiveEdit(entryId as string)
 
-  const [saving, save] = useAsyncFn(async () => {
+  const save = () => {
     const apiChanges = changeStack.map((change) => {
       const apiChange = {
         ...change,
@@ -36,25 +31,26 @@ export default function EditSave() {
       return apiChange
     })
 
-    assert(user, 'User must be defined at this point')
-    await archiveEditApi(entryId as string, apiChanges, user)
-    clearChangeStack()
-    reload()
-  }, [changeStack, clearChangeStack, reload])
+    saveChanges(apiChanges, {
+      onSuccess: () => {
+        clearChangeStack()
+      },
+    })
+  }
 
   return (
     <Tooltip
       title={
         changeStack.length === 0
           ? 'No changes to save'
-          : saving.loading
+          : isPending
             ? 'Saving changes...'
             : 'Save changes to archive'
       }
     >
       <span>
         <Button
-          disabled={changeStack.length === 0 || saving.loading}
+          disabled={changeStack.length === 0 || isPending}
           variant='contained'
           onClick={save}
           startIcon={<SaveIcon />}

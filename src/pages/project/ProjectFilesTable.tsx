@@ -17,6 +17,8 @@ import {MRT_TableInstance} from 'material-react-table'
 import {useCallback, useMemo, useState} from 'react'
 import {useDropzone} from 'react-dropzone'
 
+import {useFileUpload} from '../../api/mutations'
+import {useIsApiLoading} from '../../api/useApi'
 import {
   CloudDownloadIcon,
   DeleteIcon,
@@ -27,8 +29,6 @@ import useSelect from '../../components/navigation/useSelect'
 import {getRawFileUrl} from '../../components/routing/utils'
 import {ColumnDef} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
-import {useIsApiLoading} from '../../hooks/useApi'
-import useFileUpload from '../../hooks/useFileUpload'
 import {DirectoryResponse, FileResponse} from '../../models/graphResponseModels'
 import PlaceholderAction, {
   PlaceholderDialog,
@@ -97,9 +97,28 @@ export default function ProjectFilesTable({
   const [uploadProgress, setUploadProgress] = useState<number | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
-  const {handleFileUpload} = useFileUpload(
-    `uploads/${projectId}/${rawFileUrl}`,
-    setUploadProgress,
+  const {mutateAsync: uploadFiles} = useFileUpload(projectId, rawFileUrl)
+
+  const handleFileUpload = useCallback(
+    async (files: FileList | File[] | null) => {
+      if (!files) throw Error('No files found for file upload.')
+      setUploadProgress(0)
+      try {
+        await uploadFiles({
+          files,
+          onUploadProgress: (progressEvent) => {
+            if (!progressEvent.total) return
+            setUploadProgress(
+              (progressEvent.loaded * 100) / progressEvent.total,
+            )
+          },
+        })
+        setUploadProgress(100)
+      } finally {
+        setUploadProgress(null)
+      }
+    },
+    [uploadFiles],
   )
 
   async function handleDrop(files: FileList | File[] | null) {
