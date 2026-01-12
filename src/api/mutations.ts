@@ -197,3 +197,17 @@ export function useStopAction() {
     },
   })
 }
+
+export function useDeleteFile(projectId: string) {
+  const api = useApi()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (filePath: string) => {
+      return api.delete(`uploads/${projectId}/${filePath}`)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+    },
+  })
+}

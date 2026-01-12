@@ -36,6 +36,9 @@ import PlaceholderAction, {
 import {ENV} from '../../utils/env'
 import {approxInteger} from '../../utils/utils'
 import {DirectoryResponseWithName, FileResponseWithName} from './ProjectFiles'
+import ProjectFilesDeleteDialog, {
+  ProjectFileRow,
+} from './ProjectFilesDeleteDialog'
 import {DirectoryOrFileIcon} from './ProjectFilesNav'
 import ProjectFilesSelectDialog from './ProjectFilesSelectDialog'
 import UploadProgressDialog from './UploadProgressDialog'
@@ -43,8 +46,8 @@ import UploadProgressDialog from './UploadProgressDialog'
 type ProjectFilesTableProps = {
   projectId: string
   path: string
-  data: DirectoryResponse | FileResponse
   navigatePath?: (path: string) => string
+  data: DirectoryResponse | FileResponse
 }
 
 function MoveAction() {
@@ -87,6 +90,12 @@ export default function ProjectFilesTable({
   ...nomadTableProps
 }: ProjectFilesTableProps) {
   const navigate = useNavigate()
+  const [resetRowSelectionFunction, setResetRowSelectionFunction] = useState<
+    () => void
+  >(() => {
+    return () => {}
+  })
+  const [rowsToDelete, setRowsToDelete] = useState<ProjectFileRow[]>([])
   const [isLoading] = useIsApiLoading()
   const hasPath = path?.startsWith('files')
   const parentPath = hasPath
@@ -135,7 +144,7 @@ export default function ProjectFilesTable({
     noKeyboard: true,
   })
   const handleDownload = useCallback(
-    async (row: DirectoryResponseWithName & FileResponseWithName) => {
+    async (row: ProjectFileRow) => {
       const isFile = row.m_is === 'File'
       const shouldCompress = (!isFile).toString()
 
@@ -234,22 +243,12 @@ export default function ProjectFilesTable({
           <ListItemText>Rename</ListItemText>
         </PlaceholderAction>,
         <MoveAction key='move' />,
-        <PlaceholderAction
-          component={MenuItem}
-          key='delete'
-          description={
-            <div>
-              This will delete the file or directory and all its contents, after
-              confirmation and checking if the files can be safely deleted
-              without breaking references.
-            </div>
-          }
-        >
+        <MenuItem key='delete' onClick={() => setRowsToDelete([row])}>
           <ListItemIcon>
             <DeleteIcon fontSize='small' />
           </ListItemIcon>
           <ListItemText>Delete</ListItemText>
-        </PlaceholderAction>,
+        </MenuItem>,
         <Divider key='divider-2' />,
         <MenuItem
           key='download'
@@ -298,6 +297,7 @@ export default function ProjectFilesTable({
   const toolbarSelectActions = useCallback(
     ({
       getSelectedRowModel,
+      resetRowSelection,
     }: MRT_TableInstance<FileResponseWithName & DirectoryResponseWithName>) => {
       const downloadFile = async (
         row: FileResponseWithName & DirectoryResponseWithName,
@@ -322,12 +322,19 @@ export default function ProjectFilesTable({
           await new Promise((resolve) => setTimeout(resolve, 1000))
         }
       }
+      const handleDeleteMultipleFiles = async () => {
+        const selectedRows = getSelectedRowModel().rows.map((i) => i.original)
+        setRowsToDelete(selectedRows)
+        if (resetRowSelection) {
+          setResetRowSelectionFunction(() => resetRowSelection)
+        }
+      }
       return (
         <>
           <IconButton onClick={handleDownload} color='inherit'>
             <CloudDownloadIcon />
           </IconButton>
-          <IconButton onClick={() => confirm('Delete')} color='inherit'>
+          <IconButton onClick={handleDeleteMultipleFiles} color='inherit'>
             <DeleteIcon />
           </IconButton>
         </>
@@ -349,6 +356,16 @@ export default function ProjectFilesTable({
   return (
     <>
       <UploadProgressDialog progress={uploadProgress} />
+      <ProjectFilesDeleteDialog
+        open={rowsToDelete.length > 0}
+        rowsToDelete={rowsToDelete}
+        uploadId={projectId as string}
+        onDeleted={() => {
+          resetRowSelectionFunction()
+          setRowsToDelete([])
+        }}
+        onCancel={() => setRowsToDelete([])}
+      />
       <Collapse in={!!errorMessage}>
         <Alert
           severity='error'

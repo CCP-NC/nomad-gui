@@ -14,7 +14,7 @@ import {Api, ApiContext, Config, RequestBody} from './ApiContext'
 import {useSetIsApiLoading} from './useApi'
 import {normalizeGraph} from './utils'
 
-type ApiRequestWithResponse = {
+export type ApiRequestWithResponse = {
   method: string
   url: string
   body: unknown
