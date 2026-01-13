@@ -122,7 +122,7 @@ export function useDeleteProject(projectId: string) {
 
   return useMutation({
     mutationFn: () => {
-      return api.delete(`projects/${projectId}`)
+      return api.delete(`uploads/${projectId}`)
     },
     onSuccess: () => {
       queryClient.invalidateQueries({queryKey: ['project', projectId]})
