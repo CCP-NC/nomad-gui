@@ -1,4 +1,5 @@
 import {Button} from '@mui/material'
+import {useQueryClient} from '@tanstack/react-query'
 import {useNavigate} from '@tanstack/react-router'
 
 import useApi from '../../api/useApi'
@@ -7,6 +8,7 @@ import {UploadResponse as ProjectResponse} from '../../models/graphResponseModel
 export default function CreateProjectAction() {
   const navigate = useNavigate()
   const api = useApi()
+  const client = useQueryClient()
 
   const handleClick = () => {
     if (!api) {
@@ -14,6 +16,7 @@ export default function CreateProjectAction() {
     }
 
     api.post(`uploads`).then((result) => {
+      client.invalidateQueries({queryKey: ['projects']})
       const data = result as ProjectResponse
       if (typeof data.upload_id === 'string') {
         navigate({to: `./${data.upload_id}`})
