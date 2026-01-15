@@ -62,3 +62,51 @@ export const LongContent: Story = {
     avatar: <DocumentationIcon />,
   },
 }
+
+export const SmallSize: Story = {
+  args: {
+    title: 'Small Size Card',
+    subheader: 'Compact view',
+    description:
+      'This description is hidden in small size. Only visible in large size.',
+    avatar: <DocumentationIcon />,
+    actions: [
+      <Button key='1' size='small'>
+        Action 1
+      </Button>,
+      <Button key='2' size='small'>
+        Action 2
+      </Button>,
+    ],
+    size: 'sm',
+  },
+}
+
+export const SmallSizeNoActions: Story = {
+  args: {
+    title: 'No Action',
+    subheader: 'No actions menu',
+    description: 'This description is hidden in small size.',
+    avatar: <DocumentationIcon />,
+    size: 'sm',
+  },
+}
+
+export const SmallSizeLongTitle: Story = {
+  args: {
+    title:
+      'This is a very long title that should be truncated in small size card with ellipsis after one line',
+    subheader: 'Long title test',
+    description: 'This description is hidden in small size.',
+    avatar: <DocumentationIcon />,
+    actions: [
+      <Button key='1' size='small'>
+        Action 1
+      </Button>,
+      <Button key='1' size='small'>
+        Action 2
+      </Button>,
+    ],
+    size: 'sm',
+  },
+}
