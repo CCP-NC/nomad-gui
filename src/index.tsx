@@ -12,6 +12,8 @@ import {ApiProvider} from './api/ApiProvider'
 import {queryClient} from './api/queryClient'
 import DevTools from './components/devTools/DevTools'
 import Router from './components/routing/Router'
+import SnackBar from './components/snackbar/Snackbar'
+import SnackbarProvider from './components/snackbar/SnackbarProvider'
 import Theme from './components/theme/Theme'
 import UnitProvider from './components/units/UnitProvider'
 import {AuthProvider, AuthProviderOIDC} from './hooks/AuthProvider'
@@ -23,23 +25,27 @@ import './index.css'
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement)
 root.render(
   // <React.StrictMode>
+
   <LocalizationProvider dateAdapter={AdapterDateFns}>
     <QueryClientProvider client={queryClient}>
       <RecoilRoot>
         <Theme>
-          <AuthProviderOIDC>
-            <AuthProvider>
-              <ApiProvider>
-                <UnitProvider>
-                  <DevTools enabled>
-                    <NorthToolsProvider>
-                      <Router />
-                    </NorthToolsProvider>
-                  </DevTools>
-                </UnitProvider>
-              </ApiProvider>
-            </AuthProvider>
-          </AuthProviderOIDC>
+          <SnackbarProvider>
+            <AuthProviderOIDC>
+              <AuthProvider>
+                <ApiProvider>
+                  <UnitProvider>
+                    <DevTools enabled>
+                      <NorthToolsProvider>
+                        <Router />
+                        <SnackBar />
+                      </NorthToolsProvider>
+                    </DevTools>
+                  </UnitProvider>
+                </ApiProvider>
+              </AuthProvider>
+            </AuthProviderOIDC>
+          </SnackbarProvider>
         </Theme>
       </RecoilRoot>
     </QueryClientProvider>
