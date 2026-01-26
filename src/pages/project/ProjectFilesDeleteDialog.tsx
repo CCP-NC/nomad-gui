@@ -1,6 +1,5 @@
 import {
   Alert,
-  Box,
   Button,
   CircularProgress,
   Dialog,
@@ -9,20 +8,16 @@ import {
   DialogContentText,
   DialogTitle,
   Stack,
-  Tooltip,
 } from '@mui/material'
 import {useParams} from '@tanstack/react-router'
-import {useMemo, useState} from 'react'
+import {useState} from 'react'
 
 import {useDeleteFile} from '../../api/mutations'
 import useApi from '../../api/useApi'
-import {HelpIcon} from '../../components/misc/icons'
 import {getRawFileUrl} from '../../components/routing/utils'
-import ControlledDataTable from '../../components/table/ControlledDataTable'
-import CopyToClipboard from '../../components/values/actions/CopyToClipboard'
-import useEntryReferences from '../../hooks/useEntryReferences'
 import {UploadResponse} from '../../models/graphResponseModels'
 import {DirectoryResponseWithName, FileResponseWithName} from './ProjectFiles'
+import ProjectFilesEntryActionPreview from './ProjectFilesEntryActionPreview'
 
 export type ProjectFileRow = DirectoryResponseWithName & FileResponseWithName
 type Props = {
@@ -65,16 +60,7 @@ const ProjectFilesDeleteDialog = ({
   const deleteAction = useDeleteFile(uploadId)
   const {_splat} = useParams({strict: false})
   const rawFileUrl = getRawFileUrl(_splat || '')
-  const entriesToDelete = useMemo(
-    () => rowsToDelete.filter((i) => Boolean(i.entry)),
-    [rowsToDelete],
-  )
-  const entryIds = useMemo(
-    () => entriesToDelete.map((i) => i.entry?.entry_id as string),
-    [entriesToDelete],
-  )
 
-  const brokenEntries = useEntryReferences(entryIds)
   const [deleteProcessStarted, setDeleteProcessStarted] = useState(false)
   const [countOfDeletedFiles, setCountOfDeletedFiles] = useState(0)
   const entriesLabel = rowsToDelete.length > 1 ? 'elements' : 'element'
@@ -134,112 +120,18 @@ const ProjectFilesDeleteDialog = ({
                   won’t appear in the list below. Proceed with caution.
                 </Alert>
               )}
-              {entriesToDelete.length > 0 && (
-                <DialogContentText>
-                  <Box marginBottom={1} display='flex' gap={1}>
-                    Entries being deleted{' '}
-                    <Tooltip title='List of the entries contained in the files that were selected for deletion. Note that the list may not be exhaustive as not all entries contained recursively in the subfolders are detected'>
-                      <HelpIcon />
-                    </Tooltip>
-                  </Box>
-                  <ControlledDataTable
-                    paginationType='none'
-                    data={entriesToDelete}
-                    toolbarCustomActions={() => null}
-                    columns={[
-                      {
-                        header: 'Main File',
-                        accessorKey: 'path',
-                        enableSorting: false,
-                      },
-                      {
-                        header: 'Upload ID',
-                        accessorKey: 'entry.upload_id',
-                        grow: true,
-                        enableSorting: false,
-                        Cell: (props) => (
-                          <Box
-                            sx={{display: 'flex', gap: 1, alignItems: 'center'}}
-                          >
-                            <Tooltip title='The persistent and globally unique identifier for the project of the entry'>
-                              <a
-                                href={`/projects/${props.cell.getValue() as string}`}
-                                target='_blank'
-                                rel='noreferrer'
-                              >
-                                {props.cell.getValue() as string}
-                              </a>
-                            </Tooltip>
-                            <CopyToClipboard value={props.cell.getValue()} />
-                          </Box>
-                        ),
-                      },
-                    ]}
-                    pagination={{
-                      page: 0,
-                      page_size: 5,
-                      total: 1,
-                      order: 'asc',
-                      order_by: 'name',
-                    }}
-                  />
-                </DialogContentText>
-              )}
-              {brokenEntries.length > 0 && (
-                <DialogContentText marginTop={2}>
-                  <Box
-                    marginBottom={1}
-                    display='flex'
-                    alignItems='center'
-                    gap={1}
-                  >
-                    Entries referencing the data{' '}
-                    <Tooltip title='List of entries that contain references to the data you are about to delete. Note that the list may not be exhaustive as not all entries contained recursively in the subfolders are detected.'>
-                      <HelpIcon />
-                    </Tooltip>
-                  </Box>
-                  <ControlledDataTable
-                    paginationType='none'
-                    data={brokenEntries}
-                    columns={[
-                      {
-                        header: 'Main File',
-                        enableSorting: false,
-                        accessorKey: 'mainfile',
-                      },
-                      {
-                        header: 'Upload ID',
-                        enableSorting: false,
-                        accessorKey: 'upload_id',
-                        grow: true,
-                        Cell: (props) => (
-                          <Box
-                            sx={{display: 'flex', gap: 1, alignItems: 'center'}}
-                          >
-                            <Tooltip title='The persistent and globally unique identifier for the upload of the entry'>
-                              <a
-                                href={`/projects/${props.cell.getValue() as string}`}
-                                target='_blank'
-                                rel='noreferrer'
-                              >
-                                {props.cell.getValue() as string}
-                              </a>
-                            </Tooltip>
-                            <CopyToClipboard value={props.cell.getValue()} />
-                          </Box>
-                        ),
-                      },
-                    ]}
-                    pagination={{
-                      page: 0,
-                      page_size: 5,
-                      total: 1,
-                      order: 'asc',
-                      order_by: 'name',
-                    }}
-                  />
-                </DialogContentText>
-              )}
+              <ProjectFilesEntryActionPreview
+                title='Entries being deleted'
+                tooltip='List of the entries contained in the files that were selected for deletion. Note that the list may not be exhaustive as not all entries contained recursively in the subfolders are detected'
+                rows={rowsToDelete}
+                mode='show-entries'
+              />
+              <ProjectFilesEntryActionPreview
+                title='Entries referencing the data'
+                tooltip='List of entries that contain references to the data you are about to delete. Note that the list may not be exhaustive as not all entries contained recursively in the subfolders are detected.'
+                rows={rowsToDelete}
+                mode='show-references'
+              />
             </DialogContent>
             <DialogActions>
               <Button

@@ -30,9 +30,7 @@ import {getRawFileUrl} from '../../components/routing/utils'
 import {ColumnDef} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
 import {DirectoryResponse, FileResponse} from '../../models/graphResponseModels'
-import PlaceholderAction, {
-  PlaceholderDialog,
-} from '../../utils/PlaceholderAction'
+import {PlaceholderDialog} from '../../utils/PlaceholderAction'
 import {ENV} from '../../utils/env'
 import {approxInteger} from '../../utils/utils'
 import {DirectoryResponseWithName, FileResponseWithName} from './ProjectFiles'
@@ -40,6 +38,7 @@ import ProjectFilesDeleteDialog, {
   ProjectFileRow,
 } from './ProjectFilesDeleteDialog'
 import {DirectoryOrFileIcon} from './ProjectFilesNav'
+import ProjectFilesRenameFile from './ProjectFilesRenameFile'
 import ProjectFilesSelectDialog from './ProjectFilesSelectDialog'
 import UploadProgressDialog from './UploadProgressDialog'
 
@@ -96,6 +95,7 @@ export default function ProjectFilesTable({
     return () => {}
   })
   const [rowsToDelete, setRowsToDelete] = useState<ProjectFileRow[]>([])
+  const [rowToRename, setRowToRename] = useState<ProjectFileRow | null>(null)
   const [isLoading] = useIsApiLoading()
   const hasPath = path?.startsWith('files')
   const parentPath = hasPath
@@ -225,23 +225,17 @@ export default function ProjectFilesTable({
           <ListItemIcon />
           <ListItemText>Open {(row.m_is || '').toLowerCase()}</ListItemText>
         </MenuItem>,
-        <Divider key='divider-1' />,
-        <PlaceholderAction
-          component={MenuItem}
+        <Divider key='devider-1' />,
+        <MenuItem
           key='rename'
-          description={
-            <div>
-              This will open a dialog to rename the file or directory. The
-              action will only be performed after confirmation and checking if
-              the files can be safely renamed without breaking references.
-            </div>
-          }
+          onClick={() => setRowToRename(row)}
+          disabled={row.m_is === 'Directory'}
         >
           <ListItemIcon>
             <EditIcon fontSize='small' />
           </ListItemIcon>
           <ListItemText>Rename</ListItemText>
-        </PlaceholderAction>,
+        </MenuItem>,
         <MoveAction key='move' />,
         <MenuItem key='delete' onClick={() => setRowsToDelete([row])}>
           <ListItemIcon>
@@ -260,18 +254,6 @@ export default function ProjectFilesTable({
           </ListItemIcon>
           <ListItemText>Download</ListItemText>
         </MenuItem>,
-        ...(row.m_is === 'File'
-          ? [
-              <PlaceholderAction
-                key='raw'
-                component={MenuItem}
-                description='This will open the raw file contents in a new tab.'
-              >
-                <ListItemIcon></ListItemIcon>
-                <ListItemText>View raw</ListItemText>
-              </PlaceholderAction>,
-            ]
-          : []),
       ]
       if (row.entry) {
         contextMenuItems.unshift(
@@ -355,6 +337,14 @@ export default function ProjectFilesTable({
 
   return (
     <>
+      {rowToRename && (
+        <ProjectFilesRenameFile
+          rowToRename={rowToRename}
+          onClose={() => setRowToRename(null)}
+          onCancel={() => setRowToRename(null)}
+          uploadId={projectId as string}
+        />
+      )}
       <UploadProgressDialog progress={uploadProgress} />
       <ProjectFilesDeleteDialog
         open={rowsToDelete.length > 0}

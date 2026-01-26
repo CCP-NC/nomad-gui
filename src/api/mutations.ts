@@ -1,5 +1,6 @@
 import {useMutation, useQueryClient} from '@tanstack/react-query'
 
+import {useSnackbar} from '../components/snackbar/useSnackbar'
 import {RestUserGroupEdit} from '../models/groupTypes'
 import useApi from './useApi'
 
@@ -208,6 +209,47 @@ export function useDeleteFile(projectId: string) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({queryKey: ['project', projectId]})
+    },
+  })
+}
+
+export function useRenameFile(projectId: string) {
+  const api = useApi()
+  const queryClient = useQueryClient()
+  const {showSnackbar, showError} = useSnackbar()
+
+  return useMutation({
+    mutationFn: async ({
+      filePath,
+      fileName,
+      newFileName,
+      afterSuccess,
+    }: {
+      filePath: string
+      fileName: string
+      newFileName: string
+      afterSuccess: () => void
+    }) => {
+      const parentFolder = filePath?.includes('/')
+        ? filePath?.replace(`/${fileName}`, '')
+        : ''
+      try {
+        await api?.put(
+          `/uploads/${projectId}/raw/${parentFolder}`,
+          undefined,
+          undefined,
+          {
+            copy_or_move: 'move',
+            file_name: newFileName,
+            copy_or_move_source_path: filePath,
+          },
+        )
+        queryClient.invalidateQueries({queryKey: ['project', projectId]})
+        showSnackbar('File renamed successfully', {variant: 'success'})
+        afterSuccess()
+      } catch (error) {
+        showError(error)
+      }
     },
   })
 }

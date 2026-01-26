@@ -86,7 +86,7 @@ describe('TestDeleteFilesDialog', () => {
           size: 123,
         },
         {
-          name: 'file1',
+          name: 'entry1.yaml',
           size: 123,
           entry: {entry_id: 'entry1', upload_id: 'upload_1'},
           path: 'entry1.yaml',

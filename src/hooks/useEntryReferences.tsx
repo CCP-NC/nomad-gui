@@ -30,7 +30,19 @@ export interface ReferencesResponse {
  */
 const useEntryReferences = (entryIds: string[]) => {
   const [references, setReferences] = useState<BrokenEntry[]>([])
+  const [stableEntryIds, setStableEntryIds] = useState<string[]>([])
   const api = useApi()
+  useEffect(() => {
+    // Only update stableEntryIds if the contents of entryIds actually changed
+    const isSameArray =
+      stableEntryIds.length === entryIds.length &&
+      stableEntryIds.every((id, index) => id === entryIds[index])
+
+    if (!isSameArray) {
+      setStableEntryIds(entryIds)
+    }
+  }, [entryIds, stableEntryIds])
+
   useEffect(() => {
     const fetchReferences = async () => {
       const res = (await api?.query(
@@ -39,7 +51,7 @@ const useEntryReferences = (entryIds: string[]) => {
           owner: 'visible',
           query: {
             entry_references: {
-              'target_entry_id:any': entryIds,
+              'target_entry_id:any': stableEntryIds,
             },
           },
           required: {
@@ -50,13 +62,13 @@ const useEntryReferences = (entryIds: string[]) => {
       )) as ReferencesResponse
       setReferences(res.data)
     }
-    if (entryIds.length > 0) {
+    if (stableEntryIds.length > 0) {
       fetchReferences()
     } else if (references.length > 0) {
       setReferences([])
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [entryIds])
+  }, [stableEntryIds])
   return references
 }
 

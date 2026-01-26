@@ -76,9 +76,22 @@ export const SnackbarProvider = ({
     [dismissSnackbar, maxSnackbars],
   )
 
+  const showError = useCallback(
+    (error: unknown) => {
+      let message = 'An unknown error occurred.'
+      if (error instanceof Error) {
+        message = error.message
+      } else if (typeof error === 'string') {
+        message = error
+      }
+      return showSnackbar(message, {variant: 'error'})
+    },
+    [showSnackbar],
+  )
+
   return (
     <SnackbarContext.Provider
-      value={{showSnackbar, dismissSnackbar, snackbars}}
+      value={{showSnackbar, dismissSnackbar, snackbars, showError}}
     >
       {children}
     </SnackbarContext.Provider>

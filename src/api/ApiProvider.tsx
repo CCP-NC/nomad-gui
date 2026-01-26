@@ -58,6 +58,7 @@ async function methodWithBody(
   setLoading: (loading: boolean) => void,
   user: User | null | undefined,
   config?: Config,
+  params?: AxiosRequestConfig['params'],
 ) {
   setLoading(true)
 
@@ -67,6 +68,7 @@ async function methodWithBody(
     const response = await axios[method](url, body, {
       headers: getHeaders(user, contentType),
       onUploadProgress: config?.onUploadProgress,
+      params,
     })
 
     if (config?.returnRequest) {
@@ -101,8 +103,9 @@ const put = (
   setLoading: (loading: boolean) => void,
   user: User | null | undefined,
   config?: Config,
+  params?: AxiosRequestConfig['params'],
 ): Promise<unknown> =>
-  methodWithBody('put', url, body, setLoading, user, config)
+  methodWithBody('put', url, body, setLoading, user, config, params)
 
 async function get(
   url: string,
@@ -173,8 +176,13 @@ export function ApiProvider({children}: React.PropsWithChildren) {
       ) {
         return await post(getUrl(path), body, setLoading, user, config)
       },
-      async put(path: string, body?: RequestBody, config?: Config) {
-        return await put(getUrl(path), body, setLoading, user, config)
+      async put(
+        path: string,
+        body?: RequestBody,
+        config?: Config,
+        params?: AxiosRequestConfig['params'],
+      ) {
+        return await put(getUrl(path), body, setLoading, user, config, params)
       },
       async get<T = unknown>(
         relativeUrl: string,

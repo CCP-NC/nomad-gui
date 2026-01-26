@@ -42,6 +42,41 @@ describe('SnackbarProvider', () => {
     expect(result.current.snackbars[0].variant).toBe('error')
   })
 
+  it('should show error message when showError is called with Error instance', () => {
+    const {result} = renderHook(() => useSnackbar(), {wrapper: wrapper()})
+
+    act(() => {
+      result.current.showError(new Error('This is an error'))
+    })
+
+    expect(result.current.snackbars).toHaveLength(1)
+    expect(result.current.snackbars[0].message).toBe('This is an error')
+    expect(result.current.snackbars[0].variant).toBe('error')
+  })
+
+  it('should show error message when showError is called with string', () => {
+    const {result} = renderHook(() => useSnackbar(), {wrapper: wrapper()})
+    act(() => {
+      result.current.showError('This is a string error')
+    })
+    expect(result.current.snackbars).toHaveLength(1)
+    expect(result.current.snackbars[0].message).toBe('This is a string error')
+    expect(result.current.snackbars[0].variant).toBe('error')
+  })
+  it('should show generic error message when showError is called with unknown type', () => {
+    const {result} = renderHook(() => useSnackbar(), {wrapper: wrapper()})
+
+    act(() => {
+      result.current.showError(42)
+    })
+
+    expect(result.current.snackbars).toHaveLength(1)
+    expect(result.current.snackbars[0].message).toBe(
+      'An unknown error occurred.',
+    )
+    expect(result.current.snackbars[0].variant).toBe('error')
+  })
+
   it('should use info as default variant', () => {
     const {result} = renderHook(() => useSnackbar(), {wrapper: wrapper()})
 

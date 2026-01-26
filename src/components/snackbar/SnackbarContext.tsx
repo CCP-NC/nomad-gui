@@ -27,6 +27,19 @@ type ContextType = {
   showSnackbar: ShowSnackbarFunc
   dismissSnackbar: DismissSnackbarFunc
   snackbars: SnackbarItem[]
+  /**
+   * Displays an error message in a snackbar.
+   * If the error is an instance of Error, its message is used.
+   * If it's a string, the string itself is used.
+   * Otherwise, a generic unknown error message is shown.
+   * @example
+   * try {
+   *   // some code that may throw
+   * } catch (error) {
+   *   showError(error)
+   * }
+   */
+  showError: (error: unknown) => string
 }
 const SnackbarContext = createContext<ContextType | null>(null)
 export default SnackbarContext

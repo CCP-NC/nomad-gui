@@ -31,7 +31,12 @@ export type Api = {
     config?: {noLoading?: boolean},
   ): Promise<T>
   post(url: string, body?: RequestBody, config?: Config): Promise<unknown>
-  put(url: string, body?: RequestBody, config?: Config): Promise<unknown>
+  put(
+    url: string,
+    body?: RequestBody,
+    config?: Config,
+    params?: AxiosRequestConfig['params'],
+  ): Promise<unknown>
   delete(url: string): Promise<unknown>
   searchQuantities(body: Record<string, unknown>): Promise<unknown>
   users(
