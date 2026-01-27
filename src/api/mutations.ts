@@ -213,6 +213,45 @@ export function useDeleteFile(projectId: string) {
   })
 }
 
+/**
+ * Hook for creating a new folder in a project.
+ * @param projectId The ID of the project.
+ * @return The mutation object.
+ * mutationFn parameters:
+ * - targetPath: The path where the folder should be created. If empty string, the folder will be created in the root.
+ * - folderName: The name of the new folder.
+ */
+export function useCreateNewFolder(projectId: string) {
+  const api = useApi()
+  const queryClient = useQueryClient()
+  const {showError} = useSnackbar()
+
+  return useMutation({
+    mutationFn: ({
+      targetPath,
+      folderName,
+    }: {
+      targetPath: string
+      folderName: string
+    }) => {
+      let fullPath = targetPath
+      if (fullPath.startsWith('raw/')) {
+        fullPath = fullPath.slice(4)
+      }
+      if (fullPath !== '' && !fullPath.endsWith('/')) {
+        fullPath += '/'
+      }
+      fullPath += encodeURI(folderName.trim())
+      return api.post(`uploads/${projectId}/raw-create-dir/${fullPath}`)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+    },
+    onError: (error) => {
+      showError(error)
+    },
+  })
+}
 export function useRenameFile(projectId: string) {
   const api = useApi()
   const queryClient = useQueryClient()

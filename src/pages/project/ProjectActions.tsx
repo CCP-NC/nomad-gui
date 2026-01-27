@@ -15,6 +15,7 @@ import {PlaceholderDialog} from '../../utils/PlaceholderAction'
 import {SxProps} from '../../utils/types'
 import OpenInNorthButton from './OpenInNorthButton'
 import ProjectActionsButton from './ProjectActionsButton'
+import ProjectFilesCreateNewFolder from './ProjectFilesCreateNewFolder'
 import ProjectFilesDownload from './ProjectFilesDownload'
 import ProjectProcessingActions from './ProjectProcessingActions'
 import UploadProgressDialog from './UploadProgressDialog'
@@ -166,6 +167,12 @@ export default function ProjectActions({
                 path={path}
                 type={m_is!}
                 data-testid='download-file-or-folder'
+              />
+            </Tooltip>
+            <Tooltip title='Create a new folder'>
+              <ProjectFilesCreateNewFolder
+                targetPath={rawFileUrl}
+                projectId={projectId}
               />
             </Tooltip>
             {isPage && (

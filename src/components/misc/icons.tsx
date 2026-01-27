@@ -31,6 +31,7 @@ import CloudDownloadIcon from '@mui/icons-material/CloudDownload'
 import CodeIcon from '@mui/icons-material/Code'
 import ConnectedTvIcon from '@mui/icons-material/ConnectedTv'
 import ContentPasteIcon from '@mui/icons-material/ContentPaste'
+import CreateNewFolderIcon from '@mui/icons-material/CreateNewFolder'
 import CropFreeIcon from '@mui/icons-material/CropFree'
 import DataArrayIcon from '@mui/icons-material/DataArray'
 import DataObjectOutlinedIcon from '@mui/icons-material/DataObjectOutlined'
@@ -314,4 +315,5 @@ export {
   ViewListIcon,
   VisibleIcon,
   WarningIcon,
+  CreateNewFolderIcon,
 }
