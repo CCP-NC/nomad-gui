@@ -304,12 +304,12 @@ export class ProjectsRestApi extends BaseRestApi {
   }
 }
 
-export async function testLoginCard(page: Page, label: string) {
+export async function testLoginCard(page: Page) {
   // route is private -> guest sees the login card inside the app
   await expect(page.getByTestId('login-card')).toBeVisible()
   await expect(page.getByTestId('login-button')).toBeVisible()
-  const regex = new RegExp(`sign in to view\\s+${label}`, 'i')
-  await expect(page.getByText(regex)).toBeVisible()
+  const text = 'You need to sign in to access this resource.'
+  await expect(page.getByText(text)).toBeVisible()
 }
 
 export async function testHeading(

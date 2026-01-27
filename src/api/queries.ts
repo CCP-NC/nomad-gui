@@ -23,7 +23,7 @@ import {
 } from '../models/graphResponseModels'
 import {GraphUserGroupResponse} from '../models/groupTypes'
 import {ProcessingLog} from '../pages/entry/EntryLogs'
-import {GroupsResponse} from '../pages/groups/GroupsTable'
+import {GroupsTableData} from '../pages/groups/GroupsTable'
 import {ProjectsResponse} from '../pages/projects/ProjectsTable'
 import {GroupsSearch} from '../routes/groups'
 import {ProjectsSearch} from '../routes/projects'
@@ -241,7 +241,7 @@ export function getGroupsQuery(api: Api, search: GroupsSearch) {
       if (search.page) params.append('page', String(search.page))
       if (search.user_id) params.append('user_id', String(search.user_id))
       const queryString = params.toString()
-      return api.get<GroupsResponse>(
+      return api.get<GroupsTableData>(
         `groups${queryString ? `?${queryString}` : ''}`,
       )
     },

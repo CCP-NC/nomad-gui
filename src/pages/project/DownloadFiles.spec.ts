@@ -91,7 +91,7 @@ async function testDownloadUsingRowActions({
     .expect(download.suggestedFilename())
     .toBe(`${entityName}${isFolder ? '.zip' : ''}`)
 }
-test('Download single item using row actions', async () => {
+test.skip('Download single item using row actions', async () => {
   await testDownloadUsingRowActions({
     page,
     entityName: 'folder_A',

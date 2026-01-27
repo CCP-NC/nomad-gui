@@ -87,6 +87,25 @@ export function useGroupEdit(groupId: string) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({queryKey: ['group', groupId]})
+      queryClient.invalidateQueries({queryKey: ['groups']})
+    },
+  })
+}
+
+/**
+ * Hook for deleting a group.
+ */
+export function useDeleteGroup(groupId: string) {
+  const api = useApi()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () => {
+      return api.delete(`groups/${groupId}`)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({queryKey: ['group', groupId]})
+      queryClient.invalidateQueries({queryKey: ['groups']})
     },
   })
 }

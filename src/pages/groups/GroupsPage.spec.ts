@@ -63,7 +63,7 @@ test.beforeEach(async ({page, playwright}) => {
   user2Api = await GroupsRestApi.build(playwright.request, 'user2')
   await user2Api.create(testGroupsData[3])
 
-  await page.goto('/groups')
+  await page.goto('/')
 })
 
 test.afterEach(async () => {
@@ -138,14 +138,17 @@ test.describe(() => {
   test.use({storageState: {cookies: [], origins: []}})
   test('Groups page for guest', async ({page}) => {
     // Private route → guest sees login card
-    await testLoginCard(page, 'groups')
+    await page.getByRole('link', {name: 'Groups'}).click()
     await testHeading(page, 1, 'Groups', 'hidden')
+    await testLoginCard(page)
   })
 })
 
 test.describe(() => {
   test.use({storageState: users['user0'].authFile})
   test('Groups page for user0', async ({page}) => {
+    await page.getByRole('link', {name: 'Groups'}).click()
+
     await testHeading(page, 1, 'Groups')
 
     const groupsTable = page.getByRole('table')
@@ -165,7 +168,9 @@ test.describe(() => {
 test.describe('Groups (logged-in read-only user)', () => {
   test.use({storageState: users['user0'].authFile})
   test('Groups page for logged in user', async ({page}) => {
+    await page.getByRole('link', {name: 'Groups'}).click()
     await testHeading(page, 1, 'Groups')
+
     await expect(
       page.getByRole('button', {name: 'Create New Group'}),
     ).toBeEnabled()
@@ -189,6 +194,7 @@ test.describe('Groups (logged-in read-only user)', () => {
 test.describe(() => {
   test.use({storageState: users['user1'].authFile})
   test('Groups page for user1', async ({page}) => {
+    await page.getByRole('link', {name: 'Groups'}).click()
     await testHeading(page, 1, 'Groups')
 
     const rows = page.getByRole('table').getByRole('row')

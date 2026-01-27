@@ -12,7 +12,7 @@ import {
   userGroupMemberRoleOptions,
 } from '../../models/groupTypes'
 
-export type GroupsResponse = {
+export type GroupsTableData = {
   data: UserGroupResponse[]
   pagination: Pagination
 }
@@ -24,7 +24,7 @@ function getUserRole(
   return graphGroup.members_info?.find((m) => m.user_id == userId)?.role
 }
 
-export default function GroupsTable({data}: {data: GroupsResponse}) {
+export default function GroupsTable({data}: {data: GroupsTableData}) {
   const navigate = useNavigate()
   const {user} = useAuth()
 

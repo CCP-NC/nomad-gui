@@ -4,6 +4,7 @@ import {getGroupsQuery} from '../../api/queries'
 import NotFound from '../../components/routing/NotFound'
 import RouterError from '../../components/routing/RouterError'
 import GroupsPage from '../../pages/groups/GroupsPage'
+import {assertAuthentication} from '../../routeUtils'
 import {RouterContext} from '../__root'
 
 export type GroupsSearch = {
@@ -33,6 +34,7 @@ export const Route = createFileRoute('/groups/')({
     order,
   }),
   loader: async ({context, deps}) => {
+    assertAuthentication(context)
     const routerContext = context as RouterContext
     return routerContext.queryClient.ensureQueryData(
       getGroupsQuery(routerContext.api, deps),

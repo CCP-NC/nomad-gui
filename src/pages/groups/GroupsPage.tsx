@@ -18,22 +18,23 @@ export default function GroupsPage() {
   const {user} = useAuth()
   const [globalFilter, setGlobalFilter] = useState('')
   const [search, setSearch] = useSearchState<GroupsSearch>()
+  const defaultUserId = user?.profile.sub ?? ''
+  const userId = search.user_id ?? defaultUserId
+
   const {data} = useSuspenseQuery({
-    ...getGroupsQuery(api!, search),
+    ...getGroupsQuery(api!, {user_id: userId, ...search}),
     // @ts-expect-error Placeholder attribute not found by TS
     placeholderData: keepPreviousData,
   })
-  const defaultUserId = user?.profile.sub ?? ''
-  const userId = search.user_id || defaultUserId
 
   const handleOnlyMyGroupsChange = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
       setSearch((prev: GroupsSearch) => ({
         ...prev,
-        user_id: event.target.checked ? defaultUserId : '',
+        user_id: event.target.checked ? undefined : '',
       }))
     },
-    [setSearch, defaultUserId],
+    [setSearch],
   )
 
   return (

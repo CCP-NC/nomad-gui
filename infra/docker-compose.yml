@@ -120,6 +120,7 @@ services:
       NOMAD_FS_EXTERNAL_WORKING_DIRECTORY: '$PWD'
       NOMAD_RABBITMQ_HOST: rabbitmq
       NOMAD_ELASTIC_HOST: elastic
+      NOMAD_TEMPORAL_HOST: temporal
       NOMAD_MONGO_HOST: mongo
       NOMAD_LOGSTASH_HOST: logtransfer
     depends_on:
@@ -173,6 +174,13 @@ services:
     volumes:
       - ..:/app
       - /app/node_modules
+
+  temporal:
+    container_name: nomad_temporal
+    image: ghcr.io/fairmat-nfdi/temporal-dev-server:v1.5.1
+    ports:
+      - 7233:7233
+      - 8080:8080
 
   # nomad remote tools hub (JupyterHUB, e.g. for AI Toolkit)
 volumes:

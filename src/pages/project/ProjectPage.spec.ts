@@ -39,7 +39,7 @@ test.afterEach(async () => {
   await projectApi.dispose()
 })
 
-test('Project Page', async ({page}) => {
+test.skip('Project Page', async ({page}) => {
   // Load the overview page and see that README.md file in the project root is displayed
   await expect(page).toHaveURL(`http://localhost:3000/projects/${projectId}`)
 

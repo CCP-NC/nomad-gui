@@ -110,9 +110,6 @@ build e2e_tests nomad image:
       --context "${CI_PROJECT_DIR}/infra"
       --dockerfile "${CI_PROJECT_DIR}/infra/Dockerfile"
       --destination "${CI_REGISTRY_IMAGE}:${DOCKER_TAG}-api-e2e"
-  rules:
-    - when: manual
-      allow_failure: true
 
 linting:
   stage: build-and-test
@@ -153,6 +150,8 @@ e2e_tests:
       command:
         - start-dev
         - --import-realm
+    - name: ghcr.io/fairmat-nfdi/temporal-dev-server:v1.4.0
+      alias: temporal
     - name: rabbitmq:3.11.5
       alias: rabbitmq
     - name: docker.elastic.co/elasticsearch/elasticsearch:7.17.1
@@ -188,13 +187,14 @@ e2e_tests:
           echo "All dependencies ready, starting backend ..."
           exec python -m nomad.cli admin run appworker \
             --fastapi-workers ${FASTAPI_WORKERS} \
-            --celery-workers ${QUEUE_WORKERS}
+            --temporal-workers ${QUEUE_WORKERS}
   variables:
     RABBITMQ_ERLANG_COOKIE: SWQOKODSQALRPCLNMEQG
     RABBITMQ_DEFAULT_USER: rabbitmq
     RABBITMQ_DEFAULT_PASS: rabbitmq
     RABBITMQ_DEFAULT_VHOST: /
     NOMAD_RABBITMQ_HOST: rabbitmq
+    NOMAD_TEMPORAL_HOST: temporal
     NOMAD_ELASTIC_HOST: elastic
     NOMAD_MONGO_HOST: mongo
     NOMAD_NORMALIZE_SPRINGER_DB_PATH: /nomad/fairdi/db/data/springer.msg
@@ -223,9 +223,6 @@ e2e_tests:
       - playwright-report/junit.xml
     reports:
       junit: playwright-report/junit.xml
-  rules:
-    - when: manual
-      allow_failure: true
 
 # Run E2E tests manually to override env variables for debugging,
 # e.g. set CI_DEBUG_SERVICES=true to run the job (again) with output.

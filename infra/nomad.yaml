@@ -6,8 +6,6 @@ meta:
     You can access all published data without an account. If you
     want to provide your own data, please log in or register for
     an account.'
-temporal:
-  enabled: false
 keycloak:
   server_url: 'http://keycloak:8008/'
   public_server_url: 'http://localhost:8008/'
