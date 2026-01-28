@@ -10,10 +10,11 @@ default:
   interruptible: true
 
 variables:
-  DOCKER_TAG: ${CI_COMMIT_REF_SLUG}
   CI_DEBUG_SERVICES: 'false' # set to true to enable service container logs
-  UV_VERSION: 0.5
+  NODE_IMAGE: node:20
   PYTHON_VERSION: 3.11
+  UV_VERSION: 0.5
+  DOCKER_TAG: ${CI_COMMIT_REF_SLUG}
 
 workflow:
   rules:
@@ -21,7 +22,7 @@ workflow:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
     # Run a branch pipeline on a protected branch
-    - if: $CI_COMMIT_BRANCH && $CI_COMMIT_REF_PROTECTED == 'true'
+    - if: $CI_COMMIT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true"
 
     # Run a branch/tag pipeline created by a schedule
     - if: $CI_PIPELINE_SOURCE == "schedule"
@@ -40,9 +41,9 @@ stages:
 
 install:
   stage: install
-  image: node:20
+  image: $NODE_IMAGE
   script:
-    - npm i
+    - npm install
   cache:
     paths:
       - node_modules/
@@ -54,7 +55,7 @@ install:
 
 build gui:
   stage: build-and-test
-  image: node:20
+  image: $NODE_IMAGE
   dependencies:
     - install
   script:
@@ -111,9 +112,20 @@ build e2e_tests nomad image:
       --dockerfile "${CI_PROJECT_DIR}/infra/Dockerfile"
       --destination "${CI_REGISTRY_IMAGE}:${DOCKER_TAG}-api-e2e"
 
+check dependencies:
+  stage: build-and-test
+  image: $NODE_IMAGE
+  dependencies:
+    - install
+  script:
+    - npm audit
+  rules:
+    - if: $CI_COMMIT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true"
+  allow_failure: true
+
 linting:
   stage: build-and-test
-  image: node:20
+  image: $NODE_IMAGE
   dependencies:
     - install
   script:
@@ -122,7 +134,7 @@ linting:
 
 unit_tests:
   stage: build-and-test
-  image: node:20
+  image: $NODE_IMAGE
   coverage: /All files[^|]*\|[^|]*\s+([\d\.]+)/
   dependencies:
     - install
@@ -212,7 +224,7 @@ e2e_tests:
     - sh infra/healthcheck_app.sh
     - sh scripts/generate_config_using_api.sh
     - npm run build
-    - npm ci
+    - npm clean-install
     - npx playwright install --with-deps
     - npm run test:e2e -- --project=chromium --project=firefox
   artifacts:
