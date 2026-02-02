@@ -327,6 +327,34 @@ export function addRequest(layout: LayoutItem) {
         },
       },
     }
+  } else if (layout.type === 'radial_distribution_function') {
+    layout.request = {
+      results: {
+        properties: {
+          structural: {
+            radial_distribution_function: {
+              m_request: {
+                directive: 'resolved',
+              },
+            },
+          },
+        },
+      },
+    }
+  } else if (layout.type === 'radius_of_gyration') {
+    layout.request = {
+      results: {
+        properties: {
+          structural: {
+            radius_of_gyration: {
+              m_request: {
+                directive: 'resolved',
+              },
+            },
+          },
+        },
+      },
+    }
   } else if (layout.type === 'geometry_optimization') {
     layout.request = {
       results: {

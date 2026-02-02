@@ -31,7 +31,23 @@ export type Archive = {
           energies?: string
           temperatures?: string
         }
-      }
+      },
+      structural: {
+        radial_distribution_function: {
+          type: string,
+          label: string,
+          bins: number[],
+          value: number[],
+          frame_start: number,
+          frame_end: number
+        }[],
+        radius_of_gyration: {
+          kind: string,
+          label: string,
+          time: number[],
+          value: number[]
+        }[]
+      },
       geometry_optimization: {
         energies?: string
         trajectory?: string[]

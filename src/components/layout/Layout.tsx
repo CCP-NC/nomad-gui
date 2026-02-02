@@ -33,6 +33,12 @@ import ImagePreviewItem, {ImagePreview} from '../editor/ImagePreviewItem'
 import MaterialViewer, {Material} from '../editor/MaterialViewer'
 import PlotEditor, {Plot} from '../editor/PlotEditor'
 import QuantityEditor, {Quantity} from '../editor/QuantityEditor'
+import RadialDistributionFunctionViewer, {
+  RadialDistributionFunction,
+} from '../editor/RadialDistributionFunctionViewer'
+import RadiusOfGyrationViewer, {
+  RadiusOfGyration,
+} from '../editor/RadiusOfGyrationViewer'
 import RichTextEditor, {RichText} from '../editor/RichTextEditor'
 import SubSectionEditor, {SubSection} from '../editor/SubSectionEditor'
 import SubSectionNavEditor, {SubSectionNav} from '../editor/SubSectionNavEditor'
@@ -86,6 +92,8 @@ const components = {
   dos_vibrational: DOSViewer,
   heat_capacity: HeatCapacityViewer,
   helmholtz_free_energy: HelmholtzFreeEnergyViewer,
+  radial_distribution_function: RadialDistributionFunctionViewer,
+  radius_of_gyration: RadiusOfGyrationViewer,
   geometry_optimization: GeometryOptimizationViewer,
   workflow: WorkflowViewer,
   hdf5: HDF5Editor,
@@ -115,6 +123,8 @@ export type LayoutItem =
   | DOS
   | HeatCapacity
   | HelmholtzFreeEnergy
+  | RadialDistributionFunction
+  | RadiusOfGyration
   | GeometryOptimization
   | Workflow
   | HDF5

@@ -367,7 +367,7 @@ const Graph = React.memo(({
     const whRatio = 1.7
     const trueRatio = maxWidth / maxHeight
     const legendSize = 15
-    
+
     // Calculate final width and height respecting whRatio
     let finalWidth, finalHeight
     if (trueRatio > whRatio) {
@@ -574,7 +574,7 @@ const Graph = React.memo(({
         if (!d.parent || d.id === nodes[0].id) return
         const sourceEvent = event.sourceEvent
         const k = zoomF(view[2])
-        const x = ((sourceEvent.offsetX - zoomTransform.x) / zoomTransform.k - width / 2 - xOffset) / k + view[0]
+        const x = ((sourceEvent.offsetX - zoomTransform.x) / zoomTransform.k - width / 2) / k + view[0]
         const y = ((sourceEvent.offsetY - zoomTransform.y) / zoomTransform.k - height / 2) / k + view[1]
         setShowTooltip(false)
         if (enableForce) {

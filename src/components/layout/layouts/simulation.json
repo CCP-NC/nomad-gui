@@ -407,6 +407,53 @@
         "type": "condition",
         "query": {
           "quantities:any": [
+            "results.properties.structural.radial_distribution_function",
+            "results.properties.structural.radius_of_gyration"
+          ]
+        },
+        "children": [
+          {
+            "type": "container",
+            "title": "Structural properties",
+            "children": [
+              {
+                "type": "condition",
+                "query": {
+                  "quantities:any": [
+                    "results.properties.structural.radial_distribution_function"
+                  ]
+                },
+                "children": [
+                  {
+                    "type": "radial_distribution_function",
+                    "title": "Radial distribution function",
+                    "sx": {"height": "500px"}
+                  }
+                ]
+              },
+              {
+                "type": "condition",
+                "query": {
+                  "quantities:any": [
+                    "results.properties.structural.radius_of_gyration"
+                  ]
+                },
+                "children": [
+                  {
+                    "type": "radius_of_gyration",
+                    "title": "Radius of Gyration",
+                    "sx": {"height": "500px"}
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "condition",
+        "query": {
+          "quantities:any": [
             "results.properties.geometry_optimization.energies"
           ]
         },
