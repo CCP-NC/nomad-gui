@@ -57,16 +57,10 @@ export default function Breadcrumbs() {
     isLast: boolean,
   ) => {
     return isLast ? (
-      <span key={index}>{item.label}</span>
+      <b key={index}>{item.label}</b>
     ) : (
-      <Link
-        key={index}
-        component={RouterLink}
-        to={item.path}
-        underline='hover'
-        color='inherit'
-      >
-        {item.label}
+      <Link key={index} component={RouterLink} to={item.path} underline='hover'>
+        <b>{item.label}</b>
       </Link>
     )
   }

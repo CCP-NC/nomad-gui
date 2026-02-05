@@ -19,25 +19,6 @@
 
 name: nomad-gui-api
 services:
-  # broker for celery
-  rabbitmq:
-    restart: unless-stopped
-    image: rabbitmq:3.11.5
-    container_name: nomad_guiapi_rabbitmq
-    environment:
-      - RABBITMQ_ERLANG_COOKIE=SWQOKODSQALRPCLNMEQG
-      - RABBITMQ_DEFAULT_USER=rabbitmq
-      - RABBITMQ_DEFAULT_PASS=rabbitmq
-      - RABBITMQ_DEFAULT_VHOST=/
-    volumes:
-      - rabbitmq:/var/lib/rabbitmq
-    healthcheck:
-      test: ['CMD', 'rabbitmq-diagnostics', '--silent', '--quiet', 'ping']
-      interval: 10s
-      timeout: 10s
-      retries: 30
-      start_period: 10s
-
   # the search engine
   elastic:
     restart: unless-stopped
@@ -45,16 +26,20 @@ services:
     container_name: nomad_guiapi_elastic
     environment:
       - ES_JAVA_OPTS=-Xms512m -Xmx512m
+      - cluster.routing.allocation.disk.threshold_enabled=true
+      - cluster.routing.allocation.disk.watermark.flood_stage=1gb
+      - cluster.routing.allocation.disk.watermark.low=4gb
+      - cluster.routing.allocation.disk.watermark.high=2gb
       - discovery.type=single-node
     volumes:
       - elastic:/usr/share/elasticsearch/data
     healthcheck:
       test:
-        - 'CMD'
-        - 'curl'
-        - '--fail'
-        - '--silent'
-        - 'http://elastic:9200/_cat/health'
+        - "CMD"
+        - "curl"
+        - "--fail"
+        - "--silent"
+        - "http://elastic:9200/_cat/health"
       interval: 10s
       timeout: 10s
       retries: 30
@@ -74,11 +59,11 @@ services:
     command: mongod --logpath=/dev/null # --quiet
     healthcheck:
       test:
-        - 'CMD'
-        - 'mongo'
-        - 'mongo:27017/test'
-        - '--quiet'
-        - '--eval'
+        - "CMD"
+        - "mongo"
+        - "mongo:27017/test"
+        - "--quiet"
+        - "--eval"
         - "'db.runCommand({ping:1}).ok'"
       interval: 10s
       timeout: 10s
@@ -104,28 +89,17 @@ services:
       context: .
     platform: linux/amd64
     container_name: nomad_guiapi_app
-    command:
-      [
-        'python',
-        '-m',
-        'nomad.cli',
-        'admin',
-        'run',
-        'appworker',
-      ]
+    command: ["python", "-m", "nomad.cli", "admin", "run", "appworker"]
     environment:
       NOMAD_SERVICE: nomad_guiapi_app
-      NOMAD_SERVICES_API_HOST: '0.0.0.0'
+      NOMAD_SERVICES_API_HOST: "0.0.0.0"
       NOMAD_SERVICES_API_PORT: 8000
-      NOMAD_FS_EXTERNAL_WORKING_DIRECTORY: '$PWD'
-      NOMAD_RABBITMQ_HOST: rabbitmq
+      NOMAD_FS_EXTERNAL_WORKING_DIRECTORY: "$PWD"
       NOMAD_ELASTIC_HOST: elastic
       NOMAD_TEMPORAL_HOST: temporal
       NOMAD_MONGO_HOST: mongo
       NOMAD_LOGSTASH_HOST: logtransfer
     depends_on:
-      rabbitmq:
-        condition: service_healthy
       elastic:
         condition: service_healthy
       mongo:
@@ -138,42 +112,15 @@ services:
       - 8000:8000
     healthcheck:
       test:
-        - 'CMD'
-        - 'curl'
-        - '--fail'
-        - '--silent'
-        - 'http://localhost:8000/-/health'
+        - "CMD"
+        - "curl"
+        - "--fail"
+        - "--silent"
+        - "http://localhost:8000/-/health"
       interval: 10s
       timeout: 10s
       retries: 30
       start_period: 10s
-  e2e_tests:
-    profiles: [e2e_tests]
-    network_mode: host
-    stdin_open: true  # -i
-    tty: true         # -t
-    working_dir: /app
-    image: mcr.microsoft.com/playwright:v1.52.0-noble
-    container_name: nomad_guiapi_e2e_tests
-    depends_on:
-      rabbitmq:
-        condition: service_healthy
-      elastic:
-        condition: service_healthy
-      mongo:
-        condition: service_healthy
-      keycloak:
-       condition: service_healthy
-      backend:
-        condition: service_healthy
-    command: sh -c "bash scripts/generate_config_using_api.sh && npm ci && npx playwright install --with-deps && npm run build && tail -f /dev/null"
-    ports:
-      - 9323:9323
-    environment:
-      E2E_API_URL: 'http://localhost:8000/nomad-oasis/api/v1'
-    volumes:
-      - ..:/app
-      - /app/node_modules
 
   temporal:
     container_name: nomad_temporal
@@ -185,11 +132,9 @@ services:
   # nomad remote tools hub (JupyterHUB, e.g. for AI Toolkit)
 volumes:
   mongo:
-    name: 'nomad_guiapi_mongo'
+    name: "nomad_guiapi_mongo"
   elastic:
-    name: 'nomad_guiapi_elastic'
-  rabbitmq:
-    name: 'nomad_guiapi_rabbitmq'
+    name: "nomad_guiapi_elastic"
 
 networks:
   default:

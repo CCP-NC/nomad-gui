@@ -5,7 +5,6 @@ import {
   FormControlLabel,
   Radio,
   RadioGroup,
-  Typography,
 } from '@mui/material'
 import React, {useCallback} from 'react'
 
@@ -35,9 +34,6 @@ export default function VisibilityControl({
   return (
     <Card>
       <CardContent>
-        <Typography variant='h2' sx={{mb: 2}}>
-          Project Visibility
-        </Typography>
         <FormControl component='fieldset'>
           <RadioGroup value={visibility} onChange={handleChange}>
             {Object.entries(visibilityLabels).map(([key, label]) => (

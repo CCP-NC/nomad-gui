@@ -39,10 +39,10 @@ test.describe(() => {
     await expect(page.getByRole('menuitem', {name: 'Logout'})).toBeVisible()
   })
 
-  test.skip('ProfileSubpage as user1', async ({page}) => {
+  test('ProfileSubpage as user1', async ({page}) => {
     await page.goto('/settings/profile')
 
-    await testHeading(page, 1, 'My Profile')
+    await testHeading(page, 3, 'User Profile')
     await expect(
       page.getByRole('link', {name: 'Edit Profile'}),
     ).toHaveAttribute('href', /\/account$/)
@@ -51,8 +51,7 @@ test.describe(() => {
 
   test('TokensSubpage as user1', async ({browserName, context, page}) => {
     await page.goto('/settings/tokens')
-    await testHeading(page, 1, 'Tokens')
-    await testHeading(page, 2, 'App token')
+    await testHeading(page, 3, 'App Token')
 
     if (browserName === 'chromium')
       await context.grantPermissions(['clipboard-read', 'clipboard-write'])
@@ -62,8 +61,7 @@ test.describe(() => {
 
   test('AppearanceSubpage as user1', async ({page}) => {
     await page.goto('/settings/appearance')
-
-    await testHeading(page, 1, 'Appearance')
+    await testHeading(page, 3, 'Appearance')
     await testHeading(page, 2, '[Theme switch placeholder]')
   })
 })

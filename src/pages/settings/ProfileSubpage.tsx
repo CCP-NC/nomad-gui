@@ -4,8 +4,8 @@ import {useSuspenseQuery} from '@tanstack/react-query'
 import {getUserQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
 import UserCard from '../../components/cards/UserCard'
-import {PageTitle} from '../../components/page/Page'
-import {TableActions} from '../../components/table/TableActions'
+import {ProfileIcon} from '../../components/misc/icons'
+import {PageActions} from '../../components/page/PageActions'
 import useAuth from '../../hooks/useAuth'
 
 export default function ProfileSubpage() {
@@ -26,11 +26,11 @@ export default function ProfileSubpage() {
 
   return (
     <>
-      <TableActions
-        title={<PageTitle>My Profile</PageTitle>}
-        secondaryActions={[profileEditLink]}
+      <PageActions
+        icon={<ProfileIcon color='primary' />}
+        title='User Profile'
+        primaryActions={profileEditLink}
       />
-
       <UserCard user={data} showEmail />
     </>
   )

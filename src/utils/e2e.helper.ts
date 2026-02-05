@@ -312,6 +312,16 @@ export async function testLoginCard(page: Page) {
   await expect(page.getByText(text)).toBeVisible()
 }
 
+export const testValue = async (
+  page: Page,
+  label: string,
+  value: string,
+  options?: {ignoreCase?: boolean},
+) => {
+  const element = page.getByLabel(label, {exact: true})
+  await expect(element).toHaveText(value, {ignoreCase: options?.ignoreCase})
+}
+
 export async function testHeading(
   page: Page,
   level: number,
@@ -327,25 +337,16 @@ export async function testUserProfile(
   refUser: User,
   expectEmail = false,
 ) {
-  const checkValue = async (
-    label: string,
-    value: string,
-    options?: {ignoreCase?: boolean},
-  ) => {
-    const element = page.getByLabel(label, {exact: true})
-    await expect(element).toHaveText(value, {ignoreCase: options?.ignoreCase})
-  }
+  await testHeading(page, 3, 'User Profile')
 
-  await testHeading(page, 2, 'User Profile')
-
-  await checkValue('ID', refUser.userId)
-  await checkValue('Username', refUser.username)
+  await testValue(page, 'ID', refUser.userId)
+  await testValue(page, 'Username', refUser.username)
   if (expectEmail) {
-    await checkValue('Email', refUser.email!)
+    await testValue(page, 'Email', refUser.email!)
   } else {
     await expect(page.getByLabel('Email')).toBeHidden()
   }
-  await checkValue('Full Name', refUser.fullName!, {ignoreCase: true})
-  await checkValue('Affiliation', refUser.affiliation!)
+  await testValue(page, 'Full Name', refUser.fullName!, {ignoreCase: true})
+  await testValue(page, 'Affiliation', refUser.affiliation!)
   await expect(page.getByLabel('Affiliation address')).toBeVisible()
 }

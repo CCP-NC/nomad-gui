@@ -1,11 +1,8 @@
-import {Alert, Box, Button, Card, Stack} from '@mui/material'
+import {Box, Button, Card, Stack} from '@mui/material'
 import {useCallback, useMemo, useState} from 'react'
 
-import {useGroupEdit} from '../../api/mutations'
-import SearchField from '../../components/misc/SearchField'
-import {PageTitle} from '../../components/page/Page'
+import {PageActions} from '../../components/page/PageActions'
 import AddUserDialog from '../../components/projectSettings/AddUserDialog'
-import {TableActions} from '../../components/table/TableActions'
 import CopyToClipboard from '../../components/values/actions/CopyToClipboard'
 import Value from '../../components/values/containers/Value'
 import Id from '../../components/values/primitives/Id'
@@ -15,7 +12,6 @@ import {
   GraphUserGroupMembersInfo,
   GraphUserGroupResponse,
   GraphUserResponse,
-  RestUserGroupEdit,
   userGroupMemberRoleOptions,
 } from '../../models/groupTypes'
 import {DeleteGroup} from './DeleteGroup'
@@ -31,134 +27,44 @@ function isUserInGraphGroup(
   return graphGroup.members_info?.some((m) => m.user_id == userId)
 }
 
-function convertGraphGroupToEditGroup(
-  graphGroup: GraphUserGroupResponse,
-): RestUserGroupEdit {
-  if (graphGroup.members_info?.some((m) => !m.user_id)) {
-    throw new Error('Member without user_id in members_info.')
-  }
-
-  return {
-    group_name: graphGroup.group_name,
-    members_info: graphGroup.members_info?.map((m) => ({
-      user_id: m.user_id!,
-      role: m.role,
-    })),
-  }
-}
-
 type GroupEditorProps = {
   data: GraphUserGroupResponse
+  onChange: (field: string, value: unknown) => void
   editable?: boolean
 }
 
 export default function GroupEditor({
   data,
+  onChange,
   editable = false,
 }: GroupEditorProps) {
-  const [globalFilter, setGlobalFilter] = useState('')
   const [openUserDialog, setOpenUserDialog] = useState(false)
-  const [isEditMode, setIsEditMode] = useState(false)
-  const [stateData, setStateData] = useState(data)
-  const [isChanged, setIsChanged] = useState(false)
-  const [error, setError] = useState('')
-  const groupEditMutation = useGroupEdit(stateData.group_id!)
-
-  const handleCancel = useCallback(() => {
-    setError('')
-    setStateData(data)
-    setIsChanged(false)
-    setIsEditMode(false)
-  }, [data])
-
-  const handleSave = useCallback(() => {
-    const editData = convertGraphGroupToEditGroup(stateData)
-    groupEditMutation.mutate(editData, {
-      onSuccess: () => {
-        setError('')
-        setIsChanged(false)
-        setIsEditMode(false)
-      },
-      onError: (error: Error) => {
-        setError(
-          'An error occurred while saving the group. ' +
-            (error instanceof Error ? error.message : ''),
-        )
-      },
-    })
-  }, [groupEditMutation, stateData])
-
-  const handleChange = useCallback((field: string, value: unknown) => {
-    setStateData((prev) => ({...prev, [field]: value}))
-    setIsChanged(true)
-  }, [])
 
   const handleUserSelected = useCallback(
-    (data: {info: GraphUserResponse; role: string}) => {
-      if (!data.info.user_id) return
-      if (isUserInGraphGroup(data.info.user_id, stateData)) return
+    (d: {info: GraphUserResponse; role: string}) => {
+      if (!d.info.user_id) return
+      if (isUserInGraphGroup(d.info.user_id, data)) return
 
-      handleChange('members_info', [
-        ...(stateData.members_info || []),
+      onChange('members_info', [
+        ...(data.members_info || []),
         {
-          role: data.role,
-          user: data.info,
-          user_id: data.info.user_id,
+          role: d.role,
+          user: d.info,
+          user_id: d.info.user_id,
         },
       ])
     },
-    [stateData, handleChange],
+    [data, onChange],
   )
 
   const existingUsers = useMemo(
-    () => stateData.members_info?.map((m) => m.user as GraphUserResponse) ?? [],
-    [stateData.members_info],
+    () => data.members_info?.map((m) => m.user as GraphUserResponse) ?? [],
+    [data.members_info],
   )
 
   return (
     <Box>
-      {editable && (
-        <Stack
-          direction='row'
-          justifyContent='flex-end'
-          spacing={1}
-          sx={{mb: 1}}
-        >
-          {isEditMode ? (
-            <>
-              <Button onClick={handleCancel} variant='contained'>
-                Cancel
-              </Button>
-              <Button
-                onClick={handleSave}
-                variant='contained'
-                disabled={!isChanged}
-              >
-                Save
-              </Button>
-            </>
-          ) : (
-            <Button
-              onClick={() => {
-                setIsEditMode(true)
-              }}
-              variant='contained'
-            >
-              Edit
-            </Button>
-          )}
-        </Stack>
-      )}
-      {error && (
-        <Alert
-          severity='error'
-          onClose={() => {
-            setError('')
-          }}
-        >
-          {error}
-        </Alert>
-      )}
+      <PageActions title='Group Info' />
       <Card sx={{padding: 1, mb: 2}}>
         <Stack
           direction='row'
@@ -168,39 +74,38 @@ export default function GroupEditor({
         >
           <Value
             label='group name'
-            editable={isEditMode}
-            onChange={(value: string) => handleChange('group_name', value)}
-            value={stateData.group_name}
+            editable={editable}
+            onChange={(value: string) => onChange('group_name', value)}
+            value={data.group_name}
           >
             <Text />
           </Value>
-          <Value label='owner' editable={false} value={stateData?.owner?.name}>
+          <Value label='owner' editable={false} value={data?.owner?.name}>
             <Text />
           </Value>
           <Value
             label='members'
             editable={false}
-            value={stateData?.members_info?.length || '0'}
+            value={data?.members_info?.length || '0'}
           >
             <Text />
           </Value>
-          <Value label='group id' editable={false} value={stateData.group_id}>
+          <Value label='group id' editable={false} value={data.group_id}>
             <Id abbreviated />
             <CopyToClipboard />
           </Value>
         </Stack>
       </Card>
-      <TableActions
-        title={
-          <PageTitle title='Group members' variant='h2' sx={{mb: 0, mt: 0}} />
-        }
+
+      <PageActions
+        title='Group Members'
         primaryActions={
-          isEditMode && (
+          editable && (
             <>
               <Button
                 variant='contained'
                 onClick={() => setOpenUserDialog(true)}
-                disabled={!isEditMode}
+                disabled={!editable}
               >
                 Add user
               </Button>
@@ -215,25 +120,17 @@ export default function GroupEditor({
             </>
           )
         }
-        search={
-          <SearchField
-            placeholder='Search members'
-            value={globalFilter}
-            onChange={(event) => setGlobalFilter(event.target.value)}
-            onClear={() => setGlobalFilter('')}
-          />
-        }
       />
       <GroupMembersTable
-        groupData={stateData}
+        groupData={data}
         setMembersInfo={(membersInfo: GraphUserGroupMembersInfo) => {
-          handleChange('members_info', membersInfo)
+          onChange('members_info', membersInfo)
         }}
-        editable={isEditMode}
+        editable={editable}
       />
-      {isEditMode && (
+      {editable && (
         <Stack direction='row' justifyContent='flex-end' sx={{mt: 1}}>
-          <DeleteGroup groupData={stateData} />
+          <DeleteGroup groupData={data} />
         </Stack>
       )}
     </Box>

@@ -141,21 +141,13 @@ export const components: Components = {
     <Box
       {...props}
       component='code'
-      sx={(theme: Theme) => ({
+      sx={{
         textWrap: 'nowrap',
         borderRadius: 1,
         paddingY: '1px',
         paddingX: 1,
-        ...(theme.palette.mode === 'dark'
-          ? {
-              bgcolor: 'primary.contrastText',
-              color: 'primary.dark',
-            }
-          : {
-              bgcolor: 'primary.main',
-              color: 'primary.contrastText',
-            }),
-      })}
+        bgcolor: 'background.highlight',
+      }}
     />
   ),
   table: (props) => (

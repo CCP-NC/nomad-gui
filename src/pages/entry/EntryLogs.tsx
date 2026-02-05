@@ -7,15 +7,14 @@ import {
   createMRTColumnHelper,
   useMaterialReactTable,
 } from 'material-react-table'
-import {useMemo, useState} from 'react'
+import {useMemo} from 'react'
 
 import {getEntryLogsQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
 import JsonViewer from '../../components/fileviewer/JsonViewer'
-import SearchField from '../../components/misc/SearchField'
-import {DownloadIcon} from '../../components/misc/icons'
-import {PageTitle} from '../../components/page/Page'
-import {TableActions} from '../../components/table/TableActions'
+import {DownloadIcon, LogIcon} from '../../components/misc/icons'
+import {PageActions} from '../../components/page/PageActions'
+import {PageContent} from '../../components/page/PageContent'
 import {getDefaultMRTOptions} from '../../components/table/tableOptions'
 
 // Logs don't have an official model, so we handle columns dynamically
@@ -24,7 +23,6 @@ export type ProcessingLog = Record<string, string | number | boolean | null>
 
 type LogProps = {
   data: ProcessingLog[]
-  globalFilter: string
 }
 
 const logLevelsColors = {
@@ -39,7 +37,7 @@ const defaultPageSize = 15
 const defaultMRTOptions = getDefaultMRTOptions<ProcessingLog>()
 
 function LogTable(props: LogProps) {
-  const {data, globalFilter} = props
+  const {data} = props
 
   const keys = useMemo<string[]>(
     () => [...new Set(data.flatMap((item) => Object.keys(item)).sort())],
@@ -107,8 +105,8 @@ function LogTable(props: LogProps) {
       },
       pagination: {pageIndex: 0, pageSize: defaultPageSize},
       density: 'compact',
+      showGlobalFilter: true,
       sorting: [{id: 'timestamp', desc: false}],
-      showGlobalFilter: false,
     }),
     [keys],
   )
@@ -118,9 +116,6 @@ function LogTable(props: LogProps) {
     columns,
     data,
     initialState,
-    state: {
-      globalFilter,
-    },
     enableRowNumbers: true,
     renderDetailPanel: ({row}) => (
       <JsonViewer value={row.original} hasDefaultValueTypes={false} />
@@ -160,26 +155,18 @@ export default function EntryLogs() {
   const api = useApi()
   const {entryId} = useParams({strict: false})
   const {data} = useSuspenseQuery(getEntryLogsQuery(api!, entryId!))
-  const [globalFilter, setGlobalFilter] = useState('')
 
   // TODO: Why is the data possibly undefined here?
   if (!data) return null
 
   return (
-    <>
-      <TableActions
-        title={<PageTitle title='Entry logs' sx={{mt: 0, mb: 0}} />}
+    <PageContent>
+      <PageActions
+        icon={<LogIcon color='primary' />}
+        title='Entry Logs'
         secondaryActions={<DownloadLogsButton data={data} />}
-        search={
-          <SearchField
-            placeholder='Search logs'
-            value={globalFilter}
-            onChange={(event) => setGlobalFilter(event.target.value)}
-            onClear={() => setGlobalFilter('')}
-          />
-        }
       />
-      <LogTable data={data} globalFilter={globalFilter} />
-    </>
+      <LogTable data={data} />
+    </PageContent>
   )
 }

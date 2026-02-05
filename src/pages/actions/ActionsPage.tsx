@@ -4,9 +4,10 @@ import {memo} from 'react'
 import useApi from '../../api/useApi'
 import ActionNewButton from '../../components/actions/ActionNewButton'
 import ActionsInstanceTable from '../../components/actions/ActionsInstanceTable'
-import SearchField from '../../components/misc/SearchField'
-import Page, {PageTitle} from '../../components/page/Page'
-import {TableActions} from '../../components/table/TableActions'
+import Page from '../../components/page/Page'
+import {PageActions} from '../../components/page/PageActions'
+import {PageContent} from '../../components/page/PageContent'
+import {PageHeader} from '../../components/page/PageHeader'
 import {getActionsQuery} from '../../hooks/useActions'
 
 const ActionsPage = memo(function AppsPage() {
@@ -14,23 +15,20 @@ const ActionsPage = memo(function AppsPage() {
   const {data: actionResponse} = useSuspenseQuery(getActionsQuery(api))
 
   return (
-    <Page
-      title='NOMAD Actions'
-      subtitle='NOMAD Actions are a powerful tool to automate tasks and workflows. You
-        can create new actions, view the existing ones, and manage their
-        execution.'
-    >
-      <TableActions
-        sx={{mt: 2}}
-        title={
-          <PageTitle variant='h2' sx={{mt: 0, mb: 0}}>
-            Action History
-          </PageTitle>
-        }
-        primaryActions={<ActionNewButton />}
-        search={<SearchField placeholder='Search actions' />}
+    <Page>
+      <PageHeader
+        value='NOMAD Actions'
+        subtitle='NOMAD Actions are a powerful tool to automate tasks and workflows. You
+            can create new actions, view the existing ones, and manage their
+            execution.'
       />
-      <ActionsInstanceTable actions={actionResponse} />
+      <PageContent>
+        <PageActions
+          title='Action History'
+          primaryActions={<ActionNewButton />}
+        />
+        <ActionsInstanceTable actions={actionResponse} />
+      </PageContent>
     </Page>
   )
 })

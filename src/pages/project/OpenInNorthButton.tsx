@@ -111,16 +111,13 @@ export default function OpenInNorthButton({
     openTool(toolName, path)
   }
 
-  if (options.length < 1) {
-    return
-  }
-
   return (
     <ErrorBoundary>
       <SplitButton
         variant={'outlined' as unknown as 'outlined'}
         color={'primary' as unknown as 'primary'}
         buttons={buttons}
+        disabled={options.length === 0}
         {...buttonGroupProps}
       />
       <Dialog open={!!dialogToolName} onClose={() => setDialogToolName('')}>

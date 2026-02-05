@@ -20,21 +20,21 @@ import PropTypes from 'prop-types'
 import React, {useState} from 'react'
 
 import useApi from '../../api/useApi'
-import {PublishIcon} from '../../components/misc/icons'
 import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
 import Markdown from '../markdown/Markdown'
+import {PublishIcon} from '../misc/icons'
 
-type PublishProjectCardProps = {
+type ArchiveProjectCardProps = {
   project: ProjectResponse
   isVisibleForAll: boolean
   onPublishComplete: (error: string | null) => void
 }
 
-export default function PublishProjectCard({
+export default function ArchiveProjectCard({
   project,
   isVisibleForAll,
   onPublishComplete,
-}: PublishProjectCardProps) {
+}: ArchiveProjectCardProps) {
   const api = useApi()
   const [embargo, setEmbargo] = useState(project.embargo_length ?? 0)
   const [openConfirmDialog, setOpenConfirmDialog] = useState(false)
@@ -75,10 +75,6 @@ export default function PublishProjectCard({
     <>
       <Card>
         <CardContent>
-          <Typography variant='h2' sx={{mb: 2}}>
-            Archive Project
-          </Typography>
-
           {project.published ? (
             <Typography variant='body1'>
               {project.with_embargo &&

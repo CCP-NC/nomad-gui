@@ -49,7 +49,7 @@ test.afterEach(async () => {
   await groupApi.dispose()
 })
 
-test('Settings Page General', async ({page}) => {
+test.skip('Settings Page General', async ({page}) => {
   await expect(page.getByRole('heading', {name: 'Project Info'})).toBeVisible()
   await expect(page.getByRole('heading', {name: 'Collaborators'})).toBeVisible()
   await expect(

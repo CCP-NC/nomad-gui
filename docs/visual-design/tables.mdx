@@ -5,33 +5,3 @@ import {Meta} from '@storybook/addon-docs/blocks'
 # Tables
 
 We use [Material React Table](https://www.material-react-table.com/) as our primary table library, as it provides a very flexible table system with more features than what can be achieved by vanilla MUI tables with the same look and feel as MUI tables. You can read more about the different Table components in the `table` component folder.
-
-## Table actions
-
-The following is a summary of different types of table actions and their placement:
-
-| Action type                                               | Typical examples                       | Best‑fit placement                                                                          | Notes                                                                                                                                                                                                                                                                                           |
-| --------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Primary actions** that affect the table data            | Add item(s), open data in another tool | Toolbar above the table, left side (always visible)                                         | Most used actions, and actions that are specific to the table. Users look to the top for “create” because it follows the natural scanning pattern. The most frequent actions should be given the `contained` style and primary color. Other less used actions can be of the `outlined` variant. |
-| **Secondary actions** that affect the whole collection    | Search, Export, Refresh                | Toolbar above the table, right side (always visible)                                        | These actions should be represented with icons only and the `outlined` variant. If search is enabled, display the seach field as first item on the right: mirrors common web‑app patterns (Gmail, GitHub).                                                                                      |
-| **Style actions** that apply to the whole table           | Density, Fullscreen, Column selection  | Toolbar directly within the table header                                                    | Present in most tables independent of the data. Provided by MRT.                                                                                                                                                                                                                                |
-| **Contextual bulk actions** that apply to _selected_ rows | Delete rows, bulk edit                 | Contextual toolbar that replaces the toolbar within the table header when rows are selected | Reinforces the selection state and prevents accidental destructive bulk actions                                                                                                                                                                                                                 |
-| **Row-level actions** that apply to a single row          | Edit, duplicate, delete                | Inline icon buttons in a sticky “Actions” column on the far right                           | Keeps each row self‑contained; sticky prevents losing the buttons after horizontal scroll.                                                                                                                                                                                                      |
-
-The [TableActions](../?path=/docs/components-table-tableactions--docs) component is designed to provide consistent action placement for primary actions, secondary actions and search. Check the stories for different examples.
-
-### Responsive design for actions
-
-- Wide screens: All primary actions and secondary actions on the same line. Collapse primary and secondary global actions into their respective dropdowns if necessary.
-- Narrow screens: If present, search field should go into it's own full-width line below. Collapse primary and secondary global actions into their respective dropdowns if necessary.
-- Use `position: sticky; right: 0` on the "Actions" column so row-level icons stay visible when the grid scrolls horizontally. Collapse row actions into a dropdown if necessary.
-- If there are no primary actions, the page/table title can be shown instead. This prevents negative space.
-
-### Other notes
-
-- Destructive actions should produce a confirmation dialog to reduce accidental clicks.
-- Visually disable buttons when the user lacks permission or nothing is selected (for bulk actions).
-
-## Pinning table rows
-
-TODO

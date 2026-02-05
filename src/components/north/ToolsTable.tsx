@@ -23,7 +23,6 @@ export type ToolsTableProps = {
   tools: Tool[]
   pinnedToolIds: string[]
   togglePinnedTool: (id: string) => void
-  globalFilter?: string
 }
 
 const defaultPageSize = 15
@@ -85,7 +84,6 @@ export function ToolsTable({
   tools,
   pinnedToolIds,
   togglePinnedTool,
-  globalFilter,
 }: ToolsTableProps) {
   const columnHelper = useMemo(() => createMRTColumnHelper<Tool>(), [])
   const columns = useMemo(
@@ -137,6 +135,7 @@ export function ToolsTable({
       pagination: {pageIndex: 0, pageSize: defaultPageSize},
       density: 'compact',
       sorting: [{id: 'title', desc: false}],
+      showGlobalFilter: true,
     }),
     [],
   )
@@ -161,9 +160,8 @@ export function ToolsTable({
       rowPinning: {
         top: pinnedToolIds.filter((id) => tools.some((t) => t.name === id)),
       },
-      globalFilter: globalFilter,
     }),
-    [pinnedToolIds, tools, globalFilter],
+    [pinnedToolIds, tools],
   )
 
   const table = useMaterialReactTable({

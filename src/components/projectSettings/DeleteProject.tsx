@@ -99,9 +99,6 @@ export default function DeleteProjectCard({
     <>
       <Card>
         <CardContent>
-          <Typography variant='h2' sx={{mb: 2}}>
-            Delete Project
-          </Typography>
           <Typography variant='body1' sx={{mb: 2}}>
             This action cannot be undone. All data will be permanently lost.
           </Typography>

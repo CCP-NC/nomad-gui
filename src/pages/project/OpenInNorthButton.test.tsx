@@ -108,16 +108,19 @@ describe('OpenInNorthButton', () => {
     vi.unstubAllGlobals()
   })
 
-  it('should not render when no tools are available', () => {
+  it('should be disabled when no tools are available', () => {
     mockUseTools.mockReturnValue({
       data: {},
     } as QueryObserverPlaceholderResult<Record<string, Tool>, Error>)
-    const {container} = render(
+    render(
       <NorthToolsProvider>
         <OpenInNorthButton {...defaultProps} />
       </NorthToolsProvider>,
     )
-    expect(container.firstChild).toBeNull()
+    const buttons = screen.getAllByRole('button')
+    buttons.forEach((button) => {
+      expect(button).toBeDisabled()
+    })
   })
 
   it('jupyter is the default tool for all ext', () => {

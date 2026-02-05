@@ -1,4 +1,10 @@
-import {BadgeProps, Checkbox, FormControlLabel, FormGroup} from '@mui/material'
+import {
+  BadgeProps,
+  Button,
+  Checkbox,
+  FormControlLabel,
+  FormGroup,
+} from '@mui/material'
 import {keepPreviousData, useSuspenseQuery} from '@tanstack/react-query'
 import {useCallback} from 'react'
 
@@ -6,11 +12,15 @@ import {getProjectsQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
 import {MainMenuItem, MainMenuItemProps} from '../../components/app/MainMenu'
 import {useChangedArchives} from '../../components/archive/useArchive'
-import Page, {PageTitle} from '../../components/page/Page'
+import {ProjectIcon} from '../../components/misc/icons'
+import Page from '../../components/page/Page'
+import {PageActions} from '../../components/page/PageActions'
+import {PageContent} from '../../components/page/PageContent'
+import {PageHeader} from '../../components/page/PageHeader'
 import {useSearchState} from '../../components/routing/useSearch'
-import {TableActions} from '../../components/table/TableActions'
 import {ProjectsSearch} from '../../routes/projects'
-import ProjectsActions from './ProjectsActions'
+import PlaceholderAction from '../../utils/PlaceholderAction'
+import CreateProjectAction from './CreateProjectAction'
 import ProjectsTable from './ProjectsTable'
 
 export function ProjectsMainMenuItem(mainMenuProps: MainMenuItemProps) {
@@ -44,20 +54,44 @@ export default function ProjectsPage() {
 
   return (
     <Page>
-      <PageTitle
-        title='Projects'
+      <PageHeader
+        value='Projects'
         subtitle='You can manage your projects here. A project is a container for your files and data. Projects can be shared with other users.'
       />
-      <FormGroup row sx={{mb: 1}}>
-        <FormControlLabel
-          control={
-            <Checkbox checked={search.owned} onChange={handleOwnedChange} />
+      <PageContent>
+        <PageActions
+          icon={<ProjectIcon color='primary' />}
+          title='All Projects'
+          primaryActions={
+            <>
+              <FormGroup row>
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={search.owned}
+                      onChange={handleOwnedChange}
+                    />
+                  }
+                  label='Owned'
+                />
+              </FormGroup>
+              <PlaceholderAction
+                component={Button}
+                variant={'outlined' as unknown as 'outlined'}
+                description={
+                  <div>
+                    Will open a dialog for instantiating an example project.
+                  </div>
+                }
+              >
+                Add Example Project
+              </PlaceholderAction>
+              <CreateProjectAction />
+            </>
           }
-          label='Owned'
         />
-      </FormGroup>
-      <TableActions primaryActions={<ProjectsActions />} />
-      <ProjectsTable data={data} />
+        <ProjectsTable data={data} />
+      </PageContent>
     </Page>
   )
 }

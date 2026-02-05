@@ -1,15 +1,7 @@
-import {createFileRoute} from '@tanstack/react-router'
-
-import {getUserQuery} from '../../api/queries'
-import ProfileSubpage from '../../pages/settings/ProfileSubpage'
-import {RouterContext} from '../__root'
+import {createFileRoute, redirect} from '@tanstack/react-router'
 
 export const Route = createFileRoute('/settings/')({
-  component: ProfileSubpage,
-  loader: async ({context}) => {
-    const routerContext = context as RouterContext
-    return routerContext.queryClient.ensureQueryData(
-      getUserQuery(routerContext.api, 'me'),
-    )
+  beforeLoad: () => {
+    throw redirect({to: '/settings/profile'})
   },
 })

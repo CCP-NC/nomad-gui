@@ -8,9 +8,11 @@ import {ActionCard} from '../../components/actions/ActionCard'
 import ActionDialog from '../../components/actions/ActionDialog'
 import ActionsTable from '../../components/actions/ActionsTable'
 import PinPlaceholder from '../../components/misc/PinPlaceholder'
-import SearchField from '../../components/misc/SearchField'
-import Page, {PageTitle} from '../../components/page/Page'
-import {TableActions} from '../../components/table/TableActions'
+import {ActionsIcon, PinIcon} from '../../components/misc/icons'
+import Page from '../../components/page/Page'
+import {PageActions} from '../../components/page/PageActions'
+import {PageContent} from '../../components/page/PageContent'
+import {PageHeader} from '../../components/page/PageHeader'
 import {ActionSchema} from '../../hooks/useActions'
 import usePinned from '../../hooks/usePinned'
 
@@ -44,7 +46,6 @@ const CreateActionsPage = memo(function CreateActionsPage() {
   const api = useApi()
   const {data: schemas} = useSuspenseQuery(getActionSchemasQuery(api!))
   const [pinnedActionsIds, togglePinnedAction] = usePinned('actions')
-  const [globalFilter, setGlobalFilter] = useState('')
   const [selectedAction, setSelectedAction] = useState<ActionSchema>()
   const handleClose = () => setSelectedAction(undefined)
 
@@ -57,17 +58,19 @@ const CreateActionsPage = memo(function CreateActionsPage() {
   }, [schemas, pinnedActionsIds])
 
   return (
-    <Page
-      title='New Action'
-      subtitle='To create a new action instance, please select one of the available actions below
-        and fill out the form. The schema defines the inputs and parameters of
-        the action.
-      '
-    >
-      <>
-        <PageTitle variant='h2' sx={{mt: 2}}>
-          Pinned Actions
-        </PageTitle>
+    <Page>
+      <PageHeader
+        value='New Action'
+        subtitle='To create a new action instance, please select one of the available actions below
+            and fill out the form. The schema defines the inputs and parameters of
+            the action.
+          '
+      />
+      <PageContent>
+        <PageActions
+          icon={<PinIcon color='primary' />}
+          title='Pinned Actions'
+        />
         {pinnedActions?.length === 0 ? (
           <PinPlaceholder
             height={195}
@@ -84,21 +87,9 @@ const CreateActionsPage = memo(function CreateActionsPage() {
             }}
           />
         )}
-        <TableActions
-          sx={{mt: 2}}
-          title={
-            <PageTitle variant='h2' sx={{mt: 0, mb: 0}}>
-              Available Actions
-            </PageTitle>
-          }
-          search={
-            <SearchField
-              placeholder='Search actions'
-              value={globalFilter}
-              onChange={(event) => setGlobalFilter(event.target.value)}
-              onClear={() => setGlobalFilter('')}
-            />
-          }
+        <PageActions
+          icon={<ActionsIcon color='primary' />}
+          title='All Actions'
         />
 
         <Box sx={{mt: 2}}>
@@ -107,17 +98,16 @@ const CreateActionsPage = memo(function CreateActionsPage() {
               pinnedActionIds={pinnedActionsIds}
               togglePinnedAction={togglePinnedAction}
               schemas={schemas}
-              globalFilter={globalFilter}
               onSelect={setSelectedAction}
             />
           )}
         </Box>
-      </>
-      <ActionDialog
-        open={!!selectedAction}
-        action={selectedAction as ActionSchema}
-        onClose={handleClose}
-      />
+        <ActionDialog
+          open={!!selectedAction}
+          action={selectedAction as ActionSchema}
+          onClose={handleClose}
+        />
+      </PageContent>
     </Page>
   )
 })

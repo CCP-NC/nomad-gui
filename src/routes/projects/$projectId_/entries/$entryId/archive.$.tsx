@@ -1,7 +1,7 @@
 import {createFileRoute} from '@tanstack/react-router'
 
 import {getArchiveQuery} from '../../../../../api/queries'
-import EntrySection from '../../../../../pages/entry/EntrySection'
+import EntryArchive from '../../../../../pages/entry/EntryArchive'
 import {RouterContext} from '../../../../__root'
 
 export type EntrySearch = {
@@ -11,7 +11,7 @@ export type EntrySearch = {
 export const Route = createFileRoute(
   '/projects/$projectId_/entries/$entryId/archive/$',
 )({
-  component: EntrySection,
+  component: EntryArchive,
   validateSearch: (search) => {
     return search as EntrySearch
   },

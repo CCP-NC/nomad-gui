@@ -3,7 +3,7 @@ import {describe, expect, it, vi} from 'vitest'
 
 import {GraphUserResponse, RestUserGroup} from '../../models/groupTypes'
 import {UploadMemberRole} from '../../models/uploadTypes'
-import AccessControl, {AccessControlProps} from './AccessControl'
+import Collaborators, {CollaboratorsProps} from './CollaboratorsTable'
 
 const mockUsers: {role: UploadMemberRole; info: GraphUserResponse}[] = [
   {
@@ -43,13 +43,13 @@ const mockGroups: {role: UploadMemberRole; info: RestUserGroup}[] = [
   },
 ]
 
-const setup = (props?: Partial<AccessControlProps>) => {
+const setup = (props?: Partial<CollaboratorsProps>) => {
   const onUsersChanged = vi.fn()
   const onGroupsChanged = vi.fn()
   const onOwnerChanged = vi.fn()
 
   render(
-    <AccessControl
+    <Collaborators
       users={mockUsers}
       groups={mockGroups}
       onUsersChanged={onUsersChanged}
@@ -61,10 +61,9 @@ const setup = (props?: Partial<AccessControlProps>) => {
   return {onUsersChanged, onGroupsChanged, onOwnerChanged}
 }
 
-describe('AccessControl Component', () => {
+describe('Collaborators Component', () => {
   it('renders correctly with default data', () => {
     setup()
-    expect(screen.getByText('Collaborators')).toBeInTheDocument()
     expect(screen.getByText('user1')).toBeInTheDocument()
     expect(screen.getByText('user2')).toBeInTheDocument()
     expect(screen.getByText('group1')).toBeInTheDocument()
@@ -144,17 +143,5 @@ describe('AccessControl Component', () => {
     expect(
       screen.getByText('No collaborators have been added.'),
     ).toBeInTheDocument()
-  })
-
-  it('opens Add User dialog on button click', () => {
-    setup()
-    fireEvent.click(screen.getByRole('button', {name: /add user/i}))
-    expect(screen.getByRole('dialog')).toBeInTheDocument()
-  })
-
-  it('opens Add Group dialog on button click', () => {
-    setup()
-    fireEvent.click(screen.getByRole('button', {name: /add group/i}))
-    expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 })

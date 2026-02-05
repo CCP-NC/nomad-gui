@@ -198,7 +198,7 @@ function Editor({
             withAlignments
             withFontColor
             withInsertNodes
-            withTableActions
+            withPageActions
             actions={
               <IconButton
                 onClick={handleClickDev}

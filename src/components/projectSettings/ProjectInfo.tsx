@@ -1,4 +1,4 @@
-import {Box, Card, CardContent, TextField, Typography} from '@mui/material'
+import {Box, Card, CardContent, TextField} from '@mui/material'
 import React, {useCallback} from 'react'
 
 import CopyToClipboard from '../values/actions/CopyToClipboard'
@@ -29,10 +29,6 @@ export default function ProjectInfo({
   return (
     <Card>
       <CardContent>
-        <Typography variant='h2' sx={{mb: 2}}>
-          Project Info
-        </Typography>
-
         <Box sx={{mb: 2}}>
           <TextField
             label='Project Name'
@@ -43,13 +39,11 @@ export default function ProjectInfo({
             onChange={handleNameChange}
           />
         </Box>
-
         <Box sx={{mb: 2}}>
           <Value value={owner} label='Owner'>
             <Text />
           </Value>
         </Box>
-
         <Box>
           <Value
             value={projectId}

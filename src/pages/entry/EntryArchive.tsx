@@ -1,12 +1,4 @@
-import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Tooltip,
-  useMediaQuery,
-  useTheme,
-} from '@mui/material'
+import {Button, Card, CardContent, Tooltip} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {useNavigate, useParams} from '@tanstack/react-router'
 import {useCallback, useMemo} from 'react'
@@ -24,21 +16,14 @@ import {LayoutItem} from '../../components/layout/Layout'
 import ErrorBoundary from '../../components/misc/ErrorBoundary'
 import {ArrowBackIcon, CodeIcon} from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
-import {PageTitle} from '../../components/page/Page'
-import {TableActions} from '../../components/table/TableActions'
-import {navigationWidth} from '../../constants'
+import {PageActions} from '../../components/page/PageActions'
+import {PageContent} from '../../components/page/PageContent'
 import usePermissions from '../../hooks/usePermissions'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {Section} from '../../utils/metainfo'
 import useEntry from './EntryContext'
 
-function PreviewSideBar() {
-  const theme = useTheme()
-  const large = useMediaQuery(theme.breakpoints.up('lg'))
-  return <Box sx={{width: large ? `${navigationWidth}px` : 0, minWidth: 0}} />
-}
-
-export default function EntrySection() {
+export default function EntryArchive() {
   const api = useApi()
   const navigate = useNavigate()
   const {entryId, _splat: path} = useParams({strict: false})
@@ -77,61 +62,45 @@ export default function EntrySection() {
   }, [navigate, archivePath])
 
   return (
-    <ErrorBoundary>
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: 'row',
-          gap: 2,
-          width: '100%',
-          height: '100%',
-        }}
-      >
-        <Box sx={{flex: 1, paddingRight: 2, width: '100%', minWidth: 0}}>
-          <TableActions
-            title={<PageTitle title={definition?.name} sx={{mt: 0, mb: 0}} />}
-            secondaryActions={
-              <>
-                {writable && (
-                  <>
-                    <PreviewButton />
-                    <EditUndo />
-                    <EditRedo />
-                    <EditSave />
-                  </>
-                )}
-                <Tooltip title='View JSON'>
-                  <Button variant='outlined'>
-                    <CodeIcon />
+    <PageContent>
+      <ErrorBoundary>
+        <PageActions
+          title={definition?.name}
+          secondaryActions={
+            <>
+              {writable && (
+                <>
+                  <PreviewButton />
+                  <EditUndo />
+                  <EditRedo />
+                  <EditSave />
+                </>
+              )}
+              <Tooltip title='View JSON'>
+                <Button variant='outlined'>
+                  <CodeIcon />
+                </Button>
+              </Tooltip>
+              <Tooltip title='Go to parent section'>
+                <span>
+                  <Button
+                    variant='outlined'
+                    onClick={handleBack}
+                    disabled={path === ''}
+                  >
+                    <ArrowBackIcon />
                   </Button>
-                </Tooltip>
-                <Tooltip title='Go to parent section'>
-                  <span>
-                    <Button
-                      variant='outlined'
-                      onClick={handleBack}
-                      disabled={path === ''}
-                    >
-                      <ArrowBackIcon />
-                    </Button>
-                  </span>
-                </Tooltip>
-              </>
-            }
-          ></TableActions>
-          <Card sx={{width: '100%'}}>
-            <CardContent
-              sx={{display: 'flex', flexDirection: 'column', gap: 2}}
-            >
-              <SubSectionEditor
-                layout={layout}
-                writable={writable && !preview}
-              />
-            </CardContent>
-          </Card>
-        </Box>
-        <PreviewSideBar />
-      </Box>
-    </ErrorBoundary>
+                </span>
+              </Tooltip>
+            </>
+          }
+        ></PageActions>
+        <Card sx={{width: '100%'}}>
+          <CardContent sx={{display: 'flex', flexDirection: 'column', gap: 2}}>
+            <SubSectionEditor layout={layout} writable={writable && !preview} />
+          </CardContent>
+        </Card>
+      </ErrorBoundary>
+    </PageContent>
   )
 }

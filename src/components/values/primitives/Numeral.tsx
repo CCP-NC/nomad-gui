@@ -114,7 +114,7 @@ function TextNumeral({
       {...displayStringProps}
       sx={{
         marginTop: label ? 2 : 0,
-        padding: '4px 0 4px',
+        padding: '2px 0 2px',
         ...sx,
       }}
       color={error ? 'error' : 'text.primary'}

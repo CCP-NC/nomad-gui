@@ -43,7 +43,7 @@ export type TextProps = PrimitiveProps<string | undefined> & {
    */
   submitOnTypingDelay?: number
 
-  variant?: 'h1' | 'h2' | 'standard'
+  variant?: 'h1' | 'h2' | 'h3' | 'standard'
 } & SxProps
 
 const variants = {
@@ -58,6 +58,12 @@ const variants = {
     color: theme.palette.primary.main,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     ...(sharedThemeOptions as any).typography.h2,
+    lineHeight: '1em',
+  })),
+  h3: styled(FilledInput)(({theme}) => ({
+    color: theme.palette.primary.main,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ...(sharedThemeOptions as any).typography.h3,
     lineHeight: '1em',
   })),
 }
@@ -196,8 +202,8 @@ export default function Text({
       tooltip={displayValue && value}
       {...displayStringProps}
       sx={{
-        marginTop: label ? 2 : 0,
-        padding: '4px 0 4px',
+        marginTop: label ? (variant === 'standard' ? 2 : 1.5) : 0,
+        padding: '2px 0 2px',
         ...sx,
       }}
       color={error ? 'error' : 'text.primary'}

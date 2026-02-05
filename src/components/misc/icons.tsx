@@ -19,6 +19,7 @@ import AssignmentIcon from '@mui/icons-material/Assignment'
 import AutorenewIcon from '@mui/icons-material/Autorenew'
 import Brightness4Icon from '@mui/icons-material/Brightness4'
 import Brightness7Icon from '@mui/icons-material/Brightness7'
+import BrushIcon from '@mui/icons-material/Brush'
 import CameraAltIcon from '@mui/icons-material/CameraAlt'
 import CancelIcon from '@mui/icons-material/Cancel'
 import CheckIcon from '@mui/icons-material/Check'
@@ -73,6 +74,7 @@ import HorizontalRuleIcon from '@mui/icons-material/HorizontalRule'
 import ImageIcon from '@mui/icons-material/Image'
 import InfoIcon from '@mui/icons-material/Info'
 import InsertDriveFileOutlinedIcon from '@mui/icons-material/InsertDriveFileOutlined'
+import KeyIcon from '@mui/icons-material/Key'
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp'
 import LabelIcon from '@mui/icons-material/Label'
@@ -99,6 +101,7 @@ import PublicIcon from '@mui/icons-material/Public'
 import PublishIcon from '@mui/icons-material/Publish'
 import PushPinIcon from '@mui/icons-material/PushPin'
 import QuestionMarkIcon from '@mui/icons-material/QuestionMark'
+import ReceiptLongIcon from '@mui/icons-material/ReceiptLong'
 import RedoIcon from '@mui/icons-material/Redo'
 import MuiRemoveIcon from '@mui/icons-material/Remove'
 import ReplayIcon from '@mui/icons-material/Replay'
@@ -145,6 +148,7 @@ const ExploreIcon = SearchIcon
 const FailedIcon = CancelIcon
 const FileIcon = InsertDriveFileOutlinedIcon
 const GoToIcon = ChevronRightIcon
+const LogIcon = ReceiptLongIcon
 const LinkedIcon = LinkIcon
 const LockedIcon = LockIcon
 const ManageIcon = UploadIcon
@@ -165,6 +169,8 @@ const SectionIcon = DataObjectOutlinedIcon
 const SharedIcon = VisibilityIcon
 const SharedIcon2 = SupervisedUserCircleIcon
 const SuccessIcon = CheckIcon
+const StyleIcon = BrushIcon
+const TokenIcon = KeyIcon
 const TransferIcon = SendIcon
 const UnknownIcon = QuestionMarkIcon
 const UnlinkedIcon = LinkOffIcon
@@ -258,6 +264,7 @@ export {
   LinkIcon,
   LockedIcon,
   LockIcon,
+  LogIcon,
   LoginIcon,
   LogoutIcon,
   MailIcon,
@@ -299,12 +306,14 @@ export {
   ShareIcon,
   ShortcutIcon,
   StopIcon,
+  StyleIcon,
   SubscriptIcon,
   SuccessIcon,
   SuperscriptIcon,
   TableRowsIcon,
   TextFormatIcon,
   ToggleColorModeIcon,
+  TokenIcon,
   TransferIcon,
   UndoIcon,
   UnknownIcon,

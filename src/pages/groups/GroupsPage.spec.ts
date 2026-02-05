@@ -139,7 +139,7 @@ test.describe(() => {
   test('Groups page for guest', async ({page}) => {
     // Private route → guest sees login card
     await page.getByRole('link', {name: 'Groups'}).click()
-    await testHeading(page, 1, 'Groups', 'hidden')
+    await testHeading(page, 2, 'Groups', 'hidden')
     await testLoginCard(page)
   })
 })
@@ -149,7 +149,7 @@ test.describe(() => {
   test('Groups page for user0', async ({page}) => {
     await page.getByRole('link', {name: 'Groups'}).click()
 
-    await testHeading(page, 1, 'Groups')
+    await testHeading(page, 2, 'Groups')
 
     const groupsTable = page.getByRole('table')
     await expect(groupsTable).toBeVisible()
@@ -169,7 +169,7 @@ test.describe('Groups (logged-in read-only user)', () => {
   test.use({storageState: users['user0'].authFile})
   test('Groups page for logged in user', async ({page}) => {
     await page.getByRole('link', {name: 'Groups'}).click()
-    await testHeading(page, 1, 'Groups')
+    await testHeading(page, 2, 'Groups')
 
     await expect(
       page.getByRole('button', {name: 'Create New Group'}),
@@ -195,7 +195,7 @@ test.describe(() => {
   test.use({storageState: users['user1'].authFile})
   test('Groups page for user1', async ({page}) => {
     await page.getByRole('link', {name: 'Groups'}).click()
-    await testHeading(page, 1, 'Groups')
+    await testHeading(page, 2, 'Groups')
 
     const rows = page.getByRole('table').getByRole('row')
     await expect(rows).toHaveCount(4)
@@ -206,19 +206,19 @@ test.describe(() => {
     await expect(rows.getByText('Group 234')).toHaveCount(1)
 
     await testNonEditableGroup(page, 'Group 234')
-    await testHeading(page, 1, 'Groups')
+    await testHeading(page, 2, 'Groups')
     await expect(rows).toHaveCount(4)
     await expect(rows.getByText('Group 123')).toHaveCount(1)
     await expect(rows.getByText('Group 234')).toHaveCount(0)
 
     await testEditGroup123(page)
-    await testHeading(page, 1, 'Groups')
+    await testHeading(page, 2, 'Groups')
     await expect(rows).toHaveCount(4)
     await expect(rows.getByText('Group 135')).toHaveCount(1)
     await expect(rows.getByText('Group 123')).toHaveCount(0)
 
     await testDeleteGroup135(page)
-    await testHeading(page, 1, 'Groups')
+    await testHeading(page, 2, 'Groups')
     await expect(rows).toHaveCount(3)
     await expect(rows.getByText('Group 135')).toHaveCount(0)
   })

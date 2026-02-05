@@ -3,11 +3,13 @@ import React, {useContext} from 'react'
 export type PageContext = {
   scrollRef: React.RefObject<HTMLElement>
   isScrolled: boolean
+  maxWidth?: string | number
 }
 
 export const pageContext = React.createContext<PageContext>({
   scrollRef: {current: null},
   isScrolled: false,
+  maxWidth: '1200px',
 })
 
 /**

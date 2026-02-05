@@ -1,48 +1,52 @@
-import {Link, Outlet, useLocation} from '@tanstack/react-router'
+import {Box} from '@mui/system'
+import {Outlet} from '@tanstack/react-router'
 
-import Nav from '../../components/navigation/Nav'
-import NavItem from '../../components/navigation/NavItem'
+import {ProfileIcon, StyleIcon, TokenIcon} from '../../components/misc/icons'
 import Page from '../../components/page/Page'
+import {PageContent} from '../../components/page/PageContent'
+import {PageHeader} from '../../components/page/PageHeader'
+import PageTree, {PageTreeItem} from '../../components/page/PageTree'
 
 export default function SettingsPage() {
-  const location = useLocation()
-  const currentPath = location.pathname
   const basePath = `/settings`
   const tokensPath = `${basePath}/tokens`
   const appearancePath = `${basePath}/appearance`
-  const isBasePath = currentPath === basePath
-  const isTokensPath = currentPath === tokensPath
-  const isAppearancePath = currentPath === appearancePath
 
   return (
-    <Page
-      navigation={
-        <Nav>
-          <NavItem
-            label='profile'
-            selected={isBasePath}
-            highlighted={isBasePath}
-            component={Link}
-            to={basePath}
-          />
-          <NavItem
-            label='tokens'
-            selected={isTokensPath}
-            highlighted={isTokensPath}
-            component={Link}
-            to={tokensPath}
-          />
-          <NavItem
-            label='appearance'
-            selected={isAppearancePath}
-            highlighted={isAppearancePath}
-            component={Link}
-            to={appearancePath}
-          />
-        </Nav>
-      }
-    >
-      <Outlet />
+    <Page>
+      <PageHeader
+        value='User Settings'
+        subtitle='Settings related to your user account.'
+      />
+      <PageContent>
+        <Box sx={{display: 'flex', gap: 2, justifyContent: 'flex-start'}}>
+          <Box sx={{mt: 1.5}}>
+            <PageTree width={240} defaultExpandedItems={['settings']}>
+              <PageTreeItem
+                icon={<ProfileIcon />}
+                itemId='profile'
+                href={basePath}
+                label='Profile'
+              />
+              <PageTreeItem
+                icon={<TokenIcon />}
+                itemId='tokens'
+                href={tokensPath}
+                label='Tokens'
+              />
+              <PageTreeItem
+                icon={<StyleIcon />}
+                itemId='appearance'
+                href={appearancePath}
+                label='Appearance'
+              />
+            </PageTree>
+          </Box>
+          <Box flexGrow={1}>
+            <Outlet />
+          </Box>
+        </Box>
+      </PageContent>
     </Page>
   )
 }

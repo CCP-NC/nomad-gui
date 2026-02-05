@@ -1,56 +1,102 @@
-import {Box} from '@mui/material'
+import {Button, Tooltip} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 
-import {getProjectFilesQuery, getProjectQuery} from '../../api/queries'
+import {getProjectFilesQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
-import {PageTitle} from '../../components/page/Page'
+import {FileIcon} from '../../components/misc/icons'
+import {PageActions} from '../../components/page/PageActions'
+import {PageContent} from '../../components/page/PageContent'
+import {getRawFileUrl} from '../../components/routing/utils'
 import usePermissions from '../../hooks/usePermissions'
-import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
 import {Route as projectRoute} from '../../routes/projects/$projectId'
-import ProjectActions from './ProjectActions'
+import OpenInNorthButton from './OpenInNorthButton'
+import ProjectActionsButton from './ProjectActionsButton'
+import ProjectFileUploadButton from './ProjectFileUploadButton'
 import {ProjectFilePreview} from './ProjectFiles'
+import ProjectFilesCreateNewFolder from './ProjectFilesCreateNewFolder'
+import ProjectFilesDownload from './ProjectFilesDownload'
 import ProjectFilesTable from './ProjectFilesTable'
-import ProjectMetadataEditor from './ProjectMetadataEditor'
 
 export default function ProjectOverview() {
   const api = useApi()
   const {projectId} = projectRoute.useParams()
   const search = projectRoute.useSearch()
-  const {data: project} = useSuspenseQuery(getProjectQuery(api!, projectId))
   const {data: files} = useSuspenseQuery(
     getProjectFilesQuery(api!, projectId, '', search),
   )
   const hasReadme = Object.keys(files).includes('README.md')
   const {canWrite} = usePermissions()
+  const path = ''
+  const rawFileUrl = getRawFileUrl(path)
+  const {m_is} = files
+  const entityType =
+    m_is === 'File' ? 'file' : rawFileUrl === 'raw/' ? 'project' : 'folder'
 
   return (
     <>
-      <PageTitle title='Project overview' />
-      <Box sx={{mb: 4}}>
-        <ProjectMetadataEditor data={project as ProjectResponse} />
-      </Box>
-      <ProjectActions
-        projectId={projectId}
-        path=''
-        project={project}
-        files={files}
-        canWrite={canWrite}
-      />
-      <ProjectFilesTable
-        path='files'
-        projectId={projectId}
-        data={files}
-        // This table navigates to the files page when a file or folder is opened
-        navigatePath={(path) => `files/${path}`}
-      />
-      {hasReadme && (
-        <ProjectFilePreview
-          projectId={projectId}
-          path={''}
-          file='README.md'
-          sx={{mt: 4}}
+      <PageContent>
+        <PageActions
+          icon={<FileIcon color='primary' />}
+          title='All Files'
+          primaryActions={
+            <>
+              <ProjectActionsButton
+                projectId={projectId}
+                disabled={!canWrite}
+              />
+              <OpenInNorthButton
+                path={path}
+                projectId={projectId}
+                data={files}
+                disabled={!canWrite}
+              />
+              {entityType !== 'file' && (
+                <Tooltip title='Create a new folder'>
+                  <ProjectFilesCreateNewFolder
+                    targetPath={rawFileUrl}
+                    projectId={projectId}
+                    disabled={!canWrite}
+                  />
+                </Tooltip>
+              )}
+              <ProjectFileUploadButton
+                projectId={projectId}
+                rawFileUrl={rawFileUrl}
+                disabled={!canWrite}
+              />
+              <Button variant='contained' disabled={!canWrite} color='primary'>
+                New Entry
+              </Button>
+            </>
+          }
+          secondaryActions={
+            <>
+              <Tooltip title={`Download ${entityType}`}>
+                <ProjectFilesDownload
+                  path={path}
+                  type={m_is!}
+                  data-testid='download-file-or-folder'
+                />
+              </Tooltip>
+            </>
+          }
         />
-      )}
+        <ProjectFilesTable
+          path='files'
+          projectId={projectId}
+          data={files}
+          // This table navigates to the files page when a file or folder is opened
+          navigatePath={(path) => `files/${path}`}
+        />
+        {hasReadme && (
+          <ProjectFilePreview
+            projectId={projectId}
+            path={''}
+            file='README.md'
+            sx={{mt: 4}}
+          />
+        )}
+      </PageContent>
     </>
   )
 }

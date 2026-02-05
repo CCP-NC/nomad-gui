@@ -1,13 +1,9 @@
 import {
   Box,
-  Button,
   Container,
   Drawer,
   Fab,
   Fade,
-  Paper,
-  Typography,
-  TypographyOwnProps,
   generateUtilityClasses,
   useMediaQuery,
 } from '@mui/material'
@@ -16,21 +12,17 @@ import {Theme} from '@mui/system'
 import {PropsWithChildren, ReactNode, useMemo, useRef, useState} from 'react'
 import {useScroll} from 'react-use'
 
-import {mainMenuWidth, navigationWidth} from '../../constants'
 import {SxProps} from '../../utils/types'
 import MainMenu from '../app/MainMenu'
-import {ArrowUpIcon, MenuIcon} from '../misc/icons'
-import Breadcrumbs from '../routing/Breadcrumbs'
+import {ArrowUpIcon} from '../misc/icons'
+import PageBreadcrumbs from './PageBreadcrumbs'
 import usePage, {pageContext} from './usePage'
-
-const marginWidth = 1920 - navigationWidth - mainMenuWidth
 
 const classes = generateUtilityClasses('Page', [
   'root',
   'navigationColumn',
   'navigationDrawer',
   'sidebar',
-  'content',
 ])
 
 function ScrollTop() {
@@ -59,15 +51,13 @@ function ScrollTop() {
 }
 
 function PageScrollableContent({
-  fullheight,
-  maxWidth,
-  navigation,
+  fullHeight,
   children,
   footer,
+  maxWidth,
 }: {
-  fullheight?: boolean
+  fullHeight?: boolean
   maxWidth?: string | number
-  navigation?: boolean
   footer?: React.ReactNode
   disablePadding?: boolean
 } & PropsWithChildren) {
@@ -80,7 +70,7 @@ function PageScrollableContent({
   // but we only want to re-render when `y === 0` changes.
   const element = useMemo(
     () => (
-      <pageContext.Provider value={{scrollRef, isScrolled}}>
+      <pageContext.Provider value={{scrollRef, isScrolled, maxWidth}}>
         <Box
           sx={{
             flexDirection: 'column',
@@ -94,45 +84,25 @@ function PageScrollableContent({
             data-testid='scroll-container'
             ref={scrollRef}
             sx={{
-              overflowY: fullheight ? 'hidden' : 'auto',
+              overflowY: fullHeight ? 'hidden' : 'auto',
               height: '100%',
               display: 'flex',
               flexDirection: 'column',
-              scrollbarGutter: 'stable',
+              scrollbarGutter: fullHeight ? 'unset' : 'stable',
             }}
           >
-            <Container
-              disableGutters
-              maxWidth={false}
-              sx={(theme: Theme) => ({
-                maxWidth: maxWidth,
-                flexGrow: 1,
-                mb: 7, // leave space for ScrollTop
-                ...(fullheight && {
-                  height: '100%',
-                  display: 'flex',
-                  flexDirection: 'column',
-                }),
-                // Margin adjusted when navigation is present
-                ...(navigation &&
-                  maxWidth && {
-                    marginLeft: '0px',
-                    [theme.breakpoints.up(1920)]: {
-                      marginRight: 'auto',
-                      marginLeft: `max(0px, (100% - ${marginWidth}px) / 2)`,
-                    },
-                  }),
-              })}
-            >
-              {children}
-            </Container>
+            {fullHeight ? (
+              children
+            ) : (
+              <Box sx={{flexGrow: 1, pb: 7}}>{children}</Box>
+            )}
             {footer && <PageFooter>{footer}</PageFooter>}
           </Box>
           <ScrollTop />
         </Box>
       </pageContext.Provider>
     ),
-    [children, fullheight, isScrolled, navigation, footer, maxWidth],
+    [children, fullHeight, isScrolled, footer, maxWidth],
   )
   return element
 }
@@ -152,23 +122,6 @@ const PageNavigationDrawer = styled(Drawer, {
   },
 }))
 
-const PageNavigationColumn = styled(Paper, {
-  name: 'Page',
-  slot: 'navigationColumn',
-})(({theme}) => ({
-  borderRadius: 0,
-  flexDirection: 'column',
-  display: 'flex',
-  height: '100%',
-  overflowY: 'auto',
-  borderRight: `1px solid ${theme.palette.divider}`,
-  width: navigationWidth,
-  flexShrink: 0,
-  borderBottom: 'none',
-  borderTop: 'none',
-  borderLeft: 'none',
-}))
-
 const PageSidebar = styled('div', {
   name: 'Page',
   slot: 'sidebar',
@@ -178,69 +131,9 @@ const PageSidebar = styled('div', {
   },
 }))
 
-const PageBreadcrumbsWithNavigation = styled('div')(({theme}) => ({
+const PageContentWithSidebar = styled('div')(() => ({
   display: 'flex',
-  flexDirection: 'row',
-  gap: theme.spacing(2),
-  padding: theme.spacing(1),
-  paddingLeft: theme.spacing(2),
-  borderBottom: `1px solid ${theme.palette.divider}`,
-  alignItems: 'center',
-  '&>.MuiIconButton-root:first-of-type': {
-    marginLeft: '-6px',
-  },
-}))
-
-const PageContentWithSidebar = styled('div')(({theme}) => ({
-  display: 'flex',
-  flexDirection: 'row',
-  [theme.breakpoints.down('md')]: {
-    flexDirection: 'column',
-  },
-  gap: theme.spacing(4),
-  paddingBottom: theme.spacing(2),
-}))
-
-const PageContent = styled('div', {
-  name: 'Page',
-  slot: 'content',
-})(({theme}) => ({
-  flexGrow: 1,
-  width: '100%',
-  paddingLeft: theme.spacing(3),
-  paddingRight: theme.spacing(3),
-}))
-
-const PageTitleRoot = styled('div', {
-  name: 'Page',
-  slot: 'titleRoot',
-})(({theme}) => ({
-  marginTop: theme.spacing(0),
-  marginBottom: theme.spacing(1),
-}))
-
-const PageTitleHeader = styled('div', {
-  name: 'Page',
-  slot: 'titleHeader',
-})(({theme}) => ({
-  display: 'flex',
-  flexDirection: 'row',
-  alignItems: 'center',
-  gap: theme.spacing(2),
-}))
-
-const PageTitleTitle = styled('div', {
-  name: 'Page',
-  slot: 'titleTitle',
-})({flexGrow: 1})
-
-const PageTitleActions = styled('div', {
-  name: 'Page',
-  slot: 'titleActions',
-})(({theme}) => ({
-  display: 'flex',
-  flexDirection: 'row',
-  gap: theme.spacing(2),
+  flexDirection: 'column',
 }))
 
 const PageRoot = styled('div', {
@@ -269,65 +162,10 @@ function PageFooter({children}: PropsWithChildren) {
   )
 }
 
-export interface PageTitleProps {
-  /** The subtitle of the page or part of the page, shown below the title. */
-  subtitle?: string | ReactNode
-  /** The title of the page or part of the page. */
-  title?: string | ReactNode
-  /** Additional actions shown right of the title */
-  actions?: ReactNode | ReactNode[]
-  /** If this title should be sticke and let the content scroll under it */
-  sticky?: boolean
-  /** The variant to apply to the page title */
-  variant?: TypographyOwnProps['variant']
-}
-
-/**
- * Component that creates a page title with subtitle. Can be used multiple times
- * on a `Page` to create multiple titles.
- */
-export function PageTitle({
-  children,
-  subtitle,
-  title,
-  actions,
-  variant = 'h1',
-  sx = [],
-}: PropsWithChildren & PageTitleProps & SxProps) {
-  return (
-    <PageTitleRoot sx={sx}>
-      <PageTitleHeader>
-        <PageTitleTitle>
-          {title ? (
-            <Typography variant={variant} color='primary'>
-              {title}
-            </Typography>
-          ) : (
-            children && (
-              <Typography variant={variant} color='primary'>
-                {children}
-              </Typography>
-            )
-          )}
-        </PageTitleTitle>
-        {actions && <PageTitleActions>{actions}</PageTitleActions>}
-      </PageTitleHeader>
-      {subtitle && <Typography color='text.secondary'>{subtitle}</Typography>}
-    </PageTitleRoot>
-  )
-}
-
 /**
  * The page props.
  */
-export interface PageProps
-  extends PropsWithChildren, Omit<PageTitleProps, 'variant'> {
-  /**
-   * Additional *responsive* content that is displayed to the left. The navigation
-   * scrolls independently and is visible all the time or hidden in a drawer,
-   * depending on screen width.
-   */
-  navigation?: ReactNode
+export interface PageProps extends PropsWithChildren {
   /**
    * Additional responsive content that is displayed right to the page content
    * depending on screen width.
@@ -339,47 +177,37 @@ export interface PageProps
    */
   footer?: ReactNode
   /**
-   * Maximum width of the page. Set to 'unset' for unlimited width. */
-  maxWidth?: string | number
-  /**
    * The page content will fill all available vertical space
    */
-  fullheight?: boolean
+  fullHeight?: boolean
   /**
    * Disables the padding from the page content.
    */
   disablePadding?: boolean
   /**
-   * Disables the bottom border from the breadcrumbs.
-   */
-  disableBreadcrumbsBorder?: boolean
-  /**
    * The variant of the page layout. Can be 'page' or 'dialog'. Dialog pages
    * are used for selection dialogs and will not show the main menu.
    */
   variant?: 'page' | 'dialog'
+  /**
+   * The maximum width of the page content. Defaults to '1200px'.
+   */
+  maxWidth?: string | number
 }
 
 /**
- * Component that creates a page layout based on the passed content (`children`),
- * `navigation`, `sidebar` content, page `title`, `subtitle`, etc. Adds breadcrumbs and scroll aids.
+ * Component that creates a page layout based on the passed content (`children`)
+ * and `sidebar` content. Adds breadcrumbs and scroll aids.
  * Creates consistent layout for all pages in the app.
- *
- * Exposed classes that can be used for styling the component:
- *   Page-navigation: the direct container for the passed `navigation` elements.
  */
 export default function Page({
-  navigation,
   sidebar,
   footer,
-  fullheight,
-  maxWidth = '1200px',
+  fullHeight,
   disablePadding,
-  disableBreadcrumbsBorder,
   children,
-  title,
-  subtitle,
   variant = 'page',
+  maxWidth = '1280px',
   sx = [],
 }: PageProps & SxProps) {
   const theme = useTheme()
@@ -398,23 +226,7 @@ export default function Page({
           onClose={handleCloseNavigation}
         >
           <MainMenu />
-          <Box
-            sx={{
-              maxWidth: 'calc(100% - 64px)', // this compensates for the collapsed main menu
-            }}
-          >
-            {navigation}
-          </Box>
         </PageNavigationDrawer>
-      )}
-      {!isSmallScreen && (
-        <>
-          {navigation && (
-            <PageNavigationColumn className={classes.navigationColumn}>
-              {navigation}
-            </PageNavigationColumn>
-          )}
-        </>
       )}
       <Box
         sx={{
@@ -424,46 +236,24 @@ export default function Page({
           minWidth: 0,
         }}
       >
-        <PageBreadcrumbsWithNavigation
-          sx={disableBreadcrumbsBorder ? {borderBottom: 'none'} : {}}
-        >
-          {isSmallScreen && variant === 'page' && (
-            <Button
-              data-testid='navigation-button'
-              color='primary'
-              size='small'
-              variant='outlined'
-              onClick={handleOpenNavigation}
-            >
-              <MenuIcon sx={{height: '28px', width: '16px'}} />
-            </Button>
-          )}
-          <Breadcrumbs />
-        </PageBreadcrumbsWithNavigation>
-        <PageScrollableContent
+        <PageBreadcrumbs
           maxWidth={maxWidth}
-          fullheight={fullheight}
-          navigation={!!navigation}
+          onOpenNavigation={handleOpenNavigation}
+          showNavigation={isSmallScreen}
+        />
+        <PageScrollableContent
+          fullHeight={fullHeight}
           footer={footer}
+          maxWidth={maxWidth}
         >
           <PageContentWithSidebar
             sx={{
-              flex: fullheight ? '1 1 auto' : undefined,
+              flex: fullHeight ? '1 1 auto' : undefined,
               minHeight: 0,
               paddingBottom: disablePadding ? 0 : undefined,
             }}
           >
-            <PageContent
-              className={classes.content}
-              sx={{
-                paddingTop: disablePadding ? 0 : theme.spacing(1),
-                paddingLeft: disablePadding ? 0 : theme.spacing(2.5),
-                paddingRight: disablePadding ? 0 : theme.spacing(2.5),
-              }}
-            >
-              {title && <PageTitle title={title} subtitle={subtitle} />}
-              {children}
-            </PageContent>
+            {children}
             {sidebar && <PageSidebar>{sidebar}</PageSidebar>}
           </PageContentWithSidebar>
         </PageScrollableContent>

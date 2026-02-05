@@ -1,13 +1,4 @@
-import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  IconButton,
-  MenuItem,
-  Select,
-  Typography,
-} from '@mui/material'
+import {Box, IconButton, MenuItem, Select} from '@mui/material'
 import {
   MRT_Row,
   MRT_TableState,
@@ -15,19 +6,15 @@ import {
   createMRTColumnHelper,
   useMaterialReactTable,
 } from 'material-react-table'
-import React, {useCallback, useMemo, useState} from 'react'
+import {useCallback, useMemo} from 'react'
 
 import {GraphUserResponse, RestUserGroup} from '../../models/groupTypes'
 import {
   UploadMemberRole,
   uploadMemberRoleOptions,
 } from '../../models/uploadTypes'
-import SearchField from '../misc/SearchField'
 import {DeleteIcon, GroupIcon, PersonIcon} from '../misc/icons'
-import {TableActions} from '../table/TableActions'
 import {getDefaultMRTOptions} from '../table/tableOptions'
-import AddGroupDialog from './AddGroupDialog'
-import AddUserDialog from './AddUserDialog'
 
 export interface CollaboratorRow {
   id: string
@@ -39,7 +26,7 @@ export interface CollaboratorRow {
   group?: RestUserGroup
 }
 
-export type AccessControlProps = {
+export type CollaboratorsProps = {
   users: {role: UploadMemberRole; info: GraphUserResponse}[]
   groups: {role: UploadMemberRole; info: RestUserGroup}[]
   onUsersChanged: (
@@ -50,16 +37,12 @@ export type AccessControlProps = {
   ) => void
 }
 
-export default function AccessControl({
+export default function Collaborators({
   users,
   groups,
   onUsersChanged,
   onGroupsChanged,
-}: AccessControlProps) {
-  const [openUserDialog, setOpenUserDialog] = useState(false)
-  const [openGroupDialog, setOpenGroupDialog] = useState(false)
-  const [globalFilter, setGlobalFilter] = useState('')
-
+}: CollaboratorsProps) {
   const data: CollaboratorRow[] = useMemo(() => {
     const userRows: CollaboratorRow[] = users.map((u) => ({
       id: u.info.user_id ?? crypto.randomUUID(),
@@ -114,26 +97,6 @@ export default function AccessControl({
       )
     },
     [groups, onGroupsChanged],
-  )
-
-  const handleMemberAdded = useCallback(
-    (newMember: {role?: UploadMemberRole; info: GraphUserResponse}) => {
-      onUsersChanged([
-        ...users,
-        newMember as {role: UploadMemberRole; info: GraphUserResponse},
-      ])
-    },
-    [onUsersChanged, users],
-  )
-
-  const handleGroupAdded = useCallback(
-    (newGroup: {role?: UploadMemberRole; info: RestUserGroup}) => {
-      onGroupsChanged([
-        ...groups,
-        newGroup as {role: UploadMemberRole; info: RestUserGroup},
-      ])
-    },
-    [onGroupsChanged, groups],
   )
 
   const columnHelper = createMRTColumnHelper<CollaboratorRow>()
@@ -267,6 +230,7 @@ export default function AccessControl({
     () => ({
       density: 'compact',
       pagination: {pageIndex: 0, pageSize: 25},
+      showGlobalFilter: true,
     }),
     [],
   )
@@ -276,9 +240,6 @@ export default function AccessControl({
     columns,
     data,
     initialState,
-    state: {
-      globalFilter,
-    },
     enableEditing: false,
     enableColumnOrdering: false,
     enableStickyHeader: true,
@@ -291,54 +252,5 @@ export default function AccessControl({
     },
   })
 
-  return (
-    <Card>
-      <CardContent>
-        <TableActions
-          title={<Typography variant='h2'>Collaborators</Typography>}
-          search={
-            <SearchField
-              placeholder='Search collaborators'
-              value={globalFilter}
-              onChange={(event) => setGlobalFilter(event.target.value)}
-              onClear={() => setGlobalFilter('')}
-            />
-          }
-          primaryActions={
-            <>
-              <Button
-                variant='contained'
-                onClick={() => setOpenUserDialog(true)}
-                startIcon={<PersonIcon />}
-              >
-                Add User
-              </Button>
-              <Button
-                variant='contained'
-                onClick={() => setOpenGroupDialog(true)}
-                startIcon={<GroupIcon />}
-              >
-                Add Group
-              </Button>
-            </>
-          }
-        ></TableActions>
-        <MaterialReactTable table={table} />
-        <AddUserDialog
-          open={openUserDialog}
-          onClose={() => setOpenUserDialog(false)}
-          onUserSelected={handleMemberAdded}
-          existingUsers={users.map((user) => user.info)}
-          roleOptions={uploadMemberRoleOptions}
-          defaultRole='coauthor'
-        />
-        <AddGroupDialog
-          open={openGroupDialog}
-          onClose={() => setOpenGroupDialog(false)}
-          onGroupSelected={handleGroupAdded}
-          existingGroups={groups.map((group) => group.info)}
-        />
-      </CardContent>
-    </Card>
-  )
+  return <MaterialReactTable table={table} />
 }

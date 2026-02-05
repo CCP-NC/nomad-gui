@@ -410,17 +410,13 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
                 sx={{
                   alignItems: 'center',
                   display: 'flex',
-                  flexWrap: 'wrap-reverse',
                   justifyContent: 'flex-end',
                 }}
               >
                 {enableGlobalFilter && positionGlobalFilter === 'right' && (
                   <MRT_GlobalFilterTextField table={table} />
                 )}
-                <MRT_ToolbarInternalButtons
-                  table={table}
-                  sx={{width: '100%'}}
-                />
+                <MRT_ToolbarInternalButtons table={table} />
               </Box>
             ) : (
               enableGlobalFilter &&

@@ -19,6 +19,7 @@ import { Route as AppsIndexRouteImport } from './routes/apps/index'
 import { Route as ActionsIndexRouteImport } from './routes/actions/index'
 import { Route as UsersUserIdRouteImport } from './routes/users/$userId'
 import { Route as SettingsTokensRouteImport } from './routes/settings/tokens'
+import { Route as SettingsProfileRouteImport } from './routes/settings/profile'
 import { Route as SettingsAppearanceRouteImport } from './routes/settings/appearance'
 import { Route as ProjectsProjectIdRouteImport } from './routes/projects/$projectId'
 import { Route as GroupsGroupIdRouteImport } from './routes/groups/$groupId'
@@ -28,9 +29,15 @@ import { Route as ProjectsProjectIdIndexRouteImport } from './routes/projects/$p
 import { Route as AppsAppPathIndexRouteImport } from './routes/apps/$appPath.index'
 import { Route as ProjectsProjectIdSettingsRouteImport } from './routes/projects/$projectId/settings'
 import { Route as AppsAppPathEntryIdRouteImport } from './routes/apps/$appPath/$entryId'
+import { Route as ProjectsProjectIdSettingsIndexRouteImport } from './routes/projects/$projectId/settings/index'
 import { Route as ProjectsProjectIdEntriesIndexRouteImport } from './routes/projects/$projectId/entries.index'
 import { Route as AppsAppPathEntryIdIndexRouteImport } from './routes/apps/$appPath/$entryId/index'
 import { Route as ProjectsProjectIdEntriesEntryIdRouteImport } from './routes/projects/$projectId_/entries/$entryId'
+import { Route as ProjectsProjectIdSettingsVisibilityRouteImport } from './routes/projects/$projectId/settings/visibility'
+import { Route as ProjectsProjectIdSettingsTransferRouteImport } from './routes/projects/$projectId/settings/transfer'
+import { Route as ProjectsProjectIdSettingsDeleteRouteImport } from './routes/projects/$projectId/settings/delete'
+import { Route as ProjectsProjectIdSettingsCollaboratorsRouteImport } from './routes/projects/$projectId/settings/collaborators'
+import { Route as ProjectsProjectIdSettingsArchiveRouteImport } from './routes/projects/$projectId/settings/archive'
 import { Route as ProjectsProjectIdFilesSplatRouteImport } from './routes/projects/$projectId/files/$'
 import { Route as AppsAppPathEntryIdLogsRouteImport } from './routes/apps/$appPath/$entryId/logs'
 import { Route as ProjectsProjectIdEntriesEntryIdIndexRouteImport } from './routes/projects/$projectId_/entries/$entryId/index'
@@ -88,6 +95,11 @@ const SettingsTokensRoute = SettingsTokensRouteImport.update({
   path: '/tokens',
   getParentRoute: () => SettingsRoute,
 } as any)
+const SettingsProfileRoute = SettingsProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => SettingsRoute,
+} as any)
 const SettingsAppearanceRoute = SettingsAppearanceRouteImport.update({
   id: '/appearance',
   path: '/appearance',
@@ -134,6 +146,12 @@ const AppsAppPathEntryIdRoute = AppsAppPathEntryIdRouteImport.update({
   path: '/apps/$appPath/$entryId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProjectsProjectIdSettingsIndexRoute =
+  ProjectsProjectIdSettingsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => ProjectsProjectIdSettingsRoute,
+  } as any)
 const ProjectsProjectIdEntriesIndexRoute =
   ProjectsProjectIdEntriesIndexRouteImport.update({
     id: '/entries/',
@@ -150,6 +168,36 @@ const ProjectsProjectIdEntriesEntryIdRoute =
     id: '/projects/$projectId_/entries/$entryId',
     path: '/projects/$projectId/entries/$entryId',
     getParentRoute: () => rootRouteImport,
+  } as any)
+const ProjectsProjectIdSettingsVisibilityRoute =
+  ProjectsProjectIdSettingsVisibilityRouteImport.update({
+    id: '/visibility',
+    path: '/visibility',
+    getParentRoute: () => ProjectsProjectIdSettingsRoute,
+  } as any)
+const ProjectsProjectIdSettingsTransferRoute =
+  ProjectsProjectIdSettingsTransferRouteImport.update({
+    id: '/transfer',
+    path: '/transfer',
+    getParentRoute: () => ProjectsProjectIdSettingsRoute,
+  } as any)
+const ProjectsProjectIdSettingsDeleteRoute =
+  ProjectsProjectIdSettingsDeleteRouteImport.update({
+    id: '/delete',
+    path: '/delete',
+    getParentRoute: () => ProjectsProjectIdSettingsRoute,
+  } as any)
+const ProjectsProjectIdSettingsCollaboratorsRoute =
+  ProjectsProjectIdSettingsCollaboratorsRouteImport.update({
+    id: '/collaborators',
+    path: '/collaborators',
+    getParentRoute: () => ProjectsProjectIdSettingsRoute,
+  } as any)
+const ProjectsProjectIdSettingsArchiveRoute =
+  ProjectsProjectIdSettingsArchiveRouteImport.update({
+    id: '/archive',
+    path: '/archive',
+    getParentRoute: () => ProjectsProjectIdSettingsRoute,
   } as any)
 const ProjectsProjectIdFilesSplatRoute =
   ProjectsProjectIdFilesSplatRouteImport.update({
@@ -196,6 +244,7 @@ export interface FileRoutesByFullPath {
   '/groups/$groupId': typeof GroupsGroupIdRoute
   '/projects/$projectId': typeof ProjectsProjectIdRouteWithChildren
   '/settings/appearance': typeof SettingsAppearanceRoute
+  '/settings/profile': typeof SettingsProfileRoute
   '/settings/tokens': typeof SettingsTokensRoute
   '/users/$userId': typeof UsersUserIdRoute
   '/actions': typeof ActionsIndexRoute
@@ -204,14 +253,20 @@ export interface FileRoutesByFullPath {
   '/projects': typeof ProjectsIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/apps/$appPath/$entryId': typeof AppsAppPathEntryIdRouteWithChildren
-  '/projects/$projectId/settings': typeof ProjectsProjectIdSettingsRoute
+  '/projects/$projectId/settings': typeof ProjectsProjectIdSettingsRouteWithChildren
   '/apps/$appPath': typeof AppsAppPathIndexRoute
   '/projects/$projectId/': typeof ProjectsProjectIdIndexRoute
   '/apps/$appPath/$entryId/logs': typeof AppsAppPathEntryIdLogsRoute
   '/projects/$projectId/files/$': typeof ProjectsProjectIdFilesSplatRoute
+  '/projects/$projectId/settings/archive': typeof ProjectsProjectIdSettingsArchiveRoute
+  '/projects/$projectId/settings/collaborators': typeof ProjectsProjectIdSettingsCollaboratorsRoute
+  '/projects/$projectId/settings/delete': typeof ProjectsProjectIdSettingsDeleteRoute
+  '/projects/$projectId/settings/transfer': typeof ProjectsProjectIdSettingsTransferRoute
+  '/projects/$projectId/settings/visibility': typeof ProjectsProjectIdSettingsVisibilityRoute
   '/projects/$projectId/entries/$entryId': typeof ProjectsProjectIdEntriesEntryIdRouteWithChildren
   '/apps/$appPath/$entryId/': typeof AppsAppPathEntryIdIndexRoute
   '/projects/$projectId/entries': typeof ProjectsProjectIdEntriesIndexRoute
+  '/projects/$projectId/settings/': typeof ProjectsProjectIdSettingsIndexRoute
   '/apps/$appPath/$entryId/archive/$': typeof AppsAppPathEntryIdArchiveSplatRoute
   '/projects/$projectId/entries/$entryId/logs': typeof ProjectsProjectIdEntriesEntryIdLogsRoute
   '/projects/$projectId/entries/$entryId/': typeof ProjectsProjectIdEntriesEntryIdIndexRoute
@@ -224,6 +279,7 @@ export interface FileRoutesByTo {
   '/actions/new': typeof ActionsNewRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
+  '/settings/profile': typeof SettingsProfileRoute
   '/settings/tokens': typeof SettingsTokensRoute
   '/users/$userId': typeof UsersUserIdRoute
   '/actions': typeof ActionsIndexRoute
@@ -231,13 +287,18 @@ export interface FileRoutesByTo {
   '/groups': typeof GroupsIndexRoute
   '/projects': typeof ProjectsIndexRoute
   '/settings': typeof SettingsIndexRoute
-  '/projects/$projectId/settings': typeof ProjectsProjectIdSettingsRoute
   '/apps/$appPath': typeof AppsAppPathIndexRoute
   '/projects/$projectId': typeof ProjectsProjectIdIndexRoute
   '/apps/$appPath/$entryId/logs': typeof AppsAppPathEntryIdLogsRoute
   '/projects/$projectId/files/$': typeof ProjectsProjectIdFilesSplatRoute
+  '/projects/$projectId/settings/archive': typeof ProjectsProjectIdSettingsArchiveRoute
+  '/projects/$projectId/settings/collaborators': typeof ProjectsProjectIdSettingsCollaboratorsRoute
+  '/projects/$projectId/settings/delete': typeof ProjectsProjectIdSettingsDeleteRoute
+  '/projects/$projectId/settings/transfer': typeof ProjectsProjectIdSettingsTransferRoute
+  '/projects/$projectId/settings/visibility': typeof ProjectsProjectIdSettingsVisibilityRoute
   '/apps/$appPath/$entryId': typeof AppsAppPathEntryIdIndexRoute
   '/projects/$projectId/entries': typeof ProjectsProjectIdEntriesIndexRoute
+  '/projects/$projectId/settings': typeof ProjectsProjectIdSettingsIndexRoute
   '/apps/$appPath/$entryId/archive/$': typeof AppsAppPathEntryIdArchiveSplatRoute
   '/projects/$projectId/entries/$entryId/logs': typeof ProjectsProjectIdEntriesEntryIdLogsRoute
   '/projects/$projectId/entries/$entryId': typeof ProjectsProjectIdEntriesEntryIdIndexRoute
@@ -253,6 +314,7 @@ export interface FileRoutesById {
   '/groups/$groupId': typeof GroupsGroupIdRoute
   '/projects/$projectId': typeof ProjectsProjectIdRouteWithChildren
   '/settings/appearance': typeof SettingsAppearanceRoute
+  '/settings/profile': typeof SettingsProfileRoute
   '/settings/tokens': typeof SettingsTokensRoute
   '/users/$userId': typeof UsersUserIdRoute
   '/actions/': typeof ActionsIndexRoute
@@ -261,14 +323,20 @@ export interface FileRoutesById {
   '/projects/': typeof ProjectsIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/apps/$appPath/$entryId': typeof AppsAppPathEntryIdRouteWithChildren
-  '/projects/$projectId/settings': typeof ProjectsProjectIdSettingsRoute
+  '/projects/$projectId/settings': typeof ProjectsProjectIdSettingsRouteWithChildren
   '/apps/$appPath/': typeof AppsAppPathIndexRoute
   '/projects/$projectId/': typeof ProjectsProjectIdIndexRoute
   '/apps/$appPath/$entryId/logs': typeof AppsAppPathEntryIdLogsRoute
   '/projects/$projectId/files/$': typeof ProjectsProjectIdFilesSplatRoute
+  '/projects/$projectId/settings/archive': typeof ProjectsProjectIdSettingsArchiveRoute
+  '/projects/$projectId/settings/collaborators': typeof ProjectsProjectIdSettingsCollaboratorsRoute
+  '/projects/$projectId/settings/delete': typeof ProjectsProjectIdSettingsDeleteRoute
+  '/projects/$projectId/settings/transfer': typeof ProjectsProjectIdSettingsTransferRoute
+  '/projects/$projectId/settings/visibility': typeof ProjectsProjectIdSettingsVisibilityRoute
   '/projects/$projectId_/entries/$entryId': typeof ProjectsProjectIdEntriesEntryIdRouteWithChildren
   '/apps/$appPath/$entryId/': typeof AppsAppPathEntryIdIndexRoute
   '/projects/$projectId/entries/': typeof ProjectsProjectIdEntriesIndexRoute
+  '/projects/$projectId/settings/': typeof ProjectsProjectIdSettingsIndexRoute
   '/apps/$appPath/$entryId/archive/$': typeof AppsAppPathEntryIdArchiveSplatRoute
   '/projects/$projectId_/entries/$entryId/logs': typeof ProjectsProjectIdEntriesEntryIdLogsRoute
   '/projects/$projectId_/entries/$entryId/': typeof ProjectsProjectIdEntriesEntryIdIndexRoute
@@ -285,6 +353,7 @@ export interface FileRouteTypes {
     | '/groups/$groupId'
     | '/projects/$projectId'
     | '/settings/appearance'
+    | '/settings/profile'
     | '/settings/tokens'
     | '/users/$userId'
     | '/actions'
@@ -298,9 +367,15 @@ export interface FileRouteTypes {
     | '/projects/$projectId/'
     | '/apps/$appPath/$entryId/logs'
     | '/projects/$projectId/files/$'
+    | '/projects/$projectId/settings/archive'
+    | '/projects/$projectId/settings/collaborators'
+    | '/projects/$projectId/settings/delete'
+    | '/projects/$projectId/settings/transfer'
+    | '/projects/$projectId/settings/visibility'
     | '/projects/$projectId/entries/$entryId'
     | '/apps/$appPath/$entryId/'
     | '/projects/$projectId/entries'
+    | '/projects/$projectId/settings/'
     | '/apps/$appPath/$entryId/archive/$'
     | '/projects/$projectId/entries/$entryId/logs'
     | '/projects/$projectId/entries/$entryId/'
@@ -313,6 +388,7 @@ export interface FileRouteTypes {
     | '/actions/new'
     | '/groups/$groupId'
     | '/settings/appearance'
+    | '/settings/profile'
     | '/settings/tokens'
     | '/users/$userId'
     | '/actions'
@@ -320,13 +396,18 @@ export interface FileRouteTypes {
     | '/groups'
     | '/projects'
     | '/settings'
-    | '/projects/$projectId/settings'
     | '/apps/$appPath'
     | '/projects/$projectId'
     | '/apps/$appPath/$entryId/logs'
     | '/projects/$projectId/files/$'
+    | '/projects/$projectId/settings/archive'
+    | '/projects/$projectId/settings/collaborators'
+    | '/projects/$projectId/settings/delete'
+    | '/projects/$projectId/settings/transfer'
+    | '/projects/$projectId/settings/visibility'
     | '/apps/$appPath/$entryId'
     | '/projects/$projectId/entries'
+    | '/projects/$projectId/settings'
     | '/apps/$appPath/$entryId/archive/$'
     | '/projects/$projectId/entries/$entryId/logs'
     | '/projects/$projectId/entries/$entryId'
@@ -341,6 +422,7 @@ export interface FileRouteTypes {
     | '/groups/$groupId'
     | '/projects/$projectId'
     | '/settings/appearance'
+    | '/settings/profile'
     | '/settings/tokens'
     | '/users/$userId'
     | '/actions/'
@@ -354,9 +436,15 @@ export interface FileRouteTypes {
     | '/projects/$projectId/'
     | '/apps/$appPath/$entryId/logs'
     | '/projects/$projectId/files/$'
+    | '/projects/$projectId/settings/archive'
+    | '/projects/$projectId/settings/collaborators'
+    | '/projects/$projectId/settings/delete'
+    | '/projects/$projectId/settings/transfer'
+    | '/projects/$projectId/settings/visibility'
     | '/projects/$projectId_/entries/$entryId'
     | '/apps/$appPath/$entryId/'
     | '/projects/$projectId/entries/'
+    | '/projects/$projectId/settings/'
     | '/apps/$appPath/$entryId/archive/$'
     | '/projects/$projectId_/entries/$entryId/logs'
     | '/projects/$projectId_/entries/$entryId/'
@@ -453,6 +541,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsTokensRouteImport
       parentRoute: typeof SettingsRoute
     }
+    '/settings/profile': {
+      id: '/settings/profile'
+      path: '/profile'
+      fullPath: '/settings/profile'
+      preLoaderRoute: typeof SettingsProfileRouteImport
+      parentRoute: typeof SettingsRoute
+    }
     '/settings/appearance': {
       id: '/settings/appearance'
       path: '/appearance'
@@ -516,6 +611,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppsAppPathEntryIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/projects/$projectId/settings/': {
+      id: '/projects/$projectId/settings/'
+      path: '/'
+      fullPath: '/projects/$projectId/settings/'
+      preLoaderRoute: typeof ProjectsProjectIdSettingsIndexRouteImport
+      parentRoute: typeof ProjectsProjectIdSettingsRoute
+    }
     '/projects/$projectId/entries/': {
       id: '/projects/$projectId/entries/'
       path: '/entries'
@@ -536,6 +638,41 @@ declare module '@tanstack/react-router' {
       fullPath: '/projects/$projectId/entries/$entryId'
       preLoaderRoute: typeof ProjectsProjectIdEntriesEntryIdRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/projects/$projectId/settings/visibility': {
+      id: '/projects/$projectId/settings/visibility'
+      path: '/visibility'
+      fullPath: '/projects/$projectId/settings/visibility'
+      preLoaderRoute: typeof ProjectsProjectIdSettingsVisibilityRouteImport
+      parentRoute: typeof ProjectsProjectIdSettingsRoute
+    }
+    '/projects/$projectId/settings/transfer': {
+      id: '/projects/$projectId/settings/transfer'
+      path: '/transfer'
+      fullPath: '/projects/$projectId/settings/transfer'
+      preLoaderRoute: typeof ProjectsProjectIdSettingsTransferRouteImport
+      parentRoute: typeof ProjectsProjectIdSettingsRoute
+    }
+    '/projects/$projectId/settings/delete': {
+      id: '/projects/$projectId/settings/delete'
+      path: '/delete'
+      fullPath: '/projects/$projectId/settings/delete'
+      preLoaderRoute: typeof ProjectsProjectIdSettingsDeleteRouteImport
+      parentRoute: typeof ProjectsProjectIdSettingsRoute
+    }
+    '/projects/$projectId/settings/collaborators': {
+      id: '/projects/$projectId/settings/collaborators'
+      path: '/collaborators'
+      fullPath: '/projects/$projectId/settings/collaborators'
+      preLoaderRoute: typeof ProjectsProjectIdSettingsCollaboratorsRouteImport
+      parentRoute: typeof ProjectsProjectIdSettingsRoute
+    }
+    '/projects/$projectId/settings/archive': {
+      id: '/projects/$projectId/settings/archive'
+      path: '/archive'
+      fullPath: '/projects/$projectId/settings/archive'
+      preLoaderRoute: typeof ProjectsProjectIdSettingsArchiveRouteImport
+      parentRoute: typeof ProjectsProjectIdSettingsRoute
     }
     '/projects/$projectId/files/$': {
       id: '/projects/$projectId/files/$'
@@ -584,12 +721,14 @@ declare module '@tanstack/react-router' {
 
 interface SettingsRouteChildren {
   SettingsAppearanceRoute: typeof SettingsAppearanceRoute
+  SettingsProfileRoute: typeof SettingsProfileRoute
   SettingsTokensRoute: typeof SettingsTokensRoute
   SettingsIndexRoute: typeof SettingsIndexRoute
 }
 
 const SettingsRouteChildren: SettingsRouteChildren = {
   SettingsAppearanceRoute: SettingsAppearanceRoute,
+  SettingsProfileRoute: SettingsProfileRoute,
   SettingsTokensRoute: SettingsTokensRoute,
   SettingsIndexRoute: SettingsIndexRoute,
 }
@@ -598,15 +737,43 @@ const SettingsRouteWithChildren = SettingsRoute._addFileChildren(
   SettingsRouteChildren,
 )
 
+interface ProjectsProjectIdSettingsRouteChildren {
+  ProjectsProjectIdSettingsArchiveRoute: typeof ProjectsProjectIdSettingsArchiveRoute
+  ProjectsProjectIdSettingsCollaboratorsRoute: typeof ProjectsProjectIdSettingsCollaboratorsRoute
+  ProjectsProjectIdSettingsDeleteRoute: typeof ProjectsProjectIdSettingsDeleteRoute
+  ProjectsProjectIdSettingsTransferRoute: typeof ProjectsProjectIdSettingsTransferRoute
+  ProjectsProjectIdSettingsVisibilityRoute: typeof ProjectsProjectIdSettingsVisibilityRoute
+  ProjectsProjectIdSettingsIndexRoute: typeof ProjectsProjectIdSettingsIndexRoute
+}
+
+const ProjectsProjectIdSettingsRouteChildren: ProjectsProjectIdSettingsRouteChildren =
+  {
+    ProjectsProjectIdSettingsArchiveRoute:
+      ProjectsProjectIdSettingsArchiveRoute,
+    ProjectsProjectIdSettingsCollaboratorsRoute:
+      ProjectsProjectIdSettingsCollaboratorsRoute,
+    ProjectsProjectIdSettingsDeleteRoute: ProjectsProjectIdSettingsDeleteRoute,
+    ProjectsProjectIdSettingsTransferRoute:
+      ProjectsProjectIdSettingsTransferRoute,
+    ProjectsProjectIdSettingsVisibilityRoute:
+      ProjectsProjectIdSettingsVisibilityRoute,
+    ProjectsProjectIdSettingsIndexRoute: ProjectsProjectIdSettingsIndexRoute,
+  }
+
+const ProjectsProjectIdSettingsRouteWithChildren =
+  ProjectsProjectIdSettingsRoute._addFileChildren(
+    ProjectsProjectIdSettingsRouteChildren,
+  )
+
 interface ProjectsProjectIdRouteChildren {
-  ProjectsProjectIdSettingsRoute: typeof ProjectsProjectIdSettingsRoute
+  ProjectsProjectIdSettingsRoute: typeof ProjectsProjectIdSettingsRouteWithChildren
   ProjectsProjectIdIndexRoute: typeof ProjectsProjectIdIndexRoute
   ProjectsProjectIdFilesSplatRoute: typeof ProjectsProjectIdFilesSplatRoute
   ProjectsProjectIdEntriesIndexRoute: typeof ProjectsProjectIdEntriesIndexRoute
 }
 
 const ProjectsProjectIdRouteChildren: ProjectsProjectIdRouteChildren = {
-  ProjectsProjectIdSettingsRoute: ProjectsProjectIdSettingsRoute,
+  ProjectsProjectIdSettingsRoute: ProjectsProjectIdSettingsRouteWithChildren,
   ProjectsProjectIdIndexRoute: ProjectsProjectIdIndexRoute,
   ProjectsProjectIdFilesSplatRoute: ProjectsProjectIdFilesSplatRoute,
   ProjectsProjectIdEntriesIndexRoute: ProjectsProjectIdEntriesIndexRoute,

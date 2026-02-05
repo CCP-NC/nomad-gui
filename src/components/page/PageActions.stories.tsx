@@ -3,11 +3,11 @@ import type {Meta, StoryObj} from '@storybook/react-vite'
 
 import SearchField from '../misc/SearchField'
 import {AddIcon, DownloadIcon, ReplayIcon} from '../misc/icons'
-import {TableActions} from './TableActions'
+import {PageActions} from './PageActions'
 
-const meta: Meta<typeof TableActions> = {
-  title: 'Components/Table/TableActions',
-  component: TableActions,
+const meta: Meta<typeof PageActions> = {
+  title: 'Components/Table/PageActions',
+  component: PageActions,
   parameters: {
     layout: 'padded',
   },

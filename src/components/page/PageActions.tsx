@@ -1,12 +1,14 @@
-import {Box, useTheme} from '@mui/material'
+import {Box, Typography, useTheme} from '@mui/material'
 import {isArray} from 'lodash-es'
 import {PropsWithChildren, ReactNode, useMemo} from 'react'
 
 import {SxProps} from '../../utils/types'
 
-interface TableActionProps extends PropsWithChildren {
+interface PageActionProps extends PropsWithChildren {
   /** Title for the actions. Can often replace the page title completely.*/
   title?: string | ReactNode
+  /** Icon for the actions.*/
+  icon?: ReactNode
   /** Primary actions shown on the left, e.g. create. */
   primaryActions?: ReactNode | ReactNode[]
   /** Search field. */
@@ -16,17 +18,18 @@ interface TableActionProps extends PropsWithChildren {
 }
 
 /**
- * Actions shown above a table. Automatically handles responsive layout for primary
+ * Actions shown in a page. Automatically handles responsive layout for primary
  * actions, secondary actions, and search field.
  */
-export function TableActions({
+export function PageActions({
+  icon,
   title,
   search,
   primaryActions,
   secondaryActions,
   children,
   sx = [],
-}: TableActionProps & SxProps) {
+}: PageActionProps & SxProps) {
   const theme = useTheme()
   const nPrimaryActions = useMemo(() => {
     if (!primaryActions) return 0
@@ -42,17 +45,29 @@ export function TableActions({
           flexDirection: 'row',
           alignItems: 'center',
           flexWrap: 'wrap',
-          mb: 2,
+          mt: 1.5,
+          mb: 1.5,
           gap: 1,
-          rowGap: 2,
+          rowGap: 1.5,
           columnGap: 1,
           ...sx,
         }}
       >
         {title && (
-          <Box sx={nPrimaryActions !== 0 ? {width: '100%'} : {}}>{title}</Box>
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 1,
+            }}
+          >
+            {icon}
+            <Typography variant='h3' color='primary'>
+              {title}
+            </Typography>
+          </Box>
         )}
-        {primaryActions || null}
         <Box sx={{flexGrow: 1}} />
         {search && (
           <Box
@@ -67,7 +82,8 @@ export function TableActions({
             {search}
           </Box>
         )}
-        {secondaryActions}
+        {secondaryActions || null}
+        {primaryActions || null}
       </Box>
     </>
   )

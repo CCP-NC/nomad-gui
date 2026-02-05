@@ -1,14 +1,16 @@
 import {Alert, Grid} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
-import {useMemo, useState} from 'react'
+import {useMemo} from 'react'
 import {memo} from 'react'
 
 import {getAppsQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
 import PinPlaceholder from '../../components/misc/PinPlaceholder'
-import SearchField from '../../components/misc/SearchField'
-import Page, {PageTitle} from '../../components/page/Page'
-import {TableActions} from '../../components/table/TableActions'
+import {AppIcon, PinIcon} from '../../components/misc/icons'
+import Page from '../../components/page/Page'
+import {PageActions} from '../../components/page/PageActions'
+import {PageContent} from '../../components/page/PageContent'
+import {PageHeader} from '../../components/page/PageHeader'
 import {AppModel} from '../../hooks/useApp'
 import usePinned from '../../hooks/usePinned'
 import AppCard from './AppCard'
@@ -42,7 +44,6 @@ const AppsPage = memo(function AppsPage() {
   const api = useApi()
   const {data, isPending, error} = useSuspenseQuery(getAppsQuery(api))
   const [pinnedAppIds, togglePinnedApp] = usePinned('apps')
-  const [globalFilter, setGlobalFilter] = useState<string>('')
 
   const appsArray = useMemo(() => Object.values(data || {}), [data])
   const pinnedAppsArray = useMemo(() => {
@@ -52,47 +53,43 @@ const AppsPage = memo(function AppsPage() {
 
   return (
     <Page>
-      <PageTitle subtitle='Apps are used to search NOMAD entries. Each app has a customized search interface targeting specific type of entries.'>
-        Apps
-      </PageTitle>
+      <PageHeader
+        value='Apps'
+        subtitle='Apps are used to search NOMAD entries. Each app has a customized search interface targeting specific type of entries.'
+      />
+      <PageContent>
+        {isPending ? null : (
+          <>
+            {error && <Alert severity='error'>{error.message}</Alert>}
 
-      {isPending ? null : (
-        <>
-          {error && <Alert severity='error'>{error.message}</Alert>}
-
-          <PageTitle variant='h2'>Pinned Apps</PageTitle>
-          {pinnedAppsArray.length === 0 ? (
-            <PinPlaceholder height={195} title='Pinned apps will appear here' />
-          ) : (
-            <PinnedApps
-              pinnedApps={pinnedAppsArray}
+            <PageActions
+              icon={<PinIcon color='primary' />}
+              title='Pinned Apps'
+            />
+            {pinnedAppsArray.length === 0 ? (
+              <PinPlaceholder
+                height={195}
+                title='Pinned apps will appear here'
+              />
+            ) : (
+              <PinnedApps
+                pinnedApps={pinnedAppsArray}
+                togglePinnedApp={togglePinnedApp}
+              />
+            )}
+            <PageActions
+              sx={{mt: 2}}
+              icon={<AppIcon color='primary' />}
+              title='All Apps'
+            />
+            <AppsTable
+              apps={appsArray}
+              pinnedAppIds={pinnedAppIds}
               togglePinnedApp={togglePinnedApp}
             />
-          )}
-          <TableActions
-            sx={{mt: 2}}
-            title={
-              <PageTitle variant='h2' sx={{mt: 0, mb: 0}}>
-                Available Apps
-              </PageTitle>
-            }
-            search={
-              <SearchField
-                placeholder='Search apps'
-                value={globalFilter}
-                onChange={(event) => setGlobalFilter(event.target.value)}
-                onClear={() => setGlobalFilter('')}
-              />
-            }
-          />
-          <AppsTable
-            apps={appsArray}
-            pinnedAppIds={pinnedAppIds}
-            togglePinnedApp={togglePinnedApp}
-            globalFilter={globalFilter}
-          />
-        </>
-      )}
+          </>
+        )}
+      </PageContent>
     </Page>
   )
 })

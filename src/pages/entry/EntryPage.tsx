@@ -1,28 +1,20 @@
-import {Divider} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
-import {
-  Link,
-  Outlet,
-  useLocation,
-  useParams,
-  useSearch,
-} from '@tanstack/react-router'
+import {Outlet, useParams, useSearch} from '@tanstack/react-router'
 import {useCallback, useEffect, useState} from 'react'
 
 import {getEntryQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
-import Nav from '../../components/navigation/Nav'
-import NavItem from '../../components/navigation/NavItem'
+import {
+  AppIcon,
+  FormatListBulletedIcon,
+  LogIcon,
+} from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
 import Page from '../../components/page/Page'
+import {PageHeader} from '../../components/page/PageHeader'
+import PageTabs, {PageTab} from '../../components/page/PageTabs'
 import {getMatchingLayouts, useLayouts} from '../../hooks/useLayout'
-import {DatasetResponse} from '../../models/graphResponseModels'
-import DatasetsNavAbout from '../dataset/DatasetsNavAbout'
 import {EntryContextProps, entryContext} from '../entry/EntryContext'
-import ProjectAccessNavAbout from '../project/ProjectAccessNavAbout'
-import ProjectNavAbout from '../project/ProjectNavAbout'
-import {EntryNavAbout} from './EntryNavAbout'
-import EntryProcessingNavAbout from './EntryProcessingNavAbout'
 
 export default function EntryPage() {
   const api = useApi()
@@ -31,15 +23,10 @@ export default function EntryPage() {
   const resource = appPath ? 'apps' : 'projects'
   const resourceId = appPath || `${projectId}/entries`
   const {preview} = useSearch({strict: false})
-  const location = useLocation()
-  const currentPath = location.pathname
   const basePath = `/${resource}/${resourceId}/${entryId}`
-  const isOverview = currentPath === basePath
   const archivePath = `${basePath}/archive`
-  const isArchive = currentPath.startsWith(archivePath)
   const logsPath = `${basePath}/logs`
-  const isLogs = currentPath.startsWith(logsPath)
-  const {pageVariant, isPage} = useSelect()
+  const {pageVariant} = useSelect()
   const layouts = useLayouts()
   const [entryContextData, setEntryContextData] = useState<EntryContextProps>()
 
@@ -71,71 +58,20 @@ export default function EntryPage() {
   // The page is only rendered once we have the entry context data. As this is a fast
   // operation, we don't need loading screens etc.
   if (!entryContextData) return null
-  const index = entryContextData.index
 
   return (
-    <Page
-      variant={pageVariant}
-      maxWidth='1400px'
-      navigation={
-        <Nav>
-          <NavItem container expandable expanded sx={{mx: 1}}>
-            {isPage && (
-              <NavItem
-                label='overview'
-                selected={isOverview}
-                highlighted={isOverview}
-                component={Link}
-                to={basePath}
-              />
-            )}
-            <NavItem
-              label='archive'
-              selected={isArchive}
-              highlighted={isArchive}
-              component={Link}
-              to={archivePath}
-            />
-            <NavItem
-              label='logs'
-              selected={isLogs}
-              highlighted={isLogs}
-              component={Link}
-              to={logsPath}
-            />
-          </NavItem>
-          <Divider />
-          <EntryNavAbout entry={index} />
-          <Divider />
-          <EntryProcessingNavAbout entry={index} />
-          <Divider />
-          <ProjectAccessNavAbout
-            project={{
-              published: index.published as boolean,
-              with_embargo: index.with_embargo as boolean,
-            }}
-          />
-          <Divider />
-          <ProjectNavAbout
-            project={{
-              upload_id: index.upload_id as string,
-              upload_name: index.upload_name as string,
-              upload_create_time: index.upload_create_time as string,
-              process_status: index.process_status as string,
-            }}
-          />
-          {(index.datasets as DatasetResponse[])?.length ? (
-            <>
-              <Divider />
-              <DatasetsNavAbout
-                datasets={index.datasets as DatasetResponse[]}
-              />
-            </>
-          ) : null}
-        </Nav>
-      }
-    >
+    <Page variant={pageVariant}>
       <entryContext.Provider value={entryContextData}>
+        <PageHeader value={data.entry_type as string} label='Entry type' />
+        <PageTabs>
+          <PageTab
+            href={basePath}
+            label='Overview'
+            icon={<FormatListBulletedIcon />}
+          />
+          <PageTab href={archivePath} label='Archive' icon={<AppIcon />} />
+          <PageTab href={logsPath} label='Logs' icon={<LogIcon />} />
+        </PageTabs>
         <Outlet />
       </entryContext.Provider>
     </Page>

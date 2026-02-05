@@ -4,33 +4,57 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # E2E testing
 
-## WARNING
+We use [Playwright]() for running and defining E2E tests. E2E tests have a much bigger
+overhead in the test startup than unit tests, so they should be designed in a way that
+each test covers relatively wide range of user interactions. Typically the "scope" of each
+E2E tests is a single page, but this is more of a rule-of-thumb.
 
-This page needs a major overhaul (list is non-exhaustive):
+## Test data setup
 
-- Bundle import was errorneous, needs to be fixed. Use `POST /uploads` for now.
-- Setting VITE_API_URL is missing.
-- How are `.env*` files supposed to be used?
-- Sourcing (`.env.local`) without `export` does not make sense here.
+TODO: Explain how the test data is prepared for each test.
 
-## Getting started
+## Running tests locally
 
-NOMAD GUI e2e testing uses the real nomad API server to make requests and fetch data.
+1. Build the docker image for the backend. The image is defined in `infra/Dockerfile`, and
+   it uses the latest `nomad-FAIR` image as hosted in GitLab as a base. Get the latest docker
+   image to use for the backend. You may require to use GitLab project access tokens or
+   personal acces tokens:
 
-1. Start the nomad-FAIR API server using `nomad admin run appworker.` Make sure to copy the `nomad.yaml` config file in
-   `nomad-gui/infra/nomad.yaml` to `nomad-FAIR` to use the correct config.
-2. At the moment, we rely on the `admin` user for interacting with the API without authentication, this is specified in the `nomad.yaml` mentioned earlier.
-3. This is temporary - use the old GUI to create and edit uploads and finally turn off the old GUI server
-4. Export the upload using `nomad admin uploads export-bundle [upload-id]`
-5. The export command should output a zip file, copy the zip file to `nomad-gui/infra/data` folder.
+   ```
+   docker login --username <username> gitlab-registry.mpcdf.mpg.de
+   <use token as password>
+   cd infra
+   docker build .
+   ```
 
-At this point we have all of the files required for e2e - testing.
+2. Boot up the infrastructure using the `infra/docker-compose.yaml` file:
 
-#### Connect the new GUI to the API server
+   ```
+   docker compose up
+   ```
 
-1. Create an `.env.local` file if it doesn't exist.
-2. set `VITE_USE_MOCKED_API=false` in the `env.local` file
-3. Load the env file `source .env.local`
-4. Start the new GUI server using `npm start`
+3. Configure front-end to use locally hosted config and metainfo files in `.env.local`:
 
-We should be able to view the upload we created earlier.
+   ```
+   VITE_METAINFO_FILE_URL='http://localhost:8000/nomad-oasis/gui/v2/metainfo.js'
+   VITE_CONFIG_FILE_URL='http://localhost:8000/nomad-oasis/gui/v2/config.js'
+   ```
+
+4. Run the front end locally:
+
+   ```
+   npm run start
+   ```
+
+5. Run playwright locally and define the API address to use:
+
+   ```
+   export E2E_API_URL='http://localhost:8000/nomad-oasis/api/v1'
+   npm run test:e2e -- --project=chromium                 # Run all tests in headless mode
+   npm run test:e2e -- --ui --project=chromium            # Run all tests in UI mode
+   npm run test:e2e -- <path-to-file> --project=chromium  # Run tests in a single file
+   ```
+
+## CI
+
+TODO: Explain the CI test setup.

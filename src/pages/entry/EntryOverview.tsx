@@ -1,19 +1,26 @@
-import {Alert} from '@mui/material'
-import {useParams, useSearch} from '@tanstack/react-router'
+import {Alert, Button} from '@mui/material'
+import {Link, useParams, useSearch} from '@tanstack/react-router'
 import {useEffect, useMemo, useRef, useState} from 'react'
 
 import useApi from '../../api/useApi'
 import ErrorMessage from '../../components/app/ErrorMessage'
+import EditRedo from '../../components/archive/EditRedo'
+import EditSave from '../../components/archive/EditSave'
+import EditUndo from '../../components/archive/EditUndo'
+import PreviewButton from '../../components/archive/PreviewButton'
 import useArchive from '../../components/archive/useArchive'
 import {calculateRequestFromLayout} from '../../components/editor/utils'
 import {LayoutItem} from '../../components/layout/Layout'
 import ErrorBoundary from '../../components/misc/ErrorBoundary'
+import {FileIcon, GoToIcon} from '../../components/misc/icons'
+import {PageActions} from '../../components/page/PageActions'
+import {PageContent} from '../../components/page/PageContent'
 import usePermissions from '../../hooks/usePermissions'
 import {MSectionRequest} from '../../models/graphRequestModels'
 import {EntryResponse, MSectionResponse} from '../../models/graphResponseModels'
 import useEntry from './EntryContext'
 import EntryDataEditor from './EntryDataEditor'
-import EntryPageTitle from './EntryPageTitle'
+import EntryLayoutSelector from './EntryLayoutSelector'
 
 function EntryOverviewEditor({
   layout,
@@ -86,6 +93,7 @@ export default function EntryOverview() {
   const {canWrite} = usePermissions()
   const {preview} = useSearch({strict: false})
   const {index, layout} = useEntry()
+  const mainfileUrl = `/projects/${index.upload_id}/files/${index.mainfile}`
   const writable =
     canWrite && !preview && index.parser_name === 'parsers/archive'
 
@@ -108,13 +116,33 @@ export default function EntryOverview() {
   }, [writable, layout])
 
   return (
-    <>
-      <EntryPageTitle
-        projectId={index.upload_id as string}
-        mainfile={index.mainfile as string}
-        writable={writable}
+    <PageContent>
+      <PageActions
+        icon={<FileIcon color='primary' />}
+        title='Entry overview'
+        secondaryActions={
+          <>
+            <EntryLayoutSelector />
+            {writable && (
+              <>
+                <PreviewButton />
+                <EditUndo />
+                <EditRedo />
+                <EditSave />
+              </>
+            )}
+            <Button
+              variant='contained'
+              component={Link}
+              to={mainfileUrl}
+              endIcon={<GoToIcon />}
+            >
+              Go to File
+            </Button>
+          </>
+        }
       />
       {pageContent}
-    </>
+    </PageContent>
   )
 }

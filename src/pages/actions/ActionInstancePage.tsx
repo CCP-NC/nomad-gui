@@ -5,7 +5,9 @@ import {getActionInstanceQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
 import ActionStopButton from '../../components/actions/ActionStopButton'
 import JsonViewer from '../../components/fileviewer/JsonViewer'
-import Page, {PageTitle} from '../../components/page/Page'
+import Page from '../../components/page/Page'
+import {PageContent} from '../../components/page/PageContent'
+import {PageHeader} from '../../components/page/PageHeader'
 import {ActionResponse} from '../../hooks/useActions'
 import {Route as actionInstanceRoute} from '../../routes/actions/$instanceId'
 import ActionInstanceMetadata from './ActionInstanceMetadata'
@@ -50,15 +52,17 @@ function ActionInstancePage() {
 
   return (
     <Page>
-      <Stack spacing={2} sx={{marginTop: 2}}>
-        <Stack direction='row' spacing={1} alignItems='center'>
-          <PageTitle>Action Instance: {instanceId}</PageTitle>
-          {data && (
-            <ActionStopButton instanceId={instanceId} status={data.status} />
-          )}
+      <PageHeader value={`Action Instance: ${instanceId}`} />
+      <PageContent>
+        <Stack spacing={2} sx={{marginTop: 2}}>
+          <Stack direction='row' spacing={1} alignItems='center'>
+            {data && (
+              <ActionStopButton instanceId={instanceId} status={data.status} />
+            )}
+          </Stack>
+          {data && <ActionInstanceData {...data} />}
         </Stack>
-        {data && <ActionInstanceData {...data} />}
-      </Stack>
+      </PageContent>
     </Page>
   )
 }

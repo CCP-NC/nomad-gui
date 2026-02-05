@@ -135,15 +135,14 @@ function SubSectionNavComponent({
             </IconButton>
           )
         }
-        sx={{my: -1}}
       >
         {(forceExpand || expanded) && (
           <Box
             sx={{
               display: 'flex',
               flexDirection: 'column',
-              gap: 2,
-              marginBottom: 1,
+              gap: 0,
+              marginBottom: 0,
             }}
           >
             {empty ? (
@@ -179,7 +178,6 @@ function SubSectionNavComponent({
                     )
                   }
                   sx={{
-                    my: -1,
                     '& .NavItem-button': {
                       paddingLeft: 5,
                     },
@@ -202,7 +200,6 @@ function SubSectionNavComponent({
       component={Link}
       to={`../${path}`}
       variant='wide'
-      sx={{my: -1}}
       actions={
         editable &&
         (value !== undefined ? (

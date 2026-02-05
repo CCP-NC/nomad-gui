@@ -1,4 +1,4 @@
-import {Card, CardContent, Typography} from '@mui/material'
+import {Card, CardContent} from '@mui/material'
 
 import {UserResponse} from '../../models/graphResponseModels'
 import Value from '../values/containers/Value'
@@ -13,7 +13,6 @@ export default function StatCard({user, showEmail = false}: UserCardProps) {
   return (
     <Card>
       <CardContent>
-        <Typography variant='h2'>User Profile</Typography>
         <Value label='ID' value={user.user_id}>
           <Text />
         </Value>

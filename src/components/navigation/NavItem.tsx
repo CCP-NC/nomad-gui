@@ -65,7 +65,7 @@ const NavItemButton = styled(ButtonBase, {
     alignItems: 'center',
     width: `100%`,
     boxSizing: 'border-box',
-    height: 40,
+    height: 35,
     paddingRight: theme.spacing(1),
     paddingLeft: theme.spacing(2),
     justifyContent: 'start',
@@ -132,7 +132,7 @@ const NavItemContent = styled(Collapse, {name: 'NavItem', slot: 'content'})(
       display: 'flex',
       flexDirection: 'column',
       gap: theme.spacing(1),
-      marginTop: theme.spacing(1),
+      marginTop: theme.spacing(0),
     },
   }),
 )

@@ -1,16 +1,18 @@
 import {Box, Grid} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
-import {useMemo, useState} from 'react'
+import {useMemo} from 'react'
 import {memo} from 'react'
 
 import useApi from '../../api/useApi'
 import PinPlaceholder from '../../components/misc/PinPlaceholder'
-import SearchField from '../../components/misc/SearchField'
+import {NORTHIcon, PinIcon} from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
 import {NorthToolCard} from '../../components/north/NorthToolCard'
 import ToolsTable from '../../components/north/ToolsTable'
-import Page, {PageTitle} from '../../components/page/Page'
-import {TableActions} from '../../components/table/TableActions'
+import Page from '../../components/page/Page'
+import {PageActions} from '../../components/page/PageActions'
+import {PageContent} from '../../components/page/PageContent'
+import {PageHeader} from '../../components/page/PageHeader'
 import {Tool, useNorthTools} from '../../hooks/useNorthTools'
 import usePinned from '../../hooks/usePinned'
 import {getNORTHQuery, useTools} from '../../hooks/useTools'
@@ -41,7 +43,6 @@ const NorthPage = memo(function NorthPage() {
   useNorthTools(tools)
   const {pageVariant} = useSelect()
   const {data: allTools} = useTools()
-  const [globalFilter, setGlobalFilter] = useState('')
   const [pinnedToolIds, togglePinnedTool] = usePinned('northTools')
 
   const toolsArray = useMemo(() => {
@@ -58,52 +59,40 @@ const NorthPage = memo(function NorthPage() {
   }, [pinnedToolIds, toolsArray])
 
   return (
-    <Page
-      variant={pageVariant}
-      title='NOMAD Remote Tools Hub (NORTH)'
-      subtitle='
-          NORTH allows you to run pre-configured applications directly on the
-          server. With NORTH you can access, analyze, and create data directly
-          in your projects, using your favorite tools, no setup required.
-        '
-    >
-      <PageTitle variant='h2' sx={{mt: 2}}>
-        Pinned Tools
-      </PageTitle>
-      {pinnedTools.length === 0 ? (
-        <PinPlaceholder height={195} title='Pinned tools will appear here' />
-      ) : (
-        <PinnedTools
-          pinnedTools={pinnedTools as Tool[]}
-          togglePinnedTool={togglePinnedTool}
-        />
-      )}
-
-      <TableActions
-        sx={{mt: 2}}
-        title={
-          <PageTitle variant='h2' sx={{mt: 0, mb: 0}}>
-            Available Tools
-          </PageTitle>
-        }
-        search={
-          <SearchField
-            placeholder='Search tools'
-            value={globalFilter}
-            onChange={(event) => setGlobalFilter(event.target.value)}
-            onClear={() => setGlobalFilter('')}
-          />
-        }
+    <Page variant={pageVariant}>
+      <PageHeader
+        value='NOMAD Remote Tools Hub (NORTH)'
+        subtitle='
+            NORTH allows you to run pre-configured applications directly on the
+            server. With NORTH you can access, analyze, and create data directly
+            in your projects, using your favorite tools, no setup required.
+          '
       />
+      <PageContent>
+        <PageActions icon={<PinIcon color='primary' />} title='Pinned Tools' />
+        {pinnedTools.length === 0 ? (
+          <PinPlaceholder height={195} title='Pinned tools will appear here' />
+        ) : (
+          <PinnedTools
+            pinnedTools={pinnedTools as Tool[]}
+            togglePinnedTool={togglePinnedTool}
+          />
+        )}
 
-      <Box sx={{mt: 2}}>
-        <ToolsTable
-          tools={toolsArray}
-          pinnedToolIds={pinnedToolIds}
-          togglePinnedTool={togglePinnedTool}
-          globalFilter={globalFilter}
+        <PageActions
+          sx={{mt: 2}}
+          icon={<NORTHIcon color='primary' />}
+          title='All Tools'
         />
-      </Box>
+
+        <Box sx={{mt: 2}}>
+          <ToolsTable
+            tools={toolsArray}
+            pinnedToolIds={pinnedToolIds}
+            togglePinnedTool={togglePinnedTool}
+          />
+        </Box>
+      </PageContent>
     </Page>
   )
 })

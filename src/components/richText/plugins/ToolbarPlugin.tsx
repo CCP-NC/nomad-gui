@@ -87,7 +87,7 @@ type ToolbarPluginProps = {
   withAlignments?: boolean
   withFontColor?: boolean
   withInsertNodes?: boolean
-  withTableActions?: boolean
+  withPageActions?: boolean
   actions?: React.ReactNode
 }
 
@@ -99,7 +99,7 @@ export default function ToolbarPlugin({
   withAlignments,
   withFontColor,
   withInsertNodes,
-  withTableActions,
+  withPageActions,
 }: ToolbarPluginProps) {
   const [editor] = useLexicalComposerContext()
   const [canUndo, setCanUndo] = useState(false)
@@ -303,7 +303,7 @@ export default function ToolbarPlugin({
       <BlockFormats editor={editor} blockType={blockType} />
       {blockType !== 'code' && (
         <>
-          {withFormats && !(rootType === 'table' && withTableActions) && (
+          {withFormats && !(rootType === 'table' && withPageActions) && (
             <ToolbarPanel collapsed={isSmall}>
               <Divider orientation='vertical' flexItem variant='middle' />
               <ToolbarPanel
@@ -355,7 +355,7 @@ export default function ToolbarPlugin({
               </ToolbarPanel>
             </ToolbarPanel>
           )}
-          {withTableActions && rootType === 'table' && (
+          {withPageActions && rootType === 'table' && (
             <ToolbarPanel collapsed={isMedium || isSmall}>
               <IconButton
                 onClick={() => {

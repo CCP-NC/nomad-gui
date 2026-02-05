@@ -1,11 +1,11 @@
 import {Card, CardContent, Typography} from '@mui/material'
 
-import {PageTitle} from '../../components/page/Page'
+import {PageActions} from '../../components/page/PageActions'
 
 export default function AppearanceSubpage() {
   return (
     <>
-      <PageTitle>Appearance</PageTitle>
+      <PageActions title='Appearance' />
       <Card>
         <CardContent>
           <Typography variant='h2'>[Theme switch placeholder]</Typography>

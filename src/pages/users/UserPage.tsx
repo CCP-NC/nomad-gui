@@ -5,8 +5,11 @@ import {useNavigate} from '@tanstack/react-router'
 import {getUserQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
 import UserCard from '../../components/cards/UserCard'
-import Page, {PageTitle} from '../../components/page/Page'
-import {TableActions} from '../../components/table/TableActions'
+import {ProfileIcon} from '../../components/misc/icons'
+import Page from '../../components/page/Page'
+import {PageActions} from '../../components/page/PageActions'
+import {PageContent} from '../../components/page/PageContent'
+import {PageHeader} from '../../components/page/PageHeader'
 import useAuth from '../../hooks/useAuth'
 import {Route as userRoute} from '../../routes/users/$userId'
 
@@ -25,11 +28,14 @@ export default function UserPage() {
 
   return (
     <Page>
-      <TableActions
-        title={<PageTitle>User: {data.name}</PageTitle>}
-        secondaryActions={[settingsLink]}
-      />
-      <UserCard user={data} />
+      <PageHeader label='User' value={data.name} actions={settingsLink} />
+      <PageContent>
+        <PageActions
+          icon={<ProfileIcon color='primary' />}
+          title='User Profile'
+        />
+        <UserCard user={data} />
+      </PageContent>
     </Page>
   )
 }

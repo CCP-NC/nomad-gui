@@ -83,6 +83,7 @@ export default function GroupsTable({data}: {data: GroupsTableData}) {
         navigate({to: data.group_id})
       }}
       columns={columns}
+      initialState={{showGlobalFilter: true}}
       data={data.data}
       pagination={data.pagination}
     />

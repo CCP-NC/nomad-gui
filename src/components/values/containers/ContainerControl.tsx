@@ -16,7 +16,7 @@ import ContainerProps, {ControlProps} from './ContainerProps'
 
 const LabelContainer = styled(Box)(({theme}) => ({
   position: 'absolute',
-  marginTop: theme.spacing(0.5),
+  marginTop: theme.spacing(0),
   height: theme.spacing(2),
   width: '100%',
   display: 'flex',

@@ -222,7 +222,9 @@ const Plot = React.memo(
           },
         }
         const cleanLayout = layout
-        delete cleanLayout.template
+        if (cleanLayout?.template) {
+          delete cleanLayout.template
+        }
         return mergeObjects(cleanLayout, defaultLayout)
       }, [layout, theme])
 

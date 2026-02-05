@@ -14,6 +14,7 @@ import {CreateNewFolderIcon} from '../../components/misc/icons'
 type Props = {
   projectId: string
   targetPath: string
+  disabled?: boolean
 }
 const ProjectFilesCreateNewFolder = forwardRef<HTMLButtonElement, Props>(
   function ProjectFilesCreateNewFolder(

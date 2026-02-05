@@ -11,9 +11,6 @@ const TransferProject = ({project}: TransferProjectProps) => {
   return (
     <Card>
       <CardContent>
-        <Typography variant='h2' sx={{mb: 2}}>
-          Transfer Project
-        </Typography>
         <Typography variant='body1'>
           This feature allows you to transfer a published project to an external
           deployment. The transferred project will remain published in the

@@ -28,9 +28,11 @@ import {CardSkeletons} from '../../components/cards/CardSkeletons'
 import StatCard from '../../components/cards/StatCard'
 import JsonViewer from '../../components/fileviewer/JsonViewer'
 import Markdown from '../../components/markdown/Markdown'
-import {ExpandMoreIcon} from '../../components/misc/icons'
+import {AppIcon, ExpandMoreIcon, ProjectIcon} from '../../components/misc/icons'
 import {RecentPage} from '../../components/navigation/RecentNav'
-import Page, {PageTitle} from '../../components/page/Page'
+import Page from '../../components/page/Page'
+import {PageActions} from '../../components/page/PageActions'
+import {PageContent} from '../../components/page/PageContent'
 import config from '../../config'
 import {useApps} from '../../hooks/useApp'
 import useAuth from '../../hooks/useAuth'
@@ -125,7 +127,10 @@ function RecentProjectsSection() {
 
   return (
     <>
-      <PageTitle title='Recent projects' variant='h2' sx={{mt: 3}} />
+      <PageActions
+        icon={<ProjectIcon color='primary' />}
+        title='Recent Projects'
+      />
       <CardGrid>
         {recentProjects.map((project, i) => (
           <ProjectCard key={i} project={project as unknown as Project} />
@@ -168,7 +173,7 @@ function PinnedAppsSection() {
 
   return (
     <>
-      <PageTitle title='Pinned apps' variant='h2' sx={{mt: 3}} />
+      <PageActions icon={<AppIcon color='primary' />} title='Pinned Apps' />
       <Grid container spacing={2}>
         {data ? renderApps() : renderSkeletons()}
       </Grid>
@@ -324,7 +329,7 @@ function DistributionSection({info}: {info?: InfoModel}) {
 
   return (
     <>
-      <PageTitle title='Distribution details' variant='h2' sx={{mt: 3}} />
+      <PageActions title='Distribution Details' />
       {info?.version ? renderCards() : renderSkeletons()}
     </>
   )
@@ -381,49 +386,54 @@ export default function Index() {
         </Box>
       }
     >
-      <PageTitle
-        sx={{mt: 1}}
-        title={
-          <Box
-            component='img'
-            src={getLogoUrl(
-              theme.palette.mode === 'dark'
-                ? 'nomad_logo_full_dark.svg'
-                : 'nomad_logo_full_light.svg',
-            )}
-            alt='NOMAD'
-            sx={{
-              display: 'block',
-              maxWidth: '200px',
-              height: 'auto',
-            }}
-          />
-        }
-        actions={<FrontPageTitleActions />}
-      />
-      <Markdown content={config?.meta?.description || ''} />
-      <RecentProjectsSection />
-      <PinnedAppsSection />
-      <PageTitle title='NOMAD statistics' variant='h2' sx={{mt: 3}} />
-      <Stack
-        direction='row'
-        justifyContent='center'
-        sx={{mt: 2, flexWrap: 'wrap', gap: 2}}
-      >
-        {(data?.statistics && (
-          <>
-            <StatCard value={data.statistics.n_uploads} label='Projects' />
-            <StatCard value={data.statistics?.n_entries} label='Entries' />
-            <StatCard
-              value={data.plugin_packages?.length}
-              label='Plugin Packages'
+      <PageContent sx={{mt: 1.5}}>
+        <PageActions
+          title={
+            <Box
+              component='img'
+              src={getLogoUrl(
+                theme.palette.mode === 'dark'
+                  ? 'nomad_logo_full_dark.svg'
+                  : 'nomad_logo_full_light.svg',
+              )}
+              alt='NOMAD'
+              sx={{
+                display: 'block',
+                width: '200px',
+              }}
             />
-          </>
-        )) || (
-          <CardSkeletons count={3} width={120} height={120} variant='rounded' />
-        )}
-      </Stack>
-      <DistributionSection info={data} />
+          }
+          secondaryActions={<FrontPageTitleActions />}
+        />
+        <Markdown content={config?.meta?.description || ''} />
+        <RecentProjectsSection />
+        <PinnedAppsSection />
+        <PageActions title='NOMAD Statistics' />
+        <Stack
+          direction='row'
+          justifyContent='center'
+          sx={{mt: 2, flexWrap: 'wrap', gap: 2}}
+        >
+          {(data?.statistics && (
+            <>
+              <StatCard value={data.statistics.n_uploads} label='Projects' />
+              <StatCard value={data.statistics?.n_entries} label='Entries' />
+              <StatCard
+                value={data.plugin_packages?.length}
+                label='Plugin Packages'
+              />
+            </>
+          )) || (
+            <CardSkeletons
+              count={3}
+              width={120}
+              height={120}
+              variant='rounded'
+            />
+          )}
+        </Stack>
+        <DistributionSection info={data} />
+      </PageContent>
     </Page>
   )
 }

@@ -17,7 +17,6 @@ import QuantityEditor from '../editor/QuantityEditor'
 import SubSectionNavEditor from '../editor/SubSectionNavEditor'
 import {LayoutItem} from '../layout/Layout'
 import ErrorBoundary from '../misc/ErrorBoundary'
-import {PageTitle} from '../page/Page'
 import PlotSectionFigure from '../plot/PlotSectionFigure'
 import SectionProvider from './SectionProvider'
 
@@ -234,9 +233,7 @@ export default function SubSectionValue({
         {definition?.name !== 'EntryArchive' &&
           visibleQuantities.length > 0 && (
             <ErrorBoundary>
-              <PageTitle variant='h3' sx={{mt: 0}}>
-                Quantities
-              </PageTitle>
+              <Typography variant='h3'>Quantities</Typography>
               <Box
                 sx={{
                   display: 'flex',
@@ -266,10 +263,8 @@ export default function SubSectionValue({
           )}
         {visibleSubSections.length > 0 && (
           <ErrorBoundary>
-            <PageTitle variant='h3' sx={{mt: 0}}>
-              Subsections
-            </PageTitle>
-            <Box sx={{display: 'flex', flexDirection: 'column', gap: 1}}>
+            <Typography variant='h3'>Subsections</Typography>
+            <Box sx={{display: 'flex', flexDirection: 'column', gap: 0}}>
               <SectionProvider path={path}>
                 {visibleSubSections.map((subSection) => (
                   <ErrorBoundary key={subSection.definition.name}>

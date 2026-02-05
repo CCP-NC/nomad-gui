@@ -1,13 +1,13 @@
 import {Card, CardContent, Typography} from '@mui/material'
 
-import {PageTitle} from '../../components/page/Page'
+import {TokenIcon} from '../../components/misc/icons'
+import {PageActions} from '../../components/page/PageActions'
 import AppTokenForm from './AppTokenForm'
 
 export function AppTokenCard() {
   return (
     <Card>
       <CardContent>
-        <Typography variant='h2'>App Token</Typography>
         <Typography>
           A script/app can interact with NOMAD using your account via an app
           token.
@@ -25,7 +25,7 @@ export function AppTokenCard() {
 export default function TokensSubpage() {
   return (
     <>
-      <PageTitle>Tokens</PageTitle>
+      <PageActions icon={<TokenIcon color='primary' />} title='App Token' />
       <AppTokenCard />
     </>
   )
