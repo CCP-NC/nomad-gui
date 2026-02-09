@@ -33,6 +33,7 @@ export default function ActionDialog({
             schema={action.json_schema}
             actionId={action.action_id}
             formData={formData}
+            onCancel={onClose}
           />
         )}
       </DialogContent>

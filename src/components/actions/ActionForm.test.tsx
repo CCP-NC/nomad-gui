@@ -48,4 +48,20 @@ describe('ActionForm', () => {
       payload: {data: {name: 'test name'}},
     })
   })
+
+  it('should call onCancel when cancel button is clicked', async () => {
+    const onCancel = vi.fn()
+    render(
+      <ActionForm schema={schema} actionId='test_action' onCancel={onCancel} />,
+    )
+    await userEvent.click(screen.getByRole('button', {name: /cancel/i}))
+    expect(onCancel).toHaveBeenCalled()
+  })
+
+  it('should not render cancel button when onCancel is not provided', () => {
+    render(<ActionForm schema={schema} actionId='test_action' />)
+    expect(
+      screen.queryByRole('button', {name: /cancel/i}),
+    ).not.toBeInTheDocument()
+  })
 })
