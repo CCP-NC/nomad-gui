@@ -41,7 +41,7 @@ import {
 } from '../../../../components/misc/icons'
 import {cleanse} from '../../../utils'
 import {Action, Actions} from '../../Actions'
-import {ContentButton} from '../../buttons/SourceDialogButton'
+import {ContentButton} from '../../../../components/buttons/SourceDialogButton'
 import {useSearchContext} from '../SearchContext'
 import InputConfig from '../input/InputConfig'
 import {getWidgetsObject} from './Widget'

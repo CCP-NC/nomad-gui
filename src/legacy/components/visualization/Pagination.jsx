@@ -23,7 +23,7 @@ import {
   ArrowDropDownIcon,
   ArrowDropUpIcon,
 } from '../../../components/misc/icons'
-import LoadingButton from '../buttons/LoadingButton'
+import LoadingButton from '../../../components/buttons/LoadingButton'
 
 /**
  * Displays simple pagination controls.

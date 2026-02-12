@@ -1527,15 +1527,16 @@ export function removePrefix(string, prefix) {
 }
 
 /**
- * Used to download a file using the native browser mechanism. You can either
- * provide an URL or the raw data as content.
+ * Used to download a file using the native browser mechanism. You can either provide an
+ * URL, raw data, or a promise as content.
  */
-export function download(filename, content) {
+export async function download(filename, content) {
   const link = document.createElement('a')
   link.style.display = 'none'
   document.body.appendChild(link)
-  const remoteData = isString(content)
-  const url = remoteData ? content : window.URL.createObjectURL(content)
+  const resolvedContent = content instanceof Promise ? await content : content
+  const remoteData = isString(resolvedContent)
+  const url = remoteData ? resolvedContent : window.URL.createObjectURL(resolvedContent)
   link.href = url
   link.download = filename
   link.click()

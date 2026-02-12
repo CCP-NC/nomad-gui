@@ -35,7 +35,7 @@ import {
   SourceApiDialogButton,
   SourceDialogDivider,
   SourceJsonCode,
-} from '../buttons/SourceDialogButton'
+} from '../../../components/buttons/SourceDialogButton'
 import Ellipsis from '../visualization/Ellipsis'
 import {MetainfoTitle} from './MetainfoTitle'
 import {useSearchContext} from './SearchContext'

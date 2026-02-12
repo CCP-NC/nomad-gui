@@ -42,10 +42,8 @@ import {
 } from '../../../components/misc/icons'
 import {Action, Actions} from '../Actions'
 import {withErrorHandler, withWebGLErrorHandler} from '../ErrorHandler'
-import {
-  DownloadSystemMenu,
-  WrapModeRadio,
-} from '../buttons/DownloadSystemButton'
+import { DownloadSystemMenu } from '../../../components/buttons/DownloadSystemMenu'
+import { WrapModeRadio } from '../../../components/buttons/WrapModeRadio'
 import Floatable from './Floatable'
 import Placeholder from './Placeholder'
 
