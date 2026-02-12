@@ -4,6 +4,7 @@ import {memo} from 'react'
 import useApi from '../../api/useApi'
 import ActionNewButton from '../../components/actions/ActionNewButton'
 import ActionsInstanceTable from '../../components/actions/ActionsInstanceTable'
+import {HistoryIcon} from '../../components/misc/icons'
 import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
@@ -24,6 +25,7 @@ const ActionsPage = memo(function AppsPage() {
       />
       <PageContent>
         <PageActions
+          icon={<HistoryIcon color='primary' />}
           title='Action History'
           primaryActions={<ActionNewButton />}
         />

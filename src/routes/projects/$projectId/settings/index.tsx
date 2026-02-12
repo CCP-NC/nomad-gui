@@ -1,7 +1,7 @@
-import {createFileRoute} from '@tanstack/react-router'
-
-import ProjectInfoSubpage from '../../../../pages/project/settings/ProjectInfoSubpage'
+import {createFileRoute, redirect} from '@tanstack/react-router'
 
 export const Route = createFileRoute('/projects/$projectId/settings/')({
-  component: ProjectInfoSubpage,
+  beforeLoad: ({params}) => {
+    throw redirect({to: '/projects/$projectId/settings/general', params})
+  },
 })

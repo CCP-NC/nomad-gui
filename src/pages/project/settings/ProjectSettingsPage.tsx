@@ -5,14 +5,7 @@ import {Outlet} from '@tanstack/react-router'
 import {getProjectQuery} from '../../../api/queries'
 import useApi from '../../../api/useApi'
 import ErrorMessage from '../../../components/app/ErrorMessage'
-import {
-  DeleteIcon,
-  GroupIcon,
-  InfoIcon,
-  PublishIcon,
-  TransferIcon,
-  VisibleIcon,
-} from '../../../components/misc/icons'
+import {GroupIcon, InfoIcon, VisibleIcon} from '../../../components/misc/icons'
 import {PageContent} from '../../../components/page/PageContent'
 import PageTree, {PageTreeItem} from '../../../components/page/PageTree'
 import useAuth from '../../../hooks/useAuth'
@@ -28,9 +21,6 @@ export default function ProjectSettingsPage() {
   const basePath = `/projects/${projectId}/settings`
   const accessPath = `${basePath}/collaborators`
   const visibilityPath = `${basePath}/visibility`
-  const archivePath = `${basePath}/archive`
-  const transferPath = `${basePath}/transfer`
-  const deletePath = `${basePath}/delete`
 
   if (
     !user?.profile?.sub ||
@@ -42,14 +32,21 @@ export default function ProjectSettingsPage() {
 
   return (
     <PageContent>
-      <Box sx={{display: 'flex', gap: 2, justifyContent: 'flex-start'}}>
-        <Box sx={{mt: 1.5}}>
-          <PageTree width={240} defaultExpandedItems={['settings']}>
+      <Box
+        sx={{
+          display: 'flex',
+          gap: 2,
+          justifyContent: 'flex-start',
+          flexDirection: {xs: 'column', md: 'row'},
+        }}
+      >
+        <Box sx={{mt: 1.5, width: {xs: '100%', md: 240}, flexShrink: 0}}>
+          <PageTree defaultExpandedItems={['settings']}>
             <PageTreeItem
               icon={<InfoIcon />}
               itemId='info'
               href={basePath}
-              label='Project Info'
+              label='General'
             />
             <PageTreeItem
               icon={<GroupIcon />}
@@ -62,24 +59,6 @@ export default function ProjectSettingsPage() {
               itemId='visibility'
               href={visibilityPath}
               label='Visibility'
-            />
-            <PageTreeItem
-              icon={<PublishIcon />}
-              itemId='archive'
-              href={archivePath}
-              label='Archive'
-            />
-            <PageTreeItem
-              icon={<TransferIcon />}
-              itemId='transfer'
-              href={transferPath}
-              label='Transfer'
-            />
-            <PageTreeItem
-              icon={<DeleteIcon />}
-              itemId='delete'
-              href={deletePath}
-              label='Delete'
             />
           </PageTree>
         </Box>

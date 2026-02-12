@@ -4,9 +4,17 @@ import {useState} from 'react'
 
 import {getProjectQuery} from '../../../api/queries'
 import useApi from '../../../api/useApi'
-import {InfoIcon} from '../../../components/misc/icons'
+import {
+  DeleteIcon,
+  InfoIcon,
+  PublishIcon,
+  TransferIcon,
+} from '../../../components/misc/icons'
 import {PageActions} from '../../../components/page/PageActions'
+import ArchiveProjectCard from '../../../components/projectSettings/ArchiveProject'
+import DeleteProjectCard from '../../../components/projectSettings/DeleteProject'
 import ProjectInfo from '../../../components/projectSettings/ProjectInfo'
+import TransferProject from '../../../components/projectSettings/TransferProject'
 import {Route as projectRoute} from '../../../routes/projects/$projectId'
 
 export default function ProjectInfoSubpage() {
@@ -14,7 +22,13 @@ export default function ProjectInfoSubpage() {
   const {projectId} = projectRoute.useParams()
   const {data} = useSuspenseQuery(getProjectQuery(api!, projectId))
 
-  const {main_author, upload_name: originalProjectName} = data
+  const {
+    main_author,
+    upload_name: originalProjectName,
+    published,
+    viewer_groups,
+  } = data
+  const isVisibleForAll = viewer_groups?.includes('all') ?? false
   const [projectName, setProjectName] = useState(originalProjectName)
   const [loading, setLoading] = useState(false)
 
@@ -36,11 +50,17 @@ export default function ProjectInfoSubpage() {
     }
   }
 
+  const handlePublishComplete = (error: string | null) => {
+    if (!error) {
+      window.location.reload()
+    }
+  }
+
   return (
     <>
       <PageActions
         icon={<InfoIcon color='primary' />}
-        title='Project Info'
+        title='General'
         primaryActions={
           <Button
             onClick={handleSaveSettings}
@@ -63,6 +83,16 @@ export default function ProjectInfoSubpage() {
         owner={main_author?.name || ''}
         projectId={projectId || ''}
       />
+      <PageActions title='Archive' icon={<PublishIcon color='primary' />} />
+      <ArchiveProjectCard
+        project={data}
+        isVisibleForAll={isVisibleForAll}
+        onPublishComplete={handlePublishComplete}
+      />
+      <PageActions icon={<TransferIcon color='primary' />} title='Transfer' />
+      <TransferProject project={data} />
+      <PageActions icon={<DeleteIcon color='primary' />} title='Delete' />
+      <DeleteProjectCard disabled={published} projectId={projectId} />
     </>
   )
 }

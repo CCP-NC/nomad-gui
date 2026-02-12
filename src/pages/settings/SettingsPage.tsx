@@ -19,9 +19,16 @@ export default function SettingsPage() {
         subtitle='Settings related to your user account.'
       />
       <PageContent>
-        <Box sx={{display: 'flex', gap: 2, justifyContent: 'flex-start'}}>
-          <Box sx={{mt: 1.5}}>
-            <PageTree width={240} defaultExpandedItems={['settings']}>
+        <Box
+          sx={{
+            display: 'flex',
+            gap: 2,
+            justifyContent: 'flex-start',
+            flexDirection: {xs: 'column', md: 'row'},
+          }}
+        >
+          <Box sx={{mt: 1.5, width: {xs: '100%', md: 240}, flexShrink: 0}}>
+            <PageTree defaultExpandedItems={['settings']}>
               <PageTreeItem
                 icon={<ProfileIcon />}
                 itemId='profile'
