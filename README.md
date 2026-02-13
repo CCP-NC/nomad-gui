@@ -31,7 +31,7 @@ pip install .
 
 To install the code for development, perform the following steps:
 
-- **Node.js**: Ensure you have Node.js installed. We recommend using the LTS version.
+- **Node.js**: Ensure you have Node.js installed. We recommend using the LTS version 24.
 - **npm**: You'll need a package manager for installing project dependencies.
 
 - Clone this repository to your local machine and install:

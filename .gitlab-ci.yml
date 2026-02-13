@@ -11,7 +11,7 @@ default:
 
 variables:
   CI_DEBUG_SERVICES: 'false' # set to true to enable service container logs
-  NODE_IMAGE: node:20
+  NODE_IMAGE: node:24
   PYTHON_VERSION: 3.11
   UV_VERSION: 0.5
   DOCKER_TAG: ${CI_COMMIT_REF_SLUG}
