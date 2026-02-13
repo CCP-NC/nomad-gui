@@ -1,6 +1,7 @@
 import type {Meta, StoryObj} from '@storybook/react-vite'
 import {ReactNode, useCallback, useState} from 'react'
 
+import {Quantity} from '../../../utils/metainfo'
 import CopyToClipboard from '../actions/CopyToClipboard'
 import List, {ListProps} from '../containers/List'
 import Value, {ValueProps} from '../containers/Value'
@@ -28,8 +29,8 @@ const defaultArgs = {
   ...defaultArgsWithoutValue,
 }
 
-const validateAnnotations = {
-  annotations: {
+const validationNumberQuantity = {
+  m_annotations: {
     eln: [
       {
         component: 'NumberEditQuantity',
@@ -192,10 +193,22 @@ export const InListWithUnit: Story = {
 }
 
 export const WithValidateSuccess: Story = {
+  render: function ValidateErrorRender(args) {
+    const [errorMsg, setErrorMsg] = useState<string | undefined>()
+    return (
+      <Numeral
+        {...args}
+        error={Boolean(errorMsg)}
+        onError={(msg) => setErrorMsg(msg)}
+      />
+    )
+  },
   args: {
-    ...defaultArgs,
+    ...defaultArgsWithoutValue,
     value: 5,
-    ...validateAnnotations,
+    validate: createNumberValidate<number | undefined>(
+      validationNumberQuantity as unknown as Quantity,
+    ) as never,
   },
 }
 
@@ -213,9 +226,8 @@ export const WithValidateError: Story = {
   args: {
     ...defaultArgsWithoutValue,
     value: 20,
-    ...validateAnnotations,
     validate: createNumberValidate<number | undefined>(
-      validateAnnotations.annotations,
+      validationNumberQuantity as unknown as Quantity,
     ) as never,
   },
 }

@@ -249,44 +249,6 @@ export default function Numeral({options, ...props}: NumeralProps) {
     [unit],
   )
 
-  // Whenever a new value arrives or the units change, change the text accordingly. If the
-  // field is associated with a unit and the same numerical value as set previously comes
-  // back with the same unit, preserve the formatting by reusing the saved input text.
-  // Fields that do not have a unit simply take in the new value. Note that we use
-  // useLayoutEffect here to avoid flickering when the value changes during the first
-  // load.
-  useLayoutEffect(() => {
-    if (!isNil(unit)) {
-      if (displayUnitLocked) {
-        let newVal
-        if (
-          !isNil(value) &&
-          value === previousNumber.current &&
-          displayUnitObject?.label() === previousUnitLabel.current
-        ) {
-          newVal = previousNumberPart.current
-        } else if (isNil(value) || isNaN(value)) {
-          newVal = ''
-        } else if (displayUnit) {
-          newVal = MathJSUnit(value, unit)
-            .to(displayUnit as string)
-            .toNumber()
-            .toString()
-        }
-        previousUnitLabel.current = displayUnitObject?.label()
-        previousNumber.current = value
-        previousNumberPart.current = newVal as string
-        const inputValue = newVal && format(Number(newVal))
-        previousValue.current = inputValue as string
-        setInputValue(inputValue as string)
-      }
-    } else {
-      const inputValue = isNil(value) || isNaN(value) ? '' : String(value)
-      previousValue.current = inputValue
-      setInputValue(inputValue)
-    }
-  }, [value, displayUnitObject, displayUnit, unit, displayUnitLocked])
-
   // Given the text input, returns a the extracted number, unit and possible errors.
   const parseInput = useCallback(
     (input: string) => {
@@ -308,24 +270,74 @@ export default function Numeral({options, ...props}: NumeralProps) {
       if (parsedUnit) previousUnitLabel.current = parsedUnit.label()
       if (error) return {error}
       if (Number.isNaN(value)) return {error: 'Invalid number'}
-
-      if (customValidate) {
-        const validationResult = customValidate(value as number)
-        if (validationResult.error) {
-          return {error: validationResult.error}
-        } else {
-          return {
-            value: validationResult.value,
-            error: undefined,
-            unit: parsedUnit,
-          }
-        }
-      } else {
-        return {value: value, error: undefined, unit: parsedUnit}
-      }
+      return {value: value, error: undefined, unit: parsedUnit}
     },
-    [dimension, customValidate],
+    [dimension],
   )
+
+  // Whenever a new value arrives or the units change, change the text accordingly. If the
+  // field is associated with a unit and the same numerical value as set previously comes
+  // back with the same unit, preserve the formatting by reusing the saved input text.
+  // Fields that do not have a unit simply take in the new value. Note that we use
+  // useLayoutEffect here to avoid flickering when the value changes during the first
+  // load.
+  useLayoutEffect(() => {
+    let inputValue
+    if (!isNil(unit)) {
+      if (displayUnitLocked) {
+        let newVal
+        if (
+          !isNil(value) &&
+          value === previousNumber.current &&
+          displayUnitObject?.label() === previousUnitLabel.current
+        ) {
+          newVal = previousNumberPart.current
+        } else if (isNil(value) || isNaN(value)) {
+          newVal = ''
+        } else if (displayUnit) {
+          newVal = MathJSUnit(value, unit)
+            .to(displayUnit as string)
+            .toNumber()
+            .toString()
+        }
+        previousUnitLabel.current = displayUnitObject?.label()
+        previousNumber.current = value
+        previousNumberPart.current = newVal as string
+        inputValue = newVal && format(Number(newVal))
+      }
+    } else {
+      inputValue = isNil(value) || isNaN(value) ? '' : String(value)
+    }
+
+    const parsedInput = parseInput(inputValue || '')
+    const {value: number, error} = parsedInput
+    const newUnit = parsedInput.unit?.label() || displayUnit
+
+    if (error) {
+      onError?.(error)
+    } else {
+      const storedValue = getStoredValue(number, newUnit)
+      if (customValidate) {
+        const validationResult = customValidate(storedValue as number)
+        if (validationResult.error) {
+          onError?.(validationResult.error)
+        }
+      }
+    }
+
+    previousValue.current = inputValue as string
+    setInputValue(inputValue as string)
+  }, [
+    value,
+    displayUnitObject,
+    displayUnit,
+    unit,
+    displayUnitLocked,
+    customValidate,
+    getStoredValue,
+    onError,
+    parseInput,
+  ])
 
   // Handler for when the user input is to be submitted to the archive
   const handleSubmit = useCallback(
@@ -349,13 +361,28 @@ export default function Numeral({options, ...props}: NumeralProps) {
       if (error) {
         onError?.(error)
       } else {
-        setInputValue(previousNumberPart.current)
-        if (onChange) {
-          const storedValue = getStoredValue(number, newUnit)
-          previousNumber.current = storedValue as number
-          const numberStoredValue = Number(storedValue)
-          onChange(isNaN(numberStoredValue) ? undefined : numberStoredValue)
-          if (newUnit) setDisplayUnit(newUnit)
+        const storedValue = getStoredValue(number, newUnit)
+        if (customValidate) {
+          const validationResult = customValidate(storedValue as number)
+          if (validationResult.error) {
+            onError?.(validationResult.error)
+          } else {
+            setInputValue(previousNumberPart.current)
+            if (onChange) {
+              previousNumber.current = storedValue as number
+              const numberStoredValue = Number(storedValue)
+              onChange(isNaN(numberStoredValue) ? undefined : numberStoredValue)
+              if (newUnit) setDisplayUnit(newUnit)
+            }
+          }
+        } else {
+          setInputValue(previousNumberPart.current)
+          if (onChange) {
+            previousNumber.current = storedValue as number
+            const numberStoredValue = Number(storedValue)
+            onChange(isNaN(numberStoredValue) ? undefined : numberStoredValue)
+            if (newUnit) setDisplayUnit(newUnit)
+          }
         }
       }
     },
@@ -366,6 +393,7 @@ export default function Numeral({options, ...props}: NumeralProps) {
       onChange,
       getStoredValue,
       setDisplayUnit,
+      customValidate,
     ],
   )
 

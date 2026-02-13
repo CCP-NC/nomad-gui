@@ -98,9 +98,12 @@ export function identityValidator<Value>(): ValidateFunction<Value> {
 }
 
 export function createEnumValidate<Value>(
-  annotations?: QuantityAnnotations,
+  quantity?: Quantity,
 ): ValidateFunction<Value> {
-  const suggestions = getElnProperty<string[]>(annotations, 'suggestions')
+  const suggestions = getElnProperty<string[]>(
+    quantity?.m_annotations,
+    'suggestions',
+  )
   if (!suggestions) return (value) => ({value, values: undefined}) // Ensure values exist in return type
 
   return (value) => {
@@ -121,9 +124,9 @@ export function createEnumValidate<Value>(
 }
 
 export function createStringValidate<Value>(
-  annotations?: QuantityAnnotations,
+  quantity?: Quantity,
 ): ValidateFunction<Value> {
-  const pattern = getElnProperty<Pattern>(annotations, 'pattern')
+  const pattern = getElnProperty<Pattern>(quantity?.m_annotations, 'pattern')
 
   return (value: Value) => {
     const strValue = String(value)
@@ -143,21 +146,38 @@ export function createStringValidate<Value>(
 }
 
 export function createNumberValidate<Value>(
-  annotations?: QuantityAnnotations,
+  quantity?: Quantity,
 ): ValidateFunction<Value> {
-  const minValue = getElnProperty<number>(annotations, 'minValue')
-  const maxValue = getElnProperty<number>(annotations, 'maxValue')
+  const minValue = getElnProperty<number>(quantity?.m_annotations, 'minValue')
+  const maxValue = getElnProperty<number>(quantity?.m_annotations, 'maxValue')
+  const unit = quantity?.unit
+  const type = quantity?.type
+
+  const isInteger = type?.type_data === 'int'
 
   return (value: Value) => {
+    if (value === null || value === undefined) {
+      return {value: undefined as Value}
+    }
+
     const numValue = Number(value)
 
     if (isNaN(numValue)) return {error: 'Value must be a number'}
 
-    if (minValue !== undefined && numValue < minValue) {
-      return {error: `Value must be at least ${minValue}`}
+    if (isInteger && !Number.isInteger(numValue)) {
+      return {error: 'Value must be an integer'}
     }
+
+    if (minValue !== undefined && numValue < minValue) {
+      return unit
+        ? {error: `Value must be at least ${minValue} ${unit}`}
+        : {error: `Value must be at least ${minValue}`}
+    }
+
     if (maxValue !== undefined && numValue > maxValue) {
-      return {error: `Value must be at most ${maxValue}`}
+      return unit
+        ? {error: `Value must be at most ${maxValue} ${unit}`}
+        : {error: `Value must be at most ${maxValue}`}
     }
 
     return {value: numValue as Value}
@@ -165,10 +185,10 @@ export function createNumberValidate<Value>(
 }
 
 export function createBooleanValidate<Value>(
-  annotations?: QuantityAnnotations,
+  quantity?: Quantity,
 ): ValidateFunction<Value> {
   const labels = getElnProperty<Record<string, string>>(
-    annotations,
+    quantity?.m_annotations,
     'boolean_labels',
   )
   if (!labels) return identityValidator<Value>()
@@ -408,7 +428,7 @@ export function createDynamicComponentSpec(quantity: Quantity): {
     'component',
   )
   const validate = componentAnnotations
-    ? getValidate(componentAnnotations, quantity.m_annotations)
+    ? getValidate(componentAnnotations, quantity)
     : identityValidator()
   return {component, validate}
 }
@@ -422,18 +442,18 @@ export function createDynamicComponentSpec(quantity: Quantity): {
  */
 export function getValidate<Value>(
   component: ELNComponent,
-  annotations?: QuantityAnnotations,
+  quantity?: Quantity,
 ): ValidateFunction<Value> {
   switch (component) {
     case 'StringEditQuantity':
-      return createStringValidate(annotations)
+      return createStringValidate(quantity)
     case 'EnumEditQuantity':
     case 'RadioEnumEditQuantity':
-      return createEnumValidate(annotations)
+      return createEnumValidate(quantity)
     case 'NumberEditQuantity':
-      return createNumberValidate(annotations)
+      return createNumberValidate(quantity)
     case 'BoolEditQuantity':
-      return createBooleanValidate(annotations)
+      return createBooleanValidate(quantity)
     default:
       return identityValidator()
   }

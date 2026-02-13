@@ -5,6 +5,7 @@ import {useDebounce} from 'react-use'
 import {vi} from 'vitest'
 
 import * as useEditDebounce from '../../../hooks/useEditDebounce'
+import {Quantity} from '../../../utils/metainfo'
 import {createNumberValidate} from '../utils/dynamicComponents'
 import Numeral from './Numeral'
 
@@ -21,21 +22,32 @@ function combinedValidate(
   | {error: string; value?: string | undefined; values?: string[]}
   | {error?: string; value: string | undefined; values?: string[]}
 function combinedValidate(value: number | string | undefined) {
-  const annotations = {eln: [{minValue: 5, maxValue: 20}]}
+  const validationNumberQuantity = {
+    m_annotations: {
+      eln: [
+        {
+          minValue: 5,
+          maxValue: 20,
+        },
+      ],
+    },
+  } as unknown as Quantity
   if (value === undefined) {
-    return createNumberValidate<number>(annotations)(
+    return createNumberValidate<number>(validationNumberQuantity)(
       undefined as unknown as number,
     )
   }
   if (typeof value === 'string') {
     const numValue = Number(value)
-    const result = createNumberValidate<number>(annotations)(numValue)
+    const result = createNumberValidate<number>(validationNumberQuantity)(
+      numValue,
+    )
     if (result.error) {
       return result
     }
     return {value: String(result.value)}
   }
-  return createNumberValidate<number>(annotations)(value)
+  return createNumberValidate<number>(validationNumberQuantity)(value)
 }
 
 describe('Numeral', () => {
