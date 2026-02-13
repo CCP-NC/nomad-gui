@@ -1,6 +1,6 @@
 import {Stack} from '@mui/material'
 
-import Visibility from '../../components/misc/Visibility'
+import UploadStatus from '../../components/misc/UploadStatus'
 import NavAbout from '../../components/navigation/NavAbout'
 import Value from '../../components/values/containers/Value'
 import Boolean from '../../components/values/primitives/Boolean'
@@ -18,7 +18,7 @@ export default function ProjectAccessNavAbout({
     <NavAbout
       label='Access'
       title=''
-      icon={<Visibility project={project} variant='icon' />}
+      icon={<UploadStatus data={project} variant='icon' />}
     >
       <Stack sx={{width: '100%'}} direction='row'>
         <Value value={project.published} label='Published' fullWidth>

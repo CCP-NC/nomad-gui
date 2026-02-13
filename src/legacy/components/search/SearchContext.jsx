@@ -75,12 +75,12 @@ import {
 import {addColumnDefaults, combinePagination} from '../datatable/Datatable'
 import {Quantity} from '../units/Quantity'
 import {Unit} from '../units/Unit'
-import UploadStatusIcon from '../uploads/UploadStatusIcon'
 import {Filter} from './Filter'
 import {SearchSuggestion} from './SearchSuggestion'
 import {inputSectionContext} from './input/InputNestedObject'
 import {getWidgetsObject} from './widgets/Widget'
 import DisplayString from '../../../components/values/utils/DisplayString'
+import UploadStatus from '../../../components/misc/UploadStatus'
 
 const useWidthConstrainedStyles = makeStyles((theme) => ({
   root: {
@@ -137,7 +137,6 @@ export const SearchContext = React.memo(
     children,
   }) => {
     const api = useApi()
-    const {user} = useAuth()
     const {units} = useUnitContext()
     const oldQuery = useRef(undefined)
     const oldPagination = useRef(undefined)
@@ -312,7 +311,7 @@ export const SearchContext = React.memo(
           },
         },
         published: {
-          render: (entry) => <UploadStatusIcon data={entry} user={user} />,
+          render: (entry) => <UploadStatus data={entry} />,
         },
       }
 
@@ -328,7 +327,7 @@ export const SearchContext = React.memo(
       }))
 
       return options
-    }, [initialSearchQuantities, initialColumns, user, units])
+    }, [initialSearchQuantities, initialColumns, units])
 
     // The final row configuration
     const rows = useMemo(() => {

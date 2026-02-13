@@ -4,7 +4,7 @@ import {useCallback, useMemo} from 'react'
 import React from 'react'
 
 import ProcessStatus from '../../components/misc/ProcessStatus'
-import Visibility from '../../components/misc/Visibility'
+import UploadStatus from '../../components/misc/UploadStatus'
 import {CopyIcon, EditIcon} from '../../components/misc/icons'
 import {ColumnDef, Pagination} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
@@ -67,7 +67,7 @@ export default React.memo(function ProjectsTable({data}: ProjectsTableProps) {
         enableSorting: false,
         size: 100,
         center: true,
-        Cell: ({row}) => <Visibility project={row.original} variant='icon' />,
+        Cell: ({row}) => <UploadStatus data={row.original} variant='icon' />,
       },
       {
         accessorKey: 'process_status',
