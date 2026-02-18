@@ -23,9 +23,7 @@ import React, {
   useRef,
   useMemo,
 } from 'react'
-import { flushSync } from 'react-dom'
 import { useResizeDetector } from 'react-resize-detector'
-import { Box } from '@mui/material'
 import {useTheme} from '@mui/styles'
 import PropTypes from 'prop-types'
 import { isNil, isEqual, range, get } from 'lodash-es'
