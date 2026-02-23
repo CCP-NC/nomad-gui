@@ -7,6 +7,7 @@ type File = string | null
 type UseFileContents<T> = {
   data: T | null
   loading: boolean
+  error: Error | null
 }
 
 type ResponseMethod = 'text' | 'blob'
@@ -28,6 +29,7 @@ export function useFileContentsBase<T>(
   const api = useApi()
   const [data, setData] = useState<UseFileContents<T>['data']>(null)
   const [loading, setLoading] = useState<boolean>(false)
+  const [error, setError] = useState<Error | null>(null)
 
   useEffect(() => {
     if (!file) return // Avoid fetching if file path is empty
@@ -52,6 +54,7 @@ export function useFileContentsBase<T>(
         ) {
           // eslint-disable-next-line no-console
           console.error(err)
+          setError(err instanceof Error ? err : new Error(String(err)))
         }
       } finally {
         setLoading(false)
@@ -62,5 +65,5 @@ export function useFileContentsBase<T>(
     return () => controller.abort()
   }, [api, file, responseMethod])
 
-  return {data, loading}
+  return {data, loading, error}
 }

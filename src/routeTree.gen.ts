@@ -233,14 +233,14 @@ export interface FileRoutesByFullPath {
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/tokens': typeof SettingsTokensRoute
   '/users/$userId': typeof UsersUserIdRoute
-  '/actions': typeof ActionsIndexRoute
-  '/apps': typeof AppsIndexRoute
-  '/groups': typeof GroupsIndexRoute
-  '/projects': typeof ProjectsIndexRoute
+  '/actions/': typeof ActionsIndexRoute
+  '/apps/': typeof AppsIndexRoute
+  '/groups/': typeof GroupsIndexRoute
+  '/projects/': typeof ProjectsIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/apps/$appPath/$entryId': typeof AppsAppPathEntryIdRouteWithChildren
   '/projects/$projectId/settings': typeof ProjectsProjectIdSettingsRouteWithChildren
-  '/apps/$appPath': typeof AppsAppPathIndexRoute
+  '/apps/$appPath/': typeof AppsAppPathIndexRoute
   '/projects/$projectId/': typeof ProjectsProjectIdIndexRoute
   '/apps/$appPath/$entryId/logs': typeof AppsAppPathEntryIdLogsRoute
   '/projects/$projectId/files/$': typeof ProjectsProjectIdFilesSplatRoute
@@ -249,7 +249,7 @@ export interface FileRoutesByFullPath {
   '/projects/$projectId/settings/visibility': typeof ProjectsProjectIdSettingsVisibilityRoute
   '/projects/$projectId/entries/$entryId': typeof ProjectsProjectIdEntriesEntryIdRouteWithChildren
   '/apps/$appPath/$entryId/': typeof AppsAppPathEntryIdIndexRoute
-  '/projects/$projectId/entries': typeof ProjectsProjectIdEntriesIndexRoute
+  '/projects/$projectId/entries/': typeof ProjectsProjectIdEntriesIndexRoute
   '/projects/$projectId/settings/': typeof ProjectsProjectIdSettingsIndexRoute
   '/apps/$appPath/$entryId/archive/$': typeof AppsAppPathEntryIdArchiveSplatRoute
   '/projects/$projectId/entries/$entryId/logs': typeof ProjectsProjectIdEntriesEntryIdLogsRoute
@@ -336,14 +336,14 @@ export interface FileRouteTypes {
     | '/settings/profile'
     | '/settings/tokens'
     | '/users/$userId'
-    | '/actions'
-    | '/apps'
-    | '/groups'
-    | '/projects'
+    | '/actions/'
+    | '/apps/'
+    | '/groups/'
+    | '/projects/'
     | '/settings/'
     | '/apps/$appPath/$entryId'
     | '/projects/$projectId/settings'
-    | '/apps/$appPath'
+    | '/apps/$appPath/'
     | '/projects/$projectId/'
     | '/apps/$appPath/$entryId/logs'
     | '/projects/$projectId/files/$'
@@ -352,7 +352,7 @@ export interface FileRouteTypes {
     | '/projects/$projectId/settings/visibility'
     | '/projects/$projectId/entries/$entryId'
     | '/apps/$appPath/$entryId/'
-    | '/projects/$projectId/entries'
+    | '/projects/$projectId/entries/'
     | '/projects/$projectId/settings/'
     | '/apps/$appPath/$entryId/archive/$'
     | '/projects/$projectId/entries/$entryId/logs'
@@ -476,28 +476,28 @@ declare module '@tanstack/react-router' {
     '/projects/': {
       id: '/projects/'
       path: '/projects'
-      fullPath: '/projects'
+      fullPath: '/projects/'
       preLoaderRoute: typeof ProjectsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/groups/': {
       id: '/groups/'
       path: '/groups'
-      fullPath: '/groups'
+      fullPath: '/groups/'
       preLoaderRoute: typeof GroupsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/apps/': {
       id: '/apps/'
       path: '/apps'
-      fullPath: '/apps'
+      fullPath: '/apps/'
       preLoaderRoute: typeof AppsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/actions/': {
       id: '/actions/'
       path: '/actions'
-      fullPath: '/actions'
+      fullPath: '/actions/'
       preLoaderRoute: typeof ActionsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
@@ -567,7 +567,7 @@ declare module '@tanstack/react-router' {
     '/apps/$appPath/': {
       id: '/apps/$appPath/'
       path: '/apps/$appPath'
-      fullPath: '/apps/$appPath'
+      fullPath: '/apps/$appPath/'
       preLoaderRoute: typeof AppsAppPathIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
@@ -595,7 +595,7 @@ declare module '@tanstack/react-router' {
     '/projects/$projectId/entries/': {
       id: '/projects/$projectId/entries/'
       path: '/entries'
-      fullPath: '/projects/$projectId/entries'
+      fullPath: '/projects/$projectId/entries/'
       preLoaderRoute: typeof ProjectsProjectIdEntriesIndexRouteImport
       parentRoute: typeof ProjectsProjectIdRoute
     }

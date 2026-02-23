@@ -1,6 +1,7 @@
 import HDF5FileViewer from './HDF5FileViewer'
 import ImageFileViewer from './ImageFileViewer'
 import JsonFileViewer from './JsonFileViewer'
+import JupyterFileViewer from './JupyterFileViewer'
 import MarkdownFileViewer from './MarkdownFileViewer'
 import PdfFileViewer from './PdfFileViewer'
 import TextFileViewer from './TextFileViewer'
@@ -40,6 +41,8 @@ const imageFileExtensions = [
   'webp',
 ]
 
+const jupyterFileExtensions = ['ipynb']
+
 export default function FilePreview({file, size, projectId}: FilePreviewProps) {
   const fileType = file.split('.').pop()
   if (fileType === 'pdf' && size < pdfViewerConfig.maxSizeAutoPreview) {
@@ -55,6 +58,8 @@ export default function FilePreview({file, size, projectId}: FilePreviewProps) {
     return <ImageFileViewer file={file} />
   } else if (fileType && hdf5FileExtensions.includes(fileType) && projectId) {
     return <HDF5FileViewer file={file} projectId={projectId} />
+  } else if (fileType && jupyterFileExtensions.includes(fileType)) {
+    return <JupyterFileViewer file={file} />
   } else {
     return <TextFileViewer file={file} />
   }

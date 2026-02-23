@@ -34,6 +34,12 @@ vi.mock('./ImageFileViewer', () => ({
   },
 }))
 
+vi.mock('./JupyterFileViewer', () => ({
+  default: () => {
+    return <div>Jupyter file viewer</div>
+  },
+}))
+
 describe('FilePreview file viewer selection', () => {
   it('renders PdfFileViewer for a small Pdf', async () => {
     window.matchMedia = vi.fn(createMatchMedia(500))
