@@ -97,10 +97,8 @@ export default function ProjectFilesTable({
   const [rowsToDelete, setRowsToDelete] = useState<ProjectFileRow[]>([])
   const [rowToRename, setRowToRename] = useState<ProjectFileRow | null>(null)
   const [isLoading] = useIsApiLoading()
-  const hasPath = path?.startsWith('files')
-  const parentPath = hasPath
-    ? path.split('/').slice(0, -1).join('/') || '..'
-    : undefined
+  const parentPath =
+    path.length > 0 ? path.split('/').slice(0, -1).join('/') || '..' : undefined
   const {isPage, entity, navigateToEntry} = useSelect()
   const rawFileUrl = getRawFileUrl(path)
   const [uploadProgress, setUploadProgress] = useState<number | null>(null)

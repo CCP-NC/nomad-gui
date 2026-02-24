@@ -123,7 +123,7 @@ services:
       start_period: 10s
 
   temporal:
-    container_name: nomad_temporal
+    container_name: nomad_guiapi_temporal
     image: ghcr.io/fairmat-nfdi/temporal-dev-server:v1.5.1
     ports:
       - 7233:7233

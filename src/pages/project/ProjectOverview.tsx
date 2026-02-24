@@ -82,7 +82,7 @@ export default function ProjectOverview() {
           }
         />
         <ProjectFilesTable
-          path='files'
+          path=''
           projectId={projectId}
           data={files}
           // This table navigates to the files page when a file or folder is opened
