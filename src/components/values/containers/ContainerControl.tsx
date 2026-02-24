@@ -10,12 +10,13 @@ import {
 import {FocusEvent, PropsWithChildren, useCallback} from 'react'
 
 import useLocalState from '../../../hooks/useLocalState'
+import DisplayString from '../utils/DisplayString'
 import PropsProvider from '../utils/PropsProvider'
 import useProps from '../utils/useProps'
 import ContainerProps, {ControlProps} from './ContainerProps'
 
 const LabelContainer = styled(Box)(({theme}) => ({
-  position: 'absolute',
+  position: 'static',
   marginTop: theme.spacing(0),
   height: theme.spacing(2),
   width: '100%',
@@ -96,7 +97,9 @@ export function ValueFormControl({...props}: ValueFormControlProps) {
         {children}
       </Stack>
       {(edit || error) && helperText && (
-        <FormHelperText>{helperText}</FormHelperText>
+        <FormHelperText>
+          <DisplayString>{helperText}</DisplayString>
+        </FormHelperText>
       )}
     </FormControl>
   )
@@ -148,6 +151,12 @@ function useControlledProps<Value>(
     [onBlur, setFocused],
   )
 
+  const handleError = useCallback((error: string | undefined) => {
+    setError(error || '')
+    // setError identity changes due to useLocalState implementation; deps are intentionally fixed to avoid re-creating this callback
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   return {
     ...containerProps,
     editable,
@@ -155,7 +164,7 @@ function useControlledProps<Value>(
     onEditChange: setEdit,
     error: !!error,
     helperText: error || helperText,
-    onError: setError as (error: string | undefined) => void,
+    onError: handleError,
     focused,
     onBlur: handleBlur,
     onFocus: handleFocus,

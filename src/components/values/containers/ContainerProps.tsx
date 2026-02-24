@@ -22,7 +22,7 @@ export type ControlProps = {
   /**
    * Optional adornments shown right to the label
    */
-  labelActions?: React.ReactNode
+  labelActions?: React.ReactNode | React.ReactNode[]
   /**
    * Whether the value is focused.
    */

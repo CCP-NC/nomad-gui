@@ -35,6 +35,11 @@ export type DisplayStringProps = {
    * The optional to if component is a respective Link component
    */
   to?: string
+
+  /**
+   * Click handler
+   */
+  onClick?: React.MouseEventHandler<HTMLElement>
 } & Pick<TypographyProps, 'variant' | 'sx' | 'children' | 'color' | 'component'>
 
 /**

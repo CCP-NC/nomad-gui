@@ -35,6 +35,57 @@ export function getIndexedKey(key: string): [string, number | undefined] {
   }
 }
 
+/**
+ * Provides the definition of the property at the given path.
+ * Returns a tuple with the containing section definition, and the
+ * property definition.
+ */
+export function getDefinition(
+  archive: MSectionResponse,
+  path: string,
+): [Section, Property | undefined] | undefined {
+  if (path === '') {
+    return [archive.m_def as Section, undefined]
+  }
+  const pathMatch = path.match(/^(.*)(\/\d+)?$/)
+  const pathWithoutIndex = pathMatch?.[1]
+  assert(pathWithoutIndex, `Invalid property path ${path}`)
+
+  let section = archive
+  assert(section, 'No archive loaded')
+  const parts = path.split('/')
+  const subSections = parts.slice(0, -1)
+  const property = parts[parts.length - 1]
+  for (const key of subSections) {
+    section = section[key] as MSectionResponse
+    assert(section, `No section for path ${path}, ${key} is missing`)
+  }
+  const sectionDef = section.m_def as Section
+  const propertyDef = sectionDef?.all_properties?.[property]
+
+  assert(
+    sectionDef && propertyDef,
+    `No definition for property ${path}: ${sectionDef?.name}`,
+  )
+  return [sectionDef, propertyDef]
+}
+
+/**
+ * Try to get the definition of the property at the given path.
+ * Returns a tuple with the containing section definition, and the
+ * property definition.
+ */
+export function tryGetDefinition(
+  archive: MSectionResponse,
+  path: string,
+): [Section, Property | undefined] | undefined {
+  try {
+    return getDefinition(archive, path)
+  } catch {
+    return undefined
+  }
+}
+
 export type ArchiveChangeConflict = {
   type: 'parent' | 'child' | 'exact'
   change: ArchiveChange
@@ -777,30 +828,7 @@ export class Archive {
    * property definition.
    */
   getDefinition(path: string): [Section, Property | undefined] | undefined {
-    if (path === '') {
-      return [this.archive.m_def as Section, undefined]
-    }
-    const pathMatch = path.match(/^(.*)(\/\d+)?$/)
-    const pathWithoutIndex = pathMatch?.[1]
-    assert(pathWithoutIndex, `Invalid property path ${path}`)
-
-    let section = this.archive
-    assert(section, 'No archive loaded')
-    const parts = path.split('/')
-    const subSections = parts.slice(0, -1)
-    const property = parts[parts.length - 1]
-    for (const key of subSections) {
-      section = section[key] as MSectionResponse
-      assert(section, `No section for path ${path}, ${key} is missing`)
-    }
-    const sectionDef = section.m_def as Section
-    const propertyDef = sectionDef?.all_properties?.[property]
-
-    assert(
-      sectionDef && propertyDef,
-      `No definition for property ${path}: ${sectionDef?.name}`,
-    )
-    return [sectionDef, propertyDef]
+    return getDefinition(this.archive, path)
   }
 }
 

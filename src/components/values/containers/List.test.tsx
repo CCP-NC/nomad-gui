@@ -54,10 +54,14 @@ describe('List', () => {
 
         if (description === 'with error') {
           expect(screen.getByText('Label')).toHaveClass('Mui-error')
-          expect(screen.getByText('Helper text')).toHaveClass('Mui-error')
+          expect(
+            screen.getByText('Helper text').closest('.MuiFormHelperText-root'),
+          ).toHaveClass('Mui-error')
         } else {
           expect(screen.getByText('Label')).not.toHaveClass('Mui-error')
-          expect(screen.getByText('Helper text')).not.toHaveClass('Mui-error')
+          expect(
+            screen.getByText('Helper text').closest('.MuiFormHelperText-root'),
+          ).not.toHaveClass('Mui-error')
         }
       },
     )
@@ -199,7 +203,9 @@ describe('List', () => {
     // an the FormControl of the list), or we don't have the
     // repeated helperText but the label without the error class.
     expect(screen.getByText('Label')).not.toHaveClass('Mui-error')
-    expect(screen.getByText('error')).toHaveClass('Mui-error')
+    expect(
+      screen.getByText('error').closest('.MuiFormHelperText-root'),
+    ).toHaveClass('Mui-error')
   })
   it('shows focus with label color', async () => {
     render(

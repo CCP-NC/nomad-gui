@@ -112,8 +112,8 @@ test.each([
     'bad versionHash provided',
     '../uploads/SomeUploadID/archive/SomeArchID#/definitions/some/path@*',
   ],
-])('parseNomadUrl fails: %s', (errorSubstring, url) => {
-  expect(() => {
+])('parseNomadUrl fails: %s', async (errorSubstring, url) => {
+  await expect(() => {
     parseNomadUrl(url)
   }).toThrow(errorSubstring)
 })
@@ -599,8 +599,8 @@ test.each([
       isExternal: undefined,
     },
   ],
-])('parseNomadUrl: %s', (url, expectedResult) => {
-  const result = parseNomadUrl(url)
+])('parseNomadUrl: %s', async (url, expectedResult) => {
+  const result = await parseNomadUrl(url)
   expect(result.url).toBe(url)
   for (const key of [
     'relativeTo',
@@ -625,8 +625,8 @@ test.each([
     '#/some/path',
     `${apiBase}/uploads/SomeUploadID`,
   ],
-])('normalizeNomadUrl fails: %s', (errorSubstring, url, baseUrl) => {
-  expect(() => {
+])('normalizeNomadUrl fails: %s', async (errorSubstring, url, baseUrl) => {
+  await expect(() => {
     resolveNomadUrl(url, baseUrl)
   }).toThrow(errorSubstring)
 })
@@ -720,10 +720,10 @@ test.each([
   ],
 ])(
   'normalizeNomadUrl url = "%s", baseUrl = "%s"',
-  (url, baseUrl, expectedResult) => {
-    const resolvedUrl = resolveNomadUrl(url, baseUrl)
+  async (url, baseUrl, expectedResult) => {
+    const resolvedUrl = await resolveNomadUrl(url, baseUrl)
     expect(resolvedUrl.isExternal).toBe(expectedResult.isExternal || false)
-    expect(normalizeNomadUrl(resolvedUrl)).toBe(expectedResult.normalizedUrl)
+    expect(await normalizeNomadUrl(resolvedUrl)).toBe(expectedResult.normalizedUrl)
   },
 )
 

@@ -1,5 +1,5 @@
-import {useParams} from '@tanstack/react-router'
-
+import {ENV} from '../../../utils/env'
+import useArchive from '../../archive/useArchive'
 import {SectionSelectOptions} from '../../navigation/useSelect'
 import Reference, {DynamicReferenceProps, ReferenceProps} from './Reference'
 
@@ -16,14 +16,14 @@ export default function SectionReference({
   sectionDefinition,
   ...referenceProps
 }: SectionReferenceProps) {
-  const {projectId, entryId} = useParams({strict: false})
+  const archive = useArchive()
 
   const selectOptions = {
     entity: 'section',
     sectionDefinition,
   } satisfies SectionSelectOptions
 
-  const initialPath = `/projects/${projectId}/entries/${entryId}/archive`
+  const initialPath = `${ENV.API_URL?.replace(/\/+$/, '')}/uploads/${archive.entry.upload_id}/archive/${archive.entry.entry_id}`
 
   return (
     <Reference

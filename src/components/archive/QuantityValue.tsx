@@ -35,7 +35,11 @@ export default function QuantityValue({
       onChange={onChange as ((value: unknown) => void) | undefined}
       validate={validate}
       {...valueProps}
-      label={valueProps.label || getPropertyLabel(definition.name)}
+      label={
+        valueProps.label == undefined
+          ? getPropertyLabel(definition.name)
+          : valueProps.label
+      }
     />
   )
 }

@@ -31,7 +31,6 @@ import {
   merge,
 } from 'lodash-es'
 import {minimatch} from 'minimatch'
-
 import {Quantity} from './components/units/Quantity'
 import {
   apiBase,
@@ -924,6 +923,31 @@ export const refRelativeTo = Object.freeze({
 })
 
 /**
+ * Calculates the entryId given the uploadId, the mainfile, and, optionally, the mainfileKey.
+ */
+export async function generateEntryId(uploadId, mainfile, mainfileKey) {
+  let data = uploadId + mainfile
+
+  if (mainfileKey) {
+    data += mainfileKey
+  }
+
+  const encoder = new TextEncoder()
+  const dataBuffer = encoder.encode(data)
+  const hashBuffer = await crypto.subtle.digest("SHA-512", dataBuffer)
+
+  const hashArray = Array.from(new Uint8Array(hashBuffer))
+  const hashBase64 = btoa(
+    String.fromCharCode(...hashArray)
+  )
+
+  return hashBase64
+    .slice(0, 28)
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+}
+
+/**
  * Parses a nomad url and returns an object with the following attributes:
  *  url
  *    the original url string.
@@ -957,7 +981,7 @@ export const refRelativeTo = Object.freeze({
  * @param {*} url either a string, or an object. If an object, it is expected to be parsed already,
  *    and we will return the object "as is" directly, without any parsing.
  */
-export function parseNomadUrl(url) {
+export async function parseNomadUrl(url) {
   if (isPlainObject(url) && url.url && url.type) return url // already parsed, pass through.
   const prefix = `Could not parse nomad url "${url}": `
   if (!url) throw new Error(prefix + 'empty value')
@@ -997,16 +1021,21 @@ export function parseNomadUrl(url) {
 
   if (rest.startsWith('http://') || rest.startsWith('https://')) {
     // Url includes deploymentUrl
-    let apiPos = rest.indexOf('/api/')
-    if (apiPos === -1 && rest.endsWith('/api')) apiPos = rest.length - 4
-    if (apiPos === -1)
+    const apiMatch = rest.match(/\/api(?:\/v\d+)?(?=\/|$)/)
+    if (!apiMatch)
       throw new Error(
-        prefix + 'absolute nomad deployment url does not contain "/api"',
+        prefix + 'absolute nomad deployment url does not contain "/api" or "/api/vN"',
       )
-    deploymentUrl = url.slice(0, apiPos + 4)
-    rest = rest.slice(apiPos + 5)
+
+    const apiPos = apiMatch.index
+    const apiLen = apiMatch[0].length
+
+    deploymentUrl = url.slice(0, apiPos + apiLen)
+    rest = rest.slice(apiPos + apiLen + 1)
+
     if (rest && !rest.startsWith('uploads/'))
       throw new Error(prefix + 'expected "/uploads/<uploadId>" in absolute url')
+
     relativeTo = null
   } else if (url.startsWith('../')) {
     rest = rest.slice(3)
@@ -1121,7 +1150,7 @@ export function parseNomadUrl(url) {
   }
 
   if (uploadId && mainfile) {
-    entryId = generateEntryId(uploadId, mainfile)
+    entryId = await generateEntryId(uploadId, mainfile)
   }
 
   return {
@@ -1161,8 +1190,8 @@ export function parseNomadUrl(url) {
  * original object will be modified by this call, and the modified version is also the
  * object that will be returned by the function.
  */
-export function resolveNomadUrl(url, baseUrl) {
-  const parsedUrl = parseNomadUrl(url)
+export async function resolveNomadUrl(url, baseUrl) {
+  const parsedUrl = await parseNomadUrl(url)
   if (parsedUrl.isResolved) return parsedUrl
   parsedUrl.baseUrl = baseUrl
   const prefix = `Could not normalize url "${parsedUrl.url}" with baseUrl "${
@@ -1172,7 +1201,7 @@ export function resolveNomadUrl(url, baseUrl) {
   if (parsedUrl.relativeTo) {
     // Url is relative.
     if (!baseUrl) throw new Error(prefix + 'a baseUrl is required.')
-    const parsedBaseUrl = parseNomadUrl(baseUrl)
+    const parsedBaseUrl = await parseNomadUrl(baseUrl)
     if (!parsedBaseUrl.isResolved)
       throw new Error(prefix + 'unresolved baseUrl')
     // Copy data from parsedBaseUrl
@@ -1182,7 +1211,7 @@ export function resolveNomadUrl(url, baseUrl) {
         throw new Error(prefix + 'missing information about uploadId')
       parsedUrl.uploadId = parsedBaseUrl.uploadId
       if (parsedUrl.mainfile) {
-        parsedUrl.entryId = generateEntryId(
+        parsedUrl.entryId = await generateEntryId(
           parsedUrl.uploadId,
           parsedUrl.mainfile,
         )
@@ -1207,10 +1236,10 @@ export function resolveNomadUrl(url, baseUrl) {
  *  2) If the url is non-empty and unresolvable, we return an *resolve failed object*, which
  *     is an object containing {url, baseUrl, error}
  */
-export function resolveNomadUrlNoThrow(url, baseUrl) {
+export async function resolveNomadUrlNoThrow(url, baseUrl) {
   if (!url) return null
   try {
-    return resolveNomadUrl(url, baseUrl)
+    return await resolveNomadUrl(url, baseUrl)
   } catch (error) {
     return {url, baseUrl, error}
   }
@@ -1223,8 +1252,8 @@ export function resolveNomadUrlNoThrow(url, baseUrl) {
  * the first, the two first, or all three arguments of the (deploymentUrl, uploadId, entryId)
  * tuple. The url provided must be absolute.
  */
-export function relativizeNomadUrl(url, deploymentUrl, uploadId, entryId) {
-  const parsedUrl = parseNomadUrl(url)
+export async function relativizeNomadUrl(url, deploymentUrl, uploadId, entryId) {
+  const parsedUrl = await parseNomadUrl(url)
   if (!parsedUrl.isResolved) {
     throw new Error(`Absolute url required, got ${url}.`)
   }
@@ -1233,7 +1262,7 @@ export function relativizeNomadUrl(url, deploymentUrl, uploadId, entryId) {
   }
   if (parsedUrl.deploymentUrl !== deploymentUrl) {
     // Nothing to relativize
-    return normalizeNomadUrl(parsedUrl)
+    return await normalizeNomadUrl(parsedUrl)
   }
   if (parsedUrl.entryId === entryId) {
     // Same deployment and entry
@@ -1266,8 +1295,8 @@ export function relativizeNomadUrl(url, deploymentUrl, uploadId, entryId) {
  * entries with entryId rather than by specifying a mainfile.
  * @param {*} url A string or resolved nomad url object.
  */
-export function normalizeNomadUrl(url) {
-  const parsedUrl = parseNomadUrl(url)
+export async function normalizeNomadUrl(url) {
+  const parsedUrl = await parseNomadUrl(url)
   if (!parsedUrl.isResolved)
     throw new Error(
       `Failed to normalize url ${url.url}: provided url is unresolved`,

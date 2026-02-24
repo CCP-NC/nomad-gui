@@ -48,10 +48,14 @@ describe('Value', () => {
       expect(screen.getByDisplayValue('value'))
       if (description === 'with error') {
         expect(screen.getByText('Label')).toHaveClass('Mui-error')
-        expect(screen.getByText('Helper text')).toHaveClass('Mui-error')
+        expect(
+          screen.getByText('Helper text').closest('.MuiFormHelperText-root'),
+        ).toHaveClass('Mui-error')
       } else {
         expect(screen.getByText('Label')).not.toHaveClass('Mui-error')
-        expect(screen.getByText('Helper text')).not.toHaveClass('Mui-error')
+        expect(
+          screen.getByText('Helper text').closest('.MuiFormHelperText-root'),
+        ).not.toHaveClass('Mui-error')
       }
     },
   )

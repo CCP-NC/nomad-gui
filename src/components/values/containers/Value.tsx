@@ -24,7 +24,7 @@ export default function Value<Value = unknown>({
   assert(inputId, 'inputId is required')
   return (
     <VisibleOnHover container>
-      <ContainerControl {...props} inputId={inputId}>
+      <ContainerControl showLabel {...props} inputId={inputId}>
         <Stack
           direction='row'
           spacing={1}

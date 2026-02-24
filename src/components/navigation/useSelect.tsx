@@ -2,7 +2,7 @@ import React from 'react'
 
 import {PageProps} from '../page/Page'
 
-export type Entity = 'file' | 'directory' | 'section'
+export type Entity = 'file' | 'directory' | 'section' | 'quantity'
 
 export type SelectOptions = {
   entity?: Entity
@@ -11,6 +11,11 @@ export type SelectOptions = {
 export type SectionSelectOptions = SelectOptions & {
   entity: 'section'
   sectionDefinition?: string
+}
+
+export type QuantitySelectOptions = SelectOptions & {
+  entity: 'quantity'
+  quantityDefinition?: string
 }
 
 export type FileSelectOptions = SelectOptions & {

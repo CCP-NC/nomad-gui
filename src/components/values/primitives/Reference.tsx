@@ -1,12 +1,19 @@
-import {IconButton} from '@mui/material'
-import {Link, useNavigate} from '@tanstack/react-router'
-import {useCallback, useEffect} from 'react'
+import {CircularProgress, IconButton} from '@mui/material'
+import {useNavigate} from '@tanstack/react-router'
+import {useCallback, useEffect, useState} from 'react'
 
+import useApi from '../../../api/useApi'
 import useLocalState from '../../../hooks/useLocalState'
+import {refType, resolveNomadUrlNoThrow} from '../../../legacy/utils'
+import {EntryResponse} from '../../../models/graphResponseModels'
+import {Property, Quantity} from '../../../utils/metainfo'
+import {JSONValue} from '../../../utils/types'
 import {assert} from '../../../utils/utils'
+import QuantityValue from '../../archive/QuantityValue'
+import {tryGetDefinition} from '../../archive/useArchive'
 import {EditIcon, OpenIcon} from '../../misc/icons'
 import {SelectDialogButton} from '../../navigation/Select'
-import {SelectOptions} from '../../navigation/useSelect'
+import {QuantitySelectOptions, SelectOptions} from '../../navigation/useSelect'
 import PropsProvider from '../utils/PropsProvider'
 import useProps from '../utils/useProps'
 import PrimitiveProps from './PrimitiveProps'
@@ -27,13 +34,84 @@ export type GenericReferenceProps<S extends SelectOptions = SelectOptions> =
     /**
      * The entity that can be edited with this reference.
      */
-    selectOptions: S
+    selectOptions?: S
 
     /**
      * The initial path that is used in the select dialog or to compute the relative paths.
      */
     initialPath: string
   }
+
+export type ParsedNomadUrl = {
+  url: string
+  type?: string
+  relativeTo?: string
+  deploymentUrl?: string
+  uploadId?: string
+  entryId?: string
+  mainfile?: string
+  path?: string
+  qualifiedName?: string
+  versionHash?: string
+  isResolved?: boolean
+  isExternal?: boolean
+  error?: Error
+}
+
+type Archive = {
+  [key: string]: Archive | unknown
+}
+
+type Request = {
+  entries: Record<string, {archive: Archive}>
+}
+
+function createGraphApiRequest(
+  entryId: string,
+  path: string,
+  value: unknown,
+): Request {
+  const request = {entries: {[entryId]: {archive: {m_def: '*'}}}} as Request
+  const normalizedPath = path.replace(/\/(\d+)(?=\/)/g, '[$1]')
+  const parts = normalizedPath.split('/').filter(Boolean)
+
+  let current = request.entries[entryId].archive
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i]
+    const isLast = i === parts.length - 1
+    const isParentSection = i === parts.length - 2
+    if (isLast && current) {
+      current[part] = value
+      return request
+    }
+    if (current && !current?.[part]) {
+      if (isParentSection) {
+        current[part] = {m_def: '*'}
+      } else {
+        current[part] = {}
+      }
+    }
+    current = current?.[part] as Archive
+  }
+
+  return request
+}
+
+function resolvePath(obj: unknown, path: string): unknown {
+  if (!path || path === '/') return obj as Archive
+  const parts = path.split('/').filter(Boolean)
+  let current = obj as Archive
+
+  for (const part of parts) {
+    if (current == null) {
+      return undefined
+    }
+    const key = /^\d+$/.test(part) ? Number(part) : part
+    current = current[key] as Archive
+  }
+
+  return current
+}
 
 /**
  * A generic reference primitive component that can be composed in more specific
@@ -45,15 +123,60 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
   initialPath,
   ...props
 }: GenericReferenceProps<S>) {
-  label = label || selectOptions.entity
+  const api = useApi()
+  label = label || selectOptions?.entity
   const {value, onChange, onError, actions, ...textProps} = useProps(props)
   const navigate = useNavigate()
   const {error} = textProps
   const [textValue, setTextValue] = useLocalState(value)
+  const [loading, setLoading] = useState(false)
+  const [resolvedProperty, setResolvedProperty] = useState<
+    | {
+        value: unknown
+        definition: Property | undefined
+      }
+    | undefined
+  >(undefined)
+
+  const [resolvedInfo, setResolvedInfo] = useState<{
+    resolvedUrl: ParsedNomadUrl | null
+    parsedUrl: string
+  }>({resolvedUrl: null, parsedUrl: ''})
 
   useEffect(() => {
-    // TODO validate value
-  }, [])
+    const resolve = async () => {
+      const resolvedUrl = (await resolveNomadUrlNoThrow(
+        value,
+        initialPath,
+      )) as ParsedNomadUrl
+      if (!resolvedUrl) {
+        setResolvedInfo({resolvedUrl: null, parsedUrl: ''})
+        return
+      }
+      if (
+        resolvedUrl.type !== refType.archive &&
+        resolvedUrl.type !== refType.metainfo
+      ) {
+        onError?.(
+          `Expected archive or metainfo reference, got ${resolvedUrl.type} type for ${value}`,
+        )
+      }
+      if (resolvedUrl?.isResolved) {
+        const entryId = resolvedUrl.entryId
+        const projectId = resolvedUrl.uploadId
+        const parsedUrl = resolvedUrl?.path
+          ? `/projects/${projectId}/entries/${entryId}/archive${resolvedUrl.path}`
+          : `/projects/${projectId}/entries/${entryId}/archive`
+        setResolvedInfo({resolvedUrl, parsedUrl})
+      } else {
+        onError?.(`Could not resolve the url ${value}`)
+        setResolvedInfo({resolvedUrl, parsedUrl: ''})
+      }
+    }
+    resolve()
+  }, [initialPath, onError, value])
+
+  const {resolvedUrl, parsedUrl} = resolvedInfo
 
   const validate = useCallback(
     (textValue: string | undefined) => {
@@ -75,16 +198,6 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
     [validate, setTextValue],
   )
 
-  const handleOpen = useCallback(() => {
-    assert(value !== undefined, 'Open should only be possible with value.')
-    const normalizedValue = value.replace(/^((\.|#)\/)?/, '')
-    if (normalizedValue.startsWith('/')) {
-      navigate({to: normalizedValue})
-    } else {
-      navigate({to: `${initialPath}/${normalizedValue}`})
-    }
-  }, [value, navigate, initialPath])
-
   const handleSelect = useCallback(
     (selectedPath: string) => {
       // TODO: This path is not correct. It should be relative.
@@ -93,6 +206,88 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
     },
     [setTextValue, onChange],
   )
+
+  const handleOpen: React.MouseEventHandler<HTMLElement> = useCallback(
+    (event) => {
+      assert(
+        parsedUrl !== undefined,
+        'Open should only be possible with value.',
+      )
+      if (selectOptions?.entity == 'quantity') {
+        event.stopPropagation()
+        event.preventDefault()
+        const resolveValue = async () => {
+          if (!value || !resolvedUrl) {
+            return
+          }
+          if (!api) return
+          const entryId = resolvedUrl.entryId as string
+          const request = createGraphApiRequest(
+            entryId,
+            resolvedUrl.path || '',
+            {
+              m_request: {directive: 'resolved'},
+              m_def: '*',
+            },
+          )
+          try {
+            setLoading(true)
+            const path = value.replace(/^#?\//, '')
+            const response = await api.graph(request)
+            const archive = (response.entries?.[entryId] as EntryResponse)
+              .archive
+            const def = tryGetDefinition(archive as Archive, path)
+            if (def) {
+              const match = (
+                selectOptions as QuantitySelectOptions
+              )?.quantityDefinition?.match(/quantities\/\d+/)
+              const defPath = match?.[0] || ''
+              const resolvedDef = resolvePath(def?.[0], defPath)
+              if (
+                (resolvedDef as {name?: string})?.name != path.split('/').pop()
+              ) {
+                throw new Error('The URL points to an incorrect definition.')
+              } else {
+                const resolvedValue = resolvePath(archive, path)
+                setResolvedProperty({
+                  value: resolvedValue,
+                  definition: def?.[1],
+                })
+              }
+            } else {
+              throw new Error('Could not resolve the definition.')
+            }
+          } catch (error) {
+            setResolvedProperty(undefined)
+            onError?.(
+              `Could not resolve the url ${value}. ${(error as Error).message}`,
+            )
+          } finally {
+            setLoading(false)
+          }
+        }
+        resolveValue()
+      } else {
+        navigate({to: parsedUrl})
+      }
+    },
+    [resolvedUrl, parsedUrl, onError, value, api, selectOptions, navigate],
+  )
+
+  if (resolvedProperty && resolvedProperty.definition) {
+    if (
+      resolvedProperty.definition?.m_def == 'nomad.metainfo.metainfo.Quantity'
+    ) {
+      return (
+        <QuantityValue
+          definition={resolvedProperty.definition as Quantity}
+          value={resolvedProperty.value as JSONValue}
+          label={''}
+          editable={false}
+        />
+      )
+    }
+  }
 
   return (
     <Text
@@ -135,10 +330,12 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
         error && value !== undefined
           ? undefined
           : {
-              component: Link,
-              to: value,
+              component: 'a',
+              href: parsedUrl,
+              onClick: handleOpen,
             }
       }
+      actions={loading ? <CircularProgress size={20} /> : null}
       submitOnTypingDelay={-1}
     />
   )

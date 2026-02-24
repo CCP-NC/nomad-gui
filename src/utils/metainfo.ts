@@ -121,6 +121,10 @@ export type ReferenceType = {
   type_kind: 'reference'
   type_data: Section
 }
+export type QuantityReferenceType = {
+  type_kind: 'quantity_reference'
+  type_data: string
+}
 export type EnumType = {
   type_kind: 'enum'
   type_data: string[]
@@ -134,6 +138,7 @@ export type Type =
   | NumpyType
   | CustomType
   | ReferenceType
+  | QuantityReferenceType
   | EnumType
   | UserType
 

@@ -261,7 +261,7 @@ const Structure = React.memo(({
       if (system?.atoms_ref) {
         // The reference might point to some other entry. Here the final entry
         // id is resolved.
-        const parsedInfo = parseNomadUrl(system.atoms_ref)
+        const parsedInfo = await parseNomadUrl(system.atoms_ref)
         const finalEntryId = parsedInfo.entryId || entryId
 
         // Build the required dictionary for the archive query

@@ -33,6 +33,9 @@ import Id, {DynamicIdProps} from '../primitives/Id'
 import JsonData, {DynamicJsonDataProps} from '../primitives/JsonData'
 import Link, {DynamicLinkProps} from '../primitives/Link'
 import Numeral, {DynamicNumeralProps} from '../primitives/Numeral'
+import QuantityReference, {
+  DynamicQuantityReferenceProps,
+} from '../primitives/QuantityReference'
 import RelativeTime, {
   DynamicRelativeTimeProps,
 } from '../primitives/RelativeTime'
@@ -339,6 +342,13 @@ function getPrimitiveOrPrimitiveKey(
       },
     }
   }
+  if (type.type_kind === 'quantity_reference') {
+    return {
+      QuantityReference: {
+        quantityDefinition: type.type_data,
+      },
+    }
+  }
   if (type.type_kind === 'Author') {
     return 'Author'
   }
@@ -473,6 +483,7 @@ const primitiveComponents = {
   JsonData,
   FileReference,
   SectionReference,
+  QuantityReference,
   Author,
   Autocomplete,
 }
@@ -515,6 +526,7 @@ export type Primitives = Partial<{
   JsonData: DynamicJsonDataProps & DynamicValueProps
   FileReference: DynamicFileReferenceProps & DynamicValueProps
   SectionReference: DynamicSectionReferenceProps & DynamicValueProps
+  QuantityReference: DynamicQuantityReferenceProps & DynamicValueProps
   Author: AuthorProps & DynamicValueProps
   Autocomplete: AutocompleteProps & DynamicValueProps
 }>
