@@ -1,5 +1,5 @@
 import {useSuspenseQuery} from '@tanstack/react-query'
-import {useEffect} from 'react'
+import {useLayoutEffect, useState} from 'react'
 
 import {getProjectQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
@@ -13,32 +13,29 @@ import Page from '../../components/page/Page'
 import {PageHeader} from '../../components/page/PageHeader'
 import PageTabs, {PageTab} from '../../components/page/PageTabs'
 import {KeepAliveOutlet} from '../../components/routing/KeepAliveOutlet'
-import {useReload} from '../../components/routing/useReload'
 import usePermissions from '../../hooks/usePermissions'
 import {Route as projectRoute} from '../../routes/projects/$projectId'
 import ProjectProcessingActions from './ProjectProcessingActions'
 
 export default function ProjectPage() {
   const api = useApi()
-  const reload = useReload()
   const {pageVariant} = useSelect()
   const {projectId} = projectRoute.useParams()
-  const {data} = useSuspenseQuery(getProjectQuery(api!, projectId))
+  const [processRunning, setProcessRunning] = useState<boolean>(false)
+  const {data} = useSuspenseQuery({
+    ...getProjectQuery(api!, projectId, true),
+    refetchInterval: processRunning ? 2000 : false,
+  })
   const {canWrite} = usePermissions()
-  const {process_status, upload_name, process_running} = data
+  const {process_status, upload_name} = data
   const basePath = `/projects/${projectId}`
   const entriesPath = `${basePath}/entries`
   const settingsPath = `${basePath}/settings`
 
-  // Poll the project project data if the project is still processing
-  useEffect(() => {
-    if (process_status === 'PENDING') {
-      const intervalId = setInterval(() => {
-        reload(['project', projectId])
-      }, 2000)
-      return () => clearInterval(intervalId)
-    }
-  }, [process_status, projectId, reload])
+  // Set the loading state based on response
+  useLayoutEffect(() => {
+    setProcessRunning(process_status === 'PENDING')
+  }, [process_status])
 
   return (
     <Page variant={pageVariant}>
@@ -47,7 +44,7 @@ export default function ProjectPage() {
         value={upload_name || projectId}
         actions={
           <ProjectProcessingActions
-            processRunning={process_running!}
+            processRunning={processRunning}
             projectId={projectId}
             disabled={!canWrite}
           />

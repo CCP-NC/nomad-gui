@@ -1,8 +1,13 @@
-import {Box, Button, ButtonProps, Tooltip} from '@mui/material'
+import {Box, Button, ButtonProps, Tooltip, keyframes} from '@mui/material'
 
 import {useProjectProcess, useProjectStopProcessing} from '../../api/mutations'
-import {ProcessingIcon, StopIcon} from '../../components/misc/icons'
+import {ProcessingIcon} from '../../components/misc/icons'
 import {useErrors} from '../../legacy/components/errors'
+
+const spin = keyframes`
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+`
 
 const ProjectProcessingActions = ({
   projectId,
@@ -30,35 +35,31 @@ const ProjectProcessingActions = ({
 
   return (
     <Box sx={{display: 'flex', gap: 1}}>
-      {processing ? (
-        <Tooltip title='Stop processing'>
-          <span>
-            <Button
-              onClick={handleStopProcessButton}
-              data-testid='project-stop-processing-action'
-              variant='outlined'
-              {...buttonProps}
-              disabled={stopDisabled}
-            >
-              <StopIcon />
-            </Button>
-          </span>
-        </Tooltip>
-      ) : (
-        <Tooltip title='Reprocess'>
-          <span>
-            <Button
-              onClick={handleReprocessButton}
-              data-testid='project-reprocess-action'
-              variant='outlined'
-              {...buttonProps}
-              disabled={reprocessDisabled}
-            >
-              <ProcessingIcon />
-            </Button>
-          </span>
-        </Tooltip>
-      )}
+      <Tooltip title={processing ? 'Stop processing' : 'Reprocess'}>
+        <span>
+          <Button
+            onClick={
+              processing ? handleStopProcessButton : handleReprocessButton
+            }
+            data-testid={
+              processing
+                ? 'project-stop-processing-action'
+                : 'project-reprocess-action'
+            }
+            variant='outlined'
+            {...buttonProps}
+            disabled={processing ? stopDisabled : reprocessDisabled}
+          >
+            <ProcessingIcon
+              sx={
+                processing
+                  ? {animation: `${spin} 1s linear infinite`}
+                  : undefined
+              }
+            />
+          </Button>
+        </span>
+      </Tooltip>
     </Box>
   )
 }

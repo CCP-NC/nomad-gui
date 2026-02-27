@@ -68,39 +68,48 @@ export function getProjectsQuery(api: Api, search: ProjectsSearch) {
   }
 }
 
-export function getProjectQuery(api: Api, projectId: string) {
+export function getProjectQuery(
+  api: Api,
+  projectId: string,
+  noLoading: boolean = false,
+) {
   return {
     queryKey: ['project', projectId],
     staleTime: shortStaleTime,
     queryFn: () =>
-      api.graph({
-        uploads: {
-          [projectId]: {
-            errors: '*',
-            upload_id: '*',
-            upload_name: '*',
-            process_status: '*',
-            published: '*',
-            publish_time: '*',
-            with_embargo: '*',
-            embargo_length: '*',
-            license: '*',
-            upload_create_time: '*',
-            complete_time: '*',
-            main_author: {name: '*', user_id: '*'},
-            coauthors: '*',
-            reviewers: '*',
-            coauthor_groups: '*',
-            reviewer_groups: '*',
-            writers: '*',
-            writer_groups: '*',
-            viewers: '*',
-            viewer_groups: '*',
-            process_running: '*',
-            current_process: '*',
+      api.graph(
+        {
+          uploads: {
+            [projectId]: {
+              errors: '*',
+              upload_id: '*',
+              upload_name: '*',
+              process_status: '*',
+              published: '*',
+              publish_time: '*',
+              with_embargo: '*',
+              embargo_length: '*',
+              license: '*',
+              upload_create_time: '*',
+              complete_time: '*',
+              main_author: {name: '*', user_id: '*'},
+              coauthors: '*',
+              reviewers: '*',
+              coauthor_groups: '*',
+              reviewer_groups: '*',
+              writers: '*',
+              writer_groups: '*',
+              viewers: '*',
+              viewer_groups: '*',
+              process_running: '*',
+              current_process: '*',
+            },
           },
         },
-      }),
+        {
+          noLoading,
+        },
+      ),
     select: (data: GraphResponse) =>
       data?.uploads?.[projectId] as UploadResponse,
   }
