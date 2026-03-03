@@ -3,8 +3,11 @@ import {ThemeProvider as LegacyThemeProvider} from '@mui/styles'
 import {withThemeFromJSXProvider} from '@storybook/addon-themes'
 import type {Preview} from '@storybook/react-vite'
 import React, {ReactNode} from 'react'
+import {sb} from 'storybook/test'
 
 import {darkTheme, lightTheme} from '../src/components/theme/themeOptions'
+
+sb.mock(import('@tanstack/react-router'))
 
 function Theme({children, theme}: {children?: ReactNode; theme: MuiTheme}) {
   return (
@@ -52,7 +55,7 @@ const preview: Preview = {
     }),
   ],
 
-  tags: ['autodocs']
+  tags: ['autodocs'],
 }
 
 export default preview

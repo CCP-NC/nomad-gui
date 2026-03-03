@@ -94,8 +94,7 @@ export default function EntryOverview() {
   const {preview} = useSearch({strict: false})
   const {index, layout} = useEntry()
   const mainfileUrl = `/projects/${index.upload_id}/files/${index.mainfile}`
-  const writable =
-    canWrite && !preview && index.parser_name === 'parsers/archive'
+  const writable = canWrite && index.parser_name === 'parsers/archive'
 
   // This memo is an optimization to avoid re-rendering the entire EntryOverviewEditor
   // after usePage causes a scroll event triggered rerender that only effects the page
@@ -108,12 +107,12 @@ export default function EntryOverview() {
         ) : (
           <EntryOverviewEditor
             layout={layout.overview as LayoutItem}
-            writable={writable}
+            writable={writable && !preview}
           />
         )}
       </>
     )
-  }, [writable, layout])
+  }, [writable, preview, layout])
 
   return (
     <PageContent>

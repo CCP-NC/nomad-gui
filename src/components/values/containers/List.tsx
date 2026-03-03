@@ -311,11 +311,7 @@ export default function List<Value = unknown>({
 
   return (
     <ContainerControl showLabel {...props}>
-      <ListContainer
-        direction={direction}
-        empty={!value?.length}
-        sx={{marginTop: label ? (direction === 'vertical' ? 3 : 2) : 0}}
-      >
+      <ListContainer direction={direction} empty={!value?.length}>
         {!value?.length && (
           <DisplayString
             placeholder={
@@ -328,6 +324,7 @@ export default function List<Value = unknown>({
         {value && value.length > 0 && (
           <Box
             sx={{
+              marginTop: label ? (direction === 'vertical' ? 1 : 0) : 0,
               width: '100%',
               display: direction === 'horizontal' ? 'flex' : undefined,
             }}

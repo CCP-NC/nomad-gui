@@ -244,7 +244,7 @@ const elnComponentMapping: Record<
 > = {
   StringEditQuantity: () => 'Text',
   URLEditQuantity: () => 'Text',
-  FileEditQuantity: () => 'Text',
+  FileEditQuantity: () => 'FileReference',
   RichTextEditQuantity: () => 'RichText',
   EnumEditQuantity: (type) => getDynamicEnumMapping(type) || 'Text',
   RadioEnumEditQuantity: (type) => getDynamicEnumMapping(type) || 'EnumRadio',
@@ -265,6 +265,13 @@ const elnComponentMapping: Record<
   }),
 }
 
+const pythonPrimitiveMapping: Record<string, PrimitiveKey> = {
+  str: 'Text',
+  int: 'Numeral',
+  float: 'Numeral',
+  bool: 'Boolean',
+}
+
 function getPrimitiveOrPrimitiveKey(
   type: Quantity['type'],
   annotations: Quantity['m_annotations'],
@@ -280,17 +287,8 @@ function getPrimitiveOrPrimitiveKey(
   }
 
   if (type.type_kind === 'python') {
-    if (type.type_data === 'str') {
-      return 'Text'
-    }
-    if (type.type_data === 'int') {
-      return 'Numeral'
-    }
-    if (type.type_data === 'float') {
-      return 'Numeral'
-    }
-    if (type.type_data === 'bool') {
-      return 'Boolean'
+    if (pythonPrimitiveMapping?.[type.type_data]) {
+      return pythonPrimitiveMapping[type.type_data]
     }
     throw new Error(`Unknown quantity python type ${type.type_data}`)
   }

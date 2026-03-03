@@ -1,5 +1,5 @@
 import {CircularProgress, IconButton} from '@mui/material'
-import {useNavigate} from '@tanstack/react-router'
+import {Link, useNavigate} from '@tanstack/react-router'
 import {useCallback, useEffect, useState} from 'react'
 
 import useApi from '../../../api/useApi'
@@ -173,8 +173,10 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
         setResolvedInfo({resolvedUrl, parsedUrl: ''})
       }
     }
-    resolve()
-  }, [initialPath, onError, value])
+    if (selectOptions?.entity != 'file') {
+      resolve()
+    }
+  }, [initialPath, onError, value, selectOptions])
 
   const {resolvedUrl, parsedUrl} = resolvedInfo
 
@@ -266,12 +268,25 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
             setLoading(false)
           }
         }
+
         resolveValue()
+      } else if (selectOptions?.entity == 'file') {
+        navigate({to: `${initialPath}/${encodeURIComponent(textValue)}`})
       } else {
         navigate({to: parsedUrl})
       }
     },
-    [resolvedUrl, parsedUrl, onError, value, api, selectOptions, navigate],
+    [
+      resolvedUrl,
+      parsedUrl,
+      onError,
+      value,
+      api,
+      selectOptions,
+      navigate,
+      initialPath,
+      textValue,
+    ],
   )
 
   if (resolvedProperty && resolvedProperty.definition) {
@@ -329,11 +344,16 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
       displayStringProps={
         error && value !== undefined
           ? undefined
-          : {
-              component: 'a',
-              href: parsedUrl,
-              onClick: handleOpen,
-            }
+          : selectOptions?.entity == 'file'
+            ? {
+                component: Link,
+                to: `${initialPath}/${encodeURIComponent(textValue)}`,
+              }
+            : {
+                component: 'a',
+                href: parsedUrl,
+                onClick: handleOpen,
+              }
       }
       actions={loading ? <CircularProgress size={20} /> : null}
       submitOnTypingDelay={-1}

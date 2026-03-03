@@ -601,11 +601,13 @@ export function calculateRequestFromLayout(
   ) {
     assert(!!element.property, 'Property layout items must define a property')
     addRequest('*', element.property, request)
-    // When a section is requested, we fetch all its first-level properties (=quantities).
+    // When a section is requested, we fetch all its properties with depth=2 to get all
+    // quantities and lists of quantities correctly.
   } else if (element.type === 'sub_section') {
     const subSectionRequest = {
       ...sectionRequest,
     } as MSectionRequest
+    subSectionRequest.m_request!.depth = 2
     addRequest(subSectionRequest, element.property, request)
   } else if (element.type === 'table') {
     const subSectionRequest = {
