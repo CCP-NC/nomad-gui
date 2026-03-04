@@ -129,8 +129,8 @@ export class Filter {
     this.shape = params?.shape || params?.shape
     this.description = params?.description || def?.description
     this.unit = params?.unit || def?.unit
-    this.dimension = def?.unit
-      ? new Unit(def?.unit).dimension()
+    this.dimension = this.unit 
+      ? new Unit(this.unit).dimension()
       : 'dimensionless'
     this.label = params?.label || getDisplayLabel(def) || getLabel(parsed.path)
     this.parent = parent
@@ -162,7 +162,7 @@ export class Filter {
     this.section = !isNil(def?.nested)
     this.serializerExact = getSerializer(this.dtype, false)
     this.serializerPretty = getSerializer(this.dtype, true)
-    this.deserializer = getDeserializer(this.dtype, this.dimension)
+    this.deserializer = getDeserializer(this.dtype, this.dimension, this.unit)
     this.aggregatable =
       params?.aggregatable === undefined ? false : params?.aggregatable
     this.widget =
