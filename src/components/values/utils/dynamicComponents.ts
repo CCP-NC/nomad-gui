@@ -240,7 +240,10 @@ function getDynamicEnumMapping(
 
 const elnComponentMapping: Record<
   ELNComponent,
-  (type?: Quantity['type']) => Primitives | PrimitiveKey
+  (
+    type?: Quantity['type'],
+    annotations?: Quantity['m_annotations'],
+  ) => Primitives | PrimitiveKey
 > = {
   StringEditQuantity: () => 'Text',
   URLEditQuantity: () => 'Text',
@@ -248,7 +251,17 @@ const elnComponentMapping: Record<
   RichTextEditQuantity: () => 'RichText',
   EnumEditQuantity: (type) => getDynamicEnumMapping(type) || 'Text',
   RadioEnumEditQuantity: (type) => getDynamicEnumMapping(type) || 'EnumRadio',
-  BoolEditQuantity: () => 'Boolean',
+  BoolEditQuantity: (_, annotations) => {
+    const eln = annotations?.eln?.[0]
+    const props =
+      eln && typeof eln === 'object' && 'props' in eln
+        ? (eln.props as Record<string, unknown>)
+        : undefined
+    if (props?.variant === 'checkbox') {
+      return {Boolean: {variant: 'checkbox'}}
+    }
+    return 'Boolean'
+  },
   NumberEditQuantity: () => 'Numeral',
   DateTimeEditQuantity: () => ({Datetime: {variant: 'datetime'}}),
   DateEditQuantity: () => ({Datetime: {variant: 'datetime'}}),
@@ -283,7 +296,7 @@ function getPrimitiveOrPrimitiveKey(
       : undefined
   // Prioritizing user specified component types to that of the api response
   if (annotationCompSpec && elnComponentMapping[annotationCompSpec]) {
-    return elnComponentMapping[annotationCompSpec](type)
+    return elnComponentMapping[annotationCompSpec](type, annotations)
   }
 
   if (type.type_kind === 'python') {
