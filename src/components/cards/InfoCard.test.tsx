@@ -80,45 +80,117 @@ describe('InfoCard', () => {
   })
 
   describe('Size prop functionality', () => {
+    const propsWithAll: InfoCardProps = {
+      title: 'Test Title',
+      subheader: 'Test Subheader',
+      description: 'Test Description',
+      avatar: <div data-testid='avatar'>Avatar</div>,
+      actions: [
+        <Button key='1'>Action 1</Button>,
+        <Button key='2'>Action 2</Button>,
+      ],
+    }
+
     it('defaults to large size when size prop is not provided', () => {
       render(<InfoCard {...defaultProps} />)
 
       expect(screen.getByText('Test Description')).toBeInTheDocument()
     })
 
-    it('renders in large size with description visible', () => {
-      render(<InfoCard {...defaultProps} size='lg' />)
+    describe('lg size', () => {
+      it('renders description, subheader, and avatar', () => {
+        render(<InfoCard {...propsWithAll} size='lg' />)
 
-      expect(screen.getByText('Test Description')).toBeInTheDocument()
+        expect(screen.getByText('Test Title')).toBeInTheDocument()
+        expect(screen.getByText('Test Subheader')).toBeInTheDocument()
+        expect(screen.getByText('Test Description')).toBeInTheDocument()
+        expect(screen.getByTestId('avatar')).toBeInTheDocument()
+      })
+
+      it('shows actions in card-actions bar, not in menu', () => {
+        render(<InfoCard {...propsWithAll} size='lg' />)
+
+        expect(screen.getByTestId('card-actions')).toBeInTheDocument()
+        expect(screen.queryByTestId('card-action')).not.toBeInTheDocument()
+      })
     })
 
-    it('renders in small size with no description', () => {
-      render(<InfoCard {...defaultProps} size='sm' />)
+    describe('sm size', () => {
+      it('renders title, subheader, and avatar', () => {
+        render(<InfoCard {...propsWithAll} size='sm' />)
 
-      expect(screen.getByText('Test Title')).toBeInTheDocument()
-      expect(screen.queryByText('Test Description')).not.toBeInTheDocument()
+        expect(screen.getByText('Test Title')).toBeInTheDocument()
+        expect(screen.getByText('Test Subheader')).toBeInTheDocument()
+        expect(screen.getByTestId('avatar')).toBeInTheDocument()
+      })
+
+      it('hides description', () => {
+        render(<InfoCard {...propsWithAll} size='sm' />)
+
+        expect(screen.queryByText('Test Description')).not.toBeInTheDocument()
+      })
+
+      it('shows actions in menu, not in card-actions bar', () => {
+        render(<InfoCard {...propsWithAll} size='sm' />)
+
+        expect(screen.getByTestId('card-action')).toBeInTheDocument()
+        expect(screen.queryByTestId('card-actions')).not.toBeInTheDocument()
+      })
+
+      it('does not show menu button when no actions provided', () => {
+        render(<InfoCard {...defaultProps} size='sm' />)
+
+        expect(screen.queryByTestId('card-action')).not.toBeInTheDocument()
+      })
     })
 
-    it('does not show actions menu button in small size when no actions provided', () => {
-      render(<InfoCard {...defaultProps} size='sm' />)
+    describe('xs size', () => {
+      it('renders title and avatar', () => {
+        render(<InfoCard {...propsWithAll} size='xs' />)
 
-      expect(screen.queryByTestId('card-action')).not.toBeInTheDocument()
-    })
+        expect(screen.getByText('Test Title')).toBeInTheDocument()
+        expect(screen.getByTestId('avatar')).toBeInTheDocument()
+      })
 
-    it('shows actions menu button in small size when actions are provided', () => {
-      const actions = <Button>Action</Button>
-      render(<InfoCard {...defaultProps} size='sm' actions={actions} />)
+      it('hides subheader and description', () => {
+        render(<InfoCard {...propsWithAll} size='xs' />)
 
-      expect(screen.getByTestId('card-action')).toBeInTheDocument()
-      expect(screen.queryByTestId('card-actions')).not.toBeInTheDocument()
-    })
+        expect(screen.queryByText('Test Subheader')).not.toBeInTheDocument()
+        expect(screen.queryByText('Test Description')).not.toBeInTheDocument()
+      })
 
-    it('shows card-actions in large size when actions are provided', () => {
-      const actions = <Button>Action</Button>
-      render(<InfoCard {...defaultProps} size='lg' actions={actions} />)
+      it('shows actions in menu, not in card-actions bar', () => {
+        render(<InfoCard {...propsWithAll} size='xs' />)
 
-      expect(screen.getByTestId('card-actions')).toBeInTheDocument()
-      expect(screen.queryByTestId('card-action')).not.toBeInTheDocument()
+        expect(screen.getByTestId('card-action')).toBeInTheDocument()
+        expect(screen.queryByTestId('card-actions')).not.toBeInTheDocument()
+      })
+
+      it('does not show menu button when no actions provided', () => {
+        render(<InfoCard {...defaultProps} size='xs' />)
+
+        expect(screen.queryByTestId('card-action')).not.toBeInTheDocument()
+      })
+
+      it('opens menu and shows actions on menu button click', () => {
+        render(<InfoCard {...propsWithAll} size='xs' />)
+
+        const moreButton = screen.getByTestId('card-action')
+        fireEvent.click(moreButton)
+
+        expect(screen.getByText('Action 1')).toBeInTheDocument()
+        expect(screen.getByText('Action 2')).toBeInTheDocument()
+      })
+
+      it('does not trigger onClick when menu button is clicked', () => {
+        const onClick = vi.fn()
+        render(<InfoCard {...propsWithAll} size='xs' onClick={onClick} />)
+
+        const moreButton = screen.getByTestId('card-action')
+        fireEvent.click(moreButton)
+
+        expect(onClick).not.toHaveBeenCalled()
+      })
     })
   })
 

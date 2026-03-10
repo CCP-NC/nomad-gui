@@ -110,3 +110,21 @@ export const SmallSizeLongTitle: Story = {
     size: 'sm',
   },
 }
+
+export const ExtraSmallSize: Story = {
+  args: {
+    title: 'Extra Small Card',
+    subheader: 'Hidden in xs',
+    description: 'Hidden in xs mode.',
+    avatar: <DocumentationIcon />,
+    actions: [
+      <Button key='1' size='small'>
+        Action 1
+      </Button>,
+      <Button key='2' size='small'>
+        Action 2
+      </Button>,
+    ],
+    size: 'xs',
+  },
+}

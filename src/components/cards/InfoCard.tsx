@@ -9,7 +9,6 @@ import {
   Menu,
   MenuItem,
   Typography,
-  styled,
 } from '@mui/material'
 import React, {useState} from 'react'
 
@@ -23,13 +22,8 @@ export type InfoCardProps = {
   onClick?: () => void
   height?: string | number
   actions?: React.ReactNode | React.ReactNode[]
-  size?: 'lg' | 'sm'
+  size?: 'lg' | 'sm' | 'xs'
 }
-
-const InfoCardHeader = styled(CardHeader)(() => ({
-  alignItems: 'flex-start',
-  paddingBottom: 0,
-}))
 
 /**
  * InfoCard is used throughout the application to highlight content and make it easily interactable.
@@ -62,6 +56,8 @@ export default function InfoCard({
   }
 
   const isSmallSize = size === 'sm'
+  const isXsSize = size === 'xs'
+  const useMenu = isSmallSize || isXsSize
 
   return (
     <Card>
@@ -75,14 +71,19 @@ export default function InfoCard({
           disabled={!onClick}
           onClick={onClick}
           sx={{
-            height: height || (isSmallSize ? 'auto' : undefined),
+            height: height || (useMenu ? 'auto' : undefined),
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'flex-start',
             justifyContent: 'flex-start',
           }}
         >
-          <InfoCardHeader
+          <CardHeader
+            sx={{
+              alignItems: isXsSize ? 'center' : 'flex-start',
+              pt: useMenu ? 1 : 2,
+              pb: useMenu ? 1 : 0,
+            }}
             avatar={avatar}
             title={
               <Typography
@@ -92,7 +93,7 @@ export default function InfoCard({
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                   display: '-webkit-box',
-                  WebkitLineClamp: 2,
+                  WebkitLineClamp: useMenu ? 1 : 2,
                   WebkitBoxOrient: 'vertical',
                   wordBreak: 'break-word',
                 }}
@@ -100,10 +101,9 @@ export default function InfoCard({
                 {title}
               </Typography>
             }
-            subheader={subheader}
-            sx={{mb: +isSmallSize}}
+            subheader={isXsSize ? undefined : subheader}
           />
-          {!isSmallSize && description && (
+          {!useMenu && description && (
             <CardContent>
               <Typography
                 sx={{
@@ -120,7 +120,7 @@ export default function InfoCard({
             </CardContent>
           )}
         </CardActionArea>
-        {isSmallSize && actions && (
+        {useMenu && actions && (
           <>
             <IconButton onClick={handleMenuClick} data-testid={'card-action'}>
               <MoreVertIcon />
@@ -145,7 +145,7 @@ export default function InfoCard({
           </>
         )}
       </Box>
-      {!isSmallSize && actions && (
+      {!useMenu && actions && (
         <CardActions
           data-testid={'card-actions'}
           sx={{justifyContent: 'flex-end'}}
