@@ -1,11 +1,10 @@
 import {Link} from '@mui/material'
-import {Link as RouterLink} from '@tanstack/react-router'
 import {
   MRT_TableState,
   MaterialReactTable,
   useMaterialReactTable,
 } from 'material-react-table'
-import {useMemo} from 'react'
+import {MouseEvent, useCallback, useMemo} from 'react'
 
 import {ColumnDef} from '../../components/table/ControlledDataTable'
 import {ActionSummaryResponse} from '../../hooks/useActions'
@@ -15,12 +14,25 @@ import Datetime from '../values/primitives/Datetime'
 
 export type ActionsInstanceTableProps = {
   actions: ActionSummaryResponse[]
+  onSelectActionInstance?: (instanceId: string) => void
+  selectedActionInstanceId?: string
 }
 
 const defaultPageSize = 15
 const defaultMRTOptions = getDefaultMRTOptions<ActionSummaryResponse>()
 
-export function ActionsInstanceTable({actions}: ActionsInstanceTableProps) {
+export function ActionsInstanceTable({
+  actions,
+  onSelectActionInstance,
+  selectedActionInstanceId,
+}: ActionsInstanceTableProps) {
+  const handleSelectActionInstance = useCallback(
+    (instanceId: string) => {
+      onSelectActionInstance?.(instanceId)
+    },
+    [onSelectActionInstance],
+  )
+
   const columns = useMemo<ColumnDef<ActionSummaryResponse>[]>(
     () => [
       {
@@ -29,8 +41,22 @@ export function ActionsInstanceTable({actions}: ActionsInstanceTableProps) {
         grow: true,
         Cell: ({row}) => (
           <Link
-            component={RouterLink}
-            to={`/actions/${row.original.action_instance_id}`}
+            component='button'
+            underline='always'
+            onClick={(event: MouseEvent<HTMLAnchorElement>) => {
+              event.preventDefault()
+              event.stopPropagation()
+              handleSelectActionInstance(row.original.action_instance_id)
+            }}
+            sx={{
+              background: 'none',
+              border: 0,
+              p: 0,
+              color: 'primary.main',
+              cursor: 'pointer',
+              textAlign: 'left',
+              font: 'inherit',
+            }}
           >
             {row.original.action_instance_id}
           </Link>
@@ -76,7 +102,7 @@ export function ActionsInstanceTable({actions}: ActionsInstanceTableProps) {
         ),
       },
     ],
-    [],
+    [handleSelectActionInstance],
   )
 
   const initialState = useMemo<Partial<MRT_TableState<ActionSummaryResponse>>>(
@@ -94,6 +120,20 @@ export function ActionsInstanceTable({actions}: ActionsInstanceTableProps) {
     data: actions,
     initialState,
     getRowId: (row) => row.action_instance_id,
+    muiTableBodyRowProps: ({row}) => ({
+      onClick: () => {
+        handleSelectActionInstance(row.original.action_instance_id)
+      },
+      sx: {
+        cursor: 'pointer',
+        ...(selectedActionInstanceId === row.original.action_instance_id && {
+          backgroundColor: 'action.hover',
+          '& td': {
+            borderBottomColor: 'divider',
+          },
+        }),
+      },
+    }),
   })
 
   return <MaterialReactTable table={table} />

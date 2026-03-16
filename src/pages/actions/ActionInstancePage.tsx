@@ -1,67 +1,48 @@
-import {Card, CardContent, CardHeader, Grid, Stack} from '@mui/material'
-import {useSuspenseQuery} from '@tanstack/react-query'
+import {Box} from '@mui/material'
+import {useQuery} from '@tanstack/react-query'
+import {Outlet} from '@tanstack/react-router'
 
 import {getActionInstanceQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
 import ActionStopButton from '../../components/actions/ActionStopButton'
-import JsonViewer from '../../components/fileviewer/JsonViewer'
+import {FormatListBulletedIcon, LogIcon} from '../../components/misc/icons'
 import Page from '../../components/page/Page'
 import {PageContent} from '../../components/page/PageContent'
 import {PageHeader} from '../../components/page/PageHeader'
-import {ActionResponse} from '../../hooks/useActions'
+import PageTabs, {PageTab} from '../../components/page/PageTabs'
 import {Route as actionInstanceRoute} from '../../routes/actions/$instanceId'
-import ActionInstanceMetadata from './ActionInstanceMetadata'
-
-function ActionInstanceData(props: ActionResponse) {
-  const {input_data, results, ...metadata} = props
-  return (
-    <Grid container spacing={2}>
-      <Grid size={{lg: 12}}>
-        <ActionInstanceMetadata metadata={metadata} />
-      </Grid>
-
-      {results && (
-        <Grid size={{lg: 12}}>
-          <Card>
-            <CardHeader title='Results' />
-            <CardContent>
-              <JsonViewer value={results} />
-            </CardContent>
-          </Card>
-        </Grid>
-      )}
-
-      {input_data && (
-        <Grid size={{lg: 12}}>
-          <Card>
-            <CardHeader title='Input Data' />
-            <CardContent>
-              <JsonViewer value={input_data} />
-            </CardContent>
-          </Card>
-        </Grid>
-      )}
-    </Grid>
-  )
-}
 
 function ActionInstancePage() {
   const api = useApi()
   const {instanceId} = actionInstanceRoute.useParams()
-  const {data} = useSuspenseQuery(getActionInstanceQuery(api!, instanceId))
+  const {data} = useQuery(getActionInstanceQuery(api!, instanceId))
+
+  const basePath = `/actions/${instanceId}`
 
   return (
     <Page>
-      <PageHeader value={`Action Instance: ${instanceId}`} />
+      <PageHeader
+        value={data?.action_id ?? instanceId}
+        subtitle={data?.action_instance_id}
+        sx={{marginTop: 1.5, marginBottom: 1.5}}
+        actions={
+          data ? (
+            <ActionStopButton instanceId={instanceId} status={data.status} />
+          ) : undefined
+        }
+      />
+      <PageTabs>
+        <PageTab
+          href={basePath}
+          label='Overview'
+          icon={<FormatListBulletedIcon />}
+        />
+        <PageTab href={`${basePath}/logs`} label='Logs' icon={<LogIcon />} />
+      </PageTabs>
       <PageContent>
-        <Stack spacing={2} sx={{marginTop: 2}}>
-          <Stack direction='row' spacing={1} alignItems='center'>
-            {data && (
-              <ActionStopButton instanceId={instanceId} status={data.status} />
-            )}
-          </Stack>
-          {data && <ActionInstanceData {...data} />}
-        </Stack>
+        <Box sx={{pt: 3}}>
+          <Outlet />
+        </Box>
       </PageContent>
     </Page>
   )

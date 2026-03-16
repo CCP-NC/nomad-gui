@@ -1,4 +1,4 @@
-import {Alert, IconButton, Tooltip} from '@mui/material'
+import {Alert, Button, Stack} from '@mui/material'
 
 import {useStopAction} from '../../api/mutations'
 import {StopIcon} from '../misc/icons'
@@ -20,14 +20,20 @@ function ActionStopButton({instanceId, status}: ActionStopButtonProps) {
   }
 
   return (
-    <>
-      <Tooltip title='Stop Processing'>
-        <IconButton onClick={handleStop} disabled={isPending} color='error'>
-          <StopIcon />
-        </IconButton>
-      </Tooltip>
+    <Stack alignItems='flex-end' spacing={1}>
+      <Button
+        onClick={handleStop}
+        disabled={isPending}
+        color='error'
+        variant='outlined'
+        size='small'
+        startIcon={<StopIcon />}
+        sx={{textTransform: 'none', fontWeight: 600, borderRadius: 2}}
+      >
+        {isPending ? 'Stopping...' : 'Stop action'}
+      </Button>
       {error && <Alert severity='error'>{error.message}</Alert>}
-    </>
+    </Stack>
   )
 }
 

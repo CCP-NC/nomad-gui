@@ -273,6 +273,35 @@ export function getActionInstanceQuery(api: Api, instanceId: string) {
   }
 }
 
+export function getActionLogsQuery(api: Api, instanceId: string) {
+  const fallbackLogs = 'Waiting for logs to initialize...'
+  return {
+    queryKey: ['action-instance-logs', instanceId],
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
+    queryFn: async (): Promise<{logs: string; firstLine: number}> => {
+      const response = await api.stream(
+        `actions/${encodeURIComponent(instanceId)}/logs`,
+      )
+      if (response.status === 404) {
+        return {logs: fallbackLogs, firstLine: 1}
+      }
+      if (!response.ok) {
+        throw new Error(`Failed to fetch logs (${response.status})`)
+      }
+
+      const logs = await response.text()
+      const firstLineRaw = response.headers.get('X-Log-First-Line')
+      const firstLine = firstLineRaw ? Number.parseInt(firstLineRaw, 10) : 1
+      return {
+        logs,
+        firstLine: Number.isFinite(firstLine) && firstLine > 0 ? firstLine : 1,
+      }
+    },
+  }
+}
+
 export function getUserQuery(api: Api, userId: string) {
   return {
     queryKey: ['users', userId],

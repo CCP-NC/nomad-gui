@@ -30,6 +30,7 @@ export type Api = {
     axiosConfig?: AxiosRequestConfig,
     config?: {noLoading?: boolean},
   ): Promise<T>
+  stream(relativeUrl: string, init?: RequestInit): Promise<Response>
   post(url: string, body?: RequestBody, config?: Config): Promise<unknown>
   put(
     url: string,

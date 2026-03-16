@@ -1,7 +1,16 @@
 import {isObject} from 'lodash-es'
 
+import {ENV} from '../utils/env'
 import {JSONObject, JSONValue} from '../utils/types'
 
+export function getUrl(path: string) {
+  if (/^https?:\/\//i.test(path)) {
+    return path
+  }
+  const base = ENV.API_URL?.replace(/\/+$/, '') || ''
+  const rel = path.replace(/^\/+/, '')
+  return `${base}/${rel}`
+}
 /**
  * Returns a new request object that reduces all keys with path separators
  * in the given request. E.g. `{uploads/id:{'*':'*'}}` will become `{uploads:{id:{'*':'*'}}}`.

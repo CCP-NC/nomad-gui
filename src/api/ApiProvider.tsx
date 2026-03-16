@@ -7,27 +7,17 @@ import {getHeaders} from '../hooks/utils'
 import {AppToken} from '../models/appTokenModels'
 import {GraphRequest} from '../models/graphRequestModels'
 import {GraphResponse} from '../models/graphResponseModels'
-import {ENV} from '../utils/env'
 import {removeInternalRefs, resolveAllMDefs} from '../utils/metainfo'
 import {JSONObject} from '../utils/types'
 import {Api, ApiContext, Config, RequestBody} from './ApiContext'
 import {useSetIsApiLoading} from './useApi'
-import {normalizeGraph} from './utils'
+import {getUrl, normalizeGraph} from './utils'
 
 export type ApiRequestWithResponse = {
   method: string
   url: string
   body: unknown
   response?: unknown
-}
-
-function getUrl(path: string) {
-  if (/^https?:\/\//i.test(path)) {
-    return path
-  }
-  const base = ENV.API_URL?.replace(/\/+$/, '') || ''
-  const rel = path.replace(/^\/+/, '')
-  return `${base}/${rel}`
 }
 
 export class ApiError extends Error {
@@ -131,6 +121,18 @@ async function get(
   }
 }
 
+function mergeHeaders(
+  user: User | null | undefined,
+  additionalHeaders?: HeadersInit,
+): Headers {
+  const headers = new Headers(getHeaders(user))
+  if (additionalHeaders) {
+    const extras = new Headers(additionalHeaders)
+    extras.forEach((value, key) => headers.set(key, value))
+  }
+  return headers
+}
+
 async function restDelete(
   url: string,
   setLoading: (loading: boolean) => void,
@@ -196,6 +198,12 @@ export function ApiProvider({children}: React.PropsWithChildren) {
           user,
           axiosConfig,
         )) as T
+      },
+      async stream(relativeUrl: string, init?: RequestInit) {
+        return await fetch(getUrl(relativeUrl), {
+          ...init,
+          headers: mergeHeaders(user, init?.headers),
+        })
       },
       async delete(path: string) {
         return await restDelete(getUrl(path), setLoading, user)

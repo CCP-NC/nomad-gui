@@ -1,5 +1,5 @@
 import {useSuspenseQuery} from '@tanstack/react-query'
-import {memo} from 'react'
+import {memo, useState} from 'react'
 
 import useApi from '../../api/useApi'
 import ActionNewButton from '../../components/actions/ActionNewButton'
@@ -10,10 +10,16 @@ import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
 import {PageHeader} from '../../components/page/PageHeader'
 import {getActionsQuery} from '../../hooks/useActions'
+import ActionInstancePreviewDrawer from './ActionInstancePreviewDrawer'
 
 const ActionsPage = memo(function AppsPage() {
   const api = useApi()
   const {data: actionResponse} = useSuspenseQuery(getActionsQuery(api))
+  const [selectedActionInstanceId, setSelectedActionInstanceId] = useState<
+    string | undefined
+  >(undefined)
+
+  const handleClosePreview = () => setSelectedActionInstanceId(undefined)
 
   return (
     <Page>
@@ -29,8 +35,17 @@ const ActionsPage = memo(function AppsPage() {
           title='Action History'
           primaryActions={<ActionNewButton />}
         />
-        <ActionsInstanceTable actions={actionResponse} />
+        <ActionsInstanceTable
+          actions={actionResponse}
+          selectedActionInstanceId={selectedActionInstanceId}
+          onSelectActionInstance={setSelectedActionInstanceId}
+        />
       </PageContent>
+      <ActionInstancePreviewDrawer
+        instanceId={selectedActionInstanceId}
+        open={!!selectedActionInstanceId}
+        onClose={handleClosePreview}
+      />
     </Page>
   )
 })
