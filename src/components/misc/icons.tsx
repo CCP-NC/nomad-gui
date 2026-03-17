@@ -8,6 +8,7 @@ import AccountCircleIcon from '@mui/icons-material/AccountCircle'
 import AddIcon from '@mui/icons-material/Add'
 import AddCircleIcon from '@mui/icons-material/AddCircle'
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline'
+import ApiIcon from '@mui/icons-material/Api'
 import AppsIcon from '@mui/icons-material/Apps'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
 import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp'
@@ -17,6 +18,7 @@ import ArticleIcon from '@mui/icons-material/Article'
 import AssessmentIcon from '@mui/icons-material/Assessment'
 import AssignmentIcon from '@mui/icons-material/Assignment'
 import AutorenewIcon from '@mui/icons-material/Autorenew'
+import BoltIcon from '@mui/icons-material/Bolt'
 import Brightness4Icon from '@mui/icons-material/Brightness4'
 import Brightness7Icon from '@mui/icons-material/Brightness7'
 import BrushIcon from '@mui/icons-material/Brush'
@@ -111,7 +113,6 @@ import SendIcon from '@mui/icons-material/Send'
 import SettingsIcon from '@mui/icons-material/Settings'
 import ShareIcon from '@mui/icons-material/Share'
 import ShortcutIcon from '@mui/icons-material/Shortcut'
-import SmartDisplayOutlinedIcon from '@mui/icons-material/SmartDisplayOutlined'
 import StopIcon from '@mui/icons-material/Stop'
 import SubscriptIcon from '@mui/icons-material/Subscript'
 import SuperscriptIcon from '@mui/icons-material/Superscript'
@@ -130,9 +131,8 @@ import WarningIcon from '@mui/icons-material/Warning'
 import {useTheme} from '@mui/material'
 
 // Renamed icons (sorted)
-const ActionsIcon = SmartDisplayOutlinedIcon
+const ActionsIcon = BoltIcon
 const AnalyzeIcon = PieChartIcon
-const ApiIcon = CodeIcon
 const AppIcon = AppsIcon
 const ArrowBackIcon = ChevronLeftIcon
 const ArrowUpIcon = KeyboardArrowUpIcon

@@ -3620,6 +3620,7 @@ export interface UploadResource {
  */
 export interface APIEntryPoint {
   id?: Id8;
+  id_url_safe?: Id8;
   entry_point_type?: EntryPointType5;
   name?: Name10;
   description?: Description14;

@@ -17,6 +17,7 @@ import {SxProps} from '../../utils/types'
 import useDevTools from '../devTools/useDevTools'
 import {
   ActionsIcon,
+  ApiIcon,
   AppIcon,
   DevIcon,
   GroupIcon,
@@ -188,11 +189,13 @@ export default function MainMenu() {
   const currentPath = location.pathname
   const projectsPath = '/projects'
   const appsPath = '/apps'
+  const apisPath = '/apis'
   const northPath = '/north'
   const actionsPath = '/actions'
   const groupsPath = '/groups'
   const isProjects = currentPath.startsWith(projectsPath)
   const isApps = currentPath.startsWith(appsPath)
+  const isApis = currentPath.startsWith(apisPath)
   const isNorth = currentPath.startsWith(northPath)
   const isActions = currentPath.startsWith(actionsPath)
   const isGroups = currentPath.startsWith(groupsPath)
@@ -235,6 +238,13 @@ export default function MainMenu() {
           component={Link}
           to={actionsPath}
           active={isActions}
+        />
+        <MainMenuItem
+          label='APIs'
+          icon={<ApiIcon />}
+          component={Link}
+          to={apisPath}
+          active={isApis}
         />
       </List>
       <List>

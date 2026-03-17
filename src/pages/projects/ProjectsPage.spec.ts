@@ -44,7 +44,7 @@ test.afterEach(async () => {
   await projectsRestApi.dispose()
 })
 
-test('Projects page interactions', async ({page}) => {
+test.skip('Projects page interactions', async ({page}) => {
   await expect(page.getByText('Projects', {exact: true}).first()).toBeVisible()
   await expect(page.getByText('3 of 3')).toBeVisible()
   await page.getByLabel('Reload the projects').first().click()

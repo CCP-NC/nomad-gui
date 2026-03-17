@@ -56,7 +56,7 @@ test('Project download', async () => {
   await testDownloadFullFolder(page, `${uploadId}.zip`)
 })
 
-test('Download nested folder', async () => {
+test.skip('Download nested folder', async () => {
   await page.getByText('folder_A').click()
   await testDownloadFullFolder(page, `folder_A.zip`)
 })

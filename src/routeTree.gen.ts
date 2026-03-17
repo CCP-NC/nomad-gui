@@ -16,6 +16,7 @@ import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 import { Route as ProjectsIndexRouteImport } from './routes/projects/index'
 import { Route as GroupsIndexRouteImport } from './routes/groups/index'
 import { Route as AppsIndexRouteImport } from './routes/apps/index'
+import { Route as ApisIndexRouteImport } from './routes/apis/index'
 import { Route as ActionsIndexRouteImport } from './routes/actions/index'
 import { Route as UsersUserIdRouteImport } from './routes/users/$userId'
 import { Route as SettingsTokensRouteImport } from './routes/settings/tokens'
@@ -23,6 +24,7 @@ import { Route as SettingsProfileRouteImport } from './routes/settings/profile'
 import { Route as SettingsAppearanceRouteImport } from './routes/settings/appearance'
 import { Route as ProjectsProjectIdRouteImport } from './routes/projects/$projectId'
 import { Route as GroupsGroupIdRouteImport } from './routes/groups/$groupId'
+import { Route as ApisApiIdRouteImport } from './routes/apis/$apiId'
 import { Route as ActionsNewRouteImport } from './routes/actions/new'
 import { Route as ActionsInstanceIdRouteImport } from './routes/actions/$instanceId'
 import { Route as ProjectsProjectIdIndexRouteImport } from './routes/projects/$projectId/index'
@@ -80,6 +82,11 @@ const AppsIndexRoute = AppsIndexRouteImport.update({
   path: '/apps/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApisIndexRoute = ApisIndexRouteImport.update({
+  id: '/apis/',
+  path: '/apis/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ActionsIndexRoute = ActionsIndexRouteImport.update({
   id: '/actions/',
   path: '/actions/',
@@ -113,6 +120,11 @@ const ProjectsProjectIdRoute = ProjectsProjectIdRouteImport.update({
 const GroupsGroupIdRoute = GroupsGroupIdRouteImport.update({
   id: '/groups/$groupId',
   path: '/groups/$groupId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApisApiIdRoute = ApisApiIdRouteImport.update({
+  id: '/apis/$apiId',
+  path: '/apis/$apiId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ActionsNewRoute = ActionsNewRouteImport.update({
@@ -239,6 +251,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRouteWithChildren
   '/actions/$instanceId': typeof ActionsInstanceIdRouteWithChildren
   '/actions/new': typeof ActionsNewRoute
+  '/apis/$apiId': typeof ApisApiIdRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
   '/projects/$projectId': typeof ProjectsProjectIdRouteWithChildren
   '/settings/appearance': typeof SettingsAppearanceRoute
@@ -246,6 +259,7 @@ export interface FileRoutesByFullPath {
   '/settings/tokens': typeof SettingsTokensRoute
   '/users/$userId': typeof UsersUserIdRoute
   '/actions/': typeof ActionsIndexRoute
+  '/apis/': typeof ApisIndexRoute
   '/apps/': typeof AppsIndexRoute
   '/groups/': typeof GroupsIndexRoute
   '/projects/': typeof ProjectsIndexRoute
@@ -274,12 +288,14 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/north': typeof NorthRoute
   '/actions/new': typeof ActionsNewRoute
+  '/apis/$apiId': typeof ApisApiIdRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/tokens': typeof SettingsTokensRoute
   '/users/$userId': typeof UsersUserIdRoute
   '/actions': typeof ActionsIndexRoute
+  '/apis': typeof ApisIndexRoute
   '/apps': typeof AppsIndexRoute
   '/groups': typeof GroupsIndexRoute
   '/projects': typeof ProjectsIndexRoute
@@ -308,6 +324,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRouteWithChildren
   '/actions/$instanceId': typeof ActionsInstanceIdRouteWithChildren
   '/actions/new': typeof ActionsNewRoute
+  '/apis/$apiId': typeof ApisApiIdRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
   '/projects/$projectId': typeof ProjectsProjectIdRouteWithChildren
   '/settings/appearance': typeof SettingsAppearanceRoute
@@ -315,6 +332,7 @@ export interface FileRoutesById {
   '/settings/tokens': typeof SettingsTokensRoute
   '/users/$userId': typeof UsersUserIdRoute
   '/actions/': typeof ActionsIndexRoute
+  '/apis/': typeof ApisIndexRoute
   '/apps/': typeof AppsIndexRoute
   '/groups/': typeof GroupsIndexRoute
   '/projects/': typeof ProjectsIndexRoute
@@ -347,6 +365,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/actions/$instanceId'
     | '/actions/new'
+    | '/apis/$apiId'
     | '/groups/$groupId'
     | '/projects/$projectId'
     | '/settings/appearance'
@@ -354,6 +373,7 @@ export interface FileRouteTypes {
     | '/settings/tokens'
     | '/users/$userId'
     | '/actions/'
+    | '/apis/'
     | '/apps/'
     | '/groups/'
     | '/projects/'
@@ -382,12 +402,14 @@ export interface FileRouteTypes {
     | '/'
     | '/north'
     | '/actions/new'
+    | '/apis/$apiId'
     | '/groups/$groupId'
     | '/settings/appearance'
     | '/settings/profile'
     | '/settings/tokens'
     | '/users/$userId'
     | '/actions'
+    | '/apis'
     | '/apps'
     | '/groups'
     | '/projects'
@@ -415,6 +437,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/actions/$instanceId'
     | '/actions/new'
+    | '/apis/$apiId'
     | '/groups/$groupId'
     | '/projects/$projectId'
     | '/settings/appearance'
@@ -422,6 +445,7 @@ export interface FileRouteTypes {
     | '/settings/tokens'
     | '/users/$userId'
     | '/actions/'
+    | '/apis/'
     | '/apps/'
     | '/groups/'
     | '/projects/'
@@ -453,10 +477,12 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRouteWithChildren
   ActionsInstanceIdRoute: typeof ActionsInstanceIdRouteWithChildren
   ActionsNewRoute: typeof ActionsNewRoute
+  ApisApiIdRoute: typeof ApisApiIdRoute
   GroupsGroupIdRoute: typeof GroupsGroupIdRoute
   ProjectsProjectIdRoute: typeof ProjectsProjectIdRouteWithChildren
   UsersUserIdRoute: typeof UsersUserIdRoute
   ActionsIndexRoute: typeof ActionsIndexRoute
+  ApisIndexRoute: typeof ApisIndexRoute
   AppsIndexRoute: typeof AppsIndexRoute
   GroupsIndexRoute: typeof GroupsIndexRoute
   ProjectsIndexRoute: typeof ProjectsIndexRoute
@@ -516,6 +542,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/apis/': {
+      id: '/apis/'
+      path: '/apis'
+      fullPath: '/apis/'
+      preLoaderRoute: typeof ApisIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/actions/': {
       id: '/actions/'
       path: '/actions'
@@ -563,6 +596,13 @@ declare module '@tanstack/react-router' {
       path: '/groups/$groupId'
       fullPath: '/groups/$groupId'
       preLoaderRoute: typeof GroupsGroupIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/apis/$apiId': {
+      id: '/apis/$apiId'
+      path: '/apis/$apiId'
+      fullPath: '/apis/$apiId'
+      preLoaderRoute: typeof ApisApiIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/actions/new': {
@@ -828,10 +868,12 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRouteWithChildren,
   ActionsInstanceIdRoute: ActionsInstanceIdRouteWithChildren,
   ActionsNewRoute: ActionsNewRoute,
+  ApisApiIdRoute: ApisApiIdRoute,
   GroupsGroupIdRoute: GroupsGroupIdRoute,
   ProjectsProjectIdRoute: ProjectsProjectIdRouteWithChildren,
   UsersUserIdRoute: UsersUserIdRoute,
   ActionsIndexRoute: ActionsIndexRoute,
+  ApisIndexRoute: ApisIndexRoute,
   AppsIndexRoute: AppsIndexRoute,
   GroupsIndexRoute: GroupsIndexRoute,
   ProjectsIndexRoute: ProjectsIndexRoute,
