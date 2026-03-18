@@ -15,7 +15,7 @@ import PageTabs, {PageTab} from '../../components/page/PageTabs'
 import {KeepAliveOutlet} from '../../components/routing/KeepAliveOutlet'
 import usePermissions from '../../hooks/usePermissions'
 import {Route as projectRoute} from '../../routes/projects/$projectId'
-import ProjectProcessingActions from './ProjectProcessingActions'
+import ProjectProcessingActions from '../../components/project/ProjectProcessingActions'
 
 export default function ProjectPage() {
   const api = useApi()
@@ -27,7 +27,15 @@ export default function ProjectPage() {
     refetchInterval: processRunning ? 2000 : false,
   })
   const {canWrite} = usePermissions()
-  const {process_status, upload_name} = data
+  const {
+    process_status,
+    upload_name,
+    last_status_message,
+    errors,
+    warnings,
+    complete_time,
+    n_entries,
+  } = data
   const basePath = `/projects/${projectId}`
   const entriesPath = `${basePath}/entries`
   const settingsPath = `${basePath}/settings`
@@ -45,6 +53,14 @@ export default function ProjectPage() {
         actions={
           <ProjectProcessingActions
             processRunning={processRunning}
+            processInfo={{
+              process_status: process_status,
+              last_status_message: last_status_message,
+              errors: errors,
+              warnings: warnings,
+              complete_time: complete_time,
+              n_entries: n_entries,
+            }}
             projectId={projectId}
             disabled={!canWrite}
           />

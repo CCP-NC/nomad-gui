@@ -67,9 +67,6 @@ export const sharedThemeOptions: ThemeOptions = {
     button: {
       fontWeight: 700,
     },
-    caption: undefined,
-    body2: undefined,
-    subtitle1: undefined,
     monospace: {
       fontFamily: ['"Roboto Mono"', 'monospace'].join(','),
     },

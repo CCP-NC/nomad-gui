@@ -82,9 +82,11 @@ export function getProjectQuery(
           uploads: {
             [projectId]: {
               errors: '*',
+              warnings: '*',
               upload_id: '*',
               upload_name: '*',
               process_status: '*',
+              last_status_message: '*',
               published: '*',
               publish_time: '*',
               with_embargo: '*',
@@ -103,6 +105,7 @@ export function getProjectQuery(
               viewer_groups: '*',
               process_running: '*',
               current_process: '*',
+              n_entries: '*',
             },
           },
         },
