@@ -4,7 +4,7 @@ import {Outlet} from '@tanstack/react-router'
 
 import {getActionInstanceQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
-import ActionStopButton from '../../components/actions/ActionStopButton'
+import ActionInstanceControls from '../../components/actions/ActionInstanceControls'
 import {FormatListBulletedIcon, LogIcon} from '../../components/misc/icons'
 import Page from '../../components/page/Page'
 import {PageContent} from '../../components/page/PageContent'
@@ -27,7 +27,12 @@ function ActionInstancePage() {
         sx={{marginTop: 1.5, marginBottom: 1.5}}
         actions={
           data ? (
-            <ActionStopButton instanceId={instanceId} status={data.status} />
+            <ActionInstanceControls
+              instanceId={instanceId}
+              actionId={data.action_id}
+              status={data.status}
+              inputData={data.input_data}
+            />
           ) : undefined
         }
       />

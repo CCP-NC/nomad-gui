@@ -13,6 +13,7 @@ import {Link as RouterLink} from '@tanstack/react-router'
 
 import {getActionInstanceQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
+import ActionInstanceControls from '../../components/actions/ActionInstanceControls'
 import JsonViewer from '../../components/fileviewer/JsonViewer'
 import ProcessStatus from '../../components/misc/ProcessStatus'
 import {CloseIcon} from '../../components/misc/icons'
@@ -69,6 +70,16 @@ export default function ActionInstancePreviewDrawer({
         <Typography variant='h4' sx={{fontWeight: 700, flex: 1}}>
           Action Details
         </Typography>
+        {data && (
+          <Box sx={{mr: 1.5}}>
+            <ActionInstanceControls
+              instanceId={data.action_instance_id}
+              actionId={data.action_id}
+              status={data.status}
+              inputData={data.input_data}
+            />
+          </Box>
+        )}
         {instanceId && (
           <Link
             component={RouterLink}

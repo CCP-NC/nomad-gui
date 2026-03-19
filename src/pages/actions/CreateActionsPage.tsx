@@ -1,6 +1,7 @@
 import {Box, Grid} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
-import {memo, useMemo, useState} from 'react'
+import {useLocation, useNavigate} from '@tanstack/react-router'
+import {memo, useCallback, useMemo, useState} from 'react'
 
 import {getActionSchemasQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
@@ -15,11 +16,17 @@ import {PageContent} from '../../components/page/PageContent'
 import {PageHeader} from '../../components/page/PageHeader'
 import {ActionSchema} from '../../hooks/useActions'
 import usePinned from '../../hooks/usePinned'
+import {Route} from '../../routes/actions/new'
+import {JSONObject} from '../../utils/types'
 
 type PinnedActionsProps = {
   pinnedActions: ActionSchema[]
   togglePinnedAction: (id: string) => void
   onClick: (id: string) => void
+}
+
+type NewActionLocationState = {
+  recreateFormData?: JSONObject
 }
 
 function PinnedActions({
@@ -44,10 +51,54 @@ function PinnedActions({
 
 const CreateActionsPage = memo(function CreateActionsPage() {
   const api = useApi()
+  const navigate = useNavigate()
+  const location = useLocation()
   const {data: schemas} = useSuspenseQuery(getActionSchemasQuery(api!))
   const [pinnedActionsIds, togglePinnedAction] = usePinned('actions')
-  const [selectedAction, setSelectedAction] = useState<ActionSchema>()
-  const handleClose = () => setSelectedAction(undefined)
+  const {actionId} = Route.useSearch()
+  const recreateFormData = (
+    location.state as
+      | (typeof location.state & NewActionLocationState)
+      | undefined
+  )?.recreateFormData
+  const [selectedAction, setSelectedAction] = useState<
+    ActionSchema | undefined
+  >(schemas?.find((schema) => schema.action_id === actionId))
+
+  const clearRecreateState = useCallback(() => {
+    navigate({
+      to: '/actions/new',
+      search: {},
+      replace: true,
+      state: (prev) => {
+        const next = {
+          ...(prev as typeof prev & NewActionLocationState),
+        }
+        delete next.recreateFormData
+        return next
+      },
+    })
+  }, [navigate])
+
+  const handleClose = useCallback(() => {
+    setSelectedAction(undefined)
+    if (actionId || recreateFormData) {
+      clearRecreateState()
+    }
+  }, [actionId, clearRecreateState, recreateFormData])
+
+  const handleSelectAction = useCallback(
+    (action: ActionSchema) => {
+      setSelectedAction(action)
+      if (
+        (actionId && action.action_id !== actionId) ||
+        (recreateFormData && action.action_id !== actionId)
+      ) {
+        clearRecreateState()
+      }
+    },
+    [actionId, clearRecreateState, recreateFormData],
+  )
 
   const pinnedActions = useMemo(() => {
     return (
@@ -81,9 +132,12 @@ const CreateActionsPage = memo(function CreateActionsPage() {
             pinnedActions={pinnedActions as ActionSchema[]}
             togglePinnedAction={togglePinnedAction}
             onClick={(action_id: string) => {
-              setSelectedAction(
-                schemas?.find((schema) => schema.action_id === action_id),
+              const action = schemas?.find(
+                (schema) => schema.action_id === action_id,
               )
+              if (action) {
+                handleSelectAction(action)
+              }
             }}
           />
         )}
@@ -98,7 +152,7 @@ const CreateActionsPage = memo(function CreateActionsPage() {
               pinnedActionIds={pinnedActionsIds}
               togglePinnedAction={togglePinnedAction}
               schemas={schemas}
-              onSelect={setSelectedAction}
+              onSelect={handleSelectAction}
             />
           )}
         </Box>
@@ -106,6 +160,11 @@ const CreateActionsPage = memo(function CreateActionsPage() {
           open={!!selectedAction}
           action={selectedAction as ActionSchema}
           onClose={handleClose}
+          formData={
+            selectedAction?.action_id === actionId
+              ? recreateFormData
+              : undefined
+          }
         />
       </PageContent>
     </Page>
