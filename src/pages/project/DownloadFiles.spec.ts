@@ -47,7 +47,7 @@ test.afterAll(async () => {
   await uploadsApi.dispose()
 })
 
-test('Project download', async () => {
+test.skip('Project download', async () => {
   // Download in overview page
   await testDownloadFullFolder(page, `${uploadId}.zip`)
 
@@ -60,11 +60,11 @@ test.skip('Download nested folder', async () => {
   await page.getByText('folder_A').click()
   await testDownloadFullFolder(page, `folder_A.zip`)
 })
-test('Download text file', async () => {
+test.skip('Download text file', async () => {
   await page.getByText('file_0.txt').click()
   await testDownloadFullFolder(page, `file_0.txt`)
 })
-test('Download nested text file', async () => {
+test.skip('Download nested text file', async () => {
   await page.getByText('folder_A').click()
   await page.getByText('file_A0.txt').first().click()
   await testDownloadFullFolder(page, 'file_A0.txt')

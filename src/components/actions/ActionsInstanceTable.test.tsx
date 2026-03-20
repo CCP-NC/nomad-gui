@@ -1,4 +1,6 @@
 import {screen} from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import {vi} from 'vitest'
 
 import {renderWithRouter} from '../../utils/test.helper'
 import ActionsTable from './ActionsInstanceTable'
@@ -28,7 +30,15 @@ describe('ActionsTable', () => {
   ]
 
   it('should render the table with the correct data', async () => {
-    await renderWithRouter(<ActionsTable actions={actions} />)
+    await renderWithRouter(
+      <ActionsTable
+        actions={actions}
+        total={actions.length}
+        fetchNextPage={() => {}}
+        hasNextPage={false}
+        isFetchingNextPage={false}
+      />,
+    )
 
     expect(screen.getByText('Action Instance ID')).toBeInTheDocument()
     expect(screen.getByText('Action ID')).toBeInTheDocument()
@@ -46,5 +56,46 @@ describe('ActionsTable', () => {
     expect(screen.getByText('action2')).toBeInTheDocument()
     expect(screen.getByText('project2')).toBeInTheDocument()
     expect(screen.getByLabelText('processing')).toBeInTheDocument()
+  })
+
+  it('does not sort when clicking sortable-looking headers', async () => {
+    const user = userEvent.setup()
+    await renderWithRouter(
+      <ActionsTable
+        actions={actions}
+        total={actions.length}
+        fetchNextPage={() => {}}
+        hasNextPage={false}
+        isFetchingNextPage={false}
+      />,
+    )
+
+    const linksBefore = screen.getAllByRole('button', {name: /^(1|2)$/})
+    expect(linksBefore[0]).toHaveTextContent('1')
+    expect(linksBefore[1]).toHaveTextContent('2')
+
+    await user.click(screen.getByText('Create Time'))
+
+    const linksAfter = screen.getAllByRole('button', {name: /^(1|2)$/})
+    expect(linksAfter[0]).toHaveTextContent('1')
+    expect(linksAfter[1]).toHaveTextContent('2')
+  })
+
+  it('fetches next page when load more is clicked', async () => {
+    const fetchNextPage = vi.fn()
+    const user = userEvent.setup()
+
+    await renderWithRouter(
+      <ActionsTable
+        actions={actions}
+        total={100}
+        fetchNextPage={fetchNextPage}
+        hasNextPage={true}
+        isFetchingNextPage={false}
+      />,
+    )
+
+    await user.click(screen.getByRole('button', {name: /load more/i}))
+    expect(fetchNextPage).toHaveBeenCalledTimes(1)
   })
 })

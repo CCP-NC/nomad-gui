@@ -1,4 +1,4 @@
-import {useSuspenseQuery} from '@tanstack/react-query'
+import {useSuspenseInfiniteQuery} from '@tanstack/react-query'
 import {memo, useState} from 'react'
 
 import useApi from '../../api/useApi'
@@ -9,17 +9,27 @@ import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
 import {PageHeader} from '../../components/page/PageHeader'
-import {getActionsQuery} from '../../hooks/useActions'
+import {getActionsInfiniteQuery} from '../../hooks/useActions'
 import ActionInstancePreviewDrawer from './ActionInstancePreviewDrawer'
 
 const ActionsPage = memo(function AppsPage() {
   const api = useApi()
-  const {data: actionResponse} = useSuspenseQuery(getActionsQuery(api))
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useSuspenseInfiniteQuery(getActionsInfiniteQuery(api))
+
   const [selectedActionInstanceId, setSelectedActionInstanceId] = useState<
     string | undefined
   >(undefined)
 
   const handleClosePreview = () => setSelectedActionInstanceId(undefined)
+
+  // Flatten all fetched pages into a single array for the table.
+  const actions = data.pages.flatMap((page) => page.items)
+  const total = data.pages[0]?.total ?? 0
 
   return (
     <Page>
@@ -36,7 +46,11 @@ const ActionsPage = memo(function AppsPage() {
           primaryActions={<ActionNewButton />}
         />
         <ActionsInstanceTable
-          actions={actionResponse}
+          actions={actions}
+          total={total}
+          fetchNextPage={fetchNextPage}
+          hasNextPage={hasNextPage}
+          isFetchingNextPage={isFetchingNextPage}
           selectedActionInstanceId={selectedActionInstanceId}
           onSelectActionInstance={setSelectedActionInstanceId}
         />

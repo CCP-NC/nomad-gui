@@ -1,5 +1,5 @@
 import {RJSFSchema} from '@rjsf/utils'
-import {useQuery} from '@tanstack/react-query'
+import {useInfiniteQuery, useQuery} from '@tanstack/react-query'
 
 import {Api} from '../api/ApiContext'
 import useApi from '../api/useApi'
@@ -20,25 +20,57 @@ export type ActionSummaryResponse = Omit<
   'results' | 'input_data'
 >
 
-export function getActionsQuery(api: Api) {
+export type ActionPage = {
+  items: ActionSummaryResponse[]
+  next_cursor: string | null
+  total: number
+}
+
+export const ACTIONS_DEFAULT_PAGE_SIZE = 20
+
+type GetActionsInfiniteQueryOptions = {
+  page_size?: number
+  upload_id?: string
+}
+
+export function getActionsInfiniteQuery(
+  api: Api,
+  options?: GetActionsInfiniteQueryOptions,
+) {
+  const pageSize = options?.page_size ?? ACTIONS_DEFAULT_PAGE_SIZE
+  const uploadId = options?.upload_id
+
   return {
-    queryKey: ['action-response'],
-    queryFn: () => api.get('actions') as Promise<ActionSummaryResponse[]>,
+    queryKey: [
+      'action-response',
+      {page_size: pageSize, upload_id: uploadId ?? null},
+    ],
+    queryFn: ({pageParam}: {pageParam: string | undefined}) => {
+      return api.get('actions', {
+        params: {
+          page_size: String(pageSize),
+          cursor: pageParam,
+          upload_id: uploadId,
+        },
+      }) as Promise<ActionPage>
+    },
+    getNextPageParam: (lastPage: ActionPage) =>
+      lastPage.next_cursor ?? undefined,
+    initialPageParam: undefined as string | undefined,
   }
 }
 
 /**
- * Hook for retrieving action response.
+ * Hook for retrieving action responses with cursor-based pagination.
+ * Pages are accumulated so the table can display all already-fetched rows
+ * without re-fetching them on page-back navigation.
  */
-export function useActionResponse() {
+export function useActionsPaged() {
   const api = useApi()
 
-  return useQuery({
-    queryKey: ['action-response'],
-    staleTime: 60 * 1000, // 60seconds
-    // NOTE: the url must have a trailing slash to avoid redirection which causes
-    // HTTP/HTTPS mixed content issues
-    queryFn: () => api.get('actions') as Promise<ActionSummaryResponse[]>,
+  return useInfiniteQuery({
+    ...getActionsInfiniteQuery(api),
+    staleTime: 60 * 1000, // 60 seconds
     refetchInterval: 30 * 1000, // 30 seconds
   })
 }

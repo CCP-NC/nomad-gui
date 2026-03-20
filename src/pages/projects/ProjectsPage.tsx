@@ -20,6 +20,7 @@ import {PageHeader} from '../../components/page/PageHeader'
 import {useSearchState} from '../../components/routing/useSearch'
 import {ProjectsSearch} from '../../routes/projects'
 import PlaceholderAction from '../../utils/PlaceholderAction'
+import ProjectRecentActions from '../project/ProjectRecentActions'
 import CreateProjectAction from './CreateProjectAction'
 import ProjectsTable from './ProjectsTable'
 
@@ -91,6 +92,7 @@ export default function ProjectsPage() {
           }
         />
         <ProjectsTable data={data} />
+        <ProjectRecentActions />
       </PageContent>
     </Page>
   )

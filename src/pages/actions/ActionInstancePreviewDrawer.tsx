@@ -141,6 +141,21 @@ export default function ActionInstancePreviewDrawer({
 
             <Box>
               <Typography variant='h5' sx={{fontWeight: 700, mb: 1.5}}>
+                Results
+              </Typography>
+              <Box
+                sx={{
+                  backgroundColor: 'theme.palette.background.highlight',
+                  borderRadius: 1.5,
+                  p: 1.5,
+                }}
+              >
+                <JsonViewer value={data.results} />
+              </Box>
+            </Box>
+
+            <Box>
+              <Typography variant='h5' sx={{fontWeight: 700, mb: 1.5}}>
                 Input Data
               </Typography>
               <Box

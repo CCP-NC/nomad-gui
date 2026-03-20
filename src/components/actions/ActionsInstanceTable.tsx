@@ -1,4 +1,4 @@
-import {Link} from '@mui/material'
+import {Box, Button, CircularProgress, Link, Typography} from '@mui/material'
 import {
   MRT_TableState,
   MaterialReactTable,
@@ -14,15 +14,26 @@ import Datetime from '../values/primitives/Datetime'
 
 export type ActionsInstanceTableProps = {
   actions: ActionSummaryResponse[]
+  /** Total number of actions across all pages (for MRT row count). */
+  total: number
+  /** Callback to fetch the next page of data. */
+  fetchNextPage: () => void
+  /** Whether there are more pages remaining. */
+  hasNextPage: boolean
+  /** Whether the next page is currently being fetched. */
+  isFetchingNextPage: boolean
   onSelectActionInstance?: (instanceId: string) => void
   selectedActionInstanceId?: string
 }
 
-const defaultPageSize = 15
 const defaultMRTOptions = getDefaultMRTOptions<ActionSummaryResponse>()
 
 export function ActionsInstanceTable({
   actions,
+  total,
+  fetchNextPage,
+  hasNextPage,
+  isFetchingNextPage,
   onSelectActionInstance,
   selectedActionInstanceId,
 }: ActionsInstanceTableProps) {
@@ -74,7 +85,6 @@ export function ActionsInstanceTable({
       {
         accessorKey: 'created_at',
         header: 'Create Time',
-        enableSorting: true,
         size: 190,
         Cell: ({cell}) => (
           <Datetime value={cell.getValue<string>()} variant='datetime' />
@@ -83,7 +93,6 @@ export function ActionsInstanceTable({
       {
         accessorKey: 'updated_at',
         header: 'Update Time',
-        enableSorting: true,
         size: 190,
         Cell: ({cell}) => (
           <Datetime value={cell.getValue<string>()} variant='datetime' />
@@ -108,7 +117,6 @@ export function ActionsInstanceTable({
   const initialState = useMemo<Partial<MRT_TableState<ActionSummaryResponse>>>(
     () => ({
       columnPinning: {right: ['mrt-row-actions']},
-      pagination: {pageIndex: 0, pageSize: defaultPageSize},
       density: 'compact',
     }),
     [],
@@ -120,6 +128,42 @@ export function ActionsInstanceTable({
     data: actions,
     initialState,
     getRowId: (row) => row.action_instance_id,
+    enableSorting: false,
+    enablePagination: false,
+    state: {
+      isLoading: isFetchingNextPage,
+    },
+    renderBottomToolbarCustomActions: () => (
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          width: '100%',
+          minHeight: 44,
+          px: 1,
+          py: 0.25,
+          gap: 1,
+        }}
+      >
+        <Typography variant='body1' color='text.primary'>
+          {actions.length} of {total}
+        </Typography>
+        <Box sx={{display: 'flex', alignItems: 'center', gap: 1}}>
+          {isFetchingNextPage ? <CircularProgress size={18} /> : null}
+          <Button
+            variant='outlined'
+            size='medium'
+            onClick={() => void fetchNextPage()}
+            disabled={isFetchingNextPage || !hasNextPage}
+            sx={{minHeight: 42, px: 2.5}}
+          >
+            Load more
+          </Button>
+        </Box>
+      </Box>
+    ),
+
     muiTableBodyRowProps: ({row}) => ({
       onClick: () => {
         handleSelectActionInstance(row.original.action_instance_id)

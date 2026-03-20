@@ -1,4 +1,4 @@
-import {Button, Tooltip} from '@mui/material'
+import {Button, Stack, Tooltip} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 
 import {getProjectFilesQuery} from '../../api/queries'
@@ -16,6 +16,7 @@ import {ProjectFilePreview} from './ProjectFiles'
 import ProjectFilesCreateNewFolder from './ProjectFilesCreateNewFolder'
 import ProjectFilesDownload from './ProjectFilesDownload'
 import ProjectFilesTable from './ProjectFilesTable'
+import ProjectRecentActions from './ProjectRecentActions'
 
 export default function ProjectOverview() {
   const api = useApi()
@@ -96,6 +97,9 @@ export default function ProjectOverview() {
             sx={{mt: 4}}
           />
         )}
+        <Stack direction='row' justifyContent='flex-end' sx={{mt: 1, pr: 0}}>
+          <ProjectRecentActions uploadId={projectId} />
+        </Stack>
       </PageContent>
     </>
   )
