@@ -23,7 +23,7 @@ export default function SectionReference({
     sectionDefinition,
   } satisfies SectionSelectOptions
 
-  const initialPath = `${ENV.API_URL?.replace(/\/+$/, '')}/uploads/${archive.entry.upload_id}/archive/${archive.entry.entry_id}`
+  const initialPath = `${ENV.API_URL?.replace(/\/+$/, '')}/uploads/${archive?.entry?.upload_id}/archive/${archive?.entry?.entry_id}`
 
   return (
     <Reference
