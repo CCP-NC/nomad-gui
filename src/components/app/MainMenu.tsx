@@ -9,6 +9,7 @@ import Tooltip, {TooltipProps, tooltipClasses} from '@mui/material/Tooltip'
 import {CSSObject, Theme, styled} from '@mui/material/styles'
 import {Link, useLocation} from '@tanstack/react-router'
 import * as React from 'react'
+import {useCallback} from 'react'
 
 import config from '../../config'
 import {mainMenuWidth} from '../../constants'
@@ -26,7 +27,7 @@ import {
   ToggleColorModeIcon,
 } from '../misc/icons'
 import {Logo} from '../theme/Theme'
-import useThemeSettings from '../theme/useThemeSettings'
+import {useUserStorage} from '../userStorage/useUserStorage'
 import {LoginMainMenuItem} from './LoginMainMenuItem'
 
 const mixin = (theme: Theme): CSSObject => ({
@@ -183,7 +184,11 @@ export const MainMenuItem = React.forwardRef<HTMLElement, MainMenuItemProps>(
 
 export default function MainMenu() {
   const location = useLocation()
-  const {handleToggleColorMode} = useThemeSettings()
+  const [storedMode, setStoredMode] = useUserStorage<string>('appearance.theme')
+  const handleToggleColorMode = useCallback(() => {
+    const current = storedMode ?? 'light'
+    setStoredMode(current === 'light' ? 'dark' : 'light')
+  }, [storedMode, setStoredMode])
   const {handleOpenClose: handleDevToolsOpenClose, open: devToolsOpen} =
     useDevTools()
   const currentPath = location.pathname

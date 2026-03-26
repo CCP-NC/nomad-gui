@@ -14,8 +14,8 @@ import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
 import {PageHeader} from '../../components/page/PageHeader'
+import {useUserStorage} from '../../components/userStorage/useUserStorage'
 import {ActionSchema} from '../../hooks/useActions'
-import usePinned from '../../hooks/usePinned'
 import {Route} from '../../routes/actions/new'
 import {JSONObject} from '../../utils/types'
 
@@ -54,7 +54,24 @@ const CreateActionsPage = memo(function CreateActionsPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const {data: schemas} = useSuspenseQuery(getActionSchemasQuery(api!))
-  const [pinnedActionsIds, togglePinnedAction] = usePinned('actions')
+  const [pinnedActionsIdsRaw, setPinnedActionsIds] =
+    useUserStorage<string[]>('actions.pinned')
+  const pinnedActionsIds = useMemo(
+    () => pinnedActionsIdsRaw ?? [],
+    [pinnedActionsIdsRaw],
+  )
+  const togglePinnedAction = useCallback(
+    (id: string) => {
+      setPinnedActionsIds((prev) => {
+        const arr = prev ?? []
+        const index = arr.indexOf(id)
+        return index >= 0
+          ? [...arr.slice(0, index), ...arr.slice(index + 1)]
+          : [...arr, id]
+      })
+    },
+    [setPinnedActionsIds],
+  )
   const {actionId} = Route.useSearch()
   const recreateFormData = (
     location.state as

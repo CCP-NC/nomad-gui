@@ -33,12 +33,12 @@ import {RecentPage} from '../../components/navigation/RecentNav'
 import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
+import {useUserStoragePinned} from '../../components/userStorage/useUserStoragePinned'
+import useRecent from '../../components/userStorage/useUserStorageRecent'
 import config from '../../config'
 import {useApps} from '../../hooks/useApp'
 import useAuth from '../../hooks/useAuth'
 import {useInfo} from '../../hooks/useInfo'
-import usePinned from '../../hooks/usePinned'
-import useRecent from '../../hooks/useRecent'
 import {InfoModel, PluginEntryPoints} from '../../models/infoModels'
 import {ENV} from '../../utils/env'
 import AppCard from '../apps/AppCard'
@@ -116,7 +116,7 @@ function FrontPageTitleActions() {
 
 function RecentProjectsSection() {
   const {isAuthenticated} = useAuth()
-  const {recent} = useRecent<RecentPage>('global', 'projects')
+  const {recent} = useRecent<RecentPage>('projects.recent')
 
   const recentProjects = useMemo(
     () => recent(pageSettings.maxRecentProjects),
@@ -142,7 +142,7 @@ function RecentProjectsSection() {
 
 function PinnedAppsSection() {
   const {data} = useApps()
-  const [pinnedApps, togglePinnedApp] = usePinned('apps')
+  const [pinnedApps, togglePinnedApp] = useUserStoragePinned('apps.pinned')
 
   if (pinnedApps.length === 0) return null
 

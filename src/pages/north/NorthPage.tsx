@@ -1,7 +1,6 @@
 import {Box, Grid} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
-import {useMemo} from 'react'
-import {memo} from 'react'
+import {memo, useMemo} from 'react'
 
 import useApi from '../../api/useApi'
 import PinPlaceholder from '../../components/misc/PinPlaceholder'
@@ -13,8 +12,8 @@ import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
 import {PageHeader} from '../../components/page/PageHeader'
+import {useUserStoragePinned} from '../../components/userStorage/useUserStoragePinned'
 import {Tool, useNorthTools} from '../../hooks/useNorthTools'
-import usePinned from '../../hooks/usePinned'
 import {getNORTHQuery, useTools} from '../../hooks/useTools'
 
 type PinnedToolsProps = {
@@ -43,7 +42,9 @@ const NorthPage = memo(function NorthPage() {
   useNorthTools(tools)
   const {pageVariant} = useSelect()
   const {data: allTools} = useTools()
-  const [pinnedToolIds, togglePinnedTool] = usePinned('northTools')
+  const [pinnedToolIds, togglePinnedTool] = useUserStoragePinned(
+    'global.pinned-northTools',
+  )
 
   const toolsArray = useMemo(() => {
     if (!allTools) return []

@@ -6,14 +6,14 @@ import {
   ThemeProvider,
 } from '@mui/material/styles'
 import {ThemeProvider as LegacyThemeProvider} from '@mui/styles'
-import React, {ReactNode, useMemo, useState} from 'react'
+import React, {ReactNode, useMemo} from 'react'
 
 import {getLogoUrl} from '../../assets/utils'
 import {SxProps} from '../../utils/types'
 import {NavAboutProps} from '../navigation/NavAbout'
 import {NavItemProps} from '../navigation/NavItem'
+import {useUserStorage} from '../userStorage/useUserStorage'
 import {darkTheme, lightTheme} from './themeOptions'
-import {themeSettingsContext} from './useThemeSettings'
 
 type Theme = Omit<MuiTheme, 'components'>
 
@@ -68,7 +68,8 @@ export function Logo({
   sx = {},
   respectColorMode,
 }: {size?: number; respectColorMode?: boolean} & SxProps) {
-  const {colorMode} = React.useContext(themeSettingsContext)
+  const [storedMode] = useUserStorage<string>('appearance.theme')
+  const colorMode = storedMode ?? 'light'
   return (
     <Box
       sx={{
@@ -98,24 +99,15 @@ export default function Theme({children}: {children?: ReactNode}) {
   const systemSettingsColorMode = useMediaQuery('(prefers-color-scheme: light)')
     ? 'light'
     : 'dark'
-  const [mode, setMode] = useState<PaletteMode>(systemSettingsColorMode)
-  const themeSettings = useMemo(
-    () => ({
-      colorMode: mode,
-      handleToggleColorMode: () => {
-        setMode((prevMode) => (prevMode === 'light' ? 'dark' : 'light'))
-      },
-    }),
-    [mode, setMode],
-  )
+  const [storedMode] = useUserStorage<string>('appearance.theme')
+  const mode = (storedMode as PaletteMode) ?? systemSettingsColorMode
+
   const theme = useMemo(() => {
     return mode === 'dark' ? darkTheme : lightTheme
   }, [mode])
   return (
-    <themeSettingsContext.Provider value={themeSettings}>
-      <ThemeProvider theme={theme}>
-        <LegacyThemeProvider theme={theme}>{children}</LegacyThemeProvider>
-      </ThemeProvider>
-    </themeSettingsContext.Provider>
+    <ThemeProvider theme={theme}>
+      <LegacyThemeProvider theme={theme}>{children}</LegacyThemeProvider>
+    </ThemeProvider>
   )
 }

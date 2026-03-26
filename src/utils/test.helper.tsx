@@ -11,6 +11,8 @@ import React, {ReactElement, ReactNode, useMemo} from 'react'
 import {RecoilRoot} from 'recoil'
 import {vi} from 'vitest'
 
+import {UserStorageProvider} from '../components/userStorage/UserStorageProvider'
+
 export const renderCount = vi.fn()
 export const renderWithData = vi.fn()
 
@@ -33,7 +35,9 @@ function TestRouter(props: React.PropsWithChildren) {
 
   return (
     <RecoilRoot>
-      <RouterProvider router={router} />
+      <UserStorageProvider>
+        <RouterProvider router={router} />
+      </UserStorageProvider>
     </RecoilRoot>
   )
 }

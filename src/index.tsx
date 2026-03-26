@@ -16,6 +16,7 @@ import SnackBar from './components/snackbar/Snackbar'
 import SnackbarProvider from './components/snackbar/SnackbarProvider'
 import Theme from './components/theme/Theme'
 import UnitProvider from './components/units/UnitProvider'
+import {UserStorageProvider} from './components/userStorage/UserStorageProvider'
 import {AuthProvider, AuthProviderOIDC} from './hooks/AuthProvider'
 import {NorthToolsProvider} from './hooks/NorthToolsProvider'
 import './index.css'
@@ -29,24 +30,26 @@ root.render(
   <LocalizationProvider dateAdapter={AdapterDateFns}>
     <QueryClientProvider client={queryClient}>
       <RecoilRoot>
-        <Theme>
-          <SnackbarProvider>
-            <AuthProviderOIDC>
-              <AuthProvider>
-                <ApiProvider>
-                  <UnitProvider>
-                    <DevTools enabled>
-                      <NorthToolsProvider>
-                        <Router />
-                        <SnackBar />
-                      </NorthToolsProvider>
-                    </DevTools>
-                  </UnitProvider>
-                </ApiProvider>
-              </AuthProvider>
-            </AuthProviderOIDC>
-          </SnackbarProvider>
-        </Theme>
+        <UserStorageProvider>
+          <Theme>
+            <SnackbarProvider>
+              <AuthProviderOIDC>
+                <AuthProvider>
+                  <ApiProvider>
+                    <UnitProvider>
+                      <DevTools enabled>
+                        <NorthToolsProvider>
+                          <Router />
+                          <SnackBar />
+                        </NorthToolsProvider>
+                      </DevTools>
+                    </UnitProvider>
+                  </ApiProvider>
+                </AuthProvider>
+              </AuthProviderOIDC>
+            </SnackbarProvider>
+          </Theme>
+        </UserStorageProvider>
       </RecoilRoot>
     </QueryClientProvider>
   </LocalizationProvider>,

@@ -1,5 +1,5 @@
 import {useSuspenseQuery} from '@tanstack/react-query'
-import {useLayoutEffect, useState} from 'react'
+import {useEffect, useLayoutEffect, useState} from 'react'
 
 import {getProjectQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
@@ -8,11 +8,13 @@ import {
   FormatListBulletedIcon,
   SettingsIcon,
 } from '../../components/misc/icons'
+import {RecentPage} from '../../components/navigation/RecentNav'
 import useSelect from '../../components/navigation/useSelect'
 import Page from '../../components/page/Page'
 import {PageHeader} from '../../components/page/PageHeader'
 import PageTabs, {PageTab} from '../../components/page/PageTabs'
 import {KeepAliveOutlet} from '../../components/routing/KeepAliveOutlet'
+import useRecent from '../../components/userStorage/useUserStorageRecent'
 import usePermissions from '../../hooks/usePermissions'
 import {Route as projectRoute} from '../../routes/projects/$projectId'
 import ProjectProcessingActions from '../../components/project/ProjectProcessingActions'
@@ -39,6 +41,19 @@ export default function ProjectPage() {
   const basePath = `/projects/${projectId}`
   const entriesPath = `${basePath}/entries`
   const settingsPath = `${basePath}/settings`
+
+  const {add} = useRecent<RecentPage>('projects.recent')
+
+  useEffect(() => {
+    const name = upload_name || projectId
+    add(projectId, {
+      id: projectId,
+      name,
+      url: basePath,
+      selectUrl: basePath,
+      lastVisited: new Date(),
+    })
+  }, [add, projectId, upload_name, basePath])
 
   // Set the loading state based on response
   useLayoutEffect(() => {

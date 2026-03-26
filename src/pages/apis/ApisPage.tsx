@@ -8,11 +8,11 @@ import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
 import {PageHeader} from '../../components/page/PageHeader'
-import usePinned from '../../hooks/usePinned'
+import {useUserStoragePinned} from '../../components/userStorage/useUserStoragePinned'
+import {useInfo} from '../../hooks/useInfo'
+import {APIEntryPoint} from '../../models/configModels'
 import ApiCard from './ApiCard'
 import ApisTable from './ApisTable'
-import { useInfo } from '../../hooks/useInfo'
-import { APIEntryPoint } from '../../models/configModels'
 
 type PinnedApisProps = {
   pinnedApis: APIEntryPoint[]
@@ -43,15 +43,22 @@ const ApisPage = memo(function ApisPage() {
   const data = useMemo(() => {
     const entryPoints = info?.data?.plugin_entry_points
     if (!entryPoints) return {}
-    return Object.values(entryPoints)
-      // We don't show the native NOMAD GUI API in the list
-      .filter((plugin: APIEntryPoint) => plugin.entry_point_type === 'api' && plugin.id != 'nomad_gui.apis:gui_api')
-      .reduce((acc: Record<string, APIEntryPoint>, plugin: APIEntryPoint) => {
-      acc[plugin.id!] = plugin
-      return acc
-      }, {})
+    return (
+      Object.values(entryPoints)
+        // We don't show the native NOMAD GUI API in the list
+        .filter(
+          (plugin: APIEntryPoint) =>
+            plugin.entry_point_type === 'api' &&
+            plugin.id != 'nomad_gui.apis:gui_api',
+        )
+        .reduce((acc: Record<string, APIEntryPoint>, plugin: APIEntryPoint) => {
+          acc[plugin.id!] = plugin
+          return acc
+        }, {})
+    )
   }, [info])
-  const [pinnedApiIds, togglePinnedApiIds] = usePinned('apis')
+  const [pinnedApiIds, togglePinnedApiIds] =
+    useUserStoragePinned('apis.pinned')
 
   const apisArray = useMemo(() => Object.values(data || {}), [data])
   const pinnedApisArray = useMemo(() => {
@@ -66,31 +73,25 @@ const ApisPage = memo(function ApisPage() {
         subtitle='APIs allow you to access and interact with NOMAD data programmatically. Here you can find all the APIs available in this NOMAD instance.'
       />
       <PageContent>
-          <PageActions
-            icon={<PinIcon color='primary' />}
-            title='Pinned APIs'
+        <PageActions icon={<PinIcon color='primary' />} title='Pinned APIs' />
+        {pinnedApisArray.length === 0 ? (
+          <PinPlaceholder height={195} title='Pinned APIs will appear here' />
+        ) : (
+          <PinnedApis
+            pinnedApis={pinnedApisArray}
+            togglePinnedApis={togglePinnedApiIds}
           />
-          {pinnedApisArray.length === 0 ? (
-            <PinPlaceholder
-              height={195}
-              title='Pinned APIs will appear here'
-            />
-          ) : (
-            <PinnedApis
-              pinnedApis={pinnedApisArray}
-              togglePinnedApis={togglePinnedApiIds}
-            />
-          )}
-          <PageActions
-            sx={{mt: 2}}
-            icon={<AppIcon color='primary' />}
-            title='All APIs'
-          />
-          <ApisTable
-            apis={apisArray}
-            pinnedApiIds={pinnedApiIds}
-            togglePinnedApi={togglePinnedApiIds}
-          />
+        )}
+        <PageActions
+          sx={{mt: 2}}
+          icon={<AppIcon color='primary' />}
+          title='All APIs'
+        />
+        <ApisTable
+          apis={apisArray}
+          pinnedApiIds={pinnedApiIds}
+          togglePinnedApi={togglePinnedApiIds}
+        />
       </PageContent>
     </Page>
   )

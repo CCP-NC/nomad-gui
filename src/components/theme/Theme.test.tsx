@@ -1,12 +1,14 @@
-import {Button, Typography, useMediaQuery} from '@mui/material'
+import {Button, Typography, useMediaQuery, useTheme} from '@mui/material'
 import {fireEvent, render, renderHook, screen} from '@testing-library/react'
+import {useCallback} from 'react'
 import {vi} from 'vitest'
 
 import logoSquareDark from '../../assets/nomad_logo_square_dark.svg'
 import logoSquareLight from '../../assets/nomad_logo_square_light.svg'
+import {UserStorageProvider} from '../userStorage/UserStorageProvider'
+import {useUserStorage} from '../userStorage/useUserStorage'
 import Theme, {Logo} from './Theme'
 import {lightTheme} from './themeOptions'
-import useThemeSettings from './useThemeSettings'
 
 vi.mock('@mui/material', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@mui/material')>()),
@@ -21,51 +23,63 @@ describe('Theme', async () => {
   it('renders something in the theme', () => {
     vi.mocked(useMediaQuery).mockReturnValueOnce(true)
     render(
-      <Theme>
-        <Typography variant='h1' color='primary'>
-          Content
-        </Typography>
-      </Theme>,
+      <UserStorageProvider>
+        <Theme>
+          <Typography variant='h1' color='primary'>
+            Content
+          </Typography>
+        </Theme>
+      </UserStorageProvider>,
     )
     const content = screen.getByText('Content')
     expect(content).toBeInTheDocument()
     expect(content).toHaveStyle(
       `font-family: ${lightTheme.typography.h1.fontFamily}`,
     )
-    // expect(screen.getByText('Content')).toHaveStyle(
-    //   `color: ${lightTheme.palette.primary.main}`,
-    // )
   })
   it('provides light color mode', () => {
     vi.mocked(useMediaQuery).mockReturnValueOnce(true)
-    const {result} = renderHook(() => useThemeSettings(), {
-      wrapper: Theme,
-    })
-    expect(result.current.colorMode).toBe('light')
+    const wrapper = ({children}: {children: React.ReactNode}) => (
+      <UserStorageProvider>
+        <Theme>{children}</Theme>
+      </UserStorageProvider>
+    )
+    const {result} = renderHook(() => useTheme(), {wrapper})
+    expect(result.current.palette.mode).toBe('light')
   })
   it('provides dark color mode', () => {
     vi.mocked(useMediaQuery).mockReturnValueOnce(false)
-    const {result} = renderHook(() => useThemeSettings(), {
-      wrapper: Theme,
-    })
-    expect(result.current.colorMode).toBe('dark')
+    const wrapper = ({children}: {children: React.ReactNode}) => (
+      <UserStorageProvider>
+        <Theme>{children}</Theme>
+      </UserStorageProvider>
+    )
+    const {result} = renderHook(() => useTheme(), {wrapper})
+    expect(result.current.palette.mode).toBe('dark')
   })
   it('toggles color mode', () => {
     vi.mocked(useMediaQuery).mockReturnValueOnce(true)
 
     function ColorModeToggle() {
-      const {handleToggleColorMode} = useThemeSettings()
-      return <Button onClick={handleToggleColorMode}>Toggle</Button>
+      const [storedMode, setStoredMode] =
+        useUserStorage<string>('appearance.theme')
+      const current = storedMode ?? 'light'
+      const handleToggle = useCallback(() => {
+        setStoredMode(current === 'light' ? 'dark' : 'light')
+      }, [current, setStoredMode])
+      return <Button onClick={handleToggle}>Toggle</Button>
     }
 
     render(
-      <Theme>
-        <ColorModeToggle />
-        <Typography variant='h1' color='primary'>
-          Content
-        </Typography>
-        <Logo respectColorMode />
-      </Theme>,
+      <UserStorageProvider>
+        <Theme>
+          <ColorModeToggle />
+          <Typography variant='h1' color='primary'>
+            Content
+          </Typography>
+          <Logo respectColorMode />
+        </Theme>
+      </UserStorageProvider>,
     )
     const button = screen.getByRole('button')
     const content = screen.getByText('Content')

@@ -1,13 +1,12 @@
 import {useCallback, useEffect} from 'react'
 
-import useStorage, {Scope} from './useStorage'
+import {useUserStorage} from './useUserStorage'
 
 function useSortedStorage<T>(
-  scope: Scope,
-  key: string,
+  path: string,
   compareFn: (a: T[keyof T], b: T[keyof T]) => number,
 ): [value: T, set: (value: T | ((value: T) => T)) => void, reset: () => void] {
-  const [storage, setStorage, reset] = useStorage<T>(scope, key)
+  const [storage, setStorage, reset] = useUserStorage<T>(path)
 
   const set = useCallback(
     (value: T | ((value: T) => T)) => {
@@ -35,9 +34,10 @@ type WithTime<T> = {
   }
 }
 
+const MAX_RECENT_ITEMS = 100
+
 export default function useRecent<T>(
-  scope: Scope,
-  key: string,
+  path: string,
   append?: {[key: string]: T},
 ): {
   add: (key: string, value: T) => void
@@ -46,8 +46,7 @@ export default function useRecent<T>(
   reset: () => void
 } {
   const [recentStorage, setStorage, reset] = useSortedStorage<WithTime<T>>(
-    scope,
-    key,
+    path,
     useCallback((a, b) => b.timestamp - a.timestamp, []),
   )
 
@@ -67,7 +66,17 @@ export default function useRecent<T>(
       const currentDate = new Date()
       const timestamp = currentDate.getTime()
       const newAct = {timestamp: timestamp, value: value}
-      setStorage((recentStorage) => ({...recentStorage, [itemKey]: newAct}))
+      setStorage((recentStorage) => {
+        const updated = {...recentStorage, [itemKey]: newAct}
+        const entries = Object.entries(updated)
+        if (entries.length > MAX_RECENT_ITEMS) {
+          entries.sort(([, a], [, b]) => b.timestamp - a.timestamp)
+          return Object.fromEntries(
+            entries.slice(0, MAX_RECENT_ITEMS),
+          ) as typeof updated
+        }
+        return updated
+      })
     },
     [setStorage],
   )

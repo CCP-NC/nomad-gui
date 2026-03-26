@@ -62,6 +62,5 @@ test.describe(() => {
   test('AppearanceSubpage as user1', async ({page}) => {
     await page.goto('/settings/appearance')
     await testHeading(page, 3, 'Appearance')
-    await testHeading(page, 2, '[Theme switch placeholder]')
   })
 })

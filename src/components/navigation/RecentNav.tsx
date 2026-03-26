@@ -1,9 +1,8 @@
 import {Link} from '@tanstack/react-router'
 import {useMemo} from 'react'
 
-import useRecent from '../../hooks/useRecent'
-import {Scope} from '../../hooks/useStorage'
 import {SxProps} from '../../utils/types'
+import useRecent from '../userStorage/useUserStorageRecent'
 import NavItem from './NavItem'
 import useSelect from './useSelect'
 
@@ -41,21 +40,17 @@ type RecentNavProps = {
    */
   label: string
   /**
-   * The recent items stored in the specified scope
+   * The preference path for the recent items (e.g. 'global.projects')
    */
-  scope: Scope
-  /**
-   * The recent items stored in the specified key in the scope
-   */
-  storageKey: string
+  path: string
 }
 
 /**
  * A component to display the recently visited pages
  */
 export default function RecentNav(props: RecentNavProps & SxProps) {
-  const {label, scope, storageKey, sx} = props
-  const {recent} = useRecent<RecentPage>(scope, storageKey)
+  const {label, path, sx} = props
+  const {recent} = useRecent<RecentPage>(path)
   const recentPages = useMemo(() => recent(5), [recent])
   const {isPage} = useSelect()
 
