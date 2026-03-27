@@ -1,10 +1,4 @@
-import {
-  BadgeProps,
-  Button,
-  Checkbox,
-  FormControlLabel,
-  FormGroup,
-} from '@mui/material'
+import {BadgeProps, Checkbox, FormControlLabel, FormGroup} from '@mui/material'
 import {keepPreviousData, useSuspenseQuery} from '@tanstack/react-query'
 import {useCallback} from 'react'
 
@@ -19,8 +13,8 @@ import {PageContent} from '../../components/page/PageContent'
 import {PageHeader} from '../../components/page/PageHeader'
 import {useSearchState} from '../../components/routing/useSearch'
 import {ProjectsSearch} from '../../routes/projects'
-import PlaceholderAction from '../../utils/PlaceholderAction'
 import ProjectRecentActions from '../project/ProjectRecentActions'
+import CreateExampleProjectAction from './CreateExampleProjectAction'
 import CreateProjectAction from './CreateProjectAction'
 import ProjectsTable from './ProjectsTable'
 
@@ -76,17 +70,7 @@ export default function ProjectsPage() {
                   label='Owned'
                 />
               </FormGroup>
-              <PlaceholderAction
-                component={Button}
-                variant={'outlined' as unknown as 'outlined'}
-                description={
-                  <div>
-                    Will open a dialog for instantiating an example project.
-                  </div>
-                }
-              >
-                Add Example Project
-              </PlaceholderAction>
+              <CreateExampleProjectAction />
               <CreateProjectAction />
             </>
           }

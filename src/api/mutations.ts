@@ -1,6 +1,7 @@
 import {useMutation, useQueryClient} from '@tanstack/react-query'
 
 import {useSnackbar} from '../components/snackbar/useSnackbar'
+import {UploadProcData} from '../models/UploadProcDataQueryResponse'
 import {RestUserGroupEdit} from '../models/groupTypes'
 import useApi from './useApi'
 
@@ -308,6 +309,28 @@ export function useRenameFile(projectId: string) {
       } catch (error) {
         showError(error)
       }
+    },
+  })
+}
+
+export function useCreateExampleProject(exampleUploadId: string) {
+  const api = useApi()
+  const queryClient = useQueryClient()
+  const {showError} = useSnackbar()
+
+  return useMutation({
+    mutationFn: async () => {
+      const response = (await api.post(
+        `/uploads?example_upload_id=${exampleUploadId}`,
+      )) as UploadProcData
+      queryClient.invalidateQueries({queryKey: ['project', response.upload_id]})
+      return response
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({queryKey: ['projects']})
+    },
+    onError: (error) => {
+      showError(error)
     },
   })
 }
