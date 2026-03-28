@@ -12,6 +12,7 @@ import {
   quantityMDef,
   removeInternalRefs,
   resolveAllMDefs,
+  sectionMDef,
   subSectionMDef,
 } from './metainfo'
 import {JSONObject} from './types'
@@ -125,6 +126,119 @@ describe('resolveSectionDef', () => {
     expect(section.all_properties).toHaveProperty('mySubSection')
     expect(section).toHaveProperty('all_base_sections')
     expect(section.all_base_sections).toHaveLength(1)
+  })
+
+  it('resolves sections from qualified names when keyed by metainfo refs', () => {
+    const metainfo = new Metainfo({
+      'metainfo/example.schema/section_definitions/0': {
+        m_def: 'nomad.metainfo.metainfo.Section',
+        name: 'MySection',
+      },
+    })
+    const section = metainfo.resolveSectionDef('example.schema.MySection')
+    expect(section.name).toBe('MySection')
+    expect(section.m_def).toBe('metainfo/example.schema/section_definitions/0')
+  })
+
+  it('resolves sections from short m_def format qualified_name@definition_id', () => {
+    const metainfo = new Metainfo({
+      'metainfo/example.schema/section_definitions/0': {
+        m_def: 'nomad.metainfo.metainfo.Section',
+        name: 'MySection',
+      },
+    })
+    const section = metainfo.resolveSectionDef(
+      'example.schema.MySection@a4fc26727b8b3b1711ff8cea9896ac1910987509',
+    )
+    expect(section.name).toBe('MySection')
+    expect(section.m_def).toBe('metainfo/example.schema/section_definitions/0')
+  })
+
+  it('resolves sections from short m_def format when metainfo refs are keyed by section name', () => {
+    const definitionId = 'a4fc26727b8b3b1711ff8cea9896ac1910987509'
+    const metainfo = new Metainfo({
+      'metainfo/example.schema/section_definitions/MySection': {
+        m_def: sectionMDef,
+        name: 'MySection',
+        definition_id: definitionId,
+      },
+    })
+
+    const section = metainfo.resolveSectionDef(
+      `example.schema.MySection@${definitionId}`,
+    )
+
+    expect(section.name).toBe('MySection')
+    expect(section.m_def).toBe(
+      'metainfo/example.schema/section_definitions/MySection',
+    )
+  })
+
+  it('resolves sections from short m_def format when metainfo is keyed by stable refs', () => {
+    const definitionId = 'a4fc26727b8b3b1711ff8cea9896ac1910987509'
+    const metainfo = new Metainfo({
+      [`example.schema.MySection@${definitionId}`]: {
+        m_def: `example.schema.MySection@${definitionId}`,
+        name: 'MySection',
+      },
+    })
+
+    const section = metainfo.resolveSectionDef(
+      `example.schema.MySection@${definitionId}`,
+    )
+
+    expect(section.name).toBe('MySection')
+    expect(section.m_def).toBe(`example.schema.MySection@${definitionId}`)
+  })
+
+  it('resolves subsection type references by definition_id from short m_def strings', () => {
+    const archiveSectionId = '1111111111111111111111111111111111111111'
+    const entryDataId = '2222222222222222222222222222222222222222'
+    const entryArchiveId = '3333333333333333333333333333333333333333'
+    const metainfo = new Metainfo({
+      'metainfo/nomad.datamodel/section_definitions/ArchiveSection': {
+        m_def: sectionMDef,
+        name: 'ArchiveSection',
+        definition_id: archiveSectionId,
+      },
+      'metainfo/nomad.datamodel/section_definitions/EntryData': {
+        m_def: sectionMDef,
+        name: 'EntryData',
+        definition_id: entryDataId,
+        base_sections: [
+          `nomad.datamodel.data.ArchiveSection@${archiveSectionId}`,
+        ],
+      },
+      'metainfo/nomad.datamodel/section_definitions/EntryArchive': {
+        m_def: sectionMDef,
+        name: 'EntryArchive',
+        definition_id: entryArchiveId,
+        sub_sections: [
+          {
+            m_def: subSectionMDef,
+            name: 'data',
+            repeats: false,
+            sub_section: `nomad.datamodel.data.EntryData@${entryDataId}`,
+          },
+        ],
+      },
+    })
+
+    const entryArchive = metainfo.resolveSectionDef(
+      `nomad.datamodel.data.EntryArchive@${entryArchiveId}`,
+    )
+
+    expect(entryArchive.all_sub_sections.data.sub_section.name).toBe(
+      'EntryData',
+    )
+    expect(entryArchive.all_sub_sections.data.sub_section.m_def).toBe(
+      'metainfo/nomad.datamodel/section_definitions/EntryData',
+    )
+    expect(
+      entryArchive.all_sub_sections.data.sub_section.all_base_sections.map(
+        (section) => section.name,
+      ),
+    ).toContain('ArchiveSection')
   })
 })
 

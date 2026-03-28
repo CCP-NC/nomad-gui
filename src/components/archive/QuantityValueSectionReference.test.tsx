@@ -1,4 +1,4 @@
-import {render, screen} from '@testing-library/react'
+import {render, screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
@@ -91,10 +91,12 @@ describe('QuantityReference', () => {
 
     expect(screen.getByText('Test')).toBeInTheDocument()
     const link = await screen.findByText('/data/section', {selector: 'a'})
-    expect(link).toHaveAttribute(
-      'href',
-      '/projects/test-upload-123/entries/test-entry-456/archive/data/section',
-    )
+    await waitFor(() => {
+      expect(link).toHaveAttribute(
+        'href',
+        '/projects/test-upload-123/entries/test-entry-456/archive/data/section',
+      )
+    })
   })
 
   it('Editable Section Reference component', () => {
@@ -122,6 +124,7 @@ describe('QuantityReference', () => {
 
     const openButton = screen.getByRole('button', {name: 'Open'})
     expect(openButton).toBeInTheDocument()
+    await waitFor(() => expect(openButton).toBeEnabled())
     await userEvent.click(openButton)
 
     expect(navigateMock).toHaveBeenCalledWith({

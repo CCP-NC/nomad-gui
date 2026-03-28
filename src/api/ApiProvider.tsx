@@ -158,7 +158,10 @@ export function ApiProvider({children}: React.PropsWithChildren) {
 
   const api = useMemo((): Api => {
     return {
-      async suggestions(quantities: string[], input: string) {
+      async suggestions(
+        quantities: {name: string; size?: number}[],
+        input: string,
+      ) {
         const url = getUrl('suggestions')
         return await post(
           url,

@@ -110,6 +110,8 @@ export default defineConfig([
       'src/components/page/Page.tsx',
       'src/components/archive/useArchive.tsx',
       'src/components/search/SearchResults.tsx',
+      'src/components/values/primitives/ReferenceSelectDialog.tsx',
+      'src/components/values/primitives/ReferenceSelectDialogContent.tsx',
       'src/legacy/components/search/SearchContext.jsx',
       'src/recoilShim.ts',
     ],

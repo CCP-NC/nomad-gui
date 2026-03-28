@@ -1,8 +1,14 @@
 import {isObject} from 'lodash-es'
 
-import {GraphResponse, MSectionResponse} from '../models/graphResponseModels'
+import {
+  GraphResponse,
+  MDefResponse,
+  MSectionResponse,
+} from '../models/graphResponseModels'
 import {JSONObject, JSONValue} from './types'
 import {assert} from './utils'
+
+export type {GraphResponse, MDefResponse, MSectionResponse}
 
 export const metainfoDataTypePackage = 'nomad.metainfo.data_type'
 export const quantityMDef = 'nomad.metainfo.metainfo.Quantity'
@@ -265,17 +271,94 @@ export function fillSection(section: Section) {
  */
 export class Metainfo {
   data: GraphResponse
+  parent?: Metainfo
   resolvedSections: {
     [ref: string]: Section
   }
+  aliasIndex: Map<string, string> | undefined
 
-  constructor(data: JSONObject) {
+  constructor(data: JSONObject, parent?: Metainfo) {
     this.data = data
+    this.parent = parent
     this.resolvedSections = {}
+    this.aliasIndex = undefined
   }
 
-  resolveDef(identifier: string): JSONObject {
-    return resolveDef(identifier, this.data)
+  private ensureAliasIndex() {
+    if (this.aliasIndex) return
+    this.aliasIndex = new Map<string, string>()
+
+    Object.entries(this.data as JSONObject).forEach(([key, value]) => {
+      if (!isObject(value)) return
+      const section = value as JSONObject & {
+        definition_id?: string
+        qualified_name?: string
+        qualifiedName?: string
+      }
+      // Index by ID and Tag-less paths
+      const normalizedKey = key.replace(/^[#/]+/, '')
+      const atIndex = normalizedKey.lastIndexOf('@')
+      if (atIndex !== -1) {
+        const pathWithoutTag = normalizedKey.slice(0, atIndex)
+        const id = normalizedKey.slice(atIndex + 1)
+        this.aliasIndex?.set(pathWithoutTag, normalizedKey)
+        this.aliasIndex?.set(id, normalizedKey)
+      }
+
+      if (typeof section.definition_id === 'string') {
+        this.aliasIndex?.set(section.definition_id, normalizedKey)
+      }
+
+      // Index by Qualified Name
+      const qualifiedName = section.qualified_name || section.qualifiedName
+      if (typeof qualifiedName === 'string') {
+        this.aliasIndex?.set(qualifiedName, normalizedKey)
+      }
+
+      // Index by name-based path (if it matches nomad.metainfo pattern)
+      const match = normalizedKey.match(
+        /^metainfo\/(.+)\/section_definitions\/([^/]+)$/,
+      )
+      if (match && section.name) {
+        this.aliasIndex?.set(`${match[1]}.${section.name}`, normalizedKey)
+      }
+    })
+  }
+
+  private getDefinitionIdFromIdentifier(identifier: string) {
+    const atIndex = identifier.lastIndexOf('@')
+    return atIndex !== -1 && atIndex < identifier.length - 1
+      ? identifier.slice(atIndex + 1)
+      : undefined
+  }
+
+  /**
+   * Resolves a definition identifier.
+   */
+  resolveDef(identifier: string): {def: JSONObject; key: string} | undefined {
+    const canonicalKey = identifier.replace(/^[#/]+/, '')
+    const result = resolveDef(canonicalKey, this.data)
+    if (result) return {def: result, key: canonicalKey}
+
+    // Alias lookup fallback
+    this.ensureAliasIndex()
+    const normalized = identifier.replace(/^[#/]+/, '')
+    const defId =
+      identifier.lastIndexOf('@') !== -1
+        ? identifier.slice(identifier.lastIndexOf('@') + 1)
+        : undefined
+    const aliasKey =
+      (defId ? this.aliasIndex?.get(defId) : undefined) ||
+      this.aliasIndex?.get(normalized) ||
+      this.aliasIndex?.get(normalized.split('@')[0])
+
+    if (aliasKey && (this.data as JSONObject)[aliasKey])
+      return {
+        def: (this.data as JSONObject)[aliasKey] as JSONObject,
+        key: aliasKey,
+      }
+
+    return undefined
   }
 
   /**
@@ -283,7 +366,6 @@ export class Metainfo {
    * response.
    *
    * @param identifier A definition identifier, e.g. 'nomad.metainfo.Section@12345'
-   * @param data A GraphResponse from the API
    * @returns The resolved section
    */
   resolveSectionDef(identifier: string): Section {
@@ -299,16 +381,20 @@ export class Metainfo {
       return this.resolvedSections[identifier]
     }
 
-    const sectionResponse = this.resolveDef(identifier)
+    const resolution = this.resolveDef(identifier)
 
     // This happens frequently. Not all metainfo is retrieved recursively and the API
     // response might miss some sections. We return an empty placeholder. The client must
     // be able to handle this.
-    if (!sectionResponse) {
+    if (!resolution) {
+      if (this.parent) return this.parent.resolveSectionDef(identifier)
       return {
-        m_def: sectionMDef,
+        m_def: identifier,
+        name: identifier.split('.').pop() || identifier,
       } as unknown as Section
     }
+
+    const {def: sectionResponse, key: canonicalKey} = resolution
 
     const toSection = (section: string): Section =>
       this.resolveSectionDef(section)
@@ -316,12 +402,13 @@ export class Metainfo {
     const toQuantity = (quantity: JSONObject): Quantity => {
       assert(quantity && typeof quantity === 'object', 'Invalid quantity.')
       const result = {...quantity} as Quantity
-      if (result.type.type_kind === 'reference') {
-        result.type.type_data = this.resolveSectionDef(
-          result.type.type_data as unknown as string,
-        )
+      const type = result.type as JSONObject
+      if (type?.type_kind === 'reference') {
+        result.type = {
+          ...type,
+          type_data: this.resolveSectionDef(type.type_data as string),
+        } as unknown as Type
       }
-
       return result
     }
 
@@ -338,7 +425,7 @@ export class Metainfo {
     Object.assign(section, {
       m_raw: sectionResponse,
       m_resolved: false,
-      m_def: identifier,
+      m_def: canonicalKey,
       m_annotations: sectionResponse.m_annotations || {},
       label: sectionResponse.label,
       name: sectionResponse.name,

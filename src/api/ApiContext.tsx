@@ -28,7 +28,10 @@ export type Api = {
     search: RequestBody,
     config: {returnRequest: boolean},
   ): Promise<unknown>
-  suggestions(quantities: string[], input: string): Promise<unknown>
+  suggestions(
+    quantities: {name: string; size?: number}[],
+    input: string,
+  ): Promise<unknown>
   get<T = unknown>(
     relativeUrl: string,
     axiosConfig?: AxiosRequestConfig,

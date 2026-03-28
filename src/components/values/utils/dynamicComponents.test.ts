@@ -1,3 +1,5 @@
+import {vi} from 'vitest'
+
 import {
   CustomType,
   PythonType,
@@ -95,6 +97,7 @@ describe('createDynamicComponentSpec', () => {
         type_kind: 'reference',
         type_data: {
           m_def: '/metainfo/...',
+          m_ref: '/packages/0/section_definitions/0',
         } as unknown as Section,
       } satisfies Quantity['type'],
       'SectionReference',
@@ -195,4 +198,66 @@ describe('createDynamicComponentSpec', () => {
       expect(spec[expectedContainerKey as ContainerKey]).toBeDefined()
     },
   )
+
+  it('maps ReferenceEditQuantity annotations to the SectionReference primitive', () => {
+    const typeData = {
+      m_def: '/metainfo/...',
+      m_ref: '/packages/0/section_definitions/0',
+    } as unknown as Section
+
+    const spec = createDynamicComponentSpec({
+      m_def: quantityMDef,
+      shape: [],
+      name: 'reference',
+      type: {type_kind: 'reference', type_data: typeData},
+      m_annotations: {
+        eln: [
+          {
+            component: 'ReferenceEditQuantity',
+          },
+        ],
+      },
+    } satisfies Quantity).component
+
+    expect(spec.Value?.valueComponent).toEqual({
+      SectionReference: {
+        sectionDefinition: '/metainfo/...',
+        referencedDefinition: typeData,
+        actions: {
+          CopyToClipboard: {},
+        },
+      },
+    })
+  })
+
+  it('surfaces unsupported ELN component annotations with a warning fallback', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    const spec = createDynamicComponentSpec({
+      m_def: quantityMDef,
+      shape: [],
+      name: 'unsupported',
+      type: {type_kind: 'python', type_data: 'str'},
+      m_annotations: {
+        eln: [
+          {
+            component: 'UnsupportedEditQuantity',
+          },
+        ],
+      },
+    } as unknown as Quantity).component
+
+    expect(warn).toHaveBeenCalledWith(
+      'Unsupported ELN component annotation: UnsupportedEditQuantity',
+    )
+    expect(spec.Value).toMatchObject({
+      error: true,
+      helperText: 'Unsupported ELN component: UnsupportedEditQuantity',
+      valueComponent: {
+        Text: {},
+      },
+    })
+
+    warn.mockRestore()
+  })
 })

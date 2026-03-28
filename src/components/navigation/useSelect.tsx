@@ -11,6 +11,10 @@ export type SelectOptions = {
 export type SectionSelectOptions = SelectOptions & {
   entity: 'section'
   sectionDefinition?: string
+  /** Qualified name of the referenced section, e.g. 'pynxtools.nexus.NexusEntry'.
+   *  Used to pre-filter the reference select dialog via section_defs.definition_qualified_name.
+   */
+  sectionQualifiedName?: string
 }
 
 export type QuantitySelectOptions = SelectOptions & {

@@ -6,8 +6,10 @@ import {
   Pattern,
   Quantity,
   QuantityAnnotations,
+  Section,
   Type,
   metainfoDataTypePackage,
+  quantityMDef,
 } from '../../../utils/metainfo'
 import {JSONObject, JSONValue} from '../../../utils/types'
 import {assert} from '../../../utils/utils'
@@ -40,6 +42,7 @@ import Numeral, {DynamicNumeralProps} from '../primitives/Numeral'
 import QuantityReference, {
   DynamicQuantityReferenceProps,
 } from '../primitives/QuantityReference'
+import {getCreateDefinition} from '../primitives/Reference.utils'
 import RelativeTime, {
   DynamicRelativeTimeProps,
 } from '../primitives/RelativeTime'
@@ -52,6 +55,7 @@ import Text, {DynamicTextProps} from '../primitives/Text'
 // TODO: QueryEditQuantity
 export type ELNComponent =
   | 'ActionEditQuantity'
+  | 'ReferenceEditQuantity'
   | 'StringEditQuantity'
   | 'URLEditQuantity'
   | 'EnumEditQuantity'
@@ -83,6 +87,24 @@ export function getElnProperty<T>(
   if (!eln || typeof eln !== 'object' || Array.isArray(eln)) return undefined
 
   return eln[property as keyof typeof eln] as T | undefined
+}
+
+function getElnComponentProps(
+  annotations?: QuantityAnnotations,
+): Record<string, unknown> {
+  const eln = annotations?.eln?.[0]
+  if (!eln || typeof eln !== 'object' || Array.isArray(eln)) {
+    return {}
+  }
+
+  const {component: _component, props, ...rest} = eln
+  const resolvedProps =
+    props && typeof props === 'object' && !Array.isArray(props) ? props : {}
+
+  return {
+    ...rest,
+    ...resolvedProps,
+  }
 }
 
 /**
@@ -259,6 +281,39 @@ const elnComponentMapping: Record<
       helpDescription: props?.description as string,
     },
   }),
+  ReferenceEditQuantity: (type) => {
+    if (type?.type_kind === 'reference') {
+      const rawReferencedDefinition = (
+        type as unknown as {
+          _referencedDefinition?: {
+            m_def?: string
+            _section?: Section
+          } & Section
+          type_data: Section
+        }
+      )._referencedDefinition
+      const resolvedReferencedDefinition =
+        rawReferencedDefinition?.m_def === quantityMDef
+          ? rawReferencedDefinition?._section
+          : rawReferencedDefinition
+      const referencedDefinition =
+        resolvedReferencedDefinition || type.type_data
+      return {
+        SectionReference: {
+          sectionDefinition: getCreateDefinition(referencedDefinition),
+          referencedDefinition,
+        },
+      }
+    }
+    if (type?.type_kind === 'quantity_reference') {
+      return {
+        QuantityReference: {
+          quantityDefinition: type.type_data,
+        },
+      }
+    }
+    return 'Text'
+  },
   StringEditQuantity: () => 'Text',
   URLEditQuantity: () => 'Text',
   FileEditQuantity: () => 'FileReference',
@@ -314,13 +369,20 @@ function getPrimitiveOrPrimitiveKey(
     typeof eln === 'object' && eln !== null && 'component' in eln
       ? (eln.component as ELNComponent)
       : undefined
+  const props = getElnComponentProps(annotations)
   // Prioritizing user specified component types to that of the api response
   if (annotationCompSpec && elnComponentMapping[annotationCompSpec]) {
-    const props = {
-      ...(eln?.props as Record<string, unknown>),
-      ...(eln as Record<string, unknown>),
-    }
     return elnComponentMapping[annotationCompSpec](type, props)
+  }
+  if (annotationCompSpec) {
+    // eslint-disable-next-line no-console
+    console.warn(`Unsupported ELN component annotation: ${annotationCompSpec}`)
+    return {
+      Text: {
+        editable: false,
+      },
+      // dummy to satisfy fallback; normalized in getContainer below
+    } as Primitives
   }
 
   if (type.type_kind === 'python') {
@@ -374,6 +436,7 @@ function getPrimitiveOrPrimitiveKey(
     return {
       SectionReference: {
         sectionDefinition: type.type_data.m_def,
+        referencedDefinition: type.type_data,
       },
     }
   }
@@ -414,6 +477,12 @@ function getPrimitive(
 function getContainer(quantity: Quantity): Containers {
   const {type, shape = []} = quantity
   const annotations = quantity.m_annotations ?? undefined
+  const componentAnnotation = getElnProperty<ELNComponent>(
+    quantity.m_annotations,
+    'component',
+  )
+  const unsupportedAnnotation =
+    componentAnnotation && !elnComponentMapping[componentAnnotation]
   const primitive = getPrimitive(type, annotations)
 
   const isNumpy = type.type_kind === 'numpy'
@@ -451,6 +520,13 @@ function getContainer(quantity: Quantity): Containers {
       List: {
         valueComponent: primitive,
         direction: 'vertical',
+        ...(unsupportedAnnotation
+          ? {
+              error: true,
+              helperText: `Unsupported ELN component: ${componentAnnotation}`,
+              placeholder: `Unsupported ELN component: ${componentAnnotation}`,
+            }
+          : {}),
         ...unitProps,
       },
     }
@@ -458,6 +534,13 @@ function getContainer(quantity: Quantity): Containers {
   return {
     Value: {
       valueComponent: primitive,
+      ...(unsupportedAnnotation
+        ? {
+            error: true,
+            helperText: `Unsupported ELN component: ${componentAnnotation}`,
+            placeholder: `Unsupported ELN component: ${componentAnnotation}`,
+          }
+        : {}),
       ...unitProps,
     },
   }
