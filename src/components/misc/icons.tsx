@@ -71,6 +71,7 @@ import GridOnIcon from '@mui/icons-material/GridOn'
 import GroupIcon from '@mui/icons-material/Group'
 import HelpIcon from '@mui/icons-material/Help'
 import HistoryIcon from '@mui/icons-material/History'
+import HistoryEduIcon from '@mui/icons-material/HistoryEdu'
 import HomeIcon from '@mui/icons-material/Home'
 import HorizontalRuleIcon from '@mui/icons-material/HorizontalRule'
 import ImageIcon from '@mui/icons-material/Image'
@@ -124,9 +125,7 @@ import UploadIcon from '@mui/icons-material/Upload'
 import ViewColumnIcon from '@mui/icons-material/ViewColumn'
 import ViewListIcon from '@mui/icons-material/ViewList'
 import VisibilityIcon from '@mui/icons-material/Visibility'
-import VisibleIcon from '@mui/icons-material/Visibility'
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
-import NotVisibleIcon from '@mui/icons-material/VisibilityOff'
 import WarningIcon from '@mui/icons-material/Warning'
 import {useTheme} from '@mui/material'
 
@@ -163,6 +162,7 @@ const ProfileIcon = AccountCircleIcon
 const ProjectIcon = DriveFolderUploadIcon
 const PublishedIcon = PublicIcon
 const QuantityIcon = LooksOneOutlinedIcon
+const AssignDoiIcon = HistoryEduIcon
 const RemoveIcon = DeleteIcon
 const RepeatedSubSectionIcon = DataArrayIcon
 const SectionIcon = DataObjectOutlinedIcon
@@ -176,6 +176,8 @@ const UnknownIcon = QuestionMarkIcon
 const UnlinkedIcon = LinkOffIcon
 const UnlockedIcon = LockOpenIcon
 const ViewIcon = VisibilityIcon
+const NotVisibleIcon = VisibilityOffIcon
+const VisibleIcon = VisibilityIcon
 
 // Custom icons (sorted)
 function ToggleColorModeIcon() {
@@ -202,6 +204,7 @@ export {
   ArrowForwardIcon,
   ArrowUpIcon,
   AssessmentIcon,
+  AssignDoiIcon,
   CameraAltIcon,
   CancelIcon,
   ChecklistIcon,
@@ -213,6 +216,7 @@ export {
   CloudDownloadIcon,
   CodeIcon,
   CopyIcon,
+  CreateNewFolderIcon,
   CropFreeIcon,
   DeleteIcon,
   DescriptionIcon,
@@ -324,5 +328,4 @@ export {
   ViewListIcon,
   VisibleIcon,
   WarningIcon,
-  CreateNewFolderIcon,
 }

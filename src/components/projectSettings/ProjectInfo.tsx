@@ -1,4 +1,4 @@
-import {Box, Card, CardContent, TextField} from '@mui/material'
+import {Box, Card, CardContent, Stack, TextField} from '@mui/material'
 import React, {useCallback} from 'react'
 
 import CopyToClipboard from '../values/actions/CopyToClipboard'
@@ -29,32 +29,38 @@ export default function ProjectInfo({
   return (
     <Card>
       <CardContent>
-        <Box sx={{mb: 2}}>
-          <TextField
-            label='Project Name'
-            placeholder='Enter your project name'
-            fullWidth
-            variant='outlined'
-            value={projectName}
-            onChange={handleNameChange}
-          />
-        </Box>
-        <Box sx={{mb: 2}}>
-          <Value value={owner} label='Owner'>
-            <Text />
-          </Value>
-        </Box>
-        <Box>
-          <Value
-            value={projectId}
-            label='Project ID'
-            labelActions={
-              <CopyToClipboard tooltipProps={{enterDelay: 0, leaveDelay: 0}} />
-            }
-          >
-            <Id abbreviated />
-          </Value>
-        </Box>
+        <Stack gap={2}>
+          <Box>
+            <TextField
+              label='Project Name'
+              placeholder='Enter your project name'
+              fullWidth
+              variant='outlined'
+              value={projectName}
+              onChange={handleNameChange}
+            />
+          </Box>
+
+          <Box>
+            <Value value={owner} label='Owner'>
+              <Text />
+            </Value>
+          </Box>
+
+          <Box>
+            <Value
+              value={projectId}
+              label='Project ID'
+              labelActions={
+                <CopyToClipboard
+                  tooltipProps={{enterDelay: 0, leaveDelay: 0}}
+                />
+              }
+            >
+              <Id abbreviated />
+            </Value>
+          </Box>
+        </Stack>
       </CardContent>
     </Card>
   )

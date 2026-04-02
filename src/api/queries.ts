@@ -106,6 +106,7 @@ export function getProjectQuery(
               process_running: '*',
               current_process: '*',
               n_entries: '*',
+              doi: '*',
             },
           },
         },

@@ -5,6 +5,7 @@ import {useState} from 'react'
 import {getProjectQuery} from '../../../api/queries'
 import useApi from '../../../api/useApi'
 import {
+  AssignDoiIcon,
   DeleteIcon,
   InfoIcon,
   PublishIcon,
@@ -13,8 +14,10 @@ import {
 import {PageActions} from '../../../components/page/PageActions'
 import ArchiveProjectCard from '../../../components/projectSettings/ArchiveProject'
 import DeleteProjectCard from '../../../components/projectSettings/DeleteProject'
+import ProjectDoi from '../../../components/projectSettings/ProjectDoi'
 import ProjectInfo from '../../../components/projectSettings/ProjectInfo'
 import TransferProject from '../../../components/projectSettings/TransferProject'
+import config from '../../../config'
 import {Route as projectRoute} from '../../../routes/projects/$projectId'
 
 export default function ProjectInfoSubpage() {
@@ -83,14 +86,27 @@ export default function ProjectInfoSubpage() {
         owner={main_author?.name || ''}
         projectId={projectId || ''}
       />
+
       <PageActions title='Archive' icon={<PublishIcon color='primary' />} />
       <ArchiveProjectCard
         project={data}
         isVisibleForAll={isVisibleForAll}
         onPublishComplete={handlePublishComplete}
       />
+
+      {config.datacite.enabled && (
+        <>
+          <PageActions
+            icon={<AssignDoiIcon color='primary' />}
+            title='Digital Object Identifier (DOI)'
+          />
+          <ProjectDoi project={data} />
+        </>
+      )}
+
       <PageActions icon={<TransferIcon color='primary' />} title='Transfer' />
       <TransferProject project={data} />
+
       <PageActions icon={<DeleteIcon color='primary' />} title='Delete' />
       <DeleteProjectCard disabled={published} projectId={projectId} />
     </>

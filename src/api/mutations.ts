@@ -135,6 +135,23 @@ export function useProjectTransfer(projectId: string) {
 }
 
 /**
+ * Hook for assigning a DOI for a project at DataCite.
+ */
+export function useAssignProjectDoi(projectId: string) {
+  const api = useApi()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () => {
+      return api.post(`uploads/${projectId}/action/assign-doi`)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+    },
+  })
+}
+
+/**
  * Hook for deleting a project.
  */
 export function useDeleteProject(projectId: string) {

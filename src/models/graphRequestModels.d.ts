@@ -1624,6 +1624,7 @@ export interface UploadRequest {
   processing_failed?: ProcessingFailed;
   entries?: EntriesRequest;
   files?: DirectoryRequest;
+  doi?: '*'
 }
 export interface EntriesRequest {
   m_request?: EntriesRequestOptions;

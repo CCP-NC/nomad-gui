@@ -805,6 +805,10 @@ export interface UploadResponse {
   processing_failed?: ProcessingFailed;
   entries?: EntriesResponse;
   files?: DirectoryResponse;
+  doi?: DoiResponse;
+}
+export interface DoiResponse {
+  id: string;
 }
 export interface EntriesResponse {
   m_response?: EntriesResponseOptions;
