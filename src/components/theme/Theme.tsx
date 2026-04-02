@@ -66,7 +66,7 @@ declare module '@mui/material/Typography' {
 export function Logo({
   size = 40,
   sx = {},
-  respectColorMode,
+  respectColorMode = true,
 }: {size?: number; respectColorMode?: boolean} & SxProps) {
   const [storedMode] = useUserStorage<string>('appearance.theme')
   const colorMode = storedMode ?? 'light'
