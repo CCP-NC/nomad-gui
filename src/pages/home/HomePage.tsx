@@ -14,7 +14,6 @@ import {
   Grid,
   Link,
   ListItem,
-  Skeleton,
   Stack,
   Typography,
   styled,
@@ -23,31 +22,22 @@ import {
 import {useCallback, useMemo, useState} from 'react'
 
 import {getLogoUrl} from '../../assets/utils'
-import CardGrid from '../../components/cards/CardGrid'
+import PinnedApps from '../../components/apps/PinnedApps'
 import {CardSkeletons} from '../../components/cards/CardSkeletons'
 import StatCard from '../../components/cards/StatCard'
 import JsonViewer from '../../components/fileviewer/JsonViewer'
 import Markdown from '../../components/markdown/Markdown'
-import {AppIcon, ExpandMoreIcon, ProjectIcon} from '../../components/misc/icons'
-import {RecentPage} from '../../components/navigation/RecentNav'
+import {ExpandMoreIcon} from '../../components/misc/icons'
 import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
-import {useUserStoragePinned} from '../../components/userStorage/useUserStoragePinned'
-import useRecent from '../../components/userStorage/useUserStorageRecent'
+import PinnedProjects from '../../components/projects/PinnedProjects'
+import RecentProjects from '../../components/projects/RecentProjects'
 import config from '../../config'
-import {useApps} from '../../hooks/useApp'
 import useAuth from '../../hooks/useAuth'
 import {useInfo} from '../../hooks/useInfo'
 import {InfoModel, PluginEntryPoints} from '../../models/infoModels'
 import {ENV} from '../../utils/env'
-import AppCard from '../apps/AppCard'
-import ProjectCard, {Project} from '../project/ProjectCard'
-
-const pageSettings = {
-  maxRecentProjects: 4,
-  maxPinnedApps: 4,
-}
 
 const RoundedAccordion = styled(Accordion)(({theme}) => ({
   borderRadius: theme.shape.borderRadius,
@@ -111,73 +101,6 @@ function FrontPageTitleActions() {
         Documentation
       </Button>
     </Stack>
-  )
-}
-
-function RecentProjectsSection() {
-  const {isAuthenticated} = useAuth()
-  const {recent} = useRecent<RecentPage>('projects.recent')
-
-  const recentProjects = useMemo(
-    () => recent(pageSettings.maxRecentProjects),
-    [recent],
-  )
-
-  if (!isAuthenticated || recentProjects.length === 0) return null
-
-  return (
-    <>
-      <PageActions
-        icon={<ProjectIcon color='primary' />}
-        title='Recent Projects'
-      />
-      <CardGrid>
-        {recentProjects.map((project, i) => (
-          <ProjectCard key={i} project={project as unknown as Project} />
-        ))}
-      </CardGrid>
-    </>
-  )
-}
-
-function PinnedAppsSection() {
-  const {data} = useApps()
-  const [pinnedApps, togglePinnedApp] = useUserStoragePinned('apps.pinned')
-
-  if (pinnedApps.length === 0) return null
-
-  function renderApps() {
-    if (!data) return null
-
-    const availableApps = pinnedApps.filter((id) => !!data?.[id])
-    const slicedApps = availableApps.slice(0, pageSettings.maxPinnedApps)
-    return slicedApps.map((appId) => (
-      <Grid size={{xs: 12, sm: 6, md: 4, lg: 3}} key={appId}>
-        <AppCard
-          app={data[appId]}
-          pinned={true}
-          onPin={() => togglePinnedApp(appId)}
-        />
-      </Grid>
-    ))
-  }
-
-  function renderSkeletons() {
-    const count = Math.min(pageSettings.maxPinnedApps, pinnedApps.length)
-    return Array.from({length: count}, (_, i) => (
-      <Grid size={{xs: 12, sm: 6, md: 4, lg: 3}} key={i}>
-        <Skeleton variant='rounded' height={188} />
-      </Grid>
-    ))
-  }
-
-  return (
-    <>
-      <PageActions icon={<AppIcon color='primary' />} title='Pinned Apps' />
-      <Grid container spacing={2}>
-        {data ? renderApps() : renderSkeletons()}
-      </Grid>
-    </>
   )
 }
 
@@ -338,6 +261,7 @@ function DistributionSection({info}: {info?: InfoModel}) {
 export default function Index() {
   const {data} = useInfo()
   const theme = useTheme()
+  const user = useAuth()
 
   return (
     <Page
@@ -406,8 +330,19 @@ export default function Index() {
           secondaryActions={<FrontPageTitleActions />}
         />
         <Markdown content={config?.meta?.description || ''} />
-        <RecentProjectsSection />
-        <PinnedAppsSection />
+        {user.isAuthenticated && (
+          <Grid container rowSpacing={1} columnSpacing={2} sx={{mb: 2}}>
+            <Grid size={{xs: 12, md: 6}} order={{xs: 1, md: 1}}>
+              <PinnedProjects />
+            </Grid>
+            <Grid size={{xs: 12, md: 6}} order={{xs: 3, md: 2}}>
+              <PinnedApps />
+            </Grid>
+            <Grid size={{xs: 12, md: 6}} order={{xs: 2, md: 3}}>
+              <RecentProjects />
+            </Grid>
+          </Grid>
+        )}
         <PageActions title='NOMAD Statistics' />
         <Stack
           direction='row'

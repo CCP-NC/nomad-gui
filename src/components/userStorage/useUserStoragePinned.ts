@@ -2,32 +2,66 @@ import {useCallback, useMemo} from 'react'
 
 import {useUserStorage} from './useUserStorage'
 
+const MAX_PINNED_ITEMS = 100
+
+export type PinnedPage = {
+  /**
+   * A unique identifier of the page.
+   */
+  id: string
+  /**
+   * The label of the page, will be shown to the user.
+   */
+  label: string
+  /**
+   * The path of the page for navigation.
+   */
+  path: string
+}
+
 /**
  * Manage a list of pinned item IDs in user storage.
  *
  * Returns `[pinnedIds, togglePin]` where `pinnedIds` is always a
  * (possibly empty) string array and `togglePin(id)` adds or removes
  * the given id.
+ *
+ * @param path - The storage path for the pinned items
  */
-export function useUserStoragePinned(
+export function useUserStoragePinned<T extends {id: string} = PinnedPage>(
   path: string,
-): [pinnedIds: string[], togglePin: (id: string) => void] {
-  const [raw, set] = useUserStorage<string[]>(path)
-
-  const pinnedIds = useMemo(() => raw ?? [], [raw])
+): [
+  pinnedItems: T[],
+  togglePin: (pinnedItem: T) => void,
+  setItems: (items: T[]) => void,
+] {
+  const [raw, set] = useUserStorage<T[]>(path)
+  const pinnedItems = useMemo(() => (raw ?? []) as T[], [raw])
 
   const togglePin = useCallback(
-    (id: string) => {
+    (pinnedItem: T) => {
       set((prev) => {
         const arr = prev ?? []
-        const index = arr.indexOf(id)
-        return index >= 0
-          ? [...arr.slice(0, index), ...arr.slice(index + 1)]
-          : [...arr, id]
+        const index = arr.findIndex((item) => item.id === pinnedItem.id)
+        if (index >= 0) {
+          return [...arr.slice(0, index), ...arr.slice(index + 1)]
+        }
+        // Enforce max slots when adding
+        if (MAX_PINNED_ITEMS !== undefined && arr.length >= MAX_PINNED_ITEMS) {
+          return arr
+        }
+        return [...arr, pinnedItem]
       })
     },
     [set],
   )
 
-  return [pinnedIds, togglePin]
+  const setItems = useCallback(
+    (items: T[]) => {
+      set(items)
+    },
+    [set],
+  )
+
+  return [pinnedItems, togglePin, setItems]
 }

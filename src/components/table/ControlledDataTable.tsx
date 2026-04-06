@@ -146,6 +146,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
   columns,
   data,
   rowContextMenuItems,
+  rowActions,
   onRowClick,
   entityLabel,
   getRowId,
@@ -260,7 +261,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
     layoutMode: 'grid',
     enableColumnFilters: false,
     enableRowSelection: !!toolbarSelectActions,
-    enableRowActions: !!rowContextMenuItems,
+    enableRowActions: !!rowContextMenuItems || !!rowActions,
     enableGlobalFilter: true,
     enableColumnActions: false,
     enableColumnDragging: enableColumnDragging,
@@ -279,7 +280,11 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
     onRowSelectionChange: handleSelectedChange,
     rowCount: pagination.total,
     state: state,
-    initialState: {density: 'comfortable', ...initialState},
+    initialState: {
+      density: 'comfortable',
+      columnPinning: {right: ['mrt-row-actions']},
+      ...initialState,
+    },
     muiToolbarAlertBannerProps: {
       sx: {
         color: 'background.paper',
@@ -297,7 +302,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
       // don't display actions column header
       'mrt-row-actions': {
         header: '',
-        size: 0,
+        size: rowActions ? 80 : 0,
       },
       'mrt-row-select': {
         size: 0,
@@ -474,21 +479,27 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
         boxShadow: 0,
       },
     },
+    renderRowActions: rowActions && (({row}) => rowActions(row.original)),
     renderRowActionMenuItems:
       rowContextMenuItems &&
       ((props) => rowContextMenuItems(props.row.original)),
-    muiTableBodyCellProps: {
+    muiTableBodyCellProps: ({column}) => ({
+      onClick:
+        column.id === 'mrt-row-actions'
+          ? (e: React.MouseEvent) => e.stopPropagation()
+          : undefined,
       sx: {
         flex: '0 1 auto',
         width: 64,
         minWidth: 'initial',
         maxWidth: 'initial',
+        cursor: column.id === 'mrt-row-actions' ? 'default' : undefined,
         '&>.MuiIconButton-root': {
           opacity: 1,
           transition: 'initial',
         },
       },
-    },
+    }),
     muiTableHeadCellProps: {
       sx: {
         flex: '0 1 auto',

@@ -5,6 +5,7 @@ import {renderWithRouter} from '../../utils/test.helper'
 import ProjectsTable, {ProjectsResponse} from './ProjectsTable'
 
 const mockSetPagination = vi.fn()
+const mockTogglePinnedProject = vi.fn()
 
 vi.mock('../../components/routing/usePagination', () => ({
   default: () => [
@@ -35,13 +36,19 @@ describe('ProjectsTable Component', () => {
     },
   }
 
+  const defaultProps = {
+    data: mockData,
+    pinnedProjectIds: [] as string[],
+    togglePinnedProject: mockTogglePinnedProject,
+  }
+
   it('should render the table with data', async () => {
-    await renderWithRouter(<ProjectsTable data={mockData} />)
+    await renderWithRouter(<ProjectsTable {...defaultProps} />)
     const table = screen.getByRole('table')
     expect(table).toBeInTheDocument()
   })
   it('go to next page should trigger navigation', async () => {
-    await renderWithRouter(<ProjectsTable data={mockData} />)
+    await renderWithRouter(<ProjectsTable {...defaultProps} />)
 
     const table = screen.getByRole('table')
     expect(table).toBeInTheDocument()
@@ -51,7 +58,7 @@ describe('ProjectsTable Component', () => {
     expect(mockSetPagination).toHaveBeenCalledWith({page_size: 100})
   })
   it('sorting change should trigger navigation', async () => {
-    await renderWithRouter(<ProjectsTable data={mockData} />)
+    await renderWithRouter(<ProjectsTable {...defaultProps} />)
 
     const table = screen.getByRole('table')
     expect(table).toBeInTheDocument()
@@ -65,5 +72,38 @@ describe('ProjectsTable Component', () => {
       order: 'desc',
       order_by: 'upload_name',
     })
+  })
+
+  it('should render pin buttons for each row', async () => {
+    await renderWithRouter(<ProjectsTable {...defaultProps} />)
+
+    const pinButtons = screen.getAllByRole('button', {name: 'Pin'})
+    expect(pinButtons.length).toBeGreaterThan(0)
+  })
+
+  it('should call togglePinnedProject when pin button is clicked', async () => {
+    await renderWithRouter(<ProjectsTable {...defaultProps} />)
+
+    const pinButtons = screen.getAllByRole('button', {name: 'Pin'})
+    fireEvent.click(pinButtons[0])
+
+    expect(mockTogglePinnedProject).toHaveBeenCalledWith({
+      id: '1',
+      title: 'Project 1',
+      path: '/projects/1',
+    })
+  })
+
+  it('should show pinned state for pinned projects', async () => {
+    await renderWithRouter(
+      <ProjectsTable {...defaultProps} pinnedProjectIds={['1', '3']} />,
+    )
+
+    const pinButtons = screen.getAllByRole('button', {name: 'Pin'})
+    // First and third buttons should have primary color (pinned state)
+    expect(pinButtons[0]).toHaveClass('MuiIconButton-colorPrimary')
+    expect(pinButtons[2]).toHaveClass('MuiIconButton-colorPrimary')
+    // Second button should have default color (unpinned state)
+    expect(pinButtons[1]).not.toHaveClass('MuiIconButton-colorPrimary')
   })
 })

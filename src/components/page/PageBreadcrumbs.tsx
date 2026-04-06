@@ -1,5 +1,5 @@
 import {Box, Button} from '@mui/material'
-import {Theme} from '@mui/system'
+import {Theme} from '@mui/material'
 
 import {MenuIcon} from '../misc/icons'
 import Breadcrumbs from '../routing/Breadcrumbs'
@@ -19,6 +19,7 @@ export default function PageBreadcrumbs({
   return (
     <Box
       sx={(theme: Theme) => ({
+        zIndex: theme.zIndex.appBar,
         borderBottom: `1px solid ${theme.palette.divider}`,
         backgroundColor: theme.palette.background.paper,
       })}

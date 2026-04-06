@@ -3,38 +3,19 @@ import {useSuspenseQuery} from '@tanstack/react-query'
 import {memo, useMemo} from 'react'
 
 import useApi from '../../api/useApi'
-import PinPlaceholder from '../../components/misc/PinPlaceholder'
-import {NORTHIcon, PinIcon} from '../../components/misc/icons'
+import {NORTHIcon} from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
-import {NorthToolCard} from '../../components/north/NorthToolCard'
+import {PinnedNORTHToolProps} from '../../components/north/PinnedNORTHTool'
+import PinnedNORTHTools from '../../components/north/PinnedNORTHTools'
+import RecentNORTHTools from '../../components/north/RecentNORTHTools'
 import ToolsTable from '../../components/north/ToolsTable'
 import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
 import {PageHeader} from '../../components/page/PageHeader'
 import {useUserStoragePinned} from '../../components/userStorage/useUserStoragePinned'
-import {Tool, useNorthTools} from '../../hooks/useNorthTools'
+import {useNorthTools} from '../../hooks/useNorthTools'
 import {getNORTHQuery, useTools} from '../../hooks/useTools'
-
-type PinnedToolsProps = {
-  pinnedTools: Tool[]
-  togglePinnedTool: (id: string) => void
-}
-
-function PinnedTools({pinnedTools, togglePinnedTool}: PinnedToolsProps) {
-  return (
-    <Grid container spacing={2}>
-      {pinnedTools.map((tool) => (
-        <Grid key={tool.name} size={{xs: 12, sm: 6, md: 4, lg: 3}}>
-          <NorthToolCard
-            toolName={tool.name}
-            onPin={() => togglePinnedTool(tool.name)}
-          />
-        </Grid>
-      ))}
-    </Grid>
-  )
-}
 
 const NorthPage = memo(function NorthPage() {
   const api = useApi()
@@ -42,9 +23,8 @@ const NorthPage = memo(function NorthPage() {
   useNorthTools(tools)
   const {pageVariant} = useSelect()
   const {data: allTools} = useTools()
-  const [pinnedToolIds, togglePinnedTool] = useUserStoragePinned(
-    'global.pinned-northTools',
-  )
+  const [pinnedToolIds, togglePinnedTool] =
+    useUserStoragePinned<PinnedNORTHToolProps>('north.pinned')
 
   const toolsArray = useMemo(() => {
     if (!allTools) return []
@@ -53,11 +33,10 @@ const NorthPage = memo(function NorthPage() {
     }))
   }, [allTools])
 
-  const pinnedTools = useMemo(() => {
-    return pinnedToolIds
-      .map((id) => toolsArray.find((t) => t.name === id))
-      .filter(Boolean)
-  }, [pinnedToolIds, toolsArray])
+  const pinnedIds = useMemo(
+    () => pinnedToolIds.map((item) => item.id),
+    [pinnedToolIds],
+  )
 
   return (
     <Page variant={pageVariant}>
@@ -70,26 +49,21 @@ const NorthPage = memo(function NorthPage() {
           '
       />
       <PageContent>
-        <PageActions icon={<PinIcon color='primary' />} title='Pinned Tools' />
-        {pinnedTools.length === 0 ? (
-          <PinPlaceholder height={195} title='Pinned tools will appear here' />
-        ) : (
-          <PinnedTools
-            pinnedTools={pinnedTools as Tool[]}
-            togglePinnedTool={togglePinnedTool}
-          />
-        )}
+        <Grid container spacing={2} sx={{mb: 2}}>
+          <Grid size={{xs: 12, md: 6}}>
+            <PinnedNORTHTools />
+          </Grid>
+          <Grid size={{xs: 12, md: 6}}>
+            <RecentNORTHTools />
+          </Grid>
+        </Grid>
 
-        <PageActions
-          sx={{mt: 2}}
-          icon={<NORTHIcon color='primary' />}
-          title='All Tools'
-        />
+        <PageActions icon={<NORTHIcon color='primary' />} title='All Tools' />
 
         <Box sx={{mt: 2}}>
           <ToolsTable
             tools={toolsArray}
-            pinnedToolIds={pinnedToolIds}
+            pinnedToolIds={pinnedIds}
             togglePinnedTool={togglePinnedTool}
           />
         </Box>

@@ -6,6 +6,7 @@ import React from 'react'
 import ProcessStatus from '../../components/misc/ProcessStatus'
 import UploadStatus from '../../components/misc/UploadStatus'
 import {CopyIcon, EditIcon} from '../../components/misc/icons'
+import {PinnedProjectProps} from '../../components/projects/ProjectItem'
 import {ColumnDef, Pagination} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
 import CopyToClipboard from '../../components/values/actions/CopyToClipboard'
@@ -16,6 +17,7 @@ import Text from '../../components/values/primitives/Text'
 import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
 import PlaceholderAction from '../../utils/PlaceholderAction'
 import DeleteProjectAction from './DeleteProjectAction'
+import {ProjectPinAction} from './ProjectPinAction'
 import ProjectsTableToolbarSelectActions from './ProjectsTableSelectToolbarActions'
 import ProjectsTableToolbarActions from './ProjectsTableToolbarActions'
 
@@ -26,9 +28,15 @@ export type ProjectsResponse = {
 
 type ProjectsTableProps = {
   data: ProjectsResponse
+  pinnedProjectIds: string[]
+  togglePinnedProject: (project: PinnedProjectProps) => void
 }
 
-export default React.memo(function ProjectsTable({data}: ProjectsTableProps) {
+export default React.memo(function ProjectsTable({
+  data,
+  pinnedProjectIds,
+  togglePinnedProject,
+}: ProjectsTableProps) {
   const navigate = useNavigate()
 
   const columns = useMemo<ColumnDef<ProjectResponse>[]>(
@@ -78,6 +86,25 @@ export default React.memo(function ProjectsTable({data}: ProjectsTableProps) {
       },
     ],
     [],
+  )
+
+  const rowActions = useCallback(
+    (row: ProjectResponse) => {
+      const isPinned = pinnedProjectIds.includes(row.upload_id as string)
+      return (
+        <ProjectPinAction
+          pinned={isPinned}
+          onPin={() =>
+            togglePinnedProject({
+              id: row.upload_id as string,
+              title: (row.upload_name as string) || (row.upload_id as string),
+              path: `/projects/${row.upload_id}`,
+            })
+          }
+        />
+      )
+    },
+    [pinnedProjectIds, togglePinnedProject],
   )
 
   const rowContextMenuItems = useCallback(
@@ -136,6 +163,7 @@ export default React.memo(function ProjectsTable({data}: ProjectsTableProps) {
       columns={columns}
       data={data.data as ProjectResponse[]}
       pagination={data.pagination as Pagination}
+      rowActions={rowActions}
       rowContextMenuItems={rowContextMenuItems}
       toolbarActions={(table) => {
         return <ProjectsTableToolbarActions table={table} />

@@ -2,10 +2,14 @@ import {act, renderHook} from '@testing-library/react'
 import {ReactNode} from 'react'
 
 import {UserStorageProvider} from './UserStorageProvider'
-import {useUserStoragePinned} from './useUserStoragePinned'
+import {PinnedPage, useUserStoragePinned} from './useUserStoragePinned'
 
 function wrapper({children}: {children: ReactNode}) {
   return <UserStorageProvider>{children}</UserStorageProvider>
+}
+
+function makePinnedPage(id: string): PinnedPage {
+  return {id, label: `Label ${id}`, path: `/path/${id}`}
 }
 
 beforeEach(() => {
@@ -24,16 +28,18 @@ describe('useUserStoragePinned', () => {
     const {result} = renderHook(() => useUserStoragePinned('pinned'), {
       wrapper,
     })
-    act(() => result.current[1]('item-1'))
-    expect(result.current[0]).toEqual(['item-1'])
+    const item = makePinnedPage('item-1')
+    act(() => result.current[1](item))
+    expect(result.current[0]).toEqual([item])
   })
 
   it('removes an item when toggling already-pinned id', () => {
     const {result} = renderHook(() => useUserStoragePinned('pinned'), {
       wrapper,
     })
-    act(() => result.current[1]('item-1'))
-    act(() => result.current[1]('item-1'))
+    const item = makePinnedPage('item-1')
+    act(() => result.current[1](item))
+    act(() => result.current[1](item))
     expect(result.current[0]).toEqual([])
   })
 
@@ -41,23 +47,27 @@ describe('useUserStoragePinned', () => {
     const {result} = renderHook(() => useUserStoragePinned('pinned'), {
       wrapper,
     })
-    act(() => result.current[1]('a'))
-    act(() => result.current[1]('b'))
-    act(() => result.current[1]('c'))
-    expect(result.current[0]).toEqual(['a', 'b', 'c'])
+    const a = makePinnedPage('a')
+    const b = makePinnedPage('b')
+    const c = makePinnedPage('c')
+    act(() => result.current[1](a))
+    act(() => result.current[1](b))
+    act(() => result.current[1](c))
+    expect(result.current[0]).toEqual([a, b, c])
 
-    act(() => result.current[1]('b'))
-    expect(result.current[0]).toEqual(['a', 'c'])
+    act(() => result.current[1](b))
+    expect(result.current[0]).toEqual([a, c])
   })
 
   it('persists to localStorage', () => {
     const {result} = renderHook(() => useUserStoragePinned('pinned'), {
       wrapper,
     })
-    act(() => result.current[1]('x'))
+    const item = makePinnedPage('x')
+    act(() => result.current[1](item))
     const stored = JSON.parse(
       localStorage.getItem('nomad-user-storage') || '{}',
     )
-    expect(stored.pinned).toEqual(['x'])
+    expect(stored.pinned).toEqual([item])
   })
 })

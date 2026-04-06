@@ -1,5 +1,6 @@
 import {
   Button,
+  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -12,9 +13,17 @@ import {
 import React from 'react'
 import {useToggle} from 'react-use'
 
-import {Tool} from '../../hooks/useNorthTools'
+import {Tool, useNorthTools} from '../../hooks/useNorthTools'
 import Markdown from '../markdown/Markdown'
-import {HelpIcon, PinIcon} from '../misc/icons'
+import {
+  HelpIcon,
+  LaunchIcon,
+  PinIcon,
+  PlayArrowIcon,
+  StopIcon,
+} from '../misc/icons'
+import {RecentItemProps} from '../navigation/RecentItems'
+import useRecent from '../userStorage/useUserStorageRecent'
 
 export function ToolDescriptionAction({tool}: {tool: Tool}) {
   const [isDescriptionOpen, toggleDescription] = useToggle(false)
@@ -72,13 +81,110 @@ export function ToolDescriptionAction({tool}: {tool: Tool}) {
   )
 }
 
-export function ToolPinAction({onPin}: {onPin?: () => void}) {
+function useAddRecentTool() {
+  const {add} = useRecent<RecentItemProps>('north.recent')
+  const {getTool} = useNorthTools()
+
+  return (toolName: string) => {
+    const tool = getTool(toolName)
+    add(toolName, {
+      id: toolName,
+      title: tool?.title || toolName,
+      path: '',
+      lastVisited: new Date(),
+    })
+  }
+}
+
+export function ToolOpenAction({toolName}: {toolName: string}) {
+  const {openTool, toolStates} = useNorthTools()
+  const state = toolStates[toolName]?.state
+  const addRecent = useAddRecentTool()
+
   return (
-    <Tooltip title={'Unpin app'}>
+    <Tooltip title={state === 'running' ? 'Open tool' : ''}>
+      <span>
+        <IconButton
+          size='small'
+          color='primary'
+          disabled={state !== 'running'}
+          onClick={(e: React.MouseEvent) => {
+            e.stopPropagation()
+            addRecent(toolName)
+            openTool(toolName)
+          }}
+        >
+          <LaunchIcon fontSize='small' />
+        </IconButton>
+      </span>
+    </Tooltip>
+  )
+}
+
+export function ToolLaunchStopAction({toolName}: {toolName: string}) {
+  const {launchTool, stopTool, toolStates} = useNorthTools()
+  const state = toolStates[toolName]?.state
+  const addRecent = useAddRecentTool()
+
+  const handleClick = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    if (state === 'running') {
+      stopTool(toolName)
+    } else if (state === 'stopped') {
+      addRecent(toolName)
+      launchTool(toolName)
+    }
+  }
+
+  if (state === 'starting' || state === 'stopping') {
+    return (
+      <IconButton size='small'>
+        <CircularProgress size={20} />
+      </IconButton>
+    )
+  }
+
+  return (
+    <Tooltip
+      title={
+        state === 'running'
+          ? 'Stop tool'
+          : state === 'stopped'
+            ? 'Launch tool'
+            : ''
+      }
+    >
+      <span>
+        <IconButton
+          size='small'
+          color={state === 'running' ? 'error' : 'primary'}
+          disabled={!state}
+          onClick={handleClick}
+        >
+          {state === 'running' ? (
+            <StopIcon fontSize='small' />
+          ) : (
+            <PlayArrowIcon fontSize='small' />
+          )}
+        </IconButton>
+      </span>
+    </Tooltip>
+  )
+}
+
+export function ToolPinAction({
+  pinned,
+  onPin,
+}: {
+  pinned?: boolean
+  onPin?: () => void
+}) {
+  return (
+    <Tooltip title={pinned ? 'Unpin tool' : 'Pin tool'}>
       <IconButton
         size='small'
         aria-label='pin'
-        color={'primary'}
+        color={pinned ? 'primary' : 'default'}
         onClick={() => onPin?.()}
       >
         <PinIcon />

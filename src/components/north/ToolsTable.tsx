@@ -1,82 +1,49 @@
-import {Box, CircularProgress, IconButton, Tooltip} from '@mui/material'
-import {RowPinningState, Updater} from '@tanstack/react-table'
+import {Box} from '@mui/material'
 import {
   MRT_TableState,
   MaterialReactTable,
   createMRTColumnHelper,
   useMaterialReactTable,
 } from 'material-react-table'
-import React, {useCallback, useMemo} from 'react'
+import React, {useMemo} from 'react'
 
 import {getLogoUrl} from '../../assets/utils'
-import {Tool, useNorthTools} from '../../hooks/useNorthTools'
-import {
-  AssessmentIcon as DefaultIcon,
-  LaunchIcon,
-  PlayArrowIcon,
-  StopIcon,
-} from '../misc/icons'
+import {Tool} from '../../hooks/useNorthTools'
+import {AssessmentIcon as DefaultIcon} from '../misc/icons'
 import {getDefaultMRTOptions} from '../table/tableOptions'
-import {ToolDescriptionAction} from './ToolActions'
+import {PinnedNORTHToolProps} from './PinnedNORTHTool'
+import {
+  ToolDescriptionAction,
+  ToolLaunchStopAction,
+  ToolOpenAction,
+  ToolPinAction,
+} from './ToolActions'
 
 export type ToolsTableProps = {
   tools: Tool[]
   pinnedToolIds: string[]
-  togglePinnedTool: (id: string) => void
+  togglePinnedTool: (item: PinnedNORTHToolProps) => void
 }
 
 const defaultPageSize = 15
 const defaultMRTOptions = getDefaultMRTOptions<Tool>()
 
-function ToolRowActions({tool}: {tool: Tool}) {
-  const {launchTool, stopTool, toolStates, openTool} = useNorthTools()
-  const state = toolStates[tool.name]?.state
-
-  const handleLaunch = async () => {
-    await launchTool(tool.name)
-  }
-
-  const handleStop = async () => {
-    await stopTool(tool.name)
-  }
-
-  const handleOpen = useCallback(async () => {
-    openTool(tool.name)
-  }, [tool, openTool])
-
+function ToolRowActions({
+  tool,
+  pinned,
+  onTogglePin,
+}: {
+  tool: Tool
+  pinned: boolean
+  onTogglePin: () => void
+}) {
   return (
-    <>
+    <Box sx={{justifyContent: 'center'}}>
       <ToolDescriptionAction tool={tool} />
-      <IconButton
-        color='primary'
-        size='small'
-        disabled={state !== 'running'}
-        onClick={handleOpen}
-      >
-        <LaunchIcon />
-      </IconButton>
-      <Box sx={{display: 'flex', alignItems: 'center'}}>
-        {state == 'stopped' && (
-          <Tooltip title='Launch Tool'>
-            <IconButton color='primary' size='small' onClick={handleLaunch}>
-              <PlayArrowIcon fontSize='small' />
-            </IconButton>
-          </Tooltip>
-        )}
-        {state == 'running' && (
-          <Tooltip title='Stop Tool'>
-            <IconButton color='error' size='small' onClick={handleStop}>
-              <StopIcon fontSize='small' />
-            </IconButton>
-          </Tooltip>
-        )}
-        {(state === 'starting' || state === 'stopping') && (
-          <IconButton size='small'>
-            <CircularProgress size={20} />
-          </IconButton>
-        )}
-      </Box>
-    </>
+      <ToolOpenAction toolName={tool.name} />
+      <ToolLaunchStopAction toolName={tool.name} />
+      <ToolPinAction pinned={pinned} onPin={onTogglePin} />
+    </Box>
   )
 }
 
@@ -140,61 +107,43 @@ export function ToolsTable({
     [],
   )
 
-  const handleRowPinningChange = (updater: Updater<RowPinningState>) => {
-    if (typeof updater !== 'function') return
-
-    const oldIds = pinnedToolIds
-    const oldState = {top: oldIds, bottom: []}
-    const newState = updater(oldState)
-    const newIds = newState.top || []
-
-    const toToggle = [
-      ...newIds.filter((id) => !oldIds.includes(id)),
-      ...oldIds.filter((id) => !newIds.includes(id)),
-    ]
-    toToggle.forEach((id) => togglePinnedTool?.(id))
-  }
-
-  const state = useMemo<Partial<MRT_TableState<Tool>>>(
-    () => ({
-      rowPinning: {
-        top: pinnedToolIds.filter((id) => tools.some((t) => t.name === id)),
-      },
-    }),
-    [pinnedToolIds, tools],
-  )
-
   const table = useMaterialReactTable({
     ...defaultMRTOptions,
     columns,
     data: tools,
     initialState,
-    state,
     getRowId: (row) => row.name,
-    onRowPinningChange: handleRowPinningChange,
     enableRowActions: true,
-    enableRowPinning: true,
-    rowPinningDisplayMode: 'top',
     displayColumnDefOptions: {
       'mrt-row-actions': {
         header: '',
         grow: 0,
-        size: 110,
+        size: 140,
         minSize: undefined,
         maxSize: undefined,
       },
     },
     renderRowActions: ({row}) => {
-      return <ToolRowActions tool={row.original} />
+      const isPinned = pinnedToolIds.includes(row.original.name)
+      return (
+        <ToolRowActions
+          tool={row.original}
+          pinned={isPinned}
+          onTogglePin={() =>
+            togglePinnedTool({
+              id: row.original.name,
+              title: row.original.title || row.original.name,
+            })
+          }
+        />
+      )
     },
     muiTableBodyCellProps: ({column}) => ({
-      onClick: ['mrt-row-pin', 'mrt-row-actions'].includes(column.id)
+      onClick: ['mrt-row-actions'].includes(column.id)
         ? (e: React.MouseEvent) => e.stopPropagation()
         : undefined,
       sx: {
-        cursor: ['mrt-row-pin', 'mrt-row-actions'].includes(column.id)
-          ? 'default'
-          : undefined,
+        cursor: ['mrt-row-actions'].includes(column.id) ? 'default' : undefined,
       },
     }),
   })

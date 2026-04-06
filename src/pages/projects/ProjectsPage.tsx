@@ -1,4 +1,10 @@
-import {BadgeProps, Checkbox, FormControlLabel, FormGroup} from '@mui/material'
+import {
+  BadgeProps,
+  Checkbox,
+  FormControlLabel,
+  FormGroup,
+  Grid,
+} from '@mui/material'
 import {keepPreviousData, useSuspenseQuery} from '@tanstack/react-query'
 import {useCallback} from 'react'
 
@@ -11,7 +17,11 @@ import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
 import {PageHeader} from '../../components/page/PageHeader'
+import PinnedProjects from '../../components/projects/PinnedProjects'
+import {PinnedProjectProps} from '../../components/projects/ProjectItem'
+import RecentProjects from '../../components/projects/RecentProjects'
 import {useSearchState} from '../../components/routing/useSearch'
+import {useUserStoragePinned} from '../../components/userStorage/useUserStoragePinned'
 import {ProjectsSearch} from '../../routes/projects'
 import ProjectRecentActions from '../project/ProjectRecentActions'
 import CreateExampleProjectAction from './CreateExampleProjectAction'
@@ -36,6 +46,9 @@ export default function ProjectsPage() {
     // @ts-expect-error Placeholder attribute not found by TS
     placeholderData: keepPreviousData,
   })
+  const [pinnedProjects, togglePinnedProject] =
+    useUserStoragePinned<PinnedProjectProps>('projects.pinned')
+  const pinnedProjectIds = pinnedProjects.map((p) => p.id)
 
   const handleOwnedChange = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -54,6 +67,14 @@ export default function ProjectsPage() {
         subtitle='You can manage your projects here. A project is a container for your files and data. Projects can be shared with other users.'
       />
       <PageContent>
+        <Grid container spacing={2} sx={{mb: 2}}>
+          <Grid size={{xs: 12, md: 6}}>
+            <PinnedProjects />
+          </Grid>
+          <Grid size={{xs: 12, md: 6}}>
+            <RecentProjects />
+          </Grid>
+        </Grid>
         <PageActions
           icon={<ProjectIcon color='primary' />}
           title='All Projects'
@@ -75,7 +96,11 @@ export default function ProjectsPage() {
             </>
           }
         />
-        <ProjectsTable data={data} />
+        <ProjectsTable
+          data={data}
+          pinnedProjectIds={pinnedProjectIds}
+          togglePinnedProject={togglePinnedProject}
+        />
         <ProjectRecentActions />
       </PageContent>
     </Page>

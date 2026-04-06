@@ -1,6 +1,5 @@
 import {Box} from '@mui/material'
 import {useNavigate} from '@tanstack/react-router'
-import {RowPinningState, Updater} from '@tanstack/react-table'
 import {
   MRT_TableState,
   MaterialReactTable,
@@ -9,14 +8,15 @@ import {
 } from 'material-react-table'
 import {useMemo} from 'react'
 
+import {PinnedAppProps} from '../../components/apps/PinnedApp'
 import {getDefaultMRTOptions} from '../../components/table/tableOptions'
 import {AppModel} from '../../hooks/useApp'
-import {AppConfigAction, AppReadmeAction} from './AppActions'
+import {AppConfigAction, AppPinAction, AppReadmeAction} from './AppActions'
 
 export type AppsTableProps = {
   apps: AppModel[]
   pinnedAppIds: string[]
-  togglePinnedApp: (id: string) => void
+  togglePinnedApp: (app: PinnedAppProps) => void
 }
 
 const defaultPageSize = 15
@@ -49,66 +49,47 @@ export function AppsTable({
     [],
   )
 
-  const handleRowPinningChange = (updater: Updater<RowPinningState>) => {
-    if (typeof updater !== 'function') return
-
-    const oldIds = pinnedAppIds
-    const oldState = {top: oldIds, bottom: []}
-    const newState = updater(oldState)
-    const newIds = newState.top || []
-
-    const toToggle = [
-      ...newIds.filter((id) => !oldIds.includes(id)),
-      ...oldIds.filter((id) => !newIds.includes(id)),
-    ]
-    toToggle.forEach((id) => togglePinnedApp?.(id))
-  }
-
-  const state = useMemo<Partial<MRT_TableState<AppModel>>>(
-    () => ({
-      rowPinning: {
-        top: pinnedAppIds.filter((id) => apps.some((app) => app.id === id)),
-      },
-    }),
-    [pinnedAppIds, apps],
-  )
-
   const table = useMaterialReactTable({
     ...defaultMRTOptions,
     columns,
     data: apps,
     initialState,
-    state,
     getRowId: (row) => row.id,
-    onRowPinningChange: handleRowPinningChange,
     enableRowActions: true,
-    enableRowPinning: true,
-    rowPinningDisplayMode: 'top',
     displayColumnDefOptions: {
       'mrt-row-actions': {
         header: '',
         grow: 0,
-        size: 80,
+        size: 110,
         minSize: undefined,
         maxSize: undefined,
       },
     },
     renderRowActions: ({row}) => {
+      const isPinned = pinnedAppIds.includes(row.original.id)
       return (
         <Box sx={{justifyContent: 'center'}}>
           <AppConfigAction app={row.original} />
           <AppReadmeAction app={row.original} />
+          <AppPinAction
+            pinned={isPinned}
+            onPin={() =>
+              togglePinnedApp({
+                id: row.original.id,
+                title: row.original.label,
+                path: `/apps/${row.original.path}`,
+              })
+            }
+          />
         </Box>
       )
     },
     muiTableBodyCellProps: ({column}) => ({
-      onClick: ['mrt-row-pin', 'mrt-row-actions'].includes(column.id)
+      onClick: ['mrt-row-actions'].includes(column.id)
         ? (e: React.MouseEvent) => e.stopPropagation()
         : undefined,
       sx: {
-        cursor: ['mrt-row-pin', 'mrt-row-actions'].includes(column.id)
-          ? 'default'
-          : undefined,
+        cursor: ['mrt-row-actions'].includes(column.id) ? 'default' : undefined,
       },
     }),
     muiTableBodyRowProps: ({row}) => ({

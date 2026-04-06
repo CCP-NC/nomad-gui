@@ -1,11 +1,13 @@
 import {Box, IconButton, Tooltip, Typography} from '@mui/material'
 import {useParams} from '@tanstack/react-router'
-import {useMemo} from 'react'
+import {useEffect, useMemo} from 'react'
 
-import config from '../../config'
 import {OpenInNewIcon} from '../../components/misc/icons'
+import {RecentItemProps} from '../../components/navigation/RecentItems'
 import Page from '../../components/page/Page'
 import {PageHeader} from '../../components/page/PageHeader'
+import useRecent from '../../components/userStorage/useUserStorageRecent'
+import config from '../../config'
 import {useInfo} from '../../hooks/useInfo'
 import {APIEntryPoint} from '../../models/configModels'
 
@@ -17,6 +19,7 @@ function getApiUrl(prefix: string): string {
 export default function ApiViewerPage() {
   const {apiId} = useParams({from: '/apis/$apiId'})
   const info = useInfo()
+  const {add} = useRecent<RecentItemProps>('apis.recent')
 
   const api = useMemo<APIEntryPoint | undefined>(() => {
     const entryPoints = info?.data?.plugin_entry_points
@@ -31,6 +34,18 @@ export default function ApiViewerPage() {
     () => (api?.prefix ? getApiUrl(api.prefix) : undefined),
     [api],
   )
+
+  useEffect(() => {
+    if (api) {
+      const basePath = `/apis/${apiId}`
+      add(apiId, {
+        id: apiId,
+        title: api.name || apiId,
+        path: basePath,
+        lastVisited: new Date(),
+      })
+    }
+  }, [add, apiId, api])
 
   if (!api || !apiUrl) {
     return (
@@ -52,7 +67,9 @@ export default function ApiViewerPage() {
           <Tooltip title='Open in new tab'>
             <IconButton
               aria-label='open in new tab'
-              onClick={() => window.open(apiUrl, '_blank', 'noopener,noreferrer')}
+              onClick={() =>
+                window.open(apiUrl, '_blank', 'noopener,noreferrer')
+              }
             >
               <OpenInNewIcon />
             </IconButton>

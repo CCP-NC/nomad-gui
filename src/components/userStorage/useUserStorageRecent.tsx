@@ -1,4 +1,4 @@
-import {useCallback, useEffect} from 'react'
+import {useCallback, useEffect, useMemo} from 'react'
 
 import {useUserStorage} from './useUserStorage'
 
@@ -36,12 +36,13 @@ type WithTime<T> = {
 
 const MAX_RECENT_ITEMS = 100
 
-export default function useRecent<T>(
+export default function useUserStorageRecent<T>(
   path: string,
+  maxSlots: number = 10,
   append?: {[key: string]: T},
 ): {
   add: (key: string, value: T) => void
-  recent: (n: number) => T[]
+  recent: T[]
   remove: (key: string) => void
   reset: () => void
 } {
@@ -50,16 +51,13 @@ export default function useRecent<T>(
     useCallback((a, b) => b.timestamp - a.timestamp, []),
   )
 
-  const recent = useCallback(
-    (n: number) => {
-      if (!recentStorage) return []
-      const allRecent = Object.values(recentStorage).map(
-        (recent) => recent.value,
-      ) as T[]
-      return allRecent.slice(0, n)
-    },
-    [recentStorage],
-  )
+  const recent = useMemo(() => {
+    if (!recentStorage) return []
+    const allRecent = Object.values(recentStorage).map(
+      (recent) => recent.value,
+    ) as T[]
+    return maxSlots !== undefined ? allRecent.slice(0, maxSlots) : allRecent
+  }, [recentStorage, maxSlots])
 
   const add = useCallback(
     (itemKey: string, value: T) => {
