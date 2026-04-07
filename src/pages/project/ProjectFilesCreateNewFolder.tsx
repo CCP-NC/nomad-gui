@@ -14,11 +14,12 @@ import {CreateNewFolderIcon} from '../../components/misc/icons'
 type Props = {
   projectId: string
   targetPath: string
+  onSuccess?: () => void
   disabled?: boolean
 }
 const ProjectFilesCreateNewFolder = forwardRef<HTMLButtonElement, Props>(
   function ProjectFilesCreateNewFolder(
-    {projectId, targetPath, ...props}: Props,
+    {projectId, targetPath, onSuccess, ...props}: Props,
     ref,
   ) {
     const [isOpen, setIsOpen] = useState(false)
@@ -29,7 +30,10 @@ const ProjectFilesCreateNewFolder = forwardRef<HTMLButtonElement, Props>(
       mutate(
         {targetPath, folderName: inputValue},
         {
-          onSuccess: () => setIsOpen(false),
+          onSuccess: () => {
+            onSuccess?.()
+            setIsOpen(false)
+          },
         },
       )
     }

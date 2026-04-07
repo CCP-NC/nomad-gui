@@ -17,7 +17,13 @@ export const Route = createFileRoute('/projects/$projectId/')({
   loader: async ({context, params, deps}) => {
     const routerContext = context as RouterContext
     return routerContext.queryClient.ensureQueryData(
-      getProjectFilesQuery(routerContext.api, params.projectId, '', deps),
+      getProjectFilesQuery(
+        routerContext.api,
+        params.projectId,
+        '',
+        deps,
+        'only-current-path',
+      ),
     )
   },
 })

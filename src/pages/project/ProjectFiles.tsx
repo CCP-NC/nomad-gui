@@ -1,4 +1,5 @@
 import {Button, Paper, Tooltip} from '@mui/material'
+import {Box} from '@mui/system'
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {Link} from '@tanstack/react-router'
 
@@ -6,8 +7,11 @@ import {getProjectFilesQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
 import FilePreview from '../../components/fileviewer/FilePreview'
 import {FileIcon, GoToIcon} from '../../components/misc/icons'
+import FilesTree from '../../components/page/FilesTree'
+import FilesTreeProvider from '../../components/page/FilesTreeProvider'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
+import useFilesTree from '../../components/page/useFilesTree'
 import {getRawFileUrl} from '../../components/routing/utils'
 import usePermissions from '../../hooks/usePermissions'
 import {FileResponse, MIs1, Size1} from '../../models/graphResponseModels'
@@ -53,21 +57,21 @@ export function ProjectFilePreview({
   )
 }
 
-export default function ProjectFiles() {
+const PrimaryActions = () => {
+  const {loadFolderChildren} = useFilesTree()
   const api = useApi()
   const {projectId, _splat} = projectFilesRoute.useParams()
   const path = _splat || ''
   const search = projectFilesRoute.useSearch()
   const {data: files} = useSuspenseQuery(
-    getProjectFilesQuery(api!, projectId, path, search),
+    getProjectFilesQuery(api!, projectId, path, search, 'full-tree'),
   )
   const {canWrite} = usePermissions()
-  const type = files.m_is
+  const type = files?.m_is
   const rawFileUrl = getRawFileUrl(path)
-  const {m_is} = files
-  const entityType = m_is === 'File' ? 'file' : 'folder'
+  const entityType = type === 'File' ? 'file' : 'folder'
 
-  const primaryActions = (
+  return (
     <>
       <OpenInNorthButton
         path={path}
@@ -79,6 +83,7 @@ export default function ProjectFiles() {
         <>
           <Tooltip title='Create a new folder'>
             <ProjectFilesCreateNewFolder
+              onSuccess={() => loadFolderChildren(path, undefined, true)}
               targetPath={rawFileUrl}
               projectId={projectId}
               disabled={!canWrite}
@@ -88,13 +93,14 @@ export default function ProjectFiles() {
             projectId={projectId}
             rawFileUrl={rawFileUrl}
             disabled={!canWrite}
+            onSuccess={() => loadFolderChildren(path, undefined, true)}
           />
           <Button variant='contained' disabled={!canWrite} color='primary'>
             New Entry
           </Button>
         </>
       )}
-      {files.entry && (
+      {files?.entry && (
         <Button
           variant='contained'
           component={Link}
@@ -106,13 +112,26 @@ export default function ProjectFiles() {
       )}
     </>
   )
+}
+
+function ProjectFilesInner() {
+  const api = useApi()
+  const {projectId, _splat} = projectFilesRoute.useParams()
+  const {loadFolderChildren} = useFilesTree()
+  const path = _splat || ''
+  const search = projectFilesRoute.useSearch()
+  const {data: files} = useSuspenseQuery(
+    getProjectFilesQuery(api!, projectId, path, search, 'full-tree'),
+  )
+  const type = files?.m_is
+  const entityType = type === 'File' ? 'file' : 'folder'
 
   const secondaryActions = (
     <>
       <Tooltip title={`Download ${entityType}`}>
         <ProjectFilesDownload
           path={path}
-          type={m_is!}
+          type={type!}
           data-testid='download-file-or-folder'
         />
       </Tooltip>
@@ -124,14 +143,32 @@ export default function ProjectFiles() {
       <PageActions
         icon={<FileIcon color='primary' />}
         title='Files'
-        primaryActions={primaryActions}
+        primaryActions={<PrimaryActions />}
         secondaryActions={secondaryActions}
       />
-      {type === 'File' ? (
-        <ProjectFilePreview projectId={projectId} path={path} />
-      ) : (
-        <ProjectFilesTable projectId={projectId} data={files} path={path} />
-      )}
+
+      <Box display='flex'>
+        <FilesTree />
+        <Box flex={1} marginLeft={2}>
+          {type === 'File' ? (
+            <ProjectFilePreview projectId={projectId} path={path} />
+          ) : (
+            <ProjectFilesTable
+              projectId={projectId}
+              data={files}
+              onDeleted={() => loadFolderChildren(path, undefined, true)}
+              path={path}
+            />
+          )}
+        </Box>
+      </Box>
     </PageContent>
+  )
+}
+export default function ProjectFiles() {
+  return (
+    <FilesTreeProvider>
+      <ProjectFilesInner />
+    </FilesTreeProvider>
   )
 }

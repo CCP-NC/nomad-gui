@@ -5,6 +5,7 @@ import {getProjectQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
 import {
   AppIcon,
+  FileIcon,
   FormatListBulletedIcon,
   SettingsIcon,
 } from '../../components/misc/icons'
@@ -39,6 +40,7 @@ export default function ProjectPage() {
     n_entries,
   } = data
   const basePath = `/projects/${projectId}`
+  const filesPath = `${basePath}/files`
   const entriesPath = `${basePath}/entries`
   const settingsPath = `${basePath}/settings`
 
@@ -86,6 +88,7 @@ export default function ProjectPage() {
           label='Overview'
           icon={<FormatListBulletedIcon />}
         />
+        <PageTab href={filesPath} label='Files' icon={<FileIcon />} />
         <PageTab href={entriesPath} label='Entries' icon={<AppIcon />} />
         <PageTab href={settingsPath} label='Settings' icon={<SettingsIcon />} />
       </PageTabs>

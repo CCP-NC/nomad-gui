@@ -23,7 +23,7 @@ export default function ProjectOverview() {
   const {projectId} = projectRoute.useParams()
   const search = projectRoute.useSearch()
   const {data: files} = useSuspenseQuery(
-    getProjectFilesQuery(api!, projectId, '', search),
+    getProjectFilesQuery(api!, projectId, '', search, 'only-current-path'),
   )
   const hasReadme = Object.keys(files).includes('README.md')
   const {canWrite} = usePermissions()

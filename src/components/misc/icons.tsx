@@ -48,6 +48,7 @@ import EditIcon from '@mui/icons-material/Edit'
 import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import FileCopyIcon from '@mui/icons-material/FileCopy'
+import FirstPageIcon from '@mui/icons-material/FirstPage'
 import FolderIcon from '@mui/icons-material/Folder'
 import FormatAlignCenterIcon from '@mui/icons-material/FormatAlignCenter'
 import FormatAlignJustifyIcon from '@mui/icons-material/FormatAlignJustify'
@@ -79,9 +80,12 @@ import InfoIcon from '@mui/icons-material/Info'
 import InsertDriveFileOutlinedIcon from '@mui/icons-material/InsertDriveFileOutlined'
 import KeyIcon from '@mui/icons-material/Key'
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
+import KeyboardArrowLeftIcon from '@mui/icons-material/KeyboardArrowLeft'
+import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight'
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp'
 import LabelIcon from '@mui/icons-material/Label'
 import LabelOffIcon from '@mui/icons-material/LabelOff'
+import LastPageIcon from '@mui/icons-material/LastPage'
 import LaunchIcon from '@mui/icons-material/Launch'
 import LinkIcon from '@mui/icons-material/Link'
 import LinkOffIcon from '@mui/icons-material/LinkOff'
@@ -261,6 +265,8 @@ export {
   ImageIcon,
   InfoIcon,
   KeyboardArrowDownIcon,
+  KeyboardArrowLeftIcon,
+  KeyboardArrowRightIcon,
   LabelIcon,
   LabelOffIcon,
   LaunchIcon,
@@ -328,4 +334,6 @@ export {
   ViewListIcon,
   VisibleIcon,
   WarningIcon,
+  FirstPageIcon,
+  LastPageIcon,
 }

@@ -31,6 +31,7 @@ export const Route = createFileRoute('/projects/$projectId/files/$')({
         params.projectId,
         params._splat!,
         deps,
+        'full-tree',
       ),
     )
   },

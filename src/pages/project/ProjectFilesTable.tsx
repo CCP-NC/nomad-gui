@@ -47,6 +47,7 @@ type ProjectFilesTableProps = {
   path: string
   navigatePath?: (path: string) => string
   data: DirectoryResponse | FileResponse
+  onDeleted?: () => void
 }
 
 function MoveAction() {
@@ -86,6 +87,7 @@ export default function ProjectFilesTable({
   data,
   path,
   navigatePath,
+  onDeleted,
   ...nomadTableProps
 }: ProjectFilesTableProps) {
   const navigate = useNavigate()
@@ -349,6 +351,7 @@ export default function ProjectFilesTable({
         rowsToDelete={rowsToDelete}
         uploadId={projectId as string}
         onDeleted={() => {
+          onDeleted?.()
           resetRowSelectionFunction()
           setRowsToDelete([])
         }}

@@ -23,12 +23,14 @@ type ProjectFileUploadButtonProps = {
   projectId: string
   rawFileUrl: string
   disabled?: boolean
+  onSuccess?: () => void
 }
 
 export default function ProjectFileUploadButton({
   projectId,
   rawFileUrl,
   disabled,
+  onSuccess,
 }: ProjectFileUploadButtonProps) {
   const [uploadProgress, setUploadProgress] = useState<number | null>(null)
   const [placeholderDescription, setPlaceholderDescription] = useState<
@@ -50,12 +52,13 @@ export default function ProjectFileUploadButton({
             )
           },
         })
+        onSuccess?.()
         setUploadProgress(100)
       } finally {
         setUploadProgress(null)
       }
     },
-    [uploadFiles],
+    [uploadFiles, onSuccess],
   )
 
   const handleClickUploadFiles = useCallback(() => {

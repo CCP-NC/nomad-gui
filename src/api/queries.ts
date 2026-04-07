@@ -128,33 +128,53 @@ export function getProjectFilesQuery(
   projectId: string,
   path: string,
   search: ProjectFilesSearch,
+  // 'full-tree': Will fetch the root and each node up to the target path
+  // 'only-current-path': Only will fetch the target path
+  mode: 'full-tree' | 'only-current-path',
 ) {
   const segments = path ? path.split('/').filter(Boolean) : []
 
-  const createRequest = (isLeaf: boolean): DirectoryRequest => ({
-    m_request: {
-      directive: isLeaf ? 'resolved' : 'plain',
-      pagination: isLeaf
-        ? {...defaultPagination, ...search}
-        : {page_size: 1, page: 1},
-      depth: 1,
-    },
-  })
+  let request
+  if (mode == 'full-tree') {
+    const createRequest = (): DirectoryRequest => ({
+      m_request: {
+        directive: 'resolved',
+        pagination: {...defaultPagination, ...search},
+        depth: 1,
+      },
+    })
 
-  const request = segments.reduceRight<DirectoryRequest>(
-    (acc, segment, index) => {
+    // Here we populate all the tree nodes between the root and
+    // the target path with "m_request". This will allow us to
+    // reconstruct the full file tree including each node and
+    // the root.
+    request = segments.reduceRight<DirectoryRequest>((acc, segment) => {
+      const req = createRequest()
+      return {[segment]: acc, ...req}
+    }, createRequest())
+  } else {
+    const createRequest = (isLeaf: boolean): DirectoryRequest => ({
+      m_request: {
+        directive: isLeaf ? 'resolved' : 'plain',
+        pagination: isLeaf
+          ? {...defaultPagination, ...search}
+          : {page_size: 1, page: 1},
+        depth: 1,
+      },
+    })
+
+    request = segments.reduceRight<DirectoryRequest>((acc, segment, index) => {
       const isLeaf = index === segments.length - 1
       const segmentRequest = isLeaf ? acc : createRequest(false)
       if (!isLeaf) {
         segmentRequest[segment] = acc
       }
       return isLeaf ? {[segment]: acc} : segmentRequest
-    },
-    createRequest(true),
-  )
+    }, createRequest(true))
+  }
 
   return {
-    queryKey: ['project', projectId, 'files', path, search],
+    queryKey: ['project', projectId, 'files', path, search, mode],
     staleTime: shortStaleTime,
     queryFn: () =>
       api.graph({
