@@ -1,8 +1,8 @@
 import {Divider, ListItemIcon, ListItemText, MenuItem} from '@mui/material'
 import {Link, useNavigate} from '@tanstack/react-router'
-import {useCallback, useMemo} from 'react'
-import React from 'react'
+import React, {useCallback, useMemo, useState} from 'react'
 
+import {ProjectsResponse} from '../../api/queries'
 import ProcessStatus from '../../components/misc/ProcessStatus'
 import UploadStatus from '../../components/misc/UploadStatus'
 import {CopyIcon, EditIcon} from '../../components/misc/icons'
@@ -16,15 +16,11 @@ import Id from '../../components/values/primitives/Id'
 import Text from '../../components/values/primitives/Text'
 import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
 import PlaceholderAction from '../../utils/PlaceholderAction'
+import DeleteMultipleProjectsDialog from './DeleteMultipleProjectsDialog'
 import DeleteProjectAction from './DeleteProjectAction'
 import {ProjectPinAction} from './ProjectPinAction'
 import ProjectsTableToolbarSelectActions from './ProjectsTableSelectToolbarActions'
 import ProjectsTableToolbarActions from './ProjectsTableToolbarActions'
-
-export type ProjectsResponse = {
-  data: ProjectResponse[]
-  pagination: Pagination
-}
 
 type ProjectsTableProps = {
   data: ProjectsResponse
@@ -38,6 +34,10 @@ export default React.memo(function ProjectsTable({
   togglePinnedProject,
 }: ProjectsTableProps) {
   const navigate = useNavigate()
+  const [rowsToDelete, setRowsToDelete] = useState<ProjectResponse[]>([])
+  const [resetRowSelection, setResetRowSelection] = useState<() => void>(
+    () => () => {},
+  )
 
   const columns = useMemo<ColumnDef<ProjectResponse>[]>(
     () => [
@@ -151,26 +151,42 @@ export default React.memo(function ProjectsTable({
   )
 
   return (
-    <RoutingTable
-      paginationType='page'
-      entityLabel='project'
-      getRowId={({upload_id: projectId}) => projectId as string}
-      onRowClick={({upload_id: projectId}) => {
-        if (typeof projectId === 'string') {
-          navigate({to: projectId})
-        }
-      }}
-      columns={columns}
-      data={data.data as ProjectResponse[]}
-      pagination={data.pagination as Pagination}
-      rowActions={rowActions}
-      rowContextMenuItems={rowContextMenuItems}
-      toolbarActions={(table) => {
-        return <ProjectsTableToolbarActions table={table} />
-      }}
-      toolbarSelectActions={(table) => {
-        return <ProjectsTableToolbarSelectActions table={table} />
-      }}
-    />
+    <>
+      <DeleteMultipleProjectsDialog
+        open={rowsToDelete.length > 0}
+        setRowsToDelete={setRowsToDelete}
+        onDeleted={() => {
+          resetRowSelection()
+        }}
+        rowsToDelete={rowsToDelete}
+      />
+      <RoutingTable
+        paginationType='page'
+        entityLabel='project'
+        getRowId={({upload_id: projectId}) => projectId as string}
+        onRowClick={({upload_id: projectId}) => {
+          if (typeof projectId === 'string') {
+            navigate({to: projectId})
+          }
+        }}
+        columns={columns}
+        data={data.data as ProjectResponse[]}
+        pagination={data.pagination as Pagination}
+        rowActions={rowActions}
+        rowContextMenuItems={rowContextMenuItems}
+        toolbarActions={(table) => {
+          return <ProjectsTableToolbarActions table={table} />
+        }}
+        toolbarSelectActions={(table) => {
+          return (
+            <ProjectsTableToolbarSelectActions
+              table={table}
+              setRowsToDelete={setRowsToDelete}
+              setResetRowSelection={setResetRowSelection}
+            />
+          )
+        }}
+      />
+    </>
   )
 })

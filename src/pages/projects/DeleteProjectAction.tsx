@@ -31,7 +31,7 @@ export default function DeleteProjectAction({
     entryReferences,
     brokenEntries,
     checkReferences,
-  } = useDeleteProjectWithReferenceCheck(project.upload_id!)
+  } = useDeleteProjectWithReferenceCheck()
 
   useEffect(() => {
     if (openDialog) {
@@ -50,8 +50,8 @@ export default function DeleteProjectAction({
   }, [isPending])
 
   const handleDelete = useCallback(() => {
-    mutate()
-  }, [mutate])
+    mutate({projectId: project.upload_id!})
+  }, [mutate, project.upload_id])
 
   return (
     <>

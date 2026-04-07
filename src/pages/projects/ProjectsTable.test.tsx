@@ -1,12 +1,18 @@
 import {act, fireEvent, screen} from '@testing-library/react'
 import {describe, expect, it, vi} from 'vitest'
 
+import {ProjectsResponse} from '../../api/queries'
 import {renderWithRouter} from '../../utils/test.helper'
-import ProjectsTable, {ProjectsResponse} from './ProjectsTable'
+import ProjectsTable from './ProjectsTable'
 
 const mockSetPagination = vi.fn()
 const mockTogglePinnedProject = vi.fn()
 
+vi.mock('./DeleteMultipleProjectsDialog', () => {
+  return {
+    default: () => null,
+  }
+})
 vi.mock('../../components/routing/usePagination', () => ({
   default: () => [
     {

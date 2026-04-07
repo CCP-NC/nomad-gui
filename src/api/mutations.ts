@@ -154,17 +154,27 @@ export function useAssignProjectDoi(projectId: string) {
 /**
  * Hook for deleting a project.
  */
-export function useDeleteProject(projectId: string) {
+export function useDeleteProject() {
   const api = useApi()
   const queryClient = useQueryClient()
+  const {showSnackbar} = useSnackbar()
 
   return useMutation({
-    mutationFn: () => {
-      return api.delete(`uploads/${projectId}`)
+    mutationFn: (props: {projectId: string}) => {
+      return api.delete(`uploads/${props.projectId}`)
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ['project', variables.projectId],
+      })
       queryClient.invalidateQueries({queryKey: ['projects']})
+    },
+    onError: (error, {projectId}) => {
+      let errorMessage = `Failed to delete project with id '${projectId}'`
+      if (error.message) {
+        errorMessage += `. ${error.message}`
+      }
+      showSnackbar(errorMessage, {variant: 'error', duration: 0})
     },
   })
 }

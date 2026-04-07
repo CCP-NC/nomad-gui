@@ -10,7 +10,7 @@ export interface EntryReference {
   targetEntryId: string
 }
 
-export const useDeleteProjectWithReferenceCheck = (projectId: string) => {
+export const useDeleteProjectWithReferenceCheck = () => {
   const api = useApi()
   const [entryReferences, setEntryReferences] = useState<EntryReference[]>([])
   const [brokenEntries, setBrokenEntries] = useState<EntryResponse[]>([])
@@ -40,7 +40,7 @@ export const useDeleteProjectWithReferenceCheck = (projectId: string) => {
     [api],
   )
 
-  const mutation = useDeleteProject(projectId)
+  const mutation = useDeleteProject()
 
   return {
     ...mutation,

@@ -2,6 +2,7 @@ import {getArchive} from '../components/archive/useArchive'
 import {parseSectionPath} from '../components/archive/utils'
 import {getRequired} from '../components/editor/utils'
 import {defaultPagination} from '../components/routing/usePagination'
+import {Pagination} from '../components/table/ControlledDataTable'
 import {ActionResponse, ActionSchema} from '../hooks/useActions'
 import {AppApiModel, AppModel} from '../hooks/useApp'
 import {Filter} from '../legacy/components/search/Filter'
@@ -18,13 +19,12 @@ import {
   FileResponse,
   GraphResponse,
   MSectionResponse,
-  UploadResponse,
+  UploadResponse as ProjectResponse,
   UserResponse,
 } from '../models/graphResponseModels'
 import {GraphUserGroupResponse} from '../models/groupTypes'
 import {ProcessingLog} from '../pages/entry/EntryLogs'
 import {GroupsTableData} from '../pages/groups/GroupsTable'
-import {ProjectsResponse} from '../pages/projects/ProjectsTable'
 import {GroupsSearch} from '../routes/groups'
 import {ProjectsSearch} from '../routes/projects'
 import {ProjectFilesSearch} from '../routes/projects/$projectId/files/$'
@@ -33,6 +33,10 @@ import {Api, RequestBody} from './ApiContext'
 
 const longStaleTime = 30 * 24 * 60 * 60 * 1000 // Month
 const shortStaleTime = 30 * 1000 // 30 seconds
+export type ProjectsResponse = {
+  data: ProjectResponse[]
+  pagination: Pagination
+}
 
 export function getEntryQuery(api: Api, entryId: string) {
   return {
@@ -115,7 +119,7 @@ export function getProjectQuery(
         },
       ),
     select: (data: GraphResponse) =>
-      data?.uploads?.[projectId] as UploadResponse,
+      data?.uploads?.[projectId] as ProjectResponse,
   }
 }
 
@@ -161,7 +165,7 @@ export function getProjectFilesQuery(
         },
       }),
     select: (data: GraphResponse) => {
-      let files = (data?.uploads?.[projectId] as UploadResponse).files!
+      let files = (data?.uploads?.[projectId] as ProjectResponse).files!
       for (const segment of segments) {
         files = files?.[segment] as typeof files
       }
