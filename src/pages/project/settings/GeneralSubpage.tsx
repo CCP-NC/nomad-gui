@@ -1,5 +1,5 @@
 import {Button, CircularProgress} from '@mui/material'
-import {useSuspenseQuery} from '@tanstack/react-query'
+import {useQueryClient, useSuspenseQuery} from '@tanstack/react-query'
 import {useState} from 'react'
 
 import {getProjectQuery} from '../../../api/queries'
@@ -17,6 +17,7 @@ import DeleteProjectCard from '../../../components/projectSettings/DeleteProject
 import ProjectDoi from '../../../components/projectSettings/ProjectDoi'
 import ProjectInfo from '../../../components/projectSettings/ProjectInfo'
 import TransferProject from '../../../components/projectSettings/TransferProject'
+import {useSnackbar} from '../../../components/snackbar/useSnackbar'
 import config from '../../../config'
 import {Route as projectRoute} from '../../../routes/projects/$projectId'
 
@@ -24,6 +25,8 @@ export default function ProjectInfoSubpage() {
   const api = useApi()
   const {projectId} = projectRoute.useParams()
   const {data} = useSuspenseQuery(getProjectQuery(api!, projectId))
+  const snackbar = useSnackbar()
+  const queryClient = useQueryClient()
 
   const {
     main_author,
@@ -45,9 +48,14 @@ export default function ProjectInfoSubpage() {
         upload_name: projectName,
       },
     }
-
     try {
       await api.post(`uploads/${projectId}/edit`, edit, undefined)
+      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+      snackbar.showSnackbar('Project settings saved successfully.', {
+        variant: 'success',
+      })
+    } catch (error) {
+      snackbar.showError(error)
     } finally {
       setLoading(false)
     }
@@ -94,7 +102,7 @@ export default function ProjectInfoSubpage() {
         onPublishComplete={handlePublishComplete}
       />
 
-      {config.datacite.enabled && (
+      {config?.datacite?.enabled && (
         <>
           <PageActions
             icon={<AssignDoiIcon color='primary' />}
