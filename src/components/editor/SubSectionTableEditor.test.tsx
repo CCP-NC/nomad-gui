@@ -1,6 +1,8 @@
 import {render, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import {vi} from 'vitest'
 
+import * as metainfoUtils from '../../utils/metainfo'
 import {addDefinitions, mockArchive} from '../archive/archive.helper'
 import {Layout} from '../layout/Layout'
 import {cell} from '../richTable/RichTableEditor.helper'
@@ -42,6 +44,209 @@ describe('SubSectionTableEditor', async () => {
       data: withLoading ? undefined : data,
     })
   }
+
+  function mockEmptyData() {
+    return mockArchive({
+      data: {
+        test_subsection: [],
+        m_def: {
+          name: 'Root',
+          m_ref: 'root',
+          m_raw: {},
+          m_annotations: {},
+          m_resolved: true,
+          base_sections: [],
+          all_base_sections: [],
+          quantities: [],
+          all_quantities: {},
+          sub_sections: [
+            {
+              m_def: 'nomad.metainfo.metainfo.SubSection',
+              name: 'test_subsection',
+              repeats: true,
+              sub_section: {
+                name: 'TestSubSection',
+                m_ref: 'subsection',
+                m_raw: {},
+                m_annotations: {},
+                m_resolved: true,
+                base_sections: [],
+                all_base_sections: [],
+                quantities: [
+                  {
+                    m_def: 'nomad.metainfo.metainfo.Quantity',
+                    name: 'quantity',
+                    type: {type_data: 'str', type_kind: 'python'},
+                    shape: [],
+                  },
+                  {
+                    m_def: 'nomad.metainfo.metainfo.Quantity',
+                    name: 'editable_quantity',
+                    type: {type_data: 'str', type_kind: 'python'},
+                    shape: [],
+                  },
+                ],
+                all_quantities: {
+                  quantity: {
+                    m_def: 'nomad.metainfo.metainfo.Quantity',
+                    name: 'quantity',
+                    type: {type_data: 'str', type_kind: 'python'},
+                    shape: [],
+                  },
+                  editable_quantity: {
+                    m_def: 'nomad.metainfo.metainfo.Quantity',
+                    name: 'editable_quantity',
+                    type: {type_data: 'str', type_kind: 'python'},
+                    shape: [],
+                  },
+                },
+                sub_sections: [],
+                all_sub_sections: {},
+                all_properties: {
+                  quantity: {
+                    m_def: 'nomad.metainfo.metainfo.Quantity',
+                    name: 'quantity',
+                    type: {type_data: 'str', type_kind: 'python'},
+                    shape: [],
+                  },
+                  editable_quantity: {
+                    m_def: 'nomad.metainfo.metainfo.Quantity',
+                    name: 'editable_quantity',
+                    type: {type_data: 'str', type_kind: 'python'},
+                    shape: [],
+                  },
+                },
+              },
+            },
+          ],
+          all_sub_sections: {
+            test_subsection: {
+              m_def: 'nomad.metainfo.metainfo.SubSection',
+              name: 'test_subsection',
+              repeats: true,
+              sub_section: {
+                name: 'TestSubSection',
+                m_ref: 'subsection',
+                m_raw: {},
+                m_annotations: {},
+                m_resolved: true,
+                base_sections: [],
+                all_base_sections: [],
+                quantities: [
+                  {
+                    m_def: 'nomad.metainfo.metainfo.Quantity',
+                    name: 'quantity',
+                    type: {type_data: 'str', type_kind: 'python'},
+                    shape: [],
+                  },
+                  {
+                    m_def: 'nomad.metainfo.metainfo.Quantity',
+                    name: 'editable_quantity',
+                    type: {type_data: 'str', type_kind: 'python'},
+                    shape: [],
+                  },
+                ],
+                all_quantities: {
+                  quantity: {
+                    m_def: 'nomad.metainfo.metainfo.Quantity',
+                    name: 'quantity',
+                    type: {type_data: 'str', type_kind: 'python'},
+                    shape: [],
+                  },
+                  editable_quantity: {
+                    m_def: 'nomad.metainfo.metainfo.Quantity',
+                    name: 'editable_quantity',
+                    type: {type_data: 'str', type_kind: 'python'},
+                    shape: [],
+                  },
+                },
+                sub_sections: [],
+                all_sub_sections: {},
+                all_properties: {
+                  quantity: {
+                    m_def: 'nomad.metainfo.metainfo.Quantity',
+                    name: 'quantity',
+                    type: {type_data: 'str', type_kind: 'python'},
+                    shape: [],
+                  },
+                  editable_quantity: {
+                    m_def: 'nomad.metainfo.metainfo.Quantity',
+                    name: 'editable_quantity',
+                    type: {type_data: 'str', type_kind: 'python'},
+                    shape: [],
+                  },
+                },
+              },
+            },
+          },
+          all_properties: {
+            test_subsection: {
+              m_def: 'nomad.metainfo.metainfo.SubSection',
+              name: 'test_subsection',
+              repeats: true,
+              sub_section: {
+                name: 'TestSubSection',
+                m_ref: 'subsection',
+                m_raw: {},
+                m_annotations: {},
+                m_resolved: true,
+                base_sections: [],
+                all_base_sections: [],
+                quantities: [
+                  {
+                    m_def: 'nomad.metainfo.metainfo.Quantity',
+                    name: 'quantity',
+                    type: {type_data: 'str', type_kind: 'python'},
+                    shape: [],
+                  },
+                  {
+                    m_def: 'nomad.metainfo.metainfo.Quantity',
+                    name: 'editable_quantity',
+                    type: {type_data: 'str', type_kind: 'python'},
+                    shape: [],
+                  },
+                ],
+                all_quantities: {
+                  quantity: {
+                    m_def: 'nomad.metainfo.metainfo.Quantity',
+                    name: 'quantity',
+                    type: {type_data: 'str', type_kind: 'python'},
+                    shape: [],
+                  },
+                  editable_quantity: {
+                    m_def: 'nomad.metainfo.metainfo.Quantity',
+                    name: 'editable_quantity',
+                    type: {type_data: 'str', type_kind: 'python'},
+                    shape: [],
+                  },
+                },
+                sub_sections: [],
+                all_sub_sections: {},
+                all_properties: {
+                  quantity: {
+                    m_def: 'nomad.metainfo.metainfo.Quantity',
+                    name: 'quantity',
+                    type: {type_data: 'str', type_kind: 'python'},
+                    shape: [],
+                  },
+                  editable_quantity: {
+                    m_def: 'nomad.metainfo.metainfo.Quantity',
+                    name: 'editable_quantity',
+                    type: {type_data: 'str', type_kind: 'python'},
+                    shape: [],
+                  },
+                },
+              },
+            },
+          },
+        },
+      } as never,
+    })
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
 
   it('initially renders with loading indicator', async () => {
     mockData({withLoading: true})
@@ -97,6 +302,76 @@ describe('SubSectionTableEditor', async () => {
       action: 'upsert',
       new_value: expect.objectContaining({}),
       path: 'test_subsection/1',
+    })
+  })
+
+  it('allows to add the first repeated sub section when empty', async () => {
+    const archive = mockEmptyData()
+    render(<Layout layout={layout} />)
+
+    const addButton = screen.getByRole('button', {name: 'Add Test subsection'})
+    expect(addButton).toBeInTheDocument()
+    await userEvent.click(addButton)
+
+    expect(archive.changeStack.length).toBe(1)
+    expect(archive.changeStack[0]).toMatchObject({
+      action: 'upsert',
+      new_value: expect.objectContaining({
+        m_def: expect.objectContaining({name: 'TestSubSection'}),
+      }),
+      path: 'test_subsection/0',
+    })
+  })
+
+  it('prompts for subtype when adding a polymorphic repeated subsection row', async () => {
+    const archive = mockData()
+    const baseDefinition = {
+      m_ref: '/definitions/base',
+      name: 'BaseSection',
+      all_properties: {
+        quantity: {
+          m_def: 'nomad.metainfo.metainfo.Quantity',
+          name: 'quantity',
+          type: {type_data: 'str', type_kind: 'python'},
+          shape: [],
+        },
+        editable_quantity: {
+          m_def: 'nomad.metainfo.metainfo.Quantity',
+          name: 'editable_quantity',
+          type: {type_data: 'str', type_kind: 'python'},
+          shape: [],
+        },
+      },
+    }
+    const subtypeDefinition = {
+      ...baseDefinition,
+      m_ref: '/definitions/subtype',
+      name: 'SubtypeSection',
+      more: {label: 'Subtype section'},
+    }
+    vi.spyOn(metainfoUtils, 'getSectionDefinition').mockReturnValue(
+      baseDefinition as never,
+    )
+    vi.spyOn(metainfoUtils, 'getInheritingSections').mockReturnValue([
+      subtypeDefinition,
+    ] as never)
+
+    render(<Layout layout={layout} />)
+    await userEvent.click(
+      screen.getByRole('button', {name: 'Add Test subsection'}),
+    )
+
+    await screen.findByRole('dialog', {name: 'Add row'})
+    await userEvent.click(screen.getByRole('combobox', {name: 'Type'}))
+    await userEvent.click(screen.getByRole('option', {name: 'Subtype section'}))
+    await userEvent.click(screen.getByRole('button', {name: 'Add'}))
+
+    expect(archive.changeStack[0]).toMatchObject({
+      action: 'upsert',
+      path: 'test_subsection/1',
+      new_value: expect.objectContaining({
+        m_def: expect.objectContaining({m_ref: '/definitions/subtype'}),
+      }),
     })
   })
 })

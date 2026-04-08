@@ -47,27 +47,50 @@ export function getDefinition(
   if (path === '') {
     return [archive.m_def as Section, undefined]
   }
-  const pathMatch = path.match(/^(.*)(\/\d+)?$/)
-  const pathWithoutIndex = pathMatch?.[1]
-  assert(pathWithoutIndex, `Invalid property path ${path}`)
-
+  const parts = normalizeArchivePath(path)
   let section = archive
-  assert(section, 'No archive loaded')
-  const parts = path.split('/')
-  const subSections = parts.slice(0, -1)
-  const property = parts[parts.length - 1]
-  for (const key of subSections) {
-    section = section[key] as MSectionResponse
-    assert(section, `No section for path ${path}, ${key} is missing`)
-  }
-  const sectionDef = section.m_def as Section
-  const propertyDef = sectionDef?.all_properties?.[property]
+  let sectionDef = archive.m_def as Section
+  let propertyDef: Property | undefined
 
-  assert(
-    sectionDef && propertyDef,
-    `No definition for property ${path}: ${sectionDef?.name}`,
-  )
-  return [sectionDef, propertyDef]
+  assert(sectionDef, 'No archive loaded')
+
+  for (let index = 0; index < parts.length; index++) {
+    const part = parts[index]
+    const isIndex = /^\d+$/.test(part)
+
+    if (isIndex) {
+      assert(
+        propertyDef?.m_def === subSectionMDef,
+        `Invalid property path ${path}`,
+      )
+      assert(Array.isArray(section), `Invalid property path ${path}`)
+      section = section[parseInt(part)] as MSectionResponse
+      if (index === parts.length - 1) {
+        return [sectionDef, propertyDef]
+      }
+      sectionDef = (section?.m_def || propertyDef.sub_section) as Section
+      continue
+    }
+
+    propertyDef = sectionDef?.all_properties?.[part]
+    assert(
+      propertyDef,
+      `No definition for property ${path}: ${sectionDef?.name}`,
+    )
+
+    if (index === parts.length - 1) {
+      return [sectionDef, propertyDef]
+    }
+
+    assert(
+      propertyDef.m_def === subSectionMDef,
+      `Invalid property path ${path}`,
+    )
+    section = section[part] as MSectionResponse
+    sectionDef = (section?.m_def || propertyDef.sub_section) as Section
+  }
+
+  return undefined
 }
 
 /**
@@ -120,6 +143,56 @@ class MultiMap<K, V> {
     const index = values.indexOf(value)
     values.splice(index, 1)
   }
+}
+
+function isObjectRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+/**
+ * Protects already-loaded rich subsection items against shallower follow-up
+ * requests by preserving missing keys from the existing item.
+ */
+function mergePreservingRicherFields(
+  existing: unknown,
+  incoming: unknown,
+): unknown {
+  if (!isObjectRecord(existing) || !isObjectRecord(incoming)) {
+    return incoming
+  }
+
+  const merged: Record<string, unknown> = {...existing}
+  for (const [key, value] of Object.entries(incoming)) {
+    if (isObjectRecord(merged[key]) && isObjectRecord(value)) {
+      merged[key] = mergePreservingRicherFields(merged[key], value)
+    } else {
+      merged[key] = value
+    }
+  }
+  return merged
+}
+
+function getStableListItemKey(item: unknown): string | undefined {
+  if (!isObjectRecord(item)) {
+    return undefined
+  }
+  const indexKey = item.index
+  if (
+    typeof indexKey === 'string' ||
+    typeof indexKey === 'number' ||
+    typeof indexKey === 'boolean'
+  ) {
+    return `index:${String(indexKey)}`
+  }
+  const labelKey = item.label
+  if (
+    typeof labelKey === 'string' ||
+    typeof labelKey === 'number' ||
+    typeof labelKey === 'boolean'
+  ) {
+    return `label:${String(labelKey)}`
+  }
+  return undefined
 }
 
 type ArchivePropertyState<T> = {
@@ -356,6 +429,72 @@ export class Archive {
     const requestString = JSON.stringify(request)
     const requires = this.updateRequestHashes.has(requestString)
     return requires
+  }
+
+  /**
+   * Checks whether the current local archive data already satisfies a request.
+   * This is a structural "subset-of-request" check and is intentionally less
+   * strict than `hasRequestBeenMade`, which requires exact request equality.
+   */
+  hasDataForRequest(request: MSectionRequest) {
+    const hasRequestCoverage = (requestNode: unknown, dataNode: unknown) => {
+      if (requestNode === '*') {
+        return dataNode !== undefined
+      }
+
+      if (!isObjectRecord(requestNode)) {
+        return true
+      }
+
+      if (!isObjectRecord(dataNode) && !Array.isArray(dataNode)) {
+        return false
+      }
+
+      const requestedEntries = Object.entries(requestNode).filter(
+        ([key]) => !['m_request', 'm_def'].includes(key),
+      )
+      if (requestedEntries.length === 0) {
+        return dataNode !== undefined
+      }
+
+      for (const [rawKey, childRequest] of requestedEntries) {
+        if (/^\d+$/.test(rawKey)) {
+          if (!Array.isArray(dataNode)) {
+            return false
+          }
+          const index = parseInt(rawKey, 10)
+          if (!hasRequestCoverage(childRequest, dataNode[index])) {
+            return false
+          }
+          continue
+        }
+
+        const [key, index] = getIndexedKey(rawKey)
+        if (index !== undefined) {
+          const list = (dataNode as MSectionResponse)?.[key]
+          if (!Array.isArray(list)) {
+            return false
+          }
+          if (!hasRequestCoverage(childRequest, list[index])) {
+            return false
+          }
+          continue
+        }
+
+        if (
+          !hasRequestCoverage(
+            childRequest,
+            (dataNode as MSectionResponse)?.[rawKey],
+          )
+        ) {
+          return false
+        }
+      }
+
+      return true
+    }
+
+    return hasRequestCoverage(request, this.archive)
   }
 
   /**
@@ -680,7 +819,23 @@ export class Archive {
                 }
                 changes.push([pathForCurrentKey, response[key]])
               } else if (requestValue === '*') {
-                archive[key] = response[key]
+                const existingByStableKey = new Map<string, unknown>()
+                archiveList.forEach((existingItem) => {
+                  const stableKey = getStableListItemKey(existingItem)
+                  if (stableKey) {
+                    existingByStableKey.set(stableKey, existingItem)
+                  }
+                })
+                archive[key] = responseList.map((incomingItem, index) => {
+                  const stableKey = getStableListItemKey(incomingItem)
+                  const existingItem =
+                    (stableKey && existingByStableKey.get(stableKey)) ||
+                    archiveList[index]
+                  return mergePreservingRicherFields(
+                    existingItem,
+                    incomingItem || undefined,
+                  )
+                }) as MSectionResponse[]
                 changes.push([pathForCurrentKey, response[key]])
               } // else { nothing to do, the recursion will update the section }
             }

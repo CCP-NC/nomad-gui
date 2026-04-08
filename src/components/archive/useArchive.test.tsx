@@ -5,6 +5,7 @@ import {ArchiveChangeAction} from '../../models/entryEditRequestModels'
 import {MSectionRequest} from '../../models/graphRequestModels'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import * as useEntry from '../../pages/entry/EntryContext'
+import {Section, quantityMDef, subSectionMDef} from '../../utils/metainfo'
 import {JSONObject} from '../../utils/types'
 import {assert} from '../../utils/utils'
 import {addDefinitions, mockArchive, removeDefinitions} from './archive.helper'
@@ -538,13 +539,56 @@ describe('useArchiveProperty', () => {
     'repeating_sub_section/0/quantity',
     'sub_section/nested_sub_section/quantity',
     'sub_section',
+    'repeating_sub_section/0',
     'repeating_sub_section',
     'sub_section/nested_sub_section',
   ])('returns the definition of %s', (path) => {
     const {result} = renderHook(() => useArchiveProperty(path))
     const propertyDefinition = result.current.getDefinition()
     expect(propertyDefinition).not.toBeUndefined()
-    expect(propertyDefinition?.name).toEqual(path.split('/').pop())
+    const expectedName = /^\d+$/.test(path.split('/').pop() as string)
+      ? path.split('/').slice(-2, -1)[0]
+      : path.split('/').pop()
+    expect(propertyDefinition?.name).toEqual(expectedName)
+  })
+
+  it('prefers the runtime subsection m_def for polymorphic subsection quantities', () => {
+    mockArchive({
+      data: {
+        m_def: {
+          name: 'EntryArchive',
+          all_properties: {
+            data: {
+              m_def: subSectionMDef,
+              name: 'data',
+              repeats: false,
+              sub_section: {
+                name: 'EntryData',
+                all_properties: {},
+              },
+            },
+          },
+        } as unknown as Section,
+        data: {
+          m_def: {
+            name: 'ELNSample',
+            all_properties: {
+              name: {
+                m_def: quantityMDef,
+                name: 'name',
+                type: {type_kind: 'python', type_data: 'str'},
+                shape: [],
+              },
+            },
+          } as unknown as Section,
+          name: 'sample',
+        },
+      },
+    })
+
+    const {result} = renderHook(() => useArchiveProperty('data/name'))
+    const propertyDefinition = result.current.getDefinition()
+    expect(propertyDefinition?.name).toEqual('name')
   })
 
   it('returns the definition of empty path', () => {

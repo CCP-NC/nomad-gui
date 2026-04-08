@@ -62,7 +62,71 @@ describe('calculateRequestFromLayout', async () => {
     )
     expect(request).toEqual({
       ...sectionRequestContainer,
-      nested: {...sectionRequest},
+      nested: {
+        ...sectionRequest,
+        m_request: {
+          ...sectionRequest.m_request,
+          depth: 2,
+        },
+      },
+    })
+  })
+
+  it('uses depth=2 for root data subsection requests', () => {
+    const request = {}
+    calculateRequestFromLayout(
+      {
+        type: 'sub_section',
+        property: 'data',
+      } as SubSection,
+      request,
+    )
+    expect(request).toEqual({
+      ...sectionRequestContainer,
+      data: {
+        ...sectionRequest,
+        m_request: {
+          ...sectionRequest.m_request,
+          depth: 2,
+        },
+      },
+    })
+  })
+
+  it('adds subsection navigation requests as lightweight section containers', () => {
+    const request = {}
+    calculateRequestFromLayout(
+      {
+        type: 'subSectionNav',
+        property: 'nested',
+      } as LayoutItem,
+      request,
+    )
+    expect(request).toEqual({
+      ...sectionRequestContainer,
+      nested: {...sectionRequestContainer},
+    })
+  })
+
+  it('requests top-level data section without exclude for nested data properties', () => {
+    const request = {}
+    calculateRequestFromLayout(
+      {
+        type: 'plot',
+        property: 'data/figures',
+      } as LayoutItem,
+      request,
+    )
+    expect(request).toEqual({
+      ...sectionRequestContainer,
+      data: {
+        ...sectionRequest,
+        m_request: {
+          ...sectionRequest.m_request,
+          depth: 2,
+        },
+        figures: '*',
+      },
     })
   })
 })

@@ -194,33 +194,65 @@ export function getProjectFilesQuery(
   }
 }
 
+export function createArchiveRequest(path?: string): EntryRequest {
+  const request: MSectionRequest = {}
+  let currentLevel: MSectionRequest = request
+  const parts = parseSectionPath(`archive${path === '' ? '' : `/${path}`}`)
+
+  for (let iPart = 0; iPart < parts.length; iPart++) {
+    const part = parts[iPart]
+    const isLastPart = iPart === parts.length - 1
+    const iRequest: MSectionRequest = {
+      m_request: {
+        directive: 'plain',
+        ...(isLastPart && {include_definition: 'both'}),
+        depth: isLastPart ? 2 : 1,
+      },
+      m_def: {
+        m_request: {
+          directive: 'plain', // The 'plain' directive is not enough for resolving all definitions
+        },
+      },
+    }
+    currentLevel[part.name] = iRequest
+    currentLevel = iRequest
+  }
+
+  return request as EntryRequest
+}
+
 export function getArchiveQuery(api: Api, entryId: string, path?: string) {
   return {
     queryKey: ['archive', entryId, path],
     staleTime: shortStaleTime,
     queryFn: async () => {
-      const request: MSectionRequest = {}
-      let currentLevel: MSectionRequest = request
-      const parts = parseSectionPath(`archive${path === '' ? '' : `/${path}`}`)
+      const archive = getArchive(entryId as string, {
+        entry_id: entryId as string,
+      })
+      const archivePath = path || ''
+      const localValue =
+        archivePath === ''
+          ? archive.getValue('')
+          : archive.getValue(archivePath)
+      const localConflict =
+        archivePath !== ''
+          ? archive.conflictsWithChangeStack(archivePath)
+          : undefined
 
-      for (let iPart = 0; iPart < parts.length; iPart++) {
-        const part = parts[iPart]
-        const isLastPart = iPart === parts.length - 1
-        const iRequest: MSectionRequest = {
-          m_request: {
-            directive: 'plain',
-            ...(isLastPart && {include_definition: 'both'}),
-            depth: isLastPart ? 2 : 1,
-          },
-          m_def: {
-            m_request: {
-              directive: 'plain', // The 'plain' directive is not enough for resolving all definitions
+      // If the user is navigating into a subsection that only exists in the local
+      // unsaved archive state, the backend will not know that path yet and would
+      // respond with 404. In that case we keep using the local archive data.
+      if (localValue !== undefined && localConflict) {
+        return {
+          entries: {
+            [entryId]: {
+              archive: archive.getValue(''),
             },
           },
-        }
-        currentLevel[part.name] = iRequest
-        currentLevel = iRequest
+        } as GraphResponse
       }
+
+      const request = createArchiveRequest(path)
 
       // If the request has already been made, we avoid redundant API calls
       // const archive = getArchive(entryId as string, {entry_id: entryId as string})
@@ -235,9 +267,6 @@ export function getArchiveQuery(api: Api, entryId: string, path?: string) {
         },
       })
 
-      const archive = getArchive(entryId as string, {
-        entry_id: entryId as string,
-      })
       const archiveResponse = (response?.entries?.[entryId] as EntryResponse)
         ?.archive as EntryResponse
       const archiveRequest = request['archive'] as EntryResponse

@@ -27,6 +27,14 @@ export const sectionRequest = {
   m_def: mDefRequest,
 } as MSectionRequest
 
+const topLevelDataSectionRequest = {
+  ...sectionRequest,
+  m_request: {
+    ...sectionRequest.m_request,
+    depth: 2,
+  },
+} as MSectionRequest
+
 /**
  * Request for a section that only fetches the section but not its properties.
  */
@@ -578,7 +586,12 @@ export function calculateRequestFromLayout(
         current[item] = request
       } else {
         if (current[item] === undefined) {
-          current[item] = {...sectionRequestContainer} as MSectionRequest
+          const isTopLevelDataSection = index === 0 && item === 'data'
+          current[item] = {
+            ...(isTopLevelDataSection
+              ? topLevelDataSectionRequest
+              : sectionRequestContainer),
+          } as MSectionRequest
         }
         current = current[item] as MSectionRequest
       }
@@ -606,9 +619,16 @@ export function calculateRequestFromLayout(
   } else if (element.type === 'sub_section') {
     const subSectionRequest = {
       ...sectionRequest,
+      m_request: {
+        ...sectionRequest.m_request,
+        depth: 2,
+      },
     } as MSectionRequest
-    subSectionRequest.m_request!.depth = 2
     addRequest(subSectionRequest, element.property, request)
+  } else if (element.type === 'subSectionNav') {
+    // Fetch just enough data to determine if the subsection exists so the
+    // navigation can render enabled/disabled state correctly on initial load.
+    addRequest({...sectionRequestContainer}, element.property, request)
   } else if (element.type === 'table') {
     const subSectionRequest = {
       ...sectionRequestContainer,

@@ -2,7 +2,7 @@ import {fireEvent, render, screen, waitFor} from '@testing-library/react'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
 import useApi from '../../api/useApi'
-import {Quantity, quantityMDef} from '../../utils/metainfo'
+import {Quantity, quantityMDef, subSectionMDef} from '../../utils/metainfo'
 import useArchive, {Archive} from '../archive/useArchive'
 import QuantityValue from './QuantityValue'
 
@@ -54,20 +54,36 @@ vi.mock('../archive/useArchive', async () => {
 vi.mock('../../api/useApi')
 
 function mockGraphResponse(value?: number | string) {
+  const dataDefinition = {
+    all_properties: {
+      name: {
+        m_def: quantityMDef,
+        type: {type_data: 'float', type_kind: 'python'},
+        name: 'name',
+      },
+      comment: {
+        m_def: quantityMDef,
+        type: {type_data: 'str', type_kind: 'python'},
+        name: 'comment',
+      },
+    },
+    quantities: [{name: 'name'}, {name: 'comment'}],
+  }
+
   return {
     entries: {
       'test-entry-456': {
         archive: {
-          data: {
-            m_def: {
-              all_properties: {
-                name: {
-                  m_def: quantityMDef,
-                  type: {type_data: 'float', type_kind: 'python'},
-                },
+          m_def: {
+            all_properties: {
+              data: {
+                m_def: subSectionMDef,
+                sub_section: dataDefinition,
               },
-              quantities: [{name: 'name'}, {name: 'comment'}],
             },
+          },
+          data: {
+            m_def: dataDefinition,
             name: value,
           },
         },

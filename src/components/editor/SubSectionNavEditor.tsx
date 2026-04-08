@@ -1,8 +1,12 @@
 import {Box, IconButton, Skeleton, Theme, Typography} from '@mui/material'
 import {Link, useNavigate, useParams} from '@tanstack/react-router'
-import {useCallback, useMemo} from 'react'
+import {useCallback, useContext, useMemo} from 'react'
 import {atom, useRecoilState} from 'recoil'
 
+import {ApiContext} from '../../api/ApiContext'
+import {createArchiveRequest, getArchiveQuery} from '../../api/queries'
+import {MSectionRequest} from '../../models/graphRequestModels'
+import useArchive from '../archive/useArchive'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {SubSection as SubSectionDefinition} from '../../utils/metainfo'
 import {assert, splice} from '../../utils/utils'
@@ -30,16 +34,44 @@ function SubSectionNavComponent({
   editable?: boolean
   forceExpand?: boolean
 }) {
+  const api = useContext(ApiContext)
+  const archive = useArchive()
   const navigate = useNavigate()
-  const {_splat: archivePath} = useParams({strict: false})
+  const {appPath, projectId, entryId} = useParams({strict: false})
   const {value, getDefinition, change, path} = property
   const definition = useMemo(() => getDefinition(), [getDefinition])
   const repeats = definition?.repeats
   const [expandedSections, setExpandedSections] = useRecoilState(
     expandedSectionsState,
   )
-  const sectionPath = `${archivePath}/${path}`
+  const sectionPath = path
+  const archiveBasePath = appPath
+    ? `/apps/${appPath}/${entryId}/archive`
+    : `/projects/${projectId}/entries/${entryId}/archive`
+  const getArchiveRoute = useCallback(
+    (archivePath: string) =>
+      archivePath ? `${archiveBasePath}/${archivePath}` : archiveBasePath,
+    [archiveBasePath],
+  )
   const expanded = expandedSections.has(sectionPath)
+
+  const fetchExpandedSectionData = useCallback(
+    async (archivePath: string) => {
+      if (!api || !entryId) {
+        return
+      }
+      const request = createArchiveRequest(archivePath)
+      const sectionRequest = request.archive as MSectionRequest
+      if (
+        archive.hasRequestBeenMade(sectionRequest) ||
+        archive.hasDataForRequest(sectionRequest)
+      ) {
+        return
+      }
+      await getArchiveQuery(api, entryId, archivePath).queryFn()
+    },
+    [api, archive, entryId],
+  )
 
   const handleRemove = useCallback(
     (event: React.MouseEvent<HTMLSpanElement>, index?: number) => {
@@ -63,18 +95,9 @@ function SubSectionNavComponent({
     [repeats, change, value],
   )
 
-  const handleAdd = useCallback(
-    (event: React.MouseEvent<HTMLElement>, path: string) => {
-      // TODO the definition might not be available. With an improved
-      // useArchive implementation, it might still be just a references and
-      // we might still need to explicitly fetch to actual definition.
-      // I.e., getDefinition() might need to be async.
-      event.stopPropagation()
-      event.nativeEvent.stopImmediatePropagation()
-      event.preventDefault()
-      const newSubSectionData = {
-        m_def: getDefinition()?.sub_section,
-      } as MSectionResponse
+  const createSubSection = useCallback(
+    (path: string) => {
+      const newSubSectionData = {} as MSectionResponse
       if (repeats) {
         assert(value === undefined || Array.isArray(value))
         change(
@@ -85,12 +108,33 @@ function SubSectionNavComponent({
       } else {
         change('upsert', newSubSectionData)
       }
-      navigate({to: path})
+      navigate({to: getArchiveRoute(path)})
     },
-    [repeats, change, value, getDefinition, navigate],
+    [repeats, change, value, navigate, getArchiveRoute],
+  )
+
+  const handleAdd = useCallback(
+    (event: React.MouseEvent<HTMLElement>, path: string) => {
+      // TODO the definition might not be available. With an improved
+      // useArchive implementation, it might still be just a references and
+      // we might still need to explicitly fetch to actual definition.
+      // I.e., getDefinition() might need to be async.
+      event.stopPropagation()
+      event.nativeEvent.stopImmediatePropagation()
+      event.preventDefault()
+      const subSectionDefinition = definition?.sub_section
+      if (!subSectionDefinition) {
+        return
+      }
+      createSubSection(path)
+    },
+    [createSubSection, definition],
   )
 
   const handleExpand = useCallback(() => {
+    if (!expanded) {
+      void fetchExpandedSectionData(sectionPath)
+    }
     setExpandedSections((old) => {
       if (expanded) {
         const newSet = new Set(old)
@@ -100,7 +144,7 @@ function SubSectionNavComponent({
         return new Set(old).add(sectionPath)
       }
     })
-  }, [expanded, sectionPath, setExpandedSections])
+  }, [expanded, fetchExpandedSectionData, sectionPath, setExpandedSections])
 
   if (repeats) {
     assert(value === undefined || Array.isArray(value))
@@ -109,115 +153,119 @@ function SubSectionNavComponent({
     const empty = subSections.length === 0
 
     return (
-      <NavItem
-        disabled={empty}
-        label={label}
-        variant='wide'
-        expandable
-        expanded={empty ? false : forceExpand || expanded}
-        onToggle={handleExpand}
-        onSelect={
-          subSections.length == 1
-            ? () => {
-                navigate({to: `../${path}/0`})
-              }
-            : handleExpand
-        }
-        actions={
-          editable && (
-            <IconButton
-              size='small'
-              onClick={(event: React.MouseEvent<HTMLElement>) =>
-                handleAdd(event, newSectionPath)
-              }
-            >
-              <AddCircleIcon />
-            </IconButton>
-          )
-        }
-      >
-        {(forceExpand || expanded) && (
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 0,
-              marginBottom: 0,
-            }}
-          >
-            {empty ? (
-              <Typography
-                sx={(theme: Theme) => ({
-                  marginLeft: 6,
-                  fontStyle: 'italic',
-                  color: theme.palette.action.disabled,
-                })}
+      <>
+        <NavItem
+          disabled={empty}
+          label={label}
+          variant='wide'
+          expandable
+          expanded={empty ? false : forceExpand || expanded}
+          onToggle={handleExpand}
+          onSelect={
+            subSections.length == 1
+              ? () => {
+                  navigate({to: getArchiveRoute(`${path}/0`)})
+                }
+              : handleExpand
+          }
+          actions={
+            editable && (
+              <IconButton
+                size='small'
+                onClick={(event: React.MouseEvent<HTMLElement>) =>
+                  handleAdd(event, newSectionPath)
+                }
               >
-                empty
-              </Typography>
-            ) : (
-              subSections.map((subSection, index) => (
-                <NavItem
-                  key={index}
-                  variant='wide'
-                  label={(subSection.label as string) || `${index}`}
-                  expandable={false}
-                  expanded={false}
-                  component={Link}
-                  to={`../${path}/${index}`}
-                  actions={
-                    editable && (
-                      <IconButton
-                        size='small'
-                        onClick={(event: React.MouseEvent<HTMLButtonElement>) =>
-                          handleRemove(event, index)
-                        }
-                      >
-                        <RemoveIcon />
-                      </IconButton>
-                    )
-                  }
-                  sx={{
-                    '& .NavItem-button': {
-                      paddingLeft: 5,
-                    },
-                  }}
-                />
-              ))
-            )}
-          </Box>
-        )}
-      </NavItem>
+                <AddCircleIcon />
+              </IconButton>
+            )
+          }
+        >
+          {(forceExpand || expanded) && (
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 0,
+                marginBottom: 0,
+              }}
+            >
+              {empty ? (
+                <Typography
+                  sx={(theme: Theme) => ({
+                    marginLeft: 6,
+                    fontStyle: 'italic',
+                    color: theme.palette.action.disabled,
+                  })}
+                >
+                  empty
+                </Typography>
+              ) : (
+                subSections.map((subSection, index) => (
+                  <NavItem
+                    key={index}
+                    variant='wide'
+                    label={(subSection.label as string) || `${index}`}
+                    expandable={false}
+                    expanded={false}
+                    component={Link}
+                    to={getArchiveRoute(`${path}/${index}`)}
+                    actions={
+                      editable && (
+                        <IconButton
+                          size='small'
+                          onClick={(
+                            event: React.MouseEvent<HTMLButtonElement>,
+                          ) => handleRemove(event, index)}
+                        >
+                          <RemoveIcon />
+                        </IconButton>
+                      )
+                    }
+                    sx={{
+                      '& .NavItem-button': {
+                        paddingLeft: 5,
+                      },
+                    }}
+                  />
+                ))
+              )}
+            </Box>
+          )}
+        </NavItem>
+      </>
     )
   }
 
   return (
-    <NavItem
-      disabled={value === undefined}
-      label={label}
-      expandable={false}
-      expanded={false}
-      component={Link}
-      to={`../${path}`}
-      variant='wide'
-      actions={
-        editable &&
-        (value !== undefined ? (
-          <IconButton size='small' onClick={handleRemove}>
-            <RemoveIcon />
-          </IconButton>
-        ) : (
-          <IconButton
-            size='small'
-            onClick={(event: React.MouseEvent<HTMLButtonElement>) =>
-              handleAdd(event, sectionPath)
-            }
-          >
-            <AddCircleIcon />
-          </IconButton>
-        ))
-      }
-    />
+    <>
+      <NavItem
+        disabled={value === undefined}
+        label={label}
+        expandable={false}
+        expanded={false}
+        component={Link}
+        to={getArchiveRoute(path)}
+        variant='wide'
+        actions={
+          editable &&
+          (value !== undefined ? (
+            <IconButton size='small' onClick={handleRemove}>
+              <RemoveIcon />
+            </IconButton>
+          ) : (
+            <IconButton
+              size='small'
+              onClick={(event: React.MouseEvent<HTMLButtonElement>) =>
+                handleAdd(event, sectionPath)
+              }
+            >
+              <AddCircleIcon />
+            </IconButton>
+          ))
+        }
+      />
+    </>
   )
 }
 export type SubSectionNav = AbstractProperty & {

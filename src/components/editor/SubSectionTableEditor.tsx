@@ -1,13 +1,25 @@
-import {Skeleton} from '@mui/material'
-import {useCallback, useMemo} from 'react'
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  MenuItem,
+  Skeleton,
+  TextField,
+} from '@mui/material'
+import {useCallback, useEffect, useMemo, useState} from 'react'
 
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {
   Quantity as QuantityDefinition,
+  Section as SectionDefinition,
   SubSection as SubSectionDefinition,
+  getInheritingSections,
+  getSectionDefinition,
 } from '../../utils/metainfo'
 import {assert, splice} from '../../utils/utils'
-import useArchive, {useArchiveProperty} from '../archive/useArchive'
+import {useArchiveProperty} from '../archive/useArchive'
 import useSubSectionPath from '../archive/useSubSectionPath'
 import {LayoutItem} from '../layout/Layout'
 import RichTableEditor, {
@@ -28,6 +40,79 @@ import {Quantity} from './QuantityEditor'
 export type SubSectionTable = AbstractProperty & {
   type: 'table'
   columns: Quantity[]
+}
+
+type DefinitionChoice = {
+  label: string
+  definition: SectionDefinition
+}
+
+function getDefinitionChoiceLabel(section: SectionDefinition) {
+  const displaySection = section as SectionDefinition & {
+    more?: {label?: string}
+    label?: string
+  }
+  return displaySection.more?.label || displaySection.label || section.name
+}
+
+function CreateTableSubSectionDialog({
+  open,
+  onClose,
+  onCreate,
+  definitionChoices,
+}: {
+  open: boolean
+  onClose: () => void
+  onCreate: (definition: SectionDefinition) => void
+  definitionChoices: DefinitionChoice[]
+}) {
+  const [selectedDefinitionRef, setSelectedDefinitionRef] = useState(
+    definitionChoices[0]?.definition.m_ref || '',
+  )
+
+  useEffect(() => {
+    setSelectedDefinitionRef((current) => {
+      return current || definitionChoices[0]?.definition.m_ref || ''
+    })
+  }, [definitionChoices])
+
+  const selectedDefinition = definitionChoices.find(
+    (choice) => choice.definition.m_ref === selectedDefinitionRef,
+  )?.definition
+
+  return (
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth='sm'>
+      <DialogTitle>Add row</DialogTitle>
+      <DialogContent>
+        <TextField
+          select
+          fullWidth
+          label='Type'
+          value={selectedDefinitionRef}
+          onChange={(event) => setSelectedDefinitionRef(event.target.value)}
+          sx={{pt: 1}}
+        >
+          {definitionChoices.map((choice) => (
+            <MenuItem
+              key={choice.definition.m_ref}
+              value={choice.definition.m_ref}
+            >
+              {choice.label}
+            </MenuItem>
+          ))}
+        </TextField>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>Cancel</Button>
+        <Button
+          onClick={() => selectedDefinition && onCreate(selectedDefinition)}
+          disabled={!selectedDefinition}
+        >
+          Add
+        </Button>
+      </DialogActions>
+    </Dialog>
+  )
 }
 
 function createCellEditor(
@@ -66,12 +151,31 @@ export default function SubSectionTableEditor({layout}: {layout: LayoutItem}) {
   const {property, columns, editable} = table
   const label = getLabel(table)
   const path = useSubSectionPath(property)
-  const archive = useArchive()
 
   const {value, loading, change, getDefinition} = useArchiveProperty<
     {[key: string]: unknown}[],
     SubSectionDefinition
   >(path)
+  const [pendingDefinitionChoices, setPendingDefinitionChoices] = useState<
+    DefinitionChoice[]
+  >([])
+  const repeatingSectionDefinition = useMemo(() => {
+    if (loading) {
+      return undefined
+    }
+    let propertyDefinition: SubSectionDefinition | undefined
+    try {
+      propertyDefinition = getDefinition()
+    } catch {
+      propertyDefinition = undefined
+    }
+    const matchingRuntimeDefinition = value
+      ?.map((item) => item?.m_def as SectionDefinition | undefined)
+      .find(Boolean)
+    return (matchingRuntimeDefinition || propertyDefinition?.sub_section) as
+      | SectionDefinition
+      | undefined
+  }, [getDefinition, loading, value])
 
   const tableColumns = useMemo(() => {
     // We can only create the columns once the data is loaded, because only
@@ -92,14 +196,19 @@ export default function SubSectionTableEditor({layout}: {layout: LayoutItem}) {
         ...columnProps
       } = column
 
-      // TODO this is a bit hacky and will only work if there is a 0 instance
-      // of the sub-section. We need a better way to get the definition from
-      // the sub-section definition, instead of the data.
-      // Potential polymorphism is also a potential problem here.
-      const columnPropertyPath = `${path}/0/${property}`
-      const definition = archive.getDefinition(
-        columnPropertyPath,
-      )?.[1] as QuantityDefinition
+      const runtimeDefinition = value
+        ?.map((item) => item?.m_def as SectionDefinition | undefined)
+        .find(
+          (sectionDefinition) => sectionDefinition?.all_properties?.[property],
+        )
+      const definition = (runtimeDefinition?.all_properties?.[property] ||
+        repeatingSectionDefinition?.all_properties?.[property]) as
+        | QuantityDefinition
+        | undefined
+      assert(
+        definition,
+        `No quantity definition available for repeated subsection column ${property}.`,
+      )
 
       const {component: defaultComponent} =
         createDynamicComponentSpec(definition)
@@ -129,7 +238,22 @@ export default function SubSectionTableEditor({layout}: {layout: LayoutItem}) {
         },
       } as unknown as RichTableEditorColumn // we hide an additional property "quantity" in the column
     })
-  }, [columns, loading, archive, path])
+  }, [columns, loading, path, repeatingSectionDefinition, value])
+
+  const appendSubSection = useCallback(
+    (sectionDefinition: SectionDefinition) => {
+      assert(value !== undefined, 'Value should be defined after loading.')
+      const definitionId = (sectionDefinition as {
+        m_raw?: {definition_id?: string}
+      })?.m_raw?.definition_id
+      const newSubSectionData = {
+        m_def: sectionDefinition,
+        ...(definitionId ? {m_def_id: definitionId} : {}),
+      } as MSectionResponse
+      change('upsert', [...value, newSubSectionData], value.length)
+    },
+    [change, value],
+  )
 
   const handleAdd = useCallback(() => {
     // TODO the defintion might not be available. With an improved
@@ -137,11 +261,24 @@ export default function SubSectionTableEditor({layout}: {layout: LayoutItem}) {
     // we might still need to explicitly fetch to actual definition.
     // I.e., getDefinition() might need to be async.
     assert(value !== undefined, 'Value should be defined after loading.')
-    const newSubSectionData = {
-      m_def: getDefinition()?.sub_section,
-    } as MSectionResponse
-    change('upsert', [...value, newSubSectionData], value.length)
-  }, [change, getDefinition, value])
+    assert(repeatingSectionDefinition, 'Subsection definition must exist.')
+    const definitionChoices = [
+      repeatingSectionDefinition,
+      ...getInheritingSections(
+        getSectionDefinition(repeatingSectionDefinition),
+      ),
+    ].map((section) => ({
+      label: getDefinitionChoiceLabel(section),
+      definition: section,
+    }))
+
+    if (definitionChoices.length > 1) {
+      setPendingDefinitionChoices(definitionChoices)
+      return
+    }
+
+    appendSubSection(repeatingSectionDefinition)
+  }, [appendSubSection, repeatingSectionDefinition, value])
 
   const handleDelete = useCallback(
     (index: number) => {
@@ -172,6 +309,17 @@ export default function SubSectionTableEditor({layout}: {layout: LayoutItem}) {
 
   return (
     <>
+      {pendingDefinitionChoices.length > 1 && (
+        <CreateTableSubSectionDialog
+          open
+          onClose={() => setPendingDefinitionChoices([])}
+          onCreate={(selectedDefinition) => {
+            appendSubSection(selectedDefinition)
+            setPendingDefinitionChoices([])
+          }}
+          definitionChoices={pendingDefinitionChoices}
+        />
+      )}
       <RichTableEditor
         columns={tableColumns}
         data={value}

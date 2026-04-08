@@ -450,3 +450,98 @@ type Window = {
 const globalMetainfo = new Metainfo(
   (window as unknown as Window)?.nomadMetainfo || {},
 )
+
+export function getSectionDefinition(identifier: string | Section): Section {
+  if (typeof identifier === 'object') {
+    return identifier
+  }
+  return globalMetainfo.resolveSectionDef(identifier)
+}
+
+export function getInheritingSections(identifier: string | Section): Section[] {
+  const definition = getSectionDefinition(identifier)
+  if (!definition?.m_ref) {
+    return []
+  }
+
+  const rawData = globalMetainfo.data as JSONObject
+  const allSectionIdentifiers = new Set<string>()
+  const visitedObjects = new WeakSet<object>()
+
+  const addSectionDefinitions = (
+    container: JSONObject | undefined,
+    containerPath?: string,
+  ) => {
+    if (!container) {
+      return
+    }
+    const sectionDefinitions = (container.section_definitions ||
+      []) as JSONObject[]
+    sectionDefinitions.forEach((sectionDefinition, index) => {
+      const definitionRef =
+        (sectionDefinition?.m_ref as string | undefined) ||
+        (containerPath
+          ? `${containerPath}/section_definitions/${index}`
+          : undefined)
+      if (definitionRef) {
+        allSectionIdentifiers.add(definitionRef)
+      }
+    })
+  }
+
+  const collectFlatSectionDefinitions = (value: JSONValue) => {
+    if (!isObject(value)) {
+      return
+    }
+    if (visitedObjects.has(value)) {
+      return
+    }
+    visitedObjects.add(value)
+
+    Object.entries(value as JSONObject).forEach(([key, child]) => {
+      if (isObject(child)) {
+        const childObject = child as JSONObject
+        if (
+          childObject.m_def === sectionMDef ||
+          (Array.isArray(childObject.base_sections) &&
+            Array.isArray(childObject.quantities) &&
+            Array.isArray(childObject.sub_sections))
+        ) {
+          allSectionIdentifiers.add(key)
+        }
+        collectFlatSectionDefinitions(child)
+      } else if (Array.isArray(child)) {
+        child.forEach((item) =>
+          collectFlatSectionDefinitions(item as JSONValue),
+        )
+      }
+    })
+  }
+
+  addSectionDefinitions(
+    rawData.definitions as JSONObject | undefined,
+    'definitions',
+  )
+  ;(((rawData.packages as JSONValue[]) || []) as JSONObject[]).forEach(
+    (pkg, index) => {
+      addSectionDefinitions(pkg, `packages/${index}`)
+    },
+  )
+  collectFlatSectionDefinitions(rawData)
+
+  const inheritingSections = Array.from(allSectionIdentifiers)
+    .map((sectionIdentifier) =>
+      globalMetainfo.resolveSectionDef(sectionIdentifier),
+    )
+    .filter(
+      (section, index, sections) =>
+        section?.m_ref &&
+        section.m_ref !== definition.m_ref &&
+        section.all_base_sections?.some(
+          (baseSection) => baseSection.m_ref === definition.m_ref,
+        ) &&
+        sections.findIndex((item) => item.m_ref === section.m_ref) === index,
+    )
+
+  return inheritingSections
+}

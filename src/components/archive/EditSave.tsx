@@ -2,8 +2,8 @@ import {Button, Tooltip} from '@mui/material'
 import {useParams} from '@tanstack/react-router'
 
 import {useArchiveEdit} from '../../api/mutations'
-import {MSectionResponse} from '../../models/graphResponseModels'
 import {SaveIcon} from '../misc/icons'
+import {serializeArchiveChanges} from './editArchive'
 import {useArchiveChanges} from './useArchive'
 
 export default function EditSave() {
@@ -12,24 +12,7 @@ export default function EditSave() {
   const {mutate: saveChanges, isPending} = useArchiveEdit(entryId as string)
 
   const save = () => {
-    const apiChanges = changeStack.map((change) => {
-      const apiChange = {
-        ...change,
-      }
-      const newValue = change.new_value as MSectionResponse
-
-      if (newValue?.m_def) {
-        apiChange.new_value = {
-          ...newValue,
-        }
-        delete (apiChange.new_value as MSectionResponse)['m_def']
-      }
-      if (apiChange.oldValue) {
-        delete apiChange['oldValue']
-      }
-
-      return apiChange
-    })
+    const apiChanges = serializeArchiveChanges(changeStack)
 
     saveChanges(apiChanges, {
       onSuccess: () => {

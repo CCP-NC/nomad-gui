@@ -1,5 +1,5 @@
 import {Box, Divider, Typography} from '@mui/material'
-import {isEmpty, isNil} from 'lodash-es'
+import {isNil} from 'lodash-es'
 import {useMemo} from 'react'
 
 import {getOptions} from '../../legacy/utils'
@@ -105,12 +105,12 @@ export default function SubSectionValue({
   path,
   disableUnavailable = true,
 }: SectionProps) {
-  const empty = isNil(value) || isEmpty(value)
+  const missingSection = isNil(value)
 
   // Get all property definitions that should be visible based the definitions and
   // annotations. Also resolves whether the quantity should be editable.
   const allVisibleProperties = useMemo(() => {
-    if (empty) return []
+    if (missingSection || !definition) return []
     const properties = definition?.m_annotations?.eln?.[0]?.properties
     const display = definition?.m_annotations?.display?.[0]
     const hide = definition?.m_annotations?.eln?.[0]?.hide || []
@@ -151,12 +151,12 @@ export default function SubSectionValue({
             (properties?.editable ? editableList.includes(property.name) : true)
           : writable && editable,
     }))
-  }, [definition, empty, editable, writable])
+  }, [definition, missingSection, editable, writable])
 
   // Get all quantities that should be shown based on the presence of data and the
   // editability.
   const visibleQuantities = useMemo(() => {
-    if (empty) return []
+    if (missingSection) return []
     let quantities = allVisibleProperties.filter(
       (quantity) =>
         (quantity.definition.m_def === quantityMDef ||
@@ -175,7 +175,7 @@ export default function SubSectionValue({
     writable,
     disableUnavailable,
     value,
-    empty,
+    missingSection,
     allVisibleProperties,
     path,
   ])
@@ -183,7 +183,7 @@ export default function SubSectionValue({
   // Get all subsections that should be shown based on the presence of data and the
   // editability.
   const visibleSubSections = useMemo(() => {
-    if (empty) return []
+    if (missingSection) return []
     let subSections = allVisibleProperties.filter(
       (subSection) => subSection.definition.m_def === subSectionMDef,
     )
@@ -209,7 +209,7 @@ export default function SubSectionValue({
     disableUnavailable,
     path,
     value,
-    empty,
+    missingSection,
     allVisibleProperties,
   ])
 
@@ -224,9 +224,11 @@ export default function SubSectionValue({
           gap: 0,
         }}
       >
-        {visibleSubSections.length === 0 && visibleQuantities.length === 0 && (
-          <Typography>Empty section</Typography>
-        )}
+        {missingSection &&
+          visibleSubSections.length === 0 &&
+          visibleQuantities.length === 0 && (
+            <Typography>Empty section</Typography>
+          )}
         {value && definition?.name == 'PlotlyFigure' && (
           <PlotSectionFigure value={value} definition={definition} />
         )}

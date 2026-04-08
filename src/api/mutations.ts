@@ -198,6 +198,7 @@ export function useArchiveEdit(entryId: string) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({queryKey: ['archive', entryId]})
+      queryClient.invalidateQueries({queryKey: ['entry', entryId]})
     },
   })
 }
