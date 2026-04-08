@@ -6,6 +6,7 @@ import {
   Typography,
   useTheme,
 } from '@mui/material'
+import {Stack} from '@mui/system'
 import {RowSelectionState, SortingState} from '@tanstack/react-table'
 import {
   MRT_Cell,
@@ -323,6 +324,24 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
         },
       },
     },
+    renderToolbarAlertBannerContent: ({groupedAlert, table}) => {
+      const selectedCount = table.getFilteredSelectedRowModel().rows.length
+      const totalCount = table.getPrePaginationRowModel().flatRows.length
+
+      return (
+        <Stack sx={{p: '0.5rem 1rem'}}>
+          {selectedCount > 0 && (
+            <span>
+              {table.getIsAllRowsSelected()
+                ? 'All are selected'
+                : `${selectedCount} of ${totalCount} row(s) selected`}
+            </span>
+          )}
+          {groupedAlert}
+        </Stack>
+      )
+    },
+
     renderTopToolbar: ({table}) => {
       // We needed to get arround the "isStacked" limitation and this is more or
       // less a copy&page from
@@ -372,22 +391,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
           })}
         >
           {positionToolbarAlertBanner === 'top' && (
-            <Box>
-              {table.getIsAllRowsSelected() ? (
-                <Typography
-                  sx={{
-                    color: 'background.paper',
-                    bgcolor: 'primary.main',
-                    border: 'none',
-                    padding: theme.spacing(2),
-                  }}
-                >
-                  All are selected
-                </Typography>
-              ) : (
-                <MRT_ToolbarAlertBanner table={table} />
-              )}
-            </Box>
+            <MRT_ToolbarAlertBanner table={table} />
           )}
           {['both', 'top'].includes(positionToolbarDropZone ?? '') && (
             <MRT_ToolbarDropZone table={table} />
