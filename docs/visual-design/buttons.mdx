@@ -1,0 +1,92 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='Documentation/Visual design/Buttons' />
+
+# Button Style and Usage Guide
+
+This document defines when and how to use each button variant in the NOMAD GUI. All variants support both light and dark mode. The goal is to keep button usage consistent and intentional across the app.
+
+---
+
+## Variants
+
+### `contained`
+
+The highest-emphasis button. Use it for the **primary action** in a given context: the one thing the user is most likely to want to do.
+
+**Rules:**
+- Only one `contained` button should be dominant per view or dialog.
+- Use for actions that create, submit, or navigate forward (e.g. confirming a flow).
+- In dialogs, the confirming action (e.g. **SUBMIT**) is `contained`; the dismissing action is not.
+
+**Examples in the app:**
+- **DOCUMENTATION** on the homepage header (primary CTA next to secondary API button)
+- **SIGN IN** on the authentication required page (sole action, full-width)
+- **NEW ENTRY**, **NEW ACTION**, **UPLOAD FILES** on list/overview pages (primary creation actions)
+- **SUBMIT** in the LLMExtractorAction dialog
+- **GO TO FILE** on the entry overview page
+
+---
+
+### `outlined`
+
+A medium-emphasis button. Use it for **secondary actions** that are important but should not compete visually with the primary action.
+
+**Rules:**
+- Typically appears alongside a `contained` button, never as the dominant action on its own.
+- Use for alternative actions, reversible operations, or supplementary workflows.
+- Icon-only buttons (e.g. download, refresh) also use `outlined` to give them a clear clickable boundary without strong visual weight.
+
+**Examples in the app:**
+- **API** next to **DOCUMENTATION** on the homepage (secondary to the primary CTA)
+- **CANCEL** next to **SUBMIT** in dialogs
+- **REPROCESS** inside the Processing Status popover
+- **RUN ACTION**, **OPEN IN JUPYTER** on the project overview toolbar (secondary to **UPLOAD FILES** / **NEW ENTRY**)
+- Icon-only buttons: download `⬇`, refresh `↺`, embed `</>`, collapse `‹`
+
+---
+
+### `text`
+
+The lowest-emphasis button. Use it for **tertiary or dismissive actions**: actions that should be available but not draw attention.
+
+**Rules:**
+- Use for non-destructive, low-stakes actions like dismissing a dialog or closing a panel.
+- Never use `text` for a primary or secondary action; it will be overlooked.
+- Avoid using it for navigation; prefer links or dedicated nav components for that.
+
+**Examples in the app:**
+- **CLOSE** inside the dialog
+
+---
+
+### `fab`
+
+A custom floating action button variant. Unlike the other variants, `fab` is used exclusively for **persistent, contextual UI anchors**: elements that float over content, indicate state, and open a detail panel on interaction. They are not used for primary actions.
+
+`fab` buttons are visually distinct: pill-shaped, always carry an icon and a label, and may include a badge or status indicator. They are intentionally softer than `contained` buttons because their primary role is informational, not transactional.
+
+**Rules:**
+- Use only when a piece of state or activity needs to be **persistently accessible** while the user works in a view.
+- A `fab` should always open a panel or popover with further detail; it is not a standalone trigger for a destructive or irreversible action.
+- Do not use `fab` as a replacement for `contained` or `outlined` in toolbars or dialogs.
+- Badge counts on `fab` should reflect live state (e.g. number of pending or recent items).
+
+**Current patterns:**
+
+**Recent Actions fab:** Floats in the bottom-left of the project page. Shows a lightning bolt icon, a label, and a badge with the count of recent action runs. Opens a popover listing recent actions with their individual statuses. This gives users persistent access to action history without leaving the current view.
+
+**Processing Status fab:** Appears in the top-right of an upload or processing context. Displays the current processing state (e.g.*Completed*) with a status icon and a dropdown chevron. Clicking it expands a detail popover with per-step processing information and a **Reprocess** action.
+
+**Potential future uses:** Any persistent background process or running state that users may need to monitor while continuing to work in a view could be a candidate for a `fab`, for example a long-running export or a background sync status.
+
+---
+
+## Summary
+
+| Variant | Emphasis | Typical use |
+|---|---|---|
+| `contained` | High | Primary action in a view or dialog |
+| `outlined` | Medium | Secondary or supplementary actions, icon-only toolbar buttons |
+| `text` | Low | Dismissive or tertiary actions (e.g. Cancel, Close) |
+| `fab` | Contextual | Persistent state indicators that open a detail panel |
