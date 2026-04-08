@@ -12,6 +12,7 @@ import {addDefinitions, mockArchive, removeDefinitions} from './archive.helper'
 import useArchive, {
   Archive,
   allArchives,
+  mergePreservingRicherFields,
   useArchiveChanges,
   useArchiveProperty,
   useChangedArchives,
@@ -271,6 +272,31 @@ describe('useArchive', () => {
         expect(changes).toEqual(expectedUpdates)
       },
     )
+
+    it('merges cyclic subsection payloads without recursion overflow', () => {
+      const existing = {label: 'existing'} as Record<string, unknown>
+      existing.self = existing
+      existing.child = {keep: true}
+      ;(existing.child as Record<string, unknown>).self = existing.child
+
+      const incoming = {label: 'incoming', value: 1} as Record<string, unknown>
+      incoming.self = incoming
+      incoming.child = {replace: true}
+      ;(incoming.child as Record<string, unknown>).self = incoming.child
+
+      const merged = mergePreservingRicherFields(
+        existing,
+        incoming,
+      ) as Record<string, unknown>
+      const mergedChild = merged.child as Record<string, unknown>
+
+      expect(merged.label).toBe('incoming')
+      expect(merged.value).toBe(1)
+      expect(mergedChild.keep).toBe(true)
+      expect(mergedChild.replace).toBe(true)
+      expect(merged.self).toBe(merged)
+      expect(mergedChild.self).toBe(mergedChild)
+    })
   })
 
   const renderCounter = vi.fn()

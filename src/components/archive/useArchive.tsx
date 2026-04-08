@@ -149,22 +149,40 @@ function isObjectRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
+type MergeVisitedPairs = WeakMap<
+  object,
+  WeakMap<object, Record<string, unknown>>
+>
+
 /**
  * Protects already-loaded rich subsection items against shallower follow-up
  * requests by preserving missing keys from the existing item.
  */
-function mergePreservingRicherFields(
+export function mergePreservingRicherFields(
   existing: unknown,
   incoming: unknown,
+  visitedPairs: MergeVisitedPairs = new WeakMap(),
 ): unknown {
   if (!isObjectRecord(existing) || !isObjectRecord(incoming)) {
     return incoming
   }
 
+  const cachedByIncoming = visitedPairs.get(existing)
+  const cachedMerge = cachedByIncoming?.get(incoming)
+  if (cachedMerge) {
+    return cachedMerge
+  }
+
   const merged: Record<string, unknown> = {...existing}
+  if (cachedByIncoming) {
+    cachedByIncoming.set(incoming, merged)
+  } else {
+    visitedPairs.set(existing, new WeakMap([[incoming, merged]]))
+  }
+
   for (const [key, value] of Object.entries(incoming)) {
     if (isObjectRecord(merged[key]) && isObjectRecord(value)) {
-      merged[key] = mergePreservingRicherFields(merged[key], value)
+      merged[key] = mergePreservingRicherFields(merged[key], value, visitedPairs)
     } else {
       merged[key] = value
     }
