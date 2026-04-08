@@ -12,7 +12,9 @@ import React from 'react'
 
 import {getActionInstanceQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
-import JsonViewer from '../../components/fileviewer/JsonViewer'
+import JsonDataViewer, {
+  type JsonObject,
+} from '../../components/fileviewer/JsonDataViewer'
 import ProcessStatus from '../../components/misc/ProcessStatus'
 import {ActionResponse} from '../../hooks/useActions'
 import {Route as actionInstanceRoute} from '../../routes/actions/$instanceId'
@@ -78,7 +80,7 @@ function ActionInstanceData(props: ActionResponse) {
             <CardHeader title='Results' />
             <Divider />
             <CardContent>
-              <JsonViewer value={results} />
+              <JsonDataViewer data={results as JsonObject} />
             </CardContent>
           </Card>
         </Grid>
@@ -90,7 +92,7 @@ function ActionInstanceData(props: ActionResponse) {
             <CardHeader title='Input Data' />
             <Divider />
             <CardContent>
-              <JsonViewer value={input_data} />
+              <JsonDataViewer data={input_data as JsonObject} />
             </CardContent>
           </Card>
         </Grid>

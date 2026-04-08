@@ -25,7 +25,9 @@ import {getLogoUrl} from '../../assets/utils'
 import PinnedApps from '../../components/apps/PinnedApps'
 import {CardSkeletons} from '../../components/cards/CardSkeletons'
 import StatCard from '../../components/cards/StatCard'
-import JsonViewer from '../../components/fileviewer/JsonViewer'
+import JsonDataViewer, {
+  type JsonObject,
+} from '../../components/fileviewer/JsonDataViewer'
 import Markdown from '../../components/markdown/Markdown'
 import {ExpandMoreIcon} from '../../components/misc/icons'
 import Page from '../../components/page/Page'
@@ -68,11 +70,7 @@ function InfoDialog({title, data, DialogProps, onClose}: InfoDialogProps) {
     >
       <DialogTitle>{title}</DialogTitle>
       <DialogContent>
-        <JsonViewer
-          value={data}
-          hasDefaultValueTypes={false}
-          defaultInspectDepth={2}
-        />
+        <JsonDataViewer data={data as JsonObject} />
       </DialogContent>
       <DialogActions>
         <Button onClick={handleClose} color='primary'>

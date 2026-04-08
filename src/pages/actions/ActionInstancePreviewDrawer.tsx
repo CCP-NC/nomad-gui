@@ -14,7 +14,9 @@ import {Link as RouterLink} from '@tanstack/react-router'
 import {getActionInstanceQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
 import ActionInstanceControls from '../../components/actions/ActionInstanceControls'
-import JsonViewer from '../../components/fileviewer/JsonViewer'
+import JsonDataViewer, {
+  type JsonObject,
+} from '../../components/fileviewer/JsonDataViewer'
 import ProcessStatus from '../../components/misc/ProcessStatus'
 import {CloseIcon} from '../../components/misc/icons'
 
@@ -150,7 +152,7 @@ export default function ActionInstancePreviewDrawer({
                   p: 1.5,
                 }}
               >
-                <JsonViewer value={data.results} />
+                <JsonDataViewer data={data.results as JsonObject} />
               </Box>
             </Box>
 
@@ -165,7 +167,7 @@ export default function ActionInstancePreviewDrawer({
                   p: 1.5,
                 }}
               >
-                <JsonViewer value={data.input_data} />
+                <JsonDataViewer data={data.input_data as JsonObject} />
               </Box>
             </Box>
 

@@ -33,6 +33,7 @@ import MuiCloseIcon from '@mui/icons-material/Close'
 import CloudDownloadIcon from '@mui/icons-material/CloudDownload'
 import CodeIcon from '@mui/icons-material/Code'
 import ConnectedTvIcon from '@mui/icons-material/ConnectedTv'
+import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import ContentPasteIcon from '@mui/icons-material/ContentPaste'
 import CreateNewFolderIcon from '@mui/icons-material/CreateNewFolder'
 import CropFreeIcon from '@mui/icons-material/CropFree'
@@ -219,6 +220,7 @@ export {
   CloseIcon,
   CloudDownloadIcon,
   CodeIcon,
+  ContentCopyIcon,
   CopyIcon,
   CreateNewFolderIcon,
   CropFreeIcon,
