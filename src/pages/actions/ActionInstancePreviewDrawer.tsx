@@ -97,7 +97,7 @@ export default function ActionInstancePreviewDrawer({
       </Box>
       <Divider />
 
-      <Box sx={{p: 3, overflowY: 'auto', flex: 1}}>
+      <Box sx={{px: 2, py: 3, overflowY: 'auto', flex: 1}}>
         {isLoading && (
           <Box sx={{display: 'flex', justifyContent: 'center', pt: 5}}>
             <CircularProgress />
@@ -141,35 +141,14 @@ export default function ActionInstancePreviewDrawer({
               </Stack>
             </Box>
 
-            <Box>
-              <Typography variant='h5' sx={{fontWeight: 700, mb: 1.5}}>
-                Results
-              </Typography>
-              <Box
-                sx={{
-                  backgroundColor: 'theme.palette.background.highlight',
-                  borderRadius: 1.5,
-                  p: 1.5,
-                }}
-              >
-                <JsonDataViewer data={data.results as JsonObject} />
-              </Box>
-            </Box>
+            {data.results !== undefined && data.results !== null && (
+              <JsonDataViewer data={data.results as JsonObject} title='Results' />
+            )}
 
-            <Box>
-              <Typography variant='h5' sx={{fontWeight: 700, mb: 1.5}}>
-                Input Data
-              </Typography>
-              <Box
-                sx={{
-                  backgroundColor: 'theme.palette.background.highlight',
-                  borderRadius: 1.5,
-                  p: 1.5,
-                }}
-              >
-                <JsonDataViewer data={data.input_data as JsonObject} />
-              </Box>
-            </Box>
+            <JsonDataViewer
+              data={data.input_data as JsonObject}
+              title='Input Data'
+            />
 
             <Link
               component={RouterLink}

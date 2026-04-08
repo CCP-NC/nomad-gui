@@ -75,26 +75,17 @@ function ActionInstanceData(props: ActionResponse) {
       </Grid>
 
       {results && (
-        <Grid item xs={12} lg={12}>
-          <Card sx={{borderRadius: 2}}>
-            <CardHeader title='Results' />
-            <Divider />
-            <CardContent>
-              <JsonDataViewer data={results as JsonObject} />
-            </CardContent>
-          </Card>
+        <Grid size={{xs: 12, lg: 12}}>
+          <JsonDataViewer data={results as JsonObject} title='Results' />
         </Grid>
       )}
 
       {input_data && (
-        <Grid item xs={12} md={8} lg={7}>
-          <Card sx={{borderRadius: 2}}>
-            <CardHeader title='Input Data' />
-            <Divider />
-            <CardContent>
-              <JsonDataViewer data={input_data as JsonObject} />
-            </CardContent>
-          </Card>
+        <Grid size={{xs: 12, lg: 12}}>
+          <JsonDataViewer
+            data={input_data as JsonObject}
+            title='Input Data'
+          />
         </Grid>
       )}
     </Grid>
