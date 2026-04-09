@@ -45,11 +45,7 @@ export default function AppearanceSubpage() {
                 control={<Radio />}
                 label='Light'
               />
-              <FormControlLabel
-                value='dark'
-                control={<Radio />}
-                label='Dark'
-              />
+              <FormControlLabel value='dark' control={<Radio />} label='Dark' />
             </RadioGroup>
           </FormControl>
         </CardContent>

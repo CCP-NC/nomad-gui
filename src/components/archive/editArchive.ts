@@ -18,8 +18,9 @@ function serializeMDef(
 }
 
 function getNomadMetainfo(): NomadMetainfo | undefined {
-  return (window as unknown as {nomadMetainfo?: unknown})
-    ?.nomadMetainfo as NomadMetainfo | undefined
+  return (window as unknown as {nomadMetainfo?: unknown})?.nomadMetainfo as
+    | NomadMetainfo
+    | undefined
 }
 
 function getIdentifierCandidates(identifier: string): string[] {
@@ -82,8 +83,9 @@ function toQualifiedNameFromMetainfoRef(
 function lookupDefinitionId(identifier: string): string | undefined {
   try {
     const resolved = getSectionDefinition(identifier)
-    const definitionId =
-      (resolved?.m_raw as {definition_id?: string} | undefined)?.definition_id
+    const definitionId = (
+      resolved?.m_raw as {definition_id?: string} | undefined
+    )?.definition_id
     if (definitionId) {
       return definitionId
     }
@@ -147,7 +149,8 @@ function getBackendResolvableMDef(
     }
   } else if (value && typeof value === 'object') {
     const objectDef = value as {m_ref?: string; name?: string}
-    const sectionName = objectDef.name || lookupSectionName(objectDef.m_ref || '')
+    const sectionName =
+      objectDef.name || lookupSectionName(objectDef.m_ref || '')
     const qualifiedName = toQualifiedNameFromMetainfoRef(
       objectDef.m_ref,
       sectionName,
@@ -180,7 +183,8 @@ export function serializeArchiveChanges(
       const definitionId =
         (newValue as {m_def_id?: string}).m_def_id ||
         getDefinitionId(newValue.m_def)
-      const backendMDef = definitionId || getBackendResolvableMDef(newValue.m_def)
+      const backendMDef =
+        definitionId || getBackendResolvableMDef(newValue.m_def)
       apiChange.new_value = {
         ...newValue,
         ...(backendMDef ? {m_def: backendMDef} : {}),

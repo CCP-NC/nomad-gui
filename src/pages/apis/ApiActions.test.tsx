@@ -1,6 +1,7 @@
 import userEvent from '@testing-library/user-event'
 import {vi} from 'vitest'
 
+import {APIEntryPoint} from '../../models/configModels'
 import {
   createMatchMedia,
   renderWithRouter,
@@ -8,11 +9,10 @@ import {
 } from '../../utils/test.helper'
 import {
   ApiConfigAction,
+  ApiOpenInNewTabAction,
   ApiPinAction,
   ApiViewAction,
-  ApiOpenInNewTabAction,
 } from './ApiActions'
-import {APIEntryPoint} from '../../models/configModels'
 
 const defaultApi: APIEntryPoint = {
   name: 'Test API',

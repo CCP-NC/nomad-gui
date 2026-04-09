@@ -11,8 +11,11 @@ describe('serializeArchiveChanges', () => {
         action: 'upsert' as const,
         new_value: {
           m_def: {
-            m_ref: 'metainfo/nomad_material_processing.general/section_definitions/15',
-            m_raw: {definition_id: 'nomad.datamodel.metainfo.basesections.v1.Dopant'},
+            m_ref:
+              'metainfo/nomad_material_processing.general/section_definitions/15',
+            m_raw: {
+              definition_id: 'nomad.datamodel.metainfo.basesections.v1.Dopant',
+            },
           },
         },
       },
@@ -43,7 +46,8 @@ describe('serializeArchiveChanges', () => {
         path: 'data/elemental_composition/2',
         action: 'upsert' as const,
         new_value: {
-          m_def: 'metainfo/nomad_material_processing.general/section_definitions/15',
+          m_def:
+            'metainfo/nomad_material_processing.general/section_definitions/15',
           doping_level: 3000000,
         },
       },
@@ -67,19 +71,21 @@ describe('serializeArchiveChanges', () => {
     vi.spyOn(metainfoUtils, 'getSectionDefinition').mockImplementation(() => {
       throw new Error('not found')
     })
-    ;(window as unknown as {nomadMetainfo?: Record<string, unknown>}).nomadMetainfo =
-      {
-        'metainfo/nomad_material_processing.general/section_definitions/15': {
-          definition_id: 'nomad.datamodel.metainfo.basesections.v1.Dopant',
-        },
-      }
+    ;(
+      window as unknown as {nomadMetainfo?: Record<string, unknown>}
+    ).nomadMetainfo = {
+      'metainfo/nomad_material_processing.general/section_definitions/15': {
+        definition_id: 'nomad.datamodel.metainfo.basesections.v1.Dopant',
+      },
+    }
 
     const changes = [
       {
         path: 'data/elemental_composition/2',
         action: 'upsert' as const,
         new_value: {
-          m_def: 'metainfo/nomad_material_processing.general/section_definitions/15',
+          m_def:
+            'metainfo/nomad_material_processing.general/section_definitions/15',
           element: 'Ag',
         },
       },
@@ -103,15 +109,17 @@ describe('serializeArchiveChanges', () => {
     vi.spyOn(metainfoUtils, 'getSectionDefinition').mockImplementation(() => {
       throw new Error('not found')
     })
-    ;(window as unknown as {nomadMetainfo?: Record<string, unknown>}).nomadMetainfo =
-      {}
+    ;(
+      window as unknown as {nomadMetainfo?: Record<string, unknown>}
+    ).nomadMetainfo = {}
 
     const changes = [
       {
         path: 'data/elemental_composition/2',
         action: 'upsert' as const,
         new_value: {
-          m_def: 'metainfo/nomad_material_processing.general/section_definitions/15',
+          m_def:
+            'metainfo/nomad_material_processing.general/section_definitions/15',
           m_def_id: 'nomad.datamodel.metainfo.basesections.v1.Dopant',
           element: 'Ag',
         },
@@ -136,8 +144,9 @@ describe('serializeArchiveChanges', () => {
     vi.spyOn(metainfoUtils, 'getSectionDefinition').mockImplementation(() => {
       throw new Error('not found')
     })
-    ;(window as unknown as {nomadMetainfo?: Record<string, unknown>}).nomadMetainfo =
-      {}
+    ;(
+      window as unknown as {nomadMetainfo?: Record<string, unknown>}
+    ).nomadMetainfo = {}
 
     const changes = [
       {
@@ -145,7 +154,8 @@ describe('serializeArchiveChanges', () => {
         action: 'upsert' as const,
         new_value: {
           m_def: {
-            m_ref: 'metainfo/nomad_material_processing.general/section_definitions/15',
+            m_ref:
+              'metainfo/nomad_material_processing.general/section_definitions/15',
             name: 'Dopant',
           },
           element: 'Am',

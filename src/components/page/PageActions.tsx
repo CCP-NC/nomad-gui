@@ -9,6 +9,8 @@ interface PageActionProps extends PropsWithChildren {
   title?: string | ReactNode
   /** Icon for the actions.*/
   icon?: ReactNode
+  /** Node rendered immediately after the title, e.g. an info button. */
+  titleAdornment?: ReactNode
   /** Primary actions shown on the left, e.g. create. */
   primaryActions?: ReactNode | ReactNode[]
   /** Search field. */
@@ -24,6 +26,7 @@ interface PageActionProps extends PropsWithChildren {
 export function PageActions({
   icon,
   title,
+  titleAdornment,
   search,
   primaryActions,
   secondaryActions,
@@ -66,6 +69,7 @@ export function PageActions({
             <Typography variant='h3' color='primary'>
               {title}
             </Typography>
+            {titleAdornment}
           </Box>
         )}
         <Box sx={{flexGrow: 1}} />

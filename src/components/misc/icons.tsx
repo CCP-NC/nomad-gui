@@ -170,6 +170,7 @@ const QuantityIcon = LooksOneOutlinedIcon
 const AssignDoiIcon = HistoryEduIcon
 const RemoveIcon = DeleteIcon
 const RepeatedSubSectionIcon = DataArrayIcon
+const SchemaIcon = InfoIcon
 const SectionIcon = DataObjectOutlinedIcon
 const SharedIcon = VisibilityIcon
 const SharedIcon2 = SupervisedUserCircleIcon
@@ -306,6 +307,7 @@ export {
   PublishIcon,
   QuantityIcon,
   RedoIcon,
+  SchemaIcon,
   RemoveIcon,
   RepeatedSubSectionIcon,
   ReplayIcon,

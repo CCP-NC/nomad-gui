@@ -1,20 +1,28 @@
-import {Box, IconButton, Skeleton, Theme, Typography} from '@mui/material'
+import {
+  Box,
+  IconButton,
+  Skeleton,
+  Theme,
+  Tooltip,
+  Typography,
+} from '@mui/material'
 import {Link, useNavigate, useParams} from '@tanstack/react-router'
-import {useCallback, useContext, useMemo} from 'react'
+import {useCallback, useContext, useMemo, useState} from 'react'
 import {atom, useRecoilState} from 'recoil'
 
 import {ApiContext} from '../../api/ApiContext'
 import {createArchiveRequest, getArchiveQuery} from '../../api/queries'
 import {MSectionRequest} from '../../models/graphRequestModels'
-import useArchive from '../archive/useArchive'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {SubSection as SubSectionDefinition} from '../../utils/metainfo'
 import {assert, splice} from '../../utils/utils'
+import {useSchemaDrawer} from '../archive/SchemaDrawerContext'
+import useArchive from '../archive/useArchive'
 import {ArchiveProperty, useArchiveProperty} from '../archive/useArchive'
 import useSubSectionPath from '../archive/useSubSectionPath'
 import {showArchiveProperty} from '../archive/utils'
 import {LayoutItem} from '../layout/Layout'
-import {AddCircleIcon, RemoveIcon} from '../misc/icons'
+import {AddCircleIcon, RemoveIcon, SchemaIcon} from '../misc/icons'
 import NavItem from '../navigation/NavItem'
 import {AbstractProperty, getLabel} from './PropertyEditor'
 
@@ -54,6 +62,8 @@ function SubSectionNavComponent({
     [archiveBasePath],
   )
   const expanded = expandedSections.has(sectionPath)
+  const [hovered, setHovered] = useState(false)
+  const schemaDrawer = useSchemaDrawer()
 
   const fetchExpandedSectionData = useCallback(
     async (archivePath: string) => {
@@ -146,6 +156,19 @@ function SubSectionNavComponent({
     })
   }, [expanded, fetchExpandedSectionData, sectionPath, setExpandedSections])
 
+  const schemaButton =
+    schemaDrawer && definition ? (
+      <Tooltip title='View subsection schema'>
+        <IconButton
+          size='small'
+          sx={{opacity: hovered ? 1 : 0, transition: 'opacity 0.15s'}}
+          onClick={() => schemaDrawer.openSchemaDrawer(definition)}
+        >
+          <SchemaIcon fontSize='small' />
+        </IconButton>
+      </Tooltip>
+    ) : null
+
   if (repeats) {
     assert(value === undefined || Array.isArray(value))
     const subSections = value || []
@@ -153,7 +176,10 @@ function SubSectionNavComponent({
     const empty = subSections.length === 0
 
     return (
-      <>
+      <Box
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+      >
         <NavItem
           disabled={empty}
           label={label}
@@ -169,16 +195,19 @@ function SubSectionNavComponent({
               : handleExpand
           }
           actions={
-            editable && (
-              <IconButton
-                size='small'
-                onClick={(event: React.MouseEvent<HTMLElement>) =>
-                  handleAdd(event, newSectionPath)
-                }
-              >
-                <AddCircleIcon />
-              </IconButton>
-            )
+            <>
+              {schemaButton}
+              {editable && (
+                <IconButton
+                  size='small'
+                  onClick={(event: React.MouseEvent<HTMLElement>) =>
+                    handleAdd(event, newSectionPath)
+                  }
+                >
+                  <AddCircleIcon />
+                </IconButton>
+              )}
+            </>
           }
         >
           {(forceExpand || expanded) && (
@@ -233,12 +262,15 @@ function SubSectionNavComponent({
             </Box>
           )}
         </NavItem>
-      </>
+      </Box>
     )
   }
 
   return (
-    <>
+    <Box
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
       <NavItem
         disabled={value === undefined}
         label={label}
@@ -248,24 +280,27 @@ function SubSectionNavComponent({
         to={getArchiveRoute(path)}
         variant='wide'
         actions={
-          editable &&
-          (value !== undefined ? (
-            <IconButton size='small' onClick={handleRemove}>
-              <RemoveIcon />
-            </IconButton>
-          ) : (
-            <IconButton
-              size='small'
-              onClick={(event: React.MouseEvent<HTMLButtonElement>) =>
-                handleAdd(event, sectionPath)
-              }
-            >
-              <AddCircleIcon />
-            </IconButton>
-          ))
+          <>
+            {schemaButton}
+            {editable &&
+              (value !== undefined ? (
+                <IconButton size='small' onClick={handleRemove}>
+                  <RemoveIcon />
+                </IconButton>
+              ) : (
+                <IconButton
+                  size='small'
+                  onClick={(event: React.MouseEvent<HTMLButtonElement>) =>
+                    handleAdd(event, sectionPath)
+                  }
+                >
+                  <AddCircleIcon />
+                </IconButton>
+              ))}
+          </>
         }
       />
-    </>
+    </Box>
   )
 }
 export type SubSectionNav = AbstractProperty & {

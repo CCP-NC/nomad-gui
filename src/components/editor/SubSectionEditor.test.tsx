@@ -198,14 +198,14 @@ describe('SubSectionEditor', async () => {
       name: 'Dopant',
       more: {label: 'Dopant'},
     }
-    vi.spyOn(metainfoUtils, 'getSectionDefinition').mockImplementation(
-      ((identifier: string) => {
-        if (identifier === '/definitions/subtype') {
-          return subtypeDefinition
-        }
-        return baseDefinition
-      }) as never,
-    )
+    vi.spyOn(metainfoUtils, 'getSectionDefinition').mockImplementation(((
+      identifier: string,
+    ) => {
+      if (identifier === '/definitions/subtype') {
+        return subtypeDefinition
+      }
+      return baseDefinition
+    }) as never)
     vi.spyOn(metainfoUtils, 'getInheritingSections').mockReturnValue([
       subtypeDefinition,
     ] as never)
@@ -219,9 +219,9 @@ describe('SubSectionEditor', async () => {
       />,
     )
 
-    expect(screen.getByRole('combobox', {name: 'Select a section'})).toHaveTextContent(
-      'Dopant',
-    )
+    expect(
+      screen.getByRole('combobox', {name: 'Select a section'}),
+    ).toHaveTextContent('Dopant')
   })
 
   it('does not render nested subsection controls for the root data section', async () => {

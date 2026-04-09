@@ -10,9 +10,14 @@ import {
 import {Link} from '@tanstack/react-router'
 import {useToggle} from 'react-use'
 
-import config from '../../config'
 import JsonViewer from '../../components/fileviewer/JsonViewer'
-import {DevIcon, ArrowForwardIcon, OpenInNewIcon, PinIcon} from '../../components/misc/icons'
+import {
+  ArrowForwardIcon,
+  DevIcon,
+  OpenInNewIcon,
+  PinIcon,
+} from '../../components/misc/icons'
+import config from '../../config'
 import {APIEntryPoint} from '../../models/configModels'
 
 function getApiUrl(prefix: string): string {

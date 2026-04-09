@@ -1,4 +1,4 @@
-import {Box, Divider, Typography} from '@mui/material'
+import {Box, Divider, IconButton, Tooltip, Typography} from '@mui/material'
 import {isNil} from 'lodash-es'
 import {useMemo} from 'react'
 
@@ -17,7 +17,9 @@ import QuantityEditor from '../editor/QuantityEditor'
 import SubSectionNavEditor from '../editor/SubSectionNavEditor'
 import {LayoutItem} from '../layout/Layout'
 import ErrorBoundary from '../misc/ErrorBoundary'
+import {SchemaIcon} from '../misc/icons'
 import PlotSectionFigure from '../plot/PlotSectionFigure'
+import {useSchemaDrawer} from './SchemaDrawerContext'
 import SectionProvider from './SectionProvider'
 
 type SubSectionProps = {
@@ -56,6 +58,7 @@ function Quantity({
   editable = false,
   divider = null,
 }: QuantityProps) {
+  const schemaDrawer = useSchemaDrawer()
   const layout = useMemo<LayoutItem>(
     () => ({
       type: 'quantity',
@@ -68,7 +71,29 @@ function Quantity({
   return (
     <>
       {divider}
-      <QuantityEditor layout={layout} />
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          '&:hover .quantity-schema-btn': {visibility: 'visible'},
+        }}
+      >
+        <Box sx={{flex: 1, minWidth: 0}}>
+          <QuantityEditor layout={layout} />
+        </Box>
+        {schemaDrawer && (
+          <Tooltip title='View quantity schema'>
+            <IconButton
+              className='quantity-schema-btn'
+              size='small'
+              sx={{visibility: 'hidden', ml: 0.5, flexShrink: 0}}
+              onClick={() => schemaDrawer.openSchemaDrawer(definition)}
+            >
+              <SchemaIcon fontSize='small' />
+            </IconButton>
+          </Tooltip>
+        )}
+      </Box>
     </>
   )
 }

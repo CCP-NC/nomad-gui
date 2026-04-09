@@ -184,7 +184,6 @@ export default function ProjectRecentActions({
                 ))}
               </Stack>
             )}
-
           </Box>
 
           <Divider />

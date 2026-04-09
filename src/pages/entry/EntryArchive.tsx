@@ -1,4 +1,4 @@
-import {Button, Card, CardContent, Tooltip} from '@mui/material'
+import {Button, Card, CardContent, IconButton, Tooltip} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {useNavigate, useParams} from '@tanstack/react-router'
 import {useCallback, useMemo} from 'react'
@@ -9,12 +9,16 @@ import EditRedo from '../../components/archive/EditRedo'
 import EditSave from '../../components/archive/EditSave'
 import EditUndo from '../../components/archive/EditUndo'
 import PreviewButton from '../../components/archive/PreviewButton'
+import {
+  SchemaDrawerProvider,
+  useSchemaDrawer,
+} from '../../components/archive/SchemaDrawerContext'
 import {useArchiveProperty} from '../../components/archive/useArchive'
 import {parseSectionPath} from '../../components/archive/utils'
 import SubSectionEditor from '../../components/editor/SubSectionEditor'
 import {LayoutItem} from '../../components/layout/Layout'
 import ErrorBoundary from '../../components/misc/ErrorBoundary'
-import {ArrowBackIcon, CodeIcon} from '../../components/misc/icons'
+import {ArrowBackIcon, CodeIcon, SchemaIcon} from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
@@ -23,7 +27,7 @@ import {MSectionResponse} from '../../models/graphResponseModels'
 import {Section} from '../../utils/metainfo'
 import useEntry from './EntryContext'
 
-export default function EntryArchive() {
+function EntryArchiveInner() {
   const api = useApi()
   const navigate = useNavigate()
   const {entryId, _splat: path} = useParams({strict: false})
@@ -34,6 +38,7 @@ export default function EntryArchive() {
   const {index, preview} = useEntry()
   const {value} = useArchiveProperty<MSectionResponse>(archivePath)
   const definition = value?.m_def as Section
+  const schemaDrawer = useSchemaDrawer()
 
   // An entry is only editable if the user has the permissions to write to it and the data
   // comes from an ArchiveParser. NOTE: Another alternative would be to recursively check
@@ -66,6 +71,19 @@ export default function EntryArchive() {
       <ErrorBoundary>
         <PageActions
           title={definition?.name}
+          titleAdornment={
+            definition &&
+            schemaDrawer && (
+              <Tooltip title='View section schema'>
+                <IconButton
+                  size='small'
+                  onClick={() => schemaDrawer.openSchemaDrawer(definition)}
+                >
+                  <SchemaIcon fontSize='small' />
+                </IconButton>
+              </Tooltip>
+            )
+          }
           secondaryActions={
             <>
               {writable && (
@@ -102,5 +120,13 @@ export default function EntryArchive() {
         </Card>
       </ErrorBoundary>
     </PageContent>
+  )
+}
+
+export default function EntryArchive() {
+  return (
+    <SchemaDrawerProvider>
+      <EntryArchiveInner />
+    </SchemaDrawerProvider>
   )
 }

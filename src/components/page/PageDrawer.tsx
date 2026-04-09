@@ -1,0 +1,68 @@
+import {Box, Divider, Drawer, IconButton, Typography} from '@mui/material'
+import {ReactNode} from 'react'
+
+import {CloseIcon} from '../misc/icons'
+
+type PageDrawerProps = {
+  open: boolean
+  onClose: () => void
+  title: ReactNode
+  titleIcon?: ReactNode
+  headerActions?: ReactNode
+  subHeader?: ReactNode
+  width?: number
+  children: ReactNode
+}
+
+export default function PageDrawer({
+  open,
+  onClose,
+  title,
+  titleIcon,
+  headerActions,
+  subHeader,
+  width = 500,
+  children,
+}: PageDrawerProps) {
+  return (
+    <Drawer
+      anchor='right'
+      open={open}
+      onClose={onClose}
+      slotProps={{
+        paper: {
+          sx: {
+            width: {xs: '100%', sm: width},
+            maxWidth: '100vw',
+            display: 'flex',
+            flexDirection: 'column',
+          },
+        },
+      }}
+    >
+      <Box sx={{display: 'flex', alignItems: 'center', px: 2.5, py: 1.5}}>
+        {titleIcon && (
+          <Box sx={{display: 'flex', alignItems: 'center', mr: 1}}>
+            {titleIcon}
+          </Box>
+        )}
+        <Box sx={{flex: 1, minWidth: 0}}>
+          {typeof title === 'string' ? (
+            <Typography variant='h5' sx={{fontWeight: 700}}>
+              {title}
+            </Typography>
+          ) : (
+            title
+          )}
+        </Box>
+        {headerActions}
+        <IconButton onClick={onClose} size='small' aria-label='Close drawer'>
+          <CloseIcon />
+        </IconButton>
+      </Box>
+      <Divider />
+      {subHeader}
+      <Box sx={{p: 2.5, overflowY: 'auto', flex: 1}}>{children}</Box>
+    </Drawer>
+  )
+}

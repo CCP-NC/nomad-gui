@@ -1,5 +1,3 @@
-import {useState} from 'react'
-
 import {
   Alert,
   Button,
@@ -13,6 +11,7 @@ import {
   Tooltip,
 } from '@mui/material'
 import {useNavigate} from '@tanstack/react-router'
+import {useState} from 'react'
 
 import {useStopAction} from '../../api/mutations'
 import {ActionSchema} from '../../hooks/useActions'
@@ -107,10 +106,17 @@ function ActionInstanceControls({
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setIsStopDialogOpen(false)} disabled={isPending}>
+          <Button
+            onClick={() => setIsStopDialogOpen(false)}
+            disabled={isPending}
+          >
             Cancel
           </Button>
-          <Button onClick={handleConfirmStop} color='error' disabled={isPending}>
+          <Button
+            onClick={handleConfirmStop}
+            color='error'
+            disabled={isPending}
+          >
             {isPending ? 'Stopping...' : 'Stop action'}
           </Button>
         </DialogActions>

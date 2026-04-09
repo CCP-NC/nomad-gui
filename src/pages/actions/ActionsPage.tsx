@@ -14,12 +14,8 @@ import ActionInstancePreviewDrawer from './ActionInstancePreviewDrawer'
 
 const ActionsPage = memo(function AppsPage() {
   const api = useApi()
-  const {
-    data,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  } = useSuspenseInfiniteQuery(getActionsInfiniteQuery(api))
+  const {data, fetchNextPage, hasNextPage, isFetchingNextPage} =
+    useSuspenseInfiniteQuery(getActionsInfiniteQuery(api))
 
   const [selectedActionInstanceId, setSelectedActionInstanceId] = useState<
     string | undefined

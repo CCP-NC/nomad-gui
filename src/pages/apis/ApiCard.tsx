@@ -1,8 +1,12 @@
-
 import InfoCard from '../../components/cards/InfoCard'
 import {ApiIcon} from '../../components/misc/icons'
 import {APIEntryPoint} from '../../models/configModels'
-import {ApiConfigAction, ApiOpenInNewTabAction, ApiPinAction, ApiViewAction} from './ApiActions'
+import {
+  ApiConfigAction,
+  ApiOpenInNewTabAction,
+  ApiPinAction,
+  ApiViewAction,
+} from './ApiActions'
 
 export type ApiCardProps = {
   api: APIEntryPoint
@@ -11,7 +15,6 @@ export type ApiCardProps = {
 }
 
 export default function ApiCard({api, pinned, onPin}: ApiCardProps) {
-
   return (
     <InfoCard
       title={api.name}
