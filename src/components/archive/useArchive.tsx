@@ -182,7 +182,11 @@ export function mergePreservingRicherFields(
 
   for (const [key, value] of Object.entries(incoming)) {
     if (isObjectRecord(merged[key]) && isObjectRecord(value)) {
-      merged[key] = mergePreservingRicherFields(merged[key], value, visitedPairs)
+      merged[key] = mergePreservingRicherFields(
+        merged[key],
+        value,
+        visitedPairs,
+      )
     } else {
       merged[key] = value
     }
@@ -248,6 +252,7 @@ export class Archive {
   elements: MultiMap<string, ArchivePropertyDispatch>
   changeListener: (() => void)[]
   archive: MSectionResponse
+  sourceArchive: MSectionResponse
   changeStack: ArchiveChangeWithOldValue[]
   redoStack: ArchiveChangeWithOldValue[]
   loading: boolean
@@ -260,6 +265,7 @@ export class Archive {
     this.elements = new MultiMap<string, ArchivePropertyDispatch>()
     this.changeListener = []
     this.archive = {}
+    this.sourceArchive = {}
     this.changeStack = []
     this.redoStack = []
     this.responsesWithReferencedArchives = new MultiMap()
@@ -538,6 +544,25 @@ export class Archive {
     // @ts-expect-error the full storage layout is not defined
     if (current?.[lastKey]?.m_value) current = current?.[lastKey]?.m_value
 
+    return current as T | undefined
+  }
+
+  /**
+   * Returns the raw API response value at the given path, without any
+   * internal processing (e.g. definition resolution).
+   */
+  getSourceValue<T = unknown>(path: string) {
+    let current: unknown = this.sourceArchive
+    if (path === '') {
+      return current as T
+    }
+    const keys = normalizeArchivePath(path)
+    for (const key of keys) {
+      if ((current as Record<string, unknown>)?.[key] === undefined) {
+        return undefined
+      }
+      current = (current as Record<string, unknown>)[key]
+    }
     return current as T | undefined
   }
 
@@ -955,11 +980,33 @@ export class Archive {
     }
   }
 
+  private mergeIntoSource(target: MSectionResponse, source: MSectionResponse) {
+    for (const [key, value] of Object.entries(source)) {
+      if (
+        isObjectRecord(value) &&
+        !Array.isArray(value) &&
+        isObjectRecord(target[key]) &&
+        !Array.isArray(target[key])
+      ) {
+        this.mergeIntoSource(
+          target[key] as MSectionResponse,
+          value as MSectionResponse,
+        )
+      } else {
+        target[key] = value
+      }
+    }
+  }
+
   commitUpdate(
     response: MSectionResponse,
     apiResponse: GraphResponse,
+    sourceResponse?: MSectionResponse,
   ): {changes: [string, unknown][]; conflicts: ArchiveChangeConflict[]} {
     assert(this.currentUpdateRequests, 'No update in progress')
+    if (sourceResponse) {
+      this.mergeIntoSource(this.sourceArchive, sourceResponse)
+    }
     const result = this.updateArchive(
       this.currentUpdateRequests,
       response,
@@ -1172,6 +1219,12 @@ export type ArchiveProperty<Type, DefinitionType extends Property> = {
   value?: Type
 
   /**
+   * The raw API response value at this path, without any internal
+   * processing (e.g. definition resolution).
+   */
+  source?: Type
+
+  /**
    * Will submit a value change to the archive. This will cause a re-render.
    */
   change: (action: 'upsert' | 'remove', value: Type, index?: number) => void
@@ -1268,6 +1321,7 @@ export function useArchiveProperty<T = unknown, D extends Property = Property>(
 
   return {
     ...propertyState,
+    source: archive.getSourceValue<T>(path),
     change,
     path,
     getDefinition,

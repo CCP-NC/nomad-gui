@@ -59,8 +59,15 @@ function EntryOverviewEditor({
         const response = await api.graph(request)
         const archiveResponse = (response.entries?.[entryId] as EntryResponse)
           .archive
+        const rawArchiveResponse = (
+          response.source?.entries?.[entryId] as EntryResponse
+        )?.archive as MSectionResponse | undefined
         archive.startUpdate(archiveRequest as MSectionRequest)
-        archive.commitUpdate(archiveResponse as MSectionResponse, response)
+        archive.commitUpdate(
+          archiveResponse as MSectionResponse,
+          response,
+          rawArchiveResponse,
+        )
       } catch (e) {
         setError(e as Error)
         archive.abortUpdate()

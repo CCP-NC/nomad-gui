@@ -1,7 +1,22 @@
-import {Button, Card, CardContent, IconButton, Tooltip} from '@mui/material'
+import {JsonViewer} from '@dataxpdtn/mui-json-viewer'
+import {
+  Box,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Divider,
+  IconButton,
+  Tooltip,
+  Typography,
+} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {useNavigate, useParams} from '@tanstack/react-router'
-import {useCallback, useMemo} from 'react'
+import {useCallback, useMemo, useState} from 'react'
 
 import {getArchiveQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
@@ -18,7 +33,12 @@ import {parseSectionPath} from '../../components/archive/utils'
 import SubSectionEditor from '../../components/editor/SubSectionEditor'
 import {LayoutItem} from '../../components/layout/Layout'
 import ErrorBoundary from '../../components/misc/ErrorBoundary'
-import {ArrowBackIcon, CodeIcon, SchemaIcon} from '../../components/misc/icons'
+import {
+  ArchiveIcon,
+  ArrowBackIcon,
+  CodeIcon,
+  SchemaIcon,
+} from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
@@ -36,9 +56,10 @@ function EntryArchiveInner() {
   const {canWrite} = usePermissions()
   const {isPage} = useSelect()
   const {index, preview} = useEntry()
-  const {value} = useArchiveProperty<MSectionResponse>(archivePath)
+  const {value, source} = useArchiveProperty<MSectionResponse>(archivePath)
   const definition = value?.m_def as Section
   const schemaDrawer = useSchemaDrawer()
+  const [jsonDialogOpen, setJsonDialogOpen] = useState(false)
 
   // An entry is only editable if the user has the permissions to write to it and the data
   // comes from an ArchiveParser. NOTE: Another alternative would be to recursively check
@@ -70,20 +91,8 @@ function EntryArchiveInner() {
     <PageContent>
       <ErrorBoundary>
         <PageActions
-          title={definition?.name}
-          titleAdornment={
-            definition &&
-            schemaDrawer && (
-              <Tooltip title='View section schema'>
-                <IconButton
-                  size='small'
-                  onClick={() => schemaDrawer.openSchemaDrawer(definition)}
-                >
-                  <SchemaIcon fontSize='small' />
-                </IconButton>
-              </Tooltip>
-            )
-          }
+          icon={<ArchiveIcon color='primary' />}
+          title='Entry Archive'
           secondaryActions={
             <>
               {writable && (
@@ -94,11 +103,6 @@ function EntryArchiveInner() {
                   <EditSave />
                 </>
               )}
-              <Tooltip title='View JSON'>
-                <Button variant='outlined'>
-                  <CodeIcon />
-                </Button>
-              </Tooltip>
               <Tooltip title='Go to parent section'>
                 <span>
                   <Button
@@ -114,10 +118,77 @@ function EntryArchiveInner() {
           }
         ></PageActions>
         <Card sx={{width: '100%'}}>
+          <CardHeader
+            sx={{py: 1, px: 2, '.MuiCardHeader-action': {alignSelf: 'center'}}}
+            title={<Typography variant='h2'>{definition?.name}</Typography>}
+            action={
+              <Box
+                sx={{
+                  display: 'flex',
+                  gap: 1,
+                  height: '100%',
+                }}
+              >
+                <Tooltip title='View JSON'>
+                  <IconButton
+                    size='small'
+                    onClick={() => setJsonDialogOpen(true)}
+                  >
+                    <CodeIcon />
+                  </IconButton>
+                </Tooltip>
+                {definition && schemaDrawer && (
+                  <Tooltip title='View section schema'>
+                    <IconButton
+                      size='small'
+                      onClick={() => schemaDrawer.openSchemaDrawer(definition)}
+                    >
+                      <SchemaIcon fontSize='small' />
+                    </IconButton>
+                  </Tooltip>
+                )}
+              </Box>
+            }
+          />
+          <Divider />
           <CardContent sx={{display: 'flex', flexDirection: 'column', gap: 2}}>
             <SubSectionEditor layout={layout} writable={writable && !preview} />
           </CardContent>
         </Card>
+        <Dialog
+          open={jsonDialogOpen}
+          onClose={() => setJsonDialogOpen(false)}
+          maxWidth='md'
+          fullWidth
+        >
+          <DialogTitle>JSON Source</DialogTitle>
+          <DialogContent>
+            <Box
+              component='pre'
+              sx={{
+                overflow: 'auto',
+                m: 0,
+                p: 1,
+                borderRadius: 1,
+                bgcolor: 'grey.100',
+                fontSize: '0.85rem',
+              }}
+            >
+              <Box
+                sx={{
+                  backgroundColor: 'theme.palette.background.highlight',
+                  borderRadius: 1.5,
+                  p: 1.5,
+                }}
+              >
+                <JsonViewer value={source} defaultInspectDepth={1} />
+              </Box>
+            </Box>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setJsonDialogOpen(false)}>Close</Button>
+          </DialogActions>
+        </Dialog>
       </ErrorBoundary>
     </PageContent>
   )

@@ -18,6 +18,10 @@ export type Config = {
   onUploadProgress?: (progressEvent: ProgressEvent) => void
 }
 
+export type GraphResponseWithSource = GraphResponse & {
+  source: GraphResponse
+}
+
 export type Api = {
   query(
     searchTarget: string,
@@ -51,7 +55,7 @@ export type Api = {
   graph(
     request: GraphRequest,
     config?: {noLoading?: boolean},
-  ): Promise<GraphResponse>
+  ): Promise<GraphResponseWithSource>
   appToken(expiresInS: number): Promise<AppToken>
 }
 

@@ -161,7 +161,7 @@ function SubSectionNavComponent({
       <Tooltip title='View subsection schema'>
         <IconButton
           size='small'
-          sx={{opacity: hovered ? 1 : 0, transition: 'opacity 0.15s'}}
+          sx={{opacity: hovered ? 1 : 0}}
           onClick={() => schemaDrawer.openSchemaDrawer(definition)}
         >
           <SchemaIcon fontSize='small' />

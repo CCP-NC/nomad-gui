@@ -15,7 +15,7 @@
           {
             "type": "material",
             "title": "Material",
-            "md": 7,
+            "md": 12,
             "sx": {"height": "650px"}
           }
         ]
@@ -31,7 +31,7 @@
             "property": "data",
             "editable": true,
             "title": "Data",
-            "lg": 10
+            "lg": 12
           }
         ]
       },

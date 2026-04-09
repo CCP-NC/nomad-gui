@@ -270,9 +270,11 @@ export function getArchiveQuery(api: Api, entryId: string, path?: string) {
       const archiveResponse = (response?.entries?.[entryId] as EntryResponse)
         ?.archive as EntryResponse
       const archiveRequest = request['archive'] as EntryResponse
+      const rawArchiveResponse = (response.source?.entries?.[entryId] as EntryResponse)
+        ?.archive as MSectionResponse | undefined
       try {
         archive.startUpdate(archiveRequest as MSectionRequest)
-        archive.commitUpdate(archiveResponse as MSectionResponse, response)
+        archive.commitUpdate(archiveResponse as MSectionResponse, response, rawArchiveResponse)
       } catch (e) {
         archive.abortUpdate()
         throw e

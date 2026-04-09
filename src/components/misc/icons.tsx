@@ -136,6 +136,7 @@ import {useTheme} from '@mui/material'
 
 // Renamed icons (sorted)
 const ActionsIcon = BoltIcon
+const ArchiveIcon = DataObjectOutlinedIcon
 const AnalyzeIcon = PieChartIcon
 const AppIcon = AppsIcon
 const ArrowBackIcon = ChevronLeftIcon
@@ -198,6 +199,7 @@ function ToggleColorModeIcon() {
 // Exports of renamed and original icons (sorted)
 export {
   ActionsIcon,
+  ArchiveIcon,
   AddCircleIcon,
   AddCircleOutlineIcon,
   AddIcon,

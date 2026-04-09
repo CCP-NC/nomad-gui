@@ -148,6 +148,7 @@ export default function ReorderableList({
   // Ref for the Popper anchor and instance
   const anchorRef = useRef<HTMLDivElement>(null)
   const popperRef = useRef<Instance>(null)
+  const skipClickAwayRef = useRef(false)
 
   // Fix to update popper position when anchor suddenly resizes (e.g. window goes
   // fullscreen). Without this the popper can end up in the wrong place.
@@ -163,8 +164,14 @@ export default function ReorderableList({
   }, [])
 
   // Close the popper on click-away, but not if the click is inside the anchor
+  // or on the actions (edit button). The skip flag is set on mousedown in the
+  // actions area, which fires before the click-away handler.
   const handleClickAway = useCallback(
     (event: Event) => {
+      if (skipClickAwayRef.current) {
+        skipClickAwayRef.current = false
+        return
+      }
       if (anchorRef.current?.contains(event.target as Node)) {
         return
       }
@@ -235,18 +242,30 @@ export default function ReorderableList({
     </ReorderableListContext.Provider>
   )
 
+  const handleActionsMouseDown = () => {
+    skipClickAwayRef.current = true
+  }
+
   const actions = (
     <>
       {isEditing && onClearAll && (
         <Tooltip title='Clear all'>
-          <IconButton size='small' onClick={onClearAll}>
+          <IconButton
+            size='small'
+            onClick={onClearAll}
+            onMouseDown={handleActionsMouseDown}
+          >
             <DeleteIcon fontSize='small' />
           </IconButton>
         </Tooltip>
       )}
       {editable && (
         <Tooltip title={isEditing ? 'Done' : 'Edit'}>
-          <IconButton size='small' onClick={handleEditToggle}>
+          <IconButton
+            size='small'
+            onClick={handleEditToggle}
+            onMouseDown={handleActionsMouseDown}
+          >
             {isEditing ? (
               <DoneIcon fontSize='small' />
             ) : (

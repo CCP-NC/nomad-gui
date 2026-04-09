@@ -5,7 +5,7 @@ import {useCallback, useEffect, useState} from 'react'
 import {getEntryQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
 import {
-  AppIcon,
+  ArchiveIcon,
   FormatListBulletedIcon,
   LogIcon,
 } from '../../components/misc/icons'
@@ -69,7 +69,7 @@ export default function EntryPage() {
             label='Overview'
             icon={<FormatListBulletedIcon />}
           />
-          <PageTab href={archivePath} label='Archive' icon={<AppIcon />} />
+          <PageTab href={archivePath} label='Archive' icon={<ArchiveIcon />} />
           <PageTab href={logsPath} label='Logs' icon={<LogIcon />} />
         </PageTabs>
         <Outlet />

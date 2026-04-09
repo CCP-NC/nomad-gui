@@ -234,10 +234,13 @@ export function ApiProvider({children}: React.PropsWithChildren) {
           effectiveSetLoading,
           user,
         )
+        const source = JSON.parse(JSON.stringify(response)) as GraphResponse
         resolveAllMDefs(response as JSONObject)
         removeInternalRefs(response as JSONObject)
 
-        return response as GraphResponse
+        return Object.assign(response as GraphResponse, {
+          source,
+        })
       },
       async appToken(expiresInS: number) {
         const response = await get(
