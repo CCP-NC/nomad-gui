@@ -1,10 +1,11 @@
 import {renderHook, waitFor} from '@testing-library/react'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
-import useFileContents from './useFileContents'
+import useFileContents, {useFileContentsBlob} from './useFileContents'
 
 const getMock = vi.fn()
-const apiMockInstance = {get: getMock}
+const streamMock = vi.fn()
+const apiMockInstance = {get: getMock, stream: streamMock}
 
 vi.mock('../../api/useApi', () => ({
   __esModule: true,
@@ -14,6 +15,7 @@ vi.mock('../../api/useApi', () => ({
 describe('useFileContents', () => {
   beforeEach(() => {
     getMock.mockReset()
+    streamMock.mockReset()
   })
 
   it('should return null initially', () => {
@@ -71,5 +73,28 @@ describe('useFileContents', () => {
     unmount()
 
     expect(abortSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('should fetch blob contents using api.stream', async () => {
+    const fileBlob = new Blob(['pdf'], {type: 'application/pdf'})
+    const filename = 'test.pdf'
+    streamMock.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      blob: vi.fn().mockResolvedValue(fileBlob),
+    } as unknown as Response)
+
+    const {result} = renderHook(() => useFileContentsBlob(filename))
+
+    await waitFor(() => {
+      expect(result.current.data).toBe(fileBlob)
+      expect(result.current.loading).toBe(false)
+    })
+
+    expect(streamMock).toHaveBeenCalledTimes(1)
+    const [calledPath, requestInit] = streamMock.mock.calls[0]
+    expect(calledPath).toBe(filename)
+    expect(requestInit?.headers?.Accept).toContain('application/octet-stream')
+    expect(getMock).not.toHaveBeenCalled()
   })
 })

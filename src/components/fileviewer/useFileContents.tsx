@@ -39,13 +39,28 @@ export function useFileContentsBase<T>(
 
     const getData = async () => {
       setLoading(true)
+      setError(null)
       try {
-        const axiosConfig =
-          responseMethod === 'blob'
-            ? {responseType: 'blob' as const, signal}
-            : {responseType: 'text' as const, signal}
+        let result: T | null = null
 
-        const result = await api.get<T>(file, axiosConfig, {noLoading: true})
+        if (responseMethod === 'blob') {
+          const response = await api.stream(file, {
+            signal,
+            headers: {
+              Accept: 'application/pdf,application/octet-stream;q=0.9,*/*;q=0.8',
+            },
+          })
+
+          if (!response.ok) {
+            throw new Error(`Failed to fetch file (${response.status})`)
+          }
+
+          result = (await response.blob()) as T
+        } else {
+          const axiosConfig = {responseType: 'text' as const, signal}
+          result = await api.get<T>(file, axiosConfig, {noLoading: true})
+        }
+
         setData(result ?? null)
       } catch (err) {
         if (

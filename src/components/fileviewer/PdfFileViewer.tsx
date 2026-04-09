@@ -1,13 +1,11 @@
 import {useTheme} from '@mui/material/styles'
 import {useLayoutEffect, useState} from 'react'
 import {Document, Page, pdfjs} from 'react-pdf'
+import pdfWorkerSrc from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 
 import {useFileContentsBlob} from './useFileContents'
 
-pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-  'pdfjs-dist/build/pdf.worker.min.js',
-  import.meta.url,
-).toString()
+pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerSrc
 
 interface PdfFileViewerProps {
   file: string | File | Blob | null
@@ -20,12 +18,17 @@ export default function PdfFileViewer({file}: PdfFileViewerProps) {
   const theme = useTheme()
   const defaultMaxWidth = theme.breakpoints.values.md
 
+  const isStringFile = typeof file === 'string'
+  const shouldBypassApiFetch =
+    isStringFile && /^(blob:|data:|\.\.?\/|\/static\/)/.test(file)
+
   const {data: blob, loading} = useFileContentsBlob(
-    typeof file === 'string' ? file : null,
+    isStringFile && !shouldBypassApiFetch ? file : null,
   )
 
   const documentFile = ((): File | Blob | string | null => {
     if (file && typeof file !== 'string') return file
+    if (isStringFile && shouldBypassApiFetch) return file
     if (blob) return blob
     return null
   })()
@@ -41,7 +44,7 @@ export default function PdfFileViewer({file}: PdfFileViewerProps) {
       {loading && <div style={{padding: 8}}>Loading PDF…</div>}
       {documentFile && (
         <Document
-          file={file}
+          file={documentFile}
           onLoadSuccess={({numPages}) => {
             setNumPages(numPages)
           }}
