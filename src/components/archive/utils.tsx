@@ -81,9 +81,18 @@ export function parseSectionPath(path: string) {
   return sections
 }
 
+function getMDefIdentifier(
+  mDef: MSectionResponse['m_def'],
+): string | undefined {
+  if (typeof mDef === 'string') {
+    return mDef
+  }
+  return mDef?.m_def_id || mDef?.m_def
+}
+
 /**
  * Converts local archive changes into the backend edit format, while normalizing
- * subsection type information (`m_def`) for polymorphic sections.
+ * subsection type information (`m_def`/`m_def_id`) for polymorphic sections.
  */
 export function serializeArchiveChanges(
   changes: ArchiveChangeWithOldValue[],
@@ -98,11 +107,17 @@ export function serializeArchiveChanges(
     // backend format. TODO: The backend currently only supports the name of the m_def:
     // the version is here dropped.
     if (newValue?.m_def) {
-      const backendMDef = newValue.m_def.m_def
-      const {name} = getSchemaNameAndVersion(backendMDef!)
-      apiChange.new_value = {
-        ...newValue,
-        m_def: name,
+      const identifier = getMDefIdentifier(newValue.m_def)
+
+      if (identifier) {
+        apiChange.new_value = {
+          ...newValue,
+          m_def: getSchemaNameAndVersion(identifier).name,
+        }
+        // If the identifier was already an ID, preserve it in m_def_id
+        if (identifier !== (newValue.m_def as {m_def?: string})?.m_def) {
+          ;(apiChange.new_value as MSectionResponse).m_def_id = identifier
+        }
       }
     }
 
@@ -112,4 +127,49 @@ export function serializeArchiveChanges(
 
     return apiChange
   })
+}
+
+/**
+ * Serializes a full archive object into a backend-compatible payload by
+ * normalizing runtime metainfo fields.
+ */
+export function serializeArchiveForBackend(
+  value: unknown,
+  seen: WeakSet<object> = new WeakSet(),
+): unknown {
+  if (value === null || value === undefined) {
+    return value
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => serializeArchiveForBackend(item, seen))
+  }
+  if (typeof value !== 'object') {
+    return value
+  }
+  if (seen.has(value)) {
+    return undefined
+  }
+  seen.add(value)
+
+  const input = value as Record<string, unknown>
+  const output: Record<string, unknown> = {}
+
+  const sectionValue = value as MSectionResponse
+  const identifier = getMDefIdentifier(sectionValue.m_def)
+
+  if (identifier) {
+    output.m_def = getSchemaNameAndVersion(identifier).name
+    if (identifier !== (sectionValue.m_def as {m_def?: string})?.m_def) {
+      output.m_def_id = identifier
+    }
+  }
+
+  for (const [key, child] of Object.entries(input)) {
+    if (key === 'm_def' || key === 'm_def_id' || key.startsWith('_')) {
+      continue
+    }
+    output[key] = serializeArchiveForBackend(child, seen)
+  }
+
+  return output
 }

@@ -1,9 +1,25 @@
 import {render, renderHook, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import {vi} from 'vitest'
 
+import {Api, ApiContext} from '../../api/ApiContext'
+import * as useEntry from '../../pages/entry/EntryContext'
 import {addDefinitions, mockArchive} from '../archive/archive.helper'
 import {useArchiveProperty} from '../archive/useArchive'
 import {Layout, LayoutItem} from '../layout/Layout'
+
+const mockShowError = vi.fn()
+const mockRefetchQueries = vi.fn().mockResolvedValue({})
+vi.mock('../snackbar/useSnackbar', () => ({
+  useSnackbar: () => ({
+    showError: mockShowError,
+  }),
+}))
+vi.mock('@tanstack/react-query', () => ({
+  useQueryClient: () => ({
+    refetchQueries: mockRefetchQueries,
+  }),
+}))
 
 describe('QuantityEditor', async () => {
   const layout: LayoutItem = {
@@ -57,5 +73,75 @@ describe('QuantityEditor', async () => {
       new_value: undefined,
       path: 'test_quantity',
     })
+  })
+
+  it('immediately submits ActionEditQuantity changes to the API', async () => {
+    const data = addDefinitions({
+      test_quantity: false,
+    })
+    const archive = mockArchive({data})
+    vi.spyOn(useEntry, 'default').mockReturnValue({
+      index: {
+        entry_id: 'entryId',
+        upload_id: 'uploadId',
+        mainfile: 'sample.archive.json',
+      },
+    } as unknown as useEntry.EntryContextProps)
+    const quantityDef = archive.getDefinition('test_quantity')?.[1] as {
+      m_annotations?: {eln?: Array<Record<string, unknown>>}
+    }
+    quantityDef.m_annotations = {
+      eln: [{component: 'ActionEditQuantity'}],
+    }
+
+    const put = vi.fn().mockResolvedValue({})
+    const mockApi = {put} as unknown as Api
+
+    render(
+      <ApiContext.Provider value={mockApi}>
+        <Layout layout={layout} />
+      </ApiContext.Provider>,
+    )
+
+    await userEvent.click(screen.getByRole('button', {name: 'Run Action'}))
+    expect(put).toHaveBeenCalledWith(
+      'uploads/uploadId/raw/?file_name=sample.archive.json&wait_for_processing=true',
+      expect.objectContaining({
+        m_def: 'some-ref',
+        test_quantity: true,
+      }),
+    )
+    expect(mockRefetchQueries).toHaveBeenCalledWith({
+      queryKey: ['archive', 'entryId'],
+    })
+    expect(archive.changeStack.length).toBe(0)
+  })
+
+  it('does not submit ActionEditQuantity without upload/mainfile context', async () => {
+    const data = addDefinitions({
+      test_quantity: false,
+    })
+    const archive = mockArchive({data})
+    const quantityDef = archive.getDefinition('test_quantity')?.[1] as {
+      m_annotations?: {eln?: Array<Record<string, unknown>>}
+    }
+    quantityDef.m_annotations = {
+      eln: [{component: 'ActionEditQuantity'}],
+    }
+
+    const put = vi.fn().mockResolvedValue({})
+    const mockApi = {put} as unknown as Api
+
+    render(
+      <ApiContext.Provider value={mockApi}>
+        <Layout layout={layout} />
+      </ApiContext.Provider>,
+    )
+
+    await userEvent.click(screen.getByRole('button', {name: 'Run Action'}))
+    expect(put).not.toHaveBeenCalled()
+    expect(mockRefetchQueries).not.toHaveBeenCalled()
+    expect(archive.changeStack.length).toBe(0)
+    expect(archive.archive.test_quantity).toBe(true)
   })
 })

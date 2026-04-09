@@ -11,6 +11,7 @@ import {DynamicContainerProps} from '../values/containers/ContainerProps'
 import {DynamicComponentSpec} from '../values/utils/dynamicComponents'
 import NoData from './NoData'
 import {AbstractProperty} from './PropertyEditor'
+import {useActionEditQuantitySave} from './useActionEditQuantity'
 
 const quantityHeight = 48
 
@@ -24,16 +25,45 @@ export type Quantity = AbstractProperty & {
    * wil be merged with the default one.
    */
   component?: DynamicComponentSpec
-} & Pick<
-    DynamicContainerProps,
-    | 'label'
-    | 'helperText'
-    | 'placeholder'
-    | 'editable'
-    | 'displayUnit'
-    | 'displayUnitLocked'
-    | 'direction'
+} & Partial<
+    Pick<
+      DynamicContainerProps,
+      | 'label'
+      | 'helperText'
+      | 'placeholder'
+      | 'editable'
+      | 'displayUnit'
+      | 'displayUnitLocked'
+      | 'direction'
+    >
   >
+
+function ActionQuantityValue({
+  change,
+  ...props
+}: {
+  change: (
+    action: 'upsert',
+    newValue: unknown,
+    index?: number,
+    skipChangeStack?: boolean,
+  ) => void
+} & React.ComponentProps<typeof QuantityValue>) {
+  const saveAction = useActionEditQuantitySave()
+
+  const handleChange = useCallback(
+    (newValue: unknown) => {
+      change('upsert', newValue, undefined, true)
+
+      saveAction().catch(() => {
+        // Error is handled by showError in the hook
+      })
+    },
+    [change, saveAction],
+  )
+
+  return <QuantityValue {...props} onChange={handleChange} />
+}
 
 /**
  * Renders a field with respect to the given quantity layout item. It provides the value
@@ -51,7 +81,7 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
     ...containerProps
   } = quantity
   const path = useSubSectionPath(property)
-  const {value, loading, change, getDefinition} = useArchiveProperty<
+  const {change, getDefinition, value, loading} = useArchiveProperty<
     unknown,
     QuantityDefinition
   >(path)
@@ -72,6 +102,9 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
     definition = undefined
   }
 
+  const isActionEditQuantity =
+    definition?.m_annotations?.eln?.[0]?.component === 'ActionEditQuantity'
+
   // The quantity definition is not available until the data (which holds the
   // m_def) is loaded. This means we cannot create a default component spec here
   // to compute the right skeleton height and have to render with a standard size.
@@ -88,17 +121,31 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
 
   let content
   if (definition) {
-    content = (
-      <QuantityValue
-        label={label}
-        definition={definition}
-        value={value as JSONValue}
-        placeholder={placeholder || 'no value'}
-        onChange={handleChange}
-        direction={direction}
-        {...containerProps}
-      />
-    )
+    if (isActionEditQuantity) {
+      content = (
+        <ActionQuantityValue
+          label={label}
+          definition={definition}
+          value={value as JSONValue}
+          placeholder={placeholder || 'no value'}
+          change={change}
+          direction={direction}
+          {...containerProps}
+        />
+      )
+    } else {
+      content = (
+        <QuantityValue
+          label={label}
+          definition={definition}
+          value={value as JSONValue}
+          placeholder={placeholder || 'no value'}
+          onChange={handleChange}
+          direction={direction}
+          {...containerProps}
+        />
+      )
+    }
   } else {
     content = (
       <Box sx={{width: '100%', height: quantityHeight}}>

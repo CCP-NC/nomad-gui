@@ -472,9 +472,14 @@ export class Archive {
     action: 'upsert' | 'remove',
     value: unknown,
     index?: number,
+    skipChangeStack?: boolean,
   ) {
     assert(!this.loading)
     const oldValue = this.applyAndDispatchValue(path, value)
+
+    if (skipChangeStack) {
+      return
+    }
 
     // Translate the change into an ArchiveChange and keep the change in
     // this.changes and this.changeStack
@@ -1322,7 +1327,12 @@ export type ArchiveProperty<Type, DefinitionType extends Property> = {
   /**
    * Will submit a value change to the archive. This will cause a re-render.
    */
-  change: (action: 'upsert' | 'remove', value: Type, index?: number) => void
+  change: (
+    action: 'upsert' | 'remove',
+    value: Type,
+    index?: number,
+    skipChangeStack?: boolean,
+  ) => void
 
   /**
    * True if the value is still loading or there is a running request
@@ -1399,8 +1409,13 @@ export function useArchiveProperty<T = unknown, D extends Property = Property>(
   }, [path, render, archive])
 
   const change = useCallback(
-    (action: 'upsert' | 'remove', value: T, index?: number) => {
-      archive.submitElementChange(path, action, value, index)
+    (
+      action: 'upsert' | 'remove',
+      value: T,
+      index?: number,
+      skipChangeStack?: boolean,
+    ) => {
+      archive.submitElementChange(path, action, value, index, skipChangeStack)
     },
     [path, archive],
   )

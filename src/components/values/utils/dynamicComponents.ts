@@ -21,6 +21,9 @@ import ContainerProps from '../containers/ContainerProps'
 import List, {DynamicListProps} from '../containers/List'
 import Matrix, {DynamicMatrixProps} from '../containers/Matrix'
 import Value, {DynamicValueProps} from '../containers/Value'
+import ActionButton, {
+  DynamicActionButtonProps,
+} from '../primitives/ActionButton'
 import Author, {AuthorProps} from '../primitives/Author'
 import Autocomplete, {AutocompleteProps} from '../primitives/Autocomplete'
 import Boolean, {DynamicBooleanProps} from '../primitives/Boolean'
@@ -46,8 +49,9 @@ import SectionReference, {
 } from '../primitives/SectionReference'
 import Text, {DynamicTextProps} from '../primitives/Text'
 
-// TODO: ActionEditQuantity, QueryEditQuantity
+// TODO: QueryEditQuantity
 export type ELNComponent =
+  | 'ActionEditQuantity'
   | 'StringEditQuantity'
   | 'URLEditQuantity'
   | 'EnumEditQuantity'
@@ -249,6 +253,12 @@ const elnComponentMapping: Record<
     props?: Record<string, unknown>,
   ) => Primitives | PrimitiveKey
 > = {
+  ActionEditQuantity: (type, props) => ({
+    ActionButton: {
+      buttonLabel: props?.label as string,
+      helpDescription: props?.description as string,
+    },
+  }),
   StringEditQuantity: () => 'Text',
   URLEditQuantity: () => 'Text',
   FileEditQuantity: () => 'FileReference',
@@ -304,10 +314,12 @@ function getPrimitiveOrPrimitiveKey(
     typeof eln === 'object' && eln !== null && 'component' in eln
       ? (eln.component as ELNComponent)
       : undefined
-  const props = eln?.props as Record<string, unknown>
-
   // Prioritizing user specified component types to that of the api response
   if (annotationCompSpec && elnComponentMapping[annotationCompSpec]) {
+    const props = {
+      ...(eln?.props as Record<string, unknown>),
+      ...(eln as Record<string, unknown>),
+    }
     return elnComponentMapping[annotationCompSpec](type, props)
   }
 
@@ -493,6 +505,7 @@ export function getValidate<Value>(
 }
 
 const primitiveComponents = {
+  ActionButton,
   Text,
   RichText,
   Link,
@@ -536,6 +549,7 @@ export type Actions = Partial<{
 }>
 
 export type Primitives = Partial<{
+  ActionButton: DynamicActionButtonProps & DynamicValueProps
   Text: DynamicTextProps & DynamicValueProps
   Numeral: DynamicNumeralProps & DynamicValueProps
   Boolean: DynamicBooleanProps & DynamicValueProps

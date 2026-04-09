@@ -122,6 +122,22 @@ describe('createDynamicComponentSpec', () => {
     },
   )
 
+  it('maps ActionEditQuantity to ActionButton primitive', () => {
+    const spec = createDynamicComponentSpec({
+      m_def: quantityMDef,
+      shape: [],
+      name: 'trigger_action',
+      type: {type_kind: 'python', type_data: 'bool'},
+      m_annotations: {
+        eln: [{component: 'ActionEditQuantity'}],
+      },
+    } satisfies Quantity).component
+
+    expect(Object.keys(spec.Value?.valueComponent as Primitives)[0]).toBe(
+      'ActionButton',
+    )
+  })
+
   it('throws for unknown type kind', () => {
     expect(
       () =>
