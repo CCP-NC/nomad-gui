@@ -9,11 +9,9 @@ import rehypeToc from 'rehype-toc'
 import remarkFrontmatter from 'remark-frontmatter'
 import remarkGfm from 'remark-gfm'
 import {Plugin} from 'unified'
-import checker from 'vite-plugin-checker'
 import eslintPlugin from 'vite-plugin-eslint2'
 import {viteStaticCopy} from 'vite-plugin-static-copy'
 import svgrPlugin from 'vite-plugin-svgr'
-import viteTsconfigPaths from 'vite-tsconfig-paths'
 import {configDefaults, defineConfig} from 'vitest/config'
 
 import {rehypePost, remarkLoadContent} from './src/dev/mdx/plugins'
@@ -54,53 +52,53 @@ export default defineConfig((env) => ({
       eslintPlugin({
         exclude: ['/virtual:/**', 'node_modules/**'],
       }),
-    env.mode !== 'test' &&
-      checker({
-        overlay: {initialIsOpen: false, position: 'tr'},
-        typescript: true,
-        eslint: {
-          lintCommand: 'eslint "./src/**/*.{ts,tsx}"',
-          useFlatConfig: true,
-        },
-      }),
     viteStaticCopy({
       targets: [
         {src: cMapsDir, dest: ''},
         {src: standardFontsDir, dest: ''},
       ],
     }),
-    viteTsconfigPaths(),
     svgrPlugin(),
   ],
   resolve: {
     extensions: ['.js', '.jsx', '.ts', '.tsx', '.json'],
+    tsconfigPaths: true,
   },
   server: {
     port: 3000,
-  },
-  esbuild: {
-    target: 'es2022',
   },
   build: {
     target: 'es2022',
     outDir: 'build',
     // This should be lowered once we have a better way to handle large chunks
     chunkSizeWarningLimit: 8000,
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks: {
-          'rehype-prism-plus': ['rehype-prism-plus'],
-          'material-react-table': ['material-react-table'],
-          'react-pdf': ['react-pdf'],
-          msw: ['msw'],
-          'plotly.js-dist-min': ['plotly.js-dist-min'],
+        codeSplitting: {
+          groups: [
+            {
+              name: 'rehype-prism-plus',
+              test: /[\\/]node_modules[\\/]rehype-prism-plus[\\/]/,
+            },
+            {
+              name: 'material-react-table',
+              test: /[\\/]node_modules[\\/]material-react-table[\\/]/,
+            },
+            {
+              name: 'react-pdf',
+              test: /[\\/]node_modules[\\/]react-pdf[\\/]/,
+            },
+            {
+              name: 'msw',
+              test: /[\\/]node_modules[\\/]msw[\\/]/,
+            },
+            {
+              name: 'plotly.js-dist-min',
+              test: /[\\/]node_modules[\\/]plotly.js-dist-min[\\/]/,
+            },
+          ],
         },
       },
-    },
-  },
-  optimizeDeps: {
-    esbuildOptions: {
-      target: 'esnext',
     },
   },
   test: {
