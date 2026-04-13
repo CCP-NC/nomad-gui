@@ -1,12 +1,11 @@
-import {Outlet, getRouterContext, useMatches} from '@tanstack/react-router'
-import cloneDeep from 'lodash-es/cloneDeep'
 import {
-  ReactNode,
-  createContext,
-  useContext,
-  useLayoutEffect,
-  useState,
-} from 'react'
+  Outlet,
+  RouterContextProvider,
+  useMatches,
+  useRouter,
+} from '@tanstack/react-router'
+import cloneDeep from 'lodash-es/cloneDeep'
+import {ReactNode, createContext, useLayoutEffect, useState} from 'react'
 
 /**
  * A wrapper around the TanStack Router Outlet that keeps certain routes mounted in the
@@ -37,8 +36,7 @@ const KeepAliveContext = createContext<KeepAliveContextType>({
 
 export function KeepAliveOutlet() {
   const matches = useMatches()
-  const RouterContext = getRouterContext()
-  const routerContextValue = useContext(RouterContext)
+  const router = useRouter()
   const [cachedPages, setCachedPages] = useState<Record<string, CachedPage>>({})
 
   const currentMatch = matches[matches.length - 1]
@@ -52,28 +50,21 @@ export function KeepAliveOutlet() {
   // Without useLayoutEffect, there is a flash of unmounted content
   useLayoutEffect(() => {
     if (keepAlive && matchKey && !cachedPages[matchKey]) {
-      // Clone the router context to preserve state
-      const frozenContext = cloneDeep(routerContextValue)
+      // Clone the router instance to preserve state for the cached route tree
+      const frozenRouter = cloneDeep(router)
       setCachedPages((prev) => ({
         ...prev,
         [matchKey]: {
           element: (
-            <RouterContext.Provider value={frozenContext}>
+            <RouterContextProvider router={frozenRouter}>
               <Outlet />
-            </RouterContext.Provider>
+            </RouterContextProvider>
           ),
           matchId: currentMatch.id,
         },
       }))
     }
-  }, [
-    matchKey,
-    keepAlive,
-    cachedPages,
-    routerContextValue,
-    RouterContext,
-    currentMatch?.id,
-  ])
+  }, [matchKey, keepAlive, cachedPages, router, currentMatch?.id])
 
   return (
     <KeepAliveContext.Provider value={{cachedPages}}>
