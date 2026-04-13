@@ -75,7 +75,7 @@ export function getProjectsQuery(api: Api, search: ProjectsSearch) {
 export function getProjectQuery(
   api: Api,
   projectId: string,
-  noLoading: boolean = false,
+  noLoading: boolean = true,
 ) {
   return {
     queryKey: ['project', projectId],
@@ -131,6 +131,7 @@ export function getProjectFilesQuery(
   // 'full-tree': Will fetch the root and each node up to the target path
   // 'only-current-path': Only will fetch the target path
   mode: 'full-tree' | 'only-current-path',
+  noLoading: boolean = false,
 ) {
   const segments = path ? path.split('/').filter(Boolean) : []
 
@@ -177,13 +178,16 @@ export function getProjectFilesQuery(
     queryKey: ['project', projectId, 'files', path, search, mode],
     staleTime: shortStaleTime,
     queryFn: () =>
-      api.graph({
-        uploads: {
-          [projectId]: {
-            files: request,
+      api.graph(
+        {
+          uploads: {
+            [projectId]: {
+              files: request,
+            },
           },
         },
-      }),
+        {noLoading},
+      ),
     select: (data: GraphResponse) => {
       let files = (data?.uploads?.[projectId] as ProjectResponse).files!
       for (const segment of segments) {
@@ -270,11 +274,16 @@ export function getArchiveQuery(api: Api, entryId: string, path?: string) {
       const archiveResponse = (response?.entries?.[entryId] as EntryResponse)
         ?.archive as EntryResponse
       const archiveRequest = request['archive'] as EntryResponse
-      const rawArchiveResponse = (response.source?.entries?.[entryId] as EntryResponse)
-        ?.archive as MSectionResponse | undefined
+      const rawArchiveResponse = (
+        response.source?.entries?.[entryId] as EntryResponse
+      )?.archive as MSectionResponse | undefined
       try {
         archive.startUpdate(archiveRequest as MSectionRequest)
-        archive.commitUpdate(archiveResponse as MSectionResponse, response, rawArchiveResponse)
+        archive.commitUpdate(
+          archiveResponse as MSectionResponse,
+          response,
+          rawArchiveResponse,
+        )
       } catch (e) {
         archive.abortUpdate()
         throw e

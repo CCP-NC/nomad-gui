@@ -1,5 +1,6 @@
-import {useSuspenseQuery} from '@tanstack/react-query'
-import {useEffect, useLayoutEffect, useState} from 'react'
+import {useQueryClient, useSuspenseQuery} from '@tanstack/react-query'
+import {useParams, useSearch} from '@tanstack/react-router'
+import {useEffect} from 'react'
 
 import {getProjectQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
@@ -18,16 +19,27 @@ import ProjectProcessingActions from '../../components/project/ProjectProcessing
 import {KeepAliveOutlet} from '../../components/routing/KeepAliveOutlet'
 import useRecent from '../../components/userStorage/useUserStorageRecent'
 import usePermissions from '../../hooks/usePermissions'
+import {UploadResponse} from '../../models/graphResponseModels'
 import {Route as projectRoute} from '../../routes/projects/$projectId'
 
 export default function ProjectPage() {
   const api = useApi()
   const {pageVariant} = useSelect()
+  const client = useQueryClient()
   const {projectId} = projectRoute.useParams()
-  const [processRunning, setProcessRunning] = useState<boolean>(false)
+  const filesRouteData = useParams({
+    // This looks hardcoded but it has proper type check provided
+    // by tanstack
+    from: '/projects/$projectId/files/$',
+    shouldThrow: false,
+  })
+  const search = useSearch({
+    from: '/projects/$projectId/files/$',
+    shouldThrow: false,
+  })
+  const currentFilesPath = filesRouteData?._splat || ''
   const {data} = useSuspenseQuery({
     ...getProjectQuery(api!, projectId, true),
-    refetchInterval: processRunning ? 2000 : false,
   })
   const {canWrite} = usePermissions()
   const {
@@ -56,10 +68,38 @@ export default function ProjectPage() {
     })
   }, [add, projectId, upload_name, basePath])
 
-  // Set the loading state based on response
-  useLayoutEffect(() => {
-    setProcessRunning(process_status === 'PENDING')
-  }, [process_status])
+  // Poll the project data if the project is still processing
+  useEffect(() => {
+    if (process_status !== 'PENDING') return
+
+    // This variable is used to stop the polling when the component unmounts
+    let active = true
+
+    const poll = async () => {
+      while (active) {
+        try {
+          const result = await client.fetchQuery({
+            ...getProjectQuery(api, projectId, true),
+            // Prevents from getting a cached result
+            staleTime: 0,
+          })
+          const project = result.uploads?.[projectId] as UploadResponse
+          client.invalidateQueries({queryKey: ['project', projectId, 'files']})
+          if (project?.process_status !== 'PENDING') break
+        } catch {
+          break
+        }
+        // Wait 2s before next poll
+        await new Promise((resolve) => setTimeout(resolve, 2000))
+      }
+    }
+
+    poll()
+
+    return () => {
+      active = false
+    }
+  }, [process_status, projectId, client, api, currentFilesPath, search])
 
   return (
     <Page variant={pageVariant}>
@@ -68,7 +108,7 @@ export default function ProjectPage() {
         value={upload_name || projectId}
         actions={
           <ProjectProcessingActions
-            processRunning={processRunning}
+            processRunning={process_status === 'PENDING'}
             processInfo={{
               process_status: process_status,
               last_status_message: last_status_message,
