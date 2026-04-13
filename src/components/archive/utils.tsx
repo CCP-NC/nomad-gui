@@ -1,5 +1,10 @@
 import {isArray, isEmpty, isNil, isPlainObject} from 'lodash-es'
 
+import {ArchiveEditParams} from '../../api/mutations'
+import {MSectionResponse} from '../../models/graphResponseModels'
+import {getSchemaNameAndVersion} from '../editor/utils'
+import {ArchiveChangeWithOldValue} from './useArchive'
+
 /**
  * Determines whether an archive property should be displayed.
  *
@@ -74,4 +79,37 @@ export function parseSectionPath(path: string) {
     })
   }
   return sections
+}
+
+/**
+ * Converts local archive changes into the backend edit format, while normalizing
+ * subsection type information (`m_def`) for polymorphic sections.
+ */
+export function serializeArchiveChanges(
+  changes: ArchiveChangeWithOldValue[],
+): ArchiveEditParams[] {
+  return changes.map((change) => {
+    const apiChange = {
+      ...change,
+    }
+    const newValue = change.new_value as MSectionResponse
+
+    // If the changes contains a new value with m_def, we need to convert it to the
+    // backend format. TODO: The backend currently only supports the name of the m_def:
+    // the version is here dropped.
+    if (newValue?.m_def) {
+      const backendMDef = newValue.m_def.m_def
+      const {name} = getSchemaNameAndVersion(backendMDef!)
+      apiChange.new_value = {
+        ...newValue,
+        m_def: name,
+      }
+    }
+
+    if ('oldValue' in apiChange) {
+      delete apiChange.oldValue
+    }
+
+    return apiChange
+  })
 }

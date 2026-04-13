@@ -48,44 +48,6 @@ export function mockArchive({
 }
 
 /**
- * A mock for the `useDataForRoute` hook that returns the given `mockedData`.
- * It mimicks the one render with `loading` and one with the new data behavior.
- * The `withLoading` parameter can be used to skip the second step and
- * make it always return without data and `loading` set to `true`.
- */
-// export function mockDataForRoute<Response>(
-//   mockedData: Response,
-//   withLoading: boolean = false,
-// ) {
-//   function useDataForRouteMocked({
-//     onFetch,
-//   }: useDataForRoute.UseDataForRouteParams<
-//     unknown,
-//     Response
-//   >): UseDataResult<Response> {
-//     const [data, setData] = useState<Response | undefined>(undefined)
-//     useEffect(() => {
-//       if (withLoading) {
-//         return
-//       }
-//       onFetch?.(mockedData as DefaultToObject<Response>, {})
-//       setData(mockedData)
-//     }, [setData, onFetch])
-//     return {
-//       data: data as DefaultToObject<Response>,
-//       loading: data === undefined,
-//       fetch: vi.fn(),
-//     }
-//   }
-
-//   vi.spyOn(useDataForRoute, 'default').mockImplementation(
-//     useDataForRouteMocked as (
-//       args: useDataForRoute.UseDataForRouteParams,
-//     ) => UseDataResult<unknown>,
-//   )
-// }
-
-/**
  * Recursively adds `m_def`s to the given response. Based on the data
  * in the response it will guess the correct definitions.
  * NOTE: this only works if all quantities are strings or numbers.
@@ -128,6 +90,7 @@ export function addDefinitions(
             .map((item, index) => visit(item, `${childPath}/${index}`))
           all_sub_sections[key] = {
             m_def: subSectionMDef,
+            m_type: 'sub_section',
             name: key,
             repeats: true,
             sub_section: sectionDefs[0] || 'some-ref',
@@ -136,6 +99,7 @@ export function addDefinitions(
           // list quantity
           all_quantities[key] = {
             m_def: quantityMDef,
+            m_type: 'quantity',
             name: key,
             type: {
               type_kind: 'python',
@@ -149,6 +113,7 @@ export function addDefinitions(
         const sectionDef = visit(value as MSectionResponse, childPath)
         all_sub_sections[key] = {
           m_def: subSectionMDef,
+          m_type: 'sub_section',
           name: key,
           repeats: false,
           sub_section: sectionDef,
@@ -157,6 +122,7 @@ export function addDefinitions(
         // quantity
         all_quantities[key] = {
           m_def: quantityMDef,
+          m_type: 'quantity',
           name: key,
           type: {
             type_kind: 'python',
@@ -169,7 +135,7 @@ export function addDefinitions(
 
     const sectionDef = {
       name: 'Unknown',
-      m_ref: 'some-ref',
+      m_def: 'some-ref',
       m_raw: {},
       all_properties: {
         ...all_quantities,

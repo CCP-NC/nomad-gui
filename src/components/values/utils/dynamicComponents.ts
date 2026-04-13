@@ -349,7 +349,7 @@ function getPrimitiveOrPrimitiveKey(
   if (type.type_kind === 'reference') {
     return {
       SectionReference: {
-        sectionDefinition: type.type_data.m_ref,
+        sectionDefinition: type.type_data.m_def,
       },
     }
   }

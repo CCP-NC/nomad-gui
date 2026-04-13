@@ -1,8 +1,9 @@
-import {Button, Stack, Tooltip} from '@mui/material'
+import {Stack, Tooltip} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 
 import {getProjectFilesQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
+import CreateEntryButton from '../../components/archive/CreateEntryButton'
 import {FileIcon} from '../../components/misc/icons'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
@@ -65,9 +66,7 @@ export default function ProjectOverview() {
                 rawFileUrl={rawFileUrl}
                 disabled={!canWrite}
               />
-              <Button variant='contained' disabled={!canWrite} color='primary'>
-                New Entry
-              </Button>
+              <CreateEntryButton projectId={projectId} disabled={!canWrite} />
             </>
           }
           secondaryActions={

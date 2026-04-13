@@ -6,6 +6,7 @@ import {SubSection} from './SubSectionEditor'
 import {
   calculateRequestFromLayout,
   compileLayout,
+  getSchemaNameAndVersion,
   mergeRequests,
   sectionRequest,
   sectionRequestContainer,
@@ -373,5 +374,47 @@ describe('compileLayout', () => {
         },
       ],
     })
+  })
+})
+
+describe('getSchemaNameAndVersion', () => {
+  it('parses name and version', () => {
+    expect(getSchemaNameAndVersion('mySchema@1.0')).toEqual({
+      name: 'mySchema',
+      version: '1.0',
+    })
+  })
+
+  it('returns undefined version when no @ is present', () => {
+    expect(getSchemaNameAndVersion('mySchema')).toEqual({
+      name: 'mySchema',
+      version: undefined,
+    })
+  })
+
+  it('returns empty version when version part is empty', () => {
+    expect(getSchemaNameAndVersion('mySchema@')).toEqual({
+      name: 'mySchema',
+      version: '',
+    })
+  })
+
+  it('uses only the first @ as the separator', () => {
+    expect(getSchemaNameAndVersion('my@Schema@2.0')).toEqual({
+      name: 'my',
+      version: 'Schema@2.0',
+    })
+  })
+
+  it('throws on empty string', () => {
+    expect(() => getSchemaNameAndVersion('')).toThrow(
+      'Schema identifier must not be empty',
+    )
+  })
+
+  it('throws when name is empty (starts with @)', () => {
+    expect(() => getSchemaNameAndVersion('@1.0')).toThrow(
+      'Schema identifier "@1.0" has an empty name',
+    )
   })
 })

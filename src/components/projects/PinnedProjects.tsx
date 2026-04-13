@@ -1,6 +1,6 @@
 import PinnedItems from '../navigation/PinnedItems'
 import {useUserStoragePinned} from '../userStorage/useUserStoragePinned'
-import PinnedProject, {PinnedProjectProps} from './ProjectItem'
+import PinnedProject, {PinnedProjectProps} from './PinnedProject'
 
 /**
  * A reusable component that displays pinned projects.

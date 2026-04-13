@@ -51,7 +51,7 @@ describe('SubSectionTableEditor', async () => {
         test_subsection: [],
         m_def: {
           name: 'Root',
-          m_ref: 'root',
+          m_def: 'root',
           m_raw: {},
           m_annotations: {},
           m_resolved: true,
@@ -66,7 +66,7 @@ describe('SubSectionTableEditor', async () => {
               repeats: true,
               sub_section: {
                 name: 'TestSubSection',
-                m_ref: 'subsection',
+                m_def: 'subsection',
                 m_raw: {},
                 m_annotations: {},
                 m_resolved: true,
@@ -126,7 +126,7 @@ describe('SubSectionTableEditor', async () => {
               repeats: true,
               sub_section: {
                 name: 'TestSubSection',
-                m_ref: 'subsection',
+                m_def: 'subsection',
                 m_raw: {},
                 m_annotations: {},
                 m_resolved: true,
@@ -186,7 +186,7 @@ describe('SubSectionTableEditor', async () => {
               repeats: true,
               sub_section: {
                 name: 'TestSubSection',
-                m_ref: 'subsection',
+                m_def: 'subsection',
                 m_raw: {},
                 m_annotations: {},
                 m_resolved: true,
@@ -326,7 +326,7 @@ describe('SubSectionTableEditor', async () => {
   it('prompts for subtype when adding a polymorphic repeated subsection row', async () => {
     const archive = mockData()
     const baseDefinition = {
-      m_ref: '/definitions/base',
+      m_def: '/definitions/base',
       name: 'BaseSection',
       all_properties: {
         quantity: {
@@ -345,7 +345,7 @@ describe('SubSectionTableEditor', async () => {
     }
     const subtypeDefinition = {
       ...baseDefinition,
-      m_ref: '/definitions/subtype',
+      m_def: '/definitions/subtype',
       name: 'SubtypeSection',
       more: {label: 'Subtype section'},
     }
@@ -370,7 +370,7 @@ describe('SubSectionTableEditor', async () => {
       action: 'upsert',
       path: 'test_subsection/1',
       new_value: expect.objectContaining({
-        m_def: expect.objectContaining({m_ref: '/definitions/subtype'}),
+        m_def: expect.objectContaining({m_def: '/definitions/subtype'}),
       }),
     })
   })

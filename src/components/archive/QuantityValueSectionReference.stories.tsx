@@ -106,7 +106,7 @@ function createSectionReference(
   const {
     name = 'section_reference_field',
     shape = [],
-    referenceType = {m_ref: '/packages/0/section_definitions/0'},
+    referenceType = {m_def: '/packages/0/section_definitions/0'},
   } = options
 
   const sectionReferenceType = {

@@ -14,7 +14,7 @@ import SchemaDrawer from './SchemaDrawer'
 const mockSection: Section = {
   m_raw: {} as never,
   m_resolved: true,
-  m_ref: 'nomad.datamodel.Run',
+  m_def: 'nomad.datamodel.Run',
   name: 'Run',
   base_sections: [],
   quantities: [],

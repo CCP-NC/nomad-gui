@@ -1,7 +1,7 @@
 import {
   Box,
   FormControl,
-  FormHelperText,
+  FormLabel,
   MenuItem,
   Skeleton,
   TextField,
@@ -9,12 +9,11 @@ import {
 } from '@mui/material'
 import {useMemo} from 'react'
 
-import {MDefResponse, MSectionResponse} from '../../models/graphResponseModels'
+import {MSectionResponse} from '../../models/graphResponseModels'
 import {
   Section as SectionDefinition,
   SubSection as SubSectionDefinition,
   getInheritingSections,
-  getSectionDefinition,
 } from '../../utils/metainfo'
 import SubSectionValue from '../archive/SubSectionValue'
 import {useArchiveProperty} from '../archive/useArchive'
@@ -26,53 +25,12 @@ export type SubSection = AbstractItem & {
   property: string
 }
 
-function hasRenderableProperties(definition: SectionDefinition | undefined) {
-  return !!definition && Object.keys(definition.all_properties || {}).length > 0
-}
-
 function getDefinitionChoiceLabel(section: SectionDefinition) {
   const displaySection = section as SectionDefinition & {
     more?: {label?: string}
     label?: string
   }
   return displaySection.more?.label || displaySection.label || section.name
-}
-
-/**
- * Finds the best matching choice for a runtime/base definition by preferring
- * stable metainfo refs and falling back to section name matching.
- */
-function getDefinitionChoiceMatch(
-  choices: SectionDefinition[],
-  target?: SectionDefinition,
-) {
-  if (!target) {
-    return undefined
-  }
-
-  const byRef = target.m_ref
-    ? choices.find((choice) => choice.m_ref === target.m_ref)
-    : undefined
-  if (byRef) {
-    return byRef
-  }
-
-  return choices.find((choice) => choice.name === target.name)
-}
-
-function createSubSectionPayload(
-  baseDefinition: SectionDefinition,
-  selectedDefinition: SectionDefinition,
-) {
-  const definitionId = (
-    selectedDefinition as {m_raw?: {definition_id?: string}}
-  )?.m_raw?.definition_id
-  return baseDefinition.m_ref === selectedDefinition.m_ref
-    ? ({} as MSectionResponse)
-    : ({
-        m_def: selectedDefinition,
-        ...(definitionId ? {m_def_id: definitionId} : {}),
-      } as MSectionResponse)
 }
 
 function isEffectivelyEmptySection(value: MSectionResponse | undefined) {
@@ -82,34 +40,6 @@ function isEffectivelyEmptySection(value: MSectionResponse | undefined) {
   return Object.keys(value).every((key) =>
     ['m_def', 'm_def_id', 'm_request'].includes(key),
   )
-}
-
-function resolveRuntimeDefinition(
-  runtimeMDef: MSectionResponse['m_def'] | undefined,
-): SectionDefinition | undefined {
-  if (!runtimeMDef) {
-    return undefined
-  }
-  if (typeof runtimeMDef === 'string') {
-    return getSectionDefinition(runtimeMDef)
-  }
-
-  const definition = runtimeMDef as SectionDefinition
-  if (hasRenderableProperties(definition)) {
-    return definition
-  }
-
-  const runtimeDef = runtimeMDef as MDefResponse
-  const runtimeIdentifier =
-    definition.m_ref ||
-    runtimeDef.m_def_id ||
-    (typeof runtimeDef.m_def === 'string' ? runtimeDef.m_def : undefined)
-
-  if (!runtimeIdentifier) {
-    return definition
-  }
-
-  return getSectionDefinition(runtimeIdentifier)
 }
 
 /**
@@ -140,47 +70,31 @@ export default function SubSectionEditor({
   } catch {
     propertyDefinition = undefined
   }
+
+  // This is the definition that is specified in the schema
   const baseDefinition = propertyDefinition?.sub_section as
     | SectionDefinition
     | undefined
-  const runtimeDefinition = useMemo(
-    () => resolveRuntimeDefinition(sectionValue?.m_def),
-    [sectionValue?.m_def],
-  )
-  const definition = (
-    hasRenderableProperties(runtimeDefinition)
-      ? runtimeDefinition
-      : baseDefinition || runtimeDefinition
-  ) as SectionDefinition
+
+  // This is the definition that should be actually used. Note that the m_def should
+  // already be resolved at this point: no need to re-resolve it.
+  const runtimeDefinition = (sectionValue?.m_def ||
+    baseDefinition) as SectionDefinition
+
+  // Get all sections that inherit from the base definition to show as choices for the
+  // user.
   const inheritingSectionChoices = useMemo(() => {
-    if (!baseDefinition) {
-      return []
-    }
-    const resolvedBaseDefinition = getSectionDefinition(baseDefinition)
-    return [
-      resolvedBaseDefinition,
-      ...getInheritingSections(resolvedBaseDefinition),
-    ]
-  }, [baseDefinition])
-  const selectedDefinitionRef = useMemo(() => {
-    const runtimeChoice = getDefinitionChoiceMatch(
-      inheritingSectionChoices,
-      runtimeDefinition,
-    )
-    if (runtimeChoice) {
-      return runtimeChoice.m_ref
-    }
+    if (!baseDefinition) return []
+    // We don't show the dialog for the data section because it doesn't make sense to
+    // change it here.
+    if (path === 'data') return [baseDefinition]
 
-    const baseChoice = getDefinitionChoiceMatch(
-      inheritingSectionChoices,
-      baseDefinition,
-    )
-    if (baseChoice) {
-      return baseChoice.m_ref
-    }
+    return [baseDefinition, ...getInheritingSections(baseDefinition)]
+  }, [baseDefinition, path])
 
-    return inheritingSectionChoices[0]?.m_ref || ''
-  }, [baseDefinition, inheritingSectionChoices, runtimeDefinition])
+  // Get the selected definition
+  const selectedDefinitionRef = runtimeDefinition?.m_def || ''
+
   const canSwitchSubtype =
     editable &&
     writable &&
@@ -210,9 +124,7 @@ export default function SubSectionEditor({
         <Box sx={{mb: 2, pl: 1.5}}>
           <Typography variant='h3'>Section schema</Typography>
           <FormControl fullWidth>
-            <FormHelperText>
-              Multiple specific sections are available
-            </FormHelperText>
+            <FormLabel>Multiple specific sections are available</FormLabel>
             <TextField
               select
               size='small'
@@ -223,22 +135,14 @@ export default function SubSectionEditor({
               disabled={!canEditSubtype}
               onChange={(event) => {
                 const selectedDefinition = inheritingSectionChoices.find(
-                  (choice) => choice.m_ref === event.target.value,
+                  (choice) => choice.m_def === event.target.value,
                 )
-                if (!selectedDefinition || !baseDefinition) {
-                  return
-                }
-                change(
-                  'upsert',
-                  createSubSectionPayload(
-                    baseDefinition,
-                    selectedDefinition,
-                  ) as MSectionResponse | MSectionResponse[],
-                )
+                if (!selectedDefinition || !baseDefinition) return
+                change('upsert', {m_def: selectedDefinition})
               }}
             >
               {inheritingSectionChoices.map((choice) => (
-                <MenuItem key={choice.m_ref} value={choice.m_ref}>
+                <MenuItem key={choice.m_def} value={choice.m_def}>
                   {getDefinitionChoiceLabel(choice)}
                 </MenuItem>
               ))}
@@ -246,11 +150,11 @@ export default function SubSectionEditor({
           </FormControl>
         </Box>
       )}
-      {sectionValue && definition && (
+      {sectionValue && runtimeDefinition && (
         <SubSectionValue
           editable={editable}
           writable={writable}
-          definition={definition}
+          definition={runtimeDefinition}
           value={sectionValue}
           path={sectionPath}
         />

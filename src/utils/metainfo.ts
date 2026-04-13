@@ -21,11 +21,14 @@ export type Package = {
 export type Section = {
   m_raw: MSectionResponse
   m_resolved: boolean
-  m_ref: string
+  m_def: string
   m_annotations?: SectionAnnotations
   name: string
+  label?: string
   // The base sections
   base_sections: Section[]
+  // The categories this section belongs to
+  categories?: JSONObject[]
   // The quantities that are defined directly in this section
   quantities: Quantity[]
   // The sub sections that are defined directly in this section
@@ -50,6 +53,7 @@ export type MDef = {
   more?: {label: string}
   label?: string
   name: string
+  m_type?: 'quantity' | 'sub_section'
   m_def: string
   m_annotations?: QuantityAnnotations
 }
@@ -84,6 +88,12 @@ export type SectionAnnotations = {
       editable: string[]
     }
   }[]
+  schema?: {
+    enabled?: boolean
+    label?: string
+    description?: string
+  }[]
+  template?: Record<string, unknown>[]
 }
 
 export type Quantity = MDef & {
@@ -94,13 +104,11 @@ export type Quantity = MDef & {
   unit?: string
 }
 
-export type SubSection = {
+export type SubSection = MDef & {
   m_def: typeof subSectionMDef
   m_parent_index?: number
-  name: string
   repeats: boolean
-  sub_section: Section | string
-  m_annotations?: QuantityAnnotations
+  sub_section: Section
 }
 
 export type Property = Quantity | SubSection
@@ -181,10 +189,10 @@ export function fillSection(section: Section) {
   const visitedSections = new Set<string>()
 
   const collectBaseSections = (currentSection: Section) => {
-    if (visitedSections.has(currentSection.m_ref)) {
+    if (visitedSections.has(currentSection.m_def)) {
       return
     }
-    visitedSections.add(currentSection.m_ref)
+    visitedSections.add(currentSection.m_def)
 
     for (const baseSection of currentSection.base_sections || []) {
       collectBaseSections(baseSection)
@@ -203,13 +211,13 @@ export function fillSection(section: Section) {
   for (let i = allBaseSections.length - 1; i >= 0; i--) {
     const baseSection = allBaseSections[i]
     for (const quantity of baseSection.quantities || []) {
-      allQuantities[quantity.name] = quantity
+      allQuantities[quantity.name] = {...quantity, m_type: 'quantity'}
     }
   }
 
   // Override with current section's quantities
   for (const quantity of section.quantities || []) {
-    allQuantities[quantity.name] = quantity
+    allQuantities[quantity.name] = {...quantity, m_type: 'quantity'}
   }
 
   // Collect all sub sections with child precedence
@@ -219,13 +227,13 @@ export function fillSection(section: Section) {
   for (let i = allBaseSections.length - 1; i >= 0; i--) {
     const baseSection = allBaseSections[i]
     for (const subSection of baseSection.sub_sections || []) {
-      allSubSections[subSection.name] = subSection
+      allSubSections[subSection.name] = {...subSection, m_type: 'sub_section'}
     }
   }
 
   // Override with current section's sub sections
   for (const subSection of section.sub_sections || []) {
-    allSubSections[subSection.name] = subSection
+    allSubSections[subSection.name] = {...subSection, m_type: 'sub_section'}
   }
 
   // Combine quantities and sub sections into all properties
@@ -330,8 +338,9 @@ export class Metainfo {
     Object.assign(section, {
       m_raw: sectionResponse,
       m_resolved: false,
-      m_ref: identifier,
+      m_def: identifier,
       m_annotations: sectionResponse.m_annotations || {},
+      label: sectionResponse.label,
       name: sectionResponse.name,
       base_sections:
         (sectionResponse.base_sections as string[])
@@ -416,7 +425,7 @@ export function resolveAllMDefs(data: JSONObject, metainfo?: Metainfo) {
     // Using the response metainfo is disabled for now: we use the global metainfo that is fetched once.
     // metainfo = new Metainfo(data)
   }
-  const m_def = (data?.m_def as JSONObject)?.m_def
+  const m_def = data?.m_def
   if (typeof m_def === 'string') {
     data.m_def = metainfo.resolveSectionDef(m_def) as JSONObject
   }
@@ -447,7 +456,7 @@ type Window = {
   nomadMetainfo: JSONObject
 }
 
-const globalMetainfo = new Metainfo(
+export const globalMetainfo = new Metainfo(
   (window as unknown as Window)?.nomadMetainfo || {},
 )
 
@@ -458,90 +467,40 @@ export function getSectionDefinition(identifier: string | Section): Section {
   return globalMetainfo.resolveSectionDef(identifier)
 }
 
+/**
+ * Returns all sections from the global metainfo that inherit from the given base section,
+ * either directly or through an inheritance chain. The base section itself is not included
+ * in the result.
+ */
 export function getInheritingSections(identifier: string | Section): Section[] {
   const definition = getSectionDefinition(identifier)
-  if (!definition?.m_ref) {
+  if (!definition?.m_def) {
     return []
   }
 
   const rawData = globalMetainfo.data as JSONObject
-  const allSectionIdentifiers = new Set<string>()
-  const visitedObjects = new WeakSet<object>()
+  const inheritingSections: Section[] = []
+  const seen = new Set<string>()
 
-  const addSectionDefinitions = (
-    container: JSONObject | undefined,
-    containerPath?: string,
-  ) => {
-    if (!container) {
-      return
+  for (const key of Object.keys(rawData)) {
+    if (key === definition.m_def) continue
+
+    const raw = rawData[key]
+    if (!isObject(raw) || !Array.isArray((raw as JSONObject).base_sections))
+      continue
+
+    const section = globalMetainfo.resolveSectionDef(key)
+    if (
+      section?.m_def &&
+      !seen.has(section.m_def) &&
+      section.all_base_sections?.some(
+        (baseSection) => baseSection.m_def === definition.m_def,
+      )
+    ) {
+      seen.add(section.m_def)
+      inheritingSections.push(section)
     }
-    const sectionDefinitions = (container.section_definitions ||
-      []) as JSONObject[]
-    sectionDefinitions.forEach((sectionDefinition, index) => {
-      const definitionRef =
-        (sectionDefinition?.m_ref as string | undefined) ||
-        (containerPath
-          ? `${containerPath}/section_definitions/${index}`
-          : undefined)
-      if (definitionRef) {
-        allSectionIdentifiers.add(definitionRef)
-      }
-    })
   }
-
-  const collectFlatSectionDefinitions = (value: JSONValue) => {
-    if (!isObject(value)) {
-      return
-    }
-    if (visitedObjects.has(value)) {
-      return
-    }
-    visitedObjects.add(value)
-
-    Object.entries(value as JSONObject).forEach(([key, child]) => {
-      if (isObject(child)) {
-        const childObject = child as JSONObject
-        if (
-          childObject.m_def === sectionMDef ||
-          (Array.isArray(childObject.base_sections) &&
-            Array.isArray(childObject.quantities) &&
-            Array.isArray(childObject.sub_sections))
-        ) {
-          allSectionIdentifiers.add(key)
-        }
-        collectFlatSectionDefinitions(child)
-      } else if (Array.isArray(child)) {
-        child.forEach((item) =>
-          collectFlatSectionDefinitions(item as JSONValue),
-        )
-      }
-    })
-  }
-
-  addSectionDefinitions(
-    rawData.definitions as JSONObject | undefined,
-    'definitions',
-  )
-  ;(((rawData.packages as JSONValue[]) || []) as JSONObject[]).forEach(
-    (pkg, index) => {
-      addSectionDefinitions(pkg, `packages/${index}`)
-    },
-  )
-  collectFlatSectionDefinitions(rawData)
-
-  const inheritingSections = Array.from(allSectionIdentifiers)
-    .map((sectionIdentifier) =>
-      globalMetainfo.resolveSectionDef(sectionIdentifier),
-    )
-    .filter(
-      (section, index, sections) =>
-        section?.m_ref &&
-        section.m_ref !== definition.m_ref &&
-        section.all_base_sections?.some(
-          (baseSection) => baseSection.m_ref === definition.m_ref,
-        ) &&
-        sections.findIndex((item) => item.m_ref === section.m_ref) === index,
-    )
 
   return inheritingSections
 }

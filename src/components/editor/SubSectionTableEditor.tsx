@@ -67,17 +67,17 @@ function CreateTableSubSectionDialog({
   definitionChoices: DefinitionChoice[]
 }) {
   const [selectedDefinitionRef, setSelectedDefinitionRef] = useState(
-    definitionChoices[0]?.definition.m_ref || '',
+    definitionChoices[0]?.definition.m_def || '',
   )
 
   useEffect(() => {
     setSelectedDefinitionRef((current) => {
-      return current || definitionChoices[0]?.definition.m_ref || ''
+      return current || definitionChoices[0]?.definition.m_def || ''
     })
   }, [definitionChoices])
 
   const selectedDefinition = definitionChoices.find(
-    (choice) => choice.definition.m_ref === selectedDefinitionRef,
+    (choice) => choice.definition.m_def === selectedDefinitionRef,
   )?.definition
 
   return (
@@ -94,8 +94,8 @@ function CreateTableSubSectionDialog({
         >
           {definitionChoices.map((choice) => (
             <MenuItem
-              key={choice.definition.m_ref}
-              value={choice.definition.m_ref}
+              key={choice.definition.m_def}
+              value={choice.definition.m_def}
             >
               {choice.label}
             </MenuItem>

@@ -80,39 +80,26 @@ def generate_config():
 
 
 def generate_metainfo():
-    """Generates the metainfo.js content. Note that the output needs to be sorted to
-    produce stable ETags."""
+    """
+    Generates a metainfo.js file provides the user a static local snapshot of the most
+    recent metainfo registered on the server. It should ideally use the same format as the
+    metainfo that will be stored in MongoDB for remote access.
+
+    Note that the output needs to be sorted to produce stable ETags.
+    """
     from nomad.datamodel import all_metainfo_packages
 
     definition_dict = {}
 
     # Get all metainfo packages serialized as dict
-    env = all_metainfo_packages().m_to_dict(with_meta=True, with_def_id=True)
-
-    def get_definition_id(path: str):
-        """Convert '/packages/<package-index>/section_definitions/<section-index>' into
-        'metainfo/<package-name>/section_definitions/<index>' This is the format that the
-        Graph API response uses.
-
-        TODO: The Graph API format should be updated to use the qualified name +
-        definition id
-        """
-        if path.startswith('/packages/'):
-            path_parts = path[1:].split('/', 2)
-            package_name = env[path_parts[0]][int(path_parts[1])].get('name')
-
-            if package_name:
-                path = f'/{package_name}/{"/".join(path_parts[2:])}'
-
-            return f'metainfo{path}'
-
-        return path
+    env = all_metainfo_packages().m_to_dict(with_meta=True, stable_references=True)
 
     def minify(definition):
         defcopy = definition.copy()
 
         # TODO: these are dropped for now, but some may be needed in the GUI.
         defcopy.pop('categories', None)
+        defcopy.pop('category_definitions', None)
         defcopy.pop('extends_base_section', None)
         defcopy.pop('attributes', None)
         defcopy.pop('m_def_id', None)
@@ -120,22 +107,18 @@ def generate_metainfo():
         defcopy.pop('m_parent_index', None)
         defcopy.pop('m_parent_sub_section', None)
 
-        # Get valid ids for base sections
-        if base_sections := defcopy.get('base_sections'):
-            defcopy['base_sections'] = [
-                get_definition_id(path) for path in base_sections
-            ]
+        # Minify section_definitions (packages contain a list of section definitions)
+        if section_definitions := defcopy.pop('section_definitions', None):
+            minified_section_definitions = []
+            for section_definition in section_definitions:
+                # Skip parser-specific definitions: these should be deprecated
+                if section_definition['name'].startswith('x_'):
+                    continue
+                minified_section_definitions.append(section_definition['m_def'])
+            if minified_section_definitions:
+                defcopy['section_definitions'] = minified_section_definitions
 
-        # Get valid ids for sub sections
-        if sub_section := defcopy.get('sub_section'):
-            defcopy['sub_section'] = get_definition_id(sub_section)
-
-        # Get valid ids's for references
-        if type_info := defcopy.get('type'):
-            if type_info.get('type_kind') == 'reference':
-                type_info['type_data'] = get_definition_id(type_info['type_data'])
-
-        # Minify quantities
+        # Minify quantities (sections contain a list of quantities stored in-place)
         if quantities := defcopy.pop('quantities', None):
             minified_quantities = []
             for quantity in quantities:
@@ -146,38 +129,49 @@ def generate_metainfo():
             if minified_quantities:
                 defcopy['quantities'] = minified_quantities
 
-        # Minify sub sections
+        # Minify sub sections (sectons contain a list of sub sections, stored as
+        # references to other definitions)
         if sub_sections := defcopy.pop('sub_sections', None):
             minified_sub_sections = []
             for sub_section in sub_sections:
                 # Skip parser-specific definitions: these should be deprecated
                 if sub_section['name'].startswith('x_'):
                     continue
-                minified_sub_sections.append(minify(sub_section))
+                minified_sub_section = {
+                    'name': sub_section['name'],
+                    'sub_section': sub_section['sub_section'],
+                }
+                if (description := sub_section.get('description')) is not None:
+                    minified_sub_section['description'] = description
+                if (repeats := sub_section.get('repeats')) is not None:
+                    minified_sub_section['repeats'] = repeats
+                minified_sub_sections.append(minified_sub_section)
             if minified_sub_sections:
                 defcopy['sub_sections'] = minified_sub_sections
 
         return defcopy
 
-    # Loop through packages
+    # Traverse through all defintions and store a minified version in the definition_dict
+    def traverse_and_store(definition):
+        """Recursively traverses a definition and stores it and its children."""
+
+        if definition['name'].startswith('x_'):
+            return
+
+        # Recurse into section_definitions
+        for section_def in definition.get('section_definitions', []):
+            traverse_and_store(section_def)
+
+        # Store the definition itself after the children to ensure that all referenced
+        # definitions are stored before the parent definition
+        m_def = definition.get('m_def')
+        if m_def:
+            minified = minify(definition)
+            definition_dict[m_def] = minified
+
     packages = env.get('packages', [])
     for package in packages:
-        package_name = package['name']
-        definitions = package.get('section_definitions', [])
-
-        # Loop through all definitions in the package and store a minified version in the
-        # definition_dict
-        for i_definition, definition in enumerate(definitions):
-            # Skip parser-specific definitions: these should be deprecated
-            if definition['name'].startswith('x_'):
-                continue
-
-            # Minify definition and store under a key based on package name and index.
-            # TODO: we should start using a more stable identitifer here.
-            minified = minify(definition)
-            definition_dict[
-                f'metainfo/{package_name}/section_definitions/{i_definition}'
-            ] = minified
+        traverse_and_store(package)
 
     return f'window.nomadMetainfo = {json.dumps(definition_dict, sort_keys=True)};'
 

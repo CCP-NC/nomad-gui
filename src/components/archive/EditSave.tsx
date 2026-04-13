@@ -3,8 +3,8 @@ import {useParams} from '@tanstack/react-router'
 
 import {useArchiveEdit} from '../../api/mutations'
 import {SaveIcon} from '../misc/icons'
-import {serializeArchiveChanges} from './editArchive'
 import {useArchiveChanges} from './useArchive'
+import {serializeArchiveChanges} from './utils'
 
 export default function EditSave() {
   const {entryId} = useParams({strict: false})

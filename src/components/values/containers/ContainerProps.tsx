@@ -27,8 +27,13 @@ export type ControlProps = {
    * Whether the value is focused.
    */
   focused?: boolean
+  /**
+   * Whether a value is required. If true, an asterisk is appended to the label.
+   */
+  required?: boolean
 
   error?: boolean
+
   fullWidth?: boolean
 
   inputId?: string

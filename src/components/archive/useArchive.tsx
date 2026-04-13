@@ -14,6 +14,7 @@ import useEntry from '../../pages/entry/EntryContext'
 import {
   Property,
   Section,
+  SubSection,
   resolveRef,
   subSectionMDef,
 } from '../../utils/metainfo'
@@ -59,16 +60,13 @@ export function getDefinition(
     const isIndex = /^\d+$/.test(part)
 
     if (isIndex) {
-      assert(
-        propertyDef?.m_def === subSectionMDef,
-        `Invalid property path ${path}`,
-      )
       assert(Array.isArray(section), `Invalid property path ${path}`)
       section = section[parseInt(part)] as MSectionResponse
       if (index === parts.length - 1) {
         return [sectionDef, propertyDef]
       }
-      sectionDef = (section?.m_def || propertyDef.sub_section) as Section
+      sectionDef = (section?.m_def ||
+        (propertyDef as SubSection)?.sub_section) as Section
       continue
     }
 
@@ -82,12 +80,9 @@ export function getDefinition(
       return [sectionDef, propertyDef]
     }
 
-    assert(
-      propertyDef.m_def === subSectionMDef,
-      `Invalid property path ${path}`,
-    )
     section = section[part] as MSectionResponse
-    sectionDef = (section?.m_def || propertyDef.sub_section) as Section
+    sectionDef = (section?.m_def ||
+      (propertyDef as SubSection)?.sub_section) as Section
   }
 
   return undefined

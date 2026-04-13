@@ -108,6 +108,7 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import PublicIcon from '@mui/icons-material/Public'
 import PublishIcon from '@mui/icons-material/Publish'
 import PushPinIcon from '@mui/icons-material/PushPin'
+import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined'
 import QuestionMarkIcon from '@mui/icons-material/QuestionMark'
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong'
 import RedoIcon from '@mui/icons-material/Redo'
@@ -161,6 +162,7 @@ const NORTHIcon = ConnectedTvIcon
 const OpenIcon = ArrowForwardIcon
 const ParentDirectoryIcon = ArrowUpwardOutlinedIcon
 const PinIcon = PushPinIcon
+const PinOutlinedIcon = PushPinOutlinedIcon
 const PrivateIcon = VisibilityOffIcon
 const PrivateIcon2 = AccountCircleIcon
 const ProcessingIcon = AutorenewIcon
@@ -298,6 +300,7 @@ export {
   ParentDirectoryIcon,
   PersonIcon,
   PinIcon,
+  PinOutlinedIcon,
   PlayArrowIcon,
   PrivateIcon,
   PrivateIcon2,

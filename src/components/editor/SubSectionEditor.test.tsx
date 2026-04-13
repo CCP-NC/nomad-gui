@@ -107,12 +107,12 @@ describe('SubSectionEditor', async () => {
       ),
     })
     const baseDefinition = {
-      m_ref: '/definitions/base',
+      m_def: 'base@123',
       name: 'BaseSection',
       more: {label: 'Base section'},
     }
     const subtypeDefinition = {
-      m_ref: '/definitions/subtype',
+      m_def: 'subtype@123',
       name: 'SubtypeSection',
       more: {label: 'Subtype section'},
     }
@@ -145,63 +145,35 @@ describe('SubSectionEditor', async () => {
       action: 'upsert',
       path: 'test_subsection/0',
       new_value: expect.objectContaining({
-        m_def: expect.objectContaining({m_ref: '/definitions/subtype'}),
+        m_def: expect.objectContaining({m_def: 'subtype@123'}),
       }),
     })
   })
 
-  it('renders base-section quantities for an empty repeated subsection item', async () => {
-    mockArchive({
-      data: addDefinitions(
-        {
-          test_subsection: [{}],
-        },
-        {test_subsection: [{test_quantity: 'test_value'}]},
-      ),
-    })
-
-    await renderWithRouter(
-      <Layout
-        layout={{
-          ...layout,
-          property: 'test_subsection/0',
-        }}
-      />,
-    )
-
-    expect(screen.queryByText('Empty section')).not.toBeInTheDocument()
-    expect(screen.getByText('Quantities')).toBeInTheDocument()
-    expect(screen.getByText('no data')).toBeInTheDocument()
-  })
-
-  it('keeps selected subtype after reload when runtime definition is stored as m_def_id', async () => {
+  it('keeps selected subtype after reload when runtime definition is stored as m_def', async () => {
     const data = addDefinitions(
-      {
-        test_subsection: [{}],
-      },
+      {test_subsection: [{}]},
       {test_subsection: [{test_quantity: 'test_value'}]},
     )
-    ;(data.test_subsection as {m_def?: {m_def_id?: string}}[])[0].m_def = {
-      m_def_id: '/definitions/subtype',
-    }
+    ;(data.test_subsection as {m_def: {m_def: string}}[])[0].m_def.m_def =
+      'subtype@123'
 
-    mockArchive({
-      data,
-    })
+    mockArchive({data})
+
     const baseDefinition = {
-      m_ref: '/definitions/base',
+      m_def: 'base@123',
       name: 'ElementalComposition',
       more: {label: 'ElementalComposition'},
     }
     const subtypeDefinition = {
-      m_ref: '/definitions/subtype',
+      m_def: 'subtype@123',
       name: 'Dopant',
       more: {label: 'Dopant'},
     }
     vi.spyOn(metainfoUtils, 'getSectionDefinition').mockImplementation(((
       identifier: string,
     ) => {
-      if (identifier === '/definitions/subtype') {
+      if (identifier === 'subtype') {
         return subtypeDefinition
       }
       return baseDefinition

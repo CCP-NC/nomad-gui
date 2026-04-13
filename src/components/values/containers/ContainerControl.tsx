@@ -180,6 +180,10 @@ export type ContainerControlProps<Value = unknown> = ContainerProps<Value> &
      * children to show.
      */
     showLabel?: boolean
+    /**
+     * When true, appends an asterisk to the label.
+     */
+    required?: boolean
   }
 
 /**
@@ -190,10 +194,12 @@ export type ContainerControlProps<Value = unknown> = ContainerProps<Value> &
 export default function ContainerControl<Value = unknown>({
   children,
   showLabel = false,
+  required,
   ...props
 }: ContainerControlProps<Value>) {
-  const {label, labelActions, focused, helperText, ...commonProps} =
+  const {label: rawLabel, labelActions, focused, helperText, ...commonProps} =
     useControlledProps(props)
+  const label = required && rawLabel ? `${rawLabel}\u2009*` : rawLabel
 
   const controlProps: ValueFormControlProps = {
     fullWidth: commonProps.fullWidth,

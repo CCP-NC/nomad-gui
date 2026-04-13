@@ -12,6 +12,7 @@ import {LayoutItem} from '../layout/Layout'
 export const mDefRequest = {
   m_request: {
     directive: 'plain',
+    m_def_format: 'short',
   },
 }
 
@@ -22,6 +23,7 @@ export const sectionRequest = {
   m_request: {
     directive: 'plain',
     include_definition: 'both',
+    m_def_format: 'short',
     depth: 1,
   },
   m_def: mDefRequest,
@@ -42,6 +44,7 @@ export const sectionRequestContainer = {
   m_request: {
     directive: 'plain',
     include_definition: 'both',
+    m_def_format: 'short',
     exclude: ['*'],
   },
   m_def: mDefRequest,
@@ -640,4 +643,39 @@ export function calculateRequestFromLayout(
   } else if (element.request !== undefined) {
     mergeRequests(request, element.request)
   }
+}
+
+/**
+ * Parses a schema identifier string into its name and version components.
+ *
+ * The identifier is expected to follow the format `name@version`, where:
+ * - `name` is the schema name (required, non-empty)
+ * - `version` is the schema version (optional)
+ *
+ * @param identifier - A schema identifier string in the format `name@version`.
+ * @returns A tuple of `[name, version]` where `version` is `undefined` if not present.
+ * @throws {Error} If the identifier is empty or the name portion is empty.
+ */
+export function getSchemaNameAndVersion(identifier: string): {
+  name: string
+  version?: string
+} {
+  if (!identifier) {
+    throw new Error('Schema identifier must not be empty')
+  }
+
+  const atIndex = identifier.indexOf('@')
+
+  if (atIndex === -1) {
+    return {name: identifier, version: undefined}
+  }
+
+  const name = identifier.slice(0, atIndex)
+  const version = identifier.slice(atIndex + 1)
+
+  if (!name) {
+    throw new Error(`Schema identifier "${identifier}" has an empty name`)
+  }
+
+  return {name, version}
 }

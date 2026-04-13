@@ -14,7 +14,7 @@ const defaultQuantity: Omit<Quantity, 'type'> = {
 
 const sectionReferenceType = {
   type_kind: 'reference' as const,
-  type_data: {m_ref: '/packages/0/section_definitions/0'} as Section,
+  type_data: {m_def: '/packages/0/section_definitions/0'} as Section,
 }
 
 const createReferenceQuantity = (overrides: Partial<Quantity> = {}) => ({

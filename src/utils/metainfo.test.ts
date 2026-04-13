@@ -7,6 +7,8 @@ import {
   Section,
   SubSection,
   fillSection,
+  getInheritingSections,
+  globalMetainfo,
   quantityMDef,
   removeInternalRefs,
   resolveAllMDefs,
@@ -59,12 +61,10 @@ describe('resolveSectionDef', () => {
     expect(section.name).toBe('MySection')
     expect(section.quantities[0].type).toHaveProperty('type_kind', 'reference')
     expect(section.quantities[0].type).toHaveProperty('type_data', section)
-    expect(section.all_quantities).toHaveProperty(
-      'myReference',
+    expect(section.all_quantities.myReference).toMatchObject(
       section.quantities[0],
     )
-    expect(section.all_properties).toHaveProperty(
-      'myReference',
+    expect(section.all_properties.myReference).toMatchObject(
       section.quantities[0],
     )
   })
@@ -84,12 +84,10 @@ describe('resolveSectionDef', () => {
     const section = metainfo.resolveSectionDef(id)
     expect(section.name).toBe('MySection')
     expect(section.sub_sections[0].sub_section).toBe(section)
-    expect(section.all_sub_sections).toHaveProperty(
-      'mySubSection',
+    expect(section.all_sub_sections.mySubSection).toMatchObject(
       section.sub_sections[0],
     )
-    expect(section.all_properties).toHaveProperty(
-      'mySubSection',
+    expect(section.all_properties.mySubSection).toMatchObject(
       section.sub_sections[0],
     )
   })
@@ -179,36 +177,32 @@ describe('removeInternalRefs', () => {
 
 describe('resolveAllMDefs', () => {
   it('resolves m_defs in a JSON object', () => {
-    function createMDef(m_def: string) {
-      return {m_def}
-    }
-
     const data: JSONObject = {
-      m_def: createMDef('root'),
+      m_def: 'root',
       child_with_m_def: {
-        m_def: createMDef('child_with_m_def'),
+        m_def: 'child_with_m_def',
         child: {
-          m_def: createMDef('child_with_mdef/child'),
+          m_def: 'child_with_mdef/child',
         },
       },
       child_without_m_def: {
         child_child: {
-          m_def: createMDef('child_without_m_def/child'),
+          m_def: 'child_without_m_def/child',
         },
       },
       array: [
         {
-          m_def: createMDef('array/0'),
+          m_def: 'array/0',
         },
         {
-          m_def: createMDef('array/1'),
+          m_def: 'array/1',
           child: {
-            m_def: createMDef('array/1/child'),
+            m_def: 'array/1/child',
           },
         },
         {
           child: {
-            m_def: createMDef('array/2/child'),
+            m_def: 'array/2/child',
           },
         },
       ],
@@ -235,7 +229,7 @@ describe('fillSection', () => {
   ): Section => ({
     m_raw: {} as MSectionResponse,
     m_resolved: false,
-    m_ref: `metainfo/test/section_definitions/${name}`,
+    m_def: `metainfo/test/section_definitions/${name}`,
     m_annotations: {},
     name,
     base_sections: [],
@@ -250,6 +244,7 @@ describe('fillSection', () => {
 
   const createQuantity = (name: string): Quantity => ({
     m_def: quantityMDef,
+    m_type: 'quantity',
     name,
     type: {type_kind: 'python', type_data: 'str'},
     shape: [],
@@ -261,6 +256,7 @@ describe('fillSection', () => {
     sub_section: Section,
   ): SubSection => ({
     m_def: subSectionMDef,
+    m_type: 'sub_section',
     name,
     repeats: false,
     sub_section,
@@ -504,5 +500,167 @@ describe('fillSection', () => {
     expect(section.all_quantities).toEqual({})
     expect(section.all_sub_sections).toEqual({})
     expect(section.all_properties).toEqual({})
+  })
+})
+
+describe('getInheritingSections', () => {
+  function setGlobalMetainfoData(data: JSONObject) {
+    globalMetainfo.data = data
+    globalMetainfo.resolvedSections = {}
+  }
+
+  afterEach(() => {
+    setGlobalMetainfoData({})
+  })
+
+  it('returns empty array for unknown identifier', () => {
+    setGlobalMetainfoData({})
+    expect(getInheritingSections('unknown@abc')).toEqual([])
+  })
+
+  it('finds direct inheritors', () => {
+    setGlobalMetainfoData({
+      'Base@1': {
+        name: 'Base',
+        base_sections: [],
+        quantities: [],
+        sub_sections: [],
+      },
+      'Child@2': {
+        name: 'Child',
+        base_sections: ['Base@1'],
+        quantities: [],
+        sub_sections: [],
+      },
+    })
+
+    const result = getInheritingSections('Base@1')
+    expect(result).toHaveLength(1)
+    expect(result[0].name).toBe('Child')
+  })
+
+  it('finds indirect inheritors through an inheritance chain', () => {
+    setGlobalMetainfoData({
+      'GrandParent@1': {
+        name: 'GrandParent',
+        base_sections: [],
+        quantities: [],
+        sub_sections: [],
+      },
+      'Parent@2': {
+        name: 'Parent',
+        base_sections: ['GrandParent@1'],
+        quantities: [],
+        sub_sections: [],
+      },
+      'Child@3': {
+        name: 'Child',
+        base_sections: ['Parent@2'],
+        quantities: [],
+        sub_sections: [],
+      },
+    })
+
+    const result = getInheritingSections('GrandParent@1')
+    expect(result).toHaveLength(2)
+    const names = result.map((s) => s.name).sort()
+    expect(names).toEqual(['Child', 'Parent'])
+  })
+
+  it('does not include the base section itself', () => {
+    setGlobalMetainfoData({
+      'Base@1': {
+        name: 'Base',
+        base_sections: [],
+        quantities: [],
+        sub_sections: [],
+      },
+    })
+
+    const result = getInheritingSections('Base@1')
+    expect(result).toHaveLength(0)
+  })
+
+  it('does not include unrelated sections', () => {
+    setGlobalMetainfoData({
+      'Base@1': {
+        name: 'Base',
+        base_sections: [],
+        quantities: [],
+        sub_sections: [],
+      },
+      'Unrelated@2': {
+        name: 'Unrelated',
+        base_sections: [],
+        quantities: [],
+        sub_sections: [],
+      },
+      'Child@3': {
+        name: 'Child',
+        base_sections: ['Base@1'],
+        quantities: [],
+        sub_sections: [],
+      },
+    })
+
+    const result = getInheritingSections('Base@1')
+    expect(result).toHaveLength(1)
+    expect(result[0].name).toBe('Child')
+  })
+
+  it('handles diamond inheritance without duplicates', () => {
+    setGlobalMetainfoData({
+      'Base@1': {
+        name: 'Base',
+        base_sections: [],
+        quantities: [],
+        sub_sections: [],
+      },
+      'Left@2': {
+        name: 'Left',
+        base_sections: ['Base@1'],
+        quantities: [],
+        sub_sections: [],
+      },
+      'Right@3': {
+        name: 'Right',
+        base_sections: ['Base@1'],
+        quantities: [],
+        sub_sections: [],
+      },
+      'Diamond@4': {
+        name: 'Diamond',
+        base_sections: ['Left@2', 'Right@3'],
+        quantities: [],
+        sub_sections: [],
+      },
+    })
+
+    const result = getInheritingSections('Base@1')
+    expect(result).toHaveLength(3)
+    const names = result.map((s) => s.name).sort()
+    expect(names).toEqual(['Diamond', 'Left', 'Right'])
+  })
+
+  it('accepts a Section object as input', () => {
+    setGlobalMetainfoData({
+      'Base@1': {
+        name: 'Base',
+        base_sections: [],
+        quantities: [],
+        sub_sections: [],
+      },
+      'Child@2': {
+        name: 'Child',
+        base_sections: ['Base@1'],
+        quantities: [],
+        sub_sections: [],
+      },
+    })
+
+    const baseSection = globalMetainfo.resolveSectionDef('Base@1')
+    const result = getInheritingSections(baseSection)
+    expect(result).toHaveLength(1)
+    expect(result[0].name).toBe('Child')
   })
 })

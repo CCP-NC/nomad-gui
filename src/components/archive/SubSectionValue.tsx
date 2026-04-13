@@ -8,9 +8,6 @@ import {
   Quantity as QuantityDefinition,
   Section as SectionDefinition,
   SubSection as SubSectionDefinition,
-  plotlyFigureQuantityMDef,
-  quantityMDef,
-  subSectionMDef,
 } from '../../utils/metainfo'
 import {getPropertyLabel} from '../editor/PropertyEditor'
 import QuantityEditor from '../editor/QuantityEditor'
@@ -169,7 +166,7 @@ export default function SubSectionValue({
     return filteredProperties.map((property) => ({
       definition: property,
       editable:
-        property.m_def === quantityMDef
+        property.m_type === 'quantity'
           ? writable &&
             editable &&
             getIsQuantityEditable(property as QuantityDefinition) &&
@@ -184,8 +181,7 @@ export default function SubSectionValue({
     if (missingSection) return []
     let quantities = allVisibleProperties.filter(
       (quantity) =>
-        (quantity.definition.m_def === quantityMDef ||
-          quantity.definition.m_def === plotlyFigureQuantityMDef) &&
+        quantity.definition.m_type === 'quantity' &&
         path !== '' &&
         quantity.definition.name !== 'processing_logs',
     )
@@ -210,7 +206,7 @@ export default function SubSectionValue({
   const visibleSubSections = useMemo(() => {
     if (missingSection) return []
     let subSections = allVisibleProperties.filter(
-      (subSection) => subSection.definition.m_def === subSectionMDef,
+      (subSection) => subSection.definition.m_type === 'sub_section',
     )
     if ((!editable || !writable) && disableUnavailable) {
       subSections = subSections.filter((subSection) => {

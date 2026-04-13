@@ -19,6 +19,7 @@ import {
   quantityMDef,
   subSectionMDef,
 } from '../../utils/metainfo'
+import {getSchemaNameAndVersion} from '../editor/utils'
 import JsonViewer from '../fileviewer/JsonViewer'
 import Markdown from '../markdown/Markdown'
 import {ExpandMoreIcon, NavigateNextIcon} from '../misc/icons'
@@ -595,7 +596,7 @@ function SectionContent({
               </DisplayString>
             }
           />
-          {definition.m_ref && (
+          {definition.m_def && (
             <SchemaRow
               label='m_def'
               value={
@@ -609,9 +610,9 @@ function SectionContent({
                       minWidth: 0,
                     }}
                   >
-                    {definition.m_ref}
+                    {getSchemaNameAndVersion(definition.m_def).name}
                   </DisplayString>
-                  <CopyToClipboard value={definition.m_ref} />
+                  <CopyToClipboard value={definition.m_def} />
                 </Stack>
               }
             />

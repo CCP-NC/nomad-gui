@@ -120,7 +120,7 @@ describe.skip('SelectDialog', () => {
         route: archiveRoute,
         response: {
           m_def: {
-            m_ref: 'TestSection',
+            m_def: 'TestSection',
             all_base_sections: [],
           },
         },
@@ -134,10 +134,10 @@ describe.skip('SelectDialog', () => {
         route: archiveRoute,
         response: {
           m_def: {
-            m_ref: 'OtherSection',
+            m_def: 'OtherSection',
             all_base_sections: [
               {
-                m_ref: 'TestSection',
+                m_def: 'TestSection',
               },
             ],
           },
@@ -152,7 +152,7 @@ describe.skip('SelectDialog', () => {
         route: archiveRoute,
         response: {
           m_def: {
-            m_ref: 'OtherSection',
+            m_def: 'OtherSection',
             all_base_sections: [],
           },
         },

@@ -210,6 +210,7 @@ export function createArchiveRequest(path?: string): EntryRequest {
       m_request: {
         directive: 'plain',
         ...(isLastPart && {include_definition: 'both'}),
+        m_def_format: 'short',
         depth: isLastPart ? 2 : 1,
       },
       m_def: {

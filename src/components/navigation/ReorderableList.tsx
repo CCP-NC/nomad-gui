@@ -29,7 +29,7 @@ import {CloseIcon, DragHandleIcon} from '../misc/icons'
 import {DeleteIcon, DoneIcon, EditIcon, ExpandMoreIcon} from '../misc/icons'
 import {PageActions} from '../page/PageActions'
 import {ReorderableListContext} from './ReorderableListContext'
-import {itemHeight} from './common'
+import {reorderableListItemHeight} from './common'
 import {useReorderableListContext} from './useReorderableListContext'
 
 export type ReorderableListProps = PropsWithChildren<{
@@ -185,7 +185,8 @@ export default function ReorderableList({
   // Approximate height per item (padding + content)
   const expandSize = 26
   const borderSize = 2
-  const placeholderHeight = reservedSlots * itemHeight + borderSize + expandSize
+  const placeholderHeight =
+    reservedSlots * reorderableListItemHeight + borderSize + expandSize
 
   const toggleButton =
     maxVisibleItems !== undefined ? (
@@ -306,10 +307,19 @@ export default function ReorderableList({
             </Typography>
           </Paper>
         )}
+        {hasChildren && !isExpanded && (
+          <Paper elevation={0}>
+            <Box sx={{overflow: 'hidden'}}>
+              {listContent}
+              {toggleButton}
+            </Box>
+          </Paper>
+        )}
       </Box>
-      {hasChildren && (
+      {hasChildren && isExpanded && (
         <Popper
           open
+          disablePortal
           popperRef={popperRef}
           anchorEl={() => anchorRef.current!}
           placement='bottom-start'
@@ -351,23 +361,16 @@ export default function ReorderableList({
             },
           ]}
           sx={{
-            zIndex: isExpanded ? (theme) => theme.zIndex.modal : 'auto',
+            zIndex: (theme) => theme.zIndex.modal,
           }}
         >
-          <Paper elevation={isExpanded ? 4 : 0}>
-            {isExpanded ? (
-              <ClickAwayListener onClickAway={handleClickAway}>
-                <Box sx={{maxHeight: '40vh', overflow: 'auto'}}>
-                  {listContent}
-                  {toggleButton}
-                </Box>
-              </ClickAwayListener>
-            ) : (
-              <Box sx={{overflow: 'hidden'}}>
+          <Paper elevation={4}>
+            <ClickAwayListener onClickAway={handleClickAway}>
+              <Box sx={{maxHeight: '40vh', overflow: 'auto'}}>
                 {listContent}
                 {toggleButton}
               </Box>
-            )}
+            </ClickAwayListener>
           </Paper>
         </Popper>
       )}
@@ -489,7 +492,7 @@ export function ReorderableListItem({
     <Box
       ref={dropRef}
       sx={{
-        height: itemHeight,
+        height: reorderableListItemHeight,
         opacity: isDragging ? 0 : 1,
         display: 'flex',
         alignItems: 'center',

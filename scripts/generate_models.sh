@@ -26,7 +26,8 @@ convert_model() {
     echo "Converting: $model -> $output"
     python -m nomad.cli dev api-model $api_opts "$model" | \
         npx json2ts $convert_opts --output "$output" \
-            --bannerComment '/* Created by scripts/generate_models.sh */'
+            --bannerComment '/* eslint-disable */
+            /* Created by scripts/generate_models.sh */'
 }
 
 if [ $# -eq 0 ]; then
