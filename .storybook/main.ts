@@ -14,7 +14,7 @@ const config: StorybookConfig = {
 
   addons: [
     '@storybook/addon-links',
-    '@storybook/addon-themes',
+    'storybook-dark-mode',
     {
       name: '@storybook/addon-docs',
       options: {

@@ -1,15 +1,15 @@
 import {render, screen} from '@testing-library/react'
 
-import Status from './Status'
+import SingleStatus from './SingleStatus'
 import {PublicIcon} from './icons'
 
-describe('Status', () => {
+describe('SingleStatus', () => {
   it('renders with label', () => {
-    render(<Status label='test' icon={<PublicIcon />} />)
+    render(<SingleStatus label='test' icon={<PublicIcon />} />)
     expect(screen.getByText('test')).toBeInTheDocument()
   })
   it('renders without label', () => {
-    render(<Status variant='icon' label='test' icon={<PublicIcon />} />)
+    render(<SingleStatus variant='icon' label='test' icon={<PublicIcon />} />)
     expect(screen.queryByText('test')).not.toBeInTheDocument()
   })
 })

@@ -107,6 +107,7 @@ import PanToolIcon from '@mui/icons-material/PanTool'
 import PersonIcon from '@mui/icons-material/Person'
 import PieChartIcon from '@mui/icons-material/PieChart'
 import PlayArrowIcon from '@mui/icons-material/PlayArrow'
+import PrivacyTipIcon from '@mui/icons-material/PrivacyTip'
 import PublicIcon from '@mui/icons-material/Public'
 import PublishIcon from '@mui/icons-material/Publish'
 import PushPinIcon from '@mui/icons-material/PushPin'
@@ -246,6 +247,7 @@ export {
   ExploreIcon,
   FailedIcon,
   FileIcon,
+  FirstPageIcon,
   FormatAlignCenterIcon,
   FormatAlignJustifyIcon,
   FormatAlignLeftIcon,
@@ -279,6 +281,7 @@ export {
   LabelIcon,
   LabelOffIcon,
   LaunchIcon,
+  LastPageIcon,
   LinkedIcon,
   LinkIcon,
   LockedIcon,
@@ -306,6 +309,7 @@ export {
   PinIcon,
   PinOutlinedIcon,
   PlayArrowIcon,
+  PrivacyTipIcon,
   PrivateIcon,
   PrivateIcon2,
   ProcessingIcon,
@@ -347,6 +351,4 @@ export {
   ViewListIcon,
   VisibleIcon,
   WarningIcon,
-  FirstPageIcon,
-  LastPageIcon,
 }

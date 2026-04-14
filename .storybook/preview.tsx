@@ -1,24 +1,47 @@
 import {CssBaseline, Theme as MuiTheme, ThemeProvider} from '@mui/material'
 import {ThemeProvider as LegacyThemeProvider} from '@mui/styles'
-import {withThemeFromJSXProvider} from '@storybook/addon-themes'
+import {DocsContainer} from '@storybook/addon-docs/blocks'
 import type {Preview} from '@storybook/react-vite'
 import React, {ReactNode} from 'react'
+import {useDarkMode} from 'storybook-dark-mode'
 import {sb} from 'storybook/test'
+import {themes} from 'storybook/theming'
 
 import {darkTheme, lightTheme} from '../src/components/theme/themeOptions'
 
 sb.mock(import('@tanstack/react-router'))
 
-function Theme({children, theme}: {children?: ReactNode; theme: MuiTheme}) {
+function Theme({children}: {children?: ReactNode}) {
+  const isDark = useDarkMode()
+  const theme = isDark ? darkTheme : lightTheme
+
   return (
     <ThemeProvider theme={theme}>
-      <LegacyThemeProvider theme={theme}>{children}</LegacyThemeProvider>
+      <LegacyThemeProvider theme={theme}>
+        <CssBaseline />
+        {children}
+      </LegacyThemeProvider>
     </ThemeProvider>
   )
 }
 
 const preview: Preview = {
   parameters: {
+    darkMode: {
+      dark: {...themes.dark},
+      light: {...themes.light},
+    },
+    docs: {
+      container: (props: any) => {
+        const isDark = useDarkMode()
+        return (
+          <DocsContainer
+            {...props}
+            theme={isDark ? themes.dark : themes.light}
+          />
+        )
+      },
+    },
     controls: {
       matchers: {
         color: /(background|color)$/i,
@@ -44,15 +67,11 @@ const preview: Preview = {
   },
 
   decorators: [
-    withThemeFromJSXProvider({
-      themes: {
-        light: lightTheme,
-        dark: darkTheme,
-      },
-      defaultTheme: 'light',
-      Provider: Theme,
-      GlobalStyles: CssBaseline,
-    }),
+    (Story) => (
+      <Theme>
+        <Story />
+      </Theme>
+    ),
   ],
 
   tags: ['autodocs'],

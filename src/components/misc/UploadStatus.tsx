@@ -7,7 +7,14 @@ import {
   UploadResponse as ProjectResponse,
 } from '../../models/graphResponseModels'
 import Status, {StatusProps} from './Status'
-import {PrivateIcon, PublicIcon, SharedIcon, VisibleIcon} from './icons'
+import {
+  EditIcon,
+  GroupIcon,
+  LockIcon,
+  PersonIcon,
+  PrivacyTipIcon,
+  PublicIcon,
+} from './icons'
 
 export type UploadStatusProps = {
   data: Partial<
@@ -52,9 +59,22 @@ export default function UploadStatus({
 
   let tooltip = ''
 
+  if (isMainAuthor || isCoauthor || isReviewer) {
+    statusProps.firstLabel = 'editable'
+    statusProps.firstColor = 'success'
+    statusProps.firstIcon = <EditIcon fontSize='small' />
+  } else {
+    statusProps.firstLabel = 'read-only'
+    statusProps.firstColor = 'default'
+    statusProps.firstIcon = <LockIcon fontSize='small' />
+  }
+
   if (data.published) {
-    statusProps.icon = <PublicIcon />
     if (data.with_embargo) {
+      statusProps.secondLabel = 'embargoed'
+      statusProps.secondColor = 'warning'
+      statusProps.secondIcon = <PrivacyTipIcon fontSize='small' />
+
       if (isMainAuthor || isCoauthor || isReviewer) {
         if (isMainAuthor) {
           tooltip =
@@ -66,30 +86,29 @@ export default function UploadStatus({
         } else {
           tooltip = 'Published with embargo and accessible by you as a viewer'
         }
-        statusProps.color = 'primary'
       } else {
         tooltip = user
           ? 'Published with embargo and not accessible by you'
           : 'Published with embargo and might become accessible after login'
-        statusProps.color = 'error'
       }
-      statusProps.label = 'embargo'
     } else {
-      statusProps.label = 'published'
-      statusProps.color = 'primary'
+      statusProps.secondLabel = 'published'
+      statusProps.secondColor = 'success'
+      statusProps.secondIcon = <PublicIcon fontSize='small' />
       tooltip = 'Published and accessible by everyone'
     }
   } else {
     if (isVisibleForAll) {
-      statusProps.icon = <VisibleIcon />
-      statusProps.label = 'visible'
-      statusProps.color = 'default'
+      statusProps.secondIcon = <PublicIcon fontSize='small' />
+      statusProps.secondLabel = 'visible'
+      statusProps.secondColor = 'success'
       tooltip = 'Unpublished but accessible by everyone'
     } else if (shared) {
       if (isMainAuthor || isCoauthor || isReviewer) {
-        statusProps.icon = <SharedIcon />
-        statusProps.label = 'shared'
-        statusProps.color = 'default'
+        statusProps.secondIcon = <GroupIcon fontSize='small' />
+        statusProps.secondLabel = 'shared'
+        statusProps.secondColor = 'primary'
+
         if (isMainAuthor) {
           tooltip = 'Unpublished, accessible by you, coauthors and reviewers'
         } else if (isCoauthor) {
@@ -100,19 +119,19 @@ export default function UploadStatus({
           tooltip = 'Unpublished, accessible by you as a viewer'
         }
       } else {
-        statusProps.icon = <PrivateIcon />
-        statusProps.label = 'private'
-        statusProps.color = 'default'
+        statusProps.secondIcon = <PersonIcon fontSize='small' />
+        statusProps.secondLabel = 'private'
+        statusProps.secondColor = 'default'
         tooltip = 'Unpublished and not accessible by you'
       }
     } else {
       if (isMainAuthor) {
-        statusProps.icon = <VisibleIcon />
+        statusProps.secondIcon = <PersonIcon fontSize='small' />
       } else {
-        statusProps.icon = <PrivateIcon />
+        statusProps.secondIcon = <PersonIcon fontSize='small' />
       }
-      statusProps.label = 'private'
-      statusProps.color = 'default'
+      statusProps.secondLabel = 'private'
+      statusProps.secondColor = 'default'
       tooltip = isMainAuthor ? 'Unpublished, only accessible by you' : 'Private'
     }
   }
@@ -126,8 +145,15 @@ export default function UploadStatus({
       </Tooltip>
     )
   } else {
-    statusProps.label = tooltip
+    statusProps.firstLabel = tooltip
+    statusProps.secondLabel = tooltip
   }
 
-  return <Status {...statusProps} />
+  return (
+    <Tooltip title={tooltip}>
+      <span>
+        <Status {...statusProps} />
+      </span>
+    </Tooltip>
+  )
 }

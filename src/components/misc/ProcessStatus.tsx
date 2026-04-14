@@ -2,7 +2,7 @@ import {
   EntryResponse,
   UploadResponse as ProjectResponse,
 } from '../../models/graphResponseModels'
-import Status, {StatusProps} from './Status'
+import SingleStatus, {SingleStatusProps} from './SingleStatus'
 import {
   CancelIcon,
   FailedIcon,
@@ -20,7 +20,7 @@ export default function ProcessStatus({
   entity: {process_status} = {},
   variant = 'default',
 }: ProcessStatusProps) {
-  const statusProps = {variant} as StatusProps
+  const statusProps = {variant} as SingleStatusProps
   if (process_status === 'SUCCESS' || process_status === 'COMPLETED') {
     statusProps.label = 'processed'
     statusProps.icon = <SuccessIcon />
@@ -48,5 +48,5 @@ export default function ProcessStatus({
     statusProps.color = 'error'
   }
 
-  return <Status {...statusProps} />
+  return <SingleStatus {...statusProps} />
 }

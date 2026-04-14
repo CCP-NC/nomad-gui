@@ -33,6 +33,7 @@ describe('UploadStatus', () => {
   describe('Published states with tooltips', () => {
     it('shows correct tooltip for published project', async () => {
       renderWithAuth({published: true, with_embargo: false})
+      screen.getByText('read-only')
       screen.getByText('published')
       screen.getByLabelText('Published and accessible by everyone')
     })
@@ -45,7 +46,8 @@ describe('UploadStatus', () => {
         authors: [],
         viewers: [],
       })
-      screen.getByText('embargo')
+      screen.getByText('editable')
+      screen.getByText('embargoed')
       screen.getByLabelText(
         'Published with embargo by you and only accessible by you, coauthors and reviewers',
       )
@@ -59,7 +61,8 @@ describe('UploadStatus', () => {
         authors: [{user_id: 'loggedInUserId'}],
         viewers: [],
       })
-      screen.getByText('embargo')
+      screen.getByText('editable')
+      screen.getByText('embargoed')
       screen.getByLabelText(
         'Published with embargo and accessible by you as a coauthor',
       )
@@ -73,7 +76,8 @@ describe('UploadStatus', () => {
         authors: [],
         viewers: [{user_id: 'loggedInUserId'}],
       })
-      screen.getByText('embargo')
+      screen.getByText('editable')
+      screen.getByText('embargoed')
       screen.getByLabelText(
         'Published with embargo and accessible by you as a reviewer',
       )
@@ -87,7 +91,8 @@ describe('UploadStatus', () => {
         authors: [],
         viewers: [],
       })
-      screen.getByText('embargo')
+      screen.getByText('read-only')
+      screen.getByText('embargoed')
       screen.getByLabelText('Published with embargo and not accessible by you')
     })
 
@@ -102,7 +107,8 @@ describe('UploadStatus', () => {
         },
         false,
       )
-      screen.getByText('embargo')
+      screen.getByText('read-only')
+      screen.getByText('embargoed')
       screen.getByLabelText(
         'Published with embargo and might become accessible after login',
       )
@@ -117,6 +123,7 @@ describe('UploadStatus', () => {
         authors: [],
         viewers: [],
       })
+      screen.getByText('read-only')
       screen.getByText('visible')
       screen.getByLabelText('Unpublished but accessible by everyone')
     })
@@ -128,6 +135,7 @@ describe('UploadStatus', () => {
         authors: [{user_id: 'loggedInUserId'}, {user_id: 'coauthor-1'}],
         viewers: [{user_id: 'reviewer-1'}],
       })
+      screen.getByText('editable')
       screen.getByText('shared')
       screen.getByLabelText(
         'Unpublished, accessible by you, coauthors and reviewers',
@@ -141,6 +149,7 @@ describe('UploadStatus', () => {
         authors: [{user_id: 'main-author'}, {user_id: 'loggedInUserId'}],
         viewers: [],
       })
+      screen.getByText('editable')
       screen.getByText('shared')
       screen.getByLabelText(
         'Unpublished, accessible by you as a coauthor/writer',
@@ -154,6 +163,7 @@ describe('UploadStatus', () => {
         authors: [{user_id: 'main-author'}],
         viewers: [{user_id: 'loggedInUserId'}],
       })
+      screen.getByText('editable')
       screen.getByText('shared')
       screen.getByLabelText('Unpublished, accessible by you as a reviewer')
     })
@@ -165,6 +175,7 @@ describe('UploadStatus', () => {
         authors: [{user_id: 'other-user'}, {user_id: 'coauthor-1'}],
         viewers: [{user_id: 'reviewer-1'}],
       })
+      screen.getByText('read-only')
       screen.getByText('private')
       screen.getByLabelText('Unpublished and not accessible by you')
     })
@@ -176,6 +187,7 @@ describe('UploadStatus', () => {
         authors: [],
         viewers: [],
       })
+      screen.getByText('editable')
       screen.getByText('private')
       screen.getByLabelText('Unpublished, only accessible by you')
     })
@@ -187,13 +199,14 @@ describe('UploadStatus', () => {
         authors: [],
         viewers: [],
       })
+      screen.getByText('read-only')
       screen.getByText('private')
       screen.getByLabelText('Private')
     })
   })
 
   describe('Icon variant tooltips', () => {
-    it('icon variant shows tooltip for published', async () => {
+    it('icon variant shows correct icons for published', async () => {
       renderWithAuth(
         {
           published: true,
@@ -203,11 +216,11 @@ describe('UploadStatus', () => {
         'icon',
       )
 
+      screen.getByTestId('LockIcon')
       screen.getByTestId('PublicIcon')
-      screen.getByLabelText('Published and accessible by everyone')
     })
 
-    it('icon variant shows tooltip for published with embargo as main author', async () => {
+    it('icon variant shows correct icons for published with embargo as main author', async () => {
       renderWithAuth(
         {
           published: true,
@@ -220,49 +233,11 @@ describe('UploadStatus', () => {
         'icon',
       )
 
-      screen.getByTestId('PublicIcon')
-      screen.getByLabelText(
-        'Published with embargo by you and only accessible by you, coauthors and reviewers',
-      )
+      screen.getByTestId('EditIcon')
+      screen.getByTestId('PrivacyTipIcon')
     })
 
-    it('icon variant shows tooltip for published with embargo when not logged in', async () => {
-      renderWithAuth(
-        {
-          published: true,
-          with_embargo: true,
-          main_author: {user_id: 'other-user'},
-          authors: [],
-          viewers: [],
-        },
-        false,
-        'icon',
-      )
-
-      screen.getByTestId('PublicIcon')
-      screen.getByLabelText(
-        'Published with embargo and might become accessible after login',
-      )
-    })
-
-    it('icon variant shows tooltip for published with embargo when not accessible', async () => {
-      renderWithAuth(
-        {
-          published: true,
-          with_embargo: true,
-          main_author: {user_id: 'other-user'},
-          authors: [],
-          viewers: [],
-        },
-        true,
-        'icon',
-      )
-
-      screen.getByTestId('PublicIcon')
-      screen.getByLabelText('Published with embargo and not accessible by you')
-    })
-
-    it('icon variant shows tooltip for unpublished visible to all', async () => {
+    it('icon variant shows correct icons for unpublished visible to all', async () => {
       renderWithAuth(
         {
           published: false,
@@ -274,11 +249,11 @@ describe('UploadStatus', () => {
         'icon',
       )
 
-      screen.getByTestId('VisibilityIcon')
-      screen.getByLabelText('Unpublished but accessible by everyone')
+      screen.getByTestId('LockIcon')
+      screen.getByTestId('PublicIcon')
     })
 
-    it('icon variant shows tooltip for shared as coauthor', async () => {
+    it('icon variant shows correct icons for shared as coauthor', async () => {
       renderWithAuth(
         {
           published: false,
@@ -290,29 +265,11 @@ describe('UploadStatus', () => {
         'icon',
       )
 
-      screen.getByTestId('VisibilityIcon')
-      screen.getByLabelText(
-        'Unpublished, accessible by you as a coauthor/writer',
-      )
+      screen.getByTestId('EditIcon')
+      screen.getByTestId('GroupIcon')
     })
 
-    it('icon variant shows tooltip for shared as reviewer', async () => {
-      renderWithAuth(
-        {
-          published: false,
-          main_author: {user_id: 'main-author'},
-          authors: [{user_id: 'main-author'}],
-          viewers: [{user_id: 'loggedInUserId'}],
-        },
-        true,
-        'icon',
-      )
-
-      screen.getByTestId('VisibilityIcon')
-      screen.getByLabelText('Unpublished, accessible by you as a reviewer')
-    })
-
-    it('icon variant shows tooltip for private as main author', async () => {
+    it('icon variant shows correct icons for private as main author', async () => {
       renderWithAuth(
         {
           published: false,
@@ -324,11 +281,11 @@ describe('UploadStatus', () => {
         'icon',
       )
 
-      screen.getByTestId('VisibilityIcon')
-      screen.getByLabelText('Unpublished, only accessible by you')
+      screen.getByTestId('EditIcon')
+      screen.getByTestId('PersonIcon')
     })
 
-    it('icon variant shows tooltip for private when not accessible', async () => {
+    it('icon variant shows correct icons for private when not accessible', async () => {
       renderWithAuth(
         {
           published: false,
@@ -340,8 +297,8 @@ describe('UploadStatus', () => {
         'icon',
       )
 
-      screen.getByTestId('VisibilityOffIcon')
-      screen.getByLabelText('Private')
+      screen.getByTestId('LockIcon')
+      screen.getByTestId('PersonIcon')
     })
   })
 })
