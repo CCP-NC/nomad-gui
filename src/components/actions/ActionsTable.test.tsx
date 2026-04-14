@@ -24,6 +24,7 @@ describe('ActionsTable', () => {
           title: {type: 'string', title: 'Title', default: 'A new task'},
         },
       },
+      uiSchema: {},
     },
     {
       action_id: 'action2',
@@ -39,6 +40,7 @@ describe('ActionsTable', () => {
           title: {type: 'string', title: 'Title', default: 'A new task'},
         },
       },
+      uiSchema: {},
     },
   ]
 

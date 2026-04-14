@@ -95,6 +95,7 @@ describe('ActionInstanceControls', () => {
       plugin_package: 'pkg',
       task_queue: 'default',
       json_schema: {type: 'object', properties: {}},
+      uiSchema: {},
     }
 
     render(

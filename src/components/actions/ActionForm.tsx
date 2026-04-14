@@ -11,7 +11,7 @@ import {
 import {IChangeEvent} from '@rjsf/core'
 import Form from '@rjsf/mui'
 import {Templates, Widgets} from '@rjsf/mui'
-import {BaseInputTemplateProps, RJSFSchema, WidgetProps} from '@rjsf/utils'
+import {BaseInputTemplateProps, RJSFSchema, UiSchema, WidgetProps} from '@rjsf/utils'
 import validator from '@rjsf/validator-ajv8'
 import {Link as RouterLink} from '@tanstack/react-router'
 import {ComponentType, FormEvent, useMemo} from 'react'
@@ -74,12 +74,13 @@ const ToggleWidget = ({
 
 type ActionFormProps = {
   schema: RJSFSchema
+  uiSchema?: UiSchema
   formData?: JSONObject
   actionId: string
   onCancel?: () => void
 }
 
-function ActionForm({schema, formData, actionId, onCancel}: ActionFormProps) {
+function ActionForm({schema, uiSchema, formData, actionId, onCancel}: ActionFormProps) {
   const {mutate, isPending, isError, error, isSuccess, data} = useActionSubmit()
   const normalizedSchema = useMemo(
     () => normalizeNullableAnyOfSchema(schema),
@@ -203,6 +204,7 @@ function ActionForm({schema, formData, actionId, onCancel}: ActionFormProps) {
         <Form
           formData={formData}
           schema={normalizedSchema}
+          uiSchema={uiSchema}
           validator={validator}
           onSubmit={onSubmit}
           widgets={widgets}

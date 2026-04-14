@@ -31,6 +31,7 @@ export default function ActionDialog({
         {action && (
           <ActionForm
             schema={action.json_schema}
+            uiSchema={action.uiSchema}
             actionId={action.action_id}
             formData={formData}
             onCancel={onClose}

@@ -1,8 +1,9 @@
-import {RJSFSchema} from '@rjsf/utils'
+import {RJSFSchema, UiSchema} from '@rjsf/utils'
 import {useInfiniteQuery, useQuery} from '@tanstack/react-query'
 
 import {Api} from '../api/ApiContext'
 import useApi from '../api/useApi'
+import {getActionSchemasQuery} from '../api/queries'
 
 export type ActionUserInputRequest = {
   signal_fn_name: string
@@ -95,6 +96,7 @@ export function useActionsPaged() {
 
 export type ActionSchema = {
   json_schema: RJSFSchema
+  uiSchema: UiSchema
   action_id: string
   name: string | undefined
   plugin_package: string | undefined
@@ -109,13 +111,7 @@ export type ActionSchema = {
 export function useActionSchemas() {
   const api = useApi()
 
-  return useQuery({
-    queryKey: ['action-schema'],
-    staleTime: 60 * 1000, // 60seconds
-    // NOTE: the url must have a trailing slash to avoid redirection which causes
-    // HTTP/HTTPS mixed content issues
-    queryFn: () => api.get('actions/schemas') as Promise<Array<ActionSchema>>,
-  })
+  return useQuery(getActionSchemasQuery(api!))
 }
 
 /**

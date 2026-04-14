@@ -1,9 +1,10 @@
 import {getArchive} from '../components/archive/useArchive'
+import {extractUiSchema} from '../components/actions/extractUiSchema'
 import {parseSectionPath} from '../components/archive/utils'
 import {getRequired} from '../components/editor/utils'
 import {defaultPagination} from '../components/routing/usePagination'
 import {Pagination} from '../components/table/ControlledDataTable'
-import {ActionResponse, ActionSchema} from '../hooks/useActions'
+import type {ActionResponse, ActionSchema} from '../hooks/useActions'
 import {AppApiModel, AppModel} from '../hooks/useApp'
 import {Filter} from '../legacy/components/search/Filter'
 import {defaultFilterData} from '../legacy/components/search/FilterRegistry'
@@ -424,6 +425,11 @@ export function getActionSchemasQuery(api: Api) {
     queryKey: ['action-schema'],
     staleTime: longStaleTime,
     queryFn: () => api.get('actions/schemas') as Promise<Array<ActionSchema>>,
+    select: (data: ActionSchema[]): ActionSchema[] =>
+      data.map((action) => ({
+        ...action,
+        uiSchema: extractUiSchema(action.json_schema),
+      })),
   }
 }
 
