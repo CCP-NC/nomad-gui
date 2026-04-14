@@ -271,6 +271,35 @@ export function useActionSubmit() {
   })
 }
 
+type SubmitUserInput = {
+  actionInstanceId: string
+  signalName: string
+  payload: Record<string, unknown>
+}
+
+/**
+ * Hook for submitting user input to a running action.
+ */
+export function useActionUserInput() {
+  const api = useApi()
+  const queryClient = useQueryClient()
+
+  return useMutation<{status: string}, Error, SubmitUserInput>({
+    mutationFn: async ({actionInstanceId, signalName, payload}) => {
+      const url = `actions/${encodeURIComponent(actionInstanceId)}/signal-input`
+      return api.post(url, {
+        signal_fn_name: signalName,
+        data: payload,
+      }) as unknown as Promise<{status: string}>
+    },
+    onSuccess: (_, {actionInstanceId}) => {
+      queryClient.invalidateQueries({
+        queryKey: ['action-instance', actionInstanceId],
+      })
+      queryClient.invalidateQueries({queryKey: ['action-response']})
+    },
+  })
+}
 /**
  * Hook for stopping actions.
  */

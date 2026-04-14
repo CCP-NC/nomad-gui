@@ -33,6 +33,7 @@ import { Route as ActionsInstanceIdIndexRouteImport } from './routes/actions/$in
 import { Route as ProjectsProjectIdSettingsRouteImport } from './routes/projects/$projectId/settings'
 import { Route as AppsAppPathEntryIdRouteImport } from './routes/apps/$appPath/$entryId'
 import { Route as ActionsInstanceIdLogsRouteImport } from './routes/actions/$instanceId/logs'
+import { Route as ActionsInstanceIdConversationRouteImport } from './routes/actions/$instanceId/conversation'
 import { Route as ProjectsProjectIdSettingsIndexRouteImport } from './routes/projects/$projectId/settings/index'
 import { Route as ProjectsProjectIdEntriesIndexRouteImport } from './routes/projects/$projectId/entries.index'
 import { Route as AppsAppPathEntryIdIndexRouteImport } from './routes/apps/$appPath/$entryId/index'
@@ -170,6 +171,12 @@ const ActionsInstanceIdLogsRoute = ActionsInstanceIdLogsRouteImport.update({
   path: '/logs',
   getParentRoute: () => ActionsInstanceIdRoute,
 } as any)
+const ActionsInstanceIdConversationRoute =
+  ActionsInstanceIdConversationRouteImport.update({
+    id: '/conversation',
+    path: '/conversation',
+    getParentRoute: () => ActionsInstanceIdRoute,
+  } as any)
 const ProjectsProjectIdSettingsIndexRoute =
   ProjectsProjectIdSettingsIndexRouteImport.update({
     id: '/',
@@ -278,6 +285,7 @@ export interface FileRoutesByFullPath {
   '/groups/': typeof GroupsIndexRoute
   '/projects/': typeof ProjectsIndexRoute
   '/settings/': typeof SettingsIndexRoute
+  '/actions/$instanceId/conversation': typeof ActionsInstanceIdConversationRoute
   '/actions/$instanceId/logs': typeof ActionsInstanceIdLogsRoute
   '/apps/$appPath/$entryId': typeof AppsAppPathEntryIdRouteWithChildren
   '/projects/$projectId/settings': typeof ProjectsProjectIdSettingsRouteWithChildren
@@ -316,6 +324,7 @@ export interface FileRoutesByTo {
   '/groups': typeof GroupsIndexRoute
   '/projects': typeof ProjectsIndexRoute
   '/settings': typeof SettingsIndexRoute
+  '/actions/$instanceId/conversation': typeof ActionsInstanceIdConversationRoute
   '/actions/$instanceId/logs': typeof ActionsInstanceIdLogsRoute
   '/actions/$instanceId': typeof ActionsInstanceIdIndexRoute
   '/apps/$appPath': typeof AppsAppPathIndexRoute
@@ -355,6 +364,7 @@ export interface FileRoutesById {
   '/groups/': typeof GroupsIndexRoute
   '/projects/': typeof ProjectsIndexRoute
   '/settings/': typeof SettingsIndexRoute
+  '/actions/$instanceId/conversation': typeof ActionsInstanceIdConversationRoute
   '/actions/$instanceId/logs': typeof ActionsInstanceIdLogsRoute
   '/apps/$appPath/$entryId': typeof AppsAppPathEntryIdRouteWithChildren
   '/projects/$projectId/settings': typeof ProjectsProjectIdSettingsRouteWithChildren
@@ -398,6 +408,7 @@ export interface FileRouteTypes {
     | '/groups/'
     | '/projects/'
     | '/settings/'
+    | '/actions/$instanceId/conversation'
     | '/actions/$instanceId/logs'
     | '/apps/$appPath/$entryId'
     | '/projects/$projectId/settings'
@@ -436,6 +447,7 @@ export interface FileRouteTypes {
     | '/groups'
     | '/projects'
     | '/settings'
+    | '/actions/$instanceId/conversation'
     | '/actions/$instanceId/logs'
     | '/actions/$instanceId'
     | '/apps/$appPath'
@@ -474,6 +486,7 @@ export interface FileRouteTypes {
     | '/groups/'
     | '/projects/'
     | '/settings/'
+    | '/actions/$instanceId/conversation'
     | '/actions/$instanceId/logs'
     | '/apps/$appPath/$entryId'
     | '/projects/$projectId/settings'
@@ -687,6 +700,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ActionsInstanceIdLogsRouteImport
       parentRoute: typeof ActionsInstanceIdRoute
     }
+    '/actions/$instanceId/conversation': {
+      id: '/actions/$instanceId/conversation'
+      path: '/conversation'
+      fullPath: '/actions/$instanceId/conversation'
+      preLoaderRoute: typeof ActionsInstanceIdConversationRouteImport
+      parentRoute: typeof ActionsInstanceIdRoute
+    }
     '/projects/$projectId/settings/': {
       id: '/projects/$projectId/settings/'
       path: '/'
@@ -814,11 +834,13 @@ const SettingsRouteWithChildren = SettingsRoute._addFileChildren(
 )
 
 interface ActionsInstanceIdRouteChildren {
+  ActionsInstanceIdConversationRoute: typeof ActionsInstanceIdConversationRoute
   ActionsInstanceIdLogsRoute: typeof ActionsInstanceIdLogsRoute
   ActionsInstanceIdIndexRoute: typeof ActionsInstanceIdIndexRoute
 }
 
 const ActionsInstanceIdRouteChildren: ActionsInstanceIdRouteChildren = {
+  ActionsInstanceIdConversationRoute: ActionsInstanceIdConversationRoute,
   ActionsInstanceIdLogsRoute: ActionsInstanceIdLogsRoute,
   ActionsInstanceIdIndexRoute: ActionsInstanceIdIndexRoute,
 }

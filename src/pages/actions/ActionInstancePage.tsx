@@ -2,20 +2,36 @@ import {Box} from '@mui/material'
 import {useQuery} from '@tanstack/react-query'
 import {Outlet} from '@tanstack/react-router'
 
-import {getActionInstanceQuery} from '../../api/queries'
+import {
+  getActionInstanceQuery,
+  getActionInstanceRefetchInterval,
+} from '../../api/queries'
 import useApi from '../../api/useApi'
 import ActionInstanceControls from '../../components/actions/ActionInstanceControls'
-import {FormatListBulletedIcon, LogIcon} from '../../components/misc/icons'
+import {
+  FormatListBulletedIcon,
+  HistoryIcon,
+  LogIcon,
+} from '../../components/misc/icons'
 import Page from '../../components/page/Page'
 import {PageContent} from '../../components/page/PageContent'
 import {PageHeader} from '../../components/page/PageHeader'
 import PageTabs, {PageTab} from '../../components/page/PageTabs'
+import {ActionResponse} from '../../hooks/useActions'
 import {Route as actionInstanceRoute} from '../../routes/actions/$instanceId'
 
 function ActionInstancePage() {
   const api = useApi()
   const {instanceId} = actionInstanceRoute.useParams()
-  const {data} = useQuery(getActionInstanceQuery(api!, instanceId))
+  const {data} = useQuery({
+    ...getActionInstanceQuery(api!, instanceId),
+    refetchInterval: (query) =>
+      getActionInstanceRefetchInterval(
+        (query.state.data as ActionResponse | undefined)?.status,
+      ),
+  })
+  const hasConversationHistory =
+    (data?.signal_inputs_submitted?.length ?? 0) > 0
 
   const basePath = `/actions/${instanceId}`
 
@@ -42,6 +58,13 @@ function ActionInstancePage() {
           label='Overview'
           icon={<FormatListBulletedIcon />}
         />
+        {hasConversationHistory && (
+          <PageTab
+            href={`${basePath}/conversation`}
+            label='Conversation History'
+            icon={<HistoryIcon />}
+          />
+        )}
         <PageTab href={`${basePath}/logs`} label='Logs' icon={<LogIcon />} />
       </PageTabs>
       <PageContent>

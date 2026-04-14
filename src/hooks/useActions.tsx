@@ -4,6 +4,22 @@ import {useInfiniteQuery, useQuery} from '@tanstack/react-query'
 import {Api} from '../api/ApiContext'
 import useApi from '../api/useApi'
 
+export type ActionUserInputRequest = {
+  signal_fn_name: string
+  title?: string
+  description?: string
+  content?: string
+  initial_data?: Record<string, unknown>
+}
+
+export type SubmittedActionUserInput = {
+  signal_fn_name: string
+  data: unknown
+  title?: string
+  description?: string
+  content?: string
+  timestamp: string
+}
 export type ActionResponse = {
   action_instance_id: string
   action_id: string
@@ -11,6 +27,8 @@ export type ActionResponse = {
   upload_id: string | undefined
   results: Record<string, unknown>
   input_data: Record<string, unknown>
+  signal_input_requests: ActionUserInputRequest[]
+  signal_inputs_submitted: SubmittedActionUserInput[]
   created_at: string
   updated_at: string
 }
@@ -82,6 +100,7 @@ export type ActionSchema = {
   plugin_package: string | undefined
   description: string | undefined
   task_queue: string | undefined
+  signals?: Record<string, unknown>[]
 }
 
 /**

@@ -14,10 +14,11 @@ import {Templates, Widgets} from '@rjsf/mui'
 import {BaseInputTemplateProps, RJSFSchema, WidgetProps} from '@rjsf/utils'
 import validator from '@rjsf/validator-ajv8'
 import {Link as RouterLink} from '@tanstack/react-router'
-import {ComponentType, FormEvent} from 'react'
+import {ComponentType, FormEvent, useMemo} from 'react'
 
 import {useActionSubmit} from '../../api/mutations'
 import {JSONObject} from '../../utils/types'
+import {normalizeNullableAnyOfSchema} from './schemaNormalization'
 
 const BaseInputTemplate = Templates.BaseInputTemplate as ComponentType<
   BaseInputTemplateProps & {
@@ -80,6 +81,10 @@ type ActionFormProps = {
 
 function ActionForm({schema, formData, actionId, onCancel}: ActionFormProps) {
   const {mutate, isPending, isError, error, isSuccess, data} = useActionSubmit()
+  const normalizedSchema = useMemo(
+    () => normalizeNullableAnyOfSchema(schema),
+    [schema],
+  )
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const onSubmit = (data: IChangeEvent, _e: FormEvent<HTMLFormElement>) => {
@@ -197,7 +202,7 @@ function ActionForm({schema, formData, actionId, onCancel}: ActionFormProps) {
       >
         <Form
           formData={formData}
-          schema={schema}
+          schema={normalizedSchema}
           validator={validator}
           onSubmit={onSubmit}
           widgets={widgets}

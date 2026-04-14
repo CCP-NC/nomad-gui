@@ -34,9 +34,15 @@ import {Api, RequestBody} from './ApiContext'
 
 const longStaleTime = 30 * 24 * 60 * 60 * 1000 // Month
 const shortStaleTime = 30 * 1000 // 30 seconds
+const actionInstanceRefetchInterval = 2000
 export type ProjectsResponse = {
   data: ProjectResponse[]
   pagination: Pagination
+}
+
+export function getActionInstanceRefetchInterval(status?: string): number | false {
+  const shouldPoll = status === 'RUNNING' || status === 'PENDING'
+  return shouldPoll ? actionInstanceRefetchInterval : false
 }
 
 export function getEntryQuery(api: Api, entryId: string) {

@@ -9,12 +9,20 @@ import {
 import {useQuery} from '@tanstack/react-query'
 import {Link as RouterLink} from '@tanstack/react-router'
 
-import {getActionInstanceQuery} from '../../api/queries'
+import {
+  getActionInstanceQuery,
+  getActionInstanceRefetchInterval,
+} from '../../api/queries'
 import useApi from '../../api/useApi'
 import ActionInstanceControls from '../../components/actions/ActionInstanceControls'
-import JsonViewer from '../../components/fileviewer/JsonViewer'
+import ActionUserInputBanner from '../../components/actions/ActionUserInputBanner'
+import JsonDataViewer, {
+  type JsonObject,
+} from '../../components/fileviewer/JsonDataViewer'
 import ProcessStatus from '../../components/misc/ProcessStatus'
+import {OpenInNewIcon} from '../../components/misc/icons'
 import PageDrawer from '../../components/page/PageDrawer'
+import {ActionResponse} from '../../hooks/useActions'
 
 type ActionInstancePreviewDrawerProps = {
   instanceId?: string
@@ -50,7 +58,18 @@ export default function ActionInstancePreviewDrawer({
   const {data, isLoading, error} = useQuery({
     ...getActionInstanceQuery(api!, instanceId || ''),
     enabled: open && !!instanceId,
+    refetchInterval: (query) =>
+      getActionInstanceRefetchInterval(
+        (query.state.data as ActionResponse | undefined)?.status,
+      ),
   })
+  const conversationTurns = data?.signal_inputs_submitted?.length ?? 0
+  const hasConversationHistory = conversationTurns > 0
+  const latestConversationTurn = hasConversationHistory
+    ? data!.signal_inputs_submitted[conversationTurns - 1]
+    : null
+  const conversationLabel =
+    conversationTurns === 1 ? '1 turn' : `${conversationTurns} turns`
 
   const headerActions = (
     <>
@@ -98,6 +117,12 @@ export default function ActionInstancePreviewDrawer({
 
       {data && (
         <Stack spacing={3}>
+          <ActionUserInputBanner
+            actionId={data.action_id}
+            actionInstanceId={data.action_instance_id}
+            requests={data.signal_input_requests}
+          />
+
           <Box>
             <Typography variant='h5' sx={{fontWeight: 700, mb: 1.5}}>
               General Information
@@ -124,39 +149,63 @@ export default function ActionInstancePreviewDrawer({
             </Stack>
           </Box>
 
-          <Box>
-            <Typography variant='h5' sx={{fontWeight: 700, mb: 1.5}}>
-              Results
-            </Typography>
-            <Box
-              sx={{
-                backgroundColor: 'theme.palette.background.highlight',
-                borderRadius: 1.5,
-                p: 1.5,
-              }}
-            >
-              <JsonViewer value={data.results} />
-            </Box>
-          </Box>
+          {data.results !== undefined && data.results !== null && (
+            <JsonDataViewer data={data.results as JsonObject} title='Results' />
+          )}
 
-          <Box>
-            <Typography variant='h5' sx={{fontWeight: 700, mb: 1.5}}>
-              Input Data
-            </Typography>
-            <Box
-              sx={{
-                backgroundColor: 'theme.palette.background.highlight',
-                borderRadius: 1.5,
-                p: 1.5,
-              }}
-            >
-              <JsonViewer value={data.input_data} />
+          <JsonDataViewer
+            data={data.input_data as JsonObject}
+            title='Input Data'
+          />
+
+          {hasConversationHistory && latestConversationTurn && (
+            <Box>
+              <Typography variant='h5' sx={{fontWeight: 700, mb: 1.5}}>
+                Conversation History
+              </Typography>
+              <Box
+                sx={{
+                  border: 1,
+                  borderColor: 'divider',
+                  borderRadius: 2,
+                  p: 2,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 2,
+                }}
+              >
+                <Box>
+                  <Typography variant='h5' sx={{fontWeight: 700}}>
+                    {conversationLabel} - last at{' '}
+                    {new Date(
+                      latestConversationTurn.timestamp,
+                    ).toLocaleString()}
+                  </Typography>
+                  <Typography color='text.secondary'>
+                    {latestConversationTurn.signal_fn_name} - Response sent
+                  </Typography>
+                </Box>
+                <Link
+                  component={RouterLink}
+                  to={`/actions/${data.action_instance_id}/conversation`}
+                  sx={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 0.5,
+                    whiteSpace: 'nowrap',
+                    fontWeight: 500,
+                  }}
+                >
+                  View full <OpenInNewIcon fontSize='small' />
+                </Link>
+              </Box>
             </Box>
-          </Box>
+          )}
 
           <Link
             component={RouterLink}
-            to={`/actions/${data.action_instance_id}`}
+            to={`/actions/${data.action_instance_id}/logs`}
             sx={{
               display: 'block',
               textAlign: 'center',
@@ -164,10 +213,10 @@ export default function ActionInstancePreviewDrawer({
               border: 1,
               borderColor: 'divider',
               borderRadius: 1.5,
-              fontWeight: 600,
+              fontWeight: 500,
             }}
           >
-            Open full page to view logs
+            View logs
           </Link>
         </Stack>
       )}

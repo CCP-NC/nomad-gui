@@ -2,19 +2,22 @@ import {
   Box,
   Button,
   ButtonBase,
+  Chip,
   CircularProgress,
   Divider,
   IconButton,
   Popover,
   Stack,
   Typography,
+  alpha,
 } from '@mui/material'
 import {useInfiniteQuery} from '@tanstack/react-query'
 import {MouseEvent, useMemo, useState} from 'react'
 
 import useApi from '../../api/useApi'
+import LiveIndicator from '../../components/misc/LiveIndicator'
 import ProcessStatus from '../../components/misc/ProcessStatus'
-import {ActionsIcon, CloseIcon} from '../../components/misc/icons'
+import {ActionsIcon, CloseIcon, InfoIcon} from '../../components/misc/icons'
 import {getActionsInfiniteQuery} from '../../hooks/useActions'
 import ActionInstancePreviewDrawer from '../actions/ActionInstancePreviewDrawer'
 
@@ -58,6 +61,14 @@ export default function ProjectRecentActions({
     () => data?.pages.flatMap((page) => page.items) ?? [],
     [data],
   )
+  const pendingActionsCount = useMemo(
+    () =>
+      actions.filter(
+        (action) => (action.signal_input_requests?.length ?? 0) > 0,
+      ).length,
+    [actions],
+  )
+  const hasPendingInput = pendingActionsCount > 0
 
   return (
     <>
@@ -76,9 +87,17 @@ export default function ProjectRecentActions({
           onClick={(event: MouseEvent<HTMLButtonElement>) =>
             setAnchorEl(event.currentTarget)
           }
-          sx={{borderRadius: 2}}
+          sx={{
+            borderRadius: 2,
+            textTransform: 'none',
+            fontWeight: 700,
+            px: 2.25,
+          }}
         >
-          Recent Actions
+          <Stack direction='row' spacing={1} alignItems='center'>
+            <Box component='span'>Recent Actions</Box>
+            {hasPendingInput && <LiveIndicator />}
+          </Stack>
         </Button>
       </Box>
 
@@ -139,49 +158,97 @@ export default function ProjectRecentActions({
 
             {!isLoading && !error && actions.length > 0 && (
               <Stack divider={<Divider />}>
-                {actions.map((action) => (
-                  <ButtonBase
-                    key={action.action_instance_id}
-                    onClick={() => {
-                      setSelectedActionInstanceId(action.action_instance_id)
-                      setAnchorEl(null)
-                    }}
-                    sx={{
-                      width: '100%',
-                      textAlign: 'left',
-                      justifyContent: 'flex-start',
-                      px: 2,
-                      py: 1.25,
-                    }}
-                  >
-                    <Stack
-                      direction='row'
-                      spacing={1.25}
-                      alignItems='center'
-                      sx={{width: '100%', minWidth: 0}}
+                {actions.map((action) => {
+                  const hasPendingRequests =
+                    (action.signal_input_requests?.length ?? 0) > 0
+                  const pendingRequest = action.signal_input_requests?.[0]
+                  const requestSummary =
+                    pendingRequest?.title ||
+                    pendingRequest?.description ||
+                    pendingRequest?.signal_fn_name
+
+                  return (
+                    <ButtonBase
+                      key={action.action_instance_id}
+                      onClick={() => {
+                        setSelectedActionInstanceId(action.action_instance_id)
+                        setAnchorEl(null)
+                      }}
+                      sx={{
+                        width: '100%',
+                        textAlign: 'left',
+                        justifyContent: 'flex-start',
+                        px: 2,
+                        py: 1.25,
+                        ...(hasPendingRequests && {
+                          backgroundColor: (theme) =>
+                            alpha(theme.palette.info.main, 0.05),
+                          borderLeft: 3,
+                          borderColor: 'info.main',
+                        }),
+                      }}
                     >
-                      <ProcessStatus
-                        entity={{process_status: action.status}}
-                        variant='icon'
-                      />
-                      <Box sx={{minWidth: 0, flex: 1}}>
-                        <Typography
-                          variant='body2'
-                          sx={{
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          {action.action_id}
-                        </Typography>
-                        <Typography variant='caption' color='text.secondary'>
-                          {formatDateTime(action.updated_at)}
-                        </Typography>
-                      </Box>
-                    </Stack>
-                  </ButtonBase>
-                ))}
+                      <Stack
+                        direction='row'
+                        spacing={1.25}
+                        alignItems='center'
+                        sx={{width: '100%', minWidth: 0}}
+                      >
+                        {hasPendingRequests ? (
+                          <InfoIcon sx={{color: 'info.main', fontSize: 20}} />
+                        ) : (
+                          <ProcessStatus
+                            entity={{process_status: action.status}}
+                            variant='icon'
+                          />
+                        )}
+                        <Box sx={{minWidth: 0, flex: 1}}>
+                          <Stack
+                            direction='row'
+                            spacing={1}
+                            alignItems='center'
+                          >
+                            <Typography
+                              variant='body2'
+                              sx={{
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              {action.action_id}
+                            </Typography>
+                            {hasPendingRequests && (
+                              <Chip
+                                size='small'
+                                color='info'
+                                label='Needs input'
+                                sx={{height: 20, fontSize: 12, fontWeight: 700}}
+                              />
+                            )}
+                          </Stack>
+                          <Typography variant='caption' color='text.secondary'>
+                            {formatDateTime(action.updated_at)}
+                          </Typography>
+                          {hasPendingRequests && requestSummary && (
+                            <Typography
+                              variant='caption'
+                              sx={{
+                                color: 'info.main',
+                                display: 'block',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              {requestSummary}
+                            </Typography>
+                          )}
+                        </Box>
+                      </Stack>
+                    </ButtonBase>
+                  )
+                })}
               </Stack>
             )}
           </Box>

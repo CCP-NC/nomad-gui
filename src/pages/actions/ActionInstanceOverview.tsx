@@ -10,8 +10,12 @@ import {
 import {useSuspenseQuery} from '@tanstack/react-query'
 import React from 'react'
 
-import {getActionInstanceQuery} from '../../api/queries'
+import {
+  getActionInstanceQuery,
+  getActionInstanceRefetchInterval,
+} from '../../api/queries'
 import useApi from '../../api/useApi'
+import ActionUserInputBanner from '../../components/actions/ActionUserInputBanner'
 import JsonDataViewer, {
   type JsonObject,
 } from '../../components/fileviewer/JsonDataViewer'
@@ -44,13 +48,24 @@ function ActionInstanceData(props: ActionResponse) {
     updated_at,
     input_data,
     results,
+    signal_input_requests,
   } = props
   const createdAt = new Date(created_at).toLocaleString()
   const updatedAt = new Date(updated_at).toLocaleString()
 
   return (
     <Grid container spacing={3}>
-      <Grid item xs={12} lg={12}>
+      {signal_input_requests?.length > 0 && (
+        <Grid size={{xs: 12, lg: 12}}>
+          <ActionUserInputBanner
+            actionId={action_id}
+            actionInstanceId={action_instance_id}
+            requests={signal_input_requests}
+          />
+        </Grid>
+      )}
+
+      <Grid size={{xs: 12, lg: 12}}>
         <Card sx={{borderRadius: 2}}>
           <CardHeader title='General Information' />
           <Divider />
@@ -92,7 +107,13 @@ function ActionInstanceData(props: ActionResponse) {
 export default function ActionInstanceOverview() {
   const api = useApi()
   const {instanceId} = actionInstanceRoute.useParams()
-  const {data} = useSuspenseQuery(getActionInstanceQuery(api!, instanceId))
+  const {data} = useSuspenseQuery({
+    ...getActionInstanceQuery(api!, instanceId),
+    refetchInterval: (query) =>
+      getActionInstanceRefetchInterval(
+        (query.state.data as ActionResponse | undefined)?.status,
+      ),
+  })
 
   return <ActionInstanceData {...data} />
 }
