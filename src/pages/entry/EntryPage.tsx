@@ -5,6 +5,7 @@ import {useCallback, useEffect, useState} from 'react'
 import {getEntryQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
 import {
+  AccountTreeIcon,
   ArchiveIcon,
   FormatListBulletedIcon,
   LogIcon,
@@ -26,6 +27,7 @@ export default function EntryPage() {
   const basePath = `/${resource}/${resourceId}/${entryId}`
   const archivePath = `${basePath}/archive`
   const logsPath = `${basePath}/logs`
+  const connectivityPath = `${basePath}/connectivity`
   const {pageVariant} = useSelect()
   const layouts = useLayouts()
   const [entryContextData, setEntryContextData] = useState<EntryContextProps>()
@@ -71,6 +73,11 @@ export default function EntryPage() {
           />
           <PageTab href={archivePath} label='Archive' icon={<ArchiveIcon />} />
           <PageTab href={logsPath} label='Logs' icon={<LogIcon />} />
+          <PageTab
+            href={connectivityPath}
+            label='Connectivity'
+            icon={<AccountTreeIcon />}
+          />
         </PageTabs>
         <Outlet />
       </entryContext.Provider>

@@ -42,8 +42,10 @@ import { Route as ProjectsProjectIdSettingsGeneralRouteImport } from './routes/p
 import { Route as ProjectsProjectIdSettingsCollaboratorsRouteImport } from './routes/projects/$projectId/settings/collaborators'
 import { Route as ProjectsProjectIdFilesSplatRouteImport } from './routes/projects/$projectId/files/$'
 import { Route as AppsAppPathEntryIdLogsRouteImport } from './routes/apps/$appPath/$entryId/logs'
+import { Route as AppsAppPathEntryIdConnectivityRouteImport } from './routes/apps/$appPath/$entryId/connectivity'
 import { Route as ProjectsProjectIdEntriesEntryIdIndexRouteImport } from './routes/projects/$projectId_/entries/$entryId/index'
 import { Route as ProjectsProjectIdEntriesEntryIdLogsRouteImport } from './routes/projects/$projectId_/entries/$entryId/logs'
+import { Route as ProjectsProjectIdEntriesEntryIdConnectivityRouteImport } from './routes/projects/$projectId_/entries/$entryId/connectivity'
 import { Route as AppsAppPathEntryIdArchiveSplatRouteImport } from './routes/apps/$appPath/$entryId/archive/$'
 import { Route as ProjectsProjectIdEntriesEntryIdArchiveSplatRouteImport } from './routes/projects/$projectId_/entries/$entryId/archive.$'
 
@@ -220,6 +222,12 @@ const AppsAppPathEntryIdLogsRoute = AppsAppPathEntryIdLogsRouteImport.update({
   path: '/logs',
   getParentRoute: () => AppsAppPathEntryIdRoute,
 } as any)
+const AppsAppPathEntryIdConnectivityRoute =
+  AppsAppPathEntryIdConnectivityRouteImport.update({
+    id: '/connectivity',
+    path: '/connectivity',
+    getParentRoute: () => AppsAppPathEntryIdRoute,
+  } as any)
 const ProjectsProjectIdEntriesEntryIdIndexRoute =
   ProjectsProjectIdEntriesEntryIdIndexRouteImport.update({
     id: '/',
@@ -230,6 +238,12 @@ const ProjectsProjectIdEntriesEntryIdLogsRoute =
   ProjectsProjectIdEntriesEntryIdLogsRouteImport.update({
     id: '/logs',
     path: '/logs',
+    getParentRoute: () => ProjectsProjectIdEntriesEntryIdRoute,
+  } as any)
+const ProjectsProjectIdEntriesEntryIdConnectivityRoute =
+  ProjectsProjectIdEntriesEntryIdConnectivityRouteImport.update({
+    id: '/connectivity',
+    path: '/connectivity',
     getParentRoute: () => ProjectsProjectIdEntriesEntryIdRoute,
   } as any)
 const AppsAppPathEntryIdArchiveSplatRoute =
@@ -270,6 +284,7 @@ export interface FileRoutesByFullPath {
   '/actions/$instanceId/': typeof ActionsInstanceIdIndexRoute
   '/apps/$appPath/': typeof AppsAppPathIndexRoute
   '/projects/$projectId/': typeof ProjectsProjectIdIndexRoute
+  '/apps/$appPath/$entryId/connectivity': typeof AppsAppPathEntryIdConnectivityRoute
   '/apps/$appPath/$entryId/logs': typeof AppsAppPathEntryIdLogsRoute
   '/projects/$projectId/files/$': typeof ProjectsProjectIdFilesSplatRoute
   '/projects/$projectId/settings/collaborators': typeof ProjectsProjectIdSettingsCollaboratorsRoute
@@ -280,6 +295,7 @@ export interface FileRoutesByFullPath {
   '/projects/$projectId/entries/': typeof ProjectsProjectIdEntriesIndexRoute
   '/projects/$projectId/settings/': typeof ProjectsProjectIdSettingsIndexRoute
   '/apps/$appPath/$entryId/archive/$': typeof AppsAppPathEntryIdArchiveSplatRoute
+  '/projects/$projectId/entries/$entryId/connectivity': typeof ProjectsProjectIdEntriesEntryIdConnectivityRoute
   '/projects/$projectId/entries/$entryId/logs': typeof ProjectsProjectIdEntriesEntryIdLogsRoute
   '/projects/$projectId/entries/$entryId/': typeof ProjectsProjectIdEntriesEntryIdIndexRoute
   '/projects/$projectId/entries/$entryId/archive/$': typeof ProjectsProjectIdEntriesEntryIdArchiveSplatRoute
@@ -304,6 +320,7 @@ export interface FileRoutesByTo {
   '/actions/$instanceId': typeof ActionsInstanceIdIndexRoute
   '/apps/$appPath': typeof AppsAppPathIndexRoute
   '/projects/$projectId': typeof ProjectsProjectIdIndexRoute
+  '/apps/$appPath/$entryId/connectivity': typeof AppsAppPathEntryIdConnectivityRoute
   '/apps/$appPath/$entryId/logs': typeof AppsAppPathEntryIdLogsRoute
   '/projects/$projectId/files/$': typeof ProjectsProjectIdFilesSplatRoute
   '/projects/$projectId/settings/collaborators': typeof ProjectsProjectIdSettingsCollaboratorsRoute
@@ -313,6 +330,7 @@ export interface FileRoutesByTo {
   '/projects/$projectId/entries': typeof ProjectsProjectIdEntriesIndexRoute
   '/projects/$projectId/settings': typeof ProjectsProjectIdSettingsIndexRoute
   '/apps/$appPath/$entryId/archive/$': typeof AppsAppPathEntryIdArchiveSplatRoute
+  '/projects/$projectId/entries/$entryId/connectivity': typeof ProjectsProjectIdEntriesEntryIdConnectivityRoute
   '/projects/$projectId/entries/$entryId/logs': typeof ProjectsProjectIdEntriesEntryIdLogsRoute
   '/projects/$projectId/entries/$entryId': typeof ProjectsProjectIdEntriesEntryIdIndexRoute
   '/projects/$projectId/entries/$entryId/archive/$': typeof ProjectsProjectIdEntriesEntryIdArchiveSplatRoute
@@ -343,6 +361,7 @@ export interface FileRoutesById {
   '/actions/$instanceId/': typeof ActionsInstanceIdIndexRoute
   '/apps/$appPath/': typeof AppsAppPathIndexRoute
   '/projects/$projectId/': typeof ProjectsProjectIdIndexRoute
+  '/apps/$appPath/$entryId/connectivity': typeof AppsAppPathEntryIdConnectivityRoute
   '/apps/$appPath/$entryId/logs': typeof AppsAppPathEntryIdLogsRoute
   '/projects/$projectId/files/$': typeof ProjectsProjectIdFilesSplatRoute
   '/projects/$projectId/settings/collaborators': typeof ProjectsProjectIdSettingsCollaboratorsRoute
@@ -353,6 +372,7 @@ export interface FileRoutesById {
   '/projects/$projectId/entries/': typeof ProjectsProjectIdEntriesIndexRoute
   '/projects/$projectId/settings/': typeof ProjectsProjectIdSettingsIndexRoute
   '/apps/$appPath/$entryId/archive/$': typeof AppsAppPathEntryIdArchiveSplatRoute
+  '/projects/$projectId_/entries/$entryId/connectivity': typeof ProjectsProjectIdEntriesEntryIdConnectivityRoute
   '/projects/$projectId_/entries/$entryId/logs': typeof ProjectsProjectIdEntriesEntryIdLogsRoute
   '/projects/$projectId_/entries/$entryId/': typeof ProjectsProjectIdEntriesEntryIdIndexRoute
   '/projects/$projectId_/entries/$entryId/archive/$': typeof ProjectsProjectIdEntriesEntryIdArchiveSplatRoute
@@ -384,6 +404,7 @@ export interface FileRouteTypes {
     | '/actions/$instanceId/'
     | '/apps/$appPath/'
     | '/projects/$projectId/'
+    | '/apps/$appPath/$entryId/connectivity'
     | '/apps/$appPath/$entryId/logs'
     | '/projects/$projectId/files/$'
     | '/projects/$projectId/settings/collaborators'
@@ -394,6 +415,7 @@ export interface FileRouteTypes {
     | '/projects/$projectId/entries/'
     | '/projects/$projectId/settings/'
     | '/apps/$appPath/$entryId/archive/$'
+    | '/projects/$projectId/entries/$entryId/connectivity'
     | '/projects/$projectId/entries/$entryId/logs'
     | '/projects/$projectId/entries/$entryId/'
     | '/projects/$projectId/entries/$entryId/archive/$'
@@ -418,6 +440,7 @@ export interface FileRouteTypes {
     | '/actions/$instanceId'
     | '/apps/$appPath'
     | '/projects/$projectId'
+    | '/apps/$appPath/$entryId/connectivity'
     | '/apps/$appPath/$entryId/logs'
     | '/projects/$projectId/files/$'
     | '/projects/$projectId/settings/collaborators'
@@ -427,6 +450,7 @@ export interface FileRouteTypes {
     | '/projects/$projectId/entries'
     | '/projects/$projectId/settings'
     | '/apps/$appPath/$entryId/archive/$'
+    | '/projects/$projectId/entries/$entryId/connectivity'
     | '/projects/$projectId/entries/$entryId/logs'
     | '/projects/$projectId/entries/$entryId'
     | '/projects/$projectId/entries/$entryId/archive/$'
@@ -456,6 +480,7 @@ export interface FileRouteTypes {
     | '/actions/$instanceId/'
     | '/apps/$appPath/'
     | '/projects/$projectId/'
+    | '/apps/$appPath/$entryId/connectivity'
     | '/apps/$appPath/$entryId/logs'
     | '/projects/$projectId/files/$'
     | '/projects/$projectId/settings/collaborators'
@@ -466,6 +491,7 @@ export interface FileRouteTypes {
     | '/projects/$projectId/entries/'
     | '/projects/$projectId/settings/'
     | '/apps/$appPath/$entryId/archive/$'
+    | '/projects/$projectId_/entries/$entryId/connectivity'
     | '/projects/$projectId_/entries/$entryId/logs'
     | '/projects/$projectId_/entries/$entryId/'
     | '/projects/$projectId_/entries/$entryId/archive/$'
@@ -724,6 +750,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppsAppPathEntryIdLogsRouteImport
       parentRoute: typeof AppsAppPathEntryIdRoute
     }
+    '/apps/$appPath/$entryId/connectivity': {
+      id: '/apps/$appPath/$entryId/connectivity'
+      path: '/connectivity'
+      fullPath: '/apps/$appPath/$entryId/connectivity'
+      preLoaderRoute: typeof AppsAppPathEntryIdConnectivityRouteImport
+      parentRoute: typeof AppsAppPathEntryIdRoute
+    }
     '/projects/$projectId_/entries/$entryId/': {
       id: '/projects/$projectId_/entries/$entryId/'
       path: '/'
@@ -736,6 +769,13 @@ declare module '@tanstack/react-router' {
       path: '/logs'
       fullPath: '/projects/$projectId/entries/$entryId/logs'
       preLoaderRoute: typeof ProjectsProjectIdEntriesEntryIdLogsRouteImport
+      parentRoute: typeof ProjectsProjectIdEntriesEntryIdRoute
+    }
+    '/projects/$projectId_/entries/$entryId/connectivity': {
+      id: '/projects/$projectId_/entries/$entryId/connectivity'
+      path: '/connectivity'
+      fullPath: '/projects/$projectId/entries/$entryId/connectivity'
+      preLoaderRoute: typeof ProjectsProjectIdEntriesEntryIdConnectivityRouteImport
       parentRoute: typeof ProjectsProjectIdEntriesEntryIdRoute
     }
     '/apps/$appPath/$entryId/archive/$': {
@@ -827,12 +867,14 @@ const ProjectsProjectIdRouteWithChildren =
   ProjectsProjectIdRoute._addFileChildren(ProjectsProjectIdRouteChildren)
 
 interface AppsAppPathEntryIdRouteChildren {
+  AppsAppPathEntryIdConnectivityRoute: typeof AppsAppPathEntryIdConnectivityRoute
   AppsAppPathEntryIdLogsRoute: typeof AppsAppPathEntryIdLogsRoute
   AppsAppPathEntryIdIndexRoute: typeof AppsAppPathEntryIdIndexRoute
   AppsAppPathEntryIdArchiveSplatRoute: typeof AppsAppPathEntryIdArchiveSplatRoute
 }
 
 const AppsAppPathEntryIdRouteChildren: AppsAppPathEntryIdRouteChildren = {
+  AppsAppPathEntryIdConnectivityRoute: AppsAppPathEntryIdConnectivityRoute,
   AppsAppPathEntryIdLogsRoute: AppsAppPathEntryIdLogsRoute,
   AppsAppPathEntryIdIndexRoute: AppsAppPathEntryIdIndexRoute,
   AppsAppPathEntryIdArchiveSplatRoute: AppsAppPathEntryIdArchiveSplatRoute,
@@ -842,6 +884,7 @@ const AppsAppPathEntryIdRouteWithChildren =
   AppsAppPathEntryIdRoute._addFileChildren(AppsAppPathEntryIdRouteChildren)
 
 interface ProjectsProjectIdEntriesEntryIdRouteChildren {
+  ProjectsProjectIdEntriesEntryIdConnectivityRoute: typeof ProjectsProjectIdEntriesEntryIdConnectivityRoute
   ProjectsProjectIdEntriesEntryIdLogsRoute: typeof ProjectsProjectIdEntriesEntryIdLogsRoute
   ProjectsProjectIdEntriesEntryIdIndexRoute: typeof ProjectsProjectIdEntriesEntryIdIndexRoute
   ProjectsProjectIdEntriesEntryIdArchiveSplatRoute: typeof ProjectsProjectIdEntriesEntryIdArchiveSplatRoute
@@ -849,6 +892,8 @@ interface ProjectsProjectIdEntriesEntryIdRouteChildren {
 
 const ProjectsProjectIdEntriesEntryIdRouteChildren: ProjectsProjectIdEntriesEntryIdRouteChildren =
   {
+    ProjectsProjectIdEntriesEntryIdConnectivityRoute:
+      ProjectsProjectIdEntriesEntryIdConnectivityRoute,
     ProjectsProjectIdEntriesEntryIdLogsRoute:
       ProjectsProjectIdEntriesEntryIdLogsRoute,
     ProjectsProjectIdEntriesEntryIdIndexRoute:

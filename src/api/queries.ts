@@ -23,6 +23,7 @@ import {
   UserResponse,
 } from '../models/graphResponseModels'
 import {GraphUserGroupResponse} from '../models/groupTypes'
+import {EntryReferencesQueryResponse} from '../pages/entry/EntryConnectivity'
 import {ProcessingLog} from '../pages/entry/EntryLogs'
 import {GroupsTableData} from '../pages/groups/GroupsTable'
 import {GroupsSearch} from '../routes/groups'
@@ -304,6 +305,92 @@ export function getEntryLogsQuery(api: Api, entryId: string) {
     select: (data: GraphResponse) =>
       (data?.entries?.[entryId] as EntryResponse)?.archive
         ?.processing_logs as ProcessingLog[],
+  }
+}
+
+export function getEntryReferencesQuery(
+  api: Api,
+  entryId: string,
+  options?: {
+    targetEntryIds?: string[]
+    mode?: 'referencing' | 'referenced-by' | 'sample-history'
+    enabled?: boolean
+  },
+) {
+  const targetEntryIds = options?.targetEntryIds
+  const mode =
+    options?.mode ||
+    (targetEntryIds !== undefined ? 'referencing' : 'referenced-by')
+  const enabled = options?.enabled ?? true
+
+  if (!enabled) {
+    return {
+      queryKey: ['entry-references', mode, entryId, 'disabled'],
+      staleTime: Infinity,
+      queryFn: () =>
+        Promise.resolve({data: []} as EntryReferencesQueryResponse),
+      select: (data: EntryReferencesQueryResponse) => data.data || [],
+    }
+  }
+
+  const referencingTargetEntryIds = targetEntryIds ?? []
+  if (mode === 'referencing' && referencingTargetEntryIds.length === 0) {
+    return {
+      queryKey: [
+        'entry-references-referencing',
+        entryId,
+        referencingTargetEntryIds,
+      ],
+      staleTime: Infinity,
+      queryFn: () =>
+        Promise.resolve({data: []} as EntryReferencesQueryResponse),
+      select: (data: EntryReferencesQueryResponse) => data.data || [],
+    }
+  }
+
+  const filterQuery =
+    mode === 'referencing'
+      ? {'entry_id:any': referencingTargetEntryIds}
+      : mode === 'sample-history'
+        ? {
+            'entry_references.target_entry_id': entryId,
+            'section_defs.definition_qualified_name':
+              'nomad.datamodel.metainfo.basesections.v1.Activity',
+          }
+        : {'entry_references.target_entry_id': entryId}
+
+  const required = {
+    include: ['entry_id', 'entry_name', 'entry_type', 'mainfile', 'upload_id'],
+  }
+
+  const pagination = {
+    order_by: 'upload_create_time',
+    order: 'desc' as const,
+    page_size: 100,
+  }
+
+  const queryKey =
+    mode === 'referencing'
+      ? ['entry-references-referencing', entryId, referencingTargetEntryIds]
+      : mode === 'sample-history'
+        ? ['entry-references-sample-history', entryId]
+        : ['entry-references-referenced-by', entryId]
+
+  return {
+    queryKey,
+    staleTime: shortStaleTime,
+    queryFn: () =>
+      api.query(
+        'entries',
+        {
+          owner: 'visible',
+          query: filterQuery,
+          required: required,
+          pagination: pagination,
+        },
+        {returnRequest: false},
+      ) as Promise<EntryReferencesQueryResponse>,
+    select: (data: EntryReferencesQueryResponse) => data.data || [],
   }
 }
 

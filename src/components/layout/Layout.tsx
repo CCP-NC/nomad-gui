@@ -1,19 +1,16 @@
 import {
   Box,
   CardContent,
-  CardHeader,
   CardProps,
   Collapse,
   Card as MUICard,
-  Divider as MUIDivider,
   Skeleton,
-  Typography,
-  TypographyProps,
 } from '@mui/material'
 import Grid, {GridProps, GridSize} from '@mui/material/Grid'
 import React, {PropsWithChildren, useCallback, useMemo, useState} from 'react'
 
 import {MSectionRequest} from '../../models/graphRequestModels'
+import {CardHeader} from '../cards/CardHeader'
 import BandStructureViewer, {BandStructure} from '../editor/BandStructureViewer'
 import BrillouinZoneViewer, {BrillouinZone} from '../editor/BrillouinZoneViewer'
 import DOSViewer, {DOS} from '../editor/DOSViewer'
@@ -234,24 +231,8 @@ export function Item({
           }}
         >
           {title && (
-            <CardHeader
-              sx={{
-                py: depth === 0 ? 1 : 0,
-                px: depth === 0 ? 2 : 0,
-              }}
-              title={
-                <Typography
-                  variant={
-                    `h${Math.min(Math.max(depth + 2, 1), 6)}` as TypographyProps['variant']
-                  }
-                >
-                  {title}
-                </Typography>
-              }
-              action={actions.length > 0 ? actions : undefined}
-            />
+            <CardHeader title={title} depth={depth} actions={actions} />
           )}
-          {depth === 0 && <MUIDivider />}
           {collapsedChildren && (
             <CardContent
               sx={{

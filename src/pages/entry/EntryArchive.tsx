@@ -4,15 +4,12 @@ import {
   Button,
   Card,
   CardContent,
-  CardHeader,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
-  Divider,
   IconButton,
   Tooltip,
-  Typography,
 } from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {useNavigate, useParams} from '@tanstack/react-router'
@@ -30,6 +27,7 @@ import {
 } from '../../components/archive/SchemaDrawerContext'
 import {useArchiveProperty} from '../../components/archive/useArchive'
 import {parseSectionPath} from '../../components/archive/utils'
+import {CardHeader} from '../../components/cards/CardHeader'
 import SubSectionEditor from '../../components/editor/SubSectionEditor'
 import {LayoutItem} from '../../components/layout/Layout'
 import ErrorBoundary from '../../components/misc/ErrorBoundary'
@@ -119,9 +117,8 @@ function EntryArchiveInner() {
         ></PageActions>
         <Card sx={{width: '100%'}}>
           <CardHeader
-            sx={{py: 1, px: 2, '.MuiCardHeader-action': {alignSelf: 'center'}}}
-            title={<Typography variant='h2'>{definition?.name}</Typography>}
-            action={
+            title={definition?.name}
+            actions={
               <Box
                 sx={{
                   display: 'flex',
@@ -150,7 +147,6 @@ function EntryArchiveInner() {
               </Box>
             }
           />
-          <Divider />
           <CardContent sx={{display: 'flex', flexDirection: 'column', gap: 2}}>
             <SubSectionEditor layout={layout} writable={writable && !preview} />
           </CardContent>

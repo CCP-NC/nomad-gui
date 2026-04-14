@@ -5,6 +5,7 @@
 // MUI icons are default-imported from their paths for efficiency, see:
 // https://v6.mui.com/material-ui/guides/minimizing-bundle-size/#option-one-use-path-imports
 import AccountCircleIcon from '@mui/icons-material/AccountCircle'
+import AccountTreeIcon from '@mui/icons-material/AccountTree'
 import AddIcon from '@mui/icons-material/Add'
 import AddCircleIcon from '@mui/icons-material/AddCircle'
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline'
@@ -97,6 +98,7 @@ import LogoutIcon from '@mui/icons-material/Logout'
 import LooksOneOutlinedIcon from '@mui/icons-material/LooksOneOutlined'
 import MailIcon from '@mui/icons-material/Mail'
 import MenuIcon from '@mui/icons-material/Menu'
+import MergeIcon from '@mui/icons-material/MergeType'
 import MoreVertIcon from '@mui/icons-material/MoreVert'
 import NavigateNextIcon from '@mui/icons-material/NavigateNext'
 import NotesIcon from '@mui/icons-material/Notes'
@@ -287,6 +289,8 @@ export {
   MailIcon,
   ManageIcon,
   MenuIcon,
+  AccountTreeIcon,
+  MergeIcon,
   MoreVertIcon,
   MuiCloseIcon,
   MuiRemoveIcon,
