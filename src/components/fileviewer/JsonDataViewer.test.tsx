@@ -1,8 +1,8 @@
 import {fireEvent, render, screen} from '@testing-library/react'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
-import JsonDataViewer from './JsonDataViewer'
 import {createMatchMedia} from '../../utils/test.helper'
+import JsonDataViewer from './JsonDataViewer'
 
 describe('JsonDataViewer', () => {
   beforeEach(() => {
@@ -20,7 +20,7 @@ describe('JsonDataViewer', () => {
   }
 
   it('renders title and summary', () => {
-    render(<JsonDataViewer data={mockData} title="Test Viewer" />)
+    render(<JsonDataViewer data={mockData} title='Test Viewer' />)
     expect(screen.getByText('Test Viewer')).toBeInTheDocument()
     // 3 fields (test_id, simple_value, published) and 2 sections (nested_object, list_of_tags)
     expect(screen.getByText(/3 fields, 2 sections/i)).toBeInTheDocument()

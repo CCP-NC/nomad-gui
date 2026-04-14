@@ -12,10 +12,10 @@ import {
   TransferIcon,
 } from '../../../components/misc/icons'
 import {PageActions} from '../../../components/page/PageActions'
-import ArchiveProjectCard from '../../../components/projectSettings/ArchiveProject'
 import DeleteProjectCard from '../../../components/projectSettings/DeleteProject'
 import ProjectDoi from '../../../components/projectSettings/ProjectDoi'
 import ProjectInfo from '../../../components/projectSettings/ProjectInfo'
+import PublishProjectCard from '../../../components/projectSettings/PublishProject'
 import TransferProject from '../../../components/projectSettings/TransferProject'
 import {useSnackbar} from '../../../components/snackbar/useSnackbar'
 import config from '../../../config'
@@ -95,8 +95,8 @@ export default function ProjectInfoSubpage() {
         projectId={projectId || ''}
       />
 
-      <PageActions title='Archive' icon={<PublishIcon color='primary' />} />
-      <ArchiveProjectCard
+      <PageActions title='Publish' icon={<PublishIcon color='primary' />} />
+      <PublishProjectCard
         project={data}
         isVisibleForAll={isVisibleForAll}
         onPublishComplete={handlePublishComplete}

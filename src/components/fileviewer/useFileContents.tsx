@@ -47,7 +47,8 @@ export function useFileContentsBase<T>(
           const response = await api.stream(file, {
             signal,
             headers: {
-              Accept: 'application/pdf,application/octet-stream;q=0.9,*/*;q=0.8',
+              Accept:
+                'application/pdf,application/octet-stream;q=0.9,*/*;q=0.8',
             },
           })
 

@@ -38,6 +38,7 @@ const PageHeaderActions = styled('div', {
 })(({theme}) => ({
   display: 'flex',
   flexDirection: 'row',
+  alignItems: 'center',
   gap: theme.spacing(2),
 }))
 

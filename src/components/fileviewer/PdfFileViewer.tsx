@@ -1,7 +1,7 @@
 import {useTheme} from '@mui/material/styles'
+import pdfWorkerSrc from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import {useLayoutEffect, useState} from 'react'
 import {Document, Page, pdfjs} from 'react-pdf'
-import pdfWorkerSrc from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 
 import {useFileContentsBlob} from './useFileContents'
 

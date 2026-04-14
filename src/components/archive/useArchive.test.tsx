@@ -284,10 +284,10 @@ describe('useArchive', () => {
       incoming.child = {replace: true}
       ;(incoming.child as Record<string, unknown>).self = incoming.child
 
-      const merged = mergePreservingRicherFields(
-        existing,
-        incoming,
-      ) as Record<string, unknown>
+      const merged = mergePreservingRicherFields(existing, incoming) as Record<
+        string,
+        unknown
+      >
       const mergedChild = merged.child as Record<string, unknown>
 
       expect(merged.label).toBe('incoming')

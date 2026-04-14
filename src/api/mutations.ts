@@ -137,15 +137,58 @@ export function useProjectTransfer(projectId: string) {
 /**
  * Hook for assigning a DOI for a project at DataCite.
  */
-export function useAssignProjectDoi(projectId: string) {
+export function useAssignProjectDoi() {
   const api = useApi()
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: () => {
+    mutationFn: ({projectId}: {projectId: string}) => {
       return api.post(`uploads/${projectId}/action/assign-doi`)
     },
-    onSuccess: () => {
+    onSuccess: (_, {projectId}) => {
+      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+    },
+  })
+}
+
+type PublishProjectArgs = {
+  projectId: string
+  embargoLength: number
+}
+
+/**
+ * Hook for publishing a project.
+ */
+export function usePublishProject() {
+  const api = useApi()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({projectId, embargoLength}: PublishProjectArgs) => {
+      return api.post(
+        `uploads/${projectId}/action/publish?embargo_length=${embargoLength}&to_central_nomad=false`,
+      )
+    },
+    onSuccess: (_, {projectId}) => {
+      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+    },
+  })
+}
+
+/**
+ * Hook for lifting the embargo for a project.
+ */
+export function useLiftProjectEmbargo() {
+  const api = useApi()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({projectId}: {projectId: string}) => {
+      return api.post(`uploads/${projectId}/edit`, {
+        metadata: {embargo_length: 0},
+      })
+    },
+    onSuccess: (_, {projectId}) => {
       queryClient.invalidateQueries({queryKey: ['project', projectId]})
     },
   })

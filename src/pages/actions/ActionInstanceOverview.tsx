@@ -82,10 +82,7 @@ function ActionInstanceData(props: ActionResponse) {
 
       {input_data && (
         <Grid size={{xs: 12, lg: 12}}>
-          <JsonDataViewer
-            data={input_data as JsonObject}
-            title='Input Data'
-          />
+          <JsonDataViewer data={input_data as JsonObject} title='Input Data' />
         </Grid>
       )}
     </Grid>

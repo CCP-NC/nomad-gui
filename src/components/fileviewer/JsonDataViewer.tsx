@@ -47,7 +47,10 @@ type ExpandableKind = Extract<
   ValueKind,
   'object' | 'table' | 'tag-list' | 'mixed-array'
 >
-type ScalarKind = Extract<ValueKind, 'scalar' | 'boolean' | 'null' | 'empty-array'>
+type ScalarKind = Extract<
+  ValueKind,
+  'scalar' | 'boolean' | 'null' | 'empty-array'
+>
 
 const EXPANDABLE_KINDS = new Set<ValueKind>([
   'object',
@@ -356,7 +359,9 @@ function ExpandableRow({label, value, kind}: ExpandableRowProps) {
                         fontSize: 13,
                       }}
                     >
-                      {Array.isArray(item) ? JSON.stringify(item) : String(item)}
+                      {Array.isArray(item)
+                        ? JSON.stringify(item)
+                        : String(item)}
                     </Typography>
                   )}
                 </Box>
@@ -388,11 +393,11 @@ function ScalarRow({label, value, kind}: ScalarRowProps) {
       ? '—'
       : kind === 'empty-array'
         ? '0 fields'
-      : kind === 'boolean'
-        ? value
-          ? 'true'
-          : 'false'
-        : String(value)
+        : kind === 'boolean'
+          ? value
+            ? 'true'
+            : 'false'
+          : String(value)
 
   const isMono =
     typeof value === 'string' &&
@@ -459,11 +464,7 @@ function FieldList({data}: FieldListProps) {
         return (
           <Box key={key}>
             {isExpandable(kind) ? (
-              <ExpandableRow
-                label={label}
-                value={value}
-                kind={kind}
-              />
+              <ExpandableRow label={label} value={value} kind={kind} />
             ) : (
               <ScalarRow
                 label={label}

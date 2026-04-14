@@ -15,6 +15,7 @@ import useSelect from '../../components/navigation/useSelect'
 import Page from '../../components/page/Page'
 import {PageHeader} from '../../components/page/PageHeader'
 import PageTabs, {PageTab} from '../../components/page/PageTabs'
+import {DoiChip} from '../../components/project/DoiChip'
 import ProjectProcessingActions from '../../components/project/ProjectProcessingActions'
 import {KeepAliveOutlet} from '../../components/routing/KeepAliveOutlet'
 import useRecent from '../../components/userStorage/useUserStorageRecent'
@@ -50,6 +51,7 @@ export default function ProjectPage() {
     warnings,
     complete_time,
     n_entries,
+    doi,
   } = data
   const basePath = `/projects/${projectId}`
   const filesPath = `${basePath}/files`
@@ -107,19 +109,22 @@ export default function ProjectPage() {
         label='Project name'
         value={upload_name || projectId}
         actions={
-          <ProjectProcessingActions
-            processRunning={process_status === 'PENDING'}
-            processInfo={{
-              process_status: process_status,
-              last_status_message: last_status_message,
-              errors: errors,
-              warnings: warnings,
-              complete_time: complete_time,
-              n_entries: n_entries,
-            }}
-            projectId={projectId}
-            disabled={!canWrite}
-          />
+          <>
+            {doi && <DoiChip doiId={doi.id} />}
+            <ProjectProcessingActions
+              processRunning={process_status === 'PENDING'}
+              processInfo={{
+                process_status: process_status,
+                last_status_message: last_status_message,
+                errors: errors,
+                warnings: warnings,
+                complete_time: complete_time,
+                n_entries: n_entries,
+              }}
+              projectId={projectId}
+              disabled={!canWrite}
+            />
+          </>
         }
       />
       <PageTabs>

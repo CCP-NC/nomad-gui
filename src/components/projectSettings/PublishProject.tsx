@@ -1,4 +1,5 @@
 import {
+  Alert,
   Box,
   Button,
   Card,
@@ -12,30 +13,35 @@ import {
   FormHelperText,
   Input,
   InputLabel,
+  Link,
   MenuItem,
   Select,
+  Stack,
   Typography,
 } from '@mui/material'
 import PropTypes from 'prop-types'
 import React, {useState} from 'react'
 
-import useApi from '../../api/useApi'
+import {useLiftProjectEmbargo, usePublishProject} from '../../api/mutations'
 import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
-import Markdown from '../markdown/Markdown'
+import {WarningListBox} from '../WarningListBox'
 import {PublishIcon} from '../misc/icons'
+import {useSnackbar} from '../snackbar/useSnackbar'
 
-type ArchiveProjectCardProps = {
+type PublishProjectCardProps = {
   project: ProjectResponse
   isVisibleForAll: boolean
   onPublishComplete: (error: string | null) => void
 }
 
-export default function ArchiveProjectCard({
+export default function PublishProjectCard({
   project,
   isVisibleForAll,
   onPublishComplete,
-}: ArchiveProjectCardProps) {
-  const api = useApi()
+}: PublishProjectCardProps) {
+  const {showError} = useSnackbar()
+  const {mutate: publishProject} = usePublishProject()
+  const {mutate: liftProjectEmbargo} = useLiftProjectEmbargo()
   const [embargo, setEmbargo] = useState(project.embargo_length ?? 0)
   const [openConfirmDialog, setOpenConfirmDialog] = useState(false)
   const [openEmbargoConfirmDialog, setOpenEmbargoConfirmDialog] =
@@ -43,57 +49,58 @@ export default function ArchiveProjectCard({
 
   const handlePublish = async () => {
     setOpenConfirmDialog(false)
-    api
-      ?.post(
-        `uploads/${project.upload_id}/action/publish?embargo_length=${embargo}&to_central_nomad=false`,
-      )
-      .then(() => {
-        onPublishComplete(null)
-      })
-      .catch((error) => {
-        onPublishComplete(error)
-      })
+    publishProject(
+      {projectId: project.upload_id!, embargoLength: embargo},
+      {
+        onSuccess: () => onPublishComplete(null),
+        onError: (error) => showError(error),
+      },
+    )
   }
 
   const handleLiftEmbargo = () => {
     setOpenEmbargoConfirmDialog(false)
-    api
-      ?.post(`uploads/${project.upload_id}/edit`, {
-        metadata: {embargo_length: 0},
-      })
-      .then(() => {
-        onPublishComplete(null)
-      })
-      .catch((error) => {
-        onPublishComplete(error)
-      })
+    liftProjectEmbargo(
+      {projectId: project.upload_id!},
+      {
+        onSuccess: () => onPublishComplete(null),
+        onError: (error) => showError(error),
+      },
+    )
   }
 
-  const buttonLabel = embargo > 0 ? 'Archive with embargo' : 'Archive'
+  const buttonLabel = embargo > 0 ? 'Publish with embargo' : 'Publish'
 
   return (
     <>
       <Card>
         <CardContent>
           {project.published ? (
-            <Typography variant='body1'>
-              {project.with_embargo &&
-              project.embargo_length &&
-              project.publish_time &&
-              project.embargo_length > 0
-                ? `This project has already been archived under embargo for ${project.embargo_length} months starting from ${new Date(project.publish_time).toLocaleDateString()}.`
-                : 'This project has already been archived.'}
-            </Typography>
+            project.with_embargo &&
+            project.embargo_length &&
+            project.publish_time &&
+            project.embargo_length > 0 ? (
+              <Alert severity='info'>
+                {`This project has already been published under embargo for ${project.embargo_length} months starting from ${new Date(project.publish_time).toLocaleDateString()}.`}
+              </Alert>
+            ) : (
+              <Alert severity='success'>
+                This project has already been published.
+              </Alert>
+            )
           ) : (
-            <>
-              <Markdown
-                content={`If you archive this project, it will move out of your private staging area into the public NOMAD archive. This step is irreversible and will make your data immutable — it can no longer be changed.
-
-You may optionally place the project under embargo. During an embargo, basic metadata is visible, but files and content are hidden. After the embargo expires (up to 36 months), all content will be made public. You can also lift the embargo earlier if desired.
-
-All public data is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).`}
-              />
-              <Box sx={{mt: 2}}>
+            <Stack gap={2}>
+              <Alert severity='error'>
+                Publishing is <strong>permanent</strong>. Files and entries
+                become read-only and{' '}
+                <strong>cannot be edited or deleted</strong>.
+              </Alert>
+              <Typography>
+                Your project will move from your private staging area into the
+                public NOMAD repository. You may optionally set an embargo
+                period to keep files hidden while metadata stays visible.
+              </Typography>
+              <Box>
                 <EmbargoSelect
                   embargo={embargo}
                   onChange={setEmbargo}
@@ -104,6 +111,13 @@ All public data is licensed under [CC BY 4.0](https://creativecommons.org/licens
                   }
                 />
               </Box>
+              <Typography>
+                All public data is licensed under{' '}
+                <Link to='https://creativecommons.org/licenses/by/4.0/'>
+                  CC BY 4.0
+                </Link>
+                .
+              </Typography>
               <Box sx={{display: 'flex', justifyContent: 'flex-end'}}>
                 <Button
                   variant='contained'
@@ -115,7 +129,7 @@ All public data is licensed under [CC BY 4.0](https://creativecommons.org/licens
                   {buttonLabel}
                 </Button>
               </Box>
-            </>
+            </Stack>
           )}
           {project.published &&
             project?.with_embargo &&
@@ -157,13 +171,23 @@ All public data is licensed under [CC BY 4.0](https://creativecommons.org/licens
       <Dialog
         open={openConfirmDialog}
         onClose={() => setOpenConfirmDialog(false)}
+        maxWidth='sm'
+        fullWidth
       >
-        <DialogTitle>Confirm Archiving</DialogTitle>
+        <DialogTitle>Confirm Publishing</DialogTitle>
         <DialogContent>
-          <DialogContentText>
-            Are you sure you want to archive this project? This action is final
-            and cannot be undone. Files and entries will become immutable.
-          </DialogContentText>
+          <Stack gap={2}>
+            <DialogContentText>
+              This action is permanent and cannot be undone.
+            </DialogContentText>
+            <WarningListBox
+              texts={[
+                'Files and entries become immutable',
+                'Project becomes publicly visible',
+                'You can assign a DOI after publishing',
+              ]}
+            />
+          </Stack>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setOpenConfirmDialog(false)}>Cancel</Button>
@@ -191,6 +215,7 @@ function EmbargoSelect({
         Embargo period
       </InputLabel>
       <Select
+        // sx={{ml: 2}}
         value={embargo}
         onChange={(event) => onChange(event.target.value as number)}
         input={<Input name='embargo' id='embargo-label-placeholder' />}
@@ -212,7 +237,7 @@ function EmbargoSelect({
         {disabledReason ||
           (embargo > 0
             ? 'months before the data becomes public'
-            : 'archive without embargo')}
+            : 'publish without embargo')}
       </FormHelperText>
     </FormControl>
   )

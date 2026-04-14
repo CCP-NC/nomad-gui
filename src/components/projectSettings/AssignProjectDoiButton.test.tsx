@@ -40,9 +40,7 @@ const mockUseAssignProjectDoiReturnValue = {
 const setupPublished = () => {
   const user = userEvent.setup()
   render(<AssignProjectDoiButton project={mockPublishedProject} />)
-  expect(vi.mocked(useAssignProjectDoi)).toHaveBeenCalledWith(
-    mockPublishedProject.upload_id,
-  )
+  expect(vi.mocked(useAssignProjectDoi)).toHaveBeenCalledWith()
   return {user}
 }
 
@@ -61,9 +59,7 @@ describe('AssignProjectDoiButton with confirmation dialog', () => {
 
   it('has disabled button for unpublished project', async () => {
     render(<AssignProjectDoiButton project={mockUnpublishedProject} />)
-    expect(vi.mocked(useAssignProjectDoi)).toHaveBeenCalledWith(
-      mockUnpublishedProject.upload_id,
-    )
+    expect(vi.mocked(useAssignProjectDoi)).toHaveBeenCalledWith()
 
     const assignButton = screen.getByRole('button', {name: 'Assign DOI'})
     expect(assignButton).toBeDisabled()
@@ -89,7 +85,9 @@ describe('AssignProjectDoiButton with confirmation dialog', () => {
       name: 'Assign DOI',
     })
     await user.click(confirmButton)
-    expect(mockMutate).toHaveBeenCalledOnce()
+    expect(mockMutate).toHaveBeenCalledExactlyOnceWith({
+      projectId: 'publishedId',
+    })
     await waitFor(() => expect(confirmDialog).not.toBeInTheDocument())
   })
 })
