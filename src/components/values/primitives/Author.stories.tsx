@@ -1,6 +1,6 @@
 import type {Meta, StoryObj} from '@storybook/react-vite'
+import {Provider} from 'jotai'
 import {ReactNode} from 'react'
-import {RecoilRoot} from 'recoil'
 
 import {ApiProvider} from '../../../api/ApiProvider'
 import Value, {ValueProps} from '../containers/Value'
@@ -12,9 +12,9 @@ const meta = {
   component: Author,
   decorators: [
     (Story) => (
-      <RecoilRoot>
+      <Provider>
         <ApiProvider>{baseDecorator(Story)}</ApiProvider>
-      </RecoilRoot>
+      </Provider>
     ),
     editorDecorator,
   ],
@@ -80,7 +80,7 @@ export const UserOnly: Story = {
 export const InValue: Story = {
   parameters: {
     render: (props: ValueProps, story: ReactNode) => (
-      <RecoilRoot>
+      <Provider>
         <ApiProvider>
           <Value
             helperText='Helper Text'
@@ -91,7 +91,7 @@ export const InValue: Story = {
             {story}
           </Value>
         </ApiProvider>
-      </RecoilRoot>
+      </Provider>
     ),
     value: defaultArgs.value,
   },

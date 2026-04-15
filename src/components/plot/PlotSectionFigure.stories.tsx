@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from '@storybook/react-vite'
-import {RecoilRoot} from 'recoil'
+import {Provider} from 'jotai'
 
 import {Section} from '../../utils/metainfo'
 import UnitProvider from '../units/UnitProvider'
@@ -14,11 +14,11 @@ const meta = {
   tags: ['autodocs'],
   decorators: [
     (Story) => (
-      <RecoilRoot>
+      <Provider>
         <UnitProvider>
           <Story />
         </UnitProvider>
-      </RecoilRoot>
+      </Provider>
     ),
   ],
 } satisfies Meta<typeof PlotSectionFigure>

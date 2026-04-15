@@ -7,8 +7,8 @@ import {
 import {render as rtlRender, waitFor, within} from '@testing-library/react'
 import {render} from '@testing-library/react'
 import mediaQuery from 'css-mediaquery'
+import {Provider} from 'jotai'
 import React, {ReactElement, ReactNode, useMemo} from 'react'
-import {RecoilRoot} from 'recoil'
 import {vi} from 'vitest'
 
 import {UserStorageProvider} from '../components/userStorage/UserStorageProvider'
@@ -34,11 +34,11 @@ function TestRouter(props: React.PropsWithChildren) {
   }, [props.children])
 
   return (
-    <RecoilRoot>
+    <Provider>
       <UserStorageProvider>
         <RouterProvider router={router} />
       </UserStorageProvider>
-    </RecoilRoot>
+    </Provider>
   )
 }
 export async function renderWithRouter(ui?: React.ReactElement) {

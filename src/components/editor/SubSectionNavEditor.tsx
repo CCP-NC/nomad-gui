@@ -7,8 +7,8 @@ import {
   Typography,
 } from '@mui/material'
 import {Link, useNavigate, useParams} from '@tanstack/react-router'
+import {atom, useAtom} from 'jotai'
 import {useCallback, useContext, useMemo, useState} from 'react'
-import {atom, useRecoilState} from 'recoil'
 
 import {ApiContext} from '../../api/ApiContext'
 import {createArchiveRequest, getArchiveQuery} from '../../api/queries'
@@ -26,10 +26,7 @@ import {AddCircleIcon, RemoveIcon, SchemaIcon} from '../misc/icons'
 import NavItem from '../navigation/NavItem'
 import {AbstractProperty, getLabel} from './PropertyEditor'
 
-const expandedSectionsState = atom({
-  key: `expandedSections`,
-  default: new Set<string>(),
-})
+const expandedSectionsState = atom(new Set<string>())
 
 function SubSectionNavComponent({
   label,
@@ -49,9 +46,7 @@ function SubSectionNavComponent({
   const {value, getDefinition, change, path} = property
   const definition = useMemo(() => getDefinition(), [getDefinition])
   const repeats = definition?.repeats
-  const [expandedSections, setExpandedSections] = useRecoilState(
-    expandedSectionsState,
-  )
+  const [expandedSections, setExpandedSections] = useAtom(expandedSectionsState)
   const sectionPath = path
   const archiveBasePath = appPath
     ? `/apps/${appPath}/${entryId}/archive`

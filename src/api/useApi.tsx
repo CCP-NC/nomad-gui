@@ -1,6 +1,6 @@
 import {useRouterState} from '@tanstack/react-router'
 import {useContext} from 'react'
-import {useRecoilState, useSetRecoilState} from 'recoil'
+import {useAtom, useSetAtom} from 'jotai'
 
 import {Api, ApiContext, isApiLoadingState} from './ApiContext'
 
@@ -11,11 +11,11 @@ export default function useApi(): Api {
 }
 
 export function useSetIsApiLoading() {
-  return useSetRecoilState(isApiLoadingState)
+  return useSetAtom(isApiLoadingState)
 }
 
 export function useIsApiLoading() {
-  const [isApiLoading, setIsApiLoading] = useRecoilState(isApiLoadingState)
+  const [isApiLoading, setIsApiLoading] = useAtom(isApiLoadingState)
   const isRouterLoading = useRouterState({select: (s) => s.isLoading})
 
   return [isApiLoading || isRouterLoading, setIsApiLoading] as const

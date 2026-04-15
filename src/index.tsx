@@ -3,8 +3,8 @@ import '@fontsource/titillium-web/700.css'
 import {LocalizationProvider} from '@mui/x-date-pickers'
 import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFnsV3'
 import {QueryClientProvider} from '@tanstack/react-query'
+import {Provider} from 'jotai'
 import ReactDOM from 'react-dom/client'
-import {RecoilRoot} from 'recoil'
 
 import '../node_modules/react-grid-layout/css/styles.css'
 import '../node_modules/react-resizable/css/styles.css'
@@ -29,7 +29,7 @@ root.render(
 
   <LocalizationProvider dateAdapter={AdapterDateFns}>
     <QueryClientProvider client={queryClient}>
-      <RecoilRoot>
+      <Provider>
         <UserStorageProvider>
           <Theme>
             <SnackbarProvider>
@@ -50,7 +50,7 @@ root.render(
             </SnackbarProvider>
           </Theme>
         </UserStorageProvider>
-      </RecoilRoot>
+      </Provider>
     </QueryClientProvider>
   </LocalizationProvider>,
   // </React.StrictMode>

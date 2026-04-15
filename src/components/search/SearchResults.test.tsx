@@ -1,5 +1,5 @@
 import {render, screen} from '@testing-library/react'
-import {RecoilRoot} from 'recoil'
+import {Provider} from 'jotai'
 import {describe, expect, test, vi} from 'vitest'
 
 import {Filter} from '../../legacy/components/search/Filter'
@@ -202,7 +202,7 @@ describe('test search columns', () => {
       sortable: boolean,
     ) => {
       render(
-        <RecoilRoot>
+        <Provider>
           <UnitProvider>
             {/* @ts-expect-error imported from legacy js without type declaration */}
             <SearchContext
@@ -214,7 +214,7 @@ describe('test search columns', () => {
               <SearchResults />
             </SearchContext>
           </UnitProvider>
-        </RecoilRoot>,
+        </Provider>,
       )
 
       screen.getByText(expected_title)

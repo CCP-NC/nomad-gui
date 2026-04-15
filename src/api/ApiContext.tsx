@@ -1,6 +1,6 @@
 import {AxiosProgressEvent, AxiosRequestConfig} from 'axios'
 import {createContext} from 'react'
-import {atom} from 'recoil'
+import {atom} from 'jotai'
 
 import {AppToken} from '../models/appTokenModels'
 import {GraphRequest} from '../models/graphRequestModels'
@@ -61,7 +61,4 @@ export type Api = {
 
 export const ApiContext = createContext<Api | undefined>(undefined)
 
-export const isApiLoadingState = atom({
-  key: `isApiLoadingState`,
-  default: false,
-})
+export const isApiLoadingState = atom(false)
