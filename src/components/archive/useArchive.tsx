@@ -144,6 +144,59 @@ function isObjectRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
+function hasOwnProperty(object: object, key: string): boolean {
+  return Object.prototype.hasOwnProperty.call(object, key)
+}
+
+// Tracks keys that were directly requested by the caller at this level.
+// Keys introduced later via wildcard expansion are intentionally not explicit.
+function getExplicitlyRequestedKeys(request: MSectionRequest): Set<string> {
+  if (typeof request === 'string' || !request) {
+    return new Set()
+  }
+  return new Set(
+    Object.keys(request).filter((key) => !['m_request', 'm_def'].includes(key)),
+  )
+}
+
+function shouldExpandAllPropertiesRequest(request: MSectionRequest): boolean {
+  if ((request as unknown) === '*') {
+    return true
+  }
+  if (typeof request === 'string' || !request) {
+    return false
+  }
+  const requestKeys = Object.keys(request)
+  return (
+    requestKeys.length <= 2 &&
+    requestKeys.every((key) => ['m_request', 'm_def'].includes(key))
+  )
+}
+
+// Missing keys should only delete local data when they were explicitly requested.
+// Otherwise, omission can come from shallow/partial responses and must be preserved.
+function shouldDeleteMissingResponseKey(
+  response: MSectionResponse,
+  key: string,
+  keyWasExplicitlyRequested: boolean,
+): boolean {
+  if (!keyWasExplicitlyRequested) {
+    return false
+  }
+  return !hasOwnProperty(response, key) || response[key] === undefined
+}
+
+function getWildcardMergeLength(
+  keyWasExplicitlyRequested: boolean,
+  archiveLength: number,
+  responseLength: number,
+): number {
+  // Explicit wildcard requests are authoritative; implicit ones are preservative.
+  return keyWasExplicitlyRequested
+    ? responseLength
+    : Math.max(archiveLength, responseLength)
+}
+
 type MergeVisitedPairs = WeakMap<
   object,
   WeakMap<object, Record<string, unknown>>
@@ -158,6 +211,24 @@ export function mergePreservingRicherFields(
   incoming: unknown,
   visitedPairs: MergeVisitedPairs = new WeakMap(),
 ): unknown {
+  // If incoming is missing (e.g. from a shallow graph fetch), keep the existing richer data.
+  if (incoming === undefined) {
+    return existing
+  }
+
+  if (Array.isArray(existing) && Array.isArray(incoming)) {
+    const merged = []
+    const length = Math.max(existing.length, incoming.length)
+    for (let i = 0; i < length; i++) {
+      merged[i] = mergePreservingRicherFields(
+        existing[i],
+        incoming[i],
+        visitedPairs,
+      )
+    }
+    return merged
+  }
+
   if (!isObjectRecord(existing) || !isObjectRecord(incoming)) {
     return incoming
   }
@@ -709,13 +780,16 @@ export class Archive {
       // For requests that do not specify keys, the semantics is that
       // all properties are requested.
       let request = originalRequest
-      const requestKeys = Object.keys(request)
-      if (
-        requestKeys.length <= 2 &&
-        requestKeys.every((key) => ['m_request', 'm_def'].includes(key))
-      ) {
-        request = {...originalRequest}
-        Object.keys(m_def.all_properties)
+      const explicitlyRequestedKeys = getExplicitlyRequestedKeys(originalRequest)
+      if (shouldExpandAllPropertiesRequest(request)) {
+        request = ((request as unknown) === '*' ? {} : {...(request as object)}) as MSectionRequest
+        // Fallback: if all_properties is missing from metadata (common in partial graph fetches),
+        // we derive requested keys dynamically from the actual response data.
+        const propertiesToRequest = m_def.all_properties
+          ? Object.keys(m_def.all_properties)
+          : Object.keys(response || {}).filter(k => k !== 'm_def' && k !== 'm_annotations')
+
+        propertiesToRequest
           .filter((key) => {
             return !(
               request.m_request?.exclude?.includes('*') ||
@@ -733,11 +807,28 @@ export class Archive {
         }
 
         const [key, index] = getIndexedKey(requestKey)
+        // Request keys may contain index notation (e.g. "r[0]"), so explicitness
+        // must be checked against the original request key, not the base key.
+        const keyWasExplicitlyRequested = explicitlyRequestedKeys.has(requestKey)
         const pathForCurrentKey = path ? `${path}/${key}` : key
-        const propertyDefinition = m_def.all_properties[key]
-        const childIsSubSection = propertyDefinition?.m_def === subSectionMDef
-        const childIsRepeatingSubSection =
-          childIsSubSection && propertyDefinition?.repeats
+        const propertyDefinition = m_def.all_properties?.[key]
+        let childIsSubSection = propertyDefinition?.m_def === subSectionMDef
+        let childIsRepeatingSubSection =
+          childIsSubSection && (propertyDefinition as SubSection)?.repeats
+
+        // Fallback sniffer: if metadata is missing (inherited properties), we check the data itself
+        // for m_def tags to treat it as a rich subsection instead of a primitive dictionary.
+        if (!childIsSubSection) {
+          const resEl = Array.isArray(response[key]) ? response[key][0] : response[key]
+          const archEl = Array.isArray(archive[key]) ? archive[key][0] : archive[key]
+          if (
+            (typeof resEl === 'object' && resEl !== null && 'm_def' in (resEl as object)) ||
+            (typeof archEl === 'object' && archEl !== null && 'm_def' in (archEl as object))
+          ) {
+            childIsSubSection = true
+            childIsRepeatingSubSection = Array.isArray(response[key]) || Array.isArray(archive[key])
+          }
+        }
         const indexed = index !== undefined && childIsSubSection
 
         if (isNaN(Number(key))) {
@@ -751,7 +842,7 @@ export class Archive {
           // )
         }
 
-        if (response[key] === undefined) {
+        if (shouldDeleteMissingResponseKey(response, key, keyWasExplicitlyRequested)) {
           // delete
           if (checkForConflicts(pathForCurrentKey)) {
             continue
@@ -839,42 +930,46 @@ export class Archive {
                 `Expected array for key "${key}", but got "${archiveList}"`,
               )
               const responseList = response[key] as MSectionResponse[]
-              if (responseList.length !== archiveList.length) {
-                if (responseList.length > archiveList.length) {
-                  for (
-                    let index = archiveList.length;
-                    index < responseList.length;
-                    index++
-                  ) {
-                    archiveList.push(responseList[index] || undefined)
-                  }
-                }
-                if (responseList.length < archiveList.length) {
-                  archiveList.splice(
-                    responseList.length,
-                    archiveList.length - responseList.length,
-                  )
-                }
-                changes.push([pathForCurrentKey, response[key]])
-              } else if (requestValue === '*') {
+              // matching either by stable key or array index.
+              if (requestValue === '*') {
                 const existingByStableKey = new Map<string, unknown>()
                 archiveList.forEach((existingItem) => {
                   const stableKey = getStableListItemKey(existingItem)
-                  if (stableKey) {
-                    existingByStableKey.set(stableKey, existingItem)
-                  }
+                  if (stableKey) existingByStableKey.set(stableKey, existingItem)
                 })
-                archive[key] = responseList.map((incomingItem, index) => {
-                  const stableKey = getStableListItemKey(incomingItem)
-                  const existingItem =
-                    (stableKey && existingByStableKey.get(stableKey)) ||
-                    archiveList[index]
-                  return mergePreservingRicherFields(
-                    existingItem,
-                    incomingItem || undefined,
-                  )
-                }) as MSectionResponse[]
-                changes.push([pathForCurrentKey, response[key]])
+
+                const length = getWildcardMergeLength(
+                  keyWasExplicitlyRequested,
+                  archiveList.length,
+                  responseList.length,
+                )
+
+                const mergedList = []
+                for (let i = 0; i < length; i++) {
+                  const incom = responseList[i]
+                  const stableKey = incom && getStableListItemKey(incom)
+                  const exist = (stableKey && existingByStableKey.get(stableKey)) || archiveList[i]
+                  // Merging preserves richer local fields against shallower incoming entries.
+                  mergedList.push(mergePreservingRicherFields(exist || undefined, incom || undefined))
+                }
+                const hasChanged = mergedList.length !== archiveList.length ||
+                  mergedList.some((item, i) => item !== archiveList[i])
+                archive[key] = mergedList as MSectionResponse[]
+                if (hasChanged) {
+                  changes.push([pathForCurrentKey, archive[key]])
+                }
+              } else if (responseList.length !== archiveList.length) {
+                if (responseList.length > archiveList.length) {
+                  for (let i = archiveList.length; i < responseList.length; i++) {
+                    archiveList.push(responseList[i] || undefined)
+                  }
+                }
+                if (responseList.length < archiveList.length) {
+                  archiveList.splice(responseList.length, archiveList.length - responseList.length)
+                }
+                changes.push([pathForCurrentKey, archive[key]])
+                // Skip recursion as we've replaced the whole list
+                continue
               } // else { nothing to do, the recursion will update the section }
             }
             // A subsection is replaced completely if the old version does not have anything
@@ -893,6 +988,11 @@ export class Archive {
 
         // recurse
         if (typeof response[key] === 'object' && childIsSubSection) {
+          // If we already performed a deep wildcard merge at this level, we don't
+          // need to recurse to avoid redundant (and noisy) change notifications.
+          if (requestValue === '*') {
+            continue
+          }
           if (indexed) {
             const archiveList = archive[key] as MSectionResponse[]
             const responseList = response[key] as MSectionResponse[]

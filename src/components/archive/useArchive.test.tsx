@@ -3,7 +3,7 @@ import {vi} from 'vitest'
 
 import {ArchiveChangeAction} from '../../models/entryEditRequestModels'
 import {MSectionRequest} from '../../models/graphRequestModels'
-import {MSectionResponse} from '../../models/graphResponseModels'
+import {MSectionResponse, MDefResponse} from '../../models/graphResponseModels'
 import * as useEntry from '../../pages/entry/EntryContext'
 import {Section, quantityMDef, subSectionMDef} from '../../utils/metainfo'
 import {JSONObject} from '../../utils/types'
@@ -240,6 +240,39 @@ describe('useArchive', () => {
         {s: [{q: 1}]},
         [['s/0/q', 1]],
       ],
+      // regression tests for data loss during navigation
+      [
+        'not touching repeating SubSection items when the key is not requested',
+        {r: [{m_def: {name: 'R'}, q: 1, label: 'rich'}]},
+        {},
+        {r: [{}]},
+        {r: [{q: 1, label: 'rich'}]},
+        [],
+      ],
+      [
+        'preserving entire array when response is empty for implicit wildcard expansion update',
+        {r: [{m_def: {name: 'R'}, q: 1}]},
+        {},
+        {r: []},
+        {r: [{q: 1}]},
+        [],
+      ],
+      [
+         'not touching repeating SubSection list when the key is not requested',
+         {r: [{m_def: {name: 'R'}, q: 1}, {m_def: {name: 'R'}, q: 2}]},
+         {},
+         {r: [{m_def: {name: 'R'}, q: 3}]},
+         {r: [{q: 1}, {q: 2}]},
+         [],
+      ],
+      [
+        'clearing stale list items for explicit wildcard requests',
+        {r: [{m_def: {name: 'R'}, q: 1}, {m_def: {name: 'R'}, q: 2}]},
+        {r: '*'},
+        {r: [{m_def: {name: 'R'}, q: 3}]},
+        {r: [{q: 3}]},
+        [['r', [{q: 3}]]],
+      ],
     ])(
       'updates when %s',
       (
@@ -296,6 +329,73 @@ describe('useArchive', () => {
       expect(mergedChild.replace).toBe(true)
       expect(merged.self).toBe(merged)
       expect(mergedChild.self).toBe(mergedChild)
+    })
+
+    it('preserves existing data when merging with undefined incoming', () => {
+      const existing = {q: 1, s: {depth: 'rich'}}
+      const incoming = undefined
+      expect(mergePreservingRicherFields(existing, incoming)).toBe(existing)
+
+      const existingArray = [{q: 1}, {q: 2}]
+      const incomingArray = [{q: 1}]
+      // When merging arrays, if incoming is shorter, the missing elements should be preserved
+      const merged = mergePreservingRicherFields(existingArray, incomingArray) as unknown[]
+      expect(merged).toHaveLength(2)
+      expect(merged[0]).toEqual({q: 1})
+      expect(merged[1]).toEqual({q: 2})
+    })
+
+    it('handles missing m_def.all_properties gracefully during wildcard expansion', () => {
+      const archive = new Archive()
+      archive.archive = {
+        m_def: {name: 'EntryArchive'} as MDefResponse,
+        data: {
+          m_def: {name: 'DataSection'} as MDefResponse, // missing all_properties
+          figures: [{label: 'fig1'}]
+        }
+      }
+      const request = {data: '*'}
+      const response = {
+        m_def: {name: 'EntryArchive'} as MDefResponse,
+        data: {
+          m_def: {name: 'DataSection'} as MDefResponse,
+          figures: [] // shallower response
+        }
+      }
+
+      archive.startUpdate(request)
+      // This should not crash even if all_properties is missing
+      archive.commitUpdate(response, {})
+
+      // Should preserve the figures due to our new logic
+      interface MockData {
+        data: {
+          figures: {label: string}[]
+        }
+      }
+      const archiveData = archive.archive as unknown as MockData
+      expect(archiveData.data.figures).toHaveLength(1)
+      expect(archiveData.data.figures[0].label).toBe('fig1')
+    })
+
+    it('clears explicitly requested missing keys and preserves non-requested ones', () => {
+      const archive = new Archive()
+      archive.archive = {
+        m_def: {name: 'EntryArchive'} as MDefResponse,
+        q: 1,
+        s: {keep: 'yes'},
+      }
+      archive.startUpdate({q: '*'})
+      archive.commitUpdate(
+        {
+          m_def: {name: 'EntryArchive'} as MDefResponse,
+        },
+        {},
+      )
+
+      const archiveData = archive.archive as unknown as {q?: number; s?: {keep: string}}
+      expect(archiveData.q).toBeUndefined()
+      expect(archiveData.s).toEqual({keep: 'yes'})
     })
   })
 
