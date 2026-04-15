@@ -67,7 +67,7 @@ export default function ProjectsPage() {
         subtitle='You can manage your projects here. A project is a container for your files and data. Projects can be shared with other users.'
       />
       <PageContent>
-        <Grid container spacing={2} sx={{mb: 2}}>
+        <Grid container rowSpacing={0} columnSpacing={2}>
           <Grid size={{xs: 12, md: 6}}>
             <PinnedProjects />
           </Grid>

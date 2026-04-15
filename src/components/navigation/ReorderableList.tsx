@@ -26,7 +26,7 @@ import {DndProvider} from 'react-dnd'
 import {HTML5Backend} from 'react-dnd-html5-backend'
 
 import {CloseIcon, DragHandleIcon} from '../misc/icons'
-import {DeleteIcon, DoneIcon, EditIcon, ExpandMoreIcon} from '../misc/icons'
+import {DeleteIcon, DoneIcon, EditIcon} from '../misc/icons'
 import {PageActions} from '../page/PageActions'
 import {ReorderableListContext} from './ReorderableListContext'
 import {reorderableListItemHeight} from './common'
@@ -183,45 +183,28 @@ export default function ReorderableList({
   )
 
   // Approximate height per item (padding + content)
-  const expandSize = 26
+  const expandSize = 24
   const borderSize = 2
   const placeholderHeight =
-    reservedSlots * reorderableListItemHeight + borderSize + expandSize
+    reservedSlots * reorderableListItemHeight + borderSize
 
   const toggleButton =
-    maxVisibleItems !== undefined ? (
-      <ButtonBase
-        onClick={handleExpandToggle}
-        disabled={!canExpand}
+    totalItems > maxVisibleItems ? (
+      <Box
         sx={{
           width: '100%',
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'center',
-          gap: 0.5,
+          justifyContent: 'flex-end',
           height: expandSize,
-          borderRadius: 1,
-          '&:hover:not(:disabled)': {
-            backgroundColor: 'action.hover',
-          },
-          '&:disabled': {
-            opacity: 0.5,
-            cursor: 'default',
-          },
         }}
       >
-        <Typography variant='caption' color='text.secondary'>
-          {isExpanded ? 'Show less' : 'Show more'}
-        </Typography>
-        <ExpandMoreIcon
-          fontSize='small'
-          sx={{
-            color: 'text.secondary',
-            transition: 'transform 0.2s',
-            transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
-          }}
-        />
-      </ButtonBase>
+        <ButtonBase onClick={handleExpandToggle} disabled={!canExpand} sx={{}}>
+          <Typography variant='caption' color='primary'>
+            {isExpanded ? 'View less' : 'View all'}
+          </Typography>
+        </ButtonBase>
+      </Box>
     ) : null
 
   const visibleChildren =
@@ -232,7 +215,7 @@ export default function ReorderableList({
       <List
         disablePadding
         sx={{
-          '& > *': {
+          '& > *:not(:last-child)': {
             borderBottom: '1px solid',
             borderColor: 'divider',
           },
@@ -289,8 +272,8 @@ export default function ReorderableList({
         ref={anchorRef}
         sx={{
           ...(hasChildren
-            ? {minHeight: placeholderHeight}
-            : {height: placeholderHeight}),
+            ? {minHeight: placeholderHeight + expandSize}
+            : {height: placeholderHeight + expandSize}),
         }}
       >
         {!hasChildren && (
@@ -308,12 +291,12 @@ export default function ReorderableList({
           </Paper>
         )}
         {hasChildren && !isExpanded && (
-          <Paper elevation={0}>
-            <Box sx={{overflow: 'hidden'}}>
-              {listContent}
-              {toggleButton}
-            </Box>
-          </Paper>
+          <>
+            <Paper elevation={0}>
+              <Box sx={{overflow: 'hidden'}}>{listContent}</Box>
+            </Paper>
+            {toggleButton}
+          </>
         )}
       </Box>
       {hasChildren && isExpanded && (
@@ -368,10 +351,10 @@ export default function ReorderableList({
             <ClickAwayListener onClickAway={handleClickAway}>
               <Box sx={{maxHeight: '40vh', overflow: 'auto'}}>
                 {listContent}
-                {toggleButton}
               </Box>
             </ClickAwayListener>
           </Paper>
+          {toggleButton}
         </Popper>
       )}
     </DndProvider>

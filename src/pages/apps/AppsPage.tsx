@@ -38,7 +38,7 @@ const AppsPage = memo(function AppsPage() {
           <>
             {error && <Alert severity='error'>{error.message}</Alert>}
 
-            <Grid container spacing={2} sx={{mb: 2}}>
+            <Grid container rowSpacing={0} columnSpacing={2}>
               <Grid size={{xs: 12, md: 6}}>
                 <PinnedApps />
               </Grid>

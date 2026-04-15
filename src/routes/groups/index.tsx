@@ -1,8 +1,6 @@
 import {createFileRoute} from '@tanstack/react-router'
 
 import {getGroupsQuery} from '../../api/queries'
-import NotFound from '../../components/routing/NotFound'
-import RouterError from '../../components/routing/RouterError'
 import GroupsPage from '../../pages/groups/GroupsPage'
 import {assertAuthentication} from '../../routeUtils'
 import {RouterContext} from '../__root'
@@ -21,8 +19,6 @@ const groupsSearchDefaults: GroupsSearch = {
 
 export const Route = createFileRoute('/groups/')({
   component: GroupsPage,
-  notFoundComponent: NotFound,
-  errorComponent: RouterError,
   validateSearch: (search) => {
     return {
       ...groupsSearchDefaults,

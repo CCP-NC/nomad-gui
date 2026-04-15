@@ -77,20 +77,17 @@ describe('ReorderableList', () => {
       renderSection(5, {maxVisibleItems: 3})
       const user = userEvent.setup()
 
-      await user.click(screen.getByText('Show more'))
+      await user.click(screen.getByText('View all'))
 
       expect(screen.getByText('Item 0')).toBeInTheDocument()
       expect(screen.getByText('Item 3')).toBeInTheDocument()
       expect(screen.getByText('Item 4')).toBeInTheDocument()
-      expect(screen.getByText('Show less')).toBeInTheDocument()
+      expect(screen.getByText('View less')).toBeInTheDocument()
     })
 
     it('does not show expand button when items fit within limit', () => {
       renderSection(2, {maxVisibleItems: 3})
-
-      const showMore = screen.getByText('Show more')
-      // The button should be disabled when there aren't enough items
-      expect(showMore.closest('button')).toBeDisabled()
+      expect(screen.queryByText('View all')).not.toBeInTheDocument()
     })
   })
 

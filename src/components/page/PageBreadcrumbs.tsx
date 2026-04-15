@@ -19,7 +19,6 @@ export default function PageBreadcrumbs({
   return (
     <Box
       sx={(theme: Theme) => ({
-        zIndex: theme.zIndex.appBar,
         borderBottom: `1px solid ${theme.palette.divider}`,
         backgroundColor: theme.palette.background.paper,
       })}

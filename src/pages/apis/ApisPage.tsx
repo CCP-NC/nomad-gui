@@ -49,7 +49,7 @@ const ApisPage = memo(function ApisPage() {
         subtitle='APIs allow you to access and interact with NOMAD data programmatically. Here you can find all the APIs available in this NOMAD instance.'
       />
       <PageContent>
-        <Grid container spacing={2} sx={{mb: 2}}>
+        <Grid container rowSpacing={0} columnSpacing={2}>
           <Grid size={{xs: 12, md: 6}}>
             <PinnedApis />
           </Grid>

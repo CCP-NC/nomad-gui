@@ -329,7 +329,7 @@ export default function Index() {
         />
         <Markdown content={config?.meta?.description || ''} />
         {user.isAuthenticated && (
-          <Grid container rowSpacing={1} columnSpacing={2} sx={{mb: 2}}>
+          <Grid container rowSpacing={0} columnSpacing={2} sx={{mb: 2}}>
             <Grid size={{xs: 12, md: 6}} order={{xs: 1, md: 1}}>
               <PinnedProjects />
             </Grid>
