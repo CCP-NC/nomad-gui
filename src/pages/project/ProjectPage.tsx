@@ -1,5 +1,5 @@
 import {useQueryClient, useSuspenseQuery} from '@tanstack/react-query'
-import {useParams, useSearch} from '@tanstack/react-router'
+import {Outlet, useParams, useSearch} from '@tanstack/react-router'
 import {useEffect} from 'react'
 
 import {getProjectQuery} from '../../api/queries'
@@ -17,7 +17,6 @@ import {PageHeader} from '../../components/page/PageHeader'
 import PageTabs, {PageTab} from '../../components/page/PageTabs'
 import {DoiChip} from '../../components/project/DoiChip'
 import ProjectProcessingActions from '../../components/project/ProjectProcessingActions'
-import {KeepAliveOutlet} from '../../components/routing/KeepAliveOutlet'
 import useRecent from '../../components/userStorage/useUserStorageRecent'
 import usePermissions from '../../hooks/usePermissions'
 import {UploadResponse} from '../../models/graphResponseModels'
@@ -137,7 +136,7 @@ export default function ProjectPage() {
         <PageTab href={entriesPath} label='Entries' icon={<AppIcon />} />
         <PageTab href={settingsPath} label='Settings' icon={<SettingsIcon />} />
       </PageTabs>
-      <KeepAliveOutlet />
+      <Outlet />
     </Page>
   )
 }

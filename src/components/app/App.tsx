@@ -1,6 +1,7 @@
 import {useMediaQuery, useTheme} from '@mui/material'
 import Box from '@mui/material/Box'
 import CssBaseline from '@mui/material/CssBaseline'
+import {Outlet} from '@tanstack/react-router'
 import {useEffect} from 'react'
 import 'react-pdf/dist/Page/AnnotationLayer.css'
 import 'react-pdf/dist/Page/TextLayer.css'
@@ -9,7 +10,6 @@ import MainMenu from '../../components/app/MainMenu'
 import useAuth from '../../hooks/useAuth'
 import DevToolsJsonViewer from '../devTools/DevToolsJsonViewer'
 import useDevTools from '../devTools/useDevTools'
-import {KeepAliveOutlet} from '../routing/KeepAliveOutlet'
 import {LoadingIndicator} from './LoadingIndicator'
 
 export function AuthDevTool() {
@@ -35,10 +35,10 @@ export default function App() {
         component='main'
         sx={{height: '100%', display: 'flex', flexDirection: 'row'}}
         className={`${theme.palette.mode}-mode`}
-      >
+        >
         {!isSmallScreen && <MainMenu />}
         <Box sx={{flexGrow: 1, minWidth: 0}}>
-          <KeepAliveOutlet />
+          <Outlet />
         </Box>
       </Box>
     </>

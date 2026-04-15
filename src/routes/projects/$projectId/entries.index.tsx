@@ -6,7 +6,6 @@ import {RouterContext} from '../../__root'
 
 export const Route = createFileRoute('/projects/$projectId/entries/')({
   component: ProjectEntries,
-  staticData: {keepAlive: true},
   loader: async ({context, params}) => {
     const routerContext = context as RouterContext
     return routerContext.queryClient.ensureQueryData(
