@@ -1,19 +1,12 @@
 import {act, fireEvent, render, screen} from '@testing-library/react'
 import {describe, expect, it, vi} from 'vitest'
 
-import {
-  createSelectMock, //   createUseRouteDataMock,
-  //   renderOptions,
-} from './Reference.helper'
+import {createSelectMock} from './Reference.helper'
 
 describe.skip('FileReference', async () => {
   const testValue = './testFile.txt'
 
   createSelectMock('/projects/projectId/files/testFile.png')
-  //   createUseRouteDataMock({
-  //     upload_id: 'projectId',
-  //     mainfile_path: '/mainfile',
-  //   })
   const {default: FileReference} = await import('./FileReference')
 
   it('allows to select a file', () => {

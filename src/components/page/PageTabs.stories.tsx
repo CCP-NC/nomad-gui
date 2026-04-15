@@ -1,6 +1,5 @@
 import type {Meta, StoryObj} from '@storybook/react-vite'
 
-import {withRouter} from '../../../.storybook/decorators'
 import {
   DirectoryIcon,
   FileIcon,
@@ -20,7 +19,6 @@ const meta = {
     },
   },
   tags: ['autodocs'],
-  decorators: [withRouter],
   argTypes: {
     children: {control: false},
     variant: {

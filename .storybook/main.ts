@@ -44,13 +44,6 @@ const config: StorybookConfig = {
       }
       return true
     })
-    if (config.resolve) {
-      config.resolve.alias = {
-        ...config.resolve.alias,
-        '@tanstack/react-router': import.meta
-          .resolve('../__mocks__/@tanstack/react-router'),
-      }
-    }
     return config
   },
 

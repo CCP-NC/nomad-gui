@@ -19,4 +19,46 @@ function useLocation() {
 function useRouterState() {
   return false
 }
-export {useNavigate, Link, useParams, useLocation, useRouterState}
+function useSearch() {
+  return {}
+}
+function useRouter() {
+  return {invalidate: () => {}}
+}
+function Outlet() {
+  return null
+}
+function RouterProvider() {
+  return null
+}
+function createRouter(opts) {
+  return opts
+}
+function createRootRoute(opts) {
+  return opts
+}
+function createRootRouteWithContext() {
+  return (opts) => opts
+}
+function createFileRoute(_path) {
+  return (opts) => ({...opts, path: _path})
+}
+function redirect(opts) {
+  return opts
+}
+export {
+  useNavigate,
+  Link,
+  useParams,
+  useLocation,
+  useRouterState,
+  useSearch,
+  useRouter,
+  Outlet,
+  RouterProvider,
+  createRouter,
+  createRootRoute,
+  createRootRouteWithContext,
+  createFileRoute,
+  redirect,
+}

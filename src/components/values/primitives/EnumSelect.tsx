@@ -26,7 +26,7 @@ export type EnumSelectProps = {
   values: string[]
 } & Pick<RadioGroupProps, 'row'> &
   PrimitiveProps<string | undefined> &
-  Pick<TextProps, 'inputProps' | 'inputRef'>
+  Pick<TextProps, 'inputProps' | 'inputRef' | 'sx'>
 
 export type DynamicEnumSelectProps = DynamicPrimitiveProps &
   Pick<EnumSelectProps, 'allowNone' | 'allowCustom' | 'values'>
@@ -93,6 +93,7 @@ export default function EnumSelect(props: EnumSelectProps) {
               //   ...inputProps,
               //   ...params.InputProps,
               // }}
+              sx={{minWidth: '200px', ...textProps?.sx}}
             />
           )}
         />

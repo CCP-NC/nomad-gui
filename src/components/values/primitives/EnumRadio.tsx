@@ -11,7 +11,7 @@ import {ValueFormControl} from '../containers/ContainerControl'
 import {ControlProps} from '../containers/ContainerProps'
 import useProps from '../utils/useProps'
 import PrimitiveProps, {DynamicPrimitiveProps} from './PrimitiveProps'
-import Text from './Text'
+import Text, {TextProps} from './Text'
 
 export type EnumRadioProps = {
   /**
@@ -25,7 +25,8 @@ export type EnumRadioProps = {
    */
   values: string[]
 } & Pick<RadioGroupProps, 'row'> &
-  PrimitiveProps<string | undefined>
+  PrimitiveProps<string | undefined> &
+  Pick<TextProps, 'sx'>
 
 export type DynamicEnumProps = DynamicPrimitiveProps &
   Pick<EnumRadioProps, 'allowNone' | 'values' | 'row'>
@@ -43,6 +44,7 @@ export default function EnumRadio(props: EnumRadioProps) {
     onEditChange,
     onError,
     inputId,
+    sx,
     ...controlProps
   } = useProps<EnumRadioProps & ControlProps>(props)
   const {label, placeholder} = controlProps
@@ -75,7 +77,7 @@ export default function EnumRadio(props: EnumRadioProps) {
     return (
       <ValueFormControl variant='standard' {...controlProps}>
         <RadioGroup
-          sx={{marginTop: label ? 2 : 0}}
+          sx={{marginTop: label ? 2 : 0, minWidth: 'max-content', ...sx}}
           row={row}
           value={stringValue}
           onChange={handleChange}

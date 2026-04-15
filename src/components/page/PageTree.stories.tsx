@@ -1,6 +1,5 @@
 import type {Meta, StoryObj} from '@storybook/react-vite'
 
-import {withRouter} from '../../../.storybook/decorators'
 import {
   DirectoryIcon,
   FileIcon,
@@ -24,7 +23,6 @@ const meta = {
     width: {control: 'text', defaultValue: '100%'},
   },
   tags: ['autodocs'],
-  decorators: [withRouter],
 } satisfies Meta<typeof PageTree>
 
 export default meta

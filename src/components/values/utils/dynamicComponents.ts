@@ -2,6 +2,7 @@ import {isPlainObject} from 'lodash-es'
 import React from 'react'
 
 import {
+  EnumType,
   Pattern,
   Quantity,
   QuantityAnnotations,
@@ -220,6 +221,7 @@ export function createBooleanValidate<Value>(
 
 function getDynamicEnumMapping(
   type?: Quantity['type'],
+  props?: Record<string, unknown>,
 ): Primitives | undefined {
   if (type && type.type_kind === 'enum') {
     return type.type_data.length <= 8
@@ -227,11 +229,13 @@ function getDynamicEnumMapping(
           EnumRadio: {
             row: type.type_data.length <= 3,
             values: type.type_data,
+            ...props,
           },
         }
       : {
           EnumSelect: {
             values: type.type_data,
+            ...props,
           },
         }
   }
@@ -242,38 +246,44 @@ const elnComponentMapping: Record<
   ELNComponent,
   (
     type?: Quantity['type'],
-    annotations?: Quantity['m_annotations'],
+    props?: Record<string, unknown>,
   ) => Primitives | PrimitiveKey
 > = {
   StringEditQuantity: () => 'Text',
   URLEditQuantity: () => 'Text',
   FileEditQuantity: () => 'FileReference',
   RichTextEditQuantity: () => 'RichText',
-  EnumEditQuantity: (type) => getDynamicEnumMapping(type) || 'Text',
-  RadioEnumEditQuantity: (type) => getDynamicEnumMapping(type) || 'EnumRadio',
-  BoolEditQuantity: (_, annotations) => {
-    const eln = annotations?.eln?.[0]
-    const props =
-      eln && typeof eln === 'object' && 'props' in eln
-        ? (eln.props as Record<string, unknown>)
-        : undefined
+  EnumEditQuantity: (type, props) =>
+    getDynamicEnumMapping(type, props) || 'Text',
+  RadioEnumEditQuantity: (type, props) => ({
+    EnumRadio: {
+      row: (type as EnumType)?.type_data.length <= 3,
+      values: type?.type_data as string[],
+      ...props,
+    },
+  }),
+  BoolEditQuantity: (_, props) => {
     if (props?.variant === 'checkbox') {
       return {Boolean: {variant: 'checkbox'}}
     }
     return 'Boolean'
   },
   NumberEditQuantity: () => 'Numeral',
-  DateTimeEditQuantity: () => ({Datetime: {variant: 'datetime'}}),
-  DateEditQuantity: () => ({Datetime: {variant: 'datetime'}}),
-  TimeEditQuantity: () => ({Datetime: {variant: 'datetime'}}),
-  AuthorEditQuantity: (type) => ({
+  DateTimeEditQuantity: (_, props) => ({
+    Datetime: {variant: 'datetime', ...props},
+  }),
+  DateEditQuantity: (_, props) => ({Datetime: {variant: 'datetime', ...props}}),
+  TimeEditQuantity: (_, props) => ({Datetime: {variant: 'datetime', ...props}}),
+  AuthorEditQuantity: (type, props) => ({
     Author: {
       layout: type?.type_kind === 'Author' ? 'Author' : 'User',
+      ...props,
     },
   }),
-  AutocompleteEditQuantity: (type) => ({
+  AutocompleteEditQuantity: (type, props) => ({
     Autocomplete: {
       values: (type?.type_kind === 'enum' ? type.type_data : []) as string[],
+      ...props,
     },
   }),
 }
@@ -294,9 +304,11 @@ function getPrimitiveOrPrimitiveKey(
     typeof eln === 'object' && eln !== null && 'component' in eln
       ? (eln.component as ELNComponent)
       : undefined
+  const props = eln?.props as Record<string, unknown>
+
   // Prioritizing user specified component types to that of the api response
   if (annotationCompSpec && elnComponentMapping[annotationCompSpec]) {
-    return elnComponentMapping[annotationCompSpec](type, annotations)
+    return elnComponentMapping[annotationCompSpec](type, props)
   }
 
   if (type.type_kind === 'python') {
