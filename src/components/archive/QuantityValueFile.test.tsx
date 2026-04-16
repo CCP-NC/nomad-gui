@@ -11,6 +11,26 @@ const navigateMock = vi.fn()
 vi.mock('@tanstack/react-router', async () => ({
   ...(await vi.importActual('@tanstack/react-router')),
   useNavigate: () => navigateMock,
+  Link: ({
+    to,
+    children,
+    onClick,
+  }: {
+    to: string
+    children: React.ReactNode
+    onClick?: (e: React.MouseEvent) => void
+  }) => (
+    <a
+      href={to}
+      onClick={(e) => {
+        e.preventDefault()
+        onClick?.(e)
+        navigateMock({to})
+      }}
+    >
+      {children}
+    </a>
+  ),
   useParams: () => ({projectId: testProjectId}),
 }))
 
@@ -338,6 +358,12 @@ describe('QuantityValue with FileEditQuantity', () => {
       const {user} = await setup()
       const openButton = screen.getByRole('button', {name: 'Open'})
       await user.click(openButton)
+
+      const fullPageLink = await screen.findByRole('link', {
+        name: 'Open full page',
+      })
+      await user.click(fullPageLink)
+
       expect(navigateMock).toHaveBeenCalledWith({
         to: `/projects/${testProjectId}/files/${defaultFileValue}`,
       })
@@ -357,6 +383,12 @@ describe('QuantityValue with FileEditQuantity', () => {
       await setup({value: specialFileName})
       const openButton = screen.getByRole('button', {name: 'Open'})
       await userEvent.click(openButton)
+
+      const fullPageLink = await screen.findByRole('link', {
+        name: 'Open full page',
+      })
+      await userEvent.click(fullPageLink)
+
       expect(navigateMock).toHaveBeenCalledWith({
         to: `/projects/${testProjectId}/files/${encodeURIComponent(
           specialFileName,

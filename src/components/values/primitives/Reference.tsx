@@ -40,6 +40,11 @@ export type GenericReferenceProps<S extends SelectOptions = SelectOptions> =
      * The initial path that is used in the select dialog or to compute the relative paths.
      */
     initialPath: string
+
+    /**
+     * Optional callback to override the default open behavior.
+     */
+    onOpen?: (event: React.MouseEvent<HTMLElement>, textValue?: string) => void
   }
 
 export type ParsedNomadUrl = {
@@ -121,6 +126,7 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
   label,
   selectOptions,
   initialPath,
+  onOpen,
   ...props
 }: GenericReferenceProps<S>) {
   const api = useApi()
@@ -215,6 +221,12 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
         parsedUrl !== undefined,
         'Open should only be possible with value.',
       )
+      if (onOpen) {
+        event.preventDefault()
+        event.stopPropagation()
+        onOpen(event, textValue)
+        return
+      }
       if (selectOptions?.entity == 'quantity') {
         event.stopPropagation()
         event.preventDefault()
@@ -286,6 +298,7 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
       navigate,
       initialPath,
       textValue,
+      onOpen,
     ],
   )
 
@@ -345,10 +358,19 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
         error && value !== undefined
           ? undefined
           : selectOptions?.entity == 'file'
-            ? {
-                component: Link,
-                to: `${initialPath}/${encodeURIComponent(textValue)}`,
-              }
+            ? onOpen
+              ? {
+                  component: 'a',
+                  href: `${initialPath}/${encodeURIComponent(textValue)}`,
+                  onClick: (event: React.MouseEvent<HTMLElement>) => {
+                    event.preventDefault()
+                    onOpen(event, textValue)
+                  },
+                }
+              : {
+                  component: Link,
+                  to: `${initialPath}/${encodeURIComponent(textValue)}`,
+                }
             : {
                 component: 'a',
                 href: parsedUrl,

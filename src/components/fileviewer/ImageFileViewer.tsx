@@ -15,8 +15,8 @@ export default function ImageFileViewer({file}: ImageFileViewerProps) {
     return <Skeleton variant='rectangular' width={400} height={225} />
 
   return (
-    <Box sx={{width: 'fit-content', maxWidth: '100%', overflow: 'auto'}}>
-      <img src={src} alt={alt} />
+    <Box sx={{maxWidth: '100%', overflow: 'auto'}}>
+      <img src={src} alt={alt} style={{maxWidth: '100%', height: 'auto'}} />
     </Box>
   )
 }

@@ -1,13 +1,5 @@
-import {
-  Box,
-  CircularProgress,
-  Divider,
-  Link,
-  Stack,
-  Typography,
-} from '@mui/material'
+import {Box, CircularProgress, Divider, Stack, Typography} from '@mui/material'
 import {useQuery} from '@tanstack/react-query'
-import {Link as RouterLink} from '@tanstack/react-router'
 
 import {
   getActionInstanceQuery,
@@ -20,8 +12,8 @@ import JsonDataViewer, {
   type JsonObject,
 } from '../../components/fileviewer/JsonDataViewer'
 import ProcessStatus from '../../components/misc/ProcessStatus'
-import {OpenInNewIcon} from '../../components/misc/icons'
 import PageDrawer from '../../components/page/PageDrawer'
+import OpenFullPageLink from '../../components/routing/OpenFullPageLink'
 import {ActionResponse} from '../../hooks/useActions'
 
 type ActionInstancePreviewDrawerProps = {
@@ -83,15 +75,7 @@ export default function ActionInstancePreviewDrawer({
           />
         </Box>
       )}
-      {instanceId && (
-        <Link
-          component={RouterLink}
-          to={`/actions/${instanceId}`}
-          sx={{mr: 1.5, fontWeight: 500}}
-        >
-          Open full page
-        </Link>
-      )}
+      {instanceId && <OpenFullPageLink to={`/actions/${instanceId}`} />}
     </>
   )
 
@@ -122,7 +106,6 @@ export default function ActionInstancePreviewDrawer({
             actionInstanceId={data.action_instance_id}
             requests={data.signal_input_requests}
           />
-
           <Box>
             <Typography variant='h5' sx={{fontWeight: 700, mb: 1.5}}>
               General Information
@@ -186,26 +169,17 @@ export default function ActionInstancePreviewDrawer({
                     {latestConversationTurn.signal_fn_name} - Response sent
                   </Typography>
                 </Box>
-                <Link
-                  component={RouterLink}
+                <OpenFullPageLink
                   to={`/actions/${data.action_instance_id}/conversation`}
-                  sx={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 0.5,
-                    whiteSpace: 'nowrap',
-                    fontWeight: 500,
-                  }}
-                >
-                  View full <OpenInNewIcon fontSize='small' />
-                </Link>
+                  label='View full'
+                />
               </Box>
             </Box>
           )}
 
-          <Link
-            component={RouterLink}
+          <OpenFullPageLink
             to={`/actions/${data.action_instance_id}/logs`}
+            label='Open full page to view logs'
             sx={{
               display: 'block',
               textAlign: 'center',
@@ -215,9 +189,7 @@ export default function ActionInstancePreviewDrawer({
               borderRadius: 1.5,
               fontWeight: 500,
             }}
-          >
-            View logs
-          </Link>
+          />
         </Stack>
       )}
     </PageDrawer>
