@@ -36,6 +36,7 @@ import {WidgetHistogram} from './WidgetHistogram'
 import {WidgetPeriodicTable} from './WidgetPeriodicTable'
 import {WidgetScatterPlot} from './WidgetScatterPlot'
 import {WidgetTerms} from './WidgetTerms'
+import {WidgetBoxPlot} from './WidgetBoxPlot'
 
 // Breakpoints are designed so that the periodic table is always properly
 // visible for each breakpoint/column combination
@@ -316,6 +317,7 @@ const WidgetGrid = React.memo(({className, classes}) => {
           periodictable: WidgetPeriodicTable, // Deprecated misspelling
           histogram: WidgetHistogram,
           terms: WidgetTerms,
+          box_plot: WidgetBoxPlot,
         }[value.type]
         return (
           <div key={id} className={styles.containerOuter}>

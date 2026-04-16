@@ -56,6 +56,7 @@ import {
   schemaWidgetScatterPlot,
 } from './WidgetScatterPlotEdit'
 import {WidgetTermsEdit, schemaWidgetTerms} from './WidgetTermsEdit'
+import { WidgetBoxPlotEdit, schemaWidgetBoxPlot } from './WidgetBoxPlotEdit'
 
 const DashboardAccordion = withStyles({
   root: {
@@ -169,6 +170,7 @@ const Dashboard = React.memo(() => {
       nbins: 30,
       y: {scale: 'linear'},
       type: 'histogram',
+      show_input: false,
     }
     addWidget(id, value)
   }, [addWidget])
@@ -194,6 +196,32 @@ const Dashboard = React.memo(() => {
     }
     addWidget(id, value)
   }, [addWidget])
+
+  // Adds a new box plot widget
+  const handleBoxPlot = useCallback(() => {
+    const index = Date.now()
+    const id = index.toString()
+    const layout = {x: Infinity, y: 0, w: 9, h: 6}
+    const value = {
+      id: id,
+      editing: true,
+      visible: false,
+      layout: {
+        sm: {...layout},
+        md: {...layout},
+        lg: {...layout},
+        xl: {...layout},
+        xxl: {...layout}
+      },
+      sample_size: 1000,
+      group_by_size: 10,
+      autorange: true,
+      show_points: true,
+      type: 'box_plot'
+    }
+    addWidget(id, value)
+  }, [addWidget])
+
 
   const handleExpand = useCallback(() => {
     setExpanded((old) => !old)
@@ -224,6 +252,11 @@ const Dashboard = React.memo(() => {
             title='Scatter plot'
             onClick={handleScatterplot}
             tooltip='Add a scatter plot widget to the dashboard'
+          />
+          <DashboardAction
+            title="Box plot"
+            onClick={handleBoxPlot}
+            tooltip="Add a box plot widget to the dashboard"
           />
           <DashboardAction
             title='Periodic table'
@@ -278,6 +311,7 @@ const Dashboard = React.memo(() => {
             periodictable: <WidgetPeriodicTableEdit key={id} {...value} />, // Deprecated misspelling
             histogram: <WidgetHistogramEdit key={id} widget={value} />,
             terms: <WidgetTermsEdit key={id} {...value} />,
+            box_plot: <WidgetBoxPlotEdit key={id} widget={value}/>
           }[value.type]
           return comp || null
         })}
@@ -310,6 +344,7 @@ const schemas = {
   periodic_table: schemaWidgetPeriodicTable,
   histogram: schemaWidgetHistogram,
   terms: schemaWidgetTerms,
+  box_plot: schemaWidgetBoxPlot
 }
 
 /**
