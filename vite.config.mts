@@ -47,7 +47,11 @@ export default defineConfig((env) => ({
         remarkPlugins: [remarkFrontmatter, remarkGfm, remarkLoadContent],
       }),
     },
-    react(),
+    react({
+      babel: {
+        plugins: [['babel-plugin-react-compiler', {target: '18'}]],
+      },
+    }),
     env.mode !== 'test' &&
       eslintPlugin({
         exclude: ['/virtual:/**', 'node_modules/**'],

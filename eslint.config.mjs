@@ -2,6 +2,7 @@ import {fixupPluginRules} from '@eslint/compat'
 import {FlatCompat} from '@eslint/eslintrc'
 import js from '@eslint/js'
 import react from 'eslint-plugin-react'
+import reactCompiler from 'eslint-plugin-react-compiler'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import {defineConfig} from 'eslint/config'
@@ -29,6 +30,7 @@ export default defineConfig([
 
     plugins: {
       react,
+      'react-compiler': reactCompiler,
       'react-hooks': fixupPluginRules(reactHooks),
       'react-refresh': reactRefresh,
     },
@@ -57,6 +59,7 @@ export default defineConfig([
       'react/react-in-jsx-scope': 'off',
       'react/jsx-uses-react': 'off',
       'react/prop-types': 0,
+      'react-compiler/react-compiler': 'error',
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
       'react-refresh/only-export-components': 'warn',
@@ -78,6 +81,40 @@ export default defineConfig([
           ],
         },
       ],
+    },
+  },
+  {
+    files: ['src/legacy/components/search/SearchContext.jsx'],
+    rules: {
+      '@typescript-eslint/no-unused-vars': 'off',
+      'no-console': 'off',
+      'no-empty': 'off',
+      'no-undef': 'off',
+      'react/display-name': 'off',
+      'react-refresh/only-export-components': 'off',
+    },
+  },
+  {
+    files: [
+      'src/components/values/containers/ContainerControl.tsx',
+      'src/components/userStorage/UserStorageProvider.tsx',
+      'src/components/userStorage/useUserStorage.ts',
+      'src/components/userStorage/useUserStoragePinned.ts',
+      'src/components/userStorage/useUserStorageRecent.tsx',
+      'src/hooks/useAsyncConditional.tsx',
+      'src/hooks/useElementId.tsx',
+      'src/hooks/useEntryReferences.tsx',
+      'src/components/table/ControlledDataTable.tsx',
+      'src/components/page/FilesTreeProvider.tsx',
+      'src/components/page/FilesTree.tsx',
+      'src/components/page/Page.tsx',
+      'src/components/archive/useArchive.tsx',
+      'src/components/search/SearchResults.tsx',
+      'src/legacy/components/search/SearchContext.jsx',
+      'src/recoilShim.ts',
+    ],
+    rules: {
+      'react-compiler/react-compiler': 'off',
     },
   },
 ])

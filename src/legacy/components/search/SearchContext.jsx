@@ -136,6 +136,8 @@ export const SearchContext = React.memo(
     suggestionHistorySize = 20,
     children,
   }) => {
+    'use no memo'
+
     const api = useApi()
     const {units} = useUnitContext()
     const oldQuery = useRef(undefined)

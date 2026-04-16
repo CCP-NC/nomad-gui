@@ -27,6 +27,8 @@ export function useUserStorageContext(): UserStorageContextValue {
 export function useUserStorage<T>(
   path: string,
 ): [value: T, set: (value: T | ((prev: T) => T)) => void, reset: () => void] {
+  'use no memo'
+
   const {get, set, unset} = useUserStorageContext()
 
   const value = get<T>(path)

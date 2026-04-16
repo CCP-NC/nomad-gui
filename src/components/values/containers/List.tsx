@@ -46,10 +46,13 @@ function UnMemoizedListItem<Value>({
   ...primitiveProps
 }: ListItemProps<Value>) {
   const {edit} = primitiveProps
-  primitiveProps.onChange = (value) => onValueChange(value, index)
+  const controlledPrimitiveProps = {
+    ...primitiveProps,
+    onChange: (value: Value) => onValueChange(value, index),
+  }
 
   return (
-    <propsContext.Provider value={primitiveProps}>
+    <propsContext.Provider value={controlledPrimitiveProps}>
       {edit ? (
         <Stack direction='row' alignItems='center'>
           <SortableItem
@@ -82,8 +85,8 @@ const MemoizedListItem = React.memo(
 ) as typeof UnMemoizedListItem
 
 function ListItem<Value>(props: ListItemProps<Value>) {
-  props = useProps(props)
-  return <MemoizedListItem {...props} />
+  const resolvedProps = useProps(props)
+  return <MemoizedListItem {...resolvedProps} />
 }
 
 function ListContainer({

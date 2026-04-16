@@ -39,6 +39,8 @@ const TreeItemLabel = forwardRef<
   {href, icon, label, endIcon, onNavigateCallback},
   ref,
 ) {
+  'use no memo'
+
   const content = (
     <Box
       sx={{
@@ -128,6 +130,8 @@ const Pagination = ({
   loadPage,
   baseTestId,
 }: PaginationProps) => {
+  'use no memo'
+
   const clampedLevel = Math.min(3, Math.max(0, nestedLevel))
   const scale = LEVEL_SCALES[clampedLevel]
   // page starts at 1
@@ -200,6 +204,8 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
   {id, itemId, label, disabled, children}: TreeItem2Props,
   ref: React.Ref<HTMLLIElement>,
 ) {
+  'use no memo'
+
   const {
     getRootProps,
     getContentProps,
@@ -319,6 +325,8 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
   )
 })
 const FilesTree = () => {
+  'use no memo'
+
   const {
     items,
     expandedItems,

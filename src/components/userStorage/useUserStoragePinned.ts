@@ -35,6 +35,8 @@ export function useUserStoragePinned<T extends {id: string} = PinnedPage>(
   togglePin: (pinnedItem: T) => void,
   setItems: (items: T[]) => void,
 ] {
+  'use no memo'
+
   const [raw, set] = useUserStorage<T[]>(path)
   const pinnedItems = useMemo(() => (raw ?? []) as T[], [raw])
 

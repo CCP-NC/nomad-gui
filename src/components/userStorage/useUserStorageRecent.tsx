@@ -46,6 +46,8 @@ export default function useUserStorageRecent<T>(
   remove: (key: string) => void
   reset: () => void
 } {
+  'use no memo'
+
   const [recentStorage, setStorage, reset] = useSortedStorage<WithTime<T>>(
     path,
     useCallback((a, b) => b.timestamp - a.timestamp, []),

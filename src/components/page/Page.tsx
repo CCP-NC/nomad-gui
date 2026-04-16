@@ -26,6 +26,8 @@ const classes = generateUtilityClasses('Page', [
 ])
 
 function ScrollTop() {
+  'use no memo'
+
   const {isScrolled, scrollRef} = usePage()
 
   const handleClick = () => {

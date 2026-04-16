@@ -29,6 +29,8 @@ export interface ReferencesResponse {
  * of entry ids. If the list is empty it will return an empty list.
  */
 const useEntryReferences = (entryIds: string[]) => {
+  'use no memo'
+
   const [references, setReferences] = useState<BrokenEntry[]>([])
   const [stableEntryIds, setStableEntryIds] = useState<string[]>([])
   const api = useApi()

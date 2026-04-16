@@ -14,6 +14,10 @@ export default function LoadingButton({
   children,
   ...buttonProps
 }: LoadingButtonProps) {
-  buttonProps.disabled = buttonProps.disabled || loading
-  return <Button {...buttonProps}>{children}</Button>
+  const disabled = buttonProps.disabled || loading
+  return (
+    <Button {...buttonProps} disabled={disabled}>
+      {children}
+    </Button>
+  )
 }

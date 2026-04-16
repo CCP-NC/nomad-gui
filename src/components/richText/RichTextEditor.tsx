@@ -30,7 +30,7 @@ import {
   FOCUS_COMMAND,
   LexicalEditor,
 } from 'lexical'
-import {useCallback, useEffect, useState} from 'react'
+import {useCallback, useEffect, useRef, useState} from 'react'
 
 import {DevIcon} from '../misc/icons'
 import Nodes from './nodes/Nodes'
@@ -103,6 +103,7 @@ function Editor({
   const [editor] = useLexicalComposerContext()
   const [showDev, setShowDev] = useState(false)
   const [focus, setFocus] = useState(false)
+  const hasInitializedValueRef = useRef(false)
   const [floatingAnchorElem, setFloatingAnchorElem] =
     useState<HTMLDivElement | null>(null)
   const onRef = (anchorElem: HTMLDivElement) => {
@@ -134,7 +135,8 @@ function Editor({
 
   // Initializes the editor with the value
   useEffect(() => {
-    if (!value) return
+    if (!value || hasInitializedValueRef.current) return
+    hasInitializedValueRef.current = true
     editor.update(
       () => {
         const parser = new DOMParser()
@@ -151,8 +153,7 @@ function Editor({
     )
     // TODO: The value is only read once when the editor is initialized: any later updates
     // to the value prop are ignored.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editor])
+  }, [editor, value])
 
   const handleClickDev = useCallback(() => {
     setShowDev((prev) => !prev)

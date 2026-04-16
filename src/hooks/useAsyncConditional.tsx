@@ -18,6 +18,8 @@ export default function useAsyncConditional<T extends FunctionReturningPromise>(
   fn: T | undefined,
   deps: DependencyList = [],
 ): AsyncState<PromiseType<ReturnType<T>>> {
+  'use no memo'
+
   const render = useRender()
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const memoizedFn = useMemo(() => fn && (() => fn()), [!!fn, ...deps]) as

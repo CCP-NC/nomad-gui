@@ -164,6 +164,8 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
   enableColumnDragging,
   paginationAPIType = 'offset',
 }: DataTableProps<TData>) {
+  'use no memo'
+
   const theme = useTheme()
   const enhancedColumns = useMemo(() => {
     return columns.map((column) => {

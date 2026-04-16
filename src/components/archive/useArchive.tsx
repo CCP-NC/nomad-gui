@@ -785,14 +785,19 @@ export class Archive {
       // For requests that do not specify keys, the semantics is that
       // all properties are requested.
       let request = originalRequest
-      const explicitlyRequestedKeys = getExplicitlyRequestedKeys(originalRequest)
+      const explicitlyRequestedKeys =
+        getExplicitlyRequestedKeys(originalRequest)
       if (shouldExpandAllPropertiesRequest(request)) {
-        request = ((request as unknown) === '*' ? {} : {...(request as object)}) as MSectionRequest
+        request = (
+          (request as unknown) === '*' ? {} : {...(request as object)}
+        ) as MSectionRequest
         // Fallback: if all_properties is missing from metadata (common in partial graph fetches),
         // we derive requested keys dynamically from the actual response data.
         const propertiesToRequest = m_def.all_properties
           ? Object.keys(m_def.all_properties)
-          : Object.keys(response || {}).filter(k => k !== 'm_def' && k !== 'm_annotations')
+          : Object.keys(response || {}).filter(
+              (k) => k !== 'm_def' && k !== 'm_annotations',
+            )
 
         propertiesToRequest
           .filter((key) => {
@@ -814,7 +819,8 @@ export class Archive {
         const [key, index] = getIndexedKey(requestKey)
         // Request keys may contain index notation (e.g. "r[0]"), so explicitness
         // must be checked against the original request key, not the base key.
-        const keyWasExplicitlyRequested = explicitlyRequestedKeys.has(requestKey)
+        const keyWasExplicitlyRequested =
+          explicitlyRequestedKeys.has(requestKey)
         const pathForCurrentKey = path ? `${path}/${key}` : key
         const propertyDefinition = m_def.all_properties?.[key]
         let childIsSubSection = propertyDefinition?.m_def === subSectionMDef
@@ -824,14 +830,23 @@ export class Archive {
         // Fallback sniffer: if metadata is missing (inherited properties), we check the data itself
         // for m_def tags to treat it as a rich subsection instead of a primitive dictionary.
         if (!childIsSubSection) {
-          const resEl = Array.isArray(response[key]) ? response[key][0] : response[key]
-          const archEl = Array.isArray(archive[key]) ? archive[key][0] : archive[key]
+          const resEl = Array.isArray(response[key])
+            ? response[key][0]
+            : response[key]
+          const archEl = Array.isArray(archive[key])
+            ? archive[key][0]
+            : archive[key]
           if (
-            (typeof resEl === 'object' && resEl !== null && 'm_def' in (resEl as object)) ||
-            (typeof archEl === 'object' && archEl !== null && 'm_def' in (archEl as object))
+            (typeof resEl === 'object' &&
+              resEl !== null &&
+              'm_def' in (resEl as object)) ||
+            (typeof archEl === 'object' &&
+              archEl !== null &&
+              'm_def' in (archEl as object))
           ) {
             childIsSubSection = true
-            childIsRepeatingSubSection = Array.isArray(response[key]) || Array.isArray(archive[key])
+            childIsRepeatingSubSection =
+              Array.isArray(response[key]) || Array.isArray(archive[key])
           }
         }
         const indexed = index !== undefined && childIsSubSection
@@ -847,7 +862,13 @@ export class Archive {
           // )
         }
 
-        if (shouldDeleteMissingResponseKey(response, key, keyWasExplicitlyRequested)) {
+        if (
+          shouldDeleteMissingResponseKey(
+            response,
+            key,
+            keyWasExplicitlyRequested,
+          )
+        ) {
           // delete
           if (checkForConflicts(pathForCurrentKey)) {
             continue
@@ -940,7 +961,8 @@ export class Archive {
                 const existingByStableKey = new Map<string, unknown>()
                 archiveList.forEach((existingItem) => {
                   const stableKey = getStableListItemKey(existingItem)
-                  if (stableKey) existingByStableKey.set(stableKey, existingItem)
+                  if (stableKey)
+                    existingByStableKey.set(stableKey, existingItem)
                 })
 
                 const length = getWildcardMergeLength(
@@ -953,11 +975,19 @@ export class Archive {
                 for (let i = 0; i < length; i++) {
                   const incom = responseList[i]
                   const stableKey = incom && getStableListItemKey(incom)
-                  const exist = (stableKey && existingByStableKey.get(stableKey)) || archiveList[i]
+                  const exist =
+                    (stableKey && existingByStableKey.get(stableKey)) ||
+                    archiveList[i]
                   // Merging preserves richer local fields against shallower incoming entries.
-                  mergedList.push(mergePreservingRicherFields(exist || undefined, incom || undefined))
+                  mergedList.push(
+                    mergePreservingRicherFields(
+                      exist || undefined,
+                      incom || undefined,
+                    ),
+                  )
                 }
-                const hasChanged = mergedList.length !== archiveList.length ||
+                const hasChanged =
+                  mergedList.length !== archiveList.length ||
                   mergedList.some((item, i) => item !== archiveList[i])
                 archive[key] = mergedList as MSectionResponse[]
                 if (hasChanged) {
@@ -965,12 +995,19 @@ export class Archive {
                 }
               } else if (responseList.length !== archiveList.length) {
                 if (responseList.length > archiveList.length) {
-                  for (let i = archiveList.length; i < responseList.length; i++) {
+                  for (
+                    let i = archiveList.length;
+                    i < responseList.length;
+                    i++
+                  ) {
                     archiveList.push(responseList[i] || undefined)
                   }
                 }
                 if (responseList.length < archiveList.length) {
-                  archiveList.splice(responseList.length, archiveList.length - responseList.length)
+                  archiveList.splice(
+                    responseList.length,
+                    archiveList.length - responseList.length,
+                  )
                 }
                 changes.push([pathForCurrentKey, archive[key]])
                 // Skip recursion as we've replaced the whole list
@@ -1269,6 +1306,8 @@ export type ArchiveChanges = {
  * The hook causes a re-render, if there are new changes.
  */
 export function useArchiveChanges() {
+  'use no memo'
+
   const archive = useArchive()
   const [changeStack, setChangeStack] = useState<ArchiveChangeWithOldValue[]>([
     ...archive.changeStack,
@@ -1398,15 +1437,17 @@ function normalizeArchivePath(path: string) {
 export function useArchiveProperty<T = unknown, D extends Property = Property>(
   path: string,
 ): ArchiveProperty<T, D> {
-  path = normalizeArchivePath(path).join('/')
+  const normalizedPath = normalizeArchivePath(path).join('/')
   const archive = useArchive()
 
-  const propertyState = archive.getState(path) as ArchivePropertyState<T>
+  const propertyState = archive.getState(
+    normalizedPath,
+  ) as ArchivePropertyState<T>
   const render = useRender()
 
   useEffect(() => {
-    return archive.registerElement(path, render)
-  }, [path, render, archive])
+    return archive.registerElement(normalizedPath, render)
+  }, [normalizedPath, render, archive])
 
   const change = useCallback(
     (
@@ -1415,9 +1456,15 @@ export function useArchiveProperty<T = unknown, D extends Property = Property>(
       index?: number,
       skipChangeStack?: boolean,
     ) => {
-      archive.submitElementChange(path, action, value, index, skipChangeStack)
+      archive.submitElementChange(
+        normalizedPath,
+        action,
+        value,
+        index,
+        skipChangeStack,
+      )
     },
-    [path, archive],
+    [normalizedPath, archive],
   )
 
   const resolveRef = useCallback(
@@ -1426,14 +1473,14 @@ export function useArchiveProperty<T = unknown, D extends Property = Property>(
   )
 
   const getDefinition = useCallback(() => {
-    return archive.getDefinition(path)?.[1] as D | undefined
-  }, [path, archive])
+    return archive.getDefinition(normalizedPath)?.[1] as D | undefined
+  }, [normalizedPath, archive])
 
   return {
     ...propertyState,
-    source: archive.getSourceValue<T>(path),
+    source: archive.getSourceValue<T>(normalizedPath),
     change,
-    path,
+    path: normalizedPath,
     getDefinition,
     resolveRef,
   }

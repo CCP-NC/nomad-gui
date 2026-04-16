@@ -54,6 +54,8 @@ export type ValueFormControlProps = ControlProps &
   }
 
 export function ValueFormControl({...props}: ValueFormControlProps) {
+  'use no memo'
+
   const {
     children,
     label,
@@ -108,6 +110,8 @@ export function ValueFormControl({...props}: ValueFormControlProps) {
 function useControlledProps<Value>(
   props: Partial<ContainerProps<Value>>,
 ): ContainerProps<Value> {
+  'use no memo'
+
   const {
     editable,
     edit: controlledEdit,
@@ -197,6 +201,8 @@ export default function ContainerControl<Value = unknown>({
   required,
   ...props
 }: ContainerControlProps<Value>) {
+  'use no memo'
+
   const {label: rawLabel, labelActions, focused, helperText, ...commonProps} =
     useControlledProps(props)
   const label = required && rawLabel ? `${rawLabel}\u2009*` : rawLabel

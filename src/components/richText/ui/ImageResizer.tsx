@@ -43,6 +43,7 @@ export default function ImageResizer({
   captionsEnabled: boolean
 }): JSX.Element {
   const controlWrapperRef = useRef<HTMLDivElement>(null)
+  const activeImageRef = useRef<null | HTMLElement>(null)
   const userSelect = useRef({
     priority: '',
     value: 'default',
@@ -141,13 +142,14 @@ export default function ImageResizer({
       return
     }
 
-    const image = imageRef.current
+    const sourceImage = imageRef.current
     const controlWrapper = controlWrapperRef.current
 
-    if (image !== null && controlWrapper !== null) {
+    if (sourceImage !== null && controlWrapper !== null) {
+      activeImageRef.current = sourceImage
       event.preventDefault()
-      const {width, height} = image.getBoundingClientRect()
-      const zoom = calculateZoomLevel(image)
+      const {width, height} = sourceImage.getBoundingClientRect()
+      const zoom = calculateZoomLevel(sourceImage)
       const positioning = positioningRef.current
       positioning.startWidth = width
       positioning.startHeight = height
@@ -163,15 +165,18 @@ export default function ImageResizer({
       onResizeStart()
 
       controlWrapper.classList.add('image-control-wrapper--resizing')
-      image.style.height = `${height}px`
-      image.style.width = `${width}px`
+      const activeImage = activeImageRef.current
+      if (activeImage !== null) {
+        activeImage.style.height = `${height}px`
+        activeImage.style.width = `${width}px`
+      }
 
       document.addEventListener('pointermove', handlePointerMove)
       document.addEventListener('pointerup', handlePointerUp)
     }
   }
   const handlePointerMove = (event: PointerEvent) => {
-    const image = imageRef.current
+    const image = activeImageRef.current
     const positioning = positioningRef.current
 
     const isHorizontal =
@@ -225,7 +230,7 @@ export default function ImageResizer({
     }
   }
   const handlePointerUp = () => {
-    const image = imageRef.current
+    const image = activeImageRef.current
     const positioning = positioningRef.current
     const controlWrapper = controlWrapperRef.current
     if (image !== null && controlWrapper !== null && positioning.isResizing) {
@@ -244,10 +249,10 @@ export default function ImageResizer({
 
       setEndCursor()
       onResizeEnd(width, height)
-
-      document.removeEventListener('pointermove', handlePointerMove)
-      document.removeEventListener('pointerup', handlePointerUp)
     }
+    document.removeEventListener('pointermove', handlePointerMove)
+    document.removeEventListener('pointerup', handlePointerUp)
+    activeImageRef.current = null
   }
   return (
     <div ref={controlWrapperRef}>

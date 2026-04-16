@@ -44,7 +44,7 @@ import {
 } from 'lexical'
 import {debounce} from 'lodash-es'
 import * as React from 'react'
-import {Suspense, useCallback, useEffect, useRef, useState} from 'react'
+import {Suspense, useCallback, useEffect, useMemo, useRef, useState} from 'react'
 
 import {EditIcon} from '../../../misc/icons'
 import LinkPlugin from '../../plugins/LinkPlugin'
@@ -204,13 +204,18 @@ export default function InlineImageComponent({
   const [openEditDialog, setOpenEditDialog] = useState(false)
   const [showEditIcon, setShowEditIcon] = useState(false)
 
-  // eslint-disable-next-line
-  const setDebounceShowEditIcon = useCallback(
-    debounce((value: boolean) => {
-      setShowEditIcon(value)
-    }, 700),
-    [],
+  const setDebounceShowEditIcon = useMemo(
+    () =>
+      debounce((value: boolean) => {
+        setShowEditIcon(value)
+      }, 700),
+    [setShowEditIcon],
   )
+  useEffect(() => {
+    return () => {
+      setDebounceShowEditIcon.cancel()
+    }
+  }, [setDebounceShowEditIcon])
 
   const $onDelete = useCallback(
     (payload: KeyboardEvent) => {

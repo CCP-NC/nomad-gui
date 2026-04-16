@@ -138,6 +138,8 @@ function processNode(
   return [item]
 }
 const FilesTreeProvider = ({children}: PropsWithChildren) => {
+  'use no memo'
+
   const api = useApi()
   const DEFAULT_PAGE_SIZE = 20
   const {projectId, _splat} = projectFilesRoute.useParams()

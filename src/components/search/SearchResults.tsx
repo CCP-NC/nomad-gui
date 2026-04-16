@@ -79,6 +79,8 @@ export const SearchResults = React.memo<SearchResultsProps>(
     'data-testid': testID = 'search-results',
     PaperProps,
   }) => {
+    'use no memo'
+
     const navigate = useNavigate()
     const {columns, rows, useResults, useApiQuery} =
       useSearchContext() as SearchContextType
