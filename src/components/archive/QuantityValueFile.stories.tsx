@@ -61,21 +61,28 @@ export default meta
 type Story = StoryObj<typeof QuantityValue>
 type ElnAnnotation = {component: string; pattern?: Pattern}
 
+export type CustomType = {
+  type_kind: 'custom'
+  type_data: string
+}
+
 function createFileQuantity(
   options: {
     name?: string
+    type?: PythonType | CustomType
     shape?: (string | number)[]
     pattern?: Pattern
+    elnAnnotations?: ElnAnnotation[]
   } = {},
 ): Quantity {
   const {name = 'string_field', shape = [], pattern} = options
 
-  const pythonType: PythonType = {
+  const pythonType: PythonType | CustomType = options?.type || {
     type_kind: 'python',
     type_data: 'str',
   }
 
-  const elnAnnotations: ElnAnnotation[] = [
+  const elnAnnotations: ElnAnnotation[] = options?.elnAnnotations || [
     {
       component: 'FileEditQuantity',
       pattern: pattern,
@@ -123,6 +130,52 @@ export const EditableField: Story = {
     },
   },
 }
+
+export const FileTypeEditableField: Story = {
+  args: {
+    definition: createFileQuantity({
+      name: 'editable_file_field',
+      type: {
+        type_kind: 'custom',
+        type_data: 'nomad.metainfo.data_type.File',
+      },
+      elnAnnotations: [],
+    }),
+    value: 'a_sample_file_path.txt',
+    editable: true,
+    onChange: () => {},
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: 'Editable file field.',
+      },
+    },
+  },
+}
+
+export const FileTypeReadOnlyField: Story = {
+  args: {
+    definition: createFileQuantity({
+      name: 'editable_file_field',
+      type: {
+        type_kind: 'custom',
+        type_data: 'nomad.metainfo.data_type.File',
+      },
+      elnAnnotations: [],
+    }),
+    value: 'a_sample_file_path.txt',
+    editable: false,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: 'Editable file field.',
+      },
+    },
+  },
+}
+
 export const HorizontalList: Story = {
   args: {
     definition: createFileQuantity({name: 'horizontal_field', shape: [2]}),

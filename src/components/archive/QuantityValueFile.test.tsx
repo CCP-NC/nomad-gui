@@ -61,13 +61,14 @@ const createFileQuantity = (overrides: Partial<Quantity> = {}) => ({
 })
 async function setup(
   props: Partial<React.ComponentProps<typeof QuantityValue>> = {},
+  overrides: Partial<Quantity> = {},
 ) {
   const user = userEvent.setup()
   const onChange = vi.fn()
 
   const {rerender: compRerender, baseElement} = await renderWithRouter(
     <QuantityValue
-      definition={createFileQuantity()}
+      definition={createFileQuantity(overrides)}
       value={defaultFileValue}
       editable={true}
       onChange={onChange}
@@ -79,7 +80,7 @@ async function setup(
   ) => {
     compRerender(
       <QuantityValue
-        definition={createFileQuantity()}
+        definition={createFileQuantity(overrides)}
         value={defaultFileValue}
         editable={true}
         onChange={onChange}
@@ -101,6 +102,20 @@ describe('QuantityValue with FileEditQuantity', () => {
       expect(screen.getByText('file.txt')).toBeInTheDocument()
     })
 
+    it('File type component displays regular file value in read-only mode when editable is false', async () => {
+      await setup(
+        {editable: false},
+        {
+          type: {
+            type_kind: 'custom',
+            type_data: 'nomad.metainfo.data_type.File',
+          },
+          m_annotations: {},
+        },
+      )
+      expect(screen.getByText('file.txt')).toBeInTheDocument()
+    })
+
     it.each([
       {value: '', label: 'empty string'},
       {value: null, label: 'null'},
@@ -119,8 +134,41 @@ describe('QuantityValue with FileEditQuantity', () => {
       expect(screen.getByDisplayValue('file.txt')).toBeInTheDocument()
     })
 
+    it('File type component renders as input field and be editable by default', async () => {
+      await setup(
+        {},
+        {
+          type: {
+            type_kind: 'custom',
+            type_data: 'nomad.metainfo.data_type.File',
+          },
+          m_annotations: {},
+        },
+      )
+      expect(screen.getByRole('textbox')).toBeInTheDocument()
+      expect(screen.getByDisplayValue('file.txt')).toBeInTheDocument()
+    })
+
     it('calls onChange when value is changed', async () => {
       const {user, inputs, onChange} = await setup({value: 'old_file.txt'})
+
+      await user.clear(inputs[0])
+      await user.type(inputs[0], 'new_file.txt{enter}')
+
+      expect(onChange).toHaveBeenCalledWith('new_file.txt')
+    })
+
+    it('File type component calls onChange when value is changed', async () => {
+      const {user, inputs, onChange} = await setup(
+        {value: 'old_file.txt'},
+        {
+          type: {
+            type_kind: 'custom',
+            type_data: 'nomad.metainfo.data_type.File',
+          },
+          m_annotations: {},
+        },
+      )
 
       await user.clear(inputs[0])
       await user.type(inputs[0], 'new_file.txt{enter}')
@@ -160,6 +208,28 @@ describe('QuantityValue with FileEditQuantity', () => {
 
     it('updates displayed editable value when value prop changes', async () => {
       const {rerender} = await setup({value: 'Initial value', editable: true})
+
+      expect(screen.getByDisplayValue('Initial value')).toBeInTheDocument()
+      await rerender({
+        value: 'Updated value',
+      })
+      expect(screen.getByDisplayValue('Updated value')).toBeInTheDocument()
+      expect(
+        screen.queryByDisplayValue('Initial value'),
+      ).not.toBeInTheDocument()
+    })
+
+    it('File type component updates displayed editable value when value prop changes', async () => {
+      const {rerender} = await setup(
+        {value: 'Initial value'},
+        {
+          type: {
+            type_kind: 'custom',
+            type_data: 'nomad.metainfo.data_type.File',
+          },
+          m_annotations: {},
+        },
+      )
 
       expect(screen.getByDisplayValue('Initial value')).toBeInTheDocument()
       await rerender({

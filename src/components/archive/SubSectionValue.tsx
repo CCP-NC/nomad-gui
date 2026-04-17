@@ -8,6 +8,7 @@ import {
   Quantity as QuantityDefinition,
   Section as SectionDefinition,
   SubSection as SubSectionDefinition,
+  metainfoDataTypePackage,
 } from '../../utils/metainfo'
 import {getPropertyLabel} from '../editor/PropertyEditor'
 import QuantityEditor from '../editor/QuantityEditor'
@@ -114,7 +115,8 @@ export type SectionProps = {
  */
 function getIsQuantityEditable(definition: QuantityDefinition) {
   return (
-    !!definition.m_annotations?.eln &&
+    (!!definition.m_annotations?.eln ||
+      definition.type.type_data === `${metainfoDataTypePackage}.File`) &&
     definition?.m_annotations?.display?.[0]?.editable !== false
   )
 }
