@@ -1,35 +1,10 @@
-import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Grid,
-  Link,
-  ListItem,
-  Stack,
-  Typography,
-  styled,
-  useTheme,
-} from '@mui/material'
-import {useCallback, useMemo, useState} from 'react'
+import {Box, Button, Grid, Link, Stack, useTheme} from '@mui/material'
 
 import {getLogoUrl} from '../../assets/utils'
 import PinnedApps from '../../components/apps/PinnedApps'
 import {CardSkeletons} from '../../components/cards/CardSkeletons'
 import StatCard from '../../components/cards/StatCard'
-import JsonDataViewer, {
-  type JsonObject,
-} from '../../components/fileviewer/JsonDataViewer'
 import Markdown from '../../components/markdown/Markdown'
-import {ExpandMoreIcon} from '../../components/misc/icons'
 import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
@@ -38,48 +13,8 @@ import RecentProjects from '../../components/projects/RecentProjects'
 import config from '../../config'
 import useAuth from '../../hooks/useAuth'
 import {useInfo} from '../../hooks/useInfo'
-import {InfoModel, PluginEntryPoints} from '../../models/infoModels'
 import {ENV} from '../../utils/env'
-
-const RoundedAccordion = styled(Accordion)(({theme}) => ({
-  borderRadius: theme.shape.borderRadius,
-  '&:before': {
-    display: 'none',
-  },
-}))
-
-type InfoDialogProps = {
-  title: string
-  data?: object
-  DialogProps?: object
-  onClose?: () => void
-}
-
-function InfoDialog({title, data, DialogProps, onClose}: InfoDialogProps) {
-  const handleClose = useCallback(() => onClose?.(), [onClose])
-
-  if (!data) return null
-
-  return (
-    <Dialog
-      maxWidth='md'
-      fullWidth
-      open={true}
-      {...DialogProps}
-      onClose={handleClose}
-    >
-      <DialogTitle>{title}</DialogTitle>
-      <DialogContent>
-        <JsonDataViewer data={data as JsonObject} />
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={handleClose} color='primary'>
-          Close
-        </Button>
-      </DialogActions>
-    </Dialog>
-  )
-}
+import DistributionDetails from '../../components/misc/DistributionDetails'
 
 function FrontPageTitleActions() {
   return (
@@ -99,160 +34,6 @@ function FrontPageTitleActions() {
         Documentation
       </Button>
     </Stack>
-  )
-}
-
-type ChipListItem = {
-  label?: string
-  onClick?: () => void
-}
-
-function ChipList({data}: {data?: ChipListItem[]}) {
-  if (!data || data.length === 0) return null
-
-  return (
-    <Stack component='ul' direction='row' flexWrap={'wrap'} sx={{p: 0, m: 0}}>
-      {data.map((item, i) => (
-        <ListItem
-          key={i}
-          sx={{width: 'fit-content', maxWidth: '100%', mr: 1, mb: 1, p: 0}}
-        >
-          <Chip
-            size='medium'
-            label={item.label ?? `Unnamed Plugin Package ${i}`}
-            onClick={item.onClick}
-          />
-        </ListItem>
-      ))}
-    </Stack>
-  )
-}
-
-function ChipAccordion({title, data}: {title: string; data?: ChipListItem[]}) {
-  return (
-    <RoundedAccordion disableGutters>
-      <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-        <Typography variant='h3'>{title}</Typography>
-      </AccordionSummary>
-      <AccordionDetails>
-        <ChipList data={data} />
-      </AccordionDetails>
-    </RoundedAccordion>
-  )
-}
-
-function DistributionSection({info}: {info?: InfoModel}) {
-  const [infoDialogData, setInfoDialogData] = useState<object | undefined>(
-    undefined,
-  )
-  const [title, setTitle] = useState<string>('')
-
-  const categories = useMemo(() => {
-    if (!info) return {}
-
-    const categories: Record<string, PluginEntryPoints> = {}
-    info.plugin_entry_points?.forEach((entryPoint) => {
-      let category: string | undefined
-      if ('entry_point_type' in entryPoint) {
-        category = entryPoint.entry_point_type as string
-      } else if ('plugin_type' in entryPoint) {
-        category = entryPoint.plugin_type as string
-      }
-
-      if (!category) {
-        return
-      }
-
-      // NOTE Copied from nomad-FAIR/gui/src/components/About.js
-      // TODO Schema plugins are recategorized as package plugins. This can be
-      // removed once all plugins have been migrated and we remove the old plugin
-      // models.
-      if (category === 'schema') {
-        category = 'schema_package'
-      }
-      category = category.replace('_', ' ') + 's'
-      if (categories[category]) {
-        categories[category].push(entryPoint)
-      } else {
-        categories[category] = [entryPoint]
-      }
-    })
-
-    return categories
-  }, [info])
-
-  function renderCards() {
-    return (
-      <>
-        <Stack spacing={1}>
-          <Card>
-            <CardContent sx={{py: 1, '&:last-child': {py: 1}}}>
-              <Stack
-                direction='row'
-                justifyContent='space-between'
-                alignItems='center'
-              >
-                <Typography variant='h3'>Version</Typography>
-                <Chip label={info?.version} />
-              </Stack>
-            </CardContent>
-          </Card>
-          <ChipAccordion
-            title='Plugin Packages'
-            data={info?.plugin_packages?.map((pkg) => ({
-              label: pkg.name as string,
-              onClick: () => {
-                setInfoDialogData(pkg)
-                setTitle('Plugin Package Details')
-              },
-            }))}
-          />
-          {Object.keys(categories)
-            .sort()
-            .map((category, i) => {
-              const entryPoints = categories[category]
-              if (!entryPoints.length) return null
-
-              const categoryTitle =
-                category[0].toUpperCase() + category.slice(1)
-
-              return (
-                <ChipAccordion
-                  key={i}
-                  title={categoryTitle}
-                  data={entryPoints.map((entryPoint) => ({
-                    label: (entryPoint.name as string) || `id:${entryPoint.id}`,
-                    onClick: () => {
-                      setInfoDialogData(entryPoint)
-                      setTitle(categoryTitle)
-                    },
-                  }))}
-                />
-              )
-            })}
-        </Stack>
-        <InfoDialog
-          title={title}
-          data={infoDialogData}
-          onClose={() => setInfoDialogData(undefined)}
-        />
-      </>
-    )
-  }
-
-  function renderSkeletons() {
-    return (
-      <Stack spacing={1}>
-        <CardSkeletons count={5} width='100%' height={50} />
-      </Stack>
-    )
-  }
-
-  return (
-    <>
-      <PageActions title='Distribution Details' />
-      {info?.version ? renderCards() : renderSkeletons()}
-    </>
   )
 }
 
@@ -365,7 +146,9 @@ export default function Index() {
             />
           )}
         </Stack>
-        <DistributionSection info={data} />
+        <Box sx={{mt: 2}}>
+          <DistributionDetails />
+        </Box>
       </PageContent>
     </Page>
   )

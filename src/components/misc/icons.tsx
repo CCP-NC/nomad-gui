@@ -222,6 +222,7 @@ export {
   CancelIcon,
   ChecklistIcon,
   ChevronLeftIcon,
+  ChevronRightIcon,
   ClearIcon,
   ClipboardIcon,
   ClipboardIcon2,
