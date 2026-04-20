@@ -189,6 +189,10 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
       ? [{id: pagination.order_by, desc: pagination.order === 'desc'}]
       : [],
     rowSelection,
+    pagination: {
+      pageIndex: 0,
+      pageSize: pagination.page_size,
+    },
   }
 
   const handlePaginationChange = useCallback(() => {

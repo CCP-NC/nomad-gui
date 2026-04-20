@@ -3,25 +3,30 @@ import {useQueryClient} from '@tanstack/react-query'
 import {useNavigate} from '@tanstack/react-router'
 
 import useApi from '../../api/useApi'
+import {useSnackbar} from '../../components/snackbar/useSnackbar'
 import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
 
 export default function CreateProjectAction() {
   const navigate = useNavigate()
   const api = useApi()
   const client = useQueryClient()
+  const {showError} = useSnackbar()
 
-  const handleClick = () => {
+  const handleClick = async () => {
     if (!api) {
       return
     }
 
-    api.post(`uploads`).then((result) => {
+    try {
+      const result = await api.post(`uploads`)
       client.invalidateQueries({queryKey: ['projects']})
       const data = result as ProjectResponse
       if (typeof data.upload_id === 'string') {
         navigate({to: `./${data.upload_id}`})
       }
-    })
+    } catch (error) {
+      showError(error)
+    }
   }
 
   return (

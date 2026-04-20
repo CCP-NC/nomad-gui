@@ -5,7 +5,7 @@ import {PaginationResponse} from '../../models/UploadProcDataQueryResponse'
 import {Pagination} from '../table/ControlledDataTable'
 
 type PaginationUpdate = Partial<
-  Pick<Pagination, 'page' | 'page_size' | 'order' | 'order_by' | 'total'>
+  Pick<Pagination, 'page' | 'page_size' | 'order' | 'order_by'>
 >
 
 export const defaultPagination = {
@@ -20,10 +20,9 @@ export default function usePagination(
   const search = useSearch({strict: false}) as unknown as Pagination
   const pagination: Pagination = {
     ...defaultPagination,
+    ...paginationResponse,
     ...search,
-  }
-  if (paginationResponse) {
-    pagination.total = paginationResponse.total
+    total: paginationResponse?.total ?? 0,
   }
 
   const setPagination = useCallback(

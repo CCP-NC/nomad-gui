@@ -53,6 +53,14 @@ describe('ProjectsTable Component', () => {
     const table = screen.getByRole('table')
     expect(table).toBeInTheDocument()
   })
+
+  it('should render rows beyond the default 10-row table page size', async () => {
+    await renderWithRouter(<ProjectsTable {...defaultProps} />)
+
+    expect(screen.getByText('Project 11')).toBeInTheDocument()
+    expect(screen.getByText('Project 12')).toBeInTheDocument()
+  })
+
   it('go to next page should trigger navigation', async () => {
     await renderWithRouter(<ProjectsTable {...defaultProps} />)
 
