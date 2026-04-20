@@ -230,6 +230,36 @@ describe('createDynamicComponentSpec', () => {
     })
   })
 
+  it('maps QueryEditQuantity annotation props to the QueryEditQuantity primitive', () => {
+    const spec = createDynamicComponentSpec({
+      m_def: quantityMDef,
+      shape: [],
+      name: 'query_for_inputs',
+      type: {type_kind: 'python', type_data: 'str'},
+      m_annotations: {
+        eln: [
+          {
+            component: 'QueryEditQuantity',
+            props: {
+              storeInArchive: true,
+              maxData: 100,
+            },
+          },
+        ],
+      },
+    } as unknown as Quantity).component
+
+    expect(spec.Value?.valueComponent).toEqual({
+      QueryEditQuantity: {
+        storeInArchive: true,
+        maxData: 100,
+        actions: {
+          CopyToClipboard: {},
+        },
+      },
+    })
+  })
+
   it('surfaces unsupported ELN component annotations with a warning fallback', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
 

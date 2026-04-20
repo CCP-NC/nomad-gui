@@ -42,6 +42,7 @@ import Numeral, {DynamicNumeralProps} from '../primitives/Numeral'
 import QuantityReference, {
   DynamicQuantityReferenceProps,
 } from '../primitives/QuantityReference'
+import QueryEditQuantity from '../primitives/QueryEditQuantity'
 import {getCreateDefinition} from '../primitives/Reference.utils'
 import RelativeTime, {
   DynamicRelativeTimeProps,
@@ -53,7 +54,6 @@ import SectionReference, {
 import Slider, {DynamicSliderProps} from '../primitives/Slider'
 import Text, {DynamicTextProps} from '../primitives/Text'
 
-// TODO: QueryEditQuantity
 export type ELNComponent =
   | 'ActionEditQuantity'
   | 'ReferenceEditQuantity'
@@ -71,6 +71,7 @@ export type ELNComponent =
   | 'RichTextEditQuantity'
   | 'AuthorEditQuantity'
   | 'AutocompleteEditQuantity'
+  | 'QueryEditQuantity'
 
 export type ValidateFunction<Value> = Required<
   ContainerProps<Value>
@@ -398,6 +399,12 @@ const elnComponentMapping: Record<
       ...props,
     },
   }),
+  QueryEditQuantity: (_type, props) => ({
+    QueryEditQuantity: {
+      storeInArchive: props?.storeInArchive as boolean | undefined,
+      maxData: props?.maxData as number | undefined,
+    },
+  }),
 }
 
 const pythonPrimitiveMapping: Record<string, PrimitiveKey> = {
@@ -655,6 +662,7 @@ const primitiveComponents = {
   QuantityReference,
   Author,
   Autocomplete,
+  QueryEditQuantity,
 }
 
 export type PrimitiveKey = keyof typeof primitiveComponents
@@ -700,6 +708,10 @@ export type Primitives = Partial<{
   QuantityReference: DynamicQuantityReferenceProps & DynamicValueProps
   Author: AuthorProps & DynamicValueProps
   Autocomplete: AutocompleteProps & DynamicValueProps
+  QueryEditQuantity: {
+    storeInArchive?: boolean
+    maxData?: number
+  } & DynamicValueProps
 }>
 
 export type Containers = Partial<{
