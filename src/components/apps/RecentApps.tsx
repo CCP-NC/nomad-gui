@@ -5,10 +5,14 @@ import RecentItems, {
 } from '../navigation/RecentItems'
 import useRecent from '../userStorage/useUserStorageRecent'
 
+type RecentAppsProps = {
+  reservedSlots?: number
+}
+
 /**
  * Displays recently visited apps.
  */
-export default function RecentApps() {
+export default function RecentApps({reservedSlots}: RecentAppsProps) {
   const {
     recent,
     remove: removeRecent,
@@ -21,6 +25,7 @@ export default function RecentApps() {
       onRemove={removeRecent}
       onClear={clearRecent}
       itemLabel='apps'
+      reservedSlots={reservedSlots}
       renderItem={(item) => (
         <RecentItem icon={<AppIcon fontSize='small' />} {...item} />
       )}

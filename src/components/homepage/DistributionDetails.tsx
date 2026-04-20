@@ -21,20 +21,18 @@ import {
   styled,
 } from '@mui/material'
 import type {Theme} from '@mui/material'
-import {useLayoutEffect, useRef, useState} from 'react'
+import {useLayoutEffect, useMemo, useRef, useState} from 'react'
 
-import JsonDataViewer, {
-  type JsonObject,
-} from '../fileviewer/JsonDataViewer'
-import DisplayString from '../values/utils/DisplayString'
 import {useInfo} from '../../hooks/useInfo'
 import {InfoModel} from '../../models/infoModels'
+import JsonDataViewer, {type JsonObject} from '../fileviewer/JsonDataViewer'
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
   ExpandMoreIcon,
   SearchIcon,
-} from './icons'
+} from '../misc/icons'
+import DisplayString from '../values/utils/DisplayString'
 
 type EntryItem = {
   label: string
@@ -183,16 +181,29 @@ export default function DistributionDetails({
   const [selected, setSelected] = useState<EntryItem | null>(null)
   const [selectedCategory, setSelectedCategory] = useState<string>('')
 
-  const categories = buildCategories(info)
+  const categories = useMemo(() => buildCategories(info), [info])
   const query = search.trim().toLowerCase()
 
   const matches = (item: EntryItem) =>
     !query ||
     (item.label + ' ' + (item.subtitle ?? '')).toLowerCase().includes(query)
 
-  const visibleCategories = categories
-    .map((cat) => ({cat, count: cat.items.filter(matches).length}))
-    .filter(({count}) => count > 0)
+  const visibleCategories = useMemo(
+    () =>
+      categories
+        .map((cat) => ({
+          cat,
+          count: cat.items.filter(
+            (item) =>
+              !query ||
+              (item.label + ' ' + (item.subtitle ?? ''))
+                .toLowerCase()
+                .includes(query),
+          ).length,
+        }))
+        .filter(({count}) => count > 0),
+    [categories, query],
+  )
 
   const activeIndex = Math.max(
     0,
@@ -327,11 +338,7 @@ export default function DistributionDetails({
                         display: hidden ? 'none' : undefined,
                       }}
                       label={
-                        <Stack
-                          direction='row'
-                          spacing={1}
-                          alignItems='center'
-                        >
+                        <Stack direction='row' spacing={1} alignItems='center'>
                           <span>{cat.title}</span>
                           <Chip
                             size='small'
@@ -359,8 +366,8 @@ export default function DistributionDetails({
                   !hasOverflow && !tabsExpanded
                     ? ''
                     : tabsExpanded
-                    ? 'Show less'
-                    : 'Show more'
+                      ? 'Show less'
+                      : 'Show more'
                 }
               >
                 <span>
@@ -373,11 +380,7 @@ export default function DistributionDetails({
                     }
                     sx={{mt: 0.5}}
                   >
-                    {tabsExpanded ? (
-                      <ChevronLeftIcon />
-                    ) : (
-                      <ChevronRightIcon />
-                    )}
+                    {tabsExpanded ? <ChevronLeftIcon /> : <ChevronRightIcon />}
                   </IconButton>
                 </span>
               </Tooltip>
@@ -432,10 +435,7 @@ export default function DistributionDetails({
                         },
                       })}
                     >
-                      <DisplayString
-                        variant='body1'
-                        sx={{lineHeight: 1.3}}
-                      >
+                      <DisplayString variant='body1' sx={{lineHeight: 1.3}}>
                         {item.label}
                       </DisplayString>
                       {item.subtitle && (

@@ -1,44 +1,21 @@
-import {Box, Button, Grid, Link, Stack, useTheme} from '@mui/material'
+import {Box, Grid, Link, Stack, useTheme} from '@mui/material'
 
 import {getLogoUrl} from '../../assets/utils'
 import PinnedApps from '../../components/apps/PinnedApps'
-import {CardSkeletons} from '../../components/cards/CardSkeletons'
-import StatCard from '../../components/cards/StatCard'
-import Markdown from '../../components/markdown/Markdown'
+import RecentApps from '../../components/apps/RecentApps'
+import DistributionDetails from '../../components/homepage/DistributionDetails'
+import {HomePageBanner} from '../../components/homepage/HomePageBanner'
+import {HomePageStatistics} from '../../components/homepage/HomePageStatistics'
 import Page from '../../components/page/Page'
-import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
 import PinnedProjects from '../../components/projects/PinnedProjects'
 import RecentProjects from '../../components/projects/RecentProjects'
 import config from '../../config'
 import useAuth from '../../hooks/useAuth'
 import {useInfo} from '../../hooks/useInfo'
-import {ENV} from '../../utils/env'
-import DistributionDetails from '../../components/misc/DistributionDetails'
-
-function FrontPageTitleActions() {
-  return (
-    <Stack direction='row' spacing={2}>
-      <Button
-        href={`${ENV.API_URL}/extensions/docs`}
-        target='_blank'
-        variant='outlined'
-      >
-        API
-      </Button>
-      <Button
-        href={`${ENV.BASE_URL}/docs/`}
-        target='_blank'
-        variant='contained'
-      >
-        Documentation
-      </Button>
-    </Stack>
-  )
-}
 
 export default function Index() {
-  const {data} = useInfo()
+  const {data, isLoading} = useInfo()
   const theme = useTheme()
   const user = useAuth()
 
@@ -90,62 +67,20 @@ export default function Index() {
       }
     >
       <PageContent sx={{mt: 1.5}}>
-        <PageActions
-          title={
-            <Box
-              component='img'
-              src={getLogoUrl(
-                theme.palette.mode === 'dark'
-                  ? 'nomad_logo_full_dark.svg'
-                  : 'nomad_logo_full_light.svg',
-              )}
-              alt='NOMAD'
-              sx={{
-                display: 'block',
-                width: '200px',
-              }}
-            />
-          }
-          secondaryActions={<FrontPageTitleActions />}
-        />
-        <Markdown content={config?.meta?.description || ''} />
+        <HomePageBanner />
         {user.isAuthenticated && (
-          <Grid container rowSpacing={0} columnSpacing={2} sx={{mb: 2}}>
-            <Grid size={{xs: 12, md: 6}} order={{xs: 1, md: 1}}>
-              <PinnedProjects />
+          <Grid container columnSpacing={2} sx={{mb: 2}}>
+            <Grid size={{xs: 12, md: 6}}>
+              <PinnedProjects reservedSlots={1} />
+              <RecentProjects reservedSlots={1} />
             </Grid>
-            <Grid size={{xs: 12, md: 6}} order={{xs: 3, md: 2}}>
-              <PinnedApps />
-            </Grid>
-            <Grid size={{xs: 12, md: 6}} order={{xs: 2, md: 3}}>
-              <RecentProjects />
+            <Grid size={{xs: 12, md: 6}}>
+              <PinnedApps reservedSlots={1} />
+              <RecentApps reservedSlots={1} />
             </Grid>
           </Grid>
         )}
-        <PageActions title='NOMAD Statistics' />
-        <Stack
-          direction='row'
-          justifyContent='center'
-          sx={{mt: 2, flexWrap: 'wrap', gap: 2}}
-        >
-          {(data?.statistics && (
-            <>
-              <StatCard value={data.statistics.n_uploads} label='Projects' />
-              <StatCard value={data.statistics?.n_entries} label='Entries' />
-              <StatCard
-                value={data.plugin_packages?.length}
-                label='Plugin Packages'
-              />
-            </>
-          )) || (
-            <CardSkeletons
-              count={3}
-              width={120}
-              height={120}
-              variant='rounded'
-            />
-          )}
-        </Stack>
+        <HomePageStatistics data={data} isLoading={isLoading} />
         <Box sx={{mt: 2}}>
           <DistributionDetails />
         </Box>

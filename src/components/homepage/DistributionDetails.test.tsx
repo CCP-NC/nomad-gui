@@ -4,7 +4,9 @@ import {vi} from 'vitest'
 import {useInfo} from '../../hooks/useInfo'
 import {InfoModel} from '../../models/infoModels'
 import {render, screen, within} from '../../utils/test.helper'
-import DistributionDetails, {buildCategories} from './DistributionDetails'
+import DistributionDetails, {
+  buildCategories,
+} from '../homepage/DistributionDetails'
 
 vi.mock('../../hooks/useInfo')
 
@@ -178,11 +180,15 @@ describe('DistributionDetails', () => {
   it('shows a "Showing X of Y" footer reflecting the active filter', async () => {
     mockInfo(baseInfo)
     render(<DistributionDetails defaultExpanded />)
-    expect(screen.getByText(/Showing 3 of 3 plugin packages/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/Showing 3 of 3 plugin packages/),
+    ).toBeInTheDocument()
     await userEvent.type(
       screen.getByLabelText(/Search plugins, parsers, apps/i),
       'solar',
     )
-    expect(screen.getByText(/Showing 1 of 3 plugin packages/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/Showing 1 of 3 plugin packages/),
+    ).toBeInTheDocument()
   })
 })

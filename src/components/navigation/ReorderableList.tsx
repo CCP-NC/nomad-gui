@@ -187,6 +187,11 @@ export default function ReorderableList({
   const borderSize = 2
   const placeholderHeight =
     reservedSlots * reorderableListItemHeight + borderSize
+  const containerHeight =
+    Math.max(reservedSlots, Math.min(maxVisibleItems, totalItems)) *
+      reorderableListItemHeight +
+    borderSize +
+    expandSize
 
   const toggleButton =
     totalItems > maxVisibleItems ? (
@@ -196,7 +201,7 @@ export default function ReorderableList({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'flex-end',
-          height: expandSize,
+          // Remove height so it does not reserve space
         }}
       >
         <ButtonBase onClick={handleExpandToggle} disabled={!canExpand} sx={{}}>
@@ -272,8 +277,8 @@ export default function ReorderableList({
         ref={anchorRef}
         sx={{
           ...(hasChildren
-            ? {minHeight: placeholderHeight + expandSize}
-            : {height: placeholderHeight + expandSize}),
+            ? {minHeight: containerHeight}
+            : {height: containerHeight}),
         }}
       >
         {!hasChildren && (
@@ -292,9 +297,7 @@ export default function ReorderableList({
         )}
         {hasChildren && !isExpanded && (
           <>
-            <Paper elevation={0}>
-              <Box sx={{overflow: 'hidden'}}>{listContent}</Box>
-            </Paper>
+            <Paper>{listContent}</Paper>
             {toggleButton}
           </>
         )}

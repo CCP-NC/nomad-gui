@@ -19,6 +19,7 @@ import ArticleIcon from '@mui/icons-material/Article'
 import AssessmentIcon from '@mui/icons-material/Assessment'
 import AssignmentIcon from '@mui/icons-material/Assignment'
 import AutorenewIcon from '@mui/icons-material/Autorenew'
+import BarChart from '@mui/icons-material/BarChart'
 import BoltIcon from '@mui/icons-material/Bolt'
 import Brightness4Icon from '@mui/icons-material/Brightness4'
 import Brightness7Icon from '@mui/icons-material/Brightness7'
@@ -181,6 +182,7 @@ const SectionIcon = DataObjectOutlinedIcon
 const SharedIcon = VisibilityIcon
 const SharedIcon2 = SupervisedUserCircleIcon
 const SuccessIcon = CheckIcon
+const StatisticsIcon = BarChart
 const StyleIcon = BrushIcon
 const TokenIcon = KeyIcon
 const TransferIcon = SendIcon
@@ -333,6 +335,7 @@ export {
   SharedIcon2,
   ShareIcon,
   ShortcutIcon,
+  StatisticsIcon,
   StopIcon,
   StyleIcon,
   SubscriptIcon,

@@ -5,10 +5,14 @@ import RecentItems, {
 } from '../navigation/RecentItems'
 import useRecent from '../userStorage/useUserStorageRecent'
 
+type RecentProjectsProps = {
+  reservedSlots?: number
+}
+
 /**
  * Displays recently visited projects.
  */
-export default function RecentProjects() {
+export default function RecentProjects({reservedSlots}: RecentProjectsProps) {
   const {
     recent,
     remove: removeRecent,
@@ -21,6 +25,7 @@ export default function RecentProjects() {
       onRemove={removeRecent}
       onClear={clearRecent}
       itemLabel='projects'
+      reservedSlots={reservedSlots}
       renderItem={(item) => (
         <RecentItem icon={<ProjectIcon fontSize='small' />} {...item} />
       )}
