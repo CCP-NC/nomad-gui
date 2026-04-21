@@ -82,16 +82,23 @@ export type QuantityAnnotations = {
   })[]
 }
 
+export type Filter = {
+  include?: string[]
+  exclude?: string[]
+}
+
 export type SectionAnnotations = {
   display?: {
-    order: string[]
+    order?: string[]
+    visible?: Filter
+    editable?: Filter
   }[]
   eln?: {
-    hide: string[]
-    properties: {
-      order: string[]
-      visible: string[]
-      editable: string[]
+    hide?: string[]
+    properties?: {
+      order?: string[]
+      visible?: Filter
+      editable?: Filter
     }
   }[]
   schema?: {

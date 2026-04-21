@@ -139,8 +139,14 @@ export default function SubSectionValue({
     const display = definition?.m_annotations?.display?.[0]
     const hide = definition?.m_annotations?.eln?.[0]?.hide || []
     const allProperties = Object.keys(definition.all_properties)
-    const visibleList = getOptions(properties?.visible, allProperties)
-    const editableList = getOptions(properties?.editable, allProperties)
+    const visibleList = getOptions(
+      display?.visible || properties?.visible,
+      allProperties,
+    )
+    const editableList = getOptions(
+      display?.editable || properties?.editable,
+      allProperties,
+    )
     let filteredProperties = Object.values(definition.all_properties)
 
     // Filter based on visibility annotations
@@ -148,24 +154,54 @@ export default function SubSectionValue({
       visibleList.includes(property.name),
     )
     filteredProperties = filteredProperties.filter(
-      (property) =>
-        !(
-          hide.includes(property.name) ||
-          property?.m_annotations?.display?.[0]?.visible === false
-        ),
+      (property) => !hide.includes(property.name),
     )
 
+    for (const property of Object.values(definition.all_properties) || []) {
+      const propertyVisible = property?.m_annotations?.display?.[0]?.visible
+      if (propertyVisible !== undefined) {
+        if (propertyVisible === true) {
+          if (!filteredProperties.includes(property)) {
+            filteredProperties.push(property)
+          }
+        } else if (filteredProperties.includes(property)) {
+          const index = filteredProperties.indexOf(property)
+          if (index > -1) {
+            filteredProperties.splice(index, 1)
+          }
+        }
+      }
+    }
+
     // Sort based on the order annotation, with unspecified properties at the end
-    const order = properties?.order || display?.order || []
+    const order = display?.order || properties?.order || []
+    let visibleProperties = Object.values(definition.all_properties).filter(
+      (property) => filteredProperties.includes(property),
+    )
+    visibleProperties = visibleProperties.map((property) => {
+      if (display?.editable || properties?.editable) {
+        return {...property, _isEditable: editableList.includes(property.name)}
+      } else {
+        return {...property, _isEditable: true}
+      }
+    })
+    visibleProperties = visibleProperties.map((property) => {
+      const propertyEditable = property?.m_annotations?.display?.[0]?.editable
+      if (propertyEditable !== undefined) {
+        return {...property, _isEditable: propertyEditable}
+      } else {
+        return property
+      }
+    })
     const reversedOrder = [...order].reverse()
-    filteredProperties.sort(
+    visibleProperties.sort(
       (a, b) =>
         reversedOrder.indexOf(b.name) - reversedOrder.indexOf(a.name) ||
         (a.m_parent_index || 0) - (b.m_parent_index || 0),
     )
 
     // Add information about editability
-    return filteredProperties.map((property) => ({
+    return visibleProperties.map((property) => ({
       definition: property,
       editable:
         property.m_type === 'quantity'
