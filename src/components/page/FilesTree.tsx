@@ -1,4 +1,10 @@
-import {CircularProgress, IconButton} from '@mui/material'
+import {
+  CircularProgress,
+  Collapse,
+  IconButton,
+  Tooltip,
+  Typography,
+} from '@mui/material'
 import {Box, useTheme} from '@mui/system'
 import {
   RichTreeView,
@@ -18,12 +24,14 @@ import React, {ReactNode, forwardRef, useCallback, useState} from 'react'
 import {
   DirectoryIcon,
   FileIcon,
+  FileTreeIcon,
   FirstPageIcon,
   KeyboardArrowLeftIcon,
   KeyboardArrowRightIcon,
   LastPageIcon,
 } from '../misc/icons'
 import {FilePagination, FileTreeItem} from './FilesTreeContext'
+import PageDrawer from './PageDrawer'
 import useFilesTree from './useFilesTree'
 
 const TreeItemLabel = forwardRef<
@@ -218,7 +226,8 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
   const nestedLevel = item.id.split('/').filter(Boolean).length
 
   const [isLoading, setIsLoading] = useState<boolean>(false)
-  const {setExpandedItems, loadFolderChildren} = useFilesTree()
+  const {setExpandedItems, loadFolderChildren, isDrawerMode, setIsTreeOpen} =
+    useFilesTree()
   const theme = useTheme()
 
   const loadChildrenDataIntoTheTreeIfNeeded = useCallback(
@@ -290,7 +299,12 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
             label={item.label}
             onNavigateCallback={
               // This will load the children when user navigates
-              loadChildrenDataIntoTheTreeIfNeeded
+              async () => {
+                if (item.m_is === 'File' && isDrawerMode) {
+                  setIsTreeOpen(false)
+                }
+                await loadChildrenDataIntoTheTreeIfNeeded()
+              }
             }
           />
 
@@ -324,50 +338,139 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
     </TreeItem2Provider>
   )
 })
-const FilesTree = () => {
-  'use no memo'
+const SIDEBAR_WIDTH = 270
+const COLLAPSED_SIDEBAR = 0
 
+type Props = {
+  hideHeader?: boolean
+  width?: string
+}
+const FilesTreeInner = ({hideHeader, width = `${SIDEBAR_WIDTH}px`}: Props) => {
   const {
     items,
     expandedItems,
+    isTreeOpen,
+    setIsTreeOpen,
     selectedItem,
     rootPagination,
     loadFolderChildren,
   } = useFilesTree()
   return (
-    <Box
-      sx={{
-        bgcolor: 'background.paper',
-        padding: 1,
-        height: '100%',
-        width: '300px',
-        maxWidth: '300px',
-        overflowX: 'auto',
-      }}
+    <Collapse
+      in={isTreeOpen}
+      orientation='horizontal'
+      collapsedSize={COLLAPSED_SIDEBAR}
+      sx={{height: '100%'}}
     >
       <Box
-        sx={{maxWidth: 'fit-content', width: 'fit-content', minWidth: '100%'}}
+        sx={{
+          width: width,
+          minWidth: width,
+          maxWidth: width,
+          minHeight: 0,
+          overflowY: 'auto',
+          transition: 'width 0.3s ease, min-width 0.3s ease',
+          height: '100%',
+        }}
       >
-        <RichTreeView
-          items={items}
-          slots={{
-            item: CustomTreeItem2,
-          }}
-          expandedItems={expandedItems}
-          selectedItems={selectedItem}
-        />
-        {rootPagination &&
-          rootPagination.total > (rootPagination.page_size || 0) && (
-            <Pagination
-              items={items.length}
-              nestedLevel={0}
-              pagination={rootPagination as FilePagination}
-              loadPage={(page) => loadFolderChildren('', page)}
-              baseTestId='root'
-            />
-          )}
+        {!hideHeader && (
+          <Box
+            sx={{
+              borderBottom: 1,
+              borderColor: 'divider',
+              px: 2,
+              py: 1,
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              position: 'sticky',
+              top: 0,
+              backgroundColor: 'background.default',
+              zIndex: 1,
+            }}
+          >
+            <Collapse in={isTreeOpen} unmountOnExit orientation='horizontal'>
+              <Typography variant='h4'>Files</Typography>
+            </Collapse>
+            <Tooltip
+              title={isTreeOpen ? 'Collapse file tree' : 'Expand file tree'}
+            >
+              <IconButton onClick={() => setIsTreeOpen((prev) => !prev)}>
+                <FileTreeIcon />
+              </IconButton>
+            </Tooltip>
+          </Box>
+        )}
+        <Collapse
+          in={isTreeOpen}
+          orientation='horizontal'
+          collapsedSize={0}
+          sx={{width: '100%'}}
+        >
+          <Box
+            sx={{
+              width: width,
+              maxWidth: width,
+              overflowX: 'auto',
+              minHeight: 0,
+              overflowY: 'auto',
+              paddingBottom: 2,
+            }}
+          >
+            <Box
+              sx={{
+                maxWidth: 'fit-content',
+                width: 'fit-content',
+                minWidth: width,
+                marginTop: 1,
+                display: isTreeOpen ? undefined : 'none',
+              }}
+            >
+              <RichTreeView
+                items={items}
+                slots={{
+                  item: CustomTreeItem2,
+                }}
+                expandedItems={expandedItems}
+                selectedItems={selectedItem}
+              />
+              {rootPagination &&
+                rootPagination.total > (rootPagination.page_size || 0) && (
+                  <Pagination
+                    items={items.length}
+                    nestedLevel={0}
+                    pagination={rootPagination as FilePagination}
+                    loadPage={(page) => loadFolderChildren('', page)}
+                    baseTestId='root'
+                  />
+                )}
+            </Box>
+          </Box>
+        </Collapse>
       </Box>
-    </Box>
+    </Collapse>
+  )
+}
+
+const FilesTree = () => {
+  'use no memo'
+  const {isTreeOpen, setIsTreeOpen, isDrawerMode, isMobileSmall} =
+    useFilesTree()
+  return (
+    <>
+      {isDrawerMode ? (
+        <PageDrawer
+          open={isTreeOpen && isDrawerMode}
+          onClose={() => setIsTreeOpen(false)}
+          anchor='left'
+          title={'Files'}
+        >
+          <FilesTreeInner hideHeader width={isMobileSmall ? '90vw' : '450px'} />
+        </PageDrawer>
+      ) : (
+        <FilesTreeInner />
+      )}
+    </>
   )
 }
 

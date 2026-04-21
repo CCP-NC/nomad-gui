@@ -6,6 +6,7 @@
 // https://v6.mui.com/material-ui/guides/minimizing-bundle-size/#option-one-use-path-imports
 import AccountCircleIcon from '@mui/icons-material/AccountCircle'
 import AccountTreeIcon from '@mui/icons-material/AccountTree'
+import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined'
 import AddIcon from '@mui/icons-material/Add'
 import AddCircleIcon from '@mui/icons-material/AddCircle'
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline'
@@ -43,6 +44,7 @@ import DataArrayIcon from '@mui/icons-material/DataArray'
 import DataObjectOutlinedIcon from '@mui/icons-material/DataObjectOutlined'
 import DeleteIcon from '@mui/icons-material/Delete'
 import DescriptionIcon from '@mui/icons-material/Description'
+import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined'
 import DoneIcon from '@mui/icons-material/Done'
 import DownloadIcon from '@mui/icons-material/Download'
 import DragHandleIcon from '@mui/icons-material/DragHandle'
@@ -99,6 +101,7 @@ import LogoutIcon from '@mui/icons-material/Logout'
 import LooksOneOutlinedIcon from '@mui/icons-material/LooksOneOutlined'
 import MailIcon from '@mui/icons-material/Mail'
 import MenuIcon from '@mui/icons-material/Menu'
+import MenuOpenOutlinedIcon from '@mui/icons-material/MenuOpenOutlined'
 import MergeIcon from '@mui/icons-material/MergeType'
 import MoreVertIcon from '@mui/icons-material/MoreVert'
 import NavigateNextIcon from '@mui/icons-material/NavigateNext'
@@ -157,6 +160,7 @@ const EditColumnsIcon = ViewColumnIcon
 const ExploreIcon = SearchIcon
 const FailedIcon = CancelIcon
 const FileIcon = InsertDriveFileOutlinedIcon
+const FileTreeIcon = AccountTreeOutlinedIcon
 const GoToIcon = ChevronRightIcon
 const LogIcon = ReceiptLongIcon
 const LinkedIcon = LinkIcon
@@ -205,14 +209,15 @@ function ToggleColorModeIcon() {
 
 // Exports of renamed and original icons (sorted)
 export {
+  AccountTreeIcon,
   ActionsIcon,
-  ArchiveIcon,
   AddCircleIcon,
   AddCircleOutlineIcon,
   AddIcon,
   AnalyzeIcon,
   ApiIcon,
   AppIcon,
+  ArchiveIcon,
   ArrowBackIcon,
   ArrowDropDownIcon,
   ArrowDropUpIcon,
@@ -237,6 +242,7 @@ export {
   CropFreeIcon,
   DeleteIcon,
   DescriptionIcon,
+  DescriptionOutlinedIcon,
   DevIcon,
   DirectoryIcon,
   DocumentationIcon,
@@ -250,6 +256,7 @@ export {
   ExploreIcon,
   FailedIcon,
   FileIcon,
+  FileTreeIcon,
   FirstPageIcon,
   FormatAlignCenterIcon,
   FormatAlignJustifyIcon,
@@ -283,8 +290,8 @@ export {
   KeyboardArrowRightIcon,
   LabelIcon,
   LabelOffIcon,
-  LaunchIcon,
   LastPageIcon,
+  LaunchIcon,
   LinkedIcon,
   LinkIcon,
   LockedIcon,
@@ -295,7 +302,7 @@ export {
   MailIcon,
   ManageIcon,
   MenuIcon,
-  AccountTreeIcon,
+  MenuOpenOutlinedIcon,
   MergeIcon,
   MoreVertIcon,
   MuiCloseIcon,
@@ -323,11 +330,11 @@ export {
   PublishIcon,
   QuantityIcon,
   RedoIcon,
-  SchemaIcon,
   RemoveIcon,
   RepeatedSubSectionIcon,
   ReplayIcon,
   SaveIcon,
+  SchemaIcon,
   SearchIcon,
   SectionIcon,
   SettingsIcon,

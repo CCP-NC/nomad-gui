@@ -6,7 +6,7 @@ import {getProjectQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
 import {
   AppIcon,
-  FileIcon,
+  DescriptionOutlinedIcon,
   FormatListBulletedIcon,
   SettingsIcon,
 } from '../../components/misc/icons'
@@ -103,7 +103,7 @@ export default function ProjectPage() {
   }, [process_status, projectId, client, api, currentFilesPath, search])
 
   return (
-    <Page variant={pageVariant}>
+    <Page variant={pageVariant} fullHeight>
       <PageHeader
         label='Project name'
         value={upload_name || projectId}
@@ -132,7 +132,11 @@ export default function ProjectPage() {
           label='Overview'
           icon={<FormatListBulletedIcon />}
         />
-        <PageTab href={filesPath} label='Files' icon={<FileIcon />} />
+        <PageTab
+          href={filesPath}
+          label='Files'
+          icon={<DescriptionOutlinedIcon />}
+        />
         <PageTab href={entriesPath} label='Entries' icon={<AppIcon />} />
         <PageTab href={settingsPath} label='Settings' icon={<SettingsIcon />} />
       </PageTabs>

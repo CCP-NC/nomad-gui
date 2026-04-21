@@ -34,6 +34,11 @@ type TreeContextType = {
   selectedItem: string
   rootPagination: PaginationResponse | undefined
   reloadFilesTree: () => Promise<void>
+  isTreeOpen: boolean
+  setIsTreeOpen: Dispatch<SetStateAction<boolean>>
+  isDrawerMode: boolean
+  isMobileSmall: boolean
+  isMobileMedium: boolean
 }
 // Create a context with a default value
 const TreeContext = createContext<TreeContextType | null>(null)

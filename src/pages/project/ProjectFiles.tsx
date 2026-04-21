@@ -6,11 +6,15 @@ import {Link} from '@tanstack/react-router'
 import {getProjectFilesQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
 import FilePreview from '../../components/fileviewer/FilePreview'
-import {FileIcon, GoToIcon} from '../../components/misc/icons'
+import {FileIcon, FileTreeIcon, GoToIcon} from '../../components/misc/icons'
 import FilesTree from '../../components/page/FilesTree'
 import FilesTreeProvider from '../../components/page/FilesTreeProvider'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
+import {
+  PAGE_MARGIN_LEFT,
+  PAGE_MARGIN_RIGHT,
+} from '../../components/page/constants'
 import useFilesTree from '../../components/page/useFilesTree'
 import {getRawFileUrl} from '../../components/routing/utils'
 import usePermissions from '../../hooks/usePermissions'
@@ -116,8 +120,10 @@ const PrimaryActions = () => {
 
 function ProjectFilesInner() {
   const api = useApi()
+
   const {projectId, _splat} = projectFilesRoute.useParams()
-  const {loadFolderChildren} = useFilesTree()
+  const {loadFolderChildren, setIsTreeOpen, isTreeOpen, isDrawerMode} =
+    useFilesTree()
   const path = _splat || ''
   const search = projectFilesRoute.useSearch()
   const {data: files} = useSuspenseQuery(
@@ -139,27 +145,64 @@ function ProjectFilesInner() {
   )
 
   return (
-    <PageContent>
-      <PageActions
-        icon={<FileIcon color='primary' />}
-        title='Files'
-        primaryActions={<PrimaryActions />}
-        secondaryActions={secondaryActions}
-      />
-
-      <Box display='flex'>
+    <PageContent
+      disablePadding
+      sx={{display: 'flex', minHeight: 0, overflowY: 'auto'}}
+    >
+      <Box
+        display='flex'
+        sx={{
+          flexGrow: 1,
+          minHeight: 0,
+        }}
+      >
         <FilesTree />
-        <Box flex={1} marginLeft={2}>
-          {type === 'File' ? (
-            <ProjectFilePreview projectId={projectId} path={path} />
-          ) : (
-            <ProjectFilesTable
-              projectId={projectId}
-              data={files}
-              onDeleted={() => loadFolderChildren(path, undefined, true)}
-              path={path}
-            />
-          )}
+        <Box
+          flex={1}
+          paddingRight={PAGE_MARGIN_RIGHT}
+          sx={{
+            minHeight: 0,
+            overflowY: 'auto',
+          }}
+        >
+          <Box sx={{display: 'flex'}}>
+            <Box sx={{marginLeft: PAGE_MARGIN_LEFT, my: 1}}>
+              {(isDrawerMode || !isTreeOpen) && (
+                <Tooltip
+                  title={isTreeOpen ? 'Collapse file tree' : 'Expand file tree'}
+                >
+                  <Button
+                    onClick={() => {
+                      setIsTreeOpen((prev) => !prev)
+                    }}
+                    variant='outlined'
+                  >
+                    <FileTreeIcon />
+                  </Button>
+                </Tooltip>
+              )}
+            </Box>
+            <Box flex={1}>
+              <PageActions
+                icon={<FileIcon color='primary' />}
+                primaryActions={<PrimaryActions />}
+                secondaryActions={secondaryActions}
+              />
+            </Box>
+          </Box>
+
+          <Box flex={1} marginLeft={isTreeOpen ? 2 : PAGE_MARGIN_LEFT}>
+            {type === 'File' ? (
+              <ProjectFilePreview projectId={projectId} path={path} />
+            ) : (
+              <ProjectFilesTable
+                projectId={projectId}
+                data={files}
+                onDeleted={() => loadFolderChildren(path, undefined, true)}
+                path={path}
+              />
+            )}
+          </Box>
         </Box>
       </Box>
     </PageContent>

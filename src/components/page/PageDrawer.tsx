@@ -12,6 +12,7 @@ type PageDrawerProps = {
   subHeader?: ReactNode
   width?: number
   children: ReactNode
+  anchor?: 'left' | 'right' | 'top' | 'bottom'
 }
 
 export default function PageDrawer({
@@ -22,11 +23,12 @@ export default function PageDrawer({
   headerActions,
   subHeader,
   width = 500,
+  anchor = 'right',
   children,
 }: PageDrawerProps) {
   return (
     <Drawer
-      anchor='right'
+      anchor={anchor}
       open={open}
       onClose={onClose}
       slotProps={{

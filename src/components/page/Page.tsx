@@ -251,7 +251,7 @@ export default function Page({
           <PageContentWithSidebar
             sx={{
               flex: fullHeight ? '1 1 auto' : undefined,
-              minHeight: 0,
+              minHeight: '100%',
               paddingBottom: disablePadding ? 0 : undefined,
             }}
           >

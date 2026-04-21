@@ -1,3 +1,4 @@
+import {useMediaQuery, useTheme} from '@mui/system'
 import {useQueryClient, useSuspenseQuery} from '@tanstack/react-query'
 import {
   PropsWithChildren,
@@ -143,6 +144,11 @@ const FilesTreeProvider = ({children}: PropsWithChildren) => {
   const api = useApi()
   const DEFAULT_PAGE_SIZE = 20
   const {projectId, _splat} = projectFilesRoute.useParams()
+  const theme = useTheme()
+  const isMobileSmall = useMediaQuery(theme.breakpoints.down('sm'))
+  const isMobileMedium = useMediaQuery(theme.breakpoints.between('sm', 'md'))
+  const isMobile = isMobileSmall || isMobileMedium
+  const [isTreeOpen, setIsTreeOpen] = useState(!isMobile)
   const queryClient = useQueryClient()
   const path = _splat || ''
   const search = projectFilesRoute.useSearch()
@@ -260,6 +266,11 @@ const FilesTreeProvider = ({children}: PropsWithChildren) => {
         selectedItem: path,
         rootPagination,
         reloadFilesTree,
+        isTreeOpen,
+        setIsTreeOpen,
+        isDrawerMode: isMobile,
+        isMobileMedium,
+        isMobileSmall,
       }}
     >
       {children}

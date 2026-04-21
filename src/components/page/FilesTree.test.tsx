@@ -70,6 +70,11 @@ function renderWithContext(overrides: ContextOverrides = {}) {
     loadFolderChildren,
     setExpandedItems,
     reloadFilesTree,
+    isDrawerMode: false,
+    isMobileMedium: false,
+    isMobileSmall: false,
+    isTreeOpen: true,
+    setIsTreeOpen: () => {},
   }
 
   const result = render(
