@@ -32,7 +32,7 @@ COPY . .
 ENV SETUPTOOLS_SCM_PRETEND_VERSION_FOR_NOMAD_GUI=0.0 
 
 
-RUN uv pip install ".[dev]" -p /opt/venv
+RUN uv pip install "." --group test --python /opt/venv
 
 RUN chown -R nomad:1000 /app
 

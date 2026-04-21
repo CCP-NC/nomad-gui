@@ -22,6 +22,7 @@ plugins:
     include:
       - 'nomad_gui.apis:gui_api'
       - 'nomad_gui.apis:app_api'
+      - 'nomad_eln_mirage.schema_packages:eln_mirage'
       - 'nomad_gui.schema_packages:demo_schema'
       - 'nomad_gui.schema_packages:values_test_schema'
       - 'nomad_gui.schema_packages:exercise_schema'

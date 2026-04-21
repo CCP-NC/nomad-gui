@@ -9,24 +9,27 @@ authors = [
   { name = "NOMAD Laboratory", email = 'markus.scheidgen@physik.hu-berlin.de' },
 ]
 dynamic = ["version"]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = [
+  "click>=8.3.2",
+  "fastapi>=0.136.0",
   "nomad-lab[parsing,infrastructure]>=1.4.1",
-  "pydantic",
-]
-[project.optional-dependencies]
-dev = [
-  'ruff',
-  "pytest",
-  "nomad-schema-plugin-run>=1.0.1",
-  "mdanalysis>=2.8.0,<3.0.0 ; python_full_version >= '3.10'",
-  "mdanalysis<2.8 ; python_full_version < '3.10'",
-  "scipy>=1.7.1",
-  "networkx>=2.6.3",
+  "numpy>=2.2.6",
+  "plotly>=5.24.1",
+  "starlette>=1.0.0",
 ]
 
 [project.urls]
 "Homepage" = "https://gitlab.mpcdf.mpg.de/nomad-lab/nomad-gui"
+
+[dependency-groups]
+dev = [
+  "ruff",
+  "deptry>=0.25.1",
+]
+test = [
+  "nomad-eln-mirage @ git+https://github.com/FAIRmat-NFDI/nomad-eln-mirage.git@v0.5.1",
+]
 
 [tool.ruff]
 include = ["src/*.py", "tests/*.py"]

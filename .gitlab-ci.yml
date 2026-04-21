@@ -153,7 +153,7 @@ unit_tests:
 
 e2e_tests:
   stage: build-and-test
-  image: mcr.microsoft.com/playwright:v1.52.0-noble
+  image: mcr.microsoft.com/playwright:v1.58.2-noble
   services:
     - name: gitlab-registry.mpcdf.mpg.de/nomad-lab/nomad-test-keycloak:v1.1
       alias: keycloak
