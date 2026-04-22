@@ -1,8 +1,9 @@
 import {Box, DialogTitle, Typography} from '@mui/material'
+import {ReactNode} from 'react'
 
 interface ConfirmDialogTitleProps {
   title: string
-  subtitle: string
+  subtitle: ReactNode
   step?: number
   nSteps?: number
 }
@@ -27,7 +28,11 @@ export default function ConfirmDialogTitle({
     >
       <Box>
         {title}
-        <Typography variant='subtitle1'>{subtitle}</Typography>
+        {typeof subtitle === 'string' ? (
+          <Typography variant='subtitle1'>{subtitle}</Typography>
+        ) : (
+          subtitle
+        )}
       </Box>
       {step != null && nSteps != null && (
         <Typography

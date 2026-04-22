@@ -4,7 +4,6 @@ import {
   Button,
   CircularProgress,
   FormControlLabel,
-  Link,
   Stack,
   Switch,
 } from '@mui/material'
@@ -13,8 +12,7 @@ import Form from '@rjsf/mui'
 import {Templates, Widgets} from '@rjsf/mui'
 import {BaseInputTemplateProps, RJSFSchema, UiSchema, WidgetProps} from '@rjsf/utils'
 import validator from '@rjsf/validator-ajv8'
-import {Link as RouterLink} from '@tanstack/react-router'
-import {ComponentType, FormEvent, useMemo} from 'react'
+import {ComponentType, FormEvent} from 'react'
 
 import {useActionSubmit} from '../../api/mutations'
 import {JSONObject} from '../../utils/types'
@@ -78,18 +76,41 @@ type ActionFormProps = {
   formData?: JSONObject
   actionId: string
   onCancel?: () => void
+  formId?: string
+  showFormActions?: boolean
+  showSubmissionFeedback?: boolean
+  onSuccess?: (result: {action_instance_id: string}) => void
+  onError?: (error: Error) => void
 }
 
-function ActionForm({schema, uiSchema, formData, actionId, onCancel}: ActionFormProps) {
-  const {mutate, isPending, isError, error, isSuccess, data} = useActionSubmit()
-  const normalizedSchema = useMemo(
-    () => normalizeNullableAnyOfSchema(schema),
-    [schema],
-  )
+function ActionForm({
+  schema,
+  uiSchema,
+  formData,
+  actionId,
+  onCancel,
+  formId,
+  showFormActions = true,
+  showSubmissionFeedback = true,
+  onSuccess,
+  onError,
+}: ActionFormProps) {
+  const {mutate, isPending, isError, error} = useActionSubmit()
+  const normalizedSchema = normalizeNullableAnyOfSchema(schema)
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const onSubmit = (data: IChangeEvent, _e: FormEvent<HTMLFormElement>) => {
-    mutate({actionId, payload: {data: data.formData}})
+    mutate(
+      {actionId, payload: {data: data.formData}},
+      {
+        onSuccess: (result) => {
+          onSuccess?.(result)
+        },
+        onError: (error) => {
+          onError?.(error)
+        },
+      },
+    )
   }
   const widgets = {
     CheckboxWidget: ToggleWidget,
@@ -202,6 +223,7 @@ function ActionForm({schema, uiSchema, formData, actionId, onCancel}: ActionForm
         }}
       >
         <Form
+          id={formId}
           formData={formData}
           schema={normalizedSchema}
           uiSchema={uiSchema}
@@ -211,36 +233,30 @@ function ActionForm({schema, uiSchema, formData, actionId, onCancel}: ActionForm
           templates={templates}
           disabled={isPending}
         >
-          <Box
-            sx={{display: 'flex', justifyContent: 'flex-end', gap: 1, mt: 2}}
-          >
-            {onCancel && (
-              <Button
-                variant='outlined'
-                onClick={onCancel}
-                disabled={isPending}
-              >
-                Cancel
+          {showFormActions && (
+            <Box
+              sx={{display: 'flex', justifyContent: 'flex-end', gap: 1, mt: 2}}
+            >
+              {onCancel && (
+                <Button
+                  variant='outlined'
+                  onClick={onCancel}
+                  disabled={isPending}
+                >
+                  Cancel
+                </Button>
+              )}
+              <Button type='submit' variant='contained' disabled={isPending}>
+                Submit
               </Button>
-            )}
-            <Button type='submit' variant='contained' disabled={isPending}>
-              Submit
-            </Button>
-          </Box>
+            </Box>
+          )}
+          {!showFormActions && <Box component='span' sx={{display: 'none'}} />}
         </Form>
       </Box>
-      {isPending && <CircularProgress />}
-      {isError && <Alert severity='error'>{error.message}</Alert>}
-      {isSuccess && (
-        <Alert severity='success'>
-          Action created with id:{' '}
-          <Link
-            component={RouterLink}
-            to={`/actions/${data.action_instance_id}`}
-          >
-            {data.action_instance_id}
-          </Link>
-        </Alert>
+      {showSubmissionFeedback && isPending && <CircularProgress />}
+      {showSubmissionFeedback && isError && (
+        <Alert severity='error'>{error.message}</Alert>
       )}
     </Stack>
   )

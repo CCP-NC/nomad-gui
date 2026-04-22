@@ -1,5 +1,5 @@
 import {Alert} from '@mui/material'
-import {ComponentProps, createContext} from 'react'
+import {ComponentProps, createContext, ReactNode} from 'react'
 
 // Get props of Alert component
 export type SnackbarVariant = ComponentProps<typeof Alert>['severity']
@@ -11,13 +11,13 @@ export type ShowMessageOptions = {
 
 export type SnackbarItem = {
   id: string
-  message: string
+  message: ReactNode
   variant: SnackbarVariant
   duration: number
 }
 
 export type ShowSnackbarFunc = (
-  message: string,
+  message: ReactNode,
   options?: ShowMessageOptions,
 ) => string
 

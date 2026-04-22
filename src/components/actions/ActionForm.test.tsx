@@ -43,10 +43,15 @@ describe('ActionForm', () => {
     render(<ActionForm schema={schema} actionId='test_action' />)
     await userEvent.type(screen.getByLabelText('name'), 'test name')
     await userEvent.click(screen.getByRole('button', {name: /submit/i}))
-    expect(mockMutate).toHaveBeenCalledWith({
-      actionId: 'test_action',
-      payload: {data: {name: 'test name'}},
-    })
+    expect(mockMutate).toHaveBeenCalledWith(
+      {
+        actionId: 'test_action',
+        payload: {data: {name: 'test name'}},
+      },
+      expect.objectContaining({
+        onSuccess: expect.any(Function),
+      }),
+    )
   })
 
   it('should call onCancel when cancel button is clicked', async () => {

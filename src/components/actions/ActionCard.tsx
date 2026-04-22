@@ -1,5 +1,4 @@
 import {IconButton, Tooltip} from '@mui/material'
-import React from 'react'
 
 import {ActionSchema} from '../../hooks/useActions'
 import InfoCard from '../cards/InfoCard'
@@ -20,7 +19,7 @@ function PinAction({onPin}: {onPin?: () => void}) {
   )
 }
 
-export const ActionCard = React.memo(function ActionCard({
+export function ActionCard({
   action,
   onPin,
   onClick,
@@ -40,4 +39,4 @@ export const ActionCard = React.memo(function ActionCard({
       actions={[<PinAction key='pin' onPin={onPin} />]}
     />
   )
-})
+}

@@ -3,6 +3,7 @@ import {useSuspenseQuery} from '@tanstack/react-query'
 
 import {getProjectFilesQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
+import CreateActionButton from '../../components/actions/CreateActionButton'
 import CreateEntryButton from '../../components/archive/CreateEntryButton'
 import {FileIcon} from '../../components/misc/icons'
 import {PageActions} from '../../components/page/PageActions'
@@ -11,7 +12,6 @@ import {getRawFileUrl} from '../../components/routing/utils'
 import usePermissions from '../../hooks/usePermissions'
 import {Route as projectRoute} from '../../routes/projects/$projectId'
 import OpenInNorthButton from './OpenInNorthButton'
-import ProjectActionsButton from './ProjectActionsButton'
 import ProjectFileUploadButton from './ProjectFileUploadButton'
 import {ProjectFilePreview} from './ProjectFiles'
 import ProjectFilesCreateNewFolder from './ProjectFilesCreateNewFolder'
@@ -42,10 +42,6 @@ export default function ProjectOverview() {
           title='All Files'
           primaryActions={
             <>
-              <ProjectActionsButton
-                projectId={projectId}
-                disabled={!canWrite}
-              />
               <OpenInNorthButton
                 path={path}
                 projectId={projectId}
@@ -65,6 +61,11 @@ export default function ProjectOverview() {
                 projectId={projectId}
                 rawFileUrl={rawFileUrl}
                 disabled={!canWrite}
+              />
+              <CreateActionButton
+                disabled={!canWrite}
+                buttonLabel='Run action'
+                uploadId={projectId}
               />
               <CreateEntryButton projectId={projectId} disabled={!canWrite} />
             </>

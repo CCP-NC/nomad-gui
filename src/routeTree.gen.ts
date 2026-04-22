@@ -25,7 +25,6 @@ import { Route as SettingsAppearanceRouteImport } from './routes/settings/appear
 import { Route as ProjectsProjectIdRouteImport } from './routes/projects/$projectId'
 import { Route as GroupsGroupIdRouteImport } from './routes/groups/$groupId'
 import { Route as ApisApiIdRouteImport } from './routes/apis/$apiId'
-import { Route as ActionsNewRouteImport } from './routes/actions/new'
 import { Route as ActionsInstanceIdRouteImport } from './routes/actions/$instanceId'
 import { Route as ProjectsProjectIdIndexRouteImport } from './routes/projects/$projectId/index'
 import { Route as AppsAppPathIndexRouteImport } from './routes/apps/$appPath.index'
@@ -128,11 +127,6 @@ const GroupsGroupIdRoute = GroupsGroupIdRouteImport.update({
 const ApisApiIdRoute = ApisApiIdRouteImport.update({
   id: '/apis/$apiId',
   path: '/apis/$apiId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ActionsNewRoute = ActionsNewRouteImport.update({
-  id: '/actions/new',
-  path: '/actions/new',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ActionsInstanceIdRoute = ActionsInstanceIdRouteImport.update({
@@ -271,7 +265,6 @@ export interface FileRoutesByFullPath {
   '/north': typeof NorthRoute
   '/settings': typeof SettingsRouteWithChildren
   '/actions/$instanceId': typeof ActionsInstanceIdRouteWithChildren
-  '/actions/new': typeof ActionsNewRoute
   '/apis/$apiId': typeof ApisApiIdRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
   '/projects/$projectId': typeof ProjectsProjectIdRouteWithChildren
@@ -311,7 +304,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/north': typeof NorthRoute
-  '/actions/new': typeof ActionsNewRoute
   '/apis/$apiId': typeof ApisApiIdRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
@@ -350,7 +342,6 @@ export interface FileRoutesById {
   '/north': typeof NorthRoute
   '/settings': typeof SettingsRouteWithChildren
   '/actions/$instanceId': typeof ActionsInstanceIdRouteWithChildren
-  '/actions/new': typeof ActionsNewRoute
   '/apis/$apiId': typeof ApisApiIdRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
   '/projects/$projectId': typeof ProjectsProjectIdRouteWithChildren
@@ -394,7 +385,6 @@ export interface FileRouteTypes {
     | '/north'
     | '/settings'
     | '/actions/$instanceId'
-    | '/actions/new'
     | '/apis/$apiId'
     | '/groups/$groupId'
     | '/projects/$projectId'
@@ -434,7 +424,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/north'
-    | '/actions/new'
     | '/apis/$apiId'
     | '/groups/$groupId'
     | '/settings/appearance'
@@ -472,7 +461,6 @@ export interface FileRouteTypes {
     | '/north'
     | '/settings'
     | '/actions/$instanceId'
-    | '/actions/new'
     | '/apis/$apiId'
     | '/groups/$groupId'
     | '/projects/$projectId'
@@ -515,7 +503,6 @@ export interface RootRouteChildren {
   NorthRoute: typeof NorthRoute
   SettingsRoute: typeof SettingsRouteWithChildren
   ActionsInstanceIdRoute: typeof ActionsInstanceIdRouteWithChildren
-  ActionsNewRoute: typeof ActionsNewRoute
   ApisApiIdRoute: typeof ApisApiIdRoute
   GroupsGroupIdRoute: typeof GroupsGroupIdRoute
   ProjectsProjectIdRoute: typeof ProjectsProjectIdRouteWithChildren
@@ -642,13 +629,6 @@ declare module '@tanstack/react-router' {
       path: '/apis/$apiId'
       fullPath: '/apis/$apiId'
       preLoaderRoute: typeof ApisApiIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/actions/new': {
-      id: '/actions/new'
-      path: '/actions/new'
-      fullPath: '/actions/new'
-      preLoaderRoute: typeof ActionsNewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/actions/$instanceId': {
@@ -934,7 +914,6 @@ const rootRouteChildren: RootRouteChildren = {
   NorthRoute: NorthRoute,
   SettingsRoute: SettingsRouteWithChildren,
   ActionsInstanceIdRoute: ActionsInstanceIdRouteWithChildren,
-  ActionsNewRoute: ActionsNewRoute,
   ApisApiIdRoute: ApisApiIdRoute,
   GroupsGroupIdRoute: GroupsGroupIdRoute,
   ProjectsProjectIdRoute: ProjectsProjectIdRouteWithChildren,

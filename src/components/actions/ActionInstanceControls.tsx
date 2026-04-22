@@ -10,21 +10,18 @@ import {
   Stack,
   Tooltip,
 } from '@mui/material'
-import {useNavigate} from '@tanstack/react-router'
 import {useState} from 'react'
 
 import {useStopAction} from '../../api/mutations'
-import {ActionSchema} from '../../hooks/useActions'
 import {JSONObject} from '../../utils/types'
 import {ReplayIcon, StopIcon} from '../misc/icons'
-import ActionDialog from './ActionDialog'
+import CreateActionButton from './CreateActionButton'
 
 type ActionInstanceControlsProps = {
   instanceId: string
   actionId: string
   status: string
   inputData?: Record<string, unknown>
-  recreateActionSchema?: ActionSchema
 }
 
 function ActionInstanceControls({
@@ -32,9 +29,7 @@ function ActionInstanceControls({
   actionId,
   status,
   inputData,
-  recreateActionSchema,
 }: ActionInstanceControlsProps) {
-  const navigate = useNavigate()
   const {mutate, isPending, error} = useStopAction()
   const [isRecreateDialogOpen, setIsRecreateDialogOpen] = useState(false)
   const [isStopDialogOpen, setIsStopDialogOpen] = useState(false)
@@ -46,19 +41,7 @@ function ActionInstanceControls({
   }
 
   const handleRecreate = () => {
-    if (recreateActionSchema) {
-      setIsRecreateDialogOpen(true)
-      return
-    }
-
-    navigate({
-      to: '/actions/new',
-      search: {actionId},
-      state: (prev) => ({
-        ...(prev || {}),
-        recreateFormData: inputData ?? {},
-      }),
-    })
+    setIsRecreateDialogOpen(true)
   }
 
   return (
@@ -121,14 +104,13 @@ function ActionInstanceControls({
           </Button>
         </DialogActions>
       </Dialog>
-      {recreateActionSchema && (
-        <ActionDialog
-          open={isRecreateDialogOpen}
-          onClose={() => setIsRecreateDialogOpen(false)}
-          action={recreateActionSchema}
-          formData={inputData as JSONObject | undefined}
-        />
-      )}
+      <CreateActionButton
+        hideTrigger
+        open={isRecreateDialogOpen}
+        onOpenChange={setIsRecreateDialogOpen}
+        initialActionId={actionId}
+        initialFormData={inputData as JSONObject | undefined}
+      />
     </Stack>
   )
 }

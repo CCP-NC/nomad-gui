@@ -1,0 +1,74 @@
+import {render, screen} from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import {vi} from 'vitest'
+
+import CreateActionButton from './CreateActionButton'
+
+const mockSchema = {
+  action_id: 'test.action',
+  name: 'Test Action',
+  description: 'This is a test action description.',
+  json_schema: {
+    type: 'object',
+    properties: {},
+  },
+}
+
+vi.mock('../../hooks/useActions', () => ({
+  useActionSchemas: () => ({
+    data: [mockSchema],
+    isLoading: false,
+  }),
+}))
+
+vi.mock('../userStorage/useUserStorage', () => ({
+  useUserStorage: () => [[], vi.fn()],
+}))
+
+vi.mock('../userStorage/useUserStorageRecent', () => ({
+  default: () => ({
+    recent: [],
+    add: vi.fn(),
+    remove: vi.fn(),
+    reset: vi.fn(),
+  }),
+}))
+
+vi.mock('../snackbar/useSnackbar', () => ({
+  useSnackbar: () => ({
+    showSnackbar: vi.fn(),
+  }),
+}))
+
+vi.mock('./ActionsTable', () => ({
+  default: ({onSelect}: {onSelect?: (schema: typeof mockSchema) => void}) => (
+    <button type='button' onClick={() => onSelect?.(mockSchema)}>
+      Select from table
+    </button>
+  ),
+}))
+
+vi.mock('./ActionForm', () => ({
+  default: () => <div data-testid='action-form'>Action form</div>,
+}))
+
+describe('CreateActionButton', () => {
+  it('does not auto-advance after selecting an action', async () => {
+    const user = userEvent.setup()
+
+    render(<CreateActionButton />)
+
+    await user.click(screen.getByRole('button', {name: 'Run action'}))
+    expect(screen.getByText('None selected')).toBeInTheDocument()
+    expect(screen.getByText('Select an action to run')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', {name: 'Select from table'}))
+
+    expect(screen.getAllByText('Test Action').length).toBeGreaterThan(0)
+    expect(screen.getByText('Select an action to run')).toBeInTheDocument()
+    expect(screen.queryByTestId('action-form')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', {name: 'Next'}))
+    expect(screen.getByTestId('action-form')).toBeInTheDocument()
+  })
+})

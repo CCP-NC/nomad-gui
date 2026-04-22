@@ -1,4 +1,4 @@
-import {RowPinningState, Updater} from '@tanstack/react-table'
+import {IconButton, Tooltip} from '@mui/material'
 import {
   MRT_TableState,
   MaterialReactTable,
@@ -8,6 +8,7 @@ import {
 import {useMemo} from 'react'
 
 import {type ActionSchema} from '../../hooks/useActions'
+import {PinIcon} from '../misc/icons'
 import {getDefaultMRTOptions} from '../table/tableOptions'
 
 export type ActionTableProps = {
@@ -16,6 +17,8 @@ export type ActionTableProps = {
   togglePinnedAction?: (id: string) => void
   globalFilter?: string
   onSelect?: (schema: ActionSchema) => void
+  showGlobalFilter?: boolean
+  enableTopToolbar?: boolean
 }
 
 function ActionsTable({
@@ -24,6 +27,8 @@ function ActionsTable({
   togglePinnedAction,
   globalFilter,
   onSelect,
+  showGlobalFilter = true,
+  enableTopToolbar = true,
 }: ActionTableProps) {
   const defaultMRTOptions = getDefaultMRTOptions<ActionSchema>()
   const columnHelper = useMemo(() => createMRTColumnHelper<ActionSchema>(), [])
@@ -38,82 +43,88 @@ function ActionsTable({
     [columnHelper],
   )
 
-  const initialState = useMemo<Partial<MRT_TableState<ActionSchema>>>(
-    () => ({
-      columnPinning: {right: ['mrt-row-actions']},
-      pagination: {pageIndex: 0, pageSize: 15},
-      density: 'compact',
-      sorting: [{id: 'category', desc: false}],
-      showGlobalFilter: true,
-    }),
-    [],
-  )
+  const orderedSchemas = useMemo(() => {
+    if (!pinnedActionIds?.length) return schemas
+    const pinnedOrder = new Map(pinnedActionIds.map((id, index) => [id, index]))
+    return [...schemas].sort((left, right) => {
+      const leftPinnedIndex = pinnedOrder.get(left.action_id)
+      const rightPinnedIndex = pinnedOrder.get(right.action_id)
+      const leftPinned = leftPinnedIndex !== undefined
+      const rightPinned = rightPinnedIndex !== undefined
+      if (leftPinned && rightPinned) {
+        return leftPinnedIndex - rightPinnedIndex
+      }
+      if (leftPinned) return -1
+      if (rightPinned) return 1
+      return 0
+    })
+  }, [schemas, pinnedActionIds])
 
-  const state = useMemo<Partial<MRT_TableState<ActionSchema>>>(
-    () => ({
-      rowPinning: {
-        top: pinnedActionIds?.filter((id) =>
-          schemas.some((t) => t.action_id === id),
-        ),
-      },
-      globalFilter: globalFilter,
-    }),
-    [pinnedActionIds, schemas, globalFilter],
-  )
+  const initialState: Partial<MRT_TableState<ActionSchema>> = {
+    columnPinning: {right: ['mrt-row-actions']},
+    pagination: {pageIndex: 0, pageSize: 15},
+    density: 'compact',
+    sorting: [{id: 'category', desc: false}],
+    showGlobalFilter,
+  }
 
-  const handleRowPinningChange = (updater: Updater<RowPinningState>) => {
-    if (typeof updater !== 'function') return
-
-    const oldIds = pinnedActionIds || []
-    const oldState = {top: oldIds, bottom: []}
-    const newState = updater(oldState)
-    const newIds = newState.top || []
-
-    const toToggle = [
-      ...newIds.filter((id) => !oldIds.includes(id)),
-      ...oldIds.filter((id) => !newIds.includes(id)),
-    ]
-    toToggle.forEach((id) => togglePinnedAction?.(id))
+  const state: Partial<MRT_TableState<ActionSchema>> = {
+    globalFilter: globalFilter,
   }
 
   const table = useMaterialReactTable({
     ...defaultMRTOptions,
     columns,
-    data: schemas,
+    data: orderedSchemas,
     initialState,
     state,
     getRowId: (row) => row.action_id,
-    onRowPinningChange: handleRowPinningChange,
+    enableTopToolbar,
     enableRowActions: true,
-    enableRowPinning: true,
-    rowPinningDisplayMode: 'top',
+    positionActionsColumn: 'last',
     displayColumnDefOptions: {
       'mrt-row-actions': {
         header: '',
         grow: 0,
-        size: 80,
-        minSize: undefined,
-        maxSize: undefined,
+        size: 50,
+        minSize: 50,
+        maxSize: 50,
       },
     },
-    muiTableBodyCellProps: ({column}) => ({
-      onClick: ['mrt-row-pin', 'mrt-row-actions'].includes(column.id)
-        ? (e: React.MouseEvent) => e.stopPropagation()
-        : undefined,
+    renderRowActions: ({row}) => {
+      const isPinned = !!pinnedActionIds?.includes(row.original.action_id)
+      return (
+        <Tooltip title={isPinned ? 'Unpin action' : 'Pin action'}>
+          <IconButton
+            size='small'
+            aria-label='pin'
+            color={isPinned ? 'primary' : 'default'}
+            onClick={(e: React.MouseEvent) => {
+              e.stopPropagation()
+              togglePinnedAction?.(row.original.action_id)
+            }}
+          >
+            <PinIcon />
+          </IconButton>
+        </Tooltip>
+      )
+    },
+    muiTableBodyCellProps: ({column, row}) => ({
+      onClick:
+        column.id === 'mrt-row-actions'
+          ? (e: React.MouseEvent) => e.stopPropagation()
+          : () => {
+              onSelect?.(row.original)
+            },
       sx: {
-        cursor: ['mrt-row-pin', 'mrt-row-actions'].includes(column.id)
-          ? 'default'
-          : undefined,
+        cursor: column.id === 'mrt-row-actions' ? 'default' : undefined,
       },
     }),
-    muiTableBodyRowProps: ({row}) => ({
-      onClick: () => {
-        onSelect?.(row.original)
-      },
+    muiTableBodyRowProps: {
       sx: {
         cursor: 'pointer',
       },
-    }),
+    },
   })
 
   return (

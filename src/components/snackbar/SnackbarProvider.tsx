@@ -34,7 +34,7 @@ export const SnackbarProvider = ({
   }, [])
 
   const showSnackbar: ShowSnackbarFunc = useCallback(
-    (message: string, options = {}) => {
+    (message: ReactNode, options = {}) => {
       const id = generateId()
       const duration = options.duration ?? 5000
 

@@ -1,5 +1,5 @@
 import {useSuspenseInfiniteQuery} from '@tanstack/react-query'
-import {memo, useState} from 'react'
+import {useState} from 'react'
 
 import useApi from '../../api/useApi'
 import ActionNewButton from '../../components/actions/ActionNewButton'
@@ -12,7 +12,7 @@ import {PageHeader} from '../../components/page/PageHeader'
 import {getActionsInfiniteQuery} from '../../hooks/useActions'
 import ActionInstancePreviewDrawer from './ActionInstancePreviewDrawer'
 
-const ActionsPage = memo(function AppsPage() {
+function ActionsPage() {
   const api = useApi()
   const {data, fetchNextPage, hasNextPage, isFetchingNextPage} =
     useSuspenseInfiniteQuery(getActionsInfiniteQuery(api))
@@ -58,6 +58,6 @@ const ActionsPage = memo(function AppsPage() {
       />
     </Page>
   )
-})
+}
 
 export default ActionsPage
