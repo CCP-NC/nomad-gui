@@ -34,6 +34,18 @@ vi.mock('@tanstack/react-router', async () => ({
   useParams: () => ({projectId: testProjectId}),
 }))
 
+vi.mock('../snackbar/useSnackbar', () => ({
+  useSnackbar: () => ({
+    showSnackbar: vi.fn(),
+  }),
+}))
+
+vi.mock('../../api/mutations', () => ({
+  useFileUpload: () => ({
+    mutateAsync: vi.fn(),
+  }),
+}))
+
 const defaultQuantity: Omit<Quantity, 'type'> = {
   m_def: quantityMDef,
   name: 'test_quantity',

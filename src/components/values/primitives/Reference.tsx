@@ -837,30 +837,33 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
               </IconButton>
               {/* This empty PropsProvider is necessary to not accidentaly
               prooagate props to values used in the select */}
-              <PropsProvider>
-                {selectOptions?.entity === 'section' ? (
-                  <IconButton
-                    size='small'
-                    title={`Select ${label}`}
-                    onClick={() => setSelectDialogOpen(true)}
-                  >
-                    <EditIcon />
-                  </IconButton>
-                ) : (
-                  <SelectDialogButton
-                    selectOptions={selectOptions}
-                    initialPath={initialPath}
-                    component={IconButton}
-                    title={`Select ${label}`}
-                    description={`Select the ${label} that you want to reference.`}
-                    selectButtonLabel={`Select ${label}`}
-                    onSelect={handleSelect}
-                    size='small'
-                  >
-                    <EditIcon />
-                  </SelectDialogButton>
-                )}
-              </PropsProvider>
+              {/* TODO: Allow selecting a file from the current project for file references. */}
+              {selectOptions?.entity !== 'file' && (
+                <PropsProvider>
+                  {selectOptions?.entity === 'section' ? (
+                    <IconButton
+                      size='small'
+                      title={`Select ${label}`}
+                      onClick={() => setSelectDialogOpen(true)}
+                    >
+                      <EditIcon />
+                    </IconButton>
+                  ) : (
+                    <SelectDialogButton
+                      selectOptions={selectOptions}
+                      initialPath={initialPath}
+                      component={IconButton}
+                      title={`Select ${label}`}
+                      description={`Select the ${label} that you want to reference.`}
+                      selectButtonLabel={`Select ${label}`}
+                      onSelect={handleSelect}
+                      size='small'
+                    >
+                      <EditIcon />
+                    </SelectDialogButton>
+                  )}
+                </PropsProvider>
+              )}
             </>
           ),
         }}

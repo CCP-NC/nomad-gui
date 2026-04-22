@@ -29,6 +29,9 @@ import useSelect from '../../components/navigation/useSelect'
 import {getRawFileUrl} from '../../components/routing/utils'
 import {ColumnDef} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
+import DropZone from '../../components/upload/DropZone'
+import UploadDialog from '../../components/upload/UploadDialog'
+import {isOverwriteConflictError} from '../../components/upload/uploadErrors'
 import {DirectoryResponse, FileResponse} from '../../models/graphResponseModels'
 import {PlaceholderDialog} from '../../utils/PlaceholderAction'
 import {ENV} from '../../utils/env'
@@ -40,7 +43,6 @@ import ProjectFilesDeleteDialog, {
 import {DirectoryOrFileIcon} from './ProjectFilesNav'
 import ProjectFilesRenameFile from './ProjectFilesRenameFile'
 import ProjectFilesSelectDialog from './ProjectFilesSelectDialog'
-import UploadProgressDialog from './UploadProgressDialog'
 
 type ProjectFilesTableProps = {
   projectId: string
@@ -104,17 +106,22 @@ export default function ProjectFilesTable({
   const {isPage, entity, navigateToEntry} = useSelect()
   const rawFileUrl = getRawFileUrl(path)
   const [uploadProgress, setUploadProgress] = useState<number | null>(null)
+  const [pendingFiles, setPendingFiles] = useState<FileList | File[] | null>(
+    null,
+  )
+  const [overwriteFileName, setOverwriteFileName] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const {mutateAsync: uploadFiles} = useFileUpload(projectId, rawFileUrl)
 
   const handleFileUpload = useCallback(
-    async (files: FileList | File[] | null) => {
+    async (files: FileList | File[] | null, overwrite = false) => {
       if (!files) throw Error('No files found for file upload.')
       setUploadProgress(0)
       try {
         await uploadFiles({
           files,
+          overwriteIfExists: overwrite,
           onUploadProgress: (progressEvent) => {
             if (!progressEvent.total) return
             setUploadProgress(
@@ -123,6 +130,15 @@ export default function ProjectFilesTable({
           },
         })
         setUploadProgress(100)
+        setPendingFiles(null)
+        setOverwriteFileName(null)
+      } catch (error) {
+        if (isOverwriteConflictError(error)) {
+          setPendingFiles(files)
+          setOverwriteFileName(Array.from(files)[0]?.name || '')
+          return
+        }
+        throw error
       } finally {
         setUploadProgress(null)
       }
@@ -345,7 +361,17 @@ export default function ProjectFilesTable({
           uploadId={projectId as string}
         />
       )}
-      <UploadProgressDialog progress={uploadProgress} />
+      <UploadDialog
+        progress={uploadProgress}
+        overwriteFileName={overwriteFileName}
+        onConfirmOverwrite={() =>
+          pendingFiles && void handleFileUpload(pendingFiles, true)
+        }
+        onCancelOverwrite={() => {
+          setPendingFiles(null)
+          setOverwriteFileName(null)
+        }}
+      />
       <ProjectFilesDeleteDialog
         open={rowsToDelete.length > 0}
         rowsToDelete={rowsToDelete}
@@ -366,25 +392,11 @@ export default function ProjectFilesTable({
           {errorMessage}
         </Alert>
       </Collapse>
-      <Box sx={{position: 'relative'}}>
-        <div {...getRootProps()}>
-          <input {...getInputProps()} />
-          {isDragActive && (
-            <Box
-              sx={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                backgroundColor: '#555555AA',
-                border: '2px dashed',
-                borderColor: 'primary.main',
-                borderRadius: 1,
-                zIndex: 1000,
-              }}
-            />
-          )}
+      <DropZone
+        rootProps={getRootProps()}
+        inputProps={getInputProps()}
+        isDragActive={isDragActive}
+      >
           <RoutingTable
             pagination={
               'm_response' in data ? data.m_response?.pagination : undefined
@@ -419,8 +431,7 @@ export default function ProjectFilesTable({
             columns={columns}
             data={tableData}
           />
-        </div>
-      </Box>
+      </DropZone>
     </>
   )
 }

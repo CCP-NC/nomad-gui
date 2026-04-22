@@ -43,6 +43,7 @@ export type UploadProgressEvent = {
 type FileUploadMutationParams = {
   files: FileList | File[]
   onUploadProgress?: (progressEvent: UploadProgressEvent) => void
+  overwriteIfExists?: boolean
 }
 
 /**
@@ -53,7 +54,11 @@ export function useFileUpload(projectId: string, rawFileUrl: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({files, onUploadProgress}: FileUploadMutationParams) => {
+    mutationFn: ({
+      files,
+      onUploadProgress,
+      overwriteIfExists,
+    }: FileUploadMutationParams) => {
       const formData = new FormData()
       Array.from(files).forEach((file) => {
         if (file.webkitRelativePath.includes('/'))
@@ -61,9 +66,16 @@ export function useFileUpload(projectId: string, rawFileUrl: string) {
         formData.append('file', file)
       })
 
-      return api.put(`uploads/${projectId}/${rawFileUrl}`, formData, {
-        onUploadProgress,
-      })
+      return api.put(
+        `uploads/${projectId}/${rawFileUrl}`,
+        formData,
+        {
+          onUploadProgress,
+        },
+        {
+          overwrite_if_exists: overwriteIfExists,
+        },
+      )
     },
     onSuccess: () => {
       queryClient.invalidateQueries({queryKey: ['project', projectId]})
