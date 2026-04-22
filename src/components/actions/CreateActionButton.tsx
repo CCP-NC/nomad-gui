@@ -357,6 +357,7 @@ function CreateActionButton({
               formId={actionFormId}
               showFormActions={false}
               schema={selectedAction.json_schema}
+              uiSchema={selectedAction.uiSchema}
               actionId={selectedAction.action_id}
               onCancel={handleClose}
               onSuccess={handleFormSuccess}

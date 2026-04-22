@@ -4,6 +4,8 @@ import {vi} from 'vitest'
 
 import CreateActionButton from './CreateActionButton'
 
+const mockActionForm = vi.fn()
+
 const mockSchema = {
   action_id: 'test.action',
   name: 'Test Action',
@@ -11,6 +13,12 @@ const mockSchema = {
   json_schema: {
     type: 'object',
     properties: {},
+  },
+  uiSchema: {
+    prompt: {
+      'ui:widget': 'textarea',
+      'ui:options': {rows: 5},
+    },
   },
 }
 
@@ -49,10 +57,17 @@ vi.mock('./ActionsTable', () => ({
 }))
 
 vi.mock('./ActionForm', () => ({
-  default: () => <div data-testid='action-form'>Action form</div>,
+  default: (props: unknown) => {
+    mockActionForm(props)
+    return <div data-testid='action-form'>Action form</div>
+  },
 }))
 
 describe('CreateActionButton', () => {
+  beforeEach(() => {
+    mockActionForm.mockClear()
+  })
+
   it('does not auto-advance after selecting an action', async () => {
     const user = userEvent.setup()
 
@@ -70,5 +85,11 @@ describe('CreateActionButton', () => {
 
     await user.click(screen.getByRole('button', {name: 'Next'}))
     expect(screen.getByTestId('action-form')).toBeInTheDocument()
+    expect(mockActionForm).toHaveBeenCalledWith(
+      expect.objectContaining({
+        schema: mockSchema.json_schema,
+        uiSchema: mockSchema.uiSchema,
+      }),
+    )
   })
 })
