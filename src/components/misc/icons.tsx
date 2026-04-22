@@ -106,6 +106,7 @@ import MergeIcon from '@mui/icons-material/MergeType'
 import MoreVertIcon from '@mui/icons-material/MoreVert'
 import NavigateNextIcon from '@mui/icons-material/NavigateNext'
 import NotesIcon from '@mui/icons-material/Notes'
+import NotificationsIcon from '@mui/icons-material/Notifications'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import PanToolIcon from '@mui/icons-material/PanTool'
 import PersonIcon from '@mui/icons-material/Person'
@@ -310,6 +311,7 @@ export {
   NavigateNextIcon,
   NORTHIcon,
   NotesIcon,
+  NotificationsIcon,
   NotVisibleIcon,
   OpenIcon,
   OpenInNewIcon,

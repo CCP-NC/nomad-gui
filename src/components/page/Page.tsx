@@ -15,6 +15,8 @@ import {useScroll} from 'react-use'
 import {SxProps} from '../../utils/types'
 import MainMenu from '../app/MainMenu'
 import {ArrowUpIcon} from '../misc/icons'
+import {SystemNotifications} from '../notifications/SystemNotifications'
+import {useSystemNotifications} from '../notifications/useSystemNotifications'
 import PageBreadcrumbs from './PageBreadcrumbs'
 import usePage, {pageContext} from './usePage'
 
@@ -213,6 +215,7 @@ export default function Page({
   sx = [],
 }: PageProps & SxProps) {
   const theme = useTheme()
+  const {allNotifications, seenIds, markAsSeen} = useSystemNotifications()
   const isSmallScreen = useMediaQuery(theme.breakpoints.down('lg'))
   const [navigationOpen, setNavigationOpen] = useState(false)
   const handleOpenNavigation = () => setNavigationOpen(true)
@@ -242,6 +245,13 @@ export default function Page({
           maxWidth={maxWidth}
           onOpenNavigation={handleOpenNavigation}
           showNavigation={isSmallScreen}
+        />
+        <SystemNotifications
+          notifications={allNotifications}
+          seenIds={seenIds}
+          disableSeen
+          disablePlaceholder
+          onMarkAsSeen={markAsSeen}
         />
         <PageScrollableContent
           fullHeight={fullHeight}

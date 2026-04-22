@@ -2,6 +2,7 @@ import {Box, Button} from '@mui/material'
 import {Theme} from '@mui/material'
 
 import {MenuIcon} from '../misc/icons'
+import {NotificationsMenu} from '../notifications/NotificationsMenu'
 import Breadcrumbs from '../routing/Breadcrumbs'
 import PageContainer from './PageContainer'
 
@@ -47,7 +48,10 @@ export default function PageBreadcrumbs({
               <MenuIcon sx={{height: '28px', width: '16px'}} />
             </Button>
           )}
-          <Breadcrumbs />
+          <Box sx={{flexGrow: 1, minWidth: 0}}>
+            <Breadcrumbs />
+          </Box>
+          <NotificationsMenu />
         </Box>
       </PageContainer>
     </Box>

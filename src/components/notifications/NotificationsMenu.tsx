@@ -1,0 +1,68 @@
+import {IconButton, Popover, Tab, Tabs} from '@mui/material'
+import {Theme} from '@mui/material/styles'
+import {MouseEvent, SyntheticEvent, useState} from 'react'
+
+import {NotificationsIcon} from '../misc/icons'
+import SystemNotifications from './SystemNotifications'
+import {UserNotifications} from './UserNotifications'
+import {useSystemNotifications} from './useSystemNotifications'
+
+const TAB_SYSTEM = 0
+const TAB_USER = 1
+
+/**
+ * Bell-icon button that opens a popover with two tabs: user notifications
+ * (placeholder until the backend exists) and the full archive of system
+ * notifications. The system tab is read-only — dismissal only happens via
+ * the inline alerts rendered at the top of the page.
+ *
+ * Intended to be mounted in the page breadcrumbs.
+ */
+export function NotificationsMenu() {
+  const {allNotifications, seenIds} = useSystemNotifications()
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null)
+  const [tab, setTab] = useState(TAB_USER)
+  const open = Boolean(anchorEl)
+
+  return (
+    <>
+      <IconButton
+        size='small'
+        onClick={(e: MouseEvent<HTMLButtonElement>) =>
+          setAnchorEl(e.currentTarget)
+        }
+      >
+        <NotificationsIcon />
+      </IconButton>
+      <Popover
+        open={open}
+        anchorEl={anchorEl}
+        onClose={() => setAnchorEl(null)}
+        anchorOrigin={{vertical: 'bottom', horizontal: 'right'}}
+        transformOrigin={{vertical: 'top', horizontal: 'right'}}
+        slotProps={{paper: {sx: {width: 380, maxHeight: 520}}}}
+      >
+        <Tabs
+          value={tab}
+          onChange={(_: SyntheticEvent, v: number) => setTab(v)}
+          variant='fullWidth'
+          sx={(theme: Theme) => ({
+            borderBottom: `1px solid ${theme.palette.divider}`,
+          })}
+        >
+          <Tab label='User notifications' value={TAB_USER} />
+          <Tab label='System notifications' value={TAB_SYSTEM} />
+        </Tabs>
+        {tab === TAB_USER && <UserNotifications />}
+        {tab === TAB_SYSTEM && (
+          <SystemNotifications
+            notifications={allNotifications}
+            seenIds={seenIds}
+          />
+        )}
+      </Popover>
+    </>
+  )
+}
+
+export default NotificationsMenu

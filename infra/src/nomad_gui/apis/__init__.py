@@ -38,6 +38,7 @@ def generate_config():
             'footer_links': '*',
         },
         'services': '*',
+        'oasis': {'terms_of_service_url': '*'},
         'ui': {'unit_systems': '*', 'north_base': '*'},
         'north': {'enabled': '*'},
         'temporal': {'enabled': '*'},
