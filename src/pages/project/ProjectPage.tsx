@@ -18,9 +18,11 @@ import PageTabs, {PageTab} from '../../components/page/PageTabs'
 import {DoiChip} from '../../components/project/DoiChip'
 import ProjectProcessingActions from '../../components/project/ProjectProcessingActions'
 import useRecent from '../../components/userStorage/useUserStorageRecent'
-import usePermissions from '../../hooks/usePermissions'
+import useAuth from '../../hooks/useAuth'
+import {useUserGroups} from '../../hooks/useUserGroups'
 import {UploadResponse} from '../../models/graphResponseModels'
 import {Route as projectRoute} from '../../routes/projects/$projectId'
+import {getPermissions} from '../../utils/permissions'
 
 export default function ProjectPage() {
   const api = useApi()
@@ -41,7 +43,10 @@ export default function ProjectPage() {
   const {data} = useSuspenseQuery({
     ...getProjectQuery(api!, projectId, true),
   })
-  const {canWrite} = usePermissions()
+
+  const {user} = useAuth()
+  const {userGroups} = useUserGroups()
+  const {canWrite} = getPermissions(user, userGroups, data)
   const {
     process_status,
     upload_name,

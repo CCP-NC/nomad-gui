@@ -58,6 +58,7 @@ import {v4 as uuidv4} from 'uuid'
 import useUnitContext from '../../../components/units/useUnitContext'
 import useApi from '../../../api/useApi'
 import useAuth from '../../../hooks/useAuth'
+import {useUserGroups} from '../../../hooks/useUserGroups'
 import {
   DType,
   authorList,
@@ -81,6 +82,7 @@ import {inputSectionContext} from './input/InputNestedObject'
 import {getWidgetsObject} from './widgets/Widget'
 import DisplayString from '../../../components/values/utils/DisplayString'
 import UploadStatus from '../../../components/misc/UploadStatus'
+import {getPermissions} from '../../../utils/permissions'
 
 const useWidthConstrainedStyles = makeStyles((theme) => ({
   root: {
@@ -140,6 +142,8 @@ export const SearchContext = React.memo(
 
     const api = useApi()
     const {units} = useUnitContext()
+    const {user} = useAuth()
+    const {userGroups} = useUserGroups()
     const oldQuery = useRef(undefined)
     const oldPagination = useRef(undefined)
     const paginationResponse = useRef(undefined)
@@ -313,7 +317,10 @@ export const SearchContext = React.memo(
           },
         },
         published: {
-          render: (entry) => <UploadStatus data={entry} />,
+          render: (entry) => {
+            const permissions = getPermissions(user, userGroups, entry)
+            return <UploadStatus published={entry?.published} with_embargo={entry?.with_embargo} {...permissions} />
+          },
         },
       }
 
@@ -329,7 +336,7 @@ export const SearchContext = React.memo(
       }))
 
       return options
-    }, [initialSearchQuantities, initialColumns, units])
+    }, [initialSearchQuantities, initialColumns, units, user, userGroups])
 
     // The final row configuration
     const rows = useMemo(() => {

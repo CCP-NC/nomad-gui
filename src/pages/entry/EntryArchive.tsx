@@ -40,9 +40,11 @@ import {
 import useSelect from '../../components/navigation/useSelect'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
-import usePermissions from '../../hooks/usePermissions'
+import useAuth from '../../hooks/useAuth'
+import {useUserGroups} from '../../hooks/useUserGroups'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {Section} from '../../utils/metainfo'
+import {PermissionsData, getPermissions} from '../../utils/permissions'
 import useEntry from './EntryContext'
 
 function EntryArchiveInner() {
@@ -51,9 +53,15 @@ function EntryArchiveInner() {
   const {entryId, _splat: path} = useParams({strict: false})
   useSuspenseQuery(getArchiveQuery(api!, entryId!, path))
   const archivePath = path || ''
-  const {canWrite} = usePermissions()
   const {isPage} = useSelect()
   const {index, preview} = useEntry()
+  const {user} = useAuth()
+  const {userGroups} = useUserGroups()
+  const {canWrite} = getPermissions(
+    user,
+    userGroups,
+    index as unknown as PermissionsData,
+  )
   const {value, source} = useArchiveProperty<MSectionResponse>(archivePath)
   const definition = value?.m_def as Section
   const schemaDrawer = useSchemaDrawer()

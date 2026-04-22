@@ -1,33 +1,45 @@
 import {render, screen} from '@testing-library/react'
+import {vi} from 'vitest'
 
-import {AuthContext, AuthType} from '../../hooks/AuthContext'
+import {AuthType} from '../../hooks/AuthContext'
 import {
   Coauthors,
   UploadResponse as ProjectResponse,
+  UserGroupResponse,
+  UserResponse,
 } from '../../models/graphResponseModels'
+import {getPermissions} from '../../utils/permissions'
 import UploadStatus from './UploadStatus'
 
 const renderWithAuth = (
-  project: Partial<ProjectResponse & {authors: Coauthors}>,
+  project: Partial<
+    ProjectResponse & {authors: Coauthors; main_author: UserResponse | string}
+  >,
   isLoggedIn = true,
   variant: 'default' | 'icon' = 'default',
+  userGroups: UserGroupResponse[] = [],
 ) => {
-  const authValue = isLoggedIn
+  const user = isLoggedIn
     ? ({
-        user: {
-          profile: {
-            sub: 'loggedInUserId',
-          },
+        profile: {
+          sub: 'loggedInUserId',
         },
-      } as AuthType)
+      } as AuthType['user'])
     : undefined
-
+  const permissions = getPermissions(user, userGroups, project)
   return render(
-    <AuthContext.Provider value={authValue}>
-      <UploadStatus data={project as ProjectResponse} variant={variant} />
-    </AuthContext.Provider>,
+    <UploadStatus
+      published={project?.published}
+      with_embargo={project?.with_embargo}
+      variant={variant}
+      {...permissions}
+    />,
   )
 }
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
 
 describe('UploadStatus', () => {
   describe('Published states with tooltips', () => {
@@ -43,6 +55,21 @@ describe('UploadStatus', () => {
         published: true,
         with_embargo: true,
         main_author: {user_id: 'loggedInUserId'},
+        authors: [],
+        viewers: [],
+      })
+      screen.getByText('editable')
+      screen.getByText('embargoed')
+      screen.getByLabelText(
+        'Published with embargo by you and only accessible by you, coauthors and reviewers',
+      )
+    })
+
+    it('shows correct work with main_author as user_id', async () => {
+      renderWithAuth({
+        published: true,
+        with_embargo: true,
+        main_author: 'loggedInUserId',
         authors: [],
         viewers: [],
       })
@@ -202,6 +229,64 @@ describe('UploadStatus', () => {
       screen.getByText('read-only')
       screen.getByText('private')
       screen.getByLabelText('Private')
+    })
+  })
+
+  describe('Group based tooltips', () => {
+    it('shows correct tooltip for published with embargo when accessible via viewer group', async () => {
+      renderWithAuth(
+        {
+          published: true,
+          with_embargo: true,
+          main_author: {user_id: 'other-user'},
+          authors: [],
+          viewers: [],
+          viewer_groups: ['group-A'],
+        },
+        true,
+        'default',
+        [{group_id: 'group-A'}],
+      )
+      screen.getByText('embargoed')
+      screen.getByLabelText(
+        'Published with embargo and accessible by you as a reviewer',
+      )
+    })
+
+    it('shows correct tooltip for unpublished shared project when accessible via writer group', async () => {
+      renderWithAuth(
+        {
+          published: false,
+          main_author: {user_id: 'main-author'},
+          authors: [{user_id: 'main-author'}],
+          viewers: [],
+          writer_groups: ['group-B'],
+        },
+        true,
+        'default',
+        [{group_id: 'group-B'}],
+      )
+      screen.getByText('shared')
+      screen.getByLabelText(
+        'Unpublished, accessible by you as a coauthor/writer',
+      )
+    })
+
+    it('does not grant access via group if user is outside group', async () => {
+      renderWithAuth(
+        {
+          published: false,
+          main_author: {user_id: 'main-author'},
+          authors: [{user_id: 'main-author'}],
+          viewers: [],
+          writer_groups: ['group-B'],
+        },
+        true,
+        'default',
+        [{group_id: 'group-C'}],
+      )
+      screen.getByText('private')
+      screen.getByLabelText('Unpublished and not accessible by you')
     })
   })
 

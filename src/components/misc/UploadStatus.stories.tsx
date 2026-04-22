@@ -1,15 +1,6 @@
 import type {Meta, StoryObj} from '@storybook/react-vite'
 
-import {AuthContext, AuthType} from '../../hooks/AuthContext'
 import UploadStatus, {UploadStatusProps} from './UploadStatus'
-
-const mockResponse = {
-  user: {
-    profile: {
-      sub: 'loggedInUserId',
-    },
-  },
-} as AuthType
 
 type UploadStatusStoryProps = UploadStatusProps & {
   isLoggedIn?: boolean
@@ -21,17 +12,9 @@ const meta = {
   args: {
     isLoggedIn: true,
   },
-  decorators: [
-    (Story, context) => {
-      const authContext = context.args.isLoggedIn ? mockResponse : undefined
-
-      return (
-        <AuthContext.Provider value={authContext}>
-          <Story />
-        </AuthContext.Provider>
-      )
-    },
-  ],
+  render: (args) => {
+    return <UploadStatus {...args} />
+  },
   argTypes: {
     isLoggedIn: {
       control: 'boolean',
@@ -46,177 +29,146 @@ type Story = StoryObj<typeof meta>
 
 export const Published: Story = {
   args: {
-    data: {
-      published: true,
-      with_embargo: false,
-    },
+    published: true,
+    with_embargo: false,
+    hasUser: true,
   },
 }
 
 export const PublishedWithEmbargoAsMainAuthor: Story = {
   args: {
-    data: {
-      published: true,
-      with_embargo: true,
-      main_author: {user_id: 'loggedInUserId'},
-    },
+    published: true,
+    with_embargo: true,
+    hasUser: true,
+    isMainAuthor: true,
   },
 }
 
 export const PublishedWithEmbargoAsCoauthorOrReviewer: Story = {
   args: {
-    data: {
-      published: true,
-      with_embargo: true,
-      authors: [{user_id: 'loggedInUserId'}, {user_id: 'otherUserId'}],
-    },
+    published: true,
+    with_embargo: true,
+    hasUser: true,
+    isReviewer: true,
   },
 }
 
 export const PublishedWithEmbargoNotAccessible: Story = {
   args: {
-    isLoggedIn: false,
-    data: {
-      published: true,
-      with_embargo: true,
-      coauthors: [],
-      reviewers: [],
-      main_author: {user_id: 'loggedInUserId'},
-    },
+    published: true,
+    with_embargo: true,
+    hasUser: false,
   },
 }
 
 export const UnpublishedVisibleToAll: Story = {
   args: {
-    data: {
-      published: false,
-      viewer_groups: ['all'],
-    },
+    published: false,
+    hasUser: true,
+    isVisibleForAll: true,
   },
 }
 
 export const SharedAsMainAuthor: Story = {
   args: {
-    data: {
-      published: false,
-      main_author: {user_id: 'loggedInUserId'},
-      authors: [{user_id: 'loggedInUserId'}, {user_id: 'coauthorId'}],
-      viewers: [{user_id: 'reviewerId'}],
-    },
+    published: false,
+    hasUser: true,
+    shared: true,
+    isMainAuthor: true,
   },
 }
 
 export const SharedAsCoauthorOrReviewer: Story = {
   args: {
-    data: {
-      published: false,
-      main_author: {user_id: 'mainAuthorId'},
-      authors: [{user_id: 'mainAuthorId'}, {user_id: 'loggedInUserId'}],
-    },
+    published: false,
+    hasUser: true,
+    shared: true,
+    isCoauthor: true,
   },
 }
 
 export const SharedNotAccessible: Story = {
   args: {
-    isLoggedIn: false,
-    data: {
-      published: false,
-      main_author: {user_id: 'loggedInUserId'},
-      authors: [{user_id: 'loggedInUserId'}, {user_id: 'coauthorId'}],
-      viewers: [{user_id: 'reviewerId'}],
-    },
+    published: false,
+    hasUser: false,
+    shared: true,
   },
 }
 
 export const PrivateAsMainAuthor: Story = {
   args: {
-    data: {
-      published: false,
-      main_author: {user_id: 'loggedInUserId'},
-    },
+    published: false,
+    hasUser: true,
+    isMainAuthor: true,
   },
 }
 
 export const PrivateNotAccessible: Story = {
   args: {
-    isLoggedIn: false,
-    data: {
-      published: false,
-      main_author: {user_id: 'loggedInUserId'},
-    },
+    published: false,
+    hasUser: false,
   },
 }
 
 export const IconPublished: Story = {
   args: {
     variant: 'icon',
-    data: {
-      published: true,
-    },
+    published: true,
+    hasUser: true,
   },
 }
 
 export const IconPublishedEmbargoMainAuthor: Story = {
   args: {
     variant: 'icon',
-    data: {
-      published: true,
-      with_embargo: true,
-      main_author: {user_id: 'loggedInUserId'},
-    },
+    published: true,
+    with_embargo: true,
+    hasUser: true,
+    isMainAuthor: true,
   },
 }
 
 export const IconPublishedEmbargoNoAccess: Story = {
   args: {
-    isLoggedIn: false,
     variant: 'icon',
-    data: {
-      published: true,
-      with_embargo: true,
-      main_author: {user_id: 'loggedInUserId'},
-    },
+    published: true,
+    with_embargo: true,
+    hasUser: false,
   },
 }
 
 export const IconUnpublishedVisibleToAll: Story = {
   args: {
     variant: 'icon',
-    data: {
-      published: false,
-      viewer_groups: ['all'],
-    },
+    published: false,
+    hasUser: true,
+    isVisibleForAll: true,
   },
 }
 
 export const IconSharedCoauthor: Story = {
   args: {
     variant: 'icon',
-    data: {
-      published: false,
-      main_author: {user_id: 'mainAuthorId'},
-      authors: [{user_id: 'mainAuthorId'}, {user_id: 'loggedInUserId'}],
-    },
+    published: false,
+    hasUser: true,
+    shared: true,
+    isCoauthor: true,
   },
 }
 
 export const IconPrivateMainAuthor: Story = {
   args: {
     variant: 'icon',
-    data: {
-      published: false,
-      main_author: {user_id: 'loggedInUserId'},
-    },
+    published: false,
+    hasUser: true,
+    isMainAuthor: true,
   },
 }
 
 export const IconPrivateNoAccess: Story = {
   args: {
-    isLoggedIn: false,
     variant: 'icon',
-    data: {
-      published: false,
-      main_author: {user_id: 'loggedInUserId'},
-    },
+    published: false,
+    hasUser: false,
   },
 }

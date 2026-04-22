@@ -1,11 +1,5 @@
 import {Tooltip} from '@mui/material'
 
-import useAuth from '../../hooks/useAuth'
-import {isUploadVisibleForAll} from '../../legacy/utils'
-import {
-  Coauthors,
-  UploadResponse as ProjectResponse,
-} from '../../models/graphResponseModels'
 import Status, {StatusProps} from './Status'
 import {
   EditIcon,
@@ -17,44 +11,28 @@ import {
 } from './icons'
 
 export type UploadStatusProps = {
-  data: Partial<
-    Pick<
-      ProjectResponse,
-      | 'published'
-      | 'with_embargo'
-      | 'writers'
-      | 'viewers'
-      | 'main_author'
-      | 'coauthors'
-      | 'reviewers'
-      | 'viewer_groups'
-    > & {
-      authors: Coauthors
-    }
-  >
+  published?: boolean
+  with_embargo?: boolean
   variant?: 'default' | 'icon'
+  isReviewer?: boolean
+  isCoauthor?: boolean
+  isVisibleForAll?: boolean
+  shared?: boolean
+  isMainAuthor?: boolean
+  hasUser?: boolean
 }
 
 export default function UploadStatus({
-  data,
+  published,
+  with_embargo,
   variant = 'default',
+  isReviewer,
+  isCoauthor,
+  isVisibleForAll,
+  shared,
+  isMainAuthor,
+  hasUser,
 }: UploadStatusProps) {
-  const {user} = useAuth()
-
-  const coauthors =
-    data.coauthors || (data.authors || []).map((author) => author.user_id)
-
-  const reviewers =
-    data.reviewers || (data.viewers || []).map((viewer) => viewer.user_id)
-
-  const isReviewer = user && reviewers.includes(user.profile?.sub)
-
-  const isCoauthor = user && coauthors.includes(user.profile?.sub)
-
-  const isVisibleForAll = isUploadVisibleForAll(data)
-  const shared = coauthors.length > 0 || reviewers.length > 0
-  const isMainAuthor = user && data.main_author?.user_id === user.profile?.sub
-
   const statusProps = {variant} as StatusProps
 
   let tooltip = ''
@@ -69,8 +47,8 @@ export default function UploadStatus({
     statusProps.firstIcon = <LockIcon fontSize='small' />
   }
 
-  if (data.published) {
-    if (data.with_embargo) {
+  if (published) {
+    if (with_embargo) {
       statusProps.secondLabel = 'embargoed'
       statusProps.secondColor = 'warning'
       statusProps.secondIcon = <PrivacyTipIcon fontSize='small' />
@@ -87,7 +65,7 @@ export default function UploadStatus({
           tooltip = 'Published with embargo and accessible by you as a viewer'
         }
       } else {
-        tooltip = user
+        tooltip = hasUser
           ? 'Published with embargo and not accessible by you'
           : 'Published with embargo and might become accessible after login'
       }

@@ -21,6 +21,10 @@ vi.mock('react-oidc-context', async (importOriginal) => ({
   }),
 }))
 
+vi.mock('./src/hooks/useUserGroups', () => ({
+  useUserGroups: () => ({ userGroups: [] })
+}))
+
 vi.mock('./src/config', () => ({
   default: {
     keycloak: {

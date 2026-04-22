@@ -1,7 +1,7 @@
 import {Stack, Tooltip} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 
-import {getProjectFilesQuery} from '../../api/queries'
+import {getProjectFilesQuery, getProjectQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
 import CreateActionButton from '../../components/actions/CreateActionButton'
 import CreateEntryButton from '../../components/archive/CreateEntryButton'
@@ -9,8 +9,10 @@ import {FileIcon} from '../../components/misc/icons'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
 import {getRawFileUrl} from '../../components/routing/utils'
-import usePermissions from '../../hooks/usePermissions'
+import useAuth from '../../hooks/useAuth'
+import {useUserGroups} from '../../hooks/useUserGroups'
 import {Route as projectRoute} from '../../routes/projects/$projectId'
+import {getPermissions} from '../../utils/permissions'
 import OpenInNorthButton from './OpenInNorthButton'
 import ProjectFileUploadButton from './ProjectFileUploadButton'
 import {ProjectFilePreview} from './ProjectFiles'
@@ -27,7 +29,10 @@ export default function ProjectOverview() {
     getProjectFilesQuery(api!, projectId, '', search, 'only-current-path'),
   )
   const hasReadme = Object.keys(files).includes('README.md')
-  const {canWrite} = usePermissions()
+  const {data: project} = useSuspenseQuery(getProjectQuery(api!, projectId))
+  const {user} = useAuth()
+  const {userGroups} = useUserGroups()
+  const {canWrite} = getPermissions(user, userGroups, project)
   const path = ''
   const rawFileUrl = getRawFileUrl(path)
   const {m_is} = files

@@ -13,6 +13,13 @@ vi.mock('./DeleteMultipleProjectsDialog', () => {
     default: () => null,
   }
 })
+
+vi.mock('../../hooks/useUserGroups', () => ({
+  useUserGroups: () => [],
+}))
+
+
+
 vi.mock('../../components/routing/usePagination', () => ({
   default: () => [
     {
@@ -34,6 +41,13 @@ describe('ProjectsTable Component', () => {
     data: Array.from({length: 12}, (_, index) => ({
       upload_id: `${index + 1}`,
       upload_name: `Project ${index + 1}`,
+      published: true,
+      with_embargo: false,
+      main_author: {user_id: 'loggedInUserId'},
+      authors: [],
+      viewers: [],
+      viewer_groups: [],
+      writer_groups: [],
     })),
     pagination: {
       page: 1,

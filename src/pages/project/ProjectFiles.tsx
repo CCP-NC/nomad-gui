@@ -3,7 +3,7 @@ import {Box} from '@mui/system'
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {Link} from '@tanstack/react-router'
 
-import {getProjectFilesQuery} from '../../api/queries'
+import {getProjectFilesQuery, getProjectQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
 import FilePreview from '../../components/fileviewer/FilePreview'
 import {FileIcon, FileTreeIcon, GoToIcon} from '../../components/misc/icons'
@@ -17,9 +17,11 @@ import {
 } from '../../components/page/constants'
 import useFilesTree from '../../components/page/useFilesTree'
 import {getRawFileUrl} from '../../components/routing/utils'
-import usePermissions from '../../hooks/usePermissions'
+import useAuth from '../../hooks/useAuth'
+import {useUserGroups} from '../../hooks/useUserGroups'
 import {FileResponse, MIs1, Size1} from '../../models/graphResponseModels'
 import {Route as projectFilesRoute} from '../../routes/projects/$projectId/files/$'
+import {getPermissions} from '../../utils/permissions'
 import {SxProps} from '../../utils/types'
 import OpenInNorthButton from './OpenInNorthButton'
 import ProjectFileUploadButton from './ProjectFileUploadButton'
@@ -70,8 +72,11 @@ const PrimaryActions = () => {
   const {data: files} = useSuspenseQuery(
     getProjectFilesQuery(api!, projectId, path, search, 'full-tree'),
   )
-  const {canWrite} = usePermissions()
-  const type = files?.m_is
+  const {data: project} = useSuspenseQuery(getProjectQuery(api!, projectId))
+  const {user} = useAuth()
+  const {userGroups} = useUserGroups()
+  const {canWrite} = getPermissions(user, userGroups, project)
+  const type = files.m_is
   const rawFileUrl = getRawFileUrl(path)
   const entityType = type === 'File' ? 'file' : 'folder'
 

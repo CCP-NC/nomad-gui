@@ -2,7 +2,6 @@ import {Divider, ListItemIcon, ListItemText, MenuItem} from '@mui/material'
 import {Link, useNavigate} from '@tanstack/react-router'
 import React, {useCallback, useMemo, useState} from 'react'
 
-import {ProjectsResponse} from '../../api/queries'
 import ProcessStatus from '../../components/misc/ProcessStatus'
 import UploadStatus from '../../components/misc/UploadStatus'
 import {CopyIcon, EditIcon} from '../../components/misc/icons'
@@ -14,13 +13,21 @@ import Value from '../../components/values/containers/Value'
 import Datetime from '../../components/values/primitives/Datetime'
 import Id from '../../components/values/primitives/Id'
 import Text from '../../components/values/primitives/Text'
+import useAuth from '../../hooks/useAuth'
+import {useUserGroups} from '../../hooks/useUserGroups'
 import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
 import PlaceholderAction from '../../utils/PlaceholderAction'
+import {getPermissions} from '../../utils/permissions'
 import DeleteMultipleProjectsDialog from './DeleteMultipleProjectsDialog'
 import DeleteProjectAction from './DeleteProjectAction'
 import {ProjectPinAction} from './ProjectPinAction'
 import ProjectsTableToolbarSelectActions from './ProjectsTableSelectToolbarActions'
 import ProjectsTableToolbarActions from './ProjectsTableToolbarActions'
+
+export type ProjectsResponse = {
+  data: ProjectResponse[]
+  pagination: Pagination
+}
 
 type ProjectsTableProps = {
   data: ProjectsResponse
@@ -34,6 +41,8 @@ export default React.memo(function ProjectsTable({
   togglePinnedProject,
 }: ProjectsTableProps) {
   const navigate = useNavigate()
+  const {user} = useAuth()
+  const {userGroups} = useUserGroups()
   const [rowsToDelete, setRowsToDelete] = useState<ProjectResponse[]>([])
   const [resetRowSelection, setResetRowSelection] = useState<() => void>(
     () => () => {},
@@ -68,14 +77,23 @@ export default React.memo(function ProjectsTable({
           <Datetime value={cell.getValue<string>()} variant='datetime' />
         ),
       },
-
       {
         accessorKey: 'published',
         header: 'Visibility',
         enableSorting: false,
         size: 100,
         center: true,
-        Cell: ({row}) => <UploadStatus data={row.original} variant='icon' />,
+        Cell: ({row}: {row: {original: ProjectResponse}}) => {
+          const permissions = getPermissions(user, userGroups, row.original)
+          return (
+            <UploadStatus
+              published={row.original.published}
+              with_embargo={row.original.with_embargo}
+              variant='icon'
+              {...permissions}
+            />
+          )
+        },
       },
       {
         accessorKey: 'process_status',
@@ -85,7 +103,7 @@ export default React.memo(function ProjectsTable({
         Cell: ({row}) => <ProcessStatus entity={row.original} variant='icon' />,
       },
     ],
-    [],
+    [user, userGroups],
   )
 
   const rowActions = useCallback(
