@@ -55,9 +55,11 @@ export default function SplitButton({
     <>
       <ButtonGroup {...buttonGroupProps} ref={anchorRef}>
         <Button onClick={handleClick} {...buttons[selectedIndex]} />
-        <Button size='small' onClick={handleToggle}>
-          <ArrowDropDownIcon />
-        </Button>
+        {buttons.length > 1 && (
+          <Button size='small' onClick={handleToggle}>
+            <ArrowDropDownIcon />
+          </Button>
+        )}
       </ButtonGroup>
       <Popper
         sx={{

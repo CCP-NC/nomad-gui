@@ -116,9 +116,13 @@ export default function OpenInNorthButton({
       <SplitButton
         variant={'outlined' as unknown as 'outlined'}
         color={'primary' as unknown as 'primary'}
-        buttons={buttons}
-        disabled={options.length === 0}
+        buttons={
+          buttons.length > 0
+            ? buttons
+            : [{children: 'Open in Jupyter', onClick: () => {}}]
+        }
         {...buttonGroupProps}
+        disabled={options.length === 0 || buttonGroupProps.disabled}
       />
       <Dialog open={!!dialogToolName} onClose={() => setDialogToolName('')}>
         <DialogTitle>Tool Status</DialogTitle>
