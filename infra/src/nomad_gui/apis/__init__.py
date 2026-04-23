@@ -37,6 +37,9 @@ def generate_config():
             'description': '*',
             'footer_links': '*',
         },
+        'auth': {
+            'pat_max_lifetime': '*',
+        },
         'services': '*',
         'oasis': {'terms_of_service_url': '*'},
         'ui': {'unit_systems': '*', 'north_base': '*'},

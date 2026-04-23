@@ -3,6 +3,11 @@ import {useMutation, useQueryClient} from '@tanstack/react-query'
 import {useSnackbar} from '../components/snackbar/useSnackbar'
 import {UploadProcData} from '../models/UploadProcDataQueryResponse'
 import {RestUserGroupEdit} from '../models/groupTypes'
+import {
+  PersonalAccessTokenCreateRequest,
+  PersonalAccessTokenMutationResponse,
+} from '../models/patModels'
+import {RequestBody} from './ApiContext'
 import useApi from './useApi'
 
 /**
@@ -440,6 +445,66 @@ export function useCreateExampleProject(exampleUploadId: string) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({queryKey: ['projects']})
+    },
+    onError: (error) => {
+      showError(error)
+    },
+  })
+}
+
+export function useRotatePersonalAccessToken() {
+  const api = useApi()
+  const queryClient = useQueryClient()
+  const {showError} = useSnackbar()
+
+  return useMutation({
+    mutationFn: async (patId: string) => {
+      return (await api.post(
+        `auth/pats/${patId}/rotate`,
+      )) as PersonalAccessTokenMutationResponse
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({queryKey: ['personal-access-tokens']})
+    },
+    onError: (error) => {
+      showError(error)
+    },
+  })
+}
+
+export function useRevokePersonalAccessToken() {
+  const api = useApi()
+  const queryClient = useQueryClient()
+  const {showSnackbar, showError} = useSnackbar()
+
+  return useMutation({
+    mutationFn: async (patId: string) => {
+      await api.delete(`auth/pats/${patId}`)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({queryKey: ['personal-access-tokens']})
+      showSnackbar('Token revoked', {variant: 'success'})
+    },
+    onError: (error) => {
+      showError(error)
+    },
+  })
+}
+
+export function useCreatePersonalAccessToken() {
+  const api = useApi()
+  const queryClient = useQueryClient()
+  const {showError} = useSnackbar()
+
+  return useMutation({
+    mutationFn: async (payload: PersonalAccessTokenCreateRequest) => {
+      return (await api.post(
+        'auth/pats',
+        payload as unknown as RequestBody,
+      )) as PersonalAccessTokenMutationResponse
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({queryKey: ['personal-access-tokens']})
     },
     onError: (error) => {
       showError(error)

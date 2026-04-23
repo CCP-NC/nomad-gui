@@ -25,6 +25,7 @@ import {
 } from '../models/graphResponseModels'
 import {GraphUserGroupResponse} from '../models/groupTypes'
 import {EntryReferencesQueryResponse} from '../pages/entry/EntryConnectivity'
+import {PersonalAccessTokenListResponse} from '../models/patModels'
 import {ProcessingLog} from '../pages/entry/EntryLogs'
 import {GroupsTableData} from '../pages/groups/GroupsTable'
 import {GroupsSearch} from '../routes/groups'
@@ -36,6 +37,23 @@ import {Api, RequestBody} from './ApiContext'
 const longStaleTime = 30 * 24 * 60 * 60 * 1000 // Month
 const shortStaleTime = 30 * 1000 // 30 seconds
 const actionInstanceRefetchInterval = 2000
+
+export type PersonalAccessTokenSummaryFilter =
+  | 'all'
+  | 'active'
+  | 'revoked'
+  | 'expired'
+  | 'expiringSoon'
+
+export type PersonalAccessTokensSearch = {
+  order_by?: string
+  order?: 'asc' | 'desc'
+  page?: number
+  page_size?: number
+  search?: string
+  summaryFilter?: PersonalAccessTokenSummaryFilter
+}
+
 export type ProjectsResponse = {
   data: ProjectResponse[]
   pagination: Pagination
@@ -44,6 +62,77 @@ export type ProjectsResponse = {
 export function getActionInstanceRefetchInterval(status?: string): number | false {
   const shouldPoll = status === 'RUNNING' || status === 'PENDING'
   return shouldPoll ? actionInstanceRefetchInterval : false
+}
+
+function getPersonalAccessTokenSortOrder(
+  orderBy?: string,
+  order?: 'asc' | 'desc',
+) {
+  const direction = order === 'asc' ? 'asc' : 'desc'
+
+  switch (orderBy) {
+    case 'name':
+      return `name_${direction}`
+    case 'expired_at':
+      return `expires_${direction}`
+    case 'last_used_at':
+      return `last_used_${direction}`
+    case 'created_at':
+    default:
+      return `created_${direction}`
+  }
+}
+
+function applyPersonalAccessTokenSummaryFilter(
+  params: URLSearchParams,
+  summaryFilter: PersonalAccessTokenSummaryFilter = 'all',
+) {
+  if (summaryFilter === 'active') {
+    params.set('state', 'active')
+  }
+
+  if (summaryFilter === 'revoked') {
+    params.set('revoked', 'true')
+  }
+
+  if (summaryFilter === 'expired') {
+    params.set('revoked', 'false')
+    params.set('expires_before', new Date().toISOString())
+  }
+
+  if (summaryFilter === 'expiringSoon') {
+    params.set('state', 'active')
+    params.set('expires_after', new Date().toISOString())
+    params.set(
+      'expires_before',
+      new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+    )
+  }
+}
+
+function buildPersonalAccessTokensQueryString(
+  search: PersonalAccessTokensSearch = {},
+  overrides: Partial<PersonalAccessTokensSearch> = {},
+) {
+  const params = new URLSearchParams()
+  const page = overrides.page ?? search.page ?? defaultPagination.page
+  const pageSize =
+    overrides.page_size ?? search.page_size ?? defaultPagination.page_size
+  const orderBy = overrides.order_by ?? search.order_by
+  const order = overrides.order ?? search.order
+  const searchValue = overrides.search ?? search.search
+  const summaryFilter =
+    overrides.summaryFilter ?? search.summaryFilter ?? 'all'
+
+  params.set('page', String(page))
+  params.set('page_size', String(pageSize))
+  params.set('order_by', getPersonalAccessTokenSortOrder(orderBy, order))
+  if (searchValue?.trim()) {
+    params.set('search', searchValue.trim())
+  }
+  applyPersonalAccessTokenSummaryFilter(params, summaryFilter)
+
+  return params.toString()
 }
 
 export function getEntryQuery(api: Api, entryId: string) {
@@ -482,6 +571,21 @@ export function getUserQuery(api: Api, userId: string) {
       })
     },
     select: (data: GraphResponse) => data?.users?.[userId] as UserResponse,
+  }
+}
+
+export function getPersonalAccessTokensQuery(
+  api: Api,
+  search: PersonalAccessTokensSearch = {},
+) {
+  return {
+    queryKey: ['personal-access-tokens', search],
+    staleTime: 60 * 1000,
+    refetchInterval: 60 * 1000,
+    queryFn: () =>
+      api.get<PersonalAccessTokenListResponse>(
+        `auth/pats?${buildPersonalAccessTokensQueryString(search)}`,
+      ),
   }
 }
 

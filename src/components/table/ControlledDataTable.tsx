@@ -7,17 +7,19 @@ import {
   useTheme,
 } from '@mui/material'
 import {Stack} from '@mui/system'
-import {RowSelectionState, SortingState} from '@tanstack/react-table'
+import {
+  PaginationState,
+  RowSelectionState,
+  SortingState,
+} from '@tanstack/react-table'
 import {
   MRT_Cell,
   type MRT_ColumnDef,
   MRT_GlobalFilterTextField,
   MRT_LinearProgressBar,
-  MRT_ShowHideColumnsButton,
   MRT_TableInstance,
   MRT_TablePagination,
   MRT_TableState,
-  MRT_ToggleFullScreenButton,
   MRT_ToolbarAlertBanner,
   MRT_ToolbarDropZone,
   MRT_ToolbarInternalButtons,
@@ -27,7 +29,6 @@ import {
 } from 'material-react-table'
 import {ReactNode, useCallback, useEffect, useMemo, useState} from 'react'
 
-import {ENV} from '../../utils/env'
 import {parseFromValuesOrFunc} from '../../utils/utils'
 import {MoreVertIcon} from '../misc/icons'
 import Text from '../values/primitives/Text'
@@ -74,6 +75,7 @@ export type TableProps<TData extends BaseTableData> = {
   data: TData[]
   // TODO: implement load-more and infinite pagination
   paginationType: 'none' | 'page'
+  pagePaginationMode?: 'legacy' | 'mrt'
   /** Called when a row is clicked. */
   onRowClick?: (data: TData) => void
   /**
@@ -93,6 +95,8 @@ export type TableProps<TData extends BaseTableData> = {
   toolbarSelectActions?: (table: MRT_TableInstance<TData>) => ReactNode
   /** The label for the table's data. */
   entityLabel?: string
+  /** Custom message shown when table has no rows. */
+  noDataMessage?: string
   /** Row id getter, if unset the index is used. */
   getRowId?: (data: TData) => string
   /** The initial state of the table. */
@@ -101,6 +105,8 @@ export type TableProps<TData extends BaseTableData> = {
   enableColumnDragging?: boolean
   onSelectedChange?: (selectedRows: TData[] | 'all') => void
   paginationAPIType?: 'cursor' | 'offset'
+  /** Enables stacked custom toolbar content (e.g. multi-line search + filters). */
+  stackedToolbarContent?: boolean
 }
 
 export type Pagination = {
@@ -150,6 +156,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
   rowActions,
   onRowClick,
   entityLabel,
+  noDataMessage,
   getRowId,
   isDisabledRow = () => false,
   onPaginationChange,
@@ -159,10 +166,12 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
   toolbarSelectActions,
   toolbarActions,
   paginationType,
+  pagePaginationMode = 'legacy',
   initialState,
   enableColumnOrdering,
   enableColumnDragging,
   paginationAPIType = 'offset',
+  stackedToolbarContent = false,
 }: DataTableProps<TData>) {
   'use no memo'
 
@@ -185,27 +194,24 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
   }, [columns])
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
   const state = {
+    pagination: {
+      pageIndex: Math.max((pagination.page ?? 1) - 1, 0),
+      pageSize: pagination.page_size,
+    },
     sorting: pagination.order_by
       ? [{id: pagination.order_by, desc: pagination.order === 'desc'}]
       : [],
     rowSelection,
-    pagination: {
-      pageIndex: 0,
-      pageSize: pagination.page_size,
-    },
   }
 
-  const handlePaginationChange = useCallback(() => {
-    if (paginationAPIType === 'cursor') {
-      onPaginationChange?.({
-        page_after_value: pagination.next_page_after_value,
-      })
-    } else {
-      onPaginationChange?.({
-        page_size: pagination.page_size + ENV.LOAD_MORE_PAGE_SIZE,
-      })
-    }
-  }, [pagination, paginationAPIType, onPaginationChange])
+  const useMrtPagePagination = paginationType === 'page' && pagePaginationMode === 'mrt'
+
+  const handlePaginationChange = useCallback(
+    (update: Partial<Pagination>) => {
+      onPaginationChange?.(update)
+    },
+    [onPaginationChange],
+  )
 
   const handleSortingChange = useCallback(
     (updater: MRT_Updater<SortingState>) => {
@@ -233,33 +239,93 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
     [rowSelection],
   )
 
+  const handleTablePaginationChange = useCallback(
+    (updater: MRT_Updater<PaginationState>) => {
+      const newPagination =
+        updater instanceof Function ? updater(state.pagination) : updater
+
+      onPaginationChange?.({
+        page: newPagination.pageIndex + 1,
+        page_size: newPagination.pageSize,
+      })
+    },
+    [onPaginationChange, state.pagination],
+  )
+
   const renderBottomToolbar = useCallback(() => {
-    return (
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: 'row',
-          width: '100%',
-          justifyContent: 'space-between',
-          padding: theme.spacing(1),
-        }}
-      >
-        <Box sx={{display: 'flex', alignItems: 'center'}}>
-          <Typography>
-            {Math.min(pagination.page_size, pagination.total)} of{' '}
-            {pagination.total}
-          </Typography>
-        </Box>
-        <Button
-          onClick={handlePaginationChange}
-          disabled={pagination.total <= pagination.page_size}
-          variant='contained'
+    if (paginationAPIType === 'cursor') {
+      return (
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'row',
+            width: '100%',
+            justifyContent: 'space-between',
+            padding: theme.spacing(1),
+          }}
         >
-          Load More
-        </Button>
-      </Box>
-    )
-  }, [pagination, handlePaginationChange, theme])
+          <Box sx={{display: 'flex', alignItems: 'center'}}>
+            <Typography>
+              {Math.min(pagination.page_size, pagination.total)} of{' '}
+              {pagination.total}
+            </Typography>
+          </Box>
+          <Button
+            onClick={() =>
+              handlePaginationChange({
+                page_after_value: pagination.next_page_after_value,
+              })
+            }
+            disabled={pagination.total <= pagination.page_size}
+            variant='contained'
+          >
+            Load More
+          </Button>
+        </Box>
+      )
+    }
+
+    if (paginationType === 'page' && pagePaginationMode === 'legacy') {
+      return (
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'row',
+            width: '100%',
+            justifyContent: 'space-between',
+            padding: theme.spacing(1),
+          }}
+        >
+          <Box sx={{display: 'flex', alignItems: 'center'}}>
+            <Typography>
+              {Math.min(pagination.page_size, pagination.total)} of{' '}
+              {pagination.total}
+            </Typography>
+          </Box>
+          <Button
+            onClick={() =>
+              handlePaginationChange({
+                page_size: pagination.page_size + 50,
+              })
+            }
+            disabled={pagination.total <= pagination.page_size}
+            variant='contained'
+          >
+            Load More
+          </Button>
+        </Box>
+      )
+    }
+
+    return null
+  }, [
+    pagination,
+    handlePaginationChange,
+    paginationAPIType,
+    paginationType,
+    pagePaginationMode,
+    theme,
+  ])
 
   const table = useMaterialReactTable({
     columns: enhancedColumns,
@@ -274,7 +340,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
     enableColumnDragging: enableColumnDragging,
     enableColumnOrdering: enableColumnOrdering,
     manualPagination: true,
-    enablePagination: false,
+    enablePagination: useMrtPagePagination,
     manualSorting: true,
     // Important: without explicitly setting this, TanStack Table sorting will break if
     // the first value in a column is undefined, see https://github.com/TanStack/table/issues/5832
@@ -283,6 +349,15 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
     enableStickyHeader: true,
     selectAllMode: 'page',
     paginationDisplayMode: 'pages',
+    muiPaginationProps:
+      useMrtPagePagination
+        ? {
+            showFirstButton: true,
+            showLastButton: true,
+          }
+        : undefined,
+    onPaginationChange:
+      useMrtPagePagination ? handleTablePaginationChange : undefined,
     onSortingChange: handleSortingChange,
     onRowSelectionChange: handleSelectedChange,
     rowCount: pagination.total,
@@ -304,6 +379,8 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
       selectedCountOfRowCountRowsSelected: `{selectedCount} of {rowCount} ${
         entityLabel ?? 'row'
       }(s) selected`,
+      noRecordsToDisplay: noDataMessage ?? 'No records to display',
+      noResultsFound: noDataMessage ?? 'No records to display',
     },
     displayColumnDefOptions: {
       // don't display actions column header
@@ -409,9 +486,9 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
               display: 'flex',
               justifyContent: 'space-between',
               p: '0.5rem',
-              position: 'absolute',
-              right: 0,
-              top: 0,
+              position: stackedToolbarContent ? 'relative' : 'absolute',
+              right: stackedToolbarContent ? undefined : 0,
+              top: stackedToolbarContent ? undefined : 0,
               width: '100%',
             }}
           >
@@ -451,7 +528,11 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
     renderTopToolbarCustomActions: ({table}) => {
       return toolbarCustomActions?.(table)
     },
-    renderBottomToolbar: paginationType === 'page' && renderBottomToolbar,
+    renderBottomToolbar:
+      paginationAPIType === 'cursor' ||
+      (paginationType === 'page' && pagePaginationMode === 'legacy')
+        ? renderBottomToolbar
+        : undefined,
     renderToolbarInternalActions: ({table}) => {
       const isRowSelected =
         table.getIsAllRowsSelected() || table.getIsSomeRowsSelected()
@@ -469,8 +550,6 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
           ) : (
             <>
               {toolbarActions?.(table)}
-              <MRT_ShowHideColumnsButton sx={{color: color}} table={table} />
-              <MRT_ToggleFullScreenButton sx={{color: color}} table={table} />
             </>
           )}
         </Box>

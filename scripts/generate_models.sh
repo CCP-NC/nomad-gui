@@ -30,6 +30,76 @@ convert_model() {
             /* Created by scripts/generate_models.sh */'
 }
 
+generate_pat_scopes() {
+    output="src/models/patScopesData.ts"
+
+    echo "Generating: nomad.auth.scopes.Scope -> $output"
+    python3 -c "
+import ast
+import json
+from pathlib import Path
+
+source_path = Path('$project_dir/../packages/nomad-FAIR/nomad/auth/scopes.py')
+module = ast.parse(source_path.read_text())
+
+scope_class = next(
+    node for node in module.body
+    if isinstance(node, ast.ClassDef) and node.name == 'Scope'
+)
+
+scopes = []
+for statement in scope_class.body:
+    if not isinstance(statement, ast.Assign):
+        continue
+    if len(statement.targets) != 1 or not isinstance(statement.targets[0], ast.Name):
+        continue
+
+    name = statement.targets[0].id
+    if not name.isupper():
+        continue
+
+    value_node = statement.value
+    if not (
+        isinstance(value_node, ast.Tuple)
+        and len(value_node.elts) == 2
+        and all(isinstance(element, ast.Constant) and isinstance(element.value, str) for element in value_node.elts)
+    ):
+        continue
+
+    value = value_node.elts[0].value
+    description = value_node.elts[1].value
+
+    if value.startswith('tokens:'):
+        continue
+
+    resource, action = value.split(':', maxsplit=1)
+    scopes.append(
+        {
+            'name': name,
+            'value': value,
+            'resource': resource,
+            'action': action,
+            'description': description,
+        }
+    )
+
+output = f\"\"\"/* Created by scripts/generate_models.sh */
+
+export type PersonalAccessTokenScope = {{
+  name: string
+  value: string
+  resource: string
+  action: string
+  description: string
+}}
+
+export const personalAccessTokenScopes = {json.dumps(scopes, indent=2)} satisfies PersonalAccessTokenScope[]
+\"\"\"
+
+print(output)
+" > "$output"
+}
+
 if [ $# -eq 0 ]; then
     cm='convert_model'
     nav='nomad.app.v1'
@@ -42,11 +112,17 @@ if [ $# -eq 0 ]; then
     $cm $nav.routers.entries.EntryEdit entryEditRequestModels
     $cm $nav.routers.entries.EntryEditResponse entryEditResponseModels
     $cm $nav.routers.auth.AppToken appTokenModels
+    $cm $nav.routers.auth.PATQueryResponse patQueryResponseModels
+    $cm $nav.routers.auth.PATCreationResponse patCreationResponseModels
+    $cm $nav.routers.auth.PATCreateRequest patCreateRequestModels
+    generate_pat_scopes
     $cm $nav.routers.info.InfoModel infoModels
     $cm nomad.config.models.config.Config configModels
 elif [ $# -eq 2 ]; then
     convert_model "$1" "$2"
+elif [ $# -eq 1 ] && [ "$1" = 'pat-scopes' ]; then
+    generate_pat_scopes
 else
-    echo "Usage: generate_models.sh [<model> <output-basename>]"
+    echo "Usage: generate_models.sh [pat-scopes | <model> <output-basename>]"
     exit 1
 fi

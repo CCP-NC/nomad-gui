@@ -9,10 +9,39 @@ import {
 
 const user1 = users.user1
 
-async function testAppTokenForm(page: Page) {
-  await page.getByRole('button', {name: 'Copy token to clipboard'}).click()
-  const oldToken = await page.evaluate('navigator.clipboard.readText()')
-  expect(oldToken).toContain('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.')
+async function testPersonalAccessTokensPage(page: Page) {
+  await testHeading(page, 3, 'Personal Access Tokens')
+  await expect(
+    page.getByRole('button', {name: 'Create new token'}),
+  ).toBeVisible()
+  await expect(
+    page.getByText(
+      'Personal access tokens let scripts and external tools access NOMAD on your behalf.',
+    ),
+  ).toBeVisible()
+
+  await expect(page.getByPlaceholder('Search token name')).toBeVisible()
+  await expect(page.getByRole('button', {name: /^All/})).toBeVisible()
+  await expect(page.getByRole('button', {name: /^Active/})).toBeVisible()
+  await expect(page.getByRole('button', {name: /^Expiring/})).toBeVisible()
+  await expect(page.getByRole('button', {name: /^Revoked/})).toBeVisible()
+  await expect(page.getByRole('button', {name: /^Expired/})).toBeVisible()
+}
+
+async function testCreatePersonalAccessTokenForm(page: Page) {
+  await page.getByRole('button', {name: 'Create new token'}).click()
+
+  await expect(page.getByLabel('Token name')).toBeVisible()
+  await expect(
+    page.locator('label').filter({hasText: 'Expiration date'}).first(),
+  ).toBeVisible()
+  await expect(page.getByLabel('Description')).toBeVisible()
+  await expect(page.getByRole('heading', {name: 'Scopes'})).toBeVisible()
+  await expect(page.getByRole('button', {name: 'Read only'})).toBeVisible()
+  await expect(page.getByRole('button', {name: 'Unselect all'})).toBeVisible()
+  await expect(page.getByPlaceholder('Search scopes')).toBeVisible()
+  await expect(page.getByRole('button', {name: 'Create token'})).toBeVisible()
+  await expect(page.getByRole('button', {name: 'Cancel'})).toBeVisible()
 }
 
 test.describe(() => {
@@ -49,14 +78,10 @@ test.describe(() => {
     await testUserProfile(page, user1, true)
   })
 
-  test('TokensSubpage as user1', async ({browserName, context, page}) => {
+  test('TokensSubpage as user1', async ({page}) => {
     await page.goto('/settings/tokens')
-    await testHeading(page, 3, 'App Token')
-
-    if (browserName === 'chromium')
-      await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-    await testAppTokenForm(page)
-    await context.clearPermissions()
+    await testPersonalAccessTokensPage(page)
+    await testCreatePersonalAccessTokenForm(page)
   })
 
   test('AppearanceSubpage as user1', async ({page}) => {
