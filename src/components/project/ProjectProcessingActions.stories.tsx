@@ -17,6 +17,8 @@ const baseArgs = {
     warnings: [] as string[],
     complete_time: '' as string | undefined,
     n_entries: 12,
+    processing_successful: 0,
+    processing_failed: 0,
   },
 }
 
@@ -64,6 +66,8 @@ export const Running: Story = {
       last_status_message: 'Parsing level 0',
       warnings: ['Missing optional metadata'],
       errors: ['One file could not be parsed'],
+      processing_successful: 4,
+      processing_failed: 1,
     },
   },
 }
@@ -75,6 +79,8 @@ export const Completed: Story = {
       process_status: 'SUCCESS',
       last_status_message: 'Cleanup',
       complete_time: '2026-03-13T11:45:00Z',
+      processing_successful: 11,
+      processing_failed: 1,
     },
   },
 }
@@ -86,6 +92,8 @@ export const Failed: Story = {
       process_status: 'FAILURE',
       last_status_message: 'Parsing level 0',
       errors: ['The parser exited with a non-zero status'],
+      processing_successful: 3,
+      processing_failed: 2,
     },
   },
 }
@@ -103,6 +111,8 @@ export const DetailsOpen: Story = {
       process_status: 'SUCCESS',
       last_status_message: 'Cleanup',
       complete_time: '2026-03-13T11:45:00Z',
+      processing_successful: 11,
+      processing_failed: 1,
     },
   },
 }

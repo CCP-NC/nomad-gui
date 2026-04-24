@@ -56,6 +56,8 @@ export default function ProjectPage() {
     complete_time,
     n_entries,
     doi,
+    processing_successful,
+    processing_failed,
   } = data
   const basePath = `/projects/${projectId}`
   const filesPath = `${basePath}/files`
@@ -124,6 +126,8 @@ export default function ProjectPage() {
                 warnings: warnings,
                 complete_time: complete_time,
                 n_entries: n_entries,
+                processing_successful: processing_successful,
+                processing_failed: processing_failed,
               }}
               projectId={projectId}
               disabled={!canWrite}

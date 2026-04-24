@@ -13,7 +13,7 @@ import {
 import {StepIconProps} from '@mui/material/StepIcon'
 import StepLabel from '@mui/material/StepLabel'
 import {Theme, alpha} from '@mui/material/styles'
-import React, {useMemo, useState} from 'react'
+import React, {useState} from 'react'
 
 import {useProjectProcess, useProjectStopProcessing} from '../../api/mutations'
 import {
@@ -30,6 +30,8 @@ interface ProcessInfoProps {
   warnings?: string[]
   complete_time?: string
   n_entries?: number
+  processing_successful?: number
+  processing_failed?: number
 }
 
 interface ProjectProcessingActionsProps {
@@ -152,18 +154,7 @@ function ProcessingDetailsDialog({
   onStop,
   disabled,
 }: ProjectProcessingActionsProps) {
-  const stateAttributes = useMemo(
-    () => getStateAttributes(state, info),
-    [state, info],
-  )
-  const contents: Record<string, string> = useMemo(
-    () => ({
-      matching: `Matched files to ${info.n_entries ?? 0} entries.`,
-      parsing: `${info.warnings?.length ?? 0} warnings, ${info.errors?.length ?? 0} errors found during processing.`,
-    }),
-    [info],
-  )
-
+  const stateAttributes = getStateAttributes(state, info)
   const labels = ['matching', 'parsing', 'cleanup']
   const activeProcess =
     state === 'success' || state === 'failure'
@@ -175,6 +166,18 @@ function ProcessingDetailsDialog({
               .toLowerCase()
               .includes(label),
           )
+
+  const successfulEntries = info.processing_successful ?? 0
+  const failedEntries = info.processing_failed ?? 0
+  const parsingDone = state !== 'running' || activeProcess > 1
+
+  const contents: Record<string, string> = {
+    matching: `Matched files to ${info.n_entries ?? 0} entries.`,
+    parsing: parsingDone
+      ? `${successfulEntries} entries successfully processed, ${failedEntries} entries failed processing.`
+      : `${successfulEntries} of ${info.n_entries ?? 0} matched entries processed.`,
+    cleanup: `${info.warnings?.length ?? 0} warnings, ${info.errors?.length ?? 0} errors found during processing.`,
+  }
 
   return (
     <Popover
@@ -298,10 +301,7 @@ function ProjectProcessingControl({
     setDetailsAnchorEl(null)
   }
 
-  const processStateAttributes = useMemo(
-    () => getStateAttributes(processState, processInfo),
-    [processState, processInfo],
-  )
+  const processStateAttributes = getStateAttributes(processState, processInfo)
 
   return (
     <Box sx={{display: 'flex', alignItems: 'center'}}>

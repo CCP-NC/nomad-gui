@@ -188,6 +188,8 @@ export function getProjectQuery(
               upload_name: '*',
               process_status: '*',
               last_status_message: '*',
+              processing_successful: '*',
+              processing_failed: '*',
               published: '*',
               publish_time: '*',
               with_embargo: '*',

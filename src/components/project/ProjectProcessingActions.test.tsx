@@ -227,13 +227,13 @@ describe('ProjectProcessingActions', () => {
       step: 'Parsing',
       processStatus: 'RUNNING',
       lastStatusMessage: 'Parsing level 0',
-      visibleContent: '0 warnings, 0 errors found during processing.',
+      visibleContent: '0 of 1 matched entries processed.',
     },
     {
       step: 'Cleanup',
       processStatus: 'RUNNING',
       lastStatusMessage: 'Cleanup',
-      visibleContent: null,
+      visibleContent: '0 warnings, 0 errors found during processing.',
     },
   ])(
     'shows all process steps and marks $step as active when process_status is $processStatus and last_status_message is in that step',
@@ -273,6 +273,47 @@ describe('ProjectProcessingActions', () => {
       }
     },
   )
+
+  test('shows successful and failed counts in parsing step after parsing is done', () => {
+    renderComponent({
+      ...projectBase,
+      processRunning: false,
+      processInfo: {
+        ...projectBase.processInfo,
+        process_status: 'RUNNING',
+        last_status_message: 'Cleanup',
+        processing_successful: 2,
+        processing_failed: 1,
+      },
+    })
+
+    fireEvent.click(screen.getByTestId('project-show-processing-details-action'))
+
+    expect(
+      screen.getByText(
+        '2 entries successfully processed, 1 entries failed processing.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  test('shows only successful entries as processed while parsing is running', () => {
+    renderComponent({
+      ...projectBase,
+      processRunning: false,
+      processInfo: {
+        ...projectBase.processInfo,
+        process_status: 'RUNNING',
+        last_status_message: 'Parsing level 1',
+        n_entries: 5,
+        processing_successful: 2,
+        processing_failed: 1,
+      },
+    })
+
+    fireEvent.click(screen.getByTestId('project-show-processing-details-action'))
+
+    expect(screen.getByText('2 of 5 matched entries processed.')).toBeInTheDocument()
+  })
 
   test.each([
     {
