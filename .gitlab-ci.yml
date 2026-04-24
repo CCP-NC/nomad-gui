@@ -12,8 +12,10 @@ default:
 variables:
   CI_DEBUG_SERVICES: 'false' # set to true to enable service container logs
   NODE_IMAGE: node:24
-  PYTHON_VERSION: 3.11
-  UV_VERSION: 0.5
+  PYTHON_VERSION: 3.13
+  UV_VERSION: '0.11'
+  UV_OS_LABEL: trixie # Debian 13 "trixie"
+  UV_IMAGE: ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-$UV_OS_LABEL
   DOCKER_TAG: ${CI_COMMIT_REF_SLUG}
 
 workflow:
@@ -81,7 +83,7 @@ build gui:
 
 build python package:
   stage: build-and-test
-  image: ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-bookworm
+  image: $UV_IMAGE
   variables:
     GIT_DEPTH: 0
   needs:
@@ -246,15 +248,15 @@ e2e_tests_manual:
 
 release python package:
   stage: release
+  image: $UV_IMAGE
   dependencies:
     - build python package
   script:
-    - python -m venv .venv
-    - source .venv/bin/activate
-    - python -m pip install twine
-    - TWINE_PASSWORD=${CI_JOB_TOKEN} TWINE_USERNAME=gitlab-ci-token python -m twine upload --repository-url ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/pypi infra/dist/*
+    - uv publish -u gitlab-ci-token -p ${CI_NOMAD_FAIR_TOKEN} --publish-url https://gitlab.mpcdf.mpg.de/api/v4/projects/2187/packages/pypi infra/dist/*
   rules:
     - if: $CI_COMMIT_BRANCH && $CI_COMMIT_REF_PROTECTED == 'true'
       when: manual
+      allow_failure: true
+    - when: manual
       allow_failure: true
   interruptible: false
