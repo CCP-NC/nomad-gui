@@ -28,6 +28,7 @@ test.describe(() => {
     await dialog.getByRole('textbox', {name: 'Search'}).fill('Mirage')
     const table = dialog.getByRole('table')
     await table.getByRole('cell', {name: 'ELNMirage', exact: true}).click()
+    await dialog.getByRole('button', {name: 'Next', exact: true}).click()
     await dialog.getByRole('textbox', {name: 'filename'}).fill('mirage_1')
     await dialog.getByRole('button', {name: 'Create'}).click()
 

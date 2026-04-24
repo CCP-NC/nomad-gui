@@ -5,17 +5,11 @@ import SystemNotification, {SystemNotificationItem} from './SystemNotification'
 
 export type SystemNotificationsProps = {
   notifications: SystemNotificationItem[]
-  seenIds: string[]
   /**
    * When provided, each alert renders a close button that invokes this
    * callback with the notification id.
    */
   onMarkAsSeen?: (id: string) => void
-  /**
-   * When true, hides notifications whose id is in `seenIds`. When false,
-   * shows the full list regardless of seen state.
-   */
-  disableSeen?: boolean
   /**
    * When true, renders nothing instead of the "No system notifications"
    * placeholder when the list is empty.
@@ -33,28 +27,17 @@ export type SystemNotificationsProps = {
  */
 export function SystemNotifications({
   notifications,
-  seenIds,
   onMarkAsSeen,
-  disableSeen = false,
   disablePlaceholder = false,
 }: SystemNotificationsProps) {
-  const activeNotifications = disableSeen
-    ? notifications.filter((n) => !seenIds.includes(n.id))
-    : notifications
-
-  if (!activeNotifications?.length) {
+  if (!notifications?.length) {
     if (disablePlaceholder) return null
     return <EmptyNotifications label='No system notifications' />
   }
 
   return (
-    <Stack
-      spacing={1}
-      sx={{p: 1}}
-      role='region'
-      aria-label='System notifications'
-    >
-      {activeNotifications.map((n) => (
+    <Stack spacing={1} role='region' aria-label='System notifications'>
+      {notifications.map((n) => (
         <SystemNotification
           key={n.id}
           notification={n}

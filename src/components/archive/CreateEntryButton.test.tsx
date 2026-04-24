@@ -115,7 +115,9 @@ vi.mock('./EntrySchemaTable', () => ({
 
 vi.mock('../schemas/PinnedSchema', () => ({
   __esModule: true,
-  default: ({title}: {title: string}) => <span>{title}</span>,
+  default: ({title}: {title: string}) => (
+    <span data-testid='selected-schema'>{title}</span>
+  ),
 }))
 
 vi.mock('../page/PageActions', () => ({
@@ -164,40 +166,38 @@ describe('CreateEntryButton', () => {
     expect(screen.getByTestId('entry-schema-table')).toBeInTheDocument()
   })
 
-  it('selects a schema from the table and advances to filename step', async () => {
+  it('selects a schema from the table', async () => {
     renderComponent()
     await user.click(screen.getByRole('button', {name: /new entry/i}))
-
-    // Select the schema
+    expect(screen.queryByTestId('selected-schema')).not.toBeInTheDocument()
     await user.click(screen.getByTestId(`schema-${mockSchemas[0].id}`))
-
-    // Should now be on the filename step
-    expect(screen.getByText(/enter a filename/i)).toBeInTheDocument()
+    expect(screen.getByTestId('selected-schema')).toBeInTheDocument()
   })
 
   it('selects a schema from pinned schemas', async () => {
     renderComponent()
     await user.click(screen.getByRole('button', {name: /new entry/i}))
+    expect(screen.queryByTestId('selected-schema')).not.toBeInTheDocument()
     await user.click(screen.getByTestId('pinned-schemas'))
-
-    // Should advance to filename step
-    expect(screen.getByText(/enter a filename/i)).toBeInTheDocument()
+    expect(screen.getByTestId('selected-schema')).toBeInTheDocument()
   })
 
   it('selects a schema from recent schemas', async () => {
     renderComponent()
     await user.click(screen.getByRole('button', {name: /new entry/i}))
+    expect(screen.queryByTestId('selected-schema')).not.toBeInTheDocument()
     await user.click(screen.getByTestId('recent-schemas'))
-
-    expect(screen.getByText(/enter a filename/i)).toBeInTheDocument()
+    expect(screen.getByTestId('selected-schema')).toBeInTheDocument()
   })
 
   it('navigates back from filename step to schema step', async () => {
     renderComponent()
     await user.click(screen.getByRole('button', {name: /new entry/i}))
 
-    // Select a schema to advance
+    // Select a schema and advance
     await user.click(screen.getByTestId(`schema-${mockSchemas[0].id}`))
+    await user.click(screen.getByRole('button', {name: /next/i}))
+
     expect(screen.getByText(/enter a filename/i)).toBeInTheDocument()
 
     // Go back — schema selection is preserved
@@ -224,6 +224,7 @@ describe('CreateEntryButton', () => {
     renderComponent()
     await user.click(screen.getByRole('button', {name: /new entry/i}))
     await user.click(screen.getByTestId(`schema-${mockSchemas[0].id}`))
+    await user.click(screen.getByRole('button', {name: /next/i}))
 
     expect(screen.getByRole('button', {name: /create/i})).toBeDisabled()
   })
@@ -233,8 +234,9 @@ describe('CreateEntryButton', () => {
     renderComponent()
     await user.click(screen.getByRole('button', {name: /new entry/i}))
 
-    // Select schema
+    // Select schema and go to next page
     await user.click(screen.getByTestId(`schema-${mockSchemas[0].id}`))
+    await user.click(screen.getByRole('button', {name: /next/i}))
 
     // Type filename and submit with Enter
     const input = screen.getByRole('textbox')
@@ -262,6 +264,7 @@ describe('CreateEntryButton', () => {
     renderComponent()
     await user.click(screen.getByRole('button', {name: /new entry/i}))
     await user.click(screen.getByTestId(`schema-${mockSchemas[0].id}`))
+    await user.click(screen.getByRole('button', {name: /next/i}))
 
     const input = screen.getByRole('textbox')
     await user.type(input, 'duplicate-file{Enter}')
@@ -278,6 +281,7 @@ describe('CreateEntryButton', () => {
     renderComponent()
     await user.click(screen.getByRole('button', {name: /new entry/i}))
     await user.click(screen.getByTestId(`schema-${mockSchemas[0].id}`))
+    await user.click(screen.getByRole('button', {name: /next/i}))
 
     const input = screen.getByRole('textbox')
     await user.type(input, 'some-file{Enter}')
@@ -307,6 +311,7 @@ describe('CreateEntryButton', () => {
       renderComponent()
       await user.click(screen.getByRole('button', {name: /new entry/i}))
       await user.click(screen.getByTestId(`schema-${mockSchemas[0].id}`))
+      await user.click(screen.getByRole('button', {name: /next/i}))
     }
 
     it('shows error for filename containing "/"', async () => {
@@ -360,9 +365,8 @@ describe('CreateEntryButton', () => {
     renderComponent()
     await user.click(screen.getByRole('button', {name: /new entry/i}))
 
-    // Select schema and go back to step 0 to see the selection
+    // Select schema
     await user.click(screen.getByTestId(`schema-${mockSchemas[0].id}`))
-    await user.click(screen.getByRole('button', {name: /back/i}))
 
     // The schema name should be shown (selection is preserved)
     expect(

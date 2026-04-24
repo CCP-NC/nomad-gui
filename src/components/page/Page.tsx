@@ -1,14 +1,14 @@
 import {
   Box,
   Container,
+  Divider,
   Drawer,
   Fab,
   Fade,
   generateUtilityClasses,
   useMediaQuery,
 } from '@mui/material'
-import {styled, useTheme} from '@mui/material/styles'
-import {Theme} from '@mui/system'
+import {styled, Theme, useTheme} from '@mui/material/styles'
 import {PropsWithChildren, ReactNode, useMemo, useRef, useState} from 'react'
 import {useScroll} from 'react-use'
 
@@ -18,6 +18,7 @@ import {ArrowUpIcon} from '../misc/icons'
 import {SystemNotifications} from '../notifications/SystemNotifications'
 import {useSystemNotifications} from '../notifications/useSystemNotifications'
 import PageBreadcrumbs from './PageBreadcrumbs'
+import PageContainer from './PageContainer'
 import usePage, {pageContext} from './usePage'
 
 const classes = generateUtilityClasses('Page', [
@@ -58,57 +59,21 @@ function PageScrollableContent({
   fullHeight,
   children,
   footer,
-  maxWidth,
 }: {
   fullHeight?: boolean
-  maxWidth?: string | number
   footer?: React.ReactNode
   disablePadding?: boolean
 } & PropsWithChildren) {
-  const scrollRef = useRef<HTMLElement>(null)
-  const {y} = useScroll(scrollRef)
-  const isScrolled = y !== 0
-
-  // This memo is an optimization to prevent re-render on every scroll change.
-  // useScroll triggers a re-render on every scroll event on every y-axis change,
-  // but we only want to re-render when `y === 0` changes.
-  const element = useMemo(
-    () => (
-      <pageContext.Provider value={{scrollRef, isScrolled, maxWidth}}>
-        <Box
-          sx={{
-            flexDirection: 'column',
-            height: '100%',
-            flexGrow: 1,
-            overflowX: 'auto',
-            minHeight: 0,
-          }}
-        >
-          <Box
-            data-testid='scroll-container'
-            ref={scrollRef}
-            sx={{
-              overflowY: fullHeight ? 'hidden' : 'auto',
-              height: '100%',
-              display: 'flex',
-              flexDirection: 'column',
-              scrollbarGutter: fullHeight ? 'unset' : 'stable',
-            }}
-          >
-            {fullHeight ? (
-              children
-            ) : (
-              <Box sx={{flexGrow: 1, pb: 7}}>{children}</Box>
-            )}
-            {footer && <PageFooter>{footer}</PageFooter>}
-          </Box>
-          <ScrollTop />
-        </Box>
-      </pageContext.Provider>
-    ),
-    [children, fullHeight, isScrolled, footer, maxWidth],
+  return (
+    <>
+      {fullHeight ? (
+        children
+      ) : (
+        <Box sx={{flexGrow: 1, pb: 7}}>{children}</Box>
+      )}
+      {footer && <PageFooter>{footer}</PageFooter>}
+    </>
   )
-  return element
 }
 
 const PageNavigationDrawer = styled(Drawer, {
@@ -220,6 +185,18 @@ export default function Page({
   const [navigationOpen, setNavigationOpen] = useState(false)
   const handleOpenNavigation = () => setNavigationOpen(true)
   const handleCloseNavigation = () => setNavigationOpen(false)
+  const unseenSystemNotifications = useMemo(() => {
+    return allNotifications.filter((n) => !seenIds.includes(n.id))
+  }, [allNotifications, seenIds])
+
+  const scrollRef = useRef<HTMLElement>(null)
+  const {y} = useScroll(scrollRef)
+  const isScrolled = y !== 0
+
+  const contextValue = useMemo(
+    () => ({scrollRef, isScrolled, maxWidth}),
+    [isScrolled, maxWidth],
+  )
 
   return (
     <PageRoot className={classes.root} sx={sx}>
@@ -233,43 +210,63 @@ export default function Page({
           <MainMenu />
         </PageNavigationDrawer>
       )}
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          width: '100%',
-          minWidth: 0,
-        }}
-      >
-        <PageBreadcrumbs
-          maxWidth={maxWidth}
-          onOpenNavigation={handleOpenNavigation}
-          showNavigation={isSmallScreen}
-        />
-        <SystemNotifications
-          notifications={allNotifications}
-          seenIds={seenIds}
-          disableSeen
-          disablePlaceholder
-          onMarkAsSeen={markAsSeen}
-        />
-        <PageScrollableContent
-          fullHeight={fullHeight}
-          footer={footer}
-          maxWidth={maxWidth}
+      <pageContext.Provider value={contextValue}>
+        <Box
+          data-testid='scroll-container'
+          ref={scrollRef}
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            width: '100%',
+            minWidth: 0,
+            height: '100%',
+            overflowX: 'auto',
+            overflowY: fullHeight ? 'hidden' : 'auto',
+          }}
         >
-          <PageContentWithSidebar
-            sx={{
-              flex: fullHeight ? '1 1 auto' : undefined,
-              minHeight: '100%',
-              paddingBottom: disablePadding ? 0 : undefined,
-            }}
+          <Box
+            sx={(theme: Theme) => ({
+              position: 'sticky',
+              top: 0,
+              zIndex: theme.zIndex.appBar,
+              backgroundColor: theme.palette.background.paper,
+            })}
           >
-            {children}
-            {sidebar && <PageSidebar>{sidebar}</PageSidebar>}
-          </PageContentWithSidebar>
-        </PageScrollableContent>
-      </Box>
+            <PageBreadcrumbs
+              maxWidth={maxWidth}
+              onOpenNavigation={handleOpenNavigation}
+              showNavigation={isSmallScreen}
+            />
+            {unseenSystemNotifications.length > 0 && (
+              <>
+                <Box sx={{backgroundColor: 'background.paper', py: 1}}>
+                  <PageContainer maxWidth={maxWidth}>
+                    <SystemNotifications
+                      notifications={unseenSystemNotifications}
+                      disablePlaceholder
+                      onMarkAsSeen={markAsSeen}
+                    />
+                  </PageContainer>
+                </Box>
+                <Divider />
+              </>
+            )}
+          </Box>
+          <PageScrollableContent fullHeight={fullHeight} footer={footer}>
+            <PageContentWithSidebar
+              sx={{
+                flex: fullHeight ? '1 1 auto' : undefined,
+                minHeight: '100%',
+                paddingBottom: disablePadding ? 0 : undefined,
+              }}
+            >
+              {children}
+              {sidebar && <PageSidebar>{sidebar}</PageSidebar>}
+            </PageContentWithSidebar>
+          </PageScrollableContent>
+        </Box>
+        <ScrollTop />
+      </pageContext.Provider>
     </PageRoot>
   )
 }

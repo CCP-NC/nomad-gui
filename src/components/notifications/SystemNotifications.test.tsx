@@ -12,74 +12,34 @@ const notifications: SystemNotificationItem[] = [
 ]
 
 describe('SystemNotifications', () => {
-  it('renders all notifications when seenIds is empty', () => {
-    render(<SystemNotifications notifications={notifications} seenIds={[]} />)
+  it('renders every provided notification', () => {
+    render(<SystemNotifications notifications={notifications} />)
     expect(screen.getByText('first message')).toBeInTheDocument()
     expect(screen.getByText('second message')).toBeInTheDocument()
-    expect(screen.getByText('third message')).toBeInTheDocument()
-  })
-
-  it('renders all notifications regardless of seenIds when disableSeen is false', () => {
-    render(
-      <SystemNotifications
-        notifications={notifications}
-        seenIds={['a', 'b']}
-      />,
-    )
-    expect(screen.getByText('first message')).toBeInTheDocument()
-    expect(screen.getByText('second message')).toBeInTheDocument()
-    expect(screen.getByText('third message')).toBeInTheDocument()
-  })
-
-  it('hides seen notifications when disableSeen is true', () => {
-    render(
-      <SystemNotifications
-        notifications={notifications}
-        seenIds={['a', 'b']}
-        disableSeen
-      />,
-    )
-    expect(screen.queryByText('first message')).not.toBeInTheDocument()
-    expect(screen.queryByText('second message')).not.toBeInTheDocument()
     expect(screen.getByText('third message')).toBeInTheDocument()
   })
 
   it('renders the placeholder when the list is empty', () => {
-    render(<SystemNotifications notifications={[]} seenIds={[]} />)
-    expect(screen.getByText('No system notifications')).toBeInTheDocument()
-  })
-
-  it('renders the placeholder when disableSeen hides every notification', () => {
-    render(
-      <SystemNotifications
-        notifications={notifications}
-        seenIds={['a', 'b', 'c']}
-        disableSeen
-      />,
-    )
+    render(<SystemNotifications notifications={[]} />)
     expect(screen.getByText('No system notifications')).toBeInTheDocument()
   })
 
   it('renders nothing when disablePlaceholder is true and list is empty', () => {
     const {container} = render(
-      <SystemNotifications
-        notifications={[]}
-        seenIds={[]}
-        disablePlaceholder
-      />,
+      <SystemNotifications notifications={[]} disablePlaceholder />,
     )
     expect(container).toBeEmptyDOMElement()
   })
 
   it('wraps alerts in a labelled region', () => {
-    render(<SystemNotifications notifications={notifications} seenIds={[]} />)
+    render(<SystemNotifications notifications={notifications} />)
     expect(
       screen.getByRole('region', {name: 'System notifications'}),
     ).toBeInTheDocument()
   })
 
   it('does not render close buttons when onMarkAsSeen is omitted', () => {
-    render(<SystemNotifications notifications={notifications} seenIds={[]} />)
+    render(<SystemNotifications notifications={notifications} />)
     expect(
       screen.queryAllByRole('button', {name: /close/i}),
     ).toHaveLength(0)
@@ -90,7 +50,6 @@ describe('SystemNotifications', () => {
     render(
       <SystemNotifications
         notifications={notifications}
-        seenIds={[]}
         onMarkAsSeen={handleMarkAsSeen}
       />,
     )

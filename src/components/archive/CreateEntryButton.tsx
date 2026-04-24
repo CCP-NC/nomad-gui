@@ -74,10 +74,6 @@ const CreateEntryButton = memo(function CreateEntryDialog({
     }
   }, [isPending])
 
-  const handleStep = (step: number) => {
-    setActiveStep(step)
-  }
-
   const handleBack = () => {
     setActiveStep((step) => step - 1)
   }
@@ -88,7 +84,6 @@ const CreateEntryButton = memo(function CreateEntryDialog({
 
   const handleSchemaChange = useCallback((schema: EntrySchema) => {
     setSelectedEntrySchema(schema)
-    handleStep(1)
   }, [])
 
   const handleSchemaSelect = useCallback(
@@ -231,52 +226,54 @@ const CreateEntryButton = memo(function CreateEntryDialog({
         />
         <Divider />
         <DialogContent>
-          {activeStep === 0 && (
-            <>
-              <FormControl required fullWidth sx={{mb: 2}}>
-                <FormLabel>Selected schema</FormLabel>
-                <Box
+          <FormControl required fullWidth sx={{mb: 2}}>
+            <FormLabel>Selected schema</FormLabel>
+            <Box
+              sx={{
+                border: 1,
+                mt: 1,
+                borderColor: 'divider',
+                borderRadius: 1,
+                display: 'flex',
+                alignItems: 'center',
+                height: reorderableListItemHeight,
+              }}
+            >
+              {selectedEntrySchema ? (
+                <>
+                  <Box sx={{flex: 1, overflow: 'hidden'}}>
+                    <PinnedSchema
+                      id={selectedEntrySchema.id}
+                      title={selectedEntrySchema.name}
+                    />
+                  </Box>
+                  {activeStep === 0 && (
+                    <IconButton
+                      size='small'
+                      onClick={() => setSelectedEntrySchema(undefined)}
+                      aria-label='Clear selection'
+                    >
+                      <ClearIcon fontSize='small' />
+                    </IconButton>
+                  )}
+                </>
+              ) : (
+                <Typography
+                  variant='body2'
+                  color='text.secondary'
                   sx={{
-                    border: 1,
-                    mt: 1,
-                    borderColor: 'divider',
-                    borderRadius: 1,
-                    display: 'flex',
-                    alignItems: 'center',
-                    height: reorderableListItemHeight,
+                    px: 2,
+                    textAlign: 'center',
                   }}
                 >
-                  {selectedEntrySchema ? (
-                    <>
-                      <Box sx={{flex: 1, overflow: 'hidden'}}>
-                        <PinnedSchema
-                          id={selectedEntrySchema.id}
-                          title={selectedEntrySchema.name}
-                        />
-                      </Box>
-                      <IconButton
-                        size='small'
-                        onClick={() => setSelectedEntrySchema(undefined)}
-                        aria-label='Clear selection'
-                      >
-                        <ClearIcon fontSize='small' />
-                      </IconButton>
-                    </>
-                  ) : (
-                    <Typography
-                      variant='body2'
-                      color='text.secondary'
-                      sx={{
-                        px: 2,
-                        textAlign: 'center',
-                      }}
-                    >
-                      No schema selected
-                    </Typography>
-                  )}
-                </Box>
-              </FormControl>
-              <Grid container spacing={2} sx={{mb: 2}}>
+                  No schema selected
+                </Typography>
+              )}
+            </Box>
+          </FormControl>
+          {activeStep === 0 && (
+            <>
+              <Grid container columnSpacing={2}>
                 <Grid size={{xs: 12, md: 6}}>
                   <PinnedSchemas onSelect={handleSchemaSelect} />
                 </Grid>
@@ -327,8 +324,12 @@ const CreateEntryButton = memo(function CreateEntryDialog({
           {nextDisabled ? (
             <Button
               onClick={() => handleCreate()}
+              variant='contained'
               disabled={
-                !filename || filenameError || !selectedEntrySchema || isPending
+                !filename ||
+                !!filenameError ||
+                !selectedEntrySchema ||
+                isPending
               }
             >
               {isPending ? 'Creating...' : 'Create'}

@@ -110,7 +110,7 @@ export default function ProjectPage() {
   }, [process_status, projectId, client, api, currentFilesPath, search])
 
   return (
-    <Page variant={pageVariant} fullHeight>
+    <Page variant={pageVariant}>
       <PageHeader
         label='Project name'
         value={upload_name || projectId}

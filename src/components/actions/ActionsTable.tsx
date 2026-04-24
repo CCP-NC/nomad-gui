@@ -68,16 +68,15 @@ function ActionsTable({
     showGlobalFilter,
   }
 
-  const state: Partial<MRT_TableState<ActionSchema>> = {
-    globalFilter: globalFilter,
-  }
+  const state: Partial<MRT_TableState<ActionSchema>> | undefined =
+    globalFilter !== undefined ? {globalFilter} : undefined
 
   const table = useMaterialReactTable({
     ...defaultMRTOptions,
     columns,
     data: orderedSchemas,
     initialState,
-    state,
+    ...(state ? {state} : {}),
     getRowId: (row) => row.action_id,
     enableTopToolbar,
     enableRowActions: true,

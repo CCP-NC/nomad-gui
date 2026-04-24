@@ -74,7 +74,7 @@ describe('CreateActionButton', () => {
     render(<CreateActionButton />)
 
     await user.click(screen.getByRole('button', {name: 'Run action'}))
-    expect(screen.getByText('None selected')).toBeInTheDocument()
+    expect(screen.getByText('No action selected')).toBeInTheDocument()
     expect(screen.getByText('Select an action to run')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', {name: 'Select from table'}))

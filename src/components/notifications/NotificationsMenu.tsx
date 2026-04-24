@@ -1,5 +1,6 @@
 import {IconButton, Popover, Tab, Tabs} from '@mui/material'
 import {Theme} from '@mui/material/styles'
+import {Box} from '@mui/system'
 import {MouseEvent, SyntheticEvent, useState} from 'react'
 
 import {NotificationsIcon} from '../misc/icons'
@@ -19,7 +20,7 @@ const TAB_USER = 1
  * Intended to be mounted in the page breadcrumbs.
  */
 export function NotificationsMenu() {
-  const {allNotifications, seenIds} = useSystemNotifications()
+  const {allNotifications} = useSystemNotifications()
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null)
   const [tab, setTab] = useState(TAB_USER)
   const open = Boolean(anchorEl)
@@ -55,10 +56,9 @@ export function NotificationsMenu() {
         </Tabs>
         {tab === TAB_USER && <UserNotifications />}
         {tab === TAB_SYSTEM && (
-          <SystemNotifications
-            notifications={allNotifications}
-            seenIds={seenIds}
-          />
+          <Box sx={{p: 1}}>
+            <SystemNotifications notifications={allNotifications} />
+          </Box>
         )}
       </Popover>
     </>

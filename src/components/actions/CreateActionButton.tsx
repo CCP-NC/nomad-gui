@@ -10,7 +10,6 @@ import {
   Grid,
   IconButton,
   Link,
-  TextField,
   Typography,
 } from '@mui/material'
 import {useEffect, useState} from 'react'
@@ -103,7 +102,6 @@ function CreateActionButton({
   const [internalOpen, setInternalOpen] = useState(false)
   const open = controlledOpen ?? internalOpen
   const [activeStep, setActiveStep] = useState(0)
-  const [search, setSearch] = useState('')
   const [selectedAction, setSelectedAction] = useState<ActionSchema>()
   const [pinnedActionIdsRaw, setPinnedActionIds] =
     useUserStorage<string[]>('actions.pinned')
@@ -141,7 +139,6 @@ function CreateActionButton({
 
   const resetForm = () => {
     setActiveStep(0)
-    setSearch('')
     setSelectedAction(undefined)
   }
 
@@ -205,7 +202,7 @@ function CreateActionButton({
         </Link>
       </>,
       {
-      variant: 'success',
+        variant: 'success',
         duration: 9000,
       },
     )
@@ -285,12 +282,12 @@ function CreateActionButton({
                       color='text.secondary'
                       sx={{px: 2, textAlign: 'center'}}
                     >
-                      None selected
+                      No action selected
                     </Typography>
                   )}
                 </Box>
               </FormControl>
-              <Grid container spacing={2} sx={{mb: 2}}>
+              <Grid container columnSpacing={2}>
                 <Grid size={{xs: 12, md: 6}}>
                   <PinnedItems
                     items={pinnedActions}
@@ -331,23 +328,12 @@ function CreateActionButton({
                 icon={<ActionsIcon color='primary' />}
                 title='All Actions'
               />
-              <TextField
-                fullWidth
-                size='small'
-                sx={{mb: 2}}
-                placeholder='Search actions...'
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-              />
               {selectableSchemas && (
                 <ActionsTable
                   schemas={selectableSchemas}
                   pinnedActionIds={pinnedActionIds}
                   togglePinnedAction={togglePinnedAction}
-                  globalFilter={search}
                   onSelect={handleActionSelect}
-                  showGlobalFilter={false}
-                  enableTopToolbar={false}
                 />
               )}
             </>

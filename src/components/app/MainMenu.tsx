@@ -209,7 +209,7 @@ export default function MainMenu() {
     <MainMenuDrawer variant='permanent' open={false}>
       <List>
         <MainMenuItem label='Home' component={Link} to='/' sx={{px: 1.5}}>
-          <Logo />
+          <Logo respectColorMode={false} />
         </MainMenuItem>
       </List>
       <Divider />
