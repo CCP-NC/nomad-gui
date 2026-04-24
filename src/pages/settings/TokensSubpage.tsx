@@ -314,14 +314,6 @@ export default function TokensSubpage() {
   }
 
   const renderSummaryFilterChips = () => (
-    // <Stack
-    //   direction='row'
-    //   spacing={1}
-    //   alignItems='center'
-    //   flexWrap='wrap'
-    //   useFlexGap
-    //   sx={{rowGap: 1}}
-    // >
     <>
       <SummaryFilterChip
         label='All'
