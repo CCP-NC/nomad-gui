@@ -1,6 +1,6 @@
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {Outlet, useParams, useSearch} from '@tanstack/react-router'
-import {useCallback, useEffect, useState} from 'react'
+import {useCallback, useMemo, useState} from 'react'
 
 import {getEntryQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
@@ -30,36 +30,32 @@ export default function EntryPage() {
   const connectivityPath = `${basePath}/connectivity`
   const {pageVariant} = useSelect()
   const layouts = useLayouts()
-  const [entryContextData, setEntryContextData] = useState<EntryContextProps>()
+  const [selectedLayoutId, setSelectedLayoutId] = useState<string>()
+  const setLayout = useCallback((id: string) => setSelectedLayoutId(id), [])
 
-  // For setting the layout value
-  const setLayout = useCallback((id: string) => {
-    setEntryContextData((old) => {
-      if (!old) return old
-      const newLayout = old.matchingLayouts.find((layout) => layout.id === id)
-      if (!newLayout) return old
-      return {
-        ...old,
-        layout: newLayout,
-      }
-    })
-  }, [])
+  const matchingLayouts = useMemo(
+    () => getMatchingLayouts(layouts, data),
+    [layouts, data],
+  )
 
-  useEffect(() => {
-    const matchingLayouts = getMatchingLayouts(layouts, data)
-    setEntryContextData({
+  const currentLayout = useMemo(() => {
+    const selected = selectedLayoutId
+      ? matchingLayouts.find((layout) => layout.id === selectedLayoutId)
+      : undefined
+    return selected ?? matchingLayouts[0]
+  }, [matchingLayouts, selectedLayoutId])
+
+  const entryContextData = useMemo<EntryContextProps>(
+    () => ({
       index: data,
-      layout: matchingLayouts[0],
-      matchingLayouts: matchingLayouts,
+      layout: currentLayout,
+      matchingLayouts,
       setLayout,
-      layouts: layouts,
+      layouts,
       preview: preview as boolean,
-    })
-  }, [layouts, setLayout, preview, data])
-
-  // The page is only rendered once we have the entry context data. As this is a fast
-  // operation, we don't need loading screens etc.
-  if (!entryContextData) return null
+    }),
+    [data, currentLayout, matchingLayouts, setLayout, layouts, preview],
+  )
 
   return (
     <Page variant={pageVariant}>

@@ -9,6 +9,7 @@ import {
   FormLabel,
   Grid,
   IconButton,
+  InputAdornment,
   Typography,
 } from '@mui/material'
 import {useNavigate} from '@tanstack/react-router'
@@ -34,9 +35,11 @@ import EntrySchemaTable from './EntrySchemaTable'
 const CreateEntryButton = memo(function CreateEntryDialog({
   projectId,
   disabled,
+  path,
 }: {
   projectId: string
   disabled: boolean
+  path?: string
 }) {
   const {data: allEntrySchemas, isLoading} = useEntrySchemas()
   const navigate = useNavigate()
@@ -145,6 +148,7 @@ const CreateEntryButton = memo(function CreateEntryDialog({
       try {
         const entryId = await createEntry({
           projectId,
+          path,
           filename: targetFilename,
           m_def: selectedEntrySchema.id,
         })
@@ -171,6 +175,7 @@ const CreateEntryButton = memo(function CreateEntryDialog({
       createEntry,
       addRecentSchema,
       projectId,
+      path,
       handleClose,
       navigate,
     ],
@@ -219,7 +224,9 @@ const CreateEntryButton = memo(function CreateEntryDialog({
           subtitle={
             activeStep === 0
               ? 'Select the schema for this entry. The schema defines the structure of the data.'
-              : 'Enter a filename for your entry. The entry will be saved in the current project.'
+              : path
+                ? `Enter a filename for your entry. The entry will be saved in "${path}".`
+                : 'Enter a filename for your entry. The entry will be saved in the current project.'
           }
           step={activeStep + 1}
           nSteps={nSteps}
@@ -309,6 +316,11 @@ const CreateEntryButton = memo(function CreateEntryDialog({
                 inputProps={{
                   autoFocus: true,
                   onKeyDown: handleFilenameKeyDown,
+                  endAdornment: (
+                    <InputAdornment position='end'>
+                      .archive.json
+                    </InputAdornment>
+                  ),
                 }}
               />
             </Value>

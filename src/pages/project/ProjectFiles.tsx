@@ -5,6 +5,7 @@ import {Link} from '@tanstack/react-router'
 
 import {getProjectFilesQuery, getProjectQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
+import CreateEntryButton from '../../components/archive/CreateEntryButton'
 import FilePreview from '../../components/fileviewer/FilePreview'
 import {FileIcon, FileTreeIcon, GoToIcon} from '../../components/misc/icons'
 import FilesTree from '../../components/page/FilesTree'
@@ -104,9 +105,11 @@ const PrimaryActions = () => {
             disabled={!canWrite}
             onSuccess={() => loadFolderChildren(path, undefined, true)}
           />
-          <Button variant='contained' disabled={!canWrite} color='primary'>
-            New Entry
-          </Button>
+          <CreateEntryButton
+            projectId={projectId}
+            disabled={!canWrite}
+            path={path}
+          />
         </>
       )}
       {files?.entry && (

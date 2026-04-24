@@ -102,7 +102,9 @@ export default function ProjectFilesTable({
   const [rowToRename, setRowToRename] = useState<ProjectFileRow | null>(null)
   const [isLoading] = useIsApiLoading()
   const parentPath =
-    path.length > 0 ? path.split('/').slice(0, -1).join('/') || '..' : undefined
+    path.length > 0
+      ? `/projects/${projectId}/files/${path.split('/').slice(0, -1).join('/')}`
+      : undefined
   const {isPage, entity, navigateToEntry} = useSelect()
   const rawFileUrl = getRawFileUrl(path)
   const [uploadProgress, setUploadProgress] = useState<number | null>(null)
