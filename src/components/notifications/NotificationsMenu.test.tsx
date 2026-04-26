@@ -2,12 +2,12 @@ import {fireEvent, render, screen, within} from '@testing-library/react'
 import {ReactElement, act} from 'react'
 import {beforeEach, describe, expect, it} from 'vitest'
 
-import {UserStorageProvider} from '../userStorage/UserStorageProvider'
+import {LocalStorageProvider} from '../localStorage/LocalStorageProvider'
 import {NotificationsMenu} from './NotificationsMenu'
 import {systemNotifications} from './useSystemNotifications'
 
 function renderWithStorage(ui: ReactElement) {
-  return render(<UserStorageProvider>{ui}</UserStorageProvider>)
+  return render(<LocalStorageProvider>{ui}</LocalStorageProvider>)
 }
 
 beforeEach(() => {
@@ -40,9 +40,7 @@ describe('NotificationsMenu', () => {
     renderWithStorage(<NotificationsMenu />)
     act(() => fireEvent.click(screen.getByRole('button')))
     act(() =>
-      fireEvent.click(
-        screen.getByRole('tab', {name: 'System notifications'}),
-      ),
+      fireEvent.click(screen.getByRole('tab', {name: 'System notifications'})),
     )
 
     expect(
@@ -68,9 +66,7 @@ describe('NotificationsMenu', () => {
     renderWithStorage(<NotificationsMenu />)
     act(() => fireEvent.click(screen.getByRole('button')))
     act(() =>
-      fireEvent.click(
-        screen.getByRole('tab', {name: 'System notifications'}),
-      ),
+      fireEvent.click(screen.getByRole('tab', {name: 'System notifications'})),
     )
 
     const region = screen.getByRole('region', {name: 'System notifications'})
@@ -83,9 +79,7 @@ describe('NotificationsMenu', () => {
     renderWithStorage(<NotificationsMenu />)
     act(() => fireEvent.click(screen.getByRole('button')))
     act(() =>
-      fireEvent.click(
-        screen.getByRole('tab', {name: 'System notifications'}),
-      ),
+      fireEvent.click(screen.getByRole('tab', {name: 'System notifications'})),
     )
 
     const region = screen.getByRole('region', {name: 'System notifications'})

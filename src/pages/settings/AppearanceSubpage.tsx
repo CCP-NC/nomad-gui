@@ -8,12 +8,12 @@ import {
   RadioGroup,
 } from '@mui/material'
 
+import {useLocalStorage} from '../../components/localStorage/useLocalStorage'
 import {PageActions} from '../../components/page/PageActions'
-import {useUserStorage} from '../../components/userStorage/useUserStorage'
 
 export default function AppearanceSubpage() {
   const [storedMode, setStoredMode, resetStoredMode] =
-    useUserStorage<string>('appearance.theme')
+    useLocalStorage<string>('appearance.theme')
 
   const handleChange = (_: React.ChangeEvent, value: string) => {
     if (value === 'system') {

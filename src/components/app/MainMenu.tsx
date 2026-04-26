@@ -26,8 +26,8 @@ import {
   ProjectIcon,
   ToggleColorModeIcon,
 } from '../misc/icons'
+import {useLocalStorage} from '../localStorage/useLocalStorage'
 import {Logo} from '../theme/Theme'
-import {useUserStorage} from '../userStorage/useUserStorage'
 import {LoginMainMenuItem} from './LoginMainMenuItem'
 
 const mixin = (theme: Theme): CSSObject => ({
@@ -184,7 +184,8 @@ export const MainMenuItem = React.forwardRef<HTMLElement, MainMenuItemProps>(
 
 export default function MainMenu() {
   const location = useLocation()
-  const [storedMode, setStoredMode] = useUserStorage<string>('appearance.theme')
+  const [storedMode, setStoredMode] =
+    useLocalStorage<string>('appearance.theme')
   const handleToggleColorMode = useCallback(() => {
     const current = storedMode ?? 'light'
     setStoredMode(current === 'light' ? 'dark' : 'light')

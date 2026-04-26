@@ -22,9 +22,9 @@ export type PinnedPage = {
 /**
  * Manage a list of pinned item IDs in user storage.
  *
- * Returns `[pinnedIds, togglePin]` where `pinnedIds` is always a
- * (possibly empty) string array and `togglePin(id)` adds or removes
- * the given id.
+ * Returns `[pinnedItems, togglePin, setItems, enabled]`. When the user
+ * is not signed in, `pinnedItems` is an empty array, the mutators are
+ * no-ops, and `enabled` is `false`.
  *
  * @param path - The storage path for the pinned items
  */
@@ -34,10 +34,11 @@ export function useUserStoragePinned<T extends {id: string} = PinnedPage>(
   pinnedItems: T[],
   togglePin: (pinnedItem: T) => void,
   setItems: (items: T[]) => void,
+  enabled: boolean,
 ] {
   'use no memo'
 
-  const [raw, set] = useUserStorage<T[]>(path)
+  const [raw, set, , enabled] = useUserStorage<T[]>(path)
   const pinnedItems = useMemo(() => (raw ?? []) as T[], [raw])
 
   const togglePin = useCallback(
@@ -65,5 +66,5 @@ export function useUserStoragePinned<T extends {id: string} = PinnedPage>(
     [set],
   )
 
-  return [pinnedItems, togglePin, setItems]
+  return [pinnedItems, togglePin, setItems, enabled]
 }

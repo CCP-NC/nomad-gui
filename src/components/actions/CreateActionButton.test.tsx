@@ -30,7 +30,8 @@ vi.mock('../../hooks/useActions', () => ({
 }))
 
 vi.mock('../userStorage/useUserStorage', () => ({
-  useUserStorage: () => [[], vi.fn()],
+  useUserStorage: () => [[], vi.fn(), vi.fn(), true],
+  useUserStorageEnabled: () => true,
 }))
 
 vi.mock('../userStorage/useUserStorageRecent', () => ({
@@ -39,6 +40,7 @@ vi.mock('../userStorage/useUserStorageRecent', () => ({
     add: vi.fn(),
     remove: vi.fn(),
     reset: vi.fn(),
+    enabled: true,
   }),
 }))
 

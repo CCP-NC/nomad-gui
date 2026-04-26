@@ -23,6 +23,7 @@ import {
   StopIcon,
 } from '../misc/icons'
 import {RecentItemProps} from '../navigation/RecentItems'
+import {useUserStorageEnabled} from '../userStorage/useUserStorage'
 import useRecent from '../userStorage/useUserStorageRecent'
 
 export function ToolDescriptionAction({tool}: {tool: Tool}) {
@@ -179,16 +180,28 @@ export function ToolPinAction({
   pinned?: boolean
   onPin?: () => void
 }) {
+  const enabled = useUserStorageEnabled()
   return (
-    <Tooltip title={pinned ? 'Unpin tool' : 'Pin tool'}>
-      <IconButton
-        size='small'
-        aria-label='pin'
-        color={pinned ? 'primary' : 'default'}
-        onClick={() => onPin?.()}
-      >
-        <PinIcon />
-      </IconButton>
+    <Tooltip
+      title={
+        enabled
+          ? pinned
+            ? 'Unpin tool'
+            : 'Pin tool'
+          : 'Sign in to pin tools'
+      }
+    >
+      <span>
+        <IconButton
+          size='small'
+          aria-label='pin'
+          disabled={!enabled}
+          color={pinned ? 'primary' : 'default'}
+          onClick={() => onPin?.()}
+        >
+          <PinIcon />
+        </IconButton>
+      </span>
     </Tooltip>
   )
 }

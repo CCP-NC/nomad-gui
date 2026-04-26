@@ -2,7 +2,7 @@ import {Link} from '@mui/material'
 import {useCallback, useMemo} from 'react'
 
 import config from '../../config'
-import {useUserStorage} from '../userStorage/useUserStorage'
+import {useLocalStorage} from '../localStorage/useLocalStorage'
 import {SystemNotificationItem} from './SystemNotification'
 
 const termsOfServiceURL = config?.oasis?.terms_of_service_url
@@ -58,7 +58,7 @@ export function useSystemNotifications(): {
   seenIds: string[]
   markAsSeen: (id: string) => void
 } {
-  const [seen, setSeen] = useUserStorage<string[]>('system_notifications.seen')
+  const [seen, setSeen] = useLocalStorage<string[]>('system_notifications.seen')
 
   const seenIds = useMemo(() => seen ?? [], [seen])
 

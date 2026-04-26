@@ -12,12 +12,14 @@ import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
 import {PageHeader} from '../../components/page/PageHeader'
+import {useUserStorageEnabled} from '../../components/userStorage/useUserStorage'
 import {useUserStoragePinned} from '../../components/userStorage/useUserStoragePinned'
 import AppsTable from './AppsTable'
 
 const AppsPage = memo(function AppsPage() {
   const api = useApi()
   const {data, isPending, error} = useSuspenseQuery(getAppsQuery(api))
+  const storageEnabled = useUserStorageEnabled()
   const [pinnedApps, togglePinnedApp] =
     useUserStoragePinned<PinnedAppProps>('apps.pinned')
 
@@ -38,14 +40,16 @@ const AppsPage = memo(function AppsPage() {
           <>
             {error && <Alert severity='error'>{error.message}</Alert>}
 
-            <Grid container rowSpacing={0} columnSpacing={2}>
-              <Grid size={{xs: 12, md: 6}}>
-                <PinnedApps />
+            {storageEnabled && (
+              <Grid container rowSpacing={0} columnSpacing={2}>
+                <Grid size={{xs: 12, md: 6}}>
+                  <PinnedApps />
+                </Grid>
+                <Grid size={{xs: 12, md: 6}}>
+                  <RecentApps />
+                </Grid>
               </Grid>
-              <Grid size={{xs: 12, md: 6}}>
-                <RecentApps />
-              </Grid>
-            </Grid>
+            )}
 
             <PageActions icon={<AppIcon color='primary' />} title='All Apps' />
             <AppsTable

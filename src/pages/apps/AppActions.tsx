@@ -12,6 +12,7 @@ import {useToggle} from 'react-use'
 import JsonViewer from '../../components/fileviewer/JsonViewer'
 import Markdown from '../../components/markdown/Markdown'
 import {DevIcon, HelpIcon, PinIcon} from '../../components/misc/icons'
+import {useUserStorageEnabled} from '../../components/userStorage/useUserStorage'
 import {App} from '../../models/configModels'
 
 export function AppConfigAction({app}: {app: App}) {
@@ -84,16 +85,28 @@ export function AppPinAction({
   pinned?: boolean
   onPin?: () => void
 }) {
+  const enabled = useUserStorageEnabled()
   return (
-    <Tooltip title={pinned ? 'Unpin app' : 'Pin app'}>
-      <IconButton
-        size='small'
-        aria-label='pin'
-        color={pinned ? 'primary' : 'default'}
-        onClick={() => onPin?.()}
-      >
-        <PinIcon />
-      </IconButton>
+    <Tooltip
+      title={
+        enabled
+          ? pinned
+            ? 'Unpin app'
+            : 'Pin app'
+          : 'Sign in to pin apps'
+      }
+    >
+      <span>
+        <IconButton
+          size='small'
+          aria-label='pin'
+          disabled={!enabled}
+          color={pinned ? 'primary' : 'default'}
+          onClick={() => onPin?.()}
+        >
+          <PinIcon />
+        </IconButton>
+      </span>
     </Tooltip>
   )
 }

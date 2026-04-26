@@ -11,6 +11,7 @@ import {type EntrySchema} from '../../hooks/useEntrySchemas'
 import {PinIcon} from '../misc/icons'
 import {PinnedSchemaProps} from '../schemas/PinnedSchema'
 import {getDefaultMRTOptions} from '../table/tableOptions'
+import {useUserStorageEnabled} from '../userStorage/useUserStorage'
 
 export type EntrySchemaTableProps = {
   schemas: Array<EntrySchema>
@@ -26,6 +27,7 @@ function EntrySchemaTable({
   togglePinnedSchema,
   onSelect,
 }: EntrySchemaTableProps) {
+  const storageEnabled = useUserStorageEnabled()
   const defaultMRTOptions = getDefaultMRTOptions<EntrySchema>()
   const columnHelper = useMemo(() => createMRTColumnHelper<EntrySchema>(), [])
   const columns = useMemo(
@@ -70,18 +72,29 @@ function EntrySchemaTable({
     renderRowActions: ({row}) => {
       const isPinned = pinnedSchemas?.find((schema) => schema.id === row.id)
       return (
-        <Tooltip title={isPinned ? 'Unpin schema' : 'Pin schema'}>
-          <IconButton
-            size='small'
-            aria-label='pin'
-            color={isPinned ? 'primary' : 'default'}
-            onClick={(e: React.MouseEvent) => {
-              e.stopPropagation()
-              togglePinnedSchema?.({id: row.id, title: row.original.name})
-            }}
-          >
-            <PinIcon />
-          </IconButton>
+        <Tooltip
+          title={
+            storageEnabled
+              ? isPinned
+                ? 'Unpin schema'
+                : 'Pin schema'
+              : 'Sign in to pin schemas'
+          }
+        >
+          <span>
+            <IconButton
+              size='small'
+              aria-label='pin'
+              disabled={!storageEnabled}
+              color={isPinned ? 'primary' : 'default'}
+              onClick={(e: React.MouseEvent) => {
+                e.stopPropagation()
+                togglePinnedSchema?.({id: row.id, title: row.original.name})
+              }}
+            >
+              <PinIcon />
+            </IconButton>
+          </span>
         </Tooltip>
       )
     },

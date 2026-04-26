@@ -5,11 +5,16 @@ import {useUserStorage} from './useUserStorage'
 function useSortedStorage<T>(
   path: string,
   compareFn: (a: T[keyof T], b: T[keyof T]) => number,
-): [value: T, set: (value: T | ((value: T) => T)) => void, reset: () => void] {
-  const [storage, setStorage, reset] = useUserStorage<T>(path)
+): [
+  value: T | undefined,
+  set: (value: T | ((value: T | undefined) => T)) => void,
+  reset: () => void,
+  enabled: boolean,
+] {
+  const [storage, setStorage, reset, enabled] = useUserStorage<T>(path)
 
   const set = useCallback(
-    (value: T | ((value: T) => T)) => {
+    (value: T | ((value: T | undefined) => T)) => {
       const update = (value: T) => {
         const storageList = Object.entries(value as object)
         storageList.sort((a, b) => compareFn(a[1], b[1]))
@@ -18,13 +23,15 @@ function useSortedStorage<T>(
       if (typeof value !== 'function') {
         setStorage(update(value))
       } else {
-        setStorage((prev) => update((value as (value: T) => T)(prev)))
+        setStorage((prev) =>
+          update((value as (value: T | undefined) => T)(prev)),
+        )
       }
     },
     [setStorage, compareFn],
   )
 
-  return [storage, set, reset]
+  return [storage, set, reset, enabled]
 }
 
 type WithTime<T> = {
@@ -45,10 +52,13 @@ export default function useUserStorageRecent<T>(
   recent: T[]
   remove: (key: string) => void
   reset: () => void
+  enabled: boolean
 } {
   'use no memo'
 
-  const [recentStorage, setStorage, reset] = useSortedStorage<WithTime<T>>(
+  const [recentStorage, setStorage, reset, enabled] = useSortedStorage<
+    WithTime<T>
+  >(
     path,
     useCallback((a, b) => b.timestamp - a.timestamp, []),
   )
@@ -67,7 +77,7 @@ export default function useUserStorageRecent<T>(
       const timestamp = currentDate.getTime()
       const newAct = {timestamp: timestamp, value: value}
       setStorage((recentStorage) => {
-        const updated = {...recentStorage, [itemKey]: newAct}
+        const updated = {...(recentStorage ?? {}), [itemKey]: newAct}
         const entries = Object.entries(updated)
         if (entries.length > MAX_RECENT_ITEMS) {
           entries.sort(([, a], [, b]) => b.timestamp - a.timestamp)
@@ -84,10 +94,11 @@ export default function useUserStorageRecent<T>(
   const remove = useCallback(
     (key: string) => {
       setStorage((recentStorage) => {
-        if (key in recentStorage) {
-          delete recentStorage[key]
+        const next = {...(recentStorage ?? {})}
+        if (key in next) {
+          delete next[key]
         }
-        return recentStorage
+        return next
       })
     },
     [setStorage],
@@ -99,5 +110,5 @@ export default function useUserStorageRecent<T>(
     }
   }, [add, append])
 
-  return {add, recent, remove, reset}
+  return {add, recent, remove, reset, enabled}
 }

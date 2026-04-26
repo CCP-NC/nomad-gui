@@ -11,6 +11,7 @@ import '../node_modules/react-resizable/css/styles.css'
 import {ApiProvider} from './api/ApiProvider'
 import {queryClient} from './api/queryClient'
 import DevTools from './components/devTools/DevTools'
+import {LocalStorageProvider} from './components/localStorage/LocalStorageProvider'
 import Router from './components/routing/Router'
 import SnackBar from './components/snackbar/Snackbar'
 import SnackbarProvider from './components/snackbar/SnackbarProvider'
@@ -30,26 +31,28 @@ root.render(
   <LocalizationProvider dateAdapter={AdapterDateFns}>
     <QueryClientProvider client={queryClient}>
       <Provider>
-        <UserStorageProvider>
-          <Theme>
-            <SnackbarProvider>
-              <AuthProviderOIDC>
-                <AuthProvider>
-                  <ApiProvider>
-                    <UnitProvider>
-                      <DevTools enabled>
-                        <NorthToolsProvider>
-                          <Router />
-                          <SnackBar />
-                        </NorthToolsProvider>
-                      </DevTools>
-                    </UnitProvider>
-                  </ApiProvider>
-                </AuthProvider>
-              </AuthProviderOIDC>
-            </SnackbarProvider>
-          </Theme>
-        </UserStorageProvider>
+        <LocalStorageProvider>
+          <AuthProviderOIDC>
+            <AuthProvider>
+              <UserStorageProvider>
+                <Theme>
+                  <SnackbarProvider>
+                    <ApiProvider>
+                      <UnitProvider>
+                        <DevTools enabled>
+                          <NorthToolsProvider>
+                            <Router />
+                            <SnackBar />
+                          </NorthToolsProvider>
+                        </DevTools>
+                      </UnitProvider>
+                    </ApiProvider>
+                  </SnackbarProvider>
+                </Theme>
+              </UserStorageProvider>
+            </AuthProvider>
+          </AuthProviderOIDC>
+        </LocalStorageProvider>
       </Provider>
     </QueryClientProvider>
   </LocalizationProvider>,

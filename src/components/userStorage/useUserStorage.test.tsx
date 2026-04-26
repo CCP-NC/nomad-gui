@@ -1,12 +1,17 @@
 import {act, renderHook} from '@testing-library/react'
 import {ReactNode} from 'react'
 
+import {MockAuthProvider, TEST_STORAGE_KEY} from './testUtils'
 import {UserStorageProvider} from './UserStorageProvider'
 import {Preferences} from './schema'
 import {useUserStorage} from './useUserStorage'
 
 function wrapper({children}: {children: ReactNode}) {
-  return <UserStorageProvider>{children}</UserStorageProvider>
+  return (
+    <MockAuthProvider>
+      <UserStorageProvider>{children}</UserStorageProvider>
+    </MockAuthProvider>
+  )
 }
 
 beforeEach(() => {
@@ -19,6 +24,7 @@ describe('useUserStorage', () => {
       wrapper,
     })
     expect(result.current[0]).toBeUndefined()
+    expect(result.current[3]).toBe(true)
   })
 
   it('writes and reads a value', () => {
@@ -57,21 +63,19 @@ describe('useUserStorage', () => {
     expect(result.current[0]).toBeUndefined()
   })
 
-  it('set persists to localStorage', () => {
+  it('set persists to localStorage under a per-user key', () => {
     const {result} = renderHook(() => useUserStorage<string>('theme'), {
       wrapper,
     })
     act(() => result.current[1]('light'))
     expect(result.current[0]).toBe('light')
-    const stored = JSON.parse(
-      localStorage.getItem('nomad-user-storage') || '{}',
-    )
+    const stored = JSON.parse(localStorage.getItem(TEST_STORAGE_KEY) || '{}')
     expect(stored.theme).toBe('light')
   })
 
   it('loads from localStorage on mount', () => {
     const prefs: Preferences = {'pinned-apps': ['a', 'b']}
-    localStorage.setItem('nomad-user-storage', JSON.stringify(prefs))
+    localStorage.setItem(TEST_STORAGE_KEY, JSON.stringify(prefs))
 
     const {result} = renderHook(() => useUserStorage<string[]>('pinned-apps'), {
       wrapper,
@@ -92,5 +96,21 @@ describe('useUserStorage', () => {
 
     expect(result.current.globalVal[0]).toBe('global-value')
     expect(result.current.projectVal[0]).toBe('project-value')
+  })
+
+  it('returns undefined and ignores writes when no user is signed in', () => {
+    function unauthenticatedWrapper({children}: {children: ReactNode}) {
+      return <UserStorageProvider>{children}</UserStorageProvider>
+    }
+
+    const {result} = renderHook(() => useUserStorage<string>('theme'), {
+      wrapper: unauthenticatedWrapper,
+    })
+    expect(result.current[0]).toBeUndefined()
+    expect(result.current[3]).toBe(false)
+
+    act(() => result.current[1]('dark'))
+    expect(result.current[0]).toBeUndefined()
+    expect(localStorage.length).toBe(0)
   })
 })

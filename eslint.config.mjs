@@ -97,6 +97,8 @@ export default defineConfig([
   {
     files: [
       'src/components/values/containers/ContainerControl.tsx',
+      'src/components/localStorage/LocalStorageProvider.tsx',
+      'src/components/localStorage/useLocalStorage.ts',
       'src/components/userStorage/UserStorageProvider.tsx',
       'src/components/userStorage/useUserStorage.ts',
       'src/components/userStorage/useUserStoragePinned.ts',

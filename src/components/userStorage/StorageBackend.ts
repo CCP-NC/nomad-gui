@@ -20,13 +20,21 @@ export interface PreferencesStorage {
   save(): void
 }
 
-const DEFAULT_STORAGE_KEY = 'nomad-user-storage'
+const USER_STORAGE_KEY_PREFIX = 'nomad-user-storage'
+
+/** Browser-wide preferences shared across users on this device. */
+export const LOCAL_STORAGE_KEY = 'nomad-local-storage'
+
+/** Build the per-user storage key. */
+export function getUserStorageKey(userId: string): string {
+  return `${USER_STORAGE_KEY_PREFIX}:${userId.substring(0, 8)}`
+}
 
 export class LocalStorageBackend implements PreferencesStorage {
   private key: string
   private data: Preferences
 
-  constructor(key = DEFAULT_STORAGE_KEY) {
+  constructor(key: string) {
     this.key = key
     this.data = {}
   }

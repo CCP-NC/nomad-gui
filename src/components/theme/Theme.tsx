@@ -10,9 +10,9 @@ import React, {ReactNode, useMemo} from 'react'
 
 import {getLogoUrl} from '../../assets/utils'
 import {SxProps} from '../../utils/types'
+import {useLocalStorage} from '../localStorage/useLocalStorage'
 import {NavAboutProps} from '../navigation/NavAbout'
 import {NavItemProps} from '../navigation/NavItem'
-import {useUserStorage} from '../userStorage/useUserStorage'
 import {darkTheme, lightTheme} from './themeOptions'
 
 type Theme = Omit<MuiTheme, 'components'>
@@ -68,7 +68,7 @@ export function Logo({
   sx = {},
   respectColorMode = true,
 }: {size?: number; respectColorMode?: boolean} & SxProps) {
-  const [storedMode] = useUserStorage<string>('appearance.theme')
+  const [storedMode] = useLocalStorage<string>('appearance.theme')
   const colorMode = storedMode ?? 'light'
   return (
     <Box
@@ -99,7 +99,7 @@ export default function Theme({children}: {children?: ReactNode}) {
   const systemSettingsColorMode = useMediaQuery('(prefers-color-scheme: light)')
     ? 'light'
     : 'dark'
-  const [storedMode] = useUserStorage<string>('appearance.theme')
+  const [storedMode] = useLocalStorage<string>('appearance.theme')
   const mode = (storedMode as PaletteMode) ?? systemSettingsColorMode
 
   const theme = useMemo(() => {

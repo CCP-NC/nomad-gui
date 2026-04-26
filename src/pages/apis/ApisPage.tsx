@@ -9,6 +9,7 @@ import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
 import {PageHeader} from '../../components/page/PageHeader'
+import {useUserStorageEnabled} from '../../components/userStorage/useUserStorage'
 import {useUserStoragePinned} from '../../components/userStorage/useUserStoragePinned'
 import {useInfo} from '../../hooks/useInfo'
 import {APIEntryPoint} from '../../models/configModels'
@@ -33,6 +34,7 @@ const ApisPage = memo(function ApisPage() {
         }, {})
     )
   }, [info])
+  const storageEnabled = useUserStorageEnabled()
   const [pinnedApis, togglePinnedApi] =
     useUserStoragePinned<PinnedApiProps>('apis.pinned')
 
@@ -49,14 +51,16 @@ const ApisPage = memo(function ApisPage() {
         subtitle='APIs allow you to access and interact with NOMAD data programmatically. Here you can find all the APIs available in this NOMAD instance.'
       />
       <PageContent>
-        <Grid container rowSpacing={0} columnSpacing={2}>
-          <Grid size={{xs: 12, md: 6}}>
-            <PinnedApis />
+        {storageEnabled && (
+          <Grid container rowSpacing={0} columnSpacing={2}>
+            <Grid size={{xs: 12, md: 6}}>
+              <PinnedApis />
+            </Grid>
+            <Grid size={{xs: 12, md: 6}}>
+              <RecentApis />
+            </Grid>
           </Grid>
-          <Grid size={{xs: 12, md: 6}}>
-            <RecentApis />
-          </Grid>
-        </Grid>
+        )}
 
         <PageActions icon={<ApiIcon color='primary' />} title='All APIs' />
         <ApisTable

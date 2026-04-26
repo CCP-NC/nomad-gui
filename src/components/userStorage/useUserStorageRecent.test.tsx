@@ -2,11 +2,16 @@ import {act, renderHook} from '@testing-library/react'
 import {ReactNode} from 'react'
 import {vi} from 'vitest'
 
+import {MockAuthProvider} from './testUtils'
 import {UserStorageProvider} from './UserStorageProvider'
 import useRecent from './useUserStorageRecent'
 
 function wrapper({children}: {children: ReactNode}) {
-  return <UserStorageProvider>{children}</UserStorageProvider>
+  return (
+    <MockAuthProvider>
+      <UserStorageProvider>{children}</UserStorageProvider>
+    </MockAuthProvider>
+  )
 }
 
 beforeEach(() => {
@@ -18,6 +23,7 @@ describe('useUserStorageRecent', () => {
   it('returns empty array when no items added', () => {
     const {result} = renderHook(() => useRecent<string>('recent', 5), {wrapper})
     expect(result.current.recent).toEqual([])
+    expect(result.current.enabled).toBe(true)
   })
 
   it('adds an item and retrieves it', () => {
@@ -190,5 +196,21 @@ describe('useUserStorageRecent', () => {
     })
 
     expect(result.current.recent).toEqual(['first', 'third', 'second'])
+  })
+
+  it('returns disabled state and ignores writes when not signed in', () => {
+    function unauthenticatedWrapper({children}: {children: ReactNode}) {
+      return <UserStorageProvider>{children}</UserStorageProvider>
+    }
+
+    const {result} = renderHook(() => useRecent<string>('recent', 5), {
+      wrapper: unauthenticatedWrapper,
+    })
+    expect(result.current.recent).toEqual([])
+    expect(result.current.enabled).toBe(false)
+
+    act(() => result.current.add('a', 'first'))
+    expect(result.current.recent).toEqual([])
+    expect(localStorage.length).toBe(0)
   })
 })

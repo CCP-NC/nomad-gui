@@ -1,11 +1,16 @@
 import {act, renderHook} from '@testing-library/react'
 import {ReactNode} from 'react'
 
+import {MockAuthProvider, TEST_STORAGE_KEY} from './testUtils'
 import {UserStorageProvider} from './UserStorageProvider'
 import {PinnedPage, useUserStoragePinned} from './useUserStoragePinned'
 
 function wrapper({children}: {children: ReactNode}) {
-  return <UserStorageProvider>{children}</UserStorageProvider>
+  return (
+    <MockAuthProvider>
+      <UserStorageProvider>{children}</UserStorageProvider>
+    </MockAuthProvider>
+  )
 }
 
 function makePinnedPage(id: string): PinnedPage {
@@ -22,6 +27,7 @@ describe('useUserStoragePinned', () => {
       wrapper,
     })
     expect(result.current[0]).toEqual([])
+    expect(result.current[3]).toBe(true)
   })
 
   it('adds an item when toggling unpinned id', () => {
@@ -59,15 +65,29 @@ describe('useUserStoragePinned', () => {
     expect(result.current[0]).toEqual([a, c])
   })
 
-  it('persists to localStorage', () => {
+  it('persists to localStorage under a per-user key', () => {
     const {result} = renderHook(() => useUserStoragePinned('pinned'), {
       wrapper,
     })
     const item = makePinnedPage('x')
     act(() => result.current[1](item))
-    const stored = JSON.parse(
-      localStorage.getItem('nomad-user-storage') || '{}',
-    )
+    const stored = JSON.parse(localStorage.getItem(TEST_STORAGE_KEY) || '{}')
     expect(stored.pinned).toEqual([item])
+  })
+
+  it('returns disabled state and ignores toggles when not signed in', () => {
+    function unauthenticatedWrapper({children}: {children: ReactNode}) {
+      return <UserStorageProvider>{children}</UserStorageProvider>
+    }
+
+    const {result} = renderHook(() => useUserStoragePinned('pinned'), {
+      wrapper: unauthenticatedWrapper,
+    })
+    expect(result.current[0]).toEqual([])
+    expect(result.current[3]).toBe(false)
+
+    act(() => result.current[1](makePinnedPage('x')))
+    expect(result.current[0]).toEqual([])
+    expect(localStorage.length).toBe(0)
   })
 })

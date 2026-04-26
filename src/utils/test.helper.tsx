@@ -11,6 +11,8 @@ import {Provider} from 'jotai'
 import React, {ReactElement, ReactNode, useMemo} from 'react'
 import {vi} from 'vitest'
 
+import {LocalStorageProvider} from '../components/localStorage/LocalStorageProvider'
+import {MockAuthProvider} from '../components/userStorage/testUtils'
 import {UserStorageProvider} from '../components/userStorage/UserStorageProvider'
 
 export const renderCount = vi.fn()
@@ -35,9 +37,13 @@ function TestRouter(props: React.PropsWithChildren) {
 
   return (
     <Provider>
-      <UserStorageProvider>
-        <RouterProvider router={router} />
-      </UserStorageProvider>
+      <LocalStorageProvider>
+        <MockAuthProvider>
+          <UserStorageProvider>
+            <RouterProvider router={router} />
+          </UserStorageProvider>
+        </MockAuthProvider>
+      </LocalStorageProvider>
     </Provider>
   )
 }
@@ -71,7 +77,15 @@ const theme = createTheme({
 
 // eslint-disable-next-line react-refresh/only-export-components
 function AllProviders({children}: {children: ReactNode}) {
-  return <ThemeProvider theme={theme}>{children}</ThemeProvider>
+  return (
+    <ThemeProvider theme={theme}>
+      <LocalStorageProvider>
+        <MockAuthProvider>
+          <UserStorageProvider>{children}</UserStorageProvider>
+        </MockAuthProvider>
+      </LocalStorageProvider>
+    </ThemeProvider>
+  )
 }
 
 const customRender = (ui: ReactElement, options = {}) =>

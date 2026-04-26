@@ -10,6 +10,7 @@ import {useMemo} from 'react'
 import {type ActionSchema} from '../../hooks/useActions'
 import {PinIcon} from '../misc/icons'
 import {getDefaultMRTOptions} from '../table/tableOptions'
+import {useUserStorageEnabled} from '../userStorage/useUserStorage'
 
 export type ActionTableProps = {
   schemas: Array<ActionSchema>
@@ -30,6 +31,7 @@ function ActionsTable({
   showGlobalFilter = true,
   enableTopToolbar = true,
 }: ActionTableProps) {
+  const storageEnabled = useUserStorageEnabled()
   const defaultMRTOptions = getDefaultMRTOptions<ActionSchema>()
   const columnHelper = useMemo(() => createMRTColumnHelper<ActionSchema>(), [])
   const columns = useMemo(
@@ -93,18 +95,29 @@ function ActionsTable({
     renderRowActions: ({row}) => {
       const isPinned = !!pinnedActionIds?.includes(row.original.action_id)
       return (
-        <Tooltip title={isPinned ? 'Unpin action' : 'Pin action'}>
-          <IconButton
-            size='small'
-            aria-label='pin'
-            color={isPinned ? 'primary' : 'default'}
-            onClick={(e: React.MouseEvent) => {
-              e.stopPropagation()
-              togglePinnedAction?.(row.original.action_id)
-            }}
-          >
-            <PinIcon />
-          </IconButton>
+        <Tooltip
+          title={
+            storageEnabled
+              ? isPinned
+                ? 'Unpin action'
+                : 'Pin action'
+              : 'Sign in to pin actions'
+          }
+        >
+          <span>
+            <IconButton
+              size='small'
+              aria-label='pin'
+              disabled={!storageEnabled}
+              color={isPinned ? 'primary' : 'default'}
+              onClick={(e: React.MouseEvent) => {
+                e.stopPropagation()
+                togglePinnedAction?.(row.original.action_id)
+              }}
+            >
+              <PinIcon />
+            </IconButton>
+          </span>
         </Tooltip>
       )
     },

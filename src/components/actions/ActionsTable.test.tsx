@@ -2,6 +2,7 @@ import {render, screen} from '@testing-library/react'
 import {vi} from 'vitest'
 
 import {ActionSchema} from '../../hooks/useActions'
+import {UserStorageProvider} from '../userStorage/UserStorageProvider'
 import ActionsTable from './ActionsTable'
 
 vi.mock('./ActionForm', () => ({
@@ -45,7 +46,11 @@ describe('ActionsTable', () => {
   ]
 
   it('should render the table with the correct data', () => {
-    render(<ActionsTable schemas={schemas} />)
+    render(
+      <UserStorageProvider>
+        <ActionsTable schemas={schemas} />
+      </UserStorageProvider>,
+    )
 
     expect(screen.getByText('Name')).toBeInTheDocument()
     expect(screen.getByText('Action ID')).toBeInTheDocument()

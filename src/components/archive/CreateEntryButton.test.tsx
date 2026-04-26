@@ -51,7 +51,7 @@ vi.mock('../snackbar/useSnackbar', () => ({
 
 const mockTogglePinned = vi.fn()
 vi.mock('../userStorage/useUserStoragePinned', () => ({
-  useUserStoragePinned: () => [[], mockTogglePinned],
+  useUserStoragePinned: () => [[], mockTogglePinned, vi.fn(), true],
 }))
 
 const mockAddRecent = vi.fn()
@@ -62,6 +62,7 @@ vi.mock('../userStorage/useUserStorageRecent', () => ({
     recent: [],
     remove: vi.fn(),
     reset: vi.fn(),
+    enabled: true,
   }),
 }))
 

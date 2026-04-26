@@ -5,8 +5,8 @@ import {vi} from 'vitest'
 
 import logoSquareDark from '../../assets/nomad_logo_square_dark.svg'
 import logoSquareLight from '../../assets/nomad_logo_square_light.svg'
-import {UserStorageProvider} from '../userStorage/UserStorageProvider'
-import {useUserStorage} from '../userStorage/useUserStorage'
+import {LocalStorageProvider} from '../localStorage/LocalStorageProvider'
+import {useLocalStorage} from '../localStorage/useLocalStorage'
 import Theme, {Logo} from './Theme'
 import {lightTheme} from './themeOptions'
 
@@ -23,13 +23,13 @@ describe('Theme', async () => {
   it('renders something in the theme', () => {
     vi.mocked(useMediaQuery).mockReturnValueOnce(true)
     render(
-      <UserStorageProvider>
+      <LocalStorageProvider>
         <Theme>
           <Typography variant='h1' color='primary'>
             Content
           </Typography>
         </Theme>
-      </UserStorageProvider>,
+      </LocalStorageProvider>,
     )
     const content = screen.getByText('Content')
     expect(content).toBeInTheDocument()
@@ -40,9 +40,9 @@ describe('Theme', async () => {
   it('provides light color mode', () => {
     vi.mocked(useMediaQuery).mockReturnValueOnce(true)
     const wrapper = ({children}: {children: React.ReactNode}) => (
-      <UserStorageProvider>
+      <LocalStorageProvider>
         <Theme>{children}</Theme>
-      </UserStorageProvider>
+      </LocalStorageProvider>
     )
     const {result} = renderHook(() => useTheme(), {wrapper})
     expect(result.current.palette.mode).toBe('light')
@@ -50,9 +50,9 @@ describe('Theme', async () => {
   it('provides dark color mode', () => {
     vi.mocked(useMediaQuery).mockReturnValueOnce(false)
     const wrapper = ({children}: {children: React.ReactNode}) => (
-      <UserStorageProvider>
+      <LocalStorageProvider>
         <Theme>{children}</Theme>
-      </UserStorageProvider>
+      </LocalStorageProvider>
     )
     const {result} = renderHook(() => useTheme(), {wrapper})
     expect(result.current.palette.mode).toBe('dark')
@@ -62,7 +62,7 @@ describe('Theme', async () => {
 
     function ColorModeToggle() {
       const [storedMode, setStoredMode] =
-        useUserStorage<string>('appearance.theme')
+        useLocalStorage<string>('appearance.theme')
       const current = storedMode ?? 'light'
       const handleToggle = useCallback(() => {
         setStoredMode(current === 'light' ? 'dark' : 'light')
@@ -71,7 +71,7 @@ describe('Theme', async () => {
     }
 
     render(
-      <UserStorageProvider>
+      <LocalStorageProvider>
         <Theme>
           <ColorModeToggle />
           <Typography variant='h1' color='primary'>
@@ -79,7 +79,7 @@ describe('Theme', async () => {
           </Typography>
           <Logo respectColorMode />
         </Theme>
-      </UserStorageProvider>,
+      </LocalStorageProvider>,
     )
     const button = screen.getByRole('button')
     const content = screen.getByText('Content')

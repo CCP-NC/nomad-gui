@@ -17,6 +17,7 @@ import {
   OpenInNewIcon,
   PinIcon,
 } from '../../components/misc/icons'
+import {useUserStorageEnabled} from '../../components/userStorage/useUserStorage'
 import config from '../../config'
 import {APIEntryPoint} from '../../models/configModels'
 
@@ -60,16 +61,28 @@ export function ApiPinAction({
   pinned?: boolean
   onPin?: () => void
 }) {
+  const enabled = useUserStorageEnabled()
   return (
-    <Tooltip title={pinned ? 'Unpin API' : 'Pin API'}>
-      <IconButton
-        size='small'
-        aria-label='pin'
-        color={pinned ? 'primary' : 'default'}
-        onClick={() => onPin?.()}
-      >
-        <PinIcon />
-      </IconButton>
+    <Tooltip
+      title={
+        enabled
+          ? pinned
+            ? 'Unpin API'
+            : 'Pin API'
+          : 'Sign in to pin APIs'
+      }
+    >
+      <span>
+        <IconButton
+          size='small'
+          aria-label='pin'
+          disabled={!enabled}
+          color={pinned ? 'primary' : 'default'}
+          onClick={() => onPin?.()}
+        >
+          <PinIcon />
+        </IconButton>
+      </span>
     </Tooltip>
   )
 }

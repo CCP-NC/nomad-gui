@@ -2,14 +2,15 @@ import {act, renderHook} from '@testing-library/react'
 import {ReactNode} from 'react'
 import {beforeEach, describe, expect, it} from 'vitest'
 
-import {UserStorageProvider} from '../userStorage/UserStorageProvider'
+import {LocalStorageProvider} from '../localStorage/LocalStorageProvider'
+import {LOCAL_STORAGE_KEY} from '../userStorage/StorageBackend'
 import {
   systemNotifications,
   useSystemNotifications,
 } from './useSystemNotifications'
 
 function wrapper({children}: {children: ReactNode}) {
-  return <UserStorageProvider>{children}</UserStorageProvider>
+  return <LocalStorageProvider>{children}</LocalStorageProvider>
 }
 
 beforeEach(() => {
@@ -61,22 +62,20 @@ describe('useSystemNotifications', () => {
     expect(result.current.seenIds).toEqual(['first-id', 'second-id'])
   })
 
-  it('persists seen ids in localStorage', () => {
+  it('persists seen ids in browser-wide localStorage', () => {
     const {result} = renderHook(() => useSystemNotifications(), {wrapper})
     const firstId = systemNotifications[0].id
 
     act(() => result.current.markAsSeen(firstId))
 
-    const stored = JSON.parse(
-      localStorage.getItem('nomad-user-storage') || '{}',
-    )
+    const stored = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '{}')
     expect(stored.system_notifications.seen).toEqual([firstId])
   })
 
   it('hydrates seen ids from localStorage on mount', () => {
     const firstId = systemNotifications[0].id
     localStorage.setItem(
-      'nomad-user-storage',
+      LOCAL_STORAGE_KEY,
       JSON.stringify({system_notifications: {seen: [firstId]}}),
     )
 
