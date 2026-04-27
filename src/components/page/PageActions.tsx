@@ -32,6 +32,7 @@ export type BreakpointLayout = {
 export type PageActionsProps = {
   title?: string | ReactNode
   icon?: ReactNode
+  disableMargin?: boolean
   titleAdornment?: ReactNode
   /** Per-breakpoint layouts. Cascade follows MUI sx convention: a layout
    *  defined at one breakpoint applies upward until a larger breakpoint
@@ -60,6 +61,7 @@ export function PageActions({
   icon,
   title,
   titleAdornment,
+  disableMargin,
   xs,
   sm,
   md,
@@ -115,12 +117,12 @@ export function PageActions({
   return (
     <Box
       sx={{
+        width: '100%',
         display: 'flex',
         flexDirection: 'row',
         alignItems: 'center',
         flexWrap: 'wrap',
-        mt: 1,
-        mb: 1,
+        my: disableMargin ? 0 : 1,
         gap: 1,
         rowGap: 1.5,
         columnGap: 1,
@@ -143,8 +145,12 @@ export function PageActions({
           {titleAdornment}
         </Box>
       )}
+      {layout.fullWidth && (
+        <Box sx={{flexBasis: '100%', width: '100%'}}>{layout.fullWidth}</Box>
+      )}
+      {title && layout.left && <Box />}
       {layout.left}
-      <Box sx={{flexGrow: 1}} />
+      {(layout.left || title) && layout.right && <Box sx={{flexGrow: 1}} />}
       {layout.right}
       {layout.menu && (
         <>
@@ -168,11 +174,6 @@ export function PageActions({
             {layout.menu}
           </Menu>
         </>
-      )}
-      {layout.fullWidth && (
-        <Box sx={{order: 1, flexBasis: '100%', width: '100%'}}>
-          {layout.fullWidth}
-        </Box>
       )}
     </Box>
   )

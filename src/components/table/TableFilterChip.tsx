@@ -1,6 +1,6 @@
 import {Box, Chip} from '@mui/material'
 
-type SummaryFilterChipProps = {
+type TableFilterChipProps = {
   label: string
   value?: number
   selected: boolean
@@ -8,15 +8,14 @@ type SummaryFilterChipProps = {
 }
 
 /**
- * Toolbar filter chip for PAT summaries.
- * Displayed counts are capped at "99+".
+ * Table filter chip. Displayed counts are capped at "99+".
  */
-export default function SummaryFilterChip({
+export default function TableFilterChip({
   label,
   value,
   selected,
   onClick,
-}: SummaryFilterChipProps) {
+}: TableFilterChipProps) {
   const displayValue =
     typeof value === 'number' ? (value > 99 ? '99+' : String(value)) : null
 

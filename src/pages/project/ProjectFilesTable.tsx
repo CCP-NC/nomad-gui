@@ -26,6 +26,7 @@ import {
   ParentDirectoryIcon,
 } from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
+import {PageActions} from '../../components/page/PageActions'
 import {getRawFileUrl} from '../../components/routing/utils'
 import {ColumnDef} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
@@ -111,7 +112,9 @@ export default function ProjectFilesTable({
   const [pendingFiles, setPendingFiles] = useState<FileList | File[] | null>(
     null,
   )
-  const [overwriteFileName, setOverwriteFileName] = useState<string | null>(null)
+  const [overwriteFileName, setOverwriteFileName] = useState<string | null>(
+    null,
+  )
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const {mutateAsync: uploadFiles} = useFileUpload(projectId, rawFileUrl)
@@ -399,40 +402,48 @@ export default function ProjectFilesTable({
         inputProps={getInputProps()}
         isDragActive={isDragActive}
       >
-          <RoutingTable
-            pagination={
-              'm_response' in data ? data.m_response?.pagination : undefined
-            }
-            paginationType='page'
-            onRowClick={(data) => {
-              if (data.entry && navigateToEntry) {
-                const path = isPage
-                  ? `/projects/${projectId}/entries/${data.entry.entry_id}`
-                  : `/projects/${projectId}/entries/${data.entry.entry_id}/archive`
+        <RoutingTable
+          pagination={
+            'm_response' in data ? data.m_response?.pagination : undefined
+          }
+          paginationType='page'
+          onRowClick={(data) => {
+            if (data.entry && navigateToEntry) {
+              const path = isPage
+                ? `/projects/${projectId}/entries/${data.entry.entry_id}`
+                : `/projects/${projectId}/entries/${data.entry.entry_id}/archive`
 
-                navigate({to: path})
-              } else if (typeof data.name === 'string') {
-                navigate({
-                  to: navigatePath?.(data.name) || `../${path}/${data.name}`,
-                })
-              }
-            }}
-            rowContextMenuItems={isPage ? rowContextMenuItems : undefined}
-            toolbarCustomActions={() =>
-              parentPath && (
-                <Tooltip title='Go to parent directory'>
-                  <IconButton onClick={() => navigate({to: parentPath})}>
-                    <ParentDirectoryIcon />
-                  </IconButton>
-                </Tooltip>
-              )
+              navigate({to: path})
+            } else if (typeof data.name === 'string') {
+              navigate({
+                to: navigatePath?.(data.name) || `../${path}/${data.name}`,
+              })
             }
-            toolbarSelectActions={isPage ? toolbarSelectActions : undefined}
-            isDisabledRow={isDisabledRow}
-            {...nomadTableProps}
-            columns={columns}
-            data={tableData}
-          />
+          }}
+          rowContextMenuItems={isPage ? rowContextMenuItems : undefined}
+          stackedToolbarContent={false}
+          toolbarCustomActions={() =>
+            parentPath ? (
+              <PageActions
+                disableMargin
+                xs={{
+                  left: (
+                    <Tooltip title='Go to parent directory'>
+                      <IconButton onClick={() => navigate({to: parentPath})}>
+                        <ParentDirectoryIcon />
+                      </IconButton>
+                    </Tooltip>
+                  ),
+                }}
+              />
+            ) : null
+          }
+          toolbarSelectActions={isPage ? toolbarSelectActions : undefined}
+          isDisabledRow={isDisabledRow}
+          {...nomadTableProps}
+          columns={columns}
+          data={tableData}
+        />
       </DropZone>
     </>
   )

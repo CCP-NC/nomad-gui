@@ -21,10 +21,10 @@ import {TokenIcon} from '../../components/misc/icons'
 import {PageActions} from '../../components/page/PageActions'
 import {ColumnDef, Pagination} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
+import TableFilterChip from '../../components/table/TableFilterChip'
 import CreateTokenSection from '../../components/tokens/CreateTokenSection'
 import ScopeChip from '../../components/tokens/ScopeChip'
 import StatusChip from '../../components/tokens/StatusChip'
-import SummaryFilterChip from '../../components/tokens/SummaryFilterChip'
 import TokenActionsButton from '../../components/tokens/TokenActionsButton'
 import TokenSecretDialog from '../../components/tokens/TokenSecretDialog'
 import {
@@ -40,7 +40,7 @@ import {Route} from '../../routes/settings/tokens'
 
 export default function TokensSubpage() {
   const theme = useTheme()
-  const isXs = useMediaQuery(theme.breakpoints.down('sm'))
+  const isBelowLg = useMediaQuery(theme.breakpoints.down('lg'))
   const api = useApi()
   const navigate = useNavigate()
   const search = Route.useSearch()
@@ -315,31 +315,31 @@ export default function TokensSubpage() {
 
   const renderSummaryFilterChips = () => (
     <>
-      <SummaryFilterChip
+      <TableFilterChip
         label='All'
         value={totalTokens}
         selected={summaryFilter === 'all'}
         onClick={() => handleSummaryFilterChange('all')}
       />
-      <SummaryFilterChip
+      <TableFilterChip
         label='Active'
         value={summary.active}
         selected={summaryFilter === 'active'}
         onClick={() => handleSummaryFilterChange('active')}
       />
-      <SummaryFilterChip
+      <TableFilterChip
         label='Expiring'
         value={summary.expiringSoon}
         selected={summaryFilter === 'expiringSoon'}
         onClick={() => handleSummaryFilterChange('expiringSoon')}
       />
-      <SummaryFilterChip
+      <TableFilterChip
         label='Revoked'
         value={summary.revoked}
         selected={summaryFilter === 'revoked'}
         onClick={() => handleSummaryFilterChange('revoked')}
       />
-      <SummaryFilterChip
+      <TableFilterChip
         label='Expired'
         value={summary.expired}
         selected={summaryFilter === 'expired'}
@@ -377,45 +377,33 @@ export default function TokensSubpage() {
           Personal access tokens let scripts and external tools access NOMAD on
           your behalf. This page currently lists existing tokens.
         </Typography>
-        <Stack spacing={1}>
-          <RoutingTable
-            paginationType='page'
-            pagePaginationMode='mrt'
-            columns={columns}
-            data={data.data}
-            entityLabel='token'
-            noDataMessage='No personal access tokens found.'
-            getRowId={(token) => token.id}
-            pagination={tablePagination}
-            stackedToolbarContent={isXs}
-            toolbarCustomActions={() =>
-              isXs ? (
-                <Stack spacing={1} sx={{width: '100%'}}>
+        <RoutingTable
+          paginationType='page'
+          pagePaginationMode='mrt'
+          columns={columns}
+          data={data.data}
+          entityLabel='token'
+          noDataMessage='No personal access tokens found.'
+          getRowId={(token) => token.id}
+          pagination={tablePagination}
+          stackedToolbarContent={isBelowLg}
+          toolbarCustomActions={() => (
+            <PageActions
+              disableMargin
+              xs={{
+                fullWidth: (
                   <SearchField
                     placeholder='Search token name'
                     value={nameSearchInput}
                     onChange={(event) => setNameSearchInput(event.target.value)}
                     onClear={() => setNameSearchInput('')}
                   />
-                  <Stack
-                    direction='row'
-                    spacing={1}
-                    useFlexGap
-                    sx={{flexWrap: 'wrap'}}
-                  >
-                    {renderSummaryFilterChips()}
-                  </Stack>
-                </Stack>
-              ) : (
-                <Stack
-                  direction='row'
-                  spacing={1}
-                  sx={{
-                    width: '100%',
-                    alignItems: 'center',
-                  }}
-                >
-                  <Box sx={{flex: 1, minWidth: 0}}>
+                ),
+                left: renderSummaryFilterChips(),
+              }}
+              lg={{
+                left: (
+                  <>
                     <SearchField
                       placeholder='Search token name'
                       value={nameSearchInput}
@@ -423,14 +411,16 @@ export default function TokensSubpage() {
                         setNameSearchInput(event.target.value)
                       }
                       onClear={() => setNameSearchInput('')}
+                      fullWidth={false}
+                      sx={{flexGrow: 1}}
                     />
-                  </Box>
-                  {renderSummaryFilterChips()}
-                </Stack>
-              )
-            }
-          />
-        </Stack>
+                    {renderSummaryFilterChips()}
+                  </>
+                ),
+              }}
+            />
+          )}
+        />
       </Stack>
       <TokenSecretDialog
         title={tokenDialogTitle}

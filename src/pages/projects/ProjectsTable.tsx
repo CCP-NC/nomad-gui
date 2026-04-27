@@ -1,11 +1,21 @@
-import {Divider, ListItemIcon, ListItemText, MenuItem} from '@mui/material'
+import {
+  Checkbox,
+  Divider,
+  FormControlLabel,
+  FormGroup,
+  ListItemIcon,
+  ListItemText,
+  MenuItem,
+} from '@mui/material'
 import {Link, useNavigate} from '@tanstack/react-router'
 import React, {useCallback, useMemo, useState} from 'react'
 
 import ProcessStatus from '../../components/misc/ProcessStatus'
 import UploadStatus from '../../components/misc/UploadStatus'
 import {CopyIcon, EditIcon} from '../../components/misc/icons'
+import {PageActions} from '../../components/page/PageActions'
 import {PinnedProjectProps} from '../../components/projects/PinnedProject'
+import {useSearchState} from '../../components/routing/useSearch'
 import {ColumnDef, Pagination} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
 import CopyToClipboard from '../../components/values/actions/CopyToClipboard'
@@ -16,6 +26,7 @@ import Text from '../../components/values/primitives/Text'
 import useAuth from '../../hooks/useAuth'
 import {useUserGroups} from '../../hooks/useUserGroups'
 import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
+import {ProjectsSearch} from '../../routes/projects'
 import PlaceholderAction from '../../utils/PlaceholderAction'
 import {getPermissions} from '../../utils/permissions'
 import DeleteMultipleProjectsDialog from './DeleteMultipleProjectsDialog'
@@ -43,9 +54,20 @@ export default React.memo(function ProjectsTable({
   const navigate = useNavigate()
   const {user} = useAuth()
   const {userGroups} = useUserGroups()
+  const [search, setSearch] = useSearchState<ProjectsSearch>()
   const [rowsToDelete, setRowsToDelete] = useState<ProjectResponse[]>([])
   const [resetRowSelection, setResetRowSelection] = useState<() => void>(
     () => () => {},
+  )
+
+  const handleOwnedChange = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      setSearch((prev) => ({
+        ...prev,
+        owned: event.target.checked || undefined,
+      }))
+    },
+    [setSearch],
   )
 
   const columns = useMemo<ColumnDef<ProjectResponse>[]>(
@@ -195,6 +217,26 @@ export default React.memo(function ProjectsTable({
         toolbarActions={(table) => {
           return <ProjectsTableToolbarActions table={table} />
         }}
+        stackedToolbarContent={false}
+        toolbarCustomActions={() => (
+          <PageActions
+            xs={{
+              left: (
+                <FormGroup row sx={{ml: 1}}>
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={Boolean(search.owned)}
+                        onChange={handleOwnedChange}
+                      />
+                    }
+                    label='Owned'
+                  />
+                </FormGroup>
+              ),
+            }}
+          />
+        )}
         toolbarSelectActions={(table) => {
           return (
             <ProjectsTableToolbarSelectActions

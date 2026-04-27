@@ -1,4 +1,4 @@
-import {Box} from '@mui/material'
+import {Box, useMediaQuery, useTheme} from '@mui/material'
 import {useNavigate} from '@tanstack/react-router'
 import {
   MRT_TableState,
@@ -9,6 +9,8 @@ import {
 import {useMemo} from 'react'
 
 import {PinnedAppProps} from '../../components/apps/PinnedApp'
+import SearchField from '../../components/misc/SearchField'
+import {PageActions} from '../../components/page/PageActions'
 import {getDefaultMRTOptions} from '../../components/table/tableOptions'
 import {AppModel} from '../../hooks/useApp'
 import {AppConfigAction, AppPinAction, AppReadmeAction} from './AppActions'
@@ -28,6 +30,8 @@ export function AppsTable({
   togglePinnedApp,
 }: AppsTableProps) {
   const navigate = useNavigate()
+  const theme = useTheme()
+  const isBelowLg = useMediaQuery(theme.breakpoints.down('lg'))
   const columnHelper = useMemo(() => createMRTColumnHelper<AppModel>(), [])
   const columns = useMemo(
     () => [
@@ -44,7 +48,6 @@ export function AppsTable({
       pagination: {pageIndex: 0, pageSize: defaultPageSize},
       density: 'compact',
       sorting: [{id: 'category', desc: false}],
-      showGlobalFilter: true,
     }),
     [],
   )
@@ -56,6 +59,7 @@ export function AppsTable({
     initialState,
     getRowId: (row) => row.id,
     enableRowActions: true,
+    positionGlobalFilter: 'none',
     displayColumnDefOptions: {
       'mrt-row-actions': {
         header: '',
@@ -64,6 +68,20 @@ export function AppsTable({
         minSize: undefined,
         maxSize: undefined,
       },
+    },
+    renderTopToolbarCustomActions: ({table}) => {
+      const globalFilter = (table.getState().globalFilter as string) ?? ''
+      const searchField = (
+        <SearchField
+          placeholder='Search apps'
+          value={globalFilter}
+          onChange={(event) => table.setGlobalFilter(event.target.value)}
+          onClear={() => table.setGlobalFilter('')}
+          fullWidth={!isBelowLg ? false : undefined}
+          sx={!isBelowLg ? {flexGrow: 1, maxWidth: 320} : undefined}
+        />
+      )
+      return <PageActions disableMargin xs={{left: searchField}} />
     },
     renderRowActions: ({row}) => {
       const isPinned = pinnedAppIds.includes(row.original.id)

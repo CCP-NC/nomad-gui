@@ -1,4 +1,11 @@
-import {Box, IconButton, MenuItem, Select} from '@mui/material'
+import {
+  Box,
+  IconButton,
+  MenuItem,
+  Select,
+  useMediaQuery,
+  useTheme,
+} from '@mui/material'
 import {
   MRT_Row,
   MRT_TableState,
@@ -13,7 +20,9 @@ import {
   UploadMemberRole,
   uploadMemberRoleOptions,
 } from '../../models/uploadTypes'
+import SearchField from '../misc/SearchField'
 import {DeleteIcon, GroupIcon, PersonIcon} from '../misc/icons'
+import {PageActions} from '../page/PageActions'
 import {getDefaultMRTOptions} from '../table/tableOptions'
 
 export interface CollaboratorRow {
@@ -43,6 +52,8 @@ export default function Collaborators({
   onUsersChanged,
   onGroupsChanged,
 }: CollaboratorsProps) {
+  const theme = useTheme()
+  const isBelowLg = useMediaQuery(theme.breakpoints.down('lg'))
   const data: CollaboratorRow[] = useMemo(() => {
     const userRows: CollaboratorRow[] = users.map((u) => ({
       id: u.info.user_id ?? crypto.randomUUID(),
@@ -230,7 +241,6 @@ export default function Collaborators({
     () => ({
       density: 'compact',
       pagination: {pageIndex: 0, pageSize: 25},
-      showGlobalFilter: true,
     }),
     [],
   )
@@ -247,6 +257,21 @@ export default function Collaborators({
     enableColumnActions: false,
     enableFullScreenToggle: false,
     enableRowNumbers: false,
+    positionGlobalFilter: 'none',
+    renderTopToolbarCustomActions: ({table}) => {
+      const globalFilter = (table.getState().globalFilter as string) ?? ''
+      const searchField = (
+        <SearchField
+          placeholder='Search collaborators'
+          value={globalFilter}
+          onChange={(event) => table.setGlobalFilter(event.target.value)}
+          onClear={() => table.setGlobalFilter('')}
+          fullWidth={!isBelowLg ? false : undefined}
+          sx={!isBelowLg ? {flexGrow: 1, maxWidth: 320} : undefined}
+        />
+      )
+      return <PageActions disableMargin xs={{left: searchField}} />
+    },
     localization: {
       noRecordsToDisplay: 'No collaborators have been added.',
     },

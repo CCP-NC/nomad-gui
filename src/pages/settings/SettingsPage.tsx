@@ -49,7 +49,7 @@ export default function SettingsPage() {
               />
             </PageTree>
           </Box>
-          <Box flexGrow={1}>
+          <Box sx={{flexGrow: 1, minWidth: 0}}>
             <Outlet />
           </Box>
         </Box>

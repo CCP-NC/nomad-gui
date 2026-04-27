@@ -36,6 +36,7 @@ import {
 import {MaterialReactTable} from 'material-react-table'
 import {MouseEvent, useCallback, useMemo} from 'react'
 
+import {PageActions} from '../../../components/page/PageActions'
 import {getDefaultMRTOptions} from '../../../components/table/tableOptions'
 import Query from '../../../legacy/components/search/Query'
 import SearchBar from '../../../legacy/components/search/SearchBar'
@@ -306,99 +307,117 @@ export function ReferenceSelectDialogContent({
       )
     },
     renderTopToolbarCustomActions: () => (
-      <Stack direction='row' spacing={1} alignItems='center' sx={{p: 1}}>
-        {[
-          {label: 'All', value: 'visible'},
-          {label: 'Mine', value: 'user'},
-          {
-            label: 'This project',
-            value: 'upload',
-            disabled: !currentUploadId,
-          },
-        ].map((item) => (
-          <Button
-            key={item.value}
-            variant={ownerFilter === item.value ? 'contained' : 'outlined'}
-            size='small'
-            disabled={item.disabled}
-            onClick={() => {
-              if (item.value === 'upload' && currentUploadId) {
-                updateFilter(['visibility', undefined])
-                updateFilter(['upload_id', new Set([currentUploadId])])
-              } else {
-                updateFilter(['upload_id', undefined])
-                updateFilter(['visibility', item.value])
-              }
-              updateFilter(['custom_quantities', undefined])
-            }}
-            sx={{
-              textTransform: 'none',
-              px: 2,
-              fontWeight: 500,
-              boxShadow: 'none',
-              ...(ownerFilter === item.value
-                ? {
-                    backgroundColor: 'primary.main',
-                    color: 'white',
-                    '&:hover': {
-                      backgroundColor: 'primary.dark',
-                      boxShadow: 'none',
-                    },
+      <PageActions
+        sx={{px: 1, mt: 0, mb: 0}}
+        xs={{
+          left: (
+            <>
+              {[
+                {label: 'All', value: 'visible'},
+                {label: 'Mine', value: 'user'},
+                {
+                  label: 'This project',
+                  value: 'upload',
+                  disabled: !currentUploadId,
+                },
+              ].map((item) => (
+                <Button
+                  key={item.value}
+                  variant={
+                    ownerFilter === item.value ? 'contained' : 'outlined'
                   }
-                : {
-                    color: 'text.primary',
-                    borderColor: 'divider',
-                    backgroundColor: 'transparent',
-                    '&:hover': {
-                      borderColor: 'primary.main',
-                      backgroundColor: 'rgba(42, 76, 223, 0.04)',
-                    },
-                  }),
-            }}
-          >
-            {item.label}
-          </Button>
-        ))}
-        <Box sx={{flexGrow: 1}} />
-        <FormControlLabel
-          control={
-            <Checkbox
-              size='small'
-              color='primary'
-              checked={publishedFilter !== false}
-              onChange={(event) => {
-                const checked = event.target.checked
-                const unpublished = publishedFilter !== true
-                if (checked) {
-                  updateFilter(['published', unpublished ? undefined : true])
-                } else if (unpublished) {
-                  updateFilter(['published', false])
+                  size='small'
+                  disabled={item.disabled}
+                  onClick={() => {
+                    if (item.value === 'upload' && currentUploadId) {
+                      updateFilter(['visibility', undefined])
+                      updateFilter(['upload_id', new Set([currentUploadId])])
+                    } else {
+                      updateFilter(['upload_id', undefined])
+                      updateFilter(['visibility', item.value])
+                    }
+                    updateFilter(['custom_quantities', undefined])
+                  }}
+                  sx={{
+                    textTransform: 'none',
+                    px: 2,
+                    fontWeight: 500,
+                    boxShadow: 'none',
+                    ...(ownerFilter === item.value
+                      ? {
+                          backgroundColor: 'primary.main',
+                          color: 'white',
+                          '&:hover': {
+                            backgroundColor: 'primary.dark',
+                            boxShadow: 'none',
+                          },
+                        }
+                      : {
+                          color: 'text.primary',
+                          borderColor: 'divider',
+                          backgroundColor: 'transparent',
+                          '&:hover': {
+                            borderColor: 'primary.main',
+                            backgroundColor: 'rgba(42, 76, 223, 0.04)',
+                          },
+                        }),
+                  }}
+                >
+                  {item.label}
+                </Button>
+              ))}
+            </>
+          ),
+          right: (
+            <>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    size='small'
+                    color='primary'
+                    checked={publishedFilter !== false}
+                    onChange={(event) => {
+                      const checked = event.target.checked
+                      const unpublished = publishedFilter !== true
+                      if (checked) {
+                        updateFilter([
+                          'published',
+                          unpublished ? undefined : true,
+                        ])
+                      } else if (unpublished) {
+                        updateFilter(['published', false])
+                      }
+                    }}
+                  />
                 }
-              }}
-            />
-          }
-          label={<Typography variant='body2'>Published</Typography>}
-        />
-        <FormControlLabel
-          control={
-            <Checkbox
-              size='small'
-              color='primary'
-              checked={publishedFilter !== true}
-              onChange={(event) => {
-                const checked = event.target.checked
-                const published = publishedFilter !== false
-                if (checked) {
-                  updateFilter(['published', published ? undefined : false])
-                } else if (published) {
-                  updateFilter(['published', true])
+                label={<Typography variant='body2'>Published</Typography>}
+              />
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    size='small'
+                    color='primary'
+                    checked={publishedFilter !== true}
+                    onChange={(event) => {
+                      const checked = event.target.checked
+                      const published = publishedFilter !== false
+                      if (checked) {
+                        updateFilter([
+                          'published',
+                          published ? undefined : false,
+                        ])
+                      } else if (published) {
+                        updateFilter(['published', true])
+                      }
+                    }}
+                  />
                 }
-              }}
-            />
-          }
-          label={<Typography variant='body2'>Unpublished</Typography>}
-        />
-      </Stack>
+                label={<Typography variant='body2'>Unpublished</Typography>}
+              />
+            </>
+          ),
+        }}
+      />
     ),
     renderBottomToolbar: () => (
       <Box

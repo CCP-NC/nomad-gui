@@ -1,6 +1,4 @@
-import {Checkbox, FormControlLabel, FormGroup} from '@mui/material'
 import {keepPreviousData, useSuspenseQuery} from '@tanstack/react-query'
-import {useCallback} from 'react'
 
 import {getGroupsQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
@@ -18,7 +16,7 @@ import GroupsTable from './GroupsTable'
 export default function GroupsPage() {
   const api = useApi()
   const {user} = useAuth()
-  const [search, setSearch] = useSearchState<GroupsSearch>()
+  const [search] = useSearchState<GroupsSearch>()
   const defaultUserId = user?.profile.sub ?? ''
   const userId = search.user_id ?? defaultUserId
 
@@ -27,16 +25,6 @@ export default function GroupsPage() {
     // @ts-expect-error Placeholder attribute not found by TS
     placeholderData: keepPreviousData,
   })
-
-  const handleOnlyMyGroupsChange = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      setSearch((prev: GroupsSearch) => ({
-        ...prev,
-        user_id: event.target.checked ? undefined : '',
-      }))
-    },
-    [setSearch],
-  )
 
   return (
     <Page>
@@ -49,23 +37,7 @@ export default function GroupsPage() {
           icon={<GroupIcon color='primary' />}
           title='All Groups'
           xs={{
-            right: (
-              <>
-                <FormGroup row>
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        disabled={!user}
-                        checked={!!user && userId === defaultUserId}
-                        onChange={handleOnlyMyGroupsChange}
-                      />
-                    }
-                    label='Only my groups'
-                  />
-                </FormGroup>
-                <CreateGroup />
-              </>
-            ),
+            right: <CreateGroup />,
           }}
         />
         <GroupsTable data={data} />

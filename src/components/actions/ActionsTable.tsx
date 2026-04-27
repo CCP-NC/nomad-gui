@@ -1,4 +1,4 @@
-import {IconButton, Tooltip} from '@mui/material'
+import {IconButton, Tooltip, useMediaQuery, useTheme} from '@mui/material'
 import {
   MRT_TableState,
   MaterialReactTable,
@@ -8,7 +8,9 @@ import {
 import {useMemo} from 'react'
 
 import {type ActionSchema} from '../../hooks/useActions'
+import SearchField from '../misc/SearchField'
 import {PinIcon} from '../misc/icons'
+import {PageActions} from '../page/PageActions'
 import {getDefaultMRTOptions} from '../table/tableOptions'
 import {useUserStorageEnabled} from '../userStorage/useUserStorage'
 
@@ -32,6 +34,8 @@ function ActionsTable({
   enableTopToolbar = true,
 }: ActionTableProps) {
   const storageEnabled = useUserStorageEnabled()
+  const theme = useTheme()
+  const isBelowLg = useMediaQuery(theme.breakpoints.down('lg'))
   const defaultMRTOptions = getDefaultMRTOptions<ActionSchema>()
   const columnHelper = useMemo(() => createMRTColumnHelper<ActionSchema>(), [])
   const columns = useMemo(
@@ -67,7 +71,6 @@ function ActionsTable({
     pagination: {pageIndex: 0, pageSize: 15},
     density: 'compact',
     sorting: [{id: 'category', desc: false}],
-    showGlobalFilter,
   }
 
   const state: Partial<MRT_TableState<ActionSchema>> | undefined =
@@ -83,6 +86,23 @@ function ActionsTable({
     enableTopToolbar,
     enableRowActions: true,
     positionActionsColumn: 'last',
+    positionGlobalFilter: 'none',
+    renderTopToolbarCustomActions: showGlobalFilter
+      ? ({table}) => {
+          const currentFilter = (table.getState().globalFilter as string) ?? ''
+          const searchField = (
+            <SearchField
+              placeholder='Search actions'
+              value={currentFilter}
+              onChange={(event) => table.setGlobalFilter(event.target.value)}
+              onClear={() => table.setGlobalFilter('')}
+              fullWidth={!isBelowLg ? false : undefined}
+              sx={!isBelowLg ? {flexGrow: 1, maxWidth: 320} : undefined}
+            />
+          )
+          return <PageActions disableMargin xs={{left: searchField}} />
+        }
+      : undefined,
     displayColumnDefOptions: {
       'mrt-row-actions': {
         header: '',

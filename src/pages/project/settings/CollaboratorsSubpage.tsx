@@ -1,4 +1,4 @@
-import {Button, CircularProgress} from '@mui/material'
+import {Button, CircularProgress, ListItemIcon, MenuItem} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {useCallback, useEffect, useState} from 'react'
 
@@ -134,6 +134,37 @@ export default function CollaboratorsSubpage() {
         icon={<GroupIcon color='primary' />}
         title='Collaborators'
         xs={{
+          right: (
+            <Button
+              onClick={handleSaveSettings}
+              variant='contained'
+              color='primary'
+              disabled={loading}
+              startIcon={
+                loading ? <CircularProgress color='inherit' size={20} /> : null
+              }
+            >
+              {loading ? 'Saving...' : 'Save'}
+            </Button>
+          ),
+          menu: (
+            <>
+              <MenuItem onClick={() => setOpenUserDialog(true)}>
+                <ListItemIcon>
+                  <PersonIcon fontSize='small' />
+                </ListItemIcon>
+                Add User
+              </MenuItem>
+              <MenuItem onClick={() => setOpenGroupDialog(true)}>
+                <ListItemIcon>
+                  <GroupIcon fontSize='small' />
+                </ListItemIcon>
+                Add Group
+              </MenuItem>
+            </>
+          ),
+        }}
+        md={{
           right: (
             <>
               <Button

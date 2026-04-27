@@ -1,4 +1,4 @@
-import {IconButton, Tooltip} from '@mui/material'
+import {IconButton, Tooltip, useMediaQuery, useTheme} from '@mui/material'
 import {
   MRT_TableState,
   MaterialReactTable,
@@ -8,7 +8,9 @@ import {
 import {useMemo} from 'react'
 
 import {type EntrySchema} from '../../hooks/useEntrySchemas'
+import SearchField from '../misc/SearchField'
 import {PinIcon} from '../misc/icons'
+import {PageActions} from '../page/PageActions'
 import {PinnedSchemaProps} from '../schemas/PinnedSchema'
 import {getDefaultMRTOptions} from '../table/tableOptions'
 import {useUserStorageEnabled} from '../userStorage/useUserStorage'
@@ -28,6 +30,8 @@ function EntrySchemaTable({
   onSelect,
 }: EntrySchemaTableProps) {
   const storageEnabled = useUserStorageEnabled()
+  const theme = useTheme()
+  const isBelowLg = useMediaQuery(theme.breakpoints.down('lg'))
   const defaultMRTOptions = getDefaultMRTOptions<EntrySchema>()
   const columnHelper = useMemo(() => createMRTColumnHelper<EntrySchema>(), [])
   const columns = useMemo(
@@ -44,7 +48,6 @@ function EntrySchemaTable({
       pagination: {pageIndex: 0, pageSize: 10},
       density: 'compact',
       sorting: [{id: 'name', desc: false}],
-      showGlobalFilter: true,
     }),
     [],
   )
@@ -60,6 +63,7 @@ function EntrySchemaTable({
     getRowId: (row) => row.id,
     enableRowActions: true,
     positionActionsColumn: 'last',
+    positionGlobalFilter: 'none',
     displayColumnDefOptions: {
       'mrt-row-actions': {
         header: '',
@@ -68,6 +72,20 @@ function EntrySchemaTable({
         minSize: 50,
         maxSize: 50,
       },
+    },
+    renderTopToolbarCustomActions: ({table}) => {
+      const globalFilter = (table.getState().globalFilter as string) ?? ''
+      const searchField = (
+        <SearchField
+          placeholder='Search schemas'
+          value={globalFilter}
+          onChange={(event) => table.setGlobalFilter(event.target.value)}
+          onClear={() => table.setGlobalFilter('')}
+          fullWidth={!isBelowLg ? false : undefined}
+          sx={!isBelowLg ? {flexGrow: 1, maxWidth: 320} : undefined}
+        />
+      )
+      return <PageActions disableMargin xs={{left: searchField}} />
     },
     renderRowActions: ({row}) => {
       const isPinned = pinnedSchemas?.find((schema) => schema.id === row.id)

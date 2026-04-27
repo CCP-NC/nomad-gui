@@ -40,7 +40,14 @@ export default function ProjectSettingsPage() {
           flexDirection: {xs: 'column', md: 'row'},
         }}
       >
-        <Box sx={{mt: 1.5, width: {xs: '100%', md: 240}, flexShrink: 0}}>
+        <Box
+          sx={{
+            mt: 1.5,
+            width: {xs: '100%', md: 240},
+            flexShrink: 0,
+            minWidth: 0,
+          }}
+        >
           <PageTree defaultExpandedItems={['settings']}>
             <PageTreeItem
               icon={<InfoIcon />}
@@ -62,7 +69,7 @@ export default function ProjectSettingsPage() {
             />
           </PageTree>
         </Box>
-        <Box flexGrow={1}>
+        <Box sx={{flexGrow: 1, minWidth: 0}}>
           <Outlet />
         </Box>
       </Box>

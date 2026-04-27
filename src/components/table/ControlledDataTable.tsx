@@ -171,7 +171,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
   enableColumnOrdering,
   enableColumnDragging,
   paginationAPIType = 'offset',
-  stackedToolbarContent = false,
+  stackedToolbarContent = true,
 }: DataTableProps<TData>) {
   'use no memo'
 
@@ -204,7 +204,8 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
     rowSelection,
   }
 
-  const useMrtPagePagination = paginationType === 'page' && pagePaginationMode === 'mrt'
+  const useMrtPagePagination =
+    paginationType === 'page' && pagePaginationMode === 'mrt'
 
   const handlePaginationChange = useCallback(
     (update: Partial<Pagination>) => {
@@ -349,15 +350,15 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
     enableStickyHeader: true,
     selectAllMode: 'page',
     paginationDisplayMode: 'pages',
-    muiPaginationProps:
-      useMrtPagePagination
-        ? {
-            showFirstButton: true,
-            showLastButton: true,
-          }
-        : undefined,
-    onPaginationChange:
-      useMrtPagePagination ? handleTablePaginationChange : undefined,
+    muiPaginationProps: useMrtPagePagination
+      ? {
+          showFirstButton: true,
+          showLastButton: true,
+        }
+      : undefined,
+    onPaginationChange: useMrtPagePagination
+      ? handleTablePaginationChange
+      : undefined,
     onSortingChange: handleSortingChange,
     onRowSelectionChange: handleSelectedChange,
     rowCount: pagination.total,
@@ -463,7 +464,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
             // backgroundColor: getMRTTheme(table, theme).baseBackgroundColor,
             display: 'grid',
             flexWrap: 'wrap-reverse',
-            minHeight: '3.5rem',
+            minHeight: '3.6rem',
             overflow: 'hidden',
             transition: 'all 150ms ease-in-out',
             zIndex: 1,
@@ -548,9 +549,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
           {isRowSelected ? (
             toolbarSelectActions?.(table)
           ) : (
-            <>
-              {toolbarActions?.(table)}
-            </>
+            <>{toolbarActions?.(table)}</>
           )}
         </Box>
       )

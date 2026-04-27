@@ -1,6 +1,7 @@
-import {render, screen, within} from '@testing-library/react'
+import {screen, within} from '@testing-library/react'
 import {describe, expect, it, vi} from 'vitest'
 
+import {renderWithRouter} from '../../utils/test.helper'
 import GroupsTable from './GroupsTable'
 
 const setPaginate = vi.fn()
@@ -42,7 +43,7 @@ afterEach(() => {
 
 describe('GroupsTable Component', () => {
   it('should render data, sort by name, request more data', async () => {
-    render(<GroupsTable {...defaultProps} />)
+    await renderWithRouter(<GroupsTable {...defaultProps} />)
 
     const table = screen.getByRole('table')
     expect(table).toBeVisible()

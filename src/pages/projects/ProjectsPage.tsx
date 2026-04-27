@@ -1,12 +1,5 @@
-import {
-  BadgeProps,
-  Checkbox,
-  FormControlLabel,
-  FormGroup,
-  Grid,
-} from '@mui/material'
+import {BadgeProps, Grid} from '@mui/material'
 import {keepPreviousData, useSuspenseQuery} from '@tanstack/react-query'
-import {useCallback} from 'react'
 
 import {getProjectsQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
@@ -40,7 +33,7 @@ export function ProjectsMainMenuItem(mainMenuProps: MainMenuItemProps) {
 
 export default function ProjectsPage() {
   const api = useApi()
-  const [search, setSearch] = useSearchState<ProjectsSearch>()
+  const [search] = useSearchState<ProjectsSearch>()
   const {data} = useSuspenseQuery({
     ...getProjectsQuery(api!, search),
     // @ts-expect-error Placeholder attribute not found by TS
@@ -49,16 +42,6 @@ export default function ProjectsPage() {
   const [pinnedProjects, togglePinnedProject] =
     useUserStoragePinned<PinnedProjectProps>('projects.pinned')
   const pinnedProjectIds = pinnedProjects.map((p) => p.id)
-
-  const handleOwnedChange = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      setSearch((prev: object) => ({
-        ...prev,
-        owned: event.target.checked || undefined,
-      }))
-    },
-    [setSearch],
-  )
 
   return (
     <Page>
@@ -79,42 +62,12 @@ export default function ProjectsPage() {
           icon={<ProjectIcon color='primary' />}
           title='All Projects'
           xs={{
-            right: (
-              <>
-                <FormGroup row>
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={search.owned}
-                        onChange={handleOwnedChange}
-                      />
-                    }
-                    label='Owned'
-                  />
-                </FormGroup>
-                <CreateProjectAction />
-              </>
-            ),
-            menu: (
-              <>
-                <CreateExampleProjectAction />
-              </>
-            ),
+            right: <CreateProjectAction />,
+            menu: <CreateExampleProjectAction />,
           }}
           md={{
             right: (
               <>
-                <FormGroup row>
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={search.owned}
-                        onChange={handleOwnedChange}
-                      />
-                    }
-                    label='Owned'
-                  />
-                </FormGroup>
                 <CreateExampleProjectAction />
                 <CreateProjectAction />
               </>
