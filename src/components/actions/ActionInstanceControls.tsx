@@ -15,7 +15,7 @@ import {useState} from 'react'
 import {useStopAction} from '../../api/mutations'
 import {JSONObject} from '../../utils/types'
 import {ReplayIcon, StopIcon} from '../misc/icons'
-import CreateActionButton from './CreateActionButton'
+import RunActionDialog from './RunActionDialog'
 
 type ActionInstanceControlsProps = {
   instanceId: string
@@ -104,10 +104,9 @@ function ActionInstanceControls({
           </Button>
         </DialogActions>
       </Dialog>
-      <CreateActionButton
-        hideTrigger
+      <RunActionDialog
         open={isRecreateDialogOpen}
-        onOpenChange={setIsRecreateDialogOpen}
+        onClose={() => setIsRecreateDialogOpen(false)}
         initialActionId={actionId}
         initialFormData={inputData as JSONObject | undefined}
       />

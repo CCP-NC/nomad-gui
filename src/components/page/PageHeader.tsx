@@ -21,6 +21,7 @@ const PageHeaderContent = styled('div', {
   display: 'flex',
   width: '100%',
   alignItems: 'center',
+  flexWrap: 'wrap',
   gap: theme.spacing(2),
 }))
 
@@ -28,7 +29,6 @@ const PageHeaderTitle = styled('div', {
   name: 'PageHeader',
   slot: 'title',
 })({
-  width: '100%',
   flexGrow: 1,
 })
 

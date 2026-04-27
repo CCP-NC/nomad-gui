@@ -15,7 +15,7 @@ vi.mock('../../api/mutations', () => ({
   useStopAction: () => stopActionState,
 }))
 
-vi.mock('./CreateActionButton', () => ({
+vi.mock('./RunActionDialog', () => ({
   default: ({
     open,
     initialActionId,

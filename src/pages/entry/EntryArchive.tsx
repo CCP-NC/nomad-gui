@@ -99,16 +99,8 @@ function EntryArchiveInner() {
         <PageActions
           icon={<ArchiveIcon color='primary' />}
           title='Entry Archive'
-          secondaryActions={
-            <>
-              {writable && (
-                <>
-                  <PreviewButton />
-                  <EditUndo />
-                  <EditRedo />
-                  <EditSave />
-                </>
-              )}
+          xs={{
+            right: (
               <Tooltip title='Go to parent section'>
                 <span>
                   <Button
@@ -120,9 +112,34 @@ function EntryArchiveInner() {
                   </Button>
                 </span>
               </Tooltip>
-            </>
-          }
-        ></PageActions>
+            ),
+          }}
+          md={{
+            right: (
+              <>
+                {writable && (
+                  <>
+                    <PreviewButton />
+                    <EditUndo />
+                    <EditRedo />
+                    <EditSave />
+                  </>
+                )}
+                <Tooltip title='Go to parent section'>
+                  <span>
+                    <Button
+                      variant='outlined'
+                      onClick={handleBack}
+                      disabled={path === ''}
+                    >
+                      <ArrowBackIcon />
+                    </Button>
+                  </span>
+                </Tooltip>
+              </>
+            ),
+          }}
+        />
         <Card sx={{width: '100%'}}>
           <CardHeader
             title={definition?.name}

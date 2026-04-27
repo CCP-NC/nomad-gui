@@ -4,6 +4,7 @@ import {useEffect} from 'react'
 
 import {getProjectQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
+import UploadStatus from '../../components/misc/UploadStatus'
 import {
   AppIcon,
   DescriptionOutlinedIcon,
@@ -46,8 +47,10 @@ export default function ProjectPage() {
 
   const {user} = useAuth()
   const {userGroups} = useUserGroups()
-  const {canWrite} = getPermissions(user, userGroups, data)
+  const permissions = getPermissions(user, userGroups, data)
   const {
+    published,
+    with_embargo,
     process_status,
     upload_name,
     last_status_message,
@@ -117,6 +120,11 @@ export default function ProjectPage() {
         actions={
           <>
             {doi && <DoiChip doiId={doi.id} />}
+            <UploadStatus
+              published={published}
+              with_embargo={with_embargo}
+              {...permissions}
+            />
             <ProjectProcessingActions
               processRunning={process_status === 'PENDING'}
               processInfo={{
@@ -130,7 +138,7 @@ export default function ProjectPage() {
                 processing_failed: processing_failed,
               }}
               projectId={projectId}
-              disabled={!canWrite}
+              disabled={!permissions.canWrite}
             />
           </>
         }

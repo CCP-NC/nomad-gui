@@ -33,7 +33,7 @@ function StoryProviders({children}: {children: ReactNode}) {
 }
 
 const meta = {
-  title: 'Pages/Project/ProjectProcessingActions',
+  title: 'components/project/ProjectProcessingActions',
   component: ProjectProcessingActions,
   parameters: {
     layout: 'padded',

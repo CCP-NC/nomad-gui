@@ -37,7 +37,10 @@ export default function UploadStatus({
 
   let tooltip = ''
 
-  if (isMainAuthor || isCoauthor || isReviewer) {
+  if (
+    (!published || (published && with_embargo)) &&
+    (isMainAuthor || isCoauthor)
+  ) {
     statusProps.firstLabel = 'editable'
     statusProps.firstColor = 'success'
     statusProps.firstIcon = <EditIcon fontSize='small' />

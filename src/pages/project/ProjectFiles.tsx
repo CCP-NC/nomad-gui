@@ -1,13 +1,21 @@
-import {Button, Paper, Tooltip} from '@mui/material'
+import {Button, MenuItem, Paper, Tooltip} from '@mui/material'
 import {Box} from '@mui/system'
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {Link} from '@tanstack/react-router'
 
 import {getProjectFilesQuery, getProjectQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
-import CreateEntryButton from '../../components/archive/CreateEntryButton'
+import {useCreateEntryDialog} from '../../components/archive/useCreateEntryDialog'
 import FilePreview from '../../components/fileviewer/FilePreview'
-import {FileIcon, FileTreeIcon, GoToIcon} from '../../components/misc/icons'
+import {
+  CreateNewFolderIcon,
+  FileIcon,
+  FileTreeIcon,
+  GoToIcon,
+} from '../../components/misc/icons'
+import OpenInNorthButton from '../../components/north/OpenInNorthButton'
+import OpenInNorthMenuItems from '../../components/north/OpenInNorthMenuItems'
+import {useOpenInNorthDialog} from '../../components/north/useOpenInNorthDialog'
 import FilesTree from '../../components/page/FilesTree'
 import FilesTreeProvider from '../../components/page/FilesTreeProvider'
 import {PageActions} from '../../components/page/PageActions'
@@ -17,6 +25,7 @@ import {
   PAGE_MARGIN_RIGHT,
 } from '../../components/page/constants'
 import useFilesTree from '../../components/page/useFilesTree'
+import {useNewFolderDialog} from '../../components/project/useNewFolderDialog'
 import {getRawFileUrl} from '../../components/routing/utils'
 import useAuth from '../../hooks/useAuth'
 import {useUserGroups} from '../../hooks/useUserGroups'
@@ -24,9 +33,7 @@ import {FileResponse, MIs1, Size1} from '../../models/graphResponseModels'
 import {Route as projectFilesRoute} from '../../routes/projects/$projectId/files/$'
 import {getPermissions} from '../../utils/permissions'
 import {SxProps} from '../../utils/types'
-import OpenInNorthButton from './OpenInNorthButton'
 import ProjectFileUploadButton from './ProjectFileUploadButton'
-import ProjectFilesCreateNewFolder from './ProjectFilesCreateNewFolder'
 import ProjectFilesDownload from './ProjectFilesDownload'
 import ProjectFilesTable from './ProjectFilesTable'
 
@@ -64,70 +71,10 @@ export function ProjectFilePreview({
   )
 }
 
-const PrimaryActions = () => {
-  const {loadFolderChildren} = useFilesTree()
-  const api = useApi()
-  const {projectId, _splat} = projectFilesRoute.useParams()
-  const path = _splat || ''
-  const search = projectFilesRoute.useSearch()
-  const {data: files} = useSuspenseQuery(
-    getProjectFilesQuery(api!, projectId, path, search, 'full-tree'),
-  )
-  const {data: project} = useSuspenseQuery(getProjectQuery(api!, projectId))
-  const {user} = useAuth()
-  const {userGroups} = useUserGroups()
-  const {canWrite} = getPermissions(user, userGroups, project)
-  const type = files.m_is
-  const rawFileUrl = getRawFileUrl(path)
-  const entityType = type === 'File' ? 'file' : 'folder'
-
-  return (
-    <>
-      <OpenInNorthButton
-        path={path}
-        projectId={projectId}
-        data={files}
-        disabled={!canWrite}
-      />
-      {entityType !== 'file' && (
-        <>
-          <Tooltip title='Create a new folder'>
-            <ProjectFilesCreateNewFolder
-              onSuccess={() => loadFolderChildren(path, undefined, true)}
-              targetPath={rawFileUrl}
-              projectId={projectId}
-              disabled={!canWrite}
-            />
-          </Tooltip>
-          <ProjectFileUploadButton
-            projectId={projectId}
-            rawFileUrl={rawFileUrl}
-            disabled={!canWrite}
-            onSuccess={() => loadFolderChildren(path, undefined, true)}
-          />
-          <CreateEntryButton
-            projectId={projectId}
-            disabled={!canWrite}
-            path={path}
-          />
-        </>
-      )}
-      {files?.entry && (
-        <Button
-          variant='contained'
-          component={Link}
-          to={`/projects/${projectId}/entries/${(files as FileResponse).entry?.entry_id}`}
-          endIcon={<GoToIcon />}
-        >
-          Go to Entry
-        </Button>
-      )}
-    </>
-  )
-}
-
 function ProjectFilesInner() {
   const api = useApi()
+  const {user} = useAuth()
+  const {userGroups} = useUserGroups()
 
   const {projectId, _splat} = projectFilesRoute.useParams()
   const {loadFolderChildren, setIsTreeOpen, isTreeOpen, isDrawerMode} =
@@ -137,20 +84,21 @@ function ProjectFilesInner() {
   const {data: files} = useSuspenseQuery(
     getProjectFilesQuery(api!, projectId, path, search, 'full-tree'),
   )
+  const {data: project} = useSuspenseQuery(getProjectQuery(api!, projectId))
   const type = files?.m_is
   const entityType = type === 'File' ? 'file' : 'folder'
-
-  const secondaryActions = (
-    <>
-      <Tooltip title={`Download ${entityType}`}>
-        <ProjectFilesDownload
-          path={path}
-          type={type!}
-          data-testid='download-file-or-folder'
-        />
-      </Tooltip>
-    </>
-  )
+  const {canWrite} = getPermissions(user, userGroups, project)
+  const rawFileUrl = getRawFileUrl(path)
+  const {open: openCreateEntry, dialog: createEntryDialog} =
+    useCreateEntryDialog({projectId, path})
+  const {open: openCreateFolder, dialog: createFolderDialog} =
+    useNewFolderDialog({
+      projectId,
+      targetPath: rawFileUrl,
+      onSuccess: () => loadFolderChildren(path, undefined, true),
+    })
+  const {open: openNorthConfirm, dialog: northConfirmDialog} =
+    useOpenInNorthDialog({path})
 
   return (
     <PageContent
@@ -193,8 +141,123 @@ function ProjectFilesInner() {
             <Box flex={1}>
               <PageActions
                 icon={<FileIcon color='primary' />}
-                primaryActions={<PrimaryActions />}
-                secondaryActions={secondaryActions}
+                md={{
+                  right: (
+                    <>
+                      <Tooltip title={`Download ${entityType}`}>
+                        <ProjectFilesDownload
+                          path={path}
+                          type={type!}
+                          data-testid='download-file-or-folder'
+                        />
+                      </Tooltip>
+                      <OpenInNorthButton
+                        path={path}
+                        projectId={projectId}
+                        data={files}
+                        disabled={!canWrite}
+                      />
+                      {entityType !== 'file' && (
+                        <>
+                          <Tooltip title='Create a new folder'>
+                            <Button
+                              variant='outlined'
+                              onClick={openCreateFolder}
+                              disabled={!canWrite}
+                            >
+                              <CreateNewFolderIcon />
+                            </Button>
+                          </Tooltip>
+                          <ProjectFileUploadButton
+                            projectId={projectId}
+                            rawFileUrl={rawFileUrl}
+                            disabled={!canWrite}
+                            onSuccess={() =>
+                              loadFolderChildren(path, undefined, true)
+                            }
+                          />
+                          <Button
+                            variant='contained'
+                            onClick={openCreateEntry}
+                            disabled={!canWrite}
+                          >
+                            New entry
+                          </Button>
+                        </>
+                      )}
+                      {files?.entry && (
+                        <Button
+                          variant='contained'
+                          component={Link}
+                          to={`/projects/${projectId}/entries/${(files as FileResponse).entry?.entry_id}`}
+                          endIcon={<GoToIcon />}
+                        >
+                          Go to Entry
+                        </Button>
+                      )}
+                    </>
+                  ),
+                }}
+                xs={{
+                  right: (
+                    <>
+                      <Tooltip title={`Download ${entityType}`}>
+                        <ProjectFilesDownload
+                          path={path}
+                          type={type!}
+                          data-testid='download-file-or-folder'
+                        />
+                      </Tooltip>
+                      {entityType !== 'file' && (
+                        <ProjectFileUploadButton
+                          projectId={projectId}
+                          rawFileUrl={rawFileUrl}
+                          disabled={!canWrite}
+                          onSuccess={() =>
+                            loadFolderChildren(path, undefined, true)
+                          }
+                        />
+                      )}
+                      {files?.entry && (
+                        <Button
+                          variant='contained'
+                          component={Link}
+                          to={`/projects/${projectId}/entries/${(files as FileResponse).entry?.entry_id}`}
+                          endIcon={<GoToIcon />}
+                        >
+                          Go to Entry
+                        </Button>
+                      )}
+                    </>
+                  ),
+                  menu: (
+                    <>
+                      {entityType !== 'file' && (
+                        <MenuItem
+                          onClick={openCreateEntry}
+                          disabled={!canWrite}
+                        >
+                          New entry
+                        </MenuItem>
+                      )}
+                      {entityType !== 'file' && (
+                        <MenuItem
+                          onClick={openCreateFolder}
+                          disabled={!canWrite}
+                        >
+                          New folder
+                        </MenuItem>
+                      )}
+                      <OpenInNorthMenuItems
+                        data={files}
+                        path={path}
+                        projectId={projectId}
+                        openConfirmDialog={openNorthConfirm}
+                        disabled={!canWrite}
+                      />
+                    </>
+                  ),
+                }}
               />
             </Box>
           </Box>
@@ -213,6 +276,9 @@ function ProjectFilesInner() {
           </Box>
         </Box>
       </Box>
+      {createEntryDialog}
+      {createFolderDialog}
+      {northConfirmDialog}
     </PageContent>
   )
 }

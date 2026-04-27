@@ -3,7 +3,7 @@ import {vi} from 'vitest'
 
 import ActionNewButton from './ActionNewButton'
 
-vi.mock('./CreateActionButton', () => ({
+vi.mock('./RunActionButton', () => ({
   default: ({buttonLabel}: {buttonLabel?: string}) => (
     <button type='button'>{buttonLabel}</button>
   ),

@@ -56,19 +56,21 @@ export default function VisibilitySubpage() {
       <PageActions
         icon={<VisibleIcon color='primary' />}
         title='Visibility'
-        primaryActions={
-          <Button
-            onClick={handleSaveSettings}
-            variant='contained'
-            color='primary'
-            disabled={loading}
-            startIcon={
-              loading ? <CircularProgress color='inherit' size={20} /> : null
-            }
-          >
-            {loading ? 'Saving...' : 'Save'}
-          </Button>
-        }
+        xs={{
+          right: (
+            <Button
+              onClick={handleSaveSettings}
+              variant='contained'
+              color='primary'
+              disabled={loading}
+              startIcon={
+                loading ? <CircularProgress color='inherit' size={20} /> : null
+              }
+            >
+              {loading ? 'Saving...' : 'Save'}
+            </Button>
+          ),
+        }}
       />
       <VisibilityControl
         visibility={visibility}

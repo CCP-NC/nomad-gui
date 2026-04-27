@@ -1,4 +1,4 @@
-import {styled} from '@mui/material'
+import {ButtonGroupProps, styled} from '@mui/material'
 import {useCallback, useState} from 'react'
 
 import {useFileUpload} from '../../api/mutations'
@@ -21,7 +21,7 @@ const VisuallyHiddenInput = styled('input')({
   width: 1,
 })
 
-type ProjectFileUploadButtonProps = {
+interface ProjectFileUploadButtonProps extends ButtonGroupProps {
   projectId: string
   rawFileUrl: string
   disabled?: boolean
@@ -33,12 +33,15 @@ export default function ProjectFileUploadButton({
   rawFileUrl,
   disabled,
   onSuccess,
+  ...buttonProps
 }: ProjectFileUploadButtonProps) {
   const [uploadProgress, setUploadProgress] = useState<number | null>(null)
   const [pendingFiles, setPendingFiles] = useState<FileList | File[] | null>(
     null,
   )
-  const [overwriteFileName, setOverwriteFileName] = useState<string | null>(null)
+  const [overwriteFileName, setOverwriteFileName] = useState<string | null>(
+    null,
+  )
   const [placeholderDescription, setPlaceholderDescription] = useState<
     string | null
   >(null)
@@ -104,6 +107,7 @@ export default function ProjectFileUploadButton({
         disabled={disabled}
         variant={'contained' as unknown as 'contained'}
         color={'primary' as unknown as 'primary'}
+        {...buttonProps}
         buttons={[
           {
             component: 'label',

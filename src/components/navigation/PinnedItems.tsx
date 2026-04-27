@@ -24,18 +24,15 @@ export type PinnedItemsProps<T extends {id: string} = PinnedPage> = {
   itemIcon?: React.ReactNode
   /**
    * Number of item slots to reserve space for in the layout.
-   * @default 3
    */
   reservedSlots?: number
   /**
    * Label for the type of items (e.g., "apps", "projects").
    * Used in the title and empty message.
-   * @default "items"
    */
   itemLabel?: string
   /**
    * Whether items can be reordered via drag-and-drop.
-   * @default false
    */
   reorderable?: boolean
   /**
@@ -46,7 +43,6 @@ export type PinnedItemsProps<T extends {id: string} = PinnedPage> = {
   /**
    * Whether the list supports editing mode (remove items, reorder).
    * When true, shows an Edit button that toggles editing mode.
-   * @default false
    */
   editable?: boolean
   /**
@@ -64,7 +60,7 @@ export default function PinnedItems<T extends {id: string} = PinnedPage>({
   items,
   onUnpin,
   onClearAll,
-  reservedSlots = 3,
+  reservedSlots = 1,
   itemLabel = 'items',
   onReorder,
   editable = true,

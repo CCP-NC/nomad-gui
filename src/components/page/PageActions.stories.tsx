@@ -1,4 +1,4 @@
-import {Button, Typography} from '@mui/material'
+import {Button, MenuItem} from '@mui/material'
 import type {Meta, StoryObj} from '@storybook/react-vite'
 
 import SearchField from '../misc/SearchField'
@@ -6,7 +6,7 @@ import {AddIcon, DownloadIcon, ReplayIcon} from '../misc/icons'
 import {PageActions} from './PageActions'
 
 const meta: Meta<typeof PageActions> = {
-  title: 'Components/Table/PageActions',
+  title: 'components/page/PageActions',
   component: PageActions,
   parameters: {
     layout: 'padded',
@@ -19,143 +19,124 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
   args: {
-    title: <Typography variant='h2'>Title</Typography>,
-    primaryActions: (
-      <Button variant='contained' startIcon={<AddIcon />}>
-        Create New
-      </Button>
-    ),
-    search: <SearchField placeholder='Search' />,
-    secondaryActions: (
-      <Button variant='outlined'>
-        <DownloadIcon />
-      </Button>
-    ),
-  },
-}
-
-export const WithoutTitle: Story = {
-  args: {
-    primaryActions: (
-      <Button variant='contained' startIcon={<AddIcon />}>
-        Create New
-      </Button>
-    ),
-    search: <SearchField placeholder='Search' />,
-    secondaryActions: (
-      <Button variant='outlined'>
-        <DownloadIcon />
-      </Button>
-    ),
-  },
-}
-
-export const MultiplePrimaryActions: Story = {
-  args: {
-    title: <Typography variant='h2'>Projects</Typography>,
-    primaryActions: (
-      <>
+    title: 'Title',
+    xs: {
+      right: (
         <Button variant='contained' startIcon={<AddIcon />}>
-          Create Project
+          Create New
         </Button>
-        <Button variant='outlined'>Import</Button>
-      </>
-    ),
-    search: <SearchField placeholder='Search' />,
-    secondaryActions: (
-      <Button variant='outlined'>
-        <DownloadIcon />
-      </Button>
-    ),
-  },
-}
-
-export const MultipleSecondaryActions: Story = {
-  args: {
-    title: <Typography variant='h2'>Title</Typography>,
-    primaryActions: (
-      <Button variant='contained' startIcon={<AddIcon />}>
-        Add Item
-      </Button>
-    ),
-    search: <SearchField placeholder='Search' />,
-    secondaryActions: (
-      <>
-        <Button variant='outlined'>
-          <ReplayIcon />
-        </Button>
-        <Button variant='outlined'>
-          <DownloadIcon />
-        </Button>
-      </>
-    ),
-  },
-}
-
-export const TitleAndSecondaryActions: Story = {
-  args: {
-    title: <Typography variant='h2'>Title</Typography>,
-    search: <SearchField placeholder='Search' />,
-  },
-}
-
-export const ActionsOnly: Story = {
-  args: {
-    primaryActions: (
-      <Button variant='contained' startIcon={<AddIcon />}>
-        Create
-      </Button>
-    ),
-    secondaryActions: (
-      <Button variant='outlined'>
-        <DownloadIcon />
-      </Button>
-    ),
-  },
-}
-
-export const WithCustomSx: Story = {
-  args: {
-    title: <Typography variant='h2'>Custom Styled Actions</Typography>,
-    primaryActions: (
-      <Button variant='contained' startIcon={<AddIcon />}>
-        Create
-      </Button>
-    ),
-    search: <SearchField placeholder='Search' />,
-    secondaryActions: (
-      <Button variant='outlined'>
-        <DownloadIcon />
-      </Button>
-    ),
-    sx: {
-      backgroundColor: 'grey.50',
-      p: 2,
-      borderRadius: 1,
-      border: '1px solid',
-      borderColor: 'grey.300',
+      ),
     },
   },
 }
 
-export const WithChildren: Story = {
+export const LeftAndRight: Story = {
   args: {
-    title: <Typography variant='h2'>Title</Typography>,
-    primaryActions: (
-      <Button variant='contained' startIcon={<AddIcon />}>
-        Create
-      </Button>
-    ),
-    search: <SearchField placeholder='Search' />,
-    secondaryActions: (
-      <Button variant='outlined'>
-        <DownloadIcon />
-      </Button>
-    ),
-    children: (
-      <Typography color='text.secondary' sx={{mb: 2}}>
-        This is additional content that appears above the table actions.
-      </Typography>
-    ),
+    xs: {
+      left: <SearchField placeholder='Search' fullWidth={false} />,
+      right: (
+        <Button variant='contained' startIcon={<AddIcon />}>
+          Create
+        </Button>
+      ),
+    },
+  },
+}
+
+export const MultipleActions: Story = {
+  args: {
+    title: 'Projects',
+    xs: {
+      right: (
+        <>
+          <Button variant='outlined'>
+            <ReplayIcon />
+          </Button>
+          <Button variant='outlined'>
+            <DownloadIcon />
+          </Button>
+          <Button variant='contained' startIcon={<AddIcon />}>
+            Create Project
+          </Button>
+        </>
+      ),
+    },
+  },
+}
+
+export const FullWidthSearch: Story = {
+  args: {
+    title: 'Files',
+    xs: {
+      right: (
+        <Button variant='contained' startIcon={<AddIcon />}>
+          Upload
+        </Button>
+      ),
+      fullWidth: <SearchField placeholder='Search files' />,
+    },
+  },
+}
+
+export const WithOverflowMenu: Story = {
+  args: {
+    title: 'Files',
+    xs: {
+      right: (
+        <Button variant='contained' startIcon={<AddIcon />}>
+          Upload
+        </Button>
+      ),
+      menu: (
+        <>
+          <MenuItem>Download all</MenuItem>
+          <MenuItem>Reload</MenuItem>
+          <MenuItem>Delete</MenuItem>
+        </>
+      ),
+    },
+  },
+}
+
+export const ResponsiveLayout: Story = {
+  args: {
+    title: 'All Files',
+    // Resize the viewport to see the layout change between breakpoints.
+    xs: {
+      right: (
+        <Button variant='contained' startIcon={<AddIcon />}>
+          Create
+        </Button>
+      ),
+      menu: (
+        <>
+          <MenuItem>Upload</MenuItem>
+          <MenuItem>Download</MenuItem>
+          <MenuItem>Reload</MenuItem>
+        </>
+      ),
+    },
+    md: {
+      right: (
+        <>
+          <Button variant='outlined'>
+            <ReplayIcon />
+          </Button>
+          <Button variant='outlined' startIcon={<DownloadIcon />}>
+            Download
+          </Button>
+          <Button variant='outlined'>Upload</Button>
+          <Button variant='contained' startIcon={<AddIcon />}>
+            Create
+          </Button>
+        </>
+      ),
+    },
+  },
+}
+
+export const TitleOnly: Story = {
+  args: {
+    title: 'Title',
   },
 }

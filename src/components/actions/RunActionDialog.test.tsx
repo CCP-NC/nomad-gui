@@ -1,8 +1,8 @@
 import {render, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import {vi} from 'vitest'
+import {beforeEach, describe, expect, it, vi} from 'vitest'
 
-import CreateActionButton from './CreateActionButton'
+import RunActionDialog from './RunActionDialog'
 
 const mockActionForm = vi.fn()
 
@@ -65,17 +65,16 @@ vi.mock('./ActionForm', () => ({
   },
 }))
 
-describe('CreateActionButton', () => {
-  beforeEach(() => {
-    mockActionForm.mockClear()
-  })
+beforeEach(() => {
+  mockActionForm.mockClear()
+})
 
+describe('RunActionDialog', () => {
   it('does not auto-advance after selecting an action', async () => {
     const user = userEvent.setup()
 
-    render(<CreateActionButton />)
+    render(<RunActionDialog open={true} onClose={vi.fn()} />)
 
-    await user.click(screen.getByRole('button', {name: 'Run action'}))
     expect(screen.getByText('No action selected')).toBeInTheDocument()
     expect(screen.getByText('Select an action to run')).toBeInTheDocument()
 
@@ -93,5 +92,15 @@ describe('CreateActionButton', () => {
         uiSchema: mockSchema.uiSchema,
       }),
     )
+  })
+
+  it('calls onClose when Cancel is clicked', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+
+    render(<RunActionDialog open={true} onClose={onClose} />)
+
+    await user.click(screen.getByRole('button', {name: /cancel/i}))
+    expect(onClose).toHaveBeenCalled()
   })
 })

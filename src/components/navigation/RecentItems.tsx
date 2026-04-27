@@ -88,18 +88,15 @@ export type RecentItemsProps<T extends RecentItemProps = RecentItemProps> = {
   itemIcon?: React.ReactNode
   /**
    * Number of item slots to reserve space for in the layout.
-   * @default 3
    */
   reservedSlots?: number
   /**
    * Label for the type of items (e.g., "apps", "projects").
    * Used in the title and empty message.
-   * @default "items"
    */
   itemLabel?: string
   /**
    * Maximum number of items to show when collapsed.
-   * @default 3
    */
   maxVisibleItems?: number
   /**
@@ -114,7 +111,6 @@ export type RecentItemsProps<T extends RecentItemProps = RecentItemProps> = {
   /**
    * Whether the list supports editing mode (remove items).
    * When true, shows an Edit button that toggles editing mode.
-   * @default false
    */
   editable?: boolean
   /**
@@ -133,7 +129,7 @@ export default function RecentItems({
   items,
   onRemove,
   onClear,
-  reservedSlots = 3,
+  reservedSlots = 1,
   itemLabel = 'items',
   maxVisibleItems = 3,
   expanded,

@@ -353,14 +353,16 @@ export default function TokensSubpage() {
       <PageActions
         icon={<TokenIcon color='primary' />}
         title='Personal Access Tokens'
-        primaryActions={
-          <Button
-            variant='contained'
-            onClick={() => setShowCreateSection((current) => !current)}
-          >
-            {showCreateSection ? 'Close form' : 'Create new token'}
-          </Button>
-        }
+        xs={{
+          right: (
+            <Button
+              variant='contained'
+              onClick={() => setShowCreateSection((current) => !current)}
+            >
+              {showCreateSection ? 'Close form' : 'Create new token'}
+            </Button>
+          ),
+        }}
       />
       <Stack spacing={2}>
         <CreateTokenSection

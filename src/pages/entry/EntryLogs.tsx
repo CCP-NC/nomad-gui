@@ -164,7 +164,7 @@ export default function EntryLogs() {
       <PageActions
         icon={<LogIcon color='primary' />}
         title='Entry Logs'
-        secondaryActions={<DownloadLogsButton data={data} />}
+        xs={{right: <DownloadLogsButton data={data} />}}
       />
       <LogTable data={data} />
     </PageContent>

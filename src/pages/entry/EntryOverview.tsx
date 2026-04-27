@@ -134,17 +134,8 @@ export default function EntryOverview() {
       <PageActions
         icon={<FileIcon color='primary' />}
         title='Entry overview'
-        secondaryActions={
-          <>
-            <EntryLayoutSelector />
-            {writable && (
-              <>
-                <PreviewButton />
-                <EditUndo />
-                <EditRedo />
-                <EditSave />
-              </>
-            )}
+        xs={{
+          right: (
             <Button
               variant='contained'
               component={Link}
@@ -153,8 +144,31 @@ export default function EntryOverview() {
             >
               Go to File
             </Button>
-          </>
-        }
+          ),
+        }}
+        md={{
+          right: (
+            <>
+              <EntryLayoutSelector />
+              {writable && (
+                <>
+                  <PreviewButton />
+                  <EditUndo />
+                  <EditRedo />
+                  <EditSave />
+                </>
+              )}
+              <Button
+                variant='contained'
+                component={Link}
+                to={mainfileUrl}
+                endIcon={<GoToIcon />}
+              >
+                Go to File
+              </Button>
+            </>
+          ),
+        }}
       />
       {pageContent}
     </PageContent>

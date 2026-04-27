@@ -268,11 +268,7 @@ export default function ReorderableList({
 
   return (
     <DndProvider backend={HTML5Backend} context={window}>
-      <PageActions
-        icon={icon}
-        title={title}
-        primaryActions={actions}
-      ></PageActions>
+      <PageActions icon={icon} title={title} xs={{right: actions}} />
       <Box
         ref={anchorRef}
         sx={{

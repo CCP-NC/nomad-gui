@@ -133,35 +133,37 @@ export default function CollaboratorsSubpage() {
       <PageActions
         icon={<GroupIcon color='primary' />}
         title='Collaborators'
-        primaryActions={
-          <>
-            <Button
-              variant='contained'
-              onClick={() => setOpenUserDialog(true)}
-              startIcon={<PersonIcon />}
-            >
-              Add User
-            </Button>
-            <Button
-              variant='contained'
-              onClick={() => setOpenGroupDialog(true)}
-              startIcon={<GroupIcon />}
-            >
-              Add Group
-            </Button>
-            <Button
-              onClick={handleSaveSettings}
-              variant='contained'
-              color='primary'
-              disabled={loading}
-              startIcon={
-                loading ? <CircularProgress color='inherit' size={20} /> : null
-              }
-            >
-              {loading ? 'Saving...' : 'Save'}
-            </Button>
-          </>
-        }
+        xs={{
+          right: (
+            <>
+              <Button
+                variant='contained'
+                onClick={() => setOpenUserDialog(true)}
+                startIcon={<PersonIcon />}
+              >
+                Add User
+              </Button>
+              <Button
+                variant='contained'
+                onClick={() => setOpenGroupDialog(true)}
+                startIcon={<GroupIcon />}
+              >
+                Add Group
+              </Button>
+              <Button
+                onClick={handleSaveSettings}
+                variant='contained'
+                color='primary'
+                disabled={loading}
+                startIcon={
+                  loading ? <CircularProgress color='inherit' size={20} /> : null
+                }
+              >
+                {loading ? 'Saving...' : 'Save'}
+              </Button>
+            </>
+          ),
+        }}
       />
       <CollaboratorsTable
         users={users}

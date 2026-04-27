@@ -1,7 +1,7 @@
-import CreateActionButton from './CreateActionButton'
+import RunActionButton from './RunActionButton'
 
 function ActionNewButton() {
-  return <CreateActionButton buttonLabel='Run action' />
+  return <RunActionButton buttonLabel='Run action' />
 }
 
 export default ActionNewButton

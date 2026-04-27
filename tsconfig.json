@@ -23,5 +23,9 @@
       "@testing-library/jest-dom"
     ]
   },
-  "include": ["src", "docs/Values.mdx"]
+  "include": [
+    "src",
+    "docs/Values.mdx",
+    "src/components/project/useNewFolderDialog.tsx"
+  ]
 }

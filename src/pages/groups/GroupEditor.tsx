@@ -99,8 +99,8 @@ export default function GroupEditor({
 
       <PageActions
         title='Group Members'
-        primaryActions={
-          editable && (
+        xs={{
+          right: editable && (
             <>
               <Button
                 variant='contained'
@@ -118,8 +118,8 @@ export default function GroupEditor({
                 defaultRole='member'
               />
             </>
-          )
-        }
+          ),
+        }}
       />
       <GroupMembersTable
         groupData={data}

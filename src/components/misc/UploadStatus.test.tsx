@@ -103,7 +103,7 @@ describe('UploadStatus', () => {
         authors: [],
         viewers: [{user_id: 'loggedInUserId'}],
       })
-      screen.getByText('editable')
+      screen.getByText('read-only')
       screen.getByText('embargoed')
       screen.getByLabelText(
         'Published with embargo and accessible by you as a reviewer',
@@ -190,7 +190,7 @@ describe('UploadStatus', () => {
         authors: [{user_id: 'main-author'}],
         viewers: [{user_id: 'loggedInUserId'}],
       })
-      screen.getByText('editable')
+      screen.getByText('read-only')
       screen.getByText('shared')
       screen.getByLabelText('Unpublished, accessible by you as a reviewer')
     })

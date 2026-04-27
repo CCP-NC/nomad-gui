@@ -39,7 +39,7 @@ function ActionsPage() {
         <PageActions
           icon={<HistoryIcon color='primary' />}
           title='Action History'
-          primaryActions={<ActionNewButton />}
+          xs={{right: <ActionNewButton />}}
         />
         <ActionsInstanceTable
           actions={actions}

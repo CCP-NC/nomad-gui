@@ -79,7 +79,7 @@ export default React.memo(function ProjectsTable({
       },
       {
         accessorKey: 'published',
-        header: 'Visibility',
+        header: 'Access',
         enableSorting: false,
         size: 100,
         center: true,

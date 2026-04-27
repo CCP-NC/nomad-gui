@@ -72,19 +72,21 @@ export default function ProjectInfoSubpage() {
       <PageActions
         icon={<InfoIcon color='primary' />}
         title='General'
-        primaryActions={
-          <Button
-            onClick={handleSaveSettings}
-            variant='contained'
-            color='primary'
-            disabled={loading}
-            startIcon={
-              loading ? <CircularProgress color='inherit' size={20} /> : null
-            }
-          >
-            {loading ? 'Saving...' : 'Save'}
-          </Button>
-        }
+        xs={{
+          right: (
+            <Button
+              onClick={handleSaveSettings}
+              variant='contained'
+              color='primary'
+              disabled={loading}
+              startIcon={
+                loading ? <CircularProgress color='inherit' size={20} /> : null
+              }
+            >
+              {loading ? 'Saving...' : 'Save'}
+            </Button>
+          ),
+        }}
       />
       <ProjectInfo
         projectName={projectName || ''}

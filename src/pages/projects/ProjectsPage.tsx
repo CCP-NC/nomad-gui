@@ -78,23 +78,48 @@ export default function ProjectsPage() {
         <PageActions
           icon={<ProjectIcon color='primary' />}
           title='All Projects'
-          primaryActions={
-            <>
-              <FormGroup row>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={search.owned}
-                      onChange={handleOwnedChange}
-                    />
-                  }
-                  label='Owned'
-                />
-              </FormGroup>
-              <CreateExampleProjectAction />
-              <CreateProjectAction />
-            </>
-          }
+          xs={{
+            right: (
+              <>
+                <FormGroup row>
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={search.owned}
+                        onChange={handleOwnedChange}
+                      />
+                    }
+                    label='Owned'
+                  />
+                </FormGroup>
+                <CreateProjectAction />
+              </>
+            ),
+            menu: (
+              <>
+                <CreateExampleProjectAction />
+              </>
+            ),
+          }}
+          md={{
+            right: (
+              <>
+                <FormGroup row>
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={search.owned}
+                        onChange={handleOwnedChange}
+                      />
+                    }
+                    label='Owned'
+                  />
+                </FormGroup>
+                <CreateExampleProjectAction />
+                <CreateProjectAction />
+              </>
+            ),
+          }}
         />
         <ProjectsTable
           data={data}

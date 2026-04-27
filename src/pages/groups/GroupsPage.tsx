@@ -48,23 +48,25 @@ export default function GroupsPage() {
         <PageActions
           icon={<GroupIcon color='primary' />}
           title='All Groups'
-          primaryActions={
-            <>
-              <FormGroup row>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      disabled={!user}
-                      checked={!!user && userId === defaultUserId}
-                      onChange={handleOnlyMyGroupsChange}
-                    />
-                  }
-                  label='Only my groups'
-                />
-              </FormGroup>
-              <CreateGroup />
-            </>
-          }
+          xs={{
+            right: (
+              <>
+                <FormGroup row>
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        disabled={!user}
+                        checked={!!user && userId === defaultUserId}
+                        onChange={handleOnlyMyGroupsChange}
+                      />
+                    }
+                    label='Only my groups'
+                  />
+                </FormGroup>
+                <CreateGroup />
+              </>
+            ),
+          }}
         />
         <GroupsTable data={data} />
       </PageContent>

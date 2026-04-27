@@ -71,12 +71,12 @@ export default function Index() {
         {user.isAuthenticated && (
           <Grid container columnSpacing={2} sx={{mb: 2}}>
             <Grid size={{xs: 12, md: 6}}>
-              <PinnedProjects reservedSlots={1} />
-              <RecentProjects reservedSlots={1} />
+              <PinnedProjects />
+              <RecentProjects />
             </Grid>
             <Grid size={{xs: 12, md: 6}}>
-              <PinnedApps reservedSlots={1} />
-              <RecentApps reservedSlots={1} />
+              <PinnedApps />
+              <RecentApps />
             </Grid>
           </Grid>
         )}

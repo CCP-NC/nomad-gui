@@ -29,7 +29,7 @@ export default function ProfileSubpage() {
       <PageActions
         icon={<ProfileIcon color='primary' />}
         title='User Profile'
-        primaryActions={profileEditLink}
+        xs={{right: profileEditLink}}
       />
       <UserCard user={data} showEmail />
     </>
