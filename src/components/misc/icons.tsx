@@ -22,6 +22,7 @@ import AssignmentIcon from '@mui/icons-material/Assignment'
 import AutorenewIcon from '@mui/icons-material/Autorenew'
 import BarChart from '@mui/icons-material/BarChart'
 import BoltIcon from '@mui/icons-material/Bolt'
+import BrightnessAutoIcon from '@mui/icons-material/BrightnessAuto'
 import Brightness4Icon from '@mui/icons-material/Brightness4'
 import Brightness7Icon from '@mui/icons-material/Brightness7'
 import BrushIcon from '@mui/icons-material/Brush'
@@ -141,8 +142,6 @@ import ViewListIcon from '@mui/icons-material/ViewList'
 import VisibilityIcon from '@mui/icons-material/Visibility'
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 import WarningIcon from '@mui/icons-material/Warning'
-import {useTheme} from '@mui/material'
-
 // Renamed icons (sorted)
 const ActionsIcon = BoltIcon
 const ArchiveIcon = DataObjectOutlinedIcon
@@ -199,13 +198,15 @@ const NotVisibleIcon = VisibilityOffIcon
 const VisibleIcon = VisibilityIcon
 
 // Custom icons (sorted)
-function ToggleColorModeIcon() {
-  const theme = useTheme()
-  return theme.palette.mode === 'dark' ? (
-    <Brightness7Icon />
-  ) : (
-    <Brightness4Icon />
-  )
+function ToggleColorModeIcon({
+  modePreference = 'system',
+}: {
+  modePreference?: 'light' | 'dark' | 'system'
+}) {
+  if (modePreference === 'system') {
+    return <BrightnessAutoIcon />
+  }
+  return modePreference === 'dark' ? <Brightness4Icon /> : <Brightness7Icon />
 }
 
 // Exports of renamed and original icons (sorted)

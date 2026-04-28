@@ -68,8 +68,11 @@ export function Logo({
   sx = {},
   respectColorMode = true,
 }: {size?: number; respectColorMode?: boolean} & SxProps) {
+  const systemSettingsColorMode = useMediaQuery('(prefers-color-scheme: light)')
+    ? 'light'
+    : 'dark'
   const [storedMode] = useLocalStorage<string>('appearance.theme')
-  const colorMode = storedMode ?? 'light'
+  const colorMode = (storedMode as PaletteMode) ?? systemSettingsColorMode
   return (
     <Box
       sx={{

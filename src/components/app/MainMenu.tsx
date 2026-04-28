@@ -87,6 +87,12 @@ export type MainMenuItemProps = React.PropsWithChildren<{
   ListItemButtonProps &
   SxProps
 
+function getNextColorMode(mode: 'system' | 'light' | 'dark') {
+  if (mode === 'system') return 'light'
+  if (mode === 'light') return 'dark'
+  return 'system'
+}
+
 export const MainMenuItem = React.forwardRef<HTMLElement, MainMenuItemProps>(
   function MainMenuItem(
     {
@@ -184,12 +190,18 @@ export const MainMenuItem = React.forwardRef<HTMLElement, MainMenuItemProps>(
 
 export default function MainMenu() {
   const location = useLocation()
-  const [storedMode, setStoredMode] =
+  const [storedMode, setStoredMode, resetStoredMode] =
     useLocalStorage<string>('appearance.theme')
+  const modePreference =
+    storedMode === 'light' || storedMode === 'dark' ? storedMode : 'system'
   const handleToggleColorMode = useCallback(() => {
-    const current = storedMode ?? 'light'
-    setStoredMode(current === 'light' ? 'dark' : 'light')
-  }, [storedMode, setStoredMode])
+    const nextMode = getNextColorMode(modePreference)
+    if (nextMode === 'system') {
+      resetStoredMode()
+    } else {
+      setStoredMode(nextMode)
+    }
+  }, [modePreference, setStoredMode, resetStoredMode])
   const {handleOpenClose: handleDevToolsOpenClose, open: devToolsOpen} =
     useDevTools()
   const currentPath = location.pathname
@@ -270,7 +282,7 @@ export default function MainMenu() {
         />
         <MainMenuItem
           label='Switch color mode'
-          icon={<ToggleColorModeIcon />}
+          icon={<ToggleColorModeIcon modePreference={modePreference} />}
           onClick={handleToggleColorMode}
         />
         <LoginMainMenuItem />
