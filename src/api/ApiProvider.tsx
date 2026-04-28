@@ -41,6 +41,23 @@ function catchAxiosError(error: unknown): never {
   throw error
 }
 
+function lookForGraphError(data: GraphResponse): void {
+  const uploads = data?.uploads
+  if (!uploads || typeof uploads !== 'object') {
+    return
+  }
+  for (const projectId in uploads) {
+    const errors = (data?.uploads?.[projectId] as {m_errors: unknown})?.m_errors
+    if (Array.isArray(errors)) {
+      for (const error of errors) {
+        if (error.error_type === 'NOACCESS') {
+          throw new ApiError("You don't have access to this project", 401)
+        }
+      }
+    }
+  }
+}
+
 async function methodWithBody(
   method: 'post' | 'put',
   url: string,
@@ -240,10 +257,11 @@ export function ApiProvider({children}: React.PropsWithChildren) {
         const source = JSON.parse(JSON.stringify(response)) as GraphResponse
         resolveAllMDefs(response as JSONObject)
         removeInternalRefs(response as JSONObject)
-
-        return Object.assign(response as GraphResponse, {
+        const result = Object.assign(response as GraphResponse, {
           source,
         })
+        lookForGraphError(result)
+        return result
       },
       async appToken(expiresInS: number) {
         const response = await get(
