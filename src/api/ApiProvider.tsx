@@ -187,8 +187,8 @@ export function ApiProvider({children}: React.PropsWithChildren) {
           user,
         )
       },
-      async query(searchTarget: string, search: RequestBody, config: Config) {
-        const url = getUrl(`${searchTarget}/query`)
+      async query(search: RequestBody, config: Config) {
+        const url = getUrl('entries/query')
         return await post(url, search, setLoading, user, config)
       },
       async post(

@@ -153,7 +153,7 @@ describe('displaying an initial widget and removing it', () => {
   ])('%s', async (type, widget, test) => {
     const initialDashboard = {widgets: [widget]}
     render(
-      <SearchContext resource='entries' initialDashboard={initialDashboard}>
+      <SearchContext initialDashboard={initialDashboard}>
         <Dashboard />
       </SearchContext>,
     )

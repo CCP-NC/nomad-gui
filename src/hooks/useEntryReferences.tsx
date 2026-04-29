@@ -48,7 +48,6 @@ const useEntryReferences = (entryIds: string[]) => {
   useEffect(() => {
     const fetchReferences = async () => {
       const res = (await api?.query(
-        'entries',
         {
           owner: 'visible',
           query: {

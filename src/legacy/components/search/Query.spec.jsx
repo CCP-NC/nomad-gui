@@ -49,7 +49,6 @@ test.each([
 ])('%s', async (name, quantity, input, title, output) => {
   render(
     <SearchContext
-      resource={defaultApp.resource}
       initialPagination={defaultApp.pagination}
       initialColumns={defaultApp.columns}
       initialRows={defaultApp.rows}

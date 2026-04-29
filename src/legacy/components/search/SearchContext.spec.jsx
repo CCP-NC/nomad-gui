@@ -32,7 +32,7 @@ import {WrapperSearch} from './conftest.spec'
 const Wrapper = (props) => {
   return (
     <WrapperDefault>
-      <SearchContext resource='entries' id='entries' {...props}></SearchContext>
+      <SearchContext id='entries' {...props}></SearchContext>
     </WrapperDefault>
   )
 }

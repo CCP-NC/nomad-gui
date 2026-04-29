@@ -55,7 +55,6 @@ describe('', () => {
   test('render search page components', async () => {
     render(
       <SearchContext
-        resource={defaultApp.resource}
         initialPagination={defaultApp.pagination}
         initialColumns={defaultApp.columns}
         initialRows={defaultApp.rows}

@@ -8,7 +8,7 @@ import {
   generateUtilityClasses,
   useMediaQuery,
 } from '@mui/material'
-import {styled, Theme, useTheme} from '@mui/material/styles'
+import {Theme, styled, useTheme} from '@mui/material/styles'
 import {PropsWithChildren, ReactNode, useMemo, useRef, useState} from 'react'
 import {useScroll} from 'react-use'
 
@@ -66,11 +66,7 @@ function PageScrollableContent({
 } & PropsWithChildren) {
   return (
     <>
-      {fullHeight ? (
-        children
-      ) : (
-        <Box sx={{flexGrow: 1, pb: 7}}>{children}</Box>
-      )}
+      {fullHeight ? children : <Box sx={{flexGrow: 1, pb: 7}}>{children}</Box>}
       {footer && <PageFooter>{footer}</PageFooter>}
     </>
   )
@@ -181,7 +177,7 @@ export default function Page({
 }: PageProps & SxProps) {
   const theme = useTheme()
   const {allNotifications, seenIds, markAsSeen} = useSystemNotifications()
-  const isSmallScreen = useMediaQuery(theme.breakpoints.down('lg'))
+  const isSmallScreen = useMediaQuery(theme.breakpoints.down('md'))
   const [navigationOpen, setNavigationOpen] = useState(false)
   const handleOpenNavigation = () => setNavigationOpen(true)
   const handleCloseNavigation = () => setNavigationOpen(false)
@@ -220,7 +216,7 @@ export default function Page({
             width: '100%',
             minWidth: 0,
             height: '100%',
-            overflowX: 'auto',
+            overflowX: fullHeight ? 'hidden' : 'auto',
             overflowY: fullHeight ? 'hidden' : 'auto',
           }}
         >
@@ -256,7 +252,7 @@ export default function Page({
             <PageContentWithSidebar
               sx={{
                 flex: fullHeight ? '1 1 auto' : undefined,
-                minHeight: '100%',
+                minHeight: fullHeight ? 0 : '100%',
                 paddingBottom: disablePadding ? 0 : undefined,
               }}
             >

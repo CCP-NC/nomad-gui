@@ -94,7 +94,6 @@ describe('test menu items', () => {
     }
     render(
       <SearchContext
-        resource='entries'
         id='entries'
         initialSearchQuantities={{
           my_terms: new Filter(undefined, {

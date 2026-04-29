@@ -6,8 +6,8 @@ import useApi from '../../api/useApi'
 import {RecentItemProps} from '../../components/navigation/RecentItems'
 import Page from '../../components/page/Page'
 import {PageContent} from '../../components/page/PageContent'
+import {SearchContext} from '../../components/search/SearchContext'
 import useRecent from '../../components/userStorage/useUserStorageRecent'
-import {SearchContext} from '../../legacy/components/search/SearchContext'
 import SearchPage from '../../legacy/components/search/SearchPage.jsx'
 import {Route as appRoute} from '../../routes/apps/$appPath.index'
 
@@ -29,10 +29,8 @@ export default function AppPage() {
 
   return (
     <Page disablePadding maxWidth='unset' fullHeight>
-      <PageContent disablePadding fullHeight sx={{mt: 1.5}}>
-        {/* @ts-expect-error TS cannot figure out the props because it comes from a legacy JS code */}
+      <PageContent disablePadding fullHeight>
         <SearchContext
-          resource={data.app.resource}
           initialPagination={data.app.pagination}
           initialColumns={data.app.columns}
           initialRows={data.app.rows}

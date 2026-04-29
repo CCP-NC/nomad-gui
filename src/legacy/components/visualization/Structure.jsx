@@ -32,7 +32,7 @@ import StructureBase from './StructureBase'
 import StructureBuilder from './StructureBuilder'
 import { wrapModes } from '../../../components/buttons/wrapModes'
 import * as THREE from 'three'
-import elementData from '../../elementData.json'
+import {elementData} from '../../elementData'
 import { withErrorHandler } from '../ErrorHandler'
 import { useAsyncError } from '../../hooks'
 import useApi from '../../../api/useApi'
@@ -1457,7 +1457,7 @@ const VDW_RADII = {
  */
 function fromAtomicNumber(atomicNumber) {
   // For example, if you have an external `elementData` array with each element's symbol:
-  const speciesLabel = elementData?.elements[atomicNumber - 1]?.symbol ?? '??'
+  const speciesLabel = elementData?.[atomicNumber - 1]?.symbol ?? '??'
   const speciesId = speciesLabel.toUpperCase()
   const colorHex = ELEMENT_COLORS[speciesId] || 0xFF1493 // fallback color (DeepPink)
 

@@ -43,7 +43,6 @@ test.each([
   const onChangeMock = jest.fn()
   render(
     <SearchContext
-      resource={defaultApp.resource}
       initialPagination={defaultApp.pagination}
       initialColumns={defaultApp.columns}
       initialRows={defaultApp.rows}

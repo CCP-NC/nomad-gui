@@ -39,7 +39,7 @@ import {SearchContext} from './SearchContext'
 export const WrapperSearch = ({children}) => {
   return (
     <WrapperDefault>
-      <SearchContext resource='entries' id='entries'>
+      <SearchContext id='entries'>
         {children}
       </SearchContext>
     </WrapperDefault>

@@ -328,7 +328,6 @@ function renderInputHistogram(config, filter) {
   const searchQuantities = {test: filter}
   render(
     <SearchContext
-      resource='entries'
       id='entries'
       initialSearchQuantities={searchQuantities}
     >

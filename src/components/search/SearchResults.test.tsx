@@ -3,9 +3,9 @@ import {Provider} from 'jotai'
 import {describe, expect, test, vi} from 'vitest'
 
 import {Filter} from '../../legacy/components/search/Filter'
-import {SearchContext} from '../../legacy/components/search/SearchContext'
 import {DType} from '../../legacy/utils'
 import UnitProvider from '../units/UnitProvider'
+import {SearchContext} from './SearchContext'
 import {SearchResults} from './SearchResults'
 
 vi.mock('../routing/useRoute', () => ({
@@ -14,44 +14,41 @@ vi.mock('../routing/useRoute', () => ({
   }),
 }))
 
-vi.mock(
-  '../../legacy/components/search/SearchContext',
-  async (importOriginal) => {
-    const actual = await importOriginal()
-    return {
-      ...(actual as object),
-      useSearchContext: () => ({
-        ...(actual as {useSearchContext: () => object}).useSearchContext(),
-        useResults: vi.fn(() => ({
-          data: [
-            {
-              my_boolean: true,
-              my_float: 1.2345678,
-              my_float_array: [1.2345, 2.3456],
-              repeated_section: [{my_float: 1.2345}, {my_float: 2.3456}],
-              repeated_section_outer: [
-                {
-                  repeated_section_inner: [
-                    {my_float: 1.2345},
-                    {my_float: 2.3456},
-                  ],
-                },
-                {
-                  repeated_section_inner: [{my_float: 3.456}],
-                },
-              ],
-              data: {
-                my_float: 1.2345678,
+vi.mock('./SearchContext', async (importOriginal) => {
+  const actual = await importOriginal()
+  return {
+    ...(actual as object),
+    useSearchContext: () => ({
+      ...(actual as {useSearchContext: () => object}).useSearchContext(),
+      useResults: vi.fn(() => ({
+        data: [
+          {
+            my_boolean: true,
+            my_float: 1.2345678,
+            my_float_array: [1.2345, 2.3456],
+            repeated_section: [{my_float: 1.2345}, {my_float: 2.3456}],
+            repeated_section_outer: [
+              {
+                repeated_section_inner: [
+                  {my_float: 1.2345},
+                  {my_float: 2.3456},
+                ],
               },
+              {
+                repeated_section_inner: [{my_float: 3.456}],
+              },
+            ],
+            data: {
+              my_float: 1.2345678,
             },
-          ],
-          pagination: {total: 1},
-          setPagination: () => {},
-        })),
-      }),
-    }
-  },
-)
+          },
+        ],
+        pagination: {total: 1},
+        setPagination: () => {},
+      })),
+    }),
+  }
+})
 
 const initialSearchQuantities = {
   my_float: new Filter(
@@ -204,9 +201,7 @@ describe('test search columns', () => {
       render(
         <Provider>
           <UnitProvider>
-            {/* @ts-expect-error imported from legacy js without type declaration */}
             <SearchContext
-              resource='entries'
               id='entries'
               initialSearchQuantities={initialSearchQuantities}
               initialColumns={[column]}

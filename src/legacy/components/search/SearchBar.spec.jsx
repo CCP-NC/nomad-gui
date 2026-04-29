@@ -50,7 +50,6 @@ describe('searchbar queries', function () {
   ])('%s', async (name, input, type) => {
     render(
       <SearchContext
-        resource={defaultApp.resource}
         initialPagination={defaultApp.pagination}
         initialColumns={defaultApp.columns}
         initialRows={defaultApp.rows}
@@ -101,7 +100,6 @@ describe('suggestions: history', function () {
   test('initial suggestions are shown in correct order upon focus', async () => {
     render(
       <SearchContext
-        resource={defaultApp.resource}
         initialPagination={defaultApp.pagination}
         initialColumns={defaultApp.columns}
         initialRows={defaultApp.rows}
@@ -125,7 +123,6 @@ describe('suggestions: history', function () {
   test('options are filtered according to input', async () => {
     render(
       <SearchContext
-        resource={defaultApp.resource}
         initialPagination={defaultApp.pagination}
         initialColumns={defaultApp.columns}
         initialRows={defaultApp.rows}
@@ -148,7 +145,6 @@ describe('suggestions: history', function () {
   test('clicking delete icon removes option from list', async () => {
     render(
       <SearchContext
-        resource={defaultApp.resource}
         initialPagination={defaultApp.pagination}
         initialColumns={defaultApp.columns}
         initialRows={defaultApp.rows}

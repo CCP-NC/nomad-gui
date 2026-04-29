@@ -12,7 +12,6 @@ import {MRT_Cell, MRT_Row} from 'material-react-table'
 import React, {useCallback, useEffect, useMemo, useState} from 'react'
 
 import EntryDownloadButton from '../../legacy/components/entry/EntryDownloadButton'
-import {useSearchContext} from '../../legacy/components/search/SearchContext'
 import {filterOptions} from '../../legacy/utils'
 import {Column} from '../../models/configModels'
 import {EntryResponse} from '../../models/graphResponseModels'
@@ -23,6 +22,7 @@ import ControlledDataTable, {
 import {getDefaultMRTOptions} from '../table/tableOptions'
 import Text from '../values/primitives/Text'
 import ActionURL from './ActionURL'
+import {useSearchContext} from './SearchContext'
 
 type ColumnDefinition = Column & {
   sortable?: boolean
@@ -284,6 +284,7 @@ export const SearchResults = React.memo<SearchResultsProps>(
           onRowClick={handleRowClick}
           getRowId={(row) => row.entry_id as string}
           entityLabel={title || 'result'}
+          stackedToolbarContent={false}
           toolbarSelectActions={
             rows?.selection?.enabled ? toolbarSelectActions : undefined
           }

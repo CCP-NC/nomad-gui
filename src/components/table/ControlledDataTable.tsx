@@ -17,6 +17,7 @@ import {
   type MRT_ColumnDef,
   MRT_GlobalFilterTextField,
   MRT_LinearProgressBar,
+  MRT_ShowHideColumnsButton,
   MRT_TableInstance,
   MRT_TablePagination,
   MRT_TableState,
@@ -543,6 +544,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
         <Box
           sx={{
             display: 'flex',
+            alignItems: 'center',
             color: color,
           }}
         >
@@ -551,6 +553,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
           ) : (
             <>{toolbarActions?.(table)}</>
           )}
+          <MRT_ShowHideColumnsButton table={table} />
         </Box>
       )
     },

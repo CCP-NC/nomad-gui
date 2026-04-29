@@ -1,5 +1,5 @@
-import {getArchive} from '../components/archive/useArchive'
 import {extractUiSchema} from '../components/actions/extractUiSchema'
+import {getArchive} from '../components/archive/useArchive'
 import {parseSectionPath} from '../components/archive/utils'
 import {getRequired} from '../components/editor/utils'
 import {defaultPagination} from '../components/routing/usePagination'
@@ -24,8 +24,8 @@ import {
   UserResponse,
 } from '../models/graphResponseModels'
 import {GraphUserGroupResponse} from '../models/groupTypes'
-import {EntryReferencesQueryResponse} from '../pages/entry/EntryConnectivity'
 import {PersonalAccessTokenListResponse} from '../models/patModels'
+import {EntryReferencesQueryResponse} from '../pages/entry/EntryConnectivity'
 import {ProcessingLog} from '../pages/entry/EntryLogs'
 import {GroupsTableData} from '../pages/groups/GroupsTable'
 import {GroupsSearch} from '../routes/groups'
@@ -59,7 +59,9 @@ export type ProjectsResponse = {
   pagination: Pagination
 }
 
-export function getActionInstanceRefetchInterval(status?: string): number | false {
+export function getActionInstanceRefetchInterval(
+  status?: string,
+): number | false {
   const shouldPoll = status === 'RUNNING' || status === 'PENDING'
   return shouldPoll ? actionInstanceRefetchInterval : false
 }
@@ -121,8 +123,7 @@ function buildPersonalAccessTokensQueryString(
   const orderBy = overrides.order_by ?? search.order_by
   const order = overrides.order ?? search.order
   const searchValue = overrides.search ?? search.search
-  const summaryFilter =
-    overrides.summaryFilter ?? search.summaryFilter ?? 'all'
+  const summaryFilter = overrides.summaryFilter ?? search.summaryFilter ?? 'all'
 
   params.set('page', String(page))
   params.set('page_size', String(pageSize))
@@ -479,7 +480,6 @@ export function getEntryReferencesQuery(
     staleTime: shortStaleTime,
     queryFn: () =>
       api.query(
-        'entries',
         {
           owner: 'visible',
           query: filterQuery,

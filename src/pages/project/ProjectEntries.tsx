@@ -3,7 +3,7 @@ import {useSuspenseQuery} from '@tanstack/react-query'
 import {getDefaultAppQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
 import {PageContent} from '../../components/page/PageContent'
-import {SearchContext} from '../../legacy/components/search/SearchContext'
+import {SearchContext} from '../../components/search/SearchContext'
 import SearchPage from '../../legacy/components/search/SearchPage'
 import {Route as projectEntriesRoute} from '../../routes/projects/$projectId/entries.index'
 
@@ -15,9 +15,7 @@ export default function ProjectEntries() {
   return (
     <PageContent sx={{mt: 1.5}}>
       {data && (
-        /* @ts-expect-error TS cannot figure out the props of SearchContext because it comes from a legacy JS code */
         <SearchContext
-          resource={data.app.resource}
           initialPagination={data.app.pagination}
           initialColumns={data.app.columns}
           initialRows={data.app.rows}

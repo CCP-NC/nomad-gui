@@ -84,9 +84,10 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/legacy/components/search/SearchContext.jsx'],
+    files: ['src/components/search/SearchContext.tsx'],
     rules: {
       '@typescript-eslint/no-unused-vars': 'off',
+      '@typescript-eslint/no-explicit-any': 'off',
       'no-console': 'off',
       'no-empty': 'off',
       'no-undef': 'off',
@@ -114,7 +115,7 @@ export default defineConfig([
       'src/components/search/SearchResults.tsx',
       'src/components/values/primitives/ReferenceSelectDialog.tsx',
       'src/components/values/primitives/ReferenceSelectDialogContent.tsx',
-      'src/legacy/components/search/SearchContext.jsx',
+      'src/components/search/SearchContext.tsx',
       'src/recoilShim.ts',
     ],
     rules: {

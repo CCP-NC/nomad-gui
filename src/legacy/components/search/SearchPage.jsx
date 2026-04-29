@@ -55,7 +55,7 @@ const SearchPage = React.memo(({variant, header}) => {
             // Needs to be above the zIndex that the search results table header has (defaults
             // to 2). Otherwise the table header will overlap.
             zIndex: 3,
-            paddingTop: 0.5,
+            paddingTop: 1,
             marginRight: 0
           }}
         >
@@ -69,6 +69,7 @@ const SearchPage = React.memo(({variant, header}) => {
           width: '100%',
           paddingLeft: variant === 'condensed' ? 'unset' : 2.5,
           overflowY: variant === 'condensed' ? 'unset' : 'scroll',
+          overflowX: 'hidden',
         }}
         onClick={() => setIsMenuOpen(false)}
       >
@@ -76,7 +77,7 @@ const SearchPage = React.memo(({variant, header}) => {
           sx={{
             marginRight: variant === 'condensed' ? 'unset' : 2.5,
             paddingBottom: 3,
-            paddingTop: 0.5,
+            paddingTop: 1,
           }}
         >
           {header && <Box sx={{marginBottom: 2}}>{header}</Box>}

@@ -11,8 +11,8 @@ import {useMemo} from 'react'
 
 import {getAppQuery} from '../../../api/queries'
 import useApi from '../../../api/useApi'
-import {SearchContext} from '../../../legacy/components/search/SearchContext'
 import {SectionSelectOptions} from '../../navigation/useSelect'
+import {SearchContext} from '../../search/SearchContext'
 import {ReferenceSelectDialogContent} from './ReferenceSelectDialogContent'
 
 type ReferenceSelectDialogProps = {
@@ -105,9 +105,7 @@ export default function ReferenceSelectDialog(
         }}
       >
         {appConfig && (
-          /* @ts-expect-error TS cannot figure out the props of SearchContext because it comes from a legacy JS code */
           <SearchContext
-            resource='entries'
             initialSearchQuantities={referenceSearchQuantities}
             initialPagination={appConfig.app.pagination}
             initialColumns={appConfig.app.columns}

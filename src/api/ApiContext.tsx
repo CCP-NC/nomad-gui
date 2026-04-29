@@ -1,6 +1,6 @@
 import {AxiosProgressEvent, AxiosRequestConfig} from 'axios'
-import {createContext} from 'react'
 import {atom} from 'jotai'
+import {createContext} from 'react'
 
 import {AppToken} from '../models/appTokenModels'
 import {GraphRequest} from '../models/graphRequestModels'
@@ -23,11 +23,7 @@ export type GraphResponseWithSource = GraphResponse & {
 }
 
 export type Api = {
-  query(
-    searchTarget: string,
-    search: RequestBody,
-    config: {returnRequest: boolean},
-  ): Promise<unknown>
+  query(search: RequestBody, config: {returnRequest: boolean}): Promise<unknown>
   suggestions(
     quantities: {name: string; size?: number}[],
     input: string,

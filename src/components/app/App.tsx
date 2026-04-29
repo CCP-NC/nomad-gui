@@ -20,7 +20,7 @@ export function AuthDevTool() {
 export default function App() {
   const devTools = useDevTools()
   const theme = useTheme()
-  const isSmallScreen = useMediaQuery(theme.breakpoints.down('lg'))
+  const isSmallScreen = useMediaQuery(theme.breakpoints.down('md'))
 
   useEffect(() => {
     devTools.registerTool('auth', <AuthDevTool />)
@@ -35,7 +35,7 @@ export default function App() {
         component='main'
         sx={{height: '100%', display: 'flex', flexDirection: 'row'}}
         className={`${theme.palette.mode}-mode`}
-        >
+      >
         {!isSmallScreen && <MainMenu />}
         <Box sx={{flexGrow: 1, minWidth: 0}}>
           <Outlet />
