@@ -150,7 +150,7 @@ export function PageActions({
       )}
       {title && layout.left && <Box />}
       {layout.left}
-      {(layout.left || title) && layout.right && <Box sx={{flexGrow: 1}} />}
+      <Box sx={{flexGrow: 1}} />
       {layout.right}
       {layout.menu && (
         <>

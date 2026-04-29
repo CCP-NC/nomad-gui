@@ -92,9 +92,14 @@ export default function UnitSelectNumeral({
             variant === 'edit'
               ? undefined
               : {
-                  marginBottom: '-10px',
                   '& .MuiInput-underline:before': {
                     borderBottom: 'none',
+                  },
+                  '& .MuiInputBase-hiddenLabel': {
+                    paddingTop: 0,
+                  },
+                  '& .MuiInput-root': {
+                    paddingBottom: 0,
                   },
                 },
         }}

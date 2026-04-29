@@ -551,9 +551,11 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
           {isRowSelected ? (
             toolbarSelectActions?.(table)
           ) : (
-            <>{toolbarActions?.(table)}</>
+            <>
+              {toolbarActions?.(table)}
+              <MRT_ShowHideColumnsButton table={table} />
+            </>
           )}
-          <MRT_ShowHideColumnsButton table={table} />
         </Box>
       )
     },

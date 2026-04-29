@@ -12,6 +12,10 @@ import {PageContent} from '../../components/page/PageContent'
 import {ColumnDef} from '../../components/table/ControlledDataTable'
 import PlainDataTable from '../../components/table/PlainDataTable'
 import useEntry from './EntryContext'
+import {
+  getIsEntityEntry,
+  getReferencingTargetEntryIds,
+} from './entryConnectivityHelpers'
 
 export type ReferenceEntry = {
   entry_id: string
@@ -26,14 +30,6 @@ type ReferenceEntryResponseData = Omit<ReferenceEntry, 'referenced'>
 
 export type EntryReferencesQueryResponse = {
   data: ReferenceEntryResponseData[]
-}
-
-type EntryReference = {
-  target_entry_id?: string
-}
-
-type SectionDef = {
-  definition_qualified_name?: string
 }
 
 function ReferencesCard({
@@ -98,22 +94,12 @@ export default function EntryConnectivity() {
   const {index} = useEntry()
   const entryId = index.entry_id as string
 
-  const targetEntryIds = useMemo(() => {
-    const references = (index.entry_references || []) as EntryReference[]
-    return [
-      ...new Set(references.map((ref) => ref.target_entry_id).filter(Boolean)),
-    ] as string[]
-  }, [index.entry_references])
-
-  const isEntityEntry = useMemo(
-    () =>
-      ((index.section_defs || []) as SectionDef[]).some(
-        (def) =>
-          def?.definition_qualified_name ===
-          'nomad.datamodel.metainfo.basesections.v1.Entity',
-      ),
-    [index.section_defs],
+  const targetEntryIds = useMemo(
+    () => getReferencingTargetEntryIds(index),
+    [index],
   )
+
+  const isEntityEntry = useMemo(() => getIsEntityEntry(index), [index])
 
   const {data: referencingEntries} = useSuspenseQuery(
     getEntryReferencesQuery(api, entryId, {targetEntryIds}),

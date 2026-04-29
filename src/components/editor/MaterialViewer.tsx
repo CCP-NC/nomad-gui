@@ -6,7 +6,7 @@ import React, {ReactNode, memo, useCallback, useMemo, useState} from 'react'
 
 import QuantityEditor from '../../components/editor/QuantityEditor'
 import Floatable from '../../legacy/components/visualization/Floatable'
-import Structure from '../../legacy/components/visualization/Structure'
+import Structure from './Structure'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import useEntry from '../../pages/entry/EntryContext'
 import {useArchiveProperty} from '../archive/useArchive'
@@ -72,7 +72,7 @@ const MaterialView: React.FC<MaterialProps> = memo(({index, archive}) => {
   const [tab, setTab] = useState<Tab>('Composition')
   const [float, setFloat] = useState<boolean>(false)
   const {index: entryIndex} = useEntry()
-  const entry_id = entryIndex.entry_id
+  const entry_id = entryIndex.entry_id as string | undefined
 
   const handleTabChange = useCallback(
     (event: React.SyntheticEvent, value: Tab) => {
