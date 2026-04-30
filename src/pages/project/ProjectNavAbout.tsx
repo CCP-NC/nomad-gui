@@ -2,7 +2,7 @@ import {Stack} from '@mui/material'
 import {useLocation} from '@tanstack/react-router'
 
 import NavAbout from '../../components/navigation/NavAbout'
-import CopyToClipboard from '../../components/values/actions/CopyToClipboard'
+import CopyToClipboardAction from '../../components/values/actions/CopyToClipboardAction'
 import Value from '../../components/values/containers/Value'
 import Datetime from '../../components/values/primitives/Datetime'
 import Id from '../../components/values/primitives/Id'
@@ -23,11 +23,11 @@ export default function ProjectNavAbout({project}: ProjectNavAboutProps) {
       <Stack sx={{width: '100%'}}>
         <Value value={project.upload_id} label='Project ID' fullWidth>
           <Id />
-          <CopyToClipboard />
+          <CopyToClipboardAction />
         </Value>
         <Value value={project.upload_name} label='Project name' fullWidth>
           <Text />
-          <CopyToClipboard />
+          <CopyToClipboardAction />
         </Value>
         <Value
           value={project.upload_create_time}
@@ -35,7 +35,7 @@ export default function ProjectNavAbout({project}: ProjectNavAboutProps) {
           fullWidth
         >
           <Datetime variant='datetime' />
-          <CopyToClipboard />
+          <CopyToClipboardAction />
         </Value>
       </Stack>
     </NavAbout>

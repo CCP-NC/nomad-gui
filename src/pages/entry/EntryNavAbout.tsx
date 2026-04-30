@@ -1,7 +1,7 @@
 import {Stack} from '@mui/material'
 
 import NavAbout from '../../components/navigation/NavAbout'
-import CopyToClipboard from '../../components/values/actions/CopyToClipboard'
+import CopyToClipboardAction from '../../components/values/actions/CopyToClipboardAction'
 import Value from '../../components/values/containers/Value'
 import Id from '../../components/values/primitives/Id'
 import Text from '../../components/values/primitives/Text'
@@ -13,16 +13,12 @@ export function EntryNavAbout({entry}: {entry: EntryMetadataResponse}) {
       <Stack sx={{width: '100%'}}>
         <Value value={entry.entry_id} label='Entry ID' fullWidth>
           <Id />
-          <CopyToClipboard />
+          <CopyToClipboardAction />
         </Value>
         <Value value={entry.entry_type} label='Entry type' fullWidth>
           <Text />
-          <CopyToClipboard />
+          <CopyToClipboardAction />
         </Value>
-        {/* <Value value={entry.entry_name} label='Entry name' fullWidth>
-          <Text />
-          <CopyToClipboard />
-        </Value> */}
       </Stack>
     </NavAbout>
   )

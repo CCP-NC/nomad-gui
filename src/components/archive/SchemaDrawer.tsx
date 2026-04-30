@@ -22,9 +22,9 @@ import {
 import {getSchemaNameAndVersion} from '../editor/utils'
 import JsonViewer from '../fileviewer/JsonViewer'
 import Markdown from '../markdown/Markdown'
+import CopyToClipboard from '../misc/CopyToClipboard'
 import {ExpandMoreIcon, NavigateNextIcon} from '../misc/icons'
 import PageDrawer from '../page/PageDrawer'
-import CopyToClipboard from '../values/actions/CopyToClipboard'
 import DisplayString from '../values/utils/DisplayString'
 
 export type SchemaDefinition = Section | Quantity | SubSection

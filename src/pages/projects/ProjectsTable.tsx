@@ -18,7 +18,7 @@ import {PinnedProjectProps} from '../../components/projects/PinnedProject'
 import {useSearchState} from '../../components/routing/useSearch'
 import {ColumnDef, Pagination} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
-import CopyToClipboard from '../../components/values/actions/CopyToClipboard'
+import CopyToClipboardAction from '../../components/values/actions/CopyToClipboardAction'
 import Value from '../../components/values/containers/Value'
 import Datetime from '../../components/values/primitives/Datetime'
 import Id from '../../components/values/primitives/Id'
@@ -86,7 +86,7 @@ export default React.memo(function ProjectsTable({
         Cell: ({cell}) => (
           <Value value={cell.getValue<string>()} fullWidth>
             <Id abbreviated />
-            <CopyToClipboard />
+            <CopyToClipboardAction />
           </Value>
         ),
       },

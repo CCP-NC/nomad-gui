@@ -3,7 +3,7 @@ import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFnsV3'
 import type {Meta, StoryObj} from '@storybook/react-vite'
 import {useCallback} from 'react'
 
-import CopyToClipboard from '../actions/CopyToClipboard'
+import CopyToClipboardAction from '../actions/CopyToClipboardAction'
 import List, {ListProps} from '../containers/List'
 import Value, {ValueProps} from '../containers/Value'
 import {baseDecorator, editorDecorator} from '../utils/storyDecorators.helper'
@@ -110,7 +110,7 @@ export const InValue: Story = {
     value: defaultArgs.value,
   },
   args: {
-    actions: <CopyToClipboard />,
+    actions: <CopyToClipboardAction />,
   },
 }
 
@@ -131,6 +131,6 @@ export const InList: Story = {
     value: [new Date().toISOString(), new Date().toISOString()],
   },
   args: {
-    actions: <CopyToClipboard />,
+    actions: <CopyToClipboardAction />,
   },
 }

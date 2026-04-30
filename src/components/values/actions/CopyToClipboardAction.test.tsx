@@ -3,9 +3,9 @@ import userEvent from '@testing-library/user-event'
 import {describe, expect, it, vi} from 'vitest'
 
 import Value from '../containers/Value'
-import CopyToClipboard from './CopyToClipboard'
+import CopyToClipboardAction from './CopyToClipboardAction'
 
-describe('CopyToClipboard', () => {
+describe('CopyToClipboardAction', () => {
   it.each([['value'], [undefined]])(
     'renders and allows to copy %s to clipboard',
     async (value) => {
@@ -17,7 +17,7 @@ describe('CopyToClipboard', () => {
       })
       render(
         <Value value={value}>
-          <CopyToClipboard tooltipProps={{enterDelay: 0, leaveDelay: 0}} />
+          <CopyToClipboardAction tooltipProps={{enterDelay: 0, leaveDelay: 0}} />
         </Value>,
       )
       const clipBoardButton = screen.getByRole('button')
@@ -38,7 +38,7 @@ describe('CopyToClipboard', () => {
     })
     render(
       <Value value='test'>
-        <CopyToClipboard
+        <CopyToClipboardAction
           tooltipProps={{enterDelay: 0, leaveDelay: 0}}
           createClipboardValue={(value) => `${value}-modified`}
         />

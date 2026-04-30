@@ -1,17 +1,14 @@
 import {
   Alert,
-  Box,
   Button,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
-  IconButton,
   Stack,
-  TextField,
-  Tooltip,
 } from '@mui/material'
 
+import CodeBlock from '../misc/CodeBlock'
 import {CopyIcon} from '../misc/icons'
 
 /**
@@ -41,26 +38,10 @@ export default function TokenSecretDialog({
             This token is only shown once. Copy it now before closing this
             dialog.
           </Alert>
-          <Box sx={{display: 'flex', alignItems: 'center', gap: 1}}>
-            <TextField
-              value={rawToken}
-              size='small'
-              InputProps={{readOnly: true}}
-              sx={{
-                width: {xs: '100%', sm: '56ch'},
-                '& input': {fontFamily: 'monospace'},
-              }}
-            />
-            <Tooltip title='Copy token'>
-              <IconButton
-                aria-label='Copy token'
-                onClick={() => void handleCopy()}
-                color='primary'
-              >
-                <CopyIcon />
-              </IconButton>
-            </Tooltip>
-          </Box>
+          <CodeBlock
+            code={rawToken}
+            preSx={{whiteSpace: 'pre-wrap', wordBreak: 'break-all'}}
+          />
         </Stack>
       </DialogContent>
       <DialogActions>

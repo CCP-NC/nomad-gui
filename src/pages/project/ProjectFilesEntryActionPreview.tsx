@@ -1,8 +1,8 @@
 import {Box, Tooltip} from '@mui/material'
 
+import CopyToClipboard from '../../components/misc/CopyToClipboard'
 import {HelpIcon} from '../../components/misc/icons'
 import ControlledDataTable from '../../components/table/ControlledDataTable'
-import CopyToClipboard from '../../components/values/actions/CopyToClipboard'
 import useEntryReferences from '../../hooks/useEntryReferences'
 import {DirectoryResponseWithName, FileResponseWithName} from './ProjectFiles'
 
@@ -93,7 +93,7 @@ const ProjectFilesEntryActionPreview = ({
                     {props.cell.getValue() as string}
                   </a>
                 </Tooltip>
-                <CopyToClipboard value={props.cell.getValue()} />
+                <CopyToClipboard value={props.cell.getValue() as string} />
               </Box>
             ),
           },

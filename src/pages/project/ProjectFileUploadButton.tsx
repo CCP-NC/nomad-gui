@@ -1,12 +1,26 @@
-import {ButtonGroupProps, styled} from '@mui/material'
-import {useCallback, useState} from 'react'
+import {
+  Box,
+  Button,
+  ButtonGroupProps,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Link,
+  Typography,
+  styled,
+} from '@mui/material'
+import {Link as RouterLink} from '@tanstack/react-router'
+import {useRef, useState} from 'react'
 
 import {useFileUpload} from '../../api/mutations'
+import CodeBlock from '../../components/misc/CodeBlock'
 import SplitButton from '../../components/misc/SplitButton'
+import {CopyIcon} from '../../components/misc/icons'
 import {useSnackbar} from '../../components/snackbar/useSnackbar'
 import UploadDialog from '../../components/upload/UploadDialog'
 import {isOverwriteConflictError} from '../../components/upload/uploadErrors'
-import {PlaceholderDialog} from '../../utils/PlaceholderAction'
+import {ENV} from '../../utils/env'
 
 // cf. https://mui.com/material-ui/react-button/#file-upload
 const VisuallyHiddenInput = styled('input')({
@@ -35,6 +49,17 @@ export default function ProjectFileUploadButton({
   onSuccess,
   ...buttonProps
 }: ProjectFileUploadButtonProps) {
+  const apiBaseUrl = (ENV.API_URL || '').replace(/\/+$/, '')
+  const uploadEndpoint = `${apiBaseUrl}/uploads/${projectId}/${rawFileUrl.replace(
+    /^\/+/,
+    '',
+  )}`
+  const curlCommand = `curl --progress-bar -X PUT \\
+  -H "Authorization: Bearer $NOMAD_PAT" \\
+  -H "Accept: application/json" \\
+  -F "file=@<local_file>" \\
+  "${uploadEndpoint}"`
+
   const [uploadProgress, setUploadProgress] = useState<number | null>(null)
   const [pendingFiles, setPendingFiles] = useState<FileList | File[] | null>(
     null,
@@ -42,53 +67,62 @@ export default function ProjectFileUploadButton({
   const [overwriteFileName, setOverwriteFileName] = useState<string | null>(
     null,
   )
-  const [placeholderDescription, setPlaceholderDescription] = useState<
-    string | null
-  >(null)
+  const [isUploadViaApiDialogOpen, setIsUploadViaApiDialogOpen] =
+    useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const {showSnackbar} = useSnackbar()
   const {mutateAsync: uploadFiles} = useFileUpload(projectId, rawFileUrl)
 
-  const handleFileUpload = useCallback(
-    async (files: FileList | File[] | null, overwrite = false) => {
-      if (!files) throw Error('No files found for file upload.')
-      setUploadProgress(0)
-      try {
-        await uploadFiles({
-          files,
-          overwriteIfExists: overwrite,
-          onUploadProgress: (progressEvent) => {
-            if (!progressEvent.total) return
-            setUploadProgress(
-              (progressEvent.loaded * 100) / progressEvent.total,
-            )
-          },
-        })
-        onSuccess?.()
-        setUploadProgress(100)
-        setPendingFiles(null)
-        setOverwriteFileName(null)
-      } catch (error) {
-        if (isOverwriteConflictError(error)) {
-          setPendingFiles(files)
-          setOverwriteFileName(Array.from(files)[0]?.name || '')
-        } else {
-          showSnackbar((error as Error).message, {variant: 'error'})
-        }
-      } finally {
-        setUploadProgress(null)
+  const handleFileUpload = async (
+    files: FileList | File[] | null,
+    overwrite = false,
+  ) => {
+    if (!files) throw Error('No files found for file upload.')
+    setUploadProgress(0)
+    try {
+      await uploadFiles({
+        files,
+        overwriteIfExists: overwrite,
+        onUploadProgress: (progressEvent) => {
+          if (!progressEvent.total) return
+          setUploadProgress((progressEvent.loaded * 100) / progressEvent.total)
+        },
+      })
+      onSuccess?.()
+      setUploadProgress(100)
+      setPendingFiles(null)
+      setOverwriteFileName(null)
+    } catch (error) {
+      if (isOverwriteConflictError(error)) {
+        setPendingFiles(files)
+        setOverwriteFileName(Array.from(files)[0]?.name || '')
+      } else {
+        showSnackbar((error as Error).message, {variant: 'error'})
       }
-    },
-    [uploadFiles, onSuccess, showSnackbar],
-  )
+    } finally {
+      setUploadProgress(null)
+    }
+  }
 
-  const handleClickUploadFiles = useCallback(() => {
-    setPlaceholderDescription(`
-      This will explain how to upload and create files through the API.`)
-  }, [])
+  const handleClickUploadFiles = () => {
+    setIsUploadViaApiDialogOpen(true)
+  }
 
-  const handleClosePlaceholderDialog = useCallback(() => {
-    setPlaceholderDescription(null)
-  }, [])
+  const handleCloseUploadViaApiDialog = () => {
+    setIsUploadViaApiDialogOpen(false)
+  }
+
+  const handleClickUploadFilesPicker = () => {
+    fileInputRef.current?.click()
+  }
+
+  const handleCopyCommand = async () => {
+    try {
+      await navigator.clipboard.writeText(curlCommand)
+    } catch {
+      showSnackbar('Failed to copy cURL command', {variant: 'error'})
+    }
+  }
 
   return (
     <>
@@ -105,21 +139,14 @@ export default function ProjectFileUploadButton({
       />
       <SplitButton
         disabled={disabled}
+        keepSelectionOnItemClick={false}
         variant={'contained' as unknown as 'contained'}
         color={'primary' as unknown as 'primary'}
         {...buttonProps}
         buttons={[
           {
-            component: 'label',
-            children: [
-              'Upload files',
-              <VisuallyHiddenInput
-                key='projectKey'
-                type='file'
-                onChange={(event) => handleFileUpload(event.target.files)}
-                multiple
-              />,
-            ],
+            children: 'Upload files',
+            onClick: handleClickUploadFilesPicker,
           },
           {
             children: 'Upload via API',
@@ -127,13 +154,54 @@ export default function ProjectFileUploadButton({
           },
         ]}
       />
-      {placeholderDescription && (
-        <PlaceholderDialog
-          description={placeholderDescription}
-          open
-          onClose={handleClosePlaceholderDialog}
-        />
-      )}
+      <VisuallyHiddenInput
+        ref={fileInputRef}
+        key='projectKey'
+        type='file'
+        onChange={(event) => handleFileUpload(event.target.files)}
+        multiple
+      />
+      <Dialog
+        open={isUploadViaApiDialogOpen}
+        onClose={handleCloseUploadViaApiDialog}
+        maxWidth='md'
+        fullWidth
+      >
+        <DialogTitle>Upload via API</DialogTitle>
+        <DialogContent>
+          <Typography sx={{mb: 2}}>
+            Use a Personal Access Token (PAT) with at least the{' '}
+            <Box
+              component='code'
+              sx={{
+                fontFamily: 'monospace',
+                bgcolor: 'action.hover',
+                px: 0.6,
+                py: 0.2,
+                borderRadius: 0.75,
+              }}
+            >
+              uploads:write
+            </Box>{' '}
+            scope from the{' '}
+            <Link component={RouterLink} to='/settings/tokens'>
+              token management page
+            </Link>
+            .
+          </Typography>
+          <Typography sx={{mb: 1}}>Example cURL command:</Typography>
+          <CodeBlock code={curlCommand} />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCloseUploadViaApiDialog}>Close</Button>
+          <Button
+            startIcon={<CopyIcon />}
+            onClick={() => void handleCopyCommand()}
+          >
+            Copy command
+          </Button>
+        </DialogActions>
+      </Dialog>
     </>
   )
 }

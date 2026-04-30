@@ -2,7 +2,7 @@ import {LocalizationProvider} from '@mui/x-date-pickers'
 import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFnsV3'
 import {Meta, StoryObj} from '@storybook/react-vite'
 
-import CopyToClipboard from '../values/actions/CopyToClipboard'
+import CopyToClipboardAction from '../values/actions/CopyToClipboardAction'
 import Datetime from '../values/primitives/Datetime'
 import EnumSelect from '../values/primitives/EnumSelect'
 import Link from '../values/primitives/Link'
@@ -43,7 +43,7 @@ export const Root: Story = {
         component: Numeral,
         props: {
           unit: 'A',
-          actions: <CopyToClipboard />,
+          actions: <CopyToClipboardAction />,
           editable: true,
         },
       },

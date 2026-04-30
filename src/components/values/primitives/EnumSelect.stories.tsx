@@ -1,6 +1,6 @@
 import type {Meta, StoryObj} from '@storybook/react-vite'
 
-import CopyToClipboard from '../actions/CopyToClipboard'
+import CopyToClipboardAction from '../actions/CopyToClipboardAction'
 import Value, {ValueProps} from '../containers/Value'
 import {baseDecorator, editorDecorator} from '../utils/storyDecorators.helper'
 import EnumSelect from './EnumSelect'
@@ -97,6 +97,6 @@ export const InValue: Story = {
   },
   args: {
     values: defaultArgs.values,
-    actions: <CopyToClipboard />,
+    actions: <CopyToClipboardAction />,
   },
 }

@@ -96,6 +96,6 @@ export const InValue: Story = {
     value: defaultArgs.value,
   },
   args: {
-    actions: 'CopyToClipboard',
+    actions: 'CopyToClipboardAction',
   },
 }

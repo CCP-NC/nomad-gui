@@ -3,7 +3,7 @@ import {useCallback, useMemo, useState} from 'react'
 
 import {PageActions} from '../../components/page/PageActions'
 import AddUserDialog from '../../components/projectSettings/AddUserDialog'
-import CopyToClipboard from '../../components/values/actions/CopyToClipboard'
+import CopyToClipboardAction from '../../components/values/actions/CopyToClipboardAction'
 import Value from '../../components/values/containers/Value'
 import Id from '../../components/values/primitives/Id'
 import Text from '../../components/values/primitives/Text'
@@ -92,7 +92,7 @@ export default function GroupEditor({
           </Value>
           <Value label='group id' editable={false} value={data.group_id}>
             <Id abbreviated />
-            <CopyToClipboard />
+            <CopyToClipboardAction />
           </Value>
         </Stack>
       </Card>

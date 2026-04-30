@@ -40,7 +40,7 @@ children to render the primitives within.
 ```tsx
 <Value value='550e8400-e29b-41d4-a716-446655440000' label='uuid'>
   <Id />
-  <CopyToClipboard />
+  <CopyToClipboardAction />
 </Value>
 ```
 
@@ -87,7 +87,7 @@ function TestComponent() {
               options: {
                 notation: 'scientific',
               },
-              actions: 'CopyToClipboard',
+              actions: 'CopyToClipboardAction',
             },
           },
           emtpyValue: 0,

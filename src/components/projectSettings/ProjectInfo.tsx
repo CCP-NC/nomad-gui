@@ -1,7 +1,7 @@
 import {Box, Card, CardContent, Stack, TextField} from '@mui/material'
 import React, {useCallback} from 'react'
 
-import CopyToClipboard from '../values/actions/CopyToClipboard'
+import CopyToClipboardAction from '../values/actions/CopyToClipboardAction'
 import Value from '../values/containers/Value'
 import Id from '../values/primitives/Id'
 import Text from '../values/primitives/Text'
@@ -52,7 +52,7 @@ export default function ProjectInfo({
               value={projectId}
               label='Project ID'
               labelActions={
-                <CopyToClipboard
+                <CopyToClipboardAction
                   tooltipProps={{enterDelay: 0, leaveDelay: 0}}
                 />
               }

@@ -1,7 +1,7 @@
 import {Chip} from '@mui/material'
 import type {Meta, StoryObj} from '@storybook/react-vite'
 
-import CopyToClipboard from '../actions/CopyToClipboard'
+import CopyToClipboardAction from '../actions/CopyToClipboardAction'
 import Text from '../primitives/Text'
 import {baseDecorator, editorDecorator} from '../utils/storyDecorators.helper'
 import Value from './Value'
@@ -19,7 +19,7 @@ const meta = {
     helperText: undefined,
     error: undefined,
     label: undefined,
-    actions: <CopyToClipboard />,
+    actions: <CopyToClipboardAction />,
     children: <Text />,
   },
   parameters: {
@@ -54,7 +54,7 @@ export const InitialWidthWithShortValueAndLongLabel: Story = {
       <>
         <Chip label='small' size='small' />
         <Chip label='medium' size='medium' />
-        <CopyToClipboard />
+        <CopyToClipboardAction />
       </>
     ),
   },
@@ -67,7 +67,7 @@ export const FormControl: Story = {
     labelActions: (
       <>
         <Chip label='important' size='small' />
-        <CopyToClipboard value='label' />
+        <CopyToClipboardAction value='label' />
       </>
     ),
     editable: false,
@@ -81,7 +81,7 @@ export const EditableFormControl: Story = {
     labelActions: (
       <>
         <Chip label='important' size='small' />
-        <CopyToClipboard value='label' />
+        <CopyToClipboardAction value='label' />
       </>
     ),
   },

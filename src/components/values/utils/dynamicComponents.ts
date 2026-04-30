@@ -14,9 +14,9 @@ import {
 import {JSONObject, JSONValue} from '../../../utils/types'
 import {assert} from '../../../utils/utils'
 import {DynamicActionProps} from '../actions/Action'
-import CopyToClipboard, {
-  DynamicCopyToClipboardProps,
-} from '../actions/CopyToClipboard'
+import CopyToClipboardAction, {
+  DynamicCopyToClipboardActionProps,
+} from '../actions/CopyToClipboardAction'
 import EditToggle from '../actions/EditToggle'
 import Help, {DynamicHelpProps} from '../actions/Help'
 import ContainerProps from '../containers/ContainerProps'
@@ -610,7 +610,7 @@ const primitiveComponents = {
 export type PrimitiveKey = keyof typeof primitiveComponents
 
 const actionComponents = {
-  CopyToClipboard,
+  CopyToClipboard: CopyToClipboardAction,
   EditToggle,
   Help,
 }
@@ -626,7 +626,7 @@ const containerComponents = {
 export type ContainerKey = keyof typeof containerComponents
 
 export type Actions = Partial<{
-  CopyToClipboard: DynamicCopyToClipboardProps
+  CopyToClipboard: DynamicCopyToClipboardActionProps
   EditToggle: DynamicActionProps
   Help: DynamicHelpProps
 }>

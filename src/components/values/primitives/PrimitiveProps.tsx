@@ -59,7 +59,7 @@ type PrimitiveProps<Value = unknown> = {
    */
   inputRef?: React.Ref<HTMLInputElement>
   /**
-   * Optional actions like <CopyToClipboard />.
+   * Optional actions like <CopyToClipboardAction />.
    */
   actions?: React.ReactNode | React.ReactNode[]
   /**

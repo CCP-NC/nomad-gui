@@ -1,7 +1,7 @@
 import {Chip, Stack, useTheme} from '@mui/material'
 
 import VisibleOnHover from '../misc/VisibleOnHover'
-import CopyToClipboard from '../values/actions/CopyToClipboard'
+import CopyToClipboardAction from '../values/actions/CopyToClipboardAction'
 
 type DoiChipProps = {
   doiId: string
@@ -30,7 +30,7 @@ export function DoiChip({doiId}: DoiChipProps) {
           }}
           size='small'
         />
-        <CopyToClipboard value={fullId} visibleOnHover={true} />
+        <CopyToClipboardAction value={fullId} visibleOnHover={true} />
       </Stack>
     </VisibleOnHover>
   )

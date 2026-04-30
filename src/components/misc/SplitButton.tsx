@@ -13,10 +13,12 @@ import {ArrowDropDownIcon} from '../misc/icons'
 
 export type SplitButtonProps = {
   buttons: (Omit<ButtonProps, 'onClick'> & {onClick?: () => void})[]
+  keepSelectionOnItemClick?: boolean
 }
 
 export default function SplitButton({
   buttons,
+  keepSelectionOnItemClick = true,
   ...buttonGroupProps
 }: SplitButtonProps & SxProps & ButtonGroupProps) {
   const [open, setOpen] = React.useState(false)
@@ -31,9 +33,11 @@ export default function SplitButton({
     event: React.MouseEvent<HTMLLIElement | HTMLButtonElement, MouseEvent>,
     index: number,
   ) => {
-    setSelectedIndex(index)
+    if (keepSelectionOnItemClick) {
+      setSelectedIndex(index)
+    }
     setOpen(false)
-    handleClick()
+    buttons[index].onClick?.()
   }
 
   const handleToggle = () => {

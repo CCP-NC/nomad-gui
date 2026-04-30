@@ -16,7 +16,7 @@ export type TextProps = PrimitiveProps<string | undefined> & {
    * An optional display value that is displayed instead
    * of the actual value. This might be useful to display simplified
    * values, while still passing the real values to actions like
-   * `CopyToClipboard`.
+   * `CopyToClipboardAction`.
    */
   displayValue?: string
   /**

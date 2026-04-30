@@ -2,7 +2,7 @@ import type {Meta, StoryObj} from '@storybook/react-vite'
 import {ReactNode, useCallback, useState} from 'react'
 
 import {Quantity} from '../../../utils/metainfo'
-import CopyToClipboard from '../actions/CopyToClipboard'
+import CopyToClipboardAction from '../actions/CopyToClipboardAction'
 import List, {ListProps} from '../containers/List'
 import Value, {ValueProps} from '../containers/Value'
 import {createNumberValidate} from '../utils/dynamicComponents'
@@ -125,7 +125,7 @@ export const InValue: Story = {
     value: defaultArgs.value,
   },
   args: {
-    actions: <CopyToClipboard />,
+    actions: <CopyToClipboardAction />,
   },
 }
 
@@ -145,7 +145,7 @@ export const InValueWithUnit: Story = {
     value: 1.87,
   },
   args: {
-    actions: <CopyToClipboard />,
+    actions: <CopyToClipboardAction />,
   },
 }
 
@@ -166,7 +166,7 @@ export const InList: Story = {
     value: [1.2, 1.3, 1.4],
   },
   args: {
-    actions: <CopyToClipboard />,
+    actions: <CopyToClipboardAction />,
   },
 }
 
@@ -188,7 +188,7 @@ export const InListWithUnit: Story = {
     value: [1.2, 1.3, 1.4],
   },
   args: {
-    actions: <CopyToClipboard />,
+    actions: <CopyToClipboardAction />,
   },
 }
 

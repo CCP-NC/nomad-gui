@@ -2,7 +2,7 @@ import {Stack} from '@mui/material'
 
 import ProcessStatus from '../../components/misc/ProcessStatus'
 import NavAbout from '../../components/navigation/NavAbout'
-import CopyToClipboard from '../../components/values/actions/CopyToClipboard'
+import CopyToClipboardAction from '../../components/values/actions/CopyToClipboardAction'
 import Value from '../../components/values/containers/Value'
 import Datetime from '../../components/values/primitives/Datetime'
 import Text from '../../components/values/primitives/Text'
@@ -35,7 +35,7 @@ export default function ProjectProcessingNavAbout({
           fullWidth
         >
           <Datetime variant='datetime' />
-          <CopyToClipboard />
+          <CopyToClipboardAction />
         </Value>
       </Stack>
     </NavAbout>

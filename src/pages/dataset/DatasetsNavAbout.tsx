@@ -1,7 +1,7 @@
 import {Stack, Typography} from '@mui/material'
 
 import NavAbout from '../../components/navigation/NavAbout'
-import CopyToClipboard from '../../components/values/actions/CopyToClipboard'
+import CopyToClipboardAction from '../../components/values/actions/CopyToClipboardAction'
 import Value from '../../components/values/containers/Value'
 import Text from '../../components/values/primitives/Text'
 import {DatasetResponse} from '../../models/graphResponseModels'
@@ -31,7 +31,7 @@ function Dataset({dataset}: {dataset: DatasetResponse}) {
     <>
       <Value value={dataset.dataset_name} label='Dataset name' fullWidth>
         <Text />
-        <CopyToClipboard />
+        <CopyToClipboardAction />
       </Value>
     </>
   )
