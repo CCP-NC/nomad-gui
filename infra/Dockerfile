@@ -1,7 +1,8 @@
 ARG UV_VERSION=0.6
+ARG NOMAD_FAIR_PLATFORM=linux/amd64
 
-FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv_image
-FROM gitlab-registry.mpcdf.mpg.de/nomad-lab/nomad-fair:develop
+FROM --platform=${NOMAD_FAIR_PLATFORM} ghcr.io/astral-sh/uv:${UV_VERSION} AS uv_image
+FROM --platform=${NOMAD_FAIR_PLATFORM} gitlab-registry.mpcdf.mpg.de/nomad-lab/nomad-fair:develop
 
 USER root
 
@@ -44,5 +45,4 @@ RUN python \
 
 # revert back to nomad user
 USER nomad
-
 
