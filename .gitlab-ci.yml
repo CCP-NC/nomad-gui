@@ -113,6 +113,8 @@ build e2e_tests nomad image:
       --context "${CI_PROJECT_DIR}/infra"
       --dockerfile "${CI_PROJECT_DIR}/infra/Dockerfile"
       --destination "${CI_REGISTRY_IMAGE}:${DOCKER_TAG}-api-e2e"
+      --cache-repo "${CI_REGISTRY_IMAGE}/cache"
+      --cache=true
 
 check dependencies:
   stage: build-and-test
@@ -169,8 +171,6 @@ e2e_tests:
         - --import-realm
     - name: ghcr.io/fairmat-nfdi/temporal-dev-server:v1.4.0
       alias: temporal
-    - name: rabbitmq:3.11.5
-      alias: rabbitmq
     - name: docker.elastic.co/elasticsearch/elasticsearch:7.17.1
       alias: elastic
       command:
@@ -206,11 +206,6 @@ e2e_tests:
             --fastapi-workers ${FASTAPI_WORKERS} \
             --temporal-workers ${QUEUE_WORKERS}
   variables:
-    RABBITMQ_ERLANG_COOKIE: SWQOKODSQALRPCLNMEQG
-    RABBITMQ_DEFAULT_USER: rabbitmq
-    RABBITMQ_DEFAULT_PASS: rabbitmq
-    RABBITMQ_DEFAULT_VHOST: /
-    NOMAD_RABBITMQ_HOST: rabbitmq
     NOMAD_TEMPORAL_HOST: temporal
     NOMAD_ELASTIC_HOST: elastic
     NOMAD_MONGO_HOST: mongo
@@ -226,11 +221,11 @@ e2e_tests:
     - job: install
     - job: build e2e_tests nomad image
   script:
+    - npm clean-install
     - sh infra/healthcheck_app.sh
     - sh scripts/generate_config_using_api.sh
     - npm run build
-    - npm clean-install
-    - npm run test:e2e --shard=$CI_NODE_INDEX/$CI_NODE_TOTAL -- --project=chromium --project=firefox
+    - npm run test:e2e -- --shard=$CI_NODE_INDEX/$CI_NODE_TOTAL --project=chromium --project=firefox
   artifacts:
     expire_in: 1 days
     when: always

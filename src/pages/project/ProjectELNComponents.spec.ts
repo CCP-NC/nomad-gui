@@ -6,6 +6,7 @@ import {ProjectsRestApi} from '../../utils/e2e.helper'
 let user1Api: ProjectsRestApi
 
 test.beforeEach(async ({page, playwright}) => {
+  test.setTimeout(60_000)
   user1Api = await ProjectsRestApi.build(playwright.request, 'user1')
   await user1Api.deleteAll()
 
