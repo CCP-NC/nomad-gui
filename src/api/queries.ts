@@ -37,6 +37,8 @@ import {Api, RequestBody} from './ApiContext'
 const longStaleTime = 30 * 24 * 60 * 60 * 1000 // Month
 const shortStaleTime = 30 * 1000 // 30 seconds
 const actionInstanceRefetchInterval = 2000
+// Temporary switch until backend fuzzy upload_name query support is available.
+const enableProjectNameFuzzySearch = false
 
 export type PersonalAccessTokenSummaryFilter =
   | 'all'
@@ -162,6 +164,17 @@ export function getProjectsQuery(api: Api, search: ProjectsSearch) {
       if (search.page) params.append('page', String(search.page))
       if (search.page_size) params.append('page_size', String(search.page_size))
       if (search.owned) params.append('owned', String(search.owned))
+      if (search.upload_name?.trim()) {
+        const uploadNameSearch = search.upload_name.trim()
+        if (enableProjectNameFuzzySearch) {
+          params.append(
+            'upload_name',
+            JSON.stringify({value: uploadNameSearch, type: 'fuzzy'}),
+          )
+        } else {
+          params.append('upload_name', uploadNameSearch)
+        }
+      }
       const queryString = params.toString()
       return api.get<ProjectsResponse>(
         `uploads${queryString ? `?${queryString}` : ''}`,

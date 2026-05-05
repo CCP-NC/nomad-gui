@@ -7,6 +7,7 @@ import ProjectsTable from './ProjectsTable'
 
 const mockSetPagination = vi.fn()
 const mockTogglePinnedProject = vi.fn()
+const mockSetProjectNameSearch = vi.fn()
 
 vi.mock('./DeleteMultipleProjectsDialog', () => {
   return {
@@ -58,6 +59,8 @@ describe('ProjectsTable Component', () => {
 
   const defaultProps = {
     data: mockData,
+    projectNameSearch: '',
+    onProjectNameSearchChange: mockSetProjectNameSearch,
     pinnedProjectIds: [] as string[],
     togglePinnedProject: mockTogglePinnedProject,
   }

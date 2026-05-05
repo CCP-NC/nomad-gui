@@ -1,5 +1,9 @@
-import {BadgeProps, Grid} from '@mui/material'
+import {
+  BadgeProps,
+  Grid,
+} from '@mui/material'
 import {keepPreviousData, useSuspenseQuery} from '@tanstack/react-query'
+import {useEffect, useState} from 'react'
 
 import {getProjectsQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
@@ -33,7 +37,30 @@ export function ProjectsMainMenuItem(mainMenuProps: MainMenuItemProps) {
 
 export default function ProjectsPage() {
   const api = useApi()
-  const [search] = useSearchState<ProjectsSearch>()
+  const [search, setSearch] = useSearchState<ProjectsSearch>()
+  const [projectNameSearchInput, setProjectNameSearchInput] = useState(
+    search.upload_name ?? '',
+  )
+
+  useEffect(() => {
+    setProjectNameSearchInput(search.upload_name ?? '')
+  }, [search.upload_name])
+
+  useEffect(() => {
+    const normalizedSearch = projectNameSearchInput.trim()
+    const currentSearch = search.upload_name ?? ''
+
+    if (normalizedSearch === currentSearch) {
+      return
+    }
+
+    setSearch((prev) => ({
+      ...prev,
+      upload_name: normalizedSearch || undefined,
+      page: 1,
+    }))
+  }, [projectNameSearchInput, search.upload_name, setSearch])
+
   const {data} = useSuspenseQuery({
     ...getProjectsQuery(api!, search),
     // @ts-expect-error Placeholder attribute not found by TS
@@ -76,6 +103,8 @@ export default function ProjectsPage() {
         />
         <ProjectsTable
           data={data}
+          projectNameSearch={projectNameSearchInput}
+          onProjectNameSearchChange={setProjectNameSearchInput}
           pinnedProjectIds={pinnedProjectIds}
           togglePinnedProject={togglePinnedProject}
         />

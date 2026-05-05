@@ -1,7 +1,11 @@
 import {describe, expect, it, vi} from 'vitest'
 
 import {mockArchive} from '../components/archive/archive.helper'
-import {getArchiveQuery, getPersonalAccessTokensQuery} from './queries'
+import {
+  getArchiveQuery,
+  getPersonalAccessTokensQuery,
+  getProjectsQuery,
+} from './queries'
 
 describe('getArchiveQuery', () => {
   it('uses local unsaved subsection data instead of refetching missing indexed paths', async () => {
@@ -167,5 +171,25 @@ describe('getPersonalAccessTokensQuery', () => {
     expect(api.get).toHaveBeenCalledWith(
       expect.stringContaining('expires_before='),
     )
+  })
+})
+
+describe('getProjectsQuery', () => {
+  it('uses plain upload_name query when fuzzy switch is disabled', async () => {
+    const api = {
+      get: vi.fn().mockResolvedValue({}),
+    }
+
+    await getProjectsQuery(api as never, {
+      upload_name: 'alpha beta',
+      page: 1,
+      page_size: 20,
+    }).queryFn()
+
+    const calledUrl = api.get.mock.calls[0][0] as string
+    const params = new URLSearchParams(calledUrl.split('?')[1] ?? '')
+    const uploadNameQuery = params.get('upload_name')
+
+    expect(uploadNameQuery).toBe('alpha beta')
   })
 })

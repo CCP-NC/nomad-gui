@@ -10,6 +10,7 @@ export type ProjectsSearch = {
   page?: number
   page_size?: number
   owned?: boolean
+  upload_name?: string
 }
 
 const projectsSearchDefaults: ProjectsSearch = {

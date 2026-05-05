@@ -2,6 +2,7 @@ import {
   Box,
   Button,
   TableCellProps,
+  TextFieldProps,
   Theme,
   Typography,
   useTheme,
@@ -71,6 +72,14 @@ export type ColumnDef<TData extends BaseTableData> = MRT_ColumnDef<TData> & {
   size?: number
 }
 
+type GlobalSearchProps = {
+  position?: 'left' | 'right'
+  textFieldProps?: TextFieldProps
+  value?: string
+  onChange?: (value: string) => void
+  manual?: boolean
+}
+
 export type TableProps<TData extends BaseTableData> = {
   columns: ColumnDef<TData>[]
   data: TData[]
@@ -108,6 +117,8 @@ export type TableProps<TData extends BaseTableData> = {
   paginationAPIType?: 'cursor' | 'offset'
   /** Enables stacked custom toolbar content (e.g. multi-line search + filters). */
   stackedToolbarContent?: boolean
+  /** Optional config for MRT's built-in global search field. */
+  globalSearch?: GlobalSearchProps
 }
 
 export type Pagination = {
@@ -173,8 +184,15 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
   enableColumnDragging,
   paginationAPIType = 'offset',
   stackedToolbarContent = true,
+  globalSearch,
 }: DataTableProps<TData>) {
   'use no memo'
+
+  const positionGlobalFilter = globalSearch?.position ?? 'right'
+  const muiSearchTextFieldProps = globalSearch?.textFieldProps
+  const globalFilter = globalSearch?.value
+  const onGlobalFilterChange = globalSearch?.onChange
+  const manualFiltering = globalSearch?.manual ?? false
 
   const theme = useTheme()
   const enhancedColumns = useMemo(() => {
@@ -203,6 +221,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
       ? [{id: pagination.order_by, desc: pagination.order === 'desc'}]
       : [],
     rowSelection,
+    ...(globalFilter !== undefined ? {globalFilter} : {}),
   }
 
   const useMrtPagePagination =
@@ -252,6 +271,15 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
       })
     },
     [onPaginationChange, state.pagination],
+  )
+
+  const handleGlobalFilterChange = useCallback(
+    (updater: MRT_Updater<string>) => {
+      const nextValue =
+        updater instanceof Function ? updater(globalFilter ?? '') : updater
+      onGlobalFilterChange?.(nextValue ?? '')
+    },
+    [globalFilter, onGlobalFilterChange],
   )
 
   const renderBottomToolbar = useCallback(() => {
@@ -338,6 +366,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
     enableRowSelection: !!toolbarSelectActions,
     enableRowActions: !!rowContextMenuItems || !!rowActions,
     enableGlobalFilter: true,
+    manualFiltering,
     enableColumnActions: false,
     enableColumnDragging: enableColumnDragging,
     enableColumnOrdering: enableColumnOrdering,
@@ -360,7 +389,12 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
     onPaginationChange: useMrtPagePagination
       ? handleTablePaginationChange
       : undefined,
+    positionGlobalFilter,
+    muiSearchTextFieldProps,
     onSortingChange: handleSortingChange,
+    onGlobalFilterChange: onGlobalFilterChange
+      ? handleGlobalFilterChange
+      : undefined,
     onRowSelectionChange: handleSelectedChange,
     rowCount: pagination.total,
     state: state,
@@ -483,10 +517,10 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
           )}
           <Box
             sx={{
-              alignItems: 'flex-start',
+              alignItems: 'center',
               boxSizing: 'border-box',
               display: 'flex',
-              justifyContent: 'space-between',
+              gap: 1,
               p: '0.5rem',
               position: stackedToolbarContent ? 'relative' : 'absolute',
               right: stackedToolbarContent ? undefined : 0,
@@ -494,11 +528,41 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
               width: '100%',
             }}
           >
-            {enableGlobalFilter && positionGlobalFilter === 'left' && (
-              <MRT_GlobalFilterTextField table={table} />
-            )}
-            {renderTopToolbarCustomActions?.({table})}
-            {<span />}
+            <Box
+              sx={{
+                alignItems: 'center',
+                display: 'flex',
+                flex: 1,
+                gap: 1,
+                minWidth: 0,
+              }}
+            >
+              <Box
+                sx={{
+                  flex:
+                    enableGlobalFilter && positionGlobalFilter === 'left' ? 1 : 0,
+                  minWidth: 0,
+                  '& .MuiCollapse-root': {
+                    width: '100%',
+                  },
+                  '& .MuiCollapse-wrapper': {
+                    width: '100%',
+                  },
+                  '& .MuiCollapse-wrapperInner': {
+                    width: '100%',
+                  },
+                  '& .MuiFormControl-root': {
+                    maxWidth: 'none',
+                    width: '100%',
+                  },
+                }}
+              >
+                {enableGlobalFilter && positionGlobalFilter === 'left' && (
+                  <MRT_GlobalFilterTextField table={table} />
+                )}
+              </Box>
+              {renderTopToolbarCustomActions?.({table})}
+            </Box>
             {enableToolbarInternalActions ? (
               <Box
                 sx={{

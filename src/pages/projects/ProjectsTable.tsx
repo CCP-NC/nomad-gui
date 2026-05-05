@@ -2,10 +2,10 @@ import {
   Checkbox,
   Divider,
   FormControlLabel,
-  FormGroup,
   ListItemIcon,
   ListItemText,
   MenuItem,
+  Stack,
 } from '@mui/material'
 import {Link, useNavigate} from '@tanstack/react-router'
 import React, {useCallback, useMemo, useState} from 'react'
@@ -13,7 +13,6 @@ import React, {useCallback, useMemo, useState} from 'react'
 import ProcessStatus from '../../components/misc/ProcessStatus'
 import UploadStatus from '../../components/misc/UploadStatus'
 import {CopyIcon, EditIcon} from '../../components/misc/icons'
-import {PageActions} from '../../components/page/PageActions'
 import {PinnedProjectProps} from '../../components/projects/PinnedProject'
 import {useSearchState} from '../../components/routing/useSearch'
 import {ColumnDef, Pagination} from '../../components/table/ControlledDataTable'
@@ -42,12 +41,16 @@ export type ProjectsResponse = {
 
 type ProjectsTableProps = {
   data: ProjectsResponse
+  projectNameSearch: string
+  onProjectNameSearchChange: (value: string) => void
   pinnedProjectIds: string[]
   togglePinnedProject: (project: PinnedProjectProps) => void
 }
 
 export default React.memo(function ProjectsTable({
   data,
+  projectNameSearch,
+  onProjectNameSearchChange,
   pinnedProjectIds,
   togglePinnedProject,
 }: ProjectsTableProps) {
@@ -81,6 +84,7 @@ export default React.memo(function ProjectsTable({
       {
         accessorKey: 'upload_id',
         header: 'ID',
+        enableGlobalFilter: false,
         enableSorting: false,
         size: 150,
         Cell: ({cell}) => (
@@ -93,6 +97,7 @@ export default React.memo(function ProjectsTable({
       {
         accessorKey: 'upload_create_time',
         header: 'Create Time',
+        enableGlobalFilter: false,
         enableSorting: true,
         size: 190,
         Cell: ({cell}) => (
@@ -102,6 +107,7 @@ export default React.memo(function ProjectsTable({
       {
         accessorKey: 'published',
         header: 'Access',
+        enableGlobalFilter: false,
         enableSorting: false,
         size: 100,
         center: true,
@@ -120,6 +126,7 @@ export default React.memo(function ProjectsTable({
       {
         accessorKey: 'process_status',
         header: 'Status',
+        enableGlobalFilter: false,
         size: 150,
         center: true,
         Cell: ({row}) => <ProcessStatus entity={row.original} variant='icon' />,
@@ -212,31 +219,44 @@ export default React.memo(function ProjectsTable({
         columns={columns}
         data={data.data as ProjectResponse[]}
         pagination={data.pagination as Pagination}
+        initialState={{showGlobalFilter: true}}
+        globalSearch={{
+          value: projectNameSearch,
+          onChange: onProjectNameSearchChange,
+          manual: true,
+          position: 'left',
+          textFieldProps: {
+            placeholder: 'Search project name',
+            fullWidth: true,
+            sx: {
+              maxWidth: 'none',
+              minWidth: 0,
+              width: '100%',
+            },
+          },
+        }}
         rowActions={rowActions}
         rowContextMenuItems={rowContextMenuItems}
         toolbarActions={(table) => {
           return <ProjectsTableToolbarActions table={table} />
         }}
         stackedToolbarContent={false}
-        toolbarCustomActions={() => (
-          <PageActions
-            xs={{
-              left: (
-                <FormGroup row sx={{ml: 1}}>
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={Boolean(search.owned)}
-                        onChange={handleOwnedChange}
-                      />
-                    }
-                    label='Owned'
+        toolbarCustomActions={() => {
+          return (
+            <Stack direction='row' sx={{alignItems: 'center'}}>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={Boolean(search.owned)}
+                    onChange={handleOwnedChange}
                   />
-                </FormGroup>
-              ),
-            }}
-          />
-        )}
+                }
+                label='Owned'
+                sx={{ml: 1}}
+              />
+            </Stack>
+          )
+        }}
         toolbarSelectActions={(table) => {
           return (
             <ProjectsTableToolbarSelectActions
