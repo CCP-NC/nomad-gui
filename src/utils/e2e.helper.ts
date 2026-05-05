@@ -276,7 +276,24 @@ export class ProjectsRestApi extends BaseRestApi {
   }
 
   async delete(projectId: ProjectId): Promise<void> {
-    await this.baseDelete(`/uploads/${projectId}`)
+    if (!this.apiContext) {
+      throw new Error('API context is not initialized.')
+    }
+
+    const response = await this.apiContext.delete(`${apiUrl}/uploads/${projectId}`)
+    if (response.ok()) {
+      return
+    }
+
+    // Cleanup can race with backend state changes. Treat "already gone"/invalid
+    // states as cleanup-success and verify final state in deleteAll().
+    if ([404, 409, 422].includes(response.status())) {
+      return
+    }
+
+    throw new Error(
+      `Failed to delete project ${projectId}: status=${response.status()}`,
+    )
   }
 
   async deleteAll(): Promise<ProjectId[]> {
@@ -285,7 +302,9 @@ export class ProjectsRestApi extends BaseRestApi {
 
     expect(projects.data).toBeDefined()
     const projectIds = projects.data!.map((data) => data.upload_id as string)
-    await Promise.all(projectIds.map(async (id) => await this.delete(id)))
+    for (const id of projectIds) {
+      await this.delete(id)
+    }
 
     await expect
       .poll(

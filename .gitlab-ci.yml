@@ -158,6 +158,7 @@ unit_tests:
 e2e_tests:
   stage: build-and-test
   image: mcr.microsoft.com/playwright:v1.59.1-noble
+  parallel: 2
   services:
     - name: gitlab-registry.mpcdf.mpg.de/nomad-lab/nomad-test-keycloak:v1.1
       alias: keycloak
@@ -229,7 +230,7 @@ e2e_tests:
     - sh scripts/generate_config_using_api.sh
     - npm run build
     - npm clean-install
-    - npm run test:e2e -- --project=chromium --project=firefox
+    - npm run test:e2e --shard=$CI_NODE_INDEX/$CI_NODE_TOTAL -- --project=chromium --project=firefox
   artifacts:
     expire_in: 1 days
     when: always
