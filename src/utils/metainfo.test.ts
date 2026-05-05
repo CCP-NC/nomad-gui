@@ -6,6 +6,7 @@ import {
   Quantity,
   Section,
   SubSection,
+  buildLatestAliases,
   fillSection,
   getInheritingSections,
   globalMetainfo,
@@ -239,6 +240,107 @@ describe('resolveSectionDef', () => {
         (section) => section.name,
       ),
     ).toContain('ArchiveSection')
+  })
+
+  describe('name@latest fallback', () => {
+    const buildData = (entries: Record<string, JSONObject>) => {
+      const data: JSONObject = {...entries}
+      const latestAliases = buildLatestAliases(data)
+      return {data, latestAliases}
+    }
+
+    it('prefers an exact match over the @latest fallback', () => {
+      const realKey = 'pkg.MySection@abc'
+      const {data, latestAliases} = buildData({
+        [realKey]: {m_def: sectionMDef, name: 'MySection'},
+      })
+      const metainfo = new Metainfo(data, undefined, latestAliases)
+
+      const section = metainfo.resolveSectionDef(realKey)
+      expect(section.name).toBe('MySection')
+      expect(section.m_def).toBe(realKey)
+      expect(section.m_def_requested).toBe(realKey)
+    })
+
+    it('falls back to @latest when the exact tag is missing', () => {
+      const realKey = 'pkg.MySection@abc'
+      const {data, latestAliases} = buildData({
+        [realKey]: {m_def: sectionMDef, name: 'MySection'},
+      })
+      const metainfo = new Metainfo(data, undefined, latestAliases)
+
+      const requested = 'pkg.MySection@unknown_tag'
+      const section = metainfo.resolveSectionDef(requested)
+
+      expect(section.name).toBe('MySection')
+      // m_def must point to the real underlying identifier, never `@latest`.
+      expect(section.m_def).toBe(realKey)
+      expect(section.m_def).not.toMatch(/@latest$/)
+      // m_def_requested preserves what the caller asked for, so callers can
+      // detect the fallback by comparing the two fields.
+      expect(section.m_def_requested).toBe(requested)
+      expect(section.m_def_requested).not.toBe(section.m_def)
+    })
+
+    it('last entry wins when multiple definitions share a name', () => {
+      const v1Key = 'pkg.MySection@v1'
+      const v2Key = 'pkg.MySection@v2'
+      // Insertion order determines which entry @latest ends up pointing to.
+      const {data, latestAliases} = buildData({
+        [v1Key]: {m_def: sectionMDef, name: 'MySection', label: 'first'},
+        [v2Key]: {m_def: sectionMDef, name: 'MySection', label: 'second'},
+      })
+      const metainfo = new Metainfo(data, undefined, latestAliases)
+
+      const section = metainfo.resolveSectionDef('pkg.MySection@unknown')
+      expect(section.m_def).toBe(v2Key)
+      expect(section.label).toBe('second')
+    })
+
+    it('m_def_requested matches m_def when the exact match was used', () => {
+      const realKey = 'pkg.MySection@abc'
+      const {data, latestAliases} = buildData({
+        [realKey]: {m_def: sectionMDef, name: 'MySection'},
+      })
+      const metainfo = new Metainfo(data, undefined, latestAliases)
+
+      const exactSection = metainfo.resolveSectionDef(realKey)
+      expect(exactSection.m_def_requested).toBe(exactSection.m_def)
+
+      const fallbackSection = metainfo.resolveSectionDef(
+        'pkg.MySection@unknown',
+      )
+      expect(fallbackSection.m_def_requested).not.toBe(fallbackSection.m_def)
+    })
+
+    it('keeps the primary data clean of synthetic @latest entries', () => {
+      // Direct iteration of `metainfo.data` should not see any @latest keys.
+      // This is the main reason the aliases live in a sidecar.
+      const fooKey = 'pkg.Foo@abc'
+      const barKey = 'pkg.Bar@def'
+      const {data, latestAliases} = buildData({
+        [fooKey]: {m_def: sectionMDef, name: 'Foo', definition_id: 'abc'},
+        [barKey]: {m_def: sectionMDef, name: 'Bar', definition_id: 'def'},
+      })
+      const metainfo = new Metainfo(data, undefined, latestAliases)
+
+      const dataKeys = Object.keys(metainfo.data as JSONObject)
+      expect(dataKeys).toEqual([fooKey, barKey])
+      expect(dataKeys.some((k) => k.endsWith('@latest'))).toBe(false)
+
+      // The sidecar carries the aliases.
+      expect(Object.keys(latestAliases.data)).toEqual([
+        'pkg.Foo@latest',
+        'pkg.Bar@latest',
+      ])
+
+      // And resolving by definition_id alone still goes to the real entries —
+      // the alias index is no longer polluted by synthetic keys.
+      const foo = metainfo.resolveSectionDef('abc')
+      const bar = metainfo.resolveSectionDef('def')
+      expect(foo.name).toBe('Foo')
+      expect(bar.name).toBe('Bar')
+    })
   })
 })
 

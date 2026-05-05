@@ -1,4 +1,5 @@
 import {
+  Alert,
   Box,
   Breadcrumbs,
   Chip,
@@ -689,8 +690,28 @@ export default function SchemaDrawer({
     </Breadcrumbs>
   )
 
+  const sectionDefinition = isSection ? (definition as Section) : null
+  const showMDefMismatch =
+    !!sectionDefinition?.m_def_requested &&
+    sectionDefinition.m_def_requested !== sectionDefinition.m_def
+
   return (
     <PageDrawer open={open} onClose={onClose} title={title}>
+      {showMDefMismatch && sectionDefinition && (
+        <Alert severity='warning' sx={{mb: 2}}>
+          <Typography variant='body2' sx={{mb: 0.5}}>
+            The schema used by this section was not found. Either the browser
+            cache is outdated, or the data uses an older version of the schema.
+            The latest version cached in the browser is used as a fallback to
+            display the data.
+          </Typography>
+          <Box sx={{fontFamily: 'monospace', fontSize: '0.75rem'}}>
+            <b>requested:</b>&nbsp;{sectionDefinition.m_def_requested}
+            <br />
+            <b>received:</b>&nbsp;{sectionDefinition.m_def}
+          </Box>
+        </Alert>
+      )}
       {isQuantity && (
         <QuantityContent
           definition={definition as Quantity}

@@ -28,6 +28,7 @@ export type Section = {
   m_raw: MSectionResponse
   m_resolved: boolean
   m_def: string
+  m_def_requested?: string
   m_annotations?: SectionAnnotations
   name: string
   label?: string
@@ -178,14 +179,54 @@ export function resolveRef(
 }
 
 /**
- * Resolves a section definition.
+ * Resolves a section definition by exact key lookup in the metainfo data.
+ *
+ * Note: `name@latest` fallback is intentionally not handled here. It lives on
+ * `Metainfo.resolveDef` which has access to the sidecar alias data — the
+ * standalone function only sees the (clean) primary data.
  */
 export function resolveDef(
   identifier: string | JSONObject,
   metainfo: GraphResponse,
 ): JSONObject {
+  // Already resolved
   if (typeof identifier === 'object') return identifier
   return (metainfo as JSONObject)[identifier] as JSONObject
+}
+
+/**
+ * Sidecar bundle holding `name@latest` aliases as a separate, parallel data
+ * object — kept out of the primary metainfo data so that direct iteration of
+ * `Metainfo.data` does not see synthetic entries or duplicates.
+ */
+export type LatestAliases = {
+  // Definitions keyed by `name@latest`.
+  data: JSONObject
+  // Map from `name@latest` to the real underlying key, so resolved sections
+  // can report the actual identifier rather than `@latest`.
+  toReal: Map<string, string>
+}
+
+/**
+ * Builds a `LatestAliases` sidecar from a metainfo data object without
+ * mutating it. For each key formatted as `name@<tag>` (where the tag is not
+ * `latest`), an entry `name@latest` is added to the sidecar pointing at the
+ * same definition. When multiple definitions share the same name, the last
+ * one encountered in iteration order wins.
+ */
+export function buildLatestAliases(data: JSONObject): LatestAliases {
+  const aliasData: JSONObject = {}
+  const toReal = new Map<string, string>()
+  for (const key of Object.keys(data)) {
+    const atIndex = key.lastIndexOf('@')
+    if (atIndex <= 0) continue
+    const tag = key.slice(atIndex + 1)
+    if (!tag || tag === 'latest') continue
+    const latestKey = key.slice(0, atIndex) + '@latest'
+    aliasData[latestKey] = data[key]
+    toReal.set(latestKey, key)
+  }
+  return {data: aliasData, toReal}
 }
 
 function isNullish<T>(value: T): boolean {
@@ -283,12 +324,18 @@ export class Metainfo {
     [ref: string]: Section
   }
   aliasIndex: Map<string, string> | undefined
+  latestAliases: LatestAliases | undefined
 
-  constructor(data: JSONObject, parent?: Metainfo) {
+  constructor(
+    data: JSONObject,
+    parent?: Metainfo,
+    latestAliases?: LatestAliases,
+  ) {
     this.data = data
     this.parent = parent
     this.resolvedSections = {}
     this.aliasIndex = undefined
+    this.latestAliases = latestAliases
   }
 
   private ensureAliasIndex() {
@@ -341,11 +388,38 @@ export class Metainfo {
 
   /**
    * Resolves a definition identifier.
+   *
+   * Resolution order:
+   *   1. Exact match on the (normalized) identifier.
+   *   2. `name@latest` fallback. The returned `key` is the underlying real
+   *      identifier (looked up via `latestToReal`), never `name@latest`.
+   *   3. Alias index fallback (qualified names, definition ids, paths).
+   *
+   * The returned `requestedKey` reflects the (normalized) identifier the
+   * caller passed in, so callers can detect fallback by comparing
+   * `requestedKey` against `key`.
    */
-  resolveDef(identifier: string): {def: JSONObject; key: string} | undefined {
+  resolveDef(
+    identifier: string,
+  ): {def: JSONObject; key: string; requestedKey: string} | undefined {
     const canonicalKey = identifier.replace(/^[#/]+/, '')
-    const result = resolveDef(canonicalKey, this.data)
-    if (result) return {def: result, key: canonicalKey}
+    const data = this.data as JSONObject
+
+    // Exact match
+    const exact = data[canonicalKey] as JSONObject
+    if (exact)
+      return {def: exact, key: canonicalKey, requestedKey: canonicalKey}
+
+    // `name@latest` fallback (sidecar)
+    const atIndex = canonicalKey.lastIndexOf('@')
+    if (atIndex > 0 && this.latestAliases) {
+      const latestKey = canonicalKey.slice(0, atIndex) + '@latest'
+      const latestDef = this.latestAliases.data[latestKey] as JSONObject
+      if (latestDef) {
+        const realKey = this.latestAliases.toReal.get(latestKey) ?? latestKey
+        return {def: latestDef, key: realKey, requestedKey: canonicalKey}
+      }
+    }
 
     // Alias lookup fallback
     this.ensureAliasIndex()
@@ -359,10 +433,11 @@ export class Metainfo {
       this.aliasIndex?.get(normalized) ||
       this.aliasIndex?.get(normalized.split('@')[0])
 
-    if (aliasKey && (this.data as JSONObject)[aliasKey])
+    if (aliasKey && data[aliasKey])
       return {
-        def: (this.data as JSONObject)[aliasKey] as JSONObject,
+        def: data[aliasKey] as JSONObject,
         key: aliasKey,
+        requestedKey: canonicalKey,
       }
 
     return undefined
@@ -376,18 +451,21 @@ export class Metainfo {
    * @returns The resolved section
    */
   resolveSectionDef(identifier: string): Section {
-    // The reference might already be resolved
+    // Check if the identifier is already a resolved section object
     if (typeof identifier === 'object') return identifier as Section
 
+    // Check that the given identifier is a string.
     assert(
       identifier && typeof identifier === 'string',
       'Invalid section reference.',
     )
 
+    // Check cache
     if (this.resolvedSections[identifier]) {
       return this.resolvedSections[identifier]
     }
 
+    // Actually do the resolving from definitions
     const resolution = this.resolveDef(identifier)
 
     // This happens frequently. Not all metainfo is retrieved recursively and the API
@@ -401,7 +479,16 @@ export class Metainfo {
       } as unknown as Section
     }
 
-    const {def: sectionResponse, key: canonicalKey} = resolution
+    // Fill out all of the "runtime" information that is not directly present in the
+    // metainfo: all quantities, and subsections inherited recursively from the
+    // basesections. These are very useful to have directly available in the GUI, and
+    // should be resolved only lazily because pre-loading all of that information can take
+    // a lot of time.
+    const {
+      def: sectionResponse,
+      key: canonicalKey,
+      requestedKey,
+    } = resolution
 
     const toSection = (section: string): Section =>
       this.resolveSectionDef(section)
@@ -433,6 +520,7 @@ export class Metainfo {
       m_raw: sectionResponse,
       m_resolved: false,
       m_def: canonicalKey,
+      m_def_requested: requestedKey,
       m_annotations: sectionResponse.m_annotations || {},
       label: sectionResponse.label,
       name: sectionResponse.name,
@@ -510,14 +598,13 @@ export function removeInternalRefs(data: JSONObject) {
 }
 
 /**
- * Recursively traverses through the given data object and
- * resolves all m_def references it can find.
+ * Recursively traverses through the given data object and resolves all m_def references
+ * it can find. Can either use metainfo object given as argument, or the global metainfo
+ * as a fallback.
  */
 export function resolveAllMDefs(data: JSONObject, metainfo?: Metainfo) {
   if (!metainfo) {
     metainfo = globalMetainfo
-    // Using the response metainfo is disabled for now: we use the global metainfo that is fetched once.
-    // metainfo = new Metainfo(data)
   }
   const m_def = data?.m_def
   if (typeof m_def === 'string') {
@@ -550,8 +637,13 @@ type Window = {
   nomadMetainfo: JSONObject
 }
 
+const _globalMetainfoData =
+  (window as unknown as Window)?.nomadMetainfo || {}
+const _globalLatestAliases = buildLatestAliases(_globalMetainfoData)
 export const globalMetainfo = new Metainfo(
-  (window as unknown as Window)?.nomadMetainfo || {},
+  _globalMetainfoData,
+  undefined,
+  _globalLatestAliases,
 )
 
 export function getSectionDefinition(identifier: string | Section): Section {

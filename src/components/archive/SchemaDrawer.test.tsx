@@ -258,6 +258,75 @@ describe('SchemaDrawer', () => {
     })
   })
 
+  describe('m_def fallback warning', () => {
+    it('shows a warning when m_def_requested differs from m_def', () => {
+      const fallbackSection: Section = {
+        ...mockSection,
+        m_def: 'nomad.datamodel.Run@abc123',
+        m_def_requested: 'nomad.datamodel.Run@stale_tag',
+      }
+      render(
+        <SchemaDrawer
+          {...defaultProps}
+          definition={fallbackSection}
+          history={[fallbackSection]}
+          historyIndex={0}
+        />,
+      )
+      expect(screen.getByRole('alert')).toBeInTheDocument()
+      expect(
+        screen.getByText(/schema used by this section was not found/i),
+      ).toBeInTheDocument()
+      expect(
+        screen.getByText(/nomad\.datamodel\.Run@stale_tag/),
+      ).toBeInTheDocument()
+      expect(
+        screen.getByText(/nomad\.datamodel\.Run@abc123/),
+      ).toBeInTheDocument()
+    })
+
+    it('does not show a warning when m_def_requested matches m_def', () => {
+      const exactSection: Section = {
+        ...mockSection,
+        m_def: 'nomad.datamodel.Run@abc123',
+        m_def_requested: 'nomad.datamodel.Run@abc123',
+      }
+      render(
+        <SchemaDrawer
+          {...defaultProps}
+          definition={exactSection}
+          history={[exactSection]}
+          historyIndex={0}
+        />,
+      )
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+
+    it('does not show a warning when m_def_requested is absent', () => {
+      render(
+        <SchemaDrawer
+          {...defaultProps}
+          definition={mockSection}
+          history={[mockSection]}
+          historyIndex={0}
+        />,
+      )
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+
+    it('does not show a warning for a Quantity definition', () => {
+      render(
+        <SchemaDrawer
+          {...defaultProps}
+          definition={mockQuantity}
+          history={[mockQuantity]}
+          historyIndex={0}
+        />,
+      )
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+  })
+
   describe('drawer shell', () => {
     it('calls onClose when the close button is clicked', () => {
       const onClose = vi.fn()
