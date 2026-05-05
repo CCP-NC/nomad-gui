@@ -4,10 +4,10 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # E2E testing
 
-We use [Playwright]() for running and defining E2E tests. E2E tests have a much bigger
+We use [Playwright](https://playwright.dev/) for running and defining E2E tests. E2E tests have a much bigger
 overhead in the test startup than unit tests, so they should be designed in a way that
 each test covers relatively wide range of user interactions. Typically the "scope" of each
-E2E tests is a single page, but this is more of a rule-of-thumb.
+E2E test is a single page, but this is more of a rule-of-thumb.
 
 ## Test data setup
 
@@ -18,9 +18,9 @@ TODO: Explain how the test data is prepared for each test.
 1. Build the docker image for the backend. The image is defined in `infra/Dockerfile`, and
    it uses the latest `nomad-FAIR` image as hosted in GitLab as a base. Get the latest docker
    image to use for the backend. You may require to use GitLab project access tokens or
-   personal acces tokens:
+   personal access tokens:
 
-   ```
+   ```bash
    docker login --username <username> gitlab-registry.mpcdf.mpg.de
    <use token as password>
    cd infra
@@ -29,27 +29,30 @@ TODO: Explain how the test data is prepared for each test.
 
 2. Boot up the infrastructure using the `infra/docker-compose.yaml` file:
 
-   ```
+   ```bash
    docker compose up
    ```
 
-3. Configure front-end to use locally hosted config and metainfo files in `.env.local`:
+3. Configure local environment variables in `.env.local`:
 
-   ```
+   ```bash
+   # Frontend runtime config
    VITE_METAINFO_FILE_URL='http://localhost:8000/nomad-oasis/gui/v2/metainfo.js'
    VITE_CONFIG_FILE_URL='http://localhost:8000/nomad-oasis/gui/v2/config.js'
+   
+   # Playwright E2E backend API
+   E2E_API_URL='http://localhost:8000/nomad-oasis/api/v1'
    ```
 
 4. Run the front end locally:
 
-   ```
+   ```bash
    npm run start
    ```
 
-5. Run playwright locally and define the API address to use:
+5. Run `playwright` locally:
 
-   ```
-   export E2E_API_URL='http://localhost:8000/nomad-oasis/api/v1'
+   ```bash
    npm run test:e2e -- --project=chromium                 # Run all tests in headless mode
    npm run test:e2e -- --ui --project=chromium            # Run all tests in UI mode
    npm run test:e2e -- <path-to-file> --project=chromium  # Run tests in a single file

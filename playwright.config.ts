@@ -7,6 +7,7 @@ import {defineConfig, devices} from '@playwright/test'
 import * as env from 'dotenv'
 
 env.config()
+env.config({path: '.env.local', override: true})
 
 /**
  * See https://playwright.dev/docs/test-configuration.
