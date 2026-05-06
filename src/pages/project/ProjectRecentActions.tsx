@@ -77,7 +77,7 @@ export default function ProjectRecentActions({
           position: 'fixed',
           left: {xs: 16, sm: 88},
           bottom: {xs: 16, sm: 24},
-          zIndex: 1301,
+          zIndex: 1100,
         }}
       >
         <Button

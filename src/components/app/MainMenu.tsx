@@ -38,7 +38,7 @@ const mixin = (theme: Theme): CSSObject => ({
 })
 
 const MainMenuDrawer = styled(Drawer)(({theme}) => ({
-  zIndex: 0,
+  zIndex: theme.zIndex.drawer,
   width: mainMenuWidth,
   flexShrink: 0,
   whiteSpace: 'nowrap',
