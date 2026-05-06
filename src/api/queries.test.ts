@@ -193,3 +193,24 @@ describe('getProjectsQuery', () => {
     expect(uploadNameQuery).toBe('alpha beta')
   })
 })
+
+describe('getProjectsQueryOwned', () => {
+  it.each([
+    {search: {owned: false}, params: {is_owned: false}},
+    {search: {owned: true}, params: {is_owned: true}},
+  ])(
+    'maps owned=$search.owned to is_owned=$params.is_owned in the request URL',
+    async ({search, params: expected}) => {
+      const api = {
+        get: vi.fn().mockResolvedValue({}),
+      }
+
+      await getProjectsQuery(api as never, search).queryFn()
+
+      const calledUrl = api.get.mock.calls[0][0] as string
+      const params = new URLSearchParams(calledUrl.split('?')[1] ?? '')
+      expect(params.has('is_owned')).toBe(expected.is_owned)
+      expect(params.has('owned')).toBe(false)
+    },
+  )
+})

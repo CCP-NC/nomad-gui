@@ -163,7 +163,6 @@ export function getProjectsQuery(api: Api, search: ProjectsSearch) {
       if (search.order) params.append('order', search.order)
       if (search.page) params.append('page', String(search.page))
       if (search.page_size) params.append('page_size', String(search.page_size))
-      if (search.owned) params.append('owned', String(search.owned))
       if (search.upload_name?.trim()) {
         const uploadNameSearch = search.upload_name.trim()
         if (enableProjectNameFuzzySearch) {
@@ -175,6 +174,7 @@ export function getProjectsQuery(api: Api, search: ProjectsSearch) {
           params.append('upload_name', uploadNameSearch)
         }
       }
+      if (search.owned) params.append('is_owned', String(search.owned))
       const queryString = params.toString()
       return api.get<ProjectsResponse>(
         `uploads${queryString ? `?${queryString}` : ''}`,
