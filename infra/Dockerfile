@@ -21,21 +21,16 @@ RUN apt-get update \
  
 # install uv
 COPY --from=uv_image /uv /bin/uv
- 
 
-COPY nomad.yaml .
-
-RUN mkdir data
-COPY data/upload-navigation.zip data/
-
-COPY . .
+RUN chown nomad:1000 /app \
+ && install --directory --owner nomad --group 1000 data
+COPY --chown=nomad:1000 nomad.yaml .
+COPY --chown=nomad:1000 data/upload-navigation.zip data/
+COPY --chown=nomad:1000 . .
 
 ENV SETUPTOOLS_SCM_PRETEND_VERSION_FOR_NOMAD_GUI=0.0 
 
-
 RUN uv pip install "." --group test --python /opt/venv
-
-RUN chown -R nomad:1000 /app
 
 RUN python \
      compress_upload.py \

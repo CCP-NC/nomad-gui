@@ -14,28 +14,106 @@ test.beforeEach(async ({page, playwright}) => {
 })
 
 test.afterEach(async () => {
-  await user1Api.deleteAll()
-  await user1Api.dispose()
+  try {
+    await user1Api.deleteAll()
+  } finally {
+    await user1Api.dispose()
+  }
 })
 
 test.describe(() => {
   test.use({storageState: users['user1'].authFile})
-  test('Edit string quantity', async ({page}) => {
+
+  test.beforeEach(async ({page}) => {
+    // Create new project, entry ELNMirage
     await page.getByRole('link', {name: 'Projects'}).click()
     await page.getByRole('button', {name: 'New Project'}).click()
     await page.getByRole('button', {name: 'New Entry'}).click()
 
     const dialog = page.getByRole('dialog')
     await dialog.getByRole('textbox', {name: 'Search'}).fill('Mirage')
+
     const table = dialog.getByRole('table')
     await table.getByRole('cell', {name: 'ELNMirage', exact: true}).click()
     await dialog.getByRole('button', {name: 'Next', exact: true}).click()
     await dialog.getByRole('textbox', {name: 'filename'}).fill('mirage_1')
     await dialog.getByRole('button', {name: 'Create'}).click()
 
-    await page.getByRole('textbox', {name: 'Edit str'}).fill('Rainbow')
-    await page.getByRole('button', {name: 'Save'}).click()
+    // Check new preview is empty
     await page.getByRole('checkbox', {name: 'Preview'}).click()
-    expect(page.getByLabel('Edit str')).toHaveText('Rainbow')
+    const data = page.getByRole('heading', {name: 'ELNMirage'})
+    await expect(data).toBeVisible()
+    const quantities = data.getByRole('heading', {name: 'Quantities'})
+    await expect(quantities).not.toBeVisible()
+    const subsections = data.getByRole('heading', {name: 'Subsections'})
+    await expect(subsections).not.toBeVisible()
+    await page.getByRole('checkbox', {name: 'Preview'}).click()
+  })
+
+  test('Edit boolean quantity', async ({page}) => {
+    await page.getByRole('radio', {name: 'true'}).click()
+    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    await expect(page.getByLabel('Edit bool')).toHaveText('true')
+    await page.getByRole('button', {name: 'Save'}).click()
+    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await page.reload()
+    await expect(page.getByLabel('Edit bool')).toHaveText('true')
+    await page.getByRole('checkbox', {name: 'Preview'}).click()
+
+    await page.getByRole('radio', {name: 'false'}).click()
+    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    await expect(page.getByLabel('Edit bool')).toHaveText('false')
+    await page.getByRole('button', {name: 'Save'}).click()
+    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await page.reload()
+    await expect(page.getByLabel('Edit bool')).toHaveText('false')
+  })
+
+  test('Edit integer number quantity', async ({page}) => {
+    const name = 'Edit number int'
+    const value = '123'
+    await page.getByRole('textbox', {name}).fill(value)
+    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    await expect(page.getByLabel(name)).toHaveText(value)
+    await page.getByRole('button', {name: 'Save'}).click()
+    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await page.reload()
+    await expect(page.getByLabel(name)).toHaveText(value)
+  })
+
+  test('Edit float number quantity', async ({page}) => {
+    const name = 'Edit number float'
+    const value = '6.28'
+    await page.getByRole('textbox', {name}).fill(value)
+    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    await expect(page.getByLabel(name)).toHaveText(value)
+    await page.getByRole('button', {name: 'Save'}).click()
+    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await page.reload()
+    await expect(page.getByLabel(name)).toHaveText(value)
+  })
+
+  test('Edit string quantity', async ({page}) => {
+    const name = 'Edit str'
+    const value = 'http://example.com/path/to/file'
+    await page.getByRole('textbox', {name}).fill(value)
+    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    await expect(page.getByLabel(name)).toHaveText(value)
+    await page.getByRole('button', {name: 'Save'}).click()
+    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await page.reload()
+    await expect(page.getByLabel(name)).toHaveText(value)
+  })
+
+  test('Edit URL quantity', async ({page}) => {
+    const name = 'Edit url'
+    const value = 'http://example.com/path/to/file'
+    await page.getByRole('textbox', {name}).fill(value)
+    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    await expect(page.getByLabel(name)).toHaveText(value)
+    await page.getByRole('button', {name: 'Save'}).click()
+    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await page.reload()
+    await expect(page.getByLabel(name)).toHaveText(value)
   })
 })
