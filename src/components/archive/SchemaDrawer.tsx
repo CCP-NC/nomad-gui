@@ -31,12 +31,14 @@ import DisplayString from '../values/utils/DisplayString'
 export type SchemaDefinition = Section | Quantity | SubSection
 
 function isQuantityDef(def: SchemaDefinition): def is Quantity {
-  const m = (def as Quantity).m_def
+  if ('type' in def) return true
+  const m = (def as {m_def?: string}).m_def
   return m === quantityMDef || m === plotlyFigureQuantityMDef
 }
 
 function isSubSectionDef(def: SchemaDefinition): def is SubSection {
-  return (def as SubSection).m_def === subSectionMDef
+  if ('sub_section' in def) return true
+  return (def as {m_def?: string}).m_def === subSectionMDef
 }
 
 function isSectionDef(def: SchemaDefinition): def is Section {
