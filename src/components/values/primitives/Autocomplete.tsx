@@ -97,7 +97,6 @@ export default function Autocomplete(props: AutocompleteProps) {
       <AutocompleteMUI
         freeSolo={!!allowCustom}
         disableClearable={!allowNone}
-        disablePortal
         fullWidth
         options={values}
         autoSelect={false}
