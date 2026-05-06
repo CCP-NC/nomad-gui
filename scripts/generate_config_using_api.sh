@@ -1,15 +1,22 @@
 #!/bin/bash
 
-URL="http://localhost:8000/nomad-oasis/gui/v2/config.js"
+set -e
+
+BASE_URL="http://localhost:8000/nomad-oasis/gui/v2"
 OUTPUT_DIR="public"
-OUTPUT_FILE="${OUTPUT_DIR}/config.js"
 
-# Fetch the config file and write it to the output path
-echo "Fetching config from $URL..."
-if curl -s -f "$URL" -o "$OUTPUT_FILE"; then
-  echo "Config successfully written to $OUTPUT_FILE"
-else
-  echo "❌ Failed to fetch config from $URL"
-  exit 1
-fi
+fetch() {
+  local name="$1"
+  local url="${BASE_URL}/${name}"
+  local out="${OUTPUT_DIR}/${name}"
+  echo "Fetching ${name} from ${url}..."
+  if curl -s -f "$url" -o "$out"; then
+    echo "${name} successfully written to ${out}"
+  else
+    echo "❌ Failed to fetch ${name} from ${url}"
+    exit 1
+  fi
+}
 
+fetch config.js
+fetch metainfo.js

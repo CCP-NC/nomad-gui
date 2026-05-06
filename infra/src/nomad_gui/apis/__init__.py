@@ -252,6 +252,8 @@ class GUIAPIEntryPoint(APIEntryPoint):
         shutil.rmtree(run_gui_folder, ignore_errors=True)
         shutil.copytree(static_folder, run_gui_folder, dirs_exist_ok=True)
 
+        # Here we replace the placeholder `/prefix-to-replace` with the actual paths that
+        # comes from the deployment configuration.
         source_file_globs = [
             '**/*.json',
             '**/*.html',

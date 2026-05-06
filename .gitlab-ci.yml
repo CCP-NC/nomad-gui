@@ -211,7 +211,6 @@ e2e_tests:
     NOMAD_MONGO_HOST: mongo
     NOMAD_NORMALIZE_SPRINGER_DB_PATH: /nomad/fairdi/db/data/springer.msg
     VITE_USE_MOCKED_API: false
-    VITE_CONFIG_FILE: 'http://localhost:8000/nomad-oasis/ui/config.js'
     E2E_API_URL: http://localhost:8000/nomad-oasis/api/v1
     NOMAD_KEYCLOAK_SERVER_URL: http://localhost:8008
   dependencies:
