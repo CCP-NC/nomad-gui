@@ -8,7 +8,7 @@ import Page from '../../components/page/Page'
 import {PageContent} from '../../components/page/PageContent'
 import {SearchContext} from '../../components/search/SearchContext'
 import useRecent from '../../components/userStorage/useUserStorageRecent'
-import SearchPage from '../../legacy/components/search/SearchPage.jsx'
+import SearchPage from '../../components/search/SearchPage'
 import {Route as appRoute} from '../../routes/apps/$appPath.index'
 
 export default function AppPage() {

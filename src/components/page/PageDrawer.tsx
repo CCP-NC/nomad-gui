@@ -13,6 +13,7 @@ type PageDrawerProps = {
   width?: number
   children: ReactNode
   anchor?: 'left' | 'right' | 'top' | 'bottom'
+  disableContentPadding?: boolean
 }
 
 export default function PageDrawer({
@@ -25,6 +26,7 @@ export default function PageDrawer({
   width = 500,
   anchor = 'right',
   children,
+  disableContentPadding = false,
 }: PageDrawerProps) {
   return (
     <Drawer
@@ -64,7 +66,9 @@ export default function PageDrawer({
       </Box>
       <Divider />
       {subHeader}
-      <Box sx={{p: 2.5, overflowY: 'auto', flex: 1}}>{children}</Box>
+      <Box sx={{p: disableContentPadding ? 0 : 2.5, overflowY: 'auto', flex: 1}}>
+        {children}
+      </Box>
     </Drawer>
   )
 }

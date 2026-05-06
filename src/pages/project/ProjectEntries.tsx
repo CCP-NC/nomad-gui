@@ -4,7 +4,7 @@ import {getDefaultAppQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
 import {PageContent} from '../../components/page/PageContent'
 import {SearchContext} from '../../components/search/SearchContext'
-import SearchPage from '../../legacy/components/search/SearchPage'
+import SearchPage from '../../components/search/SearchPage'
 import {Route as projectEntriesRoute} from '../../routes/projects/$projectId/entries.index'
 
 export default function ProjectEntries() {
@@ -26,7 +26,6 @@ export default function ProjectEntries() {
           initialSearchSyntaxes={data.app.search_syntaxes}
           id={data.app.path}
         >
-          {/* @ts-expect-error TS cannot figure out the props of SearchPage because it comes from a legacy JS code */}
           <SearchPage variant='condensed' />
         </SearchContext>
       )}

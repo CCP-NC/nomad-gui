@@ -18,8 +18,7 @@
 import PropTypes from 'prop-types'
 import React, {useCallback} from 'react'
 
-import {ActionCheckbox, ActionSelect} from '../../Actions'
-import {scales} from '../../plotting/common'
+import {ActionCheckbox} from '../../Actions'
 import {useSearchContext} from '../SearchContext'
 import InputHistogram from '../input/InputHistogram'
 import {Widget} from './Widget'
@@ -39,15 +38,6 @@ export const WidgetHistogram = React.memo(
       })
     }, [setWidget])
 
-    const handleChangeScale = useCallback(
-      (value) => {
-        setWidget((old) => {
-          return {...old, y: {...old.y, scale: value}}
-        })
-      },
-      [setWidget],
-    )
-
     return (
       <Widget
         id={id}
@@ -56,22 +46,14 @@ export const WidgetHistogram = React.memo(
         onEdit={handleEdit}
         className={className}
         actions={
-          <>
-            <ActionCheckbox
-              tooltip={autorangeDescription}
-              label='autorange'
-              value={autorange}
-              onChange={(value) =>
-                setWidget((old) => ({...old, autorange: value}))
-              }
-            />
-            <ActionSelect
-              value={y.scale}
-              options={scales}
-              tooltip='Statistics scaling'
-              onChange={handleChangeScale}
-            />
-          </>
+          <ActionCheckbox
+            tooltip={autorangeDescription}
+            label='autorange'
+            value={autorange}
+            onChange={(value) =>
+              setWidget((old) => ({...old, autorange: value}))
+            }
+          />
         }
       >
         <InputHistogram

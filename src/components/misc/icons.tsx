@@ -54,6 +54,7 @@ import EditIcon from '@mui/icons-material/Edit'
 import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import FileCopyIcon from '@mui/icons-material/FileCopy'
+import FilterListIcon from '@mui/icons-material/FilterList'
 import FirstPageIcon from '@mui/icons-material/FirstPage'
 import FolderIcon from '@mui/icons-material/Folder'
 import FormatAlignCenterIcon from '@mui/icons-material/FormatAlignCenter'
@@ -259,6 +260,7 @@ export {
   FailedIcon,
   FileIcon,
   FileTreeIcon,
+  FilterListIcon,
   FirstPageIcon,
   FormatAlignCenterIcon,
   FormatAlignJustifyIcon,

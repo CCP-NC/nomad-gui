@@ -21,8 +21,6 @@ import PropTypes from 'prop-types'
 import React, {useState, useCallback, useMemo, useLayoutEffect} from 'react'
 import {useResizeDetector} from 'react-resize-detector'
 
-import {ActionSelect} from '../../Actions'
-import {scales} from '../../plotting/common'
 import {useSearchContext} from '../SearchContext'
 import {inputItemHeight} from '../input/InputItem'
 import InputTerms from '../input/InputTerms'
@@ -39,9 +37,9 @@ export const WidgetTerms = React.memo(
     title,
     description,
     search_quantity,
-    scale,
     show_input,
     query_mode,
+    scale,
     className
   }) => {
     const {useSetWidget} = useSearchContext()
@@ -69,20 +67,13 @@ export const WidgetTerms = React.memo(
       [validHeight],
     )
 
+    console.log(scale)
+
     const handleEdit = useCallback(() => {
       setWidget((old) => {
         return {...old, editing: true}
       })
     }, [setWidget])
-
-    const handleChangeScale = useCallback(
-      (value) => {
-        setWidget((old) => {
-          return {...old, scale: value}
-        })
-      },
-      [setWidget],
-    )
 
     return (
       <Widget
@@ -92,14 +83,6 @@ export const WidgetTerms = React.memo(
         description={description}
         onEdit={handleEdit}
         className={clsx(className)}
-        actions={
-          <ActionSelect
-            value={scale}
-            options={scales}
-            tooltip='Statistics scaling'
-            onChange={handleChangeScale}
-          />
-        }
       >
         <Box
           ref={ref}
@@ -112,6 +95,7 @@ export const WidgetTerms = React.memo(
               showInput={show_input}
               showHeader={false}
               visible={true}
+              scale={scale}
               queryMode={query_mode}
             />
           )}
@@ -127,9 +111,9 @@ WidgetTerms.propTypes = {
   description: PropTypes.string,
   search_quantity: PropTypes.string,
   nbins: PropTypes.number,
-  scale: PropTypes.string,
   autorange: PropTypes.bool,
   show_input: PropTypes.bool,
   query_mode: PropTypes.string,
+  scale: PropTypes.string,
   className: PropTypes.string,
 }

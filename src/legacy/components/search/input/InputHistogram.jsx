@@ -60,6 +60,7 @@ const InputHistogram = React.memo(
     aggId = 'default',
     className,
     height,
+    onChangeScale,
     'data-testid': testID = 'inputrange',
   }) => {
     const {
@@ -76,9 +77,7 @@ const InputHistogram = React.memo(
     } = useSearchQuantityDefinition(quantity)
     const isStatisticsEnabled = useIsStatisticsEnabled()
     const {units} = useUnitContext()
-    const [scaleState, setScaleState] = useState(
-      y?.scale || searchQuantityDefinition?.scale,
-    )
+    const effectiveScale = y?.scale || searchQuantityDefinition?.scale
     const dtype = searchQuantityDefinition?.dtype
     const isTime = dtype === DType.Timestamp
     const autorangeFinal = isNil(autorange) ? isTime : autorange
@@ -109,7 +108,10 @@ const InputHistogram = React.memo(
       () => getAxisConfig(x, searchQuantityDefinition, units),
       [x, searchQuantityDefinition, units],
     )
-    const yAxis = useMemo(() => ({...y, scale: scaleState}), [scaleState, y])
+    const yAxis = useMemo(
+      () => ({...y, scale: effectiveScale}),
+      [effectiveScale, y],
+    )
 
     // Determine the description and title
     const descFinal = description || searchQuantityDefinition?.description || ''
@@ -696,8 +698,8 @@ const InputHistogram = React.memo(
             quantity={x.search_quantity}
             unit={x.unit}
             description={descFinal}
-            scale={scaleState}
-            onChangeScale={setScaleState}
+            scale={effectiveScale}
+            onChangeScale={onChangeScale}
             disableStatistics={!showStatistics}
           />
         ) : (
@@ -725,6 +727,7 @@ InputHistogram.propTypes = {
   histogramHeight: PropTypes.string,
   aggId: PropTypes.string,
   className: PropTypes.string,
+  onChangeScale: PropTypes.func,
   'data-testid': PropTypes.string,
 }
 

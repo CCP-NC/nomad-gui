@@ -106,7 +106,7 @@ export const schemaLayout = object({
 })
 export const schemaWidget = object({
   type: string().required(),
-  title: string(),
+  title: string().nullable(),
   layout: object({
     sm: schemaLayout,
     md: schemaLayout,

@@ -58,6 +58,10 @@ const useElementStyles = makeStyles((theme) => ({
     fontSize: '1rem',
     fontWeight: 600,
   },
+  labelCompact: {
+    fontSize: '0.75rem',
+    fontWeight: 600,
+  },
   number: {
     fontSize: '0.58rem',
   },
@@ -80,6 +84,7 @@ const Element = React.memo(
     max,
     count,
     scale,
+    compact,
   }) => {
     const styles = useElementStyles()
     const theme = useTheme()
@@ -133,21 +138,23 @@ const Element = React.memo(
             fill={textColor}
             textAnchor='middle'
             dominantBaseline='middle'
-            className={clsx(styles.text, styles.label)}
+            className={clsx(styles.text, compact ? styles.labelCompact : styles.label)}
           >
             {element.symbol}
           </text>
-          <text
-            x={x + 0.04 * width}
-            y={y + 0.03 * height}
-            fill={textColor}
-            textAnchor='start'
-            dominantBaseline='hanging'
-            className={clsx(styles.text, styles.number)}
-          >
-            {element.number}
-          </text>
-          {showStatistics && (
+          {!compact && (
+            <text
+              x={x + 0.04 * width}
+              y={y + 0.03 * height}
+              fill={textColor}
+              textAnchor='start'
+              dominantBaseline='hanging'
+              className={clsx(styles.text, styles.number)}
+            >
+              {element.number}
+            </text>
+          )}
+          {!compact && showStatistics && (
             <text
               x={x + 0.95 * width}
               y={y + 0.93 * height}
@@ -178,6 +185,7 @@ Element.propTypes = {
   disabled: PropTypes.bool,
   onClick: PropTypes.func,
   showStatistics: PropTypes.bool,
+  compact: PropTypes.bool,
 }
 
 /**
@@ -191,9 +199,17 @@ const usePeriodicTableStyles = makeStyles((theme) => ({
     height: '100%',
     position: 'relative',
   },
+  rootAspect: {
+    width: '100%',
+    position: 'relative',
+    // height is set inline from the observed width — see component below.
+    // We can't rely on CSS `aspect-ratio` or padding-top percentages here
+    // because in flex/grid parents those resolve to 0 during the parent's
+    // intrinsic sizing pass, leaving the Grid item too short.
+  },
   container: {
     position: 'absolute',
-    top: theme.spacing(-0.2),
+    top: theme.spacing(-1.5),
     left: '10%',
     right: '20%',
     textAlign: 'center',
@@ -212,6 +228,7 @@ export const PeriodicTable = React.memo(
     scale,
     showStatistics,
     showExclusive,
+    aspectRatio,
     className,
     'data-testid': testID = 'periodictable',
   }) => {
@@ -241,11 +258,17 @@ export const PeriodicTable = React.memo(
     const margin = 3
     const cellWidth = (validSize.width - 2 * padding - 17 * margin) / 18
     const cellHeight = (validSize.height - 2 * padding - 9 * margin) / 10
+    const compact = cellWidth < 32
 
     return (
       <div
         ref={ref}
-        className={clsx(styles.root, className)}
+        className={clsx(aspectRatio ? styles.rootAspect : styles.root, className)}
+        style={
+          aspectRatio
+            ? {height: width ? width / aspectRatio : 0}
+            : undefined
+        }
         data-testid={testID}
       >
         <svg
@@ -271,6 +294,7 @@ export const PeriodicTable = React.memo(
                 width={cellWidth}
                 height={cellHeight}
                 showStatistics={showStatistics}
+                compact={compact}
               />
             ))}
         </svg>
@@ -299,6 +323,7 @@ PeriodicTable.propTypes = {
   showStatistics: PropTypes.bool,
   showExclusive: PropTypes.bool,
   height: PropTypes.string,
+  aspectRatio: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
   className: PropTypes.string,
   'data-testid': PropTypes.string,
 }
@@ -314,14 +339,15 @@ const InputPeriodicTable = React.memo(
     description,
     visible,
     scale = 'linear',
+    onChangeScale,
     showHeader = true,
     showStatistics = true,
     height,
+    aspectRatio,
     aggId = 'default',
     className,
     'data-testid': testID = 'input-periodic-table',
   }) => {
-    const [scaleState, setScaleState] = useState(scale)
     const {
       useSearchQuantityDefinition,
       useAgg,
@@ -397,10 +423,11 @@ const InputPeriodicTable = React.memo(
           options={availableValues}
           quantity={searchQuantity}
           visible={visible}
-          scale={scaleState}
+          scale={scale}
           showStatistics={showStatistics}
           aggId={aggId}
           height={height}
+          aspectRatio={aspectRatio}
           showExclusive={searchQuantity == 'results.material.elements'}
         />
       )
@@ -410,7 +437,7 @@ const InputPeriodicTable = React.memo(
       <Box
         className={className}
         sx={{
-          height: height || '100%',
+          height: aspectRatio ? 'auto' : height || '100%',
           width: '100%',
           display: 'flex',
           flexDirection: 'column',
@@ -422,8 +449,8 @@ const InputPeriodicTable = React.memo(
             quantity={searchQuantity}
             label={labelFinal}
             description={descFinal}
-            scale={scaleState}
-            onChangeScale={setScaleState}
+            scale={scale}
+            onChangeScale={onChangeScale}
             disableStatistics={!showStatistics}
             disableAggSize
           />
@@ -441,12 +468,14 @@ InputPeriodicTable.propTypes = {
   title: PropTypes.string,
   description: PropTypes.string,
   scale: PropTypes.string,
+  onChangeScale: PropTypes.func,
   showHeader: PropTypes.bool,
   showStatistics: PropTypes.bool,
   visible: PropTypes.bool,
   anchored: PropTypes.bool,
   aggId: PropTypes.string,
   height: PropTypes.string,
+  aspectRatio: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
   className: PropTypes.string,
   'data-testid': PropTypes.string,
 }

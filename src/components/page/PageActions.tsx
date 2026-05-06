@@ -124,7 +124,7 @@ export function PageActions({
         flexWrap: 'wrap',
         my: disableMargin ? 0 : 1,
         gap: 1,
-        rowGap: 1.5,
+        rowGap: 1,
         columnGap: 1,
         ...sx,
       }}

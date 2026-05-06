@@ -65,7 +65,7 @@ export const DefinitionTitle = ({
         onMouseDown={onMouseDown}
         onMouseUp={onMouseUp}
         sx={{
-          overflow: 'visible',
+          // overflow: 'visible',
           ...(rotation === 'right' && {}),
           ...(rotation === 'down' && {
             writingMode: 'vertical-rl',

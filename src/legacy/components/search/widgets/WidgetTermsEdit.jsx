@@ -192,5 +192,5 @@ export const schemaWidgetTerms = schemaWidget.shape({
   search_quantity: string().required('Search quantity is required.'),
   scale: string().required('Scale is required.'),
   show_input: bool(),
-  query_mode: string()
+  query_mode: string().nullable()
 })

@@ -74,6 +74,7 @@ const InputTerms = React.memo(
     visible,
     nColumns = 1,
     scale,
+    onChangeScale,
     increment,
     showInput = true,
     showHeader = true,
@@ -102,9 +103,8 @@ const InputTerms = React.memo(
     const isStatisticsEnabled = useIsStatisticsEnabled()
     const styles = useStyles({classes: classes, theme: theme})
     const [visibleOptions, setVisibleOptions] = useState()
-    const [scaleState, setScaleState] = useState(
-      scale || searchQuantityDefinition?.scale || 'linear',
-    )
+    const effectiveScale =
+      scale || searchQuantityDefinition?.scale || 'linear'
     showStatistics = isStatisticsEnabled && showStatistics
     const nOptions = isNumber(options) ? options : undefined
 
@@ -328,7 +328,7 @@ const InputTerms = React.memo(
               variant='checkbox'
               max={max}
               count={value.nested_count}
-              scale={scaleState}
+              scale={effectiveScale}
             />
           ))}
         </div>
@@ -396,7 +396,7 @@ const InputTerms = React.memo(
       visibleOptions,
       styles,
       handleChange,
-      scaleState,
+      effectiveScale,
       handleShowMore,
       handleShowLess,
       nFixedOptions,
@@ -415,8 +415,8 @@ const InputTerms = React.memo(
             quantity={searchQuantity}
             label={title}
             description={description}
-            scale={scaleState}
-            onChangeScale={setScaleState}
+            scale={effectiveScale}
+            onChangeScale={onChangeScale}
             disableStatistics={!showStatistics}
           />
         ) : (
@@ -436,6 +436,7 @@ InputTerms.propTypes = {
   visible: PropTypes.bool,
   nColumns: PropTypes.number, // Number of columns to use
   scale: PropTypes.string, // The statistics scaling
+  onChangeScale: PropTypes.func, // Called when the scale is changed via the header toggle
   options: PropTypes.oneOfType([PropTypes.number, PropTypes.object]), // Controls what options to show
   sortStatic: PropTypes.bool, // Whether to sort statically defined options by occurrence
   increment: PropTypes.number, // The amount of new items to load on 'show more'

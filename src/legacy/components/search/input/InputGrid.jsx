@@ -19,7 +19,7 @@ import {Divider, Grid} from '@mui/material'
 import {makeStyles} from '@mui/styles'
 import clsx from 'clsx'
 import PropTypes from 'prop-types'
-import React, {useContext} from 'react'
+import React, {Children, cloneElement, isValidElement, useContext} from 'react'
 
 import {inputSectionContext} from './InputNestedObject'
 
@@ -46,6 +46,13 @@ const useStyles = makeStyles((theme) => ({
 
 export function InputGrid({className, disablePadding, children}) {
   const styles = useStyles()
+  let firstSeen = false
+  const items = Children.map(children, (child) => {
+    if (!isValidElement(child)) return child
+    const isFirst = !firstSeen
+    if (isFirst) firstSeen = true
+    return cloneElement(child, {first: isFirst})
+  })
   return (
     <div
       className={clsx(
@@ -55,7 +62,7 @@ export function InputGrid({className, disablePadding, children}) {
       )}
     >
       <Grid container spacing={0} direction="column">
-        {children}
+        {items}
       </Grid>
     </div>
   )
@@ -97,6 +104,7 @@ export function InputGridItem({
   classes,
   children,
   disablePadding,
+  first,
   xs = 12,
   ...other
 }) {
@@ -112,7 +120,7 @@ export function InputGridItem({
     >
       {section ? (
         <div className={styles.section}></div>
-      ) : (
+      ) : first ? null : (
         <Divider
           className={clsx(
             disablePadding
@@ -132,4 +140,5 @@ InputGridItem.propTypes = {
   classes: PropTypes.object,
   children: PropTypes.any,
   disablePadding: PropTypes.any,
+  first: PropTypes.bool,
 }

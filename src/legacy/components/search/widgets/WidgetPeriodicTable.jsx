@@ -21,7 +21,6 @@ import React, {useCallback, useMemo, useState} from 'react'
 import {string} from 'yup'
 
 import {DType} from '../../../utils'
-import {ActionSelect} from '../../Actions'
 import {scales} from '../../plotting/common'
 import {useSearchContext} from '../SearchContext'
 import InputPeriodicTable from '../input/InputPeriodicTable'
@@ -46,15 +45,6 @@ export const WidgetPeriodicTable = React.memo(
       })
     }, [setWidget])
 
-    const handleChangeScale = useCallback(
-      (value) => {
-        setWidget((old) => {
-          return {...old, scale: value}
-        })
-      },
-      [setWidget],
-    )
-
     return (
       <Widget
         id={id}
@@ -63,14 +53,6 @@ export const WidgetPeriodicTable = React.memo(
         description={description}
         onEdit={handleEdit}
         className={className}
-        actions={
-          <ActionSelect
-            value={scale}
-            options={scales}
-            tooltip='Statistics scaling'
-            onChange={handleChangeScale}
-          />
-        }
       >
         <InputPeriodicTable
           searchQuantity={search_quantity}
@@ -105,6 +87,7 @@ export const WidgetPeriodicTableEdit = React.memo((props) => {
   const [settings, setSettings] = useState(props)
   const [errors, setErrors] = useState({})
   const setWidget = useSetWidget(id)
+
   const hasError = useMemo(() => {
     return (
       Object.values(errors).some((d) => !!d) ||

@@ -73,12 +73,6 @@ const InputHeader = React.memo(
     const [isDragging, setDragging, setNotDragging] = useBoolState(false)
     const [isTooltipOpen, openTooltip, closeTooltip] = useBoolState(false)
 
-    const openMenu = useCallback((event) => {
-      setAnchorEl(event.currentTarget)
-    }, [])
-    const closeMenu = useCallback(() => {
-      setAnchorEl(null)
-    }, [])
     const handleMouseDown = useCallback(
       (event) => {
         setDragging()

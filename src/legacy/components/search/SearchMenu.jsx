@@ -15,91 +15,33 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Menu as MenuMUI, Typography} from '@mui/material'
+import {Divider} from '@mui/material'
 import {isEmpty} from 'lodash-es'
 import PropTypes from 'prop-types'
 import React, {useCallback, useEffect, useMemo, useState} from 'react'
 
-import {ArrowBackIcon, MoreVertIcon} from '../../../components/misc/icons'
-import {camelCase} from '../../utils'
+import {ArrowBackIcon, FilterListIcon} from '../../../components/misc/icons'
 import {Action} from '../Actions'
+import {createMenuItems} from './createMenuItems'
 import {useSearchContext} from './SearchContext'
-import {InputGrid, InputGridItem} from './input/InputGrid'
-import InputHistogram from './input/InputHistogram'
-import InputNestedObject from './input/InputNestedObject'
-import InputPeriodicTable from './input/InputPeriodicTable'
-import InputTerms from './input/InputTerms'
-import InputVisibility from './input/InputVisibility'
+import {InputGrid} from './input/InputGrid'
 import {
   Menu,
   MenuContent,
   MenuHeader,
   MenuItem,
-  MenuSettings,
   MenuSubMenus,
 } from './menus/Menu'
 
-function UnsupportedMenu() {
-  return <Typography>This menu type has been deprecated.</Typography>
-}
-
-function createItems(items, visible) {
-  return (items || []).map((item, index) => {
-    let props = Object.fromEntries(
-      Object.entries(item).map(([key, value]) => [camelCase(key), value]),
-    )
-    props = {visible, ...props}
-    let Comp = null
-    switch (item.type) {
-      case 'terms':
-        Comp = InputTerms
-        break
-      case 'histogram':
-        Comp = InputHistogram
-        props.height = '8rem'
-        props.disableXTitle = true
-        break
-      case 'periodic_table':
-        Comp = InputPeriodicTable
-        props.height = '30rem'
-        break
-      case 'nested_object':
-        Comp = InputNestedObject
-        props.children = createItems(item.items, visible)
-        break
-      case 'visibility':
-        Comp = InputVisibility
-        break
-      case 'definitions':
-        Comp = UnsupportedMenu
-        break
-      case 'custom_quantities':
-        Comp = UnsupportedMenu
-        break
-      case 'optimade':
-        Comp = UnsupportedMenu
-        break
-      case 'menu':
-        Comp = MenuItem
-        props.disableButton = isEmpty(item.items)
-        props.id = index
-        props.level = item.indentation
-        break
-      // Unsupported menu type
-      default:
-        throw Error(`Unknown menu item type: ${item.type}.`)
-    }
-
-    return (
-      <InputGridItem
-        key={index}
-        disablePadding={item.type === 'menu'}
-        xs={item.type === 'menu' ? 12 : item.width}
-      >
-        {Comp && <Comp {...props} />}
-      </InputGridItem>
-    )
-  })
+function renderMenuItem(item, index) {
+  return (
+    <MenuItem
+      id={index}
+      title={item.title}
+      level={item.indentation}
+      disableButton={isEmpty(item.items)}
+    />
+  )
 }
 /**
  * Creates an instance of FilterMenu based on the menu in the SearchContext.
@@ -126,16 +68,7 @@ const SearchMenu = React.memo(() => {
     setIsSubMenuOpen(isMenuOpen)
   }, [isMenuOpen])
 
-  const [anchorEl, setAnchorEl] = React.useState(null)
-  const isSettingsOpen = Boolean(anchorEl)
-
   // Callbacks
-  const openMenu = useCallback((event) => {
-    setAnchorEl(event.currentTarget)
-  }, [])
-  const closeMenu = useCallback(() => {
-    setAnchorEl(null)
-  }, [])
   const handleOpenChange = useCallback(
     (value) => {
       setIsMenuOpen(value)
@@ -145,7 +78,10 @@ const SearchMenu = React.memo(() => {
   )
 
   // Create the list of menu items
-  const menuItems = useMemo(() => createItems(menu?.items || [], true), [menu])
+  const menuItems = useMemo(
+    () => createMenuItems(menu?.items || [], true, renderMenuItem),
+    [menu],
+  )
 
   // Create the list of submenus
   const subMenus = useMemo(() => {
@@ -188,27 +124,13 @@ const SearchMenu = React.memo(() => {
         title='Filters'
         actions={
           <>
-            <Action tooltip={'Collapse menu'} onClick={handleMenuCollapse}>
-              <ArrowBackIcon fontSize='small' />
+            <Action tooltip={'Collapse filter menu'} onClick={handleMenuCollapse}>
+              <FilterListIcon fontSize='small' />
             </Action>
-            <Action tooltip='Options' onClick={openMenu}>
-              <MoreVertIcon fontSize='small' />
-            </Action>
-            <MenuMUI
-              anchorEl={anchorEl}
-              open={isSettingsOpen}
-              onClose={closeMenu}
-              anchorOrigin={{vertical: 'bottom', horizontal: 'right'}}
-              transformOrigin={{vertical: 'top', horizontal: 'right'}}
-              keepMounted
-            >
-              <div>
-                <MenuSettings />
-              </div>
-            </MenuMUI>
           </>
         }
       />
+      <Divider />
       <MenuContent>
         <InputGrid>{menuItems}</InputGrid>
       </MenuContent>
@@ -232,7 +154,7 @@ const SearchSubMenu = React.memo(
 
     // Create the list of menu items
     const menuItems = useMemo(
-      () => createItems(menu.items, visible),
+      () => createMenuItems(menu.items, visible, renderMenuItem),
       [menu.items, visible],
     )
 
@@ -275,6 +197,7 @@ const SearchSubMenu = React.memo(
             </>
           }
         />
+        <Divider />
         <MenuContent>
           <InputGrid>{render ? menuItems : null}</InputGrid>
         </MenuContent>

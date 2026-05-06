@@ -112,6 +112,8 @@ export default defineConfig([
       'src/components/page/FilesTree.tsx',
       'src/components/page/Page.tsx',
       'src/components/archive/useArchive.tsx',
+      'src/components/search/Dashboard.tsx',
+      'src/components/search/SearchPage.tsx',
       'src/components/search/SearchResults.tsx',
       'src/components/values/primitives/ReferenceSelectDialog.tsx',
       'src/components/values/primitives/ReferenceSelectDialogContent.tsx',
