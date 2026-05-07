@@ -22,7 +22,7 @@ export function useSubSectionSchema({
   value,
   getDefinition,
   change,
-  canEditSchema = true,
+  canEditSchema = false,
   isBrowsing,
   onIsBrowsingChange,
   archivePath,

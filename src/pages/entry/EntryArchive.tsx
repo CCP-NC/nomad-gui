@@ -103,6 +103,7 @@ function EntryArchiveInner() {
     value,
     getDefinition,
     change,
+    canEditSchema: editable && writable && !preview,
     archivePath,
   })
 
