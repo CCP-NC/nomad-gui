@@ -119,6 +119,12 @@ export type TableProps<TData extends BaseTableData> = {
   stackedToolbarContent?: boolean
   /** Optional config for MRT's built-in global search field. */
   globalSearch?: GlobalSearchProps
+  /**
+   * Whether to render the Show/Hide columns button in MRT's default internal
+   * actions location. Disable this when the button should be rendered from
+   * `toolbarCustomActions` or `toolbarActions` instead. Defaults to true.
+   */
+  enableInternalShowHideColumnsButton?: boolean
 }
 
 export type Pagination = {
@@ -185,6 +191,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
   paginationAPIType = 'offset',
   stackedToolbarContent = true,
   globalSearch,
+  enableInternalShowHideColumnsButton = true,
 }: DataTableProps<TData>) {
   'use no memo'
 
@@ -617,7 +624,9 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
           ) : (
             <>
               {toolbarActions?.(table)}
-              <MRT_ShowHideColumnsButton table={table} />
+              {enableInternalShowHideColumnsButton && (
+                <MRT_ShowHideColumnsButton table={table} />
+              )}
             </>
           )}
         </Box>

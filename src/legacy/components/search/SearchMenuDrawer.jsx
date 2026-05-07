@@ -31,6 +31,7 @@ import React, {useCallback, useEffect, useMemo, useState} from 'react'
 
 import {NavigateNextIcon} from '../../../components/misc/icons'
 import PageDrawer from '../../../components/page/PageDrawer'
+import Scrollable from '../visualization/Scrollable'
 import {createMenuItems} from './createMenuItems'
 import {MetainfoTitle} from './MetainfoTitle'
 import {useSearchContext} from './SearchContext'
@@ -177,7 +178,9 @@ const SearchMenuDrawer = React.memo(({open, onClose}) => {
       title={breadcrumbs}
       disableContentPadding
     >
-      <InputGrid>{items}</InputGrid>
+      <Scrollable>
+        <InputGrid>{items}</InputGrid>
+      </Scrollable>
     </PageDrawer>
   )
 })

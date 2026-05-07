@@ -33,6 +33,7 @@ export type PageActionsProps = {
   title?: string | ReactNode
   icon?: ReactNode
   disableMargin?: boolean
+  disableWrap?: boolean
   titleAdornment?: ReactNode
   /** Per-breakpoint layouts. Cascade follows MUI sx convention: a layout
    *  defined at one breakpoint applies upward until a larger breakpoint
@@ -62,6 +63,7 @@ export function PageActions({
   title,
   titleAdornment,
   disableMargin,
+  disableWrap,
   xs,
   sm,
   md,
@@ -121,7 +123,7 @@ export function PageActions({
         display: 'flex',
         flexDirection: 'row',
         alignItems: 'center',
-        flexWrap: 'wrap',
+        flexWrap: disableWrap ? 'nowrap' : 'wrap',
         my: disableMargin ? 0 : 1,
         gap: 1,
         rowGap: 1,

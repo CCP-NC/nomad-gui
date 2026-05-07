@@ -67,8 +67,6 @@ export const WidgetTerms = React.memo(
       [validHeight],
     )
 
-    console.log(scale)
-
     const handleEdit = useCallback(() => {
       setWidget((old) => {
         return {...old, editing: true}

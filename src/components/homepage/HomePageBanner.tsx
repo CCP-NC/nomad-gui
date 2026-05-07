@@ -9,16 +9,17 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material'
-import {useLayoutEffect, useRef, useState} from 'react'
+import {useLayoutEffect, useState} from 'react'
 import {flushSync} from 'react-dom'
+import {useResizeDetector} from 'react-resize-detector'
 
 import {getLogoUrl} from '../../assets/utils'
 import config from '../../config'
 import {ENV} from '../../utils/env'
 import Markdown from '../markdown/Markdown'
 
-const bannerHeight = 240
 const collapsedTextSize = '3em'
+const collapsedTextSizeEm = 3
 const clampStyle = {
   display: '-webkit-box',
   WebkitLineClamp: 2,
@@ -33,22 +34,24 @@ export function HomePageBanner() {
   const [expanded, setExpanded] = useState(false)
   const [clamped, setClamped] = useState(true)
   const [isOverflowing, setIsOverflowing] = useState(false)
-  const textRef = useRef<HTMLDivElement>(null)
+  const {ref: textRef, width, height} = useResizeDetector<HTMLDivElement>()
 
   useLayoutEffect(() => {
     const contentEl = textRef.current
-    if (contentEl) {
-      const fontSize = parseFloat(getComputedStyle(contentEl).fontSize)
-      const collapsedPx = fontSize * parseFloat(collapsedTextSize)
-      setIsOverflowing(contentEl.scrollHeight > collapsedPx)
+    if (contentEl && clamped) {
+      const fontSize =
+        parseFloat(window.getComputedStyle(contentEl).fontSize) || 16
+      const collapsedHeightPx = fontSize * collapsedTextSizeEm
+      const overflow = contentEl.scrollHeight - collapsedHeightPx
+      setIsOverflowing(overflow > 1)
     }
-  }, [])
+  }, [textRef, width, height, clamped])
 
   const description = config?.meta?.description || ''
 
   return (
     <Card sx={{mb: 2, overflow: 'hidden'}}>
-      <Stack direction='row' spacing={0} minHeight={bannerHeight}>
+      <Stack direction='row' spacing={0}>
         <CardContent
           sx={{
             px: 4,

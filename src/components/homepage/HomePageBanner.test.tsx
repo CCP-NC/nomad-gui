@@ -137,9 +137,7 @@ describe('HomePageBanner', () => {
   it('shows the Show more link when the description overflows', () => {
     mockOverflow(1000)
     render(<HomePageBanner />)
-    expect(
-      screen.getByRole('button', {name: 'Show more'}),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('button', {name: 'Show more'})).toBeInTheDocument()
   })
 
   it('toggles between Show more and Show less when clicked', () => {
@@ -149,15 +147,11 @@ describe('HomePageBanner', () => {
     act(() => {
       fireEvent.click(toggle)
     })
-    expect(
-      screen.getByRole('button', {name: 'Show less'}),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('button', {name: 'Show less'})).toBeInTheDocument()
     act(() => {
       fireEvent.click(screen.getByRole('button', {name: 'Show less'}))
     })
-    expect(
-      screen.getByRole('button', {name: 'Show more'}),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('button', {name: 'Show more'})).toBeInTheDocument()
   })
 
   it('renders empty markdown when description is undefined', async () => {

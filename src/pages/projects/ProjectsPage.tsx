@@ -1,7 +1,4 @@
-import {
-  BadgeProps,
-  Grid,
-} from '@mui/material'
+import {BadgeProps, Button, Grid, MenuItem, Tooltip} from '@mui/material'
 import {keepPreviousData, useSuspenseQuery} from '@tanstack/react-query'
 import {useEffect, useState} from 'react'
 
@@ -21,9 +18,9 @@ import {useSearchState} from '../../components/routing/useSearch'
 import {useUserStoragePinned} from '../../components/userStorage/useUserStoragePinned'
 import {ProjectsSearch} from '../../routes/projects'
 import ProjectRecentActions from '../project/ProjectRecentActions'
-import CreateExampleProjectAction from './CreateExampleProjectAction'
 import CreateProjectAction from './CreateProjectAction'
 import ProjectsTable from './ProjectsTable'
+import {useCreateExampleProjectDialog} from './useCreateExampleProjectDialog'
 
 export function ProjectsMainMenuItem(mainMenuProps: MainMenuItemProps) {
   const changedArchives = useChangedArchives()
@@ -69,6 +66,11 @@ export default function ProjectsPage() {
   const [pinnedProjects, togglePinnedProject] =
     useUserStoragePinned<PinnedProjectProps>('projects.pinned')
   const pinnedProjectIds = pinnedProjects.map((p) => p.id)
+  const {
+    open: openCreateExampleProject,
+    dialog: createExampleProjectDialog,
+    hasExampleProjects,
+  } = useCreateExampleProjectDialog()
 
   return (
     <Page>
@@ -90,17 +92,48 @@ export default function ProjectsPage() {
           title='All Projects'
           xs={{
             right: <CreateProjectAction />,
-            menu: <CreateExampleProjectAction />,
+            menu: (
+              <Tooltip
+                title={
+                  hasExampleProjects ? null : 'No example projects available'
+                }
+              >
+                <span>
+                  <MenuItem
+                    onClick={openCreateExampleProject}
+                    disabled={!hasExampleProjects}
+                  >
+                    Add example project
+                  </MenuItem>
+                </span>
+              </Tooltip>
+            ),
           }}
           md={{
             right: (
               <>
-                <CreateExampleProjectAction />
+                <Tooltip
+                  title={
+                    hasExampleProjects ? null : 'No example projects available'
+                  }
+                >
+                  <span>
+                    <Button
+                      variant='outlined'
+                      color='primary'
+                      onClick={openCreateExampleProject}
+                      disabled={!hasExampleProjects}
+                    >
+                      Add Example Project
+                    </Button>
+                  </span>
+                </Tooltip>
                 <CreateProjectAction />
               </>
             ),
           }}
         />
+        {createExampleProjectDialog}
         <ProjectsTable
           data={data}
           projectNameSearch={projectNameSearchInput}

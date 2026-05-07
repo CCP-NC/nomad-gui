@@ -9,6 +9,7 @@ import {
 } from '@mui/material'
 import {useQuery, useSuspenseQuery} from '@tanstack/react-query'
 import {useNavigate} from '@tanstack/react-router'
+import {MRT_ShowHideColumnsButton} from 'material-react-table'
 import {useEffect, useMemo, useState} from 'react'
 
 import {
@@ -387,17 +388,23 @@ export default function TokensSubpage() {
           getRowId={(token) => token.id}
           pagination={tablePagination}
           stackedToolbarContent={isBelowLg}
-          toolbarCustomActions={() => (
+          enableInternalShowHideColumnsButton={false}
+          toolbarCustomActions={(table) => (
             <PageActions
               disableMargin
               xs={{
                 fullWidth: (
-                  <SearchField
-                    placeholder='Search token name'
-                    value={nameSearchInput}
-                    onChange={(event) => setNameSearchInput(event.target.value)}
-                    onClear={() => setNameSearchInput('')}
-                  />
+                  <Stack direction='row' gap={1}>
+                    <SearchField
+                      placeholder='Search token name'
+                      value={nameSearchInput}
+                      onChange={(event) =>
+                        setNameSearchInput(event.target.value)
+                      }
+                      onClear={() => setNameSearchInput('')}
+                    />
+                    <MRT_ShowHideColumnsButton table={table} />
+                  </Stack>
                 ),
                 left: renderSummaryFilterChips(),
               }}
@@ -417,6 +424,7 @@ export default function TokensSubpage() {
                     {renderSummaryFilterChips()}
                   </>
                 ),
+                right: <MRT_ShowHideColumnsButton table={table} />,
               }}
             />
           )}

@@ -19,6 +19,7 @@ import {
 import {RecentItemProps} from '../../components/navigation/RecentItems'
 import useSelect from '../../components/navigation/useSelect'
 import Page from '../../components/page/Page'
+import {PageActions} from '../../components/page/PageActions'
 import {PageHeader, PageHeaderTitle} from '../../components/page/PageHeader'
 import PageTabs, {PageTab} from '../../components/page/PageTabs'
 import {DoiChip} from '../../components/project/DoiChip'
@@ -184,99 +185,126 @@ export default function ProjectPage() {
     }
   }
 
+  const projectNameActions = permissions.canWrite ? (
+    isEditingProjectName ? (
+      <>
+        <Tooltip title='Save project name'>
+          <span>
+            <IconButton
+              size='small'
+              disabled={isSavingProjectName}
+              onClick={handleProjectNameSave}
+            >
+              <SaveIcon />
+            </IconButton>
+          </span>
+        </Tooltip>
+        <Tooltip title='Cancel editing'>
+          <span>
+            <IconButton
+              size='small'
+              disabled={isSavingProjectName}
+              onClick={handleProjectNameEditCancel}
+            >
+              <CloseIcon />
+            </IconButton>
+          </span>
+        </Tooltip>
+      </>
+    ) : (
+      <Tooltip title='Edit project name'>
+        <span>
+          <IconButton size='small' onClick={handleProjectNameEditStart}>
+            <EditIcon />
+          </IconButton>
+        </span>
+      </Tooltip>
+    )
+  ) : undefined
+
+  const projectNameValue = (
+    <Value
+      label='Project name'
+      value={isEditingProjectName ? projectNameDraft : upload_name}
+      editable={permissions.canWrite && !isSavingProjectName}
+      edit={isEditingProjectName}
+      onChange={handleProjectNameInput}
+      inputRef={projectNameInputRef}
+      actions={projectNameActions}
+      actionsPlacement='inline'
+      fullWidth
+    >
+      <Text
+        variant='h2'
+        inputProps={{onKeyDown: handleProjectNameInputKeyDown}}
+      />
+    </Value>
+  )
+
+  const projectStatus = (
+    <>
+      {doi && <DoiChip doiId={doi.id} />}
+      <UploadStatus
+        published={published}
+        with_embargo={with_embargo}
+        {...permissions}
+      />
+    </>
+  )
+
+  const processingActions = (
+    <ProjectProcessingActions
+      processRunning={process_status === 'PENDING'}
+      processInfo={{
+        process_status: process_status,
+        last_status_message: last_status_message,
+        errors: errors,
+        warnings: warnings,
+        complete_time: complete_time,
+        n_entries: n_entries,
+        processing_successful: processing_successful,
+        processing_failed: processing_failed,
+      }}
+      projectId={projectId}
+      disabled={!permissions.canWrite}
+    />
+  )
+
   return (
     <Page variant={pageVariant}>
       <PageHeader
         title={
-          <PageHeaderTitle
-            sx={{
-              mt: 0,
-              maxWidth: 'calc(100% - 380px)',
-              minWidth: 0,
+          <PageActions
+            disableMargin
+            md={{
+              left: (
+                <PageHeaderTitle
+                  sx={{
+                    mt: 0,
+                    maxWidth: 'calc(100% - 380px)',
+                    minWidth: 0,
+                  }}
+                >
+                  {projectNameValue}
+                </PageHeaderTitle>
+              ),
+              right: (
+                <>
+                  {projectStatus}
+                  {processingActions}
+                </>
+              ),
             }}
-          >
-            <Value
-              label='Project name'
-              value={isEditingProjectName ? projectNameDraft : upload_name}
-              editable={permissions.canWrite && !isSavingProjectName}
-              edit={isEditingProjectName}
-              onChange={handleProjectNameInput}
-              inputRef={projectNameInputRef}
-              actions={
-                permissions.canWrite ? (
-                  isEditingProjectName ? (
-                    <>
-                      <Tooltip title='Save project name'>
-                        <span>
-                          <IconButton
-                            size='small'
-                            disabled={isSavingProjectName}
-                            onClick={handleProjectNameSave}
-                          >
-                            <SaveIcon />
-                          </IconButton>
-                        </span>
-                      </Tooltip>
-                      <Tooltip title='Cancel editing'>
-                        <span>
-                          <IconButton
-                            size='small'
-                            disabled={isSavingProjectName}
-                            onClick={handleProjectNameEditCancel}
-                          >
-                            <CloseIcon />
-                          </IconButton>
-                        </span>
-                      </Tooltip>
-                    </>
-                  ) : (
-                    <Tooltip title='Edit project name'>
-                      <span>
-                        <IconButton
-                          size='small'
-                          onClick={handleProjectNameEditStart}
-                        >
-                          <EditIcon />
-                        </IconButton>
-                      </span>
-                    </Tooltip>
-                  )
-                ) : undefined
-              }
-              actionsPlacement='inline'
-              fullWidth
-            >
-              <Text
-                variant='h2'
-                inputProps={{onKeyDown: handleProjectNameInputKeyDown}}
-              />
-            </Value>
-          </PageHeaderTitle>
-        }
-        actions={
-          <>
-            {doi && <DoiChip doiId={doi.id} />}
-            <UploadStatus
-              published={published}
-              with_embargo={with_embargo}
-              {...permissions}
-            />
-            <ProjectProcessingActions
-              processRunning={process_status === 'PENDING'}
-              processInfo={{
-                process_status: process_status,
-                last_status_message: last_status_message,
-                errors: errors,
-                warnings: warnings,
-                complete_time: complete_time,
-                n_entries: n_entries,
-                processing_successful: processing_successful,
-                processing_failed: processing_failed,
-              }}
-              projectId={projectId}
-              disabled={!permissions.canWrite}
-            />
-          </>
+            xs={{
+              fullWidth: (
+                <PageHeaderTitle sx={{mt: 0, minWidth: 0}}>
+                  {projectNameValue}
+                </PageHeaderTitle>
+              ),
+              left: projectStatus,
+              right: processingActions,
+            }}
+          />
         }
       />
       <PageTabs>

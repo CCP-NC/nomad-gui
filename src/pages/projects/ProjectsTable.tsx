@@ -2,17 +2,20 @@ import {
   Checkbox,
   Divider,
   FormControlLabel,
+  FormGroup,
   ListItemIcon,
   ListItemText,
   MenuItem,
-  Stack,
 } from '@mui/material'
 import {Link, useNavigate} from '@tanstack/react-router'
+import {MRT_ShowHideColumnsButton} from 'material-react-table'
 import React, {useCallback, useMemo, useState} from 'react'
 
 import ProcessStatus from '../../components/misc/ProcessStatus'
+import SearchField from '../../components/misc/SearchField'
 import UploadStatus from '../../components/misc/UploadStatus'
 import {CopyIcon, EditIcon} from '../../components/misc/icons'
+import {PageActions} from '../../components/page/PageActions'
 import {PinnedProjectProps} from '../../components/projects/PinnedProject'
 import {useSearchState} from '../../components/routing/useSearch'
 import {ColumnDef, Pagination} from '../../components/table/ControlledDataTable'
@@ -219,31 +222,13 @@ export default React.memo(function ProjectsTable({
         columns={columns}
         data={data.data as ProjectResponse[]}
         pagination={data.pagination as Pagination}
-        initialState={{showGlobalFilter: true}}
-        globalSearch={{
-          value: projectNameSearch,
-          onChange: onProjectNameSearchChange,
-          manual: true,
-          position: 'left',
-          textFieldProps: {
-            placeholder: 'Search project name',
-            fullWidth: true,
-            sx: {
-              maxWidth: 'none',
-              minWidth: 0,
-              width: '100%',
-            },
-          },
-        }}
         rowActions={rowActions}
         rowContextMenuItems={rowContextMenuItems}
-        toolbarActions={(table) => {
-          return <ProjectsTableToolbarActions table={table} />
-        }}
         stackedToolbarContent={false}
-        toolbarCustomActions={() => {
-          return (
-            <Stack direction='row' sx={{alignItems: 'center'}}>
+        enableInternalShowHideColumnsButton={false}
+        toolbarCustomActions={(table) => {
+          const ownedCheckbox = (
+            <FormGroup row>
               <FormControlLabel
                 control={
                   <Checkbox
@@ -252,9 +237,38 @@ export default React.memo(function ProjectsTable({
                   />
                 }
                 label='Owned'
-                sx={{ml: 1}}
               />
-            </Stack>
+            </FormGroup>
+          )
+          const toolbarIcons = <ProjectsTableToolbarActions table={table} />
+          return (
+            <PageActions
+              disableMargin
+              disableWrap
+              xs={{
+                left: (
+                  <>
+                    <SearchField
+                      placeholder='Search project name'
+                      value={projectNameSearch}
+                      onChange={(event) =>
+                        onProjectNameSearchChange(event.target.value)
+                      }
+                      onClear={() => onProjectNameSearchChange('')}
+                      fullWidth={false}
+                      sx={{flexGrow: 1, maxWidth: 320}}
+                    />
+                    {ownedCheckbox}
+                  </>
+                ),
+                right: (
+                  <>
+                    {toolbarIcons}
+                    <MRT_ShowHideColumnsButton table={table} />
+                  </>
+                ),
+              }}
+            />
           )
         }}
         toolbarSelectActions={(table) => {
