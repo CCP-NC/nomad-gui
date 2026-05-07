@@ -2,14 +2,17 @@ import {JsonViewer} from '@dataxpdtn/mui-json-viewer'
 import {
   Box,
   Button,
+  ButtonGroup,
   Card,
   CardContent,
+  Chip,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
   IconButton,
   Tooltip,
+  Typography,
 } from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {useNavigate, useParams} from '@tanstack/react-router'
@@ -29,12 +32,16 @@ import {useArchiveProperty} from '../../components/archive/useArchive'
 import {parseSectionPath} from '../../components/archive/utils'
 import {CardHeader} from '../../components/cards/CardHeader'
 import SubSectionEditor from '../../components/editor/SubSectionEditor'
+import {SubSectionSchemaSwitcher} from '../../components/editor/SubSectionSchemaSwitcher'
+import {useSubSectionSchema} from '../../components/editor/useSubSectionSchema'
 import {LayoutItem} from '../../components/layout/Layout'
 import ErrorBoundary from '../../components/misc/ErrorBoundary'
 import {
   ArchiveIcon,
   ArrowBackIcon,
+  ArrowDropDownIcon,
   CodeIcon,
+  DoneIcon,
   SchemaIcon,
 } from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
@@ -43,7 +50,6 @@ import {PageContent} from '../../components/page/PageContent'
 import useAuth from '../../hooks/useAuth'
 import {useUserGroups} from '../../hooks/useUserGroups'
 import {MSectionResponse} from '../../models/graphResponseModels'
-import {Section} from '../../utils/metainfo'
 import {PermissionsData, getPermissions} from '../../utils/permissions'
 import useEntry from './EntryContext'
 
@@ -62,8 +68,8 @@ function EntryArchiveInner() {
     userGroups,
     index as unknown as PermissionsData,
   )
-  const {value, source} = useArchiveProperty<MSectionResponse>(archivePath)
-  const definition = value?.m_def as Section
+  const {value, source, getDefinition, change} =
+    useArchiveProperty<MSectionResponse>(archivePath)
   const schemaDrawer = useSchemaDrawer()
   const [jsonDialogOpen, setJsonDialogOpen] = useState(false)
 
@@ -75,6 +81,30 @@ function EntryArchiveInner() {
   const writable = canWrite && isPage
   const editable =
     archivePath.startsWith('data') && index.parser_name === 'parsers/archive'
+
+  const {
+    isBrowsingSubtype,
+    setIsBrowsingSubtype,
+    schemaMenuAnchor,
+    pendingDefinition,
+    setPendingDefinition,
+    isPendingBrowsing,
+    setIsPendingBrowsing,
+    runtimeDefinition,
+    inheritingSectionChoices,
+    selectedDefinitionRef,
+    canSwitchSubtype,
+    handleSchemaMenuOpen,
+    handleSchemaMenuClose,
+    handleSubtypeChoice,
+    applySubtypeChange,
+    confirmPendingBrowsing,
+  } = useSubSectionSchema({
+    value,
+    getDefinition,
+    change,
+    archivePath,
+  })
 
   const layout = useMemo<LayoutItem>(
     () => ({
@@ -142,15 +172,50 @@ function EntryArchiveInner() {
         />
         <Card sx={{width: '100%'}}>
           <CardHeader
-            title={definition?.name}
+            title={
+              <Box sx={{display: 'flex', alignItems: 'center', gap: 1.5}}>
+                <Typography variant='h2'>
+                  {runtimeDefinition?.name || 'Section'}
+                </Typography>
+                {canSwitchSubtype &&
+                  (isBrowsingSubtype ? (
+                    <Chip
+                      size='small'
+                      label='Browsing'
+                      color='info'
+                      variant='filled'
+                    />
+                  ) : null)}
+              </Box>
+            }
             actions={
               <Box
                 sx={{
                   display: 'flex',
+                  alignItems: 'center',
                   gap: 1,
                   height: '100%',
                 }}
               >
+                {canSwitchSubtype && (
+                  <ButtonGroup size='small' variant='outlined' sx={{mr: 1}}>
+                    <Button
+                      endIcon={<ArrowDropDownIcon />}
+                      onClick={handleSchemaMenuOpen}
+                    >
+                      Change schema
+                    </Button>
+                    {isBrowsingSubtype && (
+                      <Button
+                        color='primary'
+                        aria-label='Confirm schema'
+                        onClick={() => setIsBrowsingSubtype(false)}
+                      >
+                        <DoneIcon fontSize='small' />
+                      </Button>
+                    )}
+                  </ButtonGroup>
+                )}
                 <Tooltip title='View JSON'>
                   <IconButton
                     size='small'
@@ -159,11 +224,13 @@ function EntryArchiveInner() {
                     <CodeIcon />
                   </IconButton>
                 </Tooltip>
-                {definition && schemaDrawer && (
+                {runtimeDefinition && schemaDrawer && (
                   <Tooltip title='View section schema'>
                     <IconButton
                       size='small'
-                      onClick={() => schemaDrawer.openSchemaDrawer(definition)}
+                      onClick={() =>
+                        schemaDrawer.openSchemaDrawer(runtimeDefinition)
+                      }
                     >
                       <SchemaIcon fontSize='small' />
                     </IconButton>
@@ -172,10 +239,30 @@ function EntryArchiveInner() {
               </Box>
             }
           />
-          <CardContent sx={{display: 'flex', flexDirection: 'column', gap: 2}}>
-            <SubSectionEditor layout={layout} writable={writable && !preview} />
+          <CardContent sx={{display: 'flex', flexDirection: 'column'}}>
+            <SubSectionEditor
+              layout={layout}
+              writable={writable && !preview}
+              isBrowsing={isBrowsingSubtype}
+              onIsBrowsingChange={setIsBrowsingSubtype}
+            />
           </CardContent>
         </Card>
+        <SubSectionSchemaSwitcher
+          schemaMenuAnchor={schemaMenuAnchor}
+          onSchemaMenuClose={handleSchemaMenuClose}
+          inheritingSectionChoices={inheritingSectionChoices}
+          selectedDefinitionRef={selectedDefinitionRef}
+          onSubtypeChoice={handleSubtypeChoice}
+          pendingDefinition={pendingDefinition}
+          isPendingBrowsing={isPendingBrowsing}
+          onCloseDialog={() => {
+            setPendingDefinition(null)
+            setIsPendingBrowsing(false)
+          }}
+          onConfirmBrowsing={confirmPendingBrowsing}
+          onApplyChange={applySubtypeChange}
+        />
         <Dialog
           open={jsonDialogOpen}
           onClose={() => setJsonDialogOpen(false)}

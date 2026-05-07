@@ -1,4 +1,5 @@
 import {
+  Box,
   Divider as MUIDivider,
   CardHeader as MUIHeader,
   Typography,
@@ -6,7 +7,7 @@ import {
 } from '@mui/material'
 
 export type CardHeaderProps = {
-  title: string
+  title: React.ReactNode
   depth?: number
   actions?: React.ReactNode
 }
@@ -21,13 +22,17 @@ export const CardHeader = ({title, depth = 0, actions}: CardHeaderProps) => {
           '.MuiCardHeader-action': {alignSelf: 'center'},
         }}
         title={
-          <Typography
-            variant={
-              `h${Math.min(Math.max(depth + 2, 1), 6)}` as TypographyProps['variant']
-            }
-          >
-            {title}
-          </Typography>
+          typeof title === 'string' ? (
+            <Typography
+              variant={
+                `h${Math.min(Math.max(depth + 2, 1), 6)}` as TypographyProps['variant']
+              }
+            >
+              {title}
+            </Typography>
+          ) : (
+            <Box>{title}</Box>
+          )
         }
         action={actions}
       />

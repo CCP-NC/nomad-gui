@@ -2,7 +2,11 @@ import jmespath from 'jmespath'
 import {has, isEqual, isInteger, isNil, isObject, merge} from 'lodash-es'
 
 import {MSectionRequest} from '../../models/graphRequestModels'
-import {EntryMetadataResponse} from '../../models/graphResponseModels'
+import {
+  EntryMetadataResponse,
+  MSectionResponse,
+} from '../../models/graphResponseModels'
+import {Section as SectionDefinition} from '../../utils/metainfo'
 import {assert} from '../../utils/utils'
 import {LayoutItem} from '../layout/Layout'
 
@@ -678,4 +682,27 @@ export function getSchemaNameAndVersion(identifier: string): {
   }
 
   return {name, version}
+}
+
+/**
+ * Returns a human-readable label for the given section definition.
+ */
+export function getDefinitionChoiceLabel(section: SectionDefinition) {
+  const displaySection = section as SectionDefinition & {
+    more?: {label?: string}
+    label?: string
+  }
+  return displaySection.more?.label || displaySection.label || section.name
+}
+
+/**
+ * Returns true if the given section value is effectively empty (only contains metadata).
+ */
+export function isEffectivelyEmptySection(value: MSectionResponse | undefined) {
+  if (!value) {
+    return false
+  }
+  return Object.keys(value).every((key) =>
+    ['m_def', 'm_def_id', 'm_request'].includes(key),
+  )
 }

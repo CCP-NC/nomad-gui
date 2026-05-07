@@ -1,45 +1,24 @@
-import {
-  Box,
-  FormControl,
-  FormLabel,
-  MenuItem,
-  Skeleton,
-  TextField,
-  Typography,
-} from '@mui/material'
-import {useMemo} from 'react'
+import {Alert, AlertTitle, Skeleton} from '@mui/material'
 
 import {MSectionResponse} from '../../models/graphResponseModels'
-import {
-  Section as SectionDefinition,
-  SubSection as SubSectionDefinition,
-  getInheritingSections,
-} from '../../utils/metainfo'
+import {SubSection as SubSectionDefinition} from '../../utils/metainfo'
 import SubSectionValue from '../archive/SubSectionValue'
 import {useArchiveProperty} from '../archive/useArchive'
 import useSubSectionPath from '../archive/useSubSectionPath'
 import {AbstractItem, LayoutItem} from '../layout/Layout'
+import {SubSectionSchemaSwitcher} from './SubSectionSchemaSwitcher'
+import {useSubSectionSchema} from './useSubSectionSchema'
 
 export type SubSection = AbstractItem & {
   type: 'sub_section'
   property: string
 }
 
-function getDefinitionChoiceLabel(section: SectionDefinition) {
-  const displaySection = section as SectionDefinition & {
-    more?: {label?: string}
-    label?: string
-  }
-  return displaySection.more?.label || displaySection.label || section.name
-}
-
-function isEffectivelyEmptySection(value: MSectionResponse | undefined) {
-  if (!value) {
-    return false
-  }
-  return Object.keys(value).every((key) =>
-    ['m_def', 'm_def_id', 'm_request'].includes(key),
-  )
+export interface SubSectionEditorProps {
+  layout: LayoutItem
+  writable?: boolean
+  isBrowsing?: boolean
+  onIsBrowsingChange?: (isBrowsing: boolean) => void
 }
 
 /**
@@ -49,10 +28,9 @@ function isEffectivelyEmptySection(value: MSectionResponse | undefined) {
 export default function SubSectionEditor({
   layout,
   writable = true,
-}: {
-  layout: LayoutItem
-  writable?: boolean
-}) {
+  isBrowsing,
+  onIsBrowsingChange,
+}: SubSectionEditorProps) {
   const {property, editable = true} = layout as SubSection
   const path = useSubSectionPath(property)
   const {value, loading, getDefinition, change} = useArchiveProperty<
@@ -64,49 +42,34 @@ export default function SubSectionEditor({
   const sectionValue = Array.isArray(value) ? singleRepeatedValue : value
   const sectionPath = Array.isArray(value) ? `${path}/0` : path
 
-  let propertyDefinition: SubSectionDefinition | undefined
-  try {
-    propertyDefinition = getDefinition()
-  } catch {
-    propertyDefinition = undefined
-  }
+  const {
+    isBrowsingSubtype,
+    schemaMenuAnchor,
+    pendingDefinition,
+    setPendingDefinition,
+    isPendingBrowsing,
+    setIsPendingBrowsing,
+    runtimeDefinition,
+    inheritingSectionChoices,
+    selectedDefinitionRef,
+    canSwitchSubtype,
+    handleSchemaMenuClose,
+    handleSubtypeChoice,
+    applySubtypeChange,
+    confirmPendingBrowsing,
+  } = useSubSectionSchema({
+    value: sectionValue,
+    getDefinition,
+    change,
+    canEditSchema: editable && writable,
+    isBrowsing,
+    onIsBrowsingChange,
+    archivePath: path,
+  })
 
-  // This is the definition that is specified in the schema
-  const baseDefinition = propertyDefinition?.sub_section as
-    | SectionDefinition
-    | undefined
+  const sectionWritable = writable && (!canSwitchSubtype || !isBrowsingSubtype)
+  const showUnavailableFields = canSwitchSubtype && isBrowsingSubtype
 
-  // This is the definition that should be actually used. Note that the m_def should
-  // already be resolved at this point: no need to re-resolve it.
-  const runtimeDefinition = (sectionValue?.m_def ||
-    baseDefinition) as SectionDefinition
-
-  // Get all sections that inherit from the base definition to show as choices for the
-  // user.
-  const inheritingSectionChoices = useMemo(() => {
-    if (!baseDefinition) return []
-    // We don't show the dialog for the data section because it doesn't make sense to
-    // change it here.
-    if (path === 'data') return [baseDefinition]
-
-    return [baseDefinition, ...getInheritingSections(baseDefinition)]
-  }, [baseDefinition, path])
-
-  // Get the selected definition
-  const selectedDefinitionRef = runtimeDefinition?.m_def || ''
-
-  const canSwitchSubtype =
-    editable &&
-    writable &&
-    !!sectionValue &&
-    !!baseDefinition &&
-    inheritingSectionChoices.length > 1
-  const canEditSubtype =
-    canSwitchSubtype && isEffectivelyEmptySection(sectionValue)
-
-  // The quantity definition is not available until the data (which holds the
-  // m_def) is loaded. This means we cannot create a default component spec here
-  // to compute the right skeleton height and have to render with a standard size.
   if (loading) {
     return (
       <Skeleton
@@ -120,40 +83,37 @@ export default function SubSectionEditor({
 
   return (
     <>
-      {canEditSubtype && (
-        <Box sx={{mb: 2, pl: 1.5}}>
-          <Typography variant='h3'>Section schema</Typography>
-          <FormControl fullWidth>
-            <FormLabel>Multiple specific sections are available</FormLabel>
-            <TextField
-              select
-              size='small'
-              variant='filled'
-              fullWidth
-              label='Select a section'
-              value={selectedDefinitionRef}
-              disabled={!canEditSubtype}
-              onChange={(event) => {
-                const selectedDefinition = inheritingSectionChoices.find(
-                  (choice) => choice.m_def === event.target.value,
-                )
-                if (!selectedDefinition || !baseDefinition) return
-                change('upsert', {m_def: selectedDefinition})
-              }}
-            >
-              {inheritingSectionChoices.map((choice) => (
-                <MenuItem key={choice.m_def} value={choice.m_def}>
-                  {getDefinitionChoiceLabel(choice)}
-                </MenuItem>
-              ))}
-            </TextField>
-          </FormControl>
-        </Box>
+      {canSwitchSubtype && (
+        <>
+          {isBrowsingSubtype && (
+            <Alert severity='info' sx={{mb: 2}}>
+              <AlertTitle sx={{fontWeight: 'bold'}}>Section schema</AlertTitle>
+              Browse available schemas. Fields are read-only until you confirm
+              your selection.
+            </Alert>
+          )}
+          <SubSectionSchemaSwitcher
+            schemaMenuAnchor={schemaMenuAnchor}
+            onSchemaMenuClose={handleSchemaMenuClose}
+            inheritingSectionChoices={inheritingSectionChoices}
+            selectedDefinitionRef={selectedDefinitionRef}
+            onSubtypeChoice={handleSubtypeChoice}
+            pendingDefinition={pendingDefinition}
+            isPendingBrowsing={isPendingBrowsing}
+            onCloseDialog={() => {
+              setPendingDefinition(null)
+              setIsPendingBrowsing(false)
+            }}
+            onConfirmBrowsing={confirmPendingBrowsing}
+            onApplyChange={applySubtypeChange}
+          />
+        </>
       )}
       {sectionValue && runtimeDefinition && (
         <SubSectionValue
           editable={editable}
-          writable={writable}
+          writable={sectionWritable}
+          disableUnavailable={!showUnavailableFields}
           definition={runtimeDefinition}
           value={sectionValue}
           path={sectionPath}

@@ -14,7 +14,7 @@ import {ApiContext} from '../../api/ApiContext'
 import {createArchiveRequest, getArchiveQuery} from '../../api/queries'
 import {MSectionRequest} from '../../models/graphRequestModels'
 import {MSectionResponse} from '../../models/graphResponseModels'
-import {Section, SubSection as SubSectionDefinition} from '../../utils/metainfo'
+import {SubSection as SubSectionDefinition} from '../../utils/metainfo'
 import {assert, splice} from '../../utils/utils'
 import {useSchemaDrawer} from '../archive/SchemaDrawerContext'
 import useArchive from '../archive/useArchive'
@@ -101,10 +101,8 @@ function SubSectionNavComponent({
   )
 
   const createSubSection = useCallback(
-    (path: string, definition: Section) => {
-      const newSubSectionData = {
-        m_def: definition,
-      } as MSectionResponse
+    (path: string) => {
+      const newSubSectionData = {} as MSectionResponse
       if (repeats) {
         assert(value === undefined || Array.isArray(value))
         change(
@@ -133,7 +131,7 @@ function SubSectionNavComponent({
       if (!subSectionDefinition) {
         return
       }
-      createSubSection(path, definition?.sub_section)
+      createSubSection(path)
     },
     [createSubSection, definition],
   )
