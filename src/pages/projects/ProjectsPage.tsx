@@ -13,7 +13,7 @@ import {ProjectIcon} from '../../components/misc/icons'
 import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
-import {PageHeader} from '../../components/page/PageHeader'
+import {PageHeader, PageHeaderValueTitle} from '../../components/page/PageHeader'
 import {PinnedProjectProps} from '../../components/projects/PinnedProject'
 import PinnedProjects from '../../components/projects/PinnedProjects'
 import RecentProjects from '../../components/projects/RecentProjects'
@@ -73,7 +73,7 @@ export default function ProjectsPage() {
   return (
     <Page>
       <PageHeader
-        value='Projects'
+        title={<PageHeaderValueTitle value='Projects' />}
         subtitle='You can manage your projects here. A project is a container for your files and data. Projects can be shared with other users.'
       />
       <PageContent>

@@ -15,7 +15,7 @@ import {
 } from '../../components/misc/icons'
 import Page from '../../components/page/Page'
 import {PageContent} from '../../components/page/PageContent'
-import {PageHeader} from '../../components/page/PageHeader'
+import {PageHeader, PageHeaderValueTitle} from '../../components/page/PageHeader'
 import PageTabs, {PageTab} from '../../components/page/PageTabs'
 import {ActionResponse} from '../../hooks/useActions'
 import {Route as actionInstanceRoute} from '../../routes/actions/$instanceId'
@@ -38,7 +38,7 @@ function ActionInstancePage() {
   return (
     <Page>
       <PageHeader
-        value={data?.action_id ?? instanceId}
+        title={<PageHeaderValueTitle value={data?.action_id ?? instanceId} />}
         subtitle={data?.action_instance_id}
         sx={{marginTop: 1.5, marginBottom: 1.5}}
         actions={

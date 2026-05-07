@@ -1,8 +1,6 @@
 import {Box, Tooltip, Typography, TypographyProps} from '@mui/material'
-import {useLayoutEffect, useRef, useState} from 'react'
-import {useWindowSize} from 'react-use'
-
-import {assert} from '../../../utils/utils'
+import {useCallback, useLayoutEffect, useRef, useState} from 'react'
+import {useResizeDetector} from 'react-resize-detector'
 
 export type DisplayStringProps = {
   /**
@@ -25,6 +23,12 @@ export type DisplayStringProps = {
    * The optional end adornment renders at the end of the string.
    */
   endAdornment?: React.ReactNode
+
+  /**
+   * Controls whether the end adornment is attached to the text (`inline`) or
+   * pushed to the far right edge (`edge`) when there is extra horizontal room.
+   */
+  endAdornmentPlacement?: 'edge' | 'inline'
 
   /**
    * The optional href if component is a respective Link component
@@ -51,24 +55,28 @@ export default function DisplayString({
   tooltip,
   sx = {},
   endAdornment,
+  endAdornmentPlacement = 'edge',
   children,
   ...typographyProps
 }: DisplayStringProps) {
   const typographyRef = useRef<HTMLElement>(null)
+  const {width} = useResizeDetector({targetRef: typographyRef})
 
   const [isOverflowing, setIsOverflowing] = useState(false)
-  const windowSize = useWindowSize()
+
+  const updateOverflow = useCallback(() => {
+    const el = typographyRef.current
+    if (!el) return
+    // Keep a small tolerance for sub-pixel rounding differences.
+    setIsOverflowing(el.scrollWidth - el.clientWidth > 1)
+  }, [])
 
   useLayoutEffect(() => {
-    const el = typographyRef.current
-    assert(el !== null, 'Typography ref has to be set')
-
-    setIsOverflowing(
-      el.clientWidth < el.scrollWidth || el.clientHeight < el.scrollHeight,
-    )
-  }, [windowSize.width, windowSize.height, setIsOverflowing, typographyRef])
+    updateOverflow()
+  }, [width, children, endAdornment, ellipsis, updateOverflow])
 
   const showPlaceholder = children === '' || children === undefined
+  const tooltipTitle = tooltip || (isOverflowing ? children : '')
 
   const typographyElement = (
     <Box
@@ -78,29 +86,36 @@ export default function DisplayString({
         flexWrap: 'nowrap',
         gap: 1,
         alignItems: 'center',
+        minWidth: 0,
         width: '100%',
         ...sx,
       }}
     >
-      <Typography
-        ref={typographyRef}
-        noWrap
-        {...typographyProps}
-        sx={{
-          ...(showPlaceholder && {color: 'text.disabled'}),
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          ...(ellipsis === 'left' && {
-            direction: 'rtl',
-            textAlign: 'left',
-            '&::before': {
-              content: '"‎"',
-            },
-          }),
-        }}
-      >
-        {showPlaceholder ? placeholder : children}
-      </Typography>
+      <Tooltip title={tooltipTitle}>
+        <Typography
+          ref={typographyRef}
+          noWrap
+          {...typographyProps}
+          sx={{
+            ...(showPlaceholder && {color: 'text.disabled'}),
+            ...(endAdornmentPlacement === 'edge'
+              ? {flex: 1}
+              : {flexGrow: 0, flexShrink: 1, maxWidth: '100%'}),
+            minWidth: 0,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            ...(ellipsis === 'left' && {
+              direction: 'rtl',
+              textAlign: 'left',
+              '&::before': {
+                content: '"‎"',
+              },
+            }),
+          }}
+        >
+          {showPlaceholder ? placeholder : children}
+        </Typography>
+      </Tooltip>
       {endAdornment && (
         <Box sx={{display: 'flex', flexDirection: 'row', flexWrap: 'nowrap'}}>
           {endAdornment}
@@ -109,9 +124,5 @@ export default function DisplayString({
     </Box>
   )
 
-  if (tooltip || isOverflowing) {
-    return <Tooltip title={tooltip || children}>{typographyElement}</Tooltip>
-  } else {
-    return typographyElement
-  }
+  return typographyElement
 }

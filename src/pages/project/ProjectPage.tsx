@@ -1,24 +1,32 @@
+import {IconButton, Tooltip} from '@mui/material'
 import {useQueryClient, useSuspenseQuery} from '@tanstack/react-query'
 import {Outlet, useParams, useSearch} from '@tanstack/react-router'
-import {useEffect} from 'react'
+import {KeyboardEvent, useEffect, useRef, useState} from 'react'
 
+import {useProjectNameEdit} from '../../api/mutations'
 import {getProjectQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
 import UploadStatus from '../../components/misc/UploadStatus'
 import {
   AppIcon,
+  CloseIcon,
   DescriptionOutlinedIcon,
+  EditIcon,
   FormatListBulletedIcon,
+  SaveIcon,
   SettingsIcon,
 } from '../../components/misc/icons'
 import {RecentItemProps} from '../../components/navigation/RecentItems'
 import useSelect from '../../components/navigation/useSelect'
 import Page from '../../components/page/Page'
-import {PageHeader} from '../../components/page/PageHeader'
+import {PageHeader, PageHeaderTitle} from '../../components/page/PageHeader'
 import PageTabs, {PageTab} from '../../components/page/PageTabs'
 import {DoiChip} from '../../components/project/DoiChip'
 import ProjectProcessingActions from '../../components/project/ProjectProcessingActions'
+import {useSnackbar} from '../../components/snackbar/useSnackbar'
 import useRecent from '../../components/userStorage/useUserStorageRecent'
+import Value from '../../components/values/containers/Value'
+import Text from '../../components/values/primitives/Text'
 import useAuth from '../../hooks/useAuth'
 import {useUserGroups} from '../../hooks/useUserGroups'
 import {UploadResponse} from '../../models/graphResponseModels'
@@ -47,6 +55,7 @@ export default function ProjectPage() {
 
   const {user} = useAuth()
   const {userGroups} = useUserGroups()
+  const snackbar = useSnackbar()
   const permissions = getPermissions(user, userGroups, data)
   const {
     published,
@@ -66,18 +75,31 @@ export default function ProjectPage() {
   const filesPath = `${basePath}/files`
   const entriesPath = `${basePath}/entries`
   const settingsPath = `${basePath}/settings`
+  const projectName = upload_name || 'unavailable'
+  const [isEditingProjectName, setIsEditingProjectName] = useState(false)
+  const [projectNameDraft, setProjectNameDraft] = useState<string | undefined>(
+    upload_name || undefined,
+  )
+  const projectNameInputRef = useRef<HTMLInputElement>(null)
+  const {mutateAsync: editProjectName, isPending: isSavingProjectName} =
+    useProjectNameEdit()
 
   const {add} = useRecent<RecentItemProps>('projects.recent')
 
   useEffect(() => {
-    const name = upload_name || projectId
     add(projectId, {
       id: projectId,
-      title: name,
+      title: projectName,
       path: basePath,
       lastVisited: new Date(),
     })
-  }, [add, projectId, upload_name, basePath])
+  }, [add, projectId, projectName, basePath])
+
+  useEffect(() => {
+    if (!isEditingProjectName) {
+      setProjectNameDraft(upload_name || undefined)
+    }
+  }, [upload_name, isEditingProjectName])
 
   // Poll the project data if the project is still processing
   useEffect(() => {
@@ -112,11 +134,125 @@ export default function ProjectPage() {
     }
   }, [process_status, projectId, client, api, currentFilesPath, search])
 
+  const handleProjectNameInput = (value: string | undefined) => {
+    setProjectNameDraft(value === '' ? undefined : value)
+  }
+
+  const handleProjectNameSave = async () => {
+    const inputValue = projectNameInputRef.current?.value
+    const nextProjectName = (inputValue ?? projectNameDraft ?? '').trim()
+    const payloadProjectName =
+      nextProjectName === '' ? undefined : nextProjectName
+
+    if (payloadProjectName === (upload_name || undefined)) {
+      setIsEditingProjectName(false)
+      return
+    }
+
+    try {
+      await editProjectName({
+        projectId,
+        projectName: payloadProjectName,
+      })
+      setIsEditingProjectName(false)
+    } catch (error) {
+      snackbar.showError(error)
+    }
+  }
+
+  const handleProjectNameEditStart = () => {
+    setProjectNameDraft(upload_name || undefined)
+    setIsEditingProjectName(true)
+  }
+
+  const handleProjectNameEditCancel = () => {
+    setProjectNameDraft(upload_name || undefined)
+    setIsEditingProjectName(false)
+  }
+
+  const handleProjectNameInputKeyDown = (
+    event: KeyboardEvent<HTMLInputElement>,
+  ) => {
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      void handleProjectNameSave()
+      return
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      handleProjectNameEditCancel()
+    }
+  }
+
   return (
     <Page variant={pageVariant}>
       <PageHeader
-        label='Project name'
-        value={upload_name || projectId}
+        title={
+          <PageHeaderTitle
+            sx={{
+              mt: 0,
+              maxWidth: 'calc(100% - 380px)',
+              minWidth: 0,
+            }}
+          >
+            <Value
+              label='Project name'
+              value={isEditingProjectName ? projectNameDraft : upload_name}
+              editable={permissions.canWrite && !isSavingProjectName}
+              edit={isEditingProjectName}
+              onChange={handleProjectNameInput}
+              inputRef={projectNameInputRef}
+              actions={
+                permissions.canWrite ? (
+                  isEditingProjectName ? (
+                    <>
+                      <Tooltip title='Save project name'>
+                        <span>
+                          <IconButton
+                            size='small'
+                            disabled={isSavingProjectName}
+                            onClick={handleProjectNameSave}
+                          >
+                            <SaveIcon />
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+                      <Tooltip title='Cancel editing'>
+                        <span>
+                          <IconButton
+                            size='small'
+                            disabled={isSavingProjectName}
+                            onClick={handleProjectNameEditCancel}
+                          >
+                            <CloseIcon />
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+                    </>
+                  ) : (
+                    <Tooltip title='Edit project name'>
+                      <span>
+                        <IconButton
+                          size='small'
+                          onClick={handleProjectNameEditStart}
+                        >
+                          <EditIcon />
+                        </IconButton>
+                      </span>
+                    </Tooltip>
+                  )
+                ) : undefined
+              }
+              actionsPlacement='inline'
+              fullWidth
+            >
+              <Text
+                variant='h2'
+                inputProps={{onKeyDown: handleProjectNameInputKeyDown}}
+              />
+            </Value>
+          </PageHeaderTitle>
+        }
         actions={
           <>
             {doi && <DoiChip doiId={doi.id} />}

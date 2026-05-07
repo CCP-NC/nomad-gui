@@ -12,7 +12,7 @@ import ToolsTable from '../../components/north/ToolsTable'
 import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
-import {PageHeader} from '../../components/page/PageHeader'
+import {PageHeader, PageHeaderValueTitle} from '../../components/page/PageHeader'
 import {useUserStoragePinned} from '../../components/userStorage/useUserStoragePinned'
 import {useNorthTools} from '../../hooks/useNorthTools'
 import {getNORTHQuery, useTools} from '../../hooks/useTools'
@@ -41,7 +41,7 @@ const NorthPage = memo(function NorthPage() {
   return (
     <Page variant={pageVariant}>
       <PageHeader
-        value='NOMAD Remote Tools Hub (NORTH)'
+        title={<PageHeaderValueTitle value='NOMAD Remote Tools Hub (NORTH)' />}
         subtitle='
             NORTH allows you to run pre-configured applications directly on the
             server. With NORTH you can access, analyze, and create data directly

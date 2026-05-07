@@ -8,7 +8,7 @@ import {ApiIcon} from '../../components/misc/icons'
 import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
-import {PageHeader} from '../../components/page/PageHeader'
+import {PageHeader, PageHeaderValueTitle} from '../../components/page/PageHeader'
 import {useUserStorageEnabled} from '../../components/userStorage/useUserStorage'
 import {useUserStoragePinned} from '../../components/userStorage/useUserStoragePinned'
 import {useInfo} from '../../hooks/useInfo'
@@ -47,7 +47,7 @@ const ApisPage = memo(function ApisPage() {
   return (
     <Page>
       <PageHeader
-        value='APIs'
+        title={<PageHeaderValueTitle value='APIs' />}
         subtitle='APIs allow you to access and interact with NOMAD data programmatically. Here you can find all the APIs available in this NOMAD instance.'
       />
       <PageContent>

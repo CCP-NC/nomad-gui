@@ -8,7 +8,7 @@ import {HistoryIcon} from '../../components/misc/icons'
 import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
-import {PageHeader} from '../../components/page/PageHeader'
+import {PageHeader, PageHeaderValueTitle} from '../../components/page/PageHeader'
 import {getActionsInfiniteQuery} from '../../hooks/useActions'
 import ActionInstancePreviewDrawer from './ActionInstancePreviewDrawer'
 
@@ -30,7 +30,7 @@ function ActionsPage() {
   return (
     <Page>
       <PageHeader
-        value='NOMAD Actions'
+        title={<PageHeaderValueTitle value='NOMAD Actions' />}
         subtitle='NOMAD Actions are a powerful tool to automate tasks and workflows. You
             can create new actions, view the existing ones, and manage their
             execution.'

@@ -6,7 +6,7 @@ import {GroupIcon} from '../../components/misc/icons'
 import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
-import {PageHeader} from '../../components/page/PageHeader'
+import {PageHeader, PageHeaderValueTitle} from '../../components/page/PageHeader'
 import {useSearchState} from '../../components/routing/useSearch'
 import useAuth from '../../hooks/useAuth'
 import {GroupsSearch} from '../../routes/groups'
@@ -29,7 +29,7 @@ export default function GroupsPage() {
   return (
     <Page>
       <PageHeader
-        value='Groups'
+        title={<PageHeaderValueTitle value='Groups' />}
         subtitle='View and manage user groups here. Projects can also be shared with groups instead of single users.'
       />
       <PageContent>

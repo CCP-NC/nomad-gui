@@ -4,7 +4,7 @@ import {Outlet} from '@tanstack/react-router'
 import {ProfileIcon, StyleIcon, TokenIcon} from '../../components/misc/icons'
 import Page from '../../components/page/Page'
 import {PageContent} from '../../components/page/PageContent'
-import {PageHeader} from '../../components/page/PageHeader'
+import {PageHeader, PageHeaderValueTitle} from '../../components/page/PageHeader'
 import PageTree, {PageTreeItem} from '../../components/page/PageTree'
 
 export default function SettingsPage() {
@@ -15,7 +15,7 @@ export default function SettingsPage() {
   return (
     <Page>
       <PageHeader
-        value='User Settings'
+        title={<PageHeaderValueTitle value='User Settings' />}
         subtitle='Settings related to your user account.'
       />
       <PageContent>

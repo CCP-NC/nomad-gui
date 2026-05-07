@@ -63,6 +63,12 @@ type PrimitiveProps<Value = unknown> = {
    */
   actions?: React.ReactNode | React.ReactNode[]
   /**
+   * Determines where actions are placed in read-only display mode.
+   * `edge` places actions at the far right edge when the component is full width.
+   * `inline` keeps actions directly next to the displayed value.
+   */
+  actionsPlacement?: 'edge' | 'inline'
+  /**
    * The unit that the value comes in.
    */
   unit?: string
@@ -115,7 +121,13 @@ type PrimitiveProps<Value = unknown> = {
 
 export type DynamicPrimitiveProps = Pick<
   PrimitiveProps<never>,
-  'validate' | 'error' | 'edit' | 'editable' | 'placeholder' | 'fullWidth'
+  | 'validate'
+  | 'error'
+  | 'edit'
+  | 'editable'
+  | 'placeholder'
+  | 'fullWidth'
+  | 'actionsPlacement'
 > & {actions?: Actions | ActionKey | ActionKey[]}
 
 export type NonEditablePrimitiveProps<Value = unknown> = Omit<

@@ -11,7 +11,7 @@ import {AppIcon} from '../../components/misc/icons'
 import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
-import {PageHeader} from '../../components/page/PageHeader'
+import {PageHeader, PageHeaderValueTitle} from '../../components/page/PageHeader'
 import {useUserStorageEnabled} from '../../components/userStorage/useUserStorage'
 import {useUserStoragePinned} from '../../components/userStorage/useUserStoragePinned'
 import AppsTable from './AppsTable'
@@ -32,7 +32,7 @@ const AppsPage = memo(function AppsPage() {
   return (
     <Page>
       <PageHeader
-        value='Apps'
+        title={<PageHeaderValueTitle value='Apps' />}
         subtitle='Apps are used to search NOMAD entries. Each app has a customized search interface targeting specific type of entries.'
       />
       <PageContent>

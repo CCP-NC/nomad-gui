@@ -7,7 +7,7 @@ import {
   Stack,
   styled,
 } from '@mui/material'
-import {FocusEvent, PropsWithChildren, useCallback} from 'react'
+import {FocusEvent, PropsWithChildren, useCallback, useEffect} from 'react'
 
 import useLocalState from '../../../hooks/useLocalState'
 import DisplayString from '../utils/DisplayString'
@@ -140,6 +140,13 @@ function useControlledProps<Value>(
     },
   )
   const [focused, setFocused] = useLocalState(false)
+
+  useEffect(() => {
+    if (!edit) {
+      setFocused(false)
+    }
+  }, [edit, setFocused])
+
   const handleFocus = useCallback(
     (event: FocusEvent<HTMLInputElement>) => {
       setFocused(true)

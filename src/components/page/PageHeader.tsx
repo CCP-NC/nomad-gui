@@ -2,9 +2,9 @@ import {Box, Typography} from '@mui/material'
 import {styled} from '@mui/material/styles'
 import {PropsWithChildren, ReactNode} from 'react'
 
-import {SxProps} from '../../utils/types'
 import Value from '../values/containers/Value'
 import Text from '../values/primitives/Text'
+import {SxProps} from '../../utils/types'
 import PageContainer from './PageContainer'
 
 const PageHeaderRoot = styled('div', {
@@ -25,12 +25,30 @@ const PageHeaderContent = styled('div', {
   gap: theme.spacing(2),
 }))
 
-const PageHeaderTitle = styled('div', {
+export const PageHeaderTitle = styled('div', {
   name: 'PageHeader',
   slot: 'title',
 })({
   flexGrow: 1,
 })
+
+export type PageHeaderValueTitleProps = {
+  value?: string
+  label?: string
+  mt?: number
+}
+
+export const PageHeaderValueTitle = ({
+  value,
+  label,
+  mt = -1,
+}: PageHeaderValueTitleProps) => (
+  <PageHeaderTitle sx={{mt}}>
+    <Value label={label} value={value} fullWidth>
+      <Text variant='h2' />
+    </Value>
+  </PageHeaderTitle>
+)
 
 const PageHeaderActions = styled('div', {
   name: 'PageHeader',
@@ -43,18 +61,12 @@ const PageHeaderActions = styled('div', {
 }))
 
 export type PageHeaderProps = {
-  /** The title value */
-  value?: string | ReactNode
-  /** The title label shown above the value */
-  label?: string
+  /** Composed title content shown on the left side of the header. */
+  title: ReactNode
   /** The subtitle of the page or part of the page, shown below the title. */
   subtitle?: string | ReactNode
   /** Additional actions shown right of the title */
   actions?: ReactNode | ReactNode[]
-  /** If this title should be sticky and let the content scroll under it */
-  sticky?: boolean
-  /** The variant to apply to the page title */
-  variant?: 'h1' | 'h2' | 'h3' | 'standard'
 }
 
 /**
@@ -62,11 +74,9 @@ export type PageHeaderProps = {
  * Can be used at the top of a page or as section headers within a page.
  */
 export const PageHeader = ({
-  label,
-  value,
+  title,
   subtitle,
   actions,
-  variant = 'h2',
   sx = [],
 }: PropsWithChildren & PageHeaderProps & SxProps) => (
   <Box
@@ -81,11 +91,7 @@ export const PageHeader = ({
     <PageContainer sx={{py: 1}}>
       <PageHeaderRoot sx={sx}>
         <PageHeaderContent>
-          <PageHeaderTitle sx={{mt: label ? 0 : -1}}>
-            <Value label={label} value={value} fullWidth>
-              <Text variant={variant} />
-            </Value>
-          </PageHeaderTitle>
+          {title}
           {actions && <PageHeaderActions>{actions}</PageHeaderActions>}
         </PageHeaderContent>
         {subtitle && (

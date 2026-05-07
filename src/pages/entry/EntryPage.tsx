@@ -12,7 +12,7 @@ import {
 } from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
 import Page from '../../components/page/Page'
-import {PageHeader} from '../../components/page/PageHeader'
+import {PageHeader, PageHeaderValueTitle} from '../../components/page/PageHeader'
 import PageTabs, {PageTab} from '../../components/page/PageTabs'
 import {getMatchingLayouts, useLayouts} from '../../hooks/useLayout'
 import {EntryContextProps, entryContext} from '../entry/EntryContext'
@@ -60,7 +60,15 @@ export default function EntryPage() {
   return (
     <Page variant={pageVariant}>
       <entryContext.Provider value={entryContextData}>
-        <PageHeader value={data.entry_type as string} label='Entry type' />
+        <PageHeader
+          title={
+            <PageHeaderValueTitle
+              label='Entry type'
+              value={data.entry_type as string}
+              mt={0}
+            />
+          }
+        />
         <PageTabs>
           <PageTab
             href={basePath}

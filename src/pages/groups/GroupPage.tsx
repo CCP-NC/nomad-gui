@@ -7,7 +7,7 @@ import {getGroupQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
 import Page from '../../components/page/Page'
 import {PageContent} from '../../components/page/PageContent'
-import {PageHeader} from '../../components/page/PageHeader'
+import {PageHeader, PageHeaderValueTitle} from '../../components/page/PageHeader'
 import {useSnackbar} from '../../components/snackbar/useSnackbar'
 import useAuth from '../../hooks/useAuth'
 import {
@@ -57,8 +57,9 @@ export default function GroupPage() {
   return (
     <Page>
       <PageHeader
-        value={data.group_name}
-        label='Group'
+        title={
+          <PageHeaderValueTitle label='Group' value={data.group_name} mt={0} />
+        }
         actions={
           editable &&
           (isEditMode ? (

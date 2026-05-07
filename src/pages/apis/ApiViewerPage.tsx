@@ -5,7 +5,7 @@ import {useEffect, useMemo} from 'react'
 import {OpenInNewIcon} from '../../components/misc/icons'
 import {RecentItemProps} from '../../components/navigation/RecentItems'
 import Page from '../../components/page/Page'
-import {PageHeader} from '../../components/page/PageHeader'
+import {PageHeader, PageHeaderValueTitle} from '../../components/page/PageHeader'
 import useRecent from '../../components/userStorage/useUserStorageRecent'
 import config from '../../config'
 import {useInfo} from '../../hooks/useInfo'
@@ -50,7 +50,9 @@ export default function ApiViewerPage() {
   if (!api || !apiUrl) {
     return (
       <Page>
-        <PageHeader value='API Viewer' />
+        <PageHeader
+          title={<PageHeaderValueTitle value='API Viewer' />}
+        />
         <Box sx={{p: 3}}>
           <Typography>API not found.</Typography>
         </Box>
@@ -61,7 +63,7 @@ export default function ApiViewerPage() {
   return (
     <Page fullHeight>
       <PageHeader
-        value={api.name ?? 'API Viewer'}
+        title={<PageHeaderValueTitle value={api.name ?? 'API Viewer'} />}
         subtitle={api.description}
         actions={
           <Tooltip title='Open in new tab'>

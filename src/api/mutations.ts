@@ -211,6 +211,37 @@ export function useLiftProjectEmbargo() {
   })
 }
 
+type EditProjectNameArgs = {
+  projectId: string
+  projectName?: string
+}
+
+/**
+ * Hook for editing a project's name.
+ */
+export function useProjectNameEdit() {
+  const api = useApi()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({projectId, projectName}: EditProjectNameArgs) => {
+      return api.post(
+        `uploads/${projectId}/edit`,
+        {
+          metadata: {
+            // The backend treats empty strings as an explicit clear for scalar fields.
+            upload_name: projectName === undefined ? '' : projectName,
+          },
+        },
+        undefined,
+      )
+    },
+    onSuccess: (_, {projectId}) => {
+      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+    },
+  })
+}
+
 /**
  * Hook for deleting a project.
  */

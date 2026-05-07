@@ -9,7 +9,7 @@ import {ProfileIcon} from '../../components/misc/icons'
 import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
-import {PageHeader} from '../../components/page/PageHeader'
+import {PageHeader, PageHeaderValueTitle} from '../../components/page/PageHeader'
 import useAuth from '../../hooks/useAuth'
 import {Route as userRoute} from '../../routes/users/$userId'
 
@@ -28,7 +28,10 @@ export default function UserPage() {
 
   return (
     <Page>
-      <PageHeader label='User' value={data.name} actions={settingsLink} />
+      <PageHeader
+        title={<PageHeaderValueTitle label='User' value={data.name} mt={0} />}
+        actions={settingsLink}
+      />
       <PageContent>
         <PageActions
           icon={<ProfileIcon color='primary' />}

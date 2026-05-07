@@ -101,6 +101,7 @@ export default function Text({
     label,
     labelActions,
     actions,
+    actionsPlacement,
     inputId,
     validate,
     sx,
@@ -208,6 +209,7 @@ export default function Text({
       }}
       color={error ? 'error' : 'text.primary'}
       endAdornment={actions}
+      endAdornmentPlacement={actionsPlacement === 'inline' ? 'inline' : 'edge'}
       aria-labelledby={inputId && `${inputId}-label`}
     >
       {displayValue || value || ''}
