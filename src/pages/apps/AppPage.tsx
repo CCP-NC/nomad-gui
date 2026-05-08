@@ -1,5 +1,6 @@
 import {useSuspenseQuery} from '@tanstack/react-query'
-import {useEffect} from 'react'
+import {useSearch} from '@tanstack/react-router'
+import {useEffect, useState} from 'react'
 
 import {getAppQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
@@ -7,6 +8,7 @@ import {RecentItemProps} from '../../components/navigation/RecentItems'
 import Page from '../../components/page/Page'
 import {PageContent} from '../../components/page/PageContent'
 import {SearchContext} from '../../components/search/SearchContext'
+import {SearchUrlSync} from '../../components/search/SearchUrlSync'
 import useRecent from '../../components/userStorage/useUserStorageRecent'
 import SearchPage from '../../components/search/SearchPage'
 import {Route as appRoute} from '../../routes/apps/$appPath.index'
@@ -16,6 +18,8 @@ export default function AppPage() {
   const {appPath} = appRoute.useParams()
   const {data} = useSuspenseQuery(getAppQuery(api, appPath))
   const {add} = useRecent<RecentItemProps>('apps.recent')
+  const searchParams = useSearch({strict: false})
+  const [initialSearchParams] = useState(() => searchParams)
 
   useEffect(() => {
     const basePath = `/apps/${appPath}`
@@ -39,8 +43,10 @@ export default function AppPage() {
           initialFiltersLocked={data.app.filters_locked}
           initialDashboard={data.app?.dashboard}
           initialSearchSyntaxes={data.app?.search_syntaxes}
+          initialFilterValues={initialSearchParams}
           id={data.app?.path}
         >
+          <SearchUrlSync />
           <SearchPage />
         </SearchContext>
       </PageContent>

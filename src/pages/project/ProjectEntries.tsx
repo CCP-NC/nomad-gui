@@ -1,16 +1,21 @@
 import {useSuspenseQuery} from '@tanstack/react-query'
+import {useSearch} from '@tanstack/react-router'
 
 import {getDefaultAppQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
 import {PageContent} from '../../components/page/PageContent'
 import {SearchContext} from '../../components/search/SearchContext'
 import SearchPage from '../../components/search/SearchPage'
+import {SearchUrlSync} from '../../components/search/SearchUrlSync'
 import {Route as projectEntriesRoute} from '../../routes/projects/$projectId/entries.index'
+import { useState } from 'react'
 
 export default function ProjectEntries() {
   const {projectId} = projectEntriesRoute.useParams()
   const api = useApi()
   const {data} = useSuspenseQuery(getDefaultAppQuery(api!, projectId))
+  const searchParams = useSearch({strict: false})
+  const [initialSearchParams] = useState(() => searchParams)
 
   return (
     <PageContent sx={{mt: 1.5}}>
@@ -24,8 +29,10 @@ export default function ProjectEntries() {
           initialFiltersLocked={data.app.filters_locked}
           initialDashboard={data.app.dashboard}
           initialSearchSyntaxes={data.app.search_syntaxes}
+          initialFilterValues={initialSearchParams}
           id={data.app.path}
         >
+          <SearchUrlSync />
           <SearchPage variant='condensed' />
         </SearchContext>
       )}

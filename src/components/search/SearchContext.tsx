@@ -469,6 +469,7 @@ export const SearchContext = React.memo(
       useSetAggsResponse,
       useSetFilters,
       useUpdateFilter,
+      useSetFiltersData,
       useIsMenuOpen,
       useSetIsMenuOpen,
       useIsCollapsed,
@@ -2055,6 +2056,7 @@ export const SearchContext = React.memo(
         useAggCall,
         useSetFilters,
         useUpdateFilter,
+        useSetFiltersData,
       }
     }, [
       id,
@@ -2114,11 +2116,67 @@ export const SearchContext = React.memo(
       suggestionHistorySize,
       useSearchSuggestionsValue,
       useSetSearchSuggestions,
+      useSetFiltersData,
     ])
 
     return (
-      <searchContext.Provider value={values}>{children}</searchContext.Provider>
+      <searchContext.Provider value={values}>
+        <SearchUrlInitialization
+          initialFilterValues={initialFilterValues}
+          initialSearchQuantities={initialSearchQuantities}
+          api={api}
+          units={units}
+          useSetFiltersData={values.useSetFiltersData}
+          useUpdateFilter={values.useUpdateFilter}
+        />
+        {children}
+      </searchContext.Provider>
     )
+  },
+)
+
+const SearchUrlInitialization = React.memo(
+  ({
+    initialFilterValues,
+    initialSearchQuantities,
+    api,
+    units,
+    useSetFiltersData,
+    useUpdateFilter,
+  }: any) => {
+    const setFiltersData = useSetFiltersData()
+    const updateFilter = useUpdateFilter()
+
+    useEffect(() => {
+      if (!initialFilterValues) return
+      Object.keys(initialFilterValues).forEach((name) => {
+        if (!initialSearchQuantities[name]) {
+          fetchSearchQuantityDefinition(name, api)
+            .then((definition) => {
+              if (definition) {
+                setFiltersData((old: any) => ({...old, [name]: definition}))
+                const parsed = parseQuery(
+                  name,
+                  initialFilterValues[name],
+                  {[name]: definition},
+                  units,
+                )
+                updateFilter([name, parsed])
+              }
+            })
+            .catch(() => {})
+        }
+      })
+    }, [
+      initialFilterValues,
+      initialSearchQuantities,
+      api,
+      setFiltersData,
+      updateFilter,
+      units,
+    ])
+
+    return null
   },
 )
 
@@ -2173,8 +2231,12 @@ function parseQuery(
     const opKeys = new Set(['lte', 'lt', 'gte', 'gt'])
     const isOperator = opKeys.has(key)
     const filterPath = isOperator ? path : fullPath
+    if (!filtersData[filterPath]) {
+      return value
+    }
     multiple = multiple ?? filtersData[filterPath].multiple
-    const deserializer = filtersData[filterPath].deserializer
+    const deserializer =
+      filtersData[filterPath]?.deserializer || ((v: any) => v)
     if (isArray(value) || isSet(value)) {
       newValue = new Set(
         (value as any[]).map((v: any) => deserializer(v, units)),
