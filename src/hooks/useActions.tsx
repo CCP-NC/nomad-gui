@@ -1,9 +1,12 @@
 import {RJSFSchema, UiSchema} from '@rjsf/utils'
 import {useInfiniteQuery, useQuery} from '@tanstack/react-query'
 
+
 import {Api} from '../api/ApiContext'
-import useApi from '../api/useApi'
 import {getActionSchemasQuery} from '../api/queries'
+import useApi from '../api/useApi'
+import useAuth from './useAuth'
+import {useUserGroups} from './useUserGroups'
 
 export type ActionUserInputRequest = {
   signal_fn_name: string
@@ -124,6 +127,8 @@ export type ActionSchema = {
   plugin_package: string | undefined
   description: string | undefined
   task_queue: string | undefined
+  groups?: string[]
+  users?: string[]
   signals?: Record<string, unknown>[]
 }
 
@@ -132,8 +137,30 @@ export type ActionSchema = {
  */
 export function useActionSchemas() {
   const api = useApi()
+  const {user} = useAuth()
+  const {userGroups} = useUserGroups()
 
-  return useQuery(getActionSchemasQuery(api!))
+  const query = useQuery(getActionSchemasQuery(api!))
+
+  const filteredData = query.data?.filter((action) => {
+    if (!action.users && !action.groups) return true
+    if (
+      action.users &&
+      user?.profile?.sub &&
+      action.users.includes(user.profile.sub)
+    ) {
+      return true
+    }
+    if (
+      action.groups &&
+      userGroups?.some((group) => group.group_id && action.groups?.includes(group.group_id))
+    ) {
+      return true
+    }
+    return false
+  })
+
+  return {...query, data: filteredData}
 }
 
 /**
