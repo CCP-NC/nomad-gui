@@ -189,6 +189,7 @@ export const MainMenuItem = React.forwardRef<HTMLElement, MainMenuItemProps>(
 )
 
 export default function MainMenu() {
+  const showDevToolsMenuItem = !import.meta.env.PROD
   const location = useLocation()
   const [storedMode, setStoredMode, resetStoredMode] =
     useLocalStorage<string>('appearance.theme')
@@ -274,12 +275,14 @@ export default function MainMenu() {
           active={isGroups}
         />
         <Divider />
-        <MainMenuItem
-          label='Dev tools'
-          icon={<DevIcon />}
-          onClick={handleDevToolsOpenClose}
-          active={devToolsOpen}
-        />
+        {showDevToolsMenuItem && (
+          <MainMenuItem
+            label='Dev tools'
+            icon={<DevIcon />}
+            onClick={handleDevToolsOpenClose}
+            active={devToolsOpen}
+          />
+        )}
         <MainMenuItem
           label='Switch color mode'
           icon={<ToggleColorModeIcon modePreference={modePreference} />}
