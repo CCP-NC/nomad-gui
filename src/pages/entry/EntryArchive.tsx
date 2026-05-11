@@ -1,4 +1,3 @@
-import {JsonViewer} from '@dataxpdtn/mui-json-viewer'
 import {
   Box,
   Button,
@@ -34,6 +33,7 @@ import {CardHeader} from '../../components/cards/CardHeader'
 import SubSectionEditor from '../../components/editor/SubSectionEditor'
 import {SubSectionSchemaSwitcher} from '../../components/editor/SubSectionSchemaSwitcher'
 import {useSubSectionSchema} from '../../components/editor/useSubSectionSchema'
+import JsonViewer from '../../components/fileviewer/JsonViewer'
 import {LayoutItem} from '../../components/layout/Layout'
 import ErrorBoundary from '../../components/misc/ErrorBoundary'
 import {
@@ -272,27 +272,7 @@ function EntryArchiveInner() {
         >
           <DialogTitle>JSON Source</DialogTitle>
           <DialogContent>
-            <Box
-              component='pre'
-              sx={{
-                overflow: 'auto',
-                m: 0,
-                p: 1,
-                borderRadius: 1,
-                bgcolor: 'grey.100',
-                fontSize: '0.85rem',
-              }}
-            >
-              <Box
-                sx={{
-                  backgroundColor: 'theme.palette.background.highlight',
-                  borderRadius: 1.5,
-                  p: 1.5,
-                }}
-              >
-                <JsonViewer value={source} defaultInspectDepth={1} />
-              </Box>
-            </Box>
+            <JsonViewer value={source} defaultInspectDepth={1} />
           </DialogContent>
           <DialogActions>
             <Button onClick={() => setJsonDialogOpen(false)}>Close</Button>
