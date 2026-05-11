@@ -1,8 +1,9 @@
 import {useMediaQuery, useTheme} from '@mui/material'
 import Box from '@mui/material/Box'
 import CssBaseline from '@mui/material/CssBaseline'
-import {Outlet} from '@tanstack/react-router'
+import {HeadContent, Outlet} from '@tanstack/react-router'
 import {useEffect} from 'react'
+import {createPortal} from 'react-dom'
 import 'react-pdf/dist/Page/AnnotationLayer.css'
 import 'react-pdf/dist/Page/TextLayer.css'
 
@@ -29,6 +30,7 @@ export default function App() {
 
   return (
     <>
+      {createPortal(<HeadContent />, document.head)}
       <CssBaseline />
       <LoadingIndicator />
       <Box

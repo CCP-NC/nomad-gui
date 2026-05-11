@@ -2,9 +2,10 @@ import {createFileRoute} from '@tanstack/react-router'
 
 import {ApiError} from '../../api/ApiProvider'
 import {getProjectQuery} from '../../api/queries'
-import {UploadsResponse} from '../../models/graphResponseModels'
+import {UploadResponse, UploadsResponse} from '../../models/graphResponseModels'
 import ProjectPage from '../../pages/project/ProjectPage'
 import {RouterContext} from '../__root'
+import {buildMinimalHead, buildNomadHead, isProduction} from '../-utils'
 
 export const Route = createFileRoute('/projects/$projectId')({
   component: ProjectPage,
@@ -21,5 +22,22 @@ export const Route = createFileRoute('/projects/$projectId')({
       throw new ApiError('Not found', 404)
     }
     return data
+  },
+  head: ({loaderData, params}) => {
+    if (!isProduction()) {
+      return buildMinimalHead()
+    }
+    const project = loaderData?.uploads?.[params.projectId] as UploadResponse
+    const titleName = project?.upload_name
+    if (!project?.published || !titleName) {
+      return {}
+    }
+
+    const title = `NOMAD Project - ${titleName}`
+    const description = `Explore the NOMAD Project: ${titleName}. Access materials science data and research outputs.`
+    const url = `https://nomad-lab.eu/prod/v1/gui/v2/projects/${params.projectId}`
+    const image = 'https://nomad-lab.eu/nomad-lab/assets/nomad.svg'
+
+    return buildNomadHead({title, description, url, image})
   },
 })

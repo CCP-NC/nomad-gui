@@ -3,6 +3,15 @@ import {createFileRoute} from '@tanstack/react-router'
 import {getAppsQuery} from '../../api/queries'
 import AppsPage from '../../pages/apps/AppsPage'
 import {RouterContext} from '../__root'
+import {buildMinimalHead, buildNomadHead, isProduction} from '../-utils'
+
+const title = 'NOMAD Apps'
+
+const description =
+  'Explore NOMAD Apps, offering interactive tools and tailored interfaces for specific materials science domains and workflows.'
+
+const url = 'https://nomad-lab.eu/prod/v1/gui/v2/apps'
+const image = 'https://nomad-lab.eu/nomad-lab/assets/nomad.svg'
 
 export const Route = createFileRoute('/apps/')({
   component: AppsPage,
@@ -11,5 +20,11 @@ export const Route = createFileRoute('/apps/')({
     return routerContext.queryClient.ensureQueryData(
       getAppsQuery(routerContext.api),
     )
+  },
+  head: () => {
+    if (!isProduction()) {
+      return buildMinimalHead()
+    }
+    return buildNomadHead({title, description, url, image})
   },
 })

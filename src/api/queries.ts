@@ -652,7 +652,7 @@ export function getAppQuery(api: Api, appPath?: string) {
   return {
     queryKey: ['app', appPath],
     staleTime: longStaleTime,
-    queryFn: () => api.get(`apps/entry-points/${appPath}`),
+    queryFn: () => api.get<AppApiModel>(`apps/entry-points/${appPath}`),
     select: appResponseSelectFn,
   }
 }
