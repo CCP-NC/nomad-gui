@@ -28,7 +28,7 @@ import elementData from '../../elementData.json'
 import {DType, getDisplayLabel, parseJMESPath} from '../../utils'
 import {WrapperDefault, screen} from '../conftest.spec'
 import {Unit} from '../units/Unit'
-import {defaultFilterData} from './FilterRegistry'
+import {defaultFilterData} from '../../../components/search/FilterRegistry'
 import {SearchContext} from './SearchContext'
 
 /*****************************************************************************/

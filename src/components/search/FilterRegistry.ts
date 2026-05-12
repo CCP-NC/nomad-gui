@@ -15,36 +15,45 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {elementData} from '../../elementData'
-import {getSuggestions} from '../../utils'
-import {DType, parseQuantityName} from '../../utils'
-import {Filter} from './Filter'
+import {Filter} from '../../legacy/components/search/Filter'
+import {elementData} from '../../legacy/elementData'
+import {DType, getSuggestions, parseQuantityName} from '../../legacy/utils'
 
-const searchQuantities = {}
+// Filter configurations are highly heterogeneous (each filter declares its own
+// shape of `value`, `aggs`, `widget`, etc.) so the config bag is intentionally
+// permissive.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type FilterConfig = Record<string, any>
 
-// Containers for filter information
-export const defaultFilterData = {} // Stores data for each registered filter
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type SearchQuantityDef = any
+
+const searchQuantities: Record<string, SearchQuantityDef> = {}
+
+/** Stores data for each registered filter. */
+export const defaultFilterData: Record<string, Filter> = {}
 
 /**
  * This function is used to register a new filter within the SearchContext.
  * Filters are entities that can be searched through the filter panel and the
  * search bar, and can be encoded in the URL. Notice that a filter in this
  * context does not necessarily have to correspond to a quantity in the
- * metainfo, altought typically this is preferrable.
+ * metainfo, although typically this is preferable.
  *
  * Only registered filters may be searched for. The registration must happen
  * before any components use the filters. This is because:
  *  - The initial aggregation results must be fetched before any components
- *  using the filter values are rendered.
+ *    using the filter values are rendered.
  *  - Several components need to know the list of available filters (e.g. the
- *  search bar and the search panel). If filters are only registered during
- *  component initialization, it may already be too late to update other
- *  components.
- *
- * @param {string} name Name of the filter.
- * @param {obj} config Data object containing options for the filter.
+ *    search bar and the search panel). If filters are only registered during
+ *    component initialization, it may already be too late to update other
+ *    components.
  */
-function saveFilter(name, config, parent) {
+function saveFilter(
+  name: string,
+  config: FilterConfig | undefined,
+  parent?: Filter,
+): Filter {
   if (defaultFilterData[name]) {
     throw Error(`Trying to register filter "${name}"" multiple times.`)
   }
@@ -66,7 +75,11 @@ function saveFilter(name, config, parent) {
  * Used to register a filter value for an individual metainfo quantity or
  * section.
  */
-function registerFilter(name, config, subQuantities) {
+function registerFilter(
+  name: string,
+  config: FilterConfig,
+  subQuantities?: FilterConfig[],
+): void {
   const parent = saveFilter(name, config)
   if (subQuantities) {
     for (const subConfig of subQuantities) {
@@ -79,28 +92,36 @@ function registerFilter(name, config, subQuantities) {
 /**
  * Used to register a filter that is based on a subset of quantity values.
  */
-function registerFilterOptions(name, target, label, description, options) {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function registerFilterOptions(
+  name: string,
+  target: string,
+  label: string,
+  description: string,
+  options: Record<string, unknown>,
+): void {
   const keys = Object.keys(options)
   registerFilter(name, {
     aggs: {
       terms: {
-        set: ((target) => (config) => ({
+        set: (config: FilterConfig) => ({
           quantity: target,
           include: keys,
           ...config,
-        }))(target),
-        get: (
-          () => (agg) =>
-            agg
-        )(target),
+        }),
+        get: (agg: unknown) => agg,
       },
     },
     value: {
-      set: (newQuery, oldQuery, value) => {
-        const data = newQuery[target] || new Set()
-        value.forEach((item) => {
+      set: (
+        newQuery: Record<string, unknown>,
+        _oldQuery: Record<string, unknown>,
+        value: Iterable<unknown>,
+      ) => {
+        const data = (newQuery[target] as Set<unknown>) || new Set<unknown>()
+        for (const item of value) {
           data.add(item)
-        })
+        }
         newQuery[`${target}:all`] = data
       },
     },
@@ -109,9 +130,9 @@ function registerFilterOptions(name, target, label, description, options) {
     repeats: true,
     exclusive: false,
     queryMode: 'all',
-    options: options,
-    label: label,
-    description: description,
+    options,
+    label,
+    description,
   })
 }
 
@@ -134,7 +155,7 @@ registerFilter('combine', {
     'If selected, your filters may be matched from several entries that contain the same material. When unchecked, the material has to have a single entry that matches all your filters.',
 })
 
-// // Exclusive: controls the way elements search is done.
+// Exclusive: controls the way elements search is done.
 registerFilter('exclusive', {
   ...noQueryQuantity,
   dtype: DType.Boolean,
@@ -147,7 +168,7 @@ registerFilter('results.material.elements', {
   widget: {
     search_quantity: 'results.material.elements',
     type: 'periodic_table',
-    scale: 'log',
+    scale: 'linear',
     layout: {
       sm: {w: 12, h: 8, minW: 12, minH: 8},
       md: {w: 12, h: 8, minW: 12, minH: 8},
@@ -158,10 +179,14 @@ registerFilter('results.material.elements', {
   },
   aggs: {terms: {size: elementData.length}},
   value: {
-    set: (newQuery, oldQuery, value) => {
+    set: (
+      newQuery: Record<string, unknown>,
+      oldQuery: Record<string, unknown>,
+      value: Set<string>,
+    ) => {
       if (oldQuery.exclusive) {
         if (value.size !== 0) {
-          newQuery['results.material.elements_exclusive'] = setToArray(value)
+          newQuery['results.material.elements_exclusive'] = [...value]
             .sort()
             .join(' ')
         }
@@ -176,12 +201,20 @@ registerFilter('results.material.elements', {
 })
 
 /**
- * Creates static suggestion for all metainfo quantities that have an enum
+ * Creates static suggestions for all metainfo quantities that have an enum
  * value. Also provides suggestions for quantity names.
  */
 export const quantityNameSearch = 'quantity name'
-export function getStaticSuggestions(quantities, filterData) {
-  const suggestions = {}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type FilterDataMap = Record<string, any>
+type Suggestions = ReturnType<typeof getSuggestions>
+
+export function getStaticSuggestions(
+  quantities: Set<string>,
+  filterData: FilterDataMap,
+): Record<string, Suggestions> {
+  const suggestions: Record<string, Suggestions> = {}
   const filters = quantities ? [...quantities] : Object.keys(filterData)
 
   // Add suggestions from metainfo
@@ -189,7 +222,7 @@ export function getStaticSuggestions(quantities, filterData) {
     const data = filterData[quantity]
     const isEnum = data?.type?.type_kind?.toLowerCase() === 'enum'
     if (isEnum) {
-      const options = data.type.type_data
+      const options: string[] = data.type.type_data
       const maxLength = Math.max(...options.map((option) => option.length))
       const minLength = maxLength <= 2 ? 1 : 2
       suggestions[quantity] = getSuggestions(options, minLength)

@@ -667,21 +667,6 @@ export function getDeserializer(dtype, dimension, storageUnit) {
 }
 
 /**
- * Converts a set into an array. The array will be in the insertion order of the
- * set.
- *
- * @param {Set} target Set to be converted.
- *
- * @return {number} Array containing the total difference values.
- */
-export function setToArray(target) {
-  if (target !== undefined && isSet(target)) {
-    return [...target]
-  }
-  return target
-}
-
-/**
  * A simple promise based sleep.
  * @param {} ms Time in ms.
  * @returns The promise. Use .then(() => ...) to do something after sleep.

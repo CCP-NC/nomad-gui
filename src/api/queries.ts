@@ -6,8 +6,8 @@ import {defaultPagination} from '../components/routing/usePagination'
 import {Pagination} from '../components/table/ControlledDataTable'
 import type {ActionResponse, ActionSchema} from '../hooks/useActions'
 import {AppApiModel, AppModel} from '../hooks/useApp'
+import {defaultFilterData} from '../components/search/FilterRegistry'
 import {Filter} from '../legacy/components/search/Filter'
-import {defaultFilterData} from '../legacy/components/search/FilterRegistry'
 import {
   DirectoryRequest,
   EntryRequest,

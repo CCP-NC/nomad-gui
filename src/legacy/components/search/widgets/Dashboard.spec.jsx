@@ -19,7 +19,7 @@ import userEvent from '@testing-library/user-event'
 import React from 'react'
 
 import {closeAPI, render, screen, startAPI} from '../../conftest.spec'
-import {defaultFilterData} from '../FilterRegistry'
+import {defaultFilterData} from '../../../../components/search/FilterRegistry'
 import {SearchContext} from '../SearchContext'
 import {
   expectInputHeader,
