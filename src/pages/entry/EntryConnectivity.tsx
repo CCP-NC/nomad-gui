@@ -1,16 +1,22 @@
-import {Alert, Box, Card, CardContent} from '@mui/material'
+import {Alert, Card, CardContent} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {useNavigate} from '@tanstack/react-router'
+import {
+  createMRTColumnHelper,
+  MRT_ShowHideColumnsButton,
+  MaterialReactTable,
+  useMaterialReactTable,
+} from 'material-react-table'
 import {useMemo} from 'react'
 
 import {getEntryReferencesQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
 import {CardHeader} from '../../components/cards/CardHeader'
-import {AccountTreeIcon} from '../../components/misc/icons'
+import {PolylineIcon} from '../../components/misc/icons'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
-import {ColumnDef} from '../../components/table/ControlledDataTable'
-import PlainDataTable from '../../components/table/PlainDataTable'
+import {getDefaultMRTOptions} from '../../components/table/tableOptions'
+import Text from '../../components/values/primitives/Text'
 import useEntry from './EntryContext'
 import {
   getIsEntityEntry,
@@ -42,27 +48,73 @@ function ReferencesCard({
   referenceEntries: ReferenceEntry[]
 }) {
   const navigate = useNavigate()
+  const defaultMRTOptions = getDefaultMRTOptions<ReferenceEntry>()
+  const columnHelper = useMemo(() => createMRTColumnHelper<ReferenceEntry>(), [])
 
-  const columns = useMemo<ColumnDef<ReferenceEntry>[]>(
+  const columns = useMemo(
     () => [
-      {
-        accessorFn: (row) => row.entry_name || 'unnamed',
+      columnHelper.accessor('entry_name', {
         header: 'Name',
         grow: 1,
-      },
-      {
-        accessorFn: (row) => row.entry_type || '-',
+        Cell: ({cell}) => (
+          <Text value={cell.getValue<string>() || 'unnamed'} fullWidth />
+        ),
+      }),
+      columnHelper.accessor('entry_type', {
         header: 'Entry Type',
         grow: 1,
-      },
-      {
-        accessorFn: (row) => row.mainfile || '-',
+        Cell: ({cell}) => <Text value={cell.getValue<string>() || '-'} fullWidth />,
+      }),
+      columnHelper.accessor('mainfile', {
         header: 'Mainfile',
         grow: 1,
-      },
+        Cell: ({cell}) => <Text value={cell.getValue<string>() || '-'} fullWidth />,
+      }),
     ],
-    [],
+    [columnHelper],
   )
+
+  const table = useMaterialReactTable({
+    ...defaultMRTOptions,
+    columns,
+    data: referenceEntries,
+    initialState: {
+      density: 'compact',
+      pagination: {pageIndex: 0, pageSize: 15},
+    },
+    muiTablePaperProps: {
+      elevation: 0,
+      sx: {
+        backgroundColor: 'transparent',
+        boxShadow: 'none',
+      },
+    },
+    enableStickyHeader: false,
+    muiTableContainerProps: {
+      sx: {
+        maxHeight: 'none',
+      },
+    },
+    muiBottomToolbarProps: {
+      sx: {
+        boxShadow: 0,
+      },
+    },
+    renderToolbarInternalActions: ({table}) => (
+      <MRT_ShowHideColumnsButton table={table} />
+    ),
+    muiTableBodyRowProps: ({row}) => ({
+      onClick: !row.original.upload_id
+        ? undefined
+        : () =>
+            navigate({
+              to: `/projects/${row.original.upload_id}/entries/${row.original.entry_id}`,
+            }),
+      sx: {
+        cursor: row.original.upload_id ? 'pointer' : 'default',
+      },
+    }),
+  })
 
   return (
     <Card sx={{width: '100%', mt: 2}}>
@@ -71,18 +123,7 @@ function ReferencesCard({
         {referenceEntries.length === 0 ? (
           <Alert severity='info'>{emptyMessage}</Alert>
         ) : (
-          <Box sx={{maxHeight: 500, overflowY: 'auto', overflowX: 'hidden'}}>
-            <PlainDataTable
-              columns={columns}
-              data={referenceEntries}
-              onRowClick={(entry) => {
-                if (!entry.upload_id) return
-                navigate({
-                  to: `/projects/${entry.upload_id}/entries/${entry.entry_id}`,
-                })
-              }}
-            />
-          </Box>
+          <MaterialReactTable table={table} />
         )}
       </CardContent>
     </Card>
@@ -134,7 +175,7 @@ export default function EntryConnectivity() {
   return (
     <PageContent>
       <PageActions
-        icon={<AccountTreeIcon color='primary' />}
+        icon={<PolylineIcon color='primary' />}
         title='Entry connectivity'
       />
       <ReferencesCard

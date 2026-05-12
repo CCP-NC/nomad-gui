@@ -5,10 +5,10 @@ import {useCallback, useMemo, useState} from 'react'
 import {getEntryQuery} from '../../api/queries'
 import useApi from '../../api/useApi'
 import {
-  AccountTreeIcon,
   ArchiveIcon,
   FormatListBulletedIcon,
   LogIcon,
+  PolylineIcon,
 } from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
 import Page from '../../components/page/Page'
@@ -80,7 +80,7 @@ export default function EntryPage() {
           <PageTab
             href={connectivityPath}
             label='Connectivity'
-            icon={<AccountTreeIcon />}
+            icon={<PolylineIcon />}
           />
         </PageTabs>
         <Outlet />

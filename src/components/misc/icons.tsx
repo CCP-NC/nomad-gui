@@ -116,6 +116,7 @@ import PieChartIcon from '@mui/icons-material/PieChart'
 import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import PrivacyTipIcon from '@mui/icons-material/PrivacyTip'
 import PublicIcon from '@mui/icons-material/Public'
+import PolylineIcon from '@mui/icons-material/Polyline'
 import PublishIcon from '@mui/icons-material/Publish'
 import PushPinIcon from '@mui/icons-material/PushPin'
 import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined'
@@ -324,6 +325,7 @@ export {
   PinIcon,
   PinOutlinedIcon,
   PlayArrowIcon,
+  PolylineIcon,
   PrivacyTipIcon,
   PrivateIcon,
   PrivateIcon2,
