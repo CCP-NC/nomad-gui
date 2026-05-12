@@ -156,11 +156,14 @@ const PlotSectionFigure = forwardRef<HTMLDivElement, PlotProps>(
 
     return (
       <Box
-        height={
-          plotlyGraphObj?.layout?.height ||
-          plotlyGraphObj?.layout?.template?.layout?.height ||
-          500
-        }
+        sx={{
+          height:
+            plotlyGraphObj?.layout?.height ||
+            plotlyGraphObj?.layout?.template?.layout?.height ||
+            500,
+          maxHeight: '100%',
+          minHeight: 0,
+        }}
       >
         <Plot
           /* @ts-expect-error TS cannot figure out the props because it comes from a legacy JS code */

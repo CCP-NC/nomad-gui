@@ -91,11 +91,11 @@ export default function PlotEditor({layout}: {layout: LayoutItem}) {
         <TextField
           select
           size='small'
-          variant='filled'
-          label='Plot'
+          label='Select plot'
+          fullWidth
           value={selectedIndex}
           onChange={(event) => setSelectedIndex(Number(event.target.value))}
-          sx={{mb: 1, minWidth: 240, alignSelf: 'flex-start'}}
+          sx={{mb: 1, alignSelf: 'flex-start'}}
         >
           {items.map((item, idx) => (
             <MenuItem key={idx} value={idx}>

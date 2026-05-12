@@ -78,7 +78,7 @@
         "children": [
           {
             "type": "plot",
-            "title": "Temperature",
+            "title": "Plots",
             "property": "data/figures",
             "sm": 12,
             "md": 6,

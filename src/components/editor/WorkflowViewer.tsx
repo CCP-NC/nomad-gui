@@ -1681,7 +1681,7 @@ const WorkflowView: React.FC<WorkflowProps> = React.memo(
             width: '100%',
           }}
         >
-          <Stack direction='row' gap={1} sx={{alignItems: 'center', mt: 1}}>
+          <Stack direction='row' gap={1} sx={{alignItems: 'center'}}>
             <FormControl sx={{width: '90%'}} variant='outlined'>
               <TextField
                 size='small'
