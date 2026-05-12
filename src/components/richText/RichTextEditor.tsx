@@ -217,7 +217,7 @@ function Editor({
         sx={{
           position: 'relative',
           height: '100%',
-          paddingX: 1.5,
+          paddingX: !readonly ? 1.5 : 0,
           paddingY: 0,
           '&:last-child': {
             paddingBottom: 0,
