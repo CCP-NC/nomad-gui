@@ -47,6 +47,39 @@ type DefinitionChoice = {
   definition: SectionDefinition
 }
 
+function resolveQuantityDefinition(
+  sectionDefinition: SectionDefinition | undefined,
+  propertyPath: string,
+): QuantityDefinition | undefined {
+  if (!sectionDefinition) {
+    return undefined
+  }
+
+  const pathSegments = propertyPath.split('/').filter(Boolean)
+  if (pathSegments.length === 0) {
+    return undefined
+  }
+
+  let currentSection: SectionDefinition | undefined = sectionDefinition
+  for (let index = 0; index < pathSegments.length - 1; index++) {
+    const pathSegment = pathSegments[index]
+    const subSectionDefinition: SubSectionDefinition | undefined =
+      currentSection?.all_sub_sections?.[pathSegment]
+    if (!subSectionDefinition) {
+      return undefined
+    }
+    currentSection = subSectionDefinition.sub_section
+  }
+
+  const quantityName = pathSegments[pathSegments.length - 1]
+  const propertyDefinition = currentSection?.all_properties?.[quantityName]
+  if (!propertyDefinition) {
+    return undefined
+  }
+
+  return propertyDefinition as QuantityDefinition
+}
+
 function getDefinitionChoiceLabel(section: SectionDefinition) {
   const displaySection = section as SectionDefinition & {
     more?: {label?: string}
@@ -199,12 +232,12 @@ export default function SubSectionTableEditor({layout}: {layout: LayoutItem}) {
       const runtimeDefinition = value
         ?.map((item) => item?.m_def as SectionDefinition | undefined)
         .find(
-          (sectionDefinition) => sectionDefinition?.all_properties?.[property],
+          (sectionDefinition) =>
+            !!resolveQuantityDefinition(sectionDefinition, property),
         )
-      const definition = (runtimeDefinition?.all_properties?.[property] ||
-        repeatingSectionDefinition?.all_properties?.[property]) as
-        | QuantityDefinition
-        | undefined
+      const definition =
+        resolveQuantityDefinition(runtimeDefinition, property) ||
+        resolveQuantityDefinition(repeatingSectionDefinition, property)
       assert(
         definition,
         `No quantity definition available for repeated subsection column ${property}.`,

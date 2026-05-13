@@ -263,6 +263,39 @@ describe('SubSectionTableEditor', async () => {
     expect(screen.getByDisplayValue('editable_value')).toBeInTheDocument()
   })
 
+  it('supports nested column property paths', async () => {
+    const nestedLayout = {
+      ...layout,
+      columns: [
+        ...layout.columns,
+        {
+          property: 'provenance/label',
+          label: 'Provenance label',
+        },
+      ],
+    } as SubSectionTable
+
+    const data = addDefinitions({
+      test_subsection: [
+        {
+          quantity: 'value',
+          editable_quantity: 'editable_value',
+          provenance: {
+            label: 'dft',
+          },
+        },
+      ],
+    })
+    mockArchive({data})
+
+    render(<Layout layout={nestedLayout} />)
+
+    expect(screen.getByText('Provenance label')).toBeInTheDocument()
+    const hasTextValue = !!screen.queryByText('dft')
+    const hasInputValue = !!screen.queryByDisplayValue('dft')
+    expect(hasTextValue || hasInputValue).toBe(true)
+  })
+
   it('allows to edit cells', async () => {
     const archive = mockData()
     render(<Layout layout={layout} />)

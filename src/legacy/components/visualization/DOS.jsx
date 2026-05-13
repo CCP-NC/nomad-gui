@@ -224,31 +224,46 @@ export function resolveDosOld(archive, pattern, resolveRef) {
   let dosReferences = archive?.results?.properties?.electronic?.dos_electronic || []
   if (!Array.isArray(dosReferences)) dosReferences = [dosReferences]
   const dos = []
+  const resolveValue = (resolved) => resolved?.value ?? resolved
   for (const reference of dosReferences) {
     const d = {
-      version: 'old'
+      version: 'old',
+      energies: [],
+      densities: [],
+      normalization_factors: []
     }
     const match = reference.energies.match(pattern)
     const path = match ? match[2] : reference.energies
     const totalPath = match ? reference.total.map(ref => ref.match(pattern)[2]) : reference.total
     const sourceArchive = match ? (archive.m_ref_archives[match[1]] || archive.m_ref_archives[reference.energies.split('#')[0]]) : archive
     if (resolveRef) {
-      d.energies.push(resolveRef(path?.startsWith('#') ? path : `/${path}`))
-      const internalRef = resolveRef(totalPath?.startsWith('#') ? totalPath : `/${totalPath}`)
-      d.densities.push(internalRef?.value)
-      d.normalization_factors.push(internalRef?.normalization_factor)
+      d.energies = resolveValue(resolveRef(path?.startsWith('#') ? path : `/${path}`))
+      const totals = Array.isArray(totalPath) ? totalPath : [totalPath]
+      for (const totalPathStr of totals) {
+        const internalRef = resolveRef(totalPathStr?.startsWith('#') ? totalPathStr : `/${totalPathStr}`)
+        const resolvedDensity = resolveValue(internalRef)
+        if (resolvedDensity !== undefined) {
+          d.densities.push(resolvedDensity)
+          d.normalization_factors.push(internalRef?.normalization_factor)
+        }
+      }
     } else if (sourceArchive) {
-      d.energies = resolveInternalRef(path, sourceArchive)
+      d.energies = resolveValue(resolveInternalRef(path, sourceArchive))
       const internalRef = resolveInternalRef(totalPath, sourceArchive)
-      d.densities = internalRef.map(dos => dos.value)
-      d.normalization_factors = internalRef.map(dos => dos.normalization_factor)
+      if (Array.isArray(internalRef)) {
+        d.densities = internalRef.map(dos => resolveValue(dos))
+        d.normalization_factors = internalRef.map(dos => dos.normalization_factor)
+      } else if (internalRef) {
+        d.densities = [resolveValue(internalRef)]
+        d.normalization_factors = [internalRef.normalization_factor]
+      }
     }
     d.name = reference.label
     if (reference.band_gap) {
       d.energy_highest_occupied = Math.max(...reference.band_gap.map(x => x.energy_highest_occupied))
     }
     d.m_path = `${archive?.metadata?.entry_id}/data/results/properties/electronic/dos_electronic`
-    if (d.energies && d.densities) dos.push(d)
+    if (d.energies?.length > 0 && d.densities?.length > 0) dos.push(d)
   }
   return dos.length === 0 ? false : dos
 }
