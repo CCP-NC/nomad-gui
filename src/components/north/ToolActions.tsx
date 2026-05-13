@@ -123,17 +123,18 @@ export function ToolOpenAction({toolName}: {toolName: string}) {
 }
 
 export function ToolLaunchStopAction({toolName}: {toolName: string}) {
-  const {launchTool, stopTool, toolStates} = useNorthTools()
+  const {launchTool, stopTool, openTool, toolStates} = useNorthTools()
   const state = toolStates[toolName]?.state
   const addRecent = useAddRecentTool()
 
-  const handleClick = (e: React.MouseEvent) => {
+  const handleClick = async (e: React.MouseEvent) => {
     e.stopPropagation()
     if (state === 'running') {
       stopTool(toolName)
     } else if (state === 'stopped') {
       addRecent(toolName)
-      launchTool(toolName)
+      await launchTool(toolName)
+      openTool(toolName)
     }
   }
 
@@ -184,11 +185,7 @@ export function ToolPinAction({
   return (
     <Tooltip
       title={
-        enabled
-          ? pinned
-            ? 'Unpin tool'
-            : 'Pin tool'
-          : 'Sign in to pin tools'
+        enabled ? (pinned ? 'Unpin tool' : 'Pin tool') : 'Sign in to pin tools'
       }
     >
       <span>
