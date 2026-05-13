@@ -3,6 +3,7 @@ import {describe, expect, it, vi} from 'vitest'
 import {mockArchive} from '../components/archive/archive.helper'
 import {Filter} from '../legacy/components/search/Filter'
 import {
+  checkActionEventStreamAvailability,
   getArchiveQuery,
   getPersonalAccessTokensQuery,
   getProjectsQuery,
@@ -290,4 +291,59 @@ describe('getProjectsQueryOwned', () => {
       expect(params.has('owned')).toBe(false)
     },
   )
+})
+
+describe('checkActionEventStreamAvailability', () => {
+  it('returns false when the backend reports streaming is unavailable', async () => {
+    const api = {
+      stream: vi.fn().mockResolvedValue(new Response('', {status: 409})),
+    }
+
+    await expect(
+      checkActionEventStreamAvailability(api as never, 'instance-1'),
+    ).resolves.toBe(false)
+  })
+
+  it('returns true when the SSE endpoint opens successfully', async () => {
+    const api = {
+      stream: vi.fn().mockResolvedValue(
+        new Response('data: {}\n\n', {
+          status: 200,
+          headers: {'Content-Type': 'text/event-stream'},
+        }),
+      ),
+    }
+
+    await expect(
+      checkActionEventStreamAvailability(api as never, 'instance-2'),
+    ).resolves.toBe(true)
+
+    expect(api.stream).toHaveBeenCalledWith(
+      'actions/instance-2/events',
+      expect.objectContaining({
+        headers: {Accept: 'text/event-stream'},
+      }),
+    )
+  })
+
+  it('returns false when the endpoint is missing on older backends', async () => {
+    const api = {
+      stream: vi.fn().mockResolvedValue(new Response('', {status: 404})),
+    }
+
+    await expect(
+      checkActionEventStreamAvailability(api as never, 'instance-3'),
+    ).resolves.toBe(false)
+  })
+
+  it('returns false when opening the event stream aborts or times out', async () => {
+    const abortError = new DOMException('The operation was aborted.', 'AbortError')
+    const api = {
+      stream: vi.fn().mockRejectedValue(abortError),
+    }
+
+    await expect(
+      checkActionEventStreamAvailability(api as never, 'instance-4'),
+    ).resolves.toBe(false)
+  })
 })

@@ -1,20 +1,24 @@
 import {
+  Box,
   Card,
   CardContent,
   CardHeader,
+  Chip,
   Divider,
   Grid,
   Stack,
   Typography,
 } from '@mui/material'
-import {useSuspenseQuery} from '@tanstack/react-query'
+import {useQuery, useSuspenseQuery} from '@tanstack/react-query'
 import React from 'react'
 
 import {
+  getActionEventStreamAvailabilityQuery,
   getActionInstanceQuery,
   getActionInstanceRefetchInterval,
 } from '../../api/queries'
 import useApi from '../../api/useApi'
+import ActionEventStreamPanel from '../../components/actions/ActionEventStreamPanel'
 import ActionUserInputBanner from '../../components/actions/ActionUserInputBanner'
 import JsonDataViewer, {
   type JsonObject,
@@ -52,6 +56,11 @@ function ActionInstanceData(props: ActionResponse) {
   } = props
   const createdAt = new Date(created_at).toLocaleString()
   const updatedAt = new Date(updated_at).toLocaleString()
+  const api = useApi()
+  const {data: streamAvailable = false} = useQuery({
+    ...getActionEventStreamAvailabilityQuery(api!, action_instance_id),
+    enabled: Boolean(action_instance_id),
+  })
 
   return (
     <Grid container spacing={3}>
@@ -65,8 +74,8 @@ function ActionInstanceData(props: ActionResponse) {
         </Grid>
       )}
 
-      <Grid size={{xs: 12, lg: 12}}>
-        <Card sx={{borderRadius: 2}}>
+      <Grid size={12} sx={{display: 'flex'}}>
+        <Card sx={{borderRadius: 2, width: '100%'}}>
           <CardHeader title='General Information' />
           <Divider />
           <CardContent>
@@ -84,6 +93,19 @@ function ActionInstanceData(props: ActionResponse) {
               </Stack>
               <MetadataRow label='Created At:' value={createdAt} />
               <MetadataRow label='Updated At:' value={updatedAt} />
+              {streamAvailable && (
+                <>
+                  <Divider sx={{my: 1}} />
+                  <Box sx={{mt: 1}}>
+                    <ActionEventStreamPanel
+                      action={props}
+                      actions={
+                        <Chip size='small' label='Action Topic' />
+                      }
+                    />
+                  </Box>
+                </>
+              )}
             </Stack>
           </CardContent>
         </Card>

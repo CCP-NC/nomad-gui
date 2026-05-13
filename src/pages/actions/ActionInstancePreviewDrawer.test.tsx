@@ -15,10 +15,18 @@ vi.mock('../../api/useApi', () => ({
 }))
 
 vi.mock('../../api/queries', () => ({
+  getActionEventStreamAvailabilityQuery: () => ({
+    queryKey: ['action-event-stream-availability', 'instance-1'],
+    queryFn: vi.fn(),
+  }),
   getActionInstanceQuery: () => ({
     queryKey: ['action-instance', 'instance-1'],
     queryFn: vi.fn(),
   }),
+}))
+
+vi.mock('../../components/actions/ActionEventStreamPanel', () => ({
+  default: () => <div data-testid='action-event-stream-panel' />,
 }))
 
 vi.mock('../../components/actions/ActionInstanceControls', () => ({
@@ -56,30 +64,36 @@ describe('ActionInstancePreviewDrawer conversation summary', () => {
   })
 
   it('renders conversation summary box with link to conversation tab when history exists', async () => {
-    useQueryMock.mockReturnValue({
-      data: {
-        ...baseActionInstance,
-        signal_inputs_submitted: [
-          {
-            signal_fn_name: 'experiment_approval',
-            data: {approved: false},
-            timestamp: '2026-04-02T10:42:00Z',
-          },
-          {
-            signal_fn_name: 'experiment_approval',
-            data: {approved: true},
-            timestamp: '2026-04-02T11:42:00Z',
-          },
-          {
-            signal_fn_name: 'experiment_approval',
-            data: {approved: true},
-            timestamp: '2026-04-02T12:42:00Z',
-          },
-        ],
-      },
-      isLoading: false,
-      error: null,
-    })
+    useQueryMock
+      .mockReturnValueOnce({
+        data: {
+          ...baseActionInstance,
+          signal_inputs_submitted: [
+            {
+              signal_fn_name: 'experiment_approval',
+              data: {approved: false},
+              timestamp: '2026-04-02T10:42:00Z',
+            },
+            {
+              signal_fn_name: 'experiment_approval',
+              data: {approved: true},
+              timestamp: '2026-04-02T11:42:00Z',
+            },
+            {
+              signal_fn_name: 'experiment_approval',
+              data: {approved: true},
+              timestamp: '2026-04-02T12:42:00Z',
+            },
+          ],
+        },
+        isLoading: false,
+        error: null,
+      })
+      .mockReturnValueOnce({
+        data: true,
+        isLoading: false,
+        error: null,
+      })
 
     await renderWithRouter(
       <ActionInstancePreviewDrawer
@@ -98,14 +112,21 @@ describe('ActionInstancePreviewDrawer conversation summary', () => {
       'href',
       '/actions/instance-1/conversation',
     )
+    expect(screen.getByTestId('action-event-stream-panel')).toBeInTheDocument()
   })
 
   it('does not render conversation summary box when history does not exist', async () => {
-    useQueryMock.mockReturnValue({
-      data: baseActionInstance,
-      isLoading: false,
-      error: null,
-    })
+    useQueryMock
+      .mockReturnValueOnce({
+        data: baseActionInstance,
+        isLoading: false,
+        error: null,
+      })
+      .mockReturnValueOnce({
+        data: false,
+        isLoading: false,
+        error: null,
+      })
 
     await renderWithRouter(
       <ActionInstancePreviewDrawer
@@ -120,6 +141,9 @@ describe('ActionInstancePreviewDrawer conversation summary', () => {
     ).not.toBeInTheDocument()
     expect(
       screen.queryByText(/Response sent/i),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByTestId('action-event-stream-panel'),
     ).not.toBeInTheDocument()
   })
 })

@@ -586,6 +586,48 @@ export function getActionLogsQuery(api: Api, instanceId: string) {
   }
 }
 
+const ACTION_EVENT_STREAM_CHECK_TIMEOUT_MS = 1500
+
+export async function checkActionEventStreamAvailability(
+  api: Api,
+  instanceId: string,
+) {
+  const controller = new AbortController()
+  const timeoutId = window.setTimeout(() => {
+    controller.abort()
+  }, ACTION_EVENT_STREAM_CHECK_TIMEOUT_MS)
+  let response: Response | undefined
+
+  try {
+    response = await api.stream(
+      `actions/${encodeURIComponent(instanceId)}/events`,
+      {
+        signal: controller.signal,
+        headers: {Accept: 'text/event-stream'},
+      },
+    )
+
+    return response.ok
+  } catch {
+    return false
+  } finally {
+    window.clearTimeout(timeoutId)
+    await response?.body?.cancel?.().catch(() => {})
+    controller.abort()
+  }
+}
+
+export function getActionEventStreamAvailabilityQuery(
+  api: Api,
+  instanceId: string,
+) {
+  return {
+    queryKey: ['action-event-stream-availability', instanceId],
+    staleTime: 60 * 1000,
+    queryFn: () => checkActionEventStreamAvailability(api, instanceId),
+  }
+}
+
 export function getUserQuery(api: Api, userId: string) {
   return {
     queryKey: ['users', userId],

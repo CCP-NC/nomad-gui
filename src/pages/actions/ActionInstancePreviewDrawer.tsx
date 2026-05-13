@@ -2,11 +2,13 @@ import {Box, CircularProgress, Divider, Stack, Typography} from '@mui/material'
 import {useQuery} from '@tanstack/react-query'
 
 import {
+  getActionEventStreamAvailabilityQuery,
   getActionInstanceQuery,
   getActionInstanceRefetchInterval,
 } from '../../api/queries'
 import useApi from '../../api/useApi'
 import ActionInstanceControls from '../../components/actions/ActionInstanceControls'
+import ActionEventStreamPanel from '../../components/actions/ActionEventStreamPanel'
 import ActionUserInputBanner from '../../components/actions/ActionUserInputBanner'
 import JsonDataViewer, {
   type JsonObject,
@@ -54,6 +56,10 @@ export default function ActionInstancePreviewDrawer({
       getActionInstanceRefetchInterval(
         (query.state.data as ActionResponse | undefined)?.status,
       ),
+  })
+  const {data: streamAvailable = false} = useQuery({
+    ...getActionEventStreamAvailabilityQuery(api!, instanceId || ''),
+    enabled: open && !!instanceId,
   })
   const conversationTurns = data?.signal_inputs_submitted?.length ?? 0
   const hasConversationHistory = conversationTurns > 0
@@ -130,6 +136,11 @@ export default function ActionInstancePreviewDrawer({
                 {new Date(data.updated_at).toLocaleString()}
               </Typography>
             </Stack>
+            {streamAvailable && (
+              <Box sx={{mt: 1}}>
+                <ActionEventStreamPanel action={data} />
+              </Box>
+            )}
           </Box>
 
           {data.results !== undefined && data.results !== null && (
