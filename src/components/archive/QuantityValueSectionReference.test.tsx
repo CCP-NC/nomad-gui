@@ -62,6 +62,9 @@ vi.mock('@tanstack/react-router', async () => {
   return {
     ...actual,
     useNavigate: () => navigateMock,
+    useRouter: () => ({
+      buildLocation: ({to}: {to: string}) => ({href: to}),
+    }),
   }
 })
 

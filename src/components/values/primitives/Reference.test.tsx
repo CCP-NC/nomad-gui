@@ -21,6 +21,9 @@ vi.mock('@tanstack/react-router', () => ({
     <a {...props}>{children}</a>
   ),
   useNavigate: () => vi.fn(),
+  useRouter: () => ({
+    buildLocation: ({to}: {to: string}) => ({href: to}),
+  }),
 }))
 
 vi.mock('./ReferenceSelectDialog', () => ({

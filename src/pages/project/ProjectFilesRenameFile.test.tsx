@@ -1,7 +1,8 @@
-import {render, screen} from '@testing-library/react'
+import {screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {describe, expect, it, vi} from 'vitest'
 
+import {renderWithRouter} from '../../utils/test.helper'
 import ProjectFilesRenameFile from './ProjectFilesRenameFile'
 
 const mockRenameFileMutate = vi.fn()
@@ -33,7 +34,7 @@ vi.mock('../../hooks/useEntryReferences', () => ({
 beforeEach(() => {
   vi.clearAllMocks()
 })
-const setup = () => {
+const setup = async () => {
   const baseProps = {
     rowToRename: {
       name: 'example-file.txt',
@@ -46,37 +47,40 @@ const setup = () => {
     uploadId: 'upload123',
   }
   const user = userEvent.setup()
-  return {renderResult: render(<ProjectFilesRenameFile {...baseProps} />), user}
+  const renderResult = await renderWithRouter(
+    <ProjectFilesRenameFile {...baseProps} />,
+  )
+  return {renderResult, user}
 }
 describe('ProjectFilesRenameFile', () => {
-  it('renders the dialog with correct input value', () => {
-    setup()
+  it('renders the dialog with correct input value', async () => {
+    await setup()
     expect(screen.getByRole('dialog')).toBeInTheDocument()
     expect(screen.getByDisplayValue('example-file.txt')).toBeInTheDocument()
   })
 
   it('calls onCancel when Cancel button is clicked', async () => {
-    const {user} = setup()
+    const {user} = await setup()
     await user.click(screen.getByText('Cancel'))
     expect(mockOnCancel).toHaveBeenCalledOnce()
   })
 
   it('disables Rename File button when input is empty', async () => {
-    const {user} = setup()
+    const {user} = await setup()
     const input = screen.getByDisplayValue('example-file.txt')
     await user.clear(input)
     const renameButton = screen.getByText('Rename File')
     expect(renameButton).toBeDisabled()
   })
 
-  it('disables Rename File button when input value is unchanged', () => {
-    setup()
+  it('disables Rename File button when input value is unchanged', async () => {
+    await setup()
     const renameButton = screen.getByText('Rename File')
     expect(renameButton).toBeDisabled()
   })
 
   it('calls renameFileMutation.mutate with correct arguments when Rename File button is clicked', async () => {
-    const {user} = setup()
+    const {user} = await setup()
     const input = screen.getByDisplayValue('example-file.txt')
     await user.click(input)
     await user.clear(input)
@@ -91,14 +95,14 @@ describe('ProjectFilesRenameFile', () => {
     })
   })
   it('Show the list of references', async () => {
-    setup()
+    await setup()
     expect(await screen.findByText('reference0.yaml')).toBeVisible()
     expect(await screen.findByText('reference1.yaml')).toBeVisible()
     expect(screen.getByText('reference_upload_0')).toBeVisible()
     expect(screen.getByText('reference_upload_1')).toBeVisible()
   })
-  it('should show the entry being renamed', () => {
-    setup()
+  it('should show the entry being renamed', async () => {
+    await setup()
     expect(screen.getByText('Entry being renamed')).toBeVisible()
     expect(screen.getByText('example-file.txt')).toBeVisible()
     expect(screen.getByText('upload123')).toBeVisible()

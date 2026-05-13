@@ -12,6 +12,7 @@ import {
   Link,
   Typography,
 } from '@mui/material'
+import {useRouter} from '@tanstack/react-router'
 import {useEffect, useState} from 'react'
 
 import {ActionSchema, useActionSchemas} from '../../hooks/useActions'
@@ -92,6 +93,7 @@ export default function RunActionDialog({
   initialFormData,
   uploadId,
 }: RunActionDialogProps) {
+  const router = useRouter()
   const actionFormId = 'create-action-form'
   const {data: schemas} = useActionSchemas()
   const {showSnackbar} = useSnackbar()
@@ -177,7 +179,12 @@ export default function RunActionDialog({
       <>
         Action created.{' '}
         <Link
-          href={`/actions/${result.action_instance_id}`}
+          href={
+            router.buildLocation({
+              to: '/actions/$instanceId',
+              params: {instanceId: result.action_instance_id},
+            }).href
+          }
           underline='always'
           color='inherit'
         >

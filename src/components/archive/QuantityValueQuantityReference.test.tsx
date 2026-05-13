@@ -52,6 +52,17 @@ vi.mock('../archive/useArchive', async () => {
   }
 })
 vi.mock('../../api/useApi')
+vi.mock('@tanstack/react-router', async () => {
+  const actual = await vi.importActual<typeof import('@tanstack/react-router')>(
+    '@tanstack/react-router',
+  )
+  return {
+    ...actual,
+    useRouter: () => ({
+      buildLocation: ({to}: {to: string}) => ({href: to}),
+    }),
+  }
+})
 
 function mockGraphResponse(value?: number | string) {
   const dataDefinition = {

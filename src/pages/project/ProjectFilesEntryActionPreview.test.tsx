@@ -1,6 +1,7 @@
-import {render, screen} from '@testing-library/react'
+import {screen} from '@testing-library/react'
 import {vi} from 'vitest'
 
+import {renderWithRouter} from '../../utils/test.helper'
 import ProjectFilesEntryActionPreview from './ProjectFilesEntryActionPreview'
 
 vi.mock('../../hooks/useEntryReferences', () => ({
@@ -37,8 +38,8 @@ describe('ProjectFilesEntryActionPreview', () => {
     },
   ]
 
-  it('renders null if mode is "show-entries" and entries are empty', () => {
-    render(
+  it('renders null if mode is "show-entries" and entries are empty', async () => {
+    await renderWithRouter(
       <ProjectFilesEntryActionPreview
         rows={[]}
         title='Test Title'
@@ -48,8 +49,8 @@ describe('ProjectFilesEntryActionPreview', () => {
     expect(screen.queryByText('Test Title')).toBeNull()
   })
 
-  it('renders null if mode is "show-references" and useEntryReferences returns an empty array', () => {
-    render(
+  it('renders null if mode is "show-references" and useEntryReferences returns an empty array', async () => {
+    await renderWithRouter(
       <ProjectFilesEntryActionPreview
         rows={[]}
         title='Test Title'
@@ -59,8 +60,8 @@ describe('ProjectFilesEntryActionPreview', () => {
     expect(screen.queryByText('Test Title')).toBeNull()
   })
 
-  it('renders entries when mode is "show-entries"', () => {
-    render(
+  it('renders entries when mode is "show-entries"', async () => {
+    await renderWithRouter(
       <ProjectFilesEntryActionPreview
         rows={rows}
         title='Test Title'
@@ -72,8 +73,8 @@ describe('ProjectFilesEntryActionPreview', () => {
     expect(screen.getByText('upload_1')).toBeInTheDocument()
   })
 
-  it('renders references when mode is "show-references"', () => {
-    render(
+  it('renders references when mode is "show-references"', async () => {
+    await renderWithRouter(
       <ProjectFilesEntryActionPreview
         rows={rows}
         title='Test Title'

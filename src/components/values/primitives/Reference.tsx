@@ -14,6 +14,7 @@ import {
 } from '@mui/material'
 import {useQuery} from '@tanstack/react-query'
 import {Link, useNavigate} from '@tanstack/react-router'
+import {useRouter} from '@tanstack/react-router'
 import {useCallback, useEffect, useState} from 'react'
 
 import useApi from '../../../api/useApi'
@@ -462,6 +463,7 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
   label = label || selectOptions?.entity
   const {value, onChange, onError, actions, ...textProps} = useProps(props)
   const navigate = useNavigate()
+  const router = useRouter()
   const {error} = textProps
   const editable = textProps.editable
   const [textValue, setTextValue] = useLocalState(value)
@@ -886,7 +888,7 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
                   }
               : {
                   component: 'a',
-                  href: parsedUrl,
+                  href: router.buildLocation({to: parsedUrl}).href,
                   onClick: handleOpen,
                 }
         }

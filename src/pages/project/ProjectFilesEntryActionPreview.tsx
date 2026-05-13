@@ -1,4 +1,5 @@
 import {Box, Tooltip} from '@mui/material'
+import {useRouter} from '@tanstack/react-router'
 
 import CopyToClipboard from '../../components/misc/CopyToClipboard'
 import {HelpIcon} from '../../components/misc/icons'
@@ -39,6 +40,7 @@ const ProjectFilesEntryActionPreview = ({
   tooltip,
   mode,
 }: Props) => {
+  const router = useRouter()
   const entries = rows.filter((row) => row.entry?.entry_id)
   const entryIdsToBeChecked =
     mode === 'show-references'
@@ -86,7 +88,12 @@ const ProjectFilesEntryActionPreview = ({
               <Box sx={{display: 'flex', gap: 1, alignItems: 'center'}}>
                 <Tooltip title='The persistent and globally unique identifier for the project of the entry'>
                   <a
-                    href={`/projects/${props.cell.getValue() as string}`}
+                    href={
+                      router.buildLocation({
+                        to: '/projects/$projectId',
+                        params: {projectId: props.cell.getValue() as string},
+                      }).href
+                    }
                     target='_blank'
                     rel='noreferrer'
                   >
