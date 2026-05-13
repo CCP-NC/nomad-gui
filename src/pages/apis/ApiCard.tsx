@@ -3,6 +3,7 @@ import {ApiIcon} from '../../components/misc/icons'
 import {APIEntryPoint} from '../../models/configModels'
 import {
   ApiConfigAction,
+  ApiDocumentationAction,
   ApiOpenInNewTabAction,
   ApiPinAction,
   ApiViewAction,
@@ -25,6 +26,7 @@ export default function ApiCard({api, pinned, onPin}: ApiCardProps) {
         <>
           <ApiPinAction pinned={pinned} onPin={onPin} />
           <ApiConfigAction api={api} />
+          <ApiDocumentationAction api={api} />
           <ApiOpenInNewTabAction api={api} />
           <ApiViewAction api={api} />
         </>

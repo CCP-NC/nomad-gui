@@ -1,26 +1,39 @@
 import {
-  ListItemButton,
+  ListItem,
   ListItemIcon,
   ListItemText,
   Typography,
 } from '@mui/material'
-import {Link} from '@tanstack/react-router'
+import React from 'react'
 
+import {findApiEntryPoint, useApiEntryPoints} from '../../hooks/useApiEntryPoints'
+import {
+  ApiDocumentationAction,
+  ApiOpenInNewTabAction,
+  ApiViewAction,
+} from '../../pages/apis/ApiActions'
 import {ApiIcon} from '../misc/icons'
 
 export type PinnedApiProps = {
   id: string
   title: string
   subtitle?: string
-  path: string
 }
 
 /**
- * Component for displaying a pinned API.
+ * Component for displaying a pinned API. The row itself is not clickable;
+ * launch actions are exposed as buttons (mirroring the NORTH tools design).
  */
-export default function PinnedApi({title, subtitle, path}: PinnedApiProps) {
+export default React.memo(function PinnedApi({
+  id,
+  title,
+  subtitle,
+}: PinnedApiProps) {
+  const apis = useApiEntryPoints()
+  const api = findApiEntryPoint(apis, id)
+
   return (
-    <ListItemButton component={Link} to={path} sx={{height: '100%', gap: 1.5}}>
+    <ListItem sx={{height: '100%', gap: 1.5, pr: 1}}>
       <ListItemIcon sx={{minWidth: 'auto'}}>
         <ApiIcon fontSize='small' color='primary' />
       </ListItemIcon>
@@ -48,6 +61,13 @@ export default function PinnedApi({title, subtitle, path}: PinnedApiProps) {
           {subtitle}
         </Typography>
       )}
-    </ListItemButton>
+      {api && (
+        <>
+          <ApiDocumentationAction api={api} />
+          <ApiOpenInNewTabAction api={api} />
+          <ApiViewAction api={api} />
+        </>
+      )}
+    </ListItem>
   )
-}
+})

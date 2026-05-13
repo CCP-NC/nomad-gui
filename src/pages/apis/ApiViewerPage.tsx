@@ -8,7 +8,7 @@ import Page from '../../components/page/Page'
 import {PageHeader, PageHeaderValueTitle} from '../../components/page/PageHeader'
 import useRecent from '../../components/userStorage/useUserStorageRecent'
 import config from '../../config'
-import {useInfo} from '../../hooks/useInfo'
+import {useApiEntryPoints} from '../../hooks/useApiEntryPoints'
 import {APIEntryPoint} from '../../models/configModels'
 
 function getApiUrl(prefix: string): string {
@@ -18,17 +18,17 @@ function getApiUrl(prefix: string): string {
 
 export default function ApiViewerPage() {
   const {apiId} = useParams({from: '/apis/$apiId'})
-  const info = useInfo()
+  const apis = useApiEntryPoints()
   const {add} = useRecent<RecentItemProps>('apis.recent')
 
-  const api = useMemo<APIEntryPoint | undefined>(() => {
-    const entryPoints = info?.data?.plugin_entry_points
-    if (!entryPoints) return undefined
-    return Object.values(entryPoints).find(
-      (ep: APIEntryPoint) =>
-        ep.entry_point_type === 'api' && ep.id_url_safe === apiId,
-    )
-  }, [info, apiId])
+  const api = useMemo<APIEntryPoint | undefined>(
+    () =>
+      Object.values(apis).find(
+        (ep: APIEntryPoint) =>
+          ep.entry_point_type === 'api' && ep.id_url_safe === apiId,
+      ),
+    [apis, apiId],
+  )
 
   const apiUrl = useMemo(
     () => (api?.prefix ? getApiUrl(api.prefix) : undefined),
@@ -36,12 +36,11 @@ export default function ApiViewerPage() {
   )
 
   useEffect(() => {
-    if (api) {
-      const basePath = `/apis/${apiId}`
-      add(apiId, {
-        id: apiId,
-        title: api.name || apiId,
-        path: basePath,
+    if (api?.id) {
+      add(api.id, {
+        id: api.id,
+        title: api.name || api.id,
+        path: `/apis/${apiId}`,
         lastVisited: new Date(),
       })
     }

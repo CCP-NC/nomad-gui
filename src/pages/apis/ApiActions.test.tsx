@@ -9,6 +9,7 @@ import {
 } from '../../utils/test.helper'
 import {
   ApiConfigAction,
+  ApiDocumentationAction,
   ApiOpenInNewTabAction,
   ApiPinAction,
   ApiViewAction,
@@ -103,6 +104,50 @@ describe('ApiViewAction', () => {
     await userEvent.hover(screen.getByRole('link', {name: /view/i}))
     const tip = await screen.findByRole('tooltip')
     expect(tip.textContent).toBe('Open in an embedded view')
+  })
+})
+
+describe('ApiDocumentationAction', () => {
+  const apiWithDocs: APIEntryPoint = {
+    ...defaultApi,
+    documentation_absolute_url: 'https://example.com/docs',
+  }
+
+  it('renders button when documentation_absolute_url is set', async () => {
+    await renderWithRouter(<ApiDocumentationAction api={apiWithDocs} />)
+    expect(
+      screen.getByRole('button', {name: /open documentation/i}),
+    ).toBeInTheDocument()
+  })
+
+  it('renders a disabled button when documentation_absolute_url is missing', async () => {
+    await renderWithRouter(<ApiDocumentationAction api={defaultApi} />)
+    expect(
+      screen.getByRole('button', {name: /open documentation/i}),
+    ).toBeDisabled()
+  })
+
+  it('opens documentation URL in new tab on click', async () => {
+    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
+    await renderWithRouter(<ApiDocumentationAction api={apiWithDocs} />)
+    await userEvent.click(
+      screen.getByRole('button', {name: /open documentation/i}),
+    )
+    expect(openSpy).toHaveBeenCalledWith(
+      'https://example.com/docs',
+      '_blank',
+      'noopener,noreferrer',
+    )
+    openSpy.mockRestore()
+  })
+
+  it('shows tooltip on hover', async () => {
+    await renderWithRouter(<ApiDocumentationAction api={apiWithDocs} />)
+    await userEvent.hover(
+      screen.getByRole('button', {name: /open documentation/i}),
+    )
+    const tip = await screen.findByRole('tooltip')
+    expect(tip.textContent).toBe('Open documentation')
   })
 })
 

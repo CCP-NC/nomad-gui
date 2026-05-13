@@ -1,9 +1,7 @@
-import {ApiIcon} from '../misc/icons'
-import RecentItems, {
-  RecentItem,
-  RecentItemProps,
-} from '../navigation/RecentItems'
+import {formatLastVisited} from '../navigation/common'
+import RecentItems, {RecentItemProps} from '../navigation/RecentItems'
 import useRecent from '../userStorage/useUserStorageRecent'
+import PinnedApi from './PinnedApi'
 
 /**
  * Displays recently visited APIs.
@@ -22,7 +20,11 @@ export default function RecentApis() {
       onClear={clearRecent}
       itemLabel='APIs'
       renderItem={(item) => (
-        <RecentItem icon={<ApiIcon fontSize='small' />} {...item} />
+        <PinnedApi
+          id={item.id}
+          title={item.title}
+          subtitle={formatLastVisited(item.lastVisited)}
+        />
       )}
     />
   )

@@ -8,32 +8,17 @@ import {ApiIcon} from '../../components/misc/icons'
 import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
-import {PageHeader, PageHeaderValueTitle} from '../../components/page/PageHeader'
+import {
+  PageHeader,
+  PageHeaderValueTitle,
+} from '../../components/page/PageHeader'
 import {useUserStorageEnabled} from '../../components/userStorage/useUserStorage'
 import {useUserStoragePinned} from '../../components/userStorage/useUserStoragePinned'
-import {useInfo} from '../../hooks/useInfo'
-import {APIEntryPoint} from '../../models/configModels'
+import {useApiEntryPoints} from '../../hooks/useApiEntryPoints'
 import ApisTable from './ApisTable'
 
 const ApisPage = memo(function ApisPage() {
-  const info = useInfo()
-  const data = useMemo(() => {
-    const entryPoints = info?.data?.plugin_entry_points
-    if (!entryPoints) return {}
-    return (
-      Object.values(entryPoints)
-        // We don't show the native NOMAD GUI API in the list
-        .filter(
-          (plugin: APIEntryPoint) =>
-            plugin.entry_point_type === 'api' &&
-            plugin.id != 'nomad_gui.apis:gui_api',
-        )
-        .reduce((acc: Record<string, APIEntryPoint>, plugin: APIEntryPoint) => {
-          acc[plugin.id!] = plugin
-          return acc
-        }, {})
-    )
-  }, [info])
+  const data = useApiEntryPoints()
   const storageEnabled = useUserStorageEnabled()
   const [pinnedApis, togglePinnedApi] =
     useUserStoragePinned<PinnedApiProps>('apis.pinned')

@@ -23,6 +23,7 @@ import PropTypes from 'prop-types'
 import React, {useMemo} from 'react'
 
 import {
+  ApiIcon,
   ClearIcon,
   CodeIcon,
   LockIcon,
@@ -402,7 +403,7 @@ const Query = React.memo(() => {
             tooltip: 'View API call for the query',
             maxWidth: 'lg',
             fullWidth: true,
-            icon: <CodeIcon fontSize='small' />,
+            icon: <ApiIcon fontSize='small' />,
             buttonProps: {
               size: 'small',
             },

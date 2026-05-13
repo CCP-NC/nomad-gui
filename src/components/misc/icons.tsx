@@ -4,13 +4,13 @@
 //
 // MUI icons are default-imported from their paths for efficiency, see:
 // https://v6.mui.com/material-ui/guides/minimizing-bundle-size/#option-one-use-path-imports
+import {SvgIcon, type SvgIconProps} from '@mui/material'
 import AccountCircleIcon from '@mui/icons-material/AccountCircle'
 import AccountTreeIcon from '@mui/icons-material/AccountTree'
 import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined'
 import AddIcon from '@mui/icons-material/Add'
 import AddCircleIcon from '@mui/icons-material/AddCircle'
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline'
-import ApiIcon from '@mui/icons-material/Api'
 import AppsIcon from '@mui/icons-material/Apps'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
 import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp'
@@ -22,9 +22,9 @@ import AssignmentIcon from '@mui/icons-material/Assignment'
 import AutorenewIcon from '@mui/icons-material/Autorenew'
 import BarChart from '@mui/icons-material/BarChart'
 import BoltIcon from '@mui/icons-material/Bolt'
-import BrightnessAutoIcon from '@mui/icons-material/BrightnessAuto'
 import Brightness4Icon from '@mui/icons-material/Brightness4'
 import Brightness7Icon from '@mui/icons-material/Brightness7'
+import BrightnessAutoIcon from '@mui/icons-material/BrightnessAuto'
 import BrushIcon from '@mui/icons-material/Brush'
 import CameraAltIcon from '@mui/icons-material/CameraAlt'
 import CancelIcon from '@mui/icons-material/Cancel'
@@ -144,6 +144,9 @@ import ViewListIcon from '@mui/icons-material/ViewList'
 import VisibilityIcon from '@mui/icons-material/Visibility'
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 import WarningIcon from '@mui/icons-material/Warning'
+
+import ApiIconSvg from '../../assets/icons/api-icon.svg?react'
+
 // Renamed icons (sorted)
 const ActionsIcon = BoltIcon
 const ArchiveIcon = DataObjectOutlinedIcon
@@ -200,6 +203,10 @@ const NotVisibleIcon = VisibilityOffIcon
 const VisibleIcon = VisibilityIcon
 
 // Custom icons (sorted)
+function ApiIcon(props: SvgIconProps) {
+  return <SvgIcon component={ApiIconSvg} inheritViewBox {...props} />
+}
+
 function ToggleColorModeIcon({
   modePreference = 'system',
 }: {

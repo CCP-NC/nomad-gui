@@ -10,7 +10,12 @@ import {useMemo} from 'react'
 import {PinnedApiProps} from '../../components/apis/PinnedApi'
 import {getDefaultMRTOptions} from '../../components/table/tableOptions'
 import {APIEntryPoint} from '../../models/configModels'
-import {ApiOpenInNewTabAction, ApiPinAction, ApiViewAction} from './ApiActions'
+import {
+  ApiDocumentationAction,
+  ApiOpenInNewTabAction,
+  ApiPinAction,
+  ApiViewAction,
+} from './ApiActions'
 
 export type ApisTableProps = {
   apis: APIEntryPoint[]
@@ -29,8 +34,8 @@ export function APIsTable({
   const columnHelper = useMemo(() => createMRTColumnHelper<APIEntryPoint>(), [])
   const columns = useMemo(
     () => [
-      columnHelper.accessor('name', {header: 'Label'}),
-      columnHelper.accessor('description', {header: 'Description'}),
+      columnHelper.accessor('name', {header: 'Label', size: 200, grow: false}),
+      columnHelper.accessor('description', {header: 'Description', grow: true}),
     ],
     [columnHelper],
   )
@@ -57,7 +62,7 @@ export function APIsTable({
       'mrt-row-actions': {
         header: '',
         grow: 0,
-        size: 110,
+        size: 140,
         minSize: undefined,
         maxSize: undefined,
       },
@@ -66,6 +71,7 @@ export function APIsTable({
       const isPinned = pinnedApiIds.includes(row.original.id!)
       return (
         <Box sx={{justifyContent: 'center'}}>
+          <ApiDocumentationAction api={row.original} />
           <ApiOpenInNewTabAction api={row.original} />
           <ApiViewAction api={row.original} />
           <ApiPinAction
@@ -74,7 +80,6 @@ export function APIsTable({
               togglePinnedApi({
                 id: row.original.id!,
                 title: row.original.name || row.original.id!,
-                path: `/apis/${row.original.id_url_safe!}`,
               })
             }
           />

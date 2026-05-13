@@ -3626,6 +3626,7 @@ export interface APIEntryPoint {
   description?: Description14;
   plugin_package?: PluginPackage5;
   prefix?: Prefix1;
+  documentation_absolute_url?: string
 }
 /**
  * Base model for action plugin entry points.
