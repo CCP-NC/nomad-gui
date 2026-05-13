@@ -71,6 +71,7 @@ export default function ProjectPage() {
     doi,
     processing_successful,
     processing_failed,
+    main_author,
   } = data
   const basePath = `/projects/${projectId}`
   const filesPath = `${basePath}/files`
@@ -319,7 +320,13 @@ export default function ProjectPage() {
           icon={<DescriptionOutlinedIcon />}
         />
         <PageTab href={entriesPath} label='Entries' icon={<AppIcon />} />
-        <PageTab href={settingsPath} label='Settings' icon={<SettingsIcon />} />
+        {user?.profile?.sub == main_author?.user_id && (
+          <PageTab
+            href={settingsPath}
+            label='Settings'
+            icon={<SettingsIcon />}
+          />
+        )}
       </PageTabs>
       <Outlet />
     </Page>
