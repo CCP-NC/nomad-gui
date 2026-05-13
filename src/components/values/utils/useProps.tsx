@@ -10,9 +10,16 @@ export const propsContext = createContext<unknown>({})
 export default function useProps<PropsType = unknown>(
   props?: Partial<PropsType>,
 ): PropsType {
-  const contextProps = useContext(propsContext) as PropsType
-  return {
+  const contextProps = useContext(propsContext) as PropsType & {
+    actionsPlacement?: 'edge' | 'inline'
+  }
+  const mergedProps = {
     ...contextProps,
     ...props,
-  }
+  } as PropsType & {actionsPlacement?: 'edge' | 'inline'}
+
+  return {
+    ...mergedProps,
+    actionsPlacement: mergedProps.actionsPlacement ?? 'inline',
+  } as PropsType
 }

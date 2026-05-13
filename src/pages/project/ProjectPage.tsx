@@ -232,7 +232,6 @@ export default function ProjectPage() {
       onChange={handleProjectNameInput}
       inputRef={projectNameInputRef}
       actions={projectNameActions}
-      actionsPlacement='inline'
       fullWidth
     >
       <Text
