@@ -74,31 +74,36 @@ export default defineConfig((env) => ({
   build: {
     target: 'es2022',
     outDir: 'build',
-    // This should be lowered once we have a better way to handle large chunks
     chunkSizeWarningLimit: 8000,
     rolldownOptions: {
       output: {
         codeSplitting: {
           groups: [
             {
-              name: 'rehype-prism-plus',
-              test: /[\\/]node_modules[\\/]rehype-prism-plus[\\/]/,
-            },
-            {
-              name: 'material-react-table',
-              test: /[\\/]node_modules[\\/]material-react-table[\\/]/,
-            },
-            {
-              name: 'react-pdf',
-              test: /[\\/]node_modules[\\/]react-pdf[\\/]/,
-            },
-            {
-              name: 'msw',
-              test: /[\\/]node_modules[\\/]msw[\\/]/,
-            },
-            {
-              name: 'plotly.js-dist-min',
-              test: /[\\/]node_modules[\\/]plotly.js-dist-min[\\/]/,
+              name: (id: string) => {
+                if (!/[\\/]node_modules[\\/]/.test(id)) return null
+                if (
+                  /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(
+                    id,
+                  )
+                )
+                  return 'vendor-react'
+                if (/[\\/]node_modules[\\/]@mui[\\/]/.test(id))
+                  return 'vendor-mui'
+                if (/[\\/]node_modules[\\/]@emotion[\\/]/.test(id))
+                  return 'vendor-emotion'
+                if (/[\\/]node_modules[\\/]@tanstack[\\/]/.test(id))
+                  return 'vendor-tanstack'
+                if (/[\\/]node_modules[\\/]material-react-table[\\/]/.test(id))
+                  return 'vendor-material-react-table'
+                if (
+                  /[\\/]node_modules[\\/](@lexical[\\/]|lexical[\\/])/.test(id)
+                )
+                  return 'vendor-lexical'
+                if (/[\\/]node_modules[\\/]d3(-[^\\/]+)?[\\/]/.test(id))
+                  return 'vendor-d3'
+                return null
+              },
             },
           ],
         },
