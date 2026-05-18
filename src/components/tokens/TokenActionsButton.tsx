@@ -121,6 +121,7 @@ export default function TokenActionsButton({
           <span>
             <IconButton
               size='small'
+              aria-label='Rotate token'
               onClick={(event: MouseEvent<HTMLButtonElement>) => {
                 event.stopPropagation()
                 setPendingAction('rotate')
@@ -135,6 +136,7 @@ export default function TokenActionsButton({
           <span>
             <IconButton
               size='small'
+              aria-label='Revoke token'
               onClick={(event: MouseEvent<HTMLButtonElement>) => {
                 event.stopPropagation()
                 setPendingAction('revoke')
