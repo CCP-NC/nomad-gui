@@ -26,6 +26,11 @@ vi.mock('@tanstack/react-router', () => ({
   }),
 }))
 
+vi.mock('../../project/SelectFileFromProjectDialog', () => {
+  return {
+    default: () => <div>SelectFileFromProjectDialog</div>,
+  }
+})
 vi.mock('./ReferenceSelectDialog', () => ({
   default: ({onSelect}: {onSelect: (path: string) => void}) => (
     <button

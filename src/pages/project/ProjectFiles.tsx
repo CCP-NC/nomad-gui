@@ -283,8 +283,15 @@ function ProjectFilesInner() {
   )
 }
 export default function ProjectFiles() {
+  const {projectId, _splat} = projectFilesRoute.useParams()
+  const search = projectFilesRoute.useSearch()
   return (
-    <FilesTreeProvider>
+    <FilesTreeProvider
+      projectId={projectId}
+      path={_splat || ''}
+      mode='navigation'
+      search={search}
+    >
       <ProjectFilesInner />
     </FilesTreeProvider>
   )

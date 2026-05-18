@@ -16,10 +16,12 @@ import {
   GraphResponse,
   UploadResponse,
 } from '../../models/graphResponseModels'
-import {Route as projectFilesRoute} from '../../routes/projects/$projectId/files/$'
+import {ProjectFilesSearch} from '../../routes/projects/$projectId/files/$'
 import TreeContext, {
   FilePagination,
   FileTreeItem,
+  FileTreeMode,
+  FileTreeSelectedFile,
   NodeType,
 } from './FilesTreeContext'
 
@@ -138,20 +140,36 @@ function processNode(
 
   return [item]
 }
-const FilesTreeProvider = ({children}: PropsWithChildren) => {
+type FilesTreeProviderProps = PropsWithChildren<{
+  projectId: string
+  // Current path to be able to auto expand the tree on navigation. It is expected to be in the format of "folder1/folder2"
+  path?: string
+  search?: ProjectFilesSearch
+  mode?: FileTreeMode
+  // Initial selected file path
+  initialFilePath?: string
+}>
+const FilesTreeProvider = ({
+  children,
+  projectId,
+  path = '',
+  search = {},
+  mode = 'navigation',
+  initialFilePath,
+}: FilesTreeProviderProps) => {
   'use no memo'
 
   const api = useApi()
   const DEFAULT_PAGE_SIZE = 20
-  const {projectId, _splat} = projectFilesRoute.useParams()
   const theme = useTheme()
   const isMobileSmall = useMediaQuery(theme.breakpoints.down('sm'))
   const isMobileMedium = useMediaQuery(theme.breakpoints.between('sm', 'md'))
+  const [selectedFile, setSelectedFile] = useState<FileTreeSelectedFile>(
+    initialFilePath || null,
+  )
   const isMobile = isMobileSmall || isMobileMedium
   const [isTreeOpen, setIsTreeOpen] = useState(!isMobile)
   const queryClient = useQueryClient()
-  const path = _splat || ''
-  const search = projectFilesRoute.useSearch()
   const sections = path ? path.split('/').filter(Boolean) : []
 
   const defaultOpenItems = sections.map((_, index) =>
@@ -160,7 +178,7 @@ const FilesTreeProvider = ({children}: PropsWithChildren) => {
   const [expandedItems, setExpandedItems] = useState<string[]>(defaultOpenItems)
   const baseQuery = useMemo(
     () => ({
-      ...getProjectFilesQuery(api!, projectId, path, search, 'full-tree'),
+      ...getProjectFilesQuery(api!, projectId, path, search, 'full-tree', true),
       // Overwrite the select function to get the full tree instead of the just the currrent item
       select: (data: GraphResponse) => {
         const files = (data?.uploads?.[projectId] as UploadResponse).files!
@@ -180,18 +198,27 @@ const FilesTreeProvider = ({children}: PropsWithChildren) => {
       `/projects/${projectId}/files`,
     ),
   )
+  const setInternalStateFromResponse = useCallback(
+    (queryResponse: DirectoryResponse | FileResponse) => {
+      setItems(
+        convertDirectoryToTreeView(
+          queryResponse as DirectoryResponse,
+          `/projects/${projectId}/files`,
+        ),
+      )
+      setRootPagination(
+        (queryResponse as DirectoryResponse)?.m_response?.pagination,
+      )
+    },
+    [setRootPagination, setItems, projectId],
+  )
   const reloadFilesTree = useCallback(async () => {
     const response = await queryClient.fetchQuery(baseQuery)
     const newFiles = baseQuery.select(response)
-    setItems(
-      convertDirectoryToTreeView(
-        newFiles as DirectoryResponse,
-        `/projects/${projectId}/files`,
-      ),
-    )
+    setInternalStateFromResponse(newFiles)
     setExpandedItems(defaultOpenItems)
-    setRootPagination((newFiles as DirectoryResponse).m_response?.pagination)
-  }, [projectId, defaultOpenItems, baseQuery, queryClient])
+  }, [defaultOpenItems, baseQuery, queryClient, setInternalStateFromResponse])
+
   const insertChildren = useCallback(
     (
       targetPath: string,
@@ -256,6 +283,10 @@ const FilesTreeProvider = ({children}: PropsWithChildren) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path])
+  useEffect(() => {
+    // Update the items when the data changes, for example after a file is uploaded or deleted
+    setInternalStateFromResponse(data as DirectoryResponse)
+  }, [data, setInternalStateFromResponse])
   return (
     <TreeContext.Provider
       value={{
@@ -263,7 +294,7 @@ const FilesTreeProvider = ({children}: PropsWithChildren) => {
         loadFolderChildren,
         expandedItems,
         items,
-        selectedItem: path,
+        selectedItem: mode === 'navigation' ? path : selectedFile || '',
         rootPagination,
         reloadFilesTree,
         isTreeOpen,
@@ -271,6 +302,9 @@ const FilesTreeProvider = ({children}: PropsWithChildren) => {
         isDrawerMode: isMobile,
         isMobileMedium,
         isMobileSmall,
+        mode,
+        selectedFile,
+        setSelectedFile,
       }}
     >
       {children}

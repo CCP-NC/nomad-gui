@@ -1,9 +1,9 @@
 import {act, fireEvent, render, screen, waitFor} from '@testing-library/react'
 import {describe, expect, it, vi} from 'vitest'
 
-import {createSelectMock} from './Reference.helper'
-import FileReference from './FileReference'
 import {ApiError} from '../../../api/ApiProvider'
+import FileReference from './FileReference'
+import {createSelectMock} from './Reference.helper'
 
 const mockNavigate = vi.fn()
 vi.mock('@tanstack/react-router', async () => ({
@@ -35,9 +35,16 @@ vi.mock('@tanstack/react-router', async () => ({
 const mockUploadFiles = vi.fn().mockResolvedValue({})
 vi.mock('../../../api/mutations', () => ({
   useFileUpload: (projectId: string, rawFileUrl: string) => ({
-    mutateAsync: (args: unknown) => mockUploadFiles(projectId, rawFileUrl, args),
+    mutateAsync: (args: unknown) =>
+      mockUploadFiles(projectId, rawFileUrl, args),
   }),
 }))
+
+vi.mock('../../project/SelectFileFromProjectDialog', () => {
+  return {
+    default: () => <div>SelectFileFromProjectDialog</div>,
+  }
+})
 
 const mockShowSnackbar = vi.fn()
 vi.mock('../../snackbar/useSnackbar', () => ({
@@ -64,12 +71,7 @@ describe('FileReference', () => {
 
   it('uploads to raw/ when the mainfile is in the upload root', async () => {
     mockMainfilePath = 'entry.archive.json'
-    render(
-      <FileReference
-        editable
-        value={testValue}
-      />,
-    )
+    render(<FileReference editable value={testValue} />)
 
     const file = new File(['test'], 'newFile.png', {type: 'image/png'})
     const dropzone = screen.getByRole('textbox').parentElement?.parentElement
@@ -98,24 +100,15 @@ describe('FileReference', () => {
   })
 
   it('hides select action button', () => {
-    render(
-      <FileReference
-        editable
-        value={testValue}
-      />,
-    )
-    expect(screen.queryByRole('button', {name: 'Select'})).not.toBeInTheDocument()
+    render(<FileReference editable value={testValue} />)
+    expect(
+      screen.queryByRole('button', {name: 'Select'}),
+    ).not.toBeInTheDocument()
   })
 
   it('uploads a file on drop to the correct relative path', async () => {
     const handleChange = vi.fn()
-    render(
-      <FileReference
-        editable
-        value={testValue}
-        onChange={handleChange}
-      />,
-    )
+    render(<FileReference editable value={testValue} onChange={handleChange} />)
 
     const file = new File(['test'], 'newFile.png', {type: 'image/png'})
     const dropzone = screen.getByRole('textbox').parentElement?.parentElement
@@ -151,12 +144,7 @@ describe('FileReference', () => {
     )
     mockUploadFiles.mockRejectedValueOnce(error)
 
-    render(
-      <FileReference
-        editable
-        value={testValue}
-      />,
-    )
+    render(<FileReference editable value={testValue} />)
 
     const file = new File(['test'], 'existingFile.png', {type: 'image/png'})
     const dropzone = screen.getByRole('textbox').parentElement?.parentElement
@@ -193,17 +181,12 @@ describe('FileReference', () => {
   it.each([
     ['./value', '/projects/testProjectId/files/./value'],
     ['/value', '/projects/testProjectId/files/value'],
-  ])(
-    'shows the full-page link for %s when opened',
-    (path, expectedHref) => {
-      render(
-        <FileReference value={path} editable />,
-      )
-      act(() => fireEvent.click(screen.getByRole('button', {name: 'Open'})))
-      expect(screen.getByRole('link', {name: 'Open full page'})).toHaveAttribute(
-        'href',
-        expectedHref,
-      )
-    },
-  )
+  ])('shows the full-page link for %s when opened', (path, expectedHref) => {
+    render(<FileReference value={path} editable />)
+    act(() => fireEvent.click(screen.getByRole('button', {name: 'Open'})))
+    expect(screen.getByRole('link', {name: 'Open full page'})).toHaveAttribute(
+      'href',
+      expectedHref,
+    )
+  })
 })

@@ -4,7 +4,6 @@
 //
 // MUI icons are default-imported from their paths for efficiency, see:
 // https://v6.mui.com/material-ui/guides/minimizing-bundle-size/#option-one-use-path-imports
-import {SvgIcon, type SvgIconProps} from '@mui/material'
 import AccountCircleIcon from '@mui/icons-material/AccountCircle'
 import AccountTreeIcon from '@mui/icons-material/AccountTree'
 import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined'
@@ -54,6 +53,7 @@ import EditIcon from '@mui/icons-material/Edit'
 import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import FileCopyIcon from '@mui/icons-material/FileCopy'
+import FileOpenIcon from '@mui/icons-material/FileOpen'
 import FilterListIcon from '@mui/icons-material/FilterList'
 import FirstPageIcon from '@mui/icons-material/FirstPage'
 import FolderIcon from '@mui/icons-material/Folder'
@@ -114,9 +114,9 @@ import PanToolIcon from '@mui/icons-material/PanTool'
 import PersonIcon from '@mui/icons-material/Person'
 import PieChartIcon from '@mui/icons-material/PieChart'
 import PlayArrowIcon from '@mui/icons-material/PlayArrow'
+import PolylineIcon from '@mui/icons-material/Polyline'
 import PrivacyTipIcon from '@mui/icons-material/PrivacyTip'
 import PublicIcon from '@mui/icons-material/Public'
-import PolylineIcon from '@mui/icons-material/Polyline'
 import PublishIcon from '@mui/icons-material/Publish'
 import PushPinIcon from '@mui/icons-material/PushPin'
 import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined'
@@ -144,7 +144,9 @@ import ViewListIcon from '@mui/icons-material/ViewList'
 import VisibilityIcon from '@mui/icons-material/Visibility'
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 import WarningIcon from '@mui/icons-material/Warning'
+import {SvgIcon, type SvgIconProps} from '@mui/material'
 
+// Custom icons
 import ApiIconSvg from '../../assets/icons/api-icon.svg?react'
 
 // Renamed icons (sorted)
@@ -376,4 +378,5 @@ export {
   ViewListIcon,
   VisibleIcon,
   WarningIcon,
+  FileOpenIcon,
 }

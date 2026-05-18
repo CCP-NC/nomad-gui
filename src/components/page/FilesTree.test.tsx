@@ -5,7 +5,12 @@ import React, {ComponentProps} from 'react'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
 import FilesTree from './FilesTree'
-import TreeContext, {FilePagination, FileTreeItem} from './FilesTreeContext'
+import TreeContext, {
+  FilePagination,
+  FileTreeItem,
+  FileTreeMode,
+  FileTreeSelectedFile,
+} from './FilesTreeContext'
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({children, to, onClick, ...rest}: ComponentProps<typeof Link>) => (
@@ -52,15 +57,20 @@ interface ContextOverrides {
   loadFolderChildren?: ReturnType<typeof vi.fn>
   setExpandedItems?: ReturnType<typeof vi.fn>
   reloadFilesTree?: ReturnType<typeof vi.fn>
+  mode?: FileTreeMode
+  selectedFile?: FileTreeSelectedFile
+  setSelectedFile?: ReturnType<typeof vi.fn>
 }
 
 type TreeContextProps = ComponentProps<typeof TreeContext.Provider>['value']
+
 function renderWithContext(overrides: ContextOverrides = {}) {
   const loadFolderChildren =
     overrides.loadFolderChildren ?? vi.fn().mockResolvedValue(undefined)
   const setExpandedItems = overrides.setExpandedItems ?? vi.fn()
   const reloadFilesTree =
     overrides.reloadFilesTree ?? vi.fn().mockResolvedValue(undefined)
+  const setSelectedFile = overrides.setSelectedFile ?? vi.fn()
 
   const contextValue = {
     items: overrides.items ?? [],
@@ -75,6 +85,9 @@ function renderWithContext(overrides: ContextOverrides = {}) {
     isMobileSmall: false,
     isTreeOpen: true,
     setIsTreeOpen: () => {},
+    mode: overrides.mode ?? 'navigation',
+    selectedFile: overrides.selectedFile ?? null,
+    setSelectedFile,
   }
 
   const result = render(
@@ -83,7 +96,13 @@ function renderWithContext(overrides: ContextOverrides = {}) {
     </TreeContext.Provider>,
   )
 
-  return {...result, loadFolderChildren, setExpandedItems, reloadFilesTree}
+  return {
+    ...result,
+    loadFolderChildren,
+    setExpandedItems,
+    reloadFilesTree,
+    setSelectedFile,
+  }
 }
 
 describe('FilesTree', () => {
@@ -119,12 +138,58 @@ describe('FilesTree', () => {
       expect(screen.getByText('index.ts')).toBeInTheDocument()
     })
 
-    it('renders a link with correct href for file items', () => {
+    it('renders a link with correct href for file items in navigation mode', () => {
       renderWithContext({
         items: [makeFile('notes.txt', 'notes.txt')],
+        mode: 'navigation',
       })
       const link = screen.getByRole('link', {name: /notes\.txt/i})
       expect(link).toHaveAttribute('href', '/projects/proj1/files/notes.txt')
+    })
+
+    it('does NOT render a link for file items in single-file-select mode', () => {
+      renderWithContext({
+        items: [makeFile('notes.txt', 'notes.txt')],
+        mode: 'single-file-select',
+      })
+      expect(
+        screen.queryByRole('link', {name: /notes\.txt/i}),
+      ).not.toBeInTheDocument()
+      expect(screen.getByText('notes.txt')).toBeInTheDocument()
+    })
+    it('renders new files when props change (simulating a file upload)', () => {
+      const {rerender} = renderWithContext({
+        items: [makeFile('old-file.txt', 'old-file.txt')],
+      })
+      expect(screen.getByText('old-file.txt')).toBeInTheDocument()
+
+      // Simulate a file upload by changing the items prop
+      rerender(
+        <TreeContext.Provider
+          value={{
+            items: [makeFile('new-file.txt', 'new-file.txt')],
+            expandedItems: [],
+            selectedItem: '',
+            rootPagination: undefined,
+            loadFolderChildren: vi.fn(),
+            setExpandedItems: vi.fn(),
+            reloadFilesTree: vi.fn(),
+            setIsTreeOpen: vi.fn(),
+            isDrawerMode: false,
+            isMobileMedium: false,
+            isMobileSmall: false,
+            isTreeOpen: true,
+            mode: 'navigation',
+            selectedFile: null,
+            setSelectedFile: vi.fn(),
+          }}
+        >
+          <FilesTree />
+        </TreeContext.Provider>,
+      )
+
+      expect(screen.getByText('new-file.txt')).toBeInTheDocument()
+      expect(screen.queryByText('old-file.txt')).not.toBeInTheDocument()
     })
   })
 
@@ -347,7 +412,7 @@ describe('FilesTree', () => {
     })
   })
 
-  describe('navigation', () => {
+  describe('navigation mode', () => {
     it('triggers loadFolderChildren when a directory link is clicked', async () => {
       const user = userEvent.setup()
       const loadFolderChildren = vi.fn().mockResolvedValue(undefined)
@@ -356,6 +421,7 @@ describe('FilesTree', () => {
         items: [makeDir('reports', 'reports')],
         expandedItems: [],
         loadFolderChildren,
+        mode: 'navigation',
       })
 
       const link = screen.getByRole('link', {name: /reports/i})
@@ -364,6 +430,91 @@ describe('FilesTree', () => {
       await waitFor(() => {
         expect(loadFolderChildren).toHaveBeenCalledWith('reports', 1)
       })
+    })
+
+    it('renders file items as links in navigation mode', () => {
+      renderWithContext({
+        items: [makeFile('readme.md', 'readme.md')],
+        mode: 'navigation',
+      })
+      expect(
+        screen.getByRole('link', {name: /readme\.md/i}),
+      ).toBeInTheDocument()
+    })
+  })
+
+  describe('single-file-select mode', () => {
+    it('calls setSelectedFile when a file is clicked', async () => {
+      const user = userEvent.setup()
+      const setSelectedFile = vi.fn()
+
+      renderWithContext({
+        items: [makeFile('report.pdf', 'report.pdf')],
+        mode: 'single-file-select',
+        setSelectedFile,
+      })
+
+      await user.click(screen.getByText('report.pdf'))
+
+      expect(setSelectedFile).toHaveBeenCalledWith('report.pdf')
+    })
+
+    it('does NOT call setSelectedFile when a directory is clicked and load its children', async () => {
+      const user = userEvent.setup()
+      const setSelectedFile = vi.fn()
+      const loadFolderChildren = vi.fn().mockResolvedValue(undefined)
+
+      renderWithContext({
+        items: [makeDir('docs', 'docs')],
+        expandedItems: [],
+        mode: 'single-file-select',
+        setSelectedFile,
+        loadFolderChildren,
+      })
+
+      await user.click(screen.getByText('docs'))
+
+      expect(setSelectedFile).not.toHaveBeenCalled()
+      expect(loadFolderChildren).toHaveBeenCalledWith('docs', 1)
+    })
+
+    it('toggles directory expansion when clicking on a directory in single-file-select mode', async () => {
+      const user = userEvent.setup()
+      const setExpandedItems = vi.fn((updater) => updater([]))
+      const loadFolderChildren = vi.fn().mockResolvedValue(undefined)
+
+      renderWithContext({
+        items: [makeDir('docs', 'docs')],
+        expandedItems: [],
+        mode: 'single-file-select',
+        setExpandedItems,
+        loadFolderChildren,
+      })
+
+      await user.click(screen.getByText('docs'))
+
+      expect(setExpandedItems).toHaveBeenCalled()
+    })
+
+    it('reflects the selectedFile as the selectedItem in single-file-select mode', () => {
+      renderWithContext({
+        items: [makeFile('a.txt', 'a.txt'), makeFile('b.txt', 'b.txt')],
+        mode: 'single-file-select',
+        selectedItem: 'a.txt',
+        selectedFile: 'a.txt',
+      })
+
+      // The tree should mark "a.txt" as selected
+      expect(screen.getByText('a.txt')).toBeInTheDocument()
+      expect(screen.getByText('b.txt')).toBeInTheDocument()
+      expect(screen.getByText('a.txt').closest('li')).toHaveAttribute(
+        'aria-selected',
+        'true',
+      )
+      expect(screen.getByText('b.txt').closest('li')).toHaveAttribute(
+        'aria-selected',
+        'false',
+      )
     })
   })
 

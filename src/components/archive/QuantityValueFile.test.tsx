@@ -45,6 +45,11 @@ vi.mock('../../api/mutations', () => ({
     mutateAsync: vi.fn(),
   }),
 }))
+vi.mock('../project/SelectFileFromProjectDialog', () => {
+  return {
+    default: () => <div>SelectFileFromProjectDialog</div>,
+  }
+})
 
 const defaultQuantity: Omit<Quantity, 'type'> = {
   m_def: quantityMDef,

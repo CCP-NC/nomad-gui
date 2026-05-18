@@ -19,7 +19,7 @@ import {
   useTreeItem2,
 } from '@mui/x-tree-view'
 import {Link} from '@tanstack/react-router'
-import React, {ReactNode, forwardRef, useCallback, useState} from 'react'
+import React, {forwardRef, useCallback, useState} from 'react'
 
 import {
   DirectoryIcon,
@@ -37,17 +37,19 @@ import useFilesTree from './useFilesTree'
 const TreeItemLabel = forwardRef<
   HTMLAnchorElement,
   {
-    href?: string
-    icon?: ReactNode
-    label: string
-    endIcon?: ReactNode
+    item: FileTreeItem
     onNavigateCallback?: () => Promise<void>
+    handleExpandleToogle?: () => Promise<void>
   }
 >(function TreeItemLabel(
-  {href, icon, label, endIcon, onNavigateCallback},
+  {onNavigateCallback, item, handleExpandleToogle},
   ref,
 ) {
   'use no memo'
+
+  const {href, m_is, label} = item
+  const {mode, setSelectedFile} = useFilesTree()
+  const icon = m_is == 'File' ? <FileIcon /> : <DirectoryIcon />
 
   const content = (
     <Box
@@ -58,6 +60,18 @@ const TreeItemLabel = forwardRef<
         py: 0.25,
         width: '100%',
       }}
+      onClick={
+        mode === 'single-file-select'
+          ? async () => {
+              if (m_is === 'File') {
+                setSelectedFile(item.id)
+              } else {
+                // Toggle folder expansion when clicking on it in single file select mode
+                await handleExpandleToogle?.()
+              }
+            }
+          : undefined
+      }
     >
       {icon && (
         <Box
@@ -75,23 +89,10 @@ const TreeItemLabel = forwardRef<
       <Box component='span' sx={{flexGrow: 1}}>
         {label}
       </Box>
-      {endIcon && (
-        <Box
-          component='span'
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            color: 'action.active',
-            '& svg': {fontSize: '1rem'},
-          }}
-        >
-          {endIcon}
-        </Box>
-      )}
     </Box>
   )
 
-  if (href) {
+  if (href && mode === 'navigation') {
     return (
       <Box
         component={Link}
@@ -294,11 +295,11 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
             </>
           )}
           <TreeItemLabel
-            href={item.href}
-            icon={item.m_is == 'File' ? <FileIcon /> : <DirectoryIcon />}
-            label={item.label}
+            item={item}
+            handleExpandleToogle={handleExpandToggle}
             onNavigateCallback={
               // This will load the children when user navigates
+              // only happens when mode = "navigation"
               async () => {
                 if (item.m_is === 'File' && isDrawerMode) {
                   setIsTreeOpen(false)
@@ -475,3 +476,4 @@ const FilesTree = () => {
 }
 
 export default FilesTree
+export {FilesTreeInner}

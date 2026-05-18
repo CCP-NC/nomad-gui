@@ -22,6 +22,8 @@ type FileTreeItem = TreeViewBaseItem<{
   isEmpty?: boolean // Will be set to true when we try to fetch a folder content and it is empty
   pagination?: FilePagination
 }>
+type FileTreeMode = 'navigation' | 'single-file-select'
+type FileTreeSelectedFile = string | null
 type TreeContextType = {
   setExpandedItems: Dispatch<SetStateAction<string[]>>
   loadFolderChildren: (
@@ -39,8 +41,17 @@ type TreeContextType = {
   isDrawerMode: boolean
   isMobileSmall: boolean
   isMobileMedium: boolean
+  mode: FileTreeMode
+  selectedFile: FileTreeSelectedFile
+  setSelectedFile: Dispatch<SetStateAction<FileTreeSelectedFile>>
 }
 // Create a context with a default value
 const TreeContext = createContext<TreeContextType | null>(null)
 export default TreeContext
-export type {NodeType, FilePagination, FileTreeItem}
+export type {
+  NodeType,
+  FilePagination,
+  FileTreeItem,
+  FileTreeMode,
+  FileTreeSelectedFile,
+}

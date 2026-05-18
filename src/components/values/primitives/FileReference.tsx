@@ -6,9 +6,10 @@ import {useDropzone} from 'react-dropzone'
 import {useFileUpload} from '../../../api/mutations'
 import useEntry from '../../../pages/entry/EntryContext'
 import FilePreview from '../../fileviewer/FilePreview'
-import {ManageIcon} from '../../misc/icons'
+import {FileOpenIcon, ManageIcon} from '../../misc/icons'
 import {FileSelectOptions} from '../../navigation/useSelect'
 import PageDrawer from '../../page/PageDrawer'
+import SelectFileFromProjectDialog from '../../project/SelectFileFromProjectDialog'
 import OpenFullPageLink from '../../routing/OpenFullPageLink'
 import {getRawFileUrl} from '../../routing/utils'
 import {useSnackbar} from '../../snackbar/useSnackbar'
@@ -35,6 +36,7 @@ export default function FileReference({
   const {projectId} = useParams({strict: false})
   const {index} = useEntry()
   const [previewOpen, setPreviewOpen] = useState(false)
+  const [selectFileDialogOpen, setSelectFileDialogOpen] = useState(false)
   const [previewValue, setPreviewValue] = useState<string | undefined>()
   const {showSnackbar} = useSnackbar()
   const fullWidth = resolvedReferenceProps.fullWidth ?? true
@@ -109,14 +111,24 @@ export default function FileReference({
     disabled: !resolvedReferenceProps.editable,
   })
 
-  const uploadButton = resolvedReferenceProps.editable && (
-    <IconButton
-      size='small'
-      onClick={open}
-      title='Upload file (click or drop file)'
-    >
-      <ManageIcon />
-    </IconButton>
+  const fieldActions = resolvedReferenceProps.editable && (
+    <>
+      <IconButton
+        size='small'
+        title='Select a file from the project'
+        onClick={() => setSelectFileDialogOpen(true)}
+      >
+        <FileOpenIcon />
+      </IconButton>
+
+      <IconButton
+        size='small'
+        onClick={open}
+        title='Upload file (click or drop file)'
+      >
+        <ManageIcon />
+      </IconButton>
+    </>
   )
 
   const handleOpen = useCallback(
@@ -131,7 +143,8 @@ export default function FileReference({
     setPreviewOpen(false)
   }, [])
 
-  const fileValue = previewValue || (resolvedReferenceProps.value as string) || ''
+  const fileValue =
+    previewValue || (resolvedReferenceProps.value as string) || ''
 
   // Clean value by removing leading slashes effectively so getRawFileUrl evaluates correctly
   const cleanValue = fileValue.replace(/^\/+/, '')
@@ -172,8 +185,19 @@ export default function FileReference({
         selectOptions={selectOptions}
         initialPath={initialPath}
         onOpen={handleOpen}
-        actions={uploadButton}
+        actions={fieldActions}
       />
+      {projectId && (
+        <SelectFileFromProjectDialog
+          open={selectFileDialogOpen}
+          setOpen={setSelectFileDialogOpen}
+          initialFilePath={resolvedReferenceProps.value as string}
+          projectId={projectId}
+          onAccept={(filePath) => {
+            resolvedReferenceProps.onChange?.(filePath)
+          }}
+        />
+      )}
       <PageDrawer
         open={previewOpen}
         onClose={handleClose}
