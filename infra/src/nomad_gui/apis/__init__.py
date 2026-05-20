@@ -5,10 +5,12 @@ import re
 import hashlib
 import shutil
 import json
+import tempfile
 
 from fastapi import FastAPI, Request
 from fastapi.responses import PlainTextResponse, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
+from filelock import FileLock
 from starlette.datastructures import Headers
 from starlette.staticfiles import (
     StaticFiles as StarletteStaticFiles,
@@ -21,6 +23,55 @@ from nomad.config import config
 def is_quoted(value: str) -> bool:
     """Returns whether the given string is surrounded by quotes."""
     return len(value) >= 2 and value[0] == '"' and value[-1] == '"'
+
+
+def prepare_gui_runtime_files(static_folder: str, run_gui_folder: str, root_path: str):
+    """Prepare runtime GUI files once per root path, guarded by a file lock."""
+    run_folder = os.path.dirname(run_gui_folder)
+    os.makedirs(run_folder, exist_ok=True)
+
+    lock_path = os.path.join(run_folder, 'gui.prepare.lock')
+    stamp_path = os.path.join(run_folder, 'gui.prepare.stamp')
+    stamp_value = root_path
+
+    with FileLock(lock_path):
+        if os.path.isdir(run_gui_folder) and os.path.isfile(stamp_path):
+            with open(stamp_path, 'rt') as f:
+                if f.read().strip() == stamp_value:
+                    return
+
+        temp_parent = tempfile.mkdtemp(prefix='gui-prep-', dir=run_folder)
+        staged_gui_folder = os.path.join(temp_parent, 'gui')
+        try:
+            shutil.copytree(static_folder, staged_gui_folder)
+
+            # Here we replace the placeholder `/prefix-to-replace` with
+            # the actual paths that comes from the deployment configuration.
+            source_file_globs = [
+                '**/*.json',
+                '**/*.html',
+                '**/*.js',
+                '**/*.js.map',
+                '**/*.css',
+            ]
+            for source_file_glob in source_file_globs:
+                source_files = glob.glob(
+                    os.path.join(staged_gui_folder, source_file_glob),
+                    recursive=True,
+                )
+                for source_file in source_files:
+                    with open(source_file, 'rt') as f:
+                        file_data = f.read()
+                    file_data = file_data.replace('/prefix-to-replace', root_path)
+                    with open(source_file, 'wt') as f:
+                        f.write(file_data)
+
+            shutil.rmtree(run_gui_folder, ignore_errors=True)
+            os.replace(staged_gui_folder, run_gui_folder)
+            with open(stamp_path, 'wt') as f:
+                f.write(stamp_value)
+        finally:
+            shutil.rmtree(temp_parent, ignore_errors=True)
 
 
 def generate_config():
@@ -246,31 +297,11 @@ class GUIAPIEntryPoint(APIEntryPoint):
         )
 
         run_gui_folder = os.path.join(config.fs.working_directory, 'run', 'gui')
-        if not os.path.exists(run_gui_folder):
-            os.makedirs(run_gui_folder)
-
-        shutil.rmtree(run_gui_folder, ignore_errors=True)
-        shutil.copytree(static_folder, run_gui_folder, dirs_exist_ok=True)
-
-        # Here we replace the placeholder `/prefix-to-replace` with the actual paths that
-        # comes from the deployment configuration.
-        source_file_globs = [
-            '**/*.json',
-            '**/*.html',
-            '**/*.js',
-            '**/*.js.map',
-            '**/*.css',
-        ]
-        for source_file_glob in source_file_globs:
-            source_files = glob.glob(
-                os.path.join(run_gui_folder, source_file_glob), recursive=True
-            )
-            for source_file in source_files:
-                with open(source_file, 'rt') as f:
-                    file_data = f.read()
-                file_data = file_data.replace('/prefix-to-replace', root_path)
-                with open(source_file, 'wt') as f:
-                    f.write(file_data)
+        prepare_gui_runtime_files(
+            static_folder=static_folder,
+            run_gui_folder=run_gui_folder,
+            root_path=root_path,
+        )
 
         # Create the app and mount the static files
         app = FastAPI(

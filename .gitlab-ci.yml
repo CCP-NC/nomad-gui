@@ -201,6 +201,12 @@ e2e_tests:
           done
           echo "Keycloak is ready."
 
+          echo "Initializing NOMAD infrastructure ..."
+          python - <<'PY'
+          from nomad import infrastructure
+          infrastructure.setup()
+          PY
+
           echo "All dependencies ready, starting backend ..."
           exec python -m nomad.cli admin run appworker \
             --fastapi-workers ${FASTAPI_WORKERS} \
