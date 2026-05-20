@@ -88,11 +88,14 @@ export const SearchResults = React.memo<SearchResultsProps>(
     const apiQuery = useApiQuery()
     const [selected, setSelected] = useState<Set<string> | 'all'>(new Set())
 
-    const shownColumns = useMemo(
+    const columnVisibility = useMemo(
       () =>
-        columns
-          ?.filter((column) => column.selected)
-          .map((column) => column.search_quantity) || [],
+        columns?.reduce<Record<string, boolean>>((acc, column) => {
+          if (column.search_quantity) {
+            acc[column.search_quantity] = !!column.selected
+          }
+          return acc
+        }, {}) || {},
       [columns],
     )
 
@@ -148,67 +151,62 @@ export const SearchResults = React.memo<SearchResultsProps>(
     const tableColumns = useMemo((): ColumnDef<EntryResponse>[] => {
       if (!columns) return []
 
-      const baseColumns = columns
-        .filter((column) => shownColumns.includes(column.search_quantity))
-        .map((column): ColumnDef<EntryResponse> => {
-          const accessorKey = column.search_quantity
-          const isNested = accessorKey?.includes('.')
-          return {
-            id: column.search_quantity,
-            ...(isNested
-              ? {
-                  accessorFn: (row: EntryResponse) => {
-                    if (!accessorKey) return undefined
+      const baseColumns = columns.map((column): ColumnDef<EntryResponse> => {
+        const accessorKey = column.search_quantity
+        const isNested = accessorKey?.includes('.')
+        return {
+          id: column.search_quantity,
+          ...(isNested
+            ? {
+                accessorFn: (row: EntryResponse) => {
+                  if (!accessorKey) return undefined
 
-                    return accessorKey
-                      .split('.')
-                      .reduce((acc: unknown, part) => {
-                        if (part.includes('[*]')) {
-                          const arrayKey = part.replace('[*]', '')
-                          return Array.isArray(
-                            (acc as Record<string, unknown>)?.[arrayKey],
-                          )
-                            ? (
-                                (acc as Record<string, unknown>)[
-                                  arrayKey
-                                ] as Array<Record<string, unknown>>
-                              )?.[0]
-                            : undefined
-                        }
-                        if (acc && typeof acc === 'object' && part in acc) {
-                          return (acc as Record<string, unknown>)[part]
-                        }
-                        return undefined
-                      }, row)
-                  },
-                }
-              : {
-                  accessorKey: accessorKey,
-                }),
-            header:
-              column.label || column.title || column.search_quantity || '',
-            size: column.size || 150,
-            minSize: column.minSize || 50,
-            maxSize: column.maxSize || 250,
-            grow: !column.size,
-            Cell: ({
-              cell,
-              row,
-            }: {
-              cell: MRT_Cell<EntryResponse>
-              row: MRT_Row<EntryResponse>
-            }) => {
-              if (column.render) {
-                return column.render(row.original)
+                  return accessorKey.split('.').reduce((acc: unknown, part) => {
+                    if (part.includes('[*]')) {
+                      const arrayKey = part.replace('[*]', '')
+                      return Array.isArray(
+                        (acc as Record<string, unknown>)?.[arrayKey],
+                      )
+                        ? (
+                            (acc as Record<string, unknown>)[arrayKey] as Array<
+                              Record<string, unknown>
+                            >
+                          )?.[0]
+                        : undefined
+                    }
+                    if (acc && typeof acc === 'object' && part in acc) {
+                      return (acc as Record<string, unknown>)[part]
+                    }
+                    return undefined
+                  }, row)
+                },
               }
-              const value = cell.getValue()
-              return value !== null && value !== undefined ? (
-                <Text value={String(value)} />
-              ) : null
-            },
-            enableSorting: column.sortable !== false,
-          }
-        })
+            : {
+                accessorKey: accessorKey,
+              }),
+          header: column.label || column.title || column.search_quantity || '',
+          size: column.size || 150,
+          minSize: column.minSize || 50,
+          maxSize: column.maxSize || 250,
+          grow: !column.size,
+          Cell: ({
+            cell,
+            row,
+          }: {
+            cell: MRT_Cell<EntryResponse>
+            row: MRT_Row<EntryResponse>
+          }) => {
+            if (column.render) {
+              return column.render(row.original)
+            }
+            const value = cell.getValue()
+            return value !== null && value !== undefined ? (
+              <Text value={String(value)} />
+            ) : null
+          },
+          enableSorting: column.sortable !== false,
+        }
+      })
 
       if (rows?.actions?.enabled && Object.keys(actionDefinitions).length > 0) {
         baseColumns.push({
@@ -233,7 +231,7 @@ export const SearchResults = React.memo<SearchResultsProps>(
       }
 
       return baseColumns
-    }, [columns, shownColumns, rows?.actions?.enabled, actionDefinitions])
+    }, [columns, rows?.actions?.enabled, actionDefinitions])
 
     const toolbarSelectActions = useCallback(() => {
       if (!noAction) {
@@ -290,6 +288,7 @@ export const SearchResults = React.memo<SearchResultsProps>(
           }
           initialState={{
             density: 'compact',
+            columnVisibility,
             sorting: pagination?.order_by
               ? [{id: pagination.order_by, desc: pagination.order === 'desc'}]
               : [],
