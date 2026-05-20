@@ -21,10 +21,10 @@ import {hsl} from 'chroma-js'
 import {get, isEqual, isNil, range} from 'lodash-es'
 import {
   ColormakerRegistry,
-  Stage,
   Structure as NGLStructure,
   StructureComponent as NGLStructureComponent,
   RepresentationElement,
+  Stage,
   Vector3,
 } from 'ngl'
 import React, {
@@ -39,13 +39,13 @@ import {useResizeDetector} from 'react-resize-detector'
 import * as THREE from 'three'
 
 import useApi from '../../api/useApi'
-import {wrapModes} from '../../components/buttons/wrapModes'
 import {withErrorHandler} from '../../legacy/components/ErrorHandler'
 import StructureBase from '../../legacy/components/visualization/StructureBase'
 import StructureBuilder from '../../legacy/components/visualization/StructureBuilder'
 import {elementData} from '../../legacy/elementData'
 import {useAsyncError} from '../../legacy/hooks'
 import {download, parseNomadUrl, scale} from '../../legacy/utils'
+import {wrapModes} from '../buttons/wrapModes'
 
 type Atoms = {
   positions: number[][]
@@ -141,8 +141,11 @@ const Structure = React.memo<StructureProps>(
   }) => {
     const topologyMap = topologyMapProp as TopologyMap | undefined
     const theme = useTheme()
-    const {height, width, ref: canvasParentRef} =
-      useResizeDetector<HTMLDivElement>()
+    const {
+      height,
+      width,
+      ref: canvasParentRef,
+    } = useResizeDetector<HTMLDivElement>()
     const [species, setSpecies] = useState<SpeciesDisplay[] | undefined>()
     const [loading, setLoading] = useState<boolean>(true)
     const [prompt, setPrompt] = useState<string | undefined>()
@@ -374,10 +377,7 @@ const Structure = React.memo<StructureProps>(
     useEffect(() => {
       setStageTheme(stageRef.current ?? undefined, theme)
       setCellTheme(componentRef.current?.unitCell, theme)
-      setLatticeConstantsTheme(
-        componentRef.current?.latticeConstants,
-        theme,
-      )
+      setLatticeConstantsTheme(componentRef.current?.latticeConstants, theme)
     }, [theme])
 
     /**
@@ -503,7 +503,6 @@ const Structure = React.memo<StructureProps>(
 
           structureBuilder.finalize()
           structure.finalizeAtoms()
-
           ;(atomMap as unknown as {species: SpeciesMap}).species = speciesMap
           component = (await stageRef.current!.addComponentFromObject(
             structure,
@@ -606,10 +605,9 @@ const Structure = React.memo<StructureProps>(
             const isMonomer = structuralType === 'monomer'
             const isMolecule = structuralType === 'molecule'
             const indices: number[] = top.indices
-              ? (
-                  isMolecule || isMonomer
-                    ? (top.indices as number[][])[0]
-                    : (top.indices as number[] | number[][])
+              ? (isMolecule || isMonomer
+                  ? (top.indices as number[][])[0]
+                  : (top.indices as number[] | number[][])
                 ).flat()
               : range(top.n_atoms ?? 0)
             const sele = top.indices ? `@${indices.join(',')}` : 'all'
@@ -806,7 +804,14 @@ const Structure = React.memo<StructureProps>(
       setLoading(false)
       // We don't want this effect to react to 'showCell' or 'showBonds',
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selected, system, ready, handleShowCell, handleShowLatticeConstants, handleReset])
+    }, [
+      selected,
+      system,
+      ready,
+      handleShowCell,
+      handleShowLatticeConstants,
+      handleReset,
+    ])
 
     return (
       <StructureBase
@@ -835,7 +840,9 @@ const Structure = React.memo<StructureProps>(
         prompt={prompt}
         // File download is disabled for older archives where system has indices but
         // does not have atoms_ref filled.
-        disableFileDownload={!isNil(system?.indices) && isNil(system?.atoms_ref)}
+        disableFileDownload={
+          !isNil(system?.indices) && isNil(system?.atoms_ref)
+        }
         sizeLimit={sizeLimit}
         entryId={entryId}
         path={selected}
@@ -1160,7 +1167,11 @@ function createLatticeConstants(
       ? opt.stroke.width
       : opt.gamma.stroke.width,
   )
-  const angleLabels: string[] = [opt.gamma.label, opt.alpha.label, opt.beta.label]
+  const angleLabels: string[] = [
+    opt.gamma.label,
+    opt.alpha.label,
+    opt.beta.label,
+  ]
   const axisLabels: (string | THREE.Object3D)[] = [
     opt.a.label,
     opt.b.label,
@@ -1186,35 +1197,23 @@ function createLatticeConstants(
   axisFontSizes.push(opt.c.size === undefined ? opt.size : opt.c.size)
   const strokeColors: string[] = []
   strokeColors.push(
-    opt.a?.stroke?.color === undefined
-      ? opt.stroke.color
-      : opt.a.stroke.color,
+    opt.a?.stroke?.color === undefined ? opt.stroke.color : opt.a.stroke.color,
   )
   strokeColors.push(
-    opt.b?.stroke?.color === undefined
-      ? opt.stroke.color
-      : opt.b.stroke.color,
+    opt.b?.stroke?.color === undefined ? opt.stroke.color : opt.b.stroke.color,
   )
   strokeColors.push(
-    opt.c?.stroke?.color === undefined
-      ? opt.stroke.color
-      : opt.c.stroke.color,
+    opt.c?.stroke?.color === undefined ? opt.stroke.color : opt.c.stroke.color,
   )
   const strokeWidths: number[] = []
   strokeWidths.push(
-    opt.a?.stroke?.width === undefined
-      ? opt.stroke.width
-      : opt.a.stroke.width,
+    opt.a?.stroke?.width === undefined ? opt.stroke.width : opt.a.stroke.width,
   )
   strokeWidths.push(
-    opt.b?.stroke?.width === undefined
-      ? opt.stroke.width
-      : opt.b.stroke.width,
+    opt.b?.stroke?.width === undefined ? opt.stroke.width : opt.b.stroke.width,
   )
   strokeWidths.push(
-    opt.c?.stroke?.width === undefined
-      ? opt.stroke.width
-      : opt.c.stroke.width,
+    opt.c?.stroke?.width === undefined ? opt.stroke.width : opt.c.stroke.width,
   )
   const angleFonts: string[] = []
   angleFonts.push(opt.alpha.font === undefined ? opt.font : opt.alpha.font)
@@ -1396,8 +1395,9 @@ function createLatticeConstants(
       // Then rotate the arc along it's x axis so that the xy-plane
       // coincides with the plane defined by the the two basis vectors
       // that define the plane.
-      const verticesArray = (arcGeometry.attributes.position as THREE.BufferAttribute)
-        .array as Float32Array
+      const verticesArray = (
+        arcGeometry.attributes.position as THREE.BufferAttribute
+      ).array as Float32Array
       const nVertices = verticesArray.length / 3
       const lastArcPointLocal = new THREE.Vector3().fromArray(
         verticesArray as unknown as number[],
@@ -1709,14 +1709,14 @@ function getCenterOfPositions(
   return center
 }
 
-const schemeId = ColormakerRegistry.addScheme(
-  function (this: {atomColor?: (atom: unknown) => number}) {
-    this.atomColor = function (atom) {
-      const a = atom as {atomMap: {species: SpeciesMap}; element: string}
-      return a.atomMap.species[a.element].color
-    }
-  } as unknown as Parameters<typeof ColormakerRegistry.addScheme>[0],
-)
+const schemeId = ColormakerRegistry.addScheme(function (this: {
+  atomColor?: (atom: unknown) => number
+}) {
+  this.atomColor = function (atom) {
+    const a = atom as {atomMap: {species: SpeciesMap}; element: string}
+    return a.atomMap.species[a.element].color
+  }
+} as unknown as Parameters<typeof ColormakerRegistry.addScheme>[0])
 
 /**
  * Creates a palette of distinct colors.
@@ -1735,50 +1735,246 @@ function palette(count: number): string[] {
 }
 
 const ELEMENT_COLORS: Record<string, number> = {
-  H: 0xffffff, HE: 0xd9ffff, LI: 0xcc80ff, BE: 0xc2ff00, B: 0xffb5b5,
-  C: 0x909090, N: 0x3050f8, O: 0xff0d0d, F: 0x90e050, NE: 0xb3e3f5,
-  NA: 0xab5cf2, MG: 0x8aff00, AL: 0xbfa6a6, SI: 0xf0c8a0, P: 0xff8000,
-  S: 0xffff30, CL: 0x1ff01f, AR: 0x80d1e3, K: 0x8f40d4, CA: 0x3dff00,
-  SC: 0xe6e6e6, TI: 0xbfc2c7, V: 0xa6a6ab, CR: 0x8a99c7, MN: 0x9c7ac7,
-  FE: 0xe06633, CO: 0xf090a0, NI: 0x50d050, CU: 0xc88033, ZN: 0x7d80b0,
-  GA: 0xc28f8f, GE: 0x668f8f, AS: 0xbd80e3, SE: 0xffa100, BR: 0xa62929,
-  KR: 0x5cb8d1, RB: 0x702eb0, SR: 0x00ff00, Y: 0x94ffff, ZR: 0x94e0e0,
-  NB: 0x73c2c9, MO: 0x54b5b5, TC: 0x3b9e9e, RU: 0x248f8f, RH: 0x0a7d8c,
-  PD: 0x006985, AG: 0xc0c0c0, CD: 0xffd98f, IN: 0xa67573, SN: 0x668080,
-  SB: 0x9e63b5, TE: 0xd47a00, I: 0x940094, XE: 0x940094, CS: 0x57178f,
-  BA: 0x00c900, LA: 0x70d4ff, CE: 0xffffc7, PR: 0xd9ffc7, ND: 0xc7ffc7,
-  PM: 0xa3ffc7, SM: 0x8fffc7, EU: 0x61ffc7, GD: 0x45ffc7, TB: 0x30ffc7,
-  DY: 0x1fffc7, HO: 0x00ff9c, ER: 0x00e675, TM: 0x00d452, YB: 0x00bf38,
-  LU: 0x00ab24, HF: 0x4dc2ff, TA: 0x4da6ff, W: 0x2194d6, RE: 0x267dab,
-  OS: 0x266696, IR: 0x175487, PT: 0xd0d0e0, AU: 0xffd123, HG: 0xb8b8d0,
-  TL: 0xa6544d, PB: 0x575961, BI: 0x9e4fb5, PO: 0xab5c00, AT: 0x754f45,
-  RN: 0x428296, FR: 0x420066, RA: 0x007d00, AC: 0x70abfa, TH: 0x00baff,
-  PA: 0x00a1ff, U: 0x008fff, NP: 0x0080ff, PU: 0x006bff, AM: 0x545cf2,
-  CM: 0x785ce3, BK: 0x8a4fe3, CF: 0xa136d4, ES: 0xb31fd4, FM: 0xb31fba,
-  MD: 0xb30da6, NO: 0xbd0d87, LR: 0xc70066, RF: 0xcc0059, DB: 0xd1004f,
-  SG: 0xd90045, BH: 0xe00038, HS: 0xe6002e, MT: 0xeb0026, DS: 0xffffff,
-  RG: 0xffffff, CN: 0xffffff, UUT: 0xffffff, FL: 0xffffff, UUP: 0xffffff,
-  LV: 0xffffff, UUH: 0xffffff, D: 0xffffc0, T: 0xffffa0,
+  H: 0xffffff,
+  HE: 0xd9ffff,
+  LI: 0xcc80ff,
+  BE: 0xc2ff00,
+  B: 0xffb5b5,
+  C: 0x909090,
+  N: 0x3050f8,
+  O: 0xff0d0d,
+  F: 0x90e050,
+  NE: 0xb3e3f5,
+  NA: 0xab5cf2,
+  MG: 0x8aff00,
+  AL: 0xbfa6a6,
+  SI: 0xf0c8a0,
+  P: 0xff8000,
+  S: 0xffff30,
+  CL: 0x1ff01f,
+  AR: 0x80d1e3,
+  K: 0x8f40d4,
+  CA: 0x3dff00,
+  SC: 0xe6e6e6,
+  TI: 0xbfc2c7,
+  V: 0xa6a6ab,
+  CR: 0x8a99c7,
+  MN: 0x9c7ac7,
+  FE: 0xe06633,
+  CO: 0xf090a0,
+  NI: 0x50d050,
+  CU: 0xc88033,
+  ZN: 0x7d80b0,
+  GA: 0xc28f8f,
+  GE: 0x668f8f,
+  AS: 0xbd80e3,
+  SE: 0xffa100,
+  BR: 0xa62929,
+  KR: 0x5cb8d1,
+  RB: 0x702eb0,
+  SR: 0x00ff00,
+  Y: 0x94ffff,
+  ZR: 0x94e0e0,
+  NB: 0x73c2c9,
+  MO: 0x54b5b5,
+  TC: 0x3b9e9e,
+  RU: 0x248f8f,
+  RH: 0x0a7d8c,
+  PD: 0x006985,
+  AG: 0xc0c0c0,
+  CD: 0xffd98f,
+  IN: 0xa67573,
+  SN: 0x668080,
+  SB: 0x9e63b5,
+  TE: 0xd47a00,
+  I: 0x940094,
+  XE: 0x940094,
+  CS: 0x57178f,
+  BA: 0x00c900,
+  LA: 0x70d4ff,
+  CE: 0xffffc7,
+  PR: 0xd9ffc7,
+  ND: 0xc7ffc7,
+  PM: 0xa3ffc7,
+  SM: 0x8fffc7,
+  EU: 0x61ffc7,
+  GD: 0x45ffc7,
+  TB: 0x30ffc7,
+  DY: 0x1fffc7,
+  HO: 0x00ff9c,
+  ER: 0x00e675,
+  TM: 0x00d452,
+  YB: 0x00bf38,
+  LU: 0x00ab24,
+  HF: 0x4dc2ff,
+  TA: 0x4da6ff,
+  W: 0x2194d6,
+  RE: 0x267dab,
+  OS: 0x266696,
+  IR: 0x175487,
+  PT: 0xd0d0e0,
+  AU: 0xffd123,
+  HG: 0xb8b8d0,
+  TL: 0xa6544d,
+  PB: 0x575961,
+  BI: 0x9e4fb5,
+  PO: 0xab5c00,
+  AT: 0x754f45,
+  RN: 0x428296,
+  FR: 0x420066,
+  RA: 0x007d00,
+  AC: 0x70abfa,
+  TH: 0x00baff,
+  PA: 0x00a1ff,
+  U: 0x008fff,
+  NP: 0x0080ff,
+  PU: 0x006bff,
+  AM: 0x545cf2,
+  CM: 0x785ce3,
+  BK: 0x8a4fe3,
+  CF: 0xa136d4,
+  ES: 0xb31fd4,
+  FM: 0xb31fba,
+  MD: 0xb30da6,
+  NO: 0xbd0d87,
+  LR: 0xc70066,
+  RF: 0xcc0059,
+  DB: 0xd1004f,
+  SG: 0xd90045,
+  BH: 0xe00038,
+  HS: 0xe6002e,
+  MT: 0xeb0026,
+  DS: 0xffffff,
+  RG: 0xffffff,
+  CN: 0xffffff,
+  UUT: 0xffffff,
+  FL: 0xffffff,
+  UUP: 0xffffff,
+  LV: 0xffffff,
+  UUH: 0xffffff,
+  D: 0xffffc0,
+  T: 0xffffa0,
 }
 
 const VDW_RADII: Record<number, number> = {
-  1: 1.1, 2: 1.4, 3: 1.81, 4: 1.53, 5: 1.92, 6: 1.7, 7: 1.55, 8: 1.52,
-  9: 1.47, 10: 1.54, 11: 2.27, 12: 1.73, 13: 1.84, 14: 2.1, 15: 1.8,
-  16: 1.8, 17: 1.75, 18: 1.88, 19: 2.75, 20: 2.31, 21: 2.3, 22: 2.15,
-  23: 2.05, 24: 2.05, 25: 2.05, 26: 2.05, 27: 2.0, 28: 2.0, 29: 2.0,
-  30: 2.1, 31: 1.87, 32: 2.11, 33: 1.85, 34: 1.9, 35: 1.83, 36: 2.02,
-  37: 3.03, 38: 2.49, 39: 2.4, 40: 2.3, 41: 2.15, 42: 2.1, 43: 2.05,
-  44: 2.05, 45: 2.0, 46: 2.05, 47: 2.1, 48: 2.2, 49: 2.2, 50: 1.93,
-  51: 2.17, 52: 2.06, 53: 1.98, 54: 2.16, 55: 3.43, 56: 2.68, 57: 2.5,
-  58: 2.48, 59: 2.47, 60: 2.45, 61: 2.43, 62: 2.42, 63: 2.4, 64: 2.38,
-  65: 2.37, 66: 2.35, 67: 2.33, 68: 2.32, 69: 2.3, 70: 2.28, 71: 2.27,
-  72: 2.25, 73: 2.2, 74: 2.1, 75: 2.05, 76: 2.0, 77: 2.0, 78: 2.05,
-  79: 2.1, 80: 2.05, 81: 1.96, 82: 2.02, 83: 2.07, 84: 1.97, 85: 2.02,
-  86: 2.2, 87: 3.48, 88: 2.83, 89: 2.0, 90: 2.4, 91: 2.0, 92: 2.3,
-  93: 2.0, 94: 2.0, 95: 2.0, 96: 2.0, 97: 2.0, 98: 2.0, 99: 2.0,
-  100: 2.0, 101: 2.0, 102: 2.0, 103: 2.0, 104: 2.0, 105: 2.0, 106: 2.0,
-  107: 2.0, 108: 2.0, 109: 2.0, 110: 2.0, 111: 2.0, 112: 2.0, 113: 2.0,
-  114: 2.0, 115: 2.0, 116: 2.0, 117: 2.0, 118: 2.0,
+  1: 1.1,
+  2: 1.4,
+  3: 1.81,
+  4: 1.53,
+  5: 1.92,
+  6: 1.7,
+  7: 1.55,
+  8: 1.52,
+  9: 1.47,
+  10: 1.54,
+  11: 2.27,
+  12: 1.73,
+  13: 1.84,
+  14: 2.1,
+  15: 1.8,
+  16: 1.8,
+  17: 1.75,
+  18: 1.88,
+  19: 2.75,
+  20: 2.31,
+  21: 2.3,
+  22: 2.15,
+  23: 2.05,
+  24: 2.05,
+  25: 2.05,
+  26: 2.05,
+  27: 2.0,
+  28: 2.0,
+  29: 2.0,
+  30: 2.1,
+  31: 1.87,
+  32: 2.11,
+  33: 1.85,
+  34: 1.9,
+  35: 1.83,
+  36: 2.02,
+  37: 3.03,
+  38: 2.49,
+  39: 2.4,
+  40: 2.3,
+  41: 2.15,
+  42: 2.1,
+  43: 2.05,
+  44: 2.05,
+  45: 2.0,
+  46: 2.05,
+  47: 2.1,
+  48: 2.2,
+  49: 2.2,
+  50: 1.93,
+  51: 2.17,
+  52: 2.06,
+  53: 1.98,
+  54: 2.16,
+  55: 3.43,
+  56: 2.68,
+  57: 2.5,
+  58: 2.48,
+  59: 2.47,
+  60: 2.45,
+  61: 2.43,
+  62: 2.42,
+  63: 2.4,
+  64: 2.38,
+  65: 2.37,
+  66: 2.35,
+  67: 2.33,
+  68: 2.32,
+  69: 2.3,
+  70: 2.28,
+  71: 2.27,
+  72: 2.25,
+  73: 2.2,
+  74: 2.1,
+  75: 2.05,
+  76: 2.0,
+  77: 2.0,
+  78: 2.05,
+  79: 2.1,
+  80: 2.05,
+  81: 1.96,
+  82: 2.02,
+  83: 2.07,
+  84: 1.97,
+  85: 2.02,
+  86: 2.2,
+  87: 3.48,
+  88: 2.83,
+  89: 2.0,
+  90: 2.4,
+  91: 2.0,
+  92: 2.3,
+  93: 2.0,
+  94: 2.0,
+  95: 2.0,
+  96: 2.0,
+  97: 2.0,
+  98: 2.0,
+  99: 2.0,
+  100: 2.0,
+  101: 2.0,
+  102: 2.0,
+  103: 2.0,
+  104: 2.0,
+  105: 2.0,
+  106: 2.0,
+  107: 2.0,
+  108: 2.0,
+  109: 2.0,
+  110: 2.0,
+  111: 2.0,
+  112: 2.0,
+  113: 2.0,
+  114: 2.0,
+  115: 2.0,
+  116: 2.0,
+  117: 2.0,
+  118: 2.0,
 }
 
 /**
@@ -1820,8 +2016,7 @@ function getSpeciesMap(
   atoms.positions.forEach((_, i) => {
     // Attempt to get atomicNumber first from `atoms.species`,
     // then fall back to `atomParameters[i].atom_number`.
-    const atomicNumber =
-      atoms.species?.[i] || atomParameters?.[i]?.atom_number
+    const atomicNumber = atoms.species?.[i] || atomParameters?.[i]?.atom_number
 
     let speciesId: string
     if (atomicNumber) {

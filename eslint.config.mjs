@@ -118,7 +118,8 @@ export default defineConfig([
       'src/components/values/primitives/ReferenceSelectDialog.tsx',
       'src/components/values/primitives/ReferenceSelectDialogContent.tsx',
       'src/components/search/SearchContext.tsx',
-      'src/components/editor/Structure.tsx',
+      'src/components/visualization/Structure.tsx',
+      'src/components/visualization/BrillouinZone.tsx',
       'src/recoilShim.ts',
     ],
     rules: {

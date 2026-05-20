@@ -337,7 +337,7 @@ export default function RichTableEditor({
   return (
     <TableContainer component={Paper}>
       <Table>
-        <TableHead sx={{backgroundColor: 'background.highlight'}}>
+        <TableHead>
           <TableRow>
             {columns.map((column, colIndex) => {
               const {displayUnit, unit, label} = column.props || {}

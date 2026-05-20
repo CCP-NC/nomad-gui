@@ -6,11 +6,11 @@ import React, {ReactNode, memo, useCallback, useMemo, useState} from 'react'
 
 import QuantityEditor from '../../components/editor/QuantityEditor'
 import Floatable from '../../legacy/components/visualization/Floatable'
-import Structure from './Structure'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import useEntry from '../../pages/entry/EntryContext'
 import {useArchiveProperty} from '../archive/useArchive'
 import {AbstractItem} from '../layout/Layout'
+import Structure from '../visualization/Structure'
 
 type Tab =
   | 'Composition'

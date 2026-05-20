@@ -1,8 +1,10 @@
-import BrillouinZone from '../../legacy/components/visualization/BrillouinZone'
 import {resolveInternalRef} from '../../legacy/utils'
 import {Archive} from '../../models/archive'
 import {useArchiveProperty} from '../archive/useArchive'
 import {AbstractItem, LayoutItem} from '../layout/Layout'
+import BrillouinZone, {
+  BrillouinZoneData,
+} from '../visualization/BrillouinZone'
 import {BandStructureElectronicData} from './BandStructureViewer'
 
 export type BrillouinZone = AbstractItem & {
@@ -22,7 +24,7 @@ export default function BrillouinZoneViewer({layout}: {layout: LayoutItem}) {
     '\\.\\./(?:entries|upload/archive|uploads.+?archive)/(.+?)(?:/archive#|#)(.+)'
 
   // Resolve band structure data
-  let data: boolean | unknown = false
+  let data: BrillouinZoneData | false = false
   if (archive) {
     const bsReferences = []
     if (bzType === 'electronic') {
@@ -69,17 +71,13 @@ export default function BrillouinZoneViewer({layout}: {layout: LayoutItem}) {
           data = {
             reciprocal_cell: reciprocal_cell,
             segment: d.segment,
-          }
+          } as BrillouinZoneData
         }
       }
       // eslint-disable-next-line no-empty
     } catch {}
   }
 
-  return (
-    <BrillouinZone
-      /* @ts-expect-error TS cannot figure out the props because it comes from a legacy JS code */
-      data={data}
-    />
-  )
+  return <BrillouinZone data={data} />
+
 }
