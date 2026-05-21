@@ -1313,7 +1313,7 @@ const Graph: React.FC<GraphProps> = React.memo(
           .on('click', (event: MouseEvent, d: GraphNode) => {
             event.stopPropagation()
             if (!d.path) return
-            const base = `/uploads/${d.uploadId}/entries/${d.entryId}`
+            const base = `/projects/${d.uploadId}/entries/${d.entryId}`
             const path =
               isWorkflow(d) || isRoot(d)
                 ? base

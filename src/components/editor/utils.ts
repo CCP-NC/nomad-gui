@@ -421,19 +421,16 @@ export function addRequest(layout: LayoutItem) {
         inputs: {
           m_request: {
             directive: 'resolved',
-            depth: 5,
           },
         },
         outputs: {
           m_request: {
             directive: 'resolved',
-            depth: 5,
           },
         },
         tasks: {
           m_request: {
             directive: 'resolved',
-            depth: 5,
           },
         },
       },
