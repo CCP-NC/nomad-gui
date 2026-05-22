@@ -1,20 +1,11 @@
-import {
-  Checkbox,
-  Divider,
-  FormControlLabel,
-  FormGroup,
-  ListItemIcon,
-  ListItemText,
-  MenuItem,
-} from '@mui/material'
-import {Link, useNavigate} from '@tanstack/react-router'
+import {Checkbox, FormControlLabel, FormGroup} from '@mui/material'
+import {useNavigate} from '@tanstack/react-router'
 import {MRT_ShowHideColumnsButton} from 'material-react-table'
 import React, {useCallback, useMemo, useState} from 'react'
 
 import ProcessStatus from '../../components/misc/ProcessStatus'
 import SearchField from '../../components/misc/SearchField'
 import UploadStatus from '../../components/misc/UploadStatus'
-import {CopyIcon, EditIcon} from '../../components/misc/icons'
 import {PageActions} from '../../components/page/PageActions'
 import {PinnedProjectProps} from '../../components/projects/PinnedProject'
 import {useSearchState} from '../../components/routing/useSearch'
@@ -29,13 +20,10 @@ import useAuth from '../../hooks/useAuth'
 import {useUserGroups} from '../../hooks/useUserGroups'
 import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
 import {ProjectsSearch} from '../../routes/projects'
-import PlaceholderAction from '../../utils/PlaceholderAction'
 import {getPermissions} from '../../utils/permissions'
 import DeleteMultipleProjectsDialog from './DeleteMultipleProjectsDialog'
-import DeleteProjectAction from './DeleteProjectAction'
 import {ProjectPinAction} from './ProjectPinAction'
 import ProjectsTableToolbarSelectActions from './ProjectsTableSelectToolbarActions'
-import ProjectsTableToolbarActions from './ProjectsTableToolbarActions'
 
 export type ProjectsResponse = {
   data: ProjectResponse[]
@@ -157,49 +145,6 @@ export default React.memo(function ProjectsTable({
     [pinnedProjectIds, togglePinnedProject],
   )
 
-  const rowContextMenuItems = useCallback(
-    (row: ProjectResponse) => [
-      <MenuItem key='open' component={Link} to={row.upload_id}>
-        <ListItemIcon />
-        <ListItemText>Open</ListItemText>
-      </MenuItem>,
-      <Divider key='divider' />,
-      <PlaceholderAction
-        component={MenuItem}
-        description={
-          <div>
-            This will open a dialog and allow to rename a project. It will also
-            check if the project can be safely renamed without breaking any
-            references.
-          </div>
-        }
-        key='edit'
-      >
-        <ListItemIcon>
-          <EditIcon fontSize='small' />
-        </ListItemIcon>
-        <ListItemText>Rename</ListItemText>
-      </PlaceholderAction>,
-      <PlaceholderAction
-        component={MenuItem}
-        description={
-          <div>
-            This will open a dialog and allow to copy the project under a new
-            title.
-          </div>
-        }
-        key='edit'
-      >
-        <ListItemIcon>
-          <CopyIcon fontSize='small' />
-        </ListItemIcon>
-        <ListItemText>Copy</ListItemText>
-      </PlaceholderAction>,
-      <DeleteProjectAction project={row} key='delete' />,
-    ],
-    [],
-  )
-
   return (
     <>
       <DeleteMultipleProjectsDialog
@@ -223,7 +168,6 @@ export default React.memo(function ProjectsTable({
         data={data.data as ProjectResponse[]}
         pagination={data.pagination as Pagination}
         rowActions={rowActions}
-        rowContextMenuItems={rowContextMenuItems}
         stackedToolbarContent={false}
         enableInternalShowHideColumnsButton={false}
         toolbarCustomActions={(table) => {
@@ -240,7 +184,6 @@ export default React.memo(function ProjectsTable({
               />
             </FormGroup>
           )
-          const toolbarIcons = <ProjectsTableToolbarActions table={table} />
           return (
             <PageActions
               disableMargin
@@ -263,7 +206,6 @@ export default React.memo(function ProjectsTable({
                 ),
                 right: (
                   <>
-                    {toolbarIcons}
                     <MRT_ShowHideColumnsButton table={table} />
                   </>
                 ),

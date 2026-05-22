@@ -34,7 +34,6 @@ import DropZone from '../../components/upload/DropZone'
 import UploadDialog from '../../components/upload/UploadDialog'
 import {isOverwriteConflictError} from '../../components/upload/uploadErrors'
 import {DirectoryResponse, FileResponse} from '../../models/graphResponseModels'
-import {PlaceholderDialog} from '../../utils/PlaceholderAction'
 import {ENV} from '../../utils/env'
 import {approxInteger} from '../../utils/utils'
 import {DirectoryResponseWithName, FileResponseWithName} from './ProjectFiles'
@@ -54,22 +53,10 @@ type ProjectFilesTableProps = {
 }
 
 function MoveAction() {
-  const [open, setOpen] = useState(false)
+  const [, setOpen] = useState(false)
   const handleSelect = useCallback(() => setOpen(true), [setOpen])
-  const handleClose = useCallback(() => setOpen(false), [setOpen])
   return (
     <>
-      <PlaceholderDialog
-        open={open}
-        onClose={handleClose}
-        description={
-          <div>
-            This will move the file or directory to the selected destination.
-            The action will only be performed after confirmation and checking if
-            the files can be safely renamed without breaking references.
-          </div>
-        }
-      />
       <ProjectFilesSelectDialog
         component={MenuItem}
         title='Move'
