@@ -34,6 +34,7 @@ import {ReactNode, useCallback, useEffect, useMemo, useState} from 'react'
 import {parseFromValuesOrFunc} from '../../utils/utils'
 import {MoreVertIcon} from '../misc/icons'
 import Text from '../values/primitives/Text'
+import {RowLink, useRowNavigation} from './useRowNavigation'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function format<TData extends Record<string, any>>({
@@ -88,6 +89,13 @@ export type TableProps<TData extends BaseTableData> = {
   pagePaginationMode?: 'legacy' | 'mrt'
   /** Called when a row is clicked. */
   onRowClick?: (data: TData) => void
+  /**
+   * Returns a TanStack Router navigation target for a row. When set, rows act
+   * as links: plain click navigates within the SPA while ctrl/cmd/shift+click
+   * and middle-click open the target in a new tab. Takes precedence over
+   * `onRowClick`.
+   */
+  getRowLink?: (data: TData) => RowLink | undefined
   /**
    * If defined, rows are disabled if the function returns true. Disabled
    * rows cannot be clicked and their context menu is disabled.
@@ -173,6 +181,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
   rowContextMenuItems,
   rowActions,
   onRowClick,
+  getRowLink,
   entityLabel,
   noDataMessage,
   getRowId,
@@ -202,6 +211,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
   const manualFiltering = globalSearch?.manual ?? false
 
   const theme = useTheme()
+  const buildRowNavigation = useRowNavigation()
   const enhancedColumns = useMemo(() => {
     return columns.map((column) => {
       const originalColumn = format(column)
@@ -674,24 +684,29 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
         maxWidth: 'initial',
       },
     },
-    muiTableBodyRowProps: ({row}) => ({
-      onClick:
-        onRowClick && !isDisabledRow(row.original)
-          ? () => onRowClick(row.original)
-          : undefined,
-      sx: {
-        '&>.MuiTableCell-root': {
-          color: (theme) =>
-            isDisabledRow(row.original)
-              ? theme.palette.action.disabled
-              : 'inherit',
+    muiTableBodyRowProps: ({row}) => {
+      const disabled = isDisabledRow(row.original)
+      const link = !disabled ? getRowLink?.(row.original) : undefined
+      const navHandlers = link ? buildRowNavigation(link) : undefined
+      const clickable = !disabled && (link || onRowClick)
+      return {
+        ...(navHandlers ??
+          (onRowClick && !disabled
+            ? {onClick: () => onRowClick(row.original)}
+            : {})),
+        sx: {
+          '&>.MuiTableCell-root': {
+            color: (theme) =>
+              isDisabledRow(row.original)
+                ? theme.palette.action.disabled
+                : 'inherit',
+          },
+          cursor: clickable ? 'pointer' : 'default',
+          // Auto-adjust row height based on content
+          height: 'auto',
         },
-        cursor:
-          onRowClick && !isDisabledRow(row.original) ? 'pointer' : 'default',
-        // Auto-adjust row height based on content
-        height: 'auto',
-      },
-    }),
+      }
+    },
     muiTableHeadRowProps: {
       sx: {
         boxShadow: 'inherit',

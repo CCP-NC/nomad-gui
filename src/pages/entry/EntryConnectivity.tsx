@@ -1,6 +1,5 @@
 import {Alert, Card, CardContent} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
-import {useNavigate} from '@tanstack/react-router'
 import {
   createMRTColumnHelper,
   MRT_ShowHideColumnsButton,
@@ -16,6 +15,7 @@ import {PolylineIcon} from '../../components/misc/icons'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
 import {getDefaultMRTOptions} from '../../components/table/tableOptions'
+import {useRowNavigation} from '../../components/table/useRowNavigation'
 import Text from '../../components/values/primitives/Text'
 import useEntry from './EntryContext'
 import {
@@ -47,7 +47,7 @@ function ReferencesCard({
   emptyMessage: string
   referenceEntries: ReferenceEntry[]
 }) {
-  const navigate = useNavigate()
+  const buildRowNavigation = useRowNavigation()
   const defaultMRTOptions = getDefaultMRTOptions<ReferenceEntry>()
   const columnHelper = useMemo(() => createMRTColumnHelper<ReferenceEntry>(), [])
 
@@ -103,17 +103,19 @@ function ReferencesCard({
     renderToolbarInternalActions: ({table}) => (
       <MRT_ShowHideColumnsButton table={table} />
     ),
-    muiTableBodyRowProps: ({row}) => ({
-      onClick: !row.original.upload_id
-        ? undefined
-        : () =>
-            navigate({
-              to: `/projects/${row.original.upload_id}/entries/${row.original.entry_id}`,
-            }),
-      sx: {
-        cursor: row.original.upload_id ? 'pointer' : 'default',
-      },
-    }),
+    muiTableBodyRowProps: ({row}) => {
+      const navHandlers = row.original.upload_id
+        ? buildRowNavigation({
+            to: `/projects/${row.original.upload_id}/entries/${row.original.entry_id}`,
+          })
+        : undefined
+      return {
+        ...navHandlers,
+        sx: {
+          cursor: row.original.upload_id ? 'pointer' : 'default',
+        },
+      }
+    },
   })
 
   return (

@@ -1,5 +1,4 @@
 import {Checkbox, FormControlLabel, FormGroup} from '@mui/material'
-import {useNavigate} from '@tanstack/react-router'
 import {MRT_ShowHideColumnsButton} from 'material-react-table'
 import React, {useCallback, useMemo, useState} from 'react'
 
@@ -45,7 +44,6 @@ export default React.memo(function ProjectsTable({
   pinnedProjectIds,
   togglePinnedProject,
 }: ProjectsTableProps) {
-  const navigate = useNavigate()
   const {user} = useAuth()
   const {userGroups} = useUserGroups()
   const [search, setSearch] = useSearchState<ProjectsSearch>()
@@ -159,11 +157,9 @@ export default React.memo(function ProjectsTable({
         paginationType='page'
         entityLabel='project'
         getRowId={({upload_id: projectId}) => projectId as string}
-        onRowClick={({upload_id: projectId}) => {
-          if (typeof projectId === 'string') {
-            navigate({to: projectId})
-          }
-        }}
+        getRowLink={({upload_id: projectId}) =>
+          typeof projectId === 'string' ? {to: projectId} : undefined
+        }
         columns={columns}
         data={data.data as ProjectResponse[]}
         pagination={data.pagination as Pagination}

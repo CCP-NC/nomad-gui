@@ -1,5 +1,4 @@
 import {Box, useMediaQuery, useTheme} from '@mui/material'
-import {useNavigate} from '@tanstack/react-router'
 import {
   MRT_TableState,
   MaterialReactTable,
@@ -12,6 +11,7 @@ import {PinnedAppProps} from '../../components/apps/PinnedApp'
 import SearchField from '../../components/misc/SearchField'
 import {PageActions} from '../../components/page/PageActions'
 import {getDefaultMRTOptions} from '../../components/table/tableOptions'
+import {useRowNavigation} from '../../components/table/useRowNavigation'
 import {AppModel} from '../../hooks/useApp'
 import {AppConfigAction, AppPinAction, AppReadmeAction} from './AppActions'
 
@@ -29,7 +29,7 @@ export function AppsTable({
   pinnedAppIds,
   togglePinnedApp,
 }: AppsTableProps) {
-  const navigate = useNavigate()
+  const buildRowNavigation = useRowNavigation()
   const theme = useTheme()
   const isBelowLg = useMediaQuery(theme.breakpoints.down('lg'))
   const columnHelper = useMemo(() => createMRTColumnHelper<AppModel>(), [])
@@ -111,9 +111,7 @@ export function AppsTable({
       },
     }),
     muiTableBodyRowProps: ({row}) => ({
-      onClick: () => {
-        navigate({to: row.original.path})
-      },
+      ...buildRowNavigation({to: row.original.path}),
       sx: {
         cursor: 'pointer',
       },

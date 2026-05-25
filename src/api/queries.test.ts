@@ -1,10 +1,13 @@
 import {describe, expect, it, vi} from 'vitest'
 
 import {mockArchive} from '../components/archive/archive.helper'
+import {Filter} from '../legacy/components/search/Filter'
 import {
   getArchiveQuery,
   getPersonalAccessTokensQuery,
   getProjectsQuery,
+  getSearchEntriesQuery,
+  getSearchQuantityDefinitionQuery,
 } from './queries'
 
 describe('getArchiveQuery', () => {
@@ -191,6 +194,80 @@ describe('getProjectsQuery', () => {
     const uploadNameQuery = params.get('upload_name')
 
     expect(uploadNameQuery).toBe('alpha beta')
+  })
+})
+
+describe('getSearchEntriesQuery', () => {
+  it('calls api.query with the search body and returnRequest:true', async () => {
+    const expectedResponse = {response: {data: []}}
+    const api = {
+      query: vi.fn().mockResolvedValue(expectedResponse),
+    }
+    const search = {
+      owner: 'visible',
+      query: {entry_type: 'Sample'},
+      pagination: {page: 1, page_size: 10},
+    }
+
+    const result = await getSearchEntriesQuery(
+      api as never,
+      search as never,
+    ).queryFn()
+
+    expect(api.query).toHaveBeenCalledWith(search, {returnRequest: true})
+    expect(result).toBe(expectedResponse)
+  })
+
+  it('uses a cache key that includes the search body', () => {
+    const api = {query: vi.fn()}
+    const search = {query: {entry_type: 'Sample'}}
+
+    const query = getSearchEntriesQuery(api as never, search as never)
+
+    expect(query.queryKey).toEqual(['search-entries', search])
+  })
+})
+
+describe('getSearchQuantityDefinitionQuery', () => {
+  it('returns a Filter instance when the API returns a matching quantity', async () => {
+    const api = {
+      searchQuantities: vi.fn().mockResolvedValue([
+        {quantity: 'entry_type', name: 'entry_type'},
+      ]),
+    }
+
+    const result = await getSearchQuantityDefinitionQuery(
+      api as never,
+      'entry_type',
+    ).queryFn()
+
+    expect(api.searchQuantities).toHaveBeenCalledWith({
+      query: {input: 'entry_type'},
+      pagination: {page_size: 1, page: 1},
+    })
+    expect(result).toBeInstanceOf(Filter)
+  })
+
+  it('throws when the API returns no result', async () => {
+    const api = {
+      searchQuantities: vi.fn().mockResolvedValue([]),
+    }
+
+    await expect(
+      getSearchQuantityDefinitionQuery(api as never, 'missing').queryFn(),
+    ).rejects.toThrow(/Could not fetch search quantity definition for missing/)
+  })
+
+  it('throws when the API returns a different quantity', async () => {
+    const api = {
+      searchQuantities: vi.fn().mockResolvedValue([
+        {quantity: 'something_else', name: 'something_else'},
+      ]),
+    }
+
+    await expect(
+      getSearchQuantityDefinitionQuery(api as never, 'entry_type').queryFn(),
+    ).rejects.toThrow(/Could not fetch search quantity definition for entry_type/)
   })
 })
 

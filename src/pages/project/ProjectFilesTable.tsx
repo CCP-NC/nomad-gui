@@ -394,18 +394,19 @@ export default function ProjectFilesTable({
             'm_response' in data ? data.m_response?.pagination : undefined
           }
           paginationType='page'
-          onRowClick={(data) => {
+          getRowLink={(data) => {
             if (data.entry && navigateToEntry) {
-              const path = isPage
+              const entryPath = isPage
                 ? `/projects/${projectId}/entries/${data.entry.entry_id}`
                 : `/projects/${projectId}/entries/${data.entry.entry_id}/archive`
-
-              navigate({to: path})
-            } else if (typeof data.name === 'string') {
-              navigate({
-                to: navigatePath?.(data.name) || `../${path}/${data.name}`,
-              })
+              return {to: entryPath}
             }
+            if (typeof data.name === 'string') {
+              return {
+                to: navigatePath?.(data.name) || `../${path}/${data.name}`,
+              }
+            }
+            return undefined
           }}
           rowContextMenuItems={isPage ? rowContextMenuItems : undefined}
           stackedToolbarContent={false}

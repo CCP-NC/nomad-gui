@@ -17,6 +17,8 @@
  */
 import {Box, Link} from '@mui/material'
 import {makeStyles} from '@mui/styles'
+import {useQueryClient} from '@tanstack/react-query'
+import type {QueryClient} from '@tanstack/react-query'
 import jmespath from 'jmespath'
 import {
   cloneDeep,
@@ -44,6 +46,10 @@ import React, {
 } from 'react'
 import {v4 as uuidv4} from 'uuid'
 
+import {
+  getSearchEntriesQuery,
+  getSearchQuantityDefinitionQuery,
+} from '../../api/queries'
 import useApi from '../../api/useApi'
 import useAuth from '../../hooks/useAuth'
 import {useUserGroups} from '../../hooks/useUserGroups'
@@ -156,6 +162,7 @@ export const SearchContext = React.memo(
     'use no memo'
 
     const api = useApi()
+    const queryClient = useQueryClient()
     const {units} = useUnitContext()
     const {user} = useAuth()
     const {userGroups} = useUserGroups()
@@ -1232,7 +1239,7 @@ export const SearchContext = React.memo(
                 setFiltersData((old: any) => ({...old, [name]: definition}))
                 // If no postfix is provided, we try to fetch the full definition from the API.
               } else {
-                fetchSearchQuantityDefinition(name, api)
+                fetchSearchQuantityDefinition(name, api, queryClient)
                   .then((definition) => {
                     if (definition) {
                       setFiltersData((old: any) => ({
@@ -1273,7 +1280,7 @@ export const SearchContext = React.memo(
           async (key: any, value: any, path: any, multiple: any) => {
             const definition =
               filtersData[key] ||
-              (await fetchSearchQuantityDefinition(key, api))
+              (await fetchSearchQuantityDefinition(key, api, queryClient))
             setFiltersData((old: any) => ({...old, [key]: definition}))
             return {
               value: parseQuery(
@@ -1388,6 +1395,7 @@ export const SearchContext = React.memo(
       }
     }, [
       api,
+      queryClient,
       units,
       contextID,
       initialQuery,
@@ -1613,11 +1621,8 @@ export const SearchContext = React.memo(
         const timestamp = Date.now()
         apiQueue.current.push(timestamp)
         setApiQuery(search?.query)
-        api
-          .query(search, {
-            loadingIndicator: true,
-            returnRequest: true,
-          } as any)
+        queryClient
+          .fetchQuery(getSearchEntriesQuery(api, search))
           .then((response: any) => {
             return resolve({
               response,
@@ -1640,6 +1645,7 @@ export const SearchContext = React.memo(
         filterDefaults,
         filtersLocked,
         api,
+        queryClient,
         resolve,
         queryModes,
         setApiQuery,
@@ -2146,12 +2152,13 @@ const SearchUrlInitialization = React.memo(
   }: any) => {
     const setFiltersData = useSetFiltersData()
     const updateFilter = useUpdateFilter()
+    const queryClient = useQueryClient()
 
     useEffect(() => {
       if (!initialFilterValues) return
       Object.keys(initialFilterValues).forEach((name) => {
         if (!initialSearchQuantities[name]) {
-          fetchSearchQuantityDefinition(name, api)
+          fetchSearchQuantityDefinition(name, api, queryClient)
             .then((definition) => {
               if (definition) {
                 setFiltersData((old: any) => ({...old, [name]: definition}))
@@ -2171,6 +2178,7 @@ const SearchUrlInitialization = React.memo(
       initialFilterValues,
       initialSearchQuantities,
       api,
+      queryClient,
       setFiltersData,
       updateFilter,
       units,
@@ -2746,22 +2754,13 @@ function getAbbreviations(filterData: any): any {
 
 /**
  * Fetches the search quantity definition by querying the API for search quantities.
- *
- * @async
- * @param {string} name - The input value to search for.
- * @param {Object} api - The API interface.
- * @returns {Promise<Filter>} A promise that resolves to a Filter instance based on the first search result.
+ * The fetch is routed through React Query's cache so repeated lookups for the
+ * same name are served from the cache.
  */
 async function fetchSearchQuantityDefinition(
   name: any,
   api: any,
+  queryClient: QueryClient,
 ): Promise<any> {
-  const response = await api.searchQuantities({
-    query: {input: name},
-    pagination: {page_size: 1, page: 1},
-  })
-  if (response?.length !== 1 || response[0].quantity !== name) {
-    throw Error(`Could not fetch search quantity definition for ${name}`)
-  }
-  return new Filter(undefined as any, response[0], undefined as any)
+  return queryClient.fetchQuery(getSearchQuantityDefinitionQuery(api, name))
 }

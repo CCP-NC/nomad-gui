@@ -1,5 +1,4 @@
 import {Checkbox, FormControlLabel, FormGroup} from '@mui/material'
-import {useNavigate} from '@tanstack/react-router'
 import {useCallback, useMemo, useState} from 'react'
 
 import SearchField from '../../components/misc/SearchField'
@@ -30,7 +29,6 @@ function getUserRole(
 }
 
 export default function GroupsTable({data}: {data: GroupsTableData}) {
-  const navigate = useNavigate()
   const {user} = useAuth()
   const [search, setSearch] = useSearchState<GroupsSearch>()
   const defaultUserId = user?.profile.sub ?? ''
@@ -130,9 +128,7 @@ export default function GroupsTable({data}: {data: GroupsTableData}) {
       paginationType='page'
       entityLabel='group'
       getRowId={(data) => data.group_id as string}
-      onRowClick={(data) => {
-        navigate({to: data.group_id})
-      }}
+      getRowLink={(data) => ({to: data.group_id})}
       columns={columns}
       data={filteredData}
       pagination={data.pagination}

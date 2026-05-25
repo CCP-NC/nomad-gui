@@ -1,3 +1,4 @@
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
 import {render, screen} from '@testing-library/react'
 import {Provider} from 'jotai'
 import {describe, expect, test, vi} from 'vitest'
@@ -198,18 +199,21 @@ describe('test search columns', () => {
       expected_value: string,
       sortable: boolean,
     ) => {
+      const queryClient = new QueryClient()
       render(
-        <Provider>
-          <UnitProvider>
-            <SearchContext
-              id='entries'
-              initialSearchQuantities={initialSearchQuantities}
-              initialColumns={[column]}
-            >
-              <SearchResults />
-            </SearchContext>
-          </UnitProvider>
-        </Provider>,
+        <QueryClientProvider client={queryClient}>
+          <Provider>
+            <UnitProvider>
+              <SearchContext
+                id='entries'
+                initialSearchQuantities={initialSearchQuantities}
+                initialColumns={[column]}
+              >
+                <SearchResults />
+              </SearchContext>
+            </UnitProvider>
+          </Provider>
+        </QueryClientProvider>,
       )
 
       screen.getByText(expected_title)

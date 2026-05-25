@@ -17,6 +17,7 @@
  */
 import {Theme} from '@mui/material'
 import {useTheme} from '@mui/material/styles'
+import {useQueryClient} from '@tanstack/react-query'
 import {hsl} from 'chroma-js'
 import {get, isEqual, isNil, range} from 'lodash-es'
 import {
@@ -38,6 +39,7 @@ import React, {
 import {useResizeDetector} from 'react-resize-detector'
 import * as THREE from 'three'
 
+import {getArchiveQueryByRequired} from '../../api/queries'
 import useApi from '../../api/useApi'
 import {withErrorHandler} from '../../legacy/components/ErrorHandler'
 import StructureBase from '../../legacy/components/visualization/StructureBase'
@@ -173,6 +175,7 @@ const Structure = React.memo<StructureProps>(
     const representationRef = useRef<Representation | null>(null)
     const selectionRef = useRef<string | null>(null)
     const api = useApi()
+    const queryClient = useQueryClient()
     const asyncError = useAsyncError()
     const path = getStructure(selected, entryId, topologyMap)
     const system = selected ? topologyMap?.[selected] : undefined
@@ -430,10 +433,10 @@ const Structure = React.memo<StructureProps>(
               }
             }
 
-            // Get the full section from the archive
-            const systemSection = (await api.post(
-              `entries/${finalEntryId}/archive/query`,
-              {required},
+            // Get the full section from the archive. Going through the
+            // QueryClient so the response is cached (short stale time).
+            const systemSection = (await queryClient.fetchQuery(
+              getArchiveQueryByRequired(api, finalEntryId, required),
             )) as {data?: {archive?: unknown}}
 
             // In the response, the original index of the run and system are both 0
@@ -659,7 +662,7 @@ const Structure = React.memo<StructureProps>(
       },
       // We do not want this to run when theme changes
       // eslint-disable-next-line react-hooks/exhaustive-deps
-      [api],
+      [api, queryClient],
     )
 
     // This part is separated from the next effect to make sure that these states

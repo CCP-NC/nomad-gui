@@ -408,6 +408,18 @@ export function getArchiveQuery(api: Api, entryId: string, path?: string) {
   }
 }
 
+export function getArchiveQueryByRequired(
+  api: Api,
+  entryId: string,
+  required: Record<string, unknown>,
+) {
+  return {
+    queryKey: ['archive', entryId, 'required', required],
+    staleTime: shortStaleTime,
+    queryFn: () => api.post(`entries/${entryId}/archive/query`, {required}),
+  }
+}
+
 export function getEntryLogsQuery(api: Api, entryId: string) {
   return {
     queryKey: ['logs'],
@@ -654,6 +666,35 @@ export function getAppQuery(api: Api, appPath?: string) {
     staleTime: longStaleTime,
     queryFn: () => api.get<AppApiModel>(`apps/entry-points/${appPath}`),
     select: appResponseSelectFn,
+  }
+}
+
+export function getSearchEntriesQuery(api: Api, search: RequestBody) {
+  return {
+    queryKey: ['search-entries', search],
+    staleTime: shortStaleTime,
+    queryFn: () => api.query(search, {returnRequest: true}),
+  }
+}
+
+export function getSearchQuantityDefinitionQuery(api: Api, name: string) {
+  return {
+    queryKey: ['search-quantity-definition', name],
+    staleTime: longStaleTime,
+    queryFn: async () => {
+      const response = await api.searchQuantities({
+        query: {input: name},
+        pagination: {page_size: 1, page: 1},
+      })
+      if (
+        !Array.isArray(response) ||
+        response.length !== 1 ||
+        (response[0] as {quantity: string}).quantity !== name
+      ) {
+        throw Error(`Could not fetch search quantity definition for ${name}`)
+      }
+      return new Filter(undefined as never, response[0], undefined as never)
+    },
   }
 }
 
