@@ -7,7 +7,6 @@ import {
 } from 'material-react-table'
 import React, {useMemo} from 'react'
 
-import {getLogoUrl} from '../../assets/utils'
 import {Tool} from '../../hooks/useNorthTools'
 import {AssessmentIcon as DefaultIcon} from '../misc/icons'
 import {getDefaultMRTOptions} from '../table/tableOptions'
@@ -68,7 +67,7 @@ export function ToolsTable({
               {icon ? (
                 <Box
                   component='img'
-                  src={getLogoUrl(icon)}
+                  src={icon}
                   alt='Tool Icon'
                   sx={{height: 20, width: 20, objectFit: 'contain'}}
                 />

@@ -7,7 +7,6 @@ import {
 } from '@mui/material'
 import React from 'react'
 
-import {getLogoUrl} from '../../assets/utils'
 import {useNorthTools} from '../../hooks/useNorthTools'
 import {NORTHIcon} from '../misc/icons'
 import {ToolLaunchStopAction, ToolOpenAction} from './ToolActions'
@@ -28,7 +27,7 @@ export default React.memo(function PinnedNORTHTool({
 }: PinnedNORTHToolProps) {
   const {getTool} = useNorthTools()
   const tool = getTool(id)
-  const logoUrl = tool ? getLogoUrl(tool.icon) : undefined
+  const logoUrl = tool ? tool.icon : undefined
 
   return (
     <ListItem sx={{height: '100%', gap: 1.5, pr: 1}}>
