@@ -7,16 +7,27 @@ import {
   Section,
   SubSection,
   buildLatestAliases,
+  cacheMetainfoScope,
+  clearCachedMetainfoScopes,
+  createMetainfoForResponse,
   fillSection,
   getInheritingSections,
   globalMetainfo,
   quantityMDef,
   removeInternalRefs,
   resolveAllMDefs,
+  resolveGraphResponseMDefs,
   sectionMDef,
   subSectionMDef,
 } from './metainfo'
 import {JSONObject} from './types'
+
+function setGlobalMetainfoData(data: JSONObject) {
+  globalMetainfo.data = data
+  globalMetainfo.resolvedSections = {}
+  globalMetainfo.aliasIndex = undefined
+  clearCachedMetainfoScopes()
+}
 
 describe('resolveSectionDef', () => {
   it('gets a section from the API response with identifier as key', () => {
@@ -139,6 +150,29 @@ describe('resolveSectionDef', () => {
     const section = metainfo.resolveSectionDef('example.schema.MySection')
     expect(section.name).toBe('MySection')
     expect(section.m_def).toBe('metainfo/example.schema/section_definitions/0')
+    expect(section.m_def_requested).toBe(section.m_def)
+  })
+
+  it('does not mark unversioned qualified name aliases as fallback resolutions', () => {
+    const definitionId = 'a8ba66dadf2a9aa15693ef5798e8f4b5fe66a773'
+    const qualifiedName = 'nomad.datamodel.metainfo.eln.ELNInstrument'
+    const realKey = `${qualifiedName}@${definitionId}`
+    const metainfo = new Metainfo({
+      [realKey]: {
+        m_def: sectionMDef,
+        name: 'ELNInstrument',
+        qualified_name: qualifiedName,
+        definition_id: definitionId,
+        quantities: [],
+        sub_sections: [],
+        base_sections: [],
+      },
+    })
+
+    const section = metainfo.resolveSectionDef(qualifiedName)
+    expect(section.name).toBe('ELNInstrument')
+    expect(section.m_def).toBe(realKey)
+    expect(section.m_def_requested).toBe(realKey)
   })
 
   it('resolves sections from short m_def format qualified_name@definition_id', () => {
@@ -173,6 +207,31 @@ describe('resolveSectionDef', () => {
     expect(section.m_def).toBe(
       'metainfo/example.schema/section_definitions/MySection',
     )
+    expect(section.m_def_requested).toBe(section.m_def)
+  })
+
+  it('preserves explicit missing versions when aliasing by base name', () => {
+    const definitionId = 'a4fc26727b8b3b1711ff8cea9896ac1910987509'
+    const realKey = `example.schema.MySection@${definitionId}`
+    const metainfo = new Metainfo({
+      [realKey]: {
+        m_def: sectionMDef,
+        name: 'MySection',
+        qualified_name: 'example.schema.MySection',
+        definition_id: definitionId,
+        quantities: [],
+        sub_sections: [],
+        base_sections: [],
+      },
+    })
+
+    const section = metainfo.resolveSectionDef(
+      'example.schema.MySection@unknown',
+    )
+
+    expect(section.name).toBe('MySection')
+    expect(section.m_def).toBe(realKey)
+    expect(section.m_def_requested).toBe('example.schema.MySection@unknown')
   })
 
   it('resolves sections from short m_def format when metainfo is keyed by stable refs', () => {
@@ -435,6 +494,239 @@ describe('resolveAllMDefs', () => {
     expect(resolve).toHaveBeenNthCalledWith(6, 'array/1')
     expect(resolve).toHaveBeenNthCalledWith(7, 'array/1/child')
     expect(resolve).toHaveBeenNthCalledWith(8, 'array/2/child')
+  })
+
+  it('uses response-local metainfo for short identifiers', () => {
+    setGlobalMetainfoData({})
+
+    const response: JSONObject = {
+      metainfo: {
+        'example.schema': {
+          section_definitions: {
+            MySection: {
+              m_def: sectionMDef,
+              name: 'MySection',
+              definition_id: 'abc123',
+              quantities: [
+                {
+                  m_def: quantityMDef,
+                  name: 'label',
+                  type: {type_kind: 'python', type_data: 'str'},
+                  shape: [],
+                },
+              ],
+              sub_sections: [],
+              base_sections: [],
+            },
+          },
+        },
+      },
+      entries: {
+        entryId: {
+          archive: {
+            data: {
+              m_def: 'example.schema.MySection@abc123',
+              label: 'H2O',
+            },
+          },
+        },
+      },
+    }
+
+    resolveAllMDefs(response)
+
+    const definition = (response.entries as JSONObject).entryId as JSONObject
+    const data = (definition.archive as JSONObject).data as JSONObject
+    const resolvedSection = data.m_def as Section
+
+    expect(resolvedSection.name).toBe('MySection')
+    expect(resolvedSection.all_quantities.label.name).toBe('label')
+  })
+
+  it('normalizes inline raw m_def objects into resolved sections', () => {
+    setGlobalMetainfoData({})
+
+    const response: JSONObject = {
+      metainfo: {
+        'example.schema': {
+          section_definitions: {
+            Element: {
+              m_def: sectionMDef,
+              name: 'Element',
+              definition_id: 'element123',
+              quantities: [],
+              sub_sections: [],
+              base_sections: [],
+            },
+          },
+        },
+      },
+      data: {
+        m_def: {
+          m_def: sectionMDef,
+          qualified_name: 'example.schema.Composition',
+          definition_id: 'composition123',
+          name: 'Composition',
+          quantities: [
+            {
+              m_def: quantityMDef,
+              name: 'composition',
+              type: {type_kind: 'python', type_data: 'str'},
+              shape: [],
+            },
+          ],
+          sub_sections: [
+            {
+              m_def: subSectionMDef,
+              name: 'elements',
+              repeats: true,
+              sub_section: 'example.schema.Element@element123',
+            },
+          ],
+          base_sections: [],
+        },
+      },
+    }
+
+    resolveAllMDefs(response)
+
+    const resolvedSection = (response.data as JSONObject).m_def as Section
+
+    expect(resolvedSection.name).toBe('Composition')
+    expect(resolvedSection.all_sub_sections.elements.sub_section.name).toBe(
+      'Element',
+    )
+  })
+})
+
+describe('resolveGraphResponseMDefs', () => {
+  afterEach(() => {
+    setGlobalMetainfoData({})
+  })
+
+  it('fetches missing historical package definitions by id', async () => {
+    const fetchMetainfoById = vi.fn().mockResolvedValue({
+      section_definitions: [
+        {
+          m_def: sectionMDef,
+          qualified_name: 'external.schema.ExternalSection',
+          definition_id: 'deadbeefdeadbeefdeadbeefdeadbeefdeadbeef',
+          name: 'ExternalSection',
+          quantities: [
+            {
+              m_def: quantityMDef,
+              name: 'value',
+              type: {type_kind: 'python', type_data: 'str'},
+              shape: [],
+            },
+          ],
+          sub_sections: [],
+          base_sections: [],
+        },
+      ],
+    })
+
+    const response: JSONObject = {
+      data: {
+        m_def:
+          'external.schema.ExternalSection@deadbeefdeadbeefdeadbeefdeadbeefdeadbeef',
+        value: 'test',
+      },
+    }
+
+    await resolveGraphResponseMDefs(response, fetchMetainfoById)
+
+    expect(fetchMetainfoById).toHaveBeenCalledWith(
+      'deadbeefdeadbeefdeadbeefdeadbeefdeadbeef',
+    )
+    expect(((response.data as JSONObject).m_def as Section).name).toBe(
+      'ExternalSection',
+    )
+  })
+
+  it('fetches missing definitions from bare m_def_id values', async () => {
+    const definitionId = 'feedfacefeedfacefeedfacefeedfacefeedface'
+    const fetchMetainfoById = vi.fn().mockResolvedValue({
+      section_definitions: [
+        {
+          m_def: sectionMDef,
+          qualified_name: 'external.schema.ExternalSection',
+          definition_id: definitionId,
+          name: 'ExternalSection',
+          quantities: [
+            {
+              m_def: quantityMDef,
+              name: 'value',
+              type: {type_kind: 'python', type_data: 'str'},
+              shape: [],
+            },
+          ],
+          sub_sections: [],
+          base_sections: [],
+        },
+      ],
+    })
+
+    const response: JSONObject = {
+      data: {
+        m_def: 'external.schema.ExternalSection',
+        m_def_id: definitionId,
+        value: 'test',
+      },
+    }
+
+    await resolveGraphResponseMDefs(response, fetchMetainfoById)
+
+    expect(fetchMetainfoById).toHaveBeenCalledWith(definitionId)
+    expect(((response.data as JSONObject).m_def as Section).name).toBe(
+      'ExternalSection',
+    )
+  })
+
+  it('keeps resolving available definitions when another definition fetch fails', async () => {
+    const availableId = 'deadbeefdeadbeefdeadbeefdeadbeefdeadbeef'
+    const missingId = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+    const fetchMetainfoById = vi.fn().mockImplementation((definitionId) => {
+      if (definitionId === missingId) {
+        return Promise.reject(new Error('Package not found'))
+      }
+      return Promise.resolve({
+        section_definitions: [
+          {
+            m_def: sectionMDef,
+            qualified_name: 'external.schema.ExternalSection',
+            definition_id: availableId,
+            name: 'ExternalSection',
+            quantities: [],
+            sub_sections: [],
+            base_sections: [],
+          },
+        ],
+      })
+    })
+
+    const response: JSONObject = {
+      data: {
+        m_def: `external.schema.ExternalSection@${availableId}`,
+        unresolved: {
+          m_def: `external.schema.MissingSection@${missingId}`,
+        },
+      },
+    }
+
+    await expect(
+      resolveGraphResponseMDefs(response, fetchMetainfoById),
+    ).resolves.toBeUndefined()
+
+    expect(fetchMetainfoById).toHaveBeenCalledWith(availableId)
+    expect(fetchMetainfoById).toHaveBeenCalledWith(missingId)
+    expect(((response.data as JSONObject).m_def as Section).name).toBe(
+      'ExternalSection',
+    )
+    expect(
+      (((response.data as JSONObject).unresolved as JSONObject).m_def as Section)
+        .name,
+    ).toBe(`MissingSection@${missingId}`)
   })
 })
 
@@ -720,11 +1012,6 @@ describe('fillSection', () => {
 })
 
 describe('getInheritingSections', () => {
-  function setGlobalMetainfoData(data: JSONObject) {
-    globalMetainfo.data = data
-    globalMetainfo.resolvedSections = {}
-  }
-
   afterEach(() => {
     setGlobalMetainfoData({})
   })
@@ -878,5 +1165,39 @@ describe('getInheritingSections', () => {
     const result = getInheritingSections(baseSection)
     expect(result).toHaveLength(1)
     expect(result[0].name).toBe('Child')
+  })
+
+  it('uses cached metainfo scopes for custom inheritors', () => {
+    setGlobalMetainfoData({
+      'Base@1': {
+        name: 'Base',
+        base_sections: [],
+        quantities: [],
+        sub_sections: [],
+      },
+    })
+    cacheMetainfoScope('custom-schema', {
+      entries: {
+        schemaEntry: {
+          archive: {
+            definitions: {
+              section_definitions: [
+                {
+                  name: 'UploadedChild',
+                  base_sections: ['Base@1'],
+                  quantities: [],
+                  sub_sections: [],
+                },
+              ],
+            },
+          },
+        },
+      },
+    })
+
+    const scopedMetainfo = createMetainfoForResponse({})
+    const result = getInheritingSections('Base@1', scopedMetainfo)
+
+    expect(result.map((section) => section.name)).toEqual(['UploadedChild'])
   })
 })

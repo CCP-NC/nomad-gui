@@ -37,6 +37,11 @@ interface BundleRequest {
 
 type GroupId = string
 type ProjectId = string
+type ProjectEntry = {
+  entry_id?: string
+  mainfile?: string
+  mainfile_path?: string
+}
 
 interface Credentials {
   username: string
@@ -236,12 +241,38 @@ export class ProjectsRestApi extends BaseRestApi {
     return this.baseGetAll(`/uploads`) as Promise<ProjectProcDataQueryResponse>
   }
 
+  async getById(projectId: ProjectId): Promise<ProjectProcData | null> {
+    if (!this.apiContext) {
+      throw new Error('API context is not initialized.')
+    }
+    const response = await this.apiContext.get(`${apiUrl}/uploads/${projectId}`)
+    if (response.status() === 404) {
+      return null
+    }
+    expect(response.ok()).toBeTruthy()
+    const json = (await response.json()) as {data?: ProjectProcData}
+    return json.data ?? null
+  }
+
   async create(uploadEdit: projectEdit): Promise<ProjectProcData> {
     const options = {
       params: uploadEdit as unknown as Params,
       headers: {'Content-Type': 'application/x-www-form-urlencoded'},
     }
     return this.basePost(`/uploads`, options) as Promise<ProjectProcData>
+  }
+
+  async getEntries(projectId: ProjectId): Promise<ProjectEntry[]> {
+    if (!this.apiContext) {
+      throw new Error('API context is not initialized.')
+    }
+
+    const response = await this.apiContext.get(`${apiUrl}/uploads/${projectId}/entries`, {
+      params: {page_size: 100},
+    })
+    expect(response.ok()).toBeTruthy()
+    const json = (await response.json()) as {data?: ProjectEntry[]}
+    return json.data ?? []
   }
 
   async postBundle(bundle: BundleRequest): Promise<void> {

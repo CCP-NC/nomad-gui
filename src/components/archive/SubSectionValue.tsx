@@ -138,7 +138,8 @@ export default function SubSectionValue({
     const properties = definition?.m_annotations?.eln?.[0]?.properties
     const display = definition?.m_annotations?.display?.[0]
     const hide = definition?.m_annotations?.eln?.[0]?.hide || []
-    const allProperties = Object.keys(definition.all_properties)
+    const allPropertiesByName = definition.all_properties || {}
+    const allProperties = Object.keys(allPropertiesByName)
     const visibleList = getOptions(
       display?.visible || properties?.visible,
       allProperties,
@@ -147,7 +148,7 @@ export default function SubSectionValue({
       display?.editable || properties?.editable,
       allProperties,
     )
-    let filteredProperties = Object.values(definition.all_properties)
+    let filteredProperties = Object.values(allPropertiesByName)
 
     // Filter based on visibility annotations
     filteredProperties = filteredProperties.filter((property) =>
@@ -157,7 +158,7 @@ export default function SubSectionValue({
       (property) => !hide.includes(property.name),
     )
 
-    for (const property of Object.values(definition.all_properties) || []) {
+    for (const property of Object.values(allPropertiesByName)) {
       const propertyVisible = property?.m_annotations?.display?.[0]?.visible
       if (propertyVisible !== undefined) {
         if (propertyVisible === true) {
@@ -175,7 +176,7 @@ export default function SubSectionValue({
 
     // Sort based on the order annotation, with unspecified properties at the end
     const order = display?.order || properties?.order || []
-    let visibleProperties = Object.values(definition.all_properties).filter(
+    let visibleProperties = Object.values(allPropertiesByName).filter(
       (property) => filteredProperties.includes(property),
     )
     visibleProperties = visibleProperties.map((property) => {

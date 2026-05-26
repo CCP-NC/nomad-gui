@@ -1,14 +1,20 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
 import {
+  useFileUpload,
   useCreatePersonalAccessToken,
+  useProjectProcess,
   useRevokePersonalAccessToken,
   useRotatePersonalAccessToken,
 } from './mutations'
 
+const mockPut = vi.fn()
 const mockPost = vi.fn()
 const mockDelete = vi.fn()
 const mockInvalidateQueries = vi.fn()
+const {mockInvalidateSchemaRuntimeForUpload} = vi.hoisted(() => ({
+  mockInvalidateSchemaRuntimeForUpload: vi.fn(),
+}))
 const mockShowError = vi.fn()
 const mockShowSnackbar = vi.fn()
 
@@ -22,9 +28,14 @@ vi.mock('@tanstack/react-query', () => ({
 vi.mock('./useApi', () => ({
   __esModule: true,
   default: () => ({
+    put: mockPut,
     post: mockPost,
     delete: mockDelete,
   }),
+}))
+
+vi.mock('../utils/schemaPackages', () => ({
+  invalidateSchemaRuntimeForUpload: mockInvalidateSchemaRuntimeForUpload,
 }))
 
 vi.mock('../components/snackbar/useSnackbar', () => ({
@@ -150,5 +161,59 @@ describe('PAT mutations', () => {
     mutation.onError?.(error, undefined as never, undefined as never)
 
     expect(mockShowError).toHaveBeenCalledWith(error)
+  })
+})
+
+describe('project schema invalidation mutations', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('invalidates schema runtime state when project processing starts', async () => {
+    mockPost.mockResolvedValue({ok: true})
+
+    const mutation = useProjectProcess('upload-1') as unknown as {
+      mutationFn: () => Promise<unknown>
+      onSuccess?: () => void
+    }
+
+    await expect(mutation.mutationFn()).resolves.toEqual({ok: true})
+    expect(mockPost).toHaveBeenCalledWith('/uploads/upload-1/action/process')
+
+    mutation.onSuccess?.()
+    expect(mockInvalidateSchemaRuntimeForUpload).toHaveBeenCalledWith('upload-1')
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['project', 'upload-1'],
+    })
+  })
+
+  it('invalidates schema runtime state after file upload', async () => {
+    const file = new File(['schema'], 'schema.archive.yaml')
+    Object.defineProperty(file, 'webkitRelativePath', {value: ''})
+    mockPut.mockResolvedValue({upload_id: 'upload-1'})
+
+    const mutation = useFileUpload('upload-1', 'raw/') as unknown as {
+      mutationFn: (payload: {
+        files: File[]
+        overwriteIfExists?: boolean
+      }) => Promise<unknown>
+      onSuccess?: () => void
+    }
+
+    await expect(
+      mutation.mutationFn({files: [file], overwriteIfExists: true}),
+    ).resolves.toEqual({upload_id: 'upload-1'})
+    expect(mockPut).toHaveBeenCalledWith(
+      'uploads/upload-1/raw/',
+      expect.any(FormData),
+      {onUploadProgress: undefined},
+      {overwrite_if_exists: true},
+    )
+
+    mutation.onSuccess?.()
+    expect(mockInvalidateSchemaRuntimeForUpload).toHaveBeenCalledWith('upload-1')
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['project', 'upload-1'],
+    })
   })
 })

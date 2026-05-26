@@ -7,6 +7,7 @@ import {
   PersonalAccessTokenCreateRequest,
   PersonalAccessTokenMutationResponse,
 } from '../models/patModels'
+import {invalidateSchemaRuntimeForUpload} from '../utils/schemaPackages'
 import {RequestBody} from './ApiContext'
 import useApi from './useApi'
 
@@ -20,6 +21,7 @@ export function useProjectProcess(projectId: string) {
   return useMutation({
     mutationFn: () => api!.post(`/uploads/${projectId}/action/process`),
     onSuccess: () => {
+      invalidateSchemaRuntimeForUpload(projectId)
       queryClient.invalidateQueries({queryKey: ['project', projectId]})
     },
   })
@@ -83,6 +85,7 @@ export function useFileUpload(projectId: string, rawFileUrl: string) {
       )
     },
     onSuccess: () => {
+      invalidateSchemaRuntimeForUpload(projectId)
       queryClient.invalidateQueries({queryKey: ['project', projectId]})
     },
   })

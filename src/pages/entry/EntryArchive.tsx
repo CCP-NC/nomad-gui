@@ -27,6 +27,8 @@ import {
   SchemaDrawerProvider,
   useSchemaDrawer,
 } from '../../components/archive/SchemaDrawerContext'
+import SchemaPackageView from '../../components/archive/SchemaPackageView'
+import {isSchemaPackageValue} from '../../components/archive/SchemaPackageView.utils'
 import {useArchiveProperty} from '../../components/archive/useArchive'
 import {parseSectionPath} from '../../components/archive/utils'
 import {CardHeader} from '../../components/cards/CardHeader'
@@ -50,6 +52,7 @@ import {PageContent} from '../../components/page/PageContent'
 import useAuth from '../../hooks/useAuth'
 import {useUserGroups} from '../../hooks/useUserGroups'
 import {MSectionResponse} from '../../models/graphResponseModels'
+import {Section} from '../../utils/metainfo'
 import {PermissionsData, getPermissions} from '../../utils/permissions'
 import useEntry from './EntryContext'
 
@@ -70,6 +73,8 @@ function EntryArchiveInner() {
   )
   const {value, source, getDefinition, change} =
     useArchiveProperty<MSectionResponse>(archivePath)
+  const definition = value?.m_def as Section
+  const schemaPackage = isSchemaPackageValue(value) ? value : undefined
   const schemaDrawer = useSchemaDrawer()
   const [jsonDialogOpen, setJsonDialogOpen] = useState(false)
 
@@ -174,20 +179,24 @@ function EntryArchiveInner() {
         <Card sx={{width: '100%'}}>
           <CardHeader
             title={
-              <Box sx={{display: 'flex', alignItems: 'center', gap: 1.5}}>
-                <Typography variant='h2'>
-                  {runtimeDefinition?.name || 'Section'}
-                </Typography>
-                {canSwitchSubtype &&
-                  (isBrowsingSubtype ? (
-                    <Chip
-                      size='small'
-                      label='Browsing'
-                      color='info'
-                      variant='filled'
-                    />
-                  ) : null)}
-              </Box>
+              schemaPackage ? (
+                'Schema Package'
+              ) : (
+                <Box sx={{display: 'flex', alignItems: 'center', gap: 1.5}}>
+                  <Typography variant='h2'>
+                    {runtimeDefinition?.name || definition?.name || 'Section'}
+                  </Typography>
+                  {canSwitchSubtype &&
+                    (isBrowsingSubtype ? (
+                      <Chip
+                        size='small'
+                        label='Browsing'
+                        color='info'
+                        variant='filled'
+                      />
+                    ) : null)}
+                </Box>
+              )
             }
             actions={
               <Box
@@ -198,7 +207,7 @@ function EntryArchiveInner() {
                   height: '100%',
                 }}
               >
-                {canSwitchSubtype && (
+                {!schemaPackage && canSwitchSubtype && (
                   <ButtonGroup size='small' variant='outlined' sx={{mr: 1}}>
                     <Button
                       endIcon={<ArrowDropDownIcon />}
@@ -225,7 +234,7 @@ function EntryArchiveInner() {
                     <CodeIcon />
                   </IconButton>
                 </Tooltip>
-                {runtimeDefinition && schemaDrawer && (
+                {!schemaPackage && runtimeDefinition && schemaDrawer && (
                   <Tooltip title='View section schema'>
                     <IconButton
                       size='small'
@@ -240,13 +249,17 @@ function EntryArchiveInner() {
               </Box>
             }
           />
-          <CardContent sx={{display: 'flex', flexDirection: 'column'}}>
-            <SubSectionEditor
-              layout={layout}
-              writable={writable && !preview}
-              isBrowsing={isBrowsingSubtype}
-              onIsBrowsingChange={setIsBrowsingSubtype}
-            />
+          <CardContent sx={{display: 'flex', flexDirection: 'column', gap: 2}}>
+            {schemaPackage ? (
+              <SchemaPackageView value={schemaPackage} />
+            ) : (
+              <SubSectionEditor
+                layout={layout}
+                writable={writable && !preview}
+                isBrowsing={isBrowsingSubtype}
+                onIsBrowsingChange={setIsBrowsingSubtype}
+              />
+            )}
           </CardContent>
         </Card>
         <SubSectionSchemaSwitcher

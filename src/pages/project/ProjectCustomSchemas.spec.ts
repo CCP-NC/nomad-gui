@@ -1,0 +1,311 @@
+import {Page, expect, test} from '@playwright/test'
+import {mkdtemp, rm, writeFile} from 'fs/promises'
+import {tmpdir} from 'os'
+import path from 'path'
+
+import {users} from '../../utils/e2e.data'
+import {ProjectsRestApi} from '../../utils/e2e.helper'
+
+const schemaMainfile = 'custom_schema.archive.yaml'
+const dataMainfile = 'custom_data.archive.yaml'
+
+const customSchemaYaml = `definitions:
+  sections:
+    Element:
+      base_sections:
+        - nomad.datamodel.data.ArchiveSection
+      quantities:
+        label:
+          type: str
+        density:
+          type: np.float64
+          unit: g/cm**3
+        isotopes:
+          type: int
+          shape: ['*']
+    Composition:
+      base_sections:
+        - nomad.datamodel.data.EntryData
+      quantities:
+        composition:
+          type: str
+      sub_sections:
+        elements:
+          section: Element
+          repeats: true
+`
+
+const customDataYaml = `data:
+  m_def: '../upload/raw/custom_schema.archive.yaml#Composition'
+  composition: 'H2O'
+  elements:
+    - label: H
+      density: 0.00008375
+      isotopes: [1, 2, 3]
+    - label: O
+      density: 1.141
+      isotopes: [16, 17, 18]
+`
+
+type UploadedFixtures = {
+  tempDir: string
+  schemaPath: string
+  dataPath: string
+}
+
+let projectId: string
+let user1Api: ProjectsRestApi
+let uploadedFixtures: UploadedFixtures | undefined
+const entryIdByMainfile = new Map<string, string>()
+
+function mainfileRowLocator(page: Page, mainfilePath: string) {
+  return page.getByRole('row', {
+    name: new RegExp(`${mainfilePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`),
+  })
+}
+
+async function openArchivePath(page: Page, archivePath: string) {
+  for (let attempt = 0; attempt < 12; attempt++) {
+    try {
+      await page.goto(archivePath)
+      await expect(page).toHaveURL(new RegExp(`${archivePath}$`))
+    } catch {
+      await page.waitForTimeout(1_000)
+      continue
+    }
+
+    const archiveError = page.getByRole('heading', {name: 'Unexpected error'})
+    const loginCard = page.getByTestId('login-card')
+    const archiveTitle = page.getByRole('heading', {name: 'Entry Archive'})
+    if (
+      !(await archiveError.isVisible()) &&
+      !(await loginCard.isVisible()) &&
+      (await archiveTitle.isVisible())
+    ) {
+      return
+    }
+    await page.waitForTimeout(2_000)
+  }
+
+  await expect(page.getByRole('heading', {name: 'Unexpected error'})).toBeHidden(
+    {
+      timeout: 5_000,
+    },
+  )
+}
+
+async function openEntryByMainfile(
+  projectId: string,
+  mainfilePath: string,
+  page: Page,
+) {
+  const preloadedEntryId = entryIdByMainfile.get(mainfilePath)
+  if (preloadedEntryId) {
+    return preloadedEntryId
+  }
+
+  await page.goto(`/projects/${projectId}/entries`)
+  const row = mainfileRowLocator(page, mainfilePath)
+
+  const refreshResultsButton = page.getByRole('button', {
+    name: 'Refresh results',
+  })
+  for (let attempt = 0; attempt < 60; attempt++) {
+    if (await row.first().isVisible()) {
+      break
+    }
+    if (await refreshResultsButton.isVisible()) {
+      await refreshResultsButton.click()
+    }
+    await page.waitForTimeout(1_500)
+  }
+
+  await expect(row.first()).toBeVisible({timeout: 5_000})
+
+  await row.first().click()
+  await expect(page).toHaveURL(
+    new RegExp(`/projects/${projectId}/entries/[^/]+$`),
+  )
+
+  const entryMatch = page.url().match(/\/entries\/([^/?#]+)/)
+  if (!entryMatch?.[1]) {
+    throw new Error(`Could not extract entry id from URL: ${page.url()}`)
+  }
+  return entryMatch[1]
+}
+
+async function openEntryArchiveByMainfile(
+  projectId: string,
+  mainfilePath: string,
+  page: Page,
+) {
+  const entryId = await openEntryByMainfile(projectId, mainfilePath, page)
+  await openArchivePath(page, `/projects/${projectId}/entries/${entryId}/archive`)
+  return entryId
+}
+
+async function assertExactRenderedValuesForDataEntry(
+  page: Page,
+  projectId: string,
+  dataEntryId: string,
+) {
+  await openArchivePath(page, `/projects/${projectId}/entries/${dataEntryId}/archive/data`)
+  await expect(page.getByText(/^H2O$/)).toBeVisible()
+
+  await openArchivePath(
+    page,
+    `/projects/${projectId}/entries/${dataEntryId}/archive/data/elements/0`,
+  )
+  await expect(page.getByText(/^0\.00008375$/)).toBeVisible()
+
+  await openArchivePath(
+    page,
+    `/projects/${projectId}/entries/${dataEntryId}/archive/data/elements/1`,
+  )
+  await expect(page.getByText(/^1\.141$/)).toBeVisible()
+}
+
+async function createInlineYamlFixtures(): Promise<UploadedFixtures> {
+  const tempDir = await mkdtemp(path.join(tmpdir(), 'nomad-custom-schema-'))
+  const schemaPath = path.join(tempDir, schemaMainfile)
+  const dataPath = path.join(tempDir, dataMainfile)
+  await writeFile(schemaPath, customSchemaYaml, 'utf-8')
+  await writeFile(dataPath, customDataYaml, 'utf-8')
+  return {tempDir, schemaPath, dataPath}
+}
+
+async function createProjectAndUploadFixtures(
+  fixtures: UploadedFixtures,
+  api: ProjectsRestApi,
+) {
+  const project = await api.createProject('custom-schema-e2e', [
+    fixtures.schemaPath,
+    fixtures.dataPath,
+  ])
+  if (!project.upload_id) {
+    throw new Error('Could not create project for custom schema E2E setup')
+  }
+  projectId = project.upload_id
+
+  await expect
+    .poll(
+      async () => {
+        const upload = await api.getById(projectId)
+        const entries = await api.getEntries(projectId)
+        const matched = new Map<string, string>()
+        for (const entry of entries) {
+          const mainfile = entry.mainfile_path ?? entry.mainfile
+          const entryId = entry.entry_id
+          if (!mainfile || !entryId) continue
+          if (mainfile.endsWith(schemaMainfile)) {
+            matched.set(schemaMainfile, entryId)
+          }
+          if (mainfile.endsWith(dataMainfile)) {
+            matched.set(dataMainfile, entryId)
+          }
+        }
+
+        if (matched.size === 2) {
+          entryIdByMainfile.clear()
+          for (const [mainfile, entryId] of matched.entries()) {
+            entryIdByMainfile.set(mainfile, entryId)
+          }
+        }
+
+        if (!upload) return 0
+        return matched.size
+      },
+      {
+        timeout: 180_000,
+        intervals: [1_000, 2_500, 5_000],
+        message: 'Wait for custom schema fixtures to be processed',
+      },
+    )
+    .toBe(2)
+}
+
+test.describe(() => {
+  test.describe.configure({mode: 'serial', timeout: 240_000})
+  test.use({storageState: users['user1'].authFile})
+
+  test.beforeAll(async ({playwright}) => {
+    user1Api = await ProjectsRestApi.build(playwright.request, 'user1')
+    try {
+      await user1Api.deleteAll()
+    } catch {
+      // Reinitialize context once in case token/context became stale, then retry.
+      await user1Api.setNewApiContext(playwright.request)
+      await user1Api.deleteAll()
+    }
+    uploadedFixtures = await createInlineYamlFixtures()
+    await createProjectAndUploadFixtures(uploadedFixtures, user1Api)
+  })
+
+  test.beforeEach(async ({page}) => {
+    test.setTimeout(240_000)
+    // eslint-disable-next-line
+    page.on('console', (m) => console.log(m.text()))
+  })
+
+  test.afterAll(async () => {
+    if (user1Api) {
+      await user1Api.dispose()
+    }
+    if (uploadedFixtures?.tempDir) {
+      await rm(uploadedFixtures.tempDir, {recursive: true, force: true})
+    }
+    uploadedFixtures = undefined
+    entryIdByMainfile.clear()
+  })
+
+  test('supports direct deep links for custom schema archive routes', async ({
+    page,
+  }) => {
+    const schemaEntryId = await openEntryByMainfile(projectId, schemaMainfile, page)
+    await openArchivePath(
+      page,
+      `/projects/${projectId}/entries/${schemaEntryId}/archive/definitions`,
+    )
+    await expect(page).toHaveURL(
+      new RegExp(`/projects/${projectId}/entries/${schemaEntryId}/archive/definitions$`),
+    )
+
+    const dataEntryId = await openEntryByMainfile(projectId, dataMainfile, page)
+    await openArchivePath(
+      page,
+      `/projects/${projectId}/entries/${dataEntryId}/archive/data/elements/0`,
+    )
+    await expect(page).toHaveURL(
+      new RegExp(`/projects/${projectId}/entries/${dataEntryId}/archive/data/elements/0$`),
+    )
+    await expect(page.getByText(/^0\.00008375$/)).toBeVisible()
+  })
+
+  test('renders custom schema package and custom data archive', async ({page}) => {
+    const dataEntryId = await openEntryArchiveByMainfile(
+      projectId,
+      dataMainfile,
+      page,
+    )
+
+    await expect(page.getByRole('link', {name: 'Data', exact: true})).toBeVisible()
+    await page.getByRole('link', {name: 'Data', exact: true}).click()
+    await expect(page).toHaveURL(/\/archive\/data$/)
+    await expect(page.getByText('H2O')).toBeVisible()
+    const elementsButton = page.getByRole('button', {
+      name: 'Elements',
+      exact: true,
+    })
+    await expect(elementsButton).toBeVisible()
+    await elementsButton.click()
+    const hElementLink = page.getByRole('link', {name: 'H', exact: true})
+    await expect(hElementLink).toBeVisible()
+    await expect(page.getByRole('link', {name: 'O', exact: true})).toBeVisible()
+    await hElementLink.click()
+    await expect(page).toHaveURL(/\/archive\/data\/elements\/0$/)
+    await expect(page.getByText(/density/i)).toBeVisible()
+    await expect(page.getByText(/isotopes/i)).toBeVisible()
+
+    await assertExactRenderedValuesForDataEntry(page, projectId, dataEntryId)
+  })
+})

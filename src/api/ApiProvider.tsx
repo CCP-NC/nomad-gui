@@ -7,7 +7,7 @@ import {getHeaders} from '../hooks/utils'
 import {AppToken} from '../models/appTokenModels'
 import {GraphRequest} from '../models/graphRequestModels'
 import {GraphResponse} from '../models/graphResponseModels'
-import {removeInternalRefs, resolveAllMDefs} from '../utils/metainfo'
+import {removeInternalRefs, resolveGraphResponseMDefs} from '../utils/metainfo'
 import {JSONObject} from '../utils/types'
 import {Api, ApiContext, Config, RequestBody} from './ApiContext'
 import {useSetIsApiLoading} from './useApi'
@@ -255,7 +255,20 @@ export function ApiProvider({children}: React.PropsWithChildren) {
           user,
         )
         const source = JSON.parse(JSON.stringify(response)) as GraphResponse
-        resolveAllMDefs(response as JSONObject)
+        await resolveGraphResponseMDefs(
+          response as JSONObject,
+          async (definitionId) => {
+            const packageDefinition = (await get(
+              getUrl(`metainfo/${definitionId}`),
+              () => {},
+              user,
+              undefined,
+            )) as {
+              data?: JSONObject
+            }
+            return packageDefinition.data
+          },
+        )
         removeInternalRefs(response as JSONObject)
         const result = Object.assign(response as GraphResponse, {
           source,
