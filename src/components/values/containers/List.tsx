@@ -141,7 +141,11 @@ function ListActions({
       >
         {children}
         <Box sx={{flexGrow: 10}} />
-        <IconButton size='small' onClick={onAddItem}>
+        <IconButton
+          size='small'
+          onClick={onAddItem}
+          aria-label='Add item'
+        >
           <AddCircleIcon />
         </IconButton>
       </Box>

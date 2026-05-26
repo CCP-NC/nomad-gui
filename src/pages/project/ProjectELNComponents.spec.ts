@@ -93,6 +93,56 @@ test.describe(() => {
     await expect(page.getByLabel(name)).toHaveText(value)
   })
 
+  test('Edit number with shape quantity', async ({page}) => {
+    const values = ['10', '20', '30']
+    const list = page.getByTestId('list-container')
+    const addButton = list.getByRole('button', {name: 'Add item'})
+    await expect(addButton).toBeVisible()
+
+    for (let i = 0; i < values.length; i++) {
+      await addButton.click()
+      await list.getByRole('textbox').nth(i).fill(values[i])
+    }
+
+    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    for (const value of values) {
+      await expect(list.getByText(value, {exact: true})).toBeVisible()
+    }
+    await page.getByRole('button', {name: 'Save'}).click()
+    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await page.reload()
+    for (const value of values) {
+      await expect(list.getByText(value, {exact: true})).toBeVisible()
+    }
+  })
+
+  test('Edit number with unit quantity', async ({page}) => {
+    const name = 'Edit number with unit'
+    const value = '2.5'
+    const unitCombobox = page.getByRole('combobox')
+    await page.getByRole('textbox', {name}).fill(value)
+    await expect(unitCombobox).toHaveValue('m')
+    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    await expect(page.getByLabel(name)).toHaveText(value)
+    await expect(unitCombobox).toHaveValue('m')
+    await page.getByRole('button', {name: 'Save'}).click()
+    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await page.reload()
+    await expect(page.getByLabel(name)).toHaveText(value)
+
+    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    await unitCombobox.fill('mm')
+    await unitCombobox.press('Enter')
+    await expect(unitCombobox).toHaveValue('mm')
+    await page.getByRole('textbox', {name}).fill('1500')
+    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    await page.getByRole('button', {name: 'Save'}).click()
+    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await page.reload()
+    await expect(unitCombobox).toHaveValue('m')
+    await expect(page.getByLabel(name)).toHaveText('1.5')
+  })
+
   test('Edit string quantity', async ({page}) => {
     const name = 'Edit str'
     const value = 'http://example.com/path/to/file'

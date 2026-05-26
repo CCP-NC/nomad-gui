@@ -29,7 +29,7 @@ dev = [
   "deptry>=0.25.1",
 ]
 test = [
-  "nomad-eln-mirage @ git+https://github.com/FAIRmat-NFDI/nomad-eln-mirage.git@v0.6.2",
+  "nomad-eln-mirage @ git+https://github.com/FAIRmat-NFDI/nomad-eln-mirage.git@main",
 ]
 
 [tool.ruff]

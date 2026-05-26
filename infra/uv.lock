@@ -2130,8 +2130,8 @@ wheels = [
 
 [[package]]
 name = "nomad-eln-mirage"
-version = "0.5.1"
-source = { git = "https://github.com/FAIRmat-NFDI/nomad-eln-mirage.git?rev=v0.5.1#7bdc2b6aec63ceda325e746dbdf1fb7f8234d3b9" }
+version = "0.6.2"
+source = { git = "https://github.com/FAIRmat-NFDI/nomad-eln-mirage.git?rev=main#c7d098bd6ec281020a059436fb23499327ab0f6f" }
 dependencies = [
     { name = "nomad-lab" },
 ]
@@ -2173,7 +2173,7 @@ dev = [
     { name = "deptry", specifier = ">=0.25.1" },
     { name = "ruff" },
 ]
-test = [{ name = "nomad-eln-mirage", git = "https://github.com/FAIRmat-NFDI/nomad-eln-mirage.git?rev=v0.5.1" }]
+test = [{ name = "nomad-eln-mirage", git = "https://github.com/FAIRmat-NFDI/nomad-eln-mirage.git?rev=main" }]
 
 [[package]]
 name = "nomad-lab"
