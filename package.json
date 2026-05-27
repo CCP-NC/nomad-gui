@@ -51,7 +51,6 @@
     "invariant": "^2.2.4",
     "jmespath": "^0.16.0",
     "jotai": "^2.19.1",
-    "js-cookie": "3.0.5",
     "katex": "^0.16.10",
     "lexical": "^0.20.2",
     "lodash-es": "^4.17.21",
@@ -122,7 +121,10 @@
   },
   "overrides": {
     "pdfjs-dist": "5.4.296",
-    "react-is": "^18.3.1"
+    "react-is": "^18.3.1",
+    "react-use": {
+      "js-cookie": "^3.0.7"
+    }
   },
   "browserslist": {
     "//": "Note: three.js performance degrades significantly if browserslist is not set correctly",
