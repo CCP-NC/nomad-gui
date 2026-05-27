@@ -1,4 +1,5 @@
-import {Box, IconButton, Stack} from '@mui/material'
+import {Box, IconButton, Stack, Theme} from '@mui/material'
+import {SystemCssProperties} from '@mui/system'
 import React, {
   PropsWithChildren,
   useCallback,
@@ -102,7 +103,12 @@ function ListContainer({
     <Box
       sx={{
         ...sx,
-        width: fullWidth && direction === 'vertical' ? '100%' : undefined,
+        width:
+          fullWidth && direction === 'vertical'
+            ? '100%'
+            : Array.isArray(sx)
+              ? undefined
+              : (sx as SystemCssProperties<Theme>)?.width,
         display: 'flex',
         gap: 1,
         ...(direction == 'vertical'
@@ -141,11 +147,7 @@ function ListActions({
       >
         {children}
         <Box sx={{flexGrow: 10}} />
-        <IconButton
-          size='small'
-          onClick={onAddItem}
-          aria-label='Add item'
-        >
+        <IconButton size='small' onClick={onAddItem} aria-label='Add item'>
           <AddCircleIcon />
         </IconButton>
       </Box>
@@ -318,7 +320,11 @@ export default function List<Value = unknown>({
 
   return (
     <ContainerControl showLabel {...props}>
-      <ListContainer direction={direction} empty={!value?.length}>
+      <ListContainer
+        direction={direction}
+        empty={!value?.length}
+        sx={{maxWidth: '100%'}}
+      >
         {!value?.length && (
           <DisplayString
             placeholder={
@@ -333,6 +339,7 @@ export default function List<Value = unknown>({
             sx={{
               marginTop: label ? (direction === 'vertical' ? 1 : 0) : 0,
               width: '100%',
+              maxWidth: '100%',
               display: direction === 'horizontal' ? 'flex' : undefined,
             }}
           >
@@ -349,8 +356,10 @@ export default function List<Value = unknown>({
                 <Box
                   sx={{
                     width: '100%',
+                    maxWidth: '100%',
                     display: 'flex',
-                    overflow: 'auto',
+                    overflowX: 'auto',
+                    overflowY: 'hidden',
                     flexDirection:
                       direction === 'horizontal' ? 'row' : 'column',
                   }}
