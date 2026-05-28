@@ -64,6 +64,7 @@ test.beforeEach(async ({page, playwright}) => {
   await user2Api.create(testGroupsData[3])
 
   await page.goto('/')
+  await page.getByRole('button', {name: 'Skip tour'}).click()
 })
 
 test.afterEach(async () => {

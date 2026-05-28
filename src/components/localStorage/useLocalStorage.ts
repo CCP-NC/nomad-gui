@@ -1,4 +1,4 @@
-import {useCallback, useContext} from 'react'
+import {useCallback, useContext, useEffect, useRef} from 'react'
 
 import {
   LocalStorageContext,
@@ -32,17 +32,27 @@ export function useLocalStorage<T>(
 
   const value = get<T>(path)
 
+  // Read `get` through a ref so the setter's identity stays stable across
+  // version bumps. `get` changes on every write (it depends on `version`),
+  // and consumers that list this setter in effect deps would otherwise
+  // re-fire on every write — easy to turn into an infinite loop when a
+  // mount effect calls the setter.
+  const getRef = useRef(get)
+  useEffect(() => {
+    getRef.current = get
+  }, [get])
+
   const setter = useCallback(
     (valueOrUpdater: T | ((prev: T | undefined) => T)) => {
       if (typeof valueOrUpdater === 'function') {
-        const current = get<T>(path)
+        const current = getRef.current<T>(path)
         const newValue = (valueOrUpdater as (prev: T | undefined) => T)(current)
         set(path, newValue)
       } else {
         set(path, valueOrUpdater)
       }
     },
-    [get, set, path],
+    [set, path],
   )
 
   const reset = useCallback(() => {

@@ -249,7 +249,7 @@ export const lightTheme = createTheme({
       disabled: 'rgba(102,102,102,0.75)',
     },
     error: {main: '#C10007', background: '#FEF2F2'},
-    info: {main: '#1447E6', background: '#EFF6FF'},
+    info: {main: '#1447E6', background: '#EFF6FF', backgroundText: '#EFF6FF'},
     success: {main: '#007A55', background: '#ECFDF5'},
     plot: [
       '#2A4CDF',
@@ -299,7 +299,7 @@ export const darkTheme = createTheme({
       disabled: 'rgba(255,255,255,0.65)',
     },
     error: {main: '#FFC9C9', background: '#5C1A1F'},
-    info: {main: '#CCF0FF', background: '#355F8B'},
+    info: {main: '#CCF0FF', background: '#355F8B', backgroundText: '#263340'},
     success: {main: '#C4FFE0', background: '#37674C'},
     plot: [
       '#BAC3FF',

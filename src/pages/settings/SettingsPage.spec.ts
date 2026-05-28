@@ -74,6 +74,7 @@ test.describe(() => {
   test.use({storageState: user1.authFile})
   test('ProfileSubmenu as user1', async ({page}) => {
     await page.goto('/')
+    await page.getByRole('button', {name: 'Skip tour'}).click()
     await page.getByRole('button', {name: 'Profile'}).click()
     await expect(page.getByRole('menuitem', {name: 'Profile'})).toBeVisible()
     await expect(page.getByRole('menuitem', {name: 'Settings'})).toBeVisible()

@@ -51,7 +51,9 @@ export default function PageBreadcrumbs({
           <Box sx={{flexGrow: 1, minWidth: 0}}>
             <Breadcrumbs />
           </Box>
-          <NotificationsMenu />
+          <span data-tour-id='notifications'>
+            <NotificationsMenu />
+          </span>
         </Box>
       </PageContainer>
     </Box>

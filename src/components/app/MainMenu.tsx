@@ -16,6 +16,7 @@ import {mainMenuWidth} from '../../constants'
 import {ProjectsMainMenuItem} from '../../pages/projects/ProjectsPage'
 import {SxProps} from '../../utils/types'
 import useDevTools from '../devTools/useDevTools'
+import {useLocalStorage} from '../localStorage/useLocalStorage'
 import {
   ActionsIcon,
   ApiIcon,
@@ -26,7 +27,6 @@ import {
   ProjectIcon,
   ToggleColorModeIcon,
 } from '../misc/icons'
-import {useLocalStorage} from '../localStorage/useLocalStorage'
 import {Logo} from '../theme/Theme'
 import {LoginMainMenuItem} from './LoginMainMenuItem'
 
@@ -234,6 +234,7 @@ export default function MainMenu() {
           component={Link}
           to={projectsPath}
           active={isProjects}
+          data-tour-id='menu-projects'
         />
         <MainMenuItem
           label='Apps'
@@ -241,6 +242,7 @@ export default function MainMenu() {
           component={Link}
           to={appsPath}
           active={isApps}
+          data-tour-id='menu-apps'
         />
         {config?.north?.enabled && (
           <MainMenuItem
@@ -249,6 +251,7 @@ export default function MainMenu() {
             component={Link}
             to={northPath}
             active={isNorth}
+            data-tour-id='menu-north'
           />
         )}
         <MainMenuItem
@@ -257,6 +260,7 @@ export default function MainMenu() {
           component={Link}
           to={actionsPath}
           active={isActions}
+          data-tour-id='menu-actions'
         />
         <MainMenuItem
           label='APIs'
@@ -264,6 +268,7 @@ export default function MainMenu() {
           component={Link}
           to={apisPath}
           active={isApis}
+          data-tour-id='menu-apis'
         />
       </List>
       <List>
@@ -273,6 +278,7 @@ export default function MainMenu() {
           component={Link}
           to={groupsPath}
           active={isGroups}
+          data-tour-id='menu-groups'
         />
         <Divider />
         {showDevToolsMenuItem && (
@@ -287,8 +293,9 @@ export default function MainMenu() {
           label='Switch color mode'
           icon={<ToggleColorModeIcon modePreference={modePreference} />}
           onClick={handleToggleColorMode}
+          data-tour-id='menu-theme'
         />
-        <LoginMainMenuItem />
+        <LoginMainMenuItem data-tour-id='menu-profile' />
       </List>
     </MainMenuDrawer>
   )

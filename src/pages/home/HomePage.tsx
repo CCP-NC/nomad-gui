@@ -1,4 +1,5 @@
 import {Box, Grid, Link, Stack, useTheme} from '@mui/material'
+import {useEffect} from 'react'
 
 import {getLogoUrl} from '../../assets/utils'
 import PinnedApps from '../../components/apps/PinnedApps'
@@ -10,6 +11,7 @@ import Page from '../../components/page/Page'
 import {PageContent} from '../../components/page/PageContent'
 import PinnedProjects from '../../components/projects/PinnedProjects'
 import RecentProjects from '../../components/projects/RecentProjects'
+import {useTour} from '../../components/tour/useTour'
 import config from '../../config'
 import useAuth from '../../hooks/useAuth'
 import {useInfo} from '../../hooks/useInfo'
@@ -18,6 +20,13 @@ export default function Index() {
   const {data, isLoading} = useInfo()
   const theme = useTheme()
   const user = useAuth()
+  const {start, hasSeen, status} = useTour()
+
+  useEffect(() => {
+    if (status !== 'idle') return
+    if (hasSeen('home')) return
+    start('home')
+  }, [user.isAuthenticated, status, hasSeen, start])
 
   return (
     <Page
@@ -69,7 +78,12 @@ export default function Index() {
       <PageContent sx={{mt: 1.5}}>
         <HomePageBanner />
         {user.isAuthenticated && (
-          <Grid container columnSpacing={2} sx={{mb: 2}}>
+          <Grid
+            container
+            columnSpacing={2}
+            sx={{mb: 2}}
+            data-tour-id='pinned-and-recent-items'
+          >
             <Grid size={{xs: 12, md: 6}}>
               <PinnedProjects />
               <RecentProjects />
@@ -80,9 +94,13 @@ export default function Index() {
             </Grid>
           </Grid>
         )}
-        <HomePageStatistics data={data} isLoading={isLoading} />
+        <span data-tour-id='deployment-statistics'>
+          <HomePageStatistics data={data} isLoading={isLoading} />
+        </span>
         <Box sx={{mt: 2}}>
-          <DistributionDetails />
+          <span data-tour-id='distribution-details'>
+            <DistributionDetails />
+          </span>
         </Box>
       </PageContent>
     </Page>

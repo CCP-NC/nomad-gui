@@ -16,6 +16,7 @@ import Router from './components/routing/Router'
 import SnackBar from './components/snackbar/Snackbar'
 import SnackbarProvider from './components/snackbar/SnackbarProvider'
 import Theme from './components/theme/Theme'
+import {TourProvider} from './components/tour/TourProvider'
 import UnitProvider from './components/units/UnitProvider'
 import {UserStorageProvider} from './components/userStorage/UserStorageProvider'
 import {AuthProvider, AuthProviderOIDC} from './hooks/AuthProvider'
@@ -39,12 +40,14 @@ root.render(
                   <SnackbarProvider>
                     <ApiProvider>
                       <UnitProvider>
-                        <DevTools enabled>
-                          <NorthToolsProvider>
-                            <Router />
-                            <SnackBar />
-                          </NorthToolsProvider>
-                        </DevTools>
+                        <TourProvider>
+                          <DevTools enabled>
+                            <NorthToolsProvider>
+                              <Router />
+                              <SnackBar />
+                            </NorthToolsProvider>
+                          </DevTools>
+                        </TourProvider>
                       </UnitProvider>
                     </ApiProvider>
                   </SnackbarProvider>

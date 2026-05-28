@@ -10,16 +10,26 @@ export type CardHeaderProps = {
   title: React.ReactNode
   depth?: number
   actions?: React.ReactNode
+  disableDivider?: boolean
 }
 
-export const CardHeader = ({title, depth = 0, actions}: CardHeaderProps) => {
+export const CardHeader = ({
+  title,
+  depth = 0,
+  disableDivider,
+  actions,
+}: CardHeaderProps) => {
   return (
     <>
       <MUIHeader
         sx={{
           py: depth === 0 ? 1 : 0,
           px: depth === 0 ? 2 : 0,
-          '.MuiCardHeader-action': {alignSelf: 'center'},
+          pb: disableDivider ? 0 : 'unset',
+          '.MuiCardHeader-action': {
+            mr: 0,
+            alignSelf: 'center',
+          },
         }}
         title={
           typeof title === 'string' ? (
@@ -36,7 +46,7 @@ export const CardHeader = ({title, depth = 0, actions}: CardHeaderProps) => {
         }
         action={actions}
       />
-      {depth === 0 && <MUIDivider />}
+      {depth === 0 && !disableDivider && <MUIDivider />}
     </>
   )
 }

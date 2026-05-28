@@ -81,7 +81,7 @@ describe('HomePageBanner', () => {
 
   it('renders API button with correct href', () => {
     render(<HomePageBanner />)
-    const apiButton = screen.getByRole('link', {name: 'API'})
+    const apiButton = screen.getByRole('link', {name: 'Go to API dashboard'})
     expect(apiButton).toHaveAttribute(
       'href',
       'http://localhost:8000/api/v1/extensions/docs',
@@ -91,9 +91,18 @@ describe('HomePageBanner', () => {
 
   it('renders Documentation button with correct href', () => {
     render(<HomePageBanner />)
-    const docsButton = screen.getByRole('link', {name: 'Documentation'})
+    const docsButton = screen.getByRole('link', {
+      name: 'Visit the NOMAD documentation',
+    })
     expect(docsButton).toHaveAttribute('href', '//docs/')
     expect(docsButton).toHaveAttribute('target', '_blank')
+  })
+
+  it('renders the Take a tour button with correct attributes', () => {
+    render(<HomePageBanner />)
+    const tourButton = screen.getByRole('button', {name: 'Show tour'})
+    expect(tourButton).toBeInTheDocument()
+    expect(tourButton).toHaveTextContent('Take a tour')
   })
 
   it('renders the banner image', () => {

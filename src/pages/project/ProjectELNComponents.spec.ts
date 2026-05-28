@@ -11,6 +11,7 @@ test.beforeEach(async ({page, playwright}) => {
   await user1Api.deleteAll()
 
   await page.goto('/')
+  await page.getByRole('button', {name: 'Skip tour'}).click()
 })
 
 test.afterEach(async () => {

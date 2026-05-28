@@ -106,6 +106,7 @@ import MenuIcon from '@mui/icons-material/Menu'
 import MenuOpenOutlinedIcon from '@mui/icons-material/MenuOpenOutlined'
 import MergeIcon from '@mui/icons-material/MergeType'
 import MoreVertIcon from '@mui/icons-material/MoreVert'
+import NavigateBeforeIcon from '@mui/icons-material/NavigateBefore'
 import NavigateNextIcon from '@mui/icons-material/NavigateNext'
 import NotesIcon from '@mui/icons-material/Notes'
 import NotificationsIcon from '@mui/icons-material/Notifications'
@@ -137,6 +138,7 @@ import SuperscriptIcon from '@mui/icons-material/Superscript'
 import SupervisedUserCircleIcon from '@mui/icons-material/SupervisedUserCircle'
 import TableRowsIcon from '@mui/icons-material/TableRows'
 import TextFormatIcon from '@mui/icons-material/TextFormat'
+import TipsAndUpdatesIcon from '@mui/icons-material/TipsAndUpdates'
 import UndoIcon from '@mui/icons-material/Undo'
 import UploadIcon from '@mui/icons-material/Upload'
 import ViewColumnIcon from '@mui/icons-material/ViewColumn'
@@ -321,6 +323,7 @@ export {
   MoreVertIcon,
   MuiCloseIcon,
   MuiRemoveIcon,
+  NavigateBeforeIcon,
   NavigateNextIcon,
   NORTHIcon,
   NotesIcon,
@@ -366,6 +369,7 @@ export {
   SuperscriptIcon,
   TableRowsIcon,
   TextFormatIcon,
+  TipsAndUpdatesIcon,
   ToggleColorModeIcon,
   TokenIcon,
   TransferIcon,

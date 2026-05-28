@@ -12,6 +12,7 @@ import React, {ReactElement, ReactNode, useMemo} from 'react'
 import {vi} from 'vitest'
 
 import {LocalStorageProvider} from '../components/localStorage/LocalStorageProvider'
+import {TourProvider} from '../components/tour/TourProvider'
 import {MockAuthProvider} from '../components/userStorage/testUtils'
 import {UserStorageProvider} from '../components/userStorage/UserStorageProvider'
 
@@ -40,7 +41,9 @@ function TestRouter(props: React.PropsWithChildren) {
       <LocalStorageProvider>
         <MockAuthProvider>
           <UserStorageProvider>
-            <RouterProvider router={router} />
+            <TourProvider tours={{}}>
+              <RouterProvider router={router} />
+            </TourProvider>
           </UserStorageProvider>
         </MockAuthProvider>
       </LocalStorageProvider>
@@ -81,7 +84,9 @@ function AllProviders({children}: {children: ReactNode}) {
     <ThemeProvider theme={theme}>
       <LocalStorageProvider>
         <MockAuthProvider>
-          <UserStorageProvider>{children}</UserStorageProvider>
+          <UserStorageProvider>
+            <TourProvider tours={{}}>{children}</TourProvider>
+          </UserStorageProvider>
         </MockAuthProvider>
       </LocalStorageProvider>
     </ThemeProvider>

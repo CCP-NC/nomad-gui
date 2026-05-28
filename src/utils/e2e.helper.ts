@@ -84,6 +84,10 @@ export async function setStorageForUser(page: Page, username: string) {
 
   await page.goto('http://localhost:3000/')
   await expect(page).toHaveURL(/http:\/\/localhost:3000/)
+  // Dismiss the first-visit home tour so its overlay doesn't block the
+  // Login button. Anonymous specs that land on the home page need to do
+  // the same explicitly.
+  await page.getByRole('button', {name: 'Skip tour'}).click()
   const loginButton = page.getByRole('button', {name: 'Login'})
   await expect(loginButton).toBeVisible()
   await loginButton.click()
@@ -267,9 +271,12 @@ export class ProjectsRestApi extends BaseRestApi {
       throw new Error('API context is not initialized.')
     }
 
-    const response = await this.apiContext.get(`${apiUrl}/uploads/${projectId}/entries`, {
-      params: {page_size: 100},
-    })
+    const response = await this.apiContext.get(
+      `${apiUrl}/uploads/${projectId}/entries`,
+      {
+        params: {page_size: 100},
+      },
+    )
     expect(response.ok()).toBeTruthy()
     const json = (await response.json()) as {data?: ProjectEntry[]}
     return json.data ?? []
@@ -311,7 +318,9 @@ export class ProjectsRestApi extends BaseRestApi {
       throw new Error('API context is not initialized.')
     }
 
-    const response = await this.apiContext.delete(`${apiUrl}/uploads/${projectId}`)
+    const response = await this.apiContext.delete(
+      `${apiUrl}/uploads/${projectId}`,
+    )
     if (response.ok()) {
       return
     }

@@ -6,6 +6,7 @@ import {
   Collapse,
   Link,
   Stack,
+  Tooltip,
   useMediaQuery,
   useTheme,
 } from '@mui/material'
@@ -17,6 +18,7 @@ import {getLogoUrl} from '../../assets/utils'
 import config from '../../config'
 import {ENV} from '../../utils/env'
 import Markdown from '../markdown/Markdown'
+import {useTour} from '../tour/useTour'
 
 const collapsedTextSize = '3em'
 const collapsedTextSizeEm = 3
@@ -35,6 +37,7 @@ export function HomePageBanner() {
   const [clamped, setClamped] = useState(true)
   const [isOverflowing, setIsOverflowing] = useState(false)
   const {ref: textRef, width, height} = useResizeDetector<HTMLDivElement>()
+  const {start} = useTour()
 
   useLayoutEffect(() => {
     const contentEl = textRef.current
@@ -50,7 +53,7 @@ export function HomePageBanner() {
   const description = config?.meta?.description || ''
 
   return (
-    <Card sx={{mb: 2, overflow: 'hidden'}}>
+    <Card sx={{mb: 2, overflow: 'hidden', position: 'relative'}}>
       <Stack direction='row' spacing={0}>
         <CardContent
           sx={{
@@ -100,20 +103,33 @@ export function HomePageBanner() {
               )}
             </Box>
             <Stack direction='row' spacing={1} flexShrink={0}>
-              <Button
-                href={`${ENV.API_URL}/extensions/docs`}
-                target='_blank'
-                variant='outlined'
-              >
-                API
-              </Button>
-              <Button
-                href={`${ENV.BASE_URL}/docs/`}
-                target='_blank'
-                variant='outlined'
-              >
-                Documentation
-              </Button>
+              <Tooltip title='Go to API dashboard'>
+                <Button
+                  href={`${ENV.API_URL}/extensions/docs`}
+                  target='_blank'
+                  variant='outlined'
+                >
+                  API
+                </Button>
+              </Tooltip>
+              <Tooltip title='Visit the NOMAD documentation'>
+                <Button
+                  href={`${ENV.BASE_URL}/docs/`}
+                  target='_blank'
+                  variant='outlined'
+                >
+                  Documentation
+                </Button>
+              </Tooltip>
+              <Tooltip title='Start a tour that introduces the user interface'>
+                <Button
+                  size='small'
+                  onClick={() => start('home')}
+                  aria-label='Show tour'
+                >
+                  Take a tour
+                </Button>
+              </Tooltip>
             </Stack>
           </Stack>
         </CardContent>
