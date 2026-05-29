@@ -44,8 +44,8 @@ const steps: TourStep[] = [
           through what&apos;s new and where to find your data.
         </Typography>
         <Alert color='info' sx={{my: 1, textAlign: 'left'}}>
-          Note that this is an early release of the new user interface, so you
-          can expect some things to be missing.
+          Note that this is an early release of the new user interface. We are
+          still working on a few features and additions.
         </Alert>
       </Box>
     ),
@@ -189,9 +189,8 @@ const steps: TourStep[] = [
     body: (
       <>
         <Typography>
-          Opens your profile and the new settings page at /settings, view your
-          profile, create personal access tokens, and edit preferences.
-          We&apos;ll keep expanding what lives here.
+          Here you can view your profile, create personal access tokens, and
+          edit preferences. We&apos;ll keep expanding what lives here.
         </Typography>
         <br />
         <Changelog
