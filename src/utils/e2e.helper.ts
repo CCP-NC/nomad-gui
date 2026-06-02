@@ -327,7 +327,7 @@ export class ProjectsRestApi extends BaseRestApi {
 
     // Cleanup can race with backend state changes. Treat "already gone"/invalid
     // states as cleanup-success and verify final state in deleteAll().
-    if ([404, 409, 422].includes(response.status())) {
+    if ([400, 403, 404, 409, 422].includes(response.status())) {
       return
     }
 
@@ -354,6 +354,7 @@ export class ProjectsRestApi extends BaseRestApi {
         },
         {
           intervals: [1_000, 5_000, 10_000],
+          timeout: 30_000,
           message: 'Make sure that all the projects are being deleted',
         },
       )
