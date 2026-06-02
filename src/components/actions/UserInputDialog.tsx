@@ -19,6 +19,7 @@ import {ComponentType, useMemo, useState} from 'react'
 import {useActionUserInput} from '../../api/mutations'
 import Markdown from '../../components/markdown/Markdown'
 import {useSnackbar} from '../../components/snackbar/useSnackbar'
+import {extractUiSchema} from './extractUiSchema'
 import {normalizeNullableAnyOfSchema} from './schemaNormalization'
 
 const BaseInputTemplate = Templates.BaseInputTemplate as ComponentType<
@@ -98,6 +99,10 @@ function UserInputDialog({
     () => normalizeNullableAnyOfSchema(schema) as RJSFSchema,
     [schema],
   )
+  const uiSchema = useMemo(
+    () => extractUiSchema(normalizedSchema),
+    [normalizedSchema],
+  )
 
   return (
     <Dialog
@@ -114,6 +119,7 @@ function UserInputDialog({
           <Form
             formData={currentFormData}
             schema={normalizedSchema}
+            uiSchema={uiSchema}
             validator={validator}
             onSubmit={onSubmit}
             onChange={({formData: nextFormData}) =>

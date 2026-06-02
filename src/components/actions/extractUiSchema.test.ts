@@ -142,6 +142,22 @@ describe('extractUiSchema', () => {
     // Empty schema
     expect(extractUiSchema({})).toEqual({})
 
+    // hidden: true mapping
+    const hiddenSchema = {
+      type: 'object',
+      properties: {
+        secret: {
+          type: 'string',
+          hidden: true,
+        },
+      },
+    } as RJSFSchema
+    expect(extractUiSchema(hiddenSchema)).toEqual({
+      secret: {
+        'ui:widget': 'hidden',
+      },
+    })
+
     // Non-existent $ref
     expect(
       extractUiSchema({

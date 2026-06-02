@@ -35,6 +35,11 @@ export function extractUiSchema(
     Object.assign(uiSchema, schemaUi)
   }
 
+  // Also support "hidden": true in schema
+  if (schema['hidden'] === true) {
+    uiSchema['ui:widget'] = 'hidden'
+  }
+
   // Handle $ref - resolve and extract from referenced definition
   if (schema.$ref && typeof schema.$ref === 'string') {
     const refPath = schema.$ref
