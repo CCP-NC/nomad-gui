@@ -1,21 +1,22 @@
 import {BadgeProps, Button, Grid, MenuItem, Tooltip} from '@mui/material'
-import {keepPreviousData, useSuspenseQuery} from '@tanstack/react-query'
 import {useEffect, useState} from 'react'
 
-import {getProjectsQuery} from '../../api/queries'
-import useApi from '../../api/useApi'
 import {MainMenuItem, MainMenuItemProps} from '../../components/app/MainMenu'
 import {useChangedArchives} from '../../components/archive/useArchive'
 import {ProjectIcon} from '../../components/misc/icons'
 import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
-import {PageHeader, PageHeaderValueTitle} from '../../components/page/PageHeader'
+import {
+  PageHeader,
+  PageHeaderValueTitle,
+} from '../../components/page/PageHeader'
 import {PinnedProjectProps} from '../../components/projects/PinnedProject'
 import PinnedProjects from '../../components/projects/PinnedProjects'
 import RecentProjects from '../../components/projects/RecentProjects'
 import {useSearchState} from '../../components/routing/useSearch'
 import {useUserStoragePinned} from '../../components/userStorage/useUserStoragePinned'
+import {useProjects} from '../../hooks/useProjects'
 import {ProjectsSearch} from '../../routes/projects'
 import ProjectRecentActions from '../project/ProjectRecentActions'
 import CreateProjectAction from './CreateProjectAction'
@@ -33,11 +34,11 @@ export function ProjectsMainMenuItem(mainMenuProps: MainMenuItemProps) {
 }
 
 export default function ProjectsPage() {
-  const api = useApi()
   const [search, setSearch] = useSearchState<ProjectsSearch>()
   const [projectNameSearchInput, setProjectNameSearchInput] = useState(
     search.upload_name ?? '',
   )
+  const debounceDelay = 400
 
   useEffect(() => {
     setProjectNameSearchInput(search.upload_name ?? '')
@@ -58,11 +59,7 @@ export default function ProjectsPage() {
     }))
   }, [projectNameSearchInput, search.upload_name, setSearch])
 
-  const {data} = useSuspenseQuery({
-    ...getProjectsQuery(api!, search),
-    // @ts-expect-error Placeholder attribute not found by TS
-    placeholderData: keepPreviousData,
-  })
+  const {data} = useProjects(search, debounceDelay)
   const [pinnedProjects, togglePinnedProject] =
     useUserStoragePinned<PinnedProjectProps>('projects.pinned')
   const pinnedProjectIds = pinnedProjects.map((p) => p.id)
