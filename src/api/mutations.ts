@@ -280,10 +280,17 @@ export type ArchiveEditParams = {
   action?: 'upsert' | 'remove'
 }
 
+type ArchiveEditOptions = {
+  onSaveConfirmed?: () => void
+}
+
 /**
  * Hook for editing archive data.
  */
-export function useArchiveEdit(entryId: string) {
+export function useArchiveEdit(
+  entryId: string,
+  options: ArchiveEditOptions = {},
+) {
   const api = useApi()
   const queryClient = useQueryClient()
 
@@ -291,9 +298,12 @@ export function useArchiveEdit(entryId: string) {
     mutationFn: (changes: ArchiveEditParams[]) => {
       return api.post(`entries/${entryId}/edit`, {changes})
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({queryKey: ['archive', entryId]})
-      queryClient.invalidateQueries({queryKey: ['entry', entryId]})
+    onSuccess: async () => {
+      options.onSaveConfirmed?.()
+      await Promise.all([
+        queryClient.invalidateQueries({queryKey: ['archive', entryId]}),
+        queryClient.invalidateQueries({queryKey: ['entry', entryId]}),
+      ])
     },
   })
 }

@@ -9,17 +9,15 @@ import {cleanUpArchiveChanges, serializeArchiveChanges} from './utils'
 export default function EditSave() {
   const {entryId} = useParams({strict: false})
   const {changeStack, clearChangeStack} = useArchiveChanges()
-  const {mutate: saveChanges, isPending} = useArchiveEdit(entryId as string)
+  const {mutateAsync: saveChanges, isPending} = useArchiveEdit(
+    entryId as string,
+    {onSaveConfirmed: clearChangeStack},
+  )
 
-  const save = () => {
+  const save = async () => {
     const cleanedChanges = cleanUpArchiveChanges(changeStack)
     const apiChanges = serializeArchiveChanges(cleanedChanges)
-
-    saveChanges(apiChanges, {
-      onSuccess: () => {
-        clearChangeStack()
-      },
-    })
+    await saveChanges(apiChanges)
   }
 
   return (
@@ -36,7 +34,7 @@ export default function EditSave() {
         <Button
           disabled={changeStack.length === 0 || isPending}
           variant='contained'
-          onClick={save}
+          onClick={() => void save()}
           startIcon={<SaveIcon />}
         >
           Save

@@ -3,7 +3,7 @@ import {vi} from 'vitest'
 
 import {ArchiveChangeAction} from '../../models/entryEditRequestModels'
 import {MSectionRequest} from '../../models/graphRequestModels'
-import {MSectionResponse, MDefResponse} from '../../models/graphResponseModels'
+import {MDefResponse, MSectionResponse} from '../../models/graphResponseModels'
 import * as useEntry from '../../pages/entry/EntryContext'
 import {Section, quantityMDef, subSectionMDef} from '../../utils/metainfo'
 import {JSONObject} from '../../utils/types'
@@ -258,16 +258,26 @@ describe('useArchive', () => {
         [],
       ],
       [
-         'not touching repeating SubSection list when the key is not requested',
-         {r: [{m_def: {name: 'R'}, q: 1}, {m_def: {name: 'R'}, q: 2}]},
-         {},
-         {r: [{m_def: {name: 'R'}, q: 3}]},
-         {r: [{q: 1}, {q: 2}]},
-         [],
+        'not touching repeating SubSection list when the key is not requested',
+        {
+          r: [
+            {m_def: {name: 'R'}, q: 1},
+            {m_def: {name: 'R'}, q: 2},
+          ],
+        },
+        {},
+        {r: [{m_def: {name: 'R'}, q: 3}]},
+        {r: [{q: 1}, {q: 2}]},
+        [],
       ],
       [
         'clearing stale list items for explicit wildcard requests',
-        {r: [{m_def: {name: 'R'}, q: 1}, {m_def: {name: 'R'}, q: 2}]},
+        {
+          r: [
+            {m_def: {name: 'R'}, q: 1},
+            {m_def: {name: 'R'}, q: 2},
+          ],
+        },
         {r: '*'},
         {r: [{m_def: {name: 'R'}, q: 3}]},
         {r: [{q: 3}]},
@@ -339,7 +349,10 @@ describe('useArchive', () => {
       const existingArray = [{q: 1}, {q: 2}]
       const incomingArray = [{q: 1}]
       // When merging arrays, if incoming is shorter, the missing elements should be preserved
-      const merged = mergePreservingRicherFields(existingArray, incomingArray) as unknown[]
+      const merged = mergePreservingRicherFields(
+        existingArray,
+        incomingArray,
+      ) as unknown[]
       expect(merged).toHaveLength(2)
       expect(merged[0]).toEqual({q: 1})
       expect(merged[1]).toEqual({q: 2})
@@ -351,16 +364,16 @@ describe('useArchive', () => {
         m_def: {name: 'EntryArchive'} as MDefResponse,
         data: {
           m_def: {name: 'DataSection'} as MDefResponse, // missing all_properties
-          figures: [{label: 'fig1'}]
-        }
+          figures: [{label: 'fig1'}],
+        },
       }
       const request = {data: '*'}
       const response = {
         m_def: {name: 'EntryArchive'} as MDefResponse,
         data: {
           m_def: {name: 'DataSection'} as MDefResponse,
-          figures: [] // shallower response
-        }
+          figures: [], // shallower response
+        },
       }
 
       archive.startUpdate(request)
@@ -393,7 +406,10 @@ describe('useArchive', () => {
         {},
       )
 
-      const archiveData = archive.archive as unknown as {q?: number; s?: {keep: string}}
+      const archiveData = archive.archive as unknown as {
+        q?: number
+        s?: {keep: string}
+      }
       expect(archiveData.q).toBeUndefined()
       expect(archiveData.s).toEqual({keep: 'yes'})
     })
