@@ -41,6 +41,7 @@ type ProjectEntry = {
   entry_id?: string
   mainfile?: string
   mainfile_path?: string
+  process_status?: string
 }
 
 interface Credentials {
@@ -245,11 +246,19 @@ export class ProjectsRestApi extends BaseRestApi {
     return this.baseGetAll(`/uploads`) as Promise<ProjectProcDataQueryResponse>
   }
 
-  async getById(projectId: ProjectId): Promise<ProjectProcData | null> {
+  async getById(
+    projectId: ProjectId,
+    options?: {timeout?: number},
+  ): Promise<ProjectProcData | null> {
     if (!this.apiContext) {
       throw new Error('API context is not initialized.')
     }
-    const response = await this.apiContext.get(`${apiUrl}/uploads/${projectId}`)
+    const response = await this.apiContext.get(
+      `${apiUrl}/uploads/${projectId}`,
+      {
+        timeout: options?.timeout ?? 5_000,
+      },
+    )
     if (response.status() === 404) {
       return null
     }
@@ -313,22 +322,52 @@ export class ProjectsRestApi extends BaseRestApi {
     ) as ProjectResponse
   }
 
-  async delete(projectId: ProjectId): Promise<void> {
+  async uploadRawFile(projectId: ProjectId, filePath: string): Promise<void> {
+    if (!this.apiContext) {
+      throw new Error('API context is not initialized.')
+    }
+
+    const response = await this.apiContext.put(
+      `${apiUrl}/uploads/${projectId}/raw/`,
+      {
+        data: readFileSync(filePath),
+        params: {
+          file_name: basename(filePath),
+          overwrite_if_exists: false,
+          wait_for_processing: true,
+        },
+      },
+    )
+    expect(response.ok()).toBeTruthy()
+  }
+
+  async delete(
+    projectId: ProjectId,
+    options?: {timeout?: number},
+  ): Promise<boolean> {
     if (!this.apiContext) {
       throw new Error('API context is not initialized.')
     }
 
     const response = await this.apiContext.delete(
       `${apiUrl}/uploads/${projectId}`,
+      {
+        params: {wait_for_processing: false},
+        timeout: options?.timeout ?? 5_000,
+      },
     )
     if (response.ok()) {
-      return
+      return true
     }
 
-    // Cleanup can race with backend state changes. Treat "already gone"/invalid
-    // states as cleanup-success and verify final state in deleteAll().
-    if ([400, 403, 404, 409, 422].includes(response.status())) {
-      return
+    if (response.status() === 404) {
+      return true
+    }
+
+    // Cleanup can race with backend processing. Retry transient process/conflict
+    // states from deleteAll(), where the final state is verified.
+    if ([400, 403, 409, 422, 500].includes(response.status())) {
+      return false
     }
 
     throw new Error(
@@ -336,31 +375,111 @@ export class ProjectsRestApi extends BaseRestApi {
     )
   }
 
-  async deleteAll(): Promise<ProjectId[]> {
-    const projects: ProjectProcDataQueryResponse = await this.getAll()
-    if (projects?.pagination?.total === 0) return []
+  async deleteAll(options?: {timeout?: number}): Promise<ProjectId[]> {
+    const timeout = options?.timeout ?? 30_000
+    const intervals = [1_000, 2_500, 5_000]
+    const deadline = Date.now() + timeout
+    let intervalIndex = 0
+    let projectIds: ProjectId[] | undefined
+    let remaining: ProjectProcData[] = []
+    let lastError: unknown
 
-    expect(projects.data).toBeDefined()
-    const projectIds = projects.data!.map((data) => data.upload_id as string)
-    for (const id of projectIds) {
-      await this.delete(id)
+    while (Date.now() <= deadline) {
+      try {
+        const projectsToDelete = await this.getAll()
+        remaining = projectsToDelete.data ?? []
+        projectIds ??= remaining
+          .map((data) => data.upload_id)
+          .filter((id): id is string => !!id)
+
+        if ((projectsToDelete.pagination?.total ?? remaining.length) === 0) {
+          return projectIds
+        }
+
+        for (const project of remaining) {
+          if (project.upload_id) {
+            await this.delete(project.upload_id, {
+              timeout: Math.max(Math.min(deadline - Date.now(), 5_000), 1),
+            })
+          }
+        }
+
+        const projectsAfterDelete = await this.getAll()
+        remaining = projectsAfterDelete.data ?? []
+        if ((projectsAfterDelete.pagination?.total ?? remaining.length) === 0) {
+          return projectIds
+        }
+      } catch (error) {
+        lastError = error
+      }
+
+      const interval = Math.min(
+        intervals[Math.min(intervalIndex, intervals.length - 1)],
+        Math.max(deadline - Date.now(), 0),
+      )
+      intervalIndex += 1
+      if (interval > 0) {
+        await new Promise((resolve) => setTimeout(resolve, interval))
+      }
     }
 
-    await expect
-      .poll(
-        async () => {
-          const projectsAfterDelete = await this.getAll()
-          return projectsAfterDelete?.pagination?.total
-        },
-        {
-          intervals: [1_000, 5_000, 10_000],
-          timeout: 30_000,
-          message: 'Make sure that all the projects are being deleted',
-        },
-      )
-      .toBe(0)
+    const remainingSummary = remaining
+      .map((project) => {
+        const errors = project.errors?.length
+          ? ` errors=${JSON.stringify(project.errors)}`
+          : ''
+        return `${project.upload_id ?? '<missing id>'} (${project.upload_name ?? '<unnamed>'}, status=${project.process_status ?? '<unknown>'}, process=${project.current_process ?? '<none>'}${errors})`
+      })
+      .join('; ')
+    const lastErrorMessage =
+      lastError instanceof Error ? ` Last error: ${lastError.message}` : ''
 
-    return projectIds
+    throw new Error(
+      `Make sure that all the projects are being deleted. Remaining projects: ${remainingSummary || '<none>'}.${lastErrorMessage}`,
+    )
+  }
+
+  async deleteById(
+    projectId: ProjectId,
+    options?: {timeout?: number},
+  ): Promise<ProjectId> {
+    const timeout = options?.timeout ?? 30_000
+    const intervals = [1_000, 2_500, 5_000]
+    const deadline = Date.now() + timeout
+    let intervalIndex = 0
+    let remaining: ProjectProcData | null = null
+    let lastError: unknown
+
+    while (Date.now() <= deadline) {
+      try {
+        await this.delete(projectId, {
+          timeout: Math.max(Math.min(deadline - Date.now(), 5_000), 1),
+        })
+        remaining = await this.getById(projectId, {
+          timeout: Math.max(Math.min(deadline - Date.now(), 5_000), 1),
+        })
+        if (!remaining) {
+          return projectId
+        }
+      } catch (error) {
+        lastError = error
+      }
+
+      const interval = Math.min(
+        intervals[Math.min(intervalIndex, intervals.length - 1)],
+        Math.max(deadline - Date.now(), 0),
+      )
+      intervalIndex += 1
+      if (interval > 0) {
+        await new Promise((resolve) => setTimeout(resolve, interval))
+      }
+    }
+
+    const lastErrorMessage =
+      lastError instanceof Error ? ` Last error: ${lastError.message}` : ''
+    throw new Error(
+      `Make sure that project ${projectId} is being deleted. Remaining project: ${remaining ? `${remaining.upload_id ?? '<missing id>'} (${remaining.upload_name ?? '<unnamed>'}, status=${remaining.process_status ?? '<unknown>'}, process=${remaining.current_process ?? '<none>'})` : '<none>'}.${lastErrorMessage}`,
+    )
   }
 }
 

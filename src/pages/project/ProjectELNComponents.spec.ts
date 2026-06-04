@@ -4,19 +4,32 @@ import {users} from '../../utils/e2e.data'
 import {ProjectsRestApi} from '../../utils/e2e.helper'
 
 let user1Api: ProjectsRestApi
+let projectIdToCleanup: string | undefined
+
+function projectIdFromUrl(url: string) {
+  return new URL(url).pathname.match(/\/projects\/([^/]+)/)?.[1]
+}
 
 test.beforeEach(async ({page, playwright}) => {
   test.setTimeout(60_000)
+  projectIdToCleanup = undefined
   user1Api = await ProjectsRestApi.build(playwright.request, 'user1')
-  await user1Api.deleteAll()
 
   await page.goto('/')
   await page.getByRole('button', {name: 'Skip tour'}).click()
 })
 
-test.afterEach(async () => {
+test.afterEach(async ({page: _page}, testInfo) => {
+  void _page
   try {
-    await user1Api.deleteAll()
+    if (projectIdToCleanup) {
+      await user1Api.deleteById(projectIdToCleanup, {timeout: 20_000})
+    }
+  } catch (error) {
+    testInfo.annotations.push({
+      type: 'cleanup',
+      description: error instanceof Error ? error.message : String(error),
+    })
   } finally {
     await user1Api.dispose()
   }
@@ -39,6 +52,8 @@ test.describe(() => {
     await dialog.getByRole('button', {name: 'Next', exact: true}).click()
     await dialog.getByRole('textbox', {name: 'filename'}).fill('mirage_1')
     await dialog.getByRole('button', {name: 'Create'}).click()
+    await expect(page).toHaveURL(/\/projects\/[^/]+/)
+    projectIdToCleanup = projectIdFromUrl(page.url())
 
     // Check new preview is empty
     await page.getByRole('checkbox', {name: 'Preview'}).click()

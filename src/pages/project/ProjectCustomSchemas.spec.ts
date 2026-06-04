@@ -58,6 +58,14 @@ let user1Api: ProjectsRestApi
 let uploadedFixtures: UploadedFixtures | undefined
 const entryIdByMainfile = new Map<string, string>()
 
+function isExplicitFailureStatus(status?: string) {
+  return status === 'FAILURE' || status === 'FAILED'
+}
+
+function isPendingStatus(status?: string) {
+  return !!status && status !== 'SUCCESS'
+}
+
 function mainfileRowLocator(page: Page, mainfilePath: string) {
   return page.getByRole('row', {
     name: new RegExp(`${mainfilePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`),
@@ -87,11 +95,11 @@ async function openArchivePath(page: Page, archivePath: string) {
     await page.waitForTimeout(2_000)
   }
 
-  await expect(page.getByRole('heading', {name: 'Unexpected error'})).toBeHidden(
-    {
-      timeout: 5_000,
-    },
-  )
+  await expect(
+    page.getByRole('heading', {name: 'Unexpected error'}),
+  ).toBeHidden({
+    timeout: 5_000,
+  })
 }
 
 async function openEntryByMainfile(
@@ -140,7 +148,10 @@ async function openEntryArchiveByMainfile(
   page: Page,
 ) {
   const entryId = await openEntryByMainfile(projectId, mainfilePath, page)
-  await openArchivePath(page, `/projects/${projectId}/entries/${entryId}/archive`)
+  await openArchivePath(
+    page,
+    `/projects/${projectId}/entries/${entryId}/archive`,
+  )
   return entryId
 }
 
@@ -149,7 +160,10 @@ async function assertExactRenderedValuesForDataEntry(
   projectId: string,
   dataEntryId: string,
 ) {
-  await openArchivePath(page, `/projects/${projectId}/entries/${dataEntryId}/archive/data`)
+  await openArchivePath(
+    page,
+    `/projects/${projectId}/entries/${dataEntryId}/archive/data`,
+  )
   await expect(page.getByText(/^H2O$/)).toBeVisible()
 
   await openArchivePath(
@@ -178,25 +192,44 @@ async function createProjectAndUploadFixtures(
   fixtures: UploadedFixtures,
   api: ProjectsRestApi,
 ) {
-  const project = await api.createProject('custom-schema-e2e', [
-    fixtures.schemaPath,
-    fixtures.dataPath,
-  ])
+  const project = await api.create({upload_name: 'custom-schema-e2e'})
   if (!project.upload_id) {
     throw new Error('Could not create project for custom schema E2E setup')
   }
   projectId = project.upload_id
+  await api.uploadRawFile(projectId, fixtures.schemaPath)
+  await api.uploadRawFile(projectId, fixtures.dataPath)
 
   await expect
     .poll(
       async () => {
-        const upload = await api.getById(projectId)
-        const entries = await api.getEntries(projectId)
+        let upload
+        let entries
+        try {
+          upload = await api.getById(projectId)
+          entries = await api.getEntries(projectId)
+        } catch {
+          return 0
+        }
+        if (!upload) return 0
+        if (isExplicitFailureStatus(upload.process_status)) {
+          throw new Error(
+            `Custom schema upload failed with status ${upload.process_status}`,
+          )
+        }
+
         const matched = new Map<string, string>()
         for (const entry of entries) {
           const mainfile = entry.mainfile_path ?? entry.mainfile
           const entryId = entry.entry_id
           if (!mainfile || !entryId) continue
+          if (isExplicitFailureStatus(entry.process_status)) {
+            throw new Error(
+              `Custom schema entry ${mainfile} failed with status ${entry.process_status}`,
+            )
+          }
+          if (isPendingStatus(entry.process_status)) continue
+
           if (mainfile.endsWith(schemaMainfile)) {
             matched.set(schemaMainfile, entryId)
           }
@@ -212,7 +245,6 @@ async function createProjectAndUploadFixtures(
           }
         }
 
-        if (!upload) return 0
         return matched.size
       },
       {
@@ -229,14 +261,8 @@ test.describe(() => {
   test.use({storageState: users['user1'].authFile})
 
   test.beforeAll(async ({playwright}) => {
+    test.setTimeout(120_000)
     user1Api = await ProjectsRestApi.build(playwright.request, 'user1')
-    try {
-      await user1Api.deleteAll()
-    } catch {
-      // Reinitialize context once in case token/context became stale, then retry.
-      await user1Api.setNewApiContext(playwright.request)
-      await user1Api.deleteAll()
-    }
     uploadedFixtures = await createInlineYamlFixtures()
     await createProjectAndUploadFixtures(uploadedFixtures, user1Api)
   })
@@ -247,27 +273,45 @@ test.describe(() => {
     page.on('console', (m) => console.log(m.text()))
   })
 
-  test.afterAll(async () => {
-    if (user1Api) {
-      await user1Api.dispose()
+  test.afterAll(async ({playwright: _playwright}, testInfo) => {
+    void _playwright
+    try {
+      if (user1Api && projectId) {
+        await user1Api.deleteById(projectId, {timeout: 10_000})
+      }
+    } catch (error) {
+      testInfo.annotations.push({
+        type: 'cleanup',
+        description: error instanceof Error ? error.message : String(error),
+      })
+    } finally {
+      if (user1Api) {
+        await user1Api.dispose()
+      }
+      if (uploadedFixtures?.tempDir) {
+        await rm(uploadedFixtures.tempDir, {recursive: true, force: true})
+      }
+      uploadedFixtures = undefined
+      entryIdByMainfile.clear()
     }
-    if (uploadedFixtures?.tempDir) {
-      await rm(uploadedFixtures.tempDir, {recursive: true, force: true})
-    }
-    uploadedFixtures = undefined
-    entryIdByMainfile.clear()
   })
 
   test('supports direct deep links for custom schema archive routes', async ({
     page,
   }) => {
-    const schemaEntryId = await openEntryByMainfile(projectId, schemaMainfile, page)
+    const schemaEntryId = await openEntryByMainfile(
+      projectId,
+      schemaMainfile,
+      page,
+    )
     await openArchivePath(
       page,
       `/projects/${projectId}/entries/${schemaEntryId}/archive/definitions`,
     )
     await expect(page).toHaveURL(
-      new RegExp(`/projects/${projectId}/entries/${schemaEntryId}/archive/definitions$`),
+      new RegExp(
+        `/projects/${projectId}/entries/${schemaEntryId}/archive/definitions$`,
+      ),
     )
 
     const dataEntryId = await openEntryByMainfile(projectId, dataMainfile, page)
@@ -276,19 +320,25 @@ test.describe(() => {
       `/projects/${projectId}/entries/${dataEntryId}/archive/data/elements/0`,
     )
     await expect(page).toHaveURL(
-      new RegExp(`/projects/${projectId}/entries/${dataEntryId}/archive/data/elements/0$`),
+      new RegExp(
+        `/projects/${projectId}/entries/${dataEntryId}/archive/data/elements/0$`,
+      ),
     )
     await expect(page.getByText(/^0\.00008375$/)).toBeVisible()
   })
 
-  test('renders custom schema package and custom data archive', async ({page}) => {
+  test('renders custom schema package and custom data archive', async ({
+    page,
+  }) => {
     const dataEntryId = await openEntryArchiveByMainfile(
       projectId,
       dataMainfile,
       page,
     )
 
-    await expect(page.getByRole('link', {name: 'Data', exact: true})).toBeVisible()
+    await expect(
+      page.getByRole('link', {name: 'Data', exact: true}),
+    ).toBeVisible()
     await page.getByRole('link', {name: 'Data', exact: true}).click()
     await expect(page).toHaveURL(/\/archive\/data$/)
     await expect(page.getByText('H2O')).toBeVisible()

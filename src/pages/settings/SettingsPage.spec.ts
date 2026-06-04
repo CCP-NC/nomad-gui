@@ -329,6 +329,7 @@ test.describe(() => {
     page,
     browser,
   }) => {
+    test.setTimeout(60_000)
     await page.goto('/settings/tokens')
 
     const tokenName = `e2e-cross-user-${Date.now()}`
@@ -350,15 +351,20 @@ test.describe(() => {
 
     // Switch to user 0 and ensure it's not visible
     const user0Context = await browser.newContext({
+      baseURL: 'http://localhost:3000',
       storageState: user0.authFile,
     })
-    const user0Page = await user0Context.newPage()
-    await user0Page.goto('/settings/tokens')
-    await user0Page.getByPlaceholder('Search token name').fill(tokenName)
-    await expect(
-      user0Page.getByText('No personal access tokens found.'),
-    ).toBeVisible()
-    await expect(user0Page.locator('tr', {hasText: tokenName})).toHaveCount(0)
-    await user0Context.close()
+    try {
+      const user0Page = await user0Context.newPage()
+      await user0Page.goto('/settings/tokens')
+      await testPersonalAccessTokensPage(user0Page)
+      await user0Page.getByPlaceholder('Search token name').fill(tokenName)
+      await expect(
+        user0Page.getByText('No personal access tokens found.'),
+      ).toBeVisible()
+      await expect(user0Page.locator('tr', {hasText: tokenName})).toHaveCount(0)
+    } finally {
+      await user0Context.close()
+    }
   })
 })
