@@ -13,6 +13,28 @@ export type ActionUserInputRequest = {
   initial_data?: Record<string, unknown>
 }
 
+export const ACTION_ASSET_REF_FIELD = '_nomad_type'
+export const ACTION_ASSET_REF_TYPE = 'action_asset_ref'
+
+export type ActionAssetRef = {
+  [ACTION_ASSET_REF_FIELD]: typeof ACTION_ASSET_REF_TYPE
+  filename: string
+  media_type: string
+  size: number
+  sha256?: string | null
+}
+
+export function isActionAssetRef(value: unknown): value is ActionAssetRef {
+  if (!value || typeof value !== 'object') return false
+  const record = value as Record<string, unknown>
+  return (
+    record[ACTION_ASSET_REF_FIELD] === ACTION_ASSET_REF_TYPE &&
+    typeof record.filename === 'string' &&
+    typeof record.media_type === 'string' &&
+    typeof record.size === 'number'
+  )
+}
+
 export type SubmittedActionUserInput = {
   signal_fn_name: string
   data: unknown

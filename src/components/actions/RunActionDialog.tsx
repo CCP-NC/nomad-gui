@@ -83,6 +83,7 @@ export interface RunActionDialogProps {
   onClose: () => void
   initialActionId?: string
   initialFormData?: JSONObject
+  initialActionInstanceId?: string
   uploadId?: string
 }
 
@@ -91,6 +92,7 @@ export default function RunActionDialog({
   onClose,
   initialActionId,
   initialFormData,
+  initialActionInstanceId,
   uploadId,
 }: RunActionDialogProps) {
   const router = useRouter()
@@ -325,6 +327,11 @@ export default function RunActionDialog({
             schema={selectedAction.json_schema}
             uiSchema={selectedAction.uiSchema}
             actionId={selectedAction.action_id}
+            sourceActionInstanceId={
+              selectedAction.action_id === initialActionId
+                ? initialActionInstanceId
+                : undefined
+            }
             onCancel={onClose}
             onSuccess={handleFormSuccess}
             onError={handleFormError}

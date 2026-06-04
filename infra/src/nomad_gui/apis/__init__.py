@@ -93,6 +93,7 @@ def generate_config():
         },
         'services': '*',
         'oasis': {'terms_of_service_url': '*'},
+        'actions': '*',
         'ui': {'unit_systems': '*', 'north_base': '*'},
         'north': {'enabled': '*'},
         'temporal': {'enabled': '*'},

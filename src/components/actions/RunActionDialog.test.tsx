@@ -1,4 +1,4 @@
-import {render, screen} from '@testing-library/react'
+import {render, screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
@@ -91,6 +91,29 @@ describe('RunActionDialog', () => {
         schema: mockSchema.json_schema,
         uiSchema: mockSchema.uiSchema,
       }),
+    )
+  })
+
+  it('passes source action instance to the form when recreating an action', async () => {
+    render(
+      <RunActionDialog
+        open={true}
+        onClose={vi.fn()}
+        initialActionId='test.action'
+        initialActionInstanceId='source-instance-1'
+        initialFormData={{image_file: {filename: 'old.png'}}}
+      />,
+    )
+
+    await waitFor(() => expect(screen.getByTestId('action-form')).toBeInTheDocument())
+    await waitFor(() =>
+      expect(mockActionForm).toHaveBeenCalledWith(
+        expect.objectContaining({
+          actionId: 'test.action',
+          sourceActionInstanceId: 'source-instance-1',
+          formData: {image_file: {filename: 'old.png'}},
+        }),
+      ),
     )
   })
 

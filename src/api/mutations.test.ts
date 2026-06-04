@@ -1,6 +1,7 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
 import {
+  buildActionAssetUploadFormData,
   useFileUpload,
   useCreatePersonalAccessToken,
   useProjectProcess,
@@ -215,5 +216,27 @@ describe('project schema invalidation mutations', () => {
     expect(mockInvalidateQueries).toHaveBeenCalledWith({
       queryKey: ['project', 'upload-1'],
     })
+  })
+})
+
+describe('buildActionAssetUploadFormData', () => {
+  it('builds multipart form payload with required and optional fields', () => {
+    const file = new File(['payload'], 'recording.webm', {type: 'audio/webm'})
+
+    const formData = buildActionAssetUploadFormData({
+      file,
+      purpose: 'action_signal',
+      actionInstanceId: 'workflow-123',
+      signalFnName: 'provide_input',
+      expectedMediaType: 'audio/webm',
+      expectedSha256: 'abc',
+    })
+
+    expect(formData.get('file')).toBe(file)
+    expect(formData.get('purpose')).toBe('action_signal')
+    expect(formData.get('action_instance_id')).toBe('workflow-123')
+    expect(formData.get('signal_fn_name')).toBe('provide_input')
+    expect(formData.get('expected_media_type')).toBe('audio/webm')
+    expect(formData.get('expected_sha256')).toBe('abc')
   })
 })

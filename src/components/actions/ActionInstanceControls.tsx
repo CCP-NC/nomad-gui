@@ -109,6 +109,7 @@ function ActionInstanceControls({
         onClose={() => setIsRecreateDialogOpen(false)}
         initialActionId={actionId}
         initialFormData={inputData as JSONObject | undefined}
+        initialActionInstanceId={instanceId}
       />
     </Stack>
   )

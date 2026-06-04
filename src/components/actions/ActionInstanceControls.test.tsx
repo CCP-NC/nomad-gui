@@ -20,14 +20,17 @@ vi.mock('./RunActionDialog', () => ({
     open,
     initialActionId,
     initialFormData,
+    initialActionInstanceId,
   }: {
     open: boolean
     initialActionId?: string
     initialFormData?: Record<string, unknown>
+    initialActionInstanceId?: string
   }) =>
     open ? (
       <div data-testid='recreate-dialog'>
-        recreate:{initialActionId}:{JSON.stringify(initialFormData ?? {})}
+        recreate:{initialActionId}:{initialActionInstanceId}:
+        {JSON.stringify(initialFormData ?? {})}
       </div>
     ) : null,
 }))
@@ -86,7 +89,7 @@ describe('ActionInstanceControls', () => {
     )
 
     expect(screen.getByTestId('recreate-dialog')).toHaveTextContent(
-      'recreate:action-1:{"foo":"bar"}',
+      /recreate:action-1:instance-1:\s*\{"foo":"bar"\}/,
     )
   })
 

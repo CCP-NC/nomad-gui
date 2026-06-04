@@ -102,6 +102,7 @@ import LoginIcon from '@mui/icons-material/Login'
 import LogoutIcon from '@mui/icons-material/Logout'
 import LooksOneOutlinedIcon from '@mui/icons-material/LooksOneOutlined'
 import MailIcon from '@mui/icons-material/Mail'
+import MicIcon from '@mui/icons-material/Mic'
 import MenuIcon from '@mui/icons-material/Menu'
 import MenuOpenOutlinedIcon from '@mui/icons-material/MenuOpenOutlined'
 import MergeIcon from '@mui/icons-material/MergeType'
@@ -316,6 +317,7 @@ export {
   LoginIcon,
   LogoutIcon,
   MailIcon,
+  MicIcon,
   ManageIcon,
   MenuIcon,
   MenuOpenOutlinedIcon,

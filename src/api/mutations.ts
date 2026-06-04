@@ -2,6 +2,7 @@ import {useMutation, useQueryClient} from '@tanstack/react-query'
 
 import {useSnackbar} from '../components/snackbar/useSnackbar'
 import {UploadProcData} from '../models/UploadProcDataQueryResponse'
+import {ActionAssetRef} from '../hooks/useActions'
 import {RestUserGroupEdit} from '../models/groupTypes'
 import {
   PersonalAccessTokenCreateRequest,
@@ -328,6 +329,39 @@ type SubmitUserInput = {
   payload: Record<string, unknown>
 }
 
+export type ActionAssetUploadPurpose = 'action_start' | 'action_signal'
+
+export type ActionAssetUploadParams = {
+  file: File
+  purpose: ActionAssetUploadPurpose
+  actionId?: string
+  actionInstanceId?: string
+  signalFnName?: string
+  expectedMediaType?: string
+  expectedSha256?: string
+}
+
+export function buildActionAssetUploadFormData(
+  params: ActionAssetUploadParams,
+) {
+  const formData = new FormData()
+  formData.append('file', params.file)
+  formData.append('purpose', params.purpose)
+  if (params.actionId) formData.append('action_id', params.actionId)
+  if (params.actionInstanceId) {
+    formData.append('action_instance_id', params.actionInstanceId)
+  }
+  if (params.signalFnName)
+    formData.append('signal_fn_name', params.signalFnName)
+  if (params.expectedMediaType) {
+    formData.append('expected_media_type', params.expectedMediaType)
+  }
+  if (params.expectedSha256) {
+    formData.append('expected_sha256', params.expectedSha256)
+  }
+  return formData
+}
+
 /**
  * Hook for submitting user input to a running action.
  */
@@ -348,6 +382,17 @@ export function useActionUserInput() {
         queryKey: ['action-instance', actionInstanceId],
       })
       queryClient.invalidateQueries({queryKey: ['action-response']})
+    },
+  })
+}
+
+export function useActionAssetUpload() {
+  const api = useApi()
+
+  return useMutation<ActionAssetRef, Error, ActionAssetUploadParams>({
+    mutationFn: async (params) => {
+      const body = buildActionAssetUploadFormData(params)
+      return api.post('actions/assets/upload', body) as Promise<ActionAssetRef>
     },
   })
 }

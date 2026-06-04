@@ -2338,6 +2338,7 @@ export interface Config {
   archive?: Archive;
   ui?: UI;
   plugins?: Plugins;
+  actions?: Actions;
 }
 /**
  * Contains basic configuration of the NOMAD services (app, worker, north).
@@ -3656,4 +3657,14 @@ export interface PluginPackage7 {
   documentation?: Documentation;
   repository?: Repository;
   entry_points: EntryPoints1;
+}
+
+export interface ActionAssets {
+  max_file_size_bytes?: number;
+  allowed_media_types?: string[];
+  per_user_quota_bytes?: number;
+}
+
+export interface Actions {
+  action_assets?: ActionAssets;
 }

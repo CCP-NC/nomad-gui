@@ -12,15 +12,28 @@ import {
 import {IChangeEvent} from '@rjsf/core'
 import Form from '@rjsf/mui'
 import {Templates, Widgets} from '@rjsf/mui'
-import {BaseInputTemplateProps, RJSFSchema, WidgetProps} from '@rjsf/utils'
+import {
+  BaseInputTemplateProps,
+  RJSFSchema,
+  WidgetProps,
+} from '@rjsf/utils'
 import validator from '@rjsf/validator-ajv8'
-import {ComponentType, useMemo, useState} from 'react'
+import {ComponentType, useState} from 'react'
 
 import {useActionUserInput} from '../../api/mutations'
 import Markdown from '../../components/markdown/Markdown'
 import {useSnackbar} from '../../components/snackbar/useSnackbar'
+import {JSONObject} from '../../utils/types'
+import {ActionAssetFormContext} from './actionFormContext'
 import {extractUiSchema} from './extractUiSchema'
+import {normalizeActionAssetPayload} from './normalizeActionAssetPayload'
 import {normalizeNullableAnyOfSchema} from './schemaNormalization'
+import {
+  buildActionWidgetsUiSchema,
+  getActionFields,
+  mergeUiSchemas,
+} from './schemaWidgets'
+import useActionAssetUploadQueue from './widgets/useActionAssetUploadQueue'
 
 const BaseInputTemplate = Templates.BaseInputTemplate as ComponentType<
   BaseInputTemplateProps & {variant?: 'filled' | 'outlined' | 'standard'}
@@ -65,14 +78,23 @@ function UserInputDialog({
   const [currentFormData, setCurrentFormData] = useState<unknown>(
     initialData ?? {},
   )
+  const uploadQueue = useActionAssetUploadQueue()
+
+  const displayTitle = title || signalName
+  const normalizedSchema = normalizeNullableAnyOfSchema(schema) as RJSFSchema
+  const generatedUiSchema = buildActionWidgetsUiSchema(normalizedSchema)
+  const extractedUiSchema = extractUiSchema(normalizedSchema)
+  const mergedUiSchema = mergeUiSchemas(generatedUiSchema, extractedUiSchema)
 
   const onSubmit = ({formData}: IChangeEvent) => {
+    const normalized = normalizeActionAssetPayload(
+      normalizedSchema,
+      formData ?? {},
+      uploadQueue.assetRefs,
+    ) as JSONObject
+
     mutate(
-      {
-        actionInstanceId,
-        signalName,
-        payload: (formData ?? {}) as Record<string, unknown>,
-      },
+      {actionInstanceId, signalName, payload: normalized},
       {
         onSuccess: () => {
           showSnackbar('Response submitted', {
@@ -94,20 +116,20 @@ function UserInputDialog({
   const templates = {
     BaseInputTemplate: FilledTextFieldTemplate,
   }
-  const displayTitle = title || signalName
-  const normalizedSchema = useMemo(
-    () => normalizeNullableAnyOfSchema(schema) as RJSFSchema,
-    [schema],
-  )
-  const uiSchema = useMemo(
-    () => extractUiSchema(normalizedSchema),
-    [normalizedSchema],
-  )
+
+  const formContext: ActionAssetFormContext = {
+    actionAssetUploadQueue: uploadQueue,
+    actionAssetScope: {
+      purpose: 'action_signal',
+      actionInstanceId,
+      signalFnName: signalName,
+    },
+  }
 
   return (
     <Dialog
       open={open}
-      onClose={isPending ? undefined : onClose}
+      onClose={isPending || uploadQueue.isUploading ? undefined : onClose}
       maxWidth='lg'
       fullWidth
     >
@@ -119,21 +141,31 @@ function UserInputDialog({
           <Form
             formData={currentFormData}
             schema={normalizedSchema}
-            uiSchema={uiSchema}
+            uiSchema={mergedUiSchema}
             validator={validator}
             onSubmit={onSubmit}
             onChange={({formData: nextFormData}) =>
               setCurrentFormData(nextFormData)
             }
             widgets={widgets}
+            fields={getActionFields()}
             templates={templates}
-            disabled={isPending}
+            formContext={formContext}
+            disabled={isPending || uploadQueue.isUploading}
           >
             <DialogActions sx={{px: 0}}>
-              <Button onClick={onClose} disabled={isPending} variant='outlined'>
+              <Button
+                onClick={onClose}
+                disabled={isPending || uploadQueue.isUploading}
+                variant='outlined'
+              >
                 Close
               </Button>
-              <Button type='submit' variant='contained' disabled={isPending}>
+              <Button
+                type='submit'
+                variant='contained'
+                disabled={isPending || uploadQueue.isUploading}
+              >
                 Send Response
               </Button>
             </DialogActions>
