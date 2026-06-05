@@ -24,10 +24,7 @@ dependencies = [
 "Homepage" = "https://gitlab.mpcdf.mpg.de/nomad-lab/nomad-gui"
 
 [dependency-groups]
-dev = [
-  "ruff",
-  "deptry>=0.25.1",
-]
+dev = ["ruff", "deptry>=0.25.1"]
 test = [
   "nomad-lab[parsing,infrastructure]>=1.4.3.dev118",
   "nomad-eln-mirage @ git+https://github.com/FAIRmat-NFDI/nomad-eln-mirage.git@main",

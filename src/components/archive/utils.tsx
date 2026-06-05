@@ -91,6 +91,27 @@ function getMDefIdentifier(
 }
 
 /**
+ * Cleans up problematic values from the archive changes to avoid processing issues
+ */
+export function cleanUpArchiveChanges(
+  changes: ArchiveChangeWithOldValue[],
+): ArchiveChangeWithOldValue[] {
+  const cleanedChanges = changes.map((change) => {
+    const {new_value, ...rest} = change
+    let cleanedNewValue = new_value
+    if (Array.isArray(new_value)) {
+      // Undefined values in arrays translate to python None values and cause processing errors in the backend
+      cleanedNewValue = new_value.filter((item) => item !== undefined)
+    }
+
+    return {
+      ...rest,
+      new_value: cleanedNewValue,
+    }
+  })
+  return cleanedChanges
+}
+/**
  * Converts local archive changes into the backend edit format, while normalizing
  * subsection type information (`m_def`/`m_def_id`) for polymorphic sections.
  */

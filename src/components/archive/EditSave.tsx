@@ -4,7 +4,7 @@ import {useParams} from '@tanstack/react-router'
 import {useArchiveEdit} from '../../api/mutations'
 import {SaveIcon} from '../misc/icons'
 import {useArchiveChanges} from './useArchive'
-import {serializeArchiveChanges} from './utils'
+import {cleanUpArchiveChanges, serializeArchiveChanges} from './utils'
 
 export default function EditSave() {
   const {entryId} = useParams({strict: false})
@@ -12,7 +12,8 @@ export default function EditSave() {
   const {mutate: saveChanges, isPending} = useArchiveEdit(entryId as string)
 
   const save = () => {
-    const apiChanges = serializeArchiveChanges(changeStack)
+    const cleanedChanges = cleanUpArchiveChanges(changeStack)
+    const apiChanges = serializeArchiveChanges(cleanedChanges)
 
     saveChanges(apiChanges, {
       onSuccess: () => {
