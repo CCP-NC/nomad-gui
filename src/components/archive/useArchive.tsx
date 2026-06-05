@@ -839,10 +839,14 @@ export class Archive {
           if (
             (typeof resEl === 'object' &&
               resEl !== null &&
-              'm_def' in (resEl as object)) ||
+              'm_def' in (resEl as object) &&
+              (response.m_def as Section).all_properties?.[key].m_type !=
+                'quantity') ||
             (typeof archEl === 'object' &&
               archEl !== null &&
-              'm_def' in (archEl as object))
+              'm_def' in (archEl as object) &&
+              (archive.m_def as Section).all_properties?.[key].m_type !=
+                'quantity')
           ) {
             childIsSubSection = true
             childIsRepeatingSubSection =
