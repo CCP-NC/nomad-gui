@@ -1,5 +1,7 @@
 import {RJSFSchema} from '@rjsf/utils'
 
+import {isActionAssetSchema} from './actionAssetSchema'
+
 // Narrow unknown values into plain object records for safe schema traversal.
 function isObjectRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -16,9 +18,9 @@ function isNullSchema(value: unknown): boolean {
 }
 
 // Recursively collapse `anyOf: [X, null]` into `X` so RJSF renders a direct input.
-function normalizeNode(node: unknown): unknown {
+function normalizeNode(node: unknown, rootSchema: RJSFSchema): unknown {
   if (Array.isArray(node)) {
-    return node.map(normalizeNode)
+    return node.map((item) => normalizeNode(item, rootSchema))
   }
 
   if (!isObjectRecord(node)) {
@@ -26,7 +28,10 @@ function normalizeNode(node: unknown): unknown {
   }
 
   const normalizedNode: Record<string, unknown> = Object.fromEntries(
-    Object.entries(node).map(([key, value]) => [key, normalizeNode(value)]),
+    Object.entries(node).map(([key, value]) => [
+      key,
+      normalizeNode(value, rootSchema),
+    ]),
   )
 
   const anyOf = normalizedNode.anyOf
@@ -36,7 +41,8 @@ function normalizeNode(node: unknown): unknown {
     if (
       hasNullOption &&
       nonNullOptions.length === 1 &&
-      isObjectRecord(nonNullOptions[0])
+      isObjectRecord(nonNullOptions[0]) &&
+      !isActionAssetSchema(node as RJSFSchema, rootSchema)
     ) {
       const mergedNode: Record<string, unknown> = {
         ...normalizedNode,
@@ -55,5 +61,5 @@ function normalizeNode(node: unknown): unknown {
 
 // Normalize nullable unions in an RJSF schema while preserving optionality.
 export function normalizeNullableAnyOfSchema(schema: RJSFSchema): RJSFSchema {
-  return normalizeNode(schema) as RJSFSchema
+  return normalizeNode(schema, schema) as RJSFSchema
 }

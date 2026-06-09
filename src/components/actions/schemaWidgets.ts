@@ -15,6 +15,7 @@ function buildSchemaWidgetUi(
   if (widgetOptions) {
     return {
       'ui:field': 'ActionAssetUploadWidget',
+      'ui:fieldReplacesAnyOrOneOf': true,
       'ui:options': widgetOptions,
     }
   }

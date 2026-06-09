@@ -34,6 +34,7 @@ vi.mock('../../api/useApi', () => ({
 
 vi.mock('@rjsf/validator-ajv8', () => ({
   default: {
+    isValid: () => true,
     validateFormData: () => ({errors: []}),
   },
 }))
@@ -237,6 +238,44 @@ describe('ActionForm', () => {
       }),
     )
     expect(mockApiPost).not.toHaveBeenCalled()
+  })
+
+  it('does not render an anyOf selector for nullable ActionAssetRef fields', () => {
+    const schemaWithNullableAsset: RJSFSchema = {
+      type: 'object',
+      $defs: {
+        ActionAssetRef: {
+          type: 'object',
+          required: ['_nomad_type', 'filename', 'media_type', 'size'],
+          properties: {
+            _nomad_type: {type: 'string', const: ACTION_ASSET_REF_TYPE},
+            filename: {type: 'string'},
+            media_type: {type: 'string'},
+            size: {type: 'number'},
+          },
+        },
+      },
+      properties: {
+        audio_prompt: {
+          anyOf: [
+            {$ref: '#/$defs/ActionAssetRef'},
+            {type: 'null'},
+          ],
+          default: null,
+          title: 'Audio prompt',
+          'x-nomad-widget': 'audio-upload',
+        } as RJSFSchema,
+      },
+    }
+
+    render(<ActionForm schema={schemaWithNullableAsset} actionId='test_action' />)
+
+    expect(screen.getByLabelText('audio_prompt file')).toBeInTheDocument()
+    expect(screen.getByText('Record audio')).toBeInTheDocument()
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+    expect(
+      screen.queryByText(/Audio prompt option/i),
+    ).not.toBeInTheDocument()
   })
 
   it('clones prefilled asset refs before submit', async () => {
