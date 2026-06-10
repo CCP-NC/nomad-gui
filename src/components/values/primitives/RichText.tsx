@@ -1,5 +1,4 @@
 import {FocusEvent, useCallback} from 'react'
-import {useDebounce, useLatest} from 'react-use'
 
 import useLocalState from '../../../hooks/useLocalState'
 import RichTextEditor from '../../richText/RichTextEditor'
@@ -7,6 +6,8 @@ import {ValueFormControl} from '../containers/ContainerControl'
 import {ControlProps} from '../containers/ContainerProps'
 import useProps from '../utils/useProps'
 import PrimitiveProps, {DynamicPrimitiveProps} from './PrimitiveProps'
+import useLatest from '../../../hooks/useLatest'
+import useDebounce from '../../../hooks/useDebounce'
 
 export type RichTextProps = PrimitiveProps<string | undefined> & {
   /**

@@ -1,5 +1,6 @@
 import {DependencyList} from 'react'
-import {useDebounce} from 'react-use'
+
+import useDebounce from './useDebounce'
 
 export default function useEditDebounce(
   fn: () => unknown,

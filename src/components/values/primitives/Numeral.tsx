@@ -8,7 +8,6 @@ import {
   useRef,
   useState,
 } from 'react'
-import {useDebounce, useLatest} from 'react-use'
 
 import useLocalState from '../../../hooks/useLocalState'
 import {Unit} from '../../../legacy/components/units/Unit'
@@ -22,6 +21,8 @@ import UnitSelectNumeral from '../utils/UnitSelectNumeral'
 import useProps from '../utils/useProps'
 import PrimitiveProps, {DynamicPrimitiveProps} from './PrimitiveProps'
 import {TextProps} from './Text'
+import useDebounce from '../../../hooks/useDebounce'
+import useLatest from '../../../hooks/useLatest'
 
 function TextNumeral({
   displayValue,

@@ -1,13 +1,13 @@
 import {fireEvent, render, screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {act} from 'react'
-import {useDebounce} from 'react-use'
 import {vi} from 'vitest'
 
 import * as useEditDebounce from '../../../hooks/useEditDebounce'
 import {Quantity} from '../../../utils/metainfo'
 import {createNumberValidate} from '../utils/dynamicComponents'
 import Numeral from './Numeral'
+import useDebounce from '../../../hooks/useDebounce'
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-expect-error

@@ -6,10 +6,10 @@ import {
   hasAuthParams,
   useAuth as useOIDCAuth,
 } from 'react-oidc-context'
-import {useCookie} from 'react-use'
 
 import config from '../config'
 import {AuthContext, AuthType} from './AuthContext'
+import useCookie from './useCookie'
 
 const oidcRedirectUriParameters = ['code', 'state', 'session_state', 'iss']
 

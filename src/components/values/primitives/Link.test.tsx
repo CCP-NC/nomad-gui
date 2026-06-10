@@ -1,10 +1,10 @@
 import {render, screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import {useDebounce} from 'react-use'
 import {describe, expect, it, vi} from 'vitest'
 
 import * as useEditDebounce from '../../../hooks/useEditDebounce'
 import Link from './Link'
+import useDebounce from '../../../hooks/useDebounce'
 
 describe('Link', () => {
   const testValue = 'https://nomad-lab.eu'

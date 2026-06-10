@@ -1,9 +1,18 @@
 import {DependencyList, useEffect, useMemo, useRef} from 'react'
-import {useMountedState} from 'react-use'
-import {FunctionReturningPromise, PromiseType} from 'react-use/lib/misc/types'
-import {AsyncState} from 'react-use/lib/useAsyncFn'
 
 import useRender from './useRender'
+import useMountedState from './useMountedState'
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type FunctionReturningPromise = (...args: any[]) => Promise<any>
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type PromiseType<P extends Promise<any>> =
+  P extends Promise<infer T> ? T : never
+export type AsyncState<T> =
+  | {loading: boolean; error?: undefined; value?: undefined}
+  | {loading: false; error: Error; value?: undefined}
+  | {loading: false; error?: undefined; value: T}
+
 
 /**
  * This hook is similar to `useAsync` from `react-use` but it allows the function

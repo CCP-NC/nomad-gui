@@ -1,6 +1,6 @@
 import {Box, useMediaQuery} from '@mui/material'
 import React, {PropsWithChildren, useContext, useRef} from 'react'
-import {useHoverDirty} from 'react-use'
+import useHoverDirty from '../../hooks/useHoverDirty'
 
 import {SxProps} from '../../utils/types'
 

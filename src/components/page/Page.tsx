@@ -10,7 +10,7 @@ import {
 } from '@mui/material'
 import {Theme, styled, useTheme} from '@mui/material/styles'
 import {PropsWithChildren, ReactNode, useMemo, useRef, useState} from 'react'
-import {useScroll} from 'react-use'
+import useScroll from '../../hooks/useScroll'
 
 import {SxProps} from '../../utils/types'
 import MainMenu from '../app/MainMenu'

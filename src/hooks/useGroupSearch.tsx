@@ -1,9 +1,9 @@
 import {useCallback, useContext, useState} from 'react'
-import {useDebounce} from 'react-use'
 
 import {ApiContext} from '../api/ApiContext'
 import {RestUserGroup} from '../models/groupTypes'
 import {RestGroupsResponse} from '../utils/types'
+import useDebounce from './useDebounce'
 
 class DoesNotExist extends Error {
   constructor(msg: string) {

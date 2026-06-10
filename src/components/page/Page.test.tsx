@@ -31,8 +31,8 @@ describe('Page component', () => {
   it('should render working scroll up button', async () => {
     // I don't think we can test with actual scrolling due to jsdom not
     // simulating any layout and scroll properties
-    vi.mock('react-use', () => ({
-      useScroll: () => ({y: 1}),
+    vi.mock('../../hooks/useScroll', () => ({
+      default: () => ({y: 1}),
     }))
 
     await renderWithRouter(<Page>content</Page>)

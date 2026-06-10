@@ -1,9 +1,8 @@
 import {act, renderHook, waitFor} from '@testing-library/react'
 import {DependencyList} from 'react'
-import {FunctionReturningPromise} from 'react-use/lib/misc/types'
 import {vi} from 'vitest'
 
-import useAsyncConditional from './useAsyncConditional'
+import useAsyncConditional, {FunctionReturningPromise} from './useAsyncConditional'
 
 export const renderCount = vi.fn()
 

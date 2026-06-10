@@ -7,13 +7,13 @@ import {
   IconButton,
   Tooltip,
 } from '@mui/material'
-import {useToggle} from 'react-use'
 
 import JsonViewer from '../../components/fileviewer/JsonViewer'
 import Markdown from '../../components/markdown/Markdown'
 import {DevIcon, HelpIcon, PinIcon} from '../../components/misc/icons'
 import {useUserStorageEnabled} from '../../components/userStorage/useUserStorage'
 import {App} from '../../models/configModels'
+import useToggle from '../../hooks/useToggle'
 
 export function AppConfigAction({app}: {app: App}) {
   const [isConfigOpen, toggleConfig] = useToggle(false)

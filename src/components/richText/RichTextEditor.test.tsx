@@ -1,10 +1,10 @@
 import {fireEvent, render, screen, within} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import {useDebounce} from 'react-use'
 import {vi} from 'vitest'
 
 import * as useEditDebounce from '../../hooks/useEditDebounce'
 import RichTextEditor from './RichTextEditor'
+import useDebounce from '../../hooks/useDebounce'
 
 describe('RichTextEditor', async () => {
   vi.spyOn(useEditDebounce, 'default').mockImplementation((fn, deps) => {

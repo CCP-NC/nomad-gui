@@ -1,10 +1,10 @@
 import {keepPreviousData, useSuspenseQuery} from '@tanstack/react-query'
 import {useMemo, useState} from 'react'
-import {useDebounce} from 'react-use'
 
 import {getProjectsQuery} from '../api/queries'
 import useApi from '../api/useApi'
 import {ProjectsSearch} from '../routes/projects'
+import useDebounce from './useDebounce'
 
 export function useProjects(search: ProjectsSearch, debounceDelay: number) {
   const api = useApi()

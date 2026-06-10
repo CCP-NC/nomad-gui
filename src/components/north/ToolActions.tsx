@@ -11,7 +11,7 @@ import {
   Typography,
 } from '@mui/material'
 import React from 'react'
-import {useToggle} from 'react-use'
+import useToggle from '../../hooks/useToggle'
 
 import {Tool, useNorthTools} from '../../hooks/useNorthTools'
 import Markdown from '../markdown/Markdown'

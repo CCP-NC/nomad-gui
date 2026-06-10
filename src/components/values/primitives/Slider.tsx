@@ -11,7 +11,6 @@ import React, {
   useMemo,
   useState,
 } from 'react'
-import {useLatest} from 'react-use'
 
 import useLocalState from '../../../hooks/useLocalState'
 import * as units from '../../units/units'
@@ -19,6 +18,7 @@ import Unit from '../utils/UnitSelectNumeral'
 import useProps from '../utils/useProps'
 import PrimitiveProps from './PrimitiveProps'
 import {TextProps} from './Text'
+import useLatest from '../../../hooks/useLatest'
 
 export type SliderProps = {
   /** Lower bound of the slider (in base unit) */

@@ -1,12 +1,12 @@
 import {render, screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import {useDebounce} from 'react-use'
 import {vi} from 'vitest'
 
 import * as useEditDebounce from '../../hooks/useEditDebounce'
 import {addDefinitions, mockArchive} from '../archive/archive.helper'
 import {Layout, LayoutItem} from '../layout/Layout'
 import {RichTextEditorProps} from '../richText/RichTextEditor'
+import useDebounce from '../../hooks/useDebounce'
 
 describe('RichTextEditor', async () => {
   const createLayout = (props?: RichTextEditorProps) =>

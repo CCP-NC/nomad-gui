@@ -8,7 +8,6 @@ import {
   Tooltip,
 } from '@mui/material'
 import {Link} from '@tanstack/react-router'
-import {useToggle} from 'react-use'
 
 import JsonViewer from '../../components/fileviewer/JsonViewer'
 import {
@@ -23,6 +22,7 @@ import {useUserStorageEnabled} from '../../components/userStorage/useUserStorage
 import useRecent from '../../components/userStorage/useUserStorageRecent'
 import config from '../../config'
 import {APIEntryPoint} from '../../models/configModels'
+import useToggle from '../../hooks/useToggle'
 
 function getApiUrl(prefix: string): string {
   const basePath = config.services.api_base_path?.replace(/\/+$/, '') ?? ''

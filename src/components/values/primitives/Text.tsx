@@ -1,6 +1,5 @@
 import {FilledInput, InputBase, InputProps, styled} from '@mui/material'
 import React, {FocusEvent, useCallback, useEffect} from 'react'
-import {useDebounce, useLatest} from 'react-use'
 
 import useLocalState from '../../../hooks/useLocalState'
 import {SxProps} from '../../../utils/types'
@@ -10,6 +9,8 @@ import {ControlProps} from '../containers/ContainerProps'
 import DisplayString, {DisplayStringProps} from '../utils/DisplayString'
 import useProps from '../utils/useProps'
 import PrimitiveProps, {DynamicPrimitiveProps} from './PrimitiveProps'
+import useLatest from '../../../hooks/useLatest'
+import useDebounce from '../../../hooks/useDebounce'
 
 export type TextProps = PrimitiveProps<string | undefined> & {
   /**

@@ -1,7 +1,7 @@
 import {Tooltip, TooltipProps} from '@mui/material'
 import IconButton from '@mui/material/IconButton'
 import {useState} from 'react'
-import {useMountedState} from 'react-use'
+import useMountedState from '../../hooks/useMountedState'
 
 import {ClipboardIcon} from './icons'
 

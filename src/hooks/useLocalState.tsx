@@ -6,9 +6,9 @@ import {
   useMemo,
   useRef,
 } from 'react'
-import {usePrevious} from 'react-use'
 
 import useRender from './useRender'
+import usePrevious from './usePrevious'
 
 export type UseLocalStateOptions<O, I> = {
   /**
