@@ -358,6 +358,29 @@ describe('useArchive', () => {
       expect(merged[1]).toEqual({q: 2})
     })
 
+    it('preserves existing data when merging with nested arrays', () => {
+      const existing = {
+        run: [
+          {
+            calculations: [{a: 3}, {b: 4}, {c: 5}],
+          },
+        ],
+      }
+      type InputType = typeof existing
+      const incomming: InputType = {
+        run: [
+          {
+            calculations: [],
+          },
+        ],
+      }
+      const merged = mergePreservingRicherFields(
+        existing,
+        incomming,
+      ) as InputType
+      expect(merged.run[0].calculations).toEqual(existing.run[0].calculations)
+    })
+
     it('handles missing m_def.all_properties gracefully during wildcard expansion', () => {
       const archive = new Archive()
       archive.archive = {

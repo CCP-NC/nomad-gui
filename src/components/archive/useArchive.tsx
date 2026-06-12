@@ -247,15 +247,7 @@ export function mergePreservingRicherFields(
   }
 
   for (const [key, value] of Object.entries(incoming)) {
-    if (isObjectRecord(merged[key]) && isObjectRecord(value)) {
-      merged[key] = mergePreservingRicherFields(
-        merged[key],
-        value,
-        visitedPairs,
-      )
-    } else {
-      merged[key] = value
-    }
+    merged[key] = mergePreservingRicherFields(merged[key], value, visitedPairs)
   }
   return merged
 }
