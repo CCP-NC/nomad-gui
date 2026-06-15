@@ -19,6 +19,7 @@ import LiveIndicator from '../../components/misc/LiveIndicator'
 import ProcessStatus from '../../components/misc/ProcessStatus'
 import {ActionsIcon, CloseIcon, InfoIcon} from '../../components/misc/icons'
 import {getActionsInfiniteQuery} from '../../hooks/useActions'
+import useRefreshProjectQueriesOnActionSuccess from '../../hooks/useRefreshProjectQueriesOnActionSuccess'
 import ActionInstancePreviewDrawer from '../actions/ActionInstancePreviewDrawer'
 
 const PROJECT_RECENT_ACTIONS_PAGE_SIZE = 5
@@ -69,6 +70,8 @@ export default function ProjectRecentActions({
     [actions],
   )
   const hasPendingInput = pendingActionsCount > 0
+
+  useRefreshProjectQueriesOnActionSuccess(actions, open)
 
   return (
     <>

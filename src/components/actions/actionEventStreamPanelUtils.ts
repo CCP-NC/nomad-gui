@@ -55,13 +55,36 @@ export function buildDisplayEvents(records: ActionStreamRecord[]) {
 
       if (
         previous?.event.type === 'output_delta' &&
-        outputDeltaMergeKey(previous.event) === outputDeltaMergeKey(record.event)
+        outputDeltaMergeKey(previous.event) ===
+          outputDeltaMergeKey(record.event)
       ) {
         previous.message += nextMessage
         previous.offset = record.offset ?? previous.offset
         previous.event = {
           ...record.event,
           message: previous.message,
+        }
+        continue
+      }
+    }
+
+    if (
+      record.event.type === 'message' &&
+      record.event.operation_id &&
+      typeof record.event.progress === 'number'
+    ) {
+      const previous = displayEvents[displayEvents.length - 1]
+
+      if (
+        previous?.event.type === 'message' &&
+        previous.event.operation_id === record.event.operation_id &&
+        typeof previous.event.progress === 'number'
+      ) {
+        displayEvents[displayEvents.length - 1] = {
+          ...previous,
+          offset: record.offset ?? previous.offset,
+          event: record.event,
+          message: record.event.message ?? previous.message,
         }
         continue
       }

@@ -1,5 +1,5 @@
-import {Box, Collapse, Stack, Typography} from '@mui/material'
-import {alpha, Theme} from '@mui/material/styles'
+import {Box, Collapse, LinearProgress, Stack, Typography} from '@mui/material'
+import {Theme, alpha} from '@mui/material/styles'
 import {useEffect, useRef, useState} from 'react'
 
 import {
@@ -19,11 +19,7 @@ type ActionEventStreamEventRowProps = {
   onToggleExpanded: () => void
 }
 
-function EventGlyph({
-  record,
-}: {
-  record: ActionStreamRecord
-}) {
+function EventGlyph({record}: {record: ActionStreamRecord}) {
   const backgroundColor = (theme: Theme) => {
     if (record.event.severity === 'error')
       return alpha(theme.palette.error.main, 0.1)
@@ -99,8 +95,14 @@ export default function ActionEventStreamEventRow({
 
   const messageText = item.message ?? ''
   const hasNewlines = messageText.includes('\n')
-  const hasExpandableContent = Boolean(messageText && (hasNewlines || isTruncated))
+  const hasExpandableContent = Boolean(
+    messageText && (hasNewlines || isTruncated),
+  )
   const eventTypeName = item.event.name || item.event.type
+  const progress =
+    typeof item.event.progress === 'number'
+      ? Math.min(100, Math.max(0, item.event.progress))
+      : null
 
   return (
     <Box
@@ -118,9 +120,7 @@ export default function ActionEventStreamEventRow({
       }}
     >
       <Stack direction='row' spacing={1.5} alignItems='center'>
-        <EventGlyph
-          record={{offset: item.offset, event: item.event}}
-        />
+        <EventGlyph record={{offset: item.offset, event: item.event}} />
         <Typography
           variant='body2'
           sx={{
@@ -135,21 +135,42 @@ export default function ActionEventStreamEventRow({
         >
           {eventTypeName}
         </Typography>
-        <Typography
-          ref={summaryRef}
-          variant='body2'
-          sx={{
-            flex: 1,
-            minWidth: 0,
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-            lineHeight: 1.5,
-            color: 'text.primary',
-          }}
-        >
-          {messageText}
-        </Typography>
+        <Stack sx={{flex: 1, minWidth: 0}} spacing={0.5}>
+          <Typography
+            ref={summaryRef}
+            variant='body2'
+            sx={{
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+              lineHeight: 1.5,
+              color: 'text.primary',
+            }}
+          >
+            {messageText}
+          </Typography>
+          {progress !== null && (
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
+                width: '100%',
+                maxWidth: 250,
+              }}
+            >
+              <LinearProgress
+                aria-label={`${eventTypeName} progress`}
+                variant='determinate'
+                value={progress}
+                sx={{flex: 1, height: 4, borderRadius: 2}}
+              />
+              <Typography variant='caption' color='text.secondary'>
+                {Math.round(progress)}%
+              </Typography>
+            </Box>
+          )}
+        </Stack>
         <Typography
           variant='body2'
           sx={{
@@ -164,7 +185,9 @@ export default function ActionEventStreamEventRow({
         <ExpandMoreIcon
           sx={{
             transform:
-              expanded && hasExpandableContent ? 'rotate(180deg)' : 'rotate(0deg)',
+              expanded && hasExpandableContent
+                ? 'rotate(180deg)'
+                : 'rotate(0deg)',
             transition: 'transform 0.2s',
             color: 'text.secondary',
             fontSize: 18,

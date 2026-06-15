@@ -17,6 +17,7 @@ import ProcessStatus from '../../components/misc/ProcessStatus'
 import PageDrawer from '../../components/page/PageDrawer'
 import OpenFullPageLink from '../../components/routing/OpenFullPageLink'
 import {ActionResponse} from '../../hooks/useActions'
+import useRefreshProjectQueriesOnActionSuccess from '../../hooks/useRefreshProjectQueriesOnActionSuccess'
 
 type ActionInstancePreviewDrawerProps = {
   instanceId?: string
@@ -68,6 +69,8 @@ export default function ActionInstancePreviewDrawer({
     : null
   const conversationLabel =
     conversationTurns === 1 ? '1 turn' : `${conversationTurns} turns`
+
+  useRefreshProjectQueriesOnActionSuccess(data ? [data] : [], open)
 
   const headerActions = (
     <>

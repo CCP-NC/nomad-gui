@@ -5,9 +5,15 @@ import {renderWithRouter} from '../../utils/test.helper'
 import ActionInstancePreviewDrawer from './ActionInstancePreviewDrawer'
 
 const useQueryMock = vi.fn()
+const mockInvalidateQueries = vi.fn()
+const mockResetQueries = vi.fn()
 
 vi.mock('@tanstack/react-query', () => ({
   useQuery: (...args: unknown[]) => useQueryMock(...args),
+  useQueryClient: () => ({
+    invalidateQueries: mockInvalidateQueries,
+    resetQueries: mockResetQueries,
+  }),
 }))
 
 vi.mock('../../api/useApi', () => ({
@@ -61,6 +67,8 @@ const baseActionInstance = {
 describe('ActionInstancePreviewDrawer conversation summary', () => {
   beforeEach(() => {
     useQueryMock.mockReset()
+    mockInvalidateQueries.mockReset()
+    mockResetQueries.mockReset()
   })
 
   it('renders conversation summary box with link to conversation tab when history exists', async () => {

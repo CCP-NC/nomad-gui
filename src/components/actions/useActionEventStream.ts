@@ -18,6 +18,7 @@ export type ActionStreamEventSeverity = 'info' | 'success' | 'warning' | 'error'
 export type ActionStreamEvent = {
   type: ActionStreamEventType
   name?: string | null
+  operation_id?: string | null
   message?: string | null
   progress?: number | null
   data?: Record<string, unknown>
@@ -62,6 +63,10 @@ function normalizeActionStreamEvent(value: unknown): ActionStreamEvent | null {
     severity,
     timestamp,
     name: typeof event.name === 'string' ? event.name : null,
+    operation_id:
+      typeof event.operation_id === 'string' && event.operation_id.trim()
+        ? event.operation_id
+        : null,
     message: typeof event.message === 'string' ? event.message : null,
     progress:
       typeof event.progress === 'number' && Number.isFinite(event.progress)
