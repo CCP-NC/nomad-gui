@@ -21,16 +21,9 @@ import {
 import {Link} from '@tanstack/react-router'
 import React, {forwardRef, useCallback, useState} from 'react'
 
-import {
-  DirectoryIcon,
-  FileIcon,
-  FileTreeIcon,
-  FirstPageIcon,
-  KeyboardArrowLeftIcon,
-  KeyboardArrowRightIcon,
-  LastPageIcon,
-} from '../misc/icons'
-import {FilePagination, FileTreeItem} from './FilesTreeContext'
+import {DirectoryIcon, FileIcon, FileTreeIcon} from '../misc/icons'
+import Pagination, {PaginationType} from './CustomPagination'
+import {FileTreeItem} from './FilesTreeContext'
 import PageDrawer from './PageDrawer'
 import useFilesTree from './useFilesTree'
 
@@ -116,98 +109,6 @@ const TreeItemLabel = forwardRef<
 
   return content
 })
-
-const LEVEL_SCALES: Record<number, number> = {
-  0: 1.2,
-  1: 1.0,
-  2: 0.9,
-  3: 0.8,
-}
-
-interface PaginationProps {
-  nestedLevel?: number
-  pagination: FilePagination
-  loadPage: (page: number) => Promise<void>
-  items: number
-  baseTestId: string
-}
-
-const Pagination = ({
-  nestedLevel = 0,
-  pagination,
-  items,
-  loadPage,
-  baseTestId,
-}: PaginationProps) => {
-  'use no memo'
-
-  const clampedLevel = Math.min(3, Math.max(0, nestedLevel))
-  const scale = LEVEL_SCALES[clampedLevel]
-  // page starts at 1
-  const {total, page_size, page} = pagination
-  const calculatedTotalPages = Math.ceil(total / page_size)
-  const leftCount = page_size * (page - 1) + 1
-  const rightCount = leftCount + Math.min(page_size, items) - 1
-
-  return (
-    <Box
-      padding={`${5 * scale}px`}
-      display={'flex'}
-      alignItems={'center'}
-      justifyContent={'center'}
-      marginBottom={`${3 * scale}px`}
-      gap={`${6 * scale}px`}
-      data-testid={`pagination-${baseTestId}-container`}
-    >
-      <IconButton
-        size='small'
-        aria-label='go-to-first-page'
-        sx={{transform: `scale(${scale})`}}
-        disabled={page <= 1}
-        onClick={() => loadPage(1)}
-      >
-        <FirstPageIcon />
-      </IconButton>
-      <Box
-        display='flex'
-        alignItems={'center'}
-        justifyContent={'center'}
-        gap={`${3 * scale}px`}
-      >
-        <IconButton
-          size='small'
-          aria-label='go-to-previous-page'
-          sx={{transform: `scale(${scale})`}}
-          disabled={page <= 1}
-          onClick={() => loadPage(page - 1)}
-        >
-          <KeyboardArrowLeftIcon />
-        </IconButton>
-        <Box sx={{fontSize: `${scale}rem`, whiteSpace: 'nowrap'}}>
-          {leftCount}-{rightCount} of {total}
-        </Box>
-        <IconButton
-          size='small'
-          aria-label='go-to-next-page'
-          sx={{transform: `scale(${scale})`}}
-          onClick={() => loadPage(page + 1)}
-          disabled={page >= calculatedTotalPages}
-        >
-          <KeyboardArrowRightIcon />
-        </IconButton>
-      </Box>
-      <IconButton
-        size='small'
-        aria-label='go-to-last-page'
-        sx={{transform: `scale(${scale})`}}
-        onClick={() => loadPage(calculatedTotalPages)}
-        disabled={page >= calculatedTotalPages}
-      >
-        <LastPageIcon />
-      </IconButton>
-    </Box>
-  )
-}
 
 export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
   {id, itemId, label, disabled, children}: TreeItem2Props,
@@ -440,7 +341,7 @@ const FilesTreeInner = ({hideHeader, width = `${SIDEBAR_WIDTH}px`}: Props) => {
                   <Pagination
                     items={items.length}
                     nestedLevel={0}
-                    pagination={rootPagination as FilePagination}
+                    pagination={rootPagination as PaginationType}
                     loadPage={(page) => loadFolderChildren('', page)}
                     baseTestId='root'
                   />

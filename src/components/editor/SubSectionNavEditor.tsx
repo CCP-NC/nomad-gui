@@ -1,11 +1,4 @@
-import {
-  Box,
-  IconButton,
-  Skeleton,
-  Theme,
-  Tooltip,
-  Typography,
-} from '@mui/material'
+import {Box, IconButton, Skeleton, Tooltip} from '@mui/material'
 import {Link, useNavigate, useParams} from '@tanstack/react-router'
 import {atom, useAtom} from 'jotai'
 import {useCallback, useContext, useMemo, useState} from 'react'
@@ -25,6 +18,7 @@ import {LayoutItem} from '../layout/Layout'
 import {AddCircleIcon, RemoveIcon, SchemaIcon} from '../misc/icons'
 import NavItem from '../navigation/NavItem'
 import {AbstractProperty, getLabel} from './PropertyEditor'
+import SubsectionList from './SubSectionListEditor'
 
 const expandedSectionsState = atom(new Set<string>())
 
@@ -165,99 +159,21 @@ function SubSectionNavComponent({
     ) : null
 
   if (repeats) {
-    assert(value === undefined || Array.isArray(value))
-    const subSections = value || []
-    const newSectionPath = `${sectionPath}/${subSections.length}`
-    const empty = subSections.length === 0
-
     return (
-      <Box
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-      >
-        <NavItem
-          disabled={empty}
-          label={label}
-          variant='wide'
-          expandable
-          expanded={empty ? false : forceExpand || expanded}
-          onToggle={handleExpand}
-          onSelect={
-            subSections.length == 1
-              ? () => {
-                  navigate({to: getArchiveRoute(`${path}/0`)})
-                }
-              : handleExpand
-          }
-          actions={
-            <>
-              {schemaButton}
-              {editable && (
-                <IconButton
-                  size='small'
-                  onClick={(event: React.MouseEvent<HTMLElement>) =>
-                    handleAdd(event, newSectionPath)
-                  }
-                >
-                  <AddCircleIcon />
-                </IconButton>
-              )}
-            </>
-          }
-        >
-          {(forceExpand || expanded) && (
-            <Box
-              sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 0,
-                marginBottom: 0,
-              }}
-            >
-              {empty ? (
-                <Typography
-                  sx={(theme: Theme) => ({
-                    marginLeft: 6,
-                    fontStyle: 'italic',
-                    color: theme.palette.action.disabled,
-                  })}
-                >
-                  empty
-                </Typography>
-              ) : (
-                subSections.map((subSection, index) => (
-                  <NavItem
-                    key={index}
-                    variant='wide'
-                    label={(subSection.label as string) || `${index}`}
-                    expandable={false}
-                    expanded={false}
-                    component={Link}
-                    to={getArchiveRoute(`${path}/${index}`)}
-                    actions={
-                      editable && (
-                        <IconButton
-                          size='small'
-                          onClick={(
-                            event: React.MouseEvent<HTMLButtonElement>,
-                          ) => handleRemove(event, index)}
-                        >
-                          <RemoveIcon />
-                        </IconButton>
-                      )
-                    }
-                    sx={{
-                      '& .NavItem-button': {
-                        paddingLeft: 5,
-                      },
-                    }}
-                  />
-                ))
-              )}
-            </Box>
-          )}
-        </NavItem>
-      </Box>
+      <SubsectionList
+        forceExpand={forceExpand}
+        editable={editable}
+        label={label}
+        sectionPath={sectionPath}
+        getArchiveRoute={getArchiveRoute}
+        schemaButton={schemaButton}
+        handleAdd={handleAdd}
+        handleRemove={handleRemove}
+        expanded={expanded}
+        setHovered={setHovered}
+        property={property}
+        handleExpand={handleExpand}
+      />
     )
   }
 

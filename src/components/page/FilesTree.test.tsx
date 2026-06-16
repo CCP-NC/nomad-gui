@@ -4,9 +4,9 @@ import userEvent from '@testing-library/user-event'
 import React, {ComponentProps} from 'react'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
+import {PaginationType} from './CustomPagination'
 import FilesTree from './FilesTree'
 import TreeContext, {
-  FilePagination,
   FileTreeItem,
   FileTreeMode,
   FileTreeSelectedFile,
@@ -28,7 +28,7 @@ function makeDir(
   id: string,
   label: string,
   children?: FileTreeItem[],
-  pagination?: FilePagination,
+  pagination?: PaginationType,
   isEmpty?: boolean,
 ): FileTreeItem {
   return {
@@ -42,7 +42,7 @@ function makeDir(
   }
 }
 
-const defaultPagination: FilePagination = {
+const defaultPagination: PaginationType = {
   page: 1,
   page_size: 20,
   order: 'asc',
@@ -53,7 +53,7 @@ interface ContextOverrides {
   items?: FileTreeItem[]
   expandedItems?: string[]
   selectedItem?: string
-  rootPagination?: FilePagination
+  rootPagination?: PaginationType
   loadFolderChildren?: ReturnType<typeof vi.fn>
   setExpandedItems?: ReturnType<typeof vi.fn>
   reloadFilesTree?: ReturnType<typeof vi.fn>
@@ -355,7 +355,7 @@ describe('FilesTree', () => {
 
   describe('child folder pagination', () => {
     it('renders pagination inside an expanded directory when total > page_size', () => {
-      const childPagination: FilePagination = {
+      const childPagination: PaginationType = {
         page: 1,
         page_size: 20,
         order: 'asc',
@@ -381,7 +381,7 @@ describe('FilesTree', () => {
     it('calls loadFolderChildren with folder path and new page when paginating inside a folder', async () => {
       const user = userEvent.setup()
       const loadFolderChildren = vi.fn().mockResolvedValue(undefined)
-      const childPagination: FilePagination = {
+      const childPagination: PaginationType = {
         page: 1,
         page_size: 20,
         order: 'asc',

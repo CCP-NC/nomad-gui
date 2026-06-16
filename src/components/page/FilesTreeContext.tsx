@@ -6,21 +6,16 @@ import {
   FileResponse,
   PaginationResponse,
 } from '../../models/graphResponseModels'
+import {PaginationType} from './CustomPagination'
 
 type NodeType = FileResponse | DirectoryResponse
-type FilePagination = {
-  page_size: number
-  order: string
-  page: number
-  total: number
-}
 type FileTreeItem = TreeViewBaseItem<{
   m_is: NodeType['m_is']
   href: string
   id: string
   label: string
   isEmpty?: boolean // Will be set to true when we try to fetch a folder content and it is empty
-  pagination?: FilePagination
+  pagination?: PaginationType
 }>
 type FileTreeMode = 'navigation' | 'single-file-select'
 type FileTreeSelectedFile = string | null
@@ -48,10 +43,4 @@ type TreeContextType = {
 // Create a context with a default value
 const TreeContext = createContext<TreeContextType | null>(null)
 export default TreeContext
-export type {
-  NodeType,
-  FilePagination,
-  FileTreeItem,
-  FileTreeMode,
-  FileTreeSelectedFile,
-}
+export type {NodeType, FileTreeItem, FileTreeMode, FileTreeSelectedFile}

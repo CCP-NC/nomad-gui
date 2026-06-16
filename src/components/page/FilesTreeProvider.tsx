@@ -17,8 +17,8 @@ import {
   UploadResponse,
 } from '../../models/graphResponseModels'
 import {ProjectFilesSearch} from '../../routes/projects/$projectId/files/$'
+import {PaginationType} from './CustomPagination'
 import TreeContext, {
-  FilePagination,
   FileTreeItem,
   FileTreeMode,
   FileTreeSelectedFile,
@@ -57,7 +57,7 @@ function insertChildrenAtPath(
   nodes: FileTreeItem[],
   targetId: string,
   newChildren: FileTreeItem[],
-  pagination?: FilePagination,
+  pagination?: PaginationType,
 ): FileTreeItem[] {
   if (targetId === '') {
     // This happens when the target path is the folders root
@@ -131,7 +131,7 @@ function processNode(
     m_is: node.m_is,
     href: `${baseUrlsPath}/${parentPath}`,
     pagination: (node as DirectoryResponse).m_response
-      ?.pagination as FilePagination,
+      ?.pagination as PaginationType,
   }
 
   if (children.length > 0) {
@@ -223,7 +223,7 @@ const FilesTreeProvider = ({
     (
       targetPath: string,
       newChildren: FileTreeItem[],
-      pagination?: FilePagination,
+      pagination?: PaginationType,
     ) => {
       setItems((prevTree) =>
         insertChildrenAtPath(prevTree, targetPath, newChildren, pagination),
