@@ -222,7 +222,6 @@
     "eslint-plugin-storybook": "^10.3.3",
     "eslint-plugin-testing-library": "^7.16.2",
     "fast-glob": "^3.3.3",
-    "front-matter": "^4.0.2",
     "globals": "^15.15.0",
     "invariant": "^2.2.4",
     "jest-esm-jsx-transform": "^1.0.0",
