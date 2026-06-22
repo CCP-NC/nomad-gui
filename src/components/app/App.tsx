@@ -12,6 +12,7 @@ import useAuth from '../../hooks/useAuth'
 import DevToolsJsonViewer from '../devTools/DevToolsJsonViewer'
 import useDevTools from '../devTools/useDevTools'
 import {LoadingIndicator} from './LoadingIndicator'
+import {removeSplashScreen} from './splashScreen'
 
 export function AuthDevTool() {
   const auth = useAuth()
@@ -27,6 +28,12 @@ export default function App() {
     devTools.registerTool('auth', <AuthDevTool />)
     return () => devTools.unregisterTool('auth')
   }, [devTools])
+
+  // The app shell has mounted (auth resolved, router rendered): dismiss the
+  // boot splash screen painted by index.html.
+  useEffect(() => {
+    removeSplashScreen()
+  }, [])
 
   return (
     <>

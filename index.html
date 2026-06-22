@@ -13,11 +13,92 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>NOMAD</title>
+
+    <!--
+      Splash screen: shown immediately while the JS bundle downloads and the app
+      boots (auth resolution etc.), so the user never sees a blank page. The
+      background color and logo follow the stored theme to avoid a light/dark
+      flash. Removed once the React app shell mounts (see splashScreen.ts).
+    -->
+    <style>
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 1;
+        transition: opacity 200ms ease;
+      }
+      #splash.splash--hidden {
+        opacity: 0;
+      }
+      .splash__logo {
+        width: 96px;
+        height: 96px;
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+        animation: splash-pulse 2s ease-in-out infinite;
+      }
+      @keyframes splash-pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.7;
+          transform: scale(0.98);
+        }
+      }
+      /*
+        These must match `background.default` of the light/dark MUI themes in
+        src/components/theme/themeOptions.ts. A test (splashColors.test.ts)
+        asserts they stay in sync, so update both places together.
+      */
+      html[data-splash-theme='light'] #splash {
+        background-color: #f8f8fa;
+      }
+      html[data-splash-theme='dark'] #splash {
+        background-color: #121212;
+      }
+      html[data-splash-theme='light'] .splash__logo {
+        background-image: url('/nomad_logo_square_light.svg');
+      }
+      html[data-splash-theme='dark'] .splash__logo {
+        background-image: url('/nomad_logo_square_dark.svg');
+      }
+    </style>
+    <script>
+      // Resolve the active theme before the body paints to avoid a flash.
+      // Mirrors the logic in src/components/theme/Theme.tsx: prefer the stored
+      // preference, otherwise fall back to the OS color scheme.
+      ;(function () {
+        var theme
+        try {
+          var raw = localStorage.getItem('nomad-local-storage')
+          var stored = raw && JSON.parse(raw)
+          var t = stored && stored.appearance && stored.appearance.theme
+          if (t === 'light' || t === 'dark') theme = t
+        } catch (e) {}
+        if (!theme)
+          theme = window.matchMedia('(prefers-color-scheme: light)').matches
+            ? 'light'
+            : 'dark'
+        document.documentElement.setAttribute('data-splash-theme', theme)
+      })()
+    </script>
+
     <script crossorigin src="%VITE_CONFIG_FILE_URL%"></script>
     <script crossorigin src="%VITE_METAINFO_FILE_URL%"></script>
   </head>
 
   <body>
+    <div id="splash">
+      <div class="splash__logo"></div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/index.tsx"></script>
   </body>
