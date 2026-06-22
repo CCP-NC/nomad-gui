@@ -12,12 +12,20 @@ import React, {ReactElement, ReactNode, useMemo} from 'react'
 import {vi} from 'vitest'
 
 import {LocalStorageProvider} from '../components/localStorage/LocalStorageProvider'
+import {lightTheme} from '../components/theme/themeOptions'
 import {TourProvider} from '../components/tour/TourProvider'
-import {MockAuthProvider} from '../components/userStorage/testUtils'
 import {UserStorageProvider} from '../components/userStorage/UserStorageProvider'
+import {MockAuthProvider} from '../components/userStorage/testUtils'
 
 export const renderCount = vi.fn()
 export const renderWithData = vi.fn()
+
+// This custom theme disables certain transitions. This makes the tests faster
+// and can also allows the tests to be simpler, as they might not need to wait
+// for element appearance/disappearance.
+const theme = createTheme(lightTheme, {
+  transitions: {create: () => 'none'},
+})
 
 /**
  * Renders a component with router context for testing. Useful for testing individual
@@ -38,15 +46,17 @@ function TestRouter(props: React.PropsWithChildren) {
 
   return (
     <Provider>
-      <LocalStorageProvider>
-        <MockAuthProvider>
-          <UserStorageProvider>
-            <TourProvider tours={{}}>
-              <RouterProvider router={router} />
-            </TourProvider>
-          </UserStorageProvider>
-        </MockAuthProvider>
-      </LocalStorageProvider>
+      <ThemeProvider theme={theme}>
+        <LocalStorageProvider>
+          <MockAuthProvider>
+            <UserStorageProvider>
+              <TourProvider tours={{}}>
+                <RouterProvider router={router} />
+              </TourProvider>
+            </UserStorageProvider>
+          </MockAuthProvider>
+        </LocalStorageProvider>
+      </ThemeProvider>
     </Provider>
   )
 }
@@ -70,13 +80,6 @@ export function createMatchMedia(width?: number) {
     dispatchEvent: vi.fn(),
   })
 }
-
-// This custom theme disables certain transitions. This makes the tests faster
-// and can also allows the tests to be simpler, as they might not need to wait
-// for element appearance/disappearance.
-const theme = createTheme({
-  transitions: {create: () => 'none'},
-})
 
 // eslint-disable-next-line react-refresh/only-export-components
 function AllProviders({children}: {children: ReactNode}) {

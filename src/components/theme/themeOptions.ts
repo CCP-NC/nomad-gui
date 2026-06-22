@@ -29,6 +29,30 @@ declare module '@mui/material/styles' {
   interface PaletteOptions {
     plot: string[]
   }
+
+  interface StatusColor {
+    text: string
+    background: string
+    border: string
+  }
+
+  interface Status {
+    primary: StatusColor
+    secondary: StatusColor
+    warning: StatusColor
+    default: StatusColor
+    info: StatusColor
+    success: StatusColor
+    error: StatusColor
+  }
+
+  interface Theme {
+    status: Status
+  }
+
+  interface ThemeOptions {
+    status?: Status
+  }
 }
 
 export const sharedThemeOptions: ThemeOptions = {
@@ -264,6 +288,43 @@ export const lightTheme = createTheme({
       '#000000',
     ],
   },
+  status: {
+    primary: {
+      background: '#eff6ff',
+      text: '#1447e6',
+      border: '#e2e8f0',
+    },
+    secondary: {
+      background: '#ecfdf5',
+      text: '#007a55',
+      border: '#e2e8f0',
+    },
+    warning: {
+      background: '#fffbeb',
+      text: '#bb4d0e',
+      border: '#e2e8f0',
+    },
+    default: {
+      background: '#f8fafc',
+      text: '#314158',
+      border: '#e2e8f0',
+    },
+    info: {
+      background: '#e0f2fe',
+      text: '#075985',
+      border: '#e2e8f0',
+    },
+    success: {
+      background: '#dcfce7',
+      text: '#166534',
+      border: '#e2e8f0',
+    },
+    error: {
+      background: '#fef2f2',
+      text: '#991b1b',
+      border: '#e2e8f0',
+    },
+  },
 })
 
 export const darkTheme = createTheme({
@@ -313,5 +374,42 @@ export const darkTheme = createTheme({
       '#8E84AE',
       '#FFFFFF',
     ],
+  },
+  status: {
+    primary: {
+      background: '#355f8b',
+      text: '#ccfeff',
+      border: '#828588',
+    },
+    secondary: {
+      background: '#37674c',
+      text: '#c4ffe0',
+      border: '#828588',
+    },
+    warning: {
+      background: '#88522f',
+      text: '#ffe5c4',
+      border: '#828588',
+    },
+    default: {
+      background: '#454b4e',
+      text: '#eeeeee',
+      border: '#828588',
+    },
+    info: {
+      background: '#0c4a6e',
+      text: '#bae6fd',
+      border: '#828588',
+    },
+    success: {
+      background: '#14532d',
+      text: '#bbf7d0',
+      border: '#828588',
+    },
+    error: {
+      background: '#7f1d1d',
+      text: '#fecaca',
+      border: '#828588',
+    },
   },
 })

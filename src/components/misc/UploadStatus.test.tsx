@@ -1,5 +1,7 @@
-import {render, screen} from '@testing-library/react'
+import {screen} from '@testing-library/react'
 import {vi} from 'vitest'
+
+import {render} from '../../utils/test.helper'
 
 import {AuthType} from '../../hooks/AuthContext'
 import {

@@ -1,4 +1,4 @@
-import Box from '@mui/material/Box'
+import {Box, useTheme} from '@mui/material'
 import Chip from '@mui/material/Chip'
 import Divider from '@mui/material/Divider'
 import {ReactNode} from 'react'
@@ -34,15 +34,36 @@ export default function SplitChip({
   firstColor = 'default',
   secondColor = 'default',
 }: SplitChipProps) {
+  const theme = useTheme()
+
+  const chipSx = (color?: SplitChipProps['firstColor']) => {
+    if (!color) return {}
+    const colors = theme.status[color] || theme.status.default
+    return {
+      backgroundColor: `${colors.background}`,
+      color: `${colors.text}`,
+      '& .MuiSvgIcon-root': {
+        color: `${colors.text}`,
+      },
+      borderColor: theme.status[color].border,
+    }
+  }
+
+  const wrapperSx = {
+    display: 'inline-flex',
+    alignItems: 'center',
+    borderRadius: '16px',
+    overflow: 'hidden',
+    border: `1px solid ${theme.status[firstColor].border}`,
+    '& .MuiChip-root:first-child': chipSx(firstColor),
+    '& .MuiDivider-root': {
+      backgroundColor: `${theme.status[firstColor].border}`,
+    },
+    '& .MuiChip-root:last-child': chipSx(secondColor),
+  }
+
   return (
-    <Box
-      sx={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        borderRadius: '16px',
-        overflow: 'hidden',
-      }}
-    >
+    <Box sx={wrapperSx}>
       <Chip
         icon={firstIcon as React.ReactElement}
         label={firstLabel}
@@ -59,15 +80,7 @@ export default function SplitChip({
           },
         }}
       />
-
-      <Divider
-        orientation='vertical'
-        flexItem
-        sx={{
-          backgroundColor: 'rgba(0, 0, 0, 0.23)',
-        }}
-      />
-
+      <Divider orientation='vertical' flexItem />
       <Chip
         icon={secondIcon as React.ReactElement}
         label={secondLabel}
