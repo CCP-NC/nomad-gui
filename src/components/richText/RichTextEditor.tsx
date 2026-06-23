@@ -161,7 +161,10 @@ function Editor({
 
   const handleChange = useCallback(
     (state: EditorState, editor: LexicalEditor, tags: Set<string>) => {
-      if (tags.has('focus') || tags.has('initializeValue')) return
+      if (tags.has('initializeValue')) {
+        editor.focus(() => {}, {defaultSelection: 'rootEnd'})
+        return
+      }
       // Check if the content is empty
       state.read(() => {
         const html = $generateHtmlFromNodes(editor)
@@ -219,9 +222,15 @@ function Editor({
           height: '100%',
           paddingX: !readonly ? 1.5 : 0,
           paddingY: 0,
+          cursor: 'text',
           '&:last-child': {
             paddingBottom: 0,
           },
+        }}
+        onClick={() => {
+          if (!focus) {
+            editor.focus(() => {}, {defaultSelection: 'rootEnd'})
+          }
         }}
         ref={onRef}
       >
