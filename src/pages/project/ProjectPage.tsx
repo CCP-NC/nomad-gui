@@ -1,4 +1,4 @@
-import {IconButton, Tooltip} from '@mui/material'
+import {CircularProgress, IconButton, Tooltip} from '@mui/material'
 import {useQueryClient, useSuspenseQuery} from '@tanstack/react-query'
 import {Outlet, useParams, useSearch} from '@tanstack/react-router'
 import {KeyboardEvent, useEffect, useRef, useState} from 'react'
@@ -83,6 +83,7 @@ export default function ProjectPage() {
     upload_name || undefined,
   )
   const projectNameInputRef = useRef<HTMLInputElement>(null)
+  const [isSavingName, setIsSavingName] = useState(false)
   const {mutateAsync: editProjectName, isPending: isSavingProjectName} =
     useProjectNameEdit()
 
@@ -136,6 +137,20 @@ export default function ProjectPage() {
     }
   }, [process_status, projectId, client, api, currentFilesPath, search])
 
+  // Finalize project name edit when background processing completes
+  useEffect(() => {
+    if (!isSavingName) return
+
+    if (process_status === 'SUCCESS') {
+      setIsSavingName(false)
+      setIsEditingProjectName(false)
+      snackbar.showSnackbar('Project name updated successfully.', {variant: 'success'})
+    } else if (process_status === 'FAILURE' || process_status === 'FAILED') {
+      setIsSavingName(false)
+      snackbar.showError(last_status_message || 'Failed to update project name.')
+    }
+  }, [process_status, isSavingName, last_status_message, snackbar])
+
   const handleProjectNameInput = (value: string | undefined) => {
     setProjectNameDraft(value === '' ? undefined : value)
   }
@@ -151,13 +166,15 @@ export default function ProjectPage() {
       return
     }
 
+    setIsSavingName(true)
+
     try {
       await editProjectName({
         projectId,
         projectName: payloadProjectName,
       })
-      setIsEditingProjectName(false)
     } catch (error) {
+      setIsSavingName(false)
       snackbar.showError(error)
     }
   }
@@ -189,14 +206,14 @@ export default function ProjectPage() {
   const projectNameActions = permissions.canWrite ? (
     isEditingProjectName ? (
       <>
-        <Tooltip title='Save project name'>
+        <Tooltip title={isSavingName ? 'Saving...' : 'Save project name'}>
           <span>
             <IconButton
               size='small'
-              disabled={isSavingProjectName}
+              disabled={isSavingProjectName || isSavingName}
               onClick={handleProjectNameSave}
             >
-              <SaveIcon />
+              {isSavingName ? <CircularProgress size={18} /> : <SaveIcon />}
             </IconButton>
           </span>
         </Tooltip>
@@ -204,7 +221,7 @@ export default function ProjectPage() {
           <span>
             <IconButton
               size='small'
-              disabled={isSavingProjectName}
+              disabled={isSavingProjectName || isSavingName}
               onClick={handleProjectNameEditCancel}
             >
               <CloseIcon />
@@ -227,7 +244,7 @@ export default function ProjectPage() {
     <Value
       label='Project name'
       value={isEditingProjectName ? projectNameDraft : upload_name}
-      editable={permissions.canWrite && !isSavingProjectName}
+      editable={permissions.canWrite && !isSavingProjectName && !isSavingName}
       edit={isEditingProjectName}
       onChange={handleProjectNameInput}
       inputRef={projectNameInputRef}

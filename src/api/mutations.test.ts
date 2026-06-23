@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
   buildActionAssetUploadFormData,
@@ -8,8 +8,11 @@ import {
   useProjectProcess,
   useRevokePersonalAccessToken,
   useRotatePersonalAccessToken,
+  useEditProjectMetadata,
+  useDeleteProject,
 } from './mutations'
 
+const mockGet = vi.fn()
 const mockPut = vi.fn()
 const mockPost = vi.fn()
 const mockDelete = vi.fn()
@@ -30,6 +33,7 @@ vi.mock('@tanstack/react-query', () => ({
 vi.mock('./useApi', () => ({
   __esModule: true,
   default: () => ({
+    get: mockGet,
     put: mockPut,
     post: mockPost,
     delete: mockDelete,
@@ -284,5 +288,99 @@ describe('buildActionAssetUploadFormData', () => {
     expect(formData.get('signal_fn_name')).toBe('provide_input')
     expect(formData.get('expected_media_type')).toBe('audio/webm')
     expect(formData.get('expected_sha256')).toBe('abc')
+  })
+})
+
+describe('useEditProjectMetadata', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('submits edit payload with wait_for_processing=false and invalidates project queries', async () => {
+    type EditMutationTestShape = {
+      mutationFn: (props: {projectId: string; edit: Record<string, unknown>}) => Promise<unknown>
+      onSuccess?: (data: unknown, variables: {projectId: string}) => void
+    }
+    const editPayload = {metadata: {upload_name: 'Updated Project Name'}}
+    mockPost.mockResolvedValue({ok: true})
+
+    const mutation = useEditProjectMetadata() as unknown as EditMutationTestShape
+
+    await expect(mutation.mutationFn({projectId: 'project-123', edit: editPayload})).resolves.toEqual({ok: true})
+    expect(mockPost).toHaveBeenCalledWith('uploads/project-123/edit?wait_for_processing=false', editPayload, undefined)
+
+    mutation.onSuccess?.(undefined, {projectId: 'project-123'})
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['project', 'project-123'],
+    })
+  })
+})
+
+describe('useDeleteProject async polling', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('polls until API returns 404 to resolve successfully', async () => {
+    mockDelete.mockResolvedValue(undefined)
+    mockGet
+      .mockResolvedValueOnce({data: {process_status: 'PENDING'}})
+      .mockRejectedValueOnce({status: 404})
+
+    const mutation = useDeleteProject() as unknown as {
+      mutationFn: (props: {projectId: string}) => Promise<void>
+    }
+
+    const deletePromise = mutation.mutationFn({projectId: 'project-123'})
+    const assertPromise = expect(deletePromise).resolves.toBeUndefined()
+
+    await vi.advanceTimersByTimeAsync(2000)
+    await vi.advanceTimersByTimeAsync(2000)
+
+    await assertPromise
+    expect(mockDelete).toHaveBeenCalledWith('uploads/project-123?wait_for_processing=false')
+    expect(mockGet).toHaveBeenCalledTimes(2)
+  })
+
+  it('throws an error if backend process status is FAILURE', async () => {
+    mockDelete.mockResolvedValue(undefined)
+    mockGet.mockResolvedValue({
+      data: {
+        process_status: 'FAILURE',
+        last_status_message: 'Database constraints prevented deletion.',
+      },
+    })
+
+    const mutation = useDeleteProject() as unknown as {
+      mutationFn: (props: {projectId: string}) => Promise<void>
+    }
+
+    const deletePromise = mutation.mutationFn({projectId: 'project-123'})
+    const assertPromise = expect(deletePromise).rejects.toThrow('Database constraints prevented deletion.')
+
+    await vi.advanceTimersByTimeAsync(2000)
+
+    await assertPromise
+  })
+
+  it('throws a timeout error after 30 seconds of pending status', async () => {
+    mockDelete.mockResolvedValue(undefined)
+    mockGet.mockResolvedValue({data: {process_status: 'PENDING'}})
+
+    const mutation = useDeleteProject() as unknown as {
+      mutationFn: (props: {projectId: string}) => Promise<void>
+    }
+
+    const deletePromise = mutation.mutationFn({projectId: 'project-123'})
+    const assertPromise = expect(deletePromise).rejects.toThrow('Deletion timed out.')
+
+    await vi.advanceTimersByTimeAsync(32000)
+
+    await assertPromise
   })
 })

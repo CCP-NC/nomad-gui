@@ -1,7 +1,8 @@
 import {Button, CircularProgress} from '@mui/material'
-import {useQueryClient, useSuspenseQuery} from '@tanstack/react-query'
+import {useSuspenseQuery} from '@tanstack/react-query'
 import {useState} from 'react'
 
+import {useEditProjectMetadata} from '../../../api/mutations'
 import {getProjectQuery} from '../../../api/queries'
 import useApi from '../../../api/useApi'
 import {
@@ -24,9 +25,10 @@ import {Route as projectRoute} from '../../../routes/projects/$projectId'
 export default function ProjectInfoSubpage() {
   const api = useApi()
   const {projectId} = projectRoute.useParams()
+  const {mutateAsync: editProjectMetadata, isPending: loading} = useEditProjectMetadata()
   const {data} = useSuspenseQuery(getProjectQuery(api!, projectId))
+  const isSaving = loading || data.process_status === 'PENDING'
   const snackbar = useSnackbar()
-  const queryClient = useQueryClient()
 
   const {
     main_author,
@@ -36,28 +38,20 @@ export default function ProjectInfoSubpage() {
   } = data
   const isVisibleForAll = viewer_groups?.includes('all') ?? false
   const [projectName, setProjectName] = useState(originalProjectName)
-  const [loading, setLoading] = useState(false)
 
   const handleSaveSettings = async () => {
-    if (!api) return
-
-    setLoading(true)
-
     const edit: Record<string, unknown> = {
       metadata: {
         upload_name: projectName,
       },
     }
     try {
-      await api.post(`uploads/${projectId}/edit`, edit, undefined)
-      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+      await editProjectMetadata({projectId, edit})
       snackbar.showSnackbar('Project settings saved successfully.', {
         variant: 'success',
       })
     } catch (error) {
       snackbar.showError(error)
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -78,12 +72,12 @@ export default function ProjectInfoSubpage() {
               onClick={handleSaveSettings}
               variant='contained'
               color='primary'
-              disabled={loading}
+              disabled={isSaving}
               startIcon={
-                loading ? <CircularProgress color='inherit' size={20} /> : null
+                isSaving ? <CircularProgress color='inherit' size={20} /> : null
               }
             >
-              {loading ? 'Saving...' : 'Save'}
+              {isSaving ? 'Saving...' : 'Save'}
             </Button>
           ),
         }}

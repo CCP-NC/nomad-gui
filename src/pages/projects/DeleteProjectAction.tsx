@@ -1,6 +1,8 @@
 import {
   Alert,
+  Box,
   Button,
+  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -24,10 +26,12 @@ export default function DeleteProjectAction({
   project,
 }: DeleteProjectActionProps) {
   const [openDialog, setOpenDialog] = useState(false)
+
   const {
     mutate,
     isPending,
     error,
+    isError,
     entryReferences,
     brokenEntries,
     checkReferences,
@@ -50,7 +54,14 @@ export default function DeleteProjectAction({
   }, [isPending])
 
   const handleDelete = useCallback(() => {
-    mutate({projectId: project.upload_id!})
+    mutate(
+      {projectId: project.upload_id!},
+      {
+        onSuccess: () => {
+          setOpenDialog(false)
+        },
+      },
+    )
   }, [mutate, project.upload_id])
 
   return (
@@ -64,17 +75,28 @@ export default function DeleteProjectAction({
       <Dialog open={openDialog} onClose={handleClose}>
         <DialogContent>
           <DialogContentText>
-            <b>Please confirm deleting the project.</b>
+            <b>{isPending ? 'Deleting project in progress...' : 'Please confirm deleting the project.'}</b>
           </DialogContentText>
           <DialogContentText>
             Are you sure you want to delete the project {project.upload_name}
             (ID: {project.upload_id})? This action cannot be undone.
           </DialogContentText>
-          <DeletingReferencesTable
-            entryReferences={entryReferences}
-            brokenEntries={brokenEntries}
-          />
-          {error && <Alert severity='error'>Failed to delete project.</Alert>}
+          {isPending && (
+            <Box display='flex' justifyContent='center' sx={{my: 2}}>
+              <CircularProgress size={30} />
+            </Box>
+          )}
+          {!isPending && (
+            <DeletingReferencesTable
+              entryReferences={entryReferences}
+              brokenEntries={brokenEntries}
+            />
+          )}
+          {isError && (
+            <Alert severity='error' sx={{mt: 2}}>
+              {(error as Error)?.message || 'Failed to delete project.'}
+            </Alert>
+          )}
         </DialogContent>
         <DialogActions>
           <Button onClick={handleClose} autoFocus disabled={isPending}>

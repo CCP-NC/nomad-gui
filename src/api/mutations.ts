@@ -187,7 +187,7 @@ export function usePublishProject() {
   return useMutation({
     mutationFn: ({projectId, embargoLength}: PublishProjectArgs) => {
       return api.post(
-        `uploads/${projectId}/action/publish?embargo_length=${embargoLength}&to_central_nomad=false`,
+        `uploads/${projectId}/action/publish?embargo_length=${embargoLength}&to_central_nomad=false&wait_for_processing=false`,
       )
     },
     onSuccess: (_, {projectId}) => {
@@ -205,7 +205,7 @@ export function useLiftProjectEmbargo() {
 
   return useMutation({
     mutationFn: ({projectId}: {projectId: string}) => {
-      return api.post(`uploads/${projectId}/edit`, {
+      return api.post(`uploads/${projectId}/edit?wait_for_processing=false`, {
         metadata: {embargo_length: 0},
       })
     },
@@ -230,7 +230,7 @@ export function useProjectNameEdit() {
   return useMutation({
     mutationFn: ({projectId, projectName}: EditProjectNameArgs) => {
       return api.post(
-        `uploads/${projectId}/edit`,
+        `uploads/${projectId}/edit?wait_for_processing=false`,
         {
           metadata: {
             // The backend treats empty strings as an explicit clear for scalar fields.
@@ -240,23 +240,74 @@ export function useProjectNameEdit() {
         undefined,
       )
     },
-    onSuccess: (_, {projectId}) => {
-      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+    onSuccess: async (_, {projectId}) => {
+      await queryClient.invalidateQueries({queryKey: ['project', projectId]})
     },
   })
 }
 
+export type EditProjectMetadataArgs = {
+  projectId: string
+  edit: Record<string, unknown>
+}
+
 /**
- * Hook for deleting a project.
+ * Hook for editing project metadata.
  */
+export function useEditProjectMetadata() {
+  const api = useApi()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({projectId, edit}: EditProjectMetadataArgs) => {
+      return api.post(
+        `uploads/${projectId}/edit?wait_for_processing=false`,
+        edit,
+        undefined,
+      )
+    },
+    onSuccess: async (_, {projectId}) => {
+      await queryClient.invalidateQueries({queryKey: ['project', projectId]})
+    },
+  })
+}
+
 export function useDeleteProject() {
   const api = useApi()
   const queryClient = useQueryClient()
   const {showSnackbar} = useSnackbar()
 
   return useMutation({
-    mutationFn: (props: {projectId: string}) => {
-      return api.delete(`uploads/${props.projectId}`)
+    mutationFn: async (props: {projectId: string}) => {
+      await api.delete(`uploads/${props.projectId}?wait_for_processing=false`)
+
+      let active = true
+      const startTime = Date.now()
+      while (active) {
+        if (Date.now() - startTime > 30000) {
+          throw new Error('Deletion timed out.')
+        }
+        try {
+          const response = await api.get(`uploads/${props.projectId}`)
+          const resData = (response as {data: {process_status?: string; last_status_message?: string}}).data
+          if (resData.process_status === 'FAILURE' || resData.process_status === 'FAILED') {
+            throw new Error(resData.last_status_message || 'Deletion failed on backend.')
+          }
+        } catch (err) {
+          const errData = err as {message?: string; status?: number}
+          const msg = errData?.message
+          const status = errData?.status
+          if (
+            msg === 'The specified upload_id was not found.' ||
+            status === 404
+          ) {
+            active = false
+            break
+          }
+          throw err
+        }
+        await new Promise((resolve) => setTimeout(resolve, 2000))
+      }
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
@@ -273,6 +324,7 @@ export function useDeleteProject() {
     },
   })
 }
+
 
 export type ArchiveEditParams = {
   path: string

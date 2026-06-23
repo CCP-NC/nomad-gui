@@ -21,28 +21,7 @@ type Props = {
   rowsToDelete: UploadResponse[]
   setRowsToDelete: (rows: UploadResponse[]) => void
 }
-type BrokenEntry = {
-  mainfile: string
-  upload_id: string
-  upload_name: string
-  main_author: {
-    user_id: string
-    name: string
-  }
-}
-export interface Pagination {
-  page_size: number
-  order_by: string
-  order: string
-  total: number
-}
-export interface ReferencesResponse {
-  owner: string
-  query: unknown
-  pagination: Pagination
-  required: unknown
-  data: BrokenEntry[]
-}
+
 const DeleteMultipleProjectsDialog = ({
   rowsToDelete,
   setRowsToDelete,
@@ -61,9 +40,10 @@ const DeleteMultipleProjectsDialog = ({
     let elementsToDelete = [...rowsToDelete]
     while (elementsToDelete.length > 0) {
       const target = elementsToDelete[0]
+      const projectId = target.upload_id as string
       try {
         await deleteAction.mutateAsync({
-          projectId: target.upload_id as string,
+          projectId,
         })
         successfullyDeleted += 1
       } catch {
@@ -141,3 +121,4 @@ const DeleteMultipleProjectsDialog = ({
 }
 
 export default DeleteMultipleProjectsDialog
+

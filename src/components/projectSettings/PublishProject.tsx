@@ -4,6 +4,7 @@ import {
   Button,
   Card,
   CardContent,
+  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -20,13 +21,12 @@ import {
   Typography,
 } from '@mui/material'
 import PropTypes from 'prop-types'
-import React, {useState} from 'react'
+import React, {useEffect, useState} from 'react'
 
 import {useLiftProjectEmbargo, usePublishProject} from '../../api/mutations'
 import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
 import {WarningListBox} from '../WarningListBox'
 import {PublishIcon} from '../misc/icons'
-import {useSnackbar} from '../snackbar/useSnackbar'
 
 type PublishProjectCardProps = {
   project: ProjectResponse
@@ -39,32 +39,53 @@ export default function PublishProjectCard({
   isVisibleForAll,
   onPublishComplete,
 }: PublishProjectCardProps) {
-  const {showError} = useSnackbar()
   const {mutate: publishProject} = usePublishProject()
   const {mutate: liftProjectEmbargo} = useLiftProjectEmbargo()
   const [embargo, setEmbargo] = useState(project.embargo_length ?? 0)
   const [openConfirmDialog, setOpenConfirmDialog] = useState(false)
   const [openEmbargoConfirmDialog, setOpenEmbargoConfirmDialog] =
     useState(false)
+  const [isProcessing, setIsProcessing] = useState(false)
+  const [processingError, setProcessingError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (isProcessing) {
+      if (project.published || project.process_status === 'SUCCESS') {
+        setIsProcessing(false)
+        setOpenConfirmDialog(false)
+        setOpenEmbargoConfirmDialog(false)
+        onPublishComplete(null)
+      } else if (project.process_status === 'FAILURE' || project.process_status === 'FAILED') {
+        setIsProcessing(false)
+        setProcessingError(project.last_status_message || 'Workflow failed.')
+      }
+    }
+  }, [project.process_status, project.published, isProcessing, onPublishComplete, project.last_status_message])
 
   const handlePublish = async () => {
-    setOpenConfirmDialog(false)
+    setIsProcessing(true)
+    setProcessingError(null)
     publishProject(
       {projectId: project.upload_id!, embargoLength: embargo},
       {
-        onSuccess: () => onPublishComplete(null),
-        onError: (error) => showError(error),
+        onError: (error) => {
+          setIsProcessing(false)
+          setProcessingError((error as Error)?.message || 'An error occurred during publishing.')
+        },
       },
     )
   }
 
   const handleLiftEmbargo = () => {
-    setOpenEmbargoConfirmDialog(false)
+    setIsProcessing(true)
+    setProcessingError(null)
     liftProjectEmbargo(
       {projectId: project.upload_id!},
       {
-        onSuccess: () => onPublishComplete(null),
-        onError: (error) => showError(error),
+        onError: (error) => {
+          setIsProcessing(false)
+          setProcessingError((error as Error)?.message || 'An error occurred while lifting the embargo.')
+        },
       },
     )
   }
@@ -147,22 +168,34 @@ export default function PublishProjectCard({
           <Dialog
             open={openEmbargoConfirmDialog}
             aria-describedby='alert-dialog-description'
-            onClose={() => setOpenEmbargoConfirmDialog(false)}
+            onClose={isProcessing ? undefined : () => setOpenEmbargoConfirmDialog(false)}
           >
             <DialogContent>
               <DialogContentText id='alert-dialog-description'>
-                You are about to lift the embargo. The data will be publicly
-                accessible.
+                {isProcessing ? 'Lifting embargo in progress... Please wait.' : 'You are about to lift the embargo. The data will be publicly accessible.'}
               </DialogContentText>
+              {isProcessing && (
+                <Box display='flex' justifyContent='center' sx={{mt: 2}}>
+                  <CircularProgress size={30} />
+                </Box>
+              )}
+              {processingError && (
+                <Alert severity='error' sx={{mt: 2}}>
+                  {processingError}
+                </Alert>
+              )}
             </DialogContent>
             <DialogActions>
               <Button
                 onClick={() => setOpenEmbargoConfirmDialog(false)}
                 autoFocus
+                disabled={isProcessing}
               >
                 Cancel
               </Button>
-              <Button onClick={handleLiftEmbargo}>Lift Embargo</Button>
+              <Button onClick={handleLiftEmbargo} disabled={isProcessing}>
+                Lift Embargo
+              </Button>
             </DialogActions>
           </Dialog>
         </CardContent>
@@ -170,7 +203,7 @@ export default function PublishProjectCard({
 
       <Dialog
         open={openConfirmDialog}
-        onClose={() => setOpenConfirmDialog(false)}
+        onClose={isProcessing ? undefined : () => setOpenConfirmDialog(false)}
         maxWidth='sm'
         fullWidth
       >
@@ -178,20 +211,32 @@ export default function PublishProjectCard({
         <DialogContent>
           <Stack gap={2}>
             <DialogContentText>
-              This action is permanent and cannot be undone.
+              {isProcessing ? 'Publishing in progress... Please wait.' : 'This action is permanent and cannot be undone.'}
             </DialogContentText>
-            <WarningListBox
-              texts={[
-                'Files and entries become immutable',
-                'Project becomes publicly visible',
-                'You can assign a DOI after publishing',
-              ]}
-            />
+            {isProcessing && (
+              <Box display='flex' justifyContent='center' sx={{mt: 2}}>
+                <CircularProgress size={30} />
+              </Box>
+            )}
+            {processingError && (
+              <Alert severity='error' sx={{mt: 2}}>
+                {processingError}
+              </Alert>
+            )}
+            {!isProcessing && (
+              <WarningListBox
+                texts={[
+                  'Files and entries become immutable',
+                  'Project becomes publicly visible',
+                  'You can assign a DOI after publishing',
+                ]}
+              />
+            )}
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setOpenConfirmDialog(false)}>Cancel</Button>
-          <Button onClick={handlePublish} color='primary' variant='contained'>
+          <Button onClick={() => setOpenConfirmDialog(false)} disabled={isProcessing}>Cancel</Button>
+          <Button onClick={handlePublish} color='primary' variant='contained' disabled={isProcessing}>
             {buttonLabel}
           </Button>
         </DialogActions>

@@ -2,6 +2,7 @@ import {Button, CircularProgress} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {useState} from 'react'
 
+import {useEditProjectMetadata} from '../../../api/mutations'
 import {getProjectQuery} from '../../../api/queries'
 import useApi from '../../../api/useApi'
 import {VisibleIcon} from '../../../components/misc/icons'
@@ -14,19 +15,16 @@ import {Route as projectRoute} from '../../../routes/projects/$projectId'
 export default function VisibilitySubpage() {
   const api = useApi()
   const {projectId} = projectRoute.useParams()
+  const {mutateAsync: editProjectMetadata, isPending: loading} = useEditProjectMetadata()
   const {data} = useSuspenseQuery(getProjectQuery(api!, projectId))
+  const isSaving = loading || data.process_status === 'PENDING'
 
   const {viewer_groups, reviewer_groups} = data
   const [visibility, setVisibility] = useState<VisibilityOption>(
     !viewer_groups?.includes('all') ? 'private' : 'all',
   )
-  const [loading, setLoading] = useState(false)
 
   const handleSaveSettings = async () => {
-    if (!api) return
-
-    setLoading(true)
-
     // Preserve existing reviewer groups while updating visibility
     let reviewerGroups = [...(reviewer_groups || [])]
 
@@ -45,9 +43,9 @@ export default function VisibilitySubpage() {
     }
 
     try {
-      await api.post(`uploads/${projectId}/edit`, edit, undefined)
-    } finally {
-      setLoading(false)
+      await editProjectMetadata({projectId, edit})
+    } catch {
+      // Handled natively
     }
   }
 
@@ -62,12 +60,12 @@ export default function VisibilitySubpage() {
               onClick={handleSaveSettings}
               variant='contained'
               color='primary'
-              disabled={loading}
+              disabled={isSaving}
               startIcon={
-                loading ? <CircularProgress color='inherit' size={20} /> : null
+                isSaving ? <CircularProgress color='inherit' size={20} /> : null
               }
             >
-              {loading ? 'Saving...' : 'Save'}
+              {isSaving ? 'Saving...' : 'Save'}
             </Button>
           ),
         }}

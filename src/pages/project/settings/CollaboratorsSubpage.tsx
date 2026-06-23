@@ -2,6 +2,7 @@ import {Button, CircularProgress, ListItemIcon, MenuItem} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {useCallback, useEffect, useState} from 'react'
 
+import {useEditProjectMetadata} from '../../../api/mutations'
 import {getProjectQuery} from '../../../api/queries'
 import useApi from '../../../api/useApi'
 import {GroupIcon, PersonIcon} from '../../../components/misc/icons'
@@ -19,7 +20,9 @@ import {Route as projectRoute} from '../../../routes/projects/$projectId'
 export default function CollaboratorsSubpage() {
   const api = useApi()
   const {projectId} = projectRoute.useParams()
+  const {mutateAsync: editProjectMetadata, isPending: loading} = useEditProjectMetadata()
   const {data} = useSuspenseQuery(getProjectQuery(api!, projectId))
+  const isSaving = loading || data.process_status === 'PENDING'
   const [openUserDialog, setOpenUserDialog] = useState(false)
   const [openGroupDialog, setOpenGroupDialog] = useState(false)
 
@@ -36,7 +39,6 @@ export default function CollaboratorsSubpage() {
   const [users, setUsers] = useState<
     {role: UploadMemberRole; info: GraphUserResponse}[]
   >([])
-  const [loading, setLoading] = useState(false)
 
   useEffect(() => {
     if (
@@ -69,10 +71,6 @@ export default function CollaboratorsSubpage() {
   }, [coauthor_groups, coauthors, reviewer_groups, reviewers, api])
 
   const handleSaveSettings = async () => {
-    if (!api) return
-
-    setLoading(true)
-
     const coauthorIds = users
       .filter((user) => user.role == 'coauthor')
       .map((user) => user.info.user_id as string)
@@ -102,9 +100,9 @@ export default function CollaboratorsSubpage() {
     }
 
     try {
-      await api.post(`uploads/${projectId}/edit`, edit, undefined)
-    } finally {
-      setLoading(false)
+      await editProjectMetadata({projectId, edit})
+    } catch {
+      // Handled natively
     }
   }
 
@@ -139,12 +137,12 @@ export default function CollaboratorsSubpage() {
               onClick={handleSaveSettings}
               variant='contained'
               color='primary'
-              disabled={loading}
+              disabled={isSaving}
               startIcon={
-                loading ? <CircularProgress color='inherit' size={20} /> : null
+                isSaving ? <CircularProgress color='inherit' size={20} /> : null
               }
             >
-              {loading ? 'Saving...' : 'Save'}
+              {isSaving ? 'Saving...' : 'Save'}
             </Button>
           ),
           menu: (
@@ -185,12 +183,12 @@ export default function CollaboratorsSubpage() {
                 onClick={handleSaveSettings}
                 variant='contained'
                 color='primary'
-                disabled={loading}
+                disabled={isSaving}
                 startIcon={
-                  loading ? <CircularProgress color='inherit' size={20} /> : null
+                  isSaving ? <CircularProgress color='inherit' size={20} /> : null
                 }
               >
-                {loading ? 'Saving...' : 'Save'}
+                {isSaving ? 'Saving...' : 'Save'}
               </Button>
             </>
           ),
