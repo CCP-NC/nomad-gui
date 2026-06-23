@@ -505,6 +505,41 @@ export function fillSection(section: Section) {
   section.all_properties = allProperties
 }
 
+const lazySectionKeys = [
+  'all_base_sections',
+  'all_quantities',
+  'all_sub_sections',
+  'all_properties',
+] as const
+
+/**
+ * Installs lazy getters for the derived/cyclic referenced `all_*` collections that run `fillSection`
+ * on first access instead of eagerly during resolution.
+ */
+function defineLazySectionProperties(section: Section) {
+  const target = section as unknown as Record<string, unknown>
+  let filled = false
+  const ensureFilled = () => {
+    if (filled) return
+    filled = true
+    // Drop the getters so `fillSection` can assign plain values back onto the section.
+    for (const key of lazySectionKeys) {
+      delete target[key]
+    }
+    fillSection(section)
+  }
+  for (const key of lazySectionKeys) {
+    Object.defineProperty(section, key, {
+      configurable: true,
+      enumerable: true,
+      get() {
+        ensureFilled()
+        return target[key]
+      },
+    })
+  }
+}
+
 /**
  * Provides functionality to interpret metainfo and archive data that is retrieved from
  * the API or given as a static file.
@@ -720,7 +755,7 @@ export class Metainfo {
           .map(toSubSection) || [],
     } as Section)
 
-    fillSection(section)
+    defineLazySectionProperties(section)
 
     return section
   }

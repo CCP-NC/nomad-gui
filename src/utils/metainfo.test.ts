@@ -82,6 +82,58 @@ describe('resolveSectionDef', () => {
     )
   })
 
+  it('resolves inherited properties despite a base/derived reference cycle', () => {
+    const baseId = 'pkg.Base@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+    const childId = 'pkg.Child@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
+    const metainfo = new Metainfo({
+      [baseId]: {
+        m_def: sectionMDef,
+        name: 'Base',
+        base_sections: [],
+        quantities: [
+          {
+            m_def: quantityMDef,
+            name: 'baseValue',
+            type: {type_kind: 'python', type_data: 'str'},
+            shape: [],
+          },
+          {
+            // Reference back to the derived section: this is what triggers the cycle.
+            m_def: quantityMDef,
+            name: 'childRef',
+            type: {type_kind: 'reference', type_data: childId},
+            shape: [],
+          },
+        ],
+        sub_sections: [],
+      },
+      [childId]: {
+        m_def: sectionMDef,
+        name: 'Child',
+        base_sections: [baseId],
+        quantities: [
+          {
+            m_def: quantityMDef,
+            name: 'childValue',
+            type: {type_kind: 'python', type_data: 'str'},
+            shape: [],
+          },
+        ],
+        sub_sections: [],
+      },
+    })
+
+    // Resolve the base first so the derived section is resolved.
+    metainfo.resolveSectionDef(baseId)
+    const child = metainfo.resolveSectionDef(childId)
+
+    expect(Object.keys(child.all_properties).sort()).toEqual([
+      'baseValue',
+      'childRef',
+      'childValue',
+    ])
+  })
+
   it('resolves sub sections', () => {
     const id = 'id'
     const subSection = {
@@ -724,8 +776,10 @@ describe('resolveGraphResponseMDefs', () => {
       'ExternalSection',
     )
     expect(
-      (((response.data as JSONObject).unresolved as JSONObject).m_def as Section)
-        .name,
+      (
+        ((response.data as JSONObject).unresolved as JSONObject)
+          .m_def as Section
+      ).name,
     ).toBe(`MissingSection@${missingId}`)
   })
 })
