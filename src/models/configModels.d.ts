@@ -26,6 +26,12 @@ export type ApiBasePath = string;
 export type ApiSecret = string;
 /**
  *
+ *         The mode to run NOMAD in, defaults to production mode. Affects the security features and you should only run NOMAD in development mode if the instance is not publicly available.
+ *
+ */
+export type ModeEnum = "production" | "development";
+/**
+ *
  *         If the NOMAD app is run with gunicorn as process manager, this timeout (in s) is passed
  *         and worker processes will be restarted, if they do not respond in time.
  *
@@ -76,11 +82,29 @@ export type DcatEnabled = boolean;
 export type H5GroveEnabled = boolean;
 /**
  *
+ *         CSP ``frame-ancestors`` sources permitted to embed dashboard plugin
+ *         entry points in an iframe. Use ``'self'`` to only allow the NOMAD
+ *         GUI; add explicit origins (e.g. ``https://example.com``) to allow
+ *         other hosts. Applied to responses from
+ *         ``{api_base_path}/dashboards/``.
+ *
+ */
+export type DashboardFrameAncestors = string[];
+/**
+ *
  *         The log level that controls console logging for all NOMAD services (app, worker, north).
  *         The level is given in Python `logging` log level numbers.
  *
  */
 export type ConsoleLogLevel = number | string;
+/**
+ *
+ *         The log level that controls action logging for all NOMAD Actions.
+ *         The level is given in Python `logging` log level numbers.
+ *         Note: Users will be able to view these logs via the UI.
+ *
+ */
+export type ActionsLogLevel = number | string;
 /**
  *
  *         The maximum allowed unpublished uploads per user. If a user exceeds this
@@ -148,6 +172,57 @@ export type UploadMembersGroupSearchEnabled = boolean;
  */
 export type LogApiQueries = boolean;
 /**
+ *
+ *             If True, all API requests require authentication (=users must be logged in).
+ *             If false, unauthenticated users can still perform actions as defined by
+ *             `unauthenticated_user_scopes`.
+ *
+ */
+export type RequireAuthentication = boolean;
+/**
+ *
+ *             If True, any users that are not specified in `auth.authorized_users` are
+ *             rejected access with an HTTP 403 response code. Multiple NOMAD deployments may
+ *             share the same keycloak instance, and users can thus be authenticated
+ *             correctly, without having authorization to access the deployment. If False,
+ *             unauthorized users can still perform actions as defined by
+ *             `unathorized_user_scopes`.
+ *
+ */
+export type RejectUnauthorizedUsers = boolean;
+/**
+ *
+ *             A list of usernames or user account emails that are authorized to access this
+ *             NOMAD deployment. If not specified, all users recognized by the Keycloak
+ *             instance are allowed.
+ *
+ */
+export type AuthorizedUsers = string[];
+/**
+ *
+ *         List of included options. Supports glob/wildcard syntax.
+ *
+ */
+export type Include = string[];
+/**
+ *
+ *         List of excluded options. Supports glob/wildcard syntax. Has higher precedence than include.
+ *
+ */
+export type Exclude = string[];
+/**
+ * Number of days to keep expired and revoked tokens before cleanup.
+ */
+export type PatPruningTime = number;
+/**
+ * Max token lifetime in days. None allows infinite lifetime.
+ */
+export type PatMaxLifetime = number;
+/**
+ * Max number of active tokens (not expired/revoked) for each user.
+ */
+export type PatMaxActivePerUser = number;
+/**
  * The NOMAD version string.
  */
 export type Version = string;
@@ -214,11 +289,10 @@ export type FooterLinks = FooterLink[];
  */
 export type IsOasis = boolean;
 /**
+ * Use `auth.authorized_users` instead.
+ *         Previously it would also imply `require_authentication=True`,
+ *         use `auth.require_authentication` instead.
  *
- *         A list of usernames or user account emails. These represent a white-list of
- *         allowed users. With this, users will need to login right-away and only the
- *         listed users might use this deployment. All API requests must have authentication
- *         information as well.
  */
 export type AllowedUsers = string[];
 /**
@@ -242,11 +316,9 @@ export type CentralNomadDeploymentUrl = string;
  */
 export type TermsOfServiceUrl = string;
 /**
- *
- *         If True, authentication is required to access sensitive API endpoints.
- *
+ * Use `auth.require_authentication` instead.
  */
-export type RequireAuthentication = boolean;
+export type RequireAuthentication1 = boolean;
 /**
  *
  *         Enables or disables the NORTH API and UI views. This is independent of
@@ -322,13 +394,17 @@ export type NomadAccessTokenExpiryTime = number;
  *         be included by default.
  *
  */
-export type Include = string[];
+export type Include1 = string[];
 /**
  *
  *         List of excluded options. Has higher precedence than include.
  *
  */
-export type Exclude = string[];
+export type Exclude1 = string[];
+/**
+ * A display name for the tool, e.g. shown in the NOMAD GUI.
+ */
+export type DisplayName = string;
 /**
  * A short description of the tool, e.g. shown in the NOMAD GUI.
  */
@@ -405,27 +481,32 @@ export type ExternalMounts = NORTHExternalMount[];
  */
 export type HubServiceApiToken = string;
 /**
- * The name of the host that runs RabbitMQ.
+ * Internal temporary filesystem path used during processing.
  */
-export type Host = string;
-/**
- * The RabbitMQ user that is used to connect.
- */
-export type User = string;
-/**
- * The password that is used to connect.
- */
-export type Password = string;
-export type MaxMemory = number;
-export type Timeout = number;
-export type AcksLate = boolean;
-export type Routing = string;
 export type Tmp = string;
+/**
+ * Internal path used for staging uploads before they are processed.
+ */
 export type Staging = string;
+/**
+ * External/absolute path to staging storage. If None, derived from working_directory.
+ */
 export type StagingExternal = string;
+/**
+ * Internal path where public files (e.g. published uploads) are stored.
+ */
 export type Public = string;
+/**
+ * External/absolute path to the public storage. If None, derived from working_directory.
+ */
 export type PublicExternal = string;
+/**
+ * Internal base path for NORTH user home directories.
+ */
 export type NorthHome = string;
+/**
+ * External/absolute path for NORTH user home directories. If None, derived from working_directory.
+ */
 export type NorthHomeExternal = string;
 /**
  *
@@ -438,7 +519,13 @@ export type NorthHomeExternal = string;
 export type NorthHomeUserFolderMap = {
   [k: string]: string;
 };
+/**
+ * Local temporary directory on the host system (outside of NOMAD volumes).
+ */
 export type LocalTmp = string;
+/**
+ * Number of characters from upload/entry IDs used as directory prefixes in storage.
+ */
 export type PrefixSize = number;
 /**
  *
@@ -452,34 +539,284 @@ export type PrefixSize = number;
  *
  */
 export type ArchiveVersionSuffix = string | string[];
+/**
+ * Base working directory used to resolve relative filesystem paths.
+ */
 export type WorkingDirectory = string;
+/**
+ * Optional external working directory overriding working_directory for derived paths.
+ */
 export type ExternalWorkingDirectory = string;
+/**
+ * Username for authenticating with the Elasticsearch server.
+ */
 export type Username = string;
-export type Password1 = string;
-export type Host1 = string;
+/**
+ * Password for authenticating with the Elasticsearch server.
+ */
+export type Password = string;
+/**
+ * Hostname or IP address of the Elasticsearch server.
+ */
+export type Host = string;
+/**
+ * Port on which the Elasticsearch server is listening.
+ */
 export type Port = number;
-export type Timeout1 = number;
+/**
+ * Default request timeout (in seconds) for Elasticsearch operations.
+ */
+export type Timeout = number;
+/**
+ * Timeout (in seconds) for bulk Elasticsearch operations.
+ */
 export type BulkTimeout = number;
+/**
+ * Number of documents per bulk indexing/request batch.
+ */
 export type BulkSize = number;
+/**
+ * Number of retry attempts for rejected Elasticsearch bulk requests.
+ */
+export type BulkRetryAttempts = number;
+/**
+ * Initial backoff in seconds for Elasticsearch bulk retries.
+ */
+export type BulkRetryInitialBackoff = number;
+/**
+ * Maximum backoff in seconds for Elasticsearch bulk retries.
+ */
+export type BulkRetryMaxBackoff = number;
+/**
+ * Maximum random jitter in seconds added to Elasticsearch bulk retries.
+ */
+export type BulkRetryJitter = number;
+/**
+ * Maximum payload size sent to the Elasticsearch server in bytes. Note that Elasticsearch has an internal limit of 100MB that you can configure as well.
+ */
+export type MaxPayloadSize = number;
+/**
+ * Maximum number of entries per material used when aggregating entry data to materials.
+ */
 export type EntriesPerMaterialCap = number;
+/**
+ * Name of the Elasticsearch index storing entries.
+ */
 export type EntriesIndex = string;
+/**
+ * Name of the Elasticsearch index storing materials.
+ */
 export type MaterialsIndex = string;
-export type Host2 = string;
+/**
+ * Hostname or IP address of the Temporal server.
+ */
+export type Host1 = string;
+/**
+ * Port on which the Temporal server is listening.
+ */
 export type Port1 = number;
+/**
+ * Temporal namespace used for NOMAD workflows.
+ */
 export type Namespace = string;
+/**
+ * If False, Temporal-based processing is disabled and alternative mechanisms may be used.
+ */
 export type Enabled1 = boolean;
-export type Secret = string;
+/**
+ * Graceful shutdown timeout (in seconds) for Temporal workers.
+ */
+export type GracefulShutdownTimeout = number;
+/**
+ *
+ *             Controls how many entry batch processing workflows are processed at the
+ *             same time. Only used for very large uploads where entries are split
+ *             into temporary batches.
+ *
+ */
+export type EntryWorkflowBatchConcurrency = number;
+/**
+ *
+ *             Approximate number of entries to process concurrently inside one
+ *             batch-processing workflow. Together with `entry_activity_batch_size`,
+ *             this determines how many batch activities run at the same time.
+ *
+ */
+export type EntryConcurrencyTarget = number;
+/**
+ *
+ *             Number of entries grouped into a single process-entry activity invocation.
+ *             Larger values reduce Temporal scheduling/event overhead for fast entries,
+ *             but increase the amount of work retried together on transient failures.
+ *
+ */
+export type EntryActivityBatchSize = number;
+/**
+ * The bind address for the Prometheus metrics server. If not set, the runtime will not be configured with Prometheus metrics.
+ */
+export type PrometheusBindAddress = string;
+/**
+ * The maximum interval in seconds that an internal processing activity (e.g. entry processing) can run without reporting progress (sending a heartbeat) before Temporal considers it failed.
+ */
+export type InternalProcessingHeartbeatTimeout = number;
+/**
+ * The timeout for activities in the delete upload workflow in seconds.
+ */
+export type DeleteUploadTimeout = number;
+/**
+ * The timeout for the process entry activity in seconds.
+ */
+export type ProcessEntryTimeout = number;
+/**
+ * The timeout for activities in the process upload workflow in seconds.
+ */
+export type ProcessUploadTimeout = number;
+/**
+ * The timeout for activities in the edit upload metadata workflow in seconds.
+ */
+export type EditUploadMetadataTimeout = number;
+/**
+ * The timeout for activities in the import bundle workflow in seconds.
+ */
+export type ImportBundleTimeout = number;
+/**
+ * The timeout for activities in the publish upload workflow in seconds.
+ */
+export type PublishUploadTimeout = number;
+/**
+ * The timeout for activities in the publish externally workflow in seconds.
+ */
+export type PublishExternallyTimeout = number;
+/**
+ * The timeout for activities in the process example upload workflow in seconds.
+ */
+export type ProcessExampleUploadTimeout = number;
+/**
+ * The timeout for the setup upload activity in seconds.
+ */
+export type SetupUploadTimeout = number;
+/**
+ * The timeout for the update files activity in seconds.
+ */
+export type UpdateFilesTimeout = number;
+/**
+ * The timeout for the match all activity in seconds.
+ */
+export type MatchAllTimeout = number;
+/**
+ * The timeout for the next level entries activity in seconds.
+ */
+export type NextLevelEntriesTimeout = number;
+/**
+ * The timeout for the cleanup activity in seconds.
+ */
+export type CleanupTimeout = number;
+/**
+ * The timeout for the process upload success activity in seconds.
+ */
+export type ProcessUploadSuccessTimeout = number;
+/**
+ * The timeout for the remove workflow id activity in seconds.
+ */
+export type RemoveWorkflowIdTimeout = number;
+/**
+ * The timeout for the cleanup workflow tmp dir activity in seconds.
+ */
+export type CleanupWorkflowTmpDirTimeout = number;
+/**
+ *
+ *             Number of worker processes in the pool. These workers are responsible for
+ *             core NOMAD activities such as entry and upload processing.
+ *
+ */
+export type PoolSize = number;
+/**
+ *
+ *             Maximum number of tasks a worker process will execute before
+ *             it is restarted to prevent potential memory leaks.
+ *
+ */
+export type MaxTasksPerChild = number;
+/**
+ *
+ *             Maximum number of concurrent activities that each worker process
+ *             can handle. If not set, the worker will use resource-based tuning.
+ *
+ */
+export type MaxConcurrentActivities = number;
+/**
+ *
+ *             Target memory usage for the worker tuner. If max_concurrent_activities is not set,
+ *             the worker will try to keep memory usage below this threshold.
+ *             It is not recommended to increase this above 0.8 as it might limit performance.
+ *
+ */
+export type TargetMemoryUsage = number;
+/**
+ *
+ *             Target CPU usage for the worker tuner. If max_concurrent_activities is not set,
+ *             the worker will try to keep CPU usage below this threshold.
+ *             It is not recommended to increase this above 0.8 as it might limit performance.
+ *
+ */
+export type TargetCpuUsage = number;
+/**
+ *
+ *             If max_concurrent_activities is not set, this is the ramp throttle
+ *             for the activity slot supplier in milliseconds.
+ *             It is the minimum time the worker will wait between handing out new slots.
+ *             This value matters because how many resources a task will use cannot be determined ahead of time,
+ *             and thus the system should wait to see how much resources are used before issuing more slots.
+ *
+ */
+export type ActivityRampThrottle = number;
+/**
+ *
+ *             If max_concurrent_activities is not set, this is the maximum number of
+ *             slots for the activity slot supplier.
+ *
+ */
+export type MaxActivitySlots = number;
+/**
+ *
+ *             If max_concurrent_activities is not set, this optionally overrides the
+ *             minimum number of activity slots for resource-based tuning.
+ *             If unset, NOMAD uses `pool_size` as the minimum.
+ *
+ */
+export type MinActivitySlots = number;
+/**
+ * Internal base URL of the Keycloak server used by NOMAD.
+ */
 export type ServerUrl = string;
+/**
+ * Publicly reachable Keycloak server URL. Defaults to server_url if not explicitly set.
+ */
 export type PublicServerUrl = string;
+/**
+ * Keycloak realm name used for this NOMAD deployment.
+ */
 export type RealmName = string;
+/**
+ * Administrative Keycloak username used for service-level operations.
+ */
 export type Username1 = string;
-export type Password2 = string;
+/**
+ * Administrative Keycloak password used for service-level operations.
+ */
+export type Password1 = string;
+/**
+ * Keycloak client ID used by the NOMAD backend/UI.
+ */
 export type ClientId = string;
+/**
+ * Optional Keycloak client secret used for confidential clients.
+ */
 export type ClientSecret = string;
 /**
  * The name of the host that runs mongodb.
  */
-export type Host3 = string;
+export type Host2 = string;
 /**
  * The port to connect with mongodb.
  */
@@ -488,11 +825,29 @@ export type Port2 = number;
  * The used mongodb database name.
  */
 export type DbName = string;
+/**
+ * Optional username for MongoDB authentication.
+ */
 export type Username2 = string;
-export type Password3 = string;
+/**
+ * Optional password for MongoDB authentication.
+ */
+export type Password2 = string;
+/**
+ * If True, logs are forwarded to a Logstash instance.
+ */
 export type Enabled2 = boolean;
-export type Host4 = string;
+/**
+ * Hostname or IP address of the Logstash server.
+ */
+export type Host3 = string;
+/**
+ * TCP port on which the Logstash server receives logs.
+ */
 export type TcpPort = string;
+/**
+ * Minimum log level for logs sent to Logstash.
+ */
 export type Level = number | string;
 /**
  * If enabled this starts process that frequently generates logs with statistics.
@@ -526,18 +881,45 @@ export type TransferLogFile = string;
  * Time in seconds to wait after log file was "rolled over" for transfer.
  */
 export type FileRolloverWaitTime = number;
+/**
+ * Default timeout (in seconds) used in test utilities and helpers.
+ */
 export type DefaultTimeout = number;
 /**
  * Will assume that all API calls with no authentication have authentication for the user with the given username.
  */
 export type AssumeAuthForUsername = string;
+/**
+ * If True, NOMAD will attempt to send emails using the configured SMTP server.
+ */
 export type Enabled4 = boolean;
+/**
+ * If True, NOMAD will authenticate to the SMTP server using the given user and password.
+ */
 export type WithLogin = boolean;
-export type Host5 = string;
+/**
+ * Hostname or IP address of the SMTP server.
+ */
+export type Host4 = string;
+/**
+ * Port of the SMTP server.
+ */
 export type Port3 = number;
-export type User1 = string;
-export type Password4 = string;
+/**
+ * SMTP username used for authentication (if with_login is True).
+ */
+export type User = string;
+/**
+ * SMTP password used for authentication (if with_login is True).
+ */
+export type Password3 = string;
+/**
+ * Email address used in the From header of outgoing emails.
+ */
 export type FromAddress = string;
+/**
+ * Optional email address to CC on outgoing emails.
+ */
 export type CcAddress = string;
 /**
  *
@@ -545,13 +927,13 @@ export type CcAddress = string;
  *         be included by default.
  *
  */
-export type Include1 = string[];
+export type Include2 = string[];
 /**
  *
  *         List of excluded options. Has higher precedence than include.
  *
  */
-export type Exclude1 = string[];
+export type Exclude2 = string[];
 /**
  * Contains the available options.
  */
@@ -632,26 +1014,77 @@ export type KSpacePrecision = number;
  */
 export type BandStructureEnergyTolerance = number;
 export type SpringerDbPath = string;
-export type User2 = string;
-export type Password5 = string;
+/**
+ * Optional username used by the Python NOMAD client for authentication.
+ */
+export type User1 = string;
+/**
+ * Optional password used by the Python NOMAD client for authentication.
+ */
+export type Password4 = string;
+/**
+ * Optional bearer access token used by the Python NOMAD client.
+ */
 export type AccessToken = string;
+/**
+ * Base URL of the NOMAD API used by the Python client.
+ */
 export type Url1 = string;
+/**
+ * Base URL of the DataCite REST API.
+ */
 export type MdsHost = string;
+/**
+ * If True, NOMAD will register DOIs via DataCite for published uploads/datasets.
+ */
 export type Enabled5 = boolean;
+/**
+ * DataCite DOI prefix assigned to this NOMAD deployment.
+ */
 export type Prefix = string;
-export type User3 = string;
-export type Password6 = string;
+/**
+ * DataCite username.
+ */
+export type User2 = string;
+/**
+ * DataCite password.
+ */
+export type Password5 = string;
+/**
+ * Private token used for accessing the GitLab API (e.g. for CI integrations).
+ */
 export type PrivateToken = string;
-export type StorePackageDefinitionInMongo = boolean;
-export type AddDefinitionIdToReference = boolean;
-export type WriteDefinitionIdToArchive = boolean;
+/**
+ * If True, material-level indices are created/updated during processing.
+ */
 export type IndexMaterials = boolean;
+/**
+ * If True, parser instances may be reused between entries to improve performance.
+ */
 export type ReuseParser = boolean;
+/**
+ * Base name (without extension) for per-upload metadata files.
+ */
 export type MetadataFileName = string;
+/**
+ * Allowed file extensions for per-upload metadata files.
+ */
 export type MetadataFileExtensions = string[];
+/**
+ * Maximum number of auxiliary files considered when matching parsers.
+ */
 export type AuxfileCutoff = number;
+/**
+ * Heuristic size parameter used when selecting parsers based on file size.
+ */
 export type ParserMatchingSize = number;
+/**
+ * Maximum allowed upload size in bytes.
+ */
 export type MaxUploadSize = number;
+/**
+ * If True, allow parsers that produce empty archives to be used.
+ */
 export type UseEmptyParsers = boolean;
 /**
  *
@@ -660,6 +1093,9 @@ export type UseEmptyParsers = boolean;
  *
  */
 export type RedirectStdouts = boolean;
+/**
+ * If True, RFC3161 timestamping is skipped for already published uploads.
+ */
 export type Rfc3161SkipPublished = boolean;
 /**
  *
@@ -667,11 +1103,29 @@ export type Rfc3161SkipPublished = boolean;
  *
  */
 export type ExcludePotcar = boolean;
+/**
+ * If True, published uploads are rematched with parsers during reprocessing.
+ */
 export type RematchPublished = boolean;
+/**
+ * If True, existing entries in the database are reprocessed.
+ */
 export type ReprocessExistingEntries = boolean;
+/**
+ * If True, the originally used parser is forced during reprocessing (if available).
+ */
 export type UseOriginalParser = boolean;
+/**
+ * If True, newly matched entries are added to the published set.
+ */
 export type AddMatchedEntriesToPublished = boolean;
+/**
+ * If True, previously published entries that no longer match are deleted.
+ */
 export type DeleteUnmatchedPublishedEntries = boolean;
+/**
+ * If True, individual entries are re-indexed during reprocessing.
+ */
 export type IndexIndividualEntries = boolean;
 /**
  * The rfc3161ng timestamping host.
@@ -685,8 +1139,14 @@ export type Cert = string;
  * Hash algorithm used by the rfc3161ng timestamping server.
  */
 export type HashAlgorithm = string;
+/**
+ * Optional username for authenticating to the RFC3161 timestamping server.
+ */
 export type Username3 = string;
-export type Password7 = string;
+/**
+ * Optional password for authenticating to the RFC3161 timestamping server.
+ */
+export type Password6 = string;
 /**
  * Default path used when exporting bundles using the CLI command.
  */
@@ -767,7 +1227,7 @@ export type DeleteBundleIncludeParentFolder = boolean;
  */
 export type TriggerProcessing = boolean;
 /**
- * In case of using blocked TOC, this is the size of each block.
+ * Deprecated, not used in the latest storage. In case of using blocked TOC, this is the size of each block.
  */
 export type BlockSize = number;
 /**
@@ -783,7 +1243,7 @@ export type ReadBufferSize = number;
  */
 export type CopyChunkSize = number;
 /**
- * Depths of table of contents in the archive.
+ * Deprecated, not used in the latest storage. Depths of table of contents in the archive.
  */
 export type TocDepth = number;
 /**
@@ -813,6 +1273,23 @@ export type FastLoadingThreshold = number;
  */
 export type TrivialSize = number;
 /**
+ * If True, the MolID service is enabled and may be used to resolve chemical compound information from.
+ */
+export type Enabled6 = boolean;
+export type MolIDSourceEnum = "cache" | "api";
+/**
+ * List of sources that are queried in the given order when resolving chemical compound information.
+ */
+export type Sources = MolIDSourceEnum[];
+/**
+ * If True, any API reads are persisted to a cache for faster future access.
+ */
+export type CacheWrite = boolean;
+/**
+ * Path to the MolID cache file. If not specified, defaults to a `molid_cache.db` file in the `fs.tmp` directory.
+ */
+export type CachePath = string;
+/**
  * This is automatically set.
  */
 export type AppBase = string;
@@ -830,13 +1307,13 @@ export type Title1 = string;
  *         be included by default.
  *
  */
-export type Include2 = string[];
+export type Include3 = string[];
 /**
  *
  *         List of excluded options. Has higher precedence than include.
  *
  */
-export type Exclude2 = string[];
+export type Exclude3 = string[];
 /**
  * Contains the available unit systems.
  */
@@ -868,6 +1345,7 @@ export type Label1 = string;
  *  - power
  *  - pressure
  *  - charge
+ *  - solid_angle
  *  - resistance
  *  - conductance
  *  - inductance
@@ -877,6 +1355,7 @@ export type Label1 = string;
  *  - luminance
  *  - illuminance
  *  - electric_potential
+ *  - electric_field_gradient
  *  - capacitance
  *  - activity
  *
@@ -906,13 +1385,13 @@ export type Selected = string;
  *         be included by default.
  *
  */
-export type Include3 = string[];
+export type Include4 = string[];
 /**
  *
  *         List of excluded options. Has higher precedence than include.
  *
  */
-export type Exclude3 = string[];
+export type Exclude4 = string[];
 /**
  * Contains the available card options.
  */
@@ -929,13 +1408,13 @@ export type Error = string;
  *         be included by default.
  *
  */
-export type Include4 = string[];
+export type Include5 = string[];
 /**
  *
  *         List of excluded options. Has higher precedence than include.
  *
  */
-export type Exclude4 = string[];
+export type Exclude5 = string[];
 /**
  * Contains the available app options.
  */
@@ -1028,20 +1507,20 @@ export type Decimals = number;
 /**
  * Display mode for numbers.
  */
-export type ModeEnum = "standard" | "scientific" | "separators" | "date" | "time";
+export type ModeEnum1 = "standard" | "scientific" | "separators" | "date" | "time";
 /**
  *
  *         List of included options. If not explicitly defined, all of the options will
  *         be included by default.
  *
  */
-export type Include5 = string[];
+export type Include6 = string[];
 /**
  *
  *         List of excluded options. Has higher precedence than include.
  *
  */
-export type Exclude5 = string[];
+export type Exclude6 = string[];
 /**
  */
 export type Options6 = {
@@ -1100,7 +1579,7 @@ export type Path1 = string;
 /**
  * Whether to enable row actions.
  */
-export type Enabled6 = boolean;
+export type Enabled7 = boolean;
 /**
  * List of actions to show for each row.
  */
@@ -1108,11 +1587,11 @@ export type Items = (RowActionNorth | RowActionURL)[];
 /**
  * Whether to show row details.
  */
-export type Enabled7 = boolean;
+export type Enabled8 = boolean;
 /**
  * Whether to show the row selection.
  */
-export type Enabled8 = boolean;
+export type Enabled9 = boolean;
 /**
  * Width of the item, 12 means maximum width. Note that the menu size can be changed.
  */
@@ -1284,7 +1763,7 @@ export type Y = AxisScale | string;
 export type Autorange = boolean;
 /**
  *
- *         Maximum number of histogram bins. Notice that the actual number of bins
+ *         Maximum number of histogram bins to request. Notice that the returned number of bins
  *         may be smaller if there are fewer data items available.
  *
  */
@@ -1437,13 +1916,13 @@ export type Type10 = "custom_quantities";
  *         be included by default.
  *
  */
-export type Include6 = string[];
+export type Include7 = string[];
 /**
  *
  *         List of excluded options. Has higher precedence than include.
  *
  */
-export type Exclude6 = string[];
+export type Exclude7 = string[];
 /**
  * Contains the available filter menu options.
  */
@@ -1465,13 +1944,13 @@ export type FilterMenuSizeEnum = "s" | "m" | "l" | "xl";
  *         be included by default.
  *
  */
-export type Include7 = string[];
+export type Include8 = string[];
 /**
  *
  *         List of excluded options. Has higher precedence than include.
  *
  */
-export type Exclude7 = string[];
+export type Exclude8 = string[];
 /**
  * Contains options for filter menu actions.
  */
@@ -1495,18 +1974,6 @@ export type Quantity5 = string;
  *         List of included options. Supports glob/wildcard syntax.
  *
  */
-export type Include8 = string[];
-/**
- *
- *         List of excluded options. Supports glob/wildcard syntax. Has higher precedence than include.
- *
- */
-export type Exclude8 = string[];
-/**
- *
- *         List of included options. Supports glob/wildcard syntax.
- *
- */
 export type Include9 = string[];
 /**
  *
@@ -1514,6 +1981,18 @@ export type Include9 = string[];
  *
  */
 export type Exclude9 = string[];
+/**
+ *
+ *         List of included options. Supports glob/wildcard syntax.
+ *
+ */
+export type Include10 = string[];
+/**
+ *
+ *         List of excluded options. Supports glob/wildcard syntax. Has higher precedence than include.
+ *
+ */
+export type Exclude10 = string[];
 /**
  */
 export type Quantity6 = string;
@@ -1540,6 +2019,14 @@ export type Showinput2 = boolean;
  * Custom widget title. If not specified, a widget-specific default title is used.
  */
 export type Title13 = string;
+/**
+ *
+ *         Optional description of the widget and the data it is showing. Can contain
+ *         markdown notation. If populated, an icon is shown next to the title that can be
+ *         clicked to show the description.
+ *
+ */
+export type Description6 = string;
 /**
  * Height in grid units
  */
@@ -1592,7 +2079,7 @@ export type Y2 = AxisScale | string;
 export type Autorange1 = boolean;
 /**
  *
- *         Maximum number of histogram bins. Notice that the actual number of bins
+ *         Maximum number of histogram bins to request. Notice that the returned number of bins
  *         may be smaller if there are fewer data items available.
  *
  */
@@ -1605,9 +2092,25 @@ export type Nbins1 = number;
  */
 export type Title14 = string;
 /**
+ *
+ *         Optional description of the widget and the data it is showing. Can contain
+ *         markdown notation. If populated, an icon is shown next to the title that can be
+ *         clicked to show the description.
+ *
+ */
+export type Description7 = string;
+/**
  * Custom widget title. If not specified, a widget-specific default title is used.
  */
 export type Title15 = string;
+/**
+ *
+ *         Optional description of the widget and the data it is showing. Can contain
+ *         markdown notation. If populated, an icon is shown next to the title that can be
+ *         clicked to show the description.
+ *
+ */
+export type Description8 = string;
 /**
  * Set as `scatter_plot` to get this widget type.
  */
@@ -1657,6 +2160,14 @@ export type Color = string;
  */
 export type Size1 = number;
 /**
+ *
+ *         Maximum number of samples to fetch. Notice that the actual number of data points
+ *         may be more or less, depending on how many entries exist and how many of the
+ *         requested values each entry contains.
+ *
+ */
+export type SampleSize = number;
+/**
  * Action to perform on mouse drag.
  */
 export type DragMode = string;
@@ -1668,6 +2179,14 @@ export type Autorange2 = boolean;
  * Custom widget title. If not specified, a widget-specific default title is used.
  */
 export type Title17 = string;
+/**
+ *
+ *         Optional description of the widget and the data it is showing. Can contain
+ *         markdown notation. If populated, an icon is shown next to the title that can be
+ *         clicked to show the description.
+ *
+ */
+export type Description9 = string;
 /**
  * Set as `scatterplot` to get this type.
  */
@@ -1696,6 +2215,14 @@ export type Color1 = string;
  */
 export type Size2 = number;
 /**
+ *
+ *         Maximum number of samples to fetch. Notice that the actual number of data points
+ *         may be more or less, depending on how many entries exist and how many of the
+ *         requested values each entry contains.
+ *
+ */
+export type SampleSize1 = number;
+/**
  * Action to perform on mouse drag.
  */
 export type DragMode1 = string;
@@ -1704,9 +2231,75 @@ export type DragMode1 = string;
  */
 export type Autorange3 = boolean;
 /**
+ * Set as `box_plot` to get this type.
+ */
+export type Type15 = "box_plot";
+/**
+ *
+ *         Maximum number of samples to fetch. Notice that the actual number of data points
+ *         may be more or less, depending on how many entries exist and how many of the
+ *         requested values each entry contains.
+ *
+ */
+export type SampleSize2 = number;
+/**
+ * Whether to show individual data points.
+ */
+export type ShowPoints = boolean;
+/**
+ *
+ *         Optional quantity used to group data into separate boxes along the x-axis. The
+ *         groups will be ordered by the number of points matching each group in a descending
+ *         order.
+ *
+ */
+export type GroupBy = string;
+/**
+ *
+ *         Maximum number of groups to request when `group_by` is set. Note that the returned
+ *         number of groups may be smaller because any group which does not contain the
+ *         y-value still count in this limit, but are not returned to avoid visualization of
+ *         empty groups.
+ *
+ */
+export type GroupBySize = number;
+/**
+ *
+ *         Optional quantity used to subgroup the groups into separate boxes along the
+ *         x-axis. The subgroups will be ordered by the number of points matching each group
+ *         in a descending order.
+ *
+ */
+export type SubgroupBy = string;
+/**
+ *
+ *         Maximum number of subgroups to request when `subgroup_by` is set. Note that the
+ *         returned number of subgroups may be smaller because any subgroup which does not
+ *         contain the y-value still count in this limit, but are not returned to avoid
+ *         visualization of empty groups.
+ *
+ */
+export type SubgroupBySize = string;
+/**
+ * Whether to automatically set the range according to the data limits.
+ */
+export type Autorange4 = boolean;
+/**
+ * Custom widget title. If not specified, a widget-specific default title is used.
+ */
+export type Title18 = string;
+/**
+ *
+ *         Optional description of the widget and the data it is showing. Can contain
+ *         markdown notation. If populated, an icon is shown next to the title that can be
+ *         clicked to show the description.
+ *
+ */
+export type Description10 = string;
+/**
  * Set as `periodic_table` to get this widget type.
  */
-export type Type15 = "periodic_table";
+export type Type16 = "periodic_table";
 /**
  */
 export type Quantity9 = string;
@@ -1717,11 +2310,19 @@ export type SearchQuantity6 = string;
 /**
  * Custom widget title. If not specified, a widget-specific default title is used.
  */
-export type Title18 = string;
+export type Title19 = string;
+/**
+ *
+ *         Optional description of the widget and the data it is showing. Can contain
+ *         markdown notation. If populated, an icon is shown next to the title that can be
+ *         clicked to show the description.
+ *
+ */
+export type Description11 = string;
 /**
  * Set as `periodictable` to get this widget type.
  */
-export type Type16 = "periodictable";
+export type Type17 = "periodictable";
 /**
  */
 export type Quantity10 = string;
@@ -1732,7 +2333,15 @@ export type SearchQuantity7 = string;
 /**
  * Custom widget title. If not specified, a widget-specific default title is used.
  */
-export type Title19 = string;
+export type Title20 = string;
+/**
+ *
+ *         Optional description of the widget and the data it is showing. Can contain
+ *         markdown notation. If populated, an icon is shown next to the title that can be
+ *         clicked to show the description.
+ *
+ */
+export type Description12 = string;
 /**
  * List of widgets contained in the dashboard.
  */
@@ -1741,6 +2350,7 @@ export type Widgets = (
   | WidgetHistogram
   | WidgetScatterPlot
   | WidgetScatterPlotDeprecated
+  | WidgetBoxPlot
   | WidgetPeriodicTable
   | WidgetPeriodicTableDeprecated
 )[];
@@ -1759,27 +2369,14 @@ export type FiltersLocked = {
  *         List of excluded options.
  *
  */
-export type Exclude10 = string[];
+export type Exclude11 = string[];
 /**
  *
  *         Whether the NORTH tools are available in the UI.
  *         The default value is read from the root-level NORTH configuration.
  *
  */
-export type Enabled9 = boolean;
-/**
- *
- *         List of included options. If not explicitly defined, all of the options will
- *         be included by default.
- *
- */
-export type Include10 = string[];
-/**
- *
- *         List of excluded options. Has higher precedence than include.
- *
- */
-export type Exclude11 = string[];
+export type Enabled10 = boolean;
 /**
  *
  *         List of included options. If not explicitly defined, all of the options will
@@ -1795,136 +2392,84 @@ export type Include11 = string[];
 export type Exclude12 = string[];
 /**
  *
- *         The type of the plugin. This has to be the string `schema` for schema plugins.
+ *         List of included options. If not explicitly defined, all of the options will
+ *         be included by default.
  *
  */
-export type PluginType = "schema";
+export type Include12 = string[];
 /**
- * The unique identifier for this plugin.
+ *
+ *         List of excluded options. Has higher precedence than include.
+ *
+ */
+export type Exclude13 = string[];
+/**
+ * Unique identifier corresponding to the entry point name. Automatically set to the plugin entry point name in pyproject.toml.
  */
 export type Id = string;
 /**
- * A short descriptive human readable name for the plugin.
+ * URL-safe identifier for the plugin entry point. If no custom name
+ *         is provided, one is automatically generated from the entry point id. Any custom
+ *         identifier is checked for URL-safety and for collisions with other entry points
+ *         with the same type within the same NOMAD deployment.
+ */
+export type IdUrlSafe = string;
+/**
+ * Specifies the entry point type.
+ */
+export type EntryPointType = "schema_package";
+/**
+ * Name of the plugin entry point.
  */
 export type Name2 = string;
 /**
- * A human readable description of the plugin.
+ * A human readable description of the plugin entry point.
  */
-export type Description6 = string;
+export type Description13 = string;
 /**
- * The URL to the plugins main documentation page.
+ * The plugin package from which this entry points comes from.
  */
-export type PluginDocumentationUrl = string;
+export type PluginPackage = string;
 /**
- * The URL of the plugins main source code repository.
- */
-export type PluginSourceCodeUrl = string;
-/**
- *
- *         Name of the python package that contains the plugin code and a
- *         plugin metadata file called `nomad_plugin.yaml`.
- *
- */
-export type PythonPackage = string;
-/**
- * Path of the plugin package. Will be determined using python_package if not explicitly defined.
- */
-export type PackagePath = string;
-/**
- * Key used to identify this plugin.
- */
-export type Key = string;
-/**
- *
- *         The type of the plugin. This has to be the string `normalizer` for normalizer plugins.
- *
- */
-export type PluginType1 = "normalizer";
-/**
- * The unique identifier for this plugin.
+ * Unique identifier corresponding to the entry point name. Automatically set to the plugin entry point name in pyproject.toml.
  */
 export type Id1 = string;
 /**
- * A short descriptive human readable name for the plugin.
+ * URL-safe identifier for the plugin entry point. If no custom name
+ *         is provided, one is automatically generated from the entry point id. Any custom
+ *         identifier is checked for URL-safety and for collisions with other entry points
+ *         with the same type within the same NOMAD deployment.
+ */
+export type IdUrlSafe1 = string;
+/**
+ * Determines the entry point type.
+ */
+export type EntryPointType1 = "parser";
+/**
+ * Name of the plugin entry point.
  */
 export type Name3 = string;
 /**
- * A human readable description of the plugin.
+ * A human readable description of the plugin entry point.
  */
-export type Description7 = string;
+export type Description14 = string;
 /**
- * The URL to the plugins main documentation page.
+ * The plugin package from which this entry points comes from.
  */
-export type PluginDocumentationUrl1 = string;
-/**
- * The URL of the plugins main source code repository.
- */
-export type PluginSourceCodeUrl1 = string;
+export type PluginPackage1 = string;
 /**
  *
- *         Name of the python package that contains the plugin code and a
- *         plugin metadata file called `nomad_plugin.yaml`.
+ *         Integer that determines the execution order of this parser within an
+ *         upload. Parser with lowest level will be executed first. Note that this
+ *         only controls the order in which matched parsers are executed, but does
+ *         not affect the order in which parsers are matched to files.
  *
  */
-export type PythonPackage1 = string;
+export type Level3 = number;
 /**
- *
- *         The fully qualified name of the Python class that implements the normalizer.
- *         This class must have a function `def normalize(self, logger)`.
- *
+ * List of alternative parser names.
  */
-export type NormalizerClassName = string;
-/**
- *
- *         The type of the plugin. This has to be the string `parser` for parser plugins.
- *
- */
-export type PluginType2 = "parser";
-/**
- * The unique identifier for this plugin.
- */
-export type Id2 = string;
-/**
- * A short descriptive human readable name for the plugin.
- */
-export type Name4 = string;
-/**
- * A human readable description of the plugin.
- */
-export type Description8 = string;
-/**
- * The URL to the plugins main documentation page.
- */
-export type PluginDocumentationUrl2 = string;
-/**
- * The URL of the plugins main source code repository.
- */
-export type PluginSourceCodeUrl2 = string;
-/**
- *
- *         Name of the python package that contains the plugin code and a
- *         plugin metadata file called `nomad_plugin.yaml`.
- *
- */
-export type PythonPackage2 = string;
-/**
- *
- *         The fully qualified name of the Python class that implements the parser.
- *         This class must have a function `def parse(self, mainfile, archive, logger)`.
- *
- */
-export type ParserClassName = string;
-/**
- *
- *         By default the parser metadata from this config (and the loaded nomad_plugin.yaml)
- *         is used to instantiate a parser interface that is lazy loading the actual parser
- *         and performs the mainfile matching. If the parser interface matching
- *         based on parser metadata is not sufficient and you implemented your own
- *         is_mainfile parser method, this setting can be used to use the given
- *         parser class directly for parsing and matching.
- *
- */
-export type ParserAsInterface = boolean;
+export type Aliases = string[];
 /**
  *
  *         A regular expression that is applied the content of a potential mainfile.
@@ -1943,9 +2488,9 @@ export type MainfileContentsRe = string;
 export type MainfileNameRe = string;
 /**
  *
- *         A regular expression that is applied the mime type of a potential mainfile.
- *         If this expression is given, the parser is only considered for a file, if the
- *         expression matches.
+ *         A regular expression that is applied the mime type of a potential
+ *         mainfile. If this expression is given, the parser is only considered
+ *         for a file, if the expression matches.
  *
  */
 export type MainfileMimeRe = string;
@@ -1971,18 +2516,32 @@ export type MainfileBinaryHeaderRe = string;
 export type MainfileAlternative = boolean;
 /**
  *
- *         Is used to match structured data files like JSON, HDF5 or csv/excel files. In case of a csv/excel file
- *         for example, in order to check if certain columns exist in a given sheet, one can set this attribute to
- *         `'__has_all_keys': [<column names>]`. In case the csv/excel file contains comments that
- *         are supposed to be ignored, use this reserved key-value pair
- *         `'__has_comment': '<symbol>'` at the top level of the dictionary. Also in order to check if a certain
+ *         Used to check the contents of structured data files like JSON, HDF5 or
+ *         csv/excel files. Parser will match the file if the dictionary provided matches
+ *         the contents of the file. One can also use the following reserved keys for
+ *         special queries:
+ *
+ *             - `__has_key: str`
+ *
+ *                 Plain string or regular expression of a key in the data to match
+ *
+ *             - `__has_all_keys: list[str]`
+ *
+ *                 List of keys that must be present in the data to match
+ *
+ *             - `__has_only_keys: list[str]`
+ *
+ *                 List of keys that must exclusively be present in the data
+ *
+ *             - `__has_comment: str` (only for csv/xlsx files)
+ *
+ *                 Comments that are ignored, must be at the top level of the dictionary
+ *
+ *         In case of a csv/excel file for example, one can set this attribute to
+ *         `{'__has_all_keys': [<column names>]}` in order to check if certain columns
+ *         exist in a given sheet. Also in order to check if a certain
  *         sheet name with specific column names exist, one may set this attribute to:
- *         {'<sheet name>': {'__has_all_keys': [<column names>]}}.
- *         Available options are:
- *         <i>__has_key: str<i>
- *         <i>__has_all_keys: List[str]<i>
- *         <i>__has_only_keys: List[str]<i>
- *         <i>__has_comment: str<i> (only for csv/xlsx files)
+ *         `{'<sheet name>': {'__has_all_keys': [<column names>]}}`.
  *
  */
 export type MainfileContentsDict = {
@@ -1996,143 +2555,16 @@ export type MainfileContentsDict = {
  */
 export type SupportedCompressions = string[];
 /**
- *
- *         The domain value `dft` will apply all normalizers for atomistic codes. Deprecated.
- *
- */
-export type Domain = string;
-/**
- *
- *         The order by which the parser is executed with respect to other parsers.
- *
- */
-export type Level3 = number;
-export type CodeName = string;
-export type CodeHomepage = string;
-export type CodeCategory = string;
-/**
- *
- *         Metadata passed to the UI. Deprecated.
- */
-export type Metadata = {
-  [k: string]: unknown;
-};
-/**
  * Unique identifier corresponding to the entry point name. Automatically set to the plugin entry point name in pyproject.toml.
  */
-export type Id3 = string;
+export type Id2 = string;
 /**
- * Specifies the entry point type.
+ * URL-safe identifier for the plugin entry point. If no custom name
+ *         is provided, one is automatically generated from the entry point id. Any custom
+ *         identifier is checked for URL-safety and for collisions with other entry points
+ *         with the same type within the same NOMAD deployment.
  */
-export type EntryPointType = "schema_package";
-/**
- * Name of the plugin entry point.
- */
-export type Name5 = string;
-/**
- * A human readable description of the plugin entry point.
- */
-export type Description9 = string;
-/**
- * The plugin package from which this entry points comes from.
- */
-export type PluginPackage = string;
-/**
- * Unique identifier corresponding to the entry point name. Automatically set to the plugin entry point name in pyproject.toml.
- */
-export type Id4 = string;
-/**
- * Determines the entry point type.
- */
-export type EntryPointType1 = "parser";
-/**
- * Name of the plugin entry point.
- */
-export type Name6 = string;
-/**
- * A human readable description of the plugin entry point.
- */
-export type Description10 = string;
-/**
- * The plugin package from which this entry points comes from.
- */
-export type PluginPackage1 = string;
-/**
- *
- *         Integer that determines the execution order of this parser within an
- *         upload. Parser with lowest level will be executed first. Note that this
- *         only controls the order in which matched parsers are executed, but does
- *         not affect the order in which parsers are matched to files.
- *
- */
-export type Level4 = number;
-/**
- * List of alternative parser names.
- */
-export type Aliases = string[];
-/**
- *
- *         A regular expression that is applied the content of a potential mainfile.
- *         If this expression is given, the parser is only considered for a file, if the
- *         expression matches.
- *
- */
-export type MainfileContentsRe1 = string;
-/**
- *
- *         A regular expression that is applied the name of a potential mainfile.
- *         If this expression is given, the parser is only considered for a file, if the
- *         expression matches.
- *
- */
-export type MainfileNameRe1 = string;
-/**
- *
- *         A regular expression that is applied the mime type of a potential
- *         mainfile. If this expression is given, the parser is only considered
- *         for a file, if the expression matches.
- *
- */
-export type MainfileMimeRe1 = string;
-/**
- *
- *         Matches a binary file if the given bytes are included in the file.
- *
- */
-export type MainfileBinaryHeader1 = string;
-/**
- *
- *         Matches a binary file if the given binary regular expression bytes matches the
- *         file contents.
- *
- */
-export type MainfileBinaryHeaderRe1 = string;
-/**
- *
- *         If True, the parser only matches a file, if no other file in the same directory
- *         matches a parser.
- *
- */
-export type MainfileAlternative1 = boolean;
-/**
- *
- *         Is used to match structured data files like JSON or HDF5.
- *
- */
-export type MainfileContentsDict1 = {
-  [k: string]: unknown;
-};
-/**
- *
- *         Files compressed with the given formats (e.g. xz, gz) are uncompressed and
- *         matched like normal files.
- *
- */
-export type SupportedCompressions1 = string[];
-/**
- * Unique identifier corresponding to the entry point name. Automatically set to the plugin entry point name in pyproject.toml.
- */
-export type Id5 = string;
+export type IdUrlSafe2 = string;
 /**
  * Determines the entry point type.
  */
@@ -2140,11 +2572,11 @@ export type EntryPointType2 = "normalizer";
 /**
  * Name of the plugin entry point.
  */
-export type Name7 = string;
+export type Name4 = string;
 /**
  * A human readable description of the plugin entry point.
  */
-export type Description11 = string;
+export type Description15 = string;
 /**
  * The plugin package from which this entry points comes from.
  */
@@ -2156,11 +2588,18 @@ export type PluginPackage2 = string;
  *         is run first.
  *
  */
-export type Level5 = number;
+export type Level4 = number;
 /**
  * Unique identifier corresponding to the entry point name. Automatically set to the plugin entry point name in pyproject.toml.
  */
-export type Id6 = string;
+export type Id3 = string;
+/**
+ * URL-safe identifier for the plugin entry point. If no custom name
+ *         is provided, one is automatically generated from the entry point id. Any custom
+ *         identifier is checked for URL-safety and for collisions with other entry points
+ *         with the same type within the same NOMAD deployment.
+ */
+export type IdUrlSafe3 = string;
 /**
  * Determines the entry point type.
  */
@@ -2168,11 +2607,11 @@ export type EntryPointType3 = "app";
 /**
  * Name of the plugin entry point.
  */
-export type Name8 = string;
+export type Name5 = string;
 /**
  * A human readable description of the plugin entry point.
  */
-export type Description12 = string;
+export type Description16 = string;
 /**
  * The plugin package from which this entry points comes from.
  */
@@ -2180,7 +2619,14 @@ export type PluginPackage3 = string;
 /**
  * Unique identifier corresponding to the entry point name. Automatically set to the plugin entry point name in pyproject.toml.
  */
-export type Id7 = string;
+export type Id4 = string;
+/**
+ * URL-safe identifier for the plugin entry point. If no custom name
+ *         is provided, one is automatically generated from the entry point id. Any custom
+ *         identifier is checked for URL-safety and for collisions with other entry points
+ *         with the same type within the same NOMAD deployment.
+ */
+export type IdUrlSafe4 = string;
 /**
  * Determines the entry point type.
  */
@@ -2188,11 +2634,11 @@ export type EntryPointType4 = "example_upload";
 /**
  * Name of the plugin entry point.
  */
-export type Name9 = string;
+export type Name6 = string;
 /**
  * Longer description of the example upload.
  */
-export type Description13 = string;
+export type Description17 = string;
 /**
  * The plugin package from which this entry points comes from.
  */
@@ -2204,7 +2650,7 @@ export type Category1 = string;
 /**
  * Title of the example upload.
  */
-export type Title20 = string;
+export type Title21 = string;
 /**
  * List of data resources for this example upload.
  */
@@ -2233,7 +2679,14 @@ export type FromExamplesDirectory = boolean;
 /**
  * Unique identifier corresponding to the entry point name. Automatically set to the plugin entry point name in pyproject.toml.
  */
-export type Id8 = string;
+export type Id5 = string;
+/**
+ * URL-safe identifier for the plugin entry point. If no custom name
+ *         is provided, one is automatically generated from the entry point id. Any custom
+ *         identifier is checked for URL-safety and for collisions with other entry points
+ *         with the same type within the same NOMAD deployment.
+ */
+export type IdUrlSafe5 = string;
 /**
  * Specifies the entry point type.
  */
@@ -2241,11 +2694,11 @@ export type EntryPointType5 = "api";
 /**
  * Name of the plugin entry point.
  */
-export type Name10 = string;
+export type Name7 = string;
 /**
  * A human readable description of the plugin entry point.
  */
-export type Description14 = string;
+export type Description18 = string;
 /**
  * The plugin package from which this entry points comes from.
  */
@@ -2257,35 +2710,108 @@ export type Prefix1 = string;
 /**
  * Unique identifier corresponding to the entry point name. Automatically set to the plugin entry point name in pyproject.toml.
  */
-export type Id9 = string;
+export type Id6 = string;
 /**
- * Determines the entry point type.
+ * URL-safe identifier for the plugin entry point. If no custom name
+ *         is provided, one is automatically generated from the entry point id. Any custom
+ *         identifier is checked for URL-safety and for collisions with other entry points
+ *         with the same type within the same NOMAD deployment.
  */
-export type EntryPointType6 = "action";
+export type IdUrlSafe6 = string;
+/**
+ * Specifies the entry point type.
+ */
+export type EntryPointType6 = "dashboard";
 /**
  * Name of the plugin entry point.
  */
-export type Name11 = string;
+export type Name8 = string;
 /**
  * A human readable description of the plugin entry point.
  */
-export type Description15 = string;
+export type Description19 = string;
 /**
  * The plugin package from which this entry points comes from.
  */
 export type PluginPackage6 = string;
 /**
+ * Absolute URL to a dashboard served outside of NOMAD. When set, ``load()`` is not called and no mount is performed.
+ */
+export type ExternalUrl = string;
+/**
+ * Supported launch modes for the dashboard. "embedded" renders the dashboard inside an iframe in the NOMAD GUI; "tab" opens it in a new browser tab. The order matters: the first entry is the default action when the dashboard is clicked in the GUI.
+ */
+export type LaunchModes = ("embedded" | "tab")[];
+/**
+ * Optional absolute URL of an icon to show in the dashboards menu. The icon must be hosted by the dashboard plugin (or any other reachable origin).
+ */
+export type Icon3 = string;
+/**
+ * Unique identifier corresponding to the entry point name. Automatically set to the plugin entry point name in pyproject.toml.
+ */
+export type Id7 = string;
+/**
+ * URL-safe identifier for the plugin entry point. If no custom name
+ *         is provided, one is automatically generated from the entry point id. Any custom
+ *         identifier is checked for URL-safety and for collisions with other entry points
+ *         with the same type within the same NOMAD deployment.
+ */
+export type IdUrlSafe7 = string;
+/**
+ * Determines the entry point type.
+ */
+export type EntryPointType7 = "action";
+/**
+ * Name of the plugin entry point.
+ */
+export type Name9 = string;
+/**
+ * A human readable description of the plugin entry point.
+ */
+export type Description20 = string;
+/**
+ * The plugin package from which this entry points comes from.
+ */
+export type PluginPackage7 = string;
+/**
  * Determines the task queue for this action
  */
 export type TaskQueue = string;
 /**
+ * Unique identifier corresponding to the entry point name. Automatically set to the plugin entry point name in pyproject.toml.
+ */
+export type Id8 = string;
+/**
+ * URL-safe identifier for the plugin entry point. If no custom name
+ *         is provided, one is automatically generated from the entry point id. Any custom
+ *         identifier is checked for URL-safety and for collisions with other entry points
+ *         with the same type within the same NOMAD deployment.
+ */
+export type IdUrlSafe8 = string;
+/**
+ * Determines the entry point type.
+ */
+export type EntryPointType8 = "north_tool";
+/**
+ * Name of the plugin entry point.
+ */
+export type Name10 = string;
+/**
+ * A human readable description of the plugin entry point.
+ */
+export type Description21 = string;
+/**
+ * The plugin package from which this entry points comes from.
+ */
+export type PluginPackage8 = string;
+/**
  * Name of the plugin Python package, read from pyproject.toml.
  */
-export type Name12 = string;
+export type Name11 = string;
 /**
  * Package description, read from pyproject.toml.
  */
-export type Description16 = string;
+export type Description22 = string;
 /**
  * Plugin package version, read from pyproject.toml.
  */
@@ -2306,17 +2832,30 @@ export type Repository = string;
  * List of entry point ids contained in this package, read form pyproject.toml
  */
 export type EntryPoints1 = string[];
+/**
+ * The page size, e.g. the maximum number of items contained in one response.
+ * A `page_size` of 0 will return no results.
+ */
+export type PageSize1 = number;
+/**
+ * The results are ordered by the values of this field. If omitted, default
+ * ordering is applied.
+ */
+export type OrderBy1 = string;
+/**
+ * Order direction, either ascending (`asc`) or descending (`desc`)
+ */
+export type Direction = "asc" | "desc";
 
 /**
  * Model for the NOMAD configuration.
  */
 export interface Config {
   services?: Services;
+  auth?: Auth;
   meta?: Meta;
   oasis?: Oasis;
   north?: NORTH;
-  rabbitmq?: RabbitMQ;
-  celery?: Celery;
   fs?: FS;
   elastic?: Elastic;
   temporal?: Temporal;
@@ -2336,18 +2875,24 @@ export interface Config {
   bundle_export?: BundleExport;
   bundle_import?: BundleImport;
   archive?: Archive;
+  molid?: MolID;
   ui?: UI;
+  /**
+   * Resolved plugin configuration, populated by load_plugins().
+   */
   plugins?: Plugins;
   actions?: Actions;
+  projects?: Uploads;
 }
 /**
- * Contains basic configuration of the NOMAD services (app, worker, north).
+ * Settings for core NOMAD services (API, worker, north).
  */
 export interface Services {
   api_host?: ApiHost;
   api_port?: ApiPort;
   api_base_path?: ApiBasePath;
   api_secret?: ApiSecret;
+  mode?: ModeEnum;
   api_timeout?: ApiTimeout;
   https?: Https;
   https_upload?: HttpsUpload;
@@ -2356,7 +2901,9 @@ export interface Services {
   optimade_enabled?: OptimadeEnabled;
   dcat_enabled?: DcatEnabled;
   h5grove_enabled?: H5GroveEnabled;
+  dashboard_frame_ancestors?: DashboardFrameAncestors;
   console_log_level?: ConsoleLogLevel;
+  actions_log_level?: ActionsLogLevel;
   upload_limit?: UploadLimit;
   force_raw_file_decoding?: ForceRawFileDecoding;
   max_entry_download?: MaxEntryDownload;
@@ -2369,7 +2916,57 @@ export interface Services {
   log_api_queries?: LogApiQueries;
 }
 /**
- * Metadata about the deployment and how it is presented to clients.
+ * Authentication/authorization-related configurations.
+ */
+export interface Auth {
+  require_authentication?: RequireAuthentication;
+  reject_unauthorized_users?: RejectUnauthorizedUsers;
+  authorized_users?: AuthorizedUsers;
+  unauthenticated_user_scopes?: OptionsGlob;
+  unauthorized_user_scopes?: OptionsGlob1;
+  pat_pruning_time?: PatPruningTime;
+  pat_max_lifetime?: PatMaxLifetime;
+  pat_max_active_per_user?: PatMaxActivePerUser;
+}
+/**
+ *
+ *             Controls the API scopes granted to unauthenticated (=not logged in) users.
+ *
+ *             Semantics:
+ *                 - `include` defines the baseline granted scopes. Defaults to all scopes if
+ *                   not defined or null.
+ *                 - `exclude` removes scopes from that baseline. Defaults to an empty set.
+ *                 - Wildcards are supported (e.g. `"*:read"` for read-only, `"*:*"` for all).
+ *
+ *             For the complete list of scopes (resources/actions), refer to the
+ *             `nomad.auth.scopes.Scope` Enum.
+ *
+ */
+export interface OptionsGlob {
+  include?: Include;
+  exclude?: Exclude;
+}
+/**
+ *
+ *             Controls the API scopes granted to unauthorized users (=users who can log in
+ *             through Keycloak, but that are not allowed to access this NOMAD deployment).
+ *
+ *             Semantics:
+ *                 - `include` defines the baseline granted scopes. Defaults to all scopes if
+ *                   not defined or null.
+ *                 - `exclude` removes scopes from that baseline. Defaults to an empty set.
+ *                 - Wildcards are supported (e.g. `"*:read"` for read-only, `"*:*"` for all).
+ *
+ *             For the complete list of scopes (resources/actions), refer to the
+ *             `nomad.auth.scopes.Scope` Enum.
+ *
+ */
+export interface OptionsGlob1 {
+  include?: Include;
+  exclude?: Exclude;
+}
+/**
+ * Metadata and presentation details for this NOMAD deployment.
  */
 export interface Meta {
   version?: Version;
@@ -2402,7 +2999,7 @@ export interface FooterLink {
   url: Url;
 }
 /**
- * Settings related to the configuration of a NOMAD Oasis deployment.
+ * Configuration options specific to NOMAD Oasis deployments.
  */
 export interface Oasis {
   is_oasis?: IsOasis;
@@ -2410,10 +3007,10 @@ export interface Oasis {
   uses_central_user_management?: UsesCentralUserManagement;
   central_nomad_deployment_url?: CentralNomadDeploymentUrl;
   terms_of_service_url?: TermsOfServiceUrl;
-  require_authentication?: RequireAuthentication;
+  require_authentication?: RequireAuthentication1;
 }
 /**
- * Settings related to the operation of the NOMAD remote tools hub service *north*.
+ * Configuration for NORTH tools and the NORTH hub.
  */
 export interface NORTH {
   enabled?: Enabled;
@@ -2431,11 +3028,16 @@ export interface NORTH {
   hub_service_api_token?: HubServiceApiToken;
 }
 /**
- * The available north tools. Either the tools definitions as dict or a path to a .json file.
+ *
+ *             The available north tools. Primarily you should install NORTH tools via
+ *             plugins from v1.4.1 onwards, but for backwards-compatibility you can also
+ *             define them here. Note that any tools included through this configuration will
+ *             be added and included in the `plugins.entry_points` configuration.
+ *
  */
 export interface NORTHTools {
-  include?: Include;
-  exclude?: Exclude;
+  include?: Include1;
+  exclude?: Exclude1;
   options?: Options;
 }
 /**
@@ -2445,6 +3047,7 @@ export interface Options {
   [k: string]: NORTHTool;
 }
 export interface NORTHTool {
+  display_name?: DisplayName;
   short_description?: ShortDescription;
   description?: Description1;
   image?: Image;
@@ -2472,23 +3075,8 @@ export interface NORTHExternalMount {
   mode?: ReadMode;
 }
 /**
- * Configures how NOMAD is connecting to RabbitMQ.
+ * Filesystem paths and storage layout used by NOMAD.
  */
-export interface RabbitMQ {
-  host?: Host;
-  user?: User;
-  password?: Password;
-}
-export interface Celery {
-  max_memory?: MaxMemory;
-  timeout?: Timeout;
-  acks_late?: AcksLate;
-  routing?: Routing;
-  priorities?: Priorities;
-}
-export interface Priorities {
-  [k: string]: number;
-}
 export interface FS {
   tmp?: Tmp;
   staging?: Staging;
@@ -2504,60 +3092,138 @@ export interface FS {
   working_directory?: WorkingDirectory;
   external_working_directory?: ExternalWorkingDirectory;
 }
+/**
+ * Elasticsearch connection details and index configuration.
+ */
 export interface Elastic {
   username?: Username;
-  password?: Password1;
-  host?: Host1;
+  password?: Password;
+  host?: Host;
   port?: Port;
-  timeout?: Timeout1;
+  timeout?: Timeout;
   bulk_timeout?: BulkTimeout;
   bulk_size?: BulkSize;
+  bulk_retry_attempts?: BulkRetryAttempts;
+  bulk_retry_initial_backoff?: BulkRetryInitialBackoff;
+  bulk_retry_max_backoff?: BulkRetryMaxBackoff;
+  bulk_retry_jitter?: BulkRetryJitter;
+  max_payload_size?: MaxPayloadSize;
   entries_per_material_cap?: EntriesPerMaterialCap;
   entries_index?: EntriesIndex;
   materials_index?: MaterialsIndex;
 }
+/**
+ * Temporal.io workflow configuration used for processing.
+ */
 export interface Temporal {
-  host?: Host2;
+  host?: Host1;
   port?: Port1;
   namespace?: Namespace;
   enabled?: Enabled1;
-  secret?: Secret;
+  graceful_shutdown_timeout?: GracefulShutdownTimeout;
+  entry_workflow_batch_concurrency?: EntryWorkflowBatchConcurrency;
+  entry_concurrency_target?: EntryConcurrencyTarget;
+  entry_activity_batch_size?: EntryActivityBatchSize;
+  prometheus_bind_address?: PrometheusBindAddress;
+  processing_timeouts?: ProcessingTimeouts;
+  internal_worker?: WorkerConfig;
+  cpu_worker?: WorkerConfig1;
+  gpu_worker?: WorkerConfig2;
 }
+/**
+ * Timeout configuration for individual processing workflows and activities.
+ */
+export interface ProcessingTimeouts {
+  internal_processing_heartbeat_timeout?: InternalProcessingHeartbeatTimeout;
+  delete_upload_timeout?: DeleteUploadTimeout;
+  process_entry_timeout?: ProcessEntryTimeout;
+  process_upload_timeout?: ProcessUploadTimeout;
+  edit_upload_metadata_timeout?: EditUploadMetadataTimeout;
+  import_bundle_timeout?: ImportBundleTimeout;
+  publish_upload_timeout?: PublishUploadTimeout;
+  publish_externally_timeout?: PublishExternallyTimeout;
+  process_example_upload_timeout?: ProcessExampleUploadTimeout;
+  setup_upload_timeout?: SetupUploadTimeout;
+  update_files_timeout?: UpdateFilesTimeout;
+  match_all_timeout?: MatchAllTimeout;
+  next_level_entries_timeout?: NextLevelEntriesTimeout;
+  cleanup_timeout?: CleanupTimeout;
+  process_upload_success_timeout?: ProcessUploadSuccessTimeout;
+  remove_workflow_id_timeout?: RemoveWorkflowIdTimeout;
+  cleanup_workflow_tmp_dir_timeout?: CleanupWorkflowTmpDirTimeout;
+}
+/**
+ * Configuration for the internal action worker.
+ */
+export interface WorkerConfig {
+  pool_size?: PoolSize;
+  max_tasks_per_child?: MaxTasksPerChild;
+  max_concurrent_activities?: MaxConcurrentActivities;
+  target_memory_usage?: TargetMemoryUsage;
+  target_cpu_usage?: TargetCpuUsage;
+  activity_ramp_throttle?: ActivityRampThrottle;
+  max_activity_slots?: MaxActivitySlots;
+  min_activity_slots?: MinActivitySlots;
+}
+/**
+ * Configuration for the CPU action worker.
+ */
+export interface WorkerConfig1 {
+  pool_size?: PoolSize;
+  max_tasks_per_child?: MaxTasksPerChild;
+  max_concurrent_activities?: MaxConcurrentActivities;
+  target_memory_usage?: TargetMemoryUsage;
+  target_cpu_usage?: TargetCpuUsage;
+  activity_ramp_throttle?: ActivityRampThrottle;
+  max_activity_slots?: MaxActivitySlots;
+  min_activity_slots?: MinActivitySlots;
+}
+/**
+ * Configuration for the GPU action worker.
+ */
+export interface WorkerConfig2 {
+  pool_size?: PoolSize;
+  max_tasks_per_child?: MaxTasksPerChild;
+  max_concurrent_activities?: MaxConcurrentActivities;
+  target_memory_usage?: TargetMemoryUsage;
+  target_cpu_usage?: TargetCpuUsage;
+  activity_ramp_throttle?: ActivityRampThrottle;
+  max_activity_slots?: MaxActivitySlots;
+  min_activity_slots?: MinActivitySlots;
+}
+/**
+ * Keycloak authentication and user management configuration.
+ */
 export interface Keycloak {
   server_url?: ServerUrl;
   public_server_url?: PublicServerUrl;
   realm_name?: RealmName;
   username?: Username1;
-  password?: Password2;
+  password?: Password1;
   client_id?: ClientId;
   client_secret?: ClientSecret;
 }
 /**
- * Connection and usage settings for MongoDB.
+ * MongoDB connection configuration for NOMAD.
  */
 export interface Mongo {
-  host?: Host3;
+  host?: Host2;
   port?: Port2;
   db_name?: DbName;
   username?: Username2;
-  password?: Password3;
+  password?: Password2;
 }
+/**
+ * Logstash logging and forwarding configuration.
+ */
 export interface Logstash {
   enabled?: Enabled2;
-  host?: Host4;
+  host?: Host3;
   tcp_port?: TcpPort;
   level?: Level;
 }
 /**
- * Configuration of logtransfer and statistics service.
- *
- * When enabled (enabled) an additional logger will write logs to a log file (log_file).
- * At regular intervals (transfer_interval) a celery task is scheduled. It will log a set
- * of statistics. It will copy the log file (transfer_log_files). Transfer the contents
- * of the copy to the central NOMAD (oasis.central_nomad_deployment_url) and delete the copy.
- * The transfer is only done if the the log file has a certain size (transfer_threshold). Only a
- * maximum amount of logs are transferred (transfer_capacity). Only logs with a certain
- * level (level) are considered. The files will be stored in fs.tmp.
+ * Configuration for the logtransfer/statistics service.
  */
 export interface Logtransfer {
   enabled?: Enabled3;
@@ -2569,20 +3235,29 @@ export interface Logtransfer {
   transfer_log_file?: TransferLogFile;
   file_rollover_wait_time?: FileRolloverWaitTime;
 }
+/**
+ * Settings that influence testing behaviour and assumptions.
+ */
 export interface Tests {
   default_timeout?: DefaultTimeout;
   assume_auth_for_username?: AssumeAuthForUsername;
 }
+/**
+ * Outgoing mail (SMTP) configuration.
+ */
 export interface Mail {
   enabled?: Enabled4;
   with_login?: WithLogin;
-  host?: Host5;
+  host?: Host4;
   port?: Port3;
-  user?: User1;
-  password?: Password4;
+  user?: User;
+  password?: Password3;
   from_address?: FromAddress;
   cc_address?: CcAddress;
 }
+/**
+ * Settings controlling normalizers and structural analysis.
+ */
 export interface Normalize {
   normalizers?: Options1;
   system_classification_with_clusters_threshold?: SystemClassificationWithClustersThreshold;
@@ -2602,30 +3277,39 @@ export interface Normalize {
  * elements and defining the configuration of each element.
  */
 export interface Options1 {
-  include?: Include1;
-  exclude?: Exclude1;
+  include?: Include2;
+  exclude?: Exclude2;
   options?: Options2;
 }
+/**
+ * Default configuration for the Python NOMAD client.
+ */
 export interface Client {
-  user?: User2;
-  password?: Password5;
+  user?: User1;
+  password?: Password4;
   access_token?: AccessToken;
   url?: Url1;
 }
+/**
+ * DataCite DOI registration and credentials configuration.
+ */
 export interface DataCite {
   mds_host?: MdsHost;
   enabled?: Enabled5;
   prefix?: Prefix;
-  user?: User3;
-  password?: Password6;
+  user?: User2;
+  password?: Password5;
 }
+/**
+ * GitLab integration and authentication settings.
+ */
 export interface GitLab {
   private_token?: PrivateToken;
 }
+/**
+ * Primary configuration for upload and entry processing.
+ */
 export interface Process {
-  store_package_definition_in_mongo?: StorePackageDefinitionInMongo;
-  add_definition_id_to_reference?: AddDefinitionIdToReference;
-  write_definition_id_to_archive?: WriteDefinitionIdToArchive;
   index_materials?: IndexMaterials;
   reuse_parser?: ReuseParser;
   metadata_file_name?: MetadataFileName;
@@ -2638,6 +3322,9 @@ export interface Process {
   rfc3161_skip_published?: Rfc3161SkipPublished;
   exclude_potcar?: ExcludePotcar;
 }
+/**
+ * Configuration for reprocessing and rematching entries.
+ */
 export interface Reprocess {
   rematch_published?: RematchPublished;
   reprocess_existing_entries?: ReprocessExistingEntries;
@@ -2646,19 +3333,28 @@ export interface Reprocess {
   delete_unmatched_published_entries?: DeleteUnmatchedPublishedEntries;
   index_individual_entries?: IndexIndividualEntries;
 }
+/**
+ * Configuration of RFC3161 timestamping service used by NOMAD.
+ */
 export interface RFC3161Timestamp {
   server?: Server;
   cert?: Cert;
   hash_algorithm?: HashAlgorithm;
   username?: Username3;
-  password?: Password7;
+  password?: Password6;
 }
 /**
- * Controls behaviour related to exporting bundles.
+ * Global defaults for bundle export behaviour.
  */
 export interface BundleExport {
   default_cli_bundle_export_path?: DefaultCliBundleExportPath;
   default_settings?: BundleExportSettings;
+  /**
+   *
+   *             Additional default settings, applied when exporting using the CLI. This allows
+   *             to override some of the settings specified in the general default settings above.
+   *
+   */
   default_settings_cli?: BundleExportSettings1;
 }
 /**
@@ -2671,19 +3367,13 @@ export interface BundleExportSettings {
   include_archive_files?: IncludeArchiveFiles;
   include_datasets?: IncludeDatasets;
 }
-/**
- *
- *             Additional default settings, applied when exporting using the CLI. This allows
- *             to override some of the settings specified in the general default settings above.
- *
- */
 export interface BundleExportSettings1 {
   include_raw_files?: IncludeRawFiles;
   include_archive_files?: IncludeArchiveFiles;
   include_datasets?: IncludeDatasets;
 }
 /**
- * Controls behaviour related to importing bundles.
+ * Global defaults for bundle import behaviour.
  */
 export interface BundleImport {
   required_nomad_version?: RequiredNomadVersion;
@@ -2747,6 +3437,9 @@ export interface BundleImportSettings1 {
   trigger_processing?: TriggerProcessing;
   process_settings?: Reprocess1;
 }
+/**
+ * Low-level archive storage and performance tuning options.
+ */
 export interface Archive {
   block_size?: BlockSize;
   read_buffer_size?: ReadBufferSize;
@@ -2758,7 +3451,16 @@ export interface Archive {
   trivial_size?: TrivialSize;
 }
 /**
- * Used to customize the user interface.
+ * Configuration for the chemical compound resolution with MolID.
+ */
+export interface MolID {
+  enabled?: Enabled6;
+  sources?: Sources;
+  cache_write?: CacheWrite;
+  cache_path?: CachePath;
+}
+/**
+ * Configuration for the NOMAD web UI and its endpoints.
  */
 export interface UI {
   app_base?: AppBase;
@@ -2792,8 +3494,8 @@ export interface Theme {
  * Controls the available unit systems.
  */
 export interface UnitSystems {
-  include?: Include2;
-  exclude?: Exclude2;
+  include?: Include3;
+  exclude?: Exclude3;
   options?: Options3;
   selected: Selected;
 }
@@ -2815,8 +3517,8 @@ export interface Entry {
  * Controls the cards that are displayed on the entry overview page.
  */
 export interface Cards {
-  include?: Include3;
-  exclude?: Exclude3;
+  include?: Include4;
+  exclude?: Exclude4;
   options?: Options4;
 }
 /**
@@ -2829,8 +3531,8 @@ export interface Card {
  * Contains App definitions and controls their availability.
  */
 export interface Apps {
-  include?: Include4;
-  exclude?: Exclude4;
+  include?: Include5;
+  exclude?: Exclude5;
   options?: Options5;
 }
 /**
@@ -2913,7 +3615,7 @@ export interface Column {
  */
 export interface Format {
   decimals?: Decimals;
-  mode?: ModeEnum;
+  mode?: ModeEnum1;
 }
 /**
  * Controls the visualization of rows in the search results.
@@ -2927,10 +3629,10 @@ export interface Rows {
  * Controls the visualization of row actions that are shown at the end of each row.
  */
 export interface RowActions {
-  include?: Include5;
-  exclude?: Exclude5;
+  include?: Include6;
+  exclude?: Exclude6;
   options?: Options6;
-  enabled?: Enabled6;
+  enabled?: Enabled7;
   items?: Items;
 }
 /**
@@ -2957,14 +3659,14 @@ export interface RowActionURL {
  * contain basic details about the entry.
  */
 export interface RowDetails {
-  enabled?: Enabled7;
+  enabled?: Enabled8;
 }
 /**
  * Controls the selection of rows. If enabled, rows can be selected and additional
  * actions performed on them.
  */
 export interface RowSelection {
-  enabled?: Enabled8;
+  enabled?: Enabled9;
 }
 /**
  * Defines a menu that is shown on the left side of the search interface.
@@ -3130,8 +3832,8 @@ export interface MenuItemCustomQuantities {
  * Contains filter menu definitions and controls their availability.
  */
 export interface FilterMenus {
-  include?: Include6;
-  exclude?: Exclude6;
+  include?: Include7;
+  exclude?: Exclude7;
   options?: Options8;
 }
 /**
@@ -3150,8 +3852,8 @@ export interface FilterMenu {
  * Contains filter menu action definitions and controls their availability.
  */
 export interface FilterMenuActions {
-  include?: Include7;
-  exclude?: Exclude7;
+  include?: Include8;
+  exclude?: Exclude8;
   options?: Options9;
 }
 /**
@@ -3166,8 +3868,8 @@ export interface FilterMenuActionCheckbox {
  * Alias for SearchQuantities.
  */
 export interface Filters {
-  include?: Include8;
-  exclude?: Exclude8;
+  include?: Include9;
+  exclude?: Exclude9;
 }
 /**
  * Controls the quantities that are available in the search interface.
@@ -3180,8 +3882,8 @@ export interface Filters {
  * `*.#myschema.schema.MySchema`.
  */
 export interface SearchQuantities {
-  include?: Include9;
-  exclude?: Exclude9;
+  include?: Include10;
+  exclude?: Exclude10;
 }
 /**
  * Dashboard configuration.
@@ -3204,6 +3906,7 @@ export interface WidgetTerms {
    */
   query_mode?: QueryModeEnum;
   title?: Title13;
+  description?: Description6;
   layout: Layout;
 }
 /**
@@ -3244,6 +3947,7 @@ export interface WidgetHistogram {
   n_bins?: NBins1;
   nbins?: Nbins1;
   title?: Title14;
+  description?: Description7;
   layout: Layout2;
 }
 /**
@@ -3260,6 +3964,7 @@ export interface Layout2 {
  */
 export interface WidgetScatterPlot {
   title?: Title15;
+  description?: Description8;
   type: Type13;
   layout: Layout3;
   x: X3;
@@ -3270,6 +3975,7 @@ export interface WidgetScatterPlot {
   markers?: Markers;
   color?: Color;
   size?: Size1;
+  sample_size?: SampleSize;
   drag_mode?: DragMode;
   autorange?: Autorange2;
 }
@@ -3309,6 +4015,7 @@ export interface Markers {
  */
 export interface WidgetScatterPlotDeprecated {
   title?: Title17;
+  description?: Description9;
   type: Type14;
   layout: Layout4;
   x: X4;
@@ -3319,6 +4026,7 @@ export interface WidgetScatterPlotDeprecated {
   markers?: Markers;
   color?: Color1;
   size?: Size2;
+  sample_size?: SampleSize1;
   drag_mode?: DragMode1;
   autorange?: Autorange3;
 }
@@ -3332,18 +4040,38 @@ export interface Layout4 {
   [k: string]: Layout1;
 }
 /**
- * Periodic table widget configuration.
+ * Box plot widget configuration.
  */
-export interface WidgetPeriodicTable {
+export interface WidgetBoxPlot {
   type: Type15;
-  quantity?: Quantity9;
-  search_quantity: SearchQuantity6;
+  sample_size?: SampleSize2;
+  show_points?: ShowPoints;
+  y: Axis1;
+  group_by?: GroupBy;
+  group_by_size?: GroupBySize;
+  subgroup_by?: SubgroupBy;
+  subgroup_by_size?: SubgroupBySize;
+  autorange?: Autorange4;
   /**
-   * Statistics scaling.
+   * Configures the information source and display options for the markers.
+   */
+  markers?: Markers;
+  title?: Title18;
+  description?: Description10;
+  layout: Layout5;
+}
+/**
+ * Configuration for a plot axis with limited scaling options.
+ */
+export interface Axis1 {
+  title?: Title5;
+  unit?: Unit1;
+  quantity?: Quantity3;
+  search_quantity: SearchQuantity2;
+  /**
+   * Defines the axis scaling. Defaults to linear scaling.
    */
   scale?: ScaleEnum1;
-  title?: Title18;
-  layout: Layout5;
 }
 /**
  *
@@ -3355,17 +4083,18 @@ export interface Layout5 {
   [k: string]: Layout1;
 }
 /**
- * Deprecated copy of WidgetPeriodicTable with a misspelled type.
+ * Periodic table widget configuration.
  */
-export interface WidgetPeriodicTableDeprecated {
+export interface WidgetPeriodicTable {
   type: Type16;
-  quantity?: Quantity10;
-  search_quantity: SearchQuantity7;
+  quantity?: Quantity9;
+  search_quantity: SearchQuantity6;
   /**
    * Statistics scaling.
    */
   scale?: ScaleEnum1;
   title?: Title19;
+  description?: Description11;
   layout: Layout6;
 }
 /**
@@ -3375,6 +4104,30 @@ export interface WidgetPeriodicTableDeprecated {
  *
  */
 export interface Layout6 {
+  [k: string]: Layout1;
+}
+/**
+ * Deprecated copy of WidgetPeriodicTable with a misspelled type.
+ */
+export interface WidgetPeriodicTableDeprecated {
+  type: Type17;
+  quantity?: Quantity10;
+  search_quantity: SearchQuantity7;
+  /**
+   * Statistics scaling.
+   */
+  scale?: ScaleEnum1;
+  title?: Title20;
+  description?: Description12;
+  layout: Layout7;
+}
+/**
+ *
+ *         Defines widget size and grid positioning for different breakpoints. The
+ *         following breakpoints are supported: `sm`, `md`, `lg`, `xl` and `xxl`.
+ *
+ */
+export interface Layout7 {
   [k: string]: Layout1;
 }
 /**
@@ -3392,20 +4145,20 @@ export interface Layout6 {
  *  - `free_text`: For inexact, free-text queries. Requires that a set of keywords has been filled in the entry.
  */
 export interface SearchSyntaxes {
-  exclude?: Exclude10;
+  exclude?: Exclude11;
 }
 /**
  * NORTH (NOMAD Remote Tools Hub) UI configuration.
  */
 export interface NORTHUI {
-  enabled?: Enabled9;
+  enabled?: Enabled10;
 }
 /**
  * Controls the available example uploads.
  */
 export interface ExampleUploads {
-  include?: Include10;
-  exclude?: Exclude11;
+  include?: Include11;
+  exclude?: Exclude12;
 }
 export interface Plugins {
   entry_points: EntryPoints;
@@ -3415,8 +4168,8 @@ export interface Plugins {
  * Used to control plugin entry points.
  */
 export interface EntryPoints {
-  include?: Include11;
-  exclude?: Exclude12;
+  include?: Include12;
+  exclude?: Exclude13;
   options?: Options10;
 }
 /**
@@ -3424,63 +4177,39 @@ export interface EntryPoints {
  */
 export interface Options10 {
   [k: string]:
-    | Schema
-    | Normalizer
-    | Parser
     | SchemaPackageEntryPoint
     | ParserEntryPoint
     | NormalizerEntryPoint
     | AppEntryPoint
     | ExampleUploadEntryPoint
     | APIEntryPoint
-    | ActionEntryPoint;
+    | DashboardEntryPoint
+    | ActionEntryPoint
+    | NORTHToolEntryPoint;
 }
 /**
- * A Schema describes a NOMAD Python schema that can be loaded as a plugin.
+ * Base model for schema package plugin entry points.
  */
-export interface Schema {
-  plugin_type?: PluginType;
+export interface SchemaPackageEntryPoint {
   id?: Id;
-  name: Name2;
-  description?: Description6;
-  plugin_documentation_url?: PluginDocumentationUrl;
-  plugin_source_code_url?: PluginSourceCodeUrl;
-  python_package: PythonPackage;
-  package_path?: PackagePath;
-  key?: Key;
+  id_url_safe?: IdUrlSafe;
+  entry_point_type?: EntryPointType;
+  name?: Name2;
+  description?: Description13;
+  plugin_package?: PluginPackage;
 }
 /**
- * A Normalizer describes a NOMAD normalizer that can be loaded as a plugin.
+ * Base model for parser plugin entry points.
  */
-export interface Normalizer {
-  plugin_type?: PluginType1;
+export interface ParserEntryPoint {
   id?: Id1;
-  name: Name3;
-  description?: Description7;
-  plugin_documentation_url?: PluginDocumentationUrl1;
-  plugin_source_code_url?: PluginSourceCodeUrl1;
-  python_package: PythonPackage1;
-  normalizer_class_name: NormalizerClassName;
-}
-/**
- * A Parser describes a NOMAD parser that can be loaded as a plugin.
- *
- * The parser itself is referenced via `python_name`. For Parser instances `python_name`
- * must refer to a Python class that has a `parse` function. The other properties are
- * used to create a `MatchingParserInterface`. This comprises general metadata that
- * allows users to understand what the parser is, and metadata used to decide if a
- * given file "matches" the parser.
- */
-export interface Parser {
-  plugin_type?: PluginType2;
-  id?: Id2;
-  name: Name4;
-  description?: Description8;
-  plugin_documentation_url?: PluginDocumentationUrl2;
-  plugin_source_code_url?: PluginSourceCodeUrl2;
-  python_package: PythonPackage2;
-  parser_class_name: ParserClassName;
-  parser_as_interface?: ParserAsInterface;
+  id_url_safe?: IdUrlSafe1;
+  entry_point_type?: EntryPointType1;
+  name?: Name3;
+  description?: Description14;
+  plugin_package?: PluginPackage1;
+  level?: Level3;
+  aliases?: Aliases;
   mainfile_contents_re?: MainfileContentsRe;
   mainfile_name_re?: MainfileNameRe;
   mainfile_mime_re?: MainfileMimeRe;
@@ -3489,62 +4218,28 @@ export interface Parser {
   mainfile_alternative?: MainfileAlternative;
   mainfile_contents_dict?: MainfileContentsDict;
   supported_compressions?: SupportedCompressions;
-  domain?: Domain;
-  level?: Level3;
-  code_name?: CodeName;
-  code_homepage?: CodeHomepage;
-  code_category?: CodeCategory;
-  metadata?: Metadata;
-}
-/**
- * Base model for schema package plugin entry points.
- */
-export interface SchemaPackageEntryPoint {
-  id?: Id3;
-  entry_point_type?: EntryPointType;
-  name?: Name5;
-  description?: Description9;
-  plugin_package?: PluginPackage;
-}
-/**
- * Base model for parser plugin entry points.
- */
-export interface ParserEntryPoint {
-  id?: Id4;
-  entry_point_type?: EntryPointType1;
-  name?: Name6;
-  description?: Description10;
-  plugin_package?: PluginPackage1;
-  level?: Level4;
-  aliases?: Aliases;
-  mainfile_contents_re?: MainfileContentsRe1;
-  mainfile_name_re?: MainfileNameRe1;
-  mainfile_mime_re?: MainfileMimeRe1;
-  mainfile_binary_header?: MainfileBinaryHeader1;
-  mainfile_binary_header_re?: MainfileBinaryHeaderRe1;
-  mainfile_alternative?: MainfileAlternative1;
-  mainfile_contents_dict?: MainfileContentsDict1;
-  supported_compressions?: SupportedCompressions1;
 }
 /**
  * Base model for normalizer plugin entry points.
  */
 export interface NormalizerEntryPoint {
-  id?: Id5;
+  id?: Id2;
+  id_url_safe?: IdUrlSafe2;
   entry_point_type?: EntryPointType2;
-  name?: Name7;
-  description?: Description11;
+  name?: Name4;
+  description?: Description15;
   plugin_package?: PluginPackage2;
-  level?: Level5;
+  level?: Level4;
 }
 /**
  * Base model for app plugin entry points.
  */
 export interface AppEntryPoint {
-  id?: Id6;
+  id?: Id3;
+  id_url_safe?: IdUrlSafe3;
   entry_point_type?: EntryPointType3;
-  name?: Name8;
-  description?: Description12;
+  name?: Name5;
+  description?: Description16;
   plugin_package?: PluginPackage3;
   app: App1;
 }
@@ -3595,13 +4290,14 @@ export interface App1 {
  * Base model for example upload plugin entry points.
  */
 export interface ExampleUploadEntryPoint {
-  id?: Id7;
+  id?: Id4;
+  id_url_safe?: IdUrlSafe4;
   entry_point_type?: EntryPointType4;
-  name?: Name9;
-  description: Description13;
+  name?: Name6;
+  description: Description17;
   plugin_package?: PluginPackage4;
   category: Category1;
-  title: Title20;
+  title: Title21;
   resources?: Resources;
   path?: Path4;
   url?: Url2;
@@ -3620,25 +4316,57 @@ export interface UploadResource {
  * Base model for API plugin entry points.
  */
 export interface APIEntryPoint {
-  id?: Id8;
-  id_url_safe?: Id8;
+  id?: Id5;
+  id_url_safe?: IdUrlSafe5;
   entry_point_type?: EntryPointType5;
-  name?: Name10;
-  description?: Description14;
+  name?: Name7;
+  description?: Description18;
   plugin_package?: PluginPackage5;
   prefix?: Prefix1;
   documentation_absolute_url?: string
 }
 /**
+ * Base model for dashboard plugin entry points.
+ *
+ * A dashboard entry point either (a) returns a FastAPI instance from ``load()``
+ * that will be mounted under ``{app_base}/dashboards/{prefix}``, or (b)
+ * declares an ``external_url`` pointing to a dashboard served by a separate
+ * service.
+ */
+export interface DashboardEntryPoint {
+  id?: Id6;
+  id_url_safe?: IdUrlSafe6;
+  entry_point_type?: EntryPointType6;
+  name?: Name8;
+  description?: Description19;
+  plugin_package?: PluginPackage6;
+  external_url?: ExternalUrl;
+  launch_modes?: LaunchModes;
+  icon?: Icon3;
+}
+/**
  * Base model for action plugin entry points.
  */
 export interface ActionEntryPoint {
-  id?: Id9;
-  entry_point_type?: EntryPointType6;
-  name?: Name11;
-  description?: Description15;
-  plugin_package?: PluginPackage6;
+  id?: Id7;
+  id_url_safe?: IdUrlSafe7;
+  entry_point_type?: EntryPointType7;
+  name?: Name9;
+  description?: Description20;
+  plugin_package?: PluginPackage7;
   task_queue?: TaskQueue;
+}
+/**
+ * Base model for NORTH tool plugin entry points.
+ */
+export interface NORTHToolEntryPoint {
+  id?: Id8;
+  id_url_safe?: IdUrlSafe8;
+  entry_point_type?: EntryPointType8;
+  name?: Name10;
+  description?: Description21;
+  plugin_package?: PluginPackage8;
+  north_tool: NORTHTool;
 }
 /**
  *
@@ -3647,11 +4375,11 @@ export interface ActionEntryPoint {
  *
  */
 export interface PluginPackages {
-  [k: string]: PluginPackage7;
+  [k: string]: PluginPackage9;
 }
-export interface PluginPackage7 {
-  name: Name12;
-  description?: Description16;
+export interface PluginPackage9 {
+  name: Name11;
+  description?: Description22;
   version?: Version1;
   homepage?: Homepage1;
   documentation?: Documentation;
@@ -3667,4 +4395,32 @@ export interface ActionAssets {
 
 export interface Actions {
   action_assets?: ActionAssets;
+}
+/**
+ * Configuration for uploads/projects presentation.
+ */
+export interface Uploads {
+  pagination?: Pagination1;
+  entries?: Entries;
+}
+export interface Pagination1 {
+  page_size?: PageSize1;
+  order_by?: OrderBy1;
+  /**
+   * The ordering direction of the results based on `order_by`. Its either
+   * ascending `asc` or descending `desc`. Default is `asc`.
+   */
+  order?: Direction;
+}
+export interface Entries {
+  pagination?: Pagination2;
+}
+export interface Pagination2 {
+  page_size?: PageSize1;
+  order_by?: OrderBy1;
+  /**
+   * The ordering direction of the results based on `order_by`. Its either
+   * ascending `asc` or descending `desc`. Default is `asc`.
+   */
+  order?: Direction;
 }

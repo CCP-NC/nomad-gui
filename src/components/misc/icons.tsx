@@ -147,6 +147,7 @@ import ViewListIcon from '@mui/icons-material/ViewList'
 import VisibilityIcon from '@mui/icons-material/Visibility'
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 import WarningIcon from '@mui/icons-material/Warning'
+import WebAssetIcon from '@mui/icons-material/WebAsset'
 import {SvgIcon, type SvgIconProps} from '@mui/material'
 
 // Custom icons
@@ -206,6 +207,7 @@ const UnlockedIcon = LockOpenIcon
 const ViewIcon = VisibilityIcon
 const NotVisibleIcon = VisibilityOffIcon
 const VisibleIcon = VisibilityIcon
+const WebIcon = WebAssetIcon
 
 // Custom icons (sorted)
 function ApiIcon(props: SvgIconProps) {
@@ -385,4 +387,5 @@ export {
   VisibleIcon,
   WarningIcon,
   FileOpenIcon,
+  WebIcon,
 }

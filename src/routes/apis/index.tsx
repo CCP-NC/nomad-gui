@@ -1,7 +1,15 @@
 import {createFileRoute} from '@tanstack/react-router'
 
+import {getInfoQuery} from '../../api/queries'
 import ApisPage from '../../pages/apis/ApisPage'
+import {RouterContext} from '../__root'
 
 export const Route = createFileRoute('/apis/')({
   component: ApisPage,
+  loader: async ({context}) => {
+    const routerContext = context as RouterContext
+    return routerContext.queryClient.ensureQueryData(
+      getInfoQuery(routerContext.api),
+    )
+  },
 })

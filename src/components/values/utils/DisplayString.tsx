@@ -4,9 +4,18 @@ import {useResizeDetector} from 'react-resize-detector'
 
 export type DisplayStringProps = {
   /**
-   * Determines where the ellipsis should be placed.
+   * Determines where the ellipsis should be placed. Ignored when ``lines`` is
+   * set — multi-line clamp always trims at the end.
    */
   ellipsis?: 'left' | 'right'
+
+  /**
+   * Maximum number of lines to render. When unset (default) the component
+   * stays single-line with end ellipsis. When set to >= 2 the component
+   * wraps and clamps to that many lines via ``-webkit-line-clamp``. The
+   * tooltip still shows the full text on overflow in either case.
+   */
+  lines?: number
 
   /**
    * A placeholder to show when there is only an empty string.
@@ -51,6 +60,7 @@ export type DisplayStringProps = {
  */
 export default function DisplayString({
   ellipsis = 'right',
+  lines,
   placeholder = <i>unavailable</i>,
   tooltip,
   sx = {},
@@ -59,6 +69,7 @@ export default function DisplayString({
   children,
   ...typographyProps
 }: DisplayStringProps) {
+  const multiline = lines !== undefined && lines > 1
   const typographyRef = useRef<HTMLElement>(null)
   const {width} = useResizeDetector({targetRef: typographyRef})
 
@@ -67,8 +78,13 @@ export default function DisplayString({
   const updateOverflow = useCallback(() => {
     const el = typographyRef.current
     if (!el) return
-    // Keep a small tolerance for sub-pixel rounding differences.
-    setIsOverflowing(el.scrollWidth - el.clientWidth > 1)
+    // Keep a small tolerance for sub-pixel rounding differences. In
+    // multiline mode the overflow is vertical (line-clamp), so check
+    // both axes.
+    setIsOverflowing(
+      el.scrollWidth - el.clientWidth > 1 ||
+        el.scrollHeight - el.clientHeight > 1,
+    )
   }, [])
 
   useLayoutEffect(() => {
@@ -85,7 +101,7 @@ export default function DisplayString({
         flexDirection: 'row',
         flexWrap: 'nowrap',
         gap: 1,
-        alignItems: 'center',
+        alignItems: multiline ? 'flex-start' : 'center',
         minWidth: 0,
         width: '100%',
         ...sx,
@@ -94,7 +110,7 @@ export default function DisplayString({
       <Tooltip title={tooltipTitle}>
         <Typography
           ref={typographyRef}
-          noWrap
+          noWrap={!multiline}
           {...typographyProps}
           sx={{
             ...(showPlaceholder && {color: 'text.disabled'}),
@@ -104,13 +120,21 @@ export default function DisplayString({
             minWidth: 0,
             overflow: 'hidden',
             textOverflow: 'ellipsis',
-            ...(ellipsis === 'left' && {
-              direction: 'rtl',
-              textAlign: 'left',
-              '&::before': {
-                content: '"‎"',
-              },
+            ...(multiline && {
+              display: '-webkit-box',
+              WebkitLineClamp: lines,
+              WebkitBoxOrient: 'vertical',
+              whiteSpace: 'normal',
+              wordBreak: 'break-word',
             }),
+            ...(!multiline &&
+              ellipsis === 'left' && {
+                direction: 'rtl',
+                textAlign: 'left',
+                '&::before': {
+                  content: '"‎"',
+                },
+              }),
           }}
         >
           {showPlaceholder ? placeholder : children}

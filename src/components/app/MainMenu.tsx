@@ -26,6 +26,7 @@ import {
   NORTHIcon,
   ProjectIcon,
   ToggleColorModeIcon,
+  WebIcon,
 } from '../misc/icons'
 import {Logo} from '../theme/Theme'
 import {LoginMainMenuItem} from './LoginMainMenuItem'
@@ -209,12 +210,14 @@ export default function MainMenu() {
   const projectsPath = '/projects'
   const appsPath = '/apps'
   const apisPath = '/apis'
+  const dashboardsPath = '/dashboards'
   const northPath = '/north'
   const actionsPath = '/actions'
   const groupsPath = '/groups'
   const isProjects = currentPath.startsWith(projectsPath)
   const isApps = currentPath.startsWith(appsPath)
   const isApis = currentPath.startsWith(apisPath)
+  const isDashboards = currentPath.startsWith(dashboardsPath)
   const isNorth = currentPath.startsWith(northPath)
   const isActions = currentPath.startsWith(actionsPath)
   const isGroups = currentPath.startsWith(groupsPath)
@@ -269,6 +272,13 @@ export default function MainMenu() {
           to={apisPath}
           active={isApis}
           data-tour-id='menu-apis'
+        />
+        <MainMenuItem
+          label='Dashboards'
+          icon={<WebIcon />}
+          component={Link}
+          to={dashboardsPath}
+          active={isDashboards}
         />
       </List>
       <List>

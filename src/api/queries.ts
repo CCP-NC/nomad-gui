@@ -3,10 +3,10 @@ import {getArchive} from '../components/archive/useArchive'
 import {parseSectionPath} from '../components/archive/utils'
 import {getRequired} from '../components/editor/utils'
 import {defaultPagination} from '../components/routing/usePagination'
+import {defaultFilterData} from '../components/search/FilterRegistry'
 import {Pagination} from '../components/table/ControlledDataTable'
 import type {ActionResponse, ActionSchema} from '../hooks/useActions'
 import {AppApiModel, AppModel} from '../hooks/useApp'
-import {defaultFilterData} from '../components/search/FilterRegistry'
 import {Filter} from '../legacy/components/search/Filter'
 import {
   DirectoryRequest,
@@ -24,6 +24,7 @@ import {
   UserResponse,
 } from '../models/graphResponseModels'
 import {GraphUserGroupResponse} from '../models/groupTypes'
+import {InfoModel} from '../models/infoModels'
 import {PersonalAccessTokenListResponse} from '../models/patModels'
 import {EntryReferencesQueryResponse} from '../pages/entry/EntryConnectivity'
 import {ProcessingLog} from '../pages/entry/EntryLogs'
@@ -671,6 +672,14 @@ export function getGroupQuery(api: Api, groupId: string) {
     },
     select: (data: GraphResponse) =>
       data?.groups?.[groupId] as GraphUserGroupResponse,
+  }
+}
+
+export function getInfoQuery(api: Api) {
+  return {
+    queryKey: ['info'],
+    staleTime: 24 * 60 * 60 * 1000,
+    queryFn: () => api.get('info') as Promise<InfoModel>,
   }
 }
 
