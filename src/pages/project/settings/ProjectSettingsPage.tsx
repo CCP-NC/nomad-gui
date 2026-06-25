@@ -2,7 +2,7 @@ import {Box} from '@mui/system'
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {Outlet} from '@tanstack/react-router'
 
-import {getProjectQuery} from '../../../api/queries'
+import {getProjectOptions} from '../../../api/queries'
 import useApi from '../../../api/useApi'
 import ErrorMessage from '../../../components/app/ErrorMessage'
 import {GroupIcon, InfoIcon, VisibleIcon} from '../../../components/misc/icons'
@@ -14,7 +14,7 @@ import {Route as projectRoute} from '../../../routes/projects/$projectId'
 export default function ProjectSettingsPage() {
   const api = useApi()
   const {projectId} = projectRoute.useParams()
-  const {data} = useSuspenseQuery(getProjectQuery(api!, projectId))
+  const {data} = useSuspenseQuery(getProjectOptions(api!, projectId))
   const {user} = useAuth()
 
   const {main_author} = data

@@ -17,6 +17,7 @@ import {Link, useNavigate} from '@tanstack/react-router'
 import {useRouter} from '@tanstack/react-router'
 import {useCallback, useEffect, useState} from 'react'
 
+import {getReferenceCreateUploadsOptions} from '../../../api/queries'
 import useApi from '../../../api/useApi'
 import useLocalState from '../../../hooks/useLocalState'
 import {
@@ -24,10 +25,7 @@ import {
   resolveNomadUrl,
   resolveNomadUrlNoThrow,
 } from '../../../legacy/utils'
-import {
-  EntryResponse,
-  UploadResponse,
-} from '../../../models/graphResponseModels'
+import {EntryResponse} from '../../../models/graphResponseModels'
 import {Property, Quantity} from '../../../utils/metainfo'
 import {JSONValue} from '../../../utils/types'
 import {assert} from '../../../utils/utils'
@@ -156,28 +154,8 @@ function CreateReferenceDialog({
   const [showOverwriteDialog, setShowOverwriteDialog] = useState(false)
 
   const {data: uploads = [], isPending} = useQuery({
-    // The current project id affects the rendered labels, so it must be part
-    // of the cache key to avoid reusing stale "This upload" annotations.
-    queryKey: ['reference-create-uploads', currentProjectId ?? null],
-    queryFn: async () => {
-      const response = await api.get<
-        UploadResponse[] | {data?: UploadResponse[]}
-      >('uploads?is_published=false&page_size=10000')
-      const data = Array.isArray(response)
-        ? response
-        : Array.isArray(response?.data)
-          ? response.data
-          : []
-      return data.map((upload) => ({
-        uploadId: upload.upload_id as string,
-        label:
-          upload.upload_id === currentProjectId
-            ? `${upload.upload_name || upload.upload_id} (This upload)`
-            : (upload.upload_name as string) || (upload.upload_id as string),
-      }))
-    },
+    ...getReferenceCreateUploadsOptions(api, currentProjectId),
     enabled: open,
-    staleTime: 30 * 1000,
   })
 
   useEffect(() => {

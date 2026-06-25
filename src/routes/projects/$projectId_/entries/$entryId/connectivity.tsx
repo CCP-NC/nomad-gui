@@ -1,8 +1,8 @@
 import {createFileRoute} from '@tanstack/react-router'
 
 import {
-  getEntryQuery,
-  getEntryReferencesQuery,
+  getEntryOptions,
+  getEntryReferencesOptions,
 } from '../../../../../api/queries'
 import EntryConnectivity from '../../../../../pages/entry/EntryConnectivity'
 import {
@@ -19,17 +19,19 @@ export const Route = createFileRoute(
     const {api, queryClient} = context as RouterContext
     const {entryId} = params
 
-    const index = await queryClient.ensureQueryData(getEntryQuery(api, entryId))
+    const index = await queryClient.ensureQueryData(
+      getEntryOptions(api, entryId),
+    )
     const targetEntryIds = getReferencingTargetEntryIds(index)
     const isEntityEntry = getIsEntityEntry(index)
 
     await Promise.all([
       queryClient.ensureQueryData(
-        getEntryReferencesQuery(api, entryId, {targetEntryIds}),
+        getEntryReferencesOptions(api, entryId, {targetEntryIds}),
       ),
-      queryClient.ensureQueryData(getEntryReferencesQuery(api, entryId)),
+      queryClient.ensureQueryData(getEntryReferencesOptions(api, entryId)),
       queryClient.ensureQueryData(
-        getEntryReferencesQuery(api, entryId, {
+        getEntryReferencesOptions(api, entryId, {
           mode: 'sample-history',
           enabled: isEntityEntry,
         }),

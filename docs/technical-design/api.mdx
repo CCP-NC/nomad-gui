@@ -100,21 +100,60 @@ export const queryClient = new QueryClient({
 })
 ```
 
+## Query Keys
+
+Every query key lives in a single registry, `src/api/queryKeys.ts`. This is the
+**single source of truth** for keys, so that the query definitions in `queries.ts`
+and the cache operations in `mutations.ts` (and any inline `invalidateQueries`
+calls) cannot drift apart.
+
+```tsx
+// In src/api/queryKeys.ts
+export const queryKeys = {
+  project: {
+    detail: (projectId: string) => ['project', projectId] as const,
+    files: (projectId: string) => ['project', projectId, 'files'] as const,
+  },
+  projects: {
+    all: ['projects'] as const,
+    list: (search: ProjectsSearch) => ['projects', search] as const,
+  },
+  // ...one entry per resource
+} as const
+```
+
+Conventions:
+
+- Key builders return `as const` tuples so the resulting key types are precise.
+- Resources invalidated by **prefix** (TanStack matches keys by array prefix)
+  expose both a prefix accessor (e.g. `project.detail(id)`) and the more specific
+  full-key accessors that build on it (e.g. `project.files(id)`).
+- **Never hand-write a key array** (`['project', id]`) in a component, query, or
+  mutation — always go through `queryKeys`.
+
 ## Query Functions
 
-Query functions are defined in `src/api/queries.ts`. They return TanStack Query options
-objects that can be used with `useQuery` or `useSuspenseQuery`.
+Query functions are defined in `src/api/queries.ts`. They wrap the descriptor in
+TanStack's [`queryOptions`](https://tanstack.com/query/latest/docs/framework/react/guides/query-options)
+helper (or `infiniteQueryOptions` for infinite queries), which gives full type
+inference across `useQuery`, `useSuspenseQuery`, and the imperative
+`queryClient.fetchQuery` / `ensureQueryData` / `invalidateQueries` methods.
 
 ### Pattern: Query Factory Functions
 
-We use factory functions that accept the API client and parameters, returning a query
-options object:
+We use factory functions that accept the API client and parameters and return a
+`queryOptions(...)` result. They are named `get<Resource>Options` and source their
+key from the registry:
 
 ```tsx
 // In src/api/queries.ts
-export function getProjectQuery(api: Api, projectId: string) {
-  return {
-    queryKey: ['project', projectId],
+import {queryOptions} from '@tanstack/react-query'
+
+import {queryKeys} from './queryKeys'
+
+export function getProjectOptions(api: Api, projectId: string) {
+  return queryOptions({
+    queryKey: queryKeys.project.detail(projectId),
     staleTime: shortStaleTime, // 30 seconds
     queryFn: () =>
       api.graph({
@@ -129,24 +168,49 @@ export function getProjectQuery(api: Api, projectId: string) {
       }),
     select: (data: GraphResponse) =>
       data?.uploads?.[projectId] as UploadResponse,
-  }
+  })
 }
 ```
 
 Choose appropriate stale times based on how often data changes.
+
+Infinite queries follow the same shape with `infiniteQueryOptions`:
+
+```tsx
+import {infiniteQueryOptions} from '@tanstack/react-query'
+
+export function getActionsOptions(api: Api, options?: {upload_id?: string}) {
+  return infiniteQueryOptions({
+    queryKey: queryKeys.actions.list({
+      page_size: ACTIONS_DEFAULT_PAGE_SIZE,
+      upload_id: options?.upload_id ?? null,
+    }),
+    queryFn: ({pageParam}) =>
+      api.get('actions', {params: {cursor: pageParam}}) as Promise<ActionPage>,
+    getNextPageParam: (lastPage) => lastPage.next_cursor ?? undefined,
+    initialPageParam: undefined as string | undefined,
+  })
+}
+```
+
+> **Note:** because `queryOptions` widens the type of the returned `queryFn`, it
+> can no longer be invoked directly (`getXOptions(...).queryFn()`). When a caller
+> needs the raw fetch behaviour outside of a query hook, extract the fetch body
+> into a standalone exported function (e.g. `fetchArchive`) and have both the
+> caller and the `queryFn` call it.
 
 ### Using Queries in Components
 
 ```tsx
 import {useSuspenseQuery} from '@tanstack/react-query'
 
-import {getProjectQuery} from '../../api/queries'
+import {getProjectOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 
 export default function ProjectPage() {
   const api = useApi()
   const {projectId} = useParams()
-  const {data} = useSuspenseQuery(getProjectQuery(api, projectId))
+  const {data} = useSuspenseQuery(getProjectOptions(api, projectId))
 
   return <div>{data.upload_name}</div>
 }
@@ -163,6 +227,8 @@ Mutations for modifying data are defined in `src/api/mutations.ts`. They handle:
 
 ```tsx
 // In src/api/mutations.ts
+import {queryKeys} from './queryKeys'
+
 export function useProjectProcess(projectId: string) {
   const api = useApi()
   const queryClient = useQueryClient()
@@ -170,8 +236,11 @@ export function useProjectProcess(projectId: string) {
   return useMutation({
     mutationFn: () => api.post(`/uploads/${projectId}/action/process`),
     onSuccess: () => {
-      // Invalidate cached project data to refetch fresh state
-      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+      // Invalidate cached project data to refetch fresh state.
+      // The key comes from the same registry the query uses, so they stay in sync.
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.project.detail(projectId),
+      })
     },
   })
 }
@@ -195,43 +264,43 @@ function ProcessButton({projectId}) {
 
 ### Cache Invalidation
 
-After mutations, invalidate relevant queries to ensure the UI shows fresh data:
+After mutations, invalidate relevant queries to ensure the UI shows fresh data.
+Always reference keys through the `queryKeys` registry — prefix accessors
+invalidate every query nested under them:
 
 ```tsx
 onSuccess: () => {
-  // Invalidate specific resource
-  queryClient.invalidateQueries({queryKey: ['project', projectId]})
+  // Invalidate the specific project (and everything keyed under it)
+  queryClient.invalidateQueries({queryKey: queryKeys.project.detail(projectId)})
 
   // Invalidate all projects list queries
-  queryClient.invalidateQueries({queryKey: ['projects']})
+  queryClient.invalidateQueries({queryKey: queryKeys.projects.all})
 }
 ```
 
 ## Resource-Specific Hooks
 
 For commonly used resources, we provide custom hooks that encapsulate the query logic.
-These are located in `src/hooks/`:
+These are located in `src/hooks/`. They consume the shared `*Options` factories from
+`queries.ts` rather than redefining the descriptor inline:
 
 ```tsx
 // src/hooks/useInfo.tsx
-export const useInfo = () => {
-  const api = useApi()
+import {getInfoOptions} from '../api/queries'
+// src/hooks/useActions.tsx — spread the shared options, then layer on
+// hook-specific behaviour such as polling.
+import {getActionsOptions} from '../api/queries'
 
-  return useQuery({
-    queryKey: ['info'],
-    staleTime: 24 * 60 * 60 * 1000, // 24 hours
-    queryFn: () => api.get('info') as Promise<InfoModel>,
-  })
+export function useInfo() {
+  const api = useApi()
+  return useQuery(getInfoOptions(api))
 }
 
-// src/hooks/useActions.tsx
-export function useActionResponse() {
+export function useActionsPaged() {
   const api = useApi()
-
-  return useQuery({
-    queryKey: ['action-response'],
+  return useInfiniteQuery({
+    ...getActionsOptions(api),
     staleTime: 60 * 1000,
-    queryFn: () => api.get('actions') as Promise<ActionSummaryResponse[]>,
     refetchInterval: 30 * 1000, // Auto-refresh every 30 seconds
   })
 }
@@ -250,8 +319,8 @@ function RefreshButton() {
   // Reload all data
   const handleRefreshAll = () => reload()
 
-  // Reload specific query
-  const handleRefreshProject = () => reload(['project', projectId])
+  // Reload specific query (key from the registry)
+  const handleRefreshProject = () => reload(queryKeys.project.detail(projectId))
 
   return <button onClick={handleRefreshProject}>Refresh</button>
 }
@@ -305,9 +374,10 @@ if (isError) {
 
 ## Best Practices
 
-1. **Use query factories**: Define queries in `src/api/queries.ts` as reusable factory functions
-2. **Use mutations for writes**: Define mutations in `src/api/mutations.ts` with proper cache invalidation
-3. **Choose appropriate stale times**: Use short times for frequently changing data, longer for stable data
-4. **Prefer `useSuspenseQuery`**: When used with React Suspense boundaries for cleaner loading states
-5. **Invalidate broadly after mutations**: Ensure all affected queries are invalidated
-6. **Use the `select` option**: Transform API responses at the query level, not in components
+1. **Use query factories**: Define queries in `src/api/queries.ts` as reusable factory functions wrapped in `queryOptions` / `infiniteQueryOptions`, named `get<Resource>Options`
+2. **Keys live in the registry**: Source every key from `src/api/queryKeys.ts` — never hand-write a key array in a query, mutation, or component
+3. **Use mutations for writes**: Define mutations in `src/api/mutations.ts` with proper cache invalidation, using registry keys so they stay in sync with the queries
+4. **Choose appropriate stale times**: Use short times for frequently changing data, longer for stable data
+5. **Prefer `useSuspenseQuery`**: When used with React Suspense boundaries for cleaner loading states
+6. **Invalidate broadly after mutations**: Ensure all affected queries are invalidated
+7. **Use the `select` option**: Transform API responses at the query level, not in components

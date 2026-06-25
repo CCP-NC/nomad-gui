@@ -1,7 +1,14 @@
-import {Card, CardContent, CardHeader, Divider, Grid, Typography} from '@mui/material'
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  Divider,
+  Grid,
+  Typography,
+} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 
-import {getActionInstanceQuery} from '../../api/queries'
+import {getActionInstanceOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import ActionConversationThread from '../../components/actions/ActionConversationThread'
 import {Route as actionInstanceRoute} from '../../routes/actions/$instanceId'
@@ -9,7 +16,7 @@ import {Route as actionInstanceRoute} from '../../routes/actions/$instanceId'
 export default function ActionInstanceConversation() {
   const api = useApi()
   const {instanceId} = actionInstanceRoute.useParams()
-  const {data} = useSuspenseQuery(getActionInstanceQuery(api!, instanceId))
+  const {data} = useSuspenseQuery(getActionInstanceOptions(api!, instanceId))
   const hasConversationHistory = data.signal_inputs_submitted.length > 0
 
   return (
@@ -20,7 +27,9 @@ export default function ActionInstanceConversation() {
           <Divider />
           <CardContent>
             {hasConversationHistory ? (
-              <ActionConversationThread submitted={data.signal_inputs_submitted} />
+              <ActionConversationThread
+                submitted={data.signal_inputs_submitted}
+              />
             ) : (
               <Typography variant='body2' color='text.secondary'>
                 No conversation history available for this action instance.

@@ -14,11 +14,11 @@ import {
 import {useInfiniteQuery} from '@tanstack/react-query'
 import {MouseEvent, useMemo, useState} from 'react'
 
+import {getActionsOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import LiveIndicator from '../../components/misc/LiveIndicator'
 import ProcessStatus from '../../components/misc/ProcessStatus'
 import {ActionsIcon, CloseIcon, InfoIcon} from '../../components/misc/icons'
-import {getActionsInfiniteQuery} from '../../hooks/useActions'
 import useRefreshProjectQueriesOnActionSuccess from '../../hooks/useRefreshProjectQueriesOnActionSuccess'
 import ActionInstancePreviewDrawer from '../actions/ActionInstancePreviewDrawer'
 
@@ -50,7 +50,7 @@ export default function ProjectRecentActions({
     fetchNextPage,
     error,
   } = useInfiniteQuery({
-    ...getActionsInfiniteQuery(api, {
+    ...getActionsOptions(api, {
       page_size: PROJECT_RECENT_ACTIONS_PAGE_SIZE,
       upload_id: uploadId,
     }),

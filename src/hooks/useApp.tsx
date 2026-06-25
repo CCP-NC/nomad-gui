@@ -1,6 +1,6 @@
 import {useQuery} from '@tanstack/react-query'
 
-import {getAppQuery, getAppsQuery} from '../api/queries'
+import {getAppOptions, getAppsOptions} from '../api/queries'
 import useApi from '../api/useApi'
 import {Filter} from '../legacy/components/search/Filter'
 import {App} from '../models/configModels'
@@ -42,7 +42,7 @@ export interface AppsHookResponse {
  */
 export const useApp = (appPath: string) => {
   const api = useApi()
-  return useQuery(getAppQuery(api, appPath))
+  return useQuery(getAppOptions(api, appPath))
 }
 
 /**
@@ -51,5 +51,5 @@ export const useApp = (appPath: string) => {
  */
 export const useApps = () => {
   const api = useApi()
-  return useQuery(getAppsQuery(api))
+  return useQuery(getAppsOptions(api))
 }

@@ -1,5 +1,6 @@
 import {useMutation, useQueryClient} from '@tanstack/react-query'
 
+import {queryKeys} from '../api/queryKeys'
 import useApi from '../api/useApi'
 
 export interface CreateEntryParams {
@@ -49,7 +50,7 @@ export function useCreateEntry() {
     },
     onSuccess: (_entryId, {projectId, path}) => {
       queryClient.invalidateQueries({
-        queryKey: ['project', projectId, 'files', path ?? ''],
+        queryKey: queryKeys.project.filesPath(projectId, path ?? ''),
       })
     },
   })

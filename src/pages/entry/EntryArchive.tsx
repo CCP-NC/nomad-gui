@@ -17,7 +17,7 @@ import {useSuspenseQuery} from '@tanstack/react-query'
 import {useNavigate, useParams} from '@tanstack/react-router'
 import {useCallback, useMemo, useState} from 'react'
 
-import {getArchiveQuery} from '../../api/queries'
+import {getArchiveOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import EditRedo from '../../components/archive/EditRedo'
 import EditSave from '../../components/archive/EditSave'
@@ -60,7 +60,7 @@ function EntryArchiveInner() {
   const api = useApi()
   const navigate = useNavigate()
   const {entryId, _splat: path} = useParams({strict: false})
-  useSuspenseQuery(getArchiveQuery(api!, entryId!, path))
+  useSuspenseQuery(getArchiveOptions(api!, entryId!, path))
   const archivePath = path || ''
   const {isPage} = useSelect()
   const {index, preview} = useEntry()

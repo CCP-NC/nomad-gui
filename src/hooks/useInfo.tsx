@@ -1,6 +1,6 @@
 import {useQuery} from '@tanstack/react-query'
 
-import {getInfoQuery} from '../api/queries'
+import {getInfoOptions} from '../api/queries'
 import useApi from '../api/useApi'
 
 /**
@@ -9,5 +9,5 @@ import useApi from '../api/useApi'
  */
 export const useInfo = () => {
   const api = useApi()
-  return useQuery(getInfoQuery(api))
+  return useQuery(getInfoOptions(api))
 }

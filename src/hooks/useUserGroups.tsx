@@ -1,6 +1,6 @@
 import {keepPreviousData, useSuspenseQuery} from '@tanstack/react-query'
 
-import {getGroupsQuery} from '../api/queries'
+import {getGroupsOptions} from '../api/queries'
 import useApi from '../api/useApi'
 import {UserGroupResponse} from '../models/graphResponseModels'
 import useAuth from './useAuth'
@@ -16,7 +16,7 @@ export function useUserGroups(): {
   const {user} = useAuth()
 
   const {data: userGroups, refetch} = useSuspenseQuery({
-    ...getGroupsQuery(api!, {user_id: user?.profile?.sub || ''}),
+    ...getGroupsOptions(api!, {user_id: user?.profile?.sub || ''}),
     // @ts-expect-error Placeholder attribute not found by TS
     placeholderData: keepPreviousData,
   })

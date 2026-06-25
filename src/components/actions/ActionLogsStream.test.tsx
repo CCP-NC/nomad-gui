@@ -19,7 +19,7 @@ vi.mock('./useActionLogStream', () => ({
 
 vi.mock('../../api/queries', () => ({
   __esModule: true,
-  getActionLogsQuery: (...args: unknown[]) => getActionLogsQueryMock(...args),
+  getActionLogsOptions: (...args: unknown[]) => getActionLogsQueryMock(...args),
 }))
 
 function renderWithQueryClient(ui: React.ReactElement) {

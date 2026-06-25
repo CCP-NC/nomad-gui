@@ -3,7 +3,7 @@ import {useSuspenseQuery} from '@tanstack/react-query'
 import {useState} from 'react'
 
 import {useEditProjectMetadata} from '../../../api/mutations'
-import {getProjectQuery} from '../../../api/queries'
+import {getProjectOptions} from '../../../api/queries'
 import useApi from '../../../api/useApi'
 import {VisibleIcon} from '../../../components/misc/icons'
 import {PageActions} from '../../../components/page/PageActions'
@@ -15,8 +15,9 @@ import {Route as projectRoute} from '../../../routes/projects/$projectId'
 export default function VisibilitySubpage() {
   const api = useApi()
   const {projectId} = projectRoute.useParams()
-  const {mutateAsync: editProjectMetadata, isPending: loading} = useEditProjectMetadata()
-  const {data} = useSuspenseQuery(getProjectQuery(api!, projectId))
+  const {mutateAsync: editProjectMetadata, isPending: loading} =
+    useEditProjectMetadata()
+  const {data} = useSuspenseQuery(getProjectOptions(api!, projectId))
   const isSaving = loading || data.process_status === 'PENDING'
 
   const {viewer_groups, reviewer_groups} = data

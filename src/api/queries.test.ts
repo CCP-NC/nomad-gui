@@ -4,14 +4,16 @@ import {mockArchive} from '../components/archive/archive.helper'
 import {Filter} from '../legacy/components/search/Filter'
 import {
   checkActionEventStreamAvailability,
-  getArchiveQuery,
-  getPersonalAccessTokensQuery,
-  getProjectsQuery,
-  getSearchEntriesQuery,
-  getSearchQuantityDefinitionQuery,
+  fetchArchive,
+  getActionsOptions,
+  getPersonalAccessTokensOptions,
+  getProjectsOptions,
+  getSearchEntriesOptions,
+  getSearchQuantityDefinitionOptions,
 } from './queries'
+import {queryKeys} from './queryKeys'
 
-describe('getArchiveQuery', () => {
+describe('fetchArchive', () => {
   it('uses local unsaved subsection data instead of refetching missing indexed paths', async () => {
     const archive = mockArchive({
       data: {
@@ -51,11 +53,11 @@ describe('getArchiveQuery', () => {
       graph: vi.fn(),
     }
 
-    const result = await getArchiveQuery(
+    const result = await fetchArchive(
       api as never,
       'entryId',
       'data/components/0',
-    ).queryFn()
+    )
 
     expect(api.graph).not.toHaveBeenCalled()
     expect(result).toEqual({
@@ -68,7 +70,41 @@ describe('getArchiveQuery', () => {
   })
 })
 
-describe('getPersonalAccessTokensQuery', () => {
+describe('getActionsOptions', () => {
+  it('builds a query key with page_size and upload_id', () => {
+    const api = {get: vi.fn()}
+    const query = getActionsOptions(api as never, {
+      page_size: 5,
+      upload_id: 'upload-123',
+    })
+
+    expect(query.queryKey).toEqual(
+      queryKeys.actions.list({page_size: 5, upload_id: 'upload-123'}),
+    )
+  })
+
+  it('passes cursor and upload_id as query params', async () => {
+    const api = {
+      get: vi.fn().mockResolvedValue({items: [], next_cursor: null, total: 0}),
+    }
+    const query = getActionsOptions(api as never, {
+      page_size: 7,
+      upload_id: 'upload-xyz',
+    })
+
+    await query.queryFn!({pageParam: 'cursor-token'} as never)
+
+    expect(api.get).toHaveBeenCalledWith('actions', {
+      params: {
+        page_size: '7',
+        cursor: 'cursor-token',
+        upload_id: 'upload-xyz',
+      },
+    })
+  })
+})
+
+describe('getPersonalAccessTokensOptions', () => {
   it.each([
     {
       summaryFilter: 'all',
@@ -126,7 +162,7 @@ describe('getPersonalAccessTokensQuery', () => {
           get: vi.fn().mockResolvedValue({}),
         }
 
-        await getPersonalAccessTokensQuery(api as never, {
+        await getPersonalAccessTokensOptions(api as never, {
           page: 1,
           page_size: 15,
           summaryFilter: summaryFilter as
@@ -135,7 +171,7 @@ describe('getPersonalAccessTokensQuery', () => {
             | 'revoked'
             | 'expired'
             | 'expiringSoon',
-        }).queryFn()
+        }).queryFn!(undefined as never)
 
         const calledUrl = api.get.mock.calls[0][0] as string
         const params = new URLSearchParams(calledUrl.split('?')[1] ?? '')
@@ -155,14 +191,14 @@ describe('getPersonalAccessTokensQuery', () => {
       get: vi.fn().mockResolvedValue({}),
     }
 
-    await getPersonalAccessTokensQuery(api as never, {
+    await getPersonalAccessTokensOptions(api as never, {
       page: 2,
       page_size: 15,
       order_by: 'name',
       order: 'asc',
       search: 'demo token',
       summaryFilter: 'expired',
-    }).queryFn()
+    }).queryFn!(undefined as never)
 
     expect(api.get).toHaveBeenCalledWith(
       expect.stringContaining(
@@ -178,17 +214,17 @@ describe('getPersonalAccessTokensQuery', () => {
   })
 })
 
-describe('getProjectsQuery', () => {
+describe('getProjectsOptions', () => {
   it('uses plain upload_name query when fuzzy switch is disabled', async () => {
     const api = {
       get: vi.fn().mockResolvedValue({}),
     }
 
-    await getProjectsQuery(api as never, {
+    await getProjectsOptions(api as never, {
       upload_name: 'alpha beta',
       page: 1,
       page_size: 20,
-    }).queryFn()
+    }).queryFn!(undefined as never)
 
     const calledUrl = api.get.mock.calls[0][0] as string
     const params = new URLSearchParams(calledUrl.split('?')[1] ?? '')
@@ -198,7 +234,7 @@ describe('getProjectsQuery', () => {
   })
 })
 
-describe('getSearchEntriesQuery', () => {
+describe('getSearchEntriesOptions', () => {
   it('calls api.query with the search body and returnRequest:true', async () => {
     const expectedResponse = {response: {data: []}}
     const api = {
@@ -210,10 +246,8 @@ describe('getSearchEntriesQuery', () => {
       pagination: {page: 1, page_size: 10},
     }
 
-    const result = await getSearchEntriesQuery(
-      api as never,
-      search as never,
-    ).queryFn()
+    const result = await getSearchEntriesOptions(api as never, search as never)
+      .queryFn!(undefined as never)
 
     expect(api.query).toHaveBeenCalledWith(search, {returnRequest: true})
     expect(result).toBe(expectedResponse)
@@ -223,24 +257,24 @@ describe('getSearchEntriesQuery', () => {
     const api = {query: vi.fn()}
     const search = {query: {entry_type: 'Sample'}}
 
-    const query = getSearchEntriesQuery(api as never, search as never)
+    const query = getSearchEntriesOptions(api as never, search as never)
 
-    expect(query.queryKey).toEqual(['search-entries', search])
+    expect(query.queryKey).toEqual(queryKeys.searchEntries(search as never))
   })
 })
 
-describe('getSearchQuantityDefinitionQuery', () => {
+describe('getSearchQuantityDefinitionOptions', () => {
   it('returns a Filter instance when the API returns a matching quantity', async () => {
     const api = {
-      searchQuantities: vi.fn().mockResolvedValue([
-        {quantity: 'entry_type', name: 'entry_type'},
-      ]),
+      searchQuantities: vi
+        .fn()
+        .mockResolvedValue([{quantity: 'entry_type', name: 'entry_type'}]),
     }
 
-    const result = await getSearchQuantityDefinitionQuery(
+    const result = await getSearchQuantityDefinitionOptions(
       api as never,
       'entry_type',
-    ).queryFn()
+    ).queryFn!(undefined as never)
 
     expect(api.searchQuantities).toHaveBeenCalledWith({
       query: {input: 'entry_type'},
@@ -255,20 +289,28 @@ describe('getSearchQuantityDefinitionQuery', () => {
     }
 
     await expect(
-      getSearchQuantityDefinitionQuery(api as never, 'missing').queryFn(),
+      getSearchQuantityDefinitionOptions(api as never, 'missing').queryFn!(
+        undefined as never,
+      ),
     ).rejects.toThrow(/Could not fetch search quantity definition for missing/)
   })
 
   it('throws when the API returns a different quantity', async () => {
     const api = {
-      searchQuantities: vi.fn().mockResolvedValue([
-        {quantity: 'something_else', name: 'something_else'},
-      ]),
+      searchQuantities: vi
+        .fn()
+        .mockResolvedValue([
+          {quantity: 'something_else', name: 'something_else'},
+        ]),
     }
 
     await expect(
-      getSearchQuantityDefinitionQuery(api as never, 'entry_type').queryFn(),
-    ).rejects.toThrow(/Could not fetch search quantity definition for entry_type/)
+      getSearchQuantityDefinitionOptions(api as never, 'entry_type').queryFn!(
+        undefined as never,
+      ),
+    ).rejects.toThrow(
+      /Could not fetch search quantity definition for entry_type/,
+    )
   })
 })
 
@@ -283,7 +325,9 @@ describe('getProjectsQueryOwned', () => {
         get: vi.fn().mockResolvedValue({}),
       }
 
-      await getProjectsQuery(api as never, search).queryFn()
+      await getProjectsOptions(api as never, search).queryFn!(
+        undefined as never,
+      )
 
       const calledUrl = api.get.mock.calls[0][0] as string
       const params = new URLSearchParams(calledUrl.split('?')[1] ?? '')
@@ -337,7 +381,10 @@ describe('checkActionEventStreamAvailability', () => {
   })
 
   it('returns false when opening the event stream aborts or times out', async () => {
-    const abortError = new DOMException('The operation was aborted.', 'AbortError')
+    const abortError = new DOMException(
+      'The operation was aborted.',
+      'AbortError',
+    )
     const api = {
       stream: vi.fn().mockRejectedValue(abortError),
     }

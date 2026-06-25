@@ -18,12 +18,13 @@
   - **Loading/error states**: Consistent handling of async states
   - **Optimistic updates**: Update UI before server confirms changes
 
-- Query Functions: Query functions are defined in `src/api/queries.ts`. They return TanStack Query options
-  objects that can be used with `useQuery` or `useSuspenseQuery`. We use factory functions that accept the API client and parameters, returning a query options object. Choose appropriate stale times based on how often data changes.
+- Query Keys: Every query key lives in a single registry, `src/api/queryKeys.ts` — the single source of truth reused by `queries.ts` and `mutations.ts`. Key builders return `as const` tuples; resources invalidated by prefix expose both a prefix accessor (e.g. `queryKeys.project.detail(id)`) and the more specific full-key accessors. **Never hand-write a key array** (`['project', id]`) anywhere — always go through `queryKeys`.
+
+- Query Functions: Query functions are defined in `src/api/queries.ts`. They wrap the descriptor in TanStack's [`queryOptions`](https://tanstack.com/query/latest/docs/framework/react/guides/query-options) helper (or `infiniteQueryOptions` for infinite queries), which gives full type inference across `useQuery`, `useSuspenseQuery`, and `queryClient.fetchQuery` / `ensureQueryData` / `invalidateQueries`. They are factory functions named `get<Resource>Options` that accept the API client and parameters, source their key from `queryKeys`, and return the `queryOptions(...)` result. Choose appropriate stale times based on how often data changes. Because `queryOptions` widens the `queryFn` type, it can't be invoked directly — when a caller needs the raw fetch, extract the fetch body into a standalone exported function (e.g. `fetchArchive`) shared by both the caller and the `queryFn`.
 
 - Mutations: Mutations for modifying data are defined in `src/api/mutations.ts`. They handle:
   - Making POST/PUT/DELETE requests
-  - Invalidating relevant cached queries after success
+  - Invalidating relevant cached queries after success, using `queryKeys` accessors so invalidations stay in sync with the query definitions
 
 - Resource-Specific Hooks: For commonly used resources, we provide custom hooks that encapsulate the query logic.
   These are located in `src/hooks/`.
@@ -38,9 +39,10 @@
 - Error Handling: API errors are transformed into `ApiError` instances with status codes. TanStack Query provides error states in hooks.
 
 - Best Practices:
-  1. **Use query factories**: Define queries in `src/api/queries.ts` as reusable factory functions
-  2. **Use mutations for writes**: Define mutations in `src/api/mutations.ts` with proper cache invalidation
-  3. **Choose appropriate stale times**: Use short times for frequently changing data, longer for stable data
-  4. **Prefer `useSuspenseQuery`**: When used with React Suspense boundaries for cleaner loading states
-  5. **Invalidate broadly after mutations**: Ensure all affected queries are invalidated.
-  6. **Use the `select` option**: Transform API responses at the query level, not in components
+  1. **Use query factories**: Define queries in `src/api/queries.ts` as reusable factory functions wrapped in `queryOptions` / `infiniteQueryOptions`, named `get<Resource>Options`
+  2. **Keys live in the registry**: Source every key from `src/api/queryKeys.ts` — never hand-write a key array in a query, mutation, or component
+  3. **Use mutations for writes**: Define mutations in `src/api/mutations.ts` with proper cache invalidation, using registry keys
+  4. **Choose appropriate stale times**: Use short times for frequently changing data, longer for stable data
+  5. **Prefer `useSuspenseQuery`**: When used with React Suspense boundaries for cleaner loading states
+  6. **Invalidate broadly after mutations**: Ensure all affected queries are invalidated.
+  7. **Use the `select` option**: Transform API responses at the query level, not in components

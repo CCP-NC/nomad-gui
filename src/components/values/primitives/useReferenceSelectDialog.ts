@@ -1,7 +1,8 @@
-import {useQuery} from '@tanstack/react-query'
+import {queryOptions, useQuery} from '@tanstack/react-query'
 import {MRT_ExpandedState} from 'material-react-table'
 import {useCallback, useEffect, useMemo, useState} from 'react'
 
+import {queryKeys} from '../../../api/queryKeys'
 import useApi from '../../../api/useApi'
 import {EntryResponse, GraphResponse} from '../../../models/graphResponseModels'
 import {
@@ -84,39 +85,42 @@ export function useReferenceSelectDialog({
     setExpanded({})
   }, [open])
 
-  const selectedSectionsQuery = useQuery({
-    queryKey: [
-      'reference-select-sections',
-      selectedEntryId ?? null,
-      baseQualifiedName ?? null,
-      selectOptions.sectionDefinition ?? null,
-    ],
-    enabled: open && !!selectedEntryId,
-    staleTime: 30 * 1000,
-    queryFn: async () => {
-      if (!selectedEntryId) return []
+  const selectedSectionsQuery = useQuery(
+    queryOptions({
+      queryKey: queryKeys.referenceSelectSections(
+        selectedEntryId ?? null,
+        baseQualifiedName ?? null,
+        selectOptions.sectionDefinition ?? null,
+      ),
+      enabled: open && !!selectedEntryId,
+      staleTime: 30 * 1000,
+      queryFn: async () => {
+        if (!selectedEntryId) return []
 
-      const graph = (
-        api as unknown as {graph?: (request: unknown) => Promise<GraphResponse>}
-      )?.graph
-      if (typeof graph !== 'function') return []
+        const graph = (
+          api as unknown as {
+            graph?: (request: unknown) => Promise<GraphResponse>
+          }
+        )?.graph
+        if (typeof graph !== 'function') return []
 
-      const response = await graph({
-        entries: {[selectedEntryId]: {archive: '*'}},
-      })
-      const entry = response.entries?.[selectedEntryId] as EntryResponse
-      const archive = entry?.archive as Record<string, unknown> | undefined
+        const response = await graph({
+          entries: {[selectedEntryId]: {archive: '*'}},
+        })
+        const entry = response.entries?.[selectedEntryId] as EntryResponse
+        const archive = entry?.archive as Record<string, unknown> | undefined
 
-      if (!archive) return []
+        if (!archive) return []
 
-      return extractSections(
-        archive,
-        entry.upload_id || '',
-        entry.entry_id || '',
-        baseSectionDefinition,
-      )
-    },
-  })
+        return extractSections(
+          archive,
+          entry.upload_id || '',
+          entry.entry_id || '',
+          baseSectionDefinition,
+        )
+      },
+    }),
+  )
 
   const visibleSections = useMemo(() => {
     return selectedSectionsQuery.data ?? []

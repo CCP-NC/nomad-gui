@@ -2,21 +2,21 @@ import {useSuspenseQuery} from '@tanstack/react-query'
 import {useSearch} from '@tanstack/react-router'
 import {useEffect, useState} from 'react'
 
-import {getAppQuery} from '../../api/queries'
+import {getAppOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import {RecentItemProps} from '../../components/navigation/RecentItems'
 import Page from '../../components/page/Page'
 import {PageContent} from '../../components/page/PageContent'
 import {SearchContext} from '../../components/search/SearchContext'
+import SearchPage from '../../components/search/SearchPage'
 import {SearchUrlSync} from '../../components/search/SearchUrlSync'
 import useRecent from '../../components/userStorage/useUserStorageRecent'
-import SearchPage from '../../components/search/SearchPage'
 import {Route as appRoute} from '../../routes/apps/$appPath.index'
 
 export default function AppPage() {
   const api = useApi()
   const {appPath} = appRoute.useParams()
-  const {data} = useSuspenseQuery(getAppQuery(api, appPath))
+  const {data} = useSuspenseQuery(getAppOptions(api, appPath))
   const {add} = useRecent<RecentItemProps>('apps.recent')
   const searchParams = useSearch({strict: false})
   const [initialSearchParams] = useState(() => searchParams)

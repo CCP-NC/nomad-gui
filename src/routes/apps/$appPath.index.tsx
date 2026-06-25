@@ -1,16 +1,16 @@
 import {createFileRoute} from '@tanstack/react-router'
 
-import {getAppQuery} from '../../api/queries'
+import {buildMinimalHead, buildNomadHead, isProduction} from '../-utils'
+import {getAppOptions} from '../../api/queries'
 import AppPage from '../../pages/apps/AppPage'
 import {RouterContext} from '../__root'
-import {buildMinimalHead, buildNomadHead, isProduction} from '../-utils'
 
 export const Route = createFileRoute('/apps/$appPath/')({
   component: AppPage,
   loader: async ({context, params}) => {
     const routerContext = context as RouterContext
     return routerContext.queryClient.ensureQueryData(
-      getAppQuery(routerContext.api, params.appPath),
+      getAppOptions(routerContext.api, params.appPath),
     )
   },
   head: ({loaderData, params}) => {

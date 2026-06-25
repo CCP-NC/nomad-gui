@@ -2,7 +2,7 @@ import {Alert, Grid} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {memo, useMemo} from 'react'
 
-import {getAppsQuery} from '../../api/queries'
+import {getAppsOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import {PinnedAppProps} from '../../components/apps/PinnedApp'
 import PinnedApps from '../../components/apps/PinnedApps'
@@ -11,14 +11,17 @@ import {AppIcon} from '../../components/misc/icons'
 import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
-import {PageHeader, PageHeaderValueTitle} from '../../components/page/PageHeader'
+import {
+  PageHeader,
+  PageHeaderValueTitle,
+} from '../../components/page/PageHeader'
 import {useUserStorageEnabled} from '../../components/userStorage/useUserStorage'
 import {useUserStoragePinned} from '../../components/userStorage/useUserStoragePinned'
 import AppsTable from './AppsTable'
 
 const AppsPage = memo(function AppsPage() {
   const api = useApi()
-  const {data, isPending, error} = useSuspenseQuery(getAppsQuery(api))
+  const {data, isPending, error} = useSuspenseQuery(getAppsOptions(api))
   const storageEnabled = useUserStorageEnabled()
   const [pinnedApps, togglePinnedApp] =
     useUserStoragePinned<PinnedAppProps>('apps.pinned')

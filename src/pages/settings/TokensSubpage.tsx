@@ -14,7 +14,7 @@ import {useEffect, useMemo, useState} from 'react'
 
 import {
   PersonalAccessTokenSummaryFilter,
-  getPersonalAccessTokensQuery,
+  getPersonalAccessTokensOptions,
 } from '../../api/queries'
 import useApi from '../../api/useApi'
 import SearchField from '../../components/misc/SearchField'
@@ -46,9 +46,9 @@ export default function TokensSubpage() {
   const navigate = useNavigate()
   const search = Route.useSearch()
   const hasActiveSearch = Boolean(search.search?.trim())
-  const {data} = useSuspenseQuery(getPersonalAccessTokensQuery(api, search))
+  const {data} = useSuspenseQuery(getPersonalAccessTokensOptions(api, search))
   const {data: activeTokensData} = useQuery({
-    ...getPersonalAccessTokensQuery(api, {
+    ...getPersonalAccessTokensOptions(api, {
       ...search,
       page: 1,
       summaryFilter: 'active',
@@ -56,7 +56,7 @@ export default function TokensSubpage() {
     enabled: !hasActiveSearch,
   })
   const {data: expiringSoonTokensData} = useQuery({
-    ...getPersonalAccessTokensQuery(api, {
+    ...getPersonalAccessTokensOptions(api, {
       ...search,
       page: 1,
       summaryFilter: 'expiringSoon',
@@ -64,7 +64,7 @@ export default function TokensSubpage() {
     enabled: !hasActiveSearch,
   })
   const {data: revokedTokensData} = useQuery({
-    ...getPersonalAccessTokensQuery(api, {
+    ...getPersonalAccessTokensOptions(api, {
       ...search,
       page: 1,
       summaryFilter: 'revoked',
@@ -72,7 +72,7 @@ export default function TokensSubpage() {
     enabled: !hasActiveSearch,
   })
   const {data: expiredTokensData} = useQuery({
-    ...getPersonalAccessTokensQuery(api, {
+    ...getPersonalAccessTokensOptions(api, {
       ...search,
       page: 1,
       summaryFilter: 'expired',

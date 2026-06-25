@@ -2,7 +2,7 @@ import {useSuspenseQuery} from '@tanstack/react-query'
 import {Outlet, useParams, useSearch} from '@tanstack/react-router'
 import {useCallback, useMemo, useState} from 'react'
 
-import {getEntryQuery} from '../../api/queries'
+import {getEntryOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import {
   ArchiveIcon,
@@ -12,7 +12,10 @@ import {
 } from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
 import Page from '../../components/page/Page'
-import {PageHeader, PageHeaderValueTitle} from '../../components/page/PageHeader'
+import {
+  PageHeader,
+  PageHeaderValueTitle,
+} from '../../components/page/PageHeader'
 import PageTabs, {PageTab} from '../../components/page/PageTabs'
 import {getMatchingLayouts, useLayouts} from '../../hooks/useLayout'
 import {EntryContextProps, entryContext} from '../entry/EntryContext'
@@ -20,7 +23,7 @@ import {EntryContextProps, entryContext} from '../entry/EntryContext'
 export default function EntryPage() {
   const api = useApi()
   const {appPath, entryId, projectId} = useParams({strict: false})
-  const {data} = useSuspenseQuery(getEntryQuery(api!, entryId!))
+  const {data} = useSuspenseQuery(getEntryOptions(api!, entryId!))
   const resource = appPath ? 'apps' : 'projects'
   const resourceId = appPath || `${projectId}/entries`
   const {preview} = useSearch({strict: false})

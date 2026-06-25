@@ -1,7 +1,7 @@
 import {Button, MenuItem, Stack, Tooltip} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 
-import {getProjectFilesQuery, getProjectQuery} from '../../api/queries'
+import {getProjectFilesOptions, getProjectOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import {useRunActionDialog} from '../../components/actions/useRunActionDialog'
 import {useCreateEntryDialog} from '../../components/archive/useCreateEntryDialog'
@@ -29,10 +29,10 @@ export default function ProjectOverview() {
   const {projectId} = projectRoute.useParams()
   const search = projectRoute.useSearch()
   const {data: files} = useSuspenseQuery(
-    getProjectFilesQuery(api!, projectId, '', search, 'only-current-path'),
+    getProjectFilesOptions(api!, projectId, '', search, 'only-current-path'),
   )
   const hasReadme = Object.keys(files).includes('README.md')
-  const {data: project} = useSuspenseQuery(getProjectQuery(api!, projectId))
+  const {data: project} = useSuspenseQuery(getProjectOptions(api!, projectId))
   const {user} = useAuth()
   const {userGroups} = useUserGroups()
   const {canWrite} = getPermissions(user, userGroups, project)

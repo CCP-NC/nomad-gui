@@ -1,6 +1,6 @@
 import {createFileRoute} from '@tanstack/react-router'
 
-import {getActionsInfiniteQuery} from '../../hooks/useActions'
+import {getActionsOptions} from '../../api/queries'
 import ActionsPage from '../../pages/actions/ActionsPage'
 import {assertAuthentication} from '../../routeUtils'
 import {RouterContext} from '../__root'
@@ -11,7 +11,7 @@ export const Route = createFileRoute('/actions/')({
     assertAuthentication(context)
     const routerContext = context as RouterContext
     return routerContext.queryClient.ensureInfiniteQueryData(
-      getActionsInfiniteQuery(routerContext.api),
+      getActionsOptions(routerContext.api),
     )
   },
 })

@@ -2,6 +2,7 @@ import {Box, Grid} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {memo, useMemo} from 'react'
 
+import {getNorthToolsOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import {NORTHIcon} from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
@@ -12,14 +13,17 @@ import ToolsTable from '../../components/north/ToolsTable'
 import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
-import {PageHeader, PageHeaderValueTitle} from '../../components/page/PageHeader'
+import {
+  PageHeader,
+  PageHeaderValueTitle,
+} from '../../components/page/PageHeader'
 import {useUserStoragePinned} from '../../components/userStorage/useUserStoragePinned'
 import {useNorthTools} from '../../hooks/useNorthTools'
-import {getNORTHQuery, useTools} from '../../hooks/useTools'
+import {useTools} from '../../hooks/useTools'
 
 const NorthPage = memo(function NorthPage() {
   const api = useApi()
-  const {data: tools} = useSuspenseQuery(getNORTHQuery(api))
+  const {data: tools} = useSuspenseQuery(getNorthToolsOptions(api))
   useNorthTools(tools)
   const {pageVariant} = useSelect()
   const {data: allTools} = useTools()

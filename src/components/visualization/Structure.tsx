@@ -39,7 +39,7 @@ import React, {
 import {useResizeDetector} from 'react-resize-detector'
 import * as THREE from 'three'
 
-import {getArchiveQueryByRequired} from '../../api/queries'
+import {getArchiveByRequiredOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import {withErrorHandler} from '../../legacy/components/ErrorHandler'
 import StructureBase from '../../legacy/components/visualization/StructureBase'
@@ -436,7 +436,7 @@ const Structure = React.memo<StructureProps>(
             // Get the full section from the archive. Going through the
             // QueryClient so the response is cached (short stale time).
             const systemSection = (await queryClient.fetchQuery(
-              getArchiveQueryByRequired(api, finalEntryId, required),
+              getArchiveByRequiredOptions(api, finalEntryId, required),
             )) as {data?: {archive?: unknown}}
 
             // In the response, the original index of the run and system are both 0

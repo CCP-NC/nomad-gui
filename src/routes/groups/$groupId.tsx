@@ -1,6 +1,6 @@
 import {createFileRoute} from '@tanstack/react-router'
 
-import {getGroupQuery} from '../../api/queries'
+import {getGroupOptions} from '../../api/queries'
 import GroupPage from '../../pages/groups/GroupPage'
 import {RouterContext} from '../__root'
 
@@ -9,7 +9,7 @@ export const Route = createFileRoute('/groups/$groupId')({
   loader: async ({context, params}) => {
     const routerContext = context as RouterContext
     return routerContext.queryClient.ensureQueryData(
-      getGroupQuery(routerContext.api, params.groupId),
+      getGroupOptions(routerContext.api, params.groupId),
     )
   },
 })

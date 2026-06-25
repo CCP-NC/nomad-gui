@@ -21,11 +21,11 @@ vi.mock('../../api/useApi', () => ({
 }))
 
 vi.mock('../../api/queries', () => ({
-  getActionEventStreamAvailabilityQuery: () => ({
+  getActionEventStreamAvailabilityOptions: () => ({
     queryKey: ['action-event-stream-availability', 'instance-1'],
     queryFn: vi.fn(),
   }),
-  getActionInstanceQuery: () => ({
+  getActionInstanceOptions: () => ({
     queryKey: ['action-instance', 'instance-1'],
     queryFn: vi.fn(),
   }),
@@ -147,9 +147,7 @@ describe('ActionInstancePreviewDrawer conversation summary', () => {
     expect(
       screen.queryByRole('link', {name: /view full/i}),
     ).not.toBeInTheDocument()
-    expect(
-      screen.queryByText(/Response sent/i),
-    ).not.toBeInTheDocument()
+    expect(screen.queryByText(/Response sent/i)).not.toBeInTheDocument()
     expect(
       screen.queryByTestId('action-event-stream-panel'),
     ).not.toBeInTheDocument()

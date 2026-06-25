@@ -10,6 +10,8 @@ vi.mock('@tanstack/react-query', () => ({
   useQuery: vi.fn(),
   useInfiniteQuery: vi.fn(),
   useSuspenseInfiniteQuery: vi.fn(),
+  queryOptions: (options: unknown) => options,
+  infiniteQueryOptions: (options: unknown) => options,
 }))
 
 vi.mock('../api/useApi', () => ({

@@ -1,7 +1,7 @@
 import {Alert, CircularProgress, Stack} from '@mui/material'
 import {useQuery} from '@tanstack/react-query'
 
-import {getActionInstanceQuery} from '../../api/queries'
+import {getActionInstanceOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import ActionLogsStream from '../../components/actions/ActionLogsStream'
 import {Route as actionInstanceRoute} from '../../routes/actions/$instanceId'
@@ -10,7 +10,7 @@ export default function ActionInstanceLogs() {
   const api = useApi()
   const {instanceId} = actionInstanceRoute.useParams()
   const {data, isPending, error} = useQuery(
-    getActionInstanceQuery(api!, instanceId),
+    getActionInstanceOptions(api!, instanceId),
   )
 
   if (isPending && !data) {

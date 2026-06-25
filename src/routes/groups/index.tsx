@@ -1,6 +1,6 @@
 import {createFileRoute} from '@tanstack/react-router'
 
-import {getGroupsQuery} from '../../api/queries'
+import {getGroupsOptions} from '../../api/queries'
 import GroupsPage from '../../pages/groups/GroupsPage'
 import {assertAuthentication} from '../../routeUtils'
 import {RouterContext} from '../__root'
@@ -33,7 +33,7 @@ export const Route = createFileRoute('/groups/')({
     assertAuthentication(context)
     const routerContext = context as RouterContext
     return routerContext.queryClient.ensureQueryData(
-      getGroupsQuery(routerContext.api, deps),
+      getGroupsOptions(routerContext.api, deps),
     )
   },
 })

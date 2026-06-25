@@ -1,9 +1,7 @@
 import {RJSFSchema, UiSchema} from '@rjsf/utils'
 import {useInfiniteQuery, useQuery} from '@tanstack/react-query'
 
-
-import {Api} from '../api/ApiContext'
-import {getActionSchemasQuery} from '../api/queries'
+import {getActionSchemasOptions, getActionsOptions} from '../api/queries'
 import useApi from '../api/useApi'
 import useAuth from './useAuth'
 import {useUserGroups} from './useUserGroups'
@@ -70,40 +68,6 @@ export type ActionPage = {
   total: number
 }
 
-export const ACTIONS_DEFAULT_PAGE_SIZE = 20
-
-type GetActionsInfiniteQueryOptions = {
-  page_size?: number
-  upload_id?: string
-}
-
-export function getActionsInfiniteQuery(
-  api: Api,
-  options?: GetActionsInfiniteQueryOptions,
-) {
-  const pageSize = options?.page_size ?? ACTIONS_DEFAULT_PAGE_SIZE
-  const uploadId = options?.upload_id
-
-  return {
-    queryKey: [
-      'action-response',
-      {page_size: pageSize, upload_id: uploadId ?? null},
-    ],
-    queryFn: ({pageParam}: {pageParam: string | undefined}) => {
-      return api.get('actions', {
-        params: {
-          page_size: String(pageSize),
-          cursor: pageParam,
-          upload_id: uploadId,
-        },
-      }) as Promise<ActionPage>
-    },
-    getNextPageParam: (lastPage: ActionPage) =>
-      lastPage.next_cursor ?? undefined,
-    initialPageParam: undefined as string | undefined,
-  }
-}
-
 /**
  * Hook for retrieving action responses with cursor-based pagination.
  * Pages are accumulated so the table can display all already-fetched rows
@@ -113,7 +77,7 @@ export function useActionsPaged() {
   const api = useApi()
 
   return useInfiniteQuery({
-    ...getActionsInfiniteQuery(api),
+    ...getActionsOptions(api),
     staleTime: 60 * 1000, // 60 seconds
     refetchInterval: 30 * 1000, // 30 seconds
   })
@@ -140,7 +104,7 @@ export function useActionSchemas() {
   const {user} = useAuth()
   const {userGroups} = useUserGroups()
 
-  const query = useQuery(getActionSchemasQuery(api!))
+  const query = useQuery(getActionSchemasOptions(api!))
 
   const filteredData = query.data?.filter((action) => {
     if (!action.users && !action.groups) return true
@@ -153,7 +117,9 @@ export function useActionSchemas() {
     }
     if (
       action.groups &&
-      userGroups?.some((group) => group.group_id && action.groups?.includes(group.group_id))
+      userGroups?.some(
+        (group) => group.group_id && action.groups?.includes(group.group_id),
+      )
     ) {
       return true
     }
@@ -161,17 +127,4 @@ export function useActionSchemas() {
   })
 
   return {...query, data: filteredData}
-}
-
-/**
- * Hook for retrieving a single action instance.
- */
-export function useActionInstance(instanceId: string) {
-  const api = useApi()
-
-  return useQuery({
-    queryKey: ['action-instance', instanceId],
-    staleTime: 60 * 1000, // 60seconds
-    queryFn: () => api.get(`actions/${instanceId}`) as Promise<ActionResponse>,
-  })
 }

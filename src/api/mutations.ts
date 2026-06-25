@@ -1,8 +1,8 @@
 import {useMutation, useQueryClient} from '@tanstack/react-query'
 
 import {useSnackbar} from '../components/snackbar/useSnackbar'
-import {UploadProcData} from '../models/UploadProcDataQueryResponse'
 import {ActionAssetRef} from '../hooks/useActions'
+import {UploadProcData} from '../models/UploadProcDataQueryResponse'
 import {RestUserGroupEdit} from '../models/groupTypes'
 import {
   PersonalAccessTokenCreateRequest,
@@ -10,6 +10,7 @@ import {
 } from '../models/patModels'
 import {invalidateSchemaRuntimeForUpload} from '../utils/schemaPackages'
 import {RequestBody} from './ApiContext'
+import {queryKeys} from './queryKeys'
 import useApi from './useApi'
 
 /**
@@ -23,7 +24,9 @@ export function useProjectProcess(projectId: string) {
     mutationFn: () => api!.post(`/uploads/${projectId}/action/process`),
     onSuccess: () => {
       invalidateSchemaRuntimeForUpload(projectId)
-      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.project.detail(projectId),
+      })
     },
   })
 }
@@ -38,7 +41,9 @@ export function useProjectStopProcessing(projectId: string) {
   return useMutation({
     mutationFn: () => api.post(`/uploads/${projectId}/action/stop-processing`),
     onSuccess: () => {
-      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.project.detail(projectId),
+      })
     },
   })
 }
@@ -87,7 +92,9 @@ export function useFileUpload(projectId: string, rawFileUrl: string) {
     },
     onSuccess: () => {
       invalidateSchemaRuntimeForUpload(projectId)
-      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.project.detail(projectId),
+      })
     },
   })
 }
@@ -108,8 +115,8 @@ export function useGroupEdit(groupId: string) {
       )
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({queryKey: ['group', groupId]})
-      queryClient.invalidateQueries({queryKey: ['groups']})
+      queryClient.invalidateQueries({queryKey: queryKeys.group(groupId)})
+      queryClient.invalidateQueries({queryKey: queryKeys.groups.all})
     },
   })
 }
@@ -126,8 +133,8 @@ export function useDeleteGroup(groupId: string) {
       return api.delete(`groups/${groupId}`)
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({queryKey: ['group', groupId]})
-      queryClient.invalidateQueries({queryKey: ['groups']})
+      queryClient.invalidateQueries({queryKey: queryKeys.group(groupId)})
+      queryClient.invalidateQueries({queryKey: queryKeys.groups.all})
     },
   })
 }
@@ -150,7 +157,9 @@ export function useProjectTransfer(projectId: string) {
       return api.post(`uploads/${projectId}/action/transfer`, params)
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.project.detail(projectId),
+      })
     },
   })
 }
@@ -167,7 +176,9 @@ export function useAssignProjectDoi() {
       return api.post(`uploads/${projectId}/action/assign-doi`)
     },
     onSuccess: (_, {projectId}) => {
-      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.project.detail(projectId),
+      })
     },
   })
 }
@@ -191,7 +202,9 @@ export function usePublishProject() {
       )
     },
     onSuccess: (_, {projectId}) => {
-      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.project.detail(projectId),
+      })
     },
   })
 }
@@ -210,7 +223,9 @@ export function useLiftProjectEmbargo() {
       })
     },
     onSuccess: (_, {projectId}) => {
-      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.project.detail(projectId),
+      })
     },
   })
 }
@@ -241,7 +256,9 @@ export function useProjectNameEdit() {
       )
     },
     onSuccess: async (_, {projectId}) => {
-      await queryClient.invalidateQueries({queryKey: ['project', projectId]})
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.project.detail(projectId),
+      })
     },
   })
 }
@@ -267,7 +284,9 @@ export function useEditProjectMetadata() {
       )
     },
     onSuccess: async (_, {projectId}) => {
-      await queryClient.invalidateQueries({queryKey: ['project', projectId]})
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.project.detail(projectId),
+      })
     },
   })
 }
@@ -289,9 +308,18 @@ export function useDeleteProject() {
         }
         try {
           const response = await api.get(`uploads/${props.projectId}`)
-          const resData = (response as {data: {process_status?: string; last_status_message?: string}}).data
-          if (resData.process_status === 'FAILURE' || resData.process_status === 'FAILED') {
-            throw new Error(resData.last_status_message || 'Deletion failed on backend.')
+          const resData = (
+            response as {
+              data: {process_status?: string; last_status_message?: string}
+            }
+          ).data
+          if (
+            resData.process_status === 'FAILURE' ||
+            resData.process_status === 'FAILED'
+          ) {
+            throw new Error(
+              resData.last_status_message || 'Deletion failed on backend.',
+            )
           }
         } catch (err) {
           const errData = err as {message?: string; status?: number}
@@ -311,9 +339,9 @@ export function useDeleteProject() {
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
-        queryKey: ['project', variables.projectId],
+        queryKey: queryKeys.project.detail(variables.projectId),
       })
-      queryClient.invalidateQueries({queryKey: ['projects']})
+      queryClient.invalidateQueries({queryKey: queryKeys.projects.all})
     },
     onError: (error, {projectId}) => {
       let errorMessage = `Failed to delete project with id '${projectId}'`
@@ -324,7 +352,6 @@ export function useDeleteProject() {
     },
   })
 }
-
 
 export type ArchiveEditParams = {
   path: string
@@ -353,8 +380,10 @@ export function useArchiveEdit(
     onSuccess: async () => {
       options.onSaveConfirmed?.()
       await Promise.all([
-        queryClient.invalidateQueries({queryKey: ['archive', entryId]}),
-        queryClient.invalidateQueries({queryKey: ['entry', entryId]}),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.archive.entry(entryId),
+        }),
+        queryClient.invalidateQueries({queryKey: queryKeys.entry(entryId)}),
       ])
     },
   })
@@ -380,7 +409,7 @@ export function useActionSubmit() {
       }>
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({queryKey: ['action-response']})
+      queryClient.invalidateQueries({queryKey: queryKeys.actions.all})
     },
   })
 }
@@ -441,9 +470,9 @@ export function useActionUserInput() {
     },
     onSuccess: (_, {actionInstanceId}) => {
       queryClient.invalidateQueries({
-        queryKey: ['action-instance', actionInstanceId],
+        queryKey: queryKeys.actionInstance(actionInstanceId),
       })
-      queryClient.invalidateQueries({queryKey: ['action-response']})
+      queryClient.invalidateQueries({queryKey: queryKeys.actions.all})
     },
   })
 }
@@ -471,8 +500,10 @@ export function useStopAction() {
       api.post(url)
     },
     onSuccess: (_, instanceId) => {
-      queryClient.invalidateQueries({queryKey: ['action-instance', instanceId]})
-      queryClient.invalidateQueries({queryKey: ['action-response']})
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.actionInstance(instanceId),
+      })
+      queryClient.invalidateQueries({queryKey: queryKeys.actions.all})
     },
   })
 }
@@ -486,7 +517,9 @@ export function useDeleteFile(projectId: string) {
       return api.delete(`uploads/${projectId}/${filePath}`)
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.project.detail(projectId),
+      })
     },
   })
 }
@@ -523,7 +556,9 @@ export function useCreateNewFolder(projectId: string) {
       return api.post(`uploads/${projectId}/raw-create-dir/${fullPath}`)
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.project.detail(projectId),
+      })
     },
     onError: (error) => {
       showError(error)
@@ -561,7 +596,9 @@ export function useRenameFile(projectId: string) {
             copy_or_move_source_path: filePath,
           },
         )
-        queryClient.invalidateQueries({queryKey: ['project', projectId]})
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.project.detail(projectId),
+        })
         showSnackbar('File renamed successfully', {variant: 'success'})
         afterSuccess()
       } catch (error) {
@@ -581,11 +618,13 @@ export function useCreateExampleProject(exampleUploadId: string) {
       const response = (await api.post(
         `/uploads?example_upload_id=${exampleUploadId}`,
       )) as UploadProcData
-      queryClient.invalidateQueries({queryKey: ['project', response.upload_id]})
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.project.detail(response.upload_id as string),
+      })
       return response
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({queryKey: ['projects']})
+      queryClient.invalidateQueries({queryKey: queryKeys.projects.all})
     },
     onError: (error) => {
       showError(error)
@@ -605,7 +644,9 @@ export function useRotatePersonalAccessToken() {
       )) as PersonalAccessTokenMutationResponse
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({queryKey: ['personal-access-tokens']})
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.personalAccessTokens.all,
+      })
     },
     onError: (error) => {
       showError(error)
@@ -623,7 +664,9 @@ export function useRevokePersonalAccessToken() {
       await api.delete(`auth/pats/${patId}`)
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({queryKey: ['personal-access-tokens']})
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.personalAccessTokens.all,
+      })
       showSnackbar('Token revoked', {variant: 'success'})
     },
     onError: (error) => {
@@ -645,7 +688,9 @@ export function useCreatePersonalAccessToken() {
       )) as PersonalAccessTokenMutationResponse
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({queryKey: ['personal-access-tokens']})
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.personalAccessTokens.all,
+      })
     },
     onError: (error) => {
       showError(error)

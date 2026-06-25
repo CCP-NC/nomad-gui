@@ -1,6 +1,6 @@
 import {createFileRoute} from '@tanstack/react-router'
 
-import {getProjectsQuery} from '../../api/queries'
+import {getProjectsOptions} from '../../api/queries'
 import ProjectsPage from '../../pages/projects/ProjectsPage'
 import {RouterContext} from '../__root'
 
@@ -30,7 +30,7 @@ export const Route = createFileRoute('/projects/')({
   loader: async ({context, deps}) => {
     const routerContext = context as RouterContext
     return routerContext.queryClient.ensureQueryData(
-      getProjectsQuery(routerContext.api, deps),
+      getProjectsOptions(routerContext.api, deps),
     )
   },
 })

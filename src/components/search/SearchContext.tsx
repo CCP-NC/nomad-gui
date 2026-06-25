@@ -47,8 +47,8 @@ import React, {
 import {v4 as uuidv4} from 'uuid'
 
 import {
-  getSearchEntriesQuery,
-  getSearchQuantityDefinitionQuery,
+  getSearchEntriesOptions,
+  getSearchQuantityDefinitionOptions,
 } from '../../api/queries'
 import useApi from '../../api/useApi'
 import useAuth from '../../hooks/useAuth'
@@ -1622,7 +1622,7 @@ export const SearchContext = React.memo(
         apiQueue.current.push(timestamp)
         setApiQuery(search?.query)
         queryClient
-          .fetchQuery(getSearchEntriesQuery(api, search))
+          .fetchQuery(getSearchEntriesOptions(api, search))
           .then((response: any) => {
             return resolve({
               response,
@@ -2762,5 +2762,5 @@ async function fetchSearchQuantityDefinition(
   api: any,
   queryClient: QueryClient,
 ): Promise<any> {
-  return queryClient.fetchQuery(getSearchQuantityDefinitionQuery(api, name))
+  return queryClient.fetchQuery(getSearchQuantityDefinitionOptions(api, name))
 }

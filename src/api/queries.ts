@@ -1,3 +1,5 @@
+import {infiniteQueryOptions, queryOptions} from '@tanstack/react-query'
+
 import {extractUiSchema} from '../components/actions/extractUiSchema'
 import {getArchive} from '../components/archive/useArchive'
 import {parseSectionPath} from '../components/archive/utils'
@@ -5,8 +7,13 @@ import {getRequired} from '../components/editor/utils'
 import {defaultPagination} from '../components/routing/usePagination'
 import {defaultFilterData} from '../components/search/FilterRegistry'
 import {Pagination} from '../components/table/ControlledDataTable'
-import type {ActionResponse, ActionSchema} from '../hooks/useActions'
+import type {
+  ActionPage,
+  ActionResponse,
+  ActionSchema,
+} from '../hooks/useActions'
 import {AppApiModel, AppModel} from '../hooks/useApp'
+import type {Tool} from '../hooks/useNorthTools'
 import {Filter} from '../legacy/components/search/Filter'
 import {
   DirectoryRequest,
@@ -34,12 +41,15 @@ import {ProjectsSearch} from '../routes/projects'
 import {ProjectFilesSearch} from '../routes/projects/$projectId/files/$'
 import {JSONObject} from '../utils/types'
 import {Api, RequestBody} from './ApiContext'
+import {queryKeys} from './queryKeys'
 
 const longStaleTime = 30 * 24 * 60 * 60 * 1000 // Month
 const shortStaleTime = 30 * 1000 // 30 seconds
 const actionInstanceRefetchInterval = 2000
 // Temporary switch until backend fuzzy upload_name query support is available.
 const enableProjectNameFuzzySearch = false
+
+export const ACTIONS_DEFAULT_PAGE_SIZE = 20
 
 export type PersonalAccessTokenSummaryFilter =
   | 'all'
@@ -139,9 +149,9 @@ function buildPersonalAccessTokensQueryString(
   return params.toString()
 }
 
-export function getEntryQuery(api: Api, entryId: string) {
-  return {
-    queryKey: ['entry', entryId],
+export function getEntryOptions(api: Api, entryId: string) {
+  return queryOptions({
+    queryKey: queryKeys.entry(entryId),
     staleTime: shortStaleTime,
     queryFn: () => {
       const required = getRequired()
@@ -150,12 +160,12 @@ export function getEntryQuery(api: Api, entryId: string) {
       )
     },
     select: (data: JSONObject) => data.data as EntryMetadataResponse,
-  }
+  })
 }
 
-export function getProjectsQuery(api: Api, search: ProjectsSearch) {
-  return {
-    queryKey: ['projects', search],
+export function getProjectsOptions(api: Api, search: ProjectsSearch) {
+  return queryOptions({
+    queryKey: queryKeys.projects.list(search),
     staleTime: shortStaleTime,
     queryFn: () => {
       // TODO: There is probably a cleaner way to do this.
@@ -181,16 +191,16 @@ export function getProjectsQuery(api: Api, search: ProjectsSearch) {
         `uploads${queryString ? `?${queryString}` : ''}`,
       )
     },
-  }
+  })
 }
 
-export function getProjectQuery(
+export function getProjectOptions(
   api: Api,
   projectId: string,
   noLoading: boolean = true,
 ) {
-  return {
-    queryKey: ['project', projectId],
+  return queryOptions({
+    queryKey: queryKeys.project.detail(projectId),
     staleTime: shortStaleTime,
     queryFn: () =>
       api.graph(
@@ -234,10 +244,10 @@ export function getProjectQuery(
       ),
     select: (data: GraphResponse) =>
       data?.uploads?.[projectId] as ProjectResponse,
-  }
+  })
 }
 
-export function getProjectFilesQuery(
+export function getProjectFilesOptions(
   api: Api,
   projectId: string,
   path: string,
@@ -288,8 +298,8 @@ export function getProjectFilesQuery(
     }, createRequest(true))
   }
 
-  return {
-    queryKey: ['project', projectId, 'files', path, search, mode],
+  return queryOptions({
+    queryKey: queryKeys.project.file(projectId, path, search, mode),
     staleTime: shortStaleTime,
     queryFn: () =>
       api.graph(
@@ -309,7 +319,7 @@ export function getProjectFilesQuery(
       }
       return files as DirectoryResponse | FileResponse
     },
-  }
+  })
 }
 
 export function createArchiveRequest(path?: string): EntryRequest {
@@ -340,100 +350,115 @@ export function createArchiveRequest(path?: string): EntryRequest {
   return request as EntryRequest
 }
 
-export function getArchiveQuery(api: Api, entryId: string, path?: string) {
-  return {
-    queryKey: ['archive', entryId, path],
-    staleTime: shortStaleTime,
-    queryFn: async () => {
-      const archive = getArchive(entryId as string, {
-        entry_id: entryId as string,
-      })
-      const archivePath = path || ''
-      const localValue =
-        archivePath === ''
-          ? archive.getValue('')
-          : archive.getValue(archivePath)
-      const localConflict =
-        archivePath !== ''
-          ? archive.conflictsWithChangeStack(archivePath)
-          : undefined
+/**
+ * Fetches an entry's archive (or a subsection of it) and commits it into the
+ * shared archive cache.
+ *
+ * Extracted from {@link getArchiveOptions} so that callers which need the raw
+ * fetch behaviour (e.g. eagerly loading a subsection that is not driven by a
+ * `useQuery`) can invoke it directly, instead of reaching into the query
+ * descriptor's `queryFn`.
+ */
+export async function fetchArchive(api: Api, entryId: string, path?: string) {
+  const archive = getArchive(entryId as string, {
+    entry_id: entryId as string,
+  })
+  const archivePath = path || ''
+  const localValue =
+    archivePath === '' ? archive.getValue('') : archive.getValue(archivePath)
+  const localConflict =
+    archivePath !== ''
+      ? archive.conflictsWithChangeStack(archivePath)
+      : undefined
 
-      // If the user is navigating into a subsection that only exists in the local
-      // unsaved archive state, the backend will not know that path yet and would
-      // respond with 404. In that case we keep using the local archive data.
-      if (localValue !== undefined && localConflict) {
-        return {
-          entries: {
-            [entryId]: {
-              archive: archive.getValue(''),
-            },
-          },
-        } as GraphResponse
-      }
-
-      const request = createArchiveRequest(path)
-
-      // If the request has already been made, we avoid redundant API calls
-      // const archive = getArchive(entryId as string, {entry_id: entryId as string})
-      // const requestMade = archive.hasRequestBeenMade(
-      //   request.archive as MSectionRequest,
-      // )
-      // if (requestMade) return
-
-      const response = await api.graph({
-        entries: {
-          [entryId]: request as EntryRequest,
+  // If the user is navigating into a subsection that only exists in the local
+  // unsaved archive state, the backend will not know that path yet and would
+  // respond with 404. In that case we keep using the local archive data.
+  if (localValue !== undefined && localConflict) {
+    return {
+      entries: {
+        [entryId]: {
+          archive: archive.getValue(''),
         },
-      })
-
-      const archiveResponse = (response?.entries?.[entryId] as EntryResponse)
-        ?.archive as EntryResponse
-      const archiveRequest = request['archive'] as EntryResponse
-      const rawArchiveResponse = (
-        response.source?.entries?.[entryId] as EntryResponse
-      )?.archive as MSectionResponse | undefined
-      try {
-        archive.startUpdate(archiveRequest as MSectionRequest)
-        archive.commitUpdate(
-          archiveResponse as MSectionResponse,
-          response,
-          rawArchiveResponse,
-        )
-      } catch (e) {
-        archive.abortUpdate()
-        throw e
-      }
-
-      return response
-    },
+      },
+    } as GraphResponse
   }
+
+  const request = createArchiveRequest(path)
+
+  // If the request has already been made, we avoid redundant API calls
+  // const archive = getArchive(entryId as string, {entry_id: entryId as string})
+  // const requestMade = archive.hasRequestBeenMade(
+  //   request.archive as MSectionRequest,
+  // )
+  // if (requestMade) return
+
+  const response = await api.graph({
+    entries: {
+      [entryId]: request as EntryRequest,
+    },
+  })
+
+  const archiveResponse = (response?.entries?.[entryId] as EntryResponse)
+    ?.archive as EntryResponse
+  const archiveRequest = request['archive'] as EntryResponse
+  const rawArchiveResponse = (
+    response.source?.entries?.[entryId] as EntryResponse
+  )?.archive as MSectionResponse | undefined
+  try {
+    archive.startUpdate(archiveRequest as MSectionRequest)
+    archive.commitUpdate(
+      archiveResponse as MSectionResponse,
+      response,
+      rawArchiveResponse,
+    )
+  } catch (e) {
+    archive.abortUpdate()
+    throw e
+  }
+
+  return response
 }
 
-export function getArchiveQueryByRequired(
+export function getArchiveOptions(api: Api, entryId: string, path?: string) {
+  return queryOptions({
+    queryKey: queryKeys.archive.detail(entryId, path),
+    staleTime: shortStaleTime,
+    queryFn: () => fetchArchive(api, entryId, path),
+  })
+}
+
+export function getArchiveByRequiredOptions(
   api: Api,
   entryId: string,
   required: Record<string, unknown>,
 ) {
-  return {
-    queryKey: ['archive', entryId, 'required', required],
+  return queryOptions({
+    queryKey: queryKeys.archive.byRequired(entryId, required),
     staleTime: shortStaleTime,
     queryFn: () => api.post(`entries/${entryId}/archive/query`, {required}),
-  }
+  })
 }
 
-export function getEntryLogsQuery(api: Api, entryId: string) {
-  return {
-    queryKey: ['logs'],
+export function getEntryLogsOptions(api: Api, entryId: string) {
+  return queryOptions({
+    queryKey: queryKeys.entryLogs(entryId),
     staleTime: shortStaleTime,
     queryFn: () =>
       api.graph({entries: {[entryId]: {archive: {processing_logs: '*'}}}}),
     select: (data: GraphResponse) =>
       (data?.entries?.[entryId] as EntryResponse)?.archive
         ?.processing_logs as ProcessingLog[],
-  }
+  })
 }
 
-export function getEntryReferencesQuery(
+type EntryReferencesKey =
+  | ReturnType<typeof queryKeys.entryReferences.disabled>
+  | ReturnType<typeof queryKeys.entryReferences.referencing>
+  | ReturnType<typeof queryKeys.entryReferences.sampleHistory>
+  | ReturnType<typeof queryKeys.entryReferences.referencedBy>
+
+export function getEntryReferencesOptions(
   api: Api,
   entryId: string,
   options?: {
@@ -447,64 +472,67 @@ export function getEntryReferencesQuery(
     options?.mode ||
     (targetEntryIds !== undefined ? 'referencing' : 'referenced-by')
   const enabled = options?.enabled ?? true
+  const referencingTargetEntryIds = targetEntryIds ?? []
+
+  const select = (data: EntryReferencesQueryResponse) => data.data || []
+
+  // The descriptor is built into a single `queryOptions` call (rather than an
+  // early return per branch) so the result is one consistent options type that
+  // `useQuery`/`useSuspenseQuery`/`ensureQueryData` accept.
+  let queryKey: EntryReferencesKey
+  let staleTime: number
+  let queryFn: () => Promise<EntryReferencesQueryResponse>
 
   if (!enabled) {
-    return {
-      queryKey: ['entry-references', mode, entryId, 'disabled'],
-      staleTime: Infinity,
-      queryFn: () =>
-        Promise.resolve({data: []} as EntryReferencesQueryResponse),
-      select: (data: EntryReferencesQueryResponse) => data.data || [],
-    }
-  }
+    queryKey = queryKeys.entryReferences.disabled(mode, entryId)
+    staleTime = Infinity
+    queryFn = () => Promise.resolve({data: []} as EntryReferencesQueryResponse)
+  } else if (mode === 'referencing' && referencingTargetEntryIds.length === 0) {
+    queryKey = queryKeys.entryReferences.referencing(
+      entryId,
+      referencingTargetEntryIds,
+    )
+    staleTime = Infinity
+    queryFn = () => Promise.resolve({data: []} as EntryReferencesQueryResponse)
+  } else {
+    const filterQuery =
+      mode === 'referencing'
+        ? {'entry_id:any': referencingTargetEntryIds}
+        : mode === 'sample-history'
+          ? {
+              'entry_references.target_entry_id': entryId,
+              'section_defs.definition_qualified_name':
+                'nomad.datamodel.metainfo.basesections.v1.Activity',
+            }
+          : {'entry_references.target_entry_id': entryId}
 
-  const referencingTargetEntryIds = targetEntryIds ?? []
-  if (mode === 'referencing' && referencingTargetEntryIds.length === 0) {
-    return {
-      queryKey: [
-        'entry-references-referencing',
-        entryId,
-        referencingTargetEntryIds,
+    const required = {
+      include: [
+        'entry_id',
+        'entry_name',
+        'entry_type',
+        'mainfile',
+        'upload_id',
       ],
-      staleTime: Infinity,
-      queryFn: () =>
-        Promise.resolve({data: []} as EntryReferencesQueryResponse),
-      select: (data: EntryReferencesQueryResponse) => data.data || [],
     }
-  }
 
-  const filterQuery =
-    mode === 'referencing'
-      ? {'entry_id:any': referencingTargetEntryIds}
-      : mode === 'sample-history'
-        ? {
-            'entry_references.target_entry_id': entryId,
-            'section_defs.definition_qualified_name':
-              'nomad.datamodel.metainfo.basesections.v1.Activity',
-          }
-        : {'entry_references.target_entry_id': entryId}
+    const pagination = {
+      order_by: 'upload_create_time',
+      order: 'desc' as const,
+      page_size: 100,
+    }
 
-  const required = {
-    include: ['entry_id', 'entry_name', 'entry_type', 'mainfile', 'upload_id'],
-  }
-
-  const pagination = {
-    order_by: 'upload_create_time',
-    order: 'desc' as const,
-    page_size: 100,
-  }
-
-  const queryKey =
-    mode === 'referencing'
-      ? ['entry-references-referencing', entryId, referencingTargetEntryIds]
-      : mode === 'sample-history'
-        ? ['entry-references-sample-history', entryId]
-        : ['entry-references-referenced-by', entryId]
-
-  return {
-    queryKey,
-    staleTime: shortStaleTime,
-    queryFn: () =>
+    queryKey =
+      mode === 'referencing'
+        ? queryKeys.entryReferences.referencing(
+            entryId,
+            referencingTargetEntryIds,
+          )
+        : mode === 'sample-history'
+          ? queryKeys.entryReferences.sampleHistory(entryId)
+          : queryKeys.entryReferences.referencedBy(entryId)
+    staleTime = shortStaleTime
+    queryFn = () =>
       api.query(
         {
           owner: 'visible',
@@ -513,14 +541,15 @@ export function getEntryReferencesQuery(
           pagination: pagination,
         },
         {returnRequest: false},
-      ) as Promise<EntryReferencesQueryResponse>,
-    select: (data: EntryReferencesQueryResponse) => data.data || [],
+      ) as Promise<EntryReferencesQueryResponse>
   }
+
+  return queryOptions({queryKey, staleTime, queryFn, select})
 }
 
-export function getGroupsQuery(api: Api, search: GroupsSearch) {
-  return {
-    queryKey: ['groups', search],
+export function getGroupsOptions(api: Api, search: GroupsSearch) {
+  return queryOptions({
+    queryKey: queryKeys.groups.list(search),
     staleTime: shortStaleTime,
     queryFn: () => {
       // TODO: There is probably a cleaner way to do this.
@@ -534,12 +563,12 @@ export function getGroupsQuery(api: Api, search: GroupsSearch) {
         `groups${queryString ? `?${queryString}` : ''}`,
       )
     },
-  }
+  })
 }
 
-export function getActionSchemasQuery(api: Api) {
-  return {
-    queryKey: ['action-schema'],
+export function getActionSchemasOptions(api: Api) {
+  return queryOptions({
+    queryKey: queryKeys.actionSchemas,
     staleTime: longStaleTime,
     queryFn: () => api.get('actions/schemas') as Promise<Array<ActionSchema>>,
     select: (data: ActionSchema[]): ActionSchema[] =>
@@ -547,21 +576,54 @@ export function getActionSchemasQuery(api: Api) {
         ...action,
         uiSchema: extractUiSchema(action.json_schema),
       })),
-  }
+  })
 }
 
-export function getActionInstanceQuery(api: Api, instanceId: string) {
-  return {
-    queryKey: ['action-instance', instanceId],
+export function getActionInstanceOptions(api: Api, instanceId: string) {
+  return queryOptions({
+    queryKey: queryKeys.actionInstance(instanceId),
     staleTime: shortStaleTime,
     queryFn: () => api.get(`actions/${instanceId}`) as Promise<ActionResponse>,
-  }
+  })
 }
 
-export function getActionLogsQuery(api: Api, instanceId: string) {
+/**
+ * Infinite query for the cursor-paginated action response list.
+ *
+ * Pages are accumulated so the table can display all already-fetched rows
+ * without re-fetching them on page-back navigation.
+ */
+export function getActionsOptions(
+  api: Api,
+  options?: {page_size?: number; upload_id?: string},
+) {
+  const pageSize = options?.page_size ?? ACTIONS_DEFAULT_PAGE_SIZE
+  const uploadId = options?.upload_id
+
+  return infiniteQueryOptions({
+    queryKey: queryKeys.actions.list({
+      page_size: pageSize,
+      upload_id: uploadId ?? null,
+    }),
+    queryFn: ({pageParam}: {pageParam: string | undefined}) => {
+      return api.get('actions', {
+        params: {
+          page_size: String(pageSize),
+          cursor: pageParam,
+          upload_id: uploadId,
+        },
+      }) as Promise<ActionPage>
+    },
+    getNextPageParam: (lastPage: ActionPage) =>
+      lastPage.next_cursor ?? undefined,
+    initialPageParam: undefined as string | undefined,
+  })
+}
+
+export function getActionLogsOptions(api: Api, instanceId: string) {
   const fallbackLogs = 'Waiting for logs to initialize...'
-  return {
-    queryKey: ['action-instance-logs', instanceId],
+  return queryOptions({
+    queryKey: queryKeys.actionInstanceLogs(instanceId),
     staleTime: 0,
     gcTime: 0,
     retry: false,
@@ -584,7 +646,7 @@ export function getActionLogsQuery(api: Api, instanceId: string) {
         firstLine: Number.isFinite(firstLine) && firstLine > 0 ? firstLine : 1,
       }
     },
-  }
+  })
 }
 
 const ACTION_EVENT_STREAM_CHECK_TIMEOUT_MS = 1500
@@ -618,20 +680,20 @@ export async function checkActionEventStreamAvailability(
   }
 }
 
-export function getActionEventStreamAvailabilityQuery(
+export function getActionEventStreamAvailabilityOptions(
   api: Api,
   instanceId: string,
 ) {
-  return {
-    queryKey: ['action-event-stream-availability', instanceId],
+  return queryOptions({
+    queryKey: queryKeys.actionEventStreamAvailability(instanceId),
     staleTime: 60 * 1000,
     queryFn: () => checkActionEventStreamAvailability(api, instanceId),
-  }
+  })
 }
 
-export function getUserQuery(api: Api, userId: string) {
-  return {
-    queryKey: ['users', userId],
+export function getUserOptions(api: Api, userId: string) {
+  return queryOptions({
+    queryKey: queryKeys.user(userId),
     staleTime: shortStaleTime,
     queryFn: () => {
       return api.graph({
@@ -641,27 +703,27 @@ export function getUserQuery(api: Api, userId: string) {
       })
     },
     select: (data: GraphResponse) => data?.users?.[userId] as UserResponse,
-  }
+  })
 }
 
-export function getPersonalAccessTokensQuery(
+export function getPersonalAccessTokensOptions(
   api: Api,
   search: PersonalAccessTokensSearch = {},
 ) {
-  return {
-    queryKey: ['personal-access-tokens', search],
+  return queryOptions({
+    queryKey: queryKeys.personalAccessTokens.list(search),
     staleTime: 60 * 1000,
     refetchInterval: 60 * 1000,
     queryFn: () =>
       api.get<PersonalAccessTokenListResponse>(
         `auth/pats?${buildPersonalAccessTokensQueryString(search)}`,
       ),
-  }
+  })
 }
 
-export function getGroupQuery(api: Api, groupId: string) {
-  return {
-    queryKey: ['group', groupId],
+export function getGroupOptions(api: Api, groupId: string) {
+  return queryOptions({
+    queryKey: queryKeys.group(groupId),
     staleTime: shortStaleTime,
     queryFn: () => {
       return api.graph({
@@ -672,27 +734,45 @@ export function getGroupQuery(api: Api, groupId: string) {
     },
     select: (data: GraphResponse) =>
       data?.groups?.[groupId] as GraphUserGroupResponse,
-  }
+  })
 }
 
-export function getInfoQuery(api: Api) {
-  return {
-    queryKey: ['info'],
+export function getInfoOptions(api: Api) {
+  return queryOptions({
+    queryKey: queryKeys.info,
     staleTime: 24 * 60 * 60 * 1000,
     queryFn: () => api.get('info') as Promise<InfoModel>,
-  }
+  })
 }
 
-export function getAppsQuery(api: Api) {
-  return {
-    queryKey: ['apps'],
+export function getNorthToolsOptions(api: Api) {
+  return queryOptions({
+    queryKey: queryKeys.northTools,
+    staleTime: 24 * 60 * 60 * 1000, // 24 hours
+    // NOTE: the url must have a trailing slash to avoid redirection which causes
+    // HTTP/HTTPS mixed content issues
+    queryFn: () => api.get('north/') as Promise<{data: Tool[]}>,
+    select: (data: {data: Tool[]}) =>
+      data.data.reduce(
+        (acc, tool) => {
+          acc[tool.name] = tool
+          return acc
+        },
+        {} as Record<string, Tool>,
+      ),
+  })
+}
+
+export function getAppsOptions(api: Api) {
+  return queryOptions({
+    queryKey: queryKeys.apps,
     staleTime: longStaleTime,
     queryFn: () => api.get('apps/entry-points'),
     select: (data: unknown) =>
       Object.fromEntries(
         (data as {data: AppModel[]}).data.map((app) => [app.id, app]),
       ),
-  }
+  })
 }
 
 function appResponseSelectFn(data: unknown) {
@@ -711,26 +791,26 @@ function appResponseSelectFn(data: unknown) {
   }
 }
 
-export function getAppQuery(api: Api, appPath?: string) {
-  return {
-    queryKey: ['app', appPath],
+export function getAppOptions(api: Api, appPath?: string) {
+  return queryOptions({
+    queryKey: queryKeys.app(appPath),
     staleTime: longStaleTime,
     queryFn: () => api.get<AppApiModel>(`apps/entry-points/${appPath}`),
     select: appResponseSelectFn,
-  }
+  })
 }
 
-export function getSearchEntriesQuery(api: Api, search: RequestBody) {
-  return {
-    queryKey: ['search-entries', search],
+export function getSearchEntriesOptions(api: Api, search: RequestBody) {
+  return queryOptions({
+    queryKey: queryKeys.searchEntries(search),
     staleTime: shortStaleTime,
     queryFn: () => api.query(search, {returnRequest: true}),
-  }
+  })
 }
 
-export function getSearchQuantityDefinitionQuery(api: Api, name: string) {
-  return {
-    queryKey: ['search-quantity-definition', name],
+export function getSearchQuantityDefinitionOptions(api: Api, name: string) {
+  return queryOptions({
+    queryKey: queryKeys.searchQuantityDefinition(name),
     staleTime: longStaleTime,
     queryFn: async () => {
       const response = await api.searchQuantities({
@@ -746,10 +826,10 @@ export function getSearchQuantityDefinitionQuery(api: Api, name: string) {
       }
       return new Filter(undefined as never, response[0], undefined as never)
     },
-  }
+  })
 }
 
-export function getDefaultAppQuery(api: Api, projectId: string) {
+export function getDefaultAppOptions(api: Api, projectId: string) {
   const defaultApp = {
     label: 'Project Entries',
     path: 'entries',
@@ -781,11 +861,45 @@ export function getDefaultAppQuery(api: Api, projectId: string) {
     },
   }
 
-  return {
-    queryKey: [defaultApp],
+  return queryOptions({
+    queryKey: queryKeys.defaultApp(projectId),
     staleTime: longStaleTime,
     queryFn: () =>
       api.post('apps/validate', defaultApp as unknown as RequestBody),
     select: appResponseSelectFn,
-  }
+  })
+}
+
+export type ReferenceUploadOption = {
+  label: string
+  uploadId: string
+}
+
+export function getReferenceCreateUploadsOptions(
+  api: Api,
+  currentProjectId?: string,
+) {
+  return queryOptions({
+    // The current project id affects the rendered labels, so it must be part
+    // of the cache key to avoid reusing stale "This upload" annotations.
+    queryKey: queryKeys.referenceCreateUploads(currentProjectId ?? null),
+    staleTime: 30 * 1000,
+    queryFn: async (): Promise<ReferenceUploadOption[]> => {
+      const response = await api.get<
+        ProjectResponse[] | {data?: ProjectResponse[]}
+      >('uploads?is_published=false&page_size=10000')
+      const data = Array.isArray(response)
+        ? response
+        : Array.isArray(response?.data)
+          ? response.data
+          : []
+      return data.map((upload) => ({
+        uploadId: upload.upload_id as string,
+        label:
+          upload.upload_id === currentProjectId
+            ? `${upload.upload_name || upload.upload_id} (This upload)`
+            : (upload.upload_name as string) || (upload.upload_id as string),
+      }))
+    },
+  })
 }

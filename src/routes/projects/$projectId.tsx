@@ -1,18 +1,18 @@
 import {createFileRoute} from '@tanstack/react-router'
 
+import {buildMinimalHead, buildNomadHead, isProduction} from '../-utils'
 import {ApiError} from '../../api/ApiProvider'
-import {getProjectQuery} from '../../api/queries'
+import {getProjectOptions} from '../../api/queries'
 import {UploadResponse, UploadsResponse} from '../../models/graphResponseModels'
 import ProjectPage from '../../pages/project/ProjectPage'
 import {RouterContext} from '../__root'
-import {buildMinimalHead, buildNomadHead, isProduction} from '../-utils'
 
 export const Route = createFileRoute('/projects/$projectId')({
   component: ProjectPage,
   loader: async ({context, params}) => {
     const routerContext = context as RouterContext
     const data = routerContext.queryClient.ensureQueryData(
-      getProjectQuery(routerContext.api, params.projectId),
+      getProjectOptions(routerContext.api, params.projectId),
     )
     const resolvedData = await data
     if (

@@ -1,6 +1,6 @@
 import {createFileRoute} from '@tanstack/react-router'
 
-import {getEntryLogsQuery} from '../../../../../api/queries'
+import {getEntryLogsOptions} from '../../../../../api/queries'
 import EntryLogs from '../../../../../pages/entry/EntryLogs'
 import {RouterContext} from '../../../../__root'
 
@@ -11,7 +11,7 @@ export const Route = createFileRoute(
   loader: async ({context, params}) => {
     const routerContext = context as RouterContext
     return routerContext.queryClient.ensureQueryData(
-      getEntryLogsQuery(routerContext.api, params.entryId),
+      getEntryLogsOptions(routerContext.api, params.entryId),
     )
   },
 })

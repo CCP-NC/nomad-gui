@@ -4,7 +4,8 @@ import {Outlet, useParams, useSearch} from '@tanstack/react-router'
 import {KeyboardEvent, useEffect, useRef, useState} from 'react'
 
 import {useProjectNameEdit} from '../../api/mutations'
-import {getProjectQuery} from '../../api/queries'
+import {getProjectOptions} from '../../api/queries'
+import {queryKeys} from '../../api/queryKeys'
 import useApi from '../../api/useApi'
 import UploadStatus from '../../components/misc/UploadStatus'
 import {
@@ -51,7 +52,7 @@ export default function ProjectPage() {
   })
   const currentFilesPath = filesRouteData?._splat || ''
   const {data} = useSuspenseQuery({
-    ...getProjectQuery(api!, projectId, true),
+    ...getProjectOptions(api!, projectId, true),
   })
 
   const {user} = useAuth()
@@ -115,12 +116,14 @@ export default function ProjectPage() {
       while (active) {
         try {
           const result = await client.fetchQuery({
-            ...getProjectQuery(api, projectId, true),
+            ...getProjectOptions(api, projectId, true),
             // Prevents from getting a cached result
             staleTime: 0,
           })
           const project = result.uploads?.[projectId] as UploadResponse
-          client.invalidateQueries({queryKey: ['project', projectId, 'files']})
+          client.invalidateQueries({
+            queryKey: queryKeys.project.files(projectId),
+          })
           if (project?.process_status !== 'PENDING') break
         } catch {
           break
@@ -144,10 +147,14 @@ export default function ProjectPage() {
     if (process_status === 'SUCCESS') {
       setIsSavingName(false)
       setIsEditingProjectName(false)
-      snackbar.showSnackbar('Project name updated successfully.', {variant: 'success'})
+      snackbar.showSnackbar('Project name updated successfully.', {
+        variant: 'success',
+      })
     } else if (process_status === 'FAILURE' || process_status === 'FAILED') {
       setIsSavingName(false)
-      snackbar.showError(last_status_message || 'Failed to update project name.')
+      snackbar.showError(
+        last_status_message || 'Failed to update project name.',
+      )
     }
   }, [process_status, isSavingName, last_status_message, snackbar])
 

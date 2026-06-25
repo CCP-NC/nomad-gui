@@ -8,7 +8,7 @@ import {
   useState,
 } from 'react'
 
-import {getProjectFilesQuery} from '../../api/queries'
+import {getProjectFilesOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import {
   DirectoryResponse,
@@ -178,7 +178,14 @@ const FilesTreeProvider = ({
   const [expandedItems, setExpandedItems] = useState<string[]>(defaultOpenItems)
   const baseQuery = useMemo(
     () => ({
-      ...getProjectFilesQuery(api!, projectId, path, search, 'full-tree', true),
+      ...getProjectFilesOptions(
+        api!,
+        projectId,
+        path,
+        search,
+        'full-tree',
+        true,
+      ),
       // Overwrite the select function to get the full tree instead of the just the currrent item
       select: (data: GraphResponse) => {
         const files = (data?.uploads?.[projectId] as UploadResponse).files!
@@ -244,7 +251,7 @@ const FilesTreeProvider = ({
       page: number = 1,
       ignoreCache: boolean = false,
     ) => {
-      const query = getProjectFilesQuery(
+      const query = getProjectFilesOptions(
         api,
         projectId,
         folderPath,
@@ -255,7 +262,7 @@ const FilesTreeProvider = ({
         query.staleTime = 0
       }
       const data = await queryClient.fetchQuery(query)
-      const files = query.select(data) as DirectoryResponse
+      const files = query.select!(data) as DirectoryResponse
       const pag = files?.m_response?.pagination
       insertChildren(
         folderPath,

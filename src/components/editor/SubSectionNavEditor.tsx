@@ -4,7 +4,7 @@ import {atom, useAtom} from 'jotai'
 import {useCallback, useContext, useMemo, useState} from 'react'
 
 import {ApiContext} from '../../api/ApiContext'
-import {createArchiveRequest, getArchiveQuery} from '../../api/queries'
+import {createArchiveRequest, fetchArchive} from '../../api/queries'
 import {MSectionRequest} from '../../models/graphRequestModels'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {SubSection as SubSectionDefinition} from '../../utils/metainfo'
@@ -67,7 +67,7 @@ function SubSectionNavComponent({
       ) {
         return
       }
-      await getArchiveQuery(api, entryId, archivePath).queryFn()
+      await fetchArchive(api, entryId, archivePath)
     },
     [api, archive, entryId],
   )

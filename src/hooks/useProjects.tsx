@@ -1,7 +1,7 @@
 import {keepPreviousData, useSuspenseQuery} from '@tanstack/react-query'
 import {useMemo, useState} from 'react'
 
-import {getProjectsQuery} from '../api/queries'
+import {getProjectsOptions} from '../api/queries'
 import useApi from '../api/useApi'
 import {ProjectsSearch} from '../routes/projects'
 import useDebounce from './useDebounce'
@@ -29,7 +29,7 @@ export function useProjects(search: ProjectsSearch, debounceDelay: number) {
   )
 
   return useSuspenseQuery({
-    ...getProjectsQuery(api!, debouncedSearch),
+    ...getProjectsOptions(api!, debouncedSearch),
     // @ts-expect-error Placeholder attribute not found by TS
     placeholderData: keepPreviousData,
   })

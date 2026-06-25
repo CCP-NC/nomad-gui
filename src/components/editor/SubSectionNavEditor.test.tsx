@@ -162,10 +162,9 @@ describe('SubSectionNavEditor', async () => {
   it('fetches subsection archive data when expanding', async () => {
     const archive = mockData({repeats: true})
     vi.spyOn(archive, 'hasDataForRequest').mockReturnValue(false)
-    const queryFn = vi.fn().mockResolvedValue({})
-    vi.spyOn(queries, 'getArchiveQuery').mockReturnValue({
-      queryFn,
-    } as never)
+    const fetchArchiveSpy = vi
+      .spyOn(queries, 'fetchArchive')
+      .mockResolvedValue({} as never)
     const mockApi = {} as Api
 
     await renderWithRouter(
@@ -175,21 +174,20 @@ describe('SubSectionNavEditor', async () => {
     )
     await userEvent.click(screen.getByTestId('ExpandMoreIcon'))
 
-    expect(queries.getArchiveQuery).toHaveBeenCalledWith(
+    expect(queries.fetchArchive).toHaveBeenCalledWith(
       expect.any(Object),
       'entryId',
       'test_subsection',
     )
-    expect(queryFn).toHaveBeenCalledTimes(1)
+    expect(fetchArchiveSpy).toHaveBeenCalledTimes(1)
   })
 
   it('does not fetch subsection archive data when request is already loaded', async () => {
     const archive = mockData({repeats: true})
     vi.spyOn(archive, 'hasRequestBeenMade').mockReturnValue(true)
-    const queryFn = vi.fn().mockResolvedValue({})
-    vi.spyOn(queries, 'getArchiveQuery').mockReturnValue({
-      queryFn,
-    } as never)
+    const fetchArchiveSpy = vi
+      .spyOn(queries, 'fetchArchive')
+      .mockResolvedValue({} as never)
     const mockApi = {} as Api
 
     await renderWithRouter(
@@ -199,17 +197,16 @@ describe('SubSectionNavEditor', async () => {
     )
     await userEvent.click(screen.getByTestId('ExpandMoreIcon'))
 
-    expect(queryFn).not.toHaveBeenCalled()
+    expect(fetchArchiveSpy).not.toHaveBeenCalled()
   })
 
   it('does not fetch subsection archive data when request is covered by local data', async () => {
     const archive = mockData({repeats: true})
     vi.spyOn(archive, 'hasRequestBeenMade').mockReturnValue(false)
     vi.spyOn(archive, 'hasDataForRequest').mockReturnValue(true)
-    const queryFn = vi.fn().mockResolvedValue({})
-    vi.spyOn(queries, 'getArchiveQuery').mockReturnValue({
-      queryFn,
-    } as never)
+    const fetchArchiveSpy = vi
+      .spyOn(queries, 'fetchArchive')
+      .mockResolvedValue({} as never)
     const mockApi = {} as Api
 
     await renderWithRouter(
@@ -219,16 +216,15 @@ describe('SubSectionNavEditor', async () => {
     )
     await userEvent.click(screen.getByTestId('ExpandMoreIcon'))
 
-    expect(queryFn).not.toHaveBeenCalled()
+    expect(fetchArchiveSpy).not.toHaveBeenCalled()
   })
 
   it('does not fetch subsection archive data when collapsing', async () => {
     const archive = mockData({repeats: true})
     vi.spyOn(archive, 'hasDataForRequest').mockReturnValue(false)
-    const queryFn = vi.fn().mockResolvedValue({})
-    vi.spyOn(queries, 'getArchiveQuery').mockReturnValue({
-      queryFn,
-    } as never)
+    const fetchArchiveSpy = vi
+      .spyOn(queries, 'fetchArchive')
+      .mockResolvedValue({} as never)
     const mockApi = {} as Api
 
     await renderWithRouter(
@@ -240,7 +236,7 @@ describe('SubSectionNavEditor', async () => {
     await userEvent.click(toggle)
     await userEvent.click(toggle)
 
-    expect(queryFn).toHaveBeenCalledTimes(1)
+    expect(fetchArchiveSpy).toHaveBeenCalledTimes(1)
   })
 
   it('allows to remove repeating sub section', async () => {

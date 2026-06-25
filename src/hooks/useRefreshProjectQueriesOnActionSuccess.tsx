@@ -1,6 +1,8 @@
 import {useQueryClient} from '@tanstack/react-query'
 import {useEffect, useRef} from 'react'
 
+import {queryKeys} from '../api/queryKeys'
+
 type RefreshableActionStatus = {
   action_instance_id: string
   status?: string
@@ -27,13 +29,16 @@ export default function useRefreshProjectQueriesOnActionSuccess(
       const previousStatus = previousStatuses[action.action_instance_id]
       previousStatuses[action.action_instance_id] = action.status
 
-      if (!action.upload_id || !isSuccessfulActionStatus(action.status)) continue
+      if (!action.upload_id || !isSuccessfulActionStatus(action.status))
+        continue
       if (previousStatus === undefined || previousStatus === action.status) {
         continue
       }
 
-      queryClient.resetQueries({queryKey: ['project', action.upload_id]})
-      queryClient.invalidateQueries({queryKey: ['projects']})
+      queryClient.resetQueries({
+        queryKey: queryKeys.project.detail(action.upload_id),
+      })
+      queryClient.invalidateQueries({queryKey: queryKeys.projects.all})
       break
     }
   }, [actions, enabled, queryClient])

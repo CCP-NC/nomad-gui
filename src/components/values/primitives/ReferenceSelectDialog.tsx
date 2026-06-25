@@ -9,7 +9,7 @@ import {
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {useMemo} from 'react'
 
-import {getAppQuery} from '../../../api/queries'
+import {getAppOptions} from '../../../api/queries'
 import useApi from '../../../api/useApi'
 import {SectionSelectOptions} from '../../navigation/useSelect'
 import {SearchContext} from '../../search/SearchContext'
@@ -42,7 +42,7 @@ export default function ReferenceSelectDialog(
   } = props
 
   const api = useApi()
-  const {data: appConfig} = useSuspenseQuery(getAppQuery(api, 'entries'))
+  const {data: appConfig} = useSuspenseQuery(getAppOptions(api, 'entries'))
 
   const currentUploadId = useMemo(() => {
     const match = initialPath.match(/\/uploads\/([^/]+)\/archive\//)

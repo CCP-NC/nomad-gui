@@ -13,8 +13,8 @@ import {useQuery, useSuspenseQuery} from '@tanstack/react-query'
 import React from 'react'
 
 import {
-  getActionEventStreamAvailabilityQuery,
-  getActionInstanceQuery,
+  getActionEventStreamAvailabilityOptions,
+  getActionInstanceOptions,
   getActionInstanceRefetchInterval,
 } from '../../api/queries'
 import useApi from '../../api/useApi'
@@ -58,7 +58,7 @@ function ActionInstanceData(props: ActionResponse) {
   const updatedAt = new Date(updated_at).toLocaleString()
   const api = useApi()
   const {data: streamAvailable = false} = useQuery({
-    ...getActionEventStreamAvailabilityQuery(api!, action_instance_id),
+    ...getActionEventStreamAvailabilityOptions(api!, action_instance_id),
     enabled: Boolean(action_instance_id),
   })
 
@@ -99,9 +99,7 @@ function ActionInstanceData(props: ActionResponse) {
                   <Box sx={{mt: 1}}>
                     <ActionEventStreamPanel
                       action={props}
-                      actions={
-                        <Chip size='small' label='Action Topic' />
-                      }
+                      actions={<Chip size='small' label='Action Topic' />}
                     />
                   </Box>
                 </>
@@ -130,7 +128,7 @@ export default function ActionInstanceOverview() {
   const api = useApi()
   const {instanceId} = actionInstanceRoute.useParams()
   const {data} = useSuspenseQuery({
-    ...getActionInstanceQuery(api!, instanceId),
+    ...getActionInstanceOptions(api!, instanceId),
     refetchInterval: (query) =>
       getActionInstanceRefetchInterval(
         (query.state.data as ActionResponse | undefined)?.status,

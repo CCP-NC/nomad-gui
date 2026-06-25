@@ -11,7 +11,7 @@ import {useQuery} from '@tanstack/react-query'
 import React, {ReactNode, useEffect, useMemo, useRef, useState} from 'react'
 import {VList, VListHandle} from 'virtua'
 
-import {getActionLogsQuery} from '../../api/queries'
+import {getActionLogsOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import {ArrowUpIcon, KeyboardArrowDownIcon, SearchIcon} from '../misc/icons'
 import {useActionLogStream} from './useActionLogStream'
@@ -80,7 +80,7 @@ export default function ActionLogsStream({
     isPending,
     isRefetching,
   } = useQuery({
-    ...getActionLogsQuery(api!, instanceId),
+    ...getActionLogsOptions(api!, instanceId),
     enabled: !streaming,
   })
 

@@ -1,6 +1,6 @@
 import {createFileRoute} from '@tanstack/react-router'
 
-import {getNORTHQuery} from '../hooks/useTools'
+import {getNorthToolsOptions} from '../api/queries'
 import NorthPage from '../pages/north/NorthPage'
 import {assertAuthentication} from '../routeUtils'
 import {RouterContext} from './__root'
@@ -11,7 +11,7 @@ export const Route = createFileRoute('/north')({
     assertAuthentication(context)
     const routerContext = context as RouterContext
     return routerContext.queryClient.ensureQueryData(
-      getNORTHQuery(routerContext.api),
+      getNorthToolsOptions(routerContext.api),
     )
   },
 })

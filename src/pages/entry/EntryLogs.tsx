@@ -9,7 +9,7 @@ import {
 } from 'material-react-table'
 import {useMemo} from 'react'
 
-import {getEntryLogsQuery} from '../../api/queries'
+import {getEntryLogsOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import JsonViewer from '../../components/fileviewer/JsonViewer'
 import {DownloadIcon, LogIcon} from '../../components/misc/icons'
@@ -154,7 +154,7 @@ function DownloadLogsButton(props: {data: ProcessingLog[]}) {
 export default function EntryLogs() {
   const api = useApi()
   const {entryId} = useParams({strict: false})
-  const {data} = useSuspenseQuery(getEntryLogsQuery(api!, entryId!))
+  const {data} = useSuspenseQuery(getEntryLogsOptions(api!, entryId!))
 
   // TODO: Why is the data possibly undefined here?
   if (!data) return null

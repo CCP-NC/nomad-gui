@@ -1,6 +1,7 @@
 import {useSuspenseInfiniteQuery} from '@tanstack/react-query'
 import {useState} from 'react'
 
+import {getActionsOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import ActionNewButton from '../../components/actions/ActionNewButton'
 import ActionsInstanceTable from '../../components/actions/ActionsInstanceTable'
@@ -8,14 +9,16 @@ import {HistoryIcon} from '../../components/misc/icons'
 import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
-import {PageHeader, PageHeaderValueTitle} from '../../components/page/PageHeader'
-import {getActionsInfiniteQuery} from '../../hooks/useActions'
+import {
+  PageHeader,
+  PageHeaderValueTitle,
+} from '../../components/page/PageHeader'
 import ActionInstancePreviewDrawer from './ActionInstancePreviewDrawer'
 
 function ActionsPage() {
   const api = useApi()
   const {data, fetchNextPage, hasNextPage, isFetchingNextPage} =
-    useSuspenseInfiniteQuery(getActionsInfiniteQuery(api))
+    useSuspenseInfiniteQuery(getActionsOptions(api))
 
   const [selectedActionInstanceId, setSelectedActionInstanceId] = useState<
     string | undefined

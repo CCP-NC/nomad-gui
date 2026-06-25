@@ -3,7 +3,7 @@ import {useSuspenseQuery} from '@tanstack/react-query'
 import {useCallback, useEffect, useState} from 'react'
 
 import {useEditProjectMetadata} from '../../../api/mutations'
-import {getProjectQuery} from '../../../api/queries'
+import {getProjectOptions} from '../../../api/queries'
 import useApi from '../../../api/useApi'
 import {GroupIcon, PersonIcon} from '../../../components/misc/icons'
 import {PageActions} from '../../../components/page/PageActions'
@@ -20,8 +20,9 @@ import {Route as projectRoute} from '../../../routes/projects/$projectId'
 export default function CollaboratorsSubpage() {
   const api = useApi()
   const {projectId} = projectRoute.useParams()
-  const {mutateAsync: editProjectMetadata, isPending: loading} = useEditProjectMetadata()
-  const {data} = useSuspenseQuery(getProjectQuery(api!, projectId))
+  const {mutateAsync: editProjectMetadata, isPending: loading} =
+    useEditProjectMetadata()
+  const {data} = useSuspenseQuery(getProjectOptions(api!, projectId))
   const isSaving = loading || data.process_status === 'PENDING'
   const [openUserDialog, setOpenUserDialog] = useState(false)
   const [openGroupDialog, setOpenGroupDialog] = useState(false)
@@ -185,7 +186,9 @@ export default function CollaboratorsSubpage() {
                 color='primary'
                 disabled={isSaving}
                 startIcon={
-                  isSaving ? <CircularProgress color='inherit' size={20} /> : null
+                  isSaving ? (
+                    <CircularProgress color='inherit' size={20} />
+                  ) : null
                 }
               >
                 {isSaving ? 'Saving...' : 'Save'}

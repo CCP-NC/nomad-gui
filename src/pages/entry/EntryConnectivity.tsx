@@ -1,14 +1,14 @@
 import {Alert, Card, CardContent} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {
-  createMRTColumnHelper,
   MRT_ShowHideColumnsButton,
   MaterialReactTable,
+  createMRTColumnHelper,
   useMaterialReactTable,
 } from 'material-react-table'
 import {useMemo} from 'react'
 
-import {getEntryReferencesQuery} from '../../api/queries'
+import {getEntryReferencesOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import {CardHeader} from '../../components/cards/CardHeader'
 import {PolylineIcon} from '../../components/misc/icons'
@@ -49,7 +49,10 @@ function ReferencesCard({
 }) {
   const buildRowNavigation = useRowNavigation()
   const defaultMRTOptions = getDefaultMRTOptions<ReferenceEntry>()
-  const columnHelper = useMemo(() => createMRTColumnHelper<ReferenceEntry>(), [])
+  const columnHelper = useMemo(
+    () => createMRTColumnHelper<ReferenceEntry>(),
+    [],
+  )
 
   const columns = useMemo(
     () => [
@@ -63,12 +66,16 @@ function ReferencesCard({
       columnHelper.accessor('entry_type', {
         header: 'Entry Type',
         grow: 1,
-        Cell: ({cell}) => <Text value={cell.getValue<string>() || '-'} fullWidth />,
+        Cell: ({cell}) => (
+          <Text value={cell.getValue<string>() || '-'} fullWidth />
+        ),
       }),
       columnHelper.accessor('mainfile', {
         header: 'Mainfile',
         grow: 1,
-        Cell: ({cell}) => <Text value={cell.getValue<string>() || '-'} fullWidth />,
+        Cell: ({cell}) => (
+          <Text value={cell.getValue<string>() || '-'} fullWidth />
+        ),
       }),
     ],
     [columnHelper],
@@ -145,15 +152,15 @@ export default function EntryConnectivity() {
   const isEntityEntry = useMemo(() => getIsEntityEntry(index), [index])
 
   const {data: referencingEntries} = useSuspenseQuery(
-    getEntryReferencesQuery(api, entryId, {targetEntryIds}),
+    getEntryReferencesOptions(api, entryId, {targetEntryIds}),
   )
 
   const {data: referencedByEntries} = useSuspenseQuery(
-    getEntryReferencesQuery(api, entryId),
+    getEntryReferencesOptions(api, entryId),
   )
 
   const {data: sampleHistoryEntries} = useSuspenseQuery(
-    getEntryReferencesQuery(api, entryId, {
+    getEntryReferencesOptions(api, entryId, {
       mode: 'sample-history',
       enabled: isEntityEntry,
     }),

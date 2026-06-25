@@ -3,11 +3,14 @@ import {useSuspenseQuery} from '@tanstack/react-query'
 import {useCallback, useState} from 'react'
 
 import {useGroupEdit} from '../../api/mutations'
-import {getGroupQuery} from '../../api/queries'
+import {getGroupOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import Page from '../../components/page/Page'
 import {PageContent} from '../../components/page/PageContent'
-import {PageHeader, PageHeaderValueTitle} from '../../components/page/PageHeader'
+import {
+  PageHeader,
+  PageHeaderValueTitle,
+} from '../../components/page/PageHeader'
 import {useSnackbar} from '../../components/snackbar/useSnackbar'
 import useAuth from '../../hooks/useAuth'
 import {
@@ -22,7 +25,7 @@ export default function GroupPage() {
   const {user} = useAuth()
   const {showError} = useSnackbar()
   const {groupId} = groupRoute.useParams()
-  const {data} = useSuspenseQuery(getGroupQuery(api!, groupId))
+  const {data} = useSuspenseQuery(getGroupOptions(api!, groupId))
   const member = data?.members_info?.find((m) => m.user_id == user?.profile.sub)
   const editable = ['owner', 'maintainer'].includes(member?.role ?? '')
   const [isEditMode, setIsEditMode] = useState(false)

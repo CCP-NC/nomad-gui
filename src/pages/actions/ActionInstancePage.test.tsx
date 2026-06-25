@@ -25,7 +25,7 @@ vi.mock('../../api/useApi', () => ({
 }))
 
 vi.mock('../../api/queries', () => ({
-  getActionInstanceQuery: () => ({
+  getActionInstanceOptions: () => ({
     queryKey: ['action-instance', 'instance-1'],
     queryFn: vi.fn(),
   }),

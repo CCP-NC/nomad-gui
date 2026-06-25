@@ -1,0 +1,119 @@
+import type {GroupsSearch} from '../routes/groups'
+import type {ProjectsSearch} from '../routes/projects'
+import type {ProjectFilesSearch} from '../routes/projects/$projectId/files/$'
+import type {RequestBody} from './ApiContext'
+import type {PersonalAccessTokensSearch} from './queries'
+
+/**
+ * Centralized registry of TanStack Query keys.
+ *
+ * This is the single source of truth for every query key used in the app, so
+ * that the query definitions in `queries.ts` and the cache operations in
+ * `mutations.ts` (and inline `invalidateQueries`/`refetchQueries` calls) cannot
+ * drift apart.
+ *
+ * Conventions:
+ * - Functions return `as const` tuples so the resulting key types are precise.
+ * - Resources that are invalidated by prefix (TanStack matches keys by array
+ *   prefix) expose both a prefix accessor (e.g. `project.detail(id)`) and the
+ *   more specific full-key accessors that build on it.
+ */
+export const queryKeys = {
+  // entries
+  entry: (entryId: string) => ['entry', entryId] as const,
+  entryLogs: (entryId: string) => ['logs', entryId] as const,
+  entryReferences: {
+    disabled: (mode: string, entryId: string) =>
+      ['entry-references', mode, entryId, 'disabled'] as const,
+    referencing: (entryId: string, targetEntryIds: string[]) =>
+      ['entry-references-referencing', entryId, targetEntryIds] as const,
+    sampleHistory: (entryId: string) =>
+      ['entry-references-sample-history', entryId] as const,
+    referencedBy: (entryId: string) =>
+      ['entry-references-referenced-by', entryId] as const,
+  },
+
+  // projects — note the list root ('projects') and detail root ('project')
+  // intentionally differ, mirroring the existing key shapes.
+  projects: {
+    all: ['projects'] as const,
+    list: (search: ProjectsSearch) => ['projects', search] as const,
+  },
+  project: {
+    detail: (projectId: string) => ['project', projectId] as const,
+    files: (projectId: string) => ['project', projectId, 'files'] as const,
+    filesPath: (projectId: string, path: string) =>
+      ['project', projectId, 'files', path] as const,
+    file: (
+      projectId: string,
+      path: string,
+      search: ProjectFilesSearch,
+      mode: 'full-tree' | 'only-current-path',
+    ) => ['project', projectId, 'files', path, search, mode] as const,
+  },
+
+  // archive
+  archive: {
+    entry: (entryId: string) => ['archive', entryId] as const,
+    detail: (entryId: string, path?: string) =>
+      ['archive', entryId, path] as const,
+    byRequired: (entryId: string, required: Record<string, unknown>) =>
+      ['archive', entryId, 'required', required] as const,
+  },
+
+  // groups
+  groups: {
+    all: ['groups'] as const,
+    list: (search: GroupsSearch) => ['groups', search] as const,
+  },
+  group: (groupId: string) => ['group', groupId] as const,
+
+  // actions
+  actionSchemas: ['action-schema'] as const,
+  actions: {
+    all: ['action-response'] as const,
+    list: (options: {page_size: number; upload_id: string | null}) =>
+      ['action-response', options] as const,
+  },
+  actionInstance: (instanceId: string) =>
+    ['action-instance', instanceId] as const,
+  actionInstanceLogs: (instanceId: string) =>
+    ['action-instance-logs', instanceId] as const,
+  actionEventStreamAvailability: (instanceId: string) =>
+    ['action-event-stream-availability', instanceId] as const,
+
+  // users / tokens
+  user: (userId: string) => ['users', userId] as const,
+  personalAccessTokens: {
+    all: ['personal-access-tokens'] as const,
+    list: (search: PersonalAccessTokensSearch) =>
+      ['personal-access-tokens', search] as const,
+  },
+
+  // singletons / misc
+  info: ['info'] as const,
+  apps: ['apps'] as const,
+  app: (appPath?: string) => ['app', appPath] as const,
+  defaultApp: (projectId: string) => ['app', 'default', projectId] as const,
+  northTools: ['north-tools'] as const,
+
+  // search
+  searchEntries: (search: RequestBody) => ['search-entries', search] as const,
+  searchQuantityDefinition: (name: string) =>
+    ['search-quantity-definition', name] as const,
+
+  // references
+  referenceCreateUploads: (projectId: string | null) =>
+    ['reference-create-uploads', projectId] as const,
+  referenceSelectSections: (
+    entryId: string | null,
+    baseQualifiedName: string | null,
+    sectionDefinition: string | null,
+  ) =>
+    [
+      'reference-select-sections',
+      entryId,
+      baseQualifiedName,
+      sectionDefinition,
+    ] as const,
+} as const

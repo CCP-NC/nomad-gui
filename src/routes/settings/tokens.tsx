@@ -2,7 +2,7 @@ import {createFileRoute} from '@tanstack/react-router'
 
 import {
   PersonalAccessTokensSearch,
-  getPersonalAccessTokensQuery,
+  getPersonalAccessTokensOptions,
 } from '../../api/queries'
 import {defaultPagination} from '../../components/routing/usePagination'
 import TokensSubpage from '../../pages/settings/TokensSubpage'
@@ -38,12 +38,12 @@ export const Route = createFileRoute('/settings/tokens')({
     const hasActiveSearch = Boolean(deps.search?.trim())
     return Promise.all([
       routerContext.queryClient.ensureQueryData(
-        getPersonalAccessTokensQuery(routerContext.api, deps),
+        getPersonalAccessTokensOptions(routerContext.api, deps),
       ),
       ...(!hasActiveSearch
         ? personalAccessTokenSummaryFilters.map((summaryFilter) =>
             routerContext.queryClient.ensureQueryData(
-              getPersonalAccessTokensQuery(routerContext.api, {
+              getPersonalAccessTokensOptions(routerContext.api, {
                 ...deps,
                 page: 1,
                 summaryFilter,

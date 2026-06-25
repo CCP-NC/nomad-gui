@@ -3,7 +3,7 @@ import {Box} from '@mui/system'
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {Link} from '@tanstack/react-router'
 
-import {getProjectFilesQuery, getProjectQuery} from '../../api/queries'
+import {getProjectFilesOptions, getProjectOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import {useCreateEntryDialog} from '../../components/archive/useCreateEntryDialog'
 import FilePreview from '../../components/fileviewer/FilePreview'
@@ -82,9 +82,9 @@ function ProjectFilesInner() {
   const path = _splat || ''
   const search = projectFilesRoute.useSearch()
   const {data: files} = useSuspenseQuery(
-    getProjectFilesQuery(api!, projectId, path, search, 'full-tree'),
+    getProjectFilesOptions(api!, projectId, path, search, 'full-tree'),
   )
-  const {data: project} = useSuspenseQuery(getProjectQuery(api!, projectId))
+  const {data: project} = useSuspenseQuery(getProjectOptions(api!, projectId))
   const type = files?.m_is
   const entityType = type === 'File' ? 'file' : 'folder'
   const {canWrite} = getPermissions(user, userGroups, project)

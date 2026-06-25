@@ -2,6 +2,7 @@ import {useQueryClient} from '@tanstack/react-query'
 import {useCallback, useContext} from 'react'
 
 import {ApiContext} from '../../api/ApiContext'
+import {queryKeys} from '../../api/queryKeys'
 import useEntry from '../../pages/entry/EntryContext'
 import useArchive from '../archive/useArchive'
 import {serializeArchiveForBackend} from '../archive/utils'
@@ -91,7 +92,7 @@ export function useActionEditQuantitySave() {
       // We use refetchQueries on the root archive key to ensure standard
       // React Query reactivity and components re-rendering.
       await queryClient.refetchQueries({
-        queryKey: ['archive', archive.entry.entry_id],
+        queryKey: queryKeys.archive.entry(archive.entry.entry_id),
       })
     } catch (error) {
       showError(error)

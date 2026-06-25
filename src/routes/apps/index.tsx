@@ -1,9 +1,9 @@
 import {createFileRoute} from '@tanstack/react-router'
 
-import {getAppsQuery} from '../../api/queries'
+import {buildMinimalHead, buildNomadHead, isProduction} from '../-utils'
+import {getAppsOptions} from '../../api/queries'
 import AppsPage from '../../pages/apps/AppsPage'
 import {RouterContext} from '../__root'
-import {buildMinimalHead, buildNomadHead, isProduction} from '../-utils'
 
 const title = 'NOMAD Apps'
 
@@ -18,7 +18,7 @@ export const Route = createFileRoute('/apps/')({
   loader: async ({context}) => {
     const routerContext = context as RouterContext
     return routerContext.queryClient.ensureQueryData(
-      getAppsQuery(routerContext.api),
+      getAppsOptions(routerContext.api),
     )
   },
   head: () => {

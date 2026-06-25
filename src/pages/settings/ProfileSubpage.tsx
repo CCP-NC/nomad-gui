@@ -1,7 +1,7 @@
 import {Button} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 
-import {getUserQuery} from '../../api/queries'
+import {getUserOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import UserCard from '../../components/cards/UserCard'
 import {ProfileIcon} from '../../components/misc/icons'
@@ -11,7 +11,7 @@ import useAuth from '../../hooks/useAuth'
 export default function ProfileSubpage() {
   const api = useApi()
   const {isAuthenticated, settings} = useAuth()
-  const {data} = useSuspenseQuery(getUserQuery(api!, 'me'))
+  const {data} = useSuspenseQuery(getUserOptions(api!, 'me'))
 
   const profileEditLink = isAuthenticated && (
     <Button
