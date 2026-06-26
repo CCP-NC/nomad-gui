@@ -1,5 +1,4 @@
 import {
-  Alert,
   Button,
   Dialog,
   DialogActions,
@@ -10,6 +9,7 @@ import {
 
 import CodeBlock from '../misc/CodeBlock'
 import {CopyIcon} from '../misc/icons'
+import {WarningListBox} from '../WarningListBox'
 
 /**
  * The dialog for copying PAT (only shown once).
@@ -34,10 +34,11 @@ export default function TokenSecretDialog({
       <DialogTitle>{title}</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{pt: 1}}>
-          <Alert severity='warning'>
-            This token is only shown once. Copy it now before closing this
-            dialog.
-          </Alert>
+          <WarningListBox
+            texts={[
+              'This token is only shown once. Copy it now before closing this dialog.',
+            ]}
+          />
           <CodeBlock
             code={rawToken}
             preSx={{whiteSpace: 'pre-wrap', wordBreak: 'break-all'}}

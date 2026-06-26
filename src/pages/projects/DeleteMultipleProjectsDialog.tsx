@@ -1,5 +1,4 @@
 import {
-  Alert,
   Button,
   CircularProgress,
   Dialog,
@@ -12,6 +11,7 @@ import {
 import {useState} from 'react'
 
 import {useDeleteProject} from '../../api/mutations'
+import {WarningListBox} from '../../components/WarningListBox'
 import {useSnackbar} from '../../components/snackbar/useSnackbar'
 import {UploadResponse} from '../../models/graphResponseModels'
 
@@ -79,9 +79,7 @@ const DeleteMultipleProjectsDialog = ({
                 You have selected {rowsToDelete.length} {label}. Are you sure
                 you want to delete the selected {label}?
               </DialogContentText>
-              <Alert severity='warning' sx={{marginBottom: 2}}>
-                This action can not be undone
-              </Alert>
+              <WarningListBox texts={['This action can not be undone']} />
             </DialogContent>
             <DialogActions>
               <Button
@@ -95,7 +93,7 @@ const DeleteMultipleProjectsDialog = ({
                 onClick={handleDelete}
                 data-testid='delete-elements-button'
               >
-                Delete anyway {rowsToDelete.length} {label}
+                Delete {rowsToDelete.length} {label} anyway
               </Button>
             </DialogActions>
           </Dialog>
@@ -121,4 +119,3 @@ const DeleteMultipleProjectsDialog = ({
 }
 
 export default DeleteMultipleProjectsDialog
-

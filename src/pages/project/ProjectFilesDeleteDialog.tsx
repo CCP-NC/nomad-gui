@@ -1,5 +1,4 @@
 import {
-  Alert,
   Button,
   CircularProgress,
   Dialog,
@@ -15,6 +14,7 @@ import {useState} from 'react'
 import {useDeleteFile} from '../../api/mutations'
 import useApi from '../../api/useApi'
 import {getRawFileUrl} from '../../components/routing/utils'
+import {WarningListBox} from '../../components/WarningListBox'
 import {UploadResponse} from '../../models/graphResponseModels'
 import {DirectoryResponseWithName, FileResponseWithName} from './ProjectFiles'
 import ProjectFilesEntryActionPreview from './ProjectFilesEntryActionPreview'
@@ -113,12 +113,11 @@ const ProjectFilesDeleteDialog = ({
                 sure you want to delete the selected {entriesLabel}?
               </DialogContentText>
               {isDeletingFolders && (
-                <Alert severity='warning' sx={{marginBottom: 2}}>
-                  The selected folder(s) may contain entries referenced by other
-                  projects. Because the system cannot determine cross-project
-                  dependencies inside folders, any broken or affected entries
-                  won’t appear in the list below. Proceed with caution.
-                </Alert>
+                <WarningListBox
+                  texts={[
+                    'The selected folder(s) may contain entries referenced by other projects. Because the system cannot determine cross-project dependencies inside folders, any broken or affected entries won’t appear in the list below. Proceed with caution.',
+                  ]}
+                />
               )}
               <ProjectFilesEntryActionPreview
                 title='Entries being deleted'
@@ -145,7 +144,7 @@ const ProjectFilesDeleteDialog = ({
                 onClick={handleDelete}
                 data-testid='delete-elements-button'
               >
-                Delete anyway {rowsToDelete.length} {entriesLabel}
+                Delete {rowsToDelete.length} {entriesLabel} anyway
               </Button>
             </DialogActions>
           </Dialog>

@@ -64,13 +64,13 @@ describe('DeleteMultipleProjectsDialog', () => {
       {
         rowsToDelete: mockRows,
         text: /you have selected 2 projects/i,
-        button: /delete anyway 2 projects/i,
+        button: /delete 2 projects anyway/i,
         description: 'plural label when multiple rows are provided',
       },
       {
         rowsToDelete: singleRow,
         text: /you have selected 1 project/i,
-        button: /delete anyway 1 project/i,
+        button: /delete 1 project anyway/i,
         description: 'singular label when a single row is provided',
       },
     ])('uses $description', ({rowsToDelete, text, button}) => {
