@@ -16,7 +16,7 @@ import useLocalState from '../../../hooks/useLocalState'
 import * as units from '../../units/units'
 import Unit from '../utils/UnitSelectNumeral'
 import useProps from '../utils/useProps'
-import PrimitiveProps from './PrimitiveProps'
+import PrimitiveProps, {DynamicPrimitiveProps} from './PrimitiveProps'
 import {TextProps} from './Text'
 import useLatest from '../../../hooks/useLatest'
 
@@ -31,6 +31,10 @@ export type SliderProps = {
   valueLabelFormat?: (value: number) => string
 } & PrimitiveProps<number | undefined> &
   Omit<TextProps, 'value' | 'onChange' | 'onSubmit' | 'onInputChange'>
+
+export type DynamicSliderProps = DynamicPrimitiveProps &
+  Pick<SliderProps, 'min' | 'max' | 'step'> &
+  Pick<PrimitiveProps, 'unit' | 'displayUnit'>
 
 const formatNumber = (value: number): string => {
   const absValue = Math.abs(value)

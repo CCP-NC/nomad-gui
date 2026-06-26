@@ -50,6 +50,7 @@ import RichText, {DynamicRichTextProps} from '../primitives/RichText'
 import SectionReference, {
   DynamicSectionReferenceProps,
 } from '../primitives/SectionReference'
+import Slider, {DynamicSliderProps} from '../primitives/Slider'
 import Text, {DynamicTextProps} from '../primitives/Text'
 
 // TODO: QueryEditQuantity
@@ -60,6 +61,7 @@ export type ELNComponent =
   | 'URLEditQuantity'
   | 'EnumEditQuantity'
   | 'RadioEnumEditQuantity'
+  | 'SliderEditQuantity'
   | 'FileEditQuantity'
   | 'BoolEditQuantity'
   | 'NumberEditQuantity'
@@ -327,6 +329,16 @@ const elnComponentMapping: Record<
       ...props,
     },
   }),
+  SliderEditQuantity: (_type, props) => {
+    const {minValue, maxValue, ...rest} = props ?? {}
+    return {
+      Slider: {
+        min: Number(minValue ?? 0),
+        max: Number(maxValue ?? 100),
+        ...rest,
+      },
+    }
+  },
   BoolEditQuantity: (_, props) => {
     if (props?.variant === 'checkbox') {
       return {Boolean: {variant: 'checkbox'}}
@@ -339,12 +351,16 @@ const elnComponentMapping: Record<
   }),
   DateEditQuantity: (_, props) => ({Datetime: {variant: 'datetime', ...props}}),
   TimeEditQuantity: (_, props) => ({Datetime: {variant: 'datetime', ...props}}),
-  AuthorEditQuantity: (type, props) => ({
-    Author: {
-      layout: type?.type_kind === 'Author' ? 'Author' : 'User',
-      ...props,
-    },
-  }),
+  AuthorEditQuantity: (type, props) => {
+    const asReference = type?.type_kind === 'reference'
+    return {
+      Author: {
+        layout: type?.type_kind === 'Author' ? 'Author' : 'User',
+        ...(asReference ? {asReference: true} : {}),
+        ...props,
+      },
+    }
+  },
   AutocompleteEditQuantity: (type, props) => ({
     Autocomplete: {
       values: (type?.type_kind === 'enum' ? type.type_data : []) as string[],
@@ -596,6 +612,7 @@ const primitiveComponents = {
   Boolean,
   EnumRadio,
   EnumSelect,
+  Slider,
   Datetime,
   RelativeTime,
   Id,
@@ -638,6 +655,7 @@ export type Primitives = Partial<{
   Boolean: DynamicBooleanProps & DynamicValueProps
   EnumRadio: DynamicEnumProps & DynamicValueProps
   EnumSelect: DynamicEnumSelectProps & DynamicValueProps
+  Slider: DynamicSliderProps & DynamicValueProps
   RichText: DynamicRichTextProps & DynamicValueProps
   Id: DynamicIdProps & DynamicValueProps
   Datetime: DynamicDatetimeProps & DynamicValueProps

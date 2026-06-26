@@ -24,7 +24,7 @@ export type AuthorData = {
 /**
  * Props for the Author component, extending primitive props for editing and display.
  */
-export type AuthorProps = PrimitiveProps<AuthorData | undefined> &
+export type AuthorProps = PrimitiveProps<AuthorData | string | undefined> &
   ControlProps & {
     /**
      * The delay (in milliseconds) before triggering a submission action after the user stops typing.
@@ -41,6 +41,13 @@ export type AuthorProps = PrimitiveProps<AuthorData | undefined> &
      * By default, it is set to show the 'Author' layout.
      */
     layout?: 'User' | 'Author'
+    /**
+     * When true, the quantity is a reference to a `User`/`Author`
+     * section (served as `type_kind: 'reference'`). In that case the value is
+     * persisted as the selected user's `user_id` **reference string** rather
+     * than an inline object
+     */
+    asReference?: boolean
   }
 
 /**
@@ -49,7 +56,7 @@ export type AuthorProps = PrimitiveProps<AuthorData | undefined> &
  */
 export default function Author(props: AuthorProps) {
   const {
-    value,
+    value: rawValue,
     onChange,
     error,
     onError,
@@ -59,8 +66,14 @@ export default function Author(props: AuthorProps) {
     fullWidth,
     label,
     layout = 'Author',
+    asReference,
     submitOnTypingDelay = 700,
   } = useProps<AuthorProps>(props)
+
+  const value: AuthorData | undefined = useMemo(
+    () => (typeof rawValue === 'string' ? {user_id: rawValue} : rawValue),
+    [rawValue],
+  )
 
   const showEdit = edit ?? editable ?? false
   const userOnly = layout === 'User'
@@ -138,7 +151,7 @@ export default function Author(props: AuthorProps) {
             affiliation_address: selected.affiliation_address,
             email: undefined,
           }
-          onChange?.(newAuthorData)
+          onChange?.(asReference ? selected.user_id : newAuthorData)
           setSelectedUser(selected)
           setLastFetchedUserId(selected.user_id)
         } else {
@@ -153,7 +166,7 @@ export default function Author(props: AuthorProps) {
       }
       setQuery('')
     },
-    [onChange, suggestions, formatUserOption, setQuery],
+    [onChange, suggestions, formatUserOption, setQuery, asReference],
   )
 
   const handleAutocompleteInputChange = useCallback(
