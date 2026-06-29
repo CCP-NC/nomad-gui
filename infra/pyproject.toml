@@ -11,13 +11,12 @@ authors = [
 dynamic = ["version"]
 requires-python = ">=3.10"
 dependencies = [
-  "click>=8.3.2",
-  "filelock>=3.20.3",
-  "fastapi>=0.136.0",
+  "click",
+  "filelock",
+  "fastapi",
   "nomad-lab[parsing,infrastructure]>=1.4.1",
-  "numpy>=2.2.6",
-  "plotly>=5.24.1",
-  "starlette>=1.0.0",
+  "plotly",
+  "starlette",
 ]
 
 [project.urls]
