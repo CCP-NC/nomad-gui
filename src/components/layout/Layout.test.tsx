@@ -1,8 +1,10 @@
 import {fireEvent, render, screen} from '@testing-library/react'
+import {useEffect} from 'react'
 import {vi} from 'vitest'
 
-import {Layout} from './Layout'
+import {Item, Layout} from './Layout'
 import {Text} from './TextItem'
+import useLayoutProps from './useLayoutProps'
 
 describe('Layout', () => {
   it('renders a layout with TextItem', () => {
@@ -38,5 +40,39 @@ describe('Layout', () => {
     fireEvent.click(screen.getByText(/Unknown layout type/))
     expect(screen.queryByText(/Unknown layout type/)).not.toBeInTheDocument()
     expect(screen.getByText('test_content')).toBeInTheDocument()
+  })
+
+  describe('Item registerHeaderAction', () => {
+    function HeaderActionInjector({action}: {action: React.ReactNode}) {
+      const {registerHeaderAction} = useLayoutProps()
+      useEffect(() => {
+        registerHeaderAction?.(action)
+      }, [registerHeaderAction, action])
+      return null
+    }
+
+    it('lets a child inject an action into its card header', () => {
+      render(
+        <Item layout={{type: 'text', title: 'Data'} as Text} loading={false}>
+          <HeaderActionInjector action={<button>my-action</button>} />
+        </Item>,
+      )
+
+      expect(screen.getByText('Data')).toBeInTheDocument()
+      expect(
+        screen.getByRole('button', {name: 'my-action'}),
+      ).toBeInTheDocument()
+    })
+
+    it('does not render a header action when none is registered', () => {
+      render(
+        <Item layout={{type: 'text', title: 'Data'} as Text} loading={false}>
+          <span>child</span>
+        </Item>,
+      )
+
+      expect(screen.getByText('Data')).toBeInTheDocument()
+      expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    })
   })
 })

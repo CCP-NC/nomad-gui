@@ -178,6 +178,7 @@ export function Item({
   const [expanded, setExpanded] = useState(
     !collapsedChildren || expandedByDefault || false,
   )
+  const [headerAction, setHeaderAction] = useState<React.ReactNode>(null)
   const breakpointProps = {
     xs: layout.xs || 12,
     sm: layout.sm,
@@ -192,6 +193,9 @@ export function Item({
 
   const actions = useMemo(() => {
     const actions: React.ReactNode[] = []
+    if (headerAction) {
+      actions.push(<Box key='header-action'>{headerAction}</Box>)
+    }
     if (collapsedChildren) {
       actions.push(
         <ExpandMore
@@ -203,7 +207,7 @@ export function Item({
       )
     }
     return actions
-  }, [collapsedChildren, handleExpand, expanded])
+  }, [collapsedChildren, handleExpand, expanded, headerAction])
 
   const height = layout.type === 'quantity' ? '48px' : '100%'
   const content =
@@ -221,7 +225,9 @@ export function Item({
 
   return (
     <Grid sx={{flexGrow: 1}} size={breakpointProps} {...gridProps}>
-      <layoutPropsContext.Provider value={{}}>
+      <layoutPropsContext.Provider
+        value={{registerHeaderAction: setHeaderAction}}
+      >
         <MUICard
           sx={{
             ...sx,

@@ -2,6 +2,11 @@ import React from 'react'
 
 type LayoutPropsContextValue = {
   action?: React.ReactNode
+  /**
+   * Allows a descendant (e.g. the section content) to inject an action into its
+   * enclosing card header. Pass `null` to clear it.
+   */
+  registerHeaderAction?: (action: React.ReactNode) => void
 }
 
 /**

@@ -1,9 +1,11 @@
-import {render, screen, waitFor} from '@testing-library/react'
+import {fireEvent, render, screen, waitFor} from '@testing-library/react'
 import {describe, expect, it, vi} from 'vitest'
 
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {Property, Section} from '../../utils/metainfo'
+import {Item} from '../layout/Layout'
 import {ArchiveProperty, useArchiveProperty} from '../archive/useArchive'
+import {SchemaDrawerProvider} from './SchemaDrawerContext'
 import SubSectionValue, {SectionProps} from './SubSectionValue'
 import {addDefinitions} from './archive.helper'
 
@@ -16,12 +18,7 @@ vi.mock('../archive/useSubSectionPath', async (importOriginal) => ({
   default: vi.fn((property: string) => property),
 }))
 
-const renderSubSectionValue = (
-  data: MSectionResponse,
-  props: Partial<SectionProps> = {},
-) => {
-  const dataWithDefs = data.m_def ? data : addDefinitions(data)
-
+const mockArchiveProperty = (dataWithDefs: MSectionResponse) => {
   vi.mocked(useArchiveProperty).mockImplementation((path: string) => {
     const property = path.split('/').pop() as string
     const definition = (dataWithDefs.m_def as Section).all_properties[property]
@@ -35,6 +32,15 @@ const renderSubSectionValue = (
       path,
     } as unknown as ArchiveProperty<unknown, Property>
   })
+}
+
+const renderSubSectionValue = (
+  data: MSectionResponse,
+  props: Partial<SectionProps> = {},
+) => {
+  const dataWithDefs = data.m_def ? data : addDefinitions(data)
+
+  mockArchiveProperty(dataWithDefs)
 
   return render(
     <SubSectionValue
@@ -450,6 +456,56 @@ describe('SubSectionValue', () => {
           expect(screen.queryByText('Value1')).toBeInTheDocument()
         })
       })
+    })
+  })
+
+  describe('Section schema button', () => {
+    const renderInCard = (data: MSectionResponse) => {
+      const dataWithDefs = addDefinitions(data)
+      // The drawer's Annotations compartment renders a JSON viewer that needs
+      // window.matchMedia (unavailable in jsdom); the empty default annotations
+      // are irrelevant to this test, so drop them.
+      delete (dataWithDefs.m_def as Section).m_annotations
+      mockArchiveProperty(dataWithDefs)
+      return render(
+        <SchemaDrawerProvider>
+          <Item layout={{type: 'sub_section', title: 'Data'} as never} loading={false}>
+            <SubSectionValue
+              definition={dataWithDefs.m_def as Section}
+              value={dataWithDefs}
+              path='test_path'
+              editable={true}
+              writable={true}
+            />
+          </Item>
+        </SchemaDrawerProvider>,
+      )
+    }
+
+    it('injects a schema button into the enclosing card header and opens the drawer', async () => {
+      renderInCard({value1: 'val1'})
+
+      const button = await screen.findByRole('button', {
+        name: 'View section schema',
+      })
+      expect(button).toBeInTheDocument()
+
+      fireEvent.click(button)
+
+      // The drawer renders the section's schema details once opened.
+      expect(await screen.findByText('Schema')).toBeInTheDocument()
+    })
+
+    it('does not render a schema button without a SchemaDrawerProvider', async () => {
+      const data = {value1: 'val1'}
+      renderSubSectionValue(data)
+
+      await waitFor(() => {
+        expect(screen.getByText('Value1')).toBeInTheDocument()
+      })
+      expect(
+        screen.queryByRole('button', {name: 'View section schema'}),
+      ).not.toBeInTheDocument()
     })
   })
 })

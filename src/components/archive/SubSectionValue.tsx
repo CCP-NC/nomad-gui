@@ -1,6 +1,6 @@
 import {Box, Divider, IconButton, Tooltip, Typography} from '@mui/material'
 import {isNil} from 'lodash-es'
-import {useMemo} from 'react'
+import {useEffect, useMemo} from 'react'
 
 import {getOptions} from '../../legacy/utils'
 import {MSectionResponse} from '../../models/graphResponseModels'
@@ -14,6 +14,7 @@ import {getPropertyLabel} from '../editor/PropertyEditor'
 import QuantityEditor from '../editor/QuantityEditor'
 import SubSectionNavEditor from '../editor/SubSectionNavEditor'
 import {LayoutItem} from '../layout/Layout'
+import useLayoutProps from '../layout/useLayoutProps'
 import ErrorBoundary from '../misc/ErrorBoundary'
 import {SchemaIcon} from '../misc/icons'
 import PlotSectionFigure from '../plot/PlotSectionFigure'
@@ -138,6 +139,31 @@ export default function SubSectionValue({
   technicalView = false,
 }: SectionProps) {
   const missingSection = isNil(value)
+  const schemaDrawer = useSchemaDrawer()
+  const {registerHeaderAction} = useLayoutProps()
+
+  // When rendered inside a layout card (e.g. the "Data" card on the overview
+  // page), inject a schema info button into that card's header. No-op on pages
+  // without a layout card, such as the archive browser.
+  useEffect(() => {
+    if (!registerHeaderAction) return
+    if (!schemaDrawer || !definition || missingSection) {
+      registerHeaderAction(null)
+      return
+    }
+    registerHeaderAction(
+      <Tooltip title='View section schema'>
+        <IconButton
+          size='small'
+          aria-label='View section schema'
+          onClick={() => schemaDrawer.openSchemaDrawer(definition)}
+        >
+          <SchemaIcon fontSize='small' />
+        </IconButton>
+      </Tooltip>,
+    )
+    return () => registerHeaderAction(null)
+  }, [registerHeaderAction, schemaDrawer, definition, missingSection])
 
   // Get all property definitions that should be visible based the definitions and
   // annotations. Also resolves whether the quantity should be editable.
