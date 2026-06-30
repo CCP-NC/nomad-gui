@@ -2,7 +2,6 @@ import {AxiosProgressEvent, AxiosRequestConfig} from 'axios'
 import {atom} from 'jotai'
 import {createContext} from 'react'
 
-import {AppToken} from '../models/appTokenModels'
 import {GraphRequest} from '../models/graphRequestModels'
 import {GraphResponse} from '../models/graphResponseModels'
 import {RestUserGroup} from '../models/groupTypes'
@@ -55,7 +54,6 @@ export type Api = {
     request: GraphRequest,
     config?: {noLoading?: boolean},
   ): Promise<GraphResponseWithSource>
-  appToken(expiresInS: number): Promise<AppToken>
 }
 
 export const ApiContext = createContext<Api | undefined>(undefined)

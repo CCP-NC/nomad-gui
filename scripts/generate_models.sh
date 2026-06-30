@@ -111,7 +111,6 @@ if [ $# -eq 0 ]; then
     $cm $nav.models.groups.UserGroupEdit userGroupEditRequestModels
     $cm $nav.routers.entries.EntryEdit entryEditRequestModels
     $cm $nav.routers.entries.EntryEditResponse entryEditResponseModels
-    $cm $nav.routers.auth.AppToken appTokenModels
     $cm $nav.routers.auth.PATQueryResponse patQueryResponseModels
     $cm $nav.routers.auth.PATCreationResponse patCreationResponseModels
     $cm $nav.routers.auth.PATCreateRequest patCreateRequestModels

@@ -3,7 +3,7 @@ import {describe, expect, it, vi} from 'vitest'
 
 import {GraphUserResponse, RestUserGroup} from '../../models/groupTypes'
 import {UploadMemberRole} from '../../models/uploadTypes'
-import Collaborators, {CollaboratorsProps} from './CollaboratorsTable'
+import CollaboratorsTable, {CollaboratorsTableProps} from './CollaboratorsTable'
 
 const mockUsers: {role: UploadMemberRole; info: GraphUserResponse}[] = [
   {
@@ -43,13 +43,13 @@ const mockGroups: {role: UploadMemberRole; info: RestUserGroup}[] = [
   },
 ]
 
-const setup = (props?: Partial<CollaboratorsProps>) => {
+const setup = (props?: Partial<CollaboratorsTableProps>) => {
   const onUsersChanged = vi.fn()
   const onGroupsChanged = vi.fn()
   const onOwnerChanged = vi.fn()
 
   render(
-    <Collaborators
+    <CollaboratorsTable
       users={mockUsers}
       groups={mockGroups}
       onUsersChanged={onUsersChanged}

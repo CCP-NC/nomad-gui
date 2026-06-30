@@ -35,7 +35,7 @@ export interface CollaboratorRow {
   group?: RestUserGroup
 }
 
-export type CollaboratorsProps = {
+export type CollaboratorsTableProps = {
   users: {role: UploadMemberRole; info: GraphUserResponse}[]
   groups: {role: UploadMemberRole; info: RestUserGroup}[]
   onUsersChanged: (
@@ -46,12 +46,12 @@ export type CollaboratorsProps = {
   ) => void
 }
 
-export default function Collaborators({
+export default function CollaboratorsTable({
   users,
   groups,
   onUsersChanged,
   onGroupsChanged,
-}: CollaboratorsProps) {
+}: CollaboratorsTableProps) {
   const theme = useTheme()
   const isBelowLg = useMediaQuery(theme.breakpoints.down('lg'))
   const data: CollaboratorRow[] = useMemo(() => {

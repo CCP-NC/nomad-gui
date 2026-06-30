@@ -829,7 +829,7 @@ export function getSearchQuantityDefinitionOptions(api: Api, name: string) {
   })
 }
 
-export function getDefaultAppOptions(api: Api, projectId: string) {
+export function getDefaultAppOptions(api: Api, projectIds: string[]) {
   const defaultApp = {
     label: 'Project Entries',
     path: 'entries',
@@ -857,12 +857,12 @@ export function getDefaultAppOptions(api: Api, projectId: string) {
       },
     ],
     filters_locked: {
-      upload_id: [projectId],
+      upload_id: projectIds,
     },
   }
 
   return queryOptions({
-    queryKey: queryKeys.defaultApp(projectId),
+    queryKey: queryKeys.defaultApp(projectIds),
     staleTime: longStaleTime,
     queryFn: () =>
       api.post('apps/validate', defaultApp as unknown as RequestBody),

@@ -13,7 +13,7 @@ import {Route as projectEntriesRoute} from '../../routes/projects/$projectId/ent
 export default function ProjectEntries() {
   const {projectId} = projectEntriesRoute.useParams()
   const api = useApi()
-  const {data} = useSuspenseQuery(getDefaultAppOptions(api!, projectId))
+  const {data} = useSuspenseQuery(getDefaultAppOptions(api!, [projectId]))
   const searchParams = useSearch({strict: false})
   const [initialSearchParams] = useState(() => searchParams)
 

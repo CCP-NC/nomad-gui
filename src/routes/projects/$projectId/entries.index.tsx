@@ -9,7 +9,7 @@ export const Route = createFileRoute('/projects/$projectId/entries/')({
   loader: async ({context, params}) => {
     const routerContext = context as RouterContext
     return routerContext.queryClient.ensureQueryData(
-      getDefaultAppOptions(routerContext.api, params.projectId),
+      getDefaultAppOptions(routerContext.api, [params.projectId]),
     )
   },
 })

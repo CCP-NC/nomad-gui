@@ -4,7 +4,6 @@ import React, {useMemo} from 'react'
 
 import useAuth from '../hooks/useAuth'
 import {getHeaders} from '../hooks/utils'
-import {AppToken} from '../models/appTokenModels'
 import {GraphRequest} from '../models/graphRequestModels'
 import {GraphResponse} from '../models/graphResponseModels'
 import {removeInternalRefs, resolveGraphResponseMDefs} from '../utils/metainfo'
@@ -275,14 +274,6 @@ export function ApiProvider({children}: React.PropsWithChildren) {
         })
         lookForGraphError(result)
         return result
-      },
-      async appToken(expiresInS: number) {
-        const response = await get(
-          getUrl(`auth/app_token?expires_in=${expiresInS}`),
-          setLoading,
-          user,
-        )
-        return response as AppToken
       },
     }
   }, [user, setLoading])
