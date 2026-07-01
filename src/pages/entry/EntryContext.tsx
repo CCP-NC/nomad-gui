@@ -1,6 +1,7 @@
 import {createContext, useContext} from 'react'
 
-import {Layout} from '../../hooks/useLayout'
+import {MSectionRequest} from '../../models/graphRequestModels'
+import {Layout} from '../../models/layoutModels'
 import {EntryMetadataResponse} from '../../models/graphResponseModels'
 
 export type EntryContextProps = {
@@ -8,7 +9,8 @@ export type EntryContextProps = {
   layout: Layout
   matchingLayouts: Layout[]
   setLayout: (layoutId: string) => void
-  layouts: Layout[]
+  defaultLayoutId?: string
+  defaultArchiveRequest?: MSectionRequest
   preview: boolean
 }
 

@@ -2,6 +2,10 @@ import {Alert, Button} from '@mui/material'
 import {Link, useParams, useSearch} from '@tanstack/react-router'
 import {useEffect, useMemo, useRef, useState} from 'react'
 
+import {
+  applyServerLayoutGraphResponse,
+  createAutoLayoutArchiveRequest,
+} from '../../api/queries'
 import useApi from '../../api/useApi'
 import ErrorMessage from '../../components/app/ErrorMessage'
 import EditRedo from '../../components/archive/EditRedo'
@@ -16,8 +20,9 @@ import {FileIcon, GoToIcon} from '../../components/misc/icons'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
 import useAuth from '../../hooks/useAuth'
+import {isServerLayoutModeEnabled} from '../../hooks/useLayout'
 import {useUserGroups} from '../../hooks/useUserGroups'
-import {MSectionRequest} from '../../models/graphRequestModels'
+import {GraphRequest, MSectionRequest} from '../../models/graphRequestModels'
 import {EntryResponse, MSectionResponse} from '../../models/graphResponseModels'
 import {PermissionsData, getPermissions} from '../../utils/permissions'
 import useEntry from './EntryContext'
@@ -26,62 +31,117 @@ import EntryLayoutSelector from './EntryLayoutSelector'
 
 function EntryOverviewEditor({
   layout,
+  layoutId,
+  defaultLayoutId,
+  defaultArchiveRequest,
+  useServerLayouts,
   writable,
 }: {
   layout: LayoutItem
+  layoutId: string
+  defaultLayoutId?: string
+  defaultArchiveRequest?: MSectionRequest
+  useServerLayouts: boolean
   writable: boolean
 }) {
   const api = useApi()
   const {entryId} = useParams({strict: false}) as {entryId: string}
   const archive = useArchive()
   const [error, setError] = useState<Error | undefined>()
-  const setLoading = useState<boolean>(true)[1]
+  const [isFetching, setIsFetching] = useState(false)
+  const isFetchingRef = useRef(false)
 
   // Formulate the graph request based on the layout.
-  const request = useMemo(() => {
-    const request = {entries: {[entryId]: {archive: {}}}}
-    if (layout)
-      calculateRequestFromLayout(layout, request.entries[entryId].archive)
-    return request
-  }, [layout, entryId])
+  const {request, archiveRequest} = useMemo(() => {
+    let archiveRequest: MSectionRequest
+    if (useServerLayouts) {
+      const useExplicitLayout = layoutId !== defaultLayoutId
+      archiveRequest = createAutoLayoutArchiveRequest(
+        useExplicitLayout
+          ? {
+              layoutId,
+            }
+          : undefined,
+      )
+    } else {
+      archiveRequest = {}
+      calculateRequestFromLayout(layout, archiveRequest)
+    }
+    const request: GraphRequest = {
+      entries: {[entryId]: {archive: archiveRequest}},
+    }
+    return {request, archiveRequest}
+  }, [defaultLayoutId, entryId, layout, layoutId, useServerLayouts])
 
   // Determine whether the data is available
-  const loadingRef = useRef<boolean>(true)
-  loadingRef.current = !archive.hasRequestBeenMade(
-    request.entries[entryId]['archive'] as MSectionRequest,
-  )
+  const effectiveArchiveRequest = useMemo(() => {
+    return useServerLayouts &&
+      layoutId === defaultLayoutId &&
+      defaultArchiveRequest
+      ? defaultArchiveRequest
+      : archiveRequest
+  }, [
+    useServerLayouts,
+    layoutId,
+    defaultLayoutId,
+    defaultArchiveRequest,
+    archiveRequest,
+  ])
+
+  const requestSatisfied = archive.hasRequestBeenMade(effectiveArchiveRequest)
+  const loading = isFetching || !requestSatisfied
 
   // Update the archive data
   useEffect(() => {
     async function fetchData() {
-      if (!api) return
+      if (!api || isFetchingRef.current) return
+      isFetchingRef.current = true
+      setIsFetching(true)
       try {
-        const archiveRequest = request.entries[entryId]['archive']
-        setLoading(true)
         const response = await api.graph(request)
-        const archiveResponse = (response.entries?.[entryId] as EntryResponse)
-          .archive
-        const rawArchiveResponse = (
-          response.source?.entries?.[entryId] as EntryResponse
-        )?.archive as MSectionResponse | undefined
-        archive.startUpdate(archiveRequest as MSectionRequest)
-        archive.commitUpdate(
-          archiveResponse as MSectionResponse,
-          response,
-          rawArchiveResponse,
-        )
+        if (useServerLayouts) {
+          applyServerLayoutGraphResponse(
+            entryId,
+            response,
+            archiveRequest,
+            archive,
+          )
+        } else {
+          const entryResponse = response.entries?.[entryId] as EntryResponse
+          const rawEntryResponse = response.source?.entries?.[
+            entryId
+          ] as EntryResponse
+          const rawArchiveResponse = rawEntryResponse?.archive as
+            | MSectionResponse
+            | undefined
+          archive.startUpdate(archiveRequest)
+          archive.commitUpdate(
+            entryResponse.archive as MSectionResponse,
+            response,
+            rawArchiveResponse,
+          )
+        }
       } catch (e) {
         setError(e as Error)
         archive.abortUpdate()
       } finally {
-        setLoading(false)
-        loadingRef.current = false
+        isFetchingRef.current = false
+        setIsFetching(false)
       }
     }
-    if (loadingRef.current) {
+    if (!requestSatisfied && !error) {
       fetchData()
     }
-  }, [archive, request, entryId, api, setLoading])
+  }, [
+    api,
+    archive,
+    archiveRequest,
+    entryId,
+    error,
+    request,
+    requestSatisfied,
+    useServerLayouts,
+  ])
 
   return (
     <ErrorBoundary>
@@ -90,7 +150,7 @@ function EntryOverviewEditor({
       ) : (
         <EntryDataEditor
           layout={layout}
-          loading={loadingRef.current}
+          loading={loading}
           writable={writable}
         />
       )}
@@ -100,7 +160,8 @@ function EntryOverviewEditor({
 
 export default function EntryOverview() {
   const {preview} = useSearch({strict: false})
-  const {index, layout} = useEntry()
+  const {index, layout, defaultLayoutId, defaultArchiveRequest} = useEntry()
+  const useServerLayouts = isServerLayoutModeEnabled()
   const {user} = useAuth()
   const {userGroups} = useUserGroups()
   const {canWrite} = getPermissions(
@@ -122,12 +183,23 @@ export default function EntryOverview() {
         ) : (
           <EntryOverviewEditor
             layout={layout.overview as LayoutItem}
+            layoutId={layout.id}
+            defaultLayoutId={defaultLayoutId}
+            defaultArchiveRequest={defaultArchiveRequest}
+            useServerLayouts={useServerLayouts}
             writable={writable && !preview}
           />
         )}
       </>
     )
-  }, [writable, preview, layout])
+  }, [
+    writable,
+    preview,
+    layout,
+    defaultLayoutId,
+    defaultArchiveRequest,
+    useServerLayouts,
+  ])
 
   return (
     <PageContent>

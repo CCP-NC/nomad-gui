@@ -519,6 +519,15 @@ export class Archive {
   }
 
   /**
+   * Marks a request as complete without merging another response. Server layouts
+   * are requested symbolically but merged using their resolved request, so both
+   * forms must be tracked to avoid fetching the same data again.
+   */
+  markRequestBeenMade(request: MSectionRequest) {
+    this.updateRequestHashes.add(JSON.stringify(request))
+  }
+
+  /**
    * Checks whether the current local archive data already satisfies a request.
    * This is a structural "subset-of-request" check and is intentionally less
    * strict than `hasRequestBeenMade`, which requires exact request equality.
@@ -1135,6 +1144,7 @@ export class Archive {
     response: MSectionResponse,
     apiResponse: GraphResponse,
     sourceResponse?: MSectionResponse,
+    additionalCompletedRequests: MSectionRequest[] = [],
   ): {changes: [string, unknown][]; conflicts: ArchiveChangeConflict[]} {
     assert(this.currentUpdateRequests, 'No update in progress')
     if (sourceResponse) {
@@ -1145,7 +1155,10 @@ export class Archive {
       response,
       apiResponse,
     )
-    this.updateRequestHashes.add(JSON.stringify(this.currentUpdateRequests))
+    this.markRequestBeenMade(this.currentUpdateRequests)
+    for (const request of additionalCompletedRequests) {
+      this.markRequestBeenMade(request)
+    }
     this.currentUpdateRequests = undefined
     this.setLoading(false)
     return result

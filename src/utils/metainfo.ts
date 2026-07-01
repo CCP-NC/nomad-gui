@@ -184,7 +184,11 @@ function mergeJSONObject(target: JSONObject, source: JSONObject): JSONObject {
 }
 
 function mergeMetainfoScopes(base: JSONObject, scopes: JSONObject[]) {
-  return scopes.reduce((result, scope) => mergeJSONObject(result, scope), base)
+  const cachedFallbacks = scopes.reduce(
+    (result, scope) => mergeJSONObject(result, scope),
+    {},
+  )
+  return mergeJSONObject(cachedFallbacks, base)
 }
 
 function getDefinitionReferenceValue(value: unknown): string | undefined {
@@ -252,6 +256,7 @@ function isSectionDefinitionObject(value: unknown): value is JSONObject {
 function walkObjects(
   value: unknown,
   visitor: (item: JSONObject, path: string[]) => void,
+  shouldDescend: (item: JSONObject, path: string[]) => boolean = () => true,
   path: string[] = [],
   visited: WeakSet<object> = new WeakSet(),
 ) {
@@ -267,15 +272,25 @@ function walkObjects(
   const objectValue = value as JSONObject
   visitor(objectValue, path)
 
+  if (!shouldDescend(objectValue, path)) {
+    return
+  }
+
   for (const [key, child] of Object.entries(objectValue)) {
     if (Array.isArray(child)) {
       child.forEach((item, index) => {
         if (isObject(item)) {
-          walkObjects(item, visitor, [...path, key, `${index}`], visited)
+          walkObjects(
+            item,
+            visitor,
+            shouldDescend,
+            [...path, key, `${index}`],
+            visited,
+          )
         }
       })
     } else if (isObject(child)) {
-      walkObjects(child, visitor, [...path, key], visited)
+      walkObjects(child, visitor, shouldDescend, [...path, key], visited)
     }
   }
 }
@@ -291,6 +306,16 @@ function resetMetainfoCaches(metainfo: Metainfo) {
 
 function collectDefinitionReferenceIds(value: unknown): Set<string> {
   const definitionIds = new Set<string>()
+
+  const isSchemaDefinitionPath = (path: string[]) => {
+    if (path[0] === 'metainfo') {
+      return true
+    }
+    return path.some(
+      (segment, index) =>
+        segment === 'archive' && path[index + 1] === 'definitions',
+    )
+  }
 
   const addDefinitionId = (identifier: string | undefined) => {
     if (!identifier) {
@@ -310,14 +335,20 @@ function collectDefinitionReferenceIds(value: unknown): Set<string> {
     }
   }
 
-  walkObjects(value, (item) => {
-    addDefinitionId(getDefinitionReferenceValue(item.m_def))
+  const collectFromObject = (item: JSONObject, path: string[]) => {
+    // Definition trees contain declaration IDs for quantities, subsections,
+    // and other metainfo objects. `/metainfo/:definitionId` can only fetch
+    // packages and section definitions, so only collect their actual schema
+    // references below.
+    if (!isSchemaDefinitionPath(path)) {
+      addDefinitionId(getDefinitionReferenceValue(item.m_def))
 
-    const explicitDefinitionId =
-      (typeof item.m_def_id === 'string' && item.m_def_id) ||
-      (typeof item.definition_id === 'string' && item.definition_id) ||
-      undefined
-    addDefinitionId(explicitDefinitionId)
+      const explicitDefinitionId =
+        (typeof item.m_def_id === 'string' && item.m_def_id) ||
+        (typeof item.definition_id === 'string' && item.definition_id) ||
+        undefined
+      addDefinitionId(explicitDefinitionId)
+    }
 
     const baseSections = item.base_sections
     if (Array.isArray(baseSections)) {
@@ -357,7 +388,23 @@ function collectDefinitionReferenceIds(value: unknown): Set<string> {
         }
       })
     }
-  })
+  }
+
+  walkObjects(
+    value,
+    collectFromObject,
+    (_item, path) => {
+      const parentKey = path[path.length - 2]
+      const key = path[path.length - 1]
+      const isArchiveDataOrMetadata =
+        parentKey === 'archive' && (key === 'data' || key === 'metadata')
+      const isEntryMetadata =
+        key === 'metadata' && path[path.length - 3] === 'entries'
+      // Visit these roots for their own m_def, but nested archive schemas are
+      // resolved hierarchically and must not trigger eager definition fetches.
+      return !(isArchiveDataOrMetadata || isEntryMetadata)
+    },
+  )
 
   return definitionIds
 }

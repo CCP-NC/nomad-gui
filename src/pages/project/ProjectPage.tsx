@@ -267,7 +267,7 @@ export default function ProjectPage() {
 
   const projectStatus = (
     <>
-      {doi && <DoiChip doiId={doi.id} />}
+      {doi && <DoiChip doiId={doi.id!} />}
       <UploadStatus
         published={published}
         with_embargo={with_embargo}

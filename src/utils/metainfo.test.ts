@@ -735,6 +735,164 @@ describe('resolveGraphResponseMDefs', () => {
     )
   })
 
+  it('does not fetch nested definitions from archive data or metadata', async () => {
+    const dataDefinitionId = '1111111111111111111111111111111111111111'
+    const nestedDataDefinitionId =
+      '2222222222222222222222222222222222222222'
+    const nestedDataMDefId = '3333333333333333333333333333333333333333'
+    const metadataDefinitionId =
+      '4444444444444444444444444444444444444444'
+    const definitionsReferenceId =
+      '5555555555555555555555555555555555555555'
+    const entryMetadataDefinitionId =
+      '6666666666666666666666666666666666666666'
+
+    const fetchMetainfoById = vi.fn().mockImplementation((definitionId) => {
+      const name =
+        definitionId === dataDefinitionId ? 'EntryData' : 'ExternalBase'
+      return Promise.resolve({
+        section_definitions: [
+          {
+            m_def: sectionMDef,
+            qualified_name: `external.schema.${name}`,
+            definition_id: definitionId,
+            name,
+            quantities: [],
+            sub_sections: [],
+            base_sections: [],
+          },
+        ],
+      })
+    })
+
+    const response: JSONObject = {
+      entries: {
+        entryId: {
+          metadata: {
+            section_defs: [
+              {
+                definition_id: entryMetadataDefinitionId,
+              },
+            ],
+          },
+          archive: {
+            data: {
+              m_def: `external.schema.EntryData@${dataDefinitionId}`,
+              nested: {
+                m_def: `external.schema.Nested@${nestedDataDefinitionId}`,
+                m_def_id: nestedDataMDefId,
+              },
+            },
+            metadata: {
+              search_index: {
+                definition_id: metadataDefinitionId,
+              },
+            },
+            definitions: {
+              section_definitions: [
+                {
+                  m_def: sectionMDef,
+                  name: 'LocalSection',
+                  quantities: [],
+                  sub_sections: [],
+                  base_sections: [
+                    `external.schema.ExternalBase@${definitionsReferenceId}`,
+                  ],
+                },
+              ],
+            },
+          },
+        },
+      },
+    }
+
+    await resolveGraphResponseMDefs(response, fetchMetainfoById)
+
+    expect(fetchMetainfoById).toHaveBeenCalledTimes(2)
+    expect(fetchMetainfoById).toHaveBeenCalledWith(dataDefinitionId)
+    expect(fetchMetainfoById).toHaveBeenCalledWith(definitionsReferenceId)
+    expect(fetchMetainfoById).not.toHaveBeenCalledWith(nestedDataDefinitionId)
+    expect(fetchMetainfoById).not.toHaveBeenCalledWith(nestedDataMDefId)
+    expect(fetchMetainfoById).not.toHaveBeenCalledWith(metadataDefinitionId)
+    expect(fetchMetainfoById).not.toHaveBeenCalledWith(
+      entryMetadataDefinitionId,
+    )
+
+    const entry = (response.entries as JSONObject).entryId as JSONObject
+    const archive = entry.archive as JSONObject
+    expect(((archive.data as JSONObject).m_def as Section).name).toBe(
+      'EntryData',
+    )
+  })
+
+  it('does not fetch declaration ids from compiled metainfo', async () => {
+    const sectionDefinitionId =
+      '1111111111111111111111111111111111111111'
+    const quantityDefinitionId =
+      '2222222222222222222222222222222222222222'
+    const quantityMDefId = '3333333333333333333333333333333333333333'
+    const subSectionDefinitionId =
+      '4444444444444444444444444444444444444444'
+    const externalSectionId =
+      '5555555555555555555555555555555555555555'
+    const fetchMetainfoById = vi.fn().mockResolvedValue({
+      section_definitions: [
+        {
+          m_def: sectionMDef,
+          qualified_name: 'external.schema.ExternalSection',
+          definition_id: externalSectionId,
+          name: 'ExternalSection',
+          quantities: [],
+          sub_sections: [],
+          base_sections: [],
+        },
+      ],
+    })
+    const response: JSONObject = {
+      metainfo: {
+        'example.schema': {
+          section_definitions: [
+            {
+              m_def: sectionMDef,
+              qualified_name: 'example.schema.LocalSection',
+              definition_id: sectionDefinitionId,
+              name: 'LocalSection',
+              quantities: [
+                {
+                  m_def: quantityMDef,
+                  m_def_id: quantityMDefId,
+                  definition_id: quantityDefinitionId,
+                  name: 'value',
+                  type: {type_kind: 'python', type_data: 'str'},
+                  shape: [],
+                },
+              ],
+              sub_sections: [
+                {
+                  m_def: subSectionMDef,
+                  definition_id: subSectionDefinitionId,
+                  name: 'child',
+                  sub_section: `external.schema.ExternalSection@${externalSectionId}`,
+                },
+              ],
+              base_sections: [],
+            },
+          ],
+        },
+      },
+    }
+
+    await resolveGraphResponseMDefs(response, fetchMetainfoById)
+
+    expect(fetchMetainfoById).toHaveBeenCalledTimes(1)
+    expect(fetchMetainfoById).toHaveBeenCalledWith(externalSectionId)
+    expect(fetchMetainfoById).not.toHaveBeenCalledWith(quantityDefinitionId)
+    expect(fetchMetainfoById).not.toHaveBeenCalledWith(quantityMDefId)
+    expect(fetchMetainfoById).not.toHaveBeenCalledWith(
+      subSectionDefinitionId,
+    )
+  })
+
   it('keeps resolving available definitions when another definition fetch fails', async () => {
     const availableId = 'deadbeefdeadbeefdeadbeefdeadbeefdeadbeef'
     const missingId = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
@@ -781,6 +939,175 @@ describe('resolveGraphResponseMDefs', () => {
           .m_def as Section
       ).name,
     ).toBe(`MissingSection@${missingId}`)
+  })
+
+  it('keeps runtime definitions scoped to their graph response', () => {
+    const data: JSONObject = {
+      metainfo: {
+        'plugin.schema': {
+          section_definitions: [
+            {
+              name: 'PluginSection',
+              base_sections: [],
+              quantities: [],
+              sub_sections: [],
+            },
+          ],
+        },
+      },
+      archive: {
+        data: {
+          m_def: 'metainfo/plugin.schema/section_definitions/0',
+        },
+      },
+    }
+
+    resolveAllMDefs(data)
+
+    expect((data.archive as JSONObject).data).toMatchObject({
+      m_def: expect.objectContaining({
+        name: 'PluginSection',
+        m_def: 'metainfo/plugin.schema/section_definitions/0',
+      }),
+    })
+    expect(
+      (globalMetainfo.data as JSONObject)[
+        'metainfo/plugin.schema/section_definitions/0'
+      ],
+    ).toBeUndefined()
+  })
+
+  it('does not reuse a positional definition from a previous response', () => {
+    const createResponse = (name: string): JSONObject => ({
+      metainfo: {
+        'plugin.schema': {
+          section_definitions: [
+            {name, base_sections: [], quantities: [], sub_sections: []},
+          ],
+        },
+      },
+      archive: {
+        data: {m_def: 'metainfo/plugin.schema/section_definitions/0'},
+      },
+    })
+    const first = createResponse('FirstRevision')
+    const second = createResponse('SecondRevision')
+
+    resolveAllMDefs(first)
+    resolveAllMDefs(second)
+
+    expect(
+      ((first.archive as JSONObject).data as JSONObject).m_def,
+    ).toMatchObject({name: 'FirstRevision'})
+    expect(
+      ((second.archive as JSONObject).data as JSONObject).m_def,
+    ).toMatchObject({name: 'SecondRevision'})
+  })
+
+  it('prefers a fresh response definition over a stale cached scope', () => {
+    const createResponse = (name: string): JSONObject => ({
+      metainfo: {
+        'plugin.schema': {
+          section_definitions: [
+            {name, base_sections: [], quantities: [], sub_sections: []},
+          ],
+        },
+      },
+      archive: {
+        data: {m_def: 'metainfo/plugin.schema/section_definitions/0'},
+      },
+    })
+    cacheMetainfoScope('same-entry', createResponse('StaleRevision'))
+    const fresh = createResponse('FreshRevision')
+
+    resolveAllMDefs(fresh)
+
+    expect(
+      ((fresh.archive as JSONObject).data as JSONObject).m_def,
+    ).toMatchObject({name: 'FreshRevision'})
+  })
+
+  it('resolves response-local definitions with the global cache as fallback', () => {
+    const previousData = globalMetainfo.data
+    const previousResolvedSections = globalMetainfo.resolvedSections
+
+    try {
+      globalMetainfo.data = {}
+      globalMetainfo.resolvedSections = {}
+
+      const data: JSONObject = {
+        metainfo: {
+          'nomad.datamodel.data': {
+            section_definitions: [
+              {
+                name: 'ArchiveSection',
+                base_sections: [],
+                quantities: [],
+                sub_sections: [],
+              },
+              {
+                name: 'EntryData',
+                base_sections: [
+                  'metainfo/nomad.datamodel.data/section_definitions/0',
+                ],
+                quantities: [],
+                sub_sections: [],
+              },
+            ],
+          },
+        },
+        uploads: {
+          uploadId: {
+            entries: {
+              entryId: {
+                archive: {
+                  definitions: {
+                    section_definitions: [
+                      {
+                        name: 'RuntimeSection',
+                        base_sections: [
+                          'metainfo/nomad.datamodel.data/section_definitions/1',
+                        ],
+                        quantities: [],
+                        sub_sections: [],
+                      },
+                    ],
+                  },
+                },
+              },
+            },
+          },
+        },
+        archive: {
+          data: {
+            m_def:
+              'uploads/uploadId/entries/entryId/archive/definitions/section_definitions/0',
+          },
+        },
+      }
+
+      resolveAllMDefs(data)
+
+      expect((data.archive as JSONObject).data).toMatchObject({
+        m_def: expect.objectContaining({
+          name: 'RuntimeSection',
+          m_def:
+            'uploads/uploadId/entries/entryId/archive/definitions/section_definitions/0',
+          base_sections: [
+            expect.objectContaining({
+              name: 'EntryData',
+            }),
+          ],
+        }),
+      })
+    } finally {
+      globalMetainfo.data = previousData
+      globalMetainfo.resolvedSections = previousResolvedSections
+      globalMetainfo.aliasIndex = undefined
+      globalMetainfo.latestAliases = buildLatestAliases(
+        previousData as JSONObject,
+      )
+    }
   })
 })
 

@@ -1,17 +1,120 @@
 import {describe, expect, it, vi} from 'vitest'
 
-import {mockArchive} from '../components/archive/archive.helper'
+import {addDefinitions, mockArchive} from '../components/archive/archive.helper'
 import {Filter} from '../legacy/components/search/Filter'
+import {MSectionRequest} from '../models/graphRequestModels'
+import {GraphResponse} from '../models/graphResponseModels'
+import {GraphResponseWithSource} from './ApiContext'
 import {
+  applyServerLayoutGraphResponse,
   checkActionEventStreamAvailability,
   fetchArchive,
   getActionsOptions,
+  getEntryWithServerLayoutOptions,
   getPersonalAccessTokensOptions,
+  getProjectOptions,
   getProjectsOptions,
   getSearchEntriesOptions,
   getSearchQuantityDefinitionOptions,
 } from './queries'
 import {queryKeys} from './queryKeys'
+
+describe('getEntryWithServerLayoutOptions', () => {
+  it('uses one graph request and asks for compiled layouts without layout context overfetch', async () => {
+    const api = {
+      graph: vi.fn().mockResolvedValue({
+        entries: {entryId: {metadata: {}}},
+        source: {},
+      }),
+    }
+
+    await getEntryWithServerLayoutOptions(api as never, 'entryId').queryFn!(
+      undefined as never,
+    )
+
+    expect(api.graph).toHaveBeenCalledTimes(1)
+    const entryRequest = api.graph.mock.calls[0][0].entries.entryId
+    expect(entryRequest.matching_layouts).toBe('*')
+    expect(entryRequest.archive.m_request.directive).toBe('auto_from_layout')
+    expect(entryRequest.metadata).toMatchObject({
+      entry_type: '*',
+      published: '*',
+      main_author: '*',
+    })
+    expect(entryRequest).not.toHaveProperty('entry_type')
+    expect(entryRequest).not.toHaveProperty('published')
+    expect(entryRequest).not.toHaveProperty('mainfile')
+    expect(entryRequest).not.toHaveProperty('quantities')
+    expect(entryRequest).not.toHaveProperty('sections')
+    expect(entryRequest).not.toHaveProperty('results')
+  })
+
+  it('normalizes graph metadata and mainfile fields for the entry page', async () => {
+    const graph = {
+      entries: {
+        entryId: {
+          entry_id: 'entryId',
+          upload_id: 'uploadId',
+          parser_name: 'parsers/archive',
+          mainfile_path: 'main.archive.yaml',
+          metadata: {
+            entry_type: 'Example entry',
+            published: true,
+          },
+          matching_layouts: [{id: 'default'}],
+          default_layout_id: 'default',
+          resolved_layout_id: 'default',
+          resolved_archive_request: {data: '*'},
+        },
+      },
+      source: {},
+    } as unknown as GraphResponseWithSource
+
+    const query = getEntryWithServerLayoutOptions(
+      {graph: vi.fn().mockResolvedValue(graph)} as never,
+      'entryId',
+    )
+    const result = await query.queryFn!(undefined as never)
+
+    expect(result.entry).toMatchObject({
+      entry_id: 'entryId',
+      upload_id: 'uploadId',
+      parser_name: 'parsers/archive',
+      mainfile: 'main.archive.yaml',
+      entry_type: 'Example entry',
+      published: true,
+      matching_layouts: [{id: 'default'}],
+      default_layout_id: 'default',
+      resolved_layout_id: 'default',
+      resolved_archive_request: {data: '*'},
+    })
+    expect(result.graph).toBe(graph)
+  })
+})
+
+describe('applyServerLayoutGraphResponse', () => {
+  it('merges a fresh payload even when the resolved request hash already exists', () => {
+    const request = {data: {value: '*'}} as MSectionRequest
+    const archive = mockArchive({
+      data: addDefinitions({data: {value: 'old'}}),
+    })
+    archive.markRequestBeenMade(request)
+    const freshArchive = addDefinitions({data: {value: 'fresh'}})
+    const response = {
+      entries: {
+        entryId: {
+          archive: freshArchive,
+          resolved_archive_request: request,
+        },
+      },
+      source: {entries: {entryId: {archive: freshArchive}}},
+    } as unknown as GraphResponse
+
+    applyServerLayoutGraphResponse('entryId', response, request, archive)
+
+    expect(archive.getValue('data/value')).toBe('fresh')
+  })
+})
 
 describe('fetchArchive', () => {
   it('uses local unsaved subsection data instead of refetching missing indexed paths', async () => {
@@ -232,6 +335,49 @@ describe('getProjectsOptions', () => {
 
     expect(uploadNameQuery).toBe('alpha beta')
   })
+
+  it.each([
+    {search: {owned: false}, params: {is_owned: false}},
+    {search: {owned: true}, params: {is_owned: true}},
+  ])(
+    'maps owned=$search.owned to is_owned=$params.is_owned in the request URL',
+    async ({search, params: expected}) => {
+      const api = {
+        get: vi.fn().mockResolvedValue({}),
+      }
+
+      await getProjectsOptions(api as never, search).queryFn!(
+        undefined as never,
+      )
+
+      const calledUrl = api.get.mock.calls[0][0] as string
+      const params = new URLSearchParams(calledUrl.split('?')[1] ?? '')
+      expect(params.has('is_owned')).toBe(expected.is_owned)
+      expect(params.has('owned')).toBe(false)
+    },
+  )
+})
+
+describe('getProjectOptions', () => {
+  it('requests DOI with a wildcard so projects without a DOI still load', async () => {
+    const graphResponse = {
+      uploads: {
+        projectId: {upload_id: 'projectId', published: true, doi: null},
+      },
+      source: {},
+    } as unknown as GraphResponseWithSource
+    const api = {graph: vi.fn().mockResolvedValue(graphResponse)}
+    const query = getProjectOptions(api as never, 'projectId')
+
+    const response = await query.queryFn!(undefined as never)
+
+    expect(api.graph.mock.calls[0][0].uploads.projectId.doi).toBe('*')
+    expect(query.select!(response)).toMatchObject({
+      upload_id: 'projectId',
+      published: true,
+      doi: null,
+    })
+  })
 })
 
 describe('getSearchEntriesOptions', () => {
@@ -336,7 +482,6 @@ describe('getProjectsQueryOwned', () => {
     },
   )
 })
-
 describe('checkActionEventStreamAvailability', () => {
   it('returns false when the backend reports streaming is unavailable', async () => {
     const api = {

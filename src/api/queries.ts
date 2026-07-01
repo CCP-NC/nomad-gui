@@ -18,6 +18,7 @@ import {Filter} from '../legacy/components/search/Filter'
 import {
   DirectoryRequest,
   EntryRequest,
+  GraphRequest,
   MSectionRequest,
 } from '../models/graphRequestModels'
 import {
@@ -32,6 +33,7 @@ import {
 } from '../models/graphResponseModels'
 import {GraphUserGroupResponse} from '../models/groupTypes'
 import {InfoModel} from '../models/infoModels'
+import {EntryLayoutState} from '../models/layoutModels'
 import {PersonalAccessTokenListResponse} from '../models/patModels'
 import {EntryReferencesQueryResponse} from '../pages/entry/EntryConnectivity'
 import {ProcessingLog} from '../pages/entry/EntryLogs'
@@ -70,6 +72,11 @@ export type PersonalAccessTokensSearch = {
 export type ProjectsResponse = {
   data: ProjectResponse[]
   pagination: Pagination
+}
+
+export type ServerLayoutQueryData = {
+  entry: EntryMetadataResponse & EntryLayoutState
+  graph: GraphResponse
 }
 
 export function getActionInstanceRefetchInterval(
@@ -149,18 +156,139 @@ function buildPersonalAccessTokensQueryString(
   return params.toString()
 }
 
+export function createAutoLayoutArchiveRequest(options?: {layoutId?: string}) {
+  return {
+    m_request: {
+      directive: 'auto_from_layout',
+      ...(options?.layoutId ? {layout_id: options.layoutId} : {}),
+    },
+    m_def: {
+      m_request: {
+        directive: 'plain',
+        m_def_format: 'short',
+      },
+    },
+  } as const
+}
+
 export function getEntryOptions(api: Api, entryId: string) {
   return queryOptions({
     queryKey: queryKeys.entry(entryId),
     staleTime: shortStaleTime,
-    queryFn: () => {
+    queryFn: async () => {
       const required = getRequired()
-      return api.get<JSONObject>(
+      const data = await api.get<JSONObject>(
         `entries/${entryId}?${required.exclude.map((name) => `exclude=${name}`).join('&')}`,
       )
+      return data.data as EntryMetadataResponse
     },
-    select: (data: JSONObject) => data.data as EntryMetadataResponse,
   })
+}
+
+export function getEntryWithServerLayoutOptions(api: Api, entryId: string) {
+  return queryOptions({
+    queryKey: queryKeys.entryServerLayout(entryId),
+    staleTime: shortStaleTime,
+    queryFn: async (): Promise<ServerLayoutQueryData> => {
+      const graph = await api.graph({
+        entries: {
+          [entryId]: {
+            entry_id: '*',
+            upload_id: '*',
+            parser_name: '*',
+            mainfile_path: '*',
+            mainfile_key: '*',
+            entry_create_time: '*',
+            complete_time: '*',
+            metadata: {
+              entry_type: '*',
+              entry_name: '*',
+              entry_references: '*',
+              section_defs: '*',
+              last_processing_time: '*',
+              nomad_version: '*',
+              published: '*',
+              with_embargo: '*',
+              main_author: '*',
+              coauthors: '*',
+              reviewers: '*',
+              coauthor_groups: '*',
+              reviewer_groups: '*',
+              writers: '*',
+              writer_groups: '*',
+              viewers: '*',
+              viewer_groups: '*',
+            },
+            default_layout_id: '*',
+            matching_layouts: '*',
+            archive: createAutoLayoutArchiveRequest(),
+          },
+        },
+      } satisfies GraphRequest)
+      const entryResponse = graph.entries?.[entryId]
+      if (!entryResponse || typeof entryResponse !== 'object') {
+        throw new Error(`No graph response found for entry ${entryId}.`)
+      }
+      const graphEntry = entryResponse as EntryResponse & EntryLayoutState
+      if (!graphEntry.metadata) {
+        throw new Error(`No metadata returned for entry ${entryId}.`)
+      }
+      return {
+        entry: {
+          ...graphEntry.metadata,
+          entry_id: graphEntry.entry_id,
+          upload_id: graphEntry.upload_id,
+          parser_name: graphEntry.parser_name,
+          mainfile: graphEntry.mainfile_path,
+          entry_create_time: graphEntry.entry_create_time,
+          complete_time: graphEntry.complete_time,
+          matching_layouts: graphEntry.matching_layouts,
+          default_layout_id: graphEntry.default_layout_id,
+          resolved_layout_id: graphEntry.resolved_layout_id,
+          resolved_archive_request: graphEntry.resolved_archive_request,
+        },
+        graph,
+      }
+    },
+  })
+}
+
+export function applyServerLayoutGraphResponse(
+  entryId: string,
+  graphResponse: GraphResponse,
+  requestedArchiveRequest: MSectionRequest = createAutoLayoutArchiveRequest(),
+  archiveOverride?: ReturnType<typeof getArchive>,
+) {
+  const entryData = graphResponse.entries?.[entryId] as
+    | (EntryResponse & EntryLayoutState)
+    | undefined
+  if (!entryData?.archive) {
+    return
+  }
+
+  const resolvedArchiveRequest =
+    entryData.resolved_archive_request ?? requestedArchiveRequest
+  const archive =
+    archiveOverride ??
+    getArchive(entryData.entry_id!, {
+      entry_id: entryData.entry_id!,
+      upload_id: entryData.upload_id!,
+      mainfile_path: entryData.mainfile_path!,
+    })
+  const rawArchiveResponse = (
+    (graphResponse as GraphResponse & {source?: GraphResponse}).source
+      ?.entries?.[entryId] as EntryResponse | undefined
+  )?.archive as MSectionResponse | undefined
+
+  archive.startUpdate(resolvedArchiveRequest)
+  archive.commitUpdate(
+    entryData.archive as MSectionResponse,
+    graphResponse,
+    rawArchiveResponse,
+    resolvedArchiveRequest === requestedArchiveRequest
+      ? []
+      : [requestedArchiveRequest],
+  )
 }
 
 export function getProjectsOptions(api: Api, search: ProjectsSearch) {
@@ -234,7 +362,7 @@ export function getProjectOptions(
               process_running: '*',
               current_process: '*',
               n_entries: '*',
-              doi: '*',
+              doi: '*' as never,
             },
           },
         },

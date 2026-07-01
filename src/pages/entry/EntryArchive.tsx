@@ -83,9 +83,8 @@ function EntryArchiveInner() {
   // if any of the subsections contains quantities with ELN annotations, but we don't do
   // this here may not have all the full definitions (e.g. YAML schemas), and a recursive
   // check can become expensive.
-  const writable = canWrite && isPage
-  const editable =
-    archivePath.startsWith('data') && index.parser_name === 'parsers/archive'
+  const writable = canWrite && isPage && index.parser_name === 'parsers/archive'
+  const editable = archivePath.startsWith('data') && writable && !preview
 
   const {
     isBrowsingSubtype,

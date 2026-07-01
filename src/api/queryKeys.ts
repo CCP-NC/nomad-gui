@@ -21,6 +21,8 @@ import type {PersonalAccessTokensSearch} from './queries'
 export const queryKeys = {
   // entries
   entry: (entryId: string) => ['entry', entryId] as const,
+  entryServerLayout: (entryId: string) =>
+    ['entry', entryId, 'server-layout'] as const,
   entryLogs: (entryId: string) => ['logs', entryId] as const,
   entryReferences: {
     disabled: (mode: string, entryId: string) =>

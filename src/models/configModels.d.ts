@@ -3512,6 +3512,7 @@ export interface UnitSystemUnit {
  */
 export interface Entry {
   cards: Cards;
+  server_layouts?: boolean;
 }
 /**
  * Controls the cards that are displayed on the entry overview page.

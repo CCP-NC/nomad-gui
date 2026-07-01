@@ -1,8 +1,13 @@
 import {useSuspenseQuery} from '@tanstack/react-query'
+import type {UseSuspenseQueryOptions} from '@tanstack/react-query'
 import {Outlet, useParams, useSearch} from '@tanstack/react-router'
 import {useCallback, useMemo, useState} from 'react'
 
-import {getEntryOptions} from '../../api/queries'
+import {
+  ServerLayoutQueryData,
+  getEntryOptions,
+  getEntryWithServerLayoutOptions,
+} from '../../api/queries'
 import useApi from '../../api/useApi'
 import {
   ArchiveIcon,
@@ -17,13 +22,25 @@ import {
   PageHeaderValueTitle,
 } from '../../components/page/PageHeader'
 import PageTabs, {PageTab} from '../../components/page/PageTabs'
-import {getMatchingLayouts, useLayouts} from '../../hooks/useLayout'
+import {isServerLayoutModeEnabled, useEntryLayouts} from '../../hooks/useLayout'
+import {EntryMetadataResponse} from '../../models/graphResponseModels'
+import {EntryLayoutState} from '../../models/layoutModels'
 import {EntryContextProps, entryContext} from '../entry/EntryContext'
+
+type EntryPageData = EntryMetadataResponse & EntryLayoutState
 
 export default function EntryPage() {
   const api = useApi()
   const {appPath, entryId, projectId} = useParams({strict: false})
-  const {data} = useSuspenseQuery(getEntryOptions(api!, entryId!))
+  const useServerLayouts = isServerLayoutModeEnabled()
+  const entryQuery = useServerLayouts
+    ? getEntryWithServerLayoutOptions(api, entryId!)
+    : getEntryOptions(api, entryId!)
+  const {data: queryData} = useSuspenseQuery(
+    entryQuery as unknown as UseSuspenseQueryOptions<
+      EntryMetadataResponse | ServerLayoutQueryData
+    >,
+  )
   const resource = appPath ? 'apps' : 'projects'
   const resourceId = appPath || `${projectId}/entries`
   const {preview} = useSearch({strict: false})
@@ -32,14 +49,13 @@ export default function EntryPage() {
   const logsPath = `${basePath}/logs`
   const connectivityPath = `${basePath}/connectivity`
   const {pageVariant} = useSelect()
-  const layouts = useLayouts()
   const [selectedLayoutId, setSelectedLayoutId] = useState<string>()
-  const setLayout = useCallback((id: string) => setSelectedLayoutId(id), [])
 
-  const matchingLayouts = useMemo(
-    () => getMatchingLayouts(layouts, data),
-    [layouts, data],
-  )
+  const entryData = (
+    useServerLayouts ? (queryData as ServerLayoutQueryData).entry : queryData
+  ) as EntryPageData
+
+  const {matchingLayouts, isLoading, error} = useEntryLayouts(entryData)
 
   const currentLayout = useMemo(() => {
     const selected = selectedLayoutId
@@ -48,17 +64,23 @@ export default function EntryPage() {
     return selected ?? matchingLayouts[0]
   }, [matchingLayouts, selectedLayoutId])
 
-  const entryContextData = useMemo<EntryContextProps>(
-    () => ({
-      index: data,
-      layout: currentLayout,
-      matchingLayouts,
-      setLayout,
-      layouts,
-      preview: preview as boolean,
-    }),
-    [data, currentLayout, matchingLayouts, setLayout, layouts, preview],
-  )
+  const setLayout = useCallback((id: string) => setSelectedLayoutId(id), [])
+
+  if (isLoading) return null
+  if (error) {
+    throw error
+  }
+  if (!currentLayout) return null
+
+  const entryContextData: EntryContextProps = {
+    index: entryData,
+    layout: currentLayout,
+    matchingLayouts,
+    setLayout,
+    defaultLayoutId: entryData.default_layout_id,
+    defaultArchiveRequest: entryData.resolved_archive_request,
+    preview: preview as boolean,
+  }
 
   return (
     <Page variant={pageVariant}>
@@ -67,7 +89,7 @@ export default function EntryPage() {
           title={
             <PageHeaderValueTitle
               label='Entry type'
-              value={data.entry_type as string}
+              value={entryData.entry_type as string}
               mt={0}
             />
           }

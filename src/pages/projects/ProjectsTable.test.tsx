@@ -19,8 +19,6 @@ vi.mock('../../hooks/useUserGroups', () => ({
   useUserGroups: () => [],
 }))
 
-
-
 vi.mock('../../components/routing/usePagination', () => ({
   default: () => [
     {

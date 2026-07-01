@@ -8,45 +8,47 @@ import defaultLayout from '../components/layout/layouts/default.json'
 import nexusLayout from '../components/layout/layouts/nexus.json'
 import simulationLayout from '../components/layout/layouts/simulation.json'
 import solarCellLayout from '../components/layout/layouts/solar_cell.json'
+import config from '../config'
 import {EntryMetadataResponse} from '../models/graphResponseModels'
+import {EntryLayoutState, Layout} from '../models/layoutModels'
 
-export type Layout = {
-  id: string
-  priority: number
-  label: string
-  overview: LayoutItem
-  query?: Record<string, unknown>
+type EntryPageData = EntryMetadataResponse & EntryLayoutState
+
+export function isServerLayoutModeEnabled() {
+  return Boolean(config.ui?.entry?.server_layouts)
 }
 
-/**
- * Returns a list of fully compiled layouts that match the given entry index.
- * @param index The entry index data from ES.
- * @param layouts The available layouts.
- */
-export function getMatchingLayouts(
+function compileLayoutDefinition(
+  layout: Layout,
+  index: EntryMetadataResponse,
+): Layout {
+  const copy = cloneDeep(layout)
+  copy.overview = compileLayout(copy.overview, index) as LayoutItem
+  return copy
+}
+
+function getMatchingLayouts(
   layouts: Layout[],
   index: EntryMetadataResponse,
 ): Layout[] {
-  // TODO: Switching between layouts does not work very well, so for now we only return
-  // the first matching layout
   const matchingLayout = layouts.find((layout) =>
-    evaluateQuery(layout.query, index),
+    evaluateQuery(layout.query ?? undefined, index),
   )
   const matchingLayouts = matchingLayout ? [matchingLayout] : []
 
   return matchingLayouts
-    .sort((a, b) => a.priority! - b.priority!)
-    .map((layout) => {
-      const copy = cloneDeep(layout)
-      copy.overview = compileLayout(copy.overview, index) as LayoutItem
-      return copy
-    })
+    .sort((a, b) => a.priority - b.priority)
+    .map((layout) => compileLayoutDefinition(layout, index))
 }
 
-/**
- * Hook for retrieving all of the available layouts.
- */
-export const useLayouts = (): Layout[] => {
+function resolveServerLayouts(layouts: Layout[] | undefined): Layout[] {
+  if (!layouts?.length) {
+    throw new Error('No matching layouts were provided by the server.')
+  }
+  return layouts.toSorted((a, b) => a.priority - b.priority)
+}
+
+function useLayouts(): Layout[] {
   return useMemo(
     () =>
       [
@@ -58,4 +60,39 @@ export const useLayouts = (): Layout[] => {
       ] as Layout[],
     [],
   )
+}
+
+/**
+ * Hook for retrieving the matching and compiled layouts for an entry.
+ * Server layouts arrive compiled; legacy layouts are matched and compiled locally.
+ */
+export function useEntryLayouts(entryData: EntryPageData) {
+  const useServerLayouts = isServerLayoutModeEnabled()
+  const layouts = useLayouts()
+
+  const {matchingLayouts, error} = useMemo(() => {
+    try {
+      if (useServerLayouts) {
+        return {
+          matchingLayouts: resolveServerLayouts(entryData.matching_layouts),
+          error: null,
+        }
+      }
+      return {
+        matchingLayouts: getMatchingLayouts(layouts, entryData),
+        error: null,
+      }
+    } catch (e) {
+      return {
+        matchingLayouts: [],
+        error: e as Error,
+      }
+    }
+  }, [entryData, layouts, useServerLayouts])
+
+  return {
+    matchingLayouts,
+    isLoading: false,
+    error,
+  }
 }

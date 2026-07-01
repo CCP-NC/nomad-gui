@@ -27,9 +27,17 @@ export type PropertyName = string;
  *         Indicate whether to include or exclude the current quantity/section.
  *         References can be resolved using `resolved`.
  *         The `*` is a shortcut of `plain`.
+ *         The `auto_from_layout` directive can be used for server-side request derivation.
  *
  */
-export type DirectiveType = "plain" | "resolved";
+export type DirectiveType = "plain" | "resolved" | "auto_from_layout";
+/**
+ *
+ *         The ID of the layout to be used for server-side request derivation.
+ *         Only used when `directive` is `auto_from_layout`.
+ *
+ */
+export type LayoutId = string;
 /**
  *
  *         A list of patterns to match the quantities and subsections of the current section.
@@ -1091,7 +1099,16 @@ export type UploadId = string[];
  */
 export type Doi1 = string[];
 /**
- * Search for uploads matching the given upload_name. Multiple values can be specified.
+ * Search for uploads by upload_name.
+ *
+ * Implicit exact form:
+ * - `upload_name=value`
+ *
+ * Explicit form:
+ * - `upload_name={"value":"name","type":"exact"}`
+ * - `upload_name={"value":"term","type":"fuzzy"}`
+ *
+ * Multiple values can be specified.
  */
 export type UploadName = string[];
 /**
@@ -1177,6 +1194,12 @@ export type Size2 = "*";
 export type MIs1 = "Directory";
 export type MDef = "*";
 export type MDefId = "*";
+export type MatchingLayouts = "*";
+export type DefaultLayoutId = "*";
+export type ResolvedLayoutId = "*";
+export type ResolvedArchiveRequest = {
+  [k: string]: "*";
+};
 export type DatasetId1 = "*";
 export type DatasetName1 = "*";
 export type UserId3 = "*";
@@ -1231,6 +1254,7 @@ export interface UserRequest {
 export interface RequestConfig {
   property_name?: PropertyName;
   directive?: DirectiveType;
+  layout_id?: LayoutId;
   include?: Include;
   exclude?: Exclude;
   depth?: Depth;
@@ -1700,7 +1724,7 @@ export interface UploadRequest {
   with_embargo?: WithEmbargo;
   embargo_length?: EmbargoLength;
   license?: License;
-  doi?: DOIRequest | '*';
+  doi?: DOIRequest;
   n_entries?: NEntries;
   upload_files_server_path?: UploadFilesServerPath;
   processing_successful?: ProcessingSuccessful;
@@ -1736,6 +1760,10 @@ export interface EntryRequest {
   upload?: UploadRequest;
   archive?: MSectionRequest;
   metadata?: EntryMetadataRequest;
+  matching_layouts?: MatchingLayouts;
+  default_layout_id?: DefaultLayoutId;
+  resolved_layout_id?: ResolvedLayoutId;
+  resolved_archive_request?: ResolvedArchiveRequest;
 }
 export interface FileRequest {
   m_is?: MIs;

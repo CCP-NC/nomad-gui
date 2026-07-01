@@ -13,7 +13,7 @@ const ProjectDoi = ({project}: ProjectDoiProps) => {
     <Card>
       <CardContent>
         {project.doi ? (
-          <DoiChip doiId={project.doi.id} />
+          <DoiChip doiId={project.doi.id!} />
         ) : (
           <>
             <Typography variant='body1'>
