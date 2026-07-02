@@ -1,7 +1,6 @@
 import {createFileRoute} from '@tanstack/react-router'
 
 import {
-  applyServerLayoutGraphResponse,
   getEntryOptions,
   getEntryWithServerLayoutOptions,
 } from '../../../api/queries'
@@ -11,15 +10,14 @@ import {RouterContext} from '../../__root'
 
 export const Route = createFileRoute('/apps/$appPath/$entryId')({
   component: EntryPage,
-  loader: async ({context, params}) => {
+  loader: ({context, params}) => {
     const routerContext = context as RouterContext
     if (isServerLayoutModeEnabled()) {
-      const entryQueryData = await routerContext.queryClient.ensureQueryData(
+      void routerContext.queryClient.prefetchQuery(
         getEntryWithServerLayoutOptions(routerContext.api, params.entryId),
       )
-      applyServerLayoutGraphResponse(params.entryId, entryQueryData.graph)
     } else {
-      await routerContext.queryClient.ensureQueryData(
+      void routerContext.queryClient.prefetchQuery(
         getEntryOptions(routerContext.api, params.entryId),
       )
     }

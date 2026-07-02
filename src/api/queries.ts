@@ -233,6 +233,7 @@ export function getEntryWithServerLayoutOptions(api: Api, entryId: string) {
       if (!graphEntry.metadata) {
         throw new Error(`No metadata returned for entry ${entryId}.`)
       }
+      applyServerLayoutGraphResponse(entryId, graph)
       return {
         entry: {
           ...graphEntry.metadata,

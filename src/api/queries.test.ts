@@ -1,6 +1,7 @@
 import {describe, expect, it, vi} from 'vitest'
 
 import {addDefinitions, mockArchive} from '../components/archive/archive.helper'
+import {allArchives} from '../components/archive/useArchive'
 import {Filter} from '../legacy/components/search/Filter'
 import {MSectionRequest} from '../models/graphRequestModels'
 import {GraphResponse} from '../models/graphResponseModels'
@@ -89,6 +90,34 @@ describe('getEntryWithServerLayoutOptions', () => {
       resolved_archive_request: {data: '*'},
     })
     expect(result.graph).toBe(graph)
+  })
+
+  it('hydrates the archive before resolving the query', async () => {
+    const resolvedArchiveRequest = {data: {value: '*'}} as MSectionRequest
+    const archiveResponse = addDefinitions({data: {value: 'ready'}})
+    const graph = {
+      entries: {
+        entryId: {
+          entry_id: 'entryId',
+          upload_id: 'uploadId',
+          mainfile_path: 'main.archive.yaml',
+          metadata: {},
+          archive: archiveResponse,
+          resolved_archive_request: resolvedArchiveRequest,
+        },
+      },
+      source: {entries: {entryId: {archive: archiveResponse}}},
+    } as unknown as GraphResponseWithSource
+
+    const query = getEntryWithServerLayoutOptions(
+      {graph: vi.fn().mockResolvedValue(graph)} as never,
+      'entryId',
+    )
+    await query.queryFn!(undefined as never)
+
+    const archive = allArchives.get('entryId')
+    expect(archive?.getValue('data/value')).toBe('ready')
+    expect(archive?.hasRequestBeenMade(resolvedArchiveRequest)).toBe(true)
   })
 })
 

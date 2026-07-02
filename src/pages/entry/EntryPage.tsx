@@ -1,5 +1,6 @@
-import {useSuspenseQuery} from '@tanstack/react-query'
-import type {UseSuspenseQueryOptions} from '@tanstack/react-query'
+import {Skeleton, Stack} from '@mui/material'
+import {useQuery} from '@tanstack/react-query'
+import type {UseQueryOptions} from '@tanstack/react-query'
 import {Outlet, useParams, useSearch} from '@tanstack/react-router'
 import {useCallback, useMemo, useState} from 'react'
 
@@ -9,6 +10,7 @@ import {
   getEntryWithServerLayoutOptions,
 } from '../../api/queries'
 import useApi from '../../api/useApi'
+import ErrorMessage from '../../components/app/ErrorMessage'
 import {
   ArchiveIcon,
   FormatListBulletedIcon,
@@ -17,6 +19,7 @@ import {
 } from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
 import Page from '../../components/page/Page'
+import {PageContent} from '../../components/page/PageContent'
 import {
   PageHeader,
   PageHeaderValueTitle,
@@ -28,6 +31,67 @@ import {EntryLayoutState} from '../../models/layoutModels'
 import {EntryContextProps, entryContext} from '../entry/EntryContext'
 
 type EntryPageData = EntryMetadataResponse & EntryLayoutState
+type EntryQueryData = EntryMetadataResponse | ServerLayoutQueryData
+
+function EntryPageTabs({basePath}: {basePath: string}) {
+  return (
+    <PageTabs>
+      <PageTab
+        href={basePath}
+        label='Overview'
+        icon={<FormatListBulletedIcon />}
+      />
+      <PageTab
+        href={`${basePath}/archive`}
+        label='Archive'
+        icon={<ArchiveIcon />}
+      />
+      <PageTab href={`${basePath}/logs`} label='Logs' icon={<LogIcon />} />
+      <PageTab
+        href={`${basePath}/connectivity`}
+        label='Connectivity'
+        icon={<PolylineIcon />}
+      />
+    </PageTabs>
+  )
+}
+
+function EntryPageLoading({
+  basePath,
+  pageVariant,
+}: {
+  basePath: string
+  pageVariant?: 'page' | 'dialog'
+}) {
+  return (
+    <Page variant={pageVariant}>
+      <PageHeader title={<Skeleton width={240} height={56} />} />
+      <EntryPageTabs basePath={basePath} />
+      <PageContent>
+        <Stack spacing={2} sx={{py: 2}}>
+          <Skeleton width={180} height={40} />
+          <Skeleton variant='rounded' height={320} />
+        </Stack>
+      </PageContent>
+    </Page>
+  )
+}
+
+function EntryPageError({
+  error,
+  pageVariant,
+}: {
+  error: Error
+  pageVariant?: 'page' | 'dialog'
+}) {
+  return (
+    <Page variant={pageVariant}>
+      <PageContent sx={{py: 3}}>
+        <ErrorMessage error={error} />
+      </PageContent>
+    </Page>
+  )
+}
 
 export default function EntryPage() {
   const api = useApi()
@@ -36,24 +100,45 @@ export default function EntryPage() {
   const entryQuery = useServerLayouts
     ? getEntryWithServerLayoutOptions(api, entryId!)
     : getEntryOptions(api, entryId!)
-  const {data: queryData} = useSuspenseQuery(
-    entryQuery as unknown as UseSuspenseQueryOptions<
-      EntryMetadataResponse | ServerLayoutQueryData
-    >,
+  const {data: queryData, error: queryError} = useQuery(
+    entryQuery as unknown as UseQueryOptions<EntryQueryData>,
   )
   const resource = appPath ? 'apps' : 'projects'
   const resourceId = appPath || `${projectId}/entries`
-  const {preview} = useSearch({strict: false})
   const basePath = `/${resource}/${resourceId}/${entryId}`
-  const archivePath = `${basePath}/archive`
-  const logsPath = `${basePath}/logs`
-  const connectivityPath = `${basePath}/connectivity`
   const {pageVariant} = useSelect()
-  const [selectedLayoutId, setSelectedLayoutId] = useState<string>()
 
-  const entryData = (
-    useServerLayouts ? (queryData as ServerLayoutQueryData).entry : queryData
-  ) as EntryPageData
+  if (!queryData && queryError) {
+    return <EntryPageError error={queryError} pageVariant={pageVariant} />
+  }
+  if (!queryData) {
+    return <EntryPageLoading basePath={basePath} pageVariant={pageVariant} />
+  }
+
+  return (
+    <LoadedEntryPage
+      basePath={basePath}
+      pageVariant={pageVariant}
+      entryData={
+        (useServerLayouts
+          ? (queryData as ServerLayoutQueryData).entry
+          : queryData) as EntryPageData
+      }
+    />
+  )
+}
+
+function LoadedEntryPage({
+  basePath,
+  pageVariant,
+  entryData,
+}: {
+  basePath: string
+  pageVariant?: 'page' | 'dialog'
+  entryData: EntryPageData
+}) {
+  const {preview} = useSearch({strict: false})
+  const [selectedLayoutId, setSelectedLayoutId] = useState<string>()
 
   const {matchingLayouts, isLoading, error} = useEntryLayouts(entryData)
 
@@ -94,20 +179,7 @@ export default function EntryPage() {
             />
           }
         />
-        <PageTabs>
-          <PageTab
-            href={basePath}
-            label='Overview'
-            icon={<FormatListBulletedIcon />}
-          />
-          <PageTab href={archivePath} label='Archive' icon={<ArchiveIcon />} />
-          <PageTab href={logsPath} label='Logs' icon={<LogIcon />} />
-          <PageTab
-            href={connectivityPath}
-            label='Connectivity'
-            icon={<PolylineIcon />}
-          />
-        </PageTabs>
+        <EntryPageTabs basePath={basePath} />
         <Outlet />
       </entryContext.Provider>
     </Page>
