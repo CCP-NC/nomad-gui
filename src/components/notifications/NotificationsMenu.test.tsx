@@ -1,17 +1,18 @@
-import {fireEvent, render, screen, within} from '@testing-library/react'
-import {ReactElement, act} from 'react'
-import {beforeEach, describe, expect, it} from 'vitest'
+import {ReactElement} from 'react'
+import {beforeEach, describe, expect, it, vi} from 'vitest'
 
-import {LocalStorageProvider} from '../localStorage/LocalStorageProvider'
+import {act, fireEvent, render, screen, within} from '../../utils/test.helper'
 import {NotificationsMenu} from './NotificationsMenu'
 import {systemNotifications} from './useSystemNotifications'
+import * as userNotificationsHook from './useUserNotifications'
 
 function renderWithStorage(ui: ReactElement) {
-  return render(<LocalStorageProvider>{ui}</LocalStorageProvider>)
+  return render(ui)
 }
 
 beforeEach(() => {
   localStorage.clear()
+  vi.restoreAllMocks()
 })
 
 describe('NotificationsMenu', () => {
@@ -86,5 +87,27 @@ describe('NotificationsMenu', () => {
     expect(
       within(region).queryAllByRole('button', {name: /close/i}),
     ).toHaveLength(0)
+  })
+
+  it('shows a badge with the number of unseen user notifications', () => {
+    const notifications = [
+      {id: '1', message: 'Message 1'},
+      {id: '2', message: 'Message 2'},
+    ]
+    vi.spyOn(userNotificationsHook, 'useUserNotifications').mockReturnValue({
+      notifications: {items: notifications, isLoading: false, isError: false},
+      allNotifications: {
+        items: notifications,
+        isLoading: false,
+        isError: false,
+      },
+      seenIds: [],
+      markAsSeen: vi.fn(),
+    })
+
+    renderWithStorage(<NotificationsMenu />)
+
+    const badge = screen.getByTestId('notifications-badge')
+    expect(badge).toHaveTextContent('2')
   })
 })

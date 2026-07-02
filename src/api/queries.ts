@@ -34,6 +34,7 @@ import {
 import {GraphUserGroupResponse} from '../models/groupTypes'
 import {InfoModel} from '../models/infoModels'
 import {EntryLayoutState} from '../models/layoutModels'
+import type {OwnershipTransferResponse} from '../models/ownershipTransferResponseModels'
 import {PersonalAccessTokenListResponse} from '../models/patModels'
 import {EntryReferencesQueryResponse} from '../pages/entry/EntryConnectivity'
 import {ProcessingLog} from '../pages/entry/EntryLogs'
@@ -374,6 +375,148 @@ export function getProjectOptions(
     select: (data: GraphResponse) =>
       data?.uploads?.[projectId] as ProjectResponse,
   })
+}
+
+export type OwnershipRequest = {
+  transfer_id: string
+  upload_id: string
+  upload_name?: string
+  requested_by_user_id: string
+  requested_at: string
+}
+
+export type OwnershipNotification = {
+  upload_id: string
+  upload_name?: string
+  event: 'refused' | string
+  actor_user_id: string
+  created_at: string
+}
+
+export type OwnershipNotificationsResponse = {
+  requests: OwnershipRequest[]
+  notifications: OwnershipNotification[]
+}
+
+export type OwnershipTransferState = {
+  pending: boolean
+  transfer_id?: string
+  target_user_id?: string
+}
+
+export type OwnershipTransfersQueryParams = {
+  direction?: 'incoming' | 'outgoing' | 'all'
+  resource_id?: string
+  state?: string
+}
+
+function buildOwnershipTransfersPath(
+  params: OwnershipTransfersQueryParams = {},
+) {
+  const searchParams = new URLSearchParams()
+  if (params.direction) {
+    searchParams.set('direction', params.direction)
+  }
+  if (params.resource_id) {
+    searchParams.set('resource_id', params.resource_id)
+  }
+  if (params.state) {
+    searchParams.set('state', params.state)
+  }
+  searchParams.set('resource_type', 'upload')
+
+  const query = searchParams.toString()
+  return `/ownership-transfers${query ? `?${query}` : ''}`
+}
+
+export function getOwnershipTransfersQuery(
+  api: Api,
+  params: OwnershipTransfersQueryParams = {},
+) {
+  return {
+    queryKey: queryKeys.ownership.transfers.list(params),
+    staleTime: shortStaleTime,
+    queryFn: () =>
+      api.get<OwnershipTransferResponse>(buildOwnershipTransfersPath(params)),
+  }
+}
+
+export function getProjectOwnershipRequestsOptions(api: Api) {
+  return {
+    queryKey: queryKeys.ownership.requests,
+    staleTime: shortStaleTime,
+    queryFn: async () => {
+      const [incomingData, outgoingRefusedData] = await Promise.all([
+        api.get<OwnershipTransferResponse>(
+          buildOwnershipTransfersPath({
+            direction: 'incoming',
+            state: 'pending',
+          }),
+        ),
+        api.get<OwnershipTransferResponse>(
+          buildOwnershipTransfersPath({
+            direction: 'outgoing',
+            state: 'refused',
+          }),
+        ),
+      ])
+
+      const requests: OwnershipRequest[] = []
+      const notifications: OwnershipNotification[] = []
+
+      for (const transfer of incomingData.transfers ?? []) {
+        requests.push({
+          transfer_id: transfer.transfer_id,
+          upload_id: transfer.resource_id,
+          upload_name: transfer.resource_name,
+          requested_by_user_id: transfer.source_user_id,
+          requested_at: transfer.requested_at,
+        })
+      }
+
+      for (const transfer of outgoingRefusedData.transfers ?? []) {
+        notifications.push({
+          upload_id: transfer.resource_id,
+          upload_name: transfer.resource_name,
+          event: 'refused',
+          actor_user_id: transfer.actor_user_id || transfer.target_user_id,
+          created_at: transfer.updated_at,
+        })
+      }
+
+      return {requests, notifications}
+    },
+  }
+}
+
+export function getProjectOwnershipTransferStateOptions(
+  api: Api,
+  projectId: string,
+) {
+  return {
+    queryKey: queryKeys.ownership.transferState(projectId),
+    staleTime: shortStaleTime,
+    queryFn: async (): Promise<OwnershipTransferState> => {
+      const data = await api.get<OwnershipTransferResponse>(
+        buildOwnershipTransfersPath({
+          direction: 'outgoing',
+          resource_id: projectId,
+          state: 'pending',
+        }),
+      )
+
+      const transfer = data.transfers?.[0]
+      if (!transfer) {
+        return {pending: false}
+      }
+
+      return {
+        pending: true,
+        transfer_id: transfer.transfer_id,
+        target_user_id: transfer.target_user_id,
+      }
+    },
+  }
 }
 
 export function getProjectFilesOptions(

@@ -1,10 +1,13 @@
-import {CircularProgress, IconButton, Tooltip} from '@mui/material'
-import {useQueryClient, useSuspenseQuery} from '@tanstack/react-query'
+import {Box, CircularProgress, IconButton, Tooltip} from '@mui/material'
+import {useQuery, useQueryClient, useSuspenseQuery} from '@tanstack/react-query'
 import {Outlet, useParams, useSearch} from '@tanstack/react-router'
 import {KeyboardEvent, useEffect, useRef, useState} from 'react'
 
 import {useProjectNameEdit} from '../../api/mutations'
-import {getProjectOptions} from '../../api/queries'
+import {
+  getProjectOptions,
+  getProjectOwnershipRequestsOptions,
+} from '../../api/queries'
 import {queryKeys} from '../../api/queryKeys'
 import useApi from '../../api/useApi'
 import UploadStatus from '../../components/misc/UploadStatus'
@@ -34,6 +37,7 @@ import {useUserGroups} from '../../hooks/useUserGroups'
 import {UploadResponse} from '../../models/graphResponseModels'
 import {Route as projectRoute} from '../../routes/projects/$projectId'
 import {getPermissions} from '../../utils/permissions'
+import OwnershipActionButton from './OwnershipActionButton'
 
 export default function ProjectPage() {
   const api = useApi()
@@ -53,6 +57,10 @@ export default function ProjectPage() {
   const currentFilesPath = filesRouteData?._splat || ''
   const {data} = useSuspenseQuery({
     ...getProjectOptions(api!, projectId, true),
+    refetchInterval: (query) => {
+      const d = query.state.data as {process_running?: boolean} | undefined
+      return d?.process_running ? 2000 : false
+    },
   })
 
   const {user} = useAuth()
@@ -74,6 +82,17 @@ export default function ProjectPage() {
     processing_failed,
     main_author,
   } = data
+  const isOwner =
+    !!user?.profile?.sub && user.profile.sub === data.main_author?.user_id
+  const {data: ownershipRequests} = useQuery({
+    ...getProjectOwnershipRequestsOptions(api!),
+    enabled: Boolean(api) && !isOwner,
+  })
+  const pendingOwnershipRequest = ownershipRequests?.requests?.find(
+    (request) => request.upload_id === projectId,
+  )
+  const hasPendingOwnershipRequest = pendingOwnershipRequest !== undefined
+
   const basePath = `/projects/${projectId}`
   const filesPath = `${basePath}/files`
   const entriesPath = `${basePath}/entries`
@@ -294,6 +313,14 @@ export default function ProjectPage() {
     />
   )
 
+  const ownershipActionButton =
+    !isOwner && hasPendingOwnershipRequest ? (
+      <OwnershipActionButton
+        project={data}
+        transferId={pendingOwnershipRequest?.transfer_id}
+      />
+    ) : null
+
   return (
     <Page variant={pageVariant}>
       <PageHeader
@@ -305,18 +332,29 @@ export default function ProjectPage() {
                 <PageHeaderTitle
                   sx={{
                     mt: 0,
-                    maxWidth: 'calc(100% - 380px)',
+                    flex: '1 1 0',
                     minWidth: 0,
+                    maxWidth: 'none',
                   }}
                 >
                   {projectNameValue}
                 </PageHeaderTitle>
               ),
               right: (
-                <>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1,
+                    minWidth: 0,
+                    flexWrap: 'nowrap',
+                    overflow: 'hidden',
+                  }}
+                >
+                  {ownershipActionButton}
                   {projectStatus}
                   {processingActions}
-                </>
+                </Box>
               ),
             }}
             xs={{
@@ -326,7 +364,21 @@ export default function ProjectPage() {
                 </PageHeaderTitle>
               ),
               left: projectStatus,
-              right: processingActions,
+              right: (
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1,
+                    minWidth: 0,
+                    flexWrap: 'nowrap',
+                    overflow: 'hidden',
+                  }}
+                >
+                  {ownershipActionButton}
+                  {processingActions}
+                </Box>
+              ),
             }}
           />
         }

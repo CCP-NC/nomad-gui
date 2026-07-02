@@ -1,23 +1,25 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 
 import {
   buildActionAssetUploadFormData,
   useArchiveEdit,
   useCreatePersonalAccessToken,
+  useDeleteProject,
+  useEditProjectMetadata,
   useFileUpload,
+  useProjectOwnership,
   useProjectProcess,
   useRevokePersonalAccessToken,
   useRotatePersonalAccessToken,
-  useEditProjectMetadata,
-  useDeleteProject,
 } from './mutations'
+import {queryKeys} from './queryKeys'
 
 const mockGet = vi.fn()
 const mockPut = vi.fn()
 const mockPost = vi.fn()
 const mockDelete = vi.fn()
 const mockInvalidateQueries = vi.fn()
-const { mockInvalidateSchemaRuntimeForUpload } = vi.hoisted(() => ({
+const {mockInvalidateSchemaRuntimeForUpload} = vi.hoisted(() => ({
   mockInvalidateSchemaRuntimeForUpload: vi.fn(),
 }))
 const mockShowError = vi.fn()
@@ -58,7 +60,7 @@ describe('PAT mutations', () => {
 
   it('archive edit clears saved changes before invalidating queries', async () => {
     const onSaveConfirmed = vi.fn()
-    mockPost.mockResolvedValue({ ok: true })
+    mockPost.mockResolvedValue({ok: true})
 
     const mutation = useArchiveEdit('entry-1', {
       onSaveConfirmed,
@@ -73,12 +75,12 @@ describe('PAT mutations', () => {
 
     await expect(
       mutation.mutationFn([
-        { path: 'data/pub_chem_id', new_value: 2519 },
+        {path: 'data/pub_chem_id', new_value: 2519},
       ] as never),
-    ).resolves.toEqual({ ok: true })
+    ).resolves.toEqual({ok: true})
 
     expect(mockPost).toHaveBeenCalledWith('entries/entry-1/edit', {
-      changes: [{ path: 'data/pub_chem_id', new_value: 2519 }],
+      changes: [{path: 'data/pub_chem_id', new_value: 2519}],
     })
 
     await mutation.onSuccess?.(
@@ -110,7 +112,7 @@ describe('PAT mutations', () => {
       },
       expires_in_days: 30,
     }
-    const response = { raw_token: 'nomad_pat_abc' }
+    const response = {raw_token: 'nomad_pat_abc'}
     mockPost.mockResolvedValue(response)
 
     const mutation =
@@ -149,7 +151,7 @@ describe('PAT mutations', () => {
       onError?: (error: unknown, variables: unknown, context: unknown) => void
     }
     const patId = 'pat-123'
-    const response = { raw_token: 'nomad_pat_rotated' }
+    const response = {raw_token: 'nomad_pat_rotated'}
     mockPost.mockResolvedValue(response)
 
     const mutation =
@@ -211,67 +213,9 @@ describe('PAT mutations', () => {
   })
 })
 
-describe('project schema invalidation mutations', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-  })
-
-  it('invalidates schema runtime state when project processing starts', async () => {
-    mockPost.mockResolvedValue({ ok: true })
-
-    const mutation = useProjectProcess('upload-1') as unknown as {
-      mutationFn: () => Promise<unknown>
-      onSuccess?: () => void
-    }
-
-    await expect(mutation.mutationFn()).resolves.toEqual({ ok: true })
-    expect(mockPost).toHaveBeenCalledWith('/uploads/upload-1/action/process')
-
-    mutation.onSuccess?.()
-    expect(mockInvalidateSchemaRuntimeForUpload).toHaveBeenCalledWith(
-      'upload-1',
-    )
-    expect(mockInvalidateQueries).toHaveBeenCalledWith({
-      queryKey: ['project', 'upload-1'],
-    })
-  })
-
-  it('invalidates schema runtime state after file upload', async () => {
-    const file = new File(['schema'], 'schema.archive.yaml')
-    Object.defineProperty(file, 'webkitRelativePath', { value: '' })
-    mockPut.mockResolvedValue({ upload_id: 'upload-1' })
-
-    const mutation = useFileUpload('upload-1', 'raw/') as unknown as {
-      mutationFn: (payload: {
-        files: File[]
-        overwriteIfExists?: boolean
-      }) => Promise<unknown>
-      onSuccess?: () => void
-    }
-
-    await expect(
-      mutation.mutationFn({ files: [file], overwriteIfExists: true }),
-    ).resolves.toEqual({ upload_id: 'upload-1' })
-    expect(mockPut).toHaveBeenCalledWith(
-      'uploads/upload-1/raw/',
-      expect.any(FormData),
-      { onUploadProgress: undefined },
-      { overwrite_if_exists: true },
-    )
-
-    mutation.onSuccess?.()
-    expect(mockInvalidateSchemaRuntimeForUpload).toHaveBeenCalledWith(
-      'upload-1',
-    )
-    expect(mockInvalidateQueries).toHaveBeenCalledWith({
-      queryKey: ['project', 'upload-1'],
-    })
-  })
-})
-
 describe('buildActionAssetUploadFormData', () => {
   it('builds multipart form payload with required and optional fields', () => {
-    const file = new File(['payload'], 'recording.webm', { type: 'audio/webm' })
+    const file = new File(['payload'], 'recording.webm', {type: 'audio/webm'})
 
     const formData = buildActionAssetUploadFormData({
       file,
@@ -298,16 +242,26 @@ describe('useEditProjectMetadata', () => {
 
   it('submits edit payload with wait_for_processing=false and invalidates project queries', async () => {
     type EditMutationTestShape = {
-      mutationFn: (props: {projectId: string; edit: Record<string, unknown>}) => Promise<unknown>
+      mutationFn: (props: {
+        projectId: string
+        edit: Record<string, unknown>
+      }) => Promise<unknown>
       onSuccess?: (data: unknown, variables: {projectId: string}) => void
     }
     const editPayload = {metadata: {upload_name: 'Updated Project Name'}}
     mockPost.mockResolvedValue({ok: true})
 
-    const mutation = useEditProjectMetadata() as unknown as EditMutationTestShape
+    const mutation =
+      useEditProjectMetadata() as unknown as EditMutationTestShape
 
-    await expect(mutation.mutationFn({projectId: 'project-123', edit: editPayload})).resolves.toEqual({ok: true})
-    expect(mockPost).toHaveBeenCalledWith('uploads/project-123/edit?wait_for_processing=false', editPayload, undefined)
+    await expect(
+      mutation.mutationFn({projectId: 'project-123', edit: editPayload}),
+    ).resolves.toEqual({ok: true})
+    expect(mockPost).toHaveBeenCalledWith(
+      'uploads/project-123/edit?wait_for_processing=false',
+      editPayload,
+      undefined,
+    )
 
     mutation.onSuccess?.(undefined, {projectId: 'project-123'})
     expect(mockInvalidateQueries).toHaveBeenCalledWith({
@@ -343,7 +297,9 @@ describe('useDeleteProject async polling', () => {
     await vi.advanceTimersByTimeAsync(2000)
 
     await assertPromise
-    expect(mockDelete).toHaveBeenCalledWith('uploads/project-123?wait_for_processing=false')
+    expect(mockDelete).toHaveBeenCalledWith(
+      'uploads/project-123?wait_for_processing=false',
+    )
     expect(mockGet).toHaveBeenCalledTimes(2)
   })
 
@@ -361,7 +317,9 @@ describe('useDeleteProject async polling', () => {
     }
 
     const deletePromise = mutation.mutationFn({projectId: 'project-123'})
-    const assertPromise = expect(deletePromise).rejects.toThrow('Database constraints prevented deletion.')
+    const assertPromise = expect(deletePromise).rejects.toThrow(
+      'Database constraints prevented deletion.',
+    )
 
     await vi.advanceTimersByTimeAsync(2000)
 
@@ -377,10 +335,208 @@ describe('useDeleteProject async polling', () => {
     }
 
     const deletePromise = mutation.mutationFn({projectId: 'project-123'})
-    const assertPromise = expect(deletePromise).rejects.toThrow('Deletion timed out.')
+    const assertPromise = expect(deletePromise).rejects.toThrow(
+      'Deletion timed out.',
+    )
 
     await vi.advanceTimersByTimeAsync(32000)
 
     await assertPromise
   })
+})
+
+describe('project schema invalidation mutations', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('invalidates schema runtime state when project processing starts', async () => {
+    mockPost.mockResolvedValue({ok: true})
+
+    const mutation = useProjectProcess('upload-1') as unknown as {
+      mutationFn: () => Promise<unknown>
+      onSuccess?: () => void
+    }
+
+    await expect(mutation.mutationFn()).resolves.toEqual({ok: true})
+    expect(mockPost).toHaveBeenCalledWith('/uploads/upload-1/action/process')
+
+    mutation.onSuccess?.()
+    expect(mockInvalidateSchemaRuntimeForUpload).toHaveBeenCalledWith(
+      'upload-1',
+    )
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['project', 'upload-1'],
+    })
+  })
+
+  it('invalidates schema runtime state after file upload', async () => {
+    const file = new File(['schema'], 'schema.archive.yaml')
+    Object.defineProperty(file, 'webkitRelativePath', {value: ''})
+    mockPut.mockResolvedValue({upload_id: 'upload-1'})
+
+    const mutation = useFileUpload('upload-1', 'raw/') as unknown as {
+      mutationFn: (payload: {
+        files: File[]
+        overwriteIfExists?: boolean
+      }) => Promise<unknown>
+      onSuccess?: () => void
+    }
+
+    await expect(
+      mutation.mutationFn({files: [file], overwriteIfExists: true}),
+    ).resolves.toEqual({upload_id: 'upload-1'})
+    expect(mockPut).toHaveBeenCalledWith(
+      'uploads/upload-1/raw/',
+      expect.any(FormData),
+      {onUploadProgress: undefined},
+      {overwrite_if_exists: true},
+    )
+
+    mutation.onSuccess?.()
+    expect(mockInvalidateSchemaRuntimeForUpload).toHaveBeenCalledWith(
+      'upload-1',
+    )
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['project', 'upload-1'],
+    })
+  })
+})
+
+describe('useProjectOwnership', () => {
+  type OwnershipMutationTestShape = {
+    mutationFn: (request: unknown) => Promise<unknown>
+    onSuccess?: (
+      data: unknown,
+      variables: unknown,
+      context: unknown,
+    ) => Promise<void>
+  }
+  const projectId = 'project-1'
+  it.each([
+    {
+      name: 'transfer posts to ownership transfer endpoint with upload resource payload',
+      request: {
+        action: 'transfer',
+        payload: {
+          target_user: 'new-owner',
+          target_user_type: 'username',
+        },
+      },
+      endpoint: '/ownership-transfers',
+      payload: {
+        resource_type: 'upload',
+        resource_id: projectId,
+        target_user: 'new-owner',
+        target_user_type: 'username',
+      },
+    },
+    {
+      name: 'accept posts response action to respond endpoint',
+      request: {
+        action: 'accept',
+        transfer_id: 'transfer-1',
+      },
+      endpoint: '/ownership-transfers/transfer-1/respond',
+      payload: {action: 'accept'},
+    },
+    {
+      name: 'refuse posts response action to respond endpoint',
+      request: {
+        action: 'refuse',
+        transfer_id: 'transfer-1',
+      },
+      endpoint: '/ownership-transfers/transfer-1/respond',
+      payload: {action: 'refuse'},
+    },
+    {
+      name: 'cancel posts to cancel endpoint without payload',
+      request: {
+        action: 'cancel',
+        transfer_id: 'transfer-1',
+      },
+      endpoint: '/ownership-transfers/transfer-1/cancel',
+    },
+  ])('$name', async ({request, endpoint, payload}) => {
+    const response = {ok: true}
+    mockPost.mockResolvedValue(response)
+
+    const mutation = useProjectOwnership(
+      projectId,
+    ) as unknown as OwnershipMutationTestShape
+
+    await expect(mutation.mutationFn(request as never)).resolves.toEqual(
+      response,
+    )
+
+    if (payload === undefined) {
+      expect(mockPost).toHaveBeenCalledWith(endpoint)
+    } else {
+      expect(mockPost).toHaveBeenCalledWith(endpoint, payload)
+    }
+  })
+
+  it.each([
+    {
+      action: 'transfer',
+      request: {
+        action: 'transfer',
+        payload: {
+          target_user: 'new-owner',
+          target_user_type: 'username',
+        },
+      },
+    },
+    {
+      action: 'accept',
+      request: {
+        action: 'accept',
+        transfer_id: 'transfer-1',
+      },
+    },
+    {
+      action: 'refuse',
+      request: {
+        action: 'refuse',
+        transfer_id: 'transfer-1',
+      },
+    },
+    {
+      action: 'cancel',
+      request: {
+        action: 'cancel',
+        transfer_id: 'transfer-1',
+      },
+    },
+  ])(
+    'onSuccess invalidates ownership and project queries for $action action',
+    async ({request}) => {
+      const mutation = useProjectOwnership(
+        projectId,
+      ) as unknown as OwnershipMutationTestShape
+
+      await mutation.onSuccess?.(
+        undefined as never,
+        request as never,
+        undefined as never,
+      )
+
+      expect(mockInvalidateQueries).toHaveBeenCalledTimes(5)
+      expect(mockInvalidateQueries).toHaveBeenCalledWith({
+        queryKey: queryKeys.ownership.transfers.all,
+      })
+      expect(mockInvalidateQueries).toHaveBeenCalledWith({
+        queryKey: queryKeys.ownership.requests,
+      })
+      expect(mockInvalidateQueries).toHaveBeenCalledWith({
+        queryKey: ['project', projectId],
+      })
+      expect(mockInvalidateQueries).toHaveBeenCalledWith({
+        queryKey: ['projects'],
+      })
+      expect(mockInvalidateQueries).toHaveBeenCalledWith({
+        queryKey: queryKeys.ownership.transferState(projectId),
+      })
+    },
+  )
 })

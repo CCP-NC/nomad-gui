@@ -6,9 +6,15 @@ import ActionInstancePage from './ActionInstancePage'
 
 const useQueryMock = vi.fn()
 
-vi.mock('@tanstack/react-query', () => ({
-  useQuery: (...args: unknown[]) => useQueryMock(...args),
-}))
+vi.mock('@tanstack/react-query', async () => {
+  const actual = await vi.importActual<typeof import('@tanstack/react-query')>(
+    '@tanstack/react-query',
+  )
+  return {
+    ...actual,
+    useQuery: (...args: unknown[]) => useQueryMock(...args),
+  }
+})
 
 vi.mock('@tanstack/react-router', async () => {
   const actual = await vi.importActual<typeof import('@tanstack/react-router')>(
@@ -27,6 +33,10 @@ vi.mock('../../api/useApi', () => ({
 vi.mock('../../api/queries', () => ({
   getActionInstanceOptions: () => ({
     queryKey: ['action-instance', 'instance-1'],
+    queryFn: vi.fn(),
+  }),
+  getProjectOwnershipRequestsOptions: () => ({
+    queryKey: ['ownership', 'requests'],
     queryFn: vi.fn(),
   }),
 }))

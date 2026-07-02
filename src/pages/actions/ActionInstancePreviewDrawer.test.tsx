@@ -8,13 +8,18 @@ const useQueryMock = vi.fn()
 const mockInvalidateQueries = vi.fn()
 const mockResetQueries = vi.fn()
 
-vi.mock('@tanstack/react-query', () => ({
-  useQuery: (...args: unknown[]) => useQueryMock(...args),
-  useQueryClient: () => ({
-    invalidateQueries: mockInvalidateQueries,
-    resetQueries: mockResetQueries,
-  }),
-}))
+vi.mock('@tanstack/react-query', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@tanstack/react-query')>()
+
+  return {
+    ...actual,
+    useQuery: (...args: unknown[]) => useQueryMock(...args),
+    useQueryClient: () => ({
+      invalidateQueries: mockInvalidateQueries,
+      resetQueries: mockResetQueries,
+    }),
+  }
+})
 
 vi.mock('../../api/useApi', () => ({
   default: () => ({}),

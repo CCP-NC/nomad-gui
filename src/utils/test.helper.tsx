@@ -1,4 +1,6 @@
 import {ThemeProvider, createTheme} from '@mui/material/styles'
+import {QueryClient} from '@tanstack/query-core'
+import {QueryClientProvider} from '@tanstack/react-query'
 import {
   RouterProvider,
   createRootRoute,
@@ -35,6 +37,14 @@ const theme = createTheme(lightTheme, {
  */
 /* eslint-disable-next-line react-refresh/only-export-components */
 function TestRouter(props: React.PropsWithChildren) {
+  const queryClient = useMemo(
+    () =>
+      new QueryClient({
+        defaultOptions: {queries: {retry: false}},
+      }),
+    [],
+  )
+
   const router = useMemo(() => {
     const rootRoute = createRootRoute({component: () => props.children})
     const router = createRouter({
@@ -46,17 +56,19 @@ function TestRouter(props: React.PropsWithChildren) {
 
   return (
     <Provider>
-      <ThemeProvider theme={theme}>
-        <LocalStorageProvider>
-          <MockAuthProvider>
-            <UserStorageProvider>
-              <TourProvider tours={{}}>
-                <RouterProvider router={router} />
-              </TourProvider>
-            </UserStorageProvider>
-          </MockAuthProvider>
-        </LocalStorageProvider>
-      </ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider theme={theme}>
+          <LocalStorageProvider>
+            <MockAuthProvider>
+              <UserStorageProvider>
+                <TourProvider tours={{}}>
+                  <RouterProvider router={router} />
+                </TourProvider>
+              </UserStorageProvider>
+            </MockAuthProvider>
+          </LocalStorageProvider>
+        </ThemeProvider>
+      </QueryClientProvider>
     </Provider>
   )
 }
@@ -83,15 +95,25 @@ export function createMatchMedia(width?: number) {
 
 // eslint-disable-next-line react-refresh/only-export-components
 function AllProviders({children}: {children: ReactNode}) {
+  const queryClient = useMemo(
+    () =>
+      new QueryClient({
+        defaultOptions: {queries: {retry: false}},
+      }),
+    [],
+  )
+
   return (
     <ThemeProvider theme={theme}>
-      <LocalStorageProvider>
-        <MockAuthProvider>
-          <UserStorageProvider>
-            <TourProvider tours={{}}>{children}</TourProvider>
-          </UserStorageProvider>
-        </MockAuthProvider>
-      </LocalStorageProvider>
+      <QueryClientProvider client={queryClient}>
+        <LocalStorageProvider>
+          <MockAuthProvider>
+            <UserStorageProvider>
+              <TourProvider tours={{}}>{children}</TourProvider>
+            </UserStorageProvider>
+          </MockAuthProvider>
+        </LocalStorageProvider>
+      </QueryClientProvider>
     </ThemeProvider>
   )
 }

@@ -1,4 +1,12 @@
-import {Button, CircularProgress} from '@mui/material'
+import {
+  Box,
+  Button,
+  Card,
+  CardContent,
+  CircularProgress,
+  Divider,
+  Typography,
+} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {useState} from 'react'
 
@@ -17,10 +25,11 @@ import DeleteProjectCard from '../../../components/projectSettings/DeleteProject
 import ProjectDoi from '../../../components/projectSettings/ProjectDoi'
 import ProjectInfo from '../../../components/projectSettings/ProjectInfo'
 import PublishProjectCard from '../../../components/projectSettings/PublishProject'
-import TransferProject from '../../../components/projectSettings/TransferProject'
 import {useSnackbar} from '../../../components/snackbar/useSnackbar'
 import config from '../../../config'
 import {Route as projectRoute} from '../../../routes/projects/$projectId'
+import TransferOwnershipButton from '../TransferOwnershipButton'
+import TransferProjectButton from '../transfer/TransferProjectButton'
 
 export default function ProjectInfoSubpage() {
   const api = useApi()
@@ -110,7 +119,29 @@ export default function ProjectInfoSubpage() {
       )}
 
       <PageActions icon={<TransferIcon color='primary' />} title='Transfer' />
-      <TransferProject project={data} />
+      <Card>
+        <CardContent>
+          <Typography variant='body1'>
+            This feature allows you to transfer project ownership to another
+            user. The target user can then accept the transfer request and
+            become the new owner of this project.
+          </Typography>
+          <Box display='flex' justifyContent='flex-end'>
+            <TransferOwnershipButton project={data} />
+          </Box>
+
+          <Divider sx={{my: 2}} />
+
+          <Typography variant='body1'>
+            This feature allows you to transfer a published project to an
+            external deployment. The transferred project will remain published
+            in the target system under the embargo period you select.
+          </Typography>
+          <Box display='flex' justifyContent='flex-end'>
+            <TransferProjectButton project={data} />
+          </Box>
+        </CardContent>
+      </Card>
 
       <PageActions icon={<DeleteIcon color='primary' />} title='Delete' />
       <DeleteProjectCard disabled={published} projectId={projectId} />

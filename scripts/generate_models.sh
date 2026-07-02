@@ -117,6 +117,11 @@ if [ $# -eq 0 ]; then
     generate_pat_scopes
     $cm $nav.routers.info.InfoModel infoModels
     $cm nomad.config.models.config.Config configModels
+    $cm $nav.routers.ownership_transfers.OwnershipTransferCreateRequest ownershipTransferCreateRequestModels
+    $cm $nav.routers.ownership_transfers.OwnershipTransferRespondRequest ownershipTransferRespondRequestModels
+    $cm $nav.routers.ownership_transfers.OwnershipTransferResource ownershipTransferResourceModels
+    $cm $nav.routers.ownership_transfers.OwnershipTransferResponse ownershipTransferResponseModels
+    $cm $nav.routers.ownership_transfers.OwnershipTransferActionResponse ownershipTransferActionResponseModels
 elif [ $# -eq 2 ]; then
     convert_model "$1" "$2"
 elif [ $# -eq 1 ] && [ "$1" = 'pat-scopes' ]; then

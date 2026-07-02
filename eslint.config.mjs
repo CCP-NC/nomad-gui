@@ -96,6 +96,12 @@ export default defineConfig([
     },
   },
   {
+    files: ['src/models/**/*.d.ts'],
+    linterOptions: {
+      reportUnusedDisableDirectives: 'off',
+    },
+  },
+  {
     files: [
       'src/components/values/containers/ContainerControl.tsx',
       'src/components/localStorage/LocalStorageProvider.tsx',

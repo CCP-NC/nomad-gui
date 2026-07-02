@@ -2,7 +2,10 @@ import type {GroupsSearch} from '../routes/groups'
 import type {ProjectsSearch} from '../routes/projects'
 import type {ProjectFilesSearch} from '../routes/projects/$projectId/files/$'
 import type {RequestBody} from './ApiContext'
-import type {PersonalAccessTokensSearch} from './queries'
+import type {
+  OwnershipTransfersQueryParams,
+  PersonalAccessTokensSearch,
+} from './queries'
 
 /**
  * Centralized registry of TanStack Query keys.
@@ -83,6 +86,20 @@ export const queryKeys = {
     ['action-instance-logs', instanceId] as const,
   actionEventStreamAvailability: (instanceId: string) =>
     ['action-event-stream-availability', instanceId] as const,
+
+  // ownership transfers — the `transfers` prefix is invalidated by prefix, so
+  // it exposes both the prefix accessor and the params-specific full key.
+  ownership: {
+    all: ['ownership'] as const,
+    transfers: {
+      all: ['ownership', 'transfers'] as const,
+      list: (params: OwnershipTransfersQueryParams) =>
+        ['ownership', 'transfers', params] as const,
+    },
+    requests: ['ownership', 'requests'] as const,
+    transferState: (projectId: string) =>
+      ['ownership', 'transfer-state', projectId] as const,
+  },
 
   // users / tokens
   user: (userId: string) => ['users', userId] as const,

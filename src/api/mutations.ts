@@ -4,6 +4,10 @@ import {useSnackbar} from '../components/snackbar/useSnackbar'
 import {ActionAssetRef} from '../hooks/useActions'
 import {UploadProcData} from '../models/UploadProcDataQueryResponse'
 import {RestUserGroupEdit} from '../models/groupTypes'
+import type {OwnershipTransferActionResponse} from '../models/ownershipTransferActionResponseModels'
+import type {OwnershipTransferCreateRequest} from '../models/ownershipTransferCreateRequestModels'
+import type {OwnershipTransferResource} from '../models/ownershipTransferResourceModels'
+import type {OwnershipTransferRespondRequest} from '../models/ownershipTransferRespondRequestModels'
 import {
   PersonalAccessTokenCreateRequest,
   PersonalAccessTokenMutationResponse,
@@ -145,6 +149,27 @@ export type ProjectTransferParams = {
   target_deployment_url: string
 }
 
+export type ProjectOwnershipTransferParams = Pick<
+  OwnershipTransferCreateRequest,
+  'target_user' | 'target_user_type'
+>
+
+export type ProjectOwnershipAction = 'transfer' | 'accept' | 'refuse' | 'cancel'
+
+export type ProjectOwnershipMutationRequest =
+  | {
+      action: 'transfer'
+      payload: ProjectOwnershipTransferParams
+    }
+  | {
+      action: OwnershipTransferRespondRequest['action']
+      transfer_id: string
+    }
+  | {
+      action: 'cancel'
+      transfer_id: string
+    }
+
 /**
  * Hook for transferring a project to an external deployment.
  */
@@ -160,6 +185,74 @@ export function useProjectTransfer(projectId: string) {
       queryClient.invalidateQueries({
         queryKey: queryKeys.project.detail(projectId),
       })
+    },
+  })
+}
+
+/**
+ * Hook for ownership actions on a project.
+ */
+export function useProjectOwnership(projectId: string) {
+  const api = useApi()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (
+      request: ProjectOwnershipMutationRequest,
+    ): Promise<OwnershipTransferResource | OwnershipTransferActionResponse> => {
+      const base = '/ownership-transfers'
+
+      if (request.action === 'transfer') {
+        const payload: OwnershipTransferCreateRequest = {
+          resource_type: 'upload',
+          resource_id: projectId,
+          ...request.payload,
+        }
+        return api.post(
+          base,
+          payload as unknown as RequestBody,
+        ) as Promise<OwnershipTransferResource>
+      }
+
+      if (request.action === 'accept' || request.action === 'refuse') {
+        const payload: OwnershipTransferRespondRequest = {
+          action: request.action,
+        }
+        return api.post(
+          `${base}/${request.transfer_id}/respond`,
+          payload as unknown as RequestBody,
+        ) as Promise<OwnershipTransferActionResponse>
+      }
+
+      return api.post(
+        `${base}/${request.transfer_id}/cancel`,
+      ) as Promise<OwnershipTransferActionResponse>
+    },
+    onSuccess: async (_, request) => {
+      const includeRequests =
+        request.action === 'transfer' ||
+        request.action === 'accept' ||
+        request.action === 'refuse' ||
+        request.action === 'cancel'
+
+      if (includeRequests) {
+        // Refresh ownership transfer resources after ownership actions.
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.ownership.transfers.all,
+        })
+      }
+
+      queryClient.invalidateQueries({queryKey: ['project', projectId]})
+      queryClient.invalidateQueries({queryKey: ['projects']})
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.ownership.transferState(projectId),
+      })
+
+      if (includeRequests) {
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.ownership.requests,
+        })
+      }
     },
   })
 }
