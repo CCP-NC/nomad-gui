@@ -1,5 +1,5 @@
-import {App, H5GroveProvider, createAxiosFetcher} from '@h5web/app'
-import '@h5web/app/dist/styles.css'
+import {App, H5GroveProvider, createAxiosFetcher, type Fetcher} from '@h5web/app'
+import '@h5web/app/styles.css'
 import {Box, Skeleton} from '@mui/material'
 import axios from 'axios'
 
@@ -28,12 +28,12 @@ export default function HDF5FileViewer({
     return <Skeleton height='100%' width='100%' />
   }
 
-  const fetcher = createAxiosFetcher(
-    axios.create({
-      adapter: 'fetch',
-      ...exportConfig,
-    }),
-  )
+  const h5webAxios = axios.create({
+    adapter: 'fetch',
+    ...exportConfig,
+  })
+
+  const fetcher: Fetcher = createAxiosFetcher(h5webAxios)
 
   return (
     <Box sx={{height: '100%', width: '100%'}}>
