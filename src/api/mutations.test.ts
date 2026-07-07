@@ -4,6 +4,7 @@ import {
   buildActionAssetUploadFormData,
   useArchiveEdit,
   useCreatePersonalAccessToken,
+  useDeleteFile,
   useDeleteProject,
   useEditProjectMetadata,
   useFileUpload,
@@ -342,6 +343,28 @@ describe('useDeleteProject async polling', () => {
     await vi.advanceTimersByTimeAsync(32000)
 
     await assertPromise
+  })
+
+  it('deletes a raw file without processing until requested', async () => {
+    mockDelete.mockResolvedValue(undefined)
+
+    const mutation = useDeleteFile('project-123') as unknown as {
+      mutationFn: (payload: {
+        filePath: string
+        triggerProcessing?: boolean
+      }) => Promise<unknown>
+    }
+
+    await expect(
+      mutation.mutationFn({
+        filePath: 'raw/file1',
+        triggerProcessing: false,
+      }),
+    ).resolves.toBeUndefined()
+
+    expect(mockDelete).toHaveBeenCalledWith(
+      'uploads/project-123/raw/file1?trigger_processing=false',
+    )
   })
 })
 

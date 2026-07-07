@@ -13,8 +13,9 @@ import {useState} from 'react'
 
 import {useDeleteFile} from '../../api/mutations'
 import useApi from '../../api/useApi'
-import {getRawFileUrl} from '../../components/routing/utils'
 import {WarningListBox} from '../../components/WarningListBox'
+import {getRawFileUrl} from '../../components/routing/utils'
+import {useSnackbar} from '../../components/snackbar/useSnackbar'
 import {UploadResponse} from '../../models/graphResponseModels'
 import {DirectoryResponseWithName, FileResponseWithName} from './ProjectFiles'
 import ProjectFilesEntryActionPreview from './ProjectFilesEntryActionPreview'
@@ -49,6 +50,23 @@ export interface ReferencesResponse {
   required: unknown
   data: BrokenEntry[]
 }
+
+const DELETE_RETRY_DELAY_MS = 1000
+const DELETE_MAX_RETRIES = 30
+
+function isUploadBusyError(error: unknown) {
+  const err = error as {
+    response?: {data?: {detail?: string}}
+    detail?: string
+    message?: string
+  }
+  const detail =
+    err?.response?.data?.detail || err?.detail || err?.message || ''
+  return /blocked by another process|currently being processed|operation not allowed/i.test(
+    detail,
+  )
+}
+
 const ProjectFilesDeleteDialog = ({
   rowsToDelete,
   uploadId,
@@ -58,6 +76,7 @@ const ProjectFilesDeleteDialog = ({
 }: Props) => {
   const api = useApi()
   const deleteAction = useDeleteFile(uploadId)
+  const {showError} = useSnackbar()
   const {_splat} = useParams({strict: false})
   const rawFileUrl = getRawFileUrl(_splat || '')
 
@@ -69,30 +88,51 @@ const ProjectFilesDeleteDialog = ({
 
   const handleDelete = async () => {
     setDeleteProcessStarted(true)
+    let deletionCompleted = false
     try {
-      let elementsToDelete = [...rowsToDelete]
-      let project = await api?.get<{data: UploadResponse}>(
+      const project = await api?.get<{data: UploadResponse}>(
         `uploads/${uploadId}`,
       )
-      while (elementsToDelete.length > 0) {
-        if (project?.data?.process_running) {
-          await new Promise((resolve) => setTimeout(resolve, 3000))
-        } else {
-          const target = elementsToDelete[0]
-          // Raw file url can sometimes have a trailing /
-          const filePath =
-            rawFileUrl === 'raw/'
-              ? `${rawFileUrl}${target.name}`
-              : `${rawFileUrl}/${target.name}`
-          await deleteAction.mutateAsync(filePath)
-          elementsToDelete = elementsToDelete.slice(1)
-          setCountOfDeletedFiles((prev) => prev + 1)
-        }
-        project = await api?.get<{data: UploadResponse}>(`uploads/${uploadId}`)
+      if (project?.data?.process_running) {
+        await new Promise((resolve) => setTimeout(resolve, 3000))
       }
+
+      for (let index = 0; index < rowsToDelete.length; index++) {
+        const target = rowsToDelete[index]
+        // Raw file url can sometimes have a trailing /
+        const filePath =
+          rawFileUrl === 'raw/'
+            ? `${rawFileUrl}${target.name}`
+            : `${rawFileUrl}/${target.name}`
+        let retries = 0
+        // Backend can briefly lock the upload between delete operations.
+        while (true) {
+          try {
+            await deleteAction.mutateAsync({
+              filePath,
+              triggerProcessing: index === rowsToDelete.length - 1,
+            })
+            break
+          } catch (error) {
+            if (!isUploadBusyError(error) || retries >= DELETE_MAX_RETRIES) {
+              throw error
+            }
+            retries += 1
+            await new Promise((resolve) =>
+              setTimeout(resolve, DELETE_RETRY_DELAY_MS),
+            )
+          }
+        }
+        setCountOfDeletedFiles((prev) => prev + 1)
+      }
+      deletionCompleted = true
+    } catch (error) {
+      showError(error)
     } finally {
       handleClose()
-      onDeleted()
+      if (deletionCompleted) {
+        onDeleted()
+      }
     }
   }
   const handleClose = () => {

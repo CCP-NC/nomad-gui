@@ -1,4 +1,4 @@
-import {screen} from '@testing-library/react'
+import {screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {describe, expect, vi} from 'vitest'
 
@@ -19,7 +19,6 @@ beforeEach(() => {
 vi.mock('../../api/useApi', () => ({
   default: () => {
     return {
-      //post: deleteAPICall,
       get: vi.fn(),
     }
   },
@@ -27,6 +26,11 @@ vi.mock('../../api/useApi', () => ({
 vi.mock('../../api/mutations', () => ({
   useDeleteFile: () => ({
     mutateAsync: deleteAPICall,
+  }),
+}))
+vi.mock('../../components/snackbar/useSnackbar', () => ({
+  useSnackbar: () => ({
+    showError: vi.fn(),
   }),
 }))
 vi.mock('../../hooks/useEntryReferences', () => ({
@@ -128,7 +132,84 @@ describe('TestDeleteFilesDialog', () => {
     await userEvent.click(deleteButton)
     expect(deletedFn).toHaveBeenCalledTimes(1)
     expect(deleteAPICall).toHaveBeenCalledTimes(1)
-    expect(deleteAPICall).toBeCalledWith('raw/file1_entry')
+    expect(deleteAPICall).toHaveBeenCalledWith({
+      filePath: 'raw/file1_entry',
+      triggerProcessing: true,
+    })
+  })
+
+  it('Deletes multiple files without waiting between items', async () => {
+    await renderDialog({
+      rowsToDelete: [
+        {
+          name: 'file1_entry',
+          size: 123,
+          entry: {entry_id: 'entry1_id', upload_id: 'upload_123'},
+          path: 'entry1.yaml',
+        },
+        {
+          name: 'file2_entry',
+          size: 123,
+          entry: {entry_id: 'entry2_id', upload_id: 'upload_123'},
+          path: 'entry2.yaml',
+        },
+      ],
+    })
+    const deleteButton = await screen.findByTestId('delete-elements-button')
+    await userEvent.click(deleteButton)
+
+    expect(deleteAPICall).toHaveBeenCalledTimes(2)
+    expect(deleteAPICall).toHaveBeenNthCalledWith(1, {
+      filePath: 'raw/file1_entry',
+      triggerProcessing: false,
+    })
+    expect(deleteAPICall).toHaveBeenNthCalledWith(2, {
+      filePath: 'raw/file2_entry',
+      triggerProcessing: true,
+    })
+  })
+
+  it('Retries transient upload-busy errors and completes deletion', async () => {
+    deleteAPICall
+      .mockRejectedValueOnce(
+        new Error('The upload is currently blocked by another process.'),
+      )
+      .mockResolvedValueOnce(undefined)
+
+    await renderDialog({
+      rowsToDelete: [
+        {
+          name: 'file1',
+          size: 123,
+        },
+      ],
+    })
+
+    await userEvent.click(await screen.findByTestId('delete-elements-button'))
+
+    await waitFor(() => {
+      expect(deleteAPICall).toHaveBeenCalledTimes(2)
+      expect(deletedFn).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  it('Does not call onDeleted when deletion fails', async () => {
+    deleteAPICall.mockRejectedValue(new Error('fatal error'))
+
+    await renderDialog({
+      rowsToDelete: [
+        {
+          name: 'file1',
+          size: 123,
+        },
+      ],
+    })
+
+    await userEvent.click(await screen.findByTestId('delete-elements-button'))
+
+    await waitFor(() => {
+      expect(deletedFn).toHaveBeenCalledTimes(0)
+    })
   })
 
   it('Cancel action', async () => {

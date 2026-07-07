@@ -601,13 +601,19 @@ export function useStopAction() {
   })
 }
 
+type DeleteFileArgs = {
+  filePath: string
+  triggerProcessing?: boolean
+}
+
 export function useDeleteFile(projectId: string) {
   const api = useApi()
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (filePath: string) => {
-      return api.delete(`uploads/${projectId}/${filePath}`)
+    mutationFn: ({filePath, triggerProcessing = true}: DeleteFileArgs) => {
+      const query = triggerProcessing ? '' : '?trigger_processing=false'
+      return api.delete(`uploads/${projectId}/${filePath}${query}`)
     },
     onSuccess: () => {
       queryClient.invalidateQueries({
