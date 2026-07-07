@@ -6,6 +6,7 @@ import PinnedApps from '../../components/apps/PinnedApps'
 import RecentApps from '../../components/apps/RecentApps'
 import DistributionDetails from '../../components/homepage/DistributionDetails'
 import {HomePageBanner} from '../../components/homepage/HomePageBanner'
+import {HomePageQuickActions} from '../../components/homepage/HomePageQuickActions'
 import {HomePageStatistics} from '../../components/homepage/HomePageStatistics'
 import Page from '../../components/page/Page'
 import {PageContent} from '../../components/page/PageContent'
@@ -77,6 +78,7 @@ export default function Index() {
     >
       <PageContent sx={{mt: 1.5}}>
         <HomePageBanner />
+        {user.isAuthenticated && <HomePageQuickActions />}
         {user.isAuthenticated && (
           <Grid
             container

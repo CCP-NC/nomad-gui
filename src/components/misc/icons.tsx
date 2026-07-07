@@ -50,10 +50,12 @@ import DownloadIcon from '@mui/icons-material/Download'
 import DragHandleIcon from '@mui/icons-material/DragHandle'
 import DriveFolderUploadIcon from '@mui/icons-material/DriveFolderUpload'
 import EditIcon from '@mui/icons-material/Edit'
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import FileCopyIcon from '@mui/icons-material/FileCopy'
 import FileOpenIcon from '@mui/icons-material/FileOpen'
+import FileUploadOutlinedIcon from '@mui/icons-material/FileUploadOutlined'
 import FilterListIcon from '@mui/icons-material/FilterList'
 import FirstPageIcon from '@mui/icons-material/FirstPage'
 import FolderIcon from '@mui/icons-material/Folder'
@@ -102,10 +104,10 @@ import LoginIcon from '@mui/icons-material/Login'
 import LogoutIcon from '@mui/icons-material/Logout'
 import LooksOneOutlinedIcon from '@mui/icons-material/LooksOneOutlined'
 import MailIcon from '@mui/icons-material/Mail'
-import MicIcon from '@mui/icons-material/Mic'
 import MenuIcon from '@mui/icons-material/Menu'
 import MenuOpenOutlinedIcon from '@mui/icons-material/MenuOpenOutlined'
 import MergeIcon from '@mui/icons-material/MergeType'
+import MicIcon from '@mui/icons-material/Mic'
 import MoreVertIcon from '@mui/icons-material/MoreVert'
 import NavigateBeforeIcon from '@mui/icons-material/NavigateBefore'
 import NavigateNextIcon from '@mui/icons-material/NavigateNext'
@@ -116,6 +118,7 @@ import PanToolIcon from '@mui/icons-material/PanTool'
 import PersonIcon from '@mui/icons-material/Person'
 import PieChartIcon from '@mui/icons-material/PieChart'
 import PlayArrowIcon from '@mui/icons-material/PlayArrow'
+import PlayArrowOutlinedIcon from '@mui/icons-material/PlayArrowOutlined'
 import PolylineIcon from '@mui/icons-material/Polyline'
 import PrivacyTipIcon from '@mui/icons-material/PrivacyTip'
 import PublicIcon from '@mui/icons-material/Public'
@@ -127,6 +130,7 @@ import ReceiptLongIcon from '@mui/icons-material/ReceiptLong'
 import RedoIcon from '@mui/icons-material/Redo'
 import MuiRemoveIcon from '@mui/icons-material/Remove'
 import ReplayIcon from '@mui/icons-material/Replay'
+import RocketLaunchIcon from '@mui/icons-material/RocketLaunch'
 import SaveIcon from '@mui/icons-material/Save'
 import SearchIcon from '@mui/icons-material/Search'
 import SendIcon from '@mui/icons-material/Send'
@@ -269,12 +273,15 @@ export {
   DragHandleIcon,
   EditColumnsIcon,
   EditIcon,
+  EditOutlinedIcon,
   ExpandLessIcon,
   ExpandMoreIcon,
   ExploreIcon,
   FailedIcon,
   FileIcon,
+  FileOpenIcon,
   FileTreeIcon,
+  FileUploadOutlinedIcon,
   FilterListIcon,
   FirstPageIcon,
   FormatAlignCenterIcon,
@@ -341,6 +348,7 @@ export {
   PinIcon,
   PinOutlinedIcon,
   PlayArrowIcon,
+  PlayArrowOutlinedIcon,
   PolylineIcon,
   PrivacyTipIcon,
   PrivateIcon,
@@ -356,6 +364,7 @@ export {
   RemoveIcon,
   RepeatedSubSectionIcon,
   ReplayIcon,
+  RocketLaunchIcon,
   SaveIcon,
   SchemaIcon,
   SearchIcon,
@@ -386,6 +395,5 @@ export {
   ViewListIcon,
   VisibleIcon,
   WarningIcon,
-  FileOpenIcon,
   WebIcon,
 }

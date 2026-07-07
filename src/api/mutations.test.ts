@@ -4,6 +4,7 @@ import {
   buildActionAssetUploadFormData,
   useArchiveEdit,
   useCreatePersonalAccessToken,
+  useCreateProject,
   useDeleteFile,
   useDeleteProject,
   useEditProjectMetadata,
@@ -207,6 +208,140 @@ describe('PAT mutations', () => {
     const mutation = useRevokePersonalAccessToken() as unknown as {
       onError?: (error: unknown, variables: unknown, context: unknown) => void
     }
+
+    mutation.onError?.(error, undefined as never, undefined as never)
+
+    expect(mockShowError).toHaveBeenCalledWith(error)
+  })
+})
+
+describe('project schema invalidation mutations', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('invalidates schema runtime state when project processing starts', async () => {
+    mockPost.mockResolvedValue({ok: true})
+
+    const mutation = useProjectProcess('upload-1') as unknown as {
+      mutationFn: () => Promise<unknown>
+      onSuccess?: () => void
+    }
+
+    await expect(mutation.mutationFn()).resolves.toEqual({ok: true})
+    expect(mockPost).toHaveBeenCalledWith('/uploads/upload-1/action/process')
+
+    mutation.onSuccess?.()
+    expect(mockInvalidateSchemaRuntimeForUpload).toHaveBeenCalledWith(
+      'upload-1',
+    )
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['project', 'upload-1'],
+    })
+  })
+
+  it('invalidates schema runtime state after file upload', async () => {
+    const file = new File(['schema'], 'schema.archive.yaml')
+    Object.defineProperty(file, 'webkitRelativePath', {value: ''})
+    mockPut.mockResolvedValue({upload_id: 'upload-1'})
+
+    const mutation = useFileUpload('upload-1', 'raw/') as unknown as {
+      mutationFn: (payload: {
+        files: File[]
+        overwriteIfExists?: boolean
+      }) => Promise<unknown>
+      onSuccess?: () => void
+    }
+
+    await expect(
+      mutation.mutationFn({files: [file], overwriteIfExists: true}),
+    ).resolves.toEqual({upload_id: 'upload-1'})
+    expect(mockPut).toHaveBeenCalledWith(
+      'uploads/upload-1/raw/',
+      expect.any(FormData),
+      {onUploadProgress: undefined},
+      {overwrite_if_exists: true},
+    )
+
+    mutation.onSuccess?.()
+    expect(mockInvalidateSchemaRuntimeForUpload).toHaveBeenCalledWith(
+      'upload-1',
+    )
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['project', 'upload-1'],
+    })
+  })
+})
+
+describe('useCreateProject', () => {
+  type CreateProjectMutationTestShape = {
+    mutationFn: (params?: {
+      files?: File[]
+      onUploadProgress?: (event: {loaded: number; total?: number}) => void
+    }) => Promise<unknown>
+    onSuccess?: () => void
+    onError?: (error: unknown, variables: unknown, context: unknown) => void
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('creates an empty project with a plain POST when no files are given', async () => {
+    mockPost.mockResolvedValue({upload_id: 'upload-1'})
+
+    const mutation =
+      useCreateProject() as unknown as CreateProjectMutationTestShape
+
+    await expect(mutation.mutationFn()).resolves.toEqual({
+      upload_id: 'upload-1',
+    })
+    expect(mockPost).toHaveBeenCalledWith('uploads')
+
+    mutation.onSuccess?.()
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({queryKey: ['projects']})
+  })
+
+  it('creates the project and uploads files in a single POST when files are given', async () => {
+    const file = new File(['data'], 'measurement.txt')
+    Object.defineProperty(file, 'webkitRelativePath', {value: ''})
+    const onUploadProgress = vi.fn()
+    mockPost.mockResolvedValue({upload_id: 'upload-1'})
+
+    const mutation =
+      useCreateProject() as unknown as CreateProjectMutationTestShape
+
+    await expect(
+      mutation.mutationFn({files: [file], onUploadProgress}),
+    ).resolves.toEqual({upload_id: 'upload-1'})
+
+    expect(mockPost).toHaveBeenCalledTimes(1)
+    expect(mockPost).toHaveBeenCalledWith('uploads', expect.any(FormData), {
+      onUploadProgress,
+    })
+    const formData = mockPost.mock.calls[0][1] as FormData
+    expect(formData.get('file')).toBe(file)
+  })
+
+  it('rejects when a directory is dropped', async () => {
+    const file = new File(['data'], 'measurement.txt')
+    Object.defineProperty(file, 'webkitRelativePath', {
+      value: 'folder/measurement.txt',
+    })
+
+    const mutation =
+      useCreateProject() as unknown as CreateProjectMutationTestShape
+
+    await expect(mutation.mutationFn({files: [file]})).rejects.toThrow(
+      'Uploading directories is not allowed.',
+    )
+    expect(mockPost).not.toHaveBeenCalled()
+  })
+
+  it('forwards errors to the snackbar helper', () => {
+    const error = new Error('boom')
+    const mutation =
+      useCreateProject() as unknown as CreateProjectMutationTestShape
 
     mutation.onError?.(error, undefined as never, undefined as never)
 

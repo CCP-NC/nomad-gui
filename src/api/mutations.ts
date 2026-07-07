@@ -3,6 +3,7 @@ import {useMutation, useQueryClient} from '@tanstack/react-query'
 import {useSnackbar} from '../components/snackbar/useSnackbar'
 import {ActionAssetRef} from '../hooks/useActions'
 import {UploadProcData} from '../models/UploadProcDataQueryResponse'
+import {UploadResponse as ProjectResponse} from '../models/graphResponseModels'
 import {RestUserGroupEdit} from '../models/groupTypes'
 import type {OwnershipTransferActionResponse} from '../models/ownershipTransferActionResponseModels'
 import type {OwnershipTransferCreateRequest} from '../models/ownershipTransferCreateRequestModels'
@@ -61,12 +62,17 @@ type FileUploadMutationParams = {
   files: FileList | File[]
   onUploadProgress?: (progressEvent: UploadProgressEvent) => void
   overwriteIfExists?: boolean
+  /**
+   * Overrides the hook's projectId, for cases where the project is created
+   * just before uploading and its id isn't known at render time.
+   */
+  projectId?: string
 }
 
 /**
  * Hook for uploading files to a project.
  */
-export function useFileUpload(projectId: string, rawFileUrl: string) {
+export function useFileUpload(defaultProjectId: string, rawFileUrl: string) {
   const api = useApi()
   const queryClient = useQueryClient()
 
@@ -75,6 +81,7 @@ export function useFileUpload(projectId: string, rawFileUrl: string) {
       files,
       onUploadProgress,
       overwriteIfExists,
+      projectId = defaultProjectId,
     }: FileUploadMutationParams) => {
       const formData = new FormData()
       Array.from(files).forEach((file) => {
@@ -94,7 +101,8 @@ export function useFileUpload(projectId: string, rawFileUrl: string) {
         },
       )
     },
-    onSuccess: () => {
+    onSuccess: (_data, variables: FileUploadMutationParams) => {
+      const projectId = variables?.projectId ?? defaultProjectId
       invalidateSchemaRuntimeForUpload(projectId)
       queryClient.invalidateQueries({
         queryKey: queryKeys.project.detail(projectId),
@@ -703,6 +711,52 @@ export function useRenameFile(projectId: string) {
       } catch (error) {
         showError(error)
       }
+    },
+  })
+}
+
+type CreateProjectParams = {
+  /**
+   * Optional files to add to the new project. When provided, they are sent
+   * along with the create request so the project and its files are created in
+   * a single POST /uploads call.
+   */
+  files?: FileList | File[]
+  onUploadProgress?: (progressEvent: UploadProgressEvent) => void
+}
+
+/**
+ * Hook for creating a new project. Optionally accepts files that are uploaded
+ * together with the create request, avoiding a separate upload call.
+ */
+export function useCreateProject() {
+  const api = useApi()
+  const queryClient = useQueryClient()
+  const {showError} = useSnackbar()
+
+  return useMutation({
+    mutationFn: async (params: CreateProjectParams | undefined) => {
+      const files = params?.files ? Array.from(params.files) : []
+      if (files.length === 0) {
+        return (await api.post('uploads')) as ProjectResponse
+      }
+
+      const formData = new FormData()
+      files.forEach((file) => {
+        if (file.webkitRelativePath.includes('/'))
+          throw Error('Uploading directories is not allowed.')
+        formData.append('file', file)
+      })
+
+      return (await api.post('uploads', formData, {
+        onUploadProgress: params?.onUploadProgress,
+      })) as ProjectResponse
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({queryKey: ['projects']})
+    },
+    onError: (error) => {
+      showError(error)
     },
   })
 }

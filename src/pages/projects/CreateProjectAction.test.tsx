@@ -1,3 +1,4 @@
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
 import {render, screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
@@ -6,17 +7,10 @@ import CreateProjectAction from './CreateProjectAction'
 
 const mockNavigate = vi.fn()
 const mockPost = vi.fn()
-const mockInvalidateQueries = vi.fn()
 const mockShowError = vi.fn()
 
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => mockNavigate,
-}))
-
-vi.mock('@tanstack/react-query', () => ({
-  useQueryClient: () => ({
-    invalidateQueries: mockInvalidateQueries,
-  }),
 }))
 
 vi.mock('../../api/useApi', () => ({
@@ -32,6 +26,17 @@ vi.mock('../../components/snackbar/useSnackbar', () => ({
   }),
 }))
 
+const queryClient = new QueryClient({
+  defaultOptions: {mutations: {retry: false}},
+})
+
+const renderComponent = () =>
+  render(
+    <QueryClientProvider client={queryClient}>
+      <CreateProjectAction />
+    </QueryClientProvider>,
+  )
+
 describe('CreateProjectAction', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -40,15 +45,12 @@ describe('CreateProjectAction', () => {
   it('creates project and navigates on success', async () => {
     mockPost.mockResolvedValue({upload_id: 'new-project-id'})
 
-    render(<CreateProjectAction />)
+    renderComponent()
 
     await userEvent.click(screen.getByRole('button', {name: /new project/i}))
 
     await waitFor(() => {
       expect(mockPost).toHaveBeenCalledWith('uploads')
-      expect(mockInvalidateQueries).toHaveBeenCalledWith({
-        queryKey: ['projects'],
-      })
       expect(mockNavigate).toHaveBeenCalledWith({to: './new-project-id'})
     })
     expect(mockShowError).not.toHaveBeenCalled()
@@ -60,7 +62,7 @@ describe('CreateProjectAction', () => {
     )
     mockPost.mockRejectedValue(backendError)
 
-    render(<CreateProjectAction />)
+    renderComponent()
 
     await userEvent.click(screen.getByRole('button', {name: /new project/i}))
 
@@ -74,7 +76,7 @@ describe('CreateProjectAction', () => {
     const error = new Error('Internal server error')
     mockPost.mockRejectedValue(error)
 
-    render(<CreateProjectAction />)
+    renderComponent()
 
     await userEvent.click(screen.getByRole('button', {name: /new project/i}))
 

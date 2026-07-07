@@ -11,9 +11,9 @@ import {
   Typography,
 } from '@mui/material'
 import React from 'react'
-import useToggle from '../../hooks/useToggle'
 
 import {Tool, useNorthTools} from '../../hooks/useNorthTools'
+import useToggle from '../../hooks/useToggle'
 import Markdown from '../markdown/Markdown'
 import {
   HelpIcon,
@@ -22,9 +22,8 @@ import {
   PlayArrowIcon,
   StopIcon,
 } from '../misc/icons'
-import {RecentItemProps} from '../navigation/RecentItems'
 import {useUserStorageEnabled} from '../userStorage/useUserStorage'
-import useRecent from '../userStorage/useUserStorageRecent'
+import {useAddRecentTool} from './useAddRecentTool'
 
 export function ToolDescriptionAction({tool}: {tool: Tool}) {
   const [isDescriptionOpen, toggleDescription] = useToggle(false)
@@ -80,21 +79,6 @@ export function ToolDescriptionAction({tool}: {tool: Tool}) {
       )}
     </>
   )
-}
-
-function useAddRecentTool() {
-  const {add} = useRecent<RecentItemProps>('north.recent')
-  const {getTool} = useNorthTools()
-
-  return (toolName: string) => {
-    const tool = getTool(toolName)
-    add(toolName, {
-      id: toolName,
-      title: tool?.title || toolName,
-      path: '',
-      lastVisited: new Date(),
-    })
-  }
 }
 
 export function ToolOpenAction({toolName}: {toolName: string}) {
