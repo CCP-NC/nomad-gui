@@ -557,7 +557,9 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
               <Box
                 sx={{
                   flex:
-                    enableGlobalFilter && positionGlobalFilter === 'left' ? 1 : 0,
+                    enableGlobalFilter && positionGlobalFilter === 'left'
+                      ? 1
+                      : 0,
                   minWidth: 0,
                   '& .MuiCollapse-root': {
                     width: '100%',

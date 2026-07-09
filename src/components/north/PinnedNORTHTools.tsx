@@ -1,13 +1,13 @@
 import PinnedItems from '../navigation/PinnedItems'
 import {useUserStoragePinned} from '../userStorage/useUserStoragePinned'
-import NORTHToolItem, {PinnedNORTHToolProps} from './PinnedNORTHTool'
+import NorthToolListItem, {PinnedNorthToolProps} from './NorthToolListItem'
 
 /**
  * A reusable component that displays pinned NORTH tools.
  */
 export default function PinnedNORTHTools() {
   const [pinned, togglePinned] =
-    useUserStoragePinned<PinnedNORTHToolProps>('north.pinned')
+    useUserStoragePinned<PinnedNorthToolProps>('north.pinned')
 
   const handleClearPinned = () => {
     pinned.forEach((item) => togglePinned(item))
@@ -19,7 +19,7 @@ export default function PinnedNORTHTools() {
       onUnpin={togglePinned}
       onClearAll={handleClearPinned}
       itemLabel='tools'
-      renderItem={(item) => <NORTHToolItem {...item} />}
+      renderItem={(item) => <NorthToolListItem {...item} />}
     />
   )
 }
