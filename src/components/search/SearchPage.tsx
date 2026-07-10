@@ -18,11 +18,11 @@
 import {Box, Button, Tooltip, useMediaQuery, useTheme} from '@mui/material'
 import React, {useCallback, useState} from 'react'
 
-import {FilterListIcon} from '../misc/icons'
 import QueryRaw from '../../legacy/components/search/Query'
 import SearchBarRaw from '../../legacy/components/search/SearchBar'
 import SearchMenuRaw from '../../legacy/components/search/SearchMenu'
 import SearchMenuDrawerRaw from '../../legacy/components/search/SearchMenuDrawer'
+import {FilterListIcon} from '../misc/icons'
 import Dashboard from './Dashboard'
 import {useSearchContext} from './SearchContext'
 import {SearchResults} from './SearchResults'

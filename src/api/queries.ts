@@ -1113,18 +1113,58 @@ export function getDefaultAppOptions(api: Api, projectIds: string[]) {
     },
     columns: [
       {
-        search_quantity: 'entry_create_time',
+        search_quantity: 'entry_name',
         selected: true,
         align: 'left',
       },
       {
-        search_quantity: 'entry_name',
+        search_quantity: 'entry_type',
         selected: true,
         align: 'left',
       },
       {
         search_quantity: 'mainfile',
         selected: true,
+        align: 'left',
+      },
+      {
+        search_quantity: 'entry_create_time',
+        selected: true,
+        align: 'left',
+      },
+      {
+        search_quantity: 'entry_id',
+        selected: false,
+        align: 'left',
+      },
+      {
+        search_quantity: 'authors',
+        selected: false,
+        align: 'left',
+      },
+      {
+        search_quantity: 'upload_name',
+        selected: false,
+        align: 'left',
+      },
+      {
+        search_quantity: 'comment',
+        selected: false,
+        align: 'left',
+      },
+      {
+        search_quantity: 'references',
+        selected: false,
+        align: 'left',
+      },
+      {
+        search_quantity: 'datasets',
+        selected: false,
+        align: 'left',
+      },
+      {
+        search_quantity: 'published',
+        selected: false,
         align: 'left',
       },
     ],
