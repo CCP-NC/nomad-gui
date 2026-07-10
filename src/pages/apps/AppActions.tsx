@@ -10,10 +10,10 @@ import {
 
 import JsonViewer from '../../components/fileviewer/JsonViewer'
 import Markdown from '../../components/markdown/Markdown'
-import {DevIcon, HelpIcon, PinIcon} from '../../components/misc/icons'
+import {DevIcon, InfoIcon, PinIcon} from '../../components/misc/icons'
 import {useUserStorageEnabled} from '../../components/userStorage/useUserStorage'
-import {App} from '../../models/configModels'
 import useToggle from '../../hooks/useToggle'
+import {App} from '../../models/configModels'
 
 export function AppConfigAction({app}: {app: App}) {
   const [isConfigOpen, toggleConfig] = useToggle(false)
@@ -56,7 +56,7 @@ export function AppReadmeAction({app}: {app: App}) {
             disabled={!app.readme}
             onClick={toggleReadme}
           >
-            <HelpIcon />
+            <InfoIcon />
           </IconButton>
         </span>
       </Tooltip>
@@ -89,11 +89,7 @@ export function AppPinAction({
   return (
     <Tooltip
       title={
-        enabled
-          ? pinned
-            ? 'Unpin app'
-            : 'Pin app'
-          : 'Sign in to pin apps'
+        enabled ? (pinned ? 'Unpin app' : 'Pin app') : 'Sign in to pin apps'
       }
     >
       <span>

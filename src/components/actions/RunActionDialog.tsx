@@ -8,7 +8,6 @@ import {
   FormControl,
   FormLabel,
   Grid,
-  IconButton,
   Link,
   Typography,
 } from '@mui/material'
@@ -18,7 +17,7 @@ import {useEffect, useState} from 'react'
 import {ActionSchema, useActionSchemas} from '../../hooks/useActions'
 import {JSONObject} from '../../utils/types'
 import ConfirmDialogTitle from '../dialogs/ConfirmDialogTitle'
-import {ActionsIcon, ClearIcon} from '../misc/icons'
+import {ActionsIcon} from '../misc/icons'
 import PinnedItems from '../navigation/PinnedItems'
 import {RecentItemProps} from '../navigation/RecentItems'
 import RecentItems from '../navigation/RecentItems'
@@ -98,7 +97,7 @@ export default function RunActionDialog({
   const router = useRouter()
   const actionFormId = 'create-action-form'
   const {data: schemas} = useActionSchemas()
-  const {showSnackbar} = useSnackbar()
+  const {showSnackbar, showError} = useSnackbar()
   const [activeStep, setActiveStep] = useState(0)
   const [selectedAction, setSelectedAction] = useState<ActionSchema>()
   const [pinnedActionIdsRaw, setPinnedActionIds] =
@@ -129,6 +128,14 @@ export default function RunActionDialog({
     setSelectedAction(undefined)
   }
 
+  const handleBack = () => {
+    setActiveStep((step) => step - 1)
+  }
+
+  const handleNext = () => {
+    setActiveStep((step) => step + 1)
+  }
+
   useEffect(() => {
     if (!open || !schemas || !initialActionId) return
     const action = schemas.find(
@@ -142,6 +149,7 @@ export default function RunActionDialog({
 
   const handleActionSelect = (action: ActionSchema) => {
     setSelectedAction(action)
+    handleNext()
   }
 
   const handleActionSelectById = (actionId: string) => {
@@ -150,6 +158,10 @@ export default function RunActionDialog({
     )
     if (action) {
       handleActionSelect(action)
+    } else {
+      showError(
+        'The selected action could not be found. It may have been deleted or renamed.',
+      )
     }
   }
 
@@ -227,48 +239,6 @@ export default function RunActionDialog({
       <DialogContent>
         {activeStep === 0 && (
           <>
-            <FormControl required fullWidth sx={{mb: 2}}>
-              <FormLabel>Selected action</FormLabel>
-              <Box
-                sx={{
-                  border: 1,
-                  mt: 1,
-                  borderColor: 'divider',
-                  borderRadius: 1,
-                  display: 'flex',
-                  alignItems: 'center',
-                  height: reorderableListItemHeight,
-                }}
-              >
-                {selectedAction ? (
-                  <>
-                    <Box sx={{flex: 1, overflow: 'hidden'}}>
-                      <ActionSelectionItem
-                        id={selectedAction.action_id}
-                        title={
-                          selectedAction.name || selectedAction.action_id
-                        }
-                      />
-                    </Box>
-                    <IconButton
-                      size='small'
-                      onClick={() => setSelectedAction(undefined)}
-                      aria-label='Clear selection'
-                    >
-                      <ClearIcon fontSize='small' />
-                    </IconButton>
-                  </>
-                ) : (
-                  <Typography
-                    variant='body2'
-                    color='text.secondary'
-                    sx={{px: 2, textAlign: 'center'}}
-                  >
-                    No action selected
-                  </Typography>
-                )}
-              </Box>
-            </FormControl>
             <Grid container columnSpacing={2}>
               <Grid size={{xs: 12, md: 6}}>
                 <PinnedItems
@@ -276,9 +246,7 @@ export default function RunActionDialog({
                   onUnpin={(item) => togglePinnedAction(item.id)}
                   onReorder={handleReorderPinnedActions}
                   onClearAll={() =>
-                    pinnedActions.forEach((item) =>
-                      togglePinnedAction(item.id),
-                    )
+                    pinnedActions.forEach((item) => togglePinnedAction(item.id))
                   }
                   itemLabel='actions'
                   renderItem={(item) => (
@@ -321,35 +289,58 @@ export default function RunActionDialog({
           </>
         )}
         {activeStep === 1 && selectedAction && (
-          <ActionForm
-            formId={actionFormId}
-            showFormActions={false}
-            schema={selectedAction.json_schema}
-            uiSchema={selectedAction.uiSchema}
-            actionId={selectedAction.action_id}
-            sourceActionInstanceId={
-              selectedAction.action_id === initialActionId
-                ? initialActionInstanceId
-                : undefined
-            }
-            onCancel={onClose}
-            onSuccess={handleFormSuccess}
-            onError={handleFormError}
-            showSubmissionFeedback={false}
-            formData={
-              selectedAction.action_id === initialActionId
-                ? initialFormData
-                : uploadId && selectedAction.json_schema.properties?.upload_id
-                  ? ({upload_id: uploadId} as JSONObject)
+          <>
+            <FormControl fullWidth sx={{mb: 2}}>
+              <FormLabel>Selected action</FormLabel>
+              <Box
+                sx={{
+                  border: 1,
+                  mt: 1,
+                  borderColor: 'divider',
+                  borderRadius: 1,
+                  display: 'flex',
+                  alignItems: 'center',
+                  height: reorderableListItemHeight,
+                }}
+              >
+                <Box sx={{flex: 1, overflow: 'hidden'}}>
+                  <ActionSelectionItem
+                    id={selectedAction.action_id}
+                    title={selectedAction.name || selectedAction.action_id}
+                  />
+                </Box>
+              </Box>
+            </FormControl>
+            <ActionForm
+              formId={actionFormId}
+              showFormActions={false}
+              schema={selectedAction.json_schema}
+              uiSchema={selectedAction.uiSchema}
+              actionId={selectedAction.action_id}
+              sourceActionInstanceId={
+                selectedAction.action_id === initialActionId
+                  ? initialActionInstanceId
                   : undefined
-            }
-          />
+              }
+              onCancel={onClose}
+              onSuccess={handleFormSuccess}
+              onError={handleFormError}
+              showSubmissionFeedback={false}
+              formData={
+                selectedAction.action_id === initialActionId
+                  ? initialFormData
+                  : uploadId && selectedAction.json_schema.properties?.upload_id
+                    ? ({upload_id: uploadId} as JSONObject)
+                    : undefined
+              }
+            />
+          </>
         )}
       </DialogContent>
       {activeStep === 0 && (
         <DialogActions>
           <Button onClick={onClose}>Cancel</Button>
-          <Button disabled={!selectedAction} onClick={() => setActiveStep(1)}>
+          <Button disabled={!selectedAction} onClick={handleNext}>
             Next
           </Button>
         </DialogActions>
@@ -357,7 +348,7 @@ export default function RunActionDialog({
       {activeStep === 1 && (
         <DialogActions>
           <Button onClick={onClose}>Cancel</Button>
-          <Button onClick={() => setActiveStep(0)}>Back</Button>
+          <Button onClick={handleBack}>Back</Button>
           <Button type='submit' form={actionFormId} variant='contained'>
             Run
           </Button>

@@ -149,7 +149,6 @@ describe('CreateEntryDialog', () => {
     expect(
       screen.getByText('Create a new entry from schema'),
     ).toBeInTheDocument()
-    expect(screen.getByText('No schema selected')).toBeInTheDocument()
     expect(screen.getByTestId('entry-schema-table')).toBeInTheDocument()
   })
 
@@ -177,18 +176,14 @@ describe('CreateEntryDialog', () => {
   it('navigates back from filename step to schema step', async () => {
     renderDialog()
 
-    // Select a schema and advance
+    // Selecting a schema advances directly to the filename step
     await user.click(screen.getByTestId(`schema-${mockSchemas[0].id}`))
-    await user.click(screen.getByRole('button', {name: /next/i}))
 
     expect(screen.getByText(/enter a filename/i)).toBeInTheDocument()
 
-    // Go back — schema selection is preserved
+    // Go back to the schema selection step
     await user.click(screen.getByRole('button', {name: /back/i}))
     expect(screen.getByTestId('entry-schema-table')).toBeInTheDocument()
-    expect(
-      screen.getByRole('button', {name: /clear selection/i}),
-    ).toBeInTheDocument()
   })
 
   it('disables Back button on first step', () => {
@@ -204,7 +199,6 @@ describe('CreateEntryDialog', () => {
   it('disables Create button when filename is empty', async () => {
     renderDialog()
     await user.click(screen.getByTestId(`schema-${mockSchemas[0].id}`))
-    await user.click(screen.getByRole('button', {name: /next/i}))
 
     expect(screen.getByRole('button', {name: /create/i})).toBeDisabled()
   })
@@ -213,9 +207,8 @@ describe('CreateEntryDialog', () => {
     mockCreateEntry.mockResolvedValueOnce('entry-123')
     const {onClose} = renderDialog()
 
-    // Select schema and go to next page
+    // Selecting a schema advances to the filename step
     await user.click(screen.getByTestId(`schema-${mockSchemas[0].id}`))
-    await user.click(screen.getByRole('button', {name: /next/i}))
 
     // Type filename and submit with Enter
     const input = screen.getByRole('textbox')
@@ -243,7 +236,6 @@ describe('CreateEntryDialog', () => {
     mockCreateEntry.mockRejectedValueOnce(new Error('File already exists'))
     renderDialog()
     await user.click(screen.getByTestId(`schema-${mockSchemas[0].id}`))
-    await user.click(screen.getByRole('button', {name: /next/i}))
 
     const input = screen.getByRole('textbox')
     await user.type(input, 'duplicate-file{Enter}')
@@ -259,7 +251,6 @@ describe('CreateEntryDialog', () => {
     mockCreateEntry.mockRejectedValueOnce(new Error('Network error'))
     renderDialog()
     await user.click(screen.getByTestId(`schema-${mockSchemas[0].id}`))
-    await user.click(screen.getByRole('button', {name: /next/i}))
 
     const input = screen.getByRole('textbox')
     await user.type(input, 'some-file{Enter}')
@@ -278,8 +269,8 @@ describe('CreateEntryDialog', () => {
   describe('filename validation', () => {
     async function openToFilenameStep() {
       const utils = renderDialog()
+      // Selecting a schema advances directly to the filename step
       await user.click(screen.getByTestId(`schema-${mockSchemas[0].id}`))
-      await user.click(screen.getByRole('button', {name: /next/i}))
       return utils
     }
 
@@ -328,21 +319,5 @@ describe('CreateEntryDialog', () => {
         expect(screen.getByRole('button', {name: /create/i})).toBeDisabled()
       })
     })
-  })
-
-  it('clears schema selection via the clear button', async () => {
-    renderDialog()
-
-    // Select schema
-    await user.click(screen.getByTestId(`schema-${mockSchemas[0].id}`))
-
-    // The schema name should be shown (selection is preserved)
-    expect(
-      screen.getByRole('button', {name: /clear selection/i}),
-    ).toBeInTheDocument()
-
-    // Clear it
-    await user.click(screen.getByRole('button', {name: /clear selection/i}))
-    expect(screen.getByText('No schema selected')).toBeInTheDocument()
   })
 })

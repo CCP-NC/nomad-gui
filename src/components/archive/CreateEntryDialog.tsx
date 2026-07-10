@@ -8,9 +8,7 @@ import {
   FormControl,
   FormLabel,
   Grid,
-  IconButton,
   InputAdornment,
-  Typography,
 } from '@mui/material'
 import {useNavigate} from '@tanstack/react-router'
 import {memo, useCallback, useMemo, useState} from 'react'
@@ -18,7 +16,6 @@ import {memo, useCallback, useMemo, useState} from 'react'
 import {useCreateEntry} from '../../hooks/useCreateEntry'
 import {EntrySchema, useEntrySchemas} from '../../hooks/useEntrySchemas'
 import ConfirmDialogTitle from '../dialogs/ConfirmDialogTitle'
-import {ClearIcon} from '../misc/icons'
 import {RecentItemProps} from '../navigation/RecentItems'
 import {reorderableListItemHeight} from '../navigation/common'
 import {PageActions} from '../page/PageActions'
@@ -90,6 +87,7 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
 
   const handleSchemaChange = useCallback((schema: EntrySchema) => {
     setSelectedEntrySchema(schema)
+    handleNext()
   }, [])
 
   const handleSchemaSelect = useCallback(
@@ -228,51 +226,6 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
       />
       <Divider />
       <DialogContent>
-        <FormControl required fullWidth sx={{mb: 2}}>
-          <FormLabel>Selected schema</FormLabel>
-          <Box
-            sx={{
-              border: 1,
-              mt: 1,
-              borderColor: 'divider',
-              borderRadius: 1,
-              display: 'flex',
-              alignItems: 'center',
-              height: reorderableListItemHeight,
-            }}
-          >
-            {selectedEntrySchema ? (
-              <>
-                <Box sx={{flex: 1, overflow: 'hidden'}}>
-                  <PinnedSchema
-                    id={selectedEntrySchema.id}
-                    title={selectedEntrySchema.name}
-                  />
-                </Box>
-                {activeStep === 0 && (
-                  <IconButton
-                    size='small'
-                    onClick={() => setSelectedEntrySchema(undefined)}
-                    aria-label='Clear selection'
-                  >
-                    <ClearIcon fontSize='small' />
-                  </IconButton>
-                )}
-              </>
-            ) : (
-              <Typography
-                variant='body2'
-                color='text.secondary'
-                sx={{
-                  px: 2,
-                  textAlign: 'center',
-                }}
-              >
-                No schema selected
-              </Typography>
-            )}
-          </Box>
-        </FormControl>
         {activeStep === 0 && (
           <>
             <Grid container columnSpacing={2}>
@@ -295,28 +248,53 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
             )}
           </>
         )}
-        {activeStep === 1 && (
-          <Value
-            required
-            value={filename}
-            onChange={handleFilenameChange}
-            editable
-            fullWidth
-            label='Filename'
-            error={!!filenameError}
-            helperText={filenameError}
-          >
-            <Text
-              submitOnTypingDelay={0}
-              inputProps={{
-                autoFocus: true,
-                onKeyDown: handleFilenameKeyDown,
-                endAdornment: (
-                  <InputAdornment position='end'>.archive.json</InputAdornment>
-                ),
-              }}
-            />
-          </Value>
+        {activeStep === 1 && selectedEntrySchema && (
+          <>
+            <FormControl fullWidth sx={{mb: 2}}>
+              <FormLabel>Selected schema</FormLabel>
+              <Box
+                sx={{
+                  border: 1,
+                  mt: 1,
+                  borderColor: 'divider',
+                  borderRadius: 1,
+                  display: 'flex',
+                  alignItems: 'center',
+                  height: reorderableListItemHeight,
+                }}
+              >
+                <Box sx={{flex: 1, overflow: 'hidden'}}>
+                  <PinnedSchema
+                    id={selectedEntrySchema.id}
+                    title={selectedEntrySchema.name}
+                  />
+                </Box>
+              </Box>
+            </FormControl>
+            <Value
+              required
+              value={filename}
+              onChange={handleFilenameChange}
+              editable
+              fullWidth
+              label='Filename'
+              error={!!filenameError}
+              helperText={filenameError}
+            >
+              <Text
+                submitOnTypingDelay={0}
+                inputProps={{
+                  autoFocus: true,
+                  onKeyDown: handleFilenameKeyDown,
+                  endAdornment: (
+                    <InputAdornment position='end'>
+                      .archive.json
+                    </InputAdornment>
+                  ),
+                }}
+              />
+            </Value>
+          </>
         )}
       </DialogContent>
       <DialogActions>
@@ -331,10 +309,7 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
             onClick={() => handleCreate()}
             variant='contained'
             disabled={
-              !filename ||
-              !!filenameError ||
-              !selectedEntrySchema ||
-              isPending
+              !filename || !!filenameError || !selectedEntrySchema || isPending
             }
           >
             {isPending ? 'Creating...' : 'Create'}

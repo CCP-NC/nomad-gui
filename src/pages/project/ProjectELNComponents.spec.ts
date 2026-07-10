@@ -78,9 +78,11 @@ test.describe(() => {
     await dialog.getByRole('textbox', {name: 'Search'}).fill('Mirage')
 
     const table = dialog.getByRole('table')
+    // Selecting a schema advances directly to the filename step.
     await table.getByRole('cell', {name: 'ELNMirage', exact: true}).click()
-    await dialog.getByRole('button', {name: 'Next', exact: true}).click()
-    await dialog.getByRole('textbox', {name: 'filename'}).fill('mirage_1')
+    const filename = dialog.getByRole('textbox', {name: 'filename'})
+    await expect(filename).toBeVisible()
+    await filename.fill('mirage_1')
     await dialog.getByRole('button', {name: 'Create'}).click()
     await expect(page).toHaveURL(/\/projects\/[^/]+/)
 

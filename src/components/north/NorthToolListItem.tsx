@@ -74,7 +74,7 @@ export default React.memo(function NorthToolListItem({
       <ListItemText
         primary={
           <Typography
-            variant='body2'
+            variant='body1'
             sx={{
               fontWeight: 700,
               overflow: 'hidden',
@@ -88,7 +88,7 @@ export default React.memo(function NorthToolListItem({
         secondary={
           showShortDescription && tool?.short_description ? (
             <Typography
-              variant='caption'
+              variant='body2'
               color='text.secondary'
               sx={{
                 overflow: 'hidden',
@@ -111,7 +111,7 @@ export default React.memo(function NorthToolListItem({
           {subtitle}
         </Typography>
       )}
-      <Box>
+      <Box sx={{display: 'flex', alignItems: 'center', flexShrink: 0}}>
         {showDescription && tool && <ToolDescriptionAction tool={tool} />}
         <ToolOpenAction toolName={id} />
         <ToolLaunchStopAction toolName={id} />

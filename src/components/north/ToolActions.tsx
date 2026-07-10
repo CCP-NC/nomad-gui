@@ -16,7 +16,7 @@ import {Tool, useNorthTools} from '../../hooks/useNorthTools'
 import useToggle from '../../hooks/useToggle'
 import Markdown from '../markdown/Markdown'
 import {
-  HelpIcon,
+  InfoIcon,
   LaunchIcon,
   PinIcon,
   PlayArrowIcon,
@@ -37,7 +37,7 @@ export function ToolDescriptionAction({tool}: {tool: Tool}) {
             aria-label='about'
             onClick={toggleDescription}
           >
-            <HelpIcon />
+            <InfoIcon />
           </IconButton>
         </span>
       </Tooltip>

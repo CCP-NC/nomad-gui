@@ -1,3 +1,4 @@
+import {type SxProps, type Theme} from '@mui/material'
 import {
   ReactNode,
   createContext,
@@ -14,7 +15,13 @@ type SchemaDrawerContextType = {
 
 const SchemaDrawerContext = createContext<SchemaDrawerContextType | null>(null)
 
-export function SchemaDrawerProvider({children}: {children: ReactNode}) {
+export function SchemaDrawerProvider({
+  children,
+  sx,
+}: {
+  children: ReactNode
+  sx?: SxProps<Theme>
+}) {
   const [open, setOpen] = useState(false)
   const [history, setHistory] = useState<SchemaDefinition[]>([])
   const [historyIndex, setHistoryIndex] = useState(-1)
@@ -50,6 +57,7 @@ export function SchemaDrawerProvider({children}: {children: ReactNode}) {
         history={history}
         historyIndex={historyIndex}
         onGoToIndex={goToIndex}
+        sx={sx}
       />
     </SchemaDrawerContext.Provider>
   )

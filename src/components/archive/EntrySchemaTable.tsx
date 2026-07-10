@@ -1,4 +1,4 @@
-import {IconButton, Tooltip, useMediaQuery, useTheme} from '@mui/material'
+import {Box, IconButton, Tooltip, useMediaQuery, useTheme} from '@mui/material'
 import {
   MRT_TableState,
   MaterialReactTable,
@@ -9,11 +9,12 @@ import {useMemo} from 'react'
 
 import {type EntrySchema} from '../../hooks/useEntrySchemas'
 import SearchField from '../misc/SearchField'
-import {PinIcon} from '../misc/icons'
+import {InfoIcon, PinIcon} from '../misc/icons'
 import {PageActions} from '../page/PageActions'
 import {PinnedSchemaProps} from '../schemas/PinnedSchema'
 import {getDefaultMRTOptions} from '../table/tableOptions'
 import {useUserStorageEnabled} from '../userStorage/useUserStorage'
+import {SchemaDrawerProvider, useSchemaDrawer} from './SchemaDrawerContext'
 
 export type EntrySchemaTableProps = {
   schemas: Array<EntrySchema>
@@ -23,12 +24,13 @@ export type EntrySchemaTableProps = {
   selectedSchemaId?: string
 }
 
-function EntrySchemaTable({
+function EntrySchemaTableContent({
   schemas,
   pinnedSchemas,
   togglePinnedSchema,
   onSelect,
 }: EntrySchemaTableProps) {
+  const schemaDrawer = useSchemaDrawer()
   const storageEnabled = useUserStorageEnabled()
   const theme = useTheme()
   const isBelowLg = useMediaQuery(theme.breakpoints.down('lg'))
@@ -68,9 +70,9 @@ function EntrySchemaTable({
       'mrt-row-actions': {
         header: '',
         grow: 0,
-        size: 50,
-        minSize: 50,
-        maxSize: 50,
+        size: 90,
+        minSize: 90,
+        maxSize: 90,
       },
     },
     renderTopToolbarCustomActions: ({table}) => {
@@ -90,30 +92,44 @@ function EntrySchemaTable({
     renderRowActions: ({row}) => {
       const isPinned = pinnedSchemas?.find((schema) => schema.id === row.id)
       return (
-        <Tooltip
-          title={
-            storageEnabled
-              ? isPinned
-                ? 'Unpin schema'
-                : 'Pin schema'
-              : 'Sign in to pin schemas'
-          }
-        >
-          <span>
+        <Box sx={{display: 'flex', alignItems: 'center'}}>
+          <Tooltip title='Preview schema'>
             <IconButton
               size='small'
-              aria-label='pin'
-              disabled={!storageEnabled}
-              color={isPinned ? 'primary' : 'default'}
+              aria-label='preview'
               onClick={(e: React.MouseEvent) => {
                 e.stopPropagation()
-                togglePinnedSchema?.({id: row.id, title: row.original.name})
+                schemaDrawer?.openSchemaDrawer(row.original.section)
               }}
             >
-              <PinIcon />
+              <InfoIcon />
             </IconButton>
-          </span>
-        </Tooltip>
+          </Tooltip>
+          <Tooltip
+            title={
+              storageEnabled
+                ? isPinned
+                  ? 'Unpin schema'
+                  : 'Pin schema'
+                : 'Sign in to pin schemas'
+            }
+          >
+            <span>
+              <IconButton
+                size='small'
+                aria-label='pin'
+                disabled={!storageEnabled}
+                color={isPinned ? 'primary' : 'default'}
+                onClick={(e: React.MouseEvent) => {
+                  e.stopPropagation()
+                  togglePinnedSchema?.({id: row.id, title: row.original.name})
+                }}
+              >
+                <PinIcon />
+              </IconButton>
+            </span>
+          </Tooltip>
+        </Box>
       )
     },
     muiTableBodyRowProps: ({row}) => ({
@@ -125,6 +141,14 @@ function EntrySchemaTable({
   })
 
   return <MaterialReactTable table={table} />
+}
+
+function EntrySchemaTable(props: EntrySchemaTableProps) {
+  return (
+    <SchemaDrawerProvider sx={{zIndex: (theme) => theme.zIndex.modal + 1}}>
+      <EntrySchemaTableContent {...props} />
+    </SchemaDrawerProvider>
+  )
 }
 
 export default EntrySchemaTable

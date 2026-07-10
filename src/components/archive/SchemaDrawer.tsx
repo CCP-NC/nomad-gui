@@ -7,6 +7,8 @@ import {
   Divider,
   Link,
   Stack,
+  type SxProps,
+  type Theme,
   Tooltip,
   Typography,
 } from '@mui/material'
@@ -57,6 +59,7 @@ type SchemaDrawerProps = {
   history: SchemaDefinition[]
   historyIndex: number
   onGoToIndex: (index: number) => void
+  sx?: SxProps<Theme>
 }
 
 type RowProps = {
@@ -648,6 +651,7 @@ export default function SchemaDrawer({
   history,
   historyIndex,
   onGoToIndex,
+  sx,
 }: SchemaDrawerProps) {
   const isQuantity = definition && isQuantityDef(definition)
   const isSubSection = definition && isSubSectionDef(definition)
@@ -698,7 +702,7 @@ export default function SchemaDrawer({
     sectionDefinition.m_def_requested !== sectionDefinition.m_def
 
   return (
-    <PageDrawer open={open} onClose={onClose} title={title}>
+    <PageDrawer open={open} onClose={onClose} title={title} sx={sx}>
       {showMDefMismatch && sectionDefinition && (
         <Alert severity='warning' sx={{mb: 2}}>
           <Typography variant='body2' sx={{mb: 0.5}}>

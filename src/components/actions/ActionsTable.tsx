@@ -41,9 +41,8 @@ function ActionsTable({
   const columns = useMemo(
     () => [
       columnHelper.accessor('name', {header: 'Name'}),
-      columnHelper.accessor('action_id', {header: 'Action ID'}),
-      columnHelper.accessor('plugin_package', {header: 'Plugin Package'}),
       columnHelper.accessor('description', {header: 'Description'}),
+      columnHelper.accessor('plugin_package', {header: 'Plugin Package'}),
       columnHelper.accessor('task_queue', {header: 'Task Queue'}),
     ],
     [columnHelper],

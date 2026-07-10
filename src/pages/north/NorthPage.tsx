@@ -164,6 +164,7 @@ const NorthPage = memo(function NorthPage() {
                 id={tool.name}
                 title={tool.title || tool.name}
                 showDescription
+                showShortDescription
                 showPin
                 pinned={pinnedIds.includes(tool.name)}
                 onPin={() =>

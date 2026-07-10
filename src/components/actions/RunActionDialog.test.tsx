@@ -44,9 +44,11 @@ vi.mock('../userStorage/useUserStorageRecent', () => ({
   }),
 }))
 
+const mockShowError = vi.fn()
 vi.mock('../snackbar/useSnackbar', () => ({
   useSnackbar: () => ({
     showSnackbar: vi.fn(),
+    showError: mockShowError,
   }),
 }))
 
@@ -70,28 +72,39 @@ beforeEach(() => {
 })
 
 describe('RunActionDialog', () => {
-  it('does not auto-advance after selecting an action', async () => {
+  it('auto-advances to the form after selecting an action', async () => {
     const user = userEvent.setup()
 
     render(<RunActionDialog open={true} onClose={vi.fn()} />)
 
-    expect(screen.getByText('No action selected')).toBeInTheDocument()
-    expect(screen.getByText('Select an action to run')).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', {name: 'Select from table'}))
-
-    expect(screen.getAllByText('Test Action').length).toBeGreaterThan(0)
     expect(screen.getByText('Select an action to run')).toBeInTheDocument()
     expect(screen.queryByTestId('action-form')).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', {name: 'Next'}))
+    await user.click(screen.getByRole('button', {name: 'Select from table'}))
+
     expect(screen.getByTestId('action-form')).toBeInTheDocument()
+    expect(screen.getByText('Fill the action input to run.')).toBeInTheDocument()
     expect(mockActionForm).toHaveBeenCalledWith(
       expect.objectContaining({
         schema: mockSchema.json_schema,
         uiSchema: mockSchema.uiSchema,
       }),
     )
+  })
+
+  it('navigates back from the form step to the selection step', async () => {
+    const user = userEvent.setup()
+
+    render(<RunActionDialog open={true} onClose={vi.fn()} />)
+
+    await user.click(screen.getByRole('button', {name: 'Select from table'}))
+    expect(screen.getByTestId('action-form')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', {name: /back/i}))
+    expect(
+      screen.getByRole('button', {name: 'Select from table'}),
+    ).toBeInTheDocument()
+    expect(screen.queryByTestId('action-form')).not.toBeInTheDocument()
   })
 
   it('passes source action instance to the form when recreating an action', async () => {

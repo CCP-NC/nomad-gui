@@ -1,4 +1,12 @@
-import {Box, Divider, Drawer, IconButton, Typography} from '@mui/material'
+import {
+  Box,
+  Divider,
+  Drawer,
+  IconButton,
+  type SxProps,
+  type Theme,
+  Typography,
+} from '@mui/material'
 import {ReactNode} from 'react'
 
 import {CloseIcon} from '../misc/icons'
@@ -14,6 +22,7 @@ type PageDrawerProps = {
   children: ReactNode
   anchor?: 'left' | 'right' | 'top' | 'bottom'
   disableContentPadding?: boolean
+  sx?: SxProps<Theme>
 }
 
 export default function PageDrawer({
@@ -27,12 +36,14 @@ export default function PageDrawer({
   anchor = 'right',
   children,
   disableContentPadding = false,
+  sx,
 }: PageDrawerProps) {
   return (
     <Drawer
       anchor={anchor}
       open={open}
       onClose={onClose}
+      sx={sx}
       slotProps={{
         paper: {
           sx: {
