@@ -188,13 +188,13 @@ export default function EntryConnectivity() {
         title='Entry connectivity'
       />
       <ReferencesCard
-        title='Outgoing references'
+        title='Referencing the following entries'
         emptyMessage='Not referencing other entries.'
         referenceEntries={referencingReferenceEntries}
       />
 
       <ReferencesCard
-        title='Incoming references'
+        title='Referenced by the following entries'
         emptyMessage='Not referenced by other entries..'
         referenceEntries={referencedByReferenceEntries}
       />
