@@ -58,7 +58,8 @@ interface NotebookOutput {
   output_type: 'stream' | 'execute_result' | 'display_data' | 'error'
   name?: string
   text?: string | string[]
-  data?: Record<string, string | string[]>
+  data?: Record<string, unknown>
+  execution_count?: number | null
   ename?: string
   evalue?: string
   traceback?: string[]
@@ -89,6 +90,19 @@ interface JupyterFileViewerProps {
 
 function joinSource(source: string | string[]): string {
   return Array.isArray(source) ? source.join('') : source
+}
+
+function dataToText(value: unknown): string {
+  if (Array.isArray(value)) return value.join('')
+  if (typeof value === 'string') return value
+  return JSON.stringify(value, null, 2)
+}
+
+// eslint-disable-next-line no-control-regex
+const ANSI_REGEX = /\x1b\[[0-9;]*m/g
+
+function stripAnsi(text: string): string {
+  return text.replace(ANSI_REGEX, '')
 }
 
 function getHeadingLevel(source: string): number {
@@ -193,7 +207,8 @@ function HtmlOutput({html}: {html: string}) {
     <Box
       dangerouslySetInnerHTML={{__html: html}}
       sx={{
-        overflowX: 'auto',
+        overflow: 'auto',
+        maxHeight: OUTPUT_MAX_HEIGHT,
         '& table': {
           borderCollapse: 'collapse',
           width: '100%',
@@ -214,11 +229,32 @@ function HtmlOutput({html}: {html: string}) {
   )
 }
 
+// Matches GitHub/Jupyter "scrolled output": tall text outputs scroll within a
+// capped area instead of stretching the whole notebook.
+const OUTPUT_MAX_HEIGHT = '28em'
+
+const OUTPUT_PRE_SX = {
+  m: 0,
+  whiteSpace: 'pre-wrap',
+  wordBreak: 'break-word',
+  fontFamily: 'monospace',
+  fontSize: 13,
+  lineHeight: 1.5,
+  maxHeight: OUTPUT_MAX_HEIGHT,
+  overflowY: 'auto',
+} as const
+
 function CellOutput({output}: {output: NotebookOutput}) {
   if (output.output_type === 'stream') {
     const text = joinSource(output.text || '')
     return (
-      <Box component='pre' sx={{m: 0, whiteSpace: 'pre-wrap', fontSize: 13}}>
+      <Box
+        component='pre'
+        sx={{
+          ...OUTPUT_PRE_SX,
+          ...(output.name === 'stderr' && {color: 'error.main'}),
+        }}
+      >
         {text}
       </Box>
     )
@@ -230,43 +266,76 @@ function CellOutput({output}: {output: NotebookOutput}) {
   ) {
     const data = output.data || {}
     if (data['image/png']) {
-      const src = `data:image/png;base64,${Array.isArray(data['image/png']) ? data['image/png'].join('') : data['image/png']}`
+      const src = `data:image/png;base64,${dataToText(data['image/png'])}`
+      return <Box component='img' src={src} sx={{maxWidth: '100%'}} />
+    }
+    if (data['image/jpeg']) {
+      const src = `data:image/jpeg;base64,${dataToText(data['image/jpeg'])}`
       return <Box component='img' src={src} sx={{maxWidth: '100%'}} />
     }
     if (data['image/svg+xml']) {
-      const svg = joinSource(data['image/svg+xml'])
-      return <Box dangerouslySetInnerHTML={{__html: svg}} />
+      return (
+        <Box
+          dangerouslySetInnerHTML={{__html: dataToText(data['image/svg+xml'])}}
+          sx={{'& svg': {maxWidth: '100%', height: 'auto'}}}
+        />
+      )
     }
     if (data['text/html']) {
-      return <HtmlOutput html={joinSource(data['text/html'])} />
+      return <HtmlOutput html={dataToText(data['text/html'])} />
+    }
+    if (data['application/json']) {
+      return <Box component='pre' sx={OUTPUT_PRE_SX}>{dataToText(data['application/json'])}</Box>
     }
     if (data['text/plain']) {
-      return (
-        <Box component='pre' sx={{m: 0, whiteSpace: 'pre-wrap', fontSize: 13}}>
-          {joinSource(data['text/plain'])}
-        </Box>
-      )
+      return <Box component='pre' sx={OUTPUT_PRE_SX}>{dataToText(data['text/plain'])}</Box>
     }
   }
 
   if (output.output_type === 'error') {
-    const traceback = (output.traceback || []).join('\n')
+    const traceback = (output.traceback || []).map(stripAnsi).join('\n')
     return (
-      <Box
-        component='pre'
-        sx={{
-          m: 0,
-          whiteSpace: 'pre-wrap',
-          fontSize: 13,
-          color: 'error.main',
-        }}
-      >
+      <Box component='pre' sx={{...OUTPUT_PRE_SX, color: 'error.main'}}>
         {traceback || `${output.ename}: ${output.evalue}`}
       </Box>
     )
   }
 
   return null
+}
+
+const PROMPT_WIDTH = 70
+
+function CellPrompt({label, kind}: {label: string; kind: 'in' | 'out'}) {
+  const theme = useTheme()
+  const dark = theme.palette.mode === 'dark'
+  const color =
+    kind === 'in'
+      ? dark
+        ? '#8c9eff'
+        : '#303f9f'
+      : dark
+        ? '#ff8a65'
+        : '#c2410c'
+  return (
+    <Box
+      sx={{
+        width: PROMPT_WIDTH,
+        flexShrink: 0,
+        pr: 1,
+        pt: kind === 'in' ? '16px' : '4px',
+        textAlign: 'right',
+        fontFamily: 'monospace',
+        fontSize: 13,
+        lineHeight: 1.5,
+        color,
+        userSelect: 'none',
+        whiteSpace: 'nowrap',
+      }}
+    >
+      {label}
+    </Box>
+  )
 }
 
 function NotebookCellView({
@@ -284,14 +353,19 @@ function NotebookCellView({
   collapsed: boolean
   onToggleCollapse?: () => void
 }) {
-  const theme = useTheme()
   const source = joinSource(cell.source)
 
   if (cell.cell_type === 'markdown') {
     const resolved = resolveAttachments(source, cell.attachments)
     return (
       <Box
-        sx={{pl: depth * 2, pr: 1, display: 'flex', alignItems: 'flex-start'}}
+        sx={{
+          pl: depth * 2,
+          pr: 1,
+          minWidth: 0,
+          display: 'flex',
+          alignItems: 'flex-start',
+        }}
       >
         {collapsible && (
           <IconButton
@@ -316,30 +390,46 @@ function NotebookCellView({
 
   if (cell.cell_type === 'code') {
     const codeMarkdown = `\`\`\`${language}\n${source}\n\`\`\``
+    const inLabel =
+      cell.execution_count != null ? `In [${cell.execution_count}]:` : 'In [ ]:'
     return (
-      <Box
-        sx={{
-          borderLeft: `3px solid ${theme.palette.divider}`,
-          ml: depth * 2,
-          minWidth: 0,
-          overflow: 'hidden',
-        }}
-      >
-        <Markdown content={codeMarkdown} />
-        {cell.outputs && cell.outputs.length > 0 && (
+      <Box sx={{ml: depth * 2, minWidth: 0}}>
+        <Box sx={{display: 'flex', alignItems: 'flex-start', minWidth: 0}}>
+          <CellPrompt label={inLabel} kind='in' />
           <Box
             sx={{
-              bgcolor: theme.palette.mode === 'dark' ? 'grey.900' : 'grey.100',
-              px: 1.5,
-              py: 1,
-              overflowX: 'auto',
+              flexGrow: 1,
+              minWidth: 0,
+              overflow: 'hidden',
+              '& pre': {overflowX: 'auto'},
             }}
           >
-            {cell.outputs.map((output, i) => (
-              <CellOutput key={i} output={output} />
-            ))}
+            <Markdown content={codeMarkdown} />
           </Box>
-        )}
+        </Box>
+        {cell.outputs?.map((output, i) => {
+          const outLabel =
+            output.output_type === 'execute_result' &&
+            output.execution_count != null
+              ? `Out[${output.execution_count}]:`
+              : ''
+          return (
+            <Box
+              key={i}
+              sx={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                minWidth: 0,
+                mt: 0.5,
+              }}
+            >
+              <CellPrompt label={outLabel} kind='out' />
+              <Box sx={{flexGrow: 1, minWidth: 0, overflowX: 'auto', py: 0.5}}>
+                <CellOutput output={output} />
+              </Box>
+            </Box>
+          )
+        })}
       </Box>
     )
   }

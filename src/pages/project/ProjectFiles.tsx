@@ -109,6 +109,7 @@ function ProjectFilesInner() {
         display='flex'
         sx={{
           flexGrow: 1,
+          minWidth: 0,
           minHeight: 0,
         }}
       >
@@ -117,6 +118,7 @@ function ProjectFilesInner() {
           flex={1}
           paddingRight={PAGE_MARGIN_RIGHT}
           sx={{
+            minWidth: 0,
             minHeight: 0,
             overflowY: 'auto',
           }}
