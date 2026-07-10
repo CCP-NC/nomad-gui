@@ -10,7 +10,7 @@ import {
   MenuItem,
   Select,
 } from '@mui/material'
-import React, {useState} from 'react'
+import {useState} from 'react'
 
 import {UserResponse as GraphUserResponse} from '../../models/graphResponseModels'
 import {Option} from '../../models/misc'

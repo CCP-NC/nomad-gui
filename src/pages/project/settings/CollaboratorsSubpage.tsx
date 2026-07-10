@@ -209,7 +209,7 @@ export default function CollaboratorsSubpage() {
         onUserSelected={handleMemberAdded}
         existingUsers={users.map((user) => user.info)}
         roleOptions={uploadMemberRoleOptions}
-        defaultRole='coauthor'
+        defaultRole='reviewer'
       />
       <AddGroupDialog
         open={openGroupDialog}

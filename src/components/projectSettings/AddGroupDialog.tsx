@@ -10,7 +10,7 @@ import {
   MenuItem,
   Select,
 } from '@mui/material'
-import React, {useState} from 'react'
+import {useState} from 'react'
 
 import {RestUserGroup} from '../../models/groupTypes'
 import {UploadMemberRole} from '../../models/uploadTypes'
@@ -35,7 +35,7 @@ export default function AddGroupDialog({
   withRole = true,
 }: AddGroupDialogProps) {
   const [selectedGroup, setSelectedGroup] = useState<RestUserGroup | null>(null)
-  const [role, setRole] = useState<UploadMemberRole>('coauthor')
+  const [role, setRole] = useState<UploadMemberRole>('reviewer')
 
   const handleGroupSelect = (group: RestUserGroup) => {
     setSelectedGroup(group)
@@ -45,7 +45,7 @@ export default function AddGroupDialog({
     if (selectedGroup) {
       onGroupSelected({role: withRole ? role : undefined, info: selectedGroup})
       setSelectedGroup(null)
-      setRole('coauthor')
+      setRole('reviewer')
       onClose()
     }
   }
