@@ -1276,6 +1276,7 @@ describe('fillSection', () => {
 
   it('handles child properties overriding parent properties', () => {
     const baseQuantity = createQuantity('sameName')
+    baseQuantity.m_annotations = {eln: [{label: 'Base Quantity'}]} // Add annotation to differentiate
     const targetSection = createSection('Target')
     const baseSubSection = createSubSection('sameSubName', targetSection)
 
@@ -1285,6 +1286,7 @@ describe('fillSection', () => {
     })
 
     const childQuantity = createQuantity('sameName') // Override
+    childQuantity.m_annotations = {eln: [{label: 'Child Quantity'}]} // Add annotation to differentiate
     const childSubSection = createSubSection('sameSubName', targetSection) // Override
 
     const section = createSection('TestSection', {
@@ -1299,6 +1301,9 @@ describe('fillSection', () => {
     expect(section.all_quantities).toEqual({
       sameName: childQuantity, // Child should override parent
     })
+    expect(section.all_quantities['sameName'].m_annotations).toEqual(
+      childQuantity.m_annotations,
+    ) // Ensure child quantity is used
     expect(section.all_sub_sections).toEqual({
       sameSubName: childSubSection, // Child should override parent
     })
@@ -1306,6 +1311,37 @@ describe('fillSection', () => {
       sameName: childQuantity,
       sameSubName: childSubSection,
     })
+  })
+
+  it('handles child properties overriding farther ancestors', () => {
+    const grandparentQuantity = createQuantity('sameName')
+    grandparentQuantity.m_annotations = {eln: [{label: 'Grandparent Quantity'}]}
+    const parentQuantity = createQuantity('sameName')
+    parentQuantity.m_annotations = {eln: [{label: 'Parent Quantity'}]}
+
+    const targetSection = createSection('Target')
+    const grandparentSubSection = createSubSection('sameSubName', targetSection)
+    const parentSubSection = createSubSection('sameSubName', targetSection)
+
+    const grandparentSection = createSection('GrandparentSection', {
+      quantities: [grandparentQuantity],
+      sub_sections: [grandparentSubSection],
+    })
+    const parentSection = createSection('ParentSection', {
+      base_sections: [grandparentSection],
+      quantities: [parentQuantity],
+      sub_sections: [parentSubSection],
+    })
+    const section = createSection('TestSection', {
+      base_sections: [parentSection],
+    })
+
+    fillSection(section)
+
+    expect(section.all_quantities.sameName.m_annotations).toEqual(
+      parentQuantity.m_annotations,
+    )
+    expect(section.all_sub_sections.sameSubName).toEqual(parentSubSection)
   })
 
   it('handles multiple base sections', () => {

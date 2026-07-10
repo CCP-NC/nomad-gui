@@ -510,9 +510,9 @@ export function fillSection(section: Section) {
   // Collect all quantities with child precedence
   const allQuantities: {[name: string]: Quantity} = {}
 
-  // Start with base sections (in reverse order so child takes precedence)
-  for (let i = allBaseSections.length - 1; i >= 0; i--) {
-    const baseSection = allBaseSections[i]
+  // Merge base sections from distant ancestors to nearest ancestors so nearer
+  // bases override farther ones, then let the current section override all.
+  for (const baseSection of allBaseSections) {
     for (const quantity of baseSection.quantities || []) {
       allQuantities[quantity.name] = {...quantity, m_type: 'quantity'}
     }
@@ -526,9 +526,8 @@ export function fillSection(section: Section) {
   // Collect all sub sections with child precedence
   const allSubSections: {[name: string]: SubSection} = {}
 
-  // Start with base sections (in reverse order so child takes precedence)
-  for (let i = allBaseSections.length - 1; i >= 0; i--) {
-    const baseSection = allBaseSections[i]
+  // Apply the same precedence rules as quantities.
+  for (const baseSection of allBaseSections) {
     for (const subSection of baseSection.sub_sections || []) {
       allSubSections[subSection.name] = {...subSection, m_type: 'sub_section'}
     }
