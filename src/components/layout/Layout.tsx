@@ -133,6 +133,7 @@ export type AbstractItem = {
   title?: string
   grow?: boolean
   editable?: boolean
+  technicalView?: boolean
   children?: LayoutItem[]
   /**
    * If this property is given, the card is expandable.
@@ -295,7 +296,13 @@ function RenderedLayout({layout, loading, writable}: LayoutProps) {
   const props =
     component === ContainerItem
       ? {layout, loading, writable}
-      : {layout, writable}
+      : {
+          layout,
+          writable,
+          ...(layout.technicalView !== undefined && {
+            technicalView: layout.technicalView,
+          }),
+        }
   return React.createElement(component, props)
 }
 

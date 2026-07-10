@@ -75,6 +75,7 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
     type,
     property,
     label,
+    technicalView,
     placeholder,
     direction,
     component: componentOrUndefined,
@@ -125,6 +126,7 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
       content = (
         <ActionQuantityValue
           label={label}
+          technicalView={technicalView}
           definition={definition}
           value={value as JSONValue}
           placeholder={placeholder || 'no value'}
@@ -137,6 +139,7 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
       content = (
         <QuantityValue
           label={label}
+          technicalView={technicalView}
           definition={definition}
           value={value as JSONValue}
           placeholder={placeholder || 'no value'}

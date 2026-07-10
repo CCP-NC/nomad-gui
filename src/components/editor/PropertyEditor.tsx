@@ -4,17 +4,26 @@ import {AbstractItem} from '../layout/Layout'
 export type AbstractProperty = AbstractItem & {
   property: string
   label?: string
+  technicalView?: boolean
 }
 
 export function getLabel<T extends AbstractProperty>(
   layout: T,
   def?: MDef,
 ): string {
-  const {property, label} = layout
-  return label || getPropertyLabel(property, def)
+  const {property, label, technicalView} = layout
+  return label || getPropertyLabel(property, def, technicalView)
 }
 
-export function getPropertyLabel(name: string, def?: MDef): string {
+export function getPropertyLabel(
+  name: string,
+  def?: Partial<MDef>,
+  technicalView = false,
+): string {
+  if (technicalView) {
+    return def?.name || name
+  }
+
   // Use label from annotations if one is given
   const labelAnnotation = def?.m_annotations?.display?.[0].label
   const eln = def?.m_annotations?.eln?.[0]

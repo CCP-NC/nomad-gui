@@ -10,6 +10,7 @@ type QuantityProps = {
   definition: Quantity
   editable?: boolean
   label?: string
+  technicalView?: boolean
   placeholder?: string
   direction?: 'vertical' | 'horizontal'
 } & SxProps
@@ -37,7 +38,11 @@ export default function QuantityValue({
       {...valueProps}
       label={
         valueProps.label == undefined
-          ? getPropertyLabel(definition.name)
+          ? getPropertyLabel(
+              definition.name,
+              definition,
+              valueProps.technicalView,
+            )
           : valueProps.label
       }
     />

@@ -55,6 +55,8 @@ import {MSectionResponse} from '../../models/graphResponseModels'
 import {Section} from '../../utils/metainfo'
 import {PermissionsData, getPermissions} from '../../utils/permissions'
 import useEntry from './EntryContext'
+import TechnicalViewToggle from './TechnicalViewToggle'
+import useTechnicalViewToggle from './useTechnicalViewToggle'
 
 function EntryArchiveInner() {
   const api = useApi()
@@ -77,6 +79,7 @@ function EntryArchiveInner() {
   const schemaPackage = isSchemaPackageValue(value) ? value : undefined
   const schemaDrawer = useSchemaDrawer()
   const [jsonDialogOpen, setJsonDialogOpen] = useState(false)
+  const {technicalView, onTechnicalViewToggle} = useTechnicalViewToggle()
 
   // An entry is only editable if the user has the permissions to write to it and the data
   // comes from an ArchiveParser. NOTE: Another alternative would be to recursively check
@@ -152,6 +155,12 @@ function EntryArchiveInner() {
           md={{
             right: (
               <>
+                {!schemaPackage && (
+                  <TechnicalViewToggle
+                    technicalView={technicalView}
+                    onToggle={onTechnicalViewToggle}
+                  />
+                )}
                 {writable && (
                   <>
                     <PreviewButton />
@@ -257,6 +266,7 @@ function EntryArchiveInner() {
                 writable={writable && !preview}
                 isBrowsing={isBrowsingSubtype}
                 onIsBrowsingChange={setIsBrowsingSubtype}
+                technicalView={technicalView}
               />
             )}
           </CardContent>

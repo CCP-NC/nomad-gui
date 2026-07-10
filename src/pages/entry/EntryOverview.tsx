@@ -28,6 +28,8 @@ import {PermissionsData, getPermissions} from '../../utils/permissions'
 import useEntry from './EntryContext'
 import EntryDataEditor from './EntryDataEditor'
 import EntryLayoutSelector from './EntryLayoutSelector'
+import TechnicalViewToggle from './TechnicalViewToggle'
+import useTechnicalViewToggle from './useTechnicalViewToggle'
 
 function EntryOverviewEditor({
   layout,
@@ -36,6 +38,7 @@ function EntryOverviewEditor({
   defaultArchiveRequest,
   useServerLayouts,
   writable,
+  technicalView,
 }: {
   layout: LayoutItem
   layoutId: string
@@ -43,6 +46,7 @@ function EntryOverviewEditor({
   defaultArchiveRequest?: MSectionRequest
   useServerLayouts: boolean
   writable: boolean
+  technicalView: boolean
 }) {
   const api = useApi()
   const {entryId} = useParams({strict: false}) as {entryId: string}
@@ -152,6 +156,7 @@ function EntryOverviewEditor({
           layout={layout}
           loading={loading}
           writable={writable}
+          technicalView={technicalView}
         />
       )}
     </ErrorBoundary>
@@ -162,6 +167,7 @@ export default function EntryOverview() {
   const {preview} = useSearch({strict: false})
   const {index, layout, defaultLayoutId, defaultArchiveRequest} = useEntry()
   const useServerLayouts = isServerLayoutModeEnabled()
+  const {technicalView, onTechnicalViewToggle} = useTechnicalViewToggle()
   const {user} = useAuth()
   const {userGroups} = useUserGroups()
   const {canWrite} = getPermissions(
@@ -188,6 +194,7 @@ export default function EntryOverview() {
             defaultArchiveRequest={defaultArchiveRequest}
             useServerLayouts={useServerLayouts}
             writable={writable && !preview}
+            technicalView={technicalView}
           />
         )}
       </>
@@ -199,6 +206,7 @@ export default function EntryOverview() {
     defaultLayoutId,
     defaultArchiveRequest,
     useServerLayouts,
+    technicalView,
   ])
 
   return (
@@ -222,6 +230,10 @@ export default function EntryOverview() {
           right: (
             <>
               <EntryLayoutSelector />
+              <TechnicalViewToggle
+                technicalView={technicalView}
+                onToggle={onTechnicalViewToggle}
+              />
               {writable && (
                 <>
                   <PreviewButton />

@@ -26,6 +26,9 @@ vi.mock('@tanstack/react-router', () => ({
 vi.mock('../../api/useApi')
 vi.mock('../../hooks/useAuth')
 vi.mock('../../components/navigation/useSelect')
+vi.mock('../../components/userStorage/useUserStorage', () => ({
+  useUserStorage: () => [false, vi.fn(), vi.fn(), true],
+}))
 
 vi.mock('../../components/archive/SchemaDrawerContext', () => ({
   SchemaDrawerProvider: ({children}: {children: ReactNode}) => <>{children}</>,

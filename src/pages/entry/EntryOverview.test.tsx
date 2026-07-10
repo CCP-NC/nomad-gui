@@ -22,6 +22,10 @@ vi.mock('@tanstack/react-router', () => ({
 
 vi.mock('../../api/useApi')
 
+vi.mock('../../components/userStorage/useUserStorage', () => ({
+  useUserStorage: () => [false, vi.fn(), vi.fn(), true],
+}))
+
 vi.mock('../../hooks/useLayout', () => ({
   isServerLayoutModeEnabled: () => true,
 }))

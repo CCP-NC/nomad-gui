@@ -19,6 +19,7 @@ export interface SubSectionEditorProps {
   writable?: boolean
   isBrowsing?: boolean
   onIsBrowsingChange?: (isBrowsing: boolean) => void
+  technicalView?: boolean
 }
 
 /**
@@ -30,6 +31,7 @@ export default function SubSectionEditor({
   writable = true,
   isBrowsing,
   onIsBrowsingChange,
+  technicalView = false,
 }: SubSectionEditorProps) {
   const {property, editable = true} = layout as SubSection
   const path = useSubSectionPath(property)
@@ -115,6 +117,7 @@ export default function SubSectionEditor({
           writable={sectionWritable}
           disableUnavailable={!showUnavailableFields}
           definition={runtimeDefinition}
+          technicalView={technicalView}
           value={sectionValue}
           path={sectionPath}
         />

@@ -24,17 +24,20 @@ type SubSectionProps = {
   definition: SubSectionDefinition
   editable?: boolean
   disableUnavailable?: boolean
+  technicalView?: boolean
 }
 
 function SubSection({
   definition,
   editable = false,
   disableUnavailable = true,
+  technicalView = false,
 }: SubSectionProps) {
   return (
     <SubSectionNavEditor
       layout={{
-        label: getPropertyLabel(definition.name),
+        label: getPropertyLabel(definition.name, definition, technicalView),
+        technicalView,
         type: 'subSectionNav',
         property: definition.name,
         editable,
@@ -49,12 +52,14 @@ type QuantityProps = {
   editable?: boolean
   disableUnavailable?: boolean
   divider?: React.ReactNode
+  technicalView?: boolean
 }
 
 function Quantity({
   definition,
   editable = false,
   divider = null,
+  technicalView = false,
 }: QuantityProps) {
   const schemaDrawer = useSchemaDrawer()
   const layout = useMemo<LayoutItem>(
@@ -62,8 +67,9 @@ function Quantity({
       type: 'quantity',
       property: definition.name,
       editable: editable,
+      technicalView,
     }),
-    [editable, definition.name],
+    [editable, definition.name, technicalView],
   )
 
   return (
@@ -106,6 +112,7 @@ export type SectionProps = {
   value: MSectionResponse | undefined
   path: string
   disableUnavailable?: boolean
+  technicalView?: boolean
 }
 
 /**
@@ -128,6 +135,7 @@ export default function SubSectionValue({
   writable = false,
   path,
   disableUnavailable = true,
+  technicalView = false,
 }: SectionProps) {
   const missingSection = isNil(value)
 
@@ -310,6 +318,7 @@ export default function SubSectionValue({
                         <Quantity
                           definition={quantity.definition as QuantityDefinition}
                           editable={quantity.editable}
+                          technicalView={technicalView}
                           divider={<Divider sx={{mt: 0.5, mb: 0.5}} />}
                         />
                       </ErrorBoundary>
@@ -334,6 +343,7 @@ export default function SubSectionValue({
                       definition={subSection.definition as SubSectionDefinition}
                       editable={subSection.editable}
                       disableUnavailable={disableUnavailable}
+                      technicalView={technicalView}
                     />
                   </ErrorBoundary>
                 ))}
