@@ -5,13 +5,20 @@ import {ArchiveChangeAction} from '../../models/entryEditRequestModels'
 import {MSectionRequest} from '../../models/graphRequestModels'
 import {MDefResponse, MSectionResponse} from '../../models/graphResponseModels'
 import * as useEntry from '../../pages/entry/EntryContext'
-import {Section, quantityMDef, subSectionMDef} from '../../utils/metainfo'
+import {
+  Section,
+  quantityMDef,
+  resolveGraphResponseMDefs,
+  sectionMDef,
+  subSectionMDef,
+} from '../../utils/metainfo'
 import {JSONObject} from '../../utils/types'
 import {assert} from '../../utils/utils'
 import {addDefinitions, mockArchive, removeDefinitions} from './archive.helper'
 import useArchive, {
   Archive,
   allArchives,
+  getDefinition,
   mergePreservingRicherFields,
   useArchiveChanges,
   useArchiveProperty,
@@ -938,5 +945,157 @@ describe('useChangedArchives', () => {
       }),
     )
     expect(result.current).toHaveLength(1)
+  })
+})
+
+describe('getDefinition fallback resolution', () => {
+  it('resolves a compact graph definition chain for a referenced quantity', async () => {
+    const entryArchivePath =
+      'metainfo/nomad.datamodel.datamodel/section_definitions/6'
+    const runPath = 'metainfo/runschema.run/section_definitions/3'
+    const calculationPath =
+      'metainfo/runschema.calculation/section_definitions/40'
+    const dosPath = 'metainfo/runschema.calculation/section_definitions/17'
+    const graph: JSONObject = {
+      metainfo: {
+        'nomad.datamodel.datamodel': {
+          section_definitions: {
+            6: {
+              m_def: sectionMDef,
+              name: 'EntryArchive',
+              quantities: [],
+              sub_sections: [
+                {
+                  m_def: subSectionMDef,
+                  name: 'run',
+                  repeats: true,
+                  sub_section: runPath,
+                },
+              ],
+              base_sections: [],
+            },
+          },
+        },
+        'runschema.run': {
+          section_definitions: {
+            3: {
+              m_def: sectionMDef,
+              name: 'Run',
+              quantities: [],
+              sub_sections: [
+                {
+                  m_def: subSectionMDef,
+                  name: 'calculation',
+                  repeats: true,
+                  sub_section: calculationPath,
+                },
+              ],
+              base_sections: [],
+            },
+          },
+        },
+        'runschema.calculation': {
+          section_definitions: {
+            40: {
+              m_def: sectionMDef,
+              name: 'Calculation',
+              quantities: [],
+              sub_sections: [
+                {
+                  m_def: subSectionMDef,
+                  name: 'dos_electronic',
+                  repeats: true,
+                  sub_section: dosPath,
+                },
+              ],
+              base_sections: [],
+            },
+            17: {
+              m_def: sectionMDef,
+              name: 'Dos',
+              quantities: [
+                {
+                  m_def: quantityMDef,
+                  name: 'energies',
+                  type: {type_kind: 'python', type_data: 'float64'},
+                  shape: ['*'],
+                },
+              ],
+              sub_sections: [],
+              base_sections: [],
+            },
+          },
+        },
+      },
+      entries: {
+        entryId: {
+          archive: {
+            m_def: {m_def: entryArchivePath, m_def_id: 'root-revision'},
+            run: [
+              {
+                m_def: {m_def: runPath, m_def_id: 'run-revision'},
+                calculation: [
+                  {
+                    m_def: {
+                      m_def: calculationPath,
+                      m_def_id: 'calculation-revision',
+                    },
+                    dos_electronic: [
+                      {
+                        m_def: {m_def: dosPath, m_def_id: 'dos-revision'},
+                        energies: [1, 2, 3],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      },
+    }
+
+    await resolveGraphResponseMDefs(graph)
+
+    const entry = (graph.entries as JSONObject).entryId as JSONObject
+    const definition = getDefinition(
+      entry.archive as MSectionResponse,
+      'run/0/calculation/0/dos_electronic/0/energies',
+    )
+    expect(definition?.[0].name).toBe('Dos')
+    expect(definition?.[1]?.name).toBe('energies')
+  })
+
+  it('resolves nested property path when child.m_def is an unresolvable placeholder object', () => {
+    const archiveData = addDefinitions({
+      run: [
+        {
+          calculation: [
+            {
+              dos_electronic: [
+                {
+                  energies: [1, 2, 3],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    })
+    const run = (archiveData.run as MSectionResponse[])[0]
+    const calculation = (run.calculation as MSectionResponse[])[0]
+    const archiveDefinition = archiveData.m_def as MDefResponse
+    archiveDefinition.name = 'EntryArchive'
+    run.m_def = {
+      m_def: 'unresolvable_hash_1',
+    } as MDefResponse
+    calculation.m_def = {m_def: 'unresolvable_hash_2'} as MDefResponse
+
+    const res = getDefinition(
+      archiveData as unknown as MSectionResponse,
+      'run/0/calculation/0/dos_electronic/0/energies',
+    )
+    expect(res).toBeDefined()
+    expect(res?.[1]?.name).toBe('energies')
   })
 })

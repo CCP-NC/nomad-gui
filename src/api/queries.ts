@@ -55,7 +55,7 @@ import {
   isPotentialSchemaPackageEntry,
 } from '../utils/schemaPackages'
 import {JSONObject} from '../utils/types'
-import {Api, RequestBody} from './ApiContext'
+import {Api, GraphResponseWithSource, RequestBody} from './ApiContext'
 import {queryKeys} from './queryKeys'
 
 const longStaleTime = 30 * 24 * 60 * 60 * 1000 // Month
@@ -680,11 +680,23 @@ export async function fetchArchive(api: Api, entryId: string, path?: string) {
   // )
   // if (requestMade) return
 
-  const response = await api.graph({
-    entries: {
-      [entryId]: request as EntryRequest,
-    },
-  })
+  let response: GraphResponseWithSource
+  try {
+    response = await api.graph({
+      entries: {
+        [entryId]: request as EntryRequest,
+      },
+    })
+  } catch (error) {
+    if (
+      (error as {name?: string})?.name === 'CanceledError' ||
+      (error as {code?: string})?.code === 'ERR_CANCELED' ||
+      (error as {message?: string})?.message === 'Request aborted'
+    ) {
+      return {} as GraphResponse
+    }
+    throw error
+  }
 
   const archiveResponse = (response?.entries?.[entryId] as EntryResponse)
     ?.archive as EntryResponse

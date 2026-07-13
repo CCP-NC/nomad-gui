@@ -976,6 +976,21 @@ export async function parseNomadUrl(url) {
   if (typeof url !== 'string')
     throw new Error(prefix + 'bad type, expected string, got ' + typeof url)
 
+  // Archive API route URLs (e.g. uploads/<uploadId>/entries/<entryId>/archive/<path>)
+  // are returned as quantity reference strings by some backend responses.
+  // Convert them into canonical relative NOMAD references (`../uploads/.../archive/...#/path`)
+  // before parsing, while keeping the original URL string intact on the output object.
+  const originalUrl = url
+  const apiArchiveMatch = url.match(
+    /^\/?uploads\/([^/]+)\/entries\/([^/]+)\/archive(?:\/(.*))?$/,
+  )
+  if (apiArchiveMatch) {
+    const [, uploadId, entryId, archivePath] = apiArchiveMatch
+    url = `../uploads/${uploadId}/archive/${entryId}${
+      archivePath ? `#/${archivePath}` : ''
+    }`
+  }
+
   if (url === systemMetainfoUrl) {
     // TODO proper handling, using a url containing deploymentUrl + versionHash somehow?
     return {
@@ -1142,7 +1157,7 @@ export async function parseNomadUrl(url) {
   }
 
   return {
-    url,
+    url: originalUrl,
     relativeTo,
     type,
     deploymentUrl,

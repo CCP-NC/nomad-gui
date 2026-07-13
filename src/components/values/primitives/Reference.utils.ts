@@ -350,7 +350,13 @@ export async function validateReferenceValue(
     const expectedDefinition = (selectOptions as QuantitySelectOptions)
       .quantityDefinition
     const actualDefinition = propertyDefinition as {m_parent_index?: number}
-    const normalizedSectionDefinition = sectionDefinition?.m_def?.replace(
+    const rawMDef = sectionDefinition?.m_raw?.m_def
+    const rawSectionDef =
+      typeof sectionDefinition?.m_def === 'string'
+        ? sectionDefinition.m_def
+        : (sectionDefinition?.m_def as {m_def?: string} | undefined)?.m_def ||
+          (typeof rawMDef === 'string' ? rawMDef : undefined)
+    const normalizedSectionDefinition = rawSectionDef?.replace(
       /^\/+/,
       '',
     )

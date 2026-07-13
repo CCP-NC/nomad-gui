@@ -15,9 +15,14 @@ import {
   Property,
   Section,
   SubSection,
+  createMetainfoForResponse,
+  getEntryArchiveDefinition,
+  isSectionDefinitionObject,
+  isUsableSectionDefinition,
   resolveRef,
   subSectionMDef,
 } from '../../utils/metainfo'
+import {JSONObject} from '../../utils/types'
 import {assert} from '../../utils/utils'
 
 /**
@@ -50,10 +55,75 @@ export function getDefinition(
   }
   const parts = normalizeArchivePath(path)
   let section = archive
-  let sectionDef = archive.m_def as Section
+  // Create a response-scoped Metainfo instance from the archive payload itself.
+  // When graph API responses include embedded schema definition objects (include_definition: 'both'),
+  // responseMetainfo resolves definitions using the embedded response payload without requesting /api/v1/metainfo/<hash>.
+  const responseMetainfo = createMetainfoForResponse(archive as JSONObject)
+
+  // Resolves a section definition candidate into a fully-populated Section object
+  // (with all_properties and all_sub_sections). Accepts Section objects, m_def objects,
+  // or string definition identifiers (e.g. "nomad.datamodel.metainfo.simulation.run.Run").
+  const resolveSectionDefinition = (
+    definition: unknown,
+  ): Section | undefined => {
+    if (!definition) return undefined
+    const candidate = definition as Section | undefined
+    if (isUsableSectionDefinition(candidate)) {
+      return candidate
+    }
+    try {
+      const target = isSectionDefinitionObject(definition)
+        ? (definition as JSONObject)
+        : typeof definition === 'string'
+          ? definition
+          : typeof candidate?.m_def === 'string'
+            ? candidate.m_def
+            : candidate?.m_raw?.m_def
+      if (target) {
+        const resolved = responseMetainfo.resolveSectionDef(
+          target as string | JSONObject,
+        )
+        if (isUsableSectionDefinition(resolved)) {
+          return resolved
+        }
+      }
+    } catch {
+      // The definition may be upload-local and unavailable in the active
+      // metainfo cache. The caller will report the normal lookup error.
+    }
+    return undefined
+  }
+  // Try resolving archive.m_def directly. If archive.m_def is unpopulated (e.g. 404 package hash),
+  // fall back to the canonical Python-exported qualified name 'nomad.datamodel.datamodel.EntryArchive'
+  // or 'EntryArchive' from active metainfo.
+  let sectionDef =
+    resolveSectionDefinition(archive.m_def) ||
+    getEntryArchiveDefinition(responseMetainfo)
   let propertyDef: Property | undefined
 
   assert(sectionDef, 'No archive loaded')
+
+  const getChildSectionDefinition = (
+    child: MSectionResponse | undefined,
+    property: Property | undefined,
+  ): Section => {
+    const childDefinition = resolveSectionDefinition(child?.m_def)
+    // Materialized section instances in graph API responses may carry an unresolved
+    // or placeholder m_def (e.g. upload-local package hash that returned 404).
+    // In that case, fall back to the containing section's subsection definition
+    // (`property.sub_section`) and resolve it through the active metainfo cache.
+    if (childDefinition) {
+      return childDefinition
+    }
+    const subsectionDefinition = resolveSectionDefinition(
+      (property as SubSection | undefined)?.sub_section,
+    )
+    assert(
+      subsectionDefinition,
+      `No definition for child section ${property?.name || property}`,
+    )
+    return subsectionDefinition
+  }
 
   for (let index = 0; index < parts.length; index++) {
     const part = parts[index]
@@ -65,12 +135,30 @@ export function getDefinition(
       if (index === parts.length - 1) {
         return [sectionDef, propertyDef]
       }
-      sectionDef = (section?.m_def ||
-        (propertyDef as SubSection)?.sub_section) as Section
+      sectionDef = getChildSectionDefinition(section, propertyDef)
       continue
     }
 
-    propertyDef = sectionDef?.all_properties?.[part]
+    // Subsections are exposed separately by the graph API in
+    // `all_sub_sections` and are not guaranteed to be duplicated in
+    // `all_properties` (notably for standard archive sections such as `run`).
+    propertyDef =
+      sectionDef?.all_properties?.[part] || sectionDef?.all_sub_sections?.[part]
+    if (!propertyDef && index < parts.length - 1) {
+      const childSection = section?.[part] as MSectionResponse | undefined
+      assert(
+        childSection !== undefined,
+        `No definition or archive value for property ${path}: ${sectionDef?.name}`,
+      )
+      section = childSection
+      // Partial graph metainfo may omit inherited subsection declarations.
+      // The runtime child still carries its concrete m_def; for repeating
+      // subsections, resolve it on the following numeric path segment.
+      if (!Array.isArray(childSection)) {
+        sectionDef = getChildSectionDefinition(childSection, undefined)
+      }
+      continue
+    }
     assert(
       propertyDef,
       `No definition for property ${path}: ${sectionDef?.name}`,
@@ -81,8 +169,7 @@ export function getDefinition(
     }
 
     section = section[part] as MSectionResponse
-    sectionDef = (section?.m_def ||
-      (propertyDef as SubSection)?.sub_section) as Section
+    sectionDef = getChildSectionDefinition(section, propertyDef)
   }
 
   return undefined

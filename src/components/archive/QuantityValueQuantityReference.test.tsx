@@ -157,6 +157,19 @@ describe('QuantityReference', () => {
     await waitFor(() => {
       expect(screen.getByText('100')).toBeInTheDocument()
     })
+    expect(mockApi.graph).toHaveBeenCalledWith({
+      entries: {
+        'test-entry-456': {
+          archive: {
+            m_def: '*',
+            data: {
+              m_def: '*',
+              name: '*',
+            },
+          },
+        },
+      },
+    })
   })
 
   it('handles API errors gracefully', async () => {

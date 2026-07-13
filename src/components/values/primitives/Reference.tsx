@@ -410,17 +410,12 @@ function createGraphApiRequest(
   for (let i = 0; i < parts.length; i++) {
     const part = parts[i]
     const isLast = i === parts.length - 1
-    const isParentSection = i === parts.length - 2
     if (isLast && current) {
       current[part] = value
       return request
     }
     if (current && !current?.[part]) {
-      if (isParentSection) {
-        current[part] = {m_def: '*'}
-      } else {
-        current[part] = {}
-      }
+      current[part] = {m_def: '*'}
     }
     current = current?.[part] as Archive
   }
@@ -487,6 +482,7 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
         value,
         initialPath,
       )) as ParsedNomadUrl
+
       if (!resolvedUrl) {
         setResolvedInfo({resolvedUrl: null, parsedUrl: ''})
         return
@@ -608,27 +604,33 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
           const request = createGraphApiRequest(
             entryId,
             resolvedUrl.path || '',
-            {
-              m_request: {directive: 'resolved'},
-              m_def: '*',
-            },
+            '*',
           )
+          const path = (resolvedUrl.path || '').replace(/^\/+/, '')
           try {
             setLoading(true)
-            const path = value.replace(/^#?\//, '')
+
+            // Use the parsed archive path rather than the raw reference value.
+            // API route references include upload/entry routing segments that
+            // are not part of the archive path.
             const response = await api.graph(request)
             const archive = (response.entries?.[entryId] as EntryResponse)
               .archive
             const def = tryGetDefinition(archive as Archive, path)
+
             if (def) {
               const match = (
                 selectOptions as QuantitySelectOptions
               )?.quantityDefinition?.match(/quantities\/\d+/)
-              const defPath = match?.[0] || ''
-              const resolvedDef = resolvePath(def?.[0], defPath)
-              if (
-                (resolvedDef as {name?: string})?.name != path.split('/').pop()
-              ) {
+              const defPath = match?.[0]
+              // If selectOptions.quantityDefinition does not specify a `quantities/<index>` path segment,
+              // fall back to def[1] (the target property definition returned by getDefinition for this archive path).
+              const resolvedDef = defPath
+                ? (resolvePath(def[0], defPath) as {name?: string} | undefined)
+                : undefined
+              const targetDef = resolvedDef || def[1]
+              const expectedName = path.split('/').pop()
+              if (targetDef?.name && targetDef.name !== expectedName) {
                 throw new Error('The URL points to an incorrect definition.')
               } else {
                 const resolvedValue = resolvePath(archive, path)
@@ -642,6 +644,7 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
             }
           } catch (error) {
             setResolvedProperty(undefined)
+
             onError?.(
               `Could not resolve the url ${value}. ${(error as Error).message}`,
             )
@@ -726,9 +729,14 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
     ],
   )
 
+  // Render inline QuantityValue component when resolvedProperty is set.
+  // Quantity definitions may carry specific schema URIs in m_def (e.g. `runschema.calculation.Dos.energies@...`)
+  // so we check m_type === 'quantity' alongside the generic quantityMDef constant.
   if (resolvedProperty && resolvedProperty.definition) {
     if (
-      resolvedProperty.definition?.m_def == 'nomad.metainfo.metainfo.Quantity'
+      resolvedProperty.definition?.m_def ===
+        'nomad.metainfo.metainfo.Quantity' ||
+      (resolvedProperty.definition as {m_type?: string})?.m_type === 'quantity'
     ) {
       return (
         <QuantityValue

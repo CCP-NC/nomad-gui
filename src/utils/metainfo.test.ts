@@ -33,6 +33,35 @@ function setGlobalMetainfoData(data: JSONObject) {
 }
 
 describe('resolveSectionDef', () => {
+  it('resolves compact graph m_def wrappers through response metainfo', () => {
+    const definitionPath =
+      'metainfo/runschema.calculation/section_definitions/17'
+    const metainfo = new Metainfo({
+      [definitionPath]: {
+        m_def: sectionMDef,
+        name: 'Dos',
+        quantities: [
+          {
+            m_def: quantityMDef,
+            name: 'energies',
+            type: {type_kind: 'python', type_data: 'float64'},
+            shape: ['*'],
+          },
+        ],
+        sub_sections: [],
+        base_sections: [],
+      },
+    })
+
+    const definition = metainfo.resolveSectionDef({
+      m_def: definitionPath,
+      m_def_id: '454fcabeeeea181bb41acdd52d7b425908e4f5c1',
+    })
+
+    expect(definition.name).toBe('Dos')
+    expect(definition.all_properties.energies.name).toBe('energies')
+  })
+
   it('gets a section from the API response with identifier as key', () => {
     const id = 'id'
     const metainfo = new Metainfo({
@@ -931,6 +960,92 @@ describe('resolveGraphResponseMDefs', () => {
     expect(fetchMetainfoById).toHaveBeenCalledWith(definitionId)
     expect(((response.data as JSONObject).m_def as Section).name).toBe(
       'ExternalSection',
+    )
+  })
+
+  it('does not fetch standalone definition ids from layout response data', async () => {
+    const layoutDefinitionId = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+    const fetchMetainfoById = vi.fn()
+    const response: JSONObject = {
+      entries: {
+        entryId: {
+          matching_layouts: [
+            {
+              id: 'default',
+              overview: {
+                type: 'section',
+                definition_id: layoutDefinitionId,
+              },
+            },
+          ],
+        },
+      },
+    }
+
+    await resolveGraphResponseMDefs(response, fetchMetainfoById)
+
+    expect(fetchMetainfoById).not.toHaveBeenCalled()
+  })
+
+  it('does not fetch historical ids from inherited archive sections', async () => {
+    const historicalRunId = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+    const historicalCalculationId =
+      'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
+    const fetchMetainfoById = vi.fn()
+    const response: JSONObject = {
+      entries: {
+        entryId: {
+          archive: {
+            run: [
+              {
+                m_def: historicalRunId,
+                calculation: [
+                  {
+                    m_def: historicalCalculationId,
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      },
+    }
+
+    await resolveGraphResponseMDefs(response, fetchMetainfoById)
+
+    expect(fetchMetainfoById).not.toHaveBeenCalled()
+  })
+
+  it('restores the bundled EntryArchive definition on an empty graph archive', async () => {
+    setGlobalMetainfoData({
+      'metainfo/nomad.datamodel/section_definitions/EntryArchive': {
+        m_def: sectionMDef,
+        name: 'EntryArchive',
+        qualified_name: 'nomad.datamodel.datamodel.EntryArchive',
+        quantities: [],
+        sub_sections: [
+          {
+            m_def: subSectionMDef,
+            name: 'metadata',
+            sub_section: 'nomad.datamodel.EntryMetadata',
+          },
+        ],
+        base_sections: [],
+      },
+    })
+    const response: JSONObject = {
+      entries: {
+        entryId: {
+          archive: {},
+        },
+      },
+    }
+
+    await resolveGraphResponseMDefs(response)
+
+    const entry = (response.entries as JSONObject).entryId as JSONObject
+    expect(((entry.archive as JSONObject).m_def as Section).name).toBe(
+      'EntryArchive',
     )
   })
 

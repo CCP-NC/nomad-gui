@@ -5,6 +5,7 @@ import {
   Card,
   CardContent,
   Chip,
+  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -15,7 +16,7 @@ import {
 } from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {useNavigate, useParams} from '@tanstack/react-router'
-import {useCallback, useMemo, useState} from 'react'
+import {Suspense, useCallback, useMemo, useState} from 'react'
 
 import {getArchiveOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
@@ -312,7 +313,15 @@ function EntryArchiveInner() {
 export default function EntryArchive() {
   return (
     <SchemaDrawerProvider>
-      <EntryArchiveInner />
+      <Suspense
+        fallback={
+          <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
+            <CircularProgress />
+          </Box>
+        }
+      >
+        <EntryArchiveInner />
+      </Suspense>
     </SchemaDrawerProvider>
   )
 }

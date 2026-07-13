@@ -169,7 +169,6 @@ const cachedMetainfoScopes = new Map<string, JSONObject>()
 const maxCachedMetainfoScopes = 32
 const definitionIdPattern = /^[a-f0-9]{40}$/i
 
-
 function mergeJSONObject(target: JSONObject, source: JSONObject): JSONObject {
   const merged: JSONObject = {...target}
 
@@ -228,7 +227,7 @@ function getDefinitionReferenceValue(value: unknown): string | undefined {
   return undefined
 }
 
-function isResolvedSection(value: unknown): value is Section {
+export function isResolvedSection(value: unknown): value is Section {
   return !!(
     isObject(value) &&
     'm_raw' in value &&
@@ -237,7 +236,17 @@ function isResolvedSection(value: unknown): value is Section {
   )
 }
 
-function isSectionDefinitionObject(value: unknown): value is JSONObject {
+export function isUsableSectionDefinition(value: unknown): boolean {
+  const section = value as Section | undefined
+  return !!(
+    isResolvedSection(value) ||
+    section?.m_resolved ||
+    Object.keys(section?.all_properties || {}).length > 0 ||
+    Object.keys(section?.all_sub_sections || {}).length > 0
+  )
+}
+
+export function isSectionDefinitionObject(value: unknown): value is JSONObject {
   if (!isObject(value)) {
     return false
   }
@@ -247,10 +256,10 @@ function isSectionDefinitionObject(value: unknown): value is JSONObject {
 
   return Boolean(
     Array.isArray(objectValue.base_sections) ||
-      Array.isArray(objectValue.quantities) ||
-      Array.isArray(objectValue.sub_sections) ||
-      mDefRef === sectionMDef ||
-      mDefRef === '/metainfo/nomad.metainfo/section_definitions/Section',
+    Array.isArray(objectValue.quantities) ||
+    Array.isArray(objectValue.sub_sections) ||
+    mDefRef === sectionMDef ||
+    mDefRef === '/metainfo/nomad.metainfo/section_definitions/Section',
   )
 }
 
@@ -318,9 +327,8 @@ function resolveLocalDefinitionReference(
     return reference
   }
 
-  const definitionsSegmentMatch = containingDefinitionKey.match(
-    /(^|\/)definitions\//,
-  )
+  const definitionsSegmentMatch =
+    containingDefinitionKey.match(/(^|\/)definitions\//)
   if (definitionsSegmentMatch?.index !== undefined) {
     const definitionsIndex =
       definitionsSegmentMatch.index + definitionsSegmentMatch[1].length
@@ -355,6 +363,16 @@ function collectDefinitionReferences(value: unknown): Map<string, Set<string>> {
     )
   }
 
+  const isInheritedArchivePath = (path: string[]) => {
+    const archiveIndex = path.lastIndexOf('archive')
+    const archiveBranch = path[archiveIndex + 1]
+    return (
+      archiveIndex !== -1 &&
+      archiveBranch !== undefined &&
+      !['data', 'metadata', 'definitions'].includes(archiveBranch)
+    )
+  }
+
   const addDefinitionReference = (identifier: string | undefined) => {
     if (!identifier) {
       return
@@ -377,18 +395,31 @@ function collectDefinitionReferences(value: unknown): Map<string, Set<string>> {
   }
 
   const collectFromObject = (item: JSONObject, path: string[]) => {
+    // Standard archive branches such as run/system/calculation inherit their
+    // definitions from EntryArchive and its subsection tree. Historical IDs
+    // on those instances are not package lookup targets.
+    if (isInheritedArchivePath(path)) {
+      return
+    }
+
     // Definition trees contain declaration IDs for quantities, subsections,
     // and other metainfo objects. `/metainfo/:definitionId` can only fetch
     // packages and section definitions, so only collect their actual schema
     // references below.
     if (!isSchemaDefinitionPath(path)) {
-      addDefinitionReference(getDefinitionReferenceValue(item.m_def))
+      const mDefReference = getDefinitionReferenceValue(item.m_def)
+      addDefinitionReference(mDefReference)
 
-      const explicitDefinitionId =
-        (typeof item.m_def_id === 'string' && item.m_def_id) ||
-        (typeof item.definition_id === 'string' && item.definition_id) ||
-        undefined
-      addDefinitionReference(explicitDefinitionId)
+      // A standalone `definition_id` is often ordinary response data (for
+      // example, layout component configuration or entry metadata). It only
+      // identifies the current section when the object also carries an m_def.
+      if (mDefReference) {
+        const explicitDefinitionId =
+          (typeof item.m_def_id === 'string' && item.m_def_id) ||
+          (typeof item.definition_id === 'string' && item.definition_id) ||
+          undefined
+        addDefinitionReference(explicitDefinitionId)
+      }
     }
 
     const baseSections = item.base_sections
@@ -431,21 +462,21 @@ function collectDefinitionReferences(value: unknown): Map<string, Set<string>> {
     }
   }
 
-  walkObjects(
-    value,
-    collectFromObject,
-    (_item, path) => {
-      const parentKey = path[path.length - 2]
-      const key = path[path.length - 1]
-      const isArchiveDataOrMetadata =
-        parentKey === 'archive' && (key === 'data' || key === 'metadata')
-      const isEntryMetadata =
-        key === 'metadata' && path[path.length - 3] === 'entries'
-      // Visit these roots for their own m_def, but nested archive schemas are
-      // resolved hierarchically and must not trigger eager definition fetches.
-      return !(isArchiveDataOrMetadata || isEntryMetadata)
-    },
-  )
+  walkObjects(value, collectFromObject, (_item, path) => {
+    const parentKey = path[path.length - 2]
+    const key = path[path.length - 1]
+    const isArchiveDataOrMetadata =
+      parentKey === 'archive' && (key === 'data' || key === 'metadata')
+    const isEntryMetadata =
+      key === 'metadata' && path[path.length - 3] === 'entries'
+    // Visit these roots for their own m_def, but nested archive schemas are
+    // resolved hierarchically and must not trigger eager definition fetches.
+    return !(
+      isArchiveDataOrMetadata ||
+      isInheritedArchivePath(path) ||
+      isEntryMetadata
+    )
+  })
 
   return referencesByDefinitionId
 }
@@ -707,11 +738,27 @@ export class Metainfo {
         }
       }
 
-      const match = normalizedKey.match(
-        /^metainfo\/(.+)\/section_definitions\/([^/]+)$/,
-      )
+      // Match both global `metainfo/.../section_definitions/<SectionName>` and inline
+      // upload/entry schema definitions (`archive/definitions/.../section_definitions/<SectionName>`).
+      // Also register simple section names (e.g. 'EntryArchive') into the alias index so name lookups
+      // resolve deterministically without requiring fully qualified package prefixes.
+      const match =
+        normalizedKey.match(
+          /^(?:metainfo|archive\/definitions)\/(.+)\/section_definitions\/([^/]+)$/,
+        ) ||
+        normalizedKey.match(/(?:^|\/)([^/]+)\/section_definitions\/([^/]+)$/)
       if (match && section.name) {
         this.aliasIndex?.set(`${match[1]}.${section.name}`, normalizedKey)
+        if (!this.aliasIndex?.has(section.name)) {
+          this.aliasIndex?.set(section.name, normalizedKey)
+        }
+        if (section.name === 'EntryArchive') {
+          this.aliasIndex?.set('nomad.datamodel.EntryArchive', normalizedKey)
+          this.aliasIndex?.set(
+            'nomad.datamodel.datamodel.EntryArchive',
+            normalizedKey,
+          )
+        }
       }
     })
   }
@@ -870,6 +917,20 @@ export class Metainfo {
     if (typeof identifier === 'object') {
       if (isResolvedSection(identifier)) {
         return identifier
+      }
+
+      // Graph responses represent compact section definitions as
+      // `{m_def: <metainfo path>, m_def_id: <revision>}`. This is a reference
+      // wrapper, not a raw Section definition. Resolve its path against the
+      // response-local metainfo instead of manufacturing an empty Section from
+      // the wrapper itself.
+      const isRawSectionDefinition: boolean =
+        isSectionDefinitionObject(identifier)
+      if (
+        !isRawSectionDefinition &&
+        typeof identifier.m_def === 'string'
+      ) {
+        return this.resolveSectionDef(identifier.m_def)
       }
 
       const reference = getDefinitionReferenceValue(identifier)
@@ -1051,32 +1112,66 @@ export function removeInternalRefs(
 /**
  * Recursively traverses through the given data object and resolves all m_def references
  * it can find. Can either use metainfo object given as argument, or the global metainfo
- * as a fallback.
+ * as a fallback. Uses parent section definitions when a child m_def is unpopulated or 404s.
  */
-export function resolveAllMDefs(data: JSONObject, metainfo?: Metainfo) {
+export function resolveAllMDefs(
+  data: JSONObject,
+  metainfo?: Metainfo,
+  parentSectionDef?: Section,
+) {
   if (!metainfo) {
     metainfo = createMetainfoForResponse(data)
   }
+
+  let sectionDef: Section | undefined
+  let resolvedMDef: Section | undefined
   const m_def = data?.m_def
   if (typeof m_def === 'string' || isPlainObject(m_def)) {
-    data.m_def = metainfo.resolveSectionDef(
-      m_def as string | JSONObject,
-    ) as JSONObject
+    resolvedMDef = metainfo.resolveSectionDef(m_def as string | JSONObject) as
+      | Section
+      | undefined
+    if (isUsableSectionDefinition(resolvedMDef)) {
+      sectionDef = resolvedMDef
+    }
+  }
+
+  if (!sectionDef && parentSectionDef) {
+    sectionDef = parentSectionDef
+  }
+
+  if (sectionDef) {
+    data.m_def = sectionDef as unknown as JSONObject
+  } else if (resolvedMDef) {
+    // Preserve the normal unresolved placeholder when neither the response nor
+    // a parent subsection provides a usable definition.
+    data.m_def = resolvedMDef as unknown as JSONObject
   }
 
   for (const key in data) {
     if (key.startsWith('m_')) {
       continue
     }
+    const propertyDef =
+      sectionDef?.all_sub_sections?.[key] || sectionDef?.all_properties?.[key]
+    const childSectionDef = (propertyDef as SubSection | undefined)?.sub_section
+
     const value = data[key]
     if (Array.isArray(value)) {
       for (const item of value) {
         if (isObject(item)) {
-          resolveAllMDefs(item as JSONObject, metainfo)
+          resolveAllMDefs(
+            item as JSONObject,
+            metainfo,
+            childSectionDef as Section | undefined,
+          )
         }
       }
     } else if (typeof value === 'object') {
-      resolveAllMDefs(value as JSONObject, metainfo)
+      resolveAllMDefs(
+        value as JSONObject,
+        metainfo,
+        childSectionDef as Section | undefined,
+      )
     }
   }
 }
@@ -1159,6 +1254,78 @@ export function getActiveMetainfo() {
   return createMetainfoForResponse(globalMetainfo.data as JSONObject)
 }
 
+export function getEntryArchiveDefinition(
+  metainfo: Metainfo = getActiveMetainfo(),
+): Section | undefined {
+  const identifiers = [
+    'nomad.datamodel.datamodel.EntryArchive',
+    'nomad.datamodel.EntryArchive',
+    'EntryArchive',
+  ]
+
+  for (const identifier of identifiers) {
+    try {
+      const definition = metainfo.resolveSectionDef(identifier)
+      if (isUsableSectionDefinition(definition)) {
+        return definition
+      }
+    } catch {
+      // Try the next known alias.
+    }
+  }
+  return undefined
+}
+
+function addMissingEntryArchiveDefinitions(
+  data: JSONObject,
+  metainfo: Metainfo,
+) {
+  const entryArchiveDefinition = getEntryArchiveDefinition(metainfo)
+  if (!entryArchiveDefinition) {
+    return
+  }
+
+  const addToEntries = (entries: unknown) => {
+    if (!isObject(entries)) {
+      return
+    }
+    Object.values(entries as JSONObject).forEach((entry) => {
+      if (!isObject(entry)) {
+        return
+      }
+      const archive = (entry as JSONObject).archive
+      if (!isObject(archive)) {
+        return
+      }
+
+      const archiveObject = archive as JSONObject
+      const currentMDef = archiveObject.m_def
+      let hasUsableMDef = isUsableSectionDefinition(currentMDef)
+      if (currentMDef && !hasUsableMDef) {
+        try {
+          hasUsableMDef = isUsableSectionDefinition(
+            metainfo.resolveSectionDef(currentMDef as string | JSONObject),
+          )
+        } catch {
+          // Replace an invalid root definition with the canonical fallback.
+        }
+      }
+      if (!hasUsableMDef) {
+        archiveObject.m_def = entryArchiveDefinition as unknown as JSONObject
+      }
+    })
+  }
+
+  addToEntries(data.entries)
+  if (isObject(data.uploads)) {
+    Object.values(data.uploads as JSONObject).forEach((upload) => {
+      if (isObject(upload)) {
+        addToEntries((upload as JSONObject).entries)
+      }
+    })
+  }
+}
+
 export function addFetchedMetainfoToGlobalCache(
   definitionId: string,
   packageDefinition: JSONObject,
@@ -1195,6 +1362,7 @@ export async function resolveGraphResponseMDefs(
   fetchMetainfoById?: (definitionId: string) => Promise<JSONObject | undefined>,
 ) {
   let metainfo = createMetainfoForResponse(data)
+  addMissingEntryArchiveDefinitions(data, metainfo)
 
   if (fetchMetainfoById) {
     const definitionReferences = collectDefinitionReferences(data)
@@ -1229,15 +1397,23 @@ export async function resolveGraphResponseMDefs(
     }
   }
 
+  addMissingEntryArchiveDefinitions(data, metainfo)
   resolveAllMDefs(data, metainfo)
 }
 
 export function getSectionDefinition(
-  identifier: string | Section,
+  identifier: string | Section | JSONObject,
   metainfo: Metainfo = getActiveMetainfo(),
 ): Section {
   if (typeof identifier === 'object') {
-    return identifier
+    const candidate = identifier as Section
+    // Return immediately if candidate is already a fully-hydrated Section object.
+    // Otherwise, if given a raw unhydrated section definition JSON object (e.g. embedded in a graph API response),
+    // delegate to metainfo.resolveSectionDef to construct the populated Section object with all_properties and all_sub_sections.
+    if (isUsableSectionDefinition(candidate)) {
+      return candidate
+    }
+    return metainfo.resolveSectionDef(identifier as JSONObject)
   }
   return metainfo.resolveSectionDef(identifier)
 }

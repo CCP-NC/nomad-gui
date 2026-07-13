@@ -17,8 +17,19 @@ export const Route = createFileRoute(
   },
   loader: async ({context, params}) => {
     const routerContext = context as RouterContext
-    return routerContext.queryClient.ensureQueryData(
-      getArchiveOptions(routerContext.api, params.entryId, params._splat!),
-    )
+    try {
+      return await routerContext.queryClient.ensureQueryData(
+        getArchiveOptions(routerContext.api, params.entryId, params._splat!),
+      )
+    } catch (error) {
+      if (
+        (error as {name?: string})?.name === 'CanceledError' ||
+        (error as {code?: string})?.code === 'ERR_CANCELED' ||
+        (error as {message?: string})?.message === 'Request aborted'
+      ) {
+        return undefined
+      }
+      throw error
+    }
   },
 })
