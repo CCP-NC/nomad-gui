@@ -192,7 +192,11 @@ function EntryArchiveInner() {
               ) : (
                 <Box sx={{display: 'flex', alignItems: 'center', gap: 1.5}}>
                   <Typography variant='h2'>
-                    {runtimeDefinition?.name || definition?.name || 'Section'}
+                    {runtimeDefinition?.label ||
+                      runtimeDefinition?.name ||
+                      definition?.label ||
+                      definition?.name ||
+                      'Section'}
                   </Typography>
                   {canSwitchSubtype &&
                     (isBrowsingSubtype ? (
