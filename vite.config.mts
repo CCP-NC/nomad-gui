@@ -12,18 +12,18 @@ import {Plugin} from 'unified'
 import eslintPlugin from 'vite-plugin-eslint2'
 import {viteStaticCopy} from 'vite-plugin-static-copy'
 import svgrPlugin from 'vite-plugin-svgr'
-import {configDefaults, defineConfig} from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
+import {normalizePath} from 'vite'
+
 
 import {rehypePost, remarkLoadContent} from './src/dev/mdx/plugins'
 
 const require = createRequire(import.meta.url)
-const cMapsDir = path.join(
-  path.dirname(require.resolve('pdfjs-dist/package.json')),
-  'cmaps',
-)
-const standardFontsDir = path.join(
-  path.dirname(require.resolve('pdfjs-dist/package.json')),
-  'standard_fonts',
+const pdfjsDir = path.dirname(require.resolve('pdfjs-dist/package.json'))
+
+const cMapsDir = normalizePath(path.join(pdfjsDir, 'cmaps'))
+const standardFontsDir = normalizePath(
+  path.join(pdfjsDir, 'standard_fonts'),
 )
 
 // https://vitejs.dev/config/
