@@ -84,7 +84,7 @@ where = ["src"]
 # because they don't exist in this branch).
 [tool.setuptools_scm]
 root = ".."
-fallback_version = "2.0.0a1"
+fallback_version = "2.0.0b1"
 
 [project.entry-points.'nomad.plugin']
 gui_api = "nomad_gui.apis:gui_api"
