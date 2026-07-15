@@ -109,6 +109,12 @@ async function openEntryByMainfile(
 ) {
   const preloadedEntryId = entryIdByMainfile.get(mainfilePath)
   if (preloadedEntryId) {
+    // The fixture setup preloads entry ids via the API, but callers still
+    // expect this helper to land on the entry page.
+    await page.goto(`/projects/${projectId}/entries/${preloadedEntryId}`)
+    await expect(page).toHaveURL(
+      new RegExp(`/projects/${projectId}/entries/${preloadedEntryId}$`),
+    )
     return preloadedEntryId
   }
 
@@ -330,6 +336,25 @@ test.describe(() => {
   test('renders custom schema package and custom data archive', async ({
     page,
   }) => {
+    const schemaEntryId = await openEntryByMainfile(
+      projectId,
+      schemaMainfile,
+      page,
+    )
+    await expect(page).toHaveURL(
+      new RegExp(`/projects/${projectId}/entries/${schemaEntryId}$`),
+    )
+    await expect(
+      page.getByRole('heading', {name: 'Entry overview'}),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('heading', {name: 'Schema definitions'}),
+    ).toBeVisible()
+    await expect(page.getByText('Schema package')).toBeVisible()
+    await expect(page.getByText('Composition')).toBeVisible()
+    await expect(page.getByText('Element')).toBeVisible()
+    await expect(page.getByText('No items to display.')).toBeHidden()
+
     const dataEntryId = await openEntryArchiveByMainfile(
       projectId,
       dataMainfile,

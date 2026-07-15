@@ -26,22 +26,64 @@ const mockSchemas: EntrySchema[] = [
     name: 'TestSchema',
     description: 'A test schema',
     isBuiltin: true,
+    source: 'builtin',
+    sourceLabel: 'OASIS',
     section: {} as EntrySchema['section'],
+    m_def: 'nomad.datamodel.TestSchema',
+    template: {name: 'default test'},
   },
   {
     id: 'nomad.datamodel.OtherSchema',
     name: 'OtherSchema',
     description: 'Another schema',
     isBuiltin: true,
+    source: 'builtin',
+    sourceLabel: 'OASIS',
     section: {} as EntrySchema['section'],
+    m_def: 'nomad.datamodel.OtherSchema',
+  },
+  {
+    id: '/uploads/proj-1/entries/schema-entry/archive/definitions/section_definitions/0',
+    name: 'UploadedSchema',
+    description: 'Uploaded schema',
+    isBuiltin: false,
+    source: 'uploaded',
+    sourceLabel: 'schema.archive.yaml',
+    section: {} as EntrySchema['section'],
+    m_def:
+      '../upload/raw/schema.archive.yaml#/definitions/section_definitions/0',
+    m_def_id: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
   },
 ]
 
-vi.mock('../../hooks/useEntrySchemas', () => ({
-  useEntrySchemas: () => ({
-    data: mockSchemas,
+const mockUseBuiltinEntrySchemas = vi.fn(() => ({
+  data: mockSchemas.filter((s) => s.isBuiltin),
+  isLoading: false,
+  isError: false,
+  error: null,
+}))
+
+const mockUseUploadedEntrySchemas = vi.fn(
+  (
+    owner?: 'user' | 'visible',
+    search?: string,
+    options?: {enabled?: boolean},
+  ) => ({
+    data: options?.enabled ? mockSchemas.filter((s) => !s.isBuiltin) : [],
+    total: options?.enabled ? mockSchemas.filter((s) => !s.isBuiltin).length : 0,
     isLoading: false,
+    isError: false,
+    error: null,
   }),
+)
+
+vi.mock('../../hooks/useEntrySchemas', () => ({
+  useBuiltinEntrySchemas: () => mockUseBuiltinEntrySchemas(),
+  useUploadedEntrySchemas: (
+    owner?: 'user' | 'visible',
+    search?: string,
+    options?: {enabled?: boolean},
+  ) => mockUseUploadedEntrySchemas(owner, search, options),
 }))
 
 const mockShowError = vi.fn()
@@ -144,11 +186,42 @@ const renderDialog = (props?: Partial<{projectId: string; path: string}>) => {
 }
 
 describe('CreateEntryDialog', () => {
+  it('only enables uploaded schema loading while the dialog is open and the custom schemas tab is active', async () => {
+    const {rerender} = render(
+      <CreateEntryDialog open={false} onClose={vi.fn()} projectId='proj-1' />,
+    )
+    expect(mockUseUploadedEntrySchemas).toHaveBeenLastCalledWith(
+      'user',
+      '',
+      {enabled: false},
+    )
+
+    rerender(
+      <CreateEntryDialog open={true} onClose={vi.fn()} projectId='proj-1' />,
+    )
+    expect(mockUseUploadedEntrySchemas).toHaveBeenLastCalledWith(
+      'user',
+      '',
+      {enabled: false},
+    )
+
+    await user.click(screen.getByRole('tab', {name: 'Custom schemas'}))
+    expect(mockUseUploadedEntrySchemas).toHaveBeenLastCalledWith(
+      'user',
+      '',
+      {enabled: true},
+    )
+  })
+
   it('shows schema selection step initially', () => {
     renderDialog()
     expect(
       screen.getByText('Create a new entry from schema'),
     ).toBeInTheDocument()
+    expect(screen.getByRole('tab', {name: 'Built-in schemas'})).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
     expect(screen.getByTestId('entry-schema-table')).toBeInTheDocument()
   })
 
@@ -157,6 +230,19 @@ describe('CreateEntryDialog', () => {
     expect(screen.queryByTestId('selected-schema')).not.toBeInTheDocument()
     await user.click(screen.getByTestId(`schema-${mockSchemas[0].id}`))
     expect(screen.getByTestId('selected-schema')).toBeInTheDocument()
+  })
+
+  it('shows uploaded schemas in the custom schemas tab', async () => {
+    renderDialog()
+    expect(
+      screen.queryByTestId(`schema-${mockSchemas[2].id}`),
+    ).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('tab', {name: 'Custom schemas'}))
+
+    expect(
+      screen.getByTestId(`schema-${mockSchemas[2].id}`),
+    ).toBeInTheDocument()
   })
 
   it('selects a schema from pinned schemas', async () => {
@@ -218,7 +304,9 @@ describe('CreateEntryDialog', () => {
       expect(mockCreateEntry).toHaveBeenCalledWith({
         projectId: 'proj-1',
         filename: 'my-file',
-        m_def: mockSchemas[0].id,
+        m_def: mockSchemas[0].m_def,
+        m_def_id: mockSchemas[0].m_def_id,
+        template: mockSchemas[0].template,
       })
     })
 
@@ -230,6 +318,25 @@ describe('CreateEntryDialog', () => {
 
     expect(mockAddRecent).toHaveBeenCalled()
     expect(onClose).toHaveBeenCalled()
+  })
+
+  it('creates entries from uploaded schemas with definition ids', async () => {
+    mockCreateEntry.mockResolvedValueOnce('entry-456')
+    renderDialog()
+
+    await user.click(screen.getByRole('tab', {name: 'Custom schemas'}))
+    await user.click(screen.getByTestId(`schema-${mockSchemas[2].id}`))
+    await user.type(screen.getByRole('textbox'), 'custom-file{Enter}')
+
+    await waitFor(() => {
+      expect(mockCreateEntry).toHaveBeenCalledWith({
+        projectId: 'proj-1',
+        filename: 'custom-file',
+        m_def: mockSchemas[2].m_def,
+        m_def_id: mockSchemas[2].m_def_id,
+        template: mockSchemas[2].template,
+      })
+    })
   })
 
   it('shows error when entry already exists', async () => {

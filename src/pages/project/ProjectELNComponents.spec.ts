@@ -37,6 +37,19 @@ function fieldRichText(page: Page, label: string): Locator {
     .locator('[contenteditable="true"]')
 }
 
+async function saveArchiveChanges(page: Page) {
+  const saveResponse = page.waitForResponse((response) => {
+    return (
+      response.request().method() === 'POST' &&
+      /\/entries\/[^/]+\/edit$/.test(response.url()) &&
+      response.ok()
+    )
+  })
+
+  await page.getByRole('button', {name: 'Save'}).click()
+  await saveResponse
+}
+
 test.beforeEach(async ({page, playwright}) => {
   test.setTimeout(120000)
   projectIdToCleanup = undefined
@@ -324,14 +337,39 @@ test.describe(() => {
       .click()
     const dialog = page.getByRole('dialog')
     await dialog.getByRole('textbox', {name: 'Name'}).fill('ref_target')
+
+    const schemaRefetch = page
+      .waitForResponse(
+        (response) => {
+          const pathname = new URL(response.url()).pathname
+          return (
+            response.request().method() === 'POST' &&
+            pathname.endsWith('/entries/query') &&
+            response.ok()
+          )
+        },
+        {timeout: 10000},
+      )
+      .catch(() => undefined)
+
     await dialog.getByRole('button', {name: 'Create', exact: true}).click()
+    await schemaRefetch
     await expect(dialog).not.toBeVisible()
 
     await expect(input).not.toHaveValue('')
-    await page.getByRole('button', {name: 'Save'}).click()
-    await expect(page.getByRole('progressbar')).not.toBeVisible()
-    await page.reload()
-    await expect(page.getByRole('textbox', {name})).not.toHaveValue('')
+    // Creating the reference kicks off background refetches, so waiting for
+    // the global loading bar to disappear is flakier than waiting for the save
+    // request itself to finish.
+    await saveArchiveChanges(page)
+    const refreshedPage = await page.context().newPage()
+    try {
+      await refreshedPage.goto(page.url(), {waitUntil: 'domcontentloaded'})
+      await expect(refreshedPage.getByRole('textbox', {name})).not.toHaveValue(
+        '',
+      )
+    } finally {
+      await refreshedPage.close()
+    }
   })
 
   test('Edit file quantity', async ({page}) => {

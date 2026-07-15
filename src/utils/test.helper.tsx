@@ -6,18 +6,18 @@ import {
   createRootRoute,
   createRouter,
 } from '@tanstack/react-router'
-import {render as rtlRender, waitFor, within} from '@testing-library/react'
-import {render} from '@testing-library/react'
+import { render as rtlRender, waitFor, within } from '@testing-library/react'
+import { render } from '@testing-library/react'
 import mediaQuery from 'css-mediaquery'
-import {Provider} from 'jotai'
-import React, {ReactElement, ReactNode, useMemo} from 'react'
-import {vi} from 'vitest'
+import { Provider } from 'jotai'
+import React, { ReactElement, ReactNode, useMemo } from 'react'
+import { vi } from 'vitest'
 
-import {LocalStorageProvider} from '../components/localStorage/LocalStorageProvider'
-import {lightTheme} from '../components/theme/themeOptions'
-import {TourProvider} from '../components/tour/TourProvider'
-import {UserStorageProvider} from '../components/userStorage/UserStorageProvider'
-import {MockAuthProvider} from '../components/userStorage/testUtils'
+import { LocalStorageProvider } from '../components/localStorage/LocalStorageProvider'
+import { lightTheme } from '../components/theme/themeOptions'
+import { TourProvider } from '../components/tour/TourProvider'
+import { UserStorageProvider } from '../components/userStorage/UserStorageProvider'
+import { MockAuthProvider } from '../components/userStorage/testUtils'
 
 export const renderCount = vi.fn()
 export const renderWithData = vi.fn()
@@ -26,7 +26,7 @@ export const renderWithData = vi.fn()
 // and can also allows the tests to be simpler, as they might not need to wait
 // for element appearance/disappearance.
 const theme = createTheme(lightTheme, {
-  transitions: {create: () => 'none'},
+  transitions: { create: () => 'none' },
 })
 
 /**
@@ -46,7 +46,7 @@ function TestRouter(props: React.PropsWithChildren) {
   )
 
   const router = useMemo(() => {
-    const rootRoute = createRootRoute({component: () => props.children})
+    const rootRoute = createRootRoute({ component: () => props.children })
     const router = createRouter({
       routeTree: rootRoute,
       defaultPendingMinMs: 0, // Critical for test performance
@@ -73,7 +73,7 @@ function TestRouter(props: React.PropsWithChildren) {
   )
 }
 export async function renderWithRouter(ui?: React.ReactElement) {
-  const result = render(ui, {wrapper: TestRouter})
+  const result = render(ui, { wrapper: TestRouter })
   await waitFor(() => result.baseElement.childNodes[0]!.hasChildNodes())
   return result
 }
@@ -119,12 +119,12 @@ function AllProviders({children}: {children: ReactNode}) {
 }
 
 const customRender = (ui: ReactElement, options = {}) =>
-  rtlRender(ui, {wrapper: AllProviders, ...options})
+  rtlRender(ui, { wrapper: AllProviders, ...options })
 
 // Re-export everything from testing-library
 /* eslint-disable-next-line react-refresh/only-export-components */
 export * from '@testing-library/react'
-export {customRender as render}
+export { customRender as render }
 
 type tableCellRole = 'cell' | 'columnheader' | 'rowheader'
 

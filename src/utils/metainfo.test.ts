@@ -11,7 +11,9 @@ import {
   clearCachedMetainfoScopes,
   createMetainfoForResponse,
   fillSection,
+  getEntrySchemaSections,
   getInheritingSections,
+  getSectionDefinition,
   globalMetainfo,
   quantityMDef,
   removeInternalRefs,
@@ -26,6 +28,7 @@ function setGlobalMetainfoData(data: JSONObject) {
   globalMetainfo.data = data
   globalMetainfo.resolvedSections = {}
   globalMetainfo.aliasIndex = undefined
+  globalMetainfo.latestAliases = buildLatestAliases(data)
   clearCachedMetainfoScopes()
 }
 
@@ -155,6 +158,120 @@ describe('resolveSectionDef', () => {
     expect(section.all_properties.mySubSection).toMatchObject(
       section.sub_sections[0],
     )
+  })
+
+  it('resolves local inner section references inside cached schema package scopes', () => {
+    const metainfo = new Metainfo(
+      {
+        entries: {
+          schemaEntry: {
+            archive: {
+              definitions: {
+                section_definitions: [
+                  {
+                    name: 'ExperimentRecord',
+                    sub_sections: [
+                      {
+                        name: 'sample',
+                        sub_section:
+                          '#/definitions/section_definitions/0/inner_section_definitions/0',
+                      },
+                    ],
+                    inner_section_definitions: [
+                      {
+                        name: 'SampleSection',
+                        quantities: [
+                          {
+                            m_def: quantityMDef,
+                            name: 'sample_id',
+                            type: {type_kind: 'python', type_data: 'str'},
+                            shape: [],
+                          },
+                        ],
+                        sub_sections: [],
+                        base_sections: [],
+                      },
+                    ],
+                    quantities: [],
+                    base_sections: [],
+                  },
+                ],
+              },
+            },
+          },
+        },
+      },
+      globalMetainfo,
+    )
+
+    const section = metainfo.resolveSectionDef(
+      'entries/schemaEntry/archive/definitions/section_definitions/0',
+    )
+
+    expect(section.all_sub_sections.sample.sub_section.name).toBe(
+      'SampleSection',
+    )
+    expect(section.all_sub_sections.sample.sub_section.m_def).toBe(
+      'entries/schemaEntry/archive/definitions/section_definitions/0/inner_section_definitions/0',
+    )
+    expect(
+      section.all_sub_sections.sample.sub_section.all_quantities.sample_id.name,
+    ).toBe('sample_id')
+  })
+
+  it('resolves local inner section references inside fetched metainfo packages', () => {
+    const metainfo = new Metainfo(
+      {
+        __fetched_metainfo__: {
+          '32164310c053cd3cc74f9393f03d53963b0f014b': {
+            section_definitions: [
+              {
+                name: 'ExperimentRecord',
+                sub_sections: [
+                  {
+                    name: 'sample',
+                    sub_section:
+                      '#/definitions/section_definitions/0/inner_section_definitions/0',
+                  },
+                ],
+                inner_section_definitions: [
+                  {
+                    name: 'SampleSection',
+                    quantities: [
+                      {
+                        m_def: quantityMDef,
+                        name: 'sample_id',
+                        type: {type_kind: 'python', type_data: 'str'},
+                        shape: [],
+                      },
+                    ],
+                    sub_sections: [],
+                    base_sections: [],
+                  },
+                ],
+                quantities: [],
+                base_sections: [],
+              },
+            ],
+          },
+        },
+      },
+      globalMetainfo,
+    )
+
+    const section = metainfo.resolveSectionDef(
+      '__fetched_metainfo__/32164310c053cd3cc74f9393f03d53963b0f014b/section_definitions/0',
+    )
+
+    expect(section.all_sub_sections.sample.sub_section.name).toBe(
+      'SampleSection',
+    )
+    expect(section.all_sub_sections.sample.sub_section.m_def).toBe(
+      '__fetched_metainfo__/32164310c053cd3cc74f9393f03d53963b0f014b/section_definitions/0/inner_section_definitions/0',
+    )
+    expect(
+      section.all_sub_sections.sample.sub_section.all_quantities.sample_id.name,
+    ).toBe('sample_id')
   })
 
   it('adds basic derived properties', () => {
@@ -500,6 +617,58 @@ describe('removeInternalRefs', () => {
     expect(data.child_repeats_with_m_def).toEqual([])
     expect(data.child_list_with_m_def).toEqual([{m_def: 'm_def'}])
   })
+
+  it('does not resolve subsection metadata for ordinary values', () => {
+    const definition = {} as Section
+    Object.defineProperty(definition, 'all_sub_sections', {
+      get() {
+        throw new Error('Subsection metadata should remain lazy')
+      },
+    })
+    const data = {
+      m_def: definition,
+      value: 'ordinary value',
+      child: {value: 1},
+    } as unknown as JSONObject
+
+    expect(() => removeInternalRefs(data)).not.toThrow()
+  })
+
+  it('does not resolve lazy derived metadata for internal references', () => {
+    const childDefinition = {name: 'Child'} as Section
+    const definition = {
+      base_sections: [],
+      sub_sections: [
+        {
+          name: 'child',
+          repeats: false,
+          sub_section: childDefinition,
+        } as SubSection,
+      ],
+    } as unknown as Section
+    Object.defineProperty(definition, 'all_sub_sections', {
+      configurable: true,
+      enumerable: true,
+      get() {
+        throw new Error('Derived subsection metadata should remain lazy')
+      },
+    })
+    const data = {
+      m_def: definition,
+      child: '__INTERNAL__:',
+    } as unknown as JSONObject
+
+    expect(() => removeInternalRefs(data)).not.toThrow()
+    expect(data.child).toEqual({m_def: childDefinition})
+  })
+
+  it('does not revisit cyclic response objects', () => {
+    const data = {value: 'ordinary value'} as JSONObject
+    data.self = data
+
+    expect(() => removeInternalRefs(data)).not.toThrow()
+    expect(data.self).toBe(data)
+  })
 })
 
 describe('resolveAllMDefs', () => {
@@ -693,6 +862,36 @@ describe('resolveGraphResponseMDefs', () => {
     )
     expect(((response.data as JSONObject).m_def as Section).name).toBe(
       'ExternalSection',
+    )
+  })
+
+  it('uses bundled metainfo for historical references to built-in definitions', async () => {
+    const bundledId = '1111111111111111111111111111111111111111'
+    const historicalId = '2222222222222222222222222222222222222222'
+    const qualifiedName = 'nomad.datamodel.EntryArchive'
+    setGlobalMetainfoData({
+      [`${qualifiedName}@${bundledId}`]: {
+        m_def: sectionMDef,
+        qualified_name: qualifiedName,
+        definition_id: bundledId,
+        name: 'EntryArchive',
+        quantities: [],
+        sub_sections: [],
+        base_sections: [],
+      },
+    })
+    const fetchMetainfoById = vi.fn()
+    const response: JSONObject = {
+      archive: {
+        m_def: `${qualifiedName}@${historicalId}`,
+      },
+    }
+
+    await resolveGraphResponseMDefs(response, fetchMetainfoById)
+
+    expect(fetchMetainfoById).not.toHaveBeenCalled()
+    expect(((response.archive as JSONObject).m_def as Section).name).toBe(
+      'EntryArchive',
     )
   })
 
@@ -1616,5 +1815,83 @@ describe('getInheritingSections', () => {
     const result = getInheritingSections('Base@1', scopedMetainfo)
 
     expect(result.map((section) => section.name)).toEqual(['UploadedChild'])
+  })
+
+  it('uses cached metainfo scopes by default', () => {
+    setGlobalMetainfoData({
+      'Base@1': {
+        name: 'Base',
+        base_sections: [],
+        quantities: [],
+        sub_sections: [],
+      },
+    })
+    cacheMetainfoScope('custom-schema', {
+      entries: {
+        schemaEntry: {
+          archive: {
+            definitions: {
+              section_definitions: [
+                {
+                  name: 'UploadedChild',
+                  definition_id: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+                  base_sections: ['Base@1'],
+                  quantities: [],
+                  sub_sections: [],
+                },
+              ],
+            },
+          },
+        },
+      },
+    })
+
+    expect(
+      getSectionDefinition('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa').name,
+    ).toBe('UploadedChild')
+    expect(
+      getInheritingSections('Base@1').map((section) => section.name),
+    ).toEqual(['UploadedChild'])
+  })
+})
+
+describe('getEntrySchemaSections', () => {
+  afterEach(() => {
+    setGlobalMetainfoData({})
+  })
+
+  it('returns enabled sections that inherit from EntryData', () => {
+    setGlobalMetainfoData({
+      EntryData: {
+        name: 'EntryData',
+        base_sections: [],
+        quantities: [],
+        sub_sections: [],
+      },
+      EnabledSchema: {
+        name: 'EnabledSchema',
+        m_annotations: {schema: [{label: 'Enabled'}]},
+        base_sections: ['EntryData'],
+        quantities: [],
+        sub_sections: [],
+      },
+      DisabledSchema: {
+        name: 'DisabledSchema',
+        m_annotations: {schema: [{enabled: false}]},
+        base_sections: ['EntryData'],
+        quantities: [],
+        sub_sections: [],
+      },
+      OtherSection: {
+        name: 'OtherSection',
+        base_sections: [],
+        quantities: [],
+        sub_sections: [],
+      },
+    })
+
+    expect(getEntrySchemaSections().map((section) => section.name)).toEqual([
+      'EnabledSchema',
+    ])
   })
 })

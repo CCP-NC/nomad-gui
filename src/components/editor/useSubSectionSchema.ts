@@ -5,6 +5,7 @@ import {
   Section,
   SubSection as SubSectionDefinition,
   getInheritingSections,
+  getSectionDefinitionId,
 } from '../../utils/metainfo'
 import {isEffectivelyEmptySection} from './utils'
 
@@ -95,7 +96,11 @@ export function useSubSectionSchema({
   }, [canSwitchSubtype, shouldPromptSchemaSelection, setIsBrowsingSubtype])
 
   const applySubtypeChange = (definition: Section) => {
-    change('upsert', {m_def: definition})
+    const definitionId = getSectionDefinitionId(definition)
+    change('upsert', {
+      m_def: definition,
+      ...(definitionId ? {m_def_id: definitionId} : {}),
+    })
     setPendingDefinition(null)
     setIsPendingBrowsing(false)
     setIsBrowsingSubtype(true)

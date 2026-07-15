@@ -1,4 +1,5 @@
 import {
+  Alert,
   Box,
   Button,
   Dialog,
@@ -9,12 +10,19 @@ import {
   FormLabel,
   Grid,
   InputAdornment,
+  Tab,
+  Tabs,
+  Typography,
 } from '@mui/material'
 import {useNavigate} from '@tanstack/react-router'
-import {memo, useCallback, useMemo, useState} from 'react'
+import {memo, useCallback, useEffect, useMemo, useState} from 'react'
 
 import {useCreateEntry} from '../../hooks/useCreateEntry'
-import {EntrySchema, useEntrySchemas} from '../../hooks/useEntrySchemas'
+import {
+  EntrySchema,
+  useBuiltinEntrySchemas,
+  useUploadedEntrySchemas,
+} from '../../hooks/useEntrySchemas'
 import ConfirmDialogTitle from '../dialogs/ConfirmDialogTitle'
 import {RecentItemProps} from '../navigation/RecentItems'
 import {reorderableListItemHeight} from '../navigation/common'
@@ -36,13 +44,55 @@ export interface CreateEntryDialogProps {
   path?: string
 }
 
+type SchemaTab = 'builtin' | 'uploaded'
+
 const CreateEntryDialog = memo(function CreateEntryDialog({
   open,
   onClose,
   projectId,
   path,
 }: CreateEntryDialogProps) {
-  const {data: allEntrySchemas, isLoading} = useEntrySchemas()
+  const [ownerFilter, setOwnerFilter] = useState<'user' | 'visible'>('user')
+  const [activeSchemaTab, setActiveSchemaTab] = useState<SchemaTab>('builtin')
+  const [schemaSearchQuery, setSchemaSearchQuery] = useState('')
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('')
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearchQuery(schemaSearchQuery)
+    }, 500)
+    return () => clearTimeout(handler)
+  }, [schemaSearchQuery])
+
+  const {data: builtinSchemas = []} = useBuiltinEntrySchemas()
+  const {
+    data: uploadedSchemas = [],
+    total: uploadedSchemasTotal = 0,
+    isLoading: isUploadedLoading,
+    isError: isUploadedError,
+    error: uploadedSchemasError,
+  } = useUploadedEntrySchemas(ownerFilter, debouncedSearchQuery, {
+    enabled: open && activeSchemaTab === 'uploaded',
+  })
+
+  const allEntrySchemas = useMemo(
+    () => [...builtinSchemas, ...uploadedSchemas],
+    [builtinSchemas, uploadedSchemas],
+  )
+
+  const visibleSchemas = useMemo(() => {
+    if (activeSchemaTab === 'uploaded') return uploadedSchemas
+
+    const search = schemaSearchQuery.trim().toLowerCase()
+    if (!search) return builtinSchemas
+
+    return builtinSchemas.filter((schema) =>
+      `${schema.name} ${schema.description ?? ''}`
+        .toLowerCase()
+        .includes(search),
+    )
+  }, [activeSchemaTab, builtinSchemas, schemaSearchQuery, uploadedSchemas])
+
   const navigate = useNavigate()
   const [pinnedSchemas, togglePinnedSchema] =
     useUserStoragePinned<PinnedSchemaProps>('schemas.pinned')
@@ -59,13 +109,32 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
 
   const {mutateAsync: createEntry, isPending, reset} = useCreateEntry()
 
-  const filteredSchemas = useMemo(() => {
-    return allEntrySchemas?.filter((schema) => schema.isBuiltin) || []
-  }, [allEntrySchemas])
+  const entrySchemasErrorMessage = useMemo(() => {
+    return uploadedSchemasError instanceof Error
+      ? uploadedSchemasError.message
+      : uploadedSchemasError
+        ? String(uploadedSchemasError)
+        : 'Uploaded schemas could not be loaded.'
+  }, [uploadedSchemasError])
+
+  useEffect(() => {
+    if (isUploadedError && uploadedSchemasError) {
+      showError(entrySchemasErrorMessage)
+    }
+  }, [
+    isUploadedError,
+    uploadedSchemasError,
+    entrySchemasErrorMessage,
+    showError,
+  ])
 
   const resetForm = useCallback(() => {
     setFilename('')
     setActiveStep(0)
+    setActiveSchemaTab('builtin')
+    setOwnerFilter('user')
+    setSchemaSearchQuery('')
+    setDebouncedSearchQuery('')
     setFilenameError('')
     setSelectedEntrySchema(undefined)
     reset()
@@ -86,6 +155,7 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
   }
 
   const handleSchemaChange = useCallback((schema: EntrySchema) => {
+    setActiveSchemaTab(schema.source === 'uploaded' ? 'uploaded' : 'builtin')
     setSelectedEntrySchema(schema)
     handleNext()
   }, [])
@@ -151,7 +221,9 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
           projectId,
           path,
           filename: targetFilename,
-          m_def: selectedEntrySchema.id,
+          m_def: selectedEntrySchema.m_def,
+          m_def_id: selectedEntrySchema.m_def_id,
+          template: selectedEntrySchema.template,
         })
         addRecentSchema(selectedEntrySchema.id, {
           id: selectedEntrySchema.id,
@@ -202,8 +274,6 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
     ],
   )
 
-  if (isLoading) return null
-
   return (
     <Dialog
       open={open}
@@ -237,14 +307,57 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
               </Grid>
             </Grid>
             <PageActions title='All Schemas' />
-            {filteredSchemas && (
-              <EntrySchemaTable
-                pinnedSchemas={pinnedSchemas}
-                togglePinnedSchema={togglePinnedSchema}
-                schemas={filteredSchemas}
-                onSelect={handleSchemaChange}
-                selectedSchemaId={selectedEntrySchema?.id}
-              />
+            <Box sx={{borderBottom: 1, borderColor: 'divider', mb: 2}}>
+              <Tabs
+                value={activeSchemaTab}
+                onChange={(event: React.SyntheticEvent, value: SchemaTab) =>
+                  setActiveSchemaTab(value)
+                }
+                aria-label='schema source tabs'
+              >
+                <Tab label='Built-in schemas' value='builtin' />
+                <Tab label='Custom schemas' value='uploaded' />
+              </Tabs>
+            </Box>
+            {activeSchemaTab === 'builtin' ? (
+              visibleSchemas.length > 0 ? (
+                <EntrySchemaTable
+                  pinnedSchemas={pinnedSchemas}
+                  togglePinnedSchema={togglePinnedSchema}
+                  schemas={visibleSchemas}
+                  onSelect={handleSchemaChange}
+                  selectedSchemaId={selectedEntrySchema?.id}
+                  hideSource={true}
+                  searchQuery={schemaSearchQuery}
+                  onSearchQueryChange={setSchemaSearchQuery}
+                />
+              ) : (
+                <Typography variant='body2' color='text.secondary'>
+                  No built-in schemas available.
+                </Typography>
+              )
+            ) : (
+              <>
+                {uploadedSchemasTotal > 500 && (
+                  <Alert severity='info' sx={{mb: 2}}>
+                    Showing first 500 results. Provide a search term to narrow
+                    down the results.
+                  </Alert>
+                )}
+                <EntrySchemaTable
+                  pinnedSchemas={pinnedSchemas}
+                  togglePinnedSchema={togglePinnedSchema}
+                  schemas={uploadedSchemas}
+                  onSelect={handleSchemaChange}
+                  selectedSchemaId={selectedEntrySchema?.id}
+                  hideSource={false}
+                  ownerFilter={ownerFilter}
+                  onOwnerFilterChange={setOwnerFilter}
+                  searchQuery={schemaSearchQuery}
+                  onSearchQueryChange={setSchemaSearchQuery}
+                  isLoading={isUploadedLoading}
+                />
+              </>
             )}
           </>
         )}

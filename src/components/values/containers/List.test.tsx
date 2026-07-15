@@ -37,6 +37,16 @@ describe('List', () => {
       )
       expect(screen.getByText('no value')).toBeInTheDocument()
     })
+    it('treats a malformed runtime value as an empty list', () => {
+      render(
+        <List
+          value={{0: 'not-a-list'} as unknown as string[]}
+          placeholder='no value'
+          renderValue={() => <Text />}
+        />,
+      )
+      expect(screen.getByText('no value')).toBeInTheDocument()
+    })
     it.each([['with error'], ['without error']])(
       'renders all control elements %s',
       (description) => {

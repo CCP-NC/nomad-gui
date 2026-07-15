@@ -1,10 +1,12 @@
-import {Alert, Button} from '@mui/material'
+import {Alert, Button, Card, CardContent} from '@mui/material'
+import {useSuspenseQuery} from '@tanstack/react-query'
 import {Link, useParams, useSearch} from '@tanstack/react-router'
 import {useEffect, useMemo, useRef, useState} from 'react'
 
 import {
   applyServerLayoutGraphResponse,
   createAutoLayoutArchiveRequest,
+  getArchiveOptions,
 } from '../../api/queries'
 import useApi from '../../api/useApi'
 import ErrorMessage from '../../components/app/ErrorMessage'
@@ -12,7 +14,13 @@ import EditRedo from '../../components/archive/EditRedo'
 import EditSave from '../../components/archive/EditSave'
 import EditUndo from '../../components/archive/EditUndo'
 import PreviewButton from '../../components/archive/PreviewButton'
-import useArchive from '../../components/archive/useArchive'
+import {SchemaDrawerProvider} from '../../components/archive/SchemaDrawerContext'
+import SchemaPackageView from '../../components/archive/SchemaPackageView'
+import {isSchemaPackageValue} from '../../components/archive/SchemaPackageView.utils'
+import useArchive, {
+  useArchiveProperty,
+} from '../../components/archive/useArchive'
+import {CardHeader} from '../../components/cards/CardHeader'
 import {calculateRequestFromLayout} from '../../components/editor/utils'
 import {LayoutItem} from '../../components/layout/Layout'
 import ErrorBoundary from '../../components/misc/ErrorBoundary'
@@ -25,6 +33,7 @@ import {useUserGroups} from '../../hooks/useUserGroups'
 import {GraphRequest, MSectionRequest} from '../../models/graphRequestModels'
 import {EntryResponse, MSectionResponse} from '../../models/graphResponseModels'
 import {PermissionsData, getPermissions} from '../../utils/permissions'
+import {JSONObject} from '../../utils/types'
 import useEntry from './EntryContext'
 import EntryDataEditor from './EntryDataEditor'
 import EntryLayoutSelector from './EntryLayoutSelector'
@@ -163,6 +172,38 @@ function EntryOverviewEditor({
   )
 }
 
+function isSchemaPackageEntry(index: unknown) {
+  const entryIndex = index as {
+    entry_type?: unknown
+    quantities?: unknown
+  }
+  return (
+    entryIndex.entry_type === 'Schema' ||
+    (Array.isArray(entryIndex.quantities) &&
+      entryIndex.quantities.includes('definitions'))
+  )
+}
+
+function EntrySchemaPackageOverview() {
+  const api = useApi()
+  const {entryId} = useParams({strict: false}) as {entryId: string}
+  useSuspenseQuery(getArchiveOptions(api!, entryId, 'definitions'))
+  const {value} = useArchiveProperty<JSONObject>('definitions')
+
+  if (!isSchemaPackageValue(value)) {
+    return <Alert severity='info'>No schema definitions to display.</Alert>
+  }
+
+  return (
+    <Card sx={{width: '100%'}}>
+      <CardHeader title='Schema definitions' />
+      <CardContent>
+        <SchemaPackageView value={value} />
+      </CardContent>
+    </Card>
+  )
+}
+
 export default function EntryOverview() {
   const {preview} = useSearch({strict: false})
   const {index, layout, defaultLayoutId, defaultArchiveRequest} = useEntry()
@@ -177,6 +218,7 @@ export default function EntryOverview() {
   )
   const mainfileUrl = `/projects/${index.upload_id}/files/${index.mainfile}`
   const writable = canWrite && index.parser_name === 'parsers/archive'
+  const schemaPackageEntry = isSchemaPackageEntry(index)
 
   // This memo is an optimization to avoid re-rendering the entire EntryOverviewEditor
   // after usePage causes a scroll event triggered rerender that only effects the page
@@ -184,7 +226,9 @@ export default function EntryOverview() {
   const pageContent = useMemo(() => {
     return (
       <>
-        {layout.overview?.children?.length === 0 ? (
+        {schemaPackageEntry ? (
+          <EntrySchemaPackageOverview />
+        ) : layout.overview?.children?.length === 0 ? (
           <Alert severity='info'>No items to display.</Alert>
         ) : (
           <EntryOverviewEditor
@@ -200,6 +244,7 @@ export default function EntryOverview() {
       </>
     )
   }, [
+    schemaPackageEntry,
     writable,
     preview,
     layout,
@@ -210,38 +255,13 @@ export default function EntryOverview() {
   ])
 
   return (
-    <PageContent>
-      <PageActions
-        icon={<FileIcon color='primary' />}
-        title='Entry overview'
-        xs={{
-          right: (
-            <Button
-              variant='contained'
-              component={Link}
-              to={mainfileUrl}
-              endIcon={<GoToIcon />}
-            >
-              Go to File
-            </Button>
-          ),
-        }}
-        md={{
-          right: (
-            <>
-              <EntryLayoutSelector />
-              <TechnicalViewToggle
-                technicalView={technicalView}
-                onToggle={onTechnicalViewToggle}
-              />
-              {writable && (
-                <>
-                  <PreviewButton />
-                  <EditUndo />
-                  <EditRedo />
-                  <EditSave />
-                </>
-              )}
+    <SchemaDrawerProvider>
+      <PageContent>
+        <PageActions
+          icon={<FileIcon color='primary' />}
+          title='Entry overview'
+          xs={{
+            right: (
               <Button
                 variant='contained'
                 component={Link}
@@ -250,11 +270,38 @@ export default function EntryOverview() {
               >
                 Go to File
               </Button>
-            </>
-          ),
-        }}
-      />
-      {pageContent}
-    </PageContent>
+            ),
+          }}
+          md={{
+            right: (
+              <>
+                <EntryLayoutSelector />
+                <TechnicalViewToggle
+                  technicalView={technicalView}
+                  onToggle={onTechnicalViewToggle}
+                />
+                {writable && (
+                  <>
+                    <PreviewButton />
+                    <EditUndo />
+                    <EditRedo />
+                    <EditSave />
+                  </>
+                )}
+                <Button
+                  variant='contained'
+                  component={Link}
+                  to={mainfileUrl}
+                  endIcon={<GoToIcon />}
+                >
+                  Go to File
+                </Button>
+              </>
+            ),
+          }}
+        />
+        {pageContent}
+      </PageContent>
+    </SchemaDrawerProvider>
   )
 }

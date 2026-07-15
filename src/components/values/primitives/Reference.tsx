@@ -12,13 +12,17 @@ import {
   Stack,
   TextField,
 } from '@mui/material'
-import {useQuery} from '@tanstack/react-query'
+import {useQuery, useQueryClient} from '@tanstack/react-query'
 import {Link, useNavigate} from '@tanstack/react-router'
 import {useRouter} from '@tanstack/react-router'
 import {useCallback, useEffect, useState} from 'react'
 
 import {getReferenceCreateUploadsOptions} from '../../../api/queries'
 import useApi from '../../../api/useApi'
+import {
+  createArchiveEntry,
+  invalidateCreatedEntryState,
+} from '../../../hooks/useCreateEntry'
 import useLocalState from '../../../hooks/useLocalState'
 import {
   refType,
@@ -82,12 +86,14 @@ export type GenericReferenceProps<S extends SelectOptions = SelectOptions> =
     createTarget?: {
       definitionUrl: string
       createDefinition?: string
+      definitionId?: string
       currentProjectId?: string
       archivePath?: string
       definitionChoices?: {
         label: string
         definitionUrl: string
         createDefinition?: string
+        definitionId?: string
       }[]
     }
   }
@@ -134,6 +140,7 @@ function CreateReferenceDialog({
     name: string
     projectId: string
     definitionUrl: string
+    definitionId?: string
     overwrite?: boolean
   }) => Promise<void>
   currentProjectId?: string
@@ -141,6 +148,7 @@ function CreateReferenceDialog({
     label: string
     definitionUrl: string
     createDefinition?: string
+    definitionId?: string
   }[]
 }) {
   const api = useApi()
@@ -196,6 +204,9 @@ function CreateReferenceDialog({
     definitionChoices?.find(
       (definition) => definition.definitionUrl === selectedDefinitionUrl,
     )?.createDefinition || selectedDefinitionUrl
+  const selectedDefinitionId = definitionChoices?.find(
+    (definition) => definition.definitionUrl === selectedDefinitionUrl,
+  )?.definitionId
 
   const createReference = useCallback(
     async (overwrite: boolean) => {
@@ -212,6 +223,7 @@ function CreateReferenceDialog({
           name,
           projectId: selectedUpload.uploadId,
           definitionUrl: selectedCreateDefinition,
+          definitionId: selectedDefinitionId,
           overwrite,
         })
         onClose()
@@ -249,7 +261,14 @@ function CreateReferenceDialog({
         setSubmitting(false)
       }
     },
-    [name, onClose, onCreate, selectedCreateDefinition, selectedUpload],
+    [
+      name,
+      onClose,
+      onCreate,
+      selectedCreateDefinition,
+      selectedDefinitionId,
+      selectedUpload,
+    ],
   )
 
   const handleCreate = useCallback(async () => {
@@ -438,6 +457,7 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
   ...props
 }: GenericReferenceProps<S>) {
   const api = useApi()
+  const queryClient = useQueryClient()
   label = label || selectOptions?.entity
   const {value, onChange, onError, actions, ...textProps} = useProps(props)
   const navigate = useNavigate()
@@ -656,11 +676,13 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
       name,
       projectId,
       definitionUrl,
+      definitionId,
       overwrite,
     }: {
       name: string
       projectId: string
       definitionUrl: string
+      definitionId?: string
       overwrite?: boolean
     }) => {
       if (!definitionUrl) {
@@ -676,44 +698,16 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
       }
 
       const createEntry = async (overwriteIfExists = false) => {
-        const response = (await api.put(
-          `uploads/${projectId}/raw/?file_name=${name}.archive.json&wait_for_processing=true&overwrite_if_exists=${
-            overwriteIfExists ? 'true' : 'false'
-          }`,
-          {
-            data: {
-              m_def: definitionUrl,
-            },
-          },
-        )) as {
-          processing?: {
-            upload_id?: string
-            entry?: {
-              entry_id?: string
-              process_status?: string
-              errors?: string[]
-            }
-          }
-        }
-
-        const processing = response.processing
-        const entryId = processing?.entry?.entry_id
-        const uploadId = processing?.upload_id || projectId
-        const processStatus = processing?.entry?.process_status
-        if (!entryId) {
-          throw new Error(
-            'The reference was created, but the new entry id was missing.',
-          )
-        }
-        if (processStatus && processStatus !== 'SUCCESS') {
-          throw new Error(
-            processing?.entry?.errors?.join(', ') ||
-              'Failed to create the referenced entry.',
-          )
-        }
-
+        const result = await createArchiveEntry(api, {
+          projectId,
+          filename: name,
+          m_def: definitionUrl,
+          m_def_id: definitionId,
+          overwriteIfExists,
+        })
+        invalidateCreatedEntryState(queryClient, projectId)
         const normalizedArchivePath = archivePath.replace(/^\/+/, '') || 'data'
-        return `../uploads/${uploadId}/archive/${entryId}#${normalizedArchivePath}`
+        return `../uploads/${result.uploadId}/archive/${result.entryId}#${normalizedArchivePath}`
       }
 
       const relativeReference = await createEntry(Boolean(overwrite))
@@ -721,7 +715,15 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
       onError?.(undefined)
       onChange?.(relativeReference)
     },
-    [api, createTarget, initialPath, onChange, onError, setTextValue],
+    [
+      api,
+      createTarget,
+      initialPath,
+      onChange,
+      onError,
+      queryClient,
+      setTextValue,
+    ],
   )
 
   if (resolvedProperty && resolvedProperty.definition) {
@@ -757,6 +759,7 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
                     createDefinition:
                       createTarget.createDefinition ||
                       createTarget.definitionUrl,
+                    definitionId: createTarget.definitionId,
                   },
                 ]
               : undefined)

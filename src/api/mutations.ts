@@ -1,4 +1,8 @@
-import {useMutation, useQueryClient} from '@tanstack/react-query'
+import {
+  type QueryClient,
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query'
 
 import {useSnackbar} from '../components/snackbar/useSnackbar'
 import {ActionAssetRef} from '../hooks/useActions'
@@ -18,6 +22,19 @@ import {RequestBody} from './ApiContext'
 import {queryKeys} from './queryKeys'
 import useApi from './useApi'
 
+function invalidateUploadSchemaState(
+  queryClient: QueryClient,
+  projectId: string,
+) {
+  invalidateSchemaRuntimeForUpload(projectId)
+  queryClient.invalidateQueries({
+    queryKey: queryKeys.entrySchemas.uploaded(),
+  })
+  queryClient.invalidateQueries({
+    queryKey: queryKeys.entrySchemas.uploaded(projectId),
+  })
+}
+
 /**
  * Hook for triggering project reprocessing.
  */
@@ -28,7 +45,7 @@ export function useProjectProcess(projectId: string) {
   return useMutation({
     mutationFn: () => api!.post(`/uploads/${projectId}/action/process`),
     onSuccess: () => {
-      invalidateSchemaRuntimeForUpload(projectId)
+      invalidateUploadSchemaState(queryClient, projectId)
       queryClient.invalidateQueries({
         queryKey: queryKeys.project.detail(projectId),
       })
@@ -46,6 +63,7 @@ export function useProjectStopProcessing(projectId: string) {
   return useMutation({
     mutationFn: () => api.post(`/uploads/${projectId}/action/stop-processing`),
     onSuccess: () => {
+      invalidateUploadSchemaState(queryClient, projectId)
       queryClient.invalidateQueries({
         queryKey: queryKeys.project.detail(projectId),
       })
@@ -103,7 +121,7 @@ export function useFileUpload(defaultProjectId: string, rawFileUrl: string) {
     },
     onSuccess: (_data, variables: FileUploadMutationParams) => {
       const projectId = variables?.projectId ?? defaultProjectId
-      invalidateSchemaRuntimeForUpload(projectId)
+      invalidateUploadSchemaState(queryClient, projectId)
       queryClient.invalidateQueries({
         queryKey: queryKeys.project.detail(projectId),
       })
@@ -624,6 +642,7 @@ export function useDeleteFile(projectId: string) {
       return api.delete(`uploads/${projectId}/${filePath}${query}`)
     },
     onSuccess: () => {
+      invalidateUploadSchemaState(queryClient, projectId)
       queryClient.invalidateQueries({
         queryKey: queryKeys.project.detail(projectId),
       })
@@ -703,6 +722,7 @@ export function useRenameFile(projectId: string) {
             copy_or_move_source_path: filePath,
           },
         )
+        invalidateUploadSchemaState(queryClient, projectId)
         queryClient.invalidateQueries({
           queryKey: queryKeys.project.detail(projectId),
         })

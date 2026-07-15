@@ -11,6 +11,8 @@ import {
   useFileUpload,
   useProjectOwnership,
   useProjectProcess,
+  useProjectStopProcessing,
+  useRenameFile,
   useRevokePersonalAccessToken,
   useRotatePersonalAccessToken,
 } from './mutations'
@@ -238,6 +240,9 @@ describe('project schema invalidation mutations', () => {
     expect(mockInvalidateQueries).toHaveBeenCalledWith({
       queryKey: ['project', 'upload-1'],
     })
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['entry-schemas', 'uploaded', 'upload-1', ''],
+    })
   })
 
   it('invalidates schema runtime state after file upload', async () => {
@@ -270,6 +275,105 @@ describe('project schema invalidation mutations', () => {
     expect(mockInvalidateQueries).toHaveBeenCalledWith({
       queryKey: ['project', 'upload-1'],
     })
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['entry-schemas', 'uploaded', 'upload-1', ''],
+    })
+  })
+
+  it('invalidates schema runtime state when project processing is stopped', async () => {
+    mockPost.mockResolvedValue({ok: true})
+
+    const mutation = useProjectStopProcessing('upload-1') as unknown as {
+      mutationFn: () => Promise<unknown>
+      onSuccess?: () => void
+    }
+
+    await expect(mutation.mutationFn()).resolves.toEqual({ok: true})
+    expect(mockPost).toHaveBeenCalledWith(
+      '/uploads/upload-1/action/stop-processing',
+    )
+
+    mutation.onSuccess?.()
+    expect(mockInvalidateSchemaRuntimeForUpload).toHaveBeenCalledWith(
+      'upload-1',
+    )
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['project', 'upload-1'],
+    })
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['entry-schemas', 'uploaded', 'upload-1', ''],
+    })
+  })
+
+  it('invalidates schema runtime state after deleting a file', async () => {
+    mockDelete.mockResolvedValue({ok: true})
+
+    const mutation = useDeleteFile('upload-1') as unknown as {
+      mutationFn: (payload: {filePath: string}) => Promise<unknown>
+      onSuccess?: () => void
+    }
+
+    await expect(
+      mutation.mutationFn({filePath: 'raw/schema.archive.yaml'}),
+    ).resolves.toEqual({
+      ok: true,
+    })
+    expect(mockDelete).toHaveBeenCalledWith(
+      'uploads/upload-1/raw/schema.archive.yaml',
+    )
+
+    mutation.onSuccess?.()
+    expect(mockInvalidateSchemaRuntimeForUpload).toHaveBeenCalledWith(
+      'upload-1',
+    )
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['project', 'upload-1'],
+    })
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['entry-schemas', 'uploaded', 'upload-1', ''],
+    })
+  })
+
+  it('invalidates schema runtime state after renaming a file', async () => {
+    const afterSuccess = vi.fn()
+    mockPut.mockResolvedValue({ok: true})
+
+    const mutation = useRenameFile('upload-1') as unknown as {
+      mutationFn: (payload: {
+        filePath: string
+        fileName: string
+        newFileName: string
+        afterSuccess: () => void
+      }) => Promise<void>
+    }
+
+    await mutation.mutationFn({
+      filePath: 'raw/schema.archive.yaml',
+      fileName: 'schema.archive.yaml',
+      newFileName: 'renamed.archive.yaml',
+      afterSuccess,
+    })
+
+    expect(mockPut).toHaveBeenCalledWith(
+      '/uploads/upload-1/raw/raw',
+      undefined,
+      undefined,
+      {
+        copy_or_move: 'move',
+        file_name: 'renamed.archive.yaml',
+        copy_or_move_source_path: 'raw/schema.archive.yaml',
+      },
+    )
+    expect(mockInvalidateSchemaRuntimeForUpload).toHaveBeenCalledWith(
+      'upload-1',
+    )
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['project', 'upload-1'],
+    })
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['entry-schemas', 'uploaded', 'upload-1', ''],
+    })
+    expect(afterSuccess).toHaveBeenCalled()
   })
 })
 

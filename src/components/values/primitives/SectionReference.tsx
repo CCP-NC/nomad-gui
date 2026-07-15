@@ -2,6 +2,7 @@ import {ENV} from '../../../utils/env'
 import {
   Section,
   getInheritingSections,
+  getSectionDefinitionId,
   sectionMDef,
 } from '../../../utils/metainfo'
 import useArchive from '../../archive/useArchive'
@@ -82,6 +83,9 @@ export default function SectionReference({
           ? {
               definitionUrl: createDefinition as string,
               createDefinition: createDefinition as string,
+              definitionId: resolvedDefinition
+                ? getSectionDefinitionId(resolvedDefinition)
+                : undefined,
               currentProjectId: archive?.entry?.upload_id,
               archivePath: 'data',
               definitionChoices,

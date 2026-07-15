@@ -1,7 +1,7 @@
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
 import {fireEvent, render, screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type {ComponentProps} from 'react'
+import type {ComponentProps, ReactElement} from 'react'
 import {describe, expect, it, vi} from 'vitest'
 
 import {type Api, ApiContext} from '../../../api/ApiContext'
@@ -49,6 +49,23 @@ vi.mock('./ReferenceSelectDialog', () => ({
 
 const initialPath =
   'https://nomad-lab.eu/prod/v1/api/uploads/CurrentUpload/archive/CurrentEntry'
+
+function renderReference(
+  ui: ReactElement,
+  api: Api = {} as Api,
+  queryClient = new QueryClient({
+    defaultOptions: {queries: {retry: false}},
+  }),
+) {
+  return {
+    queryClient,
+    ...render(
+      <QueryClientProvider client={queryClient}>
+        <ApiContext.Provider value={api}>{ui}</ApiContext.Provider>
+      </QueryClientProvider>,
+    ),
+  }
+}
 
 describe('Reference', () => {
   const graphApi = {
@@ -279,16 +296,15 @@ describe('Reference', () => {
       },
     })
 
-    render(
-      <ApiContext.Provider value={graphApi as never}>
-        <Reference
-          editable
-          initialPath={initialPath}
-          selectOptions={{entity: 'section'}}
-          onChange={handleChange}
-          onError={handleError}
-        />
-      </ApiContext.Provider>,
+    renderReference(
+      <Reference
+        editable
+        initialPath={initialPath}
+        selectOptions={{entity: 'section'}}
+        onChange={handleChange}
+        onError={handleError}
+      />,
+      graphApi as never,
     )
 
     fireEvent.click(screen.getByTitle('Select section'))
@@ -306,17 +322,15 @@ describe('Reference', () => {
     const handleChange = vi.fn()
     const handleError = vi.fn()
 
-    render(
-      <ApiContext.Provider value={{} as Api}>
-        <Reference
-          editable
-          value={'../uploads/CurrentUpload/archive/CurrentEntry#data'}
-          initialPath={initialPath}
-          selectOptions={{entity: 'section'}}
-          onChange={handleChange}
-          onError={handleError}
-        />
-      </ApiContext.Provider>,
+    renderReference(
+      <Reference
+        editable
+        value={'../uploads/CurrentUpload/archive/CurrentEntry#data'}
+        initialPath={initialPath}
+        selectOptions={{entity: 'section'}}
+        onChange={handleChange}
+        onError={handleError}
+      />,
     )
 
     await userEvent.click(screen.getByRole('button', {name: 'Clear'}))
@@ -347,6 +361,7 @@ describe('Reference', () => {
     const queryClient = new QueryClient({
       defaultOptions: {queries: {retry: false}},
     })
+    const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries')
 
     render(
       <QueryClientProvider client={queryClient}>
@@ -376,7 +391,7 @@ describe('Reference', () => {
 
     await waitFor(() => {
       expect(api.put).toHaveBeenCalledWith(
-        'uploads/CurrentUpload/raw/?file_name=created-reference.archive.json&wait_for_processing=true&overwrite_if_exists=false',
+        'uploads/CurrentUpload/raw/?file_name=created-reference.archive.json&overwrite_if_exists=false&wait_for_processing=true',
         {
           data: {
             m_def: '/packages/0/section_definitions/0',
@@ -389,6 +404,15 @@ describe('Reference', () => {
       expect(handleChange).toHaveBeenCalledWith(
         '../uploads/CurrentUpload/archive/CreatedEntry#data',
       )
+    })
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['project', 'CurrentUpload'],
+    })
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['project', 'CurrentUpload', 'files', ''],
+    })
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['entry-schemas', 'uploaded', 'CurrentUpload', ''],
     })
     expect(handleError).toHaveBeenLastCalledWith(undefined)
   })
@@ -413,6 +437,7 @@ describe('Reference', () => {
     const queryClient = new QueryClient({
       defaultOptions: {queries: {retry: false}},
     })
+    const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries')
 
     render(
       <QueryClientProvider client={queryClient}>
@@ -445,7 +470,7 @@ describe('Reference', () => {
 
     await waitFor(() => {
       expect(api.put).toHaveBeenCalledWith(
-        'uploads/OtherUpload/raw/?file_name=cross-upload-reference.archive.json&wait_for_processing=true&overwrite_if_exists=false',
+        'uploads/OtherUpload/raw/?file_name=cross-upload-reference.archive.json&overwrite_if_exists=false&wait_for_processing=true',
         {
           data: {
             m_def: '/packages/0/section_definitions/0',
@@ -458,6 +483,15 @@ describe('Reference', () => {
       expect(handleChange).toHaveBeenCalledWith(
         '../uploads/OtherUpload/archive/CreatedInOtherUpload#data',
       )
+    })
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['project', 'OtherUpload'],
+    })
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['project', 'OtherUpload', 'files', ''],
+    })
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['entry-schemas', 'uploaded', 'OtherUpload', ''],
     })
   })
 
@@ -548,6 +582,7 @@ describe('Reference', () => {
                   definitionUrl: '/packages/0/section_definitions/1',
                   createDefinition:
                     'nomad_json_parser.schema_packages.jsonimport.JsonMapper',
+                  definitionId: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
                 },
               ],
             }}
@@ -570,10 +605,11 @@ describe('Reference', () => {
 
     await waitFor(() => {
       expect(api.put).toHaveBeenCalledWith(
-        'uploads/CurrentUpload/raw/?file_name=subtype-reference.archive.json&wait_for_processing=true&overwrite_if_exists=false',
+        'uploads/CurrentUpload/raw/?file_name=subtype-reference.archive.json&overwrite_if_exists=false&wait_for_processing=true',
         {
           data: {
             m_def: 'nomad_json_parser.schema_packages.jsonimport.JsonMapper',
+            m_def_id: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
           },
         },
       )

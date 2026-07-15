@@ -1,8 +1,9 @@
-import {render, screen, waitFor} from '@testing-library/react'
+import {screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
 import {Quantity, Section, quantityMDef} from '../../utils/metainfo'
+import {render} from '../../utils/test.helper'
 import useArchive, {Archive} from '../archive/useArchive'
 import QuantityValue from './QuantityValue'
 

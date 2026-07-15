@@ -203,9 +203,13 @@ export default function List<Value = unknown>({
   props = useProps(props)
   const [hover, setHover] = useState({dragged: 0, dropped: 0})
   const {value, onChange, label} = props
-  const valueRef = useRef<Value[]>(value || [])
+  // Archive values can be malformed while a custom schema is being resolved.
+  // Treat a non-array runtime value as empty instead of crashing while trying
+  // to spread it during render.
+  const listValue = Array.isArray(value) ? value : undefined
+  const valueRef = useRef<Value[]>(listValue || [])
   const listRef = useRef<VListHandle>()
-  valueRef.current = value || []
+  valueRef.current = listValue || []
 
   const handleChangeItemValue = useCallback(
     (changedItemValue: unknown, index: number) => {
@@ -255,7 +259,7 @@ export default function List<Value = unknown>({
   // ShuffledValue is the value that has an dragged items already reshuffled before they
   // are dropped and before onChange is called to change the actual value.
   const shuffledValue = useMemo(() => {
-    const shuffledValue = [...(value || [])]
+    const shuffledValue = [...(listValue || [])]
     if (shuffledValue.length === 0) {
       return shuffledValue
     }
@@ -263,7 +267,7 @@ export default function List<Value = unknown>({
     shuffledValue.splice(hover.dragged, 1)
     shuffledValue.splice(hover.dropped, 0, movedValueItem)
     return shuffledValue
-  }, [hover.dragged, hover.dropped, value])
+  }, [hover.dragged, hover.dropped, listValue])
 
   const sortedValueRef = useRef(shuffledValue)
   sortedValueRef.current = shuffledValue
@@ -322,10 +326,10 @@ export default function List<Value = unknown>({
     <ContainerControl showLabel {...props}>
       <ListContainer
         direction={direction}
-        empty={!value?.length}
+        empty={!listValue?.length}
         sx={{maxWidth: '100%'}}
       >
-        {!value?.length && (
+        {!listValue?.length && (
           <DisplayString
             placeholder={
               props.placeholder ||
@@ -334,7 +338,7 @@ export default function List<Value = unknown>({
             }
           />
         )}
-        {value && value.length > 0 && (
+        {listValue && listValue.length > 0 && (
           <Box
             sx={{
               marginTop: label ? (direction === 'vertical' ? 1 : 0) : 0,

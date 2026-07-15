@@ -17,6 +17,7 @@ import {
   SubSection as SubSectionDefinition,
   getInheritingSections,
   getSectionDefinition,
+  getSectionDefinitionId,
 } from '../../utils/metainfo'
 import {assert, splice} from '../../utils/utils'
 import {useArchiveProperty} from '../archive/useArchive'
@@ -276,11 +277,7 @@ export default function SubSectionTableEditor({layout}: {layout: LayoutItem}) {
   const appendSubSection = useCallback(
     (sectionDefinition: SectionDefinition) => {
       assert(value !== undefined, 'Value should be defined after loading.')
-      const definitionId = (
-        sectionDefinition as {
-          m_raw?: {definition_id?: string}
-        }
-      )?.m_raw?.definition_id
+      const definitionId = getSectionDefinitionId(sectionDefinition)
       const newSubSectionData = {
         m_def: sectionDefinition,
         ...(definitionId ? {m_def_id: definitionId} : {}),

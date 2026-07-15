@@ -13,6 +13,7 @@ import {
   fetchSchemaPackageForEntry,
   getCachedSchemaPackages,
   getSchemaPackageOwner,
+  getUploadedCreateDefinition,
   invalidateSchemaPackageForEntry,
   invalidateSchemaRuntimeForUpload,
   isCustomSchemaDefinition,
@@ -103,11 +104,13 @@ describe('schemaPackages', () => {
     expect(getCachedSchemaPackages()).toHaveLength(1)
 
     const metainfo = createMetainfoForResponse({})
-    expect(
-      metainfo.resolveSectionDef(
-        'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
-      ).name,
-    ).toBe('UploadedSection')
+    const section = metainfo.resolveSectionDef(
+      'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+    )
+    expect(section.name).toBe('UploadedSection')
+    expect(getUploadedCreateDefinition(first!, section)).toBe(
+      '../upload/raw/schema.archive.yaml#/definitions/section_definitions/0',
+    )
   })
 
   it('ensures schema packages from custom refs and invalidates by entry', async () => {

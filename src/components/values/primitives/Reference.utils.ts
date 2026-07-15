@@ -12,9 +12,15 @@ import {EntryResponse} from '../../../models/graphResponseModels'
 import {
   Section,
   getSectionDefinition,
+  getSectionDefinitionId,
   quantityMDef,
   subSectionMDef,
 } from '../../../utils/metainfo'
+import {
+  getCachedSchemaPackages,
+  getSchemaPackageOwner,
+  getUploadedCreateDefinition,
+} from '../../../utils/schemaPackages'
 import {tryGetDefinition} from '../../archive/useArchive'
 import {
   QuantitySelectOptions,
@@ -144,11 +150,23 @@ function getSectionQualifiedName(
 export function getCreateDefinition(sectionOrId: string | Section): string {
   const section = resolveDefinition(sectionOrId)
   if (!section) return typeof sectionOrId === 'string' ? sectionOrId : ''
-  return (
-    (section.m_raw?.definition_id as string) ||
-    (section.m_raw?.qualified_name as string) ||
-    section.m_def
-  )
+
+  const customSchemaOwner = getSchemaPackageOwner(section)
+  const schemaPackage = customSchemaOwner
+    ? getCachedSchemaPackages().find(
+        (candidate) => candidate.entryId === customSchemaOwner.entryId,
+      )
+    : undefined
+  if (schemaPackage) {
+    return getUploadedCreateDefinition(schemaPackage, section)
+  }
+
+  return (section.m_raw?.qualified_name as string) || section.m_def
+}
+
+export function getCreateDefinitionId(sectionOrId: string | Section) {
+  const section = resolveDefinition(sectionOrId)
+  return section ? getSectionDefinitionId(section) : undefined
 }
 
 /**
@@ -181,6 +199,7 @@ export function getChoiceDefinitions(
       label: getChoiceLabel(definition),
       definitionUrl: definition.m_def,
       createDefinition: getCreateDefinition(definition),
+      definitionId: getCreateDefinitionId(definition),
       _key: getSectionQualifiedName(definition) || definition.m_def,
     }))
     .filter(

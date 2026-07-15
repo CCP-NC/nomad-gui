@@ -1,8 +1,9 @@
-import {fireEvent, render, screen, waitFor} from '@testing-library/react'
+import {fireEvent, screen, waitFor} from '@testing-library/react'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
 import useApi from '../../api/useApi'
 import {Quantity, quantityMDef, subSectionMDef} from '../../utils/metainfo'
+import {render} from '../../utils/test.helper'
 import useArchive, {Archive} from '../archive/useArchive'
 import QuantityValue from './QuantityValue'
 

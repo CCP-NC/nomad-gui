@@ -169,6 +169,7 @@ const cachedMetainfoScopes = new Map<string, JSONObject>()
 const maxCachedMetainfoScopes = 32
 const definitionIdPattern = /^[a-f0-9]{40}$/i
 
+
 function mergeJSONObject(target: JSONObject, source: JSONObject): JSONObject {
   const merged: JSONObject = {...target}
 
@@ -246,10 +247,10 @@ function isSectionDefinitionObject(value: unknown): value is JSONObject {
 
   return Boolean(
     Array.isArray(objectValue.base_sections) ||
-    Array.isArray(objectValue.quantities) ||
-    Array.isArray(objectValue.sub_sections) ||
-    mDefRef === sectionMDef ||
-    mDefRef === '/metainfo/nomad.metainfo/section_definitions/Section',
+      Array.isArray(objectValue.quantities) ||
+      Array.isArray(objectValue.sub_sections) ||
+      mDefRef === sectionMDef ||
+      mDefRef === '/metainfo/nomad.metainfo/section_definitions/Section',
   )
 }
 
@@ -304,8 +305,45 @@ function resetMetainfoCaches(metainfo: Metainfo) {
   metainfo.aliasIndex = undefined
 }
 
-function collectDefinitionReferenceIds(value: unknown): Set<string> {
-  const definitionIds = new Set<string>()
+function resolveLocalDefinitionReference(
+  reference: string | JSONObject,
+  containingDefinitionKey: string,
+): string | JSONObject {
+  if (typeof reference !== 'string') {
+    return reference
+  }
+
+  const localPath = reference.replace(/^#?\//, '')
+  if (!localPath.startsWith('definitions/')) {
+    return reference
+  }
+
+  const definitionsSegmentMatch = containingDefinitionKey.match(
+    /(^|\/)definitions\//,
+  )
+  if (definitionsSegmentMatch?.index !== undefined) {
+    const definitionsIndex =
+      definitionsSegmentMatch.index + definitionsSegmentMatch[1].length
+    return `${containingDefinitionKey.slice(0, definitionsIndex)}${localPath}`
+  }
+
+  const packageSectionMatch = containingDefinitionKey.match(
+    /(^|\/)section_definitions\//,
+  )
+  if (packageSectionMatch?.index !== undefined) {
+    const packageRootEnd =
+      packageSectionMatch.index + packageSectionMatch[1].length
+    return `${containingDefinitionKey.slice(
+      0,
+      packageRootEnd,
+    )}${localPath.slice('definitions/'.length)}`
+  }
+
+  return localPath
+}
+
+function collectDefinitionReferences(value: unknown): Map<string, Set<string>> {
+  const referencesByDefinitionId = new Map<string, Set<string>>()
 
   const isSchemaDefinitionPath = (path: string[]) => {
     if (path[0] === 'metainfo') {
@@ -317,22 +355,25 @@ function collectDefinitionReferenceIds(value: unknown): Set<string> {
     )
   }
 
-  const addDefinitionId = (identifier: string | undefined) => {
+  const addDefinitionReference = (identifier: string | undefined) => {
     if (!identifier) {
       return
     }
+    let definitionId: string | undefined
     const atIndex = identifier.lastIndexOf('@')
     if (atIndex !== -1 && atIndex < identifier.length - 1) {
-      const definitionId = identifier.slice(atIndex + 1)
-      if (definitionIdPattern.test(definitionId)) {
-        definitionIds.add(definitionId)
-      }
+      definitionId = identifier.slice(atIndex + 1)
+    } else if (definitionIdPattern.test(identifier)) {
+      definitionId = identifier
+    }
+
+    if (!definitionId || !definitionIdPattern.test(definitionId)) {
       return
     }
 
-    if (definitionIdPattern.test(identifier)) {
-      definitionIds.add(identifier)
-    }
+    const references = referencesByDefinitionId.get(definitionId) || new Set()
+    references.add(identifier)
+    referencesByDefinitionId.set(definitionId, references)
   }
 
   const collectFromObject = (item: JSONObject, path: string[]) => {
@@ -341,20 +382,20 @@ function collectDefinitionReferenceIds(value: unknown): Set<string> {
     // packages and section definitions, so only collect their actual schema
     // references below.
     if (!isSchemaDefinitionPath(path)) {
-      addDefinitionId(getDefinitionReferenceValue(item.m_def))
+      addDefinitionReference(getDefinitionReferenceValue(item.m_def))
 
       const explicitDefinitionId =
         (typeof item.m_def_id === 'string' && item.m_def_id) ||
         (typeof item.definition_id === 'string' && item.definition_id) ||
         undefined
-      addDefinitionId(explicitDefinitionId)
+      addDefinitionReference(explicitDefinitionId)
     }
 
     const baseSections = item.base_sections
     if (Array.isArray(baseSections)) {
       baseSections.forEach((baseSection) => {
         if (typeof baseSection === 'string') {
-          addDefinitionId(baseSection)
+          addDefinitionReference(baseSection)
         }
       })
     }
@@ -366,7 +407,7 @@ function collectDefinitionReferenceIds(value: unknown): Set<string> {
           return
         }
         const subSectionObject = subSection as JSONObject
-        addDefinitionId(
+        addDefinitionReference(
           getDefinitionReferenceValue(subSectionObject.sub_section),
         )
       })
@@ -384,7 +425,7 @@ function collectDefinitionReferenceIds(value: unknown): Set<string> {
           !Array.isArray(type) &&
           typeof type.type_data === 'string'
         ) {
-          addDefinitionId(type.type_data)
+          addDefinitionReference(type.type_data)
         }
       })
     }
@@ -406,7 +447,7 @@ function collectDefinitionReferenceIds(value: unknown): Set<string> {
     },
   )
 
-  return definitionIds
+  return referencesByDefinitionId
 }
 
 /**
@@ -753,7 +794,9 @@ export class Metainfo {
     requestedKey = canonicalKey,
   ): Section {
     const toSection = (section: string | JSONObject): Section =>
-      this.resolveSectionDef(section)
+      this.resolveSectionDef(
+        resolveLocalDefinitionReference(section, canonicalKey),
+      )
 
     const toQuantity = (quantity: JSONObject): Quantity => {
       assert(quantity && typeof quantity === 'object', 'Invalid quantity.')
@@ -762,7 +805,12 @@ export class Metainfo {
       if (type?.type_kind === 'reference') {
         result.type = {
           ...type,
-          type_data: this.resolveSectionDef(type.type_data as string),
+          type_data: this.resolveSectionDef(
+            resolveLocalDefinitionReference(
+              type.type_data as string,
+              canonicalKey,
+            ),
+          ),
         } as unknown as Type
       }
       return result
@@ -771,7 +819,12 @@ export class Metainfo {
     const toSubSection = (subSection: JSONObject): SubSection => {
       return {
         ...subSection,
-        sub_section: this.resolveSectionDef(subSection.sub_section as string),
+        sub_section: this.resolveSectionDef(
+          resolveLocalDefinitionReference(
+            subSection.sub_section as string,
+            canonicalKey,
+          ),
+        ),
       } as SubSection
     }
 
@@ -873,7 +926,66 @@ export class Metainfo {
  * replaced with an empty object. If there are m_defs and we can figure out the type of
  * the internal reference, they are replaces with empty sections or arrays.
  */
-export function removeInternalRefs(data: JSONObject) {
+function findSubSectionWithoutDerivedMetadata(
+  section: Section | undefined,
+  key: string,
+  cache: WeakMap<Section, Map<string, SubSection | undefined>>,
+): SubSection | undefined {
+  if (!section) return undefined
+
+  let sectionCache = cache.get(section)
+  if (!sectionCache) {
+    sectionCache = new Map()
+    cache.set(section, sectionCache)
+  } else if (sectionCache.has(key)) {
+    return sectionCache.get(key)
+  }
+
+  // Reuse the derived lookup only when it has already been materialized. Reading
+  // its lazy getter here can expand a large custom-schema hierarchy during refetch.
+  const materialized = Object.getOwnPropertyDescriptor(
+    section,
+    'all_sub_sections',
+  )
+  if (materialized && 'value' in materialized) {
+    const result = (
+      materialized.value as Record<string, SubSection> | undefined
+    )?.[key]
+    sectionCache.set(key, result)
+    return result
+  }
+
+  const pending = [section]
+  const visited = new Set<Section>()
+  // An index keeps this breadth-first traversal linear even for large schemas.
+  for (let index = 0; index < pending.length; index++) {
+    const current = pending[index]
+    if (visited.has(current)) continue
+    visited.add(current)
+
+    const subSection = current.sub_sections?.find((item) => item.name === key)
+    if (subSection) {
+      sectionCache.set(key, subSection)
+      return subSection
+    }
+    pending.push(...(current.base_sections || []))
+  }
+  sectionCache.set(key, undefined)
+  return undefined
+}
+
+export function removeInternalRefs(
+  data: JSONObject,
+  visited: WeakSet<object> = new WeakSet(),
+  subSectionCache: WeakMap<
+    Section,
+    Map<string, SubSection | undefined>
+  > = new WeakMap(),
+) {
+  // Graph responses may share objects or contain cycles; process each object once.
+  if (visited.has(data)) return
+  visited.add(data)
+
   const isInternalRef = (value: JSONValue) =>
     typeof value === 'string' && value.startsWith('__INTERNAL__:')
 
@@ -884,8 +996,23 @@ export function removeInternalRefs(data: JSONObject) {
       continue
     }
     const value = data[key]
-    const subSection = m_def?.all_sub_sections?.[key]
+    let subSection: SubSection | undefined
+    let subSectionResolved = false
+    // Most values are not internal references, so defer metadata traversal until
+    // it is actually needed to construct a replacement section.
+    const getSubSection = () => {
+      if (!subSectionResolved) {
+        subSection = findSubSectionWithoutDerivedMetadata(
+          m_def,
+          key,
+          subSectionCache,
+        )
+        subSectionResolved = true
+      }
+      return subSection
+    }
     if (isInternalRef(value)) {
+      const subSection = getSubSection()
       if (subSection) {
         if (subSection.repeats) {
           data[key] = []
@@ -900,6 +1027,7 @@ export function removeInternalRefs(data: JSONObject) {
     } else if (Array.isArray(value)) {
       value.forEach((item, index) => {
         if (isInternalRef(item)) {
+          const subSection = getSubSection()
           if (subSection) {
             value[index] = {
               m_def: subSection.sub_section,
@@ -907,15 +1035,15 @@ export function removeInternalRefs(data: JSONObject) {
           } else {
             value[index] = null
           }
-        } else if (typeof item === 'object') {
-          removeInternalRefs(item as JSONObject)
+        } else if (isObject(item)) {
+          removeInternalRefs(item as JSONObject, visited, subSectionCache)
         }
       })
       if (value.every((item) => item === null)) {
         data[key] = []
       }
-    } else if (typeof value === 'object') {
-      removeInternalRefs(value as JSONObject)
+    } else if (isObject(value)) {
+      removeInternalRefs(value as JSONObject, visited, subSectionCache)
     }
   }
 }
@@ -1027,6 +1155,10 @@ export function createMetainfoForResponse(
   return new Metainfo(scopedData, globalMetainfo)
 }
 
+export function getActiveMetainfo() {
+  return createMetainfoForResponse(globalMetainfo.data as JSONObject)
+}
+
 export function addFetchedMetainfoToGlobalCache(
   definitionId: string,
   packageDefinition: JSONObject,
@@ -1065,15 +1197,16 @@ export async function resolveGraphResponseMDefs(
   let metainfo = createMetainfoForResponse(data)
 
   if (fetchMetainfoById) {
-    const missingDefinitionIds = [
-      ...collectDefinitionReferenceIds(data),
-    ].filter((definitionId) => {
-      return (
-        !metainfo.resolveDef(definitionId) &&
-        !globalMetainfo.resolveDef(definitionId)
+    const definitionReferences = collectDefinitionReferences(data)
+    const missingDefinitionIds = [...definitionReferences]
+      .filter(([, references]) =>
+        [...references].every(
+          (reference) =>
+            !metainfo.resolveDef(reference) &&
+            !globalMetainfo.resolveDef(reference),
+        ),
       )
-    })
-
+      .map(([definitionId]) => definitionId)
     if (missingDefinitionIds.length > 0) {
       const fetchedDefinitions = await Promise.allSettled(
         missingDefinitionIds.map(async (definitionId) => {
@@ -1083,7 +1216,6 @@ export async function resolveGraphResponseMDefs(
             : undefined
         }),
       )
-
       fetchedDefinitions.forEach((result) => {
         if (result.status !== 'fulfilled') return
         const item = result.value
@@ -1093,7 +1225,6 @@ export async function resolveGraphResponseMDefs(
           item.packageDefinition,
         )
       })
-
       metainfo = createMetainfoForResponse(data)
     }
   }
@@ -1103,7 +1234,7 @@ export async function resolveGraphResponseMDefs(
 
 export function getSectionDefinition(
   identifier: string | Section,
-  metainfo: Metainfo = globalMetainfo,
+  metainfo: Metainfo = getActiveMetainfo(),
 ): Section {
   if (typeof identifier === 'object') {
     return identifier
@@ -1111,7 +1242,15 @@ export function getSectionDefinition(
   return metainfo.resolveSectionDef(identifier)
 }
 
-function collectSections(metainfo: Metainfo): Section[] {
+export function getSectionDefinitionId(section: Section) {
+  return (
+    (section.m_raw?.definition_id as string | undefined) ||
+    (section.m_raw?.m_def_id as string | undefined) ||
+    undefined
+  )
+}
+
+export function collectSections(metainfo: Metainfo): Section[] {
   const sections: Section[] = []
   const seen = new Set<string>()
 
@@ -1137,6 +1276,27 @@ function collectSections(metainfo: Metainfo): Section[] {
   return sections
 }
 
+export function isEntrySchemaSection(section: Section) {
+  if (section.m_annotations?.schema?.[0]?.enabled === false) {
+    return false
+  }
+
+  return Boolean(
+    section.all_base_sections?.some((baseSection) => {
+      return (
+        baseSection.name === 'EntryData' ||
+        baseSection.m_def?.split('@')[0] === 'nomad.datamodel.data.EntryData'
+      )
+    }),
+  )
+}
+
+export function getEntrySchemaSections(
+  metainfo: Metainfo = globalMetainfo,
+): Section[] {
+  return collectSections(metainfo).filter(isEntrySchemaSection)
+}
+
 /**
  * Returns all sections from the active metainfo that inherit from the given base section,
  * either directly or through an inheritance chain. The base section itself is not included
@@ -1144,7 +1304,7 @@ function collectSections(metainfo: Metainfo): Section[] {
  */
 export function getInheritingSections(
   identifier: string | Section,
-  metainfo: Metainfo = globalMetainfo,
+  metainfo: Metainfo = getActiveMetainfo(),
 ): Section[] {
   const definition = getSectionDefinition(identifier, metainfo)
   if (!definition?.m_def) {

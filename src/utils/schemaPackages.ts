@@ -45,6 +45,28 @@ function getSectionIdentifier(identifierOrSection: string | Section) {
     : identifierOrSection.m_def
 }
 
+function encodePath(path: string) {
+  return path.split('/').map(encodeURIComponent).join('/')
+}
+
+function getDefinitionPathInPackage(
+  schemaPackage: SchemaPackageInfo,
+  section: Section,
+) {
+  const definitionsPrefixes = [
+    `uploads/${schemaPackage.uploadId}/entries/${schemaPackage.entryId}/archive/definitions`,
+    `entries/${schemaPackage.entryId}/archive/definitions`,
+  ]
+  const normalizedSectionRef = section.m_def.replace(/^[#/]+/, '')
+  const definitionsPrefix = definitionsPrefixes.find((prefix) =>
+    normalizedSectionRef.startsWith(prefix),
+  )
+
+  return definitionsPrefix
+    ? normalizedSectionRef.slice(definitionsPrefix.length).replace(/^\/?/, '/')
+    : undefined
+}
+
 function touchSchemaPackage(schemaPackage: SchemaPackageInfo) {
   if (schemaPackageCache.has(schemaPackage.entryId)) {
     schemaPackageCache.delete(schemaPackage.entryId)
@@ -96,6 +118,22 @@ export function isPotentialSchemaPackageEntry(entry: UploadEntryLike) {
       archiveMainfilePattern.test(entry.mainfile) &&
       (!entry.parser_name || entry.parser_name === 'parsers/archive'),
   )
+}
+
+export function getUploadedCreateDefinition(
+  schemaPackage: SchemaPackageInfo,
+  section: Section,
+) {
+  const definitionPath = getDefinitionPathInPackage(schemaPackage, section)
+  if (!definitionPath) {
+    return section.m_def
+  }
+
+  const archiveReference = schemaPackage.mainfile
+    ? `../upload/raw/${encodePath(schemaPackage.mainfile)}`
+    : `../upload/archive/${schemaPackage.entryId}`
+
+  return `${archiveReference}#/definitions${definitionPath}`
 }
 
 export function getCachedSchemaPackages() {
@@ -236,6 +274,106 @@ async function fetchSchemaPackageByEntryId(
   cacheMetainfoScope(schemaPackage.cacheKey, schemaPackage.graphScope)
 
   return schemaPackage
+}
+
+/**
+ * Batches the fetching of schema packages for multiple entry IDs in chunks of 50.
+ */
+export async function fetchSchemaPackagesBatch(
+  api: Api,
+  entryIds: string[],
+): Promise<Record<string, SchemaPackageInfo>> {
+  const results: Record<string, SchemaPackageInfo> = {}
+  const missingEntryIds: string[] = []
+
+  for (const entryId of entryIds) {
+    const cached = schemaPackageCache.get(entryId)
+    if (cached) {
+      touchSchemaPackage(cached)
+      results[entryId] = cached
+    } else {
+      missingEntryIds.push(entryId)
+    }
+  }
+
+  if (missingEntryIds.length === 0) {
+    return results
+  }
+
+  const batchSize = 50
+  for (let i = 0; i < missingEntryIds.length; i += batchSize) {
+    const batch = missingEntryIds.slice(i, i + batchSize)
+    const graphQuery: Record<string, Record<string, unknown>> = {}
+    for (const entryId of batch) {
+      graphQuery[entryId] = {
+        archive: {
+          metadata: {
+            upload_id: '*',
+            entry_id: '*',
+            entry_name: '*',
+            mainfile: '*',
+          },
+          definitions: {
+            m_request: {
+              directive: 'plain',
+              include_definition: 'both',
+              m_def_format: 'short',
+            },
+            m_def: {
+              m_request: {
+                directive: 'plain',
+                export_whole_package: true,
+              },
+            },
+          },
+        },
+      }
+    }
+
+    try {
+      const response = await api.graph({entries: graphQuery}, {noLoading: true})
+
+      for (const entryId of batch) {
+        const rawArchive = getArchiveFromGraphResponse(response.source, entryId)
+        const rawDefinitions = rawArchive?.definitions as JSONObject | undefined
+        const metadata = (rawArchive?.metadata as JSONObject | undefined) || {}
+        const resolvedEntry = response.entries?.[entryId] as EntryResponse | undefined
+
+        if (!rawDefinitions || !Array.isArray(rawDefinitions.section_definitions)) {
+          continue
+        }
+
+        const uploadId =
+          (metadata.upload_id as string | undefined) ||
+          (resolvedEntry?.upload_id as string | undefined)
+        if (!uploadId) {
+          continue
+        }
+
+        const graphScope = buildSchemaPackageGraphScope(uploadId, entryId, rawDefinitions)
+        const schemaPackage = {
+          cacheKey: `${uploadId}:${entryId}`,
+          uploadId,
+          entryId,
+          definitions: rawDefinitions,
+          graphScope,
+          mainfile:
+            (metadata.mainfile as string | undefined) ||
+            (resolvedEntry?.mainfile as string | undefined),
+          entryName: (metadata.entry_name as string | undefined) || undefined,
+          packageName: (rawDefinitions.name as string | undefined) || undefined,
+        } satisfies SchemaPackageInfo
+
+        touchSchemaPackage(schemaPackage)
+        cacheMetainfoScope(schemaPackage.cacheKey, schemaPackage.graphScope)
+        results[entryId] = schemaPackage
+      }
+    } catch {
+      // Ignore batch fetch failures; failed schemas will simply not be displayed
+    }
+  }
+
+  return results
 }
 
 /**

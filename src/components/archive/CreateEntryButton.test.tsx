@@ -23,14 +23,25 @@ const mockSchemas: EntrySchema[] = [
     name: 'TestSchema',
     description: 'A test schema',
     isBuiltin: true,
+    source: 'builtin',
+    sourceLabel: 'OASIS',
     section: {} as EntrySchema['section'],
+    m_def: 'nomad.datamodel.TestSchema',
   },
 ]
 
 vi.mock('../../hooks/useEntrySchemas', () => ({
-  useEntrySchemas: () => ({
+  useBuiltinEntrySchemas: () => ({
     data: mockSchemas,
     isLoading: false,
+    isError: false,
+    error: null,
+  }),
+  useUploadedEntrySchemas: () => ({
+    data: [],
+    isLoading: false,
+    isError: false,
+    error: null,
   }),
 }))
 

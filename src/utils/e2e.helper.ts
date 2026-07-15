@@ -158,7 +158,7 @@ class BaseRestApi {
 
   async dispose(): Promise<void> {
     if (this.apiContext) {
-      this.apiContext.dispose()
+      await this.apiContext.dispose()
       this.apiContext = null
       this.accessToken = undefined
     }

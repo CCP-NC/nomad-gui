@@ -26,6 +26,8 @@ export type Api = {
   suggestions(
     quantities: {name: string; size?: number}[],
     input: string,
+    query?: Record<string, unknown>,
+    owner?: string,
   ): Promise<unknown>
   get<T = unknown>(
     relativeUrl: string,

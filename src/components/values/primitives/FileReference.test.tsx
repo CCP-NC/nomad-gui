@@ -1,7 +1,8 @@
-import {act, fireEvent, render, screen, waitFor} from '@testing-library/react'
+import {act, fireEvent, screen, waitFor} from '@testing-library/react'
 import {describe, expect, it, vi} from 'vitest'
 
 import {ApiError} from '../../../api/ApiProvider'
+import {render} from '../../../utils/test.helper'
 import FileReference from './FileReference'
 import {createSelectMock} from './Reference.helper'
 

@@ -177,11 +177,13 @@ export function ApiProvider({children}: React.PropsWithChildren) {
       async suggestions(
         quantities: {name: string; size?: number}[],
         input: string,
+        query?: Record<string, unknown>,
+        owner?: string,
       ) {
         const url = getUrl('suggestions')
         return await post(
           url,
-          {input: input, quantities: quantities},
+          {input, quantities, query, owner},
           setLoading,
           user,
         )

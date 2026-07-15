@@ -39,9 +39,21 @@ import {PersonalAccessTokenListResponse} from '../models/patModels'
 import {EntryReferencesQueryResponse} from '../pages/entry/EntryConnectivity'
 import {ProcessingLog} from '../pages/entry/EntryLogs'
 import {GroupsTableData} from '../pages/groups/GroupsTable'
+import type {EntrySchema} from '../hooks/useEntrySchemas'
 import {GroupsSearch} from '../routes/groups'
 import {ProjectsSearch} from '../routes/projects'
 import {ProjectFilesSearch} from '../routes/projects/$projectId/files/$'
+import {
+  Section,
+  createMetainfoForResponse,
+  getEntrySchemaSections,
+  getSectionDefinitionId,
+} from '../utils/metainfo'
+import {
+  fetchSchemaPackagesBatch,
+  getUploadedCreateDefinition,
+  isPotentialSchemaPackageEntry,
+} from '../utils/schemaPackages'
 import {JSONObject} from '../utils/types'
 import {Api, RequestBody} from './ApiContext'
 import {queryKeys} from './queryKeys'
@@ -190,6 +202,9 @@ export function getEntryWithServerLayoutOptions(api: Api, entryId: string) {
   return queryOptions({
     queryKey: queryKeys.entryServerLayout(entryId),
     staleTime: shortStaleTime,
+    // Resolved metainfo definitions form a cyclic object graph. React Query's
+    // recursive structural sharing can therefore stall while comparing refetches.
+    structuralSharing: false,
     queryFn: async (): Promise<ServerLayoutQueryData> => {
       const graph = await api.graph({
         entries: {
@@ -1212,6 +1227,146 @@ export function getReferenceCreateUploadsOptions(
             ? `${upload.upload_name || upload.upload_id} (This upload)`
             : (upload.upload_name as string) || (upload.upload_id as string),
       }))
+    },
+  })
+}
+
+
+function getSchemaAnnotation(section: Section) {
+  return section.m_annotations?.schema?.[0] as JSONObject | undefined
+}
+
+function getSchemaLabel(section: Section) {
+  const schemaAnnotation = getSchemaAnnotation(section)
+  return section.label || (schemaAnnotation?.label as string) || section.name
+}
+
+function getSchemaDescription(section: Section) {
+  const schemaAnnotation = getSchemaAnnotation(section)
+  return (
+    (schemaAnnotation?.description as string | undefined) ||
+    (section.m_raw.description as string | undefined) ||
+    ''
+  )
+}
+
+function getSchemaTemplate(section: Section) {
+  return section.m_annotations?.template?.[0] as JSONObject | undefined
+}
+
+export function getUploadedEntrySchemasOptions(
+  api: Api,
+  owner: 'user' | 'visible' = 'user',
+  search = '',
+  enabled = true,
+) {
+  return queryOptions({
+    queryKey: queryKeys.entrySchemas.uploaded(owner, search),
+    enabled,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async (): Promise<{schemas: EntrySchema[]; total: number}> => {
+      const queryParams: {
+        'section_defs.definition_qualified_name': string[]
+        processed: boolean
+        or?: Array<Record<string, string[]>>
+      } = {
+        'section_defs.definition_qualified_name': [
+          'nomad.metainfo.metainfo.Definition',
+        ],
+        processed: true,
+      }
+
+      if (search.trim()) {
+        const suggestionResults = (await api.suggestions(
+          [
+            {name: 'entry_name', size: 100},
+            {name: 'mainfile', size: 100},
+          ],
+          search.trim(),
+          {
+            'section_defs.definition_qualified_name': [
+              'nomad.metainfo.metainfo.Definition',
+            ],
+            processed: true,
+          },
+          owner,
+        )) as Record<string, Array<{value: string}>> | undefined
+        const entryNameSuggestions =
+          suggestionResults?.entry_name?.map(
+            (s) => s.value,
+          ) || []
+        const mainfileSuggestions =
+          suggestionResults?.mainfile?.map(
+            (s) => s.value,
+          ) || []
+
+        if (entryNameSuggestions.length > 0 || mainfileSuggestions.length > 0) {
+          queryParams.or = [
+            ...(entryNameSuggestions.length > 0
+              ? [{'entry_name:any': entryNameSuggestions}]
+              : []),
+            ...(mainfileSuggestions.length > 0
+              ? [{'mainfile:any': mainfileSuggestions}]
+              : []),
+          ]
+        } else {
+          return {schemas: [], total: 0}
+        }
+      }
+
+      const results = (await api.post('entries/query', {
+        owner,
+        query: queryParams,
+        required: {
+          include: ['entry_id', 'upload_id', 'mainfile', 'entry_name', 'parser_name'],
+        },
+        pagination: {
+          page_size: 500,
+        },
+      })) as
+        | {
+            data: Array<{entry_id?: string; upload_id?: string; mainfile?: string; entry_name?: string; parser_name?: string}>
+            pagination?: {
+              total: number
+            }
+          }
+        | undefined
+
+      const entries = results?.data || []
+      const total = results?.pagination?.total || 0
+
+      const potentialEntries = entries.filter(isPotentialSchemaPackageEntry)
+      const entryIds = potentialEntries.map((entry) => entry.entry_id!)
+      const schemaPackagesMap = await fetchSchemaPackagesBatch(api, entryIds)
+
+      const schemas = Object.values(schemaPackagesMap).flatMap((schemaPackage) => {
+        const metainfo = createMetainfoForResponse(
+          {},
+          {
+            additionalData: [schemaPackage.graphScope],
+            includeCachedScopes: false,
+          },
+        )
+
+        return getEntrySchemaSections(metainfo).map((section) => ({
+          id: section.m_def,
+          name: getSchemaLabel(section),
+          description: getSchemaDescription(section),
+          isBuiltin: false,
+          source: 'uploaded' as const,
+          sourceLabel:
+            schemaPackage.entryName ||
+            schemaPackage.packageName ||
+            schemaPackage.mainfile ||
+            'Uploaded schema',
+          section,
+          m_def: getUploadedCreateDefinition(schemaPackage, section),
+          m_def_id: getSectionDefinitionId(section),
+          template: getSchemaTemplate(section),
+        }))
+      })
+
+      return {schemas, total}
     },
   })
 }

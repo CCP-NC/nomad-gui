@@ -21,6 +21,12 @@ import {
 import {queryKeys} from './queryKeys'
 
 describe('getEntryWithServerLayoutOptions', () => {
+  it('disables structural sharing for cyclic resolved metainfo', () => {
+    const query = getEntryWithServerLayoutOptions({} as never, 'entryId')
+
+    expect(query.structuralSharing).toBe(false)
+  })
+
   it('uses one graph request and asks for compiled layouts without layout context overfetch', async () => {
     const api = {
       graph: vi.fn().mockResolvedValue({

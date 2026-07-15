@@ -984,12 +984,11 @@ export class Archive {
                     (stableKey && existingByStableKey.get(stableKey)) ||
                     archiveList[i]
                   // Merging preserves richer local fields against shallower incoming entries.
-                  mergedList.push(
-                    mergePreservingRicherFields(
-                      exist || undefined,
-                      incom || undefined,
-                    ),
+                  const mergedItem = mergePreservingRicherFields(
+                    exist || undefined,
+                    incom || undefined,
                   )
+                  mergedList.push(mergedItem)
                 }
                 const hasChanged =
                   mergedList.length !== archiveList.length ||

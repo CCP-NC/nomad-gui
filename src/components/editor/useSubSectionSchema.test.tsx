@@ -1,4 +1,4 @@
-import {renderHook} from '@testing-library/react'
+import {act, renderHook} from '@testing-library/react'
 import {vi} from 'vitest'
 
 import * as metainfoUtils from '../../utils/metainfo'
@@ -55,5 +55,38 @@ describe('useSubSectionSchema', () => {
     )
 
     expect(result.current.canSwitchSubtype).toBe(true)
+  })
+
+  it('preserves definition ids when applying a subtype change', () => {
+    const change = vi.fn()
+    const subtypeWithDefinitionId = {
+      ...subtypeDefinition,
+      m_raw: {
+        definition_id: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      },
+    } as Section
+
+    vi.spyOn(metainfoUtils, 'getInheritingSections').mockReturnValue([
+      subtypeWithDefinitionId,
+    ] as never)
+
+    const {result} = renderHook(() =>
+      useSubSectionSchema({
+        value: {} as never,
+        getDefinition: () => propertyDefinition,
+        change,
+        canEditSchema: true,
+        archivePath: 'data/test_subsection',
+      }),
+    )
+
+    act(() => {
+      result.current.applySubtypeChange(subtypeWithDefinitionId)
+    })
+
+    expect(change).toHaveBeenCalledWith('upsert', {
+      m_def: subtypeWithDefinitionId,
+      m_def_id: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+    })
   })
 })
