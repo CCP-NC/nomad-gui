@@ -60,10 +60,10 @@ def prepare_gui_runtime_files(static_folder: str, run_gui_folder: str, root_path
                     recursive=True,
                 )
                 for source_file in source_files:
-                    with open(source_file, 'rt') as f:
+                    with open(source_file, 'rt', encoding='utf-8') as f:
                         file_data = f.read()
                     file_data = file_data.replace('/prefix-to-replace', root_path)
-                    with open(source_file, 'wt') as f:
+                    with open(source_file, 'wt', encoding='utf-8') as f:
                         f.write(file_data)
 
             shutil.rmtree(run_gui_folder, ignore_errors=True)
