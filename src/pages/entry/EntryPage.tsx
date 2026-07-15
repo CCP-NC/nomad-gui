@@ -95,7 +95,7 @@ function EntryPageError({
 
 export default function EntryPage() {
   const api = useApi()
-  const {appPath, entryId, projectId} = useParams({strict: false})
+  const {datasetId, appPath, entryId, projectId} = useParams({strict: false})
   const useServerLayouts = isServerLayoutModeEnabled()
   const entryQuery = useServerLayouts
     ? getEntryWithServerLayoutOptions(api, entryId!)
@@ -103,8 +103,8 @@ export default function EntryPage() {
   const {data: queryData, error: queryError} = useQuery(
     entryQuery as unknown as UseQueryOptions<EntryQueryData>,
   )
-  const resource = appPath ? 'apps' : 'projects'
-  const resourceId = appPath || `${projectId}/entries`
+  const resource = datasetId ? 'datasets' : appPath ? 'apps' : 'projects'
+  const resourceId = datasetId || appPath || `${projectId}/entries`
   const basePath = `/${resource}/${resourceId}/${entryId}`
   const {pageVariant} = useSelect()
 

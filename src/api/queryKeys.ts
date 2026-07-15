@@ -146,4 +146,10 @@ export const queryKeys = {
       baseQualifiedName,
       sectionDefinition,
     ] as const,
+
+  // datasets
+  dataset: {
+    byId: (datasetId: string) => ['dataset', 'id', datasetId],
+    byDoi: (datasetDoi: string) => ['dataset', 'doi', datasetDoi],
+  },
 } as const

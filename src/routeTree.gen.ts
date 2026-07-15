@@ -30,25 +30,32 @@ import { Route as DashboardsDashboardIdRouteImport } from './routes/dashboards/$
 import { Route as ApisApiIdRouteImport } from './routes/apis/$apiId'
 import { Route as ActionsInstanceIdRouteImport } from './routes/actions/$instanceId'
 import { Route as ProjectsProjectIdIndexRouteImport } from './routes/projects/$projectId/index'
+import { Route as DatasetsDatasetIdIndexRouteImport } from './routes/datasets/$datasetId/index'
 import { Route as AppsAppPathIndexRouteImport } from './routes/apps/$appPath.index'
 import { Route as ActionsInstanceIdIndexRouteImport } from './routes/actions/$instanceId/index'
 import { Route as ProjectsProjectIdSettingsRouteImport } from './routes/projects/$projectId/settings'
+import { Route as DatasetsDoiSplatRouteImport } from './routes/datasets/doi.$'
+import { Route as DatasetsDatasetIdEntryIdRouteImport } from './routes/datasets/$datasetId/$entryId'
 import { Route as AppsAppPathEntryIdRouteImport } from './routes/apps/$appPath/$entryId'
 import { Route as ActionsInstanceIdLogsRouteImport } from './routes/actions/$instanceId/logs'
 import { Route as ActionsInstanceIdConversationRouteImport } from './routes/actions/$instanceId/conversation'
 import { Route as ProjectsProjectIdSettingsIndexRouteImport } from './routes/projects/$projectId/settings/index'
 import { Route as ProjectsProjectIdEntriesIndexRouteImport } from './routes/projects/$projectId/entries.index'
+import { Route as DatasetsDatasetIdEntryIdIndexRouteImport } from './routes/datasets/$datasetId/$entryId/index'
 import { Route as AppsAppPathEntryIdIndexRouteImport } from './routes/apps/$appPath/$entryId/index'
 import { Route as ProjectsProjectIdEntriesEntryIdRouteImport } from './routes/projects/$projectId_/entries/$entryId'
 import { Route as ProjectsProjectIdSettingsVisibilityRouteImport } from './routes/projects/$projectId/settings/visibility'
 import { Route as ProjectsProjectIdSettingsGeneralRouteImport } from './routes/projects/$projectId/settings/general'
 import { Route as ProjectsProjectIdSettingsCollaboratorsRouteImport } from './routes/projects/$projectId/settings/collaborators'
 import { Route as ProjectsProjectIdFilesSplatRouteImport } from './routes/projects/$projectId/files/$'
+import { Route as DatasetsDatasetIdEntryIdLogsRouteImport } from './routes/datasets/$datasetId/$entryId/logs'
+import { Route as DatasetsDatasetIdEntryIdConnectivityRouteImport } from './routes/datasets/$datasetId/$entryId/connectivity'
 import { Route as AppsAppPathEntryIdLogsRouteImport } from './routes/apps/$appPath/$entryId/logs'
 import { Route as AppsAppPathEntryIdConnectivityRouteImport } from './routes/apps/$appPath/$entryId/connectivity'
 import { Route as ProjectsProjectIdEntriesEntryIdIndexRouteImport } from './routes/projects/$projectId_/entries/$entryId/index'
 import { Route as ProjectsProjectIdEntriesEntryIdLogsRouteImport } from './routes/projects/$projectId_/entries/$entryId/logs'
 import { Route as ProjectsProjectIdEntriesEntryIdConnectivityRouteImport } from './routes/projects/$projectId_/entries/$entryId/connectivity'
+import { Route as DatasetsDatasetIdEntryIdArchiveSplatRouteImport } from './routes/datasets/$datasetId/$entryId/archive/$'
 import { Route as AppsAppPathEntryIdArchiveSplatRouteImport } from './routes/apps/$appPath/$entryId/archive/$'
 import { Route as ProjectsProjectIdEntriesEntryIdArchiveSplatRouteImport } from './routes/projects/$projectId_/entries/$entryId/archive.$'
 
@@ -157,6 +164,11 @@ const ProjectsProjectIdIndexRoute = ProjectsProjectIdIndexRouteImport.update({
   path: '/',
   getParentRoute: () => ProjectsProjectIdRoute,
 } as any)
+const DatasetsDatasetIdIndexRoute = DatasetsDatasetIdIndexRouteImport.update({
+  id: '/datasets/$datasetId/',
+  path: '/datasets/$datasetId/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppsAppPathIndexRoute = AppsAppPathIndexRouteImport.update({
   id: '/apps/$appPath/',
   path: '/apps/$appPath/',
@@ -172,6 +184,17 @@ const ProjectsProjectIdSettingsRoute =
     id: '/settings',
     path: '/settings',
     getParentRoute: () => ProjectsProjectIdRoute,
+  } as any)
+const DatasetsDoiSplatRoute = DatasetsDoiSplatRouteImport.update({
+  id: '/datasets/doi/$',
+  path: '/datasets/doi/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DatasetsDatasetIdEntryIdRoute =
+  DatasetsDatasetIdEntryIdRouteImport.update({
+    id: '/datasets/$datasetId/$entryId',
+    path: '/datasets/$datasetId/$entryId',
+    getParentRoute: () => rootRouteImport,
   } as any)
 const AppsAppPathEntryIdRoute = AppsAppPathEntryIdRouteImport.update({
   id: '/apps/$appPath/$entryId',
@@ -200,6 +223,12 @@ const ProjectsProjectIdEntriesIndexRoute =
     id: '/entries/',
     path: '/entries/',
     getParentRoute: () => ProjectsProjectIdRoute,
+  } as any)
+const DatasetsDatasetIdEntryIdIndexRoute =
+  DatasetsDatasetIdEntryIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => DatasetsDatasetIdEntryIdRoute,
   } as any)
 const AppsAppPathEntryIdIndexRoute = AppsAppPathEntryIdIndexRouteImport.update({
   id: '/',
@@ -236,6 +265,18 @@ const ProjectsProjectIdFilesSplatRoute =
     path: '/files/$',
     getParentRoute: () => ProjectsProjectIdRoute,
   } as any)
+const DatasetsDatasetIdEntryIdLogsRoute =
+  DatasetsDatasetIdEntryIdLogsRouteImport.update({
+    id: '/logs',
+    path: '/logs',
+    getParentRoute: () => DatasetsDatasetIdEntryIdRoute,
+  } as any)
+const DatasetsDatasetIdEntryIdConnectivityRoute =
+  DatasetsDatasetIdEntryIdConnectivityRouteImport.update({
+    id: '/connectivity',
+    path: '/connectivity',
+    getParentRoute: () => DatasetsDatasetIdEntryIdRoute,
+  } as any)
 const AppsAppPathEntryIdLogsRoute = AppsAppPathEntryIdLogsRouteImport.update({
   id: '/logs',
   path: '/logs',
@@ -264,6 +305,12 @@ const ProjectsProjectIdEntriesEntryIdConnectivityRoute =
     id: '/connectivity',
     path: '/connectivity',
     getParentRoute: () => ProjectsProjectIdEntriesEntryIdRoute,
+  } as any)
+const DatasetsDatasetIdEntryIdArchiveSplatRoute =
+  DatasetsDatasetIdEntryIdArchiveSplatRouteImport.update({
+    id: '/archive/$',
+    path: '/archive/$',
+    getParentRoute: () => DatasetsDatasetIdEntryIdRoute,
   } as any)
 const AppsAppPathEntryIdArchiveSplatRoute =
   AppsAppPathEntryIdArchiveSplatRouteImport.update({
@@ -302,21 +349,28 @@ export interface FileRoutesByFullPath {
   '/actions/$instanceId/conversation': typeof ActionsInstanceIdConversationRoute
   '/actions/$instanceId/logs': typeof ActionsInstanceIdLogsRoute
   '/apps/$appPath/$entryId': typeof AppsAppPathEntryIdRouteWithChildren
+  '/datasets/$datasetId/$entryId': typeof DatasetsDatasetIdEntryIdRouteWithChildren
+  '/datasets/doi/$': typeof DatasetsDoiSplatRoute
   '/projects/$projectId/settings': typeof ProjectsProjectIdSettingsRouteWithChildren
   '/actions/$instanceId/': typeof ActionsInstanceIdIndexRoute
   '/apps/$appPath/': typeof AppsAppPathIndexRoute
+  '/datasets/$datasetId/': typeof DatasetsDatasetIdIndexRoute
   '/projects/$projectId/': typeof ProjectsProjectIdIndexRoute
   '/apps/$appPath/$entryId/connectivity': typeof AppsAppPathEntryIdConnectivityRoute
   '/apps/$appPath/$entryId/logs': typeof AppsAppPathEntryIdLogsRoute
+  '/datasets/$datasetId/$entryId/connectivity': typeof DatasetsDatasetIdEntryIdConnectivityRoute
+  '/datasets/$datasetId/$entryId/logs': typeof DatasetsDatasetIdEntryIdLogsRoute
   '/projects/$projectId/files/$': typeof ProjectsProjectIdFilesSplatRoute
   '/projects/$projectId/settings/collaborators': typeof ProjectsProjectIdSettingsCollaboratorsRoute
   '/projects/$projectId/settings/general': typeof ProjectsProjectIdSettingsGeneralRoute
   '/projects/$projectId/settings/visibility': typeof ProjectsProjectIdSettingsVisibilityRoute
   '/projects/$projectId/entries/$entryId': typeof ProjectsProjectIdEntriesEntryIdRouteWithChildren
   '/apps/$appPath/$entryId/': typeof AppsAppPathEntryIdIndexRoute
+  '/datasets/$datasetId/$entryId/': typeof DatasetsDatasetIdEntryIdIndexRoute
   '/projects/$projectId/entries/': typeof ProjectsProjectIdEntriesIndexRoute
   '/projects/$projectId/settings/': typeof ProjectsProjectIdSettingsIndexRoute
   '/apps/$appPath/$entryId/archive/$': typeof AppsAppPathEntryIdArchiveSplatRoute
+  '/datasets/$datasetId/$entryId/archive/$': typeof DatasetsDatasetIdEntryIdArchiveSplatRoute
   '/projects/$projectId/entries/$entryId/connectivity': typeof ProjectsProjectIdEntriesEntryIdConnectivityRoute
   '/projects/$projectId/entries/$entryId/logs': typeof ProjectsProjectIdEntriesEntryIdLogsRoute
   '/projects/$projectId/entries/$entryId/': typeof ProjectsProjectIdEntriesEntryIdIndexRoute
@@ -342,19 +396,25 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsIndexRoute
   '/actions/$instanceId/conversation': typeof ActionsInstanceIdConversationRoute
   '/actions/$instanceId/logs': typeof ActionsInstanceIdLogsRoute
+  '/datasets/doi/$': typeof DatasetsDoiSplatRoute
   '/actions/$instanceId': typeof ActionsInstanceIdIndexRoute
   '/apps/$appPath': typeof AppsAppPathIndexRoute
+  '/datasets/$datasetId': typeof DatasetsDatasetIdIndexRoute
   '/projects/$projectId': typeof ProjectsProjectIdIndexRoute
   '/apps/$appPath/$entryId/connectivity': typeof AppsAppPathEntryIdConnectivityRoute
   '/apps/$appPath/$entryId/logs': typeof AppsAppPathEntryIdLogsRoute
+  '/datasets/$datasetId/$entryId/connectivity': typeof DatasetsDatasetIdEntryIdConnectivityRoute
+  '/datasets/$datasetId/$entryId/logs': typeof DatasetsDatasetIdEntryIdLogsRoute
   '/projects/$projectId/files/$': typeof ProjectsProjectIdFilesSplatRoute
   '/projects/$projectId/settings/collaborators': typeof ProjectsProjectIdSettingsCollaboratorsRoute
   '/projects/$projectId/settings/general': typeof ProjectsProjectIdSettingsGeneralRoute
   '/projects/$projectId/settings/visibility': typeof ProjectsProjectIdSettingsVisibilityRoute
   '/apps/$appPath/$entryId': typeof AppsAppPathEntryIdIndexRoute
+  '/datasets/$datasetId/$entryId': typeof DatasetsDatasetIdEntryIdIndexRoute
   '/projects/$projectId/entries': typeof ProjectsProjectIdEntriesIndexRoute
   '/projects/$projectId/settings': typeof ProjectsProjectIdSettingsIndexRoute
   '/apps/$appPath/$entryId/archive/$': typeof AppsAppPathEntryIdArchiveSplatRoute
+  '/datasets/$datasetId/$entryId/archive/$': typeof DatasetsDatasetIdEntryIdArchiveSplatRoute
   '/projects/$projectId/entries/$entryId/connectivity': typeof ProjectsProjectIdEntriesEntryIdConnectivityRoute
   '/projects/$projectId/entries/$entryId/logs': typeof ProjectsProjectIdEntriesEntryIdLogsRoute
   '/projects/$projectId/entries/$entryId': typeof ProjectsProjectIdEntriesEntryIdIndexRoute
@@ -385,21 +445,28 @@ export interface FileRoutesById {
   '/actions/$instanceId/conversation': typeof ActionsInstanceIdConversationRoute
   '/actions/$instanceId/logs': typeof ActionsInstanceIdLogsRoute
   '/apps/$appPath/$entryId': typeof AppsAppPathEntryIdRouteWithChildren
+  '/datasets/$datasetId/$entryId': typeof DatasetsDatasetIdEntryIdRouteWithChildren
+  '/datasets/doi/$': typeof DatasetsDoiSplatRoute
   '/projects/$projectId/settings': typeof ProjectsProjectIdSettingsRouteWithChildren
   '/actions/$instanceId/': typeof ActionsInstanceIdIndexRoute
   '/apps/$appPath/': typeof AppsAppPathIndexRoute
+  '/datasets/$datasetId/': typeof DatasetsDatasetIdIndexRoute
   '/projects/$projectId/': typeof ProjectsProjectIdIndexRoute
   '/apps/$appPath/$entryId/connectivity': typeof AppsAppPathEntryIdConnectivityRoute
   '/apps/$appPath/$entryId/logs': typeof AppsAppPathEntryIdLogsRoute
+  '/datasets/$datasetId/$entryId/connectivity': typeof DatasetsDatasetIdEntryIdConnectivityRoute
+  '/datasets/$datasetId/$entryId/logs': typeof DatasetsDatasetIdEntryIdLogsRoute
   '/projects/$projectId/files/$': typeof ProjectsProjectIdFilesSplatRoute
   '/projects/$projectId/settings/collaborators': typeof ProjectsProjectIdSettingsCollaboratorsRoute
   '/projects/$projectId/settings/general': typeof ProjectsProjectIdSettingsGeneralRoute
   '/projects/$projectId/settings/visibility': typeof ProjectsProjectIdSettingsVisibilityRoute
   '/projects/$projectId_/entries/$entryId': typeof ProjectsProjectIdEntriesEntryIdRouteWithChildren
   '/apps/$appPath/$entryId/': typeof AppsAppPathEntryIdIndexRoute
+  '/datasets/$datasetId/$entryId/': typeof DatasetsDatasetIdEntryIdIndexRoute
   '/projects/$projectId/entries/': typeof ProjectsProjectIdEntriesIndexRoute
   '/projects/$projectId/settings/': typeof ProjectsProjectIdSettingsIndexRoute
   '/apps/$appPath/$entryId/archive/$': typeof AppsAppPathEntryIdArchiveSplatRoute
+  '/datasets/$datasetId/$entryId/archive/$': typeof DatasetsDatasetIdEntryIdArchiveSplatRoute
   '/projects/$projectId_/entries/$entryId/connectivity': typeof ProjectsProjectIdEntriesEntryIdConnectivityRoute
   '/projects/$projectId_/entries/$entryId/logs': typeof ProjectsProjectIdEntriesEntryIdLogsRoute
   '/projects/$projectId_/entries/$entryId/': typeof ProjectsProjectIdEntriesEntryIdIndexRoute
@@ -431,21 +498,28 @@ export interface FileRouteTypes {
     | '/actions/$instanceId/conversation'
     | '/actions/$instanceId/logs'
     | '/apps/$appPath/$entryId'
+    | '/datasets/$datasetId/$entryId'
+    | '/datasets/doi/$'
     | '/projects/$projectId/settings'
     | '/actions/$instanceId/'
     | '/apps/$appPath/'
+    | '/datasets/$datasetId/'
     | '/projects/$projectId/'
     | '/apps/$appPath/$entryId/connectivity'
     | '/apps/$appPath/$entryId/logs'
+    | '/datasets/$datasetId/$entryId/connectivity'
+    | '/datasets/$datasetId/$entryId/logs'
     | '/projects/$projectId/files/$'
     | '/projects/$projectId/settings/collaborators'
     | '/projects/$projectId/settings/general'
     | '/projects/$projectId/settings/visibility'
     | '/projects/$projectId/entries/$entryId'
     | '/apps/$appPath/$entryId/'
+    | '/datasets/$datasetId/$entryId/'
     | '/projects/$projectId/entries/'
     | '/projects/$projectId/settings/'
     | '/apps/$appPath/$entryId/archive/$'
+    | '/datasets/$datasetId/$entryId/archive/$'
     | '/projects/$projectId/entries/$entryId/connectivity'
     | '/projects/$projectId/entries/$entryId/logs'
     | '/projects/$projectId/entries/$entryId/'
@@ -471,19 +545,25 @@ export interface FileRouteTypes {
     | '/settings'
     | '/actions/$instanceId/conversation'
     | '/actions/$instanceId/logs'
+    | '/datasets/doi/$'
     | '/actions/$instanceId'
     | '/apps/$appPath'
+    | '/datasets/$datasetId'
     | '/projects/$projectId'
     | '/apps/$appPath/$entryId/connectivity'
     | '/apps/$appPath/$entryId/logs'
+    | '/datasets/$datasetId/$entryId/connectivity'
+    | '/datasets/$datasetId/$entryId/logs'
     | '/projects/$projectId/files/$'
     | '/projects/$projectId/settings/collaborators'
     | '/projects/$projectId/settings/general'
     | '/projects/$projectId/settings/visibility'
     | '/apps/$appPath/$entryId'
+    | '/datasets/$datasetId/$entryId'
     | '/projects/$projectId/entries'
     | '/projects/$projectId/settings'
     | '/apps/$appPath/$entryId/archive/$'
+    | '/datasets/$datasetId/$entryId/archive/$'
     | '/projects/$projectId/entries/$entryId/connectivity'
     | '/projects/$projectId/entries/$entryId/logs'
     | '/projects/$projectId/entries/$entryId'
@@ -513,21 +593,28 @@ export interface FileRouteTypes {
     | '/actions/$instanceId/conversation'
     | '/actions/$instanceId/logs'
     | '/apps/$appPath/$entryId'
+    | '/datasets/$datasetId/$entryId'
+    | '/datasets/doi/$'
     | '/projects/$projectId/settings'
     | '/actions/$instanceId/'
     | '/apps/$appPath/'
+    | '/datasets/$datasetId/'
     | '/projects/$projectId/'
     | '/apps/$appPath/$entryId/connectivity'
     | '/apps/$appPath/$entryId/logs'
+    | '/datasets/$datasetId/$entryId/connectivity'
+    | '/datasets/$datasetId/$entryId/logs'
     | '/projects/$projectId/files/$'
     | '/projects/$projectId/settings/collaborators'
     | '/projects/$projectId/settings/general'
     | '/projects/$projectId/settings/visibility'
     | '/projects/$projectId_/entries/$entryId'
     | '/apps/$appPath/$entryId/'
+    | '/datasets/$datasetId/$entryId/'
     | '/projects/$projectId/entries/'
     | '/projects/$projectId/settings/'
     | '/apps/$appPath/$entryId/archive/$'
+    | '/datasets/$datasetId/$entryId/archive/$'
     | '/projects/$projectId_/entries/$entryId/connectivity'
     | '/projects/$projectId_/entries/$entryId/logs'
     | '/projects/$projectId_/entries/$entryId/'
@@ -552,7 +639,10 @@ export interface RootRouteChildren {
   GroupsIndexRoute: typeof GroupsIndexRoute
   ProjectsIndexRoute: typeof ProjectsIndexRoute
   AppsAppPathEntryIdRoute: typeof AppsAppPathEntryIdRouteWithChildren
+  DatasetsDatasetIdEntryIdRoute: typeof DatasetsDatasetIdEntryIdRouteWithChildren
+  DatasetsDoiSplatRoute: typeof DatasetsDoiSplatRoute
   AppsAppPathIndexRoute: typeof AppsAppPathIndexRoute
+  DatasetsDatasetIdIndexRoute: typeof DatasetsDatasetIdIndexRoute
   ProjectsProjectIdEntriesEntryIdRoute: typeof ProjectsProjectIdEntriesEntryIdRouteWithChildren
 }
 
@@ -705,6 +795,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsProjectIdIndexRouteImport
       parentRoute: typeof ProjectsProjectIdRoute
     }
+    '/datasets/$datasetId/': {
+      id: '/datasets/$datasetId/'
+      path: '/datasets/$datasetId'
+      fullPath: '/datasets/$datasetId/'
+      preLoaderRoute: typeof DatasetsDatasetIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/apps/$appPath/': {
       id: '/apps/$appPath/'
       path: '/apps/$appPath'
@@ -725,6 +822,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/projects/$projectId/settings'
       preLoaderRoute: typeof ProjectsProjectIdSettingsRouteImport
       parentRoute: typeof ProjectsProjectIdRoute
+    }
+    '/datasets/doi/$': {
+      id: '/datasets/doi/$'
+      path: '/datasets/doi/$'
+      fullPath: '/datasets/doi/$'
+      preLoaderRoute: typeof DatasetsDoiSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/datasets/$datasetId/$entryId': {
+      id: '/datasets/$datasetId/$entryId'
+      path: '/datasets/$datasetId/$entryId'
+      fullPath: '/datasets/$datasetId/$entryId'
+      preLoaderRoute: typeof DatasetsDatasetIdEntryIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/apps/$appPath/$entryId': {
       id: '/apps/$appPath/$entryId'
@@ -760,6 +871,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/projects/$projectId/entries/'
       preLoaderRoute: typeof ProjectsProjectIdEntriesIndexRouteImport
       parentRoute: typeof ProjectsProjectIdRoute
+    }
+    '/datasets/$datasetId/$entryId/': {
+      id: '/datasets/$datasetId/$entryId/'
+      path: '/'
+      fullPath: '/datasets/$datasetId/$entryId/'
+      preLoaderRoute: typeof DatasetsDatasetIdEntryIdIndexRouteImport
+      parentRoute: typeof DatasetsDatasetIdEntryIdRoute
     }
     '/apps/$appPath/$entryId/': {
       id: '/apps/$appPath/$entryId/'
@@ -803,6 +921,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsProjectIdFilesSplatRouteImport
       parentRoute: typeof ProjectsProjectIdRoute
     }
+    '/datasets/$datasetId/$entryId/logs': {
+      id: '/datasets/$datasetId/$entryId/logs'
+      path: '/logs'
+      fullPath: '/datasets/$datasetId/$entryId/logs'
+      preLoaderRoute: typeof DatasetsDatasetIdEntryIdLogsRouteImport
+      parentRoute: typeof DatasetsDatasetIdEntryIdRoute
+    }
+    '/datasets/$datasetId/$entryId/connectivity': {
+      id: '/datasets/$datasetId/$entryId/connectivity'
+      path: '/connectivity'
+      fullPath: '/datasets/$datasetId/$entryId/connectivity'
+      preLoaderRoute: typeof DatasetsDatasetIdEntryIdConnectivityRouteImport
+      parentRoute: typeof DatasetsDatasetIdEntryIdRoute
+    }
     '/apps/$appPath/$entryId/logs': {
       id: '/apps/$appPath/$entryId/logs'
       path: '/logs'
@@ -837,6 +969,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/projects/$projectId/entries/$entryId/connectivity'
       preLoaderRoute: typeof ProjectsProjectIdEntriesEntryIdConnectivityRouteImport
       parentRoute: typeof ProjectsProjectIdEntriesEntryIdRoute
+    }
+    '/datasets/$datasetId/$entryId/archive/$': {
+      id: '/datasets/$datasetId/$entryId/archive/$'
+      path: '/archive/$'
+      fullPath: '/datasets/$datasetId/$entryId/archive/$'
+      preLoaderRoute: typeof DatasetsDatasetIdEntryIdArchiveSplatRouteImport
+      parentRoute: typeof DatasetsDatasetIdEntryIdRoute
     }
     '/apps/$appPath/$entryId/archive/$': {
       id: '/apps/$appPath/$entryId/archive/$'
@@ -945,6 +1084,28 @@ const AppsAppPathEntryIdRouteChildren: AppsAppPathEntryIdRouteChildren = {
 const AppsAppPathEntryIdRouteWithChildren =
   AppsAppPathEntryIdRoute._addFileChildren(AppsAppPathEntryIdRouteChildren)
 
+interface DatasetsDatasetIdEntryIdRouteChildren {
+  DatasetsDatasetIdEntryIdConnectivityRoute: typeof DatasetsDatasetIdEntryIdConnectivityRoute
+  DatasetsDatasetIdEntryIdLogsRoute: typeof DatasetsDatasetIdEntryIdLogsRoute
+  DatasetsDatasetIdEntryIdIndexRoute: typeof DatasetsDatasetIdEntryIdIndexRoute
+  DatasetsDatasetIdEntryIdArchiveSplatRoute: typeof DatasetsDatasetIdEntryIdArchiveSplatRoute
+}
+
+const DatasetsDatasetIdEntryIdRouteChildren: DatasetsDatasetIdEntryIdRouteChildren =
+  {
+    DatasetsDatasetIdEntryIdConnectivityRoute:
+      DatasetsDatasetIdEntryIdConnectivityRoute,
+    DatasetsDatasetIdEntryIdLogsRoute: DatasetsDatasetIdEntryIdLogsRoute,
+    DatasetsDatasetIdEntryIdIndexRoute: DatasetsDatasetIdEntryIdIndexRoute,
+    DatasetsDatasetIdEntryIdArchiveSplatRoute:
+      DatasetsDatasetIdEntryIdArchiveSplatRoute,
+  }
+
+const DatasetsDatasetIdEntryIdRouteWithChildren =
+  DatasetsDatasetIdEntryIdRoute._addFileChildren(
+    DatasetsDatasetIdEntryIdRouteChildren,
+  )
+
 interface ProjectsProjectIdEntriesEntryIdRouteChildren {
   ProjectsProjectIdEntriesEntryIdConnectivityRoute: typeof ProjectsProjectIdEntriesEntryIdConnectivityRoute
   ProjectsProjectIdEntriesEntryIdLogsRoute: typeof ProjectsProjectIdEntriesEntryIdLogsRoute
@@ -987,7 +1148,10 @@ const rootRouteChildren: RootRouteChildren = {
   GroupsIndexRoute: GroupsIndexRoute,
   ProjectsIndexRoute: ProjectsIndexRoute,
   AppsAppPathEntryIdRoute: AppsAppPathEntryIdRouteWithChildren,
+  DatasetsDatasetIdEntryIdRoute: DatasetsDatasetIdEntryIdRouteWithChildren,
+  DatasetsDoiSplatRoute: DatasetsDoiSplatRoute,
   AppsAppPathIndexRoute: AppsAppPathIndexRoute,
+  DatasetsDatasetIdIndexRoute: DatasetsDatasetIdIndexRoute,
   ProjectsProjectIdEntriesEntryIdRoute:
     ProjectsProjectIdEntriesEntryIdRouteWithChildren,
 }

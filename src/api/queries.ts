@@ -13,8 +13,10 @@ import type {
   ActionSchema,
 } from '../hooks/useActions'
 import {AppApiModel, AppModel} from '../hooks/useApp'
+import type {EntrySchema} from '../hooks/useEntrySchemas'
 import type {Tool} from '../hooks/useNorthTools'
 import {Filter} from '../legacy/components/search/Filter'
+import {DatasetsResponse as RestDatasetsResponse} from '../models/datasetModels'
 import {
   DirectoryRequest,
   EntryRequest,
@@ -39,7 +41,6 @@ import {PersonalAccessTokenListResponse} from '../models/patModels'
 import {EntryReferencesQueryResponse} from '../pages/entry/EntryConnectivity'
 import {ProcessingLog} from '../pages/entry/EntryLogs'
 import {GroupsTableData} from '../pages/groups/GroupsTable'
-import type {EntrySchema} from '../hooks/useEntrySchemas'
 import {GroupsSearch} from '../routes/groups'
 import {ProjectsSearch} from '../routes/projects'
 import {ProjectFilesSearch} from '../routes/projects/$projectId/files/$'
@@ -1209,6 +1210,31 @@ export function getDefaultAppOptions(api: Api, projectIds: string[]) {
   })
 }
 
+export function getDatasetOptionsById(api: Api, datasetId: string) {
+  return queryOptions({
+    queryKey: queryKeys.dataset.byId(datasetId),
+    staleTime: shortStaleTime,
+    queryFn: () => {
+      return api.get<RestDatasetsResponse>('/datasets/', {
+        params: {dataset_id: datasetId},
+      })
+    },
+    select: (data) => data?.data[0],
+  })
+}
+
+export function getDatasetOptionsByDoi(api: Api, datasetDoi: string) {
+  return queryOptions({
+    queryKey: queryKeys.dataset.byDoi(datasetDoi),
+    staleTime: shortStaleTime,
+    queryFn: () => {
+      return api.get<RestDatasetsResponse>('/datasets/', {
+        params: {doi: datasetDoi},
+      })
+    },
+  })
+}
+
 export type ReferenceUploadOption = {
   label: string
   uploadId: string
@@ -1242,7 +1268,6 @@ export function getReferenceCreateUploadsOptions(
     },
   })
 }
-
 
 function getSchemaAnnotation(section: Section) {
   return section.m_annotations?.schema?.[0] as JSONObject | undefined
@@ -1305,13 +1330,9 @@ export function getUploadedEntrySchemasOptions(
           owner,
         )) as Record<string, Array<{value: string}>> | undefined
         const entryNameSuggestions =
-          suggestionResults?.entry_name?.map(
-            (s) => s.value,
-          ) || []
+          suggestionResults?.entry_name?.map((s) => s.value) || []
         const mainfileSuggestions =
-          suggestionResults?.mainfile?.map(
-            (s) => s.value,
-          ) || []
+          suggestionResults?.mainfile?.map((s) => s.value) || []
 
         if (entryNameSuggestions.length > 0 || mainfileSuggestions.length > 0) {
           queryParams.or = [
@@ -1331,14 +1352,26 @@ export function getUploadedEntrySchemasOptions(
         owner,
         query: queryParams,
         required: {
-          include: ['entry_id', 'upload_id', 'mainfile', 'entry_name', 'parser_name'],
+          include: [
+            'entry_id',
+            'upload_id',
+            'mainfile',
+            'entry_name',
+            'parser_name',
+          ],
         },
         pagination: {
           page_size: 500,
         },
       })) as
         | {
-            data: Array<{entry_id?: string; upload_id?: string; mainfile?: string; entry_name?: string; parser_name?: string}>
+            data: Array<{
+              entry_id?: string
+              upload_id?: string
+              mainfile?: string
+              entry_name?: string
+              parser_name?: string
+            }>
             pagination?: {
               total: number
             }
@@ -1352,32 +1385,34 @@ export function getUploadedEntrySchemasOptions(
       const entryIds = potentialEntries.map((entry) => entry.entry_id!)
       const schemaPackagesMap = await fetchSchemaPackagesBatch(api, entryIds)
 
-      const schemas = Object.values(schemaPackagesMap).flatMap((schemaPackage) => {
-        const metainfo = createMetainfoForResponse(
-          {},
-          {
-            additionalData: [schemaPackage.graphScope],
-            includeCachedScopes: false,
-          },
-        )
+      const schemas = Object.values(schemaPackagesMap).flatMap(
+        (schemaPackage) => {
+          const metainfo = createMetainfoForResponse(
+            {},
+            {
+              additionalData: [schemaPackage.graphScope],
+              includeCachedScopes: false,
+            },
+          )
 
-        return getEntrySchemaSections(metainfo).map((section) => ({
-          id: section.m_def,
-          name: getSchemaLabel(section),
-          description: getSchemaDescription(section),
-          isBuiltin: false,
-          source: 'uploaded' as const,
-          sourceLabel:
-            schemaPackage.entryName ||
-            schemaPackage.packageName ||
-            schemaPackage.mainfile ||
-            'Uploaded schema',
-          section,
-          m_def: getUploadedCreateDefinition(schemaPackage, section),
-          m_def_id: getSectionDefinitionId(section),
-          template: getSchemaTemplate(section),
-        }))
-      })
+          return getEntrySchemaSections(metainfo).map((section) => ({
+            id: section.m_def,
+            name: getSchemaLabel(section),
+            description: getSchemaDescription(section),
+            isBuiltin: false,
+            source: 'uploaded' as const,
+            sourceLabel:
+              schemaPackage.entryName ||
+              schemaPackage.packageName ||
+              schemaPackage.mainfile ||
+              'Uploaded schema',
+            section,
+            m_def: getUploadedCreateDefinition(schemaPackage, section),
+            m_def_id: getSectionDefinitionId(section),
+            template: getSchemaTemplate(section),
+          }))
+        },
+      )
 
       return {schemas, total}
     },

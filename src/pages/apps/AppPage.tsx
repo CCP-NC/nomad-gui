@@ -41,10 +41,10 @@ export default function AppPage() {
           initialMenu={data.app.menu}
           initialSearchQuantities={data.searchQuantities}
           initialFiltersLocked={data.app.filters_locked}
-          initialDashboard={data.app?.dashboard}
-          initialSearchSyntaxes={data.app?.search_syntaxes}
+          initialDashboard={data.app.dashboard}
+          initialSearchSyntaxes={data.app.search_syntaxes}
           initialFilterValues={initialSearchParams}
-          id={data.app?.path}
+          id={data.app.path}
         >
           <SearchUrlSync />
           <SearchPage />

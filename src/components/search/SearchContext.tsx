@@ -342,13 +342,11 @@ export const SearchContext = React.memo(
             const datasets = entry.datasets || []
             if (datasets.length > 0) {
               return (
-                <DisplayString
-                  {...({
-                    value: datasets
-                      .map((dataset: any) => dataset.dataset_name)
-                      .join(', '),
-                  } as any)}
-                />
+                <DisplayString>
+                  {datasets
+                    .map((dataset: any) => dataset.dataset_name)
+                    .join(', ')}
+                </DisplayString>
               )
             } else {
               return <i>no datasets</i>

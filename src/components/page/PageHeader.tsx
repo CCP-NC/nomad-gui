@@ -1,10 +1,10 @@
-import {Box, Typography} from '@mui/material'
+import {Box, SxProps as MuiSxProps, Typography} from '@mui/material'
 import {styled} from '@mui/material/styles'
 import {PropsWithChildren, ReactNode} from 'react'
 
+import {SxProps} from '../../utils/types'
 import Value from '../values/containers/Value'
 import Text from '../values/primitives/Text'
-import {SxProps} from '../../utils/types'
 import PageContainer from './PageContainer'
 
 const PageHeaderRoot = styled('div', {
@@ -67,6 +67,10 @@ export type PageHeaderProps = {
   subtitle?: string | ReactNode
   /** Additional actions shown right of the title */
   actions?: ReactNode | ReactNode[]
+  /** Additional styling for the outer Box. */
+  outerBoxSx?: SxProps['sx']
+  /** Additional styling for the PageContainer. */
+  pageContainerSx?: MuiSxProps
 }
 
 /**
@@ -78,28 +82,33 @@ export const PageHeader = ({
   subtitle,
   actions,
   sx = [],
-}: PropsWithChildren & PageHeaderProps & SxProps) => (
-  <Box
-    sx={{
-      display: 'flex',
-      width: '100%',
-      bgcolor: 'background.paper',
-      borderBottom: 1,
-      borderColor: 'divider',
-    }}
-  >
-    <PageContainer sx={{py: 1}}>
-      <PageHeaderRoot sx={sx}>
-        <PageHeaderContent>
-          {title}
-          {actions && <PageHeaderActions>{actions}</PageHeaderActions>}
-        </PageHeaderContent>
-        {subtitle && (
-          <Typography color='text.secondary' sx={{mt: -0.5}}>
-            {subtitle}
-          </Typography>
-        )}
-      </PageHeaderRoot>
-    </PageContainer>
-  </Box>
-)
+  outerBoxSx = [],
+  pageContainerSx = [],
+}: PropsWithChildren & PageHeaderProps & SxProps) => {
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        width: '100%',
+        bgcolor: 'background.paper',
+        borderBottom: 1,
+        borderColor: 'divider',
+        ...outerBoxSx,
+      }}
+    >
+      <PageContainer sx={{py: 1, ...pageContainerSx}}>
+        <PageHeaderRoot sx={sx}>
+          <PageHeaderContent>
+            {title}
+            {actions && <PageHeaderActions>{actions}</PageHeaderActions>}
+          </PageHeaderContent>
+          {subtitle && (
+            <Typography color='text.secondary' sx={{mt: -0.5}}>
+              {subtitle}
+            </Typography>
+          )}
+        </PageHeaderRoot>
+      </PageContainer>
+    </Box>
+  )
+}

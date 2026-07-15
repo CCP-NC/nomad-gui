@@ -15,7 +15,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Box, Button, Tooltip, useMediaQuery, useTheme} from '@mui/material'
+import {
+  Box,
+  Button,
+  SxProps as MuiSxProps,
+  Tooltip,
+  useMediaQuery,
+  useTheme,
+} from '@mui/material'
 import React, {useCallback, useState} from 'react'
 
 import QueryRaw from '../../legacy/components/search/Query'
@@ -38,6 +45,7 @@ const SearchMenuDrawer = SearchMenuDrawerRaw as LegacyComponent
 export type SearchPageProps = {
   variant?: 'default' | 'condensed'
   header?: React.ReactNode
+  headerBoxSx?: MuiSxProps
 }
 
 type SearchPageSearchContext = {
@@ -52,7 +60,7 @@ type SearchPageSearchContext = {
  * results and optionally a customizable header above the search bar.
  */
 const SearchPage = React.memo<SearchPageProps>(
-  ({variant = 'default', header}) => {
+  ({variant = 'default', header, headerBoxSx}) => {
     'use no memo'
     const {useSetIsMenuOpen, useIsCollapsed, useSetIsCollapsed} =
       useSearchContext() as SearchPageSearchContext
@@ -127,7 +135,9 @@ const SearchPage = React.memo<SearchPageProps>(
               paddingTop: 1,
             }}
           >
-            {header && <Box sx={{marginBottom: 2}}>{header}</Box>}
+            {header && (
+              <Box sx={{marginBottom: 2, ...headerBoxSx}}>{header}</Box>
+            )}
             <Box sx={{marginBottom: 0}}>
               <Box sx={{display: 'flex', alignItems: 'flex-start', gap: 1}}>
                 {showFilterButton && (

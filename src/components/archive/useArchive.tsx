@@ -864,7 +864,10 @@ export class Archive {
     ) => {
       assert(archive && response)
       const m_def = response.m_def as Section
-      assert(m_def, `MSectionResponse for ${path} must come with a definition`)
+      assert(
+        m_def,
+        `MSectionResponse for path '${path}' must come with a definition`,
+      )
 
       // TODO Is this good? Do we need to merge something here? What if
       // the definition changes?
