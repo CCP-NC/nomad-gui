@@ -2,68 +2,168 @@ import {screen, waitFor, within} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {vi} from 'vitest'
 
-/**
- * Renders the AppsPage with a mocked useApps hook.
- */
-async function renderWithMock(
-  useApps: () => unknown = () => ({
-    data: {
-      'test-app': {
-        id: 'test-app',
-        path: 'test',
-        category: 'Theory',
-        label: 'Test App',
-      },
-    },
-    error: undefined,
-  }),
-) {
-  vi.resetModules()
-  vi.doMock('../../hooks/useApp', () => ({useApps}))
+import {renderWithRouter} from '../../utils/test.helper'
+import AppsPage from './AppsPage'
+
+const useSuspenseQueryMock = vi.fn()
+
+vi.mock('@tanstack/react-query', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-query')>()),
+  useSuspenseQuery: (...args: unknown[]) => useSuspenseQueryMock(...args),
+}))
+
+vi.mock('../../api/useApi', () => ({
+  default: () => ({}),
+}))
+
+const testApps = {
+  'test-app': {
+    id: 'test-app',
+    path: 'test',
+    category: 'Theory',
+    label: 'Test App',
+    description: 'A test app',
+  },
+  'other-app': {
+    id: 'other-app',
+    path: 'other',
+    category: 'Experiment',
+    label: 'Other App',
+    description: 'Another app',
+  },
 }
 
-describe.skip('AppsPage', () => {
+describe('AppsPage', () => {
   beforeAll(() => {
     window.history.replaceState(null, '', '/apps')
   })
-  it('renders apps correctly', async () => {
-    await renderWithMock()
-    screen.getByText('Apps', {selector: 'h1'})
+  beforeEach(() => {
+    useSuspenseQueryMock.mockReturnValue({data: testApps, error: undefined})
+  })
+  afterEach(() => {
+    vi.clearAllMocks()
+    window.localStorage.clear()
+  })
+
+  it('renders apps in grid view by default', async () => {
+    await renderWithRouter(<AppsPage />)
+    screen.getByText('Apps')
     screen.getByText('Test App')
-  }, 60000)
+    screen.getByText('Other App')
+    expect(screen.getByRole('button', {name: 'Grid view'})).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  }, 35000)
+
+  it('filters apps with the search bar', async () => {
+    const user = userEvent.setup()
+    await renderWithRouter(<AppsPage />)
+
+    const search = screen.getByPlaceholderText('Search')
+    await user.type(search, 'other')
+    expect(screen.queryByText('Test App')).not.toBeInTheDocument()
+    screen.getByText('Other App')
+
+    await user.clear(search)
+    screen.getByText('Test App')
+
+    await user.type(search, 'does-not-match')
+    await screen.findByText('No results found')
+  }, 35000)
+
+  it('filters apps with the category chips', async () => {
+    const user = userEvent.setup()
+    await renderWithRouter(<AppsPage />)
+
+    // One chip per distinct category, sorted alphabetically. No filter is
+    // selected by default, so all apps are shown.
+    const chips = screen.getAllByRole('button', {
+      name: /^(Experiment|Theory)$/,
+    })
+    expect(chips.map((chip) => chip.textContent)).toEqual([
+      'Experiment',
+      'Theory',
+    ])
+    screen.getByText('Test App')
+    screen.getByText('Other App')
+
+    await user.click(screen.getByRole('button', {name: 'Theory'}))
+    expect(screen.queryByText('Other App')).not.toBeInTheDocument()
+    screen.getByText('Test App')
+
+    await user.click(screen.getByRole('button', {name: 'Experiment'}))
+    expect(screen.queryByText('Test App')).not.toBeInTheDocument()
+    screen.getByText('Other App')
+
+    // The search is applied within the selected category.
+    await user.type(screen.getByPlaceholderText('Search'), 'test')
+    await screen.findByText('No results found')
+    await user.clear(screen.getByPlaceholderText('Search'))
+
+    // Clicking the selected chip again clears the filter.
+    await user.click(screen.getByRole('button', {name: 'Experiment'}))
+    screen.getByText('Test App')
+    screen.getByText('Other App')
+  }, 35000)
+
+  it('switches between grid and list view', async () => {
+    const user = userEvent.setup()
+    await renderWithRouter(<AppsPage />)
+
+    // Grid view renders cards without links.
+    expect(
+      screen.queryByRole('link', {name: /Test App/}),
+    ).not.toBeInTheDocument()
+
+    // Switch to list view
+    await user.click(screen.getByRole('button', {name: 'List view'}))
+    // Scope to the ListView list; pinned/recent sections render their own
+    // list items.
+    const appList = screen
+      .getByRole('link', {name: /Test App/})
+      .closest('ul') as HTMLElement
+    const listItems = within(appList).getAllByRole('listitem')
+    expect(listItems).toHaveLength(2)
+    // Apps are sorted by category: Experiment before Theory.
+    expect(listItems[0]).toHaveTextContent('Other App')
+    expect(listItems[1]).toHaveTextContent('Test App')
+
+    await user.click(screen.getByRole('button', {name: 'Grid view'}))
+    expect(
+      screen.queryByRole('link', {name: /Test App/}),
+    ).not.toBeInTheDocument()
+  }, 35000)
+
   it('pins/unpins correctly', async () => {
     const user = userEvent.setup()
-    await renderWithMock()
+    await renderWithRouter(<AppsPage />)
 
-    screen.getByText('Apps', {selector: 'h1'})
-    screen.getByText('Pinned apps will appear here')
+    screen.getByText('No pinned apps')
     expect(screen.getAllByText('Test App')).toHaveLength(1)
 
-    const table = screen.getByRole('table')
-    const rows = within(table).getAllByRole('row')
-    expect(rows.length).toBe(2)
-    expect(rows[1]).toHaveTextContent('Test App')
-
-    const pinButton = within(rows[1]).getByRole('button', {name: 'Pin'})
-    within(pinButton).getByTestId('PushPinIcon')
-    await user.click(pinButton)
+    // Apps are sorted by category (Experiment before Theory), so the
+    // second pin button belongs to 'Test App'.
+    const pinButtons = screen.getAllByRole('button', {name: 'pin'})
+    expect(pinButtons).toHaveLength(2)
+    await user.click(pinButtons[1])
     await waitFor(() => {
-      expect(
-        screen.queryByText('Pinned apps will appear here'),
-      ).not.toBeInTheDocument()
+      expect(screen.queryByText('No pinned apps')).not.toBeInTheDocument()
     })
+    expect(screen.getAllByText('Test App')).toHaveLength(2)
 
-    const unpinButton = within(table).getByRole('button', {name: 'Pin'})
-    within(unpinButton).getByTestId('CloseIcon')
-    await user.click(unpinButton)
-    await screen.findByText('Pinned apps will appear here')
+    await user.click(pinButtons[1])
+    await screen.findByText('No pinned apps')
+    expect(screen.getAllByText('Test App')).toHaveLength(1)
   }, 35000)
+
   it('renders error correctly', async () => {
-    await renderWithMock(() => ({
+    useSuspenseQueryMock.mockReturnValue({
       data: undefined,
-      error: {message: 'Error'},
-    }))
-    screen.getByText('Apps', {selector: 'h1'})
-    screen.getByText('Error')
+      error: {message: 'Test Error'},
+    })
+    await renderWithRouter(<AppsPage />)
+    screen.getByText('Apps')
+    screen.getByText('Test Error')
   }, 35000)
 })
