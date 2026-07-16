@@ -105,7 +105,7 @@ export function useReferenceSelectDialog({
         if (typeof graph !== 'function') return []
 
         const response = await graph({
-          entries: {[selectedEntryId]: {archive: '*'}},
+          entries: {[selectedEntryId]: {archive: '*', upload_id: '*', entry_id: '*'}},
         })
         const entry = response.entries?.[selectedEntryId] as EntryResponse
         const archive = entry?.archive as Record<string, unknown> | undefined
