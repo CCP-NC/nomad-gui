@@ -12,7 +12,7 @@ import {useOpenInNorthDialog} from '../../components/north/useOpenInNorthDialog'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
 import {useNewFolderDialog} from '../../components/project/useNewFolderDialog'
-import {getRawFileUrl} from '../../components/routing/utils'
+import {encodeURIPath} from '../../components/routing/utils'
 import {useActionSchemas} from '../../hooks/useActions'
 import useAuth from '../../hooks/useAuth'
 import {useUserGroups} from '../../hooks/useUserGroups'
@@ -39,11 +39,11 @@ export default function ProjectOverview() {
   const {open: openCreateEntry, dialog: createEntryDialog} =
     useCreateEntryDialog({projectId})
   const path = ''
-  const rawFileUrl = getRawFileUrl(path)
+  const targetPath = encodeURIPath(path)
   const {open: openCreateFolder, dialog: createFolderDialog} =
     useNewFolderDialog({
       projectId,
-      targetPath: rawFileUrl,
+      targetPath,
     })
   const {open: openRunAction, dialog: runActionDialog} = useRunActionDialog({
     uploadId: projectId,
@@ -56,7 +56,7 @@ export default function ProjectOverview() {
     !canWrite || actionSchemasLoading || !actionSchemas?.length
   const {m_is} = files
   const entityType =
-    m_is === 'File' ? 'file' : rawFileUrl === 'raw/' ? 'project' : 'folder'
+    m_is === 'File' ? 'file' : targetPath === '' ? 'project' : 'folder'
 
   return (
     <>
@@ -76,7 +76,7 @@ export default function ProjectOverview() {
                 </Tooltip>
                 <ProjectFileUploadButton
                   projectId={projectId}
-                  rawFileUrl={rawFileUrl}
+                  targetPath={targetPath}
                   disabled={!canWrite}
                 />
               </>
@@ -140,7 +140,7 @@ export default function ProjectOverview() {
                 </Button>
                 <ProjectFileUploadButton
                   projectId={projectId}
-                  rawFileUrl={rawFileUrl}
+                  targetPath={targetPath}
                   disabled={!canWrite}
                 />
                 <Button

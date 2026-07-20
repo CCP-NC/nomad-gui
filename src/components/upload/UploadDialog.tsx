@@ -24,8 +24,9 @@ function LinearProgressWithLabel(props: LinearProgressProps & {value: number}) {
 }
 
 type UploadDialogProps = {
-  progress: number | null
-  overwriteFileName?: string | null
+  batchProgress: number | null
+  dirProgress?: number | null
+  overwriteFileNames?: string[] | null
   onConfirmOverwrite?: () => void
   onCancelOverwrite?: () => void
 }
@@ -34,13 +35,14 @@ type UploadDialogProps = {
  * Shared upload dialog for file upload progress and overwrite confirmation.
  */
 export default function UploadDialog({
-  progress,
-  overwriteFileName,
+  batchProgress,
+  dirProgress,
+  overwriteFileNames,
   onConfirmOverwrite,
   onCancelOverwrite,
 }: UploadDialogProps) {
-  const showProgress = progress !== null
-  const showOverwrite = Boolean(overwriteFileName)
+  const showProgress = batchProgress !== null || dirProgress != null
+  const showOverwrite = Boolean(overwriteFileNames)
 
   if (!showProgress && !showOverwrite) return null
 
@@ -54,7 +56,7 @@ export default function UploadDialog({
         <>
           <DialogTitle>Overwrite file</DialogTitle>
           <DialogContent>
-            {`A file named "${overwriteFileName}" already exists. Do you want to overwrite it?`}
+            {`At least one of the ${overwriteFileNames?.length ?? 0} files already exists. Do you want to overwrite them?`}
           </DialogContent>
           <DialogActions>
             <Button onClick={onCancelOverwrite} color='primary'>
@@ -67,10 +69,19 @@ export default function UploadDialog({
         </>
       ) : (
         <>
-          <DialogTitle>Uploading file ...</DialogTitle>
+          <DialogTitle>Uploading data</DialogTitle>
           <DialogContent>
+            {batchProgress !== null && (
+              <Box width={300}>
+                <Typography>Batches completed</Typography>
+                <LinearProgressWithLabel value={batchProgress} />
+              </Box>
+            )}
             <Box width={300}>
-              <LinearProgressWithLabel value={progress ?? 0} />
+              {batchProgress !== null && (
+                <Typography>Current batch progress</Typography>
+              )}
+              <LinearProgressWithLabel value={dirProgress ?? 0} />
             </Box>
           </DialogContent>
         </>

@@ -1,5 +1,7 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 
+import {makeFile} from '../utils/utils'
+import {ApiError} from './ApiProvider'
 import {
   buildActionAssetUploadFormData,
   useArchiveEdit,
@@ -246,12 +248,12 @@ describe('project schema invalidation mutations', () => {
   })
 
   it('invalidates schema runtime state after file upload', async () => {
-    const file = new File(['schema'], 'schema.archive.yaml')
-    Object.defineProperty(file, 'webkitRelativePath', {value: ''})
+    const file = makeFile('schema.archive.yaml')
     mockPut.mockResolvedValue({upload_id: 'upload-1'})
 
-    const mutation = useFileUpload('upload-1', 'raw/') as unknown as {
+    const mutation = useFileUpload('upload-1') as unknown as {
       mutationFn: (payload: {
+        targetPath: string
         files: File[]
         overwriteIfExists?: boolean
       }) => Promise<unknown>
@@ -259,7 +261,11 @@ describe('project schema invalidation mutations', () => {
     }
 
     await expect(
-      mutation.mutationFn({files: [file], overwriteIfExists: true}),
+      mutation.mutationFn({
+        targetPath: '',
+        files: [file],
+        overwriteIfExists: true,
+      }),
     ).resolves.toEqual({upload_id: 'upload-1'})
     expect(mockPut).toHaveBeenCalledWith(
       'uploads/upload-1/raw/',
@@ -407,8 +413,7 @@ describe('useCreateProject', () => {
   })
 
   it('creates the project and uploads files in a single POST when files are given', async () => {
-    const file = new File(['data'], 'measurement.txt')
-    Object.defineProperty(file, 'webkitRelativePath', {value: ''})
+    const file = makeFile('measurement.txt')
     const onUploadProgress = vi.fn()
     mockPost.mockResolvedValue({upload_id: 'upload-1'})
 
@@ -428,10 +433,7 @@ describe('useCreateProject', () => {
   })
 
   it('rejects when a directory is dropped', async () => {
-    const file = new File(['data'], 'measurement.txt')
-    Object.defineProperty(file, 'webkitRelativePath', {
-      value: 'folder/measurement.txt',
-    })
+    const file = makeFile('measurement.txt', 'folder/measurement.txt')
 
     const mutation =
       useCreateProject() as unknown as CreateProjectMutationTestShape
@@ -633,12 +635,12 @@ describe('project schema invalidation mutations', () => {
   })
 
   it('invalidates schema runtime state after file upload', async () => {
-    const file = new File(['schema'], 'schema.archive.yaml')
-    Object.defineProperty(file, 'webkitRelativePath', {value: ''})
+    const file = makeFile('schema.archive.yaml')
     mockPut.mockResolvedValue({upload_id: 'upload-1'})
 
-    const mutation = useFileUpload('upload-1', 'raw/') as unknown as {
+    const mutation = useFileUpload('upload-1') as unknown as {
       mutationFn: (payload: {
+        targetPath: string
         files: File[]
         overwriteIfExists?: boolean
       }) => Promise<unknown>
@@ -646,7 +648,11 @@ describe('project schema invalidation mutations', () => {
     }
 
     await expect(
-      mutation.mutationFn({files: [file], overwriteIfExists: true}),
+      mutation.mutationFn({
+        targetPath: '',
+        files: [file],
+        overwriteIfExists: true,
+      }),
     ).resolves.toEqual({upload_id: 'upload-1'})
     expect(mockPut).toHaveBeenCalledWith(
       'uploads/upload-1/raw/',
@@ -801,4 +807,188 @@ describe('useProjectOwnership', () => {
       })
     },
   )
+})
+
+describe('useFileUpload', () => {
+  type FileUploadMutationTestShape = {
+    retry: (failureCount: number, error: unknown) => boolean
+    mutationFn: (payload: {
+      targetPath: string
+      files: File[]
+      onUploadProgress?: (event: {loaded: number; total?: number}) => void
+      overwriteIfExists?: boolean
+      projectId?: string
+      skipInvalidation?: boolean
+      triggerProcessing?: boolean
+      autoDecompress?: boolean
+    }) => Promise<unknown>
+    onSuccess?: (
+      data: unknown,
+      variables: {projectId?: string; skipInvalidation?: boolean},
+    ) => void
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  describe('retry', () => {
+    it('retries up to 10 times on a 400 "blocked by another process" error', () => {
+      const mutation = useFileUpload(
+        'upload-1',
+      ) as unknown as FileUploadMutationTestShape
+      const error = new ApiError(
+        'The upload is currently blocked by another process.',
+        400,
+      )
+
+      expect(mutation.retry(0, error)).toBe(true)
+      expect(mutation.retry(9, error)).toBe(true)
+      expect(mutation.retry(10, error)).toBe(false)
+    })
+
+    it('does not retry on other 400 errors', () => {
+      const mutation = useFileUpload(
+        'upload-1',
+      ) as unknown as FileUploadMutationTestShape
+      const error = new ApiError('Bad request', 400)
+
+      expect(mutation.retry(0, error)).toBe(false)
+    })
+  })
+
+  describe('mutationFn', () => {
+    it.each([
+      {label: 'Chrome ./ prefix', relativePath: './dirA/a.txt'},
+      {label: 'Firefox / prefix', relativePath: '/dirA/a.txt'},
+    ])(
+      'rejects a directory file via relativePath ($label)',
+      async ({relativePath}) => {
+        const file = makeFile('a.txt', relativePath)
+
+        const mutation = useFileUpload(
+          'upload-1',
+        ) as unknown as FileUploadMutationTestShape
+
+        expect(() =>
+          mutation.mutationFn({targetPath: '', files: [file]}),
+        ).toThrow('Uploading directories is not allowed.')
+        expect(mockPut).not.toHaveBeenCalled()
+      },
+    )
+
+    it.each([
+      {label: 'Chrome ./ prefix', relativePath: './a.txt'},
+      {label: 'Firefox / prefix', relativePath: '/a.txt'},
+    ])(
+      'accepts a root-level file via relativePath ($label)',
+      async ({relativePath}) => {
+        const file = makeFile('a.txt', relativePath)
+        mockPut.mockResolvedValue({})
+
+        const mutation = useFileUpload(
+          'upload-1',
+        ) as unknown as FileUploadMutationTestShape
+
+        await expect(
+          mutation.mutationFn({targetPath: '', files: [file]}),
+        ).resolves.toBeDefined()
+        expect(mockPut).toHaveBeenCalledOnce()
+      },
+    )
+
+    it('appends all files to FormData', async () => {
+      const fileA = makeFile('a.txt')
+      const fileB = makeFile('b.txt')
+      mockPut.mockResolvedValue({})
+
+      const mutation = useFileUpload(
+        'upload-1',
+      ) as unknown as FileUploadMutationTestShape
+
+      await mutation.mutationFn({targetPath: 'subdir', files: [fileA, fileB]})
+
+      const formData = mockPut.mock.calls[0][1] as FormData
+      expect(formData.getAll('file')).toEqual([fileA, fileB])
+    })
+
+    it('passes onUploadProgress, triggerProcessing, autoDecompress to PUT', async () => {
+      const file = makeFile('a.txt')
+      mockPut.mockResolvedValue({})
+      const onUploadProgress = vi.fn()
+
+      const mutation = useFileUpload(
+        'upload-1',
+      ) as unknown as FileUploadMutationTestShape
+
+      await mutation.mutationFn({
+        targetPath: 'subdir',
+        files: [file],
+        triggerProcessing: true,
+        autoDecompress: false,
+        onUploadProgress,
+      })
+
+      expect(mockPut).toHaveBeenCalledWith(
+        'uploads/upload-1/raw/subdir',
+        expect.any(FormData),
+        {onUploadProgress},
+        {
+          overwrite_if_exists: undefined,
+          trigger_processing: true,
+          auto_decompress: false,
+        },
+      )
+    })
+
+    it('overrides the project id in the URL when params.projectId is given', async () => {
+      const file = makeFile('a.txt')
+      mockPut.mockResolvedValue({})
+
+      const mutation = useFileUpload(
+        'default-project',
+      ) as unknown as FileUploadMutationTestShape
+
+      await mutation.mutationFn({
+        targetPath: '',
+        files: [file],
+        projectId: 'override-project',
+      })
+
+      expect(mockPut).toHaveBeenCalledWith(
+        'uploads/override-project/raw/',
+        expect.any(FormData),
+        expect.any(Object),
+        expect.any(Object),
+      )
+    })
+  })
+
+  describe('onSuccess', () => {
+    it('skips cache invalidation when skipInvalidation is true', () => {
+      const mutation = useFileUpload(
+        'upload-1',
+      ) as unknown as FileUploadMutationTestShape
+
+      mutation.onSuccess?.(undefined, {skipInvalidation: true})
+
+      expect(mockInvalidateQueries).not.toHaveBeenCalled()
+      expect(mockInvalidateSchemaRuntimeForUpload).not.toHaveBeenCalled()
+    })
+
+    it('uses the param projectId for invalidation when provided', () => {
+      const mutation = useFileUpload(
+        'default-project',
+      ) as unknown as FileUploadMutationTestShape
+
+      mutation.onSuccess?.(undefined, {projectId: 'override-project'})
+
+      expect(mockInvalidateSchemaRuntimeForUpload).toHaveBeenCalledWith(
+        'override-project',
+      )
+      expect(mockInvalidateQueries).toHaveBeenCalledWith({
+        queryKey: ['project', 'override-project'],
+      })
+    })
+  })
 })

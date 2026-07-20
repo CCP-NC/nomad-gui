@@ -18,7 +18,9 @@ import {
   PersonalAccessTokenMutationResponse,
 } from '../models/patModels'
 import {invalidateSchemaRuntimeForUpload} from '../utils/schemaPackages'
+import {getRelativePath} from '../utils/utils'
 import {RequestBody} from './ApiContext'
+import {ApiError} from './ApiProvider'
 import {queryKeys} from './queryKeys'
 import useApi from './useApi'
 
@@ -43,7 +45,7 @@ export function useProjectProcess(projectId: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: () => api!.post(`/uploads/${projectId}/action/process`),
+    mutationFn: () => api.post(`/uploads/${projectId}/action/process`),
     onSuccess: () => {
       invalidateUploadSchemaState(queryClient, projectId)
       queryClient.invalidateQueries({
@@ -77,6 +79,8 @@ export type UploadProgressEvent = {
 }
 
 type FileUploadMutationParams = {
+  // `raw/` in targetPath will be interpreted as a directory
+  targetPath: string
   files: FileList | File[]
   onUploadProgress?: (progressEvent: UploadProgressEvent) => void
   overwriteIfExists?: boolean
@@ -85,42 +89,69 @@ type FileUploadMutationParams = {
    * just before uploading and its id isn't known at render time.
    */
   projectId?: string
+  skipInvalidation?: boolean
+  triggerProcessing?: boolean
+  autoDecompress?: boolean
 }
 
 /**
  * Hook for uploading files to a project.
  */
-export function useFileUpload(defaultProjectId: string, rawFileUrl: string) {
+export function useFileUpload(defaultProjectId: string) {
   const api = useApi()
   const queryClient = useQueryClient()
 
   return useMutation({
+    retry: (failureCount, error) => {
+      if (error instanceof ApiError) {
+        if (
+          error.statusCode === 400 &&
+          error.message.includes(
+            'The upload is currently blocked by another process.',
+          )
+        )
+          return failureCount < 10
+      }
+      return false
+    },
     mutationFn: ({
+      targetPath,
       files,
       onUploadProgress,
       overwriteIfExists,
       projectId = defaultProjectId,
+      triggerProcessing,
+      autoDecompress,
     }: FileUploadMutationParams) => {
       const formData = new FormData()
       Array.from(files).forEach((file) => {
-        if (file.webkitRelativePath.includes('/'))
+        if (getRelativePath(file).includes('/'))
           throw Error('Uploading directories is not allowed.')
         formData.append('file', file)
       })
 
       return api.put(
-        `uploads/${projectId}/${rawFileUrl}`,
+        `uploads/${projectId}/raw/${targetPath}`,
         formData,
         {
           onUploadProgress,
         },
         {
           overwrite_if_exists: overwriteIfExists,
+          trigger_processing: triggerProcessing,
+          auto_decompress: autoDecompress,
         },
       )
     },
-    onSuccess: (_data, variables: FileUploadMutationParams) => {
-      const projectId = variables?.projectId ?? defaultProjectId
+    onSuccess: (
+      _data,
+      {
+        skipInvalidation = false,
+        projectId = defaultProjectId,
+      }: FileUploadMutationParams = {} as FileUploadMutationParams,
+    ) => {
+      if (skipInvalidation) return
+
       invalidateUploadSchemaState(queryClient, projectId)
       queryClient.invalidateQueries({
         queryKey: queryKeys.project.detail(projectId),
@@ -664,12 +695,15 @@ export function useCreateNewFolder(projectId: string) {
   const {showError} = useSnackbar()
 
   return useMutation({
-    mutationFn: ({
+    mutationFn: async ({
       targetPath,
       folderName,
+      ignoreIfExists,
     }: {
       targetPath: string
       folderName: string
+      ignoreIfExists?: boolean
+      skipInvalidation?: boolean
     }) => {
       let fullPath = targetPath
       if (fullPath.startsWith('raw/')) {
@@ -679,16 +713,29 @@ export function useCreateNewFolder(projectId: string) {
         fullPath += '/'
       }
       fullPath += encodeURI(folderName.trim())
-      return api.post(`uploads/${projectId}/raw-create-dir/${fullPath}`)
+
+      try {
+        return await api.post(`uploads/${projectId}/raw-create-dir/${fullPath}`)
+      } catch (error) {
+        if (
+          ignoreIfExists &&
+          error instanceof ApiError &&
+          error.statusCode === 400 &&
+          error.message.includes('already exists')
+        ) {
+          return
+        }
+        throw error
+      }
     },
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
+      if (variables.skipInvalidation) return
+
       queryClient.invalidateQueries({
         queryKey: queryKeys.project.detail(projectId),
       })
     },
-    onError: (error) => {
-      showError(error)
-    },
+    onError: showError,
   })
 }
 export function useRenameFile(projectId: string) {
@@ -763,7 +810,7 @@ export function useCreateProject() {
 
       const formData = new FormData()
       files.forEach((file) => {
-        if (file.webkitRelativePath.includes('/'))
+        if (getRelativePath(file).includes('/'))
           throw Error('Uploading directories is not allowed.')
         formData.append('file', file)
       })

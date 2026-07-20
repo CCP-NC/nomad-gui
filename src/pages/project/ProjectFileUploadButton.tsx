@@ -37,20 +37,20 @@ const VisuallyHiddenInput = styled('input')({
 
 interface ProjectFileUploadButtonProps extends ButtonGroupProps {
   projectId: string
-  rawFileUrl: string
+  targetPath: string
   disabled?: boolean
   onSuccess?: () => void
 }
 
 export default function ProjectFileUploadButton({
   projectId,
-  rawFileUrl,
+  targetPath,
   disabled,
   onSuccess,
   ...buttonProps
 }: ProjectFileUploadButtonProps) {
   const apiBaseUrl = (ENV.API_URL || '').replace(/\/+$/, '')
-  const uploadEndpoint = `${apiBaseUrl}/uploads/${projectId}/${rawFileUrl.replace(
+  const uploadEndpoint = `${apiBaseUrl}/uploads/${projectId}/raw/${targetPath.replace(
     /^\/+/,
     '',
   )}`
@@ -60,18 +60,18 @@ export default function ProjectFileUploadButton({
   -F "file=@<local_file>" \\
   "${uploadEndpoint}"`
 
-  const [uploadProgress, setUploadProgress] = useState<number | null>(null)
+  const [batchProgress, setUploadProgress] = useState<number | null>(null)
   const [pendingFiles, setPendingFiles] = useState<FileList | File[] | null>(
     null,
   )
-  const [overwriteFileName, setOverwriteFileName] = useState<string | null>(
+  const [overwriteFileNames, setOverwriteFileNames] = useState<string[] | null>(
     null,
   )
   const [isUploadViaApiDialogOpen, setIsUploadViaApiDialogOpen] =
     useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const {showSnackbar} = useSnackbar()
-  const {mutateAsync: uploadFiles} = useFileUpload(projectId, rawFileUrl)
+  const {mutateAsync: uploadFiles} = useFileUpload(projectId)
 
   const handleFileUpload = async (
     files: FileList | File[] | null,
@@ -81,6 +81,7 @@ export default function ProjectFileUploadButton({
     setUploadProgress(0)
     try {
       await uploadFiles({
+        targetPath,
         files,
         overwriteIfExists: overwrite,
         onUploadProgress: (progressEvent) => {
@@ -91,11 +92,11 @@ export default function ProjectFileUploadButton({
       onSuccess?.()
       setUploadProgress(100)
       setPendingFiles(null)
-      setOverwriteFileName(null)
+      setOverwriteFileNames(null)
     } catch (error) {
       if (isOverwriteConflictError(error)) {
         setPendingFiles(files)
-        setOverwriteFileName(Array.from(files)[0]?.name || '')
+        setOverwriteFileNames(Array.from(files).map((f) => f.name))
       } else {
         showSnackbar((error as Error).message, {variant: 'error'})
       }
@@ -127,14 +128,14 @@ export default function ProjectFileUploadButton({
   return (
     <>
       <UploadDialog
-        progress={uploadProgress}
-        overwriteFileName={overwriteFileName}
+        batchProgress={batchProgress}
+        overwriteFileNames={overwriteFileNames}
         onConfirmOverwrite={() =>
           pendingFiles && void handleFileUpload(pendingFiles, true)
         }
         onCancelOverwrite={() => {
           setPendingFiles(null)
-          setOverwriteFileName(null)
+          setOverwriteFileNames(null)
         }}
       />
       <SplitButton

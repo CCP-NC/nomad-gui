@@ -55,6 +55,34 @@ export function formatRelativeDate(date?: Date) {
   return formatRelative(date, new Date())
 }
 
+/**
+ * Returns a File object with non-standard `relativePath` property
+ */
+export function makeFile(
+  name: string,
+  relativePath: string = name,
+  contents: string = `contents of ${name}`,
+): File {
+  const file = new File([contents], name)
+  Object.defineProperty(file, 'relativePath', {value: relativePath})
+  return file
+}
+
+/**
+ * Returns the relative path of a File, stripping any leading `./` or `/`.
+ *
+ * Falls back to the standard `webkitRelativePath` property but prefers the
+ * non-standard `relativePath` extension, which is more reliable for mixed
+ * file/directory drops in Chrome.
+ */
+export function getRelativePath(file: File): string {
+  // The "standard" webkitRelativePath does not work reliably in Chrome for mixed files/dirs.
+  // Using non-standard relativePath, which prepends / in Firefox and ./ in Chrome.
+  // @ts-expect-error relativePath is a non-standard browser extension to File
+  const rawPath: string = file.relativePath
+  return rawPath.replace(/^\.?\//, '')
+}
+
 /* Converts an integer to a string with SI prefix appended */
 export function approxInteger(num?: number): string | undefined {
   if (num === undefined) return undefined

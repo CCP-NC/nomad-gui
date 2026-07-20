@@ -35,9 +35,9 @@ vi.mock('@tanstack/react-router', async () => ({
 
 const mockUploadFiles = vi.fn().mockResolvedValue({})
 vi.mock('../../../api/mutations', () => ({
-  useFileUpload: (projectId: string, rawFileUrl: string) => ({
-    mutateAsync: (args: unknown) =>
-      mockUploadFiles(projectId, rawFileUrl, args),
+  useFileUpload: (projectId: string) => ({
+    mutateAsync: (args: {targetPath: string; [key: string]: unknown}) =>
+      mockUploadFiles(projectId, `raw/${args.targetPath}`, args),
   }),
 }))
 

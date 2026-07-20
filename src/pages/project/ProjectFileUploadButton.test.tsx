@@ -39,7 +39,7 @@ const setup = async () => {
   render(
     <ProjectFileUploadButton
       projectId='dz9DBFZ9QPKZiSAfTXIRXg'
-      rawFileUrl='raw/'
+      targetPath=''
       onSuccess={vi.fn()}
     />,
   )

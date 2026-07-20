@@ -17,7 +17,7 @@ import {MRT_TableInstance} from 'material-react-table'
 import {useCallback, useMemo, useState} from 'react'
 import {useDropzone} from 'react-dropzone'
 
-import {useFileUpload} from '../../api/mutations'
+import {useCreateNewFolder, useFileUpload} from '../../api/mutations'
 import {useIsApiLoading} from '../../api/useApi'
 import {
   CloudDownloadIcon,
@@ -27,7 +27,7 @@ import {
 } from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
 import {PageActions} from '../../components/page/PageActions'
-import {getRawFileUrl} from '../../components/routing/utils'
+import {encodeURIPath} from '../../components/routing/utils'
 import {ColumnDef} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
 import DropZone from '../../components/upload/DropZone'
@@ -35,7 +35,7 @@ import UploadDialog from '../../components/upload/UploadDialog'
 import {isOverwriteConflictError} from '../../components/upload/uploadErrors'
 import {DirectoryResponse, FileResponse} from '../../models/graphResponseModels'
 import {ENV} from '../../utils/env'
-import {approxInteger} from '../../utils/utils'
+import {approxInteger, getRelativePath} from '../../utils/utils'
 import {DirectoryResponseWithName, FileResponseWithName} from './ProjectFiles'
 import ProjectFilesDeleteDialog, {
   ProjectFileRow,
@@ -72,6 +72,34 @@ function MoveAction() {
   )
 }
 
+/**
+ * Groups files by their parent directory path.
+ *
+ * Each key in the returned map is the directory path of the files it contains,
+ * relative to `basePath`. Files at the root level are grouped under the empty
+ * string key `''`.
+ *
+ * @param files - The files to group, typically from a drop or input event.
+ * @param basePath - Optional prefix prepended to each directory path (e.g. the
+ *   current upload target path).
+ */
+function groupFilesByDir(files: FileList | File[], basePath: string = '') {
+  const filesByDir = new Map<string, File[]>()
+  Array.from(files).forEach((file) => {
+    const relPath = getRelativePath(file)
+    const sepIndex = relPath.lastIndexOf('/')
+    const dirPath = [basePath, relPath.substring(0, sepIndex)]
+      .filter(Boolean)
+      .join('/')
+
+    const group = filesByDir.get(dirPath) ?? []
+    group.push(file)
+    filesByDir.set(dirPath, group)
+  })
+
+  return filesByDir
+}
+
 export default function ProjectFilesTable({
   projectId,
   data,
@@ -94,53 +122,114 @@ export default function ProjectFilesTable({
       ? `/projects/${projectId}/files/${path.split('/').slice(0, -1).join('/')}`
       : undefined
   const {isPage, entity, navigateToEntry} = useSelect()
-  const rawFileUrl = getRawFileUrl(path)
-  const [uploadProgress, setUploadProgress] = useState<number | null>(null)
+  const encodedPath = encodeURIPath(path)
+  const [batchProgress, setBatchProgress] = useState<number | null>(null)
+  const [dirProgress, setDirProgress] = useState<number | null>(null)
   const [pendingFiles, setPendingFiles] = useState<FileList | File[] | null>(
     null,
   )
-  const [overwriteFileName, setOverwriteFileName] = useState<string | null>(
+  const [overwriteFileNames, setOverwriteFileNames] = useState<string[] | null>(
     null,
   )
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
-  const {mutateAsync: uploadFiles} = useFileUpload(projectId, rawFileUrl)
+  const {mutateAsync: mutateFileUpload} = useFileUpload(projectId)
+  const {mutateAsync: mutateCreateNewFolder} = useCreateNewFolder(projectId)
 
-  const handleFileUpload = useCallback(
-    async (files: FileList | File[] | null, overwrite = false) => {
+  const createDirs = useCallback(
+    (dirs: string[]) => {
+      const leafDirs = dirs.filter(
+        (dir) => !dirs.some((other) => other.startsWith(dir + '/')),
+      )
+      const lastIndex = leafDirs.length - 1
+      return Promise.all(
+        leafDirs.map((dir, index) => {
+          const sepIndex = dir.lastIndexOf('/')
+          const targetPath = sepIndex > -1 ? dir.slice(0, sepIndex) : ''
+          const folderName = sepIndex > -1 ? dir.slice(sepIndex + 1) : dir
+          return mutateCreateNewFolder({
+            targetPath,
+            folderName,
+            ignoreIfExists: true,
+            skipInvalidation: index != lastIndex,
+          })
+        }),
+      )
+    },
+    [mutateCreateNewFolder],
+  )
+
+  const uploadFiles = useCallback(
+    async ({
+      files,
+      overwriteIfExists = false,
+      skipCreateDirs = false,
+    }: {
+      files: FileList | File[] | null
+      overwriteIfExists?: boolean
+      skipCreateDirs?: boolean
+    }) => {
       if (!files) throw Error('No files found for file upload.')
-      setUploadProgress(0)
+
+      const filesByDir = groupFilesByDir(files, encodedPath)
+      if (!skipCreateDirs)
+        await createDirs([...filesByDir.keys()].filter(Boolean))
+
+      const totalDirs = filesByDir.size
+      if (totalDirs > 1) setBatchProgress(0)
+      let completedDirs = 0
+
+      const entries = [...filesByDir.entries()]
+      let failedIndex = 0
+
       try {
-        await uploadFiles({
-          files,
-          overwriteIfExists: overwrite,
-          onUploadProgress: (progressEvent) => {
-            if (!progressEvent.total) return
-            setUploadProgress(
-              (progressEvent.loaded * 100) / progressEvent.total,
-            )
-          },
-        })
-        setUploadProgress(100)
+        for (let i = 0; i < entries.length; i++) {
+          failedIndex = i
+          const isLastBatch = i + 1 == entries.length
+          setDirProgress(0)
+
+          const [dir, dirFiles] = entries[i]
+          const flatFiles = dirFiles.map(
+            (f) => new File([f], f.name, {type: f.type}),
+          )
+          await mutateFileUpload({
+            targetPath: dir,
+            files: flatFiles,
+            overwriteIfExists,
+            onUploadProgress: (progressEvent) => {
+              if (!progressEvent.total) return
+              setDirProgress((progressEvent.loaded * 100) / progressEvent.total)
+            },
+            triggerProcessing: isLastBatch,
+            skipInvalidation: !isLastBatch,
+            autoDecompress: dir === '',
+          })
+
+          completedDirs++
+          if (totalDirs > 1) setBatchProgress((completedDirs / totalDirs) * 100)
+        }
         setPendingFiles(null)
-        setOverwriteFileName(null)
+        setOverwriteFileNames(null)
       } catch (error) {
         if (isOverwriteConflictError(error)) {
-          setPendingFiles(files)
-          setOverwriteFileName(Array.from(files)[0]?.name || '')
+          const remainingFiles = entries
+            .slice(failedIndex)
+            .flatMap(([, dirFiles]) => dirFiles)
+          setPendingFiles(remainingFiles)
+          setOverwriteFileNames(Array.from(remainingFiles).map((f) => f?.name))
           return
         }
         throw error
       } finally {
-        setUploadProgress(null)
+        setBatchProgress(null)
       }
     },
-    [uploadFiles],
+    [createDirs, mutateFileUpload, encodedPath],
   )
 
   async function handleDrop(files: FileList | File[] | null) {
     try {
-      await handleFileUpload(files)
+      await uploadFiles({files})
     } catch (error) {
       setErrorMessage((error as Error).message)
     }
@@ -151,21 +240,17 @@ export default function ProjectFilesTable({
     noClick: true,
     noKeyboard: true,
   })
+
   const handleDownload = useCallback(
     async (row: ProjectFileRow) => {
       const isFile = row.m_is === 'File'
       const shouldCompress = (!isFile).toString()
-
-      // Raw file url can sometimes have a trailing /
-      const filePath =
-        rawFileUrl === 'raw/'
-          ? `${rawFileUrl}${row.name}`
-          : `${rawFileUrl}/${row.name}`
+      const filePath = `${encodedPath}/${row.name}`
 
       const downloadPath = `${ENV.API_URL}/uploads/${projectId}/${filePath}?compress=${shouldCompress}`
       window.location.assign(downloadPath)
     },
-    [rawFileUrl, projectId],
+    [encodedPath, projectId],
   )
 
   const tableData = useMemo(() => {
@@ -294,11 +379,7 @@ export default function ProjectFilesTable({
       ) => {
         const isFile = row.m_is === 'File'
         const shouldCompress = (!isFile).toString()
-        // Raw file url can sometimes have a trailing /
-        const filePath =
-          rawFileUrl === 'raw/'
-            ? `${rawFileUrl}${row.name}`
-            : `${rawFileUrl}/${row.name}`
+        const filePath = `${encodedPath}/${row.name}`
 
         const downloadPath = `${ENV.API_URL}/uploads/${projectId}/${filePath}?compress=${shouldCompress}`
         window.location.assign(downloadPath)
@@ -330,7 +411,7 @@ export default function ProjectFilesTable({
         </>
       )
     },
-    [rawFileUrl, projectId],
+    [encodedPath, projectId],
   )
 
   const isDisabledRow = useCallback(
@@ -354,14 +435,21 @@ export default function ProjectFilesTable({
         />
       )}
       <UploadDialog
-        progress={uploadProgress}
-        overwriteFileName={overwriteFileName}
-        onConfirmOverwrite={() =>
-          pendingFiles && void handleFileUpload(pendingFiles, true)
-        }
+        batchProgress={batchProgress}
+        dirProgress={dirProgress}
+        overwriteFileNames={overwriteFileNames}
+        onConfirmOverwrite={() => {
+          if (!pendingFiles) return
+          setOverwriteFileNames(null)
+          return void uploadFiles({
+            files: pendingFiles,
+            overwriteIfExists: true,
+            skipCreateDirs: true,
+          })
+        }}
         onCancelOverwrite={() => {
           setPendingFiles(null)
-          setOverwriteFileName(null)
+          setOverwriteFileNames(null)
         }}
       />
       <ProjectFilesDeleteDialog

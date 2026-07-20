@@ -26,7 +26,7 @@ import {
 } from '../../components/page/constants'
 import useFilesTree from '../../components/page/useFilesTree'
 import {useNewFolderDialog} from '../../components/project/useNewFolderDialog'
-import {getRawFileUrl} from '../../components/routing/utils'
+import {encodeURIPath, getRawFileUrl} from '../../components/routing/utils'
 import useAuth from '../../hooks/useAuth'
 import {useUserGroups} from '../../hooks/useUserGroups'
 import {FileResponse, MIs1, Size1} from '../../models/graphResponseModels'
@@ -59,10 +59,10 @@ export function ProjectFilePreview({
   file,
   sx = {},
 }: ProjectFilePreviewProps) {
-  const rawFileUrl = getRawFileUrl(path)
+  const encodedPath = encodeURIPath(path)
   const relativeFileUrl = file
-    ? `/uploads/${projectId}/${rawFileUrl}${rawFileUrl.endsWith('/') ? '' : '/'}${encodeURIComponent(file)}`
-    : `/uploads/${projectId}/${rawFileUrl}`
+    ? `/uploads/${projectId}/raw/${encodedPath}${encodedPath.endsWith('/') ? '' : '/'}${encodeURIComponent(file)}`
+    : `/uploads/${projectId}/raw/${encodedPath}`
 
   return (
     <Paper sx={{padding: 2, ...sx}}>
@@ -172,7 +172,7 @@ function ProjectFilesInner() {
                           </Tooltip>
                           <ProjectFileUploadButton
                             projectId={projectId}
-                            rawFileUrl={rawFileUrl}
+                            targetPath={rawFileUrl}
                             disabled={!canWrite}
                             onSuccess={() =>
                               loadFolderChildren(path, undefined, true)
@@ -213,7 +213,7 @@ function ProjectFilesInner() {
                       {entityType !== 'file' && (
                         <ProjectFileUploadButton
                           projectId={projectId}
-                          rawFileUrl={rawFileUrl}
+                          targetPath={rawFileUrl}
                           disabled={!canWrite}
                           onSuccess={() =>
                             loadFolderChildren(path, undefined, true)

@@ -11,7 +11,7 @@ import {FileSelectOptions} from '../../navigation/useSelect'
 import PageDrawer from '../../page/PageDrawer'
 import SelectFileFromProjectDialog from '../../project/SelectFileFromProjectDialog'
 import OpenFullPageLink from '../../routing/OpenFullPageLink'
-import {getRawFileUrl} from '../../routing/utils'
+import {encodeURIPath, getRawFileUrl} from '../../routing/utils'
 import {useSnackbar} from '../../snackbar/useSnackbar'
 import DropZone from '../../upload/DropZone'
 import UploadDialog from '../../upload/UploadDialog'
@@ -41,7 +41,7 @@ export default function FileReference({
   const {showSnackbar} = useSnackbar()
   const fullWidth = resolvedReferenceProps.fullWidth ?? true
 
-  const [uploadProgress, setUploadProgress] = useState<number | null>(null)
+  const [batchProgress, setUploadProgress] = useState<number | null>(null)
   const [pendingFiles, setPendingFiles] = useState<File[] | null>(null)
   const [showOverwriteDialog, setShowOverwriteDialog] = useState(false)
 
@@ -59,9 +59,9 @@ export default function FileReference({
 
   const mainfilePath = index?.entry?.mainfile_path
   const mainfileDir = mainfilePath?.split('/').slice(0, -1).join('/') || ''
-  const uploadUrl = getRawFileUrl(mainfileDir)
+  const targetPath = encodeURIPath(mainfileDir)
 
-  const {mutateAsync: uploadFiles} = useFileUpload(projectId || '', uploadUrl)
+  const {mutateAsync: uploadFiles} = useFileUpload(projectId || '')
 
   const handleUpload = useCallback(
     async (files: File[], overwrite = false) => {
@@ -71,6 +71,7 @@ export default function FileReference({
       setUploadProgress(0)
       try {
         await uploadFiles({
+          targetPath: targetPath,
           files: [file],
           overwriteIfExists: overwrite,
           onUploadProgress: (progressEvent) => {
@@ -95,7 +96,7 @@ export default function FileReference({
         setUploadProgress(null)
       }
     },
-    [projectId, uploadFiles, resolvedReferenceProps, showSnackbar],
+    [projectId, uploadFiles, resolvedReferenceProps, showSnackbar, targetPath],
   )
 
   const handleDrop = useCallback(
@@ -160,7 +161,7 @@ export default function FileReference({
       isDragActive={isDragActive}
       sx={{width: fullWidth ? '100%' : 'auto'}}
     >
-      {uploadProgress !== null && (
+      {batchProgress !== null && (
         <Box
           sx={{
             position: 'absolute',
@@ -176,7 +177,7 @@ export default function FileReference({
             pointerEvents: 'none',
           }}
         >
-          <CircularProgress variant='determinate' value={uploadProgress} />
+          <CircularProgress variant='determinate' value={batchProgress} />
         </Box>
       )}
       <Reference
@@ -217,9 +218,9 @@ export default function FileReference({
         )}
       </PageDrawer>
       <UploadDialog
-        progress={uploadProgress}
-        overwriteFileName={
-          showOverwriteDialog ? pendingFiles?.[0]?.name || '' : null
+        batchProgress={batchProgress ?? null}
+        overwriteFileNames={
+          showOverwriteDialog ? pendingFiles?.map((f) => f.name) : null
         }
         onConfirmOverwrite={() =>
           pendingFiles && void handleUpload(pendingFiles, true)
