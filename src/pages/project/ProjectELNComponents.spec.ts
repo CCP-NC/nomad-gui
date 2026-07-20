@@ -5,10 +5,9 @@ import {ProjectsRestApi} from '../../utils/e2e.helper'
 
 let user1Api: ProjectsRestApi
 let projectIdToCleanup: string | undefined
-
-function projectIdFromUrl(url: string) {
-  return new URL(url).pathname.match(/\/projects\/([^/]+)/)?.[1]
-}
+let entryIdToUse: string | undefined
+const elnMirageMDef =
+  'nomad_eln_mirage.schema_packages.eln_mirage.ELNMirage'
 
 function fieldCombobox(page: Page, label: string): Locator {
   return page
@@ -50,64 +49,61 @@ async function saveArchiveChanges(page: Page) {
   await saveResponse
 }
 
-test.beforeEach(async ({page, playwright}) => {
+test.beforeEach(async () => {
   test.setTimeout(120000)
-  projectIdToCleanup = undefined
-  user1Api = await ProjectsRestApi.build(playwright.request, 'user1')
-
-  await page.goto('/')
-  await page.getByRole('button', {name: 'Skip tour'}).click()
-})
-
-test.afterEach(async ({page: _page}, testInfo) => {
-  void _page
-  try {
-    if (projectIdToCleanup) {
-      await user1Api.deleteById(projectIdToCleanup, {timeout: 20000})
-    }
-  } catch (error) {
-    testInfo.annotations.push({
-      type: 'cleanup',
-      description: error instanceof Error ? error.message : String(error),
-    })
-  } finally {
-    await user1Api.dispose()
-  }
 })
 
 test.describe(() => {
   test.use({storageState: users['user1'].authFile})
 
+  test.beforeAll(async ({playwright}) => {
+    user1Api = await ProjectsRestApi.build(playwright.request, 'user1')
+    // The backend limits the number of unpublished uploads. Clear stale
+    // projects once, then reuse one project for all component cases instead of
+    // creating and deleting one upload per test.
+    await user1Api.deleteAll({timeout: 60_000})
+    const project = await user1Api.create({
+      upload_name: `e2e-eln-${Date.now()}`,
+    })
+    if (!project.upload_id) {
+      throw new Error('Creating the ELN component test project returned no id')
+    }
+    projectIdToCleanup = project.upload_id
+    await user1Api.waitForProcessing(projectIdToCleanup)
+    // Each case edits a different quantity. Reusing the baseline entry avoids
+    // waiting for entry processing in every beforeEach; cases still verify
+    // their own save and reload persistence.
+    entryIdToUse = await user1Api.createEntry(
+      projectIdToCleanup,
+      `mirage_${Date.now()}`,
+      elnMirageMDef,
+    )
+  })
+
+  test.afterAll(async ({playwright}, testInfo) => {
+    void playwright
+    try {
+      if (projectIdToCleanup) {
+        await user1Api.deleteById(projectIdToCleanup, {timeout: 60_000})
+      }
+    } catch (error) {
+      testInfo.annotations.push({
+        type: 'cleanup',
+        description: error instanceof Error ? error.message : String(error),
+      })
+    } finally {
+      await user1Api.dispose()
+    }
+  })
+
   test.beforeEach(async ({page}) => {
-    // Create new project, entry ELNMirage
-    await page.getByRole('link', {name: 'Projects'}).click()
-    await page.getByRole('button', {name: 'New Project'}).click()
-    await page.waitForURL(/\/projects\/[^/]+/, {timeout: 30000}).catch(() => {})
-    projectIdToCleanup = projectIdFromUrl(page.url())
+    if (!projectIdToCleanup || !entryIdToUse) {
+      throw new Error('The ELN component test fixtures were not initialized')
+    }
 
-    await page.getByRole('button', {name: 'New Entry'}).click()
-
-    const dialog = page.getByRole('dialog')
-    await dialog.getByRole('textbox', {name: 'Search'}).fill('Mirage')
-
-    const table = dialog.getByRole('table')
-    // Selecting a schema advances directly to the filename step.
-    await table.getByRole('cell', {name: 'ELNMirage', exact: true}).click()
-    const filename = dialog.getByRole('textbox', {name: 'filename'})
-    await expect(filename).toBeVisible()
-    await filename.fill('mirage_1')
-    await dialog.getByRole('button', {name: 'Create'}).click()
-    await expect(page).toHaveURL(/\/projects\/[^/]+/)
-
-    // Check new preview is empty
-    await page.getByRole('checkbox', {name: 'Preview'}).click()
-    const data = page.getByRole('heading', {name: 'ELNMirage'})
-    await expect(data).toBeVisible()
-    const quantities = data.getByRole('heading', {name: 'Quantities'})
-    await expect(quantities).not.toBeVisible()
-    const subsections = data.getByRole('heading', {name: 'Subsections'})
-    await expect(subsections).not.toBeVisible()
-    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    await page.goto(
+      `/projects/${projectIdToCleanup}/entries/${entryIdToUse}/archive/data`,
+    )
   })
 
   test('Edit boolean quantity', async ({page}) => {

@@ -44,6 +44,17 @@ type ProjectEntry = {
   process_status?: string
 }
 
+class RestApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly body: string,
+  ) {
+    super(message)
+    this.name = 'RestApiError'
+  }
+}
+
 interface Credentials {
   username: string
   password: string
@@ -187,7 +198,14 @@ class BaseRestApi {
       throw new Error('API context is not initialized.')
     }
     const response = await this.apiContext.post(`${apiUrl}${subpath}`, options)
-    expect(response.ok()).toBeTruthy()
+    if (!response.ok()) {
+      const body = await response.text()
+      throw new RestApiError(
+        `POST ${subpath} failed with status ${response.status()}: ${body}`,
+        response.status(),
+        body,
+      )
+    }
     return await response.json()
   }
 
@@ -267,12 +285,67 @@ export class ProjectsRestApi extends BaseRestApi {
     return json.data ?? null
   }
 
-  async create(uploadEdit: projectEdit): Promise<ProjectProcData> {
-    const options = {
+  async waitForProcessing(
+    projectId: ProjectId,
+    options?: {timeout?: number},
+  ): Promise<void> {
+    await expect
+      .poll(
+        async () => {
+          const project = await this.getById(projectId)
+          return project?.process_running ?? true
+        },
+        {
+          timeout: options?.timeout ?? 60_000,
+          message: `Project ${projectId} did not finish processing`,
+        },
+      )
+      .toBe(false)
+  }
+
+  async create(
+    uploadEdit: projectEdit,
+    createOptions?: {timeout?: number},
+  ): Promise<ProjectProcData> {
+    const requestOptions = {
       params: uploadEdit as unknown as Params,
       headers: {'Content-Type': 'application/x-www-form-urlencoded'},
     }
-    return this.basePost(`/uploads`, options) as Promise<ProjectProcData>
+    const timeout = createOptions?.timeout ?? 60_000
+    const intervals = [1_000, 2_500, 5_000]
+    const deadline = Date.now() + timeout
+    let intervalIndex = 0
+    let lastError: unknown
+
+    while (Date.now() <= deadline) {
+      try {
+        return (await this.basePost(
+          `/uploads`,
+          requestOptions,
+        )) as ProjectProcData
+      } catch (error) {
+        const retryable =
+          error instanceof RestApiError &&
+          (error.status === 429 ||
+            (error.status === 400 &&
+              /unpublished uploads/i.test(error.body)))
+        if (!retryable) throw error
+        lastError = error
+      }
+
+      const interval = Math.min(
+        intervals[Math.min(intervalIndex, intervals.length - 1)],
+        Math.max(deadline - Date.now(), 0),
+      )
+      intervalIndex += 1
+      if (interval > 0) {
+        await new Promise((resolve) => setTimeout(resolve, interval))
+      }
+    }
+
+    throw lastError instanceof Error
+      ? lastError
+      : new Error('Timed out while creating a project')
   }
 
   async getEntries(projectId: ProjectId): Promise<ProjectEntry[]> {
@@ -289,6 +362,48 @@ export class ProjectsRestApi extends BaseRestApi {
     expect(response.ok()).toBeTruthy()
     const json = (await response.json()) as {data?: ProjectEntry[]}
     return json.data ?? []
+  }
+
+  async createEntry(
+    projectId: ProjectId,
+    filename: string,
+    mDef: string,
+  ): Promise<string> {
+    if (!this.apiContext) {
+      throw new Error('API context is not initialized.')
+    }
+
+    const response = await this.apiContext.put(
+      `${apiUrl}/uploads/${projectId}/raw/`,
+      {
+        data: {data: {m_def: mDef}},
+        params: {
+          file_name: `${filename}.archive.json`,
+          overwrite_if_exists: false,
+          wait_for_processing: true,
+        },
+      },
+    )
+    if (!response.ok()) {
+      const body = await response.text()
+      throw new RestApiError(
+        `PUT /uploads/${projectId}/raw/ failed with status ${response.status()}: ${body}`,
+        response.status(),
+        body,
+      )
+    }
+
+    const json = (await response.json()) as {
+      processing?: {
+        entry_id?: string
+        entry?: {entry_id?: string}
+      }
+    }
+    const entryId = json.processing?.entry_id || json.processing?.entry?.entry_id
+    if (!entryId) {
+      throw new Error(`Creating entry ${filename} returned no entry id`)
+    }
+    return entryId
   }
 
   async postBundle(bundle: BundleRequest): Promise<void> {
