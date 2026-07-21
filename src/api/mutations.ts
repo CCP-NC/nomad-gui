@@ -84,13 +84,13 @@ type FileUploadMutationParams = {
   files: FileList | File[]
   onUploadProgress?: (progressEvent: UploadProgressEvent) => void
   overwriteIfExists?: boolean
+  triggerProcessing?: boolean
   /**
    * Overrides the hook's projectId, for cases where the project is created
    * just before uploading and its id isn't known at render time.
    */
   projectId?: string
   skipInvalidation?: boolean
-  triggerProcessing?: boolean
   autoDecompress?: boolean
 }
 
@@ -130,8 +130,10 @@ export function useFileUpload(defaultProjectId: string) {
         formData.append('file', file)
       })
 
+      const query =
+        triggerProcessing === false ? '?trigger_processing=false' : ''
       return api.put(
-        `uploads/${projectId}/raw/${targetPath}`,
+        `uploads/${projectId}/raw/${targetPath}${query}`,
         formData,
         {
           onUploadProgress,
@@ -699,10 +701,12 @@ export function useCreateNewFolder(projectId: string) {
       targetPath,
       folderName,
       ignoreIfExists,
+      triggerProcessing = true,
     }: {
       targetPath: string
       folderName: string
       ignoreIfExists?: boolean
+      triggerProcessing?: boolean
       skipInvalidation?: boolean
     }) => {
       let fullPath = targetPath
@@ -713,9 +717,12 @@ export function useCreateNewFolder(projectId: string) {
         fullPath += '/'
       }
       fullPath += encodeURI(folderName.trim())
+      const query = triggerProcessing ? '' : '?trigger_processing=false'
 
       try {
-        return await api.post(`uploads/${projectId}/raw-create-dir/${fullPath}`)
+        return await api.post(
+          `uploads/${projectId}/raw-create-dir/${fullPath}${query}`,
+        )
       } catch (error) {
         if (
           ignoreIfExists &&
@@ -729,7 +736,7 @@ export function useCreateNewFolder(projectId: string) {
       }
     },
     onSuccess: (_, variables) => {
-      if (variables.skipInvalidation) return
+      if (variables?.skipInvalidation) return
 
       queryClient.invalidateQueries({
         queryKey: queryKeys.project.detail(projectId),
@@ -748,11 +755,13 @@ export function useRenameFile(projectId: string) {
       filePath,
       fileName,
       newFileName,
+      triggerProcessing = true,
       afterSuccess,
     }: {
       filePath: string
       fileName: string
       newFileName: string
+      triggerProcessing?: boolean
       afterSuccess: () => void
     }) => {
       const parentFolder = filePath?.includes('/')
@@ -767,6 +776,7 @@ export function useRenameFile(projectId: string) {
             copy_or_move: 'move',
             file_name: newFileName,
             copy_or_move_source_path: filePath,
+            trigger_processing: triggerProcessing,
           },
         )
         invalidateUploadSchemaState(queryClient, projectId)

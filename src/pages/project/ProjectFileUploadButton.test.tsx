@@ -3,6 +3,11 @@ import userEvent from '@testing-library/user-event'
 import React from 'react'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
+import {UserStorageProvider} from '../../components/userStorage/UserStorageProvider'
+import {
+  MockAuthProvider,
+  TEST_STORAGE_KEY,
+} from '../../components/userStorage/testUtils'
 import ProjectFileUploadButton from './ProjectFileUploadButton'
 
 const mockUploadFiles = vi.fn()
@@ -37,11 +42,15 @@ vi.mock('@tanstack/react-router', async () => {
 const setup = async () => {
   const user = userEvent.setup()
   render(
-    <ProjectFileUploadButton
-      projectId='dz9DBFZ9QPKZiSAfTXIRXg'
-      targetPath=''
-      onSuccess={vi.fn()}
-    />,
+    <MockAuthProvider>
+      <UserStorageProvider>
+        <ProjectFileUploadButton
+          projectId='dz9DBFZ9QPKZiSAfTXIRXg'
+          targetPath=''
+          onSuccess={vi.fn()}
+        />
+      </UserStorageProvider>
+    </MockAuthProvider>,
   )
 
   const buttons = screen.getAllByRole('button')
@@ -52,6 +61,7 @@ const setup = async () => {
 describe('ProjectFileUploadButton', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    localStorage.clear()
   })
 
   it('opens API dialog from dropdown and keeps primary action as Upload files', async () => {
@@ -107,5 +117,55 @@ describe('ProjectFileUploadButton', () => {
 
     await user.click(copyButtons[0])
     expect(mockShowSnackbar).not.toHaveBeenCalled()
+  })
+
+  it('passes triggerProcessing=false when auto reprocessing is explicitly disabled', async () => {
+    localStorage.setItem(
+      TEST_STORAGE_KEY,
+      JSON.stringify({
+        autoReprocessEnabled: false,
+      }),
+    )
+
+    const {user} = await setup()
+
+    await user.click(screen.getByRole('menuitem', {name: 'Upload files'}))
+
+    const input = document.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement
+    const file = new File(['schema'], 'schema.archive.yaml')
+    Object.defineProperty(file, 'webkitRelativePath', {value: ''})
+
+    await user.upload(input, file)
+
+    expect(mockUploadFiles).toHaveBeenCalledWith(
+      expect.objectContaining({triggerProcessing: false}),
+    )
+  })
+
+  it('passes triggerProcessing=true when auto reprocessing is enabled', async () => {
+    localStorage.setItem(
+      TEST_STORAGE_KEY,
+      JSON.stringify({
+        autoReprocessEnabled: true,
+      }),
+    )
+
+    const {user} = await setup()
+
+    await user.click(screen.getByRole('menuitem', {name: 'Upload files'}))
+
+    const input = document.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement
+    const file = new File(['schema'], 'schema.archive.yaml')
+    Object.defineProperty(file, 'webkitRelativePath', {value: ''})
+
+    await user.upload(input, file)
+
+    expect(mockUploadFiles).toHaveBeenCalledWith(
+      expect.objectContaining({triggerProcessing: true}),
+    )
   })
 })

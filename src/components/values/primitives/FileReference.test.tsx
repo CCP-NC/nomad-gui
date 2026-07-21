@@ -41,6 +41,10 @@ vi.mock('../../../api/mutations', () => ({
   }),
 }))
 
+vi.mock('../../project/useProjectAutoReprocess', () => ({
+  useProjectAutoReprocess: () => [false, vi.fn()] as const,
+}))
+
 vi.mock('../../project/SelectFileFromProjectDialog', () => {
   return {
     default: () => <div>SelectFileFromProjectDialog</div>,

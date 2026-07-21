@@ -10,6 +10,7 @@ import {FileOpenIcon, ManageIcon} from '../../misc/icons'
 import {FileSelectOptions} from '../../navigation/useSelect'
 import PageDrawer from '../../page/PageDrawer'
 import SelectFileFromProjectDialog from '../../project/SelectFileFromProjectDialog'
+import {useProjectAutoReprocess} from '../../project/useProjectAutoReprocess'
 import OpenFullPageLink from '../../routing/OpenFullPageLink'
 import {encodeURIPath, getRawFileUrl} from '../../routing/utils'
 import {useSnackbar} from '../../snackbar/useSnackbar'
@@ -60,6 +61,7 @@ export default function FileReference({
   const mainfilePath = index?.entry?.mainfile_path
   const mainfileDir = mainfilePath?.split('/').slice(0, -1).join('/') || ''
   const targetPath = encodeURIPath(mainfileDir)
+  const [autoReprocessEnabled] = useProjectAutoReprocess()
 
   const {mutateAsync: uploadFiles} = useFileUpload(projectId || '')
 
@@ -74,6 +76,7 @@ export default function FileReference({
           targetPath: targetPath,
           files: [file],
           overwriteIfExists: overwrite,
+          triggerProcessing: autoReprocessEnabled,
           onUploadProgress: (progressEvent) => {
             if (!progressEvent.total) return
             setUploadProgress(
@@ -96,7 +99,14 @@ export default function FileReference({
         setUploadProgress(null)
       }
     },
-    [projectId, uploadFiles, resolvedReferenceProps, showSnackbar, targetPath],
+    [
+      projectId,
+      uploadFiles,
+      resolvedReferenceProps,
+      showSnackbar,
+      autoReprocessEnabled,
+      targetPath,
+    ],
   )
 
   const handleDrop = useCallback(

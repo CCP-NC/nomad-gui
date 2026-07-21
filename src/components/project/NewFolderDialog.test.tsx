@@ -10,6 +10,10 @@ vi.mock('../../api/mutations', () => ({
   useCreateNewFolder: vi.fn(),
 }))
 
+vi.mock('./useProjectAutoReprocess', () => ({
+  useProjectAutoReprocess: () => [true, vi.fn()],
+}))
+
 const projectId = 'test-project-id'
 const targetPath = '/test-path'
 
@@ -97,7 +101,7 @@ describe('NewFolderDialog', () => {
 
     await waitFor(() => {
       expect(mutateMock).toHaveBeenCalledWith(
-        {targetPath, folderName},
+        {targetPath, folderName, triggerProcessing: true},
         expect.any(Object),
       )
     })
@@ -113,7 +117,7 @@ describe('NewFolderDialog', () => {
 
     await waitFor(() => {
       expect(mutateMock).toHaveBeenCalledWith(
-        {targetPath, folderName},
+        {targetPath, folderName, triggerProcessing: true},
         expect.any(Object),
       )
     })

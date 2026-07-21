@@ -1,19 +1,30 @@
+import {ThemeProvider, createTheme} from '@mui/material/styles'
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
 import {fireEvent, render, screen, within} from '@testing-library/react'
-import {beforeAll, describe, expect, test, vi} from 'vitest'
+import {beforeAll, beforeEach, describe, expect, test, vi} from 'vitest'
 
 import * as mutations from '../../api/mutations'
+import {LocalStorageProvider} from '../localStorage/LocalStorageProvider'
+import {lightTheme} from '../theme/themeOptions'
+import {UserStorageProvider} from '../userStorage/UserStorageProvider'
+import {MockAuthProvider, TEST_STORAGE_KEY} from '../userStorage/testUtils'
 import ProjectProcessingActions from './ProjectProcessingActions'
 
 const mockProcessMutate = vi.fn()
 const mockStopProcessingMutate = vi.fn()
 
-vi.spyOn(mutations, 'useProjectProcess').mockReturnValue({
+const useProjectProcessSpy = vi.spyOn(mutations, 'useProjectProcess')
+const useProjectStopProcessingSpy = vi.spyOn(
+  mutations,
+  'useProjectStopProcessing',
+)
+
+useProjectProcessSpy.mockReturnValue({
   mutate: mockProcessMutate,
   isPending: false,
 } as unknown as ReturnType<typeof mutations.useProjectProcess>)
 
-vi.spyOn(mutations, 'useProjectStopProcessing').mockReturnValue({
+useProjectStopProcessingSpy.mockReturnValue({
   mutate: mockStopProcessingMutate,
   isPending: false,
 } as unknown as ReturnType<typeof mutations.useProjectStopProcessing>)
@@ -26,6 +37,21 @@ vi.mock('../../legacy/components/errors', () => ({
 }))
 
 const queryClient = new QueryClient()
+const theme = createTheme(lightTheme)
+
+function TestWrapper({children}: {children: React.ReactNode}) {
+  return (
+    <ThemeProvider theme={theme}>
+      <QueryClientProvider client={queryClient}>
+        <MockAuthProvider>
+          <UserStorageProvider>
+            <LocalStorageProvider>{children}</LocalStorageProvider>
+          </UserStorageProvider>
+        </MockAuthProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
+  )
+}
 
 beforeAll(() => {
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
@@ -44,14 +70,22 @@ beforeAll(() => {
   )
 })
 
+beforeEach(() => {
+  vi.clearAllMocks()
+  localStorage.clear()
+  useProjectProcessSpy.mockReturnValue({
+    mutate: mockProcessMutate,
+    isPending: false,
+  } as unknown as ReturnType<typeof mutations.useProjectProcess>)
+  useProjectStopProcessingSpy.mockReturnValue({
+    mutate: mockStopProcessingMutate,
+    isPending: false,
+  } as unknown as ReturnType<typeof mutations.useProjectStopProcessing>)
+})
+
 const renderComponent = (
   props: Parameters<typeof ProjectProcessingActions>[0],
-) =>
-  render(
-    <QueryClientProvider client={queryClient}>
-      <ProjectProcessingActions {...props} />
-    </QueryClientProvider>,
-  )
+) => render(<ProjectProcessingActions {...props} />, {wrapper: TestWrapper})
 
 describe('ProjectProcessingActions', () => {
   const projectBase = {
@@ -67,34 +101,36 @@ describe('ProjectProcessingActions', () => {
     },
   }
 
-  test('renders details button', () => {
+  const openDetailsDialog = () => {
+    const actionButton = screen.getByTestId('project-processing-action')
+    const buttons = within(actionButton).getAllByRole('button')
+
+    fireEvent.click(buttons[0])
+  }
+
+  test('renders quick action', () => {
     renderComponent(projectBase)
-    expect(
-      screen.getByTestId('project-show-processing-details-action'),
-    ).toBeInTheDocument()
-    expect(
-      screen.queryByTestId('project-reprocess-action'),
-    ).not.toBeInTheDocument()
+    expect(screen.getByTestId('project-processing-action')).toBeInTheDocument()
+    expect(screen.getByRole('button', {name: 'Idle'})).toBeInTheDocument()
+    expect(screen.getByRole('button', {name: 'Reprocess'})).toBeInTheDocument()
   })
 
-  test('dialog action can be disabled', () => {
+  test('quick action can be disabled', () => {
     renderComponent({...projectBase, disabled: true})
-    expect(
-      screen.getByTestId('project-show-processing-details-action'),
-    ).toBeDisabled()
-    expect(
-      screen.queryByTestId('project-reprocess-action'),
-    ).not.toBeInTheDocument()
+    const actionButton = screen.getByTestId('project-processing-action')
+    for (const button of within(actionButton).getAllByRole('button')) {
+      expect(button).toBeDisabled()
+    }
   })
 
-  test('shows processing label when running', () => {
+  test('shows stop quick action label when running', () => {
     renderComponent({...projectBase, processRunning: true})
     expect(
-      screen.getByTestId('project-show-processing-details-action'),
-    ).toHaveTextContent('Processing')
+      screen.getByRole('button', {name: 'Stop processing'}),
+    ).toBeInTheDocument()
   })
 
-  test('shows completed label when completed', () => {
+  test('shows reprocess quick action label when not running', () => {
     renderComponent({
       ...projectBase,
       processRunning: false,
@@ -103,59 +139,42 @@ describe('ProjectProcessingActions', () => {
         process_status: 'SUCCESS',
       },
     })
-    expect(
-      screen.getByTestId('project-show-processing-details-action'),
-    ).toHaveTextContent('Completed')
+    expect(screen.getByRole('button', {name: 'Reprocess'})).toBeInTheDocument()
   })
 
-  test('shows idle label when stopped without outcome', () => {
+  test('shows reprocess quick action while process state is RUNNING', () => {
     renderComponent({
       ...projectBase,
       processRunning: false,
       processInfo: {
         ...projectBase.processInfo,
-        process_status: undefined,
-        last_status_message: undefined,
+        process_status: 'RUNNING',
       },
     })
+
+    expect(screen.getByRole('button', {name: 'Reprocess'})).toBeInTheDocument()
     expect(
-      screen.getByTestId('project-show-processing-details-action'),
-    ).toHaveTextContent('Idle')
+      screen.queryByRole('button', {name: 'Stop processing'}),
+    ).not.toBeInTheDocument()
   })
 
-  test('shows failed label when failed', () => {
-    renderComponent({
-      ...projectBase,
-      processInfo: {
-        ...projectBase.processInfo,
-        process_status: 'FAILURE',
-        last_status_message: 'Process failed due to parser error.',
-      },
-    })
-    expect(
-      screen.getByTestId('project-show-processing-details-action'),
-    ).toHaveTextContent('Failed')
-  })
-
-  test('stop action is shown when processing is running', () => {
+  test('no stop action is shown in details dialog when processing is running', () => {
     renderComponent({...projectBase, processRunning: true})
-    fireEvent.click(
-      screen.getByTestId('project-show-processing-details-action'),
-    )
+    openDetailsDialog()
     expect(
       screen.queryByTestId('project-reprocess-action'),
     ).not.toBeInTheDocument()
     expect(
       screen.queryByTestId('project-stop-processing-action'),
-    ).toBeInTheDocument()
+    ).not.toBeInTheDocument()
   })
 
-  test('reprocess is shown when processing is not running', () => {
+  test('no reprocess or stop action is shown in details dialog when processing is not running', () => {
     renderComponent({...projectBase, processRunning: false})
-    fireEvent.click(
-      screen.getByTestId('project-show-processing-details-action'),
-    )
-    expect(screen.getByTestId('project-reprocess-action')).not.toBeDisabled()
+    openDetailsDialog()
+    expect(
+      screen.queryByTestId('project-reprocess-action'),
+    ).not.toBeInTheDocument()
     expect(
       screen.queryByTestId('project-stop-processing-action'),
     ).not.toBeInTheDocument()
@@ -164,20 +183,18 @@ describe('ProjectProcessingActions', () => {
   test('process indicator is shown when processing is running', () => {
     renderComponent({...projectBase, processRunning: true})
     expect(
-      screen.queryByTestId('project-processing-indicator'),
-    ).toBeInTheDocument()
+      screen.queryAllByTestId('project-processing-indicator').length,
+    ).toBeGreaterThan(0)
   })
 
   test('process detail dialog opens on click', () => {
     renderComponent({...projectBase, processRunning: true})
-    fireEvent.click(
-      screen.getByTestId('project-show-processing-details-action'),
-    )
+    openDetailsDialog()
     expect(screen.getByText('Matched files to 1 entries.')).toBeInTheDocument()
   })
 
   test('button is set to stop when mutation is pending', () => {
-    vi.spyOn(mutations, 'useProjectProcess').mockReturnValue({
+    useProjectProcessSpy.mockReturnValue({
       mutate: mockProcessMutate,
       isPending: true,
     } as unknown as ReturnType<typeof mutations.useProjectProcess>)
@@ -186,34 +203,100 @@ describe('ProjectProcessingActions', () => {
     expect(
       screen.queryByTestId('project-stop-processing-action'),
     ).not.toBeInTheDocument()
+  })
 
-    // Reset mock
-    vi.spyOn(mutations, 'useProjectProcess').mockReturnValue({
-      mutate: mockProcessMutate,
-      isPending: false,
-    } as unknown as ReturnType<typeof mutations.useProjectProcess>)
+  test('renders auto reprocess toggle in processing details dialog', () => {
+    renderComponent(projectBase)
+    openDetailsDialog()
+
+    expect(screen.getByRole('switch')).toBeInTheDocument()
+  })
+
+  test('auto reprocess preference is loaded from storage and can be toggled', () => {
+    localStorage.setItem(
+      TEST_STORAGE_KEY,
+      JSON.stringify({
+        autoReprocessEnabled: false,
+      }),
+    )
+
+    renderComponent(projectBase)
+    openDetailsDialog()
+
+    const toggle = screen.getByRole('switch')
+
+    expect(toggle).not.toBeChecked()
+    fireEvent.click(toggle)
+
+    expect(toggle).toBeChecked()
+    expect(mockProcessMutate).not.toHaveBeenCalled()
+    expect(JSON.parse(localStorage.getItem(TEST_STORAGE_KEY) || '{}')).toEqual(
+      expect.objectContaining({autoReprocessEnabled: true}),
+    )
   })
 
   test('calls reprocess mutation on click', () => {
     renderComponent(projectBase)
-    fireEvent.click(
-      screen.getByTestId('project-show-processing-details-action'),
+    fireEvent.click(screen.getByRole('button', {name: 'Reprocess'}))
+    expect(mockProcessMutate).toHaveBeenCalledTimes(1)
+    expect(mockProcessMutate).toHaveBeenCalledWith(
+      undefined,
+      expect.objectContaining({onError: expect.any(Function)}),
     )
-    fireEvent.click(screen.getByTestId('project-reprocess-action'))
-    expect(mockProcessMutate).toHaveBeenCalledWith(undefined, {
-      onError: raiseError,
-    })
+
+    const onError = mockProcessMutate.mock.calls[0][1].onError as (
+      error: Error,
+    ) => void
+    const error = new Error('reprocess failed')
+    onError(error)
+    expect(raiseError).toHaveBeenCalledWith(error)
   })
 
   test('calls stop processing mutation on click', () => {
     renderComponent({...projectBase, processRunning: true})
-    fireEvent.click(
-      screen.getByTestId('project-show-processing-details-action'),
+    fireEvent.click(screen.getByRole('button', {name: 'Stop processing'}))
+    expect(mockStopProcessingMutate).toHaveBeenCalledTimes(1)
+    expect(mockStopProcessingMutate).toHaveBeenCalledWith(
+      undefined,
+      expect.objectContaining({onError: expect.any(Function)}),
     )
-    fireEvent.click(screen.getByTestId('project-stop-processing-action'))
-    expect(mockStopProcessingMutate).toHaveBeenCalledWith(undefined, {
-      onError: raiseError,
+
+    const onError = mockStopProcessingMutate.mock.calls[0][1].onError as (
+      error: Error,
+    ) => void
+    const error = new Error('stop failed')
+    onError(error)
+    expect(raiseError).toHaveBeenCalledWith(error)
+  })
+
+  test('suppresses stale-state stop processing api error', () => {
+    renderComponent({...projectBase, processRunning: true})
+    fireEvent.click(screen.getByRole('button', {name: 'Stop processing'}))
+
+    const onError = mockStopProcessingMutate.mock.calls[0][1].onError as (
+      error: Error,
+    ) => void
+    const error = new Error(
+      'This functionality is only available when upload process state is pending.',
+    )
+
+    onError(error)
+    expect(raiseError).not.toHaveBeenCalledWith(error)
+  })
+
+  test('does not throw if error handler throws while stopping', () => {
+    raiseError.mockImplementationOnce(() => {
+      throw new Error('Error context used incorrectly.')
     })
+
+    renderComponent({...projectBase, processRunning: true})
+    fireEvent.click(screen.getByRole('button', {name: 'Stop processing'}))
+
+    const onError = mockStopProcessingMutate.mock.calls[0][1].onError as (
+      error: Error,
+    ) => void
+
+    expect(() => onError(new Error('stop failed'))).not.toThrow()
   })
 
   test.each([
@@ -248,9 +331,7 @@ describe('ProjectProcessingActions', () => {
         },
       })
 
-      fireEvent.click(
-        screen.getByTestId('project-show-processing-details-action'),
-      )
+      openDetailsDialog()
 
       const matchingStep = screen.getByText('Matching').closest('.MuiStep-root')
       const parsingStep = screen.getByText('Parsing').closest('.MuiStep-root')
@@ -287,7 +368,7 @@ describe('ProjectProcessingActions', () => {
       },
     })
 
-    fireEvent.click(screen.getByTestId('project-show-processing-details-action'))
+    openDetailsDialog()
 
     expect(
       screen.getByText(
@@ -310,9 +391,11 @@ describe('ProjectProcessingActions', () => {
       },
     })
 
-    fireEvent.click(screen.getByTestId('project-show-processing-details-action'))
+    openDetailsDialog()
 
-    expect(screen.getByText('2 of 5 matched entries processed.')).toBeInTheDocument()
+    expect(
+      screen.getByText('2 of 5 matched entries processed.'),
+    ).toBeInTheDocument()
   })
 
   test.each([
@@ -343,7 +426,7 @@ describe('ProjectProcessingActions', () => {
     },
   ])(
     'shows the expected button label and summary when process_status is $processStatus',
-    ({processStatus, expectedLabel, expectedSummary}) => {
+    ({processStatus, expectedSummary}) => {
       renderComponent({
         ...projectBase,
         processRunning: false,
@@ -354,15 +437,17 @@ describe('ProjectProcessingActions', () => {
       })
 
       expect(
-        screen.getByTestId('project-show-processing-details-action'),
-      ).toHaveTextContent(expectedLabel)
+        screen.getByRole('button', {
+          name: processStatus === 'PENDING' ? 'Stop processing' : 'Reprocess',
+        }),
+      ).toBeInTheDocument()
 
-      fireEvent.click(
-        screen.getByTestId('project-show-processing-details-action'),
-      )
+      openDetailsDialog()
 
       expect(screen.getByText(expectedSummary)).toBeInTheDocument()
-      expect(screen.getByTestId('project-reprocess-action')).toBeInTheDocument()
+      expect(
+        screen.queryByTestId('project-reprocess-action'),
+      ).not.toBeInTheDocument()
       expect(
         screen.queryByTestId('project-stop-processing-action'),
       ).not.toBeInTheDocument()

@@ -3,9 +3,13 @@ import type {Meta, StoryObj} from '@storybook/react-vite'
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
 import {ReactNode, useState} from 'react'
 
+import {LocalStorageProvider} from '../localStorage/LocalStorageProvider'
+import {LocalStorageBackend} from '../userStorage/StorageBackend'
+import {UserStorageProvider} from '../userStorage/UserStorageProvider'
 import ProjectProcessingActions from './ProjectProcessingActions'
 
 const projectId = 'project-1'
+const STORY_USER_STORAGE_KEY = 'storybook-user-storage'
 
 const baseArgs = {
   projectId,
@@ -24,11 +28,36 @@ const baseArgs = {
 
 function StoryProviders({children}: {children: ReactNode}) {
   const [queryClient] = useState(() => new QueryClient())
+  const [userStorage] = useState(
+    () => new LocalStorageBackend(STORY_USER_STORAGE_KEY),
+  )
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Box sx={{p: 2}}>{children}</Box>
+      <UserStorageProvider storage={userStorage}>
+        <LocalStorageProvider>
+          <Box sx={{p: 2}}>{children}</Box>
+        </LocalStorageProvider>
+      </UserStorageProvider>
     </QueryClientProvider>
+  )
+}
+
+function setAutoReprocessPreference(enabled: boolean | undefined) {
+  if (enabled === undefined) {
+    localStorage.removeItem(STORY_USER_STORAGE_KEY)
+    return
+  }
+
+  localStorage.setItem(
+    STORY_USER_STORAGE_KEY,
+    JSON.stringify({
+      projects: {
+        [projectId]: {
+          autoReprocessEnabled: enabled,
+        },
+      },
+    }),
   )
 }
 
@@ -42,11 +71,17 @@ const meta = {
     },
   },
   decorators: [
-    (Story) => (
-      <StoryProviders>
-        <Story />
-      </StoryProviders>
-    ),
+    (Story, context) => {
+      setAutoReprocessPreference(
+        context.parameters.autoReprocessEnabled as boolean | undefined,
+      )
+
+      return (
+        <StoryProviders>
+          <Story />
+        </StoryProviders>
+      )
+    },
   ],
   args: baseArgs,
   tags: ['autodocs'],
@@ -101,6 +136,34 @@ export const Failed: Story = {
 export const Disabled: Story = {
   args: {
     disabled: true,
+  },
+}
+
+export const AutoReprocessingEnabled: Story = {
+  parameters: {
+    autoReprocessEnabled: true,
+  },
+}
+
+export const AutoReprocessingDisabled: Story = {
+  parameters: {
+    autoReprocessEnabled: false,
+  },
+}
+
+export const AutoReprocessingEnabledWhileRunning: Story = {
+  args: {
+    processRunning: true,
+    processInfo: {
+      ...baseArgs.processInfo,
+      process_status: 'RUNNING',
+      last_status_message: 'Parsing level 0',
+      processing_successful: 5,
+      processing_failed: 0,
+    },
+  },
+  parameters: {
+    autoReprocessEnabled: true,
   },
 }
 

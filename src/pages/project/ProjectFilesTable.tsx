@@ -1,9 +1,7 @@
 //FIXME DownloadIcon vs CloudDownloadIcon
 import {
-  Alert,
   Box,
   Chip,
-  Collapse,
   Divider,
   IconButton,
   ListItemIcon,
@@ -27,7 +25,9 @@ import {
 } from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
 import {PageActions} from '../../components/page/PageActions'
+import {useProjectAutoReprocess} from '../../components/project/useProjectAutoReprocess'
 import {encodeURIPath} from '../../components/routing/utils'
+import {useSnackbar} from '../../components/snackbar/useSnackbar'
 import {ColumnDef} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
 import DropZone from '../../components/upload/DropZone'
@@ -131,8 +131,10 @@ export default function ProjectFilesTable({
   const [overwriteFileNames, setOverwriteFileNames] = useState<string[] | null>(
     null,
   )
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  // const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [autoReprocessEnabled] = useProjectAutoReprocess()
 
+  const {showError} = useSnackbar()
   const {mutateAsync: mutateFileUpload} = useFileUpload(projectId)
   const {mutateAsync: mutateCreateNewFolder} = useCreateNewFolder(projectId)
 
@@ -200,7 +202,7 @@ export default function ProjectFilesTable({
               if (!progressEvent.total) return
               setDirProgress((progressEvent.loaded * 100) / progressEvent.total)
             },
-            triggerProcessing: isLastBatch,
+            triggerProcessing: autoReprocessEnabled && isLastBatch,
             skipInvalidation: !isLastBatch,
             autoDecompress: dir === '',
           })
@@ -224,14 +226,16 @@ export default function ProjectFilesTable({
         setBatchProgress(null)
       }
     },
-    [createDirs, mutateFileUpload, encodedPath],
+    [createDirs, mutateFileUpload, autoReprocessEnabled, encodedPath],
   )
 
   async function handleDrop(files: FileList | File[] | null) {
     try {
       await uploadFiles({files})
     } catch (error) {
-      setErrorMessage((error as Error).message)
+      // eslint-disable-next-line no-console
+      console.log(error)
+      showError((error as Error).message)
     }
   }
 
@@ -463,15 +467,6 @@ export default function ProjectFilesTable({
         }}
         onCancel={() => setRowsToDelete([])}
       />
-      <Collapse in={!!errorMessage}>
-        <Alert
-          severity='error'
-          onClose={() => setErrorMessage(null)}
-          sx={{mb: 2}}
-        >
-          {errorMessage}
-        </Alert>
-      </Collapse>
       <DropZone
         rootProps={getRootProps()}
         inputProps={getInputProps()}

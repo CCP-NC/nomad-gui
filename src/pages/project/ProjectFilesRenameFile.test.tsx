@@ -14,6 +14,10 @@ vi.mock('../../api/mutations', () => ({
   useRenameFile: () => ({mutate: mockRenameFileMutate}),
 }))
 
+vi.mock('../../components/project/useProjectAutoReprocess', () => ({
+  useProjectAutoReprocess: () => [true, vi.fn()],
+}))
+
 vi.mock('../../hooks/useEntryReferences', () => ({
   default: vi.fn(() => [
     {
@@ -90,6 +94,7 @@ describe('ProjectFilesRenameFile', () => {
     expect(mockRenameFileMutate).toHaveBeenCalledWith({
       fileName: 'example-file.txt',
       newFileName: 'new-file-name.txt',
+      triggerProcessing: true,
       afterSuccess: mockOnClose,
       filePath: '/example/path',
     })

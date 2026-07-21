@@ -3,25 +3,55 @@ import {
   Button,
   ButtonProps,
   CircularProgress,
+  Divider,
+  FormControlLabel,
   Popover,
   Step,
   StepContent,
   Stepper,
+  SvgIcon,
+  Switch,
   Tooltip,
   Typography,
 } from '@mui/material'
 import {StepIconProps} from '@mui/material/StepIcon'
 import StepLabel from '@mui/material/StepLabel'
-import {Theme, alpha} from '@mui/material/styles'
-import React, {useState} from 'react'
+import {Theme} from '@mui/material/styles'
+import {useTheme} from '@mui/material/styles'
+import React, {useCallback, useState} from 'react'
 
 import {useProjectProcess, useProjectStopProcessing} from '../../api/mutations'
+import AutoOffIconSvg from '../../assets/icons/auto-off-icon-V2.svg?react'
+import AutoOnIconSvg from '../../assets/icons/auto-on-icon-V2.svg?react'
 import {
   ArrowDropDownIcon,
+  ReplayIcon,
+  StopIcon,
   SuccessIcon,
   WarningIcon,
 } from '../../components/misc/icons'
 import {useErrors} from '../../legacy/components/errors'
+import {useProjectAutoReprocess} from './useProjectAutoReprocess'
+
+const STOP_PENDING_ONLY_ERROR =
+  'This functionality is only available when upload process state is pending.'
+
+function getErrorMessage(error: unknown): string | undefined {
+  if (error instanceof Error) {
+    return error.message
+  }
+
+  if (
+    error &&
+    typeof error === 'object' &&
+    'message' in error &&
+    typeof (error as {message?: unknown}).message === 'string'
+  ) {
+    return (error as {message: string}).message
+  }
+
+  return undefined
+}
 
 interface ProcessInfoProps {
   process_status?: string
@@ -40,16 +70,24 @@ interface ProjectProcessingActionsProps {
   info: ProcessInfoProps
   state: string
   anchorEl: HTMLElement | null
-  onReprocess: () => void
-  onStop: () => void
-  disabled?: boolean
+  autoReprocessEnabled: boolean
+  onAutoReprocessChange: (enabled: boolean) => void
+  disableAutoReprocess: boolean
 }
 
 interface ProjectProcessingControlProps extends ButtonProps {
   processRunning: boolean
   processInfo: ProcessInfoProps
+  autoReprocessEnabled: boolean
+  onAutoReprocessChange: (enabled: boolean) => void
   onReprocess: () => void
   onStop: () => void
+}
+
+function getProcessingStatusColors(theme: Theme, state: string) {
+  if (state === 'success') return theme.status.success
+  if (state === 'failure') return theme.status.error
+  return theme.status.primary
 }
 
 function toTitleCase(value: string) {
@@ -120,8 +158,10 @@ function ProcessingIcon({active, className, ...stepIconProps}: StepIconProps) {
   if (isCompleted) {
     return (
       <SuccessIcon
-        color='success'
-        sx={{fontSize: 20}}
+        sx={{
+          fontSize: 20,
+          color: (theme: Theme) => theme.status.success.text,
+        }}
         className={className}
         data-testid={testId}
       />
@@ -150,9 +190,9 @@ function ProcessingDetailsDialog({
   info,
   state,
   anchorEl,
-  onReprocess,
-  onStop,
-  disabled,
+  autoReprocessEnabled,
+  onAutoReprocessChange,
+  disableAutoReprocess,
 }: ProjectProcessingActionsProps) {
   const stateAttributes = getStateAttributes(state, info)
   const labels = ['matching', 'parsing', 'cleanup']
@@ -169,7 +209,16 @@ function ProcessingDetailsDialog({
 
   const successfulEntries = info.processing_successful ?? 0
   const failedEntries = info.processing_failed ?? 0
+  const matchingDone = state !== 'running' || activeProcess > 0
   const parsingDone = state !== 'running' || activeProcess > 1
+  const cleanupDone = state !== 'running'
+  const stepErrors: Record<string, boolean> = {
+    matching: matchingDone && (info.n_entries ?? 0) === 0,
+    parsing: parsingDone && failedEntries > 0,
+    cleanup: cleanupDone && (info.errors?.length ?? 0) > 0,
+  }
+  const theme = useTheme()
+  const statusColors = getProcessingStatusColors(theme, state)
 
   const contents: Record<string, string> = {
     matching: `Matched files to ${info.n_entries ?? 0} entries.`,
@@ -193,7 +242,7 @@ function ProcessingDetailsDialog({
         horizontal: 'right',
       }}
     >
-      <Box sx={{p: 2, minWidth: 260}}>
+      <Box sx={{p: 2, minWidth: 380, maxWidth: 380}}>
         <Typography sx={{mb: 1, fontSize: '1.125rem', fontWeight: 700}}>
           Processing status
         </Typography>
@@ -205,14 +254,9 @@ function ProcessingDetailsDialog({
               py: 0.75,
               borderRadius: 1,
               border: 1,
-              borderColor: stateAttributes.color,
-              backgroundColor: (theme: Theme) => {
-                if (state === 'success')
-                  return alpha(theme.palette.success.main, 0.08)
-                if (state === 'failure')
-                  return alpha(theme.palette.error.main, 0.08)
-                return alpha(theme.palette.action.active, 0.06)
-              },
+              borderColor: statusColors.border,
+              backgroundColor: statusColors.background,
+              color: statusColors.text,
               display: 'flex',
               alignItems: 'center',
               gap: 0.75,
@@ -224,7 +268,7 @@ function ProcessingDetailsDialog({
               error={state === 'failure'}
               icon=''
             />
-            <Typography sx={{fontSize: '0.875rem'}}>
+            <Typography sx={{fontSize: '0.875rem', color: 'inherit'}}>
               {stateAttributes.summary}
             </Typography>
           </Box>
@@ -235,7 +279,10 @@ function ProcessingDetailsDialog({
               key={label}
               expanded={activeProcess >= 0 && index <= activeProcess}
             >
-              <StepLabel slots={{stepIcon: ProcessingIcon}}>
+              <StepLabel
+                slots={{stepIcon: ProcessingIcon}}
+                error={stepErrors[label]}
+              >
                 <Typography sx={{fontSize: '0.875rem', fontWeight: 700}}>
                   {toTitleCase(label)}
                 </Typography>
@@ -250,20 +297,40 @@ function ProcessingDetailsDialog({
             </Step>
           ))}
         </Stepper>
-        <Box sx={{display: 'flex', flexDirection: 'column', mt: 1}}>
-          <Button
-            onClick={state === 'running' ? onStop : onReprocess}
-            disabled={disabled}
-            variant='outlined'
-            sx={{width: '100%', mb: 1}}
-            data-testid={
-              state === 'running'
-                ? 'project-stop-processing-action'
-                : 'project-reprocess-action'
+        <Divider sx={{mt: 1.5, mb: 1}} />
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
+          <Box sx={{mr: 1}}>
+            <Typography sx={{fontSize: '0.875rem', fontWeight: 700}}>
+              Auto Reprocessing
+            </Typography>
+            <Typography
+              sx={{fontSize: '0.75rem', color: 'text.secondary', mt: 0.25}}
+            >
+              Automatically reprocesses when project contents change, for
+              example when files are added.
+            </Typography>
+          </Box>
+          <FormControlLabel
+            sx={{mr: 0, ml: 1}}
+            label=''
+            control={
+              <Switch
+                checked={autoReprocessEnabled}
+                onChange={(event) =>
+                  onAutoReprocessChange(event.target.checked)
+                }
+                disabled={disableAutoReprocess}
+              />
             }
-          >
-            {state === 'running' ? 'Stop processing' : 'Reprocess'}
-          </Button>
+          />
+        </Box>
+        <Box sx={{display: 'flex', flexDirection: 'column', mt: 1}}>
           <Button onClick={onClose} sx={{alignSelf: 'flex-end'}}>
             Close
           </Button>
@@ -276,6 +343,8 @@ function ProcessingDetailsDialog({
 function ProjectProcessingControl({
   processRunning,
   processInfo,
+  autoReprocessEnabled,
+  onAutoReprocessChange,
   onReprocess,
   onStop,
   ...buttonProps
@@ -285,16 +354,11 @@ function ProjectProcessingControl({
     null,
   )
 
+  const theme = useTheme()
+
   const processState = (
     processRunning ? 'RUNNING' : processInfo?.process_status || 'PENDING'
   ).toLowerCase()
-
-  const handleShowProcessDetailsButton = (
-    event: React.MouseEvent<HTMLButtonElement>,
-  ) => {
-    setDetailsAnchorEl(event.currentTarget)
-    setDetailsOpen(true)
-  }
 
   const handleCloseProcessDetails = () => {
     setDetailsOpen(false)
@@ -302,48 +366,136 @@ function ProjectProcessingControl({
   }
 
   const processStateAttributes = getStateAttributes(processState, processInfo)
+  const canStopProcessing =
+    processRunning || processInfo?.process_status?.toLowerCase() === 'pending'
+  const quickActionLabel = canStopProcessing ? 'Stop processing' : 'Reprocess'
+  const AutoReprocessStatusIcon = autoReprocessEnabled
+    ? AutoOnIconSvg
+    : AutoOffIconSvg
+
+  const statusColors = getProcessingStatusColors(theme, processState)
+
+  const processingActionSx = {
+    textTransform: 'none',
+    color: statusColors.text,
+    backgroundColor: statusColors.background,
+    '&:hover': {
+      backgroundColor: statusColors.background,
+    },
+    '&.Mui-disabled': {
+      backgroundColor: statusColors.background,
+      color: theme.palette.action.disabled,
+    },
+  }
+
+  const handleOpenDetails = (event: React.MouseEvent<HTMLElement>) => {
+    setDetailsAnchorEl(event.currentTarget)
+    setDetailsOpen(true)
+  }
 
   return (
     <Box sx={{display: 'flex', alignItems: 'center'}}>
-      <Tooltip title='Show processing details'>
-        <span>
+      <Box
+        data-testid='project-processing-action'
+        sx={(theme: Theme) => {
+          const statusColors = getProcessingStatusColors(theme, processState)
+
+          return {
+            boxShadow: 2,
+            display: 'inline-flex',
+            alignItems: 'stretch',
+            borderRadius: '24px',
+            overflow: 'hidden',
+            border: '1px solid',
+            borderColor: statusColors.border,
+            '& .MuiDivider-root': {
+              backgroundColor: statusColors.border,
+            },
+          }
+        }}
+      >
+        <Tooltip title='Show processing details'>
           <Button
-            variant='outlined'
-            onClick={handleShowProcessDetailsButton}
-            data-testid='project-show-processing-details-action'
+            aria-label={processStateAttributes.label}
+            onClick={handleOpenDetails}
+            endIcon={<ArrowDropDownIcon />}
             startIcon={
-              <ProcessingIcon
-                active={processState === 'running'}
-                completed={
-                  processState === 'success' || processState === 'failure'
-                }
-                error={processState === 'failure'}
-                icon=''
-              />
+              <Box sx={{display: 'flex', alignItems: 'center', gap: 1, ml: 1}}>
+                <SvgIcon
+                  component={AutoReprocessStatusIcon}
+                  inheritViewBox
+                  fontSize='small'
+                  data-testid='project-auto-reprocess-indicator-inline'
+                  sx={{
+                    color: statusColors.text,
+                    '& path, & rect': {
+                      fill: 'currentColor',
+                    },
+                  }}
+                />
+                <ProcessingIcon
+                  active={processState === 'running'}
+                  completed={
+                    processState === 'success' || processState === 'failure'
+                  }
+                  error={processState === 'failure'}
+                  icon=''
+                />
+              </Box>
             }
             sx={{
-              color: processStateAttributes.color,
-              borderColor: processStateAttributes.color,
-              '&:hover': {
-                borderColor: processStateAttributes.color,
-              },
+              ...processingActionSx,
+              px: 1,
             }}
-            {...buttonProps}
+            disabled={buttonProps.disabled}
           >
-            {processStateAttributes.label}
-            <ArrowDropDownIcon />
+            <Box component='span' sx={{minWidth: '4.2rem'}}>
+              {processStateAttributes.label}
+            </Box>
           </Button>
-        </span>
-      </Tooltip>
+        </Tooltip>
+        <Divider orientation='vertical' flexItem />
+        <Tooltip title={quickActionLabel}>
+          <Button
+            {...buttonProps}
+            onClick={canStopProcessing ? onStop : onReprocess}
+            aria-label={quickActionLabel}
+            sx={(theme: Theme) => ({
+              ...processingActionSx,
+              minWidth: 36,
+              pl: 0.75,
+              pr: 1,
+              ...(processState !== 'running' && {
+                backgroundColor: 'transparent',
+                '&:hover': {
+                  backgroundColor: 'transparent',
+                },
+                '&.Mui-disabled': {
+                  backgroundColor: 'transparent',
+                },
+                ...(typeof buttonProps.sx === 'function'
+                  ? buttonProps.sx(theme)
+                  : buttonProps.sx),
+              }),
+            })}
+          >
+            {canStopProcessing ? (
+              <StopIcon fontSize='small' />
+            ) : (
+              <ReplayIcon fontSize='small' />
+            )}
+          </Button>
+        </Tooltip>
+      </Box>
       <ProcessingDetailsDialog
         open={detailsOpen}
         onClose={handleCloseProcessDetails}
         info={processInfo}
         state={processState}
         anchorEl={detailsAnchorEl}
-        onReprocess={onReprocess}
-        onStop={onStop}
-        disabled={buttonProps.disabled}
+        autoReprocessEnabled={autoReprocessEnabled}
+        onAutoReprocessChange={onAutoReprocessChange}
+        disableAutoReprocess={Boolean(buttonProps.disabled)}
       />
     </Box>
   )
@@ -362,19 +514,41 @@ const ProjectProcessingActions = ({
   const {raiseError} = useErrors()
   const processMutation = useProjectProcess(projectId)
   const stopProcessingMutation = useProjectStopProcessing(projectId)
+  const [autoReprocessEnabled, setAutoReprocessEnabled] =
+    useProjectAutoReprocess()
+
+  const handleMutationError = useCallback(
+    (error: unknown) => {
+      const message = getErrorMessage(error)
+      if (message?.includes(STOP_PENDING_ONLY_ERROR)) {
+        return
+      }
+
+      // Some routes are not wrapped in the legacy error provider.
+      // Guard the callback to avoid surfacing an uncaught promise rejection.
+      try {
+        ;(raiseError as (err: unknown) => void)(error)
+      } catch {
+        // No-op: avoid throwing from the error handler path.
+      }
+    },
+    [raiseError],
+  )
 
   const handleReprocessButton = () => {
-    processMutation.mutate(undefined, {onError: raiseError})
+    processMutation.mutate(undefined, {onError: handleMutationError})
   }
 
   const handleStopProcessButton = () => {
-    stopProcessingMutation.mutate(undefined, {onError: raiseError})
+    stopProcessingMutation.mutate(undefined, {onError: handleMutationError})
   }
 
   return (
     <ProjectProcessingControl
       processRunning={processRunning}
       processInfo={processInfo}
+      autoReprocessEnabled={autoReprocessEnabled}
+      onAutoReprocessChange={setAutoReprocessEnabled}
       onReprocess={handleReprocessButton}
       onStop={handleStopProcessButton}
       {...buttonProps}

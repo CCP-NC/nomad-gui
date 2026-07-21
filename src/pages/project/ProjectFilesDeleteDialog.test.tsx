@@ -2,6 +2,7 @@ import {screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {describe, expect, vi} from 'vitest'
 
+import {TEST_STORAGE_KEY} from '../../components/userStorage/testUtils'
 import {renderWithRouter} from '../../utils/test.helper'
 import ProjectFilesDeleteDialog from './ProjectFilesDeleteDialog'
 
@@ -15,6 +16,7 @@ beforeEach(() => {
   cancelFn.mockReset()
   // reset all mocks
   vi.resetAllMocks()
+  localStorage.clear()
 })
 vi.mock('../../api/useApi', () => ({
   default: () => {
@@ -155,6 +157,50 @@ describe('TestDeleteFilesDialog', () => {
         },
       ],
     })
+    const deleteButton = await screen.findByTestId('delete-elements-button')
+    await userEvent.click(deleteButton)
+
+    expect(deleteAPICall).toHaveBeenCalledTimes(2)
+    expect(deleteAPICall).toHaveBeenNthCalledWith(1, {
+      filePath: 'raw/file1_entry',
+      triggerProcessing: false,
+    })
+    expect(deleteAPICall).toHaveBeenNthCalledWith(2, {
+      filePath: 'raw/file2_entry',
+      triggerProcessing: true,
+    })
+  })
+
+  it('triggers processing on the final delete when auto reprocessing is enabled', async () => {
+    localStorage.setItem(
+      TEST_STORAGE_KEY,
+      JSON.stringify({
+        projects: {
+          upload_id_123: {
+            autoReprocessEnabled: true,
+          },
+        },
+      }),
+    )
+
+    await renderDialog({
+      rowsToDelete: [
+        {
+          name: 'file1_entry',
+          size: 123,
+          entry: {entry_id: 'entry1_id', upload_id: 'upload_123'},
+          path: 'entry1.yaml',
+        },
+        {
+          name: 'file2_entry',
+          size: 123,
+          entry: {entry_id: 'entry2_id', upload_id: 'upload_123'},
+          path: 'entry2.yaml',
+        },
+      ],
+      uploadId: 'upload_id_123',
+    })
+
     const deleteButton = await screen.findByTestId('delete-elements-button')
     await userEvent.click(deleteButton)
 

@@ -141,6 +141,7 @@ import StopIcon from '@mui/icons-material/Stop'
 import SubscriptIcon from '@mui/icons-material/Subscript'
 import SuperscriptIcon from '@mui/icons-material/Superscript'
 import SupervisedUserCircleIcon from '@mui/icons-material/SupervisedUserCircle'
+import SyncDisabledIcon from '@mui/icons-material/SyncDisabled'
 import TableRowsIcon from '@mui/icons-material/TableRows'
 import TextFormatIcon from '@mui/icons-material/TextFormat'
 import TipsAndUpdatesIcon from '@mui/icons-material/TipsAndUpdates'
@@ -201,6 +202,7 @@ const SectionIcon = DataObjectOutlinedIcon
 const SharedIcon = VisibilityIcon
 const SharedIcon2 = SupervisedUserCircleIcon
 const SuccessIcon = CheckIcon
+const SyncOffIcon = SyncDisabledIcon
 const StatisticsIcon = BarChart
 const StyleIcon = BrushIcon
 const TokenIcon = KeyIcon
@@ -380,6 +382,7 @@ export {
   SubscriptIcon,
   SuccessIcon,
   SuperscriptIcon,
+  SyncOffIcon,
   TableRowsIcon,
   TextFormatIcon,
   TipsAndUpdatesIcon,

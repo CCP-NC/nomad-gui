@@ -5,6 +5,7 @@ import {ApiError} from './ApiProvider'
 import {
   buildActionAssetUploadFormData,
   useArchiveEdit,
+  useCreateNewFolder,
   useCreatePersonalAccessToken,
   useCreateProject,
   useDeleteFile,
@@ -368,6 +369,7 @@ describe('project schema invalidation mutations', () => {
         copy_or_move: 'move',
         file_name: 'renamed.archive.yaml',
         copy_or_move_source_path: 'raw/schema.archive.yaml',
+        trigger_processing: true,
       },
     )
     expect(mockInvalidateSchemaRuntimeForUpload).toHaveBeenCalledWith(
@@ -380,6 +382,37 @@ describe('project schema invalidation mutations', () => {
       queryKey: ['entry-schemas', 'uploaded', 'upload-1', ''],
     })
     expect(afterSuccess).toHaveBeenCalled()
+  })
+
+  it('forwards triggerProcessing=false when uploading without auto reprocessing', async () => {
+    const file = makeFile('schema.archive.yaml', '', 'schema')
+    Object.defineProperty(file, 'webkitRelativePath', {value: ''})
+    mockPut.mockResolvedValue({upload_id: 'upload-1'})
+
+    const mutation = useFileUpload('upload-1') as unknown as {
+      mutationFn: (payload: {
+        targetPath: string
+        files: File[]
+        overwriteIfExists?: boolean
+        triggerProcessing?: boolean
+      }) => Promise<unknown>
+    }
+
+    await expect(
+      mutation.mutationFn({
+        targetPath: '',
+        files: [file],
+        overwriteIfExists: false,
+        triggerProcessing: false,
+      }),
+    ).resolves.toEqual({upload_id: 'upload-1'})
+
+    expect(mockPut).toHaveBeenCalledWith(
+      'uploads/upload-1/raw/?trigger_processing=false',
+      expect.any(FormData),
+      {onUploadProgress: undefined},
+      {overwrite_if_exists: false, trigger_processing: false},
+    )
   })
 })
 
@@ -585,6 +618,12 @@ describe('useDeleteProject async polling', () => {
 
     await assertPromise
   })
+})
+
+describe('useDeleteFile', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
 
   it('deletes a raw file without processing until requested', async () => {
     mockDelete.mockResolvedValue(undefined)
@@ -606,6 +645,211 @@ describe('useDeleteProject async polling', () => {
     expect(mockDelete).toHaveBeenCalledWith(
       'uploads/project-123/raw/file1?trigger_processing=false',
     )
+  })
+
+  it('deletes a raw file with processing enabled by default', async () => {
+    mockDelete.mockResolvedValue(undefined)
+
+    const mutation = useDeleteFile('project-123') as unknown as {
+      mutationFn: (payload: {
+        filePath: string
+        triggerProcessing?: boolean
+      }) => Promise<unknown>
+      onSuccess?: () => void
+    }
+
+    await expect(
+      mutation.mutationFn({
+        filePath: 'raw/file2',
+      }),
+    ).resolves.toBeUndefined()
+
+    expect(mockDelete).toHaveBeenCalledWith('uploads/project-123/raw/file2')
+
+    mutation.onSuccess?.()
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['project', 'project-123'],
+    })
+  })
+})
+
+describe('useCreateNewFolder', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('creates a new folder with normalized path and invalidates project queries', async () => {
+    mockPost.mockResolvedValue({ok: true})
+
+    const mutation = useCreateNewFolder('project-123') as unknown as {
+      mutationFn: (payload: {
+        targetPath: string
+        folderName: string
+      }) => Promise<unknown>
+      onSuccess?: () => void
+    }
+
+    await expect(
+      mutation.mutationFn({
+        targetPath: 'raw/parent/subdir',
+        folderName: 'new folder',
+      }),
+    ).resolves.toEqual({ok: true})
+
+    expect(mockPost).toHaveBeenCalledWith(
+      'uploads/project-123/raw-create-dir/parent/subdir/new%20folder',
+    )
+
+    mutation.onSuccess?.()
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['project', 'project-123'],
+    })
+  })
+
+  it('forwards triggerProcessing=false as query parameter when creating a folder', async () => {
+    mockPost.mockResolvedValue({ok: true})
+
+    const mutation = useCreateNewFolder('project-123') as unknown as {
+      mutationFn: (payload: {
+        targetPath: string
+        folderName: string
+        triggerProcessing?: boolean
+      }) => Promise<unknown>
+    }
+
+    await expect(
+      mutation.mutationFn({
+        targetPath: 'raw/parent/subdir',
+        folderName: 'new folder',
+        triggerProcessing: false,
+      }),
+    ).resolves.toEqual({ok: true})
+
+    expect(mockPost).toHaveBeenCalledWith(
+      'uploads/project-123/raw-create-dir/parent/subdir/new%20folder?trigger_processing=false',
+    )
+  })
+
+  it('forwards folder creation errors to snackbar helper', () => {
+    const error = new Error('boom')
+    const mutation = useCreateNewFolder('project-123') as unknown as {
+      onError?: (error: unknown) => void
+    }
+
+    mutation.onError?.(error)
+
+    expect(mockShowError).toHaveBeenCalledWith(error)
+  })
+})
+
+describe('useRenameFile', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('renames a file, invalidates project query and shows success snackbar', async () => {
+    mockPut.mockResolvedValue({ok: true})
+    const afterSuccess = vi.fn()
+
+    const mutation = useRenameFile('project-123') as unknown as {
+      mutationFn: (payload: {
+        filePath: string
+        fileName: string
+        newFileName: string
+        afterSuccess: () => void
+      }) => Promise<void>
+    }
+
+    await expect(
+      mutation.mutationFn({
+        filePath: 'parent/old.txt',
+        fileName: 'old.txt',
+        newFileName: 'new.txt',
+        afterSuccess,
+      }),
+    ).resolves.toBeUndefined()
+
+    expect(mockPut).toHaveBeenCalledWith(
+      '/uploads/project-123/raw/parent',
+      undefined,
+      undefined,
+      {
+        copy_or_move: 'move',
+        file_name: 'new.txt',
+        copy_or_move_source_path: 'parent/old.txt',
+        trigger_processing: true,
+      },
+    )
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['project', 'project-123'],
+    })
+    expect(mockShowSnackbar).toHaveBeenCalledWith('File renamed successfully', {
+      variant: 'success',
+    })
+    expect(afterSuccess).toHaveBeenCalledTimes(1)
+  })
+
+  it('forwards triggerProcessing=false when renaming a file', async () => {
+    mockPut.mockResolvedValue({ok: true})
+
+    const mutation = useRenameFile('project-123') as unknown as {
+      mutationFn: (payload: {
+        filePath: string
+        fileName: string
+        newFileName: string
+        triggerProcessing?: boolean
+        afterSuccess: () => void
+      }) => Promise<void>
+    }
+
+    await expect(
+      mutation.mutationFn({
+        filePath: 'parent/old.txt',
+        fileName: 'old.txt',
+        newFileName: 'new.txt',
+        triggerProcessing: false,
+        afterSuccess: vi.fn(),
+      }),
+    ).resolves.toBeUndefined()
+
+    expect(mockPut).toHaveBeenCalledWith(
+      '/uploads/project-123/raw/parent',
+      undefined,
+      undefined,
+      {
+        copy_or_move: 'move',
+        file_name: 'new.txt',
+        copy_or_move_source_path: 'parent/old.txt',
+        trigger_processing: false,
+      },
+    )
+  })
+
+  it('forwards rename errors to snackbar helper and does not call success callback', async () => {
+    const error = new Error('rename failed')
+    mockPut.mockRejectedValue(error)
+    const afterSuccess = vi.fn()
+
+    const mutation = useRenameFile('project-123') as unknown as {
+      mutationFn: (payload: {
+        filePath: string
+        fileName: string
+        newFileName: string
+        afterSuccess: () => void
+      }) => Promise<void>
+    }
+
+    await expect(
+      mutation.mutationFn({
+        filePath: 'parent/old.txt',
+        fileName: 'old.txt',
+        newFileName: 'new.txt',
+        afterSuccess,
+      }),
+    ).resolves.toBeUndefined()
+
+    expect(mockShowError).toHaveBeenCalledWith(error)
+    expect(afterSuccess).not.toHaveBeenCalled()
   })
 })
 

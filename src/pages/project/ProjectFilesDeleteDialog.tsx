@@ -14,6 +14,7 @@ import {useState} from 'react'
 import {useDeleteFile} from '../../api/mutations'
 import useApi from '../../api/useApi'
 import {WarningListBox} from '../../components/WarningListBox'
+import {useProjectAutoReprocess} from '../../components/project/useProjectAutoReprocess'
 import {getRawFileUrl} from '../../components/routing/utils'
 import {useSnackbar} from '../../components/snackbar/useSnackbar'
 import {UploadResponse} from '../../models/graphResponseModels'
@@ -79,6 +80,7 @@ const ProjectFilesDeleteDialog = ({
   const {showError} = useSnackbar()
   const {_splat} = useParams({strict: false})
   const rawFileUrl = getRawFileUrl(_splat || '')
+  const [autoReprocessEnabled] = useProjectAutoReprocess()
 
   const [deleteProcessStarted, setDeleteProcessStarted] = useState(false)
   const [countOfDeletedFiles, setCountOfDeletedFiles] = useState(0)
@@ -110,7 +112,8 @@ const ProjectFilesDeleteDialog = ({
           try {
             await deleteAction.mutateAsync({
               filePath,
-              triggerProcessing: index === rowsToDelete.length - 1,
+              triggerProcessing:
+                autoReprocessEnabled && index === rowsToDelete.length - 1,
             })
             break
           } catch (error) {

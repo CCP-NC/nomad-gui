@@ -348,7 +348,6 @@ export default function ProjectPage() {
                     gap: 1,
                     minWidth: 0,
                     flexWrap: 'nowrap',
-                    overflow: 'hidden',
                   }}
                 >
                   {ownershipActionButton}

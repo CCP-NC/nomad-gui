@@ -31,6 +31,12 @@ vi.mock('../../api/mutations', () => ({
 
 vi.mock('./ProjectFilesDeleteDialog', () => ({default: () => null}))
 
+vi.mock('../../components/snackbar/useSnackbar', () => ({
+  useSnackbar: () => ({
+    showError: vi.fn(),
+  }),
+}))
+
 const defaultProps = {
   projectId: 'test-project',
   path: '',

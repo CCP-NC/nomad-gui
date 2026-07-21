@@ -15,6 +15,10 @@ vi.mock('../../components/misc/icons', () => ({
   CreateNewFolderIcon: () => <span data-testid='create-folder-icon' />,
 }))
 
+vi.mock('./useProjectAutoReprocess', () => ({
+  useProjectAutoReprocess: () => [true, vi.fn()],
+}))
+
 const setup = () => {
   const user = userEvent.setup()
   const renderResult = render(

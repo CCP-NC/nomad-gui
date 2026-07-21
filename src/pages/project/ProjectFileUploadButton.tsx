@@ -17,6 +17,7 @@ import {useFileUpload} from '../../api/mutations'
 import CodeBlock from '../../components/misc/CodeBlock'
 import SplitButton from '../../components/misc/SplitButton'
 import {CopyIcon} from '../../components/misc/icons'
+import {useProjectAutoReprocess} from '../../components/project/useProjectAutoReprocess'
 import {useSnackbar} from '../../components/snackbar/useSnackbar'
 import UploadDialog from '../../components/upload/UploadDialog'
 import {isOverwriteConflictError} from '../../components/upload/uploadErrors'
@@ -72,6 +73,7 @@ export default function ProjectFileUploadButton({
   const fileInputRef = useRef<HTMLInputElement>(null)
   const {showSnackbar} = useSnackbar()
   const {mutateAsync: uploadFiles} = useFileUpload(projectId)
+  const [autoReprocessEnabled] = useProjectAutoReprocess()
 
   const handleFileUpload = async (
     files: FileList | File[] | null,
@@ -84,6 +86,7 @@ export default function ProjectFileUploadButton({
         targetPath,
         files,
         overwriteIfExists: overwrite,
+        triggerProcessing: autoReprocessEnabled,
         onUploadProgress: (progressEvent) => {
           if (!progressEvent.total) return
           setUploadProgress((progressEvent.loaded * 100) / progressEvent.total)

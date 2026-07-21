@@ -9,6 +9,7 @@ import {
 import {useState} from 'react'
 
 import {useRenameFile} from '../../api/mutations'
+import {useProjectAutoReprocess} from '../../components/project/useProjectAutoReprocess'
 import {DirectoryResponseWithName, FileResponseWithName} from './ProjectFiles'
 import ProjectFilesEntryActionPreview from './ProjectFilesEntryActionPreview'
 
@@ -26,12 +27,14 @@ const ProjectFilesRenameFile = ({
   uploadId,
 }: Props) => {
   const [inputValue, setInputValue] = useState<string>(rowToRename.name)
+  const [autoReprocessEnabled] = useProjectAutoReprocess()
   const renameFileMutation = useRenameFile(uploadId)
 
   const handleRename = () => {
     renameFileMutation.mutate({
       fileName: rowToRename.name,
       newFileName: inputValue,
+      triggerProcessing: autoReprocessEnabled,
       afterSuccess: onClose,
       filePath: rowToRename.path as string,
     })

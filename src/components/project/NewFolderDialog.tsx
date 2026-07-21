@@ -9,6 +9,7 @@ import {
 import {useEffect, useState} from 'react'
 
 import {useCreateNewFolder} from '../../api/mutations'
+import {useProjectAutoReprocess} from './useProjectAutoReprocess'
 
 export interface NewFolderDialogProps {
   open: boolean
@@ -26,12 +27,17 @@ export default function NewFolderDialog({
   onSuccess,
 }: NewFolderDialogProps) {
   const [inputValue, setInputValue] = useState('')
+  const [autoReprocessEnabled] = useProjectAutoReprocess()
   const {mutate, isPending} = useCreateNewFolder(projectId)
   const createActionDisabled = inputValue.trim() === '' || isPending
 
   const handleCreateFolder = () => {
     mutate(
-      {targetPath, folderName: inputValue},
+      {
+        targetPath,
+        folderName: inputValue,
+        triggerProcessing: autoReprocessEnabled,
+      },
       {
         onSuccess: () => {
           onSuccess?.()
