@@ -32,6 +32,7 @@ export type Section = {
   m_annotations?: SectionAnnotations
   name: string
   label?: string
+  more?: DefinitionMore
   // The base sections
   base_sections: Section[]
   // The categories this section belongs to
@@ -63,6 +64,12 @@ export type MDef = {
   m_type?: 'quantity' | 'sub_section'
   m_def: string
   m_annotations?: QuantityAnnotations
+}
+
+export type DefinitionMore = {
+  label?: string
+  label_quantity?: string
+  [key: string]: unknown
 }
 
 type RegexFlags = 'i' | 'g' | 'm' | 's' | 'u' | 'y'
@@ -886,6 +893,7 @@ export class Metainfo {
       m_def_requested: requestedKey,
       m_annotations: sectionResponse.m_annotations || {},
       label: sectionResponse.label,
+      more: sectionResponse.more as DefinitionMore | undefined,
       name: sectionResponse.name,
       base_sections:
         (sectionResponse.base_sections as (string | JSONObject)[])

@@ -3,13 +3,70 @@ import {Theme} from '@mui/system'
 import {Link, useNavigate} from '@tanstack/react-router'
 import {useState} from 'react'
 
-import {SubSection as SubSectionDefinition} from '../../utils/metainfo'
+import {MSectionResponse} from '../../models/graphResponseModels'
+import {
+  Section as SectionDefinition,
+  SubSection as SubSectionDefinition,
+  quantityMDef,
+} from '../../utils/metainfo'
 import {assert} from '../../utils/utils'
 import {ArchiveProperty} from '../archive/useArchive'
 import {AddCircleIcon, RemoveIcon} from '../misc/icons'
 import NavItem from '../navigation/NavItem'
 import Pagination from '../page/CustomPagination'
 import {SubSectionData} from './SubSectionNavEditor'
+
+function extractStringValue(val: unknown): string | undefined {
+  if (
+    typeof val === 'string' ||
+    typeof val === 'number' ||
+    typeof val === 'boolean'
+  ) {
+    const s = String(val).trim()
+    return s.length > 0 ? s : undefined
+  }
+  return undefined
+}
+
+function getLabelQuantity(
+  definition: SectionDefinition | undefined,
+): string | undefined {
+  return definition?.more?.label_quantity
+}
+
+function getSubSectionLabel(
+  subSection: MSectionResponse | undefined,
+  sectionDef?: SectionDefinition,
+): string | undefined {
+  if (!subSection || typeof subSection !== 'object') {
+    return undefined
+  }
+
+  // Match the old GUI: prefer an explicitly configured label quantity.
+  const labelQuantityKey = getLabelQuantity(sectionDef)
+
+  if (labelQuantityKey) {
+    const val = extractStringValue(
+      (subSection as Record<string, unknown>)[labelQuantityKey],
+    )
+    if (val) {
+      return val
+    }
+  }
+
+  // Otherwise use the first conventional identifying quantity defined by the
+  // section schema.
+  const candidateKey = ['name', 'type', 'id'].find(
+    (key) => sectionDef?.all_properties?.[key]?.m_def === quantityMDef,
+  )
+  if (candidateKey) {
+    return extractStringValue(
+      (subSection as Record<string, unknown>)[candidateKey],
+    )
+  }
+
+  return undefined
+}
 
 interface SubsectionListProps {
   label: string
@@ -51,6 +108,13 @@ const SubsectionList = ({
   const pageSize = 10
   const initialPage = 0
   const storageKey = `pagination:${sectionPath}`
+
+  let itemSectionDef: SectionDefinition | undefined
+  try {
+    itemSectionDef = property.getDefinition()?.sub_section
+  } catch {
+    itemSectionDef = undefined
+  }
 
   const [currentPage, setCurrentPageState] = useState(() => {
     const stored = sessionStorage.getItem(storageKey)
@@ -126,7 +190,7 @@ const SubsectionList = ({
                       key={currentPage * pageSize + index}
                       variant='wide'
                       label={
-                        (subSection.label as string) ||
+                        getSubSectionLabel(subSection, itemSectionDef) ||
                         `${currentPage * pageSize + index}`
                       }
                       expandable={false}

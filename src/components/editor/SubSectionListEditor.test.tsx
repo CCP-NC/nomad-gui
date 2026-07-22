@@ -3,7 +3,10 @@ import {render, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 
-import {SubSection as SubSectionDefinition} from '../../utils/metainfo'
+import {
+  SubSection as SubSectionDefinition,
+  quantityMDef,
+} from '../../utils/metainfo'
 import {ArchiveProperty} from '../archive/useArchive'
 import SubsectionList from './SubSectionListEditor'
 import {SubSectionData} from './SubSectionNavEditor'
@@ -24,17 +27,27 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
 })
 
 type Property = ArchiveProperty<SubSectionData, SubSectionDefinition>
-const makeProperty = (count: number, withLabels = false): Property => ({
-  path: 'data/samples',
-  value: Array.from({length: count}, (_, i) => ({
-    label: withLabels ? `Sample ${i}` : undefined,
-  })),
-  change: vi.fn(),
-  loading: false,
-  getDefinition: vi.fn(),
-  resolveRef: vi.fn(),
-  source: undefined,
-})
+const makeProperty = (count: number, withLabels = false): Property => {
+  return {
+    path: 'data/samples',
+    value: Array.from({length: count}, (_, i) => ({
+      label: withLabels ? `Sample ${i}` : undefined,
+    })),
+    change: vi.fn(),
+    loading: false,
+    getDefinition: vi.fn().mockReturnValue(
+      withLabels
+        ? {
+            sub_section: {
+              more: {label_quantity: 'label'},
+            },
+          }
+        : undefined,
+    ),
+    resolveRef: vi.fn(),
+    source: undefined,
+  }
+}
 const emptyProperty = makeProperty(0)
 const undefinedProperty: Property = {...makeProperty(0), value: undefined}
 
@@ -111,6 +124,51 @@ describe('SubsectionList – list items', () => {
     expect(screen.getByText('Sample 0')).toBeInTheDocument()
     expect(screen.getByText('Sample 1')).toBeInTheDocument()
     expect(screen.getByText('Sample 2')).toBeInTheDocument()
+  })
+
+  it('renders item names when name property is present on subsection', () => {
+    const property: Property = {
+      path: 'data/events',
+      value: [{name: '2022-03-23 Produced'}, {name: '2022-03-28 Damp Heat'}],
+      change: vi.fn(),
+      loading: false,
+      getDefinition: vi.fn().mockReturnValue({
+        sub_section: {
+          all_properties: {
+            name: {m_def: quantityMDef},
+          },
+        },
+      }),
+      resolveRef: vi.fn(),
+      source: undefined,
+    }
+    setup({property, label: 'events', sectionPath: 'data/events'})
+    expect(screen.getByText('2022-03-23 Produced')).toBeInTheDocument()
+    expect(screen.getByText('2022-03-28 Damp Heat')).toBeInTheDocument()
+  })
+
+  it('renders label quantity when specified on section definition', () => {
+    const property: Property = {
+      path: 'data/items',
+      value: [
+        {
+          label: 'Generic Label',
+          custom_title: 'Configured Item Label',
+        },
+      ],
+      change: vi.fn(),
+      loading: false,
+      getDefinition: vi.fn().mockReturnValue({
+        sub_section: {
+          more: {label_quantity: 'custom_title'},
+        },
+      }),
+      resolveRef: vi.fn(),
+      source: undefined,
+    }
+    setup({property, label: 'items', sectionPath: 'data/items'})
+    expect(screen.getByText('Configured Item Label')).toBeInTheDocument()
+    expect(screen.queryByText('Generic Label')).not.toBeInTheDocument()
   })
 
   it('each item links to the correct archive route', () => {

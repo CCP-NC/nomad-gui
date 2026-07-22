@@ -62,6 +62,23 @@ describe('resolveSectionDef', () => {
     expect(definition.all_properties.energies.name).toBe('energies')
   })
 
+  it('preserves section more metadata when resolving definitions', () => {
+    const metainfo = new Metainfo({
+      'pkg.Event': {
+        m_def: sectionMDef,
+        name: 'Event',
+        more: {label_quantity: 'name'},
+        quantities: [],
+        sub_sections: [],
+        base_sections: [],
+      },
+    })
+
+    expect(metainfo.resolveSectionDef('pkg.Event').more).toEqual({
+      label_quantity: 'name',
+    })
+  })
+
   it('gets a section from the API response with identifier as key', () => {
     const id = 'id'
     const metainfo = new Metainfo({
