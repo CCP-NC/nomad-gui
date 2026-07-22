@@ -13,16 +13,11 @@ export default function PinnedProjects({reservedSlots}: PinnedProjectsProps) {
   const [pinned, togglePinned, setPinned] =
     useUserStoragePinned<PinnedProjectProps>('projects.pinned')
 
-  const handleClearPinned = () => {
-    pinned.forEach((item) => togglePinned(item))
-  }
-
   return (
     <PinnedItems
       items={pinned}
       onUnpin={togglePinned}
       onReorder={setPinned}
-      onClearAll={handleClearPinned}
       itemLabel='projects'
       reservedSlots={reservedSlots}
       renderItem={(item) => <PinnedProject {...item} />}

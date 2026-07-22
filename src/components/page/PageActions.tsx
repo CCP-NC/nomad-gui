@@ -125,6 +125,7 @@ export function PageActions({
         alignItems: 'center',
         flexWrap: disableWrap ? 'nowrap' : 'wrap',
         my: disableMargin ? 0 : 1,
+        minHeight: 32,
         gap: 1,
         rowGap: 1,
         columnGap: 1,

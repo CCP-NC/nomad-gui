@@ -1,11 +1,6 @@
-import {
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Typography,
-} from '@mui/material'
-import {Link} from '@tanstack/react-router'
+import {ListItemIcon, ListItemText, Typography} from '@mui/material'
 
+import ListItemContent from '../list/ListItemContent'
 import DashboardAvatar from './DashboardAvatar'
 
 export type PinnedDashboardProps = {
@@ -24,7 +19,7 @@ export default function PinnedDashboard({
   icon,
 }: PinnedDashboardProps) {
   return (
-    <ListItemButton component={Link} to={path} sx={{height: '100%', gap: 1.5}}>
+    <ListItemContent path={path}>
       <ListItemIcon sx={{minWidth: 'auto'}}>
         <DashboardAvatar iconUrl={icon} size={20} alt={title} />
       </ListItemIcon>
@@ -52,6 +47,6 @@ export default function PinnedDashboard({
           {subtitle}
         </Typography>
       )}
-    </ListItemButton>
+    </ListItemContent>
   )
 }

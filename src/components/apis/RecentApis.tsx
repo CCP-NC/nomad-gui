@@ -1,5 +1,5 @@
-import {formatLastVisited} from '../navigation/common'
 import RecentItems, {RecentItemProps} from '../navigation/RecentItems'
+import {formatLastVisited} from '../navigation/common'
 import useRecent from '../userStorage/useUserStorageRecent'
 import PinnedApi from './PinnedApi'
 

@@ -1,11 +1,6 @@
-import {
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Typography,
-} from '@mui/material'
-import {Link} from '@tanstack/react-router'
+import {ListItemIcon, ListItemText, Typography} from '@mui/material'
 
+import ListItemContent from '../list/ListItemContent'
 import {ProjectIcon} from '../misc/icons'
 
 export type PinnedProjectProps = {
@@ -24,7 +19,7 @@ export default function PinnedProject({
   path,
 }: PinnedProjectProps) {
   return (
-    <ListItemButton component={Link} to={path} sx={{height: '100%', gap: 1.5}}>
+    <ListItemContent path={path}>
       <ListItemIcon sx={{minWidth: 'auto'}}>
         <ProjectIcon fontSize='small' color='primary' />
       </ListItemIcon>
@@ -52,6 +47,6 @@ export default function PinnedProject({
           {subtitle}
         </Typography>
       )}
-    </ListItemButton>
+    </ListItemContent>
   )
 }

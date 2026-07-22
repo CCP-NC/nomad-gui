@@ -13,11 +13,12 @@ import {PinIcon} from '../misc/icons'
 import {PageActions} from '../page/PageActions'
 import {getDefaultMRTOptions} from '../table/tableOptions'
 import {useUserStorageEnabled} from '../userStorage/useUserStorage'
+import {PinnedActionProps} from './PinnedAction'
 
 export type ActionTableProps = {
   schemas: Array<ActionSchema>
-  pinnedActionIds?: string[]
-  togglePinnedAction?: (id: string) => void
+  pinnedActions?: PinnedActionProps[]
+  togglePinnedAction?: (schema: PinnedActionProps) => void
   globalFilter?: string
   onSelect?: (schema: ActionSchema) => void
   showGlobalFilter?: boolean
@@ -26,7 +27,7 @@ export type ActionTableProps = {
 
 function ActionsTable({
   schemas,
-  pinnedActionIds,
+  pinnedActions,
   togglePinnedAction,
   globalFilter,
   onSelect,
@@ -48,23 +49,6 @@ function ActionsTable({
     [columnHelper],
   )
 
-  const orderedSchemas = useMemo(() => {
-    if (!pinnedActionIds?.length) return schemas
-    const pinnedOrder = new Map(pinnedActionIds.map((id, index) => [id, index]))
-    return [...schemas].sort((left, right) => {
-      const leftPinnedIndex = pinnedOrder.get(left.action_id)
-      const rightPinnedIndex = pinnedOrder.get(right.action_id)
-      const leftPinned = leftPinnedIndex !== undefined
-      const rightPinned = rightPinnedIndex !== undefined
-      if (leftPinned && rightPinned) {
-        return leftPinnedIndex - rightPinnedIndex
-      }
-      if (leftPinned) return -1
-      if (rightPinned) return 1
-      return 0
-    })
-  }, [schemas, pinnedActionIds])
-
   const initialState: Partial<MRT_TableState<ActionSchema>> = {
     columnPinning: {right: ['mrt-row-actions']},
     pagination: {pageIndex: 0, pageSize: 15},
@@ -78,7 +62,7 @@ function ActionsTable({
   const table = useMaterialReactTable({
     ...defaultMRTOptions,
     columns,
-    data: orderedSchemas,
+    data: schemas,
     initialState,
     ...(state ? {state} : {}),
     getRowId: (row) => row.action_id,
@@ -112,7 +96,7 @@ function ActionsTable({
       },
     },
     renderRowActions: ({row}) => {
-      const isPinned = !!pinnedActionIds?.includes(row.original.action_id)
+      const isPinned = pinnedActions?.find((action) => action.id === row.id)
       return (
         <Tooltip
           title={
@@ -131,7 +115,10 @@ function ActionsTable({
               color={isPinned ? 'primary' : 'default'}
               onClick={(e: React.MouseEvent) => {
                 e.stopPropagation()
-                togglePinnedAction?.(row.original.action_id)
+                togglePinnedAction?.({
+                  id: row.id,
+                  title: row.original.name || row.original.action_id,
+                })
               }}
             >
               <PinIcon />

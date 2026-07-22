@@ -13,15 +13,10 @@ export default function PinnedApps({reservedSlots}: PinnedAppsProps) {
   const [pinned, togglePinned] =
     useUserStoragePinned<PinnedAppProps>('apps.pinned')
 
-  const handleClearPinned = () => {
-    pinned.forEach((item) => togglePinned(item))
-  }
-
   return (
     <PinnedItems
       items={pinned}
       onUnpin={togglePinned}
-      onClearAll={handleClearPinned}
       itemLabel='apps'
       reservedSlots={reservedSlots}
       renderItem={(item) => <PinnedAppItem {...item} />}

@@ -163,7 +163,7 @@ describe('List', () => {
           renderValue={() => <Text />}
         />,
       )
-      const secondHandle = screen.getAllByTestId('DragHandleIcon')[1]
+      const secondHandle = screen.getAllByTestId('DragIndicatorIcon')[1]
       const firstValue = screen.getByDisplayValue('one')
       expect(secondHandle).toBeInTheDocument()
 

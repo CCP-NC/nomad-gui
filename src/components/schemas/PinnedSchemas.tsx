@@ -13,16 +13,11 @@ export default function PinnedSchemas({
   const [pinned, togglePinned, setPinned] =
     useUserStoragePinned<PinnedSchemaProps>('schemas.pinned')
 
-  const handleClearPinned = () => {
-    pinned.forEach((item) => togglePinned(item))
-  }
-
   return (
     <PinnedItems
       items={pinned}
       onUnpin={togglePinned}
       onReorder={setPinned}
-      onClearAll={handleClearPinned}
       itemLabel='schemas'
       renderItem={(item) => <PinnedSchema {...item} onClick={onSelect} />}
     />

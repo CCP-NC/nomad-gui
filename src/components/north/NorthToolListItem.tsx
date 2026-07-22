@@ -1,7 +1,6 @@
 import {
   Box,
   CardMedia,
-  ListItem,
   ListItemIcon,
   ListItemText,
   Typography,
@@ -9,6 +8,7 @@ import {
 import React from 'react'
 
 import {useNorthTools} from '../../hooks/useNorthTools'
+import ListItemContent from '../list/ListItemContent'
 import {NORTHIcon} from '../misc/icons'
 import {
   ToolDescriptionAction,
@@ -58,7 +58,7 @@ export default React.memo(function NorthToolListItem({
   const displayTitle = title ?? tool?.title ?? id
 
   return (
-    <ListItem sx={{height: '100%', gap: 1.5, pr: 1}}>
+    <ListItemContent>
       <ListItemIcon sx={{minWidth: 'auto'}}>
         {logoUrl ? (
           <CardMedia
@@ -117,6 +117,6 @@ export default React.memo(function NorthToolListItem({
         <ToolLaunchStopAction toolName={id} />
         {showPin && <ToolPinAction pinned={pinned} onPin={onPin} />}
       </Box>
-    </ListItem>
+    </ListItemContent>
   )
 })

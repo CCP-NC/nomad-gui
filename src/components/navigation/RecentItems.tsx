@@ -1,13 +1,8 @@
-import {
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Typography,
-} from '@mui/material'
-import {Link} from '@tanstack/react-router'
+import {ListItemIcon, ListItemText, Typography} from '@mui/material'
 import {capitalize} from 'lodash-es'
 import React from 'react'
 
+import ListItemContent from '../list/ListItemContent'
 import {HistoryIcon} from '../misc/icons'
 import ReorderableList, {ReorderableListItem} from './ReorderableList'
 import {formatLastVisited} from './common'
@@ -30,6 +25,10 @@ export type RecentItemProps = {
    * The last time the page was visited.
    */
   lastVisited: Date
+  /**
+   * The last time the page was visited.
+   */
+  onClick?: () => void
 }
 
 export function RecentItem({
@@ -37,9 +36,10 @@ export function RecentItem({
   title,
   lastVisited,
   path,
+  onClick,
 }: RecentItemProps & {icon?: React.ReactNode}) {
   return (
-    <ListItemButton component={Link} to={path} sx={{height: '100%', gap: 1.5}}>
+    <ListItemContent path={path} onClick={onClick}>
       <ListItemIcon sx={{minWidth: 'auto'}}>{icon}</ListItemIcon>
       <ListItemText
         primary={
@@ -65,7 +65,7 @@ export function RecentItem({
           {formatLastVisited(lastVisited)}
         </Typography>
       )}
-    </ListItemButton>
+    </ListItemContent>
   )
 }
 
@@ -81,7 +81,7 @@ export type RecentItemsProps<T extends RecentItemProps = RecentItemProps> = {
   /**
    * Callback when all items are cleared.
    */
-  onClear: () => void
+  onClear?: () => void
   /**
    * Optional icon to display for each item.
    */
@@ -109,11 +109,6 @@ export type RecentItemsProps<T extends RecentItemProps = RecentItemProps> = {
    */
   onExpandToggle?: (expanded: boolean) => void
   /**
-   * Whether the list supports editing mode (remove items).
-   * When true, shows an Edit button that toggles editing mode.
-   */
-  editable?: boolean
-  /**
    * Custom render function for each item. When provided, replaces the
    * default NavListItem rendering. Receives the item data.
    */
@@ -134,7 +129,6 @@ export default function RecentItems({
   maxVisibleItems = 3,
   expanded,
   onExpandToggle,
-  editable = true,
   renderItem,
 }: RecentItemsProps) {
   return (
@@ -146,8 +140,8 @@ export default function RecentItems({
       maxVisibleItems={maxVisibleItems}
       expanded={expanded}
       onExpandToggle={onExpandToggle}
-      editable={editable}
       onClearAll={onClear}
+      editing={true}
     >
       {items.map((item) => (
         <ReorderableListItem key={item.id} onRemove={() => onRemove(item.id)}>

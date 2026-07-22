@@ -9,15 +9,10 @@ export default function PinnedNORTHTools() {
   const [pinned, togglePinned] =
     useUserStoragePinned<PinnedNorthToolProps>('north.pinned')
 
-  const handleClearPinned = () => {
-    pinned.forEach((item) => togglePinned(item))
-  }
-
   return (
     <PinnedItems
       items={pinned}
       onUnpin={togglePinned}
-      onClearAll={handleClearPinned}
       itemLabel='tools'
       renderItem={(item) => <NorthToolListItem {...item} />}
     />

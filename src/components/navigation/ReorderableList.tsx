@@ -25,8 +25,9 @@ import {useDrag, useDrop} from 'react-dnd'
 import {DndProvider} from 'react-dnd'
 import {HTML5Backend} from 'react-dnd-html5-backend'
 
+import ListItemBase from '../list/ListItemBase'
 import {CloseIcon, DragHandleIcon} from '../misc/icons'
-import {DeleteIcon, DoneIcon, EditIcon} from '../misc/icons'
+import {DeleteIcon} from '../misc/icons'
 import {PageActions} from '../page/PageActions'
 import {ReorderableListContext} from './ReorderableListContext'
 import {reorderableListItemHeight} from './common'
@@ -72,20 +73,10 @@ export type ReorderableListProps = PropsWithChildren<{
    */
   reorderable?: boolean
   /**
-   * Whether the list supports editing mode.
-   * When true, shows an Edit button that toggles editing mode.
-   * In editing mode, drag handles and remove buttons become visible.
-   */
-  editable?: boolean
-  /**
    * Whether the list is currently in editing mode.
    * When undefined, the component manages editing state internally.
    */
-  editing?: boolean
-  /**
-   * Callback when the editing state changes.
-   */
-  onEditToggle?: (editing: boolean) => void
+  editing: boolean
   /**
    * Callback when all items are cleared.
    * When provided, a "Clear all" button is shown in editing mode.
@@ -107,9 +98,7 @@ export default function ReorderableList({
   maxVisibleItems = 3,
   expanded: controlledExpanded,
   onExpandToggle,
-  editable = true,
-  editing: controlledEditing,
-  onEditToggle,
+  editing = true,
   onClearAll,
 }: ReorderableListProps) {
   // Convert children to array and filter out falsy values
@@ -133,17 +122,7 @@ export default function ReorderableList({
     onExpandToggle?.(newExpanded)
   }, [isExpanded, onExpandToggle])
 
-  // Editing state (controlled or uncontrolled)
-  const [internalEditing, setInternalEditing] = useState(false)
-  const isEditing = controlledEditing ?? internalEditing
-
-  const handleEditToggle = () => {
-    const newEditing = !isEditing
-    setInternalEditing(newEditing)
-    onEditToggle?.(newEditing)
-  }
-
-  const contextValue = useMemo(() => ({editing: isEditing}), [isEditing])
+  const contextValue = useMemo(() => ({editing}), [editing])
 
   // Ref for the Popper anchor and instance
   const anchorRef = useRef<HTMLDivElement>(null)
@@ -237,7 +216,7 @@ export default function ReorderableList({
 
   const actions = (
     <>
-      {isEditing && onClearAll && (
+      {editing && onClearAll && (
         <Tooltip title='Clear all'>
           <IconButton
             size='small'
@@ -245,21 +224,6 @@ export default function ReorderableList({
             onMouseDown={handleActionsMouseDown}
           >
             <DeleteIcon fontSize='small' />
-          </IconButton>
-        </Tooltip>
-      )}
-      {editable && (
-        <Tooltip title={isEditing ? 'Done' : 'Edit'}>
-          <IconButton
-            size='small'
-            onClick={handleEditToggle}
-            onMouseDown={handleActionsMouseDown}
-          >
-            {isEditing ? (
-              <DoneIcon fontSize='small' />
-            ) : (
-              <EditIcon fontSize='small' />
-            )}
           </IconButton>
         </Tooltip>
       )}
@@ -348,7 +312,9 @@ export default function ReorderableList({
         >
           <Paper elevation={4}>
             <ClickAwayListener onClickAway={handleClickAway}>
-              <Box sx={{maxHeight: '40vh', overflow: 'auto'}}>
+              <Box
+                sx={{maxHeight: '40vh', overflowY: 'auto', overflowX: 'hidden'}}
+              >
                 {listContent}
               </Box>
             </ClickAwayListener>
@@ -368,6 +334,10 @@ export type ReorderableListItemProps = PropsWithChildren<{
    * When provided and editing is active, a remove button is shown.
    */
   onRemove?: () => void
+  /**
+   * Icon to show for item removal.
+   */
+  removeIcon?: ReactNode
   /**
    * Index of the item in the list, used for drag-and-drop reordering.
    * Required when the parent section is reorderable.
@@ -397,6 +367,7 @@ export type ReorderableListItemProps = PropsWithChildren<{
 export function ReorderableListItem({
   children,
   onRemove,
+  removeIcon,
   index,
   onHover,
   onDropped,
@@ -404,7 +375,7 @@ export function ReorderableListItem({
 }: ReorderableListItemProps) {
   const {editing} = useReorderableListContext()
   const dragRef = useRef<HTMLDivElement>(null)
-  const dropRef = useRef<HTMLLIElement>(null)
+  const dropRef = useRef<HTMLDivElement>(null)
 
   const [{isDragging}, drag, preview] = useDrag(
     () => ({
@@ -471,7 +442,7 @@ export function ReorderableListItem({
   }
 
   return (
-    <Box
+    <ListItemBase
       ref={dropRef}
       sx={{
         height: reorderableListItemHeight,
@@ -480,6 +451,17 @@ export function ReorderableListItem({
         alignItems: 'center',
       }}
     >
+      {children}
+      {onRemove && editing ? (
+        <IconButton
+          className='remove-button'
+          edge='end'
+          size='small'
+          onClick={handleRemove}
+        >
+          {removeIcon || <CloseIcon fontSize='small' />}
+        </IconButton>
+      ) : undefined}
       {/* Note that the drag handle cannot be removed completely from the dom, because
       otherwise the dragging does not always work consistently. */}
       <Box
@@ -489,26 +471,13 @@ export function ReorderableListItem({
           display: 'flex',
           alignItems: 'center',
           height: '100%',
-          px: reorderable && editing ? 1 : 0,
           width: reorderable && editing ? '25px' : '0px',
           visibility: reorderable && editing ? 'visible' : 'hidden',
+          paddingLeft: reorderable && editing ? 1 : 0,
         }}
       >
         <DragHandleIcon fontSize='small' />
       </Box>
-      {children}
-      {onRemove && editing ? (
-        <Box sx={{pr: 1}}>
-          <IconButton
-            className='remove-button'
-            edge='end'
-            size='small'
-            onClick={handleRemove}
-          >
-            <CloseIcon fontSize='small' />
-          </IconButton>
-        </Box>
-      ) : undefined}
-    </Box>
+    </ListItemBase>
   )
 }

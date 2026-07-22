@@ -1,11 +1,6 @@
-import {
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Typography,
-} from '@mui/material'
-import {Link} from '@tanstack/react-router'
+import {ListItemIcon, ListItemText, Typography} from '@mui/material'
 
+import ListItemContent from '../list/ListItemContent'
 import {AppIcon} from '../misc/icons'
 
 export type PinnedAppProps = {
@@ -20,7 +15,7 @@ export type PinnedAppProps = {
  */
 export default function PinnedApp({title, subtitle, path}: PinnedAppProps) {
   return (
-    <ListItemButton component={Link} to={path} sx={{height: '100%', gap: 1.5}}>
+    <ListItemContent path={path}>
       <ListItemIcon sx={{minWidth: 'auto'}}>
         <AppIcon fontSize='small' color='primary' />
       </ListItemIcon>
@@ -48,6 +43,6 @@ export default function PinnedApp({title, subtitle, path}: PinnedAppProps) {
           {subtitle}
         </Typography>
       )}
-    </ListItemButton>
+    </ListItemContent>
   )
 }

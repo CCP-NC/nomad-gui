@@ -1,19 +1,12 @@
-import {
-  ListItem,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Typography,
-} from '@mui/material'
+import {ListItemIcon, ListItemText, Typography} from '@mui/material'
 
+import ListItemContent from '../list/ListItemContent'
 import {ProjectIcon} from '../misc/icons'
 
 export type PinnedSchemaProps = {
   id: string
   title: string
 }
-
-const listItemSx = {height: '100%', gap: 1.5}
 
 /**
  * Component for displaying a pinned schema.
@@ -23,8 +16,8 @@ export default function PinnedSchema({
   title,
   onClick,
 }: PinnedSchemaProps & {onClick?: (props: PinnedSchemaProps) => void}) {
-  const content = (
-    <>
+  return (
+    <ListItemContent onClick={() => onClick?.({id, title})}>
       <ListItemIcon sx={{minWidth: 'auto'}}>
         <ProjectIcon fontSize='small' color='primary' />
       </ListItemIcon>
@@ -43,14 +36,6 @@ export default function PinnedSchema({
           </Typography>
         }
       />
-    </>
-  )
-
-  return onClick ? (
-    <ListItemButton sx={listItemSx} onClick={() => onClick({id, title})}>
-      {content}
-    </ListItemButton>
-  ) : (
-    <ListItem sx={listItemSx}>{content}</ListItem>
+    </ListItemContent>
   )
 }

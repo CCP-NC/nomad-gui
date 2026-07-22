@@ -1,17 +1,16 @@
-import {
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-  Typography,
-} from '@mui/material'
+import {Box, ListItemIcon, ListItemText, Typography} from '@mui/material'
 import React from 'react'
 
-import {findApiEntryPoint, useApiEntryPoints} from '../../hooks/useApiEntryPoints'
+import {
+  findApiEntryPoint,
+  useApiEntryPoints,
+} from '../../hooks/useApiEntryPoints'
 import {
   ApiDocumentationAction,
   ApiOpenInNewTabAction,
   ApiViewAction,
 } from '../../pages/apis/ApiActions'
+import ListItemContent from '../list/ListItemContent'
 import {ApiIcon} from '../misc/icons'
 
 export type PinnedApiProps = {
@@ -33,7 +32,7 @@ export default React.memo(function PinnedApi({
   const api = findApiEntryPoint(apis, id)
 
   return (
-    <ListItem sx={{height: '100%', gap: 1.5, pr: 1}}>
+    <ListItemContent>
       <ListItemIcon sx={{minWidth: 'auto'}}>
         <ApiIcon fontSize='small' color='primary' />
       </ListItemIcon>
@@ -62,12 +61,12 @@ export default React.memo(function PinnedApi({
         </Typography>
       )}
       {api && (
-        <>
+        <Box>
           <ApiDocumentationAction api={api} />
           <ApiOpenInNewTabAction api={api} />
           <ApiViewAction api={api} />
-        </>
+        </Box>
       )}
-    </ListItem>
+    </ListItemContent>
   )
 })

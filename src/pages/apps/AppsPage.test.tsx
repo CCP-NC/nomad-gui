@@ -119,15 +119,15 @@ describe('AppsPage', () => {
     // Switch to list view
     await user.click(screen.getByRole('button', {name: 'List view'}))
     // Scope to the ListView list; pinned/recent sections render their own
-    // list items.
+    // rows. Each app row exposes a single link to the app.
     const appList = screen
       .getByRole('link', {name: /Test App/})
       .closest('ul') as HTMLElement
-    const listItems = within(appList).getAllByRole('listitem')
-    expect(listItems).toHaveLength(2)
+    const appLinks = within(appList).getAllByRole('link')
+    expect(appLinks).toHaveLength(2)
     // Apps are sorted by category: Experiment before Theory.
-    expect(listItems[0]).toHaveTextContent('Other App')
-    expect(listItems[1]).toHaveTextContent('Test App')
+    expect(appLinks[0]).toHaveTextContent('Other App')
+    expect(appLinks[1]).toHaveTextContent('Test App')
 
     await user.click(screen.getByRole('button', {name: 'Grid view'}))
     expect(

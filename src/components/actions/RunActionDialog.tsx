@@ -9,7 +9,6 @@ import {
   FormLabel,
   Grid,
   Link,
-  Typography,
 } from '@mui/material'
 import {useRouter} from '@tanstack/react-router'
 import {useEffect, useState} from 'react'
@@ -18,64 +17,17 @@ import {ActionSchema, useActionSchemas} from '../../hooks/useActions'
 import {JSONObject} from '../../utils/types'
 import ConfirmDialogTitle from '../dialogs/ConfirmDialogTitle'
 import {ActionsIcon} from '../misc/icons'
-import PinnedItems from '../navigation/PinnedItems'
 import {RecentItemProps} from '../navigation/RecentItems'
-import RecentItems from '../navigation/RecentItems'
 import {reorderableListItemHeight} from '../navigation/common'
 import {PageActions} from '../page/PageActions'
 import {useSnackbar} from '../snackbar/useSnackbar'
-import {useUserStorage} from '../userStorage/useUserStorage'
+import {useUserStoragePinned} from '../userStorage/useUserStoragePinned'
 import useRecent from '../userStorage/useUserStorageRecent'
 import ActionForm from './ActionForm'
 import ActionsTable from './ActionsTable'
-
-type ActionSelectionItemProps = {
-  id: string
-  title: string
-  onClick?: (id: string) => void
-}
-
-function ActionSelectionItem({id, title, onClick}: ActionSelectionItemProps) {
-  const content = (
-    <Typography
-      variant='body2'
-      sx={{
-        fontWeight: 700,
-        overflow: 'hidden',
-        textOverflow: 'ellipsis',
-        whiteSpace: 'nowrap',
-      }}
-    >
-      {title}
-    </Typography>
-  )
-
-  if (!onClick) {
-    return (
-      <Box
-        sx={{display: 'flex', alignItems: 'center', px: 1.5, height: '100%'}}
-      >
-        {content}
-      </Box>
-    )
-  }
-
-  return (
-    <Button
-      fullWidth
-      color='inherit'
-      sx={{
-        justifyContent: 'flex-start',
-        textTransform: 'none',
-        borderRadius: 0,
-        p: 1.5,
-      }}
-      onClick={() => onClick(id)}
-    >
-      {content}
-    </Button>
-  )
-}
+import PinnedAction, {PinnedActionProps} from './PinnedAction'
+import PinnedActions from './PinnedActions'
+import RecentActions from './RecentActions'
 
 export interface RunActionDialogProps {
   open: boolean
@@ -100,28 +52,12 @@ export default function RunActionDialog({
   const {showSnackbar, showError} = useSnackbar()
   const [activeStep, setActiveStep] = useState(0)
   const [selectedAction, setSelectedAction] = useState<ActionSchema>()
-  const [pinnedActionIdsRaw, setPinnedActionIds] =
-    useUserStorage<string[]>('actions.pinned')
-  const pinnedActionIds = pinnedActionIdsRaw ?? []
-  const {
-    recent: recentActions,
-    add: addRecentAction,
-    remove: removeRecentAction,
-    reset: clearRecentActions,
-  } = useRecent<RecentItemProps>('actions.recent')
+  const [pinnedActions, togglePinnedAction] =
+    useUserStoragePinned<PinnedActionProps>('actions.pinned')
+  const {add: addRecentAction} = useRecent<RecentItemProps>('actions.recent')
 
   const nSteps = 2
   const selectableSchemas = schemas ?? []
-
-  const togglePinnedAction = (id: string) => {
-    setPinnedActionIds((prev) => {
-      const arr = prev ?? []
-      const index = arr.indexOf(id)
-      return index >= 0
-        ? [...arr.slice(0, index), ...arr.slice(index + 1)]
-        : [...arr, id]
-    })
-  }
 
   const resetForm = () => {
     setActiveStep(0)
@@ -152,10 +88,8 @@ export default function RunActionDialog({
     handleNext()
   }
 
-  const handleActionSelectById = (actionId: string) => {
-    const action = selectableSchemas.find(
-      (schema) => schema.action_id === actionId,
-    )
+  const handleActionSelectById = ({id}: {id: string}) => {
+    const action = selectableSchemas.find((schema) => schema.action_id === id)
     if (action) {
       handleActionSelect(action)
     } else {
@@ -163,21 +97,6 @@ export default function RunActionDialog({
         'The selected action could not be found. It may have been deleted or renamed.',
       )
     }
-  }
-
-  const pinnedActions = selectableSchemas
-    .filter((schema) => pinnedActionIds.includes(schema.action_id))
-    .map((schema) => ({
-      id: schema.action_id,
-      title: schema.name || schema.action_id,
-    }))
-
-  const visibleRecentActions = recentActions.filter((item) =>
-    selectableSchemas.some((schema) => schema.action_id === item.id),
-  )
-
-  const handleReorderPinnedActions = (items: {id: string}[]) => {
-    setPinnedActionIds(items.map((item) => item.id))
   }
 
   const handleFormSuccess = (result: {action_instance_id: string}) => {
@@ -241,37 +160,10 @@ export default function RunActionDialog({
           <>
             <Grid container columnSpacing={2}>
               <Grid size={{xs: 12, md: 6}}>
-                <PinnedItems
-                  items={pinnedActions}
-                  onUnpin={(item) => togglePinnedAction(item.id)}
-                  onReorder={handleReorderPinnedActions}
-                  onClearAll={() =>
-                    pinnedActions.forEach((item) => togglePinnedAction(item.id))
-                  }
-                  itemLabel='actions'
-                  renderItem={(item) => (
-                    <ActionSelectionItem
-                      id={item.id}
-                      title={item.title}
-                      onClick={handleActionSelectById}
-                    />
-                  )}
-                />
+                <PinnedActions onSelect={handleActionSelectById} />
               </Grid>
               <Grid size={{xs: 12, md: 6}}>
-                <RecentItems
-                  items={visibleRecentActions}
-                  onRemove={removeRecentAction}
-                  onClear={clearRecentActions}
-                  itemLabel='actions'
-                  renderItem={(item) => (
-                    <ActionSelectionItem
-                      id={item.id}
-                      title={item.title}
-                      onClick={handleActionSelectById}
-                    />
-                  )}
-                />
+                <RecentActions onSelect={handleActionSelectById} />
               </Grid>
             </Grid>
             <PageActions
@@ -281,7 +173,7 @@ export default function RunActionDialog({
             {selectableSchemas && (
               <ActionsTable
                 schemas={selectableSchemas}
-                pinnedActionIds={pinnedActionIds}
+                pinnedActions={pinnedActions}
                 togglePinnedAction={togglePinnedAction}
                 onSelect={handleActionSelect}
               />
@@ -304,7 +196,7 @@ export default function RunActionDialog({
                 }}
               >
                 <Box sx={{flex: 1, overflow: 'hidden'}}>
-                  <ActionSelectionItem
+                  <PinnedAction
                     id={selectedAction.action_id}
                     title={selectedAction.name || selectedAction.action_id}
                   />

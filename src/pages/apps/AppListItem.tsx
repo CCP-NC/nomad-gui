@@ -1,14 +1,8 @@
-import {
-  Box,
-  ListItem,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Typography,
-} from '@mui/material'
-import {Link} from '@tanstack/react-router'
+import {Box, ListItemIcon, ListItemText, Typography} from '@mui/material'
 import React from 'react'
 
+import ListItemBase from '../../components/list/ListItemBase'
+import ListItemContent from '../../components/list/ListItemContent'
 import {AppIcon} from '../../components/misc/icons'
 import {App} from '../../models/configModels'
 import {AppConfigAction, AppPinAction, AppReadmeAction} from './AppActions'
@@ -25,12 +19,8 @@ export default React.memo(function AppListItem({
   onPin,
 }: AppListItemProps) {
   return (
-    <ListItem disablePadding sx={{height: '100%', pr: 1}}>
-      <ListItemButton
-        component={Link}
-        to={`/apps/${app.path}`}
-        sx={{gap: 1.5, minWidth: 0}}
-      >
+    <ListItemBase>
+      <ListItemContent path={`/apps/${app.path}`}>
         <ListItemIcon sx={{minWidth: 'auto'}}>
           <AppIcon fontSize='small' color='primary' />
         </ListItemIcon>
@@ -72,12 +62,12 @@ export default React.memo(function AppListItem({
         >
           {app.category}
         </Typography>
-      </ListItemButton>
-      <Box sx={{display: 'flex', alignItems: 'center', flexShrink: 0, px: 1}}>
+      </ListItemContent>
+      <Box sx={{display: 'flex', alignItems: 'center', flexShrink: 0, pl: 1}}>
         <AppConfigAction app={app} />
         <AppReadmeAction app={app} />
         <AppPinAction pinned={pinned} onPin={onPin} />
       </Box>
-    </ListItem>
+    </ListItemBase>
   )
 })

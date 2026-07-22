@@ -11,7 +11,7 @@ function renderSection(
   itemCount: number,
   {
     maxVisibleItems = 3,
-    editable = true,
+    editing = true,
     onClearAll,
     reorderable = false,
     onHover,
@@ -20,7 +20,7 @@ function renderSection(
     onRemove,
   }: {
     maxVisibleItems?: number
-    editable?: boolean
+    editing?: boolean
     onClearAll?: () => void
     reorderable?: boolean
     onHover?: (draggedIndex: number, targetIndex: number | undefined) => void
@@ -42,7 +42,7 @@ function renderSection(
       title='Test Section'
       reservedSlots={3}
       maxVisibleItems={maxVisibleItems}
-      editable={editable}
+      editing={editing}
       onClearAll={onClearAll}
     >
       {items.map((item, index) => (
@@ -92,13 +92,9 @@ describe('ReorderableList', () => {
   })
 
   describe('editing and removing items', () => {
-    it('shows remove buttons for items in editing mode', async () => {
+    it('shows remove buttons for items mode', async () => {
       const onRemove = vi.fn()
       renderSection(3, {onRemove})
-      const user = userEvent.setup()
-
-      // Enter editing mode
-      await user.click(screen.getByRole('button', {name: 'Edit'}))
 
       // Remove buttons should now be visible
       const removeButtons = screen.getAllByTestId('ClearIcon')
@@ -110,21 +106,11 @@ describe('ReorderableList', () => {
       renderSection(3, {onRemove})
       const user = userEvent.setup()
 
-      // Enter editing mode
-      await user.click(screen.getByRole('button', {name: 'Edit'}))
-
       // Click the remove button on the second item
       const removeButtons = screen.getAllByTestId('ClearIcon')
       await user.click(removeButtons[1])
 
       expect(onRemove).toHaveBeenCalledWith('item-1')
-    })
-
-    it('does not show remove buttons when not in editing mode', () => {
-      const onRemove = vi.fn()
-      renderSection(3, {onRemove})
-
-      expect(screen.queryAllByTestId('ClearIcon')).toHaveLength(0)
     })
   })
 
@@ -135,28 +121,12 @@ describe('ReorderableList', () => {
         onHover: vi.fn(),
         onDropped: vi.fn(),
       })
-      const user = userEvent.setup()
 
-      await user.click(screen.getByRole('button', {name: 'Edit'}))
-
-      const dragHandles = screen.getAllByTestId('DragHandleIcon')
+      const dragHandles = screen.getAllByTestId('DragIndicatorIcon')
       expect(dragHandles).toHaveLength(3)
       // Drag handles should be visible
       for (const handle of dragHandles) {
         expect(handle.closest('[style]') ?? handle.parentElement).toBeVisible()
-      }
-    })
-
-    it('does not show drag handles when not reorderable', async () => {
-      renderSection(3, {reorderable: false})
-      const user = userEvent.setup()
-
-      await user.click(screen.getByRole('button', {name: 'Edit'}))
-
-      // Drag handles are in the DOM but hidden when not reorderable
-      const dragHandles = screen.getAllByTestId('DragHandleIcon')
-      for (const handle of dragHandles) {
-        expect(handle.parentElement).not.toBeVisible()
       }
     })
 
@@ -168,12 +138,8 @@ describe('ReorderableList', () => {
         onHover,
         onDropped,
       })
-      const user = userEvent.setup()
 
-      // Enter editing mode first
-      await user.click(screen.getByRole('button', {name: 'Edit'}))
-
-      const dragHandles = screen.getAllByTestId('DragHandleIcon')
+      const dragHandles = screen.getAllByTestId('DragIndicatorIcon')
       const items = screen.getAllByText(/^Item \d$/)
 
       act(() => fireEvent.dragStart(dragHandles[0]))

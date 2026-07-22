@@ -17,7 +17,7 @@ export type PinnedItemsProps<T extends {id: string} = PinnedPage> = {
   /**
    * Callback when all items are cleared.
    */
-  onClearAll: () => void
+  onClearAll?: () => void
   /**
    * Optional icon to display for each item.
    */
@@ -41,11 +41,6 @@ export type PinnedItemsProps<T extends {id: string} = PinnedPage> = {
    */
   onReorder?: (items: T[]) => void
   /**
-   * Whether the list supports editing mode (remove items, reorder).
-   * When true, shows an Edit button that toggles editing mode.
-   */
-  editable?: boolean
-  /**
    * Custom render function for each item
    */
   renderItem: (item: T) => React.ReactNode
@@ -63,7 +58,6 @@ export default function PinnedItems<T extends {id: string} = PinnedPage>({
   reservedSlots = 1,
   itemLabel = 'items',
   onReorder,
-  editable = true,
   renderItem,
 }: PinnedItemsProps<T>) {
   // Local state for optimistic reordering during drag
@@ -108,13 +102,14 @@ export default function PinnedItems<T extends {id: string} = PinnedPage>({
       icon={<PinIcon color='primary' fontSize='small' />}
       emptyMessage={`No pinned ${itemLabel}`}
       reservedSlots={reservedSlots}
-      editable={editable}
+      editing={true}
       onClearAll={onClearAll}
     >
       {localItems.map((item, index) => (
         <ReorderableListItem
           key={item?.id}
           onRemove={() => onUnpin(item)}
+          removeIcon={<PinIcon fontSize='small' />}
           index={index}
           onHover={handleHover}
           onDropped={handleDropped}
