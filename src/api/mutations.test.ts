@@ -1,6 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 
-import {makeFile} from '../utils/utils'
+import {makeTestFile} from '../utils/utils'
 import {ApiError} from './ApiProvider'
 import {
   buildActionAssetUploadFormData,
@@ -249,7 +249,7 @@ describe('project schema invalidation mutations', () => {
   })
 
   it('invalidates schema runtime state after file upload', async () => {
-    const file = makeFile('schema.archive.yaml')
+    const file = makeTestFile('schema.archive.yaml')
     mockPut.mockResolvedValue({upload_id: 'upload-1'})
 
     const mutation = useFileUpload('upload-1') as unknown as {
@@ -385,7 +385,7 @@ describe('project schema invalidation mutations', () => {
   })
 
   it('forwards triggerProcessing=false when uploading without auto reprocessing', async () => {
-    const file = makeFile('schema.archive.yaml', '', 'schema')
+    const file = makeTestFile('schema.archive.yaml', '', 'schema')
     Object.defineProperty(file, 'webkitRelativePath', {value: ''})
     mockPut.mockResolvedValue({upload_id: 'upload-1'})
 
@@ -446,7 +446,7 @@ describe('useCreateProject', () => {
   })
 
   it('creates the project and uploads files in a single POST when files are given', async () => {
-    const file = makeFile('measurement.txt')
+    const file = makeTestFile('measurement.txt')
     const onUploadProgress = vi.fn()
     mockPost.mockResolvedValue({upload_id: 'upload-1'})
 
@@ -466,7 +466,7 @@ describe('useCreateProject', () => {
   })
 
   it('rejects when a directory is dropped', async () => {
-    const file = makeFile('measurement.txt', 'folder/measurement.txt')
+    const file = makeTestFile('measurement.txt', 'folder/measurement.txt')
 
     const mutation =
       useCreateProject() as unknown as CreateProjectMutationTestShape
@@ -879,7 +879,7 @@ describe('project schema invalidation mutations', () => {
   })
 
   it('invalidates schema runtime state after file upload', async () => {
-    const file = makeFile('schema.archive.yaml')
+    const file = makeTestFile('schema.archive.yaml')
     mockPut.mockResolvedValue({upload_id: 'upload-1'})
 
     const mutation = useFileUpload('upload-1') as unknown as {
@@ -1108,7 +1108,7 @@ describe('useFileUpload', () => {
     ])(
       'rejects a directory file via relativePath ($label)',
       async ({relativePath}) => {
-        const file = makeFile('a.txt', relativePath)
+        const file = makeTestFile('a.txt', relativePath)
 
         const mutation = useFileUpload(
           'upload-1',
@@ -1127,7 +1127,7 @@ describe('useFileUpload', () => {
     ])(
       'accepts a root-level file via relativePath ($label)',
       async ({relativePath}) => {
-        const file = makeFile('a.txt', relativePath)
+        const file = makeTestFile('a.txt', relativePath)
         mockPut.mockResolvedValue({})
 
         const mutation = useFileUpload(
@@ -1142,8 +1142,8 @@ describe('useFileUpload', () => {
     )
 
     it('appends all files to FormData', async () => {
-      const fileA = makeFile('a.txt')
-      const fileB = makeFile('b.txt')
+      const fileA = makeTestFile('a.txt')
+      const fileB = makeTestFile('b.txt')
       mockPut.mockResolvedValue({})
 
       const mutation = useFileUpload(
@@ -1157,7 +1157,7 @@ describe('useFileUpload', () => {
     })
 
     it('passes onUploadProgress, triggerProcessing, autoDecompress to PUT', async () => {
-      const file = makeFile('a.txt')
+      const file = makeTestFile('a.txt')
       mockPut.mockResolvedValue({})
       const onUploadProgress = vi.fn()
 
@@ -1186,7 +1186,7 @@ describe('useFileUpload', () => {
     })
 
     it('overrides the project id in the URL when params.projectId is given', async () => {
-      const file = makeFile('a.txt')
+      const file = makeTestFile('a.txt')
       mockPut.mockResolvedValue({})
 
       const mutation = useFileUpload(

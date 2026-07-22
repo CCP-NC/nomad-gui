@@ -3,7 +3,7 @@ import {beforeEach, describe, expect, it, vi} from 'vitest'
 
 import {DirectoryResponse} from '../../models/graphResponseModels'
 import {renderWithRouter, waitFor} from '../../utils/test.helper'
-import {makeFile} from '../../utils/utils'
+import {makeTestFile} from '../../utils/utils'
 import ProjectFilesTable from './ProjectFilesTable'
 
 // Capture the onDrop callback passed to useDropzone so we can invoke it directly,
@@ -54,7 +54,7 @@ describe('ProjectFilesTable – file drop', () => {
     await renderWithRouter(<ProjectFilesTable {...defaultProps} />)
 
     await act(async () => {
-      capturedOnDrop!([makeFile('a.txt'), makeFile('b.txt')])
+      capturedOnDrop!([makeTestFile('a.txt'), makeTestFile('b.txt')])
     })
 
     await waitFor(() => expect(mockMutateFileUpload).toHaveBeenCalledOnce())
@@ -75,7 +75,7 @@ describe('ProjectFilesTable – file drop', () => {
     )
 
     await act(async () => {
-      capturedOnDrop!([makeFile('a.txt')])
+      capturedOnDrop!([makeTestFile('a.txt')])
     })
 
     await waitFor(() =>
@@ -90,8 +90,8 @@ describe('ProjectFilesTable – file drop', () => {
 
     await act(async () => {
       capturedOnDrop!([
-        makeFile('a.txt', 'dirA/a.txt'),
-        makeFile('b.txt', 'dirB/b.txt'),
+        makeTestFile('a.txt', 'dirA/a.txt'),
+        makeTestFile('b.txt', 'dirB/b.txt'),
       ])
     })
 

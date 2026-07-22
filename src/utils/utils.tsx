@@ -61,19 +61,30 @@ export function formatRelativeDate(date?: Date) {
 export function makeFile(
   name: string,
   relativePath: string = name,
-  contents: string = `contents of ${name}`,
+  contents: File | string = '',
 ): File {
-  const file = new File([contents], name)
+  const type = contents instanceof File ? contents.type : ''
+  const file = new File([contents], name, {type})
   Object.defineProperty(file, 'relativePath', {value: relativePath})
   return file
 }
 
 /**
+ * Returns a File object for testing with non-standard `relativePath` property
+ */
+export function makeTestFile(
+  name: string,
+  relativePath: string = name,
+  contents: string = `contents of ${name}`,
+): File {
+  return makeFile(name, relativePath, contents)
+}
+
+/**
  * Returns the relative path of a File, stripping any leading `./` or `/`.
  *
- * Falls back to the standard `webkitRelativePath` property but prefers the
- * non-standard `relativePath` extension, which is more reliable for mixed
- * file/directory drops in Chrome.
+ * Uses non-standard `relativePath` extension, which seems more reliable for
+ * mixed file/directory uploads in Chrome (we cannot use webkitdirectory).
  */
 export function getRelativePath(file: File): string {
   // The "standard" webkitRelativePath does not work reliably in Chrome for mixed files/dirs.

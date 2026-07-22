@@ -16,9 +16,13 @@ function LinearProgressWithLabel(props: LinearProgressProps & {value: number}) {
       <Box width='100%' mr={1}>
         <LinearProgress variant='determinate' {...props} />
       </Box>
-      <Typography color='text.primary'>{`${Math.round(
-        props.value,
-      )}%`}</Typography>
+      <Typography
+        sx={{
+          color: 'text.primary',
+          minWidth: '2.4rem',
+          textAlign: 'right',
+        }}
+      >{`${Math.round(props.value)}%`}</Typography>
     </Box>
   )
 }

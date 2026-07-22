@@ -35,7 +35,7 @@ import UploadDialog from '../../components/upload/UploadDialog'
 import {isOverwriteConflictError} from '../../components/upload/uploadErrors'
 import {DirectoryResponse, FileResponse} from '../../models/graphResponseModels'
 import {ENV} from '../../utils/env'
-import {approxInteger, getRelativePath} from '../../utils/utils'
+import {approxInteger, getRelativePath, makeFile} from '../../utils/utils'
 import {DirectoryResponseWithName, FileResponseWithName} from './ProjectFiles'
 import ProjectFilesDeleteDialog, {
   ProjectFileRow,
@@ -191,9 +191,7 @@ export default function ProjectFilesTable({
           setDirProgress(0)
 
           const [dir, dirFiles] = entries[i]
-          const flatFiles = dirFiles.map(
-            (f) => new File([f], f.name, {type: f.type}),
-          )
+          const flatFiles = dirFiles.map((f) => makeFile(f.name, f.name, f))
           await mutateFileUpload({
             targetPath: dir,
             files: flatFiles,
@@ -224,6 +222,7 @@ export default function ProjectFilesTable({
         throw error
       } finally {
         setBatchProgress(null)
+        setDirProgress(null)
       }
     },
     [createDirs, mutateFileUpload, autoReprocessEnabled, encodedPath],
