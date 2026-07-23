@@ -57,6 +57,7 @@ test.describe(() => {
   test.use({storageState: users['user1'].authFile})
 
   test.beforeAll(async ({playwright}) => {
+    test.setTimeout(180_000)
     user1Api = await ProjectsRestApi.build(playwright.request, 'user1')
     // The backend limits the number of unpublished uploads. Clear stale
     // projects once, then reuse one project for all component cases instead of
@@ -81,6 +82,7 @@ test.describe(() => {
   })
 
   test.afterAll(async ({playwright}, testInfo) => {
+    test.setTimeout(120_000)
     void playwright
     try {
       if (projectIdToCleanup) {

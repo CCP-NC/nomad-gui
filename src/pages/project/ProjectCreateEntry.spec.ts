@@ -9,6 +9,7 @@ let projectApi: ProjectsRestApi
 let projectId: string | undefined
 
 test.beforeAll(async ({playwright}) => {
+  test.setTimeout(180_000)
   projectApi = await ProjectsRestApi.build(playwright.request, 'user1')
   await projectApi.deleteAll({timeout: 60_000})
 
@@ -23,6 +24,7 @@ test.beforeAll(async ({playwright}) => {
 })
 
 test.afterAll(async ({playwright}, testInfo) => {
+  test.setTimeout(120_000)
   void playwright
   try {
     if (projectId) {
