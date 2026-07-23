@@ -4,6 +4,8 @@ import {vi} from 'vitest'
 
 import {Api, ApiContext} from '../../api/ApiContext'
 import * as queries from '../../api/queries'
+import {MSectionRequest} from '../../models/graphRequestModels'
+import {MSectionResponse} from '../../models/graphResponseModels'
 import {renderWithRouter} from '../../utils/test.helper'
 import {addDefinitions, mockArchive} from '../archive/archive.helper'
 import {Layout} from '../layout/Layout'
@@ -200,10 +202,9 @@ describe('SubSectionNavEditor', async () => {
     expect(fetchArchiveSpy).not.toHaveBeenCalled()
   })
 
-  it('does not fetch subsection archive data when request is covered by local data', async () => {
+  it('fetches subsection archive data when only a parent request was completed', async () => {
     const archive = mockData({repeats: true})
     vi.spyOn(archive, 'hasRequestBeenMade').mockReturnValue(false)
-    vi.spyOn(archive, 'hasDataForRequest').mockReturnValue(true)
     const fetchArchiveSpy = vi
       .spyOn(queries, 'fetchArchive')
       .mockResolvedValue({} as never)
@@ -216,15 +217,66 @@ describe('SubSectionNavEditor', async () => {
     )
     await userEvent.click(screen.getByTestId('ExpandMoreIcon'))
 
-    expect(fetchArchiveSpy).not.toHaveBeenCalled()
+    expect(fetchArchiveSpy).toHaveBeenCalledWith(
+      expect.any(Object),
+      'entryId',
+      'test_subsection',
+    )
+    expect(fetchArchiveSpy).toHaveBeenCalledTimes(1)
   })
 
-  it('does not fetch subsection archive data when collapsing', async () => {
-    const archive = mockData({repeats: true})
-    vi.spyOn(archive, 'hasDataForRequest').mockReturnValue(false)
+  it('renders labels after a shallow repeated-section response is hydrated', async () => {
+    const hydratedData = addDefinitions({
+      test_subsection: [{label: 'H'}, {label: 'O'}],
+    })
+    const shallowData = {
+      ...hydratedData,
+      test_subsection: (hydratedData.test_subsection as MSectionResponse[]).map(
+        (item) => ({m_def: item.m_def}),
+      ),
+    }
+    const archive = mockArchive({data: shallowData})
+    let resolveArchiveResponse: (() => void) | undefined
+    const archiveResponse = new Promise<void>((resolve) => {
+      resolveArchiveResponse = resolve
+    })
     const fetchArchiveSpy = vi
       .spyOn(queries, 'fetchArchive')
-      .mockResolvedValue({} as never)
+      .mockImplementation(async (_api, _entryId, path) => {
+        await archiveResponse
+        const request = queries.createArchiveRequest(path)
+        archive.startUpdate(request.archive as MSectionRequest)
+        archive.commitUpdate(hydratedData, {})
+        return {}
+      })
+    const mockApi = {} as Api
+
+    await renderWithRouter(
+      <ApiContext.Provider value={mockApi}>
+        <Layout layout={layout} />
+      </ApiContext.Provider>,
+    )
+    await userEvent.click(screen.getByText('Test subsection'))
+
+    expect(fetchArchiveSpy).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('link', {name: '0'})).toBeInTheDocument()
+    expect(screen.getByRole('link', {name: '1'})).toBeInTheDocument()
+
+    resolveArchiveResponse?.()
+
+    expect(await screen.findByRole('link', {name: 'H'})).toBeInTheDocument()
+    expect(await screen.findByRole('link', {name: 'O'})).toBeInTheDocument()
+  })
+
+  it('does not duplicate a pending fetch when rapidly re-expanding', async () => {
+    mockData({repeats: true})
+    let resolveArchiveResponse: (() => void) | undefined
+    const archiveResponse = new Promise<Record<string, never>>((resolve) => {
+      resolveArchiveResponse = () => resolve({})
+    })
+    const fetchArchiveSpy = vi
+      .spyOn(queries, 'fetchArchive')
+      .mockReturnValue(archiveResponse)
     const mockApi = {} as Api
 
     await renderWithRouter(
@@ -235,8 +287,10 @@ describe('SubSectionNavEditor', async () => {
     const toggle = screen.getByTestId('toggle')
     await userEvent.click(toggle)
     await userEvent.click(toggle)
+    await userEvent.click(toggle)
 
     expect(fetchArchiveSpy).toHaveBeenCalledTimes(1)
+    resolveArchiveResponse?.()
   })
 
   it('allows to remove repeating sub section', async () => {

@@ -1,10 +1,11 @@
 import {Box, IconButton, Skeleton, Tooltip} from '@mui/material'
 import {Link, useNavigate, useParams} from '@tanstack/react-router'
 import {atom, useAtom} from 'jotai'
-import {useCallback, useContext, useMemo, useState} from 'react'
+import {useCallback, useContext, useMemo, useRef, useState} from 'react'
 
 import {ApiContext} from '../../api/ApiContext'
 import {createArchiveRequest, fetchArchive} from '../../api/queries'
+import useRender from '../../hooks/useRender'
 import {MSectionRequest} from '../../models/graphRequestModels'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {SubSection as SubSectionDefinition} from '../../utils/metainfo'
@@ -41,6 +42,8 @@ function SubSectionNavComponent({
   const definition = useMemo(() => getDefinition(), [getDefinition])
   const repeats = definition?.repeats
   const [expandedSections, setExpandedSections] = useAtom(expandedSectionsState)
+  const pendingSectionRequests = useRef(new Set<string>())
+  const render = useRender()
   const sectionPath = path
   const archiveBasePath = appPath
     ? `/apps/${appPath}/${entryId}/archive`
@@ -61,15 +64,26 @@ function SubSectionNavComponent({
       }
       const request = createArchiveRequest(archivePath)
       const sectionRequest = request.archive as MSectionRequest
+      // A parent archive request can include shallow repeated-section items. The
+      // structural coverage check cannot tell whether those items contain their
+      // label quantities, so only an exact completed request is sufficient here.
       if (
         archive.hasRequestBeenMade(sectionRequest) ||
-        archive.hasDataForRequest(sectionRequest)
+        pendingSectionRequests.current.has(archivePath)
       ) {
         return
       }
-      await fetchArchive(api, entryId, archivePath)
+      pendingSectionRequests.current.add(archivePath)
+      try {
+        await fetchArchive(api, entryId, archivePath)
+        // Deep archive updates notify their exact paths. Refresh this parent
+        // subsection list so newly hydrated item labels become visible.
+        render()
+      } finally {
+        pendingSectionRequests.current.delete(archivePath)
+      }
     },
-    [api, archive, entryId],
+    [api, archive, entryId, render],
   )
 
   const handleRemove = useCallback(

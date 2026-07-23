@@ -56,7 +56,7 @@ function getSubSectionLabel(
 
   // Otherwise use the first conventional identifying quantity defined by the
   // section schema.
-  const candidateKey = ['name', 'type', 'id'].find(
+  const candidateKey = ['label', 'name', 'type', 'id'].find(
     (key) => sectionDef?.all_properties?.[key]?.m_def === quantityMDef,
   )
   if (candidateKey) {
