@@ -14,11 +14,15 @@ import {
   Typography,
 } from '@mui/material'
 
+import {useRouter} from '@tanstack/react-router'
+
 import {useLocalStorage} from '../../components/localStorage/useLocalStorage'
 import {PageActions} from '../../components/page/PageActions'
 import useCookie from '../../hooks/useCookie'
+import {getGuiUrls} from '../../utils/guiUrls'
 
 export default function AppearanceSubpage() {
+  const router = useRouter()
   const [storedMode, setStoredMode, resetStoredMode] =
     useLocalStorage<string>('appearance.theme')
   const [guiCookie, updateGuiCookie, deleteGuiCookie] = useCookie('nomad_gui_pref')
@@ -41,7 +45,8 @@ export default function AppearanceSubpage() {
 
   const handleSwitchToOldGui = () => {
     updateGuiCookie('v1', {expires: 365, path: '/'})
-    window.location.href = '/gui/v1/'
+    const {v1Base} = getGuiUrls(router)
+    window.location.href = v1Base
   }
 
   const currentGuiPref = guiCookie ?? 'ask'

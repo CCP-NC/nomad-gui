@@ -23,8 +23,12 @@ import {
 } from '../../components/page/PageHeader'
 import useSelect from '../../components/navigation/useSelect'
 import {HistoryIcon, StyleIcon} from '../../components/misc/icons'
+import {useNavigate, useRouter} from '@tanstack/react-router'
+import {getGuiUrls} from '../../utils/guiUrls'
 
 export default function SelectGuiPage() {
+  const router = useRouter()
+  const navigate = useNavigate()
   const {pageVariant} = useSelect()
   const [, updateCookie, deleteCookie] = useCookie('nomad_gui_pref')
   const [rememberChoice, setRememberChoice] = useState<boolean>(true)
@@ -37,9 +41,10 @@ export default function SelectGuiPage() {
     }
 
     if (version === 'v1') {
-      window.location.href = '/gui/v1/'
+      const {v1Base} = getGuiUrls(router)
+      window.location.href = v1Base
     } else {
-      window.location.href = '/gui/v2/'
+      navigate({to: '/'})
     }
   }
 

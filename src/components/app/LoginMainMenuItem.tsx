@@ -9,11 +9,12 @@ import {
   Paper,
   Popper,
 } from '@mui/material'
-import {useNavigate} from '@tanstack/react-router'
+import {useNavigate, useRouter} from '@tanstack/react-router'
 import React, {useCallback, useMemo, useRef, useState} from 'react'
 import {hasAuthParams} from 'react-oidc-context'
 
 import useAuth from '../../hooks/useAuth'
+import {getGuiUrls} from '../../utils/guiUrls'
 import {LoginIcon, LogoutIcon, ProfileIcon, SettingsIcon, StyleIcon} from '../misc/icons'
 import {MainMenuItem, MainMenuItemProps} from './MainMenu'
 
@@ -27,6 +28,7 @@ export function LoginMainMenuItem(props: Partial<MainMenuItemProps>) {
     activeNavigator,
   } = useAuth()
   const navigate = useNavigate()
+  const router = useRouter()
 
   const [menuOpen, setMenuOpen] = useState(false)
   const anchorRef = useRef<HTMLElement>(null)
@@ -139,7 +141,8 @@ export function LoginMainMenuItem(props: Partial<MainMenuItemProps>) {
                     onClick={() => {
                       document.cookie =
                         'nomad_gui_pref=v1; path=/; max-age=31536000; SameSite=Lax'
-                      window.location.href = '/gui/v1/'
+                      const {v1Base} = getGuiUrls(router)
+                      window.location.href = v1Base
                     }}
                   >
                     <ListItemIcon>
