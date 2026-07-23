@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SelectGuiRouteImport } from './routes/select-gui'
 import { Route as NorthRouteImport } from './routes/north'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
@@ -54,6 +55,11 @@ import { Route as ProjectsProjectIdEntriesEntryIdArchiveSplatRouteImport } from 
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SelectGuiRoute = SelectGuiRouteImport.update({
+  id: '/select-gui',
+  path: '/select-gui',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NorthRoute = NorthRouteImport.update({
@@ -275,6 +281,7 @@ const ProjectsProjectIdEntriesEntryIdArchiveSplatRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/north': typeof NorthRoute
+  '/select-gui': typeof SelectGuiRoute
   '/settings': typeof SettingsRouteWithChildren
   '/actions/$instanceId': typeof ActionsInstanceIdRouteWithChildren
   '/apis/$apiId': typeof ApisApiIdRoute
@@ -318,6 +325,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/north': typeof NorthRoute
+  '/select-gui': typeof SelectGuiRoute
   '/apis/$apiId': typeof ApisApiIdRoute
   '/dashboards/$dashboardId': typeof DashboardsDashboardIdRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
@@ -356,6 +364,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/north': typeof NorthRoute
+  '/select-gui': typeof SelectGuiRoute
   '/settings': typeof SettingsRouteWithChildren
   '/actions/$instanceId': typeof ActionsInstanceIdRouteWithChildren
   '/apis/$apiId': typeof ApisApiIdRoute
@@ -401,6 +410,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/north'
+    | '/select-gui'
     | '/settings'
     | '/actions/$instanceId'
     | '/apis/$apiId'
@@ -444,6 +454,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/north'
+    | '/select-gui'
     | '/apis/$apiId'
     | '/dashboards/$dashboardId'
     | '/groups/$groupId'
@@ -481,6 +492,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/north'
+    | '/select-gui'
     | '/settings'
     | '/actions/$instanceId'
     | '/apis/$apiId'
@@ -525,6 +537,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   NorthRoute: typeof NorthRoute
+  SelectGuiRoute: typeof SelectGuiRoute
   SettingsRoute: typeof SettingsRouteWithChildren
   ActionsInstanceIdRoute: typeof ActionsInstanceIdRouteWithChildren
   ApisApiIdRoute: typeof ApisApiIdRoute
@@ -550,6 +563,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/select-gui': {
+      id: '/select-gui'
+      path: '/select-gui'
+      fullPath: '/select-gui'
+      preLoaderRoute: typeof SelectGuiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/north': {
@@ -952,6 +972,7 @@ const ProjectsProjectIdEntriesEntryIdRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   NorthRoute: NorthRoute,
+  SelectGuiRoute: SelectGuiRoute,
   SettingsRoute: SettingsRouteWithChildren,
   ActionsInstanceIdRoute: ActionsInstanceIdRouteWithChildren,
   ApisApiIdRoute: ApisApiIdRoute,

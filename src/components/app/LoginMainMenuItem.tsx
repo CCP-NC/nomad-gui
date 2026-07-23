@@ -14,7 +14,7 @@ import React, {useCallback, useMemo, useRef, useState} from 'react'
 import {hasAuthParams} from 'react-oidc-context'
 
 import useAuth from '../../hooks/useAuth'
-import {LoginIcon, LogoutIcon, ProfileIcon, SettingsIcon} from '../misc/icons'
+import {LoginIcon, LogoutIcon, ProfileIcon, SettingsIcon, StyleIcon} from '../misc/icons'
 import {MainMenuItem, MainMenuItemProps} from './MainMenu'
 
 export function LoginMainMenuItem(props: Partial<MainMenuItemProps>) {
@@ -134,6 +134,18 @@ export function LoginMainMenuItem(props: Partial<MainMenuItemProps>) {
                       <SettingsIcon fontSize='small' />
                     </ListItemIcon>
                     <ListItemText>Settings</ListItemText>
+                  </MenuItem>
+                  <MenuItem
+                    onClick={() => {
+                      document.cookie =
+                        'nomad_gui_pref=v1; path=/; max-age=31536000; SameSite=Lax'
+                      window.location.href = '/gui/v1/'
+                    }}
+                  >
+                    <ListItemIcon>
+                      <StyleIcon fontSize='small' />
+                    </ListItemIcon>
+                    <ListItemText>Switch to Classic GUI</ListItemText>
                   </MenuItem>
                   <MenuItem onClick={handleLogoutClick}>
                     <ListItemIcon>

@@ -234,6 +234,7 @@ function ToggleColorModeIcon({
 // Exports of renamed and original icons (sorted)
 export {
   AccountTreeIcon,
+  CheckIcon,
   ActionsIcon,
   AddCircleIcon,
   AddCircleOutlineIcon,
