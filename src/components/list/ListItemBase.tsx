@@ -16,6 +16,7 @@ const ListItemBase = forwardRef<HTMLDivElement, ListItemBaseProps>(
       <ListItemButton
         disableRipple
         ref={ref}
+        role="listitem"
         sx={{
           cursor: 'default',
           py: 0,

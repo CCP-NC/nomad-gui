@@ -30,6 +30,7 @@ export default function ListItemContent({
         flex: 1,
         minWidth: 0,
         gap: 1.5,
+        py: 0.5,
         color: 'text.primary',
         cursor: path || onClick ? 'pointer' : 'default',
       }}

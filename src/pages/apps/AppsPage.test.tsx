@@ -123,7 +123,7 @@ describe('AppsPage', () => {
     const appList = screen
       .getByRole('link', {name: /Test App/})
       .closest('ul') as HTMLElement
-    const appLinks = within(appList).getAllByRole('link')
+    const appLinks = within(appList).getAllByRole('listitem')
     expect(appLinks).toHaveLength(2)
     // Apps are sorted by category: Experiment before Theory.
     expect(appLinks[0]).toHaveTextContent('Other App')

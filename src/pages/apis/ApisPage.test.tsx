@@ -2,68 +2,97 @@ import {screen, waitFor, within} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {vi} from 'vitest'
 
-/**
- * Renders the AppsPage with a mocked useApps hook.
- */
-async function renderWithMock(
-  useApps: () => unknown = () => ({
-    data: {
-      'test-app': {
-        id: 'test-app',
-        path: 'test',
-        category: 'Theory',
-        label: 'Test App',
-      },
-    },
-    error: undefined,
-  }),
-) {
-  vi.resetModules()
-  vi.doMock('../../hooks/useApp', () => ({useApps}))
+import {renderWithRouter} from '../../utils/test.helper'
+import ApisPage from './ApisPage'
+
+const useApiEntryPointsMock = vi.fn()
+
+vi.mock('../../hooks/useApiEntryPoints', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../hooks/useApiEntryPoints')>()),
+  useApiEntryPoints: (...args: unknown[]) => useApiEntryPointsMock(...args),
+}))
+
+const testApis = {
+  'alpha-api': {
+    id: 'alpha-api',
+    id_url_safe: 'alpha',
+    entry_point_type: 'api',
+    name: 'Alpha API',
+    description: 'The first test API',
+    prefix: 'api/alpha',
+  },
+  'beta-api': {
+    id: 'beta-api',
+    id_url_safe: 'beta',
+    entry_point_type: 'api',
+    name: 'Beta API',
+    description: 'The second test API',
+    prefix: 'api/beta',
+  },
 }
 
-describe.skip('AppsPage', () => {
+describe('ApisPage', () => {
   beforeAll(() => {
-    window.history.replaceState(null, '', '/apps')
+    window.history.replaceState(null, '', '/apis')
   })
-  it('renders apps correctly', async () => {
-    await renderWithMock()
-    screen.getByText('Apps', {selector: 'h1'})
-    screen.getByText('Test App')
-  }, 60000)
+  beforeEach(() => {
+    useApiEntryPointsMock.mockReturnValue(testApis)
+  })
+  afterEach(() => {
+    vi.clearAllMocks()
+    window.localStorage.clear()
+  })
+
+  it('renders APIs as a list', async () => {
+    await renderWithRouter(<ApisPage />)
+    screen.getByText('APIs')
+    const apiList = screen.getByText('Alpha API').closest('ul') as HTMLElement
+    const listItems = within(apiList).getAllByRole('listitem')
+    expect(listItems).toHaveLength(2)
+    // APIs are sorted by name in reverse alphabetical order.
+    expect(listItems[0]).toHaveTextContent('Beta API')
+    expect(listItems[1]).toHaveTextContent('Alpha API')
+    // There is no grid/list toggle.
+    expect(
+      screen.queryByRole('button', {name: 'Grid view'}),
+    ).not.toBeInTheDocument()
+  }, 35000)
+
+  it('filters APIs with the search bar', async () => {
+    const user = userEvent.setup()
+    await renderWithRouter(<ApisPage />)
+
+    const search = screen.getByPlaceholderText('Search')
+    await user.type(search, 'alpha')
+    expect(screen.queryByText('Beta API')).not.toBeInTheDocument()
+    screen.getByText('Alpha API')
+
+    await user.clear(search)
+    screen.getByText('Beta API')
+
+    await user.type(search, 'does-not-match')
+    await screen.findByText('No results found')
+  }, 35000)
+
   it('pins/unpins correctly', async () => {
     const user = userEvent.setup()
-    await renderWithMock()
+    await renderWithRouter(<ApisPage />)
 
-    screen.getByText('Apps', {selector: 'h1'})
-    screen.getByText('Pinned apps will appear here')
-    expect(screen.getAllByText('Test App')).toHaveLength(1)
+    screen.getByText('No pinned APIs')
+    expect(screen.getAllByText('Alpha API')).toHaveLength(1)
 
-    const table = screen.getByRole('table')
-    const rows = within(table).getAllByRole('row')
-    expect(rows.length).toBe(2)
-    expect(rows[1]).toHaveTextContent('Test App')
-
-    const pinButton = within(rows[1]).getByRole('button', {name: 'Pin'})
-    within(pinButton).getByTestId('PushPinIcon')
-    await user.click(pinButton)
+    // APIs are sorted in reverse alphabetical order, so the second pin
+    // button belongs to 'Alpha API'.
+    const pinButtons = screen.getAllByRole('button', {name: 'pin'})
+    expect(pinButtons).toHaveLength(2)
+    await user.click(pinButtons[1])
     await waitFor(() => {
-      expect(
-        screen.queryByText('Pinned apps will appear here'),
-      ).not.toBeInTheDocument()
+      expect(screen.queryByText('No pinned APIs')).not.toBeInTheDocument()
     })
+    expect(screen.getAllByText('Alpha API')).toHaveLength(2)
 
-    const unpinButton = within(table).getByRole('button', {name: 'Pin'})
-    within(unpinButton).getByTestId('CloseIcon')
-    await user.click(unpinButton)
-    await screen.findByText('Pinned apps will appear here')
-  }, 35000)
-  it('renders error correctly', async () => {
-    await renderWithMock(() => ({
-      data: undefined,
-      error: {message: 'Error'},
-    }))
-    screen.getByText('Apps', {selector: 'h1'})
-    screen.getByText('Error')
+    await user.click(pinButtons[1])
+    await screen.findByText('No pinned APIs')
+    expect(screen.getAllByText('Alpha API')).toHaveLength(1)
   }, 35000)
 })
