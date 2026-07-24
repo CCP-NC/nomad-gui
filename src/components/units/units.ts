@@ -25,7 +25,12 @@ import {unitPrefixes as prefixes, unitList} from './units.data.json'
 
 export const unit = mathjsUnit
 export type UnitSystem = Record<string, {definition: string}>
-export type UnitDefinitionWithName = UnitDefinition & {name: string}
+export type UnitDefinitionWithName = UnitDefinition & {
+  name: string
+  dimension: string
+  label: string
+  abbreviation?: string
+}
 export const dimensionless = 'dimensionless'
 
 const prefixAbbreviations: Record<string, string> = {

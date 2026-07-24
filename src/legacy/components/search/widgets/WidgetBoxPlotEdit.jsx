@@ -28,7 +28,7 @@ import {
 import { useSearchContext } from '../SearchContext'
 import { InputJMESPath } from '../input/InputSearchQuantity'
 import { InputTextField } from '../input/InputText'
-import UnitInput from '../../units/UnitInput'
+import UnitInput from '../../../../components/units/UnitInput'
 import { schemaWidget, schemaAxis, schemaMarkers } from './Widget'
 import { WidgetEditDialog, WidgetEditGroup, WidgetEditOption } from './WidgetEdit'
 import { DType, parseJMESPath, setDeep, isEmptyString } from '../../../utils'

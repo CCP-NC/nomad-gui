@@ -23,7 +23,7 @@ import {bool, number, reach} from 'yup'
 
 import {DType, isEmptyString, parseJMESPath, setDeep} from '../../../utils'
 import {scales} from '../../plotting/common'
-import UnitInput from '../../units/UnitInput'
+import UnitInput from '../../../../components/units/UnitInput'
 import {useSearchContext} from '../SearchContext'
 import {InputSearchQuantity} from '../input/InputSearchQuantity'
 import {InputTextField} from '../input/InputText'
