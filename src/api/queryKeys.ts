@@ -109,8 +109,15 @@ export const queryKeys = {
       ['personal-access-tokens', search] as const,
   },
   entrySchemas: {
-    uploaded: (owner?: string, search?: string) =>
-      ['entry-schemas', 'uploaded', owner || 'user', search || ''] as const,
+    all: ['entry-schemas', 'uploaded'] as const,
+    uploaded: (owner?: string, search?: string, uploadId?: string) =>
+      [
+        'entry-schemas',
+        'uploaded',
+        owner || 'user',
+        search || '',
+        uploadId || '',
+      ] as const,
   },
 
   // singletons / misc

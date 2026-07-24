@@ -143,6 +143,18 @@ const steps: TourStep[] = [
     ),
   },
   {
+    id: 'dashboards',
+    targetId: 'menu-dashboards',
+    title: 'Dashboards',
+    body: (
+      <Typography>
+        Dashboards are custom web interfaces that can be integrated into NOMAD.
+        They can provide rich, customized, data-driven workflows without leaving
+        the platform.
+      </Typography>
+    ),
+  },
+  {
     id: 'apis',
     targetId: 'menu-apis',
     title: 'APIs',

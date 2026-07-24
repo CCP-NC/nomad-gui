@@ -412,7 +412,7 @@ describe('Reference', () => {
       queryKey: ['project', 'CurrentUpload', 'files', ''],
     })
     expect(invalidateQueries).toHaveBeenCalledWith({
-      queryKey: ['entry-schemas', 'uploaded', 'CurrentUpload', ''],
+      queryKey: ['entry-schemas', 'uploaded'],
     })
     expect(handleError).toHaveBeenLastCalledWith(undefined)
   })
@@ -491,7 +491,7 @@ describe('Reference', () => {
       queryKey: ['project', 'OtherUpload', 'files', ''],
     })
     expect(invalidateQueries).toHaveBeenCalledWith({
-      queryKey: ['entry-schemas', 'uploaded', 'OtherUpload', ''],
+      queryKey: ['entry-schemas', 'uploaded'],
     })
   })
 

@@ -65,9 +65,9 @@ const mockUseBuiltinEntrySchemas = vi.fn(() => ({
 
 const mockUseUploadedEntrySchemas = vi.fn(
   (
-    owner?: 'user' | 'visible',
+    owner?: 'upload' | 'user' | 'visible',
     search?: string,
-    options?: {enabled?: boolean},
+    options?: {enabled?: boolean; uploadId?: string},
   ) => ({
     data: options?.enabled ? mockSchemas.filter((s) => !s.isBuiltin) : [],
     total: options?.enabled ? mockSchemas.filter((s) => !s.isBuiltin).length : 0,
@@ -80,9 +80,9 @@ const mockUseUploadedEntrySchemas = vi.fn(
 vi.mock('../../hooks/useEntrySchemas', () => ({
   useBuiltinEntrySchemas: () => mockUseBuiltinEntrySchemas(),
   useUploadedEntrySchemas: (
-    owner?: 'user' | 'visible',
+    owner?: 'upload' | 'user' | 'visible',
     search?: string,
-    options?: {enabled?: boolean},
+    options?: {enabled?: boolean; uploadId?: string},
   ) => mockUseUploadedEntrySchemas(owner, search, options),
 }))
 
@@ -191,25 +191,25 @@ describe('CreateEntryDialog', () => {
       <CreateEntryDialog open={false} onClose={vi.fn()} projectId='proj-1' />,
     )
     expect(mockUseUploadedEntrySchemas).toHaveBeenLastCalledWith(
-      'user',
+      'upload',
       '',
-      {enabled: false},
+      {enabled: false, uploadId: 'proj-1'},
     )
 
     rerender(
       <CreateEntryDialog open={true} onClose={vi.fn()} projectId='proj-1' />,
     )
     expect(mockUseUploadedEntrySchemas).toHaveBeenLastCalledWith(
-      'user',
+      'upload',
       '',
-      {enabled: false},
+      {enabled: false, uploadId: 'proj-1'},
     )
 
     await user.click(screen.getByRole('tab', {name: 'Custom schemas'}))
     expect(mockUseUploadedEntrySchemas).toHaveBeenLastCalledWith(
-      'user',
+      'upload',
       '',
-      {enabled: true},
+      {enabled: true, uploadId: 'proj-1'},
     )
   })
 

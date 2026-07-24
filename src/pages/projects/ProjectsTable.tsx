@@ -1,7 +1,7 @@
-import {Checkbox, FormControlLabel, FormGroup} from '@mui/material'
 import {MRT_ShowHideColumnsButton} from 'material-react-table'
 import React, {useCallback, useMemo, useState} from 'react'
 
+import FilterChip from '../../components/misc/FilterChip'
 import ProcessStatus from '../../components/misc/ProcessStatus'
 import SearchField from '../../components/misc/SearchField'
 import UploadStatus from '../../components/misc/UploadStatus'
@@ -52,15 +52,12 @@ export default React.memo(function ProjectsTable({
     () => () => {},
   )
 
-  const handleOwnedChange = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      setSearch((prev) => ({
-        ...prev,
-        owned: event.target.checked || undefined,
-      }))
-    },
-    [setSearch],
-  )
+  const handleOwnedChange = useCallback(() => {
+    setSearch((prev) => ({
+      ...prev,
+      owned: !prev.owned,
+    }))
+  }, [setSearch])
 
   const columns = useMemo<ColumnDef<ProjectResponse>[]>(
     () => [
@@ -167,18 +164,13 @@ export default React.memo(function ProjectsTable({
         stackedToolbarContent={false}
         enableInternalShowHideColumnsButton={false}
         toolbarCustomActions={(table) => {
-          const ownedCheckbox = (
-            <FormGroup row>
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={Boolean(search.owned)}
-                    onChange={handleOwnedChange}
-                  />
-                }
-                label='Owned'
-              />
-            </FormGroup>
+          const owned = Boolean(search.owned)
+          const ownedChip = (
+            <FilterChip
+              label={'Owned'}
+              onClick={handleOwnedChange}
+              selected={owned}
+            />
           )
           return (
             <PageActions
@@ -197,7 +189,7 @@ export default React.memo(function ProjectsTable({
                       fullWidth={false}
                       sx={{flexGrow: 1, maxWidth: 320}}
                     />
-                    {ownedCheckbox}
+                    {ownedChip}
                   </>
                 ),
                 right: (

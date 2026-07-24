@@ -266,19 +266,20 @@ export default function MainMenu() {
           data-tour-id='menu-actions'
         />
         <MainMenuItem
+          label='Dashboards'
+          icon={<WebIcon />}
+          component={Link}
+          to={dashboardsPath}
+          active={isDashboards}
+          data-tour-id='menu-dashboards'
+        />
+        <MainMenuItem
           label='APIs'
           icon={<ApiIcon />}
           component={Link}
           to={apisPath}
           active={isApis}
           data-tour-id='menu-apis'
-        />
-        <MainMenuItem
-          label='Dashboards'
-          icon={<WebIcon />}
-          component={Link}
-          to={dashboardsPath}
-          active={isDashboards}
         />
       </List>
       <List>

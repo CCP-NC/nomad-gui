@@ -6,7 +6,6 @@ import {
   List,
   Paper,
   Popper,
-  Tooltip,
   Typography,
 } from '@mui/material'
 import type {Instance} from '@popperjs/core'
@@ -27,7 +26,6 @@ import {HTML5Backend} from 'react-dnd-html5-backend'
 
 import ListItemBase from '../list/ListItemBase'
 import {CloseIcon, DragHandleIcon} from '../misc/icons'
-import {DeleteIcon} from '../misc/icons'
 import {PageActions} from '../page/PageActions'
 import {ReorderableListContext} from './ReorderableListContext'
 import {reorderableListItemHeight} from './common'
@@ -127,7 +125,6 @@ export default function ReorderableList({
   // Ref for the Popper anchor and instance
   const anchorRef = useRef<HTMLDivElement>(null)
   const popperRef = useRef<Instance>(null)
-  const skipClickAwayRef = useRef(false)
 
   // Fix to update popper position when anchor suddenly resizes (e.g. window goes
   // fullscreen). Without this the popper can end up in the wrong place.
@@ -147,10 +144,6 @@ export default function ReorderableList({
   // actions area, which fires before the click-away handler.
   const handleClickAway = useCallback(
     (event: Event) => {
-      if (skipClickAwayRef.current) {
-        skipClickAwayRef.current = false
-        return
-      }
       if (anchorRef.current?.contains(event.target as Node)) {
         return
       }
@@ -210,22 +203,14 @@ export default function ReorderableList({
     </ReorderableListContext.Provider>
   )
 
-  const handleActionsMouseDown = () => {
-    skipClickAwayRef.current = true
-  }
-
   const actions = (
     <>
       {editing && onClearAll && (
-        <Tooltip title='Clear all'>
-          <IconButton
-            size='small'
-            onClick={onClearAll}
-            onMouseDown={handleActionsMouseDown}
-          >
-            <DeleteIcon fontSize='small' />
-          </IconButton>
-        </Tooltip>
+        <ButtonBase onClick={onClearAll}>
+          <Typography variant='caption' color='primary'>
+            Clear all
+          </Typography>
+        </ButtonBase>
       )}
     </>
   )

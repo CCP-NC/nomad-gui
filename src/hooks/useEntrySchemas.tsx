@@ -6,6 +6,8 @@ import useApi from '../api/useApi'
 import {Section, getEntrySchemaSections, globalMetainfo} from '../utils/metainfo'
 import {JSONObject} from '../utils/types'
 
+export type EntrySchemaOwnerFilter = 'upload' | 'user' | 'visible'
+
 export type EntrySchema = {
   id: string
   name: string
@@ -81,14 +83,25 @@ export function useBuiltinEntrySchemas() {
  * Hook for retrieving available uploaded entry schemas from all user accessible uploads.
  */
 export function useUploadedEntrySchemas(
-  owner: 'user' | 'visible' = 'user',
+  filter: EntrySchemaOwnerFilter = 'user',
   search = '',
-  options?: {enabled?: boolean},
+  options?: {enabled?: boolean; uploadId?: string},
 ) {
   const api = useApi()
 
+  // The 'upload' filter uses the 'visible' owner together with an upload_id
+  // restriction so that schemas in shared uploads are also included.
+  const owner = filter === 'user' ? 'user' : 'visible'
+  const uploadId = filter === 'upload' ? options?.uploadId : undefined
+
   const uploadedSchemasQuery = useQuery(
-    getUploadedEntrySchemasOptions(api, owner, search, options?.enabled ?? true),
+    getUploadedEntrySchemasOptions(
+      api,
+      owner,
+      search,
+      options?.enabled ?? true,
+      uploadId,
+    ),
   )
   const {data, isLoading, isError, error} = uploadedSchemasQuery
 

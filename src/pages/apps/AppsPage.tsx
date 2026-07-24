@@ -1,4 +1,4 @@
-import {Alert, Box, Chip, Grid} from '@mui/material'
+import {Alert, Box, Grid} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {memo, useMemo, useState} from 'react'
 
@@ -9,6 +9,7 @@ import PinnedApps from '../../components/apps/PinnedApps'
 import RecentApps from '../../components/apps/RecentApps'
 import GridView from '../../components/grid/GridView'
 import ListView from '../../components/list/ListView'
+import FilterChip from '../../components/misc/FilterChip'
 import SearchField from '../../components/misc/SearchField'
 import ViewModeToggle, {ViewMode} from '../../components/misc/ViewModeToggle'
 import {AppIcon} from '../../components/misc/icons'
@@ -125,15 +126,13 @@ const AppsPage = memo(function AppsPage() {
                 {categories.map((category) => {
                   const selected = categoryFilter === category
                   return (
-                    <Chip
+                    <FilterChip
                       key={category}
                       label={category}
                       onClick={() =>
                         setCategoryFilter(selected ? undefined : category)
                       }
-                      color={selected ? 'primary' : 'default'}
-                      variant={selected ? 'filled' : 'outlined'}
-                      sx={{borderRadius: 10}}
+                      selected={selected}
                     />
                   )
                 })}

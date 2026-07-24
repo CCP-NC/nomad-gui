@@ -25,7 +25,7 @@ import AutoOffIconSvg from '../../assets/icons/auto-off-icon-V2.svg?react'
 import AutoOnIconSvg from '../../assets/icons/auto-on-icon-V2.svg?react'
 import {
   ArrowDropDownIcon,
-  ReplayIcon,
+  ProcessingIcon,
   StopIcon,
   SuccessIcon,
   WarningIcon,
@@ -132,7 +132,11 @@ function getStateAttributes(state: string, info: ProcessInfoProps) {
   )
 }
 
-function ProcessingIcon({active, className, ...stepIconProps}: StepIconProps) {
+function ProcessStateIcon({
+  active,
+  className,
+  ...stepIconProps
+}: StepIconProps) {
   const isCompleted = stepIconProps.completed ?? !active
   const testId = active
     ? 'project-processing-indicator'
@@ -280,7 +284,7 @@ function ProcessingDetailsDialog({
               expanded={activeProcess >= 0 && index <= activeProcess}
             >
               <StepLabel
-                slots={{stepIcon: ProcessingIcon}}
+                slots={{stepIcon: ProcessStateIcon}}
                 error={stepErrors[label]}
               >
                 <Typography sx={{fontSize: '0.875rem', fontWeight: 700}}>
@@ -428,12 +432,13 @@ function ProjectProcessingControl({
                   data-testid='project-auto-reprocess-indicator-inline'
                   sx={{
                     color: statusColors.text,
+                    opacity: autoReprocessEnabled ? 1 : 0.5,
                     '& path, & rect': {
                       fill: 'currentColor',
                     },
                   }}
                 />
-                <ProcessingIcon
+                <ProcessStateIcon
                   active={processState === 'running'}
                   completed={
                     processState === 'success' || processState === 'failure'
@@ -482,7 +487,7 @@ function ProjectProcessingControl({
             {canStopProcessing ? (
               <StopIcon fontSize='small' />
             ) : (
-              <ReplayIcon fontSize='small' />
+              <ProcessingIcon fontSize='small' />
             )}
           </Button>
         </Tooltip>

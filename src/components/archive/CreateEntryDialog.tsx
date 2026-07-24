@@ -20,6 +20,7 @@ import {memo, useCallback, useEffect, useMemo, useState} from 'react'
 import {useCreateEntry} from '../../hooks/useCreateEntry'
 import {
   EntrySchema,
+  EntrySchemaOwnerFilter,
   useBuiltinEntrySchemas,
   useUploadedEntrySchemas,
 } from '../../hooks/useEntrySchemas'
@@ -52,7 +53,8 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
   projectId,
   path,
 }: CreateEntryDialogProps) {
-  const [ownerFilter, setOwnerFilter] = useState<'user' | 'visible'>('user')
+  const [ownerFilter, setOwnerFilter] =
+    useState<EntrySchemaOwnerFilter>('upload')
   const [activeSchemaTab, setActiveSchemaTab] = useState<SchemaTab>('builtin')
   const [schemaSearchQuery, setSchemaSearchQuery] = useState('')
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('')
@@ -73,6 +75,7 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
     error: uploadedSchemasError,
   } = useUploadedEntrySchemas(ownerFilter, debouncedSearchQuery, {
     enabled: open && activeSchemaTab === 'uploaded',
+    uploadId: projectId,
   })
 
   const allEntrySchemas = useMemo(
@@ -132,7 +135,7 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
     setFilename('')
     setActiveStep(0)
     setActiveSchemaTab('builtin')
-    setOwnerFilter('user')
+    setOwnerFilter('upload')
     setSchemaSearchQuery('')
     setDebouncedSearchQuery('')
     setFilenameError('')

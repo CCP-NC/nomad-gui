@@ -8,12 +8,15 @@ import {
 } from 'material-react-table'
 import {useMemo} from 'react'
 
-import {type EntrySchema} from '../../hooks/useEntrySchemas'
+import {
+  type EntrySchema,
+  type EntrySchemaOwnerFilter,
+} from '../../hooks/useEntrySchemas'
+import FilterChip from '../misc/FilterChip'
 import SearchField from '../misc/SearchField'
 import {InfoIcon, PinIcon} from '../misc/icons'
 import {PageActions} from '../page/PageActions'
 import {PinnedSchemaProps} from '../schemas/PinnedSchema'
-import TableFilterChip from '../table/TableFilterChip'
 import {getDefaultMRTOptions} from '../table/tableOptions'
 import {useUserStorageEnabled} from '../userStorage/useUserStorage'
 import {SchemaDrawerProvider, useSchemaDrawer} from './SchemaDrawerContext'
@@ -25,8 +28,8 @@ export type EntrySchemaTableProps = {
   onSelect?: (schema: EntrySchema) => void
   selectedSchemaId?: string
   hideSource?: boolean
-  ownerFilter?: 'user' | 'visible'
-  onOwnerFilterChange?: (value: 'user' | 'visible') => void
+  ownerFilter?: EntrySchemaOwnerFilter
+  onOwnerFilterChange?: (value: EntrySchemaOwnerFilter) => void
   searchQuery?: string
   onSearchQueryChange?: (value: string) => void
   isLoading?: boolean
@@ -116,12 +119,17 @@ function EntrySchemaTableContent({
 
       const filterChips = (
         <Box sx={{display: 'flex', gap: 1, alignItems: 'center'}}>
-          <TableFilterChip
+          <FilterChip
+            label='This upload'
+            selected={ownerFilter === 'upload'}
+            onClick={() => onOwnerFilterChange?.('upload')}
+          />
+          <FilterChip
             label='Owned'
             selected={ownerFilter === 'user'}
             onClick={() => onOwnerFilterChange?.('user')}
           />
-          <TableFilterChip
+          <FilterChip
             label='All'
             selected={ownerFilter === 'visible'}
             onClick={() => onOwnerFilterChange?.('visible')}
@@ -134,7 +142,14 @@ function EntrySchemaTableContent({
           disableMargin
           xs={{
             left: (
-              <Box sx={{display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap'}}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  gap: 2,
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                }}
+              >
                 {searchField}
                 {filterChips}
               </Box>

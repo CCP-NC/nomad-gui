@@ -8,9 +8,9 @@ type TableFilterChipProps = {
 }
 
 /**
- * Table filter chip. Displayed counts are capped at "99+".
+ * Filter chip. Displayed counts are capped at "99+".
  */
-export default function TableFilterChip({
+export default function FilterChip({
   label,
   value,
   selected,
@@ -55,6 +55,7 @@ export default function TableFilterChip({
       }
       onClick={onClick}
       sx={{
+        borderRadius: 10,
         whiteSpace: 'nowrap',
         height: 32,
         '& .MuiChip-label': {

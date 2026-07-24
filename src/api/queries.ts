@@ -1271,22 +1271,28 @@ export function getUploadedEntrySchemasOptions(
   owner: 'user' | 'visible' = 'user',
   search = '',
   enabled = true,
+  uploadId?: string,
 ) {
   return queryOptions({
-    queryKey: queryKeys.entrySchemas.uploaded(owner, search),
+    queryKey: queryKeys.entrySchemas.uploaded(owner, search, uploadId),
     enabled,
     staleTime: 5 * 60 * 1000,
     queryFn: async (): Promise<{schemas: EntrySchema[]; total: number}> => {
-      const queryParams: {
+      const baseQuery: {
         'section_defs.definition_qualified_name': string[]
         processed: boolean
-        or?: Array<Record<string, string[]>>
+        upload_id?: string
       } = {
         'section_defs.definition_qualified_name': [
           'nomad.metainfo.metainfo.Definition',
         ],
         processed: true,
+        ...(uploadId ? {upload_id: uploadId} : {}),
       }
+
+      const queryParams: typeof baseQuery & {
+        or?: Array<Record<string, string[]>>
+      } = {...baseQuery}
 
       if (search.trim()) {
         const suggestionResults = (await api.suggestions(
@@ -1295,12 +1301,7 @@ export function getUploadedEntrySchemasOptions(
             {name: 'mainfile', size: 100},
           ],
           search.trim(),
-          {
-            'section_defs.definition_qualified_name': [
-              'nomad.metainfo.metainfo.Definition',
-            ],
-            processed: true,
-          },
+          baseQuery,
           owner,
         )) as Record<string, Array<{value: string}>> | undefined
         const entryNameSuggestions =

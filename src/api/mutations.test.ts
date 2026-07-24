@@ -244,7 +244,7 @@ describe('project schema invalidation mutations', () => {
       queryKey: ['project', 'upload-1'],
     })
     expect(mockInvalidateQueries).toHaveBeenCalledWith({
-      queryKey: ['entry-schemas', 'uploaded', 'upload-1', ''],
+      queryKey: ['entry-schemas', 'uploaded'],
     })
   })
 
@@ -283,7 +283,7 @@ describe('project schema invalidation mutations', () => {
       queryKey: ['project', 'upload-1'],
     })
     expect(mockInvalidateQueries).toHaveBeenCalledWith({
-      queryKey: ['entry-schemas', 'uploaded', 'upload-1', ''],
+      queryKey: ['entry-schemas', 'uploaded'],
     })
   })
 
@@ -308,7 +308,7 @@ describe('project schema invalidation mutations', () => {
       queryKey: ['project', 'upload-1'],
     })
     expect(mockInvalidateQueries).toHaveBeenCalledWith({
-      queryKey: ['entry-schemas', 'uploaded', 'upload-1', ''],
+      queryKey: ['entry-schemas', 'uploaded'],
     })
   })
 
@@ -337,7 +337,7 @@ describe('project schema invalidation mutations', () => {
       queryKey: ['project', 'upload-1'],
     })
     expect(mockInvalidateQueries).toHaveBeenCalledWith({
-      queryKey: ['entry-schemas', 'uploaded', 'upload-1', ''],
+      queryKey: ['entry-schemas', 'uploaded'],
     })
   })
 
@@ -379,7 +379,7 @@ describe('project schema invalidation mutations', () => {
       queryKey: ['project', 'upload-1'],
     })
     expect(mockInvalidateQueries).toHaveBeenCalledWith({
-      queryKey: ['entry-schemas', 'uploaded', 'upload-1', ''],
+      queryKey: ['entry-schemas', 'uploaded'],
     })
     expect(afterSuccess).toHaveBeenCalled()
   })

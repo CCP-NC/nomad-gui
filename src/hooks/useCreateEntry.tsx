@@ -90,12 +90,7 @@ export function invalidateCreatedEntryState(
   queryClient.invalidateQueries({
     queryKey: queryKeys.project.filesPath(projectId, path ?? ''),
   })
-  queryClient.invalidateQueries({
-    queryKey: queryKeys.entrySchemas.uploaded(),
-  })
-  queryClient.invalidateQueries({
-    queryKey: queryKeys.entrySchemas.uploaded(projectId),
-  })
+  queryClient.invalidateQueries({queryKey: queryKeys.entrySchemas.all})
 }
 
 export function useCreateEntry() {

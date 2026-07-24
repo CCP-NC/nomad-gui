@@ -1,4 +1,4 @@
-import {Box, Chip, Grid} from '@mui/material'
+import {Box, Grid} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {memo, useMemo, useState} from 'react'
 
@@ -6,6 +6,7 @@ import {getNorthToolsOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import GridView from '../../components/grid/GridView'
 import ListView from '../../components/list/ListView'
+import FilterChip from '../../components/misc/FilterChip'
 import SearchField from '../../components/misc/SearchField'
 import ViewModeToggle, {ViewMode} from '../../components/misc/ViewModeToggle'
 import {NORTHIcon} from '../../components/misc/icons'
@@ -124,13 +125,11 @@ const NorthPage = memo(function NorthPage() {
                 {STATE_FILTERS.map(({value, label}) => {
                   const selected = stateFilter === value
                   return (
-                    <Chip
+                    <FilterChip
                       key={value}
                       label={label}
                       onClick={() => setStateFilter(value)}
-                      color={selected ? 'primary' : 'default'}
-                      variant={selected ? 'filled' : 'outlined'}
-                      sx={{borderRadius: 10}}
+                      selected={selected}
                     />
                   )
                 })}
