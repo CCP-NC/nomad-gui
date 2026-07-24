@@ -44,6 +44,12 @@ type ProjectEntry = {
   process_status?: string
 }
 
+function deletionRequestTimeout(deadline: number): number {
+  // Keep a usable timeout for the final request instead of passing a 1 ms
+  // timeout when the polling deadline is nearly exhausted.
+  return Math.min(Math.max(deadline - Date.now(), 1_000), 5_000)
+}
+
 class RestApiError extends Error {
   constructor(
     message: string,
@@ -514,7 +520,7 @@ export class ProjectsRestApi extends BaseRestApi {
         for (const project of remaining) {
           if (project.upload_id) {
             await this.delete(project.upload_id, {
-              timeout: Math.max(Math.min(deadline - Date.now(), 5_000), 1),
+              timeout: deletionRequestTimeout(deadline),
             })
           }
         }
@@ -568,10 +574,10 @@ export class ProjectsRestApi extends BaseRestApi {
     while (Date.now() <= deadline) {
       try {
         await this.delete(projectId, {
-          timeout: Math.max(Math.min(deadline - Date.now(), 5_000), 1),
+          timeout: deletionRequestTimeout(deadline),
         })
         remaining = await this.getById(projectId, {
-          timeout: Math.max(Math.min(deadline - Date.now(), 5_000), 1),
+          timeout: deletionRequestTimeout(deadline),
         })
         if (!remaining) {
           return projectId

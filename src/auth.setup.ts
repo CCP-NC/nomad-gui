@@ -1,6 +1,6 @@
 import {test as setup} from '@playwright/test'
 
-import {setStorageForUser} from './utils/e2e.helper'
+import {ProjectsRestApi, setStorageForUser} from './utils/e2e.helper'
 
 setup('check api health', async () => {
   const apiUrl = new URL(process.env.E2E_API_URL as string)
@@ -39,4 +39,22 @@ setup('authenticate as user0', async ({page}) => {
 
 setup('authenticate as user1', async ({page}) => {
   await setStorageForUser(page, 'user1')
+})
+
+setup('clean up test projects', async ({playwright}) => {
+  setup.setTimeout(180_000)
+  // This is the only user-wide project cleanup. Individual browser suites
+  // must only delete the project they created so parallel browser projects
+  // cannot remove each other's fixtures.
+  for (const username of ['user0', 'user1']) {
+    const projectsApi = await ProjectsRestApi.build(
+      playwright.request,
+      username,
+    )
+    try {
+      await projectsApi.deleteAll({timeout: 120_000})
+    } finally {
+      await projectsApi.dispose()
+    }
+  }
 })

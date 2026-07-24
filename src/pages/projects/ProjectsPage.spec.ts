@@ -12,36 +12,49 @@ const testProjectsData = [
 ]
 
 let projectsRestApi: ProjectsRestApi
+let projectIds: string[] = []
 
-test.beforeEach(async ({page, playwright}) => {
+test.beforeEach(async ({page, playwright, browserName}) => {
   // eslint-disable-next-line
   page.on('console', (m) => console.log(m.text()))
   projectsRestApi = await ProjectsRestApi.build(playwright.request, 'user1')
-  await projectsRestApi.deleteAll()
-  await Promise.all(
-    testProjectsData.map(
-      async (project) => await projectsRestApi.create(project),
+  const createdProjects = await Promise.all(
+    testProjectsData.map(async (project) =>
+      projectsRestApi.create({
+        upload_name: `${project.upload_name}-${browserName}-${Date.now()}`,
+      }),
     ),
   )
+  projectIds = createdProjects
+    .map((project) => project.upload_id)
+    .filter((id): id is string => !!id)
   await expect
     .poll(
       async () => {
         const res = await projectsRestApi.getAll()
-        return res?.pagination?.total
+        const ids = new Set(
+          (res.data ?? [])
+            .map((project) => project.upload_id)
+            .filter((id): id is string => !!id),
+        )
+        return projectIds.every((id) => ids.has(id))
       },
       {
         message: 'Make sure that all the projects are being created',
         intervals: [1_000, 5_000, 10_000],
       },
     )
-    .toBe(testProjectsData.length)
+    .toBe(true)
   await page.goto('/projects')
   await page.reload()
 })
 
 test.afterEach(async () => {
-  await projectsRestApi.deleteAll()
+  await Promise.all(
+    projectIds.map((id) => projectsRestApi.deleteById(id, {timeout: 60_000})),
+  )
   await projectsRestApi.dispose()
+  projectIds = []
 })
 
 test.skip('Projects page interactions', async ({page}) => {

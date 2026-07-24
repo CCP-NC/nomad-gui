@@ -241,8 +241,9 @@ async function createInlineYamlFixtures(): Promise<UploadedFixtures> {
 async function createProjectAndUploadFixtures(
   fixtures: UploadedFixtures,
   api: ProjectsRestApi,
+  projectName: string,
 ) {
-  const project = await api.create({upload_name: 'custom-schema-e2e'})
+  const project = await api.create({upload_name: projectName})
   if (!project.upload_id) {
     throw new Error('Could not create project for custom schema E2E setup')
   }
@@ -316,11 +317,15 @@ test.describe(() => {
     timezoneId: 'Europe/Berlin',
   })
 
-  test.beforeAll(async ({playwright}) => {
+  test.beforeAll(async ({playwright, browserName}) => {
     test.setTimeout(120_000)
     user1Api = await ProjectsRestApi.build(playwright.request, 'user1')
     uploadedFixtures = await createInlineYamlFixtures()
-    await createProjectAndUploadFixtures(uploadedFixtures, user1Api)
+    await createProjectAndUploadFixtures(
+      uploadedFixtures,
+      user1Api,
+      `custom-schema-e2e-${browserName}-${Date.now()}`,
+    )
   })
 
   test.beforeEach(async ({page}) => {
@@ -333,7 +338,7 @@ test.describe(() => {
     void _playwright
     try {
       if (user1Api && projectId) {
-        await user1Api.deleteById(projectId, {timeout: 10_000})
+        await user1Api.deleteById(projectId, {timeout: 60_000})
       }
     } catch (error) {
       testInfo.annotations.push({

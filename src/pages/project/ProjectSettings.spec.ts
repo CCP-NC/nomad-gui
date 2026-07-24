@@ -26,27 +26,32 @@ let groupApi: GroupsRestApi
 let projectId: string | undefined
 let project: ProjectResponse
 
-test.beforeEach(async ({page, playwright}) => {
+test.beforeEach(async ({page, playwright, browserName}) => {
   // eslint-disable-next-line
   page.on('console', (m) => console.log(m.text()))
   projectApi = await ProjectsRestApi.build(playwright.request, 'user1')
   groupApi = await GroupsRestApi.build(playwright.request, 'user1')
-  await projectApi.deleteAll()
   await groupApi.deleteAll()
   await groupApi.create(testGroupsData)
   const files = [
     './infra/src/nomad_gui/example_uploads/ui_demonstration/exercises/exercise_1_resistance.archive.json',
   ]
-  project = await projectApi.createProject('myProject', files)
+  project = await projectApi.createProject(
+    `myProject-${browserName}-${Date.now()}`,
+    files,
+  )
   projectId = project.upload_id
   await page.goto(`/projects/${projectId}/settings`)
 })
 
 test.afterEach(async () => {
-  await projectApi.deleteAll()
+  if (projectId) {
+    await projectApi.deleteById(projectId, {timeout: 60_000})
+  }
   await projectApi.dispose()
   await groupApi.deleteAll()
   await groupApi.dispose()
+  projectId = undefined
 })
 
 test.skip('Settings Page General', async ({page}) => {

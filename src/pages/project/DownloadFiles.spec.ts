@@ -19,10 +19,9 @@ async function testDownloadFullFolder(
   test.expect(download.suggestedFilename()).toBe(expectedDownloadName)
 }
 
-test.beforeAll(async ({browser, playwright}) => {
+test.beforeAll(async ({browser, playwright, browserName}) => {
   page = await browser.newPage()
   uploadsApi = await ProjectsRestApi.build(playwright.request, 'user0')
-  await uploadsApi.deleteAll()
   const files = ['./infra/data/example_download_files.zip']
   // The file has the following structure:
   // .:
@@ -35,7 +34,10 @@ test.beforeAll(async ({browser, playwright}) => {
   //
   // ./folder_B:
   // file_B0.txt
-  const upload = await uploadsApi.createProject('myProject', files)
+  const upload = await uploadsApi.createProject(
+    `myProject-${browserName}-${Date.now()}`,
+    files,
+  )
   uploadId = upload.upload_id
   await setStorageForUser(page, 'user0')
 })
@@ -43,7 +45,9 @@ test.beforeEach(async () => {
   await page.goto(`/projects/${uploadId}`)
 })
 test.afterAll(async () => {
-  await uploadsApi.deleteAll()
+  if (uploadId) {
+    await uploadsApi.deleteById(uploadId, {timeout: 60_000})
+  }
   await uploadsApi.dispose()
 })
 

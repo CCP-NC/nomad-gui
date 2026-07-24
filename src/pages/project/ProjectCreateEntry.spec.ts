@@ -8,13 +8,11 @@ test.use({storageState: users['user1'].authFile})
 let projectApi: ProjectsRestApi
 let projectId: string | undefined
 
-test.beforeAll(async ({playwright}) => {
+test.beforeAll(async ({playwright, browserName}) => {
   test.setTimeout(180_000)
   projectApi = await ProjectsRestApi.build(playwright.request, 'user1')
-  await projectApi.deleteAll({timeout: 60_000})
-
   const project = await projectApi.create({
-    upload_name: `e2e-create-entry-${Date.now()}`,
+    upload_name: `e2e-create-entry-${browserName}-${Date.now()}`,
   })
   if (!project.upload_id) {
     throw new Error('Creating the create-entry test project returned no id')

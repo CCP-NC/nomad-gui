@@ -6,8 +6,7 @@ import {ProjectsRestApi} from '../../utils/e2e.helper'
 let user1Api: ProjectsRestApi
 let projectIdToCleanup: string | undefined
 let entryIdToUse: string | undefined
-const elnMirageMDef =
-  'nomad_eln_mirage.schema_packages.eln_mirage.ELNMirage'
+const elnMirageMDef = 'nomad_eln_mirage.schema_packages.eln_mirage.ELNMirage'
 
 function fieldCombobox(page: Page, label: string): Locator {
   return page
@@ -56,15 +55,11 @@ test.beforeEach(async () => {
 test.describe(() => {
   test.use({storageState: users['user1'].authFile})
 
-  test.beforeAll(async ({playwright}) => {
+  test.beforeAll(async ({playwright, browserName}) => {
     test.setTimeout(180_000)
     user1Api = await ProjectsRestApi.build(playwright.request, 'user1')
-    // The backend limits the number of unpublished uploads. Clear stale
-    // projects once, then reuse one project for all component cases instead of
-    // creating and deleting one upload per test.
-    await user1Api.deleteAll({timeout: 60_000})
     const project = await user1Api.create({
-      upload_name: `e2e-eln-${Date.now()}`,
+      upload_name: `e2e-eln-${browserName}-${Date.now()}`,
     })
     if (!project.upload_id) {
       throw new Error('Creating the ELN component test project returned no id')

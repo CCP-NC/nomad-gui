@@ -8,35 +8,42 @@ test.use({storageState: users['user1'].authFile})
 let projectApi: ProjectRestApi
 let projectId: string | undefined
 
-test.beforeEach(async ({page, playwright}) => {
+test.beforeEach(async ({page, playwright, browserName}) => {
   // eslint-disable-next-line
   page.on('console', (m) => console.log(m.text()))
   projectApi = await ProjectRestApi.build(playwright.request, 'user1')
-  await projectApi.deleteAll()
   const files = [
     './infra/src/nomad_gui/example_uploads/ui_demonstration/README.md',
   ]
-  const project = await projectApi.createProject('myProject', files)
+  const project = await projectApi.createProject(
+    `myProject-${browserName}-${Date.now()}`,
+    files,
+  )
   await expect
     .poll(
       async () => {
         const res = await projectApi.getAll()
-        return res?.pagination?.total
+        return (res.data ?? []).some(
+          (project) => project.upload_id === projectId,
+        )
       },
       {
         message: 'Make sure that the project is created',
         intervals: [1_000, 5_000, 10_000],
       },
     )
-    .toBe(1)
+    .toBe(true)
 
   projectId = project.upload_id
   await page.goto(`/projects/${projectId}`)
 })
 
 test.afterEach(async () => {
-  await projectApi.deleteAll()
+  if (projectId) {
+    await projectApi.deleteById(projectId, {timeout: 60_000})
+  }
   await projectApi.dispose()
+  projectId = undefined
 })
 
 test.skip('Project Page', async ({page}) => {

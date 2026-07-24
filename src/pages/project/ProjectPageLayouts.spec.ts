@@ -6,34 +6,43 @@ import {ProjectsRestApi} from '../../utils/e2e.helper'
 test.use({storageState: users['user1'].authFile})
 
 let projectsRestApi: ProjectsRestApi
+let projectId: string | undefined
 
-test.beforeEach(async ({page, playwright}) => {
+test.beforeEach(async ({page, playwright, browserName}) => {
   // eslint-disable-next-line
   page.on('console', (m) => console.log(m.text()))
   projectsRestApi = await ProjectsRestApi.build(playwright.request, 'user1')
-  await projectsRestApi.deleteAll()
   const files = [
     './infra/src/nomad_gui/example_uploads/ui_demonstration/exercises/exercise_1_resistance.archive.json',
   ]
-  await projectsRestApi.createProject('myProject', files)
+  const project = await projectsRestApi.createProject(
+    `myProject-${browserName}-${Date.now()}`,
+    files,
+  )
+  projectId = project.upload_id
   await expect
     .poll(
       async () => {
         const allProjects = await projectsRestApi.getAll()
-        return allProjects?.pagination?.total
+        return (allProjects.data ?? []).some(
+          (project) => project.upload_id === projectId,
+        )
       },
       {
         intervals: [1_000, 5_000, 10_000],
         message: 'Make sure that the upload is ready',
       },
     )
-    .toBe(1)
+    .toBe(true)
   await page.goto('/projects')
 })
 
 test.afterEach(async () => {
-  await projectsRestApi.deleteAll()
+  if (projectId) {
+    await projectsRestApi.deleteById(projectId, {timeout: 60_000})
+  }
   await projectsRestApi.dispose()
+  projectId = undefined
 })
 
 // This test will fail if running all the tests
