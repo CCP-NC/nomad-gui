@@ -88,7 +88,21 @@ export function getElnProperty<T>(
 
   if (!eln || typeof eln !== 'object' || Array.isArray(eln)) return undefined
 
-  return eln[property as keyof typeof eln] as T | undefined
+  if (property in eln) {
+    return eln[property as keyof typeof eln] as T | undefined
+  }
+
+  const props = eln.props
+  if (
+    props &&
+    typeof props === 'object' &&
+    !Array.isArray(props) &&
+    property in props
+  ) {
+    return props[property as keyof typeof props] as T | undefined
+  }
+
+  return undefined
 }
 
 function getElnComponentProps(
@@ -145,10 +159,12 @@ export function createEnumValidate<Value>(
         values: undefined,
       }
     }
-    if (!suggestions.includes(value as string)) {
-      return {
-        error: `Invalid value. Allowed values: ${suggestions.join(', ')}`,
-        values: suggestions,
+    if (quantity?.type?.type_kind === 'enum') {
+      if (!suggestions.includes(value as string)) {
+        return {
+          error: `Invalid value. Allowed values: ${suggestions.join(', ')}`,
+          values: suggestions,
+        }
       }
     }
     return {value, values: suggestions}
@@ -320,8 +336,23 @@ const elnComponentMapping: Record<
   URLEditQuantity: () => 'Text',
   FileEditQuantity: () => 'FileReference',
   RichTextEditQuantity: () => 'RichText',
-  EnumEditQuantity: (type, props) =>
-    getDynamicEnumMapping(type, props) || 'Text',
+  EnumEditQuantity: (type, props) => {
+    const enumMapping = getDynamicEnumMapping(type, props)
+    if (enumMapping) {
+      return enumMapping
+    }
+    const suggestions = props?.suggestions as string[] | undefined
+    if (suggestions && Array.isArray(suggestions)) {
+      return {
+        Autocomplete: {
+          values: suggestions,
+          allowCustom: true,
+          ...props,
+        },
+      }
+    }
+    return 'Text'
+  },
   RadioEnumEditQuantity: (type, props) => ({
     EnumRadio: {
       row: (type as EnumType)?.type_data.length <= 3,

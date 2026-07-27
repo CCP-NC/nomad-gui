@@ -123,9 +123,10 @@ export type SectionProps = {
  */
 function getIsQuantityEditable(definition: QuantityDefinition) {
   return (
-    (!!definition.m_annotations?.eln ||
+    (((!!definition.m_annotations?.eln &&
+      !!definition.m_annotations?.eln?.[0]?.component) ||
       definition.type.type_data === `${metainfoDataTypePackage}.File`) &&
-    definition?.m_annotations?.display?.[0]?.editable !== false
+    definition?.m_annotations?.display?.[0]?.editable !== false)
   )
 }
 

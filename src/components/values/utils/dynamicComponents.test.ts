@@ -260,4 +260,54 @@ describe('createDynamicComponentSpec', () => {
 
     warn.mockRestore()
   })
+
+  it('maps EnumEditQuantity with suggestions on non-enum type to Autocomplete primitive', () => {
+    const spec = createDynamicComponentSpec({
+      m_def: quantityMDef,
+      shape: [],
+      name: 'str_suggestions',
+      type: {type_kind: 'python', type_data: 'str'},
+      m_annotations: {
+        eln: [
+          {
+            component: 'EnumEditQuantity',
+            props: {
+              suggestions: ['Option 1', 'Option 2'],
+            },
+          },
+        ],
+      },
+    } satisfies Quantity).component
+
+    expect(spec.Value?.valueComponent).toMatchObject({
+      Autocomplete: {
+        values: ['Option 1', 'Option 2'],
+        allowCustom: true,
+      },
+    })
+  })
+
+  it('allows custom values in validation for non-enum types with suggestions', () => {
+    const quantity = {
+      m_def: quantityMDef,
+      shape: [],
+      name: 'str_suggestions',
+      type: {type_kind: 'python', type_data: 'str'},
+      m_annotations: {
+        eln: [
+          {
+            component: 'EnumEditQuantity',
+            props: {
+              suggestions: ['Option 1', 'Option 2'],
+            },
+          },
+        ],
+      },
+    } satisfies Quantity
+
+    const {validate} = createDynamicComponentSpec(quantity)
+    const result = validate('Option 3')
+    expect(result.error).toBeUndefined()
+    expect(result.value).toBe('Option 3')
+  })
 })
