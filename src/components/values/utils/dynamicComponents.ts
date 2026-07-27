@@ -565,16 +565,18 @@ function getContainer(quantity: Quantity): Containers {
 export function createDynamicComponentSpec(quantity: Quantity): {
   component: Containers
   validate: ValidateFunction<unknown>
+  props?: object
 } {
   const component = getContainer(quantity)
   const componentAnnotations = getElnProperty<ELNComponent>(
     quantity.m_annotations,
     'component',
   )
+  const props = getElnProperty<object>(quantity.m_annotations, 'props')
   const validate = componentAnnotations
     ? getValidate(componentAnnotations, quantity)
     : identityValidator()
-  return {component, validate}
+  return {component, validate, props}
 }
 
 /**

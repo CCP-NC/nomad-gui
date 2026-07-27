@@ -1,13 +1,13 @@
 import {FocusEvent, useCallback} from 'react'
 
+import useDebounce from '../../../hooks/useDebounce'
+import useLatest from '../../../hooks/useLatest'
 import useLocalState from '../../../hooks/useLocalState'
 import RichTextEditor from '../../richText/RichTextEditor'
 import {ValueFormControl} from '../containers/ContainerControl'
 import {ControlProps} from '../containers/ContainerProps'
 import useProps from '../utils/useProps'
 import PrimitiveProps, {DynamicPrimitiveProps} from './PrimitiveProps'
-import useLatest from '../../../hooks/useLatest'
-import useDebounce from '../../../hooks/useDebounce'
 
 export type RichTextProps = PrimitiveProps<string | undefined> & {
   /**
@@ -37,6 +37,7 @@ export default function RichText({
     onBlur,
     label,
     labelActions,
+    componentProps,
   } = useProps<RichTextProps & ControlProps>(props)
   const showEdit = edit === undefined ? editable : edit
   const latestValue = useLatest(value)
@@ -97,6 +98,7 @@ export default function RichText({
           width: fullWidth ? '100%' : 'unset',
           paddingTop: label ? 1.7 : 0,
         }}
+        {...componentProps}
       />
     </ValueFormControl>
   )

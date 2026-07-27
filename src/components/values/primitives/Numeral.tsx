@@ -9,6 +9,8 @@ import {
   useState,
 } from 'react'
 
+import useDebounce from '../../../hooks/useDebounce'
+import useLatest from '../../../hooks/useLatest'
 import useLocalState from '../../../hooks/useLocalState'
 import {Unit} from '../../../legacy/components/units/Unit'
 import {parse} from '../../../legacy/components/units/common'
@@ -21,8 +23,6 @@ import UnitSelectNumeral from '../utils/UnitSelectNumeral'
 import useProps from '../utils/useProps'
 import PrimitiveProps, {DynamicPrimitiveProps} from './PrimitiveProps'
 import {TextProps} from './Text'
-import useDebounce from '../../../hooks/useDebounce'
-import useLatest from '../../../hooks/useLatest'
 
 function TextNumeral({
   displayValue,
@@ -48,6 +48,7 @@ function TextNumeral({
     labelActions,
     actions,
     inputId,
+    componentProps,
     sx,
   } = useProps<TextProps & ControlProps>(props)
   const showEdit = edit === undefined ? editable : edit
@@ -106,6 +107,7 @@ function TextNumeral({
       inputRef={inputRef}
       id={inputId}
       {...inputProps}
+      {...componentProps}
     />
   ) : (
     <DisplayString

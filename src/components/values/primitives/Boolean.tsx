@@ -27,6 +27,7 @@ export default function Boolean(props: BooleanProps) {
     onChange,
     validate,
     variant = 'radio',
+    componentProps,
     ...enumProps
   } = useProps<BooleanProps & ControlProps>(props)
 
@@ -74,6 +75,7 @@ export default function Boolean(props: BooleanProps) {
                 indeterminate={
                   value === undefined || value === null ? true : false
                 }
+                {...componentProps}
               />
             }
             label={enumProps.label || ''}

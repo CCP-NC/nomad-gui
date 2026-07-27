@@ -53,6 +53,11 @@ export type DisplayStringProps = {
    * Click handler
    */
   onClick?: React.MouseEventHandler<HTMLElement>
+
+  /**
+   * type of DisplayString
+   */
+  type?: 'password'
 } & Pick<TypographyProps, 'variant' | 'sx' | 'children' | 'color' | 'component'>
 
 /**
@@ -135,6 +140,9 @@ export default function DisplayString({
                   content: '"‎"',
                 },
               }),
+            ...(typographyProps?.type === 'password' && {
+              WebkitTextSecurity: 'disc',
+            }),
           }}
         >
           {showPlaceholder ? placeholder : children}

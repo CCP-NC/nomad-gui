@@ -26,7 +26,13 @@ export default function QuantityValue({
   onChange,
   ...valueProps
 }: QuantityProps) {
-  const {component, validate} = createDynamicComponentSpec(definition)
+  const {
+    component,
+    validate,
+    props: componentProps,
+  } = createDynamicComponentSpec(definition)
+
+  const props = {...valueProps, componentProps: componentProps}
 
   return (
     <DynamicValue
@@ -35,7 +41,7 @@ export default function QuantityValue({
       fullWidth
       onChange={onChange as ((value: unknown) => void) | undefined}
       validate={validate}
-      {...valueProps}
+      {...props}
       label={
         valueProps.label == undefined
           ? getPropertyLabel(

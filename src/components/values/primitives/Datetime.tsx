@@ -87,6 +87,7 @@ export default function Datetime({
     onBlur,
     inputProps,
     table,
+    componentProps,
   } = useProps(props)
   const showEdit = edit === undefined ? editable : edit
   const {label, inputId} = useProps<ContainerProps>()
@@ -142,6 +143,7 @@ export default function Datetime({
           },
           openPickerButton: {size: 'small'},
         }}
+        {...componentProps}
       />
     )
   } else {
@@ -152,7 +154,11 @@ export default function Datetime({
           isNil(value)
             ? value
             : isValid(parsed)
-              ? format(parsed, formats[variant])
+              ? format(
+                  parsed,
+                  (componentProps as {format: string})?.format ||
+                    formats[variant],
+                )
               : 'Invalid Date'
         }
       />

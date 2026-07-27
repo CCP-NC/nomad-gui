@@ -210,8 +210,13 @@ export default function ContainerControl<Value = unknown>({
 }: ContainerControlProps<Value>) {
   'use no memo'
 
-  const {label: rawLabel, labelActions, focused, helperText, ...commonProps} =
-    useControlledProps(props)
+  const {
+    label: rawLabel,
+    labelActions,
+    focused,
+    helperText,
+    ...commonProps
+  } = useControlledProps(props)
   const label = required && rawLabel ? `${rawLabel}\u2009*` : rawLabel
 
   const controlProps: ValueFormControlProps = {

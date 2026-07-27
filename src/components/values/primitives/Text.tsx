@@ -1,6 +1,8 @@
 import {FilledInput, InputBase, InputProps, styled} from '@mui/material'
 import React, {FocusEvent, useCallback, useEffect} from 'react'
 
+import useDebounce from '../../../hooks/useDebounce'
+import useLatest from '../../../hooks/useLatest'
 import useLocalState from '../../../hooks/useLocalState'
 import {SxProps} from '../../../utils/types'
 import {sharedThemeOptions} from '../../theme/themeOptions'
@@ -9,8 +11,6 @@ import {ControlProps} from '../containers/ContainerProps'
 import DisplayString, {DisplayStringProps} from '../utils/DisplayString'
 import useProps from '../utils/useProps'
 import PrimitiveProps, {DynamicPrimitiveProps} from './PrimitiveProps'
-import useLatest from '../../../hooks/useLatest'
-import useDebounce from '../../../hooks/useDebounce'
 
 export type TextProps = PrimitiveProps<string | undefined> & {
   /**
@@ -105,6 +105,7 @@ export default function Text({
     actionsPlacement,
     inputId,
     validate,
+    componentProps,
     sx,
   } = useProps<TextProps & ControlProps>(props)
   const showEdit = edit === undefined ? editable : edit
@@ -196,6 +197,7 @@ export default function Text({
       id={inputId}
       error={!!error}
       {...inputProps}
+      {...componentProps}
     />
   ) : (
     <DisplayString
@@ -212,6 +214,7 @@ export default function Text({
       endAdornment={actions}
       endAdornmentPlacement={actionsPlacement === 'inline' ? 'inline' : 'edge'}
       aria-labelledby={inputId && `${inputId}-label`}
+      {...componentProps}
     >
       {displayValue || value || ''}
     </DisplayString>

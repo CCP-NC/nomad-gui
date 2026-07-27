@@ -117,6 +117,10 @@ type PrimitiveProps<Value = unknown> = {
   ) =>
     | {error: string; value?: Value; values?: string[]}
     | {error?: string; value: Value; values?: string[]}
+  /**
+   * final component props defined in annotation
+   */
+  componentProps?: object
 }
 
 export type DynamicPrimitiveProps = Pick<
@@ -128,6 +132,7 @@ export type DynamicPrimitiveProps = Pick<
   | 'placeholder'
   | 'fullWidth'
   | 'actionsPlacement'
+  | 'componentProps'
 > & {actions?: Actions | ActionKey | ActionKey[]}
 
 export type NonEditablePrimitiveProps<Value = unknown> = Omit<

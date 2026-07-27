@@ -29,6 +29,26 @@ const customSchemaYaml = `definitions:
       quantities:
         composition:
           type: str
+        time:
+          type: Datetime
+          m_annotations:
+            eln:
+              component: DateTimeEditQuantity
+              props:
+                format: "yyyy-MM-dd HH:mm:ss"
+                views: ["hours", "minutes", "seconds"]
+        name:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        pass:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+              props:
+                type: password
       sub_sections:
         elements:
           section: Element
@@ -38,6 +58,9 @@ const customSchemaYaml = `definitions:
 const customDataYaml = `data:
   m_def: '../upload/raw/custom_schema.archive.yaml#Composition'
   composition: 'H2O'
+  time: "2026-07-09T11:06:44.962000+00:00"
+  name: myname
+  pass: abc
   elements:
     - label: H
       density: 0.00008375
@@ -64,6 +87,14 @@ function isExplicitFailureStatus(status?: string) {
 
 function isPendingStatus(status?: string) {
   return !!status && status !== 'SUCCESS'
+}
+
+function formControlByLabel(page: Page, label: string) {
+  return page
+    .getByText(label, {exact: true})
+    .locator(
+      'xpath=ancestor::div[contains(concat(" ",normalize-space(@class)," ")," MuiFormControl-root ")][1]',
+    )
 }
 
 function mainfileRowLocator(page: Page, mainfilePath: string) {
@@ -146,6 +177,19 @@ async function openEntryByMainfile(
     throw new Error(`Could not extract entry id from URL: ${page.url()}`)
   }
   return entryMatch[1]
+}
+
+async function openEntryOverviewByMainfile(
+  projectId: string,
+  mainfilePath: string,
+  page: Page,
+) {
+  const entryId = await openEntryByMainfile(projectId, mainfilePath, page)
+  await page.goto(`/projects/${projectId}/entries/${entryId}`)
+  await expect(page).toHaveURL(
+    new RegExp(`/projects/${projectId}/entries/${entryId}$`),
+  )
+  return entryId
 }
 
 async function openEntryArchiveByMainfile(
@@ -264,7 +308,13 @@ async function createProjectAndUploadFixtures(
 
 test.describe(() => {
   test.describe.configure({mode: 'serial', timeout: 240_000})
-  test.use({storageState: users['user1'].authFile})
+  // Pin the browser timezone so the datetime quantity renders deterministically.
+  // The stored value is 11:06:44 UTC and is expected to display as 13:06:44
+  // (UTC+2) regardless of the machine/CI timezone.
+  test.use({
+    storageState: users['user1'].authFile,
+    timezoneId: 'Europe/Berlin',
+  })
 
   test.beforeAll(async ({playwright}) => {
     test.setTimeout(120_000)
@@ -382,5 +432,41 @@ test.describe(() => {
     await expect(page.getByText(/isotopes/i)).toBeVisible()
 
     await assertExactRenderedValuesForDataEntry(page, projectId, dataEntryId)
+  })
+
+  test('renders ELN datetime, string and password quantities with preview masking', async ({
+    page,
+  }) => {
+    await openEntryOverviewByMainfile(projectId, dataMainfile, page)
+
+    const previewCheckbox = page.getByRole('checkbox', {name: 'Preview'})
+    await expect(previewCheckbox).toBeVisible()
+
+    // --- Normal (edit) mode: time, name and pass render as editable inputs ---
+    const timeInput = formControlByLabel(page, 'Time').getByRole('textbox')
+    const nameInput = formControlByLabel(page, 'Name').getByRole('textbox')
+    const passInput = formControlByLabel(page, 'Pass').locator('input')
+
+    // The custom `format` (yyyy-MM-dd HH:mm:ss) is applied to the picker input.
+    await expect(timeInput).toHaveValue('2026-07-09 13:06:44')
+    await expect(nameInput).toHaveValue('myname')
+
+    // The password lives in a native `type=password` input, so the plain value
+    // "abc" is masked by the browser and is not rendered as text on the page.
+    await expect(passInput).toHaveAttribute('type', 'password')
+    await expect(passInput).toHaveValue('abc')
+    await expect(page.getByText('abc')).toHaveCount(0)
+
+    // --- Preview mode: quantities render as read-only typography ---
+    await previewCheckbox.click()
+
+    await expect(page.getByLabel('Time')).toHaveText('2026-07-09 13:06:44')
+    await expect(page.getByLabel('Name')).toHaveText('myname')
+
+    // In preview the password value is present in the DOM but visually masked
+    // via CSS (-webkit-text-security: disc), matching DisplayString type=password.
+    const passText = page.getByText('abc')
+    await expect(passText).toBeVisible()
+    await expect(passText).toHaveCSS('-webkit-text-security', 'disc')
   })
 })
