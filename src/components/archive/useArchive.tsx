@@ -927,18 +927,23 @@ export class Archive {
           const archEl = Array.isArray(archive[key])
             ? archive[key][0]
             : archive[key]
-          if (
-            (typeof resEl === 'object' &&
-              resEl !== null &&
-              'm_def' in (resEl as object) &&
-              (response.m_def as Section).all_properties?.[key].m_type !=
-                'quantity') ||
-            (typeof archEl === 'object' &&
-              archEl !== null &&
-              'm_def' in (archEl as object) &&
-              (archive.m_def as Section).all_properties?.[key].m_type !=
-                'quantity')
-          ) {
+
+          const resPropDef = (response.m_def as Section)?.all_properties?.[key]
+          const archPropDef = (archive.m_def as Section)?.all_properties?.[key]
+
+          const resMatch =
+            typeof resEl === 'object' &&
+            resEl !== null &&
+            'm_def' in (resEl as object) &&
+            resPropDef?.m_type !== 'quantity'
+
+          const archMatch =
+            typeof archEl === 'object' &&
+            archEl !== null &&
+            'm_def' in (archEl as object) &&
+            archPropDef?.m_type !== 'quantity'
+
+          if (resMatch || archMatch) {
             childIsSubSection = true
             childIsRepeatingSubSection =
               Array.isArray(response[key]) || Array.isArray(archive[key])
