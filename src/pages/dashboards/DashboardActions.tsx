@@ -16,6 +16,7 @@ import {
   OpenInNewIcon,
   PinIcon,
 } from '../../components/misc/icons'
+import {useUserStorageEnabled} from '../../components/userStorage/useUserStorage'
 import {DashboardInfo} from '../../hooks/useDashboards'
 import useToggle from '../../hooks/useToggle'
 
@@ -54,16 +55,28 @@ export function DashboardPinAction({
   pinned?: boolean
   onPin?: () => void
 }) {
+  const enabled = useUserStorageEnabled()
   return (
-    <Tooltip title={pinned ? 'Unpin dashboard' : 'Pin dashboard'}>
-      <IconButton
-        size='small'
-        aria-label='pin'
-        color={pinned ? 'primary' : 'default'}
-        onClick={() => onPin?.()}
-      >
-        <PinIcon />
-      </IconButton>
+    <Tooltip
+      title={
+        enabled
+          ? pinned
+            ? 'Unpin dashboard'
+            : 'Pin dashboard'
+          : 'Sign in to pin dashboards'
+      }
+    >
+      <span>
+        <IconButton
+          size='small'
+          aria-label='pin'
+          disabled={!enabled}
+          color={pinned ? 'primary' : 'default'}
+          onClick={() => onPin?.()}
+        >
+          <PinIcon />
+        </IconButton>
+      </span>
     </Tooltip>
   )
 }
