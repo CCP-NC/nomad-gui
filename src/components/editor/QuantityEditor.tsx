@@ -1,4 +1,4 @@
-import {Box, Skeleton} from '@mui/material'
+import {Box, Skeleton, Stack} from '@mui/material'
 import {useCallback} from 'react'
 
 import {Quantity as QuantityDefinition} from '../../utils/metainfo'
@@ -10,10 +10,38 @@ import {LayoutItem} from '../layout/Layout'
 import {DynamicContainerProps} from '../values/containers/ContainerProps'
 import {DynamicComponentSpec} from '../values/utils/dynamicComponents'
 import NoData from './NoData'
-import {AbstractProperty} from './PropertyEditor'
+import {AbstractProperty, getPropertyLabel} from './PropertyEditor'
 import {useActionEditQuantitySave} from './useActionEditQuantity'
 
 const quantityHeight = 48
+
+type FullStorageValue = {
+  m_value: JSONValue | undefined
+  m_unit?: string
+  m_original_unit?: string
+  m_attributes?: Record<string, JSONValue>
+}
+
+function getFullStorageEntries(
+  value: unknown,
+): [string, FullStorageValue][] {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    return []
+  }
+
+  return Object.entries(value).filter(
+    (entry): entry is [string, FullStorageValue] => {
+      const [name, storedValue] = entry
+      return (
+        name !== 'm_def' &&
+        storedValue !== null &&
+        typeof storedValue === 'object' &&
+        !Array.isArray(storedValue) &&
+        'm_value' in storedValue
+      )
+    },
+  )
+}
 
 export type Quantity = AbstractProperty & {
   type: 'quantity'
@@ -105,6 +133,9 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
 
   const isActionEditQuantity =
     definition?.m_annotations?.eln?.[0]?.component === 'ActionEditQuantity'
+  const fullStorageEntries = definition?.variable
+    ? getFullStorageEntries(value)
+    : []
 
   // The quantity definition is not available until the data (which holds the
   // m_def) is loaded. This means we cannot create a default component spec here
@@ -122,7 +153,33 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
 
   let content
   if (definition) {
-    if (isActionEditQuantity) {
+    if (fullStorageEntries.length > 0) {
+      content = (
+        <Stack spacing={1}>
+          {fullStorageEntries.map(([name, storedValue]) => (
+            <QuantityValue
+              key={name}
+              label={
+                label
+                  ? `${label}: ${name}`
+                  : getPropertyLabel(name, undefined, technicalView)
+              }
+              technicalView={technicalView}
+              definition={{
+                ...definition,
+                name,
+                unit: storedValue.m_unit || definition.unit,
+              }}
+              value={storedValue.m_value}
+              placeholder={placeholder || 'no value'}
+              direction={direction}
+              {...containerProps}
+              editable={false}
+            />
+          ))}
+        </Stack>
+      )
+    } else if (isActionEditQuantity) {
       content = (
         <ActionQuantityValue
           label={label}

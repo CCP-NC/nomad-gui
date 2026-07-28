@@ -4,6 +4,11 @@ import {vi} from 'vitest'
 
 import {Api, ApiContext} from '../../api/ApiContext'
 import * as useEntry from '../../pages/entry/EntryContext'
+import {
+  Quantity,
+  Section,
+  quantityMDef,
+} from '../../utils/metainfo'
 import {addDefinitions, mockArchive} from '../archive/archive.helper'
 import {useArchiveProperty} from '../archive/useArchive'
 import {Layout, LayoutItem} from '../layout/Layout'
@@ -73,6 +78,52 @@ describe('QuantityEditor', async () => {
       new_value: undefined,
       path: 'test_quantity',
     })
+  })
+
+  it('renders variadic full-storage quantities as read-only named values', () => {
+    const data = addDefinitions({
+      axes: {
+        cycle0_scan0__field: {
+          m_value: 210.29864575908766,
+        },
+        energy__field: {
+          m_value: 350.25,
+          m_unit: 'electron_volt',
+          m_original_unit: 'electron_volt',
+        },
+      },
+    })
+    const sectionDef = data.m_def as Section
+    const axesDefinition = {
+      m_def: quantityMDef,
+      m_type: 'quantity',
+      name: 'axes',
+      type: {type_kind: 'python', type_data: 'float'},
+      shape: [],
+      variable: true,
+      flexible_unit: true,
+    } satisfies Quantity
+    sectionDef.all_properties.axes = axesDefinition
+    sectionDef.all_quantities.axes = axesDefinition
+    delete sectionDef.all_sub_sections.axes
+    const archive = mockArchive({data})
+
+    render(
+      <Layout
+        layout={{type: 'quantity', property: 'axes', editable: true}}
+      />,
+    )
+
+    expect(screen.getByText('210.29864575908766')).toBeInTheDocument()
+    expect(screen.getByText('350.25')).toBeInTheDocument()
+    expect(screen.getByText(/cycle0 scan0/i)).toBeInTheDocument()
+    expect(screen.getByText(/energy/i)).toBeInTheDocument()
+    expect(
+      screen.queryByDisplayValue('210.29864575908766'),
+    ).not.toBeInTheDocument()
+    expect(screen.queryByDisplayValue('350.25')).not.toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    expect(archive.changeStack).toHaveLength(0)
   })
 
   it('immediately submits ActionEditQuantity changes to the API', async () => {

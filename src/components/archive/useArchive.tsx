@@ -685,23 +685,42 @@ export class Archive {
    * the current archive.
    */
   getValue<T = unknown>(path: string) {
-    let current = this.archive
+    let current: unknown = this.archive
     if (path === '') {
       return current as T
     }
     const keys = normalizeArchivePath(path)
     for (const key of keys) {
-      if (current[key] === undefined) {
+      if (
+        current === undefined ||
+        current === null ||
+        (current as Record<string, unknown>)[key] === undefined
+      ) {
         return undefined
       }
-      current = current[key] as MSectionResponse
+      current = (current as Record<string, unknown>)[key]
     }
 
-    // Special handling for fullStorage
-    const lastKey = keys.splice(-1)[0]
-
-    // @ts-expect-error the full storage layout is not defined
-    if (current?.[lastKey]?.m_value) current = current?.[lastKey]?.m_value
+    // Full-storage quantities are represented as a map from actual quantity
+    // names to wrappers. For non-variadic quantities, the actual name matches
+    // the property name and can be unwrapped. Variadic maps must remain intact
+    // because their keys, units, and attributes belong to individual values.
+    if (current !== null && typeof current === 'object') {
+      const currentObj = current as Record<string, unknown>
+      if ('m_value' in currentObj) {
+        current = currentObj.m_value
+      } else {
+        const propertyName = keys[keys.length - 1]
+        const wrapper = currentObj[propertyName]
+        if (
+          wrapper !== null &&
+          typeof wrapper === 'object' &&
+          'm_value' in wrapper
+        ) {
+          current = (wrapper as Record<string, unknown>).m_value
+        }
+      }
+    }
 
     return current as T | undefined
   }

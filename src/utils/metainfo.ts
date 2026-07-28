@@ -123,6 +123,8 @@ export type Quantity = MDef & {
   type: Type
   shape: (string | number | '*')[]
   unit?: string
+  variable?: boolean
+  flexible_unit?: boolean
 }
 
 export type SubSection = MDef & {

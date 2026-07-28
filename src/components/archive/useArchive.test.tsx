@@ -705,6 +705,75 @@ describe('useArchiveProperty', () => {
     expect(result.current.value).toMatchObject({quantity: 'test_value'})
   })
 
+  it('unwraps non-variadic full-storage values and preserves variadic maps', () => {
+    const data = addDefinitions({
+      direct_unit: {
+        m_value: 'eV',
+        m_attributes: {nx_path: '/data/energy'},
+      },
+      regular_value: {
+        regular_value: {
+          m_value: 12,
+          m_attributes: {nx_path: '/data/value'},
+        },
+      },
+      nexus_units: {
+        m_def: {name: 'AXISNAME___units'},
+        energy___units: {
+          m_value: 'eV',
+          m_attributes: {nx_path: '/data/energy'},
+        },
+      },
+      nexus_names: {
+        m_def: {name: 'AXISNAME__name'},
+        cycle0_scan0__name: {m_value: 'cycle0_scan0'},
+        energy__name: {m_value: 'energy'},
+      },
+    })
+    mockArchive({data})
+
+    const {result} = renderHook(() => useArchive())
+    expect(result.current.getValue('direct_unit')).toEqual('eV')
+    expect(result.current.getValue('regular_value')).toEqual(12)
+    expect(result.current.getValue('nexus_units')).toMatchObject({
+      energy___units: {
+        m_value: 'eV',
+        m_attributes: {nx_path: '/data/energy'},
+      },
+    })
+    expect(result.current.getValue('nexus_names')).toMatchObject({
+      cycle0_scan0__name: {m_value: 'cycle0_scan0'},
+      energy__name: {m_value: 'energy'},
+    })
+  })
+
+  it('preserves sections containing full-storage quantity wrappers', () => {
+    mockArchive({
+      data: addDefinitions({
+        measurement: {
+          energy: {
+            m_value: 12,
+            m_attributes: {unit: 'eV'},
+          },
+          label: {
+            m_value: 'sample',
+          },
+        },
+      }),
+    })
+
+    const {result} = renderHook(() => useArchive())
+    expect(result.current.getValue('measurement')).toMatchObject({
+      energy: {
+        m_value: 12,
+        m_attributes: {unit: 'eV'},
+      },
+      label: {
+        m_value: 'sample',
+      },
+    })
+  })
+
   it.each([
     'quantity',
     'sub_section/quantity',
