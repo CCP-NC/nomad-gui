@@ -1,6 +1,17 @@
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
+import {render, screen} from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import {Provider} from 'jotai'
 import {describe, expect, it} from 'vitest'
 
-import {mergeRequiredWithColumns} from './SearchContext'
+import {Filter} from '../../legacy/components/search/Filter'
+import {DType} from '../../legacy/utils'
+import UnitProvider from '../units/UnitProvider'
+import {
+  SearchContext,
+  mergeRequiredWithColumns,
+  useSearchContext,
+} from './SearchContext'
 
 describe('mergeRequiredWithColumns', () => {
   it('adds the source quantities for visible and selectable columns', () => {
@@ -40,5 +51,64 @@ describe('mergeRequiredWithColumns', () => {
         {search_quantity: 'results.material.elements', selected: true},
       ]),
     ).toBe(required)
+  })
+})
+
+function QueryProbe() {
+  'use no memo'
+  const {useUpdateFilter, useQuery} = useSearchContext()
+  // eslint-disable-next-line react-compiler/react-compiler
+  const updateFilter = useUpdateFilter()
+  // eslint-disable-next-line react-compiler/react-compiler
+  const query = useQuery()
+  return (
+    <>
+      <div data-testid='query'>{JSON.stringify(query)}</div>
+      <button onClick={() => updateFilter(['my_float', 5])}>set filter</button>
+    </>
+  )
+}
+
+describe('SearchContext state stability', () => {
+  it('preserves search state when initial props change identity', async () => {
+    const user = userEvent.setup()
+    const makeQuantities = () => ({
+      my_float: new Filter(
+        undefined,
+        {quantity: 'my_float', dtype: DType.Float},
+        undefined,
+      ),
+    })
+    const makeColumns = () => [{search_quantity: 'my_float', selected: true}]
+    const queryClient = new QueryClient()
+    const tree = (
+      quantities: ReturnType<typeof makeQuantities>,
+      columns: ReturnType<typeof makeColumns>,
+    ) => (
+      <QueryClientProvider client={queryClient}>
+        <Provider>
+          <UnitProvider>
+            <SearchContext
+              id='entries'
+              initialSearchQuantities={quantities}
+              initialColumns={columns}
+            >
+              <QueryProbe />
+            </SearchContext>
+          </UnitProvider>
+        </Provider>
+      </QueryClientProvider>
+    )
+
+    const {rerender} = render(tree(makeQuantities(), makeColumns()))
+    await user.click(screen.getByText('set filter'))
+    expect(screen.getByTestId('query')).toHaveTextContent('my_float')
+
+    // Simulate what a background refetch of the app config does to a mounted
+    // (e.g. kept-alive) search page: the initial props are recreated with the
+    // same content but new identities. The live search state must survive
+    // instead of being wiped by re-created atoms.
+    rerender(tree(makeQuantities(), makeColumns()))
+    expect(screen.getByTestId('query')).toHaveTextContent('my_float')
   })
 })

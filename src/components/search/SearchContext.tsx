@@ -175,7 +175,22 @@ export function mergeRequiredWithColumns(
  * it actually changes the state of that component or not.
  */
 export const searchContext = React.createContext<any>(undefined)
+
 export const SearchContext = React.memo(
+  ({children, ...props}: SearchContextProps) => {
+    // The props only seed the initial search state: they are read once into
+    // the per-mount atoms. Capture their first-mount identities so that later
+    // prop churn from the parent - e.g. a background refetch recreating the
+    // app config objects while a kept-alive page is hidden (see
+    // KeepAliveOutlet) - cannot re-create the atoms and silently wipe the
+    // live search state.
+    const [initialProps] = useState(() => props)
+    return <SearchContextInner {...initialProps}>{children}</SearchContextInner>
+  },
+)
+SearchContext.displayName = 'SearchContext'
+
+const SearchContextInner = React.memo(
   ({
     initialFiltersLocked,
     initialColumns,
@@ -1726,7 +1741,13 @@ export const SearchContext = React.memo(
         // about what will be updated by this query. This ensures that the next query
         // immediately knows the current state even before the API call is finished
         // (or even if no API call is made).
-        const queryChanged = forceUpdate ? true : query !== oldQuery.current
+        // The query is compared by value, not only by identity: derived state
+        // can recompute into a fresh but identical object (e.g. when a
+        // kept-alive search page is re-activated, see KeepAliveOutlet), and
+        // that must not reset the search results.
+        const queryChanged = forceUpdate
+          ? true
+          : query !== oldQuery.current && !isEqual(query, oldQuery.current)
         const paginationChanged = pagination !== oldPagination.current
         const [reducedAggs, updateAggs] = reduceAggs(
           aggs,

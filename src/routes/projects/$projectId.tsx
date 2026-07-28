@@ -9,6 +9,12 @@ import {RouterContext} from '../__root'
 
 export const Route = createFileRoute('/projects/$projectId')({
   component: ProjectPage,
+  // Keep-alive is set on this layout route (not on the entries tab): project
+  // entry pages live outside this layout ($projectId_), so navigating from
+  // the entries tab to an entry unmounts the whole project section. Caching
+  // the layout preserves the active tab - most importantly the entries tab,
+  // which renders the expensive search interface. See KeepAliveOutlet.
+  staticData: {keepAlive: true},
   loader: async ({context, params}) => {
     const routerContext = context as RouterContext
     const data = routerContext.queryClient.ensureQueryData(

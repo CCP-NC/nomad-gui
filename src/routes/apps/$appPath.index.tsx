@@ -7,6 +7,10 @@ import {RouterContext} from '../__root'
 
 export const Route = createFileRoute('/apps/$appPath/')({
   component: AppPage,
+  // App pages are expensive to render (search context, dashboard plots) and
+  // users cycle between an app and its entries constantly: keep the rendered
+  // page alive across navigations. See KeepAliveOutlet.
+  staticData: {keepAlive: true},
   loader: async ({context, params}) => {
     const routerContext = context as RouterContext
     return routerContext.queryClient.ensureQueryData(

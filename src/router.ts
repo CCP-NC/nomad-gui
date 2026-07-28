@@ -25,4 +25,12 @@ declare module '@tanstack/react-router' {
   interface Register {
     router: typeof router
   }
+  interface StaticDataRouteOption {
+    /**
+     * Keep this route's component tree mounted (frozen and hidden) after
+     * navigating away, so that returning to it preserves all component state
+     * and DOM. Implemented by KeepAliveOutlet; defaults to false.
+     */
+    keepAlive?: boolean
+  }
 }

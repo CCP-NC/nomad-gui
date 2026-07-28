@@ -51,19 +51,27 @@ case-by-case strategies for component caching. Here is a list of different cachi
 
   TanStack Query is used to handle caching of the network resources. You can read more about it in the [API](?path=/docs/documentation-technical-design-api--docs) document.
 
-- **Rendering bottlenecks: Caching implemented in the Router directly**.
+- **Rendering bottlenecks: keep-alive routes**.
 
-  A page can be declared as cached directly in the router. This type of caching stores
-  keeps the page in the DOM, but visually hides it. This mode of caching should only be
-  preferred if the bottle-neck is the rendering time of the components. Typically this
-  only becomes and issue with very large and complex pages like the search interface.
+  A route can be declared as kept alive: after navigating away its component tree
+  stays mounted in the DOM, frozen and visually hidden, so that returning to it
+  preserves all component state and rendered DOM instead of re-rendering from
+  scratch. This mode of caching should only be preferred if the bottleneck is the
+  rendering time of the components. Typically this only becomes an issue with very
+  large and complex pages like the search interface.
 
-  Route-level caching is implemented by us in the router, and is enabled in the route
+  Keep-alive is implemented by our custom `KeepAliveOutlet` (used in place of the
+  root `Outlet`) together with route `staticData`, and is enabled in the route
   setup like this:
 
   ```tsx
-  export const appRoute: Route = {
-    cache: true,
-    ...
-  }
+  export const Route = createFileRoute('/apps/$appPath/')({
+    component: AppPage,
+    staticData: {keepAlive: true},
+  })
   ```
+
+  Only a small number of keep-alive instances are retained at once (least
+  recently used ones are evicted), since each retained page keeps its full DOM
+  alive. See the [Routing](?path=/docs/documentation-technical-design-routing--docs)
+  document for more details.

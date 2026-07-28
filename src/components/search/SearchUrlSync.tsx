@@ -1,4 +1,4 @@
-import {useNavigate, useSearch} from '@tanstack/react-router'
+import {useNavigate, useRouter, useSearch} from '@tanstack/react-router'
 import {debounce, isEqual} from 'lodash-es'
 import qs from 'qs'
 import {useEffect, useMemo, useRef} from 'react'
@@ -13,19 +13,30 @@ export function SearchUrlSync() {
   // eslint-disable-next-line react-compiler/react-compiler
   const getQueryString = useQueryString()
   const navigate = useNavigate()
+  const router = useRouter()
   const currentSearch = useSearch({strict: false})
   const isInitialMount = useRef(true)
 
   const updateUrl = useMemo(
     () =>
-      debounce((queryObj: Record<string, unknown>) => {
-        navigate({
-          to: '.',
-          search: queryObj,
-          replace: true,
-        })
-      }, 500),
-    [navigate],
+      debounce(
+        (queryObj: Record<string, unknown>, scheduledPathname: string) => {
+          // With keep-alive routes this component stays mounted after
+          // navigating away, so a pending timer can fire on another route.
+          // `to: '.'` resolves against the location at fire time, so without
+          // this gate it would rewrite that route's URL.
+          if (router.latestLocation.pathname !== scheduledPathname) {
+            return
+          }
+          navigate({
+            to: '.',
+            search: queryObj,
+            replace: true,
+          })
+        },
+        500,
+      ),
+    [navigate, router],
   )
 
   useEffect(() => {
@@ -40,13 +51,13 @@ export function SearchUrlSync() {
     }
 
     if (!isEqual(queryObj, currentSearch)) {
-      updateUrl(queryObj)
+      updateUrl(queryObj, router.latestLocation.pathname)
     }
 
     return () => {
       updateUrl.cancel()
     }
-  }, [getQueryString, updateUrl, currentSearch])
+  }, [getQueryString, updateUrl, currentSearch, router])
 
   return null
 }
