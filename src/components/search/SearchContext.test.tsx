@@ -14,6 +14,36 @@ import {
 } from './SearchContext'
 
 describe('mergeRequiredWithColumns', () => {
+  it('creates a minimal include projection from configured columns', () => {
+    expect(
+      mergeRequiredWithColumns(
+        undefined,
+        [
+          {
+            search_quantity: 'results.material.elements',
+            selected: true,
+          },
+          {
+            search_quantity: 'repeated_section[*].value',
+            selected: false,
+          },
+          {search_quantity: 'authors', selected: false},
+        ],
+        {
+          authors: {dtype: 'unknown'},
+        },
+      ),
+    ).toEqual({
+      include: [
+        'entry_id',
+        'results.material.elements',
+        'repeated_section.value',
+        'authors',
+        'authors.*',
+      ],
+    })
+  })
+
   it('adds the source quantities for visible and selectable columns', () => {
     expect(
       mergeRequiredWithColumns(
@@ -51,6 +81,10 @@ describe('mergeRequiredWithColumns', () => {
         {search_quantity: 'results.material.elements', selected: true},
       ]),
     ).toBe(required)
+  })
+
+  it('does not create a projection when no columns are configured', () => {
+    expect(mergeRequiredWithColumns(undefined, undefined)).toBeUndefined()
   })
 })
 

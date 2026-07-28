@@ -127,18 +127,21 @@ export interface SearchContextProps {
 }
 
 /**
- * Ensures explicit include projections contain every table column's source
- * quantity and, for object columns, its descendants. Exclude-only projections
- * are left unchanged.
+ * Ensures include projections contain every table column's source quantity
+ * and, for object columns, its descendants. When columns exist without an
+ * explicit projection, a minimal include projection is created. Exclude-only
+ * projections are left unchanged.
  */
 export function mergeRequiredWithColumns(
   required: MetadataRequired | undefined,
   columns: Array<{search_quantity?: unknown; selected?: unknown}> | undefined,
   searchQuantities?: Record<string, {dtype?: string}>,
 ): MetadataRequired | undefined {
-  if (!required?.include) return required
+  if ((!required?.include && required?.exclude) || !columns?.length) {
+    return required
+  }
 
-  const columnQuantities = (columns || [])
+  const columnQuantities = columns
     .flatMap((column) => {
       if (typeof column.search_quantity !== 'string') return []
       const quantity = parseJMESPath(column.search_quantity).quantity
@@ -151,7 +154,9 @@ export function mergeRequiredWithColumns(
 
   return {
     ...required,
-    include: [...new Set([...required.include, ...columnQuantities])],
+    include: [
+      ...new Set([...(required?.include || ['entry_id']), ...columnQuantities]),
+    ],
   }
 }
 
