@@ -30,6 +30,7 @@ export default function ProjectEntries() {
           initialDashboard={data.app.dashboard}
           initialSearchSyntaxes={data.app.search_syntaxes}
           initialFilterValues={initialSearchParams}
+          initialRequired={data.app.required}
           id={data.app.path}
         >
           <SearchUrlSync />

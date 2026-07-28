@@ -11,6 +11,7 @@ import {
   checkActionEventStreamAvailability,
   fetchArchive,
   getActionsOptions,
+  getDefaultAppOptions,
   getEntryWithServerLayoutOptions,
   getPersonalAccessTokensOptions,
   getProjectOptions,
@@ -412,6 +413,47 @@ describe('getProjectOptions', () => {
       published: true,
       doi: null,
     })
+  })
+})
+
+describe('getDefaultAppOptions', () => {
+  it('includes all displayed and permission fields in the default app body', async () => {
+    const response = {
+      app: {
+        label: 'Project Entries',
+        path: 'entries',
+        category: 'All',
+      },
+      search_quantities: {},
+    }
+    const api = {post: vi.fn().mockResolvedValue(response)}
+    const query = getDefaultAppOptions(api as never, ['project-1'])
+    const result = await query.queryFn!(undefined as never)
+
+    expect(api.post).toHaveBeenCalledWith(
+      'apps/validate',
+      expect.objectContaining({
+        label: 'Project Entries',
+        required: expect.objectContaining({
+          include: expect.arrayContaining([
+            'entry_id',
+            'entry_name',
+            'entry_type',
+            'with_embargo',
+            'main_author.*',
+            'writers.*',
+            'writer_groups',
+            'viewers.*',
+            'viewer_groups',
+          ]),
+        }),
+      }),
+    )
+    expect(query.select!(result).app.required).toEqual(
+      expect.objectContaining({
+        include: expect.arrayContaining(['entry_id', 'with_embargo']),
+      }),
+    )
   })
 })
 

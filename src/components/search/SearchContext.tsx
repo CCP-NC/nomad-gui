@@ -77,6 +77,7 @@ import {
   parseQuantityName,
   rsplit,
 } from '../../legacy/utils'
+import type {MetadataRequired} from '../../models/graphRequestModels'
 import {
   atom,
   atomFamily,
@@ -119,9 +120,39 @@ export interface SearchContextProps {
   initialSearchSyntaxes?: any
   initialQuery?: any
   initialFilterAbbreviations?: any
+  initialRequired?: MetadataRequired
   children?: React.ReactNode
   id?: string
   suggestionHistorySize?: number
+}
+
+/**
+ * Ensures explicit include projections contain every table column's source
+ * quantity and, for object columns, its descendants. Exclude-only projections
+ * are left unchanged.
+ */
+export function mergeRequiredWithColumns(
+  required: MetadataRequired | undefined,
+  columns: Array<{search_quantity?: unknown; selected?: unknown}> | undefined,
+  searchQuantities?: Record<string, {dtype?: string}>,
+): MetadataRequired | undefined {
+  if (!required?.include) return required
+
+  const columnQuantities = (columns || [])
+    .flatMap((column) => {
+      if (typeof column.search_quantity !== 'string') return []
+      const quantity = parseJMESPath(column.search_quantity).quantity
+      if (!quantity) return []
+      return searchQuantities?.[quantity]?.dtype === DType.Unknown
+        ? [quantity, `${quantity}.*`]
+        : [quantity]
+    })
+    .filter((quantity): quantity is string => !!quantity)
+
+  return {
+    ...required,
+    include: [...new Set([...required.include, ...columnQuantities])],
+  }
 }
 
 /**
@@ -155,6 +186,7 @@ export const SearchContext = React.memo(
     initialSearchQuantities,
     initialFilterValues,
     initialSearchSyntaxes,
+    initialRequired,
     id,
     suggestionHistorySize = 20,
     children,
@@ -178,6 +210,15 @@ export const SearchContext = React.memo(
     const indexFilters = useRef(0)
     const indexLocked = useRef(0)
     const contextID = useMemo(() => uuidv4(), [])
+    const requiredWithColumns = useMemo(
+      () =>
+        mergeRequiredWithColumns(
+          initialRequired,
+          initialColumns,
+          initialSearchQuantities,
+        ),
+      [initialRequired, initialColumns, initialSearchQuantities],
+    )
 
     // Initialize the set of filters that are available in this context
     const {initialFilterPaths, initialFilterAbbreviations} = useMemo(() => {
@@ -559,9 +600,9 @@ export const SearchContext = React.memo(
         ],
       })
 
-      const requiredState = atom<any>({
+      const requiredState = atom<MetadataRequired>({
         key: `required_${contextID}`,
-        default: {
+        default: requiredWithColumns || {
           exclude: ['quantities', 'sections', 'files'],
         },
       })
@@ -1400,6 +1441,7 @@ export const SearchContext = React.memo(
       initialSearchQuantities,
       initialFilterAbbreviations,
       initialFiltersLocked,
+      requiredWithColumns,
       initialPagination,
       dashboard,
       initialAggs,

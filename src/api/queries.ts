@@ -1199,6 +1199,28 @@ export function getDefaultAppOptions(api: Api, projectIds: string[]) {
     filters_locked: {
       upload_id: projectIds,
     },
+    required: {
+      include: [
+        'entry_id',
+        'entry_name',
+        'entry_type',
+        'mainfile',
+        'entry_create_time',
+        'authors',
+        'upload_id',
+        'upload_name',
+        'comment',
+        'references',
+        'datasets',
+        'published',
+        'with_embargo',
+        'main_author.*',
+        'writers.*',
+        'writer_groups',
+        'viewers.*',
+        'viewer_groups',
+      ],
+    },
   }
 
   return queryOptions({
@@ -1206,7 +1228,16 @@ export function getDefaultAppOptions(api: Api, projectIds: string[]) {
     staleTime: longStaleTime,
     queryFn: () =>
       api.post('apps/validate', defaultApp as unknown as RequestBody),
-    select: appResponseSelectFn,
+    select: (data) => {
+      const selected = appResponseSelectFn(data)
+      return {
+        ...selected,
+        app: {
+          ...selected.app,
+          required: selected.app.required || defaultApp.required,
+        },
+      }
+    },
   })
 }
 

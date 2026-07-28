@@ -4,9 +4,11 @@ import {getAppOptions, getAppsOptions} from '../api/queries'
 import useApi from '../api/useApi'
 import {Filter} from '../legacy/components/search/Filter'
 import {App} from '../models/configModels'
+import {MetadataRequired} from '../models/graphRequestModels'
 
 export interface AppModel extends App {
   id: string
+  required?: MetadataRequired
 }
 
 export interface AppApiModel {
