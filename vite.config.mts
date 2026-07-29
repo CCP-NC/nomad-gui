@@ -9,7 +9,7 @@ import rehypeToc from 'rehype-toc'
 import remarkFrontmatter from 'remark-frontmatter'
 import remarkGfm from 'remark-gfm'
 import {Plugin} from 'unified'
-import eslintPlugin from 'vite-plugin-eslint2'
+import oxlintPlugin from 'vite-plugin-oxlint'
 import {viteStaticCopy} from 'vite-plugin-static-copy'
 import svgrPlugin from 'vite-plugin-svgr'
 import { configDefaults, defineConfig } from 'vitest/config'
@@ -53,8 +53,8 @@ export default defineConfig((env) => ({
       },
     }),
     env.mode !== 'test' &&
-      eslintPlugin({
-        exclude: ['/virtual:/**', 'node_modules/**'],
+      oxlintPlugin({
+        path: 'src',
       }),
     viteStaticCopy({
       targets: [

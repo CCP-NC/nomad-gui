@@ -212,7 +212,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
 
   const theme = useTheme()
   const buildRowNavigation = useRowNavigation()
-  const enhancedColumns = useMemo(() => {
+  const enhancedColumns: MRT_ColumnDef<TData>[] = useMemo(() => {
     return columns.map((column) => {
       const originalColumn = format(column)
 
