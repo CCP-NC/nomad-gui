@@ -318,6 +318,7 @@ export default function ProjectPage() {
       <OwnershipActionButton
         project={data}
         transferId={pendingOwnershipRequest?.transfer_id}
+        sourceUserId={pendingOwnershipRequest?.requested_by_user_id}
       />
     ) : null
 

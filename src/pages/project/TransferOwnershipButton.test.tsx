@@ -3,7 +3,7 @@ import {screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
-import {useProjectOwnership} from '../../api/mutations'
+import {useOwnership} from '../../api/mutations'
 import {
   getProjectOwnershipTransferStateOptions,
   getUserOptions,
@@ -24,7 +24,7 @@ vi.mock('@tanstack/react-query', async (importOriginal) => {
 })
 
 vi.mock('../../api/mutations', () => ({
-  useProjectOwnership: vi.fn(),
+  useOwnership: vi.fn(),
 }))
 
 vi.mock('../../api/queries', () => ({
@@ -40,8 +40,10 @@ vi.mock('../../components/snackbar/useSnackbar', () => ({
   useSnackbar: vi.fn(),
 }))
 
-vi.mock('./TransferOwnershipDialog', () => ({
+vi.mock('../../components/ownership/TransferOwnershipButton', () => ({
   default: ({
+    onOpen,
+    isTransferStateLoading,
     open,
     hasPendingTransfer,
     canSubmit,
@@ -49,6 +51,8 @@ vi.mock('./TransferOwnershipDialog', () => ({
     onCancelPendingRequest,
     onUserSelected,
   }: {
+    onOpen: () => void
+    isTransferStateLoading: boolean
     open: boolean
     hasPendingTransfer: boolean
     canSubmit: boolean
@@ -57,6 +61,13 @@ vi.mock('./TransferOwnershipDialog', () => ({
     onUserSelected: (user: {user_id: string}) => void
   }) => (
     <div>
+      <button onClick={onOpen} disabled={isTransferStateLoading}>
+        {isTransferStateLoading
+          ? 'Loading...'
+          : hasPendingTransfer
+            ? 'Cancel Ownership Transfer'
+            : 'Transfer Ownership'}
+      </button>
       <div>{open ? 'dialog-open' : 'dialog-closed'}</div>
       <div>{hasPendingTransfer ? 'pending' : 'not-pending'}</div>
       <div>{canSubmit ? 'can-submit' : 'cannot-submit'}</div>
@@ -84,14 +95,14 @@ describe('TransferOwnershipButton', () => {
 
     vi.mocked(useApi).mockReturnValue({} as ReturnType<typeof useApi>)
     vi.mocked(getProjectOwnershipTransferStateOptions).mockReturnValue({
-      queryKey: queryKeys.ownership.transferState('upload-1'),
+      queryKey: queryKeys.ownership.transferStateByResource('upload', 'upload-1'),
       staleTime: 0,
       queryFn: async () => ({pending: false}),
     })
-    vi.mocked(useProjectOwnership).mockReturnValue({
+    vi.mocked(useOwnership).mockReturnValue({
       mutate: mockMutate,
       isPending: false,
-    } as unknown as ReturnType<typeof useProjectOwnership>)
+    } as unknown as ReturnType<typeof useOwnership>)
     vi.mocked(getUserOptions).mockReturnValue({
       queryKey: queryKeys.user('user-123') as ReturnType<
         typeof getUserOptions
@@ -170,7 +181,7 @@ describe('TransferOwnershipButton', () => {
 
     expect(mockMutate).not.toHaveBeenCalled()
     expect(mockShowSnackbar).toHaveBeenCalledWith(
-      'No pending ownership transfer request found for this project.',
+      'No pending ownership transfer request found.',
       {variant: 'error'},
     )
   })

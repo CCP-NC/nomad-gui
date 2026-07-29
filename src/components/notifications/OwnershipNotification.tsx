@@ -4,17 +4,20 @@ import {Link} from '@tanstack/react-router'
 import DisplayString from '../values/utils/DisplayString'
 
 type OwnershipNotificationProps = {
-  uploadId: string
-  uploadName?: string
+  resourceType: 'upload' | 'group'
+  resourceId: string
+  resourceName?: string
   event: 'request' | 'refused'
 }
 
 export function OwnershipNotification({
-  uploadId,
-  uploadName,
+  resourceType,
+  resourceId,
+  resourceName,
   event,
 }: OwnershipNotificationProps) {
-  const label = uploadName || uploadId
+  const label = resourceName || resourceId
+  const resourceLabel = resourceType === 'group' ? 'group' : 'project'
 
   const truncatedLabel = (
     <Box component='span' sx={{whiteSpace: 'nowrap'}}>
@@ -33,29 +36,49 @@ export function OwnershipNotification({
       <Typography variant='body2'>
         {event === 'request' ? (
           <>
-            You have been offered ownership of{' '}
+            You have been offered ownership of {resourceLabel}{' '}
             <Box component='span' sx={{whiteSpace: 'nowrap'}}>
-              <Link
-                to='/projects/$projectId'
-                params={{projectId: uploadId}}
-                style={{fontWeight: 600}}
-              >
-                {truncatedLabel}
-              </Link>
+              {resourceType === 'group' ? (
+                <Link
+                  to='/groups/$groupId'
+                  params={{groupId: resourceId}}
+                  style={{fontWeight: 600}}
+                >
+                  {truncatedLabel}
+                </Link>
+              ) : (
+                <Link
+                  to='/projects/$projectId'
+                  params={{projectId: resourceId}}
+                  style={{fontWeight: 600}}
+                >
+                  {truncatedLabel}
+                </Link>
+              )}
               .
             </Box>
           </>
         ) : (
           <>
-            Ownership transfer for{' '}
+            Ownership transfer for {resourceLabel}{' '}
             <Box component='span' sx={{whiteSpace: 'nowrap'}}>
-              <Link
-                to='/projects/$projectId'
-                params={{projectId: uploadId}}
-                style={{fontWeight: 600}}
-              >
-                {truncatedLabel}
-              </Link>
+              {resourceType === 'group' ? (
+                <Link
+                  to='/groups/$groupId'
+                  params={{groupId: resourceId}}
+                  style={{fontWeight: 600}}
+                >
+                  {truncatedLabel}
+                </Link>
+              ) : (
+                <Link
+                  to='/projects/$projectId'
+                  params={{projectId: resourceId}}
+                  style={{fontWeight: 600}}
+                >
+                  {truncatedLabel}
+                </Link>
+              )}
               .
             </Box>{' '}
             was refused.

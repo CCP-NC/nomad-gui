@@ -4,9 +4,9 @@ import {ComponentProps} from 'react'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
 import {render} from '../../utils/test.helper'
-import TransferOwnershipDialog from './TransferOwnershipDialog'
+import TransferOwnershipButton from './TransferOwnershipButton'
 
-vi.mock('../../components/projectSettings/SearchUser', () => ({
+vi.mock('../projectSettings/SearchUser', () => ({
   SearchUser: ({
     onUserSelected,
   }: {
@@ -18,18 +18,21 @@ vi.mock('../../components/projectSettings/SearchUser', () => ({
   ),
 }))
 
-vi.mock('../../components/WarningListBox', () => ({
+vi.mock('../WarningListBox', () => ({
   WarningListBox: ({texts}: {texts: string[]}) => <div>{texts[0]}</div>,
 }))
 
-const defaultProps: ComponentProps<typeof TransferOwnershipDialog> = {
+const defaultProps: ComponentProps<typeof TransferOwnershipButton> = {
+  onOpen: vi.fn(),
   open: true,
   onClose: vi.fn(),
   isTransferStateLoading: false,
   hasPendingTransfer: false,
-  projectName: 'Project One',
+  resourceType: 'project',
+  resourceName: 'Project One',
   targetUser: null,
   onUserSelected: vi.fn(),
+  warningTexts: ['warning'],
   submitError: null,
   isPending: false,
   activeAction: null,
@@ -38,7 +41,7 @@ const defaultProps: ComponentProps<typeof TransferOwnershipDialog> = {
   onCancelPendingRequest: vi.fn(),
 }
 
-describe('TransferOwnershipDialog', () => {
+describe('components/ownership/TransferOwnershipButton', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
@@ -49,17 +52,19 @@ describe('TransferOwnershipDialog', () => {
     const onSubmit = vi.fn()
 
     render(
-      <TransferOwnershipDialog
+      <TransferOwnershipButton
         {...defaultProps}
         onUserSelected={onUserSelected}
         onSubmit={onSubmit}
       />,
     )
 
-    expect(screen.getByText(/transfer ownership/i)).toBeInTheDocument()
     expect(
-      screen.getByRole('button', {name: /request transfer/i}),
-    ).toBeEnabled()
+      screen.getByRole('heading', {name: /transfer ownership/i}),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/choose who should take ownership of project/i),
+    ).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', {name: /select target user/i}))
     await user.click(screen.getByRole('button', {name: /request transfer/i}))
@@ -73,7 +78,7 @@ describe('TransferOwnershipDialog', () => {
     const onCancelPendingRequest = vi.fn()
 
     render(
-      <TransferOwnershipDialog
+      <TransferOwnershipButton
         {...defaultProps}
         hasPendingTransfer
         pendingTargetUserName='owner-2'
@@ -81,7 +86,9 @@ describe('TransferOwnershipDialog', () => {
       />,
     )
 
-    expect(screen.getByText(/cancel ownership transfer/i)).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', {name: /cancel ownership transfer/i}),
+    ).toBeInTheDocument()
     expect(screen.getByText(/target user: owner-2/i)).toBeInTheDocument()
 
     await user.click(
@@ -93,7 +100,7 @@ describe('TransferOwnershipDialog', () => {
 
   it('shows submit error and loading state', () => {
     render(
-      <TransferOwnershipDialog
+      <TransferOwnershipButton
         {...defaultProps}
         submitError='Something went wrong'
         isTransferStateLoading

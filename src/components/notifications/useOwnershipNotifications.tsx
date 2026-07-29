@@ -23,21 +23,23 @@ export function useOwnershipNotifications(): UserNotifications {
 
   const items: UserNotification[] = [
     ...requests.map((req) => ({
-      id: `ownership-request-${req.upload_id}-${req.requested_at}`,
+      id: `ownership-request-${req.resource_type}-${req.resource_id}-${req.requested_at}`,
       message: (
         <OwnershipNotification
-          uploadId={req.upload_id}
-          uploadName={req.upload_name}
+          resourceType={req.resource_type}
+          resourceId={req.resource_id}
+          resourceName={req.resource_name}
           event='request'
         />
       ),
     })),
     ...refusals.map((n) => ({
-      id: `ownership-refused-${n.upload_id}-${n.created_at}`,
+      id: `ownership-refused-${n.resource_type}-${n.resource_id}-${n.created_at}`,
       message: (
         <OwnershipNotification
-          uploadId={n.upload_id}
-          uploadName={n.upload_name}
+          resourceType={n.resource_type}
+          resourceId={n.resource_id}
+          resourceName={n.resource_name}
           event='refused'
         />
       ),

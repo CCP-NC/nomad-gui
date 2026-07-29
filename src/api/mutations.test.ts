@@ -12,7 +12,7 @@ import {
   useDeleteProject,
   useEditProjectMetadata,
   useFileUpload,
-  useProjectOwnership,
+  useOwnership,
   useProjectProcess,
   useProjectStopProcessing,
   useRenameFile,
@@ -915,7 +915,7 @@ describe('project schema invalidation mutations', () => {
   })
 })
 
-describe('useProjectOwnership', () => {
+describe('useOwnership', () => {
   type OwnershipMutationTestShape = {
     mutationFn: (request: unknown) => Promise<unknown>
     onSuccess?: (
@@ -924,72 +924,24 @@ describe('useProjectOwnership', () => {
       context: unknown,
     ) => Promise<void>
   }
-  const projectId = 'project-1'
-  it.each([
+  const resourceCases = [
     {
-      name: 'transfer posts to ownership transfer endpoint with upload resource payload',
-      request: {
-        action: 'transfer',
-        payload: {
-          target_user: 'new-owner',
-          target_user_type: 'username',
-        },
-      },
-      endpoint: '/ownership-transfers',
-      payload: {
-        resource_type: 'upload',
-        resource_id: projectId,
-        target_user: 'new-owner',
-        target_user_type: 'username',
-      },
+      resourceType: 'upload' as const,
+      resourceId: 'project-1',
+      resourceKey: queryKeys.project.detail('project-1'),
+      collectionKey: queryKeys.projects.all,
     },
     {
-      name: 'accept posts response action to respond endpoint',
-      request: {
-        action: 'accept',
-        transfer_id: 'transfer-1',
-      },
-      endpoint: '/ownership-transfers/transfer-1/respond',
-      payload: {action: 'accept'},
+      resourceType: 'group' as const,
+      resourceId: 'group-1',
+      resourceKey: queryKeys.group('group-1'),
+      collectionKey: queryKeys.groups.all,
     },
+  ]
+
+  const actionCases = [
     {
-      name: 'refuse posts response action to respond endpoint',
-      request: {
-        action: 'refuse',
-        transfer_id: 'transfer-1',
-      },
-      endpoint: '/ownership-transfers/transfer-1/respond',
-      payload: {action: 'refuse'},
-    },
-    {
-      name: 'cancel posts to cancel endpoint without payload',
-      request: {
-        action: 'cancel',
-        transfer_id: 'transfer-1',
-      },
-      endpoint: '/ownership-transfers/transfer-1/cancel',
-    },
-  ])('$name', async ({request, endpoint, payload}) => {
-    const response = {ok: true}
-    mockPost.mockResolvedValue(response)
-
-    const mutation = useProjectOwnership(
-      projectId,
-    ) as unknown as OwnershipMutationTestShape
-
-    await expect(mutation.mutationFn(request as never)).resolves.toEqual(
-      response,
-    )
-
-    if (payload === undefined) {
-      expect(mockPost).toHaveBeenCalledWith(endpoint)
-    } else {
-      expect(mockPost).toHaveBeenCalledWith(endpoint, payload)
-    }
-  })
-
-  it.each([
-    {
+      name: 'transfer',
       action: 'transfer',
       request: {
         action: 'transfer',
@@ -1000,6 +952,7 @@ describe('useProjectOwnership', () => {
       },
     },
     {
+      name: 'accept',
       action: 'accept',
       request: {
         action: 'accept',
@@ -1007,6 +960,7 @@ describe('useProjectOwnership', () => {
       },
     },
     {
+      name: 'refuse',
       action: 'refuse',
       request: {
         action: 'refuse',
@@ -1014,26 +968,70 @@ describe('useProjectOwnership', () => {
       },
     },
     {
+      name: 'cancel',
       action: 'cancel',
       request: {
         action: 'cancel',
         transfer_id: 'transfer-1',
       },
     },
-  ])(
-    'onSuccess invalidates ownership and project queries for $action action',
-    async ({request}) => {
-      const mutation = useProjectOwnership(
-        projectId,
+  ] as const
+
+  describe.each(resourceCases)('$resourceType ownership', (resource) => {
+    it.each(actionCases)('$name sends the expected request', async (action) => {
+      const response = {ok: true}
+      mockPost.mockResolvedValue(response)
+
+      const mutation = useOwnership(
+        resource.resourceType,
+        resource.resourceId,
+      ) as unknown as OwnershipMutationTestShape
+
+      const endpoint =
+        action.name === 'transfer'
+          ? '/ownership-transfers'
+          : `/ownership-transfers/transfer-1/${
+              action.name === 'cancel' ? 'cancel' : 'respond'
+            }?resource_type=${resource.resourceType}`
+      const payload =
+        action.name === 'transfer'
+          ? {
+              resource_type: resource.resourceType,
+              resource_id: resource.resourceId,
+              target_user: 'new-owner',
+              target_user_type: 'username',
+            }
+          : action.name === 'cancel'
+            ? undefined
+            : {action: action.name}
+
+      await expect(mutation.mutationFn(action.request)).resolves.toEqual(
+        response,
+      )
+
+      if (payload === undefined) {
+        expect(mockPost).toHaveBeenCalledWith(endpoint)
+      } else {
+        expect(mockPost).toHaveBeenCalledWith(endpoint, payload)
+      }
+    })
+
+    it.each(actionCases)('$name invalidates the expected queries', async (action) => {
+      const mutation = useOwnership(
+        resource.resourceType,
+        resource.resourceId,
       ) as unknown as OwnershipMutationTestShape
 
       await mutation.onSuccess?.(
         undefined as never,
-        request as never,
+        action.request,
         undefined as never,
       )
 
-      expect(mockInvalidateQueries).toHaveBeenCalledTimes(5)
+      const expectedInvalidationCount = resource.resourceType === 'group' ? 6 : 5
+      expect(mockInvalidateQueries).toHaveBeenCalledTimes(
+        expectedInvalidationCount,
+      )
       expect(mockInvalidateQueries).toHaveBeenCalledWith({
         queryKey: queryKeys.ownership.transfers.all,
       })
@@ -1041,16 +1039,29 @@ describe('useProjectOwnership', () => {
         queryKey: queryKeys.ownership.requests,
       })
       expect(mockInvalidateQueries).toHaveBeenCalledWith({
-        queryKey: ['project', projectId],
+        queryKey: resource.resourceKey,
       })
       expect(mockInvalidateQueries).toHaveBeenCalledWith({
-        queryKey: ['projects'],
+        queryKey: resource.collectionKey,
       })
       expect(mockInvalidateQueries).toHaveBeenCalledWith({
-        queryKey: queryKeys.ownership.transferState(projectId),
+        queryKey: queryKeys.ownership.transferStateByResource(
+          resource.resourceType,
+          resource.resourceId,
+        ),
       })
-    },
-  )
+
+      if (resource.resourceType === 'group') {
+        expect(mockInvalidateQueries).toHaveBeenCalledWith({
+          queryKey: queryKeys.ownership.transferStateByResourceDirection(
+            'group',
+            resource.resourceId,
+            'incoming',
+          ),
+        })
+      }
+    })
+  })
 })
 
 describe('useFileUpload', () => {

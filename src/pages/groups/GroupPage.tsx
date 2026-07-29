@@ -19,6 +19,8 @@ import {
 } from '../../models/groupTypes'
 import {Route as groupRoute} from '../../routes/groups/$groupId'
 import GroupEditor from './GroupEditor'
+import OwnershipActionButton from './OwnershipActionButton'
+import TransferOwnershipButton from './TransferOwnershipButton'
 
 export default function GroupPage() {
   const api = useApi()
@@ -64,8 +66,7 @@ export default function GroupPage() {
           <PageHeaderValueTitle label='Group' value={data.group_name} mt={0} />
         }
         actions={
-          editable &&
-          (isEditMode ? (
+          isEditMode ? (
             <>
               <Button onClick={handleCancel} variant='contained'>
                 Cancel
@@ -79,15 +80,21 @@ export default function GroupPage() {
               </Button>
             </>
           ) : (
-            <Button
-              onClick={() => {
-                setIsEditMode(true)
-              }}
-              variant='contained'
-            >
-              Edit
-            </Button>
-          ))
+            <>
+              <TransferOwnershipButton group={stateData} />
+              <OwnershipActionButton group={stateData} />
+              {editable && (
+                <Button
+                  onClick={() => {
+                    setIsEditMode(true)
+                  }}
+                  variant='contained'
+                >
+                  Edit
+                </Button>
+              )}
+            </>
+          )
         }
       />
       <PageContent>

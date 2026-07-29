@@ -97,8 +97,22 @@ export const queryKeys = {
         ['ownership', 'transfers', params] as const,
     },
     requests: ['ownership', 'requests'] as const,
-    transferState: (projectId: string) =>
-      ['ownership', 'transfer-state', projectId] as const,
+    transferStateByResource: (
+      resourceType: 'upload' | 'group',
+      resourceId: string,
+    ) => ['ownership', 'transfer-state', resourceType, resourceId] as const,
+    transferStateByResourceDirection: (
+      resourceType: 'upload' | 'group',
+      resourceId: string,
+      direction: 'incoming' | 'outgoing',
+    ) =>
+      [
+        'ownership',
+        'transfer-state',
+        resourceType,
+        resourceId,
+        direction,
+      ] as const,
   },
 
   // users / tokens
