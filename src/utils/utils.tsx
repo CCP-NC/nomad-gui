@@ -111,6 +111,29 @@ export function isValidHttpUrl(str: string) {
   }
 }
 
+/**
+ * Turns a relative path into an absolute URL using the given host, port and
+ * protocol.
+ *
+ * The port is only used for plain http, https deployments are assumed to be served on the
+ * default port. Paths that already contain a protocol are returned as is, and if no host
+ * is known the path is returned unchanged.
+ */
+export function getAbsoluteUrl(
+  host?: string,
+  port?: string | number,
+  https?: boolean,
+  path?: string,
+): string {
+  const relativePath = path ?? ''
+  if (/^[a-z][a-z\d+\-.]*:\/\//i.test(relativePath)) return relativePath
+  if (!host) return relativePath
+  const protocol = https ? 'https' : 'http'
+  const portPart = !https && port !== undefined && port !== '' ? `:${port}` : ''
+  const pathPart = relativePath ? `/${relativePath.replace(/^\/+/, '')}` : ''
+  return `${protocol}://${host}${portPart}${pathPart}`
+}
+
 const PAGE_LABEL_MAP: Record<string, string> = {
   projects: 'projects',
   north: 'NOMAD Remote Tools Hub (NORTH)',

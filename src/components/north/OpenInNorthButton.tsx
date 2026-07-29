@@ -19,7 +19,10 @@ export default function OpenInNorthButton({
   projectId,
   ...buttonGroupProps
 }: OpenInNorthButtonProps) {
-  const {open: openConfirmDialog, dialog} = useOpenInNorthDialog({path})
+  const {open: openConfirmDialog, dialog} = useOpenInNorthDialog({
+    path,
+    projectId,
+  })
   const {options, toolStates, handleLaunch} = useNorthLauncher({
     data,
     path,

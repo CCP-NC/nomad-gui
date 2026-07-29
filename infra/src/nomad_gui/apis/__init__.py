@@ -113,7 +113,7 @@ def generate_config():
         'oasis': {'terms_of_service_url': '*'},
         'actions': '*',
         'ui': {'unit_systems': '*', 'north_base': '*', 'entry': {'server_layouts': '*'}},
-        'north': {'enabled': '*'},
+        'north': {'enabled': '*', 'enable_new_hub_api': '*'},
         'temporal': {'enabled': '*'},
     }
 

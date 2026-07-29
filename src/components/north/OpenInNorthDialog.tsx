@@ -17,6 +17,7 @@ export interface OpenInNorthDialogProps {
   message: string
   showStopOnly: boolean
   path: string
+  projectId?: string
 }
 
 export default function OpenInNorthDialog({
@@ -26,6 +27,7 @@ export default function OpenInNorthDialog({
   message,
   showStopOnly,
   path,
+  projectId,
 }: OpenInNorthDialogProps) {
   const {data: tools} = useTools()
   const {stopTool, openTool, toolStates} = useNorthTools(tools)
@@ -38,7 +40,7 @@ export default function OpenInNorthDialog({
 
   const handleOpenTool = () => {
     onClose()
-    openTool(toolName, path)
+    openTool(toolName, path, undefined, projectId)
   }
 
   return (

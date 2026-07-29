@@ -3014,6 +3014,7 @@ export interface Oasis {
  */
 export interface NORTH {
   enabled?: Enabled;
+  enable_new_hub_api?: boolean;
   hub_connect_ip?: HubConnectIp;
   hub_connect_url?: HubConnectUrl;
   hub_ip?: HubIp;

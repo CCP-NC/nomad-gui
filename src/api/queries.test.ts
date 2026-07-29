@@ -13,6 +13,7 @@ import {
   getActionsOptions,
   getDefaultAppOptions,
   getEntryWithServerLayoutOptions,
+  getNorthToolsOptions,
   getPersonalAccessTokensOptions,
   getProjectOptions,
   getProjectsOptions,
@@ -614,5 +615,25 @@ describe('checkActionEventStreamAvailability', () => {
     await expect(
       checkActionEventStreamAvailability(api as never, 'instance-4'),
     ).resolves.toBe(false)
+  })
+})
+
+describe('getNorthToolsOptions', () => {
+  it('fetches the legacy north/ list and reduces it to a record keyed by tool name', async () => {
+    const api = {
+      get: vi.fn().mockResolvedValue({
+        data: [
+          {name: 'jupyter', title: 'Jupyter'},
+          {name: 'vesta', title: 'Vesta'},
+        ],
+      }),
+    }
+    const options = getNorthToolsOptions(api as never)
+    const data = await options.queryFn!(undefined as never)
+
+    expect(api.get).toHaveBeenCalledWith('north/')
+    const record = options.select!(data as never)
+    expect(Object.keys(record)).toEqual(['jupyter', 'vesta'])
+    expect(record.jupyter.title).toBe('Jupyter')
   })
 })

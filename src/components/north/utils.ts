@@ -63,7 +63,7 @@ export function useNorthLauncher({
       const {state, uploadid_is_mounted} = await getStatus(toolName, projectId)
       if (state === 'stopped') {
         const {toolURL} = await launchTool(toolName, projectId)
-        openTool(toolName, path, toolURL)
+        openTool(toolName, path, toolURL, projectId)
       } else if (uploadid_is_mounted === false) {
         openConfirmDialog({
           toolName,

@@ -1,5 +1,9 @@
 import {createContext, useContext, useEffect} from 'react'
 
+import config from '../config'
+
+export const enableNewHubApi = config.north?.enable_new_hub_api ?? false
+
 export type State = 'stopped' | 'starting' | 'running' | 'stopping' | 'error'
 
 type Maintainer = {
@@ -39,7 +43,12 @@ export type NorthToolsContextValue = {
   toolStates: Record<string, ToolStateData>
   launchTool: (toolName: string, projectId?: string) => Promise<ToolStateData>
   stopTool: (toolName: string) => Promise<void>
-  openTool: (toolName: string, path?: string, toolUrl?: string) => void
+  openTool: (
+    toolName: string,
+    path?: string,
+    toolUrl?: string,
+    projectId?: string,
+  ) => void
   getTool: (toolName: string) => Tool
   getToolsByExtensions: (extensions: string[]) => string[]
   getStatus: (toolName: string, projectId?: string) => Promise<ToolStateData>

@@ -14,7 +14,7 @@ import type {
 } from '../hooks/useActions'
 import {AppApiModel, AppModel} from '../hooks/useApp'
 import type {EntrySchema} from '../hooks/useEntrySchemas'
-import type {Tool} from '../hooks/useNorthTools'
+import {type Tool, enableNewHubApi} from '../hooks/useNorthTools'
 import {Filter} from '../legacy/components/search/Filter'
 import {DatasetsResponse as RestDatasetsResponse} from '../models/datasetModels'
 import {
@@ -1049,9 +1049,14 @@ export function getNorthToolsOptions(api: Api) {
   return queryOptions({
     queryKey: queryKeys.northTools,
     staleTime: 24 * 60 * 60 * 1000, // 24 hours
-    // NOTE: the url must have a trailing slash to avoid redirection which causes
-    // HTTP/HTTPS mixed content issues
-    queryFn: () => api.get('north/') as Promise<{data: Tool[]}>,
+    // NOTE: the legacy `north/` url must have a trailing slash to avoid a
+    // redirection which causes HTTP/HTTPS mixed content issues. The new hub API
+    // (see nomad-FAIR!2881) instead exposes `north/tools` returning a bare array
+    // (no `data` wrapper), which we normalize so `select` stays unchanged.
+    queryFn: () =>
+      enableNewHubApi
+        ? (api.get('north/tools') as Promise<Tool[]>).then((data) => ({data}))
+        : (api.get('north/') as Promise<{data: Tool[]}>),
     select: (data: {data: Tool[]}) =>
       data.data.reduce(
         (acc, tool) => {

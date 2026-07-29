@@ -98,7 +98,7 @@ function ProjectFilesInner() {
       onSuccess: () => loadFolderChildren(path, undefined, true),
     })
   const {open: openNorthConfirm, dialog: northConfirmDialog} =
-    useOpenInNorthDialog({path})
+    useOpenInNorthDialog({path, projectId})
 
   return (
     <PageContent

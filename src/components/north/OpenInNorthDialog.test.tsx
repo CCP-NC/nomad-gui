@@ -89,7 +89,12 @@ describe('OpenInNorthDialog', () => {
     const {onClose} = renderDialog()
     await userEvent.click(screen.getByRole('button', {name: /open jupyter/i}))
     expect(onClose).toHaveBeenCalled()
-    expect(mockOpenTool).toHaveBeenCalledWith('jupyter', 'folder/main.py')
+    expect(mockOpenTool).toHaveBeenCalledWith(
+      'jupyter',
+      'folder/main.py',
+      undefined,
+      undefined,
+    )
   })
 
   it('shows the stopping state and disables Stop while stopping', () => {

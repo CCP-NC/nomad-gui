@@ -49,7 +49,7 @@ export default function ProjectOverview() {
     uploadId: projectId,
   })
   const {open: openNorthConfirm, dialog: northConfirmDialog} =
-    useOpenInNorthDialog({path})
+    useOpenInNorthDialog({path, projectId})
   const {data: actionSchemas, isLoading: actionSchemasLoading} =
     useActionSchemas()
   const runActionDisabled =

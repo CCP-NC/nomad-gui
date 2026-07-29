@@ -4,6 +4,7 @@ import OpenInNorthDialog from './OpenInNorthDialog'
 
 export interface UseOpenInNorthDialogProps {
   path: string
+  projectId?: string
 }
 
 export interface OpenInNorthDialogParams {
@@ -12,7 +13,10 @@ export interface OpenInNorthDialogParams {
   showStopOnly: boolean
 }
 
-export function useOpenInNorthDialog({path}: UseOpenInNorthDialogProps): {
+export function useOpenInNorthDialog({
+  path,
+  projectId,
+}: UseOpenInNorthDialogProps): {
   open: (params: OpenInNorthDialogParams) => void
   dialog: ReactNode
 } {
@@ -27,6 +31,7 @@ export function useOpenInNorthDialog({path}: UseOpenInNorthDialogProps): {
         message={params?.message ?? ''}
         showStopOnly={params?.showStopOnly ?? false}
         path={path}
+        projectId={projectId}
       />
     ),
   }

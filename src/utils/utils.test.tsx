@@ -1,6 +1,12 @@
 import {vi} from 'vitest'
 
-import {approxInteger, assert, parseFromValuesOrFunc, splice} from './utils'
+import {
+  approxInteger,
+  assert,
+  getAbsoluteUrl,
+  parseFromValuesOrFunc,
+  splice,
+} from './utils'
 
 describe('parseFromValuesOrFunc', () => {
   it('parses a value', () => {
@@ -56,5 +62,43 @@ describe('approxInteger', () => {
 
   it('handles undefined', () => {
     expect(approxInteger(undefined)).toBeUndefined()
+  })
+})
+
+describe('getAbsoluteUrl', () => {
+  it('builds an http url with the port', () => {
+    expect(
+      getAbsoluteUrl('localhost', 8000, false, '/fairdi/nomad/latest/north'),
+    ).toBe('http://localhost:8000/fairdi/nomad/latest/north')
+  })
+
+  it('omits the port for https', () => {
+    expect(
+      getAbsoluteUrl('nomad-lab.eu', 8000, true, '/fairdi/nomad/latest/north'),
+    ).toBe('https://nomad-lab.eu/fairdi/nomad/latest/north')
+  })
+
+  it('handles paths without a leading slash and missing ports', () => {
+    expect(getAbsoluteUrl('localhost', undefined, false, 'north')).toBe(
+      'http://localhost/north',
+    )
+  })
+
+  it('returns paths that already are absolute', () => {
+    expect(
+      getAbsoluteUrl('localhost', 8000, false, 'https://north-base.com/north'),
+    ).toBe('https://north-base.com/north')
+  })
+
+  it('returns the path when no host is known', () => {
+    expect(getAbsoluteUrl(undefined, undefined, undefined, '/north')).toBe(
+      '/north',
+    )
+  })
+
+  it('handles an empty path', () => {
+    expect(getAbsoluteUrl('localhost', 8000, false, undefined)).toBe(
+      'http://localhost:8000',
+    )
   })
 })

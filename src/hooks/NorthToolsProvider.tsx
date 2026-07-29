@@ -2,10 +2,22 @@ import React, {PropsWithChildren, useCallback, useMemo, useState} from 'react'
 
 import useApi from '../api/useApi'
 import config from '../config'
-import {NorthToolsContext, ToolStateData} from './useNorthTools'
+import {getAbsoluteUrl} from '../utils/utils'
+import {
+  NorthToolsContext,
+  ToolStateData,
+  enableNewHubApi,
+} from './useNorthTools'
 import {State, Tool} from './useNorthTools'
 
-const northBase = config.ui?.north_base
+// `north_base` is a relative path in the config: make it absolute so that the tool URLs
+// can be opened from the right server no matter where the GUI is running.
+const northBase = getAbsoluteUrl(
+  config.services?.api_host,
+  config.services?.api_port,
+  config.services?.https,
+  config.ui?.north_base,
+)
 
 type NorthResponse = {
   tool: string
@@ -13,6 +25,11 @@ type NorthResponse = {
   upload_mount_dir: string
   data: Tool
   upload_id_is_mounted: boolean
+}
+
+type NorthServerResponse = {
+  state?: State
+  upload_ids?: Record<string, unknown>
 }
 
 type NorthToolsProviderProps = PropsWithChildren<{
@@ -29,6 +46,25 @@ export function NorthToolsProvider({children}: NorthToolsProviderProps) {
 
   const launch = useCallback(
     (tool: Tool, projectId?: string) => {
+      if (enableNewHubApi) {
+        return (
+          api.post(`north/servers/${tool.name}`) as Promise<NorthServerResponse>
+        )
+          .then(() => {
+            return {
+              toolUrl: `${northBase}/user-redirect/${tool.name}`,
+              state: 'running' as State,
+              uploadid_is_mounted: null,
+            }
+          })
+          .catch(() => {
+            return {
+              toolUrl: undefined,
+              state: 'stopped' as State,
+              uploadid_is_mounted: null,
+            }
+          })
+      }
       return (
         api.post(
           `north/${tool.name}${projectId !== undefined ? `?upload_id=${projectId}` : ''}`,
@@ -61,7 +97,10 @@ export function NorthToolsProvider({children}: NorthToolsProviderProps) {
 
   const stop = useCallback(
     (tool: Tool) => {
-      return (api.delete(`north/${tool.name}`) as Promise<NorthResponse>)
+      const url = enableNewHubApi
+        ? `north/servers/${tool.name}`
+        : `north/${tool.name}`
+      return (api.delete(url) as Promise<NorthResponse>)
         .then(() => 'stopped' as State)
         .catch(() => 'error' as State)
     },
@@ -103,7 +142,19 @@ export function NorthToolsProvider({children}: NorthToolsProviderProps) {
   )
 
   const openTool = useCallback(
-    (toolName: string, path?: string, toolUrl?: string) => {
+    (toolName: string, path?: string, toolUrl?: string, projectId?: string) => {
+      if (enableNewHubApi) {
+        let url = `${northBase}/user-redirect/${toolName}`
+        const tool = tools[toolName]
+        if (tool?.with_path && projectId && path) {
+          const params = new URLSearchParams()
+          params.append('upload_id', projectId)
+          params.append('path', path)
+          url = `${url}?${params.toString()}`
+        }
+        window.open(url, toolName)
+        return
+      }
       let url = toolUrl || toolStates[toolName]?.toolURL
       if (path) {
         const match = url?.match(/\/uploads\/.*/)
@@ -115,11 +166,35 @@ export function NorthToolsProvider({children}: NorthToolsProviderProps) {
       }
       if (url) window.open(url, toolName)
     },
-    [toolStates],
+    [toolStates, tools],
   )
 
   const getStatus = useCallback(
     (toolName: string, projectId?: string) => {
+      if (enableNewHubApi) {
+        return (
+          api.get(`north/servers/${toolName}`) as Promise<NorthServerResponse>
+        )
+          .then((response) => {
+            const uploadIds = response.upload_ids
+            const uploadid_is_mounted =
+              projectId !== undefined &&
+              !!uploadIds &&
+              typeof uploadIds === 'object'
+                ? projectId in uploadIds
+                : false
+            return {
+              state: response.state,
+              uploadid_is_mounted,
+            } as ToolStateData
+          })
+          .catch(() => {
+            return {
+              state: 'error',
+              uploadid_is_mounted: undefined,
+            } as ToolStateData
+          })
+      }
       return (
         api.get(
           `north/${toolName}${projectId !== undefined ? `?upload_id=${projectId}` : ''}`,
