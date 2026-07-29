@@ -286,26 +286,31 @@ const Dashboard = React.memo(() => {
                   title='Terms'
                   onClick={handleTerms}
                   tooltip='Add a terms widget to the dashboard'
+                  tourId='widget-terms'
                 />
                 <WidgetAddButton
                   title='Histogram'
                   onClick={handleHistogram}
                   tooltip='Add a histogram widget to the dashboard'
+                  tourId='widget-histogram'
                 />
                 <WidgetAddButton
                   title='Scatter plot'
                   onClick={handleScatterplot}
                   tooltip='Add a scatter plot widget to the dashboard'
+                  tourId='widget-scatter-plot'
                 />
                 <WidgetAddButton
                   title='Box plot'
                   onClick={handleBoxPlot}
                   tooltip='Add a box plot widget to the dashboard'
+                  tourId='widget-box-plot'
                 />
                 <WidgetAddButton
                   title='Periodic table'
                   onClick={handlePeriodicTable}
                   tooltip='Add a periodic table widget to the dashboard'
+                  tourId='widget-periodic-table'
                 />
                 <Tooltip title='Reset the default dashboard configuration'>
                   <IconButton onClick={handleReset}>
@@ -365,15 +370,23 @@ type WidgetAddButtonProps = {
   title: string
   tooltip: string
   onClick: () => void
+  /** Anchor for the apps tour, matched against `[data-tour-id="..."]`. */
+  tourId?: string
 }
 
-const WidgetAddButton = ({title, tooltip, onClick}: WidgetAddButtonProps) => {
+const WidgetAddButton = ({
+  title,
+  tooltip,
+  onClick,
+  tourId,
+}: WidgetAddButtonProps) => {
   return (
     <Tooltip title={tooltip || ''}>
       <Button
         variant='outlined'
         startIcon={<AddCircleIcon color='primary' />}
         onClick={onClick}
+        data-tour-id={tourId}
       >
         <Typography variant='caption'>{title}</Typography>
       </Button>

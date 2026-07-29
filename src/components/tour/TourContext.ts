@@ -19,6 +19,11 @@ export type TourContextValue = {
   hasSeen: (tourId: string) => boolean
   /** Mark a tour as seen (true) or clear its seen state (false). */
   setHasSeen: (tourId: string, seen: boolean) => void
+  /**
+   * Returns true if the tour finished or was skipped during this session,
+   * regardless of whether the seen state was persisted.
+   */
+  hasRun: (tourId: string) => boolean
 }
 
 export const TourContext = createContext<TourContextValue | null>(null)

@@ -103,6 +103,7 @@ const SearchPage = React.memo<SearchPageProps>(
       >
         {showSidebar && (
           <Box
+            data-tour-id='search-menu'
             sx={{
               flexShrink: 0,
               flexGrow: 0,
@@ -146,6 +147,9 @@ const SearchPage = React.memo<SearchPageProps>(
                       variant='outlined'
                       color='primary'
                       aria-label='Open filters'
+                      // Shares the tour anchor with the sidebar: exactly one
+                      // of the two is in the DOM at a time.
+                      data-tour-id='search-menu'
                       onClick={(event: React.MouseEvent) => {
                         event.stopPropagation()
                         handleFilterButtonClick()
@@ -156,16 +160,19 @@ const SearchPage = React.memo<SearchPageProps>(
                     </Button>
                   </Tooltip>
                 )}
-                <Box sx={{flexGrow: 1, minWidth: 0}}>
+                <Box sx={{flexGrow: 1, minWidth: 0}} data-tour-id='search-bar'>
                   <SearchBar />
                 </Box>
               </Box>
               <Query />
             </Box>
-            <Box sx={{marginBottom: 1, zIndex: 0}}>
+            <Box
+              sx={{marginBottom: 1, zIndex: 0}}
+              data-tour-id='search-widgets'
+            >
               <Dashboard />
             </Box>
-            <Box sx={{zIndex: 1}}>
+            <Box sx={{zIndex: 1}} data-tour-id='search-results'>
               <SearchResults />
             </Box>
           </Box>

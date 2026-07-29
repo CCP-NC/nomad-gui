@@ -131,6 +131,71 @@ describe('TourProvider', () => {
     expect(result.current.hasSeen('fake')).toBe(false)
   })
 
+  describe('hasRun', () => {
+    it('is false before any run and true after skip(), only for the ended tour', async () => {
+      const cleanup = makeTargets('a', 'b', 'c')
+      const {result} = renderHook(() => useTour(), {
+        wrapper: makeWrapper({fake: fakeTour}),
+      })
+
+      expect(result.current.hasRun('fake')).toBe(false)
+
+      act(() => result.current.start('fake'))
+      await waitFor(() => expect(result.current.currentTarget).not.toBeNull())
+      expect(result.current.hasRun('fake')).toBe(false)
+
+      act(() => result.current.skip())
+      await waitFor(() => expect(result.current.status).toBe('skipped'))
+
+      expect(result.current.hasRun('fake')).toBe(true)
+      expect(result.current.hasRun('other')).toBe(false)
+
+      cleanup()
+    })
+
+    it('is true after finish()', async () => {
+      const cleanup = makeTargets('a', 'b', 'c')
+      const {result} = renderHook(() => useTour(), {
+        wrapper: makeWrapper({fake: fakeTour}),
+      })
+
+      act(() => result.current.start('fake'))
+      await waitFor(() => expect(result.current.currentTarget).not.toBeNull())
+      act(() => result.current.next())
+      act(() => result.current.next())
+      act(() => result.current.next()) // last step + next = finish
+      await waitFor(() => expect(result.current.status).toBe('finished'))
+
+      expect(result.current.hasRun('fake')).toBe(true)
+
+      cleanup()
+    })
+
+    it('records a skip even when the seen state is not persisted', async () => {
+      // A skip with "Don't show this again" unchecked writes no seen
+      // record (hasSeen stays false), yet hasRun must still report the
+      // tour as ended — pages rely on this to not instantly restart a
+      // tour the user just dismissed.
+      const cleanup = makeTargets('a', 'b', 'c')
+      const {result} = renderHook(() => useTour(), {
+        wrapper: makeWrapper({fake: fakeTour}),
+      })
+
+      act(() => result.current.start('fake'))
+      await waitFor(() => expect(result.current.currentTarget).not.toBeNull())
+
+      // Mirror the welcome card's default-unchecked checkbox.
+      act(() => result.current.setHasSeen('fake', false))
+      act(() => result.current.skip())
+      await waitFor(() => expect(result.current.status).toBe('skipped'))
+
+      expect(result.current.hasSeen('fake')).toBe(false)
+      expect(result.current.hasRun('fake')).toBe(true)
+
+      cleanup()
+    })
+  })
+
   it('shows the tour again on a fresh visit when the "Don\'t show again" checkbox is left unchecked', async () => {
     const cleanup = makeTargets('a', 'b', 'c')
     const {result} = renderHook(() => useTour(), {

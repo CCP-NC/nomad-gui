@@ -41,6 +41,11 @@ export function TourProvider({children, tours = tourRegistry}: TourProviderProps
   // two always update together — prevents painting the new step's card
   // (with the new placement) against the previous step's anchor.
   const [resolved, setResolved] = useState<Resolved | null>(null)
+  // Ids of tours that finished or were skipped during this session. Unlike
+  // the persisted seen-map, this always records an ended tour — pages use
+  // it to avoid instantly restarting a tour the user just dismissed
+  // without checking "Don't show this again".
+  const [endedTours, setEndedTours] = useState<ReadonlySet<string>>(new Set())
 
   // Stored in browser-wide localStorage (not user-scoped) so the
   // dismissed/finished state persists for anonymous visitors too.
@@ -73,6 +78,7 @@ export function TourProvider({children, tours = tourRegistry}: TourProviderProps
   const finish = useCallback(() => {
     if (tour && persistOnFinishRef.current)
       writeSeen(tour.id, tour.version, false)
+    if (tour) setEndedTours((prev) => new Set(prev).add(tour.id))
     setStatus('finished')
     setActiveTourId(null)
     setStepIndex(0)
@@ -83,6 +89,7 @@ export function TourProvider({children, tours = tourRegistry}: TourProviderProps
   const skip = useCallback(() => {
     if (tour && persistOnFinishRef.current)
       writeSeen(tour.id, tour.version, true)
+    if (tour) setEndedTours((prev) => new Set(prev).add(tour.id))
     setStatus('skipped')
     setActiveTourId(null)
     setStepIndex(0)
@@ -146,6 +153,11 @@ export function TourProvider({children, tours = tourRegistry}: TourProviderProps
       return !!record && record.version >= def.version
     },
     [seen, tours],
+  )
+
+  const hasRun = useCallback(
+    (tourId: string): boolean => endedTours.has(tourId),
+    [endedTours],
   )
 
   const setHasSeen = useCallback(
@@ -313,6 +325,7 @@ export function TourProvider({children, tours = tourRegistry}: TourProviderProps
       finish,
       hasSeen,
       setHasSeen,
+      hasRun,
     }),
     [
       status,
@@ -329,6 +342,7 @@ export function TourProvider({children, tours = tourRegistry}: TourProviderProps
       finish,
       hasSeen,
       setHasSeen,
+      hasRun,
     ],
   )
 
