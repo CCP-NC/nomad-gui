@@ -7,6 +7,9 @@ import {useDarkMode} from 'storybook-dark-mode'
 import {sb} from 'storybook/test'
 import {themes} from 'storybook/theming'
 
+// Storybook's sb.mock loads this file by convention. Keep an explicit
+// dependency edge too, so static maintenance tooling follows the same entry.
+import '../__mocks__/@tanstack/react-router'
 import {darkTheme, lightTheme} from '../src/components/theme/themeOptions'
 
 sb.mock(import('@tanstack/react-router'))
