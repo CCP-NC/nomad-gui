@@ -29,6 +29,7 @@ export type Section = {
   m_resolved: boolean
   m_def: string
   m_def_requested?: string
+  external_definition_reference?: string
   m_annotations?: SectionAnnotations
   name: string
   label?: string
@@ -120,6 +121,8 @@ export type SectionAnnotations = {
 export type Quantity = MDef & {
   m_def: typeof quantityMDef | typeof plotlyFigureQuantityMDef
   m_parent_index?: number
+  /** Client-side reference to this quantity's declaring section. */
+  definition_reference?: string
   type: Type
   shape: (string | number | '*')[]
   unit?: string
@@ -175,6 +178,10 @@ export type Type =
 
 const fetchedMetainfoCachePrefix = '__fetched_metainfo__'
 const cachedMetainfoScopes = new Map<string, JSONObject>()
+const fetchedMetainfoOwners = new Map<
+  string,
+  {entryId?: string; uploadId?: string}
+>()
 const maxCachedMetainfoScopes = 32
 const definitionIdPattern = /^[a-f0-9]{40}$/i
 
@@ -316,6 +323,26 @@ function walkObjects(
 
 function createDefinitionPath(path: string[]) {
   return path.join('/').replace(/^[#/]+/, '')
+}
+
+function getExternalDefinitionReference(
+  reference: unknown,
+): string | undefined {
+  if (typeof reference !== 'string') return undefined
+
+  const normalized = reference.replace(/^[#/]+/, '')
+  if (!normalized.startsWith('entry_id:')) return undefined
+
+  // The version suffix identifies the schema package, but is not part of the
+  // legacy client-facing declaration reference.
+  return normalized.replace(/@[^/]+$/, '')
+}
+
+function getFetchedMetainfoOwner(canonicalKey: string) {
+  const match = canonicalKey.match(
+    new RegExp(`^${fetchedMetainfoCachePrefix}/([^/]+)/`),
+  )
+  return match ? fetchedMetainfoOwners.get(match[1]) : undefined
 }
 
 function resetMetainfoCaches(metainfo: Metainfo) {
@@ -835,7 +862,11 @@ export class Metainfo {
         return {
           def: resolved,
           key: aliasKey,
-          requestedKey: isVersionFallbackAlias ? canonicalKey : aliasKey,
+          requestedKey:
+            isVersionFallbackAlias ||
+            getExternalDefinitionReference(canonicalKey)
+              ? canonicalKey
+              : aliasKey,
         }
       }
     }
@@ -854,9 +885,32 @@ export class Metainfo {
         resolveLocalDefinitionReference(section, canonicalKey),
       )
 
+    const externalSectionReference =
+      getExternalDefinitionReference(requestedKey) ||
+      getExternalDefinitionReference(sectionResponse.qualified_name) ||
+      (() => {
+        const owner = getFetchedMetainfoOwner(canonicalKey)
+        return owner?.entryId && sectionResponse.name
+          ? `entry_id:${owner.entryId}.${sectionResponse.name}`
+          : undefined
+      })()
+
     const toQuantity = (quantity: JSONObject): Quantity => {
       assert(quantity && typeof quantity === 'object', 'Invalid quantity.')
       const result = {...quantity} as Quantity
+      const parentIndex = result.m_parent_index
+      if (
+        typeof parentIndex === 'number' &&
+        Number.isInteger(parentIndex) &&
+        parentIndex >= 0
+      ) {
+        const externalReference = externalSectionReference
+          ? `${externalSectionReference}.${result.name}`
+          : undefined
+        if (externalReference) {
+          result.definition_reference = externalReference
+        }
+      }
       const type = result.type as JSONObject
       if (type?.type_kind === 'reference') {
         result.type = {
@@ -893,6 +947,7 @@ export class Metainfo {
       m_resolved: false,
       m_def: canonicalKey,
       m_def_requested: requestedKey,
+      external_definition_reference: externalSectionReference,
       m_annotations: sectionResponse.m_annotations || {},
       label: sectionResponse.label,
       more: sectionResponse.more as DefinitionMore | undefined,
@@ -936,10 +991,7 @@ export class Metainfo {
       // the wrapper itself.
       const isRawSectionDefinition: boolean =
         isSectionDefinitionObject(identifier)
-      if (
-        !isRawSectionDefinition &&
-        typeof identifier.m_def === 'string'
-      ) {
+      if (!isRawSectionDefinition && typeof identifier.m_def === 'string') {
         return this.resolveSectionDef(identifier.m_def)
       }
 
@@ -1339,12 +1391,16 @@ function addMissingEntryArchiveDefinitions(
 export function addFetchedMetainfoToGlobalCache(
   definitionId: string,
   packageDefinition: JSONObject,
+  owner?: {entryId?: string; uploadId?: string},
 ) {
   const globalData = globalMetainfo.data as JSONObject
   const fetchedCache = ((globalData[
     fetchedMetainfoCachePrefix
   ] as JSONObject) ||= {})
   fetchedCache[definitionId] = packageDefinition
+  if (owner?.entryId || owner?.uploadId) {
+    fetchedMetainfoOwners.set(definitionId, owner)
+  }
   resetMetainfoCaches(globalMetainfo)
 }
 
@@ -1358,7 +1414,14 @@ export function addFetchedMetainfoToGlobalCache(
 export function clearFetchedMetainfoCache() {
   const globalData = globalMetainfo.data as JSONObject
   delete globalData[fetchedMetainfoCachePrefix]
+  fetchedMetainfoOwners.clear()
   resetMetainfoCaches(globalMetainfo)
+}
+
+export type FetchedMetainfoResponse = {
+  packageDefinition: JSONObject
+  entryId?: string
+  uploadId?: string
 }
 
 /**
@@ -1369,7 +1432,9 @@ export function clearFetchedMetainfoCache() {
  */
 export async function resolveGraphResponseMDefs(
   data: JSONObject,
-  fetchMetainfoById?: (definitionId: string) => Promise<JSONObject | undefined>,
+  fetchMetainfoById?: (
+    definitionId: string,
+  ) => Promise<JSONObject | FetchedMetainfoResponse | undefined>,
 ) {
   let metainfo = createMetainfoForResponse(data)
   addMissingEntryArchiveDefinitions(data, metainfo)
@@ -1388,9 +1453,24 @@ export async function resolveGraphResponseMDefs(
     if (missingDefinitionIds.length > 0) {
       const fetchedDefinitions = await Promise.allSettled(
         missingDefinitionIds.map(async (definitionId) => {
-          const packageDefinition = await fetchMetainfoById(definitionId)
+          const response = await fetchMetainfoById(definitionId)
+          const packageDefinition =
+            response && 'packageDefinition' in response
+              ? response.packageDefinition
+              : response
           return packageDefinition
-            ? {definitionId, packageDefinition}
+            ? {
+                definitionId,
+                packageDefinition,
+                owner:
+                  response && 'packageDefinition' in response
+                    ? {
+                        entryId: (response as FetchedMetainfoResponse).entryId,
+                        uploadId: (response as FetchedMetainfoResponse)
+                          .uploadId,
+                      }
+                    : undefined,
+              }
             : undefined
         }),
       )
@@ -1400,7 +1480,8 @@ export async function resolveGraphResponseMDefs(
         if (!item) return
         addFetchedMetainfoToGlobalCache(
           item.definitionId,
-          item.packageDefinition,
+          item.packageDefinition as JSONObject,
+          item.owner,
         )
       })
       metainfo = createMetainfoForResponse(data)
@@ -1434,6 +1515,22 @@ export function getSectionDefinitionId(section: Section) {
     (section.m_raw?.m_def_id as string | undefined) ||
     undefined
   )
+}
+
+/**
+ * Returns the external reference to a resolved quantity declaration.
+ *
+ * The reference is generated while Metainfo resolves the quantity, because
+ * only then is the declaring section known (including for inherited quantities).
+ * Internal response paths are intentionally not returned here: they are useful
+ * for lookup but are not stable client-facing identifiers.
+ */
+export function getQuantityDefinitionReference(
+  property: Quantity | undefined,
+): string | undefined {
+  if (!property) return undefined
+
+  return property.definition_reference?.replace(/^\/+/, '')
 }
 
 export function collectSections(metainfo: Metainfo): Section[] {

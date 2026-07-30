@@ -51,6 +51,7 @@ import {
   getSectionDefinitionId,
 } from '../utils/metainfo'
 import {
+  fetchSchemaPackageForEntry,
   fetchSchemaPackagesBatch,
   getUploadedCreateDefinition,
   isPotentialSchemaPackageEntry,
@@ -860,6 +861,16 @@ export function getArchiveOptions(api: Api, entryId: string, path?: string) {
     queryKey: queryKeys.archive.detail(entryId, path),
     staleTime: shortStaleTime,
     queryFn: () => fetchArchive(api, entryId, path),
+  })
+}
+
+export function getSchemaPackageOptions(api: Api, entryId: string) {
+  return queryOptions({
+    queryKey: queryKeys.schemaPackage.detail(entryId),
+    staleTime: shortStaleTime,
+    queryFn: async () =>
+      (await fetchSchemaPackageForEntry(api, entryId, {forceRefresh: true})) ||
+      null,
   })
 }
 

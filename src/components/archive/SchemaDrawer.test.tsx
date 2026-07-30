@@ -101,6 +101,27 @@ describe('SchemaDrawer', () => {
   })
 
   describe('Quantity content', () => {
+    it('shows the external declaration reference when available', () => {
+      const quantity = {
+        ...mockQuantity,
+        definition_reference: 'entry_id:custom-schema.Element.order_number',
+      } as unknown as Quantity
+
+      render(
+        <SchemaDrawer
+          {...defaultProps}
+          definition={quantity}
+          history={[quantity]}
+          historyIndex={0}
+        />,
+      )
+
+      expect(
+        screen.getByText('entry_id:custom-schema.Element.order_number'),
+      ).toBeInTheDocument()
+      expect(screen.queryByText(quantityMDef)).not.toBeInTheDocument()
+    })
+
     it('renders the description when present', () => {
       render(
         <SchemaDrawer

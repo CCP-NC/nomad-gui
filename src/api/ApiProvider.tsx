@@ -266,8 +266,14 @@ export function ApiProvider({children}: React.PropsWithChildren) {
               undefined,
             )) as {
               data?: JSONObject
+              entry_id?: string
+              upload_id?: string
             }
-            return packageDefinition.data
+            return {
+              packageDefinition: packageDefinition.data as JSONObject,
+              entryId: packageDefinition.entry_id,
+              uploadId: packageDefinition.upload_id,
+            }
           },
         )
         removeInternalRefs(response as JSONObject)

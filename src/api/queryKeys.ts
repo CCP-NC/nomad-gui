@@ -133,6 +133,10 @@ export const queryKeys = {
         uploadId || '',
       ] as const,
   },
+  schemaPackage: {
+    all: ['schema-package'] as const,
+    detail: (entryId: string) => ['schema-package', entryId] as const,
+  },
 
   // singletons / misc
   info: ['info'] as const,

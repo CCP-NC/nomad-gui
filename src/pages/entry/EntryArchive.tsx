@@ -1,4 +1,5 @@
 import {
+  Alert,
   Box,
   Button,
   ButtonGroup,
@@ -14,11 +15,11 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material'
-import {useSuspenseQuery} from '@tanstack/react-query'
+import {useQuery, useSuspenseQuery} from '@tanstack/react-query'
 import {useNavigate, useParams} from '@tanstack/react-router'
 import {Suspense, useCallback, useMemo, useState} from 'react'
 
-import {getArchiveOptions} from '../../api/queries'
+import {getArchiveOptions, getSchemaPackageOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import EditRedo from '../../components/archive/EditRedo'
 import EditSave from '../../components/archive/EditSave'
@@ -77,7 +78,25 @@ function EntryArchiveInner() {
   const {value, source, getDefinition, change} =
     useArchiveProperty<MSectionResponse>(archivePath)
   const definition = value?.m_def as Section
-  const schemaPackage = isSchemaPackageValue(value) ? value : undefined
+  const isSchemaPackage = isSchemaPackageValue(value)
+  const schemaPackageQuery = useQuery({
+    ...getSchemaPackageOptions(api!, entryId!),
+    enabled: isSchemaPackage,
+  })
+  const schemaPackage = schemaPackageQuery.data?.definitions
+  const schemaPackageContent = schemaPackageQuery.isLoading ? (
+    <Box sx={{display: 'flex', justifyContent: 'center', p: 4}}>
+      <CircularProgress />
+    </Box>
+  ) : schemaPackage ? (
+    <SchemaPackageView value={schemaPackage} />
+  ) : (
+    <Alert severity={schemaPackageQuery.isError ? 'error' : 'info'}>
+      {schemaPackageQuery.isError
+        ? 'Unable to load schema definitions.'
+        : 'No schema definitions to display.'}
+    </Alert>
+  )
   const schemaDrawer = useSchemaDrawer()
   const [jsonDialogOpen, setJsonDialogOpen] = useState(false)
   const {technicalView, onTechnicalViewToggle} = useTechnicalViewToggle()
@@ -188,7 +207,7 @@ function EntryArchiveInner() {
         <Card sx={{width: '100%'}}>
           <CardHeader
             title={
-              schemaPackage ? (
+              isSchemaPackage ? (
                 'Schema Package'
               ) : (
                 <Box sx={{display: 'flex', alignItems: 'center', gap: 1.5}}>
@@ -247,7 +266,7 @@ function EntryArchiveInner() {
                     <CodeIcon />
                   </IconButton>
                 </Tooltip>
-                {!schemaPackage && runtimeDefinition && schemaDrawer && (
+                {!isSchemaPackage && runtimeDefinition && schemaDrawer && (
                   <Tooltip title='View section schema'>
                     <IconButton
                       size='small'
@@ -263,8 +282,8 @@ function EntryArchiveInner() {
             }
           />
           <CardContent sx={{display: 'flex', flexDirection: 'column', gap: 2}}>
-            {schemaPackage ? (
-              <SchemaPackageView value={schemaPackage} />
+            {isSchemaPackage ? (
+              schemaPackageContent
             ) : (
               <SubSectionEditor
                 layout={layout}
@@ -299,7 +318,10 @@ function EntryArchiveInner() {
         >
           <DialogTitle>JSON Source</DialogTitle>
           <DialogContent>
-            <JsonViewer value={source} defaultInspectDepth={1} />
+            <JsonViewer
+              value={schemaPackage || source}
+              defaultInspectDepth={1}
+            />
           </DialogContent>
           <DialogActions>
             <Button onClick={() => setJsonDialogOpen(false)}>Close</Button>

@@ -6,6 +6,7 @@ import {
   Quantity,
   Section,
   SubSection,
+  addFetchedMetainfoToGlobalCache,
   buildLatestAliases,
   cacheMetainfoScope,
   clearCachedMetainfoScopes,
@@ -13,6 +14,7 @@ import {
   fillSection,
   getEntrySchemaSections,
   getInheritingSections,
+  getQuantityDefinitionReference,
   getSectionDefinition,
   globalMetainfo,
   quantityMDef,
@@ -33,6 +35,146 @@ function setGlobalMetainfoData(data: JSONObject) {
 }
 
 describe('resolveSectionDef', () => {
+  it('keeps quantity m_def generic and derives its declaration reference', () => {
+    const definitionPath =
+      'uploads/upload-1/entries/entry-1/archive/definitions/section_definitions/0'
+    const metainfo = new Metainfo({
+      [definitionPath]: {
+        m_def: sectionMDef,
+        name: 'Element',
+        quantities: [
+          {
+            m_def: quantityMDef,
+            m_parent_index: 0,
+            m_parent_sub_section: 'quantities',
+            name: 'order_number',
+            type: {type_kind: 'python', type_data: 'int'},
+            shape: [],
+          },
+        ],
+        sub_sections: [],
+        base_sections: [],
+      },
+    })
+
+    const section = metainfo.resolveSectionDef(definitionPath)
+    const quantity = section.all_properties.order_number as Quantity
+
+    expect(quantity.m_def).toBe(quantityMDef)
+    expect(quantity.definition_reference).toBeUndefined()
+    expect(getQuantityDefinitionReference(quantity)).toBeUndefined()
+    expect(
+      getQuantityDefinitionReference({
+        ...quantity,
+        definition_reference: 'entry_id:custom-schema.Element.order_number',
+      }),
+    ).toBe('entry_id:custom-schema.Element.order_number')
+  })
+
+  it('preserves the external declaration reference for custom quantities', () => {
+    const metainfo = new Metainfo({
+      'entry_id:custom-schema.Element@bd2ec0cb71840b0be1bcfb117c8873c934ffa8a6':
+        {
+          m_def: sectionMDef,
+          name: 'Element',
+          quantities: [
+            {
+              m_def: quantityMDef,
+              m_parent_index: 0,
+              name: 'order_number',
+              type: {type_kind: 'python', type_data: 'int'},
+              shape: [],
+            },
+          ],
+          sub_sections: [],
+          base_sections: [],
+        },
+    })
+
+    const quantity = metainfo.resolveSectionDef(
+      'entry_id:custom-schema.Element@bd2ec0cb71840b0be1bcfb117c8873c934ffa8a6',
+    ).all_properties.order_number as Quantity
+
+    expect(quantity.definition_reference).toBe(
+      'entry_id:custom-schema.Element.order_number',
+    )
+  })
+
+  it('preserves an explicit external owner when resolving through an alias', () => {
+    const metainfo = new Metainfo({
+      'entry_id:owner-b/section_definitions/0': {
+        m_def: sectionMDef,
+        name: 'Element',
+        quantities: [
+          {
+            m_def: quantityMDef,
+            m_parent_index: 0,
+            name: 'order_number',
+            type: {type_kind: 'python', type_data: 'int'},
+            shape: [],
+          },
+        ],
+        sub_sections: [],
+        base_sections: [],
+      },
+    })
+
+    const section = metainfo.resolveSectionDef(
+      'entry_id:owner-b.Element',
+    )
+    const quantity = section.all_properties.order_number as Quantity
+
+    expect(section.external_definition_reference).toBe(
+      'entry_id:owner-b.Element',
+    )
+    expect(quantity.definition_reference).toBe(
+      'entry_id:owner-b.Element.order_number',
+    )
+  })
+
+  it('uses fetched package ownership for custom declaration references', () => {
+    const packageId = 'bd2ec0cb71840b0be1bcfb117c8873c934ffa8a6'
+    const packageDefinition = {
+      section_definitions: [
+        {
+          m_def: sectionMDef,
+          name: 'Element',
+          quantities: [
+            {
+              m_def: quantityMDef,
+              m_parent_index: 0,
+              name: 'order_number',
+              type: {type_kind: 'python', type_data: 'int'},
+              shape: [],
+            },
+          ],
+          sub_sections: [],
+          base_sections: [],
+        },
+      ],
+    }
+
+    addFetchedMetainfoToGlobalCache(packageId, packageDefinition, {
+      entryId: 'H8u5aV7VGlb32Jt9tmQSip4wOjaw',
+    })
+
+    const metainfo = new Metainfo({
+      [`__fetched_metainfo__/${packageId}/section_definitions/0`]:
+        packageDefinition.section_definitions[0],
+    })
+    const section = metainfo.resolveSectionDef(
+      `__fetched_metainfo__/${packageId}/section_definitions/0`,
+    )
+    const quantity = section.all_properties.order_number as Quantity
+
+    expect(section.external_definition_reference).toBe(
+      'entry_id:H8u5aV7VGlb32Jt9tmQSip4wOjaw.Element',
+    )
+    expect(quantity.definition_reference).toBe(
+      'entry_id:H8u5aV7VGlb32Jt9tmQSip4wOjaw.Element.order_number',
+    )
+  })
+
   it('resolves compact graph m_def wrappers through response metainfo', () => {
     const definitionPath =
       'metainfo/runschema.calculation/section_definitions/17'
@@ -1006,8 +1148,7 @@ describe('resolveGraphResponseMDefs', () => {
 
   it('does not fetch historical ids from inherited archive sections', async () => {
     const historicalRunId = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
-    const historicalCalculationId =
-      'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
+    const historicalCalculationId = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
     const fetchMetainfoById = vi.fn()
     const response: JSONObject = {
       entries: {
@@ -1068,15 +1209,11 @@ describe('resolveGraphResponseMDefs', () => {
 
   it('does not fetch nested definitions from archive data or metadata', async () => {
     const dataDefinitionId = '1111111111111111111111111111111111111111'
-    const nestedDataDefinitionId =
-      '2222222222222222222222222222222222222222'
+    const nestedDataDefinitionId = '2222222222222222222222222222222222222222'
     const nestedDataMDefId = '3333333333333333333333333333333333333333'
-    const metadataDefinitionId =
-      '4444444444444444444444444444444444444444'
-    const definitionsReferenceId =
-      '5555555555555555555555555555555555555555'
-    const entryMetadataDefinitionId =
-      '6666666666666666666666666666666666666666'
+    const metadataDefinitionId = '4444444444444444444444444444444444444444'
+    const definitionsReferenceId = '5555555555555555555555555555555555555555'
+    const entryMetadataDefinitionId = '6666666666666666666666666666666666666666'
 
     const fetchMetainfoById = vi.fn().mockImplementation((definitionId) => {
       const name =
@@ -1157,15 +1294,11 @@ describe('resolveGraphResponseMDefs', () => {
   })
 
   it('does not fetch declaration ids from compiled metainfo', async () => {
-    const sectionDefinitionId =
-      '1111111111111111111111111111111111111111'
-    const quantityDefinitionId =
-      '2222222222222222222222222222222222222222'
+    const sectionDefinitionId = '1111111111111111111111111111111111111111'
+    const quantityDefinitionId = '2222222222222222222222222222222222222222'
     const quantityMDefId = '3333333333333333333333333333333333333333'
-    const subSectionDefinitionId =
-      '4444444444444444444444444444444444444444'
-    const externalSectionId =
-      '5555555555555555555555555555555555555555'
+    const subSectionDefinitionId = '4444444444444444444444444444444444444444'
+    const externalSectionId = '5555555555555555555555555555555555555555'
     const fetchMetainfoById = vi.fn().mockResolvedValue({
       section_definitions: [
         {
@@ -1219,9 +1352,7 @@ describe('resolveGraphResponseMDefs', () => {
     expect(fetchMetainfoById).toHaveBeenCalledWith(externalSectionId)
     expect(fetchMetainfoById).not.toHaveBeenCalledWith(quantityDefinitionId)
     expect(fetchMetainfoById).not.toHaveBeenCalledWith(quantityMDefId)
-    expect(fetchMetainfoById).not.toHaveBeenCalledWith(
-      subSectionDefinitionId,
-    )
+    expect(fetchMetainfoById).not.toHaveBeenCalledWith(subSectionDefinitionId)
   })
 
   it('keeps resolving available definitions when another definition fetch fails', async () => {

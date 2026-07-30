@@ -30,6 +30,7 @@ function invalidateUploadSchemaState(
 ) {
   invalidateSchemaRuntimeForUpload(projectId)
   queryClient.invalidateQueries({queryKey: queryKeys.entrySchemas.all})
+  queryClient.invalidateQueries({queryKey: queryKeys.schemaPackage.all})
 }
 
 /**

@@ -18,6 +18,7 @@ import {
   Quantity,
   Section,
   SubSection,
+  getQuantityDefinitionReference,
   plotlyFigureQuantityMDef,
   quantityMDef,
   subSectionMDef,
@@ -346,6 +347,8 @@ function QuantityContent({
   onNavigate?: (def: SchemaDefinition) => void
 }) {
   const {name, m_def, type, shape, unit} = definition
+  const definitionReference = getQuantityDefinitionReference(definition)
+  const displayedMDef = definitionReference || m_def
   const description = rawField<string>(definition, 'description')
   const links = rawField<string[]>(definition, 'links')
   const dimensionality = rawField<string>(definition, 'dimensionality')
@@ -446,9 +449,9 @@ function QuantityContent({
                       minWidth: 0,
                     }}
                   >
-                    {m_def}
+                    {displayedMDef}
                   </DisplayString>
-                  <CopyToClipboard value={m_def} />
+                  <CopyToClipboard value={displayedMDef} />
                 </Stack>
               }
             />
@@ -578,6 +581,10 @@ function SectionContent({
   onNavigate?: (def: SchemaDefinition) => void
 }) {
   const {name} = definition
+  const externalMDef = definition.external_definition_reference
+  const displayedMDef =
+    externalMDef || getSchemaNameAndVersion(definition.m_def).name
+  const copiedMDef = externalMDef || definition.m_def
   const description =
     rawField<string>(definition, 'description') ||
     rawField<string>(definition.m_raw, 'description')
@@ -616,9 +623,9 @@ function SectionContent({
                       minWidth: 0,
                     }}
                   >
-                    {getSchemaNameAndVersion(definition.m_def).name}
+                    {displayedMDef}
                   </DisplayString>
-                  <CopyToClipboard value={definition.m_def} />
+                  <CopyToClipboard value={copiedMDef} />
                 </Stack>
               }
             />

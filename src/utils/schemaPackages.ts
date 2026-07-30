@@ -383,21 +383,49 @@ export async function fetchSchemaPackagesBatch(
 async function getOrFetchSchemaPackage(
   api: Api,
   entryId: string,
+  forceRefresh = false,
 ): Promise<SchemaPackageInfo | undefined> {
-  const cachedSchemaPackage = schemaPackageCache.get(entryId)
-  if (cachedSchemaPackage) {
-    touchSchemaPackage(cachedSchemaPackage)
-    return cachedSchemaPackage
-  }
-
   const existingRequest = inflightSchemaPackageRequests.get(entryId)
   if (existingRequest) {
     return existingRequest
   }
 
-  const request = fetchSchemaPackageByEntryId(api, entryId).finally(() => {
-    inflightSchemaPackageRequests.delete(entryId)
-  })
+  const cachedSchemaPackage = schemaPackageCache.get(entryId)
+  if (forceRefresh) {
+    if (cachedSchemaPackage) {
+      schemaPackageCache.delete(entryId)
+    }
+  }
+
+  if (cachedSchemaPackage && !forceRefresh) {
+    touchSchemaPackage(cachedSchemaPackage)
+    return cachedSchemaPackage
+  }
+
+  const request = fetchSchemaPackageByEntryId(api, entryId)
+    .then((freshSchemaPackage) => {
+      if (!freshSchemaPackage && cachedSchemaPackage) {
+        touchSchemaPackage(cachedSchemaPackage)
+        return cachedSchemaPackage
+      }
+      if (
+        freshSchemaPackage &&
+        cachedSchemaPackage &&
+        freshSchemaPackage.cacheKey !== cachedSchemaPackage.cacheKey
+      ) {
+        uncacheMetainfoScope(cachedSchemaPackage.cacheKey)
+      }
+      return freshSchemaPackage
+    })
+    .catch((error) => {
+      if (cachedSchemaPackage) {
+        touchSchemaPackage(cachedSchemaPackage)
+      }
+      throw error
+    })
+    .finally(() => {
+      inflightSchemaPackageRequests.delete(entryId)
+    })
   inflightSchemaPackageRequests.set(entryId, request)
   return request
 }
@@ -417,8 +445,9 @@ export async function ensureSchemaPackage(
 export function fetchSchemaPackageForEntry(
   api: Api,
   entryId: string,
+  options?: {forceRefresh?: boolean},
 ): Promise<SchemaPackageInfo | undefined> {
-  return getOrFetchSchemaPackage(api, entryId)
+  return getOrFetchSchemaPackage(api, entryId, options?.forceRefresh)
 }
 
 /**

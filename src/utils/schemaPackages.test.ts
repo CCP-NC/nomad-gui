@@ -78,7 +78,15 @@ describe('schemaPackages', () => {
                   {
                     name: 'UploadedSection',
                     definition_id: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
-                    quantities: [],
+                    quantities: [
+                      {
+                        name: 'order_number',
+                        m_def: 'nomad.metainfo.metainfo.Quantity',
+                        m_parent_index: 0,
+                        type: {type_kind: 'python', type_data: 'int'},
+                        shape: [],
+                      },
+                    ],
                     sub_sections: [],
                     base_sections: [],
                   },
@@ -91,6 +99,19 @@ describe('schemaPackages', () => {
       entries: {
         'entry-1': {
           upload_id: 'upload-1',
+          archive: {
+            definitions: {
+              name: 'Sanitized schema',
+              section_definitions: [
+                {
+                  name: 'SanitizedSection',
+                  quantities: [],
+                  sub_sections: [],
+                  base_sections: [],
+                },
+              ],
+            },
+          },
         },
       },
     })
@@ -102,6 +123,12 @@ describe('schemaPackages', () => {
     expect(first).toBe(second)
     expect(graph).toHaveBeenCalledTimes(1)
     expect(getCachedSchemaPackages()).toHaveLength(1)
+    expect(first?.definitions.name).toBe('Uploaded schema')
+    expect(first?.definitions.section_definitions).toEqual([
+      expect.objectContaining({
+        quantities: [expect.objectContaining({name: 'order_number'})],
+      }),
+    ])
 
     const metainfo = createMetainfoForResponse({})
     const section = metainfo.resolveSectionDef(
@@ -111,6 +138,57 @@ describe('schemaPackages', () => {
     expect(getUploadedCreateDefinition(first!, section)).toBe(
       '../upload/raw/schema.archive.yaml#/definitions/section_definitions/0',
     )
+  })
+
+  it('bypasses the in-memory package cache when explicitly refreshed', async () => {
+    const graph = vi.fn().mockResolvedValue({
+      source: {
+        entries: {
+          'entry-1': {
+            archive: {
+              metadata: {upload_id: 'upload-1'},
+              definitions: {
+                section_definitions: [],
+              },
+            },
+          },
+        },
+      },
+      entries: {},
+    })
+    const api = {graph} as unknown as Api
+
+    await fetchSchemaPackageForEntry(api, 'entry-1')
+    await fetchSchemaPackageForEntry(api, 'entry-1', {forceRefresh: true})
+
+    expect(graph).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps the previous package when an explicit refresh fails', async () => {
+    const graph = vi
+      .fn()
+      .mockResolvedValueOnce({
+        source: {
+          entries: {
+            'entry-1': {
+              archive: {
+                metadata: {upload_id: 'upload-1'},
+                definitions: {section_definitions: []},
+              },
+            },
+          },
+        },
+        entries: {},
+      })
+      .mockRejectedValueOnce(new Error('refresh failed'))
+    const api = {graph} as unknown as Api
+
+    const first = await fetchSchemaPackageForEntry(api, 'entry-1')
+    await expect(
+      fetchSchemaPackageForEntry(api, 'entry-1', {forceRefresh: true}),
+    ).rejects.toThrow('refresh failed')
+
+    expect(await fetchSchemaPackageForEntry(api, 'entry-1')).toBe(first)
   })
 
   it('ensures schema packages from custom refs and invalidates by entry', async () => {

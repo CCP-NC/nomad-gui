@@ -1,4 +1,6 @@
 import {render, screen} from '@testing-library/react'
+import {useQuery} from '@tanstack/react-query'
+import {useParams} from '@tanstack/react-router'
 import type {ReactNode} from 'react'
 import {afterEach, describe, expect, it, vi} from 'vitest'
 
@@ -16,11 +18,12 @@ import * as useEntryModule from './EntryContext'
 vi.mock('@tanstack/react-query', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@tanstack/react-query')>()),
   useSuspenseQuery: vi.fn(),
+  useQuery: vi.fn(() => ({data: undefined, isLoading: false})),
 }))
 
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => vi.fn(),
-  useParams: () => ({entryId: 'entryId', _splat: 'data'}),
+  useParams: vi.fn(() => ({entryId: 'entryId', _splat: 'data'})),
 }))
 
 vi.mock('../../api/useApi')
@@ -64,6 +67,15 @@ vi.mock('../../components/editor/useSubSectionSchema', () => ({
 
 afterEach(() => {
   allArchives.clear()
+  vi.mocked(useParams).mockReturnValue({
+    entryId: 'entryId',
+    _splat: 'data',
+  } as never)
+  vi.mocked(useQuery).mockReturnValue({
+    data: undefined,
+    isLoading: false,
+    isError: false,
+  } as never)
   vi.clearAllMocks()
 })
 
@@ -102,5 +114,75 @@ describe('EntryArchive', () => {
     expect(
       screen.queryByRole('button', {name: /save/i}),
     ).not.toBeInTheDocument()
+  })
+
+  it('renders complete schema package definitions', () => {
+    vi.mocked(useApi).mockReturnValue({} as never)
+    vi.mocked(useAuth).mockReturnValue({user: undefined} as never)
+    vi.mocked(useSelect).mockReturnValue({isPage: true} as never)
+    vi.mocked(useParams).mockReturnValue({
+      entryId: 'entryId',
+      _splat: 'definitions',
+    } as never)
+    vi.mocked(useQuery).mockReturnValue({
+      data: {
+        definitions: {
+          name: 'Complete schema',
+          section_definitions: [
+            {
+              name: 'Element',
+              quantities: [
+                {
+                  name: 'order_number',
+                  type: {type_kind: 'python', type_data: 'int'},
+                  shape: [],
+                },
+              ],
+              sub_sections: [
+                {
+                  name: 'properties',
+                  sub_section: {
+                    name: 'Properties',
+                    quantities: [],
+                    sub_sections: [],
+                    base_sections: [],
+                  },
+                },
+              ],
+              base_sections: [],
+            },
+          ],
+        },
+      },
+      isLoading: false,
+      isError: false,
+    } as never)
+    mockArchive({
+      entryId: 'entryId',
+      data: {
+        definitions: {
+          name: 'Sanitized schema',
+          section_definitions: [
+            {
+              name: 'Element',
+              quantities: [],
+              sub_sections: [],
+              base_sections: [],
+            },
+          ],
+        },
+      } as never,
+      clearArchives: false,
+    })
+    vi.spyOn(useEntryModule, 'default').mockReturnValue({
+      index: {entry_id: 'entryId', parser_name: 'parsers/archive'},
+      preview: false,
+    } as never)
+
+    render(<EntryArchive />)
+
+    expect(screen.getByText('Complete schema')).toBeInTheDocument()
+    expect(screen.getByText('1 quantity')).toBeInTheDocument()
+    expect(screen.getByText('1 subsection')).toBeInTheDocument()
   })
 })

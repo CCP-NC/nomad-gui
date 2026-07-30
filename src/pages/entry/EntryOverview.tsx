@@ -7,6 +7,7 @@ import {
   applyServerLayoutGraphResponse,
   createAutoLayoutArchiveRequest,
   getArchiveOptions,
+  getSchemaPackageOptions,
 } from '../../api/queries'
 import useApi from '../../api/useApi'
 import ErrorMessage from '../../components/app/ErrorMessage'
@@ -17,9 +18,7 @@ import PreviewButton from '../../components/archive/PreviewButton'
 import {SchemaDrawerProvider} from '../../components/archive/SchemaDrawerContext'
 import SchemaPackageView from '../../components/archive/SchemaPackageView'
 import {isSchemaPackageValue} from '../../components/archive/SchemaPackageView.utils'
-import useArchive, {
-  useArchiveProperty,
-} from '../../components/archive/useArchive'
+import useArchive from '../../components/archive/useArchive'
 import {CardHeader} from '../../components/cards/CardHeader'
 import {calculateRequestFromLayout} from '../../components/editor/utils'
 import {LayoutItem} from '../../components/layout/Layout'
@@ -33,7 +32,6 @@ import {useUserGroups} from '../../hooks/useUserGroups'
 import {GraphRequest, MSectionRequest} from '../../models/graphRequestModels'
 import {EntryResponse, MSectionResponse} from '../../models/graphResponseModels'
 import {PermissionsData, getPermissions} from '../../utils/permissions'
-import {JSONObject} from '../../utils/types'
 import useEntry from './EntryContext'
 import EntryDataEditor from './EntryDataEditor'
 import EntryLayoutSelector from './EntryLayoutSelector'
@@ -187,8 +185,10 @@ function isSchemaPackageEntry(index: unknown) {
 function EntrySchemaPackageOverview() {
   const api = useApi()
   const {entryId} = useParams({strict: false}) as {entryId: string}
-  useSuspenseQuery(getArchiveOptions(api!, entryId, 'definitions'))
-  const {value} = useArchiveProperty<JSONObject>('definitions')
+  const {data: schemaPackage} = useSuspenseQuery(
+    getSchemaPackageOptions(api!, entryId),
+  )
+  const value = schemaPackage?.definitions
 
   if (!isSchemaPackageValue(value)) {
     return <Alert severity='info'>No schema definitions to display.</Alert>
