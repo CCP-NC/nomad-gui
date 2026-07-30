@@ -26,7 +26,7 @@ import {
 import useSelect from '../../components/navigation/useSelect'
 import {PageActions} from '../../components/page/PageActions'
 import {useProjectAutoReprocess} from '../../components/project/useProjectAutoReprocess'
-import {encodeURIPath} from '../../components/routing/utils'
+import {encodeURIPath, getRawFileUrl} from '../../components/routing/utils'
 import {useSnackbar} from '../../components/snackbar/useSnackbar'
 import {ColumnDef} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
@@ -248,12 +248,13 @@ export default function ProjectFilesTable({
     async (row: ProjectFileRow) => {
       const isFile = row.m_is === 'File'
       const shouldCompress = (!isFile).toString()
-      const filePath = `${encodedPath}/${row.name}`
+      const filePath = [path, row.name].filter(Boolean).join('/')
+      const rawFileUrl = getRawFileUrl(filePath)
 
-      const downloadPath = `${ENV.API_URL}/uploads/${projectId}/${filePath}?compress=${shouldCompress}`
+      const downloadPath = `${ENV.API_URL}/uploads/${projectId}/${rawFileUrl}?compress=${shouldCompress}`
       window.location.assign(downloadPath)
     },
-    [encodedPath, projectId],
+    [path, projectId],
   )
 
   const tableData = useMemo(() => {
@@ -382,9 +383,10 @@ export default function ProjectFilesTable({
       ) => {
         const isFile = row.m_is === 'File'
         const shouldCompress = (!isFile).toString()
-        const filePath = `${encodedPath}/${row.name}`
+        const filePath = [path, row.name].filter(Boolean).join('/')
+        const rawFileUrl = getRawFileUrl(filePath)
 
-        const downloadPath = `${ENV.API_URL}/uploads/${projectId}/${filePath}?compress=${shouldCompress}`
+        const downloadPath = `${ENV.API_URL}/uploads/${projectId}/${rawFileUrl}?compress=${shouldCompress}`
         window.location.assign(downloadPath)
       }
       const handleDownload = async () => {
@@ -414,7 +416,7 @@ export default function ProjectFilesTable({
         </>
       )
     },
-    [encodedPath, projectId],
+    [path, projectId],
   )
 
   const isDisabledRow = useCallback(

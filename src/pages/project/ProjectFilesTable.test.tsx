@@ -1,7 +1,9 @@
 import {act} from 'react'
+import {fireEvent, screen} from '@testing-library/react'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
 import {DirectoryResponse} from '../../models/graphResponseModels'
+import {ENV} from '../../utils/env'
 import {renderWithRouter, waitFor} from '../../utils/test.helper'
 import {makeTestFile} from '../../utils/utils'
 import ProjectFilesTable from './ProjectFilesTable'
@@ -23,6 +25,7 @@ vi.mock('react-dropzone', () => ({
 
 const mockMutateFileUpload = vi.fn()
 const mockMutateCreateNewFolder = vi.fn()
+const mockLocationAssign = vi.fn()
 
 vi.mock('../../api/mutations', () => ({
   useFileUpload: () => ({mutateAsync: mockMutateFileUpload}),
@@ -30,6 +33,46 @@ vi.mock('../../api/mutations', () => ({
 }))
 
 vi.mock('./ProjectFilesDeleteDialog', () => ({default: () => null}))
+
+vi.mock('../../components/table/RoutingTable', async () => {
+  const React = await import('react')
+
+  return {
+    default: ({data, rowContextMenuItems, toolbarSelectActions}: any) => {
+      const firstRow = data[0]
+      const clickContextDownload = () => {
+        const items = rowContextMenuItems?.(firstRow) ?? []
+        const downloadItem = items.find(
+          (item: React.ReactElement) => item.key === 'download',
+        )
+        downloadItem?.props.onClick()
+      }
+      const clickToolbarDownload = () => {
+        const actions = toolbarSelectActions?.({
+          getSelectedRowModel: () => ({rows: [{original: firstRow}]}),
+          resetRowSelection: vi.fn(),
+        })
+        const buttons = React.Children.toArray(actions?.props.children)
+        ;(buttons[0] as React.ReactElement)?.props.onClick()
+      }
+
+      return React.createElement(
+        'div',
+        null,
+        React.createElement(
+          'button',
+          {type: 'button', onClick: clickContextDownload},
+          'context download',
+        ),
+        React.createElement(
+          'button',
+          {type: 'button', onClick: clickToolbarDownload},
+          'toolbar download',
+        ),
+      )
+    },
+  }
+})
 
 vi.mock('../../components/snackbar/useSnackbar', () => ({
   useSnackbar: () => ({
@@ -45,6 +88,7 @@ const defaultProps = {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  vi.stubGlobal('location', {assign: mockLocationAssign})
   mockMutateFileUpload.mockResolvedValue(undefined)
   mockMutateCreateNewFolder.mockResolvedValue(undefined)
 })
@@ -105,6 +149,44 @@ describe('ProjectFilesTable – file drop', () => {
     )
     expect(mockMutateFileUpload).toHaveBeenCalledWith(
       expect.objectContaining({targetPath: 'dirB', triggerProcessing: true}),
+    )
+  })
+})
+
+describe('ProjectFilesTable – download', () => {
+  const data = {
+    'CHG.gz': {m_is: 'File', size: 10},
+  } as unknown as DirectoryResponse
+
+  it('includes the raw segment in the context menu download URL', async () => {
+    await renderWithRouter(
+      <ProjectFilesTable
+        {...defaultProps}
+        path='1tXToWt3Qbq2Xr5UYCscrw/mp-1883'
+        data={data}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', {name: 'context download'}))
+
+    expect(mockLocationAssign).toHaveBeenCalledWith(
+      `${ENV.API_URL}/uploads/test-project/raw/1tXToWt3Qbq2Xr5UYCscrw/mp-1883/CHG.gz?compress=false`,
+    )
+  })
+
+  it('includes the raw segment in the toolbar download URL', async () => {
+    await renderWithRouter(
+      <ProjectFilesTable
+        {...defaultProps}
+        path='1tXToWt3Qbq2Xr5UYCscrw/mp-1883'
+        data={data}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', {name: 'toolbar download'}))
+
+    expect(mockLocationAssign).toHaveBeenCalledWith(
+      `${ENV.API_URL}/uploads/test-project/raw/1tXToWt3Qbq2Xr5UYCscrw/mp-1883/CHG.gz?compress=false`,
     )
   })
 })
