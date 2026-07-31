@@ -839,6 +839,12 @@ export function useMoveFile(projectId: string) {
 }
 
 type CreateProjectParams = {
+  projectName?: string
+  description?: string
+  coauthors?: string[]
+  reviewers?: string[]
+  coauthorGroups?: string[]
+  reviewerGroups?: string[]
   /**
    * Optional files to add to the new project. When provided, they are sent
    * along with the create request so the project and its files are created in
@@ -860,20 +866,27 @@ export function useCreateProject() {
   return useMutation({
     mutationFn: async (params: CreateProjectParams | undefined) => {
       const files = params?.files ? Array.from(params.files) : []
+      const projectName = params?.projectName?.trim()
+      const uploadUrl = projectName
+        ? `uploads?upload_name=${encodeURIComponent(projectName)}`
+        : 'uploads'
+      let project: ProjectResponse
       if (files.length === 0) {
-        return (await api.post('uploads')) as ProjectResponse
+        project = (await api.post(uploadUrl)) as ProjectResponse
+      } else {
+        const formData = new FormData()
+        files.forEach((file) => {
+          if (getRelativePath(file).includes('/'))
+            throw Error('Uploading directories is not allowed.')
+          formData.append('file', file)
+        })
+
+        project = (await api.post(uploadUrl, formData, {
+          onUploadProgress: params?.onUploadProgress,
+        })) as ProjectResponse
       }
 
-      const formData = new FormData()
-      files.forEach((file) => {
-        if (getRelativePath(file).includes('/'))
-          throw Error('Uploading directories is not allowed.')
-        formData.append('file', file)
-      })
-
-      return (await api.post('uploads', formData, {
-        onUploadProgress: params?.onUploadProgress,
-      })) as ProjectResponse
+      return project
     },
     onSuccess: () => {
       queryClient.invalidateQueries({queryKey: ['projects']})

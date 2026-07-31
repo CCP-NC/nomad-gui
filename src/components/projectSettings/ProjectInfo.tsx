@@ -11,6 +11,7 @@ type ProjectInfoCardProps = {
   projectId: string
   projectName: string
   onProjectNameChange: (name: string) => void
+  description?: string
 }
 
 export default function ProjectInfo({
@@ -18,6 +19,7 @@ export default function ProjectInfo({
   projectId,
   projectName,
   onProjectNameChange,
+  description,
 }: ProjectInfoCardProps) {
   const handleNameChange = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -39,6 +41,12 @@ export default function ProjectInfo({
               value={projectName}
               onChange={handleNameChange}
             />
+          </Box>
+
+          <Box>
+            <Value value={description} label='Description'>
+              <Text />
+            </Value>
           </Box>
 
           <Box>

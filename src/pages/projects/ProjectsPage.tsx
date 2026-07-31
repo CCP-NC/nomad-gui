@@ -19,9 +19,9 @@ import {useUserStoragePinned} from '../../components/userStorage/useUserStorageP
 import {useProjects} from '../../hooks/useProjects'
 import {ProjectsSearch} from '../../routes/projects'
 import ProjectRecentActions from '../project/ProjectRecentActions'
-import CreateProjectAction from './CreateProjectAction'
 import ProjectsTable from './ProjectsTable'
 import {useCreateExampleProjectDialog} from './useCreateExampleProjectDialog'
+import {useCreateProjectDialog} from './useCreateProjectDialog'
 
 export function ProjectsMainMenuItem(mainMenuProps: MainMenuItemProps) {
   const changedArchives = useChangedArchives()
@@ -68,6 +68,13 @@ export default function ProjectsPage() {
     dialog: createExampleProjectDialog,
     hasExampleProjects,
   } = useCreateExampleProjectDialog()
+  const {
+    open: openCreateProject,
+    dialog: createProjectDialog,
+    isProcessing: isCreatingProject,
+    isPending: isCreateProjectPending,
+  } = useCreateProjectDialog()
+  const isCreateProjectBusy = isCreatingProject || isCreateProjectPending
 
   return (
     <Page>
@@ -88,7 +95,16 @@ export default function ProjectsPage() {
           icon={<ProjectIcon color='primary' />}
           title='All Projects'
           xs={{
-            right: <CreateProjectAction />,
+            right: (
+              <Button
+                variant='contained'
+                color='primary'
+                onClick={openCreateProject}
+                disabled={isCreateProjectBusy}
+              >
+                New Project
+              </Button>
+            ),
             menu: (
               <Tooltip
                 title={
@@ -125,12 +141,20 @@ export default function ProjectsPage() {
                     </Button>
                   </span>
                 </Tooltip>
-                <CreateProjectAction />
+                <Button
+                  variant='contained'
+                  color='primary'
+                  onClick={openCreateProject}
+                  disabled={isCreateProjectBusy}
+                >
+                  New Project
+                </Button>
               </>
             ),
           }}
         />
         {createExampleProjectDialog}
+        {createProjectDialog}
         <ProjectsTable
           data={data}
           projectNameSearch={projectNameSearchInput}

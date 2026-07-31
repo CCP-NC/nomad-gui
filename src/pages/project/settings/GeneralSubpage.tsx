@@ -99,6 +99,7 @@ export default function ProjectInfoSubpage() {
         }
         owner={main_author?.name || ''}
         projectId={projectId || ''}
+        description={data.description || ''}
       />
 
       <PageActions title='Publish' icon={<PublishIcon color='primary' />} />

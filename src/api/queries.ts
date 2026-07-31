@@ -381,6 +381,7 @@ export function getProjectOptions(
               current_process: '*',
               n_entries: '*',
               doi: '*' as never,
+              description: '*',
             },
           },
         },
