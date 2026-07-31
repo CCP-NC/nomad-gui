@@ -74,7 +74,7 @@ vi.mock('../schemas/RecentSchemas', () => ({
   default: () => null,
 }))
 
-vi.mock('./EntrySchemaTable', () => ({
+vi.mock('./EntrySchemaList', () => ({
   __esModule: true,
   default: () => null,
 }))

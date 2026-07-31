@@ -1,7 +1,6 @@
-import {ListItemIcon, ListItemText, Typography} from '@mui/material'
+import {ListItemText, Typography} from '@mui/material'
 
 import ListItemContent from '../list/ListItemContent'
-import {ProjectIcon} from '../misc/icons'
 
 export type PinnedSchemaProps = {
   id: string
@@ -18,9 +17,6 @@ export default function PinnedSchema({
 }: PinnedSchemaProps & {onClick?: (props: PinnedSchemaProps) => void}) {
   return (
     <ListItemContent onClick={() => onClick?.({id, title})}>
-      <ListItemIcon sx={{minWidth: 'auto'}}>
-        <ProjectIcon fontSize='small' color='primary' />
-      </ListItemIcon>
       <ListItemText
         primary={
           <Typography

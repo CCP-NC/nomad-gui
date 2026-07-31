@@ -12,7 +12,6 @@ import {
   InputAdornment,
   Tab,
   Tabs,
-  Typography,
 } from '@mui/material'
 import {useNavigate} from '@tanstack/react-router'
 import {memo, useCallback, useEffect, useMemo, useState} from 'react'
@@ -36,7 +35,7 @@ import {useUserStoragePinned} from '../userStorage/useUserStoragePinned'
 import useUserStorageRecent from '../userStorage/useUserStorageRecent'
 import Value from '../values/containers/Value'
 import Text from '../values/primitives/Text'
-import EntrySchemaTable from './EntrySchemaTable'
+import EntrySchemaList from './EntrySchemaList'
 
 export interface CreateEntryDialogProps {
   open: boolean
@@ -82,6 +81,8 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
     () => [...builtinSchemas, ...uploadedSchemas],
     [builtinSchemas, uploadedSchemas],
   )
+
+  const isBuiltInTab = activeSchemaTab === 'builtin'
 
   const visibleSchemas = useMemo(() => {
     if (activeSchemaTab === 'uploaded') return uploadedSchemas
@@ -156,6 +157,15 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
   const handleNext = () => {
     setActiveStep((step) => step + 1)
   }
+
+  const handleSchemaTabChange = useCallback(
+    (_event: React.SyntheticEvent, value: SchemaTab) => {
+      setActiveSchemaTab(value)
+      setSchemaSearchQuery('')
+      setDebouncedSearchQuery('')
+    },
+    [],
+  )
 
   const handleSchemaChange = useCallback((schema: EntrySchema) => {
     setActiveSchemaTab(schema.source === 'uploaded' ? 'uploaded' : 'builtin')
@@ -298,7 +308,9 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
         nSteps={nSteps}
       />
       <Divider />
-      <DialogContent>
+      {/* overflowX is hidden so that the sticky header of EntrySchemaList can
+          bleed over the horizontal padding without adding a scrollbar. */}
+      <DialogContent sx={{overflowX: 'hidden'}}>
         {activeStep === 0 && (
           <>
             <Grid container columnSpacing={2}>
@@ -309,59 +321,41 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
                 <RecentSchemas onSelect={handleSchemaSelect} />
               </Grid>
             </Grid>
-            <PageActions title='All Schemas' />
-            <Box sx={{borderBottom: 1, borderColor: 'divider', mb: 2}}>
-              <Tabs
-                value={activeSchemaTab}
-                onChange={(event: React.SyntheticEvent, value: SchemaTab) =>
-                  setActiveSchemaTab(value)
-                }
-                aria-label='schema source tabs'
-              >
-                <Tab label='Built-in schemas' value='builtin' />
-                <Tab label='Custom schemas' value='uploaded' />
-              </Tabs>
-            </Box>
-            {activeSchemaTab === 'builtin' ? (
-              visibleSchemas.length > 0 ? (
-                <EntrySchemaTable
-                  pinnedSchemas={pinnedSchemas}
-                  togglePinnedSchema={togglePinnedSchema}
-                  schemas={visibleSchemas}
-                  onSelect={handleSchemaChange}
-                  selectedSchemaId={selectedEntrySchema?.id}
-                  hideSource={true}
-                  searchQuery={schemaSearchQuery}
-                  onSearchQueryChange={setSchemaSearchQuery}
-                />
-              ) : (
-                <Typography variant='body2' color='text.secondary'>
-                  No built-in schemas available.
-                </Typography>
-              )
-            ) : (
-              <>
-                {uploadedSchemasTotal > 500 && (
+            <PageActions title='All Schemas' sx={{mb: 0}} />
+            <EntrySchemaList
+              header={
+                <Tabs
+                  value={activeSchemaTab}
+                  onChange={handleSchemaTabChange}
+                  aria-label='schema source tabs'
+                  sx={{borderBottom: 1, borderColor: 'divider', mb: 2}}
+                >
+                  <Tab label='Built-in schemas' value='builtin' />
+                  <Tab label='Custom schemas' value='uploaded' />
+                </Tabs>
+              }
+              notice={
+                !isBuiltInTab &&
+                uploadedSchemasTotal > 500 && (
                   <Alert severity='info' sx={{mb: 2}}>
                     Showing first 500 results. Provide a search term to narrow
                     down the results.
                   </Alert>
-                )}
-                <EntrySchemaTable
-                  pinnedSchemas={pinnedSchemas}
-                  togglePinnedSchema={togglePinnedSchema}
-                  schemas={uploadedSchemas}
-                  onSelect={handleSchemaChange}
-                  selectedSchemaId={selectedEntrySchema?.id}
-                  hideSource={false}
-                  ownerFilter={ownerFilter}
-                  onOwnerFilterChange={setOwnerFilter}
-                  searchQuery={schemaSearchQuery}
-                  onSearchQueryChange={setSchemaSearchQuery}
-                  isLoading={isUploadedLoading}
-                />
-              </>
-            )}
+                )
+              }
+              pinnedSchemas={pinnedSchemas}
+              togglePinnedSchema={togglePinnedSchema}
+              schemas={visibleSchemas}
+              onSelect={handleSchemaChange}
+              selectedSchemaId={selectedEntrySchema?.id}
+              isBuiltIn={isBuiltInTab}
+              ownerFilter={ownerFilter}
+              onOwnerFilterChange={setOwnerFilter}
+              searchQuery={schemaSearchQuery}
+              onSearchQueryChange={setSchemaSearchQuery}
+              isLoading={!isBuiltInTab && isUploadedLoading}
+            />
+
           </>
         )}
         {activeStep === 1 && selectedEntrySchema && (

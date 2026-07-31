@@ -40,10 +40,10 @@ import {PageActions} from '../../../components/page/PageActions'
 import {getDefaultMRTOptions} from '../../../components/table/tableOptions'
 import Query from '../../../legacy/components/search/Query'
 import SearchBar from '../../../legacy/components/search/SearchBar'
-import {useSearchContext} from '../../search/SearchContext'
 import {authorList, entryName, entryType} from '../../../legacy/utils'
 import {EntryResponse} from '../../../models/graphResponseModels'
 import {SectionSelectOptions} from '../../navigation/useSelect'
+import {useSearchContext} from '../../search/SearchContext'
 import {EntryOption, useReferenceSelectDialog} from './useReferenceSelectDialog'
 
 export type SearchContextType = {

@@ -1,5 +1,6 @@
 import {render, screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import {ReactNode} from 'react'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
 import type {EntrySchema} from '../../hooks/useEntrySchemas'
@@ -132,16 +133,21 @@ vi.mock('../schemas/RecentSchemas', () => ({
   ),
 }))
 
-vi.mock('./EntrySchemaTable', () => ({
+vi.mock('./EntrySchemaList', () => ({
   __esModule: true,
   default: ({
     onSelect,
     schemas,
+    header,
+    notice,
   }: {
     onSelect: (schema: EntrySchema) => void
     schemas: EntrySchema[]
+    header?: ReactNode
+    notice?: ReactNode
   }) => (
-    <div data-testid='entry-schema-table'>
+    <div data-testid='entry-schema-list'>
+      {header}
       {schemas.map((s) => (
         <button
           key={s.id}
@@ -151,6 +157,7 @@ vi.mock('./EntrySchemaTable', () => ({
           {s.name}
         </button>
       ))}
+      {notice}
     </div>
   ),
 }))
@@ -168,6 +175,9 @@ vi.mock('../page/PageActions', () => ({
 
 beforeEach(() => {
   vi.clearAllMocks()
+  // clearAllMocks only clears recorded calls: a *Once implementation queued by
+  // a test that failed before consuming it would leak into the next test.
+  mockCreateEntry.mockReset()
 })
 
 const user = userEvent.setup()
@@ -222,7 +232,7 @@ describe('CreateEntryDialog', () => {
       'aria-selected',
       'true',
     )
-    expect(screen.getByTestId('entry-schema-table')).toBeInTheDocument()
+    expect(screen.getByTestId('entry-schema-list')).toBeInTheDocument()
   })
 
   it('selects a schema from the table', async () => {
@@ -269,7 +279,7 @@ describe('CreateEntryDialog', () => {
 
     // Go back to the schema selection step
     await user.click(screen.getByRole('button', {name: /back/i}))
-    expect(screen.getByTestId('entry-schema-table')).toBeInTheDocument()
+    expect(screen.getByTestId('entry-schema-list')).toBeInTheDocument()
   })
 
   it('disables Back button on first step', () => {

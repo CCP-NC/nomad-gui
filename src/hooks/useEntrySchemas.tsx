@@ -3,7 +3,11 @@ import {useMemo} from 'react'
 
 import {getUploadedEntrySchemasOptions} from '../api/queries'
 import useApi from '../api/useApi'
-import {Section, getEntrySchemaSections, globalMetainfo} from '../utils/metainfo'
+import {
+  Section,
+  getEntrySchemaSections,
+  globalMetainfo,
+} from '../utils/metainfo'
 import {JSONObject} from '../utils/types'
 
 export type EntrySchemaOwnerFilter = 'upload' | 'user' | 'visible'

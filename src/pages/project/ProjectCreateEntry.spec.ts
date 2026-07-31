@@ -52,11 +52,7 @@ test('creates an entry from a built-in schema', async ({page}) => {
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('textbox', {name: 'Search'}).fill('Mirage')
 
-  const table = dialog.getByRole('table')
-  const schema = table.getByRole('cell', {
-    name: 'ELNMirage',
-    exact: true,
-  })
+  const schema = dialog.getByText('ELNMirage', {exact: true})
   await expect(schema).toBeVisible()
   await schema.click()
 
