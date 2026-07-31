@@ -6,6 +6,7 @@ import {Quantity, quantityMDef, subSectionMDef} from '../../utils/metainfo'
 import {render} from '../../utils/test.helper'
 import useArchive, {Archive} from '../archive/useArchive'
 import QuantityValue from './QuantityValue'
+import {ReactNode} from 'react'
 
 const defaultQuantity: Omit<Quantity, 'type'> = {
   m_def: quantityMDef,
@@ -62,6 +63,18 @@ vi.mock('@tanstack/react-router', async () => {
     useRouter: () => ({
       buildLocation: ({to}: {to: string}) => ({href: to}),
     }),
+    Link: ({
+      to,
+      children,
+      ...props
+    }: {
+      to: string
+      children: ReactNode
+    }) => (
+      <a href={to} {...props}>
+        {children}
+      </a>
+    ),
   }
 })
 

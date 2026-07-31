@@ -89,8 +89,14 @@ export function makeTestFile(
 export function getRelativePath(file: File): string {
   // The "standard" webkitRelativePath does not work reliably in Chrome for mixed files/dirs.
   // Using non-standard relativePath, which prepends / in Firefox and ./ in Chrome.
-  // @ts-expect-error relativePath is a non-standard browser extension to File
-  const rawPath: string = file.relativePath
+  // Only files that came through react-dropzone carry `relativePath`. Files
+  // picked with a plain `<input type="file">` have neither it nor a non-empty
+  // `webkitRelativePath`, so fall back to the bare file name. Directory picks
+  // still yield a path with `/` and are rejected by the callers as before.
+  const {relativePath, webkitRelativePath} = file as File & {
+    relativePath?: string
+  }
+  const rawPath = relativePath || webkitRelativePath || file.name || ''
   return rawPath.replace(/^\.?\//, '')
 }
 

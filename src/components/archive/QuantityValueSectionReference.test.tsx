@@ -66,6 +66,20 @@ vi.mock('@tanstack/react-router', async () => {
     useRouter: () => ({
       buildLocation: ({to}: {to: string}) => ({href: to}),
     }),
+    // The preview drawer renders a router link, which needs a router context
+    // that these component level tests do not provide.
+    Link: ({
+      to,
+      children,
+      ...props
+    }: {
+      to: string
+      children: React.ReactNode
+    }) => (
+      <a href={to} {...props}>
+        {children}
+      </a>
+    ),
   }
 })
 
@@ -117,7 +131,7 @@ describe('QuantityReference', () => {
     expect(screen.getByDisplayValue('/data/section')).toBeInTheDocument()
   })
 
-  it('handles click events on the reference link', async () => {
+  it('previews the referenced section in a drawer instead of navigating', async () => {
     render(
       <QuantityValue
         definition={createReferenceQuantity()}
@@ -131,9 +145,14 @@ describe('QuantityReference', () => {
     await waitFor(() => expect(openButton).toBeEnabled())
     await userEvent.click(openButton)
 
-    expect(navigateMock).toHaveBeenCalledWith({
-      to: '/projects/test-upload-123/entries/test-entry-456/archive/data/section',
+    const fullPageLink = await screen.findByRole('link', {
+      name: 'Open full page',
     })
+    expect(fullPageLink).toHaveAttribute(
+      'href',
+      '/projects/test-upload-123/entries/test-entry-456/archive/data/section',
+    )
+    expect(navigateMock).not.toHaveBeenCalled()
   })
 
   it('handles missing archive data gracefully', () => {

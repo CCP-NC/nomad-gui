@@ -4,6 +4,8 @@ import {
   approxInteger,
   assert,
   getAbsoluteUrl,
+  getRelativePath,
+  makeFile,
   parseFromValuesOrFunc,
   splice,
 } from './utils'
@@ -35,6 +37,32 @@ describe('splice', () => {
       expect(arr).toEqual([1, 2, 3, 4, 5])
     },
   )
+})
+
+describe('getRelativePath', () => {
+  it('uses the non-standard relativePath set by react-dropzone', () => {
+    expect(getRelativePath(makeFile('a.txt', 'dir/a.txt'))).toBe('dir/a.txt')
+  })
+
+  it.each([['./dir/a.txt'], ['/dir/a.txt']])(
+    'strips a leading %s prefix',
+    (relativePath) => {
+      expect(getRelativePath(makeFile('a.txt', relativePath))).toBe('dir/a.txt')
+    },
+  )
+
+  it('falls back to the file name for files picked with a file input', () => {
+    // Files from a plain `<input type="file">` carry neither relativePath nor
+    // a non-empty webkitRelativePath. This used to throw.
+    const file = new File([''], 'a.txt')
+    expect(getRelativePath(file)).toBe('a.txt')
+  })
+
+  it('keeps directory picks resolvable so callers can reject them', () => {
+    const file = new File([''], 'a.txt')
+    Object.defineProperty(file, 'webkitRelativePath', {value: 'dir/a.txt'})
+    expect(getRelativePath(file)).toBe('dir/a.txt')
+  })
 })
 
 describe('assert', () => {

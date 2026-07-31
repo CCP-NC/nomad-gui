@@ -1,6 +1,6 @@
 import {Box, CircularProgress, IconButton} from '@mui/material'
 import {useParams} from '@tanstack/react-router'
-import {useCallback, useState} from 'react'
+import {useState} from 'react'
 import {useDropzone} from 'react-dropzone'
 
 import {useFileUpload} from '../../../api/mutations'
@@ -8,10 +8,8 @@ import useEntry from '../../../pages/entry/EntryContext'
 import FilePreview from '../../fileviewer/FilePreview'
 import {FileOpenIcon, ManageIcon} from '../../misc/icons'
 import {FileSelectOptions} from '../../navigation/useSelect'
-import PageDrawer from '../../page/PageDrawer'
 import SelectFileFromProjectDialog from '../../project/SelectFileFromProjectDialog'
 import {useProjectAutoReprocess} from '../../project/useProjectAutoReprocess'
-import OpenFullPageLink from '../../routing/OpenFullPageLink'
 import {encodeURIPath, getRawFileUrl} from '../../routing/utils'
 import {useSnackbar} from '../../snackbar/useSnackbar'
 import DropZone from '../../upload/DropZone'
@@ -19,6 +17,7 @@ import UploadDialog from '../../upload/UploadDialog'
 import {isOverwriteConflictError} from '../../upload/uploadErrors'
 import useProps from '../utils/useProps'
 import Reference, {DynamicReferenceProps, ReferenceProps} from './Reference'
+import ReferencePreviewDrawer from './ReferencePreviewDrawer'
 
 export type FileReferenceProps = ReferenceProps &
   Omit<FileSelectOptions, 'entity'>
@@ -65,56 +64,41 @@ export default function FileReference({
 
   const {mutateAsync: uploadFiles} = useFileUpload(projectId || '')
 
-  const handleUpload = useCallback(
-    async (files: File[], overwrite = false) => {
-      if (!files.length || !projectId) return
+  const handleUpload = async (files: File[], overwrite = false) => {
+    if (!files.length || !projectId) return
 
-      const file = files[0]
-      setUploadProgress(0)
-      try {
-        await uploadFiles({
-          targetPath: targetPath,
-          files: [file],
-          overwriteIfExists: overwrite,
-          triggerProcessing: autoReprocessEnabled,
-          onUploadProgress: (progressEvent) => {
-            if (!progressEvent.total) return
-            setUploadProgress(
-              (progressEvent.loaded * 100) / progressEvent.total,
-            )
-          },
-        })
-        setUploadProgress(100)
-        resolvedReferenceProps.onChange?.(file.name)
-        setShowOverwriteDialog(false)
-        setPendingFiles(null)
-      } catch (error) {
-        if (isOverwriteConflictError(error)) {
-          setPendingFiles(files)
-          setShowOverwriteDialog(true)
-        } else {
-          showSnackbar((error as Error).message, {variant: 'error'})
-        }
-      } finally {
-        setUploadProgress(null)
+    const file = files[0]
+    setUploadProgress(0)
+    try {
+      await uploadFiles({
+        targetPath: targetPath,
+        files: [file],
+        overwriteIfExists: overwrite,
+        triggerProcessing: autoReprocessEnabled,
+        onUploadProgress: (progressEvent) => {
+          if (!progressEvent.total) return
+          setUploadProgress((progressEvent.loaded * 100) / progressEvent.total)
+        },
+      })
+      setUploadProgress(100)
+      resolvedReferenceProps.onChange?.(file.name)
+      setShowOverwriteDialog(false)
+      setPendingFiles(null)
+    } catch (error) {
+      if (isOverwriteConflictError(error)) {
+        setPendingFiles(files)
+        setShowOverwriteDialog(true)
+      } else {
+        showSnackbar((error as Error).message, {variant: 'error'})
       }
-    },
-    [
-      projectId,
-      uploadFiles,
-      resolvedReferenceProps,
-      showSnackbar,
-      autoReprocessEnabled,
-      targetPath,
-    ],
-  )
+    } finally {
+      setUploadProgress(null)
+    }
+  }
 
-  const handleDrop = useCallback(
-    (files: File[]) => {
-      void handleUpload(files)
-    },
-    [handleUpload],
-  )
+  const handleDrop = (files: File[]) => {
+    void handleUpload(files)
+  }
 
   const {getRootProps, getInputProps, isDragActive, open} = useDropzone({
     onDrop: handleDrop,
@@ -142,17 +126,17 @@ export default function FileReference({
     </>
   )
 
-  const handleOpen = useCallback(
-    (event: React.MouseEvent<HTMLElement>, textValue?: string) => {
-      setPreviewValue(textValue)
-      setPreviewOpen(true)
-    },
-    [],
-  )
+  const handleOpen = (
+    _event: React.MouseEvent<HTMLElement>,
+    textValue?: string,
+  ) => {
+    setPreviewValue(textValue)
+    setPreviewOpen(true)
+  }
 
-  const handleClose = useCallback(() => {
+  const handleClose = () => {
     setPreviewOpen(false)
-  }, [])
+  }
 
   const fileValue =
     previewValue || (resolvedReferenceProps.value as string) || ''
@@ -209,24 +193,21 @@ export default function FileReference({
           }}
         />
       )}
-      <PageDrawer
+      <ReferencePreviewDrawer
         open={previewOpen}
         onClose={handleClose}
-        title={fileValue || 'File Preview'}
-        width={800}
-        headerActions={
-          projectId &&
-          cleanValue && (
-            <OpenFullPageLink
-              to={`/projects/${projectId}/files/${cleanValue.split('/').map(encodeURIComponent).join('/')}`}
-            />
-          )
+        entity='file'
+        title={fileValue || 'Referenced file'}
+        fullPageUrl={
+          projectId && cleanValue
+            ? `/projects/${projectId}/files/${cleanValue.split('/').map(encodeURIComponent).join('/')}`
+            : undefined
         }
       >
         {fileValue && fileUrl && projectId && (
           <FilePreview file={fileUrl} projectId={projectId} size={-1} />
         )}
-      </PageDrawer>
+      </ReferencePreviewDrawer>
       <UploadDialog
         batchProgress={batchProgress ?? null}
         overwriteFileNames={

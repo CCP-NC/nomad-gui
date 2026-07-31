@@ -6,6 +6,7 @@ import {
   DialogContentText,
   DialogProps,
   DialogTitle,
+  Tooltip,
 } from '@mui/material'
 import {PropsWithChildren, useCallback, useState} from 'react'
 
@@ -53,9 +54,11 @@ export function SelectDialogButton<
   )
   return (
     <>
-      <Component {...buttonProps} title={title} onClick={handleClick}>
-        {children}
-      </Component>
+      <Tooltip title={title}>
+        <Component {...buttonProps} onClick={handleClick}>
+          {children}
+        </Component>
+      </Tooltip>
       <SelectDialog
         open={open}
         onCancel={handleClose}

@@ -26,7 +26,7 @@ import {
 } from '../../components/page/constants'
 import useFilesTree from '../../components/page/useFilesTree'
 import {useNewFolderDialog} from '../../components/project/useNewFolderDialog'
-import {encodeURIPath, getRawFileUrl} from '../../components/routing/utils'
+import {encodeURIPath} from '../../components/routing/utils'
 import useAuth from '../../hooks/useAuth'
 import {useUserGroups} from '../../hooks/useUserGroups'
 import {FileResponse, MIs1, Size1} from '../../models/graphResponseModels'
@@ -88,13 +88,16 @@ function ProjectFilesInner() {
   const type = files?.m_is
   const entityType = type === 'File' ? 'file' : 'folder'
   const {canWrite} = getPermissions(user, userGroups, project)
-  const rawFileUrl = getRawFileUrl(path)
+  // The upload and create-folder APIs take the path relative to the upload
+  // root. `getRawFileUrl` builds download urls and prepends `raw/`, which would
+  // upload into a stray `raw` directory instead of the current folder.
+  const targetPath = encodeURIPath(path)
   const {open: openCreateEntry, dialog: createEntryDialog} =
     useCreateEntryDialog({projectId, path})
   const {open: openCreateFolder, dialog: createFolderDialog} =
     useNewFolderDialog({
       projectId,
-      targetPath: rawFileUrl,
+      targetPath,
       onSuccess: () => loadFolderChildren(path, undefined, true),
     })
   const {open: openNorthConfirm, dialog: northConfirmDialog} =
@@ -172,7 +175,7 @@ function ProjectFilesInner() {
                           </Tooltip>
                           <ProjectFileUploadButton
                             projectId={projectId}
-                            targetPath={rawFileUrl}
+                            targetPath={targetPath}
                             disabled={!canWrite}
                             onSuccess={() =>
                               loadFolderChildren(path, undefined, true)
@@ -213,7 +216,7 @@ function ProjectFilesInner() {
                       {entityType !== 'file' && (
                         <ProjectFileUploadButton
                           projectId={projectId}
-                          targetPath={rawFileUrl}
+                          targetPath={targetPath}
                           disabled={!canWrite}
                           onSuccess={() =>
                             loadFolderChildren(path, undefined, true)

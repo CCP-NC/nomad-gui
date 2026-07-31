@@ -11,11 +11,12 @@ import {
   MenuItem,
   Stack,
   TextField,
+  Tooltip,
 } from '@mui/material'
 import {useQuery, useQueryClient} from '@tanstack/react-query'
 import {Link, useNavigate} from '@tanstack/react-router'
 import {useRouter} from '@tanstack/react-router'
-import {useCallback, useEffect, useState} from 'react'
+import {useEffect, useState} from 'react'
 
 import {getReferenceCreateUploadsOptions} from '../../../api/queries'
 import useApi from '../../../api/useApi'
@@ -49,6 +50,10 @@ import {
   relativizeReferenceSelection,
   validateReferenceValue,
 } from './Reference.utils'
+import ReferencePreviewDrawer, {
+  ReferenceEntity,
+  ReferenceEntityIcon,
+} from './ReferencePreviewDrawer'
 import ReferenceSelectDialog from './ReferenceSelectDialog'
 import Text, {DynamicTextProps, TextProps} from './Text'
 
@@ -208,75 +213,65 @@ function CreateReferenceDialog({
     (definition) => definition.definitionUrl === selectedDefinitionUrl,
   )?.definitionId
 
-  const createReference = useCallback(
-    async (overwrite: boolean) => {
-      if (!selectedUpload?.uploadId || !name || !selectedCreateDefinition) {
+  const createReference = async (overwrite: boolean) => {
+    if (!selectedUpload?.uploadId || !name || !selectedCreateDefinition) {
+      return
+    }
+    try {
+      if (overwrite) {
+        setShowOverwriteDialog(false)
+      }
+      setSubmitting(true)
+      setSubmitError(undefined)
+      await onCreate({
+        name,
+        projectId: selectedUpload.uploadId,
+        definitionUrl: selectedCreateDefinition,
+        definitionId: selectedDefinitionId,
+        overwrite,
+      })
+      onClose()
+    } catch (error) {
+      const message =
+        (
+          error as {
+            apiMessage?: string
+            response?: {data?: {detail?: string; description?: string}}
+            message?: string
+          }
+        )?.apiMessage ||
+        (
+          error as {
+            response?: {data?: {detail?: string; description?: string}}
+          }
+        )?.response?.data?.detail ||
+        (
+          error as {
+            response?: {data?: {detail?: string; description?: string}}
+          }
+        )?.response?.data?.description ||
+        (error as {message?: string})?.message ||
+        'Failed to create the reference.'
+      if (
+        !overwrite &&
+        message ===
+          'The provided path already exists and overwrite_if_exists is set to False.'
+      ) {
+        setShowOverwriteDialog(true)
         return
       }
-      try {
-        if (overwrite) {
-          setShowOverwriteDialog(false)
-        }
-        setSubmitting(true)
-        setSubmitError(undefined)
-        await onCreate({
-          name,
-          projectId: selectedUpload.uploadId,
-          definitionUrl: selectedCreateDefinition,
-          definitionId: selectedDefinitionId,
-          overwrite,
-        })
-        onClose()
-      } catch (error) {
-        const message =
-          (
-            error as {
-              apiMessage?: string
-              response?: {data?: {detail?: string; description?: string}}
-              message?: string
-            }
-          )?.apiMessage ||
-          (
-            error as {
-              response?: {data?: {detail?: string; description?: string}}
-            }
-          )?.response?.data?.detail ||
-          (
-            error as {
-              response?: {data?: {detail?: string; description?: string}}
-            }
-          )?.response?.data?.description ||
-          (error as {message?: string})?.message ||
-          'Failed to create the reference.'
-        if (
-          !overwrite &&
-          message ===
-            'The provided path already exists and overwrite_if_exists is set to False.'
-        ) {
-          setShowOverwriteDialog(true)
-          return
-        }
-        setSubmitError(message)
-      } finally {
-        setSubmitting(false)
-      }
-    },
-    [
-      name,
-      onClose,
-      onCreate,
-      selectedCreateDefinition,
-      selectedDefinitionId,
-      selectedUpload,
-    ],
-  )
+      setSubmitError(message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
-  const handleCreate = useCallback(async () => {
+  const handleCreate = async () => {
     if (!selectedUpload?.uploadId || !name || !selectedCreateDefinition) {
       return
     }
     await createReference(false)
-  }, [createReference, name, selectedCreateDefinition, selectedUpload])
+  }
 
   return (
     <>
@@ -463,6 +458,7 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
   const [loading, setLoading] = useState(false)
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
   const [selectDialogOpen, setSelectDialogOpen] = useState(false)
+  const [previewOpen, setPreviewOpen] = useState(false)
   const [resolvedProperty, setResolvedProperty] = useState<
     | {
         value: unknown
@@ -520,234 +516,221 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
     selectOptions?.entity === 'section',
   )
 
-  const validate = useCallback(
-    async (textValue: string | undefined) => {
-      if (!textValue) {
-        onError?.(undefined)
-        onChange?.(undefined)
-      } else if (selectOptions?.entity === 'file') {
-        onError?.(undefined)
-        onChange?.(textValue)
-      } else {
-        const validationError = await validateReferenceValue(
-          textValue,
-          initialPath,
-          selectOptions,
-          api,
-        )
-        onError?.(validationError)
-        if (validationError) {
-          return
-        }
-        onChange?.(textValue)
-      }
-    },
-    [api, initialPath, onChange, onError, selectOptions],
-  )
-
-  const handleChange = useCallback(
-    (textValue: string | undefined) => {
-      setTextValue(textValue || '')
-      void validate(textValue)
-    },
-    [validate, setTextValue],
-  )
-
-  const handleSelect = useCallback(
-    async (selectedPath: string) => {
-      if (selectOptions?.entity === 'file') {
-        // Revert to develop logic for files
-        setTextValue(selectedPath)
-        onChange?.(selectedPath)
-        return
-      }
-
-      // TODO: This path is not correct. It should be relative.
-      try {
-        const relativePath = await relativizeReferenceSelection(
-          selectedPath,
-          initialPath,
-        )
-        setTextValue(relativePath)
-        onError?.(undefined)
-        onChange?.(relativePath)
-      } catch (error) {
-        onError?.(
-          `Could not use the selected ${label || 'reference'}. ${(error as Error).message}`,
-        )
-      }
-    },
-    [initialPath, label, onChange, onError, selectOptions, setTextValue],
-  )
-
-  const handleOpen: React.MouseEventHandler<HTMLElement> = useCallback(
-    (event) => {
-      assert(
-        parsedUrl !== undefined,
-        'Open should only be possible with value.',
-      )
-      if (onOpen) {
-        event.preventDefault()
-        event.stopPropagation()
-        onOpen(event, textValue)
-        return
-      }
-      if (selectOptions?.entity == 'quantity') {
-        event.stopPropagation()
-        event.preventDefault()
-        const resolveValue = async () => {
-          if (!value || !resolvedUrl) {
-            return
-          }
-          if (!api) return
-          const entryId = resolvedUrl.entryId as string
-          const request = createGraphApiRequest(
-            entryId,
-            resolvedUrl.path || '',
-            '*',
-          )
-          const path = (resolvedUrl.path || '').replace(/^\/+/, '')
-          try {
-            setLoading(true)
-
-            // Use the parsed archive path rather than the raw reference value.
-            // API route references include upload/entry routing segments that
-            // are not part of the archive path.
-            const response = await api.graph(request)
-            const archive = (response.entries?.[entryId] as EntryResponse)
-              .archive
-            const def = tryGetDefinition(archive as Archive, path)
-
-            if (def) {
-              const match = (
-                selectOptions as QuantitySelectOptions
-              )?.quantityDefinition?.match(/quantities\/\d+/)
-              const defPath = match?.[0]
-              // If selectOptions.quantityDefinition does not specify a `quantities/<index>` path segment,
-              // fall back to def[1] (the target property definition returned by getDefinition for this archive path).
-              const resolvedDef = defPath
-                ? (resolvePath(def[0], defPath) as {name?: string} | undefined)
-                : undefined
-              const targetDef = resolvedDef || def[1]
-              const expectedName = path.split('/').pop()
-              if (targetDef?.name && targetDef.name !== expectedName) {
-                throw new Error('The URL points to an incorrect definition.')
-              } else {
-                const resolvedValue = resolvePath(archive, path)
-                setResolvedProperty({
-                  value: resolvedValue,
-                  definition: def?.[1],
-                })
-              }
-            } else {
-              throw new Error('Could not resolve the definition.')
-            }
-          } catch (error) {
-            setResolvedProperty(undefined)
-
-            onError?.(
-              `Could not resolve the url ${value}. ${(error as Error).message}`,
-            )
-          } finally {
-            setLoading(false)
-          }
-        }
-
-        resolveValue()
-      } else if (selectOptions?.entity == 'file') {
-        navigate({to: `${initialPath}/${encodeURIComponent(textValue)}`})
-      } else {
-        navigate({to: parsedUrl})
-      }
-    },
-    [
-      resolvedUrl,
-      parsedUrl,
-      onError,
-      value,
-      api,
-      selectOptions,
-      navigate,
-      initialPath,
-      textValue,
-      onOpen,
-    ],
-  )
-
-  const handleCreateReference = useCallback(
-    async ({
-      name,
-      projectId,
-      definitionUrl,
-      definitionId,
-      overwrite,
-    }: {
-      name: string
-      projectId: string
-      definitionUrl: string
-      definitionId?: string
-      overwrite?: boolean
-    }) => {
-      if (!definitionUrl) {
-        return
-      }
-
-      const resolvedInitial = await resolveNomadUrl(initialPath)
-      const archivePath = createTarget?.archivePath || 'data'
-      if (!resolvedInitial.uploadId || !resolvedInitial.entryId) {
-        throw new Error(
-          `Could not resolve the current entry from ${initialPath}`,
-        )
-      }
-
-      const createEntry = async (overwriteIfExists = false) => {
-        const result = await createArchiveEntry(api, {
-          projectId,
-          filename: name,
-          m_def: definitionUrl,
-          m_def_id: definitionId,
-          overwriteIfExists,
-        })
-        invalidateCreatedEntryState(queryClient, projectId)
-        const normalizedArchivePath = archivePath.replace(/^\/+/, '') || 'data'
-        return `../uploads/${result.uploadId}/archive/${result.entryId}#${normalizedArchivePath}`
-      }
-
-      const relativeReference = await createEntry(Boolean(overwrite))
-      setTextValue(relativeReference)
+  const validate = async (textValue: string | undefined) => {
+    if (!textValue) {
       onError?.(undefined)
-      onChange?.(relativeReference)
-    },
-    [
-      api,
-      createTarget,
-      initialPath,
-      onChange,
-      onError,
-      queryClient,
-      setTextValue,
-    ],
-  )
+      onChange?.(undefined)
+    } else if (selectOptions?.entity === 'file') {
+      onError?.(undefined)
+      onChange?.(textValue)
+    } else {
+      const validationError = await validateReferenceValue(
+        textValue,
+        initialPath,
+        selectOptions,
+        api,
+      )
+      onError?.(validationError)
+      if (validationError) {
+        return
+      }
+      onChange?.(textValue)
+    }
+  }
 
-  // Render inline QuantityValue component when resolvedProperty is set.
-  // Quantity definitions may carry specific schema URIs in m_def (e.g. `runschema.calculation.Dos.energies@...`)
-  // so we check m_type === 'quantity' alongside the generic quantityMDef constant.
-  if (resolvedProperty && resolvedProperty.definition) {
-    if (
-      resolvedProperty.definition?.m_def ===
-        'nomad.metainfo.metainfo.Quantity' ||
-      (resolvedProperty.definition as {m_type?: string})?.m_type === 'quantity'
-    ) {
-      return (
-        <QuantityValue
-          definition={resolvedProperty.definition as Quantity}
-          value={resolvedProperty.value as JSONValue}
-          label={''}
-          editable={false}
-        />
+  const handleChange = (textValue: string | undefined) => {
+    setTextValue(textValue || '')
+    void validate(textValue)
+  }
+
+  const handleSelect = async (selectedPath: string) => {
+    if (selectOptions?.entity === 'file') {
+      // Revert to develop logic for files
+      setTextValue(selectedPath)
+      onChange?.(selectedPath)
+      return
+    }
+
+    // TODO: This path is not correct. It should be relative.
+    try {
+      const relativePath = await relativizeReferenceSelection(
+        selectedPath,
+        initialPath,
+      )
+      setTextValue(relativePath)
+      onError?.(undefined)
+      onChange?.(relativePath)
+    } catch (error) {
+      onError?.(
+        `Could not use the selected ${label || 'reference'}. ${(error as Error).message}`,
       )
     }
   }
+
+  const handleOpen: React.MouseEventHandler<HTMLElement> = (event) => {
+    assert(parsedUrl !== undefined, 'Open should only be possible with value.')
+    if (onOpen) {
+      event.preventDefault()
+      event.stopPropagation()
+      onOpen(event, textValue)
+      return
+    }
+    if (selectOptions?.entity == 'quantity') {
+      event.stopPropagation()
+      event.preventDefault()
+      const resolveValue = async () => {
+        if (!value || !resolvedUrl) {
+          return
+        }
+        if (!api) return
+        const entryId = resolvedUrl.entryId as string
+        const request = createGraphApiRequest(
+          entryId,
+          resolvedUrl.path || '',
+          '*',
+        )
+        const path = (resolvedUrl.path || '').replace(/^\/+/, '')
+        try {
+          setLoading(true)
+
+          // Use the parsed archive path rather than the raw reference value.
+          // API route references include upload/entry routing segments that
+          // are not part of the archive path.
+          const response = await api.graph(request)
+          const archive = (response.entries?.[entryId] as EntryResponse).archive
+          const def = tryGetDefinition(archive as Archive, path)
+
+          if (def) {
+            const match = (
+              selectOptions as QuantitySelectOptions
+            )?.quantityDefinition?.match(/quantities\/\d+/)
+            const defPath = match?.[0]
+            // If selectOptions.quantityDefinition does not specify a `quantities/<index>` path segment,
+            // fall back to def[1] (the target property definition returned by getDefinition for this archive path).
+            const resolvedDef = defPath
+              ? (resolvePath(def[0], defPath) as {name?: string} | undefined)
+              : undefined
+            const targetDef = resolvedDef || def[1]
+            const expectedName = path.split('/').pop()
+            if (targetDef?.name && targetDef.name !== expectedName) {
+              throw new Error('The URL points to an incorrect definition.')
+            } else {
+              const resolvedValue = resolvePath(archive, path)
+              setResolvedProperty({
+                value: resolvedValue,
+                definition: def?.[1],
+              })
+              setPreviewOpen(true)
+            }
+          } else {
+            throw new Error('Could not resolve the definition.')
+          }
+        } catch (error) {
+          setResolvedProperty(undefined)
+
+          onError?.(
+            `Could not resolve the url ${value}. ${(error as Error).message}`,
+          )
+        } finally {
+          setLoading(false)
+        }
+      }
+
+      resolveValue()
+    } else if (selectOptions?.entity == 'file') {
+      navigate({to: `${initialPath}/${encodeURIComponent(textValue)}`})
+    } else {
+      // Sections are previewed in a drawer instead of navigating away from
+      // the entry that is currently being viewed or edited. The original
+      // section stays reachable via the drawer's "Open full page" link.
+      event.preventDefault()
+      event.stopPropagation()
+      setPreviewOpen(true)
+    }
+  }
+
+  const handleCreateReference = async ({
+    name,
+    projectId,
+    definitionUrl,
+    definitionId,
+    overwrite,
+  }: {
+    name: string
+    projectId: string
+    definitionUrl: string
+    definitionId?: string
+    overwrite?: boolean
+  }) => {
+    if (!definitionUrl) {
+      return
+    }
+
+    const resolvedInitial = await resolveNomadUrl(initialPath)
+    const archivePath = createTarget?.archivePath || 'data'
+    if (!resolvedInitial.uploadId || !resolvedInitial.entryId) {
+      throw new Error(`Could not resolve the current entry from ${initialPath}`)
+    }
+
+    const createEntry = async (overwriteIfExists = false) => {
+      const result = await createArchiveEntry(api, {
+        projectId,
+        filename: name,
+        m_def: definitionUrl,
+        m_def_id: definitionId,
+        overwriteIfExists,
+      })
+      invalidateCreatedEntryState(queryClient, projectId)
+      const normalizedArchivePath = archivePath.replace(/^\/+/, '') || 'data'
+      return `../uploads/${result.uploadId}/archive/${result.entryId}#${normalizedArchivePath}`
+    }
+
+    const relativeReference = await createEntry(Boolean(overwrite))
+    setTextValue(relativeReference)
+    onError?.(undefined)
+    onChange?.(relativeReference)
+  }
+
+  // The resolved value of a quantity reference is previewed in the drawer.
+  // Quantity definitions may carry specific schema URIs in m_def (e.g. `runschema.calculation.Dos.energies@...`)
+  // so we check m_type === 'quantity' alongside the generic quantityMDef constant.
+  const isResolvedQuantity =
+    resolvedProperty?.definition?.m_def ===
+      'nomad.metainfo.metainfo.Quantity' ||
+    (resolvedProperty?.definition as {m_type?: string} | undefined)?.m_type ===
+      'quantity'
+  const quantityPreview =
+    resolvedProperty && isResolvedQuantity ? (
+      <QuantityValue
+        definition={resolvedProperty.definition as Quantity}
+        value={resolvedProperty.value as JSONValue}
+        label={''}
+        editable={false}
+      />
+    ) : undefined
+
+  const entity = selectOptions?.entity as ReferenceEntity | undefined
+
+  // Quantities do not have a page of their own, so the "Open full page" link
+  // points to the section that contains the quantity instead. For that we drop
+  // the trailing quantity segment from the resolved archive path.
+  const fullPageUrl =
+    entity === 'quantity' && resolvedUrl?.isResolved
+      ? `/projects/${resolvedUrl.uploadId}/entries/${resolvedUrl.entryId}/archive${(
+          resolvedUrl.path || ''
+        ).replace(/\/[^/]*$/, '')}`
+      : parsedUrl || undefined
+
+  const referenceIcon = entity ? (
+    <Tooltip title={`${entity} reference`}>
+      <ReferenceEntityIcon
+        entity={entity}
+        fontSize='small'
+        color={error ? 'error' : 'primary'}
+        sx={{mr: 0.5}}
+      />
+    </Tooltip>
+  ) : undefined
 
   return (
     <>
@@ -793,52 +776,62 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
         {...textProps}
         inputProps={{
           ...textProps.inputProps,
+          startAdornment: referenceIcon,
           endAdornment: (
             <>
               {actions}
               {editable && value && (
-                <IconButton
-                  size='small'
-                  onClick={() => {
-                    setTextValue('')
-                    onError?.(undefined)
-                    onChange?.(undefined)
-                  }}
-                  title='Clear'
-                >
-                  <ClearIcon />
-                </IconButton>
+                <Tooltip title='Clear'>
+                  <IconButton
+                    size='small'
+                    onClick={() => {
+                      setTextValue('')
+                      onError?.(undefined)
+                      onChange?.(undefined)
+                    }}
+                  >
+                    <ClearIcon />
+                  </IconButton>
+                </Tooltip>
               )}
               {canCreateReference && (
-                <IconButton
-                  size='small'
-                  onClick={() => setCreateDialogOpen(true)}
-                  title='Create and assign a new reference'
-                >
-                  <AddCircleIcon />
-                </IconButton>
+                <Tooltip title='Create and assign a new reference'>
+                  <IconButton
+                    size='small'
+                    onClick={() => setCreateDialogOpen(true)}
+                  >
+                    <AddCircleIcon />
+                  </IconButton>
+                </Tooltip>
               )}
-              <IconButton
-                size='small'
-                onClick={handleOpen}
-                disabled={error || !value}
-                title='Open'
-              >
-                <OpenIcon />
-              </IconButton>
+              <Tooltip title='Open'>
+                {/* The span keeps the tooltip working while the button is
+                disabled (MUI does not fire events on disabled elements). */}
+                <span>
+                  <IconButton
+                    size='small'
+                    onClick={handleOpen}
+                    disabled={error || !value}
+                    aria-label='Open'
+                  >
+                    <OpenIcon />
+                  </IconButton>
+                </span>
+              </Tooltip>
               {/* This empty PropsProvider is necessary to not accidentaly
               prooagate props to values used in the select */}
               {/* TODO: Allow selecting a file from the current project for file references. */}
               {selectOptions?.entity !== 'file' && (
                 <PropsProvider>
                   {selectOptions?.entity === 'section' ? (
-                    <IconButton
-                      size='small'
-                      title={`Select ${label}`}
-                      onClick={() => setSelectDialogOpen(true)}
-                    >
-                      <EditIcon />
-                    </IconButton>
+                    <Tooltip title={`Select ${label}`}>
+                      <IconButton
+                        size='small'
+                        onClick={() => setSelectDialogOpen(true)}
+                      >
+                        <EditIcon />
+                      </IconButton>
+                    </Tooltip>
                   ) : (
                     <SelectDialogButton
                       selectOptions={selectOptions}
@@ -858,8 +851,9 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
             </>
           ),
         }}
-        displayStringProps={
-          error && value !== undefined
+        displayStringProps={{
+          startAdornment: referenceIcon,
+          ...(error && value !== undefined
             ? undefined
             : selectOptions?.entity == 'file'
               ? onOpen
@@ -879,11 +873,24 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
                   component: 'a',
                   href: router.buildLocation({to: parsedUrl}).href,
                   onClick: handleOpen,
-                }
-        }
+                }),
+        }}
         actions={loading ? <CircularProgress size={20} /> : null}
         submitOnTypingDelay={-1}
       />
+      {entity && entity !== 'file' && (
+        <ReferencePreviewDrawer
+          open={previewOpen}
+          onClose={() => setPreviewOpen(false)}
+          entity={entity}
+          title={label ? `Referenced ${label}` : undefined}
+          fullPageUrl={fullPageUrl}
+          entryId={entity === 'section' ? resolvedUrl?.entryId : undefined}
+          path={entity === 'section' ? resolvedUrl?.path || '' : undefined}
+        >
+          {quantityPreview}
+        </ReferencePreviewDrawer>
+      )}
     </>
   )
 }

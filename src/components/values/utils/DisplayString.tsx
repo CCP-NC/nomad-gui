@@ -1,5 +1,5 @@
 import {Box, Tooltip, Typography, TypographyProps} from '@mui/material'
-import {useCallback, useLayoutEffect, useRef, useState} from 'react'
+import {useLayoutEffect, useRef, useState} from 'react'
 import {useResizeDetector} from 'react-resize-detector'
 
 export type DisplayStringProps = {
@@ -27,6 +27,13 @@ export type DisplayStringProps = {
    * the component is overflowing.
    */
   tooltip?: string
+
+  /**
+   * The optional start adornment renders in front of the string. It is
+   * used to mark the kind of value that is displayed, e.g. the entity
+   * that a reference is pointing to.
+   */
+  startAdornment?: React.ReactNode
 
   /**
    * The optional end adornment renders at the end of the string.
@@ -69,6 +76,7 @@ export default function DisplayString({
   placeholder = <i>unavailable</i>,
   tooltip,
   sx = {},
+  startAdornment,
   endAdornment,
   endAdornmentPlacement = 'edge',
   children,
@@ -80,7 +88,7 @@ export default function DisplayString({
 
   const [isOverflowing, setIsOverflowing] = useState(false)
 
-  const updateOverflow = useCallback(() => {
+  useLayoutEffect(() => {
     const el = typographyRef.current
     if (!el) return
     // Keep a small tolerance for sub-pixel rounding differences. In
@@ -90,11 +98,7 @@ export default function DisplayString({
       el.scrollWidth - el.clientWidth > 1 ||
         el.scrollHeight - el.clientHeight > 1,
     )
-  }, [])
-
-  useLayoutEffect(() => {
-    updateOverflow()
-  }, [width, children, endAdornment, ellipsis, updateOverflow])
+  }, [width, children, startAdornment, endAdornment, ellipsis])
 
   const showPlaceholder = children === '' || children === undefined
   const tooltipTitle = tooltip || (isOverflowing ? children : '')
@@ -112,6 +116,18 @@ export default function DisplayString({
         ...sx,
       }}
     >
+      {startAdornment && (
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'row',
+            flexWrap: 'nowrap',
+            alignItems: 'center',
+          }}
+        >
+          {startAdornment}
+        </Box>
+      )}
       <Tooltip title={tooltipTitle}>
         <Typography
           ref={typographyRef}

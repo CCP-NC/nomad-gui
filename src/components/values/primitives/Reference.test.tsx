@@ -31,6 +31,14 @@ vi.mock('../../project/SelectFileFromProjectDialog', () => {
     default: () => <div>SelectFileFromProjectDialog</div>,
   }
 })
+vi.mock('./ReferencePreviewDrawer', () => ({
+  ReferenceEntityIcon: () => null,
+  // Exposes the resolved `fullPageUrl` so the "Open full page" target can be
+  // asserted without opening the drawer or hitting the graph api.
+  default: ({fullPageUrl}: {fullPageUrl?: string}) => (
+    <div data-testid='preview-full-page-url'>{fullPageUrl}</div>
+  ),
+}))
 vi.mock('./ReferenceSelectDialog', () => ({
   default: ({onSelect}: {onSelect: (path: string) => void}) => (
     <button
@@ -252,6 +260,47 @@ describe('Reference', () => {
     ).resolves.toBeUndefined()
   })
 
+  it('links a quantity reference to its containing section', async () => {
+    // Quantities have no page of their own, so "Open full page" must drop the
+    // trailing quantity segment and point at the section that contains it.
+    renderReference(
+      <Reference
+        value='#/data/value'
+        initialPath={initialPath}
+        selectOptions={
+          {
+            entity: 'quantity',
+            quantityDefinition: '/definitions/Data/quantities/0',
+          } as QuantitySelectOptions
+        }
+      />,
+      graphApi as never,
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTestId('preview-full-page-url').textContent).toBe(
+        '/projects/CurrentUpload/entries/CurrentEntry/archive/data',
+      )
+    })
+  })
+
+  it('links a section reference to its own full page', async () => {
+    renderReference(
+      <Reference
+        value='#/data/value'
+        initialPath={initialPath}
+        selectOptions={{entity: 'section'} as SectionSelectOptions}
+      />,
+      graphApi as never,
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTestId('preview-full-page-url').textContent).toBe(
+        '/projects/CurrentUpload/entries/CurrentEntry/archive/data/value',
+      )
+    })
+  })
+
   it('stores selected paths as relative references', async () => {
     const handleChange = vi.fn()
     const handleError = vi.fn()
@@ -307,7 +356,7 @@ describe('Reference', () => {
       graphApi as never,
     )
 
-    fireEvent.click(screen.getByTitle('Select section'))
+    fireEvent.click(screen.getByRole('button', {name: 'Select section'}))
     fireEvent.click(screen.getByTitle('Pick section'))
 
     await waitFor(() => {
@@ -382,7 +431,9 @@ describe('Reference', () => {
       </QueryClientProvider>,
     )
 
-    fireEvent.click(screen.getByTitle('Create and assign a new reference'))
+    fireEvent.click(
+      screen.getByRole('button', {name: 'Create and assign a new reference'}),
+    )
     await screen.findByRole('dialog', {name: /Create new reference/})
     fireEvent.change(screen.getByLabelText('Name'), {
       target: {value: 'created-reference'},
@@ -457,7 +508,9 @@ describe('Reference', () => {
       </QueryClientProvider>,
     )
 
-    fireEvent.click(screen.getByTitle('Create and assign a new reference'))
+    fireEvent.click(
+      screen.getByRole('button', {name: 'Create and assign a new reference'}),
+    )
     await screen.findByRole('dialog', {name: /Create new reference/})
 
     await userEvent.click(screen.getByRole('combobox', {name: 'Target upload'}))
@@ -526,7 +579,9 @@ describe('Reference', () => {
       </QueryClientProvider>,
     )
 
-    fireEvent.click(screen.getByTitle('Create and assign a new reference'))
+    fireEvent.click(
+      screen.getByRole('button', {name: 'Create and assign a new reference'}),
+    )
     await screen.findByRole('dialog', {name: /Create new reference/})
     await userEvent.click(screen.getByRole('combobox', {name: 'Target upload'}))
 
@@ -592,7 +647,9 @@ describe('Reference', () => {
       </QueryClientProvider>,
     )
 
-    fireEvent.click(screen.getByTitle('Create and assign a new reference'))
+    fireEvent.click(
+      screen.getByRole('button', {name: 'Create and assign a new reference'}),
+    )
     await screen.findByRole('dialog', {name: /Create new reference/})
     await userEvent.click(
       screen.getByRole('combobox', {name: 'Inheriting classes'}),
