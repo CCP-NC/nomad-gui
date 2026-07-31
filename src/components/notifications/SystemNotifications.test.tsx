@@ -40,9 +40,7 @@ describe('SystemNotifications', () => {
 
   it('does not render close buttons when onMarkAsSeen is omitted', () => {
     render(<SystemNotifications notifications={notifications} />)
-    expect(
-      screen.queryAllByRole('button', {name: /close/i}),
-    ).toHaveLength(0)
+    expect(screen.queryAllByRole('button', {name: /close/i})).toHaveLength(0)
   })
 
   it('invokes onMarkAsSeen with the notification id when its close button is clicked', () => {

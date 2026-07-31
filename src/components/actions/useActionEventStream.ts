@@ -1,6 +1,7 @@
 import {useEffect, useMemo, useRef, useState} from 'react'
 
 import useApi from '../../api/useApi'
+import {consumeSseEventStream} from '../../utils/sse'
 
 const RECONNECT_DELAY_MS = 1000
 
@@ -31,12 +32,6 @@ export type ActionStreamRecord = {
   id?: string
   offset?: number
   event: ActionStreamEvent
-}
-
-type ActionStreamSseMessage = {
-  id?: string
-  event?: string
-  data: string
 }
 
 function normalizeActionStreamEvent(value: unknown): ActionStreamEvent | null {
@@ -77,74 +72,6 @@ function normalizeActionStreamEvent(value: unknown): ActionStreamEvent | null {
         ? (event.data as Record<string, unknown>)
         : {},
     terminal: Boolean(event.terminal),
-  }
-}
-
-function parseSseEvent(block: string): ActionStreamSseMessage | null {
-  if (!block.trim()) return null
-
-  let id: string | undefined
-  let event: string | undefined
-  const dataLines: string[] = []
-
-  for (const rawLine of block.split('\n')) {
-    if (!rawLine || rawLine.startsWith(':')) continue
-
-    const separatorIndex = rawLine.indexOf(':')
-    const field =
-      separatorIndex === -1 ? rawLine : rawLine.slice(0, separatorIndex)
-    const rawValue =
-      separatorIndex === -1 ? '' : rawLine.slice(separatorIndex + 1)
-    const value = rawValue.startsWith(' ') ? rawValue.slice(1) : rawValue
-
-    if (field === 'id') {
-      id = value
-      continue
-    }
-    if (field === 'event') {
-      event = value
-      continue
-    }
-    if (field === 'data') {
-      dataLines.push(value)
-    }
-  }
-
-  return dataLines.length > 0 ? {id, event, data: dataLines.join('\n')} : null
-}
-
-async function consumeEventStream(
-  body: ReadableStream<Uint8Array>,
-  onMessage: (message: ActionStreamSseMessage) => void,
-) {
-  const reader = body.getReader()
-  const decoder = new TextDecoder()
-  let buffer = ''
-
-  while (true) {
-    const {done, value} = await reader.read()
-    buffer += decoder.decode(value ?? new Uint8Array(), {stream: !done})
-    const normalized = buffer.replace(/\r\n/g, '\n')
-    const chunks = normalized.split('\n\n')
-
-    buffer = chunks.pop() ?? ''
-
-    for (const chunk of chunks) {
-      const message = parseSseEvent(chunk)
-      if (message) {
-        onMessage(message)
-      }
-    }
-
-    if (done) {
-      if (buffer.trim()) {
-        const message = parseSseEvent(buffer)
-        if (message) {
-          onMessage(message)
-        }
-      }
-      break
-    }
   }
 }
 
@@ -226,7 +153,7 @@ export function useActionEventStream(instanceId: string, enabled: boolean) {
           setStatus('live')
           setError(null)
 
-          await consumeEventStream(response.body, (message) => {
+          await consumeSseEventStream(response.body, (message) => {
             if (cancelled) return
 
             const event = normalizeActionStreamEvent(JSON.parse(message.data))

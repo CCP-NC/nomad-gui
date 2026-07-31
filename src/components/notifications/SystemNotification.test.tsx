@@ -32,20 +32,22 @@ describe('SystemNotification', () => {
     'applies %s severity to the alert',
     (severity) => {
       render(
-        <SystemNotification
-          notification={{...baseNotification, severity}}
-        />,
+        <SystemNotification notification={{...baseNotification, severity}} />,
       )
       const alert = screen.getByRole('alert')
       expect(alert.className).toMatch(
-        new RegExp(`MuiAlert-filled${severity[0].toUpperCase()}${severity.slice(1)}`),
+        new RegExp(
+          `MuiAlert-filled${severity[0].toUpperCase()}${severity.slice(1)}`,
+        ),
       )
     },
   )
 
   it('does not render a close button when onClose is omitted', () => {
     render(<SystemNotification notification={baseNotification} />)
-    expect(screen.queryByRole('button', {name: /close/i})).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', {name: /close/i}),
+    ).not.toBeInTheDocument()
   })
 
   it('renders a close button and invokes onClose when clicked', () => {

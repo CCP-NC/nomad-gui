@@ -25,6 +25,13 @@ describe('NotificationsMenu', () => {
   })
 
   it('opens the popover with the user tab selected by default', () => {
+    vi.spyOn(userNotificationsHook, 'useUserNotifications').mockReturnValue({
+      notifications: {items: [], isLoading: false, isError: false},
+      allNotifications: {items: [], isLoading: false, isError: false},
+      seenIds: [],
+      markAsSeen: vi.fn(),
+    })
+
     renderWithStorage(<NotificationsMenu />)
     act(() => fireEvent.click(screen.getByRole('button')))
 

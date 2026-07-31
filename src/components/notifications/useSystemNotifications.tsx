@@ -1,15 +1,15 @@
 import {Link} from '@mui/material'
-import {useCallback, useMemo} from 'react'
 
 import config from '../../config'
 import {useLocalStorage} from '../localStorage/useLocalStorage'
 import {SystemNotificationItem} from './SystemNotification'
+import {useNotifications} from './useNotifications'
 
 const termsOfServiceURL = config?.oasis?.terms_of_service_url
 
 /**
- * Hard-coded list of system-wide notifications. Append new entries here to
- * broadcast a message to every user until they dismiss it.
+ * Transitional client-side fallback for system-wide notifications. Keep this
+ * list only until system notifications are supplied by the notification API.
  */
 export const systemNotifications: SystemNotificationItem[] = [
   {
@@ -58,29 +58,43 @@ export function useSystemNotifications(): {
   seenIds: string[]
   markAsSeen: (id: string) => void
 } {
+  const {notifications: serverNotifications} = useNotifications()
   const [seen, setSeen] = useLocalStorage<string[]>('system_notifications.seen')
 
-  const seenIds = useMemo(() => seen ?? [], [seen])
+  const seenIds = seen ?? []
 
-  const notifications = useMemo(
-    () => systemNotifications.filter((n) => !seenIds.includes(n.id)),
-    [seenIds],
-  )
+  const apiSystemNotifications = serverNotifications.flatMap((notification) => {
+    const {severity, message} = notification.data
+    if (
+      notification.source !== 'system' ||
+      (severity !== 'error' &&
+        severity !== 'info' &&
+        severity !== 'success' &&
+        severity !== 'warning') ||
+      typeof message !== 'string'
+    ) {
+      return []
+    }
+    return [{id: notification.id, severity, message}]
+  }) as SystemNotificationItem[]
 
-  const markAsSeen = useCallback(
-    (id: string) => {
-      setSeen((prev) => {
-        const arr = prev ?? []
-        if (arr.includes(id)) return arr
-        return [...arr, id]
-      })
-    },
-    [setSeen],
-  )
+  const allNotifications = apiSystemNotifications.length
+    ? [...systemNotifications, ...apiSystemNotifications]
+    : systemNotifications
+
+  const notifications = allNotifications.filter((n) => !seenIds.includes(n.id))
+
+  const markAsSeen = (id: string) => {
+    setSeen((prev) => {
+      const arr = prev ?? []
+      if (arr.includes(id)) return arr
+      return [...arr, id]
+    })
+  }
 
   return {
     notifications,
-    allNotifications: systemNotifications,
+    allNotifications,
     seenIds,
     markAsSeen,
   }

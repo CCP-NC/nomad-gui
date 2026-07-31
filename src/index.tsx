@@ -12,6 +12,7 @@ import {ApiProvider} from './api/ApiProvider'
 import {queryClient} from './api/queryClient'
 import DevTools from './components/devTools/DevTools'
 import {LocalStorageProvider} from './components/localStorage/LocalStorageProvider'
+import {NotificationsProvider} from './components/notifications/useNotifications'
 import Router from './components/routing/Router'
 import SnackBar from './components/snackbar/Snackbar'
 import SnackbarProvider from './components/snackbar/SnackbarProvider'
@@ -39,16 +40,18 @@ root.render(
                 <Theme>
                   <SnackbarProvider>
                     <ApiProvider>
-                      <UnitProvider>
-                        <TourProvider>
-                          <DevTools enabled>
-                            <NorthToolsProvider>
-                              <Router />
-                              <SnackBar />
-                            </NorthToolsProvider>
-                          </DevTools>
-                        </TourProvider>
-                      </UnitProvider>
+                      <NotificationsProvider>
+                        <UnitProvider>
+                          <TourProvider>
+                            <DevTools enabled>
+                              <NorthToolsProvider>
+                                <Router />
+                                <SnackBar />
+                              </NorthToolsProvider>
+                            </DevTools>
+                          </TourProvider>
+                        </UnitProvider>
+                      </NotificationsProvider>
                     </ApiProvider>
                   </SnackbarProvider>
                 </Theme>

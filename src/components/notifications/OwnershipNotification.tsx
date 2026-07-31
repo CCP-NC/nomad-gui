@@ -2,12 +2,58 @@ import {Box, Typography} from '@mui/material'
 import {Link} from '@tanstack/react-router'
 
 import DisplayString from '../values/utils/DisplayString'
+import {UserNotification} from './UserNotifications'
+import {ServerNotification} from './useNotificationStream'
 
 type OwnershipNotificationProps = {
   resourceType: 'upload' | 'group'
   resourceId: string
   resourceName?: string
   event: 'request' | 'refused'
+}
+
+type OwnershipServerNotification = ServerNotification & {
+  data: {
+    event: 'request' | 'refused'
+    resource_type: 'upload' | 'group'
+    resource_id: string
+    resource_name: string
+  }
+}
+
+/**
+ * Converts a server-side ownership transfer notification to its UI model.
+ * Returns undefined for notifications this renderer does not support.
+ */
+export function toOwnershipUserNotification(
+  notification: ServerNotification,
+): UserNotification | undefined {
+  const {event, resource_type, resource_id} = notification.data
+  if (
+    (resource_type !== 'upload' && resource_type !== 'group') ||
+    (event !== 'request' && event !== 'refused') ||
+    typeof resource_id !== 'string'
+  ) {
+    return undefined
+  }
+
+  const ownership = notification as OwnershipServerNotification
+
+  return {
+    id: ownership.id,
+    message: (
+      <OwnershipNotification
+        resourceType={ownership.data.resource_type}
+        resourceId={ownership.data.resource_id}
+        resourceName={
+          typeof ownership.data.resource_name === 'string'
+            ? ownership.data.resource_name
+            : undefined
+        }
+        event={ownership.data.event}
+      />
+    ),
+  }
 }
 
 export function OwnershipNotification({
@@ -38,23 +84,21 @@ export function OwnershipNotification({
           <>
             You have been offered ownership of {resourceLabel}{' '}
             <Box component='span' sx={{whiteSpace: 'nowrap'}}>
-              {resourceType === 'group' ? (
-                <Link
-                  to='/groups/$groupId'
-                  params={{groupId: resourceId}}
-                  style={{fontWeight: 600}}
-                >
-                  {truncatedLabel}
-                </Link>
-              ) : (
-                <Link
-                  to='/projects/$projectId'
-                  params={{projectId: resourceId}}
-                  style={{fontWeight: 600}}
-                >
-                  {truncatedLabel}
-                </Link>
-              )}
+              <Link
+                to={
+                  resourceType === 'group'
+                    ? '/groups/$groupId'
+                    : '/projects/$projectId'
+                }
+                params={
+                  resourceType === 'group'
+                    ? {groupId: resourceId}
+                    : {projectId: resourceId}
+                }
+                style={{fontWeight: 600}}
+              >
+                {truncatedLabel}
+              </Link>
               .
             </Box>
           </>
@@ -62,23 +106,21 @@ export function OwnershipNotification({
           <>
             Ownership transfer for {resourceLabel}{' '}
             <Box component='span' sx={{whiteSpace: 'nowrap'}}>
-              {resourceType === 'group' ? (
-                <Link
-                  to='/groups/$groupId'
-                  params={{groupId: resourceId}}
-                  style={{fontWeight: 600}}
-                >
-                  {truncatedLabel}
-                </Link>
-              ) : (
-                <Link
-                  to='/projects/$projectId'
-                  params={{projectId: resourceId}}
-                  style={{fontWeight: 600}}
-                >
-                  {truncatedLabel}
-                </Link>
-              )}
+              <Link
+                to={
+                  resourceType === 'group'
+                    ? '/groups/$groupId'
+                    : '/projects/$projectId'
+                }
+                params={
+                  resourceType === 'group'
+                    ? {groupId: resourceId}
+                    : {projectId: resourceId}
+                }
+                style={{fontWeight: 600}}
+              >
+                {truncatedLabel}
+              </Link>
               .
             </Box>{' '}
             was refused.
