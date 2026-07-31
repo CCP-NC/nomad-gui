@@ -1152,6 +1152,30 @@ describe('useFileUpload', () => {
       },
     )
 
+    it('accepts a normal picker file without relative path metadata', async () => {
+      const file = new File(['content'], 'a.txt')
+      mockPut.mockResolvedValue({})
+
+      const mutation = useFileUpload(
+        'upload-1',
+      ) as unknown as FileUploadMutationTestShape
+
+      await expect(
+        mutation.mutationFn({targetPath: '', files: [file]}),
+      ).resolves.toEqual({})
+
+      expect(mockPut).toHaveBeenCalledWith(
+        'uploads/upload-1/raw/',
+        expect.any(FormData),
+        {onUploadProgress: undefined},
+        {
+          auto_decompress: undefined,
+          overwrite_if_exists: undefined,
+          trigger_processing: undefined,
+        },
+      )
+    })
+
     it('appends all files to FormData', async () => {
       const fileA = makeTestFile('a.txt')
       const fileB = makeTestFile('b.txt')

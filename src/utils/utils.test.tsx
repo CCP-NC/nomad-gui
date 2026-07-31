@@ -93,6 +93,14 @@ describe('approxInteger', () => {
   })
 })
 
+describe('getRelativePath', () => {
+  it('uses the filename for a normal picker file without relative path metadata', () => {
+    expect(getRelativePath(new File(['content'], 'example.txt'))).toBe(
+      'example.txt',
+    )
+  })
+})
+
 describe('getAbsoluteUrl', () => {
   it('builds an http url with the port', () => {
     expect(

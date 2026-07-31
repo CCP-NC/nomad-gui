@@ -466,7 +466,7 @@ export default function ProjectFilesTable({
         onCancel={() => setRowsToDelete([])}
       />
       <DropZone
-        rootProps={getRootProps()}
+        rootProps={getRootProps({id: 'project-files-dropzone'})}
         inputProps={getInputProps()}
         isDragActive={isDragActive}
       >
