@@ -157,8 +157,12 @@ const Topology: React.FC<TopologyProps> = memo(
     const description = topologyMap?.[selected]?.description
 
     const handleToggle = useCallback(
-      (event: React.SyntheticEvent, itemId: string, isExpanded: boolean) => {
-        event.stopPropagation() // Prevent expansion from triggering selection as well
+      (
+        event: React.SyntheticEvent | null,
+        itemId: string,
+        isExpanded: boolean,
+      ) => {
+        event?.stopPropagation() // Prevent expansion from triggering selection as well
         setExpanded((old) =>
           isExpanded ? [...old, itemId] : old.filter((id) => id !== itemId),
         )
@@ -167,7 +171,11 @@ const Topology: React.FC<TopologyProps> = memo(
     )
 
     const handleSelect = useCallback(
-      (event: React.SyntheticEvent, itemId: string, isSelected: boolean) => {
+      (
+        event: React.SyntheticEvent | null,
+        itemId: string,
+        isSelected: boolean,
+      ) => {
         if (isSelected) {
           onSelect(itemId)
         }

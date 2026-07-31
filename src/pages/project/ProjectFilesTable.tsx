@@ -21,6 +21,7 @@ import {
   CloudDownloadIcon,
   DeleteIcon,
   EditIcon,
+  MoveFileIcon,
   ParentDirectoryIcon,
 } from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
@@ -40,9 +41,9 @@ import {DirectoryResponseWithName, FileResponseWithName} from './ProjectFiles'
 import ProjectFilesDeleteDialog, {
   ProjectFileRow,
 } from './ProjectFilesDeleteDialog'
+import ProjectFilesMoveFileDialog from './ProjectFilesMoveFileDialog'
 import {DirectoryOrFileIcon} from './ProjectFilesNav'
 import ProjectFilesRenameFile from './ProjectFilesRenameFile'
-import ProjectFilesSelectDialog from './ProjectFilesSelectDialog'
 
 type ProjectFilesTableProps = {
   projectId: string
@@ -50,26 +51,6 @@ type ProjectFilesTableProps = {
   navigatePath?: (path: string) => string
   data: DirectoryResponse | FileResponse
   onDeleted?: () => void
-}
-
-function MoveAction() {
-  const [, setOpen] = useState(false)
-  const handleSelect = useCallback(() => setOpen(true), [setOpen])
-  return (
-    <>
-      <ProjectFilesSelectDialog
-        component={MenuItem}
-        title='Move'
-        description='Select the directory where you want to move the file(s).'
-        selectButtonLabel='Move'
-        onSelect={handleSelect}
-        key='move'
-      >
-        <ListItemIcon></ListItemIcon>
-        <ListItemText>Move</ListItemText>
-      </ProjectFilesSelectDialog>
-    </>
-  )
 }
 
 /**
@@ -116,6 +97,7 @@ export default function ProjectFilesTable({
   })
   const [rowsToDelete, setRowsToDelete] = useState<ProjectFileRow[]>([])
   const [rowToRename, setRowToRename] = useState<ProjectFileRow | null>(null)
+  const [rowToMove, setRowToMove] = useState<ProjectFileRow | null>(null)
   const [isLoading] = useIsApiLoading()
   const parentPath =
     path.length > 0
@@ -333,7 +315,14 @@ export default function ProjectFilesTable({
           </ListItemIcon>
           <ListItemText>Rename</ListItemText>
         </MenuItem>,
-        <MoveAction key='move' />,
+        row.m_is === 'File' && (
+          <MenuItem key='move' onClick={() => setRowToMove(row)}>
+            <ListItemIcon>
+              <MoveFileIcon fontSize='small' />
+            </ListItemIcon>
+            <ListItemText>Move</ListItemText>
+          </MenuItem>
+        ),
         <MenuItem key='delete' onClick={() => setRowsToDelete([row])}>
           <ListItemIcon>
             <DeleteIcon fontSize='small' />
@@ -436,6 +425,14 @@ export default function ProjectFilesTable({
           rowToRename={rowToRename}
           onClose={() => setRowToRename(null)}
           onCancel={() => setRowToRename(null)}
+          uploadId={projectId as string}
+        />
+      )}
+      {rowToMove && (
+        <ProjectFilesMoveFileDialog
+          rowToMove={rowToMove}
+          onClose={() => setRowToMove(null)}
+          onCancel={() => setRowToMove(null)}
           uploadId={projectId as string}
         />
       )}

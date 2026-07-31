@@ -1,4 +1,3 @@
-import {TreeViewBaseItem} from '@mui/x-tree-view'
 import {Dispatch, SetStateAction, createContext} from 'react'
 
 import {
@@ -9,15 +8,16 @@ import {
 import {PaginationType} from './CustomPagination'
 
 type NodeType = FileResponse | DirectoryResponse
-type FileTreeItem = TreeViewBaseItem<{
+type FileTreeItem = {
   m_is: NodeType['m_is']
   href: string
   id: string
   label: string
   isEmpty?: boolean // Will be set to true when we try to fetch a folder content and it is empty
   pagination?: PaginationType
-}>
-type FileTreeMode = 'navigation' | 'single-file-select'
+  children?: FileTreeItem[]
+}
+type FileTreeMode = 'navigation' | 'single-file-select' | 'single-folder-select'
 type FileTreeSelectedFile = string | null
 type TreeContextType = {
   setExpandedItems: Dispatch<SetStateAction<string[]>>
@@ -39,8 +39,11 @@ type TreeContextType = {
   mode: FileTreeMode
   selectedFile: FileTreeSelectedFile
   setSelectedFile: Dispatch<SetStateAction<FileTreeSelectedFile>>
+  selectedFolder: FileTreeSelectedFile
+  setSelectedFolder: Dispatch<SetStateAction<FileTreeSelectedFile>>
+  path: string
 }
 // Create a context with a default value
 const TreeContext = createContext<TreeContextType | null>(null)
 export default TreeContext
-export type {NodeType, FileTreeItem, FileTreeMode, FileTreeSelectedFile}
+export type {FileTreeItem, FileTreeMode, FileTreeSelectedFile, NodeType}

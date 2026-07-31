@@ -800,6 +800,43 @@ export function useRenameFile(projectId: string) {
     },
   })
 }
+export function useMoveFile(projectId: string) {
+  const api = useApi()
+  const queryClient = useQueryClient()
+  const {showSnackbar, showError} = useSnackbar()
+
+  return useMutation({
+    mutationFn: async ({
+      filePath,
+      targetFolder,
+      afterSuccess,
+    }: {
+      filePath: string
+      targetFolder: string
+      afterSuccess: () => void
+    }) => {
+      try {
+        await api?.put(
+          `/uploads/${projectId}/raw/${targetFolder === '/' ? '' : targetFolder}`,
+          undefined,
+          undefined,
+          {
+            copy_or_move: 'move',
+            copy_or_move_source_path: filePath,
+            file_name: filePath.split('/').pop() as string,
+          },
+        )
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.project.detail(projectId),
+        })
+        showSnackbar('File moved successfully', {variant: 'success'})
+        afterSuccess()
+      } catch (error) {
+        showError(error)
+      }
+    },
+  })
+}
 
 type CreateProjectParams = {
   /**

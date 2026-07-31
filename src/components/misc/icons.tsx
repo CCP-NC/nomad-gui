@@ -48,6 +48,7 @@ import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined'
 import DoneIcon from '@mui/icons-material/Done'
 import DownloadIcon from '@mui/icons-material/Download'
 import DragHandleIcon from '@mui/icons-material/DragIndicator'
+import DriveFileMoveIcon from '@mui/icons-material/DriveFileMove'
 import DriveFolderUploadIcon from '@mui/icons-material/DriveFolderUpload'
 import EditIcon from '@mui/icons-material/Edit'
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
@@ -59,6 +60,7 @@ import FileUploadOutlinedIcon from '@mui/icons-material/FileUploadOutlined'
 import FilterListIcon from '@mui/icons-material/FilterList'
 import FirstPageIcon from '@mui/icons-material/FirstPage'
 import FolderIcon from '@mui/icons-material/Folder'
+import FolderIconOutlined from '@mui/icons-material/FolderOutlined'
 import FormatAlignCenterIcon from '@mui/icons-material/FormatAlignCenter'
 import FormatAlignJustifyIcon from '@mui/icons-material/FormatAlignJustify'
 import FormatAlignLeftIcon from '@mui/icons-material/FormatAlignLeft'
@@ -171,6 +173,7 @@ const CloseIcon = ClearIcon
 const CopyIcon = FileCopyIcon
 const DevIcon = CodeIcon
 const DirectoryIcon = FolderIcon
+const DirectoryIconOutlined = FolderIconOutlined
 const DocumentationIcon = ArticleIcon
 const EditColumnsIcon = ViewColumnIcon
 const ExploreIcon = SearchIcon
@@ -214,6 +217,7 @@ const ViewIcon = VisibilityIcon
 const NotVisibleIcon = VisibilityOffIcon
 const VisibleIcon = VisibilityIcon
 const WebIcon = WebAssetIcon
+const MoveFileIcon = DriveFileMoveIcon
 
 // Custom icons (sorted)
 function ApiIcon(props: SvgIconProps) {
@@ -270,6 +274,7 @@ export {
   DescriptionOutlinedIcon,
   DevIcon,
   DirectoryIcon,
+  DirectoryIconOutlined,
   DocumentationIcon,
   DoneIcon,
   DownloadIcon,
@@ -400,4 +405,5 @@ export {
   VisibleIcon,
   WarningIcon,
   WebIcon,
+  MoveFileIcon,
 }

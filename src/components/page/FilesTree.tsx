@@ -1,4 +1,5 @@
 import {
+  Chip,
   CircularProgress,
   Collapse,
   IconButton,
@@ -8,20 +9,22 @@ import {
 import {Box, useTheme} from '@mui/system'
 import {
   RichTreeView,
-  TreeItem2Content,
-  TreeItem2DragAndDropOverlay,
-  TreeItem2GroupTransition,
-  TreeItem2Props,
-  TreeItem2Provider,
-  TreeItem2Root,
   TreeViewCollapseIcon,
   TreeViewExpandIcon,
-  useTreeItem2,
 } from '@mui/x-tree-view'
+import {
+  TreeItemContent,
+  TreeItemGroupTransition,
+  TreeItemProps,
+  TreeItemRoot,
+} from '@mui/x-tree-view/TreeItem'
+import {TreeItemDragAndDropOverlay} from '@mui/x-tree-view/TreeItemDragAndDropOverlay'
+import {TreeItemProvider} from '@mui/x-tree-view/TreeItemProvider'
+import {useTreeItem} from '@mui/x-tree-view/useTreeItem'
 import {Link} from '@tanstack/react-router'
 import React, {forwardRef, useCallback, useState} from 'react'
 
-import {DirectoryIcon, FileIcon, FileTreeIcon} from '../misc/icons'
+import {DirectoryIconOutlined, FileIcon, FileTreeIcon} from '../misc/icons'
 import Pagination, {PaginationType} from './CustomPagination'
 import {FileTreeItem} from './FilesTreeContext'
 import PageDrawer from './PageDrawer'
@@ -40,9 +43,14 @@ const TreeItemLabel = forwardRef<
 ) {
   'use no memo'
 
-  const {href, m_is, label} = item
-  const {mode, setSelectedFile} = useFilesTree()
-  const icon = m_is == 'File' ? <FileIcon /> : <DirectoryIcon />
+  const {href, m_is, label, id} = item
+  const {mode, setSelectedFile, setSelectedFolder, path} = useFilesTree()
+  const icon =
+    m_is == 'File' ? (
+      <FileIcon sx={{fontSize: 16}} />
+    ) : (
+      <DirectoryIconOutlined sx={{fontSize: 16}} />
+    )
 
   const content = (
     <Box
@@ -63,7 +71,14 @@ const TreeItemLabel = forwardRef<
                 await handleExpandleToogle?.()
               }
             }
-          : undefined
+          : mode === 'single-folder-select'
+            ? async () => {
+                if (m_is === 'Directory') {
+                  setSelectedFolder(item.id)
+                  await handleExpandleToogle?.()
+                }
+              }
+            : undefined
       }
     >
       {icon && (
@@ -79,9 +94,19 @@ const TreeItemLabel = forwardRef<
           {icon}
         </Box>
       )}
-      <Box component='span' sx={{flexGrow: 1}}>
-        {label}
+      <Box component='span' sx={{flexGrow: 1, fontSize: 14}}>
+        {label === '/' ? '/ (root)' : label}
       </Box>
+      {mode === 'single-folder-select' &&
+        (path.split('/').slice(0, -1).join('/') === id ||
+          // items that exist in folder does not include a "/" in the path
+          (!path.includes('/') && id === '/')) && (
+          <Chip
+            label={'current location'}
+            size='small'
+            sx={{borderRadius: 1, color: 'text.secondary'}}
+          />
+        )}
     </Box>
   )
 
@@ -96,6 +121,7 @@ const TreeItemLabel = forwardRef<
           color: 'inherit',
           display: 'block',
           width: '100%',
+          paddingLeft: 0,
         }}
         onClick={(e: React.MouseEvent) => {
           e.stopPropagation()
@@ -111,7 +137,7 @@ const TreeItemLabel = forwardRef<
 })
 
 export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
-  {id, itemId, label, disabled, children}: TreeItem2Props,
+  {id, itemId, label, disabled, children}: TreeItemProps,
   ref: React.Ref<HTMLLIElement>,
 ) {
   'use no memo'
@@ -123,13 +149,18 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
     getDragAndDropOverlayProps,
     status,
     publicAPI,
-  } = useTreeItem2({id, itemId, children, label, disabled, rootRef: ref})
+  } = useTreeItem({id, itemId, children, label, disabled, rootRef: ref})
   const item: FileTreeItem = publicAPI.getItem(itemId)
   const nestedLevel = item.id.split('/').filter(Boolean).length
 
   const [isLoading, setIsLoading] = useState<boolean>(false)
-  const {setExpandedItems, loadFolderChildren, isDrawerMode, setIsTreeOpen} =
-    useFilesTree()
+  const {
+    setExpandedItems,
+    loadFolderChildren,
+    isDrawerMode,
+    setIsTreeOpen,
+    mode,
+  } = useFilesTree()
   const theme = useTheme()
 
   const loadChildrenDataIntoTheTreeIfNeeded = useCallback(
@@ -155,14 +186,42 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
   }, [loadChildrenDataIntoTheTreeIfNeeded, item, setExpandedItems])
 
   return (
-    <TreeItem2Provider itemId={itemId}>
-      <TreeItem2Root {...getRootProps()}>
-        <TreeItem2Content
-          {...getContentProps({
-            sx: {
-              display: 'flex',
+    <TreeItemProvider itemId={itemId} id={id}>
+      <TreeItemRoot
+        {...getRootProps({
+          sx: {
+            [`&[data-focused], &[data-selected]`]: {
+              borderLeft: `1px solid ${theme.palette.primary}`,
             },
-          })}
+          },
+        })}
+      >
+        <TreeItemContent
+          {...getContentProps(
+            mode === 'single-folder-select' || mode === 'single-file-select'
+              ? {
+                  status: status,
+                  sx: {
+                    [`&[data-focused]`]: {
+                      background: 'transparent',
+                    },
+                    [`&[data-selected]`]: {
+                      borderLeft: `3px solid ${theme.palette.primary.main}`,
+                    },
+                    borderRadius: '0px',
+                    borderTop: `1px solid ${theme.palette.divider}`,
+                    opacity:
+                      item.m_is === 'File' && mode === 'single-folder-select'
+                        ? 0.4
+                        : 1,
+                    cursor:
+                      item.m_is === 'File' && mode === 'single-folder-select'
+                        ? 'not-allowed'
+                        : 'pointer',
+                  },
+                }
+              : undefined,
+          )}
         >
           {(status.expandable || item.m_is == 'Directory') && !item.isEmpty && (
             <>
@@ -181,7 +240,7 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
                     aria-label='collapse item'
                     sx={{width: '20px', height: '20px'}}
                   >
-                    <TreeViewCollapseIcon />
+                    <TreeViewCollapseIcon fontSize='small' />
                   </IconButton>
                 </React.Fragment>
               ) : (
@@ -190,7 +249,7 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
                   aria-label='Expand item'
                   sx={{width: '20px', height: '20px'}}
                 >
-                  <TreeViewExpandIcon />
+                  <TreeViewExpandIcon fontSize='small' />
                 </IconButton>
               )}
             </>
@@ -210,18 +269,22 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
             }
           />
 
-          <TreeItem2DragAndDropOverlay {...getDragAndDropOverlayProps()} />
-        </TreeItem2Content>
+          <TreeItemDragAndDropOverlay {...getDragAndDropOverlayProps()} />
+        </TreeItemContent>
         {children && (
           <>
-            <TreeItem2GroupTransition
-              {...getGroupTransitionProps({
-                sx: {
-                  borderLeft: `1px solid ${theme.palette.divider}`,
-                  marginLeft: '17.3px',
-                  paddingLeft: '9px',
-                },
-              })}
+            <TreeItemGroupTransition
+              {...getGroupTransitionProps(
+                mode === 'single-folder-select' || mode === 'single-file-select'
+                  ? {}
+                  : {
+                      sx: {
+                        borderLeft: `1px solid ${theme.palette.divider}`,
+                        marginLeft: '17px',
+                        paddingLeft: '5px',
+                      },
+                    },
+              )}
             />
             {status.expanded &&
               item.pagination &&
@@ -236,8 +299,8 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
               )}
           </>
         )}
-      </TreeItem2Root>
-    </TreeItem2Provider>
+      </TreeItemRoot>
+    </TreeItemProvider>
   )
 })
 const SIDEBAR_WIDTH = 270
@@ -256,14 +319,10 @@ const FilesTreeInner = ({hideHeader, width = `${SIDEBAR_WIDTH}px`}: Props) => {
     selectedItem,
     rootPagination,
     loadFolderChildren,
+    mode,
   } = useFilesTree()
-  return (
-    <Collapse
-      in={isTreeOpen}
-      orientation='horizontal'
-      collapsedSize={COLLAPSED_SIDEBAR}
-      sx={{height: '100%'}}
-    >
+  const Content = () => {
+    return (
       <Box
         sx={{
           width: width,
@@ -291,9 +350,7 @@ const FilesTreeInner = ({hideHeader, width = `${SIDEBAR_WIDTH}px`}: Props) => {
               zIndex: 1,
             }}
           >
-            <Collapse in={isTreeOpen} unmountOnExit orientation='horizontal'>
-              <Typography variant='h4'>Files</Typography>
-            </Collapse>
+            <Typography variant='h4'>Files</Typography>
             <Tooltip
               title={isTreeOpen ? 'Collapse file tree' : 'Expand file tree'}
             >
@@ -303,53 +360,66 @@ const FilesTreeInner = ({hideHeader, width = `${SIDEBAR_WIDTH}px`}: Props) => {
             </Tooltip>
           </Box>
         )}
-        <Collapse
-          in={isTreeOpen}
-          orientation='horizontal'
-          collapsedSize={0}
-          sx={{width: '100%'}}
+        <Box
+          sx={{
+            width: width,
+            maxWidth: width,
+            overflowX: 'auto',
+            minHeight: 0,
+            overflowY: 'auto',
+            paddingBottom: 0,
+          }}
         >
           <Box
             sx={{
-              width: width,
-              maxWidth: width,
-              overflowX: 'auto',
-              minHeight: 0,
-              overflowY: 'auto',
-              paddingBottom: 2,
+              width:
+                mode === 'single-folder-select' || mode === 'single-file-select'
+                  ? '100%'
+                  : 'fit-content',
+              maxWidth:
+                mode === 'single-folder-select' || mode === 'single-file-select'
+                  ? '100%'
+                  : 'fit-content',
+              minWidth: width,
+              marginTop: 1,
+              display: isTreeOpen ? undefined : 'none',
             }}
           >
-            <Box
-              sx={{
-                maxWidth: 'fit-content',
-                width: 'fit-content',
-                minWidth: width,
-                marginTop: 1,
-                display: isTreeOpen ? undefined : 'none',
+            <RichTreeView
+              items={items}
+              slots={{
+                item: CustomTreeItem2,
               }}
-            >
-              <RichTreeView
-                items={items}
-                slots={{
-                  item: CustomTreeItem2,
-                }}
-                expandedItems={expandedItems}
-                selectedItems={selectedItem}
-              />
-              {rootPagination &&
-                rootPagination.total > (rootPagination.page_size || 0) && (
-                  <Pagination
-                    items={items.length}
-                    nestedLevel={0}
-                    pagination={rootPagination as PaginationType}
-                    loadPage={(page) => loadFolderChildren('', page)}
-                    baseTestId='root'
-                  />
-                )}
-            </Box>
+              expandedItems={expandedItems}
+              selectedItems={selectedItem}
+              itemChildrenIndentation={mode === 'navigation' ? 0 : 23}
+            />
+            {rootPagination &&
+              rootPagination.total > (rootPagination.page_size || 0) && (
+                <Pagination
+                  items={items.length}
+                  nestedLevel={0}
+                  pagination={rootPagination as PaginationType}
+                  loadPage={(page) => loadFolderChildren('', page)}
+                  baseTestId='root'
+                />
+              )}
           </Box>
-        </Collapse>
+        </Box>
       </Box>
+    )
+  }
+  if (mode === 'single-folder-select' || mode === 'single-file-select') {
+    return <Content />
+  }
+  return (
+    <Collapse
+      in={isTreeOpen}
+      orientation='horizontal'
+      collapsedSize={COLLAPSED_SIDEBAR}
+      sx={{height: '100%'}}
+    >
+      <Content />
     </Collapse>
   )
 }

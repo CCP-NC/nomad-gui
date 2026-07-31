@@ -324,8 +324,10 @@ export default function PageTree({
   }, [controlledExpandedItems, defaultExpandedItems, autoExpandedItems])
 
   const handleExpandedItemsChange = useCallback(
-    (event: React.SyntheticEvent, itemIds: string[]) => {
-      onExpandedItemsChange?.(event, itemIds)
+    (event: React.SyntheticEvent | null, itemIds: string[]) => {
+      if (event) {
+        onExpandedItemsChange?.(event, itemIds)
+      }
     },
     [onExpandedItemsChange],
   )

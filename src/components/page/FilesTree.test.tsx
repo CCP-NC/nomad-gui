@@ -1,9 +1,13 @@
+import {ThemeProvider, createTheme} from '@mui/material/styles'
 import {Link} from '@tanstack/react-router'
 import {render, screen, waitFor, within} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import {path} from 'd3'
 import React, {ComponentProps} from 'react'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
+import {renderWithRouter} from '../../utils/test.helper'
+import {lightTheme} from '../theme/themeOptions'
 import {PaginationType} from './CustomPagination'
 import FilesTree from './FilesTree'
 import TreeContext, {
@@ -11,6 +15,10 @@ import TreeContext, {
   FileTreeMode,
   FileTreeSelectedFile,
 } from './FilesTreeContext'
+
+const theme = createTheme(lightTheme, {
+  transitions: {create: () => 'none'},
+})
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({children, to, onClick, ...rest}: ComponentProps<typeof Link>) => (
@@ -60,6 +68,8 @@ interface ContextOverrides {
   mode?: FileTreeMode
   selectedFile?: FileTreeSelectedFile
   setSelectedFile?: ReturnType<typeof vi.fn>
+  selectedFolder?: string | null
+  setSelectedFolder?: ReturnType<typeof vi.fn>
 }
 
 type TreeContextProps = ComponentProps<typeof TreeContext.Provider>['value']
@@ -88,12 +98,17 @@ function renderWithContext(overrides: ContextOverrides = {}) {
     mode: overrides.mode ?? 'navigation',
     selectedFile: overrides.selectedFile ?? null,
     setSelectedFile,
+    selectedFolder: overrides.selectedFolder ?? null,
+    setSelectedFolder: overrides.setSelectedFolder ?? vi.fn(),
+    path: '/',
   }
 
   const result = render(
-    <TreeContext.Provider value={contextValue as TreeContextProps}>
-      <FilesTree />
-    </TreeContext.Provider>,
+    <ThemeProvider theme={theme}>
+      <TreeContext.Provider value={contextValue as TreeContextProps}>
+        <FilesTree />
+      </TreeContext.Provider>
+    </ThemeProvider>,
   )
 
   return {
@@ -182,6 +197,9 @@ describe('FilesTree', () => {
             mode: 'navigation',
             selectedFile: null,
             setSelectedFile: vi.fn(),
+            selectedFolder: null,
+            setSelectedFolder: vi.fn(),
+            path: '/',
           }}
         >
           <FilesTree />
@@ -508,11 +526,11 @@ describe('FilesTree', () => {
       expect(screen.getByText('a.txt')).toBeInTheDocument()
       expect(screen.getByText('b.txt')).toBeInTheDocument()
       expect(screen.getByText('a.txt').closest('li')).toHaveAttribute(
-        'aria-selected',
+        'aria-checked',
         'true',
       )
       expect(screen.getByText('b.txt').closest('li')).toHaveAttribute(
-        'aria-selected',
+        'aria-checked',
         'false',
       )
     })

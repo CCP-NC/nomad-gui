@@ -36,7 +36,7 @@ function isEntry(value: NodeType) {
 function convertDirectoryToTreeView(
   response: DirectoryResponse,
   baseUrlsPath: string,
-  baseKey?: string,
+  baseKey: string,
 ): FileTreeItem[] {
   // Find the root node(s) — skip metadata keys like "m_is" and "m_response"
   const metaKeys = new Set(['m_is', 'm_response'])
@@ -44,13 +44,23 @@ function convertDirectoryToTreeView(
     ([key]) => !metaKeys.has(key),
   )
 
+  if (baseKey === '/') {
+    const processedNodes = rootEntries.flatMap(([key, value]) =>
+      processNode(key, value as NodeType, key, baseUrlsPath),
+    )
+    const treeWithRoot: FileTreeItem[] = [
+      {
+        id: '/',
+        label: '/',
+        m_is: 'Directory',
+        href: `${baseUrlsPath}`,
+        children: processedNodes,
+      },
+    ]
+    return treeWithRoot
+  }
   return rootEntries.flatMap(([key, value]) =>
-    processNode(
-      key,
-      value as NodeType,
-      baseKey ? `${baseKey}/${key}` : key,
-      baseUrlsPath,
-    ),
+    processNode(key, value as NodeType, `${baseKey}/${key}`, baseUrlsPath),
   )
 }
 function insertChildrenAtPath(
@@ -59,9 +69,16 @@ function insertChildrenAtPath(
   newChildren: FileTreeItem[],
   pagination?: PaginationType,
 ): FileTreeItem[] {
-  if (targetId === '') {
+  if (targetId === '/') {
     // This happens when the target path is the folders root
-    return newChildren
+    return [
+      {
+        ...nodes[0],
+        children: newChildren,
+        pagination: pagination,
+        isEmpty: newChildren.length == 0,
+      },
+    ]
   }
   return nodes.map((node) => {
     if (node.id === targetId) {
@@ -74,11 +91,14 @@ function insertChildrenAtPath(
     }
 
     // If the target path starts with this node's id, recurse deeper
-    if (node.children && targetId.startsWith(node.id + '/')) {
+    if (
+      (node.children && targetId.startsWith(node.id + '/')) ||
+      node.id === '/'
+    ) {
       return {
         ...node,
         children: insertChildrenAtPath(
-          node.children,
+          node.children || [],
           targetId,
           newChildren,
           pagination,
@@ -167,14 +187,19 @@ const FilesTreeProvider = ({
   const [selectedFile, setSelectedFile] = useState<FileTreeSelectedFile>(
     initialFilePath || null,
   )
+  const [selectedFolder, setSelectedFolder] =
+    useState<FileTreeSelectedFile>(null)
   const isMobile = isMobileSmall || isMobileMedium
-  const [isTreeOpen, setIsTreeOpen] = useState(!isMobile)
+  const [isTreeOpen, setIsTreeOpen] = useState(
+    !isMobile || mode !== 'navigation',
+  )
   const queryClient = useQueryClient()
   const sections = path ? path.split('/').filter(Boolean) : []
 
-  const defaultOpenItems = sections.map((_, index) =>
-    sections.slice(0, index + 1).join('/'),
-  )
+  const defaultOpenItems = [
+    '/',
+    ...sections.map((_, index) => sections.slice(0, index + 1).join('/')),
+  ]
   const [expandedItems, setExpandedItems] = useState<string[]>(defaultOpenItems)
   const baseQuery = useMemo(
     () => ({
@@ -203,6 +228,7 @@ const FilesTreeProvider = ({
     convertDirectoryToTreeView(
       data as DirectoryResponse,
       `/projects/${projectId}/files`,
+      '/',
     ),
   )
   const setInternalStateFromResponse = useCallback(
@@ -211,6 +237,7 @@ const FilesTreeProvider = ({
         convertDirectoryToTreeView(
           queryResponse as DirectoryResponse,
           `/projects/${projectId}/files`,
+          '/',
         ),
       )
       setRootPagination(
@@ -224,7 +251,8 @@ const FilesTreeProvider = ({
     const newFiles = baseQuery.select(response)
     setInternalStateFromResponse(newFiles)
     setExpandedItems(defaultOpenItems)
-  }, [defaultOpenItems, baseQuery, queryClient, setInternalStateFromResponse])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [baseQuery, queryClient, setInternalStateFromResponse])
 
   const insertChildren = useCallback(
     (
@@ -232,9 +260,15 @@ const FilesTreeProvider = ({
       newChildren: FileTreeItem[],
       pagination?: PaginationType,
     ) => {
-      setItems((prevTree) =>
-        insertChildrenAtPath(prevTree, targetPath, newChildren, pagination),
-      )
+      setItems((prevTree) => {
+        const newItems = insertChildrenAtPath(
+          prevTree,
+          targetPath,
+          newChildren,
+          pagination,
+        )
+        return newItems
+      })
       if (targetPath === '' && pagination) {
         setRootPagination({
           total: pagination?.total as number,
@@ -301,7 +335,13 @@ const FilesTreeProvider = ({
         loadFolderChildren,
         expandedItems,
         items,
-        selectedItem: mode === 'navigation' ? path : selectedFile || '',
+        // This item will mark which file tree item is visibly selected
+        selectedItem:
+          mode === 'navigation'
+            ? path
+            : mode == 'single-folder-select'
+              ? selectedFolder || ''
+              : selectedFile || '',
         rootPagination,
         reloadFilesTree,
         isTreeOpen,
@@ -312,6 +352,9 @@ const FilesTreeProvider = ({
         mode,
         selectedFile,
         setSelectedFile,
+        selectedFolder,
+        setSelectedFolder,
+        path,
       }}
     >
       {children}
