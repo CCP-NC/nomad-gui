@@ -3,7 +3,7 @@ import {ReactNode, useCallback, useState} from 'react'
 import OpenInNorthDialog from './OpenInNorthDialog'
 
 export interface UseOpenInNorthDialogProps {
-  path: string
+  path?: string
   projectId?: string
 }
 
@@ -16,7 +16,7 @@ export interface OpenInNorthDialogParams {
 export function useOpenInNorthDialog({
   path,
   projectId,
-}: UseOpenInNorthDialogProps): {
+}: UseOpenInNorthDialogProps = {}): {
   open: (params: OpenInNorthDialogParams) => void
   dialog: ReactNode
 } {

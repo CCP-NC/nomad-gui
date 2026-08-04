@@ -16,7 +16,7 @@ export interface OpenInNorthDialogProps {
   toolName: string
   message: string
   showStopOnly: boolean
-  path: string
+  path?: string
   projectId?: string
 }
 

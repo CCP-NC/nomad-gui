@@ -9,6 +9,14 @@ import {NorthToolsProvider} from '../../hooks/NorthToolsProvider'
 import {State, Tool} from '../../hooks/useNorthTools'
 import {useTools} from '../../hooks/useTools'
 import OpenInNorthButton from './OpenInNorthButton'
+import {
+  mockTools,
+  mockWindowOpen,
+  northApiMock,
+  northResponse,
+} from './northTestUtils'
+
+const projectId = 'test-id'
 
 vi.mock('../../hooks/useTools', () => ({
   useTools: vi.fn(),
@@ -22,72 +30,13 @@ vi.mock('../../api/useApi', () => ({
   })),
 }))
 
-const projectId = 'test-id'
 const mockUseTools = vi.mocked(useTools)
 const mockedUseApi = vi.mocked(useApi)
-const mockWindowOpen = vi.fn()
-Object.defineProperty(window, 'open', {
-  value: mockWindowOpen,
-  writable: true,
-})
-
-const mockTools = {
-  jupyter: {
-    default_url: '/lab',
-    path_prefix: 'lab/tree',
-    with_path: true,
-    file_extensions: ['ipynb'],
-    mount_path: '/home/jovyan',
-    name: 'jupyter',
-    state: 'stopped',
-    title: 'jupyter',
-  } as unknown as Tool,
-  vesta: {
-    default_url: '/desktop',
-    with_path: false,
-    file_extensions: ['vesta', 'cif'],
-    mount_path: '/home/jovyan',
-    name: 'vesta',
-    state: 'stopped',
-    title: 'vesta',
-  } as unknown as Tool,
-  xps: {
-    default_url: '/lab',
-    path_prefix: 'lab/tree',
-    with_path: true,
-    file_extensions: ['h5', 'hdf5'],
-    mount_path: '/home/jovyan',
-    name: 'xps',
-    state: 'stopped',
-    title: 'xps',
-  } as unknown as Tool,
-} as Record<string, Tool>
-
-function northResponse(state: State, upload_mount_dir?: string) {
-  return {
-    tool: 'jupyter',
-    username: 'test',
-    upload_mount_dir,
-    upload_id_is_mounted: true,
-    data: {
-      default_url: '/lab',
-      path_prefix: 'lab/tree',
-      with_path: true,
-      file_extensions: ['ipynb'],
-      name: 'jupyter',
-      state: state,
-    },
-  }
-}
 
 function initApi(initialState: State) {
-  mockedUseApi.mockReturnValue({
-    get: vi.fn().mockResolvedValue(northResponse(initialState)),
-    post: vi
-      .fn()
-      .mockResolvedValue(northResponse('running', `uploads/${projectId}`)),
-    delete: vi.fn().mockResolvedValue(northResponse('stopped')),
-  } as unknown as Api)
+  mockedUseApi.mockReturnValue(
+    northApiMock(initialState, `uploads/${projectId}`),
+  )
 }
 
 const defaultProps = {

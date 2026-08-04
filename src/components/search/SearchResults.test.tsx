@@ -1,10 +1,16 @@
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
-import {render, screen} from '@testing-library/react'
+import {render, screen, waitFor} from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import {Provider} from 'jotai'
-import {describe, expect, test, vi} from 'vitest'
+import {beforeEach, describe, expect, test, vi} from 'vitest'
 
+import useApi from '../../api/useApi'
+import {NorthToolsProvider} from '../../hooks/NorthToolsProvider'
+import useAuth from '../../hooks/useAuth'
+import {useTools} from '../../hooks/useTools'
 import {Filter} from '../../legacy/components/search/Filter'
 import {DType} from '../../legacy/utils'
+import {mockTools, mockWindowOpen, northApiMock} from '../north/northTestUtils'
 import UnitProvider from '../units/UnitProvider'
 import {SearchContext} from './SearchContext'
 import {SearchResults} from './SearchResults'
@@ -14,6 +20,23 @@ vi.mock('../routing/useRoute', () => ({
     navigate: vi.fn(),
   }),
 }))
+
+vi.mock('../../hooks/useTools', () => ({
+  useTools: vi.fn(),
+}))
+
+vi.mock('../../hooks/useAuth', () => ({
+  default: vi.fn(() => ({})),
+}))
+
+vi.mock('../../api/useApi', () => {
+  const api = {get: vi.fn(), post: vi.fn(), delete: vi.fn()}
+  return {default: vi.fn(() => api)}
+})
+
+const mockUseTools = vi.mocked(useTools)
+const mockUseAuth = vi.mocked(useAuth)
+const mockedUseApi = vi.mocked(useApi)
 
 vi.mock('./SearchContext', async (importOriginal) => {
   const actual = await importOriginal()
@@ -39,8 +62,11 @@ vi.mock('./SearchContext', async (importOriginal) => {
                 repeated_section_inner: [{my_float: 3.456}],
               },
             ],
+            my_url: 'https://example.com',
+            upload_id: 'test_upload_id',
             data: {
               my_float: 1.2345678,
+              notebook_file: 'test.ipynb',
             },
           },
         ],
@@ -231,4 +257,77 @@ describe('test search columns', () => {
       }
     },
   )
+})
+
+describe('test row actions', () => {
+  const projectId = 'test-id'
+  const column = {
+    search_quantity: 'my_float',
+    selected: true,
+    format: {decimals: 2},
+  } as ColumnConfig
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockUseTools.mockReturnValue({
+      data: mockTools,
+    } as unknown as ReturnType<typeof useTools>)
+    mockUseAuth.mockReturnValue({
+      isAuthenticated: true,
+    } as unknown as ReturnType<typeof useAuth>)
+    mockedUseApi.mockReturnValue(
+      northApiMock('stopped', `uploads/${projectId}`),
+    )
+  })
+
+  const renderWithActions = (options: Record<string, unknown>) => {
+    const queryClient = new QueryClient()
+    render(
+      <QueryClientProvider client={queryClient}>
+        <Provider>
+          <UnitProvider>
+            <NorthToolsProvider>
+              <SearchContext
+                id='entries'
+                initialSearchQuantities={initialSearchQuantities}
+                initialColumns={[column]}
+                initialRows={{actions: {enabled: true, options}}}
+              >
+                <SearchResults />
+              </SearchContext>
+            </NorthToolsProvider>
+          </UnitProvider>
+        </Provider>
+      </QueryClientProvider>,
+    )
+  }
+
+  test('north action launches the tool at the resolved file path', async () => {
+    renderWithActions({
+      launch: {
+        type: 'north',
+        tool_name: 'jupyter',
+        filepath: 'data.notebook_file#X',
+      },
+    })
+
+    const button = screen.getByRole('button', {name: /open in jupyter/i})
+    await userEvent.click(button)
+
+    await waitFor(() => {
+      expect(mockWindowOpen).toHaveBeenCalledWith(
+        'https://north-base.com/user/test/jupyter/lab/tree/uploads/test-id?file-browser-path=/uploads/test-id/test.ipynb',
+        'jupyter',
+      )
+    })
+  })
+
+  test('url action renders a link to the resolved href', async () => {
+    renderWithActions({
+      open: {type: 'url', path: 'my_url'},
+    })
+    screen.getByText('Actions')
+    const link = screen.getByRole('link')
+    expect(link.getAttribute('href')).toBe('https://example.com')
+  })
 })

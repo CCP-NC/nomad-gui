@@ -20,6 +20,7 @@ import ControlledDataTable, {
 } from '../table/ControlledDataTable'
 import {getDefaultMRTOptions} from '../table/tableOptions'
 import Text from '../values/primitives/Text'
+import ActionNorth from './ActionNorth'
 import ActionURL from './ActionURL'
 import {useSearchContext} from './SearchContext'
 
@@ -31,11 +32,22 @@ type ColumnDefinition = Column & {
   render?: (data: EntryResponse) => React.ReactNode
 }
 
-type ActionDefinition = {
-  type: string
+type ActionURLDefinition = {
+  type: 'url'
   path: string
   description?: string
+  icon?: string
 }
+
+type ActionNorthDefinition = {
+  type: 'north'
+  tool_name: string
+  filepath: string
+  description?: string
+  icon?: string
+}
+
+type ActionDefinition = ActionURLDefinition | ActionNorthDefinition
 
 type SearchContextType = {
   columns?: ColumnDefinition[]
@@ -210,16 +222,37 @@ export const SearchResults = React.memo<SearchResultsProps>(
           header: 'Actions',
           size: 120,
           grow: false,
-          center: true,
+          align: 'right',
           Cell: ({row}: {row: MRT_Row<EntryResponse>}) => (
-            <Box sx={{display: 'flex', gap: 0.5, justifyContent: 'center'}}>
-              {Object.entries(actionDefinitions).map(([key, action]) => (
-                <ActionURL<EntryResponse>
-                  key={key}
-                  action={action}
-                  data={row.original}
-                />
-              ))}
+            <Box
+              sx={{
+                display: 'flex',
+                gap: 0.5,
+                justifyContent: 'flex-end',
+                width: '100%',
+              }}
+            >
+              {Object.entries(actionDefinitions).map(([key, action]) => {
+                if (action.type === 'north') {
+                  return (
+                    <ActionNorth<EntryResponse>
+                      key={key}
+                      action={action}
+                      data={row.original}
+                    />
+                  )
+                }
+                if (action.type === 'url') {
+                  return (
+                    <ActionURL<EntryResponse>
+                      key={key}
+                      action={action}
+                      data={row.original}
+                    />
+                  )
+                }
+                return null
+              })}
             </Box>
           ),
           enableSorting: false,
@@ -285,6 +318,7 @@ export const SearchResults = React.memo<SearchResultsProps>(
           initialState={{
             density: 'compact',
             columnVisibility,
+            columnPinning: {right: ['actions']},
             sorting: pagination?.order_by
               ? [{id: pagination.order_by, desc: pagination.order === 'desc'}]
               : [],

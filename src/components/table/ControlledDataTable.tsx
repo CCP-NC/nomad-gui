@@ -41,6 +41,7 @@ function format<TData extends Record<string, any>>({
   grow = false,
   size = undefined,
   center = false,
+  align = undefined,
   ...column
 }: ColumnDef<TData>): MRT_ColumnDef<TData> {
   const sx: React.CSSProperties = {
@@ -54,7 +55,7 @@ function format<TData extends Record<string, any>>({
 
   const cellProps: TableCellProps = {
     sx,
-    align: center ? 'center' : 'left',
+    align: align ?? (center ? 'center' : 'left'),
   }
 
   return {
@@ -70,6 +71,7 @@ export type BaseTableData = Record<string, any>
 export type ColumnDef<TData extends BaseTableData> = MRT_ColumnDef<TData> & {
   grow?: boolean | number
   center?: boolean
+  align?: TableCellProps['align']
   size?: number
 }
 
@@ -394,6 +396,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
     // the first value in a column is undefined, see https://github.com/TanStack/table/issues/5832
     sortDescFirst: true,
     positionActionsColumn: 'last',
+    enableColumnPinning: true,
     enableStickyHeader: true,
     selectAllMode: 'page',
     paginationDisplayMode: 'pages',

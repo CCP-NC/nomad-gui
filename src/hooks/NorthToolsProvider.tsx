@@ -158,10 +158,11 @@ export function NorthToolsProvider({children}: NorthToolsProviderProps) {
       let url = toolUrl || toolStates[toolName]?.toolURL
       if (path) {
         const match = url?.match(/\/uploads\/.*/)
-        if (toolName == 'jupyter' && match) {
+        if (
+          ['jupyter', 'amptools', 'pyiron', 'voila'].includes(toolName) &&
+          match
+        ) {
           url = `${url}?file-browser-path=${match[0]}/${path}`
-        } else {
-          url = `${url}/${path}`
         }
       }
       if (url) window.open(url, toolName)
