@@ -49,6 +49,7 @@ export default defineConfig((env) => ({
     },
     react({
       babel: {
+        /* react-compiler-runtime is used by React Compiler-generated imports for React 18. */
         plugins: [['babel-plugin-react-compiler', {target: '18'}]],
       },
     }),

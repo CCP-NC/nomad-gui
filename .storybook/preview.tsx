@@ -25,6 +25,16 @@ function Theme({children}: {children?: ReactNode}) {
   )
 }
 
+function ThemedDocsContainer(
+  props: React.ComponentProps<typeof DocsContainer>,
+) {
+  const isDark = useDarkMode()
+
+  return (
+    <DocsContainer {...props} theme={isDark ? themes.dark : themes.light} />
+  )
+}
+
 const preview: Preview = {
   parameters: {
     darkMode: {
@@ -32,15 +42,7 @@ const preview: Preview = {
       light: {...themes.light},
     },
     docs: {
-      container: (props: any) => {
-        const isDark = useDarkMode()
-        return (
-          <DocsContainer
-            {...props}
-            theme={isDark ? themes.dark : themes.light}
-          />
-        )
-      },
+      container: ThemedDocsContainer,
     },
     controls: {
       matchers: {

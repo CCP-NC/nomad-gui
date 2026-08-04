@@ -10,6 +10,7 @@ default:
   interruptible: true
 
 variables:
+  GIT_DEPTH: 0
   CI_DEBUG_SERVICES: 'false' # set to true to enable service container logs
   NODE_IMAGE: node:24
   PYTHON_VERSION: 3.13
@@ -134,9 +135,14 @@ linting:
   image: $NODE_IMAGE
   dependencies:
     - install
+  before_script:
+    - TARGET_BRANCH="${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-develop}"
+    - git fetch origin $TARGET_BRANCH
   script:
+    - npm run lint:react-doctor
     - npm run check-style
     - npm run lint
+    - npm run typecheck
 
 unit_tests:
   stage: build-and-test
