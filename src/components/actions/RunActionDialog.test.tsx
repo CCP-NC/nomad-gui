@@ -52,10 +52,10 @@ vi.mock('../snackbar/useSnackbar', () => ({
   }),
 }))
 
-vi.mock('./ActionsTable', () => ({
+vi.mock('./ActionsList', () => ({
   default: ({onSelect}: {onSelect?: (schema: typeof mockSchema) => void}) => (
     <button type='button' onClick={() => onSelect?.(mockSchema)}>
-      Select from table
+      Select from list
     </button>
   ),
 }))
@@ -80,7 +80,7 @@ describe('RunActionDialog', () => {
     expect(screen.getByText('Select an action to run')).toBeInTheDocument()
     expect(screen.queryByTestId('action-form')).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', {name: 'Select from table'}))
+    await user.click(screen.getByRole('button', {name: 'Select from list'}))
 
     expect(screen.getByTestId('action-form')).toBeInTheDocument()
     expect(screen.getByText('Fill the action input to run.')).toBeInTheDocument()
@@ -97,12 +97,12 @@ describe('RunActionDialog', () => {
 
     render(<RunActionDialog open={true} onClose={vi.fn()} />)
 
-    await user.click(screen.getByRole('button', {name: 'Select from table'}))
+    await user.click(screen.getByRole('button', {name: 'Select from list'}))
     expect(screen.getByTestId('action-form')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', {name: /back/i}))
     expect(
-      screen.getByRole('button', {name: 'Select from table'}),
+      screen.getByRole('button', {name: 'Select from list'}),
     ).toBeInTheDocument()
     expect(screen.queryByTestId('action-form')).not.toBeInTheDocument()
   })

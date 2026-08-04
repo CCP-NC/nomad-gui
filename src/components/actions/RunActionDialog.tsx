@@ -24,7 +24,7 @@ import {useSnackbar} from '../snackbar/useSnackbar'
 import {useUserStoragePinned} from '../userStorage/useUserStoragePinned'
 import useRecent from '../userStorage/useUserStorageRecent'
 import ActionForm from './ActionForm'
-import ActionsTable from './ActionsTable'
+import ActionsList from './ActionsList'
 import PinnedAction, {PinnedActionProps} from './PinnedAction'
 import PinnedActions from './PinnedActions'
 import RecentActions from './RecentActions'
@@ -171,10 +171,15 @@ export default function RunActionDialog({
               title='All Actions'
             />
             {selectableSchemas && (
-              <ActionsTable
+              <ActionsList
                 schemas={selectableSchemas}
-                pinnedActions={pinnedActions}
-                togglePinnedAction={togglePinnedAction}
+                pinnedActionIds={pinnedActions.map((action) => action.id)}
+                togglePinnedAction={(id) => {
+                  const schema = selectableSchemas.find(
+                    (candidate) => candidate.action_id === id,
+                  )
+                  togglePinnedAction({id, title: schema?.name || id})
+                }}
                 onSelect={handleActionSelect}
               />
             )}
