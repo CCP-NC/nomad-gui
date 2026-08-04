@@ -1,5 +1,5 @@
 import {Alert, Card, CardContent} from '@mui/material'
-import {useSuspenseQuery} from '@tanstack/react-query'
+import {useQuery, useSuspenseQuery} from '@tanstack/react-query'
 import {
   MRT_ShowHideColumnsButton,
   MaterialReactTable,
@@ -8,15 +8,18 @@ import {
 } from 'material-react-table'
 import {useMemo} from 'react'
 
-import {getEntryReferencesOptions} from '../../api/queries'
+import {getEntryReferencesOptions, getWorkflowOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
+import {useArchiveProperty} from '../../components/archive/useArchive'
 import {CardHeader} from '../../components/cards/CardHeader'
+import {WorkflowView} from '../../components/editor/WorkflowViewer'
 import {PolylineIcon} from '../../components/misc/icons'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
 import {getDefaultMRTOptions} from '../../components/table/tableOptions'
 import {useRowNavigation} from '../../components/table/useRowNavigation'
 import Text from '../../components/values/primitives/Text'
+import {Archive} from '../../models/archive'
 import useEntry from './EntryContext'
 import {
   getIsEntityEntry,
@@ -181,12 +184,27 @@ export default function EntryConnectivity() {
     [sampleHistoryEntries],
   )
 
+  const {value: archive, loading} = useArchiveProperty<Archive>('')
+  const {data: workflowArchive} = useQuery({
+    ...getWorkflowOptions(api, entryId),
+    enabled: !loading && !!archive && !archive.workflow2,
+  })
+  const connectivityArchive = archive?.workflow2 ? archive : workflowArchive
+
   return (
     <PageContent>
       <PageActions
         icon={<PolylineIcon color='primary' />}
         title='Entry connectivity'
       />
+      {connectivityArchive && connectivityArchive.workflow2 ? (
+        <Card sx={{width: '100%', mt: 2}}>
+          <CardHeader title='Workflow' />
+          <CardContent sx={{height: 630, minHeight: 500, p: 2}}>
+            <WorkflowView archive={connectivityArchive} />
+          </CardContent>
+        </Card>
+      ) : null}
       <ReferencesCard
         title='Referencing the following entries'
         emptyMessage='Not referencing other entries.'

@@ -3,7 +3,9 @@ import {infiniteQueryOptions, queryOptions} from '@tanstack/react-query'
 import {extractUiSchema} from '../components/actions/extractUiSchema'
 import {getArchive} from '../components/archive/useArchive'
 import {parseSectionPath} from '../components/archive/utils'
+import {Workflow} from '../components/editor/WorkflowViewer'
 import {getRequired} from '../components/editor/utils'
+import {addRequest} from '../components/editor/utils'
 import {defaultPagination} from '../components/routing/usePagination'
 import {defaultFilterData} from '../components/search/FilterRegistry'
 import {Pagination} from '../components/table/ControlledDataTable'
@@ -903,6 +905,27 @@ export function getEntryLogsOptions(api: Api, entryId: string) {
       (data?.entries?.[entryId] as EntryResponse)?.archive
         ?.processing_logs as ProcessingLog[],
   })
+}
+
+export function getWorkflowOptions(api: Api, entryId: string) {
+  const workflowLayout = {type: 'workflow'} as Workflow
+  addRequest(workflowLayout)
+  const request = {...workflowLayout.request, metadata: '*'}
+
+  return {
+    queryKey: ['workflow', entryId],
+    staleTime: shortStaleTime,
+    queryFn: () =>
+      api.graph({
+        entries: {
+          [entryId]: {
+            archive: request,
+          },
+        },
+      }),
+    select: (data: GraphResponse) =>
+      (data?.entries?.[entryId] as EntryResponse)?.archive,
+  }
 }
 
 type EntryReferencesKey =

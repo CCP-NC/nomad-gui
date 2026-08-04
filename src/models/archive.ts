@@ -55,5 +55,6 @@ export type Archive = {
       }
     }
   },
+  workflow2: object,
   m_ref_archives: Record<string, Archive>
 }

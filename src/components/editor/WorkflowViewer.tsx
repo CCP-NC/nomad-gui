@@ -13,6 +13,9 @@ import {isPlainObject} from 'lodash-es'
 import React, {MouseEvent, useEffect, useMemo, useRef, useState} from 'react'
 import {useResizeDetector} from 'react-resize-detector'
 
+import {getWorkflowOptions} from '../../api/queries'
+import useApi from '../../api/useApi'
+import {AbstractItem} from '../../components/layout/Layout'
 import {
   ClearIcon,
   DownloadIcon,
@@ -26,10 +29,18 @@ import {
 import {apiBase} from '../../legacy/config'
 import {useAsyncError} from '../../legacy/hooks'
 import {createEntryUrl, resolveInternalRef} from '../../legacy/utils'
-import {MSectionResponse} from '../../models/graphResponseModels'
-import {Property} from '../../utils/metainfo'
+import {Archive} from '../../models/archive'
+import {
+  EntryResponse,
+  GraphResponse,
+  MSectionResponse,
+} from '../../models/graphResponseModels'
+import useEntry from '../../pages/entry/EntryContext'
 import {useArchiveProperty} from '../archive/useArchive'
-import {AbstractItem} from '../layout/Layout'
+
+type FetchArchiveByEntryId = (
+  entryId: string,
+) => Promise<MSectionResponse | undefined>
 
 type ArchiveCache = {
   [key: string]: unknown
@@ -116,7 +127,7 @@ type LayoutConfig = {
 type GraphProps = {
   source: GraphNode
   query: QueryParams
-  resolveRef?: (ref: string) => MSectionResponse | undefined
+  fetchArchiveByEntryId?: FetchArchiveByEntryId
   layout?: Partial<LayoutConfig>
   setCurrentNode: (node: GraphNode | null) => void
   setShowLegend: (show: boolean) => void
@@ -125,7 +136,6 @@ type GraphProps = {
 
 type WorkflowProps = {
   archive?: MSectionResponse
-  resolveRef?: (ref: string) => MSectionResponse | undefined
 }
 
 // cache for archives
@@ -135,7 +145,7 @@ const archives: ArchiveCache = {}
 const resolveSection = async (
   source: GraphNode,
   query: QueryParams,
-  resolveRef?: (ref: string) => MSectionResponse | undefined,
+  fetchArchiveByEntryId?: FetchArchiveByEntryId,
 ): Promise<GraphNode | null | undefined> => {
   if (isPlainObject(source.section)) {
     // already resolved
@@ -161,11 +171,12 @@ const resolveSection = async (
     if (!match) return
 
     archive = archives[match[2]] as MSectionResponse
-    if (!archive) {
-      archive = resolveRef?.(
-        `/uploads/${match[1]}/entries/${match[2]}/archive/`,
-      )
-      archives[match[2]] = archive
+    if (!archive && fetchArchiveByEntryId) {
+      const resolvedArchive = await fetchArchiveByEntryId(match[2])
+      if (resolvedArchive) {
+        archives[match[2]] = resolvedArchive
+        archive = resolvedArchive
+      }
     }
     if (archive) {
       archive.metadata = archive?.metadata || {
@@ -200,7 +211,7 @@ const resolveSection = async (
     const task = await resolveSection(
       {path: section.task, archive: archive},
       query,
-      resolveRef,
+      fetchArchiveByEntryId,
     )
     if (!task?.section) return
     ;(task.section as TaskSection).inputs =
@@ -240,7 +251,7 @@ const range = (start: number, stop: number): number[] =>
 const getNodes = async (
   source: GraphNode,
   query: QueryParams,
-  resolveRef?: (ref: string) => MSectionResponse | undefined,
+  fetchArchiveByEntryId?: FetchArchiveByEntryId,
 ): Promise<GraphNode[]> => {
   let {maxNodes} = query
   const {resolveIndices, sectionKeys} = query
@@ -250,7 +261,7 @@ const getNodes = async (
 
   if (!maxNodes) maxNodes = 7
 
-  const resolved = await resolveSection(source, query, resolveRef)
+  const resolved = await resolveSection(source, query, fetchArchiveByEntryId)
   if (!resolved) return nodes
   const parent = resolved.section
   if (!parent) return nodes
@@ -259,8 +270,8 @@ const getNodes = async (
   const archive = resolved.archive
   for (const key of sectionKeys) {
     let children = (parent as TaskSection)[key as keyof TaskSection] || []
-    const nChildren = children.length
     if (!Array.isArray(children)) children = [children]
+    const nChildren = children.length
 
     let sectionIndices = range(0, nChildren)
     if (resolveIndices && resolveIndices[key]) {
@@ -280,7 +291,7 @@ const getNodes = async (
       const section = await resolveSection(
         {section: child.section, path: path as string, archive: archive},
         query,
-        resolveRef,
+        fetchArchiveByEntryId,
       )
       if (!section) continue
 
@@ -300,7 +311,7 @@ const getNodes = async (
 const getLinks = async (
   source: GraphNode,
   query: QueryParams,
-  resolveRef?: (ref: string) => MSectionResponse | undefined,
+  fetchArchiveByEntryId?: FetchArchiveByEntryId,
 ): Promise<GraphLink[] | undefined> => {
   if (source.links) return source.links
 
@@ -310,7 +321,7 @@ const getLinks = async (
   const links: GraphLink[] = []
   for (const node of nodes) {
     if (node.type === 'tasks') {
-      node.nodes = await getNodes(node, query, resolveRef)
+      node.nodes = await getNodes(node, query, fetchArchiveByEntryId)
     }
   }
 
@@ -454,7 +465,7 @@ const Graph: React.FC<GraphProps> = React.memo(
   ({
     source,
     query,
-    resolveRef,
+    fetchArchiveByEntryId,
     layout,
     setCurrentNode,
     setShowLegend,
@@ -493,6 +504,8 @@ const Graph: React.FC<GraphProps> = React.memo(
       return {...defaultLayout, ...layout}
     }, [layout, width, height])
 
+    // D3 subscriptions are released explicitly in the cleanup below with `.on(event, null)`.
+    // oxlint-disable-next-line react-doctor/effect-needs-cleanup
     useEffect(() => {
       const {
         width: maxWidth,
@@ -688,12 +701,14 @@ const Graph: React.FC<GraphProps> = React.memo(
       legendLabels.forEach((label, index) => addLegend(label, index))
 
       // add zoom
-      const zoomBehaviors = d3
-        .zoom<SVGSVGElement, unknown>()
-        .on('zoom', (event: d3.D3ZoomEvent<SVGSVGElement, unknown>) => {
+      const zoomBehaviors = d3.zoom<SVGSVGElement, unknown>()
+      zoomBehaviors.on(
+        'zoom',
+        (event: d3.D3ZoomEvent<SVGSVGElement, unknown>) => {
           zoomTransform = event.transform
           svgGroup.attr('transform', zoomTransform.toString())
-        })
+        },
+      )
 
       svg.call(zoomBehaviors)
       svg.call(zoomBehaviors.transform, zoomTransform)
@@ -715,8 +730,8 @@ const Graph: React.FC<GraphProps> = React.memo(
         .alphaDecay(0.2)
 
       // add drag
-      const dragBehaviors = d3
-        .drag<SVGGElement, GraphNode>()
+      const dragBehaviors = d3.drag<SVGGElement, GraphNode>()
+      dragBehaviors
         .on(
           'drag',
           (
@@ -983,6 +998,13 @@ const Graph: React.FC<GraphProps> = React.memo(
           )
       }
 
+      const nodesFilterClear = d3.select('#nodes-filter-clear')
+      const nodesFilterEnter = d3.select('#nodes-filter-enter')
+      const backButton = d3.select('#backbutton')
+      const resetButton = d3.select('#resetbutton')
+      const legendToggleButton = d3.select('#legendtogglebutton')
+      const forceToggleButton = d3.select('#forcetogglebutton')
+
       const update = (source: GraphNode) => {
         if (!source) return
 
@@ -1047,12 +1069,12 @@ const Graph: React.FC<GraphProps> = React.memo(
           d.children = undefined
           d.links = undefined
           d.parent = source.parent
-          resolveSection(d, query, resolveRef).then((d) => {
+          resolveSection(d, query, fetchArchiveByEntryId).then((d) => {
             if (!d) return
-            getNodes(d, dquery, resolveRef)
+            getNodes(d, dquery, fetchArchiveByEntryId)
               .then((nodes) => {
                 d.nodes = nodes
-                getLinks(d, query, resolveRef)
+                getLinks(d, query, fetchArchiveByEntryId)
                   .then((links) => {
                     d.links = links
                     update(d)
@@ -1065,22 +1087,22 @@ const Graph: React.FC<GraphProps> = React.memo(
           })
         }
 
-        d3.select('#nodes-filter-clear').on('click', () => {
+        nodesFilterClear.on('click', () => {
           const mid = (query.maxNodes || 6) / 2
           setShowNodes(`:${mid},${-mid}:`)
         })
 
-        d3.select('#nodes-filter-enter').on('keydown', (event) => {
+        nodesFilterEnter.on('keydown', (event) => {
           const inputValue = event.target.value
           if (event.key === 'Enter' && inputValue) setShowNodes(inputValue)
         })
 
-        d3.select('#backbutton').on('click', (event) => {
+        backButton.on('click', (event) => {
           previousNode = source.parent as GraphNode
           handleClickIcon(event, source)
         })
 
-        d3.select('#resetbutton').on('click', () => {
+        resetButton.on('click', () => {
           previousNode = 'root'
           if (root) {
             root.nodes = null
@@ -1088,12 +1110,12 @@ const Graph: React.FC<GraphProps> = React.memo(
             root.children = null
           }
           dquery.resolveIndices = {}
-          resolveSection(source, query, resolveRef).then((d) => {
+          resolveSection(source, query, fetchArchiveByEntryId).then((d) => {
             if (!d) return
-            getNodes(d, query, resolveRef)
+            getNodes(d, query, fetchArchiveByEntryId)
               .then((nodes) => {
                 d.nodes = nodes
-                getLinks(d, query, resolveRef)
+                getLinks(d, query, fetchArchiveByEntryId)
                   .then((links) => {
                     d.links = links
                     update(d)
@@ -1109,14 +1131,14 @@ const Graph: React.FC<GraphProps> = React.memo(
           if (enableForce) simulation.alphaTarget(0)
         })
 
-        d3.select('#legendtogglebutton').on('click', () => {
+        legendToggleButton.on('click', () => {
           const visibility =
             legend.attr('visibility') === 'visible' ? 'hidden' : 'visible'
           legend.attr('visibility', visibility)
           setShowLegend(visibility === 'visible')
         })
 
-        d3.select('#forcetogglebutton').on('click', () => {
+        forceToggleButton.on('click', () => {
           enableForce = !enableForce
           setEnableForce(enableForce)
           update(source)
@@ -1224,12 +1246,12 @@ const Graph: React.FC<GraphProps> = React.memo(
           }
           d.parent = source
           previousNode = d.parent
-          resolveSection(d, query, resolveRef).then((d) => {
+          resolveSection(d, query, fetchArchiveByEntryId).then((d) => {
             if (!d) return
-            getNodes(d, query, resolveRef)
+            getNodes(d, query, fetchArchiveByEntryId)
               .then((nodes) => {
                 d.nodes = nodes
-                getLinks(d, query, resolveRef)
+                getLinks(d, query, fetchArchiveByEntryId)
                   .then((links) => {
                     d.links = links
                     update(d)
@@ -1450,7 +1472,7 @@ const Graph: React.FC<GraphProps> = React.memo(
             )
 
             // generate links for this configuration
-            getLinks(linkNode, query, resolveRef).then((links) => {
+            getLinks(linkNode, query, fetchArchiveByEntryId).then((links) => {
               for (const [index, link] of (links || []).entries()!) {
                 if (link.target.url === sourceNode.url) {
                   // flip source and target since node is output of sourceNode
@@ -1533,15 +1555,15 @@ const Graph: React.FC<GraphProps> = React.memo(
           })
       }
 
-      resolveSection(source, query, resolveRef).then((source) => {
+      resolveSection(source, query, fetchArchiveByEntryId).then((source) => {
         if (!source) return
-        getNodes(source, query, resolveRef)
+        getNodes(source, query, fetchArchiveByEntryId)
           .then((nodes) => {
             source.nodes = nodes
             source.x = 0
             source.y = 0
             source.r = width / 2
-            getLinks(source, query, resolveRef)
+            getLinks(source, query, fetchArchiveByEntryId)
               .then((links) => {
                 source.links = links
                 focus = source
@@ -1555,6 +1577,28 @@ const Graph: React.FC<GraphProps> = React.memo(
           })
           .catch(asyncError)
       })
+
+      return () => {
+        zoomBehaviors.on('zoom', null)
+        simulation.on('tick', null).stop()
+        dragBehaviors.on('drag', null).on('start', null).on('end', null)
+        node?.on('click', null).on('mouseenter', null).on('mouseleave', null)
+        line?.on('click', null).on('mouseenter', null).on('mouseleave', null)
+        lineB?.on('mouseenter', null).on('mouseleave', null)
+        svg.on('.zoom', null)
+        svg
+          .selectAll('*')
+          .on('.drag', null)
+          .on('click', null)
+          .on('mouseenter', null)
+          .on('mouseleave', null)
+        nodesFilterClear.on('click', null)
+        nodesFilterEnter.on('keydown', null)
+        backButton.on('click', null)
+        resetButton.on('click', null)
+        legendToggleButton.on('click', null)
+        forceToggleButton.on('click', null)
+      }
     }, [
       navigate,
       setCurrentNode,
@@ -1565,7 +1609,7 @@ const Graph: React.FC<GraphProps> = React.memo(
       svgRef,
       finalLayout,
       asyncError,
-      resolveRef,
+      fetchArchiveByEntryId,
     ])
 
     return (
@@ -1617,138 +1661,149 @@ const Graph: React.FC<GraphProps> = React.memo(
 
 Graph.displayName = 'Graph'
 
-const WorkflowView: React.FC<WorkflowProps> = React.memo(
-  ({archive, resolveRef}) => {
-    const [showLegend, setShowLegend] = useState<boolean>(false)
-    const [enableForce, setEnableForce] = useState<boolean>(false)
-    const [currentNode, setCurrentNode] = useState<GraphNode | null>({
-      type: 'tasks',
-    })
+export const WorkflowView: React.FC<WorkflowProps> = React.memo(({archive}) => {
+  const api = useApi()
+  const [showLegend, setShowLegend] = useState<boolean>(false)
+  const [enableForce, setEnableForce] = useState<boolean>(false)
+  const [currentNode, setCurrentNode] = useState<GraphNode | null>({
+    type: 'tasks',
+  })
 
-    const [inputValue, setInputValue] = useState<string>('')
-    const query: QueryParams = useMemo(
-      () => ({
-        sectionKeys: ['inputs', 'tasks', 'outputs'],
-        maxNodes: 6,
-      }),
-      [],
-    )
+  const [inputValue, setInputValue] = useState<string>('')
 
-    const graph = useMemo(() => {
-      if (!archive || !archive.workflow2) return null
+  const query: QueryParams = useMemo(
+    () => ({
+      sectionKeys: ['inputs', 'tasks', 'outputs'],
+      maxNodes: 6,
+    }),
+    [],
+  )
 
-      const source: GraphNode = {
-        path: `#/workflow2`,
-        archive: archive,
-      }
+  const {index} = useEntry()
 
-      return (
-        <Box sx={{width: '100%', height: '100%', display: 'flex'}}>
-          <Graph
-            source={source}
-            query={query}
-            setCurrentNode={setCurrentNode}
-            setShowLegend={setShowLegend}
-            setEnableForce={setEnableForce}
-            resolveRef={resolveRef}
-          />
-        </Box>
-      )
-    }, [archive, query, resolveRef])
+  const graph = useMemo(() => {
+    const source: GraphNode = {
+      path: `#/workflow2`,
+      archive: archive,
+    }
+    const fetchArchiveByEntryId = async (targetEntryId: string) => {
+      if (targetEntryId === index?.entry_id) return archive as MSectionResponse
 
-    let nodeType = 'tasks'
-    let nodesCount: number | undefined = 0
-    if (currentNode) {
-      nodeType = currentNode.type || 'tasks'
-      let sourceNode = currentNode
-      if (['inputs', 'outputs'].includes(nodeType))
-        sourceNode = currentNode.parent || currentNode
-      const nodes = sourceNode.nodes
-        ? sourceNode.nodes.filter((node) => node.type === nodeType)
-        : []
-      if (nodes.length) nodesCount = nodes[0].total
+      const data = (await getWorkflowOptions(
+        api,
+        targetEntryId,
+      ).queryFn()) as GraphResponse
+      return (data?.entries?.[targetEntryId] as EntryResponse)?.archive as
+        | MSectionResponse
+        | undefined
     }
 
-    const label = `${nodesCount ? 'Filter' : 'No'} ${nodeType} to show`
-
     return (
-      graph && (
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            height: '100%',
-            width: '100%',
-          }}
-        >
-          <Stack direction='row' gap={1} sx={{alignItems: 'center'}}>
-            <FormControl sx={{width: '90%'}} variant='outlined'>
-              <TextField
-                size='small'
-                id='nodes-filter-enter'
-                placeholder={'Enter indices: (e.g. 5, 4:-1, :50%)'}
-                disabled={!nodesCount || !currentNode}
-                label={currentNode ? label : 'Invalid input'}
-                value={inputValue}
-                onChange={(event) => setInputValue(event.target.value)}
-                slotProps={{
-                  input: {
-                    endAdornment: (
-                      <InputAdornment position='end'>
-                        <IconButton
-                          id='nodes-filter-clear'
-                          onClick={() => setInputValue('')}
-                          size='small'
-                          edge='end'
-                        >
-                          <ClearIcon />
-                        </IconButton>
-                      </InputAdornment>
-                    ),
-                  },
-                }}
-              ></TextField>
-            </FormControl>
-            <IconButton id='forcetogglebutton' size='small'>
-              <Tooltip
-                title={`${enableForce ? 'Disable' : 'Enable'} force simulation`}
-              >
-                {enableForce ? <StopIcon /> : <PlayArrowIcon />}
-              </Tooltip>
-            </IconButton>
-            <IconButton id='legendtogglebutton' size='small'>
-              <Tooltip title={showLegend ? 'Hide legend' : 'Show legend'}>
-                {showLegend ? <LabelOffIcon /> : <LabelIcon />}
-              </Tooltip>
-            </IconButton>
-            <IconButton id='backbutton' size='small'>
-              <Tooltip title='Back'>
-                <UndoIcon fontSize='inherit' />
-              </Tooltip>
-            </IconButton>
-            <IconButton id='resetbutton' size='small'>
-              <Tooltip title='Reset'>
-                <ReplayIcon fontSize='inherit' />
-              </Tooltip>
-            </IconButton>
-            <IconButton
-              id='downloadbutton'
-              size='small'
-              onClick={() => {
-                downloadSVG('svg', 'workflow.svg')
-              }}
-            >
-              <Tooltip title='Download SVG'>
-                <DownloadIcon fontSize='inherit' />
-              </Tooltip>
-            </IconButton>
-          </Stack>
-          <Box sx={{minHeight: 0}}>{graph}</Box>
-        </Box>
-      )
+      <Box sx={{width: '100%', height: '100%', display: 'flex'}}>
+        <Graph
+          source={source}
+          query={query}
+          setCurrentNode={setCurrentNode}
+          setShowLegend={setShowLegend}
+          setEnableForce={setEnableForce}
+          fetchArchiveByEntryId={fetchArchiveByEntryId}
+        />
+      </Box>
     )
-  },
-)
+  }, [archive, query, api])
+
+  let nodeType = 'tasks'
+  let nodesCount: number | undefined = 0
+  if (currentNode) {
+    nodeType = currentNode.type || 'tasks'
+    let sourceNode = currentNode
+    if (['inputs', 'outputs'].includes(nodeType))
+      sourceNode = currentNode.parent || currentNode
+    const nodes = sourceNode.nodes
+      ? sourceNode.nodes.filter((node) => node.type === nodeType)
+      : []
+    if (nodes.length) nodesCount = nodes[0].total
+  }
+
+  const label = `${nodesCount ? 'Filter' : 'No'} ${nodeType} to show`
+
+  return (
+    graph && (
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          height: '100%',
+          width: '100%',
+        }}
+      >
+        <Stack direction='row' gap={1} sx={{alignItems: 'center'}}>
+          <FormControl sx={{width: '90%'}} variant='outlined'>
+            <TextField
+              size='small'
+              id='nodes-filter-enter'
+              placeholder={'Enter indices: (e.g. 5, 4:-1, :50%)'}
+              disabled={!nodesCount || !currentNode}
+              label={currentNode ? label : 'Invalid input'}
+              value={inputValue}
+              onChange={(event) => setInputValue(event.target.value)}
+              slotProps={{
+                input: {
+                  endAdornment: (
+                    <InputAdornment position='end'>
+                      <IconButton
+                        id='nodes-filter-clear'
+                        onClick={() => setInputValue('')}
+                        size='small'
+                        edge='end'
+                      >
+                        <ClearIcon />
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                },
+              }}
+            ></TextField>
+          </FormControl>
+          <IconButton id='forcetogglebutton' size='small'>
+            <Tooltip
+              title={`${enableForce ? 'Disable' : 'Enable'} force simulation`}
+            >
+              {enableForce ? <StopIcon /> : <PlayArrowIcon />}
+            </Tooltip>
+          </IconButton>
+          <IconButton id='legendtogglebutton' size='small'>
+            <Tooltip title={showLegend ? 'Hide legend' : 'Show legend'}>
+              {showLegend ? <LabelOffIcon /> : <LabelIcon />}
+            </Tooltip>
+          </IconButton>
+          <IconButton id='backbutton' size='small'>
+            <Tooltip title='Back'>
+              <UndoIcon fontSize='inherit' />
+            </Tooltip>
+          </IconButton>
+          <IconButton id='resetbutton' size='small'>
+            <Tooltip title='Reset'>
+              <ReplayIcon fontSize='inherit' />
+            </Tooltip>
+          </IconButton>
+          <IconButton
+            id='downloadbutton'
+            size='small'
+            onClick={() => {
+              downloadSVG('svg', 'workflow.svg')
+            }}
+          >
+            <Tooltip title='Download SVG'>
+              <DownloadIcon fontSize='inherit' />
+            </Tooltip>
+          </IconButton>
+        </Stack>
+        <Box sx={{minHeight: 0}}>{graph}</Box>
+      </Box>
+    )
+  )
+})
 
 WorkflowView.displayName = 'WorkflowView'
 
@@ -1757,13 +1812,9 @@ export type Workflow = AbstractItem & {
 }
 
 export default function WorkflowViewer() {
-  const {
-    value: archive,
-    resolveRef,
-    loading,
-  } = useArchiveProperty<MSectionResponse, Property>('')
+  const {value: archive, loading} = useArchiveProperty<Archive>('')
 
   if (loading) return null
 
-  return <WorkflowView archive={archive} resolveRef={resolveRef} />
+  return <WorkflowView archive={archive} />
 }
