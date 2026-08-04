@@ -1,8 +1,8 @@
-import type {GroupsSearch} from '../routes/groups'
 import type {ProjectsSearch} from '../routes/projects'
 import type {ProjectFilesSearch} from '../routes/projects/$projectId/files/$'
 import type {RequestBody} from './ApiContext'
 import type {
+  GroupsQuery,
   OwnershipTransfersQueryParams,
   PersonalAccessTokensSearch,
 } from './queries'
@@ -69,7 +69,7 @@ export const queryKeys = {
   // groups
   groups: {
     all: ['groups'] as const,
-    list: (search: GroupsSearch) => ['groups', search] as const,
+    list: (search: GroupsQuery) => ['groups', search] as const,
   },
   group: (groupId: string) => ['group', groupId] as const,
 

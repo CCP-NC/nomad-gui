@@ -1,6 +1,6 @@
-import {Checkbox, FormControlLabel, FormGroup} from '@mui/material'
 import {useCallback, useMemo, useState} from 'react'
 
+import FilterChip from '../../components/misc/FilterChip'
 import SearchField from '../../components/misc/SearchField'
 import {PageActions} from '../../components/page/PageActions'
 import {useSearchState} from '../../components/routing/useSearch'
@@ -31,16 +31,12 @@ function getUserRole(
 export default function GroupsTable({data}: {data: GroupsTableData}) {
   const {user} = useAuth()
   const [search, setSearch] = useSearchState<GroupsSearch>()
-  const defaultUserId = user?.profile.sub ?? ''
-  const userId = search.user_id ?? defaultUserId
+  const onlyMine = search.only_mine ?? true
   const [searchValue, setSearchValue] = useState('')
 
-  const handleOnlyMyGroupsChange = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      setSearch((prev) => ({
-        ...prev,
-        user_id: event.target.checked ? undefined : '',
-      }))
+  const handleOnlyMineChange = useCallback(
+    (only_mine: boolean) => {
+      setSearch((prev) => ({...prev, only_mine}))
     },
     [setSearch],
   )
@@ -108,19 +104,22 @@ export default function GroupsTable({data}: {data: GroupsTableData}) {
     [user?.profile.sub],
   )
 
-  const onlyMyGroupsCheckbox = (
-    <FormGroup row>
-      <FormControlLabel
-        control={
-          <Checkbox
-            disabled={!user}
-            checked={!!user && userId === defaultUserId}
-            onChange={handleOnlyMyGroupsChange}
-          />
-        }
-        label='Only my groups'
+  // The two chips form a mutually exclusive pair: "All" clears the user
+  // filter, "My groups" applies it.
+  const onlyMineSelected = !!user && onlyMine
+  const filterChips = (
+    <>
+      <FilterChip
+        label='All'
+        onClick={() => handleOnlyMineChange(false)}
+        selected={!onlyMineSelected}
       />
-    </FormGroup>
+      <FilterChip
+        label='My groups'
+        onClick={() => handleOnlyMineChange(true)}
+        selected={onlyMineSelected}
+      />
+    </>
   )
 
   return (
@@ -144,7 +143,7 @@ export default function GroupsTable({data}: {data: GroupsTableData}) {
                 onClear={() => setSearchValue('')}
               />
             ),
-            left: onlyMyGroupsCheckbox,
+            left: filterChips,
           }}
           sm={{
             left: (
@@ -157,7 +156,7 @@ export default function GroupsTable({data}: {data: GroupsTableData}) {
                   fullWidth={false}
                   sx={{flexGrow: 1, maxWidth: 320}}
                 />
-                {onlyMyGroupsCheckbox}
+                {filterChips}
               </>
             ),
           }}

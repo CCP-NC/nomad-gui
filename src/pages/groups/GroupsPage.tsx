@@ -12,7 +12,7 @@ import {
 } from '../../components/page/PageHeader'
 import {useSearchState} from '../../components/routing/useSearch'
 import useAuth from '../../hooks/useAuth'
-import {GroupsSearch} from '../../routes/groups'
+import {GroupsSearch, getGroupsQuery} from '../../routes/groups'
 import CreateGroup from './CreateGroup'
 import GroupsTable from './GroupsTable'
 
@@ -20,11 +20,9 @@ export default function GroupsPage() {
   const api = useApi()
   const {user} = useAuth()
   const [search] = useSearchState<GroupsSearch>()
-  const defaultUserId = user?.profile.sub ?? ''
-  const userId = search.user_id ?? defaultUserId
 
   const {data} = useSuspenseQuery({
-    ...getGroupsOptions(api!, {user_id: userId, ...search}),
+    ...getGroupsOptions(api!, getGroupsQuery(search, user?.profile.sub)),
     // @ts-expect-error Placeholder attribute not found by TS
     placeholderData: keepPreviousData,
   })

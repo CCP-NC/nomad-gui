@@ -159,7 +159,7 @@ test.describe(() => {
     await expect(
       groupsRows.getByRole('cell', {name: 'No records to display'}),
     ).toHaveCount(1)
-    await page.getByRole('checkbox', {name: 'My Groups', checked: true}).click()
+    await page.getByRole('button', {name: 'All', exact: true}).click()
     await expect(groupsRows).toHaveCount(5)
 
     await testNonEditableGroup(page, 'Group 123')
@@ -175,7 +175,10 @@ test.describe('Groups (logged-in read-only user)', () => {
     await expect(
       page.getByRole('button', {name: 'Create New Group'}),
     ).toBeEnabled()
-    await expect(page.getByRole('checkbox', {name: 'My Groups'})).toBeEnabled()
+    await expect(page.getByRole('button', {name: 'My groups'})).toBeEnabled()
+    await expect(
+      page.getByRole('button', {name: 'All', exact: true}),
+    ).toBeEnabled()
     const groupsTable = page.getByRole('table')
     await expect(groupsTable).toBeVisible()
     const groupsRows = groupsTable.getByRole('row')
@@ -184,8 +187,8 @@ test.describe('Groups (logged-in read-only user)', () => {
     await expect(
       groupsRows.getByRole('cell', {name: 'No records to display'}),
     ).toHaveCount(1)
-    const myGroups = page.getByRole('checkbox', {name: 'My Groups'})
-    if (await myGroups.isChecked()) await myGroups.click()
+    // "My groups" is selected by default, "All" clears it.
+    await page.getByRole('button', {name: 'All', exact: true}).click()
 
     await expect(groupsRows).toHaveCount(5)
     await testNonEditableGroup(page, 'Group 123')
@@ -202,9 +205,28 @@ test.describe(() => {
     await expect(rows).toHaveCount(4)
     await expect(rows.getByText('Group 123')).toHaveCount(1)
     await expect(rows.getByText('Group 234')).toHaveCount(0)
-    await page.getByRole('checkbox', {name: 'My Groups', checked: true}).click()
+    const myGroups = page.getByRole('button', {name: 'My groups'})
+    const allGroups = page.getByRole('button', {name: 'All', exact: true})
+    await allGroups.click()
     await expect(rows).toHaveCount(5)
     await expect(rows.getByText('Group 234')).toHaveCount(1)
+    // The filter state is reflected in the URL, and does not leak an empty
+    // user_id param.
+    await expect(page).toHaveURL(/only_mine=false/)
+    await expect(page).not.toHaveURL(/user_id/)
+
+    await myGroups.click()
+    await expect(rows).toHaveCount(4)
+    await expect(page).toHaveURL(/only_mine=true/)
+    await expect(page).not.toHaveURL(/user_id/)
+
+    // Clicking the already selected chip keeps the filter as it is.
+    await myGroups.click()
+    await expect(rows).toHaveCount(4)
+    await expect(page).toHaveURL(/only_mine=true/)
+
+    await allGroups.click()
+    await expect(rows).toHaveCount(5)
 
     await testNonEditableGroup(page, 'Group 234')
     await testHeading(page, 2, 'Groups')

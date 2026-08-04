@@ -123,6 +123,7 @@ export type TableProps<TData extends BaseTableData> = {
   initialState?: Partial<MRT_TableState<TData>>
   enableColumnOrdering?: boolean
   enableColumnDragging?: boolean
+  enableColumnPinning?: boolean
   onSelectedChange?: (selectedRows: TData[] | 'all') => void
   paginationAPIType?: 'cursor' | 'offset'
   /** Enables stacked custom toolbar content (e.g. multi-line search + filters). */
@@ -199,6 +200,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
   initialState,
   enableColumnOrdering,
   enableColumnDragging,
+  enableColumnPinning = false,
   paginationAPIType = 'offset',
   stackedToolbarContent = true,
   globalSearch,
@@ -396,7 +398,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
     // the first value in a column is undefined, see https://github.com/TanStack/table/issues/5832
     sortDescFirst: true,
     positionActionsColumn: 'last',
-    enableColumnPinning: true,
+    enableColumnPinning: enableColumnPinning,
     enableStickyHeader: true,
     selectAllMode: 'page',
     paginationDisplayMode: 'pages',

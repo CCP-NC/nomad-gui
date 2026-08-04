@@ -312,6 +312,7 @@ export const SearchResults = React.memo<SearchResultsProps>(
           getRowId={(row) => row.entry_id as string}
           entityLabel={title || 'result'}
           stackedToolbarContent={false}
+          enableColumnPinning={true}
           toolbarSelectActions={
             rows?.selection?.enabled ? toolbarSelectActions : undefined
           }

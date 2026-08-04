@@ -26,11 +26,11 @@ import {
 import React, {useCallback, useState} from 'react'
 
 import QueryRaw from '../../legacy/components/search/Query'
-import SearchBarRaw from '../../legacy/components/search/SearchBar'
 import SearchMenuRaw from '../../legacy/components/search/SearchMenu'
 import SearchMenuDrawerRaw from '../../legacy/components/search/SearchMenuDrawer'
 import {FilterListIcon} from '../misc/icons'
 import Dashboard from './Dashboard'
+import SearchBar from './SearchBar'
 import {useSearchContext} from './SearchContext'
 import {SearchResults} from './SearchResults'
 
@@ -38,7 +38,6 @@ import {SearchResults} from './SearchResults'
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type LegacyComponent = React.ComponentType<any>
 const Query = QueryRaw as LegacyComponent
-const SearchBar = SearchBarRaw as LegacyComponent
 const SearchMenu = SearchMenuRaw as LegacyComponent
 const SearchMenuDrawer = SearchMenuDrawerRaw as LegacyComponent
 

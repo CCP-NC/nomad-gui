@@ -140,7 +140,6 @@ export default defineConfig((env) => ({
         'src/*.*',
         'src/components/richText/**/*',
         'src/dev/**/*',
-        'src/mocks/**/*.ts',
         // only 'src/page/apps' included
         'src/pages/documentation/*',
         'src/pages/entry/*',

@@ -45,11 +45,17 @@ nomad client upload --upload-name ui-demonstration --ignore-path-prefix src/noma
 nomad client upload --upload-name upload-navigation data/upload-navigation.zip
 ```
 
-6. Run the gui with the right `.env.local`. This one is not part of git. By
-   default `.env` is set to use the synthetic "fake" api. Overwrite with your
-   `.env.local` to use the real api. This one has to be at the root of
-   the project. Therefore, from the `infra` dir you could do:
+6. Run the gui against this backend. The GUI derives its API URL from the
+   `config.js` it loads, so all you configure is where `config.js` and
+   `metainfo.js` come from. The checked-in `.env` already points both at the
+   local backend, so no extra setup is needed for this flow.
+
+   To override the source, put `VITE_CONFIG_FILE_URL` and
+   `VITE_METAINFO_FILE_URL` into a `.env.local` at the project root. That file
+   is not part of git. See the [project README](../README.md) for the available
+   options, and [E2E testing](../docs/e2e-testing.mdx) for the `E2E_API_URL`
+   variable used by Playwright.
 
 ```sh
-echo "VITE_USE_MOCKED_API=false" > ../.env.local
+npm run start
 ```

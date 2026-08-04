@@ -41,7 +41,6 @@ import {PersonalAccessTokenListResponse} from '../models/patModels'
 import {EntryReferencesQueryResponse} from '../pages/entry/EntryConnectivity'
 import {ProcessingLog} from '../pages/entry/EntryLogs'
 import {GroupsTableData} from '../pages/groups/GroupsTable'
-import {GroupsSearch} from '../routes/groups'
 import {ProjectsSearch} from '../routes/projects'
 import {ProjectFilesSearch} from '../routes/projects/$projectId/files/$'
 import {
@@ -82,6 +81,14 @@ export type PersonalAccessTokensSearch = {
   page_size?: number
   search?: string
   summaryFilter?: PersonalAccessTokenSummaryFilter
+}
+
+/** Parameters accepted by the groups endpoint. */
+export type GroupsQuery = {
+  order_by?: string
+  order?: 'asc' | 'desc'
+  page?: number
+  user_id?: string
 }
 
 export type ProjectsResponse = {
@@ -993,7 +1000,7 @@ export function getEntryReferencesOptions(
   return queryOptions({queryKey, staleTime, queryFn, select})
 }
 
-export function getGroupsOptions(api: Api, search: GroupsSearch) {
+export function getGroupsOptions(api: Api, search: GroupsQuery) {
   return queryOptions({
     queryKey: queryKeys.groups.list(search),
     staleTime: shortStaleTime,
