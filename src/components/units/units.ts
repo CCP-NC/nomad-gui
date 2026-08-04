@@ -262,7 +262,7 @@ mathjs.Unit.prototype.toUnit = function (this) {
   return result
 }
 
-export function isUnit(value: unknown): value is Unit {
+function isUnit(value: unknown): value is Unit {
   return value instanceof mathjs.Unit
 }
 

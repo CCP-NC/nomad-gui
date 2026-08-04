@@ -1,4 +1,3 @@
-import {Box as Link} from '@mui/system'
 
 function useNavigate() {
   return (input) => {
@@ -48,7 +47,6 @@ function redirect(opts) {
 }
 export {
   useNavigate,
-  Link,
   useParams,
   useLocation,
   useRouterState,

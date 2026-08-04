@@ -149,7 +149,6 @@ Trajectory.propTypes = {
   layout: PropTypes.object
 }
 
-export default Trajectory
 
 export const Trajectories = memo(({ trajectories, layout = {}, ...other }) => {
   return (trajectories || []).map((traj, i) => {

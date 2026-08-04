@@ -210,7 +210,7 @@ export const quantityNameSearch = 'quantity name'
 type FilterDataMap = Record<string, any>
 type Suggestions = ReturnType<typeof getSuggestions>
 
-export function getStaticSuggestions(
+function getStaticSuggestions(
   quantities: Set<string>,
   filterData: FilterDataMap,
 ): Record<string, Suggestions> {

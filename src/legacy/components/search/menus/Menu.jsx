@@ -403,7 +403,7 @@ MenuItem.propTypes = {
 /**
  * Settings for a menu.
  */
-export const MenuSettings = React.memo(() => {
+const MenuSettings = React.memo(() => {
   const {useIsStatisticsEnabled, useSetIsStatisticsEnabled} = useSearchContext()
   const [isStatisticsEnabled, setIsStatisticsEnabled] = [
     useIsStatisticsEnabled(),

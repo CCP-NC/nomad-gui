@@ -104,7 +104,7 @@ function LazyImage({
   )
 }
 
-export function UpdateInlineImageDialog({
+function UpdateInlineImageDialog({
   open,
   activeEditor,
   nodeKey,

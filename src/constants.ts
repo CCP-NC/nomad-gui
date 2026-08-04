@@ -4,4 +4,4 @@
  */
 export const mainMenuWidth = 64 // Width of the main menu on the left
 export const navigationWidth = 390 // Width of the navigation column
-export const scrollbarWidth = 15 // Width of a scrollbar. TODO: Is actually platform dependent
+const scrollbarWidth = 15 // Width of a scrollbar. TODO: Is actually platform dependent

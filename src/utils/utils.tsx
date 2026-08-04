@@ -50,7 +50,7 @@ export function assert(
 export const ignoreSsrWarning =
   '/* emotion-disable-server-rendering-unsafe-selector-warning-please-do-not-use-this-the-warning-exists-for-a-reason */'
 
-export function formatRelativeDate(date?: Date) {
+function formatRelativeDate(date?: Date) {
   if (!date) return undefined
   return formatRelative(date, new Date())
 }
@@ -146,7 +146,7 @@ const PAGE_LABEL_MAP: Record<string, string> = {
   actions: 'actions',
 }
 
-export function derivePageLabelFromPath(pathname: string): string | undefined {
+function derivePageLabelFromPath(pathname: string): string | undefined {
   // pathname like "host/projects/.../..." -> take "projects"
   const first = (pathname.replace(/^\/+/, '').split('/')[0] || '').toLowerCase()
   const mapped = PAGE_LABEL_MAP[first] ?? first

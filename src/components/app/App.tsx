@@ -15,7 +15,7 @@ import KeepAliveOutlet from '../routing/KeepAliveOutlet'
 import {LoadingIndicator} from './LoadingIndicator'
 import {removeSplashScreen} from './splashScreen'
 
-export function AuthDevTool() {
+function AuthDevTool() {
   const auth = useAuth()
   return <DevToolsJsonViewer value={auth} />
 }

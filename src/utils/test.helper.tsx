@@ -19,8 +19,8 @@ import { TourProvider } from '../components/tour/TourProvider'
 import { UserStorageProvider } from '../components/userStorage/UserStorageProvider'
 import { MockAuthProvider } from '../components/userStorage/testUtils'
 
-export const renderCount = vi.fn()
-export const renderWithData = vi.fn()
+const renderCount = vi.fn()
+const renderWithData = vi.fn()
 
 // This custom theme disables certain transitions. This makes the tests faster
 // and can also allows the tests to be simpler, as they might not need to wait
@@ -128,7 +128,7 @@ export { customRender as render }
 
 type tableCellRole = 'cell' | 'columnheader' | 'rowheader'
 
-export const checkRow = (
+const checkRow = (
   row: HTMLElement,
   texts: string[],
   role: tableCellRole = 'cell',

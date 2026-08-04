@@ -76,4 +76,3 @@ export function editorDecorator<Value>(
   return <Component />
 }
 
-export default {}

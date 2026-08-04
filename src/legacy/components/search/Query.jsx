@@ -169,20 +169,20 @@ QueryOp.propTypes = {
   variant: PropTypes.string,
 }
 
-export const QueryAnd = React.memo(() => {
+const QueryAnd = React.memo(() => {
   return <QueryOp>AND</QueryOp>
 })
-export const QueryOr = React.memo(() => {
+const QueryOr = React.memo(() => {
   return <QueryOp>OR</QueryOp>
 })
-export const QueryCurlyBracketLeft = React.memo((props) => {
+const QueryCurlyBracketLeft = React.memo((props) => {
   return (
     <QueryOp tooltip='Starts a nested query' {...props}>
       {'{'}
     </QueryOp>
   )
 })
-export const QueryCurlyBracketRight = React.memo((props) => {
+const QueryCurlyBracketRight = React.memo((props) => {
   return (
     <QueryOp tooltip='Ends a nested query' {...props}>
       {'}'}

@@ -296,7 +296,7 @@ export const OuterElementType = React.forwardRef((props, ref) => {
   return <div ref={ref} {...props} {...outerProps} />
 })
 
-export const renderGroup = (params) => [
+const renderGroup = (params) => [
   <ListSubheader key={params.key} component='div'>
     {`${params.group} suggestions`}
   </ListSubheader>,

@@ -829,7 +829,7 @@ export function getAxisType(type, scale) {
     : scale
 }
 
-export function transformPlotData(type, data) {
+function transformPlotData(type, data) {
   return type === DType.Timestamp
     ? data.map((iso) => new Date(iso).getTime())
     : data

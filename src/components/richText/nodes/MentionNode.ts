@@ -122,7 +122,7 @@ export function $createMentionNode(mentionName: string): MentionNode {
   return $applyNodeReplacement(mentionNode)
 }
 
-export function $isMentionNode(
+function $isMentionNode(
   node: LexicalNode | null | undefined,
 ): node is MentionNode {
   return node instanceof MentionNode

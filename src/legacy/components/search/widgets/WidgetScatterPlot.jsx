@@ -419,7 +419,7 @@ WidgetScatterPlot.propTypes = {
   onSelected: PropTypes.func,
 }
 
-export const schemaWidgetScatterPlot = schemaWidget.shape({
+const schemaWidgetScatterPlot = schemaWidget.shape({
   x: schemaAxis.required('Quantity for the x axis is required.'),
   y: schemaAxis.required('Quantity for the y axis is required.'),
   markers: schemaMarkers,

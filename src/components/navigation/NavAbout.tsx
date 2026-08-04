@@ -12,7 +12,7 @@ export type NavAboutProps = {
   icon?: ReactNode
 } & PropsWithChildren
 
-export default function NavAbout({
+function NavAbout({
   label,
   title,
   to,
