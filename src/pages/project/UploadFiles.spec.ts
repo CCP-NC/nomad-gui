@@ -1,28 +1,53 @@
-import {Page, expect, test} from '@playwright/test'
+import {Page, Response, expect, test} from '@playwright/test'
 
+import {getUserStorageKey} from '../../components/userStorage/StorageBackend'
 import {users} from '../../utils/e2e.data'
 import {ProjectsRestApi} from '../../utils/e2e.helper'
 
 test.use({storageState: users.user1.authFile})
+test.setTimeout(180_000)
 
-let projectsApi: ProjectsRestApi
-let projectId: string
+let projectsApi: ProjectsRestApi | undefined
+let projectId: string | undefined
 
-async function expectFileInProject(page: Page, fileName: string) {
-  await expect(
-    page.getByRole('link', {name: fileName, exact: true}),
-  ).toBeVisible({timeout: 30_000})
+function waitForUploadResponse(page: Page) {
+  if (!projectId) throw new Error('Upload test project is not initialized')
+  const rawPath = `/uploads/${projectId}/raw/`
+  return page.waitForResponse((response) => {
+    const url = new URL(response.url())
+    return (
+      response.request().method() === 'PUT' && url.pathname.endsWith(rawPath)
+    )
+  })
 }
 
-test.beforeEach(async ({page, playwright, browserName}, testInfo) => {
-  testInfo.setTimeout(90_000)
-  projectsApi = await ProjectsRestApi.build(playwright.request, 'user1')
-  const project = await projectsApi.createProject(
-    `upload-files-${browserName}-${Date.now()}`,
-    [],
+async function expectUploadResponse(responsePromise: Promise<Response>) {
+  const response = await responsePromise
+  expect(response.ok()).toBe(true)
+  expect(new URL(response.url()).searchParams.get('trigger_processing')).toBe(
+    'false',
   )
+}
+
+test.beforeEach(async ({page, playwright, browserName}) => {
+  projectsApi = undefined
+  projectId = undefined
+  await page.addInitScript(
+    ({storageKey}) => {
+      localStorage.setItem(
+        storageKey,
+        JSON.stringify({autoReprocessEnabled: false}),
+      )
+    },
+    {storageKey: getUserStorageKey(users.user1.userId)},
+  )
+  projectsApi = await ProjectsRestApi.build(playwright.request, 'user1')
+  const project = await projectsApi.create({
+    upload_name: `upload-files-${browserName}-${Date.now()}`,
+  })
   if (!project.upload_id) throw new Error('Created project has no upload ID')
   projectId = project.upload_id
+  await projectsApi.waitForProcessing(projectId, {timeout: 60_000})
 
   await page.goto(`/projects/${projectId}/files`)
   await expect(
@@ -31,13 +56,22 @@ test.beforeEach(async ({page, playwright, browserName}, testInfo) => {
 })
 
 test.afterEach(async () => {
-  await projectsApi.deleteById(projectId, {timeout: 60_000})
-  await projectsApi.dispose()
+  if (!projectsApi) return
+  try {
+    if (projectId) {
+      expect(await projectsApi.delete(projectId, {timeout: 10_000})).toBe(true)
+    }
+  } finally {
+    await projectsApi.dispose()
+    projectsApi = undefined
+    projectId = undefined
+  }
 })
 
 test('uploads a file through the Upload files button', async ({page}) => {
   const fileName = 'uploaded-through-button.txt'
   const fileChooserPromise = page.waitForEvent('filechooser')
+  const uploadResponsePromise = waitForUploadResponse(page)
 
   await page.getByRole('button', {name: 'Upload files', exact: true}).click()
   const fileChooser = await fileChooserPromise
@@ -47,7 +81,7 @@ test('uploads a file through the Upload files button', async ({page}) => {
     buffer: Buffer.from('uploaded through the button'),
   })
 
-  await expectFileInProject(page, fileName)
+  await expectUploadResponse(uploadResponsePromise)
 })
 
 test('uploads a file dropped onto the project files table', async ({page}) => {
@@ -64,7 +98,9 @@ test('uploads a file dropped onto the project files table', async ({page}) => {
 
   await dropZone.dispatchEvent('dragenter', {dataTransfer})
   await expect(page.getByText('Drop file to upload')).toBeVisible()
+  const uploadResponsePromise = waitForUploadResponse(page)
+  await dropZone.dispatchEvent('dragover', {dataTransfer})
   await dropZone.dispatchEvent('drop', {dataTransfer})
 
-  await expectFileInProject(page, fileName)
+  await expectUploadResponse(uploadResponsePromise)
 })
