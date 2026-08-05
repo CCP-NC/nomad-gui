@@ -15,6 +15,7 @@ import {
 } from '@tanstack/react-router'
 import {MouseEvent, useMemo, useState} from 'react'
 
+import {KeyboardArrowRightIcon} from '../misc/icons'
 import {BreadcrumbItem, resolveBreadcrumbs} from './breadcrumbRegistry'
 
 export default function Breadcrumbs() {
@@ -101,7 +102,11 @@ export default function Breadcrumbs() {
 
   return (
     <>
-      <MUIBreadcrumbs aria-label='breadcrumb' maxItems={maxItems}>
+      <MUIBreadcrumbs
+        aria-label='breadcrumb'
+        maxItems={maxItems}
+        separator={<KeyboardArrowRightIcon fontSize='small' />}
+      >
         {renderBreadcrumbs()}
       </MUIBreadcrumbs>
       <Menu

@@ -1,9 +1,30 @@
 import {capitalize} from 'lodash-es'
-import React, {useCallback, useEffect, useRef, useState} from 'react'
+import React from 'react'
 
 import {PinIcon} from '../misc/icons'
 import {PinnedPage} from '../userStorage/useUserStoragePinned'
-import ReorderableList, {ReorderableListItem} from './ReorderableList'
+import PinnedItemsList from './PinnedItemsList'
+import ReorderableList from './ReorderableList'
+
+/**
+ * Where the pinned items are shown. The `page` variant gives them a title and
+ * puts them on a card, the `menu` variant renders the bare list so that it fits
+ * into a navigation menu.
+ */
+export type PinnedItemsVariant = 'page' | 'menu'
+
+/** Number of items shown before the list has to be expanded. */
+const maxVisibleItemsByVariant: Record<PinnedItemsVariant, number> = {
+  page: 3,
+  // A menu column is taller than a page card, so it can afford more
+  menu: 5,
+}
+
+/** Horizontal padding of an item, in theme spacing units. */
+const itemPaddingByVariant: Record<PinnedItemsVariant, number> = {
+  page: 2,
+  menu: 1,
+}
 
 export type PinnedItemsProps<T extends {id: string} = PinnedPage> = {
   /**
@@ -19,11 +40,8 @@ export type PinnedItemsProps<T extends {id: string} = PinnedPage> = {
    */
   onClearAll?: () => void
   /**
-   * Optional icon to display for each item.
-   */
-  itemIcon?: React.ReactNode
-  /**
-   * Number of item slots to reserve space for in the layout.
+   * Number of item slots to reserve space for in the layout. Only used by the
+   * `page` variant.
    */
   reservedSlots?: number
   /**
@@ -32,14 +50,14 @@ export type PinnedItemsProps<T extends {id: string} = PinnedPage> = {
    */
   itemLabel?: string
   /**
-   * Whether items can be reordered via drag-and-drop.
-   */
-  reorderable?: boolean
-  /**
    * Callback when items are reordered.
    * Receives the new ordered array of items.
    */
   onReorder?: (items: T[]) => void
+  /**
+   * Where the items are shown. Controls the surrounding visuals.
+   */
+  variant?: PinnedItemsVariant
   /**
    * Custom render function for each item
    */
@@ -58,43 +76,37 @@ export default function PinnedItems<T extends {id: string} = PinnedPage>({
   reservedSlots = 1,
   itemLabel = 'items',
   onReorder,
+  variant = 'page',
   renderItem,
 }: PinnedItemsProps<T>) {
-  // Local state for optimistic reordering during drag
-  const [localItems, setLocalItems] = useState(items)
-  // Ref to always access the latest localItems in callbacks (avoids stale closures)
-  const localItemsRef = useRef(localItems)
-  localItemsRef.current = localItems
-
-  // Sync local state with props when items change externally
-  useEffect(() => {
-    setLocalItems(items)
-  }, [items])
-
-  const handleHover = useCallback(
-    (draggedIndex: number | undefined, targetIndex: number | undefined) => {
-      setLocalItems((prevItems) => {
-        if (draggedIndex === undefined || targetIndex === undefined) {
-          return prevItems
-        }
-        const newItems = [...prevItems]
-        const [draggedItem] = newItems.splice(draggedIndex, 1)
-        newItems.splice(targetIndex, 0, draggedItem)
-        return newItems
-      })
-    },
-    [],
+  const list = (
+    <PinnedItemsList
+      items={items}
+      onUnpin={onUnpin}
+      onReorder={onReorder}
+      maxVisibleItems={maxVisibleItemsByVariant[variant]}
+      // In a menu the items are not on a card of their own, so separating them
+      // would only add noise.
+      disableDividers={variant === 'menu'}
+      // A menu column already sits on a surface of its own, so a card here
+      // would only stack one card on top of another.
+      disablePaper={variant === 'menu'}
+      // Menu rows are narrow, so the actions only claim space while in use
+      actionsVisibility={variant === 'menu' ? 'hover' : 'always'}
+      // The menu grabs items from the start of the row, leaving the unpin
+      // button at the end where it is on a page too
+      reorderPosition={variant === 'menu' ? 'left' : 'right'}
+      // The buttons on either side already keep the content off the edges
+      itemPadding={itemPaddingByVariant[variant]}
+      renderItem={renderItem}
+    />
   )
 
-  const handleDropped = useCallback(() => {
-    // Commit the reorder using ref to avoid stale closure
-    onReorder?.(localItemsRef.current)
-  }, [onReorder])
-
-  const handleCanceled = useCallback(() => {
-    // Reset to original order
-    setLocalItems(items)
-  }, [items])
+  if (variant === 'menu') {
+    // The menu item containing this list is only expandable when there is
+    // something to show, so an empty placeholder would never be seen.
+    return items.length === 0 ? null : list
+  }
 
   return (
     <ReorderableList
@@ -102,22 +114,11 @@ export default function PinnedItems<T extends {id: string} = PinnedPage>({
       icon={<PinIcon color='primary' fontSize='small' />}
       emptyMessage={`No pinned ${itemLabel}`}
       reservedSlots={reservedSlots}
+      isEmpty={items.length === 0}
       editing={true}
       onClearAll={onClearAll}
     >
-      {localItems.map((item, index) => (
-        <ReorderableListItem
-          key={item?.id}
-          onRemove={() => onUnpin(item)}
-          removeIcon={<PinIcon fontSize='small' />}
-          index={index}
-          onHover={handleHover}
-          onDropped={handleDropped}
-          onCanceled={handleCanceled}
-        >
-          {renderItem(item)}
-        </ReorderableListItem>
-      ))}
+      {list}
     </ReorderableList>
   )
 }

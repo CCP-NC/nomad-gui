@@ -87,6 +87,9 @@ function createTestRouter(initialPath: string) {
   return createRouter({
     routeTree,
     history: createMemoryHistory({initialEntries: [initialPath]}),
+    defaultNotFoundComponent: () => (
+      <div data-testid='not-found'>not found</div>
+    ),
     defaultPendingMinMs: 0,
   })
 }
@@ -251,5 +254,23 @@ describe('KeepAliveOutlet', () => {
     expect(screen.queryByTestId('app-a')).not.toBeInTheDocument()
     expect(screen.getByTestId('app-b')).toBeInTheDocument()
     expect(screen.getByTestId('app-c')).toBeInTheDocument()
+  })
+
+  it('renders the not found component for an unmatched path', async () => {
+    // An unmatched path resolves to the root match alone, so there is no child
+    // match to key the cache on. The outlet must still render, otherwise the
+    // router's not-found component never reaches the screen.
+    await renderRouter('/does-not-exist')
+    expect(await screen.findByTestId('not-found')).toBeInTheDocument()
+  })
+
+  it('renders the not found component after leaving a keep-alive route', async () => {
+    const router = await renderRouter('/apps/a')
+    await screen.findByTestId('app-a')
+
+    await navigate(router, '/does-not-exist')
+    expect(await screen.findByTestId('not-found')).toBeInTheDocument()
+    // The kept-alive route stays mounted but frozen alongside it.
+    expect(screen.getByTestId('app-a')).toBeInTheDocument()
   })
 })

@@ -8,9 +8,7 @@ import {APIEntryPoint} from '../../models/configModels'
 import {
   ApiConfigAction,
   ApiDocumentationAction,
-  ApiOpenInNewTabAction,
   ApiPinAction,
-  ApiViewAction,
 } from './ApiActions'
 
 export type ApiListItemProps = {
@@ -35,7 +33,6 @@ export default React.memo(function ApiListItem({
             <Typography
               variant='body1'
               sx={{
-                fontWeight: 700,
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap',
@@ -62,11 +59,9 @@ export default React.memo(function ApiListItem({
           }
         />
         <Box sx={{display: 'flex', alignItems: 'center', flexShrink: 0}}>
-          <ApiPinAction pinned={pinned} onPin={onPin} />
-          <ApiConfigAction api={api} />
           <ApiDocumentationAction api={api} />
-          <ApiOpenInNewTabAction api={api} />
-          <ApiViewAction api={api} />
+          <ApiConfigAction api={api} />
+          <ApiPinAction pinned={pinned} onPin={onPin} />
         </Box>
       </ListItemContent>
     </ListItemBase>

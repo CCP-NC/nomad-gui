@@ -21,7 +21,6 @@ import {
   SettingsIcon,
 } from '../../components/misc/icons'
 import {RecentItemProps} from '../../components/navigation/RecentItems'
-import useSelect from '../../components/navigation/useSelect'
 import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
 import {PageHeader, PageHeaderTitle} from '../../components/page/PageHeader'
@@ -41,7 +40,6 @@ import OwnershipActionButton from './OwnershipActionButton'
 
 export default function ProjectPage() {
   const api = useApi()
-  const {pageVariant} = useSelect()
   const client = useQueryClient()
   const {projectId} = projectRoute.useParams()
   const filesRouteData = useParams({
@@ -323,7 +321,7 @@ export default function ProjectPage() {
     ) : null
 
   return (
-    <Page variant={pageVariant}>
+    <Page>
       <PageHeader
         title={
           <PageActions

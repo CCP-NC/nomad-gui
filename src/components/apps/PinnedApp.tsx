@@ -13,18 +13,30 @@ export type PinnedAppProps = {
 /**
  * Component for displaying a pinned app.
  */
-export default function PinnedApp({title, subtitle, path}: PinnedAppProps) {
+export default function PinnedApp({
+  title,
+  subtitle,
+  path,
+  disableIcon = false,
+}: PinnedAppProps & {
+  /**
+   * Hides the icon, e.g. when the surrounding context already identifies the
+   * type of the item.
+   */
+  disableIcon?: boolean
+}) {
   return (
     <ListItemContent path={path}>
-      <ListItemIcon sx={{minWidth: 'auto'}}>
-        <AppIcon fontSize='small' color='primary' />
-      </ListItemIcon>
+      {!disableIcon && (
+        <ListItemIcon sx={{minWidth: 'auto'}}>
+          <AppIcon fontSize='small' color='primary' />
+        </ListItemIcon>
+      )}
       <ListItemText
         primary={
           <Typography
             variant='body2'
             sx={{
-              fontWeight: 700,
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',

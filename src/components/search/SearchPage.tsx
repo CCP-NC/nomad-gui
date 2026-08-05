@@ -110,7 +110,7 @@ const SearchPage = React.memo<SearchPageProps>(
               // Needs to be above the zIndex that the search results table header has (defaults
               // to 2). Otherwise the table header will overlap.
               zIndex: 3,
-              paddingTop: 1,
+              paddingTop: 2,
               marginRight: 0,
             }}
           >
@@ -138,7 +138,7 @@ const SearchPage = React.memo<SearchPageProps>(
             {header && (
               <Box sx={{marginBottom: 2, ...headerBoxSx}}>{header}</Box>
             )}
-            <Box sx={{marginBottom: 0}}>
+            <Box sx={{mb: 0, mt: 1}}>
               <Box sx={{display: 'flex', alignItems: 'flex-start', gap: 1}}>
                 {showFilterButton && (
                   <Tooltip title='Filters'>

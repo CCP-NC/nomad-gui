@@ -13,27 +13,17 @@ import {
   Stack,
   Typography,
 } from '@mui/material'
-
 import {useRouter} from '@tanstack/react-router'
 
-import {useLocalStorage} from '../../components/localStorage/useLocalStorage'
 import {PageActions} from '../../components/page/PageActions'
+import {ThemeSelector} from '../../components/theme/ThemeSelector'
 import useCookie from '../../hooks/useCookie'
 import {getGuiUrls} from '../../utils/guiUrls'
 
 export default function AppearanceSubpage() {
   const router = useRouter()
-  const [storedMode, setStoredMode, resetStoredMode] =
-    useLocalStorage<string>('appearance.theme')
-  const [guiCookie, updateGuiCookie, deleteGuiCookie] = useCookie('nomad_gui_pref')
-
-  const handleThemeChange = (_: React.ChangeEvent, value: string) => {
-    if (value === 'system') {
-      resetStoredMode()
-    } else {
-      setStoredMode(value)
-    }
-  }
+  const [guiCookie, updateGuiCookie, deleteGuiCookie] =
+    useCookie('nomad_gui_pref')
 
   const handleGuiPrefChange = (_: React.ChangeEvent, value: string) => {
     if (value === 'ask') {
@@ -57,26 +47,10 @@ export default function AppearanceSubpage() {
       <Stack spacing={3}>
         <Card>
           <CardContent>
-            <FormControl>
-              <FormLabel id='theme-selection-label'>Theme</FormLabel>
-              <RadioGroup
-                aria-labelledby='theme-selection-label'
-                value={storedMode ?? 'system'}
-                onChange={handleThemeChange}
-              >
-                <FormControlLabel
-                  value='system'
-                  control={<Radio />}
-                  label='System'
-                />
-                <FormControlLabel
-                  value='light'
-                  control={<Radio />}
-                  label='Light'
-                />
-                <FormControlLabel value='dark' control={<Radio />} label='Dark' />
-              </RadioGroup>
-            </FormControl>
+            <Typography variant='h6' gutterBottom>
+              Theme
+            </Typography>
+            <ThemeSelector sx={{mt: 1}} />
           </CardContent>
         </Card>
 

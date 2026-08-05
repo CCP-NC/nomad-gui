@@ -1,7 +1,5 @@
 import React from 'react'
 
-import {PageProps} from '../page/Page'
-
 export type Entity = 'file' | 'directory' | 'section' | 'quantity'
 
 export type SelectOptions = {
@@ -30,7 +28,6 @@ export type FileSelectOptions = SelectOptions & {
 export type SelectContextValue = {
   isPage: boolean
   isSelect: boolean
-  pageVariant: PageProps['variant']
   navigateToEntry: boolean
 } & SelectOptions
 
@@ -42,7 +39,6 @@ export function createSelectContextValue(
   return {
     isPage,
     isSelect: !isPage,
-    pageVariant: isPage ? 'page' : 'dialog',
     navigateToEntry: isPage || !['file', 'directory'].includes(entity),
     ...options,
   }

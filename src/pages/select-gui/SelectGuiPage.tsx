@@ -21,7 +21,6 @@ import {
   PageHeader,
   PageHeaderValueTitle,
 } from '../../components/page/PageHeader'
-import useSelect from '../../components/navigation/useSelect'
 import {HistoryIcon, StyleIcon} from '../../components/misc/icons'
 import {useNavigate, useRouter} from '@tanstack/react-router'
 import {getGuiUrls} from '../../utils/guiUrls'
@@ -29,7 +28,6 @@ import {getGuiUrls} from '../../utils/guiUrls'
 export default function SelectGuiPage() {
   const router = useRouter()
   const navigate = useNavigate()
-  const {pageVariant} = useSelect()
   const [, updateCookie, deleteCookie] = useCookie('nomad_gui_pref')
   const [rememberChoice, setRememberChoice] = useState<boolean>(true)
 
@@ -49,7 +47,7 @@ export default function SelectGuiPage() {
   }
 
   return (
-    <Page variant={pageVariant}>
+    <Page>
       <PageHeader
         title={<PageHeaderValueTitle value='Welcome to NOMAD' />}
         subtitle='Please select which user interface experience you would like to use.'

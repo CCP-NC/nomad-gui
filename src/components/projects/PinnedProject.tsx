@@ -17,18 +17,26 @@ export default function PinnedProject({
   title,
   subtitle,
   path,
-}: PinnedProjectProps) {
+  disableIcon = false,
+}: PinnedProjectProps & {
+  /**
+   * Hides the icon, e.g. when the surrounding context already identifies the
+   * type of the item.
+   */
+  disableIcon?: boolean
+}) {
   return (
     <ListItemContent path={path}>
-      <ListItemIcon sx={{minWidth: 'auto'}}>
-        <ProjectIcon fontSize='small' color='primary' />
-      </ListItemIcon>
+      {!disableIcon && (
+        <ListItemIcon sx={{minWidth: 'auto'}}>
+          <ProjectIcon fontSize='small' color='primary' />
+        </ListItemIcon>
+      )}
       <ListItemText
         primary={
           <Typography
             variant='body2'
             sx={{
-              fontWeight: 700,
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',

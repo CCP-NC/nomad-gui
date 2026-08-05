@@ -1,4 +1,4 @@
-import {Button, MenuItem, Stack, Tooltip} from '@mui/material'
+import {Button, MenuItem, Tooltip} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 
 import {getProjectFilesOptions, getProjectOptions} from '../../api/queries'
@@ -169,9 +169,7 @@ export default function ProjectOverview() {
             sx={{mt: 4}}
           />
         )}
-        <Stack direction='row' justifyContent='flex-end' sx={{mt: 1, pr: 0}}>
-          <ProjectRecentActions uploadId={projectId} />
-        </Stack>
+        <ProjectRecentActions uploadId={projectId} />
         {createEntryDialog}
         {createFolderDialog}
         {runActionDialog}

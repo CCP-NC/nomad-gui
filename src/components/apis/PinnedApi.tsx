@@ -27,21 +27,29 @@ export default React.memo(function PinnedApi({
   id,
   title,
   subtitle,
-}: PinnedApiProps) {
+  disableIcon = false,
+}: PinnedApiProps & {
+  /**
+   * Hides the icon, e.g. when the surrounding context already identifies the
+   * type of the item.
+   */
+  disableIcon?: boolean
+}) {
   const apis = useApiEntryPoints()
   const api = findApiEntryPoint(apis, id)
 
   return (
     <ListItemContent>
-      <ListItemIcon sx={{minWidth: 'auto'}}>
-        <ApiIcon fontSize='small' color='primary' />
-      </ListItemIcon>
+      {!disableIcon && (
+        <ListItemIcon sx={{minWidth: 'auto'}}>
+          <ApiIcon fontSize='small' color='primary' />
+        </ListItemIcon>
+      )}
       <ListItemText
         primary={
           <Typography
             variant='body2'
             sx={{
-              fontWeight: 700,
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',
@@ -63,8 +71,6 @@ export default React.memo(function PinnedApi({
       {api && (
         <Box>
           <ApiDocumentationAction api={api} />
-          <ApiOpenInNewTabAction api={api} />
-          <ApiViewAction api={api} />
         </Box>
       )}
     </ListItemContent>

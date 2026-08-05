@@ -8,6 +8,7 @@ import {
   IconButton,
   Popover,
   Stack,
+  Theme,
   Typography,
   alpha,
 } from '@mui/material'
@@ -19,6 +20,7 @@ import useApi from '../../api/useApi'
 import LiveIndicator from '../../components/misc/LiveIndicator'
 import ProcessStatus from '../../components/misc/ProcessStatus'
 import {ActionsIcon, CloseIcon, InfoIcon} from '../../components/misc/icons'
+import {PAGE_MARGIN_LEFT} from '../../components/page/constants'
 import useRefreshProjectQueriesOnActionSuccess from '../../hooks/useRefreshProjectQueriesOnActionSuccess'
 import ActionInstancePreviewDrawer from '../actions/ActionInstancePreviewDrawer'
 
@@ -75,13 +77,18 @@ export default function ProjectRecentActions({
 
   return (
     <>
+      {/* Floats in the bottom left corner of the content area. Positioned
+      against the app's content column (see `App.tsx`) instead of the viewport,
+      so that it follows the main menu's dynamic width automatically. The left
+      offset matches the page content padding, so the button lines up with the
+      content above it. */}
       <Box
-        sx={{
-          position: 'fixed',
-          left: {xs: 16, sm: 88},
-          bottom: {xs: 16, sm: 24},
+        sx={(theme: Theme) => ({
+          position: 'absolute',
+          left: theme.spacing(PAGE_MARGIN_LEFT),
+          bottom: theme.spacing(3),
           zIndex: 1100,
-        }}
+        })}
       >
         <Button
           variant='contained'

@@ -1,8 +1,6 @@
-import {BadgeProps, Button, Grid, MenuItem, Tooltip} from '@mui/material'
+import {Button, Grid, MenuItem, Tooltip} from '@mui/material'
 import {useEffect, useState} from 'react'
 
-import {MainMenuItem, MainMenuItemProps} from '../../components/app/MainMenu'
-import {useChangedArchives} from '../../components/archive/useArchive'
 import {ProjectIcon} from '../../components/misc/icons'
 import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
@@ -22,16 +20,6 @@ import ProjectRecentActions from '../project/ProjectRecentActions'
 import ProjectsTable from './ProjectsTable'
 import {useCreateExampleProjectDialog} from './useCreateExampleProjectDialog'
 import {useCreateProjectDialog} from './useCreateProjectDialog'
-
-export function ProjectsMainMenuItem(mainMenuProps: MainMenuItemProps) {
-  const changedArchives = useChangedArchives()
-  const badge = {
-    badgeContent: changedArchives.length,
-    color: 'error',
-  } satisfies BadgeProps
-
-  return <MainMenuItem {...mainMenuProps} badge={badge} />
-}
 
 export default function ProjectsPage() {
   const [search, setSearch] = useSearchState<ProjectsSearch>()

@@ -36,6 +36,11 @@ export type NorthToolListItemProps = {
   showDescription?: boolean
   /* Show the pin action. */
   showPin?: boolean
+  /**
+   * Hides the icon, e.g. when the surrounding context already identifies the
+   * type of the item.
+   */
+  disableIcon?: boolean
   /* Whether the tool is pinned (for the pin action toggle state). */
   pinned?: boolean
   /* Callback when the pin action is clicked. */
@@ -51,6 +56,7 @@ export default React.memo(function NorthToolListItem({
   showPin = false,
   pinned,
   onPin,
+  disableIcon = false,
 }: NorthToolListItemProps) {
   const {getTool} = useNorthTools()
   const tool = getTool(id)
@@ -59,24 +65,25 @@ export default React.memo(function NorthToolListItem({
 
   return (
     <ListItemContent>
-      <ListItemIcon sx={{minWidth: 'auto'}}>
-        {logoUrl ? (
-          <CardMedia
-            component='img'
-            image={logoUrl}
-            alt=''
-            sx={{height: 20, width: 20, objectFit: 'contain'}}
-          />
-        ) : (
-          <NORTHIcon fontSize='small' color='primary' />
-        )}
-      </ListItemIcon>
+      {!disableIcon && (
+        <ListItemIcon sx={{minWidth: 'auto'}}>
+          {logoUrl ? (
+            <CardMedia
+              component='img'
+              image={logoUrl}
+              alt=''
+              sx={{height: 20, width: 20, objectFit: 'contain'}}
+            />
+          ) : (
+            <NORTHIcon fontSize='small' color='primary' />
+          )}
+        </ListItemIcon>
+      )}
       <ListItemText
         primary={
           <Typography
             variant='body1'
             sx={{
-              fontWeight: 700,
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',

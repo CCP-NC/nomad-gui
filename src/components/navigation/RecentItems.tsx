@@ -4,7 +4,10 @@ import React from 'react'
 
 import ListItemContent from '../list/ListItemContent'
 import {HistoryIcon} from '../misc/icons'
-import ReorderableList, {ReorderableListItem} from './ReorderableList'
+import ReorderableList, {
+  ReorderableListContent,
+  ReorderableListItem,
+} from './ReorderableList'
 import {formatLastVisited} from './common'
 
 export type RecentItemProps = {
@@ -46,7 +49,6 @@ export function RecentItem({
           <Typography
             variant='body2'
             sx={{
-              fontWeight: 700,
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',
@@ -137,17 +139,21 @@ export default function RecentItems({
       icon={<HistoryIcon color='primary' fontSize='small' />}
       emptyMessage={`No recent ${itemLabel}`}
       reservedSlots={reservedSlots}
-      maxVisibleItems={maxVisibleItems}
-      expanded={expanded}
-      onExpandToggle={onExpandToggle}
+      isEmpty={items.length === 0}
       onClearAll={onClear}
       editing={true}
     >
-      {items.map((item) => (
-        <ReorderableListItem key={item.id} onRemove={() => onRemove(item.id)}>
-          {renderItem ? renderItem(item) : <RecentItem {...item} />}
-        </ReorderableListItem>
-      ))}
+      <ReorderableListContent
+        maxVisibleItems={maxVisibleItems}
+        expanded={expanded}
+        onExpandToggle={onExpandToggle}
+      >
+        {items.map((item) => (
+          <ReorderableListItem key={item.id} onRemove={() => onRemove(item.id)}>
+            {renderItem ? renderItem(item) : <RecentItem {...item} />}
+          </ReorderableListItem>
+        ))}
+      </ReorderableListContent>
     </ReorderableList>
   )
 }

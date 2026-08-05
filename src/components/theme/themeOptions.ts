@@ -290,39 +290,39 @@ export const lightTheme = createTheme({
   },
   status: {
     primary: {
-      background: '#eff6ff',
+      background: '#2a4cdf14',
       text: '#1447e6',
-      border: '#e2e8f0',
+      border: '#0000001f',
     },
     secondary: {
       background: '#ecfdf5',
       text: '#007a55',
-      border: '#e2e8f0',
+      border: '#0000001f',
     },
     warning: {
       background: '#fffbeb',
       text: '#bb4d0e',
-      border: '#e2e8f0',
+      border: '#0000001f',
     },
     default: {
-      background: '#f8fafc',
-      text: '#314158',
-      border: '#e2e8f0',
+      background: '#ffffff',
+      text: '#0000008a',
+      border: '#0000001f',
     },
     info: {
       background: '#e0f2fe',
       text: '#075985',
-      border: '#e2e8f0',
+      border: '#0000001f',
     },
     success: {
       background: '#dcfce7',
       text: '#166534',
-      border: '#e2e8f0',
+      border: '#0000001f',
     },
     error: {
       background: '#fef2f2',
       text: '#991b1b',
-      border: '#e2e8f0',
+      border: '#0000001f',
     },
   },
 })

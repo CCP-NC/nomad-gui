@@ -17,7 +17,6 @@ import {
   LogIcon,
   PolylineIcon,
 } from '../../components/misc/icons'
-import useSelect from '../../components/navigation/useSelect'
 import Page from '../../components/page/Page'
 import {PageContent} from '../../components/page/PageContent'
 import {
@@ -56,15 +55,9 @@ function EntryPageTabs({basePath}: {basePath: string}) {
   )
 }
 
-function EntryPageLoading({
-  basePath,
-  pageVariant,
-}: {
-  basePath: string
-  pageVariant?: 'page' | 'dialog'
-}) {
+function EntryPageLoading({basePath}: {basePath: string}) {
   return (
-    <Page variant={pageVariant}>
+    <Page>
       <PageHeader title={<Skeleton width={240} height={56} />} />
       <EntryPageTabs basePath={basePath} />
       <PageContent>
@@ -77,15 +70,9 @@ function EntryPageLoading({
   )
 }
 
-function EntryPageError({
-  error,
-  pageVariant,
-}: {
-  error: Error
-  pageVariant?: 'page' | 'dialog'
-}) {
+function EntryPageError({error}: {error: Error}) {
   return (
-    <Page variant={pageVariant}>
+    <Page>
       <PageContent sx={{py: 3}}>
         <ErrorMessage error={error} />
       </PageContent>
@@ -106,19 +93,17 @@ export default function EntryPage() {
   const resource = datasetId ? 'datasets' : appPath ? 'apps' : 'projects'
   const resourceId = datasetId || appPath || `${projectId}/entries`
   const basePath = `/${resource}/${resourceId}/${entryId}`
-  const {pageVariant} = useSelect()
 
   if (!queryData && queryError) {
-    return <EntryPageError error={queryError} pageVariant={pageVariant} />
+    return <EntryPageError error={queryError} />
   }
   if (!queryData) {
-    return <EntryPageLoading basePath={basePath} pageVariant={pageVariant} />
+    return <EntryPageLoading basePath={basePath} />
   }
 
   return (
     <LoadedEntryPage
       basePath={basePath}
-      pageVariant={pageVariant}
       entryData={
         (useServerLayouts
           ? (queryData as ServerLayoutQueryData).entry
@@ -130,11 +115,9 @@ export default function EntryPage() {
 
 function LoadedEntryPage({
   basePath,
-  pageVariant,
   entryData,
 }: {
   basePath: string
-  pageVariant?: 'page' | 'dialog'
   entryData: EntryPageData
 }) {
   const {preview} = useSearch({strict: false})
@@ -168,7 +151,7 @@ function LoadedEntryPage({
   }
 
   return (
-    <Page variant={pageVariant}>
+    <Page>
       <entryContext.Provider value={entryContextData}>
         <PageHeader
           title={

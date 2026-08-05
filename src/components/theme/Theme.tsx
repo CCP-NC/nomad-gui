@@ -67,31 +67,62 @@ export function Logo({
   size = 40,
   sx = {},
   respectColorMode = true,
-}: {size?: number; respectColorMode?: boolean} & SxProps) {
+  variant = 'square',
+}: {
+  size?: number
+  respectColorMode?: boolean
+  /**
+   * The `square` variant shows the logo mark on a light chip and is sized by
+   * `size`. The `full` variant shows the complete logo including the wordmark
+   * and scales to the width of its container.
+   */
+  variant?: 'square' | 'full'
+} & SxProps) {
   const systemSettingsColorMode = useMediaQuery('(prefers-color-scheme: light)')
     ? 'light'
     : 'dark'
   const [storedMode] = useLocalStorage<string>('appearance.theme')
   const colorMode = (storedMode as PaletteMode) ?? systemSettingsColorMode
+  const light = !respectColorMode || colorMode === 'light'
+
+  if (variant === 'full') {
+    return (
+      <Box
+        component='img'
+        alt='nomad homepage'
+        src={getLogoUrl(
+          light ? 'nomad_logo_full_light.svg' : 'nomad_logo_full_dark.svg',
+        )}
+        sx={{
+          height: size,
+          display: 'block',
+          width: '100%',
+          // The asset declares `width/height="100%"` and so has no intrinsic
+          // size as an `img`. Whenever the box is wider than the artwork, the
+          // default `preserveAspectRatio` would letterbox and center it.
+          objectFit: 'contain',
+          objectPosition: 'left center',
+          cursor: 'pointer',
+          ...sx,
+        }}
+      />
+    )
+  }
+
   return (
     <Box
       sx={{
         width: size,
         height: size,
         cursor: 'pointer',
-        padding: '2px',
-        borderRadius: '8px',
-        bgcolor: 'primary.contrastText',
         ...sx,
       }}
     >
       <img
-        width={size - 4}
+        width={size}
         alt='nomad homepage'
         src={getLogoUrl(
-          !respectColorMode || colorMode === 'light'
-            ? 'nomad_logo_square_light.svg'
-            : 'nomad_logo_square_dark.svg',
+          light ? 'nomad_logo_square_light.svg' : 'nomad_logo_square_dark.svg',
         )}
       ></img>
     </Box>

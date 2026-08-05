@@ -1,4 +1,4 @@
-import {Box, Grid, Link, Stack, useTheme} from '@mui/material'
+import {Box, Grid, Link, Stack, Theme, useTheme} from '@mui/material'
 import {useEffect} from 'react'
 
 import {getLogoUrl} from '../../assets/utils'
@@ -32,8 +32,14 @@ export default function Index() {
   return (
     <Page
       footer={
-        <Box sx={{textAlign: 'center'}}>
-          <Stack gap={2}>
+        <Box
+          sx={(theme: Theme) => ({
+            borderTop: `1px solid ${theme.palette.divider}`,
+            pt: 3,
+            pb: 4,
+          })}
+        >
+          <Stack direction='row' spacing={1} alignItems='center'>
             {config?.meta?.footer_links && (
               <Box>
                 {config?.meta?.footer_links.map((link) => (
@@ -49,34 +55,28 @@ export default function Index() {
                 ))}
               </Box>
             )}
-            <Stack
-              direction='row'
-              spacing={1}
-              justifyContent='center'
-              alignItems='center'
+            <Box sx={{flexGrow: 1}}></Box>
+            <img
+              width={20}
+              alt='nomad homepage'
+              src={getLogoUrl(
+                theme.palette.mode === 'dark'
+                  ? 'nomad_logo_square_dark.svg'
+                  : 'nomad_logo_square_light.svg',
+              )}
+            ></img>
+            <Link
+              href='https://nomad-lab.eu'
+              target='_blank'
+              rel='noopener noreferrer'
             >
-              <img
-                width={26}
-                alt='nomad homepage'
-                src={getLogoUrl(
-                  theme.palette.mode === 'dark'
-                    ? 'nomad_logo_square_dark.svg'
-                    : 'nomad_logo_square_light.svg',
-                )}
-              ></img>
-              <Link
-                href='https://nomad-lab.eu'
-                target='_blank'
-                rel='noopener noreferrer'
-              >
-                Powered by NOMAD
-              </Link>
-            </Stack>
+              Powered by NOMAD
+            </Link>
           </Stack>
         </Box>
       }
     >
-      <PageContent sx={{mt: 1.5}}>
+      <PageContent>
         <HomePageBanner />
         {user.isAuthenticated && <HomePageQuickActions />}
         {user.isAuthenticated && (

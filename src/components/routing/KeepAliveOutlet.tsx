@@ -107,9 +107,12 @@ export default function KeepAliveOutlet() {
           <Outlet />
         </KeepAliveEntry>
       ))}
-      {child && !child.keepAlive && (
+      {(!child || !child.keepAlive) && (
         // Non-keep-alive routes render through a single constant slot, which
-        // reproduces the reconciliation behavior of a plain root outlet.
+        // reproduces the reconciliation behavior of a plain root outlet. This
+        // also covers the case where there is no child match at all: an
+        // unmatched path resolves to the root match alone, and the outlet is
+        // what renders the router's not-found component.
         <Outlet key='__default__' />
       )}
     </>

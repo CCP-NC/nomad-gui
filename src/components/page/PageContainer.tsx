@@ -2,11 +2,13 @@ import {Container} from '@mui/material'
 import {SxProps, Theme} from '@mui/system'
 import {PropsWithChildren} from 'react'
 
-import {mainMenuWidth, navigationWidth} from '../../constants'
+import {mainMenuCollapsedWidth, navigationWidth} from '../../constants'
 import {PAGE_MARGIN_LEFT, PAGE_MARGIN_RIGHT} from './constants'
 import usePage from './usePage'
 
-const marginWidth = 1920 - navigationWidth - mainMenuWidth
+// The main menu width is dynamic (it can be collapsed/expanded), but this
+// centering estimate is based on the collapsed width to keep the layout stable.
+const marginWidth = 1920 - navigationWidth - mainMenuCollapsedWidth
 
 export default function PageContainer({
   fullHeight,

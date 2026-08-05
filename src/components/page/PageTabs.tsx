@@ -84,9 +84,8 @@ export default function PageTabs({
       sx={{
         display: 'flex',
         width: '100%',
-        bgcolor: 'background.paper',
-        borderBottom: 1,
-        borderColor: 'divider',
+        // borderBottom: 1,
+        // borderColor: 'divider',
       }}
     >
       <PageContainer>

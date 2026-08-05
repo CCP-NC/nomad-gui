@@ -21,8 +21,6 @@ import AssignmentIcon from '@mui/icons-material/Assignment'
 import AutorenewIcon from '@mui/icons-material/Autorenew'
 import BarChart from '@mui/icons-material/BarChart'
 import BoltIcon from '@mui/icons-material/Bolt'
-import Brightness4Icon from '@mui/icons-material/Brightness4'
-import Brightness7Icon from '@mui/icons-material/Brightness7'
 import BrightnessAutoIcon from '@mui/icons-material/BrightnessAuto'
 import BrushIcon from '@mui/icons-material/Brush'
 import CameraAltIcon from '@mui/icons-material/CameraAlt'
@@ -40,6 +38,7 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import ContentPasteIcon from '@mui/icons-material/ContentPaste'
 import CreateNewFolderIcon from '@mui/icons-material/CreateNewFolder'
 import CropFreeIcon from '@mui/icons-material/CropFree'
+import DarkModeIcon from '@mui/icons-material/DarkMode'
 import DataArrayIcon from '@mui/icons-material/DataArray'
 import DataObjectOutlinedIcon from '@mui/icons-material/DataObjectOutlined'
 import DeleteIcon from '@mui/icons-material/Delete'
@@ -98,6 +97,7 @@ import LabelIcon from '@mui/icons-material/Label'
 import LabelOffIcon from '@mui/icons-material/LabelOff'
 import LastPageIcon from '@mui/icons-material/LastPage'
 import LaunchIcon from '@mui/icons-material/Launch'
+import LightModeIcon from '@mui/icons-material/LightMode'
 import LinkIcon from '@mui/icons-material/Link'
 import LinkOffIcon from '@mui/icons-material/LinkOff'
 import LockIcon from '@mui/icons-material/Lock'
@@ -208,6 +208,9 @@ const SuccessIcon = CheckIcon
 const SyncOffIcon = SyncDisabledIcon
 const StatisticsIcon = BarChart
 const StyleIcon = BrushIcon
+const ThemeAutoIcon = BrightnessAutoIcon
+const ThemeDarkIcon = DarkModeIcon
+const ThemeLightIcon = LightModeIcon
 const TokenIcon = KeyIcon
 const TransferIcon = SendIcon
 const UnknownIcon = QuestionMarkIcon
@@ -222,17 +225,6 @@ const MoveFileIcon = DriveFileMoveIcon
 // Custom icons (sorted)
 function ApiIcon(props: SvgIconProps) {
   return <SvgIcon component={ApiIconSvg} inheritViewBox {...props} />
-}
-
-function ToggleColorModeIcon({
-  modePreference = 'system',
-}: {
-  modePreference?: 'light' | 'dark' | 'system'
-}) {
-  if (modePreference === 'system') {
-    return <BrightnessAutoIcon />
-  }
-  return modePreference === 'dark' ? <Brightness4Icon /> : <Brightness7Icon />
 }
 
 // Exports of renamed and original icons (sorted)
@@ -254,6 +246,7 @@ export {
   ArrowUpIcon,
   AssessmentIcon,
   AssignDoiIcon,
+  BrightnessAutoIcon,
   CameraAltIcon,
   CancelIcon,
   ChecklistIcon,
@@ -391,8 +384,10 @@ export {
   SyncOffIcon,
   TableRowsIcon,
   TextFormatIcon,
+  ThemeAutoIcon,
+  ThemeDarkIcon,
+  ThemeLightIcon,
   TipsAndUpdatesIcon,
-  ToggleColorModeIcon,
   TokenIcon,
   TransferIcon,
   UndoIcon,

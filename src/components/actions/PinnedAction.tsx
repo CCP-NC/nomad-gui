@@ -15,19 +15,28 @@ export default function PinnedAction({
   id,
   title,
   onClick,
-}: PinnedActionProps & {onClick?: (props: PinnedActionProps) => void}) {
+  disableIcon = false,
+}: PinnedActionProps & {
+  onClick?: (props: PinnedActionProps) => void
+  /**
+   * Hides the icon, e.g. when the surrounding context already identifies the
+   * type of the item.
+   */
+  disableIcon?: boolean
+}) {
   return (
     <ListItemContent onClick={() => onClick?.({id, title})}>
       <>
-        <ListItemIcon sx={{minWidth: 'auto'}}>
-          <ActionsIcon fontSize='small' color='primary' />
-        </ListItemIcon>
+        {!disableIcon && (
+          <ListItemIcon sx={{minWidth: 'auto'}}>
+            <ActionsIcon fontSize='small' color='primary' />
+          </ListItemIcon>
+        )}
         <ListItemText
           primary={
             <Typography
               variant='body2'
               sx={{
-                fontWeight: 700,
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap',

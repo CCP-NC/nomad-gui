@@ -90,13 +90,10 @@ export const PageHeader = ({
       sx={{
         display: 'flex',
         width: '100%',
-        bgcolor: 'background.paper',
-        borderBottom: 1,
-        borderColor: 'divider',
         ...outerBoxSx,
       }}
     >
-      <PageContainer sx={{py: 1, ...pageContainerSx}}>
+      <PageContainer sx={{...pageContainerSx}}>
         <PageHeaderRoot sx={sx}>
           <PageHeaderContent>
             {title}

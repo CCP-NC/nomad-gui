@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import {vi} from 'vitest'
 
 import {render} from '../../utils/test.helper'
-import {ReorderableListItem} from './ReorderableList'
+import {ReorderableListContent, ReorderableListItem} from './ReorderableList'
 import ReorderableList from './ReorderableList'
 
 /** Helper to render ReorderableList with simple text items. */
@@ -14,6 +14,7 @@ function renderSection(
     editing = true,
     onClearAll,
     reorderable = false,
+    disablePaper,
     onHover,
     onDropped,
     onCanceled,
@@ -23,6 +24,7 @@ function renderSection(
     editing?: boolean
     onClearAll?: () => void
     reorderable?: boolean
+    disablePaper?: boolean
     onHover?: (draggedIndex: number, targetIndex: number | undefined) => void
     onDropped?: (
       draggedIndex: number | undefined,
@@ -41,22 +43,28 @@ function renderSection(
     <ReorderableList
       title='Test Section'
       reservedSlots={3}
-      maxVisibleItems={maxVisibleItems}
+      isEmpty={itemCount === 0}
       editing={editing}
       onClearAll={onClearAll}
     >
-      {items.map((item, index) => (
-        <ReorderableListItem
-          key={item.id}
-          onRemove={onRemove ? () => onRemove(item.id) : undefined}
-          index={reorderable ? index : undefined}
-          onHover={onHover}
-          onDropped={onDropped}
-          onCanceled={onCanceled}
-        >
-          <span>{item.label}</span>
-        </ReorderableListItem>
-      ))}
+      <ReorderableListContent
+        maxVisibleItems={maxVisibleItems}
+        editing={editing}
+        disablePaper={disablePaper}
+      >
+        {items.map((item, index) => (
+          <ReorderableListItem
+            key={item.id}
+            onRemove={onRemove ? () => onRemove(item.id) : undefined}
+            index={reorderable ? index : undefined}
+            onHover={onHover}
+            onDropped={onDropped}
+            onCanceled={onCanceled}
+          >
+            <span>{item.label}</span>
+          </ReorderableListItem>
+        ))}
+      </ReorderableListContent>
     </ReorderableList>,
   )
 }
@@ -88,6 +96,26 @@ describe('ReorderableList', () => {
     it('does not show expand button when items fit within limit', () => {
       renderSection(2, {maxVisibleItems: 3})
       expect(screen.queryByText('View all')).not.toBeInTheDocument()
+    })
+  })
+
+  describe('card', () => {
+    it('puts the items on a card and the expand toggle below it', () => {
+      const {container} = renderSection(5, {maxVisibleItems: 3})
+      const card = container.querySelector('.MuiPaper-root')
+
+      expect(card).toContainElement(screen.getByText('Item 0'))
+      expect(card).not.toContainElement(screen.getByText('View all'))
+    })
+
+    it('leaves the card out when disabled', () => {
+      const {container} = renderSection(5, {
+        maxVisibleItems: 3,
+        disablePaper: true,
+      })
+
+      expect(container.querySelector('.MuiPaper-root')).toBeNull()
+      expect(screen.getByText('Item 0')).toBeInTheDocument()
     })
   })
 

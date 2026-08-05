@@ -10,7 +10,6 @@ import FilterChip from '../../components/misc/FilterChip'
 import SearchField from '../../components/misc/SearchField'
 import ViewModeToggle, {ViewMode} from '../../components/misc/ViewModeToggle'
 import {NORTHIcon} from '../../components/misc/icons'
-import useSelect from '../../components/navigation/useSelect'
 import NorthToolCard from '../../components/north/NorthToolCard'
 import NorthToolListItem, {
   PinnedNorthToolProps,
@@ -40,7 +39,6 @@ const NorthPage = memo(function NorthPage() {
   const api = useApi()
   const {data: tools} = useSuspenseQuery(getNorthToolsOptions(api))
   useNorthTools(tools)
-  const {pageVariant} = useSelect()
   const {data: allTools} = useTools()
   const [pinnedToolIds, togglePinnedTool] =
     useUserStoragePinned<PinnedNorthToolProps>('north.pinned')
@@ -80,7 +78,7 @@ const NorthPage = memo(function NorthPage() {
   }
 
   return (
-    <Page variant={pageVariant}>
+    <Page>
       <PageHeader
         title={<PageHeaderValueTitle value='NOMAD Remote Tools Hub (NORTH)' />}
         subtitle='

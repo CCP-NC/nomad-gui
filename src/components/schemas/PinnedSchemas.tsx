@@ -1,4 +1,4 @@
-import PinnedItems from '../navigation/PinnedItems'
+import PinnedItems, {PinnedItemsVariant} from '../navigation/PinnedItems'
 import {useUserStoragePinned} from '../userStorage/useUserStoragePinned'
 import PinnedSchema, {PinnedSchemaProps} from './PinnedSchema'
 
@@ -7,8 +7,10 @@ import PinnedSchema, {PinnedSchemaProps} from './PinnedSchema'
  */
 export default function PinnedSchemas({
   onSelect,
+  variant = 'page',
 }: {
   onSelect?: (props: PinnedSchemaProps) => void
+  variant?: PinnedItemsVariant
 }) {
   const [pinned, togglePinned, setPinned] =
     useUserStoragePinned<PinnedSchemaProps>('schemas.pinned')
@@ -18,8 +20,15 @@ export default function PinnedSchemas({
       items={pinned}
       onUnpin={togglePinned}
       onReorder={setPinned}
+      variant={variant}
       itemLabel='schemas'
-      renderItem={(item) => <PinnedSchema {...item} onClick={onSelect} />}
+      renderItem={(item) => (
+        <PinnedSchema
+          {...item}
+          onClick={onSelect}
+          disableIcon={variant === 'menu'}
+        />
+      )}
     />
   )
 }

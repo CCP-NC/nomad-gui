@@ -17,18 +17,26 @@ export default function PinnedDashboard({
   subtitle,
   path,
   icon,
-}: PinnedDashboardProps) {
+  disableIcon = false,
+}: PinnedDashboardProps & {
+  /**
+   * Hides the icon, e.g. when the surrounding context already identifies the
+   * type of the item.
+   */
+  disableIcon?: boolean
+}) {
   return (
     <ListItemContent path={path}>
-      <ListItemIcon sx={{minWidth: 'auto'}}>
-        <DashboardAvatar iconUrl={icon} size={20} alt={title} />
-      </ListItemIcon>
+      {!disableIcon && (
+        <ListItemIcon sx={{minWidth: 'auto'}}>
+          <DashboardAvatar iconUrl={icon} size={20} alt={title} />
+        </ListItemIcon>
+      )}
       <ListItemText
         primary={
           <Typography
             variant='body2'
             sx={{
-              fontWeight: 700,
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',

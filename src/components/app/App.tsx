@@ -12,6 +12,7 @@ import useAuth from '../../hooks/useAuth'
 import DevToolsJsonViewer from '../devTools/DevToolsJsonViewer'
 import useDevTools from '../devTools/useDevTools'
 import KeepAliveOutlet from '../routing/KeepAliveOutlet'
+import AppBar from './AppBar'
 import {LoadingIndicator} from './LoadingIndicator'
 import {removeSplashScreen} from './splashScreen'
 
@@ -23,7 +24,7 @@ function AuthDevTool() {
 export default function App() {
   const devTools = useDevTools()
   const theme = useTheme()
-  const isSmallScreen = useMediaQuery(theme.breakpoints.down('md'))
+  const isSmallScreen = useMediaQuery(theme.breakpoints.down('lg'))
 
   useEffect(() => {
     devTools.registerTool('auth', <AuthDevTool />)
@@ -47,8 +48,31 @@ export default function App() {
         className={`${theme.palette.mode}-mode`}
       >
         {!isSmallScreen && <MainMenu />}
-        <Box sx={{flexGrow: 1, minWidth: 0}}>
-          <KeepAliveOutlet />
+        {/* Content column. The app bar spans only this column, so that the
+        main menu keeps the full window height next to it. Neither this column
+        nor the outlet wrapper may clip overflow: the app bar's corner
+        decoration deliberately overflows it downwards. */}
+        <Box
+          sx={{
+            flexGrow: 1,
+            minWidth: 0,
+            height: '100%',
+            display: 'flex',
+            flexDirection: 'column',
+            // Containing block for page-level floating elements (e.g. the
+            // recent actions button). The column starts exactly where the main
+            // menu ends, so such elements follow the menu's dynamic width -
+            // and its absence on small screens - without knowing about it.
+            position: 'relative',
+          }}
+        >
+          <AppBar />
+          {/* `minHeight: 0` stops a full-height route from growing past the
+          column and pushing the app bar off screen; the flexed height stays
+          definite, so `height: 100%` inside a page still resolves. */}
+          <Box sx={{flexGrow: 1, minHeight: 0}}>
+            <KeepAliveOutlet />
+          </Box>
         </Box>
       </Box>
     </>

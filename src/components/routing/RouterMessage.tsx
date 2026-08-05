@@ -28,7 +28,10 @@ export default function RouterMessage({
         p: 2,
       }}
     >
-      <Card sx={{maxWidth: 420, width: '100%'}} data-testid='login-card'>
+      <Card
+        sx={{maxWidth: 420, width: '100%', color: 'primary'}}
+        data-testid='login-card'
+      >
         <CardContent>
           <Stack spacing={2} alignItems='center' textAlign='center'>
             <Stack spacing={1} direction='row' alignItems='center'>

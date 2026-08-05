@@ -193,10 +193,15 @@ const steps: TourStep[] = [
         light and dark; your data looks great in both.
       </Typography>
     ),
+    // The following step closes the mobile menu, this reopens it when the
+    // user steps back into the menu.
+    onEnter: () => ensureMobileMenuOpen('menu-theme'),
   },
   {
     id: 'profile',
-    targetId: 'menu-profile',
+    targetId: 'profile',
+    // The button lives in the app bar, which the mobile menu drawer covers.
+    onEnter: () => closeMobileMenuIfOpen(),
     title: 'Profile',
     body: (
       <>

@@ -124,7 +124,7 @@ registerBreadcrumb('/', ({isSmallScreen}) => ({
   path: '/',
   label: (
     <IconButton size='small' color='primary'>
-      {isSmallScreen ? <Logo size={30} /> : <HomeIcon sx={{fontSize: '1em'}} />}
+      {isSmallScreen ? <Logo size={24} /> : <HomeIcon sx={{fontSize: '1em'}} />}
     </IconButton>
   ),
 }))

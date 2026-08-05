@@ -18,7 +18,7 @@ export default function ProjectEntries() {
   const [initialSearchParams] = useState(() => searchParams)
 
   return (
-    <PageContent sx={{mt: 1.5}}>
+    <PageContent>
       {data && (
         <SearchContext
           initialPagination={data.app.pagination}

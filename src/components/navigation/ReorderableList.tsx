@@ -1,21 +1,17 @@
 import {
   Box,
   ButtonBase,
-  ClickAwayListener,
   IconButton,
   List,
   Paper,
-  Popper,
   Typography,
 } from '@mui/material'
-import type {Instance} from '@popperjs/core'
 import {
   Children,
   MouseEvent,
   PropsWithChildren,
   ReactNode,
   useCallback,
-  useEffect,
   useMemo,
   useRef,
   useState,
@@ -27,33 +23,24 @@ import {HTML5Backend} from 'react-dnd-html5-backend'
 import ListItemBase from '../list/ListItemBase'
 import {CloseIcon, DragHandleIcon} from '../misc/icons'
 import {PageActions} from '../page/PageActions'
-import {ReorderableListContext} from './ReorderableListContext'
+import {
+  ReorderableListActionsVisibility,
+  ReorderableListContext,
+  ReorderableListItemActionPosition,
+  defaultItemPadding,
+} from './ReorderableListContext'
 import {reorderableListItemHeight} from './common'
 import {useReorderableListContext} from './useReorderableListContext'
 
-export type ReorderableListProps = PropsWithChildren<{
+export type ReorderableListContentProps = PropsWithChildren<{
   /**
-   * Title displayed in the section header.
+   * Whether the list is currently in editing mode, i.e. whether items can be
+   * dragged and removed.
    */
-  title: string
+  editing?: boolean
   /**
-   * Optional icon displayed before the title.
-   */
-  icon?: ReactNode
-  /**
-   * Message displayed when there are no children.
-   */
-  emptyMessage?: string
-  /**
-   * Number of item slots to reserve space for in the layout.
-   * This sets a minimum height to avoid layout shift, but does not
-   * limit the number of items that can be displayed.
-   */
-  reservedSlots: number
-  /**
-   * Maximum number of items to show when collapsed.
-   * Set to undefined to always show all items.
-   * @default 3
+   * Maximum number of items to show while not expanded. When undefined, all
+   * items are shown and no expand toggle is rendered.
    */
   maxVisibleItems?: number
   /**
@@ -66,13 +53,164 @@ export type ReorderableListProps = PropsWithChildren<{
    */
   onExpandToggle?: (expanded: boolean) => void
   /**
-   * Whether items can be reordered via drag-and-drop.
-   * When true, expects children to be NavListRow components with drag-and-drop props.
+   * Removes the separator drawn between the items. Useful where the items do
+   * not sit on a card of their own, e.g. inside a navigation menu.
    */
-  reorderable?: boolean
+  disableDividers?: boolean
+  /**
+   * Removes the card the items sit on. Useful where the surroundings already
+   * provide one, e.g. inside a navigation menu.
+   */
+  disablePaper?: boolean
+  /**
+   * When the drag handle and the remove button of an item are shown. Defaults
+   * to `always`.
+   */
+  actionsVisibility?: ReorderableListActionsVisibility
+  /**
+   * Which side of an item its drag handle sits on. Defaults to `right`.
+   */
+  reorderPosition?: ReorderableListItemActionPosition
+  /**
+   * Which side of an item its remove button sits on. In a pinned list this is
+   * the unpin button. Defaults to `right`.
+   */
+  removePosition?: ReorderableListItemActionPosition
+  /**
+   * Horizontal padding of the items, in theme spacing units. Narrow lists can
+   * lower this, e.g. where the buttons already keep the content off the edges.
+   */
+  itemPadding?: number
+}>
+
+/**
+ * The bare reorderable list: the drag-and-drop context and the items themselves
+ * on a card of their own, with the expand toggle below that card. Shows at most
+ * `maxVisibleItems` items and expands inline when there are more.
+ *
+ * Use this directly wherever the section header and the reserved height that
+ * `ReorderableList` adds would be out of place, e.g. inside a navigation menu,
+ * where `disablePaper` drops the card as well.
+ */
+export function ReorderableListContent({
+  children,
+  editing = true,
+  maxVisibleItems,
+  expanded: controlledExpanded,
+  onExpandToggle,
+  disableDividers = false,
+  disablePaper = false,
+  actionsVisibility = 'always',
+  reorderPosition = 'right',
+  removePosition = 'right',
+  itemPadding = defaultItemPadding,
+}: ReorderableListContentProps) {
+  // Convert children to array and filter out falsy values
+  const childArray = useMemo(
+    () => Children.toArray(children).filter(Boolean),
+    [children],
+  )
+
+  // Use internal state if not controlled
+  const [internalExpanded, setInternalExpanded] = useState(false)
+  const isExpanded = controlledExpanded ?? internalExpanded
+  const canExpand =
+    maxVisibleItems !== undefined && childArray.length > maxVisibleItems
+
+  const handleExpandToggle = useCallback(() => {
+    const newExpanded = !isExpanded
+    setInternalExpanded(newExpanded)
+    onExpandToggle?.(newExpanded)
+  }, [isExpanded, onExpandToggle])
+
+  const contextValue = useMemo(
+    () => ({
+      editing,
+      actionsVisibility,
+      reorderPosition,
+      removePosition,
+      itemPadding,
+    }),
+    [editing, actionsVisibility, reorderPosition, removePosition, itemPadding],
+  )
+
+  const visibleChildren =
+    canExpand && !isExpanded ? childArray.slice(0, maxVisibleItems) : childArray
+
+  const list = (
+    <ReorderableListContext.Provider value={contextValue}>
+      {/* Rendered as a div so that the list can be nested inside other
+      lists without producing invalid markup. */}
+      <List
+        component='div'
+        disablePadding
+        sx={{
+          ...(!disableDividers && {
+            '& > *:not(:last-child)': {
+              borderBottom: '1px solid',
+              borderColor: 'divider',
+            },
+          }),
+        }}
+      >
+        {visibleChildren}
+      </List>
+    </ReorderableListContext.Provider>
+  )
+
+  return (
+    <DndProvider backend={HTML5Backend} context={window}>
+      {/* The items sit on a card of their own. The expand toggle below is
+      deliberately left outside it, so that the card ends where the items end. */}
+      {disablePaper ? list : <Paper>{list}</Paper>}
+      {canExpand && (
+        <Box
+          sx={{
+            width: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'flex-end',
+            mt: 0.5,
+            pr: 1,
+          }}
+        >
+          <ButtonBase onClick={handleExpandToggle}>
+            <Typography variant='caption' color='primary'>
+              {isExpanded ? 'View less' : 'View all'}
+            </Typography>
+          </ButtonBase>
+        </Box>
+      )}
+    </DndProvider>
+  )
+}
+
+export type ReorderableListProps = PropsWithChildren<{
+  /**
+   * Title displayed in the section header.
+   */
+  title: string
+  /**
+   * Optional icon displayed before the title.
+   */
+  icon?: ReactNode
+  /**
+   * Message displayed when there are no items.
+   */
+  emptyMessage?: string
+  /**
+   * Number of item slots to reserve space for in the layout.
+   * This sets a minimum height to avoid layout shift, but does not
+   * limit the number of items that can be displayed.
+   */
+  reservedSlots: number
+  /**
+   * Whether the list has no items. The children are replaced by the
+   * `emptyMessage` placeholder when true.
+   */
+  isEmpty?: boolean
   /**
    * Whether the list is currently in editing mode.
-   * When undefined, the component manages editing state internally.
    */
   editing: boolean
   /**
@@ -84,8 +222,10 @@ export type ReorderableListProps = PropsWithChildren<{
 
 /**
  * A container component for displaying a list of items with a header.
- * Features a title on the left, optional actions on the right, and rounded corners.
- * Supports collapsible list with "Show more/less" toggle and optional drag-and-drop reordering.
+ * Features a title on the left, optional actions on the right, and reserves
+ * room for `reservedSlots` items so that the layout does not shift as they
+ * load. The items themselves are passed as `children`, typically as a
+ * `ReorderableListContent`, which brings its own card.
  */
 export default function ReorderableList({
   title,
@@ -93,115 +233,13 @@ export default function ReorderableList({
   children,
   emptyMessage = 'No items',
   reservedSlots = 3,
-  maxVisibleItems = 3,
-  expanded: controlledExpanded,
-  onExpandToggle,
+  isEmpty = false,
   editing = true,
   onClearAll,
 }: ReorderableListProps) {
-  // Convert children to array and filter out falsy values
-  const childArray = useMemo(
-    () => Children.toArray(children).filter(Boolean),
-    [children],
-  )
-
-  const totalItems = childArray.length
-  const hasChildren = totalItems > 0
-  const canExpand =
-    maxVisibleItems !== undefined && totalItems > maxVisibleItems
-
-  // Use internal state if not controlled
-  const [internalExpanded, setInternalExpanded] = useState(false)
-  const isExpanded = controlledExpanded ?? internalExpanded
-
-  const handleExpandToggle = useCallback(() => {
-    const newExpanded = !isExpanded
-    setInternalExpanded(newExpanded)
-    onExpandToggle?.(newExpanded)
-  }, [isExpanded, onExpandToggle])
-
-  const contextValue = useMemo(() => ({editing}), [editing])
-
-  // Ref for the Popper anchor and instance
-  const anchorRef = useRef<HTMLDivElement>(null)
-  const popperRef = useRef<Instance>(null)
-
-  // Fix to update popper position when anchor suddenly resizes (e.g. window goes
-  // fullscreen). Without this the popper can end up in the wrong place.
-  useEffect(() => {
-    const anchor = anchorRef.current
-    if (!anchor) return
-
-    const observer = new ResizeObserver(() => {
-      popperRef.current?.update()
-    })
-    observer.observe(anchor)
-    return () => observer.disconnect()
-  }, [])
-
-  // Close the popper on click-away, but not if the click is inside the anchor
-  // or on the actions (edit button). The skip flag is set on mousedown in the
-  // actions area, which fires before the click-away handler.
-  const handleClickAway = useCallback(
-    (event: Event) => {
-      if (anchorRef.current?.contains(event.target as Node)) {
-        return
-      }
-      if (isExpanded) {
-        handleExpandToggle()
-      }
-    },
-    [isExpanded, handleExpandToggle],
-  )
-
-  // Approximate height per item (padding + content)
-  const expandSize = 24
   const borderSize = 2
   const placeholderHeight =
     reservedSlots * reorderableListItemHeight + borderSize
-  const containerHeight =
-    Math.max(reservedSlots, Math.min(maxVisibleItems, totalItems)) *
-      reorderableListItemHeight +
-    borderSize +
-    expandSize
-
-  const toggleButton =
-    totalItems > maxVisibleItems ? (
-      <Box
-        sx={{
-          width: '100%',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'flex-end',
-          // Remove height so it does not reserve space
-        }}
-      >
-        <ButtonBase onClick={handleExpandToggle} disabled={!canExpand} sx={{}}>
-          <Typography variant='caption' color='primary'>
-            {isExpanded ? 'View less' : 'View all'}
-          </Typography>
-        </ButtonBase>
-      </Box>
-    ) : null
-
-  const visibleChildren =
-    canExpand && !isExpanded ? childArray.slice(0, maxVisibleItems) : childArray
-
-  const listContent = (
-    <ReorderableListContext.Provider value={contextValue}>
-      <List
-        disablePadding
-        sx={{
-          '& > *:not(:last-child)': {
-            borderBottom: '1px solid',
-            borderColor: 'divider',
-          },
-        }}
-      >
-        {visibleChildren}
-      </List>
-    </ReorderableListContext.Provider>
-  )
 
   const actions = (
     <>
@@ -216,17 +254,10 @@ export default function ReorderableList({
   )
 
   return (
-    <DndProvider backend={HTML5Backend} context={window}>
+    <>
       <PageActions icon={icon} title={title} xs={{right: actions}} />
-      <Box
-        ref={anchorRef}
-        sx={{
-          ...(hasChildren
-            ? {minHeight: containerHeight}
-            : {height: containerHeight}),
-        }}
-      >
-        {!hasChildren && (
+      <Box sx={{minHeight: placeholderHeight}}>
+        {isEmpty ? (
           <Paper
             sx={{
               height: placeholderHeight,
@@ -239,79 +270,18 @@ export default function ReorderableList({
               {emptyMessage}
             </Typography>
           </Paper>
-        )}
-        {hasChildren && !isExpanded && (
-          <>
-            <Paper>{listContent}</Paper>
-            {toggleButton}
-          </>
+        ) : (
+          children
         )}
       </Box>
-      {hasChildren && isExpanded && (
-        <Popper
-          open
-          disablePortal
-          popperRef={popperRef}
-          anchorEl={() => anchorRef.current!}
-          placement='bottom-start'
-          modifiers={[
-            {
-              name: 'offset',
-              options: {
-                offset: ({reference}: {reference: {height: number}}) => [
-                  0,
-                  -reference.height,
-                ],
-              },
-            },
-            {
-              name: 'sameWidth',
-              enabled: true,
-              phase: 'beforeWrite' as const,
-              requires: ['computeStyles'],
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              fn({state}: {state: any}) {
-                state.styles.popper.width = `${state.rects.reference.width}px`
-              },
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              effect({state}: {state: any}) {
-                state.elements.popper.style.width = `${(state.elements.reference as HTMLElement).offsetWidth}px`
-              },
-            },
-            {
-              name: 'preventOverflow',
-              options: {
-                altAxis: true,
-              },
-            },
-            {
-              name: 'flip',
-              options: {
-                fallbackPlacements: ['top-start'],
-              },
-            },
-          ]}
-          sx={{
-            zIndex: (theme) => theme.zIndex.modal,
-          }}
-        >
-          <Paper elevation={4}>
-            <ClickAwayListener onClickAway={handleClickAway}>
-              <Box
-                sx={{maxHeight: '40vh', overflowY: 'auto', overflowX: 'hidden'}}
-              >
-                {listContent}
-              </Box>
-            </ClickAwayListener>
-          </Paper>
-          {toggleButton}
-        </Popper>
-      )}
-    </DndProvider>
+    </>
   )
 }
 
 const DRAG_TYPE = 'nav-list-row'
+
+/** Marks the drag handle and the remove button, so that they can be revealed together. */
+const actionsClassName = 'reorderable-list-item-actions'
 
 export type ReorderableListItemProps = PropsWithChildren<{
   /**
@@ -358,7 +328,13 @@ export function ReorderableListItem({
   onDropped,
   onCanceled,
 }: ReorderableListItemProps) {
-  const {editing} = useReorderableListContext()
+  const {
+    editing,
+    actionsVisibility,
+    reorderPosition,
+    removePosition,
+    itemPadding,
+  } = useReorderableListContext()
   const dragRef = useRef<HTMLDivElement>(null)
   const dropRef = useRef<HTMLDivElement>(null)
 
@@ -426,6 +402,53 @@ export function ReorderableListItem({
     onRemove?.()
   }
 
+  // With `hover` the actions only become visible once the item is hovered or
+  // holds the focus. They keep reserving their space, so that the row does not
+  // reflow as the pointer enters it.
+  const revealOnHover = actionsVisibility === 'hover'
+
+  const showHandle = reorderable && editing && reorderPosition !== 'hidden'
+  const handleOnLeft = reorderPosition === 'left'
+  // Note that the drag handle cannot be removed completely from the dom,
+  // because otherwise the dragging does not always work consistently. A
+  // `hidden` position therefore only collapses it to zero width.
+  const dragHandle = (
+    <Box
+      ref={dragRef}
+      // Only tagged when it is actually usable: the reveal-on-hover rule
+      // would otherwise override the `hidden` below and show a handle that
+      // has no width.
+      className={showHandle ? actionsClassName : undefined}
+      sx={{
+        cursor: 'grabbing',
+        display: 'flex',
+        alignItems: 'center',
+        height: '100%',
+        width: showHandle ? '25px' : '0px',
+        visibility: showHandle ? 'visible' : 'hidden',
+        ...(showHandle &&
+          (handleOnLeft ? {paddingRight: 1} : {paddingLeft: 1})),
+      }}
+    >
+      <DragHandleIcon fontSize='small' />
+    </Box>
+  )
+
+  const removeOnLeft = removePosition === 'left'
+  const removeButton =
+    onRemove && editing && removePosition !== 'hidden' ? (
+      <IconButton
+        className={`remove-button ${actionsClassName}`}
+        // `edge` pulls the button into the padding of the item, so it only
+        // makes sense while there is padding to pull into.
+        edge={itemPadding === 0 ? false : removeOnLeft ? 'start' : 'end'}
+        size='small'
+        onClick={handleRemove}
+      >
+        {removeIcon || <CloseIcon fontSize='small' />}
+      </IconButton>
+    ) : undefined
+
   return (
     <ListItemBase
       ref={dropRef}
@@ -434,35 +457,19 @@ export function ReorderableListItem({
         opacity: isDragging ? 0 : 1,
         display: 'flex',
         alignItems: 'center',
+        px: itemPadding,
+        ...(revealOnHover && {
+          [`& .${actionsClassName}`]: {visibility: 'hidden'},
+          [`&:hover .${actionsClassName}, &:focus-within .${actionsClassName}`]:
+            {visibility: 'visible'},
+        }),
       }}
     >
+      {handleOnLeft && dragHandle}
+      {removeOnLeft && removeButton}
       {children}
-      {onRemove && editing ? (
-        <IconButton
-          className='remove-button'
-          edge='end'
-          size='small'
-          onClick={handleRemove}
-        >
-          {removeIcon || <CloseIcon fontSize='small' />}
-        </IconButton>
-      ) : undefined}
-      {/* Note that the drag handle cannot be removed completely from the dom, because
-      otherwise the dragging does not always work consistently. */}
-      <Box
-        ref={dragRef}
-        sx={{
-          cursor: 'grabbing',
-          display: 'flex',
-          alignItems: 'center',
-          height: '100%',
-          width: reorderable && editing ? '25px' : '0px',
-          visibility: reorderable && editing ? 'visible' : 'hidden',
-          paddingLeft: reorderable && editing ? 1 : 0,
-        }}
-      >
-        <DragHandleIcon fontSize='small' />
-      </Box>
+      {!removeOnLeft && removeButton}
+      {!handleOnLeft && dragHandle}
     </ListItemBase>
   )
 }

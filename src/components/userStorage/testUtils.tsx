@@ -7,7 +7,13 @@ const TEST_USER_ID = 'testuser-id'
 const mockAuth = {
   isAuthenticated: true,
   isLoading: false,
-  user: {profile: {sub: TEST_USER_ID}},
+  user: {
+    profile: {
+      sub: TEST_USER_ID,
+      given_name: 'Test',
+      preferred_username: 'testuser',
+    },
+  },
 } as unknown as AuthType
 
 /**

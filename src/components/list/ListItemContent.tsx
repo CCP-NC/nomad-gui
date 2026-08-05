@@ -17,12 +17,18 @@ export default function ListItemContent({
   onClick,
   children,
 }: ListItemContentProps) {
+  // Only an item that has somewhere to go becomes a link: a `Link` without a
+  // target resolves to the current location and would then present itself as
+  // the current page. Anything else is a plain `div` rather than the default
+  // `li`, because the surrounding `ListItemBase` already is the list item.
+  const isLink = !onClick && Boolean(path)
+
   return (
     <ListItem
       disablePadding
       onClick={onClick}
-      component={onClick ? undefined : Link}
-      to={onClick ? undefined : path}
+      component={isLink ? Link : 'div'}
+      to={isLink ? path : undefined}
       sx={{
         height: '100%',
         // Allow the content to grow into available space and shrink below its

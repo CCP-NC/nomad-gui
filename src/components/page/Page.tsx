@@ -1,32 +1,13 @@
-import {
-  Box,
-  Container,
-  Divider,
-  Drawer,
-  Fab,
-  Fade,
-  generateUtilityClasses,
-  useMediaQuery,
-} from '@mui/material'
-import {Theme, styled, useTheme} from '@mui/material/styles'
-import {PropsWithChildren, ReactNode, useMemo, useRef, useState} from 'react'
-import useScroll from '../../hooks/useScroll'
+import {Box, Container, Fab, Fade, generateUtilityClasses} from '@mui/material'
+import {styled} from '@mui/material/styles'
+import {PropsWithChildren, ReactNode, useMemo, useRef} from 'react'
 
+import useScroll from '../../hooks/useScroll'
 import {SxProps} from '../../utils/types'
-import MainMenu from '../app/MainMenu'
 import {ArrowUpIcon} from '../misc/icons'
-import {SystemNotifications} from '../notifications/SystemNotifications'
-import {useSystemNotifications} from '../notifications/useSystemNotifications'
-import PageBreadcrumbs from './PageBreadcrumbs'
-import PageContainer from './PageContainer'
 import usePage, {pageContext} from './usePage'
 
-const classes = generateUtilityClasses('Page', [
-  'root',
-  'navigationColumn',
-  'navigationDrawer',
-  'sidebar',
-])
+const classes = generateUtilityClasses('Page', ['root'])
 
 function ScrollTop() {
   'use no memo'
@@ -66,26 +47,15 @@ function PageScrollableContent({
 } & PropsWithChildren) {
   return (
     <>
-      {fullHeight ? children : <Box sx={{flexGrow: 1, pb: 7}}>{children}</Box>}
+      {fullHeight ? (
+        children
+      ) : (
+        <Box sx={{flexGrow: 1, pb: 7, pt: 2}}>{children}</Box>
+      )}
       {footer && <PageFooter>{footer}</PageFooter>}
     </>
   )
 }
-
-const PageNavigationDrawer = styled(Drawer, {
-  name: 'Page',
-  slot: 'navigationDrawer',
-})(() => ({
-  '& > .MuiDrawer-paper': {
-    padding: 0,
-    height: '100%',
-    display: 'flex',
-    flexDirection: 'row',
-    borderTop: 'none',
-    borderBottom: 'none',
-    maxWidth: '90vw',
-  },
-}))
 
 const PageSidebar = styled('div', {
   name: 'Page',
@@ -98,30 +68,13 @@ const PageSidebar = styled('div', {
 
 const PageContentWithSidebar = styled('div')(() => ({
   display: 'flex',
+  // backgroundColor: 'red',
   flexDirection: 'column',
-}))
-
-const PageRoot = styled('div', {
-  name: 'Page',
-  slot: 'root',
-})(() => ({
-  display: 'flex',
-  flexDirection: 'row',
-  height: '100%',
 }))
 
 function PageFooter({children}: PropsWithChildren) {
   return (
-    <Box
-      component='footer'
-      sx={(theme: Theme) => ({
-        backgroundColor: theme.palette.background.paper,
-        marginTop: theme.spacing(2),
-        flexShrink: 0,
-        mt: 2,
-        py: 2,
-      })}
-    >
+    <Box component='footer' sx={{flexShrink: 0, mt: 2}}>
       <Container>{children}</Container>
     </Box>
   )
@@ -150,11 +103,6 @@ export interface PageProps extends PropsWithChildren {
    */
   disablePadding?: boolean
   /**
-   * The variant of the page layout. Can be 'page' or 'dialog'. Dialog pages
-   * are used for selection dialogs and will not show the main menu.
-   */
-  variant?: 'page' | 'dialog'
-  /**
    * The maximum width of the page content. Defaults to '1200px'.
    */
   maxWidth?: string | number
@@ -162,8 +110,12 @@ export interface PageProps extends PropsWithChildren {
 
 /**
  * Component that creates a page layout based on the passed content (`children`)
- * and `sidebar` content. Adds breadcrumbs and scroll aids.
- * Creates consistent layout for all pages in the app.
+ * and `sidebar` content. Adds scroll aids and creates a consistent layout for
+ * all pages in the app.
+ *
+ * Note that the breadcrumbs and the notifications are *not* part of a page:
+ * they live in `AppBar`, which `App` renders above the router outlet so that
+ * they are shown on every route, including those without a page layout.
  */
 export default function Page({
   sidebar,
@@ -171,20 +123,9 @@ export default function Page({
   fullHeight,
   disablePadding,
   children,
-  variant = 'page',
   maxWidth = '1280px',
   sx = [],
 }: PageProps & SxProps) {
-  const theme = useTheme()
-  const {allNotifications, seenIds, markAsSeen} = useSystemNotifications()
-  const isSmallScreen = useMediaQuery(theme.breakpoints.down('md'))
-  const [navigationOpen, setNavigationOpen] = useState(false)
-  const handleOpenNavigation = () => setNavigationOpen(true)
-  const handleCloseNavigation = () => setNavigationOpen(false)
-  const unseenSystemNotifications = useMemo(() => {
-    return allNotifications.filter((n) => !seenIds.includes(n.id))
-  }, [allNotifications, seenIds])
-
   const scrollRef = useRef<HTMLElement>(null)
   const {y} = useScroll(scrollRef)
   const isScrolled = y !== 0
@@ -195,22 +136,13 @@ export default function Page({
   )
 
   return (
-    <PageRoot className={classes.root} sx={sx}>
-      {isSmallScreen && variant === 'page' && (
-        <PageNavigationDrawer
-          className={classes.navigationDrawer}
-          anchor='left'
-          open={navigationOpen}
-          onClose={handleCloseNavigation}
-        >
-          <MainMenu />
-        </PageNavigationDrawer>
-      )}
-      <pageContext.Provider value={contextValue}>
-        <Box
-          data-testid='scroll-container'
-          ref={scrollRef}
-          sx={{
+    <pageContext.Provider value={contextValue}>
+      <Box
+        className={classes.root}
+        data-testid='scroll-container'
+        ref={scrollRef}
+        sx={[
+          {
             display: 'flex',
             flexDirection: 'column',
             width: '100%',
@@ -218,51 +150,24 @@ export default function Page({
             height: '100%',
             overflowX: fullHeight ? 'hidden' : 'auto',
             overflowY: fullHeight ? 'hidden' : 'auto',
-          }}
-        >
-          <Box
-            sx={(theme: Theme) => ({
-              position: 'sticky',
-              top: 0,
-              zIndex: theme.zIndex.appBar,
-              backgroundColor: theme.palette.background.paper,
-            })}
+          },
+          ...(Array.isArray(sx) ? sx : [sx]),
+        ]}
+      >
+        <PageScrollableContent fullHeight={fullHeight} footer={footer}>
+          <PageContentWithSidebar
+            sx={{
+              flex: fullHeight ? '1 1 auto' : undefined,
+              minHeight: fullHeight ? 0 : '100%',
+              paddingBottom: disablePadding ? 0 : undefined,
+            }}
           >
-            <PageBreadcrumbs
-              maxWidth={maxWidth}
-              onOpenNavigation={handleOpenNavigation}
-              showNavigation={isSmallScreen}
-            />
-            {unseenSystemNotifications.length > 0 && (
-              <>
-                <Box sx={{backgroundColor: 'background.paper', py: 1}}>
-                  <PageContainer maxWidth={maxWidth}>
-                    <SystemNotifications
-                      notifications={unseenSystemNotifications}
-                      disablePlaceholder
-                      onMarkAsSeen={markAsSeen}
-                    />
-                  </PageContainer>
-                </Box>
-                <Divider />
-              </>
-            )}
-          </Box>
-          <PageScrollableContent fullHeight={fullHeight} footer={footer}>
-            <PageContentWithSidebar
-              sx={{
-                flex: fullHeight ? '1 1 auto' : undefined,
-                minHeight: fullHeight ? 0 : '100%',
-                paddingBottom: disablePadding ? 0 : undefined,
-              }}
-            >
-              {children}
-              {sidebar && <PageSidebar>{sidebar}</PageSidebar>}
-            </PageContentWithSidebar>
-          </PageScrollableContent>
-        </Box>
-        <ScrollTop />
-      </pageContext.Provider>
-    </PageRoot>
+            {children}
+            {sidebar && <PageSidebar>{sidebar}</PageSidebar>}
+          </PageContentWithSidebar>
+        </PageScrollableContent>
+      </Box>
+      <ScrollTop />
+    </pageContext.Provider>
   )
 }
