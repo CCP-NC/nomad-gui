@@ -92,7 +92,7 @@ services:
     command: ["python", "-m", "nomad.cli", "admin", "run", "appworker"]
     environment:
       NOMAD_SERVICE: nomad_guiapi_app
-      NOMAD_SERVICES_API_HOST: "0.0.0.0"
+      NOMAD_SERVICES_API_HOST: "localhost"
       NOMAD_SERVICES_API_PORT: 8000
       NOMAD_FS_EXTERNAL_WORKING_DIRECTORY: "$PWD"
       NOMAD_ELASTIC_HOST: elastic
@@ -109,7 +109,8 @@ services:
     volumes:
       - ./nomad.yaml:/app/nomad.yaml
     ports:
-      - 8000:8000
+      # host:8000 -> backend_proxy's socat (port 8001), which forwards to the backend
+      - 8000:8001
     healthcheck:
       test:
         - "CMD"
@@ -121,6 +122,18 @@ services:
       timeout: 10s
       retries: 30
       start_period: 10s
+
+  # Proxy that shares backend's network namespace
+  # this is required to allow the backend expose its api on localhost without having to use 0.0.0.0
+  backend_proxy:
+    image: alpine/socat
+    container_name: nomad_guiapi_proxy
+    network_mode: "service:backend"   # ← shares backend's loopback
+    # Listen on port 8001 and forward each connection to the backend's API on localhost:8000
+    command: TCP-LISTEN:8001,fork,reuseaddr TCP:127.0.0.1:8000
+    depends_on:
+      backend:
+        condition: service_healthy
 
   temporal:
     container_name: nomad_guiapi_temporal
