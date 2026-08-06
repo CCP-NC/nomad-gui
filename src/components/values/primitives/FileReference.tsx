@@ -1,6 +1,6 @@
 import {Box, CircularProgress, IconButton} from '@mui/material'
 import {useParams} from '@tanstack/react-router'
-import {useState} from 'react'
+import {useMemo, useState} from 'react'
 import {useDropzone} from 'react-dropzone'
 
 import {useFileUpload} from '../../../api/mutations'
@@ -148,6 +148,31 @@ export default function FileReference({
     ? `/uploads/${projectId}/${rawPreviewUrlCombined}`
     : ''
 
+  const onChange = resolvedReferenceProps.onChange
+  const referenceValue = resolvedReferenceProps.value as string
+  // Kept referentially stable so that re-renders triggered by the
+  // surrounding DropZone (e.g. its internal focus/blur state, which
+  // changes whenever something inside this select-file dialog receives
+  // focus) don't recreate this element. Recreating it would remount
+  // FilesTreeProvider inside the dialog, which resets the tree's
+  // expansion/selection state and detaches the DOM node mid-click,
+  // silently swallowing every click on the dialog's file tree.
+  const selectFileDialog = useMemo(
+    () =>
+      projectId && (
+        <SelectFileFromProjectDialog
+          open={selectFileDialogOpen}
+          setOpen={setSelectFileDialogOpen}
+          initialFilePath={referenceValue}
+          projectId={projectId}
+          onAccept={(filePath) => {
+            onChange?.(filePath)
+          }}
+        />
+      ),
+    [selectFileDialogOpen, projectId, referenceValue, onChange],
+  )
+
   return (
     <DropZone
       rootProps={getRootProps()}
@@ -182,17 +207,7 @@ export default function FileReference({
         onOpen={handleOpen}
         actions={fieldActions}
       />
-      {projectId && (
-        <SelectFileFromProjectDialog
-          open={selectFileDialogOpen}
-          setOpen={setSelectFileDialogOpen}
-          initialFilePath={resolvedReferenceProps.value as string}
-          projectId={projectId}
-          onAccept={(filePath) => {
-            resolvedReferenceProps.onChange?.(filePath)
-          }}
-        />
-      )}
+      {selectFileDialog}
       <ReferencePreviewDrawer
         open={previewOpen}
         onClose={handleClose}
