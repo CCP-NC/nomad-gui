@@ -323,6 +323,49 @@ describe('SchemaDrawer', () => {
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
 
+    it('does not show a warning for an entry local schema found by its definition id', () => {
+      // Entry local schemas are requested as `entry_id:<entry id>.<name>@<definition
+      // id>` but resolve to their location in the fetched metainfo, so the two
+      // identifiers never match even though the definition is an exact hit.
+      const definitionId = 'ee3247c3561560d31a0af93952db02a5688fa2b2'
+      const customSection: Section = {
+        ...mockSection,
+        m_raw: {definition_id: definitionId} as never,
+        name: 'CampaignStep',
+        m_def: `__fetched_metainfo__/${definitionId}/section_definitions/0`,
+        m_def_requested: `entry_id:uAL7Rw0HHqa2UNyMtrkhTWXI3ihs.CampaignStep@${definitionId}`,
+      }
+      render(
+        <SchemaDrawer
+          {...defaultProps}
+          definition={customSection}
+          history={[customSection]}
+          historyIndex={0}
+        />,
+      )
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+
+    it('shows a warning when the requested definition id was not the one found', () => {
+      const staleSection: Section = {
+        ...mockSection,
+        m_raw: {
+          definition_id: 'ee3247c3561560d31a0af93952db02a5688fa2b2',
+        } as never,
+        m_def: 'nomad.datamodel.Run@abc123',
+        m_def_requested: 'nomad.datamodel.Run@stale_tag',
+      }
+      render(
+        <SchemaDrawer
+          {...defaultProps}
+          definition={staleSection}
+          history={[staleSection]}
+          historyIndex={0}
+        />,
+      )
+      expect(screen.getByRole('alert')).toBeInTheDocument()
+    })
+
     it('does not show a warning when m_def_requested is absent', () => {
       render(
         <SchemaDrawer

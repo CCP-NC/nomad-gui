@@ -182,6 +182,10 @@ const fetchedMetainfoOwners = new Map<
   string,
   {entryId?: string; uploadId?: string}
 >()
+// Definition ids the `/metainfo/:definitionId` lookup answered with 404: they are not backed
+// by any package, so re-requesting them on every single graph response is pure waste.
+// Transient failures are deliberately not recorded here so they stay retryable.
+const notFoundMetainfoDefinitions = new Set<string>()
 const maxCachedMetainfoScopes = 32
 const definitionIdPattern = /^[a-f0-9]{40}$/i
 
@@ -501,14 +505,23 @@ function collectDefinitionReferences(value: unknown): Map<string, Set<string>> {
   walkObjects(value, collectFromObject, (_item, path) => {
     const parentKey = path[path.length - 2]
     const key = path[path.length - 1]
-    const isArchiveDataOrMetadata =
-      parentKey === 'archive' && (key === 'data' || key === 'metadata')
+    // `archive/metadata` is EntryMetadata: its definition ids are search index
+    // bookkeeping, never package lookup targets.
+    const isArchiveMetadata = parentKey === 'archive' && key === 'metadata'
     const isEntryMetadata =
       key === 'metadata' && path[path.length - 3] === 'entries'
-    // Visit these roots for their own m_def, but nested archive schemas are
-    // resolved hierarchically and must not trigger eager definition fetches.
+    // NOTE: `archive/data` is descended into. A section nested in custom schema data
+    // may declare a subtype that its parent subsection definition does not describe
+    // (`m_def: 'entry_id:<entry id>.<name>@<definition id>'`). With `m_def_format:
+    // 'short'` the API sends only that identifier, so the client has to fetch the
+    // package itself. Otherwise the definition stays unresolved and resolveAllMDefs
+    // silently substitutes the parent's declared type.
+    // The number of requests stays bounded by the "resolves nowhere" filter in
+    // resolveGraphResponseMDefs: the bundled metainfo is keyed by
+    // `qualified_name@definition_id`, so every installed definition already resolves
+    // locally and only entry local schemas are actually fetched.
     return !(
-      isArchiveDataOrMetadata ||
+      isArchiveMetadata ||
       isInheritedArchivePath(path) ||
       isEntryMetadata
     )
@@ -1415,6 +1428,7 @@ export function clearFetchedMetainfoCache() {
   const globalData = globalMetainfo.data as JSONObject
   delete globalData[fetchedMetainfoCachePrefix]
   fetchedMetainfoOwners.clear()
+  notFoundMetainfoDefinitions.clear()
   resetMetainfoCaches(globalMetainfo)
 }
 
@@ -1422,6 +1436,26 @@ export type FetchedMetainfoResponse = {
   packageDefinition: JSONObject
   entryId?: string
   uploadId?: string
+}
+
+/**
+ * True when a `/metainfo/:definitionId` lookup was rejected with HTTP 404, i.e. the backend
+ * confirmed that no package contains the definition. Covers `ApiError.statusCode` as well as
+ * the `status` / `response.status` shapes of raw axios errors. Deliberately duck-typed:
+ * importing `ApiError` from `src/api/ApiProvider` would create an import cycle.
+ */
+function isNotFoundError(error: unknown): boolean {
+  if (!isObject(error)) {
+    return false
+  }
+
+  const {statusCode, status, response} = error as {
+    statusCode?: number
+    status?: number
+    response?: {status?: number}
+  }
+
+  return (statusCode ?? status ?? response?.status) === 404
 }
 
 /**
@@ -1442,12 +1476,14 @@ export async function resolveGraphResponseMDefs(
   if (fetchMetainfoById) {
     const definitionReferences = collectDefinitionReferences(data)
     const missingDefinitionIds = [...definitionReferences]
-      .filter(([, references]) =>
-        [...references].every(
-          (reference) =>
-            !metainfo.resolveDef(reference) &&
-            !globalMetainfo.resolveDef(reference),
-        ),
+      .filter(
+        ([definitionId, references]) =>
+          !notFoundMetainfoDefinitions.has(definitionId) &&
+          [...references].every(
+            (reference) =>
+              !metainfo.resolveDef(reference) &&
+              !globalMetainfo.resolveDef(reference),
+          ),
       )
       .map(([definitionId]) => definitionId)
     if (missingDefinitionIds.length > 0) {
@@ -1474,10 +1510,23 @@ export async function resolveGraphResponseMDefs(
             : undefined
         }),
       )
-      fetchedDefinitions.forEach((result) => {
-        if (result.status !== 'fulfilled') return
+      fetchedDefinitions.forEach((result, index) => {
+        if (result.status === 'rejected') {
+          // Only a 404 proves the id is not backed by any package. Transient failures
+          // (network errors, auth, 5xx) stay unrecorded so they are requested again.
+          if (isNotFoundError(result.reason)) {
+            notFoundMetainfoDefinitions.add(missingDefinitionIds[index])
+          }
+          return
+        }
         const item = result.value
-        if (!item) return
+        if (!item) {
+          // The request succeeded but carried no package definition, which is as conclusive
+          // as a 404. Remember the miss so the next graph response does not request it
+          // again; cleared by clearFetchedMetainfoCache when an upload is reprocessed.
+          notFoundMetainfoDefinitions.add(missingDefinitionIds[index])
+          return
+        }
         addFetchedMetainfoToGlobalCache(
           item.definitionId,
           item.packageDefinition as JSONObject,
@@ -1514,6 +1563,32 @@ export function getSectionDefinitionId(section: Section) {
     (section.m_raw?.definition_id as string | undefined) ||
     (section.m_raw?.m_def_id as string | undefined) ||
     undefined
+  )
+}
+
+/**
+ * Whether a resolved section is a fallback for a definition that could not be found,
+ * i.e. the data asked for one definition and got another one back.
+ *
+ * A differing `m_def_requested` alone does not mean a fallback: definitions that are
+ * looked up by their definition id (entry local schemas fetched via
+ * `/metainfo/:definitionId`) are keyed by their location in the metainfo data, which
+ * never matches the `entry_id:<entry id>.<name>@<definition id>` identifier the data
+ * uses. Those are exact matches and must not be reported as fallbacks.
+ */
+export function isFallbackSectionDefinition(section: Section | undefined) {
+  const requested = section?.m_def_requested
+  if (!requested || !section || requested === section.m_def) {
+    return false
+  }
+
+  const atIndex = requested.lastIndexOf('@')
+  const requestedDefinitionId =
+    atIndex !== -1 ? requested.slice(atIndex + 1) : undefined
+
+  return (
+    !requestedDefinitionId ||
+    requestedDefinitionId !== getSectionDefinitionId(section)
   )
 }
 

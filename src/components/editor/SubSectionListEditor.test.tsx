@@ -171,6 +171,48 @@ describe('SubsectionList – list items', () => {
     expect(screen.queryByText('Generic Label')).not.toBeInTheDocument()
   })
 
+  it('labels each item with its own resolved m_def when it overrides the declared type', () => {
+    // A repeating subsection can be polymorphic: item 0 uses a subtype with its own
+    // label quantity, item 1 uses the type declared by the parent.
+    const campaignStep = {
+      m_raw: {},
+      m_resolved: true,
+      m_def: '__fetched_metainfo__/ee3247/section_definitions/0',
+      name: 'CampaignStep',
+      base_sections: [],
+      quantities: [],
+      sub_sections: [],
+      all_base_sections: [],
+      all_quantities: {},
+      all_sub_sections: {},
+      all_properties: {},
+      more: {label_quantity: 'mass'},
+    }
+    const property: Property = {
+      path: 'data/steps',
+      value: [
+        {m_def: campaignStep, mass: '12.5 mg', name: 'Step A'},
+        {mass: '9.0 mg', name: 'Step B'},
+      ],
+      change: vi.fn(),
+      loading: false,
+      getDefinition: vi.fn().mockReturnValue({
+        sub_section: {
+          all_properties: {
+            name: {m_def: quantityMDef},
+          },
+        },
+      }),
+      resolveRef: vi.fn(),
+      source: undefined,
+    }
+    setup({property, label: 'steps', sectionPath: 'data/steps'})
+    // Before the fix both rows were labelled from the declared type's `name`.
+    expect(screen.getByText('12.5 mg')).toBeInTheDocument()
+    expect(screen.queryByText('Step A')).not.toBeInTheDocument()
+    expect(screen.getByText('Step B')).toBeInTheDocument()
+  })
+
   it('each item links to the correct archive route', () => {
     const property = makeProperty(3)
     setup({property})

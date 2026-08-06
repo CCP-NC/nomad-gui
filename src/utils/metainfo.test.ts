@@ -10,6 +10,7 @@ import {
   buildLatestAliases,
   cacheMetainfoScope,
   clearCachedMetainfoScopes,
+  clearFetchedMetainfoCache,
   createMetainfoForResponse,
   fillSection,
   getEntrySchemaSections,
@@ -32,6 +33,9 @@ function setGlobalMetainfoData(data: JSONObject) {
   globalMetainfo.aliasIndex = undefined
   globalMetainfo.latestAliases = buildLatestAliases(data)
   clearCachedMetainfoScopes()
+  // Also drops the record of definition ids the backend reported as not found, which
+  // would otherwise suppress fetches in later tests.
+  clearFetchedMetainfoCache()
 }
 
 describe('resolveSectionDef', () => {
@@ -119,9 +123,7 @@ describe('resolveSectionDef', () => {
       },
     })
 
-    const section = metainfo.resolveSectionDef(
-      'entry_id:owner-b.Element',
-    )
+    const section = metainfo.resolveSectionDef('entry_id:owner-b.Element')
     const quantity = section.all_properties.order_number as Quantity
 
     expect(section.external_definition_reference).toBe(
@@ -1207,10 +1209,8 @@ describe('resolveGraphResponseMDefs', () => {
     )
   })
 
-  it('does not fetch nested definitions from archive data or metadata', async () => {
+  it('does not fetch nested definitions from archive metadata', async () => {
     const dataDefinitionId = '1111111111111111111111111111111111111111'
-    const nestedDataDefinitionId = '2222222222222222222222222222222222222222'
-    const nestedDataMDefId = '3333333333333333333333333333333333333333'
     const metadataDefinitionId = '4444444444444444444444444444444444444444'
     const definitionsReferenceId = '5555555555555555555555555555555555555555'
     const entryMetadataDefinitionId = '6666666666666666666666666666666666666666'
@@ -1246,10 +1246,6 @@ describe('resolveGraphResponseMDefs', () => {
           archive: {
             data: {
               m_def: `external.schema.EntryData@${dataDefinitionId}`,
-              nested: {
-                m_def: `external.schema.Nested@${nestedDataDefinitionId}`,
-                m_def_id: nestedDataMDefId,
-              },
             },
             metadata: {
               search_index: {
@@ -1279,8 +1275,6 @@ describe('resolveGraphResponseMDefs', () => {
     expect(fetchMetainfoById).toHaveBeenCalledTimes(2)
     expect(fetchMetainfoById).toHaveBeenCalledWith(dataDefinitionId)
     expect(fetchMetainfoById).toHaveBeenCalledWith(definitionsReferenceId)
-    expect(fetchMetainfoById).not.toHaveBeenCalledWith(nestedDataDefinitionId)
-    expect(fetchMetainfoById).not.toHaveBeenCalledWith(nestedDataMDefId)
     expect(fetchMetainfoById).not.toHaveBeenCalledWith(metadataDefinitionId)
     expect(fetchMetainfoById).not.toHaveBeenCalledWith(
       entryMetadataDefinitionId,
@@ -1291,6 +1285,183 @@ describe('resolveGraphResponseMDefs', () => {
     expect(((archive.data as JSONObject).m_def as Section).name).toBe(
       'EntryData',
     )
+  })
+
+  it('fetches nested custom schema definitions from archive data', async () => {
+    const parentId = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+    const baseStepId = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
+    const customStepId = 'cccccccccccccccccccccccccccccccccccccccc'
+
+    // The bundled metainfo is keyed by `qualified_name@definition_id`.
+    setGlobalMetainfoData({
+      [`plugin.schema.Step@${baseStepId}`]: {
+        m_def: sectionMDef,
+        qualified_name: 'plugin.schema.Step',
+        definition_id: baseStepId,
+        name: 'Step',
+        quantities: [
+          {
+            m_def: quantityMDef,
+            name: 'recommended',
+            type: {type_kind: 'python', type_data: 'bool'},
+            shape: [],
+          },
+        ],
+        sub_sections: [],
+        base_sections: [],
+      },
+      [`plugin.schema.Parent@${parentId}`]: {
+        m_def: sectionMDef,
+        qualified_name: 'plugin.schema.Parent',
+        definition_id: parentId,
+        name: 'Parent',
+        quantities: [],
+        base_sections: [],
+        sub_sections: [
+          {
+            m_def: subSectionMDef,
+            name: 'steps',
+            repeats: true,
+            sub_section: `plugin.schema.Step@${baseStepId}`,
+          },
+        ],
+      },
+    })
+
+    const fetchMetainfoById = vi.fn().mockResolvedValue({
+      packageDefinition: {
+        m_def: 'nomad.metainfo.metainfo.Package',
+        name: 'BayesianOptimizationCampaign',
+        section_definitions: [
+          {
+            m_def: sectionMDef,
+            definition_id: customStepId,
+            name: 'CampaignStep',
+            base_sections: [`plugin.schema.Step@${baseStepId}`],
+            quantities: [
+              {
+                m_def: quantityMDef,
+                name: 'mass',
+                type: {type_kind: 'numpy', type_data: 'float64'},
+                shape: [],
+              },
+            ],
+            sub_sections: [],
+          },
+        ],
+      },
+      entryId: 'entryId',
+      uploadId: 'uploadId',
+    })
+
+    const response: JSONObject = {
+      entries: {
+        entryId: {
+          archive: {
+            data: {
+              m_def: `plugin.schema.Parent@${parentId}`,
+              steps: [
+                {
+                  m_def: `entry_id:entryId.CampaignStep@${customStepId}`,
+                  m_def_id: customStepId,
+                },
+              ],
+            },
+          },
+        },
+      },
+    }
+
+    await resolveGraphResponseMDefs(response, fetchMetainfoById)
+
+    // Only the entry local schema is fetched, the rest is bundled.
+    expect(fetchMetainfoById).toHaveBeenCalledTimes(1)
+    expect(fetchMetainfoById).toHaveBeenCalledWith(customStepId)
+
+    const data = (
+      ((response.entries as JSONObject).entryId as JSONObject)
+        .archive as JSONObject
+    ).data as JSONObject
+    const step = (data.steps as JSONObject[])[0]
+    // Before the fix this was 'Step', the type declared by the parent subsection.
+    expect((step.m_def as Section).name).toBe('CampaignStep')
+    expect((step.m_def as Section).all_properties?.mass).toBeDefined()
+    expect((step.m_def as Section).all_properties?.recommended).toBeDefined()
+  })
+
+  const createMissingDefinitionResponse = (
+    definitionId: string,
+  ): (() => JSONObject) => {
+    return () => ({
+      entries: {
+        entryId: {
+          archive: {
+            data: {m_def: `entry_id:entryId.Missing@${definitionId}`},
+          },
+        },
+      },
+    })
+  }
+
+  it('does not request a definition id again after a 404', async () => {
+    const missingId = 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'
+    const fetchMetainfoById = vi
+      .fn()
+      .mockRejectedValue(
+        Object.assign(new Error('Package not found'), {statusCode: 404}),
+      )
+    const createResponse = createMissingDefinitionResponse(missingId)
+
+    await resolveGraphResponseMDefs(createResponse(), fetchMetainfoById)
+    await resolveGraphResponseMDefs(createResponse(), fetchMetainfoById)
+
+    expect(fetchMetainfoById).toHaveBeenCalledTimes(1)
+
+    // Reprocessing an upload clears the record, so the id is tried again.
+    clearFetchedMetainfoCache()
+    await resolveGraphResponseMDefs(createResponse(), fetchMetainfoById)
+
+    expect(fetchMetainfoById).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not request a definition id again after an empty response', async () => {
+    const missingId = 'cccccccccccccccccccccccccccccccccccccccc'
+    const fetchMetainfoById = vi.fn().mockResolvedValue(undefined)
+    const createResponse = createMissingDefinitionResponse(missingId)
+
+    await resolveGraphResponseMDefs(createResponse(), fetchMetainfoById)
+    await resolveGraphResponseMDefs(createResponse(), fetchMetainfoById)
+
+    expect(fetchMetainfoById).toHaveBeenCalledTimes(1)
+  })
+
+  it('requests a definition id again after a non-404 failure', async () => {
+    const missingId = 'dddddddddddddddddddddddddddddddddddddddd'
+    const fetchMetainfoById = vi
+      .fn()
+      .mockRejectedValue(
+        Object.assign(new Error('Internal server error'), {statusCode: 500}),
+      )
+    const createResponse = createMissingDefinitionResponse(missingId)
+
+    await resolveGraphResponseMDefs(createResponse(), fetchMetainfoById)
+    await resolveGraphResponseMDefs(createResponse(), fetchMetainfoById)
+
+    expect(fetchMetainfoById).toHaveBeenCalledTimes(2)
+  })
+
+  it('requests a definition id again after a failure without a status', async () => {
+    const missingId = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
+    // Connection level failures never carry a response, so they must stay retryable.
+    const fetchMetainfoById = vi
+      .fn()
+      .mockRejectedValue(new Error('Network Error'))
+    const createResponse = createMissingDefinitionResponse(missingId)
+
+    await resolveGraphResponseMDefs(createResponse(), fetchMetainfoById)
+    await resolveGraphResponseMDefs(createResponse(), fetchMetainfoById)
+
+    expect(fetchMetainfoById).toHaveBeenCalledTimes(2)
   })
 
   it('does not fetch declaration ids from compiled metainfo', async () => {

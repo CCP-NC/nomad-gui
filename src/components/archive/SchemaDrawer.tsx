@@ -19,6 +19,7 @@ import {
   Section,
   SubSection,
   getQuantityDefinitionReference,
+  isFallbackSectionDefinition,
   plotlyFigureQuantityMDef,
   quantityMDef,
   subSectionMDef,
@@ -704,9 +705,9 @@ export default function SchemaDrawer({
   )
 
   const sectionDefinition = isSection ? (definition as Section) : null
-  const showMDefMismatch =
-    !!sectionDefinition?.m_def_requested &&
-    sectionDefinition.m_def_requested !== sectionDefinition.m_def
+  const showMDefMismatch = isFallbackSectionDefinition(
+    sectionDefinition || undefined,
+  )
 
   return (
     <PageDrawer open={open} onClose={onClose} title={title} sx={sx}>

@@ -7,6 +7,7 @@ import {MSectionResponse} from '../../models/graphResponseModels'
 import {
   Section as SectionDefinition,
   SubSection as SubSectionDefinition,
+  isUsableSectionDefinition,
   quantityMDef,
 } from '../../utils/metainfo'
 import {assert} from '../../utils/utils'
@@ -42,8 +43,16 @@ function getSubSectionLabel(
     return undefined
   }
 
+  // Repeating sub-sections can be polymorphic: each item may use a subtype of the
+  // declared item type, with its own label quantity. The m_def is already resolved
+  // at this point, so prefer it over the type declared by the parent.
+  const itemMDef = (subSection as {m_def?: unknown}).m_def
+  const itemSectionDef = isUsableSectionDefinition(itemMDef)
+    ? (itemMDef as SectionDefinition)
+    : sectionDef
+
   // Match the old GUI: prefer an explicitly configured label quantity.
-  const labelQuantityKey = getLabelQuantity(sectionDef)
+  const labelQuantityKey = getLabelQuantity(itemSectionDef)
 
   if (labelQuantityKey) {
     const val = extractStringValue(
@@ -57,7 +66,7 @@ function getSubSectionLabel(
   // Otherwise use the first conventional identifying quantity defined by the
   // section schema.
   const candidateKey = ['label', 'name', 'type', 'id'].find(
-    (key) => sectionDef?.all_properties?.[key]?.m_def === quantityMDef,
+    (key) => itemSectionDef?.all_properties?.[key]?.m_def === quantityMDef,
   )
   if (candidateKey) {
     return extractStringValue(
