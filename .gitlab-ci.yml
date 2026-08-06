@@ -189,7 +189,7 @@ e2e_tests:
       alias: backend
       variables:
         FASTAPI_WORKERS: 1
-        QUEUE_WORKERS: 1
+        QUEUE_WORKERS: 4
       command:
         - bash
         - '-c'
