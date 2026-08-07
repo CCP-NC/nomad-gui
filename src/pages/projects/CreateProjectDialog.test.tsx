@@ -96,6 +96,7 @@ describe('CreateProjectDialog', () => {
         'Add project name, attach files, and invite collaborators',
       ),
     ).toBeInTheDocument()
+    expect(screen.getByLabelText(/project name/i)).toHaveFocus()
     await userEvent.type(screen.getByLabelText(/project name/i), 'My project')
     await userEvent.type(
       screen.getByLabelText('Description'),

@@ -8,12 +8,14 @@ interface SearchGroupProps {
   selectedGroup: RestUserGroup | null
   onGroupSelected: (newGroup: RestUserGroup) => void
   filter: RestUserGroup[]
+  autoFocus?: boolean
 }
 
 export function SearchGroup({
   selectedGroup,
   onGroupSelected,
   filter = [],
+  autoFocus = true,
 }: SearchGroupProps) {
   const [query, setQuery] = useState('')
 
@@ -71,7 +73,7 @@ export function SearchGroup({
           {...params}
           label='Search groups by name'
           placeholder="Group's name"
-          autoFocus
+          autoFocus={autoFocus}
         />
       )}
     />

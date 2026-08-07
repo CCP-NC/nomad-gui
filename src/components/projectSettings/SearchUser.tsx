@@ -8,12 +8,14 @@ interface SearchUserProps {
   selectedUser: UserResponse | null
   onUserSelected: (newUser: UserResponse) => void
   filter?: UserResponse[]
+  autoFocus?: boolean
 }
 
 export function SearchUser({
   selectedUser,
   onUserSelected,
   filter = [],
+  autoFocus = true,
 }: SearchUserProps) {
   const [query, setQuery] = useState('')
 
@@ -73,7 +75,7 @@ export function SearchUser({
           {...params}
           label='Search users by username'
           placeholder='Username'
-          autoFocus
+          autoFocus={autoFocus}
         />
       )}
     />

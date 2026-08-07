@@ -293,6 +293,7 @@ export default function CreateProjectDialog({
                 {collaboratorType === 'users' ? (
                   <SearchUser
                     selectedUser={null}
+                    autoFocus={false}
                     onUserSelected={(user) =>
                       setSelectedCollaborators((current) => [
                         ...current,
@@ -304,6 +305,7 @@ export default function CreateProjectDialog({
                 ) : (
                   <SearchGroup
                     selectedGroup={null}
+                    autoFocus={false}
                     onGroupSelected={(group) =>
                       setSelectedGroups((current) => [
                         ...current,
