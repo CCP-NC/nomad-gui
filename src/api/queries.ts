@@ -831,10 +831,10 @@ export function createArchiveRequest(path?: string): EntryRequest {
  * Fetches an entry's archive (or a subsection of it) and commits it into the
  * shared archive cache.
  *
- * Extracted from {@link getArchiveOptions} so that callers which need the raw
- * fetch behaviour (e.g. eagerly loading a subsection that is not driven by a
- * `useQuery`) can invoke it directly, instead of reaching into the query
- * descriptor's `queryFn`.
+ * Extracted from {@link getArchiveOptions} so that callers which need to
+ * eagerly load a subsection (rather than using `useQuery`) can invoke it
+ * directly. The full Graph response is used only while committing to Archive;
+ * it is deliberately not returned to TanStack Query.
  */
 export async function fetchArchive(api: Api, entryId: string, path?: string) {
   const archive = getArchive(entryId as string, {
@@ -852,13 +852,7 @@ export async function fetchArchive(api: Api, entryId: string, path?: string) {
   // unsaved archive state, the backend will not know that path yet and would
   // respond with 404. In that case we keep using the local archive data.
   if (localValue !== undefined && localConflict) {
-    return {
-      entries: {
-        [entryId]: {
-          archive: archive.getValue(''),
-        },
-      },
-    } as GraphResponse
+    return
   }
 
   const request = createArchiveRequest(path)
@@ -883,7 +877,7 @@ export async function fetchArchive(api: Api, entryId: string, path?: string) {
       (error as {code?: string})?.code === 'ERR_CANCELED' ||
       (error as {message?: string})?.message === 'Request aborted'
     ) {
-      return {} as GraphResponse
+      return
     }
     throw error
   }
@@ -905,15 +899,21 @@ export async function fetchArchive(api: Api, entryId: string, path?: string) {
     archive.abortUpdate()
     throw e
   }
-
-  return response
 }
 
 export function getArchiveOptions(api: Api, entryId: string, path?: string) {
+  const archivePath = path || ''
   return queryOptions({
     queryKey: queryKeys.archive.detail(entryId, path),
     staleTime: shortStaleTime,
-    queryFn: () => fetchArchive(api, entryId, path),
+    // Archive holds the response data. Keep only a small completion token in
+    // the query cache so structural sharing never traverses Graph responses
+    // containing resolved, cyclic metainfo definitions.
+    queryFn: async () => {
+      await fetchArchive(api, entryId, path)
+      return {entryId, path: archivePath}
+    },
+    gcTime: 5 * 60 * 1000,
   })
 }
 
@@ -943,11 +943,15 @@ export function getEntryLogsOptions(api: Api, entryId: string) {
   return queryOptions({
     queryKey: queryKeys.entryLogs(entryId),
     staleTime: shortStaleTime,
-    queryFn: () =>
-      api.graph({entries: {[entryId]: {archive: {processing_logs: '*'}}}}),
-    select: (data: GraphResponse) =>
-      (data?.entries?.[entryId] as EntryResponse)?.archive
-        ?.processing_logs as ProcessingLog[],
+    // `select` transforms observer output but leaves the Graph response in
+    // Query's cache. Extract here so the cache never receives it.
+    queryFn: async () => {
+      const data = await api.graph({
+        entries: {[entryId]: {archive: {processing_logs: '*'}}},
+      })
+      return (data?.entries?.[entryId] as EntryResponse)?.archive
+        ?.processing_logs as ProcessingLog[]
+    },
   })
 }
 

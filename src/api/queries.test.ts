@@ -11,7 +11,9 @@ import {
   checkActionEventStreamAvailability,
   fetchArchive,
   getActionsOptions,
+  getArchiveOptions,
   getDefaultAppOptions,
+  getEntryLogsOptions,
   getEntryWithServerLayoutOptions,
   getGroupsByIdsOptions,
   getNorthToolsOptions,
@@ -202,13 +204,77 @@ describe('fetchArchive', () => {
     )
 
     expect(api.graph).not.toHaveBeenCalled()
-    expect(result).toEqual({
-      entries: {
-        entryId: {
-          archive: archive.getValue(''),
+    expect(result).toBeUndefined()
+    expect(archive.getValue('data/components/0')).toBeDefined()
+  })
+})
+
+describe('getArchiveOptions', () => {
+  it('hydrates Archive but caches only a small completion token', async () => {
+    const archive = mockArchive()
+    const archiveResponse = addDefinitions({data: {value: 'ready'}})
+    const graph = {
+      entries: {entryId: {archive: archiveResponse}},
+      source: {entries: {entryId: {archive: archiveResponse}}},
+    } as unknown as GraphResponseWithSource
+    const api = {graph: vi.fn().mockResolvedValue(graph)}
+
+    const query = getArchiveOptions(api as never, 'entryId', 'data')
+    const result = await query.queryFn!(undefined as never)
+
+    expect(result).toEqual({entryId: 'entryId', path: 'data'})
+    expect(result).not.toBe(graph)
+    expect(archive.getValue('data/value')).toBe('ready')
+    expect(query.gcTime).toBe(5 * 60 * 1000)
+  })
+
+  it('returns only a completion token when a local unsaved subsection is used', async () => {
+    const archive = mockArchive({
+      data: addDefinitions({data: {local: 'value'}}),
+      changes: [
+        {
+          action: 'upsert',
+          path: 'data/local',
+          new_value: 'value',
         },
-      },
+      ],
     })
+    const api = {graph: vi.fn()}
+
+    const query = getArchiveOptions(api as never, 'entryId', 'data/local')
+    const result = await query.queryFn!(undefined as never)
+
+    expect(api.graph).not.toHaveBeenCalled()
+    expect(result).toEqual({entryId: 'entryId', path: 'data/local'})
+    expect(result).not.toBe(archive.getValue(''))
+  })
+
+  it('returns only a completion token when an archive request is cancelled', async () => {
+    mockArchive()
+    const api = {
+      graph: vi.fn().mockRejectedValue({code: 'ERR_CANCELED'}),
+    }
+
+    const query = getArchiveOptions(api as never, 'entryId', 'data')
+    const result = await query.queryFn!(undefined as never)
+
+    expect(result).toEqual({entryId: 'entryId', path: 'data'})
+  })
+})
+
+describe('getEntryLogsOptions', () => {
+  it('returns processing logs from queryFn without a select transformation', async () => {
+    const processingLogs = [{event: 'started'}]
+    const graph = {
+      entries: {entryId: {archive: {processing_logs: processingLogs}}},
+    }
+    const api = {graph: vi.fn().mockResolvedValue(graph)}
+
+    const query = getEntryLogsOptions(api as never, 'entryId')
+    const result = await query.queryFn!(undefined as never)
+
+    expect(result).toBe(processingLogs)
+    expect(query).not.toHaveProperty('select')
   })
 })
 

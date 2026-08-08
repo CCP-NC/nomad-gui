@@ -247,7 +247,6 @@ describe('SubSectionNavEditor', async () => {
         const request = queries.createArchiveRequest(path)
         archive.startUpdate(request.archive as MSectionRequest)
         archive.commitUpdate(hydratedData, {})
-        return {}
       })
     const mockApi = {} as Api
 
@@ -271,8 +270,8 @@ describe('SubSectionNavEditor', async () => {
   it('does not duplicate a pending fetch when rapidly re-expanding', async () => {
     mockData({repeats: true})
     let resolveArchiveResponse: (() => void) | undefined
-    const archiveResponse = new Promise<Record<string, never>>((resolve) => {
-      resolveArchiveResponse = () => resolve({})
+    const archiveResponse = new Promise<void>((resolve) => {
+      resolveArchiveResponse = resolve
     })
     const fetchArchiveSpy = vi
       .spyOn(queries, 'fetchArchive')
