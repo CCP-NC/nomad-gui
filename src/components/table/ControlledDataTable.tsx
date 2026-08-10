@@ -34,7 +34,11 @@ import {ReactNode, useCallback, useEffect, useMemo, useState} from 'react'
 import {parseFromValuesOrFunc} from '../../utils/utils'
 import {MoreVertIcon} from '../misc/icons'
 import Text from '../values/primitives/Text'
-import {RowLink, useRowNavigation} from './useRowNavigation'
+import {
+  RowLink,
+  isInteractiveRowChild,
+  useRowNavigation,
+} from './useRowNavigation'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function format<TData extends Record<string, any>>({
@@ -98,6 +102,8 @@ export type TableProps<TData extends BaseTableData> = {
    * `onRowClick`.
    */
   getRowLink?: (data: TData) => RowLink | undefined
+  /** Accessible name for a focusable row navigation target. */
+  getRowLinkLabel?: (data: TData) => string
   /**
    * If defined, rows are disabled if the function returns true. Disabled
    * rows cannot be clicked and their context menu is disabled.
@@ -151,6 +157,8 @@ export type Pagination = {
 export type DataTableProps<TData extends BaseTableData> = TableProps<TData> & {
   pagination: Pagination
   onPaginationChange?: (update: Partial<Pagination>) => void
+  /** Whether a cursor page request is currently in flight. */
+  paginationLoading?: boolean
 }
 
 const ArrayCellRenderer = ({value}: {value: unknown}) => {
@@ -185,6 +193,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
   rowActions,
   onRowClick,
   getRowLink,
+  getRowLinkLabel,
   entityLabel,
   noDataMessage,
   getRowId,
@@ -205,6 +214,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
   stackedToolbarContent = true,
   globalSearch,
   enableInternalShowHideColumnsButton = true,
+  paginationLoading = false,
 }: DataTableProps<TData>) {
   'use no memo'
 
@@ -305,6 +315,15 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
 
   const renderBottomToolbar = useCallback(() => {
     if (paginationAPIType === 'cursor') {
+      const total = Number.isFinite(pagination.total)
+        ? pagination.total
+        : data.length
+      const nextPageAfterValue = pagination.next_page_after_value
+      const canLoadMore =
+        !paginationLoading &&
+        !!nextPageAfterValue &&
+        nextPageAfterValue !== pagination.page_after_value
+
       return (
         <Box
           sx={{
@@ -317,20 +336,22 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
         >
           <Box sx={{display: 'flex', alignItems: 'center'}}>
             <Typography>
-              {Math.min(pagination.page_size, pagination.total)} of{' '}
-              {pagination.total}
+              {Math.min(data.length, total)} of {total}
             </Typography>
           </Box>
           <Button
-            onClick={() =>
+            aria-busy={paginationLoading}
+            aria-label={paginationLoading ? 'Load More (loading)' : 'Load More'}
+            onClick={() => {
+              if (!canLoadMore) return
               handlePaginationChange({
-                page_after_value: pagination.next_page_after_value,
+                page_after_value: nextPageAfterValue,
               })
-            }
-            disabled={pagination.total <= pagination.page_size}
+            }}
+            disabled={!canLoadMore}
             variant='contained'
           >
-            Load More
+            {paginationLoading ? 'Loading…' : 'Load More'}
           </Button>
         </Box>
       )
@@ -371,7 +392,9 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
     return null
   }, [
     pagination,
+    data.length,
     handlePaginationChange,
+    paginationLoading,
     paginationAPIType,
     paginationType,
     pagePaginationMode,
@@ -696,11 +719,38 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
       const link = !disabled ? getRowLink?.(row.original) : undefined
       const navHandlers = link ? buildRowNavigation(link) : undefined
       const clickable = !disabled && (link || onRowClick)
+      const onRowClickKeyDown =
+        onRowClick && !disabled
+          ? (event: React.KeyboardEvent) => {
+              if (
+                event.target !== event.currentTarget ||
+                (event.key !== 'Enter' && event.key !== ' ')
+              ) {
+                return
+              }
+              event.preventDefault()
+              onRowClick(row.original)
+            }
+          : undefined
       return {
         ...(navHandlers ??
           (onRowClick && !disabled
-            ? {onClick: () => onRowClick(row.original)}
+            ? {
+                onClick: (event: React.MouseEvent) => {
+                  if (isInteractiveRowChild(event)) return
+                  onRowClick(row.original)
+                },
+              }
             : {})),
+        onKeyDown: navHandlers?.onKeyDown ?? onRowClickKeyDown,
+        ...(clickable
+          ? {
+              tabIndex: 0,
+              ...(link && getRowLinkLabel
+                ? {'aria-label': getRowLinkLabel(row.original)}
+                : {}),
+            }
+          : {}),
         sx: {
           '&>.MuiTableCell-root': {
             color: (theme) =>

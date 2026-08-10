@@ -108,6 +108,161 @@ function WidthConstrained(props: {children?: React.ReactNode}) {
 
 const debounceTime = 450
 
+/**
+ * Returns the active free-text values in a GUI query.
+ *
+ * Free-text filters are stored as Sets in the search context, but URL-loaded
+ * and test queries can also provide arrays or a scalar value.
+ */
+/**
+ * Normalizes a successful search response so an empty or incomplete response
+ * cannot leave the previous result page visible. The API normally supplies a
+ * total, but using the returned row count as a fallback keeps an empty
+ * response in the explicit no-results state.
+ */
+export function normalizeSearchResults(response: any): {
+  data: any[]
+  pagination: any
+} {
+  const result = response?.response?.response || {}
+  const data = Array.isArray(result.data) ? result.data : []
+  const pagination = result.pagination || {}
+
+  return {
+    data,
+    pagination: {
+      ...pagination,
+      total:
+        typeof pagination.total === 'number' ? pagination.total : data.length,
+    },
+  }
+}
+
+/**
+ * Appends a cursor page without showing the same entry more than once. Search
+ * responses should have unique entry IDs, but deduplicating here also protects
+ * the table when a backend page overlaps the previous page or a response is
+ * replayed after a cursor retry.
+ */
+export function appendUniqueSearchResults(
+  existing: any[] = [],
+  incoming: any[] = [],
+): any[] {
+  const result = [...existing]
+  const seenEntryIds = new Set(
+    existing
+      .map((row) => row?.entry_id)
+      .filter((entryId) => entryId !== undefined && entryId !== null)
+      .map((entryId) => String(entryId)),
+  )
+
+  for (const row of incoming) {
+    const entryId = row?.entry_id
+    if (entryId === undefined || entryId === null) {
+      result.push(row)
+      continue
+    }
+
+    const key = String(entryId)
+    if (!seenEntryIds.has(key)) {
+      seenEntryIds.add(key)
+      result.push(row)
+    }
+  }
+
+  return result
+}
+
+function getSearchErrorMessage(error: unknown): string {
+  const errorObject = error as any
+  const message =
+    (typeof error === 'string' && error) ||
+    (error instanceof Error && error.message) ||
+    errorObject?.message ||
+    errorObject?.response?.data?.message ||
+    errorObject?.response?.data?.detail ||
+    errorObject?.response?.statusText ||
+    errorObject?.statusText
+
+  if (
+    typeof message === 'string' &&
+    /unsupported|invalid\s+(?:free[- ]?text\s+)?query|query\s+syntax|syntax\s+error/i.test(
+      message,
+    )
+  ) {
+    return 'Unsupported query: free-text search is unavailable for this app.'
+  }
+
+  return typeof message === 'string' && message.trim()
+    ? message
+    : 'Search failed. Please try again.'
+}
+
+type HitsRequest = {
+  query: any
+  pagination: any
+  required: any
+}
+
+type HitsRequestBatch<T extends HitsRequest = HitsRequest> = {
+  query: any
+  pagination: any
+  required: any
+  requests: T[]
+}
+
+/**
+ * Groups independent hit requests that can be served by one API response.
+ * Include-only projections are merged by taking the union of their fields.
+ * Other projection styles are combined only when they are identical.
+ */
+export function createHitsRequestBatches<T extends HitsRequest>(
+  requests: T[],
+): HitsRequestBatch<T>[] {
+  const batches: HitsRequestBatch<T>[] = []
+
+  for (const request of requests) {
+    const include = request.required?.include
+    const isIncludeOnly = isArray(include) && !request.required?.exclude
+    const batch = batches.find((candidate) => {
+      if (
+        !isEqual(candidate.query, request.query) ||
+        !isEqual(candidate.pagination, request.pagination)
+      ) {
+        return false
+      }
+
+      const candidateInclude = candidate.required?.include
+      const candidateIsIncludeOnly =
+        isArray(candidateInclude) && !candidate.required?.exclude
+      return (
+        (isIncludeOnly && candidateIsIncludeOnly) ||
+        isEqual(candidate.required, request.required)
+      )
+    })
+
+    if (!batch) {
+      batches.push({
+        query: request.query,
+        pagination: request.pagination,
+        required: request.required,
+        requests: [request],
+      })
+      continue
+    }
+
+    batch.requests.push(request)
+    if (isIncludeOnly) {
+      batch.required = {
+        ...batch.required,
+        include: [...new Set([...batch.required.include, ...include])],
+      }
+    }
+  }
+
+  return batches
+}
+
 export interface SearchContextProps {
   initialFiltersLocked?: any
   initialColumns?: any[]
@@ -224,12 +379,42 @@ const SearchContextInner = React.memo(
     const updatedAggsMap = useRef<any>({})
     const apiQueue = useRef<any[]>([])
     const apiMap = useRef<any>({})
+    // Tracks the latest request that can update search results. Aggregation-only
+    // requests must not invalidate an in-flight hits response for the same
+    // query and pagination.
+    const latestResultsRequest = useRef(0)
+    const hitsRequests = useRef(
+      new Map<
+        symbol,
+        HitsRequest & {
+          active: boolean
+          receive: (results: any, error: any, update: any) => void
+        }
+      >(),
+    )
+    const hitsBatchTimer = useRef<ReturnType<typeof setTimeout>>()
     const updatedFilters = useRef<Set<any>>(new Set())
     const firstLoad = useRef(true)
     const disableUpdate = useRef(false)
     const indexFilters = useRef(0)
     const indexLocked = useRef(0)
     const contextID = useMemo(() => uuidv4(), [])
+
+    // Clean up batch timers and invalidate active requests when the search
+    // context unmounts to prevent async callbacks from firing on dead components.
+    useEffect(
+      () => () => {
+        if (hitsBatchTimer.current) {
+          clearTimeout(hitsBatchTimer.current)
+        }
+        for (const request of hitsRequests.current.values()) {
+          request.active = false
+        }
+        hitsRequests.current.clear()
+      },
+      [],
+    )
+
     const requiredWithColumns = useMemo(
       () =>
         mergeRequiredWithColumns(
@@ -546,7 +731,10 @@ const SearchContextInner = React.memo(
       useSetApiQuery,
       useApiData,
       useSetApiData,
+      useSearchError,
+      useSetSearchError,
       useResults,
+      useClearResults,
       useSetResults,
       useResultsUsed,
       useRequired,
@@ -576,10 +764,16 @@ const SearchContextInner = React.memo(
         default: null,
       })
 
+      const searchErrorState = atom<string | undefined>({
+        key: `searchError_${contextID}`,
+        default: undefined,
+      })
+
       const resultsState = atom<any>({
         key: `results_${contextID}`,
         default: {
           pagination: {},
+          loading: false,
         },
       })
 
@@ -1194,6 +1388,14 @@ const SearchContextInner = React.memo(
         return useRecoilValue(resultsState)
       }
 
+      const useClearResults = () => {
+        const setResults = useSetRecoilState(resultsState)
+        return useCallback(() => setResults({pagination: {}}), [setResults])
+      }
+
+      const useSearchError = () => useRecoilValue(searchErrorState)
+      const useSetSearchError = () => useSetRecoilState(searchErrorState)
+
       /**
        * Hook for modifying an aggregation request and fetching the latest values for
        * this aggregation.
@@ -1446,7 +1648,10 @@ const SearchContextInner = React.memo(
         useSetApiQuery: () => useSetRecoilState(apiQueryState),
         useApiData: () => useRecoilValue(apiDataState),
         useSetApiData: () => useSetRecoilState(apiDataState),
+        useSearchError: () => useRecoilValue(searchErrorState),
+        useSetSearchError: () => useSetRecoilState(searchErrorState),
         useResults,
+        useClearResults,
         useSetResults: () => useSetRecoilState(resultsState),
         useResultsUsed: () => useRecoilValue(resultsUsedState),
         useSetResultsUsed: () => useSetRecoilState(resultsUsedState),
@@ -1470,6 +1675,7 @@ const SearchContextInner = React.memo(
     ])
 
     const setResults = useSetResults()
+    const setSearchError = useSetSearchError()
     const setApiData = useSetApiData()
     const setApiQuery = useSetApiQuery()
     const filters = useFilterNames()
@@ -1496,6 +1702,7 @@ const SearchContextInner = React.memo(
       (prop: any) => {
         const {
           response,
+          error,
           timestamp,
           queryChanged,
           paginationChanged,
@@ -1503,42 +1710,60 @@ const SearchContextInner = React.memo(
           aggsToUpdate,
           callbackAgg,
           callbackHits,
+          global,
+          requestID,
         } = prop
-        const data = response.response
         const next = apiQueue.current[0]
         if (next !== timestamp) {
           apiMap.current[timestamp] = prop
           return
         }
-        // Update the aggregations if new aggregation data is received. The old
-        // aggregation data is preserved and new information is updated.
-        if (!isEmpty(data.aggregations)) {
-          const newAggs = convertAggAPIToGUI(
-            data.aggregations,
-            aggsToUpdate,
-            filtersData,
-          )
-          callbackAgg?.(newAggs, undefined, true)
-        } else {
+
+        const isObsolete =
+          global &&
+          (queryChanged || paginationChanged) &&
+          requestID !== latestResultsRequest.current
+
+        if (isObsolete) {
           callbackAgg?.(undefined, undefined, false)
-        }
-        // Update the query results if new data is received.
-        if (queryChanged || paginationChanged) {
-          paginationResponse.current = data.pagination
-          const newResults = {
-            response: response,
-            pagination: combinePagination(search.pagination, data.pagination),
-            setPagination: setPagination,
-          }
-          callbackHits?.(newResults, undefined, true, search)
-        } else {
           callbackHits?.(undefined, undefined, false, search)
+        } else if (error) {
+          callbackAgg?.(undefined, error, true)
+          callbackHits?.(undefined, error, true, search)
+        } else {
+          const data = response.response
+
+          // Update the aggregations if new aggregation data is received. The old
+          // aggregation data is preserved and new information is updated.
+          if (!isEmpty(data.aggregations)) {
+            const newAggs = convertAggAPIToGUI(
+              data.aggregations,
+              aggsToUpdate,
+              filtersData,
+            )
+            callbackAgg?.(newAggs, undefined, true)
+          } else {
+            callbackAgg?.(undefined, undefined, false)
+          }
+          // Update the query results if new data is received.
+          if (queryChanged || paginationChanged) {
+            paginationResponse.current = data.pagination
+            const newResults = {
+              response: response,
+              pagination: combinePagination(search.pagination, data.pagination),
+              setPagination: setPagination,
+            }
+            callbackHits?.(newResults, undefined, true, search)
+          } else {
+            callbackHits?.(undefined, undefined, false, search)
+          }
         }
         // Remove this query from queue and see if next can be resolved.
         apiQueue.current.shift()
         const nextTimestamp = apiQueue.current[0]
         const nextResolve = apiMap.current[nextTimestamp]
         if (nextResolve) {
+          delete apiMap.current[nextTimestamp]
           resolve(nextResolve)
         }
       },
@@ -1673,12 +1898,30 @@ const SearchContextInner = React.memo(
 
           // The list of updated filters are always reset.
           updatedFilters.current = new Set()
-          firstLoad.current = false
-          oldQuery.current = query
-          oldPagination.current = pagination
+          // An aggregation-only request made before a results consumer mounts
+          // must not make the first hits request look already satisfied.
+          if (resultsUsed) {
+            firstLoad.current = false
+            oldQuery.current = query
+            oldPagination.current = pagination
+          }
         }
 
         const timestamp = Date.now()
+        const requestID =
+          global && (queryChanged || paginationChanged)
+            ? ++latestResultsRequest.current
+            : undefined
+
+        // Keep the current rows visible while a cursor page is loading, but
+        // expose the in-flight state so the table can prevent a second request.
+        if (global && resultsUsed && paginationChanged) {
+          setResults((old: any) => ({
+            ...(old || {}),
+            loading: true,
+          }))
+        }
+
         apiQueue.current.push(timestamp)
         setApiQuery(search?.query)
         queryClient
@@ -1693,11 +1936,23 @@ const SearchContextInner = React.memo(
               aggsToUpdate,
               callbackAgg,
               callbackHits,
+              global,
+              requestID,
             })
           })
           .catch((error: any) => {
-            callbackAgg?.(undefined, error, true)
-            callbackHits?.(undefined, error, true, undefined)
+            resolve({
+              error,
+              timestamp,
+              queryChanged,
+              paginationChanged,
+              search,
+              aggsToUpdate,
+              callbackAgg,
+              callbackHits,
+              global,
+              requestID,
+            })
           })
       },
       [
@@ -1709,6 +1964,8 @@ const SearchContextInner = React.memo(
         resolve,
         queryModes,
         setApiQuery,
+        setResults,
+        setSearchError,
       ],
     )
 
@@ -1819,22 +2076,37 @@ const SearchContextInner = React.memo(
         (data: any, error: any, update: any) =>
           update && !error && updateAggsResponse(data),
         (results: any, error: any, update: any, search: any) => {
-          if (error || !update) return
+          if (!update) return
+          if (error) {
+            setSearchError(getSearchErrorMessage(error))
+            setResults({pagination: {}, loading: false})
+            return
+          }
+
+          setSearchError(undefined)
           setApiData(results.response)
-          const data = results.response.response
+          const normalized = normalizeSearchResults(results)
           const extend = search?.pagination?.page_after_value
           setResults((old: any) => {
             const newResults: any = old ? {...old} : {}
-            if (extend) {
-              newResults.data = [...newResults.data, ...data.data]
+            const duplicatePage =
+              !!extend && old?.pagination?.page_after_value === extend
+            if (extend && !duplicatePage) {
+              newResults.data = appendUniqueSearchResults(
+                newResults.data || [],
+                normalized.data,
+              )
+            } else if (extend) {
+              newResults.data = newResults.data || []
             } else {
-              newResults.data = data.data
+              newResults.data = normalized.data
             }
             newResults.pagination = combinePagination(
               search.pagination,
-              data.pagination,
+              normalized.pagination,
             )
             newResults.setPagination = setPagination
+            newResults.loading = false
             return newResults
           })
         },
@@ -1875,22 +2147,37 @@ const SearchContextInner = React.memo(
             (data: any, error: any, update: any) =>
               update && !error && updateAggsResponse(data),
             (results: any, error: any, update: any, search: any) => {
-              if (error || !update) return
+              if (!update) return
+              if (error) {
+                setSearchError(getSearchErrorMessage(error))
+                setResults({pagination: {}, loading: false})
+                return
+              }
+
+              setSearchError(undefined)
               setApiData(results.response)
-              const data = results.response.response
+              const normalized = normalizeSearchResults(results)
               const extend = search?.pagination?.page_after_value
               setResults((old: any) => {
                 const newResults: any = old ? {...old} : {}
-                if (extend) {
-                  newResults.data = [...newResults.data, ...data.data]
+                const duplicatePage =
+                  !!extend && old?.pagination?.page_after_value === extend
+                if (extend && !duplicatePage) {
+                  newResults.data = appendUniqueSearchResults(
+                    newResults.data || [],
+                    normalized.data,
+                  )
+                } else if (extend) {
+                  newResults.data = newResults.data || []
                 } else {
-                  newResults.data = data.data
+                  newResults.data = normalized.data
                 }
                 newResults.pagination = combinePagination(
                   search.pagination,
-                  data.pagination,
+                  normalized.pagination,
                 )
                 newResults.setPagination = setPagination
+                newResults.loading = false
                 return newResults
               })
             },
@@ -1970,35 +2257,80 @@ const SearchContextInner = React.memo(
       ) => {
         const [results, setResults] = useState<any>()
         const query = useQuery()
-        const apiCallDebounced = useMemo(
-          () => debounce(apiCall, debounceTime),
-          [],
-        )
+        // Unique request identifier for this hook instance, used as a key in the batch queue.
+        const requestID = useRef(Symbol(String(_id)))
 
         // Update hits when query, includes, excludes or pagination change.
+        // Whenever a change is detected, this registers/updates the request configuration,
+        // resets the debounce timer, and schedules a batch run. When the timer fires, all
+        // active requests are grouped into minimal batches, executed in parallel, and
+        // the results are distributed back via each request's receive callback.
         useEffect(() => {
-          apiCallDebounced(
+          const currentRequestID = requestID.current
+          const request = {
+            active: true,
             query,
-            {},
-            convertPaginationGUItoAPI(pagination, filtersData),
-            convertRequiredGUItoAPI(required, filtersData),
-            true,
-            true,
-            true,
-            false,
-            undefined,
-            (results: any, error: any, update: any) => {
-              if (!error && update) {
-                const data = results.response.response
-                if (update && !error) {
-                  setResults(data?.data)
+            pagination: convertPaginationGUItoAPI(pagination, filtersData),
+            required: convertRequiredGUItoAPI(required, filtersData),
+            receive: (results: any, error: any, update: any) => {
+              if (request.active) {
+                if (!error && update) {
+                  setResults(results.response.response?.data)
                 }
+                callback(results, error, update)
               }
-              callback(results, error, update)
             },
-            false,
-          )
-        }, [query, required, pagination, apiCallDebounced, callback])
+          }
+          hitsRequests.current.set(currentRequestID, request)
+
+          if (hitsBatchTimer.current) {
+            clearTimeout(hitsBatchTimer.current)
+          }
+          hitsBatchTimer.current = setTimeout(() => {
+            hitsBatchTimer.current = undefined
+            const pendingRequests = [...hitsRequests.current.values()].filter(
+              (request) => request.active,
+            )
+            hitsRequests.current.clear()
+
+            for (const batch of createHitsRequestBatches(pendingRequests)) {
+              apiCall(
+                batch.query,
+                {},
+                batch.pagination,
+                batch.required,
+                true,
+                true,
+                true,
+                false,
+                undefined,
+                (results: any, error: any, update: any) => {
+                  for (const request of batch.requests) {
+                    request.receive(results, error, update)
+                  }
+                },
+                false,
+              )
+            }
+          }, debounceTime)
+
+          // Clean up the request when the component unmounts or dependencies change.
+          // Deactivates and removes the request, and cancels the batch timer if no other active
+          // requests are pending.
+          return () => {
+            request.active = false
+            if (hitsRequests.current.get(currentRequestID) === request) {
+              hitsRequests.current.delete(currentRequestID)
+            }
+            const hasPendingRequests = [...hitsRequests.current.values()].some(
+              (pendingRequest) => pendingRequest.active,
+            )
+            if (!hasPendingRequests && hitsBatchTimer.current) {
+              clearTimeout(hitsBatchTimer.current)
+              hitsBatchTimer.current = undefined
+            }
+          }
+        }, [query, required, pagination, callback])
 
         return results
       }
@@ -2095,6 +2427,8 @@ const SearchContextInner = React.memo(
         useSetIsStatisticsEnabled,
         useApiData,
         useApiQuery,
+        useSearchError,
+        useSetSearchError,
         useQuery,
         useQueryModes,
         useSetPagination,
@@ -2122,6 +2456,7 @@ const SearchContextInner = React.memo(
         useResetWidgets,
         useQueryString,
         useResults,
+        useClearResults,
         useHits,
         useAgg,
         useSearchQuantityDefinition,
@@ -2166,10 +2501,13 @@ const SearchContextInner = React.memo(
       usePagination,
       useSetPagination,
       useResults,
+      useClearResults,
       useResultsUsed,
       useRequired,
       useApiQuery,
       useApiData,
+      useSearchError,
+      useSetSearchError,
       useAgg,
       useSearchQuantityDefinition,
       useParseQuery,
@@ -2184,6 +2522,7 @@ const SearchContextInner = React.memo(
       updateAggsResponse,
       setPagination,
       setResults,
+      setSearchError,
       setApiData,
       suggestionHistorySize,
       useSearchSuggestionsValue,
@@ -2641,10 +2980,16 @@ function convertAggAPIToGUI(
  */
 function convertPaginationGUItoAPI(pagination: any, filtersData: any): any {
   if (!pagination) return {}
+  const {
+    total: _total,
+    next_page_after_value: _nextPageAfterValue,
+    ...requestPagination
+  } = pagination
   return {
-    ...pagination,
+    ...requestPagination,
     order_by:
-      filtersData[pagination.order_by]?.requestQuantity || pagination.order_by,
+      filtersData[requestPagination.order_by]?.requestQuantity ||
+      requestPagination.order_by,
   }
 }
 

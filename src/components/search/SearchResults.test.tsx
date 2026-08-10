@@ -47,6 +47,7 @@ vi.mock('./SearchContext', async (importOriginal) => {
       useResults: vi.fn(() => ({
         data: [
           {
+            entry_id: 'entry-1',
             my_boolean: true,
             my_float: 1.2345678,
             my_float_array: [1.2345, 2.3456],
@@ -257,6 +258,30 @@ describe('test search columns', () => {
       }
     },
   )
+
+  test('exposes a keyboard-accessible entry navigation target for each result', () => {
+    const queryClient = new QueryClient()
+    render(
+      <QueryClientProvider client={queryClient}>
+        <Provider>
+          <UnitProvider>
+            <SearchContext
+              id='entries'
+              initialSearchQuantities={initialSearchQuantities}
+              initialColumns={[{search_quantity: 'my_boolean', selected: true}]}
+            >
+              <SearchResults />
+            </SearchContext>
+          </UnitProvider>
+        </Provider>
+      </QueryClientProvider>,
+    )
+
+    const entryRow = screen.getByRole('row', {
+      name: 'Open entry entry-1',
+    })
+    expect(entryRow).toHaveAttribute('tabindex', '0')
+  })
 })
 
 describe('test row actions', () => {

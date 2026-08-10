@@ -23,6 +23,7 @@ import Text from '../values/primitives/Text'
 import ActionNorth from './ActionNorth'
 import ActionURL from './ActionURL'
 import {useSearchContext} from './SearchContext'
+import {getSearchResultRowLink} from './searchResultNavigation'
 
 type ColumnDefinition = Column & {
   sortable?: boolean
@@ -68,8 +69,10 @@ type SearchContextType = {
     data: EntryResponse[]
     pagination: Pagination
     setPagination: (pagination: Pagination) => void
+    loading?: boolean
   }
   useApiQuery: () => Record<string, unknown>
+  useSearchError: () => string | undefined
 }
 
 export type SearchResultsProps = {
@@ -92,10 +95,11 @@ export const SearchResults = React.memo<SearchResultsProps>(
   }) => {
     'use no memo'
 
-    const {columns, rows, useResults, useApiQuery} =
+    const {columns, rows, useResults, useApiQuery, useSearchError} =
       useSearchContext() as SearchContextType
-    const {data, pagination, setPagination} = useResults()
+    const {data, pagination, setPagination, loading = false} = useResults()
     const apiQuery = useApiQuery()
+    const searchError = useSearchError()
     const [selected, setSelected] = useState<Set<string> | 'all'>(new Set())
 
     const columnVisibility = useMemo(
@@ -127,7 +131,7 @@ export const SearchResults = React.memo<SearchResultsProps>(
     }, [selected, apiQuery])
 
     const getRowLink = useCallback(
-      (row: EntryResponse) => ({to: row.entry_id}),
+      (row: EntryResponse) => getSearchResultRowLink(row.entry_id),
       [],
     )
 
@@ -138,9 +142,16 @@ export const SearchResults = React.memo<SearchResultsProps>(
 
     const handlePaginationChange = useCallback(
       (update: Partial<Pagination>) => {
+        const requestedCursor = update.page_after_value
+        if (
+          requestedCursor !== undefined &&
+          (loading || requestedCursor === pagination.page_after_value)
+        ) {
+          return
+        }
         setPagination({...pagination, ...update})
       },
-      [setPagination, pagination],
+      [setPagination, pagination, loading],
     )
 
     const handleSelectionChange = useCallback(
@@ -278,6 +289,16 @@ export const SearchResults = React.memo<SearchResultsProps>(
       )
     }
 
+    if (searchError) {
+      return (
+        <Paper data-testid={testID} sx={{p: 3}}>
+          <Alert severity='error' data-testid='search-error'>
+            {searchError}
+          </Alert>
+        </Paper>
+      )
+    }
+
     if (pagination?.total === 0) {
       return (
         <Paper data-testid={testID} sx={{p: 3, textAlign: 'center'}}>
@@ -304,11 +325,13 @@ export const SearchResults = React.memo<SearchResultsProps>(
           columns={tableColumns}
           data={data || []}
           pagination={pagination}
+          paginationLoading={loading}
           onPaginationChange={handlePaginationChange}
           onSelectedChange={handleSelectionChange}
           paginationType='page'
           paginationAPIType='cursor'
           getRowLink={getRowLink}
+          getRowLinkLabel={(row) => `Open entry ${row.entry_id}`}
           getRowId={(row) => row.entry_id as string}
           entityLabel={title || 'result'}
           stackedToolbarContent={false}

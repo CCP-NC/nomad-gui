@@ -9,9 +9,80 @@ import {DType} from '../../legacy/utils'
 import UnitProvider from '../units/UnitProvider'
 import {
   SearchContext,
+  createHitsRequestBatches,
   mergeRequiredWithColumns,
   useSearchContext,
 } from './SearchContext'
+
+describe('createHitsRequestBatches', () => {
+  const query = {elements: ['C']}
+  const pagination = {page_size: 1000, order: 'asc'}
+
+  it('combines compatible requests and unions their included fields', () => {
+    const first = {
+      query,
+      pagination,
+      required: {include: ['entry_id', 'x', 'y', 'color_a']},
+    }
+    const second = {
+      query: {...query},
+      pagination: {...pagination},
+      required: {include: ['entry_id', 'x', 'y', 'color_b']},
+    }
+
+    expect(createHitsRequestBatches([first, second])).toEqual([
+      {
+        query,
+        pagination,
+        required: {
+          include: ['entry_id', 'x', 'y', 'color_a', 'color_b'],
+        },
+        requests: [first, second],
+      },
+    ])
+  })
+
+  it('keeps requests with different pagination separate', () => {
+    const requests = [
+      {
+        query,
+        pagination,
+        required: {include: ['entry_id', 'x']},
+      },
+      {
+        query,
+        pagination: {...pagination, page_size: 100},
+        required: {include: ['entry_id', 'y']},
+      },
+    ]
+
+    expect(createHitsRequestBatches(requests)).toHaveLength(2)
+  })
+
+  it('only combines non-include projections when they are identical', () => {
+    const requests = [
+      {
+        query,
+        pagination,
+        required: {exclude: ['files']},
+      },
+      {
+        query,
+        pagination,
+        required: {exclude: ['files']},
+      },
+      {
+        query,
+        pagination,
+        required: {exclude: ['sections']},
+      },
+    ]
+
+    expect(
+      createHitsRequestBatches(requests).map((batch) => batch.requests.length),
+    ).toEqual([2, 1])
+  })
+})
 
 describe('mergeRequiredWithColumns', () => {
   it('creates a minimal include projection from configured columns', () => {
