@@ -284,14 +284,18 @@ export function useOwnership(
         `${base}/${request.transfer_id}/cancel?resource_type=${resourceType}`,
       ) as Promise<OwnershipTransferActionResponse>
     },
-    onSuccess: async (_, request) => {
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.ownership.transfers.all,
-      })
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: queryKeys.ownership.transferStateByResource(
           resourceType,
           resourceId,
+        ),
+      })
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.ownership.transferStateByResourceDirection(
+          resourceType,
+          resourceId,
+          'incoming',
         ),
       })
 
@@ -303,25 +307,8 @@ export function useOwnership(
       } else {
         queryClient.invalidateQueries({queryKey: queryKeys.group(resourceId)})
         queryClient.invalidateQueries({queryKey: queryKeys.groups.all})
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.ownership.transferStateByResourceDirection(
-            'group',
-            resourceId,
-            'incoming',
-          ),
-        })
       }
 
-      if (
-        request.action === 'transfer' ||
-        request.action === 'accept' ||
-        request.action === 'refuse' ||
-        request.action === 'cancel'
-      ) {
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.ownership.requests,
-        })
-      }
     },
   })
 }

@@ -19,8 +19,8 @@ import {
 } from '../../models/groupTypes'
 import {Route as groupRoute} from '../../routes/groups/$groupId'
 import GroupEditor from './GroupEditor'
-import OwnershipActionButton from './OwnershipActionButton'
-import TransferOwnershipButton from './TransferOwnershipButton'
+import OwnershipActionButton from './GroupOwnershipActionButton'
+import TransferOwnershipButton from './GroupTransferOwnershipButton'
 
 export default function GroupPage() {
   const api = useApi()

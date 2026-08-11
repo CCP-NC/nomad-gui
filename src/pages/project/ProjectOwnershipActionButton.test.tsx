@@ -5,7 +5,7 @@ import {beforeEach, describe, expect, it, vi} from 'vitest'
 import {useOwnership} from '../../api/mutations'
 import {useSnackbar} from '../../components/snackbar/useSnackbar'
 import {render} from '../../utils/test.helper'
-import ProjectOwnershipActionButton from './OwnershipActionButton'
+import ProjectOwnershipActionButton from './ProjectOwnershipActionButton'
 
 const mockMutate = vi.fn()
 const mockShowSnackbar = vi.fn()

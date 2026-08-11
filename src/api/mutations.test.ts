@@ -1028,16 +1028,10 @@ describe('useOwnership', () => {
         undefined as never,
       )
 
-      const expectedInvalidationCount = resource.resourceType === 'group' ? 6 : 5
+      const expectedInvalidationCount = 4
       expect(mockInvalidateQueries).toHaveBeenCalledTimes(
         expectedInvalidationCount,
       )
-      expect(mockInvalidateQueries).toHaveBeenCalledWith({
-        queryKey: queryKeys.ownership.transfers.all,
-      })
-      expect(mockInvalidateQueries).toHaveBeenCalledWith({
-        queryKey: queryKeys.ownership.requests,
-      })
       expect(mockInvalidateQueries).toHaveBeenCalledWith({
         queryKey: resource.resourceKey,
       })
@@ -1051,15 +1045,13 @@ describe('useOwnership', () => {
         ),
       })
 
-      if (resource.resourceType === 'group') {
-        expect(mockInvalidateQueries).toHaveBeenCalledWith({
-          queryKey: queryKeys.ownership.transferStateByResourceDirection(
-            'group',
-            resource.resourceId,
-            'incoming',
-          ),
-        })
-      }
+      expect(mockInvalidateQueries).toHaveBeenCalledWith({
+        queryKey: queryKeys.ownership.transferStateByResourceDirection(
+          resource.resourceType,
+          resource.resourceId,
+          'incoming',
+        ),
+      })
     })
   })
 })

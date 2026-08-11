@@ -404,39 +404,6 @@ export function getProjectOptions(
   })
 }
 
-export type OwnershipRequest = {
-  transfer_id: string
-  resource_type: 'upload' | 'group'
-  resource_id: string
-  resource_name?: string
-  // Backward-compatible aliases used by existing project-specific callers.
-  upload_id?: string
-  upload_name?: string
-  group_id?: string
-  group_name?: string
-  requested_by_user_id: string
-  requested_at: string
-}
-
-export type OwnershipNotification = {
-  resource_type: 'upload' | 'group'
-  resource_id: string
-  resource_name?: string
-  // Backward-compatible aliases used by existing project-specific callers.
-  upload_id?: string
-  upload_name?: string
-  group_id?: string
-  group_name?: string
-  event: 'refused' | string
-  actor_user_id: string
-  created_at: string
-}
-
-export type OwnershipNotificationsResponse = {
-  requests: OwnershipRequest[]
-  notifications: OwnershipNotification[]
-}
-
 export type OwnershipTransferState = {
   pending: boolean
   transfer_id?: string
@@ -444,159 +411,32 @@ export type OwnershipTransferState = {
   source_user_id?: string
 }
 
-export type OwnershipTransfersQueryParams = {
-  direction?: 'incoming' | 'outgoing' | 'all'
-  resource_id?: string
-  state?: string
-  resource_type?: 'upload' | 'group'
-}
-
-function buildOwnershipTransfersPath(
-  params: OwnershipTransfersQueryParams = {},
-) {
-  const searchParams = new URLSearchParams()
-  if (params.direction) {
-    searchParams.set('direction', params.direction)
-  }
-  if (params.resource_id) {
-    searchParams.set('resource_id', params.resource_id)
-  }
-  if (params.state) {
-    searchParams.set('state', params.state)
-  }
-  searchParams.set('resource_type', params.resource_type ?? 'upload')
-
-  const query = searchParams.toString()
-  return `/ownership-transfers${query ? `?${query}` : ''}`
-}
-
-export function getOwnershipTransfersQuery(
+export function getOwnershipTransferStateOptions(
   api: Api,
-  params: OwnershipTransfersQueryParams = {},
+  resourceType: 'upload' | 'group',
+  resourceId: string,
+  direction: 'incoming' | 'outgoing',
 ) {
+  const isIncoming = direction === 'incoming'
+
   return {
-    queryKey: queryKeys.ownership.transfers.list(params),
-    staleTime: shortStaleTime,
-    queryFn: () =>
-      api.get<OwnershipTransferResponse>(buildOwnershipTransfersPath(params)),
-  }
-}
-
-export function getProjectOwnershipRequestsOptions(api: Api) {
-  return {
-    queryKey: queryKeys.ownership.requests,
-    staleTime: shortStaleTime,
-    queryFn: async () => {
-      const [
-        incomingUploadData,
-        outgoingUploadRefusedData,
-        incomingGroupData,
-        outgoingGroupRefusedData,
-      ] = await Promise.all([
-        api.get<OwnershipTransferResponse>(
-          buildOwnershipTransfersPath({
-            direction: 'incoming',
-            state: 'pending',
-            resource_type: 'upload',
-          }),
-        ),
-        api.get<OwnershipTransferResponse>(
-          buildOwnershipTransfersPath({
-            direction: 'outgoing',
-            state: 'refused',
-            resource_type: 'upload',
-          }),
-        ),
-        api.get<OwnershipTransferResponse>(
-          buildOwnershipTransfersPath({
-            direction: 'incoming',
-            state: 'pending',
-            resource_type: 'group',
-          }),
-        ),
-        api.get<OwnershipTransferResponse>(
-          buildOwnershipTransfersPath({
-            direction: 'outgoing',
-            state: 'refused',
-            resource_type: 'group',
-          }),
-        ),
-      ])
-
-      const requests: OwnershipRequest[] = []
-      const notifications: OwnershipNotification[] = []
-
-      for (const transfer of incomingUploadData.transfers ?? []) {
-        requests.push({
-          transfer_id: transfer.transfer_id,
-          resource_type: 'upload',
-          resource_id: transfer.resource_id,
-          resource_name: transfer.resource_name,
-          upload_id: transfer.resource_id,
-          upload_name: transfer.resource_name,
-          requested_by_user_id: transfer.source_user_id,
-          requested_at: transfer.requested_at,
-        })
-      }
-
-      for (const transfer of incomingGroupData.transfers ?? []) {
-        requests.push({
-          transfer_id: transfer.transfer_id,
-          resource_type: 'group',
-          resource_id: transfer.resource_id,
-          resource_name: transfer.resource_name,
-          group_id: transfer.resource_id,
-          group_name: transfer.resource_name,
-          requested_by_user_id: transfer.source_user_id,
-          requested_at: transfer.requested_at,
-        })
-      }
-
-      for (const transfer of outgoingUploadRefusedData.transfers ?? []) {
-        notifications.push({
-          resource_type: 'upload',
-          resource_id: transfer.resource_id,
-          resource_name: transfer.resource_name,
-          upload_id: transfer.resource_id,
-          upload_name: transfer.resource_name,
-          event: 'refused',
-          actor_user_id: transfer.actor_user_id || transfer.target_user_id,
-          created_at: transfer.updated_at,
-        })
-      }
-
-      for (const transfer of outgoingGroupRefusedData.transfers ?? []) {
-        notifications.push({
-          resource_type: 'group',
-          resource_id: transfer.resource_id,
-          resource_name: transfer.resource_name,
-          group_id: transfer.resource_id,
-          group_name: transfer.resource_name,
-          event: 'refused',
-          actor_user_id: transfer.actor_user_id || transfer.target_user_id,
-          created_at: transfer.updated_at,
-        })
-      }
-
-      return {requests, notifications}
-    },
-  }
-}
-
-export function getProjectOwnershipTransferStateOptions(
-  api: Api,
-  projectId: string,
-) {
-  return {
-    queryKey: queryKeys.ownership.transferStateByResource('upload', projectId),
+    queryKey: isIncoming
+      ? queryKeys.ownership.transferStateByResourceDirection(
+          resourceType,
+          resourceId,
+          direction,
+        )
+      : queryKeys.ownership.transferStateByResource(resourceType, resourceId),
     staleTime: shortStaleTime,
     queryFn: async (): Promise<OwnershipTransferState> => {
+      const params = new URLSearchParams({
+        direction,
+        resource_id: resourceId,
+        state: 'pending',
+        resource_type: resourceType,
+      })
       const data = await api.get<OwnershipTransferResponse>(
-        buildOwnershipTransfersPath({
-          direction: 'outgoing',
-          resource_id: projectId,
-          state: 'pending',
-        }),
+        `/ownership-transfers?${params.toString()}`,
       )
 
       const transfer = data.transfers?.[0]
@@ -608,73 +448,7 @@ export function getProjectOwnershipTransferStateOptions(
         pending: true,
         transfer_id: transfer.transfer_id,
         target_user_id: transfer.target_user_id,
-      }
-    },
-  }
-}
-
-export function getGroupOwnershipTransferStateOptions(
-  api: Api,
-  groupId: string,
-) {
-  return {
-    queryKey: queryKeys.ownership.transferStateByResource('group', groupId),
-    staleTime: shortStaleTime,
-    queryFn: async (): Promise<OwnershipTransferState> => {
-      const data = await api.get<OwnershipTransferResponse>(
-        buildOwnershipTransfersPath({
-          direction: 'outgoing',
-          resource_id: groupId,
-          state: 'pending',
-          resource_type: 'group',
-        }),
-      )
-
-      const transfer = data.transfers?.[0]
-      if (!transfer) {
-        return {pending: false}
-      }
-
-      return {
-        pending: true,
-        transfer_id: transfer.transfer_id,
-        target_user_id: transfer.target_user_id,
-      }
-    },
-  }
-}
-
-export function getIncomingGroupOwnershipTransferStateOptions(
-  api: Api,
-  groupId: string,
-) {
-  return {
-    queryKey: queryKeys.ownership.transferStateByResourceDirection(
-      'group',
-      groupId,
-      'incoming',
-    ),
-    staleTime: shortStaleTime,
-    queryFn: async (): Promise<OwnershipTransferState> => {
-      const data = await api.get<OwnershipTransferResponse>(
-        buildOwnershipTransfersPath({
-          direction: 'incoming',
-          resource_id: groupId,
-          state: 'pending',
-          resource_type: 'group',
-        }),
-      )
-
-      const transfer = data.transfers?.[0]
-      if (!transfer) {
-        return {pending: false}
-      }
-
-      return {
-        pending: true,
-        transfer_id: transfer.transfer_id,
-        target_user_id: transfer.target_user_id,
-        source_user_id: transfer.source_user_id,
+        ...(isIncoming && {source_user_id: transfer.source_user_id}),
       }
     },
   }

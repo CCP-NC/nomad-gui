@@ -6,7 +6,7 @@ import {KeyboardEvent, useEffect, useRef, useState} from 'react'
 import {useProjectNameEdit} from '../../api/mutations'
 import {
   getProjectOptions,
-  getProjectOwnershipRequestsOptions,
+  getOwnershipTransferStateOptions,
 } from '../../api/queries'
 import {queryKeys} from '../../api/queryKeys'
 import useApi from '../../api/useApi'
@@ -36,7 +36,7 @@ import {useUserGroups} from '../../hooks/useUserGroups'
 import {UploadResponse} from '../../models/graphResponseModels'
 import {Route as projectRoute} from '../../routes/projects/$projectId'
 import {getPermissions} from '../../utils/permissions'
-import OwnershipActionButton from './OwnershipActionButton'
+import OwnershipActionButton from './ProjectOwnershipActionButton'
 
 export default function ProjectPage() {
   const api = useApi()
@@ -82,14 +82,11 @@ export default function ProjectPage() {
   } = data
   const isOwner =
     !!user?.profile?.sub && user.profile.sub === data.main_author?.user_id
-  const {data: ownershipRequests} = useQuery({
-    ...getProjectOwnershipRequestsOptions(api!),
+  const {data: incomingTransferState} = useQuery({
+    ...getOwnershipTransferStateOptions(api!, 'upload', projectId, 'incoming'),
     enabled: Boolean(api) && !isOwner,
   })
-  const pendingOwnershipRequest = ownershipRequests?.requests?.find(
-    (request) => request.upload_id === projectId,
-  )
-  const hasPendingOwnershipRequest = pendingOwnershipRequest !== undefined
+  const hasPendingOwnershipRequest = incomingTransferState?.pending === true
 
   const basePath = `/projects/${projectId}`
   const filesPath = `${basePath}/files`
@@ -315,8 +312,8 @@ export default function ProjectPage() {
     !isOwner && hasPendingOwnershipRequest ? (
       <OwnershipActionButton
         project={data}
-        transferId={pendingOwnershipRequest?.transfer_id}
-        sourceUserId={pendingOwnershipRequest?.requested_by_user_id}
+        transferId={incomingTransferState?.transfer_id}
+        sourceUserId={incomingTransferState?.source_user_id}
       />
     ) : null
 

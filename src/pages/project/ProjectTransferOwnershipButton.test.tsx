@@ -5,14 +5,14 @@ import {beforeEach, describe, expect, it, vi} from 'vitest'
 
 import {useOwnership} from '../../api/mutations'
 import {
-  getProjectOwnershipTransferStateOptions,
+  getOwnershipTransferStateOptions,
   getUserOptions,
 } from '../../api/queries'
 import {queryKeys} from '../../api/queryKeys'
 import useApi from '../../api/useApi'
 import {useSnackbar} from '../../components/snackbar/useSnackbar'
 import {render} from '../../utils/test.helper'
-import TransferOwnershipButton from './TransferOwnershipButton'
+import TransferOwnershipButton from './ProjectTransferOwnershipButton'
 
 vi.mock('@tanstack/react-query', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@tanstack/react-query')>()
@@ -29,7 +29,7 @@ vi.mock('../../api/mutations', () => ({
 
 vi.mock('../../api/queries', () => ({
   getUserOptions: vi.fn(),
-  getProjectOwnershipTransferStateOptions: vi.fn(),
+  getOwnershipTransferStateOptions: vi.fn(),
 }))
 
 vi.mock('../../api/useApi', () => ({
@@ -94,7 +94,7 @@ describe('TransferOwnershipButton', () => {
     vi.clearAllMocks()
 
     vi.mocked(useApi).mockReturnValue({} as ReturnType<typeof useApi>)
-    vi.mocked(getProjectOwnershipTransferStateOptions).mockReturnValue({
+    vi.mocked(getOwnershipTransferStateOptions).mockReturnValue({
       queryKey: queryKeys.ownership.transferStateByResource('upload', 'upload-1'),
       staleTime: 0,
       queryFn: async () => ({pending: false}),

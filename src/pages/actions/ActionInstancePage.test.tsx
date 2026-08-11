@@ -35,10 +35,6 @@ vi.mock('../../api/queries', () => ({
     queryKey: ['action-instance', 'instance-1'],
     queryFn: vi.fn(),
   }),
-  getProjectOwnershipRequestsOptions: () => ({
-    queryKey: ['ownership', 'requests'],
-    queryFn: vi.fn(),
-  }),
 }))
 
 vi.mock('../../routes/actions/$instanceId', () => ({

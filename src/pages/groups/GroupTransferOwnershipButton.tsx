@@ -2,31 +2,40 @@ import {useQuery} from '@tanstack/react-query'
 
 import {useOwnership} from '../../api/mutations'
 import {
-  getProjectOwnershipTransferStateOptions,
+  getOwnershipTransferStateOptions,
   getUserOptions,
 } from '../../api/queries'
 import useApi from '../../api/useApi'
 import TransferOwnershipButton from '../../components/ownership/TransferOwnershipButton'
 import {useTransferOwnershipController} from '../../components/ownership/useTransferOwnershipController'
 import {useSnackbar} from '../../components/snackbar/useSnackbar'
-import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
+import useAuth from '../../hooks/useAuth'
+import {GraphUserGroupResponse} from '../../models/groupTypes'
 
-type ProjectTransferOwnershipButtonProps = {
-  project: ProjectResponse
+type GroupTransferOwnershipButtonProps = {
+  group: GraphUserGroupResponse
 }
 
-export function ProjectTransferOwnershipButton({
-  project,
-}: ProjectTransferOwnershipButtonProps) {
+export default function GroupTransferOwnershipButton({
+  group,
+}: GroupTransferOwnershipButtonProps) {
   const api = useApi()
+  const {user} = useAuth()
+  const member = group.members_info?.find((m) => m.user_id == user?.profile.sub)
+  const owner = member?.role === 'owner'
   const {showError, showSnackbar} = useSnackbar()
 
-  const projectId = project.upload_id as string
+  const {mutate, isPending} = useOwnership('group', group.group_id as string)
+
   const {data: transferState, isLoading: isTransferStateLoading} = useQuery({
-    ...getProjectOwnershipTransferStateOptions(api!, projectId),
-    enabled: Boolean(api),
+    ...getOwnershipTransferStateOptions(
+      api!,
+      'group',
+      group.group_id as string,
+      'outgoing',
+    ),
+    enabled: Boolean(api) && owner,
   })
-  const {mutate, isPending} = useOwnership('upload', projectId)
   const {data: pendingTargetUser} = useQuery({
     ...getUserOptions(api!, transferState?.target_user_id as string),
     enabled: Boolean(api) && Boolean(transferState?.target_user_id),
@@ -48,9 +57,14 @@ export function ProjectTransferOwnershipButton({
     isPending,
     hasPendingTransfer,
     transferId: transferState?.transfer_id,
+    canManageTransfer: owner,
     showSnackbar,
     showError,
   })
+
+  if (!owner) {
+    return null
+  }
 
   return (
     <TransferOwnershipButton
@@ -59,8 +73,8 @@ export function ProjectTransferOwnershipButton({
       onClose={handleClose}
       isTransferStateLoading={isTransferStateLoading}
       hasPendingTransfer={hasPendingTransfer}
-      resourceType='project'
-      resourceName={project.upload_name || projectId}
+      resourceType='group'
+      resourceName={group.group_name || (group.group_id as string)}
       targetUser={targetUser}
       onUserSelected={handleUserSelected}
       submitError={submitError}
@@ -73,5 +87,3 @@ export function ProjectTransferOwnershipButton({
     />
   )
 }
-
-export default ProjectTransferOwnershipButton

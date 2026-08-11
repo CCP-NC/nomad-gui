@@ -2,7 +2,7 @@ import {useQuery} from '@tanstack/react-query'
 
 import {useOwnership} from '../../api/mutations'
 import {
-  getIncomingGroupOwnershipTransferStateOptions,
+  getOwnershipTransferStateOptions,
   getUserOptions,
 } from '../../api/queries'
 import useApi from '../../api/useApi'
@@ -26,7 +26,7 @@ export default function GroupOwnershipActionButton({
     data: incomingTransferState,
     isLoading: isIncomingTransferStateLoading,
   } = useQuery({
-    ...getIncomingGroupOwnershipTransferStateOptions(api!, groupId),
+    ...getOwnershipTransferStateOptions(api!, 'group', groupId, 'incoming'),
     enabled: Boolean(api),
   })
   const {data: pendingSourceUser} = useQuery({

@@ -28,7 +28,7 @@ import PublishProjectCard from '../../../components/projectSettings/PublishProje
 import {useSnackbar} from '../../../components/snackbar/useSnackbar'
 import config from '../../../config'
 import {Route as projectRoute} from '../../../routes/projects/$projectId'
-import TransferOwnershipButton from '../TransferOwnershipButton'
+import TransferOwnershipButton from '../ProjectTransferOwnershipButton'
 import TransferProjectButton from '../transfer/TransferProjectButton'
 
 export default function ProjectInfoSubpage() {

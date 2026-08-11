@@ -1,11 +1,7 @@
 import type {ProjectsSearch} from '../routes/projects'
 import type {ProjectFilesSearch} from '../routes/projects/$projectId/files/$'
 import type {RequestBody} from './ApiContext'
-import type {
-  GroupsQuery,
-  OwnershipTransfersQueryParams,
-  PersonalAccessTokensSearch,
-} from './queries'
+import type {GroupsQuery, PersonalAccessTokensSearch} from './queries'
 
 /**
  * Centralized registry of TanStack Query keys.
@@ -95,12 +91,6 @@ export const queryKeys = {
   // it exposes both the prefix accessor and the params-specific full key.
   ownership: {
     all: ['ownership'] as const,
-    transfers: {
-      all: ['ownership', 'transfers'] as const,
-      list: (params: OwnershipTransfersQueryParams) =>
-        ['ownership', 'transfers', params] as const,
-    },
-    requests: ['ownership', 'requests'] as const,
     transferStateByResource: (
       resourceType: 'upload' | 'group',
       resourceId: string,
