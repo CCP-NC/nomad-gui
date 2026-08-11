@@ -13,8 +13,10 @@ import {
   getActionsOptions,
   getDefaultAppOptions,
   getEntryWithServerLayoutOptions,
+  getGroupsByIdsOptions,
   getNorthToolsOptions,
   getPersonalAccessTokensOptions,
+  getProjectEntryTypeCountOptions,
   getProjectOptions,
   getProjectsOptions,
   getSearchEntriesOptions,
@@ -414,6 +416,54 @@ describe('getProjectOptions', () => {
       published: true,
       doi: null,
     })
+  })
+
+  it('counts unique entry types for a project through a terms aggregation', async () => {
+    const api = {
+      query: vi.fn().mockResolvedValue({
+        aggregations: {
+          entry_types: {
+            terms: {
+              data: [
+                {value: 'Type A', count: 2},
+                {value: 'Type B', count: 1},
+              ],
+            },
+          },
+        },
+      }),
+    }
+    const query = getProjectEntryTypeCountOptions(api as never, 'projectId')
+
+    const count = await query.queryFn!(undefined as never)
+    const request = api.query.mock.calls[0][0]
+
+    expect(request.query).toEqual({upload_id: ['projectId']})
+    expect(request.aggregations.entry_types.terms).toEqual({
+      quantity: 'entry_type',
+      size: 10000,
+    })
+    expect(count).toBe(2)
+  })
+})
+
+describe('getGroupsByIdsOptions', () => {
+  it('fetches the requested groups by ID', async () => {
+    const groups = [
+      {group_id: 'group-1', group_name: 'Group One'},
+      {group_id: 'group 2', group_name: 'Group Two'},
+    ]
+    const api = {
+      groups: vi.fn().mockResolvedValue({data: groups}),
+    }
+    const query = getGroupsByIdsOptions(api as never, ['group-1', 'group 2'])
+
+    const result = await query.queryFn!(undefined as never)
+
+    expect(api.groups).toHaveBeenCalledWith(
+      'groups?group_id=group-1&group_id=group%202',
+    )
+    expect(result).toEqual(groups)
   })
 })
 

@@ -46,6 +46,9 @@ export const queryKeys = {
   },
   project: {
     detail: (projectId: string) => ['project', projectId] as const,
+    entryTypeCount: (projectId: string) =>
+      ['project', projectId, 'entry-type-count'] as const,
+    readme: (projectId: string) => ['project', projectId, 'readme'] as const,
     files: (projectId: string) => ['project', projectId, 'files'] as const,
     filesPath: (projectId: string, path: string) =>
       ['project', projectId, 'files', path] as const,
@@ -70,6 +73,7 @@ export const queryKeys = {
   groups: {
     all: ['groups'] as const,
     list: (search: GroupsQuery) => ['groups', search] as const,
+    byIds: (groupIds: string[]) => ['groups', 'by-ids', groupIds] as const,
   },
   group: (groupId: string) => ['group', groupId] as const,
 

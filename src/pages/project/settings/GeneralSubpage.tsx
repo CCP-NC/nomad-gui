@@ -48,11 +48,13 @@ export default function ProjectInfoSubpage() {
   } = data
   const isVisibleForAll = viewer_groups?.includes('all') ?? false
   const [projectName, setProjectName] = useState(originalProjectName)
+  const [description, setDescription] = useState(data.description || '')
 
   const handleSaveSettings = async () => {
     const edit: Record<string, unknown> = {
       metadata: {
         upload_name: projectName,
+        description,
       },
     }
     try {
@@ -97,9 +99,10 @@ export default function ProjectInfoSubpage() {
         onProjectNameChange={(updatedProjectName) =>
           setProjectName(updatedProjectName)
         }
+        onDescriptionChange={setDescription}
         owner={main_author?.name || ''}
         projectId={projectId || ''}
-        description={data.description || ''}
+        description={description}
       />
 
       <PageActions title='Publish' icon={<PublishIcon color='primary' />} />

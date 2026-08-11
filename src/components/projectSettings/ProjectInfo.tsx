@@ -11,6 +11,7 @@ type ProjectInfoCardProps = {
   projectId: string
   projectName: string
   onProjectNameChange: (name: string) => void
+  onDescriptionChange: (description: string) => void
   description?: string
 }
 
@@ -19,6 +20,7 @@ export default function ProjectInfo({
   projectId,
   projectName,
   onProjectNameChange,
+  onDescriptionChange,
   description,
 }: ProjectInfoCardProps) {
   const handleNameChange = useCallback(
@@ -26,6 +28,12 @@ export default function ProjectInfo({
       onProjectNameChange(event.target.value)
     },
     [onProjectNameChange],
+  )
+  const handleDescriptionChange = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      onDescriptionChange(event.target.value)
+    },
+    [onDescriptionChange],
   )
 
   return (
@@ -44,9 +52,15 @@ export default function ProjectInfo({
           </Box>
 
           <Box>
-            <Value value={description} label='Description'>
-              <Text />
-            </Value>
+            <TextField
+              label='Description'
+              fullWidth
+              multiline
+              minRows={5}
+              maxRows={10}
+              value={description || ''}
+              onChange={handleDescriptionChange}
+            />
           </Box>
 
           <Box>

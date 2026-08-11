@@ -1,4 +1,4 @@
-import {Button, MenuItem, Tooltip} from '@mui/material'
+import {Box, Button, MenuItem, Tooltip} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 
 import {getProjectFilesOptions, getProjectOptions} from '../../api/queries'
@@ -18,8 +18,9 @@ import useAuth from '../../hooks/useAuth'
 import {useUserGroups} from '../../hooks/useUserGroups'
 import {Route as projectRoute} from '../../routes/projects/$projectId'
 import {getPermissions} from '../../utils/permissions'
+import ProejctReadmePanel from './ProejctReadmePanel'
+import ProjectDetailsPanel from './ProjectDetailsPanel'
 import ProjectFileUploadButton from './ProjectFileUploadButton'
-import {ProjectFilePreview} from './ProjectFiles'
 import ProjectFilesDownload from './ProjectFilesDownload'
 import ProjectFilesTable from './ProjectFilesTable'
 import ProjectRecentActions from './ProjectRecentActions'
@@ -61,119 +62,127 @@ export default function ProjectOverview() {
   return (
     <>
       <PageContent>
-        <PageActions
-          icon={<FileIcon color='primary' />}
-          title='All Files'
-          xs={{
-            right: (
-              <>
-                <Tooltip title={`Download ${entityType}`}>
-                  <ProjectFilesDownload
-                    path={path}
-                    type={m_is!}
-                    data-testid='download-file-or-folder'
-                  />
-                </Tooltip>
-                <ProjectFileUploadButton
-                  projectId={projectId}
-                  targetPath={targetPath}
-                  disabled={!canWrite}
-                />
-              </>
-            ),
-            menu: (
-              <>
-                <MenuItem onClick={openCreateEntry} disabled={!canWrite}>
-                  New entry
-                </MenuItem>
-                {entityType !== 'file' && (
-                  <MenuItem onClick={openCreateFolder} disabled={!canWrite}>
-                    New folder
-                  </MenuItem>
-                )}
-                <MenuItem onClick={openRunAction} disabled={runActionDisabled}>
-                  Run action
-                </MenuItem>
-                <OpenInNorthMenuItems
-                  data={files}
-                  path={path}
-                  projectId={projectId}
-                  openConfirmDialog={openNorthConfirm}
-                  disabled={!canWrite}
-                />
-              </>
-            ),
+        <Box
+          sx={{
+            alignItems: 'flex-start',
+            display: 'flex',
+            flexDirection: {xs: 'column', lg: 'row'},
+            gap: 3,
           }}
-          md={{
-            right: (
-              <>
-                <Tooltip title={`Download ${entityType}`}>
-                  <ProjectFilesDownload
-                    path={path}
-                    type={m_is!}
-                    data-testid='download-file-or-folder'
-                  />
-                </Tooltip>
-                <OpenInNorthButton
-                  path={path}
-                  projectId={projectId}
-                  data={files}
-                  disabled={!canWrite}
-                />
-                {entityType !== 'file' && (
-                  <Tooltip title='Create a new folder'>
+        >
+          <Box sx={{flex: 1, minWidth: 0, width: '100%'}}>
+            <PageActions
+              icon={<FileIcon color='primary' />}
+              title='All Files'
+              xs={{
+                right: (
+                  <>
+                    <Tooltip title={`Download ${entityType}`}>
+                      <ProjectFilesDownload
+                        path={path}
+                        type={m_is!}
+                        data-testid='download-file-or-folder'
+                      />
+                    </Tooltip>
+                    <ProjectFileUploadButton
+                      projectId={projectId}
+                      targetPath={targetPath}
+                      disabled={!canWrite}
+                    />
+                  </>
+                ),
+                menu: (
+                  <>
+                    <MenuItem onClick={openCreateEntry} disabled={!canWrite}>
+                      New entry
+                    </MenuItem>
+                    {entityType !== 'file' && (
+                      <MenuItem onClick={openCreateFolder} disabled={!canWrite}>
+                        New folder
+                      </MenuItem>
+                    )}
+                    <MenuItem
+                      onClick={openRunAction}
+                      disabled={runActionDisabled}
+                    >
+                      Run action
+                    </MenuItem>
+                    <OpenInNorthMenuItems
+                      data={files}
+                      path={path}
+                      projectId={projectId}
+                      openConfirmDialog={openNorthConfirm}
+                      disabled={!canWrite}
+                    />
+                  </>
+                ),
+              }}
+              md={{
+                right: (
+                  <>
+                    <Tooltip title={`Download ${entityType}`}>
+                      <ProjectFilesDownload
+                        path={path}
+                        type={m_is!}
+                        data-testid='download-file-or-folder'
+                      />
+                    </Tooltip>
+                    <OpenInNorthButton
+                      path={path}
+                      projectId={projectId}
+                      data={files}
+                      disabled={!canWrite}
+                    />
+                    {entityType !== 'file' && (
+                      <Tooltip title='Create a new folder'>
+                        <Button
+                          variant='outlined'
+                          onClick={openCreateFolder}
+                          disabled={!canWrite}
+                        >
+                          <CreateNewFolderIcon />
+                        </Button>
+                      </Tooltip>
+                    )}
                     <Button
-                      variant='outlined'
-                      onClick={openCreateFolder}
+                      variant='contained'
+                      onClick={openRunAction}
+                      disabled={runActionDisabled}
+                    >
+                      Run action
+                    </Button>
+                    <ProjectFileUploadButton
+                      projectId={projectId}
+                      targetPath={targetPath}
+                      disabled={!canWrite}
+                    />
+                    <Button
+                      variant='contained'
+                      onClick={openCreateEntry}
                       disabled={!canWrite}
                     >
-                      <CreateNewFolderIcon />
+                      New entry
                     </Button>
-                  </Tooltip>
-                )}
-                <Button
-                  variant='contained'
-                  onClick={openRunAction}
-                  disabled={runActionDisabled}
-                >
-                  Run action
-                </Button>
-                <ProjectFileUploadButton
-                  projectId={projectId}
-                  targetPath={targetPath}
-                  disabled={!canWrite}
-                />
-                <Button
-                  variant='contained'
-                  onClick={openCreateEntry}
-                  disabled={!canWrite}
-                >
-                  New entry
-                </Button>
-              </>
-            ),
-          }}
-        />
-        <ProjectFilesTable
-          path=''
-          projectId={projectId}
-          data={files}
-          // This table navigates to the files page when a file or folder is opened
-          navigatePath={(path) => `files/${path}`}
-        />
-        {hasReadme && (
-          <ProjectFilePreview
-            projectId={projectId}
-            path={''}
-            file='README.md'
-            sx={{mt: 4}}
-          />
-        )}
-        <ProjectRecentActions uploadId={projectId} />
-        {createEntryDialog}
-        {createFolderDialog}
-        {runActionDialog}
-        {northConfirmDialog}
+                  </>
+                ),
+              }}
+            />
+            <ProjectFilesTable
+              path=''
+              projectId={projectId}
+              data={files}
+              // This table navigates to the files page when a file or folder is opened
+              navigatePath={(path) => `files/${path}`}
+            />
+            <ProejctReadmePanel hasReadme={hasReadme} projectId={projectId} />
+            <ProjectRecentActions uploadId={projectId} />
+            {createEntryDialog}
+            {createFolderDialog}
+            {runActionDialog}
+            {northConfirmDialog}
+          </Box>
+          <ProjectDetailsPanel project={project} canWrite={canWrite} />
+        </Box>
       </PageContent>
     </>
   )

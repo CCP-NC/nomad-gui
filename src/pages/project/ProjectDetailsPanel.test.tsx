@@ -1,0 +1,152 @@
+import {ThemeProvider, createTheme} from '@mui/material/styles'
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
+import {fireEvent, render, screen} from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import {act} from 'react'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+
+import SnackBar from '../../components/snackbar/Snackbar'
+import SnackbarProvider from '../../components/snackbar/SnackbarProvider'
+import {lightTheme} from '../../components/theme/themeOptions'
+import {UploadResponse} from '../../models/graphResponseModels'
+import ProjectDetailsPanel from './ProjectDetailsPanel'
+
+const mockApi = vi.hoisted(() => ({
+  groups: vi.fn().mockResolvedValue({
+    data: [{group_id: 'group-1', group_name: 'Research group'}],
+  }),
+  query: vi.fn().mockResolvedValue({
+    aggregations: {
+      entry_types: {
+        terms: {data: [{value: 'Type A'}, {value: 'Type B'}]},
+      },
+    },
+  }),
+  post: vi.fn(),
+}))
+
+vi.mock('../../api/useApi', () => ({default: () => mockApi}))
+
+// jsdom does not lay out text, so scrollHeight is 0 unless it is stubbed.
+function mockScrollHeight(scrollHeight: number) {
+  vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(
+    scrollHeight,
+  )
+}
+
+function renderPanel(project: UploadResponse, canWrite = false) {
+  const queryClient = new QueryClient({
+    defaultOptions: {queries: {retry: false}},
+  })
+  return render(
+    <ThemeProvider theme={createTheme(lightTheme)}>
+      <QueryClientProvider client={queryClient}>
+        <SnackbarProvider>
+          <ProjectDetailsPanel project={project} canWrite={canWrite} />
+          <SnackBar />
+        </SnackbarProvider>
+      </QueryClientProvider>
+    </ThemeProvider>,
+  )
+}
+
+describe('ProjectDetailsPanel', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('shows grouped collaborators and project statistics', async () => {
+    renderPanel({
+      upload_id: 'project-1',
+      coauthors: [{user_id: 'user-1', name: 'Co-author'}],
+      reviewers: [{user_id: 'user-2', name: 'Reviewer'}],
+      coauthor_groups: ['group-1'],
+      n_entries: 4,
+      license: 'CC BY 4.0',
+      published: false,
+    })
+
+    expect(await screen.findByText('Co-author')).toBeInTheDocument()
+    expect(screen.getByText('Reviewer')).toBeInTheDocument()
+    expect(await screen.findByText('Research group')).toBeInTheDocument()
+    expect(screen.getByText('Entry types')).toBeInTheDocument()
+    expect(await screen.findByText('2')).toBeInTheDocument()
+    expect(screen.getByRole('link', {name: 'go to Settings'})).toHaveAttribute(
+      'href',
+      '/projects/project-1/settings',
+    )
+    expect(screen.getByRole('link', {name: 'CC BY 4.0'})).toHaveAttribute(
+      'href',
+      'https://creativecommons.org/licenses/by/4.0/',
+    )
+  })
+
+  it('shows a snackbar when saving the description fails', async () => {
+    const user = userEvent.setup()
+    mockApi.post.mockRejectedValueOnce(new Error('Could not save description'))
+
+    renderPanel(
+      {
+        upload_id: 'project-1',
+        description: 'Original description',
+        published: false,
+      },
+      true,
+    )
+
+    await user.click(
+      screen.getByRole('button', {name: 'Edit project description'}),
+    )
+    await user.click(
+      screen.getByRole('button', {name: 'Save project description'}),
+    )
+
+    expect(
+      await screen.findByText('Could not save description'),
+    ).toBeInTheDocument()
+  })
+
+  it('hides the description toggle when the description fits', () => {
+    renderPanel({
+      upload_id: 'project-1',
+      description: 'Short description',
+      published: false,
+    })
+
+    expect(
+      screen.queryByRole('button', {name: /show more|show less/i}),
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows the description toggle when the description overflows', () => {
+    mockScrollHeight(1000)
+
+    renderPanel({
+      upload_id: 'project-1',
+      description: 'A very long description',
+      published: false,
+    })
+
+    expect(screen.getByRole('button', {name: 'Show more'})).toBeInTheDocument()
+  })
+
+  it('toggles the description between Show more and Show less', () => {
+    mockScrollHeight(1000)
+
+    renderPanel({
+      upload_id: 'project-1',
+      description: 'A very long description',
+      published: false,
+    })
+
+    act(() => {
+      fireEvent.click(screen.getByRole('button', {name: 'Show more'}))
+    })
+    expect(screen.getByRole('button', {name: 'Show less'})).toBeInTheDocument()
+
+    act(() => {
+      fireEvent.click(screen.getByRole('button', {name: 'Show less'}))
+    })
+    expect(screen.getByRole('button', {name: 'Show more'})).toBeInTheDocument()
+  })
+})

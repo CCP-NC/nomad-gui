@@ -35,7 +35,7 @@ import {
   UploadResponse as ProjectResponse,
   UserResponse,
 } from '../models/graphResponseModels'
-import {GraphUserGroupResponse} from '../models/groupTypes'
+import {GraphUserGroupResponse, RestUserGroup} from '../models/groupTypes'
 import {InfoModel} from '../models/infoModels'
 import {EntryLayoutState} from '../models/layoutModels'
 import type {OwnershipTransferResponse} from '../models/ownershipTransferResponseModels'
@@ -755,6 +755,50 @@ export function getProjectFilesOptions(
   })
 }
 
+export function getProjectReadmeOptions(api: Api, projectId: string) {
+  return queryOptions({
+    queryKey: queryKeys.project.readme(projectId),
+    staleTime: shortStaleTime,
+    queryFn: () =>
+      api.get<string>(
+        `/uploads/${projectId}/raw/README.md`,
+        {responseType: 'text'},
+        {noLoading: true},
+      ),
+  })
+}
+
+type EntryTypeAggregationResponse = {
+  aggregations?: {
+    entry_types?: {
+      terms?: {data?: unknown[]}
+    }
+  }
+}
+
+export function getProjectEntryTypeCountOptions(api: Api, projectId: string) {
+  return queryOptions({
+    queryKey: queryKeys.project.entryTypeCount(projectId),
+    staleTime: shortStaleTime,
+    queryFn: async () => {
+      const response = (await api.query(
+        {
+          owner: 'visible',
+          query: {upload_id: [projectId]},
+          aggregations: {
+            entry_types: {
+              terms: {quantity: 'entry_type', size: 10000},
+            },
+          },
+        },
+        {returnRequest: false},
+      )) as EntryTypeAggregationResponse
+
+      return response.aggregations?.entry_types?.terms?.data?.length ?? 0
+    },
+  })
+}
+
 export function createArchiveRequest(path?: string): EntryRequest {
   const request: MSectionRequest = {}
   let currentLevel: MSectionRequest = request
@@ -1038,6 +1082,21 @@ export function getGroupsOptions(api: Api, search: GroupsQuery) {
       return api.get<GroupsTableData>(
         `groups${queryString ? `?${queryString}` : ''}`,
       )
+    },
+  })
+}
+
+export function getGroupsByIdsOptions(api: Api, groupIds: string[]) {
+  return queryOptions({
+    queryKey: queryKeys.groups.byIds(groupIds),
+    staleTime: shortStaleTime,
+    enabled: groupIds.length > 0,
+    queryFn: async () => {
+      const query = groupIds
+        .map((id) => `group_id=${encodeURIComponent(id)}`)
+        .join('&')
+      const response = await api.groups(`groups?${query}`)
+      return response.data as RestUserGroup[]
     },
   })
 }

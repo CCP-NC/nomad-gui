@@ -4,7 +4,6 @@ import {
   Card,
   CardContent,
   Collapse,
-  Link,
   Stack,
   Tooltip,
   useMediaQuery,
@@ -17,6 +16,7 @@ import {useResizeDetector} from 'react-resize-detector'
 import {getLogoUrl} from '../../assets/utils'
 import config from '../../config'
 import {ENV} from '../../utils/env'
+import ShowMoreButton from '../buttons/ShowMoreButton'
 import Markdown from '../markdown/Markdown'
 import {useTour} from '../tour/useTour'
 
@@ -92,14 +92,11 @@ export function HomePageBanner() {
                 </Box>
               </Collapse>
               {isOverflowing && (
-                <Link
-                  component='button'
-                  variant='body2'
-                  onClick={() => setExpanded((prev) => !prev)}
-                  sx={{mt: 0.5}}
-                >
-                  {expanded ? 'Show less' : 'Show more'}
-                </Link>
+                <ShowMoreButton
+                  expanded={expanded}
+                  onToggle={setExpanded}
+                  sx={{alignSelf: 'flex-start', mt: 0.5}}
+                />
               )}
             </Box>
             <Stack direction='row' spacing={1} flexShrink={0}>

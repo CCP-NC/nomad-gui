@@ -1,11 +1,4 @@
-import {
-  Box,
-  ButtonBase,
-  IconButton,
-  List,
-  Paper,
-  Typography,
-} from '@mui/material'
+import {Box, IconButton, List, Paper, Typography} from '@mui/material'
 import {
   Children,
   MouseEvent,
@@ -20,6 +13,8 @@ import {useDrag, useDrop} from 'react-dnd'
 import {DndProvider} from 'react-dnd'
 import {HTML5Backend} from 'react-dnd-html5-backend'
 
+import ShowMoreButton from '../buttons/ShowMoreButton'
+import TextActionButton from '../buttons/TextActionButton'
 import ListItemBase from '../list/ListItemBase'
 import {CloseIcon, DragHandleIcon} from '../misc/icons'
 import {PageActions} from '../page/PageActions'
@@ -117,11 +112,13 @@ export function ReorderableListContent({
   const canExpand =
     maxVisibleItems !== undefined && childArray.length > maxVisibleItems
 
-  const handleExpandToggle = useCallback(() => {
-    const newExpanded = !isExpanded
-    setInternalExpanded(newExpanded)
-    onExpandToggle?.(newExpanded)
-  }, [isExpanded, onExpandToggle])
+  const handleExpandToggle = useCallback(
+    (newExpanded: boolean) => {
+      setInternalExpanded(newExpanded)
+      onExpandToggle?.(newExpanded)
+    },
+    [onExpandToggle],
+  )
 
   const contextValue = useMemo(
     () => ({
@@ -174,11 +171,12 @@ export function ReorderableListContent({
             pr: 1,
           }}
         >
-          <ButtonBase onClick={handleExpandToggle}>
-            <Typography variant='caption' color='primary'>
-              {isExpanded ? 'View less' : 'View all'}
-            </Typography>
-          </ButtonBase>
+          <ShowMoreButton
+            expanded={isExpanded}
+            expandedLabel='View less'
+            label='View all'
+            onToggle={handleExpandToggle}
+          />
         </Box>
       )}
     </DndProvider>
@@ -244,11 +242,7 @@ export default function ReorderableList({
   const actions = (
     <>
       {editing && onClearAll && (
-        <ButtonBase onClick={onClearAll}>
-          <Typography variant='caption' color='primary'>
-            Clear all
-          </Typography>
-        </ButtonBase>
+        <TextActionButton onClick={onClearAll}>Clear all</TextActionButton>
       )}
     </>
   )
