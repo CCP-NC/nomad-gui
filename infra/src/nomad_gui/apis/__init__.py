@@ -24,6 +24,7 @@ import hashlib
 import shutil
 import json
 import tempfile
+import urllib.parse
 
 from fastapi import FastAPI, Request
 from fastapi.responses import PlainTextResponse, FileResponse
@@ -36,6 +37,7 @@ from starlette.staticfiles import (
 )
 from nomad.config.models.plugins import APIEntryPoint
 from nomad.config import config
+from pydantic import model_validator
 
 
 def is_quoted(value: str) -> bool:
@@ -251,6 +253,42 @@ def generate_metainfo():
 
 
 class GUIAPIEntryPoint(APIEntryPoint):
+    public_base_path: str | None = None
+    """Optional public URL path for the GUI, independent of its API mount."""
+
+    @model_validator(mode='before')
+    @classmethod
+    def public_base_path_must_be_an_absolute_path(cls, values):
+        public_base_path = values.get('public_base_path')
+        if public_base_path is None:
+            return values
+
+        if not isinstance(public_base_path, str):
+            raise ValueError('public_base_path must be an absolute URL path')
+
+        if (
+            not public_base_path.startswith('/')
+            or public_base_path.startswith('//')
+            or urllib.parse.quote(public_base_path, safe='/') != public_base_path
+            or any(segment in {'.', '..'} for segment in public_base_path.split('/'))
+        ):
+            raise ValueError('public_base_path must be an absolute URL path')
+
+        values['public_base_path'] = public_base_path.rstrip('/') or '/'
+        return values
+
+    def get_public_base_path(self, api_base_path: str | None = None) -> str:
+        """Return the public GUI URL, defaulting to the internal API mount."""
+        if self.public_base_path:
+            return self.public_base_path
+
+        return self.get_api_mount_path(api_base_path)
+
+    def get_api_mount_path(self, api_base_path: str | None = None) -> str:
+        """Return the path where NOMAD mounts this GUI API entry point."""
+        api_base_path = api_base_path or config.services.api_base_path
+        return f"{api_base_path.rstrip('/')}/{self.prefix}"
+
     def load(self):
         config_js_string = generate_config()
         metainfo_string = generate_metainfo()
@@ -307,7 +345,8 @@ class GUIAPIEntryPoint(APIEntryPoint):
 
                 return response
 
-        root_path = f'{config.services.api_base_path}/{self.prefix}'
+        public_base_path = self.get_public_base_path()
+        api_mount_path = self.get_api_mount_path()
 
         # Create a copy of the static gui build that has the default base path replaced
         # with the configured base path
@@ -319,12 +358,14 @@ class GUIAPIEntryPoint(APIEntryPoint):
         prepare_gui_runtime_files(
             static_folder=static_folder,
             run_gui_folder=run_gui_folder,
-            root_path=root_path,
+            root_path=public_base_path,
         )
 
-        # Create the app and mount the static files
+        # NOMAD mounts this app at the API entry-point path. Its FastAPI root_path
+        # must therefore remain that internal mount, even when clients access the
+        # GUI through a separate public URL path.
         app = FastAPI(
-            root_path=root_path, title=self.name, description=self.description
+            root_path=api_mount_path, title=self.name, description=self.description
         )
         app.mount('/', GUIFiles(directory=run_gui_folder), name='static')
 

@@ -45,6 +45,7 @@ export function showArchiveProperty(
  *
  * @param path - A string representing the hierarchical path, with segments separated by forward slashes.
  *               Array indices should be represented as separate numeric segments following the array name.
+ *               The legacy `section:0` notation is also accepted and normalized.
  * @returns An array of section objects, where each object contains:
  *          - `name`: The section name, with array notation if applicable (e.g., "item[1]")
  *          - `path`: The cumulative path from the root to this section
@@ -62,7 +63,11 @@ export function showArchiveProperty(
  * ```
  */
 export function parseSectionPath(path: string) {
-  const segments = path.split('/')
+  const normalizedPath = path.replace(
+    /(^|\/)([^/]+):(-?\d+)(?=\/|$)/g,
+    '$1$2/$3',
+  )
+  const segments = normalizedPath.split('/')
   const sections = []
   for (let i = 0; i < segments.length; i++) {
     let segment = segments[i]

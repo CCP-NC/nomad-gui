@@ -89,7 +89,7 @@ export function DashboardViewAction({dashboard}: {dashboard: DashboardInfo}) {
         size='small'
         aria-label='view'
         component={Link}
-        to={`/dashboards/${dashboard.id_url_safe!}`}
+        to={`/dashboard-tools/${dashboard.id_url_safe!}`}
       >
         <ArrowForwardIcon />
       </IconButton>

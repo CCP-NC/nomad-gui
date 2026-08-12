@@ -38,6 +38,24 @@ describe('parseSectionPath', () => {
     ])
   })
 
+  it('normalizes legacy colon notation for indexed sections', () => {
+    const result = parseSectionPath('archive/run:0/calculation:1/energy')
+    expect(result).toEqual([
+      {name: 'archive', path: 'archive', index: undefined},
+      {name: 'run[0]', path: 'archive/run/0', index: '0'},
+      {
+        name: 'calculation[1]',
+        path: 'archive/run/0/calculation/1',
+        index: '1',
+      },
+      {
+        name: 'energy',
+        path: 'archive/run/0/calculation/1/energy',
+        index: undefined,
+      },
+    ])
+  })
+
   it('parses single segment paths', () => {
     const result = parseSectionPath('archive')
     expect(result).toEqual([

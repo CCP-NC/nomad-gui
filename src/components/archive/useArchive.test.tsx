@@ -686,6 +686,7 @@ describe('useArchiveProperty', () => {
     'quantity',
     'sub_section/quantity',
     'repeating_sub_section/0/quantity',
+    'repeating_sub_section:0/quantity',
     'repeating_sub_section[0]/quantity',
     'sub_section/nested_sub_section/quantity',
     'sub_section',

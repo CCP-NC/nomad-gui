@@ -5,7 +5,7 @@ import NorthPage from '../pages/north/NorthPage'
 import {assertAuthentication} from '../routeUtils'
 import {RouterContext} from './__root'
 
-export const Route = createFileRoute('/north')({
+export const Route = createFileRoute('/north-tools')({
   component: NorthPage,
   loader: async ({context}) => {
     assertAuthentication(context)

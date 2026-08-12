@@ -38,7 +38,7 @@ const testDashboards = [
 
 describe('DashboardsPage', () => {
   beforeAll(() => {
-    window.history.replaceState(null, '', '/dashboards')
+    window.history.replaceState(null, '', '/dashboard-tools')
   })
   beforeEach(() => {
     useDashboardsMock.mockReturnValue({

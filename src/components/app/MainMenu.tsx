@@ -476,8 +476,8 @@ export default function MainMenu({
   const projectsPath = '/projects'
   const appsPath = '/apps'
   const apisPath = '/apis'
-  const dashboardsPath = '/dashboards'
-  const northPath = '/north'
+  const dashboardsPath = '/dashboard-tools'
+  const northPath = '/north-tools'
   const actionsPath = '/actions'
   const groupsPath = '/groups'
   const isProjects = currentPath.startsWith(projectsPath)

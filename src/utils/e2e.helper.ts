@@ -68,8 +68,9 @@ interface Credentials {
 
 // importing ENV from .env throws error:
 // > SyntaxError: Cannot use 'import.meta' outside a module
-const apiUrl =
+const apiUrl = (
   process.env.E2E_API_URL ?? 'http://localhost:8000/nomad-oasis/api/v1'
+).replace(/\/+$/, '')
 
 export async function getAccessToken({username, password}: Credentials) {
   try {
@@ -78,7 +79,12 @@ export async function getAccessToken({username, password}: Credentials) {
       headers: {'Content-Type': 'application/x-www-form-urlencoded'},
       body: new URLSearchParams({username, password, grant_type: 'password'}),
     })
-    expect(response.status == 200).toBeTruthy()
+    if (!response.ok) {
+      const errorText = await response.text().catch(() => '')
+      throw new Error(
+        `HTTP ${response.status} ${response.statusText} at ${apiUrl}/auth/token: ${errorText}`,
+      )
+    }
     const json = await response.json()
     return json.access_token
   } catch (error) {
@@ -109,7 +115,7 @@ export async function setStorageForUser(page: Page, username: string) {
   const loginButton = page.getByRole('button', {name: 'Login'})
   await expect(loginButton).toBeVisible()
   await loginButton.click()
-  await expect(page).toHaveURL(/http:\/\/localhost:8008\/.*/, {timeout: 1000})
+  await expect(page).toHaveURL(/http:\/\/localhost:8008\/.*/, {timeout: 10_000})
   await page.getByLabel('Username or email').fill(user.username)
   await page.getByLabel('Password', {exact: true}).fill(user.password)
   await page.getByRole('button', {name: 'Sign In'}).click()
@@ -333,8 +339,7 @@ export class ProjectsRestApi extends BaseRestApi {
         const retryable =
           error instanceof RestApiError &&
           (error.status === 429 ||
-            (error.status === 400 &&
-              /unpublished uploads/i.test(error.body)))
+            (error.status === 400 && /unpublished uploads/i.test(error.body)))
         if (!retryable) throw error
         lastError = error
       }
@@ -405,7 +410,8 @@ export class ProjectsRestApi extends BaseRestApi {
         entry?: {entry_id?: string}
       }
     }
-    const entryId = json.processing?.entry_id || json.processing?.entry?.entry_id
+    const entryId =
+      json.processing?.entry_id || json.processing?.entry?.entry_id
     if (!entryId) {
       throw new Error(`Creating entry ${filename} returned no entry id`)
     }

@@ -24,6 +24,7 @@ export default function AppearanceSubpage() {
   const router = useRouter()
   const [guiCookie, updateGuiCookie, deleteGuiCookie] =
     useCookie('nomad_gui_pref')
+  const {v1Base, v2Base} = getGuiUrls(router)
 
   const handleGuiPrefChange = (_: React.ChangeEvent, value: string) => {
     if (value === 'ask') {
@@ -35,7 +36,6 @@ export default function AppearanceSubpage() {
 
   const handleSwitchToOldGui = () => {
     updateGuiCookie('v1', {expires: 365, path: '/'})
-    const {v1Base} = getGuiUrls(router)
     window.location.href = v1Base
   }
 
@@ -61,7 +61,7 @@ export default function AppearanceSubpage() {
             </Typography>
             <FormControl component='fieldset' sx={{mt: 1}}>
               <FormLabel id='gui-pref-selection-label'>
-                Default GUI when visiting <code>/gui</code>
+                Default GUI when visiting <code>{v2Base}</code>
               </FormLabel>
               <RadioGroup
                 aria-labelledby='gui-pref-selection-label'

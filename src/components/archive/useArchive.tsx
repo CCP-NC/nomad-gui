@@ -1530,6 +1530,12 @@ function normalizeArchivePath(path: string) {
     const match = segment.match(/([^[]+)\[(\d+)\]$/)
     if (match) {
       result.push(match[1], match[2])
+      return
+    }
+
+    const legacyMatch = segment.match(/^(.+):(-?\d+)$/)
+    if (legacyMatch) {
+      result.push(legacyMatch[1], legacyMatch[2])
     } else {
       result.push(segment)
     }

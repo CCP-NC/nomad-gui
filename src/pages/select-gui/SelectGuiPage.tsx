@@ -22,12 +22,17 @@ import {
   PageHeaderValueTitle,
 } from '../../components/page/PageHeader'
 import {HistoryIcon, StyleIcon} from '../../components/misc/icons'
-import {useNavigate, useRouter} from '@tanstack/react-router'
-import {getGuiUrls} from '../../utils/guiUrls'
+import {useRouter} from '@tanstack/react-router'
+import {
+  getGuiUrl,
+  parseGuiHandoffHash,
+  resolveGuiDestination,
+} from '../../utils/guiUrls'
+import {Route} from '../../routes/select-gui'
 
 export default function SelectGuiPage() {
   const router = useRouter()
-  const navigate = useNavigate()
+  const search = Route.useSearch()
   const [, updateCookie, deleteCookie] = useCookie('nomad_gui_pref')
   const [rememberChoice, setRememberChoice] = useState<boolean>(true)
 
@@ -38,12 +43,40 @@ export default function SelectGuiPage() {
       deleteCookie()
     }
 
-    if (version === 'v1') {
-      const {v1Base} = getGuiUrls(router)
-      window.location.href = v1Base
-    } else {
-      navigate({to: '/'})
+    // The proxy carries arbitrary nested paths in the fragment so reserved
+    // characters such as '&' cannot be mistaken for selector parameters.
+    const handoffHash =
+      typeof window !== 'undefined' ? window.location.hash : ''
+    const entryPath = parseGuiHandoffHash(handoffHash, 'entry-path')
+    const filePath = parseGuiHandoffHash(handoffHash, 'file-path')
+    const destinationSearch = {
+      ...search,
+      ...(entryPath !== undefined ? {entryPath} : {}),
+      ...(filePath !== undefined ? {filePath} : {}),
     }
+    const dests = resolveGuiDestination(router, destinationSearch)
+    let targetUrl = version === 'v1' ? dests.v1Url : dests.v2Url
+
+    if (typeof window !== 'undefined') {
+      const url = new URL(targetUrl, window.location.origin)
+      const params = new URLSearchParams(window.location.search)
+      params.delete('destination')
+      params.delete('entryId')
+      params.delete('entryPath')
+      params.delete('appId')
+      params.delete('projectId')
+      params.delete('filePath')
+      params.delete('datasetId')
+      params.delete('doi')
+      params.delete('dashboardId')
+
+      params.forEach((value, key) => {
+        url.searchParams.set(key, value)
+      })
+      targetUrl = `${url.pathname}${url.search}${url.hash}`
+    }
+
+    window.location.assign(targetUrl)
   }
 
   return (
@@ -170,7 +203,7 @@ export default function SelectGuiPage() {
             />
             <Box sx={{mt: 2}}>
               <Typography variant='caption' color='text.secondary'>
-                💡 You can change your preference anytime under <b>User Settings &gt; Appearance</b> or by visiting <code>/gui/v2/select-gui</code>.
+                💡 You can change your preference anytime under <b>User Settings &gt; Appearance</b> or by visiting <code>{getGuiUrl(router, 'select-gui')}</code>.
               </Typography>
             </Box>
           </Box>

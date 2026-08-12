@@ -11,7 +11,7 @@ import useRecent from '../../components/userStorage/useUserStorageRecent'
 import {DashboardInfo, useDashboards} from '../../hooks/useDashboards'
 
 export default function DashboardViewerPage() {
-  const {dashboardId} = useParams({from: '/dashboards/$dashboardId'})
+  const {dashboardId} = useParams({from: '/dashboard-tools/$dashboardId'})
   const {data: dashboards} = useDashboards()
   const {add} = useRecent<RecentItemProps>('dashboards.recent')
 
@@ -25,7 +25,7 @@ export default function DashboardViewerPage() {
       add(dashboardId, {
         id: dashboardId,
         title: dashboard.name || dashboard.id!,
-        path: `/dashboards/${dashboardId}`,
+        path: `/dashboard-tools/${dashboardId}`,
         lastVisited: new Date(),
       })
     }

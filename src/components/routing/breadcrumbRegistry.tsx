@@ -189,8 +189,8 @@ registerBreadcrumb('/users/$userId', ({params}) => ({
   label: params.userId,
 }))
 
-registerBreadcrumb('/north', () => ({
-  path: '/north',
+registerBreadcrumb('/north-tools', () => ({
+  path: '/north-tools',
   label: 'NORTH',
 }))
 

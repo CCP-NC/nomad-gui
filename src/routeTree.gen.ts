@@ -11,12 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SelectGuiRouteImport } from './routes/select-gui'
-import { Route as NorthRouteImport } from './routes/north'
+import { Route as NorthToolsRouteImport } from './routes/north-tools'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 import { Route as ProjectsIndexRouteImport } from './routes/projects/index'
 import { Route as GroupsIndexRouteImport } from './routes/groups/index'
-import { Route as DashboardsIndexRouteImport } from './routes/dashboards/index'
+import { Route as DashboardToolsIndexRouteImport } from './routes/dashboard-tools/index'
 import { Route as AppsIndexRouteImport } from './routes/apps/index'
 import { Route as ApisIndexRouteImport } from './routes/apis/index'
 import { Route as ActionsIndexRouteImport } from './routes/actions/index'
@@ -26,7 +26,7 @@ import { Route as SettingsProfileRouteImport } from './routes/settings/profile'
 import { Route as SettingsAppearanceRouteImport } from './routes/settings/appearance'
 import { Route as ProjectsProjectIdRouteImport } from './routes/projects/$projectId'
 import { Route as GroupsGroupIdRouteImport } from './routes/groups/$groupId'
-import { Route as DashboardsDashboardIdRouteImport } from './routes/dashboards/$dashboardId'
+import { Route as DashboardToolsDashboardIdRouteImport } from './routes/dashboard-tools/$dashboardId'
 import { Route as ApisApiIdRouteImport } from './routes/apis/$apiId'
 import { Route as ActionsInstanceIdRouteImport } from './routes/actions/$instanceId'
 import { Route as ProjectsProjectIdIndexRouteImport } from './routes/projects/$projectId/index'
@@ -69,9 +69,9 @@ const SelectGuiRoute = SelectGuiRouteImport.update({
   path: '/select-gui',
   getParentRoute: () => rootRouteImport,
 } as any)
-const NorthRoute = NorthRouteImport.update({
-  id: '/north',
-  path: '/north',
+const NorthToolsRoute = NorthToolsRouteImport.update({
+  id: '/north-tools',
+  path: '/north-tools',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -94,9 +94,9 @@ const GroupsIndexRoute = GroupsIndexRouteImport.update({
   path: '/groups/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DashboardsIndexRoute = DashboardsIndexRouteImport.update({
-  id: '/dashboards/',
-  path: '/dashboards/',
+const DashboardToolsIndexRoute = DashboardToolsIndexRouteImport.update({
+  id: '/dashboard-tools/',
+  path: '/dashboard-tools/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppsIndexRoute = AppsIndexRouteImport.update({
@@ -144,11 +144,12 @@ const GroupsGroupIdRoute = GroupsGroupIdRouteImport.update({
   path: '/groups/$groupId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DashboardsDashboardIdRoute = DashboardsDashboardIdRouteImport.update({
-  id: '/dashboards/$dashboardId',
-  path: '/dashboards/$dashboardId',
-  getParentRoute: () => rootRouteImport,
-} as any)
+const DashboardToolsDashboardIdRoute =
+  DashboardToolsDashboardIdRouteImport.update({
+    id: '/dashboard-tools/$dashboardId',
+    path: '/dashboard-tools/$dashboardId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApisApiIdRoute = ApisApiIdRouteImport.update({
   id: '/apis/$apiId',
   path: '/apis/$apiId',
@@ -327,12 +328,12 @@ const ProjectsProjectIdEntriesEntryIdArchiveSplatRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/north': typeof NorthRoute
+  '/north-tools': typeof NorthToolsRoute
   '/select-gui': typeof SelectGuiRoute
   '/settings': typeof SettingsRouteWithChildren
   '/actions/$instanceId': typeof ActionsInstanceIdRouteWithChildren
   '/apis/$apiId': typeof ApisApiIdRoute
-  '/dashboards/$dashboardId': typeof DashboardsDashboardIdRoute
+  '/dashboard-tools/$dashboardId': typeof DashboardToolsDashboardIdRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
   '/projects/$projectId': typeof ProjectsProjectIdRouteWithChildren
   '/settings/appearance': typeof SettingsAppearanceRoute
@@ -342,7 +343,7 @@ export interface FileRoutesByFullPath {
   '/actions/': typeof ActionsIndexRoute
   '/apis/': typeof ApisIndexRoute
   '/apps/': typeof AppsIndexRoute
-  '/dashboards/': typeof DashboardsIndexRoute
+  '/dashboard-tools/': typeof DashboardToolsIndexRoute
   '/groups/': typeof GroupsIndexRoute
   '/projects/': typeof ProjectsIndexRoute
   '/settings/': typeof SettingsIndexRoute
@@ -378,10 +379,10 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/north': typeof NorthRoute
+  '/north-tools': typeof NorthToolsRoute
   '/select-gui': typeof SelectGuiRoute
   '/apis/$apiId': typeof ApisApiIdRoute
-  '/dashboards/$dashboardId': typeof DashboardsDashboardIdRoute
+  '/dashboard-tools/$dashboardId': typeof DashboardToolsDashboardIdRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
   '/settings/profile': typeof SettingsProfileRoute
@@ -390,7 +391,7 @@ export interface FileRoutesByTo {
   '/actions': typeof ActionsIndexRoute
   '/apis': typeof ApisIndexRoute
   '/apps': typeof AppsIndexRoute
-  '/dashboards': typeof DashboardsIndexRoute
+  '/dashboard-tools': typeof DashboardToolsIndexRoute
   '/groups': typeof GroupsIndexRoute
   '/projects': typeof ProjectsIndexRoute
   '/settings': typeof SettingsIndexRoute
@@ -423,12 +424,12 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/north': typeof NorthRoute
+  '/north-tools': typeof NorthToolsRoute
   '/select-gui': typeof SelectGuiRoute
   '/settings': typeof SettingsRouteWithChildren
   '/actions/$instanceId': typeof ActionsInstanceIdRouteWithChildren
   '/apis/$apiId': typeof ApisApiIdRoute
-  '/dashboards/$dashboardId': typeof DashboardsDashboardIdRoute
+  '/dashboard-tools/$dashboardId': typeof DashboardToolsDashboardIdRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
   '/projects/$projectId': typeof ProjectsProjectIdRouteWithChildren
   '/settings/appearance': typeof SettingsAppearanceRoute
@@ -438,7 +439,7 @@ export interface FileRoutesById {
   '/actions/': typeof ActionsIndexRoute
   '/apis/': typeof ApisIndexRoute
   '/apps/': typeof AppsIndexRoute
-  '/dashboards/': typeof DashboardsIndexRoute
+  '/dashboard-tools/': typeof DashboardToolsIndexRoute
   '/groups/': typeof GroupsIndexRoute
   '/projects/': typeof ProjectsIndexRoute
   '/settings/': typeof SettingsIndexRoute
@@ -476,12 +477,12 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/north'
+    | '/north-tools'
     | '/select-gui'
     | '/settings'
     | '/actions/$instanceId'
     | '/apis/$apiId'
-    | '/dashboards/$dashboardId'
+    | '/dashboard-tools/$dashboardId'
     | '/groups/$groupId'
     | '/projects/$projectId'
     | '/settings/appearance'
@@ -491,7 +492,7 @@ export interface FileRouteTypes {
     | '/actions/'
     | '/apis/'
     | '/apps/'
-    | '/dashboards/'
+    | '/dashboard-tools/'
     | '/groups/'
     | '/projects/'
     | '/settings/'
@@ -527,10 +528,10 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/north'
+    | '/north-tools'
     | '/select-gui'
     | '/apis/$apiId'
-    | '/dashboards/$dashboardId'
+    | '/dashboard-tools/$dashboardId'
     | '/groups/$groupId'
     | '/settings/appearance'
     | '/settings/profile'
@@ -539,7 +540,7 @@ export interface FileRouteTypes {
     | '/actions'
     | '/apis'
     | '/apps'
-    | '/dashboards'
+    | '/dashboard-tools'
     | '/groups'
     | '/projects'
     | '/settings'
@@ -571,12 +572,12 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/north'
+    | '/north-tools'
     | '/select-gui'
     | '/settings'
     | '/actions/$instanceId'
     | '/apis/$apiId'
-    | '/dashboards/$dashboardId'
+    | '/dashboard-tools/$dashboardId'
     | '/groups/$groupId'
     | '/projects/$projectId'
     | '/settings/appearance'
@@ -586,7 +587,7 @@ export interface FileRouteTypes {
     | '/actions/'
     | '/apis/'
     | '/apps/'
-    | '/dashboards/'
+    | '/dashboard-tools/'
     | '/groups/'
     | '/projects/'
     | '/settings/'
@@ -623,19 +624,19 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  NorthRoute: typeof NorthRoute
+  NorthToolsRoute: typeof NorthToolsRoute
   SelectGuiRoute: typeof SelectGuiRoute
   SettingsRoute: typeof SettingsRouteWithChildren
   ActionsInstanceIdRoute: typeof ActionsInstanceIdRouteWithChildren
   ApisApiIdRoute: typeof ApisApiIdRoute
-  DashboardsDashboardIdRoute: typeof DashboardsDashboardIdRoute
+  DashboardToolsDashboardIdRoute: typeof DashboardToolsDashboardIdRoute
   GroupsGroupIdRoute: typeof GroupsGroupIdRoute
   ProjectsProjectIdRoute: typeof ProjectsProjectIdRouteWithChildren
   UsersUserIdRoute: typeof UsersUserIdRoute
   ActionsIndexRoute: typeof ActionsIndexRoute
   ApisIndexRoute: typeof ApisIndexRoute
   AppsIndexRoute: typeof AppsIndexRoute
-  DashboardsIndexRoute: typeof DashboardsIndexRoute
+  DashboardToolsIndexRoute: typeof DashboardToolsIndexRoute
   GroupsIndexRoute: typeof GroupsIndexRoute
   ProjectsIndexRoute: typeof ProjectsIndexRoute
   AppsAppPathEntryIdRoute: typeof AppsAppPathEntryIdRouteWithChildren
@@ -662,11 +663,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SelectGuiRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/north': {
-      id: '/north'
-      path: '/north'
-      fullPath: '/north'
-      preLoaderRoute: typeof NorthRouteImport
+    '/north-tools': {
+      id: '/north-tools'
+      path: '/north-tools'
+      fullPath: '/north-tools'
+      preLoaderRoute: typeof NorthToolsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -697,11 +698,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GroupsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/dashboards/': {
-      id: '/dashboards/'
-      path: '/dashboards'
-      fullPath: '/dashboards/'
-      preLoaderRoute: typeof DashboardsIndexRouteImport
+    '/dashboard-tools/': {
+      id: '/dashboard-tools/'
+      path: '/dashboard-tools'
+      fullPath: '/dashboard-tools/'
+      preLoaderRoute: typeof DashboardToolsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/apps/': {
@@ -767,11 +768,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GroupsGroupIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/dashboards/$dashboardId': {
-      id: '/dashboards/$dashboardId'
-      path: '/dashboards/$dashboardId'
-      fullPath: '/dashboards/$dashboardId'
-      preLoaderRoute: typeof DashboardsDashboardIdRouteImport
+    '/dashboard-tools/$dashboardId': {
+      id: '/dashboard-tools/$dashboardId'
+      path: '/dashboard-tools/$dashboardId'
+      fullPath: '/dashboard-tools/$dashboardId'
+      preLoaderRoute: typeof DashboardToolsDashboardIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/apis/$apiId': {
@@ -1132,19 +1133,19 @@ const ProjectsProjectIdEntriesEntryIdRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  NorthRoute: NorthRoute,
+  NorthToolsRoute: NorthToolsRoute,
   SelectGuiRoute: SelectGuiRoute,
   SettingsRoute: SettingsRouteWithChildren,
   ActionsInstanceIdRoute: ActionsInstanceIdRouteWithChildren,
   ApisApiIdRoute: ApisApiIdRoute,
-  DashboardsDashboardIdRoute: DashboardsDashboardIdRoute,
+  DashboardToolsDashboardIdRoute: DashboardToolsDashboardIdRoute,
   GroupsGroupIdRoute: GroupsGroupIdRoute,
   ProjectsProjectIdRoute: ProjectsProjectIdRouteWithChildren,
   UsersUserIdRoute: UsersUserIdRoute,
   ActionsIndexRoute: ActionsIndexRoute,
   ApisIndexRoute: ApisIndexRoute,
   AppsIndexRoute: AppsIndexRoute,
-  DashboardsIndexRoute: DashboardsIndexRoute,
+  DashboardToolsIndexRoute: DashboardToolsIndexRoute,
   GroupsIndexRoute: GroupsIndexRoute,
   ProjectsIndexRoute: ProjectsIndexRoute,
   AppsAppPathEntryIdRoute: AppsAppPathEntryIdRouteWithChildren,
