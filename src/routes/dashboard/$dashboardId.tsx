@@ -4,7 +4,7 @@ import {getInfoOptions} from '../../api/queries'
 import DashboardViewerPage from '../../pages/dashboards/DashboardViewerPage'
 import {RouterContext} from '../__root'
 
-export const Route = createFileRoute('/dashboard-tools/$dashboardId')({
+export const Route = createFileRoute('/dashboard/$dashboardId')({
   component: DashboardViewerPage,
   loader: async ({context}) => {
     const routerContext = context as RouterContext

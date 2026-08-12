@@ -104,11 +104,11 @@ describe('GUI selector destinations', () => {
     expect(
       resolveGuiDestination(
         router('/develop'),
-        parseGuiDestinationSearch({destination: 'north-tools'}),
+        parseGuiDestinationSearch({destination: 'north'}),
       ),
     ).toEqual({
       v1Url: '/develop/gui/analyze/north',
-      v2Url: '/develop/north-tools',
+      v2Url: '/develop/north',
     })
     expect(
       resolveGuiDestination(
@@ -120,7 +120,7 @@ describe('GUI selector destinations', () => {
       ),
     ).toEqual({
       v1Url: '/develop/gui/',
-      v2Url: '/develop/dashboard-tools/example',
+      v2Url: '/develop/dashboard/example',
     })
   })
 

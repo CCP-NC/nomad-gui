@@ -36,9 +36,9 @@ export type GuiDestination =
   | 'dataset'
   | 'dataset-entry'
   | 'dataset-doi'
-  | 'north-tools'
+  | 'north'
   | 'apis'
-  | 'dashboard-tools'
+  | 'dashboard'
   | 'dashboard'
 
 export type GuiDestinationSearch = {
@@ -65,9 +65,9 @@ const destinations = new Set<GuiDestination>([
   'dataset',
   'dataset-entry',
   'dataset-doi',
-  'north-tools',
+  'north',
   'apis',
-  'dashboard-tools',
+  'dashboard',
   'dashboard',
 ])
 
@@ -290,22 +290,20 @@ export function resolveGuiDestination(
         }
       }
       break
-    case 'north-tools':
-      return {v1Url: v1Path('analyze/north'), v2Url: v2Path('north-tools')}
+    case 'north':
+      return {v1Url: v1Path('analyze/north'), v2Url: v2Path('north')}
     case 'apis':
       return {v1Url: v1Path('analyze/apis'), v2Url: v2Path('apis')}
-    case 'dashboard-tools':
-      return {v1Url: v1Path(), v2Url: v2Path('dashboard-tools')}
     case 'dashboard':
       if (search.dashboardId) {
         return {
           v1Url: v1Path(),
           v2Url: v2Path(
-            `dashboard-tools/${encodePathSegment(search.dashboardId)}`,
+            `dashboard/${encodePathSegment(search.dashboardId)}`,
           ),
         }
       }
-      break
+      return {v1Url: v1Path(), v2Url: v2Path('dashboard')}
   }
 
   return {v1Url: v1Base, v2Url: v2Base}
