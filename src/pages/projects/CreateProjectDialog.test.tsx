@@ -214,9 +214,7 @@ describe('CreateProjectDialog', () => {
     await userEvent.click(rowRoleSelects[0])
     await userEvent.click(screen.getByRole('option', {name: 'Reviewer'}))
     expect(rowRoleSelects[0]).toHaveTextContent('Reviewer')
-    await userEvent.click(
-      screen.getByRole('button', {name: 'Remove Reviewer User'}),
-    )
+    await userEvent.click(screen.getByTestId('delete-user-reviewer-id'))
     expect(screen.queryByText('Reviewer User')).not.toBeInTheDocument()
     await userEvent.type(userSearch, 'Reviewer')
     await userEvent.click(

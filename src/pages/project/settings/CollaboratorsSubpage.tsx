@@ -1,20 +1,15 @@
-import {Button, CircularProgress, ListItemIcon, MenuItem} from '@mui/material'
+import {Button, CircularProgress, Paper} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
-import {useCallback, useEffect, useState} from 'react'
+import {useEffect, useState} from 'react'
 
 import {useEditProjectMetadata} from '../../../api/mutations'
 import {getProjectOptions} from '../../../api/queries'
 import useApi from '../../../api/useApi'
-import {GroupIcon, PersonIcon} from '../../../components/misc/icons'
+import {GroupIcon} from '../../../components/misc/icons'
 import {PageActions} from '../../../components/page/PageActions'
-import AddGroupDialog from '../../../components/projectSettings/AddGroupDialog'
-import AddUserDialog from '../../../components/projectSettings/AddUserDialog'
-import CollaboratorsTable from '../../../components/projectSettings/CollaboratorsTable'
+import CollaboratorSelector from '../../../components/projectSettings/CollaboratorSelector'
 import {GraphUserResponse, RestUserGroup} from '../../../models/groupTypes'
-import {
-  UploadMemberRole,
-  uploadMemberRoleOptions,
-} from '../../../models/uploadTypes'
+import {UploadMemberRole} from '../../../models/uploadTypes'
 import {Route as projectRoute} from '../../../routes/projects/$projectId'
 
 export default function CollaboratorsSubpage() {
@@ -24,8 +19,6 @@ export default function CollaboratorsSubpage() {
     useEditProjectMetadata()
   const {data} = useSuspenseQuery(getProjectOptions(api!, projectId))
   const isSaving = loading || data.process_status === 'PENDING'
-  const [openUserDialog, setOpenUserDialog] = useState(false)
-  const [openGroupDialog, setOpenGroupDialog] = useState(false)
 
   const {
     coauthors,
@@ -107,26 +100,6 @@ export default function CollaboratorsSubpage() {
     }
   }
 
-  const handleMemberAdded = useCallback(
-    (newMember: {role?: UploadMemberRole; info: GraphUserResponse}) => {
-      setUsers([
-        ...users,
-        newMember as {role: UploadMemberRole; info: GraphUserResponse},
-      ])
-    },
-    [users],
-  )
-
-  const handleGroupAdded = useCallback(
-    (newGroup: {role?: UploadMemberRole; info: RestUserGroup}) => {
-      setGroups([
-        ...groups,
-        newGroup as {role: UploadMemberRole; info: RestUserGroup},
-      ])
-    },
-    [groups],
-  )
-
   return (
     <>
       <PageActions
@@ -146,40 +119,10 @@ export default function CollaboratorsSubpage() {
               {isSaving ? 'Saving...' : 'Save'}
             </Button>
           ),
-          menu: (
-            <>
-              <MenuItem onClick={() => setOpenUserDialog(true)}>
-                <ListItemIcon>
-                  <PersonIcon fontSize='small' />
-                </ListItemIcon>
-                Add User
-              </MenuItem>
-              <MenuItem onClick={() => setOpenGroupDialog(true)}>
-                <ListItemIcon>
-                  <GroupIcon fontSize='small' />
-                </ListItemIcon>
-                Add Group
-              </MenuItem>
-            </>
-          ),
         }}
         md={{
           right: (
             <>
-              <Button
-                variant='contained'
-                onClick={() => setOpenUserDialog(true)}
-                startIcon={<PersonIcon />}
-              >
-                Add User
-              </Button>
-              <Button
-                variant='contained'
-                onClick={() => setOpenGroupDialog(true)}
-                startIcon={<GroupIcon />}
-              >
-                Add Group
-              </Button>
               <Button
                 onClick={handleSaveSettings}
                 variant='contained'
@@ -197,26 +140,15 @@ export default function CollaboratorsSubpage() {
           ),
         }}
       />
-      <CollaboratorsTable
-        users={users}
-        groups={groups}
-        onUsersChanged={(updatedUsers) => setUsers(updatedUsers)}
-        onGroupsChanged={(updatedGroups) => setGroups(updatedGroups)}
-      />
-      <AddUserDialog
-        open={openUserDialog}
-        onClose={() => setOpenUserDialog(false)}
-        onUserSelected={handleMemberAdded}
-        existingUsers={users.map((user) => user.info)}
-        roleOptions={uploadMemberRoleOptions}
-        defaultRole='reviewer'
-      />
-      <AddGroupDialog
-        open={openGroupDialog}
-        onClose={() => setOpenGroupDialog(false)}
-        onGroupSelected={handleGroupAdded}
-        existingGroups={groups.map((group) => group.info)}
-      />
+      <Paper sx={{px: 2, pb: 2}}>
+        <CollaboratorSelector
+          users={users}
+          groups={groups}
+          onUsersChanged={setUsers}
+          onGroupsChanged={setGroups}
+          compactTable
+        />
+      </Paper>
     </>
   )
 }

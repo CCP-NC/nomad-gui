@@ -21,7 +21,7 @@ import {
   uploadMemberRoleOptions,
 } from '../../models/uploadTypes'
 import SearchField from '../misc/SearchField'
-import {DeleteIcon, GroupIcon, PersonIcon} from '../misc/icons'
+import {ClearIcon, DeleteIcon, GroupIcon, PersonIcon} from '../misc/icons'
 import {PageActions} from '../page/PageActions'
 import {getDefaultMRTOptions} from '../table/tableOptions'
 
@@ -38,6 +38,7 @@ export interface CollaboratorRow {
 export type CollaboratorsTableProps = {
   users: {role: UploadMemberRole; info: GraphUserResponse}[]
   groups: {role: UploadMemberRole; info: RestUserGroup}[]
+  compact?: boolean
   onUsersChanged: (
     updatedUsers: {role: UploadMemberRole; info: GraphUserResponse}[],
   ) => void
@@ -49,6 +50,7 @@ export type CollaboratorsTableProps = {
 export default function CollaboratorsTable({
   users,
   groups,
+  compact = false,
   onUsersChanged,
   onGroupsChanged,
 }: CollaboratorsTableProps) {
@@ -155,6 +157,7 @@ export default function CollaboratorsTable({
       columnHelper.accessor('role', {
         header: 'Role',
         size: 160,
+        grow: false,
         enableSorting: false,
         filterVariant: 'multi-select',
         filterSelectOptions: Object.values(uploadMemberRoleOptions),
@@ -202,6 +205,7 @@ export default function CollaboratorsTable({
         id: 'actions',
         header: '',
         size: 60,
+        grow: false,
         enableColumnFilter: false,
         enableSorting: false,
         enableHiding: false,
@@ -220,7 +224,7 @@ export default function CollaboratorsTable({
               onClick={handleDelete}
               data-testid={`delete-${type}-${id}`}
             >
-              <DeleteIcon />
+              {compact ? <ClearIcon /> : <DeleteIcon />}
             </IconButton>
           )
         },
@@ -237,6 +241,24 @@ export default function CollaboratorsTable({
 
   const defaultMRTOptions = getDefaultMRTOptions<CollaboratorRow>()
 
+  const visibleColumns = useMemo(
+    () =>
+      compact
+        ? columns.filter((column) => {
+            const definition = column as {
+              id?: string
+              accessorKey?: string
+            }
+            return (
+              definition.id === 'actions' ||
+              definition.accessorKey === 'name' ||
+              definition.accessorKey === 'role'
+            )
+          })
+        : columns,
+    [columns, compact],
+  )
+
   const initialState = useMemo<Partial<MRT_TableState<CollaboratorRow>>>(
     () => ({
       density: 'compact',
@@ -247,13 +269,17 @@ export default function CollaboratorsTable({
 
   const table = useMaterialReactTable<CollaboratorRow>({
     ...defaultMRTOptions,
-    columns,
+    columns: visibleColumns,
     data,
     initialState,
     enableEditing: false,
+    enableTopToolbar: !compact,
+    enableBottomToolbar: !compact,
+    muiTableBodyCellProps: compact ? {sx: {borderBottom: 'none'}} : undefined,
     enableColumnOrdering: false,
     enableStickyHeader: true,
     enableStickyFooter: false,
+    muiTableHeadProps: compact ? {sx: {display: 'none'}} : undefined,
     enableColumnActions: false,
     enableFullScreenToggle: false,
     enableRowNumbers: false,

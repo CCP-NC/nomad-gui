@@ -6,44 +6,21 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-  Tab,
-  Tabs,
+  IconButton,
   TextField,
   Typography,
 } from '@mui/material'
-import {
-  FormEvent,
-  MouseEvent,
-  SyntheticEvent,
-  useCallback,
-  useEffect,
-  useState,
-} from 'react'
+import {FormEvent, MouseEvent, useCallback, useEffect, useState} from 'react'
 import {useDropzone} from 'react-dropzone'
 
-import {
-  AddIcon,
-  ClearIcon,
-  FileIcon,
-  GroupIcon,
-  PersonIcon,
-} from '../../components/misc/icons'
-import {SearchGroup} from '../../components/projectSettings/SearchGroup'
-import {SearchUser} from '../../components/projectSettings/SearchUser'
+import {AddIcon, ClearIcon, FileIcon} from '../../components/misc/icons'
+import CollaboratorSelector, {
+  SelectedCollaborator,
+  SelectedGroup,
+} from '../../components/projectSettings/CollaboratorSelector'
 import DropZone from '../../components/upload/DropZone'
-import {UserResponse} from '../../models/graphResponseModels'
-import {RestUserGroup} from '../../models/groupTypes'
-import {
-  UploadMemberRole,
-  uploadMemberRoleOptions,
-} from '../../models/uploadTypes'
 
-export type SelectedCollaborator = {role: UploadMemberRole; info: UserResponse}
-export type SelectedGroup = {role: UploadMemberRole; info: RestUserGroup}
+export type {SelectedCollaborator, SelectedGroup}
 export type CreateProjectData = {
   projectName: string
   description: string
@@ -74,11 +51,6 @@ export default function CreateProjectDialog({
     SelectedCollaborator[]
   >([])
   const [selectedGroups, setSelectedGroups] = useState<SelectedGroup[]>([])
-  const [collaboratorType, setCollaboratorType] = useState<'users' | 'groups'>(
-    'users',
-  )
-  const [collaboratorRole, setCollaboratorRole] =
-    useState<UploadMemberRole>('coauthor')
 
   useEffect(() => {
     if (!open) return
@@ -87,8 +59,6 @@ export default function CreateProjectDialog({
     setSelectedFiles([])
     setSelectedCollaborators([])
     setSelectedGroups([])
-    setCollaboratorType('users')
-    setCollaboratorRole('coauthor')
   }, [open])
 
   const handleDrop = useCallback(
@@ -124,24 +94,15 @@ export default function CreateProjectDialog({
       groups: selectedGroups,
     })
   }
-  const roles = Object.values(uploadMemberRoleOptions)
 
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      maxWidth='sm'
-      fullWidth
-      slotProps={{
-        paper: {sx: {height: 800, maxHeight: 'none', overflow: 'hidden'}},
-      }}
-    >
+    <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth>
       <form
         onSubmit={handleSubmit}
         style={{height: '100%', display: 'flex', flexDirection: 'column'}}
       >
         <DialogTitle>New Project</DialogTitle>
-        <DialogContent sx={{flex: 1, minHeight: 0, overflow: 'hidden'}}>
+        <DialogContent sx={{flex: 1, minHeight: 0}}>
           <DialogContentText>
             Add project name, attach files, and invite collaborators
           </DialogContentText>
@@ -182,7 +143,6 @@ export default function CreateProjectDialog({
               overflow: 'hidden',
             }}
           >
-            <Typography variant='subtitle1'>Attach files</Typography>
             <Box
               sx={{
                 display: 'flex',
@@ -192,9 +152,9 @@ export default function CreateProjectDialog({
               }}
             >
               <Typography
-                variant='body2'
+                variant='subtitle1'
                 color='text.secondary'
-              >{`Drag and drop files here \u00B7 ${selectedFiles.length} file${selectedFiles.length > 1 ? 's' : ''} selected`}</Typography>
+              >{`Drag and drop files here \u00B7 ${selectedFiles.length} file${selectedFiles.length > 1 ? 's' : ''} selected${selectedFiles.length > 0 ? ` \u00B7 ${formatFileSize(selectedFiles.reduce((total, file) => total + file.size, 0))}` : ''}`}</Typography>
               <Button
                 type='button'
                 startIcon={<AddIcon />}
@@ -208,8 +168,10 @@ export default function CreateProjectDialog({
                 sx={{
                   mt: 1,
                   display: 'grid',
-                  gap: 0.5,
-                  maxHeight: 80,
+                  gap: 0,
+                  alignContent: 'start',
+                  height: 100,
+                  maxHeight: 100,
                   overflowY: 'auto',
                 }}
               >
@@ -221,8 +183,10 @@ export default function CreateProjectDialog({
                       alignItems: 'center',
                       gap: 1,
                       px: 1,
-                      py: 0.5,
-                      backgroundColor: 'background.paper',
+                      py: 0.25,
+                      '&:hover': {
+                        backgroundColor: 'action.hover',
+                      },
                     }}
                   >
                     <FileIcon fontSize='small' color='action' />
@@ -239,8 +203,10 @@ export default function CreateProjectDialog({
                     >
                       {file.name}
                     </Typography>
-                    <Button
+                    <IconButton
                       type='button'
+                      color='inherit'
+                      size='small'
                       aria-label={`Remove ${file.name}`}
                       onClick={(event: MouseEvent<HTMLButtonElement>) => {
                         event.stopPropagation()
@@ -251,160 +217,29 @@ export default function CreateProjectDialog({
                       sx={{minWidth: 0, p: 0.5}}
                     >
                       <ClearIcon fontSize='small' />
-                    </Button>
+                    </IconButton>
                   </Box>
                 ))}
               </Box>
             )}
           </DropZone>
-          <Box sx={{mt: 1}}>
-            <Tabs
-              value={collaboratorType}
-              onChange={(_event: SyntheticEvent, value: 'users' | 'groups') =>
-                setCollaboratorType(value)
-              }
-              aria-label='Collaborator type'
-              sx={{mb: 1}}
-            >
-              <Tab value='users' label='Add user' />
-              <Tab value='groups' label='Add group' />
-            </Tabs>
-            <Box
-              sx={{
-                mt: 1,
-                p: 1,
-                border: '1px solid',
-                borderColor: 'divider',
-                borderRadius: 1,
-                overflow: 'hidden',
-                height: 200,
-                display: 'flex',
-                flexDirection: 'column',
-              }}
-            >
-              <Box
-                sx={{
-                  display: 'flex',
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 1,
-                }}
-              >
-                {collaboratorType === 'users' ? (
-                  <SearchUser
-                    selectedUser={null}
-                    autoFocus={false}
-                    onUserSelected={(user) =>
-                      setSelectedCollaborators((current) => [
-                        ...current,
-                        {role: collaboratorRole, info: user},
-                      ])
-                    }
-                    filter={selectedCollaborators.map(({info}) => info)}
-                  />
-                ) : (
-                  <SearchGroup
-                    selectedGroup={null}
-                    autoFocus={false}
-                    onGroupSelected={(group) =>
-                      setSelectedGroups((current) => [
-                        ...current,
-                        {role: collaboratorRole, info: group},
-                      ])
-                    }
-                    filter={selectedGroups.map(({info}) => info)}
-                  />
-                )}
-                <FormControl sx={{minWidth: 120}}>
-                  <InputLabel id='collaborator-role-label'>Role</InputLabel>
-                  <Select
-                    labelId='collaborator-role-label'
-                    value={collaboratorRole}
-                    label='Role'
-                    onChange={(event) =>
-                      setCollaboratorRole(
-                        event.target.value as UploadMemberRole,
-                      )
-                    }
-                  >
-                    {roles.map((option) => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </Box>
-              <Box
-                sx={{
-                  height: 120,
-                  minHeight: 80,
-                  overflowY: 'auto',
-                  mt: 1,
-                  display: 'grid',
-                  gap: 0.5,
-                }}
-              >
-                {selectedCollaborators.length === 0 &&
-                  selectedGroups.length === 0 && (
-                    <Typography variant='body2' color='text.secondary'>
-                      Added collaborators will appear here.
-                    </Typography>
-                  )}
-                {selectedCollaborators.map(({info, role}) => (
-                  <CollaboratorRow
-                    key={info.user_id}
-                    label={info.name || info.user_id || ''}
-                    icon={<PersonIcon fontSize='small' color='action' />}
-                    role={role}
-                    roles={roles}
-                    onRoleChange={(newRole) =>
-                      setSelectedCollaborators((current) =>
-                        current.map((selected) =>
-                          selected.info.user_id === info.user_id
-                            ? {...selected, role: newRole}
-                            : selected,
-                        ),
-                      )
-                    }
-                    onRemove={() =>
-                      setSelectedCollaborators((current) =>
-                        current.filter(
-                          ({info: selected}) =>
-                            selected.user_id !== info.user_id,
-                        ),
-                      )
-                    }
-                  />
-                ))}
-                {selectedGroups.map(({info, role}) => (
-                  <CollaboratorRow
-                    key={info.group_id}
-                    label={info.group_name || info.group_id}
-                    icon={<GroupIcon fontSize='small' color='action' />}
-                    role={role}
-                    roles={roles}
-                    onRoleChange={(newRole) =>
-                      setSelectedGroups((current) =>
-                        current.map((selected) =>
-                          selected.info.group_id === info.group_id
-                            ? {...selected, role: newRole}
-                            : selected,
-                        ),
-                      )
-                    }
-                    onRemove={() =>
-                      setSelectedGroups((current) =>
-                        current.filter(
-                          ({info: selected}) =>
-                            selected.group_id !== info.group_id,
-                        ),
-                      )
-                    }
-                  />
-                ))}
-              </Box>
-            </Box>
+
+          <Box
+            sx={{
+              mt: 1,
+              p: 1,
+              border: '1px solid',
+              borderColor: 'divider',
+              borderRadius: 2,
+            }}
+          >
+            <CollaboratorSelector
+              users={selectedCollaborators}
+              groups={selectedGroups}
+              onUsersChanged={setSelectedCollaborators}
+              onGroupsChanged={setSelectedGroups}
+              compactTable
+            />
           </Box>
         </DialogContent>
         <DialogActions>
@@ -422,56 +257,14 @@ export default function CreateProjectDialog({
   )
 }
 
-function CollaboratorRow({
-  label,
-  icon,
-  role,
-  roles,
-  onRoleChange,
-  onRemove,
-}: {
-  label: string
-  icon: React.ReactNode
-  role: UploadMemberRole
-  roles: (typeof uploadMemberRoleOptions)[keyof typeof uploadMemberRoleOptions][]
-  onRoleChange: (role: UploadMemberRole) => void
-  onRemove: () => void
-}) {
-  return (
-    <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 1,
-        p: 0.5,
-        backgroundColor: 'action.hover',
-        height: 50,
-      }}
-    >
-      {icon}
-      <Typography sx={{flex: 1}}>{label}</Typography>
-      <Select
-        size='small'
-        value={role}
-        aria-label={`Role for ${label}`}
-        onChange={(event) =>
-          onRoleChange(event.target.value as UploadMemberRole)
-        }
-      >
-        {roles.map((option) => (
-          <MenuItem key={option.value} value={option.value}>
-            {option.label}
-          </MenuItem>
-        ))}
-      </Select>
-      <Button
-        type='button'
-        aria-label={`Remove ${label}`}
-        onClick={onRemove}
-        sx={{minWidth: 0, p: 0.5}}
-      >
-        <ClearIcon fontSize='small' />
-      </Button>
-    </Box>
-  )
+function formatFileSize(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`
+  const units = ['KB', 'MB', 'GB']
+  let size = bytes
+  let unitIndex = -1
+  do {
+    size /= 1024
+    unitIndex += 1
+  } while (size >= 1024 && unitIndex < units.length - 1)
+  return `${size.toFixed(size >= 10 ? 0 : 1)} ${units[unitIndex]}`
 }
