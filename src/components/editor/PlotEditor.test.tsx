@@ -41,10 +41,10 @@ describe('PlotEditor', () => {
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
   })
 
-  it('renders a single plot without a dropdown', () => {
+  it('renders a single plot without a dropdown', async () => {
     setup([{label: 'only', figure}])
     render(<Layout layout={layout} />)
-    expect(screen.getByTestId('figure-stub')).toHaveTextContent('only')
+    expect(await screen.findByTestId('figure-stub')).toHaveTextContent('only')
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
   })
 
@@ -55,7 +55,7 @@ describe('PlotEditor', () => {
       {label: 'third', figure},
     ])
     render(<Layout layout={layout} />)
-    expect(screen.getByTestId('figure-stub')).toHaveTextContent('first')
+    expect(await screen.findByTestId('figure-stub')).toHaveTextContent('first')
 
     const dropdown = screen.getByRole('combobox')
     expect(dropdown).toBeInTheDocument()
@@ -68,13 +68,13 @@ describe('PlotEditor', () => {
   it('falls back to "Plot N" when items have no label', async () => {
     setup([{figure}, {figure}])
     render(<Layout layout={layout} />)
-    const dropdown = screen.getByRole('combobox')
+    const dropdown = await screen.findByRole('combobox')
     await userEvent.click(dropdown)
     expect(screen.getByRole('option', {name: 'Plot 1'})).toBeInTheDocument()
     expect(screen.getByRole('option', {name: 'Plot 2'})).toBeInTheDocument()
   })
 
-  it('renders a single plot when path includes an index', () => {
+  it('renders a single plot when path includes an index', async () => {
     const indexedLayout: LayoutItem = {
       type: 'plot',
       property: 'figures/0',
@@ -84,7 +84,7 @@ describe('PlotEditor', () => {
       {label: 'second', figure},
     ])
     render(<Layout layout={indexedLayout} />)
-    expect(screen.getByTestId('figure-stub')).toHaveTextContent('first')
+    expect(await screen.findByTestId('figure-stub')).toHaveTextContent('first')
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
   })
 })

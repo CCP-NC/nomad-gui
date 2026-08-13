@@ -1,8 +1,25 @@
-import {Box, Divider, Grid, Tab, Tabs, Theme, Typography} from '@mui/material'
+import {
+  Box,
+  Divider,
+  Grid,
+  Skeleton,
+  Tab,
+  Tabs,
+  Theme,
+  Typography,
+} from '@mui/material'
 import {styled, useTheme} from '@mui/material/styles'
 import {SimpleTreeView, TreeItem, treeItemClasses} from '@mui/x-tree-view'
 import {cloneDeep, isEmpty, isNil, merge} from 'lodash-es'
-import React, {ReactNode, memo, useCallback, useMemo, useState} from 'react'
+import React, {
+  ReactNode,
+  Suspense,
+  lazy,
+  memo,
+  useCallback,
+  useMemo,
+  useState,
+} from 'react'
 
 import QuantityEditor from '../../components/editor/QuantityEditor'
 import Floatable from '../../legacy/components/visualization/Floatable'
@@ -10,7 +27,12 @@ import {MSectionResponse} from '../../models/graphResponseModels'
 import useEntry from '../../pages/entry/EntryContext'
 import {useArchiveProperty} from '../archive/useArchive'
 import {AbstractItem} from '../layout/Layout'
-import Structure from '../visualization/Structure'
+
+// Keep topology parsing and archive prefetching on the initial route path, but
+// load the NGL/Three.js implementation only when a material visualization is
+// actually rendered. The archive request can therefore run in parallel with
+// downloading and evaluating the WebGL viewer.
+const Structure = lazy(() => import('../visualization/Structure'))
 
 type Tab =
   | 'Composition'
@@ -108,17 +130,27 @@ const MaterialView: React.FC<MaterialProps> = memo(({index, archive}) => {
               </Box>
               <Divider orientation='vertical' sx={{mx: 1.5}} />
               <Box sx={{flex: '1 1 50%'}}>
-                <Structure
-                  topologyMap={topologyMap}
-                  entryId={entry_id}
-                  // Only once archive is loaded, the data for 'atoms' and
-                  // 'atoms_ref' will be present. Until that we can't load the
-                  // visualization as the topology can't tell which system to
-                  // load. TODO: Maybe the indices etc. could be stored in ES to
-                  // allow the structure to be loaded once metadata is ready?
-                  selected={archive ? selected : undefined}
-                  onFullscreen={handleFloat}
-                />
+                <Suspense
+                  fallback={
+                    <Skeleton
+                      aria-label='Loading structure viewer'
+                      variant='rounded'
+                      height='100%'
+                    />
+                  }
+                >
+                  <Structure
+                    topologyMap={topologyMap}
+                    entryId={entry_id}
+                    // Only once archive is loaded, the data for 'atoms' and
+                    // 'atoms_ref' will be present. Until that we can't load the
+                    // visualization as the topology can't tell which system to
+                    // load. TODO: Maybe the indices etc. could be stored in ES to
+                    // allow the structure to be loaded once metadata is ready?
+                    selected={archive ? selected : undefined}
+                    onFullscreen={handleFloat}
+                  />
+                </Suspense>
               </Box>
             </Box>
           </Box>

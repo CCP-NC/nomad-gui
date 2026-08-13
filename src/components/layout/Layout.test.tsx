@@ -6,6 +6,10 @@ import {Item, Layout} from './Layout'
 import {Text} from './TextItem'
 import useLayoutProps from './useLayoutProps'
 
+vi.mock('../editor/PlotEditor', () => ({
+  default: () => <div>lazy plot editor</div>,
+}))
+
 describe('Layout', () => {
   it('renders a layout with TextItem', () => {
     render(<Layout layout={{type: 'text', content: 'test_content'}} />)
@@ -40,6 +44,13 @@ describe('Layout', () => {
     fireEvent.click(screen.getByText(/Unknown layout type/))
     expect(screen.queryByText(/Unknown layout type/)).not.toBeInTheDocument()
     expect(screen.getByText('test_content')).toBeInTheDocument()
+  })
+
+  it('shows a fallback while a code-split visualization resolves', async () => {
+    render(<Layout layout={{type: 'plot'} as unknown as Text} />)
+
+    expect(screen.getByLabelText('Loading visualization')).toBeInTheDocument()
+    expect(await screen.findByText('lazy plot editor')).toBeInTheDocument()
   })
 
   describe('Item registerHeaderAction', () => {

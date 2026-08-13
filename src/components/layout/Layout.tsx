@@ -11,39 +11,29 @@ import React, {PropsWithChildren, useCallback, useMemo, useState} from 'react'
 
 import {MSectionRequest} from '../../models/graphRequestModels'
 import {CardHeader} from '../cards/CardHeader'
-import BandStructureViewer, {BandStructure} from '../editor/BandStructureViewer'
-import BrillouinZoneViewer, {BrillouinZone} from '../editor/BrillouinZoneViewer'
-import DOSViewer, {DOS} from '../editor/DOSViewer'
+import type {BandStructure} from '../editor/BandStructureViewer'
+import type {BrillouinZone} from '../editor/BrillouinZoneViewer'
+import type {DOS} from '../editor/DOSViewer'
 import ElementItem, {Element} from '../editor/ElementItem'
-import EnergyVolumeCurveViewer, {
-  EvMechanicalProperties,
-} from '../editor/EnergyVolumeCurveViewer'
-import GeometryOptimizationViewer, {
-  GeometryOptimization,
-} from '../editor/GeometryOptimizationViewer'
-import HDF5Editor, {HDF5} from '../editor/HDF5Editor'
-import HeatCapacityViewer, {HeatCapacity} from '../editor/HeatCapacityViewer'
-import HelmholtzFreeEnergyViewer, {
-  HelmholtzFreeEnergy,
-} from '../editor/HelmholtzFreeEnergyViewer'
+import type {EvMechanicalProperties} from '../editor/EnergyVolumeCurveViewer'
+import type {GeometryOptimization} from '../editor/GeometryOptimizationViewer'
+import type {HDF5} from '../editor/HDF5Editor'
+import type {HeatCapacity} from '../editor/HeatCapacityViewer'
+import type {HelmholtzFreeEnergy} from '../editor/HelmholtzFreeEnergyViewer'
 import ImagePreviewItem, {ImagePreview} from '../editor/ImagePreviewItem'
 import MaterialViewer, {Material} from '../editor/MaterialViewer'
-import PlotEditor, {Plot} from '../editor/PlotEditor'
+import type {Plot} from '../editor/PlotEditor'
 import QuantityEditor, {Quantity} from '../editor/QuantityEditor'
-import RadialDistributionFunctionViewer, {
-  RadialDistributionFunction,
-} from '../editor/RadialDistributionFunctionViewer'
-import RadiusOfGyrationViewer, {
-  RadiusOfGyration,
-} from '../editor/RadiusOfGyrationViewer'
+import type {RadialDistributionFunction} from '../editor/RadialDistributionFunctionViewer'
+import type {RadiusOfGyration} from '../editor/RadiusOfGyrationViewer'
 import RichTextEditor, {RichText} from '../editor/RichTextEditor'
 import SubSectionEditor, {SubSection} from '../editor/SubSectionEditor'
 import SubSectionNavEditor, {SubSectionNav} from '../editor/SubSectionNavEditor'
 import SubSectionTableEditor, {
   SubSectionTable,
 } from '../editor/SubSectionTableEditor'
-import TrajectoryViewer, {Trajectory} from '../editor/TrajectoryViewer'
-import WorkflowViewer, {Workflow} from '../editor/WorkflowViewer'
+import type {Trajectory} from '../editor/TrajectoryViewer'
+import type {Workflow} from '../editor/WorkflowViewer'
 import ErrorBoundary from '../misc/ErrorBoundary'
 import ExpandMore from '../misc/ExpandMore'
 import ConditionItem, {Condition} from './ConditionItem'
@@ -51,6 +41,7 @@ import {useContainerContext} from './ContainerContext'
 import ContainerItem, {Container} from './ContainerItem'
 import DividerItem, {Divider} from './DividerItem'
 import ImageItem, {Image} from './ImageItem'
+import LazyLayoutItem from './LazyLayoutItem'
 import MarkdownItem, {Markdown} from './MarkdownItem'
 import TextItem, {Text} from './TextItem'
 import ValueItem, {Value} from './ValueItem'
@@ -79,24 +70,62 @@ const components = {
   subSectionNav: SubSectionNavEditor,
   table: SubSectionTableEditor,
   imagePreview: ImagePreviewItem,
-  plot: PlotEditor,
+  plot: React.lazy(() => import('../editor/PlotEditor')),
   material: MaterialViewer,
-  band_structure_electronic: BandStructureViewer,
-  band_structure_vibrational: BandStructureViewer,
-  brillouin_zone_electronic: BrillouinZoneViewer,
-  brillouin_zone_vibrational: BrillouinZoneViewer,
-  dos_electronic: DOSViewer,
-  dos_vibrational: DOSViewer,
-  heat_capacity: HeatCapacityViewer,
-  helmholtz_free_energy: HelmholtzFreeEnergyViewer,
-  radial_distribution_function: RadialDistributionFunctionViewer,
-  radius_of_gyration: RadiusOfGyrationViewer,
-  geometry_optimization: GeometryOptimizationViewer,
-  workflow: WorkflowViewer,
-  hdf5: HDF5Editor,
-  trajectories: TrajectoryViewer,
-  energy_volume_curve: EnergyVolumeCurveViewer,
+  band_structure_electronic: React.lazy(
+    () => import('../editor/BandStructureViewer'),
+  ),
+  band_structure_vibrational: React.lazy(
+    () => import('../editor/BandStructureViewer'),
+  ),
+  brillouin_zone_electronic: React.lazy(
+    () => import('../editor/BrillouinZoneViewer'),
+  ),
+  brillouin_zone_vibrational: React.lazy(
+    () => import('../editor/BrillouinZoneViewer'),
+  ),
+  dos_electronic: React.lazy(() => import('../editor/DOSViewer')),
+  dos_vibrational: React.lazy(() => import('../editor/DOSViewer')),
+  heat_capacity: React.lazy(() => import('../editor/HeatCapacityViewer')),
+  helmholtz_free_energy: React.lazy(
+    () => import('../editor/HelmholtzFreeEnergyViewer'),
+  ),
+  radial_distribution_function: React.lazy(
+    () => import('../editor/RadialDistributionFunctionViewer'),
+  ),
+  radius_of_gyration: React.lazy(
+    () => import('../editor/RadiusOfGyrationViewer'),
+  ),
+  geometry_optimization: React.lazy(
+    () => import('../editor/GeometryOptimizationViewer'),
+  ),
+  workflow: React.lazy(() => import('../editor/WorkflowViewer')),
+  hdf5: React.lazy(() => import('../editor/HDF5Editor')),
+  trajectories: React.lazy(() => import('../editor/TrajectoryViewer')),
+  energy_volume_curve: React.lazy(
+    () => import('../editor/EnergyVolumeCurveViewer'),
+  ),
 }
+
+const lazyComponentTypes = new Set(['geometry_optimization', 'workflow'])
+const codeSplitComponentTypes = new Set([
+  'band_structure_electronic',
+  'band_structure_vibrational',
+  'brillouin_zone_electronic',
+  'brillouin_zone_vibrational',
+  'dos_electronic',
+  'dos_vibrational',
+  'heat_capacity',
+  'helmholtz_free_energy',
+  'radial_distribution_function',
+  'radius_of_gyration',
+  'geometry_optimization',
+  'workflow',
+  'hdf5',
+  'plot',
+  'trajectories',
+  'energy_volume_curve',
+])
 
 export type LayoutItem =
   | Condition
@@ -309,7 +338,30 @@ function RenderedLayout({layout, loading, writable}: LayoutProps) {
             technicalView: layout.technicalView,
           }),
         }
-  return React.createElement(component, props)
+  const rendered = React.createElement(
+    component as React.ComponentType<typeof props>,
+    props,
+  )
+  const withCodeSplitFallback = codeSplitComponentTypes.has(type) ? (
+    <React.Suspense
+      fallback={
+        <Skeleton
+          aria-label='Loading visualization'
+          variant='rounded'
+          height='100%'
+        />
+      }
+    >
+      {rendered}
+    </React.Suspense>
+  ) : (
+    rendered
+  )
+  return lazyComponentTypes.has(type) ? (
+    <LazyLayoutItem>{withCodeSplitFallback}</LazyLayoutItem>
+  ) : (
+    withCodeSplitFallback
+  )
 }
 
 export type LayoutProps = {
