@@ -50,6 +50,10 @@ function deletionRequestTimeout(deadline: number): number {
   return Math.min(Math.max(deadline - Date.now(), 1_000), 5_000)
 }
 
+function deletionIsPending(project: ProjectProcData): boolean {
+  return project.process_running && project.current_process === 'delete_upload'
+}
+
 class RestApiError extends Error {
   constructor(
     message: string,
@@ -524,7 +528,9 @@ export class ProjectsRestApi extends BaseRestApi {
         }
 
         for (const project of remaining) {
-          if (project.upload_id) {
+          // DELETE connects to Temporal and starts an asynchronous workflow.
+          // Once accepted, poll its state instead of submitting another one.
+          if (project.upload_id && !deletionIsPending(project)) {
             await this.delete(project.upload_id, {
               timeout: deletionRequestTimeout(deadline),
             })
@@ -579,14 +585,20 @@ export class ProjectsRestApi extends BaseRestApi {
 
     while (Date.now() <= deadline) {
       try {
-        await this.delete(projectId, {
-          timeout: deletionRequestTimeout(deadline),
-        })
         remaining = await this.getById(projectId, {
           timeout: deletionRequestTimeout(deadline),
         })
         if (!remaining) {
           return projectId
+        }
+
+        // The endpoint connects to Temporal before it can start a delete
+        // workflow. Once one is pending, another DELETE must describe/terminate
+        // registered workflows and can block on the same unhealthy service.
+        if (!deletionIsPending(remaining)) {
+          await this.delete(projectId, {
+            timeout: deletionRequestTimeout(deadline),
+          })
         }
       } catch (error) {
         lastError = error

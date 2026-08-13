@@ -5,7 +5,7 @@ import {users} from '../../utils/e2e.data'
 import {ProjectsRestApi} from '../../utils/e2e.helper'
 
 test.use({storageState: users.user1.authFile})
-test.setTimeout(180_000)
+test.setTimeout(90_000)
 
 let projectsApi: ProjectsRestApi | undefined
 let projectId: string | undefined
@@ -13,17 +13,26 @@ let projectId: string | undefined
 function waitForUploadResponse(page: Page) {
   if (!projectId) throw new Error('Upload test project is not initialized')
   const rawPath = `/uploads/${projectId}/raw/`
-  return page.waitForResponse((response) => {
-    const url = new URL(response.url())
-    return (
-      response.request().method() === 'PUT' && url.pathname.endsWith(rawPath)
-    )
-  })
+  return page.waitForResponse(
+    (response) => {
+      const url = new URL(response.url())
+      return (
+        response.request().method() === 'PUT' && url.pathname.endsWith(rawPath)
+      )
+    },
+    {timeout: 60_000},
+  )
 }
 
 async function expectUploadResponse(responsePromise: Promise<Response>) {
   const response = await responsePromise
-  expect(response.ok()).toBe(true)
+  const responseBody = response.ok()
+    ? ''
+    : await response.text().catch(() => '<unreadable response body>')
+  expect(
+    response.ok(),
+    `Upload failed with HTTP ${response.status()}: ${responseBody}`,
+  ).toBe(true)
   expect(new URL(response.url()).searchParams.get('trigger_processing')).toBe(
     'false',
   )
@@ -55,11 +64,14 @@ test.beforeEach(async ({page, playwright, browserName}) => {
   ).toBeEnabled()
 })
 
-test.afterEach(async () => {
+test.afterEach(async ({page}) => {
   if (!projectsApi) return
   try {
+    // If the test timed out while PUT was still in flight, close its browser
+    // connection before asking the backend to delete the same project.
+    await page.close({runBeforeUnload: false}).catch(() => undefined)
     if (projectId) {
-      expect(await projectsApi.delete(projectId, {timeout: 10_000})).toBe(true)
+      await projectsApi.deleteById(projectId, {timeout: 60_000})
     }
   } finally {
     await projectsApi.dispose()

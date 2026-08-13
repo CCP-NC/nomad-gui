@@ -175,8 +175,20 @@ e2e_tests:
       command:
         - start-dev
         - --import-realm
-    - name: ghcr.io/fairmat-nfdi/temporal-dev-server:v1.4.0
+    - name: temporalio/temporal:1.6.1
       alias: temporal
+      # Workflow history does not need to survive an ephemeral E2E job. Run
+      # Temporal with its in-memory store instead of file-backed SQLite on the
+      # Kubernetes container filesystem.
+      entrypoint:
+        - temporal
+      command:
+        - server
+        - start-dev
+        - --ip
+        - 0.0.0.0
+        - --ui-port
+        - '8080'
     - name: docker.elastic.co/elasticsearch/elasticsearch:7.17.1
       alias: elastic
       command:

@@ -335,6 +335,7 @@ test.describe(() => {
   })
 
   test.afterAll(async ({playwright: _playwright}, testInfo) => {
+    test.setTimeout(120_000)
     void _playwright
     try {
       if (user1Api && projectId) {
