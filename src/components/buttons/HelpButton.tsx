@@ -31,23 +31,37 @@ import React, {forwardRef, useCallback, useState} from 'react'
 import Markdown from '../markdown/Markdown'
 import {HelpIcon} from '../misc/icons'
 
-export interface HelpButtonProps extends IconButtonProps {
+export interface HelpButtonProps extends Omit<IconButtonProps, 'content'> {
   /** Title shown in the help dialog. Defaults to 'Help'. */
   heading?: string
-  /** Markdown content shown in the help dialog. */
+  /** Markdown content shown in the help dialog. Ignored if content is provided. */
   text?: string
+  /** Custom ReactNode content shown in the help dialog. */
+  content?: React.ReactNode
   /** Maximum width of the help dialog. */
   maxWidth?: DialogProps['maxWidth']
+  /** Stretch the dialog to `maxWidth`. Defaults to false. */
+  fullWidth?: boolean
   /** Props forwarded to the default help icon. Ignored if children are given. */
   IconProps?: SvgIconProps
 }
 
 /**
- * Button that opens a dialog with markdown-formatted help content.
+ * Button that opens a dialog with markdown-formatted or custom help content.
  */
 const HelpButton = forwardRef<HTMLButtonElement, HelpButtonProps>(
   function HelpButton(
-    {heading, text, maxWidth, IconProps, children, onClick, ...iconButtonProps},
+    {
+      heading,
+      text,
+      content,
+      maxWidth,
+      fullWidth,
+      IconProps,
+      children,
+      onClick,
+      ...iconButtonProps
+    },
     ref,
   ) {
     const [open, setOpen] = useState(false)
@@ -69,9 +83,11 @@ const HelpButton = forwardRef<HTMLButtonElement, HelpButtonProps>(
         <HelpDialog
           heading={heading}
           text={text}
+          content={content}
           open={open}
           onClose={handleClose}
           maxWidth={maxWidth}
+          fullWidth={fullWidth}
         />
       </>
     )
@@ -81,7 +97,9 @@ const HelpButton = forwardRef<HTMLButtonElement, HelpButtonProps>(
 interface HelpDialogProps {
   heading?: string
   text?: string
+  content?: React.ReactNode
   maxWidth?: DialogProps['maxWidth']
+  fullWidth?: boolean
   open: boolean
   onClose: () => void
 }
@@ -89,15 +107,22 @@ interface HelpDialogProps {
 const HelpDialog = ({
   heading,
   text,
+  content,
   maxWidth,
+  fullWidth,
   open,
   onClose,
 }: HelpDialogProps) => {
   return (
-    <Dialog maxWidth={maxWidth} onClose={onClose} open={open}>
+    <Dialog
+      maxWidth={maxWidth}
+      fullWidth={fullWidth}
+      onClose={onClose}
+      open={open}
+    >
       <DialogTitle>{heading || 'Help'}</DialogTitle>
       <DialogContent>
-        <Markdown content={text ?? ''} />
+        {content ?? <Markdown content={text ?? ''} />}
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose} color='primary'>

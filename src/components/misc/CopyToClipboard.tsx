@@ -1,8 +1,7 @@
 import {Tooltip, TooltipProps} from '@mui/material'
 import IconButton from '@mui/material/IconButton'
-import {useState} from 'react'
-import useMountedState from '../../hooks/useMountedState'
 
+import useCopyToClipboard from '../../hooks/useCopyToClipboard'
 import {ClipboardIcon} from './icons'
 
 export type CopyToClipboardProps = {
@@ -16,28 +15,21 @@ export default function CopyToClipboard({
   tooltipProps,
   copiedDelay = 200,
 }: CopyToClipboardProps) {
-  const [isCopied, setIsCopied] = useState(false)
-  const isMounted = useMountedState()
+  const {copied, copy, reset} = useCopyToClipboard()
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault()
     event.stopPropagation()
-    navigator.clipboard.writeText(value).then(() => {
-      setIsCopied(true)
-    })
+    void copy(value)
   }
 
   const handleClose = () => {
-    setTimeout(() => {
-      if (isMounted()) {
-        setIsCopied(false)
-      }
-    }, copiedDelay)
+    reset(copiedDelay)
   }
 
   return (
     <Tooltip
-      title={isCopied ? 'Copied!' : 'Copy to clipboard'}
+      title={copied ? 'Copied!' : 'Copy to clipboard'}
       onClose={handleClose}
       {...tooltipProps}
     >

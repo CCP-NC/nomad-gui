@@ -20,13 +20,34 @@
 // used for performing the parsing, creating an info dialog and for
 // including/excluding certain syntaxes with the app config.
 
-const opMap = {
+export type SearchSyntaxKey =
+  | 'existence'
+  | 'equality'
+  | 'range_bounded'
+  | 'range_half_bounded'
+  | 'free_text'
+
+export interface SearchSyntaxDefinition {
+  regex: RegExp
+  parse: (input: string) => {
+    inputNormalized: string
+    target: string
+    value: unknown
+  }
+  readme: string
+  examples: string[]
+  label: string
+  labelShort: string
+  badge?: string
+}
+
+const opMap: Record<string, string> = {
   '<=': 'lte',
   '>=': 'gte',
   '>': 'gt',
   '<': 'lt',
 }
-const opMapReverse = {
+const opMapReverse: Record<string, string> = {
   '<=': 'gte',
   '>=': 'lte',
   '>': 'lt',
@@ -42,11 +63,11 @@ const reLteGte = new RegExp(
 )
 const reExists = new RegExp(`^(${reString})\\s*=\\s*\\*$`)
 
-export const SearchSyntaxes = {
+export const SearchSyntaxes: Record<SearchSyntaxKey, SearchSyntaxDefinition> = {
   existence: {
     regex: reExists,
     parse: (input) => {
-      const exists = input.match(reExists)
+      const exists = input.match(reExists)!
       return {
         inputNormalized: `${exists[1]} = *`,
         target: 'quantities',
@@ -54,15 +75,16 @@ export const SearchSyntaxes = {
       }
     },
     readme:
-      'Used to query for the existence of a specific metainfo field in the data.',
+      'Query for the existence of a specific metainfo field in the data.',
     examples: ['authors.name = *'],
     label: 'Value existence',
     labelShort: 'existence',
+    badge: 'field = *',
   },
   equality: {
     regex: reEquality,
     parse: (input) => {
-      const equals = input.match(reEquality)
+      const equals = input.match(reEquality)!
       const target = equals[1]
       return {
         inputNormalized: `${equals[1]} = ${equals[2]}`,
@@ -70,15 +92,16 @@ export const SearchSyntaxes = {
         value: equals[2],
       }
     },
-    readme: 'Used to query for a specific value with exact match.',
+    readme: 'Query for a specific value with an exact match.',
     examples: ['author.name = John Doe'],
     label: 'Value equality',
     labelShort: 'equality',
+    badge: 'field = value',
   },
   range_bounded: {
     regex: reLteGte,
     parse: (input) => {
-      const ltegteSandwich = input.match(reLteGte)
+      const ltegteSandwich = input.match(reLteGte)!
       const a = ltegteSandwich[1]
       const op1 = ltegteSandwich[2]
       const b = ltegteSandwich[3]
@@ -96,18 +119,19 @@ export const SearchSyntaxes = {
       }
     },
     readme:
-      'Queries values that are between two numerical limits, inclusive or exclusive. You can also specify a unit if the target has a certain dimensionality.',
+      'Query values between two numerical limits, inclusive or exclusive. You can add a unit if the target has a dimensionality.',
     examples: [
       '0 <= results.material.n_elements <= 2',
       '0 eV < results.properties.geometry_optimization.final_energy_difference < 1e-3 eV',
     ],
     label: 'Range query (bounded)',
     labelShort: 'range',
+    badge: 'a ≤ field ≤ b',
   },
   range_half_bounded: {
     regex: reLte,
     parse: (input) => {
-      const ltegte = input.match(reLte)
+      const ltegte = input.match(reLte)!
       const a = ltegte[1]
       const op = ltegte[2]
       const b = ltegte[3]
@@ -122,13 +146,14 @@ export const SearchSyntaxes = {
       }
     },
     readme:
-      'Queries values that are above/below a numerical limit, inclusive or exclusive. You can also specify a unit if the target has a certain dimensionality.',
+      'Query values that are above/below a numerical limit, inclusive or exclusive. You can add a unit if the target has a dimensionality.',
     examples: [
       'results.material.n_elements > 2',
       'results.properties.geometry_optimization.final_energy_difference <= 1e-3 eV',
     ],
     label: 'Range query (half-bounded)',
     labelShort: 'range',
+    badge: 'field ≤ a',
   },
   free_text: {
     regex: /[^]*/,
@@ -144,5 +169,16 @@ export const SearchSyntaxes = {
     examples: ['type anything there'],
     label: 'Free-text query',
     labelShort: 'free-text',
+    badge: 'keyword',
   },
+}
+
+export function getIncludedSearchSyntaxKeys(
+  exclude?: readonly string[],
+): SearchSyntaxKey[] {
+  const keys = Object.keys(SearchSyntaxes) as SearchSyntaxKey[]
+  if (!exclude?.length) {
+    return keys
+  }
+  return keys.filter((key) => !exclude.includes(key))
 }

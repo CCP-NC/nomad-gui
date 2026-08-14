@@ -24,7 +24,11 @@ import {
   SearchSuggestion,
   SuggestionType,
 } from '../../legacy/components/search/SearchSuggestion'
-import {SearchSyntaxes} from '../../legacy/components/search/SearchSyntaxes'
+import {
+  type SearchSyntaxKey,
+  SearchSyntaxes,
+  getIncludedSearchSyntaxKeys,
+} from '../../legacy/components/search/SearchSyntaxes'
 import {ListboxMetainfo} from '../../legacy/components/search/input/InputSearchQuantity'
 import {InputText} from '../../legacy/components/search/input/InputText'
 import {useSuggestions} from '../../legacy/hooks'
@@ -32,28 +36,11 @@ import {SxProps} from '../../utils/types'
 import HelpButton from '../buttons/HelpButton'
 import {SearchIcon} from '../misc/icons'
 import {quantityNameSearch} from './FilterRegistry'
+import SearchBarHelpContent from './SearchBarHelpContent'
 import {useSearchContext} from './SearchContext'
 
 // Types and casts for the untyped legacy JS modules at the migration boundary.
 // See UnitInput.tsx for the same pattern.
-
-/** A single entry of the SearchSyntaxes mapping. */
-interface SearchSyntax {
-  regex: RegExp
-  parse: (input: string) => {
-    inputNormalized: string
-    target: string
-    value: unknown
-  }
-  readme: string
-  examples: string[]
-  label: string
-  labelShort: string
-}
-const syntaxes = SearchSyntaxes as unknown as Record<
-  string,
-  SearchSyntax | undefined
->
 
 /** A suggestion returned by the metainfo suggestion API. */
 interface MetainfoSuggestionResult {
@@ -137,21 +124,19 @@ const SearchBar = React.memo<SearchBarProps>(({sx}) => {
     id,
   } = useSearchContext() as SearchBarSearchContext
 
-  // Memoize the list of supported formats and their readme
-  const [includedFormats, formatReadmeList] = useMemo(() => {
-    const includedFormats = Object.keys(syntaxes).filter(
-      (key) => !searchSyntaxes?.exclude?.includes(key),
-    )
-    const formatReadmeList = includedFormats
-      .map((key) => {
-        const examples = syntaxes[key]?.examples
-          ?.map((example) => `   ${example}`)
-          .join('\n')
-        return ` - **${syntaxes[key]?.label}**: ${syntaxes[key]?.readme} For example:\n\n   \`\`\`\n${examples}\n   \`\`\`\n`
-      })
-      .join('\n')
-    return [includedFormats, formatReadmeList]
-  }, [searchSyntaxes])
+  const includedFormats = useMemo(
+    () => getIncludedSearchSyntaxKeys(searchSyntaxes?.exclude),
+    [searchSyntaxes],
+  )
+
+  const helpItems = useMemo(
+    () =>
+      includedFormats.map((key) => {
+        const {label, badge, readme, examples} = SearchSyntaxes[key]
+        return {key, label, badge, readme, examples}
+      }),
+    [includedFormats],
+  )
 
   const [inputValue, setInputValue] = useState('')
   const [suggestionInput, setSuggestionInput] = useState('')
@@ -223,7 +208,7 @@ const SearchBar = React.memo<SearchBarProps>(({sx}) => {
       const suggestions = []
       for (const key of includedFormats) {
         // regex.test() is significantly faster than string.match()
-        const match = syntaxes[key]?.regex.test(input)
+        const match = SearchSyntaxes[key].regex.test(input)
         if (match) {
           suggestions.push(new SearchSuggestion({input, type: key}))
         }
@@ -248,7 +233,10 @@ const SearchBar = React.memo<SearchBarProps>(({sx}) => {
       }
 
       // Parse the suggestion using the matched format
-      const format = syntaxes[suggestion.type]
+      const format =
+        suggestion.type in SearchSyntaxes
+          ? SearchSyntaxes[suggestion.type as SearchSyntaxKey]
+          : undefined
       if (!format) {
         setError('Unsupported query')
         return
@@ -403,12 +391,10 @@ const SearchBar = React.memo<SearchBarProps>(({sx}) => {
                 <HelpButton
                   IconProps={{fontSize: 'small'}}
                   maxWidth='md'
+                  fullWidth
                   size='small'
                   heading='Search bar help'
-                  text={`The search bar provides a fast way to start formulating queries.
-                  Once you start typing a keyword or a query, suggestions for queries
-                  and metainfo names are given based on your search history and the
-                  available data. This search bar supports the following syntaxes:\n${formatReadmeList}`}
+                  content={<SearchBarHelpContent items={helpItems} />}
                 />
               </Tooltip>
             ),
