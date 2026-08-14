@@ -28,7 +28,9 @@ import React, {useCallback, useState} from 'react'
 import QueryRaw from '../../legacy/components/search/Query'
 import SearchMenuRaw from '../../legacy/components/search/SearchMenu'
 import SearchMenuDrawerRaw from '../../legacy/components/search/SearchMenuDrawer'
+import {EntryResponse} from '../../models/graphResponseModels'
 import {FilterListIcon} from '../misc/icons'
+import {RowLink} from '../table/useRowNavigation'
 import Dashboard from './Dashboard'
 import SearchBar from './SearchBar'
 import {useSearchContext} from './SearchContext'
@@ -45,6 +47,12 @@ export type SearchPageProps = {
   variant?: 'default' | 'condensed'
   header?: React.ReactNode
   headerBoxSx?: MuiSxProps
+  /**
+   * Overrides the link that a result row navigates to. Needed when the search is
+   * embedded in a route that does not have the entries as its children, as the
+   * default row links are relative.
+   */
+  getRowLink?: (row: EntryResponse) => RowLink | undefined
 }
 
 type SearchPageSearchContext = {
@@ -59,7 +67,7 @@ type SearchPageSearchContext = {
  * results and optionally a customizable header above the search bar.
  */
 const SearchPage = React.memo<SearchPageProps>(
-  ({variant = 'default', header, headerBoxSx}) => {
+  ({variant = 'default', header, headerBoxSx, getRowLink}) => {
     'use no memo'
     const {useSetIsMenuOpen, useIsCollapsed, useSetIsCollapsed} =
       useSearchContext() as SearchPageSearchContext
@@ -172,7 +180,7 @@ const SearchPage = React.memo<SearchPageProps>(
               <Dashboard />
             </Box>
             <Box sx={{zIndex: 1}} data-tour-id='search-results'>
-              <SearchResults />
+              <SearchResults getRowLink={getRowLink} />
             </Box>
           </Box>
         </Box>

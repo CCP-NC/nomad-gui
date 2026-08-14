@@ -130,6 +130,72 @@ describe('calculateRequestFromLayout', async () => {
       },
     })
   })
+
+  it('adds the archive data that app configuration bindings refer to', () => {
+    const request = {}
+    calculateRequestFromLayout(
+      {
+        type: 'app',
+        app: {
+          filters_locked: {
+            'results.material.material_id': {
+              $property: 'data/materials/material_key',
+            },
+          },
+        },
+      } as unknown as LayoutItem,
+      request,
+    )
+    expect(request).toEqual({
+      ...sectionRequestContainer,
+      data: {
+        ...sectionRequest,
+        m_request: {
+          ...sectionRequest.m_request,
+          depth: 2,
+        },
+        materials: {
+          ...sectionRequestContainer,
+          material_key: '*',
+        },
+      },
+    })
+  })
+
+  it('requests a section for bindings that use an expression', () => {
+    const request = {}
+    calculateRequestFromLayout(
+      {
+        type: 'app',
+        app: {
+          value: {$property: 'nested', $expr: 'entries[*].id', $depth: 3},
+        },
+      } as unknown as LayoutItem,
+      request,
+    )
+    expect(request).toEqual({
+      ...sectionRequestContainer,
+      nested: {
+        ...sectionRequest,
+        m_request: {
+          ...sectionRequest.m_request,
+          depth: 3,
+        },
+      },
+    })
+  })
+
+  it('adds nothing for an app configuration without bindings', () => {
+    const request = {}
+    calculateRequestFromLayout(
+      {
+        type: 'app',
+        app: {label: 'Entries', path: 'entries', category: 'All'},
+      } as unknown as LayoutItem,
+      request,
+    )
+    expect(request).toEqual({...sectionRequestContainer})
+  })
 })
 
 describe('mergeRequests', () => {

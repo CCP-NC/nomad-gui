@@ -5,6 +5,7 @@ import {compileLayout, evaluateQuery} from '../components/editor/utils'
 import {LayoutItem} from '../components/layout/Layout'
 import catalysisLayout from '../components/layout/layouts/catalysis.json'
 import defaultLayout from '../components/layout/layouts/default.json'
+import materialLayout from '../components/layout/layouts/material.json'
 import nexusLayout from '../components/layout/layouts/nexus.json'
 import simulationLayout from '../components/layout/layouts/simulation.json'
 import solarCellLayout from '../components/layout/layouts/solar_cell.json'
@@ -31,9 +32,9 @@ function getMatchingLayouts(
   layouts: Layout[],
   index: EntryMetadataResponse,
 ): Layout[] {
-  const matchingLayout = layouts.find((layout) =>
-    evaluateQuery(layout.query ?? undefined, index),
-  )
+  const matchingLayout = layouts.find((layout) => {
+    return evaluateQuery(layout.query ?? undefined, index)
+  })
   const matchingLayouts = matchingLayout ? [matchingLayout] : []
 
   return matchingLayouts
@@ -56,6 +57,7 @@ function useLayouts(): Layout[] {
         catalysisLayout,
         nexusLayout,
         solarCellLayout,
+        materialLayout,
         defaultLayout,
       ] as Layout[],
     [],
@@ -70,9 +72,15 @@ export function useEntryLayouts(entryData: EntryPageData) {
   const useServerLayouts = isServerLayoutModeEnabled()
   const layouts = useLayouts()
 
+  // FIXME: Temporarily use front-end layouts for materials while the layout is being
+  // developed.
+  const isMaterial =
+    entryData?.entry_type === 'MaterialsEntry' &&
+    entryData?.parser_name === 'nomad_materials.parsers:materials_parser'
+
   const {matchingLayouts, error} = useMemo(() => {
     try {
-      if (useServerLayouts) {
+      if (useServerLayouts && !isMaterial) {
         return {
           matchingLayouts: resolveServerLayouts(entryData.matching_layouts),
           error: null,

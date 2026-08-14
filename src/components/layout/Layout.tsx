@@ -36,6 +36,7 @@ import type {Trajectory} from '../editor/TrajectoryViewer'
 import type {Workflow} from '../editor/WorkflowViewer'
 import ErrorBoundary from '../misc/ErrorBoundary'
 import ExpandMore from '../misc/ExpandMore'
+import AppItem, {App} from './AppItem'
 import ConditionItem, {Condition} from './ConditionItem'
 import {useContainerContext} from './ContainerContext'
 import ContainerItem, {Container} from './ContainerItem'
@@ -56,6 +57,7 @@ type RegularBreakpoints = {
 }
 
 const components = {
+  app: AppItem,
   text: TextItem,
   markdown: MarkdownItem,
   image: ImageItem,
@@ -128,6 +130,7 @@ const codeSplitComponentTypes = new Set([
 ])
 
 export type LayoutItem =
+  | App
   | Condition
   | Text
   | Markdown

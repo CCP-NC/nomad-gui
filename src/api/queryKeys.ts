@@ -136,6 +136,7 @@ export const queryKeys = {
   info: ['info'] as const,
   apps: ['apps'] as const,
   app: (appPath?: string) => ['app', appPath] as const,
+  validatedApp: (app: unknown) => ['app', 'validate', app] as const,
   defaultApp: (projectIds: string[]) => ['app', 'default', projectIds] as const,
   northTools: ['north-tools'] as const,
 

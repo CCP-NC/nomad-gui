@@ -19,6 +19,7 @@ import ControlledDataTable, {
   Pagination,
 } from '../table/ControlledDataTable'
 import {getDefaultMRTOptions} from '../table/tableOptions'
+import {RowLink} from '../table/useRowNavigation'
 import Text from '../values/primitives/Text'
 import ActionNorth from './ActionNorth'
 import ActionURL from './ActionURL'
@@ -80,6 +81,12 @@ export type SearchResultsProps = {
   PaperProps?: PaperProps
   onSelectedChanged?: (selected: Set<string> | 'all') => void
   title?: string
+  /**
+   * Overrides the link that a result row navigates to. By default rows link
+   * relatively, which only resolves correctly when the search is rendered on a
+   * route that has the entries as its children.
+   */
+  getRowLink?: (row: EntryResponse) => RowLink | undefined
   'data-testid'?: string
 }
 
@@ -90,6 +97,7 @@ export const SearchResults = React.memo<SearchResultsProps>(
     noAction = false,
     onSelectedChanged,
     title,
+    getRowLink: getRowLinkOverride,
     'data-testid': testID = 'search-results',
     PaperProps,
   }) => {

@@ -1,0 +1,195 @@
+{
+  "id": "material",
+  "label": "Material",
+  "query": {
+    "entry_type:any": ["MaterialsEntry"]
+  },
+  "overview": {
+    "type": "container",
+    "editable": false,
+    "children": [
+      {
+        "type": "material",
+        "title": "Structure",
+        "md": 6,
+        "sx": {"height": "650px"}
+      },
+      {
+        "type": "container",
+        "title": "Symmetry",
+        "md": "grow",
+        "sx": {"height": "650px"},
+        "children": [
+          {
+            "type": "quantity",
+            "property": "data/space_group_number",
+            "sm": 4
+          },
+          {
+            "type": "quantity",
+            "property": "data/space_group",
+            "sm": 4
+          },
+          {
+            "type": "quantity",
+            "property": "data/pearson_symbol",
+            "sm": 4
+          },
+          {
+            "type": "quantity",
+            "property": "data/crystal_system",
+            "sm": 4
+          },
+          {
+            "type": "quantity",
+            "property": "data/bravais_lattice",
+            "sm": 4
+          },
+          {
+            "type": "quantity",
+            "property": "data/material_id",
+            "sm": 4
+          },
+          {
+            "type": "table",
+            "title": "Wyckoff positions",
+            "property": "data/wyckoff_positions",
+            "columns": [
+              {
+                "type": "quantity",
+                "property": "wyckoff_letter"
+              },
+              {
+                "type": "quantity",
+                "property": "element"
+              },
+              {
+                "type": "quantity",
+                "property": "x",
+                "label": "x"
+              },
+              {
+                "type": "quantity",
+                "property": "y",
+                "label": "y"
+              },
+              {
+                "type": "quantity",
+                "property": "z",
+                "label": "z"
+              }
+            ],
+            "sx": {"maxHeight": "440px", "overflow": "auto"}
+          }
+        ]
+      },
+      {
+        "type": "app",
+        "title": "Entries for this material",
+        "app": {
+          "label": "Entries",
+          "path": "entries",
+          "category": "All",
+          "pagination": {
+            "order_by": "entry_create_time",
+            "order": "desc",
+            "page_size": 10
+          },
+          "columns": [
+            {
+              "search_quantity": "entry_name",
+              "selected": true,
+              "align": "left"
+            },
+            {
+              "search_quantity": "entry_type",
+              "selected": true,
+              "align": "left"
+            },
+            {
+              "search_quantity": "mainfile",
+              "selected": true,
+              "align": "left"
+            },
+            {
+              "search_quantity": "authors",
+              "selected": true,
+              "align": "left"
+            },
+            {
+              "search_quantity": "entry_create_time",
+              "selected": true,
+              "align": "left"
+            }
+          ],
+          "dashboard": {
+            "widgets": [
+              {
+                "type": "terms",
+                "scale": "linear",
+                "search_quantity": "results.method.simulation.program_name",
+                "layout": {
+                  "md": {
+                    "h": 6,
+                    "w": 6,
+                    "y": 0,
+                    "x": 0
+                  },
+                  "sm": {
+                    "h": 4,
+                    "w": 4,
+                    "y": 0,
+                    "x": 0
+                  }
+                }
+              },
+              {
+                "type": "terms",
+                "scale": "linear",
+                "search_quantity": "results.properties.available_properties",
+                "layout": {
+                  "md": {
+                    "h": 6,
+                    "w": 6,
+                    "y": 0,
+                    "x": 6
+                  },
+                  "sm": {
+                    "h": 4,
+                    "w": 4,
+                    "y": 0,
+                    "x": 4
+                  }
+                }
+              },
+              {
+                "type": "terms",
+                "scale": "linear",
+                "search_quantity": "results.method.simulation.dft.jacobs_ladder",
+                "layout": {
+                  "md": {
+                    "h": 6,
+                    "w": 6,
+                    "y": 0,
+                    "x": 12
+                  },
+                  "sm": {
+                    "h": 4,
+                    "w": 4,
+                    "y": 0,
+                    "x": 8
+                  }
+                }
+              }
+            ]
+          },
+          "filters_locked": {
+            "results.material.material_id": {
+              "$property": "data/material_id"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

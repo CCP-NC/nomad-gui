@@ -24,6 +24,7 @@ import {
   EntryRequest,
   GraphRequest,
   MSectionRequest,
+  MetadataRequired,
 } from '../models/graphRequestModels'
 import {
   DirectoryResponse,
@@ -1118,6 +1119,43 @@ export function getAppOptions(api: Api, appPath?: string) {
   })
 }
 
+/**
+ * Options for an app that is not registered as a backend entry point, but defined
+ * inline by the client (e.g. within a layout item). The configuration is sent to the
+ * API which validates it, fills in the defaults and resolves the search quantities
+ * that are available in it.
+ *
+ * @param api - The API instance to use.
+ * @param app - The inline app configuration.
+ * @param queryKey - Optional cache key override. Defaults to a key derived from the
+ *   configuration itself.
+ */
+export function getValidatedAppOptions(
+  api: Api,
+  app: object,
+  queryKey: readonly unknown[] = queryKeys.validatedApp(app),
+) {
+  return queryOptions({
+    queryKey,
+    staleTime: longStaleTime,
+    queryFn: () => api.post('apps/validate', app as unknown as RequestBody),
+    select: (data) => {
+      const selected = appResponseSelectFn(data)
+      return {
+        ...selected,
+        app: {
+          ...selected.app,
+          // 'required' is a GUI-only extension that the API strips out during
+          // validation: restore whatever the caller asked for.
+          required:
+            selected.app.required ||
+            (app as {required?: MetadataRequired}).required,
+        },
+      }
+    },
+  })
+}
+
 export function getSearchEntriesOptions(api: Api, search: RequestBody) {
   return queryOptions({
     queryKey: queryKeys.searchEntries(search),
@@ -1241,22 +1279,11 @@ export function getDefaultAppOptions(api: Api, projectIds: string[]) {
     },
   }
 
-  return queryOptions({
-    queryKey: queryKeys.defaultApp(projectIds),
-    staleTime: longStaleTime,
-    queryFn: () =>
-      api.post('apps/validate', defaultApp as unknown as RequestBody),
-    select: (data) => {
-      const selected = appResponseSelectFn(data)
-      return {
-        ...selected,
-        app: {
-          ...selected.app,
-          required: selected.app.required || defaultApp.required,
-        },
-      }
-    },
-  })
+  return getValidatedAppOptions(
+    api,
+    defaultApp,
+    queryKeys.defaultApp(projectIds),
+  )
 }
 
 export function getDatasetOptionsById(api: Api, datasetId: string) {

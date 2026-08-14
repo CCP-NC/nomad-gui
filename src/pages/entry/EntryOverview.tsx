@@ -65,7 +65,10 @@ function EntryOverviewEditor({
   // Formulate the graph request based on the layout.
   const {request, archiveRequest} = useMemo(() => {
     let archiveRequest: MSectionRequest
-    if (useServerLayouts) {
+
+    // FIXME: Temporarily use front-end layouts for materials while the layout is being
+    // developed.
+    if (useServerLayouts && layoutId !== 'material') {
       const useExplicitLayout = layoutId !== defaultLayoutId
       archiveRequest = createAutoLayoutArchiveRequest(
         useExplicitLayout

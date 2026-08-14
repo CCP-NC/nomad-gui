@@ -23,6 +23,7 @@ import {
   getProjectsOptions,
   getSearchEntriesOptions,
   getSearchQuantityDefinitionOptions,
+  getValidatedAppOptions,
 } from './queries'
 import {queryKeys} from './queryKeys'
 
@@ -530,6 +531,38 @@ describe('getGroupsByIdsOptions', () => {
       'groups?group_id=group-1&group_id=group%202',
     )
     expect(result).toEqual(groups)
+  })
+})
+
+describe('getValidatedAppOptions', () => {
+  it('sends an inline app config for validation and resolves its search quantities', async () => {
+    const app = {
+      label: 'Entries',
+      path: 'entries',
+      category: 'All',
+      required: {include: ['entry_id']},
+    }
+    const response = {
+      app: {label: 'Entries', path: 'entries', category: 'All'},
+      search_quantities: {entry_name: {quantity: 'entry_name'}},
+    }
+    const api = {post: vi.fn().mockResolvedValue(response)}
+    const query = getValidatedAppOptions(api as never, app)
+    const result = await query.queryFn!(undefined as never)
+
+    expect(api.post).toHaveBeenCalledWith('apps/validate', app)
+    expect(query.queryKey).toEqual(queryKeys.validatedApp(app))
+    const selected = query.select!(result)
+    expect(selected.searchQuantities.entry_name).toBeInstanceOf(Filter)
+    // 'required' is stripped by the API and has to be restored from the input.
+    expect(selected.app.required).toEqual({include: ['entry_id']})
+  })
+
+  it('uses the given cache key when one is provided', () => {
+    const api = {post: vi.fn()}
+    const query = getValidatedAppOptions(api as never, {}, ['custom', 'key'])
+
+    expect(query.queryKey).toEqual(['custom', 'key'])
   })
 })
 

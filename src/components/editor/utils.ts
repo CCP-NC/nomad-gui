@@ -9,6 +9,7 @@ import {
 import {Section as SectionDefinition} from '../../utils/metainfo'
 import {assert} from '../../utils/utils'
 import {LayoutItem} from '../layout/Layout'
+import {Binding, collectBindings} from '../layout/appBindings'
 
 /**
  * Default definition request.
@@ -99,6 +100,7 @@ export function evaluateQuery(
       .slice(sepIdx + 1)
       .trim()
       .toLowerCase()
+    // console.log(data, path)
     const actual = jmespath.search(data, path)
     const expectedList = Array.isArray(expected) ? expected : [expected]
     const actualList = Array.isArray(actual) ? actual : [actual]
@@ -563,6 +565,22 @@ export function mergeRequests(request: object, additionalRequest: object) {
 }
 
 /**
+ * Returns the request for the data that the given binding refers to. A plain
+ * binding refers to a single value, whereas a binding with an expression is
+ * evaluated against a whole section.
+ */
+function bindingRequest(binding: Binding) {
+  if (!binding.$expr) return '*'
+  return {
+    ...sectionRequest,
+    m_request: {
+      ...sectionRequest.m_request,
+      depth: binding.$depth ?? 2,
+    },
+  } as MSectionRequest
+}
+
+/**
  * Traverses the given layout spec element populates the given request object with
  * required request based on all the quantity and subSection elements in the layout.
  * @param element The layout spec element
@@ -641,6 +659,15 @@ export function calculateRequestFromLayout(
       addRequest('*', column.property, subSectionRequest)
     })
     addRequest(subSectionRequest, element.property, request)
+  } else if (element.type === 'app') {
+    // The app configuration may contain bindings that refer to the archive: fetch
+    // the data they depend on.
+    collectBindings(element.app).forEach((binding) => {
+      addRequest(bindingRequest(binding), binding.$property, request)
+    })
+    if (element.request !== undefined) {
+      mergeRequests(request, element.request)
+    }
   } else if (element.request !== undefined) {
     mergeRequests(request, element.request)
   }
