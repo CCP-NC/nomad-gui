@@ -5,6 +5,7 @@ import {ApiError} from './ApiProvider'
 import {
   buildActionAssetUploadFormData,
   useArchiveEdit,
+  useCopyOrMoveFile,
   useCreateNewFolder,
   useCreatePersonalAccessToken,
   useCreateProject,
@@ -850,6 +851,232 @@ describe('useRenameFile', () => {
 
     expect(mockShowError).toHaveBeenCalledWith(error)
     expect(afterSuccess).not.toHaveBeenCalled()
+  })
+})
+
+describe('useCopyOrMoveFile', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  type MutationFn = (payload: {
+    mode: 'copy' | 'move'
+    filePath: string
+    targetFolder: string
+    newFileName?: string
+    afterSuccess: () => void
+  }) => Promise<void>
+
+  describe('move mode', () => {
+    it('moves a file, invalidates project query and shows success snackbar', async () => {
+      mockPut.mockResolvedValue({ok: true})
+      const afterSuccess = vi.fn()
+
+      const mutation = useCopyOrMoveFile('project-123') as unknown as {
+        mutationFn: MutationFn
+      }
+
+      await expect(
+        mutation.mutationFn({
+          mode: 'move',
+          filePath: 'folder-a/report.csv',
+          targetFolder: 'target-folder',
+          afterSuccess,
+        }),
+      ).resolves.toBeUndefined()
+
+      expect(mockPut).toHaveBeenCalledWith(
+        '/uploads/project-123/raw/target-folder',
+        undefined,
+        undefined,
+        {
+          copy_or_move: 'move',
+          copy_or_move_source_path: 'folder-a/report.csv',
+          file_name: 'report.csv',
+          trigger_processing: true,
+        },
+      )
+      expect(mockInvalidateQueries).toHaveBeenCalledWith({
+        queryKey: ['project', 'project-123'],
+      })
+      expect(mockShowSnackbar).toHaveBeenCalledWith(
+        'File moved successfully',
+        {
+          variant: 'success',
+        },
+      )
+      expect(afterSuccess).toHaveBeenCalledTimes(1)
+    })
+
+    it('normalizes the root target folder "/" to an empty path segment', async () => {
+      mockPut.mockResolvedValue({ok: true})
+
+      const mutation = useCopyOrMoveFile('project-123') as unknown as {
+        mutationFn: MutationFn
+      }
+
+      await mutation.mutationFn({
+        mode: 'move',
+        filePath: 'folder-a/report.csv',
+        targetFolder: '/',
+        afterSuccess: vi.fn(),
+      })
+
+      expect(mockPut).toHaveBeenCalledWith(
+        '/uploads/project-123/raw/',
+        undefined,
+        undefined,
+        {
+          copy_or_move: 'move',
+          copy_or_move_source_path: 'folder-a/report.csv',
+          file_name: 'report.csv',
+          trigger_processing: true,
+        },
+      )
+    })
+
+    it('forwards move errors to snackbar helper and does not call success callback', async () => {
+      const error = new Error('move failed')
+      mockPut.mockRejectedValue(error)
+      const afterSuccess = vi.fn()
+
+      const mutation = useCopyOrMoveFile('project-123') as unknown as {
+        mutationFn: MutationFn
+      }
+
+      await expect(
+        mutation.mutationFn({
+          mode: 'move',
+          filePath: 'folder-a/report.csv',
+          targetFolder: 'target-folder',
+          afterSuccess,
+        }),
+      ).resolves.toBeUndefined()
+
+      expect(mockShowError).toHaveBeenCalledWith(error)
+      expect(afterSuccess).not.toHaveBeenCalled()
+    })
+
+    it('preserves path separators when the target folder is nested', async () => {
+      mockPut.mockResolvedValue({ok: true})
+
+      const mutation = useCopyOrMoveFile('project-123') as unknown as {
+        mutationFn: MutationFn
+      }
+
+      await mutation.mutationFn({
+        mode: 'move',
+        filePath: 'report.csv',
+        targetFolder: 'folder-a/folder-b',
+        afterSuccess: vi.fn(),
+      })
+
+      expect(mockPut).toHaveBeenCalledWith(
+        '/uploads/project-123/raw/folder-a/folder-b',
+        undefined,
+        undefined,
+        {
+          copy_or_move: 'move',
+          copy_or_move_source_path: 'report.csv',
+          file_name: 'report.csv',
+          trigger_processing: true,
+        },
+      )
+    })
+  })
+
+  describe('copy mode', () => {
+    it('copies a file, invalidates project query and shows success snackbar', async () => {
+      mockPut.mockResolvedValue({ok: true})
+      const afterSuccess = vi.fn()
+
+      const mutation = useCopyOrMoveFile('project-123') as unknown as {
+        mutationFn: MutationFn
+      }
+
+      await expect(
+        mutation.mutationFn({
+          mode: 'copy',
+          filePath: 'folder-a/report.csv',
+          targetFolder: 'target-folder',
+          newFileName: 'report-copy.csv',
+          afterSuccess,
+        }),
+      ).resolves.toBeUndefined()
+
+      expect(mockPut).toHaveBeenCalledWith(
+        '/uploads/project-123/raw/target-folder',
+        undefined,
+        undefined,
+        {
+          copy_or_move: 'copy',
+          copy_or_move_source_path: 'folder-a/report.csv',
+          file_name: 'report-copy.csv',
+          trigger_processing: true,
+        },
+      )
+      expect(mockInvalidateQueries).toHaveBeenCalledWith({
+        queryKey: ['project', 'project-123'],
+      })
+      expect(mockShowSnackbar).toHaveBeenCalledWith(
+        'File copied successfully',
+        {
+          variant: 'success',
+        },
+      )
+      expect(afterSuccess).toHaveBeenCalledTimes(1)
+    })
+
+    it('normalizes the root target folder "/" to an empty path segment', async () => {
+      mockPut.mockResolvedValue({ok: true})
+
+      const mutation = useCopyOrMoveFile('project-123') as unknown as {
+        mutationFn: MutationFn
+      }
+
+      await mutation.mutationFn({
+        mode: 'copy',
+        filePath: 'folder-a/report.csv',
+        targetFolder: '/',
+        newFileName: 'report-copy.csv',
+        afterSuccess: vi.fn(),
+      })
+
+      expect(mockPut).toHaveBeenCalledWith(
+        '/uploads/project-123/raw/',
+        undefined,
+        undefined,
+        {
+          copy_or_move: 'copy',
+          copy_or_move_source_path: 'folder-a/report.csv',
+          file_name: 'report-copy.csv',
+          trigger_processing: true,
+        },
+      )
+    })
+
+    it('forwards copy errors to snackbar helper and does not call success callback', async () => {
+      const error = new Error('copy failed')
+      mockPut.mockRejectedValue(error)
+      const afterSuccess = vi.fn()
+
+      const mutation = useCopyOrMoveFile('project-123') as unknown as {
+        mutationFn: MutationFn
+      }
+
+      await expect(
+        mutation.mutationFn({
+          mode: 'copy',
+          filePath: 'folder-a/report.csv',
+          targetFolder: 'target-folder',
+          newFileName: 'report-copy.csv',
+          afterSuccess,
+        }),
+      ).resolves.toBeUndefined()
+
+      expect(mockShowError).toHaveBeenCalledWith(error)
+      expect(afterSuccess).not.toHaveBeenCalled()
+    })
   })
 })
 

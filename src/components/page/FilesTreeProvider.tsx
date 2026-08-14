@@ -168,6 +168,8 @@ type FilesTreeProviderProps = PropsWithChildren<{
   mode?: FileTreeMode
   // Initial selected file path
   initialFilePath?: string
+  // Initial selected folder path, used to pre-select a destination folder
+  initialSelectedFolder?: string
 }>
 const FilesTreeProvider = ({
   children,
@@ -176,6 +178,7 @@ const FilesTreeProvider = ({
   search = {},
   mode = 'navigation',
   initialFilePath,
+  initialSelectedFolder,
 }: FilesTreeProviderProps) => {
   'use no memo'
 
@@ -187,8 +190,9 @@ const FilesTreeProvider = ({
   const [selectedFile, setSelectedFile] = useState<FileTreeSelectedFile>(
     initialFilePath || null,
   )
-  const [selectedFolder, setSelectedFolder] =
-    useState<FileTreeSelectedFile>(null)
+  const [selectedFolder, setSelectedFolder] = useState<FileTreeSelectedFile>(
+    initialSelectedFolder || null,
+  )
   const isMobile = isMobileSmall || isMobileMedium
   const [isTreeOpen, setIsTreeOpen] = useState(
     !isMobile || mode !== 'navigation',

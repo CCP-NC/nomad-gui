@@ -1,5 +1,6 @@
 import {act} from 'react'
 import {fireEvent, screen} from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
 import {DirectoryResponse} from '../../models/graphResponseModels'
@@ -34,19 +35,34 @@ vi.mock('../../api/mutations', () => ({
 
 vi.mock('./ProjectFilesDeleteDialog', () => ({default: () => null}))
 
+vi.mock('./ProjectFilesCopyMoveFileDialog', async () => {
+  const React = await import('react')
+  return {
+    default: ({mode, rowToMove}: any) =>
+      React.createElement(
+        'div',
+        {'data-testid': mode === 'move' ? 'move-dialog' : 'copy-dialog'},
+        rowToMove?.name,
+      ),
+  }
+})
+
 vi.mock('../../components/table/RoutingTable', async () => {
   const React = await import('react')
 
   return {
     default: ({data, rowContextMenuItems, toolbarSelectActions}: any) => {
       const firstRow = data[0]
-      const clickContextDownload = () => {
+      const clickContextMenuItem = (key: string) => {
         const items = rowContextMenuItems?.(firstRow) ?? []
-        const downloadItem = items.find(
-          (item: React.ReactElement) => item.key === 'download',
+        const item = items.find(
+          (item: React.ReactElement) => item?.key === key,
         )
-        downloadItem?.props.onClick()
+        item?.props.onClick()
       }
+      const clickContextDownload = () => clickContextMenuItem('download')
+      const clickContextMove = () => clickContextMenuItem('move')
+      const clickContextCopy = () => clickContextMenuItem('copy')
       const clickToolbarDownload = () => {
         const actions = toolbarSelectActions?.({
           getSelectedRowModel: () => ({rows: [{original: firstRow}]}),
@@ -63,6 +79,16 @@ vi.mock('../../components/table/RoutingTable', async () => {
           'button',
           {type: 'button', onClick: clickContextDownload},
           'context download',
+        ),
+        React.createElement(
+          'button',
+          {type: 'button', onClick: clickContextMove},
+          'context move',
+        ),
+        React.createElement(
+          'button',
+          {type: 'button', onClick: clickContextCopy},
+          'context copy',
         ),
         React.createElement(
           'button',
@@ -188,5 +214,38 @@ describe('ProjectFilesTable – download', () => {
     expect(mockLocationAssign).toHaveBeenCalledWith(
       `${ENV.API_URL}/uploads/test-project/raw/1tXToWt3Qbq2Xr5UYCscrw/mp-1883/CHG.gz?compress=false`,
     )
+  })
+})
+
+describe('ProjectFilesTable – move and copy', () => {
+  const data = {
+    'CHG.gz': {m_is: 'File', size: 10},
+  } as unknown as DirectoryResponse
+
+  it('does not render the move or copy dialog until a row action is triggered', async () => {
+    await renderWithRouter(<ProjectFilesTable {...defaultProps} data={data} />)
+
+    expect(screen.queryByTestId('move-dialog')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('copy-dialog')).not.toBeInTheDocument()
+  })
+
+  it('opens the move dialog for the clicked row when the move context menu item is used', async () => {
+    const user = userEvent.setup()
+    await renderWithRouter(<ProjectFilesTable {...defaultProps} data={data} />)
+
+    await user.click(screen.getByRole('button', {name: 'context move'}))
+
+    expect(screen.getByTestId('move-dialog')).toHaveTextContent('CHG.gz')
+    expect(screen.queryByTestId('copy-dialog')).not.toBeInTheDocument()
+  })
+
+  it('opens the copy dialog for the clicked row when the copy context menu item is used', async () => {
+    const user = userEvent.setup()
+    await renderWithRouter(<ProjectFilesTable {...defaultProps} data={data} />)
+
+    await user.click(screen.getByRole('button', {name: 'context copy'}))
+
+    expect(screen.getByTestId('copy-dialog')).toHaveTextContent('CHG.gz')
+    expect(screen.queryByTestId('move-dialog')).not.toBeInTheDocument()
   })
 })

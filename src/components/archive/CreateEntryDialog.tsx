@@ -23,6 +23,7 @@ import {
   useBuiltinEntrySchemas,
   useUploadedEntrySchemas,
 } from '../../hooks/useEntrySchemas'
+import {validateFilePath} from '../../utils/filePaths'
 import ConfirmDialogTitle from '../dialogs/ConfirmDialogTitle'
 import {RecentItemProps} from '../navigation/RecentItems'
 import {reorderableListItemHeight} from '../navigation/common'
@@ -187,42 +188,11 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
     [allEntrySchemas, handleSchemaChange, showError],
   )
 
-  const validateFilename = useCallback((filename: string) => {
-    const validatedFilename = filename?.trim()
-
-    if (validatedFilename === '' || !validatedFilename) {
-      return {value: validatedFilename, error: 'Filename is required.'}
-    }
-
-    if (validatedFilename.includes('/')) {
-      return {value: validatedFilename, error: 'Filename must not contain "/".'}
-    }
-
-    if (validatedFilename.includes('\0')) {
-      return {
-        value: validatedFilename,
-        error: 'Filename must not contain null characters.',
-      }
-    }
-
-    if (validatedFilename === '.' || validatedFilename === '..') {
-      return {
-        value: validatedFilename,
-        error: 'Filename must not be "." or "..".',
-      }
-    }
-
-    return {value: validatedFilename, error: ''}
+  const handleFilenameChange = useCallback((filename: string) => {
+    setFilename(filename)
+    const {error} = validateFilePath(filename)
+    setFilenameError(error)
   }, [])
-
-  const handleFilenameChange = useCallback(
-    (filename: string) => {
-      setFilename(filename)
-      const {error} = validateFilename(filename)
-      setFilenameError(error)
-    },
-    [validateFilename],
-  )
 
   const handleCreate = useCallback(
     async (filenameOverride?: string) => {
@@ -271,20 +241,14 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
     (event: React.KeyboardEvent<HTMLInputElement>) => {
       if (event.key === 'Enter') {
         const currentValue = (event.target as HTMLInputElement).value
-        const {value: validatedFilename, error} = validateFilename(currentValue)
+        const {value: validatedFilename, error} = validateFilePath(currentValue)
         if (!error && validatedFilename && selectedEntrySchema && !isPending) {
           handleFilenameChange(currentValue)
           handleCreate(validatedFilename)
         }
       }
     },
-    [
-      validateFilename,
-      selectedEntrySchema,
-      isPending,
-      handleFilenameChange,
-      handleCreate,
-    ],
+    [selectedEntrySchema, isPending, handleFilenameChange, handleCreate],
   )
 
   return (

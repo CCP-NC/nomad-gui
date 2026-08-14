@@ -19,6 +19,7 @@ import {useCreateNewFolder, useFileUpload} from '../../api/mutations'
 import {useIsApiLoading} from '../../api/useApi'
 import {
   CloudDownloadIcon,
+  CopyIcon,
   DeleteIcon,
   EditIcon,
   MoveFileIcon,
@@ -36,12 +37,13 @@ import UploadDialog from '../../components/upload/UploadDialog'
 import {isOverwriteConflictError} from '../../components/upload/uploadErrors'
 import {DirectoryResponse, FileResponse} from '../../models/graphResponseModels'
 import {ENV} from '../../utils/env'
+import {getParentFolderPath} from '../../utils/filePaths'
 import {approxInteger, getRelativePath, makeFile} from '../../utils/utils'
 import {DirectoryResponseWithName, FileResponseWithName} from './ProjectFiles'
+import ProjectFilesCopyMoveFileDialog from './ProjectFilesCopyMoveFileDialog'
 import ProjectFilesDeleteDialog, {
   ProjectFileRow,
 } from './ProjectFilesDeleteDialog'
-import ProjectFilesMoveFileDialog from './ProjectFilesMoveFileDialog'
 import {DirectoryOrFileIcon} from './ProjectFilesNav'
 import ProjectFilesRenameFile from './ProjectFilesRenameFile'
 
@@ -98,10 +100,11 @@ export default function ProjectFilesTable({
   const [rowsToDelete, setRowsToDelete] = useState<ProjectFileRow[]>([])
   const [rowToRename, setRowToRename] = useState<ProjectFileRow | null>(null)
   const [rowToMove, setRowToMove] = useState<ProjectFileRow | null>(null)
+  const [rowToCopy, setRowToCopy] = useState<ProjectFileRow | null>(null)
   const [isLoading] = useIsApiLoading()
   const parentPath =
     path.length > 0
-      ? `/projects/${projectId}/files/${path.split('/').slice(0, -1).join('/')}`
+      ? `/projects/${projectId}/files/${getParentFolderPath(path)}`
       : undefined
   const {isPage, entity, navigateToEntry} = useSelect()
   const encodedPath = encodeURIPath(path)
@@ -323,6 +326,14 @@ export default function ProjectFilesTable({
             <ListItemText>Move</ListItemText>
           </MenuItem>
         ),
+        row.m_is === 'File' && (
+          <MenuItem key='copy' onClick={() => setRowToCopy(row)}>
+            <ListItemIcon>
+              <CopyIcon fontSize='small' />
+            </ListItemIcon>
+            <ListItemText>Copy</ListItemText>
+          </MenuItem>
+        ),
         <MenuItem key='delete' onClick={() => setRowsToDelete([row])}>
           <ListItemIcon>
             <DeleteIcon fontSize='small' />
@@ -429,10 +440,20 @@ export default function ProjectFilesTable({
         />
       )}
       {rowToMove && (
-        <ProjectFilesMoveFileDialog
+        <ProjectFilesCopyMoveFileDialog
+          mode='move'
           rowToMove={rowToMove}
           onClose={() => setRowToMove(null)}
           onCancel={() => setRowToMove(null)}
+          uploadId={projectId as string}
+        />
+      )}
+      {rowToCopy && (
+        <ProjectFilesCopyMoveFileDialog
+          mode='copy'
+          rowToMove={rowToCopy}
+          onClose={() => setRowToCopy(null)}
+          onCancel={() => setRowToCopy(null)}
           uploadId={projectId as string}
         />
       )}

@@ -4,6 +4,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 
+import {encodeURIPath} from '../components/routing/utils'
 import {useSnackbar} from '../components/snackbar/useSnackbar'
 import {ActionAssetRef} from '../hooks/useActions'
 import {UploadProcData} from '../models/UploadProcDataQueryResponse'
@@ -308,7 +309,6 @@ export function useOwnership(
         queryClient.invalidateQueries({queryKey: queryKeys.group(resourceId)})
         queryClient.invalidateQueries({queryKey: queryKeys.groups.all})
       }
-
     },
   })
 }
@@ -788,36 +788,51 @@ export function useRenameFile(projectId: string) {
     },
   })
 }
-export function useMoveFile(projectId: string) {
+export type CopyMoveMode = 'move' | 'copy'
+
+export function useCopyOrMoveFile(projectId: string) {
   const api = useApi()
   const queryClient = useQueryClient()
   const {showSnackbar, showError} = useSnackbar()
 
   return useMutation({
     mutationFn: async ({
+      mode,
       filePath,
       targetFolder,
+      newFileName,
+      triggerProcessing = true,
       afterSuccess,
     }: {
+      mode: CopyMoveMode
       filePath: string
       targetFolder: string
+      newFileName?: string
+      triggerProcessing?: boolean
       afterSuccess: () => void
     }) => {
       try {
         await api?.put(
-          `/uploads/${projectId}/raw/${targetFolder === '/' ? '' : targetFolder}`,
+          `/uploads/${encodeURIComponent(projectId)}/raw/${encodeURIPath(targetFolder === '/' ? '' : targetFolder)}`,
           undefined,
           undefined,
           {
-            copy_or_move: 'move',
+            copy_or_move: mode,
             copy_or_move_source_path: filePath,
-            file_name: filePath.split('/').pop() as string,
+            file_name: newFileName ?? (filePath.split('/').pop() as string),
+            trigger_processing: triggerProcessing,
           },
         )
+        invalidateUploadSchemaState(queryClient, projectId)
         queryClient.invalidateQueries({
           queryKey: queryKeys.project.detail(projectId),
         })
-        showSnackbar('File moved successfully', {variant: 'success'})
+        showSnackbar(
+          mode === 'copy'
+            ? 'File copied successfully'
+            : 'File moved successfully',
+          {variant: 'success'},
+        )
         afterSuccess()
       } catch (error) {
         showError(error)

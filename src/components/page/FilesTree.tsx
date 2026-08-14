@@ -24,6 +24,7 @@ import {useTreeItem} from '@mui/x-tree-view/useTreeItem'
 import {Link} from '@tanstack/react-router'
 import React, {forwardRef, useCallback, useState} from 'react'
 
+import {getParentFolderPath} from '../../utils/filePaths'
 import {DirectoryIconOutlined, FileIcon, FileTreeIcon} from '../misc/icons'
 import Pagination, {PaginationType} from './CustomPagination'
 import {FileTreeItem} from './FilesTreeContext'
@@ -98,7 +99,7 @@ const TreeItemLabel = forwardRef<
         {label === '/' ? '/ (root)' : label}
       </Box>
       {mode === 'single-folder-select' &&
-        (path.split('/').slice(0, -1).join('/') === id ||
+        (getParentFolderPath(path) === id ||
           // items that exist in folder does not include a "/" in the path
           (!path.includes('/') && id === '/')) && (
           <Chip

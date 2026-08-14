@@ -5,6 +5,7 @@ import {useDropzone} from 'react-dropzone'
 
 import {useFileUpload} from '../../../api/mutations'
 import useEntry from '../../../pages/entry/EntryContext'
+import {getParentFolderPath} from '../../../utils/filePaths'
 import FilePreview from '../../fileviewer/FilePreview'
 import {FileOpenIcon, ManageIcon} from '../../misc/icons'
 import {FileSelectOptions} from '../../navigation/useSelect'
@@ -58,7 +59,7 @@ export default function FileReference({
   )
 
   const mainfilePath = index?.entry?.mainfile_path
-  const mainfileDir = mainfilePath?.split('/').slice(0, -1).join('/') || ''
+  const mainfileDir = getParentFolderPath(mainfilePath)
   const targetPath = encodeURIPath(mainfileDir)
   const [autoReprocessEnabled] = useProjectAutoReprocess()
 

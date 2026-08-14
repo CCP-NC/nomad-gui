@@ -5,36 +5,54 @@ import {
   DialogActions,
   DialogContent,
   DialogContentText,
+  TextField,
   Typography,
 } from '@mui/material'
 import {Box, Stack} from '@mui/system'
-import {Suspense} from 'react'
+import {Suspense, useState} from 'react'
 
-import {useMoveFile} from '../../api/mutations'
+import {type CopyMoveMode, useCopyOrMoveFile} from '../../api/mutations'
 import {OpenIcon} from '../../components/misc/icons'
 import {FilesTreeInner} from '../../components/page/FilesTree'
 import FilesTreeProvider from '../../components/page/FilesTreeProvider'
 import useFilesTree from '../../components/page/useFilesTree'
+import {getParentFolderPath, validateFilePath} from '../../utils/filePaths'
 import {DirectoryResponseWithName, FileResponseWithName} from './ProjectFiles'
 
-type UploadFileRow = DirectoryResponseWithName & FileResponseWithName
-type Props = {
+export type UploadFileRow = DirectoryResponseWithName & FileResponseWithName
+export type Props = {
+  mode: CopyMoveMode
   rowToMove: UploadFileRow
   onCancel: () => void
   onClose: () => void
   uploadId: string
 }
-const InnerDialog = ({rowToMove, onCancel, onClose, uploadId}: Props) => {
-  const {selectedFolder} = useFilesTree()
-  const moveFileMutation = useMoveFile(uploadId)
-  const parentFolderPath =
-    rowToMove.path?.split('/').slice(0, -1).join('/') || '/'
 
-  const handleMove = () => {
-    moveFileMutation.mutate({
+const InnerDialog = ({mode, rowToMove, onCancel, onClose, uploadId}: Props) => {
+  const isCopy = mode === 'copy'
+  const {selectedFolder} = useFilesTree()
+  const copyOrMoveFileMutation = useCopyOrMoveFile(uploadId)
+  const [newFileName, setNewFileName] = useState(rowToMove.name)
+  const parentFolderPath = getParentFolderPath(rowToMove.path, '/')
+  const {value: trimmedFileName, error: fileNameError} =
+    validateFilePath(newFileName)
+
+  const isUnchangedLocation =
+    selectedFolder === parentFolderPath && trimmedFileName === rowToMove.name
+
+  const isActionDisabled =
+    copyOrMoveFileMutation.isPending ||
+    (isCopy
+      ? !selectedFolder || !!fileNameError || isUnchangedLocation
+      : !selectedFolder || selectedFolder === parentFolderPath)
+
+  const handleConfirm = () => {
+    copyOrMoveFileMutation.mutate({
+      mode,
       afterSuccess: onClose,
       filePath: rowToMove.path as string,
       targetFolder: selectedFolder as string,
+      ...(isCopy ? {newFileName: trimmedFileName} : {}),
     })
   }
 
@@ -50,7 +68,7 @@ const InnerDialog = ({rowToMove, onCancel, onClose, uploadId}: Props) => {
       >
         <Box sx={{paddingX: 3, paddingBottom: 1}}>
           <Typography variant='h2' sx={{marginBottom: 0}}>
-            Move file
+            {isCopy ? 'Copy file' : 'Move file'}
           </Typography>
 
           <Box
@@ -68,6 +86,24 @@ const InnerDialog = ({rowToMove, onCancel, onClose, uploadId}: Props) => {
               {rowToMove.name}
             </Typography>
           </Box>
+
+          {isCopy && (
+            <TextField
+              value={newFileName}
+              onChange={(e) => setNewFileName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !isActionDisabled) {
+                  handleConfirm()
+                }
+              }}
+              fullWidth
+              placeholder='New file name'
+              error={!!fileNameError}
+              helperText={fileNameError || undefined}
+              sx={{marginTop: 1}}
+              autoFocus
+            />
+          )}
         </Box>
         <Stack
           sx={{
@@ -103,7 +139,7 @@ const InnerDialog = ({rowToMove, onCancel, onClose, uploadId}: Props) => {
               <>
                 <OpenIcon fontSize='sm' color='primary' />
                 <Typography variant='body1' sx={{fontSize: 15}}>
-                  Move{' '}
+                  {isCopy ? 'Copy' : 'Move'}{' '}
                   <Box
                     component='span'
                     sx={{fontWeight: 700, color: 'text.primary'}}
@@ -117,6 +153,18 @@ const InnerDialog = ({rowToMove, onCancel, onClose, uploadId}: Props) => {
                   >
                     {selectedFolder}
                   </Box>
+                  {isCopy && (
+                    <>
+                      {' '}
+                      as{' '}
+                      <Box
+                        component='span'
+                        sx={{fontWeight: 700, color: 'text.primary'}}
+                      >
+                        {trimmedFileName}
+                      </Box>
+                    </>
+                  )}
                 </Typography>
               </>
             ) : (
@@ -131,21 +179,25 @@ const InnerDialog = ({rowToMove, onCancel, onClose, uploadId}: Props) => {
         <Button onClick={onCancel}>Cancel</Button>
         <Button
           variant='contained'
-          onClick={handleMove}
-          disabled={!selectedFolder || selectedFolder === parentFolderPath}
+          onClick={handleConfirm}
+          disabled={isActionDisabled}
         >
-          Move File
+          {isCopy ? 'Copy File' : 'Move File'}
         </Button>
       </DialogActions>
     </>
   )
 }
-const ProjectFilesMoveFileDialog = ({
+
+const ProjectFilesCopyMoveFileDialog = ({
+  mode,
   rowToMove,
   onCancel,
   onClose,
   uploadId,
 }: Props) => {
+  const parentFolderPath = getParentFolderPath(rowToMove.path, '/')
+
   return (
     <>
       <Dialog
@@ -182,9 +234,11 @@ const ProjectFilesMoveFileDialog = ({
             projectId={uploadId}
             path={rowToMove.path || ''}
             initialFilePath={rowToMove.path || ''}
+            initialSelectedFolder={mode === 'copy' ? parentFolderPath : undefined}
             mode='single-folder-select'
           >
             <InnerDialog
+              mode={mode}
               rowToMove={rowToMove}
               onCancel={onCancel}
               onClose={onClose}
@@ -197,4 +251,4 @@ const ProjectFilesMoveFileDialog = ({
   )
 }
 
-export default ProjectFilesMoveFileDialog
+export default ProjectFilesCopyMoveFileDialog
