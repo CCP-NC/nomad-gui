@@ -10,6 +10,9 @@ import {darkTheme, lightTheme} from './themeOptions'
  * `background.default`, so the two never silently drift apart.
  */
 const indexHtml = readFileSync(resolve(process.cwd(), 'index.html'), 'utf-8')
+const splashBootstrapScript = indexHtml.match(
+  /<script>\s*([\s\S]*?)\s*<\/script>/,
+)?.[1]
 
 function splashBackgroundColor(mode: 'light' | 'dark'): string {
   const match = indexHtml.match(
@@ -23,6 +26,27 @@ function splashBackgroundColor(mode: 'light' | 'dark'): string {
   return match[1].trim().toLowerCase()
 }
 
+function splashLogoUrls(baseUrl: string) {
+  if (!splashBootstrapScript) {
+    throw new Error('No splash bootstrap script found in index.html')
+  }
+
+  document.documentElement.removeAttribute('data-splash-theme')
+  document.documentElement.removeAttribute('style')
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    value: () => ({matches: true}),
+  })
+  window.eval(splashBootstrapScript.replace('%BASE_URL%', baseUrl))
+
+  return {
+    light: document.documentElement.style.getPropertyValue(
+      '--splash-logo-light',
+    ),
+    dark: document.documentElement.style.getPropertyValue('--splash-logo-dark'),
+  }
+}
+
 describe('splash screen background colors', () => {
   it('match the light theme background.default', () => {
     expect(splashBackgroundColor('light')).toBe(
@@ -34,5 +58,33 @@ describe('splash screen background colors', () => {
     expect(splashBackgroundColor('dark')).toBe(
       String(darkTheme.palette.background.default).toLowerCase(),
     )
+  })
+})
+
+describe('splash screen logo URLs', () => {
+  it.each([
+    {
+      baseUrl: '/',
+      expectedPrefix: '',
+    },
+    {
+      // Replacing `/prefix-to-replace` with `/` in the deployed build can
+      // temporarily leave Vite's trailing slash doubled.
+      baseUrl: '//',
+      expectedPrefix: '',
+    },
+    {
+      baseUrl: '/develop/',
+      expectedPrefix: '/develop',
+    },
+    {
+      baseUrl: '/test/',
+      expectedPrefix: '/test',
+    },
+  ])('uses the configured $baseUrl base', ({baseUrl, expectedPrefix}) => {
+    expect(splashLogoUrls(baseUrl)).toEqual({
+      light: `url("${expectedPrefix}/nomad_logo_square_light.svg")`,
+      dark: `url("${expectedPrefix}/nomad_logo_square_dark.svg")`,
+    })
   })
 })

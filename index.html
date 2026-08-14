@@ -65,10 +65,10 @@
         background-color: #121212;
       }
       html[data-splash-theme='light'] .splash__logo {
-        background-image: url('/nomad_logo_square_light.svg');
+        background-image: var(--splash-logo-light);
       }
       html[data-splash-theme='dark'] .splash__logo {
-        background-image: url('/nomad_logo_square_dark.svg');
+        background-image: var(--splash-logo-dark);
       }
     </style>
     <script>
@@ -76,6 +76,19 @@
       // Mirrors the logic in src/components/theme/Theme.tsx: prefer the stored
       // preference, otherwise fall back to the OS color scheme.
       ;(function () {
+        // BASE_URL may include a trailing slash. The deployment runtime later
+        // replaces `/prefix-to-replace`; trimming all trailing slashes also
+        // normalizes the root deployment if that replacement produces `//`.
+        var splashBase = '%BASE_URL%'.replace(/\/+$/, '')
+        document.documentElement.style.setProperty(
+          '--splash-logo-light',
+          'url("' + splashBase + '/nomad_logo_square_light.svg")',
+        )
+        document.documentElement.style.setProperty(
+          '--splash-logo-dark',
+          'url("' + splashBase + '/nomad_logo_square_dark.svg")',
+        )
+
         var theme
         try {
           var raw = localStorage.getItem('nomad-local-storage')
