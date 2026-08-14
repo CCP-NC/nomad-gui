@@ -27,6 +27,8 @@ import {MSectionResponse} from '../../models/graphResponseModels'
 import useEntry from '../../pages/entry/EntryContext'
 import {useArchiveProperty} from '../archive/useArchive'
 import {AbstractItem} from '../layout/Layout'
+import StructureArchivePrefetch from '../visualization/StructureArchivePrefetch'
+import getStructureAtomsRef from '../visualization/getStructureAtomsRef'
 
 // Keep topology parsing and archive prefetching on the initial route path, but
 // load the NGL/Three.js implementation only when a material visualization is
@@ -44,6 +46,8 @@ type Tab =
 
 type TopologyNode = {
   system_id: string
+  atoms?: unknown
+  atoms_ref?: string
   label?: string
   structural_type?: string
   description?: string
@@ -95,6 +99,9 @@ const MaterialView: React.FC<MaterialProps> = memo(({index, archive}) => {
   const [float, setFloat] = useState<boolean>(false)
   const {index: entryIndex} = useEntry()
   const entry_id = entryIndex.entry_id as string | undefined
+  const atomsRef = getStructureAtomsRef(
+    selected ? topologyMap[selected] : undefined,
+  )
 
   const handleTabChange = useCallback(
     (event: React.SyntheticEvent, value: Tab) => {
@@ -109,6 +116,12 @@ const MaterialView: React.FC<MaterialProps> = memo(({index, archive}) => {
 
   return (
     <Box sx={{height: '100%', width: '100%'}}>
+      {entry_id && atomsRef && (
+        <StructureArchivePrefetch
+          atomsRef={atomsRef}
+          sourceEntryId={entry_id}
+        />
+      )}
       <Floatable float={float} onFloat={handleFloat}>
         <Box
           sx={{

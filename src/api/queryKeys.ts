@@ -61,8 +61,8 @@ export const queryKeys = {
     entry: (entryId: string) => ['archive', entryId] as const,
     detail: (entryId: string, path?: string) =>
       ['archive', entryId, path] as const,
-    byRequired: (entryId: string, required: Record<string, unknown>) =>
-      ['archive', entryId, 'required', required] as const,
+    structure: (sourceEntryId: string, atomsRef: string) =>
+      ['archive', sourceEntryId, 'structure', atomsRef] as const,
   },
 
   // groups

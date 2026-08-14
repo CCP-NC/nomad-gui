@@ -57,7 +57,7 @@ function lookForGraphError(data: GraphResponse): void {
   }
 }
 
-async function methodWithBody(
+export async function methodWithBody(
   method: 'post' | 'put',
   url: string,
   body: RequestBody | undefined,
@@ -66,7 +66,8 @@ async function methodWithBody(
   config?: Config,
   params?: AxiosRequestConfig['params'],
 ) {
-  setLoading(true)
+  const effectiveSetLoading = config?.noLoading ? () => {} : setLoading
+  effectiveSetLoading(true)
 
   try {
     const contentType =
@@ -90,7 +91,7 @@ async function methodWithBody(
   } catch (error) {
     catchAxiosError(error)
   } finally {
-    setLoading(false)
+    effectiveSetLoading(false)
   }
 }
 

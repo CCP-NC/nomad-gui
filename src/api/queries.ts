@@ -18,6 +18,7 @@ import {AppApiModel, AppModel} from '../hooks/useApp'
 import type {EntrySchema} from '../hooks/useEntrySchemas'
 import {type Tool, enableNewHubApi} from '../hooks/useNorthTools'
 import {Filter} from '../legacy/components/search/Filter'
+import {parseNomadUrl} from '../legacy/utils'
 import {DatasetsResponse as RestDatasetsResponse} from '../models/datasetModels'
 import {
   DirectoryRequest,
@@ -702,15 +703,67 @@ export function getSchemaPackageOptions(api: Api, entryId: string) {
   })
 }
 
-export function getArchiveByRequiredOptions(
+export function getStructureArchiveRequired(path?: string) {
+  const required: Record<string, unknown> = {}
+  let current = required
+  const parts = path?.split('/') || []
+  for (let i = 1; i < parts.length; i++) {
+    let part = parts[i]
+    if (!isNaN(parts[i + 1] as unknown as number)) {
+      part = `${part}[${parts[i + 1]}]`
+      i++
+    }
+    current[part] = i === parts.length - 1 ? '*' : {}
+    current = current[part] as Record<string, unknown>
+  }
+  if (required['run[0]']) {
+    ;(required['run[0]'] as Record<string, unknown>)['method[0]'] = {
+      atom_parameters: '*',
+    }
+  }
+  return required
+}
+
+export function getLocalStructureArchivePath(atomsRef: string) {
+  if (atomsRef.startsWith('#/')) return atomsRef.slice(1)
+  if (atomsRef.startsWith('/')) return atomsRef
+  return undefined
+}
+
+/**
+ * The shared query for topology references. Its key intentionally retains the
+ * source entry and original reference, because relative references are scoped
+ * to their source entry even when their resolved target is the same.
+ */
+export function getStructureArchiveOptions(
   api: Api,
-  entryId: string,
-  required: Record<string, unknown>,
+  sourceEntryId: string,
+  atomsRef: string,
 ) {
   return queryOptions({
-    queryKey: queryKeys.archive.byRequired(entryId, required),
+    queryKey: queryKeys.archive.structure(sourceEntryId, atomsRef),
     staleTime: shortStaleTime,
-    queryFn: () => api.post(`entries/${entryId}/archive/query`, {required}),
+    queryFn: async () => {
+      const localPath = getLocalStructureArchivePath(atomsRef)
+      if (localPath) {
+        return api.post(
+          `entries/${sourceEntryId}/archive/query`,
+          {
+            required: getStructureArchiveRequired(localPath),
+          },
+          {noLoading: true},
+        )
+      }
+      const parsedInfo = await parseNomadUrl(atomsRef)
+      const targetEntryId = parsedInfo.entryId || sourceEntryId
+      return api.post(
+        `entries/${targetEntryId}/archive/query`,
+        {
+          required: getStructureArchiveRequired(parsedInfo.path),
+        },
+        {noLoading: true},
+      )
+    },
   })
 }
 

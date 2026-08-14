@@ -17,7 +17,7 @@
  */
 import {Theme} from '@mui/material'
 import {useTheme} from '@mui/material/styles'
-import {useQueryClient} from '@tanstack/react-query'
+import {QueryClient, useQueryClient} from '@tanstack/react-query'
 import {hsl} from 'chroma-js'
 import {get, isEqual, isNil, range} from 'lodash-es'
 import {
@@ -39,15 +39,17 @@ import React, {
 import {useResizeDetector} from 'react-resize-detector'
 import * as THREE from 'three'
 
-import {getArchiveByRequiredOptions} from '../../api/queries'
+import {Api} from '../../api/ApiContext'
+import {getStructureArchiveOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import {withErrorHandler} from '../../legacy/components/ErrorHandler'
 import StructureBase from '../../legacy/components/visualization/StructureBase'
 import StructureBuilder from '../../legacy/components/visualization/StructureBuilder'
 import {elementData} from '../../legacy/elementData'
 import {useAsyncError} from '../../legacy/hooks'
-import {download, parseNomadUrl, scale} from '../../legacy/utils'
+import {download, scale} from '../../legacy/utils'
 import {wrapModes} from '../buttons/wrapModes'
+import getStructureAtomsRef from './getStructureAtomsRef'
 
 type Atoms = {
   positions: number[][]
@@ -130,6 +132,33 @@ type StructureProps = {
   sizeLimit?: number
   onFullscreen?: () => void
   [key: string]: unknown
+}
+
+export async function fetchStructureArchive(
+  queryClient: QueryClient,
+  api: Api,
+  entryId: string,
+  atomsRef: string,
+) {
+  const systemSection = (await queryClient.fetchQuery(
+    getStructureArchiveOptions(api, entryId, atomsRef),
+  )) as {data?: {archive?: unknown}}
+  return {
+    atoms: get(systemSection?.data?.archive, [
+      'run',
+      0,
+      'system',
+      0,
+      'atoms',
+    ]) as Atoms | undefined,
+    atomParameters: get(systemSection?.data?.archive, [
+      'run',
+      0,
+      'method',
+      0,
+      'atom_parameters',
+    ]) as AtomParameter[] | undefined,
+  }
 }
 
 const Structure = React.memo<StructureProps>(
@@ -404,58 +433,18 @@ const Structure = React.memo<StructureProps>(
           // Create the required archive API query to get the full system section.
           let atoms: Atoms | undefined
           let atomParameters: AtomParameter[] | undefined
-          if (system?.atoms_ref) {
-            // The reference might point to some other entry. Here the final entry
-            // id is resolved.
-            const parsedInfo = await parseNomadUrl(system.atoms_ref)
-            const finalEntryId = parsedInfo.entryId || entryId
-
-            // Build the required dictionary for the archive query
-            const required: Record<string, unknown> = {}
-            let current: Record<string, unknown> = required
-            const parts: string[] = parsedInfo.path?.split('/') || []
-            for (let i = 1; i < parts.length; i++) {
-              let part = parts[i]
-              if (!isNaN(parts[i + 1] as unknown as number)) {
-                part = `${part}[${parts[i + 1]}]`
-                i++ // Skip the next part as it is already used
-              }
-              current[part] = i === parts.length - 1 ? '*' : {}
-              current = current[part] as Record<string, unknown>
-            }
-
-            // Also request the atom parameters. TODO: It is assumed that there is
-            // only one set of atom parameters. A better solution would be to store
-            // a reference to the atom parameters in the system.
-            if (required['run[0]']) {
-              ;(required['run[0]'] as Record<string, unknown>)['method[0]'] = {
-                atom_parameters: '*',
-              }
-            }
-
-            // Get the full section from the archive. Going through the
-            // QueryClient so the response is cached (short stale time).
-            const systemSection = (await queryClient.fetchQuery(
-              getArchiveByRequiredOptions(api, finalEntryId, required),
-            )) as {data?: {archive?: unknown}}
-
-            // In the response, the original index of the run and system are both 0
-            atoms = get(systemSection?.data?.archive, [
-              'run',
-              0,
-              'system',
-              0,
-              'atoms',
-            ]) as Atoms | undefined
-            atomParameters = get(systemSection?.data?.archive, [
-              'run',
-              0,
-              'method',
-              0,
-              'atom_parameters',
-            ]) as AtomParameter[] | undefined
-          } else if (system.atoms) {
+          const atomsRef = getStructureAtomsRef(system)
+          if (system.atoms) {
             atoms = system.atoms
+          } else if (atomsRef) {
+            const archive = await fetchStructureArchive(
+              queryClient,
+              api,
+              entryId,
+              atomsRef,
+            )
+            atoms = archive.atoms
+            atomParameters = archive.atomParameters
           }
           if (!atoms) return
           const positions = scale(atoms.positions, 1e10) as number[][]

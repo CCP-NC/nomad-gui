@@ -15,6 +15,8 @@ export type Config = {
   returnRequest?: boolean
   contentType?: string
   onUploadProgress?: (progressEvent: ProgressEvent) => void
+  /** Skip the app-wide loading indicator for requests with local UI state. */
+  noLoading?: boolean
 }
 
 export type GraphResponseWithSource = GraphResponse & {
