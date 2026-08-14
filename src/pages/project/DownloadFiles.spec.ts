@@ -10,7 +10,13 @@ async function testDownloadFullFolder(
   page: Page,
   expectedDownloadName: string,
 ) {
-  const downloadButton = page.getByTestId('download-file-or-folder')
+  // The file actions are declared at two PageActions breakpoints, and
+  // PageActions switches between layouts in CSS, so both download buttons are
+  // in the DOM and only the active layout's one is shown. Without this filter
+  // the testid resolves to two elements and strict mode fails.
+  const downloadButton = page
+    .getByTestId('download-file-or-folder')
+    .filter({visible: true})
   await expect(downloadButton).toBeVisible()
   const [download] = await Promise.all([
     page.waitForEvent('download'),

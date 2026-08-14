@@ -146,7 +146,7 @@ function ProjectFilesInner() {
             <Box flex={1}>
               <PageActions
                 icon={<FileIcon color='primary' />}
-                md={{
+                sm={{
                   right: (
                     <>
                       <Tooltip title={`Download ${entityType}`}>

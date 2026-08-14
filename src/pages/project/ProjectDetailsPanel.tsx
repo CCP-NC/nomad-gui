@@ -5,13 +5,12 @@ import {
   IconButton,
   Link,
   Stack,
-  SvgIconProps,
   TextField,
   Tooltip,
   Typography,
 } from '@mui/material'
 import {useQuery} from '@tanstack/react-query'
-import {ComponentType, ReactNode, useLayoutEffect, useState} from 'react'
+import {ReactNode, useLayoutEffect, useState} from 'react'
 import {useResizeDetector} from 'react-resize-detector'
 
 import {useEditProjectMetadata} from '../../api/mutations'
@@ -26,13 +25,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   CloseIcon,
-  DescriptionIcon,
   EditIcon,
-  FileIcon,
-  GroupIcon,
-  NotesIcon,
-  ProjectIcon,
-  PublicIcon,
 } from '../../components/misc/icons'
 import {DoiChip} from '../../components/project/DoiChip'
 import {useSnackbar} from '../../components/snackbar/useSnackbar'
@@ -134,18 +127,9 @@ const descriptionClampSx = {
 } as const
 
 /** Icon, title and optional trailing action shared by every panel section. */
-function SectionHeader({
-  action,
-  icon: Icon,
-  title,
-}: {
-  action?: ReactNode
-  icon: ComponentType<SvgIconProps>
-  title: string
-}) {
+function SectionHeader({action, title}: {action?: ReactNode; title: string}) {
   return (
     <Box sx={{alignItems: 'center', display: 'flex', gap: 1}}>
-      <Icon color='primary' fontSize='small' />
       <Typography sx={{...panelTitleSx, flex: 1}} variant='body2'>
         {title}
       </Typography>
@@ -244,6 +228,7 @@ export default function ProjectDetailsPanel({
           <IconButton
             aria-label='Expand project details'
             onClick={() => setCollapsed(false)}
+            size='small'
           >
             <ChevronLeftIcon />
           </IconButton>
@@ -318,7 +303,6 @@ export default function ProjectDetailsPanel({
                 </Tooltip>
               ))
             }
-            icon={DescriptionIcon}
             title='Description'
           />
           {editingDescription ? (
@@ -363,7 +347,7 @@ export default function ProjectDetailsPanel({
         </Stack>
         <Divider />
         <Stack spacing={1}>
-          <SectionHeader icon={GroupIcon} title='Collaborators' />
+          <SectionHeader title='Collaborators' />
           {project.coauthors?.length || coauthorGroups.length ? (
             <CollaboratorRow
               groups={coauthorGroups}
@@ -389,7 +373,7 @@ export default function ProjectDetailsPanel({
         </Stack>
         <Divider />
         <Stack spacing={1}>
-          <SectionHeader icon={NotesIcon} title='License' />
+          <SectionHeader title='License' />
           {licenseUrl ? (
             <Link
               href={licenseUrl}
@@ -405,7 +389,7 @@ export default function ProjectDetailsPanel({
         </Stack>
         <Divider />
         <Stack spacing={1}>
-          <SectionHeader icon={ProjectIcon} title='Timeline' />
+          <SectionHeader title='Timeline' />
           <DetailRow
             label='Created'
             value={formatDate(project.upload_create_time)}
@@ -418,7 +402,7 @@ export default function ProjectDetailsPanel({
 
         <Divider />
         <Stack spacing={1}>
-          <SectionHeader icon={FileIcon} title='Statistics' />
+          <SectionHeader title='Statistics' />
           <DetailRow label='Entries' value={project.n_entries ?? 0} />
           <DetailRow label='Entry types' value={entryTypeCount} />
           {/* TODO: Add file count and total file size when available in project metadata. */}
@@ -433,7 +417,6 @@ export default function ProjectDetailsPanel({
               size='small'
             />
           }
-          icon={PublicIcon}
           title='Publication'
         />
         {project.doi?.id && <DoiChip doiId={project.doi.id} />}

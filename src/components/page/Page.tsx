@@ -5,6 +5,7 @@ import {PropsWithChildren, ReactNode, useMemo, useRef} from 'react'
 import useScroll from '../../hooks/useScroll'
 import {SxProps} from '../../utils/types'
 import {ArrowUpIcon} from '../misc/icons'
+import PageContainer from './PageContainer'
 import usePage, {pageContext} from './usePage'
 
 const classes = generateUtilityClasses('Page', ['root'])
@@ -75,7 +76,7 @@ const PageContentWithSidebar = styled('div')(() => ({
 function PageFooter({children}: PropsWithChildren) {
   return (
     <Box component='footer' sx={{flexShrink: 0, mt: 2}}>
-      <Container>{children}</Container>
+      <PageContainer>{children}</PageContainer>
     </Box>
   )
 }
@@ -103,7 +104,7 @@ export interface PageProps extends PropsWithChildren {
    */
   disablePadding?: boolean
   /**
-   * The maximum width of the page content. Defaults to '1200px'.
+   * The maximum width of the page content. Defaults to '1280px'.
    */
   maxWidth?: string | number
 }

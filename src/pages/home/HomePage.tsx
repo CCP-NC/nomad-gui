@@ -36,16 +36,29 @@ export default function Index() {
           sx={(theme: Theme) => ({
             borderTop: `1px solid ${theme.palette.divider}`,
             pt: 3,
-            pb: 4,
+            pb: 3,
           })}
         >
           <Stack direction='row' spacing={1} alignItems='center'>
             {config?.meta?.footer_links && (
-              <Box>
+              <Stack
+                direction='row'
+                spacing={1}
+                alignItems='center'
+                divider={
+                  <Box
+                    component='span'
+                    sx={{fontSize: '0.5rem', color: 'text.disabled'}}
+                  >
+                    •
+                  </Box>
+                }
+              >
                 {config?.meta?.footer_links.map((link) => (
                   <Link
                     key={link.url}
-                    sx={{mx: 1}}
+                    sx={{color: 'text.secondary'}}
+                    underline='hover'
                     href={link.url}
                     target='_blank'
                     rel='noopener noreferrer'
@@ -53,7 +66,7 @@ export default function Index() {
                     {link.title}
                   </Link>
                 ))}
-              </Box>
+              </Stack>
             )}
             <Box sx={{flexGrow: 1}}></Box>
             <img
@@ -67,6 +80,8 @@ export default function Index() {
             ></img>
             <Link
               href='https://nomad-lab.eu'
+              sx={{color: 'text.secondary'}}
+              underline='hover'
               target='_blank'
               rel='noopener noreferrer'
             >

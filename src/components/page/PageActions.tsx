@@ -1,17 +1,17 @@
 import {
   Box,
+  Breakpoint,
   Button,
   Menu,
+  SxProps as MuiSxProps,
+  Theme,
   Typography,
-  useMediaQuery,
   useTheme,
 } from '@mui/material'
 import {ReactNode, useState} from 'react'
 
 import {SxProps} from '../../utils/types'
 import {MoreVertIcon} from '../misc/icons'
-
-type Breakpoint = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 
 export type BreakpointLayout = {
   /** Node shown on the left side of the row, after the title block.
@@ -35,13 +35,21 @@ export type PageActionsProps = {
   disableMargin?: boolean
   disableWrap?: boolean
   titleAdornment?: ReactNode
-  /** Per-breakpoint layouts. Cascade follows MUI sx convention: a layout
-   *  defined at one breakpoint applies upward until a larger breakpoint
-   *  overrides it. Always define `xs` as the fallback.
+  /** Per-breakpoint layouts. The active layout is chosen from the width this
+   *  component actually occupies, not from the viewport — a component in a
+   *  narrow column resolves to a small breakpoint even on a wide screen.
+   *  Thresholds are the MUI breakpoint values.
    *
-   *  Note: when a node moves between breakpoint layouts, React unmounts the
-   *  old subtree and mounts the new one — open dialogs/menus inside an action
-   *  component will reset on resize across the breakpoint. */
+   *  Cascade follows MUI sx convention: a layout defined at one breakpoint
+   *  applies upward until a larger breakpoint overrides it. The smallest
+   *  layout you declare is also what renders on engines without container
+   *  query support, so declaring `xs` remains the norm.
+   *
+   *  Note: the switch is done in CSS, so **every declared layout is mounted**
+   *  and the inactive ones are hidden. Slot content must therefore tolerate
+   *  being instantiated once per declared breakpoint — do not share a `ref` or
+   *  uncontrolled state between two layouts, and prefer a single layout when
+   *  the content is expensive or stateful. */
   xs?: BreakpointLayout
   sm?: BreakpointLayout
   md?: BreakpointLayout
@@ -49,7 +57,43 @@ export type PageActionsProps = {
   xl?: BreakpointLayout
 }
 
-const BREAKPOINTS: Breakpoint[] = ['xs', 'sm', 'md', 'lg', 'xl']
+const BREAKPOINTS = [
+  'xs',
+  'sm',
+  'md',
+  'lg',
+  'xl',
+] as const satisfies readonly Breakpoint[]
+
+/** Name of the CSS query container established by the root element. Named
+ *  rather than anonymous so that a consumer introducing its own container
+ *  cannot capture these queries. */
+const CONTAINER_NAME = 'page-actions'
+
+export type LayoutRange = {
+  /** Breakpoint whose layout this is, and the width it becomes visible at. */
+  breakpoint: Breakpoint
+  /** Next declared breakpoint, at which this layout is hidden again.
+   *  Undefined for the largest declared layout, which stays visible. */
+  until?: Breakpoint
+}
+
+/**
+ * The container-width range each declared layout is visible in: from its own
+ * breakpoint up to the next declared one. This is the CSS equivalent of the
+ * old cascade, where a layout applied upward until a larger one overrode it —
+ * gaps collapse, so declaring `xs` and `xl` makes `xs` cover everything below
+ * `xl`.
+ */
+export function getLayoutRanges(
+  layouts: Partial<Record<Breakpoint, BreakpointLayout | undefined>>,
+): LayoutRange[] {
+  const declared = BREAKPOINTS.filter((breakpoint) => layouts[breakpoint])
+  return declared.map((breakpoint, i) => ({
+    breakpoint,
+    until: declared[i + 1],
+  }))
+}
 
 /**
  * Actions shown at the top of a page. The caller declares one layout per
@@ -57,6 +101,13 @@ const BREAKPOINTS: Breakpoint[] = ['xs', 'sm', 'md', 'lg', 'xl']
  * `left`, `right`, `menu`, or `fullWidth` slot. Pass a fragment to include
  * multiple children in a slot. Layouts cascade upward like MUI sx breakpoint
  * values.
+ *
+ * The active breakpoint comes from the width this component occupies, not from
+ * the viewport, so the layout reacts to things a media query cannot see — a
+ * sidebar opening, a page container's max width, or a table toolbar's padding.
+ * The browser resolves it with CSS container queries rather than a JS
+ * measurement, so it is right on the first paint and no layout is unmounted on
+ * resize.
  */
 export function PageActions({
   icon,
@@ -72,53 +123,24 @@ export function PageActions({
   sx = [],
 }: PageActionsProps & SxProps) {
   const theme = useTheme()
-  const upSm = useMediaQuery(theme.breakpoints.up('sm'))
-  const upMd = useMediaQuery(theme.breakpoints.up('md'))
-  const upLg = useMediaQuery(theme.breakpoints.up('lg'))
-  const upXl = useMediaQuery(theme.breakpoints.up('xl'))
 
-  const current: Breakpoint = upXl
-    ? 'xl'
-    : upLg
-      ? 'lg'
-      : upMd
-        ? 'md'
-        : upSm
-          ? 'sm'
-          : 'xs'
+  // `theme.containerQueries(name)` hands back a shared mutable object, so it
+  // has to be called afresh for every query rather than held onto.
+  const containerUp = (breakpoint: Breakpoint) =>
+    theme.containerQueries(CONTAINER_NAME).up(breakpoint)
 
-  const layouts: Record<Breakpoint, BreakpointLayout | undefined> = {
-    xs,
-    sm,
-    md,
-    lg,
-    xl,
-  }
-  const currentIdx = BREAKPOINTS.indexOf(current)
-  let layout: BreakpointLayout = {}
-  for (let i = currentIdx; i >= 0; i--) {
-    const candidate = layouts[BREAKPOINTS[i]]
-    if (candidate) {
-      layout = candidate
-      break
-    }
-  }
-
-  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null)
-  const isMenuOpen = Boolean(anchorEl)
-
-  const handleMenuClick = (event: React.MouseEvent<HTMLElement>) => {
-    event.stopPropagation()
-    setAnchorEl(event.currentTarget)
-  }
-
-  const handleMenuClose = () => {
-    setAnchorEl(null)
-  }
+  const layouts = {xs, sm, md, lg, xl}
+  const ranges = getLayoutRanges(layouts)
 
   return (
     <Box
+      data-testid='page-actions'
       sx={{
+        // Establishes the query container the layouts below are measured
+        // against. `inline-size` also contains the width, so the layout that
+        // gets chosen can never change the width that chose it.
+        containerType: 'inline-size',
+        containerName: CONTAINER_NAME,
         width: '100%',
         display: 'flex',
         flexDirection: 'row',
@@ -148,10 +170,67 @@ export function PageActions({
           {titleAdornment}
         </Box>
       )}
+      {ranges.map(({breakpoint, until}, i) => (
+        <PageActionsLayout
+          key={breakpoint}
+          breakpoint={breakpoint}
+          layout={layouts[breakpoint]!}
+          hasTitle={Boolean(title)}
+          sx={{
+            // The smallest declared layout is the base case, so engines
+            // without container query support fall back to it rather than
+            // rendering nothing. Larger layouts opt in from their own
+            // breakpoint and out again at the next declared one; MUI sorts
+            // `@container` keys by min-width, so the later rule wins.
+            display: i === 0 ? 'contents' : 'none',
+            ...(i > 0 && {[containerUp(breakpoint)]: {display: 'contents'}}),
+            ...(until && {[containerUp(until)]: {display: 'none'}}),
+          }}
+        />
+      ))}
+    </Box>
+  )
+}
+
+/**
+ * One breakpoint's slots. `display: contents` on the wrapper takes it out of
+ * the box tree while active, so the slots stay direct flex children of the row
+ * and the full-width row and the growing spacer keep working. The wrapper is a
+ * plain div with no semantics of its own, so dropping its box costs nothing in
+ * the accessibility tree.
+ *
+ * Each layout owns its own menu state: all declared layouts are mounted, and a
+ * shared anchor would let a hidden layout's button drive the visible one.
+ */
+function PageActionsLayout({
+  breakpoint,
+  layout,
+  hasTitle,
+  sx,
+}: {
+  breakpoint: Breakpoint
+  layout: BreakpointLayout
+  hasTitle: boolean
+  sx: MuiSxProps<Theme>
+}) {
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null)
+  const isMenuOpen = Boolean(anchorEl)
+
+  const handleMenuClick = (event: React.MouseEvent<HTMLElement>) => {
+    event.stopPropagation()
+    setAnchorEl(event.currentTarget)
+  }
+
+  const handleMenuClose = () => {
+    setAnchorEl(null)
+  }
+
+  return (
+    <Box data-breakpoint={breakpoint} sx={sx}>
       {layout.fullWidth && (
         <Box sx={{flexBasis: '100%', width: '100%'}}>{layout.fullWidth}</Box>
       )}
-      {title && layout.left && <Box />}
+      {hasTitle && layout.left && <Box />}
       {layout.left}
       <Box sx={{flexGrow: 1}} />
       {layout.right}

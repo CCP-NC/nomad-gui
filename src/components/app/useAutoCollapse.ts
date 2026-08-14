@@ -23,17 +23,24 @@ export type UseAutoCollapseOptions = {
    * Collapses/uncollapses the menu.
    */
   setCollapsed: (collapsed: boolean) => void
+  /**
+   * Whether the state the menu had before collapsing is given back on the way
+   * out. Off by default, which leaves the menu collapsed until it is opened
+   * again by hand.
+   */
+  restore?: boolean
 }
 
 /**
- * Collapses the menu while `active` and restores the state it had before on the
- * way out. Only the transitions are acted on, so collapsing/expanding manually
- * while `active` keeps working.
+ * Collapses the menu while `active`, and with `restore` also gives back the
+ * state it had before on the way out. Only the transitions are acted on, so
+ * collapsing/expanding manually while `active` keeps working.
  */
 export function useAutoCollapse({
   active,
   collapsed,
   setCollapsed,
+  restore = false,
 }: UseAutoCollapseOptions) {
   // Only read when entering, so that toggling the menu does not re-run the
   // transition below. Kept in step before that effect runs, so that it always
@@ -60,9 +67,9 @@ export function useAutoCollapse({
     if (active) {
       restoreTo.current = collapsedRef.current
       setCollapsed(true)
-    } else if (restoreTo.current !== undefined) {
+    } else if (restore && restoreTo.current !== undefined) {
       setCollapsed(restoreTo.current)
       restoreTo.current = undefined
     }
-  }, [active, setCollapsed])
+  }, [active, restore, setCollapsed])
 }

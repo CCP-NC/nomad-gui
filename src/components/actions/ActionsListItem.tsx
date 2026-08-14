@@ -73,7 +73,18 @@ export default React.memo(function ActionsListItem({
                 aria-label='pin'
                 disabled={pinDisabled}
                 color={pinned ? 'primary' : 'default'}
-                onClick={() => onPin?.()}
+                // The pin sits within the clickable row: the click has to be
+                // contained here, or it would select the action as well.
+                //
+                // The event is annotated because IconButton is an
+                // OverridableComponent, and TypeScript cannot contextually
+                // type a callback parameter through its overloaded call
+                // signatures.
+                onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+                  event.preventDefault()
+                  event.stopPropagation()
+                  onPin?.()
+                }}
               >
                 <PinIcon />
               </IconButton>

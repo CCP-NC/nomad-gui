@@ -117,7 +117,7 @@ export default function ProjectOverview() {
                   </>
                 ),
               }}
-              md={{
+              sm={{
                 right: (
                   <>
                     <Tooltip title={`Download ${entityType}`}>

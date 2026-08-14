@@ -142,14 +142,20 @@ it('does not expand sub items when the item itself is clicked', async () => {
   expect(screen.queryByText('Child')).not.toBeInTheDocument()
 })
 
-it('uncollapses the menu when a parent item is clicked while collapsed', async () => {
-  render(<TestMenu defaultCollapsed />)
+it('stays collapsed when a parent item is clicked while collapsed', async () => {
+  const handleClick = vi.fn()
+  render(<TestMenu defaultCollapsed onParentClick={handleClick} />)
   expect(screen.queryByText('Child')).not.toBeInTheDocument()
   expect(screen.queryByText('Parent')).not.toBeInTheDocument()
 
-  await userEvent.click(screen.getByRole('button', {name: 'Parent'}))
-  expect(screen.getByText('Parent')).toBeInTheDocument()
-  expect(screen.getByText('Child')).toBeInTheDocument()
+  // The item only acts as a link/button: the menu is left to its toggle
+  const parent = screen.getByRole('button', {name: 'Parent'})
+  await userEvent.click(parent)
+  expect(handleClick).toHaveBeenCalled()
+  // Only the label of the item itself: clicking it also hovers it, which brings
+  // up the tooltip that names it while collapsed.
+  expect(within(parent).queryByText('Parent')).not.toBeInTheDocument()
+  expect(screen.queryByText('Child')).not.toBeInTheDocument()
 })
 
 /** Seeds the per-user storage that backs `useUserStoragePinned`. */
@@ -328,15 +334,16 @@ describe('auto-collapse inside an app', () => {
     expect(menuWidth()).toHaveStyle({width: `${mainMenuExpandedWidth}px`})
   })
 
-  it('collapses on the way in and restores on the way out', async () => {
+  it('collapses on the way in and stays collapsed on the way out', async () => {
     const router = await renderAtPath('/projects')
     expect(menuWidth()).toHaveStyle({width: `${mainMenuExpandedWidth}px`})
 
     await navigate(router, '/apps/eln')
     expect(menuWidth()).toHaveStyle({width: `${mainMenuCollapsedWidth}px`})
 
+    // Restoring is opt-in, and the menu does not ask for it.
     await navigate(router, '/projects')
-    expect(menuWidth()).toHaveStyle({width: `${mainMenuExpandedWidth}px`})
+    expect(menuWidth()).toHaveStyle({width: `${mainMenuCollapsedWidth}px`})
   })
 
   it('does not fight the toggle while inside an app', async () => {
@@ -351,7 +358,7 @@ describe('auto-collapse inside an app', () => {
     expect(menuWidth()).toHaveStyle({width: `${mainMenuExpandedWidth}px`})
   })
 
-  it('restores a menu that was already collapsed before', async () => {
+  it('leaves a menu that was already collapsed before collapsed', async () => {
     const router = await renderAtPath('/projects')
     await userEvent.click(screen.getByTestId('main-menu-collapse-toggle'))
     expect(menuWidth()).toHaveStyle({width: `${mainMenuCollapsedWidth}px`})

@@ -10,6 +10,18 @@ import {
 const user1 = users.user1
 const user0 = users.user0
 
+/**
+ * The token search field. The toolbar declares it at two PageActions
+ * breakpoints, and PageActions switches between layouts in CSS, so both are in
+ * the DOM and only the one matching the container width is shown. Filtering to
+ * the visible one keeps this pointing at the field the user actually sees —
+ * `.first()` would be wrong, since it would pick whichever layout is declared
+ * first rather than whichever is active.
+ */
+function tokenSearchField(page: Page) {
+  return page.getByPlaceholder('Search token name').filter({visible: true})
+}
+
 async function testPersonalAccessTokensPage(page: Page) {
   await testHeading(page, 3, 'Personal Access Tokens')
   await expect(
@@ -21,7 +33,7 @@ async function testPersonalAccessTokensPage(page: Page) {
     ),
   ).toBeVisible()
 
-  await expect(page.getByPlaceholder('Search token name')).toBeVisible()
+  await expect(tokenSearchField(page)).toBeVisible()
   await expect(page.getByRole('button', {name: /^All/})).toBeVisible()
   await expect(page.getByRole('button', {name: /^Active/})).toBeVisible()
   await expect(page.getByRole('button', {name: /^Expiring/})).toBeVisible()
@@ -238,7 +250,7 @@ test.describe(() => {
     await page.goto('/settings/tokens')
 
     const tokenName = `e2e-pat-${Date.now()}`
-    const searchInput = page.getByPlaceholder('Search token name')
+    const searchInput = tokenSearchField(page)
 
     await searchInput.fill(tokenName)
     await expect(
@@ -333,7 +345,7 @@ test.describe(() => {
     await page.goto('/settings/tokens')
 
     const tokenName = `e2e-cross-user-${Date.now()}`
-    const searchInput = page.getByPlaceholder('Search token name')
+    const searchInput = tokenSearchField(page)
 
     // Create PAT as user 1
     await page.getByRole('button', {name: /^Create new token\b/i}).click()
@@ -358,7 +370,7 @@ test.describe(() => {
       const user0Page = await user0Context.newPage()
       await user0Page.goto('/settings/tokens')
       await testPersonalAccessTokensPage(user0Page)
-      await user0Page.getByPlaceholder('Search token name').fill(tokenName)
+      await tokenSearchField(user0Page).fill(tokenName)
       await expect(
         user0Page.getByText('No personal access tokens found.'),
       ).toBeVisible()

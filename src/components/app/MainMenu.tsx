@@ -179,8 +179,7 @@ function getNextColorMode(mode: 'system' | 'light' | 'dark') {
  * A single item of the `MainMenu`. Items can be nested by passing other
  * `MainMenuItem`s as children: the children are then rendered as indented sub
  * items that can be expanded/collapsed. Sub items are never shown while the
- * menu itself is collapsed; clicking a parent item uncollapses the menu and
- * expands the item instead.
+ * menu itself is collapsed.
  */
 export const MainMenuItem = React.forwardRef<HTMLElement, MainMenuItemProps>(
   function MainMenuItem(
@@ -195,7 +194,6 @@ export const MainMenuItem = React.forwardRef<HTMLElement, MainMenuItemProps>(
       defaultExpanded = false,
       expanded: expandedProp,
       onExpandedChange,
-      onClick,
       sx = {},
       ...listItemButtonProps
     },
@@ -221,20 +219,6 @@ export const MainMenuItem = React.forwardRef<HTMLElement, MainMenuItemProps>(
         onExpandedChange?.(value)
       },
       [expandedProp, onExpandedChange, setItemExpanded, key],
-    )
-
-    const handleClick = useCallback(
-      (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
-        // The toggle button is hidden while collapsed, so clicking the item
-        // itself makes room for the sub items. Otherwise the item only acts as
-        // a link/button and expanding is left to the toggle.
-        if (hasChildren && collapsed) {
-          setCollapsed(false)
-          setExpanded(true)
-        }
-        onClick?.(event)
-      },
-      [hasChildren, collapsed, setCollapsed, setExpanded, onClick],
     )
 
     const handleToggle = useCallback(
@@ -288,7 +272,6 @@ export const MainMenuItem = React.forwardRef<HTMLElement, MainMenuItemProps>(
     const button = (
       <ListItemButton
         selected={active}
-        onClick={handleClick}
         // The label is not rendered while collapsed and a badge may contribute
         // its count to the content, so the accessible name is set explicitly.
         aria-label={label}
@@ -443,8 +426,8 @@ export default function MainMenu({
     [collapsed, setCollapsed],
   )
   // An app shows a menu of its own right next to this one, which leaves the
-  // user with two competing left rails. Make room for it and give the menu back
-  // the way it was on the way out.
+  // user with two competing left rails. Make room for it on the way in and
+  // leave the menu as it is on the way out.
   useAutoCollapse({
     active: !disableCollapse && isAppSearchPath(location.pathname),
     collapsed,
