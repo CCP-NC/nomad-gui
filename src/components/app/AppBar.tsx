@@ -9,12 +9,14 @@ import {
 import {Theme, styled, useTheme} from '@mui/material/styles'
 import {useState} from 'react'
 
+import useAuth from '../../hooks/useAuth'
 import {MenuIcon} from '../misc/icons'
 import {NotificationsMenu} from '../notifications/NotificationsMenu'
 import {SystemNotifications} from '../notifications/SystemNotifications'
 import {useSystemNotifications} from '../notifications/useSystemNotifications'
 import PageContainer from '../page/PageContainer'
 import Breadcrumbs from '../routing/Breadcrumbs'
+import {ThemeSelector} from '../theme/ThemeSelector'
 import MainMenu from './MainMenu'
 import {ProfileButton} from './ProfileButton'
 
@@ -54,6 +56,7 @@ export default function AppBar() {
   const isSmallScreen = useMediaQuery(theme.breakpoints.down('lg'))
   const [navigationOpen, setNavigationOpen] = useState(false)
   const {notifications, markAsSeen} = useSystemNotifications()
+  const {isAuthenticated} = useAuth()
 
   const handleOpenNavigation = () => setNavigationOpen(true)
   const handleCloseNavigation = () => setNavigationOpen(false)
@@ -126,6 +129,7 @@ export default function AppBar() {
           <Box sx={{flexGrow: 1, minWidth: 0}}>
             <Breadcrumbs />
           </Box>
+          {!isAuthenticated && <ThemeSelector size='small' />}
           <span data-tour-id='notifications'>
             <NotificationsMenu />
           </span>
