@@ -15,12 +15,16 @@ export default function ProjectSettingsPage() {
   const api = useApi()
   const {projectId} = projectRoute.useParams()
   const {data} = useSuspenseQuery(getProjectOptions(api!, projectId))
-  const {user} = useAuth()
+  const {user, isLoading: isAuthLoading} = useAuth()
 
   const {main_author} = data
   const basePath = `/projects/${projectId}/settings`
   const accessPath = `${basePath}/collaborators`
   const visibilityPath = `${basePath}/visibility`
+
+  if (isAuthLoading) {
+    return null
+  }
 
   if (
     !user?.profile?.sub ||

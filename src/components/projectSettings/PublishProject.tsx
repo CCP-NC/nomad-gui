@@ -134,7 +134,11 @@ export default function PublishProjectCard({
               </Box>
               <Typography>
                 All public data is licensed under{' '}
-                <Link to='https://creativecommons.org/licenses/by/4.0/'>
+                <Link
+                  href='https://creativecommons.org/licenses/by/4.0/'
+                  target='_blank'
+                  rel='noopener noreferrer'
+                >
                   CC BY 4.0
                 </Link>
                 .

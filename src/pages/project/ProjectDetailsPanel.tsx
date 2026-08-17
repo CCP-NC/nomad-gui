@@ -10,6 +10,7 @@ import {
   Typography,
 } from '@mui/material'
 import {useQuery} from '@tanstack/react-query'
+import {Link as RouterLink} from '@tanstack/react-router'
 import {ReactNode, useLayoutEffect, useState} from 'react'
 import {useResizeDetector} from 'react-resize-detector'
 
@@ -426,11 +427,12 @@ export default function ProjectDetailsPanel({
             value={formatDate(project.publish_time)}
           />
         )}
-        {!project.published && (
+        {!project.published && project.upload_id && (
           <Typography color='text.secondary' variant='body2'>
             Publish to get a citable DOI —{' '}
             <Link
-              href={`/projects/${project.upload_id}/settings`}
+              component={RouterLink}
+              to={`/projects/${project.upload_id}/settings`}
               underline='hover'
             >
               go to Settings

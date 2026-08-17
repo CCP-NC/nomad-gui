@@ -27,11 +27,46 @@ const mockApi = vi.hoisted(() => ({
 
 vi.mock('../../api/useApi', () => ({default: () => mockApi}))
 
+vi.mock('@tanstack/react-router', () => {
+  const React = require('react')
+  return {
+    Link: React.forwardRef(
+      (
+        {
+          to,
+          params,
+          children,
+          ...props
+        }: {
+          to: string
+          params?: Record<string, string>
+          children: React.ReactNode
+        },
+        ref: React.Ref<HTMLAnchorElement>,
+      ) => {
+        let href = to
+        if (params) {
+          Object.entries(params).forEach(([key, value]) => {
+            href = href.replace(`$${key}`, value)
+          })
+        }
+        return (
+          <a href={href} ref={ref} {...props}>
+            {children}
+          </a>
+        )
+      },
+    ),
+  }
+})
+
+let scrollHeightSpy: ReturnType<typeof vi.spyOn> | undefined
+
 // jsdom does not lay out text, so scrollHeight is 0 unless it is stubbed.
 function mockScrollHeight(scrollHeight: number) {
-  vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(
-    scrollHeight,
-  )
+  scrollHeightSpy = vi
+    .spyOn(HTMLElement.prototype, 'scrollHeight', 'get')
+    .mockReturnValue(scrollHeight)
 }
 
 function renderPanel(project: UploadResponse, canWrite = false) {
@@ -52,7 +87,8 @@ function renderPanel(project: UploadResponse, canWrite = false) {
 
 describe('ProjectDetailsPanel', () => {
   afterEach(() => {
-    vi.restoreAllMocks()
+    scrollHeightSpy?.mockRestore()
+    vi.clearAllMocks()
   })
 
   it('shows grouped collaborators and project statistics', async () => {

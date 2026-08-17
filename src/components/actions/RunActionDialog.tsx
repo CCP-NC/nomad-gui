@@ -10,7 +10,7 @@ import {
   Grid,
   Link,
 } from '@mui/material'
-import {useRouter} from '@tanstack/react-router'
+import {Link as RouterLink} from '@tanstack/react-router'
 import {useEffect, useState} from 'react'
 
 import {ActionSchema, useActionSchemas} from '../../hooks/useActions'
@@ -46,7 +46,6 @@ export default function RunActionDialog({
   initialActionInstanceId,
   uploadId,
 }: RunActionDialogProps) {
-  const router = useRouter()
   const actionFormId = 'create-action-form'
   const {data: schemas} = useActionSchemas()
   const {showSnackbar, showError} = useSnackbar()
@@ -64,14 +63,6 @@ export default function RunActionDialog({
     setSelectedAction(undefined)
   }
 
-  const handleBack = () => {
-    setActiveStep((step) => step - 1)
-  }
-
-  const handleNext = () => {
-    setActiveStep((step) => step + 1)
-  }
-
   useEffect(() => {
     if (!open || !schemas || !initialActionId) return
     const action = schemas.find(
@@ -82,6 +73,14 @@ export default function RunActionDialog({
       setActiveStep(1)
     }
   }, [open, schemas, initialActionId])
+
+  const handleBack = () => {
+    setActiveStep((step) => step - 1)
+  }
+
+  const handleNext = () => {
+    setActiveStep((step) => step + 1)
+  }
 
   const handleActionSelect = (action: ActionSchema) => {
     setSelectedAction(action)
@@ -112,12 +111,8 @@ export default function RunActionDialog({
       <>
         Action created.{' '}
         <Link
-          href={
-            router.buildLocation({
-              to: '/actions/$instanceId',
-              params: {instanceId: result.action_instance_id},
-            }).href
-          }
+          component={RouterLink}
+          to={`/actions/${result.action_instance_id}`}
           underline='always'
           color='inherit'
         >
