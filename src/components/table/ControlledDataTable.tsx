@@ -142,6 +142,8 @@ export type TableProps<TData extends BaseTableData> = {
    * `toolbarCustomActions` or `toolbarActions` instead. Defaults to true.
    */
   enableInternalShowHideColumnsButton?: boolean
+  /** Whether to render the table's bottom toolbar. */
+  enableBottomToolbar?: boolean
 }
 
 export type Pagination = {
@@ -214,6 +216,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
   stackedToolbarContent = true,
   globalSearch,
   enableInternalShowHideColumnsButton = true,
+  enableBottomToolbar = true,
   paginationLoading = false,
 }: DataTableProps<TData>) {
   'use no memo'
@@ -422,6 +425,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
     sortDescFirst: true,
     positionActionsColumn: 'last',
     enableColumnPinning: enableColumnPinning,
+    enableBottomToolbar,
     enableStickyHeader: true,
     selectAllMode: 'page',
     paginationDisplayMode: 'pages',

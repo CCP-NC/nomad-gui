@@ -44,7 +44,7 @@ export function DeleteGroup({groupData}: DeleteGroupProps) {
 
   return (
     <>
-      <Button variant='contained' color='warning' onClick={handleOpen}>
+      <Button variant='contained' color='error' onClick={handleOpen}>
         Delete Group
       </Button>
       <DeleteConfirmationDialog

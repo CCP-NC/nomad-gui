@@ -5,6 +5,10 @@
  */
 export type GroupName = string;
 /**
+ * Description of the group.
+ */
+export type Description = string;
+/**
  * Group members with user_id and role.
  */
 export type MembersInfo = UserGroupMember[];
@@ -30,6 +34,7 @@ export type Members = string[];
  */
 export interface UserGroupEdit {
   group_name?: GroupName;
+  description?: Description;
   members_info?: MembersInfo;
   members?: Members;
 }

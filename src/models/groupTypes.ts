@@ -19,13 +19,6 @@ export type {UserGroupEdit as RestUserGroupEdit} from './userGroupEditRequestMod
 
 export type {UserGroup as RestUserGroup} from './userGroupResponseModels'
 
-export type GroupMembersTableData = {
-  name: string
-  userId: string
-  affiliation: string
-  role: UserGroupMemberRole
-}
-
 export const userGroupMemberRoleOptions = exhaustiveOptions<UserGroupMemberRole>()({
   owner: { value: 'owner', label: 'Owner', disabled: true },
   maintainer: { value: 'maintainer', label: 'Maintainer', disabled: false },

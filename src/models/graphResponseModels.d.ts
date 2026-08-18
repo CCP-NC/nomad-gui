@@ -761,6 +761,7 @@ export type UserId3 = string;
 export type SearchTerms = string;
 export type GroupId1 = string;
 export type GroupName = string;
+export type Description1 = string;
 export type Members = UserResponse[];
 export type MembersInfo = UserGroupMemberResponse[];
 export type UserId4 = string;
@@ -1179,6 +1180,7 @@ export interface UserGroupQuery {
 export interface UserGroupResponse {
   group_id?: GroupId1;
   group_name?: GroupName;
+  description?: Description1;
   owner?: UserResponse;
   members?: Members;
   members_info?: MembersInfo;

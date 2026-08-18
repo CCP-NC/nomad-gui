@@ -33,8 +33,10 @@ export type PropertyName = string;
 export type DirectiveType = "plain" | "resolved" | "auto_from_layout";
 /**
  *
- *         The ID of the layout to be used for server-side request derivation.
- *         Only used when `directive` is `auto_from_layout`.
+ *         An optional layout ID for server-side request derivation. Only used when
+ *         `directive` is `auto_from_layout`. If omitted, the backend selects the default
+ *         matching layout. If provided, the layout must exist, be enabled, and match the
+ *         entry.
  *
  */
 export type LayoutId = string;
@@ -1210,6 +1212,7 @@ export type DatasetModifiedTime = "*";
 export type DatasetType1 = "*";
 export type GroupId1 = "*";
 export type GroupName = "*";
+export type Description1 = "*";
 export type Members = "*";
 export type MembersInfo = "*";
 
@@ -1837,6 +1840,7 @@ export interface GroupRequestOptions {
 export interface UserGroupRequest {
   group_id?: GroupId1;
   group_name?: GroupName;
+  description?: Description1;
   owner?: UserRequest;
   members?: Members;
   members_info?: MembersInfo;

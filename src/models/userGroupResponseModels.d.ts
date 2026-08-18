@@ -92,6 +92,10 @@ export type GroupId = string;
  */
 export type GroupName = string;
 /**
+ * Description of the group.
+ */
+export type Description = string;
+/**
  * User id of the group owner. Mirrored from 'members_info'.
  */
 export type Owner = string;
@@ -138,6 +142,7 @@ export interface PaginationResponse {
 export interface UserGroup {
   group_id: GroupId;
   group_name?: GroupName;
+  description?: Description;
   owner: Owner;
   members?: Members;
   members_info?: MembersInfo;

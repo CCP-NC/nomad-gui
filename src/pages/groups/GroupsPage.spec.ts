@@ -76,13 +76,12 @@ test.afterEach(async () => {
 
 async function testNonEditableGroup(page: Page, groupName: string) {
   await page.getByRole('row', {name: groupName}).click()
-  await expect(page.getByLabel('group name')).toHaveText(groupName)
+  await expect(page.getByLabel('Group name')).toHaveText(groupName)
   const membersTable = page.getByRole('table')
   await expect(membersTable).toBeVisible()
   const membersRows = membersTable.getByRole('row')
   await expect(membersRows).toHaveCount(4)
 
-  await expect(page.getByRole('button', {name: 'Edit'})).toHaveCount(0)
   await expect(page.getByRole('button', {name: 'Save'})).toHaveCount(0)
   await expect(page.getByRole('button', {name: 'Cancel'})).toHaveCount(0)
   await expect(page.getByRole('button', {name: /Delete Group/})).toHaveCount(0)
@@ -95,26 +94,23 @@ async function testNonEditableGroup(page: Page, groupName: string) {
 
 async function testEditGroup123(page: Page) {
   await page.getByRole('row', {name: 'Group 123'}).click()
-  await expect(page.getByLabel('group name')).toHaveText('Group 123')
+  await expect(page.getByLabel('Group name')).toHaveValue('Group 123')
   const membersTable = page.getByRole('table')
   await expect(membersTable).toBeVisible()
   const membersRows = membersTable.getByRole('row')
   await expect(membersRows).toHaveCount(4)
 
-  await page.getByRole('button', {name: 'Edit'}).click()
-  await page.getByRole('row', {name: 'User2'}).getByRole('checkbox').check()
-  await page.getByLabel('Remove selected members').click()
-  await page.getByRole('button', {name: 'Add User'}).click()
+  await page
+    .getByTestId('delete-user-22222222-2222-2222-2222-222222222222')
+    .click()
   await page.getByPlaceholder('Username').fill('user5')
   await page.getByRole('option', {name: 'User5'}).click()
-  await page.getByRole('button', {name: 'Add'}).click()
-  await page.getByLabel('group name').fill('Group 135')
+  await page.getByLabel('Group name').fill('Group 135')
   await page.getByRole('button', {name: 'Save'}).click()
 
-  await page.getByRole('button', {name: 'Edit'}).click()
-  await page.getByLabel('group name').fill('Group 531')
+  await page.getByLabel('Group name').fill('Group 531')
   await page.getByRole('button', {name: 'Cancel'}).click()
-  await expect(page.getByLabel('group name')).toHaveText('Group 135')
+  await expect(page.getByLabel('Group name')).toHaveValue('Group 135')
 
   await page
     .getByLabel('breadcrumb')
@@ -124,8 +120,7 @@ async function testEditGroup123(page: Page) {
 
 async function testDeleteGroup135(page: Page) {
   await page.getByRole('row', {name: 'Group 135'}).click()
-  await expect(page.getByLabel('group name')).toHaveText('Group 135')
-  await page.getByRole('button', {name: 'Edit'}).click()
+  await expect(page.getByLabel('Group name')).toHaveValue('Group 135')
   await page.getByRole('button', {name: 'Delete Group'}).click()
   await expect(page.getByRole('heading', {name: 'Delete Group'})).toBeVisible()
   await expect(page.getByRole('button', {name: 'Delete'})).toBeDisabled()

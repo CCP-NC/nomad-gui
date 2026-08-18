@@ -9,65 +9,88 @@ import {
 } from '@mui/material'
 import {SyntheticEvent, useState} from 'react'
 
-import {GraphUserResponse, RestUserGroup} from '../../models/groupTypes'
 import {
-  UploadMemberRole,
-  uploadMemberRoleOptions,
-} from '../../models/uploadTypes'
+  GraphUserResponse,
+  RestUserGroup,
+  userGroupMemberRoleOptions,
+} from '../../models/groupTypes'
+import {uploadMemberRoleOptions} from '../../models/uploadTypes'
 import CollaboratorsTable from './CollaboratorsTable'
 import {SearchGroup} from './SearchGroup'
 import {SearchUser} from './SearchUser'
 
-export type SelectedCollaborator = {
-  role: UploadMemberRole
+export type SelectedCollaborator<TCollaboratorRole extends string = string> = {
+  role: TCollaboratorRole
   info: GraphUserResponse
 }
-export type SelectedGroup = {role: UploadMemberRole; info: RestUserGroup}
-
-type Props = {
-  users: SelectedCollaborator[]
-  groups: SelectedGroup[]
-  onUsersChanged: (users: SelectedCollaborator[]) => void
-  onGroupsChanged: (groups: SelectedGroup[]) => void
-  defaultRole?: UploadMemberRole
-  compactTable?: boolean
+export type SelectedGroup<TCollaboratorRole extends string = string> = {
+  role: TCollaboratorRole
+  info: RestUserGroup
 }
 
-export default function CollaboratorSelector({
+type Props<TCollaboratorRole extends string = string> = {
+  users: SelectedCollaborator<TCollaboratorRole>[]
+  groups: SelectedGroup<TCollaboratorRole>[]
+  onUsersChanged?: (users: SelectedCollaborator<TCollaboratorRole>[]) => void
+  onGroupsChanged?: (groups: SelectedGroup<TCollaboratorRole>[]) => void
+  defaultRole?: string
+  compactTable?: boolean
+  showTable?: boolean
+}
+
+export default function CollaboratorSelector<
+  TCollaboratorRole extends string = string,
+>({
   users,
   groups,
   onUsersChanged,
   onGroupsChanged,
-  defaultRole = 'reviewer',
+  defaultRole,
   compactTable = false,
-}: Props) {
+  showTable = true,
+}: Props<TCollaboratorRole>) {
+  const hasUsers = onUsersChanged !== undefined
+  const hasGroups = onGroupsChanged !== undefined
   const [collaboratorType, setCollaboratorType] = useState<'users' | 'groups'>(
-    'users',
+    hasUsers ? 'users' : 'groups',
   )
-  const [collaboratorRole, setCollaboratorRole] =
-    useState<UploadMemberRole>(defaultRole)
-  const roles = Object.values(uploadMemberRoleOptions)
+  const roles =
+    hasUsers && !hasGroups
+      ? Object.values(userGroupMemberRoleOptions)
+      : Object.values(uploadMemberRoleOptions)
+  const enabledRoles = roles.filter((role) => !role.disabled)
+  const [collaboratorRole, setCollaboratorRole] = useState<string>(
+    defaultRole ?? enabledRoles.at(-1)?.value ?? '',
+  )
 
   const addUser = (user: GraphUserResponse) =>
-    onUsersChanged([...users, {role: collaboratorRole, info: user}])
+    onUsersChanged?.([
+      ...users,
+      {role: collaboratorRole as TCollaboratorRole, info: user},
+    ])
   const addGroup = (group: RestUserGroup) =>
-    onGroupsChanged([...groups, {role: collaboratorRole, info: group}])
+    onGroupsChanged?.([
+      ...groups,
+      {role: collaboratorRole as TCollaboratorRole, info: group},
+    ])
 
   return (
     <>
-      <Tabs
-        value={collaboratorType}
-        onChange={(_event: SyntheticEvent, value: 'users' | 'groups') =>
-          setCollaboratorType(value)
-        }
-        aria-label='Collaborator type'
-        sx={{mb: 1}}
-      >
-        <Tab value='users' label='Add user' />
-        <Tab value='groups' label='Add group' />
-      </Tabs>
+      {hasUsers && hasGroups && (
+        <Tabs
+          value={collaboratorType}
+          onChange={(_event: SyntheticEvent, value: 'users' | 'groups') =>
+            setCollaboratorType(value)
+          }
+          aria-label='Collaborator type'
+          sx={{mb: 1}}
+        >
+          {hasUsers && <Tab value='users' label='Add user' />}
+          {hasGroups && <Tab value='groups' label='Add group' />}
+        </Tabs>
+      )}
       <Box sx={{display: 'flex', alignItems: 'center', gap: 1}}>
-        {collaboratorType === 'users' ? (
+        {hasUsers && collaboratorType === 'users' ? (
           <SearchUser
             autoFocus={false}
             selectedUser={null}
@@ -82,15 +105,13 @@ export default function CollaboratorSelector({
             filter={groups.map(({info}) => info)}
           />
         )}
-        <FormControl sx={{minWidth: 120}}>
+        <FormControl sx={{minWidth: 160}}>
           <InputLabel id='collaborator-role-label'>Role</InputLabel>
           <Select
             labelId='collaborator-role-label'
             value={collaboratorRole}
             label='Role'
-            onChange={(event) =>
-              setCollaboratorRole(event.target.value as UploadMemberRole)
-            }
+            onChange={(event) => setCollaboratorRole(event.target.value)}
           >
             {roles
               .filter((option) => !option.disabled)
@@ -102,15 +123,18 @@ export default function CollaboratorSelector({
           </Select>
         </FormControl>
       </Box>
-      <Box sx={{mt: 1}}>
-        <CollaboratorsTable
-          users={users}
-          groups={groups}
-          compact={compactTable}
-          onUsersChanged={onUsersChanged}
-          onGroupsChanged={onGroupsChanged}
-        />
-      </Box>
+      {showTable && (
+        <Box sx={{mt: 1}}>
+          <CollaboratorsTable
+            users={users}
+            groups={groups}
+            compact={compactTable}
+            roleOptions={roles}
+            onUsersChanged={onUsersChanged ?? (() => {})}
+            onGroupsChanged={onGroupsChanged ?? (() => {})}
+          />
+        </Box>
+      )}
     </>
   )
 }

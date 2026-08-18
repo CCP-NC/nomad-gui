@@ -1,21 +1,19 @@
-import {Box, Button, Card, Stack} from '@mui/material'
-import {useCallback, useMemo, useState} from 'react'
+import {Box, Card, Divider, Stack, Typography} from '@mui/material'
 
 import {PageActions} from '../../components/page/PageActions'
-import AddUserDialog from '../../components/projectSettings/AddUserDialog'
+import CollaboratorSelector from '../../components/projectSettings/CollaboratorSelector'
+import CollaboratorsTable from '../../components/projectSettings/CollaboratorsTable'
 import CopyToClipboardAction from '../../components/values/actions/CopyToClipboardAction'
 import Value from '../../components/values/containers/Value'
 import Id from '../../components/values/primitives/Id'
 import Text from '../../components/values/primitives/Text'
 import '../../models/groupTypes'
 import {
-  GraphUserGroupMembersInfo,
   GraphUserGroupResponse,
   GraphUserResponse,
   userGroupMemberRoleOptions,
 } from '../../models/groupTypes'
 import {DeleteGroup} from './DeleteGroup'
-import {GroupMembersTable} from './GroupMembersTable'
 
 // routeData: GroupResponse with owner and members being full user objects
 // stateData: Same as routeData, some fields are editable
@@ -38,95 +36,107 @@ export default function GroupEditor({
   onChange,
   editable = false,
 }: GroupEditorProps) {
-  const [openUserDialog, setOpenUserDialog] = useState(false)
-
-  const handleUserSelected = useCallback(
-    (d: {info: GraphUserResponse; role: string}) => {
-      if (!d.info.user_id) return
-      if (isUserInGraphGroup(d.info.user_id, data)) return
-
-      onChange('members_info', [
-        ...(data.members_info || []),
-        {
-          role: d.role,
-          user: d.info,
-          user_id: d.info.user_id,
-        },
-      ])
-    },
-    [data, onChange],
-  )
-
-  const existingUsers = useMemo(
-    () => data.members_info?.map((m) => m.user as GraphUserResponse) ?? [],
-    [data.members_info],
-  )
+  const collaboratorUsers =
+    data.members_info?.map((member) => ({
+      role: member.role ?? 'member',
+      info: member.user as GraphUserResponse,
+    })) ?? []
+  const handleUsersChanged = (
+    users: {role: string; info: GraphUserResponse}[],
+  ) => {
+    onChange(
+      'members_info',
+      users.map(({role, info}) => ({
+        role: role as 'member' | 'maintainer' | 'owner',
+        user: info,
+        user_id: info.user_id!,
+      })),
+    )
+  }
 
   return (
     <Box>
       <PageActions title='Group Info' />
       <Card sx={{padding: 1, mb: 2}}>
         <Stack
-          direction='row'
-          justifyContent='space-between'
-          alignItems='center'
+          direction={{xs: 'column', md: 'row'}}
+          spacing={3}
+          alignItems='stretch'
           sx={{flexGrow: 1}}
         >
-          <Value
-            label='group name'
-            editable={editable}
-            onChange={(value: string) => onChange('group_name', value)}
-            value={data.group_name}
+          <Stack spacing={2} sx={{flex: 2, minWidth: 0}}>
+            <Value
+              label='Group name'
+              fullWidth
+              editable={editable}
+              onChange={(value: string) => onChange('group_name', value)}
+              value={data.group_name}
+            >
+              <Text />
+            </Value>
+            <Value
+              label='Description'
+              fullWidth
+              editable={editable}
+              onChange={(value: string) => onChange('description', value)}
+              value={data.description ?? ''}
+            >
+              <Text inputProps={{multiline: true, minRows: 3}} />
+            </Value>
+          </Stack>
+          <Divider
+            orientation='vertical'
+            flexItem
+            sx={{display: {xs: 'none', md: 'block'}}}
+          />
+          <Stack
+            spacing={2}
+            sx={{
+              flex: 1,
+              minWidth: 0,
+              pl: {xs: 0, md: 3},
+            }}
           >
-            <Text />
-          </Value>
-          <Value label='owner' editable={false} value={data?.owner?.name}>
-            <Text />
-          </Value>
-          <Value
-            label='members'
-            editable={false}
-            value={data?.members_info?.length || '0'}
-          >
-            <Text />
-          </Value>
-          <Value label='group id' editable={false} value={data.group_id}>
-            <Id abbreviated />
-            <CopyToClipboardAction />
-          </Value>
+            <Value label='Owner' editable={false} value={data?.owner?.name}>
+              <Text />
+            </Value>
+            <Value
+              label='Members'
+              editable={false}
+              value={data?.members_info?.length || '0'}
+            >
+              <Text />
+            </Value>
+            <Value label='Group ID' editable={false} value={data.group_id}>
+              <Id abbreviated />
+              <CopyToClipboardAction />
+            </Value>
+          </Stack>
         </Stack>
       </Card>
 
-      <PageActions
-        title='Group Members'
-        xs={{
-          right: editable && (
-            <>
-              <Button
-                variant='contained'
-                onClick={() => setOpenUserDialog(true)}
-                disabled={!editable}
-              >
-                Add user
-              </Button>
-              <AddUserDialog
-                open={openUserDialog}
-                onClose={() => setOpenUserDialog(false)}
-                onUserSelected={handleUserSelected}
-                existingUsers={existingUsers}
-                roleOptions={userGroupMemberRoleOptions}
-                defaultRole='member'
-              />
-            </>
-          ),
-        }}
-      />
-      <GroupMembersTable
-        groupData={data}
-        setMembersInfo={(membersInfo: GraphUserGroupMembersInfo) => {
-          onChange('members_info', membersInfo)
-        }}
-        editable={editable}
+      <PageActions title='Group Members' />
+      {editable && (
+        <Card sx={{padding: 3, mb: 2}}>
+          <Typography variant='h4' sx={{mb: 2}}>
+            Add members
+          </Typography>
+          <Divider sx={{mb: 3, mx: -3}} />
+          <CollaboratorSelector
+            users={collaboratorUsers}
+            groups={[]}
+            onUsersChanged={handleUsersChanged}
+            showTable={false}
+          />
+        </Card>
+      )}
+      <CollaboratorsTable
+        users={collaboratorUsers}
+        groups={[]}
+        readOnly={!editable}
+        roleOptions={Object.values(userGroupMemberRoleOptions)}
+        onUsersChanged={editable ? handleUsersChanged : () => {}}
+        onGroupsChanged={() => {}}
       />
       {editable && (
         <Stack direction='row' justifyContent='flex-end' sx={{mt: 1}}>

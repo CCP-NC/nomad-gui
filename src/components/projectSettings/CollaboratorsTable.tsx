@@ -13,51 +13,56 @@ import {
   createMRTColumnHelper,
   useMaterialReactTable,
 } from 'material-react-table'
-import {useCallback, useMemo} from 'react'
+import {useMemo} from 'react'
 
 import {GraphUserResponse, RestUserGroup} from '../../models/groupTypes'
-import {
-  UploadMemberRole,
-  uploadMemberRoleOptions,
-} from '../../models/uploadTypes'
+import {Option} from '../../models/misc'
+import {uploadMemberRoleOptions} from '../../models/uploadTypes'
 import SearchField from '../misc/SearchField'
 import {ClearIcon, DeleteIcon, GroupIcon, PersonIcon} from '../misc/icons'
 import {PageActions} from '../page/PageActions'
 import {getDefaultMRTOptions} from '../table/tableOptions'
 
-export interface CollaboratorRow {
+export interface CollaboratorRow<TCollaboratorRole extends string = string> {
   id: string
   type: 'user' | 'group'
   name: string
   affiliation?: string | null
-  role: UploadMemberRole
+  role: TCollaboratorRole
   user?: GraphUserResponse
   group?: RestUserGroup
 }
 
-export type CollaboratorsTableProps = {
-  users: {role: UploadMemberRole; info: GraphUserResponse}[]
-  groups: {role: UploadMemberRole; info: RestUserGroup}[]
-  compact?: boolean
-  onUsersChanged: (
-    updatedUsers: {role: UploadMemberRole; info: GraphUserResponse}[],
-  ) => void
-  onGroupsChanged: (
-    updatedGroups: {role: UploadMemberRole; info: RestUserGroup}[],
-  ) => void
-}
+export type CollaboratorsTableProps<TCollaboratorRole extends string = string> =
+  {
+    users: {role: TCollaboratorRole; info: GraphUserResponse}[]
+    groups: {role: TCollaboratorRole; info: RestUserGroup}[]
+    compact?: boolean
+    readOnly?: boolean
+    onUsersChanged: (
+      updatedUsers: {role: TCollaboratorRole; info: GraphUserResponse}[],
+    ) => void
+    onGroupsChanged: (
+      updatedGroups: {role: TCollaboratorRole; info: RestUserGroup}[],
+    ) => void
+    roleOptions?: ReadonlyArray<Option<string>>
+  }
 
-export default function CollaboratorsTable({
+export default function CollaboratorsTable<
+  TCollaboratorRole extends string = string,
+>({
   users,
   groups,
   compact = false,
+  readOnly = false,
   onUsersChanged,
   onGroupsChanged,
-}: CollaboratorsTableProps) {
+  roleOptions = Object.values(uploadMemberRoleOptions),
+}: CollaboratorsTableProps<TCollaboratorRole>) {
   const theme = useTheme()
   const isBelowLg = useMediaQuery(theme.breakpoints.down('lg'))
-  const data: CollaboratorRow[] = useMemo(() => {
-    const userRows: CollaboratorRow[] = users.map((u) => ({
+  const data: CollaboratorRow<TCollaboratorRole>[] = useMemo(() => {
+    const userRows: CollaboratorRow<TCollaboratorRole>[] = users.map((u) => ({
       id: u.info.user_id ?? crypto.randomUUID(),
       type: 'user',
       name: u.info.name ?? '(Unnamed User)',
@@ -65,7 +70,7 @@ export default function CollaboratorsTable({
       role: u.role,
       user: u.info,
     }))
-    const groupRows: CollaboratorRow[] = groups.map((g) => ({
+    const groupRows: CollaboratorRow<TCollaboratorRole>[] = groups.map((g) => ({
       id: g.info.group_id ?? crypto.randomUUID(),
       type: 'group',
       name: g.info.group_name ?? '(Unnamed Group)',
@@ -76,43 +81,35 @@ export default function CollaboratorsTable({
     return [...userRows, ...groupRows]
   }, [users, groups])
 
-  const handleRemoveUser = useCallback(
-    (id?: string) => {
-      onUsersChanged(users.filter((user) => user.info.user_id !== id))
-    },
-    [users, onUsersChanged],
-  )
+  const handleRemoveUser = (id?: string) => {
+    onUsersChanged(users.filter((user) => user.info.user_id !== id))
+  }
 
-  const handleRemoveGroup = useCallback(
-    (id?: string) => {
-      onGroupsChanged(groups.filter((group) => group.info.group_id !== id))
-    },
-    [groups, onGroupsChanged],
-  )
+  const handleRemoveGroup = (id?: string) => {
+    onGroupsChanged(groups.filter((group) => group.info.group_id !== id))
+  }
 
-  const handleUserRoleChange = useCallback(
-    (userId: string, newRole: UploadMemberRole) => {
-      onUsersChanged(
-        users.map((user) =>
-          user.info.user_id === userId ? {...user, role: newRole} : user,
-        ),
-      )
-    },
-    [users, onUsersChanged],
-  )
+  const handleUserRoleChange = (userId: string, newRole: TCollaboratorRole) => {
+    onUsersChanged(
+      users.map((user) =>
+        user.info.user_id === userId ? {...user, role: newRole} : user,
+      ),
+    )
+  }
 
-  const handleGroupRoleChange = useCallback(
-    (groupId: string, newRole: UploadMemberRole) => {
-      onGroupsChanged(
-        groups.map((group) =>
-          group.info.group_id === groupId ? {...group, role: newRole} : group,
-        ),
-      )
-    },
-    [groups, onGroupsChanged],
-  )
+  const handleGroupRoleChange = (
+    groupId: string,
+    newRole: TCollaboratorRole,
+  ) => {
+    onGroupsChanged(
+      groups.map((group) =>
+        group.info.group_id === groupId ? {...group, role: newRole} : group,
+      ),
+    )
+  }
 
-  const columnHelper = createMRTColumnHelper<CollaboratorRow>()
+  const columnHelper =
+    createMRTColumnHelper<CollaboratorRow<TCollaboratorRole>>()
 
   const columns = useMemo(
     () => [
@@ -160,7 +157,7 @@ export default function CollaboratorsTable({
         grow: false,
         enableSorting: false,
         filterVariant: 'multi-select',
-        filterSelectOptions: Object.values(uploadMemberRoleOptions),
+        filterSelectOptions: [...roleOptions],
         muiTableHeadCellProps: {
           align: 'center',
         },
@@ -169,8 +166,11 @@ export default function CollaboratorsTable({
         },
         Cell: ({row, cell}) => {
           const {type} = row.original
-          const value = cell.getValue<UploadMemberRole>()
-          const handleChange = (newRole: UploadMemberRole) => {
+          const value = cell.getValue<TCollaboratorRole>()
+          if (readOnly || value === 'owner') {
+            return roleOptions.find((option) => option.value === value)?.label
+          }
+          const handleChange = (newRole: TCollaboratorRole) => {
             if (type === 'user') {
               handleUserRoleChange(
                 row.original.user?.user_id ?? row.original.id,
@@ -186,11 +186,14 @@ export default function CollaboratorsTable({
           return (
             <Select
               value={value}
-              onChange={(e) => handleChange(e.target.value as UploadMemberRole)}
+              onChange={(e) =>
+                handleChange(e.target.value as TCollaboratorRole)
+              }
               size='small'
               variant='outlined'
+              sx={{minWidth: 120}}
             >
-              {Object.values(uploadMemberRoleOptions)
+              {roleOptions
                 .filter((o) => !o.disabled)
                 .map((option) => (
                   <MenuItem key={option.value} value={option.value}>
@@ -209,10 +212,11 @@ export default function CollaboratorsTable({
         enableColumnFilter: false,
         enableSorting: false,
         enableHiding: false,
-        Cell: ({row}: {row: MRT_Row<CollaboratorRow>}) => {
+        Cell: ({row}: {row: MRT_Row<CollaboratorRow<TCollaboratorRole>>}) => {
           const {type} = row.original
           const id = row.original.id
           const handleDelete = () => {
+            if (row.original.role === 'owner') return
             if (type === 'user') {
               handleRemoveUser(row.original.user?.user_id ?? id)
             } else {
@@ -222,6 +226,7 @@ export default function CollaboratorsTable({
           return (
             <IconButton
               onClick={handleDelete}
+              disabled={row.original.role === 'owner'}
               data-testid={`delete-${type}-${id}`}
             >
               {compact ? <ClearIcon /> : <DeleteIcon />}
@@ -236,10 +241,13 @@ export default function CollaboratorsTable({
       handleRemoveUser,
       handleUserRoleChange,
       columnHelper,
+      roleOptions,
+      readOnly,
     ],
   )
 
-  const defaultMRTOptions = getDefaultMRTOptions<CollaboratorRow>()
+  const defaultMRTOptions =
+    getDefaultMRTOptions<CollaboratorRow<TCollaboratorRole>>()
 
   const visibleColumns = useMemo(
     () =>
@@ -250,16 +258,22 @@ export default function CollaboratorsTable({
               accessorKey?: string
             }
             return (
-              definition.id === 'actions' ||
+              (!readOnly && definition.id === 'actions') ||
               definition.accessorKey === 'name' ||
               definition.accessorKey === 'role'
             )
           })
-        : columns,
-    [columns, compact],
+        : readOnly
+          ? columns.filter(
+              (column) => (column as {id?: string}).id !== 'actions',
+            )
+          : columns,
+    [columns, compact, readOnly],
   )
 
-  const initialState = useMemo<Partial<MRT_TableState<CollaboratorRow>>>(
+  const initialState = useMemo<
+    Partial<MRT_TableState<CollaboratorRow<TCollaboratorRole>>>
+  >(
     () => ({
       density: 'compact',
       pagination: {pageIndex: 0, pageSize: 25},
@@ -267,18 +281,25 @@ export default function CollaboratorsTable({
     [],
   )
 
-  const table = useMaterialReactTable<CollaboratorRow>({
+  const table = useMaterialReactTable<CollaboratorRow<TCollaboratorRole>>({
     ...defaultMRTOptions,
     columns: visibleColumns,
     data,
     initialState,
     enableEditing: false,
     enableTopToolbar: !compact,
-    enableBottomToolbar: !compact,
+    enableBottomToolbar: false,
+    enablePagination: false,
     muiTableBodyCellProps: compact ? {sx: {borderBottom: 'none'}} : undefined,
     enableColumnOrdering: false,
     enableStickyHeader: true,
     enableStickyFooter: false,
+    muiTableContainerProps: {
+      sx: {
+        maxHeight: compact ? 200 : 500,
+        overflowY: 'auto',
+      },
+    },
     muiTableHeadProps: compact ? {sx: {display: 'none'}} : undefined,
     enableColumnActions: false,
     enableFullScreenToggle: false,
