@@ -1,8 +1,15 @@
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
-import {act, render, renderHook} from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+} from '@testing-library/react'
 import {ReactNode} from 'react'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
+import {ApiError} from '../../api/ApiProvider'
 import {CreateProjectData} from './CreateProjectDialog'
 import {useCreateProjectDialog} from './useCreateProjectDialog'
 
@@ -13,6 +20,7 @@ const mocks = vi.hoisted(() => ({
   navigate: vi.fn(),
   showError: vi.fn(),
   submit: vi.fn(),
+  isAtLimit: false,
 }))
 
 vi.mock('@tanstack/react-router', () => ({
@@ -32,6 +40,10 @@ vi.mock('../../api/mutations', () => ({
 
 vi.mock('../../api/queries', () => ({
   getProjectOptions: vi.fn(() => ({queryKey: ['project']})),
+  getUnpublishedProjectsCountOptions: vi.fn(() => ({
+    queryKey: ['projects', 'unpublished-count'],
+    queryFn: () => Promise.resolve(0),
+  })),
 }))
 
 vi.mock('../../api/useApi', () => ({
@@ -41,6 +53,10 @@ vi.mock('../../api/useApi', () => ({
 
 vi.mock('../../components/snackbar/useSnackbar', () => ({
   useSnackbar: () => ({showError: mocks.showError}),
+}))
+
+vi.mock('../../hooks/useUploadLimit', () => ({
+  useUploadLimit: () => ({isAtLimit: mocks.isAtLimit}),
 }))
 
 vi.mock('./CreateProjectDialog', () => ({
@@ -111,9 +127,24 @@ function renderDialogHook() {
   return hook
 }
 
+function DialogHarness() {
+  return useCreateProjectDialog().dialog
+}
+
+function OpenDialogHarness() {
+  const {open, dialog} = useCreateProjectDialog()
+  return (
+    <>
+      <button onClick={open}>Open</button>
+      {dialog}
+    </>
+  )
+}
+
 describe('useCreateProjectDialog', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.isAtLimit = false
     mocks.createProject.mockResolvedValue({upload_id: 'project-id'})
     mocks.editProjectMetadata.mockResolvedValue(undefined)
     mocks.fetchQuery.mockResolvedValue({
@@ -215,5 +246,34 @@ describe('useCreateProjectDialog', () => {
       params: {projectId: 'project-id'},
     })
     expect(result.current.isProcessing).toBe(false)
+  })
+
+  it('shows the upload limit dialog instead of a snackbar when the limit is exceeded', async () => {
+    mocks.createProject.mockRejectedValue(
+      new ApiError('Limit of unpublished uploads exceeded for user.', 400),
+    )
+    render(<DialogHarness />, {wrapper})
+
+    await act(async () => {
+      await mocks.submit(createData())
+    })
+
+    expect(mocks.showError).not.toHaveBeenCalled()
+    expect(mocks.navigate).not.toHaveBeenCalled()
+    expect(
+      screen.getByText(/You've hit your max unpublished uploads/i),
+    ).toBeInTheDocument()
+  })
+
+  it('proactively shows the upload limit dialog on open() without calling the API', () => {
+    mocks.isAtLimit = true
+    render(<OpenDialogHarness />, {wrapper})
+
+    fireEvent.click(screen.getByText('Open'))
+
+    expect(mocks.createProject).not.toHaveBeenCalled()
+    expect(
+      screen.getByText(/You've hit your max unpublished uploads/i),
+    ).toBeInTheDocument()
   })
 })

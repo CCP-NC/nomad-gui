@@ -8,3 +8,14 @@ export function isOverwriteConflictError(error: unknown): boolean {
     error instanceof ApiError && error.message === overwriteConflictErrorMessage
   )
 }
+
+export const uploadLimitExceededErrorMessage =
+  'Limit of unpublished uploads exceeded for user.'
+
+export function isUploadLimitExceededError(error: unknown): boolean {
+  return (
+    error instanceof ApiError &&
+    error.statusCode === 400 &&
+    error.message === uploadLimitExceededErrorMessage
+  )
+}

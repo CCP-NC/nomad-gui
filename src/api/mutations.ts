@@ -6,6 +6,7 @@ import {
 
 import {encodeURIPath} from '../components/routing/utils'
 import {useSnackbar} from '../components/snackbar/useSnackbar'
+import {isUploadLimitExceededError} from '../components/upload/uploadErrors'
 import {ActionAssetRef} from '../hooks/useActions'
 import {UploadProcData} from '../models/UploadProcDataQueryResponse'
 import {UploadResponse as ProjectResponse} from '../models/graphResponseModels'
@@ -895,7 +896,8 @@ export function useCreateProject() {
       queryClient.invalidateQueries({queryKey: ['projects']})
     },
     onError: (error) => {
-      showError(error)
+      // Callers show a dedicated modal for this error instead of a snackbar.
+      if (!isUploadLimitExceededError(error)) showError(error)
     },
   })
 }
@@ -919,7 +921,8 @@ export function useCreateExampleProject(exampleUploadId: string) {
       queryClient.invalidateQueries({queryKey: queryKeys.projects.all})
     },
     onError: (error) => {
-      showError(error)
+      // Callers show a dedicated modal for this error instead of a snackbar.
+      if (!isUploadLimitExceededError(error)) showError(error)
     },
   })
 }

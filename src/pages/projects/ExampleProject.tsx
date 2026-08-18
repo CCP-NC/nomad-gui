@@ -1,9 +1,10 @@
 import {Box, Button, Typography} from '@mui/material'
 import {useNavigate} from '@tanstack/react-router'
-import {useCallback, useMemo} from 'react'
+import {useMemo} from 'react'
 
 import {useCreateExampleProject} from '../../api/mutations'
 import Markdown from '../../components/markdown/Markdown'
+import {isUploadLimitExceededError} from '../../components/upload/uploadErrors'
 import {UploadProcData} from '../../models/UploadProcDataQueryResponse'
 
 type ExampleProjectProps = {
@@ -11,6 +12,7 @@ type ExampleProjectProps = {
   title: string
   description: string
   close: () => void
+  onLimitExceeded: () => void
 }
 
 const ExampleProject = ({
@@ -18,6 +20,7 @@ const ExampleProject = ({
   title,
   description,
   close,
+  onLimitExceeded,
 }: ExampleProjectProps) => {
   const createExampleProjectMutation = useCreateExampleProject(id)
   const navigate = useNavigate()
@@ -32,14 +35,18 @@ const ExampleProject = ({
     [description],
   )
 
-  const handleAdd = useCallback(async () => {
-    const data = (await createExampleProjectMutation.mutateAsync(undefined, {
-      onSuccess: () => {
-        close()
-      },
-    })) as UploadProcData
-    navigate({to: `/projects/${data.upload_id}`})
-  }, [createExampleProjectMutation, navigate, close])
+  const handleAdd = async () => {
+    try {
+      const data = (await createExampleProjectMutation.mutateAsync(undefined, {
+        onSuccess: () => {
+          close()
+        },
+      })) as UploadProcData
+      navigate({to: `/projects/${data.upload_id}`})
+    } catch (error) {
+      if (isUploadLimitExceededError(error)) onLimitExceeded()
+    }
+  }
 
   return (
     <>

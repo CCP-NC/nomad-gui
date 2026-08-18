@@ -39,6 +39,7 @@ export const queryKeys = {
   projects: {
     all: ['projects'] as const,
     list: (search: ProjectsSearch) => ['projects', search] as const,
+    unpublishedCount: ['projects', 'unpublished-count'] as const,
   },
   project: {
     detail: (projectId: string) => ['project', projectId] as const,

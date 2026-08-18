@@ -352,6 +352,24 @@ export function getProjectsOptions(api: Api, search: ProjectsSearch) {
   })
 }
 
+/**
+ * The number of unpublished uploads owned (main-authored) by the current
+ * user. Used to deterministically check the unpublished-upload limit before
+ * attempting to create a new project, mirroring the server-side check in
+ * `POST /uploads`.
+ */
+export function getUnpublishedProjectsCountOptions(api: Api) {
+  return queryOptions({
+    queryKey: queryKeys.projects.unpublishedCount,
+    staleTime: shortStaleTime,
+    queryFn: () =>
+      api.get<ProjectsResponse>(
+        'uploads?is_published=false&roles=main_author&page_size=1',
+      ),
+    select: (data) => data.pagination.total,
+  })
+}
+
 export function getProjectOptions(
   api: Api,
   projectId: string,
