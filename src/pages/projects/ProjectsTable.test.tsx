@@ -1,4 +1,5 @@
-import {act, fireEvent, screen} from '@testing-library/react'
+import {screen, waitFor} from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import {describe, expect, it, vi} from 'vitest'
 
 import {ProjectsResponse} from '../../api/queries'
@@ -63,31 +64,37 @@ describe('ProjectsTable Component', () => {
     togglePinnedProject: mockTogglePinnedProject,
   }
 
+  const setup = async (props = defaultProps) => {
+    const user = userEvent.setup()
+    const result = await renderWithRouter(<ProjectsTable {...props} />)
+    return {user, ...result}
+  }
+
   it('should render the table with data', async () => {
-    await renderWithRouter(<ProjectsTable {...defaultProps} />)
+    await setup()
     const table = screen.getByRole('table')
     expect(table).toBeInTheDocument()
   })
 
   it('should render rows beyond the default 10-row table page size', async () => {
-    await renderWithRouter(<ProjectsTable {...defaultProps} />)
+    await setup()
 
     expect(screen.getByText('Project 11')).toBeInTheDocument()
     expect(screen.getByText('Project 12')).toBeInTheDocument()
   })
 
   it('go to next page should trigger navigation', async () => {
-    await renderWithRouter(<ProjectsTable {...defaultProps} />)
+    const {user} = await setup()
 
     const table = screen.getByRole('table')
     expect(table).toBeInTheDocument()
 
     const nextPageButton = screen.getByText('Load More')
-    act(() => fireEvent.click(nextPageButton))
+    await user.click(nextPageButton)
     expect(mockSetPagination).toHaveBeenCalledWith({page_size: 100})
   })
   it('sorting change should trigger navigation', async () => {
-    await renderWithRouter(<ProjectsTable {...defaultProps} />)
+    const {user} = await setup()
 
     const table = screen.getByRole('table')
     expect(table).toBeInTheDocument()
@@ -96,7 +103,7 @@ describe('ProjectsTable Component', () => {
       name: 'Sort by Name descending',
     })
 
-    fireEvent.click(elements[0])
+    await user.click(elements[0])
     expect(mockSetPagination).toHaveBeenCalledWith({
       order: 'desc',
       order_by: 'upload_name',
@@ -104,17 +111,17 @@ describe('ProjectsTable Component', () => {
   })
 
   it('should render pin buttons for each row', async () => {
-    await renderWithRouter(<ProjectsTable {...defaultProps} />)
+    await setup()
 
     const pinButtons = screen.getAllByRole('button', {name: 'Pin'})
     expect(pinButtons.length).toBeGreaterThan(0)
   })
 
   it('should call togglePinnedProject when pin button is clicked', async () => {
-    await renderWithRouter(<ProjectsTable {...defaultProps} />)
+    const {user} = await setup()
 
     const pinButtons = screen.getAllByRole('button', {name: 'Pin'})
-    fireEvent.click(pinButtons[0])
+    await user.click(pinButtons[0])
 
     expect(mockTogglePinnedProject).toHaveBeenCalledWith({
       id: '1',
@@ -124,9 +131,7 @@ describe('ProjectsTable Component', () => {
   })
 
   it('should show pinned state for pinned projects', async () => {
-    await renderWithRouter(
-      <ProjectsTable {...defaultProps} pinnedProjectIds={['1', '3']} />,
-    )
+    await setup({...defaultProps, pinnedProjectIds: ['1', '3']})
 
     const pinButtons = screen.getAllByRole('button', {name: 'Pin'})
     // First and third buttons should have primary color (pinned state)
@@ -134,5 +139,50 @@ describe('ProjectsTable Component', () => {
     expect(pinButtons[2]).toHaveClass('MuiIconButton-colorPrimary')
     // Second button should have default color (unpinned state)
     expect(pinButtons[1]).not.toHaveClass('MuiIconButton-colorPrimary')
+  })
+
+  it('should toggle the Unpublished filter chip on and off without leaking a published-only filter', async () => {
+    const {user} = await setup()
+
+    const unpublishedChip = screen.getByRole('button', {name: 'Unpublished'})
+
+    // Initially unselected: no filter applied, i.e. both published and
+    // unpublished projects are shown.
+    expect(unpublishedChip).not.toHaveClass('MuiChip-colorPrimary')
+    expect(window.location.search).not.toContain('is_published')
+
+    // Selecting the chip filters down to unpublished projects only, mirroring
+    // the API's is_published=false ("only include unpublished uploads").
+    await user.click(unpublishedChip)
+    await waitFor(() =>
+      expect(unpublishedChip).toHaveClass('MuiChip-colorPrimary'),
+    )
+    expect(window.location.search).toContain('is_published=false')
+
+    // Clicking again must clear the filter entirely (is_published unset, so
+    // everything is shown again), rather than flipping it to
+    // is_published=true, which would mean "published only".
+    await user.click(unpublishedChip)
+    await waitFor(() =>
+      expect(unpublishedChip).not.toHaveClass('MuiChip-colorPrimary'),
+    )
+    expect(window.location.search).not.toContain('is_published')
+  })
+
+  it('should toggle the Owned and Unpublished filter chips independently', async () => {
+    const {user} = await setup()
+
+    const ownedChip = screen.getByRole('button', {name: 'Owned'})
+    const unpublishedChip = screen.getByRole('button', {name: 'Unpublished'})
+
+    await user.click(ownedChip)
+    await waitFor(() => expect(ownedChip).toHaveClass('MuiChip-colorPrimary'))
+    expect(unpublishedChip).not.toHaveClass('MuiChip-colorPrimary')
+
+    await user.click(unpublishedChip)
+    await waitFor(() =>
+      expect(unpublishedChip).toHaveClass('MuiChip-colorPrimary'),
+    )
+    expect(ownedChip).toHaveClass('MuiChip-colorPrimary')
   })
 })

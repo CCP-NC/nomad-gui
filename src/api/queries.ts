@@ -344,6 +344,9 @@ export function getProjectsOptions(api: Api, search: ProjectsSearch) {
         }
       }
       if (search.owned) params.append('is_owned', String(search.owned))
+      if (search.is_published !== undefined) {
+        params.append('is_published', String(search.is_published))
+      }
       const queryString = params.toString()
       return api.get<ProjectsResponse>(
         `uploads${queryString ? `?${queryString}` : ''}`,

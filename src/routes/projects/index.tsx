@@ -10,6 +10,7 @@ export type ProjectsSearch = {
   page?: number
   page_size?: number
   owned?: boolean
+  is_published?: boolean
   upload_name?: string
 }
 

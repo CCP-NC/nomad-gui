@@ -462,6 +462,30 @@ describe('getProjectsOptions', () => {
       expect(params.has('owned')).toBe(false)
     },
   )
+
+  it.each([
+    {search: {}, expectPresent: false},
+    {search: {is_published: false}, expectPresent: true, expected: 'false'},
+    {search: {is_published: true}, expectPresent: true, expected: 'true'},
+  ])(
+    'passes is_published through to the request URL as-is, omitting it when unset',
+    async ({search, expectPresent, expected}) => {
+      const api = {
+        get: vi.fn().mockResolvedValue({}),
+      }
+
+      await getProjectsOptions(api as never, search).queryFn!(
+        undefined as never,
+      )
+
+      const calledUrl = api.get.mock.calls[0][0] as string
+      const params = new URLSearchParams(calledUrl.split('?')[1] ?? '')
+      expect(params.has('is_published')).toBe(expectPresent)
+      if (expectPresent) {
+        expect(params.get('is_published')).toBe(expected)
+      }
+    },
+  )
 })
 
 describe('getProjectOptions', () => {

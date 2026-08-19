@@ -59,6 +59,17 @@ export default React.memo(function ProjectsTable({
     }))
   }, [setSearch])
 
+  const handleUnpublishedChange = useCallback(() => {
+    setSearch((prev) => ({
+      ...prev,
+      // The chip only ever filters to "unpublished only" (is_published:
+      // false) or clears the filter entirely (undefined). It never sets
+      // is_published: true, which would mean "published only" and isn't
+      // an interaction this chip offers.
+      is_published: prev.is_published === false ? undefined : false,
+    }))
+  }, [setSearch])
+
   const columns = useMemo<ColumnDef<ProjectResponse>[]>(
     () => [
       {
@@ -172,6 +183,14 @@ export default React.memo(function ProjectsTable({
               selected={owned}
             />
           )
+          const unpublished = search.is_published === false
+          const unpublishedChip = (
+            <FilterChip
+              label={'Unpublished'}
+              onClick={handleUnpublishedChange}
+              selected={unpublished}
+            />
+          )
           return (
             <PageActions
               disableMargin
@@ -190,6 +209,7 @@ export default React.memo(function ProjectsTable({
                       sx={{flexGrow: 1, maxWidth: 320}}
                     />
                     {ownedChip}
+                    {unpublishedChip}
                   </>
                 ),
                 right: (
