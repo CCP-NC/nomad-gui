@@ -6,6 +6,7 @@ import {Api, ApiContext} from '../../api/ApiContext'
 import * as queries from '../../api/queries'
 import {MSectionRequest} from '../../models/graphRequestModels'
 import {MSectionResponse} from '../../models/graphResponseModels'
+import useEntry, {EntryContextProps} from '../../pages/entry/EntryContext'
 import {renderWithRouter} from '../../utils/test.helper'
 import {addDefinitions, mockArchive} from '../archive/archive.helper'
 import {Layout} from '../layout/Layout'
@@ -91,6 +92,28 @@ describe('SubSectionNavEditor', async () => {
     mockData()
     await renderWithRouter(<Layout layout={layout} />)
     expect(screen.getByText('Test subsection')).toBeInTheDocument()
+  })
+
+  it('uses the referenced entry for subsection navigation in a preview', async () => {
+    mockArchive({
+      entryId: 'referenced-entry',
+      data: addDefinitions({
+        test_subsection: {test_quantity: 'test_value'},
+      }),
+    })
+    vi.mocked(useEntry).mockReturnValue({
+      index: {
+        entry_id: 'referenced-entry',
+        upload_id: 'referenced-project',
+      },
+    } as unknown as EntryContextProps)
+
+    await renderWithRouter(<Layout layout={layout} />)
+
+    expect(screen.getByRole('link', {name: 'Test subsection'})).toHaveAttribute(
+      'href',
+      '/projects/referenced-project/entries/referenced-entry/archive/test_subsection',
+    )
   })
 
   it('allows to remove non repeating sub section', async () => {

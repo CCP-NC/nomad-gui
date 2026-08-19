@@ -8,6 +8,7 @@ import {createArchiveRequest, fetchArchive} from '../../api/queries'
 import useRender from '../../hooks/useRender'
 import {MSectionRequest} from '../../models/graphRequestModels'
 import {MSectionResponse} from '../../models/graphResponseModels'
+import useEntry from '../../pages/entry/EntryContext'
 import {SubSection as SubSectionDefinition} from '../../utils/metainfo'
 import {assert, splice} from '../../utils/utils'
 import {useSchemaDrawer} from '../archive/SchemaDrawerContext'
@@ -38,6 +39,14 @@ function SubSectionNavComponent({
   const archive = useArchive()
   const navigate = useNavigate()
   const {appPath, projectId, entryId} = useParams({strict: false})
+  const {index} = useEntry()
+  const contextEntryId = index.entry_id as string | undefined
+  const contextProjectId = index.upload_id as string | undefined
+  const archiveEntryId = contextEntryId || entryId
+  const archiveProjectId = contextProjectId || projectId
+  const isReferencedEntry = Boolean(
+    contextEntryId && contextEntryId !== entryId,
+  )
   const {value, getDefinition, change, path} = property
   const definition = useMemo(() => getDefinition(), [getDefinition])
   const repeats = definition?.repeats
@@ -45,9 +54,10 @@ function SubSectionNavComponent({
   const pendingSectionRequests = useRef(new Set<string>())
   const render = useRender()
   const sectionPath = path
-  const archiveBasePath = appPath
-    ? `/apps/${appPath}/${entryId}/archive`
-    : `/projects/${projectId}/entries/${entryId}/archive`
+  const archiveBasePath =
+    appPath && !isReferencedEntry
+      ? `/apps/${appPath}/${archiveEntryId}/archive`
+      : `/projects/${archiveProjectId}/entries/${archiveEntryId}/archive`
   const getArchiveRoute = useCallback(
     (archivePath: string) =>
       archivePath ? `${archiveBasePath}/${archivePath}` : archiveBasePath,
@@ -59,7 +69,7 @@ function SubSectionNavComponent({
 
   const fetchExpandedSectionData = useCallback(
     async (archivePath: string) => {
-      if (!api || !entryId) {
+      if (!api || !archiveEntryId) {
         return
       }
       const request = createArchiveRequest(archivePath)
@@ -75,15 +85,16 @@ function SubSectionNavComponent({
       }
       pendingSectionRequests.current.add(archivePath)
       try {
-        await fetchArchive(api, entryId, archivePath)
+        await fetchArchive(api, archiveEntryId, archivePath)
         // Deep archive updates notify their exact paths. Refresh this parent
         // subsection list so newly hydrated item labels become visible.
         render()
-      } finally {
-        pendingSectionRequests.current.delete(archivePath)
+      } catch {
+        // Ignore fetch errors
       }
+      pendingSectionRequests.current.delete(archivePath)
     },
-    [api, archive, entryId, render],
+    [api, archive, archiveEntryId, render],
   )
 
   const handleRemove = useCallback(
