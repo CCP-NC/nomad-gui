@@ -135,13 +135,28 @@ export default function Author(props: AuthorProps) {
     [selectedUser, formatUserOption],
   )
 
+  // Search suggestions are transient and are cleared when the search query
+  // is cleared. Keep the resolved current user in the options so that the
+  // autocomplete does not report a valid persisted value as invalid.
+  const userOptionStrings = selectedUserString
+    ? [
+        selectedUserString,
+        ...suggestionStrings.filter((option) => option !== selectedUserString),
+      ]
+    : suggestionStrings
+
   const handleUserSelectionChange = useCallback(
     (selectedOptionString: string | undefined) => {
       setJustSelected(true)
       if (selectedOptionString) {
-        const selected = suggestions.find(
-          (user) => formatUserOption(user) === selectedOptionString,
-        )
+        const selected =
+          suggestions.find(
+            (user) => formatUserOption(user) === selectedOptionString,
+          ) ??
+          (selectedUser &&
+          formatUserOption(selectedUser) === selectedOptionString
+            ? selectedUser
+            : undefined)
         if (selected) {
           const newAuthorData: AuthorData = {
             user_id: selected.user_id,
@@ -166,7 +181,14 @@ export default function Author(props: AuthorProps) {
       }
       setQuery('')
     },
-    [onChange, suggestions, formatUserOption, setQuery, asReference],
+    [
+      onChange,
+      suggestions,
+      selectedUser,
+      formatUserOption,
+      setQuery,
+      asReference,
+    ],
   )
 
   const handleAutocompleteInputChange = useCallback(
@@ -202,7 +224,7 @@ export default function Author(props: AuthorProps) {
         error={error}
         editable={showEdit}
         value={selectedUserString}
-        values={suggestionStrings}
+        values={userOptionStrings}
         onChange={handleUserSelectionChange}
         allowNone={true}
         allowCustom={false}

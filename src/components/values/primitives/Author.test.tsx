@@ -5,20 +5,28 @@ import {vi} from 'vitest'
 
 import Author, {AuthorData} from './Author'
 
-const mockUsers: AuthorData[] = [
-  {
-    user_id: '1',
-    first_name: 'John',
-    last_name: 'Doe',
-    affiliation: 'University',
-    affiliation_address: '123 Main St',
-  },
-]
-const mockGetUsers = vi.fn().mockResolvedValue(mockUsers)
+const {mockUsers, mockSuggestions, mockGetUsers} = vi.hoisted(() => {
+  const users: AuthorData[] = [
+    {
+      user_id: '1',
+      first_name: 'John',
+      last_name: 'Doe',
+      affiliation: 'University',
+      affiliation_address: '123 Main St',
+    },
+  ]
+
+  return {
+    mockUsers: users,
+    mockSuggestions: [...users],
+    mockGetUsers: vi.fn().mockResolvedValue(users),
+  }
+})
+
 vi.mock('../../../hooks/useUserSearch', () => ({
   useUserSearch: vi.fn(() => ({
     setQuery: vi.fn(),
-    suggestions: mockUsers,
+    suggestions: mockSuggestions,
     searching: false,
     getUsers: mockGetUsers,
   })),
@@ -27,6 +35,7 @@ vi.mock('../../../hooks/useUserSearch', () => ({
 describe('Author', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockSuggestions.splice(0, mockSuggestions.length, ...mockUsers)
   })
 
   it('renders autocomplete combobox', async () => {
@@ -120,5 +129,27 @@ describe('Author', () => {
     await waitFor(() => {
       expect(mockGetUsers).toHaveBeenCalledWith({user_id: '1'})
     })
+  })
+
+  it('does not report a resolved user as invalid when search suggestions are empty', async () => {
+    mockSuggestions.splice(0)
+    const handleError = vi.fn()
+
+    await act(async () => {
+      render(
+        <Author
+          value={{user_id: '1'}}
+          editable
+          onError={handleError}
+        />,
+      )
+    })
+
+    await waitFor(() =>
+      expect(
+        screen.getByDisplayValue('John Doe (University)'),
+      ).toBeInTheDocument(),
+    )
+    expect(handleError).not.toHaveBeenCalled()
   })
 })
