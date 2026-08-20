@@ -24,6 +24,7 @@ import {
   PageHeaderValueTitle,
 } from '../../components/page/PageHeader'
 import PageTabs, {PageTab} from '../../components/page/PageTabs'
+import PageTransition from '../../components/page/PageTransition'
 import {isServerLayoutModeEnabled, useEntryLayouts} from '../../hooks/useLayout'
 import {EntryMetadataResponse} from '../../models/graphResponseModels'
 import {EntryLayoutState} from '../../models/layoutModels'
@@ -55,18 +56,20 @@ function EntryPageTabs({basePath}: {basePath: string}) {
   )
 }
 
-function EntryPageLoading({basePath}: {basePath: string}) {
+export function EntryPageLoading({basePath}: {basePath: string}) {
   return (
-    <Page>
-      <PageHeader title={<Skeleton width={240} height={56} />} />
-      <EntryPageTabs basePath={basePath} />
-      <PageContent>
-        <Stack spacing={2} sx={{py: 2}}>
-          <Skeleton width={180} height={40} />
-          <Skeleton variant='rounded' height={320} />
-        </Stack>
-      </PageContent>
-    </Page>
+    <PageTransition key={basePath}>
+      <Page>
+        <PageHeader title={<Skeleton width={240} height={56} />} />
+        <EntryPageTabs basePath={basePath} />
+        <PageContent>
+          <Stack spacing={2} sx={{py: 2}}>
+            <Skeleton width={180} height={40} />
+            <Skeleton variant='rounded' height={320} />
+          </Stack>
+        </PageContent>
+      </Page>
+    </PageTransition>
   )
 }
 
@@ -151,20 +154,22 @@ function LoadedEntryPage({
   }
 
   return (
-    <Page>
-      <entryContext.Provider value={entryContextData}>
-        <PageHeader
-          title={
-            <PageHeaderValueTitle
-              label='Entry type'
-              value={entryData.entry_type as string}
-              mt={0}
-            />
-          }
-        />
-        <EntryPageTabs basePath={basePath} />
-        <Outlet />
-      </entryContext.Provider>
-    </Page>
+    <PageTransition key={basePath}>
+      <Page>
+        <entryContext.Provider value={entryContextData}>
+          <PageHeader
+            title={
+              <PageHeaderValueTitle
+                label='Entry type'
+                value={entryData.entry_type as string}
+                mt={0}
+              />
+            }
+          />
+          <EntryPageTabs basePath={basePath} />
+          <Outlet />
+        </entryContext.Provider>
+      </Page>
+    </PageTransition>
   )
 }

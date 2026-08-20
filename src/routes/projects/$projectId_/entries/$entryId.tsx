@@ -1,23 +1,35 @@
-import {createFileRoute} from '@tanstack/react-router'
+import {createFileRoute, useParams} from '@tanstack/react-router'
 
 import {
   getEntryOptions,
   getEntryWithServerLayoutOptions,
 } from '../../../../api/queries'
 import {isServerLayoutModeEnabled} from '../../../../hooks/useLayout'
-import EntryPage from '../../../../pages/entry/EntryPage'
+import EntryPage, {EntryPageLoading} from '../../../../pages/entry/EntryPage'
 import {RouterContext} from '../../../__root'
+
+function EntryPagePending() {
+  const {entryId, projectId} = useParams({strict: false})
+
+  return (
+    <EntryPageLoading basePath={`/projects/${projectId}/entries/${entryId}`} />
+  )
+}
 
 export const Route = createFileRoute('/projects/$projectId_/entries/$entryId')({
   component: EntryPage,
-  loader: ({context, params}) => {
+  remountDeps: ({params}) => params.entryId,
+  pendingComponent: EntryPagePending,
+  pendingMs: 150,
+  pendingMinMs: 150,
+  loader: async ({context, params}) => {
     const routerContext = context as RouterContext
     if (isServerLayoutModeEnabled()) {
-      void routerContext.queryClient.prefetchQuery(
+      await routerContext.queryClient.prefetchQuery(
         getEntryWithServerLayoutOptions(routerContext.api, params.entryId),
       )
     } else {
-      void routerContext.queryClient.prefetchQuery(
+      await routerContext.queryClient.prefetchQuery(
         getEntryOptions(routerContext.api, params.entryId),
       )
     }

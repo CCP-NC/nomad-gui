@@ -1,6 +1,6 @@
-import {render, screen} from '@testing-library/react'
 import {useQuery} from '@tanstack/react-query'
 import {useParams} from '@tanstack/react-router'
+import {render, screen} from '@testing-library/react'
 import type {ReactNode} from 'react'
 import {afterEach, describe, expect, it, vi} from 'vitest'
 
@@ -12,7 +12,7 @@ import {
 import {allArchives} from '../../components/archive/useArchive'
 import useSelect from '../../components/navigation/useSelect'
 import useAuth from '../../hooks/useAuth'
-import EntryArchive from './EntryArchive'
+import EntryArchive, {EntryArchiveLoading} from './EntryArchive'
 import * as useEntryModule from './EntryContext'
 
 vi.mock('@tanstack/react-query', async (importOriginal) => ({
@@ -80,6 +80,17 @@ afterEach(() => {
 })
 
 describe('EntryArchive', () => {
+  it('keeps the archive page structure while loading a subsection', () => {
+    render(<EntryArchiveLoading />)
+
+    expect(screen.getByTestId('page-actions')).toHaveTextContent(
+      'Entry Archive',
+    )
+    expect(screen.getByRole('heading')).toBeInTheDocument()
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
+    expect(document.querySelectorAll('.MuiSkeleton-root')).toHaveLength(3)
+  })
+
   it('keeps non-archive-parser entries read-only even when the user can write', () => {
     vi.mocked(useApi).mockReturnValue({} as never)
     vi.mocked(useAuth).mockReturnValue({

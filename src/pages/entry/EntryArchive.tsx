@@ -12,6 +12,8 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
+  Skeleton,
+  Stack,
   Tooltip,
   Typography,
 } from '@mui/material'
@@ -51,6 +53,7 @@ import {
 import useSelect from '../../components/navigation/useSelect'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
+import PageTransition from '../../components/page/PageTransition'
 import useAuth from '../../hooks/useAuth'
 import {useUserGroups} from '../../hooks/useUserGroups'
 import {MSectionResponse} from '../../models/graphResponseModels'
@@ -59,6 +62,28 @@ import {PermissionsData, getPermissions} from '../../utils/permissions'
 import useEntry from './EntryContext'
 import TechnicalViewToggle from './TechnicalViewToggle'
 import useTechnicalViewToggle from './useTechnicalViewToggle'
+
+export function EntryArchiveLoading() {
+  return (
+    <PageTransition>
+      <PageContent>
+        <PageActions
+          icon={<ArchiveIcon color='primary' />}
+          title='Entry Archive'
+        />
+        <Card sx={{width: '100%'}}>
+          <CardHeader title={<Skeleton width={180} />} />
+          <CardContent>
+            <Stack spacing={2} sx={{minHeight: 320}}>
+              <Skeleton width={220} height={40} />
+              <Skeleton variant='rounded' height={240} />
+            </Stack>
+          </CardContent>
+        </Card>
+      </PageContent>
+    </PageTransition>
+  )
+}
 
 function EntryArchiveInner() {
   const api = useApi()
@@ -151,10 +176,14 @@ function EntryArchiveInner() {
     navigate({to: `../${parentPath}`})
   }, [navigate, archivePath])
 
+  // Keep the existing archive markup indentation stable; this route is a
+  // frequently reviewed, large JSX surface and the wrapper is the only change.
+  // prettier-ignore
   return (
-    <PageContent>
-      <ErrorBoundary>
-        <PageActions
+    <PageTransition key={archivePath}>
+      <PageContent>
+        <ErrorBoundary>
+          <PageActions
           icon={<ArchiveIcon color='primary' />}
           title='Entry Archive'
           xs={{
@@ -203,7 +232,7 @@ function EntryArchiveInner() {
               </>
             ),
           }}
-        />
+          />
         <Card sx={{width: '100%'}}>
           <CardHeader
             title={
@@ -327,21 +356,16 @@ function EntryArchiveInner() {
             <Button onClick={() => setJsonDialogOpen(false)}>Close</Button>
           </DialogActions>
         </Dialog>
-      </ErrorBoundary>
-    </PageContent>
+        </ErrorBoundary>
+      </PageContent>
+    </PageTransition>
   )
 }
 
 export default function EntryArchive() {
   return (
     <SchemaDrawerProvider>
-      <Suspense
-        fallback={
-          <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
-            <CircularProgress />
-          </Box>
-        }
-      >
+      <Suspense fallback={<EntryArchiveLoading />}>
         <EntryArchiveInner />
       </Suspense>
     </SchemaDrawerProvider>
