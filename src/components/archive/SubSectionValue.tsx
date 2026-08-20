@@ -1,6 +1,6 @@
 import {Box, Divider, IconButton, Tooltip, Typography} from '@mui/material'
 import {isNil} from 'lodash-es'
-import {useEffect, useMemo} from 'react'
+import {useEffect} from 'react'
 
 import {getOptions} from '../../legacy/utils'
 import {MSectionResponse} from '../../models/graphResponseModels'
@@ -8,6 +8,7 @@ import {
   Quantity as QuantityDefinition,
   Section as SectionDefinition,
   SubSection as SubSectionDefinition,
+  hdf5DataTypePackage,
   metainfoDataTypePackage,
 } from '../../utils/metainfo'
 import {getPropertyLabel} from '../editor/PropertyEditor'
@@ -63,15 +64,12 @@ function Quantity({
   technicalView = false,
 }: QuantityProps) {
   const schemaDrawer = useSchemaDrawer()
-  const layout = useMemo<LayoutItem>(
-    () => ({
-      type: 'quantity',
-      property: definition.name,
-      editable: editable,
-      technicalView,
-    }),
-    [editable, definition.name, technicalView],
-  )
+  const layout: LayoutItem = {
+    type: 'quantity',
+    property: definition.name,
+    editable: editable,
+    technicalView,
+  }
 
   return (
     <>
@@ -123,10 +121,11 @@ export type SectionProps = {
  */
 function getIsQuantityEditable(definition: QuantityDefinition) {
   return (
-    (((!!definition.m_annotations?.eln &&
+    ((!!definition.m_annotations?.eln &&
       !!definition.m_annotations?.eln?.[0]?.component) ||
-      definition.type.type_data === `${metainfoDataTypePackage}.File`) &&
-    definition?.m_annotations?.display?.[0]?.editable !== false)
+      definition.type.type_data === `${metainfoDataTypePackage}.File` ||
+      definition.type.type_data === `${hdf5DataTypePackage}.HDF5Reference`) &&
+    definition?.m_annotations?.display?.[0]?.editable !== false
   )
 }
 
@@ -168,7 +167,7 @@ export default function SubSectionValue({
 
   // Get all property definitions that should be visible based the definitions and
   // annotations. Also resolves whether the quantity should be editable.
-  const allVisibleProperties = useMemo(() => {
+  const allVisibleProperties = (() => {
     if (missingSection || !definition) return []
     const properties = definition?.m_annotations?.eln?.[0]?.properties
     const display = definition?.m_annotations?.display?.[0]
@@ -247,11 +246,11 @@ export default function SubSectionValue({
             (properties?.editable ? editableList.includes(property.name) : true)
           : writable && editable,
     }))
-  }, [definition, missingSection, editable, writable])
+  })()
 
   // Get all quantities that should be shown based on the presence of data and the
   // editability.
-  const visibleQuantities = useMemo(() => {
+  const visibleQuantities = (() => {
     if (missingSection) return []
     let quantities = allVisibleProperties.filter(
       (quantity) =>
@@ -265,19 +264,11 @@ export default function SubSectionValue({
       )
     }
     return quantities
-  }, [
-    editable,
-    writable,
-    disableUnavailable,
-    value,
-    missingSection,
-    allVisibleProperties,
-    path,
-  ])
+  })()
 
   // Get all subsections that should be shown based on the presence of data and the
   // editability.
-  const visibleSubSections = useMemo(() => {
+  const visibleSubSections = (() => {
     if (missingSection) return []
     let subSections = allVisibleProperties.filter(
       (subSection) => subSection.definition.m_type === 'sub_section',
@@ -298,15 +289,7 @@ export default function SubSectionValue({
       })
     }
     return subSections
-  }, [
-    editable,
-    writable,
-    disableUnavailable,
-    path,
-    value,
-    missingSection,
-    allVisibleProperties,
-  ])
+  })()
 
   return (
     <Box sx={{display: 'flex', flexDirection: 'column', gap: 2}}>

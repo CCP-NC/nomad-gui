@@ -5,6 +5,7 @@ import {
   PythonType,
   Quantity,
   Section,
+  hdf5DataTypePackage,
   metainfoDataTypePackage,
   quantityMDef,
 } from '../../../utils/metainfo'
@@ -109,6 +110,22 @@ describe('createDynamicComponentSpec', () => {
         type_data: `${metainfoDataTypePackage}.File`,
       } satisfies Quantity['type'],
       'FileReference',
+    ],
+    [
+      'HDF5Reference',
+      {
+        type_kind: 'custom',
+        type_data: `${hdf5DataTypePackage}.HDF5Reference`,
+      } satisfies Quantity['type'],
+      'HDF5Reference',
+    ],
+    [
+      'HDF5Dataset',
+      {
+        type_kind: 'custom',
+        type_data: `${hdf5DataTypePackage}.HDF5Dataset`,
+      } satisfies Quantity['type'],
+      'HDF5Reference',
     ],
   ])(
     'returns value with primitive for %s',

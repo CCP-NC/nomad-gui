@@ -1,6 +1,7 @@
 import {act, renderHook, waitFor} from '@testing-library/react'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
+import {ApiError} from '../../api/ApiProvider'
 import {useFileContentsChunked} from './useFileContentsChunked'
 
 const getMock = vi.fn()
@@ -9,9 +10,11 @@ const apiMockInstance = {
   get: getMock,
 }
 
+const mockUseApi = vi.fn(() => apiMockInstance)
+
 vi.mock('../../api/useApi', () => ({
   __esModule: true,
-  default: () => apiMockInstance,
+  default: () => mockUseApi(),
 }))
 
 function makeBlob(data: string) {
@@ -27,6 +30,21 @@ describe('useFileContentsChunked', () => {
 
   beforeEach(() => {
     getMock.mockReset()
+    mockUseApi.mockReturnValue(apiMockInstance)
+  })
+
+  it('handles undefined api gracefully without throwing or making requests', async () => {
+    mockUseApi.mockReturnValueOnce(
+      undefined as unknown as typeof apiMockInstance,
+    )
+
+    const {result} = renderHook(() => useFileContentsChunked(FILE_URL, 8))
+
+    expect(result.current.text).toBe('')
+    expect(result.current.loading).toBe(false)
+    expect(result.current.hasMore).toBe(true)
+    expect(result.current.error).toBeNull()
+    expect(getMock).not.toHaveBeenCalled()
   })
 
   it('streams chunks, advances offset, sets hasMore correctly', async () => {
@@ -83,7 +101,7 @@ describe('useFileContentsChunked', () => {
     }
   })
 
-  it('handles error: sets error string, appends error marker, stops pagination', async () => {
+  it('handles error: sets error string, keeps the content clean, stops pagination', async () => {
     getMock.mockRejectedValueOnce(new Error('HTTP 404 Not Found'))
 
     const {result} = renderHook(() => useFileContentsChunked(FILE_URL, 8))
@@ -93,8 +111,36 @@ describe('useFileContentsChunked', () => {
     })
 
     expect(result.current.loading).toBe(false)
-    expect(result.current.text).toBe('\n\nERROR - COULD NOT READ FILE!')
+    // The error is reported through `error`, never mixed into the file content.
+    expect(result.current.text).toBe('')
     expect(result.current.hasMore).toBe(false)
+  })
+
+  it('explains a missing file instead of showing the bare status code', async () => {
+    getMock.mockRejectedValueOnce(
+      new ApiError('API request failed with status: 404', 404),
+    )
+
+    const {result} = renderHook(() => useFileContentsChunked(FILE_URL, 8))
+
+    await waitFor(() => {
+      expect(result.current.error).toBe(
+        'This file does not exist. It may have been moved, renamed or deleted.',
+      )
+    })
+    expect(result.current.text).toBe('')
+  })
+
+  it('explains a missing permission', async () => {
+    getMock.mockRejectedValueOnce(
+      new ApiError('API request failed with status: 403', 403),
+    )
+
+    const {result} = renderHook(() => useFileContentsChunked(FILE_URL, 8))
+
+    await waitFor(() => {
+      expect(result.current.error).toBe('You do not have access to this file.')
+    })
   })
 
   it('aborts in-flight request on unmount', async () => {

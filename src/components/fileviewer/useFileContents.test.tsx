@@ -7,15 +7,28 @@ const getMock = vi.fn()
 const streamMock = vi.fn()
 const apiMockInstance = {get: getMock, stream: streamMock}
 
+const mockUseApi = vi.fn(() => apiMockInstance)
+
 vi.mock('../../api/useApi', () => ({
   __esModule: true,
-  default: () => apiMockInstance,
+  default: () => mockUseApi(),
 }))
 
 describe('useFileContents', () => {
   beforeEach(() => {
     getMock.mockReset()
     streamMock.mockReset()
+    mockUseApi.mockReturnValue(apiMockInstance)
+  })
+
+  it('should handle undefined api gracefully', () => {
+    mockUseApi.mockReturnValueOnce(
+      undefined as unknown as typeof apiMockInstance,
+    )
+    const {result} = renderHook(() => useFileContents('test.txt'))
+    expect(result.current.data).toBeNull()
+    expect(result.current.loading).toBe(false)
+    expect(getMock).not.toHaveBeenCalled()
   })
 
   it('should return null initially', () => {

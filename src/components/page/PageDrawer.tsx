@@ -9,6 +9,7 @@ import {
 } from '@mui/material'
 import {ReactNode} from 'react'
 
+import {DrawerWidth, drawerWidths} from '../../constants'
 import {CloseIcon} from '../misc/icons'
 
 type PageDrawerProps = {
@@ -18,7 +19,11 @@ type PageDrawerProps = {
   titleIcon?: ReactNode
   headerActions?: ReactNode
   subHeader?: ReactNode
-  width?: number
+  /**
+   * How wide the drawer is above the `sm` breakpoint. Pick one of the shared
+   * `drawerWidths` instead of a new number.
+   */
+  width?: DrawerWidth
   children: ReactNode
   anchor?: 'left' | 'right' | 'top' | 'bottom'
   disableContentPadding?: boolean
@@ -32,7 +37,7 @@ export default function PageDrawer({
   titleIcon,
   headerActions,
   subHeader,
-  width = 500,
+  width = drawerWidths.standard,
   anchor = 'right',
   children,
   disableContentPadding = false,
@@ -77,7 +82,9 @@ export default function PageDrawer({
       </Box>
       <Divider />
       {subHeader}
-      <Box sx={{p: disableContentPadding ? 0 : 2.5, overflowY: 'auto', flex: 1}}>
+      <Box
+        sx={{p: disableContentPadding ? 0 : 2.5, overflowY: 'auto', flex: 1}}
+      >
         {children}
       </Box>
     </Drawer>

@@ -4,6 +4,7 @@ import {ReactNode, Suspense, forwardRef} from 'react'
 
 import {getArchiveOptions, getEntryOptions} from '../../../api/queries'
 import useApi from '../../../api/useApi'
+import {DrawerWidth} from '../../../constants'
 import {
   EntryContextProps,
   entryContext,
@@ -61,8 +62,6 @@ function SectionPreview({entryId, path}: {entryId: string; path: string}) {
 
   return (
     <entryContext.Provider value={entryContextValue}>
-      {/* Resets the ambient sub section path, so that the referenced path is
-      resolved from the root of the referenced archive. */}
       <SectionProvider path=''>
         <SubSectionEditor
           layout={{
@@ -115,6 +114,12 @@ export type ReferencePreviewDrawerProps = {
    * reference kinds that have their own preview, e.g. files or quantities.
    */
   children?: ReactNode
+
+  /**
+   * The width of the drawer. Reference kinds with a wide preview, e.g. HDF5
+   * datasets, can ask for more room.
+   */
+  width?: DrawerWidth
 }
 
 /**
@@ -132,11 +137,13 @@ export default function ReferencePreviewDrawer({
   entryId,
   path,
   children,
+  width,
 }: ReferencePreviewDrawerProps) {
   return (
     <PageDrawer
       open={open}
       onClose={onClose}
+      width={width}
       title={title || entityLabels[entity]}
       titleIcon={<ReferenceEntityIcon entity={entity} color='primary' />}
       headerActions={fullPageUrl && <OpenFullPageLink to={fullPageUrl} />}

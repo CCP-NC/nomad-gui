@@ -31,7 +31,7 @@ export default function TextFileViewer({
     <>
       {error && (
         <Box sx={{px: 2, pt: 1}}>
-          <Alert severity='error'>{error || 'Failed to load file.'}</Alert>
+          <Alert severity='error'>{error}</Alert>
         </Box>
       )}
 

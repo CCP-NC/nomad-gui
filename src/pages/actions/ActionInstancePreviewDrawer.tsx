@@ -93,7 +93,6 @@ export default function ActionInstancePreviewDrawer({
       open={open}
       onClose={onClose}
       title='Action Details'
-      width={600}
       headerActions={headerActions}
     >
       {isLoading && (

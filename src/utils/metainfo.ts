@@ -11,6 +11,7 @@ import {assert} from './utils'
 export type {GraphResponse, MDefResponse, MSectionResponse}
 
 export const metainfoDataTypePackage = 'nomad.metainfo.data_type'
+export const hdf5DataTypePackage = 'nomad.datamodel.hdf5'
 export const quantityMDef = 'nomad.metainfo.metainfo.Quantity'
 export const plotlyFigureQuantityMDef =
   'nomad.datamodel.metainfo.plot.PlotlyFigureQuantity'

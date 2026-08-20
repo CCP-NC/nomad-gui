@@ -8,6 +8,7 @@ import {
   QuantityAnnotations,
   Section,
   Type,
+  hdf5DataTypePackage,
   metainfoDataTypePackage,
   quantityMDef,
 } from '../../../utils/metainfo'
@@ -35,6 +36,9 @@ import EnumSelect, {DynamicEnumSelectProps} from '../primitives/EnumSelect'
 import FileReference, {
   DynamicFileReferenceProps,
 } from '../primitives/FileReference'
+import HDF5Reference, {
+  DynamicHDF5ReferenceProps,
+} from '../primitives/HDF5Reference'
 import Id, {DynamicIdProps} from '../primitives/Id'
 import JsonData, {DynamicJsonDataProps} from '../primitives/JsonData'
 import Link, {DynamicLinkProps} from '../primitives/Link'
@@ -462,6 +466,12 @@ function getPrimitiveOrPrimitiveKey(
     if (type.type_data === `${metainfoDataTypePackage}.File`) {
       return 'FileReference'
     }
+    if (
+      type.type_data === `${hdf5DataTypePackage}.HDF5Reference` ||
+      type.type_data === `${hdf5DataTypePackage}.HDF5Dataset`
+    ) {
+      return 'HDF5Reference'
+    }
     if (type.type_data === `${metainfoDataTypePackage}.Capitalized`) {
       // TODO
       return 'Text'
@@ -658,6 +668,7 @@ const primitiveComponents = {
   Id,
   JsonData,
   FileReference,
+  HDF5Reference,
   SectionReference,
   QuantityReference,
   Author,
@@ -704,6 +715,7 @@ export type Primitives = Partial<{
   Link: DynamicLinkProps & DynamicValueProps
   JsonData: DynamicJsonDataProps & DynamicValueProps
   FileReference: DynamicFileReferenceProps & DynamicValueProps
+  HDF5Reference: DynamicHDF5ReferenceProps & DynamicValueProps
   SectionReference: DynamicSectionReferenceProps & DynamicValueProps
   QuantityReference: DynamicQuantityReferenceProps & DynamicValueProps
   Author: AuthorProps & DynamicValueProps

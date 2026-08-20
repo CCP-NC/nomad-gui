@@ -85,6 +85,13 @@ export type GenericReferenceProps<S extends SelectOptions = SelectOptions> =
     onOpen?: (event: React.MouseEvent<HTMLElement>, textValue?: string) => void
 
     /**
+     * Optional href for the read-only link. Used by references whose value is
+     * not a plain path, e.g. HDF5 references. Defaults to the value appended to
+     * `initialPath`.
+     */
+    openHref?: string
+
+    /**
      * Optional create-and-assign flow configuration. When provided, the reference field
      * can create a new referenced entry directly from the editor.
      */
@@ -443,6 +450,7 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
   selectOptions,
   initialPath,
   onOpen,
+  openHref,
   createTarget,
   ...props
 }: GenericReferenceProps<S>) {
@@ -859,7 +867,9 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
               ? onOpen
                 ? {
                     component: 'a',
-                    href: `${initialPath}/${encodeURIComponent(textValue || '')}`,
+                    href:
+                      openHref ??
+                      `${initialPath}/${encodeURIComponent(textValue || '')}`,
                     onClick: (event: React.MouseEvent<HTMLElement>) => {
                       event.preventDefault()
                       onOpen(event, textValue)
@@ -867,7 +877,9 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
                   }
                 : {
                     component: Link,
-                    to: `${initialPath}/${encodeURIComponent(textValue || '')}`,
+                    to:
+                      openHref ??
+                      `${initialPath}/${encodeURIComponent(textValue || '')}`,
                   }
               : {
                   component: 'a',

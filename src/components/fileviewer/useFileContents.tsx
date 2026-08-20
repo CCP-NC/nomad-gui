@@ -32,7 +32,7 @@ export function useFileContentsBase<T>(
   const [error, setError] = useState<Error | null>(null)
 
   useEffect(() => {
-    if (!file) return // Avoid fetching if file path is empty
+    if (!file || !api) return // Avoid fetching if file path is empty or api is not available
 
     const controller = new AbortController()
     const {signal} = controller

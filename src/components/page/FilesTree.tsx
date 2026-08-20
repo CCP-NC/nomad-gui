@@ -25,6 +25,7 @@ import {Link} from '@tanstack/react-router'
 import React, {forwardRef, useCallback, useState} from 'react'
 
 import {getParentFolderPath} from '../../utils/filePaths'
+import {drawerWidths} from '../../constants'
 import {DirectoryIconOutlined, FileIcon, FileTreeIcon} from '../misc/icons'
 import Pagination, {PaginationType} from './CustomPagination'
 import {FileTreeItem} from './FilesTreeContext'
@@ -437,8 +438,12 @@ const FilesTree = () => {
           onClose={() => setIsTreeOpen(false)}
           anchor='left'
           title={'Files'}
+          width={drawerWidths.standard}
         >
-          <FilesTreeInner hideHeader width={isMobileSmall ? '90vw' : '450px'} />
+          <FilesTreeInner
+            hideHeader
+            width={isMobileSmall ? '90vw' : `${drawerWidths.standard}px`}
+          />
         </PageDrawer>
       ) : (
         <FilesTreeInner />

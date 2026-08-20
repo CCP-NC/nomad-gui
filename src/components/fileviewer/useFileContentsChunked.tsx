@@ -1,6 +1,7 @@
 import {useCallback, useEffect, useRef, useState} from 'react'
 
 import useApi from '../../api/useApi'
+import {getFileErrorMessage} from './fileErrors'
 
 export type UseChunkedText = {
   text: string
@@ -41,7 +42,7 @@ export function useFileContentsChunked(
   }, [])
 
   const loadMore = useCallback(async () => {
-    if (!file || !hasMoreRef.current || inFlightRef.current) return
+    if (!file || !api || !hasMoreRef.current || inFlightRef.current) return
 
     inFlightRef.current = true
     setLoading(true)
@@ -51,22 +52,51 @@ export function useFileContentsChunked(
     const controller = new AbortController()
     controllerRef.current = controller
 
+    const relativeUrl = `${file}?offset=${offsetRef.current}&length=${chunkSize}&decompress=true&ignore_mime_type=true`
+
+    let outcome: {nBytes: number; chunkText: string} | {error: unknown}
     try {
-      const relativeUrl = `${file}?offset=${offsetRef.current}&length=${chunkSize}&decompress=true&ignore_mime_type=true`
+      outcome = await api
+        .get<Blob>(
+          relativeUrl,
+          {
+            responseType: 'blob',
+            signal: controller.signal,
+          },
+          {
+            noLoading: true,
+          },
+        )
+        .then(async (blob) => ({
+          nBytes: blob?.size ?? 0,
+          chunkText: (await blob?.text()) ?? '',
+        }))
+        .catch((error: unknown) => ({error}))
+    } catch (error: unknown) {
+      outcome = {error}
+    }
 
-      const blob = await api.get<Blob>(
-        relativeUrl,
-        {
-          responseType: 'blob',
-          signal: controller.signal,
-        },
-        {
-          noLoading: true,
-        },
-      )
+    if ('error' in outcome) {
+      const {error} = outcome
+      const name =
+        error && typeof error === 'object' && 'name' in error
+          ? (error as {name?: string}).name
+          : undefined
 
-      const nBytes = blob?.size ?? 0
-      const chunkText = (await blob?.text()) ?? ''
+      const isAbort =
+        name === 'AbortError' ||
+        name === 'CanceledError' ||
+        name === 'CancelError'
+
+      if (!isAbort) {
+        // The message is surfaced next to the content, not inside it, so that
+        // a failure never looks like part of the file.
+        setError(getFileErrorMessage(error))
+        setHasMore(false)
+        hasMoreRef.current = false
+      }
+    } else {
+      const {nBytes, chunkText} = outcome
 
       setText((prev) => prev + chunkText)
 
@@ -77,45 +107,26 @@ export function useFileContentsChunked(
       if (nBytes) {
         offsetRef.current += nBytes
       }
-    } catch (e) {
-      const name =
-        e && typeof e === 'object' && 'name' in e
-          ? (e as {name?: string}).name
-          : undefined
-
-      const isAbort =
-        name === 'AbortError' ||
-        name === 'CanceledError' ||
-        name === 'CancelError'
-
-      if (!isAbort) {
-        const message =
-          e instanceof Error ? e.message : 'Unknown error while loading file'
-        setError(message)
-        setText((prev) => (prev || '') + '\n\nERROR - COULD NOT READ FILE!')
-        setHasMore(false)
-        hasMoreRef.current = false
-      }
-    } finally {
-      setLoading(false)
-      inFlightRef.current = false
     }
+
+    setLoading(false)
+    inFlightRef.current = false
   }, [api, file, chunkSize])
 
   useEffect(() => {
-    if (!file) {
+    if (!file || !api) {
       reset()
       return
     }
 
     reset()
-    loadMore()
+    void loadMore()
 
     // abort in-flight request when file changes again or when unmounting
     return () => {
       controllerRef.current?.abort()
     }
-  }, [file, loadMore, reset])
+  }, [api, file, loadMore, reset])
 
   return {text, loading, hasMore, error, loadMore, reset}
 }
