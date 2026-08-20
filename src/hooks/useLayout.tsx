@@ -7,6 +7,8 @@ import catalysisLayout from '../components/layout/layouts/catalysis.json'
 import defaultLayout from '../components/layout/layouts/default.json'
 import materialLayout from '../components/layout/layouts/material.json'
 import nexusLayout from '../components/layout/layouts/nexus.json'
+import nexusV2Layout from '../components/layout/layouts/nexus_v2.json'
+import nexusV2RootLayout from '../components/layout/layouts/nexus_v2_root.json'
 import simulationLayout from '../components/layout/layouts/simulation.json'
 import solarCellLayout from '../components/layout/layouts/solar_cell.json'
 import config from '../config'
@@ -56,6 +58,8 @@ function useLayouts(): Layout[] {
         simulationLayout,
         catalysisLayout,
         nexusLayout,
+        nexusV2Layout,
+        nexusV2RootLayout,
         solarCellLayout,
         materialLayout,
         defaultLayout,
