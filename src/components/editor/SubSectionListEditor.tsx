@@ -13,7 +13,7 @@ import {
 import {assert} from '../../utils/utils'
 import {ArchiveProperty} from '../archive/useArchive'
 import {AddCircleIcon, RemoveIcon} from '../misc/icons'
-import NavItem from '../navigation/NavItem'
+import NavItem, {isNavItemActionTarget} from '../navigation/NavItem'
 import Pagination from '../page/CustomPagination'
 import {SubSectionData} from './SubSectionNavEditor'
 
@@ -93,6 +93,8 @@ interface SubsectionListProps {
   setHovered: (hovered: boolean) => void
   property: ArchiveProperty<SubSectionData, SubSectionDefinition>
   handleExpand: () => void
+  cancelArchivePrefetch: (archivePath: string) => void
+  prefetchArchive: (archivePath: string) => void
 }
 const SubsectionList = ({
   forceExpand,
@@ -107,6 +109,8 @@ const SubsectionList = ({
   setHovered,
   handleExpand,
   property,
+  cancelArchivePrefetch,
+  prefetchArchive,
 }: SubsectionListProps) => {
   const {value, path} = property
   assert(value === undefined || Array.isArray(value))
@@ -137,8 +141,40 @@ const SubsectionList = ({
 
   return (
     <Box
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      onMouseEnter={(event: React.MouseEvent<HTMLElement>) => {
+        setHovered(true)
+        if (!empty && !isNavItemActionTarget(event)) {
+          prefetchArchive(sectionPath)
+          if (subSections.length === 1) {
+            prefetchArchive(`${path}/0`)
+          }
+        }
+      }}
+      onMouseLeave={(event: React.MouseEvent<HTMLElement>) => {
+        setHovered(false)
+        if (!empty && !isNavItemActionTarget(event)) {
+          cancelArchivePrefetch(sectionPath)
+          if (subSections.length === 1) {
+            cancelArchivePrefetch(`${path}/0`)
+          }
+        }
+      }}
+      onFocus={(event: React.FocusEvent<HTMLElement>) => {
+        if (!empty && !isNavItemActionTarget(event)) {
+          prefetchArchive(sectionPath)
+          if (subSections.length === 1) {
+            prefetchArchive(`${path}/0`)
+          }
+        }
+      }}
+      onBlur={(event: React.FocusEvent<HTMLElement>) => {
+        if (!empty && !isNavItemActionTarget(event)) {
+          cancelArchivePrefetch(sectionPath)
+          if (subSections.length === 1) {
+            cancelArchivePrefetch(`${path}/0`)
+          }
+        }
+      }}
     >
       <NavItem
         disabled={empty}
@@ -195,43 +231,74 @@ const SubsectionList = ({
                 {subSections
                   .slice(currentPage * pageSize, (currentPage + 1) * pageSize)
                   .map((subSection, index) => (
-                    <NavItem
+                    <Box
                       key={currentPage * pageSize + index}
-                      variant='wide'
-                      label={
-                        getSubSectionLabel(subSection, itemSectionDef) ||
-                        `${currentPage * pageSize + index}`
-                      }
-                      expandable={false}
-                      expanded={false}
-                      component={Link}
-                      to={getArchiveRoute(
-                        `${path}/${currentPage * pageSize + index}`,
-                      )}
-                      actions={
-                        editable && (
-                          <IconButton
-                            size='small'
-                            onClick={(
-                              event: React.MouseEvent<HTMLButtonElement>,
-                            ) =>
-                              handleRemove(
-                                event,
-                                currentPage * pageSize + index,
-                              )
-                            }
-                            data-testid={`${sectionPath}-${currentPage * pageSize + index}-remove-subsection-button`}
-                          >
-                            <RemoveIcon />
-                          </IconButton>
-                        )
-                      }
-                      sx={{
-                        '& .NavItem-button': {
-                          paddingLeft: 5,
-                        },
+                      onMouseEnter={(event: React.MouseEvent<HTMLElement>) => {
+                        if (!isNavItemActionTarget(event)) {
+                          prefetchArchive(
+                            `${path}/${currentPage * pageSize + index}`,
+                          )
+                        }
                       }}
-                    />
+                      onMouseLeave={(event: React.MouseEvent<HTMLElement>) => {
+                        if (!isNavItemActionTarget(event)) {
+                          cancelArchivePrefetch(
+                            `${path}/${currentPage * pageSize + index}`,
+                          )
+                        }
+                      }}
+                      onFocus={(event: React.FocusEvent<HTMLElement>) => {
+                        if (!isNavItemActionTarget(event)) {
+                          prefetchArchive(
+                            `${path}/${currentPage * pageSize + index}`,
+                          )
+                        }
+                      }}
+                      onBlur={(event: React.FocusEvent<HTMLElement>) => {
+                        if (!isNavItemActionTarget(event)) {
+                          cancelArchivePrefetch(
+                            `${path}/${currentPage * pageSize + index}`,
+                          )
+                        }
+                      }}
+                    >
+                      <NavItem
+                        variant='wide'
+                        label={
+                          getSubSectionLabel(subSection, itemSectionDef) ||
+                          `${currentPage * pageSize + index}`
+                        }
+                        expandable={false}
+                        expanded={false}
+                        component={Link}
+                        to={getArchiveRoute(
+                          `${path}/${currentPage * pageSize + index}`,
+                        )}
+                        actions={
+                          editable && (
+                            <IconButton
+                              size='small'
+                              onClick={(
+                                event: React.MouseEvent<HTMLButtonElement>,
+                              ) =>
+                                handleRemove(
+                                  event,
+                                  currentPage * pageSize + index,
+                                )
+                              }
+                              data-testid={`${sectionPath}-${currentPage * pageSize + index}-remove-subsection-button`}
+                            >
+                              <RemoveIcon />
+                            </IconButton>
+                          )
+                        }
+                        sx={{
+                          '& .NavItem-button': {
+                            paddingLeft: 5,
+                          },
+                        }}
+                      />
+                    </Box>
                   ))}
                 {subSections.length > pageSize && (
                   <Pagination

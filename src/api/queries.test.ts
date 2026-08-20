@@ -211,6 +211,25 @@ describe('fetchArchive', () => {
 })
 
 describe('getArchiveOptions', () => {
+  it('can suppress the global loading indicator for prefetches', async () => {
+    const archive = mockArchive()
+    const archiveResponse = addDefinitions({data: {value: 'ready'}})
+    const graph = {
+      entries: {entryId: {archive: archiveResponse}},
+      source: {entries: {entryId: {archive: archiveResponse}}},
+    } as unknown as GraphResponseWithSource
+    const api = {graph: vi.fn().mockResolvedValue(graph)}
+
+    await getArchiveOptions(api as never, 'entryId', 'data', {
+      noLoading: true,
+    }).queryFn!(undefined as never)
+
+    expect(api.graph).toHaveBeenCalledWith(expect.anything(), {
+      noLoading: true,
+    })
+    expect(archive.getValue('data/value')).toBe('ready')
+  })
+
   it('hydrates Archive but caches only a small completion token', async () => {
     const archive = mockArchive()
     const archiveResponse = addDefinitions({data: {value: 'ready'}})

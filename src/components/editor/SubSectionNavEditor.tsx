@@ -1,10 +1,11 @@
 import {Box, IconButton, Skeleton, Tooltip} from '@mui/material'
+import {useQueryClient} from '@tanstack/react-query'
 import {Link, useNavigate, useParams} from '@tanstack/react-router'
 import {atom, useAtom} from 'jotai'
 import {useCallback, useContext, useMemo, useRef, useState} from 'react'
 
 import {ApiContext} from '../../api/ApiContext'
-import {createArchiveRequest, fetchArchive} from '../../api/queries'
+import {createArchiveRequest, getArchiveOptions} from '../../api/queries'
 import useRender from '../../hooks/useRender'
 import {MSectionRequest} from '../../models/graphRequestModels'
 import {MSectionResponse} from '../../models/graphResponseModels'
@@ -14,11 +15,12 @@ import {assert, splice} from '../../utils/utils'
 import {useSchemaDrawer} from '../archive/SchemaDrawerContext'
 import useArchive from '../archive/useArchive'
 import {ArchiveProperty, useArchiveProperty} from '../archive/useArchive'
+import useArchivePrefetch from '../archive/useArchivePrefetch'
 import useSubSectionPath from '../archive/useSubSectionPath'
 import {showArchiveProperty} from '../archive/utils'
 import {LayoutItem} from '../layout/Layout'
 import {AddCircleIcon, RemoveIcon, SchemaIcon} from '../misc/icons'
-import NavItem from '../navigation/NavItem'
+import NavItem, {isNavItemActionTarget} from '../navigation/NavItem'
 import {AbstractProperty, getLabel} from './PropertyEditor'
 import SubsectionList from './SubSectionListEditor'
 
@@ -36,6 +38,7 @@ function SubSectionNavComponent({
   forceExpand?: boolean
 }) {
   const api = useContext(ApiContext)
+  const queryClient = useQueryClient()
   const archive = useArchive()
   const navigate = useNavigate()
   const {appPath, projectId, entryId} = useParams({strict: false})
@@ -66,6 +69,8 @@ function SubSectionNavComponent({
   const expanded = expandedSections.has(sectionPath)
   const [hovered, setHovered] = useState(false)
   const schemaDrawer = useSchemaDrawer()
+  const {cancelArchivePrefetch, prefetchArchive} =
+    useArchivePrefetch(archiveEntryId)
 
   const fetchExpandedSectionData = useCallback(
     async (archivePath: string) => {
@@ -85,7 +90,9 @@ function SubSectionNavComponent({
       }
       pendingSectionRequests.current.add(archivePath)
       try {
-        await fetchArchive(api, archiveEntryId, archivePath)
+        await queryClient.ensureQueryData(
+          getArchiveOptions(api, archiveEntryId, archivePath),
+        )
         // Deep archive updates notify their exact paths. Refresh this parent
         // subsection list so newly hydrated item labels become visible.
         render()
@@ -94,7 +101,7 @@ function SubSectionNavComponent({
       }
       pendingSectionRequests.current.delete(archivePath)
     },
-    [api, archive, archiveEntryId, render],
+    [api, archive, archiveEntryId, queryClient, render],
   )
 
   const handleRemove = useCallback(
@@ -198,14 +205,36 @@ function SubSectionNavComponent({
         setHovered={setHovered}
         property={property}
         handleExpand={handleExpand}
+        cancelArchivePrefetch={cancelArchivePrefetch}
+        prefetchArchive={prefetchArchive}
       />
     )
   }
 
   return (
     <Box
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      onMouseEnter={(event: React.MouseEvent<HTMLElement>) => {
+        setHovered(true)
+        if (value !== undefined && !isNavItemActionTarget(event)) {
+          prefetchArchive(path)
+        }
+      }}
+      onMouseLeave={(event: React.MouseEvent<HTMLElement>) => {
+        setHovered(false)
+        if (value !== undefined && !isNavItemActionTarget(event)) {
+          cancelArchivePrefetch(path)
+        }
+      }}
+      onFocus={(event: React.FocusEvent<HTMLElement>) => {
+        if (value !== undefined && !isNavItemActionTarget(event)) {
+          prefetchArchive(path)
+        }
+      }}
+      onBlur={(event: React.FocusEvent<HTMLElement>) => {
+        if (value !== undefined && !isNavItemActionTarget(event)) {
+          cancelArchivePrefetch(path)
+        }
+      }}
     >
       <NavItem
         disabled={value === undefined}

@@ -633,7 +633,12 @@ export function createArchiveRequest(path?: string): EntryRequest {
  * directly. The full Graph response is used only while committing to Archive;
  * it is deliberately not returned to TanStack Query.
  */
-export async function fetchArchive(api: Api, entryId: string, path?: string) {
+export async function fetchArchive(
+  api: Api,
+  entryId: string,
+  path?: string,
+  options: {noLoading?: boolean} = {},
+) {
   const archive = getArchive(entryId as string, {
     entry_id: entryId as string,
   })
@@ -663,11 +668,14 @@ export async function fetchArchive(api: Api, entryId: string, path?: string) {
 
   let response: GraphResponseWithSource
   try {
-    response = await api.graph({
-      entries: {
-        [entryId]: request as EntryRequest,
+    response = await api.graph(
+      {
+        entries: {
+          [entryId]: request as EntryRequest,
+        },
       },
-    })
+      {noLoading: options.noLoading},
+    )
   } catch (error) {
     if (
       (error as {name?: string})?.name === 'CanceledError' ||
@@ -698,7 +706,12 @@ export async function fetchArchive(api: Api, entryId: string, path?: string) {
   }
 }
 
-export function getArchiveOptions(api: Api, entryId: string, path?: string) {
+export function getArchiveOptions(
+  api: Api,
+  entryId: string,
+  path?: string,
+  options: {noLoading?: boolean} = {},
+) {
   const archivePath = path || ''
   return queryOptions({
     queryKey: queryKeys.archive.detail(entryId, path),
@@ -707,7 +720,7 @@ export function getArchiveOptions(api: Api, entryId: string, path?: string) {
     // the query cache so structural sharing never traverses Graph responses
     // containing resolved, cyclic metainfo definitions.
     queryFn: async () => {
-      await fetchArchive(api, entryId, path)
+      await fetchArchive(api, entryId, path, options)
       return {entryId, path: archivePath}
     },
     gcTime: 5 * 60 * 1000,

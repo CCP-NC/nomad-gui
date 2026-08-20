@@ -214,6 +214,16 @@ export type NavItemProps = {
   container?: boolean
 }
 
+/** Returns true when an interaction originated in the item's action controls. */
+export function isNavItemActionTarget(
+  event: React.SyntheticEvent<HTMLElement>,
+) {
+  return (
+    event.target instanceof HTMLElement &&
+    Boolean(event.target.closest('[data-nav-item-actions]'))
+  )
+}
+
 /**
  * Nav item component to populate the left-hand navigation of a page. It has two
  * controlled states `selected` and `expanded` (`onSelect`, `onToggle`).
@@ -280,6 +290,7 @@ export default function NavItem(props: NavItemProps & SxProps) {
                 alignWithExpandIcons ||
                 actions) && (
                 <Box
+                  data-nav-item-actions
                   sx={(theme: Theme) => ({
                     marginY: -theme.spacing(1),
                     marginRight: theme.spacing(1),
@@ -309,7 +320,7 @@ export default function NavItem(props: NavItemProps & SxProps) {
                 </Box>
               )}
             </NavItemButton>
-            <NavItemActions className={classes.actions}>
+            <NavItemActions className={classes.actions} data-nav-item-actions>
               {actions}
             </NavItemActions>
           </Box>

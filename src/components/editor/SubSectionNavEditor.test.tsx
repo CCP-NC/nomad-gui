@@ -12,6 +12,17 @@ import {addDefinitions, mockArchive} from '../archive/archive.helper'
 import {Layout} from '../layout/Layout'
 import {SubSectionNav} from './SubSectionNavEditor'
 
+const queryClientMocks = vi.hoisted(() => ({
+  ensureQueryData: vi.fn(),
+  getQueryState: vi.fn(() => undefined),
+  prefetchQuery: vi.fn(),
+}))
+
+vi.mock('@tanstack/react-query', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-query')>()),
+  useQueryClient: () => queryClientMocks,
+}))
+
 const navigate = vi.fn()
 vi.mock('@tanstack/react-router', async () => {
   const actual = await vi.importActual('@tanstack/react-router')
@@ -79,6 +90,9 @@ describe('SubSectionNavEditor', async () => {
 
   afterEach(() => {
     vi.restoreAllMocks()
+    queryClientMocks.ensureQueryData.mockReset()
+    queryClientMocks.getQueryState.mockReset().mockReturnValue(undefined)
+    queryClientMocks.prefetchQuery.mockReset()
     navigate.mockClear()
   })
 
@@ -187,9 +201,7 @@ describe('SubSectionNavEditor', async () => {
   it('fetches subsection archive data when expanding', async () => {
     const archive = mockData({repeats: true})
     vi.spyOn(archive, 'hasDataForRequest').mockReturnValue(false)
-    const fetchArchiveSpy = vi
-      .spyOn(queries, 'fetchArchive')
-      .mockResolvedValue({} as never)
+    queryClientMocks.ensureQueryData.mockResolvedValue({})
     const mockApi = {} as Api
 
     await renderWithRouter(
@@ -199,20 +211,17 @@ describe('SubSectionNavEditor', async () => {
     )
     await userEvent.click(screen.getByTestId('ExpandMoreIcon'))
 
-    expect(queries.fetchArchive).toHaveBeenCalledWith(
-      expect.any(Object),
-      'entryId',
-      'test_subsection',
+    expect(queryClientMocks.ensureQueryData).toHaveBeenCalledWith(
+      expect.objectContaining({
+        queryKey: ['archive', 'entryId', 'test_subsection'],
+      }),
     )
-    expect(fetchArchiveSpy).toHaveBeenCalledTimes(1)
+    expect(queryClientMocks.ensureQueryData).toHaveBeenCalledTimes(1)
   })
 
   it('does not fetch subsection archive data when request is already loaded', async () => {
     const archive = mockData({repeats: true})
     vi.spyOn(archive, 'hasRequestBeenMade').mockReturnValue(true)
-    const fetchArchiveSpy = vi
-      .spyOn(queries, 'fetchArchive')
-      .mockResolvedValue({} as never)
     const mockApi = {} as Api
 
     await renderWithRouter(
@@ -222,15 +231,13 @@ describe('SubSectionNavEditor', async () => {
     )
     await userEvent.click(screen.getByTestId('ExpandMoreIcon'))
 
-    expect(fetchArchiveSpy).not.toHaveBeenCalled()
+    expect(queryClientMocks.ensureQueryData).not.toHaveBeenCalled()
   })
 
   it('fetches subsection archive data when only a parent request was completed', async () => {
     const archive = mockData({repeats: true})
     vi.spyOn(archive, 'hasRequestBeenMade').mockReturnValue(false)
-    const fetchArchiveSpy = vi
-      .spyOn(queries, 'fetchArchive')
-      .mockResolvedValue({} as never)
+    queryClientMocks.ensureQueryData.mockResolvedValue({})
     const mockApi = {} as Api
 
     await renderWithRouter(
@@ -240,12 +247,12 @@ describe('SubSectionNavEditor', async () => {
     )
     await userEvent.click(screen.getByTestId('ExpandMoreIcon'))
 
-    expect(fetchArchiveSpy).toHaveBeenCalledWith(
-      expect.any(Object),
-      'entryId',
-      'test_subsection',
+    expect(queryClientMocks.ensureQueryData).toHaveBeenCalledWith(
+      expect.objectContaining({
+        queryKey: ['archive', 'entryId', 'test_subsection'],
+      }),
     )
-    expect(fetchArchiveSpy).toHaveBeenCalledTimes(1)
+    expect(queryClientMocks.ensureQueryData).toHaveBeenCalledTimes(1)
   })
 
   it('renders labels after a shallow repeated-section response is hydrated', async () => {
@@ -263,14 +270,12 @@ describe('SubSectionNavEditor', async () => {
     const archiveResponse = new Promise<void>((resolve) => {
       resolveArchiveResponse = resolve
     })
-    const fetchArchiveSpy = vi
-      .spyOn(queries, 'fetchArchive')
-      .mockImplementation(async (_api, _entryId, path) => {
-        await archiveResponse
-        const request = queries.createArchiveRequest(path)
-        archive.startUpdate(request.archive as MSectionRequest)
-        archive.commitUpdate(hydratedData, {})
-      })
+    queryClientMocks.ensureQueryData.mockImplementation(async () => {
+      await archiveResponse
+      const request = queries.createArchiveRequest('test_subsection')
+      archive.startUpdate(request.archive as MSectionRequest)
+      archive.commitUpdate(hydratedData, {})
+    })
     const mockApi = {} as Api
 
     await renderWithRouter(
@@ -280,7 +285,7 @@ describe('SubSectionNavEditor', async () => {
     )
     await userEvent.click(screen.getByText('Test subsection'))
 
-    expect(fetchArchiveSpy).toHaveBeenCalledTimes(1)
+    expect(queryClientMocks.ensureQueryData).toHaveBeenCalledTimes(1)
     expect(screen.getByRole('link', {name: '0'})).toBeInTheDocument()
     expect(screen.getByRole('link', {name: '1'})).toBeInTheDocument()
 
@@ -296,9 +301,7 @@ describe('SubSectionNavEditor', async () => {
     const archiveResponse = new Promise<void>((resolve) => {
       resolveArchiveResponse = resolve
     })
-    const fetchArchiveSpy = vi
-      .spyOn(queries, 'fetchArchive')
-      .mockReturnValue(archiveResponse)
+    queryClientMocks.ensureQueryData.mockReturnValue(archiveResponse)
     const mockApi = {} as Api
 
     await renderWithRouter(
@@ -311,7 +314,7 @@ describe('SubSectionNavEditor', async () => {
     await userEvent.click(toggle)
     await userEvent.click(toggle)
 
-    expect(fetchArchiveSpy).toHaveBeenCalledTimes(1)
+    expect(queryClientMocks.ensureQueryData).toHaveBeenCalledTimes(1)
     resolveArchiveResponse?.()
   })
 

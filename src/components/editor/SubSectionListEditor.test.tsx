@@ -65,6 +65,8 @@ const defaultProps = {
   handleExpand: vi.fn(),
   editable: false,
   forceExpand: false,
+  cancelArchivePrefetch: vi.fn(),
+  prefetchArchive: vi.fn(),
 }
 
 function setup(props: Partial<typeof defaultProps> & {property: Property}) {
@@ -327,6 +329,18 @@ describe('SubsectionList – hover', () => {
     await user.hover(container)
     await user.unhover(container)
     expect(setHovered).toHaveBeenLastCalledWith(false)
+  })
+
+  it('prefetches the section and subsection on hover', async () => {
+    const property = makeProperty(2)
+    const prefetchArchive = vi.fn()
+    const {user} = setup({property, prefetchArchive})
+
+    await user.hover(screen.getByText('samples'))
+    expect(prefetchArchive).toHaveBeenCalledWith('data/samples')
+
+    await user.hover(screen.getByText('0'))
+    expect(prefetchArchive).toHaveBeenCalledWith('data/samples/0')
   })
 })
 
