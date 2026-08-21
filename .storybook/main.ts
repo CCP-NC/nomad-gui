@@ -2,7 +2,6 @@ import type {StorybookConfig} from '@storybook/react-vite'
 import remarkGfm from 'remark-gfm'
 
 const vitePluginsToRemove = ['@mdx-js/rollup']
-const excludedLibraries = ['material-react-table']
 const config: StorybookConfig = {
   stories: [
     '../docs/**/*.mdx',
@@ -48,19 +47,10 @@ const config: StorybookConfig = {
   },
 
   typescript: {
-    reactDocgen: 'react-docgen-typescript',
-    reactDocgenTypescriptOptions: {
-      shouldRemoveUndefinedFromOptional: true,
-      propFilter: (prop) => {
-        const exclude_prop =
-          prop.declarations?.some((declaration) =>
-            excludedLibraries.some((excludedLib) =>
-              declaration.fileName.includes(excludedLib),
-            ),
-          ) ?? false
-        return !exclude_prop
-      },
-    },
+    // The TypeScript docgen Vite plugin currently assumes the pre-TypeScript
+    // 7 default module shape (`typescript.default.sys`). Use Storybook's
+    // Babel-based parser until that plugin supports TypeScript 7.
+    reactDocgen: 'react-docgen',
   },
 
   docs: {},
