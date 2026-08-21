@@ -61,6 +61,13 @@ export type ReferenceProps = PrimitiveProps<string | undefined> & TextProps
 
 export type DynamicReferenceProps = DynamicTextProps
 
+export type ReferenceDefinitionChoice = {
+  label: string
+  definitionUrl: string
+  createDefinition?: string
+  definitionId?: string
+}
+
 export type GenericReferenceProps<S extends SelectOptions = SelectOptions> =
   ReferenceProps & {
     /**
@@ -101,12 +108,8 @@ export type GenericReferenceProps<S extends SelectOptions = SelectOptions> =
       definitionId?: string
       currentProjectId?: string
       archivePath?: string
-      definitionChoices?: {
-        label: string
-        definitionUrl: string
-        createDefinition?: string
-        definitionId?: string
-      }[]
+      definitionChoices?: ReferenceDefinitionChoice[]
+      getDefinitionChoices?: () => ReferenceDefinitionChoice[] | undefined
     }
   }
 
@@ -156,12 +159,7 @@ function CreateReferenceDialog({
     overwrite?: boolean
   }) => Promise<void>
   currentProjectId?: string
-  definitionChoices?: {
-    label: string
-    definitionUrl: string
-    createDefinition?: string
-    definitionId?: string
-  }[]
+  definitionChoices?: ReferenceDefinitionChoice[]
 }) {
   const api = useApi()
   const [name, setName] = useState('')
@@ -465,6 +463,9 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
   const [textValue, setTextValue] = useLocalState(value)
   const [loading, setLoading] = useState(false)
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
+  const [definitionChoices, setDefinitionChoices] = useState<
+    ReferenceDefinitionChoice[] | undefined
+  >(undefined)
   const [selectDialogOpen, setSelectDialogOpen] = useState(false)
   const [previewOpen, setPreviewOpen] = useState(false)
   const [resolvedProperty, setResolvedProperty] = useState<
@@ -699,6 +700,16 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
     onChange?.(relativeReference)
   }
 
+  const handleOpenCreateDialog = () => {
+    const choices =
+      createTarget?.definitionChoices ?? createTarget?.getDefinitionChoices?.()
+    if (createTarget?.getDefinitionChoices && !choices?.length) {
+      return
+    }
+    setDefinitionChoices(choices)
+    setCreateDialogOpen(true)
+  }
+
   // The resolved value of a quantity reference is previewed in the drawer.
   // Quantity definitions may carry specific schema URIs in m_def (e.g. `runschema.calculation.Dos.energies@...`)
   // so we check m_type === 'quantity' alongside the generic quantityMDef constant.
@@ -749,6 +760,7 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
           onCreate={handleCreateReference}
           currentProjectId={createTarget?.currentProjectId}
           definitionChoices={
+            definitionChoices ||
             createTarget?.definitionChoices ||
             (createTarget?.definitionUrl
               ? [
@@ -804,10 +816,7 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
               )}
               {canCreateReference && (
                 <Tooltip title='Create and assign a new reference'>
-                  <IconButton
-                    size='small'
-                    onClick={() => setCreateDialogOpen(true)}
-                  >
+                  <IconButton size='small' onClick={handleOpenCreateDialog}>
                     <AddCircleIcon />
                   </IconButton>
                 </Tooltip>

@@ -20,21 +20,13 @@ export const Route = createFileRoute(
   validateSearch: (search) => {
     return search as EntrySearch
   },
-  loader: async ({context, params}) => {
+  loader: ({context, params}) => {
     const routerContext = context as RouterContext
-    try {
-      return await routerContext.queryClient.ensureQueryData(
+    void routerContext.queryClient
+      .prefetchQuery(
         getArchiveOptions(routerContext.api, params.entryId, params._splat!),
       )
-    } catch (error) {
-      if (
-        (error as {name?: string})?.name === 'CanceledError' ||
-        (error as {code?: string})?.code === 'ERR_CANCELED' ||
-        (error as {message?: string})?.message === 'Request aborted'
-      ) {
-        return undefined
-      }
-      throw error
-    }
+      .catch(() => undefined)
+    return null
   },
 })

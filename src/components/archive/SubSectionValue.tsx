@@ -1,6 +1,6 @@
 import {Box, Divider, IconButton, Tooltip, Typography} from '@mui/material'
 import {isNil} from 'lodash-es'
-import {useEffect} from 'react'
+import {memo, useEffect, useMemo, useState} from 'react'
 
 import {getOptions} from '../../legacy/utils'
 import {MSectionResponse} from '../../models/graphResponseModels'
@@ -22,6 +22,57 @@ import PlotSectionFigure from '../plot/PlotSectionFigure'
 import {useSchemaDrawer} from './SchemaDrawerContext'
 import SectionProvider from './SectionProvider'
 
+const initialQuantityCount = 8
+const quantityBatchSize = 8
+
+function useProgressiveQuantityCount(total: number, resetKey?: unknown) {
+  const [state, setState] = useState(() => ({
+    key: resetKey,
+    count: Math.min(initialQuantityCount, total),
+  }))
+
+  let count = state.count
+  if (state.key !== resetKey) {
+    count = Math.min(initialQuantityCount, total)
+    setState({key: resetKey, count})
+  }
+
+  useEffect(() => {
+    if (count >= total) return
+
+    let cancelled = false
+    const schedule =
+      typeof window !== 'undefined' && window.requestAnimationFrame
+        ? (callback: FrameRequestCallback) =>
+            window.requestAnimationFrame(callback)
+        : (callback: FrameRequestCallback) =>
+            window.setTimeout(() => callback(performance.now()), 0)
+    const cancel =
+      typeof window !== 'undefined' && window.cancelAnimationFrame
+        ? (handle: number) => window.cancelAnimationFrame(handle)
+        : (handle: number) => window.clearTimeout(handle)
+
+    const handle = schedule(() => {
+      if (cancelled) return
+      setState((prev) =>
+        prev.key === resetKey
+          ? {
+              key: resetKey,
+              count: Math.min(prev.count + quantityBatchSize, total),
+            }
+          : prev,
+      )
+    })
+
+    return () => {
+      cancelled = true
+      cancel(handle)
+    }
+  }, [count, total, resetKey])
+
+  return Math.min(count, total)
+}
+
 type SubSectionProps = {
   definition: SubSectionDefinition
   editable?: boolean
@@ -29,7 +80,7 @@ type SubSectionProps = {
   technicalView?: boolean
 }
 
-function SubSection({
+const SubSection = memo(function SubSection({
   definition,
   editable = false,
   disableUnavailable = true,
@@ -47,20 +98,17 @@ function SubSection({
       }}
     />
   )
-}
+})
 
 type QuantityProps = {
   definition: QuantityDefinition
   editable?: boolean
-  disableUnavailable?: boolean
-  divider?: React.ReactNode
   technicalView?: boolean
 }
 
-function Quantity({
+const Quantity = memo(function Quantity({
   definition,
   editable = false,
-  divider = null,
   technicalView = false,
 }: QuantityProps) {
   const schemaDrawer = useSchemaDrawer()
@@ -73,7 +121,7 @@ function Quantity({
 
   return (
     <>
-      {divider}
+      <Divider sx={{mt: 0.5, mb: 0.5}} />
       <Box
         sx={{
           display: 'flex',
@@ -99,7 +147,7 @@ function Quantity({
       </Box>
     </>
   )
-}
+})
 
 export type SectionProps = {
   /**
@@ -167,7 +215,7 @@ export default function SubSectionValue({
 
   // Get all property definitions that should be visible based the definitions and
   // annotations. Also resolves whether the quantity should be editable.
-  const allVisibleProperties = (() => {
+  const allVisibleProperties = useMemo(() => {
     if (missingSection || !definition) return []
     const properties = definition?.m_annotations?.eln?.[0]?.properties
     const display = definition?.m_annotations?.display?.[0]
@@ -246,11 +294,11 @@ export default function SubSectionValue({
             (properties?.editable ? editableList.includes(property.name) : true)
           : writable && editable,
     }))
-  })()
+  }, [definition, editable, missingSection, writable])
 
   // Get all quantities that should be shown based on the presence of data and the
   // editability.
-  const visibleQuantities = (() => {
+  const visibleQuantities = useMemo(() => {
     if (missingSection) return []
     let quantities = allVisibleProperties.filter(
       (quantity) =>
@@ -264,11 +312,24 @@ export default function SubSectionValue({
       )
     }
     return quantities
-  })()
+  }, [
+    allVisibleProperties,
+    disableUnavailable,
+    editable,
+    missingSection,
+    path,
+    value,
+    writable,
+  ])
+  const renderedQuantityCount = useProgressiveQuantityCount(
+    visibleQuantities.length,
+    path,
+  )
+  const renderedQuantities = visibleQuantities.slice(0, renderedQuantityCount)
 
   // Get all subsections that should be shown based on the presence of data and the
   // editability.
-  const visibleSubSections = (() => {
+  const visibleSubSections = useMemo(() => {
     if (missingSection) return []
     let subSections = allVisibleProperties.filter(
       (subSection) => subSection.definition.m_type === 'sub_section',
@@ -289,7 +350,15 @@ export default function SubSectionValue({
       })
     }
     return subSections
-  })()
+  }, [
+    allVisibleProperties,
+    disableUnavailable,
+    editable,
+    missingSection,
+    path,
+    value,
+    writable,
+  ])
 
   return (
     <Box sx={{display: 'flex', flexDirection: 'column', gap: 2}}>
@@ -322,14 +391,13 @@ export default function SubSectionValue({
                 }}
               >
                 <SectionProvider path={path}>
-                  {visibleQuantities.map((quantity) => (
+                  {renderedQuantities.map((quantity) => (
                     <Box key={quantity.definition.name}>
                       <ErrorBoundary>
                         <Quantity
                           definition={quantity.definition as QuantityDefinition}
                           editable={quantity.editable}
                           technicalView={technicalView}
-                          divider={<Divider sx={{mt: 0.5, mb: 0.5}} />}
                         />
                       </ErrorBoundary>
                     </Box>

@@ -38,13 +38,12 @@ export default function useArchivePrefetch(entryId?: string) {
 
       const timer = setTimeout(() => {
         timers.current.delete(path)
-        void queryClient
-          .prefetchQuery(
-            getArchiveOptions(api, entryId, path, {noLoading: true}),
-          )
-          .catch(() => {
-            // Prefetch failures are reported when the user navigates.
-          })
+        const promise = queryClient.prefetchQuery(
+          getArchiveOptions(api, entryId, path, {noLoading: true}),
+        )
+        promise?.catch?.(() => {
+          // Prefetch failures are reported when the user navigates.
+        })
       }, ARCHIVE_PREFETCH_DELAY)
       timers.current.set(path, timer)
     },

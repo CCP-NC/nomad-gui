@@ -468,6 +468,50 @@ describe('Reference', () => {
     expect(handleError).toHaveBeenLastCalledWith(undefined)
   })
 
+  it('loads lazy definition choices when creating a reference', async () => {
+    const getDefinitionChoices = vi.fn().mockReturnValue([
+      {
+        label: 'Base',
+        definitionUrl: '/packages/0/section_definitions/0',
+        createDefinition: 'nomad.datamodel.data.ArchiveSection',
+      },
+      {
+        label: 'Subtype',
+        definitionUrl: '/packages/0/section_definitions/1',
+        createDefinition:
+          'nomad_json_parser.schema_packages.jsonimport.JsonMapper',
+        definitionId: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      },
+    ])
+    const api = {
+      get: vi.fn().mockResolvedValue([]),
+    } as unknown as Api
+
+    renderReference(
+      <Reference
+        editable
+        initialPath={initialPath}
+        selectOptions={{entity: 'section'}}
+        createTarget={{
+          definitionUrl: '/packages/0/section_definitions/0',
+          getDefinitionChoices,
+        }}
+      />,
+      api,
+    )
+
+    expect(getDefinitionChoices).not.toHaveBeenCalled()
+    fireEvent.click(
+      screen.getByRole('button', {name: 'Create and assign a new reference'}),
+    )
+    await screen.findByRole('dialog', {name: /Create new reference/})
+
+    expect(getDefinitionChoices).toHaveBeenCalledTimes(1)
+    expect(
+      screen.getByRole('combobox', {name: 'Inheriting classes'}),
+    ).toBeInTheDocument()
+  })
+
   it('creates a new reference in the selected target upload', async () => {
     const handleChange = vi.fn()
     const api = {

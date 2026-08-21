@@ -44,10 +44,31 @@ vi.mock('../userStorage/useUserStorageRecent', () => ({
   }),
 }))
 
+const mockNavigate = vi.fn()
+const mockBuildLocation = vi.fn(
+  ({to, params}: {to: string; params?: Record<string, string>}) => {
+    let href = to
+    if (params) {
+      Object.entries(params).forEach(([key, value]) => {
+        href = href.replace(`$${key}`, value)
+      })
+    }
+    return {href}
+  },
+)
+
+vi.mock('@tanstack/react-router', () => ({
+  useRouter: () => ({
+    navigate: mockNavigate,
+    buildLocation: mockBuildLocation,
+  }),
+}))
+
+const mockShowSnackbar = vi.fn()
 const mockShowError = vi.fn()
 vi.mock('../snackbar/useSnackbar', () => ({
   useSnackbar: () => ({
-    showSnackbar: vi.fn(),
+    showSnackbar: mockShowSnackbar,
     showError: mockShowError,
   }),
 }))
@@ -138,5 +159,52 @@ describe('RunActionDialog', () => {
 
     await user.click(screen.getByRole('button', {name: /cancel/i}))
     expect(onClose).toHaveBeenCalled()
+  })
+
+  it('shows success snackbar with action link and closes on success', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    mockShowSnackbar.mockClear()
+    mockNavigate.mockClear()
+
+    render(
+      <RunActionDialog
+        open={true}
+        onClose={onClose}
+        initialActionId='test.action'
+      />,
+    )
+
+    await waitFor(() =>
+      expect(screen.getByTestId('action-form')).toBeInTheDocument(),
+    )
+
+    // Call the onSuccess callback passed to ActionForm
+    const actionFormProps = mockActionForm.mock.calls[0][0] as {
+      onSuccess: (result: {action_instance_id: string}) => void
+    }
+    actionFormProps.onSuccess({action_instance_id: 'instance-456'})
+
+    expect(onClose).toHaveBeenCalled()
+    expect(mockShowSnackbar).toHaveBeenCalledTimes(1)
+
+    const [snackbarContent, snackbarOptions] = mockShowSnackbar.mock.calls[0]
+    expect(snackbarOptions).toEqual({
+      variant: 'success',
+      duration: 9000,
+    })
+
+    // Render the snackbar content in a standalone container without RouterProvider (matching SnackBar placement)
+    const {container} = render(<div>{snackbarContent}</div>)
+    const link = screen.getByRole('link', {name: 'View action'})
+    expect(link).toBeInTheDocument()
+    expect(link).toHaveAttribute('href', '/actions/instance-456')
+
+    // Clicking the link triggers router.navigate
+    await user.click(link)
+    expect(mockNavigate).toHaveBeenCalledWith({
+      to: '/actions/$instanceId',
+      params: {instanceId: 'instance-456'},
+    })
   })
 })

@@ -10,7 +10,7 @@ import {
   Grid,
   Link,
 } from '@mui/material'
-import {Link as RouterLink} from '@tanstack/react-router'
+import {useRouter} from '@tanstack/react-router'
 import {useEffect, useState} from 'react'
 
 import {ActionSchema, useActionSchemas} from '../../hooks/useActions'
@@ -46,6 +46,7 @@ export default function RunActionDialog({
   initialActionInstanceId,
   uploadId,
 }: RunActionDialogProps) {
+  const router = useRouter()
   const actionFormId = 'create-action-form'
   const {data: schemas} = useActionSchemas()
   const {showSnackbar, showError} = useSnackbar()
@@ -107,14 +108,24 @@ export default function RunActionDialog({
         lastVisited: new Date(),
       })
     }
+    const actionUrl = router.buildLocation({
+      to: '/actions/$instanceId',
+      params: {instanceId: result.action_instance_id},
+    }).href
     showSnackbar(
       <>
         Action created.{' '}
         <Link
-          component={RouterLink}
-          to={`/actions/${result.action_instance_id}`}
+          href={actionUrl}
           underline='always'
           color='inherit'
+          onClick={(event: React.MouseEvent) => {
+            event.preventDefault()
+            void router.navigate({
+              to: '/actions/$instanceId',
+              params: {instanceId: result.action_instance_id},
+            })
+          }}
         >
           View action
         </Link>

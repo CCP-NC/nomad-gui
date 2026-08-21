@@ -15,7 +15,7 @@ import {SubSectionNav} from './SubSectionNavEditor'
 const queryClientMocks = vi.hoisted(() => ({
   ensureQueryData: vi.fn(),
   getQueryState: vi.fn(() => undefined),
-  prefetchQuery: vi.fn(),
+  prefetchQuery: vi.fn().mockResolvedValue(undefined),
 }))
 
 vi.mock('@tanstack/react-query', async (importOriginal) => ({

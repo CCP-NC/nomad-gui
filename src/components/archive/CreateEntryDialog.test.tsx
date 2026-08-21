@@ -1,6 +1,6 @@
 import {render, screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import {ReactNode} from 'react'
+import {ReactNode, useState} from 'react'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
 import type {EntrySchema} from '../../hooks/useEntrySchemas'
@@ -184,14 +184,21 @@ const user = userEvent.setup()
 
 const renderDialog = (props?: Partial<{projectId: string; path: string}>) => {
   const onClose = vi.fn()
-  const utils = render(
-    <CreateEntryDialog
-      open={true}
-      onClose={onClose}
-      projectId={props?.projectId ?? 'proj-1'}
-      path={props?.path}
-    />,
-  )
+  const ControlledDialog = () => {
+    const [open, setOpen] = useState(true)
+    return (
+      <CreateEntryDialog
+        open={open}
+        onClose={() => {
+          onClose()
+          setOpen(false)
+        }}
+        projectId={props?.projectId ?? 'proj-1'}
+        path={props?.path}
+      />
+    )
+  }
+  const utils = render(<ControlledDialog />)
   return {...utils, onClose}
 }
 

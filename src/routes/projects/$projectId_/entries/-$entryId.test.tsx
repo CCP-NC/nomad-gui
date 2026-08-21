@@ -26,12 +26,12 @@ afterEach(() => {
 })
 
 describe('project entry route', () => {
-  it('prefetches entry data before committing navigation without using a throwing loader query', async () => {
+  it('prefetches entry data before the route settles', async () => {
     const prefetchQuery = vi.fn().mockResolvedValue(undefined)
     const loader = Route.options.loader as (context: {
       context: unknown
       params: {entryId: string}
-    }) => Promise<unknown>
+    }) => unknown
     const context = {api: {}, queryClient: {prefetchQuery}}
 
     vi.mocked(isServerLayoutModeEnabled).mockReturnValue(false)
@@ -42,7 +42,6 @@ describe('project entry route', () => {
         params: {entryId: 'entry-id'},
       }),
     ).resolves.toBeNull()
-
     expect(prefetchQuery).toHaveBeenCalledWith(
       vi.mocked(getEntryOptions).mock.results[0]?.value,
     )

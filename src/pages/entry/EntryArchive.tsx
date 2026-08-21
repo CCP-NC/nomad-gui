@@ -176,12 +176,8 @@ function EntryArchiveInner() {
     navigate({to: `../${parentPath}`})
   }, [navigate, archivePath])
 
-  // Keep the existing archive markup indentation stable; this route is a
-  // frequently reviewed, large JSX surface and the wrapper is the only change.
-  // prettier-ignore
   return (
-    <PageTransition key={archivePath}>
-      <PageContent>
+    <PageContent>
         <ErrorBoundary>
           <PageActions
           icon={<ArchiveIcon color='primary' />}
@@ -358,7 +354,6 @@ function EntryArchiveInner() {
         </Dialog>
         </ErrorBoundary>
       </PageContent>
-    </PageTransition>
   )
 }
 

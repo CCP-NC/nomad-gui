@@ -106,6 +106,7 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
   const [selectedEntrySchema, setSelectedEntrySchema] = useState<EntrySchema>()
   const [filename, setFilename] = useState('')
   const [filenameError, setFilenameError] = useState('')
+  const [pendingNavigation, setPendingNavigation] = useState<string>()
   const {showError} = useSnackbar()
   const [activeStep, setActiveStep] = useState(0)
   const nSteps = 2
@@ -150,6 +151,15 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
       onClose()
     }
   }, [isPending, onClose])
+
+  const handleExited = useCallback(() => {
+    resetForm()
+    if (pendingNavigation) {
+      const destination = pendingNavigation
+      setPendingNavigation(undefined)
+      navigate({to: destination})
+    }
+  }, [navigate, pendingNavigation, resetForm])
 
   const handleBack = () => {
     setActiveStep((step) => step - 1)
@@ -214,8 +224,10 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
           path: '',
           lastVisited: new Date(),
         })
+        setPendingNavigation(
+          `/projects/${projectId}/entries/${entryId}/archive/data`,
+        )
         handleClose()
-        navigate({to: `/projects/${projectId}/entries/${entryId}/archive/data`})
       } catch (error: unknown) {
         const message = error instanceof Error ? error.message : String(error)
         if (message.includes('already exists')) {
@@ -257,7 +269,7 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
       fullWidth={true}
       maxWidth='md'
       onClose={handleClose}
-      slotProps={{transition: {onExited: resetForm}}}
+      slotProps={{transition: {onExited: handleExited}}}
     >
       <ConfirmDialogTitle
         title='Create a new entry from schema'

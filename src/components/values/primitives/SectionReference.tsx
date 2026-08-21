@@ -42,10 +42,6 @@ export default function SectionReference({
   const hasUsableResolvedDefinition =
     !!resolvedDefinition?.name && resolvedDefinition.m_def !== sectionMDef
 
-  const definitionChoices = hasUsableResolvedDefinition
-    ? getChoiceDefinitions(resolvedDefinition, getInheritingSections)
-    : undefined
-
   const sectionQualifiedName =
     (resolvedDefinition?.m_raw?.qualified_name as string | undefined) ||
     (resolvedDefinition?.m_raw?.qualifiedName as string | undefined) ||
@@ -67,28 +63,20 @@ export default function SectionReference({
   const baseUrl = ENV.API_URL?.replace(/\/+$/, '')
   const initialPath = `${baseUrl}/uploads/${archive?.entry?.upload_id}/archive/${archive?.entry?.entry_id}`
 
-  const createDefinition =
-    definitionChoices?.[0]?.createDefinition || sectionDefinition
-  const canCreateReference = Boolean(
-    createDefinition && definitionChoices?.length,
-  )
-
   return (
     <Reference
       {...referenceProps}
       selectOptions={selectOptions}
       initialPath={initialPath}
       createTarget={
-        canCreateReference
+        hasUsableResolvedDefinition
           ? {
-              definitionUrl: createDefinition as string,
-              createDefinition: createDefinition as string,
-              definitionId: resolvedDefinition
-                ? getSectionDefinitionId(resolvedDefinition)
-                : undefined,
+              definitionUrl: resolvedDefinition.m_def as string,
+              definitionId: getSectionDefinitionId(resolvedDefinition),
               currentProjectId: archive?.entry?.upload_id,
               archivePath: 'data',
-              definitionChoices,
+              getDefinitionChoices: () =>
+                getChoiceDefinitions(resolvedDefinition, getInheritingSections),
             }
           : undefined
       }
