@@ -159,4 +159,35 @@ describe('ControlledDataTable row clicks', () => {
 
     expect(onRowClick).not.toHaveBeenCalled()
   })
+
+  it('reports row hover and focus lifecycle events', () => {
+    const onRowHover = vi.fn()
+    const onRowHoverEnd = vi.fn()
+    const onRowFocus = vi.fn()
+    const onRowBlur = vi.fn()
+
+    render(
+      <ControlledDataTable<Row>
+        columns={columns}
+        data={rows(1)}
+        pagination={{page: 1, page_size: 10, total: 1}}
+        paginationType='none'
+        onRowHover={onRowHover}
+        onRowHoverEnd={onRowHoverEnd}
+        onRowFocus={onRowFocus}
+        onRowBlur={onRowBlur}
+      />,
+    )
+
+    const row = screen.getByRole('row', {name: 'row-0'})
+    fireEvent.mouseEnter(row)
+    fireEvent.mouseLeave(row)
+    fireEvent.focus(row)
+    fireEvent.blur(row)
+
+    expect(onRowHover).toHaveBeenCalledWith({id: 'row-0'})
+    expect(onRowHoverEnd).toHaveBeenCalledWith({id: 'row-0'})
+    expect(onRowFocus).toHaveBeenCalledWith({id: 'row-0'})
+    expect(onRowBlur).toHaveBeenCalledWith({id: 'row-0'})
+  })
 })

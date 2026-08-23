@@ -214,7 +214,11 @@ export function getEntryOptions(api: Api, entryId: string) {
   })
 }
 
-export function getEntryWithServerLayoutOptions(api: Api, entryId: string) {
+export function getEntryWithServerLayoutOptions(
+  api: Api,
+  entryId: string,
+  options: {noLoading?: boolean} = {},
+) {
   return queryOptions({
     queryKey: queryKeys.entryServerLayout(entryId),
     staleTime: shortStaleTime,
@@ -222,41 +226,44 @@ export function getEntryWithServerLayoutOptions(api: Api, entryId: string) {
     // recursive structural sharing can therefore stall while comparing refetches.
     structuralSharing: false,
     queryFn: async (): Promise<ServerLayoutQueryData> => {
-      const graph = await api.graph({
-        entries: {
-          [entryId]: {
-            entry_id: '*',
-            upload_id: '*',
-            parser_name: '*',
-            mainfile_path: '*',
-            mainfile_key: '*',
-            entry_create_time: '*',
-            complete_time: '*',
-            metadata: {
-              entry_type: '*',
-              entry_name: '*',
-              entry_references: '*',
-              section_defs: '*',
-              last_processing_time: '*',
-              nomad_version: '*',
-              published: '*',
-              with_embargo: '*',
-              main_author: '*',
-              coauthors: '*',
-              reviewers: '*',
-              coauthor_groups: '*',
-              reviewer_groups: '*',
-              writers: '*',
-              writer_groups: '*',
-              viewers: '*',
-              viewer_groups: '*',
+      const graph = await api.graph(
+        {
+          entries: {
+            [entryId]: {
+              entry_id: '*',
+              upload_id: '*',
+              parser_name: '*',
+              mainfile_path: '*',
+              mainfile_key: '*',
+              entry_create_time: '*',
+              complete_time: '*',
+              metadata: {
+                entry_type: '*',
+                entry_name: '*',
+                entry_references: '*',
+                section_defs: '*',
+                last_processing_time: '*',
+                nomad_version: '*',
+                published: '*',
+                with_embargo: '*',
+                main_author: '*',
+                coauthors: '*',
+                reviewers: '*',
+                coauthor_groups: '*',
+                reviewer_groups: '*',
+                writers: '*',
+                writer_groups: '*',
+                viewers: '*',
+                viewer_groups: '*',
+              },
+              default_layout_id: '*',
+              matching_layouts: '*',
+              archive: createAutoLayoutArchiveRequest(),
             },
-            default_layout_id: '*',
-            matching_layouts: '*',
-            archive: createAutoLayoutArchiveRequest(),
           },
-        },
-      } satisfies GraphRequest)
+        } satisfies GraphRequest,
+        {noLoading: options.noLoading},
+      )
       const entryResponse = graph.entries?.[entryId]
       if (!entryResponse || typeof entryResponse !== 'object') {
         throw new Error(`No graph response found for entry ${entryId}.`)

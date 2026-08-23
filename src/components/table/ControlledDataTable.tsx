@@ -95,6 +95,14 @@ export type TableProps<TData extends BaseTableData> = {
   pagePaginationMode?: 'legacy' | 'mrt'
   /** Called when a row is clicked. */
   onRowClick?: (data: TData) => void
+  /** Called when the pointer enters a row. */
+  onRowHover?: (data: TData) => void
+  /** Called when the pointer leaves a row. */
+  onRowHoverEnd?: (data: TData) => void
+  /** Called when a row receives keyboard focus. */
+  onRowFocus?: (data: TData) => void
+  /** Called when keyboard focus leaves a row. */
+  onRowBlur?: (data: TData) => void
   /**
    * Returns a TanStack Router navigation target for a row. When set, rows act
    * as links: plain click navigates within the SPA while ctrl/cmd/shift+click
@@ -191,6 +199,10 @@ const ArrayCellRenderer = ({value}: {value: unknown}) => {
 export default function ControlledDataTable<TData extends Record<string, any>>({
   columns,
   data,
+  onRowHover,
+  onRowHoverEnd,
+  onRowFocus,
+  onRowBlur,
   rowContextMenuItems,
   rowActions,
   onRowClick,
@@ -723,6 +735,25 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
       const link = !disabled ? getRowLink?.(row.original) : undefined
       const navHandlers = link ? buildRowNavigation(link) : undefined
       const clickable = !disabled && (link || onRowClick)
+      const hoverHandler =
+        onRowHover && !disabled ? () => onRowHover(row.original) : undefined
+      const hoverEndHandler =
+        onRowHoverEnd && !disabled
+          ? () => onRowHoverEnd(row.original)
+          : undefined
+      const focusHandler =
+        onRowFocus && !disabled ? () => onRowFocus(row.original) : undefined
+      const blurHandler =
+        onRowBlur && !disabled
+          ? (event: React.FocusEvent<HTMLTableRowElement>) => {
+              if (
+                !event.relatedTarget ||
+                !event.currentTarget.contains(event.relatedTarget)
+              ) {
+                onRowBlur(row.original)
+              }
+            }
+          : undefined
       const onRowClickKeyDown =
         onRowClick && !disabled
           ? (event: React.KeyboardEvent) => {
@@ -747,6 +778,10 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
               }
             : {})),
         onKeyDown: navHandlers?.onKeyDown ?? onRowClickKeyDown,
+        onMouseEnter: hoverHandler,
+        onMouseLeave: hoverEndHandler,
+        onFocus: focusHandler,
+        onBlur: blurHandler,
         ...(clickable
           ? {
               tabIndex: 0,

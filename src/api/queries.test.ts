@@ -61,6 +61,23 @@ describe('getEntryWithServerLayoutOptions', () => {
     expect(query.structuralSharing).toBe(false)
   })
 
+  it('can suppress the global loading indicator for prefetches', async () => {
+    const api = {
+      graph: vi.fn().mockResolvedValue({
+        entries: {entryId: {metadata: {}}},
+        source: {},
+      }),
+    }
+
+    await getEntryWithServerLayoutOptions(api as never, 'entryId', {
+      noLoading: true,
+    }).queryFn!(undefined as never)
+
+    expect(api.graph).toHaveBeenCalledWith(expect.anything(), {
+      noLoading: true,
+    })
+  })
+
   it('uses one graph request and asks for compiled layouts without layout context overfetch', async () => {
     const api = {
       graph: vi.fn().mockResolvedValue({

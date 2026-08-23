@@ -27,10 +27,19 @@ vi.mock('react-dropzone', () => ({
 const mockMutateFileUpload = vi.fn()
 const mockMutateCreateNewFolder = vi.fn()
 const mockLocationAssign = vi.fn()
+const mockPrefetchEntry = vi.fn()
+const mockCancelEntryPrefetch = vi.fn()
 
 vi.mock('../../api/mutations', () => ({
   useFileUpload: () => ({mutateAsync: mockMutateFileUpload}),
   useCreateNewFolder: () => ({mutateAsync: mockMutateCreateNewFolder}),
+}))
+
+vi.mock('../../hooks/useEntryServerLayoutPrefetch', () => ({
+  default: () => ({
+    cancelEntryPrefetch: mockCancelEntryPrefetch,
+    prefetchEntry: mockPrefetchEntry,
+  }),
 }))
 
 vi.mock('./ProjectFilesDeleteDialog', () => ({default: () => null}))
@@ -365,5 +374,16 @@ describe('ProjectFilesTable – entry navigation', () => {
     expect(
       screen.getByRole('link', {name: 'open entry overview'}),
     ).toHaveAttribute('href', '/projects/test-project/entries/entry-id')
+  })
+
+  it('prefetches the entry overview when the entry chip receives intent', async () => {
+    await renderWithRouter(<ProjectFilesTable {...defaultProps} data={data} />)
+
+    const entryChip = screen.getByRole('link', {name: 'open entry overview'})
+    fireEvent.mouseEnter(entryChip)
+    fireEvent.focus(entryChip)
+
+    expect(mockPrefetchEntry).toHaveBeenNthCalledWith(1, 'entry-id')
+    expect(mockPrefetchEntry).toHaveBeenNthCalledWith(2, 'entry-id')
   })
 })

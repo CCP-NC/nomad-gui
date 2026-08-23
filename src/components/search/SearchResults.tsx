@@ -10,6 +10,7 @@ import {isEmpty} from 'lodash'
 import {MRT_Cell, MRT_Row} from 'material-react-table'
 import React, {useCallback, useEffect, useMemo, useState} from 'react'
 
+import useEntryServerLayoutPrefetch from '../../hooks/useEntryServerLayoutPrefetch'
 import EntryDownloadButton from '../../legacy/components/entry/EntryDownloadButton'
 import {filterOptions} from '../../legacy/utils'
 import {Column} from '../../models/configModels'
@@ -106,6 +107,7 @@ export const SearchResults = React.memo<SearchResultsProps>(
     const {columns, rows, useResults, useApiQuery, useSearchError} =
       useSearchContext() as SearchContextType
     const {data, pagination, setPagination, loading = false} = useResults()
+    const {cancelEntryPrefetch, prefetchEntry} = useEntryServerLayoutPrefetch()
     const apiQuery = useApiQuery()
     const searchError = useSearchError()
     const [selected, setSelected] = useState<Set<string> | 'all'>(new Set())
@@ -340,6 +342,10 @@ export const SearchResults = React.memo<SearchResultsProps>(
           paginationAPIType='cursor'
           getRowLink={getRowLink}
           getRowLinkLabel={(row) => `Open entry ${row.entry_id}`}
+          onRowHover={(row) => prefetchEntry(row.entry_id as string)}
+          onRowHoverEnd={(row) => cancelEntryPrefetch(row.entry_id as string)}
+          onRowFocus={(row) => prefetchEntry(row.entry_id as string)}
+          onRowBlur={(row) => cancelEntryPrefetch(row.entry_id as string)}
           getRowId={(row) => row.entry_id as string}
           entityLabel={title || 'result'}
           stackedToolbarContent={false}

@@ -36,6 +36,7 @@ import RoutingTable from '../../components/table/RoutingTable'
 import DropZone from '../../components/upload/DropZone'
 import UploadDialog from '../../components/upload/UploadDialog'
 import {isOverwriteConflictError} from '../../components/upload/uploadErrors'
+import useEntryServerLayoutPrefetch from '../../hooks/useEntryServerLayoutPrefetch'
 import {DirectoryResponse, FileResponse} from '../../models/graphResponseModels'
 import {ENV} from '../../utils/env'
 import {getParentFolderPath} from '../../utils/filePaths'
@@ -108,6 +109,7 @@ export default function ProjectFilesTable({
       ? `/projects/${projectId}/files/${getParentFolderPath(path)}`
       : undefined
   const {isPage, entity, navigateToEntry} = useSelect()
+  const {prefetchEntry} = useEntryServerLayoutPrefetch()
   const encodedPath = encodeURIPath(path)
   const [batchProgress, setBatchProgress] = useState<number | null>(null)
   const [dirProgress, setDirProgress] = useState<number | null>(null)
@@ -294,6 +296,12 @@ export default function ProjectFilesTable({
                   component={Link}
                   to={`/projects/${projectId}/entries/${cell.row.original.entry.entry_id}`}
                   color='primary'
+                  onMouseEnter={() =>
+                    prefetchEntry(cell.row.original.entry?.entry_id)
+                  }
+                  onFocus={() =>
+                    prefetchEntry(cell.row.original.entry?.entry_id)
+                  }
                   label={
                     <Box
                       sx={{
@@ -328,7 +336,7 @@ export default function ProjectFilesTable({
         Cell: ({cell}) => approxInteger(cell.getValue<number>()),
       },
     ],
-    [],
+    [prefetchEntry, projectId],
   )
 
   const rowContextMenuItems = useCallback(
