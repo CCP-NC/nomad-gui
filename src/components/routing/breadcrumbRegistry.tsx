@@ -4,6 +4,7 @@ import {ReactNode} from 'react'
 import {parseSectionPath} from '../archive/utils'
 import {HomeIcon} from '../misc/icons'
 import {Logo} from '../theme/Theme'
+import ProjectBreadcrumbLabel from './ProjectBreadcrumbLabel'
 
 export type BreadcrumbItem = {
   path: string
@@ -83,12 +84,16 @@ export function resolveBreadcrumbs(
       break
     }
 
-    // Try to find a matching pattern
-    const pattern = pathToPattern(currentPath, params)
-    const fn = breadcrumbRegistry[pattern]
+    // Match registered patterns from the pathname so $param crumbs still
+    // resolve when router params have not caught up yet (AppBar renders
+    // during pending route loaders).
+    const resolved = resolveRegistry(currentPath)
 
-    if (fn) {
-      const result = fn({isSmallScreen, params})
+    if (resolved) {
+      const result = resolved.fn({
+        isSmallScreen,
+        params: {...params, ...resolved.pathParams},
+      })
       if (result) {
         breadcrumbs.push(...(Array.isArray(result) ? result : [result]))
       }
@@ -106,17 +111,47 @@ export function resolveBreadcrumbs(
   return breadcrumbs
 }
 
-/**
- * Converts a concrete path to a pattern by replacing param values with $paramName
- */
-function pathToPattern(path: string, params: Record<string, string>): string {
-  let pattern = path
-  for (const [key, value] of Object.entries(params)) {
-    if (value && pattern.includes(value)) {
-      pattern = pattern.replace(value, `$${key}`)
+function matchPattern(
+  path: string,
+  pattern: string,
+): Record<string, string> | null {
+  const pathParts = path.split('/').filter(Boolean)
+  const patternParts = pattern.split('/').filter(Boolean)
+  if (pathParts.length !== patternParts.length) {
+    return null
+  }
+  const matched: Record<string, string> = {}
+  for (let i = 0; i < patternParts.length; i++) {
+    const part = patternParts[i]
+    if (part.startsWith('$')) {
+      matched[part.slice(1)] = pathParts[i]
+    } else if (part !== pathParts[i]) {
+      return null
     }
   }
-  return pattern
+  return matched
+}
+
+function resolveRegistry(path: string):
+  | {
+      fn: BreadcrumbFn
+      pathParams: Record<string, string>
+    }
+  | undefined {
+  const exact = breadcrumbRegistry[path]
+  if (exact) {
+    return {fn: exact, pathParams: {}}
+  }
+  for (const [pattern, fn] of Object.entries(breadcrumbRegistry)) {
+    if (!pattern.includes('$')) {
+      continue
+    }
+    const pathParams = matchPattern(path, pattern)
+    if (pathParams) {
+      return {fn, pathParams}
+    }
+  }
+  return undefined
 }
 
 // Register breadcrumbs for logical hierarchy
@@ -136,7 +171,7 @@ registerBreadcrumb('/projects', () => ({
 
 registerBreadcrumb('/projects/$projectId', ({params}) => ({
   path: `/projects/${params.projectId}`,
-  label: params.projectId, // You could fetch project name here
+  label: <ProjectBreadcrumbLabel projectId={params.projectId} />,
 }))
 
 registerBreadcrumb('/projects/$projectId/entries', ({params}) => ({

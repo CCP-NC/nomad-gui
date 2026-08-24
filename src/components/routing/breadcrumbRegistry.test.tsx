@@ -65,6 +65,28 @@ describe('resolveBreadcrumbs', () => {
         {path: '/projects/abc/entries/123/archive', label: 'archive'},
       ],
     },
+    {
+      description:
+        'project crumb matches $projectId from the path when router params are empty',
+      path: '/projects/abc',
+      params: {},
+      expectedBreadcrumbs: [
+        {path: '/projects', label: 'projects'},
+        {path: '/projects/abc', label: '[React component]'},
+      ],
+    },
+    {
+      description:
+        'entry trail still resolves $projectId and $entryId without router params',
+      path: '/projects/abc/entries/123',
+      params: {},
+      expectedBreadcrumbs: [
+        {path: '/projects', label: 'projects'},
+        {path: '/projects/abc', label: '[React component]'},
+        {path: '/projects/abc/entries', label: 'entries'},
+        {path: '/projects/abc/entries/123', label: '123'},
+      ],
+    },
   ])('$description', ({path, params, expectedBreadcrumbs, unexpectedPaths}) => {
     const result = resolveBreadcrumbs(path, params, false)
 
