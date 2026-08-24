@@ -23,6 +23,7 @@ import {
   DeleteIcon,
   EditIcon,
   MoveFileIcon,
+  OpenInNewIcon,
   ParentDirectoryIcon,
 } from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
@@ -268,6 +269,7 @@ export default function ProjectFilesTable({
             sx={{
               display: 'flex',
               flexDirection: 'row',
+              alignItems: 'center',
               gap: 1,
               flexWrap: 'nowrap',
               '& .MuiSvgIcon-root': {
@@ -278,9 +280,42 @@ export default function ProjectFilesTable({
             <DirectoryOrFileIcon
               type={cell.row.original.m_is as unknown as 'Directory' | 'File'}
             />
-            {cell.row.original.name}
+            <Box
+              component='span'
+              sx={{display: 'inline-flex', alignItems: 'center'}}
+            >
+              {cell.row.original.name}
+            </Box>
             {cell.row.original.entry && (
-              <Chip color='primary' label='entry' size='small' />
+              <Box
+                sx={{display: 'inline-flex', alignItems: 'center', gap: 0.25}}
+              >
+                <Chip
+                  component={Link}
+                  to={`/projects/${projectId}/entries/${cell.row.original.entry.entry_id}`}
+                  color='primary'
+                  label={
+                    <Box
+                      sx={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 0.5,
+                      }}
+                    >
+                      entry
+                      <OpenInNewIcon
+                        fontSize='small'
+                        sx={(theme: Theme) => ({
+                          color: `${theme.palette.primary.contrastText} !important`,
+                        })}
+                      />
+                    </Box>
+                  }
+                  clickable
+                  aria-label='open entry overview'
+                  size='small'
+                />
+              </Box>
             )}
           </Box>
         ),
@@ -497,7 +532,13 @@ export default function ProjectFilesTable({
           }
           paginationType='page'
           getRowLink={(data) => {
-            if (data.entry && navigateToEntry) {
+            // The overview table opens entry-backed files in the entry view,
+            // while the Files tab opens them in the file view.
+            if (
+              data.entry &&
+              navigateToEntry &&
+              (navigatePath !== undefined || !isPage)
+            ) {
               const entryPath = isPage
                 ? `/projects/${projectId}/entries/${data.entry.entry_id}`
                 : `/projects/${projectId}/entries/${data.entry.entry_id}/archive`

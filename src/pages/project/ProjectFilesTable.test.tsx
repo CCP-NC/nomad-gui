@@ -1,6 +1,6 @@
-import {act} from 'react'
 import {fireEvent, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import {act} from 'react'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
 import {DirectoryResponse} from '../../models/graphResponseModels'
@@ -51,13 +51,17 @@ vi.mock('../../components/table/RoutingTable', async () => {
   const React = await import('react')
 
   return {
-    default: ({data, rowContextMenuItems, toolbarSelectActions}: any) => {
+    default: ({
+      data,
+      getRowLink,
+      columns,
+      rowContextMenuItems,
+      toolbarSelectActions,
+    }: any) => {
       const firstRow = data[0]
       const clickContextMenuItem = (key: string) => {
         const items = rowContextMenuItems?.(firstRow) ?? []
-        const item = items.find(
-          (item: React.ReactElement) => item?.key === key,
-        )
+        const item = items.find((item: React.ReactElement) => item?.key === key)
         item?.props.onClick()
       }
       const clickContextDownload = () => clickContextMenuItem('download')
@@ -95,6 +99,15 @@ vi.mock('../../components/table/RoutingTable', async () => {
           {type: 'button', onClick: clickToolbarDownload},
           'toolbar download',
         ),
+        getRowLink &&
+          React.createElement('output', {
+            'data-testid': 'row-link',
+            'data-to': getRowLink(firstRow)?.to,
+          }),
+        firstRow &&
+          columns?.[0]?.Cell?.({
+            cell: {row: {original: firstRow}},
+          }),
       )
     },
   }
@@ -247,5 +260,47 @@ describe('ProjectFilesTable – move and copy', () => {
 
     expect(screen.getByTestId('copy-dialog')).toHaveTextContent('CHG.gz')
     expect(screen.queryByTestId('move-dialog')).not.toBeInTheDocument()
+  })
+})
+
+describe('ProjectFilesTable – entry navigation', () => {
+  const data = {
+    'entry.json': {
+      m_is: 'File',
+      size: 10,
+      entry: {entry_id: 'entry-id'},
+    },
+  } as unknown as DirectoryResponse
+
+  it('opens the entry overview from the project overview table', async () => {
+    await renderWithRouter(
+      <ProjectFilesTable
+        {...defaultProps}
+        data={data}
+        navigatePath={(path) => `files/${path}`}
+      />,
+    )
+
+    expect(screen.getByTestId('row-link')).toHaveAttribute(
+      'data-to',
+      '/projects/test-project/entries/entry-id',
+    )
+    expect(
+      screen.getByRole('link', {name: 'open entry overview'}),
+    ).toHaveAttribute('href', '/projects/test-project/entries/entry-id')
+  })
+
+  it('opens the file view from the Files tab table', async () => {
+    await renderWithRouter(
+      <ProjectFilesTable {...defaultProps} path='folder' data={data} />,
+    )
+
+    expect(screen.getByTestId('row-link')).toHaveAttribute(
+      'data-to',
+      '../folder/entry.json',
+    )
+    expect(
+      screen.getByRole('link', {name: 'open entry overview'}),
+    ).toHaveAttribute('href', '/projects/test-project/entries/entry-id')
   })
 })
