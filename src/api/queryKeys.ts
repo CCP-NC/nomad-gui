@@ -23,6 +23,7 @@ export const queryKeys = {
   entryServerLayout: (entryId: string) =>
     ['entry', entryId, 'server-layout'] as const,
   entryLogs: (entryId: string) => ['logs', entryId] as const,
+  workflow: (entryId: string) => ['workflow', entryId] as const,
   entryReferences: {
     disabled: (mode: string, entryId: string) =>
       ['entry-references', mode, entryId, 'disabled'] as const,

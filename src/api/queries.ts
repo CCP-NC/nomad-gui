@@ -823,22 +823,28 @@ export function getEntryLogsOptions(api: Api, entryId: string) {
 export function getWorkflowOptions(api: Api, entryId: string) {
   const workflowLayout = {type: 'workflow'} as Workflow
   addRequest(workflowLayout)
-  const request = {...workflowLayout.request, metadata: '*'}
+  const request = {
+    ...workflowLayout.request,
+    metadata: {
+      entry_id: '*',
+      upload_id: '*',
+    },
+  }
 
-  return {
-    queryKey: ['workflow', entryId],
+  return queryOptions({
+    queryKey: queryKeys.workflow(entryId),
     staleTime: shortStaleTime,
-    queryFn: () =>
-      api.graph({
+    queryFn: async () => {
+      const data = await api.graph({
         entries: {
           [entryId]: {
             archive: request,
           },
         },
-      }),
-    select: (data: GraphResponse) =>
-      (data?.entries?.[entryId] as EntryResponse)?.archive,
-  }
+      })
+      return (data?.entries?.[entryId] as EntryResponse)?.archive
+    },
+  })
 }
 
 type EntryReferencesKey =

@@ -4,6 +4,7 @@ import {LayoutItem} from '../layout/Layout'
 import {Text} from '../layout/TextItem'
 import {SubSection} from './SubSectionEditor'
 import {
+  addRequest,
   calculateRequestFromLayout,
   compileLayout,
   getSchemaNameAndVersion,
@@ -11,6 +12,40 @@ import {
   sectionRequest,
   sectionRequestContainer,
 } from './utils'
+
+describe('addRequest', () => {
+  it('keeps non-workflow link targets unresolved in workflow requests', () => {
+    const layout = {type: 'workflow'} as LayoutItem
+
+    addRequest(layout)
+
+    const referenceRequest = {
+      m_request: {
+        directive: 'plain',
+        always_rewrite_references: true,
+      },
+    }
+    const linkRequest = {
+      name: '*',
+      section: referenceRequest,
+    }
+    expect(layout.request).toEqual({
+      workflow2: {
+        name: '*',
+        inputs: linkRequest,
+        outputs: linkRequest,
+        tasks: {
+          name: '*',
+          section: referenceRequest,
+          task: referenceRequest,
+          inputs: linkRequest,
+          outputs: linkRequest,
+        },
+      },
+    })
+    expect(JSON.stringify(layout.request)).not.toContain('resolved')
+  })
+})
 
 describe('calculateRequestFromLayout', async () => {
   it('adds quantities', () => {

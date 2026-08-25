@@ -7,6 +7,7 @@ import {
   TextField,
   Tooltip,
 } from '@mui/material'
+import {useQueryClient} from '@tanstack/react-query'
 import {useNavigate} from '@tanstack/react-router'
 import * as d3 from 'd3'
 import {isPlainObject} from 'lodash-es'
@@ -30,21 +31,13 @@ import {apiBase} from '../../legacy/config'
 import {useAsyncError} from '../../legacy/hooks'
 import {createEntryUrl, resolveInternalRef} from '../../legacy/utils'
 import {Archive} from '../../models/archive'
-import {
-  EntryResponse,
-  GraphResponse,
-  MSectionResponse,
-} from '../../models/graphResponseModels'
+import {MSectionResponse} from '../../models/graphResponseModels'
 import useEntry from '../../pages/entry/EntryContext'
 import {useArchiveProperty} from '../archive/useArchive'
 
 type FetchArchiveByEntryId = (
   entryId: string,
 ) => Promise<MSectionResponse | undefined>
-
-type ArchiveCache = {
-  [key: string]: unknown
-}
 
 type GraphNode = {
   id?: number | string
@@ -86,8 +79,12 @@ type GraphLink = {
 }
 
 type TaskSection = {
-  inputs: GraphNode[]
-  outputs: GraphNode[]
+  [key: string]: unknown
+  name?: string
+  task?: string
+  inputs?: GraphNode[]
+  outputs?: GraphNode[]
+  tasks?: GraphNode[]
 }
 
 type QueryParams = {
@@ -138,11 +135,23 @@ type WorkflowProps = {
   archive?: MSectionResponse
 }
 
-// cache for archives
-const archives: ArchiveCache = {}
+/** Workflow references are the only targets that the viewer expands. */
+export const isWorkflowReference = (reference?: string): boolean =>
+  typeof reference === 'string' && /(?:^|[/#])workflow2\/?$/.test(reference)
+
+const resolveInternalRefSafely = (
+  reference: string,
+  archive?: MSectionResponse,
+) => {
+  try {
+    return resolveInternalRef(reference, archive)
+  } catch {
+    return undefined
+  }
+}
 
 // resolves an archive section from path
-const resolveSection = async (
+export const resolveSection = async (
   source: GraphNode,
   query: QueryParams,
   fetchArchiveByEntryId?: FetchArchiveByEntryId,
@@ -170,25 +179,39 @@ const resolveSection = async (
 
     if (!match) return
 
-    archive = archives[match[2]] as MSectionResponse
-    if (!archive && fetchArchiveByEntryId) {
-      const resolvedArchive = await fetchArchiveByEntryId(match[2])
-      if (resolvedArchive) {
-        archives[match[2]] = resolvedArchive
-        archive = resolvedArchive
-      }
+    archive = undefined
+    if (fetchArchiveByEntryId && isWorkflowReference(path)) {
+      archive = await fetchArchiveByEntryId(match[2])
     }
-    if (archive) {
-      archive.metadata = archive?.metadata || {
-        upload_id: match[1],
-        entry_id: match[2],
+    if (!archive) {
+      archive = {
+        metadata: {
+          upload_id: match[1],
+          entry_id: match[2],
+        },
+      } as MSectionResponse
+    } else if (!archive.metadata) {
+      archive = {
+        ...archive,
+        metadata: {
+          upload_id: match[1],
+          entry_id: match[2],
+        },
       }
     }
     path = pathSegments[1]
   }
-  const section = source.section
-    ? source.path
-    : resolveInternalRef(path, archive)
+  let section
+  if (
+    typeof source.section === 'string' &&
+    isWorkflowReference(source.section)
+  ) {
+    section = resolveInternalRefSafely(path, archive)
+  } else {
+    section = source.section
+      ? source.path
+      : resolveInternalRefSafely(path, archive)
+  }
 
   if (!section) return
 
@@ -207,23 +230,30 @@ const resolveSection = async (
         return Array.isArray(value) ? value.length : 0
       })
       .reduce((a, b) => a + b)
-  if (section.task) {
+  if (section.task && isWorkflowReference(section.task)) {
     const task = await resolveSection(
       {path: section.task, archive: archive},
       query,
       fetchArchiveByEntryId,
     )
     if (!task?.section) return
-    ;(task.section as TaskSection).inputs =
-      section.inputs && section.inputs.length
-        ? section.inputs
-        : (task.section as TaskSection).inputs
-    ;(task.section as TaskSection).outputs =
-      section.outputs && section.outputs.length
-        ? section.outputs
-        : (task.section as TaskSection).outputs
-    task.nChildren = nChildren(task.section as TaskSection)
-    return task
+    const taskSection = task.section as TaskSection
+    const sectionWithOverrides = {
+      ...taskSection,
+      inputs:
+        section.inputs && section.inputs.length
+          ? section.inputs
+          : taskSection.inputs,
+      outputs:
+        section.outputs && section.outputs.length
+          ? section.outputs
+          : taskSection.outputs,
+    }
+    return {
+      ...task,
+      section: sectionWithOverrides,
+      nChildren: nChildren(sectionWithOverrides),
+    }
   }
 
   return {
@@ -269,7 +299,9 @@ const getNodes = async (
   nodes = []
   const archive = resolved.archive
   for (const key of sectionKeys) {
-    let children = (parent as TaskSection)[key as keyof TaskSection] || []
+    let children = ((parent as TaskSection)[key] || []) as
+      | GraphNode
+      | GraphNode[]
     if (!Array.isArray(children)) children = [children]
     const nChildren = children.length
 
@@ -1663,6 +1695,7 @@ Graph.displayName = 'Graph'
 
 export const WorkflowView: React.FC<WorkflowProps> = React.memo(({archive}) => {
   const api = useApi()
+  const queryClient = useQueryClient()
   const [showLegend, setShowLegend] = useState<boolean>(false)
   const [enableForce, setEnableForce] = useState<boolean>(false)
   const [currentNode, setCurrentNode] = useState<GraphNode | null>({
@@ -1689,13 +1722,7 @@ export const WorkflowView: React.FC<WorkflowProps> = React.memo(({archive}) => {
     const fetchArchiveByEntryId = async (targetEntryId: string) => {
       if (targetEntryId === index?.entry_id) return archive as MSectionResponse
 
-      const data = (await getWorkflowOptions(
-        api,
-        targetEntryId,
-      ).queryFn()) as GraphResponse
-      return (data?.entries?.[targetEntryId] as EntryResponse)?.archive as
-        | MSectionResponse
-        | undefined
+      return queryClient.fetchQuery(getWorkflowOptions(api, targetEntryId))
     }
 
     return (
@@ -1710,7 +1737,7 @@ export const WorkflowView: React.FC<WorkflowProps> = React.memo(({archive}) => {
         />
       </Box>
     )
-  }, [archive, query, api])
+  }, [archive, query, api, index?.entry_id, queryClient])
 
   let nodeType = 'tasks'
   let nodesCount: number | undefined = 0

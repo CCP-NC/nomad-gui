@@ -24,8 +24,35 @@ import {
   getSearchEntriesOptions,
   getSearchQuantityDefinitionOptions,
   getValidatedAppOptions,
+  getWorkflowOptions,
 } from './queries'
 import {queryKeys} from './queryKeys'
+
+describe('getWorkflowOptions', () => {
+  it('requests only workflow descriptors and required metadata', async () => {
+    const archive = {
+      workflow2: {name: 'workflow'},
+      metadata: {entry_id: 'entryId', upload_id: 'uploadId'},
+    }
+    const api = {
+      graph: vi.fn().mockResolvedValue({
+        entries: {entryId: {archive}},
+      }),
+    }
+
+    const options = getWorkflowOptions(api as never, 'entryId')
+    const result = await options.queryFn!(undefined as never)
+
+    expect(options.queryKey).toEqual(queryKeys.workflow('entryId'))
+    expect(result).toBe(archive)
+    const request = api.graph.mock.calls[0][0].entries.entryId.archive
+    expect(request.metadata).toEqual({entry_id: '*', upload_id: '*'})
+    expect(request.workflow2).toBeDefined()
+    expect(JSON.stringify(request.workflow2)).not.toContain('resolved')
+    expect(request).not.toHaveProperty('run')
+    expect(request).not.toHaveProperty('results')
+  })
+})
 
 describe('getEntryWithServerLayoutOptions', () => {
   it('disables structural sharing for cyclic resolved metainfo', () => {

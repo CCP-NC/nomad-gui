@@ -418,22 +418,27 @@ export function addRequest(layout: LayoutItem) {
       },
     }
   } else if (layout.type == 'workflow') {
+    const referenceRequest = {
+      m_request: {
+        directive: 'plain',
+        always_rewrite_references: true,
+      },
+    }
+    const linkRequest = {
+      name: '*',
+      section: referenceRequest,
+    }
     layout.request = {
       workflow2: {
-        inputs: {
-          m_request: {
-            directive: 'resolved',
-          },
-        },
-        outputs: {
-          m_request: {
-            directive: 'resolved',
-          },
-        },
+        name: '*',
+        inputs: linkRequest,
+        outputs: linkRequest,
         tasks: {
-          m_request: {
-            directive: 'resolved',
-          },
+          name: '*',
+          section: referenceRequest,
+          task: referenceRequest,
+          inputs: linkRequest,
+          outputs: linkRequest,
         },
       },
     }
