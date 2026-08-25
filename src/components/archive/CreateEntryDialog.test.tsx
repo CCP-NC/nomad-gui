@@ -29,6 +29,8 @@ const mockSchemas: EntrySchema[] = [
     isBuiltin: true,
     source: 'builtin',
     sourceLabel: 'OASIS',
+    categoryId: 'BasicElnCategory',
+    categoryLabel: 'Basic ELN',
     section: {} as EntrySchema['section'],
     m_def: 'nomad.datamodel.TestSchema',
     template: {name: 'default test'},
@@ -40,6 +42,8 @@ const mockSchemas: EntrySchema[] = [
     isBuiltin: true,
     source: 'builtin',
     sourceLabel: 'OASIS',
+    categoryId: 'UseCaseElnCategory',
+    categoryLabel: 'Use-cases',
     section: {} as EntrySchema['section'],
     m_def: 'nomad.datamodel.OtherSchema',
   },
@@ -71,7 +75,9 @@ const mockUseUploadedEntrySchemas = vi.fn(
     options?: {enabled?: boolean; uploadId?: string},
   ) => ({
     data: options?.enabled ? mockSchemas.filter((s) => !s.isBuiltin) : [],
-    total: options?.enabled ? mockSchemas.filter((s) => !s.isBuiltin).length : 0,
+    total: options?.enabled
+      ? mockSchemas.filter((s) => !s.isBuiltin).length
+      : 0,
     isLoading: false,
     isError: false,
     error: null,
@@ -140,14 +146,27 @@ vi.mock('./EntrySchemaList', () => ({
     schemas,
     header,
     notice,
+    categoryOptions,
+    onCategoryFilterChange,
   }: {
     onSelect: (schema: EntrySchema) => void
     schemas: EntrySchema[]
     header?: ReactNode
     notice?: ReactNode
+    categoryOptions?: {id: string; label: string}[]
+    onCategoryFilterChange?: (value: string) => void
   }) => (
     <div data-testid='entry-schema-list'>
       {header}
+      {categoryOptions?.map((option) => (
+        <button
+          key={option.id}
+          type='button'
+          onClick={() => onCategoryFilterChange?.(option.id)}
+        >
+          {option.label}
+        </button>
+      ))}
       {schemas.map((s) => (
         <button
           key={s.id}
@@ -207,27 +226,24 @@ describe('CreateEntryDialog', () => {
     const {rerender} = render(
       <CreateEntryDialog open={false} onClose={vi.fn()} projectId='proj-1' />,
     )
-    expect(mockUseUploadedEntrySchemas).toHaveBeenLastCalledWith(
-      'upload',
-      '',
-      {enabled: false, uploadId: 'proj-1'},
-    )
+    expect(mockUseUploadedEntrySchemas).toHaveBeenLastCalledWith('upload', '', {
+      enabled: false,
+      uploadId: 'proj-1',
+    })
 
     rerender(
       <CreateEntryDialog open={true} onClose={vi.fn()} projectId='proj-1' />,
     )
-    expect(mockUseUploadedEntrySchemas).toHaveBeenLastCalledWith(
-      'upload',
-      '',
-      {enabled: false, uploadId: 'proj-1'},
-    )
+    expect(mockUseUploadedEntrySchemas).toHaveBeenLastCalledWith('upload', '', {
+      enabled: false,
+      uploadId: 'proj-1',
+    })
 
     await user.click(screen.getByRole('tab', {name: 'Custom schemas'}))
-    expect(mockUseUploadedEntrySchemas).toHaveBeenLastCalledWith(
-      'upload',
-      '',
-      {enabled: true, uploadId: 'proj-1'},
-    )
+    expect(mockUseUploadedEntrySchemas).toHaveBeenLastCalledWith('upload', '', {
+      enabled: true,
+      uploadId: 'proj-1',
+    })
   })
 
   it('shows schema selection step initially', () => {
@@ -259,6 +275,25 @@ describe('CreateEntryDialog', () => {
 
     expect(
       screen.getByTestId(`schema-${mockSchemas[2].id}`),
+    ).toBeInTheDocument()
+  })
+
+  it('filters built-in schemas by category', async () => {
+    renderDialog()
+    expect(
+      screen.getByTestId(`schema-${mockSchemas[0].id}`),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByTestId(`schema-${mockSchemas[1].id}`),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', {name: 'Use-cases'}))
+
+    expect(
+      screen.queryByTestId(`schema-${mockSchemas[0].id}`),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByTestId(`schema-${mockSchemas[1].id}`),
     ).toBeInTheDocument()
   })
 

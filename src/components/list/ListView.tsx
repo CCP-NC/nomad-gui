@@ -3,6 +3,7 @@ import {
   Button,
   CircularProgress,
   List,
+  ListSubheader,
   Paper,
   PaperProps,
 } from '@mui/material'
@@ -17,6 +18,9 @@ export interface ListViewProps<T> {
   render: (item: T, index: number) => ReactNode
   /* Returns a stable React key for an item. */
   getKey: (item: T, index: number) => Key
+  /* When adjacent items share a group, a subheader is rendered before the
+   * first item of each group. */
+  getGroup?: (item: T) => string | undefined
   /* Message shown when there is no data. */
   placeholder?: ReactNode
   /* Shows a "Load more" button at the bottom of the list when there are more
@@ -33,6 +37,7 @@ function ListView<T>({
   data,
   render,
   getKey,
+  getGroup,
   placeholder = 'No results found',
   hasMore,
   onLoadMore,
@@ -52,9 +57,30 @@ function ListView<T>({
           },
         }}
       >
-        {data.map((item, index) => (
-          <Fragment key={getKey(item, index)}>{render(item, index)}</Fragment>
-        ))}
+        {data.map((item, index) => {
+          const group = getGroup?.(item)
+          const previousGroup =
+            index > 0 ? getGroup?.(data[index - 1]) : undefined
+          return (
+            <Fragment key={getKey(item, index)}>
+              {group && group !== previousGroup && (
+                <ListSubheader
+                  disableSticky
+                  component='div'
+                  sx={{
+                    bgcolor: 'background.paper',
+                    lineHeight: 2.5,
+                    typography: 'overline',
+                    color: 'text.secondary',
+                  }}
+                >
+                  {group}
+                </ListSubheader>
+              )}
+              {render(item, index)}
+            </Fragment>
+          )
+        })}
       </List>
       {hasMore && onLoadMore && (
         <Box

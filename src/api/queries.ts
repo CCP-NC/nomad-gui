@@ -48,9 +48,12 @@ import {GroupsTableData} from '../pages/groups/GroupsTable'
 import {ProjectsSearch} from '../routes/projects'
 import {ProjectFilesSearch} from '../routes/projects/$projectId/files/$'
 import {
-  Section,
   createMetainfoForResponse,
+  getEntrySchemaCategory,
   getEntrySchemaSections,
+  getSchemaDescription,
+  getSchemaLabel,
+  getSchemaTemplate,
   getSectionDefinitionId,
 } from '../utils/metainfo'
 import {
@@ -1432,28 +1435,6 @@ export function getReferenceCreateUploadsOptions(
   })
 }
 
-function getSchemaAnnotation(section: Section) {
-  return section.m_annotations?.schema?.[0] as JSONObject | undefined
-}
-
-function getSchemaLabel(section: Section) {
-  const schemaAnnotation = getSchemaAnnotation(section)
-  return section.label || (schemaAnnotation?.label as string) || section.name
-}
-
-function getSchemaDescription(section: Section) {
-  const schemaAnnotation = getSchemaAnnotation(section)
-  return (
-    (schemaAnnotation?.description as string | undefined) ||
-    (section.m_raw.description as string | undefined) ||
-    ''
-  )
-}
-
-function getSchemaTemplate(section: Section) {
-  return section.m_annotations?.template?.[0] as JSONObject | undefined
-}
-
 export function getUploadedEntrySchemasOptions(
   api: Api,
   owner: 'user' | 'visible' = 'user',
@@ -1558,22 +1539,27 @@ export function getUploadedEntrySchemasOptions(
             },
           )
 
-          return getEntrySchemaSections(metainfo).map((section) => ({
-            id: section.m_def,
-            name: getSchemaLabel(section),
-            description: getSchemaDescription(section),
-            isBuiltin: false,
-            source: 'uploaded' as const,
-            sourceLabel:
-              schemaPackage.entryName ||
-              schemaPackage.packageName ||
-              schemaPackage.mainfile ||
-              'Uploaded schema',
-            section,
-            m_def: getUploadedCreateDefinition(schemaPackage, section),
-            m_def_id: getSectionDefinitionId(section),
-            template: getSchemaTemplate(section),
-          }))
+          return getEntrySchemaSections(metainfo).map((section) => {
+            const category = getEntrySchemaCategory(section)
+            return {
+              id: section.m_def,
+              name: getSchemaLabel(section),
+              description: getSchemaDescription(section),
+              isBuiltin: false,
+              source: 'uploaded' as const,
+              sourceLabel:
+                schemaPackage.entryName ||
+                schemaPackage.packageName ||
+                schemaPackage.mainfile ||
+                'Uploaded schema',
+              categoryId: category.id,
+              categoryLabel: category.label,
+              section,
+              m_def: getUploadedCreateDefinition(schemaPackage, section),
+              m_def_id: getSectionDefinitionId(section),
+              template: getSchemaTemplate(section),
+            }
+          })
         },
       )
 

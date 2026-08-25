@@ -26,6 +26,7 @@ describe('schemaPackages', () => {
     clearCachedMetainfoScopes()
     globalMetainfo.data = {}
     globalMetainfo.resolvedSections = {}
+    globalMetainfo.resolvedCategories = {}
     globalMetainfo.aliasIndex = undefined
     vi.restoreAllMocks()
   })

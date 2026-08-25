@@ -25,6 +25,14 @@ export type Package = {
   }
 }
 
+export type Category = {
+  m_def: string
+  name: string
+  label?: string
+  more?: DefinitionMore
+  categories: Category[]
+}
+
 export type Section = {
   m_raw: MSectionResponse
   m_resolved: boolean
@@ -38,7 +46,7 @@ export type Section = {
   // The base sections
   base_sections: Section[]
   // The categories this section belongs to
-  categories?: JSONObject[]
+  categories?: Category[]
   // The quantities that are defined directly in this section
   quantities: Quantity[]
   // The sub sections that are defined directly in this section
@@ -352,6 +360,7 @@ function getFetchedMetainfoOwner(canonicalKey: string) {
 
 function resetMetainfoCaches(metainfo: Metainfo) {
   metainfo.resolvedSections = {}
+  metainfo.resolvedCategories = {}
   metainfo.aliasIndex = undefined
 }
 
@@ -728,6 +737,9 @@ export class Metainfo {
   resolvedSections: {
     [ref: string]: Section
   }
+  resolvedCategories: {
+    [ref: string]: Category
+  }
   aliasIndex: Map<string, string> | undefined
   latestAliases: LatestAliases | undefined
 
@@ -739,6 +751,7 @@ export class Metainfo {
     this.data = data
     this.parent = parent
     this.resolvedSections = {}
+    this.resolvedCategories = {}
     this.aliasIndex = undefined
     this.latestAliases = latestAliases
   }
@@ -970,6 +983,10 @@ export class Metainfo {
         (sectionResponse.base_sections as (string | JSONObject)[])
           ?.filter(isNullish)
           .map(toSection) || [],
+      categories:
+        (sectionResponse.categories as (string | JSONObject)[])
+          ?.filter(isNullish)
+          .map((category) => this.resolveCategoryDef(category)) || [],
       quantities:
         (sectionResponse.quantities as JSONObject[])
           ?.filter(isNullish)
@@ -983,6 +1000,73 @@ export class Metainfo {
     defineLazySectionProperties(section)
 
     return section
+  }
+
+  resolveCategoryDef(identifier: string | JSONObject): Category {
+    if (
+      typeof identifier === 'object' &&
+      Array.isArray(identifier.categories)
+    ) {
+      const parents = identifier.categories
+      const allResolved = parents.every((category) => {
+        return (
+          typeof category === 'object' &&
+          category !== null &&
+          Array.isArray((category as Category).categories) &&
+          typeof (category as Category).name === 'string'
+        )
+      })
+      if (allResolved) {
+        return identifier as unknown as Category
+      }
+    }
+
+    const key =
+      typeof identifier === 'string'
+        ? identifier
+        : getDefinitionReferenceValue(identifier) ||
+          (typeof identifier.name === 'string' ? identifier.name : 'unknown')
+
+    this.resolvedCategories ??= {}
+    if (this.resolvedCategories[key]) {
+      return this.resolvedCategories[key]
+    }
+
+    if (this.parent?.resolvedCategories?.[key]) {
+      return this.parent.resolvedCategories[key]
+    }
+
+    const raw =
+      typeof identifier === 'object' && !getDefinitionReferenceValue(identifier)
+        ? identifier
+        : ((this.data as JSONObject)[key] as JSONObject | undefined) ||
+          (this.latestAliases?.data[key] as JSONObject | undefined)
+
+    if (!raw && this.parent) {
+      return this.parent.resolveCategoryDef(identifier)
+    }
+
+    const qualifiedName = key.split('@')[0]
+    const category: Category = {
+      m_def: key,
+      name:
+        (raw?.name as string | undefined) ||
+        qualifiedName.split('.').pop() ||
+        qualifiedName,
+      label: (raw?.label as string | undefined) || undefined,
+      more: raw?.more as DefinitionMore | undefined,
+      categories: [],
+    }
+    this.resolvedCategories[key] = category
+
+    const parentRefs = (
+      (raw?.categories as (string | JSONObject)[] | undefined) || []
+    ).filter(isNullish)
+    category.categories = parentRefs.map((parent) =>
+      this.resolveCategoryDef(parent),
+    )
+
+    return category
   }
 
   /**
@@ -1654,6 +1738,111 @@ export function getEntrySchemaSections(
   metainfo: Metainfo = globalMetainfo,
 ): Section[] {
   return collectSections(metainfo).filter(isEntrySchemaSection)
+}
+
+export const ENTRY_DATA_CATEGORY_QUALIFIED_NAME =
+  'nomad.datamodel.data.EntryDataCategory'
+
+export const OTHER_ENTRY_SCHEMA_CATEGORY = {
+  id: 'Other',
+  label: 'Other',
+} as const
+
+export const ENTRY_SCHEMA_CATEGORY_ORDER = [
+  'BasicElnCategory',
+  'ElnExampleCategory',
+  'ElnIntegrationCategory',
+  'UseCaseElnCategory',
+  'WorkflowsElnCategory',
+  OTHER_ENTRY_SCHEMA_CATEGORY.id,
+] as const
+
+export type EntrySchemaCategory = {
+  id: string
+  label: string
+}
+
+function getCategoryLabel(category: Category): string {
+  return (
+    category.label ||
+    (category.more?.label as string | undefined) ||
+    category.name
+  )
+}
+
+function isEntryDataCategoryChild(category: Category): boolean {
+  return category.categories.some((parent) => {
+    const qualifiedName = parent.m_def?.split('@')[0]
+    return (
+      qualifiedName === ENTRY_DATA_CATEGORY_QUALIFIED_NAME ||
+      parent.name === 'EntryDataCategory'
+    )
+  })
+}
+
+export function getEntrySchemaCategory(section: Section): EntrySchemaCategory {
+  const definitions = [section, ...(section.all_base_sections || [])]
+  for (const definition of definitions) {
+    const category = definition.categories?.find(isEntryDataCategoryChild)
+    if (category) {
+      return {id: category.name, label: getCategoryLabel(category)}
+    }
+  }
+  return {
+    id: OTHER_ENTRY_SCHEMA_CATEGORY.id,
+    label: OTHER_ENTRY_SCHEMA_CATEGORY.label,
+  }
+}
+
+export function compareEntrySchemaCategoryIds(
+  left?: string,
+  right?: string,
+): number {
+  const indexOf = (id?: string) => {
+    const resolved = id || OTHER_ENTRY_SCHEMA_CATEGORY.id
+    if (resolved === OTHER_ENTRY_SCHEMA_CATEGORY.id) {
+      return ENTRY_SCHEMA_CATEGORY_ORDER.length
+    }
+    const index = ENTRY_SCHEMA_CATEGORY_ORDER.indexOf(
+      resolved as (typeof ENTRY_SCHEMA_CATEGORY_ORDER)[number],
+    )
+    return index === -1 ? ENTRY_SCHEMA_CATEGORY_ORDER.length - 1 : index
+  }
+
+  const leftIndex = indexOf(left)
+  const rightIndex = indexOf(right)
+  if (leftIndex !== rightIndex) {
+    return leftIndex - rightIndex
+  }
+  return (left || OTHER_ENTRY_SCHEMA_CATEGORY.id).localeCompare(
+    right || OTHER_ENTRY_SCHEMA_CATEGORY.id,
+  )
+}
+
+export function getSchemaAnnotation(section: Section) {
+  return section.m_annotations?.schema?.[0] as JSONObject | undefined
+}
+
+export function getSchemaLabel(section: Section) {
+  const schemaAnnotation = getSchemaAnnotation(section)
+  return (
+    (schemaAnnotation?.label as string | undefined) ||
+    section.label ||
+    section.name
+  )
+}
+
+export function getSchemaDescription(section: Section) {
+  const schemaAnnotation = getSchemaAnnotation(section)
+  return (
+    (schemaAnnotation?.description as string | undefined) ||
+    (section.m_raw?.description as string | undefined) ||
+    ''
+  )
+}
+
+export function getSchemaTemplate(section: Section) {
+  return section.m_annotations?.template?.[0] as JSONObject | undefined
 }
 
 /**

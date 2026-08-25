@@ -3,6 +3,7 @@ import {ReactNode, useEffect, useState} from 'react'
 
 import {
   type EntrySchema,
+  type EntrySchemaCategoryFilter,
   EntrySchemaOwnerFilter,
 } from '../../hooks/useEntrySchemas'
 import ListView from '../list/ListView'
@@ -21,6 +22,11 @@ const OWNER_FILTERS: {value: EntrySchemaOwnerFilter; label: string}[] = [
 
 const PAGE_SIZE = 20
 
+export type EntrySchemaCategoryOption = {
+  id: string
+  label: string
+}
+
 export type EntrySchemaListProps = {
   schemas: Array<EntrySchema>
   pinnedSchemas?: PinnedSchemaProps[]
@@ -30,6 +36,9 @@ export type EntrySchemaListProps = {
   isBuiltIn?: boolean
   ownerFilter?: EntrySchemaOwnerFilter
   onOwnerFilterChange?: (value: EntrySchemaOwnerFilter) => void
+  categoryFilter?: EntrySchemaCategoryFilter
+  onCategoryFilterChange?: (value: EntrySchemaCategoryFilter) => void
+  categoryOptions?: EntrySchemaCategoryOption[]
   searchQuery?: string
   onSearchQueryChange?: (value: string) => void
   isLoading?: boolean
@@ -41,6 +50,34 @@ export type EntrySchemaListProps = {
   notice?: ReactNode
 }
 
+function FilterChips<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: {value: T; label: string}[]
+  value: T
+  onChange?: (value: T) => void
+}) {
+  return (
+    <Box sx={{display: 'flex', gap: 1, flexWrap: 'wrap'}}>
+      {options.map((option) => {
+        const selected = value === option.value
+        return (
+          <Chip
+            key={option.value}
+            label={option.label}
+            onClick={() => onChange?.(option.value)}
+            color={selected ? 'primary' : 'default'}
+            variant={selected ? 'filled' : 'outlined'}
+            sx={{borderRadius: 10}}
+          />
+        )
+      })}
+    </Box>
+  )
+}
+
 function EntrySchemaListContent({
   schemas,
   pinnedSchemas,
@@ -49,6 +86,9 @@ function EntrySchemaListContent({
   isBuiltIn,
   ownerFilter = 'user',
   onOwnerFilterChange,
+  categoryFilter = 'all',
+  onCategoryFilterChange,
+  categoryOptions = [],
   searchQuery = '',
   onSearchQueryChange,
   isLoading,
@@ -61,7 +101,15 @@ function EntrySchemaListContent({
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE)
-  }, [searchQuery, ownerFilter, isBuiltIn])
+  }, [searchQuery, ownerFilter, categoryFilter, isBuiltIn])
+
+  const categoryChipOptions = [
+    {value: 'all' as const, label: 'All'},
+    ...categoryOptions.map((option) => ({
+      value: option.id,
+      label: option.label,
+    })),
+  ]
 
   return (
     <>
@@ -102,22 +150,20 @@ function EntrySchemaListContent({
                 />
               </Box>
             ),
-            left: isBuiltIn ? undefined : (
-              <Box sx={{display: 'flex', gap: 1, flexWrap: 'wrap'}}>
-                {OWNER_FILTERS.map(({value, label}) => {
-                  const selected = ownerFilter === value
-                  return (
-                    <Chip
-                      key={value}
-                      label={label}
-                      onClick={() => onOwnerFilterChange?.(value)}
-                      color={selected ? 'primary' : 'default'}
-                      variant={selected ? 'filled' : 'outlined'}
-                      sx={{borderRadius: 10}}
-                    />
-                  )
-                })}
-              </Box>
+            left: isBuiltIn ? (
+              categoryOptions.length > 0 ? (
+                <FilterChips
+                  options={categoryChipOptions}
+                  value={categoryFilter}
+                  onChange={onCategoryFilterChange}
+                />
+              ) : undefined
+            ) : (
+              <FilterChips
+                options={OWNER_FILTERS}
+                value={ownerFilter}
+                onChange={onOwnerFilterChange}
+              />
             ),
           }}
         />
@@ -131,6 +177,11 @@ function EntrySchemaListContent({
         <ListView
           data={schemas.slice(0, visibleCount)}
           getKey={(schema) => schema.id}
+          getGroup={
+            isBuiltIn && categoryFilter === 'all'
+              ? (schema) => schema.categoryLabel || 'Other'
+              : undefined
+          }
           hasMore={schemas.length > visibleCount}
           onLoadMore={() => setVisibleCount((count) => count + PAGE_SIZE)}
           placeholder={

@@ -155,6 +155,98 @@ def generate_config():
     return config_js_string
 
 
+def _minify_definition_refs(definitions: list | None) -> list | None:
+    """Keep only stable m_def identifiers for nested definition lists."""
+    if not definitions:
+        return None
+
+    minified = []
+    for definition in definitions:
+        if definition['name'].startswith('x_'):
+            continue
+        minified.append(definition['m_def'])
+    return minified or None
+
+
+def minify_metainfo_definition(definition: dict) -> dict:
+    """Return a GUI snapshot of one metainfo definition."""
+    defcopy = definition.copy()
+
+    # Drop fields the GUI does not need. Categories are kept: the create-entry
+    # dialog groups built-in schemas by EntryDataCategory membership.
+    defcopy.pop('extends_base_section', None)
+    defcopy.pop('attributes', None)
+    defcopy.pop('m_def_id', None)
+    defcopy.pop('definition_id', None)
+    defcopy.pop('m_parent_index', None)
+    defcopy.pop('m_parent_sub_section', None)
+
+    if not defcopy.get('categories'):
+        defcopy.pop('categories', None)
+
+    if section_definitions := _minify_definition_refs(
+        defcopy.pop('section_definitions', None)
+    ):
+        defcopy['section_definitions'] = section_definitions
+
+    if category_definitions := _minify_definition_refs(
+        defcopy.pop('category_definitions', None)
+    ):
+        defcopy['category_definitions'] = category_definitions
+
+    if quantities := defcopy.pop('quantities', None):
+        minified_quantities = []
+        for quantity in quantities:
+            if quantity['name'].startswith('x_'):
+                continue
+            minified_quantities.append(minify_metainfo_definition(quantity))
+        if minified_quantities:
+            defcopy['quantities'] = minified_quantities
+
+    # Sub sections are stored as references to other definitions
+    if sub_sections := defcopy.pop('sub_sections', None):
+        minified_sub_sections = []
+        for sub_section in sub_sections:
+            if sub_section['name'].startswith('x_'):
+                continue
+            minified_sub_section = {
+                'name': sub_section['name'],
+                'sub_section': sub_section['sub_section'],
+            }
+            if (description := sub_section.get('description')) is not None:
+                minified_sub_section['description'] = description
+            if (repeats := sub_section.get('repeats')) is not None:
+                minified_sub_section['repeats'] = repeats
+            minified_sub_sections.append(minified_sub_section)
+        if minified_sub_sections:
+            defcopy['sub_sections'] = minified_sub_sections
+
+    return defcopy
+
+
+def build_metainfo_snapshot(env: dict) -> dict:
+    """Flatten serialized metainfo packages into a GUI lookup keyed by m_def."""
+    definition_dict = {}
+
+    def traverse_and_store(definition):
+        if definition['name'].startswith('x_'):
+            return
+
+        for section_def in definition.get('section_definitions', []):
+            traverse_and_store(section_def)
+        for category_def in definition.get('category_definitions', []):
+            traverse_and_store(category_def)
+
+        m_def = definition.get('m_def')
+        if m_def:
+            definition_dict[m_def] = minify_metainfo_definition(definition)
+
+    for package in env.get('packages', []):
+        traverse_and_store(package)
+
+    return definition_dict
+
+
 def generate_metainfo():
     """
     Generates a metainfo.js file provides the user a static local snapshot of the most
@@ -165,90 +257,8 @@ def generate_metainfo():
     """
     from nomad.datamodel import all_metainfo_packages
 
-    definition_dict = {}
-
-    # Get all metainfo packages serialized as dict
     env = all_metainfo_packages().m_to_dict(with_meta=True, stable_references=True)
-
-    def minify(definition):
-        defcopy = definition.copy()
-
-        # TODO: these are dropped for now, but some may be needed in the GUI.
-        defcopy.pop('categories', None)
-        defcopy.pop('category_definitions', None)
-        defcopy.pop('extends_base_section', None)
-        defcopy.pop('attributes', None)
-        defcopy.pop('m_def_id', None)
-        defcopy.pop('definition_id', None)
-        defcopy.pop('m_parent_index', None)
-        defcopy.pop('m_parent_sub_section', None)
-
-        # Minify section_definitions (packages contain a list of section definitions)
-        if section_definitions := defcopy.pop('section_definitions', None):
-            minified_section_definitions = []
-            for section_definition in section_definitions:
-                # Skip parser-specific definitions: these should be deprecated
-                if section_definition['name'].startswith('x_'):
-                    continue
-                minified_section_definitions.append(section_definition['m_def'])
-            if minified_section_definitions:
-                defcopy['section_definitions'] = minified_section_definitions
-
-        # Minify quantities (sections contain a list of quantities stored in-place)
-        if quantities := defcopy.pop('quantities', None):
-            minified_quantities = []
-            for quantity in quantities:
-                # Skip parser-specific definitions: these should be deprecated
-                if quantity['name'].startswith('x_'):
-                    continue
-                minified_quantities.append(minify(quantity))
-            if minified_quantities:
-                defcopy['quantities'] = minified_quantities
-
-        # Minify sub sections (sectons contain a list of sub sections, stored as
-        # references to other definitions)
-        if sub_sections := defcopy.pop('sub_sections', None):
-            minified_sub_sections = []
-            for sub_section in sub_sections:
-                # Skip parser-specific definitions: these should be deprecated
-                if sub_section['name'].startswith('x_'):
-                    continue
-                minified_sub_section = {
-                    'name': sub_section['name'],
-                    'sub_section': sub_section['sub_section'],
-                }
-                if (description := sub_section.get('description')) is not None:
-                    minified_sub_section['description'] = description
-                if (repeats := sub_section.get('repeats')) is not None:
-                    minified_sub_section['repeats'] = repeats
-                minified_sub_sections.append(minified_sub_section)
-            if minified_sub_sections:
-                defcopy['sub_sections'] = minified_sub_sections
-
-        return defcopy
-
-    # Traverse through all defintions and store a minified version in the definition_dict
-    def traverse_and_store(definition):
-        """Recursively traverses a definition and stores it and its children."""
-
-        if definition['name'].startswith('x_'):
-            return
-
-        # Recurse into section_definitions
-        for section_def in definition.get('section_definitions', []):
-            traverse_and_store(section_def)
-
-        # Store the definition itself after the children to ensure that all referenced
-        # definitions are stored before the parent definition
-        m_def = definition.get('m_def')
-        if m_def:
-            minified = minify(definition)
-            definition_dict[m_def] = minified
-
-    packages = env.get('packages', [])
-    for package in packages:
-        traverse_and_store(package)
-
+    definition_dict = build_metainfo_snapshot(env)
     return f'window.nomadMetainfo = {json.dumps(definition_dict, sort_keys=True)};'
 
 

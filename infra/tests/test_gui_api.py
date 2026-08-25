@@ -2,7 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 import nomad_gui.apis as gui_apis
-from nomad_gui.apis import GUIAPIEntryPoint
+from nomad_gui.apis import GUIAPIEntryPoint, build_metainfo_snapshot
 
 
 def test_public_base_path_defaults_to_api_mount():
@@ -48,3 +48,56 @@ def test_load_uses_internal_mount_and_public_runtime_path(monkeypatch, tmp_path)
 def test_public_base_path_must_be_an_absolute_safe_path(public_base_path):
     with pytest.raises(ValidationError, match='public_base_path must be an absolute URL path'):
         GUIAPIEntryPoint(prefix='gui/v2', public_base_path=public_base_path)
+
+
+def test_metainfo_snapshot_keeps_compact_categories():
+    snapshot = build_metainfo_snapshot(
+        {
+            'packages': [
+                {
+                    'name': 'pkg',
+                    'm_def': 'pkg@1',
+                    'section_definitions': [
+                        {
+                            'name': 'BasicEln',
+                            'm_def': 'pkg.BasicEln@1',
+                            'label': 'Basic ELN',
+                            'categories': ['pkg.BasicElnCategory@1'],
+                            'base_sections': ['pkg.EntryData@1'],
+                            'quantities': [],
+                            'sub_sections': [],
+                            'extends_base_section': False,
+                            'm_def_id': 'drop-me',
+                        }
+                    ],
+                    'category_definitions': [
+                        {
+                            'name': 'BasicElnCategory',
+                            'm_def': 'pkg.BasicElnCategory@1',
+                            'label': 'Basic ELN',
+                            'categories': ['pkg.EntryDataCategory@1'],
+                        },
+                        {
+                            'name': 'EntryDataCategory',
+                            'm_def': 'pkg.EntryDataCategory@1',
+                            'categories': [],
+                        },
+                    ],
+                }
+            ]
+        }
+    )
+
+    assert snapshot['pkg.BasicEln@1']['label'] == 'Basic ELN'
+    assert snapshot['pkg.BasicEln@1']['categories'] == ['pkg.BasicElnCategory@1']
+    assert 'm_def_id' not in snapshot['pkg.BasicEln@1']
+    assert 'extends_base_section' not in snapshot['pkg.BasicEln@1']
+    assert snapshot['pkg.BasicElnCategory@1']['label'] == 'Basic ELN'
+    assert snapshot['pkg.BasicElnCategory@1']['categories'] == [
+        'pkg.EntryDataCategory@1'
+    ]
+    assert snapshot['pkg@1']['category_definitions'] == [
+        'pkg.BasicElnCategory@1',
+        'pkg.EntryDataCategory@1',
+    ]
+    assert 'categories' not in snapshot['pkg.EntryDataCategory@1']

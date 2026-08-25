@@ -19,11 +19,13 @@ import {memo, useCallback, useEffect, useMemo, useState} from 'react'
 import {useCreateEntry} from '../../hooks/useCreateEntry'
 import {
   EntrySchema,
+  EntrySchemaCategoryFilter,
   EntrySchemaOwnerFilter,
   useBuiltinEntrySchemas,
   useUploadedEntrySchemas,
 } from '../../hooks/useEntrySchemas'
 import {validateFilePath} from '../../utils/filePaths'
+import {compareEntrySchemaCategoryIds} from '../../utils/metainfo'
 import ConfirmDialogTitle from '../dialogs/ConfirmDialogTitle'
 import {RecentItemProps} from '../navigation/RecentItems'
 import {reorderableListItemHeight} from '../navigation/common'
@@ -55,6 +57,8 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
 }: CreateEntryDialogProps) {
   const [ownerFilter, setOwnerFilter] =
     useState<EntrySchemaOwnerFilter>('upload')
+  const [categoryFilter, setCategoryFilter] =
+    useState<EntrySchemaCategoryFilter>('all')
   const [activeSchemaTab, setActiveSchemaTab] = useState<SchemaTab>('builtin')
   const [schemaSearchQuery, setSchemaSearchQuery] = useState('')
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('')
@@ -85,18 +89,44 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
 
   const isBuiltInTab = activeSchemaTab === 'builtin'
 
+  const categoryOptions = useMemo(() => {
+    const labelsById = new Map<string, string>()
+    for (const schema of builtinSchemas) {
+      const id = schema.categoryId || 'Other'
+      if (!labelsById.has(id)) {
+        labelsById.set(id, schema.categoryLabel || 'Other')
+      }
+    }
+    return [...labelsById.entries()]
+      .map(([id, label]) => ({id, label}))
+      .sort((left, right) => compareEntrySchemaCategoryIds(left.id, right.id))
+  }, [builtinSchemas])
+
   const visibleSchemas = useMemo(() => {
     if (activeSchemaTab === 'uploaded') return uploadedSchemas
 
-    const search = schemaSearchQuery.trim().toLowerCase()
-    if (!search) return builtinSchemas
+    let schemas = builtinSchemas
+    if (categoryFilter !== 'all') {
+      schemas = schemas.filter(
+        (schema) => (schema.categoryId || 'Other') === categoryFilter,
+      )
+    }
 
-    return builtinSchemas.filter((schema) =>
-      `${schema.name} ${schema.description ?? ''}`
+    const search = schemaSearchQuery.trim().toLowerCase()
+    if (!search) return schemas
+
+    return schemas.filter((schema) =>
+      `${schema.name} ${schema.description ?? ''} ${schema.categoryLabel ?? ''}`
         .toLowerCase()
         .includes(search),
     )
-  }, [activeSchemaTab, builtinSchemas, schemaSearchQuery, uploadedSchemas])
+  }, [
+    activeSchemaTab,
+    builtinSchemas,
+    categoryFilter,
+    schemaSearchQuery,
+    uploadedSchemas,
+  ])
 
   const navigate = useNavigate()
   const [pinnedSchemas, togglePinnedSchema] =
@@ -139,6 +169,7 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
     setActiveStep(0)
     setActiveSchemaTab('builtin')
     setOwnerFilter('upload')
+    setCategoryFilter('all')
     setSchemaSearchQuery('')
     setDebouncedSearchQuery('')
     setFilenameError('')
@@ -174,6 +205,7 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
       setActiveSchemaTab(value)
       setSchemaSearchQuery('')
       setDebouncedSearchQuery('')
+      setCategoryFilter('all')
     },
     [],
   )
@@ -327,11 +359,13 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
               isBuiltIn={isBuiltInTab}
               ownerFilter={ownerFilter}
               onOwnerFilterChange={setOwnerFilter}
+              categoryFilter={categoryFilter}
+              onCategoryFilterChange={setCategoryFilter}
+              categoryOptions={categoryOptions}
               searchQuery={schemaSearchQuery}
               onSearchQueryChange={setSchemaSearchQuery}
               isLoading={!isBuiltInTab && isUploadedLoading}
             />
-
           </>
         )}
         {activeStep === 1 && selectedEntrySchema && (

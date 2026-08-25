@@ -11,11 +11,14 @@ import {
   cacheMetainfoScope,
   clearCachedMetainfoScopes,
   clearFetchedMetainfoCache,
+  compareEntrySchemaCategoryIds,
   createMetainfoForResponse,
   fillSection,
+  getEntrySchemaCategory,
   getEntrySchemaSections,
   getInheritingSections,
   getQuantityDefinitionReference,
+  getSchemaLabel,
   getSectionDefinition,
   globalMetainfo,
   quantityMDef,
@@ -30,6 +33,7 @@ import {JSONObject} from './types'
 function setGlobalMetainfoData(data: JSONObject) {
   globalMetainfo.data = data
   globalMetainfo.resolvedSections = {}
+  globalMetainfo.resolvedCategories = {}
   globalMetainfo.aliasIndex = undefined
   globalMetainfo.latestAliases = buildLatestAliases(data)
   clearCachedMetainfoScopes()
@@ -1663,10 +1667,12 @@ describe('resolveGraphResponseMDefs', () => {
   it('resolves response-local definitions with the global cache as fallback', () => {
     const previousData = globalMetainfo.data
     const previousResolvedSections = globalMetainfo.resolvedSections
+    const previousResolvedCategories = globalMetainfo.resolvedCategories
 
     try {
       globalMetainfo.data = {}
       globalMetainfo.resolvedSections = {}
+      globalMetainfo.resolvedCategories = {}
 
       const data: JSONObject = {
         metainfo: {
@@ -1736,6 +1742,7 @@ describe('resolveGraphResponseMDefs', () => {
     } finally {
       globalMetainfo.data = previousData
       globalMetainfo.resolvedSections = previousResolvedSections
+      globalMetainfo.resolvedCategories = previousResolvedCategories
       globalMetainfo.aliasIndex = undefined
       globalMetainfo.latestAliases = buildLatestAliases(
         previousData as JSONObject,
@@ -2326,6 +2333,97 @@ describe('getEntrySchemaSections', () => {
 
     expect(getEntrySchemaSections().map((section) => section.name)).toEqual([
       'EnabledSchema',
+    ])
+  })
+})
+
+describe('getEntrySchemaCategory', () => {
+  afterEach(() => {
+    setGlobalMetainfoData({})
+  })
+
+  function setCategoryMetainfo() {
+    setGlobalMetainfoData({
+      'nomad.datamodel.data.EntryData': {
+        name: 'EntryData',
+        base_sections: [],
+        quantities: [],
+        sub_sections: [],
+      },
+      'nomad.datamodel.data.EntryDataCategory': {
+        name: 'EntryDataCategory',
+        categories: [],
+      },
+      'nomad.datamodel.data.BasicElnCategory': {
+        name: 'BasicElnCategory',
+        label: 'Basic ELN',
+        categories: ['nomad.datamodel.data.EntryDataCategory'],
+      },
+      BasicEln: {
+        name: 'BasicEln',
+        label: 'Basic ELN',
+        m_annotations: {schema: [{label: 'Basic notebook'}]},
+        base_sections: ['nomad.datamodel.data.EntryData'],
+        categories: ['nomad.datamodel.data.BasicElnCategory'],
+        quantities: [],
+        sub_sections: [],
+      },
+      InheritedEln: {
+        name: 'InheritedEln',
+        base_sections: ['BasicEln'],
+        quantities: [],
+        sub_sections: [],
+      },
+      UncategorizedSchema: {
+        name: 'UncategorizedSchema',
+        base_sections: ['nomad.datamodel.data.EntryData'],
+        quantities: [],
+        sub_sections: [],
+      },
+    })
+  }
+
+  it('resolves the EntryDataCategory child and its display label', () => {
+    setCategoryMetainfo()
+    const section = getSectionDefinition('BasicEln')
+    expect(getEntrySchemaCategory(section)).toEqual({
+      id: 'BasicElnCategory',
+      label: 'Basic ELN',
+    })
+    expect(getSchemaLabel(section)).toBe('Basic notebook')
+  })
+
+  it('inherits the category from a base section', () => {
+    setCategoryMetainfo()
+    expect(
+      getEntrySchemaCategory(getSectionDefinition('InheritedEln')),
+    ).toEqual({
+      id: 'BasicElnCategory',
+      label: 'Basic ELN',
+    })
+  })
+
+  it('falls back to Other when no entry-data category is present', () => {
+    setCategoryMetainfo()
+    expect(
+      getEntrySchemaCategory(getSectionDefinition('UncategorizedSchema')),
+    ).toEqual({id: 'Other', label: 'Other'})
+  })
+})
+
+describe('compareEntrySchemaCategoryIds', () => {
+  it('orders known ELN categories before custom ones and Other last', () => {
+    const ids = [
+      'Other',
+      'PluginCategory',
+      'UseCaseElnCategory',
+      'BasicElnCategory',
+    ]
+    expect(ids.sort(compareEntrySchemaCategoryIds)).toEqual([
+      'BasicElnCategory',
+      'UseCaseElnCategory',
+      'PluginCategory',
+      'Other',
     ])
   })
 })

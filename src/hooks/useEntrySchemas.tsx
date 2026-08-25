@@ -4,13 +4,20 @@ import {useMemo} from 'react'
 import {getUploadedEntrySchemasOptions} from '../api/queries'
 import useApi from '../api/useApi'
 import {
-  Section,
+  type Section,
+  compareEntrySchemaCategoryIds,
+  getEntrySchemaCategory,
   getEntrySchemaSections,
+  getSchemaDescription,
+  getSchemaLabel,
+  getSchemaTemplate,
   globalMetainfo,
 } from '../utils/metainfo'
 import {JSONObject} from '../utils/types'
 
 export type EntrySchemaOwnerFilter = 'upload' | 'user' | 'visible'
+
+export type EntrySchemaCategoryFilter = 'all' | string
 
 export type EntrySchema = {
   id: string
@@ -19,46 +26,40 @@ export type EntrySchema = {
   isBuiltin: boolean
   source?: 'builtin' | 'uploaded'
   sourceLabel?: string
+  categoryId?: string
+  categoryLabel?: string
   section: Section
   m_def: string
   m_def_id?: string
   template?: JSONObject
 }
 
-function getSchemaAnnotation(section: Section) {
-  return section.m_annotations?.schema?.[0] as JSONObject | undefined
-}
-
-function getSchemaLabel(section: Section) {
-  const schemaAnnotation = getSchemaAnnotation(section)
-  return section.label || (schemaAnnotation?.label as string) || section.name
-}
-
-function getSchemaDescription(section: Section) {
-  const schemaAnnotation = getSchemaAnnotation(section)
-  return (
-    (schemaAnnotation?.description as string | undefined) ||
-    (section.m_raw.description as string | undefined) ||
-    ''
-  )
-}
-
-function getSchemaTemplate(section: Section) {
-  return section.m_annotations?.template?.[0] as JSONObject | undefined
-}
-
 function buildBuiltinEntrySchema(section: Section): EntrySchema {
   const mDef = section.m_def?.split('@')[0] || ''
+  const category = getEntrySchemaCategory(section)
 
   return {
     id: mDef,
     name: getSchemaLabel(section),
     description: getSchemaDescription(section),
     isBuiltin: true,
+    categoryId: category.id,
+    categoryLabel: category.label,
     section,
     m_def: mDef,
     template: getSchemaTemplate(section),
   }
+}
+
+function compareBuiltinEntrySchemas(left: EntrySchema, right: EntrySchema) {
+  const categoryOrder = compareEntrySchemaCategoryIds(
+    left.categoryId,
+    right.categoryId,
+  )
+  if (categoryOrder !== 0) {
+    return categoryOrder
+  }
+  return left.name.localeCompare(right.name)
 }
 
 /**
@@ -70,7 +71,9 @@ export function useBuiltinEntrySchemas() {
       return []
     }
 
-    return getEntrySchemaSections(globalMetainfo).map(buildBuiltinEntrySchema)
+    return getEntrySchemaSections(globalMetainfo)
+      .map(buildBuiltinEntrySchema)
+      .sort(compareBuiltinEntrySchemas)
   }, [])
 
   return useMemo(() => {
