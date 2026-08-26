@@ -42,6 +42,8 @@ type TreeContextType = {
   selectedFolder: FileTreeSelectedFile
   setSelectedFolder: Dispatch<SetStateAction<FileTreeSelectedFile>>
   path: string
+  /** Whether items show a file/folder icon before their label. Defaults to true. */
+  showIcons?: boolean
 }
 // Create a context with a default value
 const TreeContext = createContext<TreeContextType | null>(null)

@@ -170,6 +170,8 @@ type FilesTreeProviderProps = PropsWithChildren<{
   initialFilePath?: string
   // Initial selected folder path, used to pre-select a destination folder
   initialSelectedFolder?: string
+  // Whether items show a file/folder icon before their label
+  showIcons?: boolean
 }>
 const FilesTreeProvider = ({
   children,
@@ -179,6 +181,7 @@ const FilesTreeProvider = ({
   mode = 'navigation',
   initialFilePath,
   initialSelectedFolder,
+  showIcons = true,
 }: FilesTreeProviderProps) => {
   'use no memo'
 
@@ -359,6 +362,7 @@ const FilesTreeProvider = ({
         selectedFolder,
         setSelectedFolder,
         path,
+        showIcons,
       }}
     >
       {children}

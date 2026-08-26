@@ -24,12 +24,13 @@ import {useTreeItem} from '@mui/x-tree-view/useTreeItem'
 import {Link} from '@tanstack/react-router'
 import React, {forwardRef, useCallback, useState} from 'react'
 
-import {getParentFolderPath} from '../../utils/filePaths'
 import {drawerWidths} from '../../constants'
+import {getParentFolderPath} from '../../utils/filePaths'
 import {DirectoryIconOutlined, FileIcon, FileTreeIcon} from '../misc/icons'
 import Pagination, {PaginationType} from './CustomPagination'
 import {FileTreeItem} from './FilesTreeContext'
 import PageDrawer from './PageDrawer'
+import {SIDEBAR_WIDTH} from './constants'
 import useFilesTree from './useFilesTree'
 
 const TreeItemLabel = forwardRef<
@@ -46,13 +47,13 @@ const TreeItemLabel = forwardRef<
   'use no memo'
 
   const {href, m_is, label, id} = item
-  const {mode, setSelectedFile, setSelectedFolder, path} = useFilesTree()
-  const icon =
-    m_is == 'File' ? (
-      <FileIcon sx={{fontSize: 16}} />
-    ) : (
-      <DirectoryIconOutlined sx={{fontSize: 16}} />
-    )
+  const {mode, setSelectedFile, setSelectedFolder, path, showIcons} =
+    useFilesTree()
+  const icon = !(showIcons ?? true) ? null : m_is == 'File' ? (
+    <FileIcon sx={{fontSize: 16}} />
+  ) : (
+    <DirectoryIconOutlined sx={{fontSize: 16}} />
+  )
 
   const content = (
     <Box
@@ -305,14 +306,24 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
     </TreeItemProvider>
   )
 })
-const SIDEBAR_WIDTH = 270
 const COLLAPSED_SIDEBAR = 0
+const DEFAULT_SIDEBAR_WIDTH = `${SIDEBAR_WIDTH}px`
 
 type Props = {
   hideHeader?: boolean
   width?: string
+  /**
+   * Whether the tree can be collapsed away. When false the tree is always
+   * shown, and the header's collapse toggle is hidden. Select modes are never
+   * collapsible, regardless of this prop.
+   */
+  collapsible?: boolean
 }
-const FilesTreeInner = ({hideHeader, width = `${SIDEBAR_WIDTH}px`}: Props) => {
+const FilesTreeContent = ({
+  hideHeader,
+  width = DEFAULT_SIDEBAR_WIDTH,
+  collapsible = true,
+}: Props) => {
   const {
     items,
     expandedItems,
@@ -323,8 +334,7 @@ const FilesTreeInner = ({hideHeader, width = `${SIDEBAR_WIDTH}px`}: Props) => {
     loadFolderChildren,
     mode,
   } = useFilesTree()
-  const Content = () => {
-    return (
+  return (
       <Box
         sx={{
           width: width,
@@ -353,13 +363,15 @@ const FilesTreeInner = ({hideHeader, width = `${SIDEBAR_WIDTH}px`}: Props) => {
             }}
           >
             <Typography variant='h4'>Files</Typography>
-            <Tooltip
-              title={isTreeOpen ? 'Collapse file tree' : 'Expand file tree'}
-            >
-              <IconButton onClick={() => setIsTreeOpen((prev) => !prev)}>
-                <FileTreeIcon />
-              </IconButton>
-            </Tooltip>
+            {collapsible && (
+              <Tooltip
+                title={isTreeOpen ? 'Collapse file tree' : 'Expand file tree'}
+              >
+                <IconButton onClick={() => setIsTreeOpen((prev) => !prev)}>
+                  <FileTreeIcon />
+                </IconButton>
+              </Tooltip>
+            )}
           </Box>
         )}
         <Box
@@ -384,7 +396,7 @@ const FilesTreeInner = ({hideHeader, width = `${SIDEBAR_WIDTH}px`}: Props) => {
                   : 'fit-content',
               minWidth: width,
               marginTop: 1,
-              display: isTreeOpen ? undefined : 'none',
+              display: !collapsible || isTreeOpen ? undefined : 'none',
             }}
           >
             <RichTreeView
@@ -409,10 +421,27 @@ const FilesTreeInner = ({hideHeader, width = `${SIDEBAR_WIDTH}px`}: Props) => {
           </Box>
         </Box>
       </Box>
+  )
+}
+
+const FilesTreeInner = ({
+  hideHeader,
+  width = DEFAULT_SIDEBAR_WIDTH,
+  collapsible = true,
+}: Props) => {
+  const {isTreeOpen, mode} = useFilesTree()
+  if (
+    !collapsible ||
+    mode === 'single-folder-select' ||
+    mode === 'single-file-select'
+  ) {
+    return (
+      <FilesTreeContent
+        hideHeader={hideHeader}
+        width={width}
+        collapsible={collapsible}
+      />
     )
-  }
-  if (mode === 'single-folder-select' || mode === 'single-file-select') {
-    return <Content />
   }
   return (
     <Collapse
@@ -421,7 +450,11 @@ const FilesTreeInner = ({hideHeader, width = `${SIDEBAR_WIDTH}px`}: Props) => {
       collapsedSize={COLLAPSED_SIDEBAR}
       sx={{height: '100%'}}
     >
-      <Content />
+      <FilesTreeContent
+        hideHeader={hideHeader}
+        width={width}
+        collapsible={collapsible}
+      />
     </Collapse>
   )
 }
