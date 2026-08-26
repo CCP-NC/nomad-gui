@@ -43,6 +43,7 @@ import {
   GroupIcon,
   NORTHIcon,
   ProjectIcon,
+  SchemaIcon,
   WebIcon,
 } from '../misc/icons'
 import {PinnedNorthToolProps} from '../north/NorthToolListItem'
@@ -459,6 +460,7 @@ export default function MainMenu({
   const projectsPath = '/projects'
   const appsPath = '/apps'
   const apisPath = '/apis'
+  const schemasPath = '/schemas'
   const dashboardsPath = '/dashboard'
   const northPath = '/north'
   const actionsPath = '/actions'
@@ -466,6 +468,7 @@ export default function MainMenu({
   const isProjects = currentPath.startsWith(projectsPath)
   const isApps = currentPath.startsWith(appsPath)
   const isApis = currentPath.startsWith(apisPath)
+  const isSchemas = currentPath.startsWith(schemasPath)
   const isDashboards = currentPath.startsWith(dashboardsPath)
   const isNorth = currentPath.startsWith(northPath)
   const isActions = currentPath.startsWith(actionsPath)
@@ -587,6 +590,14 @@ export default function MainMenu({
           >
             {pinnedApis.length > 0 && <PinnedApis variant='menu' />}
           </MainMenuItem>
+          <MainMenuItem
+            label='Schemas'
+            icon={<SchemaIcon />}
+            component={Link}
+            to={schemasPath}
+            active={isSchemas}
+            data-tour-id='menu-schemas'
+          />
         </List>
         <List>
           <MainMenuItem

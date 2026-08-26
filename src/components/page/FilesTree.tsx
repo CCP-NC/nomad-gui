@@ -46,7 +46,7 @@ const TreeItemLabel = forwardRef<
 ) {
   'use no memo'
 
-  const {href, m_is, label, id} = item
+  const {href, m_is, label, id, chip, emphasized} = item
   const {mode, setSelectedFile, setSelectedFolder, path, showIcons} =
     useFilesTree()
   const icon = !(showIcons ?? true) ? null : m_is == 'File' ? (
@@ -97,9 +97,23 @@ const TreeItemLabel = forwardRef<
           {icon}
         </Box>
       )}
-      <Box component='span' sx={{flexGrow: 1, fontSize: 14}}>
+      <Box
+        component='span'
+        sx={{
+          flexGrow: 1,
+          fontSize: 14,
+          fontWeight: emphasized ? 700 : undefined,
+        }}
+      >
         {label === '/' ? '/ (root)' : label}
       </Box>
+      {chip && (
+        <Chip
+          label={chip}
+          size='small'
+          sx={{borderRadius: 1, color: 'text.secondary'}}
+        />
+      )}
       {mode === 'single-folder-select' &&
         (getParentFolderPath(path) === id ||
           // items that exist in folder does not include a "/" in the path
@@ -311,6 +325,8 @@ const DEFAULT_SIDEBAR_WIDTH = `${SIDEBAR_WIDTH}px`
 
 type Props = {
   hideHeader?: boolean
+  /** Header title when the header is shown. Defaults to `Files`. */
+  title?: string
   width?: string
   /**
    * Whether the tree can be collapsed away. When false the tree is always
@@ -321,6 +337,7 @@ type Props = {
 }
 const FilesTreeContent = ({
   hideHeader,
+  title = 'Files',
   width = DEFAULT_SIDEBAR_WIDTH,
   collapsible = true,
 }: Props) => {
@@ -362,7 +379,7 @@ const FilesTreeContent = ({
               zIndex: 1,
             }}
           >
-            <Typography variant='h4'>Files</Typography>
+            <Typography variant='h4'>{title}</Typography>
             {collapsible && (
               <Tooltip
                 title={isTreeOpen ? 'Collapse file tree' : 'Expand file tree'}
@@ -426,6 +443,7 @@ const FilesTreeContent = ({
 
 const FilesTreeInner = ({
   hideHeader,
+  title,
   width = DEFAULT_SIDEBAR_WIDTH,
   collapsible = true,
 }: Props) => {
@@ -438,6 +456,7 @@ const FilesTreeInner = ({
     return (
       <FilesTreeContent
         hideHeader={hideHeader}
+        title={title}
         width={width}
         collapsible={collapsible}
       />
@@ -452,6 +471,7 @@ const FilesTreeInner = ({
     >
       <FilesTreeContent
         hideHeader={hideHeader}
+        title={title}
         width={width}
         collapsible={collapsible}
       />

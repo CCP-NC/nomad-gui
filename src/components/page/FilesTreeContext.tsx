@@ -16,6 +16,10 @@ type FileTreeItem = {
   isEmpty?: boolean // Will be set to true when we try to fetch a folder content and it is empty
   pagination?: PaginationType
   children?: FileTreeItem[]
+  /** Optional badge shown after the label (e.g. schema "repeats"). */
+  chip?: string
+  /** Emphasize the label (e.g. package prefixes in the schema tree). */
+  emphasized?: boolean
 }
 type FileTreeMode = 'navigation' | 'single-file-select' | 'single-folder-select'
 type FileTreeSelectedFile = string | null

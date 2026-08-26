@@ -214,7 +214,7 @@ describe('SchemaDrawer', () => {
           historyIndex={0}
         />,
       )
-      expect(screen.getByText('Sub Sections')).toBeInTheDocument()
+      expect(screen.getByText('Subsections')).toBeInTheDocument()
       expect(screen.getByText('run')).toBeInTheDocument()
     })
 

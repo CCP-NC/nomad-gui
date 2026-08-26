@@ -14,6 +14,7 @@ import { Route as SelectGuiRouteImport } from './routes/select-gui'
 import { Route as NorthRouteImport } from './routes/north'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
+import { Route as SchemasIndexRouteImport } from './routes/schemas/index'
 import { Route as ProjectsIndexRouteImport } from './routes/projects/index'
 import { Route as GroupsIndexRouteImport } from './routes/groups/index'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
@@ -24,6 +25,7 @@ import { Route as UsersUserIdRouteImport } from './routes/users/$userId'
 import { Route as SettingsTokensRouteImport } from './routes/settings/tokens'
 import { Route as SettingsProfileRouteImport } from './routes/settings/profile'
 import { Route as SettingsAppearanceRouteImport } from './routes/settings/appearance'
+import { Route as SchemasSplatRouteImport } from './routes/schemas/$'
 import { Route as ProjectsProjectIdRouteImport } from './routes/projects/$projectId'
 import { Route as GroupsGroupIdRouteImport } from './routes/groups/$groupId'
 import { Route as DashboardDashboardIdRouteImport } from './routes/dashboard/$dashboardId'
@@ -84,6 +86,11 @@ const SettingsIndexRoute = SettingsIndexRouteImport.update({
   path: '/',
   getParentRoute: () => SettingsRoute,
 } as any)
+const SchemasIndexRoute = SchemasIndexRouteImport.update({
+  id: '/schemas/',
+  path: '/schemas/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjectsIndexRoute = ProjectsIndexRouteImport.update({
   id: '/projects/',
   path: '/projects/',
@@ -133,6 +140,11 @@ const SettingsAppearanceRoute = SettingsAppearanceRouteImport.update({
   id: '/appearance',
   path: '/appearance',
   getParentRoute: () => SettingsRoute,
+} as any)
+const SchemasSplatRoute = SchemasSplatRouteImport.update({
+  id: '/schemas/$',
+  path: '/schemas/$',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsProjectIdRoute = ProjectsProjectIdRouteImport.update({
   id: '/projects/$projectId',
@@ -335,6 +347,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/$dashboardId': typeof DashboardDashboardIdRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
   '/projects/$projectId': typeof ProjectsProjectIdRouteWithChildren
+  '/schemas/$': typeof SchemasSplatRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/tokens': typeof SettingsTokensRoute
@@ -345,6 +358,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/': typeof DashboardIndexRoute
   '/groups/': typeof GroupsIndexRoute
   '/projects/': typeof ProjectsIndexRoute
+  '/schemas/': typeof SchemasIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/actions/$instanceId/conversation': typeof ActionsInstanceIdConversationRoute
   '/actions/$instanceId/logs': typeof ActionsInstanceIdLogsRoute
@@ -383,6 +397,7 @@ export interface FileRoutesByTo {
   '/apis/$apiId': typeof ApisApiIdRoute
   '/dashboard/$dashboardId': typeof DashboardDashboardIdRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
+  '/schemas/$': typeof SchemasSplatRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/tokens': typeof SettingsTokensRoute
@@ -393,6 +408,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardIndexRoute
   '/groups': typeof GroupsIndexRoute
   '/projects': typeof ProjectsIndexRoute
+  '/schemas': typeof SchemasIndexRoute
   '/settings': typeof SettingsIndexRoute
   '/actions/$instanceId/conversation': typeof ActionsInstanceIdConversationRoute
   '/actions/$instanceId/logs': typeof ActionsInstanceIdLogsRoute
@@ -431,6 +447,7 @@ export interface FileRoutesById {
   '/dashboard/$dashboardId': typeof DashboardDashboardIdRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
   '/projects/$projectId': typeof ProjectsProjectIdRouteWithChildren
+  '/schemas/$': typeof SchemasSplatRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/tokens': typeof SettingsTokensRoute
@@ -441,6 +458,7 @@ export interface FileRoutesById {
   '/dashboard/': typeof DashboardIndexRoute
   '/groups/': typeof GroupsIndexRoute
   '/projects/': typeof ProjectsIndexRoute
+  '/schemas/': typeof SchemasIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/actions/$instanceId/conversation': typeof ActionsInstanceIdConversationRoute
   '/actions/$instanceId/logs': typeof ActionsInstanceIdLogsRoute
@@ -484,6 +502,7 @@ export interface FileRouteTypes {
     | '/dashboard/$dashboardId'
     | '/groups/$groupId'
     | '/projects/$projectId'
+    | '/schemas/$'
     | '/settings/appearance'
     | '/settings/profile'
     | '/settings/tokens'
@@ -494,6 +513,7 @@ export interface FileRouteTypes {
     | '/dashboard/'
     | '/groups/'
     | '/projects/'
+    | '/schemas/'
     | '/settings/'
     | '/actions/$instanceId/conversation'
     | '/actions/$instanceId/logs'
@@ -532,6 +552,7 @@ export interface FileRouteTypes {
     | '/apis/$apiId'
     | '/dashboard/$dashboardId'
     | '/groups/$groupId'
+    | '/schemas/$'
     | '/settings/appearance'
     | '/settings/profile'
     | '/settings/tokens'
@@ -542,6 +563,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/groups'
     | '/projects'
+    | '/schemas'
     | '/settings'
     | '/actions/$instanceId/conversation'
     | '/actions/$instanceId/logs'
@@ -579,6 +601,7 @@ export interface FileRouteTypes {
     | '/dashboard/$dashboardId'
     | '/groups/$groupId'
     | '/projects/$projectId'
+    | '/schemas/$'
     | '/settings/appearance'
     | '/settings/profile'
     | '/settings/tokens'
@@ -589,6 +612,7 @@ export interface FileRouteTypes {
     | '/dashboard/'
     | '/groups/'
     | '/projects/'
+    | '/schemas/'
     | '/settings/'
     | '/actions/$instanceId/conversation'
     | '/actions/$instanceId/logs'
@@ -631,6 +655,7 @@ export interface RootRouteChildren {
   DashboardDashboardIdRoute: typeof DashboardDashboardIdRoute
   GroupsGroupIdRoute: typeof GroupsGroupIdRoute
   ProjectsProjectIdRoute: typeof ProjectsProjectIdRouteWithChildren
+  SchemasSplatRoute: typeof SchemasSplatRoute
   UsersUserIdRoute: typeof UsersUserIdRoute
   ActionsIndexRoute: typeof ActionsIndexRoute
   ApisIndexRoute: typeof ApisIndexRoute
@@ -638,6 +663,7 @@ export interface RootRouteChildren {
   DashboardIndexRoute: typeof DashboardIndexRoute
   GroupsIndexRoute: typeof GroupsIndexRoute
   ProjectsIndexRoute: typeof ProjectsIndexRoute
+  SchemasIndexRoute: typeof SchemasIndexRoute
   AppsAppPathEntryIdRoute: typeof AppsAppPathEntryIdRouteWithChildren
   DatasetsDatasetIdEntryIdRoute: typeof DatasetsDatasetIdEntryIdRouteWithChildren
   DatasetsDoiSplatRoute: typeof DatasetsDoiSplatRoute
@@ -682,6 +708,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings/'
       preLoaderRoute: typeof SettingsIndexRouteImport
       parentRoute: typeof SettingsRoute
+    }
+    '/schemas/': {
+      id: '/schemas/'
+      path: '/schemas'
+      fullPath: '/schemas/'
+      preLoaderRoute: typeof SchemasIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/projects/': {
       id: '/projects/'
@@ -752,6 +785,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings/appearance'
       preLoaderRoute: typeof SettingsAppearanceRouteImport
       parentRoute: typeof SettingsRoute
+    }
+    '/schemas/$': {
+      id: '/schemas/$'
+      path: '/schemas/$'
+      fullPath: '/schemas/$'
+      preLoaderRoute: typeof SchemasSplatRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/projects/$projectId': {
       id: '/projects/$projectId'
@@ -1140,6 +1180,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardDashboardIdRoute: DashboardDashboardIdRoute,
   GroupsGroupIdRoute: GroupsGroupIdRoute,
   ProjectsProjectIdRoute: ProjectsProjectIdRouteWithChildren,
+  SchemasSplatRoute: SchemasSplatRoute,
   UsersUserIdRoute: UsersUserIdRoute,
   ActionsIndexRoute: ActionsIndexRoute,
   ApisIndexRoute: ApisIndexRoute,
@@ -1147,6 +1188,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardIndexRoute: DashboardIndexRoute,
   GroupsIndexRoute: GroupsIndexRoute,
   ProjectsIndexRoute: ProjectsIndexRoute,
+  SchemasIndexRoute: SchemasIndexRoute,
   AppsAppPathEntryIdRoute: AppsAppPathEntryIdRouteWithChildren,
   DatasetsDatasetIdEntryIdRoute: DatasetsDatasetIdEntryIdRouteWithChildren,
   DatasetsDoiSplatRoute: DatasetsDoiSplatRoute,

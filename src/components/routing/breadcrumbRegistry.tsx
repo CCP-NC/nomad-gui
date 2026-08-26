@@ -84,6 +84,36 @@ export function resolveBreadcrumbs(
       break
     }
 
+    // Schema browser splat: skip q markers in the crumb trail
+    if (segments[i] === 'schemas' && i < segments.length - 1) {
+      const schemasFn = breadcrumbRegistry['/schemas']
+      if (schemasFn) {
+        const result = schemasFn({isSmallScreen, params})
+        if (result) {
+          breadcrumbs.push(...(Array.isArray(result) ? result : [result]))
+        }
+      } else {
+        breadcrumbs.push({path: currentPath, label: 'schemas'})
+      }
+
+      let j = i + 1
+      while (j < segments.length) {
+        const segment = segments[j]
+        if (segment === 'q' || segment === 'ss') {
+          j += 1
+          continue
+        }
+        // Reconstruct path including any skipped markers for correct hrefs
+        const hrefSegments = segments.slice(0, j + 1)
+        breadcrumbs.push({
+          path: '/' + hrefSegments.join('/'),
+          label: decodeURIComponent(segment),
+        })
+        j += 1
+      }
+      break
+    }
+
     // Match registered patterns from the pathname so $param crumbs still
     // resolve when router params have not caught up yet (AppBar renders
     // during pending route loaders).
@@ -232,4 +262,9 @@ registerBreadcrumb('/north', () => ({
 registerBreadcrumb('/actions', () => ({
   path: '/actions',
   label: 'actions',
+}))
+
+registerBreadcrumb('/schemas', () => ({
+  path: '/schemas',
+  label: 'schemas',
 }))
