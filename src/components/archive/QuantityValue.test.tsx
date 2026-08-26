@@ -431,7 +431,7 @@ describe('QuantityValue', () => {
         />,
         renderOptions,
       )
-      expect(screen.getByDisplayValue('true')).toBeInTheDocument()
+      expect(screen.getByRole('button', {name: 'Yes'})).toBeInTheDocument()
     })
   })
 

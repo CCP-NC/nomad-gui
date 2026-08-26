@@ -17,7 +17,7 @@ const meta: Meta<typeof QuantityValue> = {
     docs: {
       description: {
         component:
-          'A component for displaying and editing boolean quantities using `BoolEditQuantity` annotation. Supports `radio` (default) and `checkbox` variants via the `props` in `eln` annotations.',
+          'A component for displaying and editing boolean quantities using `BoolEditQuantity` annotation. The default editor is a Yes/No button group with a clear action; checkbox is available via the `props` in `eln` annotations.',
       },
     },
   },
@@ -95,10 +95,10 @@ function createBooleanQuantity(
   }
 }
 
-export const ReadOnlyRadio: Story = {
+export const ReadOnlyDefault: Story = {
   args: {
     definition: createBooleanQuantity({
-      name: 'read_only_radio',
+      name: 'read_only_default',
       variant: 'radio',
     }),
     value: true,
@@ -108,7 +108,7 @@ export const ReadOnlyRadio: Story = {
     docs: {
       description: {
         story:
-          'Display of a read-only boolean value (radio variant defaults to True/False text view).',
+          'Display of a read-only boolean value (the editor controls are not shown).',
       },
     },
   },
@@ -127,16 +127,16 @@ export const ReadOnlyCheckbox: Story = {
     docs: {
       description: {
         story:
-          'Display of a read-only boolean value (checkbox variant acts same as radio when readonly: shows True/False text).',
+          'Display of a read-only boolean value using the checkbox annotation (editor controls are not shown).',
       },
     },
   },
 }
 
-export const EditableRadioField: Story = {
+export const EditableYesNoField: Story = {
   args: {
     definition: createBooleanQuantity({
-      name: 'editable_radio',
+      name: 'editable_yes_no',
       variant: 'radio',
     }),
     value: true,
@@ -146,7 +146,8 @@ export const EditableRadioField: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Editable boolean field rendered as radio buttons.',
+        story:
+          'Editable boolean field rendered as a Yes/No button group with a clear action.',
       },
     },
   },
@@ -171,16 +172,16 @@ export const EditableCheckboxField: Story = {
   },
 }
 
-export const EmptyRadio: Story = {
+export const EmptyYesNo: Story = {
   args: {
-    definition: createBooleanQuantity({name: 'empty_radio', variant: 'radio'}),
+    definition: createBooleanQuantity({name: 'empty_yes_no', variant: 'radio'}),
     value: undefined,
     editable: true,
   },
   parameters: {
     docs: {
       description: {
-        story: 'Empty field rendered as radio buttons.',
+        story: 'Empty field rendered as Yes/No buttons with a Not set action.',
       },
     },
   },
@@ -223,7 +224,7 @@ export const CustomLabelCheckbox: Story = {
   },
 }
 
-export const HorizontalListRadio: Story = {
+export const HorizontalListYesNo: Story = {
   args: {
     definition: createBooleanQuantity({
       name: 'horizontal_list',
@@ -237,13 +238,13 @@ export const HorizontalListRadio: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Boolean (radio) fields in horizontal layout.',
+        story: 'Boolean Yes/No fields in horizontal layout.',
       },
     },
   },
 }
 
-export const VerticalListRadio: Story = {
+export const VerticalListYesNo: Story = {
   args: {
     definition: createBooleanQuantity({
       name: 'vertical_list',
@@ -257,7 +258,7 @@ export const VerticalListRadio: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Boolean (checkbox) fields in vertical layout.',
+        story: 'Boolean Yes/No fields in vertical layout.',
       },
     },
   },
@@ -277,7 +278,7 @@ export const HorizontalCheckbox: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Boolean (radio) fields in horizontal layout.',
+        story: 'Boolean checkbox fields in horizontal layout.',
       },
     },
   },

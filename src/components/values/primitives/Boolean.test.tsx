@@ -29,20 +29,17 @@ describe('Boolean', () => {
         onError={handleError}
       />,
     )
-    const trueLabel = screen.getByText('true').closest('label') as HTMLElement
-    const falseLabel = screen.getByText('false').closest('label') as HTMLElement
-    const noValueLabel = screen
-      .getByText('placeholder')
-      .closest('label') as HTMLElement
+    const yesButton = screen.getByRole('button', {name: 'Yes'})
+    const noButton = screen.getByRole('button', {name: 'No'})
+    const clearButton = screen.getByRole('button', {name: 'Clear'})
 
-    expect(trueLabel?.firstChild).toHaveClass('Mui-checked')
-    expect(falseLabel?.firstChild).not.toHaveClass('Mui-checked')
-    expect(noValueLabel?.firstChild).not.toHaveClass('Mui-checked')
+    expect(yesButton).toHaveAttribute('aria-pressed', 'true')
+    expect(noButton).toHaveAttribute('aria-pressed', 'false')
 
-    act(() => fireEvent.click(falseLabel))
+    act(() => fireEvent.click(noButton))
     expect(handleChange).toHaveBeenCalledWith(false)
 
-    act(() => fireEvent.click(noValueLabel))
+    act(() => fireEvent.click(clearButton))
     expect(handleChange).toHaveBeenCalledWith(undefined)
 
     expect(handleError).not.toHaveBeenCalled()

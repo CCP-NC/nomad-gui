@@ -104,7 +104,7 @@ test.describe(() => {
   })
 
   test('Edit boolean quantity', async ({page}) => {
-    await page.getByRole('radio', {name: 'true'}).click()
+    await page.getByRole('button', {name: 'Yes', exact: true}).click()
     await page.getByRole('checkbox', {name: 'Preview'}).click()
     await expect(page.getByLabel('Edit bool')).toHaveText('true')
     await page.getByRole('button', {name: 'Save'}).click()
@@ -113,7 +113,7 @@ test.describe(() => {
     await expect(page.getByLabel('Edit bool')).toHaveText('true')
     await page.getByRole('checkbox', {name: 'Preview'}).click()
 
-    await page.getByRole('radio', {name: 'false'}).click()
+    await page.getByRole('button', {name: 'No', exact: true}).click()
     await page.getByRole('checkbox', {name: 'Preview'}).click()
     await expect(page.getByLabel('Edit bool')).toHaveText('false')
     await page.getByRole('button', {name: 'Save'}).click()

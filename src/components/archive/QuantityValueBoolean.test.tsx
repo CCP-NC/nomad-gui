@@ -85,8 +85,8 @@ describe('QuantityValue with BoolEditQuantity', () => {
     })
   })
 
-  describe('Editable boolean field (Radio variant - Default)', () => {
-    it('renders as radio buttons when editable is true', () => {
+  describe('Editable boolean field (Yes/No split button - Default)', () => {
+    it('renders as a Yes/No split button when editable is true', () => {
       render(
         <QuantityValue
           definition={createBooleanQuantity()}
@@ -94,12 +94,12 @@ describe('QuantityValue with BoolEditQuantity', () => {
           editable={true}
         />,
       )
-      const inputs = screen.getAllByRole('radio')
-      expect(inputs).toHaveLength(2)
-      expect(inputs[0]).toBeChecked()
+      expect(screen.getByRole('button', {name: 'Yes'})).toBeInTheDocument()
+      expect(screen.getByRole('button', {name: 'No'})).toBeInTheDocument()
+      expect(screen.getByRole('button', {name: 'Clear'})).toBeInTheDocument()
     })
 
-    it('calls onChange when value is changed via radio', async () => {
+    it('calls onChange when value is changed via the split button', async () => {
       const user = userEvent.setup()
       const onChange = vi.fn()
 
@@ -112,11 +112,39 @@ describe('QuantityValue with BoolEditQuantity', () => {
         />,
       )
 
-      const radios = screen.getAllByRole('radio')
-      //click the 'false' radio
-      await user.click(radios[1])
+      await user.click(screen.getByRole('button', {name: 'No'}))
 
       expect(onChange).toHaveBeenCalledWith(false)
+    })
+
+    it('clears the value', async () => {
+      const user = userEvent.setup()
+      const onChange = vi.fn()
+
+      render(
+        <QuantityValue
+          definition={createBooleanQuantity()}
+          value={true}
+          editable={true}
+          onChange={onChange}
+        />,
+      )
+
+      await user.click(screen.getByRole('button', {name: 'Clear'}))
+
+      expect(onChange).toHaveBeenCalledWith(undefined)
+    })
+
+    it('shows Unset when the value is undefined', () => {
+      render(
+        <QuantityValue
+          definition={createBooleanQuantity()}
+          value={undefined}
+          editable={true}
+        />,
+      )
+
+      expect(screen.getByRole('button', {name: 'Not set'})).toBeDisabled()
     })
   })
 
