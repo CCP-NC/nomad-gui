@@ -743,27 +743,29 @@ export function useCreateNewFolder(projectId: string) {
     onError: showError,
   })
 }
-export function useRenameFile(projectId: string) {
+export function useRenameFileOrFolder(projectId: string) {
   const api = useApi()
   const queryClient = useQueryClient()
   const {showSnackbar, showError} = useSnackbar()
 
   return useMutation({
     mutationFn: async ({
-      filePath,
-      fileName,
-      newFileName,
+      path,
+      oldName,
+      newName,
       triggerProcessing = true,
+      isFolder = false,
       afterSuccess,
     }: {
-      filePath: string
-      fileName: string
-      newFileName: string
+      path: string
+      oldName: string
+      newName: string
       triggerProcessing?: boolean
+      isFolder?: boolean
       afterSuccess: () => void
     }) => {
-      const parentFolder = filePath?.includes('/')
-        ? filePath?.replace(`/${fileName}`, '')
+      const parentFolder = path?.includes('/')
+        ? path?.replace(`/${oldName}`, '')
         : ''
       try {
         await api?.put(
@@ -772,8 +774,8 @@ export function useRenameFile(projectId: string) {
           undefined,
           {
             copy_or_move: 'move',
-            file_name: newFileName,
-            copy_or_move_source_path: filePath,
+            file_name: newName,
+            copy_or_move_source_path: path,
             trigger_processing: triggerProcessing,
           },
         )
@@ -781,7 +783,9 @@ export function useRenameFile(projectId: string) {
         queryClient.invalidateQueries({
           queryKey: queryKeys.project.detail(projectId),
         })
-        showSnackbar('File renamed successfully', {variant: 'success'})
+        showSnackbar(`${isFolder ? 'Folder' : 'File'} renamed successfully`, {
+          variant: 'success',
+        })
         afterSuccess()
       } catch (error) {
         showError(error)
@@ -791,7 +795,7 @@ export function useRenameFile(projectId: string) {
 }
 export type CopyMoveMode = 'move' | 'copy'
 
-export function useCopyOrMoveFile(projectId: string) {
+export function useCopyOrMoveFileOrFolder(projectId: string) {
   const api = useApi()
   const queryClient = useQueryClient()
   const {showSnackbar, showError} = useSnackbar()
@@ -799,28 +803,30 @@ export function useCopyOrMoveFile(projectId: string) {
   return useMutation({
     mutationFn: async ({
       mode,
-      filePath,
-      targetFolder,
-      newFileName,
+      path,
+      targetPath,
+      newName,
       triggerProcessing = true,
+      isFolder = false,
       afterSuccess,
     }: {
       mode: CopyMoveMode
-      filePath: string
-      targetFolder: string
-      newFileName?: string
+      path: string
+      targetPath: string
+      newName?: string
       triggerProcessing?: boolean
+      isFolder?: boolean
       afterSuccess: () => void
     }) => {
       try {
         await api?.put(
-          `/uploads/${encodeURIComponent(projectId)}/raw/${encodeURIPath(targetFolder === '/' ? '' : targetFolder)}`,
+          `/uploads/${encodeURIComponent(projectId)}/raw/${encodeURIPath(targetPath === '/' ? '' : targetPath)}`,
           undefined,
           undefined,
           {
             copy_or_move: mode,
-            copy_or_move_source_path: filePath,
-            file_name: newFileName ?? (filePath.split('/').pop() as string),
+            copy_or_move_source_path: path,
+            file_name: newName ?? (path.split('/').pop() as string),
             trigger_processing: triggerProcessing,
           },
         )
@@ -828,10 +834,11 @@ export function useCopyOrMoveFile(projectId: string) {
         queryClient.invalidateQueries({
           queryKey: queryKeys.project.detail(projectId),
         })
+        const entityLabel = isFolder ? 'Folder' : 'File'
         showSnackbar(
           mode === 'copy'
-            ? 'File copied successfully'
-            : 'File moved successfully',
+            ? `${entityLabel} copied successfully`
+            : `${entityLabel} moved successfully`,
           {variant: 'success'},
         )
         afterSuccess()

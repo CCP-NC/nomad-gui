@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest'
 
-import {getParentFolderPath, validateFilePath} from './filePaths'
+import {getParentFolderPath, getRowPath, validateFilePath} from './filePaths'
 
 describe('validateFilePath', () => {
   it('accepts a plain filename', () => {
@@ -95,5 +95,23 @@ describe('getParentFolderPath', () => {
 
   it('drops a trailing slash segment when computing the parent', () => {
     expect(getParentFolderPath('a/b/')).toBe('a/b')
+  })
+})
+
+describe('getRowPath', () => {
+  it('uses the row path as-is when it already has one (file rows)', () => {
+    expect(
+      getRowPath({name: 'report.csv', path: 'folder-a/report.csv'}, 'ignored'),
+    ).toBe('folder-a/report.csv')
+  })
+
+  it('reconstructs the path from the current directory and name when the row has no path (folder rows)', () => {
+    expect(getRowPath({name: 'my-folder'}, 'folder-a')).toBe(
+      'folder-a/my-folder',
+    )
+  })
+
+  it('reconstructs a root-level path when the current directory is empty', () => {
+    expect(getRowPath({name: 'my-folder'}, '')).toBe('my-folder')
   })
 })

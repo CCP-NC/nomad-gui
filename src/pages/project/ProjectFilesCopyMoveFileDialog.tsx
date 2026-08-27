@@ -9,15 +9,16 @@ import {
   Typography,
 } from '@mui/material'
 import {Box, Stack} from '@mui/system'
-import {Suspense, useState} from 'react'
+import {useParams} from '@tanstack/react-router'
+import {Suspense} from 'react'
 
-import {type CopyMoveMode, useCopyOrMoveFile} from '../../api/mutations'
+import {type CopyMoveMode} from '../../api/mutations'
 import {OpenIcon} from '../../components/misc/icons'
 import {FilesTreeInner} from '../../components/page/FilesTree'
 import FilesTreeProvider from '../../components/page/FilesTreeProvider'
-import useFilesTree from '../../components/page/useFilesTree'
-import {getParentFolderPath, validateFilePath} from '../../utils/filePaths'
+import {getParentFolderPath, getRowPath} from '../../utils/filePaths'
 import {DirectoryResponseWithName, FileResponseWithName} from './ProjectFiles'
+import {useCopyMoveFileDialogController} from './useCopyMoveFileDialogController'
 
 export type UploadFileRow = DirectoryResponseWithName & FileResponseWithName
 export type Props = {
@@ -27,34 +28,39 @@ export type Props = {
   onClose: () => void
   uploadId: string
 }
+type InnerDialogProps = Props & {
+  // The full path of `rowToMove`, relative to the raw folder. Resolved by the
+  // parent component, since directory rows don't carry a `path` of their own
+  // (see `getRowPath`).
+  sourcePath: string
+}
 
-const InnerDialog = ({mode, rowToMove, onCancel, onClose, uploadId}: Props) => {
-  const isCopy = mode === 'copy'
-  const {selectedFolder} = useFilesTree()
-  const copyOrMoveFileMutation = useCopyOrMoveFile(uploadId)
-  const [newFileName, setNewFileName] = useState(rowToMove.name)
-  const parentFolderPath = getParentFolderPath(rowToMove.path, '/')
-  const {value: trimmedFileName, error: fileNameError} =
-    validateFilePath(newFileName)
-
-  const isUnchangedLocation =
-    selectedFolder === parentFolderPath && trimmedFileName === rowToMove.name
-
-  const isActionDisabled =
-    copyOrMoveFileMutation.isPending ||
-    (isCopy
-      ? !selectedFolder || !!fileNameError || isUnchangedLocation
-      : !selectedFolder || selectedFolder === parentFolderPath)
-
-  const handleConfirm = () => {
-    copyOrMoveFileMutation.mutate({
-      mode,
-      afterSuccess: onClose,
-      filePath: rowToMove.path as string,
-      targetFolder: selectedFolder as string,
-      ...(isCopy ? {newFileName: trimmedFileName} : {}),
-    })
-  }
+const InnerDialog = ({
+  mode,
+  rowToMove,
+  sourcePath,
+  onCancel,
+  onClose,
+  uploadId,
+}: InnerDialogProps) => {
+  const {
+    isCopy,
+    isFolder,
+    entityLabel,
+    selectedFolder,
+    newFileName,
+    setNewFileName,
+    trimmedFileName,
+    fileNameError,
+    isActionDisabled,
+    handleConfirm,
+  } = useCopyMoveFileDialogController({
+    mode,
+    rowToMove,
+    sourcePath,
+    onClose,
+    uploadId,
+  })
 
   return (
     <>
@@ -68,7 +74,7 @@ const InnerDialog = ({mode, rowToMove, onCancel, onClose, uploadId}: Props) => {
       >
         <Box sx={{paddingX: 3, paddingBottom: 1}}>
           <Typography variant='h2' sx={{marginBottom: 0}}>
-            {isCopy ? 'Copy file' : 'Move file'}
+            {isCopy ? 'Copy' : 'Move'} {entityLabel}
           </Typography>
 
           <Box
@@ -182,7 +188,7 @@ const InnerDialog = ({mode, rowToMove, onCancel, onClose, uploadId}: Props) => {
           onClick={handleConfirm}
           disabled={isActionDisabled}
         >
-          {isCopy ? 'Copy File' : 'Move File'}
+          {isCopy ? 'Copy' : 'Move'} {isFolder ? 'Folder' : 'File'}
         </Button>
       </DialogActions>
     </>
@@ -196,7 +202,11 @@ const ProjectFilesCopyMoveFileDialog = ({
   onClose,
   uploadId,
 }: Props) => {
-  const parentFolderPath = getParentFolderPath(rowToMove.path, '/')
+  // Directory rows don't carry a `path` (see `getRowPath`), so it has to be
+  // reconstructed from the folder currently being browsed.
+  const {_splat} = useParams({strict: false})
+  const sourcePath = getRowPath(rowToMove, _splat || '')
+  const parentFolderPath = getParentFolderPath(sourcePath, '/')
 
   return (
     <>
@@ -232,14 +242,17 @@ const ProjectFilesCopyMoveFileDialog = ({
         >
           <FilesTreeProvider
             projectId={uploadId}
-            path={rowToMove.path || ''}
-            initialFilePath={rowToMove.path || ''}
-            initialSelectedFolder={mode === 'copy' ? parentFolderPath : undefined}
+            path={sourcePath}
+            initialFilePath={sourcePath}
+            initialSelectedFolder={
+              mode === 'copy' ? parentFolderPath : undefined
+            }
             mode='single-folder-select'
           >
             <InnerDialog
               mode={mode}
               rowToMove={rowToMove}
+              sourcePath={sourcePath}
               onCancel={onCancel}
               onClose={onClose}
               uploadId={uploadId}

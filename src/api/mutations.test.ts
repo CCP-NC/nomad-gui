@@ -5,7 +5,7 @@ import {ApiError} from './ApiProvider'
 import {
   buildActionAssetUploadFormData,
   useArchiveEdit,
-  useCopyOrMoveFile,
+  useCopyOrMoveFileOrFolder,
   useCreateNewFolder,
   useCreatePersonalAccessToken,
   useCreateProject,
@@ -16,7 +16,7 @@ import {
   useOwnership,
   useProjectProcess,
   useProjectStopProcessing,
-  useRenameFile,
+  useRenameFileOrFolder,
   useRevokePersonalAccessToken,
   useRotatePersonalAccessToken,
 } from './mutations'
@@ -346,19 +346,19 @@ describe('project schema invalidation mutations', () => {
     const afterSuccess = vi.fn()
     mockPut.mockResolvedValue({ok: true})
 
-    const mutation = useRenameFile('upload-1') as unknown as {
+    const mutation = useRenameFileOrFolder('upload-1') as unknown as {
       mutationFn: (payload: {
-        filePath: string
-        fileName: string
-        newFileName: string
+        path: string
+        oldName: string
+        newName: string
         afterSuccess: () => void
       }) => Promise<void>
     }
 
     await mutation.mutationFn({
-      filePath: 'raw/schema.archive.yaml',
-      fileName: 'schema.archive.yaml',
-      newFileName: 'renamed.archive.yaml',
+      path: 'raw/schema.archive.yaml',
+      oldName: 'schema.archive.yaml',
+      newName: 'renamed.archive.yaml',
       afterSuccess,
     })
 
@@ -743,7 +743,7 @@ describe('useCreateNewFolder', () => {
   })
 })
 
-describe('useRenameFile', () => {
+describe('useRenameFileOrFolder', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
@@ -752,20 +752,20 @@ describe('useRenameFile', () => {
     mockPut.mockResolvedValue({ok: true})
     const afterSuccess = vi.fn()
 
-    const mutation = useRenameFile('project-123') as unknown as {
+    const mutation = useRenameFileOrFolder('project-123') as unknown as {
       mutationFn: (payload: {
-        filePath: string
-        fileName: string
-        newFileName: string
+        path: string
+        oldName: string
+        newName: string
         afterSuccess: () => void
       }) => Promise<void>
     }
 
     await expect(
       mutation.mutationFn({
-        filePath: 'parent/old.txt',
-        fileName: 'old.txt',
-        newFileName: 'new.txt',
+        path: 'parent/old.txt',
+        oldName: 'old.txt',
+        newName: 'new.txt',
         afterSuccess,
       }),
     ).resolves.toBeUndefined()
@@ -793,11 +793,11 @@ describe('useRenameFile', () => {
   it('forwards triggerProcessing=false when renaming a file', async () => {
     mockPut.mockResolvedValue({ok: true})
 
-    const mutation = useRenameFile('project-123') as unknown as {
+    const mutation = useRenameFileOrFolder('project-123') as unknown as {
       mutationFn: (payload: {
-        filePath: string
-        fileName: string
-        newFileName: string
+        path: string
+        oldName: string
+        newName: string
         triggerProcessing?: boolean
         afterSuccess: () => void
       }) => Promise<void>
@@ -805,9 +805,9 @@ describe('useRenameFile', () => {
 
     await expect(
       mutation.mutationFn({
-        filePath: 'parent/old.txt',
-        fileName: 'old.txt',
-        newFileName: 'new.txt',
+        path: 'parent/old.txt',
+        oldName: 'old.txt',
+        newName: 'new.txt',
         triggerProcessing: false,
         afterSuccess: vi.fn(),
       }),
@@ -831,20 +831,20 @@ describe('useRenameFile', () => {
     mockPut.mockRejectedValue(error)
     const afterSuccess = vi.fn()
 
-    const mutation = useRenameFile('project-123') as unknown as {
+    const mutation = useRenameFileOrFolder('project-123') as unknown as {
       mutationFn: (payload: {
-        filePath: string
-        fileName: string
-        newFileName: string
+        path: string
+        oldName: string
+        newName: string
         afterSuccess: () => void
       }) => Promise<void>
     }
 
     await expect(
       mutation.mutationFn({
-        filePath: 'parent/old.txt',
-        fileName: 'old.txt',
-        newFileName: 'new.txt',
+        path: 'parent/old.txt',
+        oldName: 'old.txt',
+        newName: 'new.txt',
         afterSuccess,
       }),
     ).resolves.toBeUndefined()
@@ -854,16 +854,16 @@ describe('useRenameFile', () => {
   })
 })
 
-describe('useCopyOrMoveFile', () => {
+describe('useCopyOrMoveFileOrFolder', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
 
   type MutationFn = (payload: {
     mode: 'copy' | 'move'
-    filePath: string
-    targetFolder: string
-    newFileName?: string
+    path: string
+    targetPath: string
+    newName?: string
     afterSuccess: () => void
   }) => Promise<void>
 
@@ -872,15 +872,15 @@ describe('useCopyOrMoveFile', () => {
       mockPut.mockResolvedValue({ok: true})
       const afterSuccess = vi.fn()
 
-      const mutation = useCopyOrMoveFile('project-123') as unknown as {
+      const mutation = useCopyOrMoveFileOrFolder('project-123') as unknown as {
         mutationFn: MutationFn
       }
 
       await expect(
         mutation.mutationFn({
           mode: 'move',
-          filePath: 'folder-a/report.csv',
-          targetFolder: 'target-folder',
+          path: 'folder-a/report.csv',
+          targetPath: 'target-folder',
           afterSuccess,
         }),
       ).resolves.toBeUndefined()
@@ -899,26 +899,23 @@ describe('useCopyOrMoveFile', () => {
       expect(mockInvalidateQueries).toHaveBeenCalledWith({
         queryKey: ['project', 'project-123'],
       })
-      expect(mockShowSnackbar).toHaveBeenCalledWith(
-        'File moved successfully',
-        {
-          variant: 'success',
-        },
-      )
+      expect(mockShowSnackbar).toHaveBeenCalledWith('File moved successfully', {
+        variant: 'success',
+      })
       expect(afterSuccess).toHaveBeenCalledTimes(1)
     })
 
     it('normalizes the root target folder "/" to an empty path segment', async () => {
       mockPut.mockResolvedValue({ok: true})
 
-      const mutation = useCopyOrMoveFile('project-123') as unknown as {
+      const mutation = useCopyOrMoveFileOrFolder('project-123') as unknown as {
         mutationFn: MutationFn
       }
 
       await mutation.mutationFn({
         mode: 'move',
-        filePath: 'folder-a/report.csv',
-        targetFolder: '/',
+        path: 'folder-a/report.csv',
+        targetPath: '/',
         afterSuccess: vi.fn(),
       })
 
@@ -940,15 +937,15 @@ describe('useCopyOrMoveFile', () => {
       mockPut.mockRejectedValue(error)
       const afterSuccess = vi.fn()
 
-      const mutation = useCopyOrMoveFile('project-123') as unknown as {
+      const mutation = useCopyOrMoveFileOrFolder('project-123') as unknown as {
         mutationFn: MutationFn
       }
 
       await expect(
         mutation.mutationFn({
           mode: 'move',
-          filePath: 'folder-a/report.csv',
-          targetFolder: 'target-folder',
+          path: 'folder-a/report.csv',
+          targetPath: 'target-folder',
           afterSuccess,
         }),
       ).resolves.toBeUndefined()
@@ -960,14 +957,14 @@ describe('useCopyOrMoveFile', () => {
     it('preserves path separators when the target folder is nested', async () => {
       mockPut.mockResolvedValue({ok: true})
 
-      const mutation = useCopyOrMoveFile('project-123') as unknown as {
+      const mutation = useCopyOrMoveFileOrFolder('project-123') as unknown as {
         mutationFn: MutationFn
       }
 
       await mutation.mutationFn({
         mode: 'move',
-        filePath: 'report.csv',
-        targetFolder: 'folder-a/folder-b',
+        path: 'report.csv',
+        targetPath: 'folder-a/folder-b',
         afterSuccess: vi.fn(),
       })
 
@@ -983,6 +980,35 @@ describe('useCopyOrMoveFile', () => {
         },
       )
     })
+
+    it('moves a folder the same way as a file, using the folder path as the source', async () => {
+      mockPut.mockResolvedValue({ok: true})
+      const afterSuccess = vi.fn()
+
+      const mutation = useCopyOrMoveFileOrFolder('project-123') as unknown as {
+        mutationFn: MutationFn
+      }
+
+      await mutation.mutationFn({
+        mode: 'move',
+        path: 'folder-a/my-folder',
+        targetPath: 'folder-b',
+        afterSuccess,
+      })
+
+      expect(mockPut).toHaveBeenCalledWith(
+        '/uploads/project-123/raw/folder-b',
+        undefined,
+        undefined,
+        {
+          copy_or_move: 'move',
+          copy_or_move_source_path: 'folder-a/my-folder',
+          file_name: 'my-folder',
+          trigger_processing: true,
+        },
+      )
+      expect(afterSuccess).toHaveBeenCalledTimes(1)
+    })
   })
 
   describe('copy mode', () => {
@@ -990,16 +1016,16 @@ describe('useCopyOrMoveFile', () => {
       mockPut.mockResolvedValue({ok: true})
       const afterSuccess = vi.fn()
 
-      const mutation = useCopyOrMoveFile('project-123') as unknown as {
+      const mutation = useCopyOrMoveFileOrFolder('project-123') as unknown as {
         mutationFn: MutationFn
       }
 
       await expect(
         mutation.mutationFn({
           mode: 'copy',
-          filePath: 'folder-a/report.csv',
-          targetFolder: 'target-folder',
-          newFileName: 'report-copy.csv',
+          path: 'folder-a/report.csv',
+          targetPath: 'target-folder',
+          newName: 'report-copy.csv',
           afterSuccess,
         }),
       ).resolves.toBeUndefined()
@@ -1030,15 +1056,15 @@ describe('useCopyOrMoveFile', () => {
     it('normalizes the root target folder "/" to an empty path segment', async () => {
       mockPut.mockResolvedValue({ok: true})
 
-      const mutation = useCopyOrMoveFile('project-123') as unknown as {
+      const mutation = useCopyOrMoveFileOrFolder('project-123') as unknown as {
         mutationFn: MutationFn
       }
 
       await mutation.mutationFn({
         mode: 'copy',
-        filePath: 'folder-a/report.csv',
-        targetFolder: '/',
-        newFileName: 'report-copy.csv',
+        path: 'folder-a/report.csv',
+        targetPath: '/',
+        newName: 'report-copy.csv',
         afterSuccess: vi.fn(),
       })
 
@@ -1060,22 +1086,52 @@ describe('useCopyOrMoveFile', () => {
       mockPut.mockRejectedValue(error)
       const afterSuccess = vi.fn()
 
-      const mutation = useCopyOrMoveFile('project-123') as unknown as {
+      const mutation = useCopyOrMoveFileOrFolder('project-123') as unknown as {
         mutationFn: MutationFn
       }
 
       await expect(
         mutation.mutationFn({
           mode: 'copy',
-          filePath: 'folder-a/report.csv',
-          targetFolder: 'target-folder',
-          newFileName: 'report-copy.csv',
+          path: 'folder-a/report.csv',
+          targetPath: 'target-folder',
+          newName: 'report-copy.csv',
           afterSuccess,
         }),
       ).resolves.toBeUndefined()
 
       expect(mockShowError).toHaveBeenCalledWith(error)
       expect(afterSuccess).not.toHaveBeenCalled()
+    })
+
+    it('copies a folder the same way as a file, using the folder path as the source', async () => {
+      mockPut.mockResolvedValue({ok: true})
+      const afterSuccess = vi.fn()
+
+      const mutation = useCopyOrMoveFileOrFolder('project-123') as unknown as {
+        mutationFn: MutationFn
+      }
+
+      await mutation.mutationFn({
+        mode: 'copy',
+        path: 'folder-a/my-folder',
+        targetPath: 'target-folder',
+        newName: 'my-folder-copy',
+        afterSuccess,
+      })
+
+      expect(mockPut).toHaveBeenCalledWith(
+        '/uploads/project-123/raw/target-folder',
+        undefined,
+        undefined,
+        {
+          copy_or_move: 'copy',
+          copy_or_move_source_path: 'folder-a/my-folder',
+          file_name: 'my-folder-copy',
+          trigger_processing: true,
+        },
+      )
+      expect(afterSuccess).toHaveBeenCalledTimes(1)
     })
   })
 })
@@ -1243,43 +1299,46 @@ describe('useOwnership', () => {
       }
     })
 
-    it.each(actionCases)('$name invalidates the expected queries', async (action) => {
-      const mutation = useOwnership(
-        resource.resourceType,
-        resource.resourceId,
-      ) as unknown as OwnershipMutationTestShape
-
-      await mutation.onSuccess?.(
-        undefined as never,
-        action.request,
-        undefined as never,
-      )
-
-      const expectedInvalidationCount = 4
-      expect(mockInvalidateQueries).toHaveBeenCalledTimes(
-        expectedInvalidationCount,
-      )
-      expect(mockInvalidateQueries).toHaveBeenCalledWith({
-        queryKey: resource.resourceKey,
-      })
-      expect(mockInvalidateQueries).toHaveBeenCalledWith({
-        queryKey: resource.collectionKey,
-      })
-      expect(mockInvalidateQueries).toHaveBeenCalledWith({
-        queryKey: queryKeys.ownership.transferStateByResource(
+    it.each(actionCases)(
+      '$name invalidates the expected queries',
+      async (action) => {
+        const mutation = useOwnership(
           resource.resourceType,
           resource.resourceId,
-        ),
-      })
+        ) as unknown as OwnershipMutationTestShape
 
-      expect(mockInvalidateQueries).toHaveBeenCalledWith({
-        queryKey: queryKeys.ownership.transferStateByResourceDirection(
-          resource.resourceType,
-          resource.resourceId,
-          'incoming',
-        ),
-      })
-    })
+        await mutation.onSuccess?.(
+          undefined as never,
+          action.request,
+          undefined as never,
+        )
+
+        const expectedInvalidationCount = 4
+        expect(mockInvalidateQueries).toHaveBeenCalledTimes(
+          expectedInvalidationCount,
+        )
+        expect(mockInvalidateQueries).toHaveBeenCalledWith({
+          queryKey: resource.resourceKey,
+        })
+        expect(mockInvalidateQueries).toHaveBeenCalledWith({
+          queryKey: resource.collectionKey,
+        })
+        expect(mockInvalidateQueries).toHaveBeenCalledWith({
+          queryKey: queryKeys.ownership.transferStateByResource(
+            resource.resourceType,
+            resource.resourceId,
+          ),
+        })
+
+        expect(mockInvalidateQueries).toHaveBeenCalledWith({
+          queryKey: queryKeys.ownership.transferStateByResourceDirection(
+            resource.resourceType,
+            resource.resourceId,
+            'incoming',
+          ),
+        })
+      },
+    )
   })
 })
 

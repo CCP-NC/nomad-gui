@@ -46,7 +46,7 @@ import ProjectFilesDeleteDialog, {
   ProjectFileRow,
 } from './ProjectFilesDeleteDialog'
 import {DirectoryOrFileIcon} from './ProjectFilesNav'
-import ProjectFilesRenameFile from './ProjectFilesRenameFile'
+import ProjectFilesRenameFileOrFolder from './ProjectFilesRenameFileOrFolder'
 
 type ProjectFilesTableProps = {
   projectId: string
@@ -343,32 +343,24 @@ export default function ProjectFilesTable({
           <ListItemText>Open {(row.m_is || '').toLowerCase()}</ListItemText>
         </MenuItem>,
         <Divider key='devider-1' />,
-        <MenuItem
-          key='rename'
-          onClick={() => setRowToRename(row)}
-          disabled={row.m_is === 'Directory'}
-        >
+        <MenuItem key='rename' onClick={() => setRowToRename(row)}>
           <ListItemIcon>
             <EditIcon fontSize='small' />
           </ListItemIcon>
           <ListItemText>Rename</ListItemText>
         </MenuItem>,
-        row.m_is === 'File' && (
-          <MenuItem key='move' onClick={() => setRowToMove(row)}>
-            <ListItemIcon>
-              <MoveFileIcon fontSize='small' />
-            </ListItemIcon>
-            <ListItemText>Move</ListItemText>
-          </MenuItem>
-        ),
-        row.m_is === 'File' && (
-          <MenuItem key='copy' onClick={() => setRowToCopy(row)}>
-            <ListItemIcon>
-              <CopyIcon fontSize='small' />
-            </ListItemIcon>
-            <ListItemText>Copy</ListItemText>
-          </MenuItem>
-        ),
+        <MenuItem key='move' onClick={() => setRowToMove(row)}>
+          <ListItemIcon>
+            <MoveFileIcon fontSize='small' />
+          </ListItemIcon>
+          <ListItemText>Move</ListItemText>
+        </MenuItem>,
+        <MenuItem key='copy' onClick={() => setRowToCopy(row)}>
+          <ListItemIcon>
+            <CopyIcon fontSize='small' />
+          </ListItemIcon>
+          <ListItemText>Copy</ListItemText>
+        </MenuItem>,
         <MenuItem key='delete' onClick={() => setRowsToDelete([row])}>
           <ListItemIcon>
             <DeleteIcon fontSize='small' />
@@ -467,7 +459,7 @@ export default function ProjectFilesTable({
   return (
     <>
       {rowToRename && (
-        <ProjectFilesRenameFile
+        <ProjectFilesRenameFileOrFolder
           rowToRename={rowToRename}
           onClose={() => setRowToRename(null)}
           onCancel={() => setRowToRename(null)}

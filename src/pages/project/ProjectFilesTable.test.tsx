@@ -47,6 +47,18 @@ vi.mock('./ProjectFilesCopyMoveFileDialog', async () => {
   }
 })
 
+vi.mock('./ProjectFilesRenameFileOrFolder', async () => {
+  const React = await import('react')
+  return {
+    default: ({rowToRename}: any) =>
+      React.createElement(
+        'div',
+        {'data-testid': 'rename-dialog'},
+        rowToRename?.name,
+      ),
+  }
+})
+
 vi.mock('../../components/table/RoutingTable', async () => {
   const React = await import('react')
 
@@ -67,6 +79,7 @@ vi.mock('../../components/table/RoutingTable', async () => {
       const clickContextDownload = () => clickContextMenuItem('download')
       const clickContextMove = () => clickContextMenuItem('move')
       const clickContextCopy = () => clickContextMenuItem('copy')
+      const clickContextRename = () => clickContextMenuItem('rename')
       const clickToolbarDownload = () => {
         const actions = toolbarSelectActions?.({
           getSelectedRowModel: () => ({rows: [{original: firstRow}]}),
@@ -93,6 +106,11 @@ vi.mock('../../components/table/RoutingTable', async () => {
           'button',
           {type: 'button', onClick: clickContextCopy},
           'context copy',
+        ),
+        React.createElement(
+          'button',
+          {type: 'button', onClick: clickContextRename},
+          'context rename',
         ),
         React.createElement(
           'button',
@@ -260,6 +278,51 @@ describe('ProjectFilesTable – move and copy', () => {
 
     expect(screen.getByTestId('copy-dialog')).toHaveTextContent('CHG.gz')
     expect(screen.queryByTestId('move-dialog')).not.toBeInTheDocument()
+  })
+
+  it('opens the copy dialog for a directory row', async () => {
+    const user = userEvent.setup()
+    const folderData = {
+      'my-folder': {m_is: 'Directory', size: 0},
+    } as unknown as DirectoryResponse
+
+    await renderWithRouter(
+      <ProjectFilesTable {...defaultProps} data={folderData} />,
+    )
+
+    await user.click(screen.getByRole('button', {name: 'context copy'}))
+
+    expect(screen.getByTestId('copy-dialog')).toHaveTextContent('my-folder')
+  })
+
+  it('opens the move dialog for a directory row', async () => {
+    const user = userEvent.setup()
+    const folderData = {
+      'my-folder': {m_is: 'Directory', size: 0},
+    } as unknown as DirectoryResponse
+
+    await renderWithRouter(
+      <ProjectFilesTable {...defaultProps} data={folderData} />,
+    )
+
+    await user.click(screen.getByRole('button', {name: 'context move'}))
+
+    expect(screen.getByTestId('move-dialog')).toHaveTextContent('my-folder')
+  })
+
+  it('opens the rename dialog for a directory row', async () => {
+    const user = userEvent.setup()
+    const folderData = {
+      'my-folder': {m_is: 'Directory', size: 0},
+    } as unknown as DirectoryResponse
+
+    await renderWithRouter(
+      <ProjectFilesTable {...defaultProps} data={folderData} />,
+    )
+
+    await user.click(screen.getByRole('button', {name: 'context rename'}))
+
+    expect(screen.getByTestId('rename-dialog')).toHaveTextContent('my-folder')
   })
 })
 
