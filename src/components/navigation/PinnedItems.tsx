@@ -83,6 +83,7 @@ export default function PinnedItems<T extends {id: string} = PinnedPage>({
     <PinnedItemsList
       items={items}
       onUnpin={onUnpin}
+      itemLabel={itemLabel}
       onReorder={onReorder}
       maxVisibleItems={maxVisibleItemsByVariant[variant]}
       // In a menu the items are not on a card of their own, so separating them

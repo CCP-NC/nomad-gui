@@ -9,14 +9,13 @@ import {
 } from '@mui/material'
 import {Link} from '@tanstack/react-router'
 
+import PinButton from '../../components/buttons/PinButton'
 import JsonViewer from '../../components/fileviewer/JsonViewer'
 import {
   ArrowForwardIcon,
   DevIcon,
   OpenInNewIcon,
-  PinIcon,
 } from '../../components/misc/icons'
-import {useUserStorageEnabled} from '../../components/userStorage/useUserStorage'
 import {DashboardInfo} from '../../hooks/useDashboards'
 import useToggle from '../../hooks/useToggle'
 
@@ -55,29 +54,13 @@ export function DashboardPinAction({
   pinned?: boolean
   onPin?: () => void
 }) {
-  const enabled = useUserStorageEnabled()
   return (
-    <Tooltip
-      title={
-        enabled
-          ? pinned
-            ? 'Unpin dashboard'
-            : 'Pin dashboard'
-          : 'Sign in to pin dashboards'
-      }
-    >
-      <span>
-        <IconButton
-          size='small'
-          aria-label='pin'
-          disabled={!enabled}
-          color={pinned ? 'primary' : 'default'}
-          onClick={() => onPin?.()}
-        >
-          <PinIcon />
-        </IconButton>
-      </span>
-    </Tooltip>
+    <PinButton
+      pinned={pinned}
+      onPin={onPin}
+      itemLabel='dashboard'
+      stopPropagation
+    />
   )
 }
 

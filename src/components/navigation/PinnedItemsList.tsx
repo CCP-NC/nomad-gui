@@ -1,6 +1,6 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react'
 
-import {PinIcon} from '../misc/icons'
+import PinButton from '../buttons/PinButton'
 import {PinnedPage} from '../userStorage/useUserStoragePinned'
 import {ReorderableListContent, ReorderableListItem} from './ReorderableList'
 import {
@@ -17,6 +17,10 @@ export type PinnedItemsListProps<T extends {id: string} = PinnedPage> = {
    * Callback when a single item is unpinned.
    */
   onUnpin: (item: T) => void
+  /**
+   * Plural label for the pinned item type, used to describe the unpin action.
+   */
+  itemLabel?: string
   /**
    * Callback when items are reordered. Receives the new ordered array of
    * items. Without it the items cannot be dragged into a new order.
@@ -76,6 +80,7 @@ export type PinnedItemsListProps<T extends {id: string} = PinnedPage> = {
 export default function PinnedItemsList<T extends {id: string} = PinnedPage>({
   items,
   onUnpin,
+  itemLabel = 'items',
   onReorder,
   maxVisibleItems,
   expanded,
@@ -88,6 +93,10 @@ export default function PinnedItemsList<T extends {id: string} = PinnedPage>({
   itemPadding,
   renderItem,
 }: PinnedItemsListProps<T>) {
+  const singularItemLabel = itemLabel.endsWith('s')
+    ? itemLabel.slice(0, -1)
+    : itemLabel
+
   // Local state for optimistic reordering during drag
   const [localItems, setLocalItems] = useState(items)
   // Ref to always access the latest localItems in callbacks (avoids stale closures)
@@ -142,7 +151,14 @@ export default function PinnedItemsList<T extends {id: string} = PinnedPage>({
         <ReorderableListItem
           key={item?.id}
           onRemove={() => onUnpin(item)}
-          removeIcon={<PinIcon fontSize='small' />}
+          removeControl={
+            <PinButton
+              pinned
+              itemLabel={singularItemLabel}
+              itemLabelPlural={itemLabel}
+              onPin={() => onUnpin(item)}
+            />
+          }
           index={index}
           onHover={handleHover}
           onDropped={handleDropped}

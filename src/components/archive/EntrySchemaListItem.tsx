@@ -1,17 +1,12 @@
-import {
-  Box,
-  Chip,
-  IconButton,
-  ListItemText,
-  Tooltip,
-  Typography,
-} from '@mui/material'
+import {Box, Chip, ListItemText, Tooltip, Typography} from '@mui/material'
+import IconButton from '@mui/material/IconButton'
 import React from 'react'
 
 import {type EntrySchema} from '../../hooks/useEntrySchemas'
+import PinButton from '../buttons/PinButton'
 import ListItemBase from '../list/ListItemBase'
 import ListItemContent from '../list/ListItemContent'
-import {InfoIcon, PinIcon} from '../misc/icons'
+import {InfoIcon} from '../misc/icons'
 
 export type EntrySchemaListItemProps = {
   schema: EntrySchema
@@ -23,7 +18,7 @@ export type EntrySchemaListItemProps = {
   onSelect?: () => void
 }
 
-export default React.memo(function EntrySchemaListItem({
+export default function EntrySchemaListItem({
   schema,
   showSource,
   pinned,
@@ -93,32 +88,16 @@ export default React.memo(function EntrySchemaListItem({
               <InfoIcon />
             </IconButton>
           </Tooltip>
-          <Tooltip
-            title={
-              pinDisabled
-                ? 'Sign in to pin schemas'
-                : pinned
-                  ? 'Unpin schema'
-                  : 'Pin schema'
-            }
-          >
-            <span>
-              <IconButton
-                size='small'
-                aria-label='pin'
-                disabled={pinDisabled}
-                color={pinned ? 'primary' : 'default'}
-                onClick={(event: React.MouseEvent) => {
-                  event.stopPropagation()
-                  onPin?.()
-                }}
-              >
-                <PinIcon />
-              </IconButton>
-            </span>
-          </Tooltip>
+          <PinButton
+            pinned={pinned}
+            onPin={onPin}
+            itemLabel='schema'
+            itemLabelPlural='schemas'
+            disabled={pinDisabled}
+            stopPropagation
+          />
         </Box>
       </ListItemContent>
     </ListItemBase>
   )
-})
+}

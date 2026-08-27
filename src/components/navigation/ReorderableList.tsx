@@ -288,6 +288,10 @@ export type ReorderableListItemProps = PropsWithChildren<{
    */
   removeIcon?: ReactNode
   /**
+   * Full control to show for item removal instead of the default IconButton.
+   */
+  removeControl?: ReactNode
+  /**
    * Index of the item in the list, used for drag-and-drop reordering.
    * Required when the parent section is reorderable.
    */
@@ -317,6 +321,7 @@ export function ReorderableListItem({
   children,
   onRemove,
   removeIcon,
+  removeControl,
   index,
   onHover,
   onDropped,
@@ -431,16 +436,25 @@ export function ReorderableListItem({
   const removeOnLeft = removePosition === 'left'
   const removeButton =
     onRemove && editing && removePosition !== 'hidden' ? (
-      <IconButton
-        className={`remove-button ${actionsClassName}`}
-        // `edge` pulls the button into the padding of the item, so it only
-        // makes sense while there is padding to pull into.
-        edge={itemPadding === 0 ? false : removeOnLeft ? 'start' : 'end'}
-        size='small'
-        onClick={handleRemove}
-      >
-        {removeIcon || <CloseIcon fontSize='small' />}
-      </IconButton>
+      removeControl ? (
+        <Box
+          className={actionsClassName}
+          sx={{display: 'flex', alignItems: 'center'}}
+        >
+          {removeControl}
+        </Box>
+      ) : (
+        <IconButton
+          className={`remove-button ${actionsClassName}`}
+          // `edge` pulls the button into the padding of the item, so it only
+          // makes sense while there is padding to pull into.
+          edge={itemPadding === 0 ? false : removeOnLeft ? 'start' : 'end'}
+          size='small'
+          onClick={handleRemove}
+        >
+          {removeIcon || <CloseIcon fontSize='small' />}
+        </IconButton>
+      )
     ) : undefined
 
   return (

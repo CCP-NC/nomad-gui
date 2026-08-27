@@ -60,7 +60,7 @@ function actionOrderOf(container: HTMLElement) {
       if (child.querySelector('[data-testid="DragIndicatorIcon"]')) {
         return 'reorder'
       }
-      if (child.querySelector('[data-testid="PushPinIcon"]')) return 'unpin'
+      if (child.querySelector('[aria-label="unpin"]')) return 'unpin'
       return 'content'
     })
     .filter((name, index, all) => all.indexOf(name) === index)
@@ -208,9 +208,11 @@ describe('menu variant', () => {
 
   it('unpins an item through the remove button', async () => {
     const onUnpin = vi.fn()
-    renderPinned(2, 'menu', onUnpin)
+    const {container} = renderPinned(2, 'menu', onUnpin)
 
-    await userEvent.click(screen.getAllByTestId('PushPinIcon')[1])
+    await userEvent.click(
+      container.querySelectorAll('[aria-label="unpin"]')[1] as HTMLElement,
+    )
     expect(onUnpin).toHaveBeenCalledWith({id: 'item-1', title: 'Item 1'})
   })
 })

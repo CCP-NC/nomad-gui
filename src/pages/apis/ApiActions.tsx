@@ -9,20 +9,19 @@ import {
 } from '@mui/material'
 import {Link} from '@tanstack/react-router'
 
+import PinButton from '../../components/buttons/PinButton'
 import JsonViewer from '../../components/fileviewer/JsonViewer'
 import {
   ArrowForwardIcon,
   DevIcon,
   DocumentationIcon,
   OpenInNewIcon,
-  PinIcon,
 } from '../../components/misc/icons'
 import {RecentItemProps} from '../../components/navigation/RecentItems'
-import {useUserStorageEnabled} from '../../components/userStorage/useUserStorage'
 import useRecent from '../../components/userStorage/useUserStorageRecent'
 import config from '../../config'
-import {APIEntryPoint} from '../../models/configModels'
 import useToggle from '../../hooks/useToggle'
+import {APIEntryPoint} from '../../models/configModels'
 
 function getApiUrl(prefix: string): string {
   const basePath = config.services.api_base_path?.replace(/\/+$/, '') ?? ''
@@ -80,25 +79,14 @@ export function ApiPinAction({
   pinned?: boolean
   onPin?: () => void
 }) {
-  const enabled = useUserStorageEnabled()
   return (
-    <Tooltip
-      title={
-        enabled ? (pinned ? 'Unpin API' : 'Pin API') : 'Sign in to pin APIs'
-      }
-    >
-      <span>
-        <IconButton
-          size='small'
-          aria-label='pin'
-          disabled={!enabled}
-          color={pinned ? 'primary' : 'default'}
-          onClick={() => onPin?.()}
-        >
-          <PinIcon />
-        </IconButton>
-      </span>
-    </Tooltip>
+    <PinButton
+      pinned={pinned}
+      onPin={onPin}
+      itemLabel='API'
+      itemLabelPlural='APIs'
+      stopPropagation
+    />
   )
 }
 

@@ -113,14 +113,14 @@ describe('ProjectsTable Component', () => {
   it('should render pin buttons for each row', async () => {
     await setup()
 
-    const pinButtons = screen.getAllByRole('button', {name: 'Pin'})
+    const pinButtons = screen.getAllByRole('button', {name: 'pin'})
     expect(pinButtons.length).toBeGreaterThan(0)
   })
 
   it('should call togglePinnedProject when pin button is clicked', async () => {
     const {user} = await setup()
 
-    const pinButtons = screen.getAllByRole('button', {name: 'Pin'})
+    const pinButtons = screen.getAllByRole('button', {name: 'pin'})
     await user.click(pinButtons[0])
 
     expect(mockTogglePinnedProject).toHaveBeenCalledWith({
@@ -130,15 +130,13 @@ describe('ProjectsTable Component', () => {
     })
   })
 
-  it('should show pinned state for pinned projects', async () => {
+  it('should keep pin buttons neutral in both pinned and unpinned states', async () => {
     await setup({...defaultProps, pinnedProjectIds: ['1', '3']})
 
-    const pinButtons = screen.getAllByRole('button', {name: 'Pin'})
-    // First and third buttons should have primary color (pinned state)
-    expect(pinButtons[0]).toHaveClass('MuiIconButton-colorPrimary')
-    expect(pinButtons[2]).toHaveClass('MuiIconButton-colorPrimary')
-    // Second button should have default color (unpinned state)
+    const pinButtons = screen.getAllByRole('button', {name: 'pin'})
+    expect(pinButtons[0]).not.toHaveClass('MuiIconButton-colorPrimary')
     expect(pinButtons[1]).not.toHaveClass('MuiIconButton-colorPrimary')
+    expect(pinButtons[2]).not.toHaveClass('MuiIconButton-colorPrimary')
   })
 
   it('should toggle the Unpublished filter chip on and off without leaking a published-only filter', async () => {

@@ -14,15 +14,9 @@ import React from 'react'
 
 import {Tool, useNorthTools} from '../../hooks/useNorthTools'
 import useToggle from '../../hooks/useToggle'
+import PinButton from '../buttons/PinButton'
 import Markdown from '../markdown/Markdown'
-import {
-  InfoIcon,
-  LaunchIcon,
-  PinIcon,
-  PlayArrowIcon,
-  StopIcon,
-} from '../misc/icons'
-import {useUserStorageEnabled} from '../userStorage/useUserStorage'
+import {InfoIcon, LaunchIcon, PlayArrowIcon, StopIcon} from '../misc/icons'
 import {useAddRecentTool} from './useAddRecentTool'
 
 export function ToolDescriptionAction({tool}: {tool: Tool}) {
@@ -165,24 +159,13 @@ export function ToolPinAction({
   pinned?: boolean
   onPin?: () => void
 }) {
-  const enabled = useUserStorageEnabled()
   return (
-    <Tooltip
-      title={
-        enabled ? (pinned ? 'Unpin tool' : 'Pin tool') : 'Sign in to pin tools'
-      }
-    >
-      <span>
-        <IconButton
-          size='small'
-          aria-label='pin'
-          disabled={!enabled}
-          color={pinned ? 'primary' : 'default'}
-          onClick={() => onPin?.()}
-        >
-          <PinIcon />
-        </IconButton>
-      </span>
-    </Tooltip>
+    <PinButton
+      pinned={pinned}
+      onPin={onPin}
+      itemLabel='tool'
+      itemLabelPlural='tools'
+      stopPropagation
+    />
   )
 }

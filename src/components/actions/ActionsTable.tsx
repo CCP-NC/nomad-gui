@@ -1,4 +1,4 @@
-import {IconButton, Tooltip, useMediaQuery, useTheme} from '@mui/material'
+import {useMediaQuery, useTheme} from '@mui/material'
 import {
   MRT_TableState,
   MaterialReactTable,
@@ -8,11 +8,10 @@ import {
 import {useMemo} from 'react'
 
 import {type ActionSchema} from '../../hooks/useActions'
+import PinButton from '../buttons/PinButton'
 import SearchField from '../misc/SearchField'
-import {PinIcon} from '../misc/icons'
 import {PageActions} from '../page/PageActions'
 import {getDefaultMRTOptions} from '../table/tableOptions'
-import {useUserStorageEnabled} from '../userStorage/useUserStorage'
 import {PinnedActionProps} from './PinnedAction'
 
 export type ActionTableProps = {
@@ -34,7 +33,6 @@ function ActionsTable({
   showGlobalFilter = true,
   enableTopToolbar = true,
 }: ActionTableProps) {
-  const storageEnabled = useUserStorageEnabled()
   const theme = useTheme()
   const isBelowLg = useMediaQuery(theme.breakpoints.down('lg'))
   const defaultMRTOptions = getDefaultMRTOptions<ActionSchema>()
@@ -98,33 +96,18 @@ function ActionsTable({
     renderRowActions: ({row}) => {
       const isPinned = pinnedActions?.find((action) => action.id === row.id)
       return (
-        <Tooltip
-          title={
-            storageEnabled
-              ? isPinned
-                ? 'Unpin action'
-                : 'Pin action'
-              : 'Sign in to pin actions'
+        <PinButton
+          pinned={!!isPinned}
+          itemLabel='action'
+          itemLabelPlural='actions'
+          stopPropagation
+          onPin={() =>
+            togglePinnedAction?.({
+              id: row.id,
+              title: row.original.name || row.original.action_id,
+            })
           }
-        >
-          <span>
-            <IconButton
-              size='small'
-              aria-label='pin'
-              disabled={!storageEnabled}
-              color={isPinned ? 'primary' : 'default'}
-              onClick={(e: React.MouseEvent) => {
-                e.stopPropagation()
-                togglePinnedAction?.({
-                  id: row.id,
-                  title: row.original.name || row.original.action_id,
-                })
-              }}
-            >
-              <PinIcon />
-            </IconButton>
-          </span>
-        </Tooltip>
+        />
       )
     },
     muiTableBodyCellProps: ({column, row}) => ({

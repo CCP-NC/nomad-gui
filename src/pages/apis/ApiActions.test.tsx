@@ -78,10 +78,20 @@ describe('ApiPinAction', () => {
     await userEvent.click(screen.getByRole('button', {name: /pin/i}))
   })
 
-  it('applies primary color when pinned', async () => {
-    const {container} = await renderWithRouter(<ApiPinAction pinned={true} />)
-    const button = container.querySelector('.MuiIconButton-colorPrimary')
-    expect(button).toBeInTheDocument()
+  it('swaps the pin icon for the unpin icon when pinned', async () => {
+    const {container: unpinnedContainer} = await renderWithRouter(
+      <ApiPinAction pinned={false} />,
+    )
+    expect(
+      unpinnedContainer.querySelector('[data-testid="PushPinIcon"]'),
+    ).toBeInTheDocument()
+
+    const {container: pinnedContainer} = await renderWithRouter(
+      <ApiPinAction pinned={true} />,
+    )
+    expect(
+      pinnedContainer.querySelector('[data-testid="PushPinIcon"]'),
+    ).not.toBeInTheDocument()
   })
 })
 

@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import {vi} from 'vitest'
 
 import {type ActionSchema} from '../../hooks/useActions'
+import {UserStorageProvider} from '../userStorage/UserStorageProvider'
+import {MockAuthProvider} from '../userStorage/testUtils'
 import ActionsListItem from './ActionsListItem'
 
 const schema: ActionSchema = {
@@ -22,7 +24,11 @@ describe('ActionsListItem', () => {
     const onSelect = vi.fn()
 
     render(
-      <ActionsListItem schema={schema} onPin={onPin} onSelect={onSelect} />,
+      <MockAuthProvider>
+        <UserStorageProvider>
+          <ActionsListItem schema={schema} onPin={onPin} onSelect={onSelect} />
+        </UserStorageProvider>
+      </MockAuthProvider>,
     )
 
     await user.click(screen.getByRole('button', {name: 'pin'}))
@@ -37,7 +43,11 @@ describe('ActionsListItem', () => {
     const onSelect = vi.fn()
 
     render(
-      <ActionsListItem schema={schema} onPin={onPin} onSelect={onSelect} />,
+      <MockAuthProvider>
+        <UserStorageProvider>
+          <ActionsListItem schema={schema} onPin={onPin} onSelect={onSelect} />
+        </UserStorageProvider>
+      </MockAuthProvider>,
     )
 
     await user.click(screen.getByText('Test Action'))

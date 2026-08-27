@@ -1,10 +1,9 @@
-import {Box, IconButton, ListItemText, Tooltip, Typography} from '@mui/material'
-import React from 'react'
+import {Box, ListItemText, Typography} from '@mui/material'
 
 import {type ActionSchema} from '../../hooks/useActions'
+import PinButton from '../buttons/PinButton'
 import ListItemBase from '../list/ListItemBase'
 import ListItemContent from '../list/ListItemContent'
-import {PinIcon} from '../misc/icons'
 
 export type ActionsListItemProps = {
   schema: ActionSchema
@@ -14,7 +13,7 @@ export type ActionsListItemProps = {
   onSelect?: () => void
 }
 
-export default React.memo(function ActionsListItem({
+export default function ActionsListItem({
   schema,
   pinned,
   pinDisabled,
@@ -58,40 +57,16 @@ export default React.memo(function ActionsListItem({
           }
         />
         <Box sx={{display: 'flex', alignItems: 'center', flexShrink: 0, pl: 1}}>
-          <Tooltip
-            title={
-              pinDisabled
-                ? 'Sign in to pin actions'
-                : pinned
-                  ? 'Unpin action'
-                  : 'Pin action'
-            }
-          >
-            <span>
-              <IconButton
-                size='small'
-                aria-label='pin'
-                disabled={pinDisabled}
-                color={pinned ? 'primary' : 'default'}
-                // The pin sits within the clickable row: the click has to be
-                // contained here, or it would select the action as well.
-                //
-                // The event is annotated because IconButton is an
-                // OverridableComponent, and TypeScript cannot contextually
-                // type a callback parameter through its overloaded call
-                // signatures.
-                onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
-                  event.preventDefault()
-                  event.stopPropagation()
-                  onPin?.()
-                }}
-              >
-                <PinIcon />
-              </IconButton>
-            </span>
-          </Tooltip>
+          <PinButton
+            pinned={pinned}
+            onPin={onPin}
+            itemLabel='action'
+            itemLabelPlural='actions'
+            disabled={pinDisabled}
+            stopPropagation
+          />
         </Box>
       </ListItemContent>
     </ListItemBase>
   )
-})
+}

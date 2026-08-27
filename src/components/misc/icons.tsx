@@ -159,6 +159,7 @@ import {SvgIcon, type SvgIconProps} from '@mui/material'
 
 // Custom icons
 import ApiIconSvg from '../../assets/icons/api-icon.svg?react'
+import UnpinIconSvg from '../../assets/icons/unpin-icon-custom-v2.svg?react'
 
 // Renamed icons (sorted)
 const ActionsIcon = BoltIcon
@@ -225,6 +226,10 @@ const MoveFileIcon = DriveFileMoveIcon
 // Custom icons (sorted)
 function ApiIcon(props: SvgIconProps) {
   return <SvgIcon component={ApiIconSvg} inheritViewBox {...props} />
+}
+
+function UnpinIcon(props: SvgIconProps) {
+  return <SvgIcon component={UnpinIconSvg} inheritViewBox {...props} />
 }
 
 // Exports of renamed and original icons (sorted)
@@ -378,6 +383,7 @@ export {
   StatisticsIcon,
   StopIcon,
   StyleIcon,
+  UnpinIcon,
   SubscriptIcon,
   SuccessIcon,
   SuperscriptIcon,

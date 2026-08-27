@@ -8,10 +8,10 @@ import {
   Tooltip,
 } from '@mui/material'
 
+import PinButton from '../../components/buttons/PinButton'
 import JsonViewer from '../../components/fileviewer/JsonViewer'
 import Markdown from '../../components/markdown/Markdown'
-import {DevIcon, InfoIcon, PinIcon} from '../../components/misc/icons'
-import {useUserStorageEnabled} from '../../components/userStorage/useUserStorage'
+import {DevIcon, InfoIcon} from '../../components/misc/icons'
 import useToggle from '../../hooks/useToggle'
 import {App} from '../../models/configModels'
 
@@ -85,24 +85,7 @@ export function AppPinAction({
   pinned?: boolean
   onPin?: () => void
 }) {
-  const enabled = useUserStorageEnabled()
   return (
-    <Tooltip
-      title={
-        enabled ? (pinned ? 'Unpin app' : 'Pin app') : 'Sign in to pin apps'
-      }
-    >
-      <span>
-        <IconButton
-          size='small'
-          aria-label='pin'
-          disabled={!enabled}
-          color={pinned ? 'primary' : 'default'}
-          onClick={() => onPin?.()}
-        >
-          <PinIcon />
-        </IconButton>
-      </span>
-    </Tooltip>
+    <PinButton pinned={pinned} onPin={onPin} itemLabel='app' stopPropagation />
   )
 }
