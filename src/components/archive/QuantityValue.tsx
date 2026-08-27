@@ -1,8 +1,15 @@
+import {Chip} from '@mui/material'
+import {Theme} from '@mui/material/styles'
+import {ReactNode} from 'react'
+
 import {Quantity} from '../../utils/metainfo'
 import {JSONValue, SxProps} from '../../utils/types'
 import {getPropertyLabel} from '../editor/PropertyEditor'
 import DynamicValue from '../values/utils/DynamicValue'
-import {createDynamicComponentSpec} from '../values/utils/dynamicComponents'
+import {
+  createDynamicComponentSpec,
+  getQuantityTags,
+} from '../values/utils/dynamicComponents'
 
 type QuantityProps = {
   value: JSONValue | undefined
@@ -13,6 +20,7 @@ type QuantityProps = {
   technicalView?: boolean
   placeholder?: string
   direction?: 'vertical' | 'horizontal'
+  labelActions?: ReactNode | ReactNode[]
 } & SxProps
 
 /**
@@ -33,6 +41,7 @@ export default function QuantityValue({
   } = createDynamicComponentSpec(definition)
 
   const props = {...valueProps, componentProps: componentProps}
+  const tags = valueProps.editable ? getQuantityTags(definition) : []
 
   return (
     <DynamicValue
@@ -42,6 +51,38 @@ export default function QuantityValue({
       onChange={onChange as ((value: unknown) => void) | undefined}
       validate={validate}
       {...props}
+      labelActions={
+        tags.length > 0
+          ? [
+              ...(valueProps.labelActions
+                ? Array.isArray(valueProps.labelActions)
+                  ? valueProps.labelActions
+                  : [valueProps.labelActions]
+                : []),
+              ...tags.map((tag) => (
+                <Chip
+                  key={tag}
+                  label={tag.toUpperCase()}
+                  size='small'
+                  sx={(theme: Theme) => {
+                    return {
+                      fontSize: '0.65rem',
+                      height: 18,
+                      color:
+                        tag === 'required'
+                          ? theme.palette.error.main
+                          : theme.palette.warning.main,
+                      backgroundColor:
+                        tag === 'required'
+                          ? theme.palette.error.background
+                          : theme.palette.warning.background,
+                    }
+                  }}
+                />
+              )),
+            ]
+          : valueProps.labelActions
+      }
       label={
         valueProps.label == undefined
           ? getPropertyLabel(

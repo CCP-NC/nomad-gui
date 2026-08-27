@@ -36,6 +36,49 @@ describe('QuantityValue', () => {
 
   describe('float', () => {
     it.each([
+      ['Quantity argument', {required: true}],
+      ['Quantity more', {more: {label: 'Test quantity', required: true}}],
+      ['a_eln annotation', {m_annotations: {eln: [{required: true}]}}],
+    ])(
+      'marks editable required quantities (%s)',
+      (_source, definitionProps) => {
+        render(
+          <QuantityValue
+            definition={{
+              ...defaultQuantity,
+              ...definitionProps,
+              type: pythonType('float'),
+            }}
+            value={1.87}
+            editable
+          />,
+          renderOptions,
+        )
+
+        expect(screen.getByText('REQUIRED')).toBeInTheDocument()
+      },
+    )
+
+    it('renders all active quantity tags', () => {
+      render(
+        <QuantityValue
+          definition={{
+            ...defaultQuantity,
+            type: pythonType('float'),
+            more: {label: 'Test quantity', recommended: true},
+            m_annotations: {eln: [{required: true}]},
+          }}
+          value={1.87}
+          editable
+        />,
+        renderOptions,
+      )
+
+      expect(screen.getByText('REQUIRED')).toBeInTheDocument()
+      expect(screen.getByText('RECOMMENDED')).toBeInTheDocument()
+    })
+
+    it.each([
       ['valid', 1.87, undefined, '1.87'],
       ['null', null, undefined, 'no value'],
       ['undefined', undefined, undefined, 'no value'],

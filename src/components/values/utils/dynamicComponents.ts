@@ -110,6 +110,28 @@ export function getElnProperty<T>(
   return undefined
 }
 
+export function isQuantityRequired(quantity?: Quantity): boolean {
+  return getQuantityTags(quantity).includes('required')
+}
+
+export function getQuantityTags(
+  quantity?: Quantity,
+): Array<'required' | 'recommended'> {
+  if (!quantity) return []
+
+  const tags: Array<'required' | 'recommended'> = []
+  for (const tag of ['required', 'recommended'] as const) {
+    if (
+      quantity[tag] === true ||
+      quantity.more?.[tag] === true ||
+      getElnProperty<boolean>(quantity.m_annotations, tag) === true
+    ) {
+      tags.push(tag)
+    }
+  }
+  return tags
+}
+
 function getElnComponentProps(
   annotations?: QuantityAnnotations,
 ): Record<string, unknown> {

@@ -68,7 +68,7 @@ export type Section = {
 }
 
 export type MDef = {
-  more?: {label: string}
+  more?: {label: string; required?: boolean; recommended?: boolean}
   label?: string
   name: string
   m_type?: 'quantity' | 'sub_section'
@@ -94,6 +94,8 @@ export type QuantityAnnotations = {
   display?: Record<string, unknown>[]
   eln?: (Record<string, unknown> & {
     label?: string
+    required?: boolean
+    recommended?: boolean
     minValue?: number
     maxValue?: number
     pattern?: Pattern
@@ -134,6 +136,8 @@ export type Quantity = MDef & {
   definition_reference?: string
   type: Type
   shape: (string | number | '*')[]
+  required?: boolean
+  recommended?: boolean
   unit?: string
   variable?: boolean
   flexible_unit?: boolean
