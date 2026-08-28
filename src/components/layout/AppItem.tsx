@@ -2,7 +2,7 @@ import {Alert, Box, Skeleton} from '@mui/material'
 import {useQuery} from '@tanstack/react-query'
 import {useCallback, useMemo} from 'react'
 
-import {getValidatedAppOptions} from '../../api/queries'
+import {getValidatedAppOptions} from '../../api/appQueries'
 import useApi from '../../api/useApi'
 import {App as AppConfig} from '../../models/configModels'
 import {EntryResponse} from '../../models/graphResponseModels'

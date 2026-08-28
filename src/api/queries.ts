@@ -7,25 +7,20 @@ import {Workflow} from '../components/editor/WorkflowViewer'
 import {getRequired} from '../components/editor/utils'
 import {addRequest} from '../components/editor/utils'
 import {defaultPagination} from '../components/routing/usePagination'
-import {defaultFilterData} from '../components/search/FilterRegistry'
 import {Pagination} from '../components/table/ControlledDataTable'
 import type {
   ActionPage,
   ActionResponse,
   ActionSchema,
 } from '../hooks/useActions'
-import {AppApiModel, AppModel} from '../hooks/useApp'
 import type {EntrySchema} from '../hooks/useEntrySchemas'
 import {type Tool, enableNewHubApi} from '../hooks/useNorthTools'
-import {Filter} from '../legacy/components/search/Filter'
-import {parseNomadUrl} from '../legacy/utils'
 import {DatasetsResponse as RestDatasetsResponse} from '../models/datasetModels'
 import {
   DirectoryRequest,
   EntryRequest,
   GraphRequest,
   MSectionRequest,
-  MetadataRequired,
 } from '../models/graphRequestModels'
 import {
   DirectoryResponse,
@@ -798,6 +793,10 @@ export function getStructureArchiveOptions(
           {noLoading: true},
         )
       }
+      // This query is also used by the initial route loaders. Keep the legacy
+      // utility module out of the shared startup graph; it imports the full
+      // legacy utility/units bundle for this one uncommon reference case.
+      const {parseNomadUrl} = await import('../legacy/utils')
       const parsedInfo = await parseNomadUrl(atomsRef)
       const targetEntryId = parsedInfo.entryId || sourceEntryId
       return api.post(
@@ -1185,80 +1184,6 @@ export function getNorthToolsOptions(api: Api) {
   })
 }
 
-export function getAppsOptions(api: Api) {
-  return queryOptions({
-    queryKey: queryKeys.apps,
-    staleTime: longStaleTime,
-    queryFn: () => api.get('apps/entry-points'),
-    select: (data: unknown) =>
-      Object.fromEntries(
-        (data as {data: AppModel[]}).data.map((app) => [app.id, app]),
-      ),
-  })
-}
-
-function appResponseSelectFn(data: unknown) {
-  return {
-    app: (data as AppApiModel).app,
-    searchQuantities: {
-      ...Object.entries((data as AppApiModel).search_quantities).reduce(
-        (acc, [key, def]) => {
-          acc[key] = new Filter(undefined, def, undefined)
-          return acc
-        },
-        {} as {[key: string]: Filter},
-      ),
-      ...defaultFilterData,
-    },
-  }
-}
-
-export function getAppOptions(api: Api, appPath?: string) {
-  return queryOptions({
-    queryKey: queryKeys.app(appPath),
-    staleTime: longStaleTime,
-    queryFn: () => api.get<AppApiModel>(`apps/entry-points/${appPath}`),
-    select: appResponseSelectFn,
-  })
-}
-
-/**
- * Options for an app that is not registered as a backend entry point, but defined
- * inline by the client (e.g. within a layout item). The configuration is sent to the
- * API which validates it, fills in the defaults and resolves the search quantities
- * that are available in it.
- *
- * @param api - The API instance to use.
- * @param app - The inline app configuration.
- * @param queryKey - Optional cache key override. Defaults to a key derived from the
- *   configuration itself.
- */
-export function getValidatedAppOptions(
-  api: Api,
-  app: object,
-  queryKey: readonly unknown[] = queryKeys.validatedApp(app),
-) {
-  return queryOptions({
-    queryKey,
-    staleTime: longStaleTime,
-    queryFn: () => api.post('apps/validate', app as unknown as RequestBody),
-    select: (data) => {
-      const selected = appResponseSelectFn(data)
-      return {
-        ...selected,
-        app: {
-          ...selected.app,
-          // 'required' is a GUI-only extension that the API strips out during
-          // validation: restore whatever the caller asked for.
-          required:
-            selected.app.required ||
-            (app as {required?: MetadataRequired}).required,
-        },
-      }
-    },
-  })
-}
-
 export function getSearchEntriesOptions(api: Api, search: RequestBody) {
   return queryOptions({
     queryKey: queryKeys.searchEntries(search),
@@ -1283,110 +1208,10 @@ export function getSearchQuantityDefinitionOptions(api: Api, name: string) {
       ) {
         throw Error(`Could not fetch search quantity definition for ${name}`)
       }
+      const {Filter} = await import('../legacy/components/search/Filter')
       return new Filter(undefined as never, response[0], undefined as never)
     },
   })
-}
-
-export function getDefaultAppOptions(api: Api, projectIds: string[]) {
-  const defaultApp = {
-    label: 'Project Entries',
-    path: 'entries',
-    category: 'All',
-    pagination: {
-      order_by: 'entry_create_time',
-      order: 'desc',
-      page_size: 20,
-    },
-    columns: [
-      {
-        search_quantity: 'entry_name',
-        selected: true,
-        align: 'left',
-      },
-      {
-        search_quantity: 'entry_type',
-        selected: true,
-        align: 'left',
-      },
-      {
-        search_quantity: 'mainfile',
-        selected: true,
-        align: 'left',
-      },
-      {
-        search_quantity: 'entry_create_time',
-        selected: true,
-        align: 'left',
-      },
-      {
-        search_quantity: 'entry_id',
-        selected: false,
-        align: 'left',
-      },
-      {
-        search_quantity: 'authors',
-        selected: false,
-        align: 'left',
-      },
-      {
-        search_quantity: 'upload_name',
-        selected: false,
-        align: 'left',
-      },
-      {
-        search_quantity: 'comment',
-        selected: false,
-        align: 'left',
-      },
-      {
-        search_quantity: 'references',
-        selected: false,
-        align: 'left',
-      },
-      {
-        search_quantity: 'datasets',
-        selected: false,
-        align: 'left',
-      },
-      {
-        search_quantity: 'published',
-        selected: false,
-        align: 'left',
-      },
-    ],
-    filters_locked: {
-      upload_id: projectIds,
-    },
-    required: {
-      include: [
-        'entry_id',
-        'entry_name',
-        'entry_type',
-        'mainfile',
-        'entry_create_time',
-        'authors',
-        'upload_id',
-        'upload_name',
-        'comment',
-        'references',
-        'datasets',
-        'published',
-        'with_embargo',
-        'main_author.*',
-        'writers.*',
-        'writer_groups',
-        'viewers.*',
-        'viewer_groups',
-      ],
-    },
-  }
-
-  return getValidatedAppOptions(
-    api,
-    defaultApp,
-    queryKeys.defaultApp(projectIds),
-  )
 }
 
 export function getDatasetOptionsById(api: Api, datasetId: string) {

@@ -1,7 +1,7 @@
 import {createFileRoute} from '@tanstack/react-router'
 
 import {buildMinimalHead, buildNomadHead, isProduction} from '../-utils'
-import {getAppOptions} from '../../api/queries'
+import {getAppOptions} from '../../api/appQueries'
 import AppPage from '../../pages/apps/AppPage'
 import {RouterContext} from '../__root'
 

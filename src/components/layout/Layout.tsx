@@ -26,7 +26,7 @@ import type {Plot} from '../editor/PlotEditor'
 import QuantityEditor, {Quantity} from '../editor/QuantityEditor'
 import type {RadialDistributionFunction} from '../editor/RadialDistributionFunctionViewer'
 import type {RadiusOfGyration} from '../editor/RadiusOfGyrationViewer'
-import RichTextEditor, {RichText} from '../editor/RichTextEditor'
+import type {RichText} from '../editor/RichTextEditor'
 import SubSectionEditor, {SubSection} from '../editor/SubSectionEditor'
 import SubSectionNavEditor, {SubSectionNav} from '../editor/SubSectionNavEditor'
 import SubSectionTableEditor, {
@@ -67,7 +67,7 @@ const components = {
   condition: ConditionItem,
   quantity: QuantityEditor,
   element: ElementItem,
-  richText: RichTextEditor,
+  richText: React.lazy(() => import('../editor/RichTextEditor')),
   sub_section: SubSectionEditor,
   subSectionNav: SubSectionNavEditor,
   table: SubSectionTableEditor,
@@ -111,6 +111,7 @@ const components = {
 
 const lazyComponentTypes = new Set(['geometry_optimization', 'workflow'])
 const codeSplitComponentTypes = new Set([
+  'richText',
   'band_structure_electronic',
   'band_structure_vibrational',
   'brillouin_zone_electronic',
@@ -349,7 +350,11 @@ function RenderedLayout({layout, loading, writable}: LayoutProps) {
     <React.Suspense
       fallback={
         <Skeleton
-          aria-label='Loading visualization'
+          aria-label={
+            type === 'richText'
+              ? 'Loading rich text editor'
+              : 'Loading visualization'
+          }
           variant='rounded'
           height='100%'
         />

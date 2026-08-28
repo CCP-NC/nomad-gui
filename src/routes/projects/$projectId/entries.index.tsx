@@ -1,6 +1,6 @@
 import {createFileRoute} from '@tanstack/react-router'
 
-import {getDefaultAppOptions} from '../../../api/queries'
+import {getDefaultAppOptions} from '../../../api/appQueries'
 import ProjectEntries from '../../../pages/project/ProjectEntries'
 import {RouterContext} from '../../__root'
 

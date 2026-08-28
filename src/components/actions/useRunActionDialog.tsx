@@ -1,7 +1,8 @@
-import {ReactNode, useCallback, useState} from 'react'
+import {ReactNode, Suspense, lazy, useCallback, useState} from 'react'
 
 import {JSONObject} from '../../utils/types'
-import RunActionDialog from './RunActionDialog'
+
+const LazyRunActionDialog = lazy(() => import('./RunActionDialog'))
 
 export interface UseRunActionDialogProps {
   initialActionId?: string
@@ -19,15 +20,17 @@ export function useRunActionDialog({
   const [isOpen, setIsOpen] = useState(false)
   return {
     open: useCallback(() => setIsOpen(true), []),
-    dialog: (
-      <RunActionDialog
-        open={isOpen}
-        onClose={() => setIsOpen(false)}
-        initialActionId={initialActionId}
-        initialFormData={initialFormData}
-        initialActionInstanceId={initialActionInstanceId}
-        uploadId={uploadId}
-      />
-    ),
+    dialog: isOpen ? (
+      <Suspense fallback={null}>
+        <LazyRunActionDialog
+          open
+          onClose={() => setIsOpen(false)}
+          initialActionId={initialActionId}
+          initialFormData={initialFormData}
+          initialActionInstanceId={initialActionInstanceId}
+          uploadId={uploadId}
+        />
+      </Suspense>
+    ) : null,
   }
 }

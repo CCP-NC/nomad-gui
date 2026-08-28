@@ -629,9 +629,7 @@ export default function MainMenu({
           )}
         </List>
       </MainMenuRoot>
-      {/* Only mounted once an action has been picked. The dialog fetches the
-      action schemas as soon as it mounts, which should not happen on every
-      page just because the menu is there. */}
+      {/* The dialog is lazy-loaded and mounted only while it is open. */}
       {actionToRun && runActionDialog}
     </mainMenuContext.Provider>
   )

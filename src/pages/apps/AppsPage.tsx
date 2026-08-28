@@ -2,7 +2,7 @@ import {Alert, Box, Grid} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {memo, useMemo, useState} from 'react'
 
-import {getAppsOptions} from '../../api/queries'
+import {getAppsOptions} from '../../api/appQueries'
 import useApi from '../../api/useApi'
 import {PinnedAppProps} from '../../components/apps/PinnedApp'
 import PinnedApps from '../../components/apps/PinnedApps'

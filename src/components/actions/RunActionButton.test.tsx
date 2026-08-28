@@ -35,16 +35,12 @@ beforeEach(() => {
 describe('RunActionButton', () => {
   it('renders the default button label', () => {
     render(<RunActionButton />)
-    expect(
-      screen.getByRole('button', {name: 'Run action'}),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('button', {name: 'Run action'})).toBeInTheDocument()
   })
 
   it('renders a custom button label', () => {
     render(<RunActionButton buttonLabel='Run it now' />)
-    expect(
-      screen.getByRole('button', {name: 'Run it now'}),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('button', {name: 'Run it now'})).toBeInTheDocument()
   })
 
   it('disables the button when disabled prop is true', () => {
@@ -76,6 +72,6 @@ describe('RunActionButton', () => {
 
     expect(screen.queryByTestId('run-action-dialog')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', {name: 'Run action'}))
-    expect(screen.getByTestId('run-action-dialog')).toBeInTheDocument()
+    expect(await screen.findByTestId('run-action-dialog')).toBeInTheDocument()
   })
 })

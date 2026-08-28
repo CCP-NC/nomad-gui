@@ -12,7 +12,8 @@ import {
 import {allArchives} from '../../components/archive/useArchive'
 import useSelect from '../../components/navigation/useSelect'
 import useAuth from '../../hooks/useAuth'
-import EntryArchive, {EntryArchiveLoading} from './EntryArchive'
+import EntryArchive from './EntryArchive'
+import EntryArchiveLoading from './EntryArchiveLoading'
 import * as useEntryModule from './EntryContext'
 
 vi.mock('@tanstack/react-query', async (importOriginal) => ({

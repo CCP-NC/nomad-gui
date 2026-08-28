@@ -106,10 +106,6 @@ export default defineConfig((env) => ({
                   return 'vendor-tanstack'
                 if (/[\\/]node_modules[\\/]material-react-table[\\/]/.test(id))
                   return 'vendor-material-react-table'
-                if (
-                  /[\\/]node_modules[\\/](@lexical[\\/]|lexical[\\/])/.test(id)
-                )
-                  return 'vendor-lexical'
                 if (/[\\/]node_modules[\\/]d3(-[^\\/]+)?[\\/]/.test(id))
                   return 'vendor-d3'
                 return null

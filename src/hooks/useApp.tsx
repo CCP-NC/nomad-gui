@@ -1,6 +1,6 @@
 import {useQuery} from '@tanstack/react-query'
 
-import {getAppOptions, getAppsOptions} from '../api/queries'
+import {getAppOptions, getAppsOptions} from '../api/appQueries'
 import useApi from '../api/useApi'
 import {Filter} from '../legacy/components/search/Filter'
 import {App} from '../models/configModels'

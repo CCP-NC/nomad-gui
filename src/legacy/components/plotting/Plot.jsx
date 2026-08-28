@@ -19,7 +19,6 @@ import {Box, Tooltip, Typography} from '@mui/material'
 import {makeStyles, useTheme} from '@mui/styles'
 import clsx from 'clsx'
 import {cloneDeep, isEmpty, isNil} from 'lodash-es'
-import Plotly from 'plotly.js-dist-min'
 import PropTypes from 'prop-types'
 import React, {
   forwardRef,
@@ -45,6 +44,7 @@ import {mergeObjects} from '../../utils'
 import {Action, Actions} from '../Actions'
 import Floatable from '../visualization/Floatable'
 import Placeholder from '../visualization/Placeholder'
+import {loadPlotly} from './loadPlotly'
 import {getPlotlyTemplate} from './template'
 
 /**
@@ -145,6 +145,7 @@ const Plot = React.memo(
       const attach = useRef()
       const [sizeReady, setSizeReady] = useState(false)
       const [loading, setLoading] = useState(true)
+      const [plotly, setPlotly] = useState()
       const margins = useRef()
       const {height, width, ref} = useResizeDetector()
       const canvasSize = useRef({})
@@ -239,6 +240,20 @@ const Plot = React.memo(
         return mergeObjects(config, defaultConfig)
       }, [config])
 
+      // Plotly is a large, optional dependency. Load it only after this plot
+      // has data and a measurable canvas, while sharing one request between
+      // all plots on the page.
+      useEffect(() => {
+        if (plotly || !data || !sizeReady) return
+        let cancelled = false
+        loadPlotly().then((module) => {
+          if (!cancelled) setPlotly(module)
+        })
+        return () => {
+          cancelled = true
+        }
+      }, [data, plotly, sizeReady])
+
       // Saves reset options according to the given layout.
       useEffect(() => {
         resetInfo.current = {
@@ -290,7 +305,7 @@ const Plot = React.memo(
       // If fixedMargins = true, captures the automatically set margin value from
       // the plot and performs a layout update that fixes them.
       const fixMargins = useCallback(() => {
-        if (fixedMargins && canvasRef.current) {
+        if (fixedMargins && plotly && canvasRef.current) {
           try {
             // Get the element which explicitly stores the computed margin and
             // perform a relayout with these values.
@@ -314,12 +329,12 @@ const Plot = React.memo(
             currentLayout.margin.l = xMin
             currentLayout.margin.r = totalWidth - xMax
             margins.current = cloneDeep(currentLayout.margin)
-            Plotly.relayout(canvasRef.current, currentLayout)
+            plotly.relayout(canvasRef.current, currentLayout)
           } catch (e) {
             console.log('Could not determine the margin values.', e)
           }
         }
-      }, [canvasRef, fixedMargins])
+      }, [canvasRef, fixedMargins, plotly])
 
       // Handle canvas resize
       useLayoutEffect(() => {
@@ -329,6 +344,7 @@ const Plot = React.memo(
           if (firstRender.current) {
             setSizeReady(true)
           } else {
+            if (!plotly) return
             // The updates are throttled by using requestAnimationFrame: there is no
             // sense in trying to update beyond what the browser can render TODO:
             // Ideally we would not need to call fixMargins here, as a simple resize
@@ -340,31 +356,31 @@ const Plot = React.memo(
               window.requestAnimationFrame(() => {
                 // Notice that fixMargins has to be done within this callback
                 // together with the relayout
-                Plotly.relayout(canvasRef.current, layout)
+                plotly.relayout(canvasRef.current, layout)
                 fixMargins()
                 setLoading(false)
               })
             } else {
-              Plotly.relayout(canvasRef.current, layout)
+              plotly.relayout(canvasRef.current, layout)
               fixMargins()
               setLoading(false)
             }
           }
         }
-      }, [canvasRef, width, height, throttleResize, fixMargins, getLayout])
+      }, [canvasRef, width, height, throttleResize, fixMargins, getLayout, plotly])
 
       // Update plots when data, config or rendering canvas is updated.
       // useLayoutEffect is used so that React rendering and Plotly rendering are
       // synced.
       useLayoutEffect(() => {
-        if (!data || !sizeReady) {
+        if (!data || !sizeReady || !plotly) {
           if (data === false) setLoading(false)
           return
         }
         // The plot is created on the first render
         const layout = getLayout(finalLayout)
         if (firstRender.current) {
-          Plotly.newPlot(canvasRef.current, data, layout, finalConfig)
+          plotly.newPlot(canvasRef.current, data, layout, finalConfig)
           attach.current = true
           firstRender.current = false
 
@@ -375,7 +391,7 @@ const Plot = React.memo(
               // no sense in trying to update beyond what the browser can render
               const newLayout = mergeObjects(layout, canvasRef.current.layout)
               window.requestAnimationFrame(() => {
-                Plotly.relayout(canvasRef.current, newLayout)
+                plotly.relayout(canvasRef.current, newLayout)
               })
             })
           }
@@ -383,7 +399,7 @@ const Plot = React.memo(
           // On subsequent updates to data or layout, we call Plotly.react to update
           // the plot.
         } else {
-          Plotly.react(canvasRef.current, data, layout, finalConfig)
+          plotly.react(canvasRef.current, data, layout, finalConfig)
         }
 
         fixMargins()
@@ -429,6 +445,7 @@ const Plot = React.memo(
         finalConfig,
         finalLayout,
         sizeReady,
+        plotly,
         canvasRef,
         onRelayout,
         onRelayouting,
@@ -446,7 +463,7 @@ const Plot = React.memo(
 
       // For resetting the view.
       const handleReset = useCallback(() => {
-        if (canvasRef?.current) {
+        if (plotly && canvasRef?.current) {
           // If a fixed range was set in the original layout, use it. Otherwise
           // autorange the view.
           const hasX = !isNil(resetInfo.current.rangeX)
@@ -484,26 +501,26 @@ const Plot = React.memo(
           data.forEach((element) => {
             delete element.selectedpoints
           })
-          Plotly.react(canvasRef.current, data, layout)
+          plotly.react(canvasRef.current, data, layout)
 
           fixMargins()
           onReset?.()
         }
-      }, [canvasRef, onReset, fixMargins, getLayout])
+      }, [canvasRef, onReset, fixMargins, getLayout, plotly])
 
       // For resetting selections
       const handleDeselect = useCallback(() => {
-        if (canvasRef?.current) {
+        if (plotly && canvasRef?.current) {
           const layout = canvasRef.current.layout
           delete layout.selections
           const data = canvasRef.current.data
           data.forEach((element) => {
             delete element.selectedpoints
           })
-          Plotly.react(canvasRef.current, data, layout)
+          plotly.react(canvasRef.current, data, layout)
           onDeselect?.()
         }
-      }, [canvasRef, onDeselect])
+      }, [canvasRef, onDeselect, plotly])
 
       // Saves the current layout for recovering the plot
       const saveLayout = useCallback(() => {
@@ -519,8 +536,10 @@ const Plot = React.memo(
 
       // Handles plot capturing
       const handleCapture = useCallback(() => {
-        Plotly.downloadImage(canvasRef.current, captureSettings)
-      }, [canvasRef, captureSettings])
+        if (plotly && canvasRef.current) {
+          plotly.downloadImage(canvasRef.current, captureSettings)
+        }
+      }, [canvasRef, captureSettings, plotly])
 
       // Listen to keyboard events to deselect.
       useEffect(() => {
@@ -550,9 +569,9 @@ const Plot = React.memo(
           saveLayout()
         },
         relayout(callback) {
-          if (canvasRef.current?.layout) {
+          if (plotly && canvasRef.current?.layout) {
             const newLayout = callback(canvasRef.current.layout)
-            Plotly.relayout(canvasRef.current, newLayout)
+            plotly.relayout(canvasRef.current, newLayout)
           }
         },
       }))

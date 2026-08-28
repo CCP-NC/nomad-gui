@@ -12,7 +12,6 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
-  Skeleton,
   Stack,
   Tooltip,
   Typography,
@@ -59,31 +58,10 @@ import {useUserGroups} from '../../hooks/useUserGroups'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {Section} from '../../utils/metainfo'
 import {PermissionsData, getPermissions} from '../../utils/permissions'
+import EntryArchiveLoading from './EntryArchiveLoading'
 import useEntry from './EntryContext'
 import TechnicalViewToggle from './TechnicalViewToggle'
 import useTechnicalViewToggle from './useTechnicalViewToggle'
-
-export function EntryArchiveLoading() {
-  return (
-    <PageTransition>
-      <PageContent>
-        <PageActions
-          icon={<ArchiveIcon color='primary' />}
-          title='Entry Archive'
-        />
-        <Card sx={{width: '100%'}}>
-          <CardHeader title={<Skeleton width={180} />} />
-          <CardContent>
-            <Stack spacing={2} sx={{minHeight: 320}}>
-              <Skeleton width={220} height={40} />
-              <Skeleton variant='rounded' height={240} />
-            </Stack>
-          </CardContent>
-        </Card>
-      </PageContent>
-    </PageTransition>
-  )
-}
 
 function EntryArchiveInner() {
   const api = useApi()
@@ -178,8 +156,8 @@ function EntryArchiveInner() {
 
   return (
     <PageContent>
-        <ErrorBoundary>
-          <PageActions
+      <ErrorBoundary>
+        <PageActions
           icon={<ArchiveIcon color='primary' />}
           title='Entry Archive'
           xs={{
@@ -228,7 +206,7 @@ function EntryArchiveInner() {
               </>
             ),
           }}
-          />
+        />
         <Card sx={{width: '100%'}}>
           <CardHeader
             title={
@@ -352,8 +330,8 @@ function EntryArchiveInner() {
             <Button onClick={() => setJsonDialogOpen(false)}>Close</Button>
           </DialogActions>
         </Dialog>
-        </ErrorBoundary>
-      </PageContent>
+      </ErrorBoundary>
+    </PageContent>
   )
 }
 

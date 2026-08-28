@@ -6,13 +6,13 @@ import {Filter} from '../legacy/components/search/Filter'
 import {MSectionRequest} from '../models/graphRequestModels'
 import {GraphResponse} from '../models/graphResponseModels'
 import {GraphResponseWithSource} from './ApiContext'
+import {getDefaultAppOptions, getValidatedAppOptions} from './appQueries'
 import {
   applyServerLayoutGraphResponse,
   checkActionEventStreamAvailability,
   fetchArchive,
   getActionsOptions,
   getArchiveOptions,
-  getDefaultAppOptions,
   getEntryLogsOptions,
   getEntryWithServerLayoutOptions,
   getGroupsByIdsOptions,
@@ -23,7 +23,6 @@ import {
   getProjectsOptions,
   getSearchEntriesOptions,
   getSearchQuantityDefinitionOptions,
-  getValidatedAppOptions,
   getWorkflowOptions,
 } from './queries'
 import {queryKeys} from './queryKeys'
@@ -639,7 +638,7 @@ describe('getValidatedAppOptions', () => {
 
     expect(api.post).toHaveBeenCalledWith('apps/validate', app)
     expect(query.queryKey).toEqual(queryKeys.validatedApp(app))
-    const selected = query.select!(result)
+    const selected = result
     expect(selected.searchQuantities.entry_name).toBeInstanceOf(Filter)
     // 'required' is stripped by the API and has to be restored from the input.
     expect(selected.app.required).toEqual({include: ['entry_id']})
@@ -686,7 +685,7 @@ describe('getDefaultAppOptions', () => {
         }),
       }),
     )
-    expect(query.select!(result).app.required).toEqual(
+    expect(result.app.required).toEqual(
       expect.objectContaining({
         include: expect.arrayContaining(['entry_id', 'with_embargo']),
       }),

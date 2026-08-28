@@ -51,12 +51,24 @@ import {getCreateDefinition} from '../primitives/Reference.utils'
 import RelativeTime, {
   DynamicRelativeTimeProps,
 } from '../primitives/RelativeTime'
-import RichText, {DynamicRichTextProps} from '../primitives/RichText'
+import type {DynamicRichTextProps} from '../primitives/RichText'
 import SectionReference, {
   DynamicSectionReferenceProps,
 } from '../primitives/SectionReference'
 import Slider, {DynamicSliderProps} from '../primitives/Slider'
 import Text, {DynamicTextProps} from '../primitives/Text'
+
+const LazyRichText = React.lazy(() => import('../primitives/RichText'))
+
+function RichTextWithSuspense(
+  props: React.ComponentProps<typeof LazyRichText>,
+) {
+  return React.createElement(
+    React.Suspense,
+    {fallback: null},
+    React.createElement(LazyRichText, props),
+  )
+}
 
 export type ELNComponent =
   | 'ActionEditQuantity'
@@ -678,7 +690,7 @@ export function getValidate<Value>(
 const primitiveComponents = {
   ActionButton,
   Text,
-  RichText,
+  RichText: RichTextWithSuspense,
   Link,
   Numeral,
   Boolean,

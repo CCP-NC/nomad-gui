@@ -9,7 +9,7 @@ import {
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {useMemo} from 'react'
 
-import {getAppOptions} from '../../../api/queries'
+import {getAppOptions} from '../../../api/appQueries'
 import useApi from '../../../api/useApi'
 import {SectionSelectOptions} from '../../navigation/useSelect'
 import {SearchContext} from '../../search/SearchContext'

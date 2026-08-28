@@ -359,7 +359,9 @@ const PlotScatter = React.memo(
               data={finalData}
               layout={layout}
               floatTitle={title}
-              fixedMargins={true}
+              // The scatter widget owns the axis labels outside Plotly. Avoid the
+              // extra synchronous margin relayout on the initial render.
+              fixedMargins={false}
               autorange={autorange}
               onSelected={onSelected}
               onDeselect={onDeselect}

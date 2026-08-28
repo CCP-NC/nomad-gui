@@ -2256,6 +2256,7 @@ const SearchContextInner = React.memo(
         callback: any,
       ) => {
         const [results, setResults] = useState<any>()
+        const initialRequest = useRef(true)
         const query = useQuery()
         // Unique request identifier for this hook instance, used as a key in the batch queue.
         const requestID = useRef(Symbol(String(_id)))
@@ -2286,7 +2287,9 @@ const SearchContextInner = React.memo(
           if (hitsBatchTimer.current) {
             clearTimeout(hitsBatchTimer.current)
           }
+          const requestDelay = initialRequest.current ? 0 : debounceTime
           hitsBatchTimer.current = setTimeout(() => {
+            initialRequest.current = false
             hitsBatchTimer.current = undefined
             const pendingRequests = [...hitsRequests.current.values()].filter(
               (request) => request.active,
@@ -2312,7 +2315,7 @@ const SearchContextInner = React.memo(
                 false,
               )
             }
-          }, debounceTime)
+          }, requestDelay)
 
           // Clean up the request when the component unmounts or dependencies change.
           // Deactivates and removes the request, and cancels the batch timer if no other active

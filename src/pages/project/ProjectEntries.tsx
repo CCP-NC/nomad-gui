@@ -2,7 +2,7 @@ import {useSuspenseQuery} from '@tanstack/react-query'
 import {useSearch} from '@tanstack/react-router'
 import {useState} from 'react'
 
-import {getDefaultAppOptions} from '../../api/queries'
+import {getDefaultAppOptions} from '../../api/appQueries'
 import useApi from '../../api/useApi'
 import {PageContent} from '../../components/page/PageContent'
 import {SearchContext} from '../../components/search/SearchContext'
