@@ -1,23 +1,29 @@
 import {
+  Box,
   Button,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
-  Stack,
+  Divider,
+  Typography,
 } from '@mui/material'
-import {ReactNode, useCallback, useMemo, useState} from 'react'
+import {useNavigate} from '@tanstack/react-router'
+import {ReactNode, useState} from 'react'
 
+import {useCreateExampleProject} from '../../api/mutations'
+import GridView from '../../components/grid/GridView'
+import FilterChip from '../../components/misc/FilterChip'
+import SearchField from '../../components/misc/SearchField'
 import UploadLimitExceededDialog from '../../components/upload/UploadLimitExceededDialog'
+import {isUploadLimitExceededError} from '../../components/upload/uploadErrors'
 import {useInfo} from '../../hooks/useInfo'
 import {useUploadLimit} from '../../hooks/useUploadLimit'
 import ExampleProject from './ExampleProject'
 
 type ExampleProjectEntry = {
   id: string
-  entry_point_type: string
   category: string
-  name: string
   description: string
   title: string
 }
@@ -31,6 +37,10 @@ export function useCreateExampleProjectDialog(): {
   const {isAtLimit} = useUploadLimit()
   const [isOpen, setIsOpen] = useState(false)
   const [isLimitExceededOpen, setIsLimitExceededOpen] = useState(false)
+  const [selectedProjectId, setSelectedProjectId] = useState<string>()
+  const [searchTerm, setSearchTerm] = useState('')
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([])
+  const navigate = useNavigate()
 
   const open = () => {
     if (isAtLimit) {
@@ -39,43 +49,150 @@ export function useCreateExampleProjectDialog(): {
     }
     setIsOpen(true)
   }
-  const close = useCallback(() => setIsOpen(false), [])
+  const close = () => {
+    setIsOpen(false)
+    setSelectedProjectId(undefined)
+    setSearchTerm('')
+    setSelectedCategories([])
+  }
   const handleLimitExceeded = () => {
     close()
     setIsLimitExceededOpen(true)
   }
 
-  const exampleProjects = useMemo(() => {
-    return (data?.plugin_entry_points || []).filter(
-      (entry_point) => entry_point.entry_point_type === 'example_upload',
-    ) as ExampleProjectEntry[]
-  }, [data])
+  const exampleProjects = (data?.plugin_entry_points || []).filter(
+    (entry_point) => entry_point.entry_point_type === 'example_upload',
+  ) as ExampleProjectEntry[]
 
   const hasExampleProjects = exampleProjects.length > 0
+  const categoryCounts = (() => {
+    const counts = new Map<string, number>()
+    exampleProjects.forEach(({category}) => {
+      if (category) counts.set(category, (counts.get(category) ?? 0) + 1)
+    })
+    return Array.from(counts).sort(([a], [b]) => a.localeCompare(b))
+  })()
+  const needle = searchTerm.trim().toLowerCase()
+  const filteredExampleProjects = exampleProjects.filter(
+    (exampleProject) =>
+      (selectedCategories.length === 0 ||
+        selectedCategories.includes(exampleProject.category)) &&
+      (!needle ||
+        [exampleProject.title, exampleProject.description].some((text) =>
+          text.toLowerCase().includes(needle),
+        )),
+  )
+  const createExampleProjectMutation = useCreateExampleProject(
+    selectedProjectId ?? '',
+  )
+
+  const handleAdd = async () => {
+    if (!selectedProjectId) return
+
+    try {
+      const data = await createExampleProjectMutation.mutateAsync()
+      close()
+      navigate({to: `/projects/${data.upload_id}`})
+    } catch (error) {
+      if (isUploadLimitExceededError(error)) handleLimitExceeded()
+    }
+  }
 
   return {
     open,
     hasExampleProjects,
     dialog: (
       <>
-        <Dialog open={isOpen} onClose={close}>
-          <DialogTitle id='Uploads-dialogBox'>Select an example</DialogTitle>
-          <DialogContent>
-            <Stack spacing={4} maxHeight={800}>
-              {exampleProjects.map((exampleProject) => (
-                <ExampleProject
-                  key={exampleProject.id}
-                  id={exampleProject.id}
-                  title={exampleProject.title}
-                  description={exampleProject.description}
-                  close={close}
-                  onLimitExceeded={handleLimitExceeded}
-                />
-              ))}
-            </Stack>
+        <Dialog
+          open={isOpen}
+          onClose={close}
+          fullWidth
+          maxWidth='md'
+          aria-labelledby='Uploads-dialogBox'
+        >
+          <DialogTitle id='Uploads-dialogBox'>
+            Select an example
+            <Typography
+              component='span'
+              variant='body2'
+              color='text.secondary'
+              sx={{display: 'block', mt: 0.5}}
+            >
+              Pre-built uploads you can add to your projects to explore how
+              NOMAD works.
+            </Typography>
+          </DialogTitle>
+          <Divider />
+          <DialogContent
+            sx={{
+              height: '60vh',
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden',
+            }}
+          >
+            <SearchField
+              value={searchTerm}
+              onChange={(event) => {
+                setSearchTerm(event.target.value)
+                setSelectedProjectId(undefined)
+              }}
+              onClear={() => {
+                setSearchTerm('')
+                setSelectedProjectId(undefined)
+              }}
+              placeholder='Search example by name or description'
+              sx={{mb: 2}}
+            />
+            {categoryCounts.length > 0 && (
+              <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 1, mb: 2}}>
+                {categoryCounts.map(([category, count]) => (
+                  <FilterChip
+                    key={category}
+                    label={category}
+                    value={count}
+                    selected={selectedCategories.includes(category)}
+                    onClick={() => {
+                      setSelectedProjectId(undefined)
+                      setSelectedCategories((current) =>
+                        current.includes(category)
+                          ? current.filter((item) => item !== category)
+                          : [...current, category],
+                      )
+                    }}
+                  />
+                ))}
+              </Box>
+            )}
+            <Divider sx={{mx: -3, mb: 2}} />
+            <Box sx={{flex: 1, minHeight: 0, overflowY: 'auto', pr: 1}}>
+              <GridView
+                data={filteredExampleProjects}
+                getKey={(exampleProject) => exampleProject.id}
+                size={{xs: 12, sm: 6}}
+                placeholder='No matching example projects'
+                render={(exampleProject) => (
+                  <ExampleProject
+                    title={exampleProject.title}
+                    description={exampleProject.description}
+                    selected={selectedProjectId === exampleProject.id}
+                    onSelect={() => setSelectedProjectId(exampleProject.id)}
+                  />
+                )}
+              />
+            </Box>
           </DialogContent>
           <DialogActions>
-            <Button variant='contained' color='primary' onClick={close}>
+            <Button
+              variant='contained'
+              onClick={handleAdd}
+              disabled={
+                !selectedProjectId || createExampleProjectMutation.isPending
+              }
+            >
+              Add
+            </Button>
+            <Button variant='outlined' onClick={close}>
               Cancel
             </Button>
           </DialogActions>
