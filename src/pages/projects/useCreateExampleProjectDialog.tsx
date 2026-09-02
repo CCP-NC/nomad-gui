@@ -82,6 +82,9 @@ export function useCreateExampleProjectDialog(): {
           text.toLowerCase().includes(needle),
         )),
   )
+  const selectedExampleProject = exampleProjects.find(
+    (exampleProject) => exampleProject.id === selectedProjectId,
+  )
   const createExampleProjectMutation = useCreateExampleProject(
     selectedProjectId ?? '',
   )
@@ -110,7 +113,7 @@ export function useCreateExampleProjectDialog(): {
           maxWidth='md'
           aria-labelledby='Uploads-dialogBox'
         >
-          <DialogTitle id='Uploads-dialogBox'>
+          <DialogTitle id='Uploads-dialogBox' sx={{pb: 1.5}}>
             Select an example
             <Typography
               component='span'
@@ -125,10 +128,12 @@ export function useCreateExampleProjectDialog(): {
           <Divider />
           <DialogContent
             sx={{
-              height: '60vh',
+              height: '70vh',
               display: 'flex',
               flexDirection: 'column',
               overflow: 'hidden',
+              pt: 2,
+              pb: 0,
             }}
           >
             <SearchField
@@ -142,10 +147,10 @@ export function useCreateExampleProjectDialog(): {
                 setSelectedProjectId(undefined)
               }}
               placeholder='Search example by name or description'
-              sx={{mb: 2}}
+              sx={{mb: 1.5}}
             />
             {categoryCounts.length > 0 && (
-              <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 1, mb: 2}}>
+              <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 1, mb: 1.5}}>
                 {categoryCounts.map(([category, count]) => (
                   <FilterChip
                     key={category}
@@ -164,7 +169,7 @@ export function useCreateExampleProjectDialog(): {
                 ))}
               </Box>
             )}
-            <Divider sx={{mx: -3, mb: 2}} />
+            <Divider sx={{mx: -3, mb: 1.5}} />
             <Box sx={{flex: 1, minHeight: 0, overflowY: 'auto', pr: 1}}>
               <GridView
                 data={filteredExampleProjects}
@@ -181,8 +186,21 @@ export function useCreateExampleProjectDialog(): {
                 )}
               />
             </Box>
+            <Divider sx={{mx: -3, mt: 2}} />
           </DialogContent>
-          <DialogActions>
+          <DialogActions sx={{px: 3}}>
+            <Typography
+              variant='caption'
+              color='text.secondary'
+              sx={{mr: 'auto', fontStyle: 'italic', overflowWrap: 'anywhere'}}
+            >
+              {selectedExampleProject
+                ? `Selected: ${selectedExampleProject.title}`
+                : 'None selected'}
+            </Typography>
+            <Button variant='text' onClick={close}>
+              Cancel
+            </Button>
             <Button
               variant='contained'
               onClick={handleAdd}
@@ -190,10 +208,7 @@ export function useCreateExampleProjectDialog(): {
                 !selectedProjectId || createExampleProjectMutation.isPending
               }
             >
-              Add
-            </Button>
-            <Button variant='outlined' onClick={close}>
-              Cancel
+              Add example
             </Button>
           </DialogActions>
         </Dialog>

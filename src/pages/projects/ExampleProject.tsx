@@ -40,7 +40,6 @@ const ExampleProject = ({
 
   return (
     <Card
-      variant='outlined'
       sx={{
         height: '100%',
         minHeight: 180,
@@ -48,7 +47,6 @@ const ExampleProject = ({
         flexDirection: 'column',
         cursor: 'pointer',
         borderColor: selected ? 'primary.main' : 'divider',
-        borderWidth: 2,
         '&:hover': {backgroundColor: 'action.hover'},
       }}
     >
