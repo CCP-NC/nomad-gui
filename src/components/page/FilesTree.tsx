@@ -47,8 +47,13 @@ const TreeItemLabel = forwardRef<
   'use no memo'
 
   const {href, m_is, label, id, chip, emphasized} = item
-  const {mode, setSelectedFile, setSelectedFolder, path, showIcons} =
-    useFilesTree()
+  const {
+    mode,
+    setSelectedFile,
+    setSelectedFolder,
+    path,
+    showIcons,
+  } = useFilesTree()
   const icon = !(showIcons ?? true) ? null : m_is == 'File' ? (
     <FileIcon sx={{fontSize: 16}} />
   ) : (
@@ -176,6 +181,7 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
     loadFolderChildren,
     isDrawerMode,
     setIsTreeOpen,
+    loadChildrenOnNavigate = true,
     mode,
   } = useFilesTree()
   const theme = useTheme()
@@ -208,7 +214,9 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
         {...getRootProps({
           sx: {
             [`&[data-focused], &[data-selected]`]: {
-              borderLeft: `1px solid ${theme.palette.primary}`,
+              borderLeft: `1px solid ${
+                theme.palette.primary?.main ?? 'currentColor'
+              }`,
             },
           },
         })}
@@ -277,12 +285,14 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
             onNavigateCallback={
               // This will load the children when user navigates
               // only happens when mode = "navigation"
-              async () => {
-                if (item.m_is === 'File' && isDrawerMode) {
-                  setIsTreeOpen(false)
-                }
-                await loadChildrenDataIntoTheTreeIfNeeded()
-              }
+              loadChildrenOnNavigate
+                ? async () => {
+                    if (item.m_is === 'File' && isDrawerMode) {
+                      setIsTreeOpen(false)
+                    }
+                    await loadChildrenDataIntoTheTreeIfNeeded()
+                  }
+                : undefined
             }
           />
 

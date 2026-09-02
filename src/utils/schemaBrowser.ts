@@ -97,10 +97,86 @@ type SectionPackageEntry = {
   packageName: string
 }
 
+type SchemaBrowserCache = {
+  metainfoVersion: number
+  packagedSections: Map<string, SectionPackageEntry[]>
+  rootItems: Map<string, FileTreeItem[]>
+  treeChildren: Map<string, FileTreeItem[]>
+}
+
+const schemaBrowserCaches = new WeakMap<Metainfo, SchemaBrowserCache>()
+
+function getSchemaBrowserCache(metainfo: Metainfo): SchemaBrowserCache {
+  let cache = schemaBrowserCaches.get(metainfo)
+  if (!cache || cache.metainfoVersion !== metainfo.cacheVersion) {
+    cache = {
+      metainfoVersion: metainfo.cacheVersion,
+      packagedSections: new Map(),
+      rootItems: new Map(),
+      treeChildren: new Map(),
+    }
+    schemaBrowserCaches.set(metainfo, cache)
+  }
+  return cache
+}
+
+/** Root id for a schema path, or undefined for the schema overview route. */
+export function getSchemaPathRoot(
+  path: string | undefined,
+): string | undefined {
+  return path ? decodeSegments(path)[0] : undefined
+}
+
+/**
+ * Synchronize tree expansion with the selected schema path without discarding
+ * manually expanded branches outside the selected package.
+ */
+export function syncExpandedIdsForPath(
+  expandedIds: string[],
+  path: string | undefined,
+): string[] {
+  const ancestors = getExpandedIdsForPath(path)
+  const pathRoot = getSchemaPathRoot(path)
+  if (!pathRoot && ancestors.length === 0) return expandedIds
+
+  const next = new Set(expandedIds)
+  let changed = false
+
+  // A package overview is the leaf route for its package. Collapse that
+  // package while leaving other packages' manually expanded state untouched.
+  if (pathRoot && ancestors.length === 0) {
+    const packagePath = `${pathRoot}/`
+    for (const id of next) {
+      if (id === pathRoot || id.startsWith(packagePath)) {
+        next.delete(id)
+        changed = true
+      }
+    }
+  }
+
+  ancestors.forEach((id) => {
+    if (!next.has(id)) {
+      next.add(id)
+      changed = true
+    }
+  })
+
+  return changed ? [...next] : expandedIds
+}
+
+function sourceCacheKey(source?: string): string {
+  return source || 'all'
+}
+
 function collectPackagedSections(
   metainfo: Metainfo = globalMetainfo,
   source?: string,
 ): SectionPackageEntry[] {
+  const cache = getSchemaBrowserCache(metainfo)
+  const cacheKey = sourceCacheKey(source)
+  const cached = cache.packagedSections.get(cacheKey)
+  if (cached) return cached
+
   const entries: SectionPackageEntry[] = []
   for (const section of collectSections(metainfo)) {
     const packageName = getPackageNameFromSection(section)
@@ -108,6 +184,7 @@ function collectPackagedSections(
     if (!matchesSource(packageName, source)) continue
     entries.push({section, packageName})
   }
+  cache.packagedSections.set(cacheKey, entries)
   return entries
 }
 
@@ -282,11 +359,18 @@ export function buildRootTreeItems(
   metainfo: Metainfo = globalMetainfo,
   source?: string,
 ): FileTreeItem[] {
+  const cache = getSchemaBrowserCache(metainfo)
+  const cacheKey = sourceCacheKey(source)
+  const cached = cache.rootItems.get(cacheKey)
+  if (cached) return cached
+
   const prefixes = getPackagePrefixes(metainfo).filter((prefix) => {
     if (!source || source === 'all') return true
     return prefix === source || getPackagePrefix(source) === prefix
   })
-  return prefixes.map((prefix) => prefixTreeItem(prefix, source))
+  const items = prefixes.map((prefix) => prefixTreeItem(prefix, source))
+  cache.rootItems.set(cacheKey, items)
+  return items
 }
 
 /**
@@ -297,9 +381,16 @@ export function buildTreeChildren(
   metainfo: Metainfo = globalMetainfo,
   source?: string,
 ): FileTreeItem[] {
+  const cache = getSchemaBrowserCache(metainfo)
+  const cacheKey = `${sourceCacheKey(source)}\0${nodeId}`
+  const cached = cache.treeChildren.get(cacheKey)
+  if (cached) return cached
+
   const segments = decodeSegments(nodeId)
   if (segments.length === 0) {
-    return buildRootTreeItems(metainfo, source)
+    const items = buildRootTreeItems(metainfo, source)
+    cache.treeChildren.set(cacheKey, items)
+    return items
   }
 
   // Package prefix → sections in packages with that prefix
@@ -315,9 +406,11 @@ export function buildTreeChildren(
         byName.set(section.name, section)
       }
     }
-    return [...byName.entries()]
+    const items = [...byName.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([, section]) => sectionTreeItem(prefix, section, source))
+    cache.treeChildren.set(cacheKey, items)
+    return items
   }
 
   const resolved = resolveDefinitionPath(nodeId, metainfo)
@@ -333,11 +426,17 @@ export function buildTreeChildren(
         : null
   }
 
-  if (!section?.sub_sections?.length) return []
+  if (!section?.sub_sections?.length) {
+    const items: FileTreeItem[] = []
+    cache.treeChildren.set(cacheKey, items)
+    return items
+  }
 
-  return section.sub_sections
+  const items = section.sub_sections
     .map((ss) => subSectionTreeItem(resolved.path, ss, source))
     .sort((a, b) => a.label.localeCompare(b.label))
+  cache.treeChildren.set(cacheKey, items)
+  return items
 }
 
 function findSectionInPrefix(
@@ -528,8 +627,9 @@ export function getExpandedIdsForPath(path: string | undefined): string[] {
     current = current ? `${current}/${segment}` : segment
     ids.push(current)
   }
-  // Expand ancestors (not the leaf)
-  return ids.length > 1 ? ids.slice(0, -1) : ids.slice(0, 1)
+  // Expand ancestors (not the leaf). A package root has no ancestors and
+  // should remain collapsed when its overview route is selected.
+  return ids.slice(0, -1)
 }
 
 export function encodeSchemaPath(parts: string[]): string {

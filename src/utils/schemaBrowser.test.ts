@@ -1,5 +1,14 @@
-import {quantityMDef, sectionMDef, subSectionMDef} from './metainfo'
-import {Metainfo, Quantity, Section, SubSection} from './metainfo'
+import {
+  Metainfo,
+  Quantity,
+  Section,
+  SubSection,
+  clearFetchedMetainfoCache,
+  globalMetainfo,
+  quantityMDef,
+  sectionMDef,
+  subSectionMDef,
+} from './metainfo'
 import {
   buildRootTreeItems,
   buildSearchIndex,
@@ -8,8 +17,11 @@ import {
   getPackageNameFromSection,
   getPackagePrefixes,
   getPathForDefinition,
+  getSchemaPathRoot,
   resolveDefinitionPath,
+  syncExpandedIdsForPath,
 } from './schemaBrowser'
+import {JSONObject} from './types'
 
 function makeSection(
   name: string,
@@ -217,5 +229,66 @@ describe('schemaBrowser', () => {
       'runschema',
       'runschema/Method',
     ])
+  })
+
+  it('does not expand a package root when its overview is selected', () => {
+    expect(getExpandedIdsForPath('runschema')).toEqual([])
+  })
+
+  it('returns the package root for a schema path', () => {
+    expect(getSchemaPathRoot('runschema/Method/dft')).toBe('runschema')
+    expect(getSchemaPathRoot(undefined)).toBeUndefined()
+  })
+
+  it('collapses a package when its overview route is selected', () => {
+    expect(
+      syncExpandedIdsForPath(
+        ['nomad', 'runschema', 'runschema/Method'],
+        'runschema',
+      ),
+    ).toEqual(['nomad'])
+  })
+
+  it('refreshes cached tree data when global metainfo changes', () => {
+    const previousData = globalMetainfo.data
+    const initialDefinition = {
+      m_def: sectionMDef,
+      name: 'InitialSection',
+      quantities: [],
+      sub_sections: [],
+      base_sections: [],
+    }
+    const updatedDefinition = {
+      m_def: sectionMDef,
+      name: 'UpdatedSection',
+      quantities: [],
+      sub_sections: [],
+      base_sections: [],
+    }
+
+    try {
+      globalMetainfo.data = {
+        'metainfo/initial.schema/section_definitions/InitialSection':
+          initialDefinition,
+      } as JSONObject
+      clearFetchedMetainfoCache()
+      expect(buildRootTreeItems(globalMetainfo).map((item) => item.id)).toEqual(
+        ['initial'],
+      )
+
+      globalMetainfo.data = {
+        ...globalMetainfo.data,
+        'metainfo/updated.schema/section_definitions/UpdatedSection':
+          updatedDefinition,
+      } as JSONObject
+      clearFetchedMetainfoCache()
+
+      expect(buildRootTreeItems(globalMetainfo).map((item) => item.id)).toEqual(
+        ['initial', 'updated'],
+      )
+    } finally {
+      globalMetainfo.data = previousData
+      clearFetchedMetainfoCache()
+    }
   })
 })

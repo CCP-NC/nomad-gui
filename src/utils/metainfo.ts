@@ -366,6 +366,7 @@ function resetMetainfoCaches(metainfo: Metainfo) {
   metainfo.resolvedSections = {}
   metainfo.resolvedCategories = {}
   metainfo.aliasIndex = undefined
+  metainfo.cacheVersion += 1
 }
 
 function resolveLocalDefinitionReference(
@@ -738,6 +739,8 @@ function defineLazySectionProperties(section: Section) {
 export class Metainfo {
   data: GraphResponse
   parent?: Metainfo
+  /** Incremented whenever the underlying data-derived caches are invalidated. */
+  cacheVersion: number
   resolvedSections: {
     [ref: string]: Section
   }
@@ -754,6 +757,7 @@ export class Metainfo {
   ) {
     this.data = data
     this.parent = parent
+    this.cacheVersion = 0
     this.resolvedSections = {}
     this.resolvedCategories = {}
     this.aliasIndex = undefined

@@ -21,8 +21,17 @@ const theme = createTheme(lightTheme, {
 })
 
 vi.mock('@tanstack/react-router', () => ({
-  Link: ({children, to, onClick, ...rest}: ComponentProps<typeof Link>) => (
-    <a href={to} onClick={onClick} {...rest}>
+  Link: ({
+    children,
+    to,
+    onClick,
+    ...rest
+  }: ComponentProps<typeof Link>) => (
+    <a
+      href={to}
+      onClick={onClick}
+      {...rest}
+    >
       {children as React.ReactNode}
     </a>
   ),
@@ -70,6 +79,7 @@ interface ContextOverrides {
   setSelectedFile?: ReturnType<typeof vi.fn>
   selectedFolder?: string | null
   setSelectedFolder?: ReturnType<typeof vi.fn>
+  loadChildrenOnNavigate?: boolean
 }
 
 type TreeContextProps = ComponentProps<typeof TreeContext.Provider>['value']
@@ -100,6 +110,7 @@ function renderWithContext(overrides: ContextOverrides = {}) {
     setSelectedFile,
     selectedFolder: overrides.selectedFolder ?? null,
     setSelectedFolder: overrides.setSelectedFolder ?? vi.fn(),
+    loadChildrenOnNavigate: overrides.loadChildrenOnNavigate,
     path: '/',
   }
 
@@ -448,6 +459,22 @@ describe('FilesTree', () => {
       await waitFor(() => {
         expect(loadFolderChildren).toHaveBeenCalledWith('reports', 1)
       })
+    })
+
+    it('does not load directory children when navigation loading is disabled', async () => {
+      const user = userEvent.setup()
+      const loadFolderChildren = vi.fn().mockResolvedValue(undefined)
+
+      renderWithContext({
+        items: [makeDir('reports', 'reports')],
+        loadFolderChildren,
+        loadChildrenOnNavigate: false,
+        mode: 'navigation',
+      })
+
+      await user.click(screen.getByRole('link', {name: /reports/i}))
+
+      expect(loadFolderChildren).not.toHaveBeenCalled()
     })
 
     it('renders file items as links in navigation mode', () => {
