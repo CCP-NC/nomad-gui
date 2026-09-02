@@ -1,14 +1,17 @@
 import {createFileRoute} from '@tanstack/react-router'
 
 import {buildMinimalHead, buildNomadHead, isProduction} from '../-utils'
-import {ApiError} from '../../api/ApiProvider'
 import {getProjectOptions} from '../../api/queries'
 import {UploadResponse, UploadsResponse} from '../../models/graphResponseModels'
 import ProjectPage from '../../pages/project/ProjectPage'
+import ProjectRouteError, {
+  ProjectNotFoundError,
+} from '../../pages/project/ProjectRouteError'
 import {RouterContext} from '../__root'
 
 export const Route = createFileRoute('/projects/$projectId')({
   component: ProjectPage,
+  errorComponent: ProjectRouteError,
   // Keep-alive is set on this layout route (not on the entries tab): project
   // entry pages live outside this layout ($projectId_), so navigating from
   // the entries tab to an entry unmounts the whole project section. Caching
@@ -25,7 +28,7 @@ export const Route = createFileRoute('/projects/$projectId')({
       (resolvedData?.uploads?.[params.projectId] as UploadsResponse)
         ?.m_errors?.[0]?.error_type === 'NOTFOUND'
     ) {
-      throw new ApiError('Not found', 404)
+      throw new ProjectNotFoundError()
     }
     return data
   },

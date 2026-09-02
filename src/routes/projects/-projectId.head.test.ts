@@ -1,7 +1,7 @@
-import {afterEach, describe, it, vi} from 'vitest'
+import {afterEach, describe, expect, it, vi} from 'vitest'
 
-import {expectNotForbiddenHead, expectNomadHead} from '../-testutils'
-
+import {expectNomadHead, expectNotForbiddenHead} from '../-testutils'
+import {ProjectNotFoundError} from '../../pages/project/ProjectRouteError'
 import {Route} from './$projectId'
 
 describe('projectId Route Head', () => {
@@ -57,5 +57,30 @@ describe('projectId Route Head', () => {
     } as never)
 
     expectNotForbiddenHead(head)
+  })
+})
+
+describe('projectId Route loader', () => {
+  it('throws ProjectNotFoundError when the upload is NOTFOUND', async () => {
+    const loader = Route.options.loader as (context: {
+      context: unknown
+      params: {projectId: string}
+    }) => Promise<unknown>
+
+    await expect(
+      loader({
+        context: {
+          queryClient: {
+            ensureQueryData: async () => ({
+              uploads: {
+                '456': {m_errors: [{error_type: 'NOTFOUND'}]},
+              },
+            }),
+          },
+          api: {},
+        },
+        params: {projectId: '456'},
+      }),
+    ).rejects.toBeInstanceOf(ProjectNotFoundError)
   })
 })

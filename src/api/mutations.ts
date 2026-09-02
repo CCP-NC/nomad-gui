@@ -7,6 +7,7 @@ import {
 import {encodeURIPath} from '../components/routing/utils'
 import {useSnackbar} from '../components/snackbar/useSnackbar'
 import {isUploadLimitExceededError} from '../components/upload/uploadErrors'
+import {usePruneLocalItem} from '../components/userStorage/usePruneLocalItem'
 import {ActionAssetRef} from '../hooks/useActions'
 import {UploadProcData} from '../models/UploadProcDataQueryResponse'
 import {UploadResponse as ProjectResponse} from '../models/graphResponseModels'
@@ -445,6 +446,10 @@ export function useDeleteProject() {
   const api = useApi()
   const queryClient = useQueryClient()
   const {showSnackbar} = useSnackbar()
+  const pruneLocalProject = usePruneLocalItem(
+    'projects.pinned',
+    'projects.recent',
+  )
 
   return useMutation({
     mutationFn: async (props: {projectId: string}) => {
@@ -488,6 +493,7 @@ export function useDeleteProject() {
       }
     },
     onSuccess: (_, variables) => {
+      pruneLocalProject(variables.projectId)
       queryClient.invalidateQueries({
         queryKey: queryKeys.project.detail(variables.projectId),
       })

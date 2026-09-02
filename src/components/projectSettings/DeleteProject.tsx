@@ -7,7 +7,7 @@ import {
   Typography,
 } from '@mui/material'
 import {useNavigate} from '@tanstack/react-router'
-import {useState} from 'react'
+import {useEffect, useState} from 'react'
 
 import {useDeleteProject} from '../../api/mutations'
 import {DeleteConfirmationDialog} from '../DeleteConfirmationDialog'
@@ -41,11 +41,20 @@ export default function DeleteProjectCard({
       {
         onSuccess: () => {
           setOpen(false)
-          navigate({to: `/projects`})
         },
       },
     )
   }
+
+  // Close the dialog on this page first, then navigate. The project layout is
+  // keep-alive: leaving in the same tick freezes the tree while MUI's portaled
+  // dialog is still open, so it would stay on screen after the route change.
+  useEffect(() => {
+    if (open || !deleteMutation.isSuccess) {
+      return
+    }
+    void navigate({to: '/projects'})
+  }, [deleteMutation.isSuccess, navigate, open])
 
   return (
     <>
@@ -78,7 +87,11 @@ export default function DeleteProjectCard({
         onClose={handleClose}
         onSubmit={handleConfirmDelete}
         expectedName={projectId}
-        error={deleteMutation.isError ? 'Unable to delete the project. Please try again.' : ''}
+        error={
+          deleteMutation.isError
+            ? 'Unable to delete the project. Please try again.'
+            : ''
+        }
         title={'Delete Project'}
         placeholder={'Project Id'}
         isDeleting={deleteMutation.isPending}

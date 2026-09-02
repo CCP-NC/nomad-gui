@@ -1,8 +1,8 @@
 import {act, renderHook} from '@testing-library/react'
 import {ReactNode} from 'react'
 
-import {MockAuthProvider, TEST_STORAGE_KEY} from './testUtils'
 import {UserStorageProvider} from './UserStorageProvider'
+import {MockAuthProvider, TEST_STORAGE_KEY} from './testUtils'
 import {PinnedPage, useUserStoragePinned} from './useUserStoragePinned'
 
 function wrapper({children}: {children: ReactNode}) {
@@ -73,6 +73,28 @@ describe('useUserStoragePinned', () => {
     act(() => result.current[1](item))
     const stored = JSON.parse(localStorage.getItem(TEST_STORAGE_KEY) || '{}')
     expect(stored.pinned).toEqual([item])
+  })
+
+  it('removeById drops the matching item and leaves the rest', () => {
+    const {result} = renderHook(() => useUserStoragePinned('pinned'), {
+      wrapper,
+    })
+    const a = makePinnedPage('a')
+    const b = makePinnedPage('b')
+    act(() => result.current[1](a))
+    act(() => result.current[1](b))
+    act(() => result.current[4]('a'))
+    expect(result.current[0]).toEqual([b])
+  })
+
+  it('removeById is a no-op when the id is not pinned', () => {
+    const {result} = renderHook(() => useUserStoragePinned('pinned'), {
+      wrapper,
+    })
+    const item = makePinnedPage('item-1')
+    act(() => result.current[1](item))
+    act(() => result.current[4]('missing'))
+    expect(result.current[0]).toEqual([item])
   })
 
   it('returns disabled state and ignores toggles when not signed in', () => {

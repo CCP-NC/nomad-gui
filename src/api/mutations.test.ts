@@ -30,6 +30,9 @@ const mockInvalidateQueries = vi.fn()
 const {mockInvalidateSchemaRuntimeForUpload} = vi.hoisted(() => ({
   mockInvalidateSchemaRuntimeForUpload: vi.fn(),
 }))
+const {mockPruneLocalItem} = vi.hoisted(() => ({
+  mockPruneLocalItem: vi.fn(),
+}))
 const mockShowError = vi.fn()
 const mockShowSnackbar = vi.fn()
 
@@ -52,6 +55,10 @@ vi.mock('./useApi', () => ({
 
 vi.mock('../utils/schemaPackages', () => ({
   invalidateSchemaRuntimeForUpload: mockInvalidateSchemaRuntimeForUpload,
+}))
+
+vi.mock('../components/userStorage/usePruneLocalItem', () => ({
+  usePruneLocalItem: () => mockPruneLocalItem,
 }))
 
 vi.mock('../components/snackbar/useSnackbar', () => ({
@@ -577,6 +584,22 @@ describe('useDeleteProject async polling', () => {
       'uploads/project-123?wait_for_processing=false',
     )
     expect(mockGet).toHaveBeenCalledTimes(2)
+  })
+
+  it('prunes local pins and recents after a successful delete', () => {
+    const mutation = useDeleteProject() as unknown as {
+      onSuccess?: (data: unknown, variables: {projectId: string}) => void
+    }
+
+    mutation.onSuccess?.(undefined, {projectId: 'project-123'})
+
+    expect(mockPruneLocalItem).toHaveBeenCalledWith('project-123')
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: queryKeys.project.detail('project-123'),
+    })
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: queryKeys.projects.all,
+    })
   })
 
   it('throws an error if backend process status is FAILURE', async () => {
