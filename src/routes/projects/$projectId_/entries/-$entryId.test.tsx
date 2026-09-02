@@ -18,6 +18,8 @@ vi.mock('../../../../hooks/useLayout', () => ({
 
 vi.mock('../../../../pages/entry/EntryPage', () => ({
   default: () => null,
+  ENTRY_PAGE_PENDING_MIN_MS: 250,
+  ENTRY_PAGE_PENDING_MS: 300,
   EntryPageLoading: () => null,
 }))
 
@@ -52,7 +54,7 @@ describe('project entry route', () => {
     expect(
       Route.options.remountDeps?.({params: {entryId: 'first'}} as never),
     ).toBe('first')
-    expect(Route.options.pendingMs).toBe(150)
-    expect(Route.options.pendingMinMs).toBe(150)
+    expect(Route.options.pendingMs).toBe(300)
+    expect(Route.options.pendingMinMs).toBe(250)
   })
 })

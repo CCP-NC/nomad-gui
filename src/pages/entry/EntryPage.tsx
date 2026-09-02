@@ -33,6 +33,9 @@ import {EntryContextProps, entryContext} from '../entry/EntryContext'
 type EntryPageData = EntryMetadataResponse & EntryLayoutState
 type EntryQueryData = EntryMetadataResponse | ServerLayoutQueryData
 
+export const ENTRY_PAGE_PENDING_MS = 300
+export const ENTRY_PAGE_PENDING_MIN_MS = 250
+
 function EntryPageTabs({basePath}: {basePath: string}) {
   return (
     <PageTabs>
@@ -58,18 +61,16 @@ function EntryPageTabs({basePath}: {basePath: string}) {
 
 export function EntryPageLoading({basePath}: {basePath: string}) {
   return (
-    <PageTransition key={basePath}>
-      <Page>
-        <PageHeader title={<Skeleton width={240} height={56} />} />
-        <EntryPageTabs basePath={basePath} />
-        <PageContent>
-          <Stack spacing={2} sx={{py: 2}}>
-            <Skeleton width={180} height={40} />
-            <Skeleton variant='rounded' height={320} />
-          </Stack>
-        </PageContent>
-      </Page>
-    </PageTransition>
+    <Page>
+      <PageHeader title={<Skeleton width={240} height={56} />} />
+      <EntryPageTabs basePath={basePath} />
+      <PageContent>
+        <Stack spacing={2} sx={{py: 2}}>
+          <Skeleton width={180} height={40} />
+          <Skeleton variant='rounded' height={320} />
+        </Stack>
+      </PageContent>
+    </Page>
   )
 }
 

@@ -5,7 +5,11 @@ import {
   getEntryWithServerLayoutOptions,
 } from '../../../api/queries'
 import {isServerLayoutModeEnabled} from '../../../hooks/useLayout'
-import EntryPage, {EntryPageLoading} from '../../../pages/entry/EntryPage'
+import EntryPage, {
+  ENTRY_PAGE_PENDING_MIN_MS,
+  ENTRY_PAGE_PENDING_MS,
+  EntryPageLoading,
+} from '../../../pages/entry/EntryPage'
 import {RouterContext} from '../../__root'
 
 function EntryPagePending() {
@@ -18,8 +22,8 @@ export const Route = createFileRoute('/apps/$appPath/$entryId')({
   component: EntryPage,
   remountDeps: ({params}) => params.entryId,
   pendingComponent: EntryPagePending,
-  pendingMs: 150,
-  pendingMinMs: 150,
+  pendingMs: ENTRY_PAGE_PENDING_MS,
+  pendingMinMs: ENTRY_PAGE_PENDING_MIN_MS,
   loader: async ({context, params}) => {
     const routerContext = context as RouterContext
     if (isServerLayoutModeEnabled()) {
