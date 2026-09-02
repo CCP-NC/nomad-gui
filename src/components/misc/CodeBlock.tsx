@@ -1,18 +1,20 @@
 import {Box, BoxProps, Theme} from '@mui/material'
+import {ReactNode} from 'react'
 
 import CopyToClipboard from './CopyToClipboard'
 
-type CodeBlockProps = {
-  code: string
-  preSx?: BoxProps['sx']
+export type CodeSurfaceProps = {
+  /** Copied by the button anchored to the block. No button when undefined. */
+  copyValue?: string
+  children: ReactNode
 } & BoxProps
 
-export default function CodeBlock({
-  code,
-  preSx,
+export function CodeSurface({
+  copyValue,
+  children,
   sx,
   ...boxProps
-}: CodeBlockProps) {
+}: CodeSurfaceProps) {
   return (
     <Box
       sx={{
@@ -24,17 +26,39 @@ export default function CodeBlock({
       }}
       {...boxProps}
     >
-      <Box
-        sx={(theme: Theme) => ({
-          position: 'absolute',
-          top: theme.spacing(1),
-          right: theme.spacing(1),
-          height: 32,
-          zIndex: 1,
-        })}
-      >
-        <CopyToClipboard value={code} />
-      </Box>
+      {copyValue !== undefined && (
+        <Box
+          sx={(theme: Theme) => ({
+            position: 'absolute',
+            top: theme.spacing(1),
+            right: theme.spacing(1),
+            height: 32,
+            zIndex: 1,
+          })}
+        >
+          <CopyToClipboard value={copyValue} />
+        </Box>
+      )}
+      {children}
+    </Box>
+  )
+}
+
+export type CodeBlockProps = {
+  code: string
+  preSx?: BoxProps['sx']
+  /** Shown instead of the raw `code`, which is still what gets copied. */
+  children?: ReactNode
+} & Omit<BoxProps, 'children'>
+
+export default function CodeBlock({
+  code,
+  preSx,
+  children,
+  ...surfaceProps
+}: CodeBlockProps) {
+  return (
+    <CodeSurface copyValue={code} {...surfaceProps}>
       <Box
         component='pre'
         sx={{
@@ -47,8 +71,8 @@ export default function CodeBlock({
           ...preSx,
         }}
       >
-        {code}
+        {children ?? code}
       </Box>
-    </Box>
+    </CodeSurface>
   )
 }

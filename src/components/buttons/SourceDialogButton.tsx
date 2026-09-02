@@ -2,6 +2,8 @@ import {
   Box,
   Button,
   ButtonProps,
+  Chip,
+  Collapse,
   Dialog,
   DialogActions,
   DialogContent,
@@ -9,6 +11,7 @@ import {
   DialogTitle,
   Divider,
   IconButton,
+  Stack,
   Tooltip,
   Typography,
 } from '@mui/material'
@@ -16,46 +19,33 @@ import React, {useMemo, useState} from 'react'
 
 import JsonViewer from '../../components/fileviewer/JsonViewer'
 import Markdown from '../../components/markdown/Markdown'
-import {ClipboardIcon2, CodeIcon} from '../../components/misc/icons'
+import {CodeIcon} from '../../components/misc/icons'
 import useApiData from '../../hooks/useApiData'
 import {apiBase, appBase} from '../../legacy/config'
+import CodeBlock, {CodeSurface} from '../misc/CodeBlock'
+import JsonCodeBlock from '../misc/JsonCodeBlock'
+import ShowMoreButton from './ShowMoreButton'
+
+// Drops the "private" values that might contain circles. Returns undefined
+// when the value still cannot be serialized.
+function serializeJson(data: unknown): string | undefined {
+  try {
+    return JSON.stringify(
+      data,
+      (name, value) => (name.startsWith('_') ? undefined : value),
+      2,
+    )
+  } catch {
+    return undefined
+  }
+}
 
 interface CodeProps {
   code?: string
 }
 
 export const Code = React.memo(function Code({code}: CodeProps) {
-  return (
-    <React.Fragment>
-      <Box
-        sx={{display: 'flex', flexDirection: 'row', alignItems: 'flex-start'}}
-      >
-        <Box
-          sx={{
-            flexGrow: 1,
-            overflow: 'auto',
-            p: '12px 18px',
-            borderRadius: 1,
-            backgroundColor: 'primary.lighter',
-            fontSize: 16,
-            fontFamily: 'monospace',
-            whiteSpace: 'pre',
-          }}
-        >
-          {code}
-        </Box>
-        <Box>
-          <Tooltip title='Copy to clipboard'>
-            <IconButton
-              onClick={() => navigator.clipboard.writeText(code || '')}
-            >
-              <ClipboardIcon2 />
-            </IconButton>
-          </Tooltip>
-        </Box>
-      </Box>
-    </React.Fragment>
-  )
+  return <CodeBlock code={code || ''} />
 })
 
 interface ContentButtonProps {
@@ -150,9 +140,10 @@ export const SourceApiDialogButton = React.memo(function SourceApiDialogButton({
   buttonProps,
   ...props
 }: SourceApiDialogButtonProps) {
-  const help = `The information on this page was loaded from the NOMAD API. You can also use
-    the API to retrieve this information. Visit also our [API documentation](${appBase}/docs/api.html)
-    or [API dashboard](${apiBase}).`
+  const help =
+    'This page is rendered from the NOMAD API. See the ' +
+    `[API documentation](${appBase}/docs/api.html) or the ` +
+    `[API dashboard](${apiBase}).`
 
   return (
     <DialogButton
@@ -161,26 +152,100 @@ export const SourceApiDialogButton = React.memo(function SourceApiDialogButton({
       buttonProps={buttonProps}
       {...props}
     >
-      <Markdown content={description || help} />
+      <Box
+        sx={{
+          color: 'text.secondary',
+          '& p': {marginY: 0, fontSize: 14},
+        }}
+      >
+        <Markdown content={description || help} />
+      </Box>
       <SourceDialogDivider />
       {children}
     </DialogButton>
   )
 })
 
-interface CopyToClipboardButtonProps {
-  code?: string
+interface SourceSectionProps {
+  title: string
+  description?: string
+  children?: React.ReactNode
 }
 
-const CopyToClipboardButton = React.memo(function CopyToClipboardButton({
-  code,
-}: CopyToClipboardButtonProps) {
+const SourceSection = React.memo(function SourceSection({
+  title,
+  description,
+  children,
+}: SourceSectionProps) {
   return (
-    <Tooltip title='Copy to clipboard'>
-      <IconButton onClick={() => navigator.clipboard.writeText(code || '')}>
-        <ClipboardIcon2 />
-      </IconButton>
-    </Tooltip>
+    <Box component='section'>
+      <Typography variant='h4' component='h3' sx={{marginBottom: 0.5}}>
+        {title}
+      </Typography>
+      {description && (
+        <Typography
+          variant='body2'
+          color='text.secondary'
+          sx={{marginBottom: 1}}
+        >
+          {description}
+        </Typography>
+      )}
+      {children}
+    </Box>
+  )
+})
+
+interface RequestUrlProps {
+  method?: string
+  url?: string
+}
+
+const RequestUrl = React.memo(function RequestUrl({
+  method,
+  url,
+}: RequestUrlProps) {
+  return (
+    <CodeSurface copyValue={url}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          paddingY: 1,
+          paddingLeft: 1.5,
+          paddingRight: 7,
+        }}
+      >
+        {method && (
+          <Chip
+            label={method.toUpperCase()}
+            size='small'
+            color='primary'
+            variant='outlined'
+            sx={{
+              borderRadius: 1,
+              height: 22,
+              fontFamily: 'monospace',
+              fontWeight: 700,
+              fontSize: 12,
+            }}
+          />
+        )}
+        <Box
+          sx={{
+            flexGrow: 1,
+            minWidth: 0,
+            overflowX: 'auto',
+            whiteSpace: 'pre',
+            fontFamily: 'monospace',
+            fontSize: 14,
+          }}
+        >
+          {url}
+        </Box>
+      </Box>
+    </CodeSurface>
   )
 })
 
@@ -197,79 +262,58 @@ export const SourceApiCall = React.memo(function SourceApiCall(
 ) {
   const apiData = useApiData()
   const {method, url, description, body, response} = {...apiData, ...props}
-  let formatedBody: string | undefined
-  if (body) {
-    // serialized json has "private" values that might contain circles removed
-    formatedBody = JSON.stringify(
-      body,
-      (name, value) => (name.startsWith('_') ? undefined : value),
-      2,
-    )
-  }
+  const [showBody, setShowBody] = useState(true)
+
+  const formattedBody = useMemo(
+    () => (body ? serializeJson(body) : undefined),
+    [body],
+  )
+
+  // The request body embeds the query, so the query is shown on its own and the
+  // full body is kept behind a disclosure instead of repeated next to it.
+  const formattedQuery = useMemo(() => {
+    if (!body || typeof body !== 'object') return undefined
+    const {owner, query} = body as {owner?: unknown; query?: unknown}
+    if (query === undefined) return undefined
+    return serializeJson({owner, query})
+  }, [body])
 
   return (
-    <Box>
-      <Markdown content={description || ''} />
-      <Typography sx={{mt: 2, mb: 1, display: 'block'}} variant='body1'>
-        <b>Request</b>
-      </Typography>
-      <Box
-        sx={{
-          width: '100%',
-          display: 'flex',
-          flexDirection: 'row',
-          fontSize: 16,
-          fontFamily: 'monospace',
-          alignItems: 'center',
-        }}
-      >
-        <Box sx={{minWidth: 60, fontWeight: 'bold'}}>{method}</Box>
-        <Box
-          sx={{
-            flexGrow: 1,
-            p: '12px 18px',
-            overflow: 'auto',
-            borderRadius: 4,
-            backgroundColor: 'primary.lighter',
-            whiteSpace: 'pre',
-          }}
+    <Stack spacing={3}>
+      {description && <Markdown content={description} />}
+      {formattedQuery && (
+        <SourceSection
+          title='Query'
+          description='NOMAD uses the same query format throughout its API. This is the query for the filters that are currently applied.'
         >
-          {url}
-        </Box>
-        <CopyToClipboardButton code={url} />
-      </Box>
-      {formatedBody && (
-        <Box
-          sx={{
-            width: '100%',
-            display: 'flex',
-            flexDirection: 'row',
-            fontSize: 16,
-            fontFamily: 'monospace',
-            alignItems: 'flex-start',
-          }}
-        >
-          <Box sx={{minWidth: 60, fontWeight: 'bold'}}>&nbsp;</Box>
-          <Box
-            sx={{
-              flexGrow: 1,
-              p: '12px 18px',
-              overflow: 'auto',
-              borderRadius: 4,
-              backgroundColor: 'primary.lighter',
-              whiteSpace: 'pre',
-            }}
-          >
-            {formatedBody}
-          </Box>
-          <CopyToClipboardButton code={formatedBody} />
-        </Box>
+          <JsonCodeBlock code={formattedQuery} preSx={{fontSize: 14}} />
+        </SourceSection>
       )}
-      <Typography sx={{mt: 2, mb: 1, display: 'block'}} variant='body1'>
-        <b>Response</b>
-      </Typography>
-      <SourceJson data={response} />
-    </Box>
+      <SourceSection
+        title='Request'
+        description='The call used to render this page, including all displayed statistics (aggregations).'
+      >
+        <RequestUrl method={method} url={url} />
+        {formattedBody && (
+          <Box sx={{marginTop: 1}}>
+            <ShowMoreButton
+              expanded={showBody}
+              onToggle={setShowBody}
+              label='Show full request body'
+              expandedLabel='Hide full request body'
+            />
+            <Collapse in={showBody} unmountOnExit>
+              <Box sx={{marginTop: 1}}>
+                <JsonCodeBlock code={formattedBody} preSx={{fontSize: 14}} />
+              </Box>
+            </Collapse>
+          </Box>
+        )}
+      </SourceSection>
+      <SourceSection title='Response'>
+        <SourceJson data={response} />
+      </SourceSection>
+    </Stack>
   )
 })
 
@@ -306,49 +350,25 @@ export const SourceJson = React.memo(function SourceJson({
   data,
 }: SourceJsonProps) {
   const dataToRender = typeof data === 'object' ? data : {data: data}
-  // serialized json has "private" values that might contain circles removed
-  // might still have circles and fail
-  let code: string | null = null
-  try {
-    code = JSON.stringify(
-      data,
-      (name, value) => (name.startsWith('_') ? undefined : value),
-      2,
-    )
-  } catch {
-    code = null
-  }
+  // Undefined when the data contains circles, leaving nothing to copy.
+  const code = serializeJson(data)
 
   return (
-    <>
-      {code && (
-        <Box
-          sx={{
-            zIndex: 1,
-            width: '100%',
-            height: 0,
-            position: 'sticky',
-            left: 0,
-          }}
-        >
-          <Box sx={{position: 'relative'}}>
-            <Box
-              sx={{
-                position: 'absolute',
-                right: 0,
-                top: '1rem',
-                transform: 'translate(0, -50%)',
-              }}
-            >
-              <CopyToClipboardButton code={code} />
-            </Box>
-          </Box>
-        </Box>
-      )}
-      <Box minHeight='2rem' display='flex' alignItems='center'>
+    <CodeSurface copyValue={code}>
+      <Box
+        sx={{
+          minHeight: '2rem',
+          display: 'flex',
+          alignItems: 'center',
+          overflowX: 'auto',
+          paddingY: 1.5,
+          paddingLeft: 1.5,
+          paddingRight: 7,
+        }}
+      >
         <JsonViewer value={dataToRender} defaultInspectDepth={2} />
       </Box>
-    </>
+    </CodeSurface>
   )
 })
 
@@ -359,13 +379,8 @@ interface SourceJsonCodeProps {
 export const SourceJsonCode = React.memo(function SourceJsonCode({
   data,
 }: SourceJsonCodeProps) {
-  // serialized json has "private" values that might contain circles removed
-  const code = JSON.stringify(
-    data,
-    (name, value) => (name.startsWith('_') ? undefined : value),
-    2,
-  )
-  return <Code code={code} />
+  const code = serializeJson(data)
+  return <JsonCodeBlock code={code || ''} />
 })
 
 export const SourceDialogDivider = () => (

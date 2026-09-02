@@ -34,8 +34,6 @@ import {Action, Actions} from '../Actions'
 import {
   SourceApiCall,
   SourceApiDialogButton,
-  SourceDialogDivider,
-  SourceJsonCode,
 } from '../../../components/buttons/SourceDialogButton'
 import Ellipsis from '../visualization/Ellipsis'
 import {MetainfoTitle} from './MetainfoTitle'
@@ -409,19 +407,6 @@ const Query = React.memo(() => {
             },
           }}
         >
-          <Typography>
-            NOMAD uses the same query format throughout its API. This is the
-            query based on the current filters:
-          </Typography>
-          <SourceJsonCode
-            data={{owner: apiData?.body?.owner, query: apiData?.body?.query}}
-          />
-          <SourceDialogDivider />
-          <Typography>
-            One application of the above query is this API call. This is what is
-            currently used to render this page and includes all displayed
-            statistics data (aggregations).
-          </Typography>
           <SourceApiCall {...apiData} />
         </Action>
       </Actions>
