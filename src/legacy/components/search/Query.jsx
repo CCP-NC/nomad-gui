@@ -20,7 +20,7 @@ import {makeStyles, useTheme} from '@mui/styles'
 import clsx from 'clsx'
 import {isEmpty, isNil, isPlainObject} from 'lodash-es'
 import PropTypes from 'prop-types'
-import React, {useMemo} from 'react'
+import React, {useCallback, useMemo} from 'react'
 
 import {
   ApiIcon,
@@ -44,11 +44,36 @@ import {useSearchContext} from './SearchContext'
  * query values.
  */
 export const QueryChip = React.memo(
-  ({label, onDelete, color = 'primary', locked}) => {
+  ({label, onDelete, onEdit, color = 'primary', locked}) => {
+    const editable = onEdit && !locked
+    const labelContent = <Ellipsis tooltip={label}>{label}</Ellipsis>
+    // Only the label itself (not the delete icon) is clickable/hoverable for
+    // editing, so the "click to edit" affordance never overlaps the delete
+    // icon's own hover/click target.
+    const chipLabel = editable ? (
+      <Tooltip title='Click to edit'>
+        <Box
+          component='span'
+          onClick={onEdit}
+          sx={{
+            display: 'block',
+            cursor: 'pointer',
+            borderRadius: 1,
+            '&:hover': {
+              textDecoration: 'underline',
+            },
+          }}
+        >
+          {labelContent}
+        </Box>
+      </Tooltip>
+    ) : (
+      labelContent
+    )
     return (
-      <Box sx={{maxWidth: '100%'}}>
+      <Box sx={{maxWidth: '100%', display: 'flex', alignItems: 'center'}}>
         <Chip
-          label={<Ellipsis tooltip={label}>{label}</Ellipsis>}
+          label={chipLabel}
           onDelete={locked ? undefined : onDelete}
           color={locked ? undefined : color}
           icon={locked ? <LockIcon /> : undefined}
@@ -72,6 +97,7 @@ export const QueryChip = React.memo(
 QueryChip.propTypes = {
   label: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   onDelete: PropTypes.func,
+  onEdit: PropTypes.func,
   color: PropTypes.string,
   className: PropTypes.string,
   locked: PropTypes.bool,
@@ -189,10 +215,10 @@ const QueryCurlyBracketRight = React.memo((props) => {
 })
 
 // Custom function for chip creation
-const createChips = (name, filterValue, onDelete, filterData, units, queryModes) => {
+const createChips = (name, filterValue, onDelete, filterData, units, queryModes, onEditQuery) => {
   if (isNil(filterValue)) return []
 
-  const {serializerPretty: serializer, queryMode} = filterData[name]
+  const {serializerPretty: serializer, serializerExact, queryMode} = filterData[name]
   const finalQueryMode = queryModes?.[name] || queryMode
   const isArray = Array.isArray(filterValue)
   const isSet = filterValue instanceof Set
@@ -200,24 +226,39 @@ const createChips = (name, filterValue, onDelete, filterData, units, queryModes)
   const op = finalQueryMode === "any" ? <QueryOr/> : <QueryAnd/>
   const chips = []
 
-  const createChip = (label, onDelete, single = false) => (
-    <QueryChip key={label} label={label} onDelete={onDelete} single={single} />
+  const createChip = (label, onDelete, onEdit) => (
+    <QueryChip key={label} label={label} onDelete={onDelete} onEdit={onEdit} />
   )
+  // Builds the edit action for a chip: removes the value (same as deleting
+  // it) and loads its query text into the search bar input for editing.
+  // Uses the exact (non-pretty) serialization so the reconstructed text
+  // parses back to the same value.
+  const createOnEdit = (queryText, remove) =>
+    onEditQuery &&
+    (() => {
+      remove()
+      onEditQuery(queryText)
+    })
 
   if (isArray || isSet) {
     Array.from(filterValue).forEach((value, index) => {
+      const remove = () => {
+        let newValue
+        if (isSet) {
+          newValue = new Set(filterValue)
+          newValue.delete(value)
+        } else {
+          newValue = [...filterValue]
+          newValue.splice(index, 1)
+        }
+        onDelete(newValue)
+      }
       chips.push({
-        comp: createChip(serializer(value, units), () => {
-          let newValue
-          if (isSet) {
-            newValue = new Set(filterValue)
-            newValue.delete(value)
-          } else {
-            newValue = [...filterValue]
-            newValue.splice(index, 1)
-          }
-          onDelete(newValue)
-        }),
+        comp: createChip(
+          serializer(value, units),
+          remove,
+          createOnEdit(`${name} = ${serializerExact(value, units)}`, remove),
+        ),
         op,
       })
     })
@@ -225,10 +266,17 @@ const createChips = (name, filterValue, onDelete, filterData, units, queryModes)
     const createRangeChip = (label, comparison) => {
       if (!isNil(filterValue[label])) {
         const content = `${comparison} ${serializer(filterValue[label], units)}`
-        let newValue = {...filterValue}
-        delete newValue[label]
-        newValue = isEmpty(newValue) ? undefined : newValue
-        chips.push({comp: createChip(content, () => onDelete(newValue)), op})
+        const remove = () => {
+          let newValue = {...filterValue}
+          delete newValue[label]
+          newValue = isEmpty(newValue) ? undefined : newValue
+          onDelete(newValue)
+        }
+        const queryText = `${name} ${comparison} ${serializerExact(filterValue[label], units)}`
+        chips.push({
+          comp: createChip(content, remove, createOnEdit(queryText, remove)),
+          op,
+        })
       }
     }
     createRangeChip('gte', '>=')
@@ -236,8 +284,13 @@ const createChips = (name, filterValue, onDelete, filterData, units, queryModes)
     createRangeChip('lte', '<=')
     createRangeChip('lt', '<')
   } else {
+    const remove = () => onDelete(undefined)
     chips.push({
-      comp: createChip(serializer(filterValue), () => onDelete(undefined)),
+      comp: createChip(
+        serializer(filterValue, units),
+        remove,
+        createOnEdit(`${name} = ${serializerExact(filterValue, units)}`, remove),
+      ),
       op,
     })
   }
@@ -276,13 +329,21 @@ const useStyles = makeStyles((theme) => ({
   },
 }))
 const QueryChips = React.memo(({className, classes}) => {
-  const {filterData, useQuery, useUpdateFilter, useQueryModes} = useSearchContext()
+  const {filterData, useQuery, useUpdateFilter, useQueryModes, useSetEditQuery} =
+    useSearchContext()
   const queryModes = useQueryModes()
   const query = useQuery()
   const updateFilter = useUpdateFilter()
+  const setEditQuery = useSetEditQuery()
   const theme = useTheme()
   const {units} = useUnitContext()
   const styles = useStyles({classes, theme})
+
+  // Sends the reconstructed query text to the search bar for editing.
+  const onEditQuery = useCallback(
+    (text) => setEditQuery(text),
+    [setEditQuery],
+  )
 
   const chips = useMemo(() => {
     const chips = []
@@ -313,6 +374,7 @@ const QueryChips = React.memo(({className, classes}) => {
                   filterData,
                   units,
                   queryModes,
+                  onEditQuery,
                 )}
               </React.Fragment>,
             )
@@ -329,13 +391,21 @@ const QueryChips = React.memo(({className, classes}) => {
       } else {
         const onDelete = (newValue) => updateFilter([quantity, newValue])
         chips.push(
-          createChips(quantity, filterValue, onDelete, filterData, units, queryModes),
+          createChips(
+            quantity,
+            filterValue,
+            onDelete,
+            filterData,
+            units,
+            queryModes,
+            onEditQuery,
+          ),
         )
       }
     }
 
     return chips
-  }, [query, filterData, units, updateFilter, queryModes])
+  }, [query, filterData, units, updateFilter, queryModes, onEditQuery])
 
   return (
     <div className={clsx(className, styles.root)}>

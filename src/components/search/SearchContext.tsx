@@ -723,6 +723,8 @@ const SearchContextInner = React.memo(
       useSetFiltersData,
       useIsMenuOpen,
       useSetIsMenuOpen,
+      useEditQuery,
+      useSetEditQuery,
       useIsCollapsed,
       useSetIsCollapsed,
       useIsStatisticsEnabled,
@@ -742,6 +744,15 @@ const SearchContextInner = React.memo(
       const isMenuOpenState = atom({
         key: `isMenuOpen_${contextID}`,
         default: false,
+      })
+
+      // Used to send a query string from one component (e.g. an active
+      // filter chip) to the search bar so it can be loaded into the input
+      // for editing. Not persisted: it is consumed and cleared immediately
+      // by whoever reads it.
+      const editQueryState = atom<string | undefined>({
+        key: `editQuery_${contextID}`,
+        default: undefined,
       })
 
       const isCollapsedState = atom({
@@ -1639,6 +1650,8 @@ const SearchContextInner = React.memo(
         usePaginationState: () => useRecoilState(paginationState),
         useIsMenuOpen: () => useRecoilValue(isMenuOpenState),
         useSetIsMenuOpen: () => useSetRecoilState(isMenuOpenState),
+        useEditQuery: () => useRecoilValue(editQueryState),
+        useSetEditQuery: () => useSetRecoilState(editQueryState),
         useIsCollapsed: () => useRecoilValue(isCollapsedState),
         useSetIsCollapsed: () => useSetRecoilState(isCollapsedState),
         useIsStatisticsEnabled: () => useRecoilValue(isStatisticsEnabledState),
@@ -2424,6 +2437,8 @@ const SearchContextInner = React.memo(
         searchSyntaxes: initialSearchSyntaxes,
         useIsMenuOpen,
         useSetIsMenuOpen,
+        useEditQuery,
+        useSetEditQuery,
         useIsCollapsed,
         useSetIsCollapsed,
         useIsStatisticsEnabled,
@@ -2480,6 +2495,8 @@ const SearchContextInner = React.memo(
       initialSearchSyntaxes,
       useIsMenuOpen,
       useSetIsMenuOpen,
+      useEditQuery,
+      useSetEditQuery,
       useIsCollapsed,
       useSetIsCollapsed,
       useIsStatisticsEnabled,

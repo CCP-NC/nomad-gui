@@ -16,8 +16,8 @@
  * limitations under the License.
  */
 import {Box, Paper, TextFieldProps, Tooltip} from '@mui/material'
-import {has, isNil} from 'lodash-es'
-import React, {useCallback, useMemo, useRef, useState} from 'react'
+import {has, isEmpty, isEqual, isNil, isPlainObject} from 'lodash-es'
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 
 import {MetainfoSuggestion} from '../../legacy/components/search/MetainfoSuggestion'
 import {
@@ -75,6 +75,8 @@ interface InputTextProps {
     endAdornment?: React.ReactNode
     inputRef?: React.RefObject<HTMLInputElement | null>
   }
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }
 const TypedInputText =
   InputText as unknown as React.ComponentType<InputTextProps>
@@ -86,13 +88,16 @@ interface MetainfoSuggestionProps {
   history?: boolean
   disableType?: boolean
   onDelete?: () => void
+  onEdit?: () => void
 }
 const TypedMetainfoSuggestion =
   MetainfoSuggestion as unknown as React.ComponentType<MetainfoSuggestionProps>
 
 /** The subset of the search context that this component uses. */
 interface SearchBarSearchContext {
-  useUpdateFilter: () => (filter: [string, (old: unknown) => unknown]) => void
+  useUpdateFilter: () => (
+    filter: [string, unknown | ((old: unknown) => unknown)],
+  ) => void
   useParseQuery: () => (
     target: string,
     value: unknown,
@@ -103,8 +108,68 @@ interface SearchBarSearchContext {
   useSetPagination: () => (
     update: (old: Record<string, unknown>) => Record<string, unknown>,
   ) => void
+  useEditQuery: () => string | undefined
+  useSetEditQuery: () => (value: string | undefined) => void
   searchSyntaxes?: {exclude?: string[]}
   id?: string
+}
+
+// For a "multiple"-valued quantity, parseQuery returns `value` as a Set
+// (even for a single value) rather than a scalar - see handleAccept's own
+// `...(value as Iterable<unknown>)` spread below. Normalize it to an
+// iterable of the value(s) being checked/removed, whether `value` itself
+// is a collection or a single scalar.
+function asValues(value: unknown): unknown[] {
+  if (value instanceof Set) return Array.from(value)
+  if (Array.isArray(value)) return value
+  return [value]
+}
+
+// Used by handleEdit below to figure out whether a history suggestion's
+// text corresponds to a currently active filter value, so it can be
+// removed before the same text is re-submitted as an edit. This has to
+// re-derive the value from parsed suggestion text (rather than removing an
+// already-known exact value, as Query.jsx's chip-edit does) because a
+// history suggestion only carries free text, not a reference to a specific
+// active filter entry.
+
+/** Whether `value` is (all of) the currently active value(s) for a filter. */
+function isValueActive(current: unknown, value: unknown): boolean {
+  if (current instanceof Set) {
+    return asValues(value).every((v) => current.has(v))
+  }
+  if (Array.isArray(current)) {
+    return asValues(value).every((v) =>
+      current.some((c) => isEqual(c, v)),
+    )
+  }
+  if (isPlainObject(current) && isPlainObject(value)) {
+    return Object.entries(value as Record<string, unknown>).every(
+      ([k, v]) => isEqual((current as Record<string, unknown>)[k], v),
+    )
+  }
+  return isEqual(current, value)
+}
+
+/** Computes the filter value that results from removing `value` from `current`. */
+function removeActiveValue(current: unknown, value: unknown): unknown {
+  if (current instanceof Set) {
+    const next = new Set(current)
+    for (const v of asValues(value)) next.delete(v)
+    return next
+  }
+  if (Array.isArray(current)) {
+    const values = asValues(value)
+    return current.filter((c) => !values.some((v) => isEqual(c, v)))
+  }
+  if (isPlainObject(current) && isPlainObject(value)) {
+    const next = {...(current as Record<string, unknown>)}
+    for (const k of Object.keys(value as Record<string, unknown>)) {
+      delete next[k]
+    }
+    return isEmpty(next) ? undefined : next
+  }
+  return undefined
 }
 
 export type SearchBarProps = SxProps
@@ -120,6 +185,8 @@ const SearchBar = React.memo<SearchBarProps>(({sx}) => {
     usePushSearchSuggestion,
     useRemoveSearchSuggestion,
     useSetPagination,
+    useEditQuery,
+    useSetEditQuery,
     searchSyntaxes,
     id,
   } = useSearchContext() as SearchBarSearchContext
@@ -144,7 +211,10 @@ const SearchBar = React.memo<SearchBarProps>(({sx}) => {
   const setPagination = useSetPagination()
   const updateFilter = useUpdateFilter()
   const parseQuery = useParseQuery()
+  const editQuery = useEditQuery()
+  const setEditQuery = useSetEditQuery()
   const inputRef = useRef<HTMLInputElement>(null)
+  const [open, setOpen] = useState(false)
   const [suggestionsMatch, setSuggestionsMatch] = useState<SearchSuggestion[]>(
     [],
   )
@@ -196,6 +266,16 @@ const SearchBar = React.memo<SearchBarProps>(({sx}) => {
     setError(undefined)
     setInputValue('')
     setSuggestionInput('')
+  }, [])
+
+  // Loads a query string into the input as if the user had typed it,
+  // closing the suggestions dropdown and refocusing the field. Shared by
+  // both the history-suggestion edit action and the cross-component
+  // editQuery signal below.
+  const loadIntoInput = useCallback((text: string) => {
+    setInputValue(text)
+    setOpen(false)
+    inputRef.current?.focus()
   }, [])
 
   // Get suggestions based on the current input and the supported query syntaxes
@@ -277,7 +357,7 @@ const SearchBar = React.memo<SearchBarProps>(({sx}) => {
       // Update the search filter
       updateFilter([
         target,
-        (old) => {
+        (old: unknown) => {
           const multiple = definition?.multiple
           return format.label === SuggestionType.RangeHalfBounded ||
             suggestion.type === SuggestionType.RangeBounded ||
@@ -311,6 +391,59 @@ const SearchBar = React.memo<SearchBarProps>(({sx}) => {
       setPagination,
     ],
   )
+
+  // Triggered when the user clicks the "Edit query" action on a history
+  // suggestion: closes the suggestions list and fills the input with the
+  // suggestion's query so it can be edited and re-submitted. If that exact
+  // query is currently an active filter, it is also removed from the
+  // active filters — otherwise editing it and resubmitting would just add
+  // a redundant duplicate value alongside the one being edited.
+  const handleEdit = useCallback(
+    (key: string) => {
+      const suggestion = suggestions[key]
+      if (!suggestion) return
+      loadIntoInput(suggestion.input)
+
+      if (suggestion.type === SuggestionType.Name) return
+      const format = SearchSyntaxes[suggestion.type as SearchSyntaxKey]
+      if (!format) return
+      // The active-filter check requires the same parsing/validation as
+      // accepting a suggestion, which is async. Run it after the
+      // synchronous UI update above so filling the input stays instant.
+      void (async () => {
+        try {
+          const {target, value: valueTmp} = format.parse(suggestion.input)
+          const {value} = await parseQuery(target, valueTmp)
+          // Functional update: removal must act on whatever the filter's
+          // value is when this resolves, not a snapshot taken before the
+          // await, otherwise a filter change that lands while this parse
+          // is in flight gets silently overwritten.
+          updateFilter([
+            target,
+            (old: unknown) =>
+              !isNil(old) && isValueActive(old, value)
+                ? removeActiveValue(old, value)
+                : old,
+          ])
+        } catch {
+          // Ignore: editing the query text is still useful even when we
+          // can't tell whether it is currently active.
+        }
+      })()
+    },
+    [suggestions, loadIntoInput, parseQuery, updateFilter],
+  )
+
+  // Reacts to a query sent here for editing from elsewhere (e.g. an active
+  // filter badge): loads it into the input, closes the suggestions
+  // dropdown and focuses the field. The sender is responsible for removing
+  // the corresponding active filter itself; this only consumes the signal
+  // so it fires once per edit request.
+  useEffect(() => {
+    if (isNil(editQuery)) return
+    loadIntoInput(editQuery)
+    setEditQuery(undefined)
+  }, [editQuery, setEditQuery, loadIntoInput])
 
   // When a suggestion is highlighted with keyboard (not mouse), the text field
   // is changed to that suggestion value. Note that this should not trigger the
@@ -365,6 +498,8 @@ const SearchBar = React.memo<SearchBarProps>(({sx}) => {
     <Box sx={{width: '100%', display: 'flex', flexDirection: 'column', ...sx}}>
       <Paper sx={{width: '100%', border: 'none'}}>
         <TypedInputText
+          open={open}
+          onOpenChange={setOpen}
           value={inputValue || null}
           onChange={handleInputChange}
           onSelect={handleAccept}
@@ -412,6 +547,7 @@ const SearchBar = React.memo<SearchBarProps>(({sx}) => {
                   history={suggestions[id].history}
                   description={suggestions[id].description}
                   onDelete={() => removeSuggestion(suggestions[id].key)}
+                  onEdit={() => handleEdit(id)}
                 />
               </li>
             )

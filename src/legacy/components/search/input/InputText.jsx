@@ -138,10 +138,32 @@ export const InputText = React.memo(
     disableAcceptOnBlur,
     validate,
     disableValidateOnSelect,
+    open: openProp,
+    onOpenChange,
   }) => {
     const theme = useTheme()
     const styles = useInputTextStyles({classes: classes, theme: theme})
-    const [open, setOpen] = useState(false)
+    const [openState, setOpenState] = useState(false)
+    // The open state can optionally be controlled by the parent (e.g. so a
+    // suggestion-row action like "edit" can close the dropdown without
+    // going through Autocomplete's normal select/close flow). Falls back to
+    // internal state when uncontrolled, matching every other caller.
+    const isControlled = openProp !== undefined
+    const open = isControlled ? openProp : openState
+    const setOpen = useCallback(
+      (next) => {
+        if (isControlled) {
+          onOpenChange?.(typeof next === 'function' ? next(openProp) : next)
+        } else {
+          setOpenState((prev) => {
+            const value = typeof next === 'function' ? next(prev) : next
+            onOpenChange?.(value)
+            return value
+          })
+        }
+      },
+      [isControlled, openProp, onOpenChange],
+    )
     const [suggestAll, setSuggestAll] = useState(false)
     const disabled = TextFieldProps?.disabled
     // The highlighted item is stored in a ref to keep the component more
@@ -406,6 +428,8 @@ InputText.propTypes = {
   showOpenSuggestions: PropTypes.bool, // Whether to show button for opening suggestions
   className: PropTypes.string,
   classes: PropTypes.object,
+  open: PropTypes.bool, // Controls the suggestions dropdown open state. Uncontrolled (internal state) if omitted.
+  onOpenChange: PropTypes.func, // Called whenever the suggestions dropdown wants to open/close
 }
 
 /*

@@ -19,7 +19,7 @@ import {Chip, IconButton, Tooltip, Typography} from '@mui/material'
 import {makeStyles} from '@mui/styles'
 import PropTypes from 'prop-types'
 
-import {CloseIcon, HistoryIcon} from '../../../components/misc/icons'
+import {CloseIcon, EditIcon, HistoryIcon} from '../../../components/misc/icons'
 import {getLabel, getSchemaAbbreviation, parseQuantityName} from '../../utils'
 import {MetainfoDescription} from './MetainfoDescription'
 import {SuggestionType} from './SearchSuggestion'
@@ -40,13 +40,14 @@ export const useSuggestionStyles = makeStyles((theme) => ({
     '& > *:last-child': {
       marginRight: 0,
     },
-    // The delete icon is hidden until the item is hovered. It is not removed
-    // from the document with "display: none" in order for the hover to not
-    // change the layout which may cause other elements to shift around.
-    '& .delete': {
+    // The delete/edit icons are hidden until the item is hovered. They are
+    // not removed from the document with "display: none" in order for the
+    // hover to not change the layout which may cause other elements to
+    // shift around.
+    '& .delete, & .edit': {
       visibility: 'hidden',
     },
-    '&:hover .delete': {
+    '&:hover .delete, &:hover .edit': {
       visibility: 'visible',
     },
   },
@@ -68,6 +69,7 @@ export const MetainfoSuggestion = ({
   history,
   disableType,
   onDelete,
+  onEdit,
 }) => {
   const typeTooltip =
     (type === SuggestionType.Name
@@ -118,6 +120,21 @@ export const MetainfoSuggestion = ({
         </Tooltip>
       ) : null}
       {history ? (
+        <Tooltip title='Edit query'>
+          <IconButton
+            className='edit'
+            size='small'
+            onClick={(event) => {
+              event.preventDefault()
+              event.stopPropagation()
+              onEdit?.()
+            }}
+          >
+            <EditIcon fontSize='small' color='action' />
+          </IconButton>
+        </Tooltip>
+      ) : null}
+      {history ? (
         <Tooltip title='Remove from search history'>
           <IconButton
             className='delete'
@@ -154,4 +171,5 @@ MetainfoSuggestion.propTypes = {
   history: PropTypes.bool,
   disableType: PropTypes.bool,
   onDelete: PropTypes.func,
+  onEdit: PropTypes.func,
 }
