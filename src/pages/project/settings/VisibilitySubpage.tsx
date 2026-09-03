@@ -11,6 +11,7 @@ import VisibilityControl, {
   VisibilityOption,
 } from '../../../components/projectSettings/Visibility'
 import {Route as projectRoute} from '../../../routes/projects/$projectId'
+import {useProjectSettingsUnsavedChanges} from './ProjectSettingsUnsavedChanges'
 
 export default function VisibilitySubpage() {
   const api = useApi()
@@ -24,6 +25,7 @@ export default function VisibilitySubpage() {
   const [visibility, setVisibility] = useState<VisibilityOption>(
     !viewer_groups?.includes('all') ? 'private' : 'all',
   )
+  const [isChanged, setIsChanged] = useState(false)
 
   const handleSaveSettings = async () => {
     // Preserve existing reviewer groups while updating visibility
@@ -45,10 +47,23 @@ export default function VisibilitySubpage() {
 
     try {
       await editProjectMetadata({projectId, edit})
+      setIsChanged(false)
+      return true
     } catch {
       // Handled natively
+      return false
     }
   }
+
+  const handleDiscard = () => {
+    setVisibility(!viewer_groups?.includes('all') ? 'private' : 'all')
+    setIsChanged(false)
+  }
+
+  useProjectSettingsUnsavedChanges(isChanged, {
+    onDiscard: handleDiscard,
+    onSave: handleSaveSettings,
+  })
 
   return (
     <>
@@ -73,7 +88,10 @@ export default function VisibilitySubpage() {
       />
       <VisibilityControl
         visibility={visibility}
-        onChange={(updatedVisibility) => setVisibility(updatedVisibility)}
+        onChange={(updatedVisibility) => {
+          setVisibility(updatedVisibility)
+          setIsChanged(true)
+        }}
       />
     </>
   )

@@ -1,6 +1,6 @@
 import {Button, CircularProgress, Paper} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
-import {useEffect, useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 
 import {useEditProjectMetadata} from '../../../api/mutations'
 import {getProjectOptions} from '../../../api/queries'
@@ -8,9 +8,10 @@ import useApi from '../../../api/useApi'
 import {GroupIcon} from '../../../components/misc/icons'
 import {PageActions} from '../../../components/page/PageActions'
 import CollaboratorSelector from '../../../components/projectSettings/CollaboratorSelector'
-import {GraphUserResponse, RestUserGroup} from '../../../models/groupTypes'
+import {RestUserGroup} from '../../../models/groupTypes'
 import {UploadMemberRole} from '../../../models/uploadTypes'
 import {Route as projectRoute} from '../../../routes/projects/$projectId'
+import {useProjectSettingsUnsavedChanges} from './ProjectSettingsUnsavedChanges'
 
 export default function CollaboratorsSubpage() {
   const api = useApi()
@@ -27,12 +28,19 @@ export default function CollaboratorsSubpage() {
     reviewer_groups,
     viewer_groups,
   } = data
+  const originalUsers = [
+    ...(coauthors?.map((user) => ({role: 'coauthor' as const, info: user})) ||
+      []),
+    ...(reviewers?.map((user) => ({role: 'reviewer' as const, info: user})) ||
+      []),
+  ]
   const [groups, setGroups] = useState<
     {role: UploadMemberRole; info: RestUserGroup}[]
   >([])
-  const [users, setUsers] = useState<
-    {role: UploadMemberRole; info: GraphUserResponse}[]
-  >([])
+  const [users, setUsers] = useState(originalUsers)
+  const [isChanged, setIsChanged] = useState(false)
+  const initialGroups = useRef<typeof groups>([])
+  const initialUsers = useRef(originalUsers)
 
   useEffect(() => {
     if (
@@ -47,22 +55,17 @@ export default function CollaboratorsSubpage() {
         .join('&')
 
       api.groups(`groups?${queryString}`).then((projectGroups) => {
-        setGroups(
-          projectGroups.data.map((group) =>
-            coauthor_groups?.includes(group.group_id as string)
-              ? {role: 'coauthor', info: group}
-              : {role: 'reviewer', info: group},
-          ),
+        const coauthorGroupIds = new Set(coauthor_groups)
+        const loadedGroups = projectGroups.data.map((group) =>
+          coauthorGroupIds.has(group.group_id as string)
+            ? {role: 'coauthor' as const, info: group}
+            : {role: 'reviewer' as const, info: group},
         )
+        initialGroups.current = loadedGroups
+        setGroups(loadedGroups)
       })
     }
-
-    const coauthorList: {role: UploadMemberRole; info: GraphUserResponse}[] =
-      coauthors?.map((user) => ({role: 'coauthor', info: user})) || []
-    const reviewerList: {role: UploadMemberRole; info: GraphUserResponse}[] =
-      reviewers?.map((user) => ({role: 'reviewer', info: user})) || []
-    setUsers([...coauthorList, ...reviewerList])
-  }, [coauthor_groups, coauthors, reviewer_groups, reviewers, api])
+  }, [coauthor_groups, reviewer_groups, api])
 
   const handleSaveSettings = async () => {
     const coauthorIds = users
@@ -95,10 +98,24 @@ export default function CollaboratorsSubpage() {
 
     try {
       await editProjectMetadata({projectId, edit})
+      setIsChanged(false)
+      return true
     } catch {
       // Handled natively
+      return false
     }
   }
+
+  const handleDiscard = () => {
+    setGroups(initialGroups.current)
+    setUsers(initialUsers.current)
+    setIsChanged(false)
+  }
+
+  useProjectSettingsUnsavedChanges(isChanged, {
+    onDiscard: handleDiscard,
+    onSave: handleSaveSettings,
+  })
 
   return (
     <>
@@ -144,8 +161,14 @@ export default function CollaboratorsSubpage() {
         <CollaboratorSelector
           users={users}
           groups={groups}
-          onUsersChanged={setUsers}
-          onGroupsChanged={setGroups}
+          onUsersChanged={(updatedUsers) => {
+            setUsers(updatedUsers)
+            setIsChanged(true)
+          }}
+          onGroupsChanged={(updatedGroups) => {
+            setGroups(updatedGroups)
+            setIsChanged(true)
+          }}
           compactTable
         />
       </Paper>

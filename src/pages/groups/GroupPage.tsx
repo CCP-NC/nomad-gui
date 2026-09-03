@@ -1,18 +1,11 @@
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
-} from '@mui/material'
+import {Button} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
-import {useBlocker} from '@tanstack/react-router'
-import {useCallback, useState} from 'react'
+import {useState} from 'react'
 
 import {useGroupEdit} from '../../api/mutations'
 import {getGroupOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
+import UnsavedChangesGuard from '../../components/navigation/UnsavedChangesGuard'
 import Page from '../../components/page/Page'
 import {PageContent} from '../../components/page/PageContent'
 import {
@@ -42,11 +35,6 @@ export default function GroupPage() {
   const [stateData, setStateData] = useState(data)
   const [isChanged, setIsChanged] = useState(false)
   const groupEditMutation = useGroupEdit(stateData.group_id!)
-  const blocker = useBlocker({
-    shouldBlockFn: useCallback(() => isChanged, [isChanged]),
-    enableBeforeUnload: () => isChanged,
-    withResolver: true,
-  })
 
   const handleCancel = () => {
     setStateData(data)
@@ -59,114 +47,70 @@ export default function GroupPage() {
     setIsChanged(true)
   }
 
-  const handleSave = (onSuccess?: () => void) => {
+  const handleSave = async () => {
     const editData = convertGraphGroupToEditGroup(stateData)
-    groupEditMutation.mutate(editData, {
-      onSuccess: () => {
-        setIsChanged(false)
-        setIsEditMode(editable)
-        onSuccess?.()
-      },
-      onError: (error: Error) => {
-        showError(error)
-      },
-    })
-  }
-
-  const handleStay = () => {
-    if (blocker.status === 'blocked') {
-      blocker.reset()
+    try {
+      await groupEditMutation.mutateAsync(editData)
+      setIsChanged(false)
+      setIsEditMode(editable)
+      return true
+    } catch (error) {
+      showError(error)
+      return false
     }
   }
 
   const handleDiscard = () => {
-    if (blocker.status === 'blocked') {
-      setStateData(data)
-      setIsChanged(false)
-      blocker.proceed()
-    }
-  }
-
-  const handleSaveAndLeave = () => {
-    if (blocker.status === 'blocked') {
-      handleSave(blocker.proceed)
-    }
+    setStateData(data)
+    setIsChanged(false)
   }
 
   return (
-    <Page>
-      <PageHeader
-        title={
-          <PageHeaderValueTitle label='Group' value={data.group_name} mt={0} />
-        }
-        actions={
-          <>
-            {isEditMode && (
-              <>
-                <Button onClick={handleCancel} variant='contained'>
-                  Cancel
-                </Button>
-                <Button
-                  onClick={handleSave}
-                  variant='contained'
-                  disabled={!isChanged}
-                >
-                  Save
-                </Button>
-              </>
-            )}
-            <TransferOwnershipButton group={stateData} />
-            <OwnershipActionButton group={stateData} />
-          </>
-        }
-      />
-      <PageContent>
-        <GroupEditor
-          data={stateData}
-          onChange={handleChange}
-          editable={editable && isEditMode}
+    <UnsavedChangesGuard
+      isChanged={isChanged}
+      isSaving={groupEditMutation.isPending}
+      onDiscard={handleDiscard}
+      onSave={handleSave}
+    >
+      <Page>
+        <PageHeader
+          title={
+            <PageHeaderValueTitle
+              label='Group'
+              value={data.group_name}
+              mt={0}
+            />
+          }
+          actions={
+            <>
+              {isEditMode && (
+                <>
+                  <Button onClick={handleCancel} variant='contained'>
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={handleSave}
+                    variant='contained'
+                    disabled={!isChanged}
+                  >
+                    Save
+                  </Button>
+                </>
+              )}
+              <TransferOwnershipButton group={stateData} />
+              <OwnershipActionButton group={stateData} />
+            </>
+          }
         />
-      </PageContent>
-      <Dialog
-        open={blocker.status === 'blocked'}
-        onClose={handleStay}
-        maxWidth='xs'
-        fullWidth
-      >
-        <DialogTitle>Save changes before leaving?</DialogTitle>
-        <DialogContent>
-          <DialogContentText>
-            You have unsaved changes. Do you want to save them or discard them
-            before leaving?
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions>
-          <Button
-            onClick={handleStay}
-            variant='contained'
-            sx={{
-              backgroundColor: 'common.white',
-              color: 'text.primary',
-              border: '1px solid',
-              borderColor: 'divider',
-              '&:hover': {backgroundColor: 'grey.100'},
-            }}
-          >
-            Cancel
-          </Button>
-          <Button onClick={handleDiscard} color='error' variant='contained'>
-            Discard & leave
-          </Button>
-          <Button
-            onClick={handleSaveAndLeave}
-            variant='contained'
-            disabled={groupEditMutation.isPending}
-          >
-            Save & leave
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Page>
+        <PageContent>
+          <GroupEditor
+            data={stateData}
+            onChange={handleChange}
+            editable={editable && isEditMode}
+          />
+        </PageContent>
+      </Page>
+    </UnsavedChangesGuard>
   )
 }
 

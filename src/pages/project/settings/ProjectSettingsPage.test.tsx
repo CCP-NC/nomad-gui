@@ -35,6 +35,7 @@ vi.mock('@tanstack/react-query', async () => {
 })
 
 vi.mock('@tanstack/react-router', () => ({
+  useBlocker: () => ({status: 'unblocked'}),
   useLocation: () => ({pathname: '/projects/project-1/settings'}),
   Link: ({children, ...props}: {children: React.ReactNode}) => (
     <a {...props}>{children}</a>

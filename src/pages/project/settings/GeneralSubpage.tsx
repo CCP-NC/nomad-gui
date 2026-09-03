@@ -30,6 +30,7 @@ import config from '../../../config'
 import {Route as projectRoute} from '../../../routes/projects/$projectId'
 import TransferOwnershipButton from '../ProjectTransferOwnershipButton'
 import TransferProjectButton from '../transfer/TransferProjectButton'
+import {useProjectSettingsUnsavedChanges} from './ProjectSettingsUnsavedChanges'
 
 export default function ProjectInfoSubpage() {
   const api = useApi()
@@ -49,6 +50,7 @@ export default function ProjectInfoSubpage() {
   const isVisibleForAll = viewer_groups?.includes('all') ?? false
   const [projectName, setProjectName] = useState(originalProjectName)
   const [description, setDescription] = useState(data.description || '')
+  const [isChanged, setIsChanged] = useState(false)
 
   const handleSaveSettings = async () => {
     const edit: Record<string, unknown> = {
@@ -62,10 +64,24 @@ export default function ProjectInfoSubpage() {
       snackbar.showSnackbar('Project settings saved successfully.', {
         variant: 'success',
       })
+      setIsChanged(false)
+      return true
     } catch (error) {
       snackbar.showError(error)
+      return false
     }
   }
+
+  const handleDiscard = () => {
+    setProjectName(originalProjectName)
+    setDescription(data.description || '')
+    setIsChanged(false)
+  }
+
+  useProjectSettingsUnsavedChanges(isChanged, {
+    onDiscard: handleDiscard,
+    onSave: handleSaveSettings,
+  })
 
   const handlePublishComplete = (error: string | null) => {
     if (!error) {
@@ -96,10 +112,14 @@ export default function ProjectInfoSubpage() {
       />
       <ProjectInfo
         projectName={projectName || ''}
-        onProjectNameChange={(updatedProjectName) =>
+        onProjectNameChange={(updatedProjectName) => {
           setProjectName(updatedProjectName)
-        }
-        onDescriptionChange={setDescription}
+          setIsChanged(true)
+        }}
+        onDescriptionChange={(updatedDescription) => {
+          setDescription(updatedDescription)
+          setIsChanged(true)
+        }}
         owner={main_author?.name || ''}
         projectId={projectId || ''}
         description={description}

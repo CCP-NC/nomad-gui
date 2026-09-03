@@ -10,6 +10,7 @@ import {PageContent} from '../../../components/page/PageContent'
 import PageTree, {PageTreeItem} from '../../../components/page/PageTree'
 import useAuth from '../../../hooks/useAuth'
 import {Route as projectRoute} from '../../../routes/projects/$projectId'
+import {ProjectSettingsUnsavedChangesProvider} from './ProjectSettingsUnsavedChanges'
 
 export default function ProjectSettingsPage() {
   const api = useApi()
@@ -35,48 +36,50 @@ export default function ProjectSettingsPage() {
   }
 
   return (
-    <PageContent>
-      <Box
-        sx={{
-          display: 'flex',
-          gap: 2,
-          justifyContent: 'flex-start',
-          flexDirection: {xs: 'column', md: 'row'},
-        }}
-      >
+    <ProjectSettingsUnsavedChangesProvider>
+      <PageContent>
         <Box
           sx={{
-            mt: 1.5,
-            width: {xs: '100%', md: 240},
-            flexShrink: 0,
-            minWidth: 0,
+            display: 'flex',
+            gap: 2,
+            justifyContent: 'flex-start',
+            flexDirection: {xs: 'column', md: 'row'},
           }}
         >
-          <PageTree defaultExpandedItems={['settings']}>
-            <PageTreeItem
-              icon={<InfoIcon />}
-              itemId='info'
-              href={basePath}
-              label='General'
-            />
-            <PageTreeItem
-              icon={<GroupIcon />}
-              itemId='access'
-              href={accessPath}
-              label='Collaborators'
-            />
-            <PageTreeItem
-              icon={<VisibleIcon />}
-              itemId='visibility'
-              href={visibilityPath}
-              label='Visibility'
-            />
-          </PageTree>
+          <Box
+            sx={{
+              mt: 1.5,
+              width: {xs: '100%', md: 240},
+              flexShrink: 0,
+              minWidth: 0,
+            }}
+          >
+            <PageTree defaultExpandedItems={['settings']}>
+              <PageTreeItem
+                icon={<InfoIcon />}
+                itemId='info'
+                href={basePath}
+                label='General'
+              />
+              <PageTreeItem
+                icon={<GroupIcon />}
+                itemId='access'
+                href={accessPath}
+                label='Collaborators'
+              />
+              <PageTreeItem
+                icon={<VisibleIcon />}
+                itemId='visibility'
+                href={visibilityPath}
+                label='Visibility'
+              />
+            </PageTree>
+          </Box>
+          <Box sx={{flexGrow: 1, minWidth: 0}}>
+            <Outlet />
+          </Box>
         </Box>
-        <Box sx={{flexGrow: 1, minWidth: 0}}>
-          <Outlet />
-        </Box>
-      </Box>
-    </PageContent>
+      </PageContent>
+    </ProjectSettingsUnsavedChangesProvider>
   )
 }

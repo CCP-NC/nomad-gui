@@ -109,12 +109,26 @@ async function testEditGroup123(page: Page) {
   await page.getByRole('button', {name: 'Save'}).click()
 
   await page.getByLabel('Group name').fill('Group 531')
-  await page.getByRole('button', {name: 'Cancel'}).click()
-  await expect(page.getByLabel('Group name')).toHaveValue('Group 135')
+  await page
+    .getByLabel('breadcrumb')
+    .getByRole('link', {name: 'groups'})
+    .click()
+  const unsavedChangesDialog = page.getByRole('dialog')
+  await expect(
+    unsavedChangesDialog.getByRole('heading', {
+      name: 'Save changes before leaving?',
+    }),
+  ).toBeVisible()
+  await unsavedChangesDialog.getByRole('button', {name: 'Cancel'}).click()
+  await expect(page.getByLabel('Group name')).toHaveValue('Group 531')
 
   await page
     .getByLabel('breadcrumb')
     .getByRole('link', {name: 'groups'})
+    .click()
+  await page
+    .getByRole('dialog')
+    .getByRole('button', {name: 'Discard & leave'})
     .click()
 }
 
