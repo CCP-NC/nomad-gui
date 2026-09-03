@@ -16,6 +16,7 @@ import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import ArrowUpwardOutlinedIcon from '@mui/icons-material/ArrowUpwardOutlined'
 import ArticleIcon from '@mui/icons-material/Article'
+import ArticleOutlinedIcon from '@mui/icons-material/ArticleOutlined'
 import AssessmentIcon from '@mui/icons-material/Assessment'
 import AssignmentIcon from '@mui/icons-material/Assignment'
 import AutorenewIcon from '@mui/icons-material/Autorenew'
@@ -55,11 +56,13 @@ import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import FileCopyIcon from '@mui/icons-material/FileCopy'
 import FileOpenIcon from '@mui/icons-material/FileOpen'
+import FileOpenOutlinedIcon from '@mui/icons-material/FileOpenOutlined'
 import FileUploadOutlinedIcon from '@mui/icons-material/FileUploadOutlined'
 import FilterListIcon from '@mui/icons-material/FilterList'
 import FirstPageIcon from '@mui/icons-material/FirstPage'
 import FolderIcon from '@mui/icons-material/Folder'
 import FolderIconOutlined from '@mui/icons-material/FolderOutlined'
+import FolderOpenOutlinedIcon from '@mui/icons-material/FolderOpenOutlined'
 import FormatAlignCenterIcon from '@mui/icons-material/FormatAlignCenter'
 import FormatAlignJustifyIcon from '@mui/icons-material/FormatAlignJustify'
 import FormatAlignLeftIcon from '@mui/icons-material/FormatAlignLeft'
@@ -244,6 +247,7 @@ export {
   ApiIcon,
   AppIcon,
   ArchiveIcon,
+  ArticleOutlinedIcon,
   ArrowBackIcon,
   ArrowDropDownIcon,
   ArrowDropUpIcon,
@@ -286,10 +290,12 @@ export {
   FailedIcon,
   FileIcon,
   FileOpenIcon,
+  FileOpenOutlinedIcon,
   FileTreeIcon,
   FileUploadOutlinedIcon,
   FilterListIcon,
   FirstPageIcon,
+  FolderOpenOutlinedIcon,
   FormatAlignCenterIcon,
   FormatAlignJustifyIcon,
   FormatAlignLeftIcon,

@@ -18,10 +18,13 @@ import {useDropzone} from 'react-dropzone'
 import {useCreateNewFolder, useFileUpload} from '../../api/mutations'
 import {useIsApiLoading} from '../../api/useApi'
 import {
+  ArticleOutlinedIcon,
   CloudDownloadIcon,
   CopyIcon,
   DeleteIcon,
   EditIcon,
+  FileOpenOutlinedIcon,
+  FolderOpenOutlinedIcon,
   MoveFileIcon,
   OpenInNewIcon,
   ParentDirectoryIcon,
@@ -347,7 +350,13 @@ export default function ProjectFilesTable({
           component={Link}
           to={navigatePath?.(row.name) || `../${path}/${row.name}`}
         >
-          <ListItemIcon />
+          <ListItemIcon>
+            {row.m_is === 'Directory' ? (
+              <FolderOpenOutlinedIcon fontSize='small' />
+            ) : (
+              <FileOpenOutlinedIcon fontSize='small' />
+            )}
+          </ListItemIcon>
           <ListItemText>Open {(row.m_is || '').toLowerCase()}</ListItemText>
         </MenuItem>,
         <Divider key='devider-1' />,
@@ -398,7 +407,9 @@ export default function ProjectFilesTable({
                 : '#'
             }
           >
-            <ListItemIcon />
+            <ListItemIcon>
+              <ArticleOutlinedIcon fontSize='small' />
+            </ListItemIcon>
             <ListItemText>Open entry</ListItemText>
           </MenuItem>,
         )
