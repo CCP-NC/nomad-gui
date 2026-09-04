@@ -314,3 +314,55 @@ describe('QueryChip', () => {
     expect(onEdit).toHaveBeenCalledTimes(1)
   })
 })
+
+function AddDynamicFilterButton() {
+  const {useSetFiltersData, useUpdateFilter} = useSearchContext()
+  const setFiltersData = useSetFiltersData()
+  const updateFilter = useUpdateFilter()
+  const addFilter = () => {
+    setFiltersData((old) => ({
+      ...old,
+      dynamic_filter: new Filter(
+        undefined,
+        {quantity: 'dynamic_filter', dtype: DType.Int},
+        undefined,
+      ),
+    }))
+    updateFilter(['dynamic_filter', 5])
+  }
+  return <button onClick={addFilter}>add dynamic filter</button>
+}
+
+function renderQueryWithDynamicFilter() {
+  const queryClient = new QueryClient()
+  return render(
+    <ThemeProvider theme={theme}>
+      <LegacyThemeProvider theme={theme}>
+        <QueryClientProvider client={queryClient}>
+          <Provider>
+            <UnitProvider>
+              <SearchContext id='entries' initialSearchQuantities={defaultSearchQuantities}>
+                <QueryChips />
+                <AddDynamicFilterButton />
+              </SearchContext>
+            </UnitProvider>
+          </Provider>
+        </QueryClientProvider>
+      </LegacyThemeProvider>
+    </ThemeProvider>,
+  )
+}
+
+describe('Query - Clear query button', () => {
+  it('clears a filter that was added after the button was first rendered', async () => {
+    const user = userEvent.setup()
+    renderQueryWithDynamicFilter()
+
+    await user.click(screen.getByText('add dynamic filter'))
+    // The query chip is rendered
+    expect(await screen.findByText('5')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', {name: 'Clear query'}))
+    expect(screen.queryByText('5')).not.toBeInTheDocument()
+  })
+})

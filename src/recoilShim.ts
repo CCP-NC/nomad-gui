@@ -256,6 +256,7 @@ export const useRecoilValue = useAtomValue
 export const useSetRecoilState = useSetAtom
 
 export type RecoilCallbackUtils = {
+  get: <V>(a: Atom<V>) => V
   set: <T>(
     a: WritableAtom<T, [SetStateAction<T>], unknown>,
     v: SetStateAction<T>,
@@ -274,6 +275,7 @@ export function useRecoilCallback<Args extends readonly unknown[], Return>(
   return useCallback(
     (...args: Args) => {
       const utils: RecoilCallbackUtils = {
+        get: (a) => store.get(a),
         set: <V>(
           a: WritableAtom<V, [SetStateAction<V>], unknown>,
           v: SetStateAction<V>,

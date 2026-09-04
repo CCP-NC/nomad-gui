@@ -1097,11 +1097,11 @@ const SearchContextInner = React.memo(
        * @returns Function for setting the value
        */
       const useResetWidgets = () => {
-        const ids = useRecoilValue(widgetIds)
         const reset = useRecoilCallback(
-          ({reset}: any) =>
+          ({get, reset}: any) =>
             () => {
-              for (const id of ids as any[]) {
+              const ids = get(widgetIds) as any[]
+              for (const id of ids) {
                 reset(widgetFamily(id))
               }
               reset(widgetIds)
@@ -1279,10 +1279,10 @@ const SearchContextInner = React.memo(
        * @returns Function for resetting all filters.
        */
       const useResetFilters = () => {
-        const filterNames = useRecoilValue(filterNamesState) as Set<string>
         const reset = useRecoilCallback(
-          ({set}: any) =>
+          ({get, set}: any) =>
             () => {
+              const filterNames = get(filterNamesState) as Set<string>
               for (const filter of filterNames) {
                 set(queryFamily(filter), undefined)
                 set(queryModesFamily(filter), undefined)
