@@ -11,13 +11,17 @@ import {useNavigate} from '@tanstack/react-router'
 import {useMemo, useState} from 'react'
 
 import {SearchIcon} from '../../components/misc/icons'
+import {globalMetainfo} from '../../utils/metainfo'
 import {
   SCHEMAS_BASE_PATH,
   type SchemaSearchOption,
   buildSearchIndex,
   getPackagePrefixes,
 } from '../../utils/schemaBrowser'
-import {globalMetainfo} from '../../utils/metainfo'
+
+const filledInputSx = {
+  '& .MuiOutlinedInput-root': {bgcolor: 'background.paper'},
+}
 
 export type SchemaBrowserSearchProps = {
   source: string
@@ -31,10 +35,7 @@ export default function SchemaBrowserSearch({
   const navigate = useNavigate()
   const [inputValue, setInputValue] = useState('')
 
-  const packagePrefixes = useMemo(
-    () => getPackagePrefixes(globalMetainfo),
-    [],
-  )
+  const packagePrefixes = useMemo(() => getPackagePrefixes(globalMetainfo), [])
   const sourceOptions = useMemo(
     () => ['all', ...packagePrefixes],
     [packagePrefixes],
@@ -53,7 +54,7 @@ export default function SchemaBrowserSearch({
       sx={{width: '100%'}}
     >
       <Autocomplete
-        sx={{flex: 1, minWidth: 0}}
+        sx={{flex: 1, minWidth: 0, ...filledInputSx}}
         options={options}
         groupBy={(option) => option.group}
         getOptionLabel={(option) => option.name}
@@ -155,11 +156,13 @@ export default function SchemaBrowserSearch({
         }}
         isOptionEqualToValue={(a, b) => a.key === b.key}
         noOptionsText={
-          inputValue.trim() ? 'No matching definitions' : 'Start typing to search'
+          inputValue.trim()
+            ? 'No matching definitions'
+            : 'Start typing to search'
         }
       />
       <Autocomplete
-        sx={{width: {xs: '100%', md: 220}, flexShrink: 0}}
+        sx={{width: {xs: '100%', md: 220}, flexShrink: 0, ...filledInputSx}}
         options={sourceOptions}
         value={source || 'all'}
         onChange={(_, value) => onSourceChange(value || 'all')}

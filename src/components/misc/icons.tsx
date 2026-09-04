@@ -162,6 +162,7 @@ import {SvgIcon, type SvgIconProps} from '@mui/material'
 
 // Custom icons
 import ApiIconSvg from '../../assets/icons/api-icon.svg?react'
+import SchemaIconSvg from '../../assets/icons/schema-browser-icon-custom-v1.svg?react'
 import UnpinIconSvg from '../../assets/icons/unpin-icon-custom-v2.svg?react'
 
 // Renamed icons (sorted)
@@ -204,7 +205,6 @@ const QuantityIcon = LooksOneOutlinedIcon
 const AssignDoiIcon = HistoryEduIcon
 const RemoveIcon = DeleteIcon
 const RepeatedSubSectionIcon = DataArrayIcon
-const SchemaIcon = InfoIcon
 const SectionIcon = DataObjectOutlinedIcon
 const SharedIcon = VisibilityIcon
 const SharedIcon2 = SupervisedUserCircleIcon
@@ -229,6 +229,10 @@ const MoveFileIcon = DriveFileMoveIcon
 // Custom icons (sorted)
 function ApiIcon(props: SvgIconProps) {
   return <SvgIcon component={ApiIconSvg} inheritViewBox {...props} />
+}
+
+function SchemaIcon(props: SvgIconProps) {
+  return <SvgIcon component={SchemaIconSvg} inheritViewBox {...props} />
 }
 
 function UnpinIcon(props: SvgIconProps) {

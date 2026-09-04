@@ -1,21 +1,23 @@
-import {Box, Typography} from '@mui/material'
+import {Box, IconButton, Tooltip, Typography} from '@mui/material'
 import {useNavigate} from '@tanstack/react-router'
 import {useCallback, useMemo} from 'react'
 
 import SchemaDefinitionView from '../../components/archive/SchemaDefinitionView'
+import {ArrowBackIcon} from '../../components/misc/icons'
 import Page from '../../components/page/Page'
 import {PageContent} from '../../components/page/PageContent'
 import {
   PageHeader,
   PageHeaderValueTitle,
 } from '../../components/page/PageHeader'
-import type {SchemaDefinition} from '../../utils/schemaDefinition'
+import {globalMetainfo} from '../../utils/metainfo'
 import {
   SCHEMAS_BASE_PATH,
   getHrefForDefinition,
+  getParentSchemaPath,
   resolveDefinitionPath,
 } from '../../utils/schemaBrowser'
-import {globalMetainfo} from '../../utils/metainfo'
+import type {SchemaDefinition} from '../../utils/schemaDefinition'
 import SchemaBrowserSearch from './SchemaBrowserSearch'
 import {SchemaTree} from './SchemaTree'
 
@@ -54,6 +56,21 @@ export default function SchemaBrowserPage({
     [navigate, path],
   )
 
+  // Only a parent that is itself a definition is worth going back to; the
+  // package root above a top-level section has nothing to show.
+  const parentPath = useMemo(() => {
+    const parent = getParentSchemaPath(resolved?.path || path)
+    if (!parent) return null
+    return resolveDefinitionPath(parent, globalMetainfo) ? parent : null
+  }, [path, resolved?.path])
+
+  const handleBack = useCallback(() => {
+    if (!parentPath) return
+    const search =
+      source && source !== 'all' ? {source} : ({} as {source?: string})
+    void navigate({to: `${SCHEMAS_BASE_PATH}/${parentPath}`, search})
+  }, [navigate, parentPath, source])
+
   const handleNavigate = useCallback(
     (def: SchemaDefinition) => {
       const href = getHrefForDefinition(
@@ -70,31 +87,75 @@ export default function SchemaBrowserPage({
   )
 
   return (
-    <Page>
+    // `fullHeight` bounds the panes so they scroll on their own; `pt` replaces
+    // the top padding that layout skips.
+    <Page fullHeight sx={{pt: 2}}>
       <PageHeader
         title={<PageHeaderValueTitle value='Schema browser' />}
         subtitle='Browse NOMAD schema packages, sections, subsections, and quantities.'
       />
-      <PageContent>
+      <PageContent
+        sx={{
+          height: 'auto',
+          flex: 1,
+          minHeight: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          pb: 2,
+        }}
+      >
+        <Box sx={{mt: 1, mb: 2, flexShrink: 0}}>
+          <SchemaBrowserSearch
+            source={source}
+            onSourceChange={handleSourceChange}
+          />
+        </Box>
         <Box
           sx={{
             display: 'flex',
-            gap: 2,
             justifyContent: 'flex-start',
             flexDirection: {xs: 'column', md: 'row'},
             alignItems: 'stretch',
-            minHeight: {md: 480},
+            flex: 1,
+            minHeight: 0,
+            border: 1,
+            borderColor: 'divider',
           }}
         >
-          <SchemaTree path={path} source={source} />
-          <Box sx={{flexGrow: 1, minWidth: 0}}>
-            <Box sx={{mb: 3}}>
-              <SchemaBrowserSearch
-                source={source}
-                onSourceChange={handleSourceChange}
-              />
-            </Box>
-
+          {/* Remount on a source change: the roots and every loaded subtree
+              are rebuilt, so expansion state has to start over too. */}
+          <SchemaTree key={source} path={path} source={source} />
+          <Box
+            sx={{
+              flexGrow: 1,
+              minWidth: 0,
+              minHeight: 0,
+              overflowY: 'auto',
+              bgcolor: resolved ? 'background.paper' : undefined,
+              p: 3,
+            }}
+          >
+            {resolved && (
+              <Box sx={{display: 'flex', alignItems: 'center', gap: 1, mb: 2}}>
+                {parentPath && (
+                  <Tooltip title='Go to parent definition'>
+                    <IconButton
+                      onClick={handleBack}
+                      aria-label='Go to parent definition'
+                      tabIndex={0}
+                    >
+                      <ArrowBackIcon />
+                    </IconButton>
+                  </Tooltip>
+                )}
+                <Typography
+                  variant='h3'
+                  sx={{minWidth: 0, wordBreak: 'break-word'}}
+                >
+                  {resolved.definition.name}
+                </Typography>
+              </Box>
+            )}
             {resolved ? (
               <SchemaDefinitionView
                 definition={resolved.definition}

@@ -50,7 +50,9 @@ function stripVersion(identifier: string): string {
  * Package name as it appears in the metainfo key
  * (`metainfo/<package>/section_definitions/...`).
  */
-export function getPackageNameFromSection(section: Section): string | undefined {
+export function getPackageNameFromSection(
+  section: Section,
+): string | undefined {
   const candidates = [
     section.m_def,
     section.external_definition_reference,
@@ -295,7 +297,9 @@ export function buildSearchIndex(
     if (a.group !== b.group) {
       return a.group === 'SECTION' ? -1 : 1
     }
-    return a.name.localeCompare(b.name) || a.secondary.localeCompare(b.secondary)
+    return (
+      a.name.localeCompare(b.name) || a.secondary.localeCompare(b.secondary)
+    )
   })
 }
 
@@ -562,7 +566,10 @@ export function getPathForDefinition(
           entry.section.m_def === def.m_def || entry.section.name === def.name,
       )
       if (!match) return null
-      return sectionPath(getPackagePrefix(match.packageName), match.section.name)
+      return sectionPath(
+        getPackagePrefix(match.packageName),
+        match.section.name,
+      )
     }
     return sectionPath(prefix, def.name)
   }
@@ -573,7 +580,8 @@ export function getPathForDefinition(
       const resolved = resolveDefinitionPath(parent, metainfo)
       if (
         resolved &&
-        (isSectionDef(resolved.definition) || isSubSectionDef(resolved.definition))
+        (isSectionDef(resolved.definition) ||
+          isSubSectionDef(resolved.definition))
       ) {
         return `${resolved.path}/${def.name}`
       }
@@ -634,4 +642,17 @@ export function getExpandedIdsForPath(path: string | undefined): string[] {
 
 export function encodeSchemaPath(parts: string[]): string {
   return encodeSegments(parts)
+}
+
+/** Path one level up, or null at a package root. */
+export function getParentSchemaPath(path: string | undefined): string | null {
+  if (!path) return null
+  const segments = decodeSegments(path)
+  segments.pop()
+  const marker = segments[segments.length - 1]
+  if (marker === 'q' || marker === 'ss') {
+    segments.pop()
+  }
+  if (segments.length === 0) return null
+  return encodeSegments(segments)
 }

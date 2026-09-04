@@ -16,6 +16,7 @@ import {
   getExpandedIdsForPath,
   getPackageNameFromSection,
   getPackagePrefixes,
+  getParentSchemaPath,
   getPathForDefinition,
   getSchemaPathRoot,
   resolveDefinitionPath,
@@ -222,6 +223,23 @@ describe('schemaBrowser', () => {
     expect(
       getPathForDefinition(method.quantities[0], 'runschema/Method', metainfo),
     ).toBe('runschema/Method/q/type')
+  })
+
+  it('walks up a schema path', () => {
+    expect(getParentSchemaPath('runschema/Method/dft')).toBe('runschema/Method')
+    expect(getParentSchemaPath('runschema/Method/q/type')).toBe(
+      'runschema/Method',
+    )
+    expect(getParentSchemaPath('runschema/Method/ss/dft')).toBe(
+      'runschema/Method',
+    )
+    expect(getParentSchemaPath('runschema/Method')).toBe('runschema')
+  })
+
+  it('has no parent above a package root', () => {
+    expect(getParentSchemaPath('runschema')).toBeNull()
+    expect(getParentSchemaPath('')).toBeNull()
+    expect(getParentSchemaPath(undefined)).toBeNull()
   })
 
   it('computes expanded ids for a deep path', () => {

@@ -1,4 +1,5 @@
-import {Box} from '@mui/material'
+import {Box, Button} from '@mui/material'
+import {useMediaQuery, useTheme} from '@mui/system'
 import {Resizable} from 're-resizable'
 import {
   ComponentProps,
@@ -9,9 +10,12 @@ import {
   useState,
 } from 'react'
 
+import {FileTreeIcon} from '../../components/misc/icons'
 import {FilesTreeInner} from '../../components/page/FilesTree'
 import TreeContext, {FileTreeItem} from '../../components/page/FilesTreeContext'
+import PageDrawer from '../../components/page/PageDrawer'
 import {SIDEBAR_WIDTH} from '../../components/page/constants'
+import {drawerWidths} from '../../constants'
 import {globalMetainfo} from '../../utils/metainfo'
 import {
   buildRootTreeItems,
@@ -27,6 +31,35 @@ type TreeContextValue = NonNullable<
 const MIN_TREE_WIDTH = 200
 const MAX_TREE_WIDTH = 480
 
+/**
+ * Carry already loaded subtrees over to a rebuilt children list, which comes
+ * from the cache without them.
+ */
+function mergeLoadedChildren(
+  previous: FileTreeItem[] | undefined,
+  next: FileTreeItem[],
+): FileTreeItem[] {
+  if (!previous?.length) return next
+  const loaded = new Map<string, FileTreeItem[]>()
+  for (const node of previous) {
+    if (node.children) loaded.set(node.id, node.children)
+  }
+  if (loaded.size === 0) return next
+
+  let changed = false
+  const merged = next.map((node) => {
+    const children = loaded.get(node.id)
+    if (!children || node.children) return node
+    changed = true
+    return {
+      ...node,
+      children,
+      isEmpty: children.length === 0,
+    }
+  })
+  return changed ? merged : next
+}
+
 function withChildren(
   nodes: FileTreeItem[],
   targetId: string,
@@ -35,14 +68,15 @@ function withChildren(
   let changed = false
   const next = nodes.map((node) => {
     if (node.id === targetId) {
-      const isEmpty = children.length === 0
-      if (node.children === children && node.isEmpty === isEmpty) {
+      const nextChildren = mergeLoadedChildren(node.children, children)
+      const isEmpty = nextChildren.length === 0
+      if (node.children === nextChildren && node.isEmpty === isEmpty) {
         return node
       }
       changed = true
       return {
         ...node,
-        children,
+        children: nextChildren,
         isEmpty,
       }
     }
@@ -81,12 +115,16 @@ export function SchemaTree({path = '', source = 'all'}: SchemaTreeProps) {
   )
   const [width, setWidth] = useState(SIDEBAR_WIDTH)
 
-  // Rebuild roots when the source filter changes.
+  const theme = useTheme()
+  const isMobileSmall = useMediaQuery(theme.breakpoints.down('sm'))
+  const isMobileMedium = useMediaQuery(theme.breakpoints.between('sm', 'md'))
+  const isDrawerMode = isMobileSmall || isMobileMedium
+  const [isTreeOpen, setIsTreeOpen] = useState(false)
+
+  // Close the drawer after navigating so the definition is visible.
   useEffect(() => {
-    startTransition(() => {
-      setItems(buildRootTreeItems(globalMetainfo, source))
-    })
-  }, [source])
+    setIsTreeOpen(false)
+  }, [path])
 
   // Keep expanded ancestors in sync with the URL selection.
   useEffect(() => {
@@ -138,11 +176,11 @@ export function SchemaTree({path = '', source = 'all'}: SchemaTreeProps) {
         reloadFilesTree: async () => {
           setItems(buildRootTreeItems(globalMetainfo, source))
         },
-        isTreeOpen: true,
-        setIsTreeOpen: () => {},
-        isDrawerMode: false,
-        isMobileSmall: false,
-        isMobileMedium: false,
+        isTreeOpen,
+        setIsTreeOpen,
+        isDrawerMode,
+        isMobileSmall,
+        isMobileMedium,
         mode: 'navigation',
         selectedFile: null,
         setSelectedFile: () => {},
@@ -152,14 +190,60 @@ export function SchemaTree({path = '', source = 'all'}: SchemaTreeProps) {
         showIcons: false,
         loadChildrenOnNavigate: false,
       }) satisfies TreeContextValue,
-    [items, expandedItems, loadFolderChildren, selectedItem, source],
+    [
+      items,
+      expandedItems,
+      loadFolderChildren,
+      selectedItem,
+      source,
+      isTreeOpen,
+      isDrawerMode,
+      isMobileSmall,
+      isMobileMedium,
+    ],
   )
+
+  if (isDrawerMode) {
+    return (
+      <TreeContext.Provider value={value}>
+        <Box
+          sx={{
+            p: 1,
+            borderBottom: 1,
+            borderColor: 'divider',
+          }}
+        >
+          <Button
+            variant='outlined'
+            startIcon={<FileTreeIcon />}
+            onClick={() => setIsTreeOpen(true)}
+          >
+            Schemas
+          </Button>
+        </Box>
+        <PageDrawer
+          open={isTreeOpen}
+          onClose={() => setIsTreeOpen(false)}
+          anchor='left'
+          title='Schemas'
+          width={drawerWidths.standard}
+          disableContentPadding
+        >
+          <FilesTreeInner
+            hideHeader
+            collapsible={false}
+            width={isMobileSmall ? '90vw' : `${drawerWidths.standard}px`}
+          />
+        </PageDrawer>
+      </TreeContext.Provider>
+    )
+  }
 
   return (
     <TreeContext.Provider value={value}>
       <Box
         sx={{
-          display: {xs: 'none', md: 'flex'},
+          display: 'flex',
           flexShrink: 0,
           alignSelf: 'stretch',
           minHeight: 0,
