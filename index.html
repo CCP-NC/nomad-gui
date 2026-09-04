@@ -17,8 +17,12 @@
     <!--
       Splash screen: shown immediately while the JS bundle downloads and the app
       boots (auth resolution etc.), so the user never sees a blank page. The
-      background color and logo follow the stored theme to avoid a light/dark
-      flash. Removed once the React app shell mounts (see splashScreen.ts).
+      background color and logo colors follow the stored theme to avoid a
+      light/dark flash. Removed once the React app shell mounts (see
+      splashScreen.ts).
+
+      Inlined rather than referenced as a file: the animation addresses the dot
+      and each letter individually, which `background-image` cannot do.
     -->
     <style>
       #splash {
@@ -30,45 +34,272 @@
         justify-content: center;
         opacity: 1;
         transition: opacity 200ms ease;
+        --ease-1: cubic-bezier(0.5, 0, 0.5, 1);
+        --ease-2: cubic-bezier(0, 0, 0.58, 1);
+        --ease-3: cubic-bezier(0.42, 0, 0.58, 1);
+        --ease-4: cubic-bezier(0.42, 0, 1, 1);
       }
       #splash.splash--hidden {
         opacity: 0;
       }
       .splash__logo {
-        width: 96px;
-        height: 96px;
-        background-size: contain;
-        background-repeat: no-repeat;
-        background-position: center;
-        animation: splash-pulse 2s ease-in-out infinite;
-      }
-      @keyframes splash-pulse {
-        0%,
-        100% {
-          opacity: 1;
-          transform: scale(1);
-        }
-        50% {
-          opacity: 0.7;
-          transform: scale(0.98);
-        }
+        display: block;
+        width: min(260px, 60vw);
+        height: auto;
       }
       /*
         These must match `background.default` of the light/dark MUI themes in
-        src/components/theme/themeOptions.ts. A test (splashColors.test.ts)
-        asserts they stay in sync, so update both places together.
+        src/components/theme/themeOptions.ts, and the logo colors must match the
+        fills in src/assets/nomad_logo_full_{light,dark}.svg. A test
+        (splashColors.test.ts) asserts they stay in sync, so update both places
+        together.
       */
       html[data-splash-theme='light'] #splash {
         background-color: #f8f8fa;
+        --splash-dot: #192e86;
+        --splash-mark: #2a4cdf;
       }
       html[data-splash-theme='dark'] #splash {
         background-color: #121212;
+        --splash-dot: #6162a5;
+        --splash-mark: #8b8cec;
       }
-      html[data-splash-theme='light'] .splash__logo {
-        background-image: var(--splash-logo-light);
+      .splash__dot {
+        fill: var(--splash-dot);
       }
-      html[data-splash-theme='dark'] .splash__logo {
-        background-image: var(--splash-logo-dark);
+      .splash__chain,
+      .splash__letter {
+        fill: var(--splash-mark);
+      }
+
+      /*
+        From the "Splash - Bouncing Dot (Loop)" Figma frame: the dot lands at
+        756ms and ripples through the letters, which start 40ms apart from 780ms.
+
+        The export gives each element its own duration (1.2s to 1.72s), which
+        loops them on different periods so the ripple drifts apart by 160ms a
+        cycle. All are on one 1.72s loop here, each percentage rescaled by (its
+        own duration / 1.72) to keep the export's absolute timings. Percentages
+        are therefore derived, not hand-tuned.
+
+        Offsets are in user units, not the export's rem: the viewBox is fixed,
+        so a rem amplitude would drift with the root font size.
+      */
+      .splash__dot,
+      .splash__letter {
+        /*
+          Without fill-box the origin is the viewBox origin, so a scale would
+          swing each shape across the canvas instead of squashing it in place.
+        */
+        transform-box: fill-box;
+        transform-origin: center bottom;
+      }
+      .splash__dot {
+        animation: splash-dot 1.72s var(--ease-2) infinite both;
+      }
+      .splash__letter-1 {
+        animation: splash-letter-1 1.72s var(--ease-1) infinite both;
+      }
+      .splash__letter-2 {
+        animation: splash-letter-2 1.72s var(--ease-1) infinite both;
+      }
+      .splash__letter-3 {
+        animation: splash-letter-3 1.72s var(--ease-1) infinite both;
+      }
+      .splash__letter-4 {
+        animation: splash-letter-4 1.72s var(--ease-1) infinite both;
+      }
+      .splash__letter-5 {
+        animation: splash-letter-5 1.72s var(--ease-1) infinite both;
+      }
+
+      @keyframes splash-dot {
+        0% {
+          transform: translate(0, 0) scale(1);
+          animation-timing-function: var(--ease-2);
+        }
+        24.42% {
+          transform: translate(0, -60px) scale(0.9, 1.1);
+          animation-timing-function: var(--ease-4);
+        }
+        43.95% {
+          transform: translate(0, -4px) scale(1.2, 0.75);
+          animation-timing-function: cubic-bezier(0.55, 0, 1, 1);
+        }
+        45.35% {
+          transform: translate(0, 0) scale(1.173, 0.783);
+          animation-timing-function: var(--ease-2);
+        }
+        52.33% {
+          transform: translate(0, 0) scale(1.04, 0.95);
+          animation-timing-function: var(--ease-2);
+        }
+        54.42% {
+          transform: translate(0, 0) scale(1);
+          animation-timing-function: var(--ease-3);
+        }
+        69.77% {
+          transform: translate(0, 0) scale(1);
+        }
+        100% {
+          transform: translate(0, 0) scale(1);
+        }
+      }
+
+      @keyframes splash-letter-1 {
+        0% {
+          transform: translate(0, 0) scale(1);
+          animation-timing-function: var(--ease-1);
+        }
+        45.35% {
+          transform: translate(0, 0) scale(1);
+          animation-timing-function: var(--ease-2);
+        }
+        55.06% {
+          transform: translate(0, -5px) scale(1.08, 0.88);
+          animation-timing-function: var(--ease-2);
+        }
+        64.77% {
+          transform: translate(0, -10px) scale(1, 0.993);
+          animation-timing-function: var(--ease-2);
+        }
+        69.65% {
+          transform: translate(0, -8.12px) scale(0.96, 1.05);
+          animation-timing-function: var(--ease-1);
+        }
+        90.7% {
+          transform: translate(0, 0) scale(1);
+        }
+        100% {
+          transform: translate(0, 0) scale(1);
+        }
+      }
+
+      @keyframes splash-letter-2 {
+        0% {
+          transform: translate(0, 0) scale(1);
+          animation-timing-function: var(--ease-1);
+        }
+        47.67% {
+          transform: translate(0, 0) scale(1);
+          animation-timing-function: var(--ease-2);
+        }
+        57.39% {
+          transform: translate(0, -5px) scale(1.08, 0.88);
+          animation-timing-function: var(--ease-2);
+        }
+        67.09% {
+          transform: translate(0, -10px) scale(1, 0.993);
+          animation-timing-function: var(--ease-2);
+        }
+        71.97% {
+          transform: translate(0, -8.12px) scale(0.96, 1.05);
+          animation-timing-function: var(--ease-1);
+        }
+        93.02% {
+          transform: translate(0, 0) scale(1);
+        }
+        100% {
+          transform: translate(0, 0) scale(1);
+        }
+      }
+
+      @keyframes splash-letter-3 {
+        0% {
+          transform: translate(0, 0) scale(1);
+          animation-timing-function: var(--ease-1);
+        }
+        50% {
+          transform: translate(0, 0) scale(1);
+          animation-timing-function: var(--ease-2);
+        }
+        59.71% {
+          transform: translate(0, -5px) scale(1.08, 0.88);
+          animation-timing-function: var(--ease-2);
+        }
+        69.41% {
+          transform: translate(0, -10px) scale(1, 0.993);
+          animation-timing-function: var(--ease-2);
+        }
+        74.31% {
+          transform: translate(0, -8.12px) scale(0.96, 1.05);
+          animation-timing-function: var(--ease-1);
+        }
+        95.35% {
+          transform: translate(0, 0) scale(1);
+        }
+        100% {
+          transform: translate(0, 0) scale(1);
+        }
+      }
+
+      @keyframes splash-letter-4 {
+        0% {
+          transform: translate(0, 0) scale(1);
+          animation-timing-function: var(--ease-1);
+        }
+        52.32% {
+          transform: translate(0, 0) scale(1);
+          animation-timing-function: var(--ease-2);
+        }
+        62.03% {
+          transform: translate(0, -5px) scale(1.08, 0.88);
+          animation-timing-function: var(--ease-2);
+        }
+        71.74% {
+          transform: translate(0, -10px) scale(1, 0.993);
+          animation-timing-function: var(--ease-2);
+        }
+        76.63% {
+          transform: translate(0, -8.12px) scale(0.96, 1.05);
+          animation-timing-function: var(--ease-1);
+        }
+        97.67% {
+          transform: translate(0, 0) scale(1);
+        }
+        100% {
+          transform: translate(0, 0) scale(1);
+        }
+      }
+
+      @keyframes splash-letter-5 {
+        0% {
+          transform: translate(0, 0) scale(1);
+          animation-timing-function: var(--ease-1);
+        }
+        54.65% {
+          transform: translate(0, 0) scale(1);
+          animation-timing-function: var(--ease-2);
+        }
+        64.36% {
+          transform: translate(0, -5px) scale(1.08, 0.88);
+          animation-timing-function: var(--ease-2);
+        }
+        74.07% {
+          transform: translate(0, -10px) scale(1, 0.993);
+          animation-timing-function: var(--ease-2);
+        }
+        78.95% {
+          transform: translate(0, -7.85px) scale(0.96, 1.05);
+          animation-timing-function: var(--ease-1);
+        }
+        96.74% {
+          transform: translate(0, 0) scale(1);
+          animation-timing-function: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        100% {
+          transform: translate(0, 0) scale(1);
+        }
+      }
+
+      /*
+        Decoration only, so drop the motion rather than soften it.
+      */
+      @media (prefers-reduced-motion: reduce) {
+        .splash__dot,
+        .splash__letter {
+          animation: none;
+        }
       }
     </style>
     <script>
@@ -76,19 +307,6 @@
       // Mirrors the logic in src/components/theme/Theme.tsx: prefer the stored
       // preference, otherwise fall back to the OS color scheme.
       ;(function () {
-        // BASE_URL may include a trailing slash. The deployment runtime later
-        // replaces `/prefix-to-replace`; trimming all trailing slashes also
-        // normalizes the root deployment if that replacement produces `//`.
-        var splashBase = '%BASE_URL%'.replace(/\/+$/, '')
-        document.documentElement.style.setProperty(
-          '--splash-logo-light',
-          'url("' + splashBase + '/nomad_logo_square_light.svg")',
-        )
-        document.documentElement.style.setProperty(
-          '--splash-logo-dark',
-          'url("' + splashBase + '/nomad_logo_square_dark.svg")',
-        )
-
         var theme
         try {
           var raw = localStorage.getItem('nomad-local-storage')
@@ -110,7 +328,48 @@
 
   <body>
     <div id="splash">
-      <div class="splash__logo"></div>
+      <!--
+        Geometry verbatim from the Figma export, so 1 user unit is 1 Figma px.
+        Only the viewBox differs: the 746x1093 artboard is mostly empty canvas,
+        cropped here to the artwork plus headroom for the bounce. Colors come
+        from CSS so one copy serves both themes.
+      -->
+      <svg
+        class="splash__logo"
+        viewBox="48 275 685 638"
+        xmlns="http://www.w3.org/2000/svg"
+        role="img"
+        aria-label="NOMAD"
+      >
+        <path
+          class="splash__dot"
+          d="M562.396 442.799C562.396 490.168 523.967 528.598 476.598 528.598C429.229 528.598 390.799 490.168 390.799 442.799C390.799 395.43 429.229 357 476.598 357C523.967 357 562.396 395.43 562.396 442.799Z"
+        />
+        <path
+          class="splash__chain"
+          d="M209.209 382.114C242.809 348.866 297.015 348.361 330.51 382.209C363.803 415.854 363.886 469.985 330.509 503.413L330.51 503.414C307.019 527.153 307.087 565.185 330.462 588.561C331.874 589.973 333.12 591.428 334.083 592.575C334.857 593.494 335.41 594.164 335.921 594.759C359.217 613.397 393.752 611.77 415.461 590.061L415.485 590.037L415.509 590.014C449.17 556.705 503.338 556.637 536.762 590.061C570.051 623.35 570.781 677.58 537.031 711.094L537.015 711.11C503.328 744.445 449.496 744.445 415.809 711.11C392.096 687.645 354.327 687.645 330.615 711.11C296.954 744.419 242.786 744.486 209.362 711.062C195.791 697.491 187.624 680.089 185.133 662.307L185.019 661.46C181.232 635.694 189.332 608.421 209.114 588.609C232.605 564.87 232.537 526.838 209.162 503.462L209.114 503.414C175.866 469.815 175.361 415.609 209.209 382.114Z"
+        />
+        <path
+          class="splash__letter splash__letter-1"
+          d="M54.3496 907.823C54.3496 886.083 54.3496 864.249 54.3496 842.036C54.3496 819.824 54.3496 797.99 54.3496 776.25C59.9348 776.25 65.7094 776.25 71.5786 776.25C77.4479 776.25 82.9384 776.25 88.5237 776.25C95.3395 788.632 102.345 800.92 109.35 813.491C116.355 826.062 123.36 838.445 130.176 850.732C130.176 838.35 130.176 826.062 130.176 813.491C130.176 800.92 130.176 788.538 130.176 776.25C135.761 776.25 141.347 776.25 146.932 776.25C152.517 776.25 158.102 776.25 163.688 776.25C163.688 797.99 163.688 819.824 163.688 842.036C163.688 864.249 163.688 886.083 163.688 907.823C158.102 907.823 152.517 907.823 146.743 907.823C140.968 907.823 135.383 907.823 129.514 907.823C122.698 895.44 115.692 883.153 108.687 870.582C101.682 858.01 94.6769 845.628 87.861 833.34C87.861 845.723 87.861 858.01 87.861 870.582C87.861 883.153 87.861 895.535 87.861 907.823C82.2758 907.823 76.6905 907.823 71.1053 907.823C65.5201 907.823 59.9348 907.823 54.3496 907.823Z"
+        />
+        <path
+          class="splash__letter splash__letter-2"
+          d="M241.13 911C231.664 911 222.955 909.299 215.003 905.896C207.051 902.493 199.951 897.673 194.177 891.34C188.402 885.007 183.763 877.823 180.639 869.316C177.515 860.81 175.812 851.641 175.812 841.716C175.812 831.792 177.515 822.623 180.639 814.116C183.763 805.61 188.402 798.426 194.177 792.377C199.951 786.327 207.051 781.507 215.003 778.104C222.955 774.701 231.759 773 241.13 773C250.597 773 259.306 774.701 267.258 778.104C275.21 781.507 282.026 786.327 288.084 792.377C293.859 798.426 298.497 805.704 301.621 814.116C304.745 822.623 306.449 831.792 306.449 841.716C306.449 851.641 304.745 860.81 301.621 869.316C298.497 877.823 293.859 885.007 288.084 891.34C282.31 897.673 275.21 902.21 267.258 905.896C259.117 909.299 250.597 911 241.13 911ZM241.13 879.525C247.473 879.525 252.963 877.823 257.413 874.704C262.051 871.585 265.365 867.237 268.11 861.377C270.571 855.8 271.991 848.995 271.991 841.527C271.991 834.06 270.76 827.538 268.11 821.962C265.459 816.385 262.051 812.037 257.413 808.918C252.774 805.799 247.473 804.097 241.13 804.097C234.788 804.097 229.487 805.515 224.848 808.729C220.209 811.848 216.612 816.196 214.151 821.773C211.69 827.349 210.27 833.871 210.27 841.338C210.27 848.805 211.5 855.327 214.151 861.188C216.612 866.764 220.209 871.396 224.848 874.515C229.487 878.107 234.882 879.525 241.13 879.525Z"
+        />
+        <path
+          class="splash__letter splash__letter-3"
+          d="M318.335 907.823C318.335 886.083 318.335 864.249 318.335 842.036C318.335 819.824 318.335 797.99 318.335 776.25C326.287 776.25 334.333 776.25 342.569 776.25C350.805 776.25 358.852 776.25 366.803 776.25C370.401 789.294 374.282 802.621 377.974 816.138C381.571 829.654 385.263 842.981 388.86 856.025C392.458 842.981 396.15 829.654 399.747 816.138C403.344 802.621 407.036 789.294 410.633 776.25C418.585 776.25 426.632 776.25 434.584 776.25C442.535 776.25 450.582 776.25 458.344 776.25C458.628 797.99 458.628 819.824 458.818 842.036C459.007 864.249 459.102 886.083 459.291 907.823C453.99 907.823 448.405 907.823 442.819 907.823C437.234 907.823 431.933 907.823 426.348 907.823C426.348 893.077 426.348 878.332 426.348 863.303C426.348 848.275 426.348 833.34 426.348 818.784C422.466 833.529 418.585 848.275 414.515 863.303C410.349 878.332 406.563 893.266 402.681 907.823C397.854 907.823 393.026 907.823 388.103 907.823C382.991 907.823 378.163 907.823 373.335 907.823C369.454 893.266 365.573 878.805 361.692 864.06C357.81 849.314 353.929 834.758 350.048 820.297C350.048 834.853 350.048 849.314 350.048 864.06C350.048 878.805 350.048 893.361 350.048 907.823C344.936 907.823 339.635 907.823 334.049 907.823C329.032 907.823 323.731 907.823 318.335 907.823Z"
+        />
+        <path
+          class="splash__letter splash__letter-4"
+          d="M471.91 907.823C478.726 886.083 485.447 864.249 492.263 842.036C499.079 819.729 505.8 797.99 512.616 776.25C520.095 776.25 527.857 776.25 535.904 776.25C543.95 776.25 551.429 776.25 559.191 776.25C566.007 797.99 572.728 819.824 579.544 842.036C586.36 864.343 593.081 886.083 599.897 907.823C594.312 907.823 588.727 907.823 582.952 907.823C577.178 907.823 571.592 907.823 565.723 907.823C564.492 903.664 563.262 899.599 562.126 895.251C560.895 891.092 559.665 886.744 558.529 882.68C551.239 882.68 543.761 882.68 536.188 882.68C528.614 882.68 521.42 882.68 513.847 882.68C512.616 886.839 511.385 890.903 510.249 895.251C509.019 899.41 507.788 903.758 506.652 907.823C501.067 907.823 495.482 907.823 489.707 907.823C483.27 907.823 477.495 907.823 471.91 907.823ZM521.799 854.04C526.437 854.04 530.792 854.04 535.336 854.04C539.974 854.04 544.518 854.04 548.873 854.04C546.695 846.573 544.518 838.823 542.057 831.072C539.596 823.321 537.418 815.571 535.241 808.103C533.064 815.571 530.602 823.321 528.425 831.072C526.437 838.539 523.976 846.29 521.799 854.04Z"
+        />
+        <path
+          class="splash__letter splash__letter-5"
+          d="M613.301 907.823C613.301 886.083 613.301 864.249 613.301 842.036C613.301 819.824 613.301 797.99 613.301 776.25C621.063 776.25 628.826 776.25 636.778 776.25C644.73 776.25 652.492 776.25 660.255 776.25C669.721 776.25 678.714 777.951 686.666 781.071C694.618 784.473 701.718 789.105 707.492 794.871C713.551 800.92 718.19 807.725 721.314 815.665C724.721 823.605 726.141 832.395 726.141 841.753C726.141 851.11 724.437 859.901 721.314 867.84C717.906 875.78 713.362 882.869 707.492 888.918C701.434 894.968 694.618 899.599 686.666 902.908C678.714 906.31 669.91 907.728 660.255 907.728C652.492 907.728 644.73 907.728 636.778 907.728C629.11 907.823 621.063 907.823 613.301 907.823ZM660.349 806.686C658.172 806.686 656.184 806.686 654.007 806.686C651.829 806.686 649.652 806.686 647.475 806.686C647.475 818.312 647.475 830.127 647.475 842.036C647.475 853.851 647.475 865.761 647.475 877.387C649.652 877.387 651.829 877.387 654.007 877.387C656.184 877.387 658.361 877.387 660.349 877.387C666.881 877.387 672.466 875.969 677.294 872.755C682.122 869.636 685.814 865.477 688.465 860.184C691.115 854.891 692.346 848.842 692.346 842.036C692.346 835.231 691.115 829.182 688.465 824.172C685.814 818.879 682.122 814.72 677.294 811.601C672.466 808.292 666.881 806.686 660.349 806.686Z"
+        />
+      </svg>
     </div>
     <div id="root"></div>
     <script type="module" src="/src/index.tsx"></script>

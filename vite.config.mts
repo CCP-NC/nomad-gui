@@ -61,15 +61,6 @@ export default defineConfig((env) => ({
       targets: [
         {src: cMapsDir, dest: ''},
         {src: standardFontsDir, dest: ''},
-        // Serve the splash-screen logos from the web root so index.html can
-        // reference them by a stable URL before the app bundle loads.
-        // `stripBase` flattens away the `src/assets/` prefix so the files land
-        // at the served root (`/nomad_logo_square_light.svg`).
-        {
-          src: 'src/assets/nomad_logo_square_*.svg',
-          dest: '',
-          rename: {stripBase: true},
-        },
       ],
     }),
     svgrPlugin(),

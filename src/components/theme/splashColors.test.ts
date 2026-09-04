@@ -4,87 +4,79 @@ import {resolve} from 'node:path'
 import {darkTheme, lightTheme} from './themeOptions'
 
 /**
- * The boot splash screen in `index.html` paints before the JS bundle loads, so
- * its background colors are hard-coded there rather than read from the theme.
- * These tests assert those hard-coded values stay in sync with the MUI themes'
- * `background.default`, so the two never silently drift apart.
+ * `index.html` paints before the JS bundle loads, so its colors are hard-coded
+ * rather than imported. These tests assert those copies stay in sync with their
+ * sources: the MUI themes for backgrounds, the logo assets for brand colors.
  */
 const indexHtml = readFileSync(resolve(process.cwd(), 'index.html'), 'utf-8')
-const splashBootstrapScript = indexHtml.match(
-  /<script>\s*([\s\S]*?)\s*<\/script>/,
-)?.[1]
 
-function splashBackgroundColor(mode: 'light' | 'dark'): string {
+function readAsset(mode: 'light' | 'dark'): string {
+  return readFileSync(
+    resolve(process.cwd(), `src/assets/nomad_logo_full_${mode}.svg`),
+    'utf-8',
+  )
+}
+
+/** The `#splash` rule block for one theme, which holds all its colors. */
+function splashRule(mode: 'light' | 'dark'): string {
   const match = indexHtml.match(
-    new RegExp(
-      `data-splash-theme='${mode}'\\]\\s*#splash\\s*\\{[^}]*?background-color:\\s*([^;]+);`,
-    ),
+    new RegExp(`data-splash-theme='${mode}'\\]\\s*#splash\\s*\\{([^}]*)\\}`),
   )
   if (!match) {
-    throw new Error(`No splash background-color found for the '${mode}' theme`)
+    throw new Error(`No #splash rule found for the '${mode}' theme`)
+  }
+  return match[1]
+}
+
+function splashDeclaration(mode: 'light' | 'dark', property: string): string {
+  const match = splashRule(mode).match(
+    new RegExp(`(?:^|;|\\s)${property}:\\s*([^;]+);`),
+  )
+  if (!match) {
+    throw new Error(`No ${property} found for the '${mode}' theme`)
   }
   return match[1].trim().toLowerCase()
 }
 
-function splashLogoUrls(baseUrl: string) {
-  if (!splashBootstrapScript) {
-    throw new Error('No splash bootstrap script found in index.html')
+/**
+ * The brand colors as the logo assets declare them. The dot is read from the
+ * lone `<circle>` rather than whatever is drawn on top, because the dark asset
+ * carries a redundant duplicate of it (`path1721`, an editor leftover).
+ */
+function assetColors(mode: 'light' | 'dark') {
+  const asset = readAsset(mode)
+  const dot = asset.match(/<circle[\s\S]*?fill:(#[0-9a-f]+)/i)?.[1]
+  const mark = asset.match(
+    /<path[\s\S]*?d="m 167\.6,398\.5[\s\S]*?fill:(#[0-9a-f]+)/i,
+  )?.[1]
+  if (!dot || !mark) {
+    throw new Error(`Could not read the brand colors from the ${mode} logo`)
   }
-
-  document.documentElement.removeAttribute('data-splash-theme')
-  document.documentElement.removeAttribute('style')
-  Object.defineProperty(window, 'matchMedia', {
-    configurable: true,
-    value: () => ({matches: true}),
-  })
-  window.eval(splashBootstrapScript.replace('%BASE_URL%', baseUrl))
-
-  return {
-    light: document.documentElement.style.getPropertyValue(
-      '--splash-logo-light',
-    ),
-    dark: document.documentElement.style.getPropertyValue('--splash-logo-dark'),
-  }
+  return {dot: dot.toLowerCase(), mark: mark.toLowerCase()}
 }
 
 describe('splash screen background colors', () => {
   it('match the light theme background.default', () => {
-    expect(splashBackgroundColor('light')).toBe(
+    expect(splashDeclaration('light', 'background-color')).toBe(
       String(lightTheme.palette.background.default).toLowerCase(),
     )
   })
 
   it('match the dark theme background.default', () => {
-    expect(splashBackgroundColor('dark')).toBe(
+    expect(splashDeclaration('dark', 'background-color')).toBe(
       String(darkTheme.palette.background.default).toLowerCase(),
     )
   })
 })
 
-describe('splash screen logo URLs', () => {
-  it.each([
-    {
-      baseUrl: '/',
-      expectedPrefix: '',
+describe('splash screen logo colors', () => {
+  it.each(['light', 'dark'] as const)(
+    'match the %s logo asset',
+    (mode: 'light' | 'dark') => {
+      expect({
+        dot: splashDeclaration(mode, '--splash-dot'),
+        mark: splashDeclaration(mode, '--splash-mark'),
+      }).toEqual(assetColors(mode))
     },
-    {
-      // Replacing `/prefix-to-replace` with `/` in the deployed build can
-      // temporarily leave Vite's trailing slash doubled.
-      baseUrl: '//',
-      expectedPrefix: '',
-    },
-    {
-      baseUrl: '/develop/',
-      expectedPrefix: '/develop',
-    },
-    {
-      baseUrl: '/test/',
-      expectedPrefix: '/test',
-    },
-  ])('uses the configured $baseUrl base', ({baseUrl, expectedPrefix}) => {
-    expect(splashLogoUrls(baseUrl)).toEqual({
-      light: `url("${expectedPrefix}/nomad_logo_square_light.svg")`,
-      dark: `url("${expectedPrefix}/nomad_logo_square_dark.svg")`,
-    })
-  })
+  )
 })
