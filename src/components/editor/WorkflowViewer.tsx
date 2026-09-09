@@ -150,6 +150,24 @@ const resolveInternalRefSafely = (
   }
 }
 
+const withFallbackMetadata = (
+  archive: MSectionResponse | undefined,
+  uploadId?: string,
+  entryId?: string,
+): MSectionResponse | undefined => {
+  if (!archive) return archive
+
+  const metadata = (archive.metadata || {}) as Record<string, unknown>
+  return {
+    ...archive,
+    metadata: {
+      ...metadata,
+      ...(!metadata.upload_id && uploadId ? {upload_id: uploadId} : {}),
+      ...(!metadata.entry_id && entryId ? {entry_id: entryId} : {}),
+    },
+  }
+}
+
 // resolves an archive section from path
 export const resolveSection = async (
   source: GraphNode,
@@ -169,7 +187,11 @@ export const resolveSection = async (
     path.startsWith('uploads') && path.includes('/archive') ? '/archive' : '#'
   const pathSegments = path.split(separator).filter((p) => p)
 
-  let archive = source.archive
+  let archive = withFallbackMetadata(
+    source.archive,
+    source.uploadId,
+    source.entryId,
+  )
 
   if (pathSegments.length > 1) {
     const root = pathSegments[0].startsWith('/')
@@ -183,22 +205,11 @@ export const resolveSection = async (
     if (fetchArchiveByEntryId && isWorkflowReference(path)) {
       archive = await fetchArchiveByEntryId(match[2])
     }
-    if (!archive) {
-      archive = {
-        metadata: {
-          upload_id: match[1],
-          entry_id: match[2],
-        },
-      } as MSectionResponse
-    } else if (!archive.metadata) {
-      archive = {
-        ...archive,
-        metadata: {
-          upload_id: match[1],
-          entry_id: match[2],
-        },
-      }
-    }
+    archive = withFallbackMetadata(
+      archive || ({} as MSectionResponse),
+      match[1],
+      match[2],
+    )
     path = pathSegments[1]
   }
   let section
@@ -1715,12 +1726,18 @@ export const WorkflowView: React.FC<WorkflowProps> = React.memo(({archive}) => {
   const {index} = useEntry()
 
   const graph = useMemo(() => {
+    const entryId =
+      typeof index?.entry_id === 'string' ? index.entry_id : undefined
+    const uploadId =
+      typeof index?.upload_id === 'string' ? index.upload_id : undefined
     const source: GraphNode = {
       path: `#/workflow2`,
       archive: archive,
+      entryId,
+      uploadId,
     }
     const fetchArchiveByEntryId = async (targetEntryId: string) => {
-      if (targetEntryId === index?.entry_id) return archive as MSectionResponse
+      if (targetEntryId === entryId) return archive as MSectionResponse
 
       return queryClient.fetchQuery(getWorkflowOptions(api, targetEntryId))
     }
