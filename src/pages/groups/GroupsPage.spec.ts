@@ -107,6 +107,7 @@ async function testEditGroup123(page: Page) {
   await page.getByRole('option', {name: 'User5'}).click()
   await page.getByLabel('Group name').fill('Group 135')
   await page.getByRole('button', {name: 'Save'}).click()
+  await expect(page.getByRole('button', {name: 'Save'})).toBeDisabled()
 
   await page.getByLabel('Group name').fill('Group 531')
   await page

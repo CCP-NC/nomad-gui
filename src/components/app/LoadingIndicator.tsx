@@ -1,10 +1,20 @@
 import {LinearProgress} from '@mui/material'
 
 import {useIsApiLoading} from '../../api/useApi'
+import useDelayedLoading, {
+  DelayedLoadingOptions,
+} from '../../hooks/useDelayedLoading'
 
-export function LoadingIndicator() {
+export type LoadingIndicatorProps = DelayedLoadingOptions
+
+export function LoadingIndicator({
+  delayMs = 100,
+  minDurationMs = 300,
+}: LoadingIndicatorProps = {}) {
   const loading = useIsApiLoading()[0]
-  return loading ? (
+  const visible = useDelayedLoading(loading, {delayMs, minDurationMs})
+
+  return visible ? (
     <LinearProgress
       sx={(theme) => ({
         position: 'fixed',

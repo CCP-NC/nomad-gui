@@ -622,6 +622,19 @@ export class ProjectsRestApi extends BaseRestApi {
   }
 }
 
+export async function saveArchiveChanges(page: Page) {
+  const saveResponse = page.waitForResponse((response) => {
+    return (
+      response.request().method() === 'POST' &&
+      /\/entries\/[^/]+\/edit$/.test(response.url()) &&
+      response.ok()
+    )
+  })
+
+  await page.getByRole('button', {name: 'Save'}).click()
+  await saveResponse
+}
+
 export async function testLoginCard(page: Page) {
   // route is private -> guest sees the login card inside the app
   await expect(page.getByTestId('login-card')).toBeVisible()

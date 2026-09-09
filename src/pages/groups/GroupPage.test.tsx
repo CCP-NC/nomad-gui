@@ -114,6 +114,34 @@ describe('GroupPage unsaved changes', () => {
     expect(mocks.guardProps?.isChanged).toBe(false)
   })
 
+  it('keeps dirty state when the user edits during an in-flight save', async () => {
+    let resolveSave: (value?: unknown) => void = () => {}
+    mocks.mutateAsync.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveSave = resolve
+        }),
+    )
+    render(<GroupPage />)
+    fireEvent.click(screen.getByRole('button', {name: 'Edit group'}))
+    await waitFor(() => expect(mocks.guardProps?.isChanged).toBe(true))
+
+    let saveResult: Promise<boolean | undefined> = Promise.resolve(undefined)
+    act(() => {
+      saveResult = mocks.guardProps?.onSave() ?? saveResult
+    })
+
+    fireEvent.click(screen.getByRole('button', {name: 'Edit group'}))
+    await waitFor(() => expect(mocks.guardProps?.isChanged).toBe(true))
+
+    await act(async () => {
+      resolveSave()
+      await saveResult
+    })
+
+    expect(mocks.guardProps?.isChanged).toBe(true)
+  })
+
   it('keeps dirty state and reports an error when saving fails', async () => {
     const error = new Error('Save failed')
     mocks.mutateAsync.mockRejectedValue(error)

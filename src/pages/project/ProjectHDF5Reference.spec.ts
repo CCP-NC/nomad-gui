@@ -4,7 +4,7 @@ import {tmpdir} from 'os'
 import path from 'path'
 
 import {users} from '../../utils/e2e.data'
-import {ProjectsRestApi} from '../../utils/e2e.helper'
+import {ProjectsRestApi, saveArchiveChanges} from '../../utils/e2e.helper'
 
 const hdf5File = 'hdf5_reference.h5'
 const hdf5FixturePath = path.join(__dirname, 'fixtures', hdf5File)
@@ -176,8 +176,7 @@ test.describe(() => {
 
     await input.fill(editedReference)
     await input.press('Enter')
-    await page.getByRole('button', {name: 'Save'}).click()
-    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await saveArchiveChanges(page)
 
     await page.reload()
     await expect(
@@ -186,7 +185,6 @@ test.describe(() => {
 
     await input.fill(referenceValue)
     await input.press('Enter')
-    await page.getByRole('button', {name: 'Save'}).click()
-    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await saveArchiveChanges(page)
   })
 })

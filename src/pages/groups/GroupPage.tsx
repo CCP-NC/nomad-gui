@@ -1,6 +1,6 @@
 import {Button} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
-import {useState} from 'react'
+import {useRef, useState} from 'react'
 
 import {useGroupEdit} from '../../api/mutations'
 import {getGroupOptions} from '../../api/queries'
@@ -34,9 +34,11 @@ export default function GroupPage() {
   const [isEditMode, setIsEditMode] = useState(editable)
   const [stateData, setStateData] = useState(data)
   const [isChanged, setIsChanged] = useState(false)
+  const saveGenerationRef = useRef(0)
   const groupEditMutation = useGroupEdit(stateData.group_id!)
 
   const handleCancel = () => {
+    saveGenerationRef.current += 1
     setStateData(data)
     setIsChanged(false)
     setIsEditMode(editable)
@@ -45,14 +47,19 @@ export default function GroupPage() {
   const handleChange = (field: string, value: unknown) => {
     setStateData((prev) => ({...prev, [field]: value}))
     setIsChanged(true)
+    saveGenerationRef.current += 1
   }
 
   const handleSave = async () => {
+    const generation = saveGenerationRef.current
     const editData = convertGraphGroupToEditGroup(stateData)
     try {
       await groupEditMutation.mutateAsync(editData)
-      setIsChanged(false)
-      setIsEditMode(editable)
+      // A later edit must stay dirty even if this request still succeeds.
+      if (saveGenerationRef.current === generation) {
+        setIsChanged(false)
+        setIsEditMode(editable)
+      }
       return true
     } catch (error) {
       showError(error)
@@ -61,6 +68,7 @@ export default function GroupPage() {
   }
 
   const handleDiscard = () => {
+    saveGenerationRef.current += 1
     setStateData(data)
     setIsChanged(false)
   }

@@ -1,7 +1,7 @@
 import {Locator, Page, expect, test} from '@playwright/test'
 
 import {users} from '../../utils/e2e.data'
-import {ProjectsRestApi} from '../../utils/e2e.helper'
+import {ProjectsRestApi, saveArchiveChanges} from '../../utils/e2e.helper'
 
 let user1Api: ProjectsRestApi
 let projectIdToCleanup: string | undefined
@@ -33,19 +33,6 @@ function fieldRichText(page: Page, label: string): Locator {
       'xpath=ancestor::div[contains(concat(" ",normalize-space(@class)," ")," MuiFormControl-root ")][1]',
     )
     .locator('[contenteditable="true"]')
-}
-
-async function saveArchiveChanges(page: Page) {
-  const saveResponse = page.waitForResponse((response) => {
-    return (
-      response.request().method() === 'POST' &&
-      /\/entries\/[^/]+\/edit$/.test(response.url()) &&
-      response.ok()
-    )
-  })
-
-  await page.getByRole('button', {name: 'Save'}).click()
-  await saveResponse
 }
 
 test.beforeEach(async () => {
@@ -101,14 +88,14 @@ test.describe(() => {
     await page.goto(
       `/projects/${projectIdToCleanup}/entries/${entryIdToUse}/archive/data`,
     )
+    await expect(page.getByRole('checkbox', {name: 'Preview'})).toBeVisible()
   })
 
   test('Edit boolean quantity', async ({page}) => {
     await page.getByRole('button', {name: 'Yes', exact: true}).click()
     await page.getByRole('checkbox', {name: 'Preview'}).click()
     await expect(page.getByLabel('Edit bool')).toHaveText('true')
-    await page.getByRole('button', {name: 'Save'}).click()
-    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await saveArchiveChanges(page)
     await page.reload()
     await expect(page.getByLabel('Edit bool')).toHaveText('true')
     await page.getByRole('checkbox', {name: 'Preview'}).click()
@@ -116,8 +103,7 @@ test.describe(() => {
     await page.getByRole('button', {name: 'No', exact: true}).click()
     await page.getByRole('checkbox', {name: 'Preview'}).click()
     await expect(page.getByLabel('Edit bool')).toHaveText('false')
-    await page.getByRole('button', {name: 'Save'}).click()
-    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await saveArchiveChanges(page)
     await page.reload()
     await expect(page.getByLabel('Edit bool')).toHaveText('false')
   })
@@ -128,8 +114,7 @@ test.describe(() => {
     await page.getByRole('textbox', {name}).fill(value)
     await page.getByRole('checkbox', {name: 'Preview'}).click()
     await expect(page.getByLabel(name)).toHaveText(value)
-    await page.getByRole('button', {name: 'Save'}).click()
-    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await saveArchiveChanges(page)
     await page.reload()
     await expect(page.getByLabel(name)).toHaveText(value)
   })
@@ -140,8 +125,7 @@ test.describe(() => {
     await page.getByRole('textbox', {name}).fill(value)
     await page.getByRole('checkbox', {name: 'Preview'}).click()
     await expect(page.getByLabel(name)).toHaveText(value)
-    await page.getByRole('button', {name: 'Save'}).click()
-    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await saveArchiveChanges(page)
     await page.reload()
     await expect(page.getByLabel(name)).toHaveText(value)
   })
@@ -161,8 +145,7 @@ test.describe(() => {
     for (const value of values) {
       await expect(list.getByText(value, {exact: true})).toBeVisible()
     }
-    await page.getByRole('button', {name: 'Save'}).click()
-    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await saveArchiveChanges(page)
     await page.reload()
     for (const value of values) {
       await expect(list.getByText(value, {exact: true})).toBeVisible()
@@ -178,8 +161,7 @@ test.describe(() => {
     await page.getByRole('checkbox', {name: 'Preview'}).click()
     await expect(page.getByLabel(name)).toHaveText(value)
     await expect(unitCombobox).toHaveValue('m')
-    await page.getByRole('button', {name: 'Save'}).click()
-    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await saveArchiveChanges(page)
     await page.reload()
     await expect(page.getByLabel(name)).toHaveText(value)
 
@@ -189,8 +171,7 @@ test.describe(() => {
     await expect(unitCombobox).toHaveValue('mm')
     await page.getByRole('textbox', {name}).fill('1500')
     await page.getByRole('checkbox', {name: 'Preview'}).click()
-    await page.getByRole('button', {name: 'Save'}).click()
-    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await saveArchiveChanges(page)
     await page.reload()
     await expect(unitCombobox).toHaveValue('m')
     await expect(page.getByLabel(name)).toHaveText('1.5')
@@ -202,8 +183,7 @@ test.describe(() => {
     await page.getByRole('textbox', {name}).fill(value)
     await page.getByRole('checkbox', {name: 'Preview'}).click()
     await expect(page.getByLabel(name)).toHaveText(value)
-    await page.getByRole('button', {name: 'Save'}).click()
-    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await saveArchiveChanges(page)
     await page.reload()
     await expect(page.getByLabel(name)).toHaveText(value)
   })
@@ -214,8 +194,7 @@ test.describe(() => {
     await page.getByRole('textbox', {name}).fill(value)
     await page.getByRole('checkbox', {name: 'Preview'}).click()
     await expect(page.getByLabel(name)).toHaveText(value)
-    await page.getByRole('button', {name: 'Save'}).click()
-    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await saveArchiveChanges(page)
     await page.reload()
     await expect(page.getByLabel(name)).toHaveText(value)
   })
@@ -230,8 +209,7 @@ test.describe(() => {
 
     await page.getByRole('checkbox', {name: 'Preview'}).click()
     await expect(page.getByLabel(name)).toHaveText(value)
-    await page.getByRole('button', {name: 'Save'}).click()
-    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await saveArchiveChanges(page)
     await page.reload()
     await expect(page.getByLabel(name)).toHaveText(value)
   })
@@ -243,8 +221,7 @@ test.describe(() => {
 
     await page.getByRole('checkbox', {name: 'Preview'}).click()
     await expect(page.getByLabel(name)).toHaveText(value)
-    await page.getByRole('button', {name: 'Save'}).click()
-    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await saveArchiveChanges(page)
     await page.reload()
     await expect(page.getByLabel(name)).toHaveText(value)
   })
@@ -260,8 +237,7 @@ test.describe(() => {
     }
     await expect(slider).toHaveAttribute('aria-valuenow', '7')
 
-    await page.getByRole('button', {name: 'Save'}).click()
-    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await saveArchiveChanges(page)
     await page.reload()
     await expect(page.getByRole('slider')).toHaveAttribute('aria-valuenow', '7')
   })
@@ -277,8 +253,7 @@ test.describe(() => {
 
     await page.getByRole('checkbox', {name: 'Preview'}).click()
     await expect(page.getByLabel(name)).toHaveText(value)
-    await page.getByRole('button', {name: 'Save'}).click()
-    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await saveArchiveChanges(page)
     await page.reload()
     await expect(page.getByLabel(name)).toHaveText(value)
   })
@@ -299,8 +274,7 @@ test.describe(() => {
     await input.pressSequentially(value)
     await expect(input).toHaveValue(value)
 
-    await page.getByRole('button', {name: 'Save'}).click()
-    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await saveArchiveChanges(page)
     await page.reload()
     await expect(fieldTextbox(page, name)).toHaveValue(value)
   })
@@ -314,8 +288,7 @@ test.describe(() => {
     await expect(editor).toContainText(value)
     await editor.blur()
 
-    await page.getByRole('button', {name: 'Save'}).click()
-    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await saveArchiveChanges(page)
     await page.reload()
     await expect(fieldRichText(page, name)).toContainText(value)
   })
@@ -350,9 +323,6 @@ test.describe(() => {
     await expect(dialog).not.toBeVisible()
 
     await expect(input).not.toHaveValue('')
-    // Creating the reference kicks off background refetches, so waiting for
-    // the global loading bar to disappear is flakier than waiting for the save
-    // request itself to finish.
     await saveArchiveChanges(page)
     const refreshedPage = await page.context().newPage()
     try {
@@ -373,8 +343,7 @@ test.describe(() => {
     await input.fill(value)
     await input.blur()
 
-    await page.getByRole('button', {name: 'Save'}).click()
-    await expect(page.getByRole('progressbar')).not.toBeVisible()
+    await saveArchiveChanges(page)
     await page.reload()
     await expect(page.getByRole('textbox', {name})).toHaveValue(value)
   })
@@ -387,8 +356,7 @@ test.describe(() => {
       await page.getByRole('option', {name: /User2FN/i}).click()
       await expect(combobox).toHaveValue(/User2FN/i)
 
-      await page.getByRole('button', {name: 'Save'}).click()
-      await expect(page.getByRole('progressbar')).not.toBeVisible()
+      await saveArchiveChanges(page)
       await page.reload()
       await expect(fieldCombobox(page, name)).toHaveValue(/User2FN/i)
     })
