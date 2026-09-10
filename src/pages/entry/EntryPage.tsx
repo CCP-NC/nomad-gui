@@ -24,7 +24,7 @@ import {
   PageHeaderValueTitle,
 } from '../../components/page/PageHeader'
 import PageTabs, {PageTab} from '../../components/page/PageTabs'
-// import PageTransition from '../../components/page/PageTransition'
+import PageTransition from '../../components/page/PageTransition'
 import {isServerLayoutModeEnabled, useEntryLayouts} from '../../hooks/useLayout'
 import {EntryMetadataResponse} from '../../models/graphResponseModels'
 import {EntryLayoutState} from '../../models/layoutModels'
@@ -155,25 +155,22 @@ function LoadedEntryPage({
   }
 
   return (
-    // Transition is commented out for now, as transition breaks down the page layout, and
-    // even when sized correctly (by adding the height: 100%), causes double scroll bars to
-    // appear momentarily.
-    // <PageTransition key={basePath}>
     <Page>
       <entryContext.Provider value={entryContextData}>
-        <PageHeader
-          title={
-            <PageHeaderValueTitle
-              label='Entry type'
-              value={entryData.entry_type as string}
-              mt={0}
-            />
-          }
-        />
-        <EntryPageTabs basePath={basePath} />
-        <Outlet />
+        <PageTransition key={basePath}>
+          <PageHeader
+            title={
+              <PageHeaderValueTitle
+                label='Entry type'
+                value={entryData.entry_type as string}
+                mt={0}
+              />
+            }
+          />
+          <EntryPageTabs basePath={basePath} />
+          <Outlet />
+        </PageTransition>
       </entryContext.Provider>
     </Page>
-    // </PageTransition>
   )
 }
