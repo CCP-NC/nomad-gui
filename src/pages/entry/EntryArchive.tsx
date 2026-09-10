@@ -12,7 +12,6 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
-  Stack,
   Tooltip,
   Typography,
 } from '@mui/material'
@@ -52,7 +51,6 @@ import {
 import useSelect from '../../components/navigation/useSelect'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
-import PageTransition from '../../components/page/PageTransition'
 import useAuth from '../../hooks/useAuth'
 import {useUserGroups} from '../../hooks/useUserGroups'
 import {MSectionResponse} from '../../models/graphResponseModels'

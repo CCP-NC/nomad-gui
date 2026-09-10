@@ -1,11 +1,4 @@
-import {
-  Box,
-  Card,
-  CardContent,
-  CircularProgress,
-  Stack,
-  Typography,
-} from '@mui/material'
+import {Box, Card, CardContent, Skeleton, Typography} from '@mui/material'
 import {Theme} from '@mui/material/styles'
 import {useQuery} from '@tanstack/react-query'
 import {useState} from 'react'
@@ -21,6 +14,7 @@ type ProejctReadmePanelProps = {
 }
 
 const README_TOGGLE_LINE_LIMIT = 10
+const COLLAPSED_MAX_HEIGHT = 200
 
 /** The project's README content shown on the project overview. */
 export default function ProejctReadmePanel({
@@ -33,57 +27,53 @@ export default function ProejctReadmePanel({
     ...getProjectReadmeOptions(api, projectId),
     enabled: hasReadme,
   })
-
   const showToggle =
     (readme?.split(/\r?\n/).length ?? 0) > README_TOGGLE_LINE_LIMIT
+  const collapsed = showToggle && !expanded
 
   return (
     <Card data-testid='project-about-panel' sx={{mt: 4}}>
       <CardContent>
         <Typography variant='h3'>Readme</Typography>
-        {hasReadme ? (
-          <Stack spacing={1}>
+        {!hasReadme ? (
+          <Typography color='text.secondary' sx={{mt: 1}}>
+            You can add a readme by uploading a README.md file to the project
+          </Typography>
+        ) : isLoading ? (
+          <Skeleton variant='rounded' height={300} sx={{mt: 1}} />
+        ) : readme ? (
+          <>
             <Box
-              sx={{
+              sx={(theme: Theme) => ({
                 mt: 1,
-                maxHeight: expanded ? undefined : 200,
                 overflow: 'hidden',
                 position: 'relative',
-                ...(!expanded &&
-                  showToggle && {
-                    '&::after': {
-                      background: (theme: Theme) =>
-                        `linear-gradient(transparent, ${theme.palette.background.paper})`,
-                      bottom: 0,
-                      content: '""',
-                      height: '4rem',
-                      left: 0,
-                      pointerEvents: 'none',
-                      position: 'absolute',
-                      right: 0,
-                    },
-                  }),
-              }}
+                ...(collapsed && {
+                  maxHeight: COLLAPSED_MAX_HEIGHT,
+                  '&::after': {
+                    background: `linear-gradient(transparent, ${theme.palette.background.paper})`,
+                    bottom: 0,
+                    content: '""',
+                    height: '4rem',
+                    left: 0,
+                    pointerEvents: 'none',
+                    position: 'absolute',
+                    right: 0,
+                  },
+                }),
+              })}
             >
-              {readme ? (
-                <Markdown content={readme} />
-              ) : isLoading ? (
-                <CircularProgress size={24} />
-              ) : null}
+              <Markdown content={readme} />
             </Box>
             {showToggle && (
               <ShowMoreButton
                 expanded={expanded}
                 onToggle={setExpanded}
-                sx={{alignSelf: 'flex-start'}}
+                sx={{mt: 1}}
               />
             )}
-          </Stack>
-        ) : (
-          <Typography color='text.secondary' sx={{mt: 1}}>
-            You can add a readme by uploading a README.md file to the project
-          </Typography>
-        )}
+          </>
+        ) : null}
       </CardContent>
     </Card>
   )

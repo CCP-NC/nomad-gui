@@ -32,6 +32,11 @@ export default defineConfig({
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
+
+    /* Default viewport for all tests. Note that the device presets used in the
+     * projects below also define a viewport (1280x720), so each project has to
+     * re-apply this after spreading the preset. */
+    viewport: {width: 1920, height: 1080},
   },
 
   /* Configure projects for major browsers */
@@ -44,6 +49,7 @@ export default defineConfig({
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
+        viewport: {width: 1920, height: 1080},
         launchOptions: {
           args: ['--enable-unsafe-swiftshader'],
         },
@@ -55,6 +61,7 @@ export default defineConfig({
       name: 'firefox',
       use: {
         ...devices['Desktop Firefox'],
+        viewport: {width: 1920, height: 1080},
         launchOptions: {
           args: ['--enable-unsafe-swiftshader'],
         },

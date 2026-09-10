@@ -1,4 +1,4 @@
-import {Button, ButtonGroup, Theme} from '@mui/material'
+import {Button, ButtonGroup, IconButton, Theme} from '@mui/material'
 import {ReactNode, useCallback} from 'react'
 
 import {SxProps} from '../../utils/types'
@@ -44,6 +44,7 @@ const options: {mode: ColorMode; label: string; icon: ReactNode}[] = [
 ]
 
 export type ThemeSelectorProps = {
+  variant?: 'icon' | 'buttons'
   size?: 'small' | 'medium' | 'large'
 } & SxProps
 
@@ -52,7 +53,11 @@ export type ThemeSelectorProps = {
  * it applies to signed out users as well and is shared by every instance of
  * this component.
  */
-export function ThemeSelector({size, sx = {}}: ThemeSelectorProps) {
+export function ThemeSelector({
+  variant = 'buttons',
+  size,
+  sx = {},
+}: ThemeSelectorProps) {
   const [storedMode, setStoredMode, resetStoredMode] =
     useLocalStorage<string>('appearance.theme')
   // Anything else in storage, including a missing value, means "follow the
@@ -71,24 +76,40 @@ export function ThemeSelector({size, sx = {}}: ThemeSelectorProps) {
     [resetStoredMode, setStoredMode],
   )
 
+  if (variant === 'buttons') {
+    return (
+      <ButtonGroup
+        variant='outlined'
+        size={size}
+        aria-label='Theme'
+        sx={[optionGroupSx, ...(Array.isArray(sx) ? sx : [sx])]}
+      >
+        {options.map((option) => (
+          <Button
+            key={option.mode}
+            startIcon={option.icon}
+            aria-pressed={mode === option.mode}
+            onClick={() => handleClick(option.mode)}
+          >
+            {option.label}
+          </Button>
+        ))}
+      </ButtonGroup>
+    )
+  }
+
+  const index = options.findIndex((option) => option?.mode === mode)
+  const selectedOption = options[index]
+  const nextOption = options[(index + 1) % 3]
   return (
-    <ButtonGroup
-      variant='outlined'
-      size={size}
-      aria-label='Theme'
-      sx={[optionGroupSx, ...(Array.isArray(sx) ? sx : [sx])]}
+    <IconButton
+      key={selectedOption.mode}
+      startIcon={selectedOption.icon}
+      aria-pressed={mode === selectedOption.mode}
+      onClick={() => handleClick(nextOption.mode)}
     >
-      {options.map((option) => (
-        <Button
-          key={option.mode}
-          startIcon={option.icon}
-          aria-pressed={mode === option.mode}
-          onClick={() => handleClick(option.mode)}
-        >
-          {option.label}
-        </Button>
-      ))}
-    </ButtonGroup>
+      {selectedOption.icon}
+    </IconButton>
   )
 }
 

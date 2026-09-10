@@ -12,7 +12,10 @@ export type BreadcrumbItem = {
 }
 
 export type BreadcrumbFn = (params: {
-  isSmallScreen: boolean
+  /** Whether the home crumb should stand in for the app logo, because
+   *  `MainMenu` - which normally shows it - is hidden. See the note on
+   *  `resolveBreadcrumbs`. */
+  showLogo: boolean
   params: Record<string, string>
 }) => BreadcrumbItem | BreadcrumbItem[] | null
 
@@ -37,11 +40,17 @@ export function registerBreadcrumb(pattern: string, fn: BreadcrumbFn) {
  * Special handling for archive paths: archive paths like /archive/run/0/calculation
  * use parseSectionPath to only create breadcrumbs for visitable paths (e.g., archive,
  * archive/run/0, archive/run/0/calculation) rather than each URL segment.
+ *
+ * `showLogo` is deliberately viewport-derived, unlike the crumb *count*, which
+ * `Breadcrumbs` derives from the width its container actually has. It answers
+ * "is the app logo already on screen?", which only `MainMenu`'s visibility
+ * decides - and hiding that menu makes the breadcrumb container *wider*, so no
+ * container-width threshold could stand in for it without inverting the swap.
  */
 export function resolveBreadcrumbs(
   pathname: string,
   params: Record<string, string>,
-  isSmallScreen: boolean,
+  showLogo: boolean,
 ): BreadcrumbItem[] {
   const segments = pathname.split('/').filter(Boolean)
   const breadcrumbs: BreadcrumbItem[] = []
@@ -49,7 +58,7 @@ export function resolveBreadcrumbs(
   // Always add home
   const homeFn = breadcrumbRegistry['/']
   if (homeFn) {
-    const result = homeFn({isSmallScreen, params})
+    const result = homeFn({showLogo, params})
     if (result) {
       breadcrumbs.push(...(Array.isArray(result) ? result : [result]))
     }
@@ -88,7 +97,7 @@ export function resolveBreadcrumbs(
     if (segments[i] === 'schemas' && i < segments.length - 1) {
       const schemasFn = breadcrumbRegistry['/schemas']
       if (schemasFn) {
-        const result = schemasFn({isSmallScreen, params})
+        const result = schemasFn({showLogo, params})
         if (result) {
           breadcrumbs.push(...(Array.isArray(result) ? result : [result]))
         }
@@ -121,7 +130,7 @@ export function resolveBreadcrumbs(
 
     if (resolved) {
       const result = resolved.fn({
-        isSmallScreen,
+        showLogo,
         params: {...params, ...resolved.pathParams},
       })
       if (result) {
@@ -185,11 +194,11 @@ function resolveRegistry(path: string):
 }
 
 // Register breadcrumbs for logical hierarchy
-registerBreadcrumb('/', ({isSmallScreen}) => ({
+registerBreadcrumb('/', ({showLogo}) => ({
   path: '/',
   label: (
     <IconButton size='small' color='primary'>
-      {isSmallScreen ? <Logo size={24} /> : <HomeIcon sx={{fontSize: '1em'}} />}
+      {showLogo ? <Logo size={24} /> : <HomeIcon sx={{fontSize: '1em'}} />}
     </IconButton>
   ),
 }))

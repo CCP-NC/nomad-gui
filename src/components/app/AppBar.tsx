@@ -129,7 +129,7 @@ export default function AppBar() {
           <Box sx={{flexGrow: 1, minWidth: 0}}>
             <Breadcrumbs />
           </Box>
-          {!isAuthenticated && <ThemeSelector size='small' />}
+          {!isAuthenticated && <ThemeSelector variant='icon' size='small' />}
           <span data-tour-id='notifications'>
             <NotificationsMenu />
           </span>

@@ -2,6 +2,8 @@ import {Box, Tooltip, Typography, TypographyProps} from '@mui/material'
 import {useLayoutEffect, useRef, useState} from 'react'
 import {useResizeDetector} from 'react-resize-detector'
 
+import {useDismissableTooltip} from '../../../hooks/useDismissableTooltip'
+
 export type DisplayStringProps = {
   /**
    * Determines where the ellipsis should be placed. Ignored when ``lines`` is
@@ -103,6 +105,11 @@ export default function DisplayString({
   const showPlaceholder = children === '' || children === undefined
   const tooltipTitle = tooltip || (isOverflowing ? children : '')
 
+  // Rows are often clickable: dismiss the tooltip on the press instead of
+  // waiting for the pointer to leave, so that navigating away cannot strand
+  // the portaled popper on top of the next page.
+  const {tooltipProps, anchorProps} = useDismissableTooltip()
+
   const typographyElement = (
     <Box
       sx={{
@@ -128,11 +135,12 @@ export default function DisplayString({
           {startAdornment}
         </Box>
       )}
-      <Tooltip title={tooltipTitle}>
+      <Tooltip title={tooltipTitle} {...tooltipProps}>
         <Typography
           ref={typographyRef}
           noWrap={!multiline}
           {...typographyProps}
+          {...anchorProps}
           sx={{
             ...(showPlaceholder && {color: 'text.disabled'}),
             ...(endAdornmentPlacement === 'edge'

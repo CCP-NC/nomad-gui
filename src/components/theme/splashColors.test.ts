@@ -47,7 +47,7 @@ function assetColors(mode: 'light' | 'dark') {
   const asset = readAsset(mode)
   const dot = asset.match(/<circle[\s\S]*?fill:(#[0-9a-f]+)/i)?.[1]
   const mark = asset.match(
-    /<path[\s\S]*?d="m 167\.6,398\.5[\s\S]*?fill:(#[0-9a-f]+)/i,
+    /<path[\s\S]*?d="m 414\.92768[\s\S]*?fill:(#[0-9a-f]+)/i,
   )?.[1]
   if (!dot || !mark) {
     throw new Error(`Could not read the brand colors from the ${mode} logo`)
