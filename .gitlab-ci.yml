@@ -6,7 +6,7 @@ image: gitlab-registry.mpcdf.mpg.de/nomad-lab/nomad-fair/ci-runner:latest
 
 default:
   tags:
-    - cloud
+    - mpcdf-shared
   interruptible: true
 
 variables:
@@ -47,9 +47,6 @@ install:
   image: $NODE_IMAGE
   script:
     - npm install
-  cache:
-    paths:
-      - node_modules/
   artifacts:
     expire_in: 1 days
     when: on_success
@@ -165,6 +162,8 @@ unit_tests:
 
 e2e_tests:
   stage: build-and-test
+  tags:
+    - cloud
   image: mcr.microsoft.com/playwright:v1.59.1-noble
   parallel: 2
   services:
