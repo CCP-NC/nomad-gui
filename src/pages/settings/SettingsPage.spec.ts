@@ -113,6 +113,10 @@ test.describe(() => {
     await page.goto('/settings/appearance')
     await testHeading(page, 3, 'Appearance')
   })
+})
+
+test.describe(() => {
+  test.use({storageState: user0.authFile})
 
   // e2e tests for PAT page
   test('No token available when login first time', async ({page}) => {
@@ -144,35 +148,52 @@ test.describe(() => {
       ).toBeVisible()
     }
   })
+})
+
+test.describe(() => {
+  test.use({storageState: user1.authFile})
 
   test('Check create new token form', async ({page}) => {
     await page.goto('/settings/tokens')
 
     await page.getByRole('button', {name: /^Create new token\b/i}).click()
 
+    const createTokenSection = page.locator('.MuiCard-root', {
+      has: page.getByRole('button', {name: /Create token/i}),
+    })
+    await expect(createTokenSection).toBeVisible()
+
     // "token name" is required field (otherwise "create token" button would be disabled)
-    await page.getByLabel(/Token name/i).fill('e2e-token')
+    await createTokenSection.getByLabel(/Token name/i).fill('e2e-token')
 
     // Check visibility of most components
-    await expect(page.getByLabel(/Token name/i)).toBeVisible()
+    await expect(createTokenSection.getByLabel(/Token name/i)).toBeVisible()
     await expect(
-      page
+      createTokenSection
         .locator('label')
         .filter({hasText: /Expiration date/i})
         .first(),
     ).toBeVisible()
-    await expect(page.getByLabel(/Description/i)).toBeVisible()
+    await expect(createTokenSection.getByLabel(/Description/i)).toBeVisible()
 
-    await expect(page.getByRole('heading', {name: /Scopes/i})).toBeVisible()
     await expect(
-      page.getByText('Select the backend scopes granted to this token.'),
+      createTokenSection.getByRole('heading', {name: /Scopes/i}),
     ).toBeVisible()
-    await expect(page.getByPlaceholder('Search scopes')).toBeVisible()
-    await expect(page.getByRole('button', {name: /Read only/i})).toBeVisible()
     await expect(
-      page.getByRole('button', {name: /Unselect all/i}),
+      createTokenSection.getByText(
+        'Select the backend scopes granted to this token.',
+      ),
     ).toBeVisible()
-    await expect(page.getByText(/^uploads$/i)).toBeVisible()
+    await expect(
+      createTokenSection.getByPlaceholder('Search scopes'),
+    ).toBeVisible()
+    await expect(
+      createTokenSection.getByRole('button', {name: /Read only/i}),
+    ).toBeVisible()
+    await expect(
+      createTokenSection.getByRole('button', {name: /Unselect all/i}),
+    ).toBeVisible()
+    await expect(createTokenSection.getByText(/^uploads$/i)).toBeVisible()
 
     // "No expiration" option depends on configured max PAT lifetime
     const patMaxLifetime = await page.evaluate(() => {
@@ -183,7 +204,7 @@ test.describe(() => {
         | undefined
       return auth?.pat_max_lifetime ?? null
     })
-    const noExpirationCheckbox = page.getByRole('checkbox', {
+    const noExpirationCheckbox = createTokenSection.getByRole('checkbox', {
       name: /no expiration/i,
     })
     if (patMaxLifetime == null) {
@@ -200,7 +221,7 @@ test.describe(() => {
 
     // TODO: why is checkbox unstable?
     const scopeCheckbox = (scope: string) =>
-      page
+      createTokenSection
         .getByText(scope, {exact: true})
         .locator(
           'xpath=ancestor::div[1]/preceding-sibling::span[1]//input[@type="checkbox"]',
@@ -208,9 +229,15 @@ test.describe(() => {
         .first()
 
     // Check functionality of "read only" and "unselect all" buttons
-    const readOnlyButton = page.getByRole('button', {name: /Read only/i})
-    const unselectAllButton = page.getByRole('button', {name: /Unselect all/i})
-    const createTokenButton = page.getByRole('button', {name: /Create token/i})
+    const readOnlyButton = createTokenSection.getByRole('button', {
+      name: /Read only/i,
+    })
+    const unselectAllButton = createTokenSection.getByRole('button', {
+      name: /Unselect all/i,
+    })
+    const createTokenButton = createTokenSection.getByRole('button', {
+      name: /Create token/i,
+    })
 
     await readOnlyButton.click()
     await expect(scopeCheckbox('uploads:read')).toBeChecked()
@@ -223,7 +250,7 @@ test.describe(() => {
     await expect(createTokenButton).toBeDisabled()
 
     // Check group selection behavior: clicking "uploads" selects all uploads scopes.
-    await page
+    await createTokenSection
       .getByText(/^uploads$/i)
       .first()
       .click()
@@ -234,19 +261,25 @@ test.describe(() => {
     await expect(scopeCheckbox('uploads:assign_doi')).toBeChecked()
 
     // Check scope-search behavior
-    const searchScopesInput = page.getByPlaceholder('Search scopes')
+    const searchScopesInput =
+      createTokenSection.getByPlaceholder('Search scopes')
 
-    await expect(page.getByText(/^uploads$/i)).toBeVisible()
+    await expect(createTokenSection.getByText(/^uploads$/i)).toBeVisible()
 
     await searchScopesInput.fill('nonexistent')
-    await expect(page.getByText('No scopes match your search.')).toBeVisible()
+    await expect(
+      createTokenSection.getByText('No scopes match your search.'),
+    ).toBeVisible()
 
     await searchScopesInput.fill('uploads')
-    await expect(page.getByText('uploads:read')).toBeVisible()
-    await expect(page.getByText('uploads:write')).toBeVisible()
+    await expect(createTokenSection.getByText('uploads:read')).toBeVisible()
+    await expect(createTokenSection.getByText('uploads:write')).toBeVisible()
+
+    await createTokenSection.getByRole('button', {name: /Cancel/i}).click()
   })
 
   test('Create -> rotate -> revoke PAT flow', async ({page}) => {
+    test.setTimeout(60_000)
     await page.goto('/settings/tokens')
 
     const tokenName = `e2e-pat-${Date.now()}`
@@ -265,69 +298,86 @@ test.describe(() => {
     await page.getByRole('button', {name: /Create token/i}).click()
 
     // Create success dialog
+    const createSuccessDialog = page.getByRole('dialog')
     await expect(
-      page.getByRole('heading', {name: 'Personal access token created'}),
+      createSuccessDialog.getByRole('heading', {
+        name: 'Personal access token created',
+      }),
     ).toBeVisible()
     await expect(
-      page.getByText(
+      createSuccessDialog.getByText(
         'This token is only shown once. Copy it now before closing this dialog.',
       ),
     ).toBeVisible()
-    await expect(page.getByText(/^nomad_pat_/i)).toBeVisible()
-    await expect(page.getByRole('button', {name: /Copy token/i})).toBeVisible()
-    await page.getByRole('button', {name: /^Close$/i}).click()
+    await expect(createSuccessDialog.getByText(/^nomad_pat_/i)).toBeVisible()
+    await expect(
+      createSuccessDialog.getByRole('button', {name: /Copy token/i}),
+    ).toBeVisible()
+    await createSuccessDialog.getByRole('button', {name: /^Close$/i}).click()
 
     // Ensure just created PAT is shown in table
     await searchInput.fill(tokenName)
+    await expect(page).toHaveURL(new RegExp(`search=${tokenName}`))
     const tokenRow = page.locator('tr', {hasText: tokenName}).first()
     await expect(tokenRow).toBeVisible()
 
     // Rotate PAT
     const rotateButton = tokenRow.getByRole('button', {name: 'Rotate token'})
     await rotateButton.click()
+    const rotateDialog = page.getByRole('dialog')
     await expect(
-      page.getByRole('heading', {
+      rotateDialog.getByRole('heading', {
         name: new RegExp(`Rotate the token '${tokenName}'\\?`),
       }),
     ).toBeVisible()
     await expect(
-      page.getByText(
+      rotateDialog.getByText(
         'Rotating revokes the current token and replaces it with a new one',
       ),
     ).toBeVisible()
-    await expect(page.getByText('This action cannot be undone')).toBeVisible()
-    await page.getByRole('button', {name: /^Rotate$/i}).click()
+    await expect(
+      rotateDialog.getByText('This action cannot be undone'),
+    ).toBeVisible()
+    await rotateDialog.getByRole('button', {name: /^Rotate$/i}).click()
 
     // Rotate success dialog
+    const rotateSuccessDialog = page.getByRole('dialog')
     await expect(
-      page.getByRole('heading', {name: 'Personal access token rotated'}),
+      rotateSuccessDialog.getByRole('heading', {
+        name: 'Personal access token rotated',
+      }),
     ).toBeVisible()
     await expect(
-      page.getByText(
+      rotateSuccessDialog.getByText(
         'This token is only shown once. Copy it now before closing this dialog.',
       ),
     ).toBeVisible()
-    await page.getByRole('button', {name: /^Close$/i}).click()
+    await rotateSuccessDialog.getByRole('button', {name: /^Close$/i}).click()
 
     // Revoke PAT dialog
     await searchInput.fill(tokenName)
+    await expect(page).toHaveURL(new RegExp(`search=${tokenName}`))
     const tokenRowAfterRotate = page.locator('tr', {hasText: tokenName}).first()
     await expect(tokenRowAfterRotate).toBeVisible()
     const revokeButton = tokenRowAfterRotate.getByRole('button', {
       name: 'Revoke token',
     })
     await revokeButton.click()
+    const revokeDialog = page.getByRole('dialog')
     await expect(
-      page.getByRole('heading', {
+      revokeDialog.getByRole('heading', {
         name: new RegExp(`Revoke the token '${tokenName}'\\?`),
       }),
     ).toBeVisible()
-    await expect(page.getByText('This action cannot be undone')).toBeVisible()
-    await page.getByRole('button', {name: /^Revoke$/i}).click()
+    await expect(
+      revokeDialog.getByText('This action cannot be undone'),
+    ).toBeVisible()
+    await revokeDialog.getByRole('button', {name: /^Revoke$/i}).click()
 
     // Verify both token appears as "revoked"
     await page.getByRole('button', {name: /^Revoked\b/i}).click()
     await searchInput.fill(tokenName)
+    await expect(page).toHaveURL(new RegExp(`search=${tokenName}`))
     const revokedRow = page.locator('tr', {hasText: tokenName}).first()
     await expect(revokedRow).toBeVisible()
     await expect(revokedRow.getByText('Revoked')).toBeVisible()

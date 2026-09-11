@@ -165,7 +165,7 @@ e2e_tests:
   tags:
     - cloud
   image: mcr.microsoft.com/playwright:v1.59.1-noble
-  parallel: 2
+  parallel: 1
   services:
     - name: gitlab-registry.mpcdf.mpg.de/nomad-lab/nomad-test-keycloak:v1.1
       alias: keycloak
