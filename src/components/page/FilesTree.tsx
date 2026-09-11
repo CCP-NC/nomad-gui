@@ -47,13 +47,8 @@ const TreeItemLabel = forwardRef<
   'use no memo'
 
   const {href, m_is, label, id, chip, emphasized} = item
-  const {
-    mode,
-    setSelectedFile,
-    setSelectedFolder,
-    path,
-    showIcons,
-  } = useFilesTree()
+  const {mode, setSelectedFile, setSelectedFolder, path, showIcons} =
+    useFilesTree()
   const icon = !(showIcons ?? true) ? null : m_is == 'File' ? (
     <FileIcon sx={{fontSize: 16}} />
   ) : (
@@ -322,6 +317,11 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
                   pagination={item.pagination}
                   items={item.children?.length || 0}
                   loadPage={loadChildrenDataIntoTheTreeIfNeeded}
+                  sx={{
+                    position: 'sticky',
+                    left: 0,
+                    width: 'fit-content',
+                  }}
                 />
               )}
           </>
@@ -362,92 +362,97 @@ const FilesTreeContent = ({
     mode,
   } = useFilesTree()
   return (
+    <Box
+      sx={{
+        width: width,
+        minWidth: width,
+        maxWidth: width,
+        minHeight: 0,
+        overflowY: 'auto',
+        transition: 'width 0.3s ease, min-width 0.3s ease',
+        height: '100%',
+      }}
+    >
+      {!hideHeader && (
+        <Box
+          sx={{
+            borderBottom: 1,
+            borderColor: 'divider',
+            px: 2,
+            py: 1,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            position: 'sticky',
+            top: 0,
+            backgroundColor: 'background.default',
+            zIndex: 1,
+          }}
+        >
+          <Typography variant='h4'>{title}</Typography>
+          {collapsible && (
+            <Tooltip
+              title={isTreeOpen ? 'Collapse file tree' : 'Expand file tree'}
+            >
+              <IconButton onClick={() => setIsTreeOpen((prev) => !prev)}>
+                <FileTreeIcon />
+              </IconButton>
+            </Tooltip>
+          )}
+        </Box>
+      )}
       <Box
         sx={{
           width: width,
-          minWidth: width,
           maxWidth: width,
+          overflowX: 'auto',
           minHeight: 0,
           overflowY: 'auto',
-          transition: 'width 0.3s ease, min-width 0.3s ease',
-          height: '100%',
+          paddingBottom: 0,
         }}
       >
-        {!hideHeader && (
-          <Box
-            sx={{
-              borderBottom: 1,
-              borderColor: 'divider',
-              px: 2,
-              py: 1,
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              position: 'sticky',
-              top: 0,
-              backgroundColor: 'background.default',
-              zIndex: 1,
-            }}
-          >
-            <Typography variant='h4'>{title}</Typography>
-            {collapsible && (
-              <Tooltip
-                title={isTreeOpen ? 'Collapse file tree' : 'Expand file tree'}
-              >
-                <IconButton onClick={() => setIsTreeOpen((prev) => !prev)}>
-                  <FileTreeIcon />
-                </IconButton>
-              </Tooltip>
-            )}
-          </Box>
-        )}
         <Box
           sx={{
-            width: width,
-            maxWidth: width,
-            overflowX: 'auto',
-            minHeight: 0,
-            overflowY: 'auto',
-            paddingBottom: 0,
+            width:
+              mode === 'single-folder-select' || mode === 'single-file-select'
+                ? '100%'
+                : 'fit-content',
+            maxWidth:
+              mode === 'single-folder-select' || mode === 'single-file-select'
+                ? '100%'
+                : 'fit-content',
+            minWidth: width,
+            marginTop: 1,
+            display: !collapsible || isTreeOpen ? undefined : 'none',
           }}
         >
-          <Box
-            sx={{
-              width:
-                mode === 'single-folder-select' || mode === 'single-file-select'
-                  ? '100%'
-                  : 'fit-content',
-              maxWidth:
-                mode === 'single-folder-select' || mode === 'single-file-select'
-                  ? '100%'
-                  : 'fit-content',
-              minWidth: width,
-              marginTop: 1,
-              display: !collapsible || isTreeOpen ? undefined : 'none',
+          <RichTreeView
+            items={items}
+            slots={{
+              item: CustomTreeItem2,
             }}
-          >
-            <RichTreeView
-              items={items}
-              slots={{
-                item: CustomTreeItem2,
-              }}
-              expandedItems={expandedItems}
-              selectedItems={selectedItem}
-              itemChildrenIndentation={mode === 'navigation' ? 0 : 23}
-            />
-            {rootPagination &&
-              rootPagination.total > (rootPagination.page_size || 0) && (
-                <Pagination
-                  items={items.length}
-                  nestedLevel={0}
-                  pagination={rootPagination as PaginationType}
-                  loadPage={(page) => loadFolderChildren('', page)}
-                  baseTestId='root'
-                />
-              )}
-          </Box>
+            expandedItems={expandedItems}
+            selectedItems={selectedItem}
+            itemChildrenIndentation={mode === 'navigation' ? 0 : 23}
+          />
+          {rootPagination &&
+            rootPagination.total > (rootPagination.page_size || 0) && (
+              <Pagination
+                items={items.length}
+                nestedLevel={0}
+                pagination={rootPagination as PaginationType}
+                loadPage={(page) => loadFolderChildren('', page)}
+                baseTestId='root'
+                sx={{
+                  position: 'sticky',
+                  left: 0,
+                  width: 'fit-content',
+                }}
+              />
+            )}
         </Box>
       </Box>
+    </Box>
   )
 }
 

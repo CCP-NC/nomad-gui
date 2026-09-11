@@ -1,5 +1,5 @@
 import {IconButton} from '@mui/material'
-import {Box} from '@mui/system'
+import {Box, SxProps, Theme} from '@mui/system'
 
 import {
   FirstPageIcon,
@@ -20,6 +20,9 @@ interface PaginationProps {
   loadPage: ((page: number) => Promise<void>) | ((page: number) => void)
   items: number
   baseTestId: string
+  /** Extra styles merged onto the root container, e.g. to keep it visible
+   * within a horizontally scrollable ancestor. */
+  sx?: SxProps<Theme>
 }
 
 const LEVEL_SCALES: Record<number, number> = {
@@ -41,6 +44,7 @@ const Pagination = ({
   items,
   loadPage,
   baseTestId,
+  sx,
 }: PaginationProps) => {
   const clampedLevel = Math.min(3, Math.max(0, nestedLevel))
   const scale = LEVEL_SCALES[clampedLevel]
@@ -59,6 +63,7 @@ const Pagination = ({
         justifyContent: 'center',
         marginBottom: `${3 * scale}px`,
         gap: `${6 * scale}px`,
+        ...sx,
       }}
       data-testid={`pagination-${baseTestId}-container`}
     >

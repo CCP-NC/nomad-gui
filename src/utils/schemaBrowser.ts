@@ -1,3 +1,4 @@
+import type {PaginationType} from '../components/page/CustomPagination'
 import type {FileTreeItem} from '../components/page/FilesTreeContext'
 import {
   Metainfo,
@@ -642,6 +643,34 @@ export function getExpandedIdsForPath(path: string | undefined): string[] {
 
 export function encodeSchemaPath(parts: string[]): string {
   return encodeSegments(parts)
+}
+
+export function getTreePage(
+  items: FileTreeItem[],
+  id: string | undefined,
+  pageSize: number,
+): number {
+  if (!id) return 1
+  const index = items.findIndex((item) => item.id === id)
+  return index === -1 ? 1 : Math.floor(index / pageSize) + 1
+}
+
+export function paginateTreeItems(
+  items: FileTreeItem[],
+  page: number,
+  pageSize: number,
+): {pageItems: FileTreeItem[]; pagination: PaginationType} {
+  const clampedPage = Math.max(page, 1)
+  const start = (clampedPage - 1) * pageSize
+  return {
+    pageItems: items.slice(start, start + pageSize),
+    pagination: {
+      page: clampedPage,
+      page_size: pageSize,
+      total: items.length,
+      order: 'asc',
+    },
+  }
 }
 
 /** Path one level up, or null at a package root. */

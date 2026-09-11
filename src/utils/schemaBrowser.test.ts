@@ -9,6 +9,7 @@ import {
   sectionMDef,
   subSectionMDef,
 } from './metainfo'
+import {FileTreeItem} from '../components/page/FilesTreeContext'
 import {
   buildRootTreeItems,
   buildSearchIndex,
@@ -19,10 +20,16 @@ import {
   getParentSchemaPath,
   getPathForDefinition,
   getSchemaPathRoot,
+  getTreePage,
+  paginateTreeItems,
   resolveDefinitionPath,
   syncExpandedIdsForPath,
 } from './schemaBrowser'
 import {JSONObject} from './types'
+
+function makeItem(id: string): FileTreeItem {
+  return {id, label: id, m_is: 'File', href: ''}
+}
 
 function makeSection(
   name: string,
@@ -265,6 +272,68 @@ describe('schemaBrowser', () => {
         'runschema',
       ),
     ).toEqual(['nomad'])
+  })
+
+  describe('getTreePage', () => {
+    const items = Array.from({length: 45}, (_, i) => makeItem(`item${i}`))
+
+    it('returns page 1 when id is missing', () => {
+      expect(getTreePage(items, undefined, 20)).toBe(1)
+    })
+
+    it('returns page 1 when id is not found', () => {
+      expect(getTreePage(items, 'missing', 20)).toBe(1)
+    })
+
+    it('returns the page containing the first item', () => {
+      expect(getTreePage(items, 'item0', 20)).toBe(1)
+    })
+
+    it('returns the page containing the last item of a page', () => {
+      expect(getTreePage(items, 'item19', 20)).toBe(1)
+    })
+
+    it('returns the next page for the first item after a boundary', () => {
+      expect(getTreePage(items, 'item20', 20)).toBe(2)
+    })
+
+    it('returns the last page for the trailing item', () => {
+      expect(getTreePage(items, 'item44', 20)).toBe(3)
+    })
+  })
+
+  describe('paginateTreeItems', () => {
+    const items = Array.from({length: 45}, (_, i) => makeItem(`item${i}`))
+
+    it('windows the first page and reports pagination metadata', () => {
+      const {pageItems, pagination} = paginateTreeItems(items, 1, 20)
+      expect(pageItems.map((i) => i.id)).toEqual(items.slice(0, 20).map((i) => i.id))
+      expect(pagination).toEqual({page: 1, page_size: 20, total: 45, order: 'asc'})
+    })
+
+    it('windows a middle page', () => {
+      const {pageItems, pagination} = paginateTreeItems(items, 2, 20)
+      expect(pageItems.map((i) => i.id)).toEqual(items.slice(20, 40).map((i) => i.id))
+      expect(pagination.page).toBe(2)
+    })
+
+    it('windows a trailing partial page', () => {
+      const {pageItems, pagination} = paginateTreeItems(items, 3, 20)
+      expect(pageItems.map((i) => i.id)).toEqual(items.slice(40, 45).map((i) => i.id))
+      expect(pagination.total).toBe(45)
+    })
+
+    it('clamps a page below 1 to page 1', () => {
+      const {pageItems, pagination} = paginateTreeItems(items, 0, 20)
+      expect(pagination.page).toBe(1)
+      expect(pageItems.map((i) => i.id)).toEqual(items.slice(0, 20).map((i) => i.id))
+    })
+
+    it('handles an empty items array', () => {
+      const {pageItems, pagination} = paginateTreeItems([], 1, 20)
+      expect(pageItems).toEqual([])
+      expect(pagination).toEqual({page: 1, page_size: 20, total: 0, order: 'asc'})
+    })
   })
 
   it('refreshes cached tree data when global metainfo changes', () => {

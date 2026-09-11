@@ -21,6 +21,10 @@ import {
   buildRootTreeItems,
   buildTreeChildren,
   getExpandedIdsForPath,
+  getSchemaPathRoot,
+  getTreePage,
+  paginateTreeItems,
+  resolveDefinitionPath,
   syncExpandedIdsForPath,
 } from '../../utils/schemaBrowser'
 
@@ -31,69 +35,30 @@ type TreeContextValue = NonNullable<
 const MIN_TREE_WIDTH = 200
 const MAX_TREE_WIDTH = 480
 
-/**
- * Carry already loaded subtrees over to a rebuilt children list, which comes
- * from the cache without them.
- */
-function mergeLoadedChildren(
-  previous: FileTreeItem[] | undefined,
-  next: FileTreeItem[],
-): FileTreeItem[] {
-  if (!previous?.length) return next
-  const loaded = new Map<string, FileTreeItem[]>()
-  for (const node of previous) {
-    if (node.children) loaded.set(node.id, node.children)
-  }
-  if (loaded.size === 0) return next
+const DEFAULT_PAGE_SIZE = 20
 
-  let changed = false
-  const merged = next.map((node) => {
-    const children = loaded.get(node.id)
-    if (!children || node.children) return node
-    changed = true
+// Rebuilds from folderPages each call rather than patching a stored tree.
+function attachLoadedChildren(
+  nodes: FileTreeItem[],
+  folderPages: Map<string, number>,
+  source: string | undefined,
+): FileTreeItem[] {
+  return nodes.map((node) => {
+    const page = folderPages.get(node.id)
+    if (page === undefined) return node
+    const fullChildren = buildTreeChildren(node.id, globalMetainfo, source)
+    const {pageItems, pagination} = paginateTreeItems(
+      fullChildren,
+      page,
+      DEFAULT_PAGE_SIZE,
+    )
     return {
       ...node,
-      children,
-      isEmpty: children.length === 0,
+      children: attachLoadedChildren(pageItems, folderPages, source),
+      isEmpty: pageItems.length === 0,
+      pagination,
     }
   })
-  return changed ? merged : next
-}
-
-function withChildren(
-  nodes: FileTreeItem[],
-  targetId: string,
-  children: FileTreeItem[],
-): FileTreeItem[] {
-  let changed = false
-  const next = nodes.map((node) => {
-    if (node.id === targetId) {
-      const nextChildren = mergeLoadedChildren(node.children, children)
-      const isEmpty = nextChildren.length === 0
-      if (node.children === nextChildren && node.isEmpty === isEmpty) {
-        return node
-      }
-      changed = true
-      return {
-        ...node,
-        children: nextChildren,
-        isEmpty,
-      }
-    }
-    if (node.children) {
-      const nextChildren = withChildren(node.children, targetId, children)
-      if (nextChildren === node.children) {
-        return node
-      }
-      changed = true
-      return {
-        ...node,
-        children: nextChildren,
-      }
-    }
-    return node
-  })
-  return changed ? next : nodes
 }
 
 export type SchemaTreeProps = {
@@ -107,8 +72,24 @@ export type SchemaTreeProps = {
  * with a Schemas header and a horizontally resizable sidebar.
  */
 export function SchemaTree({path = '', source = 'all'}: SchemaTreeProps) {
-  const [items, setItems] = useState<FileTreeItem[]>(() =>
-    buildRootTreeItems(globalMetainfo, source),
+  // Pagination is client-side windowing, since all metainfo is already local.
+  const allRootItems = useMemo(
+    () => buildRootTreeItems(globalMetainfo, source),
+    [source],
+  )
+  const [rootPage, setRootPage] = useState(() =>
+    getTreePage(allRootItems, getSchemaPathRoot(path), DEFAULT_PAGE_SIZE),
+  )
+  const rootWindow = useMemo(
+    () => paginateTreeItems(allRootItems, rootPage, DEFAULT_PAGE_SIZE),
+    [allRootItems, rootPage],
+  )
+  const [folderPages, setFolderPages] = useState<Map<string, number>>(
+    () => new Map(),
+  )
+  const items = useMemo(
+    () => attachLoadedChildren(rootWindow.pageItems, folderPages, source),
+    [rootWindow, folderPages, source],
   )
   const [expandedItems, setExpandedItems] = useState<string[]>(() =>
     getExpandedIdsForPath(path),
@@ -134,29 +115,61 @@ export function SchemaTree({path = '', source = 'all'}: SchemaTreeProps) {
     })
   }, [path])
 
-  // Prefetch children along the selected path so the tree can expand.
+  // Point rootPage and each ancestor's folderPages entry at the selected path.
   useEffect(() => {
+    const pathRoot = getSchemaPathRoot(path)
     const ancestors = getExpandedIdsForPath(path)
-    if (ancestors.length === 0) return
 
     startTransition(() => {
-      setItems((previous) => {
-        let next = previous
-        for (const id of ancestors) {
-          const children = buildTreeChildren(id, globalMetainfo, source)
-          next = withChildren(next, id, children)
-        }
-        return next
+      if (pathRoot) {
+        const targetPage = getTreePage(allRootItems, pathRoot, DEFAULT_PAGE_SIZE)
+        setRootPage((previous) =>
+          previous === targetPage ? previous : targetPage,
+        )
+      }
+
+      if (ancestors.length === 0) return
+
+      // Quantities aren't tree nodes; target their owning section instead.
+      const leafTarget = resolveDefinitionPath(
+        path,
+        globalMetainfo,
+      )?.path.replace(/\/q\/[^/]+$/, '')
+      const chainTargets = [...ancestors.slice(1), leafTarget]
+
+      setFolderPages((previous) => {
+        let changed = false
+        const next = new Map(previous)
+        ancestors.forEach((id, index) => {
+          const fullChildren = buildTreeChildren(id, globalMetainfo, source)
+          const page = getTreePage(
+            fullChildren,
+            chainTargets[index],
+            DEFAULT_PAGE_SIZE,
+          )
+          if (next.get(id) !== page) {
+            next.set(id, page)
+            changed = true
+          }
+        })
+        return changed ? next : previous
       })
     })
-  }, [path, source])
+  }, [path, source, allRootItems])
 
   const loadFolderChildren = useCallback(
-    async (folderPath: string) => {
-      const children = buildTreeChildren(folderPath, globalMetainfo, source)
-      setItems((previous) => withChildren(previous, folderPath, children))
+    async (folderPath: string, page: number = 1) => {
+      if (folderPath === '') {
+        setRootPage(Math.max(page, 1))
+        return
+      }
+      setFolderPages((previous) => {
+        const next = new Map(previous)
+        next.set(folderPath, Math.max(page, 1))
+        return next
+      })
     },
-    [source],
+    [],
   )
 
   // Schema links already expose the active route through TanStack Router. Keep
@@ -172,9 +185,14 @@ export function SchemaTree({path = '', source = 'all'}: SchemaTreeProps) {
         setExpandedItems,
         loadFolderChildren,
         selectedItem,
-        rootPagination: undefined,
+        rootPagination: {
+          page: rootWindow.pagination.page,
+          page_size: rootWindow.pagination.page_size,
+          total: rootWindow.pagination.total,
+        },
         reloadFilesTree: async () => {
-          setItems(buildRootTreeItems(globalMetainfo, source))
+          setRootPage(1)
+          setFolderPages(new Map())
         },
         isTreeOpen,
         setIsTreeOpen,
@@ -196,6 +214,8 @@ export function SchemaTree({path = '', source = 'all'}: SchemaTreeProps) {
       loadFolderChildren,
       selectedItem,
       source,
+      rootWindow,
+      allRootItems,
       isTreeOpen,
       isDrawerMode,
       isMobileSmall,
