@@ -55,12 +55,21 @@ export default function PublishProjectCard({
         setOpenConfirmDialog(false)
         setOpenEmbargoConfirmDialog(false)
         onPublishComplete(null)
-      } else if (project.process_status === 'FAILURE' || project.process_status === 'FAILED') {
+      } else if (
+        project.process_status === 'FAILURE' ||
+        project.process_status === 'FAILED'
+      ) {
         setIsProcessing(false)
         setProcessingError(project.last_status_message || 'Workflow failed.')
       }
     }
-  }, [project.process_status, project.published, isProcessing, onPublishComplete, project.last_status_message])
+  }, [
+    project.process_status,
+    project.published,
+    isProcessing,
+    onPublishComplete,
+    project.last_status_message,
+  ])
 
   const handlePublish = async () => {
     setIsProcessing(true)
@@ -70,7 +79,9 @@ export default function PublishProjectCard({
       {
         onError: (error) => {
           setIsProcessing(false)
-          setProcessingError((error as Error)?.message || 'An error occurred during publishing.')
+          setProcessingError(
+            (error as Error)?.message || 'An error occurred during publishing.',
+          )
         },
       },
     )
@@ -84,7 +95,10 @@ export default function PublishProjectCard({
       {
         onError: (error) => {
           setIsProcessing(false)
-          setProcessingError((error as Error)?.message || 'An error occurred while lifting the embargo.')
+          setProcessingError(
+            (error as Error)?.message ||
+              'An error occurred while lifting the embargo.',
+          )
         },
       },
     )
@@ -111,15 +125,12 @@ export default function PublishProjectCard({
             )
           ) : (
             <Stack gap={2}>
-              <Alert severity='error'>
-                Publishing is <strong>permanent</strong>. Files and entries
-                become read-only and{' '}
-                <strong>cannot be edited or deleted</strong>.
-              </Alert>
               <Typography>
                 Your project will move from your private staging area into the
-                public NOMAD repository. You may optionally set an embargo
-                period to keep files hidden while metadata stays visible.
+                public NOMAD repository. Files and entries become permanently
+                read-only and cannot be edited or deleted. You may optionally
+                set an embargo period to keep files hidden while metadata stays
+                visible.
               </Typography>
               <Box>
                 <EmbargoSelect
@@ -172,11 +183,17 @@ export default function PublishProjectCard({
           <Dialog
             open={openEmbargoConfirmDialog}
             aria-describedby='alert-dialog-description'
-            onClose={isProcessing ? undefined : () => setOpenEmbargoConfirmDialog(false)}
+            onClose={
+              isProcessing
+                ? undefined
+                : () => setOpenEmbargoConfirmDialog(false)
+            }
           >
             <DialogContent>
               <DialogContentText id='alert-dialog-description'>
-                {isProcessing ? 'Lifting embargo in progress... Please wait.' : 'You are about to lift the embargo. The data will be publicly accessible.'}
+                {isProcessing
+                  ? 'Lifting embargo in progress... Please wait.'
+                  : 'You are about to lift the embargo. The data will be publicly accessible.'}
               </DialogContentText>
               {isProcessing && (
                 <Box display='flex' justifyContent='center' sx={{mt: 2}}>
@@ -215,7 +232,9 @@ export default function PublishProjectCard({
         <DialogContent>
           <Stack gap={2}>
             <DialogContentText>
-              {isProcessing ? 'Publishing in progress... Please wait.' : 'This action is permanent and cannot be undone.'}
+              {isProcessing
+                ? 'Publishing in progress... Please wait.'
+                : 'This action is permanent and cannot be undone.'}
             </DialogContentText>
             {isProcessing && (
               <Box display='flex' justifyContent='center' sx={{mt: 2}}>
@@ -239,8 +258,18 @@ export default function PublishProjectCard({
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setOpenConfirmDialog(false)} disabled={isProcessing}>Cancel</Button>
-          <Button onClick={handlePublish} color='primary' variant='contained' disabled={isProcessing}>
+          <Button
+            onClick={() => setOpenConfirmDialog(false)}
+            disabled={isProcessing}
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={handlePublish}
+            color='primary'
+            variant='contained'
+            disabled={isProcessing}
+          >
             {buttonLabel}
           </Button>
         </DialogActions>

@@ -1,5 +1,4 @@
-import {Box, Card, CardContent, Stack, TextField} from '@mui/material'
-import React, {useCallback} from 'react'
+import {Card, CardContent, Divider, Stack} from '@mui/material'
 
 import CopyToClipboardAction from '../values/actions/CopyToClipboardAction'
 import Value from '../values/containers/Value'
@@ -23,65 +22,56 @@ export default function ProjectInfo({
   onDescriptionChange,
   description,
 }: ProjectInfoCardProps) {
-  const handleNameChange = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      onProjectNameChange(event.target.value)
-    },
-    [onProjectNameChange],
-  )
-  const handleDescriptionChange = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      onDescriptionChange(event.target.value)
-    },
-    [onDescriptionChange],
-  )
-
   return (
     <Card>
       <CardContent>
-        <Stack gap={2}>
-          <Box>
-            <TextField
+        <Stack
+          direction={{xs: 'column', md: 'row'}}
+          spacing={3}
+          alignItems='stretch'
+          sx={{flexGrow: 1}}
+        >
+          <Stack spacing={2} sx={{flex: 2, minWidth: 0}}>
+            <Value
               label='Project Name'
-              placeholder='Enter your project name'
-              fullWidth
-              variant='outlined'
               value={projectName}
-              onChange={handleNameChange}
-            />
-          </Box>
-
-          <Box>
-            <TextField
-              label='Description'
+              onChange={onProjectNameChange}
+              editable={true}
               fullWidth
-              multiline
-              minRows={5}
-              maxRows={10}
-              value={description || ''}
-              onChange={handleDescriptionChange}
-            />
-          </Box>
-
-          <Box>
-            <Value value={owner} label='Owner'>
+            >
               <Text />
             </Value>
-          </Box>
-
-          <Box>
             <Value
-              value={projectId}
-              label='Project ID'
-              labelActions={
-                <CopyToClipboardAction
-                  tooltipProps={{enterDelay: 0, leaveDelay: 0}}
-                />
-              }
+              label='Description'
+              value={description || ''}
+              onChange={onDescriptionChange}
+              editable={true}
+              fullWidth
             >
-              <Id abbreviated />
+              <Text inputProps={{multiline: true, minRows: 3}} />
             </Value>
-          </Box>
+          </Stack>
+          <Divider
+            orientation='vertical'
+            flexItem
+            sx={{display: {xs: 'none', md: 'block'}}}
+          />
+          <Stack
+            spacing={2}
+            sx={{
+              flex: 1,
+              minWidth: 0,
+              pl: {xs: 0, md: 3},
+            }}
+          >
+            <Value label='Owner' editable={false} value={owner}>
+              <Text />
+            </Value>
+            <Value label='Project ID' editable={false} value={projectId}>
+              <Id abbreviated />
+              <CopyToClipboardAction />
+            </Value>
+          </Stack>
         </Stack>
       </CardContent>
     </Card>

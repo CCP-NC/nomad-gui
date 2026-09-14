@@ -5,7 +5,6 @@ import {Outlet} from '@tanstack/react-router'
 import {getProjectOptions} from '../../../api/queries'
 import useApi from '../../../api/useApi'
 import ErrorMessage from '../../../components/app/ErrorMessage'
-import {GroupIcon, InfoIcon, VisibleIcon} from '../../../components/misc/icons'
 import {PageContent} from '../../../components/page/PageContent'
 import PageTree, {PageTreeItem} from '../../../components/page/PageTree'
 import useAuth from '../../../hooks/useAuth'
@@ -49,26 +48,19 @@ export default function ProjectSettingsPage() {
           <Box
             sx={{
               mt: 1.5,
-              width: {xs: '100%', md: 240},
+              width: {xs: '100%', md: 220},
               flexShrink: 0,
               minWidth: 0,
             }}
           >
             <PageTree defaultExpandedItems={['settings']}>
+              <PageTreeItem itemId='info' href={basePath} label='General' />
               <PageTreeItem
-                icon={<InfoIcon />}
-                itemId='info'
-                href={basePath}
-                label='General'
-              />
-              <PageTreeItem
-                icon={<GroupIcon />}
                 itemId='access'
                 href={accessPath}
                 label='Collaborators'
               />
               <PageTreeItem
-                icon={<VisibleIcon />}
                 itemId='visibility'
                 href={visibilityPath}
                 label='Visibility'

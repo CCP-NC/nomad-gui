@@ -1,4 +1,4 @@
-import {Box, BoxProps, styled} from '@mui/material'
+import {Box, BoxProps, Theme, styled} from '@mui/material'
 import {
   SimpleTreeView,
   TreeItem,
@@ -16,35 +16,50 @@ import {
   useMemo,
 } from 'react'
 
-// Custom styled TreeItem with link support
+// Custom styled TreeItem with link support. Every row is highlighted the same
+// way as a row of the main menu: a rounded rectangle inset from the edges of
+// the tree, with the item of the current page named in bold and in the primary
+// color.
 const StyledTreeItem = styled(TreeItem)(({theme}) => ({
   [`& .${treeItemClasses.content}`]: {
-    borderRadius: theme.shape.borderRadius,
-    padding: theme.spacing(0.5, 1),
-    '&:hover': {
-      backgroundColor: theme.palette.action.hover,
-    },
-    '&.Mui-selected': {
-      backgroundColor: theme.palette.action.selected,
-      '&:hover': {
-        backgroundColor: theme.palette.action.selected,
-      },
-    },
-    '&.Mui-focused': {
+    borderRadius: 8,
+    minHeight: 46,
+    // The highlight is inset from the tree, so the row is no longer as wide as
+    // the tree itself
+    width: 'auto',
+    margin: theme.spacing(0, 1),
+    padding: theme.spacing(0, 0),
+    // Keyboard focus alone does not mark a row: only the current page is
+    // highlighted. The current page keeps its own highlight while focused.
+    '&[data-focused]:not([data-selected])': {
       backgroundColor: 'transparent',
+    },
+    // The state of an item is carried by data attributes rather than by
+    // classes. The highlight itself is the default one of a selected item,
+    // which is already the one a row of the main menu gets.
+    '&[data-selected]': {
+      color: theme.palette.primary.main,
+      [`& .${treeItemClasses.label}`]: {
+        fontWeight: theme.typography.fontWeightBold,
+        // The icons of the label carry their own color, which gives way to the
+        // one of the active row
+        '& *': {
+          color: 'inherit',
+        },
+      },
     },
   },
   [`& .${treeItemClasses.iconContainer}`]: {
     marginRight: theme.spacing(0.5),
   },
   [`& .${treeItemClasses.label}`]: {
-    fontSize: '0.875rem',
-    fontWeight: 500,
+    // Titillium Web does not have the default weight 500
+    fontWeight: theme.typography.fontWeightRegular,
   },
+  // Sub items are indented by the same step as the sub items of the main menu,
+  // without a guide line of their own
   [`& .${treeItemClasses.groupTransition}`]: {
-    marginLeft: theme.spacing(2),
-    paddingLeft: theme.spacing(1),
-    borderLeft: `1px solid ${theme.palette.divider}`,
+    marginLeft: theme.spacing(1.5),
   },
 }))
 
@@ -334,11 +349,13 @@ export default function PageTree({
 
   return (
     <Box
-      sx={{
+      sx={(theme: Theme) => ({
         width,
         bgcolor: 'background.paper',
+        border: `1px solid ${theme.palette.divider}`,
+        borderRadius: theme.spacing(1),
         ...containerProps?.sx,
-      }}
+      })}
       {...containerProps}
     >
       <SimpleTreeView
