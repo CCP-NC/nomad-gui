@@ -1,4 +1,5 @@
 import {useUserStorage} from '../userStorage/useUserStorage'
+import {toProjectProcessUserNotification} from './ProjectProcessNotification'
 import {toOwnershipUserNotification} from './OwnershipNotification'
 import {UserNotification, UserNotifications} from './UserNotifications'
 import {useNotifications} from './useNotifications'
@@ -19,6 +20,11 @@ export function useUserNotifications(): {
       notification.type == 'ownership_transfer'
     ) {
       item = toOwnershipUserNotification(notification)
+    } else if (
+      notification.source == 'user' &&
+      notification.type == 'upload_process'
+    ) {
+      item = toProjectProcessUserNotification(notification)
     }
     return item ? [item] : []
   })

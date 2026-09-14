@@ -105,6 +105,35 @@ describe('useUserNotifications', () => {
     expect(result.current.notifications.items).toEqual([])
   })
 
+  it('includes job success and failure rows and skips malformed rows', async () => {
+    mockStream.mockResolvedValue(
+      streamResponse({
+        notifications: ['success', 'failure', 'invalid'].map((result) => ({
+          id: `job-${result}`,
+          source: 'user',
+          type: 'upload_process',
+          data: {
+            resource_type: 'upload',
+            resource_id: 'upload-1',
+            resource_name: 'Project One',
+            process: '_publish_upload',
+            result,
+          },
+        })),
+      }),
+    )
+    const {result} = renderHook(() => useUserNotifications(), {wrapper})
+    await waitFor(() =>
+      expect(result.current.allNotifications.isLoading).toBe(false),
+    )
+    expect(result.current.notifications.items.map((item) => item.id)).toEqual([
+      'job-success',
+      'job-failure',
+    ])
+    act(() => result.current.markAsSeen('job-success'))
+    expect(mockSetSeen).toHaveBeenCalled()
+  })
+
   it('cancels the old stream when the authenticated API changes', async () => {
     let firstSignal: AbortSignal | undefined
     const firstApi = {
