@@ -326,8 +326,10 @@ export function useAssignProjectDoi() {
     mutationFn: ({projectId}: {projectId: string}) => {
       return api.post(`uploads/${projectId}/action/assign-doi`)
     },
-    onSuccess: (_, {projectId}) => {
-      queryClient.invalidateQueries({
+    // Awaited so that the mutation stays pending until the project reports
+    // the assigned DOI.
+    onSuccess: async (_, {projectId}) => {
+      await queryClient.invalidateQueries({
         queryKey: queryKeys.project.detail(projectId),
       })
     },
