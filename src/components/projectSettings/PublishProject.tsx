@@ -21,7 +21,7 @@ import {
   Typography,
 } from '@mui/material'
 import PropTypes from 'prop-types'
-import React, {useEffect, useState} from 'react'
+import React, {useState} from 'react'
 
 import {useLiftProjectEmbargo, usePublishProject} from '../../api/mutations'
 import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
@@ -31,77 +31,80 @@ import {PublishIcon} from '../misc/icons'
 type PublishProjectCardProps = {
   project: ProjectResponse
   isVisibleForAll: boolean
-  onPublishComplete: (error: string | null) => void
+}
+
+type ProjectMutation = {
+  isPending: boolean
+  isSuccess: boolean
+  error: Error | null
+}
+
+/**
+ * Derives the progress and error state of a mutation that starts a project
+ * process. The mutation only starts the process, so the outcome is read from
+ * the (polled) project data.
+ */
+function getProcessState(
+  mutation: ProjectMutation,
+  project: ProjectResponse,
+  fallbackErrorMessage: string,
+) {
+  const processRunning = !!project.process_running
+  const processFailed =
+    project.process_status === 'FAILURE' || project.process_status === 'FAILED'
+  const isProcessing = mutation.isPending || processRunning
+  let error: string | null = null
+  if (mutation.error) {
+    error = mutation.error.message || fallbackErrorMessage
+  } else if (mutation.isSuccess && !processRunning && processFailed) {
+    error = project.last_status_message || 'Workflow failed.'
+  }
+  return {isProcessing, error}
 }
 
 export default function PublishProjectCard({
   project,
   isVisibleForAll,
-  onPublishComplete,
 }: PublishProjectCardProps) {
-  const {mutate: publishProject} = usePublishProject()
-  const {mutate: liftProjectEmbargo} = useLiftProjectEmbargo()
+  const publish = usePublishProject()
+  const liftEmbargo = useLiftProjectEmbargo()
   const [embargo, setEmbargo] = useState(project.embargo_length ?? 0)
   const [openConfirmDialog, setOpenConfirmDialog] = useState(false)
   const [openEmbargoConfirmDialog, setOpenEmbargoConfirmDialog] =
     useState(false)
-  const [isProcessing, setIsProcessing] = useState(false)
-  const [processingError, setProcessingError] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (isProcessing) {
-      if (project.published || project.process_status === 'SUCCESS') {
-        setIsProcessing(false)
-        setOpenConfirmDialog(false)
-        setOpenEmbargoConfirmDialog(false)
-        onPublishComplete(null)
-      } else if (
-        project.process_status === 'FAILURE' ||
-        project.process_status === 'FAILED'
-      ) {
-        setIsProcessing(false)
-        setProcessingError(project.last_status_message || 'Workflow failed.')
-      }
-    }
-  }, [
-    project.process_status,
-    project.published,
-    isProcessing,
-    onPublishComplete,
-    project.last_status_message,
-  ])
-
-  const handlePublish = async () => {
-    setIsProcessing(true)
-    setProcessingError(null)
-    publishProject(
-      {projectId: project.upload_id!, embargoLength: embargo},
-      {
-        onError: (error) => {
-          setIsProcessing(false)
-          setProcessingError(
-            (error as Error)?.message || 'An error occurred during publishing.',
-          )
-        },
-      },
+  const hasEmbargo =
+    !!project.published &&
+    !!project.with_embargo &&
+    (project.embargo_length ?? 0) > 0
+  const {isProcessing: isPublishing, error: publishError} = getProcessState(
+    publish,
+    project,
+    'An error occurred during publishing.',
+  )
+  const {isProcessing: isLiftingEmbargo, error: liftEmbargoError} =
+    getProcessState(
+      liftEmbargo,
+      project,
+      'An error occurred while lifting the embargo.',
     )
+
+  const handleOpenConfirmDialog = () => {
+    publish.reset()
+    setOpenConfirmDialog(true)
+  }
+
+  const handleOpenEmbargoConfirmDialog = () => {
+    liftEmbargo.reset()
+    setOpenEmbargoConfirmDialog(true)
+  }
+
+  const handlePublish = () => {
+    publish.mutate({projectId: project.upload_id!, embargoLength: embargo})
   }
 
   const handleLiftEmbargo = () => {
-    setIsProcessing(true)
-    setProcessingError(null)
-    liftProjectEmbargo(
-      {projectId: project.upload_id!},
-      {
-        onError: (error) => {
-          setIsProcessing(false)
-          setProcessingError(
-            (error as Error)?.message ||
-              'An error occurred while lifting the embargo.',
-          )
-        },
-      },
-    )
+    liftEmbargo.mutate({projectId: project.upload_id!})
   }
 
   const buttonLabel = embargo > 0 ? 'Publish with embargo' : 'Publish'
@@ -115,13 +118,11 @@ export default function PublishProjectCard({
             project.embargo_length &&
             project.publish_time &&
             project.embargo_length > 0 ? (
-              <Alert severity='info'>
-                {`This project has already been published under embargo for ${project.embargo_length} months starting from ${new Date(project.publish_time).toLocaleDateString()}.`}
-              </Alert>
+              <Typography>
+                {`This project has been published under embargo for ${project.embargo_length} months starting from ${new Date(project.publish_time).toLocaleDateString()}.`}
+              </Typography>
             ) : (
-              <Alert severity='success'>
-                This project has already been published.
-              </Alert>
+              <Typography>This project has been published.</Typography>
             )
           ) : (
             <Stack gap={2}>
@@ -159,62 +160,72 @@ export default function PublishProjectCard({
                   variant='contained'
                   color='primary'
                   startIcon={<PublishIcon />}
-                  onClick={() => setOpenConfirmDialog(true)}
-                  disabled={project.process_running}
+                  onClick={handleOpenConfirmDialog}
+                  disabled={!!project.process_running}
                 >
                   {buttonLabel}
                 </Button>
               </Box>
             </Stack>
           )}
-          {project.published &&
-            project?.with_embargo &&
-            project?.embargo_length &&
-            project.embargo_length > 0 && (
-              <Button
-                onClick={() => setOpenEmbargoConfirmDialog(true)}
-                variant='contained'
-                color='primary'
-                disabled={!!project.process_running}
-              >
-                Lift Embargo
-              </Button>
-            )}
+          {hasEmbargo && (
+            <Button
+              onClick={handleOpenEmbargoConfirmDialog}
+              variant='contained'
+              color='primary'
+              disabled={!!project.process_running}
+              sx={{mt: 1}}
+            >
+              Lift Embargo
+            </Button>
+          )}
           <Dialog
-            open={openEmbargoConfirmDialog}
+            // Closes once the lifted embargo shows up in the project data
+            open={openEmbargoConfirmDialog && hasEmbargo}
             aria-describedby='alert-dialog-description'
             onClose={
-              isProcessing
+              isLiftingEmbargo
                 ? undefined
                 : () => setOpenEmbargoConfirmDialog(false)
             }
           >
+            <DialogTitle>Confirm Lifting Embargo</DialogTitle>
             <DialogContent>
-              <DialogContentText id='alert-dialog-description'>
-                {isProcessing
-                  ? 'Lifting embargo in progress... Please wait.'
-                  : 'You are about to lift the embargo. The data will be publicly accessible.'}
-              </DialogContentText>
-              {isProcessing && (
-                <Box display='flex' justifyContent='center' sx={{mt: 2}}>
-                  <CircularProgress size={30} />
-                </Box>
-              )}
-              {processingError && (
-                <Alert severity='error' sx={{mt: 2}}>
-                  {processingError}
-                </Alert>
-              )}
+              <Stack gap={2}>
+                <DialogContentText id='alert-dialog-description'>
+                  {isLiftingEmbargo
+                    ? 'Lifting embargo in progress... Please wait.'
+                    : 'This action is permanent and cannot be undone.'}
+                </DialogContentText>
+                <WarningListBox
+                  texts={['Project becomes immediately publicly visible']}
+                />
+                {isLiftingEmbargo && (
+                  <Box display='flex' justifyContent='center' sx={{mt: 2}}>
+                    <CircularProgress size={30} />
+                  </Box>
+                )}
+                {liftEmbargoError && (
+                  <Alert severity='error' sx={{mt: 2}}>
+                    {liftEmbargoError}
+                  </Alert>
+                )}
+              </Stack>
             </DialogContent>
             <DialogActions>
               <Button
                 onClick={() => setOpenEmbargoConfirmDialog(false)}
                 autoFocus
-                disabled={isProcessing}
+                disabled={isLiftingEmbargo}
               >
                 Cancel
               </Button>
-              <Button onClick={handleLiftEmbargo} disabled={isProcessing}>
+              <Button
+                onClick={handleLiftEmbargo}
+                disabled={isLiftingEmbargo}
+                color='primary'
+                variant='contained'
+              >
                 Lift Embargo
               </Button>
             </DialogActions>
@@ -223,8 +234,9 @@ export default function PublishProjectCard({
       </Card>
 
       <Dialog
-        open={openConfirmDialog}
-        onClose={isProcessing ? undefined : () => setOpenConfirmDialog(false)}
+        // Closes once the publication shows up in the project data
+        open={openConfirmDialog && !project.published}
+        onClose={isPublishing ? undefined : () => setOpenConfirmDialog(false)}
         maxWidth='sm'
         fullWidth
       >
@@ -232,21 +244,21 @@ export default function PublishProjectCard({
         <DialogContent>
           <Stack gap={2}>
             <DialogContentText>
-              {isProcessing
+              {isPublishing
                 ? 'Publishing in progress... Please wait.'
                 : 'This action is permanent and cannot be undone.'}
             </DialogContentText>
-            {isProcessing && (
+            {isPublishing && (
               <Box display='flex' justifyContent='center' sx={{mt: 2}}>
                 <CircularProgress size={30} />
               </Box>
             )}
-            {processingError && (
+            {publishError && (
               <Alert severity='error' sx={{mt: 2}}>
-                {processingError}
+                {publishError}
               </Alert>
             )}
-            {!isProcessing && (
+            {!isPublishing && (
               <WarningListBox
                 texts={[
                   'Files and entries become immutable',
@@ -260,7 +272,7 @@ export default function PublishProjectCard({
         <DialogActions>
           <Button
             onClick={() => setOpenConfirmDialog(false)}
-            disabled={isProcessing}
+            disabled={isPublishing}
           >
             Cancel
           </Button>
@@ -268,7 +280,7 @@ export default function PublishProjectCard({
             onClick={handlePublish}
             color='primary'
             variant='contained'
-            disabled={isProcessing}
+            disabled={isPublishing}
           >
             {buttonLabel}
           </Button>
@@ -293,7 +305,6 @@ function EmbargoSelect({
         Embargo period
       </InputLabel>
       <Select
-        // sx={{ml: 2}}
         value={embargo}
         onChange={(event) => onChange(event.target.value as number)}
         input={<Input name='embargo' id='embargo-label-placeholder' />}

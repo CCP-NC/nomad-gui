@@ -352,8 +352,10 @@ export function usePublishProject() {
         `uploads/${projectId}/action/publish?embargo_length=${embargoLength}&to_central_nomad=false&wait_for_processing=false`,
       )
     },
-    onSuccess: (_, {projectId}) => {
-      queryClient.invalidateQueries({
+    // Awaited so that the mutation stays pending until the project reports
+    // the started process.
+    onSuccess: async (_, {projectId}) => {
+      await queryClient.invalidateQueries({
         queryKey: queryKeys.project.detail(projectId),
       })
     },
@@ -373,8 +375,10 @@ export function useLiftProjectEmbargo() {
         metadata: {embargo_length: 0},
       })
     },
-    onSuccess: (_, {projectId}) => {
-      queryClient.invalidateQueries({
+    // Awaited so that the mutation stays pending until the project reports
+    // the started process.
+    onSuccess: async (_, {projectId}) => {
+      await queryClient.invalidateQueries({
         queryKey: queryKeys.project.detail(projectId),
       })
     },

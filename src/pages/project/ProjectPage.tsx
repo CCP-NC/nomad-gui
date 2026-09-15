@@ -5,8 +5,8 @@ import {KeyboardEvent, useEffect, useRef, useState} from 'react'
 
 import {useProjectNameEdit} from '../../api/mutations'
 import {
-  getProjectOptions,
   getOwnershipTransferStateOptions,
+  getProjectOptions,
 } from '../../api/queries'
 import {queryKeys} from '../../api/queryKeys'
 import useApi from '../../api/useApi'
@@ -25,7 +25,6 @@ import Page from '../../components/page/Page'
 import {PageActions} from '../../components/page/PageActions'
 import {PageHeader, PageHeaderTitle} from '../../components/page/PageHeader'
 import PageTabs, {PageTab} from '../../components/page/PageTabs'
-import {DoiChip} from '../../components/project/DoiChip'
 import ProjectProcessingActions from '../../components/project/ProjectProcessingActions'
 import {useSnackbar} from '../../components/snackbar/useSnackbar'
 import useRecent from '../../components/userStorage/useUserStorageRecent'
@@ -75,7 +74,6 @@ export default function ProjectPage() {
     warnings,
     complete_time,
     n_entries,
-    doi,
     processing_successful,
     processing_failed,
     main_author,
@@ -281,7 +279,6 @@ export default function ProjectPage() {
 
   const projectStatus = (
     <>
-      {doi && <DoiChip doiId={doi.id!} />}
       <UploadStatus
         published={published}
         with_embargo={with_embargo}

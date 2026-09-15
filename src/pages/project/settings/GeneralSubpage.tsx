@@ -83,12 +83,6 @@ export default function ProjectInfoSubpage() {
     onSave: handleSaveSettings,
   })
 
-  const handlePublishComplete = (error: string | null) => {
-    if (!error) {
-      window.location.reload()
-    }
-  }
-
   return (
     <>
       <PageActions
@@ -126,11 +120,7 @@ export default function ProjectInfoSubpage() {
       />
 
       <PageActions title='Publish' icon={<PublishIcon color='primary' />} />
-      <PublishProjectCard
-        project={data}
-        isVisibleForAll={isVisibleForAll}
-        onPublishComplete={handlePublishComplete}
-      />
+      <PublishProjectCard project={data} isVisibleForAll={isVisibleForAll} />
 
       {config?.datacite?.enabled && (
         <>
