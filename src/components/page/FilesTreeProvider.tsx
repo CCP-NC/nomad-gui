@@ -55,6 +55,10 @@ function convertDirectoryToTreeView(
         m_is: 'Directory',
         href: `${baseUrlsPath}`,
         children: processedNodes,
+        isEmpty: Boolean(
+          (response as DirectoryResponse).m_response &&
+            processedNodes.length === 0,
+        ),
       },
     ]
     return treeWithRoot
@@ -109,6 +113,64 @@ function insertChildrenAtPath(
     return node
   })
 }
+function mergeResolvedDirectory(
+  prevItem: FileTreeItem,
+  nextItem: FileTreeItem,
+): FileTreeItem {
+  const pageChanged =
+    prevItem.pagination &&
+    prevItem.pagination.page !== nextItem.pagination?.page
+  if (pageChanged) {
+    // The full-tree fetch always returns a folder's first page. If it was
+    // paginated locally to a different page, keep what's already loaded
+    // instead of silently swapping the listing back to page 1.
+    return {
+      ...nextItem,
+      children: prevItem.children ?? nextItem.children,
+      pagination: prevItem.pagination,
+      isEmpty: prevItem.isEmpty,
+    }
+  }
+  // Resolved by the fetch - keep merging deeper.
+  return {
+    ...nextItem,
+    children: mergeTreeItems(prevItem.children || [], nextItem.children!),
+    pagination: prevItem.pagination ?? nextItem.pagination,
+  }
+}
+function mergeTreeItem(
+  prevItem: FileTreeItem | undefined,
+  nextItem: FileTreeItem,
+): FileTreeItem {
+  if (!prevItem) {
+    return nextItem
+  }
+  if (nextItem.children && nextItem.children.length > 0) {
+    return mergeResolvedDirectory(prevItem, nextItem)
+  }
+  const nextIsUnresolvedStub = !nextItem.children && !nextItem.isEmpty
+  const prevHasKnownContents = prevItem.children || prevItem.isEmpty
+  if (nextIsUnresolvedStub && prevHasKnownContents) {
+    // Not resolved by this fetch (a sibling stub) - keep what was already
+    // known, including a previously-empty folder.
+    return {
+      ...nextItem,
+      children: prevItem.children,
+      pagination: prevItem.pagination ?? nextItem.pagination,
+      isEmpty: prevItem.isEmpty,
+    }
+  }
+  return nextItem
+}
+function mergeTreeItems(
+  prevItems: FileTreeItem[],
+  nextItems: FileTreeItem[],
+): FileTreeItem[] {
+  const prevById = new Map(prevItems.map((item) => [item.id, item]))
+  return nextItems.map((nextItem) =>
+    mergeTreeItem(prevById.get(nextItem.id), nextItem),
+  )
+}
 function processNode(
   name: string,
   node: NodeType,
@@ -156,6 +218,10 @@ function processNode(
 
   if (children.length > 0) {
     item.children = children
+  } else if ((node as DirectoryResponse).m_response) {
+    // This directory was actually resolved (listed) by the fetch, as
+    // opposed to being a sibling stub whose contents are simply unknown yet.
+    item.isEmpty = true
   }
 
   return [item]
@@ -332,9 +398,22 @@ const FilesTreeProvider = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path])
   useEffect(() => {
-    // Update the items when the data changes, for example after a file is uploaded or deleted
-    setInternalStateFromResponse(data as DirectoryResponse)
-  }, [data, setInternalStateFromResponse])
+    // Merge (not replace): the full-tree fetch only resolves directories on
+    // the current path, so a plain replace would wipe out folders expanded
+    // elsewhere in the tree.
+    setItems((prevItems) =>
+      mergeTreeItems(
+        prevItems,
+        convertDirectoryToTreeView(
+          data as DirectoryResponse,
+          `/projects/${projectId}/files`,
+          '/',
+        ),
+      ),
+    )
+    setRootPagination((data as DirectoryResponse)?.m_response?.pagination)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data])
   return (
     <TreeContext.Provider
       value={{
@@ -345,7 +424,7 @@ const FilesTreeProvider = ({
         // This item will mark which file tree item is visibly selected
         selectedItem:
           mode === 'navigation'
-            ? path
+            ? path || '/'
             : mode == 'single-folder-select'
               ? selectedFolder || ''
               : selectedFile || '',

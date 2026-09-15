@@ -2,11 +2,9 @@ import {ThemeProvider, createTheme} from '@mui/material/styles'
 import {Link} from '@tanstack/react-router'
 import {render, screen, waitFor, within} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import {path} from 'd3'
 import React, {ComponentProps} from 'react'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
-import {renderWithRouter} from '../../utils/test.helper'
 import {lightTheme} from '../theme/themeOptions'
 import {PaginationType} from './CustomPagination'
 import FilesTree from './FilesTree'
@@ -59,6 +57,10 @@ function makeDir(
   }
 }
 
+// A mock async function that resolves immediately, standing in for
+// loadFolderChildren/reloadFilesTree in tests that don't care about timing.
+const asyncNoop = () => vi.fn().mockResolvedValue(undefined)
+
 const defaultPagination: PaginationType = {
   page: 1,
   page_size: 20,
@@ -84,22 +86,15 @@ interface ContextOverrides {
 
 type TreeContextProps = ComponentProps<typeof TreeContext.Provider>['value']
 
-function renderWithContext(overrides: ContextOverrides = {}) {
-  const loadFolderChildren =
-    overrides.loadFolderChildren ?? vi.fn().mockResolvedValue(undefined)
-  const setExpandedItems = overrides.setExpandedItems ?? vi.fn()
-  const reloadFilesTree =
-    overrides.reloadFilesTree ?? vi.fn().mockResolvedValue(undefined)
-  const setSelectedFile = overrides.setSelectedFile ?? vi.fn()
-
-  const contextValue = {
+function buildContextValue(overrides: ContextOverrides = {}): TreeContextProps {
+  return {
     items: overrides.items ?? [],
     expandedItems: overrides.expandedItems ?? [],
     selectedItem: overrides.selectedItem ?? '',
     rootPagination: overrides.rootPagination,
-    loadFolderChildren,
-    setExpandedItems,
-    reloadFilesTree,
+    loadFolderChildren: overrides.loadFolderChildren ?? asyncNoop(),
+    setExpandedItems: overrides.setExpandedItems ?? vi.fn(),
+    reloadFilesTree: overrides.reloadFilesTree ?? asyncNoop(),
     isDrawerMode: false,
     isMobileMedium: false,
     isMobileSmall: false,
@@ -107,28 +102,35 @@ function renderWithContext(overrides: ContextOverrides = {}) {
     setIsTreeOpen: () => {},
     mode: overrides.mode ?? 'navigation',
     selectedFile: overrides.selectedFile ?? null,
-    setSelectedFile,
+    setSelectedFile: overrides.setSelectedFile ?? vi.fn(),
     selectedFolder: overrides.selectedFolder ?? null,
     setSelectedFolder: overrides.setSelectedFolder ?? vi.fn(),
     loadChildrenOnNavigate: overrides.loadChildrenOnNavigate,
     path: '/',
-  }
+  } as TreeContextProps
+}
 
-  const result = render(
+function renderWithContext(overrides: ContextOverrides = {}) {
+  return render(
     <ThemeProvider theme={theme}>
-      <TreeContext.Provider value={contextValue as TreeContextProps}>
+      <TreeContext.Provider value={buildContextValue(overrides)}>
         <FilesTree />
       </TreeContext.Provider>
     </ThemeProvider>,
   )
+}
 
+/** Combines `userEvent.setup()` with `renderWithContext` for tests that simulate user interaction. */
+function setup(overrides: ContextOverrides = {}) {
   return {
-    ...result,
-    loadFolderChildren,
-    setExpandedItems,
-    reloadFilesTree,
-    setSelectedFile,
+    user: userEvent.setup(),
+    ...renderWithContext(overrides),
   }
+}
+
+/** The `<li>` tree item row containing the given label text. */
+function getRow(text: string) {
+  return screen.getByText(text).closest('li') as HTMLElement
 }
 
 describe('FilesTree', () => {
@@ -183,6 +185,7 @@ describe('FilesTree', () => {
       ).not.toBeInTheDocument()
       expect(screen.getByText('notes.txt')).toBeInTheDocument()
     })
+
     it('renders new files when props change (simulating a file upload)', () => {
       const {rerender} = renderWithContext({
         items: [makeFile('old-file.txt', 'old-file.txt')],
@@ -191,30 +194,15 @@ describe('FilesTree', () => {
 
       // Simulate a file upload by changing the items prop
       rerender(
-        <TreeContext.Provider
-          value={{
-            items: [makeFile('new-file.txt', 'new-file.txt')],
-            expandedItems: [],
-            selectedItem: '',
-            rootPagination: undefined,
-            loadFolderChildren: vi.fn(),
-            setExpandedItems: vi.fn(),
-            reloadFilesTree: vi.fn(),
-            setIsTreeOpen: vi.fn(),
-            isDrawerMode: false,
-            isMobileMedium: false,
-            isMobileSmall: false,
-            isTreeOpen: true,
-            mode: 'navigation',
-            selectedFile: null,
-            setSelectedFile: vi.fn(),
-            selectedFolder: null,
-            setSelectedFolder: vi.fn(),
-            path: '/',
-          }}
-        >
-          <FilesTree />
-        </TreeContext.Provider>,
+        <ThemeProvider theme={theme}>
+          <TreeContext.Provider
+            value={buildContextValue({
+              items: [makeFile('new-file.txt', 'new-file.txt')],
+            })}
+          >
+            <FilesTree />
+          </TreeContext.Provider>
+        </ThemeProvider>,
       )
 
       expect(screen.getByText('new-file.txt')).toBeInTheDocument()
@@ -244,10 +232,9 @@ describe('FilesTree', () => {
     })
 
     it('calls loadFolderChildren with empty path and page number on root pagination click', async () => {
-      const user = userEvent.setup()
-      const loadFolderChildren = vi.fn().mockResolvedValue(undefined)
+      const loadFolderChildren = asyncNoop()
 
-      renderWithContext({
+      const {user} = setup({
         items: Array.from({length: 20}, (_, i) =>
           makeFile(`file${i}.txt`, `file${i}.txt`),
         ),
@@ -317,11 +304,10 @@ describe('FilesTree', () => {
 
   describe('expand / collapse', () => {
     it('calls loadFolderChildren when expanding a directory without children', async () => {
-      const user = userEvent.setup()
-      const loadFolderChildren = vi.fn().mockResolvedValue(undefined)
+      const loadFolderChildren = asyncNoop()
       const setExpandedItems = vi.fn((updater) => updater([]))
 
-      renderWithContext({
+      const {user} = setup({
         items: [makeDir('docs', 'docs')],
         expandedItems: [],
         loadFolderChildren,
@@ -335,11 +321,10 @@ describe('FilesTree', () => {
     })
 
     it('does NOT call loadFolderChildren when expanding a directory that already has children', async () => {
-      const user = userEvent.setup()
-      const loadFolderChildren = vi.fn().mockResolvedValue(undefined)
+      const loadFolderChildren = asyncNoop()
       const setExpandedItems = vi.fn((updater) => updater([]))
 
-      renderWithContext({
+      const {user} = setup({
         items: [makeDir('docs', 'docs', [makeFile('docs/a.md', 'a.md')])],
         expandedItems: [],
         loadFolderChildren,
@@ -353,10 +338,9 @@ describe('FilesTree', () => {
     })
 
     it('toggles expanded state when collapse button is clicked', async () => {
-      const user = userEvent.setup()
       const setExpandedItems = vi.fn((updater) => updater(['docs']))
 
-      renderWithContext({
+      const {user} = setup({
         items: [makeDir('docs', 'docs', [makeFile('docs/a.md', 'a.md')])],
         expandedItems: ['docs'],
         setExpandedItems,
@@ -370,26 +354,42 @@ describe('FilesTree', () => {
       expect(setExpandedItems).toHaveBeenCalled()
     })
 
-    it('does not render expand button for empty directories (isEmpty=true)', () => {
+    it('renders a disabled expand button for empty directories (isEmpty=true)', () => {
       renderWithContext({
         items: [makeDir('empty', 'empty', [], undefined, true)],
         expandedItems: [],
       })
 
-      expect(
-        screen.queryByRole('button', {name: /expand item/i}),
-      ).not.toBeInTheDocument()
+      const expandButton = screen.getByRole('button', {name: /expand item/i})
+      expect(expandButton).toBeInTheDocument()
+      expect(expandButton).toBeDisabled()
+    })
+
+    it('shows an "Empty folder" tooltip when hovering the disabled expand icon', async () => {
+      const {user} = setup({
+        items: [makeDir('empty', 'empty', [], undefined, true)],
+        expandedItems: [],
+      })
+
+      const expandButton = screen.getByRole('button', {name: /expand item/i})
+      // Disabled buttons have pointer-events: none, so hover the wrapping span.
+      await user.hover(expandButton.parentElement as HTMLElement)
+
+      expect(await screen.findByRole('tooltip')).toHaveTextContent(
+        /empty folder/i,
+      )
     })
   })
 
   describe('child folder pagination', () => {
+    const childPagination: PaginationType = {
+      page: 1,
+      page_size: 20,
+      order: 'asc',
+      total: 50,
+    }
+
     it('renders pagination inside an expanded directory when total > page_size', () => {
-      const childPagination: PaginationType = {
-        page: 1,
-        page_size: 20,
-        order: 'asc',
-        total: 50,
-      }
       renderWithContext({
         items: [
           makeDir(
@@ -408,16 +408,9 @@ describe('FilesTree', () => {
     })
 
     it('calls loadFolderChildren with folder path and new page when paginating inside a folder', async () => {
-      const user = userEvent.setup()
-      const loadFolderChildren = vi.fn().mockResolvedValue(undefined)
-      const childPagination: PaginationType = {
-        page: 1,
-        page_size: 20,
-        order: 'asc',
-        total: 50,
-      }
+      const loadFolderChildren = asyncNoop()
 
-      renderWithContext({
+      const {user} = setup({
         items: [
           makeDir(
             'src',
@@ -443,10 +436,9 @@ describe('FilesTree', () => {
 
   describe('navigation mode', () => {
     it('triggers loadFolderChildren when a directory link is clicked', async () => {
-      const user = userEvent.setup()
-      const loadFolderChildren = vi.fn().mockResolvedValue(undefined)
+      const loadFolderChildren = asyncNoop()
 
-      renderWithContext({
+      const {user} = setup({
         items: [makeDir('reports', 'reports')],
         expandedItems: [],
         loadFolderChildren,
@@ -462,10 +454,9 @@ describe('FilesTree', () => {
     })
 
     it('does not load directory children when navigation loading is disabled', async () => {
-      const user = userEvent.setup()
-      const loadFolderChildren = vi.fn().mockResolvedValue(undefined)
+      const loadFolderChildren = asyncNoop()
 
-      renderWithContext({
+      const {user} = setup({
         items: [makeDir('reports', 'reports')],
         loadFolderChildren,
         loadChildrenOnNavigate: false,
@@ -490,10 +481,9 @@ describe('FilesTree', () => {
 
   describe('single-file-select mode', () => {
     it('calls setSelectedFile when a file is clicked', async () => {
-      const user = userEvent.setup()
       const setSelectedFile = vi.fn()
 
-      renderWithContext({
+      const {user} = setup({
         items: [makeFile('report.pdf', 'report.pdf')],
         mode: 'single-file-select',
         setSelectedFile,
@@ -505,11 +495,10 @@ describe('FilesTree', () => {
     })
 
     it('does NOT call setSelectedFile when a directory is clicked and load its children', async () => {
-      const user = userEvent.setup()
       const setSelectedFile = vi.fn()
-      const loadFolderChildren = vi.fn().mockResolvedValue(undefined)
+      const loadFolderChildren = asyncNoop()
 
-      renderWithContext({
+      const {user} = setup({
         items: [makeDir('docs', 'docs')],
         expandedItems: [],
         mode: 'single-file-select',
@@ -524,11 +513,10 @@ describe('FilesTree', () => {
     })
 
     it('toggles directory expansion when clicking on a directory in single-file-select mode', async () => {
-      const user = userEvent.setup()
       const setExpandedItems = vi.fn((updater) => updater([]))
-      const loadFolderChildren = vi.fn().mockResolvedValue(undefined)
+      const loadFolderChildren = asyncNoop()
 
-      renderWithContext({
+      const {user} = setup({
         items: [makeDir('docs', 'docs')],
         expandedItems: [],
         mode: 'single-file-select',
@@ -550,22 +538,120 @@ describe('FilesTree', () => {
       })
 
       // The tree should mark "a.txt" as selected
-      expect(screen.getByText('a.txt')).toBeInTheDocument()
-      expect(screen.getByText('b.txt')).toBeInTheDocument()
-      expect(screen.getByText('a.txt').closest('li')).toHaveAttribute(
-        'aria-checked',
-        'true',
-      )
-      expect(screen.getByText('b.txt').closest('li')).toHaveAttribute(
-        'aria-checked',
-        'false',
-      )
+      expect(getRow('a.txt')).toHaveAttribute('aria-checked', 'true')
+      expect(getRow('b.txt')).toHaveAttribute('aria-checked', 'false')
+    })
+
+    it('renders a checkbox for files but not for folders', () => {
+      renderWithContext({
+        items: [makeFile('a.txt', 'a.txt'), makeDir('docs', 'docs')],
+        mode: 'single-file-select',
+      })
+
+      expect(within(getRow('a.txt')).getByRole('checkbox')).toBeInTheDocument()
+      expect(
+        within(getRow('docs')).queryByRole('checkbox'),
+      ).not.toBeInTheDocument()
+    })
+
+    it('toggles selection when clicking directly on the checkbox', async () => {
+      const setSelectedFile = vi.fn()
+
+      const {user} = setup({
+        items: [makeFile('report.pdf', 'report.pdf')],
+        mode: 'single-file-select',
+        setSelectedFile,
+      })
+
+      await user.click(screen.getByRole('checkbox'))
+
+      expect(setSelectedFile).toHaveBeenCalledTimes(1)
+      expect(setSelectedFile).toHaveBeenCalledWith('report.pdf')
+    })
+
+    it('deselects an already-selected file when clicked again', async () => {
+      const setSelectedFile = vi.fn()
+
+      const {user} = setup({
+        items: [makeFile('report.pdf', 'report.pdf')],
+        mode: 'single-file-select',
+        selectedFile: 'report.pdf',
+        setSelectedFile,
+      })
+
+      await user.click(screen.getByText('report.pdf'))
+
+      expect(setSelectedFile).toHaveBeenCalledWith(null)
+    })
+  })
+
+  describe('single-folder-select mode', () => {
+    it('renders a checkbox for folders but not for files', () => {
+      renderWithContext({
+        items: [makeDir('docs', 'docs', [makeFile('docs/a.md', 'a.md')])],
+        expandedItems: ['docs'],
+        mode: 'single-folder-select',
+      })
+
+      expect(within(getRow('docs')).getByRole('checkbox')).toBeInTheDocument()
+      expect(
+        within(getRow('a.md')).queryByRole('checkbox'),
+      ).not.toBeInTheDocument()
+    })
+
+    it('does NOT select a folder when clicking its name, only toggles expansion', async () => {
+      const setSelectedFolder = vi.fn()
+      const setExpandedItems = vi.fn((updater) => updater([]))
+      const loadFolderChildren = asyncNoop()
+
+      const {user} = setup({
+        items: [makeDir('docs', 'docs')],
+        expandedItems: [],
+        mode: 'single-folder-select',
+        setSelectedFolder,
+        setExpandedItems,
+        loadFolderChildren,
+      })
+
+      await user.click(screen.getByText('docs'))
+
+      expect(setSelectedFolder).not.toHaveBeenCalled()
+      expect(setExpandedItems).toHaveBeenCalled()
+    })
+
+    it('selects a folder when clicking its checkbox, without toggling expansion', async () => {
+      const setSelectedFolder = vi.fn()
+      const setExpandedItems = vi.fn()
+
+      const {user} = setup({
+        items: [makeDir('docs', 'docs')],
+        expandedItems: [],
+        mode: 'single-folder-select',
+        setSelectedFolder,
+        setExpandedItems,
+      })
+
+      await user.click(screen.getByRole('checkbox'))
+
+      expect(setSelectedFolder).toHaveBeenCalledWith('docs')
+      expect(setExpandedItems).not.toHaveBeenCalled()
+    })
+
+    it('reflects the selectedFolder as the selectedItem', () => {
+      renderWithContext({
+        items: [makeDir('docs', 'docs'), makeDir('src', 'src')],
+        mode: 'single-folder-select',
+        selectedItem: 'docs',
+        selectedFolder: 'docs',
+      })
+
+      expect(getRow('docs')).toHaveAttribute('aria-checked', 'true')
+      expect(getRow('src')).toHaveAttribute('aria-checked', 'false')
     })
   })
 
   describe('loading state', () => {
     it('shows a loading spinner while folder children are being fetched', async () => {
-      const user = userEvent.setup()
       // loadFolderChildren never resolves during this test
       let resolve: () => void
       const loadFolderChildren = vi.fn(
@@ -574,13 +660,12 @@ describe('FilesTree', () => {
             resolve = res
           }),
       )
-      const setExpandedItems = vi.fn()
 
-      renderWithContext({
+      const {user} = setup({
         items: [makeDir('slow-folder', 'slow-folder')],
         expandedItems: [],
         loadFolderChildren,
-        setExpandedItems,
+        setExpandedItems: vi.fn(),
       })
 
       const expandButton = screen.getByRole('button', {name: /expand item/i})
@@ -626,10 +711,9 @@ describe('FilesTree', () => {
     })
 
     it('navigates to last page via double-arrow button', async () => {
-      const user = userEvent.setup()
-      const loadFolderChildren = vi.fn().mockResolvedValue(undefined)
+      const loadFolderChildren = asyncNoop()
 
-      renderWithContext({
+      const {user} = setup({
         items: Array.from({length: 20}, (_, i) =>
           makeFile(`f${i}.txt`, `f${i}.txt`),
         ),
@@ -645,10 +729,9 @@ describe('FilesTree', () => {
     })
 
     it('navigates to first page via double-arrow-left button', async () => {
-      const user = userEvent.setup()
-      const loadFolderChildren = vi.fn().mockResolvedValue(undefined)
+      const loadFolderChildren = asyncNoop()
 
-      renderWithContext({
+      const {user} = setup({
         items: Array.from({length: 20}, (_, i) =>
           makeFile(`f${i}.txt`, `f${i}.txt`),
         ),

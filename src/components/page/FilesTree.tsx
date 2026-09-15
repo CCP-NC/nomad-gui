@@ -1,4 +1,5 @@
 import {
+  Checkbox,
   Chip,
   CircularProgress,
   Collapse,
@@ -47,13 +48,38 @@ const TreeItemLabel = forwardRef<
   'use no memo'
 
   const {href, m_is, label, id, chip, emphasized} = item
-  const {mode, setSelectedFile, setSelectedFolder, path, showIcons} =
-    useFilesTree()
+  const {
+    mode,
+    selectedFile,
+    setSelectedFile,
+    selectedFolder,
+    setSelectedFolder,
+    path,
+    showIcons,
+  } = useFilesTree()
+  const theme = useTheme()
   const icon = !(showIcons ?? true) ? null : m_is == 'File' ? (
     <FileIcon sx={{fontSize: 16}} />
   ) : (
     <DirectoryIconOutlined sx={{fontSize: 16}} />
   )
+
+  const toggleSelectedFile = () =>
+    setSelectedFile(selectedFile === id ? null : id)
+  const toggleSelectedFolder = () =>
+    setSelectedFolder(selectedFolder === id ? null : id)
+
+  const handleContentClick = async () => {
+    if (mode === 'single-file-select') {
+      if (m_is === 'File') {
+        toggleSelectedFile()
+      } else {
+        await handleExpandleToogle?.()
+      }
+    } else if (mode === 'single-folder-select' && m_is === 'Directory') {
+      await handleExpandleToogle?.()
+    }
+  }
 
   const content = (
     <Box
@@ -64,26 +90,26 @@ const TreeItemLabel = forwardRef<
         py: 0.25,
         width: '100%',
       }}
-      onClick={
-        mode === 'single-file-select'
-          ? async () => {
-              if (m_is === 'File') {
-                setSelectedFile(item.id)
-              } else {
-                // Toggle folder expansion when clicking on it in single file select mode
-                await handleExpandleToogle?.()
-              }
-            }
-          : mode === 'single-folder-select'
-            ? async () => {
-                if (m_is === 'Directory') {
-                  setSelectedFolder(item.id)
-                  await handleExpandleToogle?.()
-                }
-              }
-            : undefined
-      }
+      onClick={handleContentClick}
     >
+      {mode === 'single-file-select' && m_is === 'File' && (
+        <Checkbox
+          size='small'
+          checked={selectedFile === id}
+          onClick={(e) => e.stopPropagation()}
+          onChange={toggleSelectedFile}
+          sx={{p: 0.5}}
+        />
+      )}
+      {mode === 'single-folder-select' && m_is === 'Directory' && (
+        <Checkbox
+          size='small'
+          checked={selectedFolder === id}
+          onClick={(e) => e.stopPropagation()}
+          onChange={toggleSelectedFolder}
+          sx={{p: 0.5}}
+        />
+      )}
       {icon && (
         <Box
           component='span'
@@ -137,8 +163,11 @@ const TreeItemLabel = forwardRef<
           textDecoration: 'none',
           color: 'inherit',
           display: 'block',
-          width: '100%',
-          paddingLeft: 0,
+          boxSizing: 'border-box',
+          // Extend into TreeItemContent's own padding so clicks there still hit the link.
+          width: `calc(100% + ${theme.spacing(2)})`,
+          margin: theme.spacing(-0.5, -1),
+          padding: theme.spacing(0.5, 1),
         }}
         onClick={(e: React.MouseEvent) => {
           e.stopPropagation()
@@ -243,9 +272,30 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
               : undefined,
           )}
         >
-          {(status.expandable || item.m_is == 'Directory') && !item.isEmpty && (
+          {(status.expandable || item.m_is == 'Directory') && (
             <>
-              {isLoading ? (
+              {item.isEmpty ? (
+                <Tooltip title='Empty folder'>
+                  <Box
+                    component='span'
+                    sx={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: '20px',
+                      height: '20px',
+                    }}
+                  >
+                    <IconButton
+                      disabled
+                      aria-label='Expand item'
+                      sx={{width: '20px', height: '20px'}}
+                    >
+                      <TreeViewExpandIcon fontSize='small' />
+                    </IconButton>
+                  </Box>
+                </Tooltip>
+              ) : isLoading ? (
                 <Box
                   display={'flex'}
                   alignItems={'center'}
