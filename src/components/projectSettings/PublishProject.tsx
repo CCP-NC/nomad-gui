@@ -21,12 +21,13 @@ import {
   Typography,
 } from '@mui/material'
 import PropTypes from 'prop-types'
-import React, {useState} from 'react'
+import React, {useEffect, useState} from 'react'
 
 import {useLiftProjectEmbargo, usePublishProject} from '../../api/mutations'
 import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
 import {WarningListBox} from '../WarningListBox'
 import {PublishIcon} from '../misc/icons'
+import {useSnackbar} from '../snackbar/useSnackbar'
 
 type PublishProjectCardProps = {
   project: ProjectResponse
@@ -42,17 +43,20 @@ type ProjectMutation = {
 /**
  * Derives the progress and error state of a mutation that starts a project
  * process. The mutation only starts the process, so the outcome is read from
- * the (polled) project data.
+ * the (polled) project data. Progress stays visible once the outcome is done,
+ * so that a closing dialog does not show its confirmation content again while
+ * fading out.
  */
 function getProcessState(
   mutation: ProjectMutation,
   project: ProjectResponse,
+  isDone: boolean,
   fallbackErrorMessage: string,
 ) {
   const processRunning = !!project.process_running
   const processFailed =
     project.process_status === 'FAILURE' || project.process_status === 'FAILED'
-  const isProcessing = mutation.isPending || processRunning
+  const isProcessing = mutation.isPending || processRunning || isDone
   let error: string | null = null
   if (mutation.error) {
     error = mutation.error.message || fallbackErrorMessage
@@ -68,26 +72,41 @@ export default function PublishProjectCard({
 }: PublishProjectCardProps) {
   const publish = usePublishProject()
   const liftEmbargo = useLiftProjectEmbargo()
+  const {showSnackbar} = useSnackbar()
   const [embargo, setEmbargo] = useState(project.embargo_length ?? 0)
   const [openConfirmDialog, setOpenConfirmDialog] = useState(false)
   const [openEmbargoConfirmDialog, setOpenEmbargoConfirmDialog] =
     useState(false)
 
+  const isPublished = !!project.published
   const hasEmbargo =
-    !!project.published &&
-    !!project.with_embargo &&
-    (project.embargo_length ?? 0) > 0
+    isPublished && !!project.with_embargo && (project.embargo_length ?? 0) > 0
   const {isProcessing: isPublishing, error: publishError} = getProcessState(
     publish,
     project,
+    isPublished,
     'An error occurred during publishing.',
   )
   const {isProcessing: isLiftingEmbargo, error: liftEmbargoError} =
     getProcessState(
       liftEmbargo,
       project,
+      !hasEmbargo,
       'An error occurred while lifting the embargo.',
     )
+
+  // The mutations only start the processes, so success is only known once the
+  // outcome shows up in the project data
+  useEffect(() => {
+    if (publish.isSuccess && isPublished) {
+      showSnackbar('Project published successfully.', {variant: 'success'})
+    }
+  }, [publish.isSuccess, isPublished, showSnackbar])
+  useEffect(() => {
+    if (liftEmbargo.isSuccess && !hasEmbargo) {
+      showSnackbar('Embargo lifted successfully.', {variant: 'success'})
+    }
+  }, [liftEmbargo.isSuccess, hasEmbargo, showSnackbar])
 
   const handleOpenConfirmDialog = () => {
     publish.reset()
@@ -248,16 +267,6 @@ export default function PublishProjectCard({
                 ? 'Publishing in progress... Please wait.'
                 : 'This action is permanent and cannot be undone.'}
             </DialogContentText>
-            {isPublishing && (
-              <Box display='flex' justifyContent='center' sx={{mt: 2}}>
-                <CircularProgress size={30} />
-              </Box>
-            )}
-            {publishError && (
-              <Alert severity='error' sx={{mt: 2}}>
-                {publishError}
-              </Alert>
-            )}
             {!isPublishing && (
               <WarningListBox
                 texts={[
@@ -267,6 +276,12 @@ export default function PublishProjectCard({
                 ]}
               />
             )}
+            {isPublishing && (
+              <Box display='flex' justifyContent='center'>
+                <CircularProgress size={30} />
+              </Box>
+            )}
+            {publishError && <Alert severity='error'>{publishError}</Alert>}
           </Stack>
         </DialogContent>
         <DialogActions>

@@ -71,8 +71,14 @@ export function getValidatedAppOptions(
     queryKey,
     staleTime: longStaleTime,
     queryFn: async () => {
+      // `required` controls the GUI's search projection and is not part of the
+      // backend App configuration model.
+      const {required, ...backendApp} = app as {
+        required?: MetadataRequired
+        [key: string]: unknown
+      }
       const selected = await appResponseSelectFn(
-        await api.post('apps/validate', app as unknown as RequestBody),
+        await api.post('apps/validate', backendApp as RequestBody),
       )
       return {
         ...selected,
@@ -80,9 +86,7 @@ export function getValidatedAppOptions(
           ...selected.app,
           // 'required' is a GUI-only extension that the API strips out during
           // validation: restore whatever the caller asked for.
-          required:
-            selected.app.required ||
-            (app as {required?: MetadataRequired}).required,
+          required: selected.app.required || required,
         },
       }
     },

@@ -52,6 +52,15 @@ export default function Help({content, ...actionProps}: HelpProps) {
         disableAutoFocus
         disableEnforceFocus
         disableRestoreFocus
+        slotProps={{
+          paper: {
+            sx: {
+              display: 'flex',
+              flexDirection: 'column',
+              maxWidth: 'min(600px, 90vw)',
+            },
+          },
+        }}
       >
         <DialogContent>
           <Markdown content={content} />

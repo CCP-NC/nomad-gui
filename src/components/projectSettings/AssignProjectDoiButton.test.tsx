@@ -8,6 +8,10 @@ import AssignProjectDoiButton from './AssignProjectDoiButton'
 
 vi.mock('../../api/mutations')
 const mockMutate = vi.fn()
+const mockShowSnackbar = vi.fn()
+vi.mock('../snackbar/useSnackbar', () => ({
+  useSnackbar: () => ({showSnackbar: mockShowSnackbar}),
+}))
 
 const mockPublishedProject: ProjectResponse = {
   upload_id: 'publishedId',
@@ -82,9 +86,24 @@ describe('AssignProjectDoiButton with confirmation dialog', () => {
       name: 'Assign DOI',
     })
     await user.click(confirmButton)
-    expect(mockMutate).toHaveBeenCalledExactlyOnceWith({
-      projectId: 'publishedId',
-    })
+    expect(mockMutate).toHaveBeenCalledExactlyOnceWith(
+      {projectId: 'publishedId'},
+      expect.anything(),
+    )
+    expect(mockShowSnackbar).not.toHaveBeenCalled()
+  })
+
+  it('shows a snackbar once the DOI is assigned', async () => {
+    const {user} = renderButton(mockPublishedProject)
+    const dialog = await openDialog(user)
+
+    await user.click(within(dialog).getByRole('button', {name: 'Assign DOI'}))
+    const [, {onSuccess}] = mockMutate.mock.calls[0]
+    onSuccess()
+    expect(mockShowSnackbar).toHaveBeenCalledExactlyOnceWith(
+      'DOI assigned successfully.',
+      {variant: 'success'},
+    )
   })
 
   it('shows progress while the request is pending', async () => {
@@ -116,6 +135,7 @@ describe('AssignProjectDoiButton with confirmation dialog', () => {
 
     mockAssignDoiState({isSuccess: true})
     rerenderButton({...mockPublishedProject, doi: {id: '10.1234/abcd'}})
+    expect(within(dialog).getByRole('progressbar')).toBeInTheDocument()
     await waitFor(() => expect(dialog).not.toBeInTheDocument())
   })
 })

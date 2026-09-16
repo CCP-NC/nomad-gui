@@ -423,7 +423,10 @@ export class ProjectsRestApi extends BaseRestApi {
   }
 
   async postBundle(bundle: BundleRequest): Promise<void> {
-    this.basePost(`uploads/bundle`, bundle)
+    await this.basePost('uploads/import', {
+      ...bundle,
+      params: {...bundle.params, format: 'bundle'},
+    })
   }
 
   async createProject(

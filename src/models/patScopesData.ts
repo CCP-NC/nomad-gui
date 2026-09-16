@@ -199,18 +199,18 @@ export const personalAccessTokenScopes = [
     "description": "Assign DOIs to uploads."
   },
   {
-    "name": "UPLOADS_BUNDLE_READ",
-    "value": "uploads_bundle:read",
-    "resource": "uploads_bundle",
-    "action": "read",
-    "description": "Read upload bundles."
+    "name": "UPLOADS_EXPORT",
+    "value": "uploads:export",
+    "resource": "uploads",
+    "action": "export",
+    "description": "Export uploads."
   },
   {
-    "name": "UPLOADS_BUNDLE_WRITE",
-    "value": "uploads_bundle:write",
-    "resource": "uploads_bundle",
-    "action": "write",
-    "description": "Create or update upload bundles."
+    "name": "UPLOADS_IMPORT",
+    "value": "uploads:import",
+    "resource": "uploads",
+    "action": "import",
+    "description": "Import uploads."
   },
   {
     "name": "USERS_READ",

@@ -205,6 +205,10 @@ export type ProjectTransferParams = {
   embargo_length: string
   auth_token: string
   target_deployment_url: string
+  include_raw_files?: boolean
+  include_archive_files?: boolean
+  include_datasets?: boolean
+  include_schemas?: boolean
 }
 
 export type OwnershipTransferParams = Pick<
@@ -237,8 +241,10 @@ export function useProjectTransfer(projectId: string) {
     mutationFn: (params: ProjectTransferParams) => {
       return api.post(`uploads/${projectId}/action/transfer`, params)
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({
+    // Awaited so that the mutation stays pending until the project reports
+    // the finished transfer.
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
         queryKey: queryKeys.project.detail(projectId),
       })
     },

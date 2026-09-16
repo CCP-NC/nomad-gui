@@ -100,6 +100,18 @@ print(output)
 " > "$output"
 }
 
+generate_project_transfer_options() {
+    output="src/models/projectTransferOptionsData.ts"
+
+    echo "Generating: UploadTransferRequest -> $output"
+    python -c "
+import json
+from nomad.app.v1.routers.uploads.models import UploadTransferRequest
+print('/* Created by scripts/generate_models.sh */')
+print('export const projectTransferOptions =', json.dumps(UploadTransferRequest.model_json_schema(), indent=2), 'as const')
+" > "$output"
+}
+
 if [ $# -eq 0 ]; then
     cm='convert_model'
     nav='nomad.app.v1'
@@ -115,6 +127,7 @@ if [ $# -eq 0 ]; then
     $cm $nav.routers.auth.PATCreationResponse patCreationResponseModels
     $cm $nav.routers.auth.PATCreateRequest patCreateRequestModels
     generate_pat_scopes
+    generate_project_transfer_options
     $cm $nav.routers.info.InfoModel infoModels
     $cm nomad.config.models.config.Config configModels
     $cm $nav.routers.ownership_transfers.OwnershipTransferCreateRequest ownershipTransferCreateRequestModels
@@ -126,7 +139,9 @@ elif [ $# -eq 2 ]; then
     convert_model "$1" "$2"
 elif [ $# -eq 1 ] && [ "$1" = 'pat-scopes' ]; then
     generate_pat_scopes
+elif [ $# -eq 1 ] && [ "$1" = 'project-transfer-options' ]; then
+    generate_project_transfer_options
 else
-    echo "Usage: generate_models.sh [pat-scopes | <model> <output-basename>]"
+    echo "Usage: generate_models.sh [pat-scopes | project-transfer-options | <model> <output-basename>]"
     exit 1
 fi

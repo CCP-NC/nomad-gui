@@ -636,7 +636,11 @@ describe('getValidatedAppOptions', () => {
     const query = getValidatedAppOptions(api as never, app)
     const result = await query.queryFn!(undefined as never)
 
-    expect(api.post).toHaveBeenCalledWith('apps/validate', app)
+    expect(api.post).toHaveBeenCalledWith('apps/validate', {
+      label: 'Entries',
+      path: 'entries',
+      category: 'All',
+    })
     expect(query.queryKey).toEqual(queryKeys.validatedApp(app))
     const selected = result
     expect(selected.searchQuantities.entry_name).toBeInstanceOf(Filter)
@@ -668,22 +672,7 @@ describe('getDefaultAppOptions', () => {
 
     expect(api.post).toHaveBeenCalledWith(
       'apps/validate',
-      expect.objectContaining({
-        label: 'Project Entries',
-        required: expect.objectContaining({
-          include: expect.arrayContaining([
-            'entry_id',
-            'entry_name',
-            'entry_type',
-            'with_embargo',
-            'main_author.*',
-            'writers.*',
-            'writer_groups',
-            'viewers.*',
-            'viewer_groups',
-          ]),
-        }),
-      }),
+      expect.not.objectContaining({required: expect.anything()}),
     )
     expect(result.app.required).toEqual(
       expect.objectContaining({

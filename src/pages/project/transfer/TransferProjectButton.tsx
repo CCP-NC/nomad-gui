@@ -1,4 +1,4 @@
-import {Button} from '@mui/material'
+import {Button, Tooltip} from '@mui/material'
 import {useState} from 'react'
 
 import {TransferIcon} from '../../../components/misc/icons'
@@ -19,14 +19,20 @@ const TransferProjectButton = ({project}: TransferProjectButtonProps) => {
         setOpen={setIsOpen}
       />
 
-      <Button
-        variant='outlined'
-        disabled={!project.published}
-        onClick={() => setIsOpen(true)}
-        startIcon={<TransferIcon />}
+      <Tooltip
+        title={project.published ? '' : 'Publish the project before transferring it.'}
       >
-        Transfer Project
-      </Button>
+        <span>
+          <Button
+            variant='outlined'
+            disabled={!project.published}
+            onClick={() => setIsOpen(true)}
+            startIcon={<TransferIcon />}
+          >
+            Transfer Project
+          </Button>
+        </span>
+      </Tooltip>
     </>
   )
 }

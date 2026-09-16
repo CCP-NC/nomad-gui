@@ -9,6 +9,10 @@ import PublishProjectCard from './PublishProject'
 vi.mock('../../api/mutations')
 const mockPublish = vi.fn()
 const mockLiftEmbargo = vi.fn()
+const mockShowSnackbar = vi.fn()
+vi.mock('../snackbar/useSnackbar', () => ({
+  useSnackbar: () => ({showSnackbar: mockShowSnackbar}),
+}))
 
 const mockUnpublishedProject: ProjectResponse = {
   upload_id: 'projectId',
@@ -118,6 +122,7 @@ describe('PublishProjectCard', () => {
       expect(
         within(dialog).getByRole('button', {name: 'Cancel'}),
       ).toBeDisabled()
+      expect(mockShowSnackbar).not.toHaveBeenCalled()
     })
 
     it('shows the request error', async () => {
@@ -162,6 +167,11 @@ describe('PublishProjectCard', () => {
 
       mockPublishState({isSuccess: true})
       rerenderCard({...mockUnpublishedProject, published: true})
+      expect(within(dialog).getByRole('progressbar')).toBeInTheDocument()
+      expect(mockShowSnackbar).toHaveBeenCalledExactlyOnceWith(
+        'Project published successfully.',
+        {variant: 'success'},
+      )
       await waitFor(() => expect(dialog).not.toBeInTheDocument())
       expect(
         screen.getByText('This project has been published.'),
@@ -192,6 +202,7 @@ describe('PublishProjectCard', () => {
       expect(
         within(dialog).getByRole('button', {name: 'Lift Embargo'}),
       ).toBeDisabled()
+      expect(mockShowSnackbar).not.toHaveBeenCalled()
     })
 
     it('shows the process error', async () => {
@@ -217,6 +228,11 @@ describe('PublishProjectCard', () => {
         with_embargo: false,
         embargo_length: 0,
       })
+      expect(within(dialog).getByRole('progressbar')).toBeInTheDocument()
+      expect(mockShowSnackbar).toHaveBeenCalledExactlyOnceWith(
+        'Embargo lifted successfully.',
+        {variant: 'success'},
+      )
       await waitFor(() => expect(dialog).not.toBeInTheDocument())
       expect(
         screen.queryByRole('button', {name: 'Lift Embargo'}),

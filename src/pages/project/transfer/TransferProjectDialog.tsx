@@ -1,24 +1,33 @@
 import {
   Alert,
   AlertTitle,
+  Box,
   Button,
+  CircularProgress,
+  Collapse,
   Dialog,
   DialogActions,
   DialogContent,
   DialogContentText,
   DialogTitle,
-  LinearProgress,
+  Stack,
   TextField,
   Tooltip,
 } from '@mui/material'
 import {Dispatch, SetStateAction, useEffect, useMemo, useState} from 'react'
 
-import {useIsApiLoading} from '../../../api/useApi'
+import {ProjectTransferParams, useProjectTransfer} from '../../../api/mutations'
+import ShowMoreButton from '../../../components/buttons/ShowMoreButton'
 import SelectEmbargoLength from '../../../components/input/SelectEmbargoLength'
+import ProjectTransferOptionsFields, {
+  defaultProjectTransferOptions,
+  projectTransferOptionsAreValid,
+} from '../../../components/project/ProjectTransferOptionsFields'
+import {useSnackbar} from '../../../components/snackbar/useSnackbar'
 import Help from '../../../components/values/actions/Help'
 import {UploadResponse as ProjectResponse} from '../../../models/graphResponseModels'
+import {Route as projectRoute} from '../../../routes/projects/$projectId'
 import {isValidHttpUrl} from '../../../utils/utils'
-import ConfirmTransferProjectDialog from './ConfirmTransferDialog'
 
 interface Props {
   project: ProjectResponse
@@ -34,18 +43,43 @@ const TransferProjectDialog = ({project, open, setOpen}: Props) => {
   const [targetDeploymentUrlError, setTargetDeploymentUrlError] = useState<
     string | null
   >(null)
-  const [openConfirmDialog, setOpenConfirmDialog] = useState(false)
+  const [showAdvancedOptions, setShowAdvancedOptions] = useState(false)
+  const [transferOptions, setTransferOptions] = useState<
+    Record<string, boolean>
+  >(defaultProjectTransferOptions)
   const [embargo, setEmbargo] = useState(
     project.embargo_length === undefined ? 0 : project.embargo_length,
   )
+  const authTokenError = /^\s*bearer\s/i.test(authToken)
+    ? 'Remove the "Bearer" prefix'
+    : null
   const formIsValid = useMemo(() => {
     if (targetDeploymentUrlError) return false
+    if (authTokenError) return false
     if (!authToken) return false
     if (!targetDeploymentUrl) return false
+    if (!projectTransferOptionsAreValid(transferOptions)) return false
 
     return true
-  }, [authToken, targetDeploymentUrl, targetDeploymentUrlError])
-  const [isLoading] = useIsApiLoading()
+  }, [
+    authToken,
+    authTokenError,
+    targetDeploymentUrl,
+    targetDeploymentUrlError,
+    transferOptions,
+  ])
+  const {projectId} = projectRoute.useParams()
+  const {
+    mutate: transferProject,
+    isPending,
+    isSuccess,
+    error,
+    reset,
+  } = useProjectTransfer(projectId)
+  const {showSnackbar} = useSnackbar()
+  // Progress stays visible once the project is transferred, so that the
+  // closing dialog does not show the form again while fading out
+  const isLoading = isPending || isSuccess
 
   const isPublished = project.published
   const showFailedPublishExternally =
@@ -64,7 +98,24 @@ const TransferProjectDialog = ({project, open, setOpen}: Props) => {
     if (targetDeploymentUrl && !isValidHttpUrl(targetDeploymentUrl)) {
       return
     }
-    setOpenConfirmDialog(true)
+    const body = {
+      embargo_length: embargo,
+      auth_token: authToken,
+      target_deployment_url: targetDeploymentUrl,
+      ...transferOptions,
+    }
+    const cleaned: Record<string, unknown> = {}
+    for (const [key, value] of Object.entries(body)) {
+      if (value !== undefined && value !== '' && value !== null) {
+        cleaned[key] = value
+      }
+    }
+    transferProject(cleaned as unknown as ProjectTransferParams, {
+      onSuccess: () => {
+        setOpen(false)
+        showSnackbar('Project transferred successfully.', {variant: 'success'})
+      },
+    })
   }
 
   const cleanUpPublishErrorMessage = (error: string) => {
@@ -86,8 +137,6 @@ const TransferProjectDialog = ({project, open, setOpen}: Props) => {
       setTargetDeploymentUrlError('Target deployment is required')
     } else if (!isValidHttpUrl(targetDeploymentUrl)) {
       setTargetDeploymentUrlError('Input should be a valid URL')
-    } else if (targetDeploymentUrl.startsWith('Berarer')) {
-      setTargetDeploymentUrlError('Remove the "Bearer" prefix')
     } else if (!targetDeploymentUrl.endsWith('/api')) {
       setTargetDeploymentUrlError('Input should end with "/api"')
     } else {
@@ -96,113 +145,170 @@ const TransferProjectDialog = ({project, open, setOpen}: Props) => {
   }, [targetDeploymentUrl, touched.targetDeploymentUrl])
 
   return (
-    <Dialog open={open && !!isPublished} disableEscapeKeyDown>
+    <Dialog
+      open={open && !!isPublished}
+      disableEscapeKeyDown
+      // Resets the request state only once closed, so that it does not change
+      // while the dialog fades out
+      slotProps={{transition: {onExited: reset}}}
+    >
       <DialogTitle>Transfer Project</DialogTitle>
       <DialogContent>
-        <ConfirmTransferProjectDialog
-          embargo={embargo}
-          authToken={authToken}
-          open={openConfirmDialog}
-          setOpen={setOpenConfirmDialog}
-          targetDeploymentUrl={targetDeploymentUrl}
-        />
-        {isLoading && <LinearProgress />}
-        <DialogContentText
-          sx={{marginBottom: 15, marginTop: isLoading ? 10 : 0}}
-        >
-          Once the transfer begins, the process may take some time to complete.
-          You can safely close the page while the transfer is in progress.
-        </DialogContentText>
-        <DialogContentText sx={{marginBottom: 20}}>
-          The transfer requires that the target deployment is network-accessible
-          from the source deployment. E.g. if the target deployment is protected
-          by a VPN, the publish action may fail due to connectivity
-          restrictions.
-        </DialogContentText>
-        <DialogContentText sx={{marginBottom: 5}}>
-          Target deployment API URL*
-        </DialogContentText>
-        <TextField
-          placeholder='https://nomad-lab.eu/prod/v1/api'
-          required
-          value={targetDeploymentUrl}
-          onChange={(e) => setTargetDeploymentUrl(e.target.value)}
-          onBlur={() =>
-            setTouched((prev) => ({...prev, targetDeploymentUrl: true}))
-          }
-          error={!!targetDeploymentUrlError}
-          helperText={
-            targetDeploymentUrl
-              ? targetDeploymentUrlError || 'Target: External Oasis'
-              : 'Destination system URL required'
-          }
-          fullWidth
-          disabled={!!isLoading}
-        />
-        <DialogContentText
-          sx={{
-            marginTop: 15,
-            marginBottom: 5,
-            display: 'flex',
-            alignItems: 'center',
-          }}
-        >
-          Access Token*{' '}
-          <span>
-            <Tooltip title='Access Token help'>
-              <Help
-                content={`
-The access token is a temporary credential used to securely authorize the publish action to an external system. It is generated using the authenticated user's credentials, ensuring that the project is uploaded on behalf of that specific user. Check the [documentation](https://nomad-lab.eu/prod/v1/docs/howto/programmatic/api.html#authentication) to know how to get an access token from the transfer destination.
-`}
-              />
-            </Tooltip>
-          </span>
-        </DialogContentText>
-        <TextField
-          required
-          value={authToken}
-          onChange={(e) => setAuthToken(e.target.value)}
-          disabled={!isPublished || !!isLoading}
-          fullWidth
-          type='password'
-          placeholder='Token'
-        />
-        <DialogContentText sx={{marginTop: 15, marginBottom: 5}}>
-          Embargo period
-        </DialogContentText>
-        <SelectEmbargoLength
-          embargo={embargo}
-          onChange={setEmbargo}
-          disabledReason={
-            !authToken ? 'Provide an Access Token' : isLoading ? ' ' : ''
-          }
-          hideLabel
-        />
-        {showFailedPublishExternally && !isLoading && (
-          <Alert severity='error' sx={{width: 'auto', marginTop: 20}}>
-            <AlertTitle>Last transfer failed</AlertTitle>
-            {cleanUpPublishErrorMessage(
-              project?.errors?.[0] || 'Unknown error',
-            )}
+        <Stack gap={2}>
+          <DialogContentText>
+            Once the transfer begins, the process may take some time to
+            complete. You can safely close the page while the transfer is in
+            progress. Please check the target deployment for the status of the
+            project. If this project is already transferred to the destination,
+            this action has no effect.
+          </DialogContentText>
+          <Alert severity='info'>
+            The transfer requires that the target deployment is
+            network-accessible from the source deployment. For example, if the
+            target deployment is protected by a VPN, the transfer may fail due
+            to connectivity restrictions.
           </Alert>
-        )}
-        {showSuccessPublishExternally && !isLoading && (
-          <Alert severity='success' sx={{width: 'auto', marginTop: 20}}>
-            Last external publication succeded
-          </Alert>
-        )}
+          <Box>
+            <DialogContentText color='text.primary' sx={{mb: 0.5}}>
+              Target deployment API URL{' '}
+              <Box component='span' sx={{color: 'error.main'}}>
+                *
+              </Box>
+            </DialogContentText>
+            <TextField
+              placeholder='https://nomad-lab.eu/prod/v1/api'
+              name='targetDeploymentUrl'
+              autoComplete='off'
+              required
+              value={targetDeploymentUrl}
+              onChange={(e) => setTargetDeploymentUrl(e.target.value)}
+              onBlur={() =>
+                setTouched((prev) => ({...prev, targetDeploymentUrl: true}))
+              }
+              error={!!targetDeploymentUrlError}
+              helperText={
+                targetDeploymentUrl
+                  ? targetDeploymentUrlError || 'Target: External Oasis'
+                  : 'Destination system URL required'
+              }
+              fullWidth
+              disabled={!!isLoading}
+            />
+          </Box>
+          <Box>
+            <DialogContentText
+              color='text.primary'
+              sx={{
+                mb: 0.5,
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              Personal Access Token (PAT)
+              <Box component='span' sx={{color: 'error.main', ml: 0.5}}>
+                *
+              </Box>{' '}
+              <span>
+                <Tooltip title='Personal Access Token help'>
+                  <Help
+                    content={`
+    A Personal Access Token (PAT) from the transfer destination authorizes NOMAD to import the project into your account there. Create the token on the destination deployment and grant it at least the \`uploads:import\` scope. The token remains valid until its configured expiration date or until you revoke it. See the [documentation](https://docs.nomad-lab.eu/howto/manage/program/auth.html) for instructions.
+    `}
+                  />
+                </Tooltip>
+              </span>
+            </DialogContentText>
+            <TextField
+              required
+              value={authToken}
+              onChange={(e) => setAuthToken(e.target.value)}
+              error={!!authTokenError}
+              helperText={authTokenError}
+              disabled={!isPublished || !!isLoading}
+              fullWidth
+              type='password'
+              // Prevent the browser from treating the URL + PAT fields as a login
+              // form and autofilling saved credentials for this site.
+              name='personalAccessToken'
+              autoComplete='new-password'
+              placeholder='Personal Access Token'
+            />
+          </Box>
+          <Box>
+            <DialogContentText color='text.primary' sx={{mb: 0.5}}>
+              Embargo period
+            </DialogContentText>
+            <SelectEmbargoLength
+              embargo={embargo}
+              onChange={setEmbargo}
+              disabledReason={isLoading ? ' ' : ''}
+              hideLabel
+            />
+          </Box>
+          <Box>
+            <ShowMoreButton
+              expanded={showAdvancedOptions}
+              onToggle={setShowAdvancedOptions}
+              label='Show advanced options'
+              expandedLabel='Hide advanced options'
+            />
+            <Collapse in={showAdvancedOptions} unmountOnExit>
+              <Box sx={{mt: 1}}>
+                <ProjectTransferOptionsFields
+                  options={transferOptions}
+                  onChange={(key, value) =>
+                    setTransferOptions((previous) => ({
+                      ...previous,
+                      [key]: value,
+                    }))
+                  }
+                />
+              </Box>
+            </Collapse>
+          </Box>
+          {isLoading && (
+            <Box display='flex' justifyContent='center'>
+              <CircularProgress size={30} />
+            </Box>
+          )}
+          {error && (
+            <Alert severity='error'>
+              {error.message ||
+                'An error occurred while transferring the project.'}
+            </Alert>
+          )}
+          {!projectTransferOptionsAreValid(transferOptions) && (
+            <Alert severity='warning'>
+              Include raw files or processed archives, or both.
+            </Alert>
+          )}
+          {showFailedPublishExternally && !isLoading && (
+            <Alert severity='error' sx={{width: 'auto'}}>
+              <AlertTitle>Last transfer failed</AlertTitle>
+              {cleanUpPublishErrorMessage(
+                project?.errors?.[0] || 'Unknown error',
+              )}
+            </Alert>
+          )}
+          {showSuccessPublishExternally && !isLoading && (
+            <Alert severity='success' sx={{width: 'auto'}}>
+              Last external publication succeeded
+            </Alert>
+          )}
+        </Stack>
       </DialogContent>
       <DialogActions>
         <span style={{flexGrow: 1}} />
-        <Button onClick={handleCancel} color='secondary' disabled={!!isLoading}>
+        <Button onClick={handleCancel} disabled={!!isLoading}>
           Cancel
         </Button>
         <Button
           onClick={handleSubmit}
-          color='secondary'
           disabled={!formIsValid || !!isLoading}
+          color='primary'
+          variant='contained'
         >
-          Submit
+          Transfer
         </Button>
       </DialogActions>
     </Dialog>

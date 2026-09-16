@@ -16,6 +16,7 @@ import {useAssignProjectDoi} from '../../api/mutations'
 import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
 import {WarningListBox} from '../WarningListBox'
 import {AssignDoiIcon} from '../misc/icons'
+import {useSnackbar} from '../snackbar/useSnackbar'
 
 export type AssignProjectDoiButtonProps = {
   project: ProjectResponse
@@ -31,6 +32,10 @@ const AssignProjectDoiButton = ({project}: AssignProjectDoiButtonProps) => {
     error,
     reset,
   } = useAssignProjectDoi()
+  const {showSnackbar} = useSnackbar()
+  // Progress stays visible once the DOI is assigned, so that the closing dialog
+  // does not show its confirmation content again while fading out
+  const isAssigning = isPending || !!project.doi?.id
 
   const handleOpen = () => {
     reset()
@@ -38,7 +43,13 @@ const AssignProjectDoiButton = ({project}: AssignProjectDoiButtonProps) => {
   }
 
   const handleAssignDoi = () => {
-    assignProjectDoi({projectId})
+    assignProjectDoi(
+      {projectId},
+      {
+        onSuccess: () =>
+          showSnackbar('DOI assigned successfully.', {variant: 'success'}),
+      },
+    )
   }
 
   return (
@@ -46,7 +57,7 @@ const AssignProjectDoiButton = ({project}: AssignProjectDoiButtonProps) => {
       <Dialog
         // Closes once the assigned DOI shows up in the project data
         open={isOpen && !project.doi?.id}
-        onClose={isPending ? undefined : () => setIsOpen(false)}
+        onClose={isAssigning ? undefined : () => setIsOpen(false)}
         maxWidth='sm'
         fullWidth
       >
@@ -54,11 +65,19 @@ const AssignProjectDoiButton = ({project}: AssignProjectDoiButtonProps) => {
         <DialogContent>
           <Stack gap={2}>
             <DialogContentText>
-              {isPending
+              {isAssigning
                 ? 'DOI assignment in progress... Please wait.'
                 : 'Assign a DOI to your project to ensure it is citable and discoverable.'}
             </DialogContentText>
-            {isPending && (
+            {!isAssigning && (
+              <WarningListBox
+                texts={[
+                  'DOI assignment is irreversible',
+                  'DOI will be permanently associated with this project',
+                ]}
+              />
+            )}
+            {isAssigning && (
               <Box display='flex' justifyContent='center' sx={{mt: 2}}>
                 <CircularProgress size={30} />
               </Box>
@@ -68,25 +87,17 @@ const AssignProjectDoiButton = ({project}: AssignProjectDoiButtonProps) => {
                 {error.message || 'An error occurred while assigning the DOI.'}
               </Alert>
             )}
-            {!isPending && (
-              <WarningListBox
-                texts={[
-                  'DOI assignment is irreversible',
-                  'DOI will be permanently associated with this project',
-                ]}
-              />
-            )}
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setIsOpen(false)} disabled={isPending}>
+          <Button onClick={() => setIsOpen(false)} disabled={isAssigning}>
             Cancel
           </Button>
           <Button
             onClick={handleAssignDoi}
             color='primary'
             variant='contained'
-            disabled={isPending}
+            disabled={isAssigning}
           >
             Assign DOI
           </Button>
