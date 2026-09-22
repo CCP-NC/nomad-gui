@@ -26,6 +26,7 @@ import {
 import PageTabs, {PageTab} from '../../components/page/PageTabs'
 import PageTransition from '../../components/page/PageTransition'
 import {isServerLayoutModeEnabled, useEntryLayouts} from '../../hooks/useLayout'
+import {useWarmCollectedSections} from '../../hooks/useWarmCollectedSections'
 import {EntryMetadataResponse} from '../../models/graphResponseModels'
 import {EntryLayoutState} from '../../models/layoutModels'
 import {EntryContextProps, entryContext} from '../entry/EntryContext'
@@ -137,6 +138,7 @@ function LoadedEntryPage({
   }, [matchingLayouts, selectedLayoutId])
 
   const setLayout = useCallback((id: string) => setSelectedLayoutId(id), [])
+  useWarmCollectedSections(!isLoading && !error && currentLayout != null)
 
   if (isLoading) return null
   if (error) {

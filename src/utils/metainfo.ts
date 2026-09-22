@@ -191,6 +191,7 @@ export type Type =
 
 const fetchedMetainfoCachePrefix = '__fetched_metainfo__'
 const cachedMetainfoScopes = new Map<string, JSONObject>()
+let metainfoScopeEpoch = 0
 const fetchedMetainfoOwners = new Map<
   string,
   {entryId?: string; uploadId?: string}
@@ -300,42 +301,37 @@ function walkObjects(
   value: unknown,
   visitor: (item: JSONObject, path: string[]) => void,
   shouldDescend: (item: JSONObject, path: string[]) => boolean = () => true,
-  path: string[] = [],
-  visited: WeakSet<object> = new WeakSet(),
 ) {
-  if (!isObject(value)) {
-    return
-  }
+  const path: string[] = []
+  const visited = new WeakSet<object>()
 
-  if (visited.has(value)) {
-    return
-  }
-  visited.add(value)
+  const visit = (current: unknown) => {
+    if (!isObject(current) || visited.has(current)) return
+    visited.add(current)
 
-  const objectValue = value as JSONObject
-  visitor(objectValue, path)
+    const objectValue = current as JSONObject
+    visitor(objectValue, path)
+    if (!shouldDescend(objectValue, path)) return
 
-  if (!shouldDescend(objectValue, path)) {
-    return
-  }
-
-  for (const [key, child] of Object.entries(objectValue)) {
-    if (Array.isArray(child)) {
-      child.forEach((item, index) => {
-        if (isObject(item)) {
-          walkObjects(
-            item,
-            visitor,
-            shouldDescend,
-            [...path, key, `${index}`],
-            visited,
-          )
+    for (const [key, child] of Object.entries(objectValue)) {
+      if (Array.isArray(child)) {
+        for (let index = 0; index < child.length; index++) {
+          const item = child[index]
+          if (!isObject(item)) continue
+          path.push(key, `${index}`)
+          visit(item)
+          path.pop()
+          path.pop()
         }
-      })
-    } else if (isObject(child)) {
-      walkObjects(child, visitor, shouldDescend, [...path, key], visited)
+      } else if (isObject(child)) {
+        path.push(key)
+        visit(child)
+        path.pop()
+      }
     }
   }
+
+  visit(value)
 }
 
 function createDefinitionPath(path: string[]) {
@@ -367,6 +363,18 @@ function resetMetainfoCaches(metainfo: Metainfo) {
   metainfo.resolvedCategories = {}
   metainfo.aliasIndex = undefined
   metainfo.cacheVersion += 1
+}
+
+/**
+ * Package definitions are keyed by `qualified_name@<40 hex id>`. Those ids are
+ * stable for the session. Positional response paths such as
+ * `section_definitions/0` are not: the same path points at a different
+ * definition in every graph response.
+ */
+function isReusableDefinitionKey(key: string) {
+  const atIndex = key.lastIndexOf('@')
+  if (atIndex <= 0) return false
+  return definitionIdPattern.test(key.slice(atIndex + 1))
 }
 
 function resolveLocalDefinitionReference(
@@ -1139,6 +1147,15 @@ export class Metainfo {
       } as unknown as Section
     }
 
+    // Installed packages are already on the parent metainfo. Resolving them
+    // again from each graph response rebuilds the same base-section tree.
+    const reused = this.reuseParentSection(resolution.key)
+    if (reused) {
+      this.resolvedSections[identifier] = reused
+      this.resolvedSections[resolution.key] = reused
+      return reused
+    }
+
     const {def: sectionResponse, key: canonicalKey, requestedKey} = resolution
     return this.createResolvedSection(
       sectionResponse,
@@ -1146,6 +1163,23 @@ export class Metainfo {
       identifier,
       requestedKey,
     )
+  }
+
+  /**
+   * Return a section the parent metainfo has already resolved for a stable
+   * definition id. The first lookup resolves it on the parent so later
+   * responses reuse that object instead of filling the definition again.
+   */
+  private reuseParentSection(key: string): Section | undefined {
+    if (!this.parent || !isReusableDefinitionKey(key)) return undefined
+
+    const cached = this.parent.resolvedSections[key]
+    if (cached) {
+      return isUsableSectionDefinition(cached) ? cached : undefined
+    }
+
+    if (!this.parent.resolveDef(key)) return undefined
+    return this.parent.resolveSectionDef(key)
   }
 }
 
@@ -1371,6 +1405,7 @@ export function cacheMetainfoScope(cacheKey: string, scope: JSONObject) {
     cachedMetainfoScopes.delete(cacheKey)
   }
   cachedMetainfoScopes.set(cacheKey, scope)
+  metainfoScopeEpoch += 1
 
   while (cachedMetainfoScopes.size > maxCachedMetainfoScopes) {
     const oldestCacheKey = cachedMetainfoScopes.keys().next().value as
@@ -1388,7 +1423,8 @@ export function hasCachedMetainfoScope(cacheKey: string) {
 }
 
 export function uncacheMetainfoScope(cacheKey: string) {
-  cachedMetainfoScopes.delete(cacheKey)
+  if (!cachedMetainfoScopes.delete(cacheKey)) return
+  metainfoScopeEpoch += 1
 }
 
 export function getCachedMetainfoScopes() {
@@ -1396,7 +1432,9 @@ export function getCachedMetainfoScopes() {
 }
 
 export function clearCachedMetainfoScopes() {
+  if (cachedMetainfoScopes.size === 0) return
   cachedMetainfoScopes.clear()
+  metainfoScopeEpoch += 1
 }
 
 /**
@@ -1418,8 +1456,43 @@ export function createMetainfoForResponse(
   return new Metainfo(scopedData, globalMetainfo)
 }
 
+let activeMetainfoCache:
+  | {
+      version: number
+      scopeEpoch: number
+      data: object
+      metainfo: Metainfo
+    }
+  | undefined
+
+/**
+ * Identity of the metainfo `getActiveMetainfo` returns. It changes when the
+ * global definition cache is reset or a schema scope is added or removed.
+ */
+export function getActiveMetainfoStamp() {
+  return `${globalMetainfo.cacheVersion}:${metainfoScopeEpoch}`
+}
+
 export function getActiveMetainfo() {
-  return createMetainfoForResponse(globalMetainfo.data as JSONObject)
+  const data = globalMetainfo.data
+  const version = globalMetainfo.cacheVersion
+  if (
+    activeMetainfoCache &&
+    activeMetainfoCache.version === version &&
+    activeMetainfoCache.scopeEpoch === metainfoScopeEpoch &&
+    activeMetainfoCache.data === data
+  ) {
+    return activeMetainfoCache.metainfo
+  }
+
+  const metainfo = createMetainfoForResponse(data as JSONObject)
+  activeMetainfoCache = {
+    version,
+    scopeEpoch: metainfoScopeEpoch,
+    data,
+    metainfo,
+  }
+  return metainfo
 }
 
 export function getEntryArchiveDefinition(
@@ -1701,7 +1774,22 @@ export function getQuantityDefinitionReference(
   return property.definition_reference?.replace(/^\/+/, '')
 }
 
+const collectedSectionsCache = new WeakMap<
+  object,
+  {version: number; sections: Section[]}
+>()
+
+function collectedSectionsVersion(metainfo: Metainfo) {
+  return metainfo.data === globalMetainfo.data
+    ? globalMetainfo.cacheVersion
+    : metainfo.cacheVersion
+}
+
 export function collectSections(metainfo: Metainfo): Section[] {
+  const version = collectedSectionsVersion(metainfo)
+  const cached = collectedSectionsCache.get(metainfo.data)
+  if (cached?.version === version) return cached.sections
+
   const sections: Section[] = []
   const seen = new Set<string>()
 
@@ -1724,6 +1812,7 @@ export function collectSections(metainfo: Metainfo): Section[] {
     sections.push(section)
   })
 
+  collectedSectionsCache.set(metainfo.data, {version, sections})
   return sections
 }
 

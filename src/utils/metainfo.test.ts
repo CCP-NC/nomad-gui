@@ -11,9 +11,11 @@ import {
   cacheMetainfoScope,
   clearCachedMetainfoScopes,
   clearFetchedMetainfoCache,
+  collectSections,
   compareEntrySchemaCategoryIds,
   createMetainfoForResponse,
   fillSection,
+  getActiveMetainfo,
   getEntrySchemaCategory,
   getEntrySchemaSections,
   getInheritingSections,
@@ -21,6 +23,7 @@ import {
   getSchemaLabel,
   getSectionDefinition,
   globalMetainfo,
+  isUsableSectionDefinition,
   quantityMDef,
   removeInternalRefs,
   resolveAllMDefs,
@@ -1614,6 +1617,55 @@ describe('resolveGraphResponseMDefs', () => {
     ).toBeUndefined()
   })
 
+  it('reuses a stable definition resolved on the parent metainfo', () => {
+    const key = `nomad.datamodel.Example@${'a'.repeat(40)}`
+    const raw = {
+      m_def: sectionMDef,
+      name: 'Example',
+      base_sections: [],
+      quantities: [
+        {
+          m_def: quantityMDef,
+          name: 'value',
+          type: {type_kind: 'python', type_data: 'str'},
+          shape: [],
+        },
+      ],
+      sub_sections: [],
+    }
+    const parent = new Metainfo({[key]: raw})
+    const first = new Metainfo({archive: {m_def: key}}, parent)
+    const second = new Metainfo({archive: {m_def: key}}, parent)
+
+    const firstSection = first.resolveSectionDef(key)
+    const secondSection = second.resolveSectionDef(key)
+
+    expect(secondSection).toBe(firstSection)
+    expect(secondSection).toBe(parent.resolvedSections[key])
+    expect((secondSection.all_properties.value as Quantity).name).toBe('value')
+  })
+
+  it('does not reuse an unusable definition cached on the parent', () => {
+    const key = `nomad.datamodel.Example@${'b'.repeat(40)}`
+    const raw = {
+      m_def: sectionMDef,
+      name: 'Example',
+      base_sections: [],
+      quantities: [],
+      sub_sections: [],
+    }
+    const parent = new Metainfo({[key]: raw})
+    const stale = {m_def: key, name: 'Stale'} as Section
+    parent.resolvedSections[key] = stale
+    const child = new Metainfo({[key]: raw}, parent)
+
+    const section = child.resolveSectionDef(key)
+
+    expect(section.name).toBe('Example')
+    expect(section).not.toBe(stale)
+    expect(isUsableSectionDefinition(section)).toBe(true)
+  })
+
   it('does not reuse a positional definition from a previous response', () => {
     const createResponse = (name: string): JSONObject => ({
       metainfo: {
@@ -2293,6 +2345,64 @@ describe('getInheritingSections', () => {
     expect(
       getInheritingSections('Base@1').map((section) => section.name),
     ).toEqual(['UploadedChild'])
+  })
+})
+
+describe('collectSections', () => {
+  it('walks a metainfo once and reuses that list', () => {
+    const metainfo = new Metainfo({
+      'Base@1': {
+        name: 'Base',
+        base_sections: [],
+        quantities: [],
+        sub_sections: [],
+      },
+    })
+
+    const first = collectSections(metainfo)
+    expect(collectSections(metainfo)).toBe(first)
+
+    metainfo.cacheVersion += 1
+    expect(collectSections(metainfo)).not.toBe(first)
+  })
+
+  it('reuses the active metainfo when schema scopes are merged', () => {
+    setGlobalMetainfoData({
+      'Base@1': {
+        name: 'Base',
+        base_sections: [],
+        quantities: [],
+        sub_sections: [],
+      },
+    })
+    cacheMetainfoScope('custom-schema', {
+      'Child@1': {
+        name: 'Child',
+        base_sections: ['Base@1'],
+        quantities: [],
+        sub_sections: [],
+      },
+    })
+
+    const active = getActiveMetainfo()
+    expect(getActiveMetainfo()).toBe(active)
+
+    const sections = collectSections(active)
+    expect(collectSections(getActiveMetainfo())).toBe(sections)
+    expect(sections.map((section) => section.name)).toContain('Child')
+
+    cacheMetainfoScope('another-schema', {
+      'Other@1': {
+        name: 'Other',
+        base_sections: [],
+        quantities: [],
+        sub_sections: [],
+      },
+    })
+    expect(getActiveMetainfo()).not.toBe(active)
+    expect(
+      collectSections(getActiveMetainfo()).map((section) => section.name),
+    ).toContain('Other')
   })
 })
 

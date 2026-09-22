@@ -256,7 +256,7 @@ export function ApiProvider({children}: React.PropsWithChildren) {
           effectiveSetLoading,
           user,
         )
-        const source = JSON.parse(JSON.stringify(response)) as GraphResponse
+        const source = structuredClone(response) as GraphResponse
         await resolveGraphResponseMDefs(
           response as JSONObject,
           async (definitionId) => {
