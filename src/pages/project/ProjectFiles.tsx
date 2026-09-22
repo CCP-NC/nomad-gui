@@ -27,11 +27,9 @@ import {
 import useFilesTree from '../../components/page/useFilesTree'
 import {useNewFolderDialog} from '../../components/project/useNewFolderDialog'
 import {encodeURIPath} from '../../components/routing/utils'
-import useAuth from '../../hooks/useAuth'
-import {useUserGroups} from '../../hooks/useUserGroups'
+import {usePermissions} from '../../hooks/usePermissions'
 import {FileResponse, MIs1, Size1} from '../../models/graphResponseModels'
 import {Route as projectFilesRoute} from '../../routes/projects/$projectId/files/$'
-import {getPermissions} from '../../utils/permissions'
 import {SxProps} from '../../utils/types'
 import ProjectFileUploadButton from './ProjectFileUploadButton'
 import ProjectFilesDownload from './ProjectFilesDownload'
@@ -73,8 +71,6 @@ export function ProjectFilePreview({
 
 function ProjectFilesInner() {
   const api = useApi()
-  const {user} = useAuth()
-  const {userGroups} = useUserGroups()
 
   const {projectId, _splat} = projectFilesRoute.useParams()
   const {loadFolderChildren, setIsTreeOpen, isTreeOpen, isDrawerMode} =
@@ -87,7 +83,7 @@ function ProjectFilesInner() {
   const {data: project} = useSuspenseQuery(getProjectOptions(api!, projectId))
   const type = files?.m_is
   const entityType = type === 'File' ? 'file' : 'folder'
-  const {canWrite} = getPermissions(user, userGroups, project)
+  const {canWrite} = usePermissions(project)
   // The upload and create-folder APIs take the path relative to the upload
   // root. `getRawFileUrl` builds download urls and prepends `raw/`, which would
   // upload into a stray `raw` directory instead of the current folder.
@@ -273,6 +269,7 @@ function ProjectFilesInner() {
             ) : (
               <ProjectFilesTable
                 projectId={projectId}
+                project={project}
                 data={files}
                 onDeleted={() => loadFolderChildren(path, undefined, true)}
                 path={path}

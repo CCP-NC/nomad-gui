@@ -40,7 +40,9 @@ import DropZone from '../../components/upload/DropZone'
 import UploadDialog from '../../components/upload/UploadDialog'
 import {isOverwriteConflictError} from '../../components/upload/uploadErrors'
 import useEntryServerLayoutPrefetch from '../../hooks/useEntryServerLayoutPrefetch'
+import {usePermissions} from '../../hooks/usePermissions'
 import {DirectoryResponse, FileResponse} from '../../models/graphResponseModels'
+import {PermissionsData} from '../../utils/permissions'
 import {ENV} from '../../utils/env'
 import {getParentFolderPath} from '../../utils/filePaths'
 import {approxInteger, getRelativePath, makeFile} from '../../utils/utils'
@@ -54,6 +56,7 @@ import ProjectFilesRenameFileOrFolder from './ProjectFilesRenameFileOrFolder'
 
 type ProjectFilesTableProps = {
   projectId: string
+  project: PermissionsData
   path: string
   navigatePath?: (path: string) => string
   data: DirectoryResponse | FileResponse
@@ -90,6 +93,7 @@ function groupFilesByDir(files: FileList | File[], basePath: string = '') {
 
 export default function ProjectFilesTable({
   projectId,
+  project,
   data,
   path,
   navigatePath,
@@ -113,6 +117,7 @@ export default function ProjectFilesTable({
       : undefined
   const {isPage, entity, navigateToEntry} = useSelect()
   const {prefetchEntry} = useEntryServerLayoutPrefetch()
+  const {canWrite} = usePermissions(project)
   const encodedPath = encodeURIPath(path)
   const [batchProgress, setBatchProgress] = useState<number | null>(null)
   const [dirProgress, setDirProgress] = useState<number | null>(null)
@@ -220,6 +225,7 @@ export default function ProjectFilesTable({
   )
 
   async function handleDrop(files: FileList | File[] | null) {
+    if (!canWrite) return
     try {
       await uploadFiles({files})
     } catch (error) {
@@ -233,6 +239,7 @@ export default function ProjectFilesTable({
     onDrop: handleDrop,
     noClick: true,
     noKeyboard: true,
+    disabled: !canWrite,
   })
 
   const handleDownload = useCallback(
@@ -360,25 +367,41 @@ export default function ProjectFilesTable({
           <ListItemText>Open {(row.m_is || '').toLowerCase()}</ListItemText>
         </MenuItem>,
         <Divider key='devider-1' />,
-        <MenuItem key='rename' onClick={() => setRowToRename(row)}>
+        <MenuItem
+          key='rename'
+          disabled={!canWrite}
+          onClick={() => setRowToRename(row)}
+        >
           <ListItemIcon>
             <EditIcon fontSize='small' />
           </ListItemIcon>
           <ListItemText>Rename</ListItemText>
         </MenuItem>,
-        <MenuItem key='move' onClick={() => setRowToMove(row)}>
+        <MenuItem
+          key='move'
+          disabled={!canWrite}
+          onClick={() => setRowToMove(row)}
+        >
           <ListItemIcon>
             <MoveFileIcon fontSize='small' />
           </ListItemIcon>
           <ListItemText>Move</ListItemText>
         </MenuItem>,
-        <MenuItem key='copy' onClick={() => setRowToCopy(row)}>
+        <MenuItem
+          key='copy'
+          disabled={!canWrite}
+          onClick={() => setRowToCopy(row)}
+        >
           <ListItemIcon>
             <CopyIcon fontSize='small' />
           </ListItemIcon>
           <ListItemText>Copy</ListItemText>
         </MenuItem>,
-        <MenuItem key='delete' onClick={() => setRowsToDelete([row])}>
+        <MenuItem
+          key='delete'
+          disabled={!canWrite}
+          onClick={() => setRowsToDelete([row])}
+        >
           <ListItemIcon>
             <DeleteIcon fontSize='small' />
           </ListItemIcon>
@@ -416,7 +439,7 @@ export default function ProjectFilesTable({
       }
       return contextMenuItems
     },
-    [navigatePath, projectId, handleDownload, isLoading, path],
+    [canWrite, navigatePath, projectId, handleDownload, isLoading, path],
   )
 
   const toolbarSelectActions = useCallback(
@@ -456,13 +479,17 @@ export default function ProjectFilesTable({
           <IconButton onClick={handleDownload} color='inherit'>
             <CloudDownloadIcon />
           </IconButton>
-          <IconButton onClick={handleDeleteMultipleFiles} color='inherit'>
+          <IconButton
+            onClick={handleDeleteMultipleFiles}
+            color='inherit'
+            disabled={!canWrite}
+          >
             <DeleteIcon />
           </IconButton>
         </>
       )
     },
-    [path, projectId],
+    [canWrite, path, projectId],
   )
 
   const isDisabledRow = useCallback(

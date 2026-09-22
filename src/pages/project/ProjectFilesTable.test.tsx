@@ -35,6 +35,13 @@ vi.mock('../../api/mutations', () => ({
   useCreateNewFolder: () => ({mutateAsync: mockMutateCreateNewFolder}),
 }))
 
+vi.mock('../../hooks/useUserGroups', () => ({
+  useUserGroups: () => ({
+    userGroups: [],
+    refetchUserGroups: vi.fn(),
+  }),
+}))
+
 vi.mock('../../hooks/useEntryServerLayoutPrefetch', () => ({
   default: () => ({
     cancelEntryPrefetch: mockCancelEntryPrefetch,
@@ -80,47 +87,41 @@ vi.mock('../../components/table/RoutingTable', async () => {
       toolbarSelectActions,
     }: any) => {
       const firstRow = data[0]
-      const clickContextMenuItem = (key: string) => {
+      const contextMenuItem = (key: string) => {
         const items = rowContextMenuItems?.(firstRow) ?? []
-        const item = items.find((item: React.ReactElement) => item?.key === key)
-        item?.props.onClick()
+        return items.find((item: React.ReactElement) => item?.key === key)
       }
-      const clickContextDownload = () => clickContextMenuItem('download')
-      const clickContextMove = () => clickContextMenuItem('move')
-      const clickContextCopy = () => clickContextMenuItem('copy')
-      const clickContextRename = () => clickContextMenuItem('rename')
-      const clickToolbarDownload = () => {
+      const contextMenuButton = (key: string, label: string) => {
+        const item = contextMenuItem(key)
+        return React.createElement(
+          'button',
+          {
+            type: 'button',
+            disabled: Boolean(item?.props.disabled),
+            onClick: () => item?.props.onClick?.(),
+          },
+          label,
+        )
+      }
+      const toolbarButtons = () => {
         const actions = toolbarSelectActions?.({
           getSelectedRowModel: () => ({rows: [{original: firstRow}]}),
           resetRowSelection: vi.fn(),
         })
-        const buttons = React.Children.toArray(actions?.props.children)
-        ;(buttons[0] as React.ReactElement)?.props.onClick()
+        return React.Children.toArray(actions?.props.children) as React.ReactElement[]
+      }
+      const clickToolbarDownload = () => {
+        toolbarButtons()[0]?.props.onClick()
       }
 
       return React.createElement(
         'div',
         null,
-        React.createElement(
-          'button',
-          {type: 'button', onClick: clickContextDownload},
-          'context download',
-        ),
-        React.createElement(
-          'button',
-          {type: 'button', onClick: clickContextMove},
-          'context move',
-        ),
-        React.createElement(
-          'button',
-          {type: 'button', onClick: clickContextCopy},
-          'context copy',
-        ),
-        React.createElement(
-          'button',
-          {type: 'button', onClick: clickContextRename},
-          'context rename',
-        ),
+        contextMenuButton('download', 'context download'),
+        contextMenuButton('move', 'context move'),
+        contextMenuButton('copy', 'context copy'),
+        contextMenuButton('rename', 'context rename'),
+        contextMenuButton('delete', 'context delete'),
         React.createElement(
           'button',
           {type: 'button', onClick: clickToolbarDownload},
@@ -150,6 +151,11 @@ const defaultProps = {
   projectId: 'test-project',
   path: '',
   data: {} as DirectoryResponse,
+  // Matches the signed-in user from MockAuthProvider.
+  project: {
+    published: false,
+    main_author: {user_id: 'testuser-id'},
+  },
 }
 
 beforeEach(() => {
@@ -332,6 +338,31 @@ describe('ProjectFilesTable – move and copy', () => {
     await user.click(screen.getByRole('button', {name: 'context rename'}))
 
     expect(screen.getByTestId('rename-dialog')).toHaveTextContent('my-folder')
+  })
+
+  it('disables changes when the signed-in user cannot write', async () => {
+    await renderWithRouter(
+      <ProjectFilesTable
+        {...defaultProps}
+        data={data}
+        project={{
+          published: false,
+          main_author: {user_id: 'someone-else'},
+          coauthors: [{user_id: 'another-person'}],
+        }}
+      />,
+    )
+
+    expect(screen.getByRole('button', {name: 'context rename'})).toBeDisabled()
+    expect(screen.getByRole('button', {name: 'context move'})).toBeDisabled()
+    expect(screen.getByRole('button', {name: 'context copy'})).toBeDisabled()
+    expect(screen.getByRole('button', {name: 'context delete'})).toBeDisabled()
+    expect(screen.getByRole('button', {name: 'context download'})).toBeEnabled()
+
+    await act(async () => {
+      capturedOnDrop!([makeTestFile('a.txt')])
+    })
+    expect(mockMutateFileUpload).not.toHaveBeenCalled()
   })
 })
 

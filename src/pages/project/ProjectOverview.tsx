@@ -14,10 +14,8 @@ import {PageContent} from '../../components/page/PageContent'
 import {useNewFolderDialog} from '../../components/project/useNewFolderDialog'
 import {encodeURIPath} from '../../components/routing/utils'
 import {useActionSchemas} from '../../hooks/useActions'
-import useAuth from '../../hooks/useAuth'
-import {useUserGroups} from '../../hooks/useUserGroups'
+import {usePermissions} from '../../hooks/usePermissions'
 import {Route as projectRoute} from '../../routes/projects/$projectId'
-import {getPermissions} from '../../utils/permissions'
 import ProejctReadmePanel from './ProejctReadmePanel'
 import ProjectDetailsPanel from './ProjectDetailsPanel'
 import ProjectFileUploadButton from './ProjectFileUploadButton'
@@ -34,9 +32,7 @@ export default function ProjectOverview() {
   )
   const hasReadme = Object.keys(files).includes('README.md')
   const {data: project} = useSuspenseQuery(getProjectOptions(api!, projectId))
-  const {user} = useAuth()
-  const {userGroups} = useUserGroups()
-  const {canWrite} = getPermissions(user, userGroups, project)
+  const {canWrite} = usePermissions(project)
   const {open: openCreateEntry, dialog: createEntryDialog} =
     useCreateEntryDialog({projectId})
   const path = ''
@@ -170,6 +166,7 @@ export default function ProjectOverview() {
             <ProjectFilesTable
               path=''
               projectId={projectId}
+              project={project}
               data={files}
               // This table navigates to the files page when a file or folder is opened
               navigatePath={(path) => `files/${path}`}

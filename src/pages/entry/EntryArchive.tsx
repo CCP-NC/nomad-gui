@@ -51,11 +51,10 @@ import {
 import useSelect from '../../components/navigation/useSelect'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
-import useAuth from '../../hooks/useAuth'
-import {useUserGroups} from '../../hooks/useUserGroups'
+import {usePermissions} from '../../hooks/usePermissions'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {Section} from '../../utils/metainfo'
-import {PermissionsData, getPermissions} from '../../utils/permissions'
+import {PermissionsData} from '../../utils/permissions'
 import EntryArchiveLoading from './EntryArchiveLoading'
 import useEntry from './EntryContext'
 import TechnicalViewToggle from './TechnicalViewToggle'
@@ -69,13 +68,7 @@ function EntryArchiveInner() {
   const archivePath = path || ''
   const {isPage} = useSelect()
   const {index, preview} = useEntry()
-  const {user} = useAuth()
-  const {userGroups} = useUserGroups()
-  const {canWrite} = getPermissions(
-    user,
-    userGroups,
-    index as unknown as PermissionsData,
-  )
+  const {canWrite} = usePermissions(index as unknown as PermissionsData)
   const {value, source, getDefinition, change} =
     useArchiveProperty<MSectionResponse>(archivePath)
   const definition = value?.m_def as Section

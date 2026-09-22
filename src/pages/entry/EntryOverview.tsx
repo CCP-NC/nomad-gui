@@ -26,12 +26,11 @@ import ErrorBoundary from '../../components/misc/ErrorBoundary'
 import {FileIcon, GoToIcon} from '../../components/misc/icons'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
-import useAuth from '../../hooks/useAuth'
 import {isServerLayoutModeEnabled} from '../../hooks/useLayout'
-import {useUserGroups} from '../../hooks/useUserGroups'
+import {usePermissions} from '../../hooks/usePermissions'
 import {GraphRequest, MSectionRequest} from '../../models/graphRequestModels'
 import {EntryResponse, MSectionResponse} from '../../models/graphResponseModels'
-import {PermissionsData, getPermissions} from '../../utils/permissions'
+import {PermissionsData} from '../../utils/permissions'
 import useEntry from './EntryContext'
 import EntryDataEditor from './EntryDataEditor'
 import EntryLayoutSelector from './EntryLayoutSelector'
@@ -212,13 +211,7 @@ export default function EntryOverview() {
   const {index, layout, defaultLayoutId, defaultArchiveRequest} = useEntry()
   const useServerLayouts = isServerLayoutModeEnabled()
   const {technicalView, onTechnicalViewToggle} = useTechnicalViewToggle()
-  const {user} = useAuth()
-  const {userGroups} = useUserGroups()
-  const {canWrite} = getPermissions(
-    user,
-    userGroups,
-    index as unknown as PermissionsData,
-  )
+  const {canWrite} = usePermissions(index as unknown as PermissionsData)
   const mainfileUrl = `/projects/${index.upload_id}/files/${index.mainfile}`
   const writable = canWrite && index.parser_name === 'parsers/archive'
   const schemaPackageEntry = isSchemaPackageEntry(index)

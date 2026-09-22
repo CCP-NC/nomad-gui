@@ -31,10 +31,9 @@ import useRecent from '../../components/userStorage/useUserStorageRecent'
 import Value from '../../components/values/containers/Value'
 import Text from '../../components/values/primitives/Text'
 import useAuth from '../../hooks/useAuth'
-import {useUserGroups} from '../../hooks/useUserGroups'
+import {usePermissions} from '../../hooks/usePermissions'
 import {UploadResponse} from '../../models/graphResponseModels'
 import {Route as projectRoute} from '../../routes/projects/$projectId'
-import {getPermissions} from '../../utils/permissions'
 import OwnershipActionButton from './ProjectOwnershipActionButton'
 
 export default function ProjectPage() {
@@ -61,9 +60,8 @@ export default function ProjectPage() {
   })
 
   const {user} = useAuth()
-  const {userGroups} = useUserGroups()
   const snackbar = useSnackbar()
-  const permissions = getPermissions(user, userGroups, data)
+  const permissions = usePermissions(data)
   const {
     published,
     with_embargo,
