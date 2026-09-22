@@ -525,6 +525,18 @@ function getPrimitiveOrPrimitiveKey(
       // TODO
       return 'Text'
     }
+    // Generic fallback: a custom type that carries an underlying primitive dtype
+    // (e.g. the nomad-simulations bounded numeric types serialize `type_dtype`)
+    // renders by that dtype, so the GUI needs no per-type entry.
+    if (type.type_dtype) {
+      if (pythonPrimitiveMapping[type.type_dtype]) {
+        return pythonPrimitiveMapping[type.type_dtype]
+      }
+      if (/^(u?int|float|complex)\d*$/.test(type.type_dtype)) {
+        return 'Numeral'
+      }
+      throw new Error(`Unknown quantity custom type_dtype ${type.type_dtype}`)
+    }
     throw new Error(`Unknown quantity custom type ${type.type_data}`)
   }
   if (type.type_kind === 'enum') {

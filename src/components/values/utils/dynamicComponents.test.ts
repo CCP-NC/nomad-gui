@@ -76,6 +76,36 @@ describe('createDynamicComponentSpec', () => {
         'Text',
       ] as [string, CustomType, Primitives]
     }),
+    // Custom types render by their underlying `type_dtype`, generically — no
+    // per-type entry. Covers the nomad-simulations bounded numeric types.
+    [
+      'custom float dtype (m_float_bounded)',
+      {
+        type_kind: 'custom',
+        type_data:
+          'nomad_simulations.schema_packages.data_types.m_float_bounded',
+        type_dtype: 'float',
+      } satisfies Quantity['type'],
+      'Numeral',
+    ],
+    [
+      'custom int dtype (m_int_bounded)',
+      {
+        type_kind: 'custom',
+        type_data: 'nomad_simulations.schema_packages.data_types.m_int_bounded',
+        type_dtype: 'int',
+      } satisfies Quantity['type'],
+      'Numeral',
+    ],
+    [
+      'custom numpy float dtype',
+      {
+        type_kind: 'custom',
+        type_data: 'some.plugin.CustomFloat',
+        type_dtype: 'float64',
+      } satisfies Quantity['type'],
+      'Numeral',
+    ] as [string, CustomType, Primitives],
     [
       'Enum',
       {
@@ -192,6 +222,22 @@ describe('createDynamicComponentSpec', () => {
           type: {type_kind: 'custom', type_data: 'unknown'},
         } as unknown as Quantity).component,
     ).toThrow('Unknown quantity custom type unknown')
+  })
+
+  it('throws for unknown custom type_dtype', () => {
+    expect(
+      () =>
+        createDynamicComponentSpec({
+          m_def: quantityMDef,
+          shape: [],
+          name: 'test',
+          type: {
+            type_kind: 'custom',
+            type_data: 'some.plugin.Weird',
+            type_dtype: 'weird',
+          },
+        } as unknown as Quantity).component,
+    ).toThrow('Unknown quantity custom type_dtype weird')
   })
 
   it.each([

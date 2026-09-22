@@ -163,6 +163,10 @@ export type NumpyType = {
 export type CustomType<TypeData = unknown> = {
   type_kind: 'custom'
   type_data: TypeData
+  // Underlying primitive dtype for custom types that wrap one (e.g. the
+  // nomad-simulations bounded numeric types carry `"float"` / `"int"`). Absent
+  // for semantic custom types (Datetime, URL, JSON, …).
+  type_dtype?: string
 }
 export type ReferenceType = {
   type_kind: 'reference'
