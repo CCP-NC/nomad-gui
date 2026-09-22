@@ -111,9 +111,15 @@ def generate_config():
         'auth': {
             'pat_max_lifetime': '*',
         },
-        'services': '*',
+        'services': {
+            'api_host': '*',
+            'api_port': '*',
+            'api_base_path': '*',
+            'https': '*',
+            'upload_limit': '*',
+        },
         'oasis': {'terms_of_service_url': '*'},
-        'actions': '*',
+        'actions': {'action_assets': {'max_file_size_bytes': '*'}},
         'ui': {'unit_systems': '*', 'north_base': '*', 'entry': {'server_layouts': '*'}},
         'north': {'enabled': '*', 'enable_new_hub_api': '*'},
         'temporal': {'enabled': '*'},
@@ -136,12 +142,12 @@ def generate_config():
             return data
         return None
 
-    config_data = filter_config(config.dict(), include_filter)
+    config_data = filter_config(config.model_dump(), include_filter)
 
     # Add a filtered list of unit systems
     unit_systems = []
     for key, value in config.ui.unit_systems.filtered_items():
-        unit_system = value.dict()
+        unit_system = value.model_dump()
         unit_system.update({'id': key})
         unit_systems.append(unit_system)
     config_data['ui']['unit_systems'] = {
