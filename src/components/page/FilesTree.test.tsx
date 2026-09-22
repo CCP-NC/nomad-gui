@@ -19,17 +19,8 @@ const theme = createTheme(lightTheme, {
 })
 
 vi.mock('@tanstack/react-router', () => ({
-  Link: ({
-    children,
-    to,
-    onClick,
-    ...rest
-  }: ComponentProps<typeof Link>) => (
-    <a
-      href={to}
-      onClick={onClick}
-      {...rest}
-    >
+  Link: ({children, to, onClick, ...rest}: ComponentProps<typeof Link>) => (
+    <a href={to} onClick={onClick} {...rest}>
       {children as React.ReactNode}
     </a>
   ),
@@ -82,6 +73,7 @@ interface ContextOverrides {
   selectedFolder?: string | null
   setSelectedFolder?: ReturnType<typeof vi.fn>
   loadChildrenOnNavigate?: boolean
+  itemAdornment?: (item: FileTreeItem) => React.ReactNode
 }
 
 type TreeContextProps = ComponentProps<typeof TreeContext.Provider>['value']
@@ -106,6 +98,7 @@ function buildContextValue(overrides: ContextOverrides = {}): TreeContextProps {
     selectedFolder: overrides.selectedFolder ?? null,
     setSelectedFolder: overrides.setSelectedFolder ?? vi.fn(),
     loadChildrenOnNavigate: overrides.loadChildrenOnNavigate,
+    itemAdornment: overrides.itemAdornment,
     path: '/',
   } as TreeContextProps
 }
@@ -377,6 +370,54 @@ describe('FilesTree', () => {
 
       expect(await screen.findByRole('tooltip')).toHaveTextContent(
         /empty folder/i,
+      )
+    })
+  })
+
+  describe('item adornment', () => {
+    function getAdornment() {
+      return document.querySelector(
+        '[data-testid="item-adornment"]',
+      ) as HTMLElement | null
+    }
+
+    it('renders the adornment returned by itemAdornment for an item', () => {
+      renderWithContext({
+        items: [makeDir('Sample', 'Sample')],
+        itemAdornment: (item) =>
+          item.id === 'Sample' ? (
+            <span data-testid='item-adornment'>*</span>
+          ) : null,
+      })
+      expect(getAdornment()).toBeInTheDocument()
+    })
+
+    it('renders nothing when itemAdornment returns null for an item', () => {
+      renderWithContext({
+        items: [makeDir('Analysis', 'Analysis')],
+        itemAdornment: (item) =>
+          item.id === 'Sample' ? (
+            <span data-testid='item-adornment'>*</span>
+          ) : null,
+      })
+      expect(getAdornment()).not.toBeInTheDocument()
+    })
+
+    it('renders nothing when itemAdornment is not configured', () => {
+      renderWithContext({
+        items: [makeDir('Sample', 'Sample')],
+      })
+      expect(getAdornment()).not.toBeInTheDocument()
+    })
+
+    it('passes the full tree item to itemAdornment', () => {
+      const itemAdornment = vi.fn().mockReturnValue(null)
+      renderWithContext({
+        items: [{...makeDir('Sample', 'Sample'), instantiable: true}],
+        itemAdornment,
+      })
+      expect(itemAdornment).toHaveBeenCalledWith(
+        expect.objectContaining({id: 'Sample', instantiable: true}),
       )
     })
   })

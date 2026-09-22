@@ -1,4 +1,4 @@
-import {Dispatch, SetStateAction, createContext} from 'react'
+import {Dispatch, ReactNode, SetStateAction, createContext} from 'react'
 
 import {
   DirectoryResponse,
@@ -20,6 +20,8 @@ type FileTreeItem = {
   chip?: string
   /** Emphasize the label (e.g. package prefixes in the schema tree). */
   emphasized?: boolean
+  /** True for schemas that can be used to create entries directly (inherit EntryData). */
+  instantiable?: boolean
 }
 type FileTreeMode = 'navigation' | 'single-file-select' | 'single-folder-select'
 type FileTreeSelectedFile = string | null
@@ -50,6 +52,10 @@ type TreeContextType = {
   showIcons?: boolean
   /** Whether navigation links should eagerly load directory children. */
   loadChildrenOnNavigate?: boolean
+  /** Tooltip label for a childless directory's disabled toggle. Defaults to 'Empty folder'. */
+  emptyItemLabel?: string
+  /** Renders an optional adornment before an item's label. */
+  itemAdornment?: (item: FileTreeItem) => ReactNode
 }
 // Create a context with a default value
 const TreeContext = createContext<TreeContextType | null>(null)

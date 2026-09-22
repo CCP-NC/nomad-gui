@@ -1,3 +1,4 @@
+import {FileTreeItem} from '../components/page/FilesTreeContext'
 import {
   Metainfo,
   Quantity,
@@ -9,13 +10,13 @@ import {
   sectionMDef,
   subSectionMDef,
 } from './metainfo'
-import {FileTreeItem} from '../components/page/FilesTreeContext'
 import {
   buildRootTreeItems,
   buildSearchIndex,
   buildTreeChildren,
   getExpandedIdsForPath,
   getPackageNameFromSection,
+  getPackagePrefixStats,
   getPackagePrefixes,
   getParentSchemaPath,
   getPathForDefinition,
@@ -216,6 +217,57 @@ describe('schemaBrowser', () => {
     ])
   })
 
+  it('marks tree items without subsections as empty', () => {
+    // Nodes stay 'Directory' even when empty, mirroring the file browser's
+    // empty-folder handling, so the tree still renders a (disabled) toggle.
+    const roots = buildRootTreeItems(metainfo)
+    const nomadRoot = roots.find((r) => r.id === 'nomad')
+    expect(nomadRoot).toEqual(expect.objectContaining({m_is: 'Directory'}))
+    expect(nomadRoot).not.toHaveProperty('isEmpty')
+
+    const sections = buildTreeChildren('runschema', metainfo)
+    const methodSection = sections.find((s) => s.id === 'runschema/Method')
+    expect(methodSection).toEqual(expect.objectContaining({m_is: 'Directory'}))
+    expect(methodSection).not.toHaveProperty('isEmpty')
+    expect(sections.find((s) => s.id === 'runschema/Run')).toEqual(
+      expect.objectContaining({m_is: 'Directory', isEmpty: true}),
+    )
+
+    const methodChildren = buildTreeChildren('runschema/Method', metainfo)
+    expect(methodChildren.find((s) => s.id === 'runschema/Method/dft')).toEqual(
+      expect.objectContaining({m_is: 'Directory', isEmpty: true}),
+    )
+
+    // A prefix filtered down to zero matching sections (e.g. an unmatched
+    // source query) is itself empty, not just its sections.
+    const emptyRoots = buildRootTreeItems(metainfo, 'nomad.other')
+    expect(emptyRoots).toEqual([
+      expect.objectContaining({id: 'nomad', m_is: 'Directory', isEmpty: true}),
+    ])
+  })
+
+  it('computes stats for a package prefix across its real packages', () => {
+    // 'runschema' groups two real packages (runschema.method, runschema.run)
+    // and three distinct sections (Method, DFT, Run) with 3 quantities total.
+    expect(getPackagePrefixStats('runschema', metainfo)).toEqual({
+      subPackageCount: 2,
+      sectionCount: 3,
+      quantityCount: 3,
+    })
+
+    expect(getPackagePrefixStats('nomad', metainfo)).toEqual({
+      subPackageCount: 1,
+      sectionCount: 1,
+      quantityCount: 0,
+    })
+
+    expect(getPackagePrefixStats('missing', metainfo)).toEqual({
+      subPackageCount: 0,
+      sectionCount: 0,
+      quantityCount: 0,
+    })
+  })
+
   it('builds href paths for definitions using prefixes', () => {
     expect(getPathForDefinition(method, undefined, metainfo)).toBe(
       'runschema/Method',
@@ -230,6 +282,21 @@ describe('schemaBrowser', () => {
     expect(
       getPathForDefinition(method.quantities[0], 'runschema/Method', metainfo),
     ).toBe('runschema/Method/q/type')
+  })
+
+  it('does not guess a path for a section with no indexed package', () => {
+    // Mirrors `ArchiveSection`: a fully resolved section (real data, not a
+    // fallback placeholder) whose `m_def` is a plain qualified name with no
+    // curated package/aliases, so it never appears in `collectPackagedSections`.
+    const archiveSection = makeSection(
+      'ArchiveSection',
+      'nomad.datamodel.data',
+      {
+        m_def:
+          'nomad.datamodel.data.ArchiveSection@a4fc26727b8b3b1711ff8cea9896ac1910987509',
+      },
+    )
+    expect(getPathForDefinition(archiveSection, undefined, metainfo)).toBeNull()
   })
 
   it('walks up a schema path', () => {
@@ -249,15 +316,28 @@ describe('schemaBrowser', () => {
     expect(getParentSchemaPath(undefined)).toBeNull()
   })
 
-  it('computes expanded ids for a deep path', () => {
-    expect(getExpandedIdsForPath('runschema/Method/dft')).toEqual([
+  it('computes expanded ids for a deep path ending on a childless node', () => {
+    expect(getExpandedIdsForPath('runschema/Method/dft', metainfo)).toEqual([
       'runschema',
       'runschema/Method',
     ])
   })
 
-  it('does not expand a package root when its overview is selected', () => {
-    expect(getExpandedIdsForPath('runschema')).toEqual([])
+  it('also expands the selected node itself when it has its own children', () => {
+    expect(getExpandedIdsForPath('runschema/Method', metainfo)).toEqual([
+      'runschema',
+      'runschema/Method',
+    ])
+  })
+
+  it('does not expand a leaf with no children of its own', () => {
+    expect(getExpandedIdsForPath('runschema/Run', metainfo)).toEqual([
+      'runschema',
+    ])
+  })
+
+  it('expands a package root that has sections when its overview is selected', () => {
+    expect(getExpandedIdsForPath('runschema', metainfo)).toEqual(['runschema'])
   })
 
   it('returns the package root for a schema path', () => {
@@ -265,13 +345,24 @@ describe('schemaBrowser', () => {
     expect(getSchemaPathRoot(undefined)).toBeUndefined()
   })
 
-  it('collapses a package when its overview route is selected', () => {
+  it('opens a package overview route instead of collapsing it', () => {
     expect(
       syncExpandedIdsForPath(
         ['nomad', 'runschema', 'runschema/Method'],
         'runschema',
+        metainfo,
       ),
-    ).toEqual(['nomad'])
+    ).toEqual(['nomad', 'runschema', 'runschema/Method'])
+  })
+
+  it('opens the selected section without closing other expanded branches', () => {
+    expect(
+      syncExpandedIdsForPath(
+        ['nomad', 'runschema/Method'],
+        'runschema/Method',
+        metainfo,
+      ),
+    ).toEqual(['nomad', 'runschema/Method', 'runschema'])
   })
 
   describe('getTreePage', () => {
@@ -307,32 +398,131 @@ describe('schemaBrowser', () => {
 
     it('windows the first page and reports pagination metadata', () => {
       const {pageItems, pagination} = paginateTreeItems(items, 1, 20)
-      expect(pageItems.map((i) => i.id)).toEqual(items.slice(0, 20).map((i) => i.id))
-      expect(pagination).toEqual({page: 1, page_size: 20, total: 45, order: 'asc'})
+      expect(pageItems.map((i) => i.id)).toEqual(
+        items.slice(0, 20).map((i) => i.id),
+      )
+      expect(pagination).toEqual({
+        page: 1,
+        page_size: 20,
+        total: 45,
+        order: 'asc',
+      })
     })
 
     it('windows a middle page', () => {
       const {pageItems, pagination} = paginateTreeItems(items, 2, 20)
-      expect(pageItems.map((i) => i.id)).toEqual(items.slice(20, 40).map((i) => i.id))
+      expect(pageItems.map((i) => i.id)).toEqual(
+        items.slice(20, 40).map((i) => i.id),
+      )
       expect(pagination.page).toBe(2)
     })
 
     it('windows a trailing partial page', () => {
       const {pageItems, pagination} = paginateTreeItems(items, 3, 20)
-      expect(pageItems.map((i) => i.id)).toEqual(items.slice(40, 45).map((i) => i.id))
+      expect(pageItems.map((i) => i.id)).toEqual(
+        items.slice(40, 45).map((i) => i.id),
+      )
       expect(pagination.total).toBe(45)
     })
 
     it('clamps a page below 1 to page 1', () => {
       const {pageItems, pagination} = paginateTreeItems(items, 0, 20)
       expect(pagination.page).toBe(1)
-      expect(pageItems.map((i) => i.id)).toEqual(items.slice(0, 20).map((i) => i.id))
+      expect(pageItems.map((i) => i.id)).toEqual(
+        items.slice(0, 20).map((i) => i.id),
+      )
     })
 
     it('handles an empty items array', () => {
       const {pageItems, pagination} = paginateTreeItems([], 1, 20)
       expect(pageItems).toEqual([])
-      expect(pagination).toEqual({page: 1, page_size: 20, total: 0, order: 'asc'})
+      expect(pagination).toEqual({
+        page: 1,
+        page_size: 20,
+        total: 0,
+        order: 'asc',
+      })
+    })
+  })
+
+  describe('instantiable schemas', () => {
+    const instantiableMetainfo = new Metainfo({
+      'metainfo/nomad.datamodel/section_definitions/EntryData': {
+        m_def: sectionMDef,
+        name: 'EntryData',
+        base_sections: [],
+        quantities: [],
+        sub_sections: [],
+      },
+      'metainfo/pkg.schema/section_definitions/Sample': {
+        m_def: sectionMDef,
+        name: 'Sample',
+        base_sections: [
+          'metainfo/nomad.datamodel/section_definitions/EntryData',
+        ],
+        quantities: [],
+        sub_sections: [],
+      },
+      'metainfo/pkg.schema/section_definitions/Zebra': {
+        m_def: sectionMDef,
+        name: 'Zebra',
+        base_sections: [
+          'metainfo/nomad.datamodel/section_definitions/EntryData',
+        ],
+        quantities: [],
+        sub_sections: [],
+      },
+      'metainfo/pkg.schema/section_definitions/Analysis': {
+        m_def: sectionMDef,
+        name: 'Analysis',
+        base_sections: [],
+        quantities: [],
+        sub_sections: [],
+      },
+      'metainfo/pkg.schema/section_definitions/Disabled': {
+        m_def: sectionMDef,
+        name: 'Disabled',
+        m_annotations: {schema: [{enabled: false}]},
+        base_sections: [
+          'metainfo/nomad.datamodel/section_definitions/EntryData',
+        ],
+        quantities: [],
+        sub_sections: [],
+      },
+    })
+
+    it('marks sections inheriting EntryData as instantiable', () => {
+      const items = buildTreeChildren('pkg', instantiableMetainfo)
+      expect(items.find((i) => i.label === 'Sample')).toEqual(
+        expect.objectContaining({instantiable: true}),
+      )
+      expect(items.find((i) => i.label === 'Zebra')).toEqual(
+        expect.objectContaining({instantiable: true}),
+      )
+    })
+
+    it('does not mark unrelated sections as instantiable', () => {
+      const items = buildTreeChildren('pkg', instantiableMetainfo)
+      expect(items.find((i) => i.label === 'Analysis')).not.toHaveProperty(
+        'instantiable',
+      )
+    })
+
+    it('does not mark a schema-disabled EntryData subclass as instantiable', () => {
+      const items = buildTreeChildren('pkg', instantiableMetainfo)
+      expect(items.find((i) => i.label === 'Disabled')).not.toHaveProperty(
+        'instantiable',
+      )
+    })
+
+    it('sorts instantiable sections before others, alphabetically within each group', () => {
+      const items = buildTreeChildren('pkg', instantiableMetainfo)
+      expect(items.map((i) => i.label)).toEqual([
+        'Sample',
+        'Zebra',
+        'Analysis',
+        'Disabled',
+      ])
     })
   })
 

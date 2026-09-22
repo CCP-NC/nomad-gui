@@ -56,6 +56,7 @@ const TreeItemLabel = forwardRef<
     setSelectedFolder,
     path,
     showIcons,
+    itemAdornment,
   } = useFilesTree()
   const theme = useTheme()
   const icon = !(showIcons ?? true) ? null : m_is == 'File' ? (
@@ -123,6 +124,7 @@ const TreeItemLabel = forwardRef<
           {icon}
         </Box>
       )}
+      {itemAdornment?.(item)}
       <Box
         component='span'
         sx={{
@@ -207,6 +209,7 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
     setIsTreeOpen,
     loadChildrenOnNavigate = true,
     mode,
+    emptyItemLabel = 'Empty folder',
   } = useFilesTree()
   const theme = useTheme()
 
@@ -275,7 +278,7 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
           {(status.expandable || item.m_is == 'Directory') && (
             <>
               {item.isEmpty ? (
-                <Tooltip title='Empty folder'>
+                <Tooltip title={emptyItemLabel}>
                   <Box
                     component='span'
                     sx={{
@@ -288,8 +291,11 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
                   >
                     <IconButton
                       disabled
-                      aria-label='Expand item'
-                      sx={{width: '20px', height: '20px'}}
+                      sx={{
+                        width: '20px',
+                        height: '20px',
+                        opacity: 0.5,
+                      }}
                     >
                       <TreeViewExpandIcon fontSize='small' />
                     </IconButton>

@@ -74,4 +74,25 @@ describe('SchemaDefinitionView', () => {
       screen.getByText('The type of computational run.'),
     ).toBeInTheDocument()
   })
+
+  it('badges a base section that has no browsable location', () => {
+    const unresolvableBase = {...mockSection, name: 'ArchiveSection'}
+    const sectionWithBase: Section = {
+      ...mockSection,
+      base_sections: [unresolvableBase],
+    }
+    const onNavigate = vi.fn()
+    render(
+      <SchemaDefinitionView
+        definition={sectionWithBase}
+        onNavigate={onNavigate}
+        resolveHref={() => null}
+        density='comfortable'
+      />,
+    )
+
+    expect(screen.getByText('Not resolvable')).toBeInTheDocument()
+    fireEvent.click(screen.getByText('ArchiveSection'))
+    expect(onNavigate).not.toHaveBeenCalled()
+  })
 })

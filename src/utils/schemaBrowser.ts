@@ -7,6 +7,7 @@ import {
   SubSection,
   collectSections,
   globalMetainfo,
+  isEntrySchemaSection,
 } from './metainfo'
 import {
   type SchemaDefinition,
@@ -130,34 +131,17 @@ export function getSchemaPathRoot(
   return path ? decodeSegments(path)[0] : undefined
 }
 
-/**
- * Synchronize tree expansion with the selected schema path without discarding
- * manually expanded branches outside the selected package.
- */
-export function syncExpandedIdsForPath(
+/** Add `idsToExpand` to `expandedIds`, or return it unchanged if already covered. */
+export function mergeExpandedIds(
   expandedIds: string[],
-  path: string | undefined,
+  idsToExpand: string[],
 ): string[] {
-  const ancestors = getExpandedIdsForPath(path)
-  const pathRoot = getSchemaPathRoot(path)
-  if (!pathRoot && ancestors.length === 0) return expandedIds
+  if (idsToExpand.length === 0) return expandedIds
 
   const next = new Set(expandedIds)
   let changed = false
 
-  // A package overview is the leaf route for its package. Collapse that
-  // package while leaving other packages' manually expanded state untouched.
-  if (pathRoot && ancestors.length === 0) {
-    const packagePath = `${pathRoot}/`
-    for (const id of next) {
-      if (id === pathRoot || id.startsWith(packagePath)) {
-        next.delete(id)
-        changed = true
-      }
-    }
-  }
-
-  ancestors.forEach((id) => {
+  idsToExpand.forEach((id) => {
     if (!next.has(id)) {
       next.add(id)
       changed = true
@@ -165,6 +149,20 @@ export function syncExpandedIdsForPath(
   })
 
   return changed ? [...next] : expandedIds
+}
+
+/**
+ * Synchronize tree expansion with the selected schema path without
+ * discarding any manually (or previously) expanded branches — navigating
+ * only ever opens nodes, never closes ones the user already had open.
+ */
+export function syncExpandedIdsForPath(
+  expandedIds: string[],
+  path: string | undefined,
+  metainfo: Metainfo = globalMetainfo,
+  source?: string,
+): string[] {
+  return mergeExpandedIds(expandedIds, getExpandedIdsForPath(path, metainfo, source))
 }
 
 function sourceCacheKey(source?: string): string {
@@ -214,6 +212,49 @@ export function getPackageNames(
   return [...names].sort((a, b) => a.localeCompare(b))
 }
 
+export type PackagePrefixStats = {
+  /** Distinct real packages grouped under this prefix. */
+  subPackageCount: number
+  /** Distinct top-level sections shown as tree children for this prefix. */
+  sectionCount: number
+  quantityCount: number
+}
+
+/**
+ * Client-side stats for a package-prefix tree node (`nomad`, `runschema`, …).
+ * Sections are deduped by name to match what `buildTreeChildren` lists as
+ * children for the same prefix.
+ */
+export function getPackagePrefixStats(
+  prefix: string,
+  metainfo: Metainfo = globalMetainfo,
+  source?: string,
+): PackagePrefixStats {
+  const packageNames = new Set<string>()
+  const sectionsByName = new Map<string, Section>()
+  for (const {section, packageName} of collectPackagedSections(
+    metainfo,
+    source,
+  )) {
+    if (getPackagePrefix(packageName) !== prefix) continue
+    packageNames.add(packageName)
+    if (!sectionsByName.has(section.name)) {
+      sectionsByName.set(section.name, section)
+    }
+  }
+
+  let quantityCount = 0
+  for (const section of sectionsByName.values()) {
+    quantityCount += section.quantities?.length || 0
+  }
+
+  return {
+    subPackageCount: packageNames.size,
+    sectionCount: sectionsByName.size,
+    quantityCount,
+  }
+}
+
 function formatQuantityTypeLabel(quantity: Quantity): string | undefined {
   const {type, shape} = quantity
   if (!type) return undefined
@@ -249,7 +290,6 @@ function getPrefixForSection(section: Section): string | undefined {
   return packageName ? getPackagePrefix(packageName) : undefined
 }
 
-/** Build Autocomplete options for sections and quantities. */
 export function buildSearchIndex(
   metainfo: Metainfo = globalMetainfo,
   source?: string,
@@ -310,13 +350,18 @@ function schemaHref(path: string, source?: string): string {
   return `${base}?source=${encodeURIComponent(source)}`
 }
 
-function prefixTreeItem(prefix: string, source?: string): FileTreeItem {
+function prefixTreeItem(
+  prefix: string,
+  source: string | undefined,
+  hasChildren: boolean,
+): FileTreeItem {
   return {
     id: prefix,
     label: prefix,
     m_is: 'Directory',
     href: schemaHref(prefix, source),
     emphasized: true,
+    ...(hasChildren ? {} : {isEmpty: true}),
   }
 }
 
@@ -330,9 +375,10 @@ function sectionTreeItem(
   return {
     id: path,
     label: section.name,
-    m_is: hasChildren ? 'Directory' : 'File',
+    m_is: 'Directory',
     href: schemaHref(path, source),
     ...(hasChildren ? {} : {isEmpty: true}),
+    ...(isEntrySchemaSection(section) ? {instantiable: true} : {}),
   }
 }
 
@@ -350,7 +396,7 @@ function subSectionTreeItem(
   return {
     id: path,
     label: subSection.name,
-    m_is: hasChildren ? 'Directory' : 'File',
+    m_is: 'Directory',
     href: schemaHref(path, source),
     ...(subSection.repeats ? {chip: 'repeats'} : {}),
     ...(hasChildren ? {} : {isEmpty: true}),
@@ -373,7 +419,13 @@ export function buildRootTreeItems(
     if (!source || source === 'all') return true
     return prefix === source || getPackagePrefix(source) === prefix
   })
-  const items = prefixes.map((prefix) => prefixTreeItem(prefix, source))
+  const sourcedSections = collectPackagedSections(metainfo, source)
+  const items = prefixes.map((prefix) => {
+    const hasChildren = sourcedSections.some(
+      ({packageName}) => getPackagePrefix(packageName) === prefix,
+    )
+    return prefixTreeItem(prefix, source, hasChildren)
+  })
   cache.rootItems.set(cacheKey, items)
   return items
 }
@@ -398,7 +450,6 @@ export function buildTreeChildren(
     return items
   }
 
-  // Package prefix → sections in packages with that prefix
   if (segments.length === 1) {
     const prefix = segments[0]
     const byName = new Map<string, Section>()
@@ -412,7 +463,14 @@ export function buildTreeChildren(
       }
     }
     const items = [...byName.entries()]
-      .sort(([a], [b]) => a.localeCompare(b))
+      .sort(([aName, aSection], [bName, bSection]) => {
+        const aInstantiable = isEntrySchemaSection(aSection)
+        const bInstantiable = isEntrySchemaSection(bSection)
+        if (aInstantiable !== bInstantiable) {
+          return aInstantiable ? -1 : 1
+        }
+        return aName.localeCompare(bName)
+      })
       .map(([, section]) => sectionTreeItem(prefix, section, source))
     cache.treeChildren.set(cacheKey, items)
     return items
@@ -560,19 +618,19 @@ export function getPathForDefinition(
   metainfo: Metainfo = globalMetainfo,
 ): string | null {
   if (isSectionDef(def)) {
+    // A prefix guessed from `m_def`/qualified name is not always a real,
+    // indexed package (e.g. `ArchiveSection` resolves to real data but has
+    // no curated package/aliases), so it must be verified before use.
     const prefix = getPrefixForSection(def)
-    if (!prefix) {
-      const match = collectPackagedSections(metainfo).find(
-        (entry) =>
-          entry.section.m_def === def.m_def || entry.section.name === def.name,
-      )
-      if (!match) return null
-      return sectionPath(
-        getPackagePrefix(match.packageName),
-        match.section.name,
-      )
+    if (prefix && findSectionInPrefix(prefix, def.name, metainfo)) {
+      return sectionPath(prefix, def.name)
     }
-    return sectionPath(prefix, def.name)
+    const match = collectPackagedSections(metainfo).find(
+      (entry) =>
+        entry.section.m_def === def.m_def || entry.section.name === def.name,
+    )
+    if (!match) return null
+    return sectionPath(getPackagePrefix(match.packageName), match.section.name)
   }
 
   if (isSubSectionDef(def)) {
@@ -620,8 +678,25 @@ export function getHrefForDefinition(
   return schemaHref(path, source)
 }
 
-/** Ancestor ids to expand for a selected path. */
-export function getExpandedIdsForPath(path: string | undefined): string[] {
+function nodeHasChildren(
+  id: string,
+  metainfo: Metainfo,
+  source?: string,
+): boolean {
+  return buildTreeChildren(id, metainfo, source).length > 0
+}
+
+/**
+ * Ids to expand for a selected path: every ancestor, plus the path's own
+ * node when it can itself be expanded (has children in the tree) — so
+ * navigating into, or reloading on, a section (or package) with subsections
+ * opens its list too.
+ */
+export function getExpandedIdsForPath(
+  path: string | undefined,
+  metainfo: Metainfo = globalMetainfo,
+  source?: string,
+): string[] {
   if (!path) return []
   const segments = decodeSegments(path)
   const ids: string[] = []
@@ -636,9 +711,13 @@ export function getExpandedIdsForPath(path: string | undefined): string[] {
     current = current ? `${current}/${segment}` : segment
     ids.push(current)
   }
-  // Expand ancestors (not the leaf). A package root has no ancestors and
-  // should remain collapsed when its overview route is selected.
-  return ids.slice(0, -1)
+  if (ids.length === 0) return []
+
+  const leaf = ids[ids.length - 1]
+  const ancestors = ids.slice(0, -1)
+  return nodeHasChildren(leaf, metainfo, source)
+    ? [...ancestors, leaf]
+    : ancestors
 }
 
 export function encodeSchemaPath(parts: string[]): string {
@@ -671,6 +750,48 @@ export function paginateTreeItems(
       order: 'asc',
     },
   }
+}
+
+export type SchemaTreeNavigation = {
+  selectedNode: string
+  idsToExpand: string[]
+  targetRootPage: number | undefined
+  folderPageTargets: Map<string, number>
+}
+
+/** Selected node, ids to expand, and their pagination targets, derived once. */
+export function computeSchemaTreeNavigation(
+  path: string,
+  source: string | undefined,
+  allRootItems: FileTreeItem[],
+  pageSize: number,
+  metainfo: Metainfo = globalMetainfo,
+): SchemaTreeNavigation {
+  const resolved = path ? resolveDefinitionPath(path, metainfo) : null
+  // Quantities aren't tree nodes; target their owning section instead.
+  const resolvedNode = resolved?.path.replace(/\/q\/[^/]+$/, '')
+  const selectedNode = path ? (resolvedNode ?? getSchemaPathRoot(path) ?? '') : ''
+
+  const idsToExpand = getExpandedIdsForPath(path, metainfo, source)
+
+  const pathRoot = getSchemaPathRoot(path)
+  const targetRootPage = pathRoot
+    ? getTreePage(allRootItems, pathRoot, pageSize)
+    : undefined
+
+  const folderPageTargets = new Map<string, number>()
+  if (idsToExpand.length > 0) {
+    const chainTargets = [...idsToExpand.slice(1), resolvedNode]
+    idsToExpand.forEach((id, index) => {
+      const fullChildren = buildTreeChildren(id, metainfo, source)
+      folderPageTargets.set(
+        id,
+        getTreePage(fullChildren, chainTargets[index], pageSize),
+      )
+    })
+  }
+
+  return {selectedNode, idsToExpand, targetRootPage, folderPageTargets}
 }
 
 /** Path one level up, or null at a package root. */

@@ -132,10 +132,12 @@ describe('SchemaTree', () => {
     await user.click(screen.getByRole('button', {name: 'Expand item'}))
     await screen.findByText('Method')
 
-    const methodExpand = screen
-      .getAllByRole('button', {name: 'Expand item'})
-      .at(-1) as HTMLElement
-    await user.click(methodExpand)
+    const methodContent = screen
+      .getByText('Method')
+      .closest('[class*="MuiTreeItem-content"]') as HTMLElement
+    await user.click(
+      within(methodContent).getByRole('button', {name: 'Expand item'}),
+    )
     await screen.findByText('dft')
 
     // Navigating to a sibling rebuilds the package children; the loaded
@@ -153,6 +155,218 @@ describe('SchemaTree', () => {
     expect(screen.getAllByRole('button', {name: 'collapse item'})).toHaveLength(
       2,
     )
+  })
+
+  it('keeps the package expanded after navigating to its parent package overview', async () => {
+    const {rerender} = renderTree('runschema/Method')
+
+    await screen.findByText('Method')
+    const getPackageItem = () =>
+      screen.getByText('runschema').closest('[role="treeitem"]') as HTMLElement
+    expect(getPackageItem()).toHaveAttribute('aria-expanded', 'true')
+
+    rerender(
+      <ThemeProvider theme={theme}>
+        <SchemaTree path='runschema' />
+      </ThemeProvider>,
+    )
+
+    await waitFor(() => {
+      expect(getPackageItem()).toHaveAttribute('aria-expanded', 'true')
+    })
+  })
+
+  it('opens a section’s own list when navigating into it', async () => {
+    const {rerender} = renderTree('runschema')
+
+    await screen.findByText('Method')
+    const getMethodItem = () =>
+      screen.getByText('Method').closest('[role="treeitem"]') as HTMLElement
+    expect(screen.queryByText('dft')).not.toBeInTheDocument()
+
+    rerender(
+      <ThemeProvider theme={theme}>
+        <SchemaTree path='runschema/Method' />
+      </ThemeProvider>,
+    )
+
+    await waitFor(() => {
+      expect(getMethodItem()).toHaveAttribute('aria-expanded', 'true')
+    })
+    expect(screen.getByText('dft')).toBeInTheDocument()
+  })
+
+  it('opens the current section’s list on initial mount (reload)', async () => {
+    renderTree('runschema/Method')
+
+    const method = await screen.findByText('Method')
+    expect(method.closest('[role="treeitem"]')).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+    expect(await screen.findByText('dft')).toBeInTheDocument()
+  })
+
+  it('does not close a section it previously opened when navigating elsewhere', async () => {
+    const {rerender} = renderTree('runschema/Method')
+
+    await screen.findByText('dft')
+
+    rerender(
+      <ThemeProvider theme={theme}>
+        <SchemaTree path='runschema' />
+      </ThemeProvider>,
+    )
+
+    await waitFor(() => {
+      expect(
+        screen.getByText('runschema').closest('[role="treeitem"]'),
+      ).toHaveAttribute('aria-expanded', 'true')
+    })
+    expect(
+      screen.getByText('Method').closest('[role="treeitem"]'),
+    ).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText('dft')).toBeInTheDocument()
+  })
+
+  it('disables the expand toggle for a section without subsections', async () => {
+    const user = userEvent.setup()
+    renderTree()
+
+    await user.click(screen.getByRole('button', {name: 'Expand item'}))
+    await screen.findByText('Run')
+
+    const methodContent = screen
+      .getByText('Method')
+      .closest('[class*="MuiTreeItem-content"]') as HTMLElement
+    expect(
+      within(methodContent).getByRole('button', {name: 'Expand item'}),
+    ).toBeEnabled()
+
+    const runContent = screen
+      .getByText('Run')
+      .closest('[class*="MuiTreeItem-content"]') as HTMLElement
+    const runExpand = within(runContent).getByRole('button', {
+      name: 'Expand item',
+    })
+    expect(runExpand).toBeDisabled()
+
+    // Disabled buttons have pointer-events: none, so hover the wrapping span.
+    await user.hover(runExpand.parentElement as HTMLElement)
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      /no subsections/i,
+    )
+  })
+})
+
+describe('SchemaTree instantiable adornment', () => {
+  const instantiableDefinitions = {
+    'metainfo/nomad.datamodel/section_definitions/EntryData': {
+      m_def: sectionMDef,
+      name: 'EntryData',
+      base_sections: [],
+      quantities: [],
+      sub_sections: [],
+    },
+    'metainfo/pkg.schema/section_definitions/Sample': {
+      m_def: sectionMDef,
+      name: 'Sample',
+      base_sections: [
+        'metainfo/nomad.datamodel/section_definitions/EntryData',
+      ],
+      quantities: [],
+      sub_sections: [],
+    },
+    'metainfo/pkg.schema/section_definitions/Analysis': {
+      m_def: sectionMDef,
+      name: 'Analysis',
+      base_sections: [],
+      quantities: [],
+      sub_sections: [],
+    },
+  } as unknown as JSONObject
+
+  beforeEach(() => {
+    globalMetainfo.data = instantiableDefinitions
+    clearFetchedMetainfoCache()
+  })
+
+  afterAll(() => {
+    globalMetainfo.data = previousData
+    clearFetchedMetainfoCache()
+  })
+
+  async function expandPkgPackage(user: ReturnType<typeof userEvent.setup>) {
+    const pkgContent = screen
+      .getByText('pkg')
+      .closest('[class*="MuiTreeItem-content"]') as HTMLElement
+    await user.click(
+      within(pkgContent).getByRole('button', {name: 'Expand item'}),
+    )
+  }
+
+  it('renders an entry icon with a tooltip only for schemas that inherit EntryData', async () => {
+    const user = userEvent.setup()
+    renderTree()
+
+    await expandPkgPackage(user)
+    await screen.findByText('Sample')
+
+    const analysisContent = screen
+      .getByText('Analysis')
+      .closest('[class*="MuiTreeItem-content"]') as HTMLElement
+    expect(
+      within(analysisContent).queryByTestId('PostAddOutlinedIcon'),
+    ).not.toBeInTheDocument()
+
+    const sampleContent = screen
+      .getByText('Sample')
+      .closest('[class*="MuiTreeItem-content"]') as HTMLElement
+    const icon = within(sampleContent).getByTestId('PostAddOutlinedIcon')
+    expect(icon).toBeInTheDocument()
+
+    await user.hover(icon.closest('span') as HTMLElement)
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      /this schema can be used to create an entry/i,
+    )
+  })
+})
+
+describe('SchemaTree selection highlighting', () => {
+  beforeEach(() => {
+    globalMetainfo.data = definitions
+    clearFetchedMetainfoCache()
+  })
+
+  afterAll(() => {
+    globalMetainfo.data = previousData
+    clearFetchedMetainfoCache()
+  })
+
+  it('highlights the package root when it is the current path', async () => {
+    renderTree('runschema')
+
+    const label = await screen.findByText('runschema')
+    expect(label.closest('[data-selected]')).toBeInTheDocument()
+  })
+
+  it('highlights the tree item matching the current path, and no other', async () => {
+    renderTree('runschema/Method')
+
+    const method = await screen.findByText('Method')
+    expect(method.closest('[data-selected]')).toBeInTheDocument()
+
+    const run = await screen.findByText('Run')
+    expect(run.closest('[data-selected]')).not.toBeInTheDocument()
+  })
+
+  it('highlights the owning section for a deep-linked quantity', async () => {
+    globalMetainfo.data = makeManySectionsDefinitions(1)
+    clearFetchedMetainfoCache()
+    renderTree('bigpkg/Section00/q/value')
+
+    const section = await screen.findByText('Section00')
+    expect(section.closest('[data-selected]')).toBeInTheDocument()
   })
 })
 

@@ -271,10 +271,13 @@ type DensityProps = {
 export function SectionCompartments({
   definition,
   onNavigate,
+  resolveHref,
   density = 'compact',
 }: {
   definition: Section
   onNavigate?: (def: SchemaDefinition) => void
+  /** Unresolvable base sections are shown with a "Not resolvable" badge instead of a dead link. */
+  resolveHref?: (def: SchemaDefinition) => string | null
 } & DensityProps) {
   const {base_sections, quantities, sub_sections} = definition
   const comfortable = density === 'comfortable'
@@ -284,21 +287,33 @@ export function SectionCompartments({
       {base_sections && base_sections.length > 0 && (
         <CollapsibleSection title='Base sections' count={base_sections.length}>
           <Stack spacing={0} sx={{borderTop: 1, borderColor: 'divider'}}>
-            {base_sections.map((s) => (
-              <NavigableItem
-                key={s.name}
-                onClick={onNavigate ? () => onNavigate(s) : undefined}
-                showChevron={comfortable}
-              >
-                <Box sx={{flex: 1, minWidth: 0}}>
-                  <DisplayString
-                    sx={{fontFamily: 'monospace', fontWeight: 500}}
-                  >
-                    {s.name}
-                  </DisplayString>
-                </Box>
-              </NavigableItem>
-            ))}
+            {base_sections.map((s) => {
+              const resolvable = !resolveHref || resolveHref(s) !== null
+              return (
+                <NavigableItem
+                  key={s.name}
+                  onClick={
+                    onNavigate && resolvable ? () => onNavigate(s) : undefined
+                  }
+                  showChevron={comfortable && resolvable}
+                >
+                  <Box sx={{flex: 1, minWidth: 0}}>
+                    <DisplayString
+                      sx={{fontFamily: 'monospace', fontWeight: 500}}
+                    >
+                      {s.name}
+                    </DisplayString>
+                  </Box>
+                  {!resolvable && (
+                    <Chip
+                      label='Not resolvable'
+                      size='small'
+                      variant='outlined'
+                    />
+                  )}
+                </NavigableItem>
+              )
+            })}
           </Stack>
         </CollapsibleSection>
       )}
@@ -595,10 +610,12 @@ function QuantityContent({
 function SubSectionContent({
   definition,
   onNavigate,
+  resolveHref,
   density = 'compact',
 }: {
   definition: SubSection
   onNavigate?: (def: SchemaDefinition) => void
+  resolveHref?: (def: SchemaDefinition) => string | null
 } & DensityProps) {
   const {name, repeats, sub_section} = definition
   const sectionDef =
@@ -659,6 +676,7 @@ function SubSectionContent({
         <SectionCompartments
           definition={sectionDef}
           onNavigate={onNavigate}
+          resolveHref={resolveHref}
           density={density}
         />
       )}
@@ -681,10 +699,12 @@ function SubSectionContent({
 function SectionContent({
   definition,
   onNavigate,
+  resolveHref,
   density = 'compact',
 }: {
   definition: Section
   onNavigate?: (def: SchemaDefinition) => void
+  resolveHref?: (def: SchemaDefinition) => string | null
 } & DensityProps) {
   const {name} = definition
   const externalMDef = definition.external_definition_reference
@@ -742,6 +762,7 @@ function SectionContent({
       <SectionCompartments
         definition={definition}
         onNavigate={onNavigate}
+        resolveHref={resolveHref}
         density={density}
       />
 
@@ -763,6 +784,12 @@ function SectionContent({
 export type SchemaDefinitionViewProps = {
   definition: SchemaDefinition
   onNavigate?: (def: SchemaDefinition) => void
+  /**
+   * Returns the schema browser path for a definition, or `null` if it has
+   * no browsable location (e.g. `ArchiveSection`, a core class with no
+   * indexed package). Omit to treat all definitions as navigable.
+   */
+  resolveHref?: (def: SchemaDefinition) => string | null
   density?: SchemaDefinitionDensity
   showFallbackWarning?: boolean
 }
@@ -770,6 +797,7 @@ export type SchemaDefinitionViewProps = {
 export default function SchemaDefinitionView({
   definition,
   onNavigate,
+  resolveHref,
   density = 'compact',
   showFallbackWarning = true,
 }: SchemaDefinitionViewProps) {
@@ -806,6 +834,7 @@ export default function SchemaDefinitionView({
         <SubSectionContent
           definition={definition}
           onNavigate={onNavigate}
+          resolveHref={resolveHref}
           density={density}
         />
       )}
@@ -813,6 +842,7 @@ export default function SchemaDefinitionView({
         <SectionContent
           definition={definition}
           onNavigate={onNavigate}
+          resolveHref={resolveHref}
           density={density}
         />
       )}

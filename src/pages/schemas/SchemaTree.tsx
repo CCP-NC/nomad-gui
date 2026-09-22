@@ -1,8 +1,9 @@
-import {Box, Button} from '@mui/material'
+import {Box, Button, Tooltip} from '@mui/material'
 import {useMediaQuery, useTheme} from '@mui/system'
 import {Resizable} from 're-resizable'
 import {
   ComponentProps,
+  ReactNode,
   startTransition,
   useCallback,
   useEffect,
@@ -10,7 +11,7 @@ import {
   useState,
 } from 'react'
 
-import {FileTreeIcon} from '../../components/misc/icons'
+import {EntryIcon, FileTreeIcon} from '../../components/misc/icons'
 import {FilesTreeInner} from '../../components/page/FilesTree'
 import TreeContext, {FileTreeItem} from '../../components/page/FilesTreeContext'
 import PageDrawer from '../../components/page/PageDrawer'
@@ -20,12 +21,9 @@ import {globalMetainfo} from '../../utils/metainfo'
 import {
   buildRootTreeItems,
   buildTreeChildren,
-  getExpandedIdsForPath,
-  getSchemaPathRoot,
-  getTreePage,
+  computeSchemaTreeNavigation,
+  mergeExpandedIds,
   paginateTreeItems,
-  resolveDefinitionPath,
-  syncExpandedIdsForPath,
 } from '../../utils/schemaBrowser'
 
 type TreeContextValue = NonNullable<
@@ -36,6 +34,22 @@ const MIN_TREE_WIDTH = 200
 const MAX_TREE_WIDTH = 480
 
 const DEFAULT_PAGE_SIZE = 20
+
+/** Merge folder-page targets into `previous`, or return it unchanged. */
+function mergeFolderPages(
+  previous: Map<string, number>,
+  targets: Map<string, number>,
+): Map<string, number> {
+  let changed = false
+  const next = new Map(previous)
+  targets.forEach((page, id) => {
+    if (next.get(id) !== page) {
+      next.set(id, page)
+      changed = true
+    }
+  })
+  return changed ? next : previous
+}
 
 // Rebuilds from folderPages each call rather than patching a stored tree.
 function attachLoadedChildren(
@@ -77,22 +91,25 @@ export function SchemaTree({path = '', source = 'all'}: SchemaTreeProps) {
     () => buildRootTreeItems(globalMetainfo, source),
     [source],
   )
-  const [rootPage, setRootPage] = useState(() =>
-    getTreePage(allRootItems, getSchemaPathRoot(path), DEFAULT_PAGE_SIZE),
+  const navigation = useMemo(
+    () =>
+      computeSchemaTreeNavigation(path, source, allRootItems, DEFAULT_PAGE_SIZE),
+    [path, source, allRootItems],
   )
+  const [rootPage, setRootPage] = useState(() => navigation.targetRootPage ?? 1)
   const rootWindow = useMemo(
     () => paginateTreeItems(allRootItems, rootPage, DEFAULT_PAGE_SIZE),
     [allRootItems, rootPage],
   )
   const [folderPages, setFolderPages] = useState<Map<string, number>>(
-    () => new Map(),
+    () => new Map(navigation.folderPageTargets),
   )
   const items = useMemo(
     () => attachLoadedChildren(rootWindow.pageItems, folderPages, source),
     [rootWindow, folderPages, source],
   )
-  const [expandedItems, setExpandedItems] = useState<string[]>(() =>
-    getExpandedIdsForPath(path),
+  const [expandedItems, setExpandedItems] = useState<string[]>(
+    () => navigation.idsToExpand,
   )
   const [width, setWidth] = useState(SIDEBAR_WIDTH)
 
@@ -107,55 +124,52 @@ export function SchemaTree({path = '', source = 'all'}: SchemaTreeProps) {
     setIsTreeOpen(false)
   }, [path])
 
-  // Keep expanded ancestors in sync with the URL selection.
+  // Keep expanded ids in sync with the URL selection: every ancestor, plus
+  // the selected node itself when it has its own children to show.
   useEffect(() => {
-    if (!path) return
+    const {idsToExpand} = navigation
+    if (idsToExpand.length === 0) return
     startTransition(() => {
-      setExpandedItems((previous) => syncExpandedIdsForPath(previous, path))
+      setExpandedItems((previous) => mergeExpandedIds(previous, idsToExpand))
     })
-  }, [path])
+  }, [navigation])
 
-  // Point rootPage and each ancestor's folderPages entry at the selected path.
+  // Point rootPage and each expanded id's folderPages entry at the selected path.
   useEffect(() => {
-    const pathRoot = getSchemaPathRoot(path)
-    const ancestors = getExpandedIdsForPath(path)
-
+    const {targetRootPage, folderPageTargets} = navigation
     startTransition(() => {
-      if (pathRoot) {
-        const targetPage = getTreePage(allRootItems, pathRoot, DEFAULT_PAGE_SIZE)
+      if (targetRootPage !== undefined) {
         setRootPage((previous) =>
-          previous === targetPage ? previous : targetPage,
+          previous === targetRootPage ? previous : targetRootPage,
         )
       }
-
-      if (ancestors.length === 0) return
-
-      // Quantities aren't tree nodes; target their owning section instead.
-      const leafTarget = resolveDefinitionPath(
-        path,
-        globalMetainfo,
-      )?.path.replace(/\/q\/[^/]+$/, '')
-      const chainTargets = [...ancestors.slice(1), leafTarget]
-
-      setFolderPages((previous) => {
-        let changed = false
-        const next = new Map(previous)
-        ancestors.forEach((id, index) => {
-          const fullChildren = buildTreeChildren(id, globalMetainfo, source)
-          const page = getTreePage(
-            fullChildren,
-            chainTargets[index],
-            DEFAULT_PAGE_SIZE,
-          )
-          if (next.get(id) !== page) {
-            next.set(id, page)
-            changed = true
-          }
-        })
-        return changed ? next : previous
-      })
+      if (folderPageTargets.size > 0) {
+        setFolderPages((previous) =>
+          mergeFolderPages(previous, folderPageTargets),
+        )
+      }
     })
-  }, [path, source, allRootItems])
+  }, [navigation])
+
+  const renderInstantiableAdornment = useCallback(
+    (item: FileTreeItem): ReactNode =>
+      item.instantiable ? (
+        <Tooltip title='This schema can be used to create an entry'>
+          <Box
+            component='span'
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              color: 'primary.main',
+              '& svg': {fontSize: '1.1rem'},
+            }}
+          >
+            <EntryIcon fontSize='inherit' />
+          </Box>
+        </Tooltip>
+      ) : null,
+    [],
+  )
 
   const loadFolderChildren = useCallback(
     async (folderPath: string, page: number = 1) => {
@@ -172,10 +186,7 @@ export function SchemaTree({path = '', source = 'all'}: SchemaTreeProps) {
     [],
   )
 
-  // Schema links already expose the active route through TanStack Router. Keep
-  // the generic tree selection stable so changing definitions does not make
-  // every rendered tree item subscribe to a new selection value.
-  const selectedItem = ''
+  const selectedItem = navigation.selectedNode
 
   const value = useMemo(
     () =>
@@ -207,6 +218,8 @@ export function SchemaTree({path = '', source = 'all'}: SchemaTreeProps) {
         path: selectedItem,
         showIcons: false,
         loadChildrenOnNavigate: false,
+        emptyItemLabel: 'No subsections',
+        itemAdornment: renderInstantiableAdornment,
       }) satisfies TreeContextValue,
     [
       items,
@@ -220,6 +233,7 @@ export function SchemaTree({path = '', source = 'all'}: SchemaTreeProps) {
       isDrawerMode,
       isMobileSmall,
       isMobileMedium,
+      renderInstantiableAdornment,
     ],
   )
 

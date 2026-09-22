@@ -125,6 +125,7 @@ import PieChartIcon from '@mui/icons-material/PieChart'
 import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import PlayArrowOutlinedIcon from '@mui/icons-material/PlayArrowOutlined'
 import PolylineIcon from '@mui/icons-material/Polyline'
+import PostAddOutlinedIcon from '@mui/icons-material/PostAddOutlined'
 import PrivacyTipIcon from '@mui/icons-material/PrivacyTip'
 import PublicIcon from '@mui/icons-material/Public'
 import PublishIcon from '@mui/icons-material/Publish'
@@ -181,6 +182,7 @@ const DirectoryIcon = FolderIcon
 const DirectoryIconOutlined = FolderIconOutlined
 const DocumentationIcon = ArticleIcon
 const EditColumnsIcon = ViewColumnIcon
+const EntryIcon = PostAddOutlinedIcon
 const ExploreIcon = SearchIcon
 const FailedIcon = CancelIcon
 const FileIcon = InsertDriveFileOutlinedIcon
@@ -288,6 +290,7 @@ export {
   EditColumnsIcon,
   EditIcon,
   EditOutlinedIcon,
+  EntryIcon,
   ExpandLessIcon,
   ExpandMoreIcon,
   ExploreIcon,

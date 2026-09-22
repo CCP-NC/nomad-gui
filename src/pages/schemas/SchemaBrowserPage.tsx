@@ -14,11 +14,13 @@ import {globalMetainfo} from '../../utils/metainfo'
 import {
   SCHEMAS_BASE_PATH,
   getHrefForDefinition,
+  getPackagePrefixes,
   getParentSchemaPath,
   resolveDefinitionPath,
 } from '../../utils/schemaBrowser'
 import type {SchemaDefinition} from '../../utils/schemaDefinition'
 import SchemaBrowserSearch from './SchemaBrowserSearch'
+import SchemaPackagePanel from './SchemaPackagePanel'
 import {SchemaTree} from './SchemaTree'
 
 export type SchemaBrowserPageProps = {
@@ -37,6 +39,17 @@ export default function SchemaBrowserPage({
     () => resolveDefinitionPath(path, globalMetainfo),
     [path],
   )
+
+  // A single-segment path selects a package-prefix tree node (`runschema`,
+  // `nomad`, …), which groups several real backend packages and has no
+  // definition of its own to resolve.
+  const packagePrefix = useMemo(() => {
+    if (resolved || !path) return null
+    const segments = path.split('/').filter(Boolean)
+    if (segments.length !== 1) return null
+    const prefix = decodeURIComponent(segments[0])
+    return getPackagePrefixes(globalMetainfo).includes(prefix) ? prefix : null
+  }, [path, resolved])
 
   const handleSourceChange = useCallback(
     (nextSource: string) => {
@@ -71,19 +84,20 @@ export default function SchemaBrowserPage({
     void navigate({to: `${SCHEMAS_BASE_PATH}/${parentPath}`, search})
   }, [navigate, parentPath, source])
 
+  const resolveHref = useCallback(
+    (def: SchemaDefinition) =>
+      getHrefForDefinition(def, resolved?.path || path, source, globalMetainfo),
+    [path, resolved?.path, source],
+  )
+
   const handleNavigate = useCallback(
     (def: SchemaDefinition) => {
-      const href = getHrefForDefinition(
-        def,
-        resolved?.path || path,
-        source,
-        globalMetainfo,
-      )
+      const href = resolveHref(def)
       if (href) {
         void navigate({to: href})
       }
     },
-    [navigate, path, resolved?.path, source],
+    [navigate, resolveHref],
   )
 
   return (
@@ -131,11 +145,11 @@ export default function SchemaBrowserPage({
               minWidth: 0,
               minHeight: 0,
               overflowY: 'auto',
-              bgcolor: resolved ? 'background.paper' : undefined,
+              bgcolor: resolved || packagePrefix ? 'background.paper' : undefined,
               p: 3,
             }}
           >
-            {resolved && (
+            {(resolved || packagePrefix) && (
               <Box sx={{display: 'flex', alignItems: 'center', gap: 1, mb: 2}}>
                 {parentPath && (
                   <Tooltip title='Go to parent definition'>
@@ -152,7 +166,7 @@ export default function SchemaBrowserPage({
                   variant='h3'
                   sx={{minWidth: 0, wordBreak: 'break-word'}}
                 >
-                  {resolved.definition.name}
+                  {resolved ? resolved.definition.name : packagePrefix}
                 </Typography>
               </Box>
             )}
@@ -160,10 +174,13 @@ export default function SchemaBrowserPage({
               <SchemaDefinitionView
                 definition={resolved.definition}
                 onNavigate={handleNavigate}
+                resolveHref={resolveHref}
                 density='comfortable'
                 showFallbackWarning={false}
               />
-            ) : path && path.split('/').filter(Boolean).length >= 2 ? (
+            ) : packagePrefix ? (
+              <SchemaPackagePanel prefix={packagePrefix} source={source} />
+            ) : path ? (
               <Typography color='text.secondary'>
                 No schema definition found for this path.
               </Typography>
