@@ -291,6 +291,7 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
                   >
                     <IconButton
                       disabled
+                      aria-label='Expand item'
                       sx={{
                         width: '20px',
                         height: '20px',
