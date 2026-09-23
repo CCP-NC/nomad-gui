@@ -1,4 +1,4 @@
-import {Box, Chip, CircularProgress} from '@mui/material'
+import {Box, CircularProgress} from '@mui/material'
 import {ReactNode, useEffect, useState} from 'react'
 
 import {
@@ -7,6 +7,7 @@ import {
   EntrySchemaOwnerFilter,
 } from '../../hooks/useEntrySchemas'
 import ListView from '../list/ListView'
+import FilterChipGroup, {FilterChip} from '../misc/FilterChipGroup'
 import SearchField from '../misc/SearchField'
 import {PageActions} from '../page/PageActions'
 import {PinnedSchemaProps} from '../schemas/PinnedSchema'
@@ -50,34 +51,6 @@ export type EntrySchemaListProps = {
   notice?: ReactNode
 }
 
-function FilterChips<T extends string>({
-  options,
-  value,
-  onChange,
-}: {
-  options: {value: T; label: string}[]
-  value: T
-  onChange?: (value: T) => void
-}) {
-  return (
-    <Box sx={{display: 'flex', gap: 1, flexWrap: 'wrap'}}>
-      {options.map((option) => {
-        const selected = value === option.value
-        return (
-          <Chip
-            key={option.value}
-            label={option.label}
-            onClick={() => onChange?.(option.value)}
-            color={selected ? 'primary' : 'default'}
-            variant={selected ? 'filled' : 'outlined'}
-            sx={{borderRadius: 10}}
-          />
-        )
-      })}
-    </Box>
-  )
-}
-
 function EntrySchemaListContent({
   schemas,
   pinnedSchemas,
@@ -102,14 +75,6 @@ function EntrySchemaListContent({
   useEffect(() => {
     setVisibleCount(PAGE_SIZE)
   }, [searchQuery, ownerFilter, categoryFilter, isBuiltIn])
-
-  const categoryChipOptions = [
-    {value: 'all' as const, label: 'All'},
-    ...categoryOptions.map((option) => ({
-      value: option.id,
-      label: option.label,
-    })),
-  ]
 
   return (
     <>
@@ -152,18 +117,37 @@ function EntrySchemaListContent({
             ),
             left: isBuiltIn ? (
               categoryOptions.length > 0 ? (
-                <FilterChips
-                  options={categoryChipOptions}
+                <FilterChipGroup
                   value={categoryFilter}
-                  onChange={onCategoryFilterChange}
-                />
+                  onChange={(value) =>
+                    onCategoryFilterChange?.(value as EntrySchemaCategoryFilter)
+                  }
+                >
+                  <FilterChip value='all' label='All' />
+                  {categoryOptions.map((option) => (
+                    <FilterChip
+                      key={option.id}
+                      value={option.id}
+                      label={option.label}
+                    />
+                  ))}
+                </FilterChipGroup>
               ) : undefined
             ) : (
-              <FilterChips
-                options={OWNER_FILTERS}
+              <FilterChipGroup
                 value={ownerFilter}
-                onChange={onOwnerFilterChange}
-              />
+                onChange={(value) =>
+                  onOwnerFilterChange?.(value as EntrySchemaOwnerFilter)
+                }
+              >
+                {OWNER_FILTERS.map((option) => (
+                  <FilterChip
+                    key={option.value}
+                    value={option.value}
+                    label={option.label}
+                  />
+                ))}
+              </FilterChipGroup>
             ),
           }}
         />

@@ -1,7 +1,7 @@
 import {useCallback, useMemo, useState} from 'react'
 
-import FilterChip from '../../components/misc/FilterChip'
 import SearchField from '../../components/misc/SearchField'
+import TableFilterChip from '../../components/misc/TableFilterChip'
 import {PageActions} from '../../components/page/PageActions'
 import {useSearchState} from '../../components/routing/useSearch'
 import {ColumnDef, Pagination} from '../../components/table/ControlledDataTable'
@@ -109,12 +109,12 @@ export default function GroupsTable({data}: {data: GroupsTableData}) {
   const onlyMineSelected = !!user && onlyMine
   const filterChips = (
     <>
-      <FilterChip
+      <TableFilterChip
         label='All'
         onClick={() => handleOnlyMineChange(false)}
         selected={!onlyMineSelected}
       />
-      <FilterChip
+      <TableFilterChip
         label='My groups'
         onClick={() => handleOnlyMineChange(true)}
         selected={onlyMineSelected}

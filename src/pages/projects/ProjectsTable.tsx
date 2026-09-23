@@ -1,9 +1,9 @@
 import {MRT_ShowHideColumnsButton} from 'material-react-table'
 import React, {useCallback, useMemo, useState} from 'react'
 
-import FilterChip from '../../components/misc/FilterChip'
 import ProcessStatus from '../../components/misc/ProcessStatus'
 import SearchField from '../../components/misc/SearchField'
+import TableFilterChip from '../../components/misc/TableFilterChip'
 import UploadStatus from '../../components/misc/UploadStatus'
 import {PageActions} from '../../components/page/PageActions'
 import {PinnedProjectProps} from '../../components/projects/PinnedProject'
@@ -177,7 +177,7 @@ export default React.memo(function ProjectsTable({
         toolbarCustomActions={(table) => {
           const owned = Boolean(search.owned)
           const ownedChip = (
-            <FilterChip
+            <TableFilterChip
               label={'Owned'}
               onClick={handleOwnedChange}
               selected={owned}
@@ -185,7 +185,7 @@ export default React.memo(function ProjectsTable({
           )
           const unpublished = search.is_published === false
           const unpublishedChip = (
-            <FilterChip
+            <TableFilterChip
               label={'Unpublished'}
               onClick={handleUnpublishedChange}
               selected={unpublished}

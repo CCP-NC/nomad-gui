@@ -17,8 +17,8 @@ import {
   getPersonalAccessTokensOptions,
 } from '../../api/queries'
 import useApi from '../../api/useApi'
-import FilterChip from '../../components/misc/FilterChip'
 import SearchField from '../../components/misc/SearchField'
+import TableFilterChip from '../../components/misc/TableFilterChip'
 import {TokenIcon} from '../../components/misc/icons'
 import {PageActions} from '../../components/page/PageActions'
 import {ColumnDef, Pagination} from '../../components/table/ControlledDataTable'
@@ -316,31 +316,31 @@ export default function TokensSubpage() {
 
   const renderSummaryFilterChips = () => (
     <>
-      <FilterChip
+      <TableFilterChip
         label='All'
         value={totalTokens}
         selected={summaryFilter === 'all'}
         onClick={() => handleSummaryFilterChange('all')}
       />
-      <FilterChip
+      <TableFilterChip
         label='Active'
         value={summary.active}
         selected={summaryFilter === 'active'}
         onClick={() => handleSummaryFilterChange('active')}
       />
-      <FilterChip
+      <TableFilterChip
         label='Expiring'
         value={summary.expiringSoon}
         selected={summaryFilter === 'expiringSoon'}
         onClick={() => handleSummaryFilterChange('expiringSoon')}
       />
-      <FilterChip
+      <TableFilterChip
         label='Revoked'
         value={summary.revoked}
         selected={summaryFilter === 'revoked'}
         onClick={() => handleSummaryFilterChange('revoked')}
       />
-      <FilterChip
+      <TableFilterChip
         label='Expired'
         value={summary.expired}
         selected={summaryFilter === 'expired'}

@@ -1,6 +1,6 @@
 import {Alert, Box, Grid} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
-import {memo, useMemo, useState} from 'react'
+import {useMemo, useState} from 'react'
 
 import {getAppsOptions} from '../../api/appQueries'
 import useApi from '../../api/useApi'
@@ -9,7 +9,9 @@ import PinnedApps from '../../components/apps/PinnedApps'
 import RecentApps from '../../components/apps/RecentApps'
 import GridView from '../../components/grid/GridView'
 import ListView from '../../components/list/ListView'
-import FilterChip from '../../components/misc/FilterChip'
+import FilterChipGroup, {
+  FilterChip,
+} from '../../components/misc/FilterChipGroup'
 import SearchField from '../../components/misc/SearchField'
 import ViewModeToggle, {ViewMode} from '../../components/misc/ViewModeToggle'
 import {AppIcon} from '../../components/misc/icons'
@@ -23,10 +25,17 @@ import {
 import {useUserStorageEnabled} from '../../components/userStorage/useUserStorage'
 import {useUserStoragePinned} from '../../components/userStorage/useUserStoragePinned'
 import {AppModel} from '../../hooks/useApp'
+import {ItemFilters, useFilteredItems} from '../../hooks/useFilteredItems'
 import AppCard from './AppCard'
 import AppListItem from './AppListItem'
 
-const AppsPage = memo(function AppsPage() {
+const getAppSearchTexts = (app: AppModel) => [
+  app.label,
+  app.category,
+  app.description,
+]
+
+function AppsPage() {
   const api = useApi()
   const {data, error} = useSuspenseQuery(getAppsOptions(api))
   const storageEnabled = useUserStorageEnabled()
@@ -34,9 +43,6 @@ const AppsPage = memo(function AppsPage() {
     useUserStoragePinned<PinnedAppProps>('apps.pinned')
   const [viewMode, setViewMode] = useState<ViewMode>('grid')
   const [searchTerm, setSearchTerm] = useState('')
-  const [categoryFilter, setCategoryFilter] = useState<string | undefined>(
-    undefined,
-  )
 
   const sortedApps = useMemo(
     () =>
@@ -48,28 +54,26 @@ const AppsPage = memo(function AppsPage() {
     [data],
   )
 
-  const categories = useMemo(
-    () =>
-      Array.from(new Set(sortedApps.map((app) => app.category))).sort((a, b) =>
-        a.localeCompare(b),
-      ),
-    [sortedApps],
-  )
+  const categories = Array.from(
+    new Set(sortedApps.map((app) => app.category)),
+  ).sort((a, b) => a.localeCompare(b))
 
-  const filteredApps = useMemo(() => {
-    const needle = searchTerm.trim().toLowerCase()
-    return sortedApps.filter((app) => {
-      if (categoryFilter && app.category !== categoryFilter) {
-        return false
-      }
-      if (needle) {
-        return [app.label, app.category, app.description]
-          .filter((text): text is string => Boolean(text))
-          .some((text) => text.toLowerCase().includes(needle))
-      }
-      return true
-    })
-  }, [sortedApps, searchTerm, categoryFilter])
+  const [categoryFilterValue, setCategoryFilterValue] = useState<string>()
+
+  const handleCategoryFilterChange = (value: string) => {
+    setCategoryFilterValue((current) => (current === value ? undefined : value))
+  }
+
+  const filters: ItemFilters<AppModel> = categoryFilterValue
+    ? {category: (app) => app.category === categoryFilterValue}
+    : {}
+
+  const filteredApps = useFilteredItems({
+    items: sortedApps,
+    searchTerm,
+    getSearchTexts: getAppSearchTexts,
+    filters,
+  })
 
   const pinnedAppIds = useMemo(
     () => pinnedApps.map((app) => app.id),
@@ -122,21 +126,18 @@ const AppsPage = memo(function AppsPage() {
               </Box>
             ),
             left: (
-              <Box sx={{display: 'flex', gap: 1, flexWrap: 'wrap'}}>
-                {categories.map((category) => {
-                  const selected = categoryFilter === category
-                  return (
-                    <FilterChip
-                      key={category}
-                      label={category}
-                      onClick={() =>
-                        setCategoryFilter(selected ? undefined : category)
-                      }
-                      selected={selected}
-                    />
-                  )
-                })}
-              </Box>
+              <FilterChipGroup
+                value={categoryFilterValue}
+                onChange={handleCategoryFilterChange}
+              >
+                {categories.map((category) => (
+                  <FilterChip
+                    key={category}
+                    value={category}
+                    label={category}
+                  />
+                ))}
+              </FilterChipGroup>
             ),
           }}
         />
@@ -171,6 +172,6 @@ const AppsPage = memo(function AppsPage() {
       </PageContent>
     </Page>
   )
-})
+}
 
 export default AppsPage

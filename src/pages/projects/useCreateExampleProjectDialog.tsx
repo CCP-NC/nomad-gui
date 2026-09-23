@@ -13,8 +13,8 @@ import {ReactNode, useState} from 'react'
 
 import {useCreateExampleProject} from '../../api/mutations'
 import GridView from '../../components/grid/GridView'
-import FilterChip from '../../components/misc/FilterChip'
 import SearchField from '../../components/misc/SearchField'
+import TableFilterChip from '../../components/misc/TableFilterChip'
 import UploadLimitExceededDialog from '../../components/upload/UploadLimitExceededDialog'
 import {isUploadLimitExceededError} from '../../components/upload/uploadErrors'
 import {useInfo} from '../../hooks/useInfo'
@@ -152,7 +152,7 @@ export function useCreateExampleProjectDialog(): {
             {categoryCounts.length > 0 && (
               <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 1, mb: 1.5}}>
                 {categoryCounts.map(([category, count]) => (
-                  <FilterChip
+                  <TableFilterChip
                     key={category}
                     label={category}
                     value={count}

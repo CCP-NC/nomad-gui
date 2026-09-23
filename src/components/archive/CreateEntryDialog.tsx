@@ -24,6 +24,7 @@ import {
   useBuiltinEntrySchemas,
   useUploadedEntrySchemas,
 } from '../../hooks/useEntrySchemas'
+import {ItemFilters, useFilteredItems} from '../../hooks/useFilteredItems'
 import {validateFilePath} from '../../utils/filePaths'
 import {compareEntrySchemaCategoryIds} from '../../utils/metainfo'
 import ConfirmDialogTitle from '../dialogs/ConfirmDialogTitle'
@@ -39,6 +40,11 @@ import useUserStorageRecent from '../userStorage/useUserStorageRecent'
 import Value from '../values/containers/Value'
 import Text from '../values/primitives/Text'
 import EntrySchemaList from './EntrySchemaList'
+
+const getSchemaSearchTexts = (schema: EntrySchema) => [
+  schema.name,
+  schema.description,
+]
 
 export interface CreateEntryDialogProps {
   open: boolean
@@ -102,31 +108,23 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
       .sort((left, right) => compareEntrySchemaCategoryIds(left.id, right.id))
   }, [builtinSchemas])
 
-  const visibleSchemas = useMemo(() => {
-    if (activeSchemaTab === 'uploaded') return uploadedSchemas
-
-    let schemas = builtinSchemas
+  const builtinFilters = useMemo(() => {
+    const filters: ItemFilters<EntrySchema> = {}
     if (categoryFilter !== 'all') {
-      schemas = schemas.filter(
-        (schema) => (schema.categoryId || 'Other') === categoryFilter,
-      )
+      filters.category = (schema) => schema.categoryId === categoryFilter
     }
+    return filters
+  }, [categoryFilter])
 
-    const search = schemaSearchQuery.trim().toLowerCase()
-    if (!search) return schemas
+  const filteredBuiltinSchemas = useFilteredItems({
+    items: builtinSchemas,
+    searchTerm: schemaSearchQuery,
+    getSearchTexts: getSchemaSearchTexts,
+    filters: builtinFilters,
+  })
 
-    return schemas.filter((schema) =>
-      `${schema.name} ${schema.description ?? ''} ${schema.categoryLabel ?? ''}`
-        .toLowerCase()
-        .includes(search),
-    )
-  }, [
-    activeSchemaTab,
-    builtinSchemas,
-    categoryFilter,
-    schemaSearchQuery,
-    uploadedSchemas,
-  ])
+  const visibleSchemas =
+    activeSchemaTab === 'uploaded' ? uploadedSchemas : filteredBuiltinSchemas
 
   const navigate = useNavigate()
   const [pinnedSchemas, togglePinnedSchema] =

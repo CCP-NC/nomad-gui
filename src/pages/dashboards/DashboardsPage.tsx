@@ -20,8 +20,15 @@ import {useSnackbar} from '../../components/snackbar/useSnackbar'
 import {useUserStorageEnabled} from '../../components/userStorage/useUserStorage'
 import {useUserStoragePinned} from '../../components/userStorage/useUserStoragePinned'
 import {DashboardInfo, useDashboards} from '../../hooks/useDashboards'
+import {useFilteredItems} from '../../hooks/useFilteredItems'
 import DashboardCard from './DashboardCard'
 import DashboardListItem from './DashboardListItem'
+
+const getDashboardSearchTexts = (dashboard: DashboardInfo) => [
+  dashboard.name,
+  dashboard.id,
+  dashboard.description,
+]
 
 function DashboardsPage() {
   const {data: dashboards, error} = useDashboards()
@@ -46,17 +53,11 @@ function DashboardsPage() {
     [dashboards],
   )
 
-  const filteredDashboards = useMemo(() => {
-    const needle = searchTerm.trim().toLowerCase()
-    return sortedDashboards.filter((dashboard) => {
-      if (needle) {
-        return [dashboard.name, dashboard.id, dashboard.description]
-          .filter((text): text is string => Boolean(text))
-          .some((text) => text.toLowerCase().includes(needle))
-      }
-      return true
-    })
-  }, [sortedDashboards, searchTerm])
+  const filteredDashboards = useFilteredItems({
+    items: sortedDashboards,
+    searchTerm,
+    getSearchTexts: getDashboardSearchTexts,
+  })
 
   const handlePinToggle = (dashboard: DashboardInfo) => {
     togglePinned({

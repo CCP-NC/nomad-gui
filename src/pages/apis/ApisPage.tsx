@@ -1,5 +1,5 @@
 import {Box, Grid} from '@mui/material'
-import {memo, useMemo, useState} from 'react'
+import {useMemo, useState} from 'react'
 
 import {PinnedApiProps} from '../../components/apis/PinnedApi'
 import PinnedApis from '../../components/apis/PinnedApis'
@@ -17,10 +17,17 @@ import {
 import {useUserStorageEnabled} from '../../components/userStorage/useUserStorage'
 import {useUserStoragePinned} from '../../components/userStorage/useUserStoragePinned'
 import {useApiEntryPoints} from '../../hooks/useApiEntryPoints'
+import {useFilteredItems} from '../../hooks/useFilteredItems'
 import {APIEntryPoint} from '../../models/configModels'
 import ApiListItem from './ApiListItem'
 
-const ApisPage = memo(function ApisPage() {
+const getApiSearchTexts = (api: APIEntryPoint) => [
+  api.name,
+  api.id,
+  api.description,
+]
+
+function ApisPage() {
   const data = useApiEntryPoints()
   const storageEnabled = useUserStorageEnabled()
   const [pinnedApis, togglePinnedApi] =
@@ -35,15 +42,11 @@ const ApisPage = memo(function ApisPage() {
     [data],
   )
 
-  const filteredApis = useMemo(() => {
-    const needle = searchTerm.trim().toLowerCase()
-    if (!needle) return sortedApis
-    return sortedApis.filter((api) =>
-      [api.name, api.id, api.description]
-        .filter((text): text is string => Boolean(text))
-        .some((text) => text.toLowerCase().includes(needle)),
-    )
-  }, [sortedApis, searchTerm])
+  const filteredApis = useFilteredItems({
+    items: sortedApis,
+    searchTerm,
+    getSearchTexts: getApiSearchTexts,
+  })
 
   const pinnedApiIds = useMemo(
     () => pinnedApis.map((api) => api.id),
@@ -110,6 +113,6 @@ const ApisPage = memo(function ApisPage() {
       </PageContent>
     </Page>
   )
-})
+}
 
 export default ApisPage

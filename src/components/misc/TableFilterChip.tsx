@@ -10,7 +10,7 @@ type TableFilterChipProps = {
 /**
  * Filter chip. Displayed counts are capped at "99+".
  */
-export default function FilterChip({
+export default function TableFilterChip({
   label,
   value,
   selected,

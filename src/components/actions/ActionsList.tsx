@@ -2,11 +2,20 @@ import {Box} from '@mui/material'
 import {useMemo, useState} from 'react'
 
 import {type ActionSchema} from '../../hooks/useActions'
+import {useFilteredItems} from '../../hooks/useFilteredItems'
 import ListView from '../list/ListView'
 import SearchField from '../misc/SearchField'
 import {PageActions} from '../page/PageActions'
 import {useUserStorageEnabled} from '../userStorage/useUserStorage'
 import ActionsListItem from './ActionsListItem'
+
+const getActionSearchTexts = (schema: ActionSchema) => [
+  schema.name,
+  schema.description,
+  schema.plugin_package,
+  schema.task_queue,
+  schema.action_id,
+]
 
 export type ActionsListProps = {
   schemas: Array<ActionSchema>
@@ -41,19 +50,11 @@ function ActionsList({
     })
   }, [schemas, pinnedActionIds])
 
-  const visibleSchemas = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase()
-    if (!query) return orderedSchemas
-    return orderedSchemas.filter((schema) =>
-      [
-        schema.name,
-        schema.description,
-        schema.plugin_package,
-        schema.task_queue,
-        schema.action_id,
-      ].some((field) => field?.toLowerCase().includes(query)),
-    )
-  }, [orderedSchemas, searchQuery])
+  const visibleSchemas = useFilteredItems({
+    items: orderedSchemas,
+    searchTerm: searchQuery,
+    getSearchTexts: getActionSearchTexts,
+  })
 
   return (
     <>

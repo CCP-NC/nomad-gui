@@ -1,12 +1,14 @@
 import {Box, Grid} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
-import {memo, useMemo, useState} from 'react'
+import {useMemo, useState} from 'react'
 
 import {getNorthToolsOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import GridView from '../../components/grid/GridView'
 import ListView from '../../components/list/ListView'
-import FilterChip from '../../components/misc/FilterChip'
+import FilterChipGroup, {
+  FilterChip,
+} from '../../components/misc/FilterChipGroup'
 import SearchField from '../../components/misc/SearchField'
 import ViewModeToggle, {ViewMode} from '../../components/misc/ViewModeToggle'
 import {NORTHIcon} from '../../components/misc/icons'
@@ -24,18 +26,18 @@ import {
   PageHeaderValueTitle,
 } from '../../components/page/PageHeader'
 import {useUserStoragePinned} from '../../components/userStorage/useUserStoragePinned'
-import {useNorthTools} from '../../hooks/useNorthTools'
+import {ItemFilters, useFilteredItems} from '../../hooks/useFilteredItems'
+import {Tool, useNorthTools} from '../../hooks/useNorthTools'
 import {useTools} from '../../hooks/useTools'
 
-type StateFilter = 'all' | 'running' | 'stopped'
-
-const STATE_FILTERS: {value: StateFilter; label: string}[] = [
-  {value: 'all', label: 'All'},
-  {value: 'running', label: 'Running'},
-  {value: 'stopped', label: 'Stopped'},
+const getToolSearchTexts = (tool: Tool) => [
+  tool.title,
+  tool.name,
+  tool.short_description,
+  tool.description,
 ]
 
-const NorthPage = memo(function NorthPage() {
+function NorthPage() {
   const api = useApi()
   const {data: tools} = useSuspenseQuery(getNorthToolsOptions(api))
   useNorthTools(tools)
@@ -44,7 +46,6 @@ const NorthPage = memo(function NorthPage() {
     useUserStoragePinned<PinnedNorthToolProps>('north.pinned')
   const [viewMode, setViewMode] = useState<ViewMode>('grid')
   const [searchTerm, setSearchTerm] = useState('')
-  const [stateFilter, setStateFilter] = useState<StateFilter>('all')
   const {toolStates} = useNorthTools()
 
   const sortedTools = useMemo(() => {
@@ -54,19 +55,22 @@ const NorthPage = memo(function NorthPage() {
     )
   }, [allTools])
 
-  const filteredTools = useMemo(() => {
-    const needle = searchTerm.trim().toLowerCase()
-    return sortedTools.filter((tool) => {
-      if (needle) {
-        const haystack = (tool.title || tool.name).toLowerCase()
-        if (!haystack.includes(needle)) return false
-      }
-      if (stateFilter !== 'all') {
-        if (toolStates[tool.name]?.state !== stateFilter) return false
-      }
-      return true
-    })
-  }, [sortedTools, searchTerm, stateFilter, toolStates])
+  const [filterValue, setFilterValue] = useState<string>()
+
+  const handleFilterChange = (value: string) => {
+    setFilterValue((current) => (current === value ? undefined : value))
+  }
+
+  const filters: ItemFilters<Tool> = filterValue
+    ? {state: (tool) => toolStates[tool.name]?.state === filterValue}
+    : {}
+
+  const filteredTools = useFilteredItems({
+    items: sortedTools,
+    searchTerm,
+    getSearchTexts: getToolSearchTexts,
+    filters,
+  })
 
   const pinnedIds = useMemo(
     () => pinnedToolIds.map((item) => item.id),
@@ -119,19 +123,13 @@ const NorthPage = memo(function NorthPage() {
               </Box>
             ),
             left: (
-              <Box sx={{display: 'flex', gap: 1, flexWrap: 'wrap'}}>
-                {STATE_FILTERS.map(({value, label}) => {
-                  const selected = stateFilter === value
-                  return (
-                    <FilterChip
-                      key={value}
-                      label={label}
-                      onClick={() => setStateFilter(value)}
-                      selected={selected}
-                    />
-                  )
-                })}
-              </Box>
+              <FilterChipGroup
+                value={filterValue}
+                onChange={handleFilterChange}
+              >
+                <FilterChip value='running' label='Running' />
+                <FilterChip value='stopped' label='Stopped' />
+              </FilterChipGroup>
             ),
           }}
         />
@@ -174,6 +172,6 @@ const NorthPage = memo(function NorthPage() {
       </PageContent>
     </Page>
   )
-})
+}
 
 export default NorthPage
