@@ -4,7 +4,7 @@ import {addDefinitions, mockArchive} from '../components/archive/archive.helper'
 import {allArchives} from '../components/archive/useArchive'
 import {Filter} from '../legacy/components/search/Filter'
 import {MSectionRequest} from '../models/graphRequestModels'
-import {GraphResponse} from '../models/graphResponseModels'
+import {GraphResponse, MSectionResponse} from '../models/graphResponseModels'
 import {GraphResponseWithSource} from './ApiContext'
 import {getDefaultAppOptions, getValidatedAppOptions} from './appQueries'
 import {
@@ -250,6 +250,75 @@ describe('fetchArchive', () => {
     expect(api.graph).not.toHaveBeenCalled()
     expect(result).toBeUndefined()
     expect(archive.getValue('data/components/0')).toBeDefined()
+  })
+
+  it('preserves topology arrays when a subsection response contains a placeholder', async () => {
+    const richArchive = addDefinitions({
+      results: {
+        material: {
+          topology: [
+            {
+              system_id: 'root',
+              child_systems: ['child'],
+            },
+            {
+              system_id: 'child',
+              parent_system: 'root',
+            },
+          ],
+        },
+      },
+    })
+    const results = richArchive.results as MSectionResponse
+    const material = results.material as MSectionResponse
+    const topology = material.topology as MSectionResponse[]
+    const partialArchive = {
+      m_def: richArchive.m_def,
+      results: {
+        m_def: results.m_def,
+        material: {
+          m_def: material.m_def,
+          topology: [
+            {
+              m_def: topology[0].m_def,
+              system_id: 'root',
+              child_systems: {},
+            },
+          ],
+        },
+      },
+    } as MSectionResponse
+    const rawPartialArchive = {
+      ...partialArchive,
+      results: {
+        ...(partialArchive.results as MSectionResponse),
+        material: {
+          ...((partialArchive.results as MSectionResponse)
+            .material as MSectionResponse),
+          topology: [
+            {
+              m_def: topology[0].m_def,
+              system_id: 'root',
+              child_systems:
+                '__INTERNAL__:#/results/material/topology/0/child_systems',
+            },
+          ],
+        },
+      },
+    } as MSectionResponse
+    const archive = mockArchive({data: richArchive})
+    const api = {
+      graph: vi.fn().mockResolvedValue({
+        entries: {entryId: {archive: partialArchive}},
+        source: {entries: {entryId: {archive: rawPartialArchive}}},
+      }),
+    }
+
+    await fetchArchive(api as never, 'entryId', 'results/material')
+
+    expect(
+      archive.getValue('results/material/topology/0/child_systems'),
+    ).toEqual(['child'])
   })
 })
 

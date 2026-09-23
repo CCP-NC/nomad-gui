@@ -348,6 +348,163 @@ describe('useArchive', () => {
       expect(mergedChild.self).toBe(mergedChild)
     })
 
+    it('preserves sibling energy values when an indexed parent response is sparse', () => {
+      // Graph responses can contain partial definitions, so the fixture only
+      // supplies the fields used by the archive merge.
+      const sectionDef = (
+        name: string,
+        all_properties: Record<string, unknown>,
+      ) => ({name, all_properties}) as unknown as Section
+      const energyEntryDef = sectionDef('EnergyEntry', {})
+      const energyDef = sectionDef('Energy', {
+        total: {name: 'total', m_def: subSectionMDef, repeats: false},
+        free: {name: 'free', m_def: subSectionMDef, repeats: false},
+        total_t0: {name: 'total_t0', m_def: subSectionMDef, repeats: false},
+      })
+      const scfDef = sectionDef('ScfIteration', {
+        energy: {name: 'energy', m_def: subSectionMDef, repeats: false},
+      })
+      const calculationDef = sectionDef('Calculation', {
+        scf_iteration: {
+          name: 'scf_iteration',
+          m_def: subSectionMDef,
+          repeats: true,
+        },
+      })
+      const runDef = sectionDef('Run', {
+        // A partial graph definition can leave this property unresolved.
+        calculation: {name: 'calculation', m_def: 'partial'},
+      })
+      const rootDef = sectionDef('EntryArchive', {
+        run: {name: 'run', m_def: subSectionMDef, repeats: true},
+      })
+      const energy = (totalValue?: number, totalT0Value?: number) => ({
+        m_def: energyDef as MDefResponse,
+        total: {
+          m_def: energyEntryDef as MDefResponse,
+          ...(totalValue !== undefined && {value: totalValue}),
+        },
+        free: {m_def: energyEntryDef as MDefResponse, value: 2},
+        total_t0: {
+          m_def: energyEntryDef as MDefResponse,
+          ...(totalT0Value !== undefined && {value: totalT0Value}),
+        },
+      })
+      const makeArchive = (totalValue?: number, totalT0Value?: number) => ({
+        m_def: rootDef as MDefResponse,
+        run: [
+          {
+            m_def: runDef as MDefResponse,
+            calculation: [
+              undefined,
+              undefined,
+              undefined,
+              {
+                m_def: calculationDef as MDefResponse,
+                scf_iteration: [
+                  undefined,
+                  undefined,
+                  undefined,
+                  {
+                    m_def: scfDef as MDefResponse,
+                    energy: energy(totalValue, totalT0Value),
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      })
+
+      archive.archive = makeArchive(1, 3)
+      const request = {
+        'run[0]': {
+          'calculation[3]': {
+            'scf_iteration[3]': {
+              energy: {free: {m_request: {directive: 'plain'}}},
+            },
+          },
+        },
+      } as MSectionRequest
+      archive.startUpdate(request)
+      archive.commitUpdate(makeArchive() as MSectionResponse, {})
+
+      const cachedEnergy = archive.getValue(
+        'run/0/calculation/3/scf_iteration/3/energy',
+      ) as MSectionResponse
+      expect((cachedEnergy.total as MSectionResponse).value).toBe(1)
+      expect((cachedEnergy.free as MSectionResponse).value).toBe(2)
+      expect((cachedEnergy.total_t0 as MSectionResponse).value).toBe(3)
+    })
+
+    it.each([true, false])(
+      'preserves an unresolved quantity when the raw response contains an internal reference (metadata: %s)',
+      (withPropertyDefinition) => {
+        const childSystems = {
+          m_def: quantityMDef,
+          m_type: 'quantity',
+          name: 'child_systems',
+          type: {type_kind: 'python', type_data: 'str'},
+          shape: ['*'],
+        }
+        const definition = {
+          name: 'TopologyNode',
+          all_properties: {child_systems: childSystems},
+        } as unknown as MDefResponse
+        const mDef = withPropertyDefinition
+          ? definition
+          : ({name: 'TopologyNode'} as MDefResponse)
+
+        archive.archive = {
+          m_def: mDef,
+          child_systems: ['child'],
+        }
+        archive.startUpdate({child_systems: '*'})
+        archive.commitUpdate(
+          {
+            m_def: mDef,
+            child_systems: {},
+          },
+          {},
+          {
+            m_def: mDef,
+            child_systems: '__INTERNAL__:#/child_systems',
+          },
+        )
+
+        expect(archive.archive.child_systems).toEqual(['child'])
+      },
+    )
+
+    it('does not create a cache value for an unresolved quantity', () => {
+      const mDef = {name: 'TopologyNode'} as MDefResponse
+      archive.archive = {m_def: mDef}
+      archive.startUpdate({child_systems: '*'})
+      archive.commitUpdate(
+        {m_def: mDef, child_systems: {}},
+        {},
+        {
+          m_def: mDef,
+          child_systems: '__INTERNAL__:#/child_systems',
+        },
+      )
+
+      expect(archive.archive).not.toHaveProperty('child_systems')
+    })
+
+    it('accepts a genuine empty object after an existing array value', () => {
+      const mDef = {name: 'FlexibleData'} as MDefResponse
+      archive.archive = {m_def: mDef, json_value: [1, 2]}
+      archive.startUpdate({json_value: '*'})
+      archive.commitUpdate(
+        {m_def: mDef, json_value: {}},
+        {},
+        {m_def: mDef, json_value: {}},
+      )
+
+      expect(archive.archive.json_value).toEqual({})
+    })
+
     it('preserves existing data when merging with undefined incoming', () => {
       const existing = {q: 1, s: {depth: 'rich'}}
       const incoming = undefined
@@ -363,6 +520,20 @@ describe('useArchive', () => {
       expect(merged).toHaveLength(2)
       expect(merged[0]).toEqual({q: 1})
       expect(merged[1]).toEqual({q: 2})
+
+      const unresolvedMerge = mergePreservingRicherFields(
+        existingArray,
+        {},
+        '__INTERNAL__:#/items',
+      )
+      expect(unresolvedMerge).toBe(existingArray)
+
+      const unresolvedNestedMerge = mergePreservingRicherFields(
+        {},
+        {items: {}},
+        {items: '__INTERNAL__:#/items'},
+      ) as Record<string, unknown>
+      expect(unresolvedNestedMerge).not.toHaveProperty('items')
     })
 
     it('preserves existing data when merging with nested arrays', () => {

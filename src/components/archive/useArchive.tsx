@@ -231,6 +231,10 @@ function isObjectRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
+function isInternalReference(value: unknown): value is string {
+  return typeof value === 'string' && value.startsWith('__INTERNAL__:')
+}
+
 function hasOwnProperty(object: object, key: string): boolean {
   return Object.prototype.hasOwnProperty.call(object, key)
 }
@@ -296,8 +300,13 @@ type MergeVisitedPairs = WeakMap<
 export function mergePreservingRicherFields(
   existing: unknown,
   incoming: unknown,
+  source?: unknown,
   visitedPairs: MergeVisitedPairs = new WeakMap(),
 ): unknown {
+  if (isInternalReference(source)) {
+    return existing
+  }
+
   // If incoming is missing (e.g. from a shallow graph fetch), keep the existing richer data.
   if (incoming === undefined) {
     return existing
@@ -310,6 +319,7 @@ export function mergePreservingRicherFields(
       merged[i] = mergePreservingRicherFields(
         existing[i],
         incoming[i],
+        Array.isArray(source) ? source[i] : undefined,
         visitedPairs,
       )
     }
@@ -334,7 +344,16 @@ export function mergePreservingRicherFields(
   }
 
   for (const [key, value] of Object.entries(incoming)) {
-    merged[key] = mergePreservingRicherFields(merged[key], value, visitedPairs)
+    const sourceValue = isObjectRecord(source) ? source[key] : undefined
+    if (isInternalReference(sourceValue)) {
+      continue
+    }
+    merged[key] = mergePreservingRicherFields(
+      merged[key],
+      value,
+      sourceValue,
+      visitedPairs,
+    )
   }
   return merged
 }
@@ -836,6 +855,7 @@ export class Archive {
     request: MSectionRequest,
     response: MSectionResponse,
     apiResponse: GraphResponse,
+    sourceResponse?: MSectionResponse,
     path?: string,
   ) {
     const changes: [string, unknown][] = []
@@ -880,6 +900,7 @@ export class Archive {
       archive: MSectionResponse,
       originalRequest: MSectionRequest,
       response: MSectionResponse,
+      source?: MSectionResponse,
     ) => {
       assert(archive && response)
       const m_def = response.m_def as Section
@@ -932,20 +953,31 @@ export class Archive {
         const keyWasExplicitlyRequested =
           explicitlyRequestedKeys.has(requestKey)
         const pathForCurrentKey = path ? `${path}/${key}` : key
-        const propertyDefinition = m_def.all_properties?.[key]
-        let childIsSubSection = propertyDefinition?.m_def === subSectionMDef
+        const propertyDefinition =
+          m_def.all_sub_sections?.[key] || m_def.all_properties?.[key]
+        let childIsSubSection =
+          propertyDefinition?.m_type === 'sub_section' ||
+          propertyDefinition?.m_def === subSectionMDef
         let childIsRepeatingSubSection =
-          childIsSubSection && (propertyDefinition as SubSection)?.repeats
+          childIsSubSection &&
+          (Boolean((propertyDefinition as SubSection)?.repeats) ||
+            Array.isArray(response[key]) ||
+            Array.isArray(archive[key]))
 
-        // Fallback sniffer: if metadata is missing (inherited properties), we check the data itself
-        // for m_def tags to treat it as a rich subsection instead of a primitive dictionary.
+        // Indexed responses can leave earlier array slots empty. Check the requested
+        // item so a subsection array is not mistaken for plain data and replaced.
         if (!childIsSubSection) {
-          const resEl = Array.isArray(response[key])
-            ? response[key][0]
-            : response[key]
-          const archEl = Array.isArray(archive[key])
-            ? archive[key][0]
-            : archive[key]
+          const sectionItem = (value: unknown) =>
+            Array.isArray(value)
+              ? index !== undefined
+                ? value[index]
+                : value.find(
+                    (item) =>
+                      item && typeof item === 'object' && 'm_def' in item,
+                  )
+              : value
+          const resEl = sectionItem(response[key])
+          const archEl = sectionItem(archive[key])
 
           const resPropDef = (response.m_def as Section)?.all_properties?.[key]
           const archPropDef = (archive.m_def as Section)?.all_properties?.[key]
@@ -979,6 +1011,15 @@ export class Archive {
           //   propertyDefinition,
           //   `MSectionResponse property ${key} in "${path}" without definition.`,
           // )
+        }
+
+        // The API cleanup replaces unresolved internal references with shape
+        // placeholders such as {}. The raw response is retained separately,
+        // allowing us to distinguish those placeholders from genuine values.
+        // An unresolved quantity is incomplete data and must neither create a
+        // cache entry nor replace a previously loaded value.
+        if (!childIsSubSection && isInternalReference(source?.[key])) {
+          continue
         }
 
         if (
@@ -1091,6 +1132,9 @@ export class Archive {
                 )
 
                 const mergedList = []
+                const sourceList = Array.isArray(source?.[key])
+                  ? (source[key] as MSectionResponse[])
+                  : []
                 for (let i = 0; i < length; i++) {
                   const incom = responseList[i]
                   const stableKey = incom && getStableListItemKey(incom)
@@ -1101,6 +1145,7 @@ export class Archive {
                   const mergedItem = mergePreservingRicherFields(
                     exist || undefined,
                     incom || undefined,
+                    sourceList[i],
                   )
                   mergedList.push(mergedItem)
                 }
@@ -1161,6 +1206,9 @@ export class Archive {
               archiveList[index],
               requestValue as MSectionRequest,
               responseList[index],
+              Array.isArray(source?.[key])
+                ? (source[key] as MSectionResponse[])[index]
+                : undefined,
             )
           } else if (childIsRepeatingSubSection) {
             const archiveList = archive[key] as MSectionResponse[]
@@ -1185,6 +1233,9 @@ export class Archive {
                 archiveList[index],
                 requestValue as MSectionRequest,
                 responseList[index],
+                Array.isArray(source?.[key])
+                  ? (source[key] as MSectionResponse[])[index]
+                  : undefined,
               )
             }
           } else {
@@ -1193,6 +1244,9 @@ export class Archive {
               archive[key] as MSectionResponse,
               requestValue as MSectionRequest,
               response[key] as MSectionResponse,
+              isObjectRecord(source?.[key])
+                ? (source[key] as MSectionResponse)
+                : undefined,
             )
           }
         }
@@ -1202,9 +1256,9 @@ export class Archive {
     if (path) {
       const section = this.getValue(path) as MSectionResponse
       assert(section && section?.m_def, `No section for path ${path}`)
-      visit(path, section, request, response)
+      visit(path, section, request, response, sourceResponse)
     } else {
-      visit('', this.archive, request, response)
+      visit('', this.archive, request, response, sourceResponse)
     }
 
     if (!this.loading) {
@@ -1267,6 +1321,7 @@ export class Archive {
       this.currentUpdateRequests,
       response,
       apiResponse,
+      sourceResponse,
     )
     this.markRequestBeenMade(this.currentUpdateRequests)
     for (const request of additionalCompletedRequests) {
