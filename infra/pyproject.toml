@@ -27,7 +27,7 @@ dependencies = [
 dev = ["ruff", "deptry>=0.25.1"]
 test = [
   "nomad-lab[parsing,infrastructure]>=1.4.3.dev152",
-  "nomad-eln-mirage @ git+https://github.com/FAIRmat-NFDI/nomad-eln-mirage.git@8c820fe0b6760ad51fc102720b6bbce4dabc2d43",
+  "nomad-eln-mirage @ git+https://github.com/FAIRmat-NFDI/nomad-eln-mirage.git@b3b198c2326ac3993f83b9e3038c558df17e91e6",
 ]
 
 [tool.ruff]

@@ -7,6 +7,7 @@ import {ProjectsRestApi, saveArchiveChanges} from '../../utils/e2e.helper'
 let user1Api: ProjectsRestApi
 let projectIdToCleanup: string | undefined
 let entryIdToUse: string | undefined
+const requiredEntryIds: Record<string, string> = {}
 const elnMirageMDef = 'nomad_eln_mirage.schema_packages.eln_mirage.ELNMirage'
 const hdf5File = 'hdf5_reference.h5'
 const hdf5FixturePath = path.join(__dirname, 'fixtures', hdf5File)
@@ -73,6 +74,22 @@ test.describe(() => {
       projectIdToCleanup,
       `mirage_${Date.now()}`,
       elnMirageMDef,
+      {
+        edit_required: 'Provided for component tests',
+        edit_required_eln: 'Provided for component tests',
+      },
+    )
+    requiredEntryIds.edit_required = await user1Api.createEntry(
+      projectIdToCleanup,
+      `mirage_required_${Date.now()}`,
+      elnMirageMDef,
+      {edit_required_eln: 'Provided to isolate the direct argument'},
+    )
+    requiredEntryIds.edit_required_eln = await user1Api.createEntry(
+      projectIdToCleanup,
+      `mirage_required_eln_${Date.now()}`,
+      elnMirageMDef,
+      {edit_required: 'Provided to isolate the ELN annotation'},
     )
   })
 
@@ -94,7 +111,12 @@ test.describe(() => {
   })
 
   test.beforeEach(async ({page}) => {
-    if (!projectIdToCleanup || !entryIdToUse) {
+    if (
+      !projectIdToCleanup ||
+      !entryIdToUse ||
+      !requiredEntryIds.edit_required ||
+      !requiredEntryIds.edit_required_eln
+    ) {
       throw new Error('The ELN component test fixtures were not initialized')
     }
 
@@ -103,6 +125,51 @@ test.describe(() => {
     )
     await expect(page.getByRole('checkbox', {name: 'Preview'})).toBeVisible()
   })
+
+  for (const {quantity, label, source} of [
+    {
+      quantity: 'edit_required',
+      label: 'Edit required',
+      source: 'Quantity argument',
+    },
+    {
+      quantity: 'edit_required_eln',
+      label: 'Edit required eln',
+      source: 'ELN annotation',
+    },
+  ]) {
+    test(`Enforce required quantity from ${source}`, async ({page}) => {
+      await page.goto(
+        `/projects/${projectIdToCleanup}/entries/${requiredEntryIds[quantity]}/archive/data`,
+      )
+      const field = page.getByRole('textbox', {name: label, exact: true})
+      const fieldControl = page
+        .getByText(label, {exact: true})
+        .locator(
+          'xpath=ancestor::div[contains(concat(" ",normalize-space(@class)," ")," MuiFormControl-root ")][1]',
+        )
+      await expect(field).toBeVisible()
+      await expect(
+        fieldControl.getByText('REQUIRED', {exact: true}),
+      ).toBeVisible()
+
+      // Make an unrelated change so that saving is enabled while the required
+      // quantity is still empty.
+      await page
+        .getByRole('textbox', {name: 'Edit str'})
+        .fill('Try to save without the required value')
+      await page.getByRole('button', {name: 'Save'}).click()
+      await expect(
+        page.getByText(
+          'Changes cannot be saved. 1 required quantity is missing.',
+          {exact: true},
+        ),
+      ).toBeVisible()
+
+      await field.fill('Required value')
+      await saveArchiveChanges(page)
+    })
+  }
 
   test('Edit boolean quantity', async ({page}) => {
     await page.getByRole('button', {name: 'Yes', exact: true}).click()

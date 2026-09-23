@@ -383,6 +383,7 @@ export class ProjectsRestApi extends BaseRestApi {
     projectId: ProjectId,
     filename: string,
     mDef: string,
+    data: AnyProps = {},
   ): Promise<string> {
     if (!this.apiContext) {
       throw new Error('API context is not initialized.')
@@ -391,7 +392,7 @@ export class ProjectsRestApi extends BaseRestApi {
     const response = await this.apiContext.put(
       `${apiUrl}/uploads/${projectId}/raw/`,
       {
-        data: {data: {m_def: mDef}},
+        data: {data: {...data, m_def: mDef}},
         params: {
           file_name: `${filename}.archive.json`,
           overwrite_if_exists: false,
