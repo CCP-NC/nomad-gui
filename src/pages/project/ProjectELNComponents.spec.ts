@@ -1,4 +1,5 @@
 import {Locator, Page, expect, test} from '@playwright/test'
+import path from 'path'
 
 import {users} from '../../utils/e2e.data'
 import {ProjectsRestApi, saveArchiveChanges} from '../../utils/e2e.helper'
@@ -7,6 +8,10 @@ let user1Api: ProjectsRestApi
 let projectIdToCleanup: string | undefined
 let entryIdToUse: string | undefined
 const elnMirageMDef = 'nomad_eln_mirage.schema_packages.eln_mirage.ELNMirage'
+const hdf5File = 'hdf5_reference.h5'
+const hdf5FixturePath = path.join(__dirname, 'fixtures', hdf5File)
+const nxdataFile = 'hdf5_nxdata.h5'
+const nxdataFixturePath = path.join(__dirname, 'fixtures', nxdataFile)
 
 function fieldCombobox(page: Page, label: string): Locator {
   return page
@@ -33,6 +38,14 @@ function fieldRichText(page: Page, label: string): Locator {
       'xpath=ancestor::div[contains(concat(" ",normalize-space(@class)," ")," MuiFormControl-root ")][1]',
     )
     .locator('[contenteditable="true"]')
+}
+
+function fieldFormControl(page: Page, label: string): Locator {
+  return page
+    .getByText(label, {exact: true})
+    .locator(
+      'xpath=ancestor::div[contains(concat(" ",normalize-space(@class)," ")," MuiFormControl-root ")][1]',
+    )
 }
 
 test.beforeEach(async () => {
@@ -346,6 +359,83 @@ test.describe(() => {
     await saveArchiveChanges(page)
     await page.reload()
     await expect(page.getByRole('textbox', {name})).toHaveValue(value)
+  })
+
+  test('Edit HDF5 reference quantity', async ({page}) => {
+    const name = 'Edit hdf5 reference'
+    const value = `${hdf5File}#/entry/data/value`
+    const fileHref = new RegExp(
+      `/projects/${projectIdToCleanup}/files/${hdf5File}$`,
+    )
+    // The referenced file has to exist in the project for the preview to load.
+    await user1Api.uploadRawFile(projectIdToCleanup as string, hdf5FixturePath)
+
+    const field = fieldFormControl(page, name)
+    const input = field.getByRole('textbox')
+    await expect(input).toHaveValue('')
+    await input.fill(value)
+    await input.press('Enter')
+    await expect(input).toHaveValue(value)
+
+    // Editing mode: the "Open" button previews the referenced dataset.
+    await field.getByRole('button', {name: 'Open'}).click()
+    await expect(page.getByTestId('hdf5-reference-preview')).toBeVisible()
+    await expect(
+      page.getByRole('link', {name: 'Open full page'}),
+    ).toHaveAttribute('href', fileHref)
+    await page.getByRole('button', {name: 'Close drawer'}).click()
+    await expect(page.getByTestId('hdf5-reference-preview')).toBeHidden()
+
+    // Preview mode: the reference is rendered as a link to the file.
+    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    const link = fieldFormControl(page, name).getByRole('link')
+    await expect(link).toHaveText(value)
+    await expect(link).toHaveAttribute('href', fileHref)
+    await page.getByRole('checkbox', {name: 'Preview'}).click()
+
+    await saveArchiveChanges(page)
+    await page.reload()
+    await expect(fieldTextbox(page, name)).toHaveValue(value)
+  })
+
+  test('Preview HDF5 reference to an annotated NXdata group', async ({
+    page,
+    browserName,
+  }) => {
+    const name = 'Edit hdf5 reference'
+    const value = `${nxdataFile}#/entry/plot`
+    await user1Api.uploadRawFile(
+      projectIdToCleanup as string,
+      nxdataFixturePath,
+    )
+
+    const field = fieldFormControl(page, name)
+    const input = field.getByRole('textbox')
+    await input.fill(value)
+    await input.press('Enter')
+    await field.getByRole('button', {name: 'Open'}).click()
+
+    const preview = page.getByTestId('hdf5-reference-preview')
+    await expect(preview).toBeVisible()
+    // H5Web picks the NeXus visualization from the group's `signal`/`axes`
+    // attributes and labels the axes with the datasets' `long_name`.
+    await expect(preview.getByRole('tab', {name: 'NX Line'})).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    // The plot itself (including the axis labels) is drawn by H5Web in a
+    // WebGL canvas, which headless Firefox cannot create on the CI runners.
+    // Selecting the visualization above only needs the group's attributes and
+    // is therefore verified in all browsers.
+    if (browserName !== 'firefox') {
+      await expect(
+        preview.getByRole('figure', {name: 'my_y_label (m)'}),
+      ).toBeVisible()
+      await expect(preview.getByText('my_x_label (s)')).toBeVisible()
+    }
+
+    await page.getByRole('button', {name: 'Close drawer'}).click()
+    await expect(preview).toBeHidden()
   })
 
   for (const name of ['Edit user', 'Edit author']) {

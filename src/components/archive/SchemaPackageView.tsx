@@ -1,12 +1,8 @@
-import {Box, Chip, Stack, Typography} from '@mui/material'
-import type {KeyboardEvent} from 'react'
+import {Box, Chip, IconButton, Stack, Tooltip, Typography} from '@mui/material'
+import type {KeyboardEvent, MouseEvent} from 'react'
 import {useMemo} from 'react'
 
-import {
-  Metainfo,
-  Section,
-  globalMetainfo,
-} from '../../utils/metainfo'
+import {Metainfo, Section, globalMetainfo} from '../../utils/metainfo'
 import {JSONObject} from '../../utils/types'
 import {SchemaIcon} from '../misc/icons'
 import {useSchemaDrawer} from './SchemaDrawerContext'
@@ -26,14 +22,14 @@ function getSectionDefinitionEntries(value: JSONObject) {
   }
 
   if (sectionDefinitions && typeof sectionDefinitions === 'object') {
-    const entries = Object.entries(sectionDefinitions as Record<string, unknown>)
-    return entries.map(
-      ([key, section]) => ({
-        key,
-        path: `definitions/section_definitions/${key}`,
-        raw: section,
-      }),
+    const entries = Object.entries(
+      sectionDefinitions as Record<string, unknown>,
     )
+    return entries.map(([key, section]) => ({
+      key,
+      path: `definitions/section_definitions/${key}`,
+      raw: section,
+    }))
   }
 
   return []
@@ -108,9 +104,9 @@ export default function SchemaPackageView({value}: SchemaPackageViewProps) {
               '&:hover': schemaDrawer
                 ? {backgroundColor: 'action.hover'}
                 : undefined,
+              '&:hover .section-schema-btn': {visibility: 'visible'},
             }}
           >
-            <SchemaIcon fontSize='small' color='primary' />
             <Box sx={{flex: 1, minWidth: 0}}>
               <Typography variant='body2' sx={{fontWeight: 600}}>
                 {label}
@@ -130,7 +126,11 @@ export default function SchemaPackageView({value}: SchemaPackageViewProps) {
             )}
             {section.quantities?.length > 0 && (
               <Chip
-                label={countLabel(section.quantities.length, 'quantity', 'quantities')}
+                label={countLabel(
+                  section.quantities.length,
+                  'quantity',
+                  'quantities',
+                )}
                 size='small'
                 variant='outlined'
               />
@@ -141,6 +141,22 @@ export default function SchemaPackageView({value}: SchemaPackageViewProps) {
                 size='small'
                 variant='outlined'
               />
+            )}
+            {schemaDrawer && (
+              <Tooltip title='View section schema'>
+                <IconButton
+                  className='section-schema-btn'
+                  size='small'
+                  aria-label='View section schema'
+                  sx={{visibility: 'hidden', flexShrink: 0}}
+                  onClick={(event: MouseEvent<HTMLButtonElement>) => {
+                    event.stopPropagation()
+                    schemaDrawer.openSchemaDrawer(section)
+                  }}
+                >
+                  <SchemaIcon fontSize='small' />
+                </IconButton>
+              </Tooltip>
             )}
           </Box>
         ))}

@@ -72,7 +72,7 @@ interface Credentials {
 
 // importing ENV from .env throws error:
 // > SyntaxError: Cannot use 'import.meta' outside a module
-const apiUrl = (
+export const apiUrl = (
   process.env.E2E_API_URL ?? 'http://localhost:8000/nomad-oasis/api/v1'
 ).replace(/\/+$/, '')
 
