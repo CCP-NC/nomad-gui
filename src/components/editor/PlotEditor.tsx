@@ -106,6 +106,7 @@ export default function PlotEditor({layout}: {layout: LayoutItem}) {
       )}
       <Box sx={{flexGrow: 1, minHeight: 0}}>
         <PlotSectionFigure
+          key={`${path}_${selectedIndex}`}
           value={selected as GraphObject}
           definition={innerDefinition}
         />

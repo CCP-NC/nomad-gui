@@ -1,9 +1,13 @@
 import {render, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import {useEffect} from 'react'
 import {vi} from 'vitest'
 
 import {addDefinitions, mockArchive} from '../archive/archive.helper'
 import {Layout, LayoutItem} from '../layout/Layout'
+
+const mockMount = vi.fn()
+const mockUnmount = vi.fn()
 
 vi.mock('../snackbar/useSnackbar', () => ({
   useSnackbar: () => ({showError: vi.fn()}),
@@ -12,11 +16,18 @@ vi.mock('@tanstack/react-query', () => ({
   useQueryClient: () => ({refetchQueries: vi.fn().mockResolvedValue({})}),
 }))
 
-vi.mock('../plot/PlotSectionFigure', () => ({
-  default: ({value}: {value: {label?: string}}) => (
-    <div data-testid='figure-stub'>{value?.label || 'no-label'}</div>
-  ),
-}))
+vi.mock('../plot/PlotSectionFigure', () => {
+  function MockPlotSectionFigure({value}: {value: {label?: string}}) {
+    useEffect(() => {
+      mockMount()
+      return () => {
+        mockUnmount()
+      }
+    }, [])
+    return <div data-testid='figure-stub'>{value?.label || 'no-label'}</div>
+  }
+  return {default: MockPlotSectionFigure}
+})
 
 describe('PlotEditor', () => {
   const layout: LayoutItem = {
@@ -33,6 +44,11 @@ describe('PlotEditor', () => {
     const data = addDefinitions({figures})
     return mockArchive({data})
   }
+
+  beforeEach(() => {
+    mockMount.mockClear()
+    mockUnmount.mockClear()
+  })
 
   it('renders nothing for an empty array', () => {
     setup([])
@@ -56,6 +72,8 @@ describe('PlotEditor', () => {
     ])
     render(<Layout layout={layout} />)
     expect(await screen.findByTestId('figure-stub')).toHaveTextContent('first')
+    expect(mockMount).toHaveBeenCalledTimes(1)
+    expect(mockUnmount).not.toHaveBeenCalled()
 
     const dropdown = screen.getByRole('combobox')
     expect(dropdown).toBeInTheDocument()
@@ -63,6 +81,8 @@ describe('PlotEditor', () => {
     await userEvent.click(dropdown)
     await userEvent.click(screen.getByRole('option', {name: 'third'}))
     expect(screen.getByTestId('figure-stub')).toHaveTextContent('third')
+    expect(mockUnmount).toHaveBeenCalledTimes(1)
+    expect(mockMount).toHaveBeenCalledTimes(2)
   })
 
   it('falls back to "Plot N" when items have no label', async () => {
