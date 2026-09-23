@@ -162,6 +162,7 @@ export default function EntryLogs() {
   return (
     <PageContent>
       <PageActions
+        sx={{minHeight: 48}}
         icon={<LogIcon color='primary' />}
         title='Entry Logs'
         xs={{right: <DownloadLogsButton data={data} />}}

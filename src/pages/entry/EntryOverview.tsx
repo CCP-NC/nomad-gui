@@ -254,6 +254,7 @@ export default function EntryOverview() {
     <SchemaDrawerProvider>
       <PageContent>
         <PageActions
+          sx={{minHeight: 48}}
           icon={<FileIcon color='primary' />}
           title='Entry overview'
           xs={{

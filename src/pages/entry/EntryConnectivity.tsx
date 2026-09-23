@@ -194,6 +194,7 @@ export default function EntryConnectivity() {
   return (
     <PageContent>
       <PageActions
+        sx={{minHeight: 48}}
         icon={<PolylineIcon color='primary' />}
         title='Entry connectivity'
       />

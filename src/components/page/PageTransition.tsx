@@ -1,22 +1,28 @@
 import {Box} from '@mui/material'
-import {PropsWithChildren} from 'react'
+import {AnimationEvent, PropsWithChildren, useState} from 'react'
 
 /**
- * Gives route content a small, consistent entrance transition after a pending
- * route has resolved. The movement is deliberately subtle so the layout does
- * not feel like it is shifting underneath the user.
+ * Fades route content in after a pending route has resolved.
  */
-export default function PageTransition({children}: PropsWithChildren) {
+export default function PageTransition({
+  children,
+  animate = true,
+}: PropsWithChildren<{animate?: boolean}>) {
+  const [animating, setAnimating] = useState(animate)
+
   return (
     <Box
+      onAnimationEnd={(event: AnimationEvent<HTMLDivElement>) => {
+        if (event.target === event.currentTarget) setAnimating(false)
+      }}
       sx={{
         width: '100%',
         minWidth: 0,
         minHeight: 0,
-        animation: 'nomad-page-enter 160ms ease-out both',
+        animation: animating ? 'nomad-page-enter 160ms ease-out both' : 'none',
         '@keyframes nomad-page-enter': {
-          from: {opacity: 0, transform: 'translateY(4px)'},
-          to: {opacity: 1, transform: 'translateY(0)'},
+          from: {opacity: 0},
+          to: {opacity: 1},
         },
         '@media (prefers-reduced-motion: reduce)': {
           animation: 'none',

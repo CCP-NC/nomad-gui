@@ -1,7 +1,7 @@
 import {Skeleton, Stack} from '@mui/material'
 import {useQuery} from '@tanstack/react-query'
 import type {UseQueryOptions} from '@tanstack/react-query'
-import {Outlet, useParams, useSearch} from '@tanstack/react-router'
+import {Outlet, useLocation, useParams, useSearch} from '@tanstack/react-router'
 import {useCallback, useMemo, useState} from 'react'
 
 import {
@@ -62,7 +62,7 @@ function EntryPageTabs({basePath}: {basePath: string}) {
 
 export function EntryPageLoading({basePath}: {basePath: string}) {
   return (
-    <Page>
+    <Page sx={{scrollbarGutter: 'stable'}}>
       <PageHeader title={<Skeleton width={240} height={56} />} />
       <EntryPageTabs basePath={basePath} />
       <PageContent>
@@ -126,7 +126,9 @@ function LoadedEntryPage({
   entryData: EntryPageData
 }) {
   const {preview} = useSearch({strict: false})
+  const {pathname} = useLocation()
   const [selectedLayoutId, setSelectedLayoutId] = useState<string>()
+  const animateEntry = pathname === basePath || pathname === `${basePath}/`
 
   const {matchingLayouts, isLoading, error} = useEntryLayouts(entryData)
 
@@ -157,9 +159,9 @@ function LoadedEntryPage({
   }
 
   return (
-    <Page>
+    <Page sx={{scrollbarGutter: 'stable'}}>
       <entryContext.Provider value={entryContextData}>
-        <PageTransition key={basePath}>
+        <PageTransition key={basePath} animate={animateEntry}>
           <PageHeader
             title={
               <PageHeaderValueTitle
