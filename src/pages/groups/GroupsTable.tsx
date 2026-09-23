@@ -6,8 +6,8 @@ import {PageActions} from '../../components/page/PageActions'
 import {useSearchState} from '../../components/routing/useSearch'
 import {ColumnDef, Pagination} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
+import TableText from '../../components/table/TableText'
 import Id from '../../components/values/primitives/Id'
-import Text from '../../components/values/primitives/Text'
 import useAuth from '../../hooks/useAuth'
 import {UserGroupResponse} from '../../models/graphResponseModels'
 import {
@@ -63,14 +63,14 @@ export default function GroupsTable({data}: {data: GroupsTableData}) {
       {
         accessorKey: 'group_name',
         header: 'Name',
-        Cell: ({cell}) => <Text value={cell.getValue<string>()} fullWidth />,
+        Cell: ({cell}) => <TableText value={cell.getValue<string>()} />,
         enableSorting: true,
         grow: true,
       },
       {
         accessorKey: 'owner.name',
         header: 'Owner',
-        Cell: ({cell}) => <Text value={cell.getValue<string>()} />,
+        Cell: ({cell}) => <TableText value={cell.getValue<string>()} />,
         enableSorting: false,
         grow: true,
       },
@@ -80,7 +80,7 @@ export default function GroupsTable({data}: {data: GroupsTableData}) {
           const role = getUserRole(data, user?.profile.sub)
           return role ? userGroupMemberRoleOptions[role].label : '—'
         },
-        Cell: ({cell}) => <Text value={cell.getValue<string>()} />,
+        Cell: ({cell}) => <TableText value={cell.getValue<string>()} />,
         enableSorting: false,
         grow: true,
       },
@@ -88,7 +88,7 @@ export default function GroupsTable({data}: {data: GroupsTableData}) {
         id: 'members',
         accessorFn: (data) => data?.members_info?.length || '0',
         header: 'Members',
-        Cell: ({cell}) => <Text value={cell.getValue<string>()} />,
+        Cell: ({cell}) => <TableText value={cell.getValue<string>()} />,
         enableSorting: false,
         center: true,
         grow: true,

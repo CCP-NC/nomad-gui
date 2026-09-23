@@ -244,7 +244,8 @@ describe('test search columns', () => {
       )
 
       screen.getByText(expected_title)
-      screen.getByText(expected_value)
+      const valueElement = screen.getByText(expected_value)
+      expect(valueElement).toHaveAttribute('title', expected_value)
 
       const pattern = new RegExp(`Sort by ${expected_title} descending`, 'i')
       const sortButton = screen.queryByRole('button', {

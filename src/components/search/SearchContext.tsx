@@ -90,8 +90,8 @@ import {
 } from '../../recoilShim'
 import {getPermissions} from '../../utils/permissions'
 import UploadStatus from '../misc/UploadStatus'
+import TableText from '../table/TableText'
 import useUnitContext from '../units/useUnitContext'
-import DisplayString from '../values/utils/DisplayString'
 
 const useWidthConstrainedStyles = makeStyles(() => ({
   root: {
@@ -492,13 +492,15 @@ const SearchContextInner = React.memo(
           }
 
           return (
-            <DisplayString>
-              {isList
-                ? value
-                    .map((v: any) => renderValue(v, option))
-                    .join(option?.format?.separator || ', ')
-                : renderValue(value, option)}
-            </DisplayString>
+            <TableText
+              value={
+                isList
+                  ? value
+                      .map((v: any) => renderValue(v, option))
+                      .join(option?.format?.separator || ', ')
+                  : renderValue(value, option)
+              }
+            />
           )
         }
       })
@@ -507,40 +509,30 @@ const SearchContextInner = React.memo(
       // columns.
       const overrides: any = {
         entry_name: {
-          render: (entry: any) => (
-            <DisplayString>{entryName(entry)}</DisplayString>
-          ),
+          render: (entry: any) => <TableText value={entryName(entry)} />,
         },
         entry_type: {
-          render: (entry: any) => (
-            <DisplayString>{entryType(entry)}</DisplayString>
-          ),
+          render: (entry: any) => <TableText value={entryType(entry)} />,
         },
         upload_create_time: {
           render: (row: any) =>
             row?.upload_create_time ? (
-              <DisplayString>
-                {formatTimestamp(row.upload_create_time)}
-              </DisplayString>
+              <TableText value={formatTimestamp(row.upload_create_time)} />
             ) : (
-              <DisplayString>no upload time</DisplayString>
+              <TableText value='no upload time' />
             ),
         },
         entry_create_time: {
           render: (row: any) =>
             row?.entry_create_time ? (
-              <DisplayString>
-                {formatTimestamp(row.entry_create_time)}
-              </DisplayString>
+              <TableText value={formatTimestamp(row.entry_create_time)} />
             ) : (
-              <DisplayString>no entry time</DisplayString>
+              <TableText value='no entry time' />
             ),
         },
         authors: {
           sortable: false,
-          render: (row: any) => (
-            <DisplayString>{authorList(row)}</DisplayString>
-          ),
+          render: (row: any) => <TableText value={authorList(row)} />,
           align: 'left',
         },
         references: {
@@ -588,11 +580,11 @@ const SearchContextInner = React.memo(
             const datasets = entry.datasets || []
             if (datasets.length > 0) {
               return (
-                <DisplayString>
-                  {datasets
+                <TableText
+                  value={datasets
                     .map((dataset: any) => dataset.dataset_name)
                     .join(', ')}
-                </DisplayString>
+                />
               )
             } else {
               return <i>no datasets</i>

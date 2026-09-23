@@ -1,0 +1,39 @@
+.bodyCell {
+  flex: 0 1 auto;
+  width: 64px;
+  min-width: initial;
+  max-width: initial;
+}
+
+.bodyCell :global(.MuiIconButton-root) {
+  opacity: 1;
+  transition: initial;
+}
+
+.actionsCell {
+  cursor: default;
+}
+
+.headCell {
+  flex: 0 1 auto;
+  width: 64px;
+  min-width: initial;
+  max-width: initial;
+}
+
+.bodyRow {
+  height: auto;
+  cursor: default;
+}
+
+.bodyRowClickable {
+  cursor: pointer;
+}
+
+.bodyRowDisabled :global(.MuiTableCell-root) {
+  color: var(--mui-palette-action-disabled);
+}
+
+.headRow {
+  box-shadow: inherit;
+}

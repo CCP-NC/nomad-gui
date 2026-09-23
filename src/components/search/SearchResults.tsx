@@ -19,9 +19,9 @@ import ControlledDataTable, {
   ColumnDef,
   Pagination,
 } from '../table/ControlledDataTable'
+import TableText from '../table/TableText'
 import {getDefaultMRTOptions} from '../table/tableOptions'
 import {RowLink} from '../table/useRowNavigation'
-import Text from '../values/primitives/Text'
 import ActionNorth from './ActionNorth'
 import ActionURL from './ActionURL'
 import {useSearchContext} from './SearchContext'
@@ -230,7 +230,7 @@ export const SearchResults = React.memo<SearchResultsProps>(
             }
             const value = cell.getValue()
             return value !== null && value !== undefined ? (
-              <Text value={String(value)} />
+              <TableText value={String(value)} />
             ) : null
           },
           enableSorting: column.sortable !== false,

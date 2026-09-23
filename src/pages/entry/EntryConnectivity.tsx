@@ -16,9 +16,9 @@ import {WorkflowView} from '../../components/editor/WorkflowViewer'
 import {PolylineIcon} from '../../components/misc/icons'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
+import TableText from '../../components/table/TableText'
 import {getDefaultMRTOptions} from '../../components/table/tableOptions'
 import {useRowNavigation} from '../../components/table/useRowNavigation'
-import Text from '../../components/values/primitives/Text'
 import {Archive} from '../../models/archive'
 import useEntry from './EntryContext'
 import {
@@ -63,22 +63,18 @@ function ReferencesCard({
         header: 'Name',
         grow: 1,
         Cell: ({cell}) => (
-          <Text value={cell.getValue<string>() || 'unnamed'} fullWidth />
+          <TableText value={cell.getValue<string>() || 'unnamed'} />
         ),
       }),
       columnHelper.accessor('entry_type', {
         header: 'Entry Type',
         grow: 1,
-        Cell: ({cell}) => (
-          <Text value={cell.getValue<string>() || '-'} fullWidth />
-        ),
+        Cell: ({cell}) => <TableText value={cell.getValue<string>() || '-'} />,
       }),
       columnHelper.accessor('mainfile', {
         header: 'Mainfile',
         grow: 1,
-        Cell: ({cell}) => (
-          <Text value={cell.getValue<string>() || '-'} fullWidth />
-        ),
+        Cell: ({cell}) => <TableText value={cell.getValue<string>() || '-'} />,
       }),
     ],
     [columnHelper],

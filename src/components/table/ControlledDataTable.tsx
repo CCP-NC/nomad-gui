@@ -29,16 +29,48 @@ import {
   MaterialReactTable,
   useMaterialReactTable,
 } from 'material-react-table'
-import {ReactNode, useCallback, useEffect, useMemo, useState} from 'react'
+import {
+  CSSProperties,
+  MouseEvent,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
 
 import {parseFromValuesOrFunc} from '../../utils/utils'
 import {MoreVertIcon} from '../misc/icons'
-import Text from '../values/primitives/Text'
+import styles from './ControlledDataTable.module.css'
+import TableText from './TableText'
 import {
   RowLink,
   isInteractiveRowChild,
   useRowNavigation,
 } from './useRowNavigation'
+
+const bodyCellProps: TableCellProps = {
+  className: styles.bodyCell,
+}
+
+const actionsCellProps: TableCellProps = {
+  className: `${styles.bodyCell} ${styles.actionsCell}`,
+  onClick: (event: MouseEvent) => event.stopPropagation(),
+}
+
+const headCellProps: TableCellProps = {
+  className: styles.headCell,
+}
+
+const headRowProps = {
+  className: styles.headRow,
+}
+
+function rowClassName(disabled: boolean, clickable: boolean) {
+  if (disabled) return `${styles.bodyRow} ${styles.bodyRowDisabled}`
+  if (clickable) return `${styles.bodyRow} ${styles.bodyRowClickable}`
+  return styles.bodyRow
+}
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function format<TData extends Record<string, any>>({
@@ -48,17 +80,17 @@ function format<TData extends Record<string, any>>({
   align = undefined,
   ...column
 }: ColumnDef<TData>): MRT_ColumnDef<TData> {
-  const sx: React.CSSProperties = {
+  const style: CSSProperties = {
     minWidth: 'initial',
     flex: `${typeof grow === 'boolean' ? (grow ? 1 : 0) : grow} 1 auto`,
   }
 
   if (size) {
-    sx[grow ? 'minWidth' : 'width'] = size
+    style[grow ? 'minWidth' : 'width'] = size
   }
 
   const cellProps: TableCellProps = {
-    sx,
+    style,
     align: align ?? (center ? 'center' : 'left'),
   }
 
@@ -187,12 +219,12 @@ const ArrayCellRenderer = ({value}: {value: unknown}) => {
         }}
       >
         {value.map((item, index) => (
-          <Text key={index} value={item as string} />
+          <TableText key={index} value={item as string} />
         ))}
       </Box>
     )
   }
-  return <Text value={value as string} />
+  return <TableText value={value as string} />
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -484,6 +516,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
       'mrt-row-actions': {
         header: '',
         size: rowActions ? 80 : 0,
+        muiTableBodyCellProps: actionsCellProps,
       },
       'mrt-row-select': {
         size: 0,
@@ -705,36 +738,13 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
     renderRowActionMenuItems:
       rowContextMenuItems &&
       ((props) => rowContextMenuItems(props.row.original)),
-    muiTableBodyCellProps: ({column}) => ({
-      onClick:
-        column.id === 'mrt-row-actions'
-          ? (e: React.MouseEvent) => e.stopPropagation()
-          : undefined,
-      sx: {
-        flex: '0 1 auto',
-        width: 64,
-        minWidth: 'initial',
-        maxWidth: 'initial',
-        cursor: column.id === 'mrt-row-actions' ? 'default' : undefined,
-        '&>.MuiIconButton-root': {
-          opacity: 1,
-          transition: 'initial',
-        },
-      },
-    }),
-    muiTableHeadCellProps: {
-      sx: {
-        flex: '0 1 auto',
-        width: 64,
-        minWidth: 'initial',
-        maxWidth: 'initial',
-      },
-    },
+    muiTableBodyCellProps: bodyCellProps,
+    muiTableHeadCellProps: headCellProps,
     muiTableBodyRowProps: ({row}) => {
       const disabled = isDisabledRow(row.original)
       const link = !disabled ? getRowLink?.(row.original) : undefined
       const navHandlers = link ? buildRowNavigation(link) : undefined
-      const clickable = !disabled && (link || onRowClick)
+      const clickable = !disabled && !!(link || onRowClick)
       const hoverHandler =
         onRowHover && !disabled ? () => onRowHover(row.original) : undefined
       const hoverEndHandler =
@@ -790,24 +800,10 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
                 : {}),
             }
           : {}),
-        sx: {
-          '&>.MuiTableCell-root': {
-            color: (theme) =>
-              isDisabledRow(row.original)
-                ? theme.palette.action.disabled
-                : 'inherit',
-          },
-          cursor: clickable ? 'pointer' : 'default',
-          // Auto-adjust row height based on content
-          height: 'auto',
-        },
+        className: rowClassName(disabled, clickable),
       }
     },
-    muiTableHeadRowProps: {
-      sx: {
-        boxShadow: 'inherit',
-      },
-    },
+    muiTableHeadRowProps: headRowProps,
   })
 
   useEffect(() => {

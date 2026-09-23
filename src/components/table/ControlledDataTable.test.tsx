@@ -190,4 +190,34 @@ describe('ControlledDataTable row clicks', () => {
     expect(onRowFocus).toHaveBeenCalledWith({id: 'row-0'})
     expect(onRowBlur).toHaveBeenCalledWith({id: 'row-0'})
   })
+
+  it('uses stable row classes for clickable and disabled rows', () => {
+    const {rerender} = render(
+      <ControlledDataTable<Row>
+        columns={columns}
+        data={rows(1)}
+        pagination={{page: 1, page_size: 10, total: 1}}
+        paginationType='none'
+        onRowClick={vi.fn()}
+      />,
+    )
+
+    const clickable = screen.getByRole('row', {name: 'row-0'})
+    expect(clickable.className).toContain('bodyRowClickable')
+
+    rerender(
+      <ControlledDataTable<Row>
+        columns={columns}
+        data={rows(1)}
+        pagination={{page: 1, page_size: 10, total: 1}}
+        paginationType='none'
+        onRowClick={vi.fn()}
+        isDisabledRow={() => true}
+      />,
+    )
+
+    const disabled = screen.getByRole('row', {name: 'row-0'})
+    expect(disabled.className).toContain('bodyRowDisabled')
+    expect(disabled.className).not.toContain('bodyRowClickable')
+  })
 })

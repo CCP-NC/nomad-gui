@@ -10,11 +10,11 @@ import {PinnedProjectProps} from '../../components/projects/PinnedProject'
 import {useSearchState} from '../../components/routing/useSearch'
 import {ColumnDef, Pagination} from '../../components/table/ControlledDataTable'
 import RoutingTable from '../../components/table/RoutingTable'
+import TableText from '../../components/table/TableText'
 import CopyToClipboardAction from '../../components/values/actions/CopyToClipboardAction'
 import Value from '../../components/values/containers/Value'
 import Datetime from '../../components/values/primitives/Datetime'
 import Id from '../../components/values/primitives/Id'
-import Text from '../../components/values/primitives/Text'
 import useAuth from '../../hooks/useAuth'
 import {useUserGroups} from '../../hooks/useUserGroups'
 import {UploadResponse as ProjectResponse} from '../../models/graphResponseModels'
@@ -76,7 +76,7 @@ export default React.memo(function ProjectsTable({
         accessorKey: 'upload_name',
         header: 'Name',
         grow: true,
-        Cell: ({cell}) => <Text value={cell.getValue<string>()} fullWidth />,
+        Cell: ({cell}) => <TableText value={cell.getValue<string>()} />,
       },
       {
         accessorKey: 'upload_id',
