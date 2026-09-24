@@ -26,6 +26,7 @@ import JsonDataViewer, {
 import ProcessStatus from '../../components/misc/ProcessStatus'
 import {ActionResponse} from '../../hooks/useActions'
 import {Route as actionInstanceRoute} from '../../routes/actions/$instanceId'
+import {formatDate} from '../../utils/date'
 
 type MetadataRowProps = {
   label: string
@@ -54,8 +55,8 @@ function ActionInstanceData(props: ActionResponse) {
     results,
     signal_input_requests,
   } = props
-  const createdAt = new Date(created_at).toLocaleString()
-  const updatedAt = new Date(updated_at).toLocaleString()
+  const createdAt = formatDate(created_at)
+  const updatedAt = formatDate(updated_at)
   const api = useApi()
   const {data: streamAvailable = false} = useQuery({
     ...getActionEventStreamAvailabilityOptions(api!, action_instance_id),

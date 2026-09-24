@@ -23,9 +23,9 @@ const components = {
 export type DatetimeVariant = keyof typeof components
 
 const formats: {[key in DatetimeVariant]: string} = {
-  date: 'MM/dd/yyyy',
-  time: 'hh:mm a',
-  datetime: 'MM/dd/yyyy hh:mm a',
+  date: 'd MMM yyyy',
+  time: 'HH:mm',
+  datetime: 'd MMM yyyy, HH:mm',
 }
 
 export type DatetimeProps = {

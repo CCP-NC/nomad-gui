@@ -1,6 +1,7 @@
 import {Box, Card, CardContent, CardHeader, Typography} from '@mui/material'
 
 import ProcessStatus from '../../components/misc/ProcessStatus'
+import {formatDate} from '../../utils/date'
 
 // Helper function to format titles
 const snakeToTitleCase = (str: string) => {
@@ -38,7 +39,7 @@ export default function ActionInstanceMetadata({
             ) : (
               <Typography variant='body1'>
                 {key === 'created_at' || key === 'updated_at'
-                  ? new Date(value as string).toLocaleString()
+                  ? formatDate(value as string)
                   : String(value)}
               </Typography>
             )}

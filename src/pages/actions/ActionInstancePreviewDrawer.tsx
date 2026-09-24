@@ -18,6 +18,7 @@ import PageDrawer from '../../components/page/PageDrawer'
 import OpenFullPageLink from '../../components/routing/OpenFullPageLink'
 import {ActionResponse} from '../../hooks/useActions'
 import useRefreshProjectQueriesOnActionSuccess from '../../hooks/useRefreshProjectQueriesOnActionSuccess'
+import {formatDate} from '../../utils/date'
 
 type ActionInstancePreviewDrawerProps = {
   instanceId?: string
@@ -128,14 +129,14 @@ export default function ActionInstancePreviewDrawer({
             />
             <PreviewRow
               label='Created At:'
-              value={new Date(data.created_at).toLocaleString()}
+              value={formatDate(data.created_at)}
             />
             <Stack direction='row' spacing={2} sx={{py: 1.5}}>
               <Typography sx={{minWidth: 130, color: 'text.secondary'}}>
                 Updated At:
               </Typography>
               <Typography>
-                {new Date(data.updated_at).toLocaleString()}
+                {formatDate(data.updated_at)}
               </Typography>
             </Stack>
             {streamAvailable && (
@@ -174,9 +175,7 @@ export default function ActionInstancePreviewDrawer({
                 <Box>
                   <Typography variant='h5' sx={{fontWeight: 700}}>
                     {conversationLabel} - last at{' '}
-                    {new Date(
-                      latestConversationTurn.timestamp,
-                    ).toLocaleString()}
+                    {formatDate(latestConversationTurn.timestamp)}
                   </Typography>
                   <Typography color='text.secondary'>
                     {latestConversationTurn.signal_fn_name} - Response sent

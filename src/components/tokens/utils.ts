@@ -1,33 +1,9 @@
 import {formatDistanceToNowStrict} from 'date-fns'
 
 import {PersonalAccessToken} from '../../models/patModels'
+import {formatDate} from '../../utils/date'
 
 const personalAccessTokenExpiringSoonWindowMs = 30 * 24 * 60 * 60 * 1000
-
-/**
- * Shared formatter for PAT full timestamp labels shown in tables/dialogs.
- * Uses the current browser locale with minute precision.
- */
-const personalAccessTokenDateTimeFormatter = new Intl.DateTimeFormat(
-  undefined,
-  {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  },
-)
-
-/**
- * Shared formatter for PAT day-only labels.
- * Uses the current browser locale.
- */
-const personalAccessTokenDayFormatter = new Intl.DateTimeFormat(undefined, {
-  year: 'numeric',
-  month: 'short',
-  day: 'numeric',
-})
 
 /**
  * Parses a PAT datetime string into a Date instance.
@@ -57,7 +33,7 @@ export function formatPersonalAccessTokenTimestamp(
   value?: string | null,
 ): string {
   const date = parsePersonalAccessTokenDate(value)
-  return date ? personalAccessTokenDateTimeFormatter.format(date) : 'Never'
+  return date ? formatDate(date, 'datetime') : 'Never'
 }
 
 /**
@@ -66,7 +42,7 @@ export function formatPersonalAccessTokenTimestamp(
  */
 export function formatPersonalAccessTokenDay(value?: string | null): string {
   const date = parsePersonalAccessTokenDate(value)
-  return date ? personalAccessTokenDayFormatter.format(date) : 'Never'
+  return date ? formatDate(date, 'date') : 'Never'
 }
 
 /**

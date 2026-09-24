@@ -466,31 +466,32 @@ export function formatTimestamp(value, mode = undefined) {
     return value
   }
 
-  let format
-  switch (mode) {
-    case 'date':
-      format = {dateStyle: 'short'}
-      break
-    case 'time':
-      format = {timeStyle: 'short'}
-      break
-    default:
-      format = undefined
-  }
+  const formatStr =
+    mode === 'date'
+      ? 'd MMM yyyy'
+      : mode === 'time'
+        ? 'HH:mm'
+        : 'd MMM yyyy, HH:mm'
 
-  if (value.search(/([+-][0-9]{2}:[0-9]{2}|Z)\b/) === -1) {
+  if (typeof value === 'string' && value.search(/([+-][0-9]{2}:[0-9]{2}|Z)\b/) === -1) {
     // search for timezone information
     try {
       // assume UTC timestamp from server and attempt to manually add UTC timezone,
       // new Date will wrongly assume local timezone.
-      const result = new Date(`${value}Z`).toLocaleString(undefined, format)
-      if (result !== 'Invalid Date') {
-        return result
+      const date = new Date(`${value}Z`)
+      if (!isNaN(date.getTime())) {
+        return format(date, formatStr)
       }
     } catch {}
   }
   // create string for timestamp with correct timezone information or fallback
-  return new Date(value).toLocaleString(undefined, format)
+  try {
+    const date = new Date(value)
+    if (!isNaN(date.getTime())) {
+      return format(date, formatStr)
+    }
+  } catch {}
+  return 'Invalid Date'
 }
 
 /**

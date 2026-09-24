@@ -2,6 +2,7 @@ import {Box, Stack, Typography} from '@mui/material'
 import {useMemo} from 'react'
 
 import {SubmittedActionUserInput} from '../../hooks/useActions'
+import {formatDate} from '../../utils/date'
 import JsonDataViewer, {type JsonObject} from '../fileviewer/JsonDataViewer'
 import Markdown from '../markdown/Markdown'
 
@@ -12,7 +13,7 @@ type ActionConversationThreadProps = {
 type ConversationTurn = {id: string; value: SubmittedActionUserInput}
 
 function formatDateTime(value: string) {
-  return new Date(value).toLocaleString()
+  return formatDate(value)
 }
 
 function toJsonObject(value: unknown): JsonObject {

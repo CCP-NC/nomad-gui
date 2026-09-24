@@ -382,7 +382,7 @@ export default function SubSectionValue({
         {definition?.name !== 'EntryArchive' &&
           visibleQuantities.length > 0 && (
             <ErrorBoundary>
-              <Typography variant='h3'>Quantities</Typography>
+              <Typography variant='h4'>Quantities</Typography>
               <Box
                 sx={{
                   display: 'flex',
@@ -412,7 +412,7 @@ export default function SubSectionValue({
           )}
         {visibleSubSections.length > 0 && (
           <ErrorBoundary>
-            <Typography variant='h3'>Subsections</Typography>
+            <Typography variant='h4'>Subsections</Typography>
             <Box sx={{display: 'flex', flexDirection: 'column', gap: 0}}>
               <SectionProvider path={path}>
                 {visibleSubSections.map((subSection) => (

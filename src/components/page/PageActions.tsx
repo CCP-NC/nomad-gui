@@ -164,7 +164,7 @@ export function PageActions({
           }}
         >
           {icon}
-          <Typography variant='h3' color='primary'>
+          <Typography variant='h2'>
             {title}
           </Typography>
           {titleAdornment}

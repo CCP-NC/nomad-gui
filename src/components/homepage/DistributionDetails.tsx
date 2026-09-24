@@ -263,7 +263,7 @@ export default function DistributionDetails({
           justifyContent='space-between'
           sx={{width: '100%', pr: 1}}
         >
-          <Typography variant='h3' color='primary'>
+          <Typography variant='h2' color='primary'>
             Distribution Details
           </Typography>
           <Chip

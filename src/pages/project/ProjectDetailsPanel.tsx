@@ -32,6 +32,7 @@ import {DoiChip} from '../../components/project/DoiChip'
 import {useSnackbar} from '../../components/snackbar/useSnackbar'
 import {UploadResponse} from '../../models/graphResponseModels'
 import {RestUserGroup} from '../../models/groupTypes'
+import {formatDate} from '../../utils/date'
 
 type ProjectDetailsPanelProps = {
   project: UploadResponse
@@ -55,16 +56,6 @@ function getLicenseUrl(license?: string) {
   return urls[normalized]
 }
 
-function formatDate(value?: string) {
-  if (!value) return '—'
-  const date = new Date(value)
-  return Number.isNaN(date.valueOf())
-    ? '—'
-    : new Intl.DateTimeFormat(undefined, {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      }).format(date)
-}
 
 function getGroupCollaborators(groups: RestUserGroup[]) {
   return groups.map((group) => ({

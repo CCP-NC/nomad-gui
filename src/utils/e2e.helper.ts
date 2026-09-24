@@ -672,7 +672,7 @@ export async function testUserProfile(
   refUser: User,
   expectEmail = false,
 ) {
-  await testHeading(page, 3, 'User Profile')
+  await testHeading(page, 2, 'User Profile')
 
   await testValue(page, 'ID', refUser.userId)
   await testValue(page, 'Username', refUser.username)

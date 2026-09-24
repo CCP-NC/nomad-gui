@@ -1,6 +1,6 @@
 import {screen} from '@testing-library/react'
-import {vi} from 'vitest'
 
+import {formatDate} from '../../utils/date'
 import {render} from '../../utils/test.helper'
 import ActionInstanceMetadata from './ActionInstanceMetadata'
 
@@ -12,16 +12,6 @@ describe('ActionInstanceMetadata', () => {
     created_at: '2022-01-01T00:00:00Z',
     updated_at: '2022-01-01T00:00:00Z',
   }
-
-  beforeAll(() => {
-    vi.spyOn(Date.prototype, 'toLocaleString').mockReturnValue(
-      '1/1/2022, 1:00:00 AM',
-    )
-  })
-
-  afterAll(() => {
-    vi.restoreAllMocks()
-  })
 
   it('should render the metadata', () => {
     render(<ActionInstanceMetadata metadata={metadata} />)
@@ -35,10 +25,11 @@ describe('ActionInstanceMetadata', () => {
     expect(screen.getByText('Status:')).toBeInTheDocument()
     expect(screen.getByText('processing')).toBeInTheDocument()
 
+    const expectedDate = formatDate(metadata.created_at)
     expect(screen.getByText('Created At:')).toBeInTheDocument()
-    expect(screen.getAllByText('1/1/2022, 1:00:00 AM')[0]).toBeInTheDocument()
+    expect(screen.getAllByText(expectedDate)[0]).toBeInTheDocument()
 
     expect(screen.getByText('Updated At:')).toBeInTheDocument()
-    expect(screen.getAllByText('1/1/2022, 1:00:00 AM')[1]).toBeInTheDocument()
+    expect(screen.getAllByText(expectedDate)[1]).toBeInTheDocument()
   })
 })

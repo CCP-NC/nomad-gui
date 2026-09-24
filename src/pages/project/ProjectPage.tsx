@@ -269,7 +269,7 @@ export default function ProjectPage() {
       fullWidth
     >
       <Text
-        variant='h2'
+        variant='h1'
         inputProps={{onKeyDown: handleProjectNameInputKeyDown}}
       />
     </Value>

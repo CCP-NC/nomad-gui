@@ -47,7 +47,7 @@ export default function AppearanceSubpage() {
       <Stack spacing={3}>
         <Card>
           <CardContent>
-            <Typography variant='h6' gutterBottom>
+            <Typography variant='h3' gutterBottom>
               Theme
             </Typography>
             <ThemeSelector sx={{mt: 1}} />
@@ -56,7 +56,7 @@ export default function AppearanceSubpage() {
 
         <Card>
           <CardContent>
-            <Typography variant='h6' gutterBottom>
+            <Typography variant='h3' gutterBottom>
               User Interface Preference
             </Typography>
             <FormControl component='fieldset' sx={{mt: 1}}>
@@ -93,7 +93,7 @@ export default function AppearanceSubpage() {
             <Divider sx={{my: 2.5}} />
 
             <Box>
-              <Typography variant='subtitle2' gutterBottom>
+              <Typography variant='h4' gutterBottom>
                 Quick Switch
               </Typography>
               <Button

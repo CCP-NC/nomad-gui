@@ -45,7 +45,7 @@ export const PageHeaderValueTitle = ({
 }: PageHeaderValueTitleProps) => (
   <PageHeaderTitle sx={{mt}}>
     <Value label={label} value={value} fullWidth>
-      <Text variant='h2' />
+      <Text variant='h1' />
     </Value>
   </PageHeaderTitle>
 )

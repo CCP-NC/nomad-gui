@@ -206,7 +206,7 @@ function EntryArchiveInner() {
                 'Schema Package'
               ) : (
                 <Box sx={{display: 'flex', alignItems: 'center', gap: 1.5}}>
-                  <Typography variant='h2'>
+                  <Typography variant='h3'>
                     {runtimeDefinition?.label ||
                       runtimeDefinition?.name ||
                       definition?.label ||

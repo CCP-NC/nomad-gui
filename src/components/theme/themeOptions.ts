@@ -59,33 +59,33 @@ export const sharedThemeOptions: ThemeOptions = {
   typography: {
     fontFamily: ['"Titillium Web"', 'sans-serif'].join(','),
     h1: {
-      fontSize: 32,
-      lineHeight: '1.5em',
+      fontSize: 26,
+      lineHeight: '1.3em',
       fontWeight: 'bold',
     },
     h2: {
-      fontSize: 24,
-      lineHeight: '1.5em',
+      fontSize: 20,
+      lineHeight: '1.4em',
       fontWeight: 'bold',
     },
     h3: {
       fontSize: 18,
-      lineHeight: '1.5em',
+      lineHeight: '1.4em',
       fontWeight: 'bold',
     },
     h4: {
-      fontSize: 16,
-      lineHeight: '1.5em',
+      fontSize: 15,
+      lineHeight: '1.4em',
       fontWeight: 'bold',
     },
     h5: {
       fontSize: 14,
-      lineHeight: '1.5em',
+      lineHeight: '1.4em',
       fontWeight: 'bold',
     },
     h6: {
       fontSize: 12,
-      lineHeight: '1.5em',
+      lineHeight: '1.4em',
       fontWeight: 'bold',
     },
     button: {
@@ -198,7 +198,8 @@ export const sharedThemeOptions: ThemeOptions = {
     MuiCardHeader: {
       styleOverrides: {
         title: {
-          fontSize: 24,
+          fontSize: 16,
+          fontWeight: 700,
         },
       },
     },
@@ -338,7 +339,7 @@ export const darkTheme = createTheme({
       darker: '#3C3C75', // TODO check color
       light: '#A2A3EF',
       lighter: '#B9BAF2',
-      contrastText: 'rgba(255,255,255,0.85)',
+      contrastText: '#121212',
       background: '#6162A5',
       backgroundText: '#6162A5',
     },

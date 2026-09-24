@@ -16,9 +16,9 @@ describe('Datetime', () => {
     ),
   }
   it.each([
-    ['date', '09/06/2019'],
-    ['time', '04:06 PM'],
-    ['datetime', '09/06/2019 04:06 PM'],
+    ['date', '6 Sep 2019'],
+    ['time', '16:06'],
+    ['datetime', '6 Sep 2019, 16:06'],
   ])('renders %s', (variant, expectedValue) => {
     render(
       <Datetime

@@ -23,7 +23,7 @@ function tokenSearchField(page: Page) {
 }
 
 async function testPersonalAccessTokensPage(page: Page) {
-  await testHeading(page, 3, 'Personal Access Tokens')
+  await testHeading(page, 2, 'Personal Access Tokens')
   await expect(
     page.getByRole('button', {name: 'Create new token'}),
   ).toBeVisible()
@@ -96,7 +96,7 @@ test.describe(() => {
   test('ProfileSubpage as user1', async ({page}) => {
     await page.goto('/settings/profile')
 
-    await testHeading(page, 3, 'User Profile')
+    await testHeading(page, 2, 'User Profile')
     await expect(
       page.getByRole('link', {name: 'Edit Profile'}),
     ).toHaveAttribute('href', /\/account$/)
@@ -111,7 +111,7 @@ test.describe(() => {
 
   test('AppearanceSubpage as user1', async ({page}) => {
     await page.goto('/settings/appearance')
-    await testHeading(page, 3, 'Appearance')
+    await testHeading(page, 2, 'Appearance')
   })
 })
 

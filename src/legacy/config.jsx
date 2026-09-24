@@ -158,7 +158,7 @@ export const electronicRange = [-5, 10]
 /**
  * The default date format.
  */
-export const dateFormat = 'dd/MM/yyyy'
+export const dateFormat = 'd MMM yyyy'
 /**
  * Warning shown when energy values could not be normalized.
  */

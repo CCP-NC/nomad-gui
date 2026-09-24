@@ -31,6 +31,7 @@ import {
   WarningIcon,
 } from '../../components/misc/icons'
 import {useErrors} from '../../legacy/components/errors'
+import {formatDate} from '../../utils/date'
 import {useProjectAutoReprocess} from './useProjectAutoReprocess'
 
 const STOP_PENDING_ONLY_ERROR =
@@ -106,7 +107,7 @@ function getStateAttributes(state: string, info: ProcessInfoProps) {
       },
       success: {
         label: 'Completed',
-        summary: `Processing completed${info.complete_time ? ` at ${new Date(info.complete_time).toLocaleString()}` : ''}.`,
+        summary: `Processing completed${info.complete_time ? ` at ${formatDate(info.complete_time)}` : ''}.`,
         color: 'success.main',
       },
       failure: {

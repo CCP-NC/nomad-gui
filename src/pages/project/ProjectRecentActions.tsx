@@ -22,12 +22,13 @@ import ProcessStatus from '../../components/misc/ProcessStatus'
 import {ActionsIcon, CloseIcon, InfoIcon} from '../../components/misc/icons'
 import {PAGE_MARGIN_LEFT} from '../../components/page/constants'
 import useRefreshProjectQueriesOnActionSuccess from '../../hooks/useRefreshProjectQueriesOnActionSuccess'
+import {formatDate} from '../../utils/date'
 import ActionInstancePreviewDrawer from '../actions/ActionInstancePreviewDrawer'
 
 const PROJECT_RECENT_ACTIONS_PAGE_SIZE = 5
 
 function formatDateTime(value: string) {
-  return new Date(value).toLocaleString()
+  return formatDate(value)
 }
 
 type ProjectRecentActionsProps = {

@@ -2,9 +2,10 @@ import {LocalizationProvider} from '@mui/x-date-pickers'
 import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFnsV3'
 import {render, screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import dayjs from 'dayjs'
 import {PropsWithChildren} from 'react'
 import {describe, expect, it} from 'vitest'
+
+import {formatDate} from '../../utils/date'
 
 import {
   CustomType,
@@ -494,9 +495,7 @@ describe('QuantityValue', () => {
         renderOptions,
       )
       expect(
-        screen.getByText(
-          dayjs('2021-01-01T10:00:00Z').format('DD/MM/YYYY hh:mm A'),
-        ),
+        screen.getByText(formatDate('2021-01-01T10:00:00Z')),
       ).toBeInTheDocument()
     })
   })

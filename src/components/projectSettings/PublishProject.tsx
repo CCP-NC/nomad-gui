@@ -28,6 +28,7 @@ import {UploadResponse as ProjectResponse} from '../../models/graphResponseModel
 import {WarningListBox} from '../WarningListBox'
 import {PublishIcon} from '../misc/icons'
 import {useSnackbar} from '../snackbar/useSnackbar'
+import {formatDate} from '../../utils/date'
 
 type PublishProjectCardProps = {
   project: ProjectResponse
@@ -138,7 +139,7 @@ export default function PublishProjectCard({
             project.publish_time &&
             project.embargo_length > 0 ? (
               <Typography>
-                {`This project has been published under embargo for ${project.embargo_length} months starting from ${new Date(project.publish_time).toLocaleDateString()}.`}
+                {`This project has been published under embargo for ${project.embargo_length} months starting from ${formatDate(project.publish_time, 'date')}.`}
               </Typography>
             ) : (
               <Typography>This project has been published.</Typography>
