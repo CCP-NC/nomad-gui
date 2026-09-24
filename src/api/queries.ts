@@ -59,6 +59,7 @@ import {
 } from '../utils/schemaPackages'
 import {JSONObject} from '../utils/types'
 import {Api, GraphResponseWithSource, RequestBody} from './ApiContext'
+import {ApiError} from './ApiProvider'
 import {queryKeys} from './queryKeys'
 
 const longStaleTime = 30 * 24 * 60 * 60 * 1000 // Month
@@ -561,12 +562,18 @@ export function getProjectReadmeOptions(api: Api, projectId: string) {
   return queryOptions({
     queryKey: queryKeys.project.readme(projectId),
     staleTime: shortStaleTime,
-    queryFn: () =>
-      api.get<string>(
-        `/uploads/${projectId}/raw/README.md`,
-        {responseType: 'text'},
-        {noLoading: true},
-      ),
+    queryFn: async (): Promise<string | null> => {
+      try {
+        return await api.get<string>(
+          `/uploads/${projectId}/raw/README.md`,
+          {responseType: 'text'},
+          {noLoading: true},
+        )
+      } catch (error) {
+        if (error instanceof ApiError && error.statusCode === 404) return null
+        throw error
+      }
+    },
   })
 }
 

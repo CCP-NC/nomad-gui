@@ -1,8 +1,9 @@
 import userEvent from '@testing-library/user-event'
 import {afterEach, beforeEach, vi} from 'vitest'
 
+import {ApiError} from '../../api/ApiProvider'
 import {render, screen} from '../../utils/test.helper'
-import ProejctReadmePanel from './ProejctReadmePanel'
+import ProjectReadmePanel from './ProjectReadmePanel'
 
 const {getMock} = vi.hoisted(() => ({getMock: vi.fn()}))
 
@@ -10,18 +11,40 @@ vi.mock('../../api/useApi', () => ({
   default: () => ({get: getMock}),
 }))
 
-describe('ProejctReadmePanel', () => {
+describe('ProjectReadmePanel', () => {
   beforeEach(() => getMock.mockReset())
   afterEach(() => vi.restoreAllMocks())
 
-  it('asks users to upload a README when one is not available', () => {
-    render(<ProejctReadmePanel hasReadme={false} projectId='project-1' />)
+  it('asks users to upload a README when one is not available', async () => {
+    getMock.mockImplementation(async (url?: string) => {
+      if (url?.endsWith('/README.md')) throw new ApiError('Not found', 404)
+    })
+
+    render(<ProjectReadmePanel projectId='project-1' />)
 
     expect(
-      screen.getByText(
+      await screen.findByText(
         'You can add a readme by uploading a README.md file to the project',
       ),
     ).toBeInTheDocument()
+  })
+
+  it('shows the error when the README cannot be loaded', async () => {
+    getMock.mockImplementation(async (url?: string) => {
+      if (url?.endsWith('/README.md'))
+        throw new ApiError('Internal server error', 500)
+    })
+
+    render(<ProjectReadmePanel projectId='project-1' />)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Internal server error',
+    )
+    expect(
+      screen.queryByText(
+        'You can add a readme by uploading a README.md file to the project',
+      ),
+    ).not.toBeInTheDocument()
   })
 
   it('only shows the toggle when the README is very long', async () => {
@@ -32,7 +55,7 @@ describe('ProejctReadmePanel', () => {
       ).join('\n')}`,
     )
 
-    render(<ProejctReadmePanel hasReadme projectId='project-1' />)
+    render(<ProjectReadmePanel projectId='project-1' />)
     expect(
       await screen.findByRole('heading', {name: 'README contents'}),
     ).toBeInTheDocument()
@@ -45,7 +68,7 @@ describe('ProejctReadmePanel', () => {
   it('does not show the toggle for a short README', async () => {
     getMock.mockResolvedValue('# README contents')
 
-    render(<ProejctReadmePanel hasReadme projectId='project-1' />)
+    render(<ProjectReadmePanel projectId='project-1' />)
     await screen.findByRole('heading', {name: 'README contents'})
 
     expect(

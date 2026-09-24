@@ -1,4 +1,11 @@
-import {Box, Card, CardContent, Skeleton, Typography} from '@mui/material'
+import {
+  Alert,
+  Box,
+  Card,
+  CardContent,
+  Skeleton,
+  Typography,
+} from '@mui/material'
 import {Theme} from '@mui/material/styles'
 import {useQuery} from '@tanstack/react-query'
 import {useState} from 'react'
@@ -8,25 +15,24 @@ import useApi from '../../api/useApi'
 import ShowMoreButton from '../../components/buttons/ShowMoreButton'
 import Markdown from '../../components/markdown/Markdown'
 
-type ProejctReadmePanelProps = {
+type ProjectReadmePanelProps = {
   projectId: string
-  hasReadme: boolean
 }
 
 const README_TOGGLE_LINE_LIMIT = 10
 const COLLAPSED_MAX_HEIGHT = 200
 
 /** The project's README content shown on the project overview. */
-export default function ProejctReadmePanel({
+export default function ProjectReadmePanel({
   projectId,
-  hasReadme,
-}: ProejctReadmePanelProps) {
+}: ProjectReadmePanelProps) {
   const api = useApi()
   const [expanded, setExpanded] = useState(true)
-  const {data: readme, isLoading} = useQuery({
-    ...getProjectReadmeOptions(api, projectId),
-    enabled: hasReadme,
-  })
+  const {
+    data: readme,
+    error,
+    isLoading,
+  } = useQuery(getProjectReadmeOptions(api, projectId))
   const showToggle =
     (readme?.split(/\r?\n/).length ?? 0) > README_TOGGLE_LINE_LIMIT
   const collapsed = showToggle && !expanded
@@ -35,12 +41,16 @@ export default function ProejctReadmePanel({
     <Card data-testid='project-about-panel' sx={{mt: 4}}>
       <CardContent>
         <Typography variant='h3'>Readme</Typography>
-        {!hasReadme ? (
+        {isLoading ? (
+          <Skeleton variant='rounded' height={300} sx={{mt: 1}} />
+        ) : error ? (
+          <Alert severity='error' sx={{mt: 1}}>
+            {error.message}
+          </Alert>
+        ) : readme === null ? (
           <Typography color='text.secondary' sx={{mt: 1}}>
             You can add a readme by uploading a README.md file to the project
           </Typography>
-        ) : isLoading ? (
-          <Skeleton variant='rounded' height={300} sx={{mt: 1}} />
         ) : readme ? (
           <>
             <Box
