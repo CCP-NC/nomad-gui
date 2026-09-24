@@ -461,7 +461,7 @@ export default function MainMenu({
   const appsPath = '/apps'
   const apisPath = '/apis'
   const schemasPath = '/schemas'
-  const dashboardsPath = '/dashboard'
+  const dashboardsPath = '/dashboards'
   const northPath = '/north'
   const actionsPath = '/actions'
   const groupsPath = '/groups'

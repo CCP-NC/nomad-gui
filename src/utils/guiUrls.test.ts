@@ -114,13 +114,13 @@ describe('GUI selector destinations', () => {
       resolveGuiDestination(
         router('/develop'),
         parseGuiDestinationSearch({
-          destination: 'dashboard',
+          destination: 'dashboards',
           dashboardId: 'example',
         }),
       ),
     ).toEqual({
       v1Url: '/develop/gui/',
-      v2Url: '/develop/dashboard/example',
+      v2Url: '/develop/dashboards/example',
     })
   })
 

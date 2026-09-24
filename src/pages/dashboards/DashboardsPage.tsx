@@ -63,7 +63,7 @@ function DashboardsPage() {
     togglePinned({
       id: dashboard.id!,
       title: dashboard.name || dashboard.id!,
-      path: `/dashboard/${dashboard.id_url_safe!}`,
+      path: `/dashboards/${dashboard.id_url_safe!}`,
       icon: dashboard.icon,
     })
   }
