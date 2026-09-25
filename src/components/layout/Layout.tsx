@@ -263,6 +263,10 @@ export function Item({
       >
         <MUICard
           sx={{
+            // Only the outermost card clips. Nested cards have no padding,
+            // so clipping them would cut content overflowing into the
+            // padding of the parent card.
+            overflow: depth === 0 ? 'hidden' : 'visible',
             ...sx,
             border: depth === 0 ? undefined : 'unset',
             display: 'flex',

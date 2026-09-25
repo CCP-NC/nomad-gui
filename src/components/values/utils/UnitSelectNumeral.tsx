@@ -45,6 +45,11 @@ export default function UnitSelectNumeral({
       onFocus,
       sx: {
         width: 80,
+        // The Autocomplete root is a block with the inline-flex TextField
+        // inside a line box. Its baseline would come from the line box strut
+        // and not from the input text. As flex, it exports the input baseline,
+        // which lets parents align the unit with other text via baseline.
+        display: 'flex',
       },
     }),
     [onBlur, onFocus],
@@ -101,6 +106,12 @@ export default function UnitSelectNumeral({
                   '& .MuiInput-root': {
                     paddingBottom: 0,
                   },
+                  // Autocomplete uses an asymmetric padding (2px 4px 3px 0)
+                  // which shifts the unit up relative to the value.
+                  '& .MuiInput-root.MuiInputBase-sizeSmall .MuiInputBase-input.MuiInput-input':
+                    {
+                      paddingBottom: '2px',
+                    },
                 },
         }}
         {...unitSelectProps}

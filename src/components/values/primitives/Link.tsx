@@ -4,6 +4,7 @@ import React, {useCallback} from 'react'
 import useEditDebounce from '../../../hooks/useEditDebounce'
 import useLocalState from '../../../hooks/useLocalState'
 import {OpenInNewIcon} from '../../misc/icons'
+import CopyToClipboardAction from '../actions/CopyToClipboardAction'
 import useProps from '../utils/useProps'
 import PrimitiveProps from './PrimitiveProps'
 import Text, {DynamicTextProps, TextProps} from './Text'
@@ -32,7 +33,8 @@ function isValidUrl(stringValue: string) {
  * A primitive for displaying and editing URLs that are displayed as links.
  */
 export default function Link({linkComponent = MuiLink, ...props}: LinkProps) {
-  const {value, onChange, onError, actions, ...textProps} = useProps(props)
+  const {value, onChange, onError, actions, copyable, ...textProps} =
+    useProps(props)
   const {error} = textProps
   const [textValue, setTextValue] = useLocalState(value)
 
@@ -76,6 +78,8 @@ export default function Link({linkComponent = MuiLink, ...props}: LinkProps) {
     window.open(value, '_blank')?.focus()
   }, [value])
 
+  const validUrl = isValidUrl(value)
+
   return (
     <Text
       value={textValue}
@@ -97,8 +101,14 @@ export default function Link({linkComponent = MuiLink, ...props}: LinkProps) {
           </>
         ),
       }}
+      // A click on a link navigates, so links copy with a separate action.
+      // Invalid URLs are displayed as plain text and copy on click.
+      copyable={copyable && !validUrl}
+      actions={
+        copyable && validUrl ? <CopyToClipboardAction value={value} /> : null
+      }
       displayStringProps={
-        isValidUrl(value)
+        validUrl
           ? {
               component: linkComponent,
               href: value,

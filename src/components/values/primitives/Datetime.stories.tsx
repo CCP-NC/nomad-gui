@@ -110,7 +110,7 @@ export const InValue: Story = {
     value: defaultArgs.value,
   },
   args: {
-    actions: <CopyToClipboardAction />,
+    copyable: true,
   },
 }
 
@@ -131,6 +131,6 @@ export const InList: Story = {
     value: [new Date().toISOString(), new Date().toISOString()],
   },
   args: {
-    actions: <CopyToClipboardAction />,
+    copyable: true,
   },
 }

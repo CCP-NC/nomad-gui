@@ -20,12 +20,7 @@ const defaultArgs = {
   fullWidth: true,
   placeholder: 'Enter a value ...',
   createEmptyValue: () => '',
-  renderValue: () => (
-    <>
-      <Text />
-      <CopyToClipboardAction />
-    </>
-  ),
+  renderValue: () => <Text copyable />,
 }
 
 type Story = StoryObj<typeof meta>
@@ -113,5 +108,14 @@ export const FormControlHorizontal: Story = {
     helperText: 'Invalid value',
     label: 'label',
     error: true,
+  },
+}
+
+export const CopyValues: Story = {
+  args: {
+    ...defaultArgs,
+    editable: false,
+    label: 'label',
+    containerActions: <CopyToClipboardAction title='Copy list as JSON' />,
   },
 }

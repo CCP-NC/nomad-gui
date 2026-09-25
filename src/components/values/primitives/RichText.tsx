@@ -71,7 +71,7 @@ export default function RichText({
         handleSubmit()
       }
     },
-    submitOnTypingDelay <= 0 ? (2 ^ 31) - 1 : submitOnTypingDelay,
+    submitOnTypingDelay < 0 ? 2 ** 31 - 1 : submitOnTypingDelay,
     [inputValue, latestValue, handleSubmit],
   )
 

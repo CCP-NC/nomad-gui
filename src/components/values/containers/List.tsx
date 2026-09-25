@@ -12,6 +12,7 @@ import {HTML5Backend} from 'react-dnd-html5-backend'
 import {VList, VListHandle} from 'virtua'
 
 import {SxProps} from '../../../utils/types'
+import VisibleOnHover from '../../misc/VisibleOnHover'
 import {AddCircleIcon, RemoveIcon} from '../../misc/icons'
 import PrimitiveProps from '../primitives/PrimitiveProps'
 import DisplayString from '../utils/DisplayString'
@@ -24,6 +25,17 @@ import Value from './Value'
 const scrollSize = 15
 const editActionsHeight = 32
 const editPadding = 8
+// The hover highlight of copyable values extends a few pixels beyond the
+// value (see useCopyOnPress). The scrolling item containers would clip it, so
+// they get some room around their content, compensated by negative margins.
+const highlightRoomSize = 4
+const highlightRoom = {
+  boxSizing: 'border-box',
+  width: `calc(100% + ${2 * highlightRoomSize}px)`,
+  maxWidth: `calc(100% + ${2 * highlightRoomSize}px)`,
+  margin: `-${highlightRoomSize}px`,
+  padding: `${highlightRoomSize}px`,
+} as const
 
 type ListItemProps<Value> = {
   index: number
@@ -74,6 +86,12 @@ function UnMemoizedListItem<Value>({
             <Value>{renderValue()}</Value>
           </SortableItem>
         </Stack>
+      ) : variant === 'vertical' ? (
+        // Horizontal lists (with vertically sortable items) need space
+        // between items, as displayed values have no trailing actions.
+        <Box sx={{paddingRight: 2}}>
+          <Value>{renderValue()}</Value>
+        </Box>
       ) : (
         <Value>{renderValue()}</Value>
       )}
@@ -93,18 +111,25 @@ function ListItem<Value>(props: ListItemProps<Value>) {
 function ListContainer({
   direction,
   empty,
+  virtualized,
   sx,
   children,
 }: PropsWithChildren &
-  SxProps & {direction: ListProps['direction']; empty: boolean}) {
+  SxProps & {
+    direction: ListProps['direction']
+    empty: boolean
+    virtualized: boolean
+  }) {
   const {fullWidth} = useProps<ListProps>()
 
   return (
     <Box
       sx={{
         ...sx,
+        // Virtualized lists do not have an intrinsic width, they need to fill
+        // the available width.
         width:
-          fullWidth && direction === 'vertical'
+          (fullWidth && direction === 'vertical') || virtualized
             ? '100%'
             : Array.isArray(sx)
               ? undefined
@@ -200,7 +225,10 @@ export default function List<Value = unknown>({
   children,
   ...props
 }: ListProps<Value>) {
-  props = useProps(props)
+  // Container actions apply to the list as a whole, they must not be passed on
+  // to the items.
+  const {containerActions, ...resolvedProps} = useProps(props)
+  props = resolvedProps
   const [hover, setHover] = useState({dragged: 0, dropped: 0})
   const {value, onChange, label} = props
   // Archive values can be malformed while a custom schema is being resolved.
@@ -323,61 +351,98 @@ export default function List<Value = unknown>({
   ])
 
   return (
-    <ContainerControl showLabel {...props}>
-      <ListContainer
-        direction={direction}
-        empty={!listValue?.length}
-        sx={{maxWidth: '100%'}}
-      >
-        {!listValue?.length && (
-          <DisplayString
-            placeholder={
-              props.placeholder ||
-              (props.label && `no ${props.label}`) ||
-              'no items'
-            }
-          />
-        )}
-        {listValue && listValue.length > 0 && (
-          <Box
-            sx={{
-              marginTop: label ? (direction === 'vertical' ? 1 : 0) : 0,
-              width: '100%',
-              maxWidth: '100%',
-              display: direction === 'horizontal' ? 'flex' : undefined,
-            }}
-          >
-            <DndProvider backend={HTML5Backend} context={window}>
-              {nItems > maxRows ? (
-                <VList
-                  style={{height: height, width: '100%'}}
-                  horizontal={direction === 'horizontal'}
-                  ref={listRef as React.RefObject<VListHandle>}
-                >
-                  {items}
-                </VList>
-              ) : (
+    <VisibleOnHover container>
+      <ContainerControl showLabel {...props} containerActions={undefined}>
+        <ListContainer
+          direction={direction}
+          empty={!listValue?.length}
+          virtualized={nItems > maxRows}
+          sx={{maxWidth: '100%'}}
+        >
+          {!listValue?.length && (
+            <DisplayString
+              placeholder={
+                props.placeholder ||
+                (props.label && `no ${props.label}`) ||
+                'no items'
+              }
+            />
+          )}
+          {listValue && listValue.length > 0 && (
+            <Box
+              sx={{
+                width: '100%',
+                maxWidth: '100%',
+                display: 'flex',
+                flexDirection: 'row',
+                alignItems: 'flex-start',
+              }}
+            >
+              <Box
+                sx={{
+                  flex: '1 1 auto',
+                  minWidth: 0,
+                  display: direction === 'horizontal' ? 'flex' : undefined,
+                }}
+              >
+                <DndProvider backend={HTML5Backend} context={window}>
+                  {nItems > maxRows ? (
+                    // Virtua clips the items with its inner container, which
+                    // would still clip the highlight within the room.
+                    <Box
+                      sx={{
+                        // Horizontal lists are flex rows, the list needs to fill it.
+                        width: '100%',
+                        minWidth: 0,
+                        '& > div > div': {
+                          contain: 'size layout style !important',
+                          overflow: 'visible !important',
+                        },
+                      }}
+                    >
+                      <VList
+                        style={{
+                          ...highlightRoom,
+                          height: height + 2 * highlightRoomSize,
+                        }}
+                        horizontal={direction === 'horizontal'}
+                        ref={listRef as React.RefObject<VListHandle>}
+                      >
+                        {items}
+                      </VList>
+                    </Box>
+                  ) : (
+                    <Box
+                      sx={{
+                        ...highlightRoom,
+                        display: 'flex',
+                        overflowX: 'auto',
+                        overflowY: 'hidden',
+                        flexDirection:
+                          direction === 'horizontal' ? 'row' : 'column',
+                      }}
+                    >
+                      {items}
+                    </Box>
+                  )}
+                </DndProvider>
+              </Box>
+              {/* Actions for the whole list at the top right of the items,
+                  vertically aligned with the first item */}
+              {containerActions && (
                 <Box
-                  sx={{
-                    width: '100%',
-                    maxWidth: '100%',
-                    display: 'flex',
-                    overflowX: 'auto',
-                    overflowY: 'hidden',
-                    flexDirection:
-                      direction === 'horizontal' ? 'row' : 'column',
-                  }}
+                  sx={{marginTop: '5px', display: 'flex', flexDirection: 'row'}}
                 >
-                  {items}
+                  {containerActions}
                 </Box>
               )}
-            </DndProvider>
-          </Box>
-        )}
-        <ListActions direction={direction} onAddItem={handleAddItem}>
-          {children}
-        </ListActions>
-      </ListContainer>
-    </ContainerControl>
+            </Box>
+          )}
+          <ListActions direction={direction} onAddItem={handleAddItem}>
+            {children}
+          </ListActions>
+        </ListContainer>
+      </ContainerControl>
+    </VisibleOnHover>
   )
 }

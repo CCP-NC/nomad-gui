@@ -46,7 +46,6 @@ export default function Floatable({
     el.style.height = '100%'
     el.style.maxWidth = '100%'
     el.style.maxHeight = '100%'
-    el.style.overflow = 'hidden'
     return el
   }, [])
   const refDialog = useRef(null)

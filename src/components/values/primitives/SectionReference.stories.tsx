@@ -70,7 +70,7 @@ export const InValue: Story = {
     value: defaultArgs.value,
   },
   args: {
-    actions: <CopyToClipboardAction />,
+    copyable: true,
   },
 }
 
@@ -92,6 +92,6 @@ export const InList: Story = {
     value: ['section1', 'section2', 'sub/section3'],
   },
   args: {
-    actions: <CopyToClipboardAction />,
+    copyable: true,
   },
 }

@@ -19,7 +19,7 @@ const meta = {
     helperText: undefined,
     error: undefined,
     label: undefined,
-    actions: <CopyToClipboardAction />,
+    copyable: true,
     children: <Text />,
   },
   parameters: {

@@ -262,6 +262,47 @@ describe('createDynamicComponentSpec', () => {
     },
   )
 
+  it.each([
+    ['Value', [], 'python', undefined],
+    ['List', ['*'], 'python', {CopyToClipboard: {title: 'Copy list as JSON'}}],
+    [
+      'Matrix',
+      [2, 2],
+      'numpy',
+      {CopyToClipboard: {title: 'Copy matrix as JSON'}},
+    ],
+  ])(
+    'makes values copyable and adds a group copy action for %s',
+    (containerKey, shape, type, expectedContainerActions) => {
+      const spec = createDynamicComponentSpec({
+        m_def: quantityMDef,
+        shape,
+        name: 'test',
+        type:
+          type === 'python'
+            ? {type_kind: 'python', type_data: 'float'}
+            : {type_kind: 'numpy', type_data: 'float64'},
+      } satisfies Quantity).component
+      const container = spec[containerKey as ContainerKey]
+      expect(container?.containerActions).toEqual(expectedContainerActions)
+      expect(container?.valueComponent).toMatchObject({
+        Numeral: {copyable: true},
+      })
+    },
+  )
+
+  it('keeps a copy action for JSON values', () => {
+    const spec = createDynamicComponentSpec({
+      m_def: quantityMDef,
+      shape: [],
+      name: 'test',
+      type: {type_kind: 'custom', type_data: `${metainfoDataTypePackage}.JSON`},
+    } satisfies Quantity).component
+    expect(spec.Value?.valueComponent).toEqual({
+      JsonData: {actions: {CopyToClipboard: {}}},
+    })
+  })
+
   it('maps ReferenceEditQuantity annotations to the SectionReference primitive', () => {
     const typeData = {
       m_def: '/metainfo/...',
@@ -286,9 +327,7 @@ describe('createDynamicComponentSpec', () => {
       SectionReference: {
         sectionDefinition: '/metainfo/...',
         referencedDefinition: typeData,
-        actions: {
-          CopyToClipboard: {},
-        },
+        copyable: true,
       },
     })
   })
@@ -316,9 +355,7 @@ describe('createDynamicComponentSpec', () => {
       QueryEditQuantity: {
         storeInArchive: true,
         maxData: 100,
-        actions: {
-          CopyToClipboard: {},
-        },
+        copyable: true,
       },
     })
   })

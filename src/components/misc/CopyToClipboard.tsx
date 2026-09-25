@@ -6,12 +6,17 @@ import {ClipboardIcon} from './icons'
 
 export type CopyToClipboardProps = {
   value: string
+  /**
+   * The tooltip that describes what is copied. Default is "Copy to clipboard".
+   */
+  title?: string
   tooltipProps?: Partial<TooltipProps>
   copiedDelay?: number
 }
 
 export default function CopyToClipboard({
   value,
+  title = 'Copy to clipboard',
   tooltipProps,
   copiedDelay = 200,
 }: CopyToClipboardProps) {
@@ -29,7 +34,7 @@ export default function CopyToClipboard({
 
   return (
     <Tooltip
-      title={copied ? 'Copied!' : 'Copy to clipboard'}
+      title={copied ? 'Copied!' : title}
       onClose={handleClose}
       {...tooltipProps}
     >

@@ -5,6 +5,8 @@ import {
   FormHelperText,
   InputLabel,
   Stack,
+  SxProps,
+  Theme,
   styled,
 } from '@mui/material'
 import {FocusEvent, PropsWithChildren, useCallback, useEffect} from 'react'
@@ -52,6 +54,11 @@ export type ValueFormControlProps = ControlProps &
   FormControlProps &
   PropsWithChildren & {
     edit?: boolean
+    /**
+     * Styles for the row that holds the children, e.g. to control their
+     * alignment.
+     */
+    rowSx?: SxProps<Theme>
   }
 
 export function ValueFormControl({...props}: ValueFormControlProps) {
@@ -66,6 +73,7 @@ export function ValueFormControl({...props}: ValueFormControlProps) {
     fullWidth,
     error,
     edit,
+    rowSx,
     ...formControlProps
   } = props
   const {inputId, editable} = useProps<ContainerProps>()
@@ -96,7 +104,13 @@ export function ValueFormControl({...props}: ValueFormControlProps) {
           <LabelActionsContainer>{labelActions}</LabelActionsContainer>
         </LabelContainer>
       )}
-      <Stack direction='row' sx={{width: fullWidth ? '100%' : 'inherit'}}>
+      <Stack
+        direction='row'
+        sx={[
+          {width: fullWidth ? '100%' : 'inherit'},
+          ...(Array.isArray(rowSx) ? rowSx : rowSx ? [rowSx] : []),
+        ]}
+      >
         {children}
       </Stack>
       {(edit || error) && helperText && (

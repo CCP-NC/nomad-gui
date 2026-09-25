@@ -43,6 +43,7 @@ import {
   SectionSelectOptions,
   SelectOptions,
 } from '../../navigation/useSelect'
+import CopyToClipboardAction from '../actions/CopyToClipboardAction'
 import PropsProvider from '../utils/PropsProvider'
 import useProps from '../utils/useProps'
 import PrimitiveProps from './PrimitiveProps'
@@ -455,10 +456,13 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
   const api = useApi()
   const queryClient = useQueryClient()
   label = label || selectOptions?.entity
-  const {value, onChange, onError, actions, ...textProps} = useProps(props)
+  const {value, onChange, onError, actions, copyable, ...textProps} =
+    useProps(props)
   const navigate = useNavigate()
   const router = useRouter()
   const {error} = textProps
+  // Broken references are displayed as plain text instead of a link.
+  const isLink = !(error && value !== undefined)
   const editable = textProps.editable
   const [textValue, setTextValue] = useLocalState(value)
   const [loading, setLoading] = useState(false)
@@ -794,6 +798,7 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
         value={textValue}
         onChange={handleChange}
         {...textProps}
+        copyable={copyable}
         inputProps={{
           ...textProps.inputProps,
           startAdornment: referenceIcon,
@@ -870,7 +875,7 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
         }}
         displayStringProps={{
           startAdornment: referenceIcon,
-          ...(error && value !== undefined
+          ...(!isLink
             ? undefined
             : selectOptions?.entity == 'file'
               ? onOpen
@@ -896,7 +901,14 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
                   onClick: handleOpen,
                 }),
         }}
-        actions={loading ? <CircularProgress size={20} /> : null}
+        actions={
+          loading ? (
+            <CircularProgress size={20} />
+          ) : isLink && copyable && textValue ? (
+            // A click on a reference navigates, it copies with an action.
+            <CopyToClipboardAction value={textValue} />
+          ) : null
+        }
         submitOnTypingDelay={-1}
       />
       {entity && entity !== 'file' && (

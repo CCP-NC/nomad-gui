@@ -93,6 +93,45 @@ export function createMatchMedia(width?: number) {
   })
 }
 
+/**
+ * Mocks `window.matchMedia` so that `(hover: hover)` matches on devices that
+ * can hover and `(hover: none)` matches otherwise, e.g. touch devices. All
+ * other queries do not match.
+ */
+export function mockCanHover(canHover: boolean) {
+  window.matchMedia = vi.fn((query: string) => ({
+    matches:
+      (canHover && query.includes('(hover: hover)')) ||
+      (!canHover && query.includes('(hover: none)')),
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }))
+}
+
+/**
+ * jsdom does not implement `PointerEvent`, which drops properties like
+ * `pointerType` and `clientX` from fired pointer events. This installs a
+ * minimal implementation based on `MouseEvent`.
+ */
+export function polyfillPointerEvent() {
+  if (window.PointerEvent) return
+  class PointerEvent extends MouseEvent {
+    pointerType: string
+    pointerId: number
+    constructor(type: string, init: PointerEventInit = {}) {
+      super(type, init)
+      this.pointerType = init.pointerType ?? 'mouse'
+      this.pointerId = init.pointerId ?? 1
+    }
+  }
+  window.PointerEvent = PointerEvent as typeof window.PointerEvent
+}
+
 // eslint-disable-next-line react-refresh/only-export-components
 function AllProviders({children}: {children: ReactNode}) {
   const queryClient = useMemo(

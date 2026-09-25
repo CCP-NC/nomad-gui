@@ -3,6 +3,7 @@ import {useLayoutEffect, useRef, useState} from 'react'
 import {useResizeDetector} from 'react-resize-detector'
 
 import {useDismissableTooltip} from '../../../hooks/useDismissableTooltip'
+import useCopyOnPress from './useCopyOnPress'
 
 export type DisplayStringProps = {
   /**
@@ -67,6 +68,13 @@ export type DisplayStringProps = {
    * type of DisplayString
    */
   type?: 'password'
+
+  /**
+   * When set, the displayed string copies this value to the clipboard when
+   * it is clicked (or long pressed on touch devices). Do not use this for
+   * strings that are links, as the click already navigates.
+   */
+  copyValue?: string
 } & Pick<TypographyProps, 'variant' | 'sx' | 'children' | 'color' | 'component'>
 
 /**
@@ -81,6 +89,7 @@ export default function DisplayString({
   startAdornment,
   endAdornment,
   endAdornmentPlacement = 'edge',
+  copyValue,
   children,
   ...typographyProps
 }: DisplayStringProps) {
@@ -108,7 +117,36 @@ export default function DisplayString({
   // Rows are often clickable: dismiss the tooltip on the press instead of
   // waiting for the pointer to leave, so that navigating away cannot strand
   // the portaled popper on top of the next page.
-  const {tooltipProps, anchorProps} = useDismissableTooltip()
+  const dismissableTooltip = useDismissableTooltip()
+  const copyOnPress = useCopyOnPress(showPlaceholder ? undefined : copyValue)
+  // On touch devices, the copy tooltip only confirms a long press copy.
+  const showCopyTooltip =
+    copyOnPress.enabled && (copyOnPress.canHover || copyOnPress.copied)
+  const tooltipProps = showCopyTooltip
+    ? copyOnPress.tooltipProps
+    : dismissableTooltip.tooltipProps
+  const anchorProps = {
+    ...dismissableTooltip.anchorProps,
+    ...copyOnPress.anchorProps,
+    onPointerDown: (event: React.PointerEvent<HTMLElement>) => {
+      if (!showCopyTooltip) dismissableTooltip.anchorProps.onPointerDown()
+      copyOnPress.anchorProps.onPointerDown?.(event)
+    },
+  }
+  const title = !showCopyTooltip ? (
+    tooltipTitle
+  ) : copyOnPress.copied ? (
+    'Copied!'
+  ) : tooltipTitle ? (
+    <>
+      {tooltipTitle}
+      <Box component='span' sx={{display: 'block', opacity: 0.7}}>
+        Click to copy
+      </Box>
+    </>
+  ) : (
+    'Click to copy'
+  )
 
   const typographyElement = (
     <Box
@@ -135,7 +173,7 @@ export default function DisplayString({
           {startAdornment}
         </Box>
       )}
-      <Tooltip title={tooltipTitle} {...tooltipProps}>
+      <Tooltip title={title} {...tooltipProps}>
         <Typography
           ref={typographyRef}
           noWrap={!multiline}
@@ -167,6 +205,7 @@ export default function DisplayString({
             ...(typographyProps?.type === 'password' && {
               WebkitTextSecurity: 'disc',
             }),
+            ...copyOnPress.sx,
           }}
         >
           {showPlaceholder ? placeholder : children}

@@ -1,6 +1,5 @@
 import {Card, CardContent, Divider, Stack} from '@mui/material'
 
-import CopyToClipboardAction from '../values/actions/CopyToClipboardAction'
 import Value from '../values/containers/Value'
 import Id from '../values/primitives/Id'
 import Text from '../values/primitives/Text'
@@ -68,8 +67,7 @@ export default function ProjectInfo({
               <Text />
             </Value>
             <Value label='Project ID' editable={false} value={projectId}>
-              <Id abbreviated />
-              <CopyToClipboardAction />
+              <Id abbreviated copyable />
             </Value>
           </Stack>
         </Stack>

@@ -1,5 +1,6 @@
 import type {Meta, StoryObj} from '@storybook/react-vite'
 
+import CopyToClipboardAction from '../actions/CopyToClipboardAction'
 import Numeral from '../primitives/Numeral'
 import {baseDecorator} from '../utils/storyDecorators.helper'
 import Matrix from './Matrix'
@@ -130,5 +131,15 @@ export const FormControlWithError: Story = {
     helperText: 'Invalid value',
     label: 'label',
     error: true,
+  },
+}
+
+export const CopyValues: Story = {
+  args: {
+    ...defaultArgs,
+    value: generateValue(3),
+    renderValue: () => <Numeral copyable />,
+    label: 'label',
+    containerActions: <CopyToClipboardAction title='Copy matrix as JSON' />,
   },
 }

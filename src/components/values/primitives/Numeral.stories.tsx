@@ -125,7 +125,7 @@ export const InValue: Story = {
     value: defaultArgs.value,
   },
   args: {
-    actions: <CopyToClipboardAction />,
+    copyable: true,
   },
 }
 
@@ -145,7 +145,7 @@ export const InValueWithUnit: Story = {
     value: 1.87,
   },
   args: {
-    actions: <CopyToClipboardAction />,
+    copyable: true,
   },
 }
 
@@ -166,7 +166,7 @@ export const InList: Story = {
     value: [1.2, 1.3, 1.4],
   },
   args: {
-    actions: <CopyToClipboardAction />,
+    copyable: true,
   },
 }
 
@@ -188,7 +188,7 @@ export const InListWithUnit: Story = {
     value: [1.2, 1.3, 1.4],
   },
   args: {
-    actions: <CopyToClipboardAction />,
+    copyable: true,
   },
 }
 

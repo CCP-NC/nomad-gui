@@ -98,6 +98,6 @@ export const InValue: Story = {
   },
   args: {
     values: defaultArgs.values,
-    actions: <CopyToClipboardAction />,
+    copyable: true,
   },
 }

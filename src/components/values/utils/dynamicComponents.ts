@@ -602,6 +602,17 @@ function getContainer(quantity: Quantity): Containers {
     displayUnit: getDisplayUnit(quantity),
   }
 
+  // Displayed values copy themselves on click. The JSON viewer is interactive
+  // and cannot be clicked to copy, it keeps an explicit copy action.
+  Object.assign(
+    primitive[Object.keys(primitive)[0] as PrimitiveKey] as object,
+    primitive.JsonData ? {actions: {CopyToClipboard: {}}} : {copyable: true},
+  )
+  // Groups of values get an action to copy all values at once.
+  const groupActions = (container: string): Actions => ({
+    CopyToClipboard: {title: `Copy ${container} as JSON`},
+  })
+
   if (forceMatrix) {
     if (primitive.Numeral) {
       primitive.Numeral['options'] = {
@@ -611,24 +622,17 @@ function getContainer(quantity: Quantity): Containers {
     return {
       Matrix: {
         valueComponent: primitive,
+        containerActions: groupActions('matrix'),
         ...unitProps,
       },
     }
   }
 
-  Object.assign(
-    primitive[Object.keys(primitive)[0] as PrimitiveKey] as object,
-    {
-      actions: {
-        CopyToClipboard: {},
-      },
-    },
-  )
-
   if (shape.length >= 1) {
     return {
       List: {
         valueComponent: primitive,
+        containerActions: groupActions('list'),
         direction: 'vertical',
         ...(unsupportedAnnotation
           ? {
@@ -784,6 +788,16 @@ export type DynamicComponentSpec =
   | Primitives
   | PrimitiveKey
 
+function mergeActions(
+  first: React.ReactNode | React.ReactNode[] | undefined,
+  second: React.ReactNode | React.ReactNode[] | undefined,
+) {
+  if (first && second) {
+    return React.createElement(React.Fragment, null, first, second)
+  }
+  return first || second
+}
+
 export function createElement<Value = unknown>(
   component: Primitives | Containers | Actions | React.ReactNode,
   props: ContainerProps<Value> = {},
@@ -800,7 +814,7 @@ export function createElement<Value = unknown>(
         primitiveComponents[name as PrimitiveKey] ||
         actionComponents[name as ActionKey] ||
         containerComponents[name as ContainerKey]
-      const {actions, labelActions} = componentProps
+      const {actions, labelActions, containerActions} = componentProps
 
       if (actions !== undefined) {
         componentProps.actions = createElement(actions)
@@ -808,6 +822,10 @@ export function createElement<Value = unknown>(
 
       if (labelActions !== undefined) {
         componentProps.labelActions = createElement(labelActions)
+      }
+
+      if (containerActions !== undefined) {
+        componentProps.containerActions = createElement(containerActions)
       }
 
       const isContainer = !!containerComponents[name as ContainerKey]
@@ -824,6 +842,17 @@ export function createElement<Value = unknown>(
           key: index,
           ...currentProps,
           ...props,
+          // Actions from the spec (e.g. copying all values of a list) are
+          // combined with those given by the caller (e.g. tags or a link to
+          // the schema) instead of being overridden by them.
+          labelActions: mergeActions(
+            props.labelActions,
+            currentProps.labelActions,
+          ),
+          containerActions: mergeActions(
+            currentProps.containerActions,
+            props.containerActions,
+          ),
           ...(emptyValue !== undefined
             ? {createEmptyValue: () => emptyValue}
             : {}),
@@ -1020,6 +1049,11 @@ export function normalizeComponentSpec(
     component.valueComponent = normalizePrimitiveComponentSpec(
       componentValue.valueComponent,
     )
+    if (componentValue.containerActions) {
+      component.containerActions = normalizeActionsComponentSpec(
+        componentValue.containerActions,
+      )
+    }
     if (componentValue.labelActions) {
       component.labelActions = normalizeActionsComponentSpec(
         componentValue.labelActions,

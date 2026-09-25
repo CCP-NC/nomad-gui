@@ -3,7 +3,6 @@ import {Box, Card, Divider, Stack, Typography} from '@mui/material'
 import {PageActions} from '../../components/page/PageActions'
 import CollaboratorSelector from '../../components/projectSettings/CollaboratorSelector'
 import CollaboratorsTable from '../../components/projectSettings/CollaboratorsTable'
-import CopyToClipboardAction from '../../components/values/actions/CopyToClipboardAction'
 import Value from '../../components/values/containers/Value'
 import Id from '../../components/values/primitives/Id'
 import Text from '../../components/values/primitives/Text'
@@ -108,8 +107,7 @@ export default function GroupEditor({
               <Text />
             </Value>
             <Value label='Group ID' editable={false} value={data.group_id}>
-              <Id abbreviated />
-              <CopyToClipboardAction />
+              <Id abbreviated copyable />
             </Value>
           </Stack>
         </Stack>

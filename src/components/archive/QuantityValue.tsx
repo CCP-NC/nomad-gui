@@ -21,6 +21,11 @@ type QuantityProps = {
   placeholder?: string
   direction?: 'vertical' | 'horizontal'
   labelActions?: ReactNode | ReactNode[]
+  /**
+   * Actions for the quantity value as a whole, shown at the top right of the
+   * value(s) when hovered, next to e.g. the action to copy all values.
+   */
+  containerActions?: ReactNode | ReactNode[]
 } & SxProps
 
 /**

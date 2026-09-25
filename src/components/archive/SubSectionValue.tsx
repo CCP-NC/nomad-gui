@@ -19,6 +19,7 @@ import useLayoutProps from '../layout/useLayoutProps'
 import ErrorBoundary from '../misc/ErrorBoundary'
 import {SchemaIcon} from '../misc/icons'
 import PlotSectionFigure from '../plot/PlotSectionFigure'
+import Action from '../values/actions/Action'
 import {useSchemaDrawer} from './SchemaDrawerContext'
 import SectionProvider from './SectionProvider'
 
@@ -122,29 +123,23 @@ const Quantity = memo(function Quantity({
   return (
     <>
       <Divider sx={{mt: 0.5, mb: 0.5}} />
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          '&:hover .quantity-schema-btn': {visibility: 'visible'},
-        }}
-      >
-        <Box sx={{flex: 1, minWidth: 0}}>
-          <QuantityEditor layout={layout} />
-        </Box>
-        {schemaDrawer && (
-          <Tooltip title='View quantity schema'>
-            <IconButton
-              className='quantity-schema-btn'
-              size='small'
-              sx={{visibility: 'hidden', ml: 0.5, flexShrink: 0}}
-              onClick={() => schemaDrawer.openSchemaDrawer(definition)}
-            >
-              <SchemaIcon fontSize='small' />
-            </IconButton>
-          </Tooltip>
-        )}
-      </Box>
+      <QuantityEditor
+        layout={layout}
+        containerActions={
+          schemaDrawer && (
+            <Action>
+              <Tooltip title='View quantity schema'>
+                <IconButton
+                  size='small'
+                  onClick={() => schemaDrawer.openSchemaDrawer(definition)}
+                >
+                  <SchemaIcon fontSize='small' />
+                </IconButton>
+              </Tooltip>
+            </Action>
+          )
+        }
+      />
     </>
   )
 })
@@ -276,7 +271,7 @@ export default function SubSectionValue({
         return property
       }
     })
-    const reversedOrder = [...order].reverse()
+    const reversedOrder = order.toReversed()
     visibleProperties.sort(
       (a, b) =>
         reversedOrder.indexOf(b.name) - reversedOrder.indexOf(a.name) ||

@@ -40,12 +40,12 @@ export default function RelativeTime({
   withoutSuffix = false,
   ...props
 }: RelativeTimeProps) {
-  const {editable, value} = useProps(props)
+  const {editable, value, copyable} = useProps(props)
 
   assert(!editable, '')
   const stringValue = referenceTimeValue
     ? dayjs(value).from(referenceTimeValue, withoutSuffix)
     : dayjs(value).fromNow(withoutSuffix)
 
-  return <Text value={stringValue} />
+  return <Text value={stringValue} copyable={copyable} />
 }

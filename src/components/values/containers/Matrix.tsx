@@ -6,6 +6,7 @@ import {FixedSizeGrid as Grid, GridChildComponentProps} from 'react-window'
 
 import useLocalState from '../../../hooks/useLocalState'
 import {assert} from '../../../utils/utils'
+import VisibleOnHover from '../../misc/VisibleOnHover'
 import PrimitiveProps from '../primitives/PrimitiveProps'
 import Text from '../primitives/Text'
 import Unit from '../utils/UnitSelectNumeral'
@@ -117,7 +118,10 @@ export default function Matrix<Value = unknown>({
   children,
   ...props
 }: MatrixProps<Value>) {
-  props = useProps(props)
+  // Container actions apply to the matrix as a whole, they must not be passed
+  // on to the values.
+  const {containerActions, ...resolvedProps} = useProps(props)
+  props = resolvedProps
 
   const {
     value,
@@ -173,7 +177,17 @@ export default function Matrix<Value = unknown>({
   }: GridChildComponentProps) => {
     return (
       <div
-        style={{...style, paddingLeft: 4, paddingRight: 4, textAlign: 'center'}}
+        style={{
+          ...style,
+          paddingLeft: 4,
+          paddingRight: 4,
+          textAlign: 'center',
+          // Center the value vertically, which leaves room for the hover
+          // highlight of copyable values within the row (see useCopyOnPress).
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+        }}
       >
         <Value
           value={matrixValue?.[rowIndex][columnIndex]}
@@ -194,49 +208,67 @@ export default function Matrix<Value = unknown>({
       <>
         <Box
           sx={{
-            borderLeft: BORDER_SIZE,
-            borderRight: BORDER_SIZE,
-            paddingX: 0.5,
-            ...(fullWidth ? {width: '100%'} : {width: width || 'max-content'}),
-            height: height || 'max-content',
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            ...(fullWidth && {width: '100%'}),
           }}
         >
-          <AutoSizer
-            key={gridKey}
-            doNotBailOutOnEmptyChildren
-            style={{
-              height: 'max-content',
-              width: fullWidth ? '100%' : 'max-content',
+          <Box
+            sx={{
+              borderLeft: BORDER_SIZE,
+              borderRight: BORDER_SIZE,
+              paddingX: 0.5,
+              ...(fullWidth
+                ? {flex: '1 1 auto', minWidth: 0}
+                : {width: width || 'max-content'}),
+              height: height || 'max-content',
             }}
           >
-            {({width: w}) => {
-              const nRows = matrixValue.length
-              const nCols = matrixValue[0].length
-              const needsHScrollbar = nCols * columnWidth > w
-              const needsVScrollbar = nRows > displayRows
-              const gridHeight =
-                height ||
-                Math.min(displayRows, nRows) * rowHeight +
-                  (needsHScrollbar ? SCROLLBAR_SIZE : 0)
-              const gridWidth = fullWidth
-                ? w - 2 * BORDER_SIZE
-                : Math.min(displayColumns, nCols) * columnWidth +
-                  (needsVScrollbar ? SCROLLBAR_SIZE : 0)
+            <AutoSizer
+              key={gridKey}
+              doNotBailOutOnEmptyChildren
+              style={{
+                height: 'max-content',
+                width: fullWidth ? '100%' : 'max-content',
+              }}
+            >
+              {({width: w}) => {
+                const nRows = matrixValue.length
+                const nCols = matrixValue[0].length
+                const needsHScrollbar = nCols * columnWidth > w
+                const needsVScrollbar = nRows > displayRows
+                const gridHeight =
+                  height ||
+                  Math.min(displayRows, nRows) * rowHeight +
+                    (needsHScrollbar ? SCROLLBAR_SIZE : 0)
+                const gridWidth = fullWidth
+                  ? w - 2 * BORDER_SIZE
+                  : Math.min(displayColumns, nCols) * columnWidth +
+                    (needsVScrollbar ? SCROLLBAR_SIZE : 0)
 
-              return (
-                <Grid
-                  columnCount={nCols}
-                  columnWidth={columnWidth}
-                  height={gridHeight}
-                  rowCount={nRows}
-                  rowHeight={rowHeight}
-                  width={gridWidth}
-                >
-                  {cellRenderer}
-                </Grid>
-              )
-            }}
-          </AutoSizer>
+                return (
+                  <Grid
+                    columnCount={nCols}
+                    columnWidth={columnWidth}
+                    height={gridHeight}
+                    rowCount={nRows}
+                    rowHeight={rowHeight}
+                    width={gridWidth}
+                  >
+                    {cellRenderer}
+                  </Grid>
+                )
+              }}
+            </AutoSizer>
+          </Box>
+          {/* Actions for the whole matrix at the top right of the values,
+              vertically aligned with the first row */}
+          {containerActions && (
+            <Box sx={{marginTop: '8px', display: 'flex', flexDirection: 'row'}}>
+              {containerActions}
+            </Box>
+          )}
         </Box>
         <Box
           sx={{
@@ -267,13 +299,15 @@ export default function Matrix<Value = unknown>({
     )
 
   return (
-    <ContainerControl showLabel {...containerProps}>
-      <Stack
-        sx={{width: containerProps.fullWidth ? '100%' : 'inherit'}}
-        marginTop={label ? 3 : undefined}
-      >
-        {matrixElement}
-      </Stack>
-    </ContainerControl>
+    <VisibleOnHover container>
+      <ContainerControl showLabel {...containerProps}>
+        <Stack
+          sx={{width: containerProps.fullWidth ? '100%' : 'inherit'}}
+          // marginTop={label ? 1 : undefined}
+        >
+          {matrixElement}
+        </Stack>
+      </ContainerControl>
+    </VisibleOnHover>
   )
 }

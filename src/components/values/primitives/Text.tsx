@@ -1,4 +1,5 @@
 import {FilledInput, InputBase, InputProps, styled} from '@mui/material'
+import {isNil} from 'lodash-es'
 import React, {FocusEvent, useCallback, useEffect} from 'react'
 
 import useDebounce from '../../../hooks/useDebounce'
@@ -16,8 +17,8 @@ export type TextProps = PrimitiveProps<string | undefined> & {
   /**
    * An optional display value that is displayed instead
    * of the actual value. This might be useful to display simplified
-   * values, while still passing the real values to actions like
-   * `CopyToClipboardAction`.
+   * values, while still copying the real value when `copyable` or passing it
+   * to actions like `CopyToClipboardAction`.
    */
   displayValue?: string
   /**
@@ -103,6 +104,7 @@ export default function Text({
     labelActions,
     actions,
     actionsPlacement,
+    copyable,
     inputId,
     validate,
     componentProps,
@@ -174,11 +176,21 @@ export default function Text({
         handleSubmit()
       }
     },
-    submitOnTypingDelay <= 0 ? (2 ^ 31) - 1 : submitOnTypingDelay,
+    submitOnTypingDelay < 0 ? 2 ** 31 - 1 : submitOnTypingDelay,
     [inputValue, latestValue, handleSubmit],
   )
 
   const InputComponent = table ? InputBase : variants[variant]
+
+  // Links already navigate on click, they need to use a copy action instead.
+  const isLink =
+    !!displayStringProps?.href ||
+    !!displayStringProps?.to ||
+    !!displayStringProps?.component
+  const copyValue =
+    copyable && !isLink && !isNil(value) && value !== ''
+      ? String(value)
+      : undefined
 
   const primitiveElement = showEdit ? (
     <InputComponent
@@ -213,6 +225,7 @@ export default function Text({
       color={error ? 'error' : 'text.primary'}
       endAdornment={actions}
       endAdornmentPlacement={actionsPlacement === 'inline' ? 'inline' : 'edge'}
+      copyValue={copyValue}
       aria-labelledby={inputId && `${inputId}-label`}
       {...componentProps}
     >

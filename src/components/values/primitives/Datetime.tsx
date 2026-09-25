@@ -88,6 +88,7 @@ export default function Datetime({
     inputProps,
     table,
     componentProps,
+    copyable,
   } = useProps(props)
   const showEdit = edit === undefined ? editable : edit
   const {label, inputId} = useProps<ContainerProps>()
@@ -150,6 +151,7 @@ export default function Datetime({
     const parsed = parseISO(value || '')
     return (
       <Text
+        copyable={copyable}
         value={
           isNil(value)
             ? value

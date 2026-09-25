@@ -1,4 +1,4 @@
-import {Stack} from '@mui/material'
+import {Box, Stack} from '@mui/material'
 import useId from '@mui/utils/useId'
 import {PropsWithChildren} from 'react'
 
@@ -18,6 +18,7 @@ export type DynamicValueProps = DynamicContainerProps
 export default function Value<Value = unknown>({
   children,
   renderValue,
+  containerActions,
   ...props
 }: ValueProps<Value>) {
   const inputId = useId()
@@ -33,6 +34,19 @@ export default function Value<Value = unknown>({
         >
           {renderValue?.()}
           {children}
+          {/* Actions for the value as a whole at the right of the value */}
+          {containerActions && (
+            <Box
+              sx={{
+                marginLeft: 'auto !important',
+                flexShrink: 0,
+                display: 'flex',
+                flexDirection: 'row',
+              }}
+            >
+              {containerActions}
+            </Box>
+          )}
         </Stack>
       </ContainerControl>
     </VisibleOnHover>

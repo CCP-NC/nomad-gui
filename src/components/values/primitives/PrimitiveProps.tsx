@@ -59,6 +59,12 @@ type PrimitiveProps<Value = unknown> = {
    */
   inputRef?: React.Ref<HTMLInputElement>
   /**
+   * Whether the displayed value copies itself to the clipboard when clicked
+   * (or long pressed on touch devices). Only applies to read-only display.
+   * Primitives that display links show a copy action on hover instead.
+   */
+  copyable?: boolean
+  /**
    * Optional actions like <CopyToClipboardAction />.
    */
   actions?: React.ReactNode | React.ReactNode[]
@@ -133,6 +139,7 @@ export type DynamicPrimitiveProps = Pick<
   | 'fullWidth'
   | 'actionsPlacement'
   | 'componentProps'
+  | 'copyable'
 > & {actions?: Actions | ActionKey | ActionKey[]}
 
 export type NonEditablePrimitiveProps<Value = unknown> = Omit<

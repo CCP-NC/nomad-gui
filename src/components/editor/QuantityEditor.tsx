@@ -1,5 +1,5 @@
 import {Box, Skeleton, Stack} from '@mui/material'
-import {useCallback} from 'react'
+import {ReactNode, useCallback} from 'react'
 
 import {Quantity as QuantityDefinition} from '../../utils/metainfo'
 import {JSONValue} from '../../utils/types'
@@ -7,6 +7,7 @@ import QuantityValue from '../archive/QuantityValue'
 import {useArchiveProperty} from '../archive/useArchive'
 import useSubSectionPath from '../archive/useSubSectionPath'
 import {LayoutItem} from '../layout/Layout'
+import VisibleOnHover from '../misc/VisibleOnHover'
 import {DynamicContainerProps} from '../values/containers/ContainerProps'
 import {DynamicComponentSpec} from '../values/utils/dynamicComponents'
 import NoData from './NoData'
@@ -22,9 +23,7 @@ type FullStorageValue = {
   m_attributes?: Record<string, JSONValue>
 }
 
-function getFullStorageEntries(
-  value: unknown,
-): [string, FullStorageValue][] {
+function getFullStorageEntries(value: unknown): [string, FullStorageValue][] {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
     return []
   }
@@ -97,7 +96,17 @@ function ActionQuantityValue({
  * Renders a field with respect to the given quantity layout item. It provides the value
  * and handles the on change events in the context of an SectionEditor.
  */
-export default function QuantityEditor({layout}: {layout: LayoutItem}) {
+export default function QuantityEditor({
+  layout,
+  containerActions,
+}: {
+  layout: LayoutItem
+  /**
+   * Actions for the quantity value as a whole, e.g. a link to the schema. See
+   * `containerActions` of the value containers.
+   */
+  containerActions?: ReactNode
+}) {
   const quantity = layout as Quantity
   const {
     type,
@@ -175,6 +184,7 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
               direction={direction}
               {...containerProps}
               editable={false}
+              containerActions={containerActions}
             />
           ))}
         </Stack>
@@ -190,6 +200,7 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
           change={change}
           direction={direction}
           {...containerProps}
+          containerActions={containerActions}
         />
       )
     } else {
@@ -203,14 +214,25 @@ export default function QuantityEditor({layout}: {layout: LayoutItem}) {
           onChange={handleChange}
           direction={direction}
           {...containerProps}
+          containerActions={containerActions}
         />
       )
     }
   } else {
     content = (
-      <Box sx={{width: '100%', height: quantityHeight}}>
-        <NoData sx={{justifyContent: 'flex-start'}} />
-      </Box>
+      <VisibleOnHover container>
+        <Box
+          sx={{
+            width: '100%',
+            height: quantityHeight,
+            display: 'flex',
+            alignItems: 'flex-start',
+          }}
+        >
+          <NoData sx={{justifyContent: 'flex-start', flexGrow: 1}} />
+          {containerActions}
+        </Box>
+      </VisibleOnHover>
     )
   }
 

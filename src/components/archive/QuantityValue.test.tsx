@@ -3,10 +3,9 @@ import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFnsV3'
 import {render, screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {PropsWithChildren} from 'react'
-import {describe, expect, it} from 'vitest'
+import {describe, expect, it, vi} from 'vitest'
 
 import {formatDate} from '../../utils/date'
-
 import {
   CustomType,
   EnumType,
@@ -15,6 +14,14 @@ import {
   quantityMDef,
 } from '../../utils/metainfo'
 import QuantityValue from './QuantityValue'
+
+vi.mock('react-virtualized-auto-sizer', () => ({
+  default: ({
+    children,
+  }: {
+    children: ({height, width}: {height: number; width: number}) => void
+  }) => children({height: 100, width: 100}),
+}))
 
 describe('QuantityValue', () => {
   const defaultQuantity: Omit<Quantity, 'type'> = {
@@ -595,5 +602,118 @@ describe('QuantityValue', () => {
       renderOptions,
     )
     expect(screen.getByText('no value')).toBeInTheDocument()
+  })
+  describe('group copy action', () => {
+    const copyIcon = () => screen.queryAllByTestId('ContentPasteIcon')
+
+    it.each([
+      ['list', ['*'], pythonType('str'), ['a', 'b']],
+      [
+        'matrix',
+        [2, 2],
+        {type_kind: 'numpy', type_data: 'float64'} as const,
+        [
+          [1, 2],
+          [3, 4],
+        ],
+      ],
+    ])('shows an action to copy the whole %s', (_name, shape, type, value) => {
+      render(
+        <QuantityValue
+          definition={{...defaultQuantity, shape, type}}
+          value={value}
+        />,
+        renderOptions,
+      )
+      expect(copyIcon()).toHaveLength(1)
+      // Shown after the values, not next to the label
+      const lastValue = screen.getByText(String(value.flat().at(-1)))
+      expect(
+        lastValue.compareDocumentPosition(copyIcon()[0]) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
+    })
+
+    it.each([
+      ['scalar', [], pythonType('str'), 'a', 0],
+      ['list', ['*'], pythonType('str'), ['a', 'b'], 1],
+      [
+        'matrix',
+        [2, 2],
+        {type_kind: 'numpy', type_data: 'float64'} as const,
+        [
+          [1, 2],
+          [3, 4],
+        ],
+        1,
+      ],
+    ])(
+      'shows container actions of the caller for a %s',
+      (_name, shape, type, value, nCopyIcons) => {
+        render(
+          <QuantityValue
+            definition={{...defaultQuantity, shape, type}}
+            value={value}
+            containerActions={<button>schema</button>}
+          />,
+          renderOptions,
+        )
+        const schemaButton = screen.getByText('schema')
+        expect(copyIcon()).toHaveLength(nCopyIcons)
+        // The caller's actions follow the copy action
+        if (nCopyIcons) {
+          expect(
+            copyIcon()[0].compareDocumentPosition(schemaButton) &
+              Node.DOCUMENT_POSITION_FOLLOWING,
+          ).toBeTruthy()
+        }
+      },
+    )
+
+    it.each([
+      ['list', ['*'], pythonType('str'), ['a', 'b']],
+      [
+        'matrix',
+        [2, 2],
+        {type_kind: 'numpy', type_data: 'float64'} as const,
+        [
+          [1, 2],
+          [3, 4],
+        ],
+      ],
+    ])(
+      'describes what the action copies for a %s',
+      async (name, shape, type, value) => {
+        render(
+          <QuantityValue
+            definition={{...defaultQuantity, shape, type}}
+            value={value}
+          />,
+          renderOptions,
+        )
+        await userEvent.hover(copyIcon()[0])
+        expect(await screen.findByRole('tooltip')).toHaveTextContent(
+          `Copy ${name} as JSON`,
+        )
+      },
+    )
+
+    it('shows the action together with tags', () => {
+      render(
+        <QuantityValue
+          definition={{
+            ...defaultQuantity,
+            shape: ['*'],
+            type: pythonType('str'),
+            m_annotations: {eln: [{required: true}]},
+          }}
+          value={['a', 'b']}
+          editable
+        />,
+        renderOptions,
+      )
+      expect(screen.getByText('REQUIRED')).toBeInTheDocument()
+      expect(copyIcon()).toHaveLength(1)
+    })
   })
 })

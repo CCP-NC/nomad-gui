@@ -2,6 +2,7 @@ import {FilledInput, Stack} from '@mui/material'
 import {isNil} from 'lodash-es'
 import {
   FocusEvent,
+  ReactNode,
   useCallback,
   useLayoutEffect,
   useMemo,
@@ -31,8 +32,9 @@ function TextNumeral({
   inputProps,
   submitOnTypingDelay = 500,
   table,
+  unitElement,
   ...props
-}: TextProps) {
+}: TextProps & {unitElement?: ReactNode}) {
   const {
     edit,
     editable,
@@ -47,6 +49,7 @@ function TextNumeral({
     label,
     labelActions,
     actions,
+    copyable,
     inputId,
     componentProps,
     sx,
@@ -87,7 +90,7 @@ function TextNumeral({
         handleSubmit()
       }
     },
-    submitOnTypingDelay <= 0 ? (2 ^ 31) - 1 : submitOnTypingDelay,
+    submitOnTypingDelay < 0 ? 2 ** 31 - 1 : submitOnTypingDelay,
     [handleSubmit],
   )
 
@@ -122,6 +125,7 @@ function TextNumeral({
       }}
       color={error ? 'error' : 'text.primary'}
       endAdornment={actions}
+      copyValue={copyable && value ? value : undefined}
       aria-labelledby={inputId && `${inputId}-label`}
     >
       {displayValue || value || ''}
@@ -140,8 +144,16 @@ function TextNumeral({
       margin='none'
       label={label}
       labelActions={labelActions}
+      // The unit is rendered in the same row as the value, so that label and
+      // helper text do not affect their alignment. When displaying, align the
+      // text baselines; when editing, both are inputs of the same height.
+      rowSx={{
+        alignItems: showEdit ? 'center' : 'baseline',
+        gap: showEdit ? 0 : 1,
+      }}
     >
       {primitiveElement}
+      {unitElement}
     </ValueFormControl>
   )
 }
@@ -207,7 +219,7 @@ export default function Numeral({options, ...props}: NumeralProps) {
     ...textProps
   } = useProps(props)
   const [inputValue, setInputValue] = useState<string | undefined>(
-    value ? format(value) : '',
+    isNil(value) || isNaN(value) ? '' : format(value),
   )
   const {onError, editable, edit, error} = textProps
   const showEdit = edit === undefined ? editable : edit
@@ -247,7 +259,9 @@ export default function Numeral({options, ...props}: NumeralProps) {
         isNil(value) || isNil(unit)
           ? value
           : MathJSUnit(value, displayUnit).to(unit).toNumber()
-      return valueInBaseUnit && format(Number(valueInBaseUnit))
+      return isNil(valueInBaseUnit)
+        ? valueInBaseUnit
+        : Number(format(valueInBaseUnit))
     },
     [unit],
   )
@@ -433,12 +447,7 @@ export default function Numeral({options, ...props}: NumeralProps) {
   const showUnit = (unit || displayUnit) && !hiddenUnit
 
   return (
-    <Stack
-      direction='row'
-      width={fullWidth ? '100%' : undefined}
-      alignItems='center'
-      spacing={showEdit ? 0 : 1}
-    >
+    <Stack direction='row' width={fullWidth ? '100%' : undefined}>
       <TextNumeral
         fullWidth={showEdit}
         value={inputValue}
@@ -446,19 +455,21 @@ export default function Numeral({options, ...props}: NumeralProps) {
         onSubmit={handleSubmit}
         {...textProps}
         submitOnTypingDelay={-1}
+        unitElement={
+          showUnit && (
+            <UnitSelectNumeral
+              label={undefined}
+              unit={unit}
+              displayUnit={displayUnit}
+              displayUnitLocked={showEdit ? displayUnitLocked : undefined}
+              onDisplayUnitChange={handleDisplayUnitChange}
+              onDisplayUnitLockedChange={setDisplayUnitLocked}
+              onError={handleError}
+              variant={showEdit ? 'edit' : 'standard'}
+            />
+          )
+        }
       />
-      {showUnit && (
-        <UnitSelectNumeral
-          label={undefined}
-          unit={unit}
-          displayUnit={displayUnit}
-          displayUnitLocked={showEdit ? displayUnitLocked : undefined}
-          onDisplayUnitChange={handleDisplayUnitChange}
-          onDisplayUnitLockedChange={setDisplayUnitLocked}
-          onError={handleError}
-          variant={showEdit ? 'edit' : 'standard'}
-        />
-      )}
     </Stack>
   )
 }

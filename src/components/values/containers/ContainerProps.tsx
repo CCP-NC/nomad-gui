@@ -50,6 +50,12 @@ type ContainerProps<Value = unknown> = PrimitiveProps<Value> &
      * list containers.
      */
     direction?: 'vertical' | 'horizontal'
+    /**
+     * Optional actions for the container value as a whole, e.g. to copy all
+     * values of a list. They are shown after the values when hovering the
+     * container. Unlike `actions`, they are not passed on to the values.
+     */
+    containerActions?: React.ReactNode | React.ReactNode[]
   }
 
 export type DynamicContainerProps = DynamicPrimitiveProps &
@@ -59,6 +65,7 @@ export type DynamicContainerProps = DynamicPrimitiveProps &
   > &
   Pick<ContainerProps, 'helperText' | 'label' | 'direction'> & {
     labelActions?: Actions | ActionKey | ActionKey[]
+    containerActions?: Actions | ActionKey | ActionKey[]
   } & {
     valueComponent?: Primitives | PrimitiveKey
   }
