@@ -165,6 +165,7 @@ function ProjectFilesInner() {
                               variant='outlined'
                               onClick={openCreateFolder}
                               disabled={!canWrite}
+                              data-testid='create-new-folder-button'
                             >
                               <CreateNewFolderIcon />
                             </Button>

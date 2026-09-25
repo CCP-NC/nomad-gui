@@ -42,9 +42,9 @@ import {isOverwriteConflictError} from '../../components/upload/uploadErrors'
 import useEntryServerLayoutPrefetch from '../../hooks/useEntryServerLayoutPrefetch'
 import {usePermissions} from '../../hooks/usePermissions'
 import {DirectoryResponse, FileResponse} from '../../models/graphResponseModels'
-import {PermissionsData} from '../../utils/permissions'
 import {ENV} from '../../utils/env'
 import {getParentFolderPath} from '../../utils/filePaths'
+import {PermissionsData} from '../../utils/permissions'
 import {approxInteger, getRelativePath, makeFile} from '../../utils/utils'
 import {DirectoryResponseWithName, FileResponseWithName} from './ProjectFiles'
 import ProjectFilesCopyMoveFileDialog from './ProjectFilesCopyMoveFileDialog'
@@ -476,13 +476,18 @@ export default function ProjectFilesTable({
       }
       return (
         <>
-          <IconButton onClick={handleDownload} color='inherit'>
+          <IconButton
+            onClick={handleDownload}
+            color='inherit'
+            data-testid='toolbar-download-selected'
+          >
             <CloudDownloadIcon />
           </IconButton>
           <IconButton
             onClick={handleDeleteMultipleFiles}
             color='inherit'
             disabled={!canWrite}
+            data-testid='toolbar-delete-selected'
           >
             <DeleteIcon />
           </IconButton>
