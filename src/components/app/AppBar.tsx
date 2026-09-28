@@ -129,10 +129,12 @@ export default function AppBar() {
           <Box sx={{flexGrow: 1, minWidth: 0}}>
             <Breadcrumbs />
           </Box>
-          {!isAuthenticated && <ThemeSelector variant='icon' size='small' />}
-          <span data-tour-id='notifications'>
-            <NotificationsMenu />
-          </span>
+          {isAuthenticated
+            ? <span data-tour-id='notifications'>
+              <NotificationsMenu />
+            </span>
+            : <ThemeSelector variant='icon' size='small' />
+          }
           <Divider orientation='vertical' sx={{height: '1rem'}} />
           <span data-tour-id='profile'>
             <ProfileButton />

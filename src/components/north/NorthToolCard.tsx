@@ -78,11 +78,6 @@ export const NORTHToolCard = React.memo(function NORTHToolCard({
             {title || name}
           </Typography>
         }
-        subheader={
-          <Typography variant='caption' color='text.secondary'>
-            NORTH tool
-          </Typography>
-        }
         action={
           state ? (
             <Chip
