@@ -1,6 +1,7 @@
 import {useUserStorage} from '../userStorage/useUserStorage'
-import {toProjectProcessUserNotification} from './ProjectProcessNotification'
+import {sortNotificationsByDate} from './NotificationDateHeader'
 import {toOwnershipUserNotification} from './OwnershipNotification'
+import {toProjectProcessUserNotification} from './ProjectProcessNotification'
 import {UserNotification, UserNotifications} from './UserNotifications'
 import {useNotifications} from './useNotifications'
 
@@ -9,11 +10,12 @@ export function useUserNotifications(): {
   allNotifications: UserNotifications
   seenIds: string[]
   markAsSeen: (id: string) => void
+  markAllAsSeen: () => void
 } {
   const {notifications: serverItems, isLoading, isError} = useNotifications()
   const [seen, setSeen] = useUserStorage<string[]>('user_notifications.seen')
 
-  const items = serverItems.flatMap((notification) => {
+  const apiItems = serverItems.flatMap((notification) => {
     let item: UserNotification | undefined = undefined
     if (
       notification.source == 'user' &&
@@ -28,6 +30,7 @@ export function useUserNotifications(): {
     }
     return item ? [item] : []
   })
+  const items = sortNotificationsByDate(apiItems)
   const seenIds = seen ?? []
   const seenSet = new Set(seenIds)
   const allNotifications = {items, isLoading, isError}
@@ -40,5 +43,17 @@ export function useUserNotifications(): {
   function markAsSeen(id: string) {
     setSeen((prev) => (prev?.includes(id) ? prev : [...(prev ?? []), id]))
   }
-  return {notifications, allNotifications, seenIds, markAsSeen}
+
+  function markAllAsSeen() {
+    const itemIds = items.map((item) => item.id)
+    setSeen((prev) => [...new Set([...(prev ?? []), ...itemIds])])
+  }
+
+  return {
+    notifications,
+    allNotifications,
+    seenIds,
+    markAsSeen,
+    markAllAsSeen,
+  }
 }

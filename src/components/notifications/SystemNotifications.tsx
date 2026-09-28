@@ -1,18 +1,16 @@
-import {Stack} from '@mui/material'
+import {Box, Stack} from '@mui/material'
+import {VList} from 'virtua'
 
 import {EmptyNotifications} from './EmptyNotifications'
+import type {NotificationListProps} from './NotificationsMenu'
 import SystemNotification, {SystemNotificationItem} from './SystemNotification'
 
-export type SystemNotificationsProps = {
-  notifications: SystemNotificationItem[]
+export type SystemNotificationsProps = NotificationListProps<
+  SystemNotificationItem[]
+> & {
   /**
    * When provided, each alert renders a close button that invokes this
    * callback with the notification id.
-   */
-  onMarkAsSeen?: (id: string) => void
-  /**
-   * When true, renders nothing instead of the "No system notifications"
-   * placeholder when the list is empty.
    */
   disablePlaceholder?: boolean
 }
@@ -29,10 +27,29 @@ export function SystemNotifications({
   notifications,
   onMarkAsSeen,
   disablePlaceholder = false,
+  virtualized = false,
+  viewportHeight = 400,
 }: SystemNotificationsProps) {
   if (!notifications?.length) {
     if (disablePlaceholder) return null
     return <EmptyNotifications label='No system notifications' />
+  }
+
+  if (virtualized) {
+    return (
+      <VList
+        role='region'
+        aria-label='Scrollable system notifications'
+        tabIndex={0}
+        style={{height: viewportHeight, width: '100%'}}
+      >
+        {notifications.map((notification) => (
+          <Box key={notification.id} sx={{px: 1, py: 0.5}}>
+            <SystemNotification notification={notification} />
+          </Box>
+        ))}
+      </VList>
+    )
   }
 
   return (

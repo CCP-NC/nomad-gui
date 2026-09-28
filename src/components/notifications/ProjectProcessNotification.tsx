@@ -28,6 +28,7 @@ export function toProjectProcessUserNotification(
 
   return {
     id: notification.id,
+    createdAt: notification.created_at,
     message: (
       <Box sx={{px: 2, py: 1.5, minWidth: 0, overflowWrap: 'anywhere'}}>
         <Typography variant='body2'>

@@ -132,6 +132,14 @@ describe('useUserNotifications', () => {
     ])
     act(() => result.current.markAsSeen('job-success'))
     expect(mockSetSeen).toHaveBeenCalled()
+
+    act(() => result.current.markAllAsSeen())
+    const updateSeen = mockSetSeen.mock.calls.at(-1)?.[0]
+    expect(updateSeen(['already-seen'])).toEqual([
+      'already-seen',
+      'job-success',
+      'job-failure',
+    ])
   })
 
   it('cancels the old stream when the authenticated API changes', async () => {

@@ -41,6 +41,7 @@ export function toOwnershipUserNotification(
 
   return {
     id: ownership.id,
+    createdAt: ownership.created_at,
     message: (
       <OwnershipNotification
         resourceType={ownership.data.resource_type}
