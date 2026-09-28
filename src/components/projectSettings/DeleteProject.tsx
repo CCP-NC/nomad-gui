@@ -16,11 +16,13 @@ import {DeleteIcon} from '../misc/icons'
 type DeleteProjectCardProps = {
   projectId?: string
   disabled?: boolean
+  note?: string
 }
 
 export default function DeleteProjectCard({
   projectId,
   disabled,
+  note,
 }: DeleteProjectCardProps) {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
@@ -63,6 +65,11 @@ export default function DeleteProjectCard({
           <Typography variant='body1' sx={{mb: 2}}>
             This action cannot be undone. All data will be permanently lost.
           </Typography>
+          {note && (
+            <Typography variant='body2' color='text.secondary'>
+              {note}
+            </Typography>
+          )}
           <Box display='flex' justifyContent='flex-end'>
             <Button
               variant='contained'

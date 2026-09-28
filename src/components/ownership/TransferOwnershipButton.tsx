@@ -36,6 +36,7 @@ export type TransferOwnershipButtonProps = {
   onSubmit: () => void
   onCancelPendingRequest: () => void
   pendingTargetUserName?: string
+  disabled?: boolean
 }
 
 export default function TransferOwnershipButton({
@@ -56,6 +57,7 @@ export default function TransferOwnershipButton({
   onSubmit,
   onCancelPendingRequest,
   pendingTargetUserName,
+  disabled,
 }: TransferOwnershipButtonProps) {
   const truncatedResourceName = (
     <Box component='span' sx={{display: 'inline-block', maxWidth: '100%'}}>
@@ -79,7 +81,7 @@ export default function TransferOwnershipButton({
       <Button
         variant='outlined'
         onClick={onOpen}
-        disabled={isTransferStateLoading}
+        disabled={disabled || isTransferStateLoading}
         startIcon={<TransferIcon />}
       >
         {isTransferStateLoading

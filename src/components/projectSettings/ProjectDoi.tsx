@@ -6,9 +6,10 @@ import AssignProjectDoiButton from './AssignProjectDoiButton'
 
 export type ProjectDoiProps = {
   project: ProjectResponse
+  canAssign?: boolean
 }
 
-const ProjectDoi = ({project}: ProjectDoiProps) => {
+const ProjectDoi = ({project, canAssign = true}: ProjectDoiProps) => {
   return (
     <Card>
       <CardContent>
@@ -20,8 +21,13 @@ const ProjectDoi = ({project}: ProjectDoiProps) => {
               You can assign a DOI to this project at DataCite. The project must
               be published first.
             </Typography>
+            {!canAssign && (
+              <Typography variant='body2' color='text.secondary'>
+                Only the project owner can assign a DOI.
+              </Typography>
+            )}
             <Box display='flex' justifyContent='flex-end'>
-              <AssignProjectDoiButton project={project} />
+              <AssignProjectDoiButton project={project} disabled={!canAssign} />
             </Box>
           </>
         )}

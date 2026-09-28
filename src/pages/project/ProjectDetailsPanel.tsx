@@ -30,6 +30,7 @@ import {
 } from '../../components/misc/icons'
 import {DoiChip} from '../../components/project/DoiChip'
 import {useSnackbar} from '../../components/snackbar/useSnackbar'
+import config from '../../config'
 import {UploadResponse} from '../../models/graphResponseModels'
 import {RestUserGroup} from '../../models/groupTypes'
 import {formatDate} from '../../utils/date'
@@ -37,6 +38,8 @@ import {formatDate} from '../../utils/date'
 type ProjectDetailsPanelProps = {
   project: UploadResponse
   canWrite?: boolean
+  /** Only the main author can assign a DOI. */
+  isMainAuthor?: boolean
 }
 
 function getLicenseUrl(license?: string) {
@@ -55,7 +58,6 @@ function getLicenseUrl(license?: string) {
   }
   return urls[normalized]
 }
-
 
 function getGroupCollaborators(groups: RestUserGroup[]) {
   return groups.map((group) => ({
@@ -146,6 +148,7 @@ function DetailRow({label, value}: {label: string; value: string | number}) {
 export default function ProjectDetailsPanel({
   project,
   canWrite = false,
+  isMainAuthor = false,
 }: ProjectDetailsPanelProps) {
   const api = useApi()
   const {mutateAsync: editProjectMetadata, isPending: isSaving} =
@@ -418,18 +421,21 @@ export default function ProjectDetailsPanel({
             value={formatDate(project.publish_time)}
           />
         )}
-        {!project.published && project.upload_id && (
-          <Typography color='text.secondary' variant='body2'>
-            Publish to get a citable DOI —{' '}
-            <Link
-              component={RouterLink}
-              to={`/projects/${project.upload_id}/settings`}
-              underline='hover'
-            >
-              go to Settings
-            </Link>
-          </Typography>
-        )}
+        {!project.published &&
+          project.upload_id &&
+          isMainAuthor &&
+          config?.datacite?.enabled && (
+            <Typography color='text.secondary' variant='body2'>
+              Publish to get a citable DOI —{' '}
+              <Link
+                component={RouterLink}
+                to={`/projects/${project.upload_id}/settings`}
+                underline='hover'
+              >
+                go to Settings
+              </Link>
+            </Typography>
+          )}
       </Stack>
     </Box>
   )

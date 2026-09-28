@@ -27,6 +27,7 @@ import ProjectInfo from '../../../components/projectSettings/ProjectInfo'
 import PublishProjectCard from '../../../components/projectSettings/PublishProject'
 import {useSnackbar} from '../../../components/snackbar/useSnackbar'
 import config from '../../../config'
+import {usePermissions} from '../../../hooks/usePermissions'
 import {Route as projectRoute} from '../../../routes/projects/$projectId'
 import TransferOwnershipButton from '../ProjectTransferOwnershipButton'
 import TransferProjectButton from '../transfer/TransferProjectButton'
@@ -40,6 +41,8 @@ export default function ProjectInfoSubpage() {
   const {data} = useSuspenseQuery(getProjectOptions(api!, projectId))
   const isSaving = loading || data.process_status === 'PENDING'
   const snackbar = useSnackbar()
+  // Coauthors can use these settings too, except the main author only actions
+  const {isMainAuthor} = usePermissions(data)
 
   const {
     main_author,
@@ -128,7 +131,7 @@ export default function ProjectInfoSubpage() {
             icon={<AssignDoiIcon color='primary' />}
             title='Digital Object Identifier (DOI)'
           />
-          <ProjectDoi project={data} />
+          <ProjectDoi project={data} canAssign={isMainAuthor} />
         </>
       )}
 
@@ -140,8 +143,13 @@ export default function ProjectInfoSubpage() {
             user. The target user can then accept the transfer request and
             become the new owner of this project.
           </Typography>
+          {!isMainAuthor && (
+            <Typography variant='body2' color='text.secondary'>
+              Only the project owner can transfer ownership.
+            </Typography>
+          )}
           <Box display='flex' justifyContent='flex-end'>
-            <TransferOwnershipButton project={data} />
+            <TransferOwnershipButton project={data} disabled={!isMainAuthor} />
           </Box>
 
           <Divider sx={{my: 2}} />
@@ -158,7 +166,15 @@ export default function ProjectInfoSubpage() {
       </Card>
 
       <PageActions icon={<DeleteIcon color='primary' />} title='Delete' />
-      <DeleteProjectCard disabled={published} projectId={projectId} />
+      <DeleteProjectCard
+        disabled={published || !isMainAuthor}
+        note={
+          isMainAuthor
+            ? undefined
+            : 'Only the project owner can delete this project.'
+        }
+        projectId={projectId}
+      />
     </>
   )
 }

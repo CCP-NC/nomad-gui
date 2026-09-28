@@ -13,10 +13,12 @@ import {UploadResponse as ProjectResponse} from '../../models/graphResponseModel
 
 type ProjectTransferOwnershipButtonProps = {
   project: ProjectResponse
+  disabled?: boolean
 }
 
 export function ProjectTransferOwnershipButton({
   project,
+  disabled,
 }: ProjectTransferOwnershipButtonProps) {
   const api = useApi()
   const {showError, showSnackbar} = useSnackbar()
@@ -24,7 +26,8 @@ export function ProjectTransferOwnershipButton({
   const projectId = project.upload_id as string
   const {data: transferState, isLoading: isTransferStateLoading} = useQuery({
     ...getOwnershipTransferStateOptions(api!, 'upload', projectId, 'outgoing'),
-    enabled: Boolean(api),
+    // Only the main author can transfer, and only they may query the state
+    enabled: Boolean(api) && !disabled,
   })
   const {mutate, isPending} = useOwnership('upload', projectId)
   const {data: pendingTargetUser} = useQuery({
@@ -70,6 +73,7 @@ export function ProjectTransferOwnershipButton({
       onSubmit={handleSubmit}
       onCancelPendingRequest={handleCancelPendingRequest}
       pendingTargetUserName={pendingTargetUser?.username}
+      disabled={disabled}
     />
   )
 }

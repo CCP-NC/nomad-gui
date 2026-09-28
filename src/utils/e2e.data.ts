@@ -40,6 +40,7 @@ export const users: UserMap = {
     userId: '22222222-2222-2222-2222-222222222222',
     username: 'user2',
     password: 'password',
+    authFile: authFile('user2'),
     fullName: 'User2fn User2ln',
     email: 'user2@example.com',
     affiliation: 'User2 Affiliation',
@@ -49,6 +50,7 @@ export const users: UserMap = {
     userId: '33333333-3333-3333-3333-333333333333',
     username: 'user3',
     password: 'password',
+    authFile: authFile('user3'),
   },
   user4: {
     userId: '44444444-4444-4444-4444-444444444444',

@@ -319,6 +319,10 @@ export class ProjectsRestApi extends BaseRestApi {
       .toBe(false)
   }
 
+  async editMetadata(projectId: ProjectId, metadata: object): Promise<void> {
+    await this.basePost(`/uploads/${projectId}/edit`, {data: {metadata}})
+  }
+
   async create(
     uploadEdit: projectEdit,
     createOptions?: {timeout?: number},

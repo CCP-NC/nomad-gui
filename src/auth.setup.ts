@@ -41,6 +41,14 @@ setup('authenticate as user1', async ({page}) => {
   await setStorageForUser(page, 'user1')
 })
 
+setup('authenticate as user2', async ({page}) => {
+  await setStorageForUser(page, 'user2')
+})
+
+setup('authenticate as user3', async ({page}) => {
+  await setStorageForUser(page, 'user3')
+})
+
 setup('clean up test projects', async ({playwright}) => {
   setup.setTimeout(180_000)
   // This is the only user-wide project cleanup. Individual browser suites

@@ -31,7 +31,7 @@ export default function ProjectOverview() {
     getProjectFilesOptions(api!, projectId, '', search, 'only-current-path'),
   )
   const {data: project} = useSuspenseQuery(getProjectOptions(api!, projectId))
-  const {canWrite} = usePermissions(project)
+  const {canWrite, isMainAuthor} = usePermissions(project)
   const {open: openCreateEntry, dialog: createEntryDialog} =
     useCreateEntryDialog({projectId})
   const path = ''
@@ -177,7 +177,11 @@ export default function ProjectOverview() {
             {runActionDialog}
             {northConfirmDialog}
           </Box>
-          <ProjectDetailsPanel project={project} canWrite={canWrite} />
+          <ProjectDetailsPanel
+            project={project}
+            canWrite={canWrite}
+            isMainAuthor={isMainAuthor}
+          />
         </Box>
       </PageContent>
     </>

@@ -19,6 +19,14 @@ vi.mock('../../../routes/projects/$projectId', () => ({
 
 vi.mock('../../../hooks/useAuth')
 
+const mockUserGroups = vi.hoisted(() => ({
+  current: [] as {group_id: string}[],
+}))
+
+vi.mock('../../../hooks/useUserGroups', () => ({
+  useUserGroups: () => ({userGroups: mockUserGroups.current}),
+}))
+
 vi.mock('@tanstack/react-query', async () => {
   const actual = await vi.importActual<typeof import('@tanstack/react-query')>(
     '@tanstack/react-query',
@@ -29,6 +37,10 @@ vi.mock('@tanstack/react-query', async () => {
       data: {
         upload_id: 'project-1',
         main_author: {user_id: 'author-user-id'},
+        coauthors: [{user_id: 'coauthor-user-id'}],
+        reviewers: [{user_id: 'reviewer-user-id'}],
+        writer_groups: ['coauthor-group'],
+        viewer_groups: ['coauthor-group', 'reviewer-group'],
       },
     }),
   }
@@ -59,7 +71,28 @@ function renderComponent() {
 describe('ProjectSettingsPage', () => {
   afterEach(() => {
     vi.restoreAllMocks()
+    mockUserGroups.current = []
   })
+
+  function mockUser(userId: string) {
+    vi.mocked(useAuth).mockReturnValue({
+      isLoading: false,
+      user: {profile: {sub: userId}},
+    } as ReturnType<typeof useAuth>)
+  }
+
+  function expectSettings() {
+    expect(screen.getByText('General')).toBeInTheDocument()
+    expect(screen.getByText('Collaborators')).toBeInTheDocument()
+    expect(screen.getByText('Visibility')).toBeInTheDocument()
+    expect(screen.getByTestId('settings-outlet')).toBeInTheDocument()
+    expect(screen.queryByText('Page not found')).not.toBeInTheDocument()
+  }
+
+  function expectNotFound() {
+    expect(screen.getByText('Page not found')).toBeInTheDocument()
+    expect(screen.queryByText('General')).not.toBeInTheDocument()
+  }
 
   it('renders nothing while authentication is loading', () => {
     vi.mocked(useAuth).mockReturnValue({
@@ -90,18 +123,36 @@ describe('ProjectSettingsPage', () => {
     expect(screen.queryByText('Page not found')).not.toBeInTheDocument()
   })
 
-  it('renders Page not found when user is not the author', () => {
-    vi.mocked(useAuth).mockReturnValue({
-      isLoading: false,
-      user: {
-        profile: {sub: 'different-user-id'},
-      },
-    } as ReturnType<typeof useAuth>)
-
+  it('renders settings for a coauthor', () => {
+    mockUser('coauthor-user-id')
     renderComponent()
+    expectSettings()
+  })
 
-    expect(screen.getByText('Page not found')).toBeInTheDocument()
-    expect(screen.queryByText('General')).not.toBeInTheDocument()
+  it('renders settings for a member of a coauthor group', () => {
+    mockUser('group-member-id')
+    mockUserGroups.current = [{group_id: 'coauthor-group'}]
+    renderComponent()
+    expectSettings()
+  })
+
+  it('renders Page not found for a reviewer', () => {
+    mockUser('reviewer-user-id')
+    renderComponent()
+    expectNotFound()
+  })
+
+  it('renders Page not found for a member of a reviewer group', () => {
+    mockUser('group-member-id')
+    mockUserGroups.current = [{group_id: 'reviewer-group'}]
+    renderComponent()
+    expectNotFound()
+  })
+
+  it('renders Page not found when user has no role in the project', () => {
+    mockUser('different-user-id')
+    renderComponent()
+    expectNotFound()
   })
 
   it('renders Page not found when user is unauthenticated after loading', () => {

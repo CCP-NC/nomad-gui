@@ -20,9 +20,13 @@ import {useSnackbar} from '../snackbar/useSnackbar'
 
 export type AssignProjectDoiButtonProps = {
   project: ProjectResponse
+  disabled?: boolean
 }
 
-const AssignProjectDoiButton = ({project}: AssignProjectDoiButtonProps) => {
+const AssignProjectDoiButton = ({
+  project,
+  disabled,
+}: AssignProjectDoiButtonProps) => {
   const [isOpen, setIsOpen] = useState(false)
 
   const projectId = project.upload_id! // should not be optional
@@ -106,7 +110,7 @@ const AssignProjectDoiButton = ({project}: AssignProjectDoiButtonProps) => {
 
       <Button
         variant='outlined'
-        disabled={project.doi?.id || !project.published}
+        disabled={disabled || !!project.doi?.id || !project.published}
         onClick={handleOpen}
         startIcon={<AssignDoiIcon />}
       >

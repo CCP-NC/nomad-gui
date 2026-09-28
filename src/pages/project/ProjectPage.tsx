@@ -30,7 +30,6 @@ import {useSnackbar} from '../../components/snackbar/useSnackbar'
 import useRecent from '../../components/userStorage/useUserStorageRecent'
 import Value from '../../components/values/containers/Value'
 import Text from '../../components/values/primitives/Text'
-import useAuth from '../../hooks/useAuth'
 import {usePermissions} from '../../hooks/usePermissions'
 import {UploadResponse} from '../../models/graphResponseModels'
 import {Route as projectRoute} from '../../routes/projects/$projectId'
@@ -59,7 +58,6 @@ export default function ProjectPage() {
     },
   })
 
-  const {user} = useAuth()
   const snackbar = useSnackbar()
   const permissions = usePermissions(data)
   const {
@@ -74,10 +72,8 @@ export default function ProjectPage() {
     n_entries,
     processing_successful,
     processing_failed,
-    main_author,
   } = data
-  const isOwner =
-    !!user?.profile?.sub && user.profile.sub === data.main_author?.user_id
+  const isOwner = permissions.isMainAuthor
   const {data: incomingTransferState} = useQuery({
     ...getOwnershipTransferStateOptions(api!, 'upload', projectId, 'incoming'),
     enabled: Boolean(api) && !isOwner,
@@ -385,7 +381,7 @@ export default function ProjectPage() {
           icon={<DescriptionOutlinedIcon />}
         />
         <PageTab href={entriesPath} label='Entries' icon={<AppIcon />} />
-        {user?.profile?.sub == main_author?.user_id && (
+        {(permissions.isMainAuthor || permissions.isCoauthor) && (
           <PageTab
             href={settingsPath}
             label='Settings'

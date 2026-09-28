@@ -27,6 +27,13 @@ const mockApi = vi.hoisted(() => ({
 
 vi.mock('../../api/useApi', () => ({default: () => mockApi}))
 
+const mockConfig = vi.hoisted(() => ({datacite: {enabled: true}}))
+
+vi.mock('../../config', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../config')>()
+  return {default: {...actual.default, ...mockConfig}}
+})
+
 vi.mock('@tanstack/react-router', () => {
   const React = require('react')
   return {
@@ -69,7 +76,11 @@ function mockScrollHeight(scrollHeight: number) {
     .mockReturnValue(scrollHeight)
 }
 
-function renderPanel(project: UploadResponse, canWrite = false) {
+function renderPanel(
+  project: UploadResponse,
+  canWrite = false,
+  isMainAuthor = false,
+) {
   const queryClient = new QueryClient({
     defaultOptions: {queries: {retry: false}},
   })
@@ -77,7 +88,11 @@ function renderPanel(project: UploadResponse, canWrite = false) {
     <ThemeProvider theme={createTheme(lightTheme)}>
       <QueryClientProvider client={queryClient}>
         <SnackbarProvider>
-          <ProjectDetailsPanel project={project} canWrite={canWrite} />
+          <ProjectDetailsPanel
+            project={project}
+            canWrite={canWrite}
+            isMainAuthor={isMainAuthor}
+          />
           <SnackBar />
         </SnackbarProvider>
       </QueryClientProvider>
@@ -92,15 +107,19 @@ describe('ProjectDetailsPanel', () => {
   })
 
   it('shows grouped collaborators and project statistics', async () => {
-    renderPanel({
-      upload_id: 'project-1',
-      coauthors: [{user_id: 'user-1', name: 'Co-author'}],
-      reviewers: [{user_id: 'user-2', name: 'Reviewer'}],
-      coauthor_groups: ['group-1'],
-      n_entries: 4,
-      license: 'CC BY 4.0',
-      published: false,
-    })
+    renderPanel(
+      {
+        upload_id: 'project-1',
+        coauthors: [{user_id: 'user-1', name: 'Co-author'}],
+        reviewers: [{user_id: 'user-2', name: 'Reviewer'}],
+        coauthor_groups: ['group-1'],
+        n_entries: 4,
+        license: 'CC BY 4.0',
+        published: false,
+      },
+      false,
+      true,
+    )
 
     expect(await screen.findByText('Co-author')).toBeInTheDocument()
     expect(screen.getByText('Reviewer')).toBeInTheDocument()
@@ -115,6 +134,29 @@ describe('ProjectDetailsPanel', () => {
       'href',
       'https://creativecommons.org/licenses/by/4.0/',
     )
+  })
+
+  it('hides the DOI settings link from users who cannot assign a DOI', async () => {
+    renderPanel({upload_id: 'project-1', published: false}, true, false)
+
+    expect(await screen.findByText('Publication')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('link', {name: 'go to Settings'}),
+    ).not.toBeInTheDocument()
+  })
+
+  it('hides the DOI settings link when DataCite is disabled', async () => {
+    mockConfig.datacite.enabled = false
+    try {
+      renderPanel({upload_id: 'project-1', published: false}, true, true)
+
+      expect(await screen.findByText('Publication')).toBeInTheDocument()
+      expect(
+        screen.queryByRole('link', {name: 'go to Settings'}),
+      ).not.toBeInTheDocument()
+    } finally {
+      mockConfig.datacite.enabled = true
+    }
   })
 
   it('shows a snackbar when saving the description fails', async () => {

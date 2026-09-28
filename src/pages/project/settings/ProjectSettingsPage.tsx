@@ -8,6 +8,7 @@ import ErrorMessage from '../../../components/app/ErrorMessage'
 import {PageContent} from '../../../components/page/PageContent'
 import PageTree, {PageTreeItem} from '../../../components/page/PageTree'
 import useAuth from '../../../hooks/useAuth'
+import {usePermissions} from '../../../hooks/usePermissions'
 import {Route as projectRoute} from '../../../routes/projects/$projectId'
 import {ProjectSettingsUnsavedChangesProvider} from './ProjectSettingsUnsavedChanges'
 
@@ -15,9 +16,9 @@ export default function ProjectSettingsPage() {
   const api = useApi()
   const {projectId} = projectRoute.useParams()
   const {data} = useSuspenseQuery(getProjectOptions(api!, projectId))
-  const {user, isLoading: isAuthLoading} = useAuth()
+  const {isLoading: isAuthLoading} = useAuth()
+  const {isMainAuthor, isCoauthor} = usePermissions(data)
 
-  const {main_author} = data
   const basePath = `/projects/${projectId}/settings`
   const accessPath = `${basePath}/collaborators`
   const visibilityPath = `${basePath}/visibility`
@@ -26,11 +27,9 @@ export default function ProjectSettingsPage() {
     return null
   }
 
-  if (
-    !user?.profile?.sub ||
-    !main_author?.user_id ||
-    user?.profile?.sub != main_author?.user_id
-  ) {
+  // Settings are for writers: the main author and coauthors. Actions only the
+  // main author may take are disabled within the subpages.
+  if (!isMainAuthor && !isCoauthor) {
     return <ErrorMessage error={new Error('Page not found')} />
   }
 
