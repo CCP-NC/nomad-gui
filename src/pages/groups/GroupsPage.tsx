@@ -35,7 +35,7 @@ export default function GroupsPage() {
       />
       <PageContent>
         <PageActions
-          icon={<GroupIcon color='primary' />}
+          icon={<GroupIcon />}
           title='All Groups'
           xs={{
             right: <CreateGroup />,

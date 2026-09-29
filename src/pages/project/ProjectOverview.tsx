@@ -67,7 +67,7 @@ export default function ProjectOverview() {
         >
           <Box sx={{flex: 1, minWidth: 0, width: '100%'}}>
             <PageActions
-              icon={<FileIcon color='primary' />}
+              icon={<FileIcon />}
               title='All Files'
               xs={{
                 right: (

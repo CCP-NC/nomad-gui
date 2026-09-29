@@ -102,7 +102,7 @@ function NorthPage() {
         </Grid>
 
         <PageActions
-          icon={<NORTHIcon color='primary' />}
+          icon={<NORTHIcon />}
           title='All Tools'
           xs={{
             fullWidth: (

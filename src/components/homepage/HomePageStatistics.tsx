@@ -21,10 +21,7 @@ export function HomePageStatistics({
 }) {
   return (
     <>
-      <PageActions
-        icon={<StatisticsIcon color='primary' />}
-        title='Deployment Statistics'
-      />
+      <PageActions icon={<StatisticsIcon />} title='Deployment Statistics' />
       <Card>
         {isLoading ? (
           <Skeleton variant='rounded' height={100} />

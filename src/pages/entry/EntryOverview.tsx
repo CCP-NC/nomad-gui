@@ -255,7 +255,7 @@ export default function EntryOverview() {
       <PageContent>
         <PageActions
           sx={{minHeight: 48}}
-          icon={<FileIcon color='primary' />}
+          icon={<FileIcon />}
           title='Entry overview'
           xs={{
             right: (

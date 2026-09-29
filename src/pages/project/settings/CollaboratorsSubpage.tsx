@@ -120,7 +120,7 @@ export default function CollaboratorsSubpage() {
   return (
     <>
       <PageActions
-        icon={<GroupIcon color='primary' />}
+        icon={<GroupIcon />}
         title='Collaborators'
         xs={{
           right: (

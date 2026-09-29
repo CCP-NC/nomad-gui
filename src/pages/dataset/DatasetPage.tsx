@@ -51,6 +51,7 @@ export default function DatasetPage() {
             headerBoxSx={{mb: 0}}
             header={
               <PageHeader
+                disableDivider
                 outerBoxSx={{background: 'transparent', borderBottom: 0}}
                 pageContainerSx={{px: 0}}
                 title={<PageHeaderValueTitle value={dataset.dataset_name} />}

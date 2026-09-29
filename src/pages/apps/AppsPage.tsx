@@ -105,7 +105,7 @@ function AppsPage() {
         )}
 
         <PageActions
-          icon={<AppIcon color='primary' />}
+          icon={<AppIcon />}
           title='All Apps'
           xs={{
             fullWidth: (

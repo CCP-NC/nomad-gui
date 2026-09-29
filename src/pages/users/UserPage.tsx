@@ -36,10 +36,7 @@ export default function UserPage() {
         actions={settingsLink}
       />
       <PageContent>
-        <PageActions
-          icon={<ProfileIcon color='primary' />}
-          title='User Profile'
-        />
+        <PageActions icon={<ProfileIcon />} title='User Profile' />
         <UserCard user={data} />
       </PageContent>
     </Page>

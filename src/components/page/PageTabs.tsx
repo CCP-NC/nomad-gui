@@ -84,8 +84,6 @@ export default function PageTabs({
       sx={{
         display: 'flex',
         width: '100%',
-        // borderBottom: 1,
-        // borderColor: 'divider',
       }}
     >
       <PageContainer>
@@ -95,6 +93,12 @@ export default function PageTabs({
           scrollButtons='auto'
           role='navigation'
           {...tabsProps}
+          // Border on Tabs (not the outer Box) so it stops at the content edges;
+          // the line above comes from PageHeader
+          sx={[
+            {borderBottom: 1, borderColor: 'divider'},
+            ...(Array.isArray(tabsProps.sx) ? tabsProps.sx : [tabsProps.sx]),
+          ]}
         >
           {children}
         </Tabs>

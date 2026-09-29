@@ -43,7 +43,6 @@ function ActionInstancePage() {
       <PageHeader
         title={<PageHeaderValueTitle value={data?.action_id ?? instanceId} />}
         subtitle={data?.action_instance_id}
-        sx={{marginTop: 1.5, marginBottom: 1.5}}
         actions={
           data ? (
             <ActionInstanceControls

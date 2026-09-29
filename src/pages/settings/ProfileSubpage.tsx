@@ -27,7 +27,7 @@ export default function ProfileSubpage() {
   return (
     <>
       <PageActions
-        icon={<ProfileIcon color='primary' />}
+        icon={<ProfileIcon />}
         title='User Profile'
         xs={{right: profileEditLink}}
       />

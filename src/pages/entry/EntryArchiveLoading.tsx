@@ -10,7 +10,7 @@ export default function EntryArchiveLoading() {
     <PageContent>
       <PageActions
         sx={{minHeight: 48}}
-        icon={<ArchiveIcon color='primary' />}
+        icon={<ArchiveIcon />}
         title='Entry Archive'
       />
       <Card sx={{width: '100%'}}>

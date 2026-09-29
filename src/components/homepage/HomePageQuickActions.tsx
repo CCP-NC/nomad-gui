@@ -15,7 +15,7 @@ export function HomePageQuickActions() {
   return (
     <Box sx={{mb: 2}}>
       <PageActions
-        icon={<RocketLaunchIcon color='primary' />}
+        icon={<RocketLaunchIcon />}
         title='Quick Actions'
         xs={{
           right: (

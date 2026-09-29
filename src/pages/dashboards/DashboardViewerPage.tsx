@@ -43,7 +43,7 @@ export default function DashboardViewerPage() {
   }
 
   return (
-    <Page fullHeight>
+    <Page fullHeight sx={{pt: 2}}>
       <PageHeader
         title={
           <PageHeaderValueTitle value={dashboard.name ?? 'Dashboard Viewer'} />

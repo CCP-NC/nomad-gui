@@ -80,7 +80,7 @@ export default function ProjectsPage() {
           </Grid>
         </Grid>
         <PageActions
-          icon={<ProjectIcon color='primary' />}
+          icon={<ProjectIcon />}
           title='All Projects'
           xs={{
             right: (

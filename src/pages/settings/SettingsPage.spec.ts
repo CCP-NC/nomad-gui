@@ -48,7 +48,7 @@ async function testCreatePersonalAccessTokenForm(page: Page) {
   await expect(
     page.locator('label').filter({hasText: 'Expiration date'}).first(),
   ).toBeVisible()
-  await expect(page.getByLabel('Description')).toBeVisible()
+  await expect(page.getByLabel('Description', {exact: true})).toBeVisible()
   await expect(page.getByRole('heading', {name: 'Scopes'})).toBeVisible()
   await expect(page.getByRole('button', {name: 'Read only'})).toBeVisible()
   await expect(page.getByRole('button', {name: 'Unselect all'})).toBeVisible()

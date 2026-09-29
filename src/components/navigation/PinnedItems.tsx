@@ -112,7 +112,7 @@ export default function PinnedItems<T extends {id: string} = PinnedPage>({
   return (
     <ReorderableList
       title={`Pinned ${capitalize(itemLabel)}`}
-      icon={<PinIcon color='primary' fontSize='small' />}
+      icon={<PinIcon fontSize='small' />}
       emptyMessage={`No pinned ${itemLabel}`}
       reservedSlots={reservedSlots}
       isEmpty={items.length === 0}

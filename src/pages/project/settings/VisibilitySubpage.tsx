@@ -68,7 +68,7 @@ export default function VisibilitySubpage() {
   return (
     <>
       <PageActions
-        icon={<VisibleIcon color='primary' />}
+        icon={<VisibleIcon />}
         title='Visibility'
         xs={{
           right: (

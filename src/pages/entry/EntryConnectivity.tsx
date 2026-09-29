@@ -191,7 +191,7 @@ export default function EntryConnectivity() {
     <PageContent>
       <PageActions
         sx={{minHeight: 48}}
-        icon={<PolylineIcon color='primary' />}
+        icon={<PolylineIcon />}
         title='Entry connectivity'
       />
       {connectivityArchive && connectivityArchive.workflow2 ? (

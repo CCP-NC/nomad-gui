@@ -40,7 +40,7 @@ function ActionsPage() {
       />
       <PageContent>
         <PageActions
-          icon={<HistoryIcon color='primary' />}
+          icon={<HistoryIcon />}
           title='Action History'
           xs={{right: <ActionNewButton />}}
         />

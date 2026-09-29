@@ -1,4 +1,5 @@
 import '@fontsource/titillium-web/400.css'
+import '@fontsource/titillium-web/600.css'
 import '@fontsource/titillium-web/700.css'
 import {LocalizationProvider} from '@mui/x-date-pickers'
 import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFnsV3'

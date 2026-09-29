@@ -87,7 +87,7 @@ function DashboardsPage() {
         )}
 
         <PageActions
-          icon={<WebIcon color='primary' />}
+          icon={<WebIcon />}
           title='All dashboards'
           xs={{
             fullWidth: (

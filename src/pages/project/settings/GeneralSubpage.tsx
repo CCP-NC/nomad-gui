@@ -89,7 +89,7 @@ export default function ProjectInfoSubpage() {
   return (
     <>
       <PageActions
-        icon={<InfoIcon color='primary' />}
+        icon={<InfoIcon />}
         title='General'
         xs={{
           right: (
@@ -122,20 +122,20 @@ export default function ProjectInfoSubpage() {
         description={description}
       />
 
-      <PageActions title='Publish' icon={<PublishIcon color='primary' />} />
+      <PageActions title='Publish' icon={<PublishIcon />} />
       <PublishProjectCard project={data} isVisibleForAll={isVisibleForAll} />
 
       {config?.datacite?.enabled && (
         <>
           <PageActions
-            icon={<AssignDoiIcon color='primary' />}
+            icon={<AssignDoiIcon />}
             title='Digital Object Identifier (DOI)'
           />
           <ProjectDoi project={data} canAssign={isMainAuthor} />
         </>
       )}
 
-      <PageActions icon={<TransferIcon color='primary' />} title='Transfer' />
+      <PageActions icon={<TransferIcon />} title='Transfer' />
       <Card>
         <CardContent>
           <Typography variant='body1'>
@@ -165,7 +165,7 @@ export default function ProjectInfoSubpage() {
         </CardContent>
       </Card>
 
-      <PageActions icon={<DeleteIcon color='primary' />} title='Delete' />
+      <PageActions icon={<DeleteIcon />} title='Delete' />
       <DeleteProjectCard
         disabled={published || !isMainAuthor}
         note={

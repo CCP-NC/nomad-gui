@@ -136,7 +136,7 @@ export default function RecentItems({
   return (
     <ReorderableList
       title={`Recent ${capitalize(itemLabel)}`}
-      icon={<HistoryIcon color='primary' fontSize='small' />}
+      icon={<HistoryIcon fontSize='small' />}
       emptyMessage={`No recent ${itemLabel}`}
       reservedSlots={reservedSlots}
       isEmpty={items.length === 0}

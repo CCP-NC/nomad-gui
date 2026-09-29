@@ -141,7 +141,7 @@ function ProjectFilesInner() {
             </Box>
             <Box flex={1}>
               <PageActions
-                icon={<FileIcon color='primary' />}
+                icon={<FileIcon />}
                 sm={{
                   right: (
                     <>

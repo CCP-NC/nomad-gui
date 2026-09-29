@@ -352,7 +352,7 @@ export default function TokensSubpage() {
   return (
     <>
       <PageActions
-        icon={<TokenIcon color='primary' />}
+        icon={<TokenIcon />}
         title='Personal Access Tokens'
         xs={{
           right: (

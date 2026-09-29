@@ -172,10 +172,7 @@ export default function RunActionDialog({
                 <RecentActions onSelect={handleActionSelectById} />
               </Grid>
             </Grid>
-            <PageActions
-              icon={<ActionsIcon color='primary' />}
-              title='All Actions'
-            />
+            <PageActions icon={<ActionsIcon />} title='All Actions' />
             {selectableSchemas && (
               <ActionsList
                 schemas={selectableSchemas}

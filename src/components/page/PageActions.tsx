@@ -161,10 +161,12 @@ export function PageActions({
             flexDirection: 'row',
             alignItems: 'center',
             gap: 1,
+            // Icon (SvgIcon inherits by default) and title share this color
+            color: 'text.secondary',
           }}
         >
           {icon}
-          <Typography variant='h2'>
+          <Typography variant='h3' component='h2' sx={{fontWeight: 600}}>
             {title}
           </Typography>
           {titleAdornment}

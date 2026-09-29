@@ -76,7 +76,7 @@ function ApisPage() {
         )}
 
         <PageActions
-          icon={<ApiIcon color='primary' />}
+          icon={<ApiIcon />}
           title='All APIs'
           xs={{
             fullWidth: (

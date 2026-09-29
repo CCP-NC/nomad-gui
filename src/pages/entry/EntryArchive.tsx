@@ -150,7 +150,7 @@ function EntryArchiveInner() {
       <ErrorBoundary>
         <PageActions
           sx={{minHeight: 48}}
-          icon={<ArchiveIcon color='primary' />}
+          icon={<ArchiveIcon />}
           title='Entry Archive'
           xs={{
             right: (
