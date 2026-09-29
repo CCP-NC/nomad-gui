@@ -29,6 +29,12 @@ const mockMutateCreateNewFolder = vi.fn()
 const mockLocationAssign = vi.fn()
 const mockPrefetchEntry = vi.fn()
 const mockCancelEntryPrefetch = vi.fn()
+const mockRefreshBrowserAuth = vi.fn()
+const mockShowError = vi.fn()
+
+vi.mock('../../utils/authCookie', () => ({
+  refreshBrowserAuth: (...args: unknown[]) => mockRefreshBrowserAuth(...args),
+}))
 
 vi.mock('../../api/mutations', () => ({
   useFileUpload: () => ({mutateAsync: mockMutateFileUpload}),
@@ -108,7 +114,9 @@ vi.mock('../../components/table/RoutingTable', async () => {
           getSelectedRowModel: () => ({rows: [{original: firstRow}]}),
           resetRowSelection: vi.fn(),
         })
-        return React.Children.toArray(actions?.props.children) as React.ReactElement[]
+        return React.Children.toArray(
+          actions?.props.children,
+        ) as React.ReactElement[]
       }
       const clickToolbarDownload = () => {
         toolbarButtons()[0]?.props.onClick()
@@ -143,7 +151,7 @@ vi.mock('../../components/table/RoutingTable', async () => {
 
 vi.mock('../../components/snackbar/useSnackbar', () => ({
   useSnackbar: () => ({
-    showError: vi.fn(),
+    showError: mockShowError,
   }),
 }))
 
@@ -161,6 +169,7 @@ const defaultProps = {
 beforeEach(() => {
   vi.clearAllMocks()
   vi.stubGlobal('location', {assign: mockLocationAssign})
+  mockRefreshBrowserAuth.mockResolvedValue(true)
   mockMutateFileUpload.mockResolvedValue(undefined)
   mockMutateCreateNewFolder.mockResolvedValue(undefined)
 })
@@ -231,6 +240,12 @@ describe('ProjectFilesTable – download', () => {
   } as unknown as DirectoryResponse
 
   it('includes the raw segment in the context menu download URL', async () => {
+    let finishRefresh: () => void = () => {}
+    mockRefreshBrowserAuth.mockReturnValue(
+      new Promise<boolean>((resolve) => {
+        finishRefresh = () => resolve(true)
+      }),
+    )
     await renderWithRouter(
       <ProjectFilesTable
         {...defaultProps}
@@ -241,10 +256,35 @@ describe('ProjectFilesTable – download', () => {
 
     fireEvent.click(screen.getByRole('button', {name: 'context download'}))
 
-    expect(mockLocationAssign).toHaveBeenCalledWith(
-      `${ENV.API_URL}/uploads/test-project/raw/1tXToWt3Qbq2Xr5UYCscrw/mp-1883/CHG.gz?compress=false`,
-    )
+    expect(mockRefreshBrowserAuth).toHaveBeenCalledOnce()
+    expect(mockLocationAssign).not.toHaveBeenCalled()
+    finishRefresh()
+
+    await waitFor(() => {
+      expect(mockLocationAssign).toHaveBeenCalledWith(
+        `${ENV.API_URL}/uploads/test-project/raw/1tXToWt3Qbq2Xr5UYCscrw/mp-1883/CHG.gz?compress=false`,
+      )
+    })
   })
+
+  it.each(['context download', 'toolbar download'])(
+    'blocks %s and explains recovery when renewal fails',
+    async (buttonName) => {
+      mockRefreshBrowserAuth.mockResolvedValue(false)
+      await renderWithRouter(
+        <ProjectFilesTable {...defaultProps} data={data} />,
+      )
+
+      fireEvent.click(screen.getByRole('button', {name: buttonName}))
+
+      await waitFor(() => {
+        expect(mockShowError).toHaveBeenCalledWith(
+          'Could not renew your session. Check your connection and retry. If the problem persists, sign out and sign in again.',
+        )
+      })
+      expect(mockLocationAssign).not.toHaveBeenCalled()
+    },
+  )
 
   it('includes the raw segment in the toolbar download URL', async () => {
     await renderWithRouter(
@@ -257,9 +297,12 @@ describe('ProjectFilesTable – download', () => {
 
     fireEvent.click(screen.getByRole('button', {name: 'toolbar download'}))
 
-    expect(mockLocationAssign).toHaveBeenCalledWith(
-      `${ENV.API_URL}/uploads/test-project/raw/1tXToWt3Qbq2Xr5UYCscrw/mp-1883/CHG.gz?compress=false`,
-    )
+    await waitFor(() => {
+      expect(mockRefreshBrowserAuth).toHaveBeenCalledOnce()
+      expect(mockLocationAssign).toHaveBeenCalledWith(
+        `${ENV.API_URL}/uploads/test-project/raw/1tXToWt3Qbq2Xr5UYCscrw/mp-1883/CHG.gz?compress=false`,
+      )
+    })
   })
 })
 

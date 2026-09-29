@@ -39,9 +39,11 @@ import RoutingTable from '../../components/table/RoutingTable'
 import DropZone from '../../components/upload/DropZone'
 import UploadDialog from '../../components/upload/UploadDialog'
 import {isOverwriteConflictError} from '../../components/upload/uploadErrors'
+import useAuth from '../../hooks/useAuth'
 import useEntryServerLayoutPrefetch from '../../hooks/useEntryServerLayoutPrefetch'
 import {usePermissions} from '../../hooks/usePermissions'
 import {DirectoryResponse, FileResponse} from '../../models/graphResponseModels'
+import {refreshBrowserAuth} from '../../utils/authCookie'
 import {ENV} from '../../utils/env'
 import {getParentFolderPath} from '../../utils/filePaths'
 import {PermissionsData} from '../../utils/permissions'
@@ -101,6 +103,7 @@ export default function ProjectFilesTable({
   ...nomadTableProps
 }: ProjectFilesTableProps) {
   const navigate = useNavigate()
+  const auth = useAuth()
   const [resetRowSelectionFunction, setResetRowSelectionFunction] = useState<
     () => void
   >(() => {
@@ -133,6 +136,24 @@ export default function ProjectFilesTable({
   const {showError} = useSnackbar()
   const {mutateAsync: mutateFileUpload} = useFileUpload(projectId)
   const {mutateAsync: mutateCreateNewFolder} = useCreateNewFolder(projectId)
+  const navigateToDownload = useCallback(
+    async (url: string) => {
+      let ready = false
+      try {
+        ready = await refreshBrowserAuth(auth)
+      } catch {
+        // Unexpected renewal errors also prevent navigation.
+      }
+      if (!ready) {
+        showError(
+          'Could not renew your session. Check your connection and retry. If the problem persists, sign out and sign in again.',
+        )
+        return
+      }
+      window.location.assign(url)
+    },
+    [auth, showError],
+  )
 
   const createDirs = useCallback(
     (dirs: string[]) => {
@@ -250,9 +271,9 @@ export default function ProjectFilesTable({
       const rawFileUrl = getRawFileUrl(filePath)
 
       const downloadPath = `${ENV.API_URL}/uploads/${projectId}/${rawFileUrl}?compress=${shouldCompress}`
-      window.location.assign(downloadPath)
+      await navigateToDownload(downloadPath)
     },
-    [path, projectId],
+    [navigateToDownload, path, projectId],
   )
 
   const tableData = useMemo(() => {
@@ -456,7 +477,7 @@ export default function ProjectFilesTable({
         const rawFileUrl = getRawFileUrl(filePath)
 
         const downloadPath = `${ENV.API_URL}/uploads/${projectId}/${rawFileUrl}?compress=${shouldCompress}`
-        window.location.assign(downloadPath)
+        await navigateToDownload(downloadPath)
       }
       const handleDownload = async () => {
         const selectedRows = getSelectedRowModel().rows
@@ -494,7 +515,7 @@ export default function ProjectFilesTable({
         </>
       )
     },
-    [canWrite, path, projectId],
+    [canWrite, navigateToDownload, path, projectId],
   )
 
   const isDisabledRow = useCallback(
