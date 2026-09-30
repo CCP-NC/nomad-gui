@@ -1,8 +1,15 @@
+import types
+
 import pytest
+from nomad.metainfo import Package
 from pydantic import ValidationError
 
 import nomad_gui.apis as gui_apis
-from nomad_gui.apis import GUIAPIEntryPoint, build_metainfo_snapshot
+from nomad_gui.apis import (
+    GUIAPIEntryPoint,
+    build_metainfo_snapshot,
+    resolve_plugin_packages,
+)
 
 
 def test_public_base_path_defaults_to_api_mount():
@@ -101,3 +108,26 @@ def test_metainfo_snapshot_keeps_compact_categories():
         'pkg.EntryDataCategory@1',
     ]
     assert 'categories' not in snapshot['pkg.EntryDataCategory@1']
+
+
+
+def test_resolve_plugin_packages():
+    class_based = Package(name='plugin_a.schema_packages.schema')
+    custom_name = Package(name='detached_schema')
+    core = Package(name='nomad.datamodel.metainfo.basesections')
+    borrowed_prefix = Package(name='plugin_a.not_a_module')
+    packages = [class_based, custom_name, core, borrowed_prefix]
+
+    modules = {
+        'plugin_a.schema_packages.schema': types.ModuleType('schema'),
+        'nomad.datamodel.metainfo.basesections': types.ModuleType('basesections'),
+    }
+    schema_entry_points = [
+        types.SimpleNamespace(load=lambda: custom_name, plugin_package='plugin_b')
+    ]
+
+    owners = resolve_plugin_packages(
+        packages, ['plugin_a', 'plugin_b'], schema_entry_points, modules
+    )
+
+    assert owners == {class_based: 'plugin_a', custom_name: 'plugin_b'}

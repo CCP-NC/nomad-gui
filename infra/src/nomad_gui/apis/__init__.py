@@ -23,8 +23,11 @@ import re
 import hashlib
 import shutil
 import json
+import sys
 import tempfile
 import urllib.parse
+from collections.abc import Iterable, Mapping
+from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.responses import PlainTextResponse, FileResponse
@@ -35,7 +38,7 @@ from starlette.staticfiles import (
     StaticFiles as StarletteStaticFiles,
     NotModifiedResponse,
 )
-from nomad.config.models.plugins import APIEntryPoint
+from nomad.config.models.plugins import APIEntryPoint, SchemaPackageEntryPoint
 from nomad.config import config
 from pydantic import model_validator
 
@@ -253,6 +256,28 @@ def build_metainfo_snapshot(env: dict) -> dict:
     return definition_dict
 
 
+def resolve_plugin_packages(
+    packages: Iterable,
+    plugin_packages: Iterable[str],
+    schema_entry_points: Iterable,
+    modules: Mapping[str, Any],
+) -> dict:
+    """
+    Maps packages to their owning plugin package: the plugin whose schema entry
+    point returns it, else the top-level module of the module it is named after.
+    `Package.name` alone is not trusted, as it can be set freely.
+    """
+    owners = {}
+    for entry_point in schema_entry_points:
+        owners.setdefault(entry_point.load(), entry_point.plugin_package)
+    for package in packages:
+        if package not in owners and package.name in modules:
+            top_level = package.name.split('.', 1)[0]
+            if top_level in plugin_packages:
+                owners[package] = top_level
+    return owners
+
+
 def generate_metainfo():
     """
     Generates a metainfo.js file provides the user a static local snapshot of the most
@@ -263,7 +288,25 @@ def generate_metainfo():
     """
     from nomad.datamodel import all_metainfo_packages
 
-    env = all_metainfo_packages().m_to_dict(with_meta=True, stable_references=True)
+    environment = all_metainfo_packages()
+    env = environment.m_to_dict(with_meta=True, stable_references=True)
+
+    if config.plugins is not None:
+        schema_entry_points = [
+            entry_point
+            for entry_point in config.plugins.entry_points.filtered_values()
+            if isinstance(entry_point, SchemaPackageEntryPoint)
+        ]
+        owners = resolve_plugin_packages(
+            environment.packages,
+            config.plugins.plugin_packages,
+            schema_entry_points,
+            sys.modules,
+        )
+        for package, package_dict in zip(environment.packages, env['packages']):
+            if owner := owners.get(package):
+                package_dict['plugin_package'] = owner
+
     definition_dict = build_metainfo_snapshot(env)
     return f'window.nomadMetainfo = {json.dumps(definition_dict, sort_keys=True)};'
 

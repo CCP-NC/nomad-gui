@@ -16,7 +16,7 @@ import {
   SCHEMAS_BASE_PATH,
   type SchemaSearchOption,
   buildSearchIndex,
-  getPackagePrefixes,
+  getPluginNames,
 } from '../../utils/schemaBrowser'
 
 const filledInputSx = {
@@ -35,11 +35,8 @@ export default function SchemaBrowserSearch({
   const navigate = useNavigate()
   const [inputValue, setInputValue] = useState('')
 
-  const packagePrefixes = useMemo(() => getPackagePrefixes(globalMetainfo), [])
-  const sourceOptions = useMemo(
-    () => ['all', ...packagePrefixes],
-    [packagePrefixes],
-  )
+  const pluginNames = useMemo(() => getPluginNames(globalMetainfo), [])
+  const sourceOptions = useMemo(() => ['all', ...pluginNames], [pluginNames])
 
   const options = useMemo(
     () => buildSearchIndex(globalMetainfo, source),

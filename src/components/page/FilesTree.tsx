@@ -47,7 +47,7 @@ const TreeItemLabel = forwardRef<
 ) {
   'use no memo'
 
-  const {href, m_is, label, id, chip, emphasized} = item
+  const {href, m_is, label, id, chip, chipTooltip, emphasized} = item
   const {
     mode,
     selectedFile,
@@ -136,11 +136,13 @@ const TreeItemLabel = forwardRef<
         {label === '/' ? '/ (root)' : label}
       </Box>
       {chip && (
-        <Chip
-          label={chip}
-          size='small'
-          sx={{borderRadius: 1, color: 'text.secondary'}}
-        />
+        <Tooltip title={chipTooltip}>
+          <Chip
+            label={chip}
+            size='small'
+            sx={{borderRadius: 1, color: 'text.secondary'}}
+          />
+        </Tooltip>
       )}
       {mode === 'single-folder-select' &&
         (getParentFolderPath(path) === id ||

@@ -18,6 +18,7 @@ type FileTreeItem = {
   children?: FileTreeItem[]
   /** Optional badge shown after the label (e.g. schema "repeats"). */
   chip?: string
+  chipTooltip?: string
   /** Emphasize the label (e.g. package prefixes in the schema tree). */
   emphasized?: boolean
   /** True for schemas that can be used to create entries directly (inherit EntryData). */

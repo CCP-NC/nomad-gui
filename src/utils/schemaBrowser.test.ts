@@ -16,14 +16,18 @@ import {
   buildTreeChildren,
   getExpandedIdsForPath,
   getPackageNameFromSection,
-  getPackagePrefixStats,
-  getPackagePrefixes,
   getParentSchemaPath,
   getPathForDefinition,
+  getPluginForPackage,
+  getPluginNames,
+  getPluginSchemaSummary,
   getSchemaPathRoot,
+  getShortPackageLabels,
   getTreePage,
+  isPluginRoot,
   paginateTreeItems,
   resolveDefinitionPath,
+  resolveSchemaGroup,
   syncExpandedIdsForPath,
 } from './schemaBrowser'
 import {JSONObject} from './types'
@@ -104,7 +108,23 @@ describe('schemaBrowser', () => {
     },
   ]
 
+  const METHOD = 'runschema/runschema.method/Method'
+  const RUN = 'runschema/runschema.run/Run'
+
   const metainfo = new Metainfo({
+    // Package definitions from a plugin carry the plugin that owns them.
+    'runschema.method': {
+      m_def: 'nomad.metainfo.metainfo.Package',
+      name: 'runschema.method',
+      section_definitions: [],
+      plugin_package: 'runschema',
+    },
+    'runschema.run': {
+      m_def: 'nomad.metainfo.metainfo.Package',
+      name: 'runschema.run',
+      section_definitions: [],
+      plugin_package: 'runschema',
+    },
     'metainfo/runschema.method/section_definitions/Method': {
       m_def: sectionMDef,
       name: 'Method',
@@ -155,9 +175,172 @@ describe('schemaBrowser', () => {
     },
   })
 
-  it('extracts package names and prefixes', () => {
+  it('extracts package names and plugins', () => {
     expect(getPackageNameFromSection(method)).toBe('runschema.method')
-    expect(getPackagePrefixes(metainfo)).toEqual(['nomad', 'runschema'])
+    expect(getPluginNames(metainfo)).toEqual(['nomad', 'runschema'])
+  })
+
+  it('groups packages by their plugin, falling back to the package prefix', () => {
+    const pluginMetainfo = new Metainfo({
+      'simulations.schema_packages.atoms': {
+        m_def: 'nomad.metainfo.metainfo.Package',
+        name: 'simulations.schema_packages.atoms',
+        section_definitions: [],
+        plugin_package: 'nomad_simulations',
+      },
+      'metainfo/simulations.schema_packages.atoms/section_definitions/AtomsState':
+        {
+          m_def: sectionMDef,
+          name: 'AtomsState',
+          base_sections: [],
+          quantities: [],
+          sub_sections: [],
+        },
+      'metainfo/nomad.datamodel.data/section_definitions/EntryData': {
+        m_def: sectionMDef,
+        name: 'EntryData',
+        base_sections: [],
+        quantities: [],
+        sub_sections: [],
+      },
+      'metainfo/nomad.datamodel.results/section_definitions/Results': {
+        m_def: sectionMDef,
+        name: 'Results',
+        base_sections: [],
+        quantities: [],
+        sub_sections: [],
+      },
+    })
+
+    expect(
+      getPluginForPackage('simulations.schema_packages.atoms', pluginMetainfo),
+    ).toBe('nomad_simulations')
+    // Built-in packages have no plugin and share a single `nomad` root.
+    expect(getPluginForPackage('nomad.datamodel.data', pluginMetainfo)).toBe(
+      'nomad',
+    )
+    expect(buildRootTreeItems(pluginMetainfo).map((r) => r.id)).toEqual([
+      'nomad',
+      'nomad_simulations',
+    ])
+    expect(buildTreeChildren('nomad', pluginMetainfo).map((p) => p.id)).toEqual(
+      ['nomad/nomad.datamodel.data', 'nomad/nomad.datamodel.results'],
+    )
+    expect(
+      buildTreeChildren(
+        'nomad_simulations/simulations.schema_packages.atoms',
+        pluginMetainfo,
+      ).map((s) => s.id),
+    ).toEqual([
+      'nomad_simulations/simulations.schema_packages.atoms/AtomsState',
+    ])
+    expect(
+      resolveDefinitionPath(
+        'nomad_simulations/simulations.schema_packages.atoms/AtomsState',
+        pluginMetainfo,
+      )?.definition.name,
+    ).toBe('AtomsState')
+  })
+
+  describe('plugin schema summary', () => {
+    const rawQuantity = (name: string) => ({
+      m_def: quantityMDef,
+      name,
+      type: {type_kind: 'python', type_data: 'str'},
+      shape: [],
+    })
+
+    const pluginMetainfo = new Metainfo({
+      'sim.atoms': {
+        m_def: 'nomad.metainfo.metainfo.Package',
+        name: 'sim.atoms',
+        section_definitions: [],
+        plugin_package: 'sim',
+      },
+      'sim.model': {
+        m_def: 'nomad.metainfo.metainfo.Package',
+        name: 'sim.model',
+        section_definitions: [],
+        plugin_package: 'sim',
+      },
+      'metainfo/nomad.datamodel/section_definitions/EntryData': {
+        m_def: sectionMDef,
+        name: 'EntryData',
+        base_sections: [],
+        quantities: [],
+        sub_sections: [],
+      },
+      'metainfo/nomad.datamodel/section_definitions/ArchiveSection': {
+        m_def: sectionMDef,
+        name: 'ArchiveSection',
+        base_sections: [],
+        quantities: [],
+        sub_sections: [],
+      },
+      'metainfo/sim.atoms/section_definitions/Atoms': {
+        m_def: sectionMDef,
+        name: 'Atoms',
+        base_sections: [
+          'metainfo/nomad.datamodel/section_definitions/ArchiveSection',
+        ],
+        quantities: [rawQuantity('positions'), rawQuantity('labels')],
+        sub_sections: [],
+      },
+      'metainfo/sim.model/section_definitions/Simulation': {
+        m_def: sectionMDef,
+        name: 'Simulation',
+        base_sections: [
+          'metainfo/nomad.datamodel/section_definitions/EntryData',
+        ],
+        quantities: [rawQuantity('program')],
+        sub_sections: [
+          {
+            m_def: subSectionMDef,
+            name: 'atoms',
+            repeats: false,
+            sub_section: 'metainfo/sim.atoms/section_definitions/Atoms',
+          },
+        ],
+      },
+    })
+
+    it('tells installed plugins apart from package-prefix groups', () => {
+      expect(isPluginRoot('sim', pluginMetainfo)).toBe(true)
+      expect(isPluginRoot('nomad', pluginMetainfo)).toBe(false)
+      expect(isPluginRoot('missing', pluginMetainfo)).toBe(false)
+    })
+
+    it('summarizes packages, sections, and quantities', () => {
+      expect(getPluginSchemaSummary('sim', pluginMetainfo)).toEqual({
+        packageCount: 2,
+        sectionCount: 2,
+        quantityCount: 3,
+      })
+    })
+
+    it('returns an empty summary for an unknown plugin', () => {
+      expect(getPluginSchemaSummary('missing', pluginMetainfo)).toEqual({
+        packageCount: 0,
+        sectionCount: 0,
+        quantityCount: 0,
+      })
+    })
+  })
+
+  it('resolves plugin and package group paths', () => {
+    expect(resolveSchemaGroup('runschema', metainfo)).toEqual({
+      kind: 'plugin',
+      pluginName: 'runschema',
+    })
+    expect(resolveSchemaGroup('runschema/runschema.method', metainfo)).toEqual({
+      kind: 'package',
+      pluginName: 'runschema',
+      packageName: 'runschema.method',
+    })
+    expect(resolveSchemaGroup('missing', metainfo)).toBeNull()
+    expect(resolveSchemaGroup('nomad/runschema.method', metainfo)).toBeNull()
+    expect(resolveSchemaGroup(METHOD, metainfo)).toBeNull()
+    expect(resolveSchemaGroup(undefined, metainfo)).toBeNull()
   })
 
   it('builds a search index filtered by source', () => {
@@ -165,7 +348,7 @@ describe('schemaBrowser', () => {
     expect(all.some((o) => o.name === 'Method' && o.kind === 'SECTION')).toBe(
       true,
     )
-    expect(all.some((o) => o.path === 'runschema/Method')).toBe(true)
+    expect(all.some((o) => o.path === METHOD)).toBe(true)
     expect(all.some((o) => o.name === 'type' && o.kind === 'QUANTITY')).toBe(
       true,
     )
@@ -177,18 +360,26 @@ describe('schemaBrowser', () => {
     expect(filtered.some((o) => o.name === 'EntryData')).toBe(false)
   })
 
-  it('resolves section, subsection, and quantity paths by prefix', () => {
-    const section = resolveDefinitionPath('runschema/Method', metainfo)
+  it('resolves section, subsection, and quantity paths by plugin and package', () => {
+    const section = resolveDefinitionPath(METHOD, metainfo)
     expect(section?.definition.name).toBe('Method')
 
-    const sub = resolveDefinitionPath('runschema/Method/dft', metainfo)
+    const sub = resolveDefinitionPath(`${METHOD}/dft`, metainfo)
     expect(sub?.definition.name).toBe('dft')
 
-    const quantity = resolveDefinitionPath('runschema/Method/q/type', metainfo)
+    const quantity = resolveDefinitionPath(`${METHOD}/q/type`, metainfo)
     expect(quantity?.definition.name).toBe('type')
+
+    // Sections only resolve within their own package.
+    expect(
+      resolveDefinitionPath('runschema/runschema.run/Method', metainfo),
+    ).toBeNull()
+    expect(
+      resolveDefinitionPath('runschema/runschema.method', metainfo),
+    ).toBeNull()
   })
 
-  it('builds tree roots as package prefixes with sections underneath', () => {
+  it('builds tree roots as plugins with packages and sections underneath', () => {
     const roots = buildRootTreeItems(metainfo)
     expect(roots.map((r) => r.id)).toEqual(['nomad', 'runschema'])
     expect(roots.every((r) => r.emphasized)).toBe(true)
@@ -196,25 +387,50 @@ describe('schemaBrowser', () => {
     const runschemaOnly = buildRootTreeItems(metainfo, 'runschema')
     expect(runschemaOnly.map((r) => r.id)).toEqual(['runschema'])
 
-    const sections = buildTreeChildren('runschema', metainfo)
-    expect(sections.map((s) => s.label).sort()).toEqual([
-      'DFT',
-      'Method',
-      'Run',
+    const packages = buildTreeChildren('runschema', metainfo)
+    expect(packages.map((p) => [p.id, p.label])).toEqual([
+      ['runschema/runschema.method', 'method'],
+      ['runschema/runschema.run', 'run'],
+    ])
+    expect(packages.map((p) => [p.chip, p.chipTooltip])).toEqual([
+      ['package', 'runschema.method'],
+      ['package', 'runschema.run'],
     ])
 
-    const children = buildTreeChildren('runschema/Method', metainfo)
+    const sections = buildTreeChildren('runschema/runschema.method', metainfo)
+    expect(sections.map((s) => s.label)).toEqual(['DFT', 'Method'])
+
+    const children = buildTreeChildren(METHOD, metainfo)
     expect(children).toEqual([
       expect.objectContaining({
-        id: 'runschema/Method/dft',
+        id: `${METHOD}/dft`,
         label: 'dft',
       }),
       expect.objectContaining({
-        id: 'runschema/Method/gw',
+        id: `${METHOD}/gw`,
         label: 'gw',
         chip: 'repeats',
       }),
     ])
+  })
+
+  it('shortens package names to their shortest unique ending', () => {
+    const labels = getShortPackageLabels([
+      'pynxtools.nomad.schema',
+      'pynxtools.nomad.schema_packages.dataconverter',
+      'eln.schema_packages.elabftw.schema',
+      'eln.schema_packages.openbis.schema',
+      'schema',
+      'bigpkg',
+    ])
+    expect(Object.fromEntries(labels)).toEqual({
+      'pynxtools.nomad.schema': 'nomad.schema',
+      'pynxtools.nomad.schema_packages.dataconverter': 'dataconverter',
+      'eln.schema_packages.elabftw.schema': 'elabftw.schema',
+      'eln.schema_packages.openbis.schema': 'openbis.schema',
+      schema: 'schema',
+      bigpkg: 'bigpkg',
+    })
   })
 
   it('marks tree items without subsections as empty', () => {
@@ -225,63 +441,49 @@ describe('schemaBrowser', () => {
     expect(nomadRoot).toEqual(expect.objectContaining({m_is: 'Directory'}))
     expect(nomadRoot).not.toHaveProperty('isEmpty')
 
-    const sections = buildTreeChildren('runschema', metainfo)
-    const methodSection = sections.find((s) => s.id === 'runschema/Method')
+    const packages = buildTreeChildren('runschema', metainfo)
+    expect(packages.every((p) => !('isEmpty' in p))).toBe(true)
+
+    const methodSections = buildTreeChildren(
+      'runschema/runschema.method',
+      metainfo,
+    )
+    const methodSection = methodSections.find((s) => s.id === METHOD)
     expect(methodSection).toEqual(expect.objectContaining({m_is: 'Directory'}))
     expect(methodSection).not.toHaveProperty('isEmpty')
-    expect(sections.find((s) => s.id === 'runschema/Run')).toEqual(
-      expect.objectContaining({m_is: 'Directory', isEmpty: true}),
-    )
-
-    const methodChildren = buildTreeChildren('runschema/Method', metainfo)
-    expect(methodChildren.find((s) => s.id === 'runschema/Method/dft')).toEqual(
-      expect.objectContaining({m_is: 'Directory', isEmpty: true}),
-    )
-
-    // A prefix filtered down to zero matching sections (e.g. an unmatched
-    // source query) is itself empty, not just its sections.
-    const emptyRoots = buildRootTreeItems(metainfo, 'nomad.other')
-    expect(emptyRoots).toEqual([
-      expect.objectContaining({id: 'nomad', m_is: 'Directory', isEmpty: true}),
-    ])
-  })
-
-  it('computes stats for a package prefix across its real packages', () => {
-    // 'runschema' groups two real packages (runschema.method, runschema.run)
-    // and three distinct sections (Method, DFT, Run) with 3 quantities total.
-    expect(getPackagePrefixStats('runschema', metainfo)).toEqual({
-      subPackageCount: 2,
-      sectionCount: 3,
-      quantityCount: 3,
-    })
-
-    expect(getPackagePrefixStats('nomad', metainfo)).toEqual({
-      subPackageCount: 1,
-      sectionCount: 1,
-      quantityCount: 0,
-    })
-
-    expect(getPackagePrefixStats('missing', metainfo)).toEqual({
-      subPackageCount: 0,
-      sectionCount: 0,
-      quantityCount: 0,
-    })
-  })
-
-  it('builds href paths for definitions using prefixes', () => {
-    expect(getPathForDefinition(method, undefined, metainfo)).toBe(
-      'runschema/Method',
-    )
     expect(
-      getPathForDefinition(
-        method.sub_sections[0],
-        'runschema/Method',
-        metainfo,
+      buildTreeChildren('runschema/runschema.run', metainfo).find(
+        (s) => s.id === RUN,
       ),
-    ).toBe('runschema/Method/dft')
+    ).toEqual(expect.objectContaining({m_is: 'Directory', isEmpty: true}))
+
+    const methodChildren = buildTreeChildren(METHOD, metainfo)
+    expect(methodChildren.find((s) => s.id === `${METHOD}/dft`)).toEqual(
+      expect.objectContaining({m_is: 'Directory', isEmpty: true}),
+    )
+
+    expect(buildRootTreeItems(metainfo, 'nomad.other')).toEqual([])
+  })
+
+  it('filters tree roots by plugin or package source', () => {
     expect(
-      getPathForDefinition(method.quantities[0], 'runschema/Method', metainfo),
-    ).toBe('runschema/Method/q/type')
+      buildRootTreeItems(metainfo, 'runschema.run').map((r) => r.id),
+    ).toEqual(['runschema'])
+    expect(
+      buildTreeChildren('runschema', metainfo, 'runschema.run').map(
+        (p) => p.id,
+      ),
+    ).toEqual(['runschema/runschema.run'])
+  })
+
+  it('builds href paths for definitions using plugins and packages', () => {
+    expect(getPathForDefinition(method, undefined, metainfo)).toBe(METHOD)
+    expect(getPathForDefinition(method.sub_sections[0], METHOD, metainfo)).toBe(
+      `${METHOD}/dft`,
+    )
+    expect(getPathForDefinition(method.quantities[0], METHOD, metainfo)).toBe(
+      `${METHOD}/q/type`,
+    )
   })
 
   it('does not guess a path for a section with no indexed package', () => {
@@ -300,69 +502,68 @@ describe('schemaBrowser', () => {
   })
 
   it('walks up a schema path', () => {
-    expect(getParentSchemaPath('runschema/Method/dft')).toBe('runschema/Method')
-    expect(getParentSchemaPath('runschema/Method/q/type')).toBe(
-      'runschema/Method',
-    )
-    expect(getParentSchemaPath('runschema/Method/ss/dft')).toBe(
-      'runschema/Method',
-    )
-    expect(getParentSchemaPath('runschema/Method')).toBe('runschema')
+    expect(getParentSchemaPath(`${METHOD}/dft`)).toBe(METHOD)
+    expect(getParentSchemaPath(`${METHOD}/q/type`)).toBe(METHOD)
+    expect(getParentSchemaPath(`${METHOD}/ss/dft`)).toBe(METHOD)
+    expect(getParentSchemaPath(METHOD)).toBe('runschema/runschema.method')
+    expect(getParentSchemaPath('runschema/runschema.method')).toBe('runschema')
   })
 
-  it('has no parent above a package root', () => {
+  it('has no parent above a plugin root', () => {
     expect(getParentSchemaPath('runschema')).toBeNull()
     expect(getParentSchemaPath('')).toBeNull()
     expect(getParentSchemaPath(undefined)).toBeNull()
   })
 
   it('computes expanded ids for a deep path ending on a childless node', () => {
-    expect(getExpandedIdsForPath('runschema/Method/dft', metainfo)).toEqual([
+    expect(getExpandedIdsForPath(`${METHOD}/dft`, metainfo)).toEqual([
       'runschema',
-      'runschema/Method',
+      'runschema/runschema.method',
+      METHOD,
     ])
   })
 
   it('also expands the selected node itself when it has its own children', () => {
-    expect(getExpandedIdsForPath('runschema/Method', metainfo)).toEqual([
+    expect(getExpandedIdsForPath(METHOD, metainfo)).toEqual([
       'runschema',
-      'runschema/Method',
+      'runschema/runschema.method',
+      METHOD,
     ])
   })
 
   it('does not expand a leaf with no children of its own', () => {
-    expect(getExpandedIdsForPath('runschema/Run', metainfo)).toEqual([
+    expect(getExpandedIdsForPath(RUN, metainfo)).toEqual([
       'runschema',
+      'runschema/runschema.run',
     ])
   })
 
-  it('expands a package root that has sections when its overview is selected', () => {
+  it('expands plugin and package roots that have children when selected', () => {
     expect(getExpandedIdsForPath('runschema', metainfo)).toEqual(['runschema'])
+    expect(
+      getExpandedIdsForPath('runschema/runschema.method', metainfo),
+    ).toEqual(['runschema', 'runschema/runschema.method'])
   })
 
-  it('returns the package root for a schema path', () => {
-    expect(getSchemaPathRoot('runschema/Method/dft')).toBe('runschema')
+  it('returns the plugin root for a schema path', () => {
+    expect(getSchemaPathRoot(`${METHOD}/dft`)).toBe('runschema')
     expect(getSchemaPathRoot(undefined)).toBeUndefined()
   })
 
-  it('opens a package overview route instead of collapsing it', () => {
+  it('opens a plugin overview route instead of collapsing it', () => {
     expect(
       syncExpandedIdsForPath(
-        ['nomad', 'runschema', 'runschema/Method'],
+        ['nomad', 'runschema', METHOD],
         'runschema',
         metainfo,
       ),
-    ).toEqual(['nomad', 'runschema', 'runschema/Method'])
+    ).toEqual(['nomad', 'runschema', METHOD])
   })
 
   it('opens the selected section without closing other expanded branches', () => {
-    expect(
-      syncExpandedIdsForPath(
-        ['nomad', 'runschema/Method'],
-        'runschema/Method',
-        metainfo,
-      ),
-    ).toEqual(['nomad', 'runschema/Method', 'runschema'])
+    expect(syncExpandedIdsForPath(['nomad', METHOD], METHOD, metainfo)).toEqual(
+      ['nomad', METHOD, 'runschema', 'runschema/runschema.method'],
+    )
   })
 
   describe('getTreePage', () => {
@@ -492,7 +693,7 @@ describe('schemaBrowser', () => {
     })
 
     it('marks sections inheriting EntryData as instantiable', () => {
-      const items = buildTreeChildren('pkg', instantiableMetainfo)
+      const items = buildTreeChildren('pkg/pkg.schema', instantiableMetainfo)
       expect(items.find((i) => i.label === 'Sample')).toEqual(
         expect.objectContaining({instantiable: true}),
       )
@@ -502,21 +703,21 @@ describe('schemaBrowser', () => {
     })
 
     it('does not mark unrelated sections as instantiable', () => {
-      const items = buildTreeChildren('pkg', instantiableMetainfo)
+      const items = buildTreeChildren('pkg/pkg.schema', instantiableMetainfo)
       expect(items.find((i) => i.label === 'Analysis')).not.toHaveProperty(
         'instantiable',
       )
     })
 
     it('does not mark a schema-disabled EntryData subclass as instantiable', () => {
-      const items = buildTreeChildren('pkg', instantiableMetainfo)
+      const items = buildTreeChildren('pkg/pkg.schema', instantiableMetainfo)
       expect(items.find((i) => i.label === 'Disabled')).not.toHaveProperty(
         'instantiable',
       )
     })
 
     it('sorts instantiable sections before others, alphabetically within each group', () => {
-      const items = buildTreeChildren('pkg', instantiableMetainfo)
+      const items = buildTreeChildren('pkg/pkg.schema', instantiableMetainfo)
       expect(items.map((i) => i.label)).toEqual([
         'Sample',
         'Zebra',

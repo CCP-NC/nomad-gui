@@ -13,20 +13,40 @@ import {
 import {globalMetainfo} from '../../utils/metainfo'
 import {
   SCHEMAS_BASE_PATH,
+  type SchemaGroup,
   getHrefForDefinition,
-  getPackagePrefixes,
   getParentSchemaPath,
+  isPluginRoot,
   resolveDefinitionPath,
+  resolveSchemaGroup,
 } from '../../utils/schemaBrowser'
 import type {SchemaDefinition} from '../../utils/schemaDefinition'
 import SchemaBrowserSearch from './SchemaBrowserSearch'
-import SchemaPackagePanel from './SchemaPackagePanel'
+import SchemaGroupPanel from './SchemaGroupPanel'
+import SchemaPluginPanel from './SchemaPluginPanel'
 import {SchemaTree} from './SchemaTree'
+import {NOMAD_ROOT, nomadPanelProps} from './nomadPluginPackage'
 
 export type SchemaBrowserPageProps = {
-  /** Splat path under /schemas, e.g. `runschema/Method`. */
+  /** Splat path under /schemas, e.g. `runschema/runschema.method/Method`. */
   path?: string
   source?: string
+}
+
+function getSchemaGroupName(group: SchemaGroup) {
+  return group.kind === 'package' ? group.packageName : group.pluginName
+}
+
+function SchemaGroupContent({group}: {group: SchemaGroup}) {
+  if (group.kind === 'plugin') {
+    if (group.pluginName === NOMAD_ROOT) {
+      return <SchemaPluginPanel {...nomadPanelProps} />
+    }
+    if (isPluginRoot(group.pluginName, globalMetainfo)) {
+      return <SchemaPluginPanel pluginName={group.pluginName} />
+    }
+  }
+  return <SchemaGroupPanel group={group} />
 }
 
 export default function SchemaBrowserPage({
@@ -40,16 +60,14 @@ export default function SchemaBrowserPage({
     [path],
   )
 
-  // A single-segment path selects a package-prefix tree node (`runschema`,
-  // `nomad`, …), which groups several real backend packages and has no
-  // definition of its own to resolve.
-  const packagePrefix = useMemo(() => {
-    if (resolved || !path) return null
-    const segments = path.split('/').filter(Boolean)
-    if (segments.length !== 1) return null
-    const prefix = decodeURIComponent(segments[0])
-    return getPackagePrefixes(globalMetainfo).includes(prefix) ? prefix : null
-  }, [path, resolved])
+  const group = useMemo(
+    () => (resolved ? null : resolveSchemaGroup(path, globalMetainfo)),
+    [path, resolved],
+  )
+
+  const title = resolved
+    ? resolved.definition.name
+    : group && getSchemaGroupName(group)
 
   const handleSourceChange = useCallback(
     (nextSource: string) => {
@@ -70,7 +88,7 @@ export default function SchemaBrowserPage({
   )
 
   // Only a parent that is itself a definition is worth going back to; the
-  // package root above a top-level section has nothing to show.
+  // package above a top-level section has nothing to show.
   const parentPath = useMemo(() => {
     const parent = getParentSchemaPath(resolved?.path || path)
     if (!parent) return null
@@ -145,11 +163,11 @@ export default function SchemaBrowserPage({
               minWidth: 0,
               minHeight: 0,
               overflowY: 'auto',
-              bgcolor: resolved || packagePrefix ? 'background.paper' : undefined,
+              bgcolor: resolved || group ? 'background.paper' : undefined,
               p: 3,
             }}
           >
-            {(resolved || packagePrefix) && (
+            {title && (
               <Box sx={{display: 'flex', alignItems: 'center', gap: 1, mb: 2}}>
                 {parentPath && (
                   <Tooltip title='Go to parent definition'>
@@ -166,7 +184,7 @@ export default function SchemaBrowserPage({
                   variant='h3'
                   sx={{minWidth: 0, wordBreak: 'break-word'}}
                 >
-                  {resolved ? resolved.definition.name : packagePrefix}
+                  {title}
                 </Typography>
               </Box>
             )}
@@ -178,15 +196,16 @@ export default function SchemaBrowserPage({
                 density='comfortable'
                 showFallbackWarning={false}
               />
-            ) : packagePrefix ? (
-              <SchemaPackagePanel prefix={packagePrefix} source={source} />
+            ) : group ? (
+              <SchemaGroupContent group={group} />
             ) : path ? (
               <Typography color='text.secondary'>
                 No schema definition found for this path.
               </Typography>
             ) : (
               <Typography color='text.secondary'>
-                Select a package or section from the tree, or search above.
+                Select a plugin, package, or section from the tree, or search
+                above.
               </Typography>
             )}
           </Box>

@@ -1,3 +1,5 @@
+import {isPlainObject} from 'lodash-es'
+
 import type {PaginationType} from '../components/page/CustomPagination'
 import type {FileTreeItem} from '../components/page/FilesTreeContext'
 import {
@@ -15,6 +17,7 @@ import {
   isSectionDef,
   isSubSectionDef,
 } from './schemaDefinition'
+import type {JSONObject} from './types'
 
 export const SCHEMAS_BASE_PATH = '/schemas'
 
@@ -87,22 +90,26 @@ export function getPackagePrefix(packageName: string): string {
   return packageName.split('.')[0] || packageName
 }
 
-function matchesSource(packageName: string, source?: string): boolean {
-  if (!source || source === 'all') return true
-  return (
-    packageName === source ||
-    packageName.startsWith(`${source}.`) ||
-    getPackagePrefix(packageName) === source
-  )
-}
-
 type SectionPackageEntry = {
   section: Section
   packageName: string
+  /** Owning plugin, or the package prefix for packages without one. */
+  pluginName: string
+}
+
+function matchesSource(entry: SectionPackageEntry, source?: string): boolean {
+  if (!source || source === 'all') return true
+  const {packageName, pluginName} = entry
+  return (
+    pluginName === source ||
+    packageName === source ||
+    packageName.startsWith(`${source}.`)
+  )
 }
 
 type SchemaBrowserCache = {
   metainfoVersion: number
+  packagePlugins: Map<string, string> | undefined
   packagedSections: Map<string, SectionPackageEntry[]>
   rootItems: Map<string, FileTreeItem[]>
   treeChildren: Map<string, FileTreeItem[]>
@@ -115,6 +122,7 @@ function getSchemaBrowserCache(metainfo: Metainfo): SchemaBrowserCache {
   if (!cache || cache.metainfoVersion !== metainfo.cacheVersion) {
     cache = {
       metainfoVersion: metainfo.cacheVersion,
+      packagePlugins: undefined,
       packagedSections: new Map(),
       rootItems: new Map(),
       treeChildren: new Map(),
@@ -162,7 +170,45 @@ export function syncExpandedIdsForPath(
   metainfo: Metainfo = globalMetainfo,
   source?: string,
 ): string[] {
-  return mergeExpandedIds(expandedIds, getExpandedIdsForPath(path, metainfo, source))
+  return mergeExpandedIds(
+    expandedIds,
+    getExpandedIdsForPath(path, metainfo, source),
+  )
+}
+
+/**
+ * Package name → owning plugin, read from the `plugin_package` the backend
+ * attaches to every package definition that comes from a plugin.
+ */
+function getPackagePlugins(metainfo: Metainfo): Map<string, string> {
+  const cache = getSchemaBrowserCache(metainfo)
+  if (cache.packagePlugins) return cache.packagePlugins
+
+  const packagePlugins = new Map<string, string>()
+  for (const value of Object.values(metainfo.data as JSONObject)) {
+    if (!isPlainObject(value)) continue
+    const {name, plugin_package} = value as JSONObject
+    if (typeof name === 'string' && typeof plugin_package === 'string') {
+      packagePlugins.set(name, plugin_package)
+    }
+  }
+  cache.packagePlugins = packagePlugins
+  return packagePlugins
+}
+
+/**
+ * Plugin that owns a package. Packages without plugin information (the
+ * built-in `nomad.*` packages, or custom schemas) are grouped by their
+ * package prefix instead, so all `nomad.*` packages share a `nomad` root.
+ */
+export function getPluginForPackage(
+  packageName: string,
+  metainfo: Metainfo = globalMetainfo,
+): string {
+  return (
+    getPackagePlugins(metainfo).get(packageName) ??
+    getPackagePrefix(packageName)
+  )
 }
 
 function sourceCacheKey(source?: string): string {
@@ -182,25 +228,71 @@ function collectPackagedSections(
   for (const section of collectSections(metainfo)) {
     const packageName = getPackageNameFromSection(section)
     if (!packageName) continue
-    if (!matchesSource(packageName, source)) continue
-    entries.push({section, packageName})
+    const entry = {
+      section,
+      packageName,
+      pluginName: getPluginForPackage(packageName, metainfo),
+    }
+    if (!matchesSource(entry, source)) continue
+    entries.push(entry)
   }
   cache.packagedSections.set(cacheKey, entries)
   return entries
 }
 
-/** Distinct package prefixes for the source filter. */
-export function getPackagePrefixes(
-  metainfo: Metainfo = globalMetainfo,
-): string[] {
-  const prefixes = new Set<string>()
-  for (const {packageName} of collectPackagedSections(metainfo)) {
-    prefixes.add(getPackagePrefix(packageName))
+/** Distinct plugin names (tree roots) for the source filter. */
+export function getPluginNames(metainfo: Metainfo = globalMetainfo): string[] {
+  const plugins = new Set<string>()
+  for (const {pluginName} of collectPackagedSections(metainfo)) {
+    plugins.add(pluginName)
   }
-  return [...prefixes].sort((a, b) => a.localeCompare(b))
+  return [...plugins].sort((a, b) => a.localeCompare(b))
 }
 
-/** Distinct package names, optionally filtered by source prefix. */
+/**
+ * Whether a tree root is an installed plugin, as opposed to a group of
+ * packages without plugin information (e.g. the built-in `nomad.*` packages).
+ */
+export function isPluginRoot(
+  pluginName: string,
+  metainfo: Metainfo = globalMetainfo,
+): boolean {
+  for (const owner of getPackagePlugins(metainfo).values()) {
+    if (owner === pluginName) return true
+  }
+  return false
+}
+
+export type PluginSchemaSummary = {
+  packageCount: number
+  sectionCount: number
+  quantityCount: number
+}
+
+export function getPluginSchemaSummary(
+  pluginName: string,
+  metainfo: Metainfo = globalMetainfo,
+): PluginSchemaSummary {
+  const entries = collectPackagedSections(metainfo).filter(
+    (entry) => entry.pluginName === pluginName,
+  )
+
+  const packageNames = new Set<string>()
+  let quantityCount = 0
+
+  for (const {section, packageName} of entries) {
+    packageNames.add(packageName)
+    quantityCount += section.quantities?.length || 0
+  }
+
+  return {
+    packageCount: packageNames.size,
+    sectionCount: entries.length,
+    quantityCount,
+  }
+}
+
+/** Distinct package names, optionally filtered by source. */
 export function getPackageNames(
   metainfo: Metainfo = globalMetainfo,
   source?: string,
@@ -212,47 +304,34 @@ export function getPackageNames(
   return [...names].sort((a, b) => a.localeCompare(b))
 }
 
-export type PackagePrefixStats = {
-  /** Distinct real packages grouped under this prefix. */
-  subPackageCount: number
-  /** Distinct top-level sections shown as tree children for this prefix. */
-  sectionCount: number
-  quantityCount: number
-}
+export type SchemaGroup =
+  | {kind: 'plugin'; pluginName: string}
+  | {kind: 'package'; pluginName: string; packageName: string}
 
 /**
- * Client-side stats for a package-prefix tree node (`nomad`, `runschema`, …).
- * Sections are deduped by name to match what `buildTreeChildren` lists as
- * children for the same prefix.
+ * Plugin (`{plugin}`) or package (`{plugin}/{package}`) tree node a path
+ * points at; these group definitions and have none of their own to resolve.
  */
-export function getPackagePrefixStats(
-  prefix: string,
+export function resolveSchemaGroup(
+  path: string | undefined,
   metainfo: Metainfo = globalMetainfo,
-  source?: string,
-): PackagePrefixStats {
-  const packageNames = new Set<string>()
-  const sectionsByName = new Map<string, Section>()
-  for (const {section, packageName} of collectPackagedSections(
-    metainfo,
-    source,
-  )) {
-    if (getPackagePrefix(packageName) !== prefix) continue
-    packageNames.add(packageName)
-    if (!sectionsByName.has(section.name)) {
-      sectionsByName.set(section.name, section)
-    }
+): SchemaGroup | null {
+  if (!path) return null
+  const segments = decodeSegments(path)
+  if (segments.length === 0 || segments.length > 2) return null
+  const [pluginName, packageName] = segments
+  const entries = collectPackagedSections(metainfo)
+  if (packageName === undefined) {
+    return entries.some((entry) => entry.pluginName === pluginName)
+      ? {kind: 'plugin', pluginName}
+      : null
   }
-
-  let quantityCount = 0
-  for (const section of sectionsByName.values()) {
-    quantityCount += section.quantities?.length || 0
-  }
-
-  return {
-    subPackageCount: packageNames.size,
-    sectionCount: sectionsByName.size,
-    quantityCount,
-  }
+  return entries.some(
+    (entry) =>
+      entry.pluginName === pluginName && entry.packageName === packageName,
+  )
+    ? {kind: 'package', pluginName, packageName}
+    : null
 }
 
 function formatQuantityTypeLabel(quantity: Quantity): string | undefined {
@@ -272,9 +351,13 @@ function formatQuantityTypeLabel(quantity: Quantity): string | undefined {
   return `${base}${shapeSuffix}`
 }
 
-/** Browser path uses the package prefix: `runschema/Method`. */
-function sectionPath(prefix: string, sectionName: string): string {
-  return `${prefix}/${sectionName}`
+/** Browser path: `{plugin}/{package}/{Section}`, e.g. `runschema/runschema.method/Method`. */
+function sectionPath(entry: SectionPackageEntry): string {
+  return encodeSegments([
+    entry.pluginName,
+    entry.packageName,
+    entry.section.name,
+  ])
 }
 
 function encodeSegments(parts: string[]): string {
@@ -285,11 +368,6 @@ function decodeSegments(splat: string): string[] {
   return splat.split('/').filter(Boolean).map(decodeURIComponent)
 }
 
-function getPrefixForSection(section: Section): string | undefined {
-  const packageName = getPackageNameFromSection(section)
-  return packageName ? getPackagePrefix(packageName) : undefined
-}
-
 export function buildSearchIndex(
   metainfo: Metainfo = globalMetainfo,
   source?: string,
@@ -297,12 +375,9 @@ export function buildSearchIndex(
   const options: SchemaSearchOption[] = []
   const seen = new Set<string>()
 
-  for (const {section, packageName} of collectPackagedSections(
-    metainfo,
-    source,
-  )) {
-    const prefix = getPackagePrefix(packageName)
-    const path = sectionPath(prefix, section.name)
+  for (const entry of collectPackagedSections(metainfo, source)) {
+    const {section, packageName} = entry
+    const path = sectionPath(entry)
     const sectionKey = `section:${path}:${packageName}`
     if (!seen.has(`section:${path}`)) {
       seen.add(`section:${path}`)
@@ -350,27 +425,77 @@ function schemaHref(path: string, source?: string): string {
   return `${base}?source=${encodeURIComponent(source)}`
 }
 
-function prefixTreeItem(
-  prefix: string,
+function pluginTreeItem(
+  pluginName: string,
   source: string | undefined,
   hasChildren: boolean,
 ): FileTreeItem {
+  const path = encodeSegments([pluginName])
   return {
-    id: prefix,
-    label: prefix,
+    id: path,
+    label: pluginName,
     m_is: 'Directory',
-    href: schemaHref(prefix, source),
+    href: schemaHref(path, source),
     emphasized: true,
     ...(hasChildren ? {} : {isEmpty: true}),
   }
 }
 
-function sectionTreeItem(
-  prefix: string,
-  section: Section,
+/**
+ * Short tree labels for sibling package names: the fewest trailing dotted
+ * segments that still tell each name apart from the others, e.g.
+ * `pynxtools.nomad.schema_packages.dataconverter` becomes `dataconverter`.
+ */
+export function getShortPackageLabels(
+  packageNames: string[],
+): Map<string, string> {
+  const segmentsByName = new Map(
+    packageNames.map((name) => [name, name.split('.')]),
+  )
+  const suffix = (segments: string[], length: number) =>
+    segments.slice(-length).join('.')
+
+  const labels = new Map<string, string>()
+  segmentsByName.forEach((segments, name) => {
+    let length = 1
+    while (
+      length < segments.length &&
+      [...segmentsByName].some(
+        ([otherName, otherSegments]) =>
+          otherName !== name &&
+          suffix(otherSegments, length) === suffix(segments, length),
+      )
+    ) {
+      length += 1
+    }
+    labels.set(name, suffix(segments, length))
+  })
+  return labels
+}
+
+function packageTreeItem(
+  pluginName: string,
+  packageName: string,
+  label: string,
   source?: string,
 ): FileTreeItem {
-  const path = sectionPath(prefix, section.name)
+  const path = encodeSegments([pluginName, packageName])
+  return {
+    id: path,
+    label,
+    chip: 'package',
+    chipTooltip: packageName,
+    m_is: 'Directory',
+    href: schemaHref(path, source),
+  }
+}
+
+function sectionTreeItem(
+  entry: SectionPackageEntry,
+  source?: string,
+): FileTreeItem {
+  const {section} = entry
+  const path = sectionPath(entry)
   const hasChildren = (section.sub_sections?.length || 0) > 0
   return {
     id: path,
@@ -404,7 +529,8 @@ function subSectionTreeItem(
 }
 
 /**
- * Root tree: package prefixes (nomad, runschema, …), filtered by source.
+ * Root tree: plugins (plus a `nomad`-like root per group of packages without
+ * a plugin), filtered by source.
  */
 export function buildRootTreeItems(
   metainfo: Metainfo = globalMetainfo,
@@ -415,23 +541,23 @@ export function buildRootTreeItems(
   const cached = cache.rootItems.get(cacheKey)
   if (cached) return cached
 
-  const prefixes = getPackagePrefixes(metainfo).filter((prefix) => {
-    if (!source || source === 'all') return true
-    return prefix === source || getPackagePrefix(source) === prefix
-  })
-  const sourcedSections = collectPackagedSections(metainfo, source)
-  const items = prefixes.map((prefix) => {
-    const hasChildren = sourcedSections.some(
-      ({packageName}) => getPackagePrefix(packageName) === prefix,
+  const sourcedPlugins = new Set(
+    collectPackagedSections(metainfo, source).map((entry) => entry.pluginName),
+  )
+  const items = getPluginNames(metainfo)
+    .filter((pluginName) => {
+      if (!source || source === 'all') return true
+      return pluginName === source || sourcedPlugins.has(pluginName)
+    })
+    .map((pluginName) =>
+      pluginTreeItem(pluginName, source, sourcedPlugins.has(pluginName)),
     )
-    return prefixTreeItem(prefix, source, hasChildren)
-  })
   cache.rootItems.set(cacheKey, items)
   return items
 }
 
 /**
- * Children for a tree node id (prefix, section, or subsection path).
+ * Children for a tree node id (plugin, package, section, or subsection path).
  */
 export function buildTreeChildren(
   nodeId: string,
@@ -451,27 +577,46 @@ export function buildTreeChildren(
   }
 
   if (segments.length === 1) {
-    const prefix = segments[0]
-    const byName = new Map<string, Section>()
-    for (const {section, packageName} of collectPackagedSections(
-      metainfo,
-      source,
-    )) {
-      if (getPackagePrefix(packageName) !== prefix) continue
-      if (!byName.has(section.name)) {
-        byName.set(section.name, section)
+    const [pluginName] = segments
+    const packageNames = new Set<string>()
+    for (const entry of collectPackagedSections(metainfo, source)) {
+      if (entry.pluginName === pluginName) packageNames.add(entry.packageName)
+    }
+    const labels = getShortPackageLabels([...packageNames])
+    const items = [...packageNames]
+      .sort((a, b) => a.localeCompare(b))
+      .map((packageName) =>
+        packageTreeItem(
+          pluginName,
+          packageName,
+          labels.get(packageName) ?? packageName,
+          source,
+        ),
+      )
+    cache.treeChildren.set(cacheKey, items)
+    return items
+  }
+
+  if (segments.length === 2) {
+    const [pluginName, packageName] = segments
+    const byName = new Map<string, SectionPackageEntry>()
+    for (const entry of collectPackagedSections(metainfo, source)) {
+      if (entry.pluginName !== pluginName) continue
+      if (entry.packageName !== packageName) continue
+      if (!byName.has(entry.section.name)) {
+        byName.set(entry.section.name, entry)
       }
     }
     const items = [...byName.entries()]
-      .sort(([aName, aSection], [bName, bSection]) => {
-        const aInstantiable = isEntrySchemaSection(aSection)
-        const bInstantiable = isEntrySchemaSection(bSection)
+      .sort(([aName, a], [bName, b]) => {
+        const aInstantiable = isEntrySchemaSection(a.section)
+        const bInstantiable = isEntrySchemaSection(b.section)
         if (aInstantiable !== bInstantiable) {
           return aInstantiable ? -1 : 1
         }
         return aName.localeCompare(bName)
       })
-      .map(([, section]) => sectionTreeItem(prefix, section, source))
+      .map(([, entry]) => sectionTreeItem(entry, source))
     cache.treeChildren.set(cacheKey, items)
     return items
   }
@@ -502,16 +647,18 @@ export function buildTreeChildren(
   return items
 }
 
-function findSectionInPrefix(
-  prefix: string,
+function findSectionEntry(
+  pluginName: string,
+  packageName: string,
   sectionName: string,
   metainfo: Metainfo,
-): Section | undefined {
+): SectionPackageEntry | undefined {
   return collectPackagedSections(metainfo).find(
     (entry) =>
-      getPackagePrefix(entry.packageName) === prefix &&
+      entry.pluginName === pluginName &&
+      entry.packageName === packageName &&
       entry.section.name === sectionName,
-  )?.section
+  )
 }
 
 function ownerSectionOf(current: SchemaDefinition): Section | null {
@@ -526,10 +673,10 @@ function ownerSectionOf(current: SchemaDefinition): Section | null {
  * Resolve a schemas splat path to a definition.
  *
  * Paths:
- * - `{prefix}` → null (package overview)
- * - `{prefix}/{Section}`
- * - `{prefix}/{Section}/{sub}[/{sub}...]`
- * - `{prefix}/{Section}/.../q/{quantity}`
+ * - `{plugin}` / `{plugin}/{package}` → null (see `resolveSchemaGroup`)
+ * - `{plugin}/{package}/{Section}`
+ * - `{plugin}/{package}/{Section}/{sub}[/{sub}...]`
+ * - `{plugin}/{package}/{Section}/.../q/{quantity}`
  */
 export function resolveDefinitionPath(
   splat: string | undefined,
@@ -537,16 +684,15 @@ export function resolveDefinitionPath(
 ): ResolvedSchemaPath | null {
   if (!splat) return null
   const segments = decodeSegments(splat)
-  if (segments.length < 2) return null
+  if (segments.length < 3) return null
 
-  const prefix = segments[0]
-  const sectionName = segments[1]
-  const section = findSectionInPrefix(prefix, sectionName, metainfo)
-  if (!section) return null
+  const [pluginName, packageName, sectionName] = segments
+  const entry = findSectionEntry(pluginName, packageName, sectionName, metainfo)
+  if (!entry) return null
 
-  let path = sectionPath(prefix, sectionName)
-  let current: SchemaDefinition = section
-  let i = 2
+  let path = sectionPath(entry)
+  let current: SchemaDefinition = entry.section
+  let i = 3
 
   while (i < segments.length) {
     const segment = segments[i]
@@ -618,19 +764,21 @@ export function getPathForDefinition(
   metainfo: Metainfo = globalMetainfo,
 ): string | null {
   if (isSectionDef(def)) {
-    // A prefix guessed from `m_def`/qualified name is not always a real,
+    // A package guessed from `m_def`/qualified name is not always a real,
     // indexed package (e.g. `ArchiveSection` resolves to real data but has
     // no curated package/aliases), so it must be verified before use.
-    const prefix = getPrefixForSection(def)
-    if (prefix && findSectionInPrefix(prefix, def.name, metainfo)) {
-      return sectionPath(prefix, def.name)
-    }
-    const match = collectPackagedSections(metainfo).find(
-      (entry) =>
-        entry.section.m_def === def.m_def || entry.section.name === def.name,
-    )
-    if (!match) return null
-    return sectionPath(getPackagePrefix(match.packageName), match.section.name)
+    const entries = collectPackagedSections(metainfo)
+    const packageName = getPackageNameFromSection(def)
+    const match =
+      entries.find(
+        (entry) =>
+          entry.packageName === packageName && entry.section.name === def.name,
+      ) ??
+      entries.find(
+        (entry) =>
+          entry.section.m_def === def.m_def || entry.section.name === def.name,
+      )
+    return match ? sectionPath(match) : null
   }
 
   if (isSubSectionDef(def)) {
@@ -770,7 +918,14 @@ export function computeSchemaTreeNavigation(
   const resolved = path ? resolveDefinitionPath(path, metainfo) : null
   // Quantities aren't tree nodes; target their owning section instead.
   const resolvedNode = resolved?.path.replace(/\/q\/[^/]+$/, '')
-  const selectedNode = path ? (resolvedNode ?? getSchemaPathRoot(path) ?? '') : ''
+  const group = resolvedNode ? null : resolveSchemaGroup(path, metainfo)
+  const groupNode =
+    group?.kind === 'package'
+      ? encodeSegments([group.pluginName, group.packageName])
+      : group?.pluginName
+  const selectedNode = path
+    ? (resolvedNode ?? groupNode ?? getSchemaPathRoot(path) ?? '')
+    : ''
 
   const idsToExpand = getExpandedIdsForPath(path, metainfo, source)
 
@@ -794,7 +949,7 @@ export function computeSchemaTreeNavigation(
   return {selectedNode, idsToExpand, targetRootPage, folderPageTargets}
 }
 
-/** Path one level up, or null at a package root. */
+/** Path one level up, or null at a plugin root. */
 export function getParentSchemaPath(path: string | undefined): string | null {
   if (!path) return null
   const segments = decodeSegments(path)

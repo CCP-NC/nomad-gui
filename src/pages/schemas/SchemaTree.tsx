@@ -93,7 +93,12 @@ export function SchemaTree({path = '', source = 'all'}: SchemaTreeProps) {
   )
   const navigation = useMemo(
     () =>
-      computeSchemaTreeNavigation(path, source, allRootItems, DEFAULT_PAGE_SIZE),
+      computeSchemaTreeNavigation(
+        path,
+        source,
+        allRootItems,
+        DEFAULT_PAGE_SIZE,
+      ),
     [path, source, allRootItems],
   )
   const [rootPage, setRootPage] = useState(() => navigation.targetRootPage ?? 1)

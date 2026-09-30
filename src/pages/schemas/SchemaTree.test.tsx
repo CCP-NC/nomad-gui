@@ -61,6 +61,25 @@ const definitions = {
   },
 } as unknown as JSONObject
 
+const METHOD_PACKAGE = 'runschema/runschema.method'
+const METHOD = `${METHOD_PACKAGE}/Method`
+const RUN = 'runschema/runschema.run/Run'
+const BIGPKG = 'bigpkg/bigpkg'
+
+function getTreeItem(label: string) {
+  return screen.getByText(label).closest('[role="treeitem"]') as HTMLElement
+}
+
+async function expandItem(
+  user: ReturnType<typeof userEvent.setup>,
+  label: string,
+) {
+  const content = screen
+    .getByText(label)
+    .closest('[class*="MuiTreeItem-content"]') as HTMLElement
+  await user.click(within(content).getByRole('button', {name: 'Expand item'}))
+}
+
 function renderTree(path = '') {
   return render(
     <ThemeProvider theme={theme}>
@@ -76,7 +95,7 @@ function padded(i: number): string {
   return String(i).padStart(2, '0')
 }
 
-/** `count` distinct packages (root prefixes), one leaf section each. */
+/** `count` distinct packages (each its own root), one leaf section each. */
 function makeManyPackagesDefinitions(count: number): JSONObject {
   const defs: Record<string, unknown> = {}
   for (let i = 0; i < count; i++) {
@@ -129,75 +148,93 @@ describe('SchemaTree', () => {
     const user = userEvent.setup()
     const {rerender} = renderTree()
 
-    await user.click(screen.getByRole('button', {name: 'Expand item'}))
+    await expandItem(user, 'runschema')
+    await screen.findByText('method')
+    await expandItem(user, 'method')
     await screen.findByText('Method')
-
-    const methodContent = screen
-      .getByText('Method')
-      .closest('[class*="MuiTreeItem-content"]') as HTMLElement
-    await user.click(
-      within(methodContent).getByRole('button', {name: 'Expand item'}),
-    )
+    await expandItem(user, 'Method')
     await screen.findByText('dft')
 
-    // Navigating to a sibling rebuilds the package children; the loaded
+    // Navigating to a sibling rebuilds the plugin children; the loaded
     // subtree under Method must survive so it stays in sync with its chevron.
     rerender(
       <ThemeProvider theme={theme}>
-        <SchemaTree path='runschema/Run' />
+        <SchemaTree path={RUN} />
       </ThemeProvider>,
     )
 
     await waitFor(() => {
-      expect(screen.getByText('dft')).toBeInTheDocument()
+      expect(screen.getByText('Run')).toBeInTheDocument()
     })
-    // Package and Method both stay expanded.
+    expect(screen.getByText('dft')).toBeInTheDocument()
+    // Plugin, both packages, and Method all stay expanded.
     expect(screen.getAllByRole('button', {name: 'collapse item'})).toHaveLength(
-      2,
+      4,
     )
   })
 
-  it('keeps the package expanded after navigating to its parent package overview', async () => {
-    const {rerender} = renderTree('runschema/Method')
+  it('keeps the plugin and package expanded after navigating to their overviews', async () => {
+    const {rerender} = renderTree(METHOD)
 
     await screen.findByText('Method')
-    const getPackageItem = () =>
-      screen.getByText('runschema').closest('[role="treeitem"]') as HTMLElement
-    expect(getPackageItem()).toHaveAttribute('aria-expanded', 'true')
+    expect(getTreeItem('runschema')).toHaveAttribute('aria-expanded', 'true')
+    expect(getTreeItem('method')).toHaveAttribute('aria-expanded', 'true')
+
+    rerender(
+      <ThemeProvider theme={theme}>
+        <SchemaTree path={METHOD_PACKAGE} />
+      </ThemeProvider>,
+    )
+    await waitFor(() => {
+      expect(getTreeItem('method')).toHaveAttribute('aria-expanded', 'true')
+    })
 
     rerender(
       <ThemeProvider theme={theme}>
         <SchemaTree path='runschema' />
       </ThemeProvider>,
     )
-
     await waitFor(() => {
-      expect(getPackageItem()).toHaveAttribute('aria-expanded', 'true')
+      expect(getTreeItem('runschema')).toHaveAttribute('aria-expanded', 'true')
     })
   })
 
-  it('opens a section’s own list when navigating into it', async () => {
+  it('opens a package’s sections when navigating into it', async () => {
     const {rerender} = renderTree('runschema')
 
+    await screen.findByText('method')
+    expect(screen.queryByText('Method')).not.toBeInTheDocument()
+
+    rerender(
+      <ThemeProvider theme={theme}>
+        <SchemaTree path={METHOD_PACKAGE} />
+      </ThemeProvider>,
+    )
+
+    expect(await screen.findByText('Method')).toBeInTheDocument()
+    expect(screen.getByText('DFT')).toBeInTheDocument()
+  })
+
+  it('opens a section’s own list when navigating into it', async () => {
+    const {rerender} = renderTree(METHOD_PACKAGE)
+
     await screen.findByText('Method')
-    const getMethodItem = () =>
-      screen.getByText('Method').closest('[role="treeitem"]') as HTMLElement
     expect(screen.queryByText('dft')).not.toBeInTheDocument()
 
     rerender(
       <ThemeProvider theme={theme}>
-        <SchemaTree path='runschema/Method' />
+        <SchemaTree path={METHOD} />
       </ThemeProvider>,
     )
 
     await waitFor(() => {
-      expect(getMethodItem()).toHaveAttribute('aria-expanded', 'true')
+      expect(getTreeItem('Method')).toHaveAttribute('aria-expanded', 'true')
     })
     expect(screen.getByText('dft')).toBeInTheDocument()
   })
 
   it('opens the current section’s list on initial mount (reload)', async () => {
-    renderTree('runschema/Method')
+    renderTree(METHOD)
 
     const method = await screen.findByText('Method')
     expect(method.closest('[role="treeitem"]')).toHaveAttribute(
@@ -208,7 +245,7 @@ describe('SchemaTree', () => {
   })
 
   it('does not close a section it previously opened when navigating elsewhere', async () => {
-    const {rerender} = renderTree('runschema/Method')
+    const {rerender} = renderTree(METHOD)
 
     await screen.findByText('dft')
 
@@ -233,7 +270,10 @@ describe('SchemaTree', () => {
     const user = userEvent.setup()
     renderTree()
 
-    await user.click(screen.getByRole('button', {name: 'Expand item'}))
+    await expandItem(user, 'runschema')
+    await screen.findByText('run')
+    await expandItem(user, 'method')
+    await expandItem(user, 'run')
     await screen.findByText('Run')
 
     const methodContent = screen
@@ -271,9 +311,7 @@ describe('SchemaTree instantiable adornment', () => {
     'metainfo/pkg.schema/section_definitions/Sample': {
       m_def: sectionMDef,
       name: 'Sample',
-      base_sections: [
-        'metainfo/nomad.datamodel/section_definitions/EntryData',
-      ],
+      base_sections: ['metainfo/nomad.datamodel/section_definitions/EntryData'],
       quantities: [],
       sub_sections: [],
     },
@@ -297,12 +335,9 @@ describe('SchemaTree instantiable adornment', () => {
   })
 
   async function expandPkgPackage(user: ReturnType<typeof userEvent.setup>) {
-    const pkgContent = screen
-      .getByText('pkg')
-      .closest('[class*="MuiTreeItem-content"]') as HTMLElement
-    await user.click(
-      within(pkgContent).getByRole('button', {name: 'Expand item'}),
-    )
+    await expandItem(user, 'pkg')
+    await screen.findByText('schema')
+    await expandItem(user, 'schema')
   }
 
   it('renders an entry icon with a tooltip only for schemas that inherit EntryData', async () => {
@@ -343,27 +378,49 @@ describe('SchemaTree selection highlighting', () => {
     clearFetchedMetainfoCache()
   })
 
-  it('highlights the package root when it is the current path', async () => {
+  it('highlights the plugin root when it is the current path', async () => {
     renderTree('runschema')
 
     const label = await screen.findByText('runschema')
     expect(label.closest('[data-selected]')).toBeInTheDocument()
   })
 
+  it('highlights the package when it is the current path', async () => {
+    renderTree(METHOD_PACKAGE)
+
+    const label = await screen.findByText('method')
+    expect(label.closest('[data-selected]')).toBeInTheDocument()
+    expect(
+      screen.getByText('runschema').closest('[data-selected]'),
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows the full package name when hovering the package badge', async () => {
+    const user = userEvent.setup()
+    renderTree(METHOD_PACKAGE)
+
+    const badge = within(getTreeItem('method')).getByText('package')
+    await user.hover(badge)
+
+    expect(
+      await screen.findByRole('tooltip', {name: 'runschema.method'}),
+    ).toBeInTheDocument()
+  })
+
   it('highlights the tree item matching the current path, and no other', async () => {
-    renderTree('runschema/Method')
+    renderTree(METHOD)
 
     const method = await screen.findByText('Method')
     expect(method.closest('[data-selected]')).toBeInTheDocument()
 
-    const run = await screen.findByText('Run')
-    expect(run.closest('[data-selected]')).not.toBeInTheDocument()
+    const dft = await screen.findByText('DFT')
+    expect(dft.closest('[data-selected]')).not.toBeInTheDocument()
   })
 
   it('highlights the owning section for a deep-linked quantity', async () => {
     globalMetainfo.data = makeManySectionsDefinitions(1)
     clearFetchedMetainfoCache()
-    renderTree('bigpkg/Section00/q/value')
+    renderTree(`${BIGPKG}/Section00/q/value`)
 
     const section = await screen.findByText('Section00')
     expect(section.closest('[data-selected]')).toBeInTheDocument()
@@ -382,9 +439,9 @@ describe('SchemaTree pagination', () => {
     clearFetchedMetainfoCache()
     renderTree()
 
-    expect(
-      screen.getAllByRole('button', {name: 'Expand item'}),
-    ).toHaveLength(PAGE_SIZE)
+    expect(screen.getAllByRole('button', {name: 'Expand item'})).toHaveLength(
+      PAGE_SIZE,
+    )
     expect(screen.getByText('pkg00')).toBeInTheDocument()
     expect(screen.getByText('pkg19')).toBeInTheDocument()
     expect(screen.queryByText('pkg20')).not.toBeInTheDocument()
@@ -399,9 +456,9 @@ describe('SchemaTree pagination', () => {
     await screen.findByText('pkg20')
     expect(screen.getByText('pkg24')).toBeInTheDocument()
     expect(screen.queryByText('pkg00')).not.toBeInTheDocument()
-    expect(
-      screen.getAllByRole('button', {name: 'Expand item'}),
-    ).toHaveLength(25 - PAGE_SIZE)
+    expect(screen.getAllByRole('button', {name: 'Expand item'})).toHaveLength(
+      25 - PAGE_SIZE,
+    )
     expect(
       within(screen.getByTestId('pagination-root-container')).getByText(
         '21-25 of 25',
@@ -416,12 +473,18 @@ describe('SchemaTree pagination', () => {
     renderTree()
 
     await user.click(screen.getByRole('button', {name: 'Expand item'}))
+    // The fallback plugin and its only package are both labelled `bigpkg`;
+    // once the plugin is open, the package holds the only expand toggle.
+    await waitFor(() => {
+      expect(screen.getAllByText('bigpkg')).toHaveLength(2)
+    })
+    await user.click(screen.getByRole('button', {name: 'Expand item'}))
     await screen.findByText('Section00')
 
     expect(screen.getByText('Section19')).toBeInTheDocument()
     expect(screen.queryByText('Section20')).not.toBeInTheDocument()
 
-    const pagination = screen.getByTestId('pagination-bigpkg-container')
+    const pagination = screen.getByTestId('pagination-bigpkg/bigpkg-container')
     expect(within(pagination).getByText('1-20 of 25')).toBeInTheDocument()
 
     await user.click(
@@ -432,9 +495,9 @@ describe('SchemaTree pagination', () => {
     expect(screen.getByText('Section24')).toBeInTheDocument()
     expect(screen.queryByText('Section00')).not.toBeInTheDocument()
     expect(
-      within(screen.getByTestId('pagination-bigpkg-container')).getByText(
-        '21-25 of 25',
-      ),
+      within(
+        screen.getByTestId('pagination-bigpkg/bigpkg-container'),
+      ).getByText('21-25 of 25'),
     ).toBeInTheDocument()
   })
 
@@ -442,14 +505,14 @@ describe('SchemaTree pagination', () => {
     globalMetainfo.data = makeManySectionsDefinitions(25)
     clearFetchedMetainfoCache()
     // Section23 is the 24th of 25 sections alphabetically — page 2.
-    renderTree('bigpkg/Section23')
+    renderTree(`${BIGPKG}/Section23`)
 
     await screen.findByText('Section23')
     expect(screen.queryByText('Section00')).not.toBeInTheDocument()
     expect(
-      within(screen.getByTestId('pagination-bigpkg-container')).getByText(
-        '21-25 of 25',
-      ),
+      within(
+        screen.getByTestId('pagination-bigpkg/bigpkg-container'),
+      ).getByText('21-25 of 25'),
     ).toBeInTheDocument()
   })
 
@@ -457,14 +520,14 @@ describe('SchemaTree pagination', () => {
     globalMetainfo.data = makeManySectionsDefinitions(25)
     clearFetchedMetainfoCache()
     // Section23 is the 24th of 25 sections alphabetically — page 2.
-    renderTree('bigpkg/Section23/q/value')
+    renderTree(`${BIGPKG}/Section23/q/value`)
 
     await screen.findByText('Section23')
     expect(screen.queryByText('Section00')).not.toBeInTheDocument()
     expect(
-      within(screen.getByTestId('pagination-bigpkg-container')).getByText(
-        '21-25 of 25',
-      ),
+      within(
+        screen.getByTestId('pagination-bigpkg/bigpkg-container'),
+      ).getByText('21-25 of 25'),
     ).toBeInTheDocument()
   })
 
@@ -476,5 +539,102 @@ describe('SchemaTree pagination', () => {
     expect(
       screen.queryByTestId('pagination-root-container'),
     ).not.toBeInTheDocument()
+  })
+})
+
+describe('SchemaTree hierarchy', () => {
+  const hierarchyDefinitions = {
+    // Packages from an installed plugin name the plugin that owns them.
+    'simulations.schema_packages.atoms': {
+      m_def: 'nomad.metainfo.metainfo.Package',
+      name: 'simulations.schema_packages.atoms',
+      section_definitions: [],
+      plugin_package: 'nomad_simulations',
+    },
+    'simulations.schema_packages.model_system': {
+      m_def: 'nomad.metainfo.metainfo.Package',
+      name: 'simulations.schema_packages.model_system',
+      section_definitions: [],
+      plugin_package: 'nomad_simulations',
+    },
+    'metainfo/simulations.schema_packages.atoms/section_definitions/AtomsState':
+      {
+        m_def: sectionMDef,
+        name: 'AtomsState',
+        base_sections: [],
+        quantities: [],
+        sub_sections: [],
+      },
+    'metainfo/simulations.schema_packages.model_system/section_definitions/ModelSystem':
+      {
+        m_def: sectionMDef,
+        name: 'ModelSystem',
+        base_sections: [],
+        quantities: [],
+        sub_sections: [],
+      },
+    'metainfo/simulations.schema_packages.model_system/section_definitions/Cell':
+      {
+        m_def: sectionMDef,
+        name: 'Cell',
+        base_sections: [],
+        quantities: [],
+        sub_sections: [],
+      },
+    // No package definition: grouped under its package prefix instead.
+    'metainfo/mypkg.schema/section_definitions/Sample': {
+      m_def: sectionMDef,
+      name: 'Sample',
+      base_sections: [],
+      quantities: [],
+      sub_sections: [],
+    },
+  } as unknown as JSONObject
+
+  beforeEach(() => {
+    globalMetainfo.data = hierarchyDefinitions
+    clearFetchedMetainfoCache()
+  })
+
+  afterAll(() => {
+    globalMetainfo.data = previousData
+    clearFetchedMetainfoCache()
+  })
+
+  function parentTreeItem(item: HTMLElement) {
+    return item.parentElement?.closest('[role="treeitem"]') ?? null
+  }
+
+  function childTreeItems(parent: HTMLElement | null) {
+    return screen
+      .getAllByRole('treeitem')
+      .filter((item) => parentTreeItem(item) === parent)
+  }
+
+  function expectChildren(parent: HTMLElement | null, labels: string[]) {
+    const children = labels.map(getTreeItem)
+    children.forEach((child) => expect(parentTreeItem(child)).toBe(parent))
+    expect(childTreeItems(parent)).toEqual(children)
+  }
+
+  it('nests sections under packages under their plugin', async () => {
+    const user = userEvent.setup()
+    renderTree()
+
+    await expandItem(user, 'nomad_simulations')
+    await screen.findByText('atoms')
+    await expandItem(user, 'atoms')
+    await expandItem(user, 'model_system')
+    await expandItem(user, 'mypkg')
+    await screen.findByText('schema')
+    await expandItem(user, 'schema')
+    await screen.findByText('Sample')
+
+    expectChildren(null, ['mypkg', 'nomad_simulations'])
+    expectChildren(getTreeItem('nomad_simulations'), ['atoms', 'model_system'])
+    expectChildren(getTreeItem('atoms'), ['AtomsState'])
+    expectChildren(getTreeItem('model_system'), ['Cell', 'ModelSystem'])
+    expectChildren(getTreeItem('mypkg'), ['schema'])
+    expectChildren(getTreeItem('schema'), ['Sample'])
   })
 })
