@@ -201,6 +201,10 @@ export function PageActions({
  * plain div with no semantics of its own, so dropping its box costs nothing in
  * the accessibility tree.
  *
+ * The spacer between `left` and `right` pushes `right` to the far end with an
+ * auto margin rather than `flexGrow`, so it never competes with a growing slot
+ * for the free space.
+ *
  * Each layout owns its own menu state: all declared layouts are mounted, and a
  * shared anchor would let a hidden layout's button drive the visible one.
  */
@@ -234,7 +238,7 @@ function PageActionsLayout({
       )}
       {hasTitle && layout.left && <Box />}
       {layout.left}
-      <Box sx={{flexGrow: 1}} />
+      <Box sx={{ml: 'auto'}} />
       {layout.right}
       {layout.menu && (
         <>

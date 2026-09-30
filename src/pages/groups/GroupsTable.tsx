@@ -1,3 +1,5 @@
+import {Stack} from '@mui/material'
+import {MRT_ShowHideColumnsButton} from 'material-react-table'
 import {useCallback, useMemo, useState} from 'react'
 
 import SearchField from '../../components/misc/SearchField'
@@ -131,17 +133,21 @@ export default function GroupsTable({data}: {data: GroupsTableData}) {
       columns={columns}
       data={filteredData}
       pagination={data.pagination}
-      toolbarCustomActions={() => (
+      enableInternalShowHideColumnsButton={false}
+      toolbarCustomActions={(table) => (
         <PageActions
           disableMargin
           xs={{
             fullWidth: (
-              <SearchField
-                placeholder='Search groups'
-                value={searchValue}
-                onChange={(event) => setSearchValue(event.target.value)}
-                onClear={() => setSearchValue('')}
-              />
+              <Stack direction='row' gap={1}>
+                <SearchField
+                  placeholder='Search groups'
+                  value={searchValue}
+                  onChange={(event) => setSearchValue(event.target.value)}
+                  onClear={() => setSearchValue('')}
+                />
+                <MRT_ShowHideColumnsButton table={table} />
+              </Stack>
             ),
             left: filterChips,
           }}
@@ -159,6 +165,7 @@ export default function GroupsTable({data}: {data: GroupsTableData}) {
                 {filterChips}
               </>
             ),
+            right: <MRT_ShowHideColumnsButton table={table} />,
           }}
         />
       )}

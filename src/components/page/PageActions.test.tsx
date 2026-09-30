@@ -149,7 +149,7 @@ describe('PageActions', () => {
     renderActions(<PageActions xs={{right: <button>Create</button>}} />)
 
     // `display: contents` drops the wrapper's box so the full-width row and
-    // the growing spacer still lay out against the root.
+    // the spacer still lay out against the root.
     expect(layoutOf('xs')).toHaveStyle({display: 'contents'})
   })
 
