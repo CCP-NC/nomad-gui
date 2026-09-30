@@ -1,6 +1,7 @@
 import {Card, CardContent, Typography} from '@mui/material'
 import {useQuery, useSuspenseQuery} from '@tanstack/react-query'
 import {
+  type MRT_ColumnDef,
   MRT_ShowHideColumnsButton,
   MaterialReactTable,
   createMRTColumnHelper,
@@ -19,9 +20,12 @@ import {PageContent} from '../../components/page/PageContent'
 import TableText from '../../components/table/TableText'
 import {getDefaultMRTOptions} from '../../components/table/tableOptions'
 import {useRowNavigation} from '../../components/table/useRowNavigation'
+import Datetime from '../../components/values/primitives/Datetime'
 import {Archive} from '../../models/archive'
 import useEntry from './EntryContext'
 import {
+  type ReferenceAuthor,
+  formatReferenceAuthors,
   getIsEntityEntry,
   getReferencingTargetEntryIds,
 } from './entryConnectivityHelpers'
@@ -32,61 +36,148 @@ export type ReferenceEntry = {
   entry_type?: string
   mainfile?: string
   upload_id?: string
+  upload_name?: string
+  upload_create_time?: string
+  entry_create_time?: string
+  authors?: ReferenceAuthor[]
+  lab_ids?: string[]
+  activity_start_time?: string
   referenced: boolean
 }
 
-type ReferenceEntryResponseData = Omit<ReferenceEntry, 'referenced'>
+type ReferenceEntryResponseData = Omit<ReferenceEntry, 'referenced'> & {
+  data?: {
+    datetime?: string
+  }
+  results?: {
+    eln?: {
+      lab_ids?: string[]
+    }
+  }
+}
 
 export type EntryReferencesQueryResponse = {
   data: ReferenceEntryResponseData[]
 }
 
-function ReferencesCard({
+type StringKey = {
+  [K in keyof ReferenceEntry]-?: ReferenceEntry[K] extends string | undefined
+    ? K
+    : never
+}[keyof ReferenceEntry]
+
+const columnHelper = createMRTColumnHelper<ReferenceEntry>()
+
+const textColumn = (key: StringKey, header: string, fallback = '-') =>
+  columnHelper.accessor(key, {
+    header,
+    grow: 1,
+    Cell: ({cell}) => <TableText value={cell.getValue<string>() || fallback} />,
+  })
+
+const datetimeColumn = (key: StringKey, header: string) =>
+  columnHelper.accessor(key, {
+    header,
+    grow: 1,
+    Cell: ({cell}) => (
+      <Datetime value={cell.getValue<string>()} variant='datetime' />
+    ),
+  })
+
+const referenceColumns = {
+  entry_name: textColumn('entry_name', 'Name', 'unnamed'),
+  entry_type: textColumn('entry_type', 'Entry Type'),
+  activity_start_time: datetimeColumn(
+    'activity_start_time',
+    'Activity Start Time',
+  ),
+  entry_create_time: datetimeColumn('entry_create_time', 'Entry Creation Time'),
+  upload_name: textColumn('upload_name', 'Upload Name'),
+  upload_create_time: datetimeColumn('upload_create_time', 'Upload Time'),
+  authors: columnHelper.accessor('authors', {
+    header: 'Authors',
+    grow: 1,
+    enableSorting: false,
+    Cell: ({row}) => (
+      <TableText value={formatReferenceAuthors(row.original.authors) || '-'} />
+    ),
+  }),
+  lab_ids: columnHelper.accessor('lab_ids', {
+    header: 'IDs',
+    grow: 1,
+    Cell: ({cell}) => (
+      <TableText value={cell.getValue<string[]>()?.join(', ') || '-'} />
+    ),
+  }),
+  mainfile: textColumn('mainfile', 'Mainfile'),
+  upload_id: textColumn('upload_id', 'Upload ID'),
+}
+
+type ColumnLayout = {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  columns: MRT_ColumnDef<ReferenceEntry, any>[]
+  hidden: (keyof typeof referenceColumns)[]
+}
+
+const defaultColumnLayout: ColumnLayout = {
+  columns: [
+    {...referenceColumns.entry_name, enableSorting: false},
+    {...referenceColumns.entry_type, header: 'Type', enableSorting: false},
+    referenceColumns.mainfile,
+    referenceColumns.upload_id,
+  ],
+  hidden: ['upload_id'],
+}
+
+const entityColumnLayout: ColumnLayout = {
+  columns: [
+    referenceColumns.entry_name,
+    referenceColumns.activity_start_time,
+    referenceColumns.entry_type,
+    referenceColumns.entry_create_time,
+    referenceColumns.upload_name,
+    referenceColumns.upload_create_time,
+    referenceColumns.authors,
+    referenceColumns.lab_ids,
+    referenceColumns.mainfile,
+    referenceColumns.upload_id,
+  ],
+  hidden: [
+    'entry_create_time',
+    'upload_name',
+    'upload_create_time',
+    'authors',
+    'lab_ids',
+    'mainfile',
+    'upload_id',
+  ],
+}
+
+export function ReferencesCard({
   title,
   emptyMessage,
   referenceEntries,
+  isEntityEntry = false,
 }: {
   title: string
   emptyMessage: string
   referenceEntries: ReferenceEntry[]
+  isEntityEntry?: boolean
 }) {
   const buildRowNavigation = useRowNavigation()
   const defaultMRTOptions = getDefaultMRTOptions<ReferenceEntry>()
-  const columnHelper = useMemo(
-    () => createMRTColumnHelper<ReferenceEntry>(),
-    [],
-  )
-
-  const columns = useMemo(
-    () => [
-      columnHelper.accessor('entry_name', {
-        header: 'Name',
-        grow: 1,
-        Cell: ({cell}) => (
-          <TableText value={cell.getValue<string>() || 'unnamed'} />
-        ),
-      }),
-      columnHelper.accessor('entry_type', {
-        header: 'Entry Type',
-        grow: 1,
-        Cell: ({cell}) => <TableText value={cell.getValue<string>() || '-'} />,
-      }),
-      columnHelper.accessor('mainfile', {
-        header: 'Mainfile',
-        grow: 1,
-        Cell: ({cell}) => <TableText value={cell.getValue<string>() || '-'} />,
-      }),
-    ],
-    [columnHelper],
-  )
+  const layout = isEntityEntry ? entityColumnLayout : defaultColumnLayout
 
   const table = useMaterialReactTable({
     ...defaultMRTOptions,
-    columns,
+    columns: layout.columns,
     data: referenceEntries,
     initialState: {
       density: 'compact',
       pagination: {pageIndex: 0, pageSize: 15},
+      columnVisibility: Object.fromEntries(
+        layout.hidden.map((id) => [id, false]),
+      ),
     },
     muiTablePaperProps: {
       elevation: 0,
@@ -220,6 +311,7 @@ export default function EntryConnectivity() {
         title='Activity references'
         emptyMessage='Not referenced by activities.'
         referenceEntries={sampleHistoryReferenceEntries}
+        isEntityEntry={isEntityEntry}
       />
     </PageContent>
   )

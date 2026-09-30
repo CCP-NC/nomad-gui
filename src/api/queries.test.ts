@@ -14,6 +14,7 @@ import {
   getActionsOptions,
   getArchiveOptions,
   getEntryLogsOptions,
+  getEntryReferencesOptions,
   getEntryWithServerLayoutOptions,
   getGroupsByIdsOptions,
   getNorthToolsOptions,
@@ -928,5 +929,50 @@ describe('getNorthToolsOptions', () => {
     const record = options.select!(data as never)
     expect(Object.keys(record)).toEqual(['jupyter', 'vesta'])
     expect(record.jupyter.title).toBe('Jupyter')
+  })
+})
+
+describe('getEntryReferencesOptions', () => {
+  it('maps the Activity datetime search quantity from nested response data', async () => {
+    const activityStartTime = '2026-09-29T10:30:00Z'
+    const api = {
+      query: vi.fn().mockResolvedValue({
+        data: [
+          {
+            entry_id: 'activity-entry',
+            entry_name: 'Activity',
+            entry_create_time: '2026-09-29T10:00:00Z',
+            upload_id: 'upload-id',
+            upload_name: 'Activity upload',
+            upload_create_time: '2026-09-29T09:00:00Z',
+            authors: [{first_name: 'Ada', last_name: 'Lovelace'}],
+            data: {datetime: activityStartTime},
+            results: {eln: {lab_ids: ['sample-id']}},
+          },
+        ],
+      }),
+    }
+
+    const options = getEntryReferencesOptions(api as never, 'sample-entry', {
+      mode: 'sample-history',
+    })
+    const response = await options.queryFn!(undefined as never)
+    const selected = options.select!(response)
+
+    expect(api.query.mock.calls[0][0].required.include).toEqual(
+      expect.arrayContaining([
+        'data.datetime#nomad.datamodel.metainfo.basesections.v1.Activity',
+        'entry_create_time',
+        'upload_name',
+        'upload_create_time',
+        'authors',
+        'results.eln.lab_ids',
+      ]),
+    )
+    expect(selected[0]).toMatchObject({
+      entry_id: 'activity-entry',
+      activity_start_time: activityStartTime,
+      lab_ids: ['sample-id'],
+    })
   })
 })

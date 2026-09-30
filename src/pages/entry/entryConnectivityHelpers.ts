@@ -8,6 +8,33 @@ type SectionDef = {
   definition_qualified_name?: string
 }
 
+export type ReferenceAuthor =
+  | string
+  | {
+      name?: string
+      first_name?: string
+      last_name?: string
+      user_id?: string
+    }
+
+export function formatReferenceAuthors(
+  authors: ReferenceAuthor[] | undefined,
+): string {
+  const names = (authors || [])
+    .map((author) => {
+      if (typeof author === 'string') return author
+      return (
+        author.name ||
+        [author.first_name, author.last_name].filter(Boolean).join(' ') ||
+        author.user_id
+      )
+    })
+    .filter((name): name is string => !!name)
+
+  return names.length > 3
+    ? `${names[0]}, ${names[names.length - 1]} et al`
+    : names.join(', ')
+}
 export function getReferencingTargetEntryIds(
   index: EntryMetadataResponse,
 ): string[] {

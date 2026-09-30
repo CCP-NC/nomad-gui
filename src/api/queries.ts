@@ -37,7 +37,7 @@ import {InfoModel} from '../models/infoModels'
 import {EntryLayoutState} from '../models/layoutModels'
 import type {OwnershipTransferResponse} from '../models/ownershipTransferResponseModels'
 import {PersonalAccessTokenListResponse} from '../models/patModels'
-import {EntryReferencesQueryResponse} from '../pages/entry/EntryConnectivity'
+import type {EntryReferencesQueryResponse} from '../pages/entry/EntryConnectivity'
 import {ProcessingLog} from '../pages/entry/EntryLogs'
 import {GroupsTableData} from '../pages/groups/GroupsTable'
 import {ProjectsSearch} from '../routes/projects'
@@ -866,6 +866,9 @@ type EntryReferencesKey =
   | ReturnType<typeof queryKeys.entryReferences.sampleHistory>
   | ReturnType<typeof queryKeys.entryReferences.referencedBy>
 
+const activityStartTimeQuantity =
+  'data.datetime#nomad.datamodel.metainfo.basesections.v1.Activity'
+
 export function getEntryReferencesOptions(
   api: Api,
   entryId: string,
@@ -882,7 +885,16 @@ export function getEntryReferencesOptions(
   const enabled = options?.enabled ?? true
   const referencingTargetEntryIds = targetEntryIds ?? []
 
-  const select = (data: EntryReferencesQueryResponse) => data.data || []
+  const select = (data: EntryReferencesQueryResponse) =>
+    data.data.map((entry) =>
+      mode === 'sample-history'
+        ? {
+            ...entry,
+            activity_start_time: entry.data?.datetime,
+            lab_ids: entry.results?.eln?.lab_ids,
+          }
+        : entry,
+    )
 
   // The descriptor is built into a single `queryOptions` call (rather than an
   // early return per branch) so the result is one consistent options type that
@@ -921,6 +933,16 @@ export function getEntryReferencesOptions(
         'entry_type',
         'mainfile',
         'upload_id',
+        ...(mode === 'sample-history'
+          ? [
+              activityStartTimeQuantity,
+              'entry_create_time',
+              'upload_name',
+              'upload_create_time',
+              'authors',
+              'results.eln.lab_ids',
+            ]
+          : []),
       ],
     }
 
