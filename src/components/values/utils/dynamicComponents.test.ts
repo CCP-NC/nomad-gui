@@ -440,4 +440,35 @@ describe('createDynamicComponentSpec', () => {
     expect(result.error).toBeUndefined()
     expect(result.value).toBe('Option 3')
   })
+
+  describe('BoolEditQuantity validation', () => {
+    const boolQuantity = (annotation: Record<string, unknown> = {}) =>
+      ({
+        m_def: quantityMDef,
+        shape: [],
+        name: 'bool_quantity',
+        type: {type_kind: 'python', type_data: 'bool'},
+        m_annotations: {
+          eln: [{component: 'BoolEditQuantity', ...annotation}],
+        },
+      }) satisfies Quantity
+
+    it.each([
+      ['without labels', {}],
+      ['with labels', {boolean_labels: {true: 'Passed', false: 'Failed'}}],
+    ])('accepts booleans and missing values %s', (_, annotation) => {
+      const {validate} = createDynamicComponentSpec(boolQuantity(annotation))
+      expect(validate(true)).toEqual({value: true})
+      expect(validate(false)).toEqual({value: false})
+      expect(validate(undefined)).toEqual({value: undefined})
+      expect(validate(null)).toEqual({value: undefined})
+    })
+
+    it.each(['true', 1, 0, {}])('rejects non-boolean value %j', (value) => {
+      const {validate} = createDynamicComponentSpec(boolQuantity())
+      expect(validate(value).error).toBe(
+        'Invalid type, expected boolean or undefined',
+      )
+    })
+  })
 })

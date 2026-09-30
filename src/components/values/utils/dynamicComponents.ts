@@ -29,7 +29,10 @@ import ActionButton, {
 } from '../primitives/ActionButton'
 import Author, {AuthorProps} from '../primitives/Author'
 import Autocomplete, {AutocompleteProps} from '../primitives/Autocomplete'
-import Boolean, {DynamicBooleanProps} from '../primitives/Boolean'
+import Boolean, {
+  BooleanLabels,
+  DynamicBooleanProps,
+} from '../primitives/Boolean'
 import Datetime, {DynamicDatetimeProps} from '../primitives/Datetime'
 import EnumRadio, {DynamicEnumProps} from '../primitives/EnumRadio'
 import EnumSelect, {DynamicEnumSelectProps} from '../primitives/EnumSelect'
@@ -271,34 +274,15 @@ export function createNumberValidate<Value>(
   }
 }
 
-export function createBooleanValidate<Value>(
-  quantity?: Quantity,
-): ValidateFunction<Value> {
-  const labels = getElnProperty<Record<string, string>>(
-    quantity?.m_annotations,
-    'boolean_labels',
-  )
-  if (!labels) return identityValidator<Value>()
-
-  const allowedValues = Object.keys(labels)
-  const values = Object.values(labels)
-
+export function createBooleanValidate<Value>(): ValidateFunction<Value> {
   return (value: Value) => {
-    let strValue: string
-    if (value === undefined) {
-      strValue = 'undefined'
-    } else if (typeof value === 'boolean') {
-      strValue = value ? 'true' : 'false'
-    } else {
+    if (value === null || value === undefined) {
+      return {value: undefined as Value}
+    }
+    if (typeof value !== 'boolean') {
       return {error: 'Invalid type, expected boolean or undefined'}
     }
-    if (!allowedValues.includes(strValue)) {
-      return {
-        error: `Invalid value. Allowed values: ${allowedValues.join(', ')}`,
-        values,
-      }
-    }
-    return {value, values}
+    return {value}
   }
 }
 
@@ -410,10 +394,13 @@ const elnComponentMapping: Record<
     }
   },
   BoolEditQuantity: (_, props) => {
-    if (props?.variant === 'checkbox') {
-      return {Boolean: {variant: 'checkbox'}}
+    const labels = props?.boolean_labels as BooleanLabels | undefined
+    return {
+      Boolean: {
+        ...(props?.variant === 'checkbox' ? {variant: 'checkbox'} : {}),
+        ...(labels ? {labels} : {}),
+      },
     }
-    return 'Boolean'
   },
   NumberEditQuantity: () => 'Numeral',
   DateTimeEditQuantity: (_, props) => ({
@@ -697,7 +684,7 @@ export function getValidate<Value>(
     case 'NumberEditQuantity':
       return createNumberValidate(quantity)
     case 'BoolEditQuantity':
-      return createBooleanValidate(quantity)
+      return createBooleanValidate()
     default:
       return identityValidator()
   }

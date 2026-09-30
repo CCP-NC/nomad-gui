@@ -229,6 +229,63 @@ describe('QuantityValue with BoolEditQuantity', () => {
     })
   })
 
+  describe('Custom boolean labels', () => {
+    const labelled = () =>
+      createBooleanQuantity({
+        m_annotations: {
+          eln: [
+            {
+              component: 'BoolEditQuantity',
+              boolean_labels: {true: 'Passed', false: 'Failed'},
+            },
+          ],
+        },
+      })
+
+    it.each([
+      [true, 'Passed'],
+      [false, 'Failed'],
+    ])('displays %s as its label without an error', (value, label) => {
+      render(
+        <QuantityValue
+          definition={labelled()}
+          value={value}
+          editable={false}
+        />,
+      )
+      expect(screen.getByText(label)).toBeInTheDocument()
+      expect(screen.queryByText(/invalid/i)).not.toBeInTheDocument()
+    })
+
+    it('shows no error when the value is undefined', () => {
+      render(
+        <QuantityValue
+          definition={labelled()}
+          value={undefined}
+          editable={false}
+        />,
+      )
+      expect(screen.getByText('no value')).toBeInTheDocument()
+      expect(screen.queryByText(/invalid/i)).not.toBeInTheDocument()
+    })
+
+    it('uses the labels for the edit buttons', async () => {
+      const user = userEvent.setup()
+      const onChange = vi.fn()
+      render(
+        <QuantityValue
+          definition={labelled()}
+          value={true}
+          editable={true}
+          onChange={onChange}
+        />,
+      )
+      await user.click(screen.getByRole('button', {name: 'Failed'}))
+      expect(onChange).toHaveBeenCalledWith(false)
+      expect(screen.getByRole('button', {name: 'Passed'})).toBeInTheDocument()
+    })
+  })
+
   describe('Label handling', () => {
     it('uses quantity name as default label', () => {
       render(

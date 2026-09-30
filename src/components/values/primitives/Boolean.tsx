@@ -9,6 +9,14 @@ import type {EnumRadioProps} from './EnumRadio'
 import PrimitiveProps, {DynamicPrimitiveProps} from './PrimitiveProps'
 import Text from './Text'
 
+/**
+ * Custom display labels for the boolean states, e.g. from the `boolean_labels`
+ * ELN annotation.
+ */
+export type BooleanLabels = Partial<
+  Record<'true' | 'false' | 'undefined', string>
+>
+
 export type BooleanProps = PrimitiveProps<boolean | undefined> &
   Pick<EnumRadioProps, 'allowNone'> & {
     /**
@@ -16,10 +24,14 @@ export type BooleanProps = PrimitiveProps<boolean | undefined> &
      * Default: `'radio'`
      */
     variant?: 'radio' | 'checkbox'
+    /**
+     * Custom labels shown instead of the default ones.
+     */
+    labels?: BooleanLabels
   }
 
 export type DynamicBooleanProps = DynamicPrimitiveProps &
-  Pick<BooleanProps, 'allowNone' | 'variant'>
+  Pick<BooleanProps, 'allowNone' | 'variant' | 'labels'>
 
 export default function Boolean(props: BooleanProps) {
   const {
@@ -27,6 +39,7 @@ export default function Boolean(props: BooleanProps) {
     onChange,
     validate: _validate,
     variant = 'radio',
+    labels,
     componentProps,
     ...enumProps
   } = useProps<BooleanProps & ControlProps>(props)
@@ -53,6 +66,22 @@ export default function Boolean(props: BooleanProps) {
   const showEdit =
     enumProps.edit === undefined ? enumProps.editable : enumProps.edit
 
+  // The display text is a string, it must not be checked by the boolean
+  // validate function that the text would otherwise inherit from the context.
+  const displayText = (
+    <Text
+      value={
+        value === undefined
+          ? labels?.undefined
+          : value
+            ? (labels?.true ?? 'true')
+            : (labels?.false ?? 'false')
+      }
+      {...enumProps}
+      validate={undefined}
+    />
+  )
+
   if (variant === 'checkbox') {
     if (showEdit) {
       const {onError, onEditChange, inputId, ...controlProps} = enumProps
@@ -76,22 +105,12 @@ export default function Boolean(props: BooleanProps) {
         </ValueFormControl>
       )
     } else {
-      return (
-        <Text
-          value={value === undefined ? undefined : value ? 'true' : 'false'}
-          {...enumProps}
-        />
-      )
+      return displayText
     }
   }
 
   if (!showEdit) {
-    return (
-      <Text
-        value={value === undefined ? undefined : value ? 'true' : 'false'}
-        {...enumProps}
-      />
-    )
+    return displayText
   }
 
   const {label, onError, onEditChange, inputId, ...controlProps} = enumProps
@@ -118,7 +137,7 @@ export default function Boolean(props: BooleanProps) {
             aria-pressed={value === true}
             onClick={() => handleChange('true')}
           >
-            Yes
+            {labels?.true ?? 'Yes'}
           </Button>
           <Button
             type='button'
@@ -126,7 +145,7 @@ export default function Boolean(props: BooleanProps) {
             aria-pressed={value === false}
             onClick={() => handleChange('false')}
           >
-            No
+            {labels?.false ?? 'No'}
           </Button>
         </ButtonGroup>
         <Button
@@ -141,7 +160,7 @@ export default function Boolean(props: BooleanProps) {
           }}
           onClick={() => handleChange(undefined)}
         >
-          {value === undefined ? 'Not set' : 'Clear'}
+          {value === undefined ? (labels?.undefined ?? 'Not set') : 'Clear'}
         </Button>
       </div>
     </ValueFormControl>
