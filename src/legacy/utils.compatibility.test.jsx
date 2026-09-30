@@ -23,4 +23,35 @@ describe('archive API route references', () => {
     expect(resolved.isResolved).toBe(true)
     expect(resolved.deploymentUrl).toBe(apiBase)
   })
+
+  it('resolves upload-relative entry references', async () => {
+    const url = '/entries/SomeEntryID/archive#/run/0/calculation/1'
+    const baseUrl = `${apiBase}/uploads/CurrentUpload/archive/CurrentEntry`
+
+    const parsed = await parseNomadUrl(url)
+    expect(parsed.url).toBe(url)
+    expect(parsed.relativeTo).toBe(refRelativeTo.upload)
+    expect(parsed.type).toBe(refType.archive)
+    expect(parsed.entryId).toBe('SomeEntryID')
+    expect(parsed.path).toBe('/run/0/calculation/1')
+    expect(parsed.isResolved).toBe(false)
+
+    const resolved = await resolveNomadUrl(url, baseUrl)
+    expect(resolved.isResolved).toBe(true)
+    expect(resolved.uploadId).toBe('CurrentUpload')
+    expect(resolved.entryId).toBe('SomeEntryID')
+    expect(resolved.path).toBe('/run/0/calculation/1')
+  })
+
+  it('temporarily recovers an entry reference from a legacy graph rewrite', async () => {
+    const url =
+      'uploads/CurrentUpload/entries/ParentEntry/archive/entries/OtherEntry/archive#/workflow2'
+    const baseUrl = `${apiBase}/uploads/CurrentUpload/archive/ParentEntry`
+
+    const resolved = await resolveNomadUrl(url, baseUrl)
+
+    expect(resolved.uploadId).toBe('CurrentUpload')
+    expect(resolved.entryId).toBe('OtherEntry')
+    expect(resolved.path).toBe('/workflow2')
+  })
 })

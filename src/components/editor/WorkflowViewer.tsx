@@ -29,7 +29,12 @@ import {
 } from '../../components/misc/icons'
 import {apiBase} from '../../legacy/config'
 import {useAsyncError} from '../../legacy/hooks'
-import {createEntryUrl, resolveInternalRef} from '../../legacy/utils'
+import {
+  createEntryUrl,
+  refType,
+  resolveInternalRef,
+  resolveNomadUrlNoThrow,
+} from '../../legacy/utils'
 import {Archive} from '../../models/archive'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import useEntry from '../../pages/entry/EntryContext'
@@ -168,6 +173,14 @@ const withFallbackMetadata = (
   }
 }
 
+const isResolvedArchiveReference = (reference: any) =>
+  Boolean(
+    reference?.isResolved &&
+      reference.type === refType.archive &&
+      reference.uploadId &&
+      reference.entryId,
+  )
+
 // resolves an archive section from path
 export const resolveSection = async (
   source: GraphNode,
@@ -179,13 +192,8 @@ export const resolveSection = async (
     return source
   }
 
-  let path = source.path
-
-  if (typeof path !== 'string') path = (source.section as string) || '/'
-
-  const separator =
-    path.startsWith('uploads') && path.includes('/archive') ? '/archive' : '#'
-  const pathSegments = path.split(separator).filter((p) => p)
+  let path: string =
+    typeof source.path === 'string' ? source.path : (source.section as string) || '/'
 
   let archive = withFallbackMetadata(
     source.archive,
@@ -193,26 +201,41 @@ export const resolveSection = async (
     source.entryId,
   )
 
-  if (pathSegments.length > 1) {
-    const root = pathSegments[0].startsWith('/')
-      ? pathSegments[0]
-      : `/${pathSegments[0]}`
-    const match = root.match('/uploads/(.*)/(?:archive|entries)/(.*)')
+  const currentMetadata = archive?.metadata as
+    | {upload_id?: string; entry_id?: string}
+    | undefined
+  const currentUploadId = source.uploadId || currentMetadata?.upload_id
+  const currentEntryId = source.entryId || currentMetadata?.entry_id
+  const referenceBase =
+    currentUploadId && currentEntryId
+      ? createEntryUrl(apiBase, currentUploadId, currentEntryId)
+      : currentUploadId
+        ? `${apiBase}/uploads/${currentUploadId}`
+        : apiBase
+  const resolvedReference = await resolveNomadUrlNoThrow(path, referenceBase)
+  const targetsCurrentArchive = Boolean(
+    currentEntryId &&
+      resolvedReference?.entryId === currentEntryId &&
+      (!currentUploadId ||
+        !resolvedReference?.uploadId ||
+        resolvedReference.uploadId === currentUploadId),
+  )
 
-    if (!match) return
-
+  if (isResolvedArchiveReference(resolvedReference) && !targetsCurrentArchive) {
     archive = undefined
     if (fetchArchiveByEntryId && isWorkflowReference(path)) {
-      archive = await fetchArchiveByEntryId(match[2])
+      archive = await fetchArchiveByEntryId(resolvedReference.entryId)
     }
     archive = withFallbackMetadata(
       archive || ({} as MSectionResponse),
-      match[1],
-      match[2],
+      resolvedReference.uploadId || currentUploadId,
+      resolvedReference.entryId,
     )
-    path = pathSegments[1]
   }
   let section
+  if (isResolvedArchiveReference(resolvedReference)) {
+    path = resolvedReference.path || '/'
+  }
   if (
     typeof source.section === 'string' &&
     isWorkflowReference(source.section)

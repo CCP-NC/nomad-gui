@@ -978,16 +978,28 @@ export async function parseNomadUrl(url) {
     throw new Error(prefix + 'bad type, expected string, got ' + typeof url)
 
   // Archive API route URLs (e.g. uploads/<uploadId>/entries/<entryId>/archive/<path>)
-  // are returned as quantity reference strings by some backend responses.
-  // Convert them into canonical relative NOMAD references (`../uploads/.../archive/...#/path`)
-  // before parsing, while keeping the original URL string intact on the output object.
+  // and upload-relative entry references (e.g. /entries/<entryId>/archive#/<path>)
+  // are returned as reference strings by some backend responses. Convert them into
+  // canonical relative NOMAD references before parsing, while keeping the original
+  // URL string intact on the output object.
   const originalUrl = url
+  // TEMPORARY: Older graph backends can rewrite /entries/<id>/archive#... as
+  // an archive path inside the parent entry. Recover the embedded reference
+  // until those backends have the parser-aware normalization fix.
+  const legacyGraphReferenceMatch = url.match(
+    /\/entries\/([^/#]+)\/archive#(\/.*)$/,
+  )
+  if (legacyGraphReferenceMatch) {
+    url = `/entries/${legacyGraphReferenceMatch[1]}/archive#${legacyGraphReferenceMatch[2]}`
+  }
   const apiArchiveMatch = url.match(
-    /^\/?uploads\/([^/]+)\/entries\/([^/]+)\/archive(?:\/(.*))?$/,
+    /^(?:(?:\.\.)?\/)?(?:uploads\/([^/#]+)\/)?entries\/([^/#]+)\/archive(?:\/([^#]*))?(?:#(.*))?$/,
   )
   if (apiArchiveMatch) {
-    const [, uploadId, entryId, archivePath] = apiArchiveMatch
-    url = `../uploads/${uploadId}/archive/${entryId}${
+    const [, uploadId, entryId, routePath, fragmentPath] = apiArchiveMatch
+    const archivePath = fragmentPath ?? routePath
+    const uploadReference = uploadId ? `uploads/${uploadId}` : 'upload'
+    url = `../${uploadReference}/archive/${entryId}${
       archivePath ? `#/${archivePath}` : ''
     }`
   }

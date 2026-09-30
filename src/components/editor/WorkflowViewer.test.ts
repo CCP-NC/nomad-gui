@@ -1,3 +1,4 @@
+import {fireEvent} from '@testing-library/react'
 import {createElement} from 'react'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
@@ -9,6 +10,13 @@ import {
   isWorkflowReference,
   resolveSection,
 } from './WorkflowViewer'
+
+const {navigate} = vi.hoisted(() => ({navigate: vi.fn()}))
+
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-router')>()),
+  useNavigate: () => navigate,
+}))
 
 vi.mock('../../api/useApi')
 vi.mock('../../pages/entry/EntryContext')
@@ -133,6 +141,40 @@ describe('resolveSection', () => {
 
     expect(fetchArchive).toHaveBeenCalledWith('referenced-workflow')
     expect(result?.section).toBe(targetArchive.workflow2)
+  })
+
+  it.each([
+    '/entries/referenced-workflow/archive#/workflow2',
+    '../entries/referenced-workflow/archive#/workflow2',
+    '../upload/archive/referenced-workflow#/workflow2',
+  ])('fetches same-upload workflow reference %s', async (reference) => {
+    const targetArchive = {
+      workflow2: {
+        name: 'Referenced workflow',
+        inputs: [],
+        outputs: [],
+        tasks: [],
+      },
+      metadata: {upload_id: 'current-upload', entry_id: 'referenced-workflow'},
+    }
+    const fetchArchive = vi.fn().mockResolvedValue(targetArchive)
+
+    const result = await resolveSection(
+      {
+        section: reference,
+        path: {name: 'Workflow', section: reference},
+        archive: {
+          metadata: {upload_id: 'current-upload', entry_id: 'current-entry'},
+        },
+      } as never,
+      query,
+      fetchArchive,
+    )
+
+    expect(fetchArchive).toHaveBeenCalledWith('referenced-workflow')
+    expect(result?.section).toBe(targetArchive.workflow2)
+    expect(result?.uploadId).toBe('current-upload')
+    expect(result?.entryId).toBe('referenced-workflow')
   })
 
   it('fills empty metadata without mutating the fetched archive', async () => {
@@ -261,6 +303,7 @@ describe('WorkflowView rendering', () => {
       },
     })
     graph.mockReset()
+    navigate.mockReset()
     vi.mocked(useApi).mockReturnValue({graph} as never)
     vi.mocked(useEntry).mockReturnValue({
       index: {entry_id: 'root-entry'},
@@ -350,7 +393,7 @@ describe('WorkflowView rendering', () => {
         tasks: [
           {
             name: 'Referenced step',
-            task: 'uploads/upload/entries/referenced-entry/archive/workflow2',
+            task: '/entries/referenced-entry/archive#/workflow2',
             inputs: [],
             outputs: [],
           },
@@ -363,6 +406,95 @@ describe('WorkflowView rendering', () => {
     await waitFor(() => {
       expect(renderedLabels(container)).toContain('Referenced step')
       expect(graph).toHaveBeenCalledTimes(1)
+    })
+
+    const taskLabel = Array.from(container.querySelectorAll('svg text')).find(
+      (element) => element.textContent === 'Referenced step',
+    )
+    expect(taskLabel).toBeDefined()
+    fireEvent.click(taskLabel as SVGTextElement)
+    expect(navigate).toHaveBeenCalledWith({
+      to: '/projects/upload/entries/referenced-entry',
+    })
+  })
+
+  it('resolves entry references when the upload context becomes available', async () => {
+    const entryContext: {
+      index: {entry_id: string; upload_id?: string}
+    } = {index: {entry_id: 'root-entry'}}
+    vi.mocked(useEntry).mockImplementation(() => entryContext as never)
+    graph.mockResolvedValue({
+      entries: {
+        'referenced-entry': {
+          archive: {
+            workflow2: {
+              name: 'Referenced workflow',
+              inputs: [],
+              tasks: [],
+              outputs: [],
+            },
+          },
+        },
+      },
+    })
+    const archive = {
+      workflow2: {
+        name: 'Root workflow',
+        inputs: [],
+        tasks: [
+          {
+            name: 'Referenced step',
+            task: '/entries/referenced-entry/archive#/workflow2',
+            inputs: [],
+            outputs: [],
+          },
+        ],
+        outputs: [],
+      },
+    }
+
+    const rendered = await renderWorkflow(archive)
+    expect(graph).not.toHaveBeenCalled()
+
+    entryContext.index = {
+      entry_id: 'root-entry',
+      upload_id: 'upload',
+    }
+    rendered.rerender(createElement(WorkflowView, {archive: archive as never}))
+
+    await waitFor(() => {
+      expect(graph).toHaveBeenCalledTimes(1)
+      expect(renderedLabels(rendered.container)).toContain('Referenced step')
+    })
+  })
+
+  it('navigates from a task section using an entries reference', async () => {
+    const {container} = await renderWorkflow({
+      workflow2: {
+        name: 'Root workflow',
+        inputs: [],
+        tasks: [
+          {
+            name: 'Referenced calculation',
+            section: '/entries/referenced-entry/archive#/run/0/calculation/1',
+          },
+        ],
+        outputs: [],
+      },
+      metadata: {upload_id: 'upload', entry_id: 'root-entry'},
+    })
+
+    await waitFor(() => {
+      expect(renderedLabels(container)).toContain('Referenced calculation')
+    })
+
+    const taskLabel = Array.from(container.querySelectorAll('svg text')).find(
+      (element) => element.textContent === 'Referenced calculation',
+    )
+    expect(taskLabel).toBeDefined()
+    fireEvent.click(taskLabel as SVGTextElement)
+    expect(navigate).toHaveBeenCalledWith({
+      to: '/projects/upload/entries/referenced-entry/archive/run/0/calculation/1',
     })
   })
 })
