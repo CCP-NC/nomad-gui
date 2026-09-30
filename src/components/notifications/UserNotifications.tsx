@@ -1,22 +1,15 @@
-import {
-  Alert,
-  Box,
-  CircularProgress,
-  Divider,
-  IconButton,
-  Tooltip,
-} from '@mui/material'
+import {Alert, Box, CircularProgress} from '@mui/material'
 import {Fragment, ReactNode, RefObject, useRef, useState} from 'react'
 import {Virtualizer, VirtualizerHandle} from 'virtua'
 
 import useAuth from '../../hooks/useAuth'
-import {CloseIcon} from '../misc/icons'
 import {EmptyNotifications} from './EmptyNotifications'
 import {
   NOTIFICATION_DATE_HEADER_HEIGHT,
   NotificationDateHeader,
   getNotificationDateGroup,
 } from './NotificationDateHeader'
+import NotificationListItem from './NotificationListItem'
 import type {NotificationListProps} from './NotificationsMenu'
 
 export type UserNotification = {
@@ -123,24 +116,12 @@ export function UserNotifications({
             onGroupSelect={handleDateGroupSelect}
           />
         )}
-      <Box>
-        <Box sx={{display: 'flex', alignItems: 'flex-start'}}>
-          <Box sx={{flexGrow: 1, minWidth: 0}}>{item.message}</Box>
-          {onMarkAsSeen && (
-            <Tooltip title='Mark as read'>
-              <IconButton
-                size='small'
-                aria-label='Mark as read'
-                onClick={() => onMarkAsSeen(item.id)}
-                sx={{mr: 1, mt: 1}}
-              >
-                <CloseIcon fontSize='small' />
-              </IconButton>
-            </Tooltip>
-          )}
-        </Box>
-        {i < items.length - 1 && <Divider />}
-      </Box>
+      <NotificationListItem
+        onMarkAsSeen={onMarkAsSeen ? () => onMarkAsSeen(item.id) : undefined}
+        divider={i < items.length - 1}
+      >
+        {item.message}
+      </NotificationListItem>
     </Fragment>
   ))
 
@@ -166,7 +147,7 @@ export function UserNotifications({
         role='region'
         aria-label='Scrollable user notifications'
         tabIndex={0}
-        sx={{height: viewportHeight, width: '100%', overflowY: 'auto'}}
+        sx={{maxHeight: viewportHeight, width: '100%', overflowY: 'auto'}}
       >
         {groupByDate && activeGroup && (
           // Rows are absolutely positioned, so a header inside a row can only
@@ -205,7 +186,7 @@ export function UserNotifications({
       aria-label='Scrollable user notifications'
       sx={{
         position: 'relative',
-        height: viewportHeight,
+        maxHeight: viewportHeight,
         width: '100%',
         overflowY: 'auto',
       }}

@@ -17,7 +17,7 @@ export const systemNotifications: SystemNotificationItem[] = [
     severity: 'info',
     message: (
       <span>
-        NOMAD only uses cookies that are strictly necessary for this sites
+        NOMAD only uses cookies that are strictly necessary for this site's
         functionality. No tracking or marketing cookies are used.&nbsp;
         {termsOfServiceURL && (
           <>

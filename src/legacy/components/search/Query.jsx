@@ -135,6 +135,8 @@ export const QueryChipGroup = React.memo(({quantity, className, children}) => {
         quantity={quantity}
         variant='caption'
         sx={{
+          // Block so the height applies (inline would use the parent line-height).
+          display: 'block',
           fontSize: '0.8rem',
           height: theme.spacing(queryTitleHeight),
         }}
@@ -313,6 +315,7 @@ const createChips = (name, filterValue, onDelete, filterData, units, queryModes,
 const useStyles = makeStyles((theme) => ({
   root: {
     width: '100%',
+    minWidth: 0,
     boxSizing: 'border-box',
     display: 'flex',
     flexDirection: 'row',
@@ -427,8 +430,9 @@ QueryChips.propTypes = {
 
 const useQueryStyles = makeStyles((theme) => ({
   root: {
+    // No maxHeight: many chips wrap onto extra rows, and a fixed height made
+    // them overflow onto the widgets below.
     minHeight: theme.spacing(queryGroupHeight),
-    maxHeight: theme.spacing(queryGroupHeight),
     margin: theme.spacing(0.8, 0.25, 1, 0.25),
     width: '100%',
     display: 'flex',

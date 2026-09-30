@@ -61,8 +61,9 @@ describe('NotificationsMenu', () => {
       name: 'Scrollable system notifications',
     })
     expect(
-      within(region).getByRole('alert', {hidden: true}),
+      within(region).getByText(/only uses cookies that are strictly necessary/),
     ).toBeInTheDocument()
+    expect(within(region).queryByRole('alert')).not.toBeInTheDocument()
     expect(
       screen.queryByRole('button', {name: /Jump to .* notifications/}),
     ).not.toBeInTheDocument()
@@ -88,8 +89,9 @@ describe('NotificationsMenu', () => {
       name: 'Scrollable system notifications',
     })
     expect(
-      within(region).getByRole('alert', {hidden: true}),
+      within(region).getByText(/only uses cookies that are strictly necessary/),
     ).toBeInTheDocument()
+    expect(within(region).queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('renders the system tab read-only (no close buttons)', () => {
@@ -107,7 +109,7 @@ describe('NotificationsMenu', () => {
     ).toHaveLength(0)
   })
 
-  it('virtualizes system notifications in a fixed-height scroll viewport', () => {
+  it('virtualizes system notifications in a max-height scroll viewport', () => {
     const notifications = Array.from({length: 11}, (_, index) => ({
       id: String(index + 1),
       severity: 'info' as const,
@@ -138,7 +140,7 @@ describe('NotificationsMenu', () => {
       screen.getByRole('region', {
         name: 'Scrollable system notifications',
       }),
-    ).toHaveStyle({height: '400px'})
+    ).toHaveStyle({maxHeight: '400px'})
   })
 
   it('shows a badge with the number of unseen user notifications', () => {
@@ -173,7 +175,7 @@ describe('NotificationsMenu', () => {
     expect(markAllAsSeen).toHaveBeenCalledOnce()
   })
 
-  it('virtualizes user notifications in a fixed-height scroll viewport', () => {
+  it('virtualizes user notifications in a max-height scroll viewport', () => {
     const notifications = Array.from({length: 11}, (_, index) => ({
       id: String(index + 1),
       message: `Message ${index + 1}`,
@@ -203,6 +205,6 @@ describe('NotificationsMenu', () => {
       name: 'Scrollable user notifications',
     })
     expect(scrollableList).toHaveAttribute('tabindex', '0')
-    expect(scrollableList).toHaveStyle({height: '400px'})
+    expect(scrollableList).toHaveStyle({maxHeight: '400px'})
   })
 })

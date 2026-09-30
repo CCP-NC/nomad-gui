@@ -142,18 +142,23 @@ export default function AppBar() {
         </Box>
       </PageContainer>
       {notifications.length > 0 && (
-        <>
-          <Box sx={{py: 1}}>
-            <PageContainer maxWidth='unset'>
-              <SystemNotifications
-                notifications={notifications}
-                disablePlaceholder
-                onMarkAsSeen={markAsSeen}
-              />
-            </PageContainer>
-          </Box>
-          <Divider />
-        </>
+        <Box
+          sx={(theme: Theme) => ({
+            position: 'fixed',
+            bottom: theme.spacing(2),
+            right: theme.spacing(2),
+            maxWidth: `min(480px, calc(100vw - ${theme.spacing(4)}))`,
+            // Below snackbars, so transient messages stay readable on top.
+            zIndex: theme.zIndex.snackbar - 1,
+            '& .MuiAlert-root': {boxShadow: theme.shadows[3]},
+          })}
+        >
+          <SystemNotifications
+            notifications={notifications}
+            disablePlaceholder
+            onMarkAsSeen={markAsSeen}
+          />
+        </Box>
       )}
     </Box>
   )

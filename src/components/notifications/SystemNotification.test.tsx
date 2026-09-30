@@ -37,7 +37,7 @@ describe('SystemNotification', () => {
       const alert = screen.getByRole('alert')
       expect(alert.className).toMatch(
         new RegExp(
-          `MuiAlert-filled${severity[0].toUpperCase()}${severity.slice(1)}`,
+          `MuiAlert-standard${severity[0].toUpperCase()}${severity.slice(1)}`,
         ),
       )
     },

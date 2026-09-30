@@ -1,4 +1,4 @@
-import {Alert, Card, CardContent} from '@mui/material'
+import {Card, CardContent, Typography} from '@mui/material'
 import {useQuery, useSuspenseQuery} from '@tanstack/react-query'
 import {
   MRT_ShowHideColumnsButton,
@@ -129,7 +129,9 @@ function ReferencesCard({
       <CardHeader title={title} />
       <CardContent sx={{display: 'flex', flexDirection: 'column', gap: 2}}>
         {referenceEntries.length === 0 ? (
-          <Alert severity='info'>{emptyMessage}</Alert>
+          <Typography variant='body2' color='text.secondary'>
+            {emptyMessage}
+          </Typography>
         ) : (
           <MaterialReactTable table={table} />
         )}
@@ -210,7 +212,7 @@ export default function EntryConnectivity() {
 
       <ReferencesCard
         title='Referenced by the following entries'
-        emptyMessage='Not referenced by other entries..'
+        emptyMessage='Not referenced by other entries.'
         referenceEntries={referencedByReferenceEntries}
       />
 

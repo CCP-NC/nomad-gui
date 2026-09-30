@@ -1,9 +1,19 @@
-import {Box, Stack} from '@mui/material'
-import {VList} from 'virtua'
+import {AlertColor, Box, Stack, Typography} from '@mui/material'
+import {RefObject, useRef} from 'react'
+import {Virtualizer} from 'virtua'
 
+import {FailedIcon, InfoIcon, SuccessIcon, WarningIcon} from '../misc/icons'
 import {EmptyNotifications} from './EmptyNotifications'
+import NotificationListItem from './NotificationListItem'
 import type {NotificationListProps} from './NotificationsMenu'
 import SystemNotification, {SystemNotificationItem} from './SystemNotification'
+
+const severityIcons: Record<AlertColor, typeof InfoIcon> = {
+  info: InfoIcon,
+  success: SuccessIcon,
+  warning: WarningIcon,
+  error: FailedIcon,
+}
 
 export type SystemNotificationsProps = NotificationListProps<
   SystemNotificationItem[]
@@ -30,6 +40,8 @@ export function SystemNotifications({
   virtualized = false,
   viewportHeight = 400,
 }: SystemNotificationsProps) {
+  const containerRef = useRef<HTMLDivElement>()
+
   if (!notifications?.length) {
     if (disablePlaceholder) return null
     return <EmptyNotifications label='No system notifications' />
@@ -37,18 +49,46 @@ export function SystemNotifications({
 
   if (virtualized) {
     return (
-      <VList
+      <Box
+        ref={containerRef}
         role='region'
         aria-label='Scrollable system notifications'
         tabIndex={0}
-        style={{height: viewportHeight, width: '100%'}}
+        sx={{maxHeight: viewportHeight, width: '100%', overflowY: 'auto'}}
       >
-        {notifications.map((notification) => (
-          <Box key={notification.id} sx={{px: 1, py: 0.5}}>
-            <SystemNotification notification={notification} />
-          </Box>
-        ))}
-      </VList>
+        <Virtualizer scrollRef={containerRef as RefObject<HTMLElement>}>
+          {notifications.map((notification, i) => {
+            const SeverityIcon = severityIcons[notification.severity]
+            return (
+              <NotificationListItem
+                key={notification.id}
+                divider={i < notifications.length - 1}
+              >
+                {/* Same padding and type as the user notification messages. */}
+                <Box
+                  sx={{
+                    display: 'flex',
+                    gap: 1.5,
+                    px: 2,
+                    py: 1.5,
+                    minWidth: 0,
+                    overflowWrap: 'anywhere',
+                  }}
+                >
+                  <SeverityIcon
+                    fontSize='small'
+                    color={notification.severity}
+                    aria-label={notification.severity}
+                  />
+                  <Typography variant='body2' component='div'>
+                    {notification.message}
+                  </Typography>
+                </Box>
+              </NotificationListItem>
+            )
+          })}
+        </Virtualizer>
+      </Box>
     )
   }
 

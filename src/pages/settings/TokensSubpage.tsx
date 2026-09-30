@@ -4,8 +4,6 @@ import {
   Stack,
   Tooltip,
   Typography,
-  useMediaQuery,
-  useTheme,
 } from '@mui/material'
 import {useQuery, useSuspenseQuery} from '@tanstack/react-query'
 import {useNavigate} from '@tanstack/react-router'
@@ -40,8 +38,6 @@ import {PersonalAccessToken} from '../../models/patModels'
 import {Route} from '../../routes/settings/tokens'
 
 export default function TokensSubpage() {
-  const theme = useTheme()
-  const isBelowLg = useMediaQuery(theme.breakpoints.down('lg'))
   const api = useApi()
   const navigate = useNavigate()
   const search = Route.useSearch()
@@ -387,7 +383,6 @@ export default function TokensSubpage() {
           noDataMessage='No personal access tokens found.'
           getRowId={(token) => token.id}
           pagination={tablePagination}
-          stackedToolbarContent={isBelowLg}
           enableInternalShowHideColumnsButton={false}
           toolbarCustomActions={(table) => (
             <PageActions

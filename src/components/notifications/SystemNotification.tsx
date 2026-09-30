@@ -39,7 +39,7 @@ export function SystemNotification({
   onClose,
 }: SystemNotificationProps) {
   return (
-    <Alert severity={notification.severity} variant='filled' onClose={onClose}>
+    <Alert severity={notification.severity} onClose={onClose}>
       {notification.message}
     </Alert>
   )
