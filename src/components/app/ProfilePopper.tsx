@@ -106,7 +106,14 @@ export function ProfilePopper({open, anchorEl, onClose}: ProfilePopperProps) {
           <Paper>
             <ClickAwayListener onClickAway={handleClickAway}>
               <MenuList autoFocusItem={open}>
-                <MenuItem disabled>
+                <MenuItem
+                  disabled
+                  // Disabled only to be non-interactive; MUI's fade fails AA
+                  sx={{
+                    color: 'text.secondary',
+                    '&.Mui-disabled': {opacity: 1},
+                  }}
+                >
                   <ListItemText>
                     You are logged in as{' '}
                     <Box component='span' sx={{fontWeight: 700}}>

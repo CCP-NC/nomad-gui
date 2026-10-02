@@ -161,8 +161,9 @@ export function PageActions({
             flexDirection: 'row',
             alignItems: 'center',
             gap: 1,
-            // Icon (SvgIcon inherits by default) and title share this color
-            color: 'text.secondary',
+            // Icon (SvgIcon inherits by default) and title share this color;
+            // a step past text.secondary so it doesn't read as disabled
+            color: theme.palette.mode === 'dark' ? 'grey.400' : 'grey.800',
           }}
         >
           {icon}
