@@ -39,14 +39,17 @@ export default function EntryDetailsPanel({
       <Stack spacing={1}>
         <AtAGlanceSectionHeader title='Entry' />
         <AtAGlanceDetailRow
+          copyable
           label='Name'
           value={String(entry.entry_name || '—')}
         />
         <AtAGlanceDetailRow
+          copyable
           label='Type'
           value={String(entry.entry_type || '—')}
         />
         <AtAGlanceDetailRow
+          copyable
           label='Main file'
           value={String(entry.mainfile || '—')}
         />
@@ -94,6 +97,7 @@ export default function EntryDetailsPanel({
           <Typography variant='body2'>—</Typography>
         )}
         <AtAGlanceDetailRow
+          copyable
           label='Project ID'
           value={String(entry.upload_id || '—')}
         />
@@ -102,14 +106,17 @@ export default function EntryDetailsPanel({
       <Stack spacing={1}>
         <AtAGlanceSectionHeader title='Processing' />
         <AtAGlanceDetailRow
+          copyable
           label='Parser'
           value={String(entry.parser_name || '—')}
         />
         <AtAGlanceDetailRow
+          copyable
           label='Entry ID'
           value={String(entry.entry_id || '—')}
         />
         <AtAGlanceDetailRow
+          copyable
           label='NOMAD version'
           value={String(entry.nomad_version || '—')}
         />

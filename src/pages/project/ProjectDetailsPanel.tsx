@@ -181,9 +181,17 @@ export default function ProjectDetailsPanel({
   return (
     <AtAGlancePanel>
       <Stack spacing={1}>
-        <AtAGlanceSectionHeader
-          action={
-            canWrite &&
+        <AtAGlanceSectionHeader title='About' />
+        <AtAGlanceDetailRow
+          copyable
+          label='Project ID'
+          value={String(project.upload_id || '—')}
+        />
+        <Box sx={{alignItems: 'center', display: 'flex', gap: 1}}>
+          <Typography color='text.secondary' sx={{flex: 1}} variant='body2'>
+            Description
+          </Typography>
+          {canWrite &&
             (editingDescription ? (
               <>
                 <Tooltip title='Cancel editing'>
@@ -220,10 +228,8 @@ export default function ProjectDetailsPanel({
                   <EditIcon fontSize='small' />
                 </IconButton>
               </Tooltip>
-            ))
-          }
-          title='Description'
-        />
+            ))}
+        </Box>
         {editingDescription ? (
           <TextField
             aria-label='Project description'

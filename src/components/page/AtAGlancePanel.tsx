@@ -9,6 +9,7 @@ import {
 import {ReactNode, useState} from 'react'
 
 import {ChevronLeftIcon, ChevronRightIcon} from '../misc/icons'
+import useCopyOnPress from '../values/utils/useCopyOnPress'
 
 const panelTitleSx = {
   color: 'text.secondary',
@@ -36,24 +37,51 @@ export function AtAGlanceSectionHeader({
   )
 }
 
+const detailValueSx = {overflowWrap: 'anywhere', textAlign: 'right'} as const
+
+function CopyableDetailValue({value}: {value: string | number}) {
+  const copyOnPress = useCopyOnPress(String(value))
+
+  // On touch devices, the hook only opens the tooltip to confirm a copy.
+  return (
+    <Tooltip
+      title={copyOnPress.copied ? 'Copied!' : 'Click to copy'}
+      {...copyOnPress.tooltipProps}
+    >
+      <Typography
+        {...copyOnPress.anchorProps}
+        sx={{...detailValueSx, ...copyOnPress.sx}}
+        variant='body2'
+      >
+        {value}
+      </Typography>
+    </Tooltip>
+  )
+}
+
 export function AtAGlanceDetailRow({
   label,
   value,
+  copyable = false,
 }: {
   label: string
   value: string | number
+  /** Copies the value on click (or long press on touch devices). */
+  copyable?: boolean
 }) {
   return (
     <Box sx={{display: 'flex', justifyContent: 'space-between', gap: 2}}>
       <Typography color='text.secondary' variant='body2'>
         {label}
       </Typography>
-      <Typography
-        sx={{overflowWrap: 'anywhere', textAlign: 'right'}}
-        variant='body2'
-      >
-        {value}
-      </Typography>
+      {/* Callers render missing values as '—', which is not worth copying. */}
+      {copyable && value !== '—' ? (
+        <CopyableDetailValue value={value} />
+      ) : (
+        <Typography sx={detailValueSx} variant='body2'>
+          {value}
+        </Typography>
+      )}
     </Box>
   )
 }

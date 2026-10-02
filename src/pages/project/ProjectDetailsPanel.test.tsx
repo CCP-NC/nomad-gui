@@ -136,6 +136,23 @@ describe('ProjectDetailsPanel', () => {
     )
   })
 
+  it('shows the description and project ID in the About section', async () => {
+    renderPanel({upload_id: 'project-1', description: 'Some description'}, true)
+
+    const aboutHeader = await screen.findByText('About')
+    const descriptionLabel = screen.getByText('Description')
+    const editButton = screen.getByRole('button', {
+      name: 'Edit project description',
+    })
+    // The edit button belongs to the Description label, not the About header.
+    expect(descriptionLabel.parentElement).toContainElement(editButton)
+    expect(aboutHeader.parentElement).not.toContainElement(editButton)
+    expect(screen.getByText('Project ID')).toBeInTheDocument()
+    expect(
+      screen.getByText('project-1').compareDocumentPosition(descriptionLabel),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
   it('hides the DOI settings link from users who cannot assign a DOI', async () => {
     renderPanel({upload_id: 'project-1', published: false}, true, false)
 
