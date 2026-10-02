@@ -104,7 +104,7 @@ export interface PageProps extends PropsWithChildren {
    */
   disablePadding?: boolean
   /**
-   * The maximum width of the page content. Defaults to '1280px'.
+   * The maximum width of the page content. Defaults to '1320px'.
    */
   maxWidth?: string | number
 }
@@ -124,7 +124,7 @@ export default function Page({
   fullHeight,
   disablePadding,
   children,
-  maxWidth = '1280px',
+  maxWidth = '1320px',
   sx = [],
 }: PageProps & SxProps) {
   const scrollRef = useRef<HTMLElement>(null)

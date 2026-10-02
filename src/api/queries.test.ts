@@ -96,6 +96,7 @@ describe('getEntryWithServerLayoutOptions', () => {
     expect(entryRequest.archive.m_request.directive).toBe('auto_from_layout')
     expect(entryRequest.metadata).toMatchObject({
       entry_type: '*',
+      upload_name: '*',
       published: '*',
       main_author: '*',
     })
@@ -117,6 +118,7 @@ describe('getEntryWithServerLayoutOptions', () => {
           mainfile_path: 'main.archive.yaml',
           metadata: {
             entry_type: 'Example entry',
+            upload_name: 'Example project',
             published: true,
           },
           matching_layouts: [{id: 'default'}],
@@ -140,6 +142,7 @@ describe('getEntryWithServerLayoutOptions', () => {
       parser_name: 'parsers/archive',
       mainfile: 'main.archive.yaml',
       entry_type: 'Example entry',
+      upload_name: 'Example project',
       published: true,
       matching_layouts: [{id: 'default'}],
       default_layout_id: 'default',

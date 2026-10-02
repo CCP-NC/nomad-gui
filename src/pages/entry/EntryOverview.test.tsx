@@ -1,4 +1,5 @@
-import {render, screen, waitFor} from '@testing-library/react'
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
+import {fireEvent, render, screen, waitFor} from '@testing-library/react'
 import type {ReactNode} from 'react'
 import {afterEach, describe, expect, it, vi} from 'vitest'
 
@@ -15,7 +16,9 @@ import * as useEntryModule from './EntryContext'
 import EntryOverview from './EntryOverview'
 
 vi.mock('@tanstack/react-router', () => ({
-  Link: ({children}: {children: ReactNode}) => <a>{children}</a>,
+  Link: ({children, to}: {children: ReactNode; to?: string}) => (
+    <a href={to}>{children}</a>
+  ),
   useParams: () => ({entryId: 'entryId'}),
   useSearch: () => ({}),
 }))
@@ -75,11 +78,36 @@ describe('EntryOverview', () => {
         },
       },
     } as unknown as GraphResponse
-    const graph = vi.fn().mockResolvedValue(graphResponse)
+    const graph = vi.fn((request: {entries?: unknown; uploads?: unknown}) =>
+      Promise.resolve(
+        request.uploads
+          ? {
+              uploads: {
+                projectId: {
+                  doi: {id: '10.1234/example'},
+                  main_author: {name: 'Ada Lovelace'},
+                  coauthors: [{name: 'Grace Hopper'}],
+                },
+              },
+            }
+          : graphResponse,
+      ),
+    )
     vi.mocked(useApi).mockReturnValue({graph} as never)
     mockArchive({entryId: 'entryId', clearArchives: false})
     vi.spyOn(useEntryModule, 'default').mockReturnValue({
-      index: {entry_id: 'entryId'},
+      index: {
+        entry_id: 'entryId',
+        upload_id: 'projectId',
+        upload_name: 'Example project',
+        references: ['https://example.com/reference'],
+        entry_name: 'Example entry',
+        authors: [{name: 'Entry only author'}],
+        entry_type: 'Example type',
+        mainfile: 'example.archive.json',
+        parser_name: 'parsers/archive',
+        nomad_version: '1.2.3',
+      },
       layout: {
         id: 'alternate',
         label: 'Alternate',
@@ -95,9 +123,51 @@ describe('EntryOverview', () => {
       preview: false,
     } as unknown as useEntryModule.EntryContextProps)
 
-    render(<EntryOverview />)
+    const queryClient = new QueryClient({
+      defaultOptions: {queries: {retry: false}},
+    })
+    render(
+      <QueryClientProvider client={queryClient}>
+        <EntryOverview />
+      </QueryClientProvider>,
+    )
 
-    await waitFor(() => expect(graph).toHaveBeenCalledTimes(1))
+    expect(screen.getByText('At a glance')).toBeInTheDocument()
+    expect(screen.getByText('Example entry')).toBeInTheDocument()
+    expect(screen.queryByText('Comment')).not.toBeInTheDocument()
+    expect(screen.getByText('Authors')).toBeInTheDocument()
+    expect(await screen.findByText('Ada Lovelace')).toBeInTheDocument()
+    expect(screen.getByText('Grace Hopper')).toBeInTheDocument()
+    expect(screen.queryByText('Entry only author')).not.toBeInTheDocument()
+    expect(screen.getByText('References')).toBeInTheDocument()
+    expect(
+      await screen.findByRole('link', {
+        name: 'https://doi.org/10.1234/example',
+      }),
+    ).toHaveAttribute('href', 'https://doi.org/10.1234/example')
+    expect(
+      screen.queryByRole('link', {name: 'https://example.com/reference'}),
+    ).not.toBeInTheDocument()
+    expect(screen.getByText('Project')).toBeInTheDocument()
+    expect(screen.getByRole('link', {name: 'Example project'})).toHaveAttribute(
+      'href',
+      '/projects/projectId',
+    )
+    expect(screen.getByText('Processing')).toBeInTheDocument()
+    expect(screen.getByText('parsers/archive')).toBeInTheDocument()
+    expect(screen.getByText('entryId')).toBeInTheDocument()
+    expect(screen.getByText('1.2.3')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', {name: 'Collapse details'}))
+    expect(screen.queryByText('At a glance')).not.toBeInTheDocument()
+    expect(screen.getByTestId('entry-data-editor')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', {name: 'Expand details'}))
+    expect(screen.getByText('At a glance')).toBeInTheDocument()
+
+    await waitFor(() =>
+      expect(
+        graph.mock.calls.filter(([request]) => request.entries),
+      ).toHaveLength(1),
+    )
     await waitFor(() =>
       expect(screen.getByTestId('entry-data-editor')).toHaveAttribute(
         'data-loading',

@@ -11,7 +11,7 @@ import {
 } from '@mui/material'
 import {useQuery} from '@tanstack/react-query'
 import {Link as RouterLink} from '@tanstack/react-router'
-import {ReactNode, useLayoutEffect, useState} from 'react'
+import {useLayoutEffect, useState} from 'react'
 import {useResizeDetector} from 'react-resize-detector'
 
 import {useEditProjectMetadata} from '../../api/mutations'
@@ -21,13 +21,11 @@ import {
 } from '../../api/queries'
 import useApi from '../../api/useApi'
 import ShowMoreButton from '../../components/buttons/ShowMoreButton'
-import {
-  CheckIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  CloseIcon,
-  EditIcon,
-} from '../../components/misc/icons'
+import {CheckIcon, CloseIcon, EditIcon} from '../../components/misc/icons'
+import AtAGlancePanel, {
+  AtAGlanceDetailRow,
+  AtAGlanceSectionHeader,
+} from '../../components/page/AtAGlancePanel'
 import {DoiChip} from '../../components/project/DoiChip'
 import {useSnackbar} from '../../components/snackbar/useSnackbar'
 import config from '../../config'
@@ -100,15 +98,6 @@ function CollaboratorRow({
   )
 }
 
-const panelTitleSx = {
-  color: 'text.secondary',
-  fontSize: '0.875rem',
-  fontWeight: 700,
-  letterSpacing: '0.02857em',
-  lineHeight: 1.25,
-  textTransform: 'uppercase',
-}
-
 // Five lines at lineHeight 1.43 matches the height the description used to be
 // clipped to. The -webkit-box form is what makes the browser add the ellipsis.
 const DESCRIPTION_CLAMP_LINES = 5
@@ -120,31 +109,6 @@ const descriptionClampSx = {
   textOverflow: 'ellipsis',
 } as const
 
-/** Icon, title and optional trailing action shared by every panel section. */
-function SectionHeader({action, title}: {action?: ReactNode; title: string}) {
-  return (
-    <Box sx={{alignItems: 'center', display: 'flex', gap: 1}}>
-      <Typography sx={{...panelTitleSx, flex: 1}} variant='body2'>
-        {title}
-      </Typography>
-      {action}
-    </Box>
-  )
-}
-
-function DetailRow({label, value}: {label: string; value: string | number}) {
-  return (
-    <Box sx={{display: 'flex', justifyContent: 'space-between', gap: 2}}>
-      <Typography color='text.secondary' variant='body2'>
-        {label}
-      </Typography>
-      <Typography sx={{textAlign: 'right'}} variant='body2'>
-        {value}
-      </Typography>
-    </Box>
-  )
-}
-
 export default function ProjectDetailsPanel({
   project,
   canWrite = false,
@@ -154,7 +118,6 @@ export default function ProjectDetailsPanel({
   const {mutateAsync: editProjectMetadata, isPending: isSaving} =
     useEditProjectMetadata()
   const snackbar = useSnackbar()
-  const [collapsed, setCollapsed] = useState(false)
   const [editingDescription, setEditingDescription] = useState(false)
   const [descriptionDraft, setDescriptionDraft] = useState(
     project.description ?? '',
@@ -195,7 +158,6 @@ export default function ProjectDetailsPanel({
     // Small tolerance for sub-pixel rounding.
     setDescriptionOverflows(element.scrollHeight - element.clientHeight > 1)
   }, [
-    collapsed,
     description,
     descriptionExpanded,
     descriptionRef,
@@ -216,227 +178,188 @@ export default function ProjectDetailsPanel({
     }
   }
 
-  if (collapsed) {
-    return (
-      <Box component='aside' sx={{flexShrink: 0}}>
-        <Tooltip title='Expand project details' placement='left'>
-          <IconButton
-            aria-label='Expand project details'
-            onClick={() => setCollapsed(false)}
-            size='small'
-          >
-            <ChevronLeftIcon />
-          </IconButton>
-        </Tooltip>
-      </Box>
-    )
-  }
-
   return (
-    <Box
-      component='aside'
-      sx={{
-        flexShrink: 0,
-        width: {xs: '100%', lg: 300},
-      }}
-    >
-      <Box sx={{alignItems: 'center', display: 'flex', p: 2, pt: 1}}>
-        <Typography sx={{...panelTitleSx, flex: 1}} variant='body2'>
-          At a glance
-        </Typography>
-        <Tooltip title='Collapse project details'>
-          <IconButton
-            aria-label='Collapse project details'
-            onClick={() => setCollapsed(true)}
-            size='small'
-          >
-            <ChevronRightIcon />
-          </IconButton>
-        </Tooltip>
-      </Box>
-      <Divider />
-      <Stack spacing={2} sx={{p: 2}}>
-        <Stack spacing={1}>
-          <SectionHeader
-            action={
-              canWrite &&
-              (editingDescription ? (
-                <>
-                  <Tooltip title='Cancel editing'>
-                    <IconButton
-                      aria-label='Cancel editing project description'
-                      disabled={isSaving}
-                      onClick={() => setEditingDescription(false)}
-                      size='small'
-                    >
-                      <CloseIcon fontSize='small' />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title='Save description'>
-                    <IconButton
-                      aria-label='Save project description'
-                      disabled={isSaving}
-                      onClick={handleSaveDescription}
-                      size='small'
-                    >
-                      <CheckIcon fontSize='small' />
-                    </IconButton>
-                  </Tooltip>
-                </>
-              ) : (
-                <Tooltip title='Edit project description'>
+    <AtAGlancePanel>
+      <Stack spacing={1}>
+        <AtAGlanceSectionHeader
+          action={
+            canWrite &&
+            (editingDescription ? (
+              <>
+                <Tooltip title='Cancel editing'>
                   <IconButton
-                    aria-label='Edit project description'
-                    onClick={() => {
-                      setDescriptionDraft(description)
-                      setEditingDescription(true)
-                    }}
+                    aria-label='Cancel editing project description'
+                    disabled={isSaving}
+                    onClick={() => setEditingDescription(false)}
                     size='small'
                   >
-                    <EditIcon fontSize='small' />
+                    <CloseIcon fontSize='small' />
                   </IconButton>
                 </Tooltip>
-              ))
-            }
-            title='Description'
+                <Tooltip title='Save description'>
+                  <IconButton
+                    aria-label='Save project description'
+                    disabled={isSaving}
+                    onClick={handleSaveDescription}
+                    size='small'
+                  >
+                    <CheckIcon fontSize='small' />
+                  </IconButton>
+                </Tooltip>
+              </>
+            ) : (
+              <Tooltip title='Edit project description'>
+                <IconButton
+                  aria-label='Edit project description'
+                  onClick={() => {
+                    setDescriptionDraft(description)
+                    setEditingDescription(true)
+                  }}
+                  size='small'
+                >
+                  <EditIcon fontSize='small' />
+                </IconButton>
+              </Tooltip>
+            ))
+          }
+          title='Description'
+        />
+        {editingDescription ? (
+          <TextField
+            aria-label='Project description'
+            autoFocus
+            fullWidth
+            multiline
+            minRows={5}
+            maxRows={10}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                event.preventDefault()
+                setEditingDescription(false)
+              }
+            }}
+            value={descriptionDraft}
+            onChange={(event) => setDescriptionDraft(event.target.value)}
           />
-          {editingDescription ? (
-            <TextField
-              aria-label='Project description'
-              autoFocus
-              fullWidth
-              multiline
-              minRows={5}
-              maxRows={10}
-              onKeyDown={(event) => {
-                if (event.key === 'Escape') {
-                  event.preventDefault()
-                  setEditingDescription(false)
-                }
+        ) : (
+          <>
+            <Typography
+              ref={descriptionRef}
+              sx={{
+                lineHeight: 1.43,
+                whiteSpace: 'pre-wrap',
+                ...(descriptionExpanded ? {} : descriptionClampSx),
               }}
-              value={descriptionDraft}
-              onChange={(event) => setDescriptionDraft(event.target.value)}
-            />
-          ) : (
-            <>
-              <Typography
-                ref={descriptionRef}
-                sx={{
-                  lineHeight: 1.43,
-                  whiteSpace: 'pre-wrap',
-                  ...(descriptionExpanded ? {} : descriptionClampSx),
-                }}
-                variant='body2'
-              >
-                {description || '—'}
-              </Typography>
-              {description && descriptionOverflows && (
-                <ShowMoreButton
-                  expanded={descriptionExpanded}
-                  onToggle={setDescriptionExpanded}
-                  sx={{alignSelf: 'flex-start'}}
-                />
-              )}
-            </>
-          )}
-        </Stack>
-        <Divider />
-        <Stack spacing={1}>
-          <SectionHeader title='Collaborators' />
-          {project.coauthors?.length || coauthorGroups.length ? (
-            <CollaboratorRow
-              groups={coauthorGroups}
-              label='Co-authors'
-              users={project.coauthors}
-            />
-          ) : null}
-          {project.reviewers?.length || reviewerGroups.length ? (
-            <CollaboratorRow
-              groups={reviewerGroups}
-              label='Reviewers'
-              users={project.reviewers}
-            />
-          ) : null}
-          {!project.coauthors?.length &&
-          !project.reviewers?.length &&
-          !coauthorGroups.length &&
-          !reviewerGroups.length ? (
-            <Typography color='text.secondary' variant='body2'>
-              No collaborators
-            </Typography>
-          ) : null}
-        </Stack>
-        <Divider />
-        <Stack spacing={1}>
-          <SectionHeader title='License' />
-          {licenseUrl ? (
-            <Link
-              href={licenseUrl}
-              rel='noopener noreferrer'
-              target='_blank'
               variant='body2'
             >
-              {project.license}
-            </Link>
-          ) : (
-            <Typography variant='body2'>{project.license || '—'}</Typography>
-          )}
-        </Stack>
-        <Divider />
-        <Stack spacing={1}>
-          <SectionHeader title='Timeline' />
-          <DetailRow
-            label='Created'
-            value={formatDate(project.upload_create_time)}
-          />
-          <DetailRow
-            label='Last processed'
-            value={formatDate(project.complete_time)}
-          />
-        </Stack>
-
-        <Divider />
-        <Stack spacing={1}>
-          <SectionHeader title='Statistics' />
-          <DetailRow label='Entries' value={project.n_entries ?? 0} />
-          <DetailRow label='Entry types' value={entryTypeCount} />
-          {/* TODO: Add file count and total file size when available in project metadata. */}
-        </Stack>
-
-        <Divider />
-        <SectionHeader
-          action={
-            <Chip
-              color={project.published ? 'success' : 'default'}
-              label={publicationLabel}
-              size='small'
-            />
-          }
-          title='Publication'
-        />
-        {project.doi?.id && <DoiChip doiId={project.doi.id} />}
-        {project.published && project.publish_time && (
-          <DetailRow
-            label='Published'
-            value={formatDate(project.publish_time)}
-          />
-        )}
-        {!project.published &&
-          project.upload_id &&
-          isMainAuthor &&
-          config?.datacite?.enabled && (
-            <Typography color='text.secondary' variant='body2'>
-              Publish to get a citable DOI —{' '}
-              <Link
-                component={RouterLink}
-                to={`/projects/${project.upload_id}/settings`}
-                underline='hover'
-              >
-                go to Settings
-              </Link>
+              {description || '—'}
             </Typography>
-          )}
+            {description && descriptionOverflows && (
+              <ShowMoreButton
+                expanded={descriptionExpanded}
+                onToggle={setDescriptionExpanded}
+                sx={{alignSelf: 'flex-start'}}
+              />
+            )}
+          </>
+        )}
       </Stack>
-    </Box>
+      <Divider />
+      <Stack spacing={1}>
+        <AtAGlanceSectionHeader title='Collaborators' />
+        {project.coauthors?.length || coauthorGroups.length ? (
+          <CollaboratorRow
+            groups={coauthorGroups}
+            label='Co-authors'
+            users={project.coauthors}
+          />
+        ) : null}
+        {project.reviewers?.length || reviewerGroups.length ? (
+          <CollaboratorRow
+            groups={reviewerGroups}
+            label='Reviewers'
+            users={project.reviewers}
+          />
+        ) : null}
+        {!project.coauthors?.length &&
+        !project.reviewers?.length &&
+        !coauthorGroups.length &&
+        !reviewerGroups.length ? (
+          <Typography color='text.secondary' variant='body2'>
+            No collaborators
+          </Typography>
+        ) : null}
+      </Stack>
+      <Divider />
+      <Stack spacing={1}>
+        <AtAGlanceSectionHeader title='License' />
+        {licenseUrl ? (
+          <Link
+            href={licenseUrl}
+            rel='noopener noreferrer'
+            target='_blank'
+            variant='body2'
+          >
+            {project.license}
+          </Link>
+        ) : (
+          <Typography variant='body2'>{project.license || '—'}</Typography>
+        )}
+      </Stack>
+      <Divider />
+      <Stack spacing={1}>
+        <AtAGlanceSectionHeader title='Timeline' />
+        <AtAGlanceDetailRow
+          label='Created'
+          value={formatDate(project.upload_create_time)}
+        />
+        <AtAGlanceDetailRow
+          label='Last processed'
+          value={formatDate(project.complete_time)}
+        />
+      </Stack>
+
+      <Divider />
+      <Stack spacing={1}>
+        <AtAGlanceSectionHeader title='Statistics' />
+        <AtAGlanceDetailRow label='Entries' value={project.n_entries ?? 0} />
+        <AtAGlanceDetailRow label='Entry types' value={entryTypeCount} />
+        {/* TODO: Add file count and total file size when available in project metadata. */}
+      </Stack>
+
+      <Divider />
+      <AtAGlanceSectionHeader
+        action={
+          <Chip
+            color={project.published ? 'success' : 'default'}
+            label={publicationLabel}
+            size='small'
+          />
+        }
+        title='Publication'
+      />
+      {project.doi?.id && <DoiChip doiId={project.doi.id} />}
+      {project.published && project.publish_time && (
+        <AtAGlanceDetailRow
+          label='Published'
+          value={formatDate(project.publish_time)}
+        />
+      )}
+      {!project.published &&
+        project.upload_id &&
+        isMainAuthor &&
+        config?.datacite?.enabled && (
+          <Typography color='text.secondary' variant='body2'>
+            Publish to get a citable DOI —{' '}
+            <Link
+              component={RouterLink}
+              to={`/projects/${project.upload_id}/settings`}
+              underline='hover'
+            >
+              go to Settings
+            </Link>
+          </Typography>
+        )}
+    </AtAGlancePanel>
   )
 }

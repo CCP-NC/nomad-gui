@@ -9,7 +9,7 @@ export type PageContext = {
 export const pageContext = React.createContext<PageContext>({
   scrollRef: {current: null},
   isScrolled: false,
-  maxWidth: '1280px',
+  maxWidth: '1320px',
 })
 
 /**

@@ -1,4 +1,4 @@
-import {Alert, Button, Card, CardContent} from '@mui/material'
+import {Alert, Box, Button, Card, CardContent} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {Link, useParams, useSearch} from '@tanstack/react-router'
 import {useEffect, useMemo, useRef, useState} from 'react'
@@ -33,6 +33,7 @@ import {EntryResponse, MSectionResponse} from '../../models/graphResponseModels'
 import {PermissionsData} from '../../utils/permissions'
 import useEntry from './EntryContext'
 import EntryDataEditor from './EntryDataEditor'
+import EntryDetailsPanel from './EntryDetailsPanel'
 import EntryLayoutSelector from './EntryLayoutSelector'
 import TechnicalViewToggle from './TechnicalViewToggle'
 import useTechnicalViewToggle from './useTechnicalViewToggle'
@@ -253,51 +254,63 @@ export default function EntryOverview() {
   return (
     <SchemaDrawerProvider>
       <PageContent>
-        <PageActions
-          sx={{minHeight: 48}}
-          icon={<FileIcon />}
-          title='Entry overview'
-          xs={{
-            right: (
-              <Button
-                variant='contained'
-                component={Link}
-                to={mainfileUrl}
-                endIcon={<GoToIcon />}
-              >
-                Go to File
-              </Button>
-            ),
+        <Box
+          sx={{
+            alignItems: 'flex-start',
+            display: 'flex',
+            flexDirection: {xs: 'column', lg: 'row'},
+            gap: 3,
           }}
-          md={{
-            right: (
-              <>
-                <EntryLayoutSelector />
-                <TechnicalViewToggle
-                  technicalView={technicalView}
-                  onToggle={onTechnicalViewToggle}
-                />
-                {writable && (
+        >
+          <Box sx={{flex: 1, minWidth: 0, width: '100%'}}>
+            <PageActions
+              sx={{minHeight: 48}}
+              icon={<FileIcon color='primary' />}
+              title='Entry overview'
+              xs={{
+                right: (
+                  <Button
+                    variant='contained'
+                    component={Link}
+                    to={mainfileUrl}
+                    endIcon={<GoToIcon />}
+                  >
+                    Go to File
+                  </Button>
+                ),
+              }}
+              md={{
+                right: (
                   <>
-                    <PreviewButton />
-                    <EditUndo />
-                    <EditRedo />
-                    <EditSave />
+                    <EntryLayoutSelector />
+                    <TechnicalViewToggle
+                      technicalView={technicalView}
+                      onToggle={onTechnicalViewToggle}
+                    />
+                    {writable && (
+                      <>
+                        <PreviewButton />
+                        <EditUndo />
+                        <EditRedo />
+                        <EditSave />
+                      </>
+                    )}
+                    <Button
+                      variant='contained'
+                      component={Link}
+                      to={mainfileUrl}
+                      endIcon={<GoToIcon />}
+                    >
+                      Go to File
+                    </Button>
                   </>
-                )}
-                <Button
-                  variant='contained'
-                  component={Link}
-                  to={mainfileUrl}
-                  endIcon={<GoToIcon />}
-                >
-                  Go to File
-                </Button>
-              </>
-            ),
-          }}
-        />
-        {pageContent}
+                ),
+              }}
+            />
+            {pageContent}
+          </Box>
+          <EntryDetailsPanel entry={index} />
+        </Box>
       </PageContent>
     </SchemaDrawerProvider>
   )

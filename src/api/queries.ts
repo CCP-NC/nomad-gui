@@ -236,6 +236,7 @@ export function getEntryWithServerLayoutOptions(
               metadata: {
                 entry_type: '*',
                 entry_name: '*',
+                upload_name: '*',
                 entry_references: '*',
                 section_defs: '*',
                 last_processing_time: '*',
