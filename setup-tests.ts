@@ -27,6 +27,7 @@ vi.mock('./src/hooks/useUserGroups', () => ({
 
 vi.mock('./src/config', () => ({
   default: {
+    documentation: {url: 'https://docs.nomad-lab.eu'},
     keycloak: {
       public_server_url: 'http://localhost/auth',
       realm_name: 'test',

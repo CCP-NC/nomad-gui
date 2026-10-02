@@ -1,3 +1,4 @@
+import json
 import types
 
 import pytest
@@ -8,6 +9,7 @@ import nomad_gui.apis as gui_apis
 from nomad_gui.apis import (
     GUIAPIEntryPoint,
     build_metainfo_snapshot,
+    generate_config,
     resolve_plugin_packages,
 )
 
@@ -131,3 +133,16 @@ def test_resolve_plugin_packages():
     )
 
     assert owners == {class_based: 'plugin_a', custom_name: 'plugin_b'}
+
+
+def test_generate_config_exposes_documentation_url(monkeypatch):
+    monkeypatch.setattr(
+        gui_apis.config.documentation, 'url', 'https://docs.example.org/1.4.3'
+    )
+
+    config_js = generate_config()
+    prefix, suffix = 'window.nomadConfig = ', ';'
+    assert config_js.startswith(prefix) and config_js.endswith(suffix)
+    config_data = json.loads(config_js[len(prefix) : -len(suffix)])
+
+    assert config_data['documentation'] == {'url': 'https://docs.example.org/1.4.3'}

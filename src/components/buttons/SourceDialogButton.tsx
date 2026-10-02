@@ -21,7 +21,8 @@ import JsonViewer from '../../components/fileviewer/JsonViewer'
 import Markdown from '../../components/markdown/Markdown'
 import {CodeIcon} from '../../components/misc/icons'
 import useApiData from '../../hooks/useApiData'
-import {apiBase, appBase} from '../../legacy/config'
+import {apiBase} from '../../legacy/config'
+import {ENV} from '../../utils/env'
 import CodeBlock, {CodeSurface} from '../misc/CodeBlock'
 import JsonCodeBlock from '../misc/JsonCodeBlock'
 import ShowMoreButton from './ShowMoreButton'
@@ -142,7 +143,7 @@ export const SourceApiDialogButton = React.memo(function SourceApiDialogButton({
 }: SourceApiDialogButtonProps) {
   const help =
     'This page is rendered from the NOMAD API. See the ' +
-    `[API documentation](${appBase}/docs/api.html) or the ` +
+    `[API documentation](${ENV.DOCS_URL}/howto/manage/program/api.html) or the ` +
     `[API dashboard](${apiBase}).`
 
   return (

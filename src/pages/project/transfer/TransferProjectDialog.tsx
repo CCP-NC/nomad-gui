@@ -27,6 +27,7 @@ import {useSnackbar} from '../../../components/snackbar/useSnackbar'
 import Help from '../../../components/values/actions/Help'
 import {UploadResponse as ProjectResponse} from '../../../models/graphResponseModels'
 import {Route as projectRoute} from '../../../routes/projects/$projectId'
+import {ENV} from '../../../utils/env'
 import {isValidHttpUrl} from '../../../utils/utils'
 
 interface Props {
@@ -212,7 +213,7 @@ const TransferProjectDialog = ({project, open, setOpen}: Props) => {
                 <Tooltip title='Personal Access Token help'>
                   <Help
                     content={`
-    A Personal Access Token (PAT) from the transfer destination authorizes NOMAD to import the project into your account there. Create the token on the destination deployment and grant it at least the \`uploads:import\` scope. The token remains valid until its configured expiration date or until you revoke it. See the [documentation](https://docs.nomad-lab.eu/howto/manage/program/auth.html) for instructions.
+    A Personal Access Token (PAT) from the transfer destination authorizes NOMAD to import the project into your account there. Create the token on the destination deployment and grant it at least the \`uploads:import\` scope. The token remains valid until its configured expiration date or until you revoke it. See the [documentation](${ENV.DOCS_URL}/howto/manage/program/auth.html) for instructions.
     `}
                   />
                 </Tooltip>

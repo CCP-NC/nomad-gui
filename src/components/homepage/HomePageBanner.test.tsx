@@ -35,6 +35,7 @@ vi.mock('../../utils/env', () => ({
   ENV: {
     API_URL: 'http://localhost:8000/api/v1',
     BASE_URL: '/',
+    DOCS_URL: 'https://docs.example.org/1.4.3',
   },
 }))
 
@@ -94,7 +95,7 @@ describe('HomePageBanner', () => {
     const docsButton = screen.getByRole('link', {
       name: 'Visit the NOMAD documentation',
     })
-    expect(docsButton).toHaveAttribute('href', '//docs/')
+    expect(docsButton).toHaveAttribute('href', 'https://docs.example.org/1.4.3')
     expect(docsButton).toHaveAttribute('target', '_blank')
   })
 

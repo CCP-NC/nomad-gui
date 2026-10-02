@@ -110,11 +110,7 @@ export function HomePageBanner() {
                 </Button>
               </Tooltip>
               <Tooltip title='Visit the NOMAD documentation'>
-                <Button
-                  href={`${ENV.BASE_URL}/docs/`}
-                  target='_blank'
-                  variant='outlined'
-                >
+                <Button href={ENV.DOCS_URL} target='_blank' variant='outlined'>
                   Documentation
                 </Button>
               </Tooltip>

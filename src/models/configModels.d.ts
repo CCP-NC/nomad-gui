@@ -285,6 +285,16 @@ export type Url = string;
  */
 export type FooterLinks = FooterLink[];
 /**
+ *
+ *         The URL where the documentation for this deployment is hosted. If not
+ *         set, it defaults to the official NOMAD documentation for the installed
+ *         version, i.e. `https://docs.nomad-lab.eu/<version>` for release
+ *         versions like `1.4.3`, and the stable documentation at
+ *         `https://docs.nomad-lab.eu` otherwise.
+ *
+ */
+export type Url3 = string;
+/**
  * Set to `True` to indicate that this deployment is a NOMAD Oasis.
  */
 export type IsOasis = boolean;
@@ -2823,7 +2833,7 @@ export type Homepage1 = string;
 /**
  * Link to the plugin package documentation page, read from pyproject.toml.
  */
-export type Documentation = string;
+export type Documentation1 = string;
 /**
  * Link to the plugin package source code repository, read from pyproject.toml.
  */
@@ -2854,6 +2864,7 @@ export interface Config {
   services?: Services;
   auth?: Auth;
   meta?: Meta;
+  documentation?: Documentation;
   oasis?: Oasis;
   north?: NORTH;
   fs?: FS;
@@ -2997,6 +3008,12 @@ export interface Beta {
 export interface FooterLink {
   title: Title;
   url: Url;
+}
+/**
+ * Settings for the documentation associated with this NOMAD deployment.
+ */
+export interface Documentation {
+  url?: Url3;
 }
 /**
  * Configuration options specific to NOMAD Oasis deployments.
@@ -4384,7 +4401,7 @@ export interface PluginPackage9 {
   description?: Description22;
   version?: Version1;
   homepage?: Homepage1;
-  documentation?: Documentation;
+  documentation?: Documentation1;
   repository?: Repository;
   entry_points: EntryPoints1;
 }

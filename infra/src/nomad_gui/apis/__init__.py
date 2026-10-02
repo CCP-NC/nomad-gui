@@ -111,6 +111,7 @@ def generate_config():
             'description': '*',
             'footer_links': '*',
         },
+        'documentation': {'url': '*'},
         'auth': {
             'pat_max_lifetime': '*',
         },
