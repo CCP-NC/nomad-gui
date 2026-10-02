@@ -12,6 +12,7 @@ export type ProjectsSearch = {
   owned?: boolean
   is_published?: boolean
   upload_name?: string
+  upload_ids?: string[]
 }
 
 const projectsSearchDefaults: ProjectsSearch = {

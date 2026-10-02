@@ -53,6 +53,9 @@ export type SearchPageProps = {
    * default row links are relative.
    */
   getRowLink?: (row: EntryResponse) => RowLink | undefined
+  projectId?: string
+  /** Whether to show a column marking entries included from other projects. */
+  showIncluded?: boolean
 }
 
 type SearchPageSearchContext = {
@@ -67,7 +70,14 @@ type SearchPageSearchContext = {
  * results and optionally a customizable header above the search bar.
  */
 const SearchPage = React.memo<SearchPageProps>(
-  ({variant = 'default', header, headerBoxSx, getRowLink}) => {
+  ({
+    variant = 'default',
+    header,
+    headerBoxSx,
+    getRowLink,
+    projectId,
+    showIncluded,
+  }) => {
     'use no memo'
     const {useSetIsMenuOpen, useIsCollapsed, useSetIsCollapsed} =
       useSearchContext() as SearchPageSearchContext
@@ -180,7 +190,11 @@ const SearchPage = React.memo<SearchPageProps>(
               <Dashboard />
             </Box>
             <Box sx={{zIndex: 1}} data-tour-id='search-results'>
-              <SearchResults getRowLink={getRowLink} />
+              <SearchResults
+                projectId={projectId}
+                showIncluded={showIncluded}
+                getRowLink={getRowLink}
+              />
             </Box>
           </Box>
         </Box>

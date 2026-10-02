@@ -753,6 +753,46 @@ describe('getDefaultAppOptions', () => {
       }),
     )
   })
+
+  it('locks the search to the project when there are no included entries', async () => {
+    const api = {
+      post: vi.fn().mockResolvedValue({app: {}, search_quantities: {}}),
+    }
+    const query = getDefaultAppOptions(api as never, ['project-1'])
+    await query.queryFn!(undefined as never)
+
+    expect(api.post).toHaveBeenCalledWith(
+      'apps/validate',
+      expect.objectContaining({filters_locked: {upload_id: ['project-1']}}),
+    )
+  })
+
+  it('adds included entries created before the timestamp to the locked filters', async () => {
+    const api = {
+      post: vi.fn().mockResolvedValue({app: {}, search_quantities: {}}),
+    }
+    const includedQuery = {upload_id: {any: ['project-2']}}
+    const timestamp = '2026-01-01T00:00:00'
+    const query = getDefaultAppOptions(api as never, ['project-1'], {
+      query: includedQuery,
+      timestamp,
+    })
+    await query.queryFn!(undefined as never)
+
+    const filtersLocked = {
+      or: [
+        {upload_id: ['project-1']},
+        {and: [includedQuery, {entry_create_time: {lte: timestamp}}]},
+      ],
+    }
+    expect(api.post).toHaveBeenCalledWith(
+      'apps/validate',
+      expect.objectContaining({filters_locked: filtersLocked}),
+    )
+    expect(query.queryKey).toEqual(
+      queryKeys.defaultApp(['project-1'], filtersLocked),
+    )
+  })
 })
 
 describe('getSearchEntriesOptions', () => {

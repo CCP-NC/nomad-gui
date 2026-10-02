@@ -107,6 +107,8 @@ function WidthConstrained(props: {children?: React.ReactNode}) {
 }
 
 const debounceTime = 450
+// Logical operators that may be used as keys in the locked filters.
+const logicalOperators = ['and', 'or', 'not']
 
 /**
  * Returns the active free-text values in a GUI query.
@@ -888,12 +890,18 @@ const SearchContextInner = React.memo(
         default: (name: any) => guiLocked?.[name],
       })
 
-      // Used to set the locked state of several filters at once
+      // Used to set the locked state of several filters at once. Logical
+      // operators are included so that the locked filters can also contain
+      // and/or/not queries, which are passed to the API as they are.
       const lockedState = selector({
         key: `lockedState_${contextID}`,
         get: ({get}: any) => {
           const locks: any = {}
-          for (const key of get(filterNamesState) as Set<string>) {
+          const keys = [
+            ...(get(filterNamesState) as Set<string>),
+            ...logicalOperators,
+          ]
+          for (const key of keys) {
             const filter = get(lockedFamily(key))
             if (!isNil(filter)) locks[key] = filter
           }

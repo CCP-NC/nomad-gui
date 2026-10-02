@@ -1,8 +1,10 @@
 import {useSuspenseQuery} from '@tanstack/react-query'
 import {useSearch} from '@tanstack/react-router'
+import {isEmpty} from 'lodash-es'
 import {useState} from 'react'
 
 import {getDefaultAppOptions} from '../../api/appQueries'
+import {getProjectOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import {PageContent} from '../../components/page/PageContent'
 import {SearchContext} from '../../components/search/SearchContext'
@@ -13,7 +15,18 @@ import {Route as projectEntriesRoute} from '../../routes/projects/$projectId/ent
 export default function ProjectEntries() {
   const {projectId} = projectEntriesRoute.useParams()
   const api = useApi()
-  const {data} = useSuspenseQuery(getDefaultAppOptions(api!, [projectId]))
+  const {data: projectData} = useSuspenseQuery({
+    ...getProjectOptions(api!, projectId, true),
+    refetchInterval: (query) => {
+      const d = query.state.data as {process_running?: boolean} | undefined
+      return d?.process_running ? 2000 : false
+    },
+  })
+  const includedEntries = projectData?.included_entries
+
+  const {data} = useSuspenseQuery(
+    getDefaultAppOptions(api!, [projectId], includedEntries),
+  )
   const searchParams = useSearch({strict: false})
   const [initialSearchParams] = useState(() => searchParams)
 
@@ -34,7 +47,11 @@ export default function ProjectEntries() {
           id={data.app.path}
         >
           <SearchUrlSync />
-          <SearchPage variant='condensed' />
+          <SearchPage
+            projectId={projectId}
+            showIncluded={!isEmpty(includedEntries?.query)}
+            variant='condensed'
+          />
         </SearchContext>
       )}
     </PageContent>

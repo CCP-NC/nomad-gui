@@ -15,6 +15,7 @@ import EntryDownloadButton from '../../legacy/components/entry/EntryDownloadButt
 import {filterOptions} from '../../legacy/utils'
 import {Column} from '../../models/configModels'
 import {EntryResponse} from '../../models/graphResponseModels'
+import {IncludedChip} from '../project/IncludedChip'
 import ControlledDataTable, {
   ColumnDef,
   Pagination,
@@ -89,6 +90,9 @@ export type SearchResultsProps = {
    */
   getRowLink?: (row: EntryResponse) => RowLink | undefined
   'data-testid'?: string
+  projectId?: string
+  /** Whether to show a column marking entries included from other projects. */
+  showIncluded?: boolean
 }
 
 const defaultMRTOptions = getDefaultMRTOptions<EntryResponse>()
@@ -101,6 +105,8 @@ export const SearchResults = React.memo<SearchResultsProps>(
     getRowLink: getRowLinkOverride,
     'data-testid': testID = 'search-results',
     PaperProps,
+    projectId,
+    showIncluded,
   }) => {
     'use no memo'
 
@@ -237,6 +243,18 @@ export const SearchResults = React.memo<SearchResultsProps>(
         }
       })
 
+      if (showIncluded) {
+        baseColumns.push({
+          id: 'included',
+          header: 'Included',
+          size: 100,
+          grow: false,
+          align: 'center',
+          Cell: ({row}: {row: MRT_Row<EntryResponse>}) =>
+            row.original.upload_id != projectId && <IncludedChip />,
+        } as ColumnDef<EntryResponse>)
+      }
+
       if (rows?.actions?.enabled && Object.keys(actionDefinitions).length > 0) {
         baseColumns.push({
           id: 'actions',
@@ -281,7 +299,13 @@ export const SearchResults = React.memo<SearchResultsProps>(
       }
 
       return baseColumns
-    }, [columns, rows?.actions?.enabled, actionDefinitions])
+    }, [
+      columns,
+      rows?.actions?.enabled,
+      actionDefinitions,
+      showIncluded,
+      projectId,
+    ])
 
     const toolbarSelectActions = useCallback(() => {
       if (!noAction) {

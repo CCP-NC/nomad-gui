@@ -350,6 +350,8 @@ export function getProjectsOptions(api: Api, search: ProjectsSearch) {
           params.append('upload_name', uploadNameSearch)
         }
       }
+      if (search.upload_ids)
+        search.upload_ids.forEach((id) => params.append('upload_id', id))
       if (search.owned) params.append('is_owned', String(search.owned))
       if (search.is_published !== undefined) {
         params.append('is_published', String(search.is_published))
@@ -422,6 +424,7 @@ export function getProjectOptions(
               n_entries: '*',
               doi: '*' as never,
               description: '*',
+              included_entries: '*',
             },
           },
         },

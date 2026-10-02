@@ -872,7 +872,16 @@ export interface UploadResponse {
   processing_failed?: ProcessingFailed;
   entries?: EntriesResponse;
   files?: DirectoryResponse;
+  included_entries?: IncludedEntries;
 }
+
+export interface IncludedEntries {
+  query?: object;
+  query_error?: object;
+  timestamp?: string;
+  entry_ids?: string[];
+}
+
 export interface DOIResponse {
   id?: Id;
 }

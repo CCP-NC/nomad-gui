@@ -1734,6 +1734,7 @@ export interface UploadRequest {
   processing_failed?: ProcessingFailed;
   entries?: EntriesRequest;
   files?: DirectoryRequest;
+  included_entries?: '*';
 }
 export interface DOIRequest {
   id?: Id;

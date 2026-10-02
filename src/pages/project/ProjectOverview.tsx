@@ -5,12 +5,14 @@ import {getProjectFilesOptions, getProjectOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import {useRunActionDialog} from '../../components/actions/useRunActionDialog'
 import {useCreateEntryDialog} from '../../components/archive/useCreateEntryDialog'
+import SplitButton from '../../components/misc/SplitButton'
 import {CreateNewFolderIcon, FileIcon} from '../../components/misc/icons'
 import OpenInNorthButton from '../../components/north/OpenInNorthButton'
 import OpenInNorthMenuItems from '../../components/north/OpenInNorthMenuItems'
 import {useOpenInNorthDialog} from '../../components/north/useOpenInNorthDialog'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
+import {useIncludedEntriesDialog} from '../../components/project/useIncludedEntriesDialog'
 import {useNewFolderDialog} from '../../components/project/useNewFolderDialog'
 import {encodeURIPath} from '../../components/routing/utils'
 import {useActionSchemas} from '../../hooks/useActions'
@@ -34,6 +36,10 @@ export default function ProjectOverview() {
   const {canWrite, isMainAuthor} = usePermissions(project)
   const {open: openCreateEntry, dialog: createEntryDialog} =
     useCreateEntryDialog({projectId})
+  const {open: openAddIncludedEntriesDialog, dialog: addIncludedEntriesDialog} =
+    useIncludedEntriesDialog({
+      projectId,
+    })
   const path = ''
   const targetPath = encodeURIPath(path)
   const {open: openCreateFolder, dialog: createFolderDialog} =
@@ -90,6 +96,12 @@ export default function ProjectOverview() {
                   <>
                     <MenuItem onClick={openCreateEntry} disabled={!canWrite}>
                       New entry
+                    </MenuItem>
+                    <MenuItem
+                      onClick={openAddIncludedEntriesDialog}
+                      disabled={!canWrite}
+                    >
+                      Include entries from other projects
                     </MenuItem>
                     {entityType !== 'file' && (
                       <MenuItem onClick={openCreateFolder} disabled={!canWrite}>
@@ -151,13 +163,22 @@ export default function ProjectOverview() {
                       targetPath={targetPath}
                       disabled={!canWrite}
                     />
-                    <Button
-                      variant='contained'
-                      onClick={openCreateEntry}
+                    <SplitButton
                       disabled={!canWrite}
-                    >
-                      New entry
-                    </Button>
+                      keepSelectionOnItemClick={false}
+                      variant={'contained' as unknown as 'contained'}
+                      color={'primary' as unknown as 'primary'}
+                      buttons={[
+                        {
+                          children: 'New entry',
+                          onClick: openCreateEntry,
+                        },
+                        {
+                          children: 'Include entries from other projects',
+                          onClick: openAddIncludedEntriesDialog,
+                        },
+                      ]}
+                    />
                   </>
                 ),
               }}
@@ -176,6 +197,7 @@ export default function ProjectOverview() {
             {createFolderDialog}
             {runActionDialog}
             {northConfirmDialog}
+            {addIncludedEntriesDialog}
           </Box>
           <ProjectDetailsPanel
             project={project}

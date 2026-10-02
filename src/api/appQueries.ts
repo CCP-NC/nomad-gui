@@ -1,7 +1,9 @@
 import {queryOptions} from '@tanstack/react-query'
+import {isEmpty} from 'lodash-es'
 
 import type {AppApiModel, AppHookModel, AppModel} from '../hooks/useApp'
 import type {MetadataRequired} from '../models/graphRequestModels'
+import type {IncludedEntries} from '../models/graphResponseModels'
 import type {Api, RequestBody} from './ApiContext'
 import {queryKeys} from './queryKeys'
 
@@ -93,7 +95,39 @@ export function getValidatedAppOptions(
   })
 }
 
-export function getDefaultAppOptions(api: Api, projectIds: string[]) {
+/**
+ * Options for the app that lists the entries of one or more projects.
+ *
+ * @param api - The API instance to use.
+ * @param projectIds - The projects whose entries are shown.
+ * @param includedEntries - Entries included from other projects. Entries matching
+ *   the included query (and created before the optional timestamp) are shown in
+ *   addition to the project entries.
+ */
+export function getDefaultAppOptions(
+  api: Api,
+  projectIds: string[],
+  includedEntries?: IncludedEntries,
+) {
+  const projectQuery = {upload_id: projectIds}
+  const includedQuery = includedEntries?.query
+  let filtersLocked: Record<string, unknown> = projectQuery
+  if (!isEmpty(includedQuery)) {
+    filtersLocked = {
+      or: [
+        projectQuery,
+        includedEntries?.timestamp
+          ? {
+              and: [
+                includedQuery,
+                {entry_create_time: {lte: includedEntries.timestamp}},
+              ],
+            }
+          : includedQuery,
+      ],
+    }
+  }
+
   const defaultApp = {
     label: 'Project Entries',
     path: 'entries',
@@ -160,9 +194,7 @@ export function getDefaultAppOptions(api: Api, projectIds: string[]) {
         align: 'left',
       },
     ],
-    filters_locked: {
-      upload_id: projectIds,
-    },
+    filters_locked: filtersLocked,
     required: {
       include: [
         'entry_id',
@@ -190,6 +222,6 @@ export function getDefaultAppOptions(api: Api, projectIds: string[]) {
   return getValidatedAppOptions(
     api,
     defaultApp,
-    queryKeys.defaultApp(projectIds),
+    queryKeys.defaultApp(projectIds, filtersLocked),
   )
 }

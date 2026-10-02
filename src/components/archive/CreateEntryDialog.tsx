@@ -137,6 +137,7 @@ const CreateEntryDialog = memo(function CreateEntryDialog({
   const [pendingNavigation, setPendingNavigation] = useState<string>()
   const {showError} = useSnackbar()
   const [activeStep, setActiveStep] = useState(0)
+
   const nSteps = 2
   const nextDisabled = activeStep >= nSteps - 1
   const backDisabled = activeStep <= 0

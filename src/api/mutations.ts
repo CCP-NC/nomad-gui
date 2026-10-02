@@ -454,6 +454,27 @@ export function useEditProjectMetadata() {
   })
 }
 
+export type EditProjectIncludedEntriesArgs = {
+  projectId: string
+  edit: {query: Record<string, unknown>}
+}
+
+export function useEditProjectIncludedEntries() {
+  const api = useApi()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({projectId, edit}: EditProjectMetadataArgs) => {
+      return api.post(`uploads/${projectId}/included-entries`, edit, undefined)
+    },
+    onSuccess: async (_, {projectId}) => {
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.project.detail(projectId),
+      })
+    },
+  })
+}
+
 export function useDeleteProject() {
   const api = useApi()
   const queryClient = useQueryClient()
