@@ -1,7 +1,12 @@
 import {infiniteQueryOptions, queryOptions} from '@tanstack/react-query'
 
 import {extractUiSchema} from '../components/actions/extractUiSchema'
-import {getArchive} from '../components/archive/useArchive'
+import {
+  ArchiveTreeItemKind,
+  createArchiveStructureRequest,
+  withArchiveStructure,
+} from '../components/archive/archiveOutline'
+import {getArchive, requestArchiveData} from '../components/archive/useArchive'
 import {parseSectionPath} from '../components/archive/utils'
 import {Workflow} from '../components/editor/WorkflowViewer'
 import {getRequired} from '../components/editor/utils'
@@ -222,44 +227,48 @@ export function getEntryWithServerLayoutOptions(
     // recursive structural sharing can therefore stall while comparing refetches.
     structuralSharing: false,
     queryFn: async (): Promise<ServerLayoutQueryData> => {
-      const graph = await api.graph(
-        {
-          entries: {
-            [entryId]: {
-              entry_id: '*',
-              upload_id: '*',
-              parser_name: '*',
-              mainfile_path: '*',
-              mainfile_key: '*',
-              entry_create_time: '*',
-              complete_time: '*',
-              metadata: {
-                entry_type: '*',
-                entry_name: '*',
-                upload_name: '*',
-                entry_references: '*',
-                section_defs: '*',
-                last_processing_time: '*',
-                nomad_version: '*',
-                published: '*',
-                with_embargo: '*',
-                main_author: '*',
-                coauthors: '*',
-                reviewers: '*',
-                coauthor_groups: '*',
-                reviewer_groups: '*',
-                writers: '*',
-                writer_groups: '*',
-                viewers: '*',
-                viewer_groups: '*',
+      const graph = await requestArchiveData(
+        getArchive(entryId, {entry_id: entryId}),
+        () =>
+          api.graph(
+            {
+              entries: {
+                [entryId]: {
+                  entry_id: '*',
+                  upload_id: '*',
+                  parser_name: '*',
+                  mainfile_path: '*',
+                  mainfile_key: '*',
+                  entry_create_time: '*',
+                  complete_time: '*',
+                  metadata: {
+                    entry_type: '*',
+                    entry_name: '*',
+                    upload_name: '*',
+                    entry_references: '*',
+                    section_defs: '*',
+                    last_processing_time: '*',
+                    nomad_version: '*',
+                    published: '*',
+                    with_embargo: '*',
+                    main_author: '*',
+                    coauthors: '*',
+                    reviewers: '*',
+                    coauthor_groups: '*',
+                    reviewer_groups: '*',
+                    writers: '*',
+                    writer_groups: '*',
+                    viewers: '*',
+                    viewer_groups: '*',
+                  },
+                  default_layout_id: '*',
+                  matching_layouts: '*',
+                  archive: createAutoLayoutArchiveRequest(),
+                },
               },
-              default_layout_id: '*',
-              matching_layouts: '*',
-              archive: createAutoLayoutArchiveRequest(),
-            },
-          },
-        } satisfies GraphRequest,
-        {noLoading: options.noLoading},
+            } satisfies GraphRequest,
+            {noLoading: options.noLoading},
+          ),
       )
       const entryResponse = graph.entries?.[entryId]
       if (!entryResponse || typeof entryResponse !== 'object') {
@@ -674,6 +683,10 @@ export async function fetchArchive(
   }
 
   const request = createArchiveRequest(path)
+  // The archive tree shows the structure of the sections on the path, which is
+  // loaded with the same request. Only the content request is merged into the
+  // processed archive, the structure lives in the raw archive.
+  const navigationRequest = withArchiveStructure(request, archivePath)
 
   // If the request has already been made, we avoid redundant API calls
   // const archive = getArchive(entryId as string, {entry_id: entryId as string})
@@ -684,13 +697,16 @@ export async function fetchArchive(
 
   let response: GraphResponseWithSource
   try {
-    response = await api.graph(
-      {
-        entries: {
-          [entryId]: request as EntryRequest,
+    // not a response from before a save: it may hold what the server removed
+    response = await requestArchiveData(archive, () =>
+      api.graph(
+        {
+          entries: {
+            [entryId]: navigationRequest as EntryRequest,
+          },
         },
-      },
-      {noLoading: options.noLoading},
+        {noLoading: options.noLoading},
+      ),
     )
   } catch (error) {
     if (
@@ -703,23 +719,83 @@ export async function fetchArchive(
     throw error
   }
 
-  const archiveResponse = (response?.entries?.[entryId] as EntryResponse)
-    ?.archive as EntryResponse
-  const archiveRequest = request['archive'] as EntryResponse
+  const archiveRequest = request['archive'] as MSectionRequest
+  const archiveResponse = pruneToRequest(
+    (response?.entries?.[entryId] as EntryResponse)
+      ?.archive as MSectionResponse,
+    archiveRequest,
+  )
   const rawArchiveResponse = (
     response.source?.entries?.[entryId] as EntryResponse
   )?.archive as MSectionResponse | undefined
   try {
-    archive.startUpdate(archiveRequest as MSectionRequest)
-    archive.commitUpdate(
-      archiveResponse as MSectionResponse,
-      response,
-      rawArchiveResponse,
-    )
+    // A save may have changed any section on the server. The raw archive is
+    // then loaded anew, starting with this response, which covers the root
+    // and the path: nothing of what was loaded before the save is kept.
+    archive.dropStaleSource()
+    archive.startUpdate(archiveRequest)
+    archive.commitUpdate(archiveResponse, response, rawArchiveResponse)
   } catch (e) {
     archive.abortUpdate()
     throw e
   }
+}
+
+/**
+ * The part of a response that the given request asked for: the explicitly
+ * requested keys of each node on the path, and everything of the last node.
+ * The structure of the path's sections for the archive tree (their other
+ * subsections, paged lists, `m_response` reports) is left out, it must not be
+ * merged into the processed archive.
+ */
+export function pruneToRequest(
+  response: MSectionResponse,
+  request: MSectionRequest,
+): MSectionResponse {
+  const requestedKeys = Object.keys(request).filter(
+    (key) => key !== 'm_request' && key !== 'm_def',
+  )
+  if (requestedKeys.length === 0) {
+    return response
+  }
+  const pruned: MSectionResponse = {}
+  for (const [key, value] of Object.entries(response)) {
+    if (key.startsWith('m_') && key !== 'm_response') {
+      pruned[key] = value
+    }
+  }
+  for (const requestedKey of requestedKeys) {
+    const match = requestedKey.match(/^(.+)\[(\d+)\]$/)
+    const name = match ? match[1] : requestedKey
+    const index = match ? parseInt(match[2]) : undefined
+    const value = response[name]
+    const childRequest = request[requestedKey] as MSectionRequest
+    if (value === undefined) {
+      continue
+    }
+    if (index !== undefined && Array.isArray(value)) {
+      const list = Array.isArray(pruned[name])
+        ? (pruned[name] as unknown[])
+        : Array(value.length).fill(null)
+      const item = value[index]
+      list[index] =
+        item && typeof item === 'object'
+          ? pruneToRequest(item as MSectionResponse, childRequest)
+          : item
+      pruned[name] = list as MSectionResponse[]
+    } else if (index === undefined && Array.isArray(value)) {
+      pruned[name] = value.map((item) =>
+        item && typeof item === 'object'
+          ? pruneToRequest(item as MSectionResponse, childRequest)
+          : item,
+      ) as MSectionResponse[]
+    } else if (value && typeof value === 'object') {
+      pruned[name] = pruneToRequest(value as MSectionResponse, childRequest)
+    } else {
+      pruned[name] = value
+    }
+  }
+  return pruned
 }
 
 export function getArchiveOptions(
@@ -730,7 +806,8 @@ export function getArchiveOptions(
 ) {
   const archivePath = path || ''
   return queryOptions({
-    queryKey: queryKeys.archive.detail(entryId, path),
+    // the same key for `undefined` and `''`, the tree and the page share it
+    queryKey: queryKeys.archive.detail(entryId, archivePath),
     staleTime: shortStaleTime,
     // Archive holds the response data. Keep only a small completion token in
     // the query cache so structural sharing never traverses Graph responses
@@ -740,6 +817,55 @@ export function getArchiveOptions(
       return {entryId, path: archivePath}
     },
     gcTime: 5 * 60 * 1000,
+  })
+}
+
+/**
+ * Loads the structure of a node of the archive tree into the raw archive. The
+ * tree needs the response as sent by the server: `api.graph` replaces the
+ * `__INTERNAL__` references of sections that were not walked, which the tree
+ * relies on to tell them from sections without subsections.
+ */
+export async function fetchArchiveStructure(
+  api: Api,
+  entryId: string,
+  nodeId: string,
+  kind: ArchiveTreeItemKind,
+  page: number,
+) {
+  const archive = getArchive(entryId, {entry_id: entryId})
+  // not a response from before a save: the structure may be outdated
+  const response = await requestArchiveData(archive, () =>
+    api.graph(
+      {
+        entries: {
+          [entryId]: {
+            archive: createArchiveStructureRequest(nodeId, page, kind),
+          } as EntryRequest,
+        },
+      },
+      {noLoading: true},
+    ),
+  )
+  const entry = (response?.source ?? response)?.entries?.[entryId] as
+    | EntryResponse
+    | undefined
+  archive.mergeSource((entry?.archive ?? {}) as MSectionResponse)
+  return {entryId, nodeId, page}
+}
+
+/** The structure of a single archive tree node at the given page. */
+export function getArchiveStructureOptions(
+  api: Api,
+  entryId: string,
+  nodeId: string,
+  kind: ArchiveTreeItemKind,
+  page: number,
+) {
+  return queryOptions({
+    queryKey: queryKeys.archive.treeStructure(entryId, nodeId, page),
+    staleTime: shortStaleTime,
+    queryFn: () => fetchArchiveStructure(api, entryId, nodeId, kind, page),
   })
 }
 

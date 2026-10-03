@@ -172,6 +172,97 @@ function getIsQuantityEditable(definition: QuantityDefinition) {
   )
 }
 
+/**
+ * The properties of a section that are visible based on the definition and its
+ * annotations, in display order, and whether each one is editable. Subsections
+ * are editable if the section is (`editable`, `writable`); they then offer to
+ * add and remove sections.
+ */
+export function getVisibleProperties(
+  definition: SectionDefinition | undefined,
+  editable: boolean,
+  writable: boolean,
+) {
+  if (!definition) return []
+  const properties = definition?.m_annotations?.eln?.[0]?.properties
+  const display = definition?.m_annotations?.display?.[0]
+  const hide = definition?.m_annotations?.eln?.[0]?.hide || []
+  const allPropertiesByName = definition.all_properties || {}
+  const allProperties = Object.keys(allPropertiesByName)
+  const visibleList = getOptions(
+    display?.visible || properties?.visible,
+    allProperties,
+  )
+  const editableList = getOptions(
+    display?.editable || properties?.editable,
+    allProperties,
+  )
+  let filteredProperties = Object.values(allPropertiesByName)
+
+  // Filter based on visibility annotations
+  filteredProperties = filteredProperties.filter((property) =>
+    visibleList.includes(property.name),
+  )
+  filteredProperties = filteredProperties.filter(
+    (property) => !hide.includes(property.name),
+  )
+
+  for (const property of Object.values(allPropertiesByName)) {
+    const propertyVisible = property?.m_annotations?.display?.[0]?.visible
+    if (propertyVisible !== undefined) {
+      if (propertyVisible === true) {
+        if (!filteredProperties.includes(property)) {
+          filteredProperties.push(property)
+        }
+      } else if (filteredProperties.includes(property)) {
+        const index = filteredProperties.indexOf(property)
+        if (index > -1) {
+          filteredProperties.splice(index, 1)
+        }
+      }
+    }
+  }
+
+  // Sort based on the order annotation, with unspecified properties at the end
+  const order = display?.order || properties?.order || []
+  let visibleProperties = Object.values(allPropertiesByName).filter(
+    (property) => filteredProperties.includes(property),
+  )
+  visibleProperties = visibleProperties.map((property) => {
+    if (display?.editable || properties?.editable) {
+      return {...property, _isEditable: editableList.includes(property.name)}
+    } else {
+      return {...property, _isEditable: true}
+    }
+  })
+  visibleProperties = visibleProperties.map((property) => {
+    const propertyEditable = property?.m_annotations?.display?.[0]?.editable
+    if (propertyEditable !== undefined) {
+      return {...property, _isEditable: propertyEditable}
+    } else {
+      return property
+    }
+  })
+  const reversedOrder = order.toReversed()
+  visibleProperties.sort(
+    (a, b) =>
+      reversedOrder.indexOf(b.name) - reversedOrder.indexOf(a.name) ||
+      (a.m_parent_index || 0) - (b.m_parent_index || 0),
+  )
+
+  // Add information about editability
+  return visibleProperties.map((property) => ({
+    definition: property,
+    editable:
+      property.m_type === 'quantity'
+        ? writable &&
+          editable &&
+          getIsQuantityEditable(property as QuantityDefinition) &&
+          (properties?.editable ? editableList.includes(property.name) : true)
+        : writable && editable,
+  }))
+}
+
 export default function SubSectionValue({
   definition,
   value,
@@ -210,86 +301,13 @@ export default function SubSectionValue({
 
   // Get all property definitions that should be visible based the definitions and
   // annotations. Also resolves whether the quantity should be editable.
-  const allVisibleProperties = useMemo(() => {
-    if (missingSection || !definition) return []
-    const properties = definition?.m_annotations?.eln?.[0]?.properties
-    const display = definition?.m_annotations?.display?.[0]
-    const hide = definition?.m_annotations?.eln?.[0]?.hide || []
-    const allPropertiesByName = definition.all_properties || {}
-    const allProperties = Object.keys(allPropertiesByName)
-    const visibleList = getOptions(
-      display?.visible || properties?.visible,
-      allProperties,
-    )
-    const editableList = getOptions(
-      display?.editable || properties?.editable,
-      allProperties,
-    )
-    let filteredProperties = Object.values(allPropertiesByName)
-
-    // Filter based on visibility annotations
-    filteredProperties = filteredProperties.filter((property) =>
-      visibleList.includes(property.name),
-    )
-    filteredProperties = filteredProperties.filter(
-      (property) => !hide.includes(property.name),
-    )
-
-    for (const property of Object.values(allPropertiesByName)) {
-      const propertyVisible = property?.m_annotations?.display?.[0]?.visible
-      if (propertyVisible !== undefined) {
-        if (propertyVisible === true) {
-          if (!filteredProperties.includes(property)) {
-            filteredProperties.push(property)
-          }
-        } else if (filteredProperties.includes(property)) {
-          const index = filteredProperties.indexOf(property)
-          if (index > -1) {
-            filteredProperties.splice(index, 1)
-          }
-        }
-      }
-    }
-
-    // Sort based on the order annotation, with unspecified properties at the end
-    const order = display?.order || properties?.order || []
-    let visibleProperties = Object.values(allPropertiesByName).filter(
-      (property) => filteredProperties.includes(property),
-    )
-    visibleProperties = visibleProperties.map((property) => {
-      if (display?.editable || properties?.editable) {
-        return {...property, _isEditable: editableList.includes(property.name)}
-      } else {
-        return {...property, _isEditable: true}
-      }
-    })
-    visibleProperties = visibleProperties.map((property) => {
-      const propertyEditable = property?.m_annotations?.display?.[0]?.editable
-      if (propertyEditable !== undefined) {
-        return {...property, _isEditable: propertyEditable}
-      } else {
-        return property
-      }
-    })
-    const reversedOrder = order.toReversed()
-    visibleProperties.sort(
-      (a, b) =>
-        reversedOrder.indexOf(b.name) - reversedOrder.indexOf(a.name) ||
-        (a.m_parent_index || 0) - (b.m_parent_index || 0),
-    )
-
-    // Add information about editability
-    return visibleProperties.map((property) => ({
-      definition: property,
-      editable:
-        property.m_type === 'quantity'
-          ? writable &&
-            editable &&
-            getIsQuantityEditable(property as QuantityDefinition) &&
-            (properties?.editable ? editableList.includes(property.name) : true)
-          : writable && editable,
-    }))
-  }, [definition, editable, missingSection, writable])
+  const allVisibleProperties = useMemo(
+    () =>
+      missingSection
+        ? []
+        : getVisibleProperties(definition, editable, writable),
+    [definition, editable, missingSection, writable],
+  )
 
   // Get all quantities that should be shown based on the presence of data and the
   // editability.

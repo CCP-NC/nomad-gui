@@ -1,8 +1,8 @@
 import {createFileRoute} from '@tanstack/react-router'
 
-import {getArchiveOptions} from '../../../../../api/queries'
 import EntryArchive from '../../../../../pages/entry/EntryArchive'
 import EntryArchiveLoading from '../../../../../pages/entry/EntryArchiveLoading'
+import {loadArchiveRoute} from '../../../../../pages/entry/archiveRouteLoader'
 import {RouterContext} from '../../../../__root'
 
 export type EntrySearch = {
@@ -19,13 +19,6 @@ export const Route = createFileRoute(
   validateSearch: (search) => {
     return search as EntrySearch
   },
-  loader: ({context, params}) => {
-    const routerContext = context as RouterContext
-    void routerContext.queryClient
-      .prefetchQuery(
-        getArchiveOptions(routerContext.api, params.entryId, params._splat!),
-      )
-      .catch(() => undefined)
-    return null
-  },
+  loader: ({context, params}) =>
+    loadArchiveRoute(context as RouterContext, params.entryId, params._splat),
 })

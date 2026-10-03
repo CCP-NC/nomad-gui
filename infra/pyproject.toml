@@ -26,7 +26,8 @@ dependencies = [
 [dependency-groups]
 dev = ["ruff", "deptry>=0.25.1"]
 test = [
-  "nomad-lab[parsing,infrastructure]>=1.4.3.dev152",
+  # The archive tree needs the graph API options `include_quantities` and `depth`
+  "nomad-lab[parsing,infrastructure]>=1.4.4.dev245",
   "nomad-eln-mirage @ git+https://github.com/FAIRmat-NFDI/nomad-eln-mirage.git@b3b198c2326ac3993f83b9e3038c558df17e91e6",
 ]
 

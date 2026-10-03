@@ -100,10 +100,7 @@ function ProjectFilesInner() {
     useOpenInNorthDialog({path, projectId})
 
   return (
-    <PageContent
-      disablePadding
-      sx={{display: 'flex', minHeight: 0, overflowY: 'auto'}}
-    >
+    <PageContent sx={{display: 'flex', minHeight: 0}}>
       <Box
         display='flex'
         sx={{
@@ -115,7 +112,6 @@ function ProjectFilesInner() {
         <FilesTree />
         <Box
           flex={1}
-          paddingRight={PAGE_MARGIN_RIGHT}
           sx={{
             minWidth: 0,
             minHeight: 0,
@@ -123,7 +119,7 @@ function ProjectFilesInner() {
           }}
         >
           <Box sx={{display: 'flex'}}>
-            <Box sx={{marginLeft: PAGE_MARGIN_LEFT, my: 1}}>
+            <Box sx={{my: 1}}>
               {(isDrawerMode || !isTreeOpen) && (
                 <Tooltip
                   title={isTreeOpen ? 'Collapse file tree' : 'Expand file tree'}
@@ -264,7 +260,7 @@ function ProjectFilesInner() {
             </Box>
           </Box>
 
-          <Box flex={1} marginLeft={isTreeOpen ? 2 : PAGE_MARGIN_LEFT}>
+          <Box flex={1}>
             {type === 'File' ? (
               <ProjectFilePreview projectId={projectId} path={path} />
             ) : (

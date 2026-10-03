@@ -10,7 +10,11 @@ export default function EditUndo() {
   const {undo, changeStack} = useArchiveChanges()
 
   return (
-    <IconButton disabled={changeStack.length === 0} onClick={() => undo()}>
+    <IconButton
+      aria-label='Undo'
+      disabled={changeStack.length === 0}
+      onClick={() => undo()}
+    >
       <UndoIcon />
     </IconButton>
   )

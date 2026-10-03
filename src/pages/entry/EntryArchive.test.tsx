@@ -1,6 +1,6 @@
 import {useQuery} from '@tanstack/react-query'
 import {useParams} from '@tanstack/react-router'
-import {render, screen} from '@testing-library/react'
+import {render, screen, within} from '@testing-library/react'
 import type {ReactNode} from 'react'
 import {afterEach, describe, expect, it, vi} from 'vitest'
 
@@ -28,6 +28,7 @@ vi.mock('@tanstack/react-router', () => ({
 }))
 
 vi.mock('../../api/useApi')
+vi.mock('./ArchiveTree', () => ({default: () => null}))
 vi.mock('../../hooks/useAuth')
 vi.mock('../../components/navigation/useSelect')
 vi.mock('../../components/userStorage/useUserStorage', () => ({
@@ -84,12 +85,12 @@ describe('EntryArchive', () => {
   it('keeps the archive page structure while loading a subsection', () => {
     render(<EntryArchiveLoading />)
 
-    expect(screen.getByTestId('page-actions')).toHaveTextContent(
-      'Entry Archive',
-    )
-    expect(screen.getByRole('heading')).toBeInTheDocument()
+    const pageActions = screen.getByTestId('page-actions')
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
-    expect(document.querySelectorAll('.MuiSkeleton-root')).toHaveLength(3)
+    // the tree column is already in place, with its header
+    expect(screen.getByTestId('archive-tree')).toHaveTextContent('Archive')
+    const content = screen.getByTestId('archive-content')
+    expect(content.querySelectorAll('.MuiSkeleton-root')).toHaveLength(3)
   })
 
   it('keeps non-archive-parser entries read-only even when the user can write', () => {

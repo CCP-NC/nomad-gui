@@ -194,6 +194,15 @@ export type Size = number;
 export type MErrors4 = Error[];
 export type MIs1 = "Directory";
 export type MErrors5 = Error[];
+/**
+ *
+ *         The pages of paginated repeating subsections of this section, by name.
+ *         A list cannot carry an `m_response` of its own.
+ *
+ */
+export type SubsectionLists = {
+  [k: string]: ArchiveListResponseOptions;
+};
 export type MErrors6 = Error[];
 export type MDef = string;
 export type MDefId = string;
@@ -615,7 +624,21 @@ export type ExcludeFromSearch2 = boolean;
  * (i.e. `materials` for the amount of different material hashes).
  */
 export type Metrics3 = string[];
+/**
+ * The date histogram bucketing interval. Deprecated, use calendar_interval
+ * or fixed_interval instead.
+ */
 export type Interval1 = string;
+/**
+ * The calendar interval for the date histogram (e.g. 1s, 1m, 1h, 1d, 1w, 1M, 1q, 1y).
+ * Only one of calendar_interval or fixed_interval can be given.
+ */
+export type CalendarInterval = string;
+/**
+ * The fixed interval for the date histogram (e.g. 10m, 2h, 30s).
+ * Only one of calendar_interval or fixed_interval can be given.
+ */
+export type FixedInterval = string;
 /**
  * The aggregation data as a list.
  */
@@ -935,11 +958,19 @@ export interface DirectoryResponseOptions {
 }
 export interface MSectionResponse {
   m_errors?: MErrors5;
+  m_response?: ArchiveResponseOptions;
   m_def?: MDefResponse;
   [k: string]: unknown;
 }
+export interface ArchiveResponseOptions {
+  subsection_lists?: SubsectionLists;
+}
+export interface ArchiveListResponseOptions {
+  pagination: PaginationResponse;
+}
 export interface MDefResponse {
   m_errors?: MErrors6;
+  m_response?: ArchiveResponseOptions;
   m_def?: MDef;
   m_def_id?: MDefId;
   [k: string]: unknown;
@@ -1111,6 +1142,8 @@ export interface DateHistogramAggregationResponse {
   exclude_from_search?: ExcludeFromSearch2;
   metrics?: Metrics3;
   interval?: Interval1;
+  calendar_interval?: CalendarInterval;
+  fixed_interval?: FixedInterval;
   data?: Data2;
 }
 export interface AutoDateHistogramAggregationResponse {

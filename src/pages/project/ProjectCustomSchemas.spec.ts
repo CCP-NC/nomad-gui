@@ -417,10 +417,12 @@ test.describe(() => {
       page,
     )
 
-    await expect(
-      page.getByRole('link', {name: 'Data', exact: true}),
-    ).toBeVisible()
-    await page.getByRole('link', {name: 'Data', exact: true}).click()
+    // the archive tree links to the same section
+    const dataLink = page
+      .getByTestId('archive-content')
+      .getByRole('link', {name: 'Data', exact: true})
+    await expect(dataLink).toBeVisible()
+    await dataLink.click()
     await expect(page).toHaveURL(/\/archive\/data$/)
     await expect(page.getByText('H2O')).toBeVisible()
     const elementsButton = page.getByRole('button', {

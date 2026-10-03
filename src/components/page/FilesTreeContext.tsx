@@ -14,6 +14,8 @@ type FileTreeItem = {
   id: string
   label: string
   isEmpty?: boolean // Will be set to true when we try to fetch a folder content and it is empty
+  /** Known to have no children: no expand toggle is shown. */
+  isLeaf?: boolean
   pagination?: PaginationType
   children?: FileTreeItem[]
   /** Optional badge shown after the label (e.g. schema "repeats"). */
@@ -57,6 +59,9 @@ type TreeContextType = {
   emptyItemLabel?: string
   /** Renders an optional adornment before an item's label. */
   itemAdornment?: (item: FileTreeItem) => ReactNode
+  /** Renders optional actions after an item's label, shown while the item is
+   * hovered or focused. */
+  itemActions?: (item: FileTreeItem) => ReactNode
 }
 // Create a context with a default value
 const TreeContext = createContext<TreeContextType | null>(null)

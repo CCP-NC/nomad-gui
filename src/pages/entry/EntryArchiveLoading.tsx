@@ -1,18 +1,18 @@
 import {Card, CardContent, Skeleton, Stack} from '@mui/material'
 
 import {CardHeader} from '../../components/cards/CardHeader'
-import {ArchiveIcon} from '../../components/misc/icons'
 import {PageActions} from '../../components/page/PageActions'
-import {PageContent} from '../../components/page/PageContent'
+import {ArchiveTreeActionsRow, ArchiveTreeSkeleton} from './ArchiveTreeFrame'
+import EntryArchiveLayout from './EntryArchiveLayout'
 
-export default function EntryArchiveLoading() {
+export function EntryArchiveLoadingContent() {
   return (
-    <PageContent>
-      <PageActions
-        sx={{minHeight: 48}}
-        icon={<ArchiveIcon />}
-        title='Entry Archive'
-      />
+    <>
+      <ArchiveTreeActionsRow disabled>
+        <PageActions
+          sx={{minHeight: 48}}
+        />
+      </ArchiveTreeActionsRow>
       <Card sx={{width: '100%'}}>
         <CardHeader title={<Skeleton width={180} />} />
         <CardContent>
@@ -22,6 +22,14 @@ export default function EntryArchiveLoading() {
           </Stack>
         </CardContent>
       </Card>
-    </PageContent>
+    </>
+  )
+}
+
+export default function EntryArchiveLoading() {
+  return (
+    <EntryArchiveLayout tree={<ArchiveTreeSkeleton />}>
+      <EntryArchiveLoadingContent />
+    </EntryArchiveLayout>
   )
 }

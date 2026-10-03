@@ -41,6 +41,7 @@ vi.mock('./EntryDataEditor', () => ({
 
 vi.mock('./EntryLayoutSelector', () => ({
   default: () => <div />,
+  EntryLayoutMenuItems: () => null,
 }))
 
 afterEach(() => {

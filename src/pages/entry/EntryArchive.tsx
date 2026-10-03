@@ -12,6 +12,9 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
+  ListItemIcon,
+  ListItemText,
+  MenuItem,
   Tooltip,
   Typography,
 } from '@mui/material'
@@ -24,7 +27,9 @@ import useApi from '../../api/useApi'
 import EditRedo from '../../components/archive/EditRedo'
 import EditSave from '../../components/archive/EditSave'
 import EditUndo from '../../components/archive/EditUndo'
-import PreviewButton from '../../components/archive/PreviewButton'
+import PreviewButton, {
+  PreviewMenuItem,
+} from '../../components/archive/PreviewButton'
 import {
   SchemaDrawerProvider,
   useSchemaDrawer,
@@ -41,23 +46,22 @@ import JsonViewer from '../../components/fileviewer/JsonViewer'
 import {LayoutItem} from '../../components/layout/Layout'
 import ErrorBoundary from '../../components/misc/ErrorBoundary'
 import {
-  ArchiveIcon,
   ArrowBackIcon,
   ArrowDropDownIcon,
   CodeIcon,
   DoneIcon,
   SchemaIcon,
 } from '../../components/misc/icons'
-import useSelect from '../../components/navigation/useSelect'
 import {PageActions} from '../../components/page/PageActions'
-import {PageContent} from '../../components/page/PageContent'
-import {usePermissions} from '../../hooks/usePermissions'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {Section} from '../../utils/metainfo'
-import {PermissionsData} from '../../utils/permissions'
-import EntryArchiveLoading from './EntryArchiveLoading'
-import useEntry from './EntryContext'
-import TechnicalViewToggle from './TechnicalViewToggle'
+import ArchiveTree from './ArchiveTree'
+import {ArchiveTreeActionsRow} from './ArchiveTreeFrame'
+import EntryArchiveLayout from './EntryArchiveLayout'
+import {EntryArchiveLoadingContent} from './EntryArchiveLoading'
+import TechnicalViewToggle, {TechnicalViewMenuItem} from './TechnicalViewToggle'
+import useArchiveBasePath from './useArchiveBasePath'
+import useArchiveEditable from './useArchiveEditable'
 import useTechnicalViewToggle from './useTechnicalViewToggle'
 
 function EntryArchiveInner() {
@@ -66,9 +70,7 @@ function EntryArchiveInner() {
   const {entryId, _splat: path} = useParams({strict: false})
   useSuspenseQuery(getArchiveOptions(api!, entryId!, path))
   const archivePath = path || ''
-  const {isPage} = useSelect()
-  const {index, preview} = useEntry()
-  const {canWrite} = usePermissions(index as unknown as PermissionsData)
+  const {writable, preview, isEditable} = useArchiveEditable()
   const {value, source, getDefinition, change} =
     useArchiveProperty<MSectionResponse>(archivePath)
   const definition = value?.m_def as Section
@@ -95,13 +97,8 @@ function EntryArchiveInner() {
   const [jsonDialogOpen, setJsonDialogOpen] = useState(false)
   const {technicalView, onTechnicalViewToggle} = useTechnicalViewToggle()
 
-  // An entry is only editable if the user has the permissions to write to it and the data
-  // comes from an ArchiveParser. NOTE: Another alternative would be to recursively check
-  // if any of the subsections contains quantities with ELN annotations, but we don't do
-  // this here may not have all the full definitions (e.g. YAML schemas), and a recursive
-  // check can become expensive.
-  const writable = canWrite && isPage && index.parser_name === 'parsers/archive'
-  const editable = archivePath.startsWith('data') && writable && !preview
+  // the rules are shared with the archive tree
+  const editable = isEditable(archivePath)
 
   const {
     isBrowsingSubtype,
@@ -146,59 +143,70 @@ function EntryArchiveInner() {
   }, [navigate, archivePath])
 
   return (
-    <PageContent>
+    <>
       <ErrorBoundary>
-        <PageActions
-          sx={{minHeight: 48}}
-          icon={<ArchiveIcon />}
-          title='Entry Archive'
-          xs={{
-            right: (
-              <Tooltip title='Go to parent section'>
-                <span>
-                  <Button
-                    variant='outlined'
-                    onClick={handleBack}
-                    disabled={path === ''}
-                  >
-                    <ArrowBackIcon />
-                  </Button>
-                </span>
-              </Tooltip>
-            ),
-          }}
-          md={{
-            right: (
-              <>
-                {!schemaPackage && (
-                  <TechnicalViewToggle
-                    technicalView={technicalView}
-                    onToggle={onTechnicalViewToggle}
-                  />
-                )}
-                {writable && (
-                  <>
-                    <PreviewButton />
-                    <EditUndo />
-                    <EditRedo />
-                    <EditSave />
-                  </>
-                )}
-                <Tooltip title='Go to parent section'>
-                  <span>
-                    <Button
-                      variant='outlined'
-                      onClick={handleBack}
-                      disabled={path === ''}
-                    >
-                      <ArrowBackIcon />
-                    </Button>
-                  </span>
-                </Tooltip>
-              </>
-            ),
-          }}
-        />
+        <ArchiveTreeActionsRow>
+          <PageActions
+            sx={{minHeight: 48}}
+            xs={{
+              right: writable && (
+                <>
+                  <EditUndo />
+                  <EditRedo />
+                  <EditSave />
+                </>
+              ),
+              menu: (
+                <>
+                  {!schemaPackage && (
+                    <TechnicalViewMenuItem
+                      technicalView={technicalView}
+                      onToggle={onTechnicalViewToggle}
+                    />
+                  )}
+                  {writable && <PreviewMenuItem />}
+                  <MenuItem onClick={handleBack} disabled={path === ''}>
+                    <ListItemIcon>
+                      <ArrowBackIcon fontSize='small' />
+                    </ListItemIcon>
+                    <ListItemText>Go to parent section</ListItemText>
+                  </MenuItem>
+                </>
+              ),
+            }}
+            sm={{
+              right: (
+                <>
+                  {!schemaPackage && (
+                    <TechnicalViewToggle
+                      technicalView={technicalView}
+                      onToggle={onTechnicalViewToggle}
+                    />
+                  )}
+                  {writable && (
+                    <>
+                      <PreviewButton />
+                      <EditUndo />
+                      <EditRedo />
+                      <EditSave />
+                    </>
+                  )}
+                  <Tooltip title='Go to parent section'>
+                    <span>
+                      <Button
+                        variant='outlined'
+                        onClick={handleBack}
+                        disabled={path === ''}
+                      >
+                        <ArrowBackIcon />
+                      </Button>
+                    </span>
+                  </Tooltip>
+                </>
+              ),
+            }}
+          />
+        </ArchiveTreeActionsRow>
         <Card sx={{width: '100%'}}>
           <CardHeader
             title={
@@ -323,16 +331,29 @@ function EntryArchiveInner() {
           </DialogActions>
         </Dialog>
       </ErrorBoundary>
-    </PageContent>
+    </>
   )
 }
 
 export default function EntryArchive() {
+  const {entryId, _splat: path} = useParams({strict: false})
+  const basePath = useArchiveBasePath()
   return (
     <SchemaDrawerProvider>
-      <Suspense fallback={<EntryArchiveLoading />}>
-        <EntryArchiveInner />
-      </Suspense>
+      <EntryArchiveLayout
+        tree={
+          // The tree loads its own data, independently of the section.
+          <ArchiveTree
+            entryId={entryId!}
+            path={path || ''}
+            basePath={basePath}
+          />
+        }
+      >
+        <Suspense fallback={<EntryArchiveLoadingContent />}>
+          <EntryArchiveInner />
+        </Suspense>
+      </EntryArchiveLayout>
     </SchemaDrawerProvider>
   )
 }

@@ -1,13 +1,20 @@
 import {ThemeProvider, createTheme} from '@mui/material/styles'
 import {Link} from '@tanstack/react-router'
-import {render, screen, waitFor, within} from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React, {ComponentProps} from 'react'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
 import {lightTheme} from '../theme/themeOptions'
 import {PaginationType} from './CustomPagination'
-import FilesTree from './FilesTree'
+import FilesTree, {LOADING_SPINNER_DELAY_MS} from './FilesTree'
 import TreeContext, {
   FileTreeItem,
   FileTreeMode,
@@ -724,6 +731,70 @@ describe('FilesTree', () => {
           document.querySelector('.MuiCircularProgress-root'),
         ).not.toBeInTheDocument(),
       )
+    })
+  })
+
+  describe('delayed loading spinner', () => {
+    it('keeps the toggle for loads shorter than the spinner delay', async () => {
+      let resolve: () => void
+      const loadFolderChildren = vi.fn(
+        () =>
+          new Promise<void>((res) => {
+            resolve = res
+          }),
+      )
+      const setExpandedItems = vi.fn()
+      const {user} = setup({
+        items: [makeDir('fast-folder', 'fast-folder')],
+        expandedItems: [],
+        loadFolderChildren,
+        setExpandedItems,
+      })
+
+      await user.click(screen.getByRole('button', {name: /expand item/i}))
+      expect(loadFolderChildren).toHaveBeenCalledTimes(1)
+      // still loading, but before the delay the toggle stays in place
+      expect(
+        screen.getByRole('button', {name: /expand item/i}),
+      ).toBeInTheDocument()
+      expect(
+        document.querySelector('.MuiCircularProgress-root'),
+      ).not.toBeInTheDocument()
+
+      await act(async () => resolve!())
+      expect(setExpandedItems).toHaveBeenCalledTimes(1)
+      await new Promise((res) => setTimeout(res, LOADING_SPINNER_DELAY_MS * 2))
+      expect(
+        document.querySelector('.MuiCircularProgress-root'),
+      ).not.toBeInTheDocument()
+    })
+
+    it('ignores repeated clicks while loading', async () => {
+      let resolve: () => void
+      const loadFolderChildren = vi.fn(
+        () =>
+          new Promise<void>((res) => {
+            resolve = res
+          }),
+      )
+      const setExpandedItems = vi.fn()
+      setup({
+        items: [makeDir('slow-folder', 'slow-folder')],
+        expandedItems: [],
+        loadFolderChildren,
+        setExpandedItems,
+      })
+
+      // both clicks land before the spinner could replace the toggle
+      const toggle = screen.getByRole('button', {name: /expand item/i})
+      act(() => {
+        fireEvent.click(toggle)
+        fireEvent.click(toggle)
+      })
+      await act(async () => resolve!())
+
+      expect(loadFolderChildren).toHaveBeenCalledTimes(1)
+      expect(setExpandedItems).toHaveBeenCalledTimes(1)
     })
   })
 

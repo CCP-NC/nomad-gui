@@ -113,6 +113,7 @@ build e2e_tests nomad image:
       --destination "${CI_REGISTRY_IMAGE}:${DOCKER_TAG}-api-e2e"
       --cache-repo "${CI_REGISTRY_IMAGE}/cache"
       --cache=true
+      --cache-ttl=24h
 
 check dependencies:
   stage: build-and-test

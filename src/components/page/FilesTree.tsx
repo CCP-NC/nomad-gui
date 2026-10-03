@@ -23,7 +23,15 @@ import {TreeItemDragAndDropOverlay} from '@mui/x-tree-view/TreeItemDragAndDropOv
 import {TreeItemProvider} from '@mui/x-tree-view/TreeItemProvider'
 import {useTreeItem} from '@mui/x-tree-view/useTreeItem'
 import {Link} from '@tanstack/react-router'
-import React, {forwardRef, useCallback, useState} from 'react'
+import {Resizable} from 're-resizable'
+import React, {
+  ReactNode,
+  forwardRef,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 
 import {drawerWidths} from '../../constants'
 import {getParentFolderPath} from '../../utils/filePaths'
@@ -33,6 +41,7 @@ import {FileTreeItem} from './FilesTreeContext'
 import PageDrawer from './PageDrawer'
 import {SIDEBAR_WIDTH} from './constants'
 import useFilesTree from './useFilesTree'
+import useFillScrollport from './useFillScrollport'
 
 const TreeItemLabel = forwardRef<
   HTMLAnchorElement,
@@ -57,6 +66,7 @@ const TreeItemLabel = forwardRef<
     path,
     showIcons,
     itemAdornment,
+    itemActions,
   } = useFilesTree()
   const theme = useTheme()
   const icon = !(showIcons ?? true) ? null : m_is == 'File' ? (
@@ -79,11 +89,15 @@ const TreeItemLabel = forwardRef<
       }
     } else if (mode === 'single-folder-select' && m_is === 'Directory') {
       await handleExpandleToogle?.()
+    } else if (mode === 'navigation' && !href && m_is === 'Directory') {
+      // Directories without a page of their own only expand and collapse.
+      await handleExpandleToogle?.()
     }
   }
 
   const content = (
     <Box
+      className='FilesTree-itemLabel'
       sx={{
         display: 'flex',
         alignItems: 'center',
@@ -157,8 +171,27 @@ const TreeItemLabel = forwardRef<
     </Box>
   )
 
-  if (href && mode === 'navigation') {
-    return (
+  // The actions are placed next to the label, not inside the link: buttons
+  // must not be part of a link and its accessible name.
+  const actions = itemActions && (
+    <Box
+      component='span'
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        flexShrink: 0,
+        opacity: 0,
+        '.FilesTree-itemRow:hover &, .FilesTree-itemRow:focus-within &': {
+          opacity: 1,
+        },
+      }}
+    >
+      {itemActions(item)}
+    </Box>
+  )
+
+  const labelLink =
+    href && mode === 'navigation' ? (
       <Box
         component={Link}
         to={href}
@@ -168,10 +201,12 @@ const TreeItemLabel = forwardRef<
           color: 'inherit',
           display: 'block',
           boxSizing: 'border-box',
-          // Extend into TreeItemContent's own padding so clicks there still hit the link.
-          width: `calc(100% + ${theme.spacing(2)})`,
-          margin: theme.spacing(-0.5, -1),
-          padding: theme.spacing(0.5, 1),
+          flexGrow: 1,
+          minWidth: 0,
+          // Extend into TreeItemContent's own padding so clicks there still
+          // hit the link, on the right only if no actions follow.
+          margin: theme.spacing(-0.5, actions ? 0 : -1, -0.5, -1),
+          padding: theme.spacing(0.5, actions ? 0 : 1, 0.5, 1),
         }}
         onClick={(e: React.MouseEvent) => {
           e.stopPropagation()
@@ -180,11 +215,40 @@ const TreeItemLabel = forwardRef<
       >
         {content}
       </Box>
+    ) : (
+      content
     )
-  }
 
-  return content
+  return (
+    <Box
+      className='FilesTree-itemRow'
+      sx={{display: 'flex', alignItems: 'center', width: '100%', minWidth: 0}}
+    >
+      {labelLink}
+      {actions}
+    </Box>
+  )
 })
+
+/**
+ * How long loading children takes before a spinner replaces the expand toggle.
+ * Shorter loads would only show the first, nearly empty frames of the spinner.
+ */
+export const LOADING_SPINNER_DELAY_MS = 25
+
+/** `flag`, but only once it has been set for `delay` milliseconds. */
+function useDelayedFlag(flag: boolean, delay: number) {
+  const [delayed, setDelayed] = useState(false)
+  useEffect(() => {
+    if (!flag) return
+    const timeout = setTimeout(() => setDelayed(true), delay)
+    return () => {
+      clearTimeout(timeout)
+      setDelayed(false)
+    }
+  }, [flag, delay])
+  return flag && delayed
+}
 
 export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
   {id, itemId, label, disabled, children}: TreeItemProps,
@@ -204,6 +268,9 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
   const nestedLevel = item.id.split('/').filter(Boolean).length
 
   const [isLoading, setIsLoading] = useState<boolean>(false)
+  const showSpinner = useDelayedFlag(isLoading, LOADING_SPINNER_DELAY_MS)
+  // Guards against repeated clicks while the toggle is still shown.
+  const isLoadingRef = useRef(false)
   const {
     setExpandedItems,
     loadFolderChildren,
@@ -216,33 +283,54 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
   const theme = useTheme()
 
   const loadChildrenDataIntoTheTreeIfNeeded = useCallback(
-    async (page?: number) => {
+    async (page?: number, onLoaded?: () => void) => {
       if (
         (!item.children || item.children.length == 0 || page) &&
-        item.m_is == 'Directory'
+        item.m_is == 'Directory' &&
+        !item.isLeaf
       ) {
+        if (isLoadingRef.current) return
+        isLoadingRef.current = true
         setIsLoading(true)
-        await loadFolderChildren(item.id, page || 1)
-        setIsLoading(false)
+        const finishLoading = () => {
+          isLoadingRef.current = false
+          setIsLoading(false)
+        }
+        const pageNumber = page || 1
+        try {
+          await loadFolderChildren(item.id, pageNumber)
+        } catch (error) {
+          finishLoading()
+          throw error
+        }
+        // Batched with the updates of `onLoaded`, so that no frame shows
+        // the item neither loading nor in its new state.
+        finishLoading()
+        onLoaded?.()
+      } else {
+        onLoaded?.()
       }
     },
     [loadFolderChildren, item],
   )
-  const handleExpandToggle = useCallback(async () => {
-    await loadChildrenDataIntoTheTreeIfNeeded()
-    setExpandedItems((prev) =>
-      prev.includes(item.id)
-        ? prev.filter((x) => x != item.id)
-        : [...prev, item.id],
-    )
-  }, [loadChildrenDataIntoTheTreeIfNeeded, item, setExpandedItems])
+  const handleExpandToggle = useCallback(
+    () =>
+      loadChildrenDataIntoTheTreeIfNeeded(undefined, () =>
+        setExpandedItems((prev) =>
+          prev.includes(item.id)
+            ? prev.filter((x) => x != item.id)
+            : [...prev, item.id],
+        ),
+      ),
+    [loadChildrenDataIntoTheTreeIfNeeded, item, setExpandedItems],
+  )
 
   return (
     <TreeItemProvider itemId={itemId} id={id}>
       <TreeItemRoot
         {...getRootProps({
           sx: {
-            [`&[data-focused], &[data-selected]`]: {
+            '&[data-focused], &[data-selected]': {
               borderLeft: `1px solid ${
                 theme.palette.primary?.main ?? 'currentColor'
               }`,
@@ -256,10 +344,10 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
               ? {
                   status: status,
                   sx: {
-                    [`&[data-focused]`]: {
+                    '&[data-focused]': {
                       background: 'transparent',
                     },
-                    [`&[data-selected]`]: {
+                    '&[data-selected]': {
                       borderLeft: `3px solid ${theme.palette.primary.main}`,
                     },
                     borderRadius: '0px',
@@ -277,61 +365,66 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
               : undefined,
           )}
         >
-          {(status.expandable || item.m_is == 'Directory') && (
-            <>
-              {item.isEmpty ? (
-                <Tooltip title={emptyItemLabel}>
-                  <Box
-                    component='span'
-                    sx={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      width: '20px',
-                      height: '20px',
-                    }}
-                  >
-                    <IconButton
-                      disabled
-                      aria-label='Expand item'
+          {item.isLeaf ? (
+            // keeps labels aligned with those of expandable items
+            <Box component='span' sx={{width: '20px', height: '20px'}} />
+          ) : (
+            (status.expandable || item.m_is == 'Directory') && (
+              <>
+                {item.isEmpty ? (
+                  <Tooltip title={emptyItemLabel}>
+                    <Box
+                      component='span'
                       sx={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
                         width: '20px',
                         height: '20px',
-                        opacity: 0.5,
                       }}
                     >
-                      <TreeViewExpandIcon fontSize='small' />
-                    </IconButton>
-                  </Box>
-                </Tooltip>
-              ) : isLoading ? (
-                <Box
-                  display={'flex'}
-                  alignItems={'center'}
-                  sx={{width: '20px', height: '20px'}}
-                >
-                  <CircularProgress size={'20px'} />
-                </Box>
-              ) : status.expanded ? (
-                <React.Fragment>
-                  <IconButton
-                    onClick={handleExpandToggle}
-                    aria-label='collapse item'
+                      <IconButton
+                        disabled
+                        aria-label='Expand item'
+                        sx={{
+                          width: '20px',
+                          height: '20px',
+                          opacity: 0.5,
+                        }}
+                      >
+                        <TreeViewExpandIcon fontSize='small' />
+                      </IconButton>
+                    </Box>
+                  </Tooltip>
+                ) : showSpinner ? (
+                  <Box
+                    display={'flex'}
+                    alignItems={'center'}
                     sx={{width: '20px', height: '20px'}}
                   >
-                    <TreeViewCollapseIcon fontSize='small' />
+                    <CircularProgress size={'20px'} />
+                  </Box>
+                ) : status.expanded ? (
+                  <React.Fragment>
+                    <IconButton
+                      onClick={handleExpandToggle}
+                      aria-label='collapse item'
+                      sx={{width: '20px', height: '20px'}}
+                    >
+                      <TreeViewCollapseIcon fontSize='small' />
+                    </IconButton>
+                  </React.Fragment>
+                ) : (
+                  <IconButton
+                    onClick={handleExpandToggle}
+                    aria-label='Expand item'
+                    sx={{width: '20px', height: '20px'}}
+                  >
+                    <TreeViewExpandIcon fontSize='small' />
                   </IconButton>
-                </React.Fragment>
-              ) : (
-                <IconButton
-                  onClick={handleExpandToggle}
-                  aria-label='Expand item'
-                  sx={{width: '20px', height: '20px'}}
-                >
-                  <TreeViewExpandIcon fontSize='small' />
-                </IconButton>
-              )}
-            </>
+                )}
+              </>
+            )
           )}
           <TreeItemLabel
             item={item}
@@ -390,6 +483,8 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
   )
 })
 const COLLAPSED_SIDEBAR = 0
+const MIN_TREE_WIDTH = 200
+const MAX_TREE_WIDTH = 480
 const DEFAULT_SIDEBAR_WIDTH = `${SIDEBAR_WIDTH}px`
 
 type Props = {
@@ -403,12 +498,15 @@ type Props = {
    * collapsible, regardless of this prop.
    */
   collapsible?: boolean
+  /** Replaces the header's collapse toggle when given. */
+  headerAction?: ReactNode
 }
 const FilesTreeContent = ({
   hideHeader,
   title = 'Files',
   width = DEFAULT_SIDEBAR_WIDTH,
   collapsible = true,
+  headerAction,
 }: Props) => {
   const {
     items,
@@ -427,7 +525,9 @@ const FilesTreeContent = ({
         minWidth: width,
         maxWidth: width,
         minHeight: 0,
-        overflowY: 'auto',
+        // Only the items below the header scroll.
+        display: 'flex',
+        flexDirection: 'column',
         transition: 'width 0.3s ease, min-width 0.3s ease',
         height: '100%',
       }}
@@ -435,6 +535,7 @@ const FilesTreeContent = ({
       {!hideHeader && (
         <Box
           sx={{
+            flexShrink: 0,
             borderBottom: 1,
             borderColor: 'divider',
             px: 2,
@@ -449,7 +550,8 @@ const FilesTreeContent = ({
           }}
         >
           <Typography variant='h4'>{title}</Typography>
-          {collapsible && (
+          {headerAction}
+          {!headerAction && collapsible && (
             <Tooltip
               title={isTreeOpen ? 'Collapse file tree' : 'Expand file tree'}
             >
@@ -462,6 +564,7 @@ const FilesTreeContent = ({
       )}
       <Box
         sx={{
+          flex: '1 1 auto',
           width: width,
           maxWidth: width,
           overflowX: 'auto',
@@ -520,6 +623,7 @@ const FilesTreeInner = ({
   title,
   width = DEFAULT_SIDEBAR_WIDTH,
   collapsible = true,
+  headerAction,
 }: Props) => {
   const {isTreeOpen, mode} = useFilesTree()
   if (
@@ -533,6 +637,7 @@ const FilesTreeInner = ({
         title={title}
         width={width}
         collapsible={collapsible}
+        headerAction={headerAction}
       />
     )
   }
@@ -548,6 +653,7 @@ const FilesTreeInner = ({
         title={title}
         width={width}
         collapsible={collapsible}
+        headerAction={headerAction}
       />
     </Collapse>
   )
@@ -557,6 +663,9 @@ const FilesTree = () => {
   'use no memo'
   const {isTreeOpen, setIsTreeOpen, isDrawerMode, isMobileSmall} =
     useFilesTree()
+  const [width, setWidth] = useState(SIDEBAR_WIDTH)
+  const treeRef = useRef<HTMLDivElement>(null)
+  useFillScrollport(treeRef, !isDrawerMode)
   return (
     <>
       {isDrawerMode ? (
@@ -573,7 +682,64 @@ const FilesTree = () => {
           />
         </PageDrawer>
       ) : (
-        <FilesTreeInner />
+        <Collapse
+          in={isTreeOpen}
+          orientation='horizontal'
+          collapsedSize={COLLAPSED_SIDEBAR}
+          sx={{
+            flexShrink: 0,
+            alignSelf: 'flex-start',
+            position: 'sticky',
+            top: 0,
+            // The tree reaches down to the bottom of the screen without
+            // taking up vertical space, see `useFillScrollport`.
+            height: 0,
+            overflowX: 'clip',
+            overflowY: 'visible',
+          }}
+        >
+          <Box sx={{pr: 2}}>
+            <Box
+              ref={treeRef}
+              data-testid='files-tree'
+              sx={{
+                display: 'flex',
+                borderRight: 1,
+                borderBottom: 1,
+                mb: 2,
+                borderColor: 'divider',
+              }}
+            >
+              <Resizable
+                size={{width, height: 'auto'}}
+                minWidth={MIN_TREE_WIDTH}
+                maxWidth={MAX_TREE_WIDTH}
+                enable={{
+                  top: false,
+                  right: true,
+                  bottom: false,
+                  left: false,
+                  topRight: false,
+                  bottomRight: false,
+                  bottomLeft: false,
+                  topLeft: false,
+                }}
+                onResizeStop={(_event, _direction, _ref, d) =>
+                  setWidth((previous) => previous + d.width)
+                }
+                handleStyles={{
+                  right: {width: 8, right: -4, cursor: 'col-resize'},
+                }}
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                }}
+              >
+                <FilesTreeContent width='100%' />
+              </Resizable>
+            </Box>
+          </Box>
+        </Collapse>
       )}
     </>
   )

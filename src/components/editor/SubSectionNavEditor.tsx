@@ -11,7 +11,6 @@ import {MSectionRequest} from '../../models/graphRequestModels'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import useEntry from '../../pages/entry/EntryContext'
 import {SubSection as SubSectionDefinition} from '../../utils/metainfo'
-import {assert, splice} from '../../utils/utils'
 import {useSchemaDrawer} from '../archive/SchemaDrawerContext'
 import useArchive from '../archive/useArchive'
 import {ArchiveProperty, useArchiveProperty} from '../archive/useArchive'
@@ -23,6 +22,7 @@ import {AddCircleIcon, RemoveIcon, SchemaIcon} from '../misc/icons'
 import NavItem, {isNavItemActionTarget} from '../navigation/NavItem'
 import {AbstractProperty, getLabel} from './PropertyEditor'
 import SubsectionList from './SubSectionListEditor'
+import {addSubSection, removeSubSection} from './subSectionChanges'
 
 const expandedSectionsState = atom(new Set<string>())
 
@@ -109,36 +109,14 @@ function SubSectionNavComponent({
       event.stopPropagation()
       event.nativeEvent.stopImmediatePropagation()
       event.preventDefault()
-      if (repeats) {
-        assert(
-          index !== undefined,
-          'Update operation on repeating sub section without index',
-        )
-        change(
-          'remove',
-          splice((value || []) as MSectionResponse[], index, 1),
-          index,
-        )
-      } else {
-        change('remove', undefined)
-      }
+      removeSubSection(change, repeats, value, index)
     },
     [repeats, change, value],
   )
 
   const createSubSection = useCallback(
     (path: string) => {
-      const newSubSectionData = {} as MSectionResponse
-      if (repeats) {
-        assert(value === undefined || Array.isArray(value))
-        change(
-          'upsert',
-          [...((value || []) as MSectionResponse[]), newSubSectionData],
-          (value || []).length,
-        )
-      } else {
-        change('upsert', newSubSectionData)
-      }
+      addSubSection(change, repeats, value)
       navigate({to: getArchiveRoute(path)})
     },
     [repeats, change, value, navigate, getArchiveRoute],

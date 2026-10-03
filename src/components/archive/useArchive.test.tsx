@@ -20,6 +20,7 @@ import useArchive, {
   allArchives,
   getDefinition,
   mergePreservingRicherFields,
+  mergeSourceValue,
   useArchiveChanges,
   useArchiveProperty,
   useChangedArchives,
@@ -1338,5 +1339,220 @@ describe('getDefinition fallback resolution', () => {
     )
     expect(res).toBeDefined()
     expect(res?.[1]?.name).toBe('energies')
+  })
+})
+
+describe('sections that the server removed', () => {
+  const ref = '__INTERNAL__:../uploads/u/archive/e#/section'
+  const request = {data: {m_request: {directive: 'plain'}}} as MSectionRequest
+
+  /** An archive with loaded subsections, and a response of its `data`. */
+  function setup(
+    values: Record<string, unknown>,
+    raw: Record<string, unknown> = values,
+  ) {
+    const loaded = addDefinitions({
+      data: {
+        q: 1,
+        single: {name: 'single'},
+        items: [{name: 'a'}, {name: 'b'}],
+        others: [{name: 'c'}],
+      },
+    } as MSectionResponse)
+    const archive = mockArchive({data: loaded})
+    const data = loaded.data as MSectionResponse
+    const item = (data.items as MSectionResponse[])[0]
+    const response = {
+      m_def: loaded.m_def,
+      data: {
+        m_def: data.m_def,
+        ...structuredClone(values),
+      },
+    } as MSectionResponse
+    for (const value of Object.values(response.data as MSectionResponse)) {
+      if (Array.isArray(value)) {
+        value.forEach((entry) => (entry.m_def = item.m_def))
+      }
+    }
+    const commit = (commitRequest = request, withRaw = true) => {
+      archive.startUpdate(commitRequest)
+      archive.commitUpdate(
+        response,
+        {},
+        withRaw ? ({data: raw} as MSectionResponse) : undefined,
+      )
+    }
+    const names = (path: string) =>
+      archive.getValue<{name: string}[]>(path)?.map((entry) => entry.name)
+    return {archive, commit, names}
+  }
+
+  it('removes subsections that the server does not have', () => {
+    // the processing that followed a save removed `single` and `others`,
+    // and the last of the `items`
+    const {archive, commit, names} = setup({q: 1, items: [{name: 'a'}]})
+    commit()
+
+    expect(archive.getValue('data/single')).toBeUndefined()
+    expect(archive.getValue('data/others')).toBeUndefined()
+    expect(names('data/items')).toEqual(['a'])
+    expect(archive.getValue('data/q')).toBe(1)
+  })
+
+  it('keeps subsections that the response only references', () => {
+    const {archive, commit, names} = setup(
+      {q: 1, single: {}, items: [], others: []},
+      {q: 1, single: ref, items: ref, others: ref},
+    )
+    commit()
+
+    expect(archive.getValue('data/single/name')).toBe('single')
+    expect(names('data/items')).toEqual(['a', 'b'])
+    expect(names('data/others')).toEqual(['c'])
+  })
+
+  it('keeps the page of a list', () => {
+    const {commit, names} = setup(
+      {q: 1, items: [{name: 'a'}]},
+      {
+        q: 1,
+        items: [{name: 'a'}],
+        m_response: {subsection_lists: {items: {pagination: {total: 2}}}},
+      },
+    )
+    commit()
+
+    expect(names('data/items')).toEqual(['a', 'b'])
+  })
+
+  it.each([
+    ['include patterns', {data: {m_request: {include: ['q']}}}],
+    ['exclude patterns', {data: {m_request: {exclude: ['none']}}}],
+    ['layouts', {data: {m_request: {directive: 'auto_from_layout'}}}],
+    [
+      'inherited patterns',
+      {m_request: {include: ['data']}, data: {m_request: {}}},
+    ],
+  ])('keeps what a response with %s leaves out', (_, filtered) => {
+    const {archive, commit, names} = setup({q: 1})
+    commit(filtered as MSectionRequest)
+
+    expect(archive.getValue('data/single/name')).toBe('single')
+    expect(names('data/items')).toEqual(['a', 'b'])
+    expect(names('data/others')).toEqual(['c'])
+  })
+
+  it('keeps subsections with unsaved changes', () => {
+    const {archive, commit, names} = setup({q: 1})
+    archive.submitElementChange('data/single/name', 'upsert', 'changed')
+    archive.submitElementChange('data/items/1/name', 'upsert', 'changed')
+    commit()
+
+    expect(archive.getValue('data/single/name')).toBe('changed')
+    expect(names('data/items')).toEqual(['a', 'changed'])
+    // no changes: removed
+    expect(archive.getValue('data/others')).toBeUndefined()
+  })
+
+  it('keeps loaded lists without the raw response', () => {
+    const {archive, commit, names} = setup({q: 2})
+    // did fail for the missing lists
+    commit(request, false)
+
+    expect(archive.getValue('data/q')).toBe(2)
+    expect(archive.getValue('data/single/name')).toBe('single')
+    expect(names('data/items')).toEqual(['a', 'b'])
+    expect(names('data/others')).toEqual(['c'])
+  })
+})
+
+describe('raw archive', () => {
+  const ref = '__INTERNAL__:../uploads/u/archive/e#/section'
+
+  it('keeps loaded raw data when merging', () => {
+    const existing = {
+      a: {b: 1},
+      list: [{x: 1}, {x: 2}],
+      m_response: {subsection_lists: {list: {pagination: {total: 2}}}},
+    }
+    const merged = mergeSourceValue(existing, {
+      a: ref,
+      list: [null, {x: 3}, {x: 4}],
+      m_response: {subsection_lists: {list: {pagination: {total: 3}}}},
+      c: ref,
+    })
+    expect(merged).toBe(existing)
+    expect(existing).toEqual({
+      a: {b: 1},
+      list: [{x: 1}, {x: 3}, {x: 4}],
+      m_response: {subsection_lists: {list: {pagination: {total: 3}}}},
+      c: ref,
+    })
+  })
+
+  it('replaces references and missing values with loaded data', () => {
+    expect(mergeSourceValue(ref, {b: 1})).toEqual({b: 1})
+    expect(mergeSourceValue(undefined, [null, 1])).toEqual([null, 1])
+    expect(mergeSourceValue(null, ref)).toBe(ref)
+    expect(mergeSourceValue(1, 2)).toBe(2)
+  })
+
+  it('is dropped once after changes were saved', () => {
+    const archive = mockArchive({data: addDefinitions({q: 1})})
+    archive.mergeSource({data: {removed: ref}} as MSectionResponse)
+
+    // nothing was saved, the raw archive is kept
+    archive.dropStaleSource()
+    expect(archive.getSourceValue('data/removed')).toBe(ref)
+
+    archive.submitElementChange('q', 'upsert', 2)
+    archive.clearChangeStack()
+    // the saved changes are kept until the raw archive is loaded again
+    expect(archive.changeStack).toHaveLength(0)
+    expect(archive.savedChanges).toHaveLength(1)
+    expect(archive.getSourceValue('data/removed')).toBe(ref)
+
+    archive.dropStaleSource()
+    expect(archive.sourceArchive).toEqual({})
+    expect(archive.savedChanges).toHaveLength(0)
+
+    // only once
+    archive.mergeSource({data: {loaded: ref}} as MSectionResponse)
+    archive.dropStaleSource()
+    expect(archive.getSourceValue('data/loaded')).toBe(ref)
+  })
+
+  it('notifies update listeners when the response cannot be merged', () => {
+    const archive = mockArchive({data: addDefinitions({q: 1})})
+    const listener = vi.fn()
+    archive.registerUpdateListener(listener)
+
+    // a response without definitions
+    archive.startUpdate({q: '*'})
+    expect(() => archive.commitUpdate({q: 1}, {}, {q: 1})).toThrow()
+    archive.abortUpdate()
+
+    // the raw archive was merged, its views must show it
+    expect(archive.getSourceValue('q')).toBe(1)
+    expect(listener).toHaveBeenCalledTimes(1)
+  })
+
+  it('notifies update listeners when data from the server is merged', () => {
+    const archive = mockArchive()
+    const listener = vi.fn()
+    const unregister = archive.registerUpdateListener(listener)
+
+    archive.mergeSource({data: {items: ref}} as MSectionResponse)
+    expect(listener).toHaveBeenCalledTimes(1)
+    expect(archive.getSourceValue('data/items')).toBe(ref)
+    expect(archive.getValue('data')).toBeUndefined()
+
+    archive.startUpdate({q: '*'})
+    archive.commitUpdate(addDefinitions({q: 1}), {})
+    expect(listener).toHaveBeenCalledTimes(2)
+
+    unregister()
+    archive.mergeSource({})
+    expect(listener).toHaveBeenCalledTimes(2)
   })
 })

@@ -46,6 +46,88 @@ export function getIndexedKey(key: string): [string, number | undefined] {
  * Returns a tuple with the containing section definition, and the
  * property definition.
  */
+/**
+ * Resolves a section definition candidate into a fully-populated Section object
+ * (with all_properties and all_sub_sections). Accepts Section objects, m_def objects,
+ * or string definition identifiers (e.g. "nomad.datamodel.metainfo.simulation.run.Run").
+ */
+function resolveSectionDefinitionWith(
+  responseMetainfo: ReturnType<typeof createMetainfoForResponse>,
+  definition: unknown,
+): Section | undefined {
+  if (!definition) return undefined
+  const candidate = definition as Section | undefined
+  if (isUsableSectionDefinition(candidate)) {
+    return candidate
+  }
+  try {
+    const target = isSectionDefinitionObject(definition)
+      ? (definition as JSONObject)
+      : typeof definition === 'string'
+        ? definition
+        : typeof candidate?.m_def === 'string'
+          ? candidate.m_def
+          : candidate?.m_raw?.m_def
+    if (target) {
+      const resolved = responseMetainfo.resolveSectionDef(
+        target as string | JSONObject,
+      )
+      if (isUsableSectionDefinition(resolved)) {
+        return resolved
+      }
+    }
+  } catch {
+    // The definition may be upload-local and unavailable in the active
+    // metainfo cache. The caller will report the normal lookup error.
+  }
+  return undefined
+}
+
+/**
+ * Resolves section definitions against an archive (processed or raw): its root
+ * definition, and a function that resolves `m_def` values and the `sub_section`
+ * of subsection definitions. Create it once when resolving many definitions.
+ */
+export function createSectionDefinitionResolver(archive: MSectionResponse) {
+  const responseMetainfo = createMetainfoForResponse(archive as JSONObject)
+  const resolve = (definition: unknown) =>
+    resolveSectionDefinitionWith(responseMetainfo, definition)
+  return {
+    resolve,
+    root: resolve(archive.m_def) || getEntryArchiveDefinition(responseMetainfo),
+  }
+}
+
+/**
+ * The definition of the section at the given path: its own `m_def` if it has
+ * one, otherwise the definition of the subsection it is an instance of. Works on
+ * raw responses too, whose `m_def`s are strings and whose sections that were not
+ * walked are reference strings.
+ */
+export function getSectionDefinition(
+  archive: MSectionResponse,
+  path: string,
+): Section | undefined {
+  const responseMetainfo = createMetainfoForResponse(archive as JSONObject)
+  if (path === '') {
+    return (
+      resolveSectionDefinitionWith(responseMetainfo, archive.m_def) ||
+      getEntryArchiveDefinition(responseMetainfo)
+    )
+  }
+  const property = getDefinition(archive, path)?.[1] as SubSection | undefined
+  let value: unknown = archive
+  for (const key of normalizeArchivePath(path)) {
+    value = (value as Record<string, unknown> | undefined)?.[key]
+  }
+  return (
+    resolveSectionDefinitionWith(
+      responseMetainfo,
+      isObjectRecord(value) ? value.m_def : undefined,
+    ) ?? resolveSectionDefinitionWith(responseMetainfo, property?.sub_section)
+  )
+}
+
 export function getDefinition(
   archive: MSectionResponse,
   path: string,
@@ -59,40 +141,8 @@ export function getDefinition(
   // When graph API responses include embedded schema definition objects (include_definition: 'both'),
   // responseMetainfo resolves definitions using the embedded response payload without requesting /api/v1/metainfo/<hash>.
   const responseMetainfo = createMetainfoForResponse(archive as JSONObject)
-
-  // Resolves a section definition candidate into a fully-populated Section object
-  // (with all_properties and all_sub_sections). Accepts Section objects, m_def objects,
-  // or string definition identifiers (e.g. "nomad.datamodel.metainfo.simulation.run.Run").
-  const resolveSectionDefinition = (
-    definition: unknown,
-  ): Section | undefined => {
-    if (!definition) return undefined
-    const candidate = definition as Section | undefined
-    if (isUsableSectionDefinition(candidate)) {
-      return candidate
-    }
-    try {
-      const target = isSectionDefinitionObject(definition)
-        ? (definition as JSONObject)
-        : typeof definition === 'string'
-          ? definition
-          : typeof candidate?.m_def === 'string'
-            ? candidate.m_def
-            : candidate?.m_raw?.m_def
-      if (target) {
-        const resolved = responseMetainfo.resolveSectionDef(
-          target as string | JSONObject,
-        )
-        if (isUsableSectionDefinition(resolved)) {
-          return resolved
-        }
-      }
-    } catch {
-      // The definition may be upload-local and unavailable in the active
-      // metainfo cache. The caller will report the normal lookup error.
-    }
-    return undefined
-  }
+  const resolveSectionDefinition = (definition: unknown) =>
+    resolveSectionDefinitionWith(responseMetainfo, definition)
   // Try resolving archive.m_def directly. If archive.m_def is unpopulated (e.g. 404 package hash),
   // fall back to the canonical Python-exported qualified name 'nomad.datamodel.datamodel.EntryArchive'
   // or 'EntryArchive' from active metainfo.
@@ -235,6 +285,44 @@ function isInternalReference(value: unknown): value is string {
   return typeof value === 'string' && value.startsWith('__INTERNAL__:')
 }
 
+/**
+ * Merges a raw response value into the raw archive (`Archive.sourceArchive`).
+ * Richer data is kept: a reference to a section that was not walked, or a
+ * missing item of a paged list, never replaces loaded data. Objects are merged
+ * in place, so that `m_response` reports stay current.
+ */
+export function mergeSourceValue(
+  existing: unknown,
+  incoming: unknown,
+): unknown {
+  if (incoming === undefined || incoming === null) {
+    return existing === undefined ? incoming : existing
+  }
+  if (isInternalReference(incoming)) {
+    return existing === undefined || existing === null ? incoming : existing
+  }
+  if (Array.isArray(incoming)) {
+    if (!Array.isArray(existing)) {
+      return incoming
+    }
+    const length = Math.max(existing.length, incoming.length)
+    for (let i = 0; i < length; i++) {
+      existing[i] = mergeSourceValue(existing[i], incoming[i])
+    }
+    return existing
+  }
+  if (isObjectRecord(incoming)) {
+    if (!isObjectRecord(existing)) {
+      return incoming
+    }
+    for (const [key, value] of Object.entries(incoming)) {
+      existing[key] = mergeSourceValue(existing[key], value)
+    }
+    return existing
+  }
+  return incoming
+}
+
 function hasOwnProperty(object: object, key: string): boolean {
   return Object.prototype.hasOwnProperty.call(object, key)
 }
@@ -278,14 +366,49 @@ function shouldDeleteMissingResponseKey(
 }
 
 function getWildcardMergeLength(
-  keyWasExplicitlyRequested: boolean,
+  authoritative: boolean,
   archiveLength: number,
   responseLength: number,
 ): number {
-  // Explicit wildcard requests are authoritative; implicit ones are preservative.
-  return keyWasExplicitlyRequested
+  // Explicit wildcard requests are authoritative, as are lists that the raw
+  // response holds completely; other implicit requests are preservative.
+  return authoritative
     ? responseLength
     : Math.max(archiveLength, responseLength)
+}
+
+/**
+ * Whether the server answers a request node with every subsection of the
+ * section: a plain walk without patterns. Layout directives and include or
+ * exclude patterns leave subsections out that the server has.
+ */
+function isUnfilteredRequest(request: MSectionRequest): boolean {
+  if (typeof request !== 'object' || !request) {
+    return true
+  }
+  const config = request.m_request
+  return (
+    !config?.include &&
+    !config?.exclude &&
+    (!config?.directive || config.directive === 'plain')
+  )
+}
+
+/**
+ * Whether the raw response holds the repeating subsection completely: the
+ * list was walked (it is not a reference) and it is not a page of the list.
+ */
+function isCompleteSourceList(
+  source: MSectionResponse | undefined,
+  key: string,
+): boolean {
+  if (!isObjectRecord(source) || !Array.isArray(source[key])) {
+    return false
+  }
+  const lists = (
+    source.m_response as {subsection_lists?: Record<string, unknown>}
+  )?.subsection_lists
+  return !lists?.[key]
 }
 
 type MergeVisitedPairs = WeakMap<
@@ -415,9 +538,23 @@ export class Archive {
   entry: ArchiveEntry
   elements: MultiMap<string, ArchivePropertyDispatch>
   changeListener: (() => void)[]
+  updateListener: (() => void)[]
   archive: MSectionResponse
   sourceArchive: MSectionResponse
   changeStack: ArchiveChangeWithOldValue[]
+  /**
+   * The changes that were saved since the raw archive was loaded. Merging
+   * responses into the raw archive never removes sections, so after a save it
+   * may hold sections that the server no longer has: it is stale until
+   * `dropStaleSource` replaces it.
+   */
+  savedChanges: ArchiveChangeWithOldValue[]
+  private sourceStale: boolean
+  /**
+   * Counts the saves. A save may change any section on the server, so a
+   * response that was requested before it must not be merged afterwards.
+   */
+  sourceEpoch: number
   redoStack: ArchiveChangeWithOldValue[]
   loading: boolean
   responsesWithReferencedArchives: MultiMap<string, GraphResponse>
@@ -428,9 +565,13 @@ export class Archive {
     this.entry = entry || {}
     this.elements = new MultiMap<string, ArchivePropertyDispatch>()
     this.changeListener = []
+    this.updateListener = []
     this.archive = {}
     this.sourceArchive = {}
     this.changeStack = []
+    this.savedChanges = []
+    this.sourceStale = false
+    this.sourceEpoch = 0
     this.redoStack = []
     this.responsesWithReferencedArchives = new MultiMap()
     this.loading = false
@@ -457,11 +598,50 @@ export class Archive {
     }
   }
 
+  /**
+   * Registers a callback that is called when data from the server was merged
+   * into the archive (`commitUpdate`, `mergeSource`).
+   *
+   * @returns A function to unregister the listener.
+   */
+  registerUpdateListener(listener: () => void) {
+    this.updateListener.push(listener)
+    return () => {
+      this.updateListener = this.updateListener.filter((l) => l !== listener)
+    }
+  }
+
+  private notifyUpdate() {
+    this.updateListener.forEach((listener) => listener())
+  }
+
+  /**
+   * Clears the changes after they were saved. The server changed, so the raw
+   * archive is stale from now on. The saved changes are kept until it is
+   * loaded again: the archive tree shows them from the local values meanwhile.
+   */
   clearChangeStack() {
+    this.savedChanges.push(...this.changeStack)
+    this.sourceStale = true
+    this.sourceEpoch += 1
     while (this.changeStack.length > 0) {
       this.changeStack.pop()
     }
     this.changeListener.forEach((listener) => listener())
+  }
+
+  /**
+   * Drops the raw archive if changes were saved since it was loaded. Call
+   * before committing a response that loads the archive from its root again,
+   * with the structure of the root: the archive tree is built from it. Until
+   * then the tree keeps showing what was loaded before the save. The
+   * structure of other sections is loaded again when it is needed.
+   */
+  dropStaleSource() {
+    if (!this.sourceStale) return
+    this.sourceArchive = {}
+    this.savedChanges = []
+    this.sourceStale = false
   }
 
   hasUnDoneChanges() {
@@ -606,6 +786,7 @@ export class Archive {
           lastChange.action === change.action
         ) {
           lastChange.new_value = change.new_value
+          this.changeListener.forEach((listener) => listener())
           return
         }
       }
@@ -901,6 +1082,7 @@ export class Archive {
       originalRequest: MSectionRequest,
       response: MSectionResponse,
       source?: MSectionResponse,
+      parentUnfiltered: boolean = true,
     ) => {
       assert(archive && response)
       const m_def = response.m_def as Section
@@ -918,6 +1100,15 @@ export class Archive {
       let request = originalRequest
       const explicitlyRequestedKeys =
         getExplicitlyRequestedKeys(originalRequest)
+      // The raw response of a section that was walked without patterns comes
+      // with all subsections that the server has, at least as references.
+      const unfiltered =
+        parentUnfiltered && isUnfilteredRequest(originalRequest)
+      const complete =
+        unfiltered &&
+        isObjectRecord(source) &&
+        ((originalRequest as unknown) === '*' ||
+          Boolean((originalRequest as MSectionRequest)?.m_request))
       if (shouldExpandAllPropertiesRequest(request)) {
         request = (
           (request as unknown) === '*' ? {} : {...(request as object)}
@@ -1022,7 +1213,16 @@ export class Archive {
           continue
         }
 
+        // A subsection that a complete raw response lacks was removed on the
+        // server, e.g. by the processing that follows a save.
+        const removedOnServer =
+          complete &&
+          childIsSubSection &&
+          !hasOwnProperty(source as MSectionResponse, key) &&
+          !hasOwnProperty(response, key)
+
         if (
+          removedOnServer ||
           shouldDeleteMissingResponseKey(
             response,
             key,
@@ -1116,6 +1316,11 @@ export class Archive {
                 `Expected array for key "${key}", but got "${archiveList}"`,
               )
               const responseList = response[key] as MSectionResponse[]
+              if (!Array.isArray(responseList)) {
+                // The response does not tell anything about the list, e.g. a
+                // filtered response: the loaded list is kept.
+                continue
+              }
               // matching either by stable key or array index.
               if (requestValue === '*') {
                 const existingByStableKey = new Map<string, unknown>()
@@ -1125,8 +1330,11 @@ export class Archive {
                     existingByStableKey.set(stableKey, existingItem)
                 })
 
+                // A list that the server shortened, e.g. in the processing
+                // that follows a save, is shortened as well.
                 const length = getWildcardMergeLength(
-                  keyWasExplicitlyRequested,
+                  keyWasExplicitlyRequested ||
+                    (complete && isCompleteSourceList(source, key)),
                   archiveList.length,
                   responseList.length,
                 )
@@ -1209,6 +1417,7 @@ export class Archive {
               Array.isArray(source?.[key])
                 ? (source[key] as MSectionResponse[])[index]
                 : undefined,
+              unfiltered,
             )
           } else if (childIsRepeatingSubSection) {
             const archiveList = archive[key] as MSectionResponse[]
@@ -1236,6 +1445,7 @@ export class Archive {
                 Array.isArray(source?.[key])
                   ? (source[key] as MSectionResponse[])[index]
                   : undefined,
+                unfiltered,
               )
             }
           } else {
@@ -1247,6 +1457,7 @@ export class Archive {
               isObjectRecord(source?.[key])
                 ? (source[key] as MSectionResponse)
                 : undefined,
+              unfiltered,
             )
           }
         }
@@ -1290,21 +1501,17 @@ export class Archive {
   }
 
   private mergeIntoSource(target: MSectionResponse, source: MSectionResponse) {
-    for (const [key, value] of Object.entries(source)) {
-      if (
-        isObjectRecord(value) &&
-        !Array.isArray(value) &&
-        isObjectRecord(target[key]) &&
-        !Array.isArray(target[key])
-      ) {
-        this.mergeIntoSource(
-          target[key] as MSectionResponse,
-          value as MSectionResponse,
-        )
-      } else {
-        target[key] = value
-      }
-    }
+    mergeSourceValue(target, source)
+  }
+
+  /**
+   * Merges a raw response into the raw archive only, e.g. the structure of a
+   * section loaded for the archive tree. The processed archive is not changed:
+   * paged lists and sections without their quantities must not be merged into it.
+   */
+  mergeSource(sourceResponse: MSectionResponse) {
+    this.mergeIntoSource(this.sourceArchive, sourceResponse)
+    this.notifyUpdate()
   }
 
   commitUpdate(
@@ -1317,18 +1524,28 @@ export class Archive {
     if (sourceResponse) {
       this.mergeIntoSource(this.sourceArchive, sourceResponse)
     }
-    const result = this.updateArchive(
-      this.currentUpdateRequests,
-      response,
-      apiResponse,
-      sourceResponse,
-    )
+    let result
+    try {
+      result = this.updateArchive(
+        this.currentUpdateRequests,
+        response,
+        apiResponse,
+        sourceResponse,
+      )
+    } catch (error) {
+      // the raw archive changed nevertheless
+      if (sourceResponse) {
+        this.notifyUpdate()
+      }
+      throw error
+    }
     this.markRequestBeenMade(this.currentUpdateRequests)
     for (const request of additionalCompletedRequests) {
       this.markRequestBeenMade(request)
     }
     this.currentUpdateRequests = undefined
     this.setLoading(false)
+    this.notifyUpdate()
     return result
   }
 
@@ -1374,6 +1591,25 @@ if (globals.allArchives === undefined) {
   globals.allArchives = new Map<string, Archive>()
 }
 export const allArchives = globals.allArchives as Map<string, Archive>
+
+/**
+ * Runs a request for data of the archive and returns its response. A save may
+ * change any section on the server: if changes were saved while the request
+ * was running, its response may show the archive before the save and must not
+ * be used. The request is then run again.
+ */
+export async function requestArchiveData<T>(
+  archive: Archive,
+  request: () => Promise<T>,
+): Promise<T> {
+  for (;;) {
+    const epoch = archive.sourceEpoch
+    const response = await request()
+    if (archive.sourceEpoch === epoch) {
+      return response
+    }
+  }
+}
 
 export function getArchive(entry_id: string, entry?: ArchiveEntry) {
   if (!allArchives.has(entry_id)) {

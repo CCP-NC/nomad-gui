@@ -3,10 +3,10 @@ import {useSuspenseQuery} from '@tanstack/react-query'
 import {Link, useParams, useSearch} from '@tanstack/react-router'
 import {useEffect, useMemo, useRef, useState} from 'react'
 
+import {Api} from '../../api/ApiContext'
 import {
   applyServerLayoutGraphResponse,
   createAutoLayoutArchiveRequest,
-  getArchiveOptions,
   getSchemaPackageOptions,
 } from '../../api/queries'
 import useApi from '../../api/useApi'
@@ -14,11 +14,16 @@ import ErrorMessage from '../../components/app/ErrorMessage'
 import EditRedo from '../../components/archive/EditRedo'
 import EditSave from '../../components/archive/EditSave'
 import EditUndo from '../../components/archive/EditUndo'
-import PreviewButton from '../../components/archive/PreviewButton'
+import PreviewButton, {
+  PreviewMenuItem,
+} from '../../components/archive/PreviewButton'
 import {SchemaDrawerProvider} from '../../components/archive/SchemaDrawerContext'
 import SchemaPackageView from '../../components/archive/SchemaPackageView'
 import {isSchemaPackageValue} from '../../components/archive/SchemaPackageView.utils'
-import useArchive from '../../components/archive/useArchive'
+import useArchive, {
+  Archive,
+  requestArchiveData,
+} from '../../components/archive/useArchive'
 import {CardHeader} from '../../components/cards/CardHeader'
 import {calculateRequestFromLayout} from '../../components/editor/utils'
 import {LayoutItem} from '../../components/layout/Layout'
@@ -34,9 +39,43 @@ import {PermissionsData} from '../../utils/permissions'
 import useEntry from './EntryContext'
 import EntryDataEditor from './EntryDataEditor'
 import EntryDetailsPanel from './EntryDetailsPanel'
-import EntryLayoutSelector from './EntryLayoutSelector'
-import TechnicalViewToggle from './TechnicalViewToggle'
+import EntryLayoutSelector, {EntryLayoutMenuItems} from './EntryLayoutSelector'
+import TechnicalViewToggle, {TechnicalViewMenuItem} from './TechnicalViewToggle'
 import useTechnicalViewToggle from './useTechnicalViewToggle'
+
+/**
+ * Fetches the archive data for the given entry and applies it to the archive.
+ * Kept outside the component, because the React Compiler does not support
+ * conditionals or optional chaining within try/catch blocks.
+ */
+async function fetchEntryArchive(
+  api: Api,
+  archive: Archive,
+  entryId: string,
+  request: GraphRequest,
+  archiveRequest: MSectionRequest,
+  useServerLayouts: boolean,
+) {
+  // not a response from before a save
+  const response = await requestArchiveData(archive, () => api.graph(request))
+  if (useServerLayouts) {
+    applyServerLayoutGraphResponse(entryId, response, archiveRequest, archive)
+  } else {
+    const entryResponse = response.entries?.[entryId] as EntryResponse
+    const rawEntryResponse = response.source?.entries?.[
+      entryId
+    ] as EntryResponse
+    const rawArchiveResponse = rawEntryResponse?.archive as
+      | MSectionResponse
+      | undefined
+    archive.startUpdate(archiveRequest)
+    archive.commitUpdate(
+      entryResponse.archive as MSectionResponse,
+      response,
+      rawArchiveResponse,
+    )
+  }
+}
 
 function EntryOverviewEditor({
   layout,
@@ -112,36 +151,20 @@ function EntryOverviewEditor({
       isFetchingRef.current = true
       setIsFetching(true)
       try {
-        const response = await api.graph(request)
-        if (useServerLayouts) {
-          applyServerLayoutGraphResponse(
-            entryId,
-            response,
-            archiveRequest,
-            archive,
-          )
-        } else {
-          const entryResponse = response.entries?.[entryId] as EntryResponse
-          const rawEntryResponse = response.source?.entries?.[
-            entryId
-          ] as EntryResponse
-          const rawArchiveResponse = rawEntryResponse?.archive as
-            | MSectionResponse
-            | undefined
-          archive.startUpdate(archiveRequest)
-          archive.commitUpdate(
-            entryResponse.archive as MSectionResponse,
-            response,
-            rawArchiveResponse,
-          )
-        }
+        await fetchEntryArchive(
+          api,
+          archive,
+          entryId,
+          request,
+          archiveRequest,
+          useServerLayouts,
+        )
       } catch (e) {
         setError(e as Error)
         archive.abortUpdate()
-      } finally {
-        isFetchingRef.current = false
-        setIsFetching(false)
       }
+      isFetchingRef.current = false
+      setIsFetching(false)
     }
     if (!requestSatisfied && !error) {
       fetchData()
@@ -265,18 +288,37 @@ export default function EntryOverview() {
           <Box sx={{flex: 1, minWidth: 0, width: '100%'}}>
             <PageActions
               sx={{minHeight: 48}}
-              icon={<FileIcon color='primary' />}
+              icon={<FileIcon/>}
               title='Entry overview'
               xs={{
                 right: (
-                  <Button
-                    variant='contained'
-                    component={Link}
-                    to={mainfileUrl}
-                    endIcon={<GoToIcon />}
-                  >
-                    Go to File
-                  </Button>
+                  <>
+                    {writable && (
+                      <>
+                        <EditUndo />
+                        <EditRedo />
+                        <EditSave />
+                      </>
+                    )}
+                    <Button
+                      variant='contained'
+                      component={Link}
+                      to={mainfileUrl}
+                      endIcon={<GoToIcon />}
+                    >
+                      Go to File
+                    </Button>
+                  </>
+                ),
+                menu: (
+                  <>
+                    <EntryLayoutMenuItems />
+                    <TechnicalViewMenuItem
+                      technicalView={technicalView}
+                      onToggle={onTechnicalViewToggle}
+                    />
+                    {writable && <PreviewMenuItem />}
+                  </>
                 ),
               }}
               md={{

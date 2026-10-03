@@ -1,6 +1,10 @@
 import {describe, expect, it, vi} from 'vitest'
 
 import {addDefinitions, mockArchive} from '../components/archive/archive.helper'
+import {
+  createArchiveStructureRequest,
+  withArchiveStructure,
+} from '../components/archive/archiveOutline'
 import {allArchives} from '../components/archive/useArchive'
 import {Filter} from '../legacy/components/search/Filter'
 import {MSectionRequest} from '../models/graphRequestModels'
@@ -10,9 +14,11 @@ import {getDefaultAppOptions, getValidatedAppOptions} from './appQueries'
 import {
   applyServerLayoutGraphResponse,
   checkActionEventStreamAvailability,
+  createArchiveRequest,
   fetchArchive,
   getActionsOptions,
   getArchiveOptions,
+  getArchiveStructureOptions,
   getEntryLogsOptions,
   getEntryReferencesOptions,
   getEntryWithServerLayoutOptions,
@@ -25,6 +31,7 @@ import {
   getSearchEntriesOptions,
   getSearchQuantityDefinitionOptions,
   getWorkflowOptions,
+  pruneToRequest,
 } from './queries'
 import {queryKeys} from './queryKeys'
 
@@ -1017,5 +1024,214 @@ describe('getEntryReferencesOptions', () => {
       activity_start_time: activityStartTime,
       lab_ids: ['sample-id'],
     })
+  })
+})
+
+describe('archive navigation request', () => {
+  const ref = '__INTERNAL__:../uploads/u/archive/e#/section'
+
+  it('sends the structure of the path with the content request', async () => {
+    const archive = mockArchive()
+    const response = addDefinitions({data: {value: 'ready'}})
+    const api = {
+      graph: vi.fn().mockResolvedValue({
+        entries: {entryId: {archive: response}},
+        source: {entries: {entryId: {archive: response}}},
+      }),
+    }
+
+    await fetchArchive(api as never, 'entryId', 'data')
+
+    const request = api.graph.mock.calls[0][0].entries.entryId
+    expect(request).toEqual(
+      withArchiveStructure(createArchiveRequest('data'), 'data'),
+    )
+    expect(request.archive.m_request).toMatchObject({
+      include_quantities: false,
+      depth: 2,
+    })
+    // the displayed section asks for its quantities, which it would not get
+    // by inheriting the settings of the path
+    expect(request.archive.data.m_request).toMatchObject({
+      depth: 2,
+      include_definition: 'both',
+      include_quantities: true,
+    })
+    // only the content request counts as made
+    expect(
+      archive.hasRequestBeenMade(
+        createArchiveRequest('data').archive as MSectionRequest,
+      ),
+    ).toBe(true)
+  })
+
+  it('merges the content into the archive and everything into the raw archive', async () => {
+    const archive = mockArchive()
+    const processed = addDefinitions({
+      data: {value: 'ready'},
+      other: {value: 'sibling'},
+    })
+    const raw = {
+      ...structuredClone(processed),
+      m_response: {subsection_lists: {}},
+    }
+    const api = {
+      graph: vi.fn().mockResolvedValue({
+        entries: {entryId: {archive: processed}},
+        source: {entries: {entryId: {archive: raw}}},
+      }),
+    }
+
+    await fetchArchive(api as never, 'entryId', 'data')
+
+    expect(archive.getValue('data/value')).toBe('ready')
+    // the structure of the path is not merged into the processed archive
+    expect(archive.getValue('other')).toBeUndefined()
+    expect(archive.getSourceValue('other/value')).toBe('sibling')
+    expect(archive.getSourceValue('m_response')).toEqual({
+      subsection_lists: {},
+    })
+  })
+
+  it('drops sections that saved changes removed', async () => {
+    const response = addDefinitions({data: {value: 'ready'}})
+    const api = {
+      graph: vi.fn().mockResolvedValue({
+        entries: {entryId: {archive: response}},
+        source: {entries: {entryId: {archive: response}}},
+      }),
+    }
+    const archive = mockArchive()
+    archive.mergeSource({data: {removed: ref}} as unknown as MSectionResponse)
+
+    // responses are merged, a section is never removed by a refetch alone
+    await fetchArchive(api as never, 'entryId', 'data')
+    expect(archive.getSourceValue('data/removed')).toBe(ref)
+    expect(archive.getSourceValue('data/value')).toBe('ready')
+
+    // after a save the raw archive is loaded anew
+    archive.clearChangeStack()
+    await fetchArchive(api as never, 'entryId', 'data')
+    expect(archive.getSourceValue('data/removed')).toBeUndefined()
+    expect(archive.getSourceValue('data/value')).toBe('ready')
+  })
+
+  it('requests again when changes were saved during a request', async () => {
+    const graph = (value: string) => {
+      const response = addDefinitions({data: {value}})
+      return {
+        entries: {entryId: {archive: response}},
+        source: {entries: {entryId: {archive: response}}},
+      }
+    }
+    let respond: (value: unknown) => void = () => {}
+    const api = {
+      graph: vi.fn(() => new Promise((resolve) => (respond = resolve))),
+    }
+    const archive = mockArchive({data: addDefinitions({data: {}})})
+
+    // the section is requested, then changes are saved, then the response
+    // arrives: it may show the archive before the save
+    const section = fetchArchive(api as never, 'entryId', 'data')
+    archive.clearChangeStack()
+    respond(graph('before the save'))
+    await vi.waitFor(() => expect(api.graph).toHaveBeenCalledTimes(2))
+    expect(archive.getValue('data/value')).toBeUndefined()
+    expect(archive.sourceArchive).toEqual({})
+    respond(graph('after the save'))
+    await section
+    expect(archive.getValue('data/value')).toBe('after the save')
+    expect(archive.getSourceValue('data/value')).toBe('after the save')
+
+    // the same for the structure of a node
+    const structure = getArchiveStructureOptions(
+      api as never,
+      'entryId',
+      'data',
+      'section',
+      1,
+    ).queryFn!(undefined as never)
+    archive.clearChangeStack()
+    respond(graph('before the next save'))
+    await vi.waitFor(() => expect(api.graph).toHaveBeenCalledTimes(4))
+    expect(archive.getSourceValue('data/value')).toBe('after the save')
+    respond(graph('after the next save'))
+    await structure
+    expect(archive.getSourceValue('data/value')).toBe('after the next save')
+  })
+
+  it('prunes a response to the content request', () => {
+    const response = {
+      m_def: 'root',
+      m_response: {subsection_lists: {}},
+      data: {
+        m_def: 'data',
+        m_response: {subsection_lists: {}},
+        name: 'n',
+        items: [null, null, {m_def: 'i', q: 1, leaves: []}],
+        other: {m_def: 'other'},
+      },
+      metadata: {m_def: 'metadata'},
+    } as unknown as MSectionResponse
+    const request = {
+      m_request: {},
+      m_def: {},
+      data: {m_request: {}, 'items[2]': {m_request: {}}},
+    } as unknown as MSectionRequest
+    expect(pruneToRequest(response, request)).toEqual({
+      m_def: 'root',
+      data: {
+        m_def: 'data',
+        items: [null, null, {m_def: 'i', q: 1, leaves: []}],
+      },
+    })
+  })
+
+  it('loads the structure of a node into the raw archive only', async () => {
+    const archive = mockArchive({data: addDefinitions({data: {}})})
+    const processed = {data: {items: [{}, {}]}}
+    const raw = {
+      data: {
+        m_response: {
+          subsection_lists: {items: {pagination: {page_size: 20, total: 2}}},
+        },
+        items: [{leaves: ref}, {}],
+      },
+    }
+    const api = {
+      graph: vi.fn().mockResolvedValue({
+        entries: {entryId: {archive: processed}},
+        source: {entries: {entryId: {archive: raw}}},
+      }),
+    }
+    const options = getArchiveStructureOptions(
+      api as never,
+      'entryId',
+      'data/items',
+      'list',
+      1,
+    )
+    expect(options.queryKey).toEqual(
+      queryKeys.archive.treeStructure('entryId', 'data/items', 1),
+    )
+
+    const result = await options.queryFn!(undefined as never)
+
+    expect(result).toEqual({entryId: 'entryId', nodeId: 'data/items', page: 1})
+    expect(api.graph).toHaveBeenCalledWith(
+      {
+        entries: {
+          entryId: {
+            archive: createArchiveStructureRequest('data/items', 1, 'list'),
+          },
+        },
+      },
+      {noLoading: true},
+    )
+    expect(archive.getSourceValue('data/items/0/leaves')).toBe(ref)
+    expect(
+      archive.getSourceValue('data/m_response/subsection_lists/items'),
+    ).toEqual({pagination: {page_size: 20, total: 2}})
+    expect(archive.getValue('data/items')).toBeUndefined()
   })
 })

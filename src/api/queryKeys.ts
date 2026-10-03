@@ -65,6 +65,8 @@ export const queryKeys = {
       ['archive', entryId, path] as const,
     structure: (sourceEntryId: string, atomsRef: string) =>
       ['archive', sourceEntryId, 'structure', atomsRef] as const,
+    treeStructure: (entryId: string, nodeId: string, page: number) =>
+      ['archive', entryId, 'tree-structure', nodeId, page] as const,
   },
 
   // groups

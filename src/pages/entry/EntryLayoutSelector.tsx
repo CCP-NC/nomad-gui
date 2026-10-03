@@ -1,4 +1,11 @@
-import {FormControl, InputLabel, MenuItem, Select} from '@mui/material'
+import {
+  Divider,
+  FormControl,
+  InputLabel,
+  ListSubheader,
+  MenuItem,
+  Select,
+} from '@mui/material'
 
 import useEntry from './EntryContext'
 
@@ -24,5 +31,26 @@ export default function EntryLayoutSelector() {
         ))}
       </Select>
     </FormControl>
+  )
+}
+
+/** The layout choice as a group of items for an overflow menu. */
+export function EntryLayoutMenuItems() {
+  const {layout, setLayout, matchingLayouts} = useEntry()
+
+  return (
+    <>
+      <ListSubheader>Layout</ListSubheader>
+      {matchingLayouts.map((matchingLayout) => (
+        <MenuItem
+          key={matchingLayout.id}
+          selected={matchingLayout.id === layout.id}
+          onClick={() => setLayout(matchingLayout.id)}
+        >
+          {matchingLayout.label}
+        </MenuItem>
+      ))}
+      <Divider />
+    </>
   )
 }

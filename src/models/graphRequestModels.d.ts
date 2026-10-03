@@ -137,6 +137,16 @@ export type MDefFormatType = "full" | "short";
 export type Index = [unknown] | [unknown, unknown];
 /**
  *
+ *         Only applies to archives. If `False`, quantities are not included when a
+ *         section is walked implicitly, only its subsections are. Explicitly requested
+ *         quantities are still returned. Combined with `depth`, this yields the
+ *         structure of an archive without its values.
+ *         Like other settings, this propagates to the children unless overridden.
+ *
+ */
+export type IncludeQuantities = boolean;
+/**
+ *
  *         Indicate whether to inherit the configuration from the parent section.
  *         This field only applies to the target section only, i.e., it does not propagate to its children.
  *
@@ -145,15 +155,19 @@ export type InheritFromParent = boolean;
 /**
  *
  *         The pagination configuration used for MongoDB search.
- *         This setting does not propagate to its children.
+ *         This setting does not propagate to explicitly requested children.
  *         For Token.ENTRIES, Token.UPLOADS and 'm_datasets', different validation rules apply.
  *         Please refer to `DatasetPagination`, `UploadProcDataPagination`, `MetadataPagination` for details.
+ *         For archives, see `ArchivePagination`: it pages the items of repeating
+ *         subsections, and the page is reported in the `m_response` of the parent
+ *         section. Implicitly walked repeating subsections inherit the page size only.
  *
  */
 export type Pagination =
   | {
       [k: string]: unknown;
     }
+  | ArchivePagination
   | DatasetPagination
   | EntryProcDataPagination
   | MetadataPagination
@@ -162,10 +176,25 @@ export type Pagination =
   | UploadProcDataPagination
   | UserGroupPagination;
 /**
+ * The number of items of a repeating subsection per page.
+ */
+export type PageSize = number;
+/**
+ * The number of the page to return, starting from 1.
+ */
+export type Page = number;
+/**
+ *
+ *         Select the page that contains the item with the given index. Falls back to
+ *         the first page if the index does not exist. Cannot be combined with `page`.
+ *
+ */
+export type PageContaining = number;
+/**
  * The page size, e.g. the maximum number of items contained in one response.
  * A `page_size` of 0 will return no results.
  */
-export type PageSize = number;
+export type PageSize1 = number;
 /**
  * The results are ordered by the values of this field. If omitted, default
  * ordering is applied.
@@ -203,7 +232,7 @@ export type PageAfterValue = string;
  *
  * **NOTE #2**: Only one, `page`, `page_offset` or `page_after_value`, can be used.
  */
-export type Page = number;
+export type Page1 = number;
 /**
  * The number of skipped entries. When provided in a request, this attribute
  * can be used instead of `page_after_value` to jump to a particular results page.
@@ -220,7 +249,7 @@ export type PageOffset = number;
  * The page size, e.g. the maximum number of items contained in one response.
  * A `page_size` of 0 will return no results.
  */
-export type PageSize1 = number;
+export type PageSize2 = number;
 /**
  * The results are ordered by the values of this field. If omitted, default
  * ordering is applied.
@@ -254,7 +283,7 @@ export type PageAfterValue1 = string;
  *
  * **NOTE #2**: Only one, `page`, `page_offset` or `page_after_value`, can be used.
  */
-export type Page1 = number;
+export type Page2 = number;
 /**
  * The number of skipped entries. When provided in a request, this attribute
  * can be used instead of `page_after_value` to jump to a particular results page.
@@ -271,7 +300,7 @@ export type PageOffset1 = number;
  * The page size, e.g. the maximum number of items contained in one response.
  * A `page_size` of 0 will return no results.
  */
-export type PageSize2 = number;
+export type PageSize3 = number;
 /**
  * The results are ordered by the values of this field. You can order
  * by any indexed scalar value, or one following two special fields:
@@ -307,7 +336,7 @@ export type PageAfterValue2 = string;
  * However, you can only retrieve up to the 10.000th entry with a page number.
  * Only one, `page`, `page_offset` or `page_after_value`, can be used.
  */
-export type Page2 = number;
+export type Page3 = number;
 /**
  * Return the page that follows the given number of entries. Overwrites
  * `page` and `page_after_value`.
@@ -320,7 +349,7 @@ export type PageOffset2 = number;
  * The page size, e.g. the maximum number of items contained in one response.
  * A `page_size` of 0 will return no results.
  */
-export type PageSize3 = number;
+export type PageSize4 = number;
 /**
  * The results are ordered by the values of this field. If omitted, default
  * ordering is applied.
@@ -354,7 +383,7 @@ export type PageAfterValue3 = string;
  *
  * **NOTE #2**: Only one, `page`, `page_offset` or `page_after_value`, can be used.
  */
-export type Page3 = number;
+export type Page4 = number;
 /**
  * The number of skipped entries. When provided in a request, this attribute
  * can be used instead of `page_after_value` to jump to a particular results page.
@@ -371,7 +400,7 @@ export type PageOffset3 = number;
  * The page size, e.g. the maximum number of items contained in one response.
  * A `page_size` of 0 will return no results.
  */
-export type PageSize4 = number;
+export type PageSize5 = number;
 /**
  * The results are ordered by the values of this field. If omitted, default
  * ordering is applied.
@@ -405,7 +434,7 @@ export type PageAfterValue4 = string;
  *
  * **NOTE #2**: Only one, `page`, `page_offset` or `page_after_value`, can be used.
  */
-export type Page4 = number;
+export type Page5 = number;
 /**
  * The number of skipped entries. When provided in a request, this attribute
  * can be used instead of `page_after_value` to jump to a particular results page.
@@ -422,7 +451,7 @@ export type PageOffset4 = number;
  * The page size, e.g. the maximum number of items contained in one response.
  * A `page_size` of 0 will return no results.
  */
-export type PageSize5 = number;
+export type PageSize6 = number;
 /**
  * The results are ordered by the values of this field. If omitted, default
  * ordering is applied.
@@ -456,7 +485,7 @@ export type PageAfterValue5 = string;
  *
  * **NOTE #2**: Only one, `page`, `page_offset` or `page_after_value`, can be used.
  */
-export type Page5 = number;
+export type Page6 = number;
 /**
  * The number of skipped entries. When provided in a request, this attribute
  * can be used instead of `page_after_value` to jump to a particular results page.
@@ -473,7 +502,7 @@ export type PageOffset5 = number;
  * The page size, e.g. the maximum number of items contained in one response.
  * A `page_size` of 0 will return no results.
  */
-export type PageSize6 = number;
+export type PageSize7 = number;
 /**
  * The results are ordered by the values of this field. If omitted, default
  * ordering is applied.
@@ -507,7 +536,7 @@ export type PageAfterValue6 = string;
  *
  * **NOTE #2**: Only one, `page`, `page_offset` or `page_after_value`, can be used.
  */
-export type Page6 = number;
+export type Page7 = number;
 /**
  * The number of skipped entries. When provided in a request, this attribute
  * can be used instead of `page_after_value` to jump to a particular results page.
@@ -845,7 +874,7 @@ export type Metrics = string[];
  * The page size, e.g. the maximum number of items contained in one response.
  * A `page_size` of 0 will return no results.
  */
-export type PageSize7 = number;
+export type PageSize8 = number;
 /**
  * Either the string "count", "value", or the name of a quantity. If omitted the buckets
  * will be ordered by the item "count".
@@ -889,7 +918,7 @@ export type PageAfterValue7 = string;
  *
  * **NOTE #2**: Only one, `page`, `page_offset` or `page_after_value`, can be used.
  */
-export type Page7 = number;
+export type Page8 = number;
 /**
  * The number of skipped entries. When provided in a request, this attribute
  * can be used instead of `page_after_value` to jump to a particular results page.
@@ -998,7 +1027,21 @@ export type ExcludeFromSearch2 = boolean;
  * (i.e. `materials` for the amount of different material hashes).
  */
 export type Metrics2 = string[];
+/**
+ * The date histogram bucketing interval. Deprecated, use calendar_interval
+ * or fixed_interval instead.
+ */
 export type Interval1 = string;
+/**
+ * The calendar interval for the date histogram (e.g. 1s, 1m, 1h, 1d, 1w, 1M, 1q, 1y).
+ * Only one of calendar_interval or fixed_interval can be given.
+ */
+export type CalendarInterval = string;
+/**
+ * The fixed interval for the date histogram (e.g. 10m, 2h, 30s).
+ * Only one of calendar_interval or fixed_interval can be given.
+ */
+export type FixedInterval = string;
 /**
  * The mandatory name of the quantity for the aggregation. Aggregations
  * can only be computed for those search metadata that have discrete values;
@@ -1280,12 +1323,22 @@ export interface RequestConfig {
   include_definition?: DefinitionType;
   m_def_format?: MDefFormatType;
   index?: Index;
+  include_quantities?: IncludeQuantities;
   inherit_from_parent?: InheritFromParent;
   pagination?: Pagination;
   query?: Query;
 }
-export interface DatasetPagination {
+/**
+ * Pagination of the items of a repeating subsection. The order is fixed to the
+ * archive order. The properties of a section are never paged.
+ */
+export interface ArchivePagination {
   page_size?: PageSize;
+  page?: Page;
+  page_containing?: PageContaining;
+}
+export interface DatasetPagination {
+  page_size?: PageSize1;
   order_by?: OrderBy;
   /**
    * The ordering direction of the results based on `order_by`. Its either
@@ -1293,11 +1346,11 @@ export interface DatasetPagination {
    */
   order?: Direction;
   page_after_value?: PageAfterValue;
-  page?: Page;
+  page?: Page1;
   page_offset?: PageOffset;
 }
 export interface EntryProcDataPagination {
-  page_size?: PageSize1;
+  page_size?: PageSize2;
   order_by?: OrderBy1;
   /**
    * The ordering direction of the results based on `order_by`. Its either
@@ -1305,11 +1358,11 @@ export interface EntryProcDataPagination {
    */
   order?: Direction;
   page_after_value?: PageAfterValue1;
-  page?: Page1;
+  page?: Page2;
   page_offset?: PageOffset1;
 }
 export interface MetadataPagination {
-  page_size?: PageSize2;
+  page_size?: PageSize3;
   order_by?: OrderBy2;
   /**
    * The ordering direction of the results based on `order_by`. Its either
@@ -1317,11 +1370,11 @@ export interface MetadataPagination {
    */
   order?: Direction;
   page_after_value?: PageAfterValue2;
-  page?: Page2;
+  page?: Page3;
   page_offset?: PageOffset2;
 }
 export interface MetainfoPagination {
-  page_size?: PageSize3;
+  page_size?: PageSize4;
   order_by?: OrderBy3;
   /**
    * The ordering direction of the results based on `order_by`. Its either
@@ -1329,11 +1382,11 @@ export interface MetainfoPagination {
    */
   order?: Direction;
   page_after_value?: PageAfterValue3;
-  page?: Page3;
+  page?: Page4;
   page_offset?: PageOffset3;
 }
 export interface RawDirPagination {
-  page_size?: PageSize4;
+  page_size?: PageSize5;
   order_by?: OrderBy4;
   /**
    * The ordering direction of the results based on `order_by`. Its either
@@ -1341,11 +1394,11 @@ export interface RawDirPagination {
    */
   order?: Direction;
   page_after_value?: PageAfterValue4;
-  page?: Page4;
+  page?: Page5;
   page_offset?: PageOffset4;
 }
 export interface UploadProcDataPagination {
-  page_size?: PageSize5;
+  page_size?: PageSize6;
   order_by?: OrderBy5;
   /**
    * The ordering direction of the results based on `order_by`. Its either
@@ -1353,11 +1406,11 @@ export interface UploadProcDataPagination {
    */
   order?: Direction;
   page_after_value?: PageAfterValue5;
-  page?: Page5;
+  page?: Page6;
   page_offset?: PageOffset5;
 }
 export interface UserGroupPagination {
-  page_size?: PageSize6;
+  page_size?: PageSize7;
   order_by?: OrderBy6;
   /**
    * The ordering direction of the results based on `order_by`. Its either
@@ -1365,7 +1418,7 @@ export interface UserGroupPagination {
    */
   order?: Direction;
   page_after_value?: PageAfterValue6;
-  page?: Page6;
+  page?: Page7;
   page_offset?: PageOffset6;
 }
 export interface DatasetQuery {
@@ -1620,7 +1673,7 @@ export interface TermsAggregation {
   entries?: AggregatedEntities;
 }
 export interface AggregationPagination {
-  page_size?: PageSize7;
+  page_size?: PageSize8;
   order_by?: OrderBy7;
   /**
    * The ordering direction of the results based on `order_by`. Its either
@@ -1628,7 +1681,7 @@ export interface AggregationPagination {
    */
   order?: Direction;
   page_after_value?: PageAfterValue7;
-  page?: Page7;
+  page?: Page8;
   page_offset?: PageOffset7;
 }
 export interface AggregatedEntities {
@@ -1656,6 +1709,8 @@ export interface DateHistogramAggregation {
   exclude_from_search?: ExcludeFromSearch2;
   metrics?: Metrics2;
   interval?: Interval1;
+  calendar_interval?: CalendarInterval;
+  fixed_interval?: FixedInterval;
 }
 export interface AutoDateHistogramAggregation {
   quantity: Quantity3;

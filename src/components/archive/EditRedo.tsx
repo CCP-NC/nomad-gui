@@ -10,7 +10,11 @@ export default function EditRedo() {
   const {redo, redoStack} = useArchiveChanges()
 
   return (
-    <IconButton disabled={redoStack.length === 0} onClick={() => redo()}>
+    <IconButton
+      aria-label='Redo'
+      disabled={redoStack.length === 0}
+      onClick={() => redo()}
+    >
       <RedoIcon />
     </IconButton>
   )
