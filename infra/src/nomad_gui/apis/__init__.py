@@ -70,6 +70,10 @@ def prepare_gui_runtime_files(static_folder: str, run_gui_folder: str, root_path
 
             # Here we replace the placeholder `/prefix-to-replace` with
             # the actual paths that comes from the deployment configuration.
+            # The placeholder is usually followed by `/`, so a root deployment
+            # must use an empty prefix: `//config.js` would be resolved by
+            # browsers as a protocol-relative URL.
+            prefix = root_path.rstrip('/')
             source_file_globs = [
                 '**/*.json',
                 '**/*.html',
@@ -85,7 +89,7 @@ def prepare_gui_runtime_files(static_folder: str, run_gui_folder: str, root_path
                 for source_file in source_files:
                     with open(source_file, 'rt', encoding='utf-8') as f:
                         file_data = f.read()
-                    file_data = file_data.replace('/prefix-to-replace', root_path)
+                    file_data = file_data.replace('/prefix-to-replace', prefix)
                     with open(source_file, 'wt', encoding='utf-8') as f:
                         f.write(file_data)
 
@@ -453,8 +457,13 @@ class GUIAPIEntryPoint(APIEntryPoint):
                 response.headers['etag'] = etag
 
             # 1. HTML code are always revalidated. This ensures that the user always gets
-            # the latest version of the GUI
-            if path.endswith('.html') or path == '/':
+            # the latest version of the GUI. SPA routes are detected by the content
+            # type of the index.html fallback, as the path includes the mount prefix
+            # and has an arbitrary form. 304 responses carry no content type, but
+            # these are only produced for actual files, so they are covered by the
+            # suffix check.
+            content_type = response.headers.get('content-type', '')
+            if path.endswith('.html') or content_type.startswith('text/html'):
                 response.headers['Cache-Control'] = 'no-cache, must-revalidate'
             # 2. Dynamically generated files are cached for 1 week. TODO: for some reason
             # the ETags change and we need to use time-based caching. Ideally these files

@@ -2,6 +2,7 @@ import json
 import types
 
 import pytest
+from fastapi.testclient import TestClient
 from nomad.metainfo import Package
 from pydantic import ValidationError
 
@@ -10,6 +11,7 @@ from nomad_gui.apis import (
     GUIAPIEntryPoint,
     build_metainfo_snapshot,
     generate_config,
+    prepare_gui_runtime_files,
     resolve_plugin_packages,
 )
 
@@ -51,6 +53,67 @@ def test_load_uses_internal_mount_and_public_runtime_path(monkeypatch, tmp_path)
 
     assert app.root_path == '/prod/v1/develop/gui/v2'
     assert prepared_paths == ['/develop']
+
+
+def test_load_never_caches_html_permanently(monkeypatch, tmp_path):
+    entry_point = GUIAPIEntryPoint(name='Test GUI', prefix='gui/v2')
+
+    def prepare_runtime_files(*, static_folder, run_gui_folder, root_path):
+        assets_folder = tmp_path / 'run' / 'gui' / 'assets'
+        assets_folder.mkdir(parents=True)
+        assets_folder.parent.joinpath('index.html').write_text('<html></html>')
+        assets_folder.joinpath('index-abc.js').write_text('')
+
+    monkeypatch.setattr(gui_apis.config.services, 'api_base_path', '/prod/v1/develop')
+    monkeypatch.setattr(gui_apis.config.fs, 'working_directory', str(tmp_path))
+    monkeypatch.setattr(gui_apis, 'generate_config', lambda: '')
+    monkeypatch.setattr(gui_apis, 'generate_metainfo', lambda: '')
+    monkeypatch.setattr(gui_apis, 'prepare_gui_runtime_files', prepare_runtime_files)
+
+    client = TestClient(entry_point.load())
+    base = '/prod/v1/develop/gui/v2'
+    revalidate = 'no-cache, must-revalidate'
+
+    for path in ['/', '/select-gui', '/projects/abc/files/data.csv', '/index.html']:
+        response = client.get(f'{base}{path}')
+        assert response.status_code == 200
+        assert response.headers['cache-control'] == revalidate
+
+    etag = client.get(f'{base}/index.html').headers['etag']
+    response = client.get(f'{base}/index.html', headers={'if-none-match': etag})
+    assert response.status_code == 304
+    assert response.headers['cache-control'] == revalidate
+
+    response = client.get(f'{base}/assets/index-abc.js')
+    assert response.headers['cache-control'] == f'max-age={60 * 60 * 24 * 365}, immutable'
+
+
+@pytest.mark.parametrize(
+    'root_path, expected_html, expected_js',
+    [
+        ('/', '<script src="/config.js"></script>', 'basepath:``'),
+        ('/develop', '<script src="/develop/config.js"></script>', 'basepath:`/develop`'),
+    ],
+)
+def test_prepare_gui_runtime_files_replaces_prefix(
+    tmp_path, root_path, expected_html, expected_js
+):
+    static_folder = tmp_path / 'static'
+    static_folder.mkdir()
+    static_folder.joinpath('index.html').write_text(
+        '<script src="/prefix-to-replace/config.js"></script>'
+    )
+    static_folder.joinpath('index.js').write_text('basepath:`/prefix-to-replace`')
+    run_gui_folder = tmp_path / 'run' / 'gui'
+
+    prepare_gui_runtime_files(
+        static_folder=str(static_folder),
+        run_gui_folder=str(run_gui_folder),
+        root_path=root_path,
+    )
+
+    assert run_gui_folder.joinpath('index.html').read_text() == expected_html
+    assert run_gui_folder.joinpath('index.js').read_text() == expected_js
 
 
 @pytest.mark.parametrize('public_base_path', ['develop', '//develop', '/a path', '/../develop'])
