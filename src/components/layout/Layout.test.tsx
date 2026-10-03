@@ -2,13 +2,34 @@ import {fireEvent, render, screen} from '@testing-library/react'
 import {useEffect} from 'react'
 import {vi} from 'vitest'
 
-import {Item, Layout} from './Layout'
+import {Container} from './ContainerItem'
+import {Item, LAYOUT_BREAKPOINTS, Layout} from './Layout'
 import {Text} from './TextItem'
 import useLayoutProps from './useLayoutProps'
 
 vi.mock('../editor/PlotEditor', () => ({
   default: () => <div>lazy plot editor</div>,
 }))
+
+/**
+ * The CSS rules of the given kind (`@container` or `@media`) targeting an
+ * element. jsdom never applies these, but it does parse them into the CSSOM,
+ * so the emitted CSS can still be asserted on directly.
+ */
+function atRulesFor(element: HTMLElement, atRule: '@container' | '@media') {
+  const emotionClass = Array.from(element.classList).find((name) =>
+    name.startsWith('css-'),
+  )
+  return Array.from(document.styleSheets)
+    .flatMap((sheet) => Array.from(sheet.cssRules ?? []))
+    .map((rule) => rule.cssText)
+    .filter(
+      (css) => css.startsWith(atRule) && css.includes(`.${emotionClass} `),
+    )
+}
+
+const gridItemOf = (text: string) =>
+  screen.getByText(text).closest<HTMLElement>('.MuiGrid-root')!
 
 describe('Layout', () => {
   it('renders a layout with TextItem', () => {
@@ -84,6 +105,62 @@ describe('Layout', () => {
 
       expect(screen.getByText('Data')).toBeInTheDocument()
       expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    })
+  })
+
+  describe('container sizing', () => {
+    const layout: Container = {
+      type: 'container',
+      children: [
+        {
+          type: 'container',
+          title: 'Half',
+          md: 6,
+          xl: 3,
+          children: [{type: 'text', content: 'nested'}],
+        },
+        {type: 'text', content: 'full'},
+      ],
+    }
+
+    it('establishes a single query container at the root', () => {
+      render(<Layout layout={layout} />)
+
+      const containers = screen.getAllByTestId('layout-container')
+      expect(containers).toHaveLength(1)
+      expect(containers[0]).toHaveStyle({
+        containerType: 'inline-size',
+        containerName: 'entry-layout',
+      })
+    })
+
+    it('sizes items with container queries instead of media queries', () => {
+      render(<Layout layout={layout} />)
+
+      const item = gridItemOf('Half')
+      const rules = atRulesFor(item, '@container')
+      expect(rules).toHaveLength(2)
+      expect(rules[0]).toMatch(
+        new RegExp(
+          `^@container entry-layout \\(min-width: ?${LAYOUT_BREAKPOINTS.md}px\\)`,
+        ),
+      )
+      expect(rules[0]).toContain('calc(100% * 6 / var(--Grid-parent-columns)')
+      expect(rules[1]).toMatch(
+        new RegExp(
+          `^@container entry-layout \\(min-width: ?${LAYOUT_BREAKPOINTS.xl}px\\)`,
+        ),
+      )
+      expect(rules[1]).toContain('calc(100% * 3 / var(--Grid-parent-columns)')
+      expect(atRulesFor(item, '@media')).toHaveLength(0)
+    })
+
+    it('emits no breakpoint rules for items without breakpoints', () => {
+      render(<Layout layout={layout} />)
+
+      const item = gridItemOf('full')
+      expect(atRulesFor(item, '@container')).toHaveLength(0)
+      expect(atRulesFor(item, '@media')).toHaveLength(0)
     })
   })
 })

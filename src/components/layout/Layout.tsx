@@ -5,6 +5,9 @@ import {
   Collapse,
   Card as MUICard,
   Skeleton,
+  SxProps,
+  Theme,
+  useTheme,
 } from '@mui/material'
 import Grid, {GridProps, GridSize} from '@mui/material/Grid'
 import React, {PropsWithChildren, useCallback, useMemo, useState} from 'react'
@@ -48,12 +51,80 @@ import TextItem, {Text} from './TextItem'
 import ValueItem, {Value} from './ValueItem'
 import {layoutPropsContext} from './useLayoutProps'
 
+/**
+ * Item sizes per breakpoint. The breakpoints refer to the width of the
+ * layout area (see `LAYOUT_BREAKPOINTS`), not to the viewport.
+ */
 type RegularBreakpoints = {
   lg?: GridSize
   md?: GridSize
   sm?: GridSize
   xl?: GridSize
   xs?: GridSize
+}
+
+export const LAYOUT_CONTAINER_NAME = 'entry-layout'
+
+/**
+ * Minimum widths (px) of the layout area for the breakpoints used in layout
+ * definitions. These are container widths, not viewport widths: the layout
+ * area shrinks and grows with the main menu and the side panels, and is never
+ * wider than about 1000px, so the theme's viewport breakpoints do not apply.
+ */
+export const LAYOUT_BREAKPOINTS = {
+  xs: 0,
+  sm: 600,
+  md: 700,
+  lg: 800,
+  xl: 900,
+} as const
+
+const containerBreakpoints = ['sm', 'md', 'lg', 'xl'] as const
+
+/**
+ * The styles Grid uses for an item `size`, built from the CSS variables that
+ * the parent Grid container sets. `flexGrow` is left out on purpose: items
+ * always grow.
+ */
+function gridSizeStyles(size: GridSize | undefined) {
+  if (size === 'grow') {
+    return {flexBasis: 0, maxWidth: '100%'}
+  }
+  if (size === 'auto') {
+    return {flexBasis: 'auto', flexShrink: 0, maxWidth: 'none', width: 'auto'}
+  }
+  if (typeof size === 'number') {
+    return {
+      flexBasis: 'auto',
+      width: `calc(100% * ${size} / var(--Grid-parent-columns) - (var(--Grid-parent-columns) - ${size}) * (var(--Grid-parent-columnSpacing) / var(--Grid-parent-columns)))`,
+    }
+  }
+  return undefined
+}
+
+/**
+ * Sizes the item with container queries against the root layout, so that
+ * items reflow whenever the layout area changes width, not only when the
+ * window does.
+ */
+function containerSizeSx(
+  theme: Theme,
+  breakpoints: RegularBreakpoints,
+): SxProps<Theme> {
+  const sx: Record<string, ReturnType<typeof gridSizeStyles>> = {}
+  // Ascending order, so that the rule for the widest matching breakpoint wins.
+  for (const breakpoint of containerBreakpoints) {
+    const styles = gridSizeStyles(breakpoints[breakpoint])
+    if (styles) {
+      // `theme.containerQueries(name)` hands back a shared mutable object, so
+      // it has to be called afresh for every query rather than held onto.
+      const query = theme
+        .containerQueries(LAYOUT_CONTAINER_NAME)
+        .up(LAYOUT_BREAKPOINTS[breakpoint])
+      sx[query] = styles
+    }
+  }
+  return sx
 }
 
 const components = {
@@ -207,18 +278,17 @@ export function Item({
     expandTransitionTimeout,
   } = layout as AbstractItem
 
+  const theme = useTheme()
   const {depth} = useContainerContext()
   const [expanded, setExpanded] = useState(
     !collapsedChildren || expandedByDefault || false,
   )
   const [headerAction, setHeaderAction] = useState<React.ReactNode>(null)
-  const breakpointProps = {
-    xs: layout.xs || 12,
-    sm: layout.sm,
-    md: layout.md,
-    lg: layout.lg,
-    xl: layout.xl,
-  }
+  const {sm, md, lg, xl} = layout as AbstractItem
+  const sizeSx = useMemo(
+    () => containerSizeSx(theme, {sm, md, lg, xl}),
+    [theme, sm, md, lg, xl],
+  )
 
   const handleExpand = useCallback(() => {
     setExpanded((prev) => !prev)
@@ -257,7 +327,7 @@ export function Item({
     )
 
   return (
-    <Grid sx={{flexGrow: 1}} size={breakpointProps} {...gridProps}>
+    <Grid sx={[{flexGrow: 1}, sizeSx]} size={layout.xs || 12} {...gridProps}>
       <layoutPropsContext.Provider
         value={{registerHeaderAction: setHeaderAction}}
       >
@@ -400,6 +470,7 @@ export function Layout({
   loading = false,
   writable = true,
 }: LayoutProps) {
+  const {depth} = useContainerContext()
   const renderError = useCallback(
     (error: Error) => {
       let layoutString
@@ -420,9 +491,30 @@ export function Layout({
     [layout],
   )
 
-  return (
+  const rendered = (
     <ErrorBoundary renderError={renderError}>
       <RenderedLayout layout={layout} loading={loading} writable={writable} />
     </ErrorBoundary>
+  )
+
+  // Nested layouts are rendered by containers and measure against the root.
+  if (depth >= 0) {
+    return rendered
+  }
+
+  return (
+    <Box
+      data-testid='layout-container'
+      sx={{
+        // Establishes the query container that all items, at every depth, are
+        // sized against. `inline-size` also contains the width, so the item
+        // sizes that get chosen can never change the width that chose them.
+        containerType: 'inline-size',
+        containerName: LAYOUT_CONTAINER_NAME,
+        width: '100%',
+      }}
+    >
+      {rendered}
+    </Box>
   )
 }
