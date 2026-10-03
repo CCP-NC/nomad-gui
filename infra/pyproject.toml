@@ -8,7 +8,7 @@ description = "NOMAD plugin containing the default graphical user interface."
 authors = [
   { name = "NOMAD Laboratory", email = 'markus.scheidgen@physik.hu-berlin.de' },
 ]
-dynamic = ["version"]
+version = '2.0.0rc1'
 requires-python = ">=3.10"
 dependencies = [
   "click",
