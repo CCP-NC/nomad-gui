@@ -24,6 +24,7 @@ it('shows empty author and DOI states without showing the removed comment', asyn
   const entry = {
     entry_id: 'entryId',
     upload_id: 'projectId',
+    mainfile: 'dir/main file.json',
     comment: 'This comment should not appear',
   } as EntryMetadataResponse
 
@@ -52,4 +53,7 @@ it('shows empty author and DOI states without showing the removed comment', asyn
     'href',
     '/projects/projectId',
   )
+  expect(
+    screen.getByRole('link', {name: 'dir/main file.json'}),
+  ).toHaveAttribute('href', '/projects/projectId/files/dir/main%20file.json')
 })

@@ -20,7 +20,7 @@ export default function Id({abbreviated, ...props}: IdProps) {
     <Text
       {...props}
       displayValue={displayValue}
-      displayStringProps={{variant: 'monospace'}}
+      displayStringProps={{variant: 'monospace', ...props.displayStringProps}}
     />
   )
 }

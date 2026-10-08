@@ -67,7 +67,8 @@ export default function ProjectInfo({
               <Text />
             </Value>
             <Value label='Project ID' editable={false} value={projectId}>
-              <Id abbreviated copyable />
+              {/* Wrap instead of truncating, the column can be narrow. */}
+              <Id copyable displayStringProps={{lines: 2}} />
             </Value>
           </Stack>
         </Stack>
