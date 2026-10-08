@@ -1,4 +1,9 @@
-import {render, screen, within} from '@testing-library/react'
+import {
+  render,
+  screen,
+  waitForElementToBeRemoved,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
@@ -30,9 +35,19 @@ vi.mock('@tanstack/react-router', async () => {
   return {
     Link: react.forwardRef<
       HTMLAnchorElement,
-      React.PropsWithChildren<{to: string}>
-    >(({to, children, ...props}, ref) => (
-      <a href={to} ref={ref} {...props}>
+      React.PropsWithChildren<
+        {to: string} & React.AnchorHTMLAttributes<HTMLAnchorElement>
+      >
+    >(({to, children, onClick, ...props}, ref) => (
+      <a
+        href={to}
+        ref={ref}
+        onClick={(event) => {
+          event.preventDefault()
+          onClick?.(event)
+        }}
+        {...props}
+      >
         {children}
       </a>
     )),
@@ -102,6 +117,9 @@ describe('ProjectFileUploadButton', () => {
       name: 'token management page',
     })
     expect(tokenLink).toHaveAttribute('href', '/settings/tokens')
+
+    await user.click(tokenLink)
+    await waitForElementToBeRemoved(dialog)
   })
 
   it('copies command using inline icon and footer button', async () => {

@@ -188,7 +188,11 @@ export default function ProjectFileUploadButton({
               uploads:write
             </Box>{' '}
             scope from the{' '}
-            <Link component={RouterLink} to='/settings/tokens'>
+            <Link
+              component={RouterLink}
+              to='/settings/tokens'
+              onClick={handleCloseUploadViaApiDialog}
+            >
               token management page
             </Link>
             .
