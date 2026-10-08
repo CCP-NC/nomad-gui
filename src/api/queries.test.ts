@@ -59,6 +59,16 @@ describe('getWorkflowOptions', () => {
     expect(request).not.toHaveProperty('run')
     expect(request).not.toHaveProperty('results')
   })
+
+  it('returns null when the referenced entry is missing', async () => {
+    const api = {
+      graph: vi.fn().mockResolvedValue({entries: {}}),
+    }
+
+    const options = getWorkflowOptions(api as never, 'missing-entry')
+
+    await expect(options.queryFn!(undefined as never)).resolves.toBeNull()
+  })
 })
 
 describe('getEntryWithServerLayoutOptions', () => {

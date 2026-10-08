@@ -985,7 +985,7 @@ export function getWorkflowOptions(api: Api, entryId: string) {
           },
         },
       })
-      return (data?.entries?.[entryId] as EntryResponse)?.archive
+      return (data?.entries?.[entryId] as EntryResponse)?.archive ?? null
     },
   })
 }

@@ -42,7 +42,7 @@ import {useArchiveProperty} from '../archive/useArchive'
 
 type FetchArchiveByEntryId = (
   entryId: string,
-) => Promise<MSectionResponse | undefined>
+) => Promise<MSectionResponse | null | undefined>
 
 type GraphNode = {
   id?: number | string
@@ -224,7 +224,8 @@ export const resolveSection = async (
   if (isResolvedArchiveReference(resolvedReference) && !targetsCurrentArchive) {
     archive = undefined
     if (fetchArchiveByEntryId && isWorkflowReference(path)) {
-      archive = await fetchArchiveByEntryId(resolvedReference.entryId)
+      archive =
+        (await fetchArchiveByEntryId(resolvedReference.entryId)) || undefined
     }
     archive = withFallbackMetadata(
       archive || ({} as MSectionResponse),
@@ -270,23 +271,24 @@ export const resolveSection = async (
       query,
       fetchArchiveByEntryId,
     )
-    if (!task?.section) return
-    const taskSection = task.section as TaskSection
-    const sectionWithOverrides = {
-      ...taskSection,
-      inputs:
-        section.inputs && section.inputs.length
-          ? section.inputs
-          : taskSection.inputs,
-      outputs:
-        section.outputs && section.outputs.length
-          ? section.outputs
-          : taskSection.outputs,
-    }
-    return {
-      ...task,
-      section: sectionWithOverrides,
-      nChildren: nChildren(sectionWithOverrides),
+    if (task?.section) {
+      const taskSection = task.section as TaskSection
+      const sectionWithOverrides = {
+        ...taskSection,
+        inputs:
+          section.inputs && section.inputs.length
+            ? section.inputs
+            : taskSection.inputs,
+        outputs:
+          section.outputs && section.outputs.length
+            ? section.outputs
+            : taskSection.outputs,
+      }
+      return {
+        ...task,
+        section: sectionWithOverrides,
+        nChildren: nChildren(sectionWithOverrides),
+      }
     }
   }
 
@@ -373,6 +375,54 @@ const getNodes = async (
   return nodes
 }
 
+const getUrlIndexMaximums = (urls: string[]): Map<string, number> => {
+  const maximums = new Map<string, number>()
+  urls.forEach((url) => {
+    const segments = url.split('/')
+    segments.forEach((segment, index) => {
+      if (!/^\d+$/.test(segment)) return
+      const key = segments.slice(0, index).join('/')
+      maximums.set(key, Math.max(maximums.get(key) ?? -1, Number(segment)))
+    })
+  })
+  console.log('MMMM', maximums)
+  return maximums
+}
+
+// Workflow graph responses keep link targets unresolved, so infer list bounds
+// from the sibling references that are present in the graph. This makes aliases
+// such as `system/-1` and `system/0` comparable without fetching full sections.
+const normalizeUrlIndices = (
+  url: string | undefined,
+  maximums: Map<string, number>,
+): string | undefined => {
+  if (!url) return url
+
+  const segments = url.split('/')
+  return segments
+    .map((segment, index) => {
+      if (!/^-\d+$/.test(segment)) return segment
+      const maximum = maximums.get(segments.slice(0, index).join('/'))
+      if (maximum === undefined) return segment
+      const normalized = maximum + 1 + Number(segment)
+      return normalized >= 0 ? String(normalized) : segment
+    })
+    .join('/')
+}
+
+const collectNodeUrls = (nodes: GraphNode[]): string[] => {
+  const urls: string[] = []
+  const visited = new Set<GraphNode>()
+  const visit = (node: GraphNode) => {
+    if (visited.has(node)) return
+    visited.add(node)
+    if (node.url) urls.push(node.url)
+    node.nodes?.forEach(visit)
+  }
+  nodes.forEach(visit)
+  return urls
+}
+
 // get links between nodes
 const getLinks = async (
   source: GraphNode,
@@ -391,6 +441,10 @@ const getLinks = async (
     }
   }
 
+  const urlIndexMaximums = getUrlIndexMaximums(collectNodeUrls(nodes))
+  const normalizeUrl = (url?: string) =>
+    normalizeUrlIndices(url, urlIndexMaximums)
+
   const isLinked = (source: GraphNode, target: GraphNode): boolean => {
     if (source.url === target.url) return false
 
@@ -399,26 +453,26 @@ const getLinks = async (
       inputs.push(
         ...target.nodes
           .filter((node) => node.type && node.type.startsWith('inputs'))
-          .map((node) => node.url),
+          .map((node) => normalizeUrl(node.url)),
       )
     } else {
-      inputs.push(target.url)
+      inputs.push(normalizeUrl(target.url))
     }
 
-    if (inputs.includes(source.url)) return true
+    if (inputs.includes(normalizeUrl(source.url))) return true
 
     const outputs = []
     if (source.type === 'tasks' && source.nodes) {
       outputs.push(
         ...source.nodes
           .filter((node) => node.type === 'outputs')
-          .map((node) => node.url),
+          .map((node) => normalizeUrl(node.url)),
       )
     } else {
-      outputs.push(source.url)
+      outputs.push(normalizeUrl(source.url))
     }
 
-    if (outputs.includes(target.url)) return true
+    if (outputs.includes(normalizeUrl(target.url))) return true
 
     let linked = false
     for (const output of outputs) {
@@ -1163,27 +1217,36 @@ const Graph: React.FC<GraphProps> = React.memo(
           if (event.key === 'Enter' && inputValue) setShowNodes(inputValue)
         })
 
-        backButton.on('click', (event) => {
-          previousNode = source.parent as GraphNode
-          handleClickIcon(event, source)
+        backButton.on('click', () => {
+          const parent = source.parent
+          if (!parent) return
+
+          setCurrentNode(parent)
+          currentNode = parent
+          previousNode = parent.parent || 'root'
+          update(parent)
+          zoom(parent)
         })
 
         resetButton.on('click', () => {
+          if (!root) return
+
+          const rootNode = root
           previousNode = 'root'
-          if (root) {
-            root.nodes = null
-            root.links = null
-            root.children = null
-          }
+          rootNode.nodes = null
+          rootNode.links = null
+          rootNode.children = null
           dquery.resolveIndices = {}
-          resolveSection(source, query, fetchArchiveByEntryId).then((d) => {
+          resolveSection(rootNode, query, fetchArchiveByEntryId).then((d) => {
             if (!d) return
-            getNodes(d, query, fetchArchiveByEntryId)
+            getNodes(d, dquery, fetchArchiveByEntryId)
               .then((nodes) => {
                 d.nodes = nodes
                 getLinks(d, query, fetchArchiveByEntryId)
                   .then((links) => {
                     d.links = links
+                    setCurrentNode(d)
+                    currentNode = d
                     update(d)
                     zoom(d)
                   })

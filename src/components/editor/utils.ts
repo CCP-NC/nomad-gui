@@ -55,6 +55,29 @@ export const sectionRequestContainer = {
   m_def: mDefRequest,
 } as MSectionRequest
 
+const maxWorkflowNestingDepth = 16
+
+const createWorkflowTaskRequest = (
+  referenceRequest: MSectionRequest,
+  linkRequest: MSectionRequest,
+  depth: number,
+): MSectionRequest => ({
+  name: '*',
+  section: referenceRequest,
+  task: referenceRequest,
+  inputs: linkRequest,
+  outputs: linkRequest,
+  ...(depth > 0
+    ? {
+        tasks: createWorkflowTaskRequest(
+          referenceRequest,
+          linkRequest,
+          depth - 1,
+        ),
+      }
+    : {}),
+})
+
 /**
  * Evaluates a set of query conditions against provided data.
  *
@@ -418,13 +441,13 @@ export function addRequest(layout: LayoutItem) {
       },
     }
   } else if (layout.type == 'workflow') {
-    const referenceRequest = {
+    const referenceRequest: MSectionRequest = {
       m_request: {
         directive: 'plain',
         always_rewrite_references: true,
       },
     }
-    const linkRequest = {
+    const linkRequest: MSectionRequest = {
       name: '*',
       section: referenceRequest,
     }
@@ -433,13 +456,11 @@ export function addRequest(layout: LayoutItem) {
         name: '*',
         inputs: linkRequest,
         outputs: linkRequest,
-        tasks: {
-          name: '*',
-          section: referenceRequest,
-          task: referenceRequest,
-          inputs: linkRequest,
-          outputs: linkRequest,
-        },
+        tasks: createWorkflowTaskRequest(
+          referenceRequest,
+          linkRequest,
+          maxWorkflowNestingDepth,
+        ),
       },
     }
   } else if (layout.type === 'energy_volume_curve') {

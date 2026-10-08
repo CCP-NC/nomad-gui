@@ -14,7 +14,7 @@ import {
 } from './utils'
 
 describe('addRequest', () => {
-  it('keeps non-workflow link targets unresolved in workflow requests', () => {
+  it('requests nested workflow descriptors while keeping link targets unresolved', () => {
     const layout = {type: 'workflow'} as LayoutItem
 
     addRequest(layout)
@@ -29,7 +29,7 @@ describe('addRequest', () => {
       name: '*',
       section: referenceRequest,
     }
-    expect(layout.request).toEqual({
+    expect(layout.request).toMatchObject({
       workflow2: {
         name: '*',
         inputs: linkRequest,
@@ -40,6 +40,13 @@ describe('addRequest', () => {
           task: referenceRequest,
           inputs: linkRequest,
           outputs: linkRequest,
+          tasks: {
+            name: '*',
+            section: referenceRequest,
+            task: referenceRequest,
+            inputs: linkRequest,
+            outputs: linkRequest,
+          },
         },
       },
     })

@@ -143,6 +143,50 @@ describe('resolveSection', () => {
     expect(result?.section).toBe(targetArchive.workflow2)
   })
 
+  it('skips a referenced workflow when its entry is missing', async () => {
+    const fetchArchive = vi.fn().mockResolvedValue(null)
+    const reference =
+      'uploads/upload/entries/missing-workflow/archive/workflow2'
+
+    const result = await resolveSection(
+      {
+        section: reference,
+        path: {name: 'Missing workflow', section: reference},
+        archive: {},
+      } as never,
+      query,
+      fetchArchive,
+    )
+
+    expect(fetchArchive).toHaveBeenCalledWith('missing-workflow')
+    expect(result).toBeUndefined()
+  })
+
+  it('keeps a task proxy when its referenced workflow is missing', async () => {
+    const task = {
+      name: 'DMFT at T1',
+      task: '../upload/archive/mainfile/DMFT/T1/dmft_t1.hdf5#/workflow2',
+      inputs: [{name: 'Input TB calculation', section: '#/data/input'}],
+      outputs: [{name: 'Output DMFT calculation', section: '#/data/output'}],
+    }
+    const archive = {
+      workflow2: {tasks: [task]},
+      metadata: {upload_id: 'upload', entry_id: 'root-entry'},
+    }
+    const fetchArchive = vi.fn().mockResolvedValue(null)
+
+    const result = await resolveSection(
+      {path: '#/workflow2/tasks/0', archive} as never,
+      query,
+      fetchArchive,
+    )
+
+    expect(fetchArchive).toHaveBeenCalledOnce()
+    expect(result?.section).toBe(task)
+    expect(result?.name).toBe('DMFT at T1')
+    expect(result?.nChildren).toBe(2)
+  })
+
   it.each([
     '/entries/referenced-workflow/archive#/workflow2',
     '../entries/referenced-workflow/archive#/workflow2',
@@ -336,6 +380,138 @@ describe('WorkflowView rendering', () => {
     })
   })
 
+  it('expands an inline nested workflow', async () => {
+    graph.mockResolvedValue({entries: {}})
+    const {container} = await renderWorkflow({
+      workflow2: {
+        name: 'DFT+TB+DMFT',
+        inputs: [],
+        tasks: [
+          {
+            name: 'DMFT',
+            inputs: [],
+            outputs: [],
+            tasks: [
+              {
+                name: 'DMFT at T1',
+                task:
+                  '../upload/archive/mainfile/DMFT/T1/dmft_t1.hdf5#/workflow2',
+                inputs: [],
+                outputs: [],
+              },
+              {
+                name: 'DMFT at T2',
+                task:
+                  '../upload/archive/mainfile/DMFT/T2/dmft_t2.hdf5#/workflow2',
+                inputs: [],
+                outputs: [],
+              },
+            ],
+          },
+        ],
+        outputs: [],
+      },
+      metadata: {upload_id: 'upload', entry_id: 'root-entry'},
+    })
+
+    const nestedLabel = await waitFor(() => {
+      const label = Array.from(container.querySelectorAll('svg text')).find(
+        (element) => element.textContent === 'DMFT',
+      )
+      expect(label).toBeDefined()
+      return label as SVGTextElement
+    })
+    const nestedId = nestedLabel.id.replace('text-', '')
+
+    fireEvent.click(container.querySelector(`#icon-${nestedId}`) as SVGElement)
+
+    await waitFor(() => {
+      expect(renderedLabels(container)).toEqual(
+        expect.arrayContaining(['DMFT at T1', 'DMFT at T2']),
+      )
+    })
+    expect(graph).toHaveBeenCalledTimes(2)
+  })
+
+  it('goes back one workflow layer and resets to the root', async () => {
+    const {container} = await renderWorkflow({
+      workflow2: {
+        name: 'Root workflow',
+        inputs: [],
+        tasks: [
+          {
+            name: 'Level 1',
+            inputs: [],
+            outputs: [],
+            tasks: [
+              {
+                name: 'Level 2',
+                inputs: [],
+                outputs: [],
+                tasks: [
+                  {
+                    name: 'Leaf task',
+                    inputs: [],
+                    outputs: [],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+        outputs: [],
+      },
+      metadata: {upload_id: 'upload', entry_id: 'root-entry'},
+    })
+
+    const clickWorkflow = async (name: string) => {
+      const label = await waitFor(() => {
+        const match = Array.from(container.querySelectorAll('svg text')).find(
+          (element) =>
+            element.textContent === name &&
+            element.closest('g')?.getAttribute('visibility') !== 'hidden',
+        )
+        expect(match).toBeDefined()
+        return match as SVGTextElement
+      })
+      fireEvent.click(label.parentElement?.querySelector('.icon') as SVGElement)
+    }
+
+    const visibleLabels = () =>
+      Array.from(container.querySelectorAll('svg text'))
+        .filter(
+          (element) =>
+            element.closest('g')?.getAttribute('visibility') !== 'hidden',
+        )
+        .map((element) => element.textContent)
+
+    await clickWorkflow('Level 1')
+    await clickWorkflow('Level 2')
+    await waitFor(() => {
+      expect(renderedLabels(container)).toContain('Leaf task')
+    })
+
+    fireEvent.click(container.querySelector('#backbutton') as HTMLButtonElement)
+    await waitFor(() => {
+      expect(visibleLabels()).toEqual(
+        expect.arrayContaining(['Level 1', 'Level 2']),
+      )
+      expect(visibleLabels()).not.toContain('Leaf task')
+    })
+
+    await clickWorkflow('Level 2')
+    fireEvent.click(
+      container.querySelector('#resetbutton') as HTMLButtonElement,
+    )
+    await waitFor(() => {
+      expect(visibleLabels()).toEqual(
+        expect.arrayContaining(['Root workflow', 'Level 1']),
+      )
+      expect(visibleLabels()).not.toContain('Level 2')
+      expect(visibleLabels()).not.toContain('Leaf task')
+    })
+  })
+
   it('renders input, task, and output labels without fetching their targets', async () => {
     const {container} = await renderWorkflow({
       workflow2: {
@@ -365,6 +541,35 @@ describe('WorkflowView rendering', () => {
       )
     })
     expect(graph).not.toHaveBeenCalled()
+  })
+
+  it('links negative boundary indices to positive task indices', async () => {
+    const {container} = await renderWorkflow({
+      workflow2: {
+        name: 'Normalized indices',
+        inputs: [{name: 'Input', section: '#/run/0/system/-1'}],
+        tasks: [
+          {
+            name: 'Calculation',
+            inputs: [{name: 'Input', section: '#/run/0/system/0'}],
+            outputs: [
+              {name: 'Calculation output', section: '#/run/0/calculation/0'},
+            ],
+          },
+        ],
+        outputs: [
+          {name: 'Output', section: '#/run/0/calculation/-1'},
+        ],
+      },
+      metadata: {upload_id: 'upload', entry_id: 'root-entry'},
+    })
+
+    await waitFor(() => {
+      expect(renderedLabels(container)).toEqual(
+        expect.arrayContaining(['Input', 'Calculation', 'Output']),
+      )
+      expect(container.querySelectorAll('path.line')).toHaveLength(4)
+    })
   })
 
   it('fetches and renders a referenced workflow through the query cache', async () => {
