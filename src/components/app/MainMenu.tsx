@@ -568,17 +568,21 @@ export default function MainMenu({
               <PinnedActions variant='menu' onSelect={handleRunAction} />
             )}
           </MainMenuItem>
-          <MainMenuItem
-            label='Dashboards'
-            icon={<WebIcon />}
-            component={Link}
-            to={dashboardsPath}
-            active={isDashboards}
-            defaultExpanded={isDashboards}
-            data-tour-id='menu-dashboards'
-          >
-            {pinnedDashboards.length > 0 && <PinnedDashboards variant='menu' />}
-          </MainMenuItem>
+          {config?.dashboards?.enabled && (
+            <MainMenuItem
+              label='Dashboards'
+              icon={<WebIcon />}
+              component={Link}
+              to={dashboardsPath}
+              active={isDashboards}
+              defaultExpanded={isDashboards}
+              data-tour-id='menu-dashboards'
+            >
+              {pinnedDashboards.length > 0 && (
+                <PinnedDashboards variant='menu' />
+              )}
+            </MainMenuItem>
+          )}
           <MainMenuItem
             label='APIs'
             icon={<ApiIcon />}

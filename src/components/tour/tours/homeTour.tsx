@@ -146,6 +146,7 @@ const steps: TourStep[] = [
     id: 'dashboards',
     targetId: 'menu-dashboards',
     title: 'Dashboards',
+    enabled: ({config}) => !!config?.dashboards?.enabled,
     body: (
       <Typography>
         Dashboards are custom web interfaces that can be integrated into NOMAD.

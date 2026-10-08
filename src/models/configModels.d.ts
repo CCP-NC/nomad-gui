@@ -82,16 +82,6 @@ export type DcatEnabled = boolean;
 export type H5GroveEnabled = boolean;
 /**
  *
- *         CSP ``frame-ancestors`` sources permitted to embed dashboard plugin
- *         entry points in an iframe. Use ``'self'`` to only allow the NOMAD
- *         GUI; add explicit origins (e.g. ``https://example.com``) to allow
- *         other hosts. Applied to responses from
- *         ``{api_base_path}/dashboards/``.
- *
- */
-export type DashboardFrameAncestors = string[];
-/**
- *
  *         The log level that controls console logging for all NOMAD services (app, worker, north).
  *         The level is given in Python `logging` log level numbers.
  *
@@ -2389,6 +2379,23 @@ export type Exclude11 = string[];
 export type Enabled10 = boolean;
 /**
  *
+ *         Enables or disables dashboards. When disabled, dashboard plugin entry
+ *         points are not served and the dashboards menu item is hidden in the UI.
+ *
+ */
+export type Enabled11 = boolean;
+/**
+ *
+ *         CSP ``frame-ancestors`` sources permitted to embed dashboard plugin
+ *         entry points in an iframe. Use ``'self'`` to only allow the NOMAD
+ *         GUI; add explicit origins (e.g. ``https://example.com``) to allow
+ *         other hosts. Applied to responses from
+ *         ``{api_base_path}/dashboards/``.
+ *
+ */
+export type FrameAncestors = string[];
+/**
+ *
  *         List of included options. If not explicitly defined, all of the options will
  *         be included by default.
  *
@@ -2867,6 +2874,7 @@ export interface Config {
   documentation?: Documentation;
   oasis?: Oasis;
   north?: NORTH;
+  dashboards?: Dashboards;
   fs?: FS;
   elastic?: Elastic;
   temporal?: Temporal;
@@ -2912,7 +2920,6 @@ export interface Services {
   optimade_enabled?: OptimadeEnabled;
   dcat_enabled?: DcatEnabled;
   h5grove_enabled?: H5GroveEnabled;
-  dashboard_frame_ancestors?: DashboardFrameAncestors;
   console_log_level?: ConsoleLogLevel;
   actions_log_level?: ActionsLogLevel;
   upload_limit?: UploadLimit;
@@ -3091,6 +3098,13 @@ export interface NORTHExternalMount {
   host_path: HostPath;
   bind: Bind;
   mode?: ReadMode;
+}
+/**
+ * Settings related to dashboard plugin entry points.
+ */
+export interface Dashboards {
+  enabled?: Enabled11;
+  frame_ancestors?: FrameAncestors;
 }
 /**
  * Filesystem paths and storage layout used by NOMAD.

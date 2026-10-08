@@ -10,6 +10,7 @@ import userEvent from '@testing-library/user-event'
 import {useMemo, useState} from 'react'
 import {vi} from 'vitest'
 
+import config from '../../config'
 import {mainMenuCollapsedWidth, mainMenuExpandedWidth} from '../../constants'
 import {
   act,
@@ -58,6 +59,27 @@ it('renders the menu items with labels and links', async () => {
   )
   expect(screen.getByText('Apps')).toBeInTheDocument()
   expect(screen.getByText('Groups')).toBeInTheDocument()
+})
+
+describe('dashboards menu item', () => {
+  const dashboards = config.dashboards
+  afterEach(() => {
+    config.dashboards = dashboards
+  })
+
+  it('is shown when dashboards are enabled', async () => {
+    await renderWithRouter(<MainMenu />)
+    expect(screen.getByRole('link', {name: 'Dashboards'})).toHaveAttribute(
+      'href',
+      '/dashboards',
+    )
+  })
+
+  it('is hidden when dashboards are disabled', async () => {
+    config.dashboards = {enabled: false}
+    await renderWithRouter(<MainMenu />)
+    expect(screen.queryByText('Dashboards')).not.toBeInTheDocument()
+  })
 })
 
 /**

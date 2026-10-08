@@ -130,6 +130,7 @@ def generate_config():
         'actions': {'action_assets': {'max_file_size_bytes': '*'}},
         'ui': {'unit_systems': '*', 'north_base': '*', 'entry': {'server_layouts': '*'}},
         'north': {'enabled': '*', 'enable_new_hub_api': '*'},
+        'dashboards': {'enabled': '*'},
         'temporal': {'enabled': '*'},
     }
 
