@@ -6,16 +6,19 @@ import {ApiError} from '../../api/ApiProvider'
 import RouterError from './RouterError'
 
 const mockSigninRedirect = vi.fn()
+const mockUseAuth = vi.fn()
 
 vi.mock('../../hooks/useAuth', () => ({
-  default: () => ({
-    signinRedirect: mockSigninRedirect,
-  }),
+  default: () => mockUseAuth(),
 }))
 
 describe('RouterError', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockUseAuth.mockReturnValue({
+      signinRedirect: mockSigninRedirect,
+      user: null,
+    })
   })
 
   it.each([
@@ -83,5 +86,23 @@ describe('RouterError', () => {
     expect(mockSigninRedirect).toHaveBeenCalledWith({
       redirect_uri: window.location.href,
     })
+  })
+
+  it('shows an unauthorized message for a 401 error when signed in', () => {
+    mockUseAuth.mockReturnValue({
+      signinRedirect: mockSigninRedirect,
+      user: {profile: {}},
+    })
+    const error = new ApiError('Unauthorized', 401)
+
+    render(<RouterError error={error} />)
+
+    expect(screen.getByText('Unauthorized')).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'You do not have the permissions to view this resource.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.queryByTestId('login-button')).not.toBeInTheDocument()
   })
 })

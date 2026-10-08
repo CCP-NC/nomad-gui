@@ -6,12 +6,14 @@ import {
   createRoute,
   createRouter,
 } from '@tanstack/react-router'
+import {ReactNode} from 'react'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
 import {ApiError} from '../../api/ApiProvider'
 import {RecentItemProps} from '../../components/navigation/RecentItems'
 import {PinnedProjectProps} from '../../components/projects/PinnedProject'
 import {TEST_STORAGE_KEY} from '../../components/userStorage/testUtils'
+import {AuthContext, AuthType} from '../../hooks/AuthContext'
 import {render, screen, waitFor} from '../../utils/test.helper'
 import ProjectRouteError, {
   ProjectNotFound,
@@ -20,6 +22,18 @@ import ProjectRouteError, {
 } from './ProjectRouteError'
 
 window.scrollTo = vi.fn()
+
+/**
+ * Overrides the signed in mock auth of the test helper. The inner provider
+ * wins, so the tree below sees exactly the given state.
+ */
+function withAuth(auth: Partial<AuthType>, children: ReactNode) {
+  return (
+    <AuthContext.Provider value={auth as AuthType}>
+      {children}
+    </AuthContext.Provider>
+  )
+}
 
 function seedProjectShortcuts({
   pinned = [],
@@ -137,7 +151,11 @@ describe('ProjectRouteError', () => {
     localStorage.clear()
   })
 
-  function renderAtProject(projectId: string, error: Error) {
+  function renderAtProject(
+    projectId: string,
+    error: Error,
+    auth?: Partial<AuthType>,
+  ) {
     const rootRoute = createRootRoute({component: () => <Outlet />})
     const projectRoute = createRoute({
       getParentRoute: () => rootRoute,
@@ -151,20 +169,40 @@ describe('ProjectRouteError', () => {
       }),
       defaultPendingMinMs: 0,
     })
-    render(<RouterProvider router={router} />)
+    const tree = <RouterProvider router={router} />
+    render(auth ? withAuth(auth, tree) : tree)
     return router
   }
 
-  it('does not prune on 401', async () => {
+  it('does not prune on 401 when signed out', async () => {
     seedProjectShortcuts({
       pinned: [{id: 'gone', title: 'Gone project', path: '/projects/gone'}],
     })
 
-    renderAtProject('gone', new ApiError("You don't have access", 401))
+    renderAtProject('gone', new ApiError("You don't have access", 401), {
+      isAuthenticated: false,
+      isLoading: false,
+      user: null,
+      signinRedirect: vi.fn(),
+    })
 
     expect(
       await screen.findByText('Authentication required'),
     ).toBeInTheDocument()
+    expect(readProjectShortcuts().pinned.map((item) => item.id)).toEqual([
+      'gone',
+    ])
+  })
+
+  it('does not prune on 401 when signed in but unauthorized', async () => {
+    seedProjectShortcuts({
+      pinned: [{id: 'gone', title: 'Gone project', path: '/projects/gone'}],
+    })
+
+    // The helper's MockAuthProvider is by default signed in.
+    renderAtProject('gone', new ApiError("You don't have access", 401))
+
+    expect(await screen.findByText('Unauthorized')).toBeInTheDocument()
     expect(readProjectShortcuts().pinned.map((item) => item.id)).toEqual([
       'gone',
     ])

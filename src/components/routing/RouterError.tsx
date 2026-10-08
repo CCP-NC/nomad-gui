@@ -12,6 +12,17 @@ export default function RouterError({error}: {error: Error}) {
 
   // Authentication error (401)
   if (apiError?.statusCode === 401) {
+    // Signed in but without access to the resource
+    if (auth.user) {
+      return (
+        <RouterMessage
+          title='Unauthorized'
+          message='You do not have the permissions to view this resource.'
+          icon={<LockIcon sx={{fontSize: '2.5rem'}} />}
+        />
+      )
+    }
+
     return (
       <RouterMessage
         title='Authentication required'
