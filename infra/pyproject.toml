@@ -22,6 +22,7 @@ dependencies = [
 
 [project.urls]
 "Homepage" = "https://gitlab.mpcdf.mpg.de/nomad-lab/nomad-gui"
+"Repository" = "https://gitlab.mpcdf.mpg.de/nomad-lab/nomad-gui.git"
 
 [dependency-groups]
 dev = ["ruff", "deptry>=0.25.1"]
