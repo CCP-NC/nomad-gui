@@ -61,7 +61,7 @@ export default function ProjectFileUploadButton({
   -F "file=@<local_file>" \\
   "${uploadEndpoint}"`
 
-  const [batchProgress, setUploadProgress] = useState<number | null>(null)
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null)
   const [pendingFiles, setPendingFiles] = useState<FileList | File[] | null>(
     null,
   )
@@ -131,7 +131,7 @@ export default function ProjectFileUploadButton({
   return (
     <>
       <UploadDialog
-        batchProgress={batchProgress}
+        dirProgress={uploadProgress}
         overwriteFileNames={overwriteFileNames}
         onConfirmOverwrite={() =>
           pendingFiles && void handleFileUpload(pendingFiles, true)

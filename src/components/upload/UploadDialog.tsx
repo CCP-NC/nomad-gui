@@ -28,7 +28,7 @@ function LinearProgressWithLabel(props: LinearProgressProps & {value: number}) {
 }
 
 type UploadDialogProps = {
-  batchProgress: number | null
+  batchProgress?: number | null
   dirProgress?: number | null
   overwriteFileNames?: string[] | null
   onConfirmOverwrite?: () => void
@@ -37,9 +37,12 @@ type UploadDialogProps = {
 
 /**
  * Shared upload dialog for file upload progress and overwrite confirmation.
+ *
+ * batchProgress: The percentage of batches (dirs) already uploaded.
+ * dirProgress: The percentage of files of the current batch (dir) already uploaded.
  */
 export default function UploadDialog({
-  batchProgress,
+  batchProgress = null,
   dirProgress,
   overwriteFileNames,
   onConfirmOverwrite,
