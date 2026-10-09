@@ -1,5 +1,4 @@
 import {
-  Alert,
   Box,
   Button,
   Card,
@@ -106,7 +105,7 @@ export default function SelectGuiPage() {
                   avatar={<StyleIcon color='primary' sx={{fontSize: 36}} />}
                   title={
                     <Typography variant='h3' sx={{lineHeight: 1.2, mb: 0.5}}>
-                      New GUI (Beta)
+                      New GUI
                     </Typography>
                   }
                   subheader={
@@ -126,9 +125,6 @@ export default function SelectGuiPage() {
                       Discord
                     </Link>.
                   </Typography>
-                  <Alert color='info' sx={{mt: 2, textAlign: 'left'}}>
-                    Note that this is an early release of the new user interface. We are still working on a few features and additions.
-                  </Alert>
                 </CardContent>
                 <Box sx={{p: 3, pt: 1}}>
                   <Button
