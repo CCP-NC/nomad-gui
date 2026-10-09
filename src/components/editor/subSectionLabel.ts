@@ -57,10 +57,11 @@ export function getSubSectionLabel(
     (key) => itemSectionDef?.all_properties?.[key]?.m_def === quantityMDef,
   )
   if (candidateKey) {
-    return extractStringValue(
+    const value = extractStringValue(
       (subSection as Record<string, unknown>)[candidateKey],
     )
+    if (value) return value
   }
 
-  return undefined
+  return itemSectionDef?.name
 }

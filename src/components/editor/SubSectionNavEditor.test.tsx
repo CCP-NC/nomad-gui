@@ -7,6 +7,7 @@ import * as queries from '../../api/queries'
 import {MSectionRequest} from '../../models/graphRequestModels'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import useEntry, {EntryContextProps} from '../../pages/entry/EntryContext'
+import {Section} from '../../utils/metainfo'
 import {renderWithRouter} from '../../utils/test.helper'
 import {addDefinitions, mockArchive} from '../archive/archive.helper'
 import {Layout} from '../layout/Layout'
@@ -259,6 +260,11 @@ describe('SubSectionNavEditor', async () => {
     const hydratedData = addDefinitions({
       test_subsection: [{label: 'H'}, {label: 'O'}],
     })
+    const items = hydratedData.test_subsection as MSectionResponse[]
+    items.forEach((item) => {
+      const definition = item.m_def as Section
+      definition.more = {label_quantity: 'label'}
+    })
     const shallowData = {
       ...hydratedData,
       test_subsection: (hydratedData.test_subsection as MSectionResponse[]).map(
@@ -286,8 +292,7 @@ describe('SubSectionNavEditor', async () => {
     await userEvent.click(screen.getByText('Test subsection'))
 
     expect(queryClientMocks.ensureQueryData).toHaveBeenCalledTimes(1)
-    expect(screen.getByRole('link', {name: '0'})).toBeInTheDocument()
-    expect(screen.getByRole('link', {name: '1'})).toBeInTheDocument()
+    expect(screen.getAllByRole('link', {name: 'Unknown'})).toHaveLength(2)
 
     resolveArchiveResponse?.()
 

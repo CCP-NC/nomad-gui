@@ -149,6 +149,36 @@ describe('SubsectionList – list items', () => {
     expect(screen.getByText('2022-03-28 Damp Heat')).toBeInTheDocument()
   })
 
+  it('falls back to the index when its item definition is unavailable', () => {
+    const property: Property = {
+      ...makeProperty(2),
+      value: [{name: 'First step'}, {name: 'Second step'}],
+    }
+    setup({property, label: 'steps'})
+    expect(screen.getByRole('link', {name: '0'})).toBeInTheDocument()
+    expect(screen.getByRole('link', {name: '1'})).toBeInTheDocument()
+  })
+
+  it('uses each item Section name when no label quantity has a value', () => {
+    const property: Property = {
+      ...makeProperty(2),
+      value: [
+        {title: ''},
+        {m_def: {name: 'SpecialStep', m_resolved: true}},
+      ],
+      getDefinition: vi.fn().mockReturnValue({
+        sub_section: {
+          name: 'Step',
+          more: {label_quantity: 'title'},
+          all_properties: {},
+        },
+      }),
+    }
+    setup({property, label: 'steps'})
+    expect(screen.getByRole('link', {name: 'Step'})).toBeInTheDocument()
+    expect(screen.getByRole('link', {name: 'SpecialStep'})).toBeInTheDocument()
+  })
+
   it('renders label quantity when specified on section definition', () => {
     const property: Property = {
       path: 'data/items',
