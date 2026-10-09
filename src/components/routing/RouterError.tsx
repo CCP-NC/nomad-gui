@@ -1,6 +1,7 @@
 import {Button} from '@mui/material'
 
 import {ApiError} from '../../api/ApiProvider'
+import {isBackgroundAuthError} from '../../hooks/authErrors'
 import useAuth from '../../hooks/useAuth'
 import ErrorMessage from '../app/ErrorMessage'
 import {LockIcon} from '../misc/icons'
@@ -23,10 +24,14 @@ export default function RouterError({error}: {error: Error}) {
       )
     }
 
+    const authError = isBackgroundAuthError(auth.error) ? undefined : auth.error
+
     return (
       <RouterMessage
         title='Authentication required'
-        message='You need to sign in to access this resource.'
+        message={
+          authError?.message ?? 'You need to sign in to access this resource.'
+        }
         icon={<LockIcon sx={{fontSize: '2.5rem'}} />}
         action={
           <Button

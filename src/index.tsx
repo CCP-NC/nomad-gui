@@ -11,6 +11,7 @@ import '../node_modules/react-grid-layout/css/styles.css'
 import '../node_modules/react-resizable/css/styles.css'
 import {ApiProvider} from './api/ApiProvider'
 import {queryClient} from './api/queryClient'
+import AuthErrorNotifier from './components/app/AuthErrorNotifier'
 import DevTools from './components/devTools/DevTools'
 import {LocalStorageProvider} from './components/localStorage/LocalStorageProvider'
 import {NotificationsProvider} from './components/notifications/useNotifications'
@@ -40,6 +41,7 @@ root.render(
               <UserStorageProvider>
                 <Theme>
                   <SnackbarProvider>
+                    <AuthErrorNotifier />
                     <ApiProvider>
                       <NotificationsProvider>
                         <UnitProvider>

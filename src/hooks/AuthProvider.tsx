@@ -11,7 +11,21 @@ import config from '../config'
 import {syncAuthorizationCookie} from '../utils/authCookie'
 import {AuthContext, AuthType} from './AuthContext'
 
-const oidcRedirectUriParameters = ['code', 'state', 'session_state', 'iss']
+const oidcRedirectUriParameters = [
+  'code',
+  'state',
+  'session_state',
+  'iss',
+  'error',
+  'error_description',
+  'error_uri',
+]
+
+function clearOidcRedirectParams() {
+  const url = new URL(window.location.href)
+  oidcRedirectUriParameters.forEach((param) => url.searchParams.delete(param))
+  window.history.replaceState({}, document.title, url)
+}
 
 const oidcConfig = {
   authority: `${config.keycloak.public_server_url?.replace(/\/$/, '')}/realms/${
@@ -19,15 +33,7 @@ const oidcConfig = {
   }`,
   client_id: config.keycloak.client_id as string,
   redirect_uri: window.location.toString(),
-  onSigninCallback: () => {
-    // this removes the OIDC specific parameters from the URL after getting
-    // back from the OIDC provider
-    const url = new URL(window.location.href)
-    const params = new URLSearchParams(url.search)
-    oidcRedirectUriParameters.forEach((param) => params.delete(param))
-    url.search = params.toString()
-    window.history.replaceState({}, document.title, url)
-  },
+  onSigninCallback: clearOidcRedirectParams,
 } satisfies OIDCAuthProviderProps
 
 export function AuthProviderOIDC({children}: {children: ReactNode}) {
@@ -43,20 +49,34 @@ export function AuthProvider({children}: {children: ReactNode}) {
   } as AuthType)
 
   useEffect(() => {
+    if (auth.isLoading) return
+
+    if (auth.error?.source === 'signinCallback') {
+      // A failed callback does not call onSigninCallback. Remove its URL
+      // parameters so the user can start a fresh sign-in attempt.
+      hasTriedSilentSignin.current = true
+      if (hasAuthParams()) clearOidcRedirectParams()
+    }
+
     if (
       !hasAuthParams() &&
       !auth.isAuthenticated &&
       !auth.activeNavigator &&
-      !auth.isLoading &&
       !hasTriedSilentSignin.current
     ) {
       hasTriedSilentSignin.current = true
-      auth.signinSilent().then((user) => {
-        setResponse({...auth, isLoading: false, user})
-      })
-    } else if (auth.isAuthenticated) {
-      setResponse({...auth, isLoading: false})
+      void auth.signinSilent()
+      return
     }
+
+    // Keep the application in its initial loading state while the automatic
+    // silent sign-in is running. Once it finishes, mirror the complete OIDC
+    // state, including errors. react-oidc-context catches errors from methods
+    // such as signinRedirect and exposes them through auth.error instead of
+    // rejecting the promise to the calling component.
+    if (auth.activeNavigator === 'signinSilent') return
+
+    setResponse({...auth, isLoading: false})
   }, [auth])
 
   useEffect(() => {

@@ -5,11 +5,13 @@ import {beforeEach, describe, expect, it, vi} from 'vitest'
 import {ApiError} from '../../api/ApiProvider'
 import RouterError from './RouterError'
 
-const mockSigninRedirect = vi.fn()
-const mockUseAuth = vi.fn()
+const {mockSigninRedirect, mockUseAuth} = vi.hoisted(() => ({
+  mockSigninRedirect: vi.fn(),
+  mockUseAuth: vi.fn(),
+}))
 
 vi.mock('../../hooks/useAuth', () => ({
-  default: () => mockUseAuth(),
+  default: mockUseAuth,
 }))
 
 describe('RouterError', () => {
@@ -73,6 +75,36 @@ describe('RouterError', () => {
     expect(screen.getByText(expectedTitle)).toBeInTheDocument()
     expect(screen.getByText(expectedMessage)).toBeInTheDocument()
   })
+
+  it('shows an authentication error reported by the OIDC provider', () => {
+    mockUseAuth.mockReturnValue({
+      signinRedirect: mockSigninRedirect,
+      error: new Error('Web Crypto is unavailable in this context.'),
+    })
+
+    render(<RouterError error={new ApiError('Unauthorized', 401)} />)
+
+    expect(
+      screen.getByText('Web Crypto is unavailable in this context.'),
+    ).toBeInTheDocument()
+  })
+
+  it.each(['signinSilent', 'renewSilent'])(
+    'does not replace the login prompt with a %s error',
+    (source) => {
+      mockUseAuth.mockReturnValue({
+        signinRedirect: mockSigninRedirect,
+        user: null,
+        error: Object.assign(new Error('login_required'), {source}),
+      })
+
+      render(<RouterError error={new ApiError('Unauthorized', 401)} />)
+
+      expect(
+        screen.getByText('You need to sign in to access this resource.'),
+      ).toBeInTheDocument()
+    },
+  )
 
   it('calls signinRedirect with current URL when sign in button is clicked', async () => {
     const error = new ApiError('Unauthorized', 401)
