@@ -88,7 +88,7 @@ export default function DashboardViewerPage() {
             title={dashboard.name ?? 'Dashboard'}
             src={dashboard.url}
             style={{flex: 1, width: '100%', height: '100%', border: 'none'}}
-            sandbox='allow-scripts allow-forms allow-same-origin allow-popups'
+            sandbox='allow-scripts allow-forms allow-same-origin allow-popups allow-downloads'
           />
         </Box>
       </PageContent>
