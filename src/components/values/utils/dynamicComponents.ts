@@ -291,18 +291,21 @@ function getDynamicEnumMapping(
   props?: Record<string, unknown>,
 ): Primitives | undefined {
   if (type && type.type_kind === 'enum') {
+    // The value container already renders the quantity's ELN label.
+    const enumProps = {...props}
+    delete enumProps.label
     return type.type_data.length <= 8
       ? {
           EnumRadio: {
             row: type.type_data.length <= 3,
             values: type.type_data,
-            ...props,
+            ...enumProps,
           },
         }
       : {
           EnumSelect: {
             values: type.type_data,
-            ...props,
+            ...enumProps,
           },
         }
   }
@@ -376,13 +379,17 @@ const elnComponentMapping: Record<
     }
     return 'Text'
   },
-  RadioEnumEditQuantity: (type, props) => ({
-    EnumRadio: {
-      row: (type as EnumType)?.type_data.length <= 3,
-      values: type?.type_data as string[],
-      ...props,
-    },
-  }),
+  RadioEnumEditQuantity: (type, props) => {
+    const enumProps = {...props}
+    delete enumProps.label
+    return {
+      EnumRadio: {
+        row: (type as EnumType)?.type_data.length <= 3,
+        values: type?.type_data as string[],
+        ...enumProps,
+      },
+    }
+  },
   SliderEditQuantity: (_type, props) => {
     const {minValue, maxValue, ...rest} = props ?? {}
     return {

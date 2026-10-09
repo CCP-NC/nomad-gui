@@ -11,6 +11,7 @@ function createEnumQuantity(
     shape?: (string | number)[]
     values?: string[]
     component?: 'EnumEditQuantity' | 'RadioEnumEditQuantity'
+    label?: string
   } = {},
 ): Quantity {
   const {
@@ -18,6 +19,7 @@ function createEnumQuantity(
     shape = [],
     values = ['Option 1', 'Option 2', 'Option 3'],
     component,
+    label,
   } = options
 
   const enumType: EnumType = {
@@ -27,10 +29,11 @@ function createEnumQuantity(
 
   const annotations: Quantity['m_annotations'] = {}
 
-  if (component) {
+  if (component || label) {
     annotations.eln = [
       {
         component: component,
+        label,
       },
     ]
   }
@@ -75,6 +78,30 @@ describe('QuantityValue with Enum types', () => {
   })
 
   describe('Editable enum fields', () => {
+    it.each([
+      {component: 'EnumEditQuantity' as const, values: ['Liquid', 'Solid']},
+      {
+        component: 'EnumEditQuantity' as const,
+        values: Array.from({length: 9}, (_, i) => `Option ${i}`),
+      },
+      {component: 'RadioEnumEditQuantity' as const, values: ['Liquid', 'Solid']},
+    ])('shows the ELN label once for $component', ({component, values}) => {
+      render(
+        <QuantityValue
+          definition={createEnumQuantity({
+            name: 'state',
+            label: 'state',
+            component,
+            values,
+          })}
+          value={values[0]}
+          editable={true}
+        />,
+      )
+
+      expect(screen.getAllByText('state')).toHaveLength(1)
+    })
+
     describe('Small enum options (EnumRadio)', () => {
       it('renders radio buttons for small arrays', () => {
         render(
