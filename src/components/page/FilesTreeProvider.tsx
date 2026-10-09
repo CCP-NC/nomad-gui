@@ -57,7 +57,7 @@ function convertDirectoryToTreeView(
         children: processedNodes,
         isEmpty: Boolean(
           (response as DirectoryResponse).m_response &&
-            processedNodes.length === 0,
+          processedNodes.length === 0,
         ),
       },
     ]
@@ -256,8 +256,8 @@ const FilesTreeProvider = ({
   const theme = useTheme()
   const isMobileSmall = useMediaQuery(theme.breakpoints.down('sm'))
   const isMobileMedium = useMediaQuery(theme.breakpoints.between('sm', 'md'))
-  const [selectedFile, setSelectedFile] = useState<FileTreeSelectedFile>(
-    initialFilePath || null,
+  const [selectedFiles, setSelectedFiles] = useState<string[]>(
+    initialFilePath ? [initialFilePath] : [],
   )
   const [selectedFolder, setSelectedFolder] = useState<FileTreeSelectedFile>(
     initialSelectedFolder || null,
@@ -427,7 +427,9 @@ const FilesTreeProvider = ({
             ? path || '/'
             : mode == 'single-folder-select'
               ? selectedFolder || ''
-              : selectedFile || '',
+              : mode === 'multi-file-select'
+                ? selectedFiles
+                : selectedFiles[0] || '',
         rootPagination,
         reloadFilesTree,
         isTreeOpen,
@@ -436,8 +438,8 @@ const FilesTreeProvider = ({
         isMobileMedium,
         isMobileSmall,
         mode,
-        selectedFile,
-        setSelectedFile,
+        selectedFiles,
+        setSelectedFiles,
         selectedFolder,
         setSelectedFolder,
         path,

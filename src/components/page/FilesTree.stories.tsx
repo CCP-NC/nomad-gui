@@ -1,12 +1,7 @@
 import {Box} from '@mui/material'
 import type {StoryFn} from '@storybook/react'
 import type {Meta, StoryObj} from '@storybook/react-vite'
-import {
-  ComponentProps,
-  ReactElement,
-  useCallback,
-  useState,
-} from 'react'
+import {ComponentProps, ReactElement, useCallback, useState} from 'react'
 
 import {PaginationType} from './CustomPagination'
 import FilesTree, {FilesTreeInner} from './FilesTree'
@@ -177,7 +172,7 @@ function StoryTree({
   const [treeItems, setTreeItems] = useState(initialItems)
   const [expandedItems, setExpandedItems] = useState<string[]>(['/'])
   const [isTreeOpen, setIsTreeOpen] = useState(true)
-  const [selectedFile, setSelectedFile] = useState<string | null>(null)
+  const [selectedFiles, setSelectedFiles] = useState<string[]>([])
   const [selectedFolder, setSelectedFolder] = useState<string | null>(null)
 
   const loadFolderChildren = useCallback(
@@ -201,7 +196,9 @@ function StoryTree({
         ? path
         : mode === 'single-folder-select'
           ? selectedFolder || ''
-          : selectedFile || '',
+          : mode === 'multi-file-select'
+            ? selectedFiles
+            : selectedFiles[0] || '',
     rootPagination,
     reloadFilesTree: async () => {},
     isTreeOpen,
@@ -210,8 +207,8 @@ function StoryTree({
     isMobileSmall: false,
     isMobileMedium: false,
     mode,
-    selectedFile,
-    setSelectedFile,
+    selectedFiles,
+    setSelectedFiles,
     selectedFolder,
     setSelectedFolder,
     path,
@@ -273,7 +270,7 @@ const meta: Meta<StoryArgs> = {
           'first time they are expanded, and a folder holding more than one ' +
           'page of children gets its own pagination controls. `mode` decides ' +
           'whether items navigate (`navigation`) or are picked ' +
-          '(`single-file-select`, `single-folder-select`).',
+          '(`single-file-select`, `multi-file-select`, `single-folder-select`).',
       },
     },
   },
@@ -288,7 +285,12 @@ const meta: Meta<StoryArgs> = {
     items: {control: 'object'},
     mode: {
       control: 'inline-radio',
-      options: ['navigation', 'single-file-select', 'single-folder-select'],
+      options: [
+        'navigation',
+        'single-file-select',
+        'multi-file-select',
+        'single-folder-select',
+      ],
     },
     path: {control: 'text'},
     showIcons: {control: 'boolean'},
@@ -346,6 +348,14 @@ export const PlainNavigation: Story = {
 export const SingleFileSelect: Story = {
   args: {
     mode: 'single-file-select',
+  },
+  render: renderPicker,
+}
+
+/** Clicking files adds them to the selection without unselecting others. */
+export const MultiFileSelect: Story = {
+  args: {
+    mode: 'multi-file-select',
   },
   render: renderPicker,
 }

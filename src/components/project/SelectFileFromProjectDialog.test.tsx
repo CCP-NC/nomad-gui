@@ -6,8 +6,12 @@ import SelectFileFromProjectDialog from './SelectFileFromProjectDialog'
 
 // --- Mocks ---
 
+const mockFilesTreeProvider = vi.fn()
 vi.mock('../page/FilesTreeProvider', () => ({
-  default: ({children}: {children: React.ReactNode}) => <>{children}</>,
+  default: ({children, ...props}: {children: React.ReactNode}) => {
+    mockFilesTreeProvider(props)
+    return <>{children}</>
+  },
 }))
 
 vi.mock('../page/FilesTree', () => ({
@@ -40,19 +44,23 @@ vi.mock('@mui/system', async (importOriginal) => {
 interface SetupOptions {
   open?: boolean
   selectedFile?: string | null
+  selectedFiles?: string[]
   isMobile?: boolean
   onAccept?: ReturnType<typeof vi.fn>
   initialFilePath?: string
+  multiple?: boolean
 }
 
 const setup = ({
   open = true,
   selectedFile = null,
+  selectedFiles = selectedFile ? [selectedFile] : [],
   isMobile = false,
   onAccept = vi.fn(),
   initialFilePath,
+  multiple,
 }: SetupOptions = {}) => {
-  mockUseFilesTree.mockReturnValue({selectedFile})
+  mockUseFilesTree.mockReturnValue({selectedFiles})
   mockUseMediaQuery.mockReturnValue(isMobile)
 
   const setOpen = vi.fn()
@@ -63,8 +71,9 @@ const setup = ({
       open={open}
       setOpen={setOpen}
       projectId='project-123'
-      onAccept={onAccept as (filePath: string) => void}
+      onAccept={onAccept as (filePaths: string[]) => void}
       initialFilePath={initialFilePath}
+      multiple={multiple}
     />,
   )
 
@@ -87,6 +96,22 @@ describe('SelectFileFromProjectDialog', () => {
     it('does not render the dialog when open is false', () => {
       setup({open: false})
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+  })
+
+  describe('file tree mode', () => {
+    it('uses single-file-select mode by default', () => {
+      setup()
+      expect(mockFilesTreeProvider).toHaveBeenCalledWith(
+        expect.objectContaining({mode: 'single-file-select'}),
+      )
+    })
+
+    it('uses multi-file-select mode when multiple is set', () => {
+      setup({multiple: true})
+      expect(mockFilesTreeProvider).toHaveBeenCalledWith(
+        expect.objectContaining({mode: 'multi-file-select'}),
+      )
     })
   })
 
@@ -133,6 +158,15 @@ describe('SelectFileFromProjectDialog', () => {
     })
   })
 
+  describe('when multiple files are selected', () => {
+    it('lists every selected file path', () => {
+      setup({multiple: true, selectedFiles: ['a.txt', 'dir/b.txt']})
+      expect(screen.getByText('Selected files')).toBeInTheDocument()
+      expect(screen.getByText('a.txt')).toBeInTheDocument()
+      expect(screen.getByText('dir/b.txt')).toBeInTheDocument()
+    })
+  })
+
   describe('Cancel button', () => {
     it('calls setOpen(false) when Cancel is clicked', async () => {
       const {setOpen, user} = setup()
@@ -151,7 +185,16 @@ describe('SelectFileFromProjectDialog', () => {
     it('calls onAccept with the selected file path when Accept is clicked', async () => {
       const {onAccept, user} = setup({selectedFile: 'src/utils/helper.ts'})
       await user.click(screen.getByRole('button', {name: /accept/i}))
-      expect(onAccept).toHaveBeenCalledWith('src/utils/helper.ts')
+      expect(onAccept).toHaveBeenCalledWith(['src/utils/helper.ts'])
+    })
+
+    it('calls onAccept with all selected file paths when multiple are selected', async () => {
+      const {onAccept, user} = setup({
+        multiple: true,
+        selectedFiles: ['a.txt', 'b.txt'],
+      })
+      await user.click(screen.getByRole('button', {name: /accept/i}))
+      expect(onAccept).toHaveBeenCalledWith(['a.txt', 'b.txt'])
     })
 
     it('does not call onAccept when no file is selected', async () => {

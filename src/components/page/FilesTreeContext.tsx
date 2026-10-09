@@ -26,7 +26,11 @@ type FileTreeItem = {
   /** True for schemas that can be used to create entries directly (inherit EntryData). */
   instantiable?: boolean
 }
-type FileTreeMode = 'navigation' | 'single-file-select' | 'single-folder-select'
+type FileTreeMode =
+  | 'navigation'
+  | 'single-file-select'
+  | 'multi-file-select'
+  | 'single-folder-select'
 type FileTreeSelectedFile = string | null
 type TreeContextType = {
   setExpandedItems: Dispatch<SetStateAction<string[]>>
@@ -37,7 +41,8 @@ type TreeContextType = {
   ) => Promise<void>
   items: FileTreeItem[]
   expandedItems: string[]
-  selectedItem: string
+  /** Visibly selected tree item(s); an array in `multi-file-select` mode. */
+  selectedItem: string | string[]
   rootPagination: PaginationResponse | undefined
   reloadFilesTree: () => Promise<void>
   isTreeOpen: boolean
@@ -46,8 +51,9 @@ type TreeContextType = {
   isMobileSmall: boolean
   isMobileMedium: boolean
   mode: FileTreeMode
-  selectedFile: FileTreeSelectedFile
-  setSelectedFile: Dispatch<SetStateAction<FileTreeSelectedFile>>
+  /** Selected file paths. Holds at most one entry in `single-file-select` mode. */
+  selectedFiles: string[]
+  setSelectedFiles: Dispatch<SetStateAction<string[]>>
   selectedFolder: FileTreeSelectedFile
   setSelectedFolder: Dispatch<SetStateAction<FileTreeSelectedFile>>
   path: string

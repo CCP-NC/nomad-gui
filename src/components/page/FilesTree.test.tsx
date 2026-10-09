@@ -9,17 +9,13 @@ import {
   within,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import React, {ComponentProps} from 'react'
+import React, {ComponentProps, useEffect, useState} from 'react'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
 import {lightTheme} from '../theme/themeOptions'
 import {PaginationType} from './CustomPagination'
 import FilesTree, {LOADING_SPINNER_DELAY_MS} from './FilesTree'
-import TreeContext, {
-  FileTreeItem,
-  FileTreeMode,
-  FileTreeSelectedFile,
-} from './FilesTreeContext'
+import TreeContext, {FileTreeItem, FileTreeMode} from './FilesTreeContext'
 
 const theme = createTheme(lightTheme, {
   transitions: {create: () => 'none'},
@@ -69,14 +65,14 @@ const defaultPagination: PaginationType = {
 interface ContextOverrides {
   items?: FileTreeItem[]
   expandedItems?: string[]
-  selectedItem?: string
+  selectedItem?: string | string[]
   rootPagination?: PaginationType
   loadFolderChildren?: ReturnType<typeof vi.fn>
   setExpandedItems?: ReturnType<typeof vi.fn>
   reloadFilesTree?: ReturnType<typeof vi.fn>
   mode?: FileTreeMode
-  selectedFile?: FileTreeSelectedFile
-  setSelectedFile?: ReturnType<typeof vi.fn>
+  selectedFiles?: string[]
+  setSelectedFiles?: ReturnType<typeof vi.fn>
   selectedFolder?: string | null
   setSelectedFolder?: ReturnType<typeof vi.fn>
   loadChildrenOnNavigate?: boolean
@@ -100,8 +96,8 @@ function buildContextValue(overrides: ContextOverrides = {}): TreeContextProps {
     isTreeOpen: true,
     setIsTreeOpen: () => {},
     mode: overrides.mode ?? 'navigation',
-    selectedFile: overrides.selectedFile ?? null,
-    setSelectedFile: overrides.setSelectedFile ?? vi.fn(),
+    selectedFiles: overrides.selectedFiles ?? [],
+    setSelectedFiles: overrides.setSelectedFiles ?? vi.fn(),
     selectedFolder: overrides.selectedFolder ?? null,
     setSelectedFolder: overrides.setSelectedFolder ?? vi.fn(),
     loadChildrenOnNavigate: overrides.loadChildrenOnNavigate,
@@ -528,35 +524,35 @@ describe('FilesTree', () => {
   })
 
   describe('single-file-select mode', () => {
-    it('calls setSelectedFile when a file is clicked', async () => {
-      const setSelectedFile = vi.fn()
+    it('calls setSelectedFiles when a file is clicked', async () => {
+      const setSelectedFiles = vi.fn()
 
       const {user} = setup({
         items: [makeFile('report.pdf', 'report.pdf')],
         mode: 'single-file-select',
-        setSelectedFile,
+        setSelectedFiles,
       })
 
       await user.click(screen.getByText('report.pdf'))
 
-      expect(setSelectedFile).toHaveBeenCalledWith('report.pdf')
+      expect(setSelectedFiles).toHaveBeenCalledWith(['report.pdf'])
     })
 
-    it('does NOT call setSelectedFile when a directory is clicked and load its children', async () => {
-      const setSelectedFile = vi.fn()
+    it('does NOT call setSelectedFiles when a directory is clicked and load its children', async () => {
+      const setSelectedFiles = vi.fn()
       const loadFolderChildren = asyncNoop()
 
       const {user} = setup({
         items: [makeDir('docs', 'docs')],
         expandedItems: [],
         mode: 'single-file-select',
-        setSelectedFile,
+        setSelectedFiles,
         loadFolderChildren,
       })
 
       await user.click(screen.getByText('docs'))
 
-      expect(setSelectedFile).not.toHaveBeenCalled()
+      expect(setSelectedFiles).not.toHaveBeenCalled()
       expect(loadFolderChildren).toHaveBeenCalledWith('docs', 1)
     })
 
@@ -577,12 +573,12 @@ describe('FilesTree', () => {
       expect(setExpandedItems).toHaveBeenCalled()
     })
 
-    it('reflects the selectedFile as the selectedItem in single-file-select mode', () => {
+    it('reflects the selected file as the selectedItem in single-file-select mode', () => {
       renderWithContext({
         items: [makeFile('a.txt', 'a.txt'), makeFile('b.txt', 'b.txt')],
         mode: 'single-file-select',
         selectedItem: 'a.txt',
-        selectedFile: 'a.txt',
+        selectedFiles: ['a.txt'],
       })
 
       // The tree should mark "a.txt" as selected
@@ -603,33 +599,200 @@ describe('FilesTree', () => {
     })
 
     it('toggles selection when clicking directly on the checkbox', async () => {
-      const setSelectedFile = vi.fn()
+      const setSelectedFiles = vi.fn()
 
       const {user} = setup({
         items: [makeFile('report.pdf', 'report.pdf')],
         mode: 'single-file-select',
-        setSelectedFile,
+        setSelectedFiles,
       })
 
       await user.click(screen.getByRole('checkbox'))
 
-      expect(setSelectedFile).toHaveBeenCalledTimes(1)
-      expect(setSelectedFile).toHaveBeenCalledWith('report.pdf')
+      expect(setSelectedFiles).toHaveBeenCalledTimes(1)
+      expect(setSelectedFiles).toHaveBeenCalledWith(['report.pdf'])
     })
 
     it('deselects an already-selected file when clicked again', async () => {
-      const setSelectedFile = vi.fn()
+      const setSelectedFiles = vi.fn()
 
       const {user} = setup({
         items: [makeFile('report.pdf', 'report.pdf')],
         mode: 'single-file-select',
-        selectedFile: 'report.pdf',
-        setSelectedFile,
+        selectedFiles: ['report.pdf'],
+        setSelectedFiles,
       })
 
       await user.click(screen.getByText('report.pdf'))
 
-      expect(setSelectedFile).toHaveBeenCalledWith(null)
+      expect(setSelectedFiles).toHaveBeenCalledWith([])
+    })
+  })
+
+  describe('multi-file-select mode', () => {
+    // Holds real selection and expansion state so clicks accumulate.
+    function StatefulTree({
+      items,
+      initialExpandedItems = [],
+      onSelectedFilesChange,
+    }: {
+      items: FileTreeItem[]
+      initialExpandedItems?: string[]
+      onSelectedFilesChange?: (selectedFiles: string[]) => void
+    }) {
+      const [selectedFiles, setSelectedFiles] = useState<string[]>([])
+      const [expandedItems, setExpandedItems] =
+        useState<string[]>(initialExpandedItems)
+      useEffect(() => {
+        onSelectedFilesChange?.(selectedFiles)
+      }, [selectedFiles, onSelectedFilesChange])
+      return (
+        <TreeContext.Provider
+          value={
+            {
+              ...buildContextValue({items, mode: 'multi-file-select'}),
+              selectedItem: selectedFiles,
+              selectedFiles,
+              setSelectedFiles,
+              expandedItems,
+              setExpandedItems,
+            } as TreeContextProps
+          }
+        >
+          <FilesTree />
+        </TreeContext.Provider>
+      )
+    }
+
+    function setupStateful(
+      items: FileTreeItem[],
+      initialExpandedItems: string[] = [],
+    ) {
+      let selectedFiles: string[] = []
+      const utils = render(
+        <ThemeProvider theme={theme}>
+          <StatefulTree
+            items={items}
+            initialExpandedItems={initialExpandedItems}
+            onSelectedFilesChange={(files) => (selectedFiles = files)}
+          />
+        </ThemeProvider>,
+      )
+      return {
+        user: userEvent.setup(),
+        getSelectedFiles: () => selectedFiles,
+        ...utils,
+      }
+    }
+
+    const files = [
+      makeFile('a.txt', 'a.txt'),
+      makeFile('b.txt', 'b.txt'),
+      makeFile('c.txt', 'c.txt'),
+    ]
+
+    it('renders the tree as multiselectable', () => {
+      renderWithContext({items: files, mode: 'multi-file-select'})
+      expect(screen.getByRole('tree')).toHaveAttribute(
+        'aria-multiselectable',
+        'true',
+      )
+    })
+
+    it('renders a checkbox for files but not for folders', () => {
+      renderWithContext({
+        items: [makeFile('a.txt', 'a.txt'), makeDir('docs', 'docs')],
+        mode: 'multi-file-select',
+      })
+
+      expect(within(getRow('a.txt')).getByRole('checkbox')).toBeInTheDocument()
+      expect(
+        within(getRow('docs')).queryByRole('checkbox'),
+      ).not.toBeInTheDocument()
+    })
+
+    it('selects multiple files without unselecting the previous ones', async () => {
+      const {user, getSelectedFiles} = setupStateful(files)
+
+      await user.click(screen.getByText('a.txt'))
+      await user.click(screen.getByText('b.txt'))
+      await user.click(within(getRow('c.txt')).getByRole('checkbox'))
+
+      expect(getSelectedFiles()).toEqual(['a.txt', 'b.txt', 'c.txt'])
+    })
+
+    it('unselects only the clicked file when it was already selected', async () => {
+      const {user, getSelectedFiles} = setupStateful(files)
+
+      await user.click(screen.getByText('a.txt'))
+      await user.click(screen.getByText('b.txt'))
+      await user.click(screen.getByText('a.txt'))
+
+      expect(getSelectedFiles()).toEqual(['b.txt'])
+    })
+
+    it('highlights and checks every selected file', async () => {
+      const {user} = setupStateful(files)
+
+      await user.click(screen.getByText('a.txt'))
+      await user.click(screen.getByText('c.txt'))
+
+      for (const [label, selected] of [
+        ['a.txt', true],
+        ['b.txt', false],
+        ['c.txt', true],
+      ] as const) {
+        const row = getRow(label)
+        expect(row).toHaveAttribute('aria-checked', String(selected))
+        expect(within(row).getByRole('checkbox')).toHaveProperty(
+          'checked',
+          selected,
+        )
+      }
+    })
+
+    it('keeps files selected after collapsing their folder', async () => {
+      const {user, getSelectedFiles} = setupStateful(
+        [
+          makeDir('docs', 'docs', [
+            makeFile('docs/a.md', 'a.md'),
+            makeFile('docs/b.md', 'b.md'),
+          ]),
+          makeFile('root.txt', 'root.txt'),
+        ],
+        ['docs'],
+      )
+
+      await user.click(screen.getByText('a.md'))
+      await user.click(screen.getByText('root.txt'))
+      await user.click(screen.getByRole('button', {name: /collapse item/i}))
+
+      await waitFor(() =>
+        expect(screen.queryByText('a.md')).not.toBeInTheDocument(),
+      )
+      expect(getSelectedFiles()).toEqual(['docs/a.md', 'root.txt'])
+
+      await user.click(screen.getByRole('button', {name: /expand item/i}))
+      expect(getRow('a.md')).toHaveAttribute('aria-checked', 'true')
+      expect(getRow('b.md')).toHaveAttribute('aria-checked', 'false')
+      expect(getRow('root.txt')).toHaveAttribute('aria-checked', 'true')
+    })
+
+    it('does NOT select a directory when clicked, only toggles expansion', async () => {
+      const setSelectedFiles = vi.fn()
+      const setExpandedItems = vi.fn((updater) => updater([]))
+
+      const {user} = setup({
+        items: [makeDir('docs', 'docs')],
+        mode: 'multi-file-select',
+        setSelectedFiles,
+        setExpandedItems,
+      })
+
+      await user.click(screen.getByText('docs'))
+
+      expect(setSelectedFiles).not.toHaveBeenCalled()
+      expect(setExpandedItems).toHaveBeenCalled()
     })
   })
 

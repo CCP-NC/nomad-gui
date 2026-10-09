@@ -1,5 +1,6 @@
 import {screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import {useState} from 'react'
 import {describe, expect, it, vi} from 'vitest'
 
 import {PythonType, Quantity, quantityMDef} from '../../utils/metainfo'
@@ -40,9 +41,10 @@ vi.mock('../snackbar/useSnackbar', () => ({
   }),
 }))
 
+const mockUploadFiles = vi.hoisted(() => vi.fn().mockResolvedValue({}))
 vi.mock('../../api/mutations', () => ({
   useFileUpload: () => ({
-    mutateAsync: vi.fn(),
+    mutateAsync: mockUploadFiles,
   }),
 }))
 vi.mock('../project/SelectFileFromProjectDialog', () => {
@@ -440,6 +442,75 @@ describe('QuantityValue with FileEditQuantity', () => {
       expect(screen.getAllByPlaceholderText(defaultPlaceholder)).toHaveLength(3)
     })
   })
+  describe('Multiple file upload in list field', () => {
+    // Feeds onChange back into value, like the archive editor does.
+    function StatefulQuantityValue({
+      initialValue,
+      onChange,
+    }: {
+      initialValue: string[]
+      onChange: (value: unknown) => void
+    }) {
+      const [value, setValue] = useState<string[]>(initialValue)
+      return (
+        <QuantityValue
+          definition={createFileQuantity({shape: ['*']})}
+          value={value}
+          editable
+          onChange={(newValue) => {
+            onChange(newValue)
+            setValue(newValue as string[])
+          }}
+        />
+      )
+    }
+
+    it('uploads all selected files and populates one field per file', async () => {
+      mockUploadFiles.mockClear()
+      const user = userEvent.setup()
+      const onChange = vi.fn()
+      const {container} = await renderWithRouter(
+        <StatefulQuantityValue initialValue={['']} onChange={onChange} />,
+      )
+
+      const files = [
+        new File(['a'], 'first.txt', {type: 'text/plain'}),
+        new File(['b'], 'second.txt', {type: 'text/plain'}),
+        new File(['c'], 'third.txt', {type: 'text/plain'}),
+      ]
+
+      await user.click(
+        screen.getByRole('button', {name: 'Upload file (click or drop file)'}),
+      )
+      const fileInput =
+        container.querySelector<HTMLInputElement>('input[type="file"]')
+      expect(fileInput).not.toBeNull()
+      await user.upload(fileInput!, files)
+
+      await waitFor(() => {
+        const uploadedFiles = mockUploadFiles.mock.calls.flatMap(
+          ([args]) => (args as {files: File[]}).files,
+        )
+        expect(uploadedFiles).toEqual(files)
+      })
+
+      await waitFor(() => {
+        expect(onChange).toHaveBeenLastCalledWith([
+          'first.txt',
+          'second.txt',
+          'third.txt',
+        ])
+      })
+      const inputs = screen.getAllByRole('textbox')
+      expect(inputs).toHaveLength(3)
+      expect(inputs.map((input) => (input as HTMLInputElement).value)).toEqual([
+        'first.txt',
+        'second.txt',
+        'third.txt',
+      ])
+    })
+  })
+
   describe('Hook calls', () => {
     it('Navigate to the correct path when click on open', async () => {
       const {user} = await setup()

@@ -40,6 +40,7 @@ const highlightRoom = {
 type ListItemProps<Value> = {
   index: number
   onValueChange: (value: Value, index: number) => void
+  onValuesChange: (values: Value[], index: number) => void
   onRemove?: (index: number) => void
   renderValue: () => React.ReactNode
   variant?: 'horizontal' | 'vertical'
@@ -49,6 +50,7 @@ type ListItemProps<Value> = {
 function UnMemoizedListItem<Value>({
   index,
   onValueChange,
+  onValuesChange,
   onRemove,
   renderValue,
   onHover,
@@ -62,6 +64,7 @@ function UnMemoizedListItem<Value>({
   const controlledPrimitiveProps = {
     ...primitiveProps,
     onChange: (value: Value) => onValueChange(value, index),
+    onChangeMultiple: (values: Value[]) => onValuesChange(values, index),
   }
 
   return (
@@ -248,6 +251,16 @@ export default function List<Value = unknown>({
     [onChange, valueRef],
   )
 
+  // Replaces the item at index with multiple values, shifting later items.
+  const handleChangeItemValues = useCallback(
+    (changedItemValues: unknown[], index: number) => {
+      const newValue = [...valueRef.current]
+      newValue.splice(index, 1, ...(changedItemValues as Value[]))
+      onChange?.(newValue)
+    },
+    [onChange, valueRef],
+  )
+
   const handleRemoveItem = useCallback(
     (index: number) => {
       const changedValue = [...valueRef.current]
@@ -331,6 +344,7 @@ export default function List<Value = unknown>({
         value={val}
         variant={direction === 'horizontal' ? 'vertical' : 'horizontal'}
         onValueChange={handleChangeItemValue}
+        onValuesChange={handleChangeItemValues}
         onRemove={handleRemoveItem}
         renderValue={renderValue}
         onHover={handleHover}
@@ -342,6 +356,7 @@ export default function List<Value = unknown>({
   }, [
     handleCanceled,
     handleChangeItemValue,
+    handleChangeItemValues,
     handleDropped,
     handleHover,
     handleRemoveItem,

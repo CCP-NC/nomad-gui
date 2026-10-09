@@ -1,9 +1,10 @@
 import {screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import {Suspense} from 'react'
+import {Suspense, useState} from 'react'
 import {describe, expect, it, vi} from 'vitest'
 
 import {render} from '../../../utils/test.helper'
+import List from '../containers/List'
 import FileReference from './FileReference'
 import {createSelectMock} from './Reference.helper'
 
@@ -64,6 +65,7 @@ vi.mock('../../../api/queries', async (importOriginal) => {
               'folder-a': {
                 m_is: 'Directory',
                 'file1.txt': {m_is: 'File', path: 'folder-a/file1.txt'},
+                'file2.txt': {m_is: 'File', path: 'folder-a/file2.txt'},
               },
             },
           },
@@ -116,4 +118,128 @@ describe('FileReference select-file dialog', () => {
 
     expect(onChange).toHaveBeenCalledWith('folder-a/file1.txt')
   })
+
+  describe('in a file array field', () => {
+    function FileList({
+      initialValue,
+      onChange,
+    }: {
+      initialValue: string[]
+      onChange: (value: string[]) => void
+    }) {
+      const [value, setValue] = useState(initialValue)
+      return (
+        <List<string>
+          editable
+          value={value}
+          onChange={(newValue) => {
+            setValue(newValue ?? [])
+            onChange(newValue ?? [])
+          }}
+          createEmptyValue={() => ''}
+          renderValue={() => <FileReference />}
+        />
+      )
+    }
+
+    async function selectFilesInItem(
+      user: ReturnType<typeof userEvent.setup>,
+      itemIndex: number,
+      fileNames: string[],
+    ) {
+      await user.click(
+        screen.getAllByRole('button', {
+          name: 'Select a file from the project',
+        })[itemIndex],
+      )
+      await user.click(await screen.findByRole('button', {name: 'Expand item'}))
+      for (const fileName of fileNames) {
+        await user.click(await screen.findByText(fileName))
+      }
+      await user.click(screen.getByRole('button', {name: /^accept$/i}))
+    }
+
+    it('adds and populates one field per selected file', async () => {
+      const user = userEvent.setup()
+      const onChange = vi.fn()
+
+      render(
+        <Suspense fallback={<div>loading...</div>}>
+          <FileList initialValue={['first.txt', '']} onChange={onChange} />
+        </Suspense>,
+      )
+
+      await selectFilesInItem(user, 1, ['file1.txt', 'file2.txt'])
+
+      expect(onChange).toHaveBeenLastCalledWith([
+        'first.txt',
+        'folder-a/file1.txt',
+        'folder-a/file2.txt',
+      ])
+      await waitFor(() =>
+        expect(
+          screen.getAllByRole('button', {
+            name: 'Select a file from the project',
+          }),
+        ).toHaveLength(3),
+      )
+      expect(screen.getByDisplayValue('first.txt')).toBeInTheDocument()
+      expect(screen.getByDisplayValue('folder-a/file1.txt')).toBeInTheDocument()
+      expect(screen.getByDisplayValue('folder-a/file2.txt')).toBeInTheDocument()
+    })
+
+    it('only changes the item when a single file is selected', async () => {
+      const user = userEvent.setup()
+      const onChange = vi.fn()
+
+      render(
+        <Suspense fallback={<div>loading...</div>}>
+          <FileList initialValue={['first.txt', '']} onChange={onChange} />
+        </Suspense>,
+      )
+
+      await selectFilesInItem(user, 1, ['file2.txt'])
+
+      expect(onChange).toHaveBeenLastCalledWith([
+        'first.txt',
+        'folder-a/file2.txt',
+      ])
+      expect(
+        await screen.findByDisplayValue('folder-a/file2.txt'),
+      ).toBeInTheDocument()
+      expect(
+        screen.getAllByRole('button', {
+          name: 'Select a file from the project',
+        }),
+      ).toHaveLength(2)
+    })
+  })
+
+  it.each([
+    {field: 'a single file field', onChangeMultiple: undefined, multi: false},
+    {field: 'a file array field', onChangeMultiple: vi.fn(), multi: true},
+  ])(
+    'opens the file tree in $field with multi-select $multi',
+    async ({onChangeMultiple, multi}) => {
+      const user = userEvent.setup()
+
+      render(
+        <Suspense fallback={<div>loading...</div>}>
+          <FileReference
+            editable
+            value='./existing.txt'
+            onChange={vi.fn()}
+            onChangeMultiple={onChangeMultiple}
+          />
+        </Suspense>,
+      )
+
+      await user.click(
+        screen.getByRole('button', {name: 'Select a file from the project'}),
+      )
+
+      const tree = await screen.findByRole('tree')
+      expect(tree.getAttribute('aria-multiselectable') === 'true').toBe(multi)
+    },
+  )
 })

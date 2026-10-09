@@ -17,13 +17,15 @@ interface Props {
   open: boolean
   setOpen: (open: boolean) => void
   projectId: string
-  onAccept?: (filePath: string) => void
+  /** Called with the selected paths; holds a single path unless `multiple`. */
+  onAccept?: (filePaths: string[]) => void
   initialFilePath?: string
+  multiple?: boolean
 }
 
 const width = '450px'
 const InnerDialog = ({open, setOpen, onAccept}: Props) => {
-  const {selectedFile} = useFilesTree()
+  const {selectedFiles} = useFilesTree()
   return (
     <Dialog open={open} onClose={() => setOpen?.(false)} maxWidth='sm'>
       <DialogTitle>Select a file from the project</DialogTitle>
@@ -35,12 +37,16 @@ const InnerDialog = ({open, setOpen, onAccept}: Props) => {
             <FilesTreeInner hideHeader width={width} />
           </Box>
         </Box>
-        {selectedFile && (
+        {selectedFiles.length > 0 && (
           <Card sx={{padding: 2, maxWidth: width, marginTop: 2}}>
-            <Typography variant='h3'>Selected file</Typography>
-            <Box>
-              Path: <code>{selectedFile}</code>{' '}
-            </Box>
+            <Typography variant='h3'>
+              {selectedFiles.length > 1 ? 'Selected files' : 'Selected file'}
+            </Typography>
+            {selectedFiles.map((filePath) => (
+              <Box key={filePath}>
+                Path: <code>{filePath}</code>
+              </Box>
+            ))}
           </Card>
         )}
       </DialogContent>
@@ -49,9 +55,9 @@ const InnerDialog = ({open, setOpen, onAccept}: Props) => {
         <Button
           onClick={() => {
             setOpen(false)
-            onAccept?.(selectedFile!)
+            onAccept?.(selectedFiles)
           }}
-          disabled={!selectedFile}
+          disabled={selectedFiles.length === 0}
           variant='contained'
         >
           Accept
@@ -68,7 +74,7 @@ const SelectFileFromProjectDialog = (props: Props) => {
   return (
     <FilesTreeProvider
       projectId={props.projectId}
-      mode='single-file-select'
+      mode={props.multiple ? 'multi-file-select' : 'single-file-select'}
       initialFilePath={props.initialFilePath}
       // providing the path ensure that the correct branch will be opened at the begining
       path={props.initialFilePath}

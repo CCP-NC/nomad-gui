@@ -21,7 +21,10 @@ import Reference, {DynamicReferenceProps, ReferenceProps} from './Reference'
 import ReferencePreviewDrawer from './ReferencePreviewDrawer'
 
 export type FileReferenceProps = ReferenceProps &
-  Omit<FileSelectOptions, 'entity'>
+  Omit<FileSelectOptions, 'entity'> & {
+    /** Set by list containers to replace this item with multiple values. */
+    onChangeMultiple?: (values: string[]) => void
+  }
 
 export type DynamicFileReferenceProps = DynamicReferenceProps &
   Omit<FileSelectOptions, 'entity'>
@@ -33,7 +36,7 @@ export default function FileReference({
   filePattern,
   ...referenceProps
 }: FileReferenceProps) {
-  const resolvedReferenceProps = useProps<ReferenceProps>(referenceProps)
+  const resolvedReferenceProps = useProps<FileReferenceProps>(referenceProps)
   const {projectId} = useParams({strict: false})
   const {index} = useEntry()
   const [previewOpen, setPreviewOpen] = useState(false)
@@ -65,15 +68,18 @@ export default function FileReference({
 
   const {mutateAsync: uploadFiles} = useFileUpload(projectId || '')
 
+  const onChangeMultiple = resolvedReferenceProps.onChangeMultiple
+  const allowMultiple = !!onChangeMultiple
+
   const handleUpload = async (files: File[], overwrite = false) => {
     if (!files.length || !projectId) return
 
-    const file = files[0]
+    const uploadedFiles = allowMultiple ? files : files.slice(0, 1)
     setUploadProgress(0)
     try {
       await uploadFiles({
         targetPath: targetPath,
-        files: [file],
+        files: uploadedFiles,
         overwriteIfExists: overwrite,
         triggerProcessing: autoReprocessEnabled,
         onUploadProgress: (progressEvent) => {
@@ -82,7 +88,11 @@ export default function FileReference({
         },
       })
       setUploadProgress(100)
-      resolvedReferenceProps.onChange?.(file.name)
+      if (onChangeMultiple && uploadedFiles.length > 1) {
+        onChangeMultiple(uploadedFiles.map((file) => file.name))
+      } else {
+        resolvedReferenceProps.onChange?.(uploadedFiles[0].name)
+      }
       setShowOverwriteDialog(false)
       setPendingFiles(null)
     } catch (error) {
@@ -92,9 +102,8 @@ export default function FileReference({
       } else {
         showSnackbar((error as Error).message, {variant: 'error'})
       }
-    } finally {
-      setUploadProgress(null)
     }
+    setUploadProgress(null)
   }
 
   const handleDrop = (files: File[]) => {
@@ -104,6 +113,7 @@ export default function FileReference({
   const {getRootProps, getInputProps, isDragActive, open} = useDropzone({
     onDrop: handleDrop,
     noClick: true,
+    multiple: allowMultiple,
     disabled: !resolvedReferenceProps.editable,
   })
 
@@ -166,12 +176,24 @@ export default function FileReference({
           setOpen={setSelectFileDialogOpen}
           initialFilePath={referenceValue}
           projectId={projectId}
-          onAccept={(filePath) => {
-            onChange?.(filePath)
+          multiple={allowMultiple}
+          onAccept={(filePaths) => {
+            if (onChangeMultiple && filePaths.length > 1) {
+              onChangeMultiple(filePaths)
+            } else {
+              onChange?.(filePaths[0])
+            }
           }}
         />
       ),
-    [selectFileDialogOpen, projectId, referenceValue, onChange],
+    [
+      selectFileDialogOpen,
+      projectId,
+      referenceValue,
+      onChange,
+      onChangeMultiple,
+      allowMultiple,
+    ],
   )
 
   return (

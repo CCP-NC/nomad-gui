@@ -59,8 +59,8 @@ const TreeItemLabel = forwardRef<
   const {href, m_is, label, id, chip, chipTooltip, emphasized} = item
   const {
     mode,
-    selectedFile,
-    setSelectedFile,
+    selectedFiles,
+    setSelectedFiles,
     selectedFolder,
     setSelectedFolder,
     path,
@@ -75,13 +75,23 @@ const TreeItemLabel = forwardRef<
     <DirectoryIconOutlined sx={{fontSize: 16}} />
   )
 
-  const toggleSelectedFile = () =>
-    setSelectedFile(selectedFile === id ? null : id)
+  const isFileSelectMode =
+    mode === 'single-file-select' || mode === 'multi-file-select'
+  const isFileSelected = selectedFiles.includes(id)
+  const toggleSelectedFile = () => {
+    if (mode === 'multi-file-select') {
+      setSelectedFiles((prev) =>
+        prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+      )
+    } else {
+      setSelectedFiles(isFileSelected ? [] : [id])
+    }
+  }
   const toggleSelectedFolder = () =>
     setSelectedFolder(selectedFolder === id ? null : id)
 
   const handleContentClick = async () => {
-    if (mode === 'single-file-select') {
+    if (isFileSelectMode) {
       if (m_is === 'File') {
         toggleSelectedFile()
       } else {
@@ -107,10 +117,10 @@ const TreeItemLabel = forwardRef<
       }}
       onClick={handleContentClick}
     >
-      {mode === 'single-file-select' && m_is === 'File' && (
+      {isFileSelectMode && m_is === 'File' && (
         <Checkbox
           size='small'
-          checked={selectedFile === id}
+          checked={isFileSelected}
           onClick={(e) => e.stopPropagation()}
           onChange={toggleSelectedFile}
           sx={{p: 0.5}}
@@ -340,7 +350,7 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
       >
         <TreeItemContent
           {...getContentProps(
-            mode === 'single-folder-select' || mode === 'single-file-select'
+            mode !== 'navigation'
               ? {
                   status: status,
                   sx: {
@@ -449,7 +459,7 @@ export const CustomTreeItem2 = forwardRef(function CustomTreeItem(
           <>
             <TreeItemGroupTransition
               {...getGroupTransitionProps(
-                mode === 'single-folder-select' || mode === 'single-file-select'
+                mode !== 'navigation'
                   ? {}
                   : {
                       sx: {
@@ -575,14 +585,8 @@ const FilesTreeContent = ({
       >
         <Box
           sx={{
-            width:
-              mode === 'single-folder-select' || mode === 'single-file-select'
-                ? '100%'
-                : 'fit-content',
-            maxWidth:
-              mode === 'single-folder-select' || mode === 'single-file-select'
-                ? '100%'
-                : 'fit-content',
+            width: mode !== 'navigation' ? '100%' : 'fit-content',
+            maxWidth: mode !== 'navigation' ? '100%' : 'fit-content',
             minWidth: width,
             marginTop: 1,
             display: !collapsible || isTreeOpen ? undefined : 'none',
@@ -594,6 +598,7 @@ const FilesTreeContent = ({
               item: CustomTreeItem2,
             }}
             expandedItems={expandedItems}
+            multiSelect={mode === 'multi-file-select'}
             selectedItems={selectedItem}
             itemChildrenIndentation={mode === 'navigation' ? 0 : 23}
           />
@@ -626,11 +631,7 @@ const FilesTreeInner = ({
   headerAction,
 }: Props) => {
   const {isTreeOpen, mode} = useFilesTree()
-  if (
-    !collapsible ||
-    mode === 'single-folder-select' ||
-    mode === 'single-file-select'
-  ) {
+  if (!collapsible || mode !== 'navigation') {
     return (
       <FilesTreeContent
         hideHeader={hideHeader}
