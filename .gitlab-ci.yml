@@ -95,6 +95,13 @@ build python package:
       - infra/dist/
     expire_in: 1 hour
 
+python unit tests:
+  stage: build-and-test
+  image: $UV_IMAGE
+  script:
+    - cd infra
+    - uv run --group test pytest tests
+
 build e2e_tests nomad image:
   stage: build-and-test
   image:
