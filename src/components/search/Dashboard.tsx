@@ -36,7 +36,6 @@ import React, {useCallback, useEffect, useState} from 'react'
 import InputConfigRaw from '../../legacy/components/search/input/InputConfig'
 import * as WidgetModule from '../../legacy/components/search/widgets/Widget'
 import * as WidgetBoxPlotEditModule from '../../legacy/components/search/widgets/WidgetBoxPlotEdit'
-import WidgetGridRaw from '../../legacy/components/search/widgets/WidgetGrid'
 import * as WidgetHistogramEditModule from '../../legacy/components/search/widgets/WidgetHistogramEdit'
 import * as WidgetPeriodicTableModule from '../../legacy/components/search/widgets/WidgetPeriodicTable'
 import * as WidgetScatterPlotEditModule from '../../legacy/components/search/widgets/WidgetScatterPlotEdit'
@@ -53,6 +52,7 @@ import {
 } from '../misc/icons'
 import {PageActions} from '../page/PageActions'
 import {useSearchContext} from './SearchContext'
+import WidgetGrid from './widgets/WidgetGrid'
 
 // Casts for legacy untyped JS components and helpers at the migration boundary.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -62,7 +62,6 @@ type LegacySchema = {
   validateSync: (data: unknown) => void
 }
 const InputConfig = InputConfigRaw as LegacyComponent
-const WidgetGrid = WidgetGridRaw as LegacyComponent
 const WidgetBoxPlotEdit =
   WidgetBoxPlotEditModule.WidgetBoxPlotEdit as LegacyComponent
 const WidgetHistogramEdit =

@@ -76,3 +76,41 @@ declare module 'chroma-js' {
   const _default: any
   export default _default
 }
+
+declare module 'react-grid-layout' {
+  import type {ComponentType, ReactElement, ReactNode} from 'react'
+
+  export interface Layout {
+    i: string
+    x: number
+    y: number
+    w: number
+    h: number
+    minW?: number
+    minH?: number
+    maxW?: number
+    maxH?: number
+    static?: boolean
+  }
+  export type Layouts = Record<string, Layout[]>
+
+  export interface ResponsiveProps {
+    className?: string
+    layouts?: Layouts
+    breakpoints?: Record<string, number>
+    cols?: Record<string, number>
+    width: number
+    rowHeight?: number
+    margin?: [number, number]
+    compactType?: 'vertical' | 'horizontal' | null
+    draggableHandle?: string
+    autoSize?: boolean
+    isDraggable?: boolean
+    isResizable?: boolean
+    isBounded?: boolean
+    resizeHandle?: ReactElement
+    onLayoutChange?: (layout: Layout[], layouts: Layouts) => void
+    children?: ReactNode
+  }
+  export const Responsive: ComponentType<ResponsiveProps>
+}
