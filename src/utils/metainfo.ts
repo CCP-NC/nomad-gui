@@ -109,11 +109,13 @@ export type Filter = {
 
 export type SectionAnnotations = {
   display?: {
+    label?: string
     order?: string[]
     visible?: Filter
     editable?: Filter
   }[]
   eln?: {
+    label?: string
     hide?: string[]
     properties?: {
       order?: string[]
@@ -1922,6 +1924,16 @@ export function compareEntrySchemaCategoryIds(
 
 export function getSchemaAnnotation(section: Section) {
   return section.m_annotations?.schema?.[0] as JSONObject | undefined
+}
+
+export function getSectionLabel(section: Section) {
+  return (
+    section.m_annotations?.display?.[0]?.label ||
+    section.m_annotations?.eln?.[0]?.label ||
+    section.more?.label ||
+    section.label ||
+    section.name
+  )
 }
 
 export function getSchemaLabel(section: Section) {

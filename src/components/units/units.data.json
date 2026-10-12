@@ -76,6 +76,63 @@
       "aliases": ["s", "sec"]
     },
     {
+      "name": "K_alpha_Cu_d_220",
+      "dimension": "dimensionless",
+      "label": "K alpha Cu d 220",
+      "abbreviation": "K_alpha_Cu_d_220",
+      "aliases": [],
+      "constant": true,
+      "definition": "0.80232719 dimensionless",
+      "offset": 0.0
+    },
+    {
+      "name": "K_alpha_Mo_d_220",
+      "dimension": "dimensionless",
+      "label": "K alpha Mo d 220",
+      "abbreviation": "K_alpha_Mo_d_220",
+      "aliases": [],
+      "constant": true,
+      "definition": "0.36940604 dimensionless",
+      "offset": 0.0
+    },
+    {
+      "name": "K_alpha_W_d_220",
+      "dimension": "dimensionless",
+      "label": "K alpha W d 220",
+      "abbreviation": "K_alpha_W_d_220",
+      "aliases": [],
+      "constant": true,
+      "definition": "0.108852175 dimensionless",
+      "offset": 0.0
+    },
+    {
+      "name": "UK_hundredweight",
+      "dimension": "mass",
+      "label": "UK hundredweight",
+      "abbreviation": "UK_cwt",
+      "aliases": ["UK_cwt"],
+      "definition": "50.80234544 kilogram",
+      "offset": 0.0
+    },
+    {
+      "name": "UK_ton",
+      "dimension": "mass",
+      "label": "UK ton",
+      "abbreviation": "UK_ton",
+      "aliases": [],
+      "definition": "1016.0469088000001 kilogram",
+      "offset": 0.0
+    },
+    {
+      "name": "US_hundredweight",
+      "dimension": "mass",
+      "label": "US hundredweight",
+      "abbreviation": "US_cwt",
+      "aliases": ["US_cwt"],
+      "definition": "45.35923700000001 kilogram",
+      "offset": 0.0
+    },
+    {
       "name": "US_international_ampere",
       "dimension": "current",
       "label": "US international ampere",
@@ -100,6 +157,15 @@
       "abbreviation": "V_US",
       "aliases": ["V_US"],
       "definition": "1.00033 kilogram * meter ^ 2 / ampere / second ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "US_ton",
+      "dimension": "mass",
+      "label": "US ton",
+      "abbreviation": "US_ton",
+      "aliases": [],
+      "definition": "907.1847400000001 kilogram",
       "offset": 0.0
     },
     {
@@ -135,7 +201,7 @@
       "label": "Abhenry",
       "abbreviation": "abH",
       "aliases": ["abH"],
-      "definition": "1.0000000000000003e-09 kilogram * meter ^ 2 / ampere ^ 2 / second ^ 2",
+      "definition": "1e-09 kilogram * meter ^ 2 / ampere ^ 2 / second ^ 2",
       "offset": 0.0
     },
     {
@@ -144,7 +210,7 @@
       "label": "Abohm",
       "abbreviation": "ab\u03a9",
       "aliases": ["ab\u03a9"],
-      "definition": "1.0000000000000003e-09 kilogram * meter ^ 2 / ampere ^ 2 / second ^ 3",
+      "definition": "1e-09 kilogram * meter ^ 2 / ampere ^ 2 / second ^ 3",
       "offset": 0.0
     },
     {
@@ -163,6 +229,33 @@
       "abbreviation": "abV",
       "aliases": ["abV"],
       "definition": "1e-08 kilogram * meter ^ 2 / ampere / second ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "acre",
+      "dimension": "area",
+      "label": "Acre",
+      "abbreviation": "acre",
+      "aliases": [],
+      "definition": "4046.8726098742513 meter ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "acre_foot",
+      "dimension": "volume",
+      "label": "Acre foot",
+      "abbreviation": "acre_foot",
+      "aliases": ["acre_feet"],
+      "definition": "1233.4892384681489 meter ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "ampere_hour",
+      "dimension": "charge",
+      "label": "Ampere hour",
+      "abbreviation": "Ah",
+      "aliases": ["Ah"],
+      "definition": "3600 ampere * second",
       "offset": 0.0
     },
     {
@@ -193,11 +286,21 @@
       "offset": 0.0
     },
     {
+      "name": "are",
+      "dimension": "area",
+      "label": "Are",
+      "abbreviation": "are",
+      "aliases": [],
+      "definition": "100 meter ^ 2",
+      "offset": 0.0
+    },
+    {
       "name": "atomic_mass_constant",
       "dimension": "mass",
       "label": "Atomic mass constant",
       "abbreviation": "m_u",
       "aliases": ["m_u"],
+      "constant": true,
       "definition": "1.6605390666e-27 kilogram",
       "offset": 0.0
     },
@@ -207,16 +310,16 @@
       "label": "Atomic unit of current",
       "abbreviation": "a_u_current",
       "aliases": ["a_u_current"],
-      "definition": "0.006623618237509995 ampere",
+      "definition": "0.0066236182375099956 ampere",
       "offset": 0.0
     },
     {
-      "name": "atomic_unit_of_electric_field",
-      "dimension": "electric_field",
-      "label": "Atomic unit of electric field",
-      "abbreviation": "a_u_electric_field",
-      "aliases": ["a_u_electric_field"],
-      "definition": "514220674762.31793 kilogram * meter / ampere / second ^ 3",
+      "name": "atomic_unit_of_electric_field_gradient",
+      "dimension": "electric_field_gradient",
+      "label": "Atomic unit of electric field gradient",
+      "abbreviation": "a_u_efg",
+      "aliases": ["a_u_efg"],
+      "definition": "9.717362429192487e+21 kilogram / ampere / second ^ 3",
       "offset": 0.0
     },
     {
@@ -234,7 +337,7 @@
       "label": "Atomic unit of intensity",
       "abbreviation": "a_u_intensity",
       "aliases": ["a_u_intensity"],
-      "definition": "3.509445520566477e+20 kilogram / second ^ 3",
+      "definition": "3.50944552056648e+20 kilogram / second ^ 3",
       "offset": 0.0
     },
     {
@@ -243,7 +346,7 @@
       "label": "Atomic unit of length",
       "abbreviation": "bohr",
       "aliases": ["bohr", "a_0", "a0", "bohr_radius", "a_u_length"],
-      "definition": "5.2917721090397754e-11 meter",
+      "definition": "5.291772109039773e-11 meter",
       "offset": 0.0
     },
     {
@@ -252,7 +355,7 @@
       "label": "Atomic unit of pressure",
       "abbreviation": "a_u_pressure",
       "aliases": ["a_u_pressure"],
-      "definition": "29421015696359.54 kilogram / meter / second ^ 2",
+      "definition": "29421015696359.53 kilogram / meter / second ^ 2",
       "offset": 0.0
     },
     {
@@ -261,7 +364,7 @@
       "label": "Atomic unit of temperature",
       "abbreviation": "a_u_temp",
       "aliases": ["a_u_temp"],
-      "definition": "315775.0248040719 kelvin",
+      "definition": "315775.02480407176 kelvin",
       "offset": 0.0
     },
     {
@@ -271,6 +374,25 @@
       "abbreviation": "a_u_time",
       "aliases": ["a_u_time"],
       "definition": "2.4188843265856806e-17 second",
+      "offset": 0.0
+    },
+    {
+      "name": "avogadro_number",
+      "dimension": "dimensionless",
+      "label": "Avogadro number",
+      "abbreviation": "avogadro_number",
+      "aliases": [],
+      "constant": true,
+      "definition": "6.02214076e+23 dimensionless",
+      "offset": 0.0
+    },
+    {
+      "name": "bag",
+      "dimension": "mass",
+      "label": "Bag",
+      "abbreviation": "bag",
+      "aliases": [],
+      "definition": "42.637682780000006 kilogram",
       "offset": 0.0
     },
     {
@@ -306,7 +428,7 @@
       "label": "Becquerel",
       "abbreviation": "Bq",
       "aliases": ["Bq"],
-      "definition": "1.0 / second",
+      "definition": "1 / second",
       "offset": 0.0
     },
     {
@@ -324,7 +446,7 @@
       "label": "Bohr magneton",
       "abbreviation": "\u00b5_B",
       "aliases": ["\u00b5_B", "mu_B"],
-      "definition": "9.274010078362164e-24 ampere * meter ^ 2",
+      "definition": "9.274010078362162e-24 ampere * meter ^ 2",
       "offset": 0.0
     },
     {
@@ -333,16 +455,8 @@
       "label": "Boltzmann constant",
       "abbreviation": "k",
       "aliases": ["k", "k_B"],
+      "constant": true,
       "definition": "1.380649e-23 kilogram * meter ^ 2 / kelvin / second ^ 2",
-      "offset": 0.0
-    },
-    {
-      "name": "buckingham",
-      "dimension": "electric_quadrupole",
-      "label": "Buckingham",
-      "abbreviation": "buckingham",
-      "aliases": [],
-      "definition": "3.335640951981521e-40 ampere * meter ^ 2 * second",
       "offset": 0.0
     },
     {
@@ -352,6 +466,15 @@
       "abbreviation": "B",
       "aliases": ["B", "octet"],
       "definition": "8 bit",
+      "offset": 0.0
+    },
+    {
+      "name": "cables_length",
+      "dimension": "length",
+      "label": "Cables length",
+      "abbreviation": "cables_length",
+      "aliases": [],
+      "definition": "219.45643891287781 meter",
       "offset": 0.0
     },
     {
@@ -378,7 +501,7 @@
       "label": "Centimeter H2O",
       "abbreviation": "cmH2O",
       "aliases": ["cmH2O", "cm_H2O"],
-      "definition": "98.06649999999998 kilogram / meter / second ^ 2",
+      "definition": "98.06649999999999 kilogram / meter / second ^ 2",
       "offset": 0.0
     },
     {
@@ -391,12 +514,22 @@
       "offset": 0.0
     },
     {
+      "name": "chain",
+      "dimension": "length",
+      "label": "Chain",
+      "abbreviation": "chain",
+      "aliases": [],
+      "definition": "20.116840233680467 meter",
+      "offset": 0.0
+    },
+    {
       "name": "classical_electron_radius",
       "dimension": "length",
       "label": "Classical electron radius",
       "abbreviation": "r_e",
       "aliases": ["r_e"],
-      "definition": "2.817940326216153e-15 meter",
+      "constant": true,
+      "definition": "2.8179403262161543e-15 meter",
       "offset": 0.0
     },
     {
@@ -414,7 +547,8 @@
       "label": "Conductance quantum",
       "abbreviation": "G_0",
       "aliases": ["G_0"],
-      "definition": "7.74809172986365e-05 ampere ^ 2 * second ^ 3 / kilogram / meter ^ 2",
+      "constant": true,
+      "definition": "7.748091729863649e-05 ampere ^ 2 * second ^ 3 / kilogram / meter ^ 2",
       "offset": 0.0
     },
     {
@@ -427,30 +561,12 @@
       "offset": 0.0
     },
     {
-      "name": "conventional_coulomb_90",
-      "dimension": "charge",
-      "label": "Conventional coulomb 90",
-      "abbreviation": "C_90",
-      "aliases": ["C_90"],
-      "definition": "1.000000088871438 ampere * second",
-      "offset": 0.0
-    },
-    {
-      "name": "conventional_farad_90",
-      "dimension": "capacitance",
-      "label": "Conventional farad 90",
-      "abbreviation": "F_90",
-      "aliases": ["F_90"],
-      "definition": "0.9999999822063327 ampere ^ 2 * second ^ 4 / kilogram / meter ^ 2",
-      "offset": 0.0
-    },
-    {
       "name": "conventional_henry_90",
       "dimension": "inductance",
       "label": "Conventional henry 90",
       "abbreviation": "H_90",
       "aliases": ["H_90"],
-      "definition": "1.0000000177936679 kilogram * meter ^ 2 / ampere ^ 2 / second ^ 2",
+      "definition": "1.0000000177936677 kilogram * meter ^ 2 / ampere ^ 2 / second ^ 2",
       "offset": 0.0
     },
     {
@@ -459,7 +575,7 @@
       "label": "Conventional ohm 90",
       "abbreviation": "\u03a9_90",
       "aliases": ["\u03a9_90", "ohm_90"],
-      "definition": "1.0000000177936679 kilogram * meter ^ 2 / ampere ^ 2 / second ^ 3",
+      "definition": "1.0000000177936677 kilogram * meter ^ 2 / ampere ^ 2 / second ^ 3",
       "offset": 0.0
     },
     {
@@ -468,7 +584,7 @@
       "label": "Conventional volt 90",
       "abbreviation": "V_90",
       "aliases": ["V_90"],
-      "definition": "1.0000001066651074 kilogram * meter ^ 2 / ampere / second ^ 3",
+      "definition": "1.0000001066651072 kilogram * meter ^ 2 / ampere / second ^ 3",
       "offset": 0.0
     },
     {
@@ -477,6 +593,7 @@
       "label": "Conventional von klitzing constant",
       "abbreviation": "R_K90",
       "aliases": ["R_K90"],
+      "constant": true,
       "definition": "25812.807 kilogram * meter ^ 2 / ampere ^ 2 / second ^ 3",
       "offset": 0.0
     },
@@ -499,12 +616,48 @@
       "offset": 0.0
     },
     {
+      "name": "count",
+      "dimension": "dimensionless",
+      "label": "Count",
+      "abbreviation": "count",
+      "aliases": [],
+      "definition": "1 dimensionless",
+      "offset": 0.0
+    },
+    {
       "name": "counts_per_second",
       "dimension": "frequency",
       "label": "Counts per second",
       "abbreviation": "cps",
       "aliases": ["cps"],
       "definition": "1.0 / second",
+      "offset": 0.0
+    },
+    {
+      "name": "cubic_foot",
+      "dimension": "volume",
+      "label": "Cubic foot",
+      "abbreviation": "cu_ft",
+      "aliases": ["cu_ft", "cubic_feet"],
+      "definition": "0.028316846591999994 meter ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "cubic_inch",
+      "dimension": "volume",
+      "label": "Cubic inch",
+      "abbreviation": "cu_in",
+      "aliases": ["cu_in"],
+      "definition": "1.6387063999999996e-05 meter ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "cubic_yard",
+      "dimension": "volume",
+      "label": "Cubic yard",
+      "abbreviation": "cu_yd",
+      "aliases": ["cu_yd"],
+      "definition": "0.764554857984 meter ^ 3",
       "offset": 0.0
     },
     {
@@ -532,15 +685,6 @@
       "abbreviation": "darcy",
       "aliases": [],
       "definition": "9.86923266716013e-13 meter ^ 2",
-      "offset": 0.0
-    },
-    {
-      "name": "debye",
-      "dimension": "electric_dipole",
-      "label": "Debye",
-      "abbreviation": "D",
-      "aliases": ["D"],
-      "definition": "3.335640951981521e-30 ampere * meter * second",
       "offset": 0.0
     },
     {
@@ -596,6 +740,15 @@
       "offset": 341.43749999999994
     },
     {
+      "name": "dram",
+      "dimension": "mass",
+      "label": "Dram",
+      "abbreviation": "dr",
+      "aliases": ["dr", "avoirdupois_dram", "avdp_dram", "drachm"],
+      "definition": "0.0017718451953125003 kilogram",
+      "offset": 0.0
+    },
+    {
       "name": "dyne",
       "dimension": "force",
       "label": "Dyne",
@@ -614,11 +767,22 @@
       "offset": 0.0
     },
     {
+      "name": "electron_g_factor",
+      "dimension": "dimensionless",
+      "label": "Electron g factor",
+      "abbreviation": "g_e",
+      "aliases": ["g_e"],
+      "constant": true,
+      "definition": "-2.00231930436256 dimensionless",
+      "offset": 0.0
+    },
+    {
       "name": "electron_mass",
       "dimension": "mass",
       "label": "Electron mass",
       "abbreviation": "m_e",
       "aliases": ["m_e", "atomic_unit_of_mass", "a_u_mass"],
+      "constant": true,
       "definition": "9.1093837015e-31 kilogram",
       "offset": 0.0
     },
@@ -637,6 +801,7 @@
       "label": "Elementary charge",
       "abbreviation": "e",
       "aliases": ["e"],
+      "constant": true,
       "definition": "1.602176634e-19 ampere * second",
       "offset": 0.0
     },
@@ -673,7 +838,7 @@
       "label": "Farad",
       "abbreviation": "F",
       "aliases": ["F"],
-      "definition": "1.0 ampere ^ 2 * second ^ 4 / kilogram / meter ^ 2",
+      "definition": "1 ampere ^ 2 * second ^ 4 / kilogram / meter ^ 2",
       "offset": 0.0
     },
     {
@@ -683,6 +848,15 @@
       "abbreviation": "faraday",
       "aliases": [],
       "definition": "96485.33212331001 ampere * second",
+      "offset": 0.0
+    },
+    {
+      "name": "fathom",
+      "dimension": "length",
+      "label": "Fathom",
+      "abbreviation": "fathom",
+      "aliases": [],
+      "definition": "1.828803657607315 meter",
       "offset": 0.0
     },
     {
@@ -704,6 +878,52 @@
       "offset": 0.0
     },
     {
+      "name": "fifth",
+      "dimension": "volume",
+      "label": "Fifth",
+      "abbreviation": "fifth",
+      "aliases": ["US_liquid_fifth"],
+      "definition": "0.0007570823567999999 meter ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "fine_structure_constant",
+      "dimension": "dimensionless",
+      "label": "Fine structure constant",
+      "abbreviation": "\u03b1",
+      "aliases": ["\u03b1", "alpha"],
+      "constant": true,
+      "definition": "0.007297352569307099 dimensionless",
+      "offset": 0.0
+    },
+    {
+      "name": "fluid_dram",
+      "dimension": "volume",
+      "label": "Fluid dram",
+      "abbreviation": "fldr",
+      "aliases": ["fldr", "fluidram", "US_fluid_dram", "US_liquid_dram"],
+      "definition": "3.6966911953124993e-06 meter ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "fluid_ounce",
+      "dimension": "volume",
+      "label": "Fluid ounce",
+      "abbreviation": "floz",
+      "aliases": ["floz", "US_fluid_ounce", "US_liquid_ounce"],
+      "definition": "2.9573529562499994e-05 meter ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "foot",
+      "dimension": "length",
+      "label": "Foot",
+      "abbreviation": "ft",
+      "aliases": ["ft", "international_foot", "feet", "international_feet"],
+      "definition": "0.30479999999999996 meter",
+      "offset": 0.0
+    },
+    {
       "name": "foot_H2O",
       "dimension": "pressure",
       "label": "Foot H2O",
@@ -722,30 +942,12 @@
       "offset": 0.0
     },
     {
-      "name": "force_gram",
-      "dimension": "force",
-      "label": "Force gram",
-      "abbreviation": "gf",
-      "aliases": ["gf", "gram_force"],
-      "definition": "0.00980665 kilogram * meter / second ^ 2",
-      "offset": 0.0
-    },
-    {
-      "name": "force_kilogram",
-      "dimension": "force",
-      "label": "Force kilogram",
-      "abbreviation": "pond",
-      "aliases": ["pond"],
-      "definition": "9.80665 kilogram * meter / second ^ 2",
-      "offset": 0.0
-    },
-    {
-      "name": "force_metric_ton",
-      "dimension": "force",
-      "label": "Force metric ton",
-      "abbreviation": "tf",
-      "aliases": ["tf", "metric_ton_force", "force_t", "t_force"],
-      "definition": "9806.65 kilogram * meter / second ^ 2",
+      "name": "furlong",
+      "dimension": "length",
+      "label": "Furlong",
+      "abbreviation": "fur",
+      "aliases": ["fur"],
+      "definition": "201.16840233680466 meter",
       "offset": 0.0
     },
     {
@@ -758,12 +960,21 @@
       "offset": 0.0
     },
     {
+      "name": "gallon",
+      "dimension": "volume",
+      "label": "Gallon",
+      "abbreviation": "gal",
+      "aliases": ["gal", "liquid_gallon", "US_liquid_gallon"],
+      "definition": "0.0037854117839999993 meter ^ 3",
+      "offset": 0.0
+    },
+    {
       "name": "gamma",
       "dimension": "magnetic_field",
       "label": "Gamma",
       "abbreviation": "\u03b3",
       "aliases": ["\u03b3"],
-      "definition": "1.0000000000000003e-09 kilogram / ampere / second ^ 2",
+      "definition": "1e-09 kilogram / ampere / second ^ 2",
       "offset": 0.0
     },
     {
@@ -782,6 +993,15 @@
       "abbreviation": "G",
       "aliases": ["G"],
       "definition": "0.0001 kilogram / ampere / second ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "gill",
+      "dimension": "volume",
+      "label": "Gill",
+      "abbreviation": "gi",
+      "aliases": ["gi", "liquid_gill", "US_liquid_gill"],
+      "definition": "0.00011829411824999998 meter ^ 3",
       "offset": 0.0
     },
     {
@@ -812,6 +1032,15 @@
       "offset": 0.0
     },
     {
+      "name": "hand",
+      "dimension": "length",
+      "label": "Hand",
+      "abbreviation": "hand",
+      "aliases": [],
+      "definition": "0.1016 meter",
+      "offset": 0.0
+    },
+    {
       "name": "hartree",
       "dimension": "energy",
       "label": "Hartree",
@@ -823,7 +1052,16 @@
         "atomic_unit_of_energy",
         "a_u_energy"
       ],
-      "definition": "4.35974472220717e-18 kilogram * meter ^ 2 / second ^ 2",
+      "definition": "4.359744722207169e-18 kilogram * meter ^ 2 / second ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "hectare",
+      "dimension": "area",
+      "label": "Hectare",
+      "abbreviation": "ha",
+      "aliases": ["ha"],
+      "definition": "10000 meter ^ 2",
       "offset": 0.0
     },
     {
@@ -845,15 +1083,6 @@
       "offset": 0.0
     },
     {
-      "name": "horsepower",
-      "dimension": "power",
-      "label": "Horsepower",
-      "abbreviation": "hp",
-      "aliases": ["hp", "UK_horsepower", "hydraulic_horsepower"],
-      "definition": "745.6998715822701 kilogram * meter ^ 2 / second ^ 3",
-      "offset": 0.0
-    },
-    {
       "name": "hour",
       "dimension": "time",
       "label": "Hour",
@@ -863,12 +1092,139 @@
       "offset": 0.0
     },
     {
+      "name": "hundredweight",
+      "dimension": "mass",
+      "label": "Hundredweight",
+      "abbreviation": "cwt",
+      "aliases": ["cwt", "short_hundredweight"],
+      "definition": "45.35923700000001 kilogram",
+      "offset": 0.0
+    },
+    {
       "name": "impedance_of_free_space",
       "dimension": "resistance",
       "label": "Impedance of free space",
       "abbreviation": "Z_0",
       "aliases": ["Z_0", "characteristic_impedance_of_vacuum"],
-      "definition": "376.73031366837046 kilogram * meter ^ 2 / ampere ^ 2 / second ^ 3",
+      "constant": true,
+      "definition": "376.73031366837057 kilogram * meter ^ 2 / ampere ^ 2 / second ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "imperial_barrel",
+      "dimension": "volume",
+      "label": "Imperial barrel",
+      "abbreviation": "imperial_bbl",
+      "aliases": ["imperial_bbl", "UK_bbl"],
+      "definition": "0.16365924000000004 meter ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "imperial_bushel",
+      "dimension": "volume",
+      "label": "Imperial bushel",
+      "abbreviation": "imperial_bu",
+      "aliases": ["imperial_bu", "UK_bushel"],
+      "definition": "0.036368720000000014 meter ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "imperial_cup",
+      "dimension": "volume",
+      "label": "Imperial cup",
+      "abbreviation": "imperial_cp",
+      "aliases": ["imperial_cp", "UK_cup"],
+      "definition": "0.0002841306250000001 meter ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "imperial_fluid_drachm",
+      "dimension": "volume",
+      "label": "Imperial fluid drachm",
+      "abbreviation": "imperial_fldr",
+      "aliases": ["imperial_fldr", "imperial_fluid_dram"],
+      "definition": "3.551632812500001e-06 meter ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "imperial_fluid_ounce",
+      "dimension": "volume",
+      "label": "Imperial fluid ounce",
+      "abbreviation": "imperial_floz",
+      "aliases": ["imperial_floz", "UK_fluid_ounce"],
+      "definition": "2.8413062500000008e-05 meter ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "imperial_fluid_scruple",
+      "dimension": "volume",
+      "label": "Imperial fluid scruple",
+      "abbreviation": "imperial_fluid_scruple",
+      "aliases": [],
+      "definition": "1.1838776041666672e-06 meter ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "imperial_gallon",
+      "dimension": "volume",
+      "label": "Imperial gallon",
+      "abbreviation": "imperial_gal",
+      "aliases": ["imperial_gal", "UK_gallon"],
+      "definition": "0.004546090000000002 meter ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "imperial_gill",
+      "dimension": "volume",
+      "label": "Imperial gill",
+      "abbreviation": "imperial_gi",
+      "aliases": ["imperial_gi", "UK_gill"],
+      "definition": "0.00014206531250000006 meter ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "imperial_minim",
+      "dimension": "volume",
+      "label": "Imperial minim",
+      "abbreviation": "imperial_minim",
+      "aliases": [],
+      "definition": "5.919388020833336e-08 meter ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "imperial_peck",
+      "dimension": "volume",
+      "label": "Imperial peck",
+      "abbreviation": "imperial_pk",
+      "aliases": ["imperial_pk", "UK_pk"],
+      "definition": "0.009092180000000004 meter ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "imperial_pint",
+      "dimension": "volume",
+      "label": "Imperial pint",
+      "abbreviation": "imperial_pt",
+      "aliases": ["imperial_pt", "UK_pint"],
+      "definition": "0.0005682612500000002 meter ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "imperial_quart",
+      "dimension": "volume",
+      "label": "Imperial quart",
+      "abbreviation": "imperial_qt",
+      "aliases": ["imperial_qt", "UK_quart"],
+      "definition": "0.0011365225000000004 meter ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "inch",
+      "dimension": "length",
+      "label": "Inch",
+      "abbreviation": "in",
+      "aliases": ["in", "international_inch", "inches", "international_inches"],
+      "definition": "0.0254 meter",
       "offset": 0.0
     },
     {
@@ -877,7 +1233,7 @@
       "label": "Inch H2O 39F",
       "abbreviation": "inch_H2O_39F",
       "aliases": [],
-      "definition": "249.08193551052 kilogram / meter / second ^ 2",
+      "definition": "249.08193551051997 kilogram / meter / second ^ 2",
       "offset": 0.0
     },
     {
@@ -895,7 +1251,7 @@
       "label": "Inch Hg",
       "abbreviation": "inHg",
       "aliases": ["inHg", "in_Hg", "inch_Hg_32F"],
-      "definition": "3386.3886403409997 kilogram / meter / second ^ 2",
+      "definition": "3386.3886403409992 kilogram / meter / second ^ 2",
       "offset": 0.0
     },
     {
@@ -904,7 +1260,7 @@
       "label": "Inch Hg 60F",
       "abbreviation": "inch_Hg_60F",
       "aliases": [],
-      "definition": "3376.8485350879996 kilogram / meter / second ^ 2",
+      "definition": "3376.848535087999 kilogram / meter / second ^ 2",
       "offset": 0.0
     },
     {
@@ -922,7 +1278,7 @@
       "label": "Joule",
       "abbreviation": "J",
       "aliases": ["J"],
-      "definition": "1.0 kilogram * meter ^ 2 / second ^ 2",
+      "definition": "1 kilogram * meter ^ 2 / second ^ 2",
       "offset": 0.0
     },
     {
@@ -958,7 +1314,7 @@
       "label": "Kip per square inch",
       "abbreviation": "ksi",
       "aliases": ["ksi"],
-      "definition": "6894757.293168365 kilogram / meter / second ^ 2",
+      "definition": "6894757.293168363 kilogram / meter / second ^ 2",
       "offset": 0.0
     },
     {
@@ -980,12 +1336,58 @@
       "offset": 0.0
     },
     {
+      "name": "league",
+      "dimension": "length",
+      "label": "League",
+      "abbreviation": "league",
+      "aliases": [],
+      "definition": "4828.041656083312 meter",
+      "offset": 0.0
+    },
+    {
+      "name": "link",
+      "dimension": "length",
+      "label": "Link",
+      "abbreviation": "li",
+      "aliases": ["li", "survey_link"],
+      "definition": "0.20116840233680466 meter",
+      "offset": 0.0
+    },
+    {
       "name": "liter",
       "dimension": "volume",
       "label": "Liter",
       "abbreviation": "l",
       "aliases": ["l", "L", "litre"],
       "definition": "0.0010000000000000002 meter ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "ln10",
+      "dimension": "dimensionless",
+      "label": "Ln10",
+      "abbreviation": "ln10",
+      "aliases": [],
+      "constant": true,
+      "definition": "2.302585092994046 dimensionless",
+      "offset": 0.0
+    },
+    {
+      "name": "long_hundredweight",
+      "dimension": "mass",
+      "label": "Long hundredweight",
+      "abbreviation": "long_hundredweight",
+      "aliases": [],
+      "definition": "50.80234544 kilogram",
+      "offset": 0.0
+    },
+    {
+      "name": "long_ton",
+      "dimension": "mass",
+      "label": "Long ton",
+      "abbreviation": "long_ton",
+      "aliases": [],
+      "definition": "1016.0469088000001 kilogram",
       "offset": 0.0
     },
     {
@@ -1012,6 +1414,7 @@
       "label": "Magnetic flux quantum",
       "abbreviation": "\u03a6_0",
       "aliases": ["\u03a6_0", "Phi_0"],
+      "constant": true,
       "definition": "2.0678338484619295e-15 kilogram * meter ^ 2 / ampere / second ^ 2",
       "offset": 0.0
     },
@@ -1057,7 +1460,7 @@
       "label": "Mercury 60F",
       "abbreviation": "Hg_60F",
       "aliases": ["Hg_60F"],
-      "definition": "13556.800000000001 kilogram / meter ^ 3",
+      "definition": "13556.8 kilogram / meter ^ 3",
       "offset": 0.0
     },
     {
@@ -1067,15 +1470,6 @@
       "abbreviation": "mps",
       "aliases": ["mps"],
       "definition": "1.0 meter / second",
-      "offset": 0.0
-    },
-    {
-      "name": "metric_horsepower",
-      "dimension": "power",
-      "label": "Metric horsepower",
-      "abbreviation": "metric_horsepower",
-      "aliases": [],
-      "definition": "735.49875 kilogram * meter ^ 2 / second ^ 3",
       "offset": 0.0
     },
     {
@@ -1106,12 +1500,21 @@
       "offset": 0.0
     },
     {
+      "name": "mile",
+      "dimension": "length",
+      "label": "Mile",
+      "abbreviation": "mi",
+      "aliases": ["mi", "international_mile"],
+      "definition": "1609.344 meter",
+      "offset": 0.0
+    },
+    {
       "name": "mile_per_hour",
       "dimension": "speed",
       "label": "Mile per hour",
       "abbreviation": "mph",
       "aliases": ["mph", "MPH"],
-      "definition": "0.44704000000000005 meter / second",
+      "definition": "0.44704 meter / second",
       "offset": 0.0
     },
     {
@@ -1130,6 +1533,15 @@
       "abbreviation": "mmHg",
       "aliases": ["mmHg", "mm_Hg", "millimeter_Hg_0C"],
       "definition": "133.32238741499998 kilogram / meter / second ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "minim",
+      "dimension": "volume",
+      "label": "Minim",
+      "abbreviation": "minim",
+      "aliases": [],
+      "definition": "6.161151992187499e-08 meter ^ 3",
       "offset": 0.0
     },
     {
@@ -1156,7 +1568,8 @@
       "label": "Molar gas constant",
       "abbreviation": "R",
       "aliases": ["R"],
-      "definition": "8.314462618153241 kilogram * meter ^ 2 / kelvin / mole / second ^ 2",
+      "constant": true,
+      "definition": "8.31446261815324 kilogram * meter ^ 2 / kelvin / mole / second ^ 2",
       "offset": 0.0
     },
     {
@@ -1165,6 +1578,7 @@
       "label": "Neutron mass",
       "abbreviation": "m_n",
       "aliases": ["m_n"],
+      "constant": true,
       "definition": "1.67492749804e-27 kilogram",
       "offset": 0.0
     },
@@ -1192,7 +1606,7 @@
       "label": "Nuclear magneton",
       "abbreviation": "\u00b5_N",
       "aliases": ["\u00b5_N", "mu_N"],
-      "definition": "5.050783746096374e-27 ampere * meter ^ 2",
+      "definition": "5.050783746096375e-27 ampere * meter ^ 2",
       "offset": 0.0
     },
     {
@@ -1202,6 +1616,15 @@
       "abbreviation": "\u03a9",
       "aliases": ["\u03a9"],
       "definition": "1.0 kilogram * meter ^ 2 / ampere ^ 2 / second ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "ounce",
+      "dimension": "mass",
+      "label": "Ounce",
+      "abbreviation": "oz",
+      "aliases": ["oz", "avoirdupois_ounce", "avdp_ounce"],
+      "definition": "0.028349523125000005 kilogram",
       "offset": 0.0
     },
     {
@@ -1220,6 +1643,52 @@
       "abbreviation": "Pa",
       "aliases": ["Pa"],
       "definition": "1.0 kilogram / meter / second ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "pennyweight",
+      "dimension": "mass",
+      "label": "Pennyweight",
+      "abbreviation": "dwt",
+      "aliases": ["dwt"],
+      "definition": "0.00155517384 kilogram",
+      "offset": 0.0
+    },
+    {
+      "name": "percent",
+      "dimension": "dimensionless",
+      "label": "Percent",
+      "abbreviation": "%",
+      "aliases": ["%"],
+      "definition": "0.01 dimensionless",
+      "offset": 0.0
+    },
+    {
+      "name": "permille",
+      "dimension": "dimensionless",
+      "label": "Permille",
+      "abbreviation": "\u2030",
+      "aliases": ["\u2030"],
+      "definition": "0.001 dimensionless",
+      "offset": 0.0
+    },
+    {
+      "name": "pi",
+      "dimension": "dimensionless",
+      "label": "Pi",
+      "abbreviation": "\u03c0",
+      "aliases": ["\u03c0"],
+      "constant": true,
+      "definition": "3.141592653589793 dimensionless",
+      "offset": 0.0
+    },
+    {
+      "name": "pint",
+      "dimension": "volume",
+      "label": "Pint",
+      "abbreviation": "liquid_pint",
+      "aliases": ["liquid_pint", "US_pint"],
+      "definition": "0.0004731764729999999 meter ^ 3",
       "offset": 0.0
     },
     {
@@ -1246,7 +1715,7 @@
       "label": "Planck current",
       "abbreviation": "planck_current",
       "aliases": [],
-      "definition": "3.478872753744379e+25 ampere",
+      "definition": "3.4788727537443783e+25 ampere",
       "offset": 0.0
     },
     {
@@ -1264,7 +1733,7 @@
       "label": "Planck mass",
       "abbreviation": "planck_mass",
       "aliases": [],
-      "definition": "2.1764343427178987e-08 kilogram",
+      "definition": "2.1764343427178984e-08 kilogram",
       "offset": 0.0
     },
     {
@@ -1295,6 +1764,15 @@
       "offset": 0.0
     },
     {
+      "name": "pound",
+      "dimension": "mass",
+      "label": "Pound",
+      "abbreviation": "lb",
+      "aliases": ["lb", "avoirdupois_pound", "avdp_pound"],
+      "definition": "0.4535923700000001 kilogram",
+      "offset": 0.0
+    },
+    {
       "name": "pound_force_per_square_inch",
       "dimension": "pressure",
       "label": "Pound force per square inch",
@@ -1304,12 +1782,49 @@
       "offset": 0.0
     },
     {
+      "name": "poundal",
+      "dimension": "force",
+      "label": "Poundal",
+      "abbreviation": "pdl",
+      "aliases": ["pdl"],
+      "definition": "0.138254954376 kilogram * meter / second ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "ppm",
+      "dimension": "dimensionless",
+      "label": "Ppm",
+      "abbreviation": "ppm",
+      "aliases": [],
+      "definition": "1e-06 dimensionless",
+      "offset": 0.0
+    },
+    {
       "name": "proton_mass",
       "dimension": "mass",
       "label": "Proton mass",
       "abbreviation": "m_p",
       "aliases": ["m_p"],
+      "constant": true,
       "definition": "1.67262192369e-27 kilogram",
+      "offset": 0.0
+    },
+    {
+      "name": "quart",
+      "dimension": "volume",
+      "label": "Quart",
+      "abbreviation": "qt",
+      "aliases": ["qt", "liquid_quart", "US_liquid_quart"],
+      "definition": "0.0009463529459999998 meter ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "quarter",
+      "dimension": "mass",
+      "label": "Quarter",
+      "abbreviation": "quarter",
+      "aliases": [],
+      "definition": "177.80820904 kilogram",
       "offset": 0.0
     },
     {
@@ -1358,6 +1873,15 @@
       "offset": 0.0
     },
     {
+      "name": "rod",
+      "dimension": "length",
+      "label": "Rod",
+      "abbreviation": "rd",
+      "aliases": ["rd", "pole", "perch"],
+      "definition": "5.029210058420117 meter",
+      "offset": 0.0
+    },
+    {
       "name": "rutherford",
       "dimension": "frequency",
       "label": "Rutherford",
@@ -1372,7 +1896,7 @@
       "label": "Rydberg",
       "abbreviation": "Ry",
       "aliases": ["Ry"],
-      "definition": "2.179872361103585e-18 kilogram * meter ^ 2 / second ^ 2",
+      "definition": "2.1798723611035847e-18 kilogram * meter ^ 2 / second ^ 2",
       "offset": 0.0
     },
     {
@@ -1381,6 +1905,7 @@
       "label": "Rydberg constant",
       "abbreviation": "R_\u221e",
       "aliases": ["R_\u221e", "R_inf"],
+      "constant": true,
       "definition": "10973731.56816 / meter",
       "offset": 0.0
     },
@@ -1394,12 +1919,103 @@
       "offset": 0.0
     },
     {
+      "name": "slinch",
+      "dimension": "mass",
+      "label": "Slinch",
+      "abbreviation": "blob",
+      "aliases": ["blob", "slugette"],
+      "definition": "175.12683524647645 kilogram",
+      "offset": 0.0
+    },
+    {
+      "name": "slug",
+      "dimension": "mass",
+      "label": "Slug",
+      "abbreviation": "slug",
+      "aliases": [],
+      "definition": "14.59390293720637 kilogram",
+      "offset": 0.0
+    },
+    {
       "name": "speed_of_light",
       "dimension": "speed",
       "label": "Speed of light",
       "abbreviation": "c",
       "aliases": ["c", "c_0"],
+      "constant": true,
       "definition": "299792458.0 meter / second",
+      "offset": 0.0
+    },
+    {
+      "name": "square_degree",
+      "dimension": "solid_angle",
+      "label": "Square degree",
+      "abbreviation": "sq_deg",
+      "aliases": ["sq_deg", "sqdeg"],
+      "definition": "0.00030461741978670857 radian ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "square_foot",
+      "dimension": "area",
+      "label": "Square foot",
+      "abbreviation": "sq_ft",
+      "aliases": ["sq_ft", "square_feet"],
+      "definition": "0.09290303999999999 meter ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "square_inch",
+      "dimension": "area",
+      "label": "Square inch",
+      "abbreviation": "sq_in",
+      "aliases": ["sq_in", "square_inches"],
+      "definition": "0.00064516 meter ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "square_league",
+      "dimension": "area",
+      "label": "Square league",
+      "abbreviation": "square_league",
+      "aliases": [],
+      "definition": "23309986.232875686 meter ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "square_mile",
+      "dimension": "area",
+      "label": "Square mile",
+      "abbreviation": "sq_mi",
+      "aliases": ["sq_mi"],
+      "definition": "2589988.110336 meter ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "square_rod",
+      "dimension": "area",
+      "label": "Square rod",
+      "abbreviation": "sq_rod",
+      "aliases": ["sq_rod", "sq_pole", "sq_perch"],
+      "definition": "25.29295381171407 meter ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "square_survey_mile",
+      "dimension": "area",
+      "label": "Square survey mile",
+      "abbreviation": "square_survey_mile",
+      "aliases": ["section"],
+      "definition": "2589998.4703195207 meter ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "square_yard",
+      "dimension": "area",
+      "label": "Square yard",
+      "abbreviation": "sq_yd",
+      "aliases": ["sq_yd"],
+      "definition": "0.83612736 meter ^ 2",
       "offset": 0.0
     },
     {
@@ -1408,6 +2024,7 @@
       "label": "Standard atmosphere",
       "abbreviation": "atm",
       "aliases": ["atm", "atmosphere"],
+      "constant": true,
       "definition": "101325.0 kilogram / meter / second ^ 2",
       "offset": 0.0
     },
@@ -1417,6 +2034,7 @@
       "label": "Standard gravity",
       "abbreviation": "g_0",
       "aliases": ["g_0", "g0", "g_n", "gravity"],
+      "constant": true,
       "definition": "9.80665 meter / second ^ 2",
       "offset": 0.0
     },
@@ -1426,7 +2044,16 @@
       "label": "Standard liter per minute",
       "abbreviation": "slpm",
       "aliases": ["slpm", "slm"],
-      "definition": "1.6887500000000004 kilogram * meter ^ 2 / second ^ 3",
+      "definition": "1.6887500000000002 kilogram * meter ^ 2 / second ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "steradian",
+      "dimension": "solid_angle",
+      "label": "Steradian",
+      "abbreviation": "sr",
+      "aliases": ["sr"],
+      "definition": "1 radian ^ 2",
       "offset": 0.0
     },
     {
@@ -1448,6 +2075,43 @@
       "offset": 0.0
     },
     {
+      "name": "stone",
+      "dimension": "mass",
+      "label": "Stone",
+      "abbreviation": "stone",
+      "aliases": [],
+      "definition": "6.35029318 kilogram",
+      "offset": 0.0
+    },
+    {
+      "name": "survey_foot",
+      "dimension": "length",
+      "label": "Survey foot",
+      "abbreviation": "sft",
+      "aliases": ["sft"],
+      "definition": "0.3048006096012192 meter",
+      "offset": 0.0
+    },
+    {
+      "name": "survey_mile",
+      "dimension": "length",
+      "label": "Survey mile",
+      "abbreviation": "smi",
+      "aliases": ["smi", "us_statute_mile"],
+      "definition": "1609.3472186944373 meter",
+      "offset": 0.0
+    },
+    {
+      "name": "tansec",
+      "dimension": "dimensionless",
+      "label": "Tansec",
+      "abbreviation": "tansec",
+      "aliases": [],
+      "constant": true,
+      "definition": "4.848136811133344e-06 dimensionless",
+      "offset": 0.0
+    },
+    {
       "name": "tesla",
       "dimension": "magnetic_field",
       "label": "Tesla",
@@ -1462,7 +2126,26 @@
       "label": "Thomson cross section",
       "abbreviation": "\u03c3_e",
       "aliases": ["\u03c3_e", "sigma_e"],
-      "definition": "6.652458732226516e-29 meter ^ 2",
+      "constant": true,
+      "definition": "6.652458732226519e-29 meter ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "thou",
+      "dimension": "length",
+      "label": "Thou",
+      "abbreviation": "th",
+      "aliases": ["th", "mil_length"],
+      "definition": "2.5399999999999997e-05 meter",
+      "offset": 0.0
+    },
+    {
+      "name": "ton",
+      "dimension": "mass",
+      "label": "Ton",
+      "abbreviation": "ton",
+      "aliases": ["short_ton"],
+      "definition": "907.1847400000001 kilogram",
       "offset": 0.0
     },
     {
@@ -1472,6 +2155,24 @@
       "abbreviation": "torr",
       "aliases": [],
       "definition": "133.32236842105263 kilogram / meter / second ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "troy_ounce",
+      "dimension": "mass",
+      "label": "Troy ounce",
+      "abbreviation": "toz",
+      "aliases": ["toz", "ozt"],
+      "definition": "0.03110347680000001 kilogram",
+      "offset": 0.0
+    },
+    {
+      "name": "troy_pound",
+      "dimension": "mass",
+      "label": "Troy pound",
+      "abbreviation": "tlb",
+      "aliases": ["tlb", "lbt"],
+      "definition": "0.3732417216000001 kilogram",
       "offset": 0.0
     },
     {
@@ -1489,7 +2190,7 @@
       "label": "Unit pole",
       "abbreviation": "unit_pole",
       "aliases": [],
-      "definition": "1.2566370621250598e-07 kilogram * meter ^ 2 / ampere / second ^ 2",
+      "definition": "1.25663706212506e-07 kilogram * meter ^ 2 / ampere / second ^ 2",
       "offset": 0.0
     },
     {
@@ -1507,7 +2208,7 @@
       "label": "Volt ampere",
       "abbreviation": "VA",
       "aliases": ["VA"],
-      "definition": "1.0 kilogram * meter ^ 2 / second ^ 3",
+      "definition": "1 kilogram * meter ^ 2 / second ^ 3",
       "offset": 0.0
     },
     {
@@ -1516,7 +2217,8 @@
       "label": "Von klitzing constant",
       "abbreviation": "R_K",
       "aliases": ["R_K"],
-      "definition": "25812.807459304513 kilogram * meter ^ 2 / ampere ^ 2 / second ^ 3",
+      "constant": true,
+      "definition": "25812.80745930451 kilogram * meter ^ 2 / ampere ^ 2 / second ^ 3",
       "offset": 0.0
     },
     {
@@ -1561,7 +2263,7 @@
       "label": "Watt hour",
       "abbreviation": "Wh",
       "aliases": ["Wh", "watthour"],
-      "definition": "3600.0 kilogram * meter ^ 2 / second ^ 2",
+      "definition": "3600 kilogram * meter ^ 2 / second ^ 2",
       "offset": 0.0
     },
     {
@@ -1570,7 +2272,363 @@
       "label": "Weber",
       "abbreviation": "Wb",
       "aliases": ["Wb"],
-      "definition": "1.0 kilogram * meter ^ 2 / ampere / second ^ 2",
+      "definition": "1 kilogram * meter ^ 2 / ampere / second ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "wien_u",
+      "dimension": "dimensionless",
+      "label": "Wien u",
+      "abbreviation": "wien_u",
+      "aliases": [],
+      "constant": true,
+      "definition": "2.8214393721220787 dimensionless",
+      "offset": 0.0
+    },
+    {
+      "name": "wien_x",
+      "dimension": "dimensionless",
+      "label": "Wien x",
+      "abbreviation": "wien_x",
+      "aliases": [],
+      "constant": true,
+      "definition": "4.965114231744276 dimensionless",
+      "offset": 0.0
+    },
+    {
+      "name": "yard",
+      "dimension": "length",
+      "label": "Yard",
+      "abbreviation": "yd",
+      "aliases": ["yd", "international_yard"],
+      "definition": "0.9144 meter",
+      "offset": 0.0
+    },
+    {
+      "name": "zeta",
+      "dimension": "dimensionless",
+      "label": "Zeta",
+      "abbreviation": "\u03b6",
+      "aliases": ["\u03b6"],
+      "constant": true,
+      "definition": "29979245800.0 dimensionless",
+      "offset": 0.0
+    },
+    {
+      "name": "UK_force_ton",
+      "label": "UK force ton",
+      "abbreviation": "UK_force_ton",
+      "aliases": ["UK_ton_force"],
+      "definition": "9964.01641818352 kilogram * meter / second ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "US_force_ton",
+      "label": "US force ton",
+      "abbreviation": "US_force_ton",
+      "aliases": ["US_ton_force"],
+      "definition": "8896.443230521003 kilogram * meter / second ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "atomic_unit_of_electric_field",
+      "label": "Atomic unit of electric field",
+      "abbreviation": "a_u_electric_field",
+      "aliases": ["a_u_electric_field"],
+      "definition": "514220674762.3178 kilogram * meter / ampere / second ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "avogadro_constant",
+      "label": "Avogadro constant",
+      "abbreviation": "N_A",
+      "aliases": ["N_A"],
+      "constant": true,
+      "definition": "6.02214076e+23 / mole",
+      "offset": 0.0
+    },
+    {
+      "name": "baud",
+      "label": "Baud",
+      "abbreviation": "Bd",
+      "aliases": ["Bd", "bps"],
+      "definition": "1.0 bit / second",
+      "offset": 0.0
+    },
+    {
+      "name": "buckingham",
+      "label": "Buckingham",
+      "abbreviation": "buckingham",
+      "aliases": [],
+      "definition": "3.3356409519815214e-40 ampere * meter ^ 2 * second",
+      "offset": 0.0
+    },
+    {
+      "name": "conventional_coulomb_90",
+      "label": "Conventional coulomb 90",
+      "abbreviation": "C_90",
+      "aliases": ["C_90"],
+      "definition": "1.000000088871438 ampere * second",
+      "offset": 0.0
+    },
+    {
+      "name": "conventional_farad_90",
+      "label": "Conventional farad 90",
+      "abbreviation": "F_90",
+      "aliases": ["F_90"],
+      "definition": "0.9999999822063326 ampere ^ 2 * second ^ 4 / kilogram / meter ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "conventional_josephson_constant",
+      "label": "Conventional josephson constant",
+      "abbreviation": "K_J90",
+      "aliases": ["K_J90"],
+      "constant": true,
+      "definition": "483597900000000.0 ampere * second ^ 2 / kilogram / meter ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "coulomb_constant",
+      "label": "Coulomb constant",
+      "abbreviation": "k_C",
+      "aliases": ["k_C"],
+      "constant": true,
+      "definition": "8987551792.296974 kilogram * meter ^ 3 / ampere ^ 2 / second ^ 4",
+      "offset": 0.0
+    },
+    {
+      "name": "debye",
+      "label": "Debye",
+      "abbreviation": "D",
+      "aliases": ["D"],
+      "definition": "3.335640951981521e-30 ampere * meter * second",
+      "offset": 0.0
+    },
+    {
+      "name": "dirac_constant",
+      "label": "Dirac constant",
+      "abbreviation": "\u0127",
+      "aliases": ["\u0127", "h_bar", "atomic_unit_of_action", "a_u_action"],
+      "constant": true,
+      "definition": "1.0545718176461565e-34 kilogram * meter ^ 2 / second",
+      "offset": 0.0
+    },
+    {
+      "name": "faraday_constant",
+      "label": "Faraday constant",
+      "abbreviation": "faraday_constant",
+      "aliases": [],
+      "constant": true,
+      "definition": "96485.33212331001 ampere * second / mole",
+      "offset": 0.0
+    },
+    {
+      "name": "first_radiation_constant",
+      "label": "First radiation constant",
+      "abbreviation": "c_1",
+      "aliases": ["c_1"],
+      "constant": true,
+      "definition": "3.7417718521927573e-16 kilogram * meter ^ 4 / second ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "force_gram",
+      "label": "Force gram",
+      "abbreviation": "gf",
+      "aliases": ["gf", "gram_force"],
+      "definition": "0.00980665 kilogram * meter / second ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "force_kilogram",
+      "label": "Force kilogram",
+      "abbreviation": "pond",
+      "aliases": ["pond"],
+      "definition": "9.80665 kilogram * meter / second ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "force_long_ton",
+      "label": "Force long ton",
+      "abbreviation": "force_long_ton",
+      "aliases": ["long_ton_force"],
+      "definition": "9964.01641818352 kilogram * meter / second ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "force_metric_ton",
+      "label": "Force metric ton",
+      "abbreviation": "tf",
+      "aliases": ["tf", "metric_ton_force", "force_t", "t_force"],
+      "definition": "9806.65 kilogram * meter / second ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "force_ounce",
+      "label": "Force ounce",
+      "abbreviation": "ozf",
+      "aliases": ["ozf", "ounce_force"],
+      "definition": "0.2780138509537813 kilogram * meter / second ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "force_pound",
+      "label": "Force pound",
+      "abbreviation": "lbf",
+      "aliases": ["lbf", "pound_force"],
+      "definition": "4.4482216152605005 kilogram * meter / second ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "force_ton",
+      "label": "Force ton",
+      "abbreviation": "force_ton",
+      "aliases": ["ton_force", "force_short_ton", "short_ton_force"],
+      "definition": "8896.443230521003 kilogram * meter / second ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "gray",
+      "label": "Gray",
+      "abbreviation": "Gy",
+      "aliases": ["Gy"],
+      "definition": "1.0 meter ^ 2 / second ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "horsepower",
+      "label": "Horsepower",
+      "abbreviation": "hp",
+      "aliases": ["hp", "UK_horsepower", "hydraulic_horsepower"],
+      "definition": "745.6998715822701 kilogram * meter ^ 2 / second ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "josephson_constant",
+      "label": "Josephson constant",
+      "abbreviation": "K_J",
+      "aliases": ["K_J"],
+      "constant": true,
+      "definition": "483597848416983.56 ampere * second ^ 2 / kilogram / meter ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "kip",
+      "label": "Kip",
+      "abbreviation": "kip",
+      "aliases": [],
+      "definition": "4448.221615260501 kilogram * meter / second ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "metric_horsepower",
+      "label": "Metric horsepower",
+      "abbreviation": "metric_horsepower",
+      "aliases": [],
+      "definition": "735.49875 kilogram * meter ^ 2 / second ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "newtonian_constant_of_gravitation",
+      "label": "Newtonian constant of gravitation",
+      "abbreviation": "newtonian_constant_of_gravitation",
+      "aliases": ["gravitational_constant"],
+      "constant": true,
+      "definition": "6.6743e-11 meter ^ 3 / kilogram / second ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "planck_constant",
+      "label": "Planck constant",
+      "abbreviation": "h",
+      "aliases": ["h"],
+      "constant": true,
+      "definition": "6.62607015e-34 kilogram * meter ^ 2 / second",
+      "offset": 0.0
+    },
+    {
+      "name": "rem",
+      "label": "Rem",
+      "abbreviation": "rem",
+      "aliases": [],
+      "definition": "0.01 meter ^ 2 / second ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "roentgen",
+      "label": "Roentgen",
+      "abbreviation": "roentgen",
+      "aliases": ["r\u00f6ntgen"],
+      "definition": "0.000258 ampere * second / kilogram",
+      "offset": 0.0
+    },
+    {
+      "name": "second_radiation_constant",
+      "label": "Second radiation constant",
+      "abbreviation": "c_2",
+      "aliases": ["c_2"],
+      "constant": true,
+      "definition": "0.014387768775039337 kelvin * meter",
+      "offset": 0.0
+    },
+    {
+      "name": "sievert",
+      "label": "Sievert",
+      "abbreviation": "Sv",
+      "aliases": ["Sv"],
+      "definition": "1.0 meter ^ 2 / second ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "stefan_boltzmann_constant",
+      "label": "Stefan boltzmann constant",
+      "abbreviation": "\u03c3",
+      "aliases": ["\u03c3", "sigma"],
+      "constant": true,
+      "definition": "5.670374419184431e-08 kilogram / kelvin ^ 4 / second ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "vacuum_permeability",
+      "label": "Vacuum permeability",
+      "abbreviation": "\u00b5_0",
+      "aliases": ["\u00b5_0", "mu_0", "mu0", "magnetic_constant"],
+      "constant": true,
+      "definition": "1.2566370621250603e-06 kilogram * meter / ampere ^ 2 / second ^ 2",
+      "offset": 0.0
+    },
+    {
+      "name": "vacuum_permittivity",
+      "label": "Vacuum permittivity",
+      "abbreviation": "\u03b5_0",
+      "aliases": [
+        "\u03b5_0",
+        "epsilon_0",
+        "eps_0",
+        "eps0",
+        "electric_constant"
+      ],
+      "constant": true,
+      "definition": "8.854187812764729e-12 ampere ^ 2 * second ^ 4 / kilogram / meter ^ 3",
+      "offset": 0.0
+    },
+    {
+      "name": "wien_frequency_displacement_law_constant",
+      "label": "Wien frequency displacement law constant",
+      "abbreviation": "wien_frequency_displacement_law_constant",
+      "aliases": [],
+      "constant": true,
+      "definition": "58789257576.468254 / kelvin / second",
+      "offset": 0.0
+    },
+    {
+      "name": "wien_wavelength_displacement_law_constant",
+      "label": "Wien wavelength displacement law constant",
+      "abbreviation": "wien_wavelength_displacement_law_constant",
+      "aliases": [],
+      "constant": true,
+      "definition": "0.0028977719551851727 kelvin * meter",
       "offset": 0.0
     }
   ],

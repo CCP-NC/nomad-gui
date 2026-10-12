@@ -91,7 +91,21 @@ PREFIXES.PINT = prefixes
 // Customize the unit parsing to allow certain special symbols
 const isAlphaOriginal = mathjs.Unit.isValidAlpha
 const isSpecialChar = function (c: string) {
-  const specialChars = new Set(['_', 'Å', 'Å', 'å', '°', 'µ', 'ö', 'é', '∞'])
+  const specialChars = new Set([
+    '_',
+    'Å',
+    'Å',
+    'å',
+    '°',
+    'µ',
+    'ö',
+    'é',
+    '∞',
+    'Δ',
+    '%',
+    '‰',
+    'ħ',
+  ])
   return specialChars.has(c)
 }
 const isGreekLetter = function (c: string) {
@@ -143,7 +157,8 @@ export const dimensionMap: Record<string, {label: string; units: string[]}> = {}
 for (const def of unitList) {
   const name = def.name
   const dimension = def.dimension
-  if (isNil(dimension)) {
+  // Physical constants are not offered as unit options
+  if (isNil(dimension) || ('constant' in def && def.constant)) {
     continue
   }
   const oldInfo = dimensionMap[dimension] || {

@@ -22,6 +22,7 @@ import {
   getQuantityDefinitionReference,
   getSchemaLabel,
   getSectionDefinition,
+  getSectionLabel,
   globalMetainfo,
   isUsableSectionDefinition,
   quantityMDef,
@@ -2518,6 +2519,33 @@ describe('getEntrySchemaCategory', () => {
     expect(
       getEntrySchemaCategory(getSectionDefinition('UncategorizedSchema')),
     ).toEqual({id: 'Other', label: 'Other'})
+  })
+})
+
+describe('getSectionLabel', () => {
+  const createSection = (section: Partial<Section>) =>
+    ({name: 'BS_ChemicalReference', ...section}) as Section
+
+  it.each([
+    ['the class name', {}, 'BS_ChemicalReference'],
+    ['the definition label', {label: 'Definition'}, 'Definition'],
+    [
+      'the ELN annotation label',
+      {label: 'Definition', m_annotations: {eln: [{label: 'Chemical'}]}},
+      'Chemical',
+    ],
+    [
+      'the display annotation label',
+      {
+        m_annotations: {
+          display: [{label: 'Display'}],
+          eln: [{label: 'Chemical'}],
+        },
+      },
+      'Display',
+    ],
+  ])('uses %s', (_, section, expected) => {
+    expect(getSectionLabel(createSection(section))).toBe(expected)
   })
 })
 

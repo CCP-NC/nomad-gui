@@ -54,7 +54,7 @@ import {
 } from '../../components/misc/icons'
 import {PageActions} from '../../components/page/PageActions'
 import {MSectionResponse} from '../../models/graphResponseModels'
-import {Section} from '../../utils/metainfo'
+import {Section, getSectionLabel} from '../../utils/metainfo'
 import ArchiveTree from './ArchiveTree'
 import {ArchiveTreeActionsRow} from './ArchiveTreeFrame'
 import EntryArchiveLayout from './EntryArchiveLayout'
@@ -215,10 +215,9 @@ function EntryArchiveInner() {
               ) : (
                 <Box sx={{display: 'flex', alignItems: 'center', gap: 1.5}}>
                   <Typography variant='h3'>
-                    {runtimeDefinition?.label ||
-                      runtimeDefinition?.name ||
-                      definition?.label ||
-                      definition?.name ||
+                    {(runtimeDefinition &&
+                      getSectionLabel(runtimeDefinition)) ||
+                      (definition && getSectionLabel(definition)) ||
                       'Section'}
                   </Typography>
                   {canSwitchSubtype &&

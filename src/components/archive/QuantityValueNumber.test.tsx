@@ -283,6 +283,24 @@ describe('QuantityValue with NumberEditQuantity', () => {
       expect(screen.getByDisplayValue('cm')).toBeInTheDocument()
     })
 
+    it('displays dimensionless values in percent', () => {
+      render(
+        <QuantityValue
+          definition={createNumberQuantity('float', {
+            unit: 'dimensionless',
+            m_annotations: {
+              eln: [{component: 'NumberEditQuantity', defaultDisplayUnit: '%'}],
+            },
+          })}
+          value={0.25}
+          editable={true}
+        />,
+      )
+
+      expect(screen.getByDisplayValue('25')).toBeInTheDocument()
+      expect(screen.getByDisplayValue('%')).toBeInTheDocument()
+    })
+
     it('takes displayAnnotations into account', () => {
       render(
         <QuantityValue

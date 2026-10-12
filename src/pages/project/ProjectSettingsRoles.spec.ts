@@ -172,7 +172,8 @@ test.describe('user without a role', () => {
 
   test('has no settings page', async ({page}) => {
     // The unpublished project is private, so the project page itself is not
-    // accessible and there is no tab to check.
+    // accessible and there is no tab to check. Signed-in users without access
+    // see "Unauthorized" instead of the sign-in prompt.
     await expectNoSettings(page, 'Unauthorized')
   })
 })

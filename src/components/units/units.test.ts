@@ -77,6 +77,9 @@ describe('unit', () => {
       ['simple to complex with expression', 'N/m', 'kg/s^2', 'kg / s^2'],
       ['complex to simple with expression', 'kg/s^2', 'N/m', 'N / m'],
       ['unit starting with a number', '1/minute', '1/second', 's^-1'],
+      ['percent sign', 'dimensionless', '%', '%'],
+      ['percent name', 'dimensionless', 'percent', '%'],
+      ['permille sign', '%', '‰', '‰'],
     ])('converts for %s', async (name, unitA, unitB, resultLabel) => {
       expect(units.unit(unitA).to(unitB).formatUnits()).toBe(resultLabel)
     })
@@ -91,6 +94,13 @@ describe('unit', () => {
       expect(() => {
         units.unit(unitA).to(unitB)
       }).toThrow()
+    })
+
+    it('does not offer physical constants as unit options', () => {
+      expect(unitMap['planck_constant']).toBeDefined()
+      const options = Object.values(dimensionMap).flatMap((d) => d.units)
+      expect(options).not.toContain('planck_constant')
+      expect(dimensionMap[dimensionless].units).toContain('percent')
     })
 
     it('converts values both ways for each compatible unit', async () => {
@@ -177,6 +187,8 @@ describe('unit', () => {
         1,
         0.016666666666666666,
       ],
+      ['percent sign', 'dimensionless', '%', 0.5, 50],
+      ['permille sign', '%', '‰', 1, 10],
     ])('converts %s', async (name, unitA, unitB, valueA, valueB) => {
       const a = units.unit(valueA, unitA)
       const b = a.to(unitB)
