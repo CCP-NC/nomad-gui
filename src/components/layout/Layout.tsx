@@ -25,6 +25,7 @@ import type {HeatCapacity} from '../editor/HeatCapacityViewer'
 import type {HelmholtzFreeEnergy} from '../editor/HelmholtzFreeEnergyViewer'
 import ImagePreviewItem, {ImagePreview} from '../editor/ImagePreviewItem'
 import MaterialViewer, {Material} from '../editor/MaterialViewer'
+import type {MeanSquaredDisplacement} from '../editor/MeanSquaredDisplacementViewer'
 import type {Plot} from '../editor/PlotEditor'
 import QuantityEditor, {Quantity} from '../editor/QuantityEditor'
 import type {RadialDistributionFunction} from '../editor/RadialDistributionFunctionViewer'
@@ -169,6 +170,9 @@ const components = {
   radius_of_gyration: React.lazy(
     () => import('../editor/RadiusOfGyrationViewer'),
   ),
+  mean_squared_displacement: React.lazy(
+    () => import('../editor/MeanSquaredDisplacementViewer'),
+  ),
   geometry_optimization: React.lazy(
     () => import('../editor/GeometryOptimizationViewer'),
   ),
@@ -193,6 +197,7 @@ const codeSplitComponentTypes = new Set([
   'helmholtz_free_energy',
   'radial_distribution_function',
   'radius_of_gyration',
+  'mean_squared_displacement',
   'geometry_optimization',
   'workflow',
   'hdf5',
@@ -226,6 +231,7 @@ export type LayoutItem =
   | HelmholtzFreeEnergy
   | RadialDistributionFunction
   | RadiusOfGyration
+  | MeanSquaredDisplacement
   | GeometryOptimization
   | Workflow
   | HDF5

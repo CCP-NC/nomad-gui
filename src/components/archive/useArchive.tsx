@@ -1180,11 +1180,15 @@ export class Archive {
         let childIsSubSection =
           propertyDefinition?.m_type === 'sub_section' ||
           propertyDefinition?.m_def === subSectionMDef
+        // Historical archives can store a single subsection where the current
+        // schema declares repeats. Keep the response's shape and paths instead
+        // of treating that legacy object as an array.
         let childIsRepeatingSubSection =
           childIsSubSection &&
-          (Boolean((propertyDefinition as SubSection)?.repeats) ||
-            Array.isArray(response[key]) ||
-            Array.isArray(archive[key]))
+          (Array.isArray(response[key]) ||
+            (!isObjectRecord(response[key]) &&
+              (Boolean((propertyDefinition as SubSection)?.repeats) ||
+                Array.isArray(archive[key]))))
 
         // Indexed responses can leave earlier array slots empty. Check the requested
         // item so a subsection array is not mistaken for plain data and replaced.

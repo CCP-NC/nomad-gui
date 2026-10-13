@@ -199,6 +199,65 @@ describe('getEntryWithServerLayoutOptions', () => {
 })
 
 describe('applyServerLayoutGraphResponse', () => {
+  it('releases a failed update so a retry reports the original merge error', () => {
+    const archive = mockArchive()
+    const mergeError = new Error('Invalid archive shape')
+    vi.spyOn(archive, 'commitUpdate').mockImplementation(() => {
+      throw mergeError
+    })
+    const response = {
+      entries: {entryId: {archive: addDefinitions({data: {value: 'ready'}})}},
+    } as unknown as GraphResponse
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      expect(() =>
+        applyServerLayoutGraphResponse('entryId', response, {}, archive),
+      ).toThrow(mergeError)
+    }
+    expect(archive.hasRequestBeenMade({})).toBe(false)
+  })
+
+  it('hydrates and refreshes legacy singleton subsections declared as repeating', () => {
+    const archive = mockArchive()
+    const request = {
+      workflow2: {
+        method: {thermostat_parameters: {reference_temperature: '*'}},
+      },
+    } as MSectionRequest
+
+    for (const temperature of [1000, 1100]) {
+      const rawPayload = {
+        workflow2: {
+          method: {thermostat_parameters: {reference_temperature: temperature}},
+        },
+      }
+      const payload = addDefinitions(structuredClone(rawPayload))
+      const method = (payload.workflow2 as MSectionResponse)
+        .method as MSectionResponse
+      const definition = method.m_def as {
+        all_sub_sections: Record<string, {repeats: boolean}>
+      }
+      definition.all_sub_sections.thermostat_parameters.repeats = true
+      const response = {
+        entries: {
+          entryId: {archive: payload, resolved_archive_request: request},
+        },
+        source: {
+          entries: {entryId: {archive: rawPayload}},
+        },
+      } as unknown as GraphResponse
+
+      applyServerLayoutGraphResponse('entryId', response, request, archive)
+
+      expect(
+        archive.getValue(
+          'workflow2/method/thermostat_parameters/reference_temperature',
+        ),
+      ).toBe(temperature)
+      expect(archive.hasRequestBeenMade(request)).toBe(true)
+    }
+  })
+
   it('merges a fresh payload even when the resolved request hash already exists', () => {
     const request = {data: {value: '*'}} as MSectionRequest
     const archive = mockArchive({

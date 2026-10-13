@@ -327,14 +327,19 @@ export function applyServerLayoutGraphResponse(
   )?.archive as MSectionResponse | undefined
 
   archive.startUpdate(resolvedArchiveRequest)
-  archive.commitUpdate(
-    entryData.archive as MSectionResponse,
-    graphResponse,
-    rawArchiveResponse,
-    resolvedArchiveRequest === requestedArchiveRequest
-      ? []
-      : [requestedArchiveRequest],
-  )
+  try {
+    archive.commitUpdate(
+      entryData.archive as MSectionResponse,
+      graphResponse,
+      rawArchiveResponse,
+      resolvedArchiveRequest === requestedArchiveRequest
+        ? []
+        : [requestedArchiveRequest],
+    )
+  } catch (error) {
+    archive.abortUpdate()
+    throw error
+  }
 }
 
 export function getProjectsOptions(api: Api, search: ProjectsSearch) {

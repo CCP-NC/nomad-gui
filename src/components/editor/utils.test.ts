@@ -2,6 +2,7 @@ import {EntryMetadataResponse} from '../../models/graphResponseModels'
 import {Condition} from '../layout/ConditionItem'
 import {LayoutItem} from '../layout/Layout'
 import {Text} from '../layout/TextItem'
+import simulationLayout from '../layout/layouts/simulation.json'
 import {SubSection} from './SubSectionEditor'
 import {
   addRequest,
@@ -14,6 +15,20 @@ import {
 } from './utils'
 
 describe('addRequest', () => {
+  it('requests resolved mean squared displacements', () => {
+    const layout = {type: 'mean_squared_displacement'} as LayoutItem
+    addRequest(layout)
+    expect(layout.request).toEqual({
+      results: {
+        properties: {
+          dynamical: {
+            mean_squared_displacement: {m_request: {directive: 'resolved'}},
+          },
+        },
+      },
+    })
+  })
+
   it('requests nested workflow descriptors while keeping link targets unresolved', () => {
     const layout = {type: 'workflow'} as LayoutItem
 
@@ -320,6 +335,29 @@ describe('mergeRequests', () => {
 })
 
 describe('compileLayout', () => {
+  it('includes MSD data only for simulations with dynamical properties', () => {
+    for (const hasDisplacements of [false, true]) {
+      const index = {
+        quantities: [
+          'results.method.simulation.program_name',
+          ...(hasDisplacements
+            ? ['results.properties.dynamical.mean_squared_displacement']
+            : []),
+        ],
+      } as EntryMetadataResponse
+      const compiled = compileLayout(
+        structuredClone(simulationLayout.overview) as LayoutItem,
+        index,
+      ) as LayoutItem
+      const request: Record<string, unknown> = {}
+      calculateRequestFromLayout(compiled!, request)
+      const properties = (
+        request.results as {properties?: {dynamical?: unknown}}
+      )?.properties
+      expect(Boolean(properties?.dynamical)).toBe(hasDisplacements)
+    }
+  })
+
   it('should return undefined if layout is undefined', () => {
     expect(
       compileLayout(undefined, {} as EntryMetadataResponse),

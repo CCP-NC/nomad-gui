@@ -395,6 +395,18 @@ export function addRequest(layout: LayoutItem) {
         },
       },
     }
+  } else if (layout.type === 'mean_squared_displacement') {
+    layout.request = {
+      results: {
+        properties: {
+          dynamical: {
+            mean_squared_displacement: {
+              m_request: {directive: 'resolved'},
+            },
+          },
+        },
+      },
+    }
   } else if (layout.type === 'geometry_optimization') {
     layout.request = {
       results: {
