@@ -364,6 +364,7 @@ export default function ToolbarPlugin({
                   })
                 }}
                 size='small'
+                aria-label='Insert Column'
               >
                 <ComposedIcon
                   position='bottom-end'
@@ -379,6 +380,7 @@ export default function ToolbarPlugin({
                   })
                 }}
                 size='small'
+                aria-label='Delete Column'
               >
                 <ComposedIcon
                   position='bottom-end'
@@ -394,6 +396,7 @@ export default function ToolbarPlugin({
                   })
                 }}
                 size='small'
+                aria-label='Insert Row'
               >
                 <ComposedIcon
                   position='bottom-end'
@@ -409,6 +412,7 @@ export default function ToolbarPlugin({
                   })
                 }}
                 size='small'
+                aria-label='Delete Row'
               >
                 <ComposedIcon
                   position='bottom-end'
@@ -545,6 +549,7 @@ export default function ToolbarPlugin({
                 setOpenImageDialog(true)
               }}
               size='small'
+              aria-label='Insert Image'
             >
               <ImageIcon />
             </IconButton>
@@ -556,6 +561,7 @@ export default function ToolbarPlugin({
                 })
               }}
               size='small'
+              aria-label='Insert Equation'
             >
               <FunctionsIcon />
             </IconButton>

@@ -38,11 +38,12 @@ vi.mock('@tanstack/react-router', async () => {
       select({location: {pathname: router.pathname}}),
     useParams: () => ({}),
     useNavigate: () => router.navigate,
-    Link: React.forwardRef<HTMLAnchorElement, {to: string; children?: ReactNode}>(
-      function Link({to, children, ...props}, ref) {
-        return React.createElement('a', {...props, ref, href: to}, children)
-      },
-    ),
+    Link: React.forwardRef<
+      HTMLAnchorElement,
+      {to: string; children?: ReactNode}
+    >(function Link({to, children, ...props}, ref) {
+      return React.createElement('a', {...props, ref, href: to}, children)
+    }),
   }
 })
 
@@ -113,7 +114,9 @@ const visibleLabels = () =>
     .getAllByRole('listitem')
     .map((item) => item.textContent?.trim())
 
-const metrics = (over: Partial<CrumbMetrics> & Pick<CrumbMetrics, 'crumbWidths'>): CrumbMetrics => ({
+const metrics = (
+  over: Partial<CrumbMetrics> & Pick<CrumbMetrics, 'crumbWidths'>,
+): CrumbMetrics => ({
   separatorWidth: 0,
   ellipsisWidth: 0,
   ...over,
@@ -294,9 +297,17 @@ describe('Breadcrumbs', () => {
   it('renders one breadcrumb landmark', () => {
     render(<Breadcrumbs />)
 
-    expect(screen.getAllByRole('navigation', {name: 'breadcrumb'})).toHaveLength(
-      1,
-    )
+    expect(
+      screen.getAllByRole('navigation', {name: 'breadcrumb'}),
+    ).toHaveLength(1)
+  })
+
+  it('exposes Home as one link without a nested button', () => {
+    render(<Breadcrumbs />)
+
+    const home = within(nav()).getByRole('link', {name: 'Home'})
+    expect(home).toHaveAttribute('href', '/')
+    expect(home.querySelector('button')).toBeNull()
   })
 
   it('keeps the measurement layer outside the landmark', () => {
@@ -416,7 +427,9 @@ describe('Breadcrumbs', () => {
       'href',
       '/schemas/a/b/c/d/e',
     )
-    expect(within(nav()).queryByRole('link', {name: 'f'})).not.toBeInTheDocument()
+    expect(
+      within(nav()).queryByRole('link', {name: 'f'}),
+    ).not.toBeInTheDocument()
     expect(within(nav()).getByText('f')).toHaveAttribute('aria-current', 'page')
   })
 

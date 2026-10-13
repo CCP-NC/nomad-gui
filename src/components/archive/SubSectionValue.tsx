@@ -14,6 +14,7 @@ import {
 import {getPropertyLabel} from '../editor/PropertyEditor'
 import QuantityEditor from '../editor/QuantityEditor'
 import SubSectionNavEditor from '../editor/SubSectionNavEditor'
+import {useSectionCreationFocus} from '../editor/sectionCreationFocus'
 import {LayoutItem} from '../layout/Layout'
 import useLayoutProps from '../layout/useLayoutProps'
 import ErrorBoundary from '../misc/ErrorBoundary'
@@ -358,6 +359,12 @@ export default function SubSectionValue({
   )
   const renderedQuantities = visibleQuantities.slice(0, renderedQuantityCount)
 
+  const containerRef = useSectionCreationFocus({
+    path,
+    writable,
+    ready: renderedQuantityCount === visibleQuantities.length,
+  })
+
   // Get all subsections that should be shown based on the presence of data and the
   // editability.
   const visibleSubSections = useMemo(() => {
@@ -392,7 +399,10 @@ export default function SubSectionValue({
   ])
 
   return (
-    <Box sx={{display: 'flex', flexDirection: 'column', gap: 2}}>
+    <Box
+      ref={containerRef}
+      sx={{display: 'flex', flexDirection: 'column', gap: 2}}
+    >
       <Box
         sx={{
           flex: 1,

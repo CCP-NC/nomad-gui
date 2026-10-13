@@ -128,7 +128,8 @@ function LoadedEntryPage({
   const {preview} = useSearch({strict: false})
   const {pathname} = useLocation()
   const [selectedLayoutId, setSelectedLayoutId] = useState<string>()
-  const animateEntry = pathname === basePath || pathname === `${basePath}/`
+  const isOverview = pathname === basePath || pathname === `${basePath}/`
+  const animateEntry = isOverview
 
   const {matchingLayouts, isLoading, error} = useEntryLayouts(entryData)
 

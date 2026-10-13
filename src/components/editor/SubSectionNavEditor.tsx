@@ -1,7 +1,7 @@
 import {Box, IconButton, Skeleton, Tooltip} from '@mui/material'
 import {useQueryClient} from '@tanstack/react-query'
 import {Link, useNavigate, useParams} from '@tanstack/react-router'
-import {atom, useAtom} from 'jotai'
+import {atom, useAtom, useSetAtom} from 'jotai'
 import {useCallback, useContext, useMemo, useRef, useState} from 'react'
 
 import {ApiContext} from '../../api/ApiContext'
@@ -22,6 +22,7 @@ import {AddCircleIcon, RemoveIcon, SchemaIcon} from '../misc/icons'
 import NavItem, {isNavItemActionTarget} from '../navigation/NavItem'
 import {AbstractProperty, getLabel} from './PropertyEditor'
 import SubsectionList from './SubSectionListEditor'
+import {pendingSectionCreationFocusAtom} from './sectionCreationFocus'
 import {addSubSection, removeSubSection} from './subSectionChanges'
 
 const expandedSectionsState = atom(new Set<string>())
@@ -54,6 +55,9 @@ function SubSectionNavComponent({
   const definition = useMemo(() => getDefinition(), [getDefinition])
   const repeats = definition?.repeats
   const [expandedSections, setExpandedSections] = useAtom(expandedSectionsState)
+  const requestSectionCreationFocus = useSetAtom(
+    pendingSectionCreationFocusAtom,
+  )
   const pendingSectionRequests = useRef(new Set<string>())
   const render = useRender()
   const sectionPath = path
@@ -117,9 +121,17 @@ function SubSectionNavComponent({
   const createSubSection = useCallback(
     (path: string) => {
       addSubSection(change, repeats, value)
+      requestSectionCreationFocus(path)
       navigate({to: getArchiveRoute(path)})
     },
-    [repeats, change, value, navigate, getArchiveRoute],
+    [
+      repeats,
+      change,
+      value,
+      navigate,
+      getArchiveRoute,
+      requestSectionCreationFocus,
+    ],
   )
 
   const handleAdd = useCallback(
@@ -160,7 +172,12 @@ function SubSectionNavComponent({
       <Tooltip title='View subsection schema'>
         <IconButton
           size='small'
-          sx={{opacity: hovered ? 1 : 0}}
+          sx={{
+            opacity: hovered ? 1 : 0,
+            '&:focus-visible': {opacity: 1},
+          }}
+          aria-label='View subsection schema'
+          tabIndex={0}
           onClick={() => schemaDrawer.openSchemaDrawer(definition)}
         >
           <SchemaIcon fontSize='small' />
@@ -204,11 +221,15 @@ function SubSectionNavComponent({
         }
       }}
       onFocus={(event: React.FocusEvent<HTMLElement>) => {
+        setHovered(true)
         if (value !== undefined && !isNavItemActionTarget(event)) {
           prefetchArchive(path)
         }
       }}
       onBlur={(event: React.FocusEvent<HTMLElement>) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setHovered(false)
+        }
         if (value !== undefined && !isNavItemActionTarget(event)) {
           cancelArchivePrefetch(path)
         }
@@ -227,7 +248,12 @@ function SubSectionNavComponent({
             {schemaButton}
             {editable &&
               (value !== undefined ? (
-                <IconButton size='small' onClick={handleRemove}>
+                <IconButton
+                  size='small'
+                  onClick={handleRemove}
+                  aria-label={`Remove ${label} subsection`}
+                  tabIndex={0}
+                >
                   <RemoveIcon />
                 </IconButton>
               ) : (
@@ -236,6 +262,8 @@ function SubSectionNavComponent({
                   onClick={(event: React.MouseEvent<HTMLButtonElement>) =>
                     handleAdd(event, sectionPath)
                   }
+                  aria-label={`Add ${label} subsection`}
+                  tabIndex={0}
                 >
                   <AddCircleIcon />
                 </IconButton>

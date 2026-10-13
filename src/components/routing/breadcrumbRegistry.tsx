@@ -1,4 +1,3 @@
-import {IconButton} from '@mui/material'
 import {ReactNode} from 'react'
 
 import {parseSectionPath} from '../archive/utils'
@@ -196,10 +195,10 @@ function resolveRegistry(path: string):
 // Register breadcrumbs for logical hierarchy
 registerBreadcrumb('/', ({showLogo}) => ({
   path: '/',
-  label: (
-    <IconButton size='small' color='primary'>
-      {showLogo ? <Logo size={24} /> : <HomeIcon sx={{fontSize: '1em'}} />}
-    </IconButton>
+  label: showLogo ? (
+    <Logo size={24} />
+  ) : (
+    <HomeIcon fontSize='small' color='primary' />
   ),
 }))
 

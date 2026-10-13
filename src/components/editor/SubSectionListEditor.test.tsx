@@ -1,5 +1,5 @@
 import type {LinkProps} from '@tanstack/react-router'
-import {render, screen} from '@testing-library/react'
+import {act, render, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 
@@ -338,6 +338,33 @@ describe('SubsectionList – editable controls', () => {
     )) {
       expect(button).not.toBeInTheDocument()
     }
+  })
+
+  it('supports keyboard activation for add and remove buttons', async () => {
+    const property = makeProperty(2, true)
+    const handleAdd = vi.fn()
+    const handleRemove = vi.fn()
+    const {user} = setup({property, editable: true, handleAdd, handleRemove})
+
+    const addButton = screen.getByRole('button', {
+      name: 'Add samples subsection',
+    })
+    expect(addButton).toHaveAttribute('tabindex', '0')
+    addButton.focus()
+    await act(async () => {
+      await user.keyboard('{Enter}')
+    })
+    expect(handleAdd).toHaveBeenCalled()
+
+    const removeButton = screen.getByRole('button', {
+      name: 'Remove Sample 0 subsection',
+    })
+    expect(removeButton).toHaveAttribute('tabindex', '0')
+    removeButton.focus()
+    await act(async () => {
+      await user.keyboard('{Enter}')
+    })
+    expect(handleRemove).toHaveBeenCalledWith(expect.any(Object), 0)
   })
 })
 

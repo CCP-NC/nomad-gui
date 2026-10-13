@@ -1,6 +1,5 @@
 import {
   Outlet,
-  RouterProvider,
   createMemoryHistory,
   createRootRoute,
   createRoute,
@@ -12,7 +11,7 @@ import {
   act,
   createMatchMedia,
   fireEvent,
-  render,
+  renderRouterProvider,
   renderWithRouter,
   screen,
   within,
@@ -123,10 +122,7 @@ describe('AppBar', () => {
       defaultPendingMinMs: 0,
     })
 
-    render(<RouterProvider router={router} />)
-    // The router waits for React to commit the new matches before load/navigate
-    // resolve, which an awaited act() would defer until it returns: deadlock.
-    await router.load()
+    await renderRouterProvider(router)
 
     expect(screen.getByText('Route not found')).toBeInTheDocument()
 

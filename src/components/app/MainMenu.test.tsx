@@ -1,6 +1,5 @@
 import {List} from '@mui/material'
 import {
-  RouterProvider,
   createMemoryHistory,
   createRootRoute,
   createRoute,
@@ -15,6 +14,7 @@ import {mainMenuCollapsedWidth, mainMenuExpandedWidth} from '../../constants'
 import {
   act,
   render,
+  renderRouterProvider,
   renderWithRouter,
   screen,
   within,
@@ -205,10 +205,7 @@ async function renderAtPath(path: string, props: MainMenuProps = {}) {
     history: createMemoryHistory({initialEntries: [path]}),
     defaultPendingMinMs: 0,
   })
-  render(<RouterProvider router={router} />)
-  // The router waits for React to commit the new matches before load/navigate
-  // resolve, which an awaited act() would defer until it returns: deadlock.
-  await router.load()
+  await renderRouterProvider(router)
   return router
 }
 

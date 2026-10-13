@@ -29,6 +29,12 @@ export const CardHeader = ({
           '.MuiCardHeader-action': {
             mr: 0,
             alignSelf: 'center',
+            '& .MuiButtonBase-root.Mui-focusVisible, & .MuiButtonBase-root:focus-visible':
+              {
+                outline: '2px solid',
+                outlineColor: 'primary.main',
+                outlineOffset: '2px',
+              },
           },
         }}
         title={

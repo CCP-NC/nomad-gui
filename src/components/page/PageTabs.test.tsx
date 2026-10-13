@@ -1,4 +1,5 @@
 import {screen} from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import {describe, expect, it} from 'vitest'
 
 import {renderWithRouter} from '../../utils/test.helper'
@@ -114,6 +115,26 @@ describe('PageTabs component', () => {
 
     const tabs = screen.getAllByRole('tab')
     expect(tabs).toHaveLength(4)
+  })
+
+  it('lets keyboard users Tab between route destinations', async () => {
+    const user = userEvent.setup()
+    await renderWithRouter(
+      <PageTabs>
+        <PageTab href='/overview' label='Overview' />
+        <PageTab href='/settings' label='Settings' />
+      </PageTabs>,
+    )
+
+    const overview = screen.getByRole('tab', {name: 'Overview'})
+    const settings = screen.getByRole('tab', {name: 'Settings'})
+    overview.focus()
+    await user.tab()
+    expect(settings).toHaveFocus()
+
+    overview.focus()
+    await user.keyboard('{ArrowRight}')
+    expect(settings).toHaveFocus()
   })
 })
 

@@ -1,4 +1,5 @@
 import {act, fireEvent, render, screen} from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import {vi} from 'vitest'
 
 import NavItem from './NavItem'
@@ -57,4 +58,27 @@ it('calls onToggle', async () => {
   const button = screen.getByTestId('toggle')
   act(() => fireEvent.click(button))
   expect(handleToggle).toHaveBeenCalled()
+})
+
+it('makes a wide subsection toggle named and keyboard reachable', async () => {
+  const handleToggle = vi.fn()
+  render(
+    <NavItem
+      label='Steps'
+      variant='wide'
+      expandable
+      onSelect={vi.fn()}
+      onToggle={handleToggle}
+      actions={<button>View subsection schema</button>}
+    />,
+  )
+  const toggle = screen.getByRole('button', {name: 'Expand Steps'})
+  await userEvent.tab()
+  const subsection = screen.getByRole('button', {name: 'Steps'})
+  expect(subsection).toHaveFocus()
+  expect(subsection).toHaveClass('Mui-focusVisible')
+  await userEvent.tab()
+  expect(toggle).toHaveFocus()
+  await userEvent.keyboard('{Enter}')
+  expect(handleToggle).toHaveBeenCalledTimes(1)
 })

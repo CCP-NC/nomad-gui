@@ -29,7 +29,11 @@ function FontSize({
 
   return (
     <Box display='flex' alignItems='center'>
-      <IconButton size={'small'} onClick={handleDecrease}>
+      <IconButton
+        size={'small'}
+        onClick={handleDecrease}
+        aria-label='Decrease font size'
+      >
         <MuiRemoveIcon />
       </IconButton>
       <InputBase
@@ -39,11 +43,16 @@ function FontSize({
           min: 8,
           max: 72,
           type: 'tel',
+          'aria-label': 'Font size',
         }}
         sx={{width: 20, textAlign: 'center'}}
         endAdornment={null}
       />
-      <IconButton size={'small'} onClick={handleIncrease}>
+      <IconButton
+        size={'small'}
+        onClick={handleIncrease}
+        aria-label='Increase font size'
+      >
         <AddIcon />
       </IconButton>
     </Box>

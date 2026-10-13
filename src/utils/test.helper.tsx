@@ -2,6 +2,7 @@ import {ThemeProvider, createTheme} from '@mui/material/styles'
 import {QueryClient} from '@tanstack/query-core'
 import {QueryClientProvider} from '@tanstack/react-query'
 import {
+  AnyRouter,
   RouterProvider,
   createRootRoute,
   createRouter,
@@ -177,6 +178,18 @@ function AllProviders({children}: {children: ReactNode}) {
 
 const customRender = (ui: ReactElement, options = {}) =>
   rtlRender(ui, { wrapper: AllProviders, ...options })
+
+/**
+ * Renders a full `RouterProvider` for the given router and waits for its
+ * initial load. Do not wrap the load in an awaited `act()`: the router waits
+ * for React to commit the new matches before load/navigate resolve, which
+ * an awaited act() would defer until it returns: deadlock.
+ */
+export async function renderRouterProvider(router: AnyRouter) {
+  const result = customRender(<RouterProvider router={router} />)
+  await router.load()
+  return result
+}
 
 // Re-export everything from testing-library
 /* eslint-disable-next-line react-refresh/only-export-components */

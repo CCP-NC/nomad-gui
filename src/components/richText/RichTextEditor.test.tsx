@@ -36,6 +36,32 @@ describe('RichTextEditor', async () => {
     expect(await screen.findByText(value)).toBeInTheDocument()
     expect(handleChange).not.toHaveBeenCalled()
   })
+  it('blurs editor and focuses the exit point on Escape key press', async () => {
+    render(
+      <RichTextEditor editable={true} value='<p>Content to escape from</p>' />,
+    )
+    const editor = await screen.findByRole('textbox', {name: ''})
+    editor.focus()
+    expect(document.activeElement).toBe(editor)
+
+    const exit = screen.getByTestId('rich-text-exit')
+
+    fireEvent.keyDown(editor, {key: 'Escape', code: 'Escape'})
+    expect(document.activeElement).toBe(exit)
+  })
+  it('moves from the escaped editor to the next form field on Tab', async () => {
+    render(
+      <>
+        <RichTextEditor editable value='<p>Note</p>' />
+        <input aria-label='Location' />
+      </>,
+    )
+    const editor = await screen.findByRole('textbox', {name: ''})
+    editor.focus()
+    fireEvent.keyDown(editor, {key: 'Escape', code: 'Escape'})
+    await userEvent.tab()
+    expect(screen.getByRole('textbox', {name: 'Location'})).toHaveFocus()
+  })
   it.each([
     ['initial value', 'initial value'],
     // TODO: This test is failing. It is probably not related to the editor
@@ -365,7 +391,7 @@ describe('RichTextEditor', async () => {
     const editor = screen.getByRole('textbox')
     await userEvent.tripleClick(editor)
     const insertIconButton = screen.getByRole('button', {
-      name: /Insert/i,
+      name: /^insert$/i,
     })
 
     await userEvent.click(insertIconButton)

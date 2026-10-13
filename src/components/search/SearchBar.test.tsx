@@ -93,7 +93,7 @@ async function openSuggestions() {
       </LegacyThemeProvider>
     </ThemeProvider>,
   )
-  const input = screen.getByRole('combobox')
+  const input = screen.getByRole('combobox', {name: 'Search entries'})
   await user.click(input)
   await screen.findByRole('listbox')
   return {user, input}
@@ -255,10 +255,22 @@ describe('SearchBar external edit requests', () => {
         </LegacyThemeProvider>
       </ThemeProvider>,
     )
-    const input = screen.getByRole('combobox')
+    const input = screen.getByRole('combobox', {name: 'Search entries'})
 
     await waitFor(() => expect(input).toHaveValue('elements = Fe'))
     expect(document.activeElement).toBe(input)
     expect(mocks.setEditQuery).toHaveBeenCalledWith(undefined)
+  })
+
+  it('supports custom aria-label for accessibility', () => {
+    render(
+      <ThemeProvider theme={theme}>
+        <LegacyThemeProvider theme={theme}>
+          <SearchBar aria-label='Search custom entries' />
+        </LegacyThemeProvider>
+      </ThemeProvider>,
+    )
+    const input = screen.getByRole('combobox')
+    expect(input).toHaveAccessibleName('Search custom entries')
   })
 })

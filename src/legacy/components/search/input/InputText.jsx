@@ -379,6 +379,7 @@ export const InputText = React.memo(
                           className={clsx(styles.popupIndicator, {
                             [styles.popupIndicatorOpen]: open,
                           })}
+                          aria-label={open ? 'Close suggestions' : 'Open suggestions'}
                         >
                           <ArrowDropDownIcon />
                         </IconButton>
@@ -388,6 +389,10 @@ export const InputText = React.memo(
                   ),
                 }}
                 {...TextFieldProps}
+                inputProps={{
+                  ...params.inputProps,
+                  ...TextFieldProps?.inputProps,
+                }}
               />
             )
           }}
@@ -650,6 +655,10 @@ export const InputTextQuantity = React.memo(
                   ),
                 }}
                 {...TextFieldProps}
+                inputProps={{
+                  ...params.inputProps,
+                  ...TextFieldProps?.inputProps,
+                }}
               />
             )
           }}

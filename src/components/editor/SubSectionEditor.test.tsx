@@ -6,21 +6,36 @@ import {
   CardContent,
   Typography,
 } from '@mui/material'
+import {
+  Outlet,
+  RouterProvider,
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+} from '@tanstack/react-router'
 import {screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import {Provider, createStore} from 'jotai'
 import {vi} from 'vitest'
 
 import {MSectionResponse} from '../../models/graphResponseModels'
+import * as useEntryModule from '../../pages/entry/EntryContext'
 import * as metainfoUtils from '../../utils/metainfo'
 import {Section, SubSection as SubSectionDefinition} from '../../utils/metainfo'
-import {renderWithRouter} from '../../utils/test.helper'
+import {render, renderWithRouter} from '../../utils/test.helper'
 import {addDefinitions, mockArchive} from '../archive/archive.helper'
 import {useArchiveProperty} from '../archive/useArchive'
 import {CardHeader} from '../cards/CardHeader'
 import {Layout} from '../layout/Layout'
 import {ArrowDropDownIcon, DoneIcon} from '../misc/icons'
 import SubSectionEditor, {SubSection} from './SubSectionEditor'
+import SubSectionNavEditor from './SubSectionNavEditor'
 import {SubSectionSchemaSwitcher} from './SubSectionSchemaSwitcher'
+import {
+  pendingSectionCreationFocusAtom,
+  useSchemaConfirmationFocus,
+} from './sectionCreationFocus'
 import {useSubSectionSchema} from './useSubSectionSchema'
 
 function SubSectionEditorTestWrapper({
@@ -69,6 +84,7 @@ function SubSectionEditorTestWrapper({
     canEditSchema: editable && writable,
     archivePath: property,
   })
+  const confirmSchemaRef = useSchemaConfirmationFocus(isBrowsingSubtype)
 
   return (
     <Card>
@@ -92,6 +108,7 @@ function SubSectionEditorTestWrapper({
                   <Button
                     color='primary'
                     aria-label='Confirm schema'
+                    ref={confirmSchemaRef}
                     onClick={() => setIsBrowsingSubtype(false)}
                   >
                     <DoneIcon fontSize='small' />
@@ -181,6 +198,70 @@ describe('SubSectionEditor', async () => {
 
   afterEach(() => {
     vi.restoreAllMocks()
+  })
+
+  it('moves keyboard focus from subsection creation through schema confirmation to the first field', async () => {
+    const user = userEvent.setup()
+    const data = addDefinitions({}, {test_subsection: {test_quantity: ''}})
+    const baseDefinition = (data.m_def as Section).all_sub_sections
+      .test_subsection.sub_section as Section
+    baseDefinition.all_properties.test_quantity.m_annotations = {
+      eln: [{component: 'StringEditQuantity'}],
+    }
+    const archive = mockArchive({data})
+    vi.mocked(useEntryModule.default).mockReturnValue({
+      index: {entry_id: 'entryId', upload_id: 'projectId'},
+    } as unknown as useEntryModule.EntryContextProps)
+    vi.spyOn(metainfoUtils, 'getInheritingSections').mockReturnValue([
+      {...baseDefinition, m_def: 'subtype@123', name: 'SubtypeSection'},
+    ])
+
+    const root = createRootRoute({component: Outlet})
+    const creationRoute = createRoute({
+      getParentRoute: () => root,
+      path: '/',
+      component: () => (
+        <SubSectionNavEditor
+          layout={{
+            type: 'subSectionNav',
+            property: 'test_subsection',
+            editable: true,
+          }}
+        />
+      ),
+    })
+    const editorRoute = createRoute({
+      getParentRoute: () => root,
+      path: '/projects/projectId/entries/entryId/archive/test_subsection',
+      component: () => <SubSectionEditorTestWrapper layout={layout} />,
+    })
+    const router = createRouter({
+      routeTree: root.addChildren([creationRoute, editorRoute]),
+      history: createMemoryHistory({initialEntries: ['/']}),
+      defaultPendingMinMs: 0,
+    })
+    const store = createStore()
+    render(
+      <Provider store={store}>
+        <RouterProvider router={router} />
+      </Provider>,
+    )
+
+    const add = await screen.findByRole('button', {
+      name: 'Add Test subsection subsection',
+    })
+    add.focus()
+    await user.keyboard('{Enter}')
+    const confirm = await screen.findByRole('button', {name: 'Confirm schema'})
+    await waitFor(() => expect(confirm).toHaveFocus())
+    expect(store.get(pendingSectionCreationFocusAtom)).toBe('test_subsection')
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+
+    await user.keyboard('{Enter}')
+    const field = await screen.findByRole('textbox')
+    await waitFor(() => expect(field).toHaveFocus())
+    expect(store.get(pendingSectionCreationFocusAtom)).toBeNull()
+    expect(archive.changeStack).toHaveLength(1)
   })
 
   it('initially renders with loading indicator', async () => {

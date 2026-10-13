@@ -98,6 +98,7 @@ const SubsectionList = ({
         }
       }}
       onFocus={(event: React.FocusEvent<HTMLElement>) => {
+        setHovered(true)
         if (!empty && !isNavItemActionTarget(event)) {
           prefetchArchive(sectionPath)
           if (subSections.length === 1) {
@@ -106,6 +107,9 @@ const SubsectionList = ({
         }
       }}
       onBlur={(event: React.FocusEvent<HTMLElement>) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setHovered(false)
+        }
         if (!empty && !isNavItemActionTarget(event)) {
           cancelArchivePrefetch(sectionPath)
           if (subSections.length === 1) {
@@ -138,6 +142,8 @@ const SubsectionList = ({
                   handleAdd(event, newSectionPath)
                 }
                 data-testid={`${sectionPath}-add-subsection-button`}
+                aria-label={`Add ${label} subsection`}
+                tabIndex={0}
               >
                 <AddCircleIcon />
               </IconButton>
@@ -225,6 +231,11 @@ const SubsectionList = ({
                                 )
                               }
                               data-testid={`${sectionPath}-${currentPage * pageSize + index}-remove-subsection-button`}
+                              aria-label={`Remove ${
+                                getSubSectionLabel(subSection, itemSectionDef) ||
+                                `${label} ${currentPage * pageSize + index}`
+                              } subsection`}
+                              tabIndex={0}
                             >
                               <RemoveIcon />
                             </IconButton>

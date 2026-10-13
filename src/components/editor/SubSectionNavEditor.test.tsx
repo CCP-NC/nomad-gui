@@ -435,4 +435,43 @@ describe('SubSectionNavEditor', async () => {
       to: '/projects/projectId/entries/entryId/archive/test_subsection/0',
     })
   })
+
+  it('allows keyboard activation for remove button with accessible name', async () => {
+    const archive = mockData()
+    await renderWithRouter(<Layout layout={layout} />)
+    const removeButton = screen.getByRole('button', {
+      name: 'Remove Test subsection subsection',
+    })
+    expect(removeButton).toHaveAttribute('tabindex', '0')
+    removeButton.focus()
+    await act(async () => {
+      await userEvent.keyboard('{Enter}')
+    })
+    expect(archive.changeStack.length).toBe(1)
+    expect(archive.changeStack[0]).toMatchObject({
+      action: 'remove',
+      path: 'test_subsection',
+    })
+  })
+
+  it('allows keyboard activation for add button with accessible name', async () => {
+    const archive = mockData({
+      empty: true,
+      definitionsExtra: {test_subsection: {test_quantity: 'test_value'}},
+    })
+    await renderWithRouter(<Layout layout={layout} />)
+    const addButton = screen.getByRole('button', {
+      name: 'Add Test subsection subsection',
+    })
+    expect(addButton).toHaveAttribute('tabindex', '0')
+    addButton.focus()
+    await act(async () => {
+      await userEvent.keyboard('{Enter}')
+    })
+    expect(archive.changeStack.length).toBe(1)
+    expect(archive.changeStack[0]).toMatchObject({
+      action: 'upsert',
+      path: 'test_subsection',
+    })
+  })
 })

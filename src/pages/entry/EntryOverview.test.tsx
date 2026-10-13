@@ -1,5 +1,6 @@
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
 import {fireEvent, render, screen, waitFor} from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type {ReactNode} from 'react'
 import {afterEach, describe, expect, it, vi} from 'vitest'
 
@@ -188,5 +189,50 @@ describe('EntryOverview', () => {
     expect(
       allArchives.get('entryId')?.hasRequestBeenMade(resolvedArchiveRequest),
     ).toBe(true)
+  })
+
+  it('renders "Skip to entry content" link that focuses #entry-content', async () => {
+    vi.spyOn(useEntryModule, 'default').mockReturnValue({
+      index: {
+        entry_id: 'entryId',
+        upload_id: 'uploadId',
+        mainfile: 'mainfile.json',
+        parser_name: 'parsers/archive',
+      } as never,
+      layout: {
+        id: 'default',
+        overview: {
+          children: [{m_def: 'some_def'}],
+        },
+      } as never,
+      defaultLayoutId: 'default',
+      defaultArchiveRequest: {},
+      matchingLayouts: [],
+      setLayout: vi.fn(),
+      preview: false,
+    })
+
+    const user = userEvent.setup()
+    const queryClient = new QueryClient({
+      defaultOptions: {queries: {retry: false}},
+    })
+    render(
+      <QueryClientProvider client={queryClient}>
+        <EntryOverview />
+      </QueryClientProvider>,
+    )
+
+    const skipLink = screen.getByRole('link', {name: 'Skip to entry content'})
+    expect(
+      screen.getAllByRole('link', {name: 'Skip to entry content'}),
+    ).toHaveLength(1)
+    expect(skipLink).toHaveAttribute('href', '#entry-content')
+
+    const entryContent = document.getElementById('entry-content')
+    expect(entryContent).toBeInTheDocument()
+    expect(entryContent).not.toHaveFocus()
+
+    await user.click(skipLink)
+    expect(entryContent).toHaveFocus()
   })
 })

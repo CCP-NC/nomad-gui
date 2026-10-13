@@ -1,10 +1,12 @@
-import {fireEvent, render, screen, waitFor} from '@testing-library/react'
+import {act, fireEvent, render, screen, waitFor} from '@testing-library/react'
+import {Provider, createStore} from 'jotai'
 import {describe, expect, it, vi} from 'vitest'
 
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {Property, Section} from '../../utils/metainfo'
-import {Item} from '../layout/Layout'
 import {ArchiveProperty, useArchiveProperty} from '../archive/useArchive'
+import {pendingSectionCreationFocusAtom} from '../editor/sectionCreationFocus'
+import {Item} from '../layout/Layout'
 import {SchemaDrawerProvider} from './SchemaDrawerContext'
 import SubSectionValue, {SectionProps} from './SubSectionValue'
 import {addDefinitions} from './archive.helper'
@@ -469,7 +471,10 @@ describe('SubSectionValue', () => {
       mockArchiveProperty(dataWithDefs)
       return render(
         <SchemaDrawerProvider>
-          <Item layout={{type: 'sub_section', title: 'Data'} as never} loading={false}>
+          <Item
+            layout={{type: 'sub_section', title: 'Data'} as never}
+            loading={false}
+          >
             <SubSectionValue
               definition={dataWithDefs.m_def as Section}
               value={dataWithDefs}
@@ -506,6 +511,121 @@ describe('SubSectionValue', () => {
       expect(
         screen.queryByRole('button', {name: 'View section schema'}),
       ).not.toBeInTheDocument()
+    })
+  })
+
+  describe('Auto-focus behavior', () => {
+    it('waits for the first editable field in a later quantity batch before focusing a schema action', async () => {
+      const dataWithDefs = addDefinitions(
+        Object.fromEntries(
+          Array.from({length: 9}, (_, index) => [
+            `value${index}`,
+            `val${index}`,
+          ]),
+        ),
+      )
+      const definition = dataWithDefs.m_def as Section
+      definition.all_properties.value8.m_annotations = {
+        eln: [{component: 'StringEditQuantity'}],
+      }
+      mockArchiveProperty(dataWithDefs)
+      const store = createStore()
+      store.set(pendingSectionCreationFocusAtom, 'test_path')
+
+      render(
+        <Provider store={store}>
+          <SchemaDrawerProvider>
+            <SubSectionValue
+              definition={definition}
+              value={dataWithDefs}
+              path='test_path'
+              editable
+              writable
+            />
+          </SchemaDrawerProvider>
+        </Provider>,
+      )
+
+      const field = await screen.findByDisplayValue('val8')
+      await waitFor(() => expect(field).toHaveFocus())
+      expect(store.get(pendingSectionCreationFocusAtom)).toBeNull()
+    })
+
+    it('auto-focuses the first editable field when pendingAutoFocus matches section path', async () => {
+      const data = {value1: 'val1'}
+      const dataWithDefs = addDefinitions(data)
+      const def = dataWithDefs.m_def as Section
+      def.all_properties.value1.m_annotations = {
+        eln: [{component: 'StringEditQuantity'}],
+      }
+      mockArchiveProperty(dataWithDefs)
+
+      const store = createStore()
+      store.set(pendingSectionCreationFocusAtom, 'test_path')
+
+      render(
+        <Provider store={store}>
+          <SubSectionValue
+            definition={def}
+            value={dataWithDefs}
+            path='test_path'
+            editable={true}
+            writable={true}
+          />
+        </Provider>,
+      )
+
+      await waitFor(() => {
+        const input = screen.getByDisplayValue('val1')
+        expect(document.activeElement).toBe(input)
+      })
+
+      expect(store.get(pendingSectionCreationFocusAtom)).toBeNull()
+    })
+
+    it('clears the pending auto-focus intent when a section unmounts before becoming writable', () => {
+      const dataWithDefs = addDefinitions({value1: 'val1'})
+      mockArchiveProperty(dataWithDefs)
+
+      const store = createStore()
+      store.set(pendingSectionCreationFocusAtom, 'test_path')
+      const view = render(
+        <Provider store={store}>
+          <SubSectionValue
+            definition={dataWithDefs.m_def as Section}
+            value={dataWithDefs}
+            path='test_path'
+            editable={true}
+            writable={false}
+          />
+        </Provider>,
+      )
+
+      view.unmount()
+      expect(store.get(pendingSectionCreationFocusAtom)).toBeNull()
+    })
+
+    it('preserves another section auto-focus intent when this section unmounts', () => {
+      const dataWithDefs = addDefinitions({value1: 'val1'})
+      mockArchiveProperty(dataWithDefs)
+
+      const store = createStore()
+      store.set(pendingSectionCreationFocusAtom, 'test_path')
+      const view = render(
+        <Provider store={store}>
+          <SubSectionValue
+            definition={dataWithDefs.m_def as Section}
+            value={dataWithDefs}
+            path='test_path'
+            editable={true}
+            writable={false}
+          />
+        </Provider>,
+      )
+
+      act(() => store.set(pendingSectionCreationFocusAtom, 'another_path'))
+      view.unmount()
+      expect(store.get(pendingSectionCreationFocusAtom)).toBe('another_path')
     })
   })
 })

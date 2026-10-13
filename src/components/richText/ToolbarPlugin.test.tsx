@@ -72,6 +72,8 @@ describe('Toolbar', () => {
     expect(screen.queryByLabelText('Background Color')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Format Link')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Format Code')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Insert Image')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Insert Equation')).not.toBeInTheDocument()
 
     expect(screen.getByLabelText('Insert')).toBeInTheDocument()
   })
@@ -114,6 +116,8 @@ describe('Toolbar', () => {
     expect(screen.queryByLabelText('Background Color')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Format Link')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Format Code')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Insert Image')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Insert Equation')).not.toBeInTheDocument()
 
     expect(screen.getByLabelText('Insert')).toBeInTheDocument()
   })
@@ -154,6 +158,8 @@ describe('Toolbar', () => {
     expect(screen.getByLabelText('Background Color')).toBeInTheDocument()
     expect(screen.getByLabelText('Format Link')).toBeInTheDocument()
     expect(screen.getByLabelText('Format Code')).toBeInTheDocument()
+    expect(screen.getByLabelText('Insert Image')).toBeInTheDocument()
+    expect(screen.getByLabelText('Insert Equation')).toBeInTheDocument()
 
     expect(screen.getByLabelText('Insert')).toBeInTheDocument()
   })

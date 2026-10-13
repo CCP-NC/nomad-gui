@@ -52,6 +52,7 @@ export default function ToolbarPanel({
               }}
               startIcon={icon}
               endIcon={<KeyboardArrowDownIcon />}
+              aria-label={tooltip}
             />
           </Tooltip>
           <Popover

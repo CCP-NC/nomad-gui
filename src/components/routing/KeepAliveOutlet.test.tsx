@@ -1,16 +1,16 @@
 import {
   Outlet,
-  RouterProvider,
   createMemoryHistory,
   createRootRoute,
   createRoute,
   createRouter,
 } from '@tanstack/react-router'
-import {act, render, screen} from '@testing-library/react'
+import {act, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {useState} from 'react'
 import {describe, expect, it, vi} from 'vitest'
 
+import {renderRouterProvider} from '../../utils/test.helper'
 import KeepAliveOutlet from './KeepAliveOutlet'
 
 // jsdom does not implement scrolling; the router's scroll restoration calls
@@ -108,10 +108,7 @@ async function navigate(
 
 async function renderRouter(initialPath: string) {
   const router = createTestRouter(initialPath)
-  render(<RouterProvider router={router} />)
-  // The router waits for React to commit the new matches before load/navigate
-  // resolve, which an awaited act() would defer until it returns: deadlock.
-  await router.load()
+  await renderRouterProvider(router)
   return router
 }
 

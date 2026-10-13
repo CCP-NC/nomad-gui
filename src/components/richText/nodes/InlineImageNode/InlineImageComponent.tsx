@@ -380,6 +380,7 @@ export default function InlineImageComponent({
               size={'small'}
               ref={buttonRef}
               onClick={() => setOpenEditDialog(true)}
+              aria-label='Edit image'
             >
               <EditIcon />
             </IconButton>

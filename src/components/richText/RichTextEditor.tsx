@@ -28,6 +28,7 @@ import {
   COMMAND_PRIORITY_LOW,
   EditorState,
   FOCUS_COMMAND,
+  KEY_ESCAPE_COMMAND,
   LexicalEditor,
 } from 'lexical'
 import {useCallback, useEffect, useRef, useState} from 'react'
@@ -103,6 +104,7 @@ function Editor({
   const [editor] = useLexicalComposerContext()
   const [showDev, setShowDev] = useState(false)
   const [focus, setFocus] = useState(false)
+  const exitRef = useRef<HTMLSpanElement | null>(null)
   const hasInitializedValueRef = useRef(false)
   const [floatingAnchorElem, setFloatingAnchorElem] =
     useState<HTMLDivElement | null>(null)
@@ -126,6 +128,20 @@ function Editor({
         FOCUS_COMMAND,
         () => {
           setFocus(true)
+          return false
+        },
+        COMMAND_PRIORITY_LOW,
+      ),
+      editor.registerCommand(
+        KEY_ESCAPE_COMMAND,
+        (event) => {
+          const rootElement = editor.getRootElement()
+          if (rootElement) {
+            event?.preventDefault?.()
+            rootElement.blur()
+            exitRef.current?.focus()
+            return true
+          }
           return false
         },
         COMMAND_PRIORITY_LOW,
@@ -180,9 +196,11 @@ function Editor({
 
   return (
     <Box
+      data-testid='rich-text-editor-container'
       sx={(theme: Theme) => ({
         display: 'flex',
         flexDirection: 'column',
+        outline: 'none',
         backgroundColor: editable
           ? theme?.vars?.palette?.FilledInput?.bg
           : 'unset',
@@ -208,6 +226,7 @@ function Editor({
                 onClick={handleClickDev}
                 size='small'
                 color={showDev ? 'primary' : 'default'}
+                aria-label='Developer tools'
               >
                 <DevIcon />
               </IconButton>
@@ -287,6 +306,7 @@ function Editor({
           <TreeViewPlugin />
         </Box>
       )}
+      <span ref={exitRef} tabIndex={-1} data-testid='rich-text-exit' />
     </Box>
   )
 }

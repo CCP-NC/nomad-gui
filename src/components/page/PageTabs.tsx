@@ -34,6 +34,9 @@ export function PageTab({
       to={href}
       sx={{minHeight: 48, py: 1}}
       {...tabProps}
+      // These tabs navigate to separate routes. Each destination should be
+      // reachable with Tab as well as MUI's arrow-key tab navigation.
+      tabIndex={0}
     />
   )
 }

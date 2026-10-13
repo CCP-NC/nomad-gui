@@ -76,6 +76,10 @@ const NavItemButton = styled(ButtonBase, {
     '&:hover': {
       backgroundColor: theme.palette.action.selected,
     },
+    '&.Mui-focusVisible, &:focus-visible': {
+      outline: `2px solid ${theme.palette.primary.main}`,
+      outlineOffset: '-2px',
+    },
     ...(highlighted && {
       '&::before': {
         display: 'block',
@@ -303,7 +307,8 @@ export default function NavItem(props: NavItemProps & SxProps) {
                     pointerEvents: 'auto',
                   })}
                 >
-                  {((expandable && onToggle) || alignWithExpandIcons) && (
+                  {((expandable && onToggle && variant !== 'wide') ||
+                    alignWithExpandIcons) && (
                     <NavItemToggleButton
                       data-testid='toggle'
                       className={classes.toggleButton}
@@ -321,6 +326,21 @@ export default function NavItem(props: NavItemProps & SxProps) {
               )}
             </NavItemButton>
             <NavItemActions className={classes.actions} data-nav-item-actions>
+              {expandable && onToggle && variant === 'wide' && (
+                <NavItemToggleButton
+                  data-testid='toggle'
+                  className={classes.toggleButton}
+                  ownerState={props}
+                  size='small'
+                  disabled={buttonBaseProps.disabled}
+                  tabIndex={0}
+                  aria-label={`${expanded ? 'Collapse' : 'Expand'} ${label}`}
+                  aria-expanded={expanded}
+                  onClick={handleExpandClick}
+                >
+                  <ExpandMoreIcon />
+                </NavItemToggleButton>
+              )}
               {actions}
             </NavItemActions>
           </Box>

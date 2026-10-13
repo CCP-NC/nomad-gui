@@ -1,4 +1,12 @@
-import {Box, Chip, Link, Menu, MenuItem, useMediaQuery, useTheme} from '@mui/material'
+import {
+  Box,
+  Chip,
+  Link,
+  Menu,
+  MenuItem,
+  useMediaQuery,
+  useTheme,
+} from '@mui/material'
 import {
   Link as RouterLink,
   useNavigate,
@@ -331,10 +339,7 @@ export default function Breadcrumbs() {
                   />
                 </Box>
               ) : (
-                <Box
-                  component='li'
-                  sx={slot.isLast ? LAST_CRUMB_SX : CRUMB_SX}
-                >
+                <Box component='li' sx={slot.isLast ? LAST_CRUMB_SX : CRUMB_SX}>
                   {slot.isLast ? (
                     <b aria-current='page'>{slot.item.label}</b>
                   ) : (
@@ -342,6 +347,24 @@ export default function Breadcrumbs() {
                       component={RouterLink}
                       to={slot.item.path}
                       underline='hover'
+                      aria-label={slot.item.path === '/' ? 'Home' : undefined}
+                      sx={
+                        slot.item.path === '/'
+                          ? {
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              width: 36,
+                              height: 36,
+                              borderRadius: 1,
+                              '&:focus-visible': {
+                                outline: '2px solid',
+                                outlineColor: 'primary.main',
+                                outlineOffset: '-2px',
+                              },
+                            }
+                          : undefined
+                      }
                     >
                       <b>{slot.item.label}</b>
                     </Link>

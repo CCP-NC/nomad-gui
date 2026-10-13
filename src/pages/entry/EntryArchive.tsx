@@ -41,6 +41,7 @@ import {parseSectionPath} from '../../components/archive/utils'
 import {CardHeader} from '../../components/cards/CardHeader'
 import SubSectionEditor from '../../components/editor/SubSectionEditor'
 import {SubSectionSchemaSwitcher} from '../../components/editor/SubSectionSchemaSwitcher'
+import {useSchemaConfirmationFocus} from '../../components/editor/sectionCreationFocus'
 import {useSubSectionSchema} from '../../components/editor/useSubSectionSchema'
 import JsonViewer from '../../components/fileviewer/JsonViewer'
 import {LayoutItem} from '../../components/layout/Layout'
@@ -124,6 +125,8 @@ function EntryArchiveInner() {
     canEditSchema: editable && writable && !preview,
     archivePath,
   })
+
+  const confirmSchemaRef = useSchemaConfirmationFocus(isBrowsingSubtype)
 
   const layout = useMemo<LayoutItem>(
     () => ({
@@ -253,6 +256,7 @@ function EntryArchiveInner() {
                       <Button
                         color='primary'
                         aria-label='Confirm schema'
+                        ref={confirmSchemaRef}
                         onClick={() => setIsBrowsingSubtype(false)}
                       >
                         <DoneIcon fontSize='small' />
@@ -263,6 +267,8 @@ function EntryArchiveInner() {
                 <Tooltip title='View JSON'>
                   <IconButton
                     size='small'
+                    aria-label='View JSON'
+                    tabIndex={0}
                     onClick={() => setJsonDialogOpen(true)}
                   >
                     <CodeIcon />
@@ -272,6 +278,8 @@ function EntryArchiveInner() {
                   <Tooltip title='View section schema'>
                     <IconButton
                       size='small'
+                      aria-label='View section schema'
+                      tabIndex={0}
                       onClick={() =>
                         schemaDrawer.openSchemaDrawer(runtimeDefinition)
                       }

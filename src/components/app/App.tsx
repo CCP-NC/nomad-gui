@@ -11,6 +11,7 @@ import MainMenu from '../../components/app/MainMenu'
 import useAuth from '../../hooks/useAuth'
 import DevToolsJsonViewer from '../devTools/DevToolsJsonViewer'
 import useDevTools from '../devTools/useDevTools'
+import {SkipLink, SkipLinks} from '../navigation/SkipLink'
 import KeepAliveOutlet from '../routing/KeepAliveOutlet'
 import AppBar from './AppBar'
 import {LoadingIndicator} from './LoadingIndicator'
@@ -25,7 +26,6 @@ export default function App() {
   const devTools = useDevTools()
   const theme = useTheme()
   const isSmallScreen = useMediaQuery(theme.breakpoints.down('lg'))
-
   useEffect(() => {
     devTools.registerTool('auth', <AuthDevTool />)
     return () => devTools.unregisterTool('auth')
@@ -42,8 +42,10 @@ export default function App() {
       {createPortal(<HeadContent />, document.head)}
       <CssBaseline />
       <LoadingIndicator />
+      <SkipLinks>
+        <SkipLink targetId='main-content'>Skip to main content</SkipLink>
+      </SkipLinks>
       <Box
-        component='main'
         sx={{height: '100%', display: 'flex', flexDirection: 'row'}}
         className={`${theme.palette.mode}-mode`}
       >
@@ -70,7 +72,21 @@ export default function App() {
           {/* `minHeight: 0` stops a full-height route from growing past the
           column and pushing the app bar off screen; the flexed height stays
           definite, so `height: 100%` inside a page still resolves. */}
-          <Box sx={{flexGrow: 1, minHeight: 0}}>
+          <Box
+            id='main-content'
+            component='main'
+            tabIndex={-1}
+            className={`${theme.palette.mode}-mode`}
+            sx={{
+              flexGrow: 1,
+              minHeight: 0,
+              '&:focus': {
+                outline: '3px solid',
+                outlineColor: 'primary.main',
+                outlineOffset: '-3px',
+              },
+            }}
+          >
             <KeepAliveOutlet />
           </Box>
         </Box>

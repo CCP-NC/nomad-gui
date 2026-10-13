@@ -285,6 +285,7 @@ function TextFormatFloatingToolbar({
                 }}
                 color={isSubscript ? 'primary' : 'default'}
                 size='small'
+                aria-label='Format Subscript'
               >
                 <SubscriptIcon />
               </IconButton>
@@ -294,10 +295,15 @@ function TextFormatFloatingToolbar({
                 }}
                 color={isSuperscript ? 'primary' : 'default'}
                 size='small'
+                aria-label='Format Superscript'
               >
                 <SuperscriptIcon />
               </IconButton>
-              <IconButton onClick={handleClearFormat} size='small'>
+              <IconButton
+                onClick={handleClearFormat}
+                size='small'
+                aria-label='Clear Format'
+              >
                 <FormatClearIcon />
               </IconButton>
             </>

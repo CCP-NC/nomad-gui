@@ -29,6 +29,7 @@ import {calculateRequestFromLayout} from '../../components/editor/utils'
 import {LayoutItem} from '../../components/layout/Layout'
 import ErrorBoundary from '../../components/misc/ErrorBoundary'
 import {FileIcon, GoToIcon} from '../../components/misc/icons'
+import SkipLink from '../../components/navigation/SkipLink'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
 import {isServerLayoutModeEnabled} from '../../hooks/useLayout'
@@ -277,6 +278,7 @@ export default function EntryOverview() {
   return (
     <SchemaDrawerProvider>
       <PageContent>
+        <SkipLink targetId='entry-content'>Skip to entry content</SkipLink>
         <Box
           sx={{
             alignItems: 'flex-start',
@@ -349,7 +351,9 @@ export default function EntryOverview() {
                 ),
               }}
             />
-            {pageContent}
+            <Box id='entry-content' tabIndex={-1} sx={{outline: 'none'}}>
+              {pageContent}
+            </Box>
           </Box>
           <EntryDetailsPanel entry={index} />
         </Box>

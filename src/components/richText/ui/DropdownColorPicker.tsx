@@ -37,6 +37,7 @@ function DropdownColorPicker({
               setAnchorEl(event.currentTarget)
             }
             style={{color: color || undefined}}
+            aria-label={title}
           >
             {children}
           </IconButton>

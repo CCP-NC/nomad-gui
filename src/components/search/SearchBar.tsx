@@ -172,12 +172,14 @@ function removeActiveValue(current: unknown, value: unknown): unknown {
   return undefined
 }
 
-export type SearchBarProps = SxProps
+export type SearchBarProps = SxProps & {
+  'aria-label'?: string
+}
 
 /**
  * This component shows a search bar with autocomplete functionality.
  */
-const SearchBar = React.memo<SearchBarProps>(({sx}) => {
+const SearchBar = React.memo<SearchBarProps>(({sx, 'aria-label': ariaLabel = 'Search entries'}) => {
   const {
     useUpdateFilter,
     useParseQuery,
@@ -518,6 +520,9 @@ const SearchBar = React.memo<SearchBarProps>(({sx}) => {
             error: !!error,
             InputLabelProps: {shrink: true},
             size: 'medium',
+            inputProps: {
+              'aria-label': ariaLabel,
+            },
           }}
           InputProps={{
             startAdornment: <SearchIcon color='action' sx={{mx: 1}} />,
