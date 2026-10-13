@@ -7,7 +7,8 @@ import {
   useMediaQuery,
 } from '@mui/material'
 import {Theme, styled, useTheme} from '@mui/material/styles'
-import {useState} from 'react'
+import {useRouter} from '@tanstack/react-router'
+import {useEffect, useState} from 'react'
 
 import useAuth from '../../hooks/useAuth'
 import {MenuIcon} from '../misc/icons'
@@ -60,6 +61,14 @@ export default function AppBar() {
 
   const handleOpenNavigation = () => setNavigationOpen(true)
   const handleCloseNavigation = () => setNavigationOpen(false)
+
+  // Close the drawer whenever the router navigates, e.g. when a menu item is
+  // activated. This also fires for links to the current location.
+  const router = useRouter()
+  useEffect(
+    () => router.subscribe('onBeforeNavigate', () => setNavigationOpen(false)),
+    [router],
+  )
 
   return (
     <Box

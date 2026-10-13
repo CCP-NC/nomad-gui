@@ -82,7 +82,7 @@ describe('AppBar', () => {
     expect(screen.queryByTestId('navigation-button')).not.toBeInTheDocument()
   })
 
-  it('should open the main menu in a drawer on small screens', async () => {
+  it('should open the main menu in a drawer on small screens and close it after navigation', async () => {
     window.matchMedia = createMatchMedia(800)
     await renderWithRouter(<AppBar />)
 
@@ -93,9 +93,15 @@ describe('AppBar', () => {
 
     act(() => fireEvent.click(screen.getByTestId('navigation-button')))
 
+    const menu = screen.getByRole('navigation', {name: 'main menu'})
+    act(() =>
+      fireEvent.click(within(menu).getByRole('link', {name: 'Projects'})),
+    )
+
+    // Closing has no exit transition, so the drawer is removed immediately.
     expect(
-      screen.getByRole('navigation', {name: 'main menu'}),
-    ).toBeInTheDocument()
+      screen.queryByRole('navigation', {name: 'main menu'}),
+    ).not.toBeInTheDocument()
   })
 
   it('should render on routes that have no page layout', async () => {
