@@ -20,13 +20,12 @@ import clsx from 'clsx'
 import {format} from 'date-fns'
 import {isArray, isNil} from 'lodash-es'
 import PropTypes from 'prop-types'
-import React, {useState, useCallback, useMemo} from 'react'
-import {useResizeDetector} from 'react-resize-detector'
+import React, {useMemo} from 'react'
 
 import {DType, formatNumber} from '../../utils'
 import PlotLabel from './PlotLabel'
 import PlotTick from './PlotTick'
-import {getScaler, getTicks} from './common'
+import {getScaler, getTicks, useElementSize} from './common'
 
 /**
  * Represents a plot axis. Can be oriented to fit different sides of a plot
@@ -95,13 +94,7 @@ const PlotAxis = React.memo(
     'data-testid': testID,
   }) => {
     const styles = usePlotAxisStyles(classes)
-    const [size, setSize] = useState({})
-    const onResize = useCallback((payload) => {
-      if (payload.height && payload.width) {
-        setSize({width: payload.width, height: payload.height})
-      }
-    }, [])
-    const {ref} = useResizeDetector({onResize})
+    const [ref, size] = useElementSize()
     const orientation = {
       left: 'vertical',
       bottom: 'horizontal',

@@ -31,8 +31,7 @@ import InputUnavailable from '../search/input/InputUnavailable'
 import {Quantity} from '../units/Quantity'
 import Placeholder from '../visualization/Placeholder'
 import PlotAxis from './PlotAxis'
-import { useResizeDetector } from 'react-resize-detector'
-import {getScaler} from './common'
+import {getScaler, useElementSize} from './common'
 
 /**
  * An interactive histogram for numeric values.
@@ -53,6 +52,14 @@ const useStyles = makeStyles((theme) => ({
   },
   overflow: {
     flex: '1 1 auto',
+    position: 'relative',
+  },
+  placeholder: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
   },
   grid: {
     width: '100%',
@@ -217,13 +224,7 @@ const PlotHistogram = React.memo(
       y: 0,
     })
 
-    const [size, setSize] = useState({})
-    const onResize = useCallback((payload) => {
-      if (payload.height && payload.width) {
-        setSize({width: payload.width, height: payload.height})
-      }
-    }, [])
-    const {ref} = useResizeDetector({onResize})
+    const [ref, size] = useElementSize()
 
     // Determine the final maximum of x-axis. If the values are discrete, the
     // maximum x value needs to be increased.
@@ -373,6 +374,7 @@ const PlotHistogram = React.memo(
             width='100%'
             height='100%'
             viewBox={`0 0 ${size.width || 0} ${size.height || 0}`}
+            preserveAspectRatio='none'
             shapeRendering='optimizeSpeed'
             textRendering='optimizeSpeed'
           >
@@ -652,16 +654,23 @@ const PlotHistogram = React.memo(
     }, [dtypeY, maxY, minY, yAxis.scale, styles.yaxis])
 
     // Determine the final component to show.
+    const dataReady = !isNil(finalBins) && !isNil(xAxis.min) && !isNil(maxX)
     let histComp
     if (bins?.length === 0) {
       histComp = <InputUnavailable />
-    } else if (isNil(bins)) {
+    } else if (!dataReady) {
+      // The placeholder is absolutely positioned so that its size does not
+      // depend on the parent having a definite height.
       histComp = (
-        <Placeholder
-          variant='rect'
-          data-testid={`${testID}-placeholder`}
-          margin={0}
-        />
+        <div className={styles.overflow}>
+          <div className={styles.placeholder}>
+            <Placeholder
+              variant='rect'
+              data-testid={`${testID}-placeholder`}
+              margin={0}
+            />
+          </div>
+        </div>
       )
     } else {
       histComp = (

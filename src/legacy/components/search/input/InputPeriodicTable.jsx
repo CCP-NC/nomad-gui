@@ -199,14 +199,6 @@ const usePeriodicTableStyles = makeStyles((theme) => ({
     height: '100%',
     position: 'relative',
   },
-  rootAspect: {
-    width: '100%',
-    position: 'relative',
-    // height is set inline from the observed width — see component below.
-    // We can't rely on CSS `aspect-ratio` or padding-top percentages here
-    // because in flex/grid parents those resolve to 0 during the parent's
-    // intrinsic sizing pass, leaving the Grid item too short.
-  },
   container: {
     position: 'absolute',
     top: theme.spacing(-1.5),
@@ -228,13 +220,21 @@ export const PeriodicTable = React.memo(
     scale,
     showStatistics,
     showExclusive,
-    aspectRatio,
     className,
     'data-testid': testID = 'periodictable',
   }) => {
     const styles = usePeriodicTableStyles()
     const {height: heightRef, width, ref} = useResizeDetector()
     const [validSize, setValidSize] = useState({})
+
+    // Read the initial size synchronously before the first paint so that the
+    // elements are drawn without waiting for the resize observer.
+    useLayoutEffect(() => {
+      const {clientWidth, clientHeight} = ref.current || {}
+      if (clientWidth && clientHeight) {
+        setValidSize({width: clientWidth, height: clientHeight})
+      }
+    }, [ref])
 
     // The latest valid size is stored and used, since upon the changing route,
     // the size of the component goes to zero causing unwanted flickering.
@@ -263,12 +263,7 @@ export const PeriodicTable = React.memo(
     return (
       <div
         ref={ref}
-        className={clsx(aspectRatio ? styles.rootAspect : styles.root, className)}
-        style={
-          aspectRatio
-            ? {height: width ? width / aspectRatio : 0}
-            : undefined
-        }
+        className={clsx(styles.root, className)}
         data-testid={testID}
       >
         <svg
@@ -323,7 +318,6 @@ PeriodicTable.propTypes = {
   showStatistics: PropTypes.bool,
   showExclusive: PropTypes.bool,
   height: PropTypes.string,
-  aspectRatio: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
   className: PropTypes.string,
   'data-testid': PropTypes.string,
 }
@@ -362,6 +356,24 @@ const InputPeriodicTable = React.memo(
     const isStatisticsEnabled = useIsStatisticsEnabled()
     showStatistics = isStatisticsEnabled && showStatistics
     const [filter, setFilter] = useFilterState(searchQuantity)
+
+    // When an aspect ratio is given, the height is set inline from the
+    // container width. We can't rely on CSS `aspect-ratio` or padding-top
+    // percentages here because in flex/grid parents those resolve to 0 during
+    // the parent's intrinsic sizing pass, leaving the Grid item too short. The
+    // width is read synchronously before the first paint so that the space is
+    // reserved immediately, and the resize observer handles later changes.
+    const {width: observedWidth, ref: aspectRef} = useResizeDetector({
+      handleHeight: false,
+    })
+    const [initialWidth, setInitialWidth] = useState()
+    useLayoutEffect(() => {
+      if (aspectRatio && aspectRef.current) {
+        setInitialWidth(aspectRef.current.clientWidth)
+      }
+    }, [aspectRatio, aspectRef])
+    const aspectWidth = observedWidth || initialWidth
+    const aspectHeight = aspectWidth ? aspectWidth / aspectRatio : 0
 
     // Determine the description and title
     const descFinal = description || searchQuantityDefinition?.description || ''
@@ -427,7 +439,6 @@ const InputPeriodicTable = React.memo(
           showStatistics={showStatistics}
           aggId={aggId}
           height={height}
-          aspectRatio={aspectRatio}
           showExclusive={searchQuantity == 'results.material.elements'}
         />
       )
@@ -457,7 +468,16 @@ const InputPeriodicTable = React.memo(
         ) : (
           <Box marginTop={1.5} />
         )}
-        {component}
+        {aspectRatio ? (
+          <Box
+            ref={aspectRef}
+            sx={{position: 'relative', width: '100%', height: aspectHeight}}
+          >
+            {component}
+          </Box>
+        ) : (
+          component
+        )}
       </Box>
     )
   },

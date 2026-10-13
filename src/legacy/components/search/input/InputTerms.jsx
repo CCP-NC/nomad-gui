@@ -102,7 +102,6 @@ const InputTerms = React.memo(
     } = useSearchQuantityDefinition(searchQuantity)
     const isStatisticsEnabled = useIsStatisticsEnabled()
     const styles = useStyles({classes: classes, theme: theme})
-    const [visibleOptions, setVisibleOptions] = useState()
     const effectiveScale =
       scale || searchQuantityDefinition?.scale || 'linear'
     showStatistics = isStatisticsEnabled && showStatistics
@@ -175,8 +174,9 @@ const InputTerms = React.memo(
     }, [fixedOptions, agg, requestedAggSize])
 
     // Modify the checkboxes according to changing filters, changing aggregation
-    // results or change in the available options.
-    useEffect(() => {
+    // results or change in the available options. This is derived during render
+    // so that the options are always in sync with the aggregation data.
+    const visibleOptions = useMemo(() => {
       let options = Object.entries(finalOptions).reduce((opt, [key, value]) => {
         const selected = filter?.has(key) || false
         opt[key] = {
@@ -209,7 +209,7 @@ const InputTerms = React.memo(
         }
       }
 
-      setVisibleOptions(options)
+      return options
     }, [
       agg?.data,
       filter,
@@ -245,12 +245,11 @@ const InputTerms = React.memo(
     // Handle changes in the selected values
     const handleChange = useCallback(
       (event, key, selected) => {
-        const newOptions = {...visibleOptions}
-        newOptions[key].checked = selected
-        const checked = Object.entries(newOptions)
-          .filter(([key, value]) => value.checked)
-          .map(([key, value]) => key)
-        setFilter(new Set(checked), {queryMode: {and: 'all', or: 'any'}[queryMode]})
+        const checked = new Set()
+        for (const [k, value] of Object.entries(visibleOptions)) {
+          if (k === key ? selected : value.checked) checked.add(k)
+        }
+        setFilter(checked, {queryMode: {and: 'all', or: 'any'}[queryMode]})
       },
       [setFilter, visibleOptions, queryMode],
     )

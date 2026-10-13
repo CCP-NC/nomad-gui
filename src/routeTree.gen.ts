@@ -9,66 +9,61 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as SelectGuiRouteImport } from './routes/select-gui'
-import { Route as NorthRouteImport } from './routes/north'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as SettingsIndexRouteImport } from './routes/settings/index'
-import { Route as SchemasIndexRouteImport } from './routes/schemas/index'
-import { Route as ProjectsIndexRouteImport } from './routes/projects/index'
-import { Route as GroupsIndexRouteImport } from './routes/groups/index'
-import { Route as DashboardsIndexRouteImport } from './routes/dashboards/index'
-import { Route as AppsIndexRouteImport } from './routes/apps/index'
-import { Route as ApisIndexRouteImport } from './routes/apis/index'
+import { Route as NorthRouteImport } from './routes/north'
+import { Route as SelectGuiRouteImport } from './routes/select-gui'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ActionsIndexRouteImport } from './routes/actions/index'
-import { Route as UsersUserIdRouteImport } from './routes/users/$userId'
-import { Route as SettingsTokensRouteImport } from './routes/settings/tokens'
-import { Route as SettingsProfileRouteImport } from './routes/settings/profile'
-import { Route as SettingsAppearanceRouteImport } from './routes/settings/appearance'
-import { Route as SchemasSplatRouteImport } from './routes/schemas/$'
-import { Route as ProjectsProjectIdRouteImport } from './routes/projects/$projectId'
-import { Route as GroupsGroupIdRouteImport } from './routes/groups/$groupId'
-import { Route as DashboardsDashboardIdRouteImport } from './routes/dashboards/$dashboardId'
-import { Route as ApisApiIdRouteImport } from './routes/apis/$apiId'
 import { Route as ActionsInstanceIdRouteImport } from './routes/actions/$instanceId'
-import { Route as ProjectsProjectIdIndexRouteImport } from './routes/projects/$projectId/index'
-import { Route as DatasetsDatasetIdIndexRouteImport } from './routes/datasets/$datasetId/index'
-import { Route as AppsAppPathIndexRouteImport } from './routes/apps/$appPath.index'
+import { Route as ApisIndexRouteImport } from './routes/apis/index'
+import { Route as ApisApiIdRouteImport } from './routes/apis/$apiId'
+import { Route as AppsIndexRouteImport } from './routes/apps/index'
+import { Route as DashboardsIndexRouteImport } from './routes/dashboards/index'
+import { Route as DashboardsDashboardIdRouteImport } from './routes/dashboards/$dashboardId'
+import { Route as GroupsIndexRouteImport } from './routes/groups/index'
+import { Route as GroupsGroupIdRouteImport } from './routes/groups/$groupId'
+import { Route as ProjectsIndexRouteImport } from './routes/projects/index'
+import { Route as ProjectsProjectIdRouteImport } from './routes/projects/$projectId'
+import { Route as SchemasIndexRouteImport } from './routes/schemas/index'
+import { Route as SchemasSplatRouteImport } from './routes/schemas/$'
+import { Route as SettingsIndexRouteImport } from './routes/settings/index'
+import { Route as SettingsAppearanceRouteImport } from './routes/settings/appearance'
+import { Route as SettingsProfileRouteImport } from './routes/settings/profile'
+import { Route as SettingsTokensRouteImport } from './routes/settings/tokens'
+import { Route as UsersUserIdRouteImport } from './routes/users/$userId'
 import { Route as ActionsInstanceIdIndexRouteImport } from './routes/actions/$instanceId/index'
-import { Route as ProjectsProjectIdSettingsRouteImport } from './routes/projects/$projectId/settings'
-import { Route as DatasetsDoiSplatRouteImport } from './routes/datasets/doi.$'
-import { Route as DatasetsDatasetIdEntryIdRouteImport } from './routes/datasets/$datasetId/$entryId'
-import { Route as AppsAppPathEntryIdRouteImport } from './routes/apps/$appPath/$entryId'
-import { Route as ActionsInstanceIdLogsRouteImport } from './routes/actions/$instanceId/logs'
 import { Route as ActionsInstanceIdConversationRouteImport } from './routes/actions/$instanceId/conversation'
-import { Route as ProjectsProjectIdSettingsIndexRouteImport } from './routes/projects/$projectId/settings/index'
-import { Route as ProjectsProjectIdEntriesIndexRouteImport } from './routes/projects/$projectId/entries.index'
-import { Route as DatasetsDatasetIdEntryIdIndexRouteImport } from './routes/datasets/$datasetId/$entryId/index'
+import { Route as ActionsInstanceIdLogsRouteImport } from './routes/actions/$instanceId/logs'
+import { Route as AppsAppPathIndexRouteImport } from './routes/apps/$appPath.index'
+import { Route as AppsAppPathEntryIdRouteImport } from './routes/apps/$appPath/$entryId'
+import { Route as DatasetsDatasetIdIndexRouteImport } from './routes/datasets/$datasetId/index'
+import { Route as DatasetsDatasetIdEntryIdRouteImport } from './routes/datasets/$datasetId/$entryId'
+import { Route as DatasetsDoiSplatRouteImport } from './routes/datasets/doi.$'
+import { Route as ProjectsProjectIdIndexRouteImport } from './routes/projects/$projectId/index'
+import { Route as ProjectsProjectIdSettingsRouteImport } from './routes/projects/$projectId/settings'
 import { Route as AppsAppPathEntryIdIndexRouteImport } from './routes/apps/$appPath/$entryId/index'
-import { Route as ProjectsProjectIdEntriesEntryIdRouteImport } from './routes/projects/$projectId_/entries/$entryId'
-import { Route as ProjectsProjectIdSettingsVisibilityRouteImport } from './routes/projects/$projectId/settings/visibility'
-import { Route as ProjectsProjectIdSettingsGeneralRouteImport } from './routes/projects/$projectId/settings/general'
-import { Route as ProjectsProjectIdSettingsCollaboratorsRouteImport } from './routes/projects/$projectId/settings/collaborators'
-import { Route as ProjectsProjectIdFilesSplatRouteImport } from './routes/projects/$projectId/files/$'
-import { Route as DatasetsDatasetIdEntryIdLogsRouteImport } from './routes/datasets/$datasetId/$entryId/logs'
-import { Route as DatasetsDatasetIdEntryIdConnectivityRouteImport } from './routes/datasets/$datasetId/$entryId/connectivity'
-import { Route as AppsAppPathEntryIdLogsRouteImport } from './routes/apps/$appPath/$entryId/logs'
 import { Route as AppsAppPathEntryIdConnectivityRouteImport } from './routes/apps/$appPath/$entryId/connectivity'
-import { Route as ProjectsProjectIdEntriesEntryIdIndexRouteImport } from './routes/projects/$projectId_/entries/$entryId/index'
-import { Route as ProjectsProjectIdEntriesEntryIdLogsRouteImport } from './routes/projects/$projectId_/entries/$entryId/logs'
-import { Route as ProjectsProjectIdEntriesEntryIdConnectivityRouteImport } from './routes/projects/$projectId_/entries/$entryId/connectivity'
-import { Route as DatasetsDatasetIdEntryIdArchiveSplatRouteImport } from './routes/datasets/$datasetId/$entryId/archive/$'
+import { Route as AppsAppPathEntryIdLogsRouteImport } from './routes/apps/$appPath/$entryId/logs'
+import { Route as DatasetsDatasetIdEntryIdIndexRouteImport } from './routes/datasets/$datasetId/$entryId/index'
+import { Route as DatasetsDatasetIdEntryIdConnectivityRouteImport } from './routes/datasets/$datasetId/$entryId/connectivity'
+import { Route as DatasetsDatasetIdEntryIdLogsRouteImport } from './routes/datasets/$datasetId/$entryId/logs'
+import { Route as ProjectsProjectIdEntriesIndexRouteImport } from './routes/projects/$projectId/entries.index'
+import { Route as ProjectsProjectIdFilesSplatRouteImport } from './routes/projects/$projectId/files/$'
+import { Route as ProjectsProjectIdSettingsIndexRouteImport } from './routes/projects/$projectId/settings/index'
+import { Route as ProjectsProjectIdSettingsCollaboratorsRouteImport } from './routes/projects/$projectId/settings/collaborators'
+import { Route as ProjectsProjectIdSettingsGeneralRouteImport } from './routes/projects/$projectId/settings/general'
+import { Route as ProjectsProjectIdSettingsVisibilityRouteImport } from './routes/projects/$projectId/settings/visibility'
+import { Route as ProjectsProjectIdEntriesEntryIdRouteImport } from './routes/projects/$projectId_/entries/$entryId'
 import { Route as AppsAppPathEntryIdArchiveSplatRouteImport } from './routes/apps/$appPath/$entryId/archive/$'
+import { Route as DatasetsDatasetIdEntryIdArchiveSplatRouteImport } from './routes/datasets/$datasetId/$entryId/archive/$'
+import { Route as ProjectsProjectIdEntriesEntryIdIndexRouteImport } from './routes/projects/$projectId_/entries/$entryId/index'
+import { Route as ProjectsProjectIdEntriesEntryIdConnectivityRouteImport } from './routes/projects/$projectId_/entries/$entryId/connectivity'
+import { Route as ProjectsProjectIdEntriesEntryIdLogsRouteImport } from './routes/projects/$projectId_/entries/$entryId/logs'
 import { Route as ProjectsProjectIdEntriesEntryIdArchiveSplatRouteImport } from './routes/projects/$projectId_/entries/$entryId/archive.$'
 
-const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SelectGuiRoute = SelectGuiRouteImport.update({
-  id: '/select-gui',
-  path: '/select-gui',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NorthRoute = NorthRouteImport.update({
@@ -76,44 +71,14 @@ const NorthRoute = NorthRouteImport.update({
   path: '/north',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const SelectGuiRoute = SelectGuiRouteImport.update({
+  id: '/select-gui',
+  path: '/select-gui',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SettingsIndexRoute = SettingsIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => SettingsRoute,
-} as any)
-const SchemasIndexRoute = SchemasIndexRouteImport.update({
-  id: '/schemas/',
-  path: '/schemas/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProjectsIndexRoute = ProjectsIndexRouteImport.update({
-  id: '/projects/',
-  path: '/projects/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GroupsIndexRoute = GroupsIndexRouteImport.update({
-  id: '/groups/',
-  path: '/groups/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DashboardsIndexRoute = DashboardsIndexRouteImport.update({
-  id: '/dashboards/',
-  path: '/dashboards/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppsIndexRoute = AppsIndexRouteImport.update({
-  id: '/apps/',
-  path: '/apps/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApisIndexRoute = ApisIndexRouteImport.update({
-  id: '/apis/',
-  path: '/apis/',
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ActionsIndexRoute = ActionsIndexRouteImport.update({
@@ -121,44 +86,14 @@ const ActionsIndexRoute = ActionsIndexRouteImport.update({
   path: '/actions/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const UsersUserIdRoute = UsersUserIdRouteImport.update({
-  id: '/users/$userId',
-  path: '/users/$userId',
+const ActionsInstanceIdRoute = ActionsInstanceIdRouteImport.update({
+  id: '/actions/$instanceId',
+  path: '/actions/$instanceId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SettingsTokensRoute = SettingsTokensRouteImport.update({
-  id: '/tokens',
-  path: '/tokens',
-  getParentRoute: () => SettingsRoute,
-} as any)
-const SettingsProfileRoute = SettingsProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => SettingsRoute,
-} as any)
-const SettingsAppearanceRoute = SettingsAppearanceRouteImport.update({
-  id: '/appearance',
-  path: '/appearance',
-  getParentRoute: () => SettingsRoute,
-} as any)
-const SchemasSplatRoute = SchemasSplatRouteImport.update({
-  id: '/schemas/$',
-  path: '/schemas/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProjectsProjectIdRoute = ProjectsProjectIdRouteImport.update({
-  id: '/projects/$projectId',
-  path: '/projects/$projectId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GroupsGroupIdRoute = GroupsGroupIdRouteImport.update({
-  id: '/groups/$groupId',
-  path: '/groups/$groupId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DashboardsDashboardIdRoute = DashboardsDashboardIdRouteImport.update({
-  id: '/dashboards/$dashboardId',
-  path: '/dashboards/$dashboardId',
+const ApisIndexRoute = ApisIndexRouteImport.update({
+  id: '/apis/',
+  path: '/apis/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApisApiIdRoute = ApisApiIdRouteImport.update({
@@ -166,56 +101,79 @@ const ApisApiIdRoute = ApisApiIdRouteImport.update({
   path: '/apis/$apiId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ActionsInstanceIdRoute = ActionsInstanceIdRouteImport.update({
-  id: '/actions/$instanceId',
-  path: '/actions/$instanceId',
+const AppsIndexRoute = AppsIndexRouteImport.update({
+  id: '/apps/',
+  path: '/apps/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProjectsProjectIdIndexRoute = ProjectsProjectIdIndexRouteImport.update({
+const DashboardsIndexRoute = DashboardsIndexRouteImport.update({
+  id: '/dashboards/',
+  path: '/dashboards/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardsDashboardIdRoute = DashboardsDashboardIdRouteImport.update({
+  id: '/dashboards/$dashboardId',
+  path: '/dashboards/$dashboardId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GroupsIndexRoute = GroupsIndexRouteImport.update({
+  id: '/groups/',
+  path: '/groups/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GroupsGroupIdRoute = GroupsGroupIdRouteImport.update({
+  id: '/groups/$groupId',
+  path: '/groups/$groupId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsIndexRoute = ProjectsIndexRouteImport.update({
+  id: '/projects/',
+  path: '/projects/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsProjectIdRoute = ProjectsProjectIdRouteImport.update({
+  id: '/projects/$projectId',
+  path: '/projects/$projectId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SchemasIndexRoute = SchemasIndexRouteImport.update({
+  id: '/schemas/',
+  path: '/schemas/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SchemasSplatRoute = SchemasSplatRouteImport.update({
+  id: '/schemas/$',
+  path: '/schemas/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsIndexRoute = SettingsIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => ProjectsProjectIdRoute,
+  getParentRoute: () => SettingsRoute,
 } as any)
-const DatasetsDatasetIdIndexRoute = DatasetsDatasetIdIndexRouteImport.update({
-  id: '/datasets/$datasetId/',
-  path: '/datasets/$datasetId/',
-  getParentRoute: () => rootRouteImport,
+const SettingsAppearanceRoute = SettingsAppearanceRouteImport.update({
+  id: '/appearance',
+  path: '/appearance',
+  getParentRoute: () => SettingsRoute,
 } as any)
-const AppsAppPathIndexRoute = AppsAppPathIndexRouteImport.update({
-  id: '/apps/$appPath/',
-  path: '/apps/$appPath/',
+const SettingsProfileRoute = SettingsProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => SettingsRoute,
+} as any)
+const SettingsTokensRoute = SettingsTokensRouteImport.update({
+  id: '/tokens',
+  path: '/tokens',
+  getParentRoute: () => SettingsRoute,
+} as any)
+const UsersUserIdRoute = UsersUserIdRouteImport.update({
+  id: '/users/$userId',
+  path: '/users/$userId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ActionsInstanceIdIndexRoute = ActionsInstanceIdIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => ActionsInstanceIdRoute,
-} as any)
-const ProjectsProjectIdSettingsRoute =
-  ProjectsProjectIdSettingsRouteImport.update({
-    id: '/settings',
-    path: '/settings',
-    getParentRoute: () => ProjectsProjectIdRoute,
-  } as any)
-const DatasetsDoiSplatRoute = DatasetsDoiSplatRouteImport.update({
-  id: '/datasets/doi/$',
-  path: '/datasets/doi/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DatasetsDatasetIdEntryIdRoute =
-  DatasetsDatasetIdEntryIdRouteImport.update({
-    id: '/datasets/$datasetId/$entryId',
-    path: '/datasets/$datasetId/$entryId',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const AppsAppPathEntryIdRoute = AppsAppPathEntryIdRouteImport.update({
-  id: '/apps/$appPath/$entryId',
-  path: '/apps/$appPath/$entryId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ActionsInstanceIdLogsRoute = ActionsInstanceIdLogsRouteImport.update({
-  id: '/logs',
-  path: '/logs',
   getParentRoute: () => ActionsInstanceIdRoute,
 } as any)
 const ActionsInstanceIdConversationRoute =
@@ -224,74 +182,51 @@ const ActionsInstanceIdConversationRoute =
     path: '/conversation',
     getParentRoute: () => ActionsInstanceIdRoute,
   } as any)
-const ProjectsProjectIdSettingsIndexRoute =
-  ProjectsProjectIdSettingsIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => ProjectsProjectIdSettingsRoute,
+const ActionsInstanceIdLogsRoute = ActionsInstanceIdLogsRouteImport.update({
+  id: '/logs',
+  path: '/logs',
+  getParentRoute: () => ActionsInstanceIdRoute,
+} as any)
+const AppsAppPathIndexRoute = AppsAppPathIndexRouteImport.update({
+  id: '/apps/$appPath/',
+  path: '/apps/$appPath/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppsAppPathEntryIdRoute = AppsAppPathEntryIdRouteImport.update({
+  id: '/apps/$appPath/$entryId',
+  path: '/apps/$appPath/$entryId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DatasetsDatasetIdIndexRoute = DatasetsDatasetIdIndexRouteImport.update({
+  id: '/datasets/$datasetId/',
+  path: '/datasets/$datasetId/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DatasetsDatasetIdEntryIdRoute =
+  DatasetsDatasetIdEntryIdRouteImport.update({
+    id: '/datasets/$datasetId/$entryId',
+    path: '/datasets/$datasetId/$entryId',
+    getParentRoute: () => rootRouteImport,
   } as any)
-const ProjectsProjectIdEntriesIndexRoute =
-  ProjectsProjectIdEntriesIndexRouteImport.update({
-    id: '/entries/',
-    path: '/entries/',
+const DatasetsDoiSplatRoute = DatasetsDoiSplatRouteImport.update({
+  id: '/datasets/doi/$',
+  path: '/datasets/doi/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsProjectIdIndexRoute = ProjectsProjectIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ProjectsProjectIdRoute,
+} as any)
+const ProjectsProjectIdSettingsRoute =
+  ProjectsProjectIdSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
     getParentRoute: () => ProjectsProjectIdRoute,
-  } as any)
-const DatasetsDatasetIdEntryIdIndexRoute =
-  DatasetsDatasetIdEntryIdIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => DatasetsDatasetIdEntryIdRoute,
   } as any)
 const AppsAppPathEntryIdIndexRoute = AppsAppPathEntryIdIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AppsAppPathEntryIdRoute,
-} as any)
-const ProjectsProjectIdEntriesEntryIdRoute =
-  ProjectsProjectIdEntriesEntryIdRouteImport.update({
-    id: '/projects/$projectId_/entries/$entryId',
-    path: '/projects/$projectId/entries/$entryId',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ProjectsProjectIdSettingsVisibilityRoute =
-  ProjectsProjectIdSettingsVisibilityRouteImport.update({
-    id: '/visibility',
-    path: '/visibility',
-    getParentRoute: () => ProjectsProjectIdSettingsRoute,
-  } as any)
-const ProjectsProjectIdSettingsGeneralRoute =
-  ProjectsProjectIdSettingsGeneralRouteImport.update({
-    id: '/general',
-    path: '/general',
-    getParentRoute: () => ProjectsProjectIdSettingsRoute,
-  } as any)
-const ProjectsProjectIdSettingsCollaboratorsRoute =
-  ProjectsProjectIdSettingsCollaboratorsRouteImport.update({
-    id: '/collaborators',
-    path: '/collaborators',
-    getParentRoute: () => ProjectsProjectIdSettingsRoute,
-  } as any)
-const ProjectsProjectIdFilesSplatRoute =
-  ProjectsProjectIdFilesSplatRouteImport.update({
-    id: '/files/$',
-    path: '/files/$',
-    getParentRoute: () => ProjectsProjectIdRoute,
-  } as any)
-const DatasetsDatasetIdEntryIdLogsRoute =
-  DatasetsDatasetIdEntryIdLogsRouteImport.update({
-    id: '/logs',
-    path: '/logs',
-    getParentRoute: () => DatasetsDatasetIdEntryIdRoute,
-  } as any)
-const DatasetsDatasetIdEntryIdConnectivityRoute =
-  DatasetsDatasetIdEntryIdConnectivityRouteImport.update({
-    id: '/connectivity',
-    path: '/connectivity',
-    getParentRoute: () => DatasetsDatasetIdEntryIdRoute,
-  } as any)
-const AppsAppPathEntryIdLogsRoute = AppsAppPathEntryIdLogsRouteImport.update({
-  id: '/logs',
-  path: '/logs',
   getParentRoute: () => AppsAppPathEntryIdRoute,
 } as any)
 const AppsAppPathEntryIdConnectivityRoute =
@@ -300,16 +235,87 @@ const AppsAppPathEntryIdConnectivityRoute =
     path: '/connectivity',
     getParentRoute: () => AppsAppPathEntryIdRoute,
   } as any)
+const AppsAppPathEntryIdLogsRoute = AppsAppPathEntryIdLogsRouteImport.update({
+  id: '/logs',
+  path: '/logs',
+  getParentRoute: () => AppsAppPathEntryIdRoute,
+} as any)
+const DatasetsDatasetIdEntryIdIndexRoute =
+  DatasetsDatasetIdEntryIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => DatasetsDatasetIdEntryIdRoute,
+  } as any)
+const DatasetsDatasetIdEntryIdConnectivityRoute =
+  DatasetsDatasetIdEntryIdConnectivityRouteImport.update({
+    id: '/connectivity',
+    path: '/connectivity',
+    getParentRoute: () => DatasetsDatasetIdEntryIdRoute,
+  } as any)
+const DatasetsDatasetIdEntryIdLogsRoute =
+  DatasetsDatasetIdEntryIdLogsRouteImport.update({
+    id: '/logs',
+    path: '/logs',
+    getParentRoute: () => DatasetsDatasetIdEntryIdRoute,
+  } as any)
+const ProjectsProjectIdEntriesIndexRoute =
+  ProjectsProjectIdEntriesIndexRouteImport.update({
+    id: '/entries/',
+    path: '/entries/',
+    getParentRoute: () => ProjectsProjectIdRoute,
+  } as any)
+const ProjectsProjectIdFilesSplatRoute =
+  ProjectsProjectIdFilesSplatRouteImport.update({
+    id: '/files/$',
+    path: '/files/$',
+    getParentRoute: () => ProjectsProjectIdRoute,
+  } as any)
+const ProjectsProjectIdSettingsIndexRoute =
+  ProjectsProjectIdSettingsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => ProjectsProjectIdSettingsRoute,
+  } as any)
+const ProjectsProjectIdSettingsCollaboratorsRoute =
+  ProjectsProjectIdSettingsCollaboratorsRouteImport.update({
+    id: '/collaborators',
+    path: '/collaborators',
+    getParentRoute: () => ProjectsProjectIdSettingsRoute,
+  } as any)
+const ProjectsProjectIdSettingsGeneralRoute =
+  ProjectsProjectIdSettingsGeneralRouteImport.update({
+    id: '/general',
+    path: '/general',
+    getParentRoute: () => ProjectsProjectIdSettingsRoute,
+  } as any)
+const ProjectsProjectIdSettingsVisibilityRoute =
+  ProjectsProjectIdSettingsVisibilityRouteImport.update({
+    id: '/visibility',
+    path: '/visibility',
+    getParentRoute: () => ProjectsProjectIdSettingsRoute,
+  } as any)
+const ProjectsProjectIdEntriesEntryIdRoute =
+  ProjectsProjectIdEntriesEntryIdRouteImport.update({
+    id: '/projects/$projectId_/entries/$entryId',
+    path: '/projects/$projectId/entries/$entryId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AppsAppPathEntryIdArchiveSplatRoute =
+  AppsAppPathEntryIdArchiveSplatRouteImport.update({
+    id: '/archive/$',
+    path: '/archive/$',
+    getParentRoute: () => AppsAppPathEntryIdRoute,
+  } as any)
+const DatasetsDatasetIdEntryIdArchiveSplatRoute =
+  DatasetsDatasetIdEntryIdArchiveSplatRouteImport.update({
+    id: '/archive/$',
+    path: '/archive/$',
+    getParentRoute: () => DatasetsDatasetIdEntryIdRoute,
+  } as any)
 const ProjectsProjectIdEntriesEntryIdIndexRoute =
   ProjectsProjectIdEntriesEntryIdIndexRouteImport.update({
     id: '/',
     path: '/',
-    getParentRoute: () => ProjectsProjectIdEntriesEntryIdRoute,
-  } as any)
-const ProjectsProjectIdEntriesEntryIdLogsRoute =
-  ProjectsProjectIdEntriesEntryIdLogsRouteImport.update({
-    id: '/logs',
-    path: '/logs',
     getParentRoute: () => ProjectsProjectIdEntriesEntryIdRoute,
   } as any)
 const ProjectsProjectIdEntriesEntryIdConnectivityRoute =
@@ -318,17 +324,11 @@ const ProjectsProjectIdEntriesEntryIdConnectivityRoute =
     path: '/connectivity',
     getParentRoute: () => ProjectsProjectIdEntriesEntryIdRoute,
   } as any)
-const DatasetsDatasetIdEntryIdArchiveSplatRoute =
-  DatasetsDatasetIdEntryIdArchiveSplatRouteImport.update({
-    id: '/archive/$',
-    path: '/archive/$',
-    getParentRoute: () => DatasetsDatasetIdEntryIdRoute,
-  } as any)
-const AppsAppPathEntryIdArchiveSplatRoute =
-  AppsAppPathEntryIdArchiveSplatRouteImport.update({
-    id: '/archive/$',
-    path: '/archive/$',
-    getParentRoute: () => AppsAppPathEntryIdRoute,
+const ProjectsProjectIdEntriesEntryIdLogsRoute =
+  ProjectsProjectIdEntriesEntryIdLogsRouteImport.update({
+    id: '/logs',
+    path: '/logs',
+    getParentRoute: () => ProjectsProjectIdEntriesEntryIdRoute,
   } as any)
 const ProjectsProjectIdEntriesEntryIdArchiveSplatRoute =
   ProjectsProjectIdEntriesEntryIdArchiveSplatRouteImport.update({
@@ -674,18 +674,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/select-gui': {
-      id: '/select-gui'
-      path: '/select-gui'
-      fullPath: '/select-gui'
-      preLoaderRoute: typeof SelectGuiRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/north': {
@@ -695,60 +688,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NorthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/select-gui': {
+      id: '/select-gui'
+      path: '/select-gui'
+      fullPath: '/select-gui'
+      preLoaderRoute: typeof SelectGuiRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/settings/': {
-      id: '/settings/'
-      path: '/'
-      fullPath: '/settings/'
-      preLoaderRoute: typeof SettingsIndexRouteImport
-      parentRoute: typeof SettingsRoute
-    }
-    '/schemas/': {
-      id: '/schemas/'
-      path: '/schemas'
-      fullPath: '/schemas/'
-      preLoaderRoute: typeof SchemasIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/projects/': {
-      id: '/projects/'
-      path: '/projects'
-      fullPath: '/projects/'
-      preLoaderRoute: typeof ProjectsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/groups/': {
-      id: '/groups/'
-      path: '/groups'
-      fullPath: '/groups/'
-      preLoaderRoute: typeof GroupsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dashboards/': {
-      id: '/dashboards/'
-      path: '/dashboards'
-      fullPath: '/dashboards/'
-      preLoaderRoute: typeof DashboardsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/apps/': {
-      id: '/apps/'
-      path: '/apps'
-      fullPath: '/apps/'
-      preLoaderRoute: typeof AppsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/apis/': {
-      id: '/apis/'
-      path: '/apis'
-      fullPath: '/apis/'
-      preLoaderRoute: typeof ApisIndexRouteImport
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/actions/': {
@@ -758,60 +709,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ActionsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/users/$userId': {
-      id: '/users/$userId'
-      path: '/users/$userId'
-      fullPath: '/users/$userId'
-      preLoaderRoute: typeof UsersUserIdRouteImport
+    '/actions/$instanceId': {
+      id: '/actions/$instanceId'
+      path: '/actions/$instanceId'
+      fullPath: '/actions/$instanceId'
+      preLoaderRoute: typeof ActionsInstanceIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/settings/tokens': {
-      id: '/settings/tokens'
-      path: '/tokens'
-      fullPath: '/settings/tokens'
-      preLoaderRoute: typeof SettingsTokensRouteImport
-      parentRoute: typeof SettingsRoute
-    }
-    '/settings/profile': {
-      id: '/settings/profile'
-      path: '/profile'
-      fullPath: '/settings/profile'
-      preLoaderRoute: typeof SettingsProfileRouteImport
-      parentRoute: typeof SettingsRoute
-    }
-    '/settings/appearance': {
-      id: '/settings/appearance'
-      path: '/appearance'
-      fullPath: '/settings/appearance'
-      preLoaderRoute: typeof SettingsAppearanceRouteImport
-      parentRoute: typeof SettingsRoute
-    }
-    '/schemas/$': {
-      id: '/schemas/$'
-      path: '/schemas/$'
-      fullPath: '/schemas/$'
-      preLoaderRoute: typeof SchemasSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/projects/$projectId': {
-      id: '/projects/$projectId'
-      path: '/projects/$projectId'
-      fullPath: '/projects/$projectId'
-      preLoaderRoute: typeof ProjectsProjectIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/groups/$groupId': {
-      id: '/groups/$groupId'
-      path: '/groups/$groupId'
-      fullPath: '/groups/$groupId'
-      preLoaderRoute: typeof GroupsGroupIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dashboards/$dashboardId': {
-      id: '/dashboards/$dashboardId'
-      path: '/dashboards/$dashboardId'
-      fullPath: '/dashboards/$dashboardId'
-      preLoaderRoute: typeof DashboardsDashboardIdRouteImport
+    '/apis/': {
+      id: '/apis/'
+      path: '/apis'
+      fullPath: '/apis/'
+      preLoaderRoute: typeof ApisIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/apis/$apiId': {
@@ -821,32 +730,102 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApisApiIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/actions/$instanceId': {
-      id: '/actions/$instanceId'
-      path: '/actions/$instanceId'
-      fullPath: '/actions/$instanceId'
-      preLoaderRoute: typeof ActionsInstanceIdRouteImport
+    '/apps/': {
+      id: '/apps/'
+      path: '/apps'
+      fullPath: '/apps/'
+      preLoaderRoute: typeof AppsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/projects/$projectId/': {
-      id: '/projects/$projectId/'
+    '/dashboards/': {
+      id: '/dashboards/'
+      path: '/dashboards'
+      fullPath: '/dashboards/'
+      preLoaderRoute: typeof DashboardsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboards/$dashboardId': {
+      id: '/dashboards/$dashboardId'
+      path: '/dashboards/$dashboardId'
+      fullPath: '/dashboards/$dashboardId'
+      preLoaderRoute: typeof DashboardsDashboardIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/groups/': {
+      id: '/groups/'
+      path: '/groups'
+      fullPath: '/groups/'
+      preLoaderRoute: typeof GroupsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/groups/$groupId': {
+      id: '/groups/$groupId'
+      path: '/groups/$groupId'
+      fullPath: '/groups/$groupId'
+      preLoaderRoute: typeof GroupsGroupIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/': {
+      id: '/projects/'
+      path: '/projects'
+      fullPath: '/projects/'
+      preLoaderRoute: typeof ProjectsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/$projectId': {
+      id: '/projects/$projectId'
+      path: '/projects/$projectId'
+      fullPath: '/projects/$projectId'
+      preLoaderRoute: typeof ProjectsProjectIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/schemas/': {
+      id: '/schemas/'
+      path: '/schemas'
+      fullPath: '/schemas/'
+      preLoaderRoute: typeof SchemasIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/schemas/$': {
+      id: '/schemas/$'
+      path: '/schemas/$'
+      fullPath: '/schemas/$'
+      preLoaderRoute: typeof SchemasSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings/': {
+      id: '/settings/'
       path: '/'
-      fullPath: '/projects/$projectId/'
-      preLoaderRoute: typeof ProjectsProjectIdIndexRouteImport
-      parentRoute: typeof ProjectsProjectIdRoute
+      fullPath: '/settings/'
+      preLoaderRoute: typeof SettingsIndexRouteImport
+      parentRoute: typeof SettingsRoute
     }
-    '/datasets/$datasetId/': {
-      id: '/datasets/$datasetId/'
-      path: '/datasets/$datasetId'
-      fullPath: '/datasets/$datasetId/'
-      preLoaderRoute: typeof DatasetsDatasetIdIndexRouteImport
-      parentRoute: typeof rootRouteImport
+    '/settings/appearance': {
+      id: '/settings/appearance'
+      path: '/appearance'
+      fullPath: '/settings/appearance'
+      preLoaderRoute: typeof SettingsAppearanceRouteImport
+      parentRoute: typeof SettingsRoute
     }
-    '/apps/$appPath/': {
-      id: '/apps/$appPath/'
-      path: '/apps/$appPath'
-      fullPath: '/apps/$appPath/'
-      preLoaderRoute: typeof AppsAppPathIndexRouteImport
+    '/settings/profile': {
+      id: '/settings/profile'
+      path: '/profile'
+      fullPath: '/settings/profile'
+      preLoaderRoute: typeof SettingsProfileRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/settings/tokens': {
+      id: '/settings/tokens'
+      path: '/tokens'
+      fullPath: '/settings/tokens'
+      preLoaderRoute: typeof SettingsTokensRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/users/$userId': {
+      id: '/users/$userId'
+      path: '/users/$userId'
+      fullPath: '/users/$userId'
+      preLoaderRoute: typeof UsersUserIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/actions/$instanceId/': {
@@ -856,25 +835,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ActionsInstanceIdIndexRouteImport
       parentRoute: typeof ActionsInstanceIdRoute
     }
-    '/projects/$projectId/settings': {
-      id: '/projects/$projectId/settings'
-      path: '/settings'
-      fullPath: '/projects/$projectId/settings'
-      preLoaderRoute: typeof ProjectsProjectIdSettingsRouteImport
-      parentRoute: typeof ProjectsProjectIdRoute
+    '/actions/$instanceId/conversation': {
+      id: '/actions/$instanceId/conversation'
+      path: '/conversation'
+      fullPath: '/actions/$instanceId/conversation'
+      preLoaderRoute: typeof ActionsInstanceIdConversationRouteImport
+      parentRoute: typeof ActionsInstanceIdRoute
     }
-    '/datasets/doi/$': {
-      id: '/datasets/doi/$'
-      path: '/datasets/doi/$'
-      fullPath: '/datasets/doi/$'
-      preLoaderRoute: typeof DatasetsDoiSplatRouteImport
-      parentRoute: typeof rootRouteImport
+    '/actions/$instanceId/logs': {
+      id: '/actions/$instanceId/logs'
+      path: '/logs'
+      fullPath: '/actions/$instanceId/logs'
+      preLoaderRoute: typeof ActionsInstanceIdLogsRouteImport
+      parentRoute: typeof ActionsInstanceIdRoute
     }
-    '/datasets/$datasetId/$entryId': {
-      id: '/datasets/$datasetId/$entryId'
-      path: '/datasets/$datasetId/$entryId'
-      fullPath: '/datasets/$datasetId/$entryId'
-      preLoaderRoute: typeof DatasetsDatasetIdEntryIdRouteImport
+    '/apps/$appPath/': {
+      id: '/apps/$appPath/'
+      path: '/apps/$appPath'
+      fullPath: '/apps/$appPath/'
+      preLoaderRoute: typeof AppsAppPathIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/apps/$appPath/$entryId': {
@@ -884,102 +863,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppsAppPathEntryIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/actions/$instanceId/logs': {
-      id: '/actions/$instanceId/logs'
-      path: '/logs'
-      fullPath: '/actions/$instanceId/logs'
-      preLoaderRoute: typeof ActionsInstanceIdLogsRouteImport
-      parentRoute: typeof ActionsInstanceIdRoute
+    '/datasets/$datasetId/': {
+      id: '/datasets/$datasetId/'
+      path: '/datasets/$datasetId'
+      fullPath: '/datasets/$datasetId/'
+      preLoaderRoute: typeof DatasetsDatasetIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/actions/$instanceId/conversation': {
-      id: '/actions/$instanceId/conversation'
-      path: '/conversation'
-      fullPath: '/actions/$instanceId/conversation'
-      preLoaderRoute: typeof ActionsInstanceIdConversationRouteImport
-      parentRoute: typeof ActionsInstanceIdRoute
+    '/datasets/$datasetId/$entryId': {
+      id: '/datasets/$datasetId/$entryId'
+      path: '/datasets/$datasetId/$entryId'
+      fullPath: '/datasets/$datasetId/$entryId'
+      preLoaderRoute: typeof DatasetsDatasetIdEntryIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/projects/$projectId/settings/': {
-      id: '/projects/$projectId/settings/'
+    '/datasets/doi/$': {
+      id: '/datasets/doi/$'
+      path: '/datasets/doi/$'
+      fullPath: '/datasets/doi/$'
+      preLoaderRoute: typeof DatasetsDoiSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/$projectId/': {
+      id: '/projects/$projectId/'
       path: '/'
-      fullPath: '/projects/$projectId/settings/'
-      preLoaderRoute: typeof ProjectsProjectIdSettingsIndexRouteImport
-      parentRoute: typeof ProjectsProjectIdSettingsRoute
-    }
-    '/projects/$projectId/entries/': {
-      id: '/projects/$projectId/entries/'
-      path: '/entries'
-      fullPath: '/projects/$projectId/entries/'
-      preLoaderRoute: typeof ProjectsProjectIdEntriesIndexRouteImport
+      fullPath: '/projects/$projectId/'
+      preLoaderRoute: typeof ProjectsProjectIdIndexRouteImport
       parentRoute: typeof ProjectsProjectIdRoute
     }
-    '/datasets/$datasetId/$entryId/': {
-      id: '/datasets/$datasetId/$entryId/'
-      path: '/'
-      fullPath: '/datasets/$datasetId/$entryId/'
-      preLoaderRoute: typeof DatasetsDatasetIdEntryIdIndexRouteImport
-      parentRoute: typeof DatasetsDatasetIdEntryIdRoute
+    '/projects/$projectId/settings': {
+      id: '/projects/$projectId/settings'
+      path: '/settings'
+      fullPath: '/projects/$projectId/settings'
+      preLoaderRoute: typeof ProjectsProjectIdSettingsRouteImport
+      parentRoute: typeof ProjectsProjectIdRoute
     }
     '/apps/$appPath/$entryId/': {
       id: '/apps/$appPath/$entryId/'
       path: '/'
       fullPath: '/apps/$appPath/$entryId/'
       preLoaderRoute: typeof AppsAppPathEntryIdIndexRouteImport
-      parentRoute: typeof AppsAppPathEntryIdRoute
-    }
-    '/projects/$projectId_/entries/$entryId': {
-      id: '/projects/$projectId_/entries/$entryId'
-      path: '/projects/$projectId/entries/$entryId'
-      fullPath: '/projects/$projectId/entries/$entryId'
-      preLoaderRoute: typeof ProjectsProjectIdEntriesEntryIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/projects/$projectId/settings/visibility': {
-      id: '/projects/$projectId/settings/visibility'
-      path: '/visibility'
-      fullPath: '/projects/$projectId/settings/visibility'
-      preLoaderRoute: typeof ProjectsProjectIdSettingsVisibilityRouteImport
-      parentRoute: typeof ProjectsProjectIdSettingsRoute
-    }
-    '/projects/$projectId/settings/general': {
-      id: '/projects/$projectId/settings/general'
-      path: '/general'
-      fullPath: '/projects/$projectId/settings/general'
-      preLoaderRoute: typeof ProjectsProjectIdSettingsGeneralRouteImport
-      parentRoute: typeof ProjectsProjectIdSettingsRoute
-    }
-    '/projects/$projectId/settings/collaborators': {
-      id: '/projects/$projectId/settings/collaborators'
-      path: '/collaborators'
-      fullPath: '/projects/$projectId/settings/collaborators'
-      preLoaderRoute: typeof ProjectsProjectIdSettingsCollaboratorsRouteImport
-      parentRoute: typeof ProjectsProjectIdSettingsRoute
-    }
-    '/projects/$projectId/files/$': {
-      id: '/projects/$projectId/files/$'
-      path: '/files/$'
-      fullPath: '/projects/$projectId/files/$'
-      preLoaderRoute: typeof ProjectsProjectIdFilesSplatRouteImport
-      parentRoute: typeof ProjectsProjectIdRoute
-    }
-    '/datasets/$datasetId/$entryId/logs': {
-      id: '/datasets/$datasetId/$entryId/logs'
-      path: '/logs'
-      fullPath: '/datasets/$datasetId/$entryId/logs'
-      preLoaderRoute: typeof DatasetsDatasetIdEntryIdLogsRouteImport
-      parentRoute: typeof DatasetsDatasetIdEntryIdRoute
-    }
-    '/datasets/$datasetId/$entryId/connectivity': {
-      id: '/datasets/$datasetId/$entryId/connectivity'
-      path: '/connectivity'
-      fullPath: '/datasets/$datasetId/$entryId/connectivity'
-      preLoaderRoute: typeof DatasetsDatasetIdEntryIdConnectivityRouteImport
-      parentRoute: typeof DatasetsDatasetIdEntryIdRoute
-    }
-    '/apps/$appPath/$entryId/logs': {
-      id: '/apps/$appPath/$entryId/logs'
-      path: '/logs'
-      fullPath: '/apps/$appPath/$entryId/logs'
-      preLoaderRoute: typeof AppsAppPathEntryIdLogsRouteImport
       parentRoute: typeof AppsAppPathEntryIdRoute
     }
     '/apps/$appPath/$entryId/connectivity': {
@@ -989,18 +912,102 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppsAppPathEntryIdConnectivityRouteImport
       parentRoute: typeof AppsAppPathEntryIdRoute
     }
+    '/apps/$appPath/$entryId/logs': {
+      id: '/apps/$appPath/$entryId/logs'
+      path: '/logs'
+      fullPath: '/apps/$appPath/$entryId/logs'
+      preLoaderRoute: typeof AppsAppPathEntryIdLogsRouteImport
+      parentRoute: typeof AppsAppPathEntryIdRoute
+    }
+    '/datasets/$datasetId/$entryId/': {
+      id: '/datasets/$datasetId/$entryId/'
+      path: '/'
+      fullPath: '/datasets/$datasetId/$entryId/'
+      preLoaderRoute: typeof DatasetsDatasetIdEntryIdIndexRouteImport
+      parentRoute: typeof DatasetsDatasetIdEntryIdRoute
+    }
+    '/datasets/$datasetId/$entryId/connectivity': {
+      id: '/datasets/$datasetId/$entryId/connectivity'
+      path: '/connectivity'
+      fullPath: '/datasets/$datasetId/$entryId/connectivity'
+      preLoaderRoute: typeof DatasetsDatasetIdEntryIdConnectivityRouteImport
+      parentRoute: typeof DatasetsDatasetIdEntryIdRoute
+    }
+    '/datasets/$datasetId/$entryId/logs': {
+      id: '/datasets/$datasetId/$entryId/logs'
+      path: '/logs'
+      fullPath: '/datasets/$datasetId/$entryId/logs'
+      preLoaderRoute: typeof DatasetsDatasetIdEntryIdLogsRouteImport
+      parentRoute: typeof DatasetsDatasetIdEntryIdRoute
+    }
+    '/projects/$projectId/entries/': {
+      id: '/projects/$projectId/entries/'
+      path: '/entries'
+      fullPath: '/projects/$projectId/entries/'
+      preLoaderRoute: typeof ProjectsProjectIdEntriesIndexRouteImport
+      parentRoute: typeof ProjectsProjectIdRoute
+    }
+    '/projects/$projectId/files/$': {
+      id: '/projects/$projectId/files/$'
+      path: '/files/$'
+      fullPath: '/projects/$projectId/files/$'
+      preLoaderRoute: typeof ProjectsProjectIdFilesSplatRouteImport
+      parentRoute: typeof ProjectsProjectIdRoute
+    }
+    '/projects/$projectId/settings/': {
+      id: '/projects/$projectId/settings/'
+      path: '/'
+      fullPath: '/projects/$projectId/settings/'
+      preLoaderRoute: typeof ProjectsProjectIdSettingsIndexRouteImport
+      parentRoute: typeof ProjectsProjectIdSettingsRoute
+    }
+    '/projects/$projectId/settings/collaborators': {
+      id: '/projects/$projectId/settings/collaborators'
+      path: '/collaborators'
+      fullPath: '/projects/$projectId/settings/collaborators'
+      preLoaderRoute: typeof ProjectsProjectIdSettingsCollaboratorsRouteImport
+      parentRoute: typeof ProjectsProjectIdSettingsRoute
+    }
+    '/projects/$projectId/settings/general': {
+      id: '/projects/$projectId/settings/general'
+      path: '/general'
+      fullPath: '/projects/$projectId/settings/general'
+      preLoaderRoute: typeof ProjectsProjectIdSettingsGeneralRouteImport
+      parentRoute: typeof ProjectsProjectIdSettingsRoute
+    }
+    '/projects/$projectId/settings/visibility': {
+      id: '/projects/$projectId/settings/visibility'
+      path: '/visibility'
+      fullPath: '/projects/$projectId/settings/visibility'
+      preLoaderRoute: typeof ProjectsProjectIdSettingsVisibilityRouteImport
+      parentRoute: typeof ProjectsProjectIdSettingsRoute
+    }
+    '/projects/$projectId_/entries/$entryId': {
+      id: '/projects/$projectId_/entries/$entryId'
+      path: '/projects/$projectId/entries/$entryId'
+      fullPath: '/projects/$projectId/entries/$entryId'
+      preLoaderRoute: typeof ProjectsProjectIdEntriesEntryIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/apps/$appPath/$entryId/archive/$': {
+      id: '/apps/$appPath/$entryId/archive/$'
+      path: '/archive/$'
+      fullPath: '/apps/$appPath/$entryId/archive/$'
+      preLoaderRoute: typeof AppsAppPathEntryIdArchiveSplatRouteImport
+      parentRoute: typeof AppsAppPathEntryIdRoute
+    }
+    '/datasets/$datasetId/$entryId/archive/$': {
+      id: '/datasets/$datasetId/$entryId/archive/$'
+      path: '/archive/$'
+      fullPath: '/datasets/$datasetId/$entryId/archive/$'
+      preLoaderRoute: typeof DatasetsDatasetIdEntryIdArchiveSplatRouteImport
+      parentRoute: typeof DatasetsDatasetIdEntryIdRoute
+    }
     '/projects/$projectId_/entries/$entryId/': {
       id: '/projects/$projectId_/entries/$entryId/'
       path: '/'
       fullPath: '/projects/$projectId/entries/$entryId/'
       preLoaderRoute: typeof ProjectsProjectIdEntriesEntryIdIndexRouteImport
-      parentRoute: typeof ProjectsProjectIdEntriesEntryIdRoute
-    }
-    '/projects/$projectId_/entries/$entryId/logs': {
-      id: '/projects/$projectId_/entries/$entryId/logs'
-      path: '/logs'
-      fullPath: '/projects/$projectId/entries/$entryId/logs'
-      preLoaderRoute: typeof ProjectsProjectIdEntriesEntryIdLogsRouteImport
       parentRoute: typeof ProjectsProjectIdEntriesEntryIdRoute
     }
     '/projects/$projectId_/entries/$entryId/connectivity': {
@@ -1010,19 +1017,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsProjectIdEntriesEntryIdConnectivityRouteImport
       parentRoute: typeof ProjectsProjectIdEntriesEntryIdRoute
     }
-    '/datasets/$datasetId/$entryId/archive/$': {
-      id: '/datasets/$datasetId/$entryId/archive/$'
-      path: '/archive/$'
-      fullPath: '/datasets/$datasetId/$entryId/archive/$'
-      preLoaderRoute: typeof DatasetsDatasetIdEntryIdArchiveSplatRouteImport
-      parentRoute: typeof DatasetsDatasetIdEntryIdRoute
-    }
-    '/apps/$appPath/$entryId/archive/$': {
-      id: '/apps/$appPath/$entryId/archive/$'
-      path: '/archive/$'
-      fullPath: '/apps/$appPath/$entryId/archive/$'
-      preLoaderRoute: typeof AppsAppPathEntryIdArchiveSplatRouteImport
-      parentRoute: typeof AppsAppPathEntryIdRoute
+    '/projects/$projectId_/entries/$entryId/logs': {
+      id: '/projects/$projectId_/entries/$entryId/logs'
+      path: '/logs'
+      fullPath: '/projects/$projectId/entries/$entryId/logs'
+      preLoaderRoute: typeof ProjectsProjectIdEntriesEntryIdLogsRouteImport
+      parentRoute: typeof ProjectsProjectIdEntriesEntryIdRoute
     }
     '/projects/$projectId_/entries/$entryId/archive/$': {
       id: '/projects/$projectId_/entries/$entryId/archive/$'

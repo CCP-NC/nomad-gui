@@ -41,6 +41,8 @@ import {
   millisecondsToSeconds,
 } from 'date-fns'
 import {range, size, isEmpty, isArray, isNil, isEqual, flattenDeep} from 'lodash-es'
+import {useCallback, useLayoutEffect, useRef, useState} from 'react'
+import {useResizeDetector} from 'react-resize-detector'
 
 import {
   DType,
@@ -101,6 +103,57 @@ export function getScaler(type, domain = [0, 1], range = [0, 1]) {
   Object.assign(func, scaler)
 
   return func
+}
+
+/**
+ * Hook for tracking the content box size of an element. The size is measured
+ * synchronously when the element is attached, so that size-dependent content
+ * is already correct on the first painted frame. Subsequent changes are
+ * tracked with a ResizeObserver.
+ *
+ * @returns {[function, object]} A callback ref to attach to the element, and
+ * the current size as {width, height}.
+ */
+export function useElementSize() {
+  const [elementSize, setElementSize] = useState({})
+  const updateSize = useCallback((width, height) => {
+    if (!width || !height) return
+    setElementSize((old) =>
+      old.width === width && old.height === height ? old : {width, height},
+    )
+  }, [])
+  const onResize = useCallback(
+    ({width, height}) => updateSize(width, height),
+    [updateSize],
+  )
+  const {ref: resizeRef} = useResizeDetector({onResize})
+
+  // The ref returned by useResizeDetector changes identity whenever the
+  // observed element changes: it is stored in a ref so that the callback ref
+  // returned here stays stable.
+  const resizeRefLatest = useRef(resizeRef)
+  useLayoutEffect(() => {
+    resizeRefLatest.current = resizeRef
+  }, [resizeRef])
+  const ref = useCallback(
+    (node) => {
+      resizeRefLatest.current?.(node)
+      if (!node) return
+      const style = window.getComputedStyle(node)
+      const width =
+        node.clientWidth -
+        parseFloat(style.paddingLeft || 0) -
+        parseFloat(style.paddingRight || 0)
+      const height =
+        node.clientHeight -
+        parseFloat(style.paddingTop || 0) -
+        parseFloat(style.paddingBottom || 0)
+      updateSize(width, height)
+    },
+    [updateSize],
+  )
+
+  return [ref, elementSize]
 }
 
 /**

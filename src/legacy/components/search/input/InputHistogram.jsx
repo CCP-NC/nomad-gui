@@ -73,7 +73,7 @@ const InputHistogram = React.memo(
     const {
       searchQuantityDefinition,
       loading: loadingDefinition,
-      errorDefinition,
+      error: errorDefinition,
     } = useSearchQuantityDefinition(quantity)
     const isStatisticsEnabled = useIsStatisticsEnabled()
     const {units} = useUnitContext()
@@ -328,7 +328,6 @@ const InputHistogram = React.memo(
         loadingData.current = false
       }
     }, [agg])
-
 
     // Function for converting search values into the currently selected unit
     // system.
@@ -628,14 +627,20 @@ const InputHistogram = React.memo(
 
     let component
     if (errorDefinition) {
-      component = <Alert severity='error'>{error}</Alert>
+      component = <Alert severity='error'>{errorDefinition}</Alert>
     } else if (loadingDefinition) {
+      // The placeholder is absolutely positioned so that its size does not
+      // depend on the parent having a definite height.
       component = (
-        <Placeholder
-          variant='rect'
-          data-testid={`${testID}-placeholder`}
-          margin={0}
-        />
+        <Box sx={{position: 'relative', flexGrow: 1, minHeight: height}}>
+          <Box sx={{position: 'absolute', inset: 0}}>
+            <Placeholder
+              variant='rect'
+              data-testid={`${testID}-placeholder`}
+              margin={0}
+            />
+          </Box>
+        </Box>
       )
     } else {
       component = (
