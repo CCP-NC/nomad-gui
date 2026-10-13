@@ -658,14 +658,15 @@ describe('WorkflowView rendering', () => {
       },
     }
 
-    const rendered = await renderWorkflow(archive)
+    const initial = await renderWorkflow(archive)
     expect(graph).not.toHaveBeenCalled()
+    initial.unmount()
 
     entryContext.index = {
       entry_id: 'root-entry',
       upload_id: 'upload',
     }
-    rendered.rerender(createElement(WorkflowView, {archive: archive as never}))
+    const rendered = await renderWorkflow(archive)
 
     await waitFor(() => {
       expect(graph).toHaveBeenCalledTimes(1)

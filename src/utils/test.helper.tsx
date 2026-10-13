@@ -10,7 +10,13 @@ import { render as rtlRender, waitFor, within } from '@testing-library/react'
 import { render } from '@testing-library/react'
 import mediaQuery from 'css-mediaquery'
 import { Provider } from 'jotai'
-import React, { ReactElement, ReactNode, useMemo } from 'react'
+import React, {
+  ReactElement,
+  ReactNode,
+  createContext,
+  useContext,
+  useMemo,
+} from 'react'
 import { vi } from 'vitest'
 
 import { LocalStorageProvider } from '../components/localStorage/LocalStorageProvider'
@@ -35,6 +41,13 @@ const theme = createTheme(lightTheme, {
  * render is not done immediately, but you will need to await for the component to appear
  * in your test.
  */
+const TestRouterChildren = createContext<ReactNode>(null)
+
+/* eslint-disable-next-line react-refresh/only-export-components */
+function TestRouterRoot() {
+  return useContext(TestRouterChildren)
+}
+
 /* eslint-disable-next-line react-refresh/only-export-components */
 function TestRouter(props: React.PropsWithChildren) {
   const queryClient = useMemo(
@@ -45,14 +58,17 @@ function TestRouter(props: React.PropsWithChildren) {
     [],
   )
 
-  const router = useMemo(() => {
-    const rootRoute = createRootRoute({ component: () => props.children })
-    const router = createRouter({
-      routeTree: rootRoute,
-      defaultPendingMinMs: 0, // Critical for test performance
-    })
-    return router
-  }, [props.children])
+  // One router per mount: children are passed in through context so that
+  // rerender updates the routed tree instead of swapping in a new router,
+  // which the router would not load.
+  const router = useMemo(
+    () =>
+      createRouter({
+        routeTree: createRootRoute({ component: TestRouterRoot }),
+        defaultPendingMinMs: 0, // Critical for test performance
+      }),
+    [],
+  )
 
   return (
     <Provider>
@@ -62,7 +78,9 @@ function TestRouter(props: React.PropsWithChildren) {
             <MockAuthProvider>
               <UserStorageProvider>
                 <TourProvider tours={{}}>
-                  <RouterProvider router={router} />
+                  <TestRouterChildren.Provider value={props.children}>
+                    <RouterProvider router={router} />
+                  </TestRouterChildren.Provider>
                 </TourProvider>
               </UserStorageProvider>
             </MockAuthProvider>

@@ -33,13 +33,13 @@ describe('useRefState', () => {
     act(() => {
       set(1, false)
     })
-    expect(renderCount).toBeCalledTimes(1)
+    expect(renderCount).toHaveBeenCalledTimes(1)
     expect(get()).toBe(1)
 
     act(() => {
       set(2, true)
     })
     expect(get()).toBe(2)
-    expect(renderCount).toBeCalledTimes(2)
+    expect(renderCount).toHaveBeenCalledTimes(2)
   })
 })

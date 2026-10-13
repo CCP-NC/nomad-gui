@@ -206,9 +206,9 @@ async function renderAtPath(path: string, props: MainMenuProps = {}) {
     defaultPendingMinMs: 0,
   })
   render(<RouterProvider router={router} />)
-  await act(async () => {
-    await router.load()
-  })
+  // The router waits for React to commit the new matches before load/navigate
+  // resolve, which an awaited act() would defer until it returns: deadlock.
+  await router.load()
   return router
 }
 
@@ -216,11 +216,9 @@ async function navigate(
   router: Awaited<ReturnType<typeof renderAtPath>>,
   to: string,
 ) {
-  await act(async () => {
-    // The global Register interface types navigate against the real app's
-    // route tree, so the test route paths need a cast.
-    await router.navigate({to} as never)
-  })
+  // The global Register interface types navigate against the real app's
+  // route tree, so the test route paths need a cast.
+  await router.navigate({to} as never)
 }
 
 describe('pinned sub items', () => {

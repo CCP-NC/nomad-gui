@@ -101,19 +101,17 @@ async function navigate(
   to: string,
   search?: Record<string, unknown>,
 ) {
-  await act(async () => {
-    // The global Register interface types navigate against the real app's
-    // route tree, so the test route paths need a cast.
-    await router.navigate({to, search} as never)
-  })
+  // The global Register interface types navigate against the real app's
+  // route tree, so the test route paths need a cast.
+  await router.navigate({to, search} as never)
 }
 
 async function renderRouter(initialPath: string) {
   const router = createTestRouter(initialPath)
   render(<RouterProvider router={router} />)
-  await act(async () => {
-    await router.load()
-  })
+  // The router waits for React to commit the new matches before load/navigate
+  // resolve, which an awaited act() would defer until it returns: deadlock.
+  await router.load()
   return router
 }
 

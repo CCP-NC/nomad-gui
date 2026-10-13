@@ -115,7 +115,10 @@
   "overrides": {
     "pdfjs-dist": "5.4.296",
     "react-is": "^18.3.1",
-    "@tanstack/react-table": "$@tanstack/react-table"
+    "@tanstack/react-table": "$@tanstack/react-table",
+    "vite-plugin-static-copy": {
+      "chokidar": "^4.0.3"
+    }
   },
   "browserslist": {
     "//": "Note: three.js performance degrades significantly if browserslist is not set correctly",
@@ -159,7 +162,7 @@
     "@tanstack/react-query": "^5.95.2",
     "@tanstack/react-router": "^1.168.19",
     "@tanstack/react-table": "^8.20.5",
-    "@tanstack/router-plugin": "^1.167.20",
+    "@tanstack/router-plugin": "^1.168.43",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
@@ -168,7 +171,7 @@
     "@types/css-mediaquery": "^0.1.4",
     "@types/d3": "^7.4.3",
     "@types/invariant": "^2.2.37",
-    "@types/jest": "^29.5.14",
+    "@types/jest": "^30.0.0",
     "@types/jmespath": "^0.15.2",
     "@types/js-cookie": "^3.0.6",
     "@types/katex": "^0.16.8",
@@ -219,7 +222,7 @@
     "react-color": "^2.19.3",
     "react-dnd": "^16.0.1",
     "react-dnd-html5-backend": "^16.0.1",
-    "react-doctor": "^0.9.2",
+    "react-doctor": "^0.9.17",
     "react-dom": "^18.3.1",
     "react-dropzone": "^14.4.1",
     "react-error-boundary": "^4.1.2",

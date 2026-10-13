@@ -1,4 +1,5 @@
 import {Button} from '@mui/material'
+import {ErrorComponentProps} from '@tanstack/react-router'
 
 import {ApiError} from '../../api/ApiProvider'
 import {isBackgroundAuthError} from '../../hooks/authErrors'
@@ -7,7 +8,9 @@ import ErrorMessage from '../app/ErrorMessage'
 import {LockIcon} from '../misc/icons'
 import RouterMessage from './RouterMessage'
 
-export default function RouterError({error}: {error: Error}) {
+export default function RouterError({
+  error,
+}: Pick<ErrorComponentProps, 'error'>) {
   const auth = useAuth()
   const apiError = error as ApiError
 
@@ -73,5 +76,5 @@ export default function RouterError({error}: {error: Error}) {
     )
   }
 
-  return <ErrorMessage error={error} />
+  return <ErrorMessage error={error as Error} />
 }

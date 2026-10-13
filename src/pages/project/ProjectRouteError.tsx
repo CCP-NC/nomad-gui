@@ -1,4 +1,4 @@
-import {useParams} from '@tanstack/react-router'
+import {ErrorComponentProps, useParams} from '@tanstack/react-router'
 import {useEffect, useState} from 'react'
 
 import {ApiError} from '../../api/ApiProvider'
@@ -64,10 +64,12 @@ export function ProjectNotFound({projectId}: {projectId: string}) {
  * pin; 401/403 and any other error are left to `RouterError` so lost access
  * does not silently remove the shortcut.
  */
-export default function ProjectRouteError({error}: {error: Error}) {
+export default function ProjectRouteError({
+  error,
+}: Pick<ErrorComponentProps, 'error'>) {
   const {projectId} = useParams({strict: false})
 
-  if (isProjectNotFoundError(error) && projectId) {
+  if (isProjectNotFoundError(error as Error) && projectId) {
     return <ProjectNotFound projectId={projectId} />
   }
 
