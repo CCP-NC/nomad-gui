@@ -22,7 +22,7 @@
       splashScreen.ts).
 
       Inlined rather than referenced as a file: the animation addresses the dot
-      and each letter individually, which `background-image` cannot do.
+      individually, which `background-image` cannot do.
     -->
     <style>
       #splash {
@@ -34,7 +34,6 @@
         justify-content: center;
         opacity: 1;
         transition: opacity 200ms ease;
-        --ease-1: cubic-bezier(0.5, 0, 0.5, 1);
         --ease-2: cubic-bezier(0, 0, 0.58, 1);
         --ease-3: cubic-bezier(0.42, 0, 0.58, 1);
         --ease-4: cubic-bezier(0.42, 0, 1, 1);
@@ -73,44 +72,20 @@
       }
 
       /*
-        From the "Splash - Bouncing Dot (Loop)" Figma frame: the dot lands at
-        756ms and ripples through the letters, which start 40ms apart from 780ms.
-
-        The export gives each element its own duration (1.2s to 1.72s), which
-        loops them on different periods so the ripple drifts apart by 160ms a
-        cycle. All are on one 1.72s loop here, each percentage rescaled by (its
-        own duration / 1.72) to keep the export's absolute timings. Percentages
-        are therefore derived, not hand-tuned.
+        From the "Splash - Bouncing Dot (Loop)" Figma frame. Only the dot
+        animates; the letters stay still.
 
         Offsets are in user units, not the export's rem: the viewBox is fixed,
         so a rem amplitude would drift with the root font size.
       */
-      .splash__dot,
-      .splash__letter {
+      .splash__dot {
         /*
           Without fill-box the origin is the viewBox origin, so a scale would
-          swing each shape across the canvas instead of squashing it in place.
+          swing the dot across the canvas instead of squashing it in place.
         */
         transform-box: fill-box;
         transform-origin: center bottom;
-      }
-      .splash__dot {
         animation: splash-dot 1.72s var(--ease-2) infinite both;
-      }
-      .splash__letter-1 {
-        animation: splash-letter-1 1.72s var(--ease-1) infinite both;
-      }
-      .splash__letter-2 {
-        animation: splash-letter-2 1.72s var(--ease-1) infinite both;
-      }
-      .splash__letter-3 {
-        animation: splash-letter-3 1.72s var(--ease-1) infinite both;
-      }
-      .splash__letter-4 {
-        animation: splash-letter-4 1.72s var(--ease-1) infinite both;
-      }
-      .splash__letter-5 {
-        animation: splash-letter-5 1.72s var(--ease-1) infinite both;
       }
 
       @keyframes splash-dot {
@@ -146,158 +121,11 @@
         }
       }
 
-      @keyframes splash-letter-1 {
-        0% {
-          transform: translate(0, 0) scale(1);
-          animation-timing-function: var(--ease-1);
-        }
-        45.35% {
-          transform: translate(0, 0) scale(1);
-          animation-timing-function: var(--ease-2);
-        }
-        55.06% {
-          transform: translate(0, -5px) scale(1.08, 0.88);
-          animation-timing-function: var(--ease-2);
-        }
-        64.77% {
-          transform: translate(0, -10px) scale(1, 0.993);
-          animation-timing-function: var(--ease-2);
-        }
-        69.65% {
-          transform: translate(0, -8.12px) scale(0.96, 1.05);
-          animation-timing-function: var(--ease-1);
-        }
-        90.7% {
-          transform: translate(0, 0) scale(1);
-        }
-        100% {
-          transform: translate(0, 0) scale(1);
-        }
-      }
-
-      @keyframes splash-letter-2 {
-        0% {
-          transform: translate(0, 0) scale(1);
-          animation-timing-function: var(--ease-1);
-        }
-        47.67% {
-          transform: translate(0, 0) scale(1);
-          animation-timing-function: var(--ease-2);
-        }
-        57.39% {
-          transform: translate(0, -5px) scale(1.08, 0.88);
-          animation-timing-function: var(--ease-2);
-        }
-        67.09% {
-          transform: translate(0, -10px) scale(1, 0.993);
-          animation-timing-function: var(--ease-2);
-        }
-        71.97% {
-          transform: translate(0, -8.12px) scale(0.96, 1.05);
-          animation-timing-function: var(--ease-1);
-        }
-        93.02% {
-          transform: translate(0, 0) scale(1);
-        }
-        100% {
-          transform: translate(0, 0) scale(1);
-        }
-      }
-
-      @keyframes splash-letter-3 {
-        0% {
-          transform: translate(0, 0) scale(1);
-          animation-timing-function: var(--ease-1);
-        }
-        50% {
-          transform: translate(0, 0) scale(1);
-          animation-timing-function: var(--ease-2);
-        }
-        59.71% {
-          transform: translate(0, -5px) scale(1.08, 0.88);
-          animation-timing-function: var(--ease-2);
-        }
-        69.41% {
-          transform: translate(0, -10px) scale(1, 0.993);
-          animation-timing-function: var(--ease-2);
-        }
-        74.31% {
-          transform: translate(0, -8.12px) scale(0.96, 1.05);
-          animation-timing-function: var(--ease-1);
-        }
-        95.35% {
-          transform: translate(0, 0) scale(1);
-        }
-        100% {
-          transform: translate(0, 0) scale(1);
-        }
-      }
-
-      @keyframes splash-letter-4 {
-        0% {
-          transform: translate(0, 0) scale(1);
-          animation-timing-function: var(--ease-1);
-        }
-        52.32% {
-          transform: translate(0, 0) scale(1);
-          animation-timing-function: var(--ease-2);
-        }
-        62.03% {
-          transform: translate(0, -5px) scale(1.08, 0.88);
-          animation-timing-function: var(--ease-2);
-        }
-        71.74% {
-          transform: translate(0, -10px) scale(1, 0.993);
-          animation-timing-function: var(--ease-2);
-        }
-        76.63% {
-          transform: translate(0, -8.12px) scale(0.96, 1.05);
-          animation-timing-function: var(--ease-1);
-        }
-        97.67% {
-          transform: translate(0, 0) scale(1);
-        }
-        100% {
-          transform: translate(0, 0) scale(1);
-        }
-      }
-
-      @keyframes splash-letter-5 {
-        0% {
-          transform: translate(0, 0) scale(1);
-          animation-timing-function: var(--ease-1);
-        }
-        54.65% {
-          transform: translate(0, 0) scale(1);
-          animation-timing-function: var(--ease-2);
-        }
-        64.36% {
-          transform: translate(0, -5px) scale(1.08, 0.88);
-          animation-timing-function: var(--ease-2);
-        }
-        74.07% {
-          transform: translate(0, -10px) scale(1, 0.993);
-          animation-timing-function: var(--ease-2);
-        }
-        78.95% {
-          transform: translate(0, -7.85px) scale(0.96, 1.05);
-          animation-timing-function: var(--ease-1);
-        }
-        96.74% {
-          transform: translate(0, 0) scale(1);
-          animation-timing-function: cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-        100% {
-          transform: translate(0, 0) scale(1);
-        }
-      }
-
       /*
         Decoration only, so drop the motion rather than soften it.
       */
       @media (prefers-reduced-motion: reduce) {
-        .splash__dot,
-        .splash__letter {
+        .splash__dot {
           animation: none;
         }
       }
