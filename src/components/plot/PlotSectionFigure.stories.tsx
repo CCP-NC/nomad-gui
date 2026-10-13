@@ -1,7 +1,6 @@
 import type {Meta, StoryObj} from '@storybook/react-vite'
 import {Provider} from 'jotai'
 
-import {Section} from '../../utils/metainfo'
 import UnitProvider from '../units/UnitProvider'
 import PlotSectionFigure from './PlotSectionFigure'
 
@@ -50,7 +49,8 @@ const simplePlot = {
 export const Default: Story = {
   args: {
     value: simplePlot,
-    definition: {} as Section,
+    section: {},
+    definitions: undefined,
     title: 'Sample Data Visualization',
   },
 }
@@ -79,7 +79,8 @@ const scatterPlot = {
 export const ScatterPlot: Story = {
   args: {
     value: scatterPlot,
-    definition: {} as Section,
+    section: {},
+    definitions: undefined,
     title: 'Scatter Plot',
   },
 }
@@ -115,7 +116,8 @@ const multiTracePlot = {
 export const MultipleTraces: Story = {
   args: {
     value: multiTracePlot,
-    definition: {} as Section,
+    section: {},
+    definitions: undefined,
     title: 'Two Data Series',
   },
 }

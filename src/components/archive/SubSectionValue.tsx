@@ -19,6 +19,7 @@ import useLayoutProps from '../layout/useLayoutProps'
 import ErrorBoundary from '../misc/ErrorBoundary'
 import {SchemaIcon} from '../misc/icons'
 import PlotSectionFigure from '../plot/PlotSectionFigure'
+import usePlotSection from '../plot/usePlotSection'
 import Action from '../values/actions/Action'
 import {useSchemaDrawer} from './SchemaDrawerContext'
 import SectionProvider from './SectionProvider'
@@ -169,6 +170,23 @@ function getIsQuantityEditable(definition: QuantityDefinition) {
       definition.type.type_data === `${metainfoDataTypePackage}.File` ||
       definition.type.type_data === `${hdf5DataTypePackage}.HDF5Reference`) &&
     definition?.m_annotations?.display?.[0]?.editable !== false
+  )
+}
+
+function PlotlyFigureValue({
+  value,
+  path,
+}: {
+  value: MSectionResponse
+  path: string
+}) {
+  const plotSection = usePlotSection(path, value.figure)
+  return (
+    <PlotSectionFigure
+      value={value}
+      section={plotSection.value}
+      definitions={plotSection.definitions}
+    />
   )
 }
 
@@ -390,7 +408,7 @@ export default function SubSectionValue({
             <Typography>Empty section</Typography>
           )}
         {value && definition?.name == 'PlotlyFigure' && (
-          <PlotSectionFigure value={value} definition={definition} />
+          <PlotlyFigureValue value={value} path={path} />
         )}
         {definition?.name !== 'EntryArchive' &&
           visibleQuantities.length > 0 && (

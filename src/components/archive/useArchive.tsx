@@ -118,7 +118,7 @@ export function getSectionDefinition(
   const property = getDefinition(archive, path)?.[1] as SubSection | undefined
   let value: unknown = archive
   for (const key of normalizeArchivePath(path)) {
-    value = (value as Record<string, unknown> | undefined)?.[key]
+    value = getArchiveChild(value, key)
   }
   return (
     resolveSectionDefinitionWith(
@@ -177,11 +177,15 @@ export function getDefinition(
 
   for (let index = 0; index < parts.length; index++) {
     const part = parts[index]
-    const isIndex = /^\d+$/.test(part)
+    const isIndex = isIndexSegment(part)
 
     if (isIndex) {
-      assert(Array.isArray(section), `Invalid property path ${path}`)
-      section = section[parseInt(part)] as MSectionResponse
+      // Without data, the definition of the subsection is used.
+      assert(
+        section === undefined || Array.isArray(section),
+        `Invalid property path ${path}`,
+      )
+      section = getArchiveChild(section, part) as MSectionResponse
       if (index === parts.length - 1) {
         return [sectionDef, propertyDef]
       }
@@ -218,11 +222,38 @@ export function getDefinition(
       return [sectionDef, propertyDef]
     }
 
-    section = section[part] as MSectionResponse
+    section = section?.[part] as MSectionResponse
     sectionDef = getChildSectionDefinition(section, propertyDef)
   }
 
   return undefined
+}
+
+/**
+ * Whether the path segment is an index into a repeating subsection. Indices
+ * may be negative to count from the end.
+ */
+export function isIndexSegment(key: string) {
+  return /^-?\d+$/.test(key)
+}
+
+/**
+ * Returns the non-negative index into the list for an index segment.
+ */
+export function resolveArchiveIndex(list: unknown[], key: string) {
+  const index = parseInt(key)
+  return index < 0 ? list.length + index : index
+}
+
+/**
+ * Returns the child of an archive value for a path segment. Index segments
+ * may be negative to count from the end of a repeating subsection.
+ */
+export function getArchiveChild(value: unknown, key: string): unknown {
+  if (Array.isArray(value) && isIndexSegment(key)) {
+    return value[resolveArchiveIndex(value, key)]
+  }
+  return (value as Record<string, unknown> | undefined)?.[key]
 }
 
 /**
@@ -281,7 +312,7 @@ function isObjectRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function isInternalReference(value: unknown): value is string {
+export function isInternalReference(value: unknown): value is string {
   return typeof value === 'string' && value.startsWith('__INTERNAL__:')
 }
 
@@ -1815,7 +1846,7 @@ export type ArchiveProperty<Type, DefinitionType extends Property> = {
  * @param path The path to normalize.
  * @returns The normalized path.
  */
-function normalizeArchivePath(path: string) {
+export function normalizeArchivePath(path: string) {
   const result: string[] = []
   path.split('/').forEach((segment) => {
     const match = segment.match(/([^[]+)\[(\d+)\]$/)

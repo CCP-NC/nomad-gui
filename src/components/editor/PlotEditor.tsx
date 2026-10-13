@@ -6,6 +6,7 @@ import {useArchiveProperty} from '../archive/useArchive'
 import useSubSectionPath from '../archive/useSubSectionPath'
 import {LayoutItem} from '../layout/Layout'
 import PlotSectionFigure, {GraphObject} from '../plot/PlotSectionFigure'
+import usePlotSection from '../plot/usePlotSection'
 import {AbstractProperty} from './PropertyEditor'
 
 export type Plot = AbstractProperty & {
@@ -20,13 +21,6 @@ type PlotItem = {
 }
 
 type WithMore = {more?: {label_quantity?: string}}
-
-function getInnerSection(
-  definition: Section | SubSection | undefined,
-): Section {
-  const inner = (definition as SubSection | undefined)?.sub_section
-  return (inner ?? definition) as Section
-}
 
 function getLabelQuantity(
   definition: Section | SubSection | undefined,
@@ -75,15 +69,15 @@ export default function PlotEditor({layout}: {layout: LayoutItem}) {
   }, [items.length, selectedIndex])
 
   const labelQuantity = getLabelQuantity(definition)
-  const innerDefinition = getInnerSection(definition)
-
-  if (isArray && items.length === 0) {
-    return null
-  }
 
   const selected: PlotItem | undefined = isArray
     ? items[Math.min(selectedIndex, items.length - 1)]
     : (value as PlotItem | undefined)
+  const plotSection = usePlotSection(path, selected?.figure)
+
+  if (isArray && items.length === 0) {
+    return null
+  }
 
   return (
     <Box sx={{display: 'flex', flexDirection: 'column', height: '100%'}}>
@@ -108,7 +102,8 @@ export default function PlotEditor({layout}: {layout: LayoutItem}) {
         <PlotSectionFigure
           key={`${path}_${selectedIndex}`}
           value={selected as GraphObject}
-          definition={innerDefinition}
+          section={plotSection.value}
+          definitions={plotSection.definitions}
         />
       </Box>
     </Box>

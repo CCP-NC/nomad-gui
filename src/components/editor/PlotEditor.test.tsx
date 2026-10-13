@@ -12,8 +12,12 @@ const mockUnmount = vi.fn()
 vi.mock('../snackbar/useSnackbar', () => ({
   useSnackbar: () => ({showError: vi.fn()}),
 }))
-vi.mock('@tanstack/react-query', () => ({
-  useQueryClient: () => ({refetchQueries: vi.fn().mockResolvedValue({})}),
+vi.mock('@tanstack/react-query', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-query')>()),
+  useQueryClient: () => ({
+    refetchQueries: vi.fn().mockResolvedValue({}),
+    fetchQuery: vi.fn().mockResolvedValue(undefined),
+  }),
 }))
 
 vi.mock('../plot/PlotSectionFigure', () => {

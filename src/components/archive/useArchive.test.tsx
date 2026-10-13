@@ -19,6 +19,7 @@ import useArchive, {
   Archive,
   allArchives,
   getDefinition,
+  getSectionDefinition,
   mergePreservingRicherFields,
   mergeSourceValue,
   useArchiveChanges,
@@ -1339,6 +1340,46 @@ describe('getDefinition fallback resolution', () => {
     )
     expect(res).toBeDefined()
     expect(res?.[1]?.name).toBe('energies')
+  })
+  it('resolves negative indices from the end of a repeating subsection', () => {
+    const archiveData = addDefinitions({
+      runs: [{name: 'first'}, {name: 'last', energy: 1}],
+    })
+    const runs = archiveData.runs as MSectionResponse[]
+    runs[1].m_def = addDefinitions({
+      name: 'last',
+      energy: 1,
+    }).m_def as MDefResponse
+
+    const res = getDefinition(archiveData, 'runs/-1/energy')
+    expect(res?.[1]?.name).toBe('energy')
+  })
+
+  it('resolves section definitions for negative indices', () => {
+    const archiveData = addDefinitions({
+      runs: [{name: 'first'}, {name: 'last', energy: 1}],
+    })
+    const runs = archiveData.runs as MSectionResponse[]
+    runs[1].m_def = addDefinitions({
+      name: 'last',
+      energy: 1,
+    }).m_def as MDefResponse
+
+    const last = getSectionDefinition(archiveData, 'runs/-1')
+    expect(last?.all_properties?.energy).toBeDefined()
+    const first = getSectionDefinition(archiveData, 'runs/0')
+    expect(first?.all_properties?.energy).toBeUndefined()
+    expect(getSectionDefinition(archiveData, 'runs/-2')).toBe(
+      getSectionDefinition(archiveData, 'runs/0'),
+    )
+  })
+
+  it('resolves paths through repeating subsections without data', () => {
+    const archiveData = addDefinitions({runs: [{energy: 1}]})
+    delete archiveData.runs
+
+    const res = getDefinition(archiveData, 'runs/0/energy')
+    expect(res?.[1]?.name).toBe('energy')
   })
 })
 

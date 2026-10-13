@@ -20,6 +20,7 @@ function DefaultErrorMessage({
 export type ErrorBoundaryProps = {
   message?: string
   renderError?: (error: Error) => React.ReactNode
+  resetKeys?: unknown[]
 } & PropsWithChildren
 
 export default function ErrorBoundary(props: ErrorBoundaryProps) {
@@ -27,10 +28,12 @@ export default function ErrorBoundary(props: ErrorBoundaryProps) {
     renderError = (error) => (
       <DefaultErrorMessage error={error} message={props.message} />
     ),
+    resetKeys,
     children,
   } = props
   return (
     <ReactErrorBoundary
+      resetKeys={resetKeys}
       fallbackRender={({error, resetErrorBoundary}) => (
         <Card
           onClick={() => resetErrorBoundary()}

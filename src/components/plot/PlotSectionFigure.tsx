@@ -8,8 +8,14 @@ import {Quantity as Q} from '../../legacy/components/units/Quantity'
 import {resolveInternalRef, titleCase} from '../../legacy/utils'
 import {Units} from '../../models/configModels'
 import {MSectionResponse} from '../../models/graphResponseModels'
-import {Section} from '../../utils/metainfo'
+import {Quantity} from '../../utils/metainfo'
+import ErrorBoundary from '../misc/ErrorBoundary'
 import useUnitContext from '../units/useUnitContext'
+import {
+  type PlotDefinitionResolver,
+  isFigureReference,
+  resolveSliceRange,
+} from './usePlotSection'
 
 export type GraphObject = {
   data?: Plotly.Data[] | null
@@ -40,8 +46,11 @@ type Scene =
   | 'scene9'
 
 type PlotProps = {
+  /** The PlotlyFigure section with the figure to render. */
   value: MSectionResponse
-  definition: Section
+  /** The section that holds the figures. References are resolved against it. */
+  section: MSectionResponse | undefined
+  definitions: PlotDefinitionResolver | undefined
   title?: string
 }
 
@@ -52,11 +61,8 @@ class PlotlyFigureError extends Error {
   }
 }
 
-/**
- * Component for rendering a Plotly figure defined in a PlotlyFigure section.
- */
-const PlotSectionFigure = forwardRef<HTMLDivElement, PlotProps>(
-  function PlotSectionFigure({value, definition, title}, ref) {
+const PlotSectionFigureContent = forwardRef<HTMLDivElement, PlotProps>(
+  function PlotSectionFigureContent({value, section, definitions, title}, ref) {
     const {units} = useUnitContext()
 
     const plotlyGraphObj: GraphObject = useMemo(() => {
@@ -67,7 +73,7 @@ const PlotSectionFigure = forwardRef<HTMLDivElement, PlotProps>(
       const zUnits: string[] = []
       const zLabels: string[] = []
 
-      const resolveRef = createReferenceResolver(value, definition, units)
+      const resolveRef = createReferenceResolver(section, definitions, units)
 
       const collectResolved = (
         result: ResolvedReference | null,
@@ -86,6 +92,10 @@ const PlotSectionFigure = forwardRef<HTMLDivElement, PlotProps>(
       const dataArray = isDataArray
         ? plotlyGraphObj.data
         : ([plotlyGraphObj.data] as Plotly.Data[])
+      // Plotly ignores data that is not an array: wrap single traces
+      if (plotlyGraphObj.data && !isDataArray) {
+        plotlyGraphObj.data = dataArray
+      }
       ;(dataArray as Plotly.Data[]).forEach(
         (data: {[key: string | number]: unknown}) => {
           collectResolved(resolveRef(data, 'x'), xUnits, xLabels)
@@ -109,19 +119,9 @@ const PlotSectionFigure = forwardRef<HTMLDivElement, PlotProps>(
       )
 
       traverse(plotlyGraphObj.data, (data, key, val) => {
-        if (key === 'color') {
-          if (typeof val === 'string' && val.startsWith('#')) {
-            // Check if it's a hex color code (not a reference)
-            if (/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(val)) {
-              return
-            }
-            const result = resolveRef(data as {[key: string]: unknown}, key)
-            if (!result) {
-              throw new PlotlyFigureError(
-                `Could not resolve color reference: ${val}`,
-              )
-            }
-          }
+        if (key === 'color' && isFigureReference(val)) {
+          // throws if unresolvable, cleared while there is no data
+          resolveRef(data as {[key: string]: unknown}, key)
         }
       })
 
@@ -152,7 +152,7 @@ const PlotSectionFigure = forwardRef<HTMLDivElement, PlotProps>(
 
       plotlyGraphObj.layout = merge({}, layout, plotlyGraphObj.layout)
       return plotlyGraphObj
-    }, [value, units, definition])
+    }, [value, section, units, definitions])
 
     return (
       <Box
@@ -176,6 +176,28 @@ const PlotSectionFigure = forwardRef<HTMLDivElement, PlotProps>(
           ref={ref}
         />
       </Box>
+    )
+  },
+)
+
+/**
+ * Component for rendering a Plotly figure defined in a PlotlyFigure section.
+ * Errors in the figure (e.g. unresolvable references) are shown in place of
+ * the plot.
+ */
+const PlotSectionFigure = forwardRef<HTMLDivElement, PlotProps>(
+  function PlotSectionFigure(props, ref) {
+    return (
+      <ErrorBoundary
+        resetKeys={[props.value, props.section, props.definitions]}
+        renderError={(error) =>
+          error.name === 'PlotlyFigureError'
+            ? error.message
+            : 'Could not load plot due to an unexpected error.'
+        }
+      >
+        <PlotSectionFigureContent {...props} ref={ref} />
+      </ErrorBoundary>
     )
   },
 )
@@ -204,11 +226,12 @@ const traverse = (
 const toUnit = (
   path: string,
   section: MSectionResponse,
-  definition: Section,
+  definitions: PlotDefinitionResolver,
   units: Units,
 ) => {
   const relativePath = '/' + path.replace('./', '')
-  const resolvedQuantityDef = resolveInternalRef(relativePath, definition)
+  const resolvedQuantityDef = definitions.property(relativePath) as
+    Quantity | undefined
   if (resolvedQuantityDef === undefined || resolvedQuantityDef === null) {
     throw new PlotlyFigureError(`Could not resolve the path ${path}`)
   }
@@ -250,7 +273,7 @@ function resolveSlice(
   path: string,
   isScalar: boolean,
   value: MSectionResponse,
-  definition: Section,
+  definitions: PlotDefinitionResolver,
 ): [string[], string[]] {
   const pathArr = path.split('/')
   for (let i = 0; i < pathArr.length; i++) {
@@ -264,50 +287,31 @@ function resolveSlice(
       if (repeat === undefined) {
         return [[], []]
       }
-      // Get start and stop from python slice notation
-      const [startPoint, stopPoint, rest] = pathSection
-        .split(':')
-        .map((x) => (x === '' ? undefined : parseInt(x)))
-      if (
-        Number.isNaN(startPoint) ||
-        Number.isNaN(stopPoint) ||
-        rest !== undefined
-      ) {
+      const range = resolveSliceRange(pathSection, repeat.length as number)
+      if (range === undefined) {
         throw new PlotlyFigureError(`Invalid slice notation: "${pathSection}"`)
       }
-      const length: number = repeat.length as number
-      let start = startPoint
-      let stop = stopPoint
-      if (start === undefined || start < -length) {
-        start = 0
-      } else {
-        start = start < 0 ? start + length : start
-      }
-      if (stop === undefined || stop > length) {
-        stop = length
-      } else {
-        stop = stop < 0 ? stop + length : stop
-      }
+      const [start, stop] = range
       // If there are initialized sections in this range
       if (stop > start) {
         const remainPath = pathArr.slice(i + 1).join('/')
         const allPaths: string[] = []
         const allNames: string[] = []
         for (let j = start; j < stop; j++) {
-          const repeatDef = resolveInternalRef(
-            '/' + repeatPath.replace('./', '') + `/${j}/sub_section`,
-            definition,
+          const repeatDef = definitions.section(
+            `${repeatPath.replace('./', '')}/${j}`,
           )
+          const labelQuantity = repeatDef?.more?.label_quantity
           const label = isScalar
             ? undefined
-            : ((repeat[j] as {[key: string]: unknown})[
-                repeatDef?.more?.label_quantity
-              ] ?? (repeat[j] as {name: unknown}).name)
+            : ((labelQuantity !== undefined
+                ? (repeat[j] as {[key: string]: unknown})[labelQuantity]
+                : undefined) ?? (repeat[j] as {name: unknown}).name)
           const [paths, names] = resolveSlice(
             `${repeatPath}/${j}/${remainPath}`,
             isScalar,
             value,
-            definition,
+            definitions,
           )
           const subSectionName =
             label ?? `${titleCase(pathArr[i - 1])}${isScalar ? '' : ` ${j}`}`
@@ -335,7 +339,7 @@ function getSlicedPaths(
   path: string,
   withNames: boolean,
   value: MSectionResponse,
-  definition: Section,
+  definitions: PlotDefinitionResolver,
 ) {
   const slicedPaths = Array.isArray(path) ? path : [path]
   const allPaths: (string | string[])[] = []
@@ -343,16 +347,17 @@ function getSlicedPaths(
   slicedPaths.forEach((slicedPath) => {
     const pathRelative = '/' + slicedPath.replace('./', '')
     // Removes the index in the path and resolve the shape of the quantity
+    const quantityDef = definitions.property(
+      pathRelative.replace(/\/-?\d*:-?\d*/gm, '/0'),
+    ) as Quantity | undefined
+    // Definitions from the API leave out the shape of scalar quantities
     const isScalar =
-      resolveInternalRef(
-        pathRelative.replace(/\/-?\d*:-?\d*/gm, '/0') + '/shape',
-        definition,
-      )?.length === 0
+      quantityDef !== undefined && (quantityDef.shape ?? []).length === 0
     const [paths, names] = resolveSlice(
       pathRelative,
       isScalar,
       value,
-      definition,
+      definitions,
     )
     // If the quanitity is a scalar an Array of paths is added otherwise the paths are added one by one
     allPaths.push(...(isScalar ? [paths] : paths))
@@ -375,7 +380,7 @@ function getSlicedPaths(
 function getValues(
   path: string,
   value: MSectionResponse,
-  definition: Section,
+  definitions: PlotDefinitionResolver,
   units: Units,
 ) {
   let Values = []
@@ -384,13 +389,13 @@ function getValues(
   if (Array.isArray(path)) {
     // If path is an Array of paths the quantity is scalar and Values is build from all of them
     path.forEach((Point) => {
-      const [Value, PointUnit] = toUnit(Point, value, definition, units)
+      const [Value, PointUnit] = toUnit(Point, value, definitions, units)
       Values.push(Value)
       Unit = PointUnit
       pathArray = Point.split('/')
     })
   } else {
-    ;[Values, Unit] = toUnit(path, value, definition, units)
+    ;[Values, Unit] = toUnit(path, value, definitions, units)
     pathArray = path.split('/')
   }
   return [Values, Unit, pathArray]
@@ -407,8 +412,8 @@ type ResolvedReference = {
  * Returns a function that can resolve reference strings in data objects.
  */
 const createReferenceResolver = (
-  section: MSectionResponse,
-  definition: Section,
+  section: MSectionResponse | undefined,
+  definitions: PlotDefinitionResolver | undefined,
   units: Units,
 ) => {
   /**
@@ -424,17 +429,22 @@ const createReferenceResolver = (
     if (!value || typeof value !== 'string' || !value.startsWith('#')) {
       return null
     }
+    if (!section || !definitions) {
+      // there is no data yet
+      data[key] = undefined
+      return null
+    }
 
     const [paths, names] = getSlicedPaths(
       value.slice(1),
       true,
       section,
-      definition,
+      definitions,
     )
     const [values, unit, path] = getValues(
       paths[0] as string,
       section,
-      definition,
+      definitions,
       units,
     )
     const label = names[0] || titleCase(path[path.length - 1])
