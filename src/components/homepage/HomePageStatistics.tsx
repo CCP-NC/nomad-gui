@@ -4,6 +4,7 @@ import {
   Grid,
   Skeleton,
   Stack,
+  Tooltip,
   Typography,
 } from '@mui/material'
 
@@ -62,15 +63,38 @@ export interface HomePageStatisticProps {
 
 function HomePageStatistic({value, label, unit = ''}: HomePageStatisticProps) {
   const approxValue = typeof value === 'number' ? approxInteger(value) : value
+  const isUnavailable = approxValue == null
 
   return (
-    <Stack>
-      <Typography variant='h1' color='primary'>
-        {approxValue ?? '?'} {unit}
-      </Typography>
-      <Typography color='text.secondary' variant='subtitle2'>
-        {label}
-      </Typography>
-    </Stack>
+    <Tooltip
+      title={
+        isUnavailable
+          ? 'Statistics are generated on a fixed schedule and will appear after the next run.'
+          : ''
+      }
+      describeChild
+    >
+      <Stack
+        tabIndex={isUnavailable ? 0 : undefined}
+      >
+        {isUnavailable ? (
+          <Typography variant='h1' color='text.secondary'>
+            —
+          </Typography>
+        ) : (
+          <Typography variant='h1' color='primary'>
+            {approxValue} {unit}
+          </Typography>
+        )}
+        <Typography color='text.secondary' variant='subtitle2'>
+          {label}
+        </Typography>
+        {isUnavailable && (
+          <Typography color='text.secondary' variant='caption'>
+            Not calculated yet
+          </Typography>
+        )}
+      </Stack>
+    </Tooltip>
   )
 }
