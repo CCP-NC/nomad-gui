@@ -1,9 +1,11 @@
 import {
   Box,
   Button,
+  createTheme,
   TableCellProps,
   TextFieldProps,
   Theme,
+  ThemeProvider,
   Typography,
   useTheme,
 } from '@mui/material'
@@ -806,6 +808,20 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
     muiTableHeadRowProps: headRowProps,
   })
 
+  // The app theme removes icon buttons from the tab order by default. Table
+  // icon buttons are row and table actions, so keep them reachable by keyboard.
+  const tableTheme = useMemo(
+    () =>
+      createTheme(theme, {
+        components: {
+          MuiIconButton: {
+            defaultProps: {tabIndex: 0},
+          },
+        },
+      }),
+    [theme],
+  )
+
   useEffect(() => {
     if (onSelectedChange && rowSelection) {
       if (table.getIsAllRowsSelected()) {
@@ -819,5 +835,9 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
     }
   }, [table, rowSelection, onSelectedChange])
 
-  return <MaterialReactTable table={table} />
+  return (
+    <ThemeProvider theme={tableTheme}>
+      <MaterialReactTable table={table} />
+    </ThemeProvider>
+  )
 }

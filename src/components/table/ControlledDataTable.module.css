@@ -30,6 +30,54 @@
   cursor: pointer;
 }
 
+.bodyRowClickable:focus {
+  position: relative;
+  z-index: 1;
+}
+
+.bodyRowClickable:focus > :global(.MuiTableCell-root) {
+  background-color: var(--mui-palette-action-hover) !important;
+  box-shadow:
+    inset 0 2px 0 var(--mui-palette-primary-main),
+    inset 0 -2px 0 var(--mui-palette-primary-main);
+}
+
+.bodyRowClickable:focus > :global(.MuiTableCell-root:first-child) {
+  box-shadow:
+    inset 2px 0 0 var(--mui-palette-primary-main),
+    inset 0 2px 0 var(--mui-palette-primary-main),
+    inset 0 -2px 0 var(--mui-palette-primary-main);
+}
+
+.bodyRowClickable:focus > :global(.MuiTableCell-root:last-child) {
+  box-shadow:
+    inset -2px 0 0 var(--mui-palette-primary-main),
+    inset 0 2px 0 var(--mui-palette-primary-main),
+    inset 0 -2px 0 var(--mui-palette-primary-main);
+}
+
+@media (forced-colors: active) {
+  .bodyRowClickable:focus > :global(.MuiTableCell-root) {
+    box-shadow:
+      inset 0 2px 0 Highlight,
+      inset 0 -2px 0 Highlight;
+  }
+
+  .bodyRowClickable:focus > :global(.MuiTableCell-root:first-child) {
+    box-shadow:
+      inset 2px 0 0 Highlight,
+      inset 0 2px 0 Highlight,
+      inset 0 -2px 0 Highlight;
+  }
+
+  .bodyRowClickable:focus > :global(.MuiTableCell-root:last-child) {
+    box-shadow:
+      inset -2px 0 0 Highlight,
+      inset 0 2px 0 Highlight,
+      inset 0 -2px 0 Highlight;
+  }
+}
+
 .bodyRowDisabled :global(.MuiTableCell-root) {
   color: var(--mui-palette-action-disabled);
 }
